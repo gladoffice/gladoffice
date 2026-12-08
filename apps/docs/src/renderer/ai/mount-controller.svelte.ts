@@ -14,7 +14,8 @@ import { resolveQueue } from '@gladoffice/docs-core/ai/edit-queue'
 import { t } from '@gladoffice/docs-core/i18n/locale'
 import type { DocumentController } from '../document-controller.svelte'
 import { currentDocGeneration } from '../file-actions'
-import { createDocsAgentSurface, hostAttachmentResolver } from './agent-surface'
+import { lazyAgentSurface } from '@gladoffice/platform/lazy-agent-surface'
+import type { createDocsAgentSurface } from './agent-surface'
 import { createDocsAgentQueue } from './agent-queue'
 import { createDocsAgentWriter, type WriterRun } from './agent-writer.svelte'
 
@@ -88,44 +89,68 @@ export function createDocsAgentMount(controller: DocumentController, context: Ed
         getNumIds,
       })
     : undefined
-  const adapter = createDocsAgentSurface({
-    getEditor: () => controller.editor,
-    getSourceGeneration: () => currentDocGeneration(controller.editor),
-    editable: () => policy().editable,
-    stores: controller.agentStores,
-    headingPages: () => controller.ribbonActions.headingPages(),
-    getNumIds,
-    ...(writer
-      ? {
-          getWriter: (run: WriterRun) => writer.forRun(run),
-        }
-      : {}),
-    getTrack: () => (trackState().track ? { author: 'AI Assistant' } : undefined),
-    // pictures the user attached to the run, read through the shell host
-    ...(context.agentHost?.readAttachment
-      ? {
-          resolveAttachment: hostAttachmentResolver(
-            context.agentHost.readAttachment.bind(context.agentHost),
-          ),
-        }
-      : {}),
-    pagePreview: {
-      get shown() {
-        return controller.showPagePreview
-      },
-      show: (shown: boolean) => controller.setShowPagePreview(shown),
-    },
-    // create_document opens its output as a new unsaved tab (docs/spec/docs-shared-agent.md)
-    ...(context.openNew
-      ? {
-          openNew: (...args: Parameters<NonNullable<EditorContext['openNew']>>) =>
-            context.openNew!(...args),
-        }
-      : {}),
-  })
+  // The tools, guide and catalogue load with the first agent call or AI press, out of Docs'
+  // first open (docs-shared-agent.md, Browser adapter mount). Before that nothing is captured
+  // or run, so there is nothing to follow; the store history is the editor's own.
+  let adapter: ReturnType<typeof createDocsAgentSurface> | undefined
+  const lazy = lazyAgentSurface(() =>
+    import('./agent-surface').then(({ createDocsAgentSurface, hostAttachmentResolver }) => {
+      const made = createDocsAgentSurface({
+        getEditor: () => controller.editor,
+        getSourceGeneration: () => currentDocGeneration(controller.editor),
+        editable: () => policy().editable,
+        stores: controller.agentStores,
+        headingPages: () => controller.ribbonActions.headingPages(),
+        getNumIds,
+        ...(writer
+          ? {
+              getWriter: (run: WriterRun) => writer.forRun(run),
+            }
+          : {}),
+        getTrack: () => (trackState().track ? { author: 'AI Assistant' } : undefined),
+        // pictures the user attached to the run, read through the shell host
+        ...(context.agentHost?.readAttachment
+          ? {
+              resolveAttachment: hostAttachmentResolver(
+                context.agentHost.readAttachment.bind(context.agentHost),
+              ),
+            }
+          : {}),
+        pagePreview: {
+          get shown() {
+            return controller.showPagePreview
+          },
+          show: (shown: boolean) => controller.setShowPagePreview(shown),
+        },
+        // create_document opens its output as a new unsaved tab (docs/spec/docs-shared-agent.md)
+        ...(context.openNew
+          ? {
+              openNew: (...args: Parameters<NonNullable<EditorContext['openNew']>>) =>
+                context.openNew!(...args),
+            }
+          : {}),
+      })
+      adapter = made
+      return { ...made.surface, dispose: made.dispose, adapter: made }
+    }),
+  )
+  const loaded = () => lazy.ready().then((surface) => surface.adapter)
   const queue = createDocsAgentQueue({
     editor: controller.editor,
-    adapter,
+    adapter: {
+      captureQueue: (...args) =>
+        loaded().then(
+          (made) => made.captureQueue(...args),
+          () =>
+            ({ ok: false, code: 'unsupported', message: 'The AI tools could not load.' }) as const,
+        ),
+      locateQueue: (qid) =>
+        void loaded().then(
+          (made) => made.locateQueue(qid),
+          () => {},
+        ),
+      releaseSelection: (id) => adapter?.releaseSelection(id),
+    },
     getItems: () => controller.editQueue,
     update: controller.queueUpdate,
     consume: controller.queueConsume,
@@ -149,7 +174,7 @@ export function createDocsAgentMount(controller: DocumentController, context: Ed
       void controller.aiPanelKey
       void controller.editQueue
       untrack(() => {
-        adapter.refresh()
+        adapter?.refresh()
         queue.refresh()
       })
     })
@@ -170,23 +195,20 @@ export function createDocsAgentMount(controller: DocumentController, context: Ed
         ? { ok: false, code: 'forbidden', message: 'The document is still opening.' }
         : null
   const surface: AgentSurface = {
-    inspect: async (request) => unavailable() ?? adapter.surface.inspect(request),
-    beginRun: (request) => adapter.surface.beginRun(request),
-    execute: (request) => adapter.surface.execute(request),
-    endRun: (request) => adapter.surface.endRun(request),
-    undoRun: (request) => adapter.surface.undoRun(request),
+    inspect: async (request) => unavailable() ?? lazy.inspect(request),
+    beginRun: (request) => lazy.beginRun(request),
+    execute: (request) => lazy.execute(request),
+    endRun: (request) => lazy.endRun(request),
+    undoRun: (request) => lazy.undoRun(request),
     // the dock asks before a destructive call (docs/spec/ai.md) and checks claims
-    assess: (request) => adapter.surface.assess!(request),
-    verifyResponse: (request) => adapter.surface.verifyResponse!(request),
+    assess: (request) => lazy.assess!(request),
+    verifyResponse: (request) => lazy.verifyResponse!(request),
   }
   const mount = {
     surface,
     queue,
     /** Live draft progress and Stop/Keep/Discard controls; absent without a writer port. */
     writer,
-    captureSelection() {
-      return unavailable() ?? adapter.captureSelection()
-    },
     /**
      * Call only from an explicit editor UI action, before moving composer focus.
      * A range selection is captured and attached; whole-document actions carry none.
@@ -197,8 +219,12 @@ export function createDocsAgentMount(controller: DocumentController, context: Ed
     ): Reply<string | undefined> {
       const error = unavailable()
       if (error) return error
-      if (!context.agentHost)
-        return { ok: false, code: 'unsupported', message: 'The shared AI host is unavailable.' }
+      const unsupported = {
+        ok: false,
+        code: 'unsupported',
+        message: 'The shared AI host is unavailable.',
+      } as const
+      if (!context.agentHost) return unsupported
       const instruction = extra.instruction?.trim()
       if (
         (intent === 'send-preset' && !extra.presetId) ||
@@ -210,29 +236,38 @@ export function createDocsAgentMount(controller: DocumentController, context: Ed
           code: 'invalid',
           message: 'An explicit preset or instruction is required.',
         }
-      let selectionId: string | undefined
-      if (!controller.editor.state.selection.empty) {
-        const captured = adapter.captureSelection()
-        if (!captured.ok) return captured
-        selectionId = captured.value.id
+      const send = (made = adapter): Reply<string | undefined> => {
+        if (!context.agentHost) return unsupported
+        let selectionId: string | undefined
+        if (made && !controller.editor.state.selection.empty) {
+          const captured = made.captureSelection()
+          if (!captured.ok) return captured
+          selectionId = captured.value.id
+        }
+        const request = {
+          requestId: crypto.randomUUID(),
+          sessionId,
+          intent,
+          ...(selectionId ? { selectionId } : {}),
+          ...(extra.presetId ? { presetId: extra.presetId } : {}),
+          ...(instruction ? { instruction } : {}),
+        }
+        try {
+          context.agentHost.requestAgent(request)
+          return { ok: true, value: selectionId }
+        } catch {
+          if (selectionId) made!.releaseSelection(selectionId)
+          return unsupported
+        }
       }
-      const request = {
-        requestId: crypto.randomUUID(),
-        sessionId,
-        intent,
-        ...(selectionId ? { selectionId } : {}),
-        ...(extra.presetId ? { presetId: extra.presetId } : {}),
-        ...(instruction ? { instruction } : {}),
-      }
-      try {
-        context.agentHost.requestAgent(request)
-        return { ok: true, value: selectionId }
-      } catch {
-        if (selectionId) adapter.releaseSelection(selectionId)
-        return { ok: false, code: 'unsupported', message: 'The shared AI host is unavailable.' }
-      }
+      if (adapter || controller.editor.state.selection.empty) return send()
+      // A press over a selection before the agent has loaded: captured once it is in; a
+      // failed load opens the dock without it, and the dock's own call reports the failure.
+      const later = (made?: typeof adapter) => void (unavailable() ?? send(made))
+      loaded().then(later, () => later())
+      return { ok: true, value: undefined }
     },
-    releaseSelection: adapter.releaseSelection,
+    releaseSelection: (id: string) => adapter?.releaseSelection(id),
     track,
     /** Follow a `docnav://block/N` citation from an answer; anything else is ignored. */
     navigate(href: string) {
@@ -245,7 +280,7 @@ export function createDocsAgentMount(controller: DocumentController, context: Ed
       disposed = true
       // Abort and close the mutation gate before any Svelte/controller teardown.
       writer?.dispose()
-      adapter.dispose()
+      lazy.dispose()
       releaseEffects()
       queue.dispose()
       trackListeners.clear()

@@ -813,14 +813,17 @@ editor's own `import('./surface')` (so the chunk split stays in the editor's pac
 A failed import is tried again on the next call; after `dispose` every call replies
 `disposed`, and a surface that finishes loading after that is disposed at once; a
 method the loaded surface lacks replies `unsupported`; `execute` passes its call
-options (progress) through. SVG, Image, Audio and the artboard editors (Slides,
-Design, Video) use it. Acceptance (`packages/platform/tests/lazy-agent-surface.test.ts`):
+options (progress) through; `ready()` gives the loaded object, for an editor's own calls
+beyond the surface (Docs' selection capture and queue). SVG, Image, Audio, the artboard
+editors (Slides, Design, Video) and Docs use it. Acceptance
+(`packages/platform/tests/lazy-agent-surface.test.ts`):
 `nothing loads before the first call and the surface loads once`,
 `a failed load is tried again on the next call`,
 `after dispose every call replies disposed and a late surface is disposed`,
 `a method the surface lacks replies unsupported`,
 `execute passes its call options through`,
-`the before hook runs beside the load on every call`.
+`the before hook runs beside the load on every call`,
+`ready loads the surface once and gives the loaded object`.
 
 ## Code & Text
 

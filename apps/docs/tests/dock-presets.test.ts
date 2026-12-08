@@ -98,6 +98,8 @@ async function fixture(replies: Response[]) {
     agentHost: host as unknown as AgentHostPort,
   } as EditorContext
   const mount = createDocsAgentMount(controller, context)!
+  // loaded, so a press over a selection launches at once (shared-agent-mount.test.ts covers the load)
+  await mount.surface.inspect({})
   const fetch = vi.fn<typeof globalThis.fetch>()
   for (const reply of replies) fetch.mockResolvedValueOnce(reply)
   fetch.mockResolvedValue(response([], 'Done.'))

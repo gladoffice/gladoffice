@@ -22,13 +22,13 @@ const METHODS = [
  * `disposed`, and a surface that finishes loading after it is disposed at once. `before`
  * runs beside the load on every call (Design's video ops).
  */
-export function lazyAgentSurface(
-  load: () => Promise<Disposable>,
+export function lazyAgentSurface<T extends Disposable>(
+  load: () => Promise<T>,
   before?: () => Promise<unknown> | undefined,
-): Disposable {
+): Disposable & { ready(): Promise<T> } {
   let disposed = false
-  let loading: Promise<Disposable> | undefined
-  let loaded: Disposable | undefined
+  let loading: Promise<T> | undefined
+  let loaded: T | undefined
   const closed = { ok: false, code: 'disposed', message: 'The editor was closed.' } as const
   const surface = () =>
     (loading ??= load().then(
@@ -61,6 +61,8 @@ export function lazyAgentSurface(
   ) as Required<AgentSurface>
   return {
     ...lazy,
+    // for an editor's own calls beyond AgentSurface (Docs' selection capture and queue)
+    ready: surface,
     dispose() {
       if (disposed) return
       disposed = true

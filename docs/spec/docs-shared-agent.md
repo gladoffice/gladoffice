@@ -691,3 +691,22 @@ the watermark picture) are offered when the shell host can read run attachments
 list's index, `attachment:0`) through it, PNG, JPEG or GIF only.
 This exposes the production document authority, not a mounted shared panel; legacy
 surfaces remain intact until the shared UI and full queue/preset bridge are ready.
+
+Loading (2026-12-08): the surface (`renderer/ai/agent-surface.ts`, with its tools, guide,
+op catalogue, reference and library tools) loads with the mount's first agent call, AI
+press or queue send, through `lazyAgentSurface` ([agent-editors.md](agent-editors.md),
+Lifecycle). Docs' first open carries only the mount: its launch, queue and track ports.
+Nothing needs following before the load: a run, a captured selection or a queued batch
+exists only once the surface is in, and the surface takes the editor and document
+generation it finds then. The store history (`installDocsStoreHistory`) is the editor's
+own: the ribbon's page layout and design changes install it, and the surface installs it
+again (a no-op) when it loads, so edits and store changes made before the load stay in the
+one undo history. A press over a selection before the load answers at once, then captures
+the selection and asks the dock when the surface is in; a failed load opens the dock without
+the selection, and the dock's own call reports the failure. The idle preload fetches the
+chunk (Docs' `onUseAfterOpen`), so a first call, offline too, finds it. The CLI and MCP do
+not use this surface; they call `@gladoffice/docs-core`. Acceptance
+(`apps/docs/tests/shared-agent-mount.test.ts`): `the assistant lists the Docs tools before
+they load`, `an op called right after open runs once the surface loads`, `edits and store
+history from before the load stay undoable around an agent run`, `an AI press over a
+selection before the load launches with it once loaded`.

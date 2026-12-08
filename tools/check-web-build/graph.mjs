@@ -34,7 +34,9 @@ export const SHEETS_FIRST_OPEN_BROTLI = 1665 * 1024
 // lazy agent surface follows (946 → 947 KiB: build 34 measured 969,232 B; region.js 685 B and
 // parity-docs' ops, tools and guide, with setCoverPage, arrangeObject, deleteBookmark and the
 // Design presets on use; TODO › Docs: a lazy agent surface, then back down).
-export const DOCS_FIRST_OPEN_BROTLI = 947 * 1024
+// 2026-12-08: the agent surface loads on use (947 → 946 KiB: measured 953,160 B, about 15 KiB
+// headroom for later Docs work).
+export const DOCS_FIRST_OPEN_BROTLI = 946 * 1024
 /**
  * quality.md (Budgets): the CSS of the artboard editor's opening (Slides, Design, Website &
  * App), `editor-preload.json` → `opening.slides`, Brotli: the measured size plus about 3 %.

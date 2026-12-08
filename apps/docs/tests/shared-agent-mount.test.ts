@@ -126,6 +126,7 @@ it('mount policy rejects loading and refuses edits in read mode', async () => {
 it('explicit mount launch captures selection once without sending or launching on ordinary state changes', async () => {
   const f = await fixture()
   expect(f.requestAgent).not.toHaveBeenCalled()
+  await f.binding.surface.inspect({}) // loaded: a press captures at once
   f.controller.editor.commands.setTextSelection({ from: 1, to: 9 })
   const id = value(f.binding.launch())
   expect(f.requestAgent).toHaveBeenCalledTimes(1)
@@ -164,6 +165,7 @@ it('Docs launches omit the selection when nothing is selected', async () => {
     intent: 'send-preset',
     presetId: 'docs.summarize',
   })
+  await f.binding.surface.inspect({})
   f.controller.editor.commands.setTextSelection({ from: 1, to: 9 })
   const id = value(f.binding.launch('send', { instruction: 'Make it formal' }))
   expect(f.requestAgent).toHaveBeenLastCalledWith({
@@ -181,6 +183,65 @@ it('Docs launches omit the selection when nothing is selected', async () => {
   expect(f.requestAgent.mock.lastCall?.[0]).not.toHaveProperty('selectionId')
   f.binding.dispose()
   expect(f.controller.launchAgent('compose')).toBe(false)
+})
+
+// docs-shared-agent.md, Browser adapter mount: the surface loads with its first use
+it('the assistant lists the Docs tools before they load', async () => {
+  const f = await fixture()
+  const { manifest } = value(await f.binding.surface.inspect({}))
+  const names = manifest.tools.map((tool) => tool.name)
+  for (const name of ['apply_ops', 'replace_blocks', 'guide', 'read_blocks'])
+    expect(names).toContain(name)
+})
+
+it('an op called right after open runs once the surface loads', async () => {
+  const f = await fixture()
+  const run = await f.begin()
+  const call = {
+    id: 'first',
+    name: 'replace_blocks',
+    input: { startBlockIndex: 0, endBlockIndex: 0, html: '<p>Loaded words.</p>' },
+  }
+  expect(value(await f.binding.surface.execute({ runId: run.runId, call }))).toMatchObject({
+    mutated: true,
+  })
+  expect(f.controller.editor.state.doc.textContent).toBe('Loaded words.')
+  await f.binding.surface.endRun({ runId: run.runId })
+})
+
+it('edits and store history from before the load stay undoable around an agent run', async () => {
+  const f = await fixture()
+  const { editor } = f.controller
+  editor.commands.insertContentAt(1, 'Typed. ')
+  const color = f.controller.pageColor
+  f.controller.ribbonActions.onPageColor('#FFEEDD')
+  flushSync()
+  expect(f.controller.pageColor).toBe('#FFEEDD')
+  const run = await f.begin()
+  const call = {
+    id: 'edit',
+    name: 'replace_blocks',
+    input: { startBlockIndex: 0, endBlockIndex: 0, html: '<p>Agent words.</p>' },
+  }
+  value(await f.binding.surface.execute({ runId: run.runId, call }))
+  await f.binding.surface.endRun({ runId: run.runId })
+  expect(value(await f.binding.surface.undoRun({ runId: run.runId }))).toBe('undone')
+  expect(editor.state.doc.textContent).toBe('Typed. Original words.')
+  expect(editor.commands.undo()).toBe(true)
+  flushSync()
+  expect(f.controller.pageColor).toBe(color)
+  expect(editor.commands.undo()).toBe(true)
+  expect(editor.state.doc.textContent).not.toContain('Typed.')
+})
+
+it('an AI press over a selection before the load launches with it once loaded', async () => {
+  const f = await fixture()
+  f.controller.editor.commands.setTextSelection({ from: 1, to: 9 })
+  expect(f.binding.launch()).toEqual({ ok: true, value: undefined })
+  await vi.waitFor(() => expect(f.requestAgent).toHaveBeenCalledTimes(1))
+  const { selectionId } = f.requestAgent.mock.lastCall![0]
+  const captured = value(await f.binding.surface.inspect({ selectionId }))
+  expect(captured.selection?.summary).toBe('Original')
 })
 
 it('mount queue stays connected to controller changes and source replacement expires captures', async () => {
