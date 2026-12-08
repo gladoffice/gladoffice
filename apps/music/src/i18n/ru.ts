@@ -240,6 +240,9 @@ export default {
   recordMelody: 'Записать мелодию',
   recordMelodyTooltip:
     'Напойте мелодию со словами или без них в такт метроному, чтобы записать ноты с выбранного такта',
+  melodyFromFile: 'Melody from audio file…',
+  melodyFromFileTooltip:
+    'Write the melody of a recording (WAV, MP3, M4A, Ogg, FLAC) at the selected bar',
   bpm: 'BPM',
   // on-screen piano
   pianoKeyboard: 'Клавиатура фортепиано',

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Record melody (docs/spec/music/hum.md): the microphone is a fake Chromium device playing a
 // sung line from a file; the take is counted in, recorded, heard in the Worker, previewed and
-// inserted as one undo step.
+// inserted as one undo step. Melody from audio file hears the same line from a picked WAV.
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -87,6 +87,36 @@ test('Record melody counts in, records, previews and inserts as one undo step', 
   await dialog.locator('[role="option"][data-value="16"]').click()
   await dialog.locator('.music-hum-as-sung').check()
   expect(await dialog.locator('.music-hum-strip rect').count()).toBeGreaterThan(notes / 2)
+
+  await insert.click()
+  await expect(dialog).toHaveCount(0)
+  await expect(undo).toBeEnabled()
+  await undo.click()
+  await expect(undo).toBeDisabled()
+})
+
+// docs/spec/music/hum.md, From an audio file
+test('Melody from audio file transcribes a picked WAV as one undo step', async ({ page }) => {
+  await page.goto('/')
+  await page.locator('.create-card[data-kind="music"]').click()
+  const root = await editor(page, 'music')
+  const fromFile = root.locator('[data-command="music.melodyFromFile"]')
+  await expect(fromFile).toBeVisible({ timeout: 60_000 })
+  const undo = root.locator('[data-command="quick.undo"]')
+  await expect(undo).toBeDisabled()
+
+  const chooser = page.waitForEvent('filechooser')
+  await fromFile.click()
+  await (
+    await chooser
+  ).setFiles({ name: 'sung.wav', mimeType: 'audio/wav', buffer: Buffer.from(sungLine()) })
+  const dialog = root.locator('.music-hum')
+  await expect(dialog.locator('.music-hum-file-note')).toBeVisible()
+  const insert = dialog.locator('.music-hum-insert')
+  await expect(insert).toBeEnabled({ timeout: 30_000 })
+  // no microphone is asked for, so nothing to record again
+  await expect(dialog.locator('.music-hum-again')).toHaveCount(0)
+  expect(await dialog.locator('.music-hum-strip rect').count()).toBeGreaterThanOrEqual(4)
 
   await insert.click()
   await expect(dialog).toHaveCount(0)

@@ -31,6 +31,14 @@ export default {
   humNothing:
     'कोई धुन सुनाई नहीं दी। थोड़ी ऊँची आवाज़ में गाएँ या गुनगुनाएँ, एक बार में एक ही स्वर।',
   humFailed: 'धुन रिकॉर्ड नहीं हो सकी: {reason}',
+  humFileTitle: 'Melody from audio file',
+  humFileNote:
+    'Works best for a single voice or instrument; a full mix with accompaniment gives poor results.',
+  humFileTooLarge: '{name} is larger than 16 MiB.',
+  humFileTooLong: '{name} is longer than 3 minutes. Choose a shorter recording of one melody line.',
+  humFileUndecodable: 'This browser cannot read {name}. Convert it to WAV or FLAC and try again.',
+  humFileNothing: 'No melody was heard in {name}.',
+  humFileFailed: '{name} could not be transcribed: {reason}',
   noteValues: 'स्वरों की अवधि',
   noteValuesDouble: 'दोगुनी करें',
   noteValuesHalve: 'आधी करें',
