@@ -752,6 +752,8 @@ Acceptance (`apps/styles-site/tests/help-guides.test.ts`):
 - `the Document shortcuts page marks the AI commands as needing AI set up`
 - `the untranslated listing names every English Help page without a translation`
   (`tools/tests/i18n-untranslated.test.mjs`)
+- `every guide opens in English and German with its headings and no broken Help link`
+  (`e2e/styles-site/help.spec.ts`)
 
 ## Languages
 

@@ -588,7 +588,22 @@ table gets a shape id no shape on the slide has, group children included`). Back
      in its frame (moved, resized, turned) is not written again: its original shape's
      `xfrm` moves by the change in place, so a chart, an OLE object or an SVG picture
      stays what it is (`a moved or resized chart keeps its chart, only its frame
-changes`, `a moved object without a picture stays on its slide`). A group only moved
+changes`, `a moved object without a picture stays on its slide`). A text box on the
+     slide whose only change is typed text (the same paragraphs, each run formatted as
+     before, in its frame) is not written again either, when its original shape's runs
+     spell the text it had and the typing in each paragraph falls inside one of them, inside
+     the model's run typed into (the import joins runs that look alike): only that run's
+     `a:t` changes, so what the model does not hold stays (letters filled with a picture
+     and their part, a placeholder link, autofit, the animation on the shape) (found by
+     the real-file round trip, `tools/roundtrip`; `typing into a text box keeps its
+picture-filled letters, its animation and every other shape byte for byte`, `typing into
+a text box keeps a title placeholder and its runs when the import joined them`, `typing
+into a text box types into the run typed into when the next run starts with the same
+letters`, `typing into a text box writes a box again when a paragraph keeps its text but not
+its runs`). The parsed runs get the typed text too, so a kept embedded font subset covers
+     it. Not yet patched (the box is written again, with its slide's timing): a box whose
+     autofit scale the editor recomputed, and a box with a line break or field in any
+     paragraph. A group only moved
      or turned (its children unchanged) is patched the same way: its `grpSpPr` frame moves,
      `chOff`/`chExt` and every child stay byte for byte (`a moved or turned group keeps its
 children, only its frame changes`). Any other change to a group keeps the group and

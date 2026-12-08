@@ -72,6 +72,7 @@ import {
   moveFrame,
   patchGroup,
   same,
+  typedTextXml,
 } from './save-elements'
 
 export { type PptxBase } from './save-slides'
@@ -166,6 +167,19 @@ export async function savePptxOnto(
       if (done.written) replaced = true
       return true
     }
+    const typed = (el: CanvasElement, was: CanvasElement, spid: number) => {
+      const live = findBySpid(opened, index, spid)
+      const done = live && typedTextXml(live.anchor.originalXml, el, was)
+      if (!done) return false
+      // the parsed runs say which glyphs an embedded font subset must keep: they get the text too
+      const paras = (live as { text?: { paragraphs?: { runs: { text: string }[] }[] } }).text
+        ?.paragraphs
+      if (!done.typed.every(({ k, j, old }) => paras?.[k]?.runs[j]?.text === old)) return false
+      for (const { k, j, text } of done.typed) paras![k]!.runs[j]!.text = text
+      live.anchor.originalXml = done.xml
+      opened.deck.slides[index]!.structureDirty = true
+      return true
+    }
     for (const el of page.elements) {
       const was = oldById.get(el.id)
       const mapped = from.elements[el.id]
@@ -181,6 +195,9 @@ export async function savePptxOnto(
           kept.add(el.id)
         }
       }
+      // typed text goes into its shape's runs, which keeps the rest of the shape
+      else if (was && Array.isArray(mapped) && mapped.length === 1 && typed(el, was, mapped[0]!))
+        kept.add(el.id)
       // any other change to a group keeps the children the user did not change; only
       // the others are written again, inside it
       else if (

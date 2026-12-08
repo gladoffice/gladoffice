@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // The Help site in a browser (docs/spec/help-site.md, Acceptance), against
 // dist-help (help.config.ts). Any request to another origin fails the test.
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
+import { join } from 'node:path'
 import { expect, test, type Locator, type Page } from '@playwright/test'
 
 async function guard(page: Page): Promise<string[]> {
@@ -858,5 +860,53 @@ test('the JSON-LD of each page type parses and names its type', async ({ page })
     const types = graph.map((n) => n['@type'])
     expect(types, path).toContain('BreadcrumbList')
     expect(types, path).toContain(type)
+  }
+})
+
+test('every guide opens in English and German with its headings and no broken Help link', async ({
+  page,
+  request,
+}) => {
+  const content = join(__dirname, '../../apps/styles-site/src/help/content')
+  const ids = readdirSync(join(content, 'en/guides')).map((f) => f.replace(/\.json$/, ''))
+  expect(ids.length).toBeGreaterThanOrEqual(6)
+  const checked = new Set<string>()
+  for (const id of ids) {
+    for (const lang of ['en', 'de']) {
+      // a guide not translated yet is the English page (help-site.md, Languages)
+      const file = join(content, lang, 'guides', `${id}.json`)
+      const guide = JSON.parse(
+        readFileSync(existsSync(file) ? file : join(content, 'en/guides', `${id}.json`), 'utf8'),
+      ) as {
+        h1: string
+        sections?: { h2: string }[]
+        faq?: { q: string }[]
+      }
+      const path = lang === 'en' ? `/help/${id}` : `/${lang}/help/${id}`
+      expect((await page.goto(path))?.status(), path).toBe(200)
+      const main = page.locator('main')
+      await expect(main.getByRole('heading', { level: 1 }), path).toHaveText(guide.h1)
+      for (const { h2 } of guide.sections ?? []) {
+        await expect(
+          main.getByRole('heading', { level: 2, name: h2, exact: true }),
+          path,
+        ).toHaveCount(1)
+      }
+      for (const { q } of guide.faq ?? []) await expect(main, path).toContainText(q)
+      const hrefs = await main
+        .locator('a[href]')
+        .evaluateAll((links) => links.map((a) => a.getAttribute('href')!))
+      for (const href of hrefs) {
+        if (href.startsWith('#')) {
+          await expect(page.locator(`[id="${href.slice(1)}"]`), `${path} ${href}`).toHaveCount(1)
+          continue
+        }
+        // the app's own routes are served by the app's build, not by dist-help
+        const target = href.split('#')[0]!
+        if (!/^\/([a-z]{2}(-[A-Z]{2})?\/)?help(\/|$)/.test(target) || checked.has(target)) continue
+        checked.add(target)
+        expect((await request.get(target)).status(), `${path} → ${href}`).toBe(200)
+      }
+    }
   }
 })

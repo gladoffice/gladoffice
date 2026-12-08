@@ -33,7 +33,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
 
 **C. Content in progress**
 
-- [ ] Finish the /help guide pages 1–7 and the /docs developer section 1–8; every translation goes to Dot packages (2026-12-01). Left (code): a guides E2E spec; the desktop guide is held until release (audit 2026-12-07)
+- [ ] Finish the /help guide pages 1–7 and the /docs developer section 1–8; every translation goes to Dot packages (2026-12-01). Done (fix/help-roundtrip): the guides E2E (`every guide opens in English and German with its headings and no broken Help link`, e2e/styles-site/help.spec.ts). Left: the desktop guide is held until release (audit 2026-12-07)
 - [ ] Dot packages: the SW1 site patch, the next UI translation package and LX2 (picture tags) (2026-12-01) — The remaining Patchwork Gye Busan layout is fixed on `tmpl/patchwork-fix`. Left (code): the next UI translation package TR38 from Dot (audit 2026-12-07)
 - [x] SVG save during a slow save (Codex review r10 of feat/svg-shape-handles, 2026-12-05, P1, older than this branch): the SVG editor reports only dirty transitions, so a second edit committed while a save is being written does not advance the shell's change counter, and the first save then marks the tab clean. Fixed by the one shared edit-counter save contract for all editors that fix/upscale-followups introduces; check SVG against it once that merges. — done (merged 1a023a2946, audit 2026-12-07)
 - [ ] Next Dot UI package: Settings › Region's heading `settingsRegion` ("Region", `apps/web/src/settings/locales/`), English in the 19 other dictionaries; region names come from Intl (feat/region, 2026-12-07)
