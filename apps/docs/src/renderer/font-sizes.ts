@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import type { Lang } from '@gladoffice/i18n'
-import { parseUnitValue } from '@gladoffice/ui/units'
 
 interface NamedFontSize {
   readonly name: string
@@ -85,15 +84,16 @@ function clampFontSize(pt: number): number {
   return Math.min(FONT_SIZE_MAX_PT, Math.max(FONT_SIZE_MIN_PT, Math.round(pt * 2) / 2))
 }
 
-/** Typed text \u2192 points: a CJK size name, or a number (with a unit such as `16px` or `12\u78c5`,
- * converted) rounded to half points; null when unusable */
+/** Typed text \u2192 points: a CJK size name, or a number, with pt or \u78c5 or none, rounded to
+ * half points; null when unusable. Not the shared unit parser: this field is in Docs' first
+ * open, which that parser's word list does not fit (quality.md, Budgets). */
 export function parseFontSize(text: string, lang: Lang): number | null {
   const raw = text.trim().normalize('NFKC')
   if (!raw) return null
   const named = namedFontSizes(lang).find((n) => n.name === raw)
   if (named) return named.pt
-  const n = parseUnitValue(raw, 'pt')
-  return n !== null && n > 0 ? clampFontSize(n) : null
+  const n = Number(raw.replace(/\s*(pt|\u78c5)$/i, ''))
+  return Number.isFinite(n) && n > 0 ? clampFontSize(n) : null
 }
 
 /**

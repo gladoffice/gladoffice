@@ -44,6 +44,8 @@ export const docsDialogs = {
   paperSize: lazyPart(() => import('./PaperSizeDialog.svelte')),
   caption: lazyPart(() => import('./ReferencesCaptionDialog.svelte')),
   source: lazyPart(() => import('./ReferencesSourceDialog.svelte')),
+  // the ribbon font size's unit, drawn once this arrives (just after the first paint)
+  unitBox: lazyPart(() => import('@gladoffice/ui/svelte/UnitBox.svelte')),
 }
 
 /** Load every dialog: for a host or a test that needs them all at once. */

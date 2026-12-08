@@ -1,7 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { formatUnitValue } from '@gladoffice/ui/units'
-
 /** Word's Preferences ▸ General ▸ "Show measurements in units of": one
  * preference every length field (ruler, margins, indents, sizes) follows.
  * Storage stays in twips; only presentation changes. Font size, line and
@@ -94,7 +92,7 @@ export function fromUnit(value: number, unit: MeasurementUnit): number {
 /** The number a length field shows for `twips` (its unit is drawn beside it): rounded per
  * unit, trailing zeros trimmed. */
 export function formatLengthNumber(twips: number, unit: MeasurementUnit): string {
-  return formatUnitValue(toUnit(twips, unit), DECIMALS[unit])
+  return String(toUnit(twips, unit))
 }
 
 /** `2.54 cm`, `1 in`, `12 pt` for captions and tooltips: the untranslated unit symbol

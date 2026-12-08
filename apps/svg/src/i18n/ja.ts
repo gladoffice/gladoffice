@@ -261,6 +261,7 @@ export default {
   'timeline.currentTimeDuration': '現在の時間とデュレーション',
   'timeline.duration': 'デュレーション',
   'timeline.frameRate': 'フレームレート',
+  'timeline.secondsShort': '秒',
   'timeline.fpsShort': 'fps',
   'timeline.snapOn': 'フレームへのスナップがオン',
   'timeline.snapHint': 'フレームへのスナップがオンです。Altキーを押している間は無効になります',

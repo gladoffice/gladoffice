@@ -397,11 +397,18 @@
   gap: var(--space-1);
 }
 
+.gladoffice-svg .property-input-wrap {
+  position: relative;
+  display: block;
+  min-width: 0;
+}
+
 .gladoffice-svg .property-field input {
   width: 100%;
   height: 27px;
   padding-block: 0;
-  padding-inline: 7px;
+  /* room for the unit at the end, px the widest (shell.md, Units inside number fields) */
+  padding-inline: 7px 24px;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   color: var(--text);
@@ -839,9 +846,12 @@
   color: var(--text-muted);
 }
 
-/* a field's own padding never covers its unit (UnitBox, shell.md › Units inside number fields) */
-.gladoffice-svg .gladoffice-unit-box.gladoffice-unit-box-on > input {
-  padding-inline-end: calc(var(--unit-room, 1em) + 10px);
+.gladoffice-svg .property-suffix {
+  position: absolute;
+  top: 50%;
+  inset-inline-end: 7px;
+  transform: translateY(-50%);
+  pointer-events: none;
 }
 
 .gladoffice-svg .timeline-transport {
@@ -890,6 +900,10 @@
   padding: 0 2px 0 var(--space-2);
   outline: 0;
   appearance: textfield;
+}
+
+.gladoffice-svg .timeline-setting-input > span {
+  padding: 0 5px 0 2px;
 }
 
 .gladoffice-svg .timeline-snap-status {
@@ -1187,7 +1201,9 @@
 }
 
 .gladoffice-svg .easing-values input::-webkit-inner-spin-button,
-.gladoffice-svg .easing-values input::-webkit-outer-spin-button {
+.gladoffice-svg .easing-values input::-webkit-outer-spin-button,
+.gladoffice-svg .timeline-setting-input input::-webkit-inner-spin-button,
+.gladoffice-svg .timeline-setting-input input::-webkit-outer-spin-button {
   margin: 0;
   appearance: none;
 }
@@ -1584,6 +1600,10 @@
   background: var(--hover);
   font-family: var(--font-ui);
   font-size: var(--text-sm);
+}
+
+.gladoffice-svg .property-suffix {
+  font-family: var(--font-ui);
 }
 
 .gladoffice-svg .keyframe-toggle {
@@ -2068,14 +2088,14 @@
   outline-offset: 2px;
 }
 
-/* the digits keep their room; a unit inside adds its own and its gap (8px more than the 2px end) */
 .gladoffice-svg .timeline-setting-input input {
-  width: calc(50px + var(--unit-room, -8px) + 8px);
+  width: 50px;
   color: var(--text);
   font: var(--text-sm) var(--font-ui);
 }
 
-.gladoffice-svg .timeline-setting-input > .gladoffice-unit {
+.gladoffice-svg .timeline-setting-input > span {
+  color: var(--text-tertiary);
   font-size: var(--text-xs);
 }
 
@@ -3187,6 +3207,11 @@
 
 .gladoffice-svg .property-field.is-animated input {
   color: var(--svg-accent);
+}
+
+.gladoffice-svg .property-suffix {
+  color: var(--text-tertiary);
+  font-size: var(--text-xs);
 }
 
 .gladoffice-svg .paint-trigger {

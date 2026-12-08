@@ -30,6 +30,7 @@
     min={ONION_LIMITS.before.min}
     max={ONION_LIMITS.before.max}
     clampBelow
+    suffix=""
     onCommit={(value) => set('before', value)}
   />
   <TimingField
@@ -39,6 +40,7 @@
     min={ONION_LIMITS.after.min}
     max={ONION_LIMITS.after.max}
     clampBelow
+    suffix=""
     onCommit={(value) => set('after', value)}
   />
   <TimingField
@@ -48,7 +50,7 @@
     min={ONION_LIMITS.step.min}
     max={ONION_LIMITS.step.max}
     clampBelow
-    word={t('onion.frames')}
+    suffix={t('onion.frames')}
     onCommit={(value) => set('step', value)}
   />
 </div>
@@ -68,9 +70,8 @@
     white-space: nowrap;
   }
 
-  /* as global.css: a unit inside (Every's frames) adds its own room */
-  .onion-settings :global(.timeline-setting .timeline-setting-input input) {
-    width: calc(36px + var(--unit-room, -8px) + 8px);
+  .onion-settings :global(.timeline-setting-input input) {
+    width: 36px;
   }
 
   /* the narrow timeline hides its fields' labels (global.css); Before and After would then be

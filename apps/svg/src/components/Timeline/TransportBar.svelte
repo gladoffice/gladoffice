@@ -86,7 +86,7 @@
         value={Number((duration / 1000).toFixed(3))}
         min={0.001}
         step={0.1}
-        unit="s"
+        suffix={t('timeline.secondsShort')}
         onCommit={(seconds) =>
           editor.document.execute(SetProjectTimingCommand({ duration: seconds * 1000 }))}
       />
@@ -95,7 +95,7 @@
         value={fps}
         min={1}
         step={1}
-        word={t('timeline.fpsShort')}
+        suffix={t('timeline.fpsShort')}
         onCommit={(nextFps) => editor.document.execute(SetProjectTimingCommand({ fps: nextFps }))}
       />
       <label class="timeline-setting timeline-loop" title={t('timeline.loopHint')}>

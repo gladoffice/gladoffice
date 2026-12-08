@@ -139,7 +139,7 @@
         value={Math.round(shadow.opacity * 100)}
         min={0}
         max={100}
-        unit="%"
+        suffix="%"
         onChange={(value, mergeKey) =>
           changeShadow({ opacity: value / 100 }, 'Set shadow opacity', mergeKey)}
       />

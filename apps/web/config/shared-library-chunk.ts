@@ -30,6 +30,7 @@ import {
   soundTags,
   menuSelect,
   synthPrng,
+  unitFields,
   uiShapes,
   upscaleParts,
   imageOnUse,
@@ -61,6 +62,8 @@ export function sharedLibraryChunk(id: string): string | undefined {
   // the renamed-kinds table, and apart from it the shared MenuSelect (config/shared-helpers.ts)
   if (shellEditorShared.test(path)) return 'renamed-kinds'
   if (menuSelect.test(path)) return 'menu-select'
+  // the unit box, the number field with a unit and the unit parser (config/shared-helpers.ts)
+  if (unitFields.test(path)) return 'unit-field'
   // the op catalogue with its alias normalizer (config/shared-helpers.ts)
   if (opCatalog.test(path)) return 'op-catalog'
   // the render tool's catalog entry with the export settings (config/shared-helpers.ts)

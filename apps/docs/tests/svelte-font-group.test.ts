@@ -9,6 +9,7 @@ import { translate, type StringKey } from '@gladoffice/docs-core/i18n/locale'
 import { computeFormatState } from '../src/renderer/components/ribbon-format-state'
 import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
 import FontGroup from '../src/web-svelte/FontGroup.svelte'
+import { docsDialogs } from '../src/web-svelte/docs-dialogs'
 import type { FontGroupProps } from '../src/web-svelte/font-group-props'
 import { createFontStepper } from '../src/renderer/font-step'
 import { stepFontSize } from '../src/renderer/font-sizes'
@@ -240,6 +241,9 @@ it('normalizes mixed sizes with typed, named and half-point values', async () =>
 it('docs: the font size field shows its unit', async () => {
   const editor = editorWith([{ sizeHalfPoints: 21 }])
   const view = ui({ editor, lang: 'zh' })
+  // the unit box arrives just after the first paint (docs-dialogs.ts)
+  await docsDialogs.unitBox.load()
+  flushSync()
   const unit = view.target.querySelector<HTMLElement>('.gladoffice-unit')!
   expect(unit.textContent).toBe('pt')
   expect(view.size().getAttribute('aria-describedby')).toBe(unit.id)
@@ -251,7 +255,7 @@ it('docs: the font size field shows its unit', async () => {
   )
   expect(names).toContain('五号')
   view.size().focus()
-  await type(view.size(), '16px')
+  await type(view.size(), '12 pt')
   key(view.size(), 'Enter')
   expect(attrs(editor).sizeHalfPoints).toBe(24)
   await type(view.size(), '五号')

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /** @vitest-environment jsdom */
+import { readFileSync } from 'node:fs'
 import { afterEach, expect, it, vi } from 'vitest'
 import { flushSync, mount, unmount } from 'svelte'
 import SliderField from '../src/svelte/SliderField.svelte'
@@ -182,17 +183,15 @@ it('the unit sits inside the field and only the number is text', () => {
   // the arrow is outside the box
   expect(field.parentElement!.querySelector('.gladoffice-slider-arrow')).toBeNull()
   // the unit lies over the field and takes no pointer, so a press lands in the number
-  const css = Object.values(
-    import.meta.glob<string>('../src/svelte/UnitBox.svelte', {
-      query: '?raw',
-      import: 'default',
-      eager: true,
-    }),
-  )[0]!
-  expect(css).toMatch(/\.gladoffice-unit\s*\{[^}]*pointer-events:\s*none/)
-  expect(css).toMatch(/\.gladoffice-unit\s*\{[^}]*position:\s*absolute/)
-  expect(css).toMatch(/\.gladoffice-unit\s*\{[^}]*user-select:\s*none/)
-  expect(css).toMatch(/\.gladoffice-unit\s*\{[^}]*color:\s*var\(--text-secondary\)/)
+  // read from disk: Vitest serves CSS modules empty, ?raw included
+  const css = readFileSync(`${import.meta.dirname}/../src/unit-box.css`, 'utf8')
+  const rule = /\.gladoffice-unit\.gladoffice-unit\s*\{[^}]*/.exec(css)![0]
+  expect(rule).toMatch(/pointer-events:\s*none/)
+  expect(rule).toMatch(/position:\s*absolute/)
+  expect(rule).toMatch(/user-select:\s*none/)
+  expect(rule).toMatch(/color:\s*var\(--text-secondary\)/)
+  // the look is in the document once a box is drawn
+  expect(document.head.querySelector('style[data-gladoffice-unit-box]')).not.toBeNull()
   // without a unit there is no unit element
   const plain = render().target
   expect(plain.querySelector('.gladoffice-unit')).toBeNull()

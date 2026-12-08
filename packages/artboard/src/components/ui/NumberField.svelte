@@ -60,12 +60,7 @@
   }
 </script>
 
-<label
-  class="number-field"
-  style:--number-width="{width}px"
-  onkeydowncapture={reread}
-  onblurcapture={reread}
->
+<label class="number-field" onkeydowncapture={reread} onblurcapture={reread}>
   {#if label}<span class="hint">{label}</span>{/if}
   <!-- no unit: the box draws none and a typed unit is refused -->
   <UnitField
@@ -76,7 +71,13 @@
     {step}
     label={ariaLabel}
     {blurOnEnter}
-    attrs={{ 'data-command': command }}
+    attrs={{
+      'data-command': command,
+      // inline, not in this component's stylesheet, which is in Slides' first-open CSS
+      // (quality.md, Budgets); the unit's room (UnitBox's --unit-room, set only with a
+      // unit) comes on top of the number's width
+      style: `width:calc(${width}px + var(--unit-room, -10px) + 10px);background:transparent;text-align:right;font-weight:500;outline:none`,
+    }}
     class="value"
     onCommit={(v) => {
       if (v !== null) onCommit(v)
@@ -107,22 +108,5 @@
 
   .hint {
     color: var(--color-ink-400);
-  }
-
-  .number-field :global(input.value) {
-    width: var(--number-width);
-    border: 0;
-    padding-block: 0;
-    padding-inline-start: 0;
-    background-color: transparent;
-    color: inherit;
-    text-align: right;
-    font-weight: 500;
-    outline-style: none;
-  }
-
-  /* the unit's room comes on top of the number's width */
-  .number-field :global(.gladoffice-unit-box-on > input.value) {
-    width: calc(var(--number-width) + var(--unit-room, 1em) + 10px);
   }
 </style>
