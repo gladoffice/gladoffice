@@ -4108,8 +4108,12 @@ and picks once when the palette closes`. `alert`, `window.confirm` and `window.p
   the platform's `dialogs` (`confirm`, and `alert` with only an OK button), which the shell backs
   with that dialog (`setDialogHost`); an editor frame sends the question to the shell (`confirm`,
   answered by `confirmed`), so the browser's dialog is never reached, in the desktop app either.
+  A newer question replaces the one shown (answering it no); a message waits until the dialog
+  shown closes, so two MusicXML imports with reports show both.
   Tests: `platform › asks the registered dialog host, never the browser`, `editor-file-bridge ›
-a frame's question is the shell's dialog: the answer comes back, a closed frame says no`. File inputs stay
+a frame's question is the shell's dialog: the answer comes back, a closed frame says no`,
+`an editor's message waits for the dialog shown, so two reports show one after the other`
+(`apps/web/tests/save-gesture.test.ts`). File inputs stay
   native: each is hidden behind our own button and opens the system's file dialog.
 - **The check.** `bun run check:native-controls` (`tools/check-native-controls.mjs`, in CI and
   in `test:affected`) refuses, in `.svelte`, `.ts` and `.tsx` files, a `<select>` (markup,

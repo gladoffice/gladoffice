@@ -50,7 +50,8 @@ export interface SaveFontsChoice {
 
 /**
  * A modal yes/no question in the shell's own dialog (never a browser `confirm`).
- * The caller supplies already-translated text; a newer question cancels an older one (no).
+ * The caller supplies already-translated text; a newer question cancels an older one (no),
+ * a message waits until the dialog shown closes.
  * An editor's question through the platform has no title; `alone` is a message with only
  * the one button (the platform's `alert`).
  */
@@ -70,14 +71,27 @@ interface ConfirmText {
  * resolves undefined, never answered (a recovery copy stays).
  */
 export function askConfirmAnswer(text: ConfirmText): Promise<boolean | undefined> {
+  // a message waits for the dialog shown: two editor reports must both be read
+  if (text.alone && dialogs.confirm)
+    return new Promise((resolve) => waiting.push(() => resolve(askConfirmAnswer(text))))
   dialogs.confirm?.answer(undefined)
   return new Promise((resolve) => {
     // $state stores a proxy of the request, so it is recognized by its function
     function answer(value: boolean | undefined): void {
-      if (dialogs.confirm?.answer === answer) dialogs.confirm = undefined
+      if (dialogs.confirm?.answer === answer) closeConfirm()
       resolve(value)
     }
     dialogs.confirm = { ...text, answer }
+  })
+}
+
+const waiting: (() => void)[] = []
+
+/** after the current turn, a question that replaced the dialog keeps it; else a message shows */
+function closeConfirm(): void {
+  dialogs.confirm = undefined
+  queueMicrotask(() => {
+    if (!dialogs.confirm) waiting.shift()?.()
   })
 }
 
@@ -96,7 +110,7 @@ export async function askText(text: {
     function answer(value: boolean | undefined): void {
       // the field is edited through the state's proxy: read it there, before it goes
       const typed = dialogs.confirm?.field?.value ?? ''
-      if (dialogs.confirm?.answer === answer) dialogs.confirm = undefined
+      if (dialogs.confirm?.answer === answer) closeConfirm()
       resolve(value ? typed : undefined)
     }
     dialogs.confirm = {

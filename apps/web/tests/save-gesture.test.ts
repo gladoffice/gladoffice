@@ -51,6 +51,29 @@ it('answering a confirm question clears it from the dialog store', async () => {
   expect(dialogs.dialogs.confirm).toBeUndefined()
 })
 
+it("an editor's message waits for the dialog shown, so two reports show one after the other", async () => {
+  const question = dialogs.askConfirm({ message: 'Q', confirm: 'OK' })
+  const first = dialogs.askConfirm({ message: 'Report 1', confirm: 'OK', alone: true })
+  const second = dialogs.askConfirm({ message: 'Report 2', confirm: 'OK', alone: true })
+  await Promise.resolve()
+  expect(dialogs.dialogs.confirm?.message).toBe('Q')
+  dialogs.dialogs.confirm!.answer(true)
+  await expect(question).resolves.toBe(true)
+  await vi.waitFor(() => expect(dialogs.dialogs.confirm?.message).toBe('Report 1'))
+  dialogs.dialogs.confirm!.answer(true)
+  await expect(first).resolves.toBe(true)
+  await vi.waitFor(() => expect(dialogs.dialogs.confirm?.message).toBe('Report 2'))
+  // the text dialog closes the same way: a message behind it shows after it
+  const note = dialogs.askText({ title: 'Note', label: 'Note', confirm: 'Save' })
+  await expect(second).resolves.toBe(false)
+  const third = dialogs.askConfirm({ message: 'Report 3', confirm: 'OK', alone: true })
+  dialogs.dialogs.confirm!.answer(false)
+  await expect(note).resolves.toBeUndefined()
+  await vi.waitFor(() => expect(dialogs.dialogs.confirm?.message).toBe('Report 3'))
+  dialogs.dialogs.confirm!.answer(true)
+  await expect(third).resolves.toBe(true)
+})
+
 it('a newer confirm question answers the older one with no, or unanswered when asked so', async () => {
   const unanswered = dialogs.askConfirmAnswer({ title: 'A', message: 'M', confirm: 'OK' })
   const first = dialogs.askConfirm({ title: 'A', message: 'M', confirm: 'OK' })
