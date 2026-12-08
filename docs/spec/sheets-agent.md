@@ -58,7 +58,11 @@ A reloaded window (scrolling back, or after inserting or deleting rows or column
 lays a session style over a file formula as a style-only write that Univer's formula
 controllers skip: the formula and its cached value stay (tests: "a reloaded window
 keeps a styled file formula"). A plain style write used to drop the formula, and the
-cell went blank.
+cell went blank. The style-only write names a text value's type, so a cached text result
+such as `"007"` stays text. A session formula over a file formula that only the sheet's
+own row and column inserts and removals shifted (`=SUM(A3)` that is now `=SUM(A4)`) keeps
+the file's cached result, so in Manual calculation it does not reload blank (tests: "in
+Manual calculation a reloaded styled formula keeps its result").
 
 ## Edits and undo
 
@@ -159,8 +163,12 @@ answer "not available headless … use the GladOffice app".
   formats paste writes the styles as a local-only style mutation that Univer's formula
   controllers skip. Its undo is the same mutation from one snapshot per cell: the cell
   styles, then the text runs' formatting put back beside the mutation, never a value, a
-  formula or the rich text itself (`style-replay-undo.ts`). The paste options popup's
-  Format first rolls the ordinary paste back with Univer's whole-cell undo, as Undo would.
+  formula or the rich text itself (`style-replay-undo.ts`). The mutation still marks its
+  cells dirty, so a formula that reads a number format (`=ISDATE(A1)`) recalculates after
+  the paste and its undo. The paste options popup's
+  Format first rolls the ordinary paste back with Univer's whole-cell undo, as Undo would;
+  an agent's formats paste closes the popup, as Univer's own commands do, so that Format
+  never rolls back the agent's step.
   As with every style change, Univer re-reads a cached text result's type (`="00123"`
   shows 123 until recalculated). Transpose swaps the target's size and shifts each formula by
   its own cell's move. A filtered copy cannot transpose or paste formats. Headless, `formats`
@@ -561,6 +569,8 @@ editable and the shell host can read run attachments.
 - `Univer's Paste Special formats keeps the target's formula through the wrapped hook`
 - `Undo, Redo, Undo of a formats paste keeps per-word bold and italic`
 - `the undo of a formats paste writes no value or formula`
+- `an agent's formats paste closes Univer's paste options, whose Format would undo it`
+- `a pasted number format recalculates the formulas that read it, and so does its undo`
 - `Sheets Paste Special formats keeps the target's formula` (E2E)
 - `the paste options popup's Format keeps the target's formula` (E2E)
 - `transpose turns source rows into target columns`

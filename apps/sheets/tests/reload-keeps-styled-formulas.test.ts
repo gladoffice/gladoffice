@@ -7,6 +7,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { patchWorksheetRange } from '../src/renderer/univer-sync/worksheet-patch'
 import { toSaveEdits } from '../src/renderer/edit-journal'
+import { setManualCalculation } from '../src/renderer/calc-options'
 import type { WorkbookRangeResult } from '../src/shared/desktop-api'
 import { ribbonOpsFixture } from './ribbon-ops-harness'
 
@@ -105,5 +106,70 @@ describe('a reloaded window keeps a styled file formula', () => {
     f.select('A3')
     await f.run('insert-col-here')
     await expectFormulaKept(f, command, 'C3', [2, 2], true)
+  })
+})
+
+describe('in Manual calculation a reloaded styled formula keeps its result', () => {
+  const reload = (
+    f: ReturnType<typeof ribbonOpsFixture>,
+    cells: WorkbookRangeResult['cells'],
+    previous?: typeof WINDOW,
+  ) =>
+    patchWorksheetRange(
+      f.sheet(),
+      previous,
+      WINDOW,
+      cells,
+      [],
+      [],
+      [],
+      [],
+      null,
+      true,
+      f.state.editJournal,
+    )
+
+  it('a row insert that shifts its reference', async () => {
+    const f = ribbonOpsFixture()
+    fixtures.push(f)
+    setManualCalculation(f.runtime, true)
+    reload(f, [
+      { row: 2, column: 0, value: 6 },
+      { row: 2, column: 1, value: 6, formula: '=SUM(A3)' },
+    ])
+    f.select('B3')
+    await f.run('bold')
+    f.select('B2')
+    await f.run('insert-row-here')
+    // the file's cells one row down, the formula's text as the file holds it
+    reload(
+      f,
+      [
+        { row: 3, column: 0, value: 6 },
+        { row: 3, column: 1, value: 6, formula: '=SUM(A3)' },
+      ],
+      WINDOW,
+    )
+    const cell = f.sheet().getRange('B4')
+    expect(cell.getFormula()).toBe('=SUM(A4)')
+    expect(cell.getValue()).toBe(6)
+    expect(cell.getCellStyleData()?.bl).toBe(1)
+  })
+
+  it('a text result such as "007"', async () => {
+    const f = ribbonOpsFixture()
+    fixtures.push(f)
+    setManualCalculation(f.runtime, true)
+    const cells = [{ row: 2, column: 1, value: '007', formula: '=TEXT(7,"000")' }]
+    reload(f, cells)
+    f.select('B3')
+    await f.run('bold')
+    f.select('B5')
+    await f.run('insert-row-here')
+    reload(f, cells, WINDOW)
+    const cell = f.sheet().getRange('B3')
+    expect(cell.getFormula()).toBe('=TEXT(7,"000")')
+    expect(cell.getValue()).toBe('007')
+    expect(cell.getCellStyleData()?.bl).toBe(1)
   })
 })
