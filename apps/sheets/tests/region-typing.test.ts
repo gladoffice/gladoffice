@@ -74,6 +74,11 @@ it('Data From Text/CSV reads by the Region', () => {
     ],
   ])
   expect(csvImportValues('9.3.2016\n', csv, true)?.[0]?.[0]).toMatchObject({ v: 40976 })
+  // a grouped number stays General, as an opened CSV's does; prose keeps one column
+  expect(csvImportValues('1.234,5678\n', csv, false)).toEqual([[{ v: 1234.5678, t: NUMBER }]])
+  expect(csvImportValues('Notes\nready; waiting\ndone\n', csv, false)?.[1]).toEqual([
+    { v: 'ready; waiting', t: STRING },
+  ])
   // a decimal comma does not split a single column
   expect(csvImportValues('1,5\n2,25\n', csv, false)).toEqual([
     [{ v: 1.5, t: NUMBER }],
