@@ -591,7 +591,7 @@ function importElement(
             lengthValue(
               element.getAttribute(name),
               0,
-              { ...context.viewport, fontSize: style.fontSize },
+              context.viewport,
               name === 'rx' ? 'x' : 'y',
               context.warnings,
               `<rect> ${name}`,

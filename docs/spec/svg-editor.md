@@ -418,8 +418,7 @@ origin only`, `Preview original animation plays the Lottie on the content origin
     height; equal radii (Ctrl) within the smaller half. The model has `ry` beside `rx`; an
     absent `ry` equals `rx`, as in SVG (a `<rect>` with only `ry` rounds with it on both
     axes; a percentage is of the viewport's width for `rx`, its height for `ry`; a physical unit
-    is converted to user units, em and ex at the rect's own font size: `a rect's radius in em
-is read at the rect's own font size`), and only
+    is converted to user units, em and ex at the initial 16 px font size), and only
     a differing `ry` is kept and written. The top-left handle moves the rectangle's origin, so it is not shown while
     auto-key records (Animate mode with auto-key on) or when the shape has position,
     rotation or scale keys or is attached to a bone: there it would key a move
