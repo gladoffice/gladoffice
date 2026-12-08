@@ -704,7 +704,8 @@ once, before the dialog’s close event; a switch never blocks the new library`;
 (`packages/artboard/src/components/panels/libraries.test.ts`) `a template whose chosen
 language arrives after the file was taken opens as a new file`;
 (`apps/audio/tests/sound-library.test.ts`) `a library sound chosen during playback goes in at
-the playhead, not the cursor`; (`apps/pdf/tests/app/cov-edit-object-ribbon.test.ts`) `a
+the playhead, not the cursor`; (`apps/audio/tests/project.test.ts`) `a library sound sent to
+a read-only project while it plays is refused and playback goes on`; (`apps/pdf/tests/app/cov-edit-object-ribbon.test.ts`) `a
 refused library picture leaves a PDF on its Home ribbon with its tool and tab`.
 
 Review round 4 (the class of late completions): (`apps/web/tests/components/library-dialog.test.ts`)
