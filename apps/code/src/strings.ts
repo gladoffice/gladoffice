@@ -3,6 +3,7 @@ import { format, type Params } from '@gladoffice/i18n'
 import { lazyStrings } from '@gladoffice/i18n/lazy-strings'
 
 // English defines the key set; translations live in ./i18n/<lang>.ts and load on demand.
+/** @public tools/i18n-untranslated.mjs reads the first exported object as the English */
 export const english = {
   wrap: 'Wrap lines',
   preview: 'Preview',
