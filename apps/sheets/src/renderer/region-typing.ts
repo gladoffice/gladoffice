@@ -49,6 +49,20 @@ export function regionTypedCell(cell: Cell, pattern: string | undefined, date190
   return keep ? value : { ...value, s: { n: { pattern: read.z! } } }
 }
 
+/**
+ * A Data › From Text/CSV field read as the engine reads an opened CSV's (`CsvRegion`): a
+ * number or date as the Region writes it, else text; null in en-US and for an empty field.
+ * Only a date takes a format: a grouped number stays General, as the engine keeps it.
+ */
+export function regionCsvCell(field: string, date1904: boolean): ICellData | null {
+  if (regionFormats().locale === 'en-US' || !field) return null
+  const read = regionValue(field)
+  if (!read) return { v: field, t: CellValueType.STRING }
+  const t = CellValueType.NUMBER
+  if (read.z === undefined || !numfmt.isDateFormat(read.z)) return { v: read.v, t }
+  return { v: date1904 ? read.v - DAYS_1904 : read.v, t, s: { n: { pattern: read.z } } }
+}
+
 /** Shows and reads the edited cell by the Region, around Univer's own reading. */
 export function installRegionTyping(
   runtime: UniverRuntime,

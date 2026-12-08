@@ -3,6 +3,8 @@
 import { CellValueType } from '@univerjs/core'
 import { afterEach, expect, it } from 'vitest'
 import { useRegionFormats } from '@gladoffice/sheets-core/region-formats'
+import * as csv from '@gladoffice/xlsx-gateway/gateway/csv-import'
+import { csvImportValues } from '../src/renderer/data-tools-actions'
 import { regionEditorCell, regionTypedCell } from '../src/renderer/region-typing'
 
 afterEach(() => useRegionFormats(undefined))
@@ -54,4 +56,34 @@ it("the editor shows a number with the Region's decimal separator", () => {
   useRegionFormats(undefined)
   const cell = { v: 1.5 }
   expect(regionEditorCell(cell)).toBe(cell)
+})
+
+it('Data From Text/CSV reads by the Region', () => {
+  const id = '123456789012345678'
+  const file = `1,5;9.3.2016;192.168.1.1;${id};1.5;007\n`
+  useRegionFormats('DE')
+  const STRING = CellValueType.STRING
+  expect(csvImportValues(file, csv, false)).toEqual([
+    [
+      { v: 1.5, t: NUMBER },
+      { v: 42438, t: NUMBER, s: { n: { pattern: 'd.m.yyyy' } } },
+      { v: '192.168.1.1', t: STRING },
+      { v: id, t: STRING },
+      { v: '1.5', t: STRING },
+      { v: '007', t: STRING },
+    ],
+  ])
+  expect(csvImportValues('9.3.2016\n', csv, true)?.[0]?.[0]).toMatchObject({ v: 40976 })
+  // a grouped number stays General, as an opened CSV's does
+  expect(csvImportValues('1.234,5678\n', csv, false)).toEqual([[{ v: 1234.5678, t: NUMBER }]])
+  // a decimal comma does not split a single column
+  expect(csvImportValues('1,5\n2,25\n', csv, false)).toEqual([
+    [{ v: 1.5, t: NUMBER }],
+    [{ v: 2.25, t: NUMBER }],
+  ])
+
+  useRegionFormats(undefined)
+  expect(csvImportValues('1.5,1,5,9.3.2016,007\n', csv, false)).toEqual([
+    [{ v: 1.5 }, { v: 1 }, { v: 5 }, { v: '9.3.2016' }, { v: '007' }],
+  ])
 })
