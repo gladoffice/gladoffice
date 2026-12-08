@@ -14,6 +14,7 @@ import {
   elementSpid,
   listSlideLayouts,
   openPptx,
+  reparseDeck,
   savePptx,
   setSlideAdvanceTime,
   setSlideHidden,
@@ -59,6 +60,7 @@ import {
   placeholderSlots,
   rebindConnectors,
   relinkLayout,
+  seedSlide,
   writeMasters,
   writeNewPage,
   writeSlideSize,
@@ -84,12 +86,16 @@ export async function savePptxOnto(
 ): Promise<{ bytes: Uint8Array; notice: ExportNotice[]; source: PptxSource }> {
   const load = options.loadImage ?? loadDataUrl
   const notice: ExportNotice[] = []
-  const opened = await openPptx(base.bytes)
+  let opened = await openPptx(base.bytes)
+  // a deck saved with no slides has none to insert new ones after; without a layout to seed
+  // one on, it exports afresh
+  if (!opened.deck.slides.length) {
+    if (!seedSlide(opened)) return exportPptx(doc, options)
+    opened = reparseDeck(opened)
+  }
   // a PowerPoint 365 3D model keeps its own frame; its code loads only for a deck with a
   // GLB part (scene3d-embed.md, Budgets)
   await loadModel3dFrames(opened)
-  // a deck saved with no slides has none to insert new ones after: export afresh
-  if (!opened.deck.slides.length) return exportPptx(doc, options)
   const layouts = new Set(listSlideLayouts(opened.archive).map((l) => l.path))
   arrangeSlides(opened, doc, base, layouts)
   // the slide size is the document's, whether or not any page changed with it
