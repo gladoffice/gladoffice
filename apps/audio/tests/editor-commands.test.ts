@@ -271,9 +271,10 @@ describe('audio editor commands', () => {
 
   it('an edit made while an unchanged file is saved stays unsaved', async () => {
     const left = await rampOpen(1)
-    // nothing changed: Save hands back the opened file
+    // nothing changed: Save hands back the opened file, with its revision (shell.md, Save state)
     const file = await ui.handle!.save()
-    expect(file).toBe(ui.ctx.file)
+    expect(file).toEqual({ ...ui.ctx.file, rev: expect.any(Number) })
+    expect(file.bytes).toBe(ui.ctx.file.bytes)
     setVolume('0.5')
     ui.handle!.saved!(file)
     expect(ui.ctx.onDirty).toHaveBeenLastCalledWith(true)
