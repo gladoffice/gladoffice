@@ -6,6 +6,7 @@
 import {
   cleanMetadata,
   joinList,
+  readMetadata as checkedMetadata,
   splitKeywords,
   splitNames,
   type Metadata,
@@ -30,13 +31,17 @@ function readLanguage(doc: PdfDocument): string {
 export function readPdfInfo(doc: PdfDocument): PdfInfo {
   const meta = readMetadata(doc);
   const language = readLanguage(doc);
-  const info: PdfInfo = cleanMetadata({
-    title: meta.title,
-    description: meta.subject,
-    keywords: splitKeywords(meta.keywords),
-    authors: splitNames(meta.author).map((name) => ({ name })),
-    language: language ? [language] : [],
-  });
+  // through the common reader, so pdf read never reports what pdf_metadata_set refuses
+  // (a /Lang of en_US, a string over the limit)
+  const info: PdfInfo = checkedMetadata(
+    cleanMetadata({
+      title: meta.title,
+      description: meta.subject,
+      keywords: splitKeywords(meta.keywords),
+      authors: splitNames(meta.author).map((name) => ({ name })),
+      language: language ? [language] : [],
+    }),
+  );
   return meta.creator ? { ...info, creator: meta.creator } : info;
 }
 

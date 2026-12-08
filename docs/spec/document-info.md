@@ -192,7 +192,9 @@ apply` and `image apply` run the op on the document like any other; `pdf apply` 
   reads as none: PDFium cannot remove the key); and the PDF's own `creator` ↔ `Creator` (the
   Properties dialog's Creator). `license`, `licenseText` and `source` are refused: the PDF
   editor writes no XMP. `pdf_metadata_read` gives these fields and, read-only, `producer`,
-  `creationDate` and `modDate`.
+  `creationDate` and `modDate`. They are read as a tolerant reader reads common metadata, so a
+  `/Lang` that is no BCP 47 tag (`en_US`) is no language and an over-long string is cut
+  (`the Info reads only what the common metadata accepts`).
 - **Image** (`setDocumentInfo` in `image_apply`, group `document`): `title`, `description`,
   `authors`, `license`, `licenseText` and `source`, the fields a PNG holds; `keywords` and
   `language` are refused (no PNG keyword holds them). A PNG save writes them as `iTXt`
