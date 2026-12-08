@@ -141,8 +141,18 @@ export function modelFirstOpen(
   return { depth, requests: files.length, transfer, js, ms }
 }
 
-/** The models of every opening in editor-preload.json, by kind. */
-export function firstOpenModels(preload, graph, sizeOf) {
+/**
+ * The models of every opening in editor-preload.json, by kind, from the sizes of
+ * gladoffice-build.json. They take the Brotli sizes measured with the chunk hashes
+ * normalised, so new hashes for the same code never move a time budget (architecture.md,
+ * Compressed sizes).
+ */
+export function firstOpenModels(preload, graph, report) {
+  const sizes = new Map(report.sizes.map((entry) => [entry.file, entry]))
+  const sizeOf = (file) => ({
+    brotli: sizes.get(file)?.brotli ?? 0,
+    raw: sizes.get(file)?.raw ?? 0,
+  })
   return Object.fromEntries(
     Object.entries(preload.opening ?? {}).map(([kind, files]) => [
       kind,

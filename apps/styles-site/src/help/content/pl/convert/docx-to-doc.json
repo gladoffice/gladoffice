@@ -19,7 +19,7 @@
     },
     {
       "title": "Wybierz miejsce zapisu",
-      "text": "Za pierwszym razem konwerter pobiera około 35 MB i pokazuje postęp. Karta edytuje następnie `.doc`, a Zapisz nadal zapisuje DOC."
+      "text": "Za pierwszym razem konwerter pobiera około 35 MB danych i pokazuje postęp pobierania. Plik `.doc` jest kopią. Na karcie pozostaje otwarty plik `.docx`."
     }
   ],
   "kept": [

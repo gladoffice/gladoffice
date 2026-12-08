@@ -13,7 +13,10 @@ import {
 } from '@univerjs/core'
 import { ISheetClipboardService, type ISheetClipboardHook } from '@univerjs/sheets-ui'
 import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
-import { installFormulaSafeFormatPaste } from '../src/renderer/style-replay-undo'
+import {
+  installFormulaSafeFormatPaste,
+  replaceRangeStyles,
+} from '../src/renderer/style-replay-undo'
 import { toSaveEdits } from '../src/renderer/edit-journal'
 import { workbookMetadata } from '../src/web/bridge'
 import { changesValues } from '../src/web/formula-results'
@@ -134,6 +137,36 @@ it('the undo of a formats paste writes no value or formula', async () => {
   const [edit] = toSaveEdits(f.state.editJournal)
   expect(edit).toMatchObject({ row: 0, column: 4, writeValue: false })
   expect(edit?.formula).toBeUndefined()
+})
+
+it("an agent's formats paste closes Univer's paste options, whose Format would undo it", () => {
+  const disposePasteOptionsCache = vi.fn()
+  const f = workbookFixture(true, false, undefined, (univer) =>
+    univer
+      .__getInjector()
+      .add([
+        ISheetClipboardService,
+        { useValue: { disposePasteOptionsCache } as unknown as ISheetClipboardService },
+      ]),
+  )
+  fixtures.push(f)
+  replaceRangeStyles(f.runtime, f.workbook.getSheetBySheetId('data')!.getRange('H1'), [[{ bl: 1 }]])
+  expect(disposePasteOptionsCache).toHaveBeenCalledOnce()
+})
+
+it('a pasted number format recalculates the formulas that read it, and so does its undo', async () => {
+  const f = workbookFixture()
+  fixtures.push(f)
+  const sheet = f.workbook.getSheetBySheetId('data')!
+  sheet.getRange('A1').setValue(45000)
+  sheet.getRange('B1').setValue({ f: '=ISDATE(A1)' })
+  // Univer keeps a boolean result as 0 or 1
+  const isDate = () => sheet.getRange('B1').getValue()
+  await vi.waitFor(() => expect(isDate()).toBe(0))
+  replaceRangeStyles(f.runtime, sheet.getRange('A1'), [[{ n: { pattern: 'yyyy-mm-dd' } }]])
+  await vi.waitFor(() => expect(isDate()).toBe(1))
+  await f.runtime.univerAPI.undo()
+  await vi.waitFor(() => expect(isDate()).toBe(0))
 })
 
 const MAIN = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'

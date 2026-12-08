@@ -19,7 +19,7 @@
     },
     {
       "title": "Escolha onde salvar",
-      "text": "Na primeira vez, o conversor baixa cerca de 35 MB e mostra o progresso. A aba passa a editar o novo `.odt`, e Salvar mantém esse formato."
+      "text": "Na primeira vez, o conversor baixa cerca de 35 MB e mostra o progresso. O `.odt` é uma cópia: a aba continua no seu `.docx`. Abra o `.odt` para continuar editando a cópia."
     }
   ],
   "kept": [
@@ -44,7 +44,7 @@
       "text": "Macros em um DOCM não são gravadas no ODT."
     },
     {
-      "text": "O histórico de desfazer e a conversa com IA da aba terminam no Salvar Como, pois a aba reabre no novo arquivo."
+      "text": "A aba do `.docx` mantém o histórico de desfazer e a conversa com a IA; o `.odt` abre sem histórico nem conversa."
     }
   ],
   "sections": [

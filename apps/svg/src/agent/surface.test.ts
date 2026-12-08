@@ -3,6 +3,7 @@ import type { AgentContext, ToolExecution } from '@gladoffice/platform'
 import { SAVE_THROUGH_WORKSPACE } from '@gladoffice/platform/agent-surface'
 import { describe, expect, it, vi } from 'vitest'
 import { boneWorldMatrices, partMatrix, poseAt } from '../bones/pose'
+import { exportLottie } from '../io/lottie-export'
 import { createBlankProject } from '../model/factories'
 import { applyMatrix, getNodeWorldBBox } from '../model/geometry'
 import { Editor } from '../store/editor.svelte'
@@ -382,6 +383,21 @@ describe('svg agent and attached pictures', () => {
     expect(result.isError).toBe(true)
     expect(JSON.parse(result.output).failure).toMatchObject({ index: 1, op: 'addImage' })
     expect(result.output).toContain('is not a PNG, JPEG or WebP picture')
+    expect(editor.document.project).toBe(before)
+  })
+
+  it('importLottie replaces the drawing with an attached Lottie file in one undo step', async () => {
+    const lottie = exportLottie({ ...createBlankProject(), width: 320, height: 240 }).lottie
+    files.c = { name: 'intro.json', bytes: new TextEncoder().encode(JSON.stringify(lottie)) }
+    const { editor, begin, call } = attached('r', ['c'])
+    await begin()
+    const before = editor.document.project
+    const result = await call('r', 'svg_apply', {
+      ops: [{ op: 'importLottie', file: 'attachment:0' }],
+    })
+    expect(result.isError, result.output).toBeFalsy()
+    expect(editor.document.project).toMatchObject({ width: 320, height: 240, name: before.name })
+    editor.document.undo()
     expect(editor.document.project).toBe(before)
   })
 

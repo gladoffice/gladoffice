@@ -81,9 +81,12 @@ const DROP: ((l: DrawnLayer) => boolean)[] = [
  * The geometry with at most `max` points (the PowerPoint export's budget): first whole
  * layers go, in order (highlights, translucent shade, holes, shadows; never the body,
  * tint or opaque shade); then each ring is simplified (Ramer–Douglas–Peucker) with a
- * tolerance doubled from 0.25 px until it fits.
+ * tolerance doubled from 0.25 px until it fits. With `keepPieces` (a hand-drawn fill, whose
+ * every stroke and dot counts) a ring of more than four points keeps at least four, so no
+ * piece vanishes, and a drawing of very many pieces may stay over `max`; a drawn line lets
+ * its specks go.
  */
-export function simplifyDrawn(g: DrawnGeometry, max: number): DrawnGeometry {
+export function simplifyDrawn(g: DrawnGeometry, max: number, keepPieces = false): DrawnGeometry {
   if (g.points <= max) return g
   let layers = g.layers
   for (const drop of DROP) {
@@ -95,7 +98,9 @@ export function simplifyDrawn(g: DrawnGeometry, max: number): DrawnGeometry {
   for (let tol = 0.25; ; tol *= 2) {
     const out = layers.map((l) => {
       const pieces = l.pieces
-        .map((piece) => piece.map((ring) => simplifyRing(ring, tol)).filter((r) => r.length >= 6))
+        .map((piece) =>
+          piece.map((ring) => simplifyRing(ring, tol, keepPieces)).filter((r) => r.length >= 6),
+        )
         .filter((piece) => piece.length)
       return { tone: l.tone, alpha: l.alpha, pieces, paths: pieces.map(piecePath) }
     })
@@ -104,7 +109,7 @@ export function simplifyDrawn(g: DrawnGeometry, max: number): DrawnGeometry {
   }
 }
 
-function simplifyRing(ring: number[], tol: number): number[] {
+function simplifyRing(ring: number[], tol: number, floor: boolean): number[] {
   const n = ring.length / 2
   if (n <= 4) return ring
   // split at the point farthest from the first, simplify both halves
@@ -120,11 +125,12 @@ function simplifyRing(ring: number[], tol: number): number[] {
   const keep = new Uint8Array(n + 1)
   keep[0] = keep[far] = keep[n] = 1
   const at = (i: number) => (i % n) * 2
-  const rdp = (a: number, b: number) => {
+  /** the point between a and b farthest from their chord, beyond `min`; -1 if none */
+  const farthest = (a: number, b: number, min: number) => {
     const [ax, ay, bx, by] = [ring[at(a)]!, ring[at(a) + 1]!, ring[at(b)]!, ring[at(b) + 1]!]
     const len = Math.hypot(bx - ax, by - ay) || 1
     let best = -1
-    let bd = tol
+    let bd = min
     for (let i = a + 1; i < b; i++) {
       const d =
         Math.abs((bx - ax) * (ay - ring[at(i) + 1]!) - (ax - ring[at(i)]!) * (by - ay)) / len
@@ -133,14 +139,26 @@ function simplifyRing(ring: number[], tol: number): number[] {
         best = i
       }
     }
+    return best
+  }
+  const rdp = (a: number, b: number) => {
+    const best = farthest(a, b, tol)
     if (best >= 0) {
       keep[best] = 1
       rdp(a, best)
       rdp(best, b)
     }
   }
-  rdp(0, far)
-  rdp(far, n)
+  // with `floor`, each side keeps its farthest point whatever the tolerance: a ring stays a
+  // shape with an inside (a dot a diamond), never a line that the budget would drop
+  for (const [a, b] of [
+    [0, far],
+    [far, n],
+  ] as const) {
+    const side = floor ? farthest(a, b, -1) : -1
+    if (side >= 0) keep[side] = 1
+    rdp(a, b)
+  }
   const out: number[] = []
   for (let i = 0; i < n; i++) if (keep[i]) out.push(ring[2 * i]!, ring[2 * i + 1]!)
   return out

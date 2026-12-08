@@ -225,6 +225,9 @@ export default {
   countInTwo: '预备2小节',
   recordMelody: '录制旋律',
   recordMelodyTooltip: '跟着节拍器哼唱或唱出旋律，将音符写入所选小节。',
+  melodyFromFile: 'Melody from audio file…',
+  melodyFromFileTooltip:
+    'Write the melody of a recording (WAV, MP3, M4A, Ogg, FLAC) at the selected bar',
   bpm: 'BPM',
   // on-screen piano
   pianoKeyboard: '钢琴键盘',

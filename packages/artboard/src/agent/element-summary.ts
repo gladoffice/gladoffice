@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { effectsOf } from '../animation/effects'
 import { isNumberInput, isResult } from '../calc/model'
+import { autofitOf } from '../components/canvas/textResize'
 import { isSlot, slotSummary } from '../media/slot'
 import { soundSummary } from '../sound/sounds'
 import type {
@@ -167,7 +168,7 @@ export function summarize(el: CanvasElement): ElementSummary {
       if (el.paragraphs) out.paragraphs = el.paragraphs
       out.font = `${el.fontFamily} ${el.fontSize}px ${el.fontWeight}${el.italic ? ' italic' : ''}`
       out.color = el.color
-      if (el.autofit) out.autofit = el.autofit
+      if (autofitOf(el) !== 'resize') out.autofit = autofitOf(el)
       if (el.warp) out.warp = el.warp
       if (isResult(el)) out.calc = el.calc
       break

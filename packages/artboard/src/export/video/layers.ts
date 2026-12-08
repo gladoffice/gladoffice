@@ -11,7 +11,8 @@
 // its length, an outline morph, a text mark) is captured as the player shows it, frame by
 // frame, while that effect plays: the page stays mounted for it until the export lets go.
 // An animated SVG editor picture is a clip whose frames the page draws with the editor's
-// sampler (docs/spec/svg-editor.md, Artwork in Design and Video).
+// sampler (docs/spec/svg-editor.md, Artwork in Design and Video); an APNG, GIF or animated
+// WebP one whose frames the image editor reads (animated-picture.ts).
 import type { FlyThroughShot } from '../../fly-through/shot'
 import type { Options } from 'modern-screenshot'
 import type { CanvasElement, ImageElement, MediaElement, Page } from '../../types'
@@ -34,7 +35,8 @@ import { livingClip, livingReader, type LivingClip } from './living'
 import { lightFieldClip, needsSamples, type LightFieldClip } from '../../lightfield/clip'
 import { cropGeometry } from '../../utils/crop'
 import { artworkFontCss, artworkFrameWithFonts } from '../../media/artwork'
-import { svgArtwork, type SvgArtworkModule } from '../../host/capabilities'
+import { svgArtwork, type PictureFrames, type SvgArtworkModule } from '../../host/capabilities'
+import { animatedPictures, pictureClock } from './animated-picture'
 
 /** a page ready to draw: its layers' pictures and the clips it plays */
 export interface CapturedPage {
@@ -128,29 +130,58 @@ function svgOf(src: string): string | null {
  * The animated SVG editor pictures of a page's layers (`LayerMeta.artwork`) as clips, at
  * `scale` output px per page px. The editor's sampler (`svgArtwork()`, the SVG editor's
  * `@gladoffice/svg/artwork`) is loaded only when there is one; a picture it cannot open is
- * left out (it shows still).
+ * left out (it shows still). An APNG, GIF or animated WebP plays its `pictures` frames.
  */
 export async function openArtwork(
   page: Page,
   meta: PageMeta,
   scale: number,
+  pictures: ReadonlyMap<string, PictureFrames> = new Map(),
 ): Promise<ArtworkClip[]> {
   const out: ArtworkClip[] = []
   let sampler: SvgArtworkModule | null = null
   for (const layer of meta.layers) {
     if (!layer.artwork || !layer.media) continue
     const el = findElement(page.elements, layer.media)?.el
-    const text = el?.type === 'image' ? svgOf(el.src) : null
-    if (!el || el.type !== 'image' || text === null) continue
+    if (el?.type !== 'image') continue
+    const w = Math.max(1, el.width * scale)
+    const h = Math.max(1, el.height * scale)
+    const down = Math.min(1, 4096 / Math.max(w, h))
+    const size = { width: Math.round(w * down), height: Math.round(h * down) }
+    const frames = pictures.get(el.id)
+    if (frames) {
+      const clock = pictureClock(frames)
+      const bitmaps = new Map<number, Promise<ImageBitmap>>()
+      const bitmap = (i: number) => {
+        let b = bitmaps.get(i)
+        if (!b) {
+          const { width, height, data } = frames.frames[i]!.pixels
+          bitmaps.set(i, (b = createImageBitmap(new ImageData(data.slice(), width, height))))
+        }
+        return b
+      }
+      out.push({
+        clip: {
+          id: el.id,
+          blob: new Blob(),
+          loop: clock.loop,
+          artwork: { duration: clock.duration },
+        },
+        size,
+        draw: (ms) =>
+          bitmap(clock.frameAt(ms))
+            .then((image) => paintArtwork(image, el, size))
+            .catch(() => null),
+      })
+      continue
+    }
+    const text = svgOf(el.src)
+    if (text === null) continue
     sampler ??= await svgArtwork()
     const clock = sampler.artworkClock(text)
     if (!clock) continue
     // its text's fonts, which an image cannot see on the page, go into every frame
     const fonts = await artworkFontCss(text)
-    const w = Math.max(1, el.width * scale)
-    const h = Math.max(1, el.height * scale)
-    const down = Math.min(1, 4096 / Math.max(w, h))
-    const size = { width: Math.round(w * down), height: Math.round(h * down) }
     out.push({
       clip: {
         id: el.id,
@@ -160,62 +191,67 @@ export async function openArtwork(
       },
       size,
       draw: (ms) =>
-        paintArtwork(artworkFrameWithFonts(clock.frameAt(ms), fonts), el, size).catch(() => null),
+        paintSvg(artworkFrameWithFonts(clock.frameAt(ms), fonts), el, size).catch(() => null),
     })
   }
   return out
 }
 
-/**
- * One moment of an artwork as its picture shows it in its box (its crop, flips, corners
- * and adjustments): the SVG decoded through a Blob URL, as the SVG editor's own video export
- * does, and drawn at `size` output px.
- */
-async function paintArtwork(
-  svg: string,
-  el: ImageElement,
-  size: { width: number; height: number },
-): Promise<Picture | null> {
+/** an SVG moment decoded through a Blob URL, as the SVG editor's own video export does */
+async function paintSvg(svg: string, el: ImageElement, size: { width: number; height: number }) {
   const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }))
   try {
     const image = new Image()
     image.src = url
     await image.decode()
-    const canvas = document.createElement('canvas')
-    canvas.width = size.width
-    canvas.height = size.height
-    const ctx = canvas.getContext('2d')
-    if (!ctx) return null
-    ctx.scale(size.width / el.width, size.height / el.height)
-    if (el.radius === 'circle' || el.radius > 0) {
-      ctx.beginPath()
-      if (el.radius === 'circle')
-        ctx.ellipse(el.width / 2, el.height / 2, el.width / 2, el.height / 2, 0, 0, Math.PI * 2)
-      else ctx.roundRect(0, 0, el.width, el.height, el.radius)
-      ctx.clip()
-    }
-    const f = el.filters
-    const filters = [
-      f.brightness !== 100 && `brightness(${f.brightness}%)`,
-      f.contrast !== 100 && `contrast(${f.contrast}%)`,
-      f.saturate !== 100 && `saturate(${f.saturate}%)`,
-      f.blur > 0 && `blur(${f.blur}px)`,
-      f.grayscale > 0 && `grayscale(${f.grayscale}%)`,
-      f.sepia > 0 && `sepia(${f.sepia}%)`,
-      f.hueRotate !== 0 && `hue-rotate(${f.hueRotate}deg)`,
-    ].filter(Boolean)
-    if (filters.length) ctx.filter = filters.join(' ')
-    // the picture in its box, flipped about its own centre (ImageBody)
-    const { imgW, imgH, left, top } = cropGeometry(el)
-    ctx.translate(left + imgW / 2, top + imgH / 2)
-    ctx.scale(el.flipH ? -1 : 1, el.flipV ? -1 : 1)
-    ctx.drawImage(image, -imgW / 2, -imgH / 2, imgW, imgH)
-    return {
-      image: await createImageBitmap(canvas),
-      rect: { x: 0, y: 0, w: el.width, h: el.height },
-    }
+    return await paintArtwork(image, el, size)
   } finally {
     URL.revokeObjectURL(url)
+  }
+}
+
+/**
+ * One moment of an artwork as its picture shows it in its box (its crop, flips, corners
+ * and adjustments), drawn at `size` output px; a pixel-art picture without smoothing.
+ */
+async function paintArtwork(
+  image: CanvasImageSource,
+  el: ImageElement,
+  size: { width: number; height: number },
+): Promise<Picture | null> {
+  const canvas = document.createElement('canvas')
+  canvas.width = size.width
+  canvas.height = size.height
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return null
+  if (el.pixelated) ctx.imageSmoothingEnabled = false
+  ctx.scale(size.width / el.width, size.height / el.height)
+  if (el.radius === 'circle' || el.radius > 0) {
+    ctx.beginPath()
+    if (el.radius === 'circle')
+      ctx.ellipse(el.width / 2, el.height / 2, el.width / 2, el.height / 2, 0, 0, Math.PI * 2)
+    else ctx.roundRect(0, 0, el.width, el.height, el.radius)
+    ctx.clip()
+  }
+  const f = el.filters
+  const filters = [
+    f.brightness !== 100 && `brightness(${f.brightness}%)`,
+    f.contrast !== 100 && `contrast(${f.contrast}%)`,
+    f.saturate !== 100 && `saturate(${f.saturate}%)`,
+    f.blur > 0 && `blur(${f.blur}px)`,
+    f.grayscale > 0 && `grayscale(${f.grayscale}%)`,
+    f.sepia > 0 && `sepia(${f.sepia}%)`,
+    f.hueRotate !== 0 && `hue-rotate(${f.hueRotate}deg)`,
+  ].filter(Boolean)
+  if (filters.length) ctx.filter = filters.join(' ')
+  // the picture in its box, flipped about its own centre (ImageBody)
+  const { imgW, imgH, left, top } = cropGeometry(el)
+  ctx.translate(left + imgW / 2, top + imgH / 2)
+  ctx.scale(el.flipH ? -1 : 1, el.flipV ? -1 : 1)
+  ctx.drawImage(image, -imgW / 2, -imgH / 2, imgW, imgH)
+  return {
+    image: await createImageBitmap(canvas),
+    rect: { x: 0, y: 0, w: el.width, h: el.height },
   }
 }
 
@@ -349,6 +385,7 @@ export async function openPage(
   },
 ): Promise<PageSession> {
   const clicks = opts.clicks ?? []
+  const pictures = await animatedPictures(page)
   const { meta, units, measured } = splitLayers(
     page,
     width,
@@ -359,6 +396,7 @@ export async function openPage(
     opts.glyphs === false ? false : scaledGlyphs() || 'moves',
     opts.strokes !== false,
     opts.reveal,
+    new Set(pictures.keys()),
   )
   const shot = await import('modern-screenshot')
   const { node: root, dispose } = await mountRenderedPage(
@@ -628,7 +666,7 @@ export async function openPage(
       backdrop = await capture(true)
     }
 
-    const artworks = await openArtwork(page, meta, opts.scale)
+    const artworks = await openArtwork(page, meta, opts.scale, pictures)
     const clipList: CapturedPage['clips'] = artworks.map((a) => a.clip)
     const steps = allSteps(timeline)
     for (const layer of meta.layers) {

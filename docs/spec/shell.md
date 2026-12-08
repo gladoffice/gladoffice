@@ -2412,6 +2412,12 @@ not part of its opening`, `tools/tests/check-web-build.test.mjs`).
 ZIP checks offline, not the synthesizer's instruments`,
       `apps/web/tests/editor-preload.test.ts`; E2E `a compressed MusicXML file opens for the
 first time offline once the installed app prefetched Music`, `e2e/web/offline.spec.ts`).
+      Docs keeps the OOXML repair its save worker imports on every Save, so a first offline
+      save finds it (`a first offline DOCX save finds the save worker's own lazy chunks in
+the offline copy`, same file).
+    - Design and Website & App run in the Slides editor and share its opening, but an open
+      design's on-use parts are its own (`the idle preload fetches an open design's own
+on-use parts, not Slides'`, `apps/web/tests/prefetch.test.ts`).
     - Low priority, a few files at a time. Typing, clicking, scrolling or dragging, in
       the shell or in an editor's frame, restarts the 10 s; while it runs no further
       file starts. Opening an editor aborts the speculative fetches its opening does not
@@ -2443,7 +2449,8 @@ prefetched for offline use and not part of its opening`).
     minimal-ui or fullscreen, or iOS `navigator.standalone`): the install dialog promises
     that the app opens offline after the first visit, so after the first paint it
     prefetches editors while idle, all their files: every editor on an unmetered
-    connection; on a metered one only the editors this browser used most and last (one
+    connection (every kind editor-preload.json lists, the viewers included: `the installed
+app's offline copy holds every editor the build lists`); on a metered one only the editors this browser used most and last (one
     or two), and nothing without a history. This is the "Web app · light" choice; "Web
     app · full" adds the converter, OCR and Remove Background files (Install).
   - A connection is metered when the browser says so: Save-Data on
@@ -2822,13 +2829,28 @@ never shows a download bar`.
       to mark exactly that step of its history saved. Recovery captures wait in `choosing` and
       `writing`; a recovery copy is removed only if `copiedRev <= savedRev`.
     - **Seeded tabs** (a template, a library piece, a duplicate, a version preview, a linked
-      picture whose host closed) have `own` none plus `seed` (the file they started from, for the
+      picture whose host closed, a derived document an editor opens, such as Docs' New Window or
+      a design's generated page) have `own` none plus `seed` (the file they started from, for the
       dialog's folder and name and the Save as type preselection), so their first Save asks where
       and is an adopt; a rename never changes this. An import report and a newer file keep their
       file as `own` with `saveAsFirst` instead, because features that act on the document's file
       (Inspect document, versions and Restore, Remove from list) must work for these tabs.
     - **Linked tabs**: a host that closes during `writing` fails the save (`idle`, `savedRev`
-      unchanged); the editor's Save stays enabled while the tab is unsaved.
+      unchanged); the editor's Save stays enabled while the tab is unsaved. A linked save
+      reports itself, never the name of a copy an earlier Save As wrote.
+    - **Restore.** A restored tab starts at `editRev = 0` with `savedRev = 0`, or `-1` when it
+      holds unsaved work (the session says so, or its recovery copy differs from its file), and,
+      when it shows its recovery copy, `copiedRev = editRev`, so the copy is taken again only
+      after an edit. The session keeps the tab's own file's id beside the recovery copy's when an
+      editor gave the document a new id (an import: `Song.mid` as `Song.gladmusic`), so the
+      restored tab keeps its source. Removing a recovery copy compares it with the one this tab
+      wrote or opened (`autosave.remove(id, own)`), so another window's newer copy under the same
+      id stays. Try again after an editor failed to load reopens the tab on the same file and
+      recovery copy and asks nothing: its editor never showed anything that could be lost.
+    - **Captures kept by the host.** A copy's capture is dropped from the editor's host once
+      the copy is written (`capture-dropped`), since no `saved` names it; a recovery capture that
+      answers with the very bytes of a capture the shell still holds never takes over that
+      capture's id.
 
     It closes TODO "Shell save state machine" (all its sub-items: recovery vs own file, seeded vs
     never-saved, the reopen cases now only for adopt, decided-before-capture, storage failure,
@@ -2846,7 +2868,14 @@ imported file keeps the version it overwrites`, `Remove from list keeps an open 
 the file cannot follow never makes a media Save As adopt a flattened copy`, `a Save As written
 to disk whose storage failed never sends the next Save to the other file`, `a linked tab whose
 host closes while it encodes neither waits forever nor clears its own dirty flag`, `the capture
-keeper names only a capture its host still keeps`; per editor (Docs, Design, Image, Audio,
+keeper names only a capture its host still keeps`, `a recovery copy does not stop a new picture
+adopting its first file in another format`, `a linked save never reports an older copy's name`,
+    `a copy's capture is let go once the copy is written`, `a background capture never takes over
+an agent capture's id`, `a derived document has no file of its own, so its first Save As adopts
+the file`; in `apps/web/tests/workspace-recovery.test.ts`: `Try again after an editor failed to
+load keeps a restored tab's recovery copy`, `a restored import keeps the file it was imported
+from`; in `apps/web/tests/workspace-git-folder.test.ts`: `a conversion that ends as a copy keeps
+the source tab's pending git edits`; per editor (Docs, Design, Image, Audio,
     Music, Code & Text, SVG Vector, 3D): `an edit made while a save writes is in the next save,
 after that save completes`, `a capture reads the committed document before it awaits`, and the
     editor tests listed under the TODO line keep their names.
@@ -2866,8 +2895,10 @@ after that save completes`, `a capture reads the committed document before it aw
   (`EditorCapture.saveAsFormat`); the shell then uses Save As, as for an explicit type choice.
   A Save As in another format never reopens the tab (owner decision, 2026-12-05): it always
   writes a copy, under its own new id, and the tab keeps its own file, name, format, unsaved
-  state and undo history, unless the tab has no file of its own yet (never saved, or seeded
-  with a file it never saved; Saving › Save state: copy or adopt). Such a tab takes the written file as its own:
+  state and undo history, unless the tab has no file of its own yet (never saved, seeded
+  with a file it never saved, or opened by an editor as a new copy in another format, such as
+  Sheets' `.xlsx` of an `.xlsb`, which says so with `EditorContext.onOpenedAsCopy` and leaves
+  the opened file the tab's seed; Saving › Save state: copy or adopt). Such a tab takes the written file as its own:
   Image, Audio and Music without reopening, every other editor (which writes one format per
   document) reopened on it in the same place. A package's other form (its ZIP file or its
   folder, gladdoc.md › Folder form) is not another format: outside a git folder it still
@@ -2875,7 +2906,8 @@ after that save completes`, `a capture reads the committed document before it aw
   copy's name and method, not the tab's (`the shell control saves in the chosen format without
 the type dialog`, `apps/web/tests/control-host.test.ts`). Acceptance: `a cross-format Save As writes a
 copy and the tab stays on its own file`, `a never-saved document's cross-format Save As reopens
-the tab on the saved file` (`apps/web/tests/workspace-save-as.test.ts`).
+the tab on the saved file`, `a file opened as a new copy in another format is not the tab's own:
+its cross-format Save As reopens the tab` (`apps/web/tests/workspace-save-as.test.ts`).
   Save As then first shows a dialog with a "Save as type" list, preselected on the
   current format: the format the open file's bytes are (a GladOffice package's stored
   `mimetype`, with its folder form: an Audio project named `Interview.wav` or a folder named
@@ -3919,9 +3951,9 @@ design's Choose a template opens the library over the whole window`
 - **Form controls** (`packages/ui/src/form-controls.css`, opted into with the
   `gladoffice-form` class on a container): the UI font (`font-family: inherit`) at 13 px
   (`--text-md`); text, number and search fields
-  and closed selects 28 px (`--control-height`), 1 px `--border-strong`, `--radius-md`,
-  on `--surface`; a closed `<select>` has `appearance: none` and a chevron drawn in its
-  text colour; number fields show no spin buttons; a range has a CSS track and a thumb in
+  28 px (`--control-height`), 1 px `--border-strong`, `--radius-md`,
+  on `--surface` (a select is the shared Select, which brings the same closed look:
+  Selects are our own); number fields show no spin buttons; a range has a CSS track and a thumb in
   `--accent`; a radio is drawn in CSS; a checkbox stays native with
   `accent-color: var(--accent)`. Every rule has zero specificity, so a component's own
   styles win. Following the owner's native-controls rule (2026-11-17), only controls
@@ -4002,15 +4034,15 @@ tool's font size shows px` (`packages/image-editor/tests/units.test.ts`).
   value (a row `1` replaced by `"1"` is no pick), and the focused row keeps the focus while
   rows or groups before it come and go (rows are keyed by their group and their value with its
   type), or, when it goes or becomes disabled, passes it to the nearest row that stays and is
-  enabled, by the old order (next, then previous), else the trigger. Element APIs callers used on a select (`selectedOptions`, a value written
-  on the element, a query by tag, key handlers that exempt selects) have a recipe each in the
-  migration guide; `isEditableTarget` counts the trigger (`[role="combobox"]`) as a select. Options or `disabled` changed while the list
+  enabled, by the old order (next, then previous), else the trigger. `isEditableTarget` counts the trigger (`[role="combobox"]`) as a select. Options or `disabled` changed while the list
   is open are honoured: the list follows, a removed or disabled row is no pick, and a disabled
   select closes its list. The one difference: when the chosen option is removed, a native
   select falls back to its first enabled option on screen and in the form while its binding
   keeps the removed value; `Select` shows and submits nothing. It is the ARIA select pattern: a `combobox` trigger with `aria-haspopup`,
   `aria-expanded` and `aria-controls`, a `listbox` of `option`s (a group is a labelled
-  `group`); ArrowDown or ArrowUp on the trigger opens the list at the chosen row, typing
+  `group`); a list opened by a pointer scrolls to the chosen row, the focus staying on the
+  trigger (`Select › a list opened by a pointer scrolls to the chosen row (the Calendar year
+list)`); ArrowDown or ArrowUp on the trigger opens the list at the chosen row, typing
   letters opens it at the first match and jumps to the next match while open (each opening
   starts a new search), arrows, Home,
   End and Page Up/Down (ten rows, or on to the next enabled row) move over the enabled rows,
@@ -4129,8 +4161,14 @@ and picks once when the palette closes`. `alert`, `window.confirm` and `window.p
   the platform's `dialogs` (`confirm`, and `alert` with only an OK button), which the shell backs
   with that dialog (`setDialogHost`); an editor frame sends the question to the shell (`confirm`,
   answered by `confirmed`), so the browser's dialog is never reached, in the desktop app either.
+  A newer question replaces the one shown (answering it no); a message waits until the shell's
+  file dialog shown closes (a question or message, Save As, Close, the save click, the
+  bridge prompt: `dialogs.svelte.ts`), so two MusicXML imports with reports show both.
+  Settings and the shell's other modals are not in that queue.
   Tests: `platform › asks the registered dialog host, never the browser`, `editor-file-bridge ›
-a frame's question is the shell's dialog: the answer comes back, a closed frame says no`. File inputs stay
+a frame's question is the shell's dialog: the answer comes back, a closed frame says no`,
+  `an editor's message waits for the dialog shown, so two reports show one after the other`
+  (`apps/web/tests/save-gesture.test.ts`). File inputs stay
   native: each is hidden behind our own button and opens the system's file dialog.
 - **The check.** `bun run check:native-controls` (`tools/check-native-controls.mjs`, in CI and
   in `test:affected`) refuses, in `.svelte`, `.ts` and `.tsx` files, a `<select>` (markup,
@@ -4486,7 +4524,9 @@ AI button shows a check once a usable configuration exists`;
 dock on its key tab`; (`e2e/web/ai-panel-tabs.spec.ts`) `no key: the AI button opens the key
 tab and there is no assistant tab`, `a passing key: check marks, the ready modal and the
 assistant tab by default`, `the assistant is there on Home, Docs, Sheets, Design, PDF, Music
-and a viewer`.
+and a viewer`, `a kept conversation sends nothing after a failed replacement key, then sends
+with the next passing key`, `the first request after a reload carries the remembered key`,
+    `a Home run's tab_activate brings Docs forward and the run answers in Home's conversation`.
 - **Placement.** On wide screens the dock is a fixed-width column at the inline end of
   the editor area (mirrored in right-to-left languages); the editor keeps the rest of
   the width. At phone width (650px and narrower) it is a bottom sheet over the editor,

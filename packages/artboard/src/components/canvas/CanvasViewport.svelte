@@ -6,7 +6,7 @@
   import { untrack } from 'svelte'
   import { canvasWheel } from './wheel'
   import { editor, findElement } from '../../store/editorStore.svelte'
-  import { createImage, createText, cloneElement, createShape } from '../../utils/factory'
+  import { createImage, createText, cloneElements, createShape } from '../../utils/factory'
   import { renameInputCopies } from '../../calc/model'
   import { elementAabb, rectsIntersect, unionRects, clamp, type Rect } from '../../utils/geometry'
   import { collectSnapCandidates, snapRect } from '../../utils/snapping'
@@ -290,10 +290,10 @@
         editor.beginGesture()
         if (ev.altKey || deepKey(ev)) {
           // Alt-drag (Canva, Figma) and Ctrl/⌘-drag (PowerPoint) move copies
-          const copies = ids
-            .map((id) => findElement(editor.page, id))
-            .filter((el): el is CanvasElement => !!el && !el.locked)
-            .map((el) => cloneElement(el, 0))
+          const picked = ids.map((id) => findElement(editor.page, id))
+          const copies = cloneElements(
+            picked.filter((el): el is CanvasElement => !!el && !el.locked),
+          )
           if (copies.length) {
             editor.addElements(renameInputCopies(editor.doc, copies))
             ids = copies.map((c) => c.id)

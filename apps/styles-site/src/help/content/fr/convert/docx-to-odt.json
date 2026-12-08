@@ -19,7 +19,7 @@
     },
     {
       "title": "Choisissez l’emplacement",
-      "text": "La première fois, le convertisseur télécharge environ 35 MB et affiche sa progression. L’onglet modifie ensuite le nouvel `.odt`, et Enregistrer conserve ce format."
+      "text": "À la première utilisation, le convertisseur télécharge environ 35 MB et affiche sa progression. Le fichier `.odt` est une copie : l’onglet reste sur votre `.docx`. Ouvrez le `.odt` pour continuer à le modifier."
     }
   ],
   "kept": [
@@ -44,7 +44,7 @@
       "text": "Les macros d’un DOCM ne sont pas écrites dans l’ODT."
     },
     {
-      "text": "L’historique d’annulation et la conversation avec l’IA de l’onglet s’arrêtent à Enregistrer sous, car l’onglet rouvre le nouveau fichier."
+      "text": "L’onglet du `.docx` conserve son historique d’annulation et sa conversation avec l’IA. Le `.odt` s’ouvre sans cet historique ni cette conversation."
     }
   ],
   "sections": [

@@ -40,13 +40,15 @@ no receipt and no reservation.
 | `pdf_fields_reset`                                         | fillForms       | source edit (`formActions.reset`)                 |
 | `pdf_fields_flatten`                                       | modify          | source edit (`formActions.flatten`)               |
 | `pdf_signature_place`                                      | annotate        | source edit (attachment picture)                  |
-| `pdf_pages_insert_file`                                    | modify          | source edit (attached PDF)                        |
+| `pdf_pages_insert_file`, `pdf_pages_replace`               | modify          | source edit (attached PDF)                        |
 | `pdf_pages_crop`                                           | modify          | source edit (`pageActions.crop`)                  |
 | `pdf_pages_extract`, `pdf_pages_split`                     | copy            | new unsaved tabs (only with `openNew`)            |
 | `pdf_text_insert`, `pdf_image_insert`, `_replace`          | modify          | source edit (edit-mode commands)                  |
 | `pdf_page_numbers_add`, `pdf_bates_add`                    | modify          | source edit (`decorationActions`)                 |
 | `pdf_background_add`                                       | modify          | source edit (`decorationActions`)                 |
 | `pdf_bookmarks_list`                                       | copy            | read                                              |
+| `pdf_links_list`, `pdf_attachments_list`                   | copy            | read                                              |
+| `pdf_security_read`                                        | none            | read                                              |
 | `pdf_bookmarks_set`, `pdf_metadata_remove`, `pdf_compress` | modify          | source edit (panel and Protect/Compress commands) |
 | `pdf_ocr`                                                  | modify          | source edit (Convert › OCR)                       |
 | `pdf_objects_list`                                         | copy            | read                                              |
@@ -108,8 +110,11 @@ is one tagged history entry like the tools above.
   all in one history entry; `occurrence` picks one match counted across the
   listed pages. Colours default to the user's current markup style.
   `pdf_markup_selection` marks the captured range itself. `pdf_shape_add`
-  (rectangle, ellipse, line, arrow), `pdf_textbox_add` (FreeText) and
-  `pdf_stamp_add` (text stamp) create the same annotations as the drawing tools;
+  (rectangle, ellipse, line, arrow, polygon from at least 3 `points`, polyline
+  from at least 2), `pdf_textbox_add` (FreeText; with `pointTo` a callout whose
+  line runs from that point to a knee 20 points left of the box, as the Callout
+  tool draws it) and `pdf_stamp_add` (text stamp) create the same annotations as
+  the drawing tools;
   `pdf_annotation_remove` deletes one named, unlocked annotation that is not a
   form widget, link, popup or redaction mark. `pdf_annotation_update` changes
   such an annotation as the annotation properties panel does
@@ -117,19 +122,26 @@ is one tagged history entry like the tools above.
   or `clearFill` (rectangles, ellipses, polygons, lines and text boxes), `width`
   in points (rectangles, ellipses, lines, polygons, polylines, ink and text
   boxes, 0 to 40), `opacity` in percent (5 to 100) and `fontSize` (text boxes, 4
-  to 120); a property the annotation's kind does not have is refused and nothing
-  changes. `pdf_link_add` adds a link rectangle to a web address (http, https or
+  to 120); as the page and the comments panel do, `contents` replaces the text of a
+  note, text box or comment, `translate {dx, dy}` moves the kinds the page lets the user
+  drag (rectangles, ellipses, text boxes, stamps, notes, ink, lines, polygons, polylines)
+  and `rect` gives the kinds with resize handles (rectangles, ellipses, text boxes,
+  stamps) a new rectangle; `translate` and `rect` together are refused. A property the
+  annotation's kind does not have is refused and nothing changes. `pdf_link_add` adds a link rectangle to a web address (http, https or
   mailto) or to a one-based page, as the Links tool and its dialog do (`addLink`
   through `runDocumentOp('link')`).
 - **Form fields** (`form-field-executor.ts`): `pdf_field_create` makes text,
   checkbox, radio, dropdown, list or signature fields as the Forms tools do
   (`formActions.create`, signature fields through `createSignatureField`; never
-  signed); options, export values, initial values, length limits and multiline
-  are refused on field types that do not have them. `pdf_field_update` and
+  signed); options, export values, initial values, length limits and the type
+  flags are refused on field types that do not have them (multiline, password and
+  comb: text fields; multiSelect: lists; editable: dropdowns, as the field
+  properties panel offers them). `pdf_field_update` and
   `pdf_field_delete` find a field by page, `fieldIndex` and its current exact
   name, as `pdf_fields_set` does, and use `formActions.update`/`remove`
-  (renaming, tooltip, choices, required/read-only/multiline flags, rectangle,
-  font size, length limit). `pdf_fields_reset` and `pdf_fields_flatten` are the
+  (renaming, tooltip, choices, the flags, rectangle, font size, length limit,
+  text colour, border and background colour or `none`). Button fields are not
+  offered (they carry actions the agent does not write). `pdf_fields_reset` and `pdf_fields_flatten` are the
   Reset and Flatten commands. Creating and changing fields needs both the modify
   and the annotate permission, as in the PDF permission bits.
 - **Signatures** (`signature-executor.ts`): `pdf_signature_place` takes a
@@ -150,7 +162,11 @@ is one tagged history entry like the tools above.
   `importFilePages` (`src/engine/pdfium/pages.ts`), which refuses such a source the same
   way. Tests: `PDF agent refuses pages of an attached PDF that does not allow copying`,
   `PDF replace pages dialog refuses a source that does not allow copying`.
-  `pdf_pages_extract` (listed pages, in order, into one PDF) and
+  `pdf_pages_replace` is Replace pages (`pageActions.replace`, which the
+  dialog calls too): the listed pages give way to all or `sourcePages` of an
+  attached PDF, placed where the lowest listed page was, and the same two refusals apply;
+  the dock confirms it as it confirms deleting pages. `pdf_pages_extract` (listed pages,
+  in order, into one PDF) and
   `pdf_pages_split` (every N pages or explicit ranges, at most 20 parts) read
   pages with the Extract command's reader and open each result as a new unsaved
   tab behind the PDF; they are offered only when the mount has `openNew`, and
@@ -220,11 +236,18 @@ is one tagged history entry like the tools above.
   same `decorationActions` functions, with the dialogs' defaults.
 
 - **Whole file** (`file-executor.ts`): `pdf_bookmarks_list` reads the outline
-  as a flat list (title, one-based level, page or web link);
+  as a flat list (title, one-based level, page and the destination's `y` when it has one,
+  or web link), so a list read, edited and set again keeps each position;
   `pdf_bookmarks_set` replaces the whole outline from such a list, as the
   Bookmarks panel does (`bookmarkActions.write`); a level may go at most one
   deeper than the previous item, and links are limited to http, https and
-  mailto. `pdf_metadata_remove` is Remove metadata
+  mailto (its check, `file-ops.ts`, is the command line's too). `pdf_links_list`
+  (one-based pages), `pdf_attachments_list` and `pdf_security_read` give the items
+  of `pdf read --with links|attachments|security` (`read-lists.ts`):
+  `pdf_security_read` is Validate signatures without the trusted-certificate check
+  (`verifySignatures`: signer, time, intact, certificate valid, whole document) plus
+  encryption and permissions, and needs no permission, as `pdf read` gives it
+  without copy. `pdf_metadata_remove` is Remove metadata
   (`protectActions.removeMetadata`). `pdf_compress` is the Compress command
   (`compressPdf`, the dialog's three quality presets and options); it reports each
   page it has gone through. A result that is not smaller is dropped: the file and its
@@ -388,7 +411,7 @@ document's scripts.
   places: `page`, `imageIndex` as the image tools take it, `rect` in page points, `pixels`,
   `nested` inside a Form XObject; read by `readPageImages`, `engine/pdfium/page-images.ts`,
   the editor reader's walk without its text session, so no `editable`); for the document, `bookmarks`
-  (pdf_bookmarks_list: `title`, one-based `level`, `page` or `uri`), `attachments` (`name`,
+  (pdf_bookmarks_list: `title`, one-based `level`, `page` and `y`, or `uri`), `attachments` (`name`,
   `description`, `mimeType`, `size` in bytes), `decorations` (pdf_decorations_list: the saved
   watermark and header/footer groups) and `security` (`encrypted`, the `permissions` flags and
   `signatures`: each signature's `signer`, `issuer`, `signingTime`, `reason`, `intact`,
@@ -410,21 +433,21 @@ document's scripts.
 Every op has the in-app tool's name and fields; an op that takes a Send attachment in the
 app takes a `file` path instead. The store-free part of each in-app op (its check and the
 edit it makes) lives beside the app's executor and both call it: `annotation-ops.ts`,
-`decoration-ops.ts`, `page-file-tools.ts` (crop) and `page-operation-catalog.ts` return the
-edit, which the app runs through the user's own command (`annotationActions`,
-`decorationActions`, `pageActions`) and the command line on its document
+`decoration-ops.ts`, `file-ops.ts` (bookmarks), `page-file-tools.ts` (crop) and
+`page-operation-catalog.ts` return the edit, which the app runs through the user's own
+command (`annotationActions`, `decorationActions`, `bookmarkActions`, `pageActions`) and the command line on its document
 (`src/headless/edit-ops.ts`):
 
-| Group        | Ops                                                                                                                                                                                            | Notes                                                                                                                                                                                                                          |
-| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `forms`      | `pdf_fields_set`, `pdf_fields_reset`, `pdf_fields_flatten`                                                                                                                                     | `pdf_fields_set {page, fieldIndex, name, value}`: text for text fields and dropdowns, `true`/`false` for a checkbox or a radio button (a radio group: `true` on the widget of the choice), text or a list of labels for a list |
-| `pages`      | `pdf_pages_rotate`, `pdf_pages_delete`, `pdf_pages_insert_blank`, `pdf_pages_duplicate`, `pdf_pages_reorder`, `pdf_pages_reverse`, `pdf_pages_resize`, `pdf_pages_nup`, `pdf_pages_split_grid` | `pages` and `order` are one-based; delete keeps at least one page; reorder is a full permutation; N-up and grid split write `<name>-nup.pdf` and `<name>-grid.pdf` instead of opening a tab                                    |
-| `page-files` | `pdf_pages_insert_file`, `pdf_pages_extract`, `pdf_pages_split`, `pdf_pages_crop`                                                                                                              | insert takes `file` (a PDF path) where the app takes an attachment; extract and split write new files instead of opening tabs                                                                                                  |
-| `markup`     | `pdf_markup_add`, `pdf_shape_add`, `pdf_textbox_add`, `pdf_stamp_add`, `pdf_notes_add`, `pdf_notes_reply`, `pdf_annotation_update`, `pdf_annotation_remove`, `pdf_link_add`                    | the review annotations of the Review tab; new ones say author "AI" (no Settings name headless)                                                                                                                                 |
-| `signature`  | `pdf_signature_place`                                                                                                                                                                          | `file`: a PNG, or a JPEG or WebP the local browser decodes; a visual signature, never a digital one                                                                                                                            |
-| `decoration` | `pdf_watermark_add`, `pdf_header_footer_add`, `pdf_page_numbers_add`, `pdf_bates_add`, `pdf_background_add`, `pdf_decoration_remove`                                                           | watermark and page numbers decorate every page when `pages` is omitted; positions are relative to the visible page; Unicode fallback fonts; the background's picture is a `file`                                               |
-| `document`   | `pdf_metadata_set`, `pdf_metadata_remove`                                                                                                                                                      | the document's Info, the in-app tool's fields (Info, below); ModDate stays as it was. Remove clears the Info but Producer, as Remove metadata does (`clearMetadata`)                                                           |
-| `redaction`  | `pdf_redact_text`, `pdf_redact_area`, `pdf_redactions_apply`                                                                                                                                   | the in-app tools' fields; see Redaction below                                                                                                                                                                                  |
+| Group        | Ops                                                                                                                                                                                            | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `forms`      | `pdf_fields_set`, `pdf_fields_reset`, `pdf_fields_flatten`                                                                                                                                     | `pdf_fields_set {page, fieldIndex, name, value}`: text for text fields and dropdowns, `true`/`false` for a checkbox or a radio button (a radio group: `true` on the widget of the choice), text or a list of labels for a list                                                                                                                                                                                                                                         |
+| `pages`      | `pdf_pages_rotate`, `pdf_pages_delete`, `pdf_pages_insert_blank`, `pdf_pages_duplicate`, `pdf_pages_reorder`, `pdf_pages_reverse`, `pdf_pages_resize`, `pdf_pages_nup`, `pdf_pages_split_grid` | `pages` and `order` are one-based; delete keeps at least one page; reorder is a full permutation; N-up and grid split write `<name>-nup.pdf` and `<name>-grid.pdf` instead of opening a tab                                                                                                                                                                                                                                                                            |
+| `page-files` | `pdf_pages_insert_file`, `pdf_pages_replace`, `pdf_pages_extract`, `pdf_pages_split`, `pdf_pages_crop`                                                                                         | insert and replace take `file` (a PDF path) where the app takes an attachment; extract and split write new files instead of opening tabs                                                                                                                                                                                                                                                                                                                               |
+| `markup`     | `pdf_markup_add`, `pdf_shape_add`, `pdf_textbox_add`, `pdf_stamp_add`, `pdf_notes_add`, `pdf_notes_reply`, `pdf_annotation_update`, `pdf_annotation_remove`, `pdf_link_add`                    | the review annotations of the Review tab; new ones say author "AI" (no Settings name headless)                                                                                                                                                                                                                                                                                                                                                                         |
+| `signature`  | `pdf_signature_place`                                                                                                                                                                          | `file`: a PNG, or a JPEG or WebP the local browser decodes; a visual signature, never a digital one                                                                                                                                                                                                                                                                                                                                                                    |
+| `decoration` | `pdf_watermark_add`, `pdf_header_footer_add`, `pdf_page_numbers_add`, `pdf_bates_add`, `pdf_background_add`, `pdf_decoration_remove`                                                           | watermark and page numbers decorate every page when `pages` is omitted; positions are relative to the visible page; Unicode fallback fonts; the background's picture is a `file`                                                                                                                                                                                                                                                                                       |
+| `document`   | `pdf_metadata_set`, `pdf_metadata_remove`, `pdf_bookmarks_set`, `pdf_compress`                                                                                                                 | the document's Info, the in-app tool's fields (Info, below); ModDate stays as it was. Remove clears the Info but Producer, as Remove metadata does (`clearMetadata`). Bookmarks: the in-app op (`file-ops.ts`). Compress: the dialog's presets (`compressDocument`); a resampled image is re-encoded as JPEG in the local Chrome, Chromium or Edge, as `pdf → jpg` encodes; a result that is not smaller and removes nothing is dropped with the warning `not_smaller` |
+| `redaction`  | `pdf_redact_text`, `pdf_redact_area`, `pdf_redactions_apply`                                                                                                                                   | the in-app tools' fields; see Redaction below                                                                                                                                                                                                                                                                                                                                                                                                                          |
 
 - `pdf_pages_add_numbers` and `pdf_pages_add_watermark`, the command line's names before the
   in-app ones, are aliases of `pdf_page_numbers_add` and `pdf_watermark_add`, with
@@ -484,7 +507,15 @@ edit, which the app runs through the user's own command (`annotationActions`,
 
 - **Not headless yet.** The in-app ops the command line does not run yet are the `pdf:`
   entries of `packages/cli/tests/headless-parity.json`, each with its reason (Headless
-  parity in agent-editors.md).
+  parity in agent-editors.md). OCR and the image cut-out (owner correction, 2026-12-07: both
+  are offered to AI) run in the app and through the live connection (`live_tab_execute` with
+  the tool `pdf_ocr` or `pdf_image_cutout`); `pdf apply` refuses them as `unavailable`
+  (`detail.needs: "app"`, `run_in: "live_tab_execute"`) with "needs the app's browser
+  runtime; offered through the live connection" for OCR and "needs the editor's page-image
+  session (P4); offered through the live connection" for the cut-out (a colour edit of a page
+  image, like opacity and crop), and the guide says where they run
+  (`pdf apply refuses pdf_ocr and pdf_image_cutout and names the live connection`,
+  `packages/cli/tests/image-ml.test.ts`).
 
 **Info** (owner decision, 2026-12-03; [document-info.md](document-info.md), Agents): the
 common metadata's PDF form, the same in the app and on the command line.
@@ -522,6 +553,19 @@ Acceptance (`packages/cli/tests/pdf-apply.test.ts`, `apps/pdf/tests/app/pdf-head
   `pdf apply adds and removes decorations with the in-app ops`,
   `pdf apply makes a new PDF from nothing, starting with blank pages`
   (`apps/pdf/tests/engine/headless-edits.test.ts`)
+- `pdf apply moves, resizes and retypes annotations as the page and the comments panel do`,
+  `pdf apply draws polygons, polylines and callouts as the drawing tools do`,
+  `pdf apply replaces the bookmark outline from the flat list pdf read gives`,
+  `pdf apply replaces pages with pages of another PDF file`,
+  `pdf apply compresses with the given JPEG encoder and keeps a PDF that would not shrink`
+  (`apps/pdf/tests/engine/headless-file-ops.test.ts`)
+- `PDF agent reads links, attachments and security as pdf read does` and
+  `PDF agent moves, resizes and retypes an annotation through the annotation command`,
+  `PDF agent draws polygons, polylines and callouts through the annotation command`,
+  `PDF agent replaces pages with pages of an attached PDF through the Replace pages command`,
+  `PDF agent sets a field's colours and type flags as the field properties panel does`
+  (`apps/pdf/tests/app/pdf-agent-file.test.ts`, `pdf-agent-markup.test.ts`,
+  `pdf-agent-page-files.test.ts`, `pdf-agent-form-fields.test.ts`)
 - `pdf apply makes a new PDF and accepts the former decoration names` (`packages/cli/tests/pdf-apply.test.ts`)
 - `pdf apply sets the Info and pdf read reports it` (`packages/cli/tests/pdf-info.test.ts`)
 - `pdf read lists notes with their replies, links, bookmarks, attachments, sizes and security`

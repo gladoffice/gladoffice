@@ -19,7 +19,7 @@
     },
     {
       "title": "Zapisz nowy plik",
-      "text": "Wybierz miejsce zapisu. Karta otworzy się ponownie na `.xlsx`, a kolejne zapisy zachowają ten format."
+      "text": "Wybierz miejsce zapisu. Plik `.xlsx` jest kopią. Na karcie pozostaje otwarty plik `.xls`. Aby kontynuować edycję kopii, otwórz plik `.xlsx`."
     }
   ],
   "kept": [

@@ -19,7 +19,7 @@
     },
     {
       "title": "Choisissez l’emplacement",
-      "text": "L’onglet modifie désormais le PPTX ; votre `.odp` reste intact."
+      "text": "Le PPTX est une copie : l’onglet reste sur votre `.odp`, qui n’est pas modifié. Ouvrez le PPTX pour continuer à le modifier."
     }
   ],
   "kept": [

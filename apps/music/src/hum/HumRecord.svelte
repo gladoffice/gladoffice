@@ -16,11 +16,15 @@
   import { lateText } from '../late/strings.svelte'
   import type { MusicController } from '../controller.svelte'
   import type { MusicKey } from '../strings'
+  import { decodeHumFile, HumFileError } from './decode'
   import { hearTake } from './hear'
   import { startHumTake, type HumTake } from './record'
   import { trackReplaced, type PressedTarget } from './target'
 
-  /** Record melody (docs/spec/music/hum.md): count-in, take, analysis, preview, Insert. */
+  /**
+   * Record melody (docs/spec/music/hum.md): count-in, take, analysis, preview, Insert. With
+   * `file` (From an audio file) the file is decoded and heard instead, with no microphone.
+   */
   let {
     controller,
     t,
@@ -29,6 +33,7 @@
     at,
     target: pressed,
     front = true,
+    file,
     onClose,
   }: {
     controller: MusicController
@@ -43,6 +48,7 @@
     target?: PressedTarget
     /** the tab is in front: behind, the take records on while its meter and clock rest */
     front?: boolean
+    file?: File
     onClose: () => void
   } = $props()
 
@@ -60,7 +66,7 @@
 
   type Phase =
     | { kind: 'starting' | 'recording' | 'analysing' }
-    | { kind: 'preview'; notes: HumNote[]; downbeat: number }
+    | { kind: 'preview'; notes: HumNote[]; downbeat?: number }
     | { kind: 'error'; message: string }
   let phase = $state.raw<Phase>({ kind: 'starting' })
   // svelte-ignore state_referenced_locally
@@ -71,6 +77,12 @@
   let seconds = $state(0)
   let level = $state(0)
   let grid = $state<8 | 16>(8)
+  /** the metronome a take was sung to; a file has none, so its tempo is estimated */
+  const clicks = $derived(
+    phase.kind === 'preview' && phase.downbeat !== undefined
+      ? { bpm: setting.bpm, downbeat: phase.downbeat }
+      : {},
+  )
   /** the octave set with − and +; until then the automatic one, which follows the grid */
   let handOctave = $state<number | null>(null)
   // the octave that puts the melody's middle on the staff (treble B4, bass D3): only the
@@ -79,7 +91,7 @@
     if (phase.kind !== 'preview') return 0
     const sung = writeHum(
       { notes: phase.notes },
-      { bpm: setting.bpm, timeSig: setting.timeSig, downbeat: phase.downbeat, grid, inKey: false },
+      { ...clicks, timeSig: setting.timeSig, grid, inKey: false },
     ).quantized
     const sorted = sung.map((n) => n.midi).sort((a, b) => a - b)
     const middle = sorted[sorted.length >> 1]
@@ -121,6 +133,7 @@
     // nor for a destination gone since the dialog opened (its track deleted): again on Record again
     // nor for a track made anew with the pressed one's id
     if (controller.readOnly || controller.lockedElsewhere || gone()) return close()
+    if (file) return void hearFile(file)
     if (!canOpenMicrophone() || typeof AudioContext === 'undefined')
       return void (phase = { kind: 'error', message: l('humUnsupported') })
     try {
@@ -159,13 +172,46 @@
     phase = { kind: 'analysing' }
     analysis = new AbortController()
     try {
-      const notes = await hearTake(audio.samples, audio.sampleRate, setting.bpm, analysis.signal)
+      const notes = await hearTake(audio.samples, audio.sampleRate, {
+        signal: analysis.signal,
+        bpm: setting.bpm,
+      })
       if (closed) return
       // a new take's octave is the automatic one again
       handOctave = null
       phase = { kind: 'preview', notes, downbeat: audio.downbeat }
     } catch (error) {
       if (!closed) phase = { kind: 'error', message: failed(error) }
+    } finally {
+      analysis = null
+    }
+  }
+
+  const FILE_REFUSALS = {
+    tooLarge: 'humFileTooLarge',
+    tooLong: 'humFileTooLong',
+    undecodable: 'humFileUndecodable',
+  } as const satisfies Record<HumFileError['reason'], LateKey>
+
+  /** a picked file: decoded on this page, heard in the Worker, with no metronome */
+  async function hearFile(picked: File) {
+    phase = { kind: 'analysing' }
+    analysis = new AbortController()
+    const name = picked.name
+    try {
+      const { samples, sampleRate } = await decodeHumFile(picked, name, analysis.signal)
+      const notes = await hearTake(samples, sampleRate, { signal: analysis.signal })
+      if (!closed) phase = { kind: 'preview', notes }
+    } catch (error) {
+      if (closed) return
+      const message =
+        error instanceof HumFileError
+          ? l(FILE_REFUSALS[error.reason], { name })
+          : l('humFileFailed', {
+              name,
+              reason: error instanceof Error ? error.message : String(error),
+            })
+      phase = { kind: 'error', message }
     } finally {
       analysis = null
     }
@@ -190,9 +236,8 @@
       ? writeHum(
           { notes: phase.notes },
           {
-            bpm: setting.bpm,
+            ...clicks,
             timeSig: setting.timeSig,
-            downbeat: phase.downbeat,
             grid,
             octave,
             inKey: !asSung,
@@ -259,7 +304,7 @@
   use:closeInEditor={{ close, keep: '.music-record-melody' }}
 >
   <div class="gladoffice-dialog-header">
-    <h2 class="gladoffice-dialog-title" id={titleId}>{l('humTitle')}</h2>
+    <h2 class="gladoffice-dialog-title" id={titleId}>{l(file ? 'humFileTitle' : 'humTitle')}</h2>
     <button
       data-close
       type="button"
@@ -295,6 +340,7 @@
     </div>
   {:else if phase.kind === 'analysing'}
     <p class="music-hum-status" aria-live="polite">{l('humAnalysing')}</p>
+    {#if file}<p class="music-hum-file-note">{l('humFileNote')}</p>{/if}
     <div class="gladoffice-dialog-actions">
       <button type="button" onclick={close}>{t('cancel')}</button>
     </div>
@@ -330,8 +376,11 @@
         </svg>
       </div>
     {:else}
-      <p class="music-error" role="alert">{l('humNothing')}</p>
+      <p class="music-error" role="alert">
+        {file ? l('humFileNothing', { name: file.name }) : l('humNothing')}
+      </p>
     {/if}
+    {#if file}<p class="music-hum-file-note">{l('humFileNote')}</p>{/if}
     <div class="music-hum-options">
       <div class="music-field">
         <span id="{titleId}-grid">{l('humGrid')}</span>
@@ -373,9 +422,11 @@
     </label>
     <div class="gladoffice-dialog-actions">
       <button type="button" onclick={close}>{t('cancel')}</button>
-      <button type="button" class="music-hum-again" onclick={() => void start()}
-        >{l('humAgain')}</button
-      >
+      {#if !file}
+        <button type="button" class="music-hum-again" onclick={() => void start()}
+          >{l('humAgain')}</button
+        >
+      {/if}
       <button
         type="button"
         class="gladoffice-dialog-primary music-hum-insert"
@@ -392,6 +443,10 @@
   }
   .music-hum-status {
     margin: var(--space-2) 0;
+  }
+  .music-hum-file-note {
+    margin: 0 0 var(--space-2);
+    color: var(--text-muted);
   }
   .music-hum-take {
     display: flex;

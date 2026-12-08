@@ -4,6 +4,7 @@
 export {
   DEFAULTS,
   presetSettings,
+  requestQuality,
   requestSettings,
   TRACE_PRESETS,
   type TracePreset,

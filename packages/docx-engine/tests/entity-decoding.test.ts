@@ -28,6 +28,14 @@ describe('entity decoding in run text', () => {
     expect(doc.blocks[0].runs!.map((r) => r.text).join('')).toBe('&lt; then ✓')
   })
 
+  it('resolves a numeric reference with many leading zeros', async () => {
+    const bytes = await buildDocx({
+      bodyXml: `<w:p><w:r><w:t>&#${'0'.repeat(32)}65;&#x${'0'.repeat(32)}42;</w:t></w:r></w:p>`,
+    })
+    const doc = await parseDocx(bytes)
+    expect(doc.blocks[0].runs!.map((r) => r.text).join('')).toBe('AB')
+  })
+
   it('does not rewrite an untouched run when a sibling run is edited', async () => {
     const bytes = await buildDocx({
       bodyXml:

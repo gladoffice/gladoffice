@@ -113,6 +113,7 @@ export {
 export {
   FIRST_OPEN_MS,
   REFERENCE_PROFILE,
+  firstOpenModels,
   firstOpenTimeErrors,
   manifestGraph,
   modelFirstOpen,
@@ -318,11 +319,7 @@ async function main() {
   errors.push(...docsTextErrors(report, viteManifest))
   // each first open's modelled time (quality.md, Budgets, First-open time)
   const graph = manifestGraph(viteManifest)
-  const sizeOf = new Map(report.sizes.map((entry) => [entry.file, entry]))
-  const models = firstOpenModels(preload, graph, (file) => ({
-    brotli: sizeOf.get(file)?.brotliServed ?? sizeOf.get(file)?.brotli ?? 0,
-    raw: sizeOf.get(file)?.raw ?? 0,
-  }))
+  const models = firstOpenModels(preload, graph, report)
   errors.push(...firstOpenTimeErrors(models))
   for (const [kind, model] of Object.entries(models))
     console.log(firstOpenLine(kind, model, FIRST_OPEN_MS[kind]))

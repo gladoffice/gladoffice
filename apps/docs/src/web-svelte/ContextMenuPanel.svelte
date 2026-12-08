@@ -18,7 +18,9 @@
 
   let { props }: { props: EditorContextMenuProps & { lang: Lang } } = $props()
   const source = untrack(() => props.editor)
-  const initial = source.state
+  // the right-click's state: a menu that loaded late never acts on a selection an edit
+  // put in the meantime
+  const initial = untrack(() => props.menu.state) ?? source.state
   const documentKey = untrack(() => props.documentKey)
   const editorDom = source.view.dom
   let root: HTMLDivElement

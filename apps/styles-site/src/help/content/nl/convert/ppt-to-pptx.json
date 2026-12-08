@@ -19,7 +19,7 @@
     },
     {
       "title": "Kiezen waar je opslaat",
-      "text": "Kies een map en een naam die eindigt op `.pptx`. Het tabblad bewerkt vervolgens het nieuwe bestand en latere opslag behoudt het PPTX-formaat."
+      "text": "Kies een map en een naam die eindigt op `.pptx`. Het PPTX-bestand is een kopie: je PPT-bestand blijft open in het tabblad. Open het PPTX-bestand om de kopie verder te bewerken."
     }
   ],
   "kept": [

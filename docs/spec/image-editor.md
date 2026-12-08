@@ -1197,7 +1197,24 @@ the canvas, like the other Image-menu dialogs (`ToolContext.dialog`):
   layers above the active one in reading order. Lines of a turned reading are placed
   level at their mapped box. The dialog closes after adding.
 - **Close** (or Escape) closes the dialog; it changes nothing by itself.
-- The AI's image ops have no OCR op yet (TODO.md).
+- **AI** (owner correction, 2026-12-07: OCR is offered to AI). The op `recognizeText
+{language?, addLayers?}` (picture group, `src/agent/ocr.ts`) is the dialog's own reading:
+  the same area, engine, orientation and lines. `language` is one of the 21 Tesseract codes
+  (English is read beside it, as `ocrLanguagesWith` gives); without it, the language last
+  chosen in either OCR dialog, else the interface language's. The text comes back in the
+  op's summary line (lines and blocks as the Result shows them; "no text found" when there is
+  none), and the picture is unchanged. `addLayers: true` adds the lines as text layers as Add
+  as text layers does (sans-serif, not bold, the foreground colour), one step of the batch.
+  It runs in the Image tab and through the live connection; the command line refuses it as
+  `unavailable` ("needs the app's browser runtime; offered through the live connection";
+  the recognizer's worker and language files are the app's).
+
+Acceptance (`tests/agent-ocr.test.ts`, the recognizer faked): `returns the text of the whole
+picture and changes nothing`, `reads the selection box and adds a text layer a line at its
+place, as one step`, `says when there is no text, and is refused where no recognizer runs`,
+`the Image tab's surface reads in the chosen language and English, else the interface
+language's`; CLI (`packages/cli/tests/image-ml.test.ts`): `image apply refuses recognizeText
+and names the live connection`.
 
 Acceptance (`tests/ocr.test.ts`, with a stub engine, never real tessdata):
 `the Image menu has Recognize text after Remove background`,
@@ -2722,7 +2739,9 @@ with a permissive licence); load everything on use.
   `src/formats/save-options.ts` and its asking into `src/formats/ask-options.ts` (in the card's
   own chunk, which now loads beside the options' on a Save As that may ask), and the frame strip's and Batch convert's close icon (X) into
   `vendor/lucide/late-icons.ts`.
-- The whole editor with every module loaded may reach 260 KiB Brotli, and the first open
+- The whole editor with every module loaded may reach 264 KiB Brotli (260 KiB until the
+  owner-mandated AI parity and OCR for AI, 2026-12-07; the agent code loads only when the
+  assistant is used), and the first open
   stays within 97,500 B Brotli, measured with chunk hashes normalised (architecture.md,
   Compressed sizes; 97,380 B on two clean builds, 2026-12-08) (92.3 KiB at the end of the tools series; owner decision,
   2026-11-11; 93 KiB until the owner's unified Keyboard shortcuts button, 93.25 KiB until the
@@ -2843,7 +2862,9 @@ it imports a small loader (`src/agent/open.ts`) whose chunk lists them for prelo
 
 - **Read** (`image_read {section?}` in the app; `{part?}` over MCP and `--part` on the command line, as the viewers name it): the picture as compact text: its size, the layers
   top first (index, name, kind: pixels, text, shape, group, adjustment with its values; visibility,
-  opacity, blend mode, mask, the active one), the selection (none, or its box and the share
+  opacity, blend mode, mask, `locked`, the active one; a pixel, text or shape layer's content
+  box `box [x0, y0, x1, y1]` round its pixels that are not wholly transparent, or `empty`, so
+  that an agent can measure what it aligns, fits or crops), the selection (none, or its box and the share
   of the picture it covers), the history (step names, the current position), the
   foreground and background colours. `section: "pixels"` adds a small description made by
   rules (the main colours of the picture and of the selection, the alpha share): no model is
@@ -2878,7 +2899,9 @@ it imports a small loader (`src/agent/open.ts`) whose chunk lists them for prelo
     op is rejected with that reason); **lasso** and **polygonal lasso** from a list of
     points, and **quick selection** from seed points (Strokes and outlines, below);
   - **layer:** add, duplicate, delete, rename, reorder, visibility, opacity, blend mode,
-    group, add a mask from the selection, merge down, set the active layer; **move** the
+    lock (`setLayer {locked}`, the Layers lock button: a lock is undone before the op's other
+    changes and set after them), group, add a mask from the selection, merge down, set the
+    active layer; align, flip, rasterize and ungroup (Layer tools, below); **move** the
     selection's pixels or the whole layer by `dx`, `dy` picture pixels (the Move tool), and
     **transform** them (the free transform: `scaleX`, `scaleY` in percent, `angle` in
     degrees clockwise, about `center`, by default the middle of the selection's box or of
@@ -3059,6 +3082,47 @@ radius?, sides?, points?, lineWidth?}` (group `paint`): a new **shape layer** ab
     width, 1–100 px (default 4). A box or line with nothing to draw, or a missing box or
     ends, is rejected. The existing `shape` op still paints a rectangle or ellipse into the
     layer's pixels; its note points to `shapeLayer` for an editable shape.
+- **Layer tools** (AI parity, 2026-12-07; through the existing `image_apply`, so the app's
+  assistant, the CLI and MCP alike, all without a model or a browser). Each op runs the
+  editor's own code and is a history step named as the user's command, inside the batch's
+  one undo step:
+  - `fitCanvas {}` (group `size`; Image › Fit canvas to content, `fitCanvas`): the canvas cut
+    to the box round every pixel layer's content; a picture that fits already is left as it is
+    and the result says so.
+  - `alignLayer {align, layer?}` (group `layer`; the Move tool's Align buttons): `align` is
+    `left`, `hCenter`, `right`, `top`, `vCenter` or `bottom`; the layer's content box moves by
+    whole pixels (`alignOffset`) onto the selection's box, or the canvas without a selection,
+    as one Move step; the selection stays. A shape layer keeps its geometry and a text layer
+    its text, as a Move keeps them.
+  - `flipLayer {direction, layer?}` (group `layer`; the Move tool's Flip horizontally and
+    vertically, `flipH`/`flipV` of the free transform's corners): the selection's pixels, or
+    the layer's content in its box, mirrored in place, one step Flip horizontal or Flip
+    vertical; the selection follows its pixels. `flip` still mirrors the whole picture.
+  - `editShape {layer?, fill?, noFill?, stroke?, noStroke?, strokeWidth?, lineWidth?, radius?,
+sides?, points?}` (group `paint`; the options bar's Edit shape, `changedShape` and
+    `setShape`): changes an existing shape layer, one step Edit shape. `radius` is for a
+    rounded rectangle, `sides` a polygon, `points` a star, `lineWidth` a line or an arrow, which
+    take no stroke; a field for another kind, a colour given with its removal, no field, a
+    layer that is not a shape layer or a locked layer is rejected with that reason.
+  - `rasterizeLayer {layer?}` (group `layer`; Layer › Rasterize layer, `dropSource`): a shape
+    or text layer keeps its pixels and becomes a plain pixel layer; any other layer is rejected.
+  - `ungroupLayer {layer?}` (group `layer`; Ungroup layers, `ungroup`): the group, or the
+    group the layer is in, dissolved; its layers stay in place. A layer neither a group nor in
+    one is rejected.
+  - `selectFromLayer {layer?}` (group `select`; Ctrl/⌘-click on a layer's thumbnail,
+    `alphaMask`): the layer's alpha replaces the selection, a step Load selection; the active
+    layer stays.
+  - `pickColor {point, layer?}` (group `paint`; the Eyedropper as a read): the result line
+    gives `#rrggbb` and the alpha (0–255) of the pixel at `point`, of the visible picture or,
+    with `layer`, of that layer's own pixels. It changes nothing, so a batch of reads adds no
+    history step and the active layer stays. The foreground colour is not set (the
+    command line has none); the agent passes the colour on to the next op.
+  - `removeColor {color?, tolerance?, fromEdges?, layer?}` (group `picture`; Remove background ›
+    By color, `removeBackground` of `@gladoffice/cutout/colour`, no model): the layer's pixels
+    within `tolerance` % (default 15, as the dialog) of `color` (default the most common corner
+    colour, `cornerColor`) become transparent, only those reached from the picture's edges
+    unless `fromEdges` is false, with the dialog's soft edge; one step Remove background. When
+    no pixel is near the colour it is rejected ("nothing changed").
 - **Pixel art ops** (owner decision, 2026-12-04; Pixel art), group `pixel`, through the
   existing `image_apply`; each paints the active (or given) pixel layer's pixels, never its
   mask, exactly (no anti-aliasing, no blending), keeps to the selection hard (selected at 50 %
@@ -3122,9 +3186,15 @@ fills exact colour without anti-aliasing`, `imageSize with nearest makes no new 
   modal has no assistant (it is a quick edit).
 - **CLI and MCP** (`packages/cli`): `gladoffice image read|apply <file>` and the MCP tools
   `image_read`, `image_apply`, `guide("image", …)` work on a picture file on disk,
-  everything local; ops that need a browser or a model (select subject, by description,
-  remove background, text, editText) are rejected there with that reason unless a live tab is
-  connected (`live_connect`), in which case the same ops run in the tab. A PSD opened there
+  everything local; ops that need a browser or a model the command line lacks (by
+  description, upscale, text, editText, recognizeText) are rejected there with that reason
+  unless a live tab is connected (`live_connect`), in which case the same ops run in the tab.
+  Select subject and remove background run the cut-out model in the CLI's own process
+  (2026-12-07): the same steps as the app's worker (`@gladoffice/cutout/node`: its input,
+  U²-Net small fp16 on onnxruntime-web's WebAssembly build, which the CLI already carries for
+  speech, and its mask), the model read from `dist/cutout/` beside the bundle or the
+  checkout's `packages/cutout/assets/`; nothing is fetched (`image apply removes the
+background with the cut-out model`, `packages/cli/tests/image-ml.test.ts`). A PSD opened there
   with masks, blend modes, groups or adjustment layers composites, merges and duplicates
   through the layer model, as in the app, so reading it or saving it to another format shows
   what the app shows. Since 2026-11-18
@@ -3234,6 +3304,17 @@ missing box or ends and an empty shape`, `the guide lists the layer extras and s
   CLI: `image apply copies a layer, deletes a selection and adds a star shape layer to a PSD`,
   `image apply updates the settings of an adjustment layer reopened from PSD`,
   `image apply directs editText to a live Image tab`
+- Layer tools (`packages/image-editor/tests/agent-layer-tools.test.ts`, CLI
+  `packages/cli/tests/image.test.ts`): `setLayer locks and unlocks a layer, and image_read
+shows the lock and each box`, `fitCanvas trims the transparent edges as Fit canvas to content
+does`, `alignLayer aligns the layer's content to the canvas or the selection in whole pixels`,
+  `flipLayer mirrors the layer's content in its box, or the selection's pixels`, `editShape
+changes a shape layer's fill, stroke and geometry as Edit shape does`, `rasterizeLayer drops a
+shape layer's source and ungroupLayer dissolves a group`, `selectFromLayer selects a layer's
+opaque pixels and keeps the active layer`, `pickColor reads a pixel of the picture or of a
+layer and adds no history step`, `removeColor clears the corner colour from the edges as
+Remove background by colour does`, `the guide lists the layer tools in their groups`; CLI:
+  `image apply runs the layer tools on a PSD without a browser`
 - `the agent surface stays out of the image editor's first open` (`tools/tests/check-web-build-lazy.test.mjs`)
 - `the assistant offers the image tools only for an Image tab and only with a provider` (`apps/web/tests`)
 - `move and transform shift, scale and rotate the pixels of a layer through the agent`

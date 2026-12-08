@@ -1186,6 +1186,15 @@ describe('design ops refuse what the editor would not make', () => {
     expect(serializeDoc(editor.doc)).toEqual(before)
   })
 
+  it('an op named like an object property is an unknown op, not an internal error', async () => {
+    for (const op of ['constructor', 'toString', 'hasOwnProperty']) {
+      const { result } = await apply(`op ${op}`, [{ op }])
+      expect(result.isError).toBe(true)
+      const { failure } = JSON.parse(result.output) as { failure: { error: string } }
+      expect(failure.error).toMatch(new RegExp(`unknown op "${op}"`))
+    }
+  })
+
   it('an unknown shape name is refused with the valid names', async () => {
     const { result } = await apply('unknown shape', [
       { op: 'addElement', page: 0, element: { type: 'shape', shapeId: 'flame' } },

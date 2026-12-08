@@ -17,7 +17,7 @@ import {
   writeChecked,
 } from '../fs'
 import { runApplyBatch } from '../batch'
-import { opSuggestion } from '../op-errors'
+import { APP_RUNTIME, opSuggestion, PAGE_IMAGE_SESSION } from '../op-errors'
 import { aliasedDetail, canonicalOps, parseOpsArray, readOpsInput } from '../ops-input'
 import { previewChars } from '../preview'
 import type { CommandContext, CommandDef } from '../registry'
@@ -55,6 +55,12 @@ function pdfPath(file: string | undefined, ctx: CommandContext): string {
 }
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
+
+/** the PDF assistant's ops that run only in the app, with the reason tests/headless-parity.json gives */
+const APP_OPS = new Map([
+  ['pdf_ocr', APP_RUNTIME],
+  ['pdf_image_cutout', PAGE_IMAGE_SESSION],
+])
 
 async function read(
   file: string | undefined,
@@ -218,6 +224,7 @@ async function apply(
       return readInput(abs)
     },
     readPicture: pictures.read,
+    encodeJpeg: pictures.encodeJpeg,
   }
   // every attempt starts from the unchanged bytes (batch.ts, runApplyBatch)
   const {
@@ -228,18 +235,35 @@ async function apply(
     args,
     ops,
     async (some) => {
+      const index = some.findIndex((op) => APP_OPS.has(String((op as { op?: unknown })?.op)))
+      if (index >= 0) {
+        const op = String((some[index] as { op: unknown }).op)
+        return {
+          failure: {
+            index,
+            op,
+            code: 'unavailable',
+            message: `${op}: ${APP_OPS.get(op)!}`,
+            needs: 'app',
+            run_in: 'live_tab_execute',
+          },
+        }
+      }
       let r
       try {
         r = await applyPdfOps(bytes, some, env)
       } catch (err) {
         throw pdfLoadCliError(engineLoadError(err), password)
       }
+      if (!r.ok && pictures.missing) throw pictures.missing
       return r.ok ? { ok: r } : { failure: r.failure }
     },
     (f) =>
-      ops.length === 1 && f.code === 'unknown_op'
-        ? 'No supported op with this name. See `guide pdf` for valid operations.'
-        : opSuggestion(f, 'pdf'),
+      f.code === 'unavailable'
+        ? 'with the PDF open in a GladOffice tab, connect with live_connect and run the op there with live_tab_execute, or leave it out of the batch'
+        : ops.length === 1 && f.code === 'unknown_op'
+          ? 'No supported op with this name. See `guide pdf` for valid operations.'
+          : opSuggestion(f, 'pdf'),
   ).finally(() => pictures.close())
   const dry = flagBool(args, 'dry-run')
   const target = out === undefined ? path : absolutePath(out, ctx)
@@ -296,11 +320,20 @@ function newPdfPath(file: string, ctx: CommandContext): string {
 
 /**
  * The pictures ops name by path (a signature, a background): PNG read here, JPEG and WebP
- * by the local browser's decoder (formats/image-browser.ts), which starts on the first one.
+ * by the local browser's decoder (formats/image-browser.ts), which starts on the first one
+ * and also writes the JPEGs of pdf_compress.
  */
 function pdfPictures(ctx: CommandContext) {
   let browser: PictureBrowser | undefined
-  return {
+  // the engine turns a thrown error into op_rejected; a missing browser must stay `unavailable`
+  const codec = <T>(work: (b: PictureBrowser) => Promise<T>) =>
+    work((browser ??= pictureBrowser(ctx.env))).catch((err: unknown) => {
+      if (err instanceof CliError && err.reason === 'unavailable') pictures.missing = err
+      throw err
+    })
+  const pictures = {
+    /** the local browser was missing: the batch's answer */
+    missing: undefined as CliError | undefined,
     async read(other: string) {
       const abs = resolveInput(other, ctx)
       const kind = extension(abs)
@@ -311,8 +344,7 @@ function pdfPictures(ctx: CommandContext) {
         const png = PNG.sync.read(Buffer.from(bytes))
         return { rgba: new Uint8Array(png.data), width: png.width, height: png.height }
       }
-      browser ??= pictureBrowser(ctx.env)
-      const pixels = await browser.decode(bytes, basename(abs))
+      const pixels = await codec((b) => b.decode(bytes, basename(abs)))
       return {
         rgba: new Uint8Array(pixels.data.buffer, pixels.data.byteOffset, pixels.data.length),
         width: pixels.width,
@@ -321,8 +353,14 @@ function pdfPictures(ctx: CommandContext) {
         ...(kind === 'webp' ? {} : { jpeg: bytes }),
       }
     },
+    /** pdf_compress's JPEG encoder, as the app's canvas encodes */
+    async encodeJpeg(rgba: Uint8Array, width: number, height: number, quality: number) {
+      const data = new Uint8ClampedArray(rgba.buffer, rgba.byteOffset, rgba.length)
+      return codec((b) => b.encode({ data, width, height }, 'image/jpeg', quality))
+    },
     close: async () => browser?.close(),
   }
+  return pictures
 }
 
 function parseSpan(spec: string, count: number, usage: string): [number, number] {

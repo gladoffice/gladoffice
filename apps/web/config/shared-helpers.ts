@@ -144,7 +144,7 @@ export function editorControlChunk(path: string): string | undefined {
   // it on use, never the editor's first open. A selected bone's Properties section joins it
   // too (build 26: out of the SVG first open, 1,294 ms of 1,270).
   if (
-    /\/apps\/svg\/src\/(?:components\/(?:BonesPanel\/(?:BonesPanel|MotionMenu)|PropertiesPanel\/BoneSection)\.svelte(?:\?|$)|library\/(?:motion|clips)\.ts$)/.test(
+    /\/apps\/svg\/src\/(?:components\/(?:BonesPanel\/(?:BonesPanel|MotionMenu)|PropertiesPanel\/BoneSection)\.svelte(?:\?|$)|library\/(?:motion|motion-blend|clips)\.ts$)/.test(
       path,
     )
   )
@@ -425,12 +425,14 @@ export const upscaleParts =
  * document queue runs: Patch, fills, paste and drop, turns), the Ellipse and Feather masks (`selection-shapes.ts`: the
  * Ellipse tool, the Feather row, the AI's ops), a frame handle's reach (`frame-reach.ts`: the
  * Move frame's handles, the Crop tool) and the shortcuts list's sections and shown keys
- * (`key-sections.ts`: the list, the command search): ONE chunk, `long-actions`, which the
- * opened editor fetches while idle (shell-registry.ts, `likelyAfterOpen`). Left to Rollup the
- * two small modules would be chunks of their own, each a request on first use.
+ * (`key-sections.ts`: the list, the command search), and the parts the Move tool's Align, the
+ * shape tools' Rasterize and Smart Upscale share with the AI's layer tools (`align-offset.ts`,
+ * `shape/drop-source.ts`): ONE chunk, `long-actions`, which the opened editor fetches while
+ * idle (shell-registry.ts, `likelyAfterOpen`). Left to Rollup the small modules would be chunks
+ * of their own, each a request on first use.
  */
 export const imageOnUse =
-  /\/packages\/image-editor\/src\/(?:editor\/long-actions|selection-shapes|frame-reach|key-sections)\.ts$/
+  /\/packages\/image-editor\/src\/(?:editor\/long-actions|selection-shapes|frame-reach|key-sections|align-offset|shape\/drop-source)\.ts$/
 
 /**
  * The models worker's page side that Remove Background and Smart Upscale & Enhance share

@@ -224,6 +224,8 @@ export default {
   'dialogs.error.outOfMemory':
     '"{name}" es demasiado grande para abrirse con la memoria disponible. Cierra otras pestañas e inténtalo de nuevo.',
   'dialogs.error.unexpected': 'No se pudo completar la operación. Inténtalo de nuevo.',
+  'dialogs.error.copyNotAllowed':
+    'Este PDF no permite copiar sus páginas sin la contraseña de propietario.',
   'dialogs.error.copyDetails': 'Informar en GitHub',
   'dialogs.error.copied':
     'Se abrió en una pestaña nueva una incidencia de GitHub con los detalles del error. Los detalles también se copiaron, para un correo.',

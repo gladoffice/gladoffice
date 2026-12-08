@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // The picker's script filter is the shared Select behind a LazySelect (docs/spec/fonts.md;
-// MIGRATION-native-controls.md, Fields of an opening): the tests pick a script as the user
+// docs/spec/shell.md, Selects are our own): the tests pick a script as the user
 // does. A click before Select is in opens its list once it is.
 import { fireEvent } from '@testing-library/svelte'
 import { flushSync } from 'svelte'

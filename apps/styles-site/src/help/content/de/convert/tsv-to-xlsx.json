@@ -19,7 +19,7 @@
     },
     {
       "title": "In der Arbeitsmappe weiterarbeiten",
-      "text": "Der Tab öffnet sich mit der `.xlsx` neu, sodass ab jetzt hinzugefügte Formatierungen und Formeln erhalten bleiben."
+      "text": "Die `.xlsx`-Datei ist eine Kopie. Im Tab bleibt die `.tsv`-Datei geöffnet. Öffnen Sie die `.xlsx`-Datei, damit die Formatierungen und Formeln, die Sie hinzufügen, erhalten bleiben."
     }
   ],
   "kept": [

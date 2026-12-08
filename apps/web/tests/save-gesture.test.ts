@@ -51,6 +51,40 @@ it('answering a confirm question clears it from the dialog store', async () => {
   expect(dialogs.dialogs.confirm).toBeUndefined()
 })
 
+it("an editor's message waits for the dialog shown, so two reports show one after the other", async () => {
+  const question = dialogs.askConfirm({ message: 'Q', confirm: 'OK' })
+  const first = dialogs.askConfirm({ message: 'Report 1', confirm: 'OK', alone: true })
+  const second = dialogs.askConfirm({ message: 'Report 2', confirm: 'OK', alone: true })
+  await Promise.resolve()
+  expect(dialogs.dialogs.confirm?.message).toBe('Q')
+  dialogs.dialogs.confirm!.answer(true)
+  await expect(question).resolves.toBe(true)
+  await vi.waitFor(() => expect(dialogs.dialogs.confirm?.message).toBe('Report 1'))
+  dialogs.dialogs.confirm!.answer(true)
+  await expect(first).resolves.toBe(true)
+  await vi.waitFor(() => expect(dialogs.dialogs.confirm?.message).toBe('Report 2'))
+  // the text dialog closes the same way: a message behind it shows after it
+  const note = dialogs.askText({ title: 'Note', label: 'Note', confirm: 'Save' })
+  await expect(second).resolves.toBe(false)
+  const third = dialogs.askConfirm({ message: 'Report 3', confirm: 'OK', alone: true })
+  dialogs.dialogs.confirm!.answer(false)
+  await expect(note).resolves.toBeUndefined()
+  await vi.waitFor(() => expect(dialogs.dialogs.confirm?.message).toBe('Report 3'))
+  dialogs.dialogs.confirm!.answer(true)
+  await expect(third).resolves.toBe(true)
+  // Save As open: the report waits for it too
+  const format = { id: 'docx', label: 'Word' } as never
+  const saving = dialogs.askSaveFormat('a.docx', [format], undefined)
+  const fourth = dialogs.askConfirm({ message: 'Report 4', confirm: 'OK', alone: true })
+  await Promise.resolve()
+  expect(dialogs.dialogs.confirm).toBeUndefined()
+  dialogs.dialogs.saveFormat!.answer(format)
+  await expect(saving).resolves.toBe(format)
+  await vi.waitFor(() => expect(dialogs.dialogs.confirm?.message).toBe('Report 4'))
+  dialogs.dialogs.confirm!.answer(true)
+  await expect(fourth).resolves.toBe(true)
+})
+
 it('a newer confirm question answers the older one with no, or unanswered when asked so', async () => {
   const unanswered = dialogs.askConfirmAnswer({ title: 'A', message: 'M', confirm: 'OK' })
   const first = dialogs.askConfirm({ title: 'A', message: 'M', confirm: 'OK' })

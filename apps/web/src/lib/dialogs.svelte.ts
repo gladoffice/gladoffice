@@ -50,7 +50,8 @@ export interface SaveFontsChoice {
 
 /**
  * A modal yes/no question in the shell's own dialog (never a browser `confirm`).
- * The caller supplies already-translated text; a newer question cancels an older one (no).
+ * The caller supplies already-translated text; a newer question cancels an older one (no),
+ * a message waits until the dialog shown closes.
  * An editor's question through the platform has no title; `alone` is a message with only
  * the one button (the platform's `alert`).
  */
@@ -70,14 +71,28 @@ interface ConfirmText {
  * resolves undefined, never answered (a recovery copy stays).
  */
 export function askConfirmAnswer(text: ConfirmText): Promise<boolean | undefined> {
+  // a message waits for any dialog shown (two editor reports, Save As): each must be read
+  if (text.alone && anyOpen())
+    return new Promise((resolve) => waiting.push(() => resolve(askConfirmAnswer(text))))
   dialogs.confirm?.answer(undefined)
   return new Promise((resolve) => {
     // $state stores a proxy of the request, so it is recognized by its function
     function answer(value: boolean | undefined): void {
-      if (dialogs.confirm?.answer === answer) dialogs.confirm = undefined
+      if (dialogs.confirm?.answer === answer) closeDialog('confirm')
       resolve(value)
     }
     dialogs.confirm = { ...text, answer }
+  })
+}
+
+const waiting: (() => void)[] = []
+const anyOpen = () => Object.values(dialogs).some(Boolean)
+
+/** after the current turn, a dialog that replaced this one keeps it; else a message shows */
+function closeDialog(key: keyof typeof dialogs): void {
+  dialogs[key] = undefined
+  queueMicrotask(() => {
+    if (!anyOpen()) waiting.shift()?.()
   })
 }
 
@@ -96,7 +111,7 @@ export async function askText(text: {
     function answer(value: boolean | undefined): void {
       // the field is edited through the state's proxy: read it there, before it goes
       const typed = dialogs.confirm?.field?.value ?? ''
-      if (dialogs.confirm?.answer === answer) dialogs.confirm = undefined
+      if (dialogs.confirm?.answer === answer) closeDialog('confirm')
       resolve(value ? typed : undefined)
     }
     dialogs.confirm = {
@@ -117,7 +132,7 @@ export function askBridgeApproval(name: string, signal: AbortSignal): Promise<bo
   return new Promise((resolve) => {
     // $state stores a proxy of the request, so it is recognized by its function
     function answer(allowed: boolean): void {
-      if (dialogs.bridge?.answer === answer) dialogs.bridge = undefined
+      if (dialogs.bridge?.answer === answer) closeDialog('bridge')
       signal.removeEventListener('abort', abort)
       resolve(allowed)
     }
@@ -150,7 +165,7 @@ export function askSaveFormat(
       ...(fonts ? { fonts: { read: fonts.state } } : {}),
       answer(format) {
         const setting = dialogs.saveFormat?.fonts?.setting
-        dialogs.saveFormat = undefined
+        closeDialog('saveFormat')
         if (format?.fonts && setting) fonts?.choose($state.snapshot(setting))
         if (format) resolve(format)
         else reject(new DOMException('Save canceled', 'AbortError'))
@@ -165,7 +180,7 @@ export function askClose(name: string, kind?: string): Promise<CloseAnswer> {
       name,
       ...(kind ? { kind } : {}),
       answer(value) {
-        dialogs.close = undefined
+        closeDialog('close')
         resolve(value)
       },
     }
@@ -204,7 +219,7 @@ export function askGesture<T>(
     const settle = (): boolean => {
       if (settled) return false
       settled = true
-      if (dialogs.saveReady?.start === start) dialogs.saveReady = undefined
+      if (dialogs.saveReady?.start === start) closeDialog('saveReady')
       return true
     }
     function start(): void {

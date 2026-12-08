@@ -19,7 +19,7 @@
     },
     {
       "title": "Simpan fail baharu",
-      "text": "Pilih tempat simpanan. Tab dibuka semula pada `.xlsx`, dan simpanan seterusnya mengekalkan format itu."
+      "text": "Pilih tempat untuk menyimpan fail. Fail `.xlsx` ialah salinan. Tab masih memaparkan `.xls` anda. Buka `.xlsx` untuk meneruskan suntingan pada salinan itu."
     }
   ],
   "kept": [

@@ -19,7 +19,7 @@
     },
     {
       "title": "Elige dónde guardarlo",
-      "text": "La pestaña pasa a mostrar el nuevo archivo YAML."
+      "text": "El archivo YAML es una copia: la pestaña sigue mostrando tu archivo JSON. Abre el archivo YAML para editarlo."
     }
   ],
   "kept": [

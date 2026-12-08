@@ -5,8 +5,8 @@
   import PageScopeField from './PageScopeField.svelte';
   import Button from './Button.svelte';
   import Modal from './Modal.svelte';
-  import { parsePageRanges, replacePages } from '@/engine/pdfium/pages';
-  import { runDocumentOp } from '@/app/document/runDocumentOp';
+  import { parsePageRanges } from '@/engine/pdfium/pages';
+  import { pageActions } from '@/app/document/pageActions';
   import { getPlatform, PDF_FILTER, type OpenedFile } from '@/platform';
   let { onClose }: { onClose: () => void } = $props();
   let scope = $state(defaultScope());
@@ -20,7 +20,7 @@
       : undefined;
     const selected = pages,
       bytes = file.bytes;
-    await runDocumentOp('replace', (doc) => replacePages(doc, selected, bytes, source));
+    await pageActions.replace(selected, bytes, source);
     onClose();
   };
 </script>

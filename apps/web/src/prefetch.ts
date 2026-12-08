@@ -301,14 +301,16 @@ function checkIdle(): void {
  * those used before, the open ones skipped.
  */
 function idleTargets(preload: PrefetchManifest): string[] {
-  const open = new Set(page!.openKinds().map(editorOf))
+  // an open design's on-use parts are its own (a website's), its opening is Slides'
+  const openKinds = new Set(page!.openKinds())
+  const open = new Set([...openKinds].map(editorOf))
   const kinds = new Set([...MAIN_EDITORS, ...editorsUsedBefore().map(editorOf)])
   // worked out once while the open editors and the history stay the same: the preload asks
   // again after every file it fetched (the whole list each time cost seconds of URLs)
-  const key = `${[...open]} ${[...kinds]}`
+  const key = `${[...openKinds]} ${[...kinds]}`
   if (idleList?.preload === preload && idleList.key === key) return idleList.files
   const files = [
-    ...[...open].flatMap((kind) => preload.onUse?.[kind] ?? []),
+    ...[...openKinds].flatMap((kind) => preload.onUse?.[kind] ?? []),
     ...[...kinds]
       .filter((kind) => !open.has(kind))
       .flatMap((kind) => filesOf(preload, kind, 'opening')),
@@ -498,10 +500,20 @@ export function startIdlePrefetch(installed: boolean, state?: PageState, app?: s
       }
       const metered = meteredHere()
       stopWhenMetered = !metered
-      const kinds: EditorKind[] = metered
-        ? usedEditors()
-        : ['docs', 'sheets', 'slides', 'pdf', 'code', 'music', 'design']
-      for (const kind of kinds) void prefetchEditor(kind, 'all')
+      if (metered) {
+        for (const kind of usedEditors()) void prefetchEditor(kind, 'all')
+        return
+      }
+      // every editor the build lists (the kinds its feature switches enable)
+      getManifest().then(
+        (preload) => {
+          for (const kind of Object.keys(preload.editors) as EditorKind[])
+            void prefetchEditor(kind, 'all')
+        },
+        () => {
+          /* no production prefetch manifest: nothing to keep */
+        },
+      )
     }),
   )
 }

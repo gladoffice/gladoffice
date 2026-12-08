@@ -19,7 +19,7 @@
     },
     {
       "title": "Pokračujte v sešitu",
-      "text": "Karta se znovu otevře na `.xlsx`, takže formátování a vzorce přidané od této chvíle zůstanou zachované."
+      "text": "Soubor `.xlsx` je kopie. Na kartě zůstane otevřený soubor `.tsv`. Otevřete soubor `.xlsx`, aby se v něm přidané formátování a vzorce zachovaly."
     }
   ],
   "kept": [

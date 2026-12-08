@@ -116,12 +116,25 @@
     typeof navigator !== 'undefined' &&
     !!navigator.mediaDevices?.getUserMedia &&
     typeof AudioContext !== 'undefined'
+  // Melody from audio file (hum.md, From an audio file): wherever the browser decodes audio
+  const canDecode = typeof OfflineAudioContext !== 'undefined'
   const humRecord = lazyPart(() => import('./hum/HumRecord.svelte'))
-  let humAt = $state<{
+  type HumAt = {
     x: number
     y: number
     target: ReturnType<MusicController['recordTarget']>
-  } | null>(null)
+    file?: File
+  }
+  let humAt = $state<HumAt | null>(null)
+  let audioPicker = $state<HTMLInputElement>()
+  /** where a picked file goes, taken when the button was pressed */
+  let picking: HumAt | null = null
+  /** the press of Record melody or Melody from audio file: playback stops, the target is taken */
+  function humPress(event: MouseEvent): HumAt {
+    const box = (event.currentTarget as HTMLElement).getBoundingClientRect()
+    if (player.playing) player.pause()
+    return { x: box.left, y: box.bottom, target: controller.recordTarget() }
+  }
 
   const fileItems: FileMenuItem[] = $derived([
     {
@@ -409,11 +422,9 @@
         title={t('recordMelodyTooltip')}
         disabled={!editable || controller.readOnly || controller.lockedElsewhere}
         onclick={(event) => {
-          const box = (event.currentTarget as HTMLElement).getBoundingClientRect()
-          if (player.playing) player.pause()
           // where the take goes is taken now: a selection made or a track deleted while the
           // dialog loads never sends it elsewhere
-          humAt = humAt ? null : { x: box.left, y: box.bottom, target: controller.recordTarget() }
+          humAt = humAt ? null : humPress(event)
         }}
       >
         <svg viewBox="0 0 16 16" aria-hidden="true"
@@ -423,18 +434,54 @@
         >
         <span class="music-tool-label">{t('recordMelody')}</span>
       </button>
-      {#if humAt && humRecord.need()}
-        <humRecord.component
-          {controller}
-          {t}
-          {lang}
-          countIn={metronome.countIn}
-          at={humAt}
-          target={humAt.target}
-          front={player.front}
-          onClose={() => (humAt = null)}
-        />
-      {/if}
+    {/if}
+    {#if canDecode}
+      <button
+        type="button"
+        class="music-tool music-melody-from-file"
+        data-command="music.melodyFromFile"
+        aria-label={t('melodyFromFile')}
+        title={t('melodyFromFileTooltip')}
+        disabled={!editable || controller.readOnly || controller.lockedElsewhere}
+        onclick={(event) => {
+          humAt = null
+          picking = humPress(event)
+          audioPicker?.click()
+        }}
+      >
+        <svg viewBox="0 0 16 16" aria-hidden="true"
+          ><path
+            d="M9.5 1.5h-6v13h9V4.5zM9.5 1.5v3h3M7 12V7l3-.8M7 12a1.2 1.2 0 1 1-2.4 0 1.2 1.2 0 0 1 2.4 0"
+          /></svg
+        >
+        <span class="music-tool-label">{t('melodyFromFile')}</span>
+      </button>
+      <input
+        bind:this={audioPicker}
+        type="file"
+        accept="audio/*"
+        hidden
+        onchange={(event) => {
+          const input = event.currentTarget
+          const file = input.files?.[0]
+          input.value = ''
+          if (file && picking) humAt = { ...picking, file }
+          picking = null
+        }}
+      />
+    {/if}
+    {#if humAt && humRecord.need()}
+      <humRecord.component
+        {controller}
+        {t}
+        {lang}
+        countIn={metronome.countIn}
+        at={humAt}
+        target={humAt.target}
+        file={humAt.file}
+        front={player.front}
+        onClose={() => (humAt = null)}
+      />
     {/if}
     <label class="music-tempo" title={t('tempo')}>
       <span>{t('bpm')}</span>

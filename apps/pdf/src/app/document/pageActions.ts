@@ -13,6 +13,7 @@ import {
   extractPages,
   importFilePages,
   insertBlankPages,
+  replacePages,
   rotatePages,
 } from '@/engine/pdfium/pages';
 import { reorderPages } from '@/engine/pdfdoc/reorder';
@@ -133,6 +134,20 @@ export const pageActions = {
       async (doc) => {
         await importFilePages(doc, picked.bytes, index, indices);
       },
+      sourceGuard(guard),
+    );
+  },
+
+  /** Replace Pages: `indices` give way to `sourceIndices` of `bytes` (all when omitted). */
+  replace(
+    indices: number[],
+    bytes: Uint8Array,
+    sourceIndices?: number[],
+    guard: SourcePageGuard = {},
+  ) {
+    return runDocumentOp(
+      'replace',
+      (doc) => replacePages(doc, indices, bytes, sourceIndices),
       sourceGuard(guard),
     );
   },

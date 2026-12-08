@@ -242,6 +242,9 @@ export default {
   recordMelody: 'Grabar melodía',
   recordMelodyTooltip:
     'Tararea o canta una melodía al ritmo del metrónomo para escribirla a partir del compás seleccionado',
+  melodyFromFile: 'Melody from audio file…',
+  melodyFromFileTooltip:
+    'Write the melody of a recording (WAV, MP3, M4A, Ogg, FLAC) at the selected bar',
   bpm: 'BPM',
   // on-screen piano
   pianoKeyboard: 'Teclado de piano',

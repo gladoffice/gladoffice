@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { LIBRARY_SORTS } from '@gladoffice/music-library/sort'
+import { SVG_ASSET_CATEGORIES, SVG_ASSET_STYLES } from '@gladoffice/platform/library-search-tools'
 import { OPS_JSON, READ_THEN_APPLY, type ToolSpec } from './tool-spec'
 
 /** The table's media tools: music, image, 3D, SVG and audio (in table order). */
@@ -94,7 +95,7 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     command: 'image',
     verb: 'apply',
     description:
-      'Edit an image with a batch of ops, listed in guide("image"): read guide("image", <group>) for their fields first. Browser and model ops are refused. ops [] with out converts.',
+      'Edit an image with a batch of ops, listed in guide("image"): read guide("image", <group>) for their fields first. The cut-out model runs here; text, OCR, upscale and animation ops are refused. ops [] with out converts.',
     positionals: [{ key: 'file', description: 'path of the image' }],
     options: [
       {
@@ -398,9 +399,14 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     verb: 'assets',
     readOnly: true,
     description:
-      'Find GladOffice SVG assets (icons, illustrations, characters) by words in any language. Hits: id, name, tags, style, aspect, and path (.svg) or bundle (JSON, SVG at assets[id]). Then svg_asset_insert. People: humaaans, open-peeps, kenney-toon, kenney-shape first.',
+      'Find GladOffice SVG assets (icons, illustrations, characters) by words in any language, of one style or category if given. Hits: id, name, tags, style, category, aspect, and path (.svg) or bundle (JSON, SVG at assets[id]). Then svg_asset_insert. People: humaaans, open-peeps, kenney-toon, kenney-shape first.',
     positionals: [{ key: 'query', description: 'any language' }],
-    options: ['lang', 'limit'],
+    options: [
+      'lang',
+      'limit',
+      { key: 'style', choices: [...SVG_ASSET_STYLES] },
+      { key: 'category', choices: [...SVG_ASSET_CATEGORIES] },
+    ],
   },
   {
     name: 'svg_asset_insert',

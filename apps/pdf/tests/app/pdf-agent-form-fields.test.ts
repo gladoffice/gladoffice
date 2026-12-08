@@ -81,6 +81,53 @@ it('PDF agent refuses field arguments that do not suit the field type', async ()
   expect(historyStore.getState().past).toHaveLength(0);
 });
 
+it("PDF agent sets a field's colours and type flags as the field properties panel does", async () => {
+  agent = await withField();
+  const [field] = fields();
+  const identity = { page: 1, fieldIndex: field!.index, name: 'City' };
+  const update = vi.spyOn(formActions, 'update');
+  const [styled, unbordered, wrongKind] = await send(agent, 'style', [
+    call('pdf_field_update', {
+      ...identity,
+      textColor: '#1565c0',
+      borderColor: '#ff0000',
+      backgroundColor: '#ffeb3b',
+      password: true,
+      comb: true,
+      maxLength: 6,
+    }),
+    call('pdf_field_update', { ...identity, borderColor: 'none' }),
+    call('pdf_field_update', { ...identity, multiSelect: true }),
+  ]);
+  expect([styled, unbordered].map((reply) => reply.ok)).toEqual([true, true]);
+  expect(wrongKind).toMatchObject({ ok: false, code: 'invalid' });
+  expect(update).toHaveBeenCalledTimes(2);
+  const [saved0] = await saved((doc) => readFields(doc, 0));
+  expect(saved0).toMatchObject({
+    textColor: { r: 0x15, g: 0x65, b: 0xc0 },
+    borderColor: null,
+    backgroundColor: { r: 0xff, g: 0xeb, b: 0x3b },
+    maxLen: 6,
+  });
+  expect(saved0!.flags & (FIELD_FLAG.PASSWORD | FIELD_FLAG.COMB)).toBe(
+    FIELD_FLAG.PASSWORD | FIELD_FLAG.COMB,
+  );
+});
+
+it('PDF agent never unmasks a filled password field', async () => {
+  agent = await withField();
+  const [field] = fields();
+  const identity = { page: 1, fieldIndex: field!.index, name: 'City' };
+  const [masked] = await send(agent, 'mask', [
+    call('pdf_field_update', { ...identity, password: true }),
+  ]);
+  expect(masked).toMatchObject({ ok: true });
+  const [unmasked] = await send(agent, 'unmask', [
+    call('pdf_field_update', { ...identity, password: false }),
+  ]);
+  expect(unmasked).toMatchObject({ ok: false, code: 'invalid' });
+});
+
 it('PDF agent edits, deletes, resets and flattens fields through the form commands', async () => {
   agent = await withField();
   const [field] = fields();

@@ -19,7 +19,7 @@
     },
     {
       "title": "Escolha onde salvar",
-      "text": "A aba passa a editar o PPTX; seu `.odp` permanece como estava."
+      "text": "O PPTX é uma cópia: a aba continua no seu `.odp`, que permanece como estava. Abra o PPTX para continuar editando a cópia."
     }
   ],
   "kept": [

@@ -744,6 +744,9 @@ export async function createSheetsBridge(
     },
   })
   context.onTitle(current.file.name)
+  // an .xlsb (or a format the converter only reads) opened as a new .xlsx copy
+  if (context.file?.bytes.byteLength && current.file.id !== context.file.id)
+    context.onOpenedAsCopy?.()
   // a newer GladOffice's file is never saved over: the first Save is a Save As
   if (current.metadata.newerMinor) context.onSaveAsFirst?.()
   // fonts the cells name that draw in another face, for the shell's notice (fonts.md);

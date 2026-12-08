@@ -3,7 +3,7 @@
 // docs/spec/shell.md, UI consistency: Selects are our own. The drop-in for a native select:
 // a combobox over MenuSelect's list, with a select's keys, its look in any document or
 // shadow root, and a hidden field for a form.
-import { flushSync, mount, unmount } from 'svelte'
+import { flushSync, mount, tick, unmount } from 'svelte'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import Select from '../src/svelte/Select.svelte'
 import { createComponentProps } from '../src/svelte/component-props.svelte'
@@ -483,6 +483,23 @@ describe('Select', () => {
     flushSync()
     expect(focused()).toBe(trigger)
     expect(trigger.textContent?.trim()).toBe('Beet')
+  })
+
+  it('a list opened by a pointer scrolls to the chosen row (the Calendar year list)', async () => {
+    const scrolled: Element[] = []
+    const scrollIntoView = vi.fn(function (this: Element) {
+      scrolled.push(this)
+    })
+    Element.prototype.scrollIntoView = scrollIntoView
+    cleanups.push(() => delete (Element.prototype as Partial<Element>).scrollIntoView)
+    const { trigger } = setup({ value: 'v15' })
+    trigger.click()
+    flushSync()
+    await tick()
+    await tick()
+    expect(scrolled.map((row) => row.getAttribute('data-value'))).toEqual(['v15'])
+    expect(scrollIntoView).toHaveBeenCalledWith({ block: 'nearest' })
+    expect(document.activeElement).toBe(trigger)
   })
 
   it('takes the focus when its list opens (WebKit leaves it outside a clicked button), so Escape closes the list and only it', () => {

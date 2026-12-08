@@ -838,7 +838,7 @@ describe('jumps', () => {
       2000,
     )
   /** a step easing `field` to `to` by 400 ms, then one at 1 s that starts again from `from` */
-  const restart = (field: string, from: number, to: number, easing?: string): Scene => ({
+  const restart = (field: string, from: number, to: number, easing?: string, at = 1000): Scene => ({
     advanceAfter: 2000,
     elements: [
       shape('a', 100, [
@@ -857,7 +857,7 @@ describe('jumps', () => {
               { offset: 0, [field]: from },
               { offset: 1, [field]: from },
             ],
-            1000,
+            at,
             900,
             1,
           ),
@@ -911,5 +911,38 @@ describe('jumps', () => {
   it('a sudden change of opacity or size at a seam warns as a jump', () => {
     expect(of(doc([restart('opacity', 1, 0.4), endCard()]), 'jump')).toHaveLength(1)
     expect(of(doc([restart('scale', 1, 1.5), endCard()]), 'jump')).toHaveLength(1)
+  })
+
+  it('a jump between two frames is found at the frame that first shows it', () => {
+    // at 30 fps a step starting at 1,067 ms first shows at the 1,100 ms frame
+    const found = of(doc([restart('x', 0, 400, undefined, 1067), endCard()]), 'jump')
+    expect(found).toHaveLength(1)
+    expect(found[0]!.at).toBe(1100)
+  })
+
+  it('a horizontal line, a box with no height, still jumps', () => {
+    const scene = restart('x', 0, 400)
+    scene.elements[0] = { ...scene.elements[0]!, height: 0 }
+    expect(of(doc([scene, endCard()]), 'jump')).toHaveLength(1)
+  })
+
+  it('a sudden change of width alone at a seam warns as a jump', () => {
+    expect(of(doc([restart('sx', 1, 2), endCard()]), 'jump')).toHaveLength(1)
+  })
+
+  it('an element off screen or hidden by its clips in either frame does not jump', () => {
+    // from far off the frame back onto it
+    expect(of(doc([restart('x', 0, -1000), endCard()]), 'jump')).toEqual([])
+    // from behind its group's clip back into it
+    const group = {
+      ...createShape({ id: 'g', x: 0, y: 300, width: 800, height: 400 }),
+      type: 'group',
+      clipShape: { inset: [0, 0, 0, 0] },
+      children: restart('x', 0, 1200).elements,
+    } as unknown as GroupElement
+    expect(of(doc([{ advanceAfter: 2000, elements: [group] }, endCard()]), 'jump')).toEqual([])
+    // the same group without its clip: the snap back is seen
+    const open = { ...group, clipShape: undefined } as unknown as GroupElement
+    expect(of(doc([{ advanceAfter: 2000, elements: [open] }, endCard()]), 'jump')).toHaveLength(1)
   })
 })

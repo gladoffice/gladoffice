@@ -283,6 +283,47 @@ describe('pageToSvg', () => {
     cleanup()
   })
 
+  it('a sketch-filled preset keeps its shaded faces, as on the canvas', () => {
+    const d = doc()
+    d.pages[0].elements.push(
+      createShape({
+        id: 'cube',
+        shapeId: 'prst:cube',
+        fill: '#3366aa',
+        fillSketch: { style: 'dots' },
+      }),
+    )
+    // the cube's two shaded faces: black and white at a fill opacity
+    const SHADE = 'path[fill="#000000"][fill-opacity], path[fill="#ffffff"][fill-opacity]'
+    const shape = parse(pageToSvg(d, 0)).querySelector('[data-el-id="cube"]')!
+    const { container } = render(ShapeBody, { el: d.pages[0].elements[0] as ShapeElement })
+    expect(container.querySelectorAll(SHADE)).toHaveLength(2)
+    expect(shape.querySelectorAll(SHADE)).toHaveLength(2)
+    cleanup()
+  })
+
+  it('a shader background wins over a hand-drawn fill in the SVG export, as on the canvas', async () => {
+    const d = doc()
+    d.pages[0].elements.push({
+      ...createShape({ id: 'sky', fill: '#e4572e', fillSketch: { style: 'hachure' } }),
+      animations: [
+        {
+          effect: 'shader-bg',
+          duration: 20000,
+          delay: 0,
+          trigger: 'loop',
+          order: 0,
+          params: { preset: 'aurora' },
+        },
+      ],
+    } as ShapeElement)
+    const { exportSvg } = await import('./svg')
+    const text = await (await exportSvg(d, [0])).text()
+    const shape = parse(text).querySelector('[data-el-id="sky"]')!
+    expect(shape.querySelector('g[fill="#e4572e"]')).toBeNull()
+    expect(shape.querySelector('path[fill^="url("]')).not.toBeNull()
+  })
+
   it('compound lines draw as bands', () => {
     const d = doc()
     d.pages[0].elements.push(

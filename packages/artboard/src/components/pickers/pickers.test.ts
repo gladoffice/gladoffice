@@ -24,6 +24,9 @@ vi.mock('../../textures', async (original) => {
 import ColorPicker from './ColorPicker.svelte'
 import TexturePicker from './TexturePicker.svelte'
 import SliderRow from '../toolbar/SliderRow.svelte'
+import ContextToolbar from '../toolbar/ContextToolbar.svelte'
+import ShapeBody from '../canvas/ShapeBody.svelte'
+import type { ShapeElement } from '../../types'
 
 afterEach(() => {
   vi.restoreAllMocks()
@@ -63,17 +66,39 @@ it('the texture sliders are named', async () => {
   expect(names).toEqual(['Scale', 'Contrast', 'Opacity'])
 })
 
-it('the Sketch tab makes a hachure fill, picks a style, and another tab removes it', async () => {
-  const onSketch = vi.fn()
-  const onChange = vi.fn()
-  const view = render(ColorPicker, {
-    props: { value: '#336699', onChange, allowGradient: true, onSketch, sketch: null },
+/** the shapes on the page, by id */
+const shapes = () =>
+  Object.fromEntries(editor.page.elements.map((e) => [e.id, e as ShapeElement])) as Record<
+    string,
+    ShapeElement
+  >
+
+/** the control once the popover shows it (its picker may load on first open) */
+const shown = (selector: string) =>
+  vi.waitFor(() => {
+    const found = document.querySelector<HTMLElement>(selector)
+    if (!found) throw new Error(`no ${selector}`)
+    return found
   })
+
+it('the Sketch tab makes a hachure fill, picks a style, and another tab removes it', async () => {
+  const doc = createDocument({ width: 800, height: 600 })
+  doc.pages[0]!.elements = [createShape({ id: 's', fill: '#336699' })]
+  editor.loadDoc(doc)
+  editor.select(['s'])
+  render(ContextToolbar)
   flushSync()
-  await fireEvent.click(document.querySelector('[data-fill-tab="sketch"]')!)
-  expect(onSketch).toHaveBeenLastCalledWith({ style: 'hachure' })
-  await view.rerender({ sketch: { style: 'hachure' } })
+  await fireEvent.click(document.querySelector('[data-command="picker.color.Fill color"]')!)
   flushSync()
+  await fireEvent.click(await shown('[data-fill-tab="sketch"]'))
+  flushSync()
+  expect(shapes().s!.fillSketch).toEqual({ style: 'hachure' })
+  // the canvas draws it in the fill colour
+  const canvas = render(ShapeBody, { props: { el: shapes().s! } })
+  expect(canvas.container.querySelector('[data-sketch-fill="hachure"] g[fill="#336699"]')).not.toBe(
+    null,
+  )
+  canvas.unmount()
   // the four styles, drawn in the fill colour, and the named sliders
   const styles = [...document.querySelectorAll('[data-sketch-style]')]
   expect(styles.map((b) => b.getAttribute('data-sketch-style'))).toEqual([
@@ -88,14 +113,17 @@ it('the Sketch tab makes a hachure fill, picks a style, and another tab removes 
   )
   expect(names).toEqual(['Angle', 'Gap', 'Line width', 'Roughness'])
   await fireEvent.click(styles[3]!)
-  expect(onSketch).toHaveBeenLastCalledWith({ style: 'dots' }, false)
+  flushSync()
+  expect(shapes().s!.fillSketch).toEqual({ style: 'dots' })
   // the colour is still picked below: the fill
   expect(document.querySelector('[data-command="picker.hex-alpha.Color"]')).not.toBeNull()
   await fireEvent.click(document.querySelector('[data-fill-tab="solid"]')!)
-  expect(onSketch).toHaveBeenLastCalledWith(null)
+  flushSync()
+  expect(shapes().s!.fillSketch).toBeUndefined()
+  expect(shapes().s!.fill).toBe('#336699')
 })
 
-it('the Sketch tab gives a gradient or colourless fill a solid colour, so it draws', async () => {
+it('the Sketch tab gives each selected shape a solid colour of its own, so it draws', async () => {
   const gradient = {
     type: 'linear' as const,
     angle: 0,
@@ -104,17 +132,24 @@ it('the Sketch tab gives a gradient or colourless fill a solid colour, so it dra
       { color: '#000000', offset: 1 },
     ],
   }
-  for (const [value, solid] of [
-    [gradient, '#00aa55'],
-    ['transparent', '#1f232d'],
-  ] as const) {
-    const onChange = vi.fn()
-    render(ColorPicker, { props: { value, onChange, allowGradient: true, onSketch: vi.fn() } })
-    flushSync()
-    await fireEvent.click(document.querySelector('[data-fill-tab="sketch"]')!)
-    expect(onChange).toHaveBeenLastCalledWith(solid)
-    document.body.replaceChildren()
-  }
+  const doc = createDocument({ width: 800, height: 600 })
+  // the gradient shape first: the picker shows its colour
+  doc.pages[0]!.elements = [
+    createShape({ id: 'g', fill: gradient }),
+    createShape({ id: 'b', fill: '#2244cc' }),
+    createShape({ id: 'n', fill: 'transparent' }),
+  ]
+  editor.loadDoc(doc)
+  editor.select(['g', 'b', 'n'])
+  render(ContextToolbar)
+  flushSync()
+  await fireEvent.click(document.querySelector('[data-command="picker.color.Fill color"]')!)
+  flushSync()
+  await fireEvent.click(await shown('[data-fill-tab="sketch"]'))
+  flushSync()
+  const after = shapes()
+  expect([after.g!.fill, after.b!.fill, after.n!.fill]).toEqual(['#00aa55', '#2244cc', '#1f232d'])
+  for (const id of ['g', 'b', 'n']) expect(after[id]!.fillSketch).toEqual({ style: 'hachure' })
 })
 
 it('a slider moved with the keyboard makes an undo step', async () => {

@@ -3,7 +3,7 @@
 // docs/spec/shell.md, UI consistency: Selects are our own. The parity table: every scenario
 // runs on a bound native <select> and on the shared Select, and both must end the same
 // (the bound value, the label shown, the form data, the events a form sees). A converted
-// file needs no other change than the markup (MIGRATION-native-controls.md).
+// file needs no other change than the markup.
 import { flushSync, mount, unmount } from 'svelte'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { loadSelect } from '../src/svelte/lazy-select.svelte'

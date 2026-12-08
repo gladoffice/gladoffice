@@ -20,10 +20,12 @@ import {
 import { RETOUCH_OPS } from './retouch'
 import { STROKE_OPS } from './strokes'
 import { LAYER_EXTRA_OPS } from './layer-extras'
+import { LAYER_TOOL_OPS } from './layer-tools'
 import { LAYER_STYLE_OP } from './layer-style'
 import { INFO_OP_DEF } from './info'
 import { NEW_IMAGE_OP_DEF } from './new-image'
 import { PIXEL_OPS, RESAMPLE } from './pixel'
+import { RECOGNIZE_TEXT_OP_DEF } from './ocr'
 import { COORD, int, LAYER, num, POINT, req } from './fields'
 
 /** a field's type (a small JSON schema the validator, the guide and the tools share) */
@@ -57,9 +59,9 @@ export type Group = (typeof GROUPS)[number]
 
 /**
  * What an op needs beyond the picture's pixels: its model (cut-out or upscale, in the app's browser),
- * a model that reads pictures, or the browser's text drawing.
+ * a model that reads pictures, the browser's text drawing, or the text recognizer (OCR).
  */
-export type Need = 'model' | 'vision' | 'browser'
+export type Need = 'model' | 'vision' | 'browser' | 'ocr'
 
 export interface OpDef {
   op: string
@@ -80,18 +82,19 @@ export interface OpDef {
 const GROUP_SUMMARY: Record<Group, string> = {
   adjust: 'apply an adjustment to pixels, add an adjustment layer, or edit its settings',
   filter: 'the Filter menu: blur, sharpen, noise, pixelate',
-  size: 'crop, image size, canvas size, flip, rotate',
+  size: 'crop, image size, canvas size, fit canvas to content, flip, rotate',
   select:
-    'the selection: all, none, invert, feather, rectangle, ellipse, by colour, subject, by description, lasso and polygon from points, quick selection from seed points',
+    "the selection: all, none, invert, feather, rectangle, ellipse, by colour, subject, by description, lasso and polygon from points, quick selection from seed points, from a layer's pixels",
   layer:
-    'add, duplicate, delete, rename, reorder, visibility, opacity, blend mode, group, mask, merge, active, layer style; move and transform its pixels; layer via copy, delete selected',
+    'add, duplicate, delete, rename, reorder, visibility, opacity, blend mode, lock, group, ungroup, mask, merge, active, layer style, rasterize; move, align, flip and transform its pixels; layer via copy, delete selected',
   paint:
-    "fill, gradient, shape, text; brush, eraser and smudge strokes along points; they paint the layer's pixels, never its mask. editText changes a text layer; shapeLayer adds an editable shape layer",
+    "fill, gradient, shape, text; brush, eraser and smudge strokes along points; they paint the layer's pixels, never its mask. editText changes a text layer; shapeLayer adds an editable shape layer, editShape changes one; pickColor reads a pixel's colour",
   pixel:
     'pixel art, exact pixels without anti-aliasing: the Pixel art mode, pencil strokes, set pixels from a list or from rows with a palette, the paint bucket',
   retouch:
     'one stroke along points: spot heal, healing brush, clone stamp, dodge, burn, blur and sharpen brushes; content-aware fill of the selection (remove an object)',
-  picture: 'remove background, upscale or enhance, insert a picture as a layer',
+  picture:
+    'remove background, upscale or enhance, insert a picture as a layer, recognize text (OCR)',
   frames:
     'an animation (GIF, APNG, WebP): its Frames group, the frames numbered from 1 in play order; make, delay, reorder, add, delete, loop, flatten',
   document:
@@ -561,10 +564,11 @@ const OTHER: OpDef[] = [
     op: 'setLayer',
     group: 'layer',
     name: 'stepLayerOpacity',
-    note: 'visibility, opacity (percent) and blend mode (passThrough: groups only)',
+    note: 'visibility, opacity (percent), blend mode (passThrough: groups only) and the lock (a locked layer refuses every edit; image_read marks it locked)',
     fields: {
       layer: LAYER,
       visible: { type: 'boolean' },
+      locked: { type: 'boolean' },
       opacity: num(0, 100, 'percent'),
       blend: { type: 'enum', values: [...BLEND_MODES, 'passThrough'] },
     },
@@ -786,9 +790,11 @@ export function imageOps(): OpDef[] {
     ...RETOUCH_OPS,
     ...STROKE_OPS,
     ...LAYER_EXTRA_OPS,
+    ...LAYER_TOOL_OPS,
     INFO_OP_DEF,
     NEW_IMAGE_OP_DEF,
     ...PIXEL_OPS,
+    RECOGNIZE_TEXT_OP_DEF,
   ].sort((a, b) => GROUPS.indexOf(a.group) - GROUPS.indexOf(b.group))
   return ops
 }
@@ -870,6 +876,7 @@ const NEEDS: Record<Need, string> = {
   model: 'needs its model (the cut-out or the upscale model), which runs in the GladOffice app',
   vision: 'needs a model that reads pictures',
   browser: "needs the browser's text drawing (the GladOffice app)",
+  ocr: 'needs the text recognizer and its language files, which run in the GladOffice app',
 }
 export const needText = (need: Need): string => NEEDS[need]
 

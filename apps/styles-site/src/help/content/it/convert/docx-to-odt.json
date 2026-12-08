@@ -19,7 +19,7 @@
     },
     {
       "title": "Scegli dove salvare",
-      "text": "La prima volta il convertitore scarica circa 35 MB e mostra l'avanzamento. La scheda modifica poi il nuovo `.odt` e Salva mantiene quel formato."
+      "text": "La prima volta il convertitore scarica circa 35 MB e mostra l’avanzamento. Il file `.odt` è una copia: la scheda resta sul tuo `.docx`. Apri il file `.odt` per continuare a modificare la copia."
     }
   ],
   "kept": [
@@ -44,7 +44,7 @@
       "text": "Le macro di un DOCM non vengono scritte nell'ODT."
     },
     {
-      "text": "La cronologia Annulla e la conversazione AI della scheda terminano con Salva con nome, perché la scheda riapre il nuovo file."
+      "text": "La scheda del `.docx` conserva la cronologia di annullamento e la conversazione con l’AI; il file `.odt` si apre senza né cronologia né conversazione."
     }
   ],
   "sections": [

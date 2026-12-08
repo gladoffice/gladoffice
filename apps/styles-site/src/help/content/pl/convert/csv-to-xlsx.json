@@ -19,7 +19,7 @@
     },
     {
       "title": "Zapisz skoroszyt",
-      "text": "Wybierz miejsce zapisu. Karta otworzy nowy `.xlsx`, a kolejne zapisy trafią do niego."
+      "text": "Wybierz miejsce zapisu. Nowy plik `.xlsx` jest kopią. Na karcie pozostaje otwarty plik CSV i polecenie „Zapisz” nadal zapisuje zmiany w tym pliku. Aby kontynuować pracę w skoroszycie, otwórz plik `.xlsx`."
     }
   ],
   "kept": [
@@ -54,7 +54,7 @@
     {
       "h2": "Gdy zapisujesz CSV zawierający teraz więcej",
       "paragraphs": [
-        "Jeśli edytujesz `.csv` i naciśniesz Zapisz, aplikacja ponownie zapisuje CSV. Gdy arkusz ma formuły, formatowanie lub dodatkowe arkusze, najpierw pyta: **Zapisz jako CSV** zachowuje tylko wartości, **Zapisz jako .xlsx** zapisuje skoroszyt i otwiera go na karcie.",
+        "Jeśli zmienisz plik `.csv` i wybierzesz „Zapisz”, aplikacja ponownie zapisze go w formacie CSV. Jeśli skoroszyt zawiera formuły, formatowanie lub dodatkowe arkusze, najpierw pojawi się pytanie: **Zapisz jako CSV** zachowa tylko wartości, a **Zapisz jako .xlsx** zapisze kopię w formie skoroszytu. Na karcie pozostanie otwarty plik CSV.",
         "Jeśli zawsze chcesz CSV, zaznacz **Nie pytaj ponownie** w tym oknie."
       ]
     }

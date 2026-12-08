@@ -74,6 +74,7 @@ import { MODEL3D_OP_SCHEMAS, applyModel3dOp } from './model3d-ops'
 import { MASTER_OP_SCHEMAS, applyMasterOp } from './master-ops'
 import { TABLE_OP_SCHEMAS, applyTableOp } from './table-ops'
 import * as more from './more-ops'
+import { beforeOp, settleBatch, settleOp, type Sectioned } from './settle'
 import {
   createEmbed,
   embedSize,
@@ -465,8 +466,9 @@ export function loadedGroups(doc: Pick<ArtboardDocument, 'kind'>): DesignOpGroup
  * whatever the 3D switch says (docs/spec/fly-through.md, 3.2).
  */
 function schemaOf(name: string): z.ZodType | undefined {
-  if (name in OP_SCHEMAS) return OP_SCHEMAS[name as DesignOpName]
-  return loaded.find((g) => name in g.schemas)?.schemas[name]
+  // own names only: `constructor` or `toString` is an unknown op, not an inherited property
+  if (Object.hasOwn(OP_SCHEMAS, name)) return OP_SCHEMAS[name as DesignOpName]
+  return loaded.find((g) => Object.hasOwn(g.schemas, name))?.schemas[name]
 }
 
 const opNames = (): string[] => [...OP_NAMES, ...loaded.flatMap((g) => Object.keys(g.schemas))]
@@ -844,7 +846,7 @@ export function applyDesignOpsInPlace(
   doc: ArtboardDocument,
   rawOps: unknown[],
   context: OpContext = {},
-): { records: DesignOpRecord[] } | { failure: OpFailure } {
+): { records: DesignOpRecord[]; sectioned: Sectioned[] } | { failure: OpFailure } {
   const records: DesignOpRecord[] = []
   for (let index = 0; index < rawOps.length; index++) {
     const raw = rawOps[index]
@@ -860,7 +862,9 @@ export function applyDesignOpsInPlace(
       checkGivenPage(doc, raw, op)
       // the look an op sets on an element is the user's own, as if set by hand (utils/custom.ts)
       const targets = targetsOf(doc, op)
+      const video = beforeOp(doc)
       records.push(applyOne(doc, op, context))
+      settleOp(doc, video)
       for (const [id, before] of targets) {
         const el = locate(doc, id)?.el
         if (el) markChanges(el, before)
@@ -874,8 +878,9 @@ export function applyDesignOpsInPlace(
   }
   // results follow their inputs (ai.md, Interactive elements); a website's page grows to hold them
   interactive.syncResultTexts(doc)
+  const sectioned = settleBatch(doc, records)
   growSitePages(doc)
-  return { records }
+  return { records, sectioned }
 }
 
 /**

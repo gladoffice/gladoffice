@@ -19,7 +19,7 @@
     },
     {
       "title": "Lưu tệp mới",
-      "text": "Chọn nơi lưu. Thẻ mở lại ở `.xlsx` và các lần lưu sau giữ định dạng đó."
+      "text": "Chọn nơi lưu. Tệp `.xlsx` là bản sao. Thẻ vẫn hiển thị tệp `.xls` của bạn. Mở `.xlsx` để tiếp tục chỉnh sửa bản sao."
     }
   ],
   "kept": [

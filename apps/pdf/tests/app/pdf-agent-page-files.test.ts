@@ -34,6 +34,30 @@ function attachments(name: string, bytes: Uint8Array) {
   });
 }
 
+it('PDF agent replaces pages with pages of an attached PDF through the Replace pages command', async () => {
+  const other = await PdfDocument.open(await numberedPages(3));
+  const otherTexts = texts(other);
+  other.dispose();
+  const readAttachment = attachments('other.pdf', await numberedPages(3));
+  agent = await openAgent(await textPdf(), { readAttachment });
+  const replace = vi.spyOn(pageActions, 'replace');
+  const [replaced, beyond] = await send(
+    agent,
+    'run',
+    [
+      call('pdf_pages_replace', { attachment: 0, pages: [2], sourcePages: [3, 1] }),
+      call('pdf_pages_replace', { attachment: 0, pages: [1], sourcePages: [4] }),
+    ],
+    { attachmentIds: ['a'] },
+  );
+  expect(replaced).toMatchObject({ ok: true, value: { mutated: true } });
+  expect(beyond).toMatchObject({ ok: false, code: 'invalid' });
+  expect(replace).toHaveBeenCalledTimes(1);
+  expect(await saved(texts)).toEqual(['Page one', otherTexts[2], otherTexts[0]]);
+  expect(await agent.undoRun({ runId: 'run' })).toEqual({ ok: true, value: 'undone' });
+  expect(await saved(texts)).toEqual(['Page one', 'Page two']);
+});
+
 it('PDF agent inserts pages of an attached PDF through the insert command', async () => {
   const other = await PdfDocument.open(await numberedPages(3));
   const otherTexts = texts(other);

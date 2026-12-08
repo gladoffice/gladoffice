@@ -19,7 +19,7 @@
     },
     {
       "title": "Wybierz miejsce zapisu",
-      "text": "Karta edytuje teraz nowy `.docx`."
+      "text": "Nowy plik `.docx` jest kopią. Na karcie pozostaje otwarty plik `.doc`. Aby kontynuować edycję kopii, otwórz plik `.docx`."
     }
   ],
   "kept": [
@@ -47,7 +47,7 @@
       "text": "Makra nie są przenoszone, ponieważ DOCX nie może ich zawierać. Jeśli potrzebujesz takiego typu pliku, zapisz jako Dokument programu Word z obsługą makr (.docm)."
     },
     {
-      "text": "Historia cofania kończy się na Zapisz jako, ponieważ karta ponownie otwiera nowy plik."
+      "text": "Karta z plikiem `.doc` zachowuje historię cofania. Po otwarciu pliku `.docx` jego historia cofania jest pusta."
     }
   ],
   "sections": [

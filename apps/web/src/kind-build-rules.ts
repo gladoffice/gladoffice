@@ -87,6 +87,18 @@ export const docsWorkers: WorkerOnUseRule[] = [
   { worker: /(?:^|\/)docx-build\.worker-[^/]+\.js$/, why: 'builds the .docx of a Save' },
 ]
 
+/** the .docx build worker's own lazy parts (`workerPartsOnUse`) */
+export const docsWorkerParts: AfterOpenRule[] = [
+  {
+    module: /\/packages\/docs-core\/src\/editor\/convert\/field-check\.ts$/,
+    why: 'the field check the .docx build loads with every Save and recovery copy (docx-build-jobs.ts), so a new document made offline keeps its recovery copy',
+  },
+  {
+    module: /\/packages\/ooxml-repair\/src\//,
+    why: 'the OOXML repair and document-info writer the save worker imports on every Save (docx-build-jobs.ts), so a first offline save finds them',
+  },
+]
+
 /** the shared colour field, which Image's tool rail loads after the first open (`likelyAfterOpen`) */
 export const colorWells: AfterOpenRule = {
   module: /\/packages\/ui\/src\/svelte\/ColorDropdown\.svelte$/,
@@ -128,12 +140,22 @@ export const websiteOnUse: AfterOpenRule = {
 
 /**
  * the shared Select behind a kind's LazySelect fields, loaded while idle (`likelyAfterOpen`;
- * MIGRATION-native-controls.md, Fields of an opening)
+ * docs/spec/shell.md, Selects are our own)
  */
 export const lazySelect = (fields: string): AfterOpenRule => ({
   module: /\/packages\/ui\/src\/svelte\/Select\.svelte$/,
   why: `the shared Select behind the LazySelect fields of the opening (${fields})`,
 })
+
+/** the image editor's lazy parts very likely needed soon (`likelyAfterOpen`) */
+export const imageLikely: AfterOpenRule[] = [
+  {
+    module: /\/packages\/image-editor\/src\/(?:codec|editor\/long-actions)\.ts$/,
+    why: 'the decoders and encoders (an opened file, every Save and export) and the long actions the document queue runs (Patch, fills, paste and drop, turns; image-editor.md, Busy and Budgets)',
+  },
+  colorWells,
+  lazySelect("the Layers header's blend mode"),
+]
 
 /** the lazy parts that write an exported PDF (`likelyAfterOpen`) */
 export const pdfOutput: AfterOpenRule[] = [

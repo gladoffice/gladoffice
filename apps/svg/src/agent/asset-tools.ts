@@ -20,7 +20,7 @@ export async function searchSvgAssetHits(
   lang: string,
 ): Promise<{ assets: unknown[] } | { error: string }> {
   const [{ svgAssetHits }, samples] = await Promise.all([search(), import('../samples')])
-  const found = await svgAssetHits(samples, input.query, input.limit, lang)
+  const found = await svgAssetHits(samples, input, lang)
   return found ?? { error: 'give query' }
 }
 

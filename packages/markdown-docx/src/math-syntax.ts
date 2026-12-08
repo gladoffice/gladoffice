@@ -12,32 +12,41 @@
  * is not one of a run (`$x$$` is currency-adjacent prose, not `$x$` followed by
  * a stray dollar).
  */
-const INLINE_MATH_RE = /\$(?!\s)([^$\n]*[^\\\s$])\$(?![$\d])/g
+// sticky: it matches at the given position only, so a `$` with no formula after it never
+// searches the rest of the document (a price list was quadratic)
+const INLINE_MATH_RE = /\$(?!\s)([^$\n]*[^\\\s$])\$(?![$\d])/y
 const CURRENCY_SPAN_RE = /^\d[\d.,]*(?:\s+[\p{L}\p{N}]+)*\s+\d[\d.,]*$/u
 
 /** An escaped dollar ("costs \$5") never opens a formula, so the tokenizer has to
  * start at the first unescaped one instead of the first `$` in the source. */
-const UNESCAPED_DOLLAR_RE = /(?<!\\)(?:\\\\)*\$/
+const UNESCAPED_DOLLAR_RE = /(?<!\\)(?:\\\\)*\$/g
 
-export function strictInlineMathStart(src: string): number {
+/** the first unescaped `$` at or after `from`, or -1 */
+function unescapedDollarFrom(src: string, from: number): number {
+  UNESCAPED_DOLLAR_RE.lastIndex = from
   const match = UNESCAPED_DOLLAR_RE.exec(src)
   return match ? match.index + match[0].length - 1 : -1
 }
 
-export function matchInlineMath(src: string): { raw: string; latex: string } | undefined {
-  INLINE_MATH_RE.lastIndex = 0
+export function strictInlineMathStart(src: string): number {
+  return unescapedDollarFrom(src, 0)
+}
+
+function inlineMathAt(src: string, at: number): { raw: string; latex: string } | undefined {
+  INLINE_MATH_RE.lastIndex = at
   const match = INLINE_MATH_RE.exec(src)
-  if (!match || match.index !== 0 || CURRENCY_SPAN_RE.test(match[1])) return undefined
+  if (!match || CURRENCY_SPAN_RE.test(match[1])) return undefined
   return { raw: match[0], latex: match[1].trim() }
+}
+
+export function matchInlineMath(src: string): { raw: string; latex: string } | undefined {
+  return inlineMathAt(src, 0)
 }
 
 /** true when the text, written back as-is, would tokenize a `$...$` or `$$...$$` span */
 export function containsMathSyntax(text: string): boolean {
-  for (let i = strictInlineMathStart(text); i >= 0;) {
-    const rest = text.slice(i)
-    if (rest.startsWith('$$') || matchInlineMath(rest)) return true
-    const next = strictInlineMathStart(text.slice(i + 1))
-    i = next < 0 ? -1 : i + 1 + next
+  for (let i = unescapedDollarFrom(text, 0); i >= 0; i = unescapedDollarFrom(text, i + 1)) {
+    if (text.startsWith('$$', i) || inlineMathAt(text, i)) return true
   }
   return false
 }

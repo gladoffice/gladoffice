@@ -15,7 +15,7 @@ import { touchedTopLevelBlocks } from './touched-blocks'
  */
 
 /** offsets (in tr.doc) of the top-level blocks a local edit touched; null when the edit is not local */
-export function localEditBlocks(tr: Transaction): Set<number> | null {
+export function localEditBlocks(tr: Transaction): ReadonlySet<number> | null {
   if (tr.before.childCount !== tr.doc.childCount) return null
   return touchedTopLevelBlocks(tr)
 }
@@ -29,7 +29,7 @@ export function localEditBlocks(tr: Transaction): Set<number> | null {
  */
 export function touchedNeedsRecompute(
   tr: Transaction,
-  touched: Set<number>,
+  touched: ReadonlySet<number>,
   mapped: DecorationSet,
   needsRecompute: (node: PmNode) => boolean,
 ): boolean {

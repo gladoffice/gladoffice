@@ -259,6 +259,30 @@ it("in a git folder Save As to a package's other form is a copy that makes no ve
   expect(f.git.commit).not.toHaveBeenCalled()
 })
 
+it("a conversion that ends as a copy keeps the source tab's pending git edits", async () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
+  try {
+    const tab = await mounted('slides', deck)
+    tab.saveFormats = [
+      { id: 'glad-folder', extensions: ['glad'], mimeType: 'x', folder: true },
+      { id: 'pptx', extensions: ['pptx'], mimeType: 'y' },
+    ]
+    const save = vi.fn((edited: Tab, message: string) =>
+      workspace.saveTab(edited, false, { agent: true, message }),
+    )
+    tab.dirty = true
+    shell.noteOutsideEdit(tab, 'slides_apply', save)
+    const converting = workspace.saveTab(tab, true, { format: 'pptx' })
+    await vi.advanceTimersByTimeAsync(100)
+    expect(await converting).toBe(true)
+    expect(tab.file!.id).toBe('deck')
+    await vi.advanceTimersByTimeAsync(20_000)
+    expect(save).toHaveBeenCalledWith(tab, 'AI: outside agent (slides_apply)')
+  } finally {
+    vi.useRealTimers()
+  }
+})
+
 it("a git folder's Preview is read-only: its editor takes no edit", async () => {
   const tab = await mounted()
   const { previewFile } = await import('../src/versions/actions')

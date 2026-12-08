@@ -13,6 +13,11 @@
  * or a new document needs one of its assets. No Svelte, no editor module, no DOM.
  */
 import { buildNamesIndex, namesQuery, type NamesIndex } from '@gladoffice/i18n/search-rank'
+import {
+  SVG_ASSET_CATEGORIES,
+  SVG_ASSET_SET_STYLES as SET_STYLES,
+  SVG_ASSET_STYLES,
+} from '@gladoffice/platform/library-search-tools'
 import { hasColour } from '@gladoffice/platform/picture-colours.mjs'
 import type { QueryPositions } from '@gladoffice/platform/search-lexicon'
 import { yieldToMain } from '@gladoffice/platform/yield-to-main'
@@ -150,36 +155,9 @@ async function loadSampleTranslations(lang: string): Promise<SampleTranslations 
 const own = (record: Record<string, string> | undefined, key: string) =>
   record && Object.hasOwn(record, key) && record[key] ? record[key] : undefined
 
-/**
- * The styles of the four CC0 people sets (svg-asset-library.md, 4. Set styles), which a search
- * lists first (The AI and the people sets; owner decision, 2026-11-21)
- */
-const SET_STYLES = ['humaaans', 'open-peeps', 'kenney-toon', 'kenney-shape'] as const
-
-/** The library's styles, in the picker's order (svg-asset-library.md, Styles) */
-export const SVG_ASSET_STYLES = [
-  'flat-cut',
-  'mono-line',
-  'rounded-cartoon',
-  'shaded-game',
-  'isometric',
-  'hand-drawn',
-  ...SET_STYLES,
-  'pixel',
-] as const
+// the lists live with svg_asset_search's definition, whose filters they are
+export { SVG_ASSET_CATEGORIES, SVG_ASSET_STYLES }
 export type SvgAssetStyle = (typeof SVG_ASSET_STYLES)[number]
-
-/** The library's categories, in the picker's order (svg-asset-library.md, Categories) */
-export const SVG_ASSET_CATEGORIES = [
-  'people',
-  'animals',
-  'objects',
-  'vehicles',
-  'buildings',
-  'nature',
-  'symbols',
-  'tiles',
-] as const
 export type SvgAssetCategory = (typeof SVG_ASSET_CATEGORIES)[number]
 
 /**

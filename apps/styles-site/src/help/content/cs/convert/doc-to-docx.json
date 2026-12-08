@@ -19,7 +19,7 @@
     },
     {
       "title": "Vyberte místo uložení",
-      "text": "Karta nyní upravuje nový `.docx`."
+      "text": "Nový soubor `.docx` je kopie. Na kartě zůstane otevřený soubor `.doc`. Chcete-li upravovat kopii, otevřete soubor `.docx`."
     }
   ],
   "kept": [
@@ -47,7 +47,7 @@
       "text": "Makra se nepřenášejí, protože je DOCX nemůže obsahovat. Pokud potřebujete typ, který je podporuje, uložte Dokument Wordu s podporou maker (.docm)."
     },
     {
-      "text": "Historie zpět končí při Uložit jako, protože karta znovu otevře nový soubor."
+      "text": "Na kartě se souborem `.doc` zůstane historie pro vrácení změn. Soubor `.docx` se otevře bez této historie."
     }
   ],
   "sections": [

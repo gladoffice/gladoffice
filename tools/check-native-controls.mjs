@@ -65,7 +65,7 @@ export const USE = {
   color: 'the shared ColorDropdown or ColorPicker (@gladoffice/ui/svelte)',
   dialog: 'the shared toast, notice or confirm dialog (never the browser dialog)',
   listbox:
-    'a list of several rows or choices (`multiple`, `size`): its own plan (MIGRATION-native-controls.md, Listboxes)',
+    'a list of several rows or choices (`multiple`, `size`): its own plan (docs/spec/shell.md, The check)',
 }
 
 /**

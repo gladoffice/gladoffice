@@ -221,6 +221,8 @@ export default {
   'dialogs.error.outOfMemory':
     '“{name}” גדול מדי לפתיחה עם הזיכרון הזמין. סגור כרטיסיות אחרות ונסה שוב.',
   'dialogs.error.unexpected': 'לא ניתן היה להשלים את הפעולה. נסה שוב.',
+  'dialogs.error.copyNotAllowed':
+    'ההרשאות של קובץ ה-PDF הזה אינן מאפשרות להעתיק את עמודיו ללא סיסמת הבעלים.',
   'dialogs.error.copyDetails': 'דיווח ב-GitHub',
   'dialogs.error.copied':
     'נפתח בכרטיסייה חדשה דיווח ב-GitHub עם פרטי השגיאה. הפרטים הועתקו גם כן, לשימוש בדוא״ל.',

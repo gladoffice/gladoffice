@@ -19,7 +19,7 @@
     },
     {
       "title": "Choisissez l’emplacement",
-      "text": "L’onglet modifie désormais le nouveau `.docx`."
+      "text": "Le nouveau fichier `.docx` est une copie : l’onglet reste sur votre `.doc`. Ouvrez le `.docx` pour continuer à le modifier."
     }
   ],
   "kept": [
@@ -47,7 +47,7 @@
       "text": "Les macros ne sont pas reprises, car un DOCX ne peut pas en contenir. Enregistrez comme Document Word prenant en charge les macros (.docm) si vous avez besoin d’un format qui le permette."
     },
     {
-      "text": "L’historique d’annulation s’arrête à Enregistrer sous, car l’onglet rouvre le nouveau fichier."
+      "text": "L’onglet du `.doc` conserve son historique d’annulation. Le `.docx` s’ouvre sans historique."
     }
   ],
   "sections": [

@@ -234,6 +234,9 @@ export default {
   recordMelody: 'धुन रिकॉर्ड करें',
   recordMelodyTooltip:
     'मेट्रोनोम की ताल पर धुन गुनगुनाएँ या गाएँ। उसे चुने हुए बार से स्वरलिपि में लिखा जाएगा',
+  melodyFromFile: 'Melody from audio file…',
+  melodyFromFileTooltip:
+    'Write the melody of a recording (WAV, MP3, M4A, Ogg, FLAC) at the selected bar',
   bpm: 'BPM',
   // on-screen piano
   pianoKeyboard: 'पियानो कीबोर्ड',

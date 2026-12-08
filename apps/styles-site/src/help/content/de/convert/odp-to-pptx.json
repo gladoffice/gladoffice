@@ -19,7 +19,7 @@
     },
     {
       "title": "Speicherort wählen",
-      "text": "Der Tab bearbeitet jetzt PPTX; Ihre `.odp` bleibt unverändert."
+      "text": "Die PPTX-Datei ist eine Kopie. Im Tab bleibt Ihre `.odp`-Datei geöffnet und unverändert. Öffnen Sie die PPTX-Datei, um sie weiterzubearbeiten."
     }
   ],
   "kept": [

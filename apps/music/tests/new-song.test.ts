@@ -135,4 +135,33 @@ describe('new-song card', () => {
     expect(isSilent(start)).toBe(false)
     expect(isSilent(doc.doc)).toBe(true)
   })
+
+  it('a bar override after No accompaniment plays, a section out of the Form does not', () => {
+    const start = starterScore('Song')
+    const section = start.sections[0]!.id
+    const bass = start.tracks.find((t) => t.role === 'bass')!
+    const back = applyMusicOps(start, [
+      { op: 'setAccompanimentStyle', style: 'none', section },
+      { op: 'setTrackPattern', track: bass.id, section, bar: 1, pattern: bass.pattern! },
+    ])
+    if ('failure' in back) throw new Error(JSON.stringify(back.failure))
+    expect(isSilent(back.doc)).toBe(false)
+    const left = applyMusicOps(start, [
+      { op: 'duplicateSection', section },
+      { op: 'setForm', form: [section] },
+      { op: 'setAccompanimentStyle', style: 'none', section },
+    ])
+    if ('failure' in left) throw new Error(JSON.stringify(left.failure))
+    expect(left.doc.form).toEqual([section])
+    expect(left.doc.sections).toHaveLength(2)
+    expect(isSilent(left.doc)).toBe(true)
+    // a grace note before a rest sounds nothing either: Play's arrangement decides
+    const doc = structuredClone(left.doc)
+    const melody = doc.tracks.find((t) => t.kind === 'notes')!.id
+    doc.sections[0]!.bars[0]!.notes[melody] = [
+      { pitch: 62, dur: { base: 8 }, grace: 'acciaccatura' },
+      { pitch: null, dur: { base: 1 } },
+    ]
+    expect(isSilent(doc)).toBe(true)
+  })
 })

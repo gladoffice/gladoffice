@@ -901,8 +901,8 @@ deployed` (`tools/tests/check-deploy.test.mjs`), `the apps are never built spars
   source gets new hashes in every build and those bytes alone moved a chunk's Brotli size by
   about ±60 B; a size budget then moves with code only:
   `measures two bundles that differ only in chunk hashes at the same size`. The first-open
-  time model, which estimates the transfer, reads `brotliServed`, the Brotli size of the file
-  as served.
+  time model reads the same sizes, so hash jitter never decides a time budget either
+  (`the time model takes the hash-normalised Brotli sizes of the build report`).
   They are measured only: no `.br` or `.gz`
   file is written, since Cloudflare compresses responses itself and compressed copies would
   double the deployed file count. Other types (pictures, fonts, video, archives) are not
@@ -2816,7 +2816,11 @@ font picker), `blur`
 (window blur closes it: a press inside an iframe never reaches the page and only moves the
 focus) and `doc` (the document to listen in, for a popover inside an iframe, such as Docs'
 dialogs). A press that starts inside and is dragged outside keeps it open.
-`installPopoverDismiss` and `dismissPopover` are built on it. A listener that does more
+`installPopoverDismiss` and `dismissPopover` are built on it. A window Escape closes only the
+last `dismissPopover` opened (WebKit leaves the focus outside a clicked menu, so a folded
+Sheets ribbon group and its Number format menu both heard it; `dismissPopover › a window
+Escape closes only the last popover opened (a folded group and its menu, WebKit)`, E2E
+`Sheets phone: Escape closes the Number format menu and leaves its folded group open`). A listener that does more
 than close (a press that also selects, or that only closes on some targets) stays its own.
 Acceptance (`packages/ui/tests/press-outside.test.ts`):
 `a press inside keeps it open and a press outside closes it`,

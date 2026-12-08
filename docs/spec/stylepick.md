@@ -752,7 +752,9 @@ the next restyle. The deck theme uses the set most pages use (ties: light).
 
 **Text** (StyleRole heading, body, quote, number, label, button). Slot F per element: the text's
 dominant script by letter count (Hangul → `ko`; any kana → `ja`; Han → `zh-Hans`; Arabic, Hebrew,
-Devanagari, Thai, Cyrillic, Greek → their key; Latin, none, tie → the Latin pair) picks
+Devanagari, Thai, Cyrillic, Greek → their key; Latin, none, tie → the Latin pair; Latin letters
+are not counted when the text has a Han, kana or Hangul letter, since CJK faces carry Latin and
+Latin faces no CJK) picks
 `fonts.scripts[s]`; `accent` has no script variants (the script's heading is used).
 
 Writes `fontFamily` = F.family; `fontWeight` = F.weight where the table says "item"; `color` = the

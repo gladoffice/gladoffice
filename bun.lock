@@ -650,6 +650,7 @@
         "@gladoffice/audio-core": "*",
         "@gladoffice/bridge-protocol": "*",
         "@gladoffice/code": "*",
+        "@gladoffice/cutout": "*",
         "@gladoffice/djvu": "*",
         "@gladoffice/docs-core": "*",
         "@gladoffice/docx-engine": "*",

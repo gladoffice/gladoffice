@@ -4,31 +4,18 @@
 // search shows it. The provider is mocked: no request leaves the machine.
 import { expect, test } from '@playwright/test'
 import { editor } from './helpers'
-import { configureProvider, mockMessages, textReply, toolReply } from './agent-helpers'
+import {
+  configureProvider,
+  lastToolResult,
+  mockMessages,
+  textReply,
+  toolReply,
+} from './agent-helpers'
 import { pressAiButton } from './bar-menu-helpers'
 import { expectSpotlight, recordSpotlight } from './helpers/command-search'
 
 // Provider requests must reach the route mock instead of the service worker.
 test.use({ serviceWorkers: 'block' })
-
-/** The JSON of the last tool result in a provider request body. */
-function lastToolResult(body: string): Record<string, unknown> {
-  const { messages } = JSON.parse(body) as {
-    messages: { content: string | { type: string; content?: unknown }[] }[]
-  }
-  for (const message of [...messages].reverse()) {
-    if (typeof message.content === 'string') continue
-    const result = message.content.find((block) => block.type === 'tool_result')
-    if (!result) continue
-    const content = result.content
-    return JSON.parse(
-      typeof content === 'string'
-        ? content
-        : (content as { text: string }[]).map((part) => part.text).join(''),
-    ) as Record<string, unknown>
-  }
-  throw new Error('no tool result')
-}
 
 test('the assistant shows where a control is and spotlights it', async ({ page }) => {
   // "Use these settings" checks the connection with the model's own address

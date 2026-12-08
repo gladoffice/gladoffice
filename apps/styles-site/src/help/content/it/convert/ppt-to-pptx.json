@@ -19,7 +19,7 @@
     },
     {
       "title": "Scegli dove salvare",
-      "text": "Scegli una cartella e un nome che termini in `.pptx`. La scheda modifica poi il nuovo file e i salvataggi successivi lo mantengono in PPTX."
+      "text": "Scegli una cartella e un nome che termini in `.pptx`. Il PPTX è una copia: la scheda resta sul tuo PPT. Apri il PPTX per continuare a modificare la copia."
     }
   ],
   "kept": [

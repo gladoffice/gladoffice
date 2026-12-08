@@ -6,7 +6,8 @@
 // every other command loads its engine chunks on first use (docs/spec/agent-connector.md#startup).
 // It writes the MCP tools' typed op schemas, the guide search lexicon, the chunk inputs
 // (dist/build-meta.json, for tests/startup.test.ts) and copies the runtime assets beside it: the PDFium and
-// spreadsheet WASM binaries, onnxruntime-web's speech runtime, the Draco decoder, the music
+// spreadsheet WASM binaries, onnxruntime-web's runtime (speech and the cut-out model), the
+// cut-out model, the Draco decoder, the music
 // MP3 encoder and synthesizer data, the agent skills, the design catalog, the page script
 // that draws diagrams in a local browser (diagram-page.mjs), the one that draws designs and
 // decks with the canvas's renderer (design-page.mjs), the website runtimes its HTML export
@@ -219,6 +220,12 @@ export function assets(hosted = hostedFonts) {
     ...readdirSync(join(repo, 'packages/music-core/models')).map((name) => [
       join(repo, 'packages/music-core/models', name),
       `music-models/${name}`,
+    ]),
+    // Remove Background's cut-out model (U²-Net small, fp16) and its licences, for image
+    // apply's selectSubject and removeBackground (src/resources.ts, cutoutModelDir)
+    ...['u2netp_fp16.onnx', 'LICENSE-U-2-Net', 'LICENSE-rembg.txt'].map((name) => [
+      join(repo, 'packages/cutout/assets', name),
+      `cutout/${name}`,
     ]),
     // the Draco decoder three's glTF reader loads for compressed models (src/resources.ts)
     ...['draco_wasm_wrapper.js', 'draco_decoder.wasm'].map((name) => [

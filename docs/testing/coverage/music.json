@@ -930,6 +930,16 @@
       "status": "covered"
     },
     {
+      "id": "toolbar.melodyFromFile",
+      "surface": "toolbar",
+      "defined": "apps/music/src/MusicToolbar.svelte",
+      "tests": [
+        "e2e/web/music-hum.spec.ts › Melody from audio file transcribes a picked WAV as one undo step",
+        "apps/music/tests/hum-decode.test.ts › decodeHumFile refuses a decoded length over the limit"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "toolbar.editScore",
       "surface": "toolbar",
       "defined": "apps/music/src/MusicToolbar.svelte",

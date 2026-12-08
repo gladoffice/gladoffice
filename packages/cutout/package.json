@@ -10,6 +10,7 @@
     "./colour": "./src/colour.ts",
     "./mask": "./src/mask.ts",
     "./subject": "./src/client.ts",
+    "./node": "./src/node.ts",
     "./upscale": "./src/upscale-client.ts",
     "./upscale-dialog": "./src/upscale-dialog.ts",
     "./folder": "./src/folder.ts",

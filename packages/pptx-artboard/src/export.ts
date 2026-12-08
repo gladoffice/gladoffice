@@ -21,7 +21,6 @@ import {
 import {
   addElement,
   setElementConnection,
-  groupElements,
   addPicture,
   createBlankPptx,
   deleteElement,
@@ -81,7 +80,16 @@ import {
   withOpacity,
 } from './export-paint'
 import { type PlaceholderSlot, engineRunLink, paragraphs, text } from './export-text'
-import { addEffects, flatten, freeform, line, pictureGeometryXml, shape } from './export-shapes'
+import {
+  addEffects,
+  flatten,
+  freeform,
+  groupWritten,
+  line,
+  pictureGeometryXml,
+  reparseGrouped,
+  shape,
+} from './export-shapes'
 import {
   animatedOf,
   cameraAnimated,
@@ -255,7 +263,7 @@ export async function writeElements(
           ? freeform(slide, outline, el.stroke ?? '#000000', el.opacity, el.rotation, el)
           : []
         if (fills.length || drawn.length)
-          groupElements(
+          groupWritten(
             opened,
             index,
             [...fills, body, ...drawn].map((d) => d.id),
@@ -371,6 +379,8 @@ export async function writeElements(
       }
     }
   }
+  // the groups of drawn and sketch-filled shapes, parsed once for the slide
+  reparseGrouped(opened, index)
   glue(opened.deck.slides[index]!, written)
   return written
 }

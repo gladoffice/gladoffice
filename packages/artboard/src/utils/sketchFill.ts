@@ -11,12 +11,13 @@
  * on the rows. Each stroke, leg or dot is one piece, so no piece crosses itself.
  */
 import type { Fill, ShapeElement, SketchFill } from '../types'
-import { SKETCH_DEFAULTS, SKETCH_FILL_STYLES, SKETCH_RANGES } from '../types-sketch'
+import { SKETCH_DEFAULTS, SKETCH_FILL_STYLES, SKETCH_INK, SKETCH_RANGES } from '../types-sketch'
 import { drawnSvg } from './drawn'
 import type { DrawnGeometry } from './drawnKinds'
 import { finish } from './drawnOutput'
 import { flatten, hashId, makeRun, prng, ribbon } from './drawnPath'
 import { scalePath } from './pathCommands'
+import { formatColor, parseColor } from '@gladoffice/ui/color'
 
 type Sketched = Pick<ShapeElement, 'id' | 'width' | 'height' | 'fill' | 'fillSketch'>
 
@@ -73,28 +74,47 @@ export function sketchParams(f: SketchFill): Required<SketchFill> {
   }
 }
 
-/** the colour a hand-drawn fill draws in: the solid fill, a gradient's first stop; none: null */
+/**
+ * the colour a hand-drawn fill draws in: the solid fill, a gradient's first stop; none: null.
+ * A CSS colour comes back as `#rrggbb` or `#rrggbbaa`, so every renderer and the PowerPoint
+ * export (hex only) read the same ink.
+ */
 export function sketchColor(fill: Fill): string | null {
-  if (typeof fill !== 'string') return fill.stops[0]?.color ?? null
-  return /^(transparent|none)$/i.test(fill.trim()) || !fill ? null : fill
+  const c = typeof fill === 'string' ? fill : fill.stops[0]?.color
+  if (!c || /^(transparent|none)$/i.test(c.trim())) return null
+  const parsed = parseColor(c)
+  return parsed ? formatColor(parsed) : c
 }
 
+/**
+ * the fill a shape takes when its hand-drawn fill is turned on, so it draws: its colour, a
+ * gradient's first stop, or SKETCH_INK when that shows nothing (each shape its own)
+ */
+export function sketchInk(fill: Fill): string {
+  const c = typeof fill === 'string' ? fill : fill.stops[0]?.color
+  return c && (parseColor(c)?.a ?? 0) > 0 ? c : SKETCH_INK
+}
+
+/** the latest geometry of each element (the last 500 elements) */
 const CACHE_SIZE = 500
-const cache = new Map<string, DrawnGeometry>()
+const cache = new Map<string, { key: string; g: DrawnGeometry }>()
 
 export function clearSketchCache(): void {
   cache.clear()
 }
 
-/** The fill's geometry, cached per element (the last 500). */
+/**
+ * The fill's geometry, cached per element: only its latest (a slider drag replaces it
+ * rather than keeping a drawing per value), for the last 500 elements.
+ */
 export function sketchFillGeometry(input: SketchInput): DrawnGeometry {
   const p = sketchParams(input.fill)
-  const key = JSON.stringify([input.id, input.d, !!input.evenOdd, p])
-  const hit = cache.get(key)
-  if (hit) {
-    cache.delete(key)
-    cache.set(key, hit)
-    return hit
+  const key = JSON.stringify([input.d, !!input.evenOdd, p])
+  const hit = cache.get(input.id)
+  cache.delete(input.id)
+  if (hit?.key === key) {
+    cache.set(input.id, hit)
+    return hit.g
   }
   const { pieces, paths, points } = finish(generate(input, p))
   const g: DrawnGeometry = {
@@ -102,7 +122,7 @@ export function sketchFillGeometry(input: SketchInput): DrawnGeometry {
     opacity: 1,
     points,
   }
-  cache.set(key, g)
+  cache.set(input.id, { key, g })
   if (cache.size > CACHE_SIZE) cache.delete(cache.keys().next().value!)
   return g
 }
@@ -236,11 +256,24 @@ function stroke(pen: Pen, ax: number, ay: number, bx: number, by: number, ends =
   pen.out.push(ribbon(run, half, half, 'round', 'round'))
 }
 
-/** a row's stretches shortened by half the width at each end; those longer than the width */
+/** a row's stretches longer than the width, each shortened by half the width at each end */
 const strokesOf = (f: Frame, y: number, w: number, evenOdd: boolean): [number, number][] =>
   stretches(f, y, evenOdd)
-    .map(([a, b]): [number, number] => [a + w / 2, b - w / 2])
     .filter(([a, b]) => b - a > w)
+    .map(([a, b]): [number, number] => [a + w / 2, b - w / 2])
+
+/** whether the segment from (ax, ay) to (bx, by) crosses an edge of the outline */
+function crossesOutline(f: Frame, ax: number, ay: number, bx: number, by: number): boolean {
+  const side = (px: number, py: number, qx: number, qy: number, rx: number, ry: number) =>
+    Math.sign((qx - px) * (ry - py) - (qy - py) * (rx - px))
+  for (const [cx, cy, dx, dy] of f.edges)
+    if (
+      side(ax, ay, bx, by, cx, cy) * side(ax, ay, bx, by, dx, dy) < 0 &&
+      side(cx, cy, dx, dy, ax, ay) * side(cx, cy, dx, dy, bx, by) < 0
+    )
+      return true
+  return false
+}
 
 function hachure(input: SketchInput, p: Required<SketchFill>, deg: number, seed: number) {
   const out: number[][][] = []
@@ -258,13 +291,20 @@ function zigzag(input: SketchInput, p: Required<SketchFill>, seed: number): numb
   if (!f) return out
   const rand = prng(seed)
   const pen: Pen = { f, w: p.width, r: p.roughness, gap: p.gap, rand, out }
-  // chain each row's stretch to the next row's stretch that overlaps it
+  // chain each row's stretch to the next row's stretch that overlaps it, when the leg
+  // between their turning points stays inside (it would cross a hole the rows missed)
   const chains: { y: number; a: number; b: number }[][] = []
   let open: { chain: (typeof chains)[number]; a: number; b: number }[] = []
+  const turn = (s: { y: number; a: number; b: number }, k: number) => (k % 2 ? s.b : s.a)
   for (const y of rowsOf(f, p.gap)) {
     const next: typeof open = []
     for (const [a, b] of strokesOf(f, y, p.width, !!input.evenOdd)) {
-      const i = open.findIndex((o) => o.a < b && o.b > a)
+      const i = open.findIndex(({ chain: c, a: oa, b: ob }) => {
+        if (!(oa < b && ob > a)) return false
+        const last = c[c.length - 1]!
+        const k = c.length - 1
+        return !crossesOutline(f, turn(last, k), last.y, turn({ y, a, b }, k + 1), y)
+      })
       const chain = i >= 0 ? open.splice(i, 1)[0]!.chain : []
       if (i < 0) chains.push(chain)
       chain.push({ y, a, b })
@@ -279,10 +319,7 @@ function zigzag(input: SketchInput, p: Required<SketchFill>, seed: number): numb
     }
     // the turning points: the left end of even rows, the right end of odd ones, each moved once
     const j = 0.15 * p.roughness * p.gap
-    const pts = chain.map((s, k) => [
-      (k % 2 ? s.b : s.a) + (rand() * 2 - 1) * j,
-      s.y + (rand() * 2 - 1) * j,
-    ])
+    const pts = chain.map((s, k) => [turn(s, k) + (rand() * 2 - 1) * j, s.y + (rand() * 2 - 1) * j])
     for (let k = 0; k + 1 < pts.length; k++)
       stroke(pen, pts[k]![0]!, pts[k]![1]!, pts[k + 1]![0]!, pts[k + 1]![1]!, false)
   }
@@ -294,8 +331,15 @@ function dots(input: SketchInput, p: Required<SketchFill>, seed: number): number
   const f = frame(input.d, p.angle)
   if (!f) return out
   const rand = prng(seed)
+  // the grid's places, rows × columns, counted before any dot is drawn: a smaller gap
+  // widens to fit, so a thin, very wide shape gets no more dots than a square one
   const area = (f.x1 - f.x0) * (f.y1 - f.y0)
-  const gap = Math.max(p.gap, Math.sqrt(area / MAX_DOTS))
+  let gap = Math.max(p.gap, Math.sqrt(area / MAX_DOTS))
+  for (let k = 0; k < 40; k++) {
+    const n = rowsOf(f, gap).length * (Math.floor((f.x1 - f.x0) / gap) + 1)
+    if (n <= MAX_DOTS) break
+    gap *= Math.sqrt(n / MAX_DOTS) * 1.01
+  }
   const j = 0.15 * p.roughness * gap
   const sides = 12
   rowsOf(f, gap).forEach((y, k) => {

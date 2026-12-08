@@ -241,6 +241,9 @@ export default {
   recordMelody: 'Registra melodia',
   recordMelodyTooltip:
     'Canta o canticchia una melodia a tempo con il metronomo per trascriverla a partire dalla battuta selezionata',
+  melodyFromFile: 'Melody from audio file…',
+  melodyFromFileTooltip:
+    'Write the melody of a recording (WAV, MP3, M4A, Ogg, FLAC) at the selected bar',
   bpm: 'BPM',
   // on-screen piano
   pianoKeyboard: 'Tastiera del pianoforte',

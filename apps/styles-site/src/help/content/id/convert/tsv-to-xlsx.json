@@ -19,7 +19,7 @@
     },
     {
       "title": "Lanjutkan di buku kerja",
-      "text": "Tab dibuka kembali pada `.xlsx`, sehingga pemformatan dan rumus yang Anda tambahkan mulai sekarang akan disimpan."
+      "text": "Berkas `.xlsx` adalah salinan. Tab tetap menampilkan `.tsv`. Buka `.xlsx` agar pemformatan dan rumus yang Anda tambahkan dapat disimpan."
     }
   ],
   "kept": [

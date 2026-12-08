@@ -196,6 +196,11 @@ export class SceneDoc {
     return doc
   }
 
+  /** every operation asked so far has run */
+  async settled(): Promise<void> {
+    await this.queue
+  }
+
   /**
    * A GLB with GladOffice extras, of the scene as it is now: operations asked meanwhile wait
    * until it is written, since the writer reads the live scene across awaits.

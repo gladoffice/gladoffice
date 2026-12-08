@@ -19,7 +19,7 @@
     },
     {
       "title": "Kontynuuj pracę w skoroszycie",
-      "text": "Karta otwiera się ponownie na `.xlsx`, więc dodawane odtąd formatowanie i formuły zostaną zachowane."
+      "text": "Plik `.xlsx` jest kopią. Na karcie pozostaje otwarty plik `.tsv`. Otwórz plik `.xlsx`, aby dodać formatowanie i formuły, które zostaną w nim zachowane."
     }
   ],
   "kept": [

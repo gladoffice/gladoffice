@@ -224,6 +224,8 @@ export default {
   'dialogs.error.outOfMemory':
     'उपलब्ध मेमोरी में "{name}" को खोलना संभव नहीं, यह बहुत बड़ी है. अन्य टैब बंद करें और फिर से प्रयास करें.',
   'dialogs.error.unexpected': 'यह कार्य पूरा नहीं हो सका. फिर से प्रयास करें.',
+  'dialogs.error.copyNotAllowed':
+    'इस PDF की अनुमतियों के अनुसार, मालिक के पासवर्ड के बिना इसके पेज कॉपी नहीं किए जा सकते।',
   'dialogs.error.copyDetails': 'GitHub पर रिपोर्ट करें',
   'dialogs.error.copied':
     'त्रुटि के विवरण वाली GitHub समस्या एक नए टैब में खुल गई है। विवरण ईमेल के लिए भी कॉपी हो गया है।',

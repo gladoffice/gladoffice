@@ -19,7 +19,7 @@
     },
     {
       "title": "Pilih lokasi simpanan",
-      "text": "Tab kemudian memaparkan fail YAML baharu."
+      "text": "Fail YAML ialah salinan. Tab masih memaparkan fail JSON anda. Buka fail YAML untuk menyuntingnya."
     }
   ],
   "kept": [

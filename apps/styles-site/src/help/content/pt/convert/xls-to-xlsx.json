@@ -19,7 +19,7 @@
     },
     {
       "title": "Salve o novo arquivo",
-      "text": "Escolha onde salvar. A aba reabre no `.xlsx`, e salvamentos posteriores mantêm esse formato."
+      "text": "Escolha onde salvar. O `.xlsx` é uma cópia: a aba continua no seu `.xls`. Abra o `.xlsx` para continuar editando a cópia."
     }
   ],
   "kept": [

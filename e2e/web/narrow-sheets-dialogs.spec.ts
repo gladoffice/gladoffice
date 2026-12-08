@@ -114,6 +114,25 @@ test('Sheets phone Format Cells keeps every tab usable and applies a number form
   await expectMobileShell(page, frame)
 })
 
+test('Sheets phone: Escape closes the Number format menu and leaves its folded group open', async ({
+  page,
+}) => {
+  const frame = await openSheet(page)
+  await clickReachable(frame.locator('.ribbon-group[aria-label="Number"] .ribbon-group-fold'))
+  const pop = frame.locator('.ribbon-group-pop')
+  await expect(pop).toBeVisible()
+  await clickReachable(pop.getByRole('button', { name: 'Number format' }))
+  const list = frame.getByRole('listbox')
+  await expect(list).toBeVisible()
+  // WebKit leaves the focus outside a clicked menu: the Escape reaches the window
+  await frame.locator('body').evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
+  await page.keyboard.press('Escape')
+  await expect(list).toHaveCount(0)
+  await expect(pop).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(pop).toHaveCount(0)
+})
+
 test('Sheets phone insertion dialogs cancel without changing the workbook', async ({ page }) => {
   // the Symbol and Icons pickers hold hundreds of buttons, each checked for reachability
   test.setTimeout(480_000)

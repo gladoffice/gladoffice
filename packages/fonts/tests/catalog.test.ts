@@ -60,4 +60,8 @@ describe('searchFonts', () => {
       expect(new Set(families(query, 5000)), query).toEqual(new Set(expected.map((f) => f.f)))
     }
   })
+
+  it('the Mono filter lists BIZ UDGothic, a fixed-width face Google files as sans', () => {
+    expect(searchFonts('BIZ UDGothic', 'mono').map((f) => f.f)).toEqual(['BIZ UDGothic'])
+  })
 })

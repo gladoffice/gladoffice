@@ -19,7 +19,7 @@
     },
     {
       "title": "Continúa en el libro",
-      "text": "La pestaña vuelve a abrirse en el `.xlsx`, así que se conservan el formato y las fórmulas que añadas desde entonces."
+      "text": "El archivo `.xlsx` es una copia: la pestaña sigue mostrando el `.tsv`. Abre el `.xlsx` para añadir formato y fórmulas sin que se pierdan."
     }
   ],
   "kept": [

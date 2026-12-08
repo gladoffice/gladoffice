@@ -226,6 +226,8 @@ export default {
   'dialogs.error.outOfMemory':
     "« {name} » est trop volumineux pour la mémoire disponible. Fermez d'autres onglets et réessayez.",
   'dialogs.error.unexpected': "L'opération n'a pas pu être terminée. Réessayez.",
+  'dialogs.error.copyNotAllowed':
+    'Les autorisations de ce PDF ne permettent pas d’en copier les pages sans le mot de passe du propriétaire.',
   'dialogs.error.copyDetails': 'Signaler sur GitHub',
   'dialogs.error.copied':
     'Un ticket GitHub contenant les détails de l’erreur s’est ouvert dans un nouvel onglet. Les détails ont aussi été copiés, pour un e-mail.',

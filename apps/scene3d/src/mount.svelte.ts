@@ -162,14 +162,18 @@ export async function mountEditor(
     // it is written waits (docs/spec/shell.md, Save state)
     save: (options) =>
       controller.alone(async (): Promise<EditorCapture> => {
+        // an agent's operation goes to the document's own queue, not the controller's
+        await doc.settled()
         const now = { rev, step: doc.stepId }
         const chosen = FORMATS.find((f) => f.id === options?.format)
+        const committed = <T>(write: () => Promise<T>) =>
+          controller.editMode ? controller.editMode.committed(write) : write()
         // an export is written under its own name; the scene's file and name stay
-        if (chosen?.export) return { ...(await exported(chosen)), rev: now.rev }
+        if (chosen?.export) return { ...(await committed(() => exported(chosen))), rev: now.rev }
         if (chosen && !name.toLowerCase().endsWith('.glb')) name = `${base(name)}.glb`
         if (!options?.background) captured = now
         if (original && !doc.dirty && !converted && !chosen) return { ...original, rev: now.rev }
-        return { ...file(await doc.save(), GLB, name), rev: now.rev }
+        return { ...file(await committed(() => doc.save()), GLB, name), rev: now.rev }
       }),
     saveFormats: () => FORMATS,
     saved(saved: OfficeFile, savedRev?: number) {

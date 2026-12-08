@@ -947,6 +947,38 @@ describe('saving and the unsaved state', () => {
     handle.dispose()
   })
 
+  it('a capture reads the committed document before it awaits', async () => {
+    const ctx = context({ blank: { width: 800, height: 600, name: 'Flyer' } })
+    const handle = await mountEditor(container(), ctx)
+    editor.addElements([createText({ id: 'one', text: 'One' })])
+    flushSync()
+    const capturing = handle.save()
+    editor.addElements([createText({ id: 'two', text: 'Two' })])
+    flushSync()
+    const capture = await capturing
+    expect((await readGlad(capture.bytes)).pages[0]!.elements.map((e) => e.id)).toEqual(['one'])
+    expect(capture.rev).toBe(1)
+    handle.dispose()
+  })
+
+  it('a template music clip that arrives while a save writes keeps the design unsaved', async () => {
+    const onEdit = vi.fn()
+    const ctx = context({ onEdit, blank: { width: 800, height: 600, name: 'Flyer' } })
+    const handle = await mountEditor(container(), ctx)
+    editor.addElements([createText({ id: 'one', text: 'One' })])
+    flushSync()
+    const saving = handle.save()
+    const reports = onEdit.mock.calls.length
+    // a late clip joins the step that made the document, as template music does
+    editor.amendFrom(editor.doc, (d) => void (d.name = 'With music'))
+    flushSync()
+    handle.saved?.(await saving)
+    flushSync()
+    expect(onEdit.mock.calls.length).toBeGreaterThan(reports)
+    expect(editor.dirty).toBe(true)
+    handle.dispose()
+  })
+
   it('a display-only change during a save does not keep the design unsaved', async () => {
     const ctx = context({ blank: { width: 800, height: 600, name: 'Flyer' } })
     const handle = await mountEditor(container(), ctx)

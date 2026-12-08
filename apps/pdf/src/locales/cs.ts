@@ -222,6 +222,8 @@ export default {
   'dialogs.error.outOfMemory':
     'Soubor „{name}“ je příliš velký pro otevření s dostupnou pamětí. Zavřete ostatní karty a zkuste to znovu.',
   'dialogs.error.unexpected': 'Tuto akci se nepodařilo dokončit. Zkuste to znovu.',
+  'dialogs.error.copyNotAllowed':
+    'Oprávnění tohoto souboru PDF neumožňují kopírovat jeho stránky bez hesla vlastníka.',
   'dialogs.error.copyDetails': 'Nahlásit na GitHubu',
   'dialogs.error.copied':
     'Na nové kartě se otevřelo hlášení na GitHubu s podrobnostmi chyby. Podrobnosti se také zkopírovaly pro e-mail.',

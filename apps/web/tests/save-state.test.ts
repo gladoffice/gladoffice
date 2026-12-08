@@ -467,3 +467,66 @@ it('an adopt left for an edit made while it was written asks where on the next S
   expect(await workspace.saveTab(tab)).toBe(true)
   expect(f.files.save.mock.calls.at(-1)![1]).toMatchObject({ saveAs: true })
 })
+
+it('a recovery copy does not stop a new picture adopting its first file in another format', async () => {
+  const { tab, editor } = await mounted(undefined, { kind: 'image', formats: pictureFormats })
+  editor.edit()
+  editor.capture = () => ({ ...file('pic', 'Untitled.png'), rev: editor.rev })
+  await workspace.autosave(tab)
+  expect(tab.recoveryFile?.id).toBe('pic')
+  editor.capture = () => ({ ...file('pic', 'Untitled.jpg'), rev: editor.rev })
+  expect(await workspace.saveTab(tab, true, { format: 'jpeg' })).toBe(true)
+  expect(saves(editor).at(-1)).not.toHaveProperty('copy')
+  expect([tab.file?.id, tab.dirty]).toEqual(['pic', false])
+})
+
+it("a linked save never reports an older copy's name", async () => {
+  const host = await mounted(file('report', 'Report.docx'))
+  const { tab, editor } = await mounted(file('picture', 'photo.png', [2]), {
+    kind: 'image',
+    formats: pictureFormats,
+  })
+  tab.link = { hostId: host.tab.id, linkId: 'p1', label: 'photo.png' }
+  editor.edit()
+  expect(await workspace.saveTab(tab, true, { format: 'jpeg' })).toBe(true)
+  expect(tab.savedCopy).toBeDefined()
+  editor.edit()
+  // a host that has gone answers the linked save at once
+  host.tab.closed = true
+  await workspace.saveTab(tab)
+  expect(tab.savedCopy).toBeUndefined()
+})
+
+it("a copy's capture is let go once the copy is written", async () => {
+  const { tab, editor } = await mounted(file('report', 'Report.docx'))
+  editor.edit()
+  const sent = vi.spyOn(tab, 'send')
+  expect(await workspace.saveTab(tab, false, { format: 'odt' })).toBe(true)
+  const asked = sent.mock.calls
+    .map(([message]) => message)
+    .find((message) => message.type === 'serialize' && !message.background)
+  expect(sent).toHaveBeenCalledWith({
+    type: 'capture-dropped',
+    requestId: (asked as { requestId: string }).requestId,
+  })
+})
+
+it("a background capture never takes over an agent capture's id", async () => {
+  const { tab, editor } = await mounted(file('drawing', 'Drawing.svg'))
+  editor.edit()
+  // an editor that answers every capture of an unchanged document with the same bytes
+  const same = { ...file('drawing', 'Drawing.svg', [4]), rev: 1 }
+  editor.capture = () => same
+  const taken = await workspace.captureTab(tab, undefined, true)
+  await workspace.autosave(tab)
+  ;(f.files as Record<string, unknown>).fromFile = vi.fn(async () => file('outside', 'Drawing.svg'))
+  await workspace.markTabSaved(tab, taken, 1)
+  expect(editor.saved).toHaveBeenCalledOnce()
+})
+
+it('a derived document has no file of its own, so its first Save As adopts the file', async () => {
+  const source = await mounted(file('report', 'Report.docx'))
+  source.editor.context.openNew!(file('derived', 'Report.docx'))
+  const derived = workspace.workspace.tabs.at(-1)!
+  expect([derived.file, derived.seed?.id, derived.dirty]).toEqual([undefined, 'derived', true])
+})

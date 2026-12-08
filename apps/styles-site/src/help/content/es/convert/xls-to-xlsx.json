@@ -19,7 +19,7 @@
     },
     {
       "title": "Guarda el archivo nuevo",
-      "text": "Elige dónde guardarlo. La pestaña vuelve a abrirse en el `.xlsx` y los siguientes guardados mantienen ese formato."
+      "text": "Elige dónde guardarlo. El archivo `.xlsx` es una copia: la pestaña sigue mostrando tu `.xls`. Abre el `.xlsx` para seguir editándolo."
     }
   ],
   "kept": [

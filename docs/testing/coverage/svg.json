@@ -2677,7 +2677,8 @@
       "surface": "ai-op",
       "defined": "packages/platform/src/library-search-tools.ts",
       "tests": [
-        "apps/svg/src/agent/trace-assets.test.ts › svg_asset_search finds the same assets as the design agent"
+        "apps/svg/src/agent/trace-assets.test.ts › svg_asset_search finds the same assets as the design agent",
+        "packages/cli/tests/svg-assets.test.ts › svg assets keeps the hits of one style or category, as the picker's filters do"
       ],
       "status": "covered"
     },
@@ -2708,6 +2709,7 @@
       "defined": "apps/svg/src/agent/svg-ops-catalog.ts",
       "tests": [
         "apps/svg/src/agent/trace-op.test.ts › svg_apply traceImage inserts one group per colour above the image and hides it",
+        "apps/svg/src/agent/trace-op.test.ts › traceImage passes the dialog's settings over the preset, its palette as channels",
         "packages/cli/tests/svg.test.ts › svg apply traceImage traces an embedded picture into one group per colour"
       ],
       "status": "covered"
@@ -2915,7 +2917,8 @@
       "defined": "apps/svg/src/agent/svg-ops-catalog.ts",
       "tests": [
         "apps/svg/src/agent/svg-ops.test.ts › arrange: moves, turns, aligns and distributes",
-        "apps/svg/src/agent/svg-ops.test.ts › transform of a keyed property is rejected, naming setKeys"
+        "apps/svg/src/agent/svg-ops.test.ts › transform of a keyed property is rejected, naming setKeys",
+        "apps/svg/src/agent/asset-ops.test.ts › transform ax, ay move the anchor and keep the layer in place; rotation then turns about it"
       ],
       "status": "covered"
     },
@@ -3120,6 +3123,45 @@
       "defined": "apps/svg/src/agent/svg-ops-catalog.ts",
       "tests": [
         "apps/svg/src/agent/svg-ops.test.ts › document: sets the artboard size and background"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.svg_apply.importLottie",
+      "label": "importLottie",
+      "surface": "ai-op",
+      "defined": "apps/svg/src/agent/svg-ops-catalog.ts",
+      "tests": [
+        "apps/svg/src/agent/lottie-op.test.ts › replaces the drawing with a Lottie JSON or dotLottie file, keeping its name; later ops edit it",
+        "apps/svg/src/agent/lottie-op.test.ts › refuses a file that is no Lottie and a file not read in",
+        "apps/svg/src/agent/surface.test.ts › importLottie replaces the drawing with an attached Lottie file in one undo step",
+        "packages/cli/tests/svg.test.ts › svg apply runs an asset's motions and swatches, an anchor and a Lottie import headless"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.svg_apply.applyMotion",
+      "label": "applyMotion",
+      "surface": "ai-op",
+      "defined": "apps/svg/src/agent/svg-ops-catalog.ts",
+      "tests": [
+        "apps/svg/src/agent/asset-ops.test.ts › applyMotion writes a motion svg_read lists as the Motion menu does, and names the drawing's motions when refused",
+        "apps/svg/src/agent/asset-ops.test.ts › applyMotion writes a pixel asset's clip",
+        "apps/svg/src/library/motion-blend.test.ts › applyMotion op: applies, blends and refuses what it cannot do",
+        "apps/svg/src/library/motion-blend.test.ts › an upper-body wave over a walk leaves the feet, legs, hips and root exactly as they were",
+        "apps/svg/src/library/motion-blend.test.ts › an additive idle over a walk adds its offsets times the weight and keeps the feet planted",
+        "packages/cli/tests/svg.test.ts › svg apply runs an asset's motions and swatches, an anchor and a Lottie import headless"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.svg_apply.setSwatch",
+      "label": "setSwatch",
+      "surface": "ai-op",
+      "defined": "apps/svg/src/agent/svg-ops-catalog.ts",
+      "tests": [
+        "apps/svg/src/agent/asset-ops.test.ts › setSwatch recolours a swatch and every use of it, a tone alone by id.tone",
+        "packages/cli/tests/svg.test.ts › svg apply runs an asset's motions and swatches, an anchor and a Lottie import headless"
       ],
       "status": "covered"
     },

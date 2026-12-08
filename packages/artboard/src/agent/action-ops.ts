@@ -10,7 +10,6 @@ import { SMARTART_LAYOUTS, smartArt, type SmartArtLayout } from '../smartart/sma
 import { setPlainText } from '../text/runs'
 import type { ArtboardDocument, CanvasElement, TextElement } from '../types'
 import { cloneElement } from '../utils/factory'
-import { routeConnectors } from '../utils/connectors'
 import { pageHeight } from '../utils/pages'
 import { themeOf } from '../utils/theme'
 import {
@@ -111,8 +110,7 @@ export function applyActionOp(doc: ArtboardDocument, op: ActionOp): OpRecord {
       copy!.x += op.dx ?? 16
       copy!.y += op.dy ?? 16
       list.splice(list.indexOf(el) + 1, 0, copy!)
-      // glued ends and a layout frame place the copy, in the CLI as in the app
-      routeConnectors(page)
+      // a layout frame places the copy, in the CLI as in the app (glued ends: settle.ts)
       relayIn(doc, page)
       const from = idsOf(el)
       const to = idsOf(copy!)
