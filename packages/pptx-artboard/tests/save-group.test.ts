@@ -681,5 +681,13 @@ describe('a changed group saved onto the original pptx', () => {
     expect(saved.notice).toEqual([])
     expect(nested((await open(saved.bytes)).group).blue.animation).toMatchObject(fade)
     await valid(saved.bytes)
+    // a fade on the nested group itself, its children untouched
+    const last = await open(saved.bytes)
+    const inner = last.group.children.find((c) => c.type === 'group') as GroupElement
+    inner.animation = { ...fade, order: 2 }
+    const grouped = await savePptxOnto(last.doc, last.base)
+    const back = (await open(grouped.bytes)).group.children.find((c) => c.type === 'group')
+    expect(back?.animation).toMatchObject(fade)
+    expect(nested((await open(grouped.bytes)).group).blue.animation).toMatchObject(fade)
   })
 })

@@ -489,7 +489,9 @@ export async function patchGroup(
         // what it wrote again deeper down has new shape ids, or none
         keepNested(c, false)
         Object.assign(ids, inPlace.ids)
-        if (inPlace.written) rewritten = true
+        // the slide's timing is rebuilt for the nested group's own animation too
+        if (inPlace.written || !same([c.animation, c.animations], [w.animation, w.animations]))
+          rewritten = true
         previous = pieces
         continue
       }
