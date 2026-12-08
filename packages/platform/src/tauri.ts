@@ -542,24 +542,17 @@ export function tauriPlatformOptions(): PlatformOptions {
 // The git-folder calls (`tauri-git.ts`) load on the first call, in a small chunk of their
 // own with no imports: out of every first open, and the shared `index` chunk lists none of
 // the `git-folder` chunk's dependencies (tests/tauri-git.test.ts checks every call is here).
-// A failed load is tried again by the next call (tests/tauri-git-retry.test.ts).
 let gitHost: Promise<GitFolderHost> | undefined
 type GitCall = (...args: unknown[]) => Promise<unknown>
-const loadGitHost = () =>
-  (gitHost ??= import('./tauri-git').then(
-    (m) => m.tauriGitFolder(invoke),
-    (error: unknown) => {
-      gitHost = undefined
-      throw error
-    },
-  ))
 const lazyGitFolder = Object.fromEntries(
   'folders pickFolder enable disable folderOf changes commit log read compare setNote'
     .split(' ')
     .map((name) => [
       name,
       (...args: unknown[]) =>
-        loadGitHost().then((host) => (host[name as keyof GitFolderHost] as GitCall)(...args)),
+        (gitHost ??= import('./tauri-git').then((m) => m.tauriGitFolder(invoke))).then((host) =>
+          (host[name as keyof GitFolderHost] as GitCall)(...args),
+        ),
     ]),
 ) as unknown as GitFolderHost
 

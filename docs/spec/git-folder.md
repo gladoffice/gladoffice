@@ -395,9 +395,7 @@ that much each time." once per file and session. The save and the commit go ahea
   `git_folders()`.
 - **Platform**: `Platform.gitFolder` (`GitFolderHost`, `packages/platform/src/types.ts`), the
   desktop app's only, in `tauri-git.ts`, which `tauri.ts` imports on the first call (a
-  small chunk with no imports, out of every first open; a failed load is tried again by the
-  next call, `a failed git-folder load is tried again by the next call`,
-  `packages/platform/tests/tauri-git-retry.test.ts`); `SaveOptions.onEntries`, a package folder's entries
+  small chunk with no imports, out of every first open); `SaveOptions.onEntries`, a package folder's entries
   as its save left them, handed to the caller; `files.recall(id)`, a stored handle taken back for a restored tab.
 - **Shell**: `apps/web/src/git-folder/`: `messages.ts` (the messages and `commitSummary`, no
   platform), `commit.ts` (what a save commits, the large-file notice), `ai-commits.ts` (the AI
