@@ -766,6 +766,9 @@ export async function mountEditor(
         bytes,
         preserveName || session.file ? session.name : result.name,
       )
+      // the field guard skipped this copy: restored, it never replaces the file unasked
+      // (docs-source-roundtrip.md, Every field written once)
+      if (purpose === 'recovery') return { ...file, saveAsFirst: true }
       return background
         ? file
         : remember(file, {

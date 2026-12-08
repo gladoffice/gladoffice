@@ -265,7 +265,9 @@ Known limits (accepted, 2026-12-07):
 A refused save writes nothing; the edits stay in the open tab and the message
 (`appDocsFieldLost`) says to undo the change or save a copy in another format (Save As). The
 recovery copy is not checked: it exists to keep unsaved edits, so a document whose save
-refuses still gets one (quality.md › Data safety). The
+refuses still gets one (quality.md › Data safety). Such a copy is marked (`saveAsFirst`), so
+a tab restored from it saves as a new file first and never writes the unchecked copy over the
+file it came from, as Word saves a recovered document (shell.md › Save state). The
 CLI exits with a conversion error naming the part and the field. Bookmarks and comment ranges
 are not checked here (the corpus counts them). The writer changes that keep fields in place
 are the starting point of Beta's strict writer (TODO.md).
@@ -285,6 +287,10 @@ are the starting point of Beta's strict writer (TODO.md).
 - `a note holding a MERGEFIELD, written without it, refuses`
 - `a formula column deleted refuses (a known limit: deleted content is not excused)`
 - `a document the field guard refuses still gets its recovery copy`
+- `a Word recovery copy, unchecked by the field guard, is marked to save as a new file`
+  (`native-web-entry.test.ts`); `a restored recovery copy no save check passed is saved as a
+new file, never over its own`, `the next recovery copy of a tab that saves as a new file
+keeps that mark` (`apps/web/tests/workspace-recovery.test.ts`)
 - `a header holding a running head, a page number and a DATE put beside it, saves`
 - `Enter between two fields saves`
 - `a new table with a field in each of two cells saves`

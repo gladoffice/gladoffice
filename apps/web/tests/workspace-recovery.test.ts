@@ -504,6 +504,47 @@ it('saving a tab restored from a recovery copy removes that copy', async () => {
   expect(await platform.autosave.get('report')).toBeUndefined()
 })
 
+it.each([
+  ['a session reload', false],
+  ['opening its file', true],
+] as const)(
+  'a restored recovery copy no save check passed is saved as a new file, never over its own (%s)',
+  async (_name, opening) => {
+    await platform.autosave.put({
+      ...officeFile('report', 'Report.docx', 'unchecked work'),
+      saveAsFirst: true,
+    })
+    if (opening) {
+      const { createPlatform } = await import('@gladoffice/platform/platform')
+      platform = createPlatform({ storage, pickers: () => ({}), confirm: vi.fn(async () => true) })
+      f.platform = platform
+      await loadShell()
+      await workspace.openFile((await platform.files.get('report'))!)
+    } else await reload([{ id: 'r', kind: 'docs', fileId: 'report', dirty: true }])
+    const tab = workspace.workspace.tabs[0]!
+    expect(text(tab.file)).toBe('v0')
+    await mount(tab, () => officeFile('report', 'Report.docx', 'unchecked work'))
+    const save = vi.spyOn(platform.files, 'save').mockResolvedValue(undefined as never)
+    await workspace.saveTab(tab)
+    expect(save).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ saveAs: true }))
+    expect(disk).toBe('v0')
+  },
+)
+
+it('the next recovery copy of a tab that saves as a new file keeps that mark', async () => {
+  await platform.autosave.put({
+    ...officeFile('report', 'Report.docx', 'unchecked work'),
+    saveAsFirst: true,
+  })
+  await reload([{ id: 'r', kind: 'docs', fileId: 'report', dirty: true }])
+  const tab = workspace.workspace.tabs[0]!
+  // an undo back to the copy it opened: the editor's clean capture is that copy, unmarked
+  const context = await mount(tab, () => officeFile('report', 'Report.docx', 'unchecked work'))
+  context.onDirty(true)
+  await workspace.autosave(tab)
+  expect((await platform.autosave.get('report'))?.saveAsFirst).toBe(true)
+})
+
 it('a declined recovery copy is not restored after a reload', async () => {
   await platform.autosave.put(officeFile('report', 'Report.docx', 'declined work'))
   confirmAnswer = false
