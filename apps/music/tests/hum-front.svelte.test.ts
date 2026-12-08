@@ -85,3 +85,38 @@ it("Record melody's meter rests behind its tab and reads the take again in front
   expect(frames.size).toBe(1)
   unmount(app)
 })
+
+it('a take that reaches its limit behind its tab is handed over there', async () => {
+  let ended = false
+  const stop = vi.fn(() => ({ samples: new Float32Array(16), sampleRate: 16_000, downbeat: 0 }))
+  startHumTake.mockResolvedValue({
+    position: () => ({ beatsLeft: 0, seconds: 1, ended }),
+    level: () => 0.5,
+    stop,
+    cancel: () => {},
+  })
+  const props = $state({
+    controller: new MusicController(newScore()),
+    t: (key: MusicKey, params?: Record<string, string | number>) => translate(en, key, params),
+    lang: 'en',
+    countIn: 1,
+    at: { x: 0, y: 0 },
+    front: false,
+    onClose: () => {},
+  })
+  vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] })
+  const app = mount(HumRecord, { target: document.body, props })
+  await vi.waitFor(() =>
+    expect(document.querySelector<HTMLButtonElement>('.music-hum-stop')!.disabled).toBe(false),
+  )
+  try {
+    flushSync()
+    expect(frames.size).toBe(0)
+    ended = true
+    vi.advanceTimersByTime(1000)
+    expect(stop).toHaveBeenCalledTimes(1)
+  } finally {
+    vi.useRealTimers()
+    unmount(app)
+  }
+})

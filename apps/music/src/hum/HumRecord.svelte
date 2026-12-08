@@ -138,9 +138,14 @@
     }
     phase = { kind: 'recording' }
   }
-  // the meter runs while recording in front (docs/spec/shell.md, Background tabs rest)
+  // the meter runs while recording in front; behind, only the take's end is looked for, so
+  // a take that reaches its limit is still handed over (docs/spec/shell.md, Background tabs rest)
   $effect(() => {
-    if (phase.kind !== 'recording' || !front) return
+    if (phase.kind !== 'recording') return
+    if (!front) {
+      const timer = setInterval(() => take?.position().ended && void stop(), 1000)
+      return () => clearInterval(timer)
+    }
     untrack(watch)
     return () => cancelAnimationFrame(frame)
   })

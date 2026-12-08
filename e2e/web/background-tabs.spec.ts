@@ -131,7 +131,10 @@ test("a hidden tab's editor runs almost no animation frames", async ({ page, bro
   // back in front, each comes back: the score's cursor follows the music again, and the grid
   // draws a change
   await goTo(page, score)
-  expect(await frameRate(page)).toBeGreaterThan(home + 10)
+  const cursor = music.locator('.music-cursor').first()
+  const at = () => cursor.evaluate((el: HTMLElement) => el.style.transform + el.style.top)
+  const placed = await at()
+  await expect.poll(at).not.toBe(placed)
   await music.getByRole('button', { name: 'Pause', exact: true }).first().click()
   await goTo(page, workbook)
   const before = await pixels()
@@ -196,7 +199,9 @@ test('a playing video, a looping drawing and a playing GIF rest behind Home and 
   await goHome(page)
   expect(await frameRate(page)).toBeLessThanOrEqual(home.frames + 2)
   await goTo(page, drawing)
-  expect(await frameRate(page, 2)).toBeGreaterThan(home.frames + 20)
+  const timecode = svg.locator('.timeline-timecode')
+  const time = await timecode.textContent()
+  await expect.poll(() => timecode.textContent()).not.toBe(time)
   await svg.getByRole('button', { name: 'Pause animation' }).click()
 
   // an animated GIF (two frames of 0.2 s, forever) plays as it opens

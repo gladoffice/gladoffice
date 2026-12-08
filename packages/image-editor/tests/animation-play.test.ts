@@ -163,6 +163,21 @@ describe('animation playback', () => {
     expect(shown(again.root)).toBe(1)
   })
 
+  it('an animation opened behind its tab starts playing when the tab comes to the front', async () => {
+    // nothing is composed for a tab nobody looks at (docs/spec/shell.md, Background tabs rest)
+    reducedMotion(false)
+    const front = createFront(false)
+    const { root, unmount } = mountEditor({ doc: opened(), front: front.signal })
+    await strip(root)
+    await new Promise((resolve) => setTimeout(resolve, 250))
+    flushSync()
+    expect(command(root, 'play')).not.toBeNull()
+    front.set(true)
+    await waitFor(() => expect(command(root, 'pause')).not.toBeNull())
+    expect(shown(root)).toBe(1)
+    unmount()
+  })
+
   it('playback and the selection outline rest behind the tab and go on in front', async () => {
     // docs/spec/shell.md, Background tabs rest
     reducedMotion(true)
@@ -171,22 +186,35 @@ describe('animation playback', () => {
     const { root } = mountEditor({ doc, front: front.signal })
     await strip(root)
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] })
+    // the outline's 120 ms interval, while it runs
+    const outline = new Set<unknown>()
+    const setEvery = globalThis.setInterval
+    const clearEvery = globalThis.clearInterval
+    vi.spyOn(globalThis, 'setInterval').mockImplementation(((handler: () => void, ms?: number) => {
+      const id = setEvery(handler, ms)
+      if (ms === 120) outline.add(id)
+      return id
+    }) as typeof setInterval)
+    vi.spyOn(globalThis, 'clearInterval').mockImplementation((id) => {
+      outline.delete(id)
+      clearEvery(id)
+    })
     await press('a', { ctrlKey: true })
     await fireEvent.click(command(root, 'play')!)
     flushSync()
     expect(shown(root)).toBe(1)
-    const running = vi.getTimerCount()
+    expect(outline.size).toBe(1)
 
-    // behind: the outline's interval and the next frame's timer are gone
+    // behind: the outline stops, and the frame shown stays
     front.set(false)
-    expect(vi.getTimerCount()).toBe(running - 2)
+    expect(outline.size).toBe(0)
     await vi.advanceTimersByTimeAsync(1000)
     flushSync()
     expect(shown(root)).toBe(1)
 
-    // in front again: the frame it rested on, then on in turn
+    // in front again: the outline moves, and the frame it rested on gives way to the next
     front.set(true)
-    expect(vi.getTimerCount()).toBe(running)
+    expect(outline.size).toBe(1)
     await vi.advanceTimersByTimeAsync(delayOf(framesOf(doc.layers)[0]!))
     flushSync()
     expect(shown(root)).toBe(2)

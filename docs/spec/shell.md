@@ -742,12 +742,15 @@ music without switching tabs`.
     scroll, playhead, waveform and meters stop; an Audio sound that ends behind leaves its
     playhead where it stopped). A playing video plays on behind with its sound: its scene
     clips and effect sounds follow the playhead, so the playhead still moves, but ten times a
-    second on a timer instead of every frame (2026-12-08). What only shows stops until the tab
+    second on a timer instead of every frame (2026-12-08); a scene it plays into still sounds
+    from its start. What only shows stops until the tab
     is back: SVG's playback (looping or not) waits where it is, and so do an animation
-    playing in Image (on the frame shown) and Image's moving selection outline. Leaving a
+    playing in Image (on the frame shown; one opened behind starts when its tab first comes
+    to the front) and Image's moving selection outline. Leaving a
     tab never discards the user's work: a recording in
     progress (Audio's Record, Music's Record melody, Video's voice recording) goes on
-    recording behind while its level meter and clock rest, and its dialog or take is there
+    recording behind while its level meter and clock rest (a Record melody take that reaches
+    its limit behind is still handed over to transcription), and its dialog or take is there
     on return; a chord being typed in Music's chord editor is still
     there too (both are popovers that only Escape or a press in the editor closes). A tab
     opened behind loads its editor's likely parts (No editor before the first open) only

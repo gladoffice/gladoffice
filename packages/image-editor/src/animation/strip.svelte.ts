@@ -77,10 +77,20 @@ export class Animator {
       return model.frameView(layers, this.drawn)
     }
     recomposite(ed)
-    if (opened && !globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
-      void nextPaint().then(() => {
+    if (opened && !globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      // opened behind its tab, it composes nothing until the tab comes to the front
+      // (docs/spec/shell.md, Background tabs rest)
+      const front = ed.host.front
+      const shown =
+        front && !front.front
+          ? new Promise<void>((go) => {
+              const unwatch = front.watch((now) => now && (unwatch(), go()))
+            })
+          : Promise.resolve()
+      void shown.then(nextPaint).then(() => {
         if (model.isAnimation(ed.doc.layers) && !this.playing) void this.play()
       })
+    }
   }
 
   private currentFrame(): Layer | undefined {

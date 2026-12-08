@@ -108,13 +108,18 @@ is kept as a track on return` (`apps/audio/tests/editor.test.ts`).
   and effect sounds too, so freezing the playhead behind would cut sound that should play
   (a scene two never started, an effect never fired). Behind, the playhead moves on a 0.1 s
   timer instead of every frame, so everything that follows it still does, ten times a
-  second (2026-12-08). Test: `a playing video behind its tab moves the playhead ten times a
-second, not every frame` (`packages/artboard/src/components/video/state.test.ts`).
+  second (2026-12-08). A scene it plays into sounds its transition and effects from the
+  scene's start, though the step lands up to 0.1 s past it. Tests: `a playing video behind
+its tab moves the playhead ten times a second, not every frame`
+  (`packages/artboard/src/components/video/state.test.ts`), `a scene played into sounds its
+transition, though the playhead's step lands past its start`
+  (`packages/artboard/src/components/video/PreviewStage-sounds.test.ts`).
 - **Recording meters** (2026-12-08): Music's Record melody and Video's voice recording read
   the level and the clock every frame. Behind, both stop; the take records on, and in front
   they read it again (the clock from the take's own time). Tests: `Record melody's meter
-rests behind its tab and reads the take again in front`
-  (`apps/music/tests/hum-front.svelte.test.ts`), `the voice meter rests behind its tab, the
+rests behind its tab and reads the take again in front`, `a take that reaches its limit
+behind its tab is handed over there` (`apps/music/tests/hum-front.svelte.test.ts`; behind,
+  it looks for the take's end once a second), `the voice meter rests behind its tab, the
 take records on and is kept on return`
   (`packages/artboard/src/components/video/audio/AddClipMenu-take.test.ts`).
 - **SVG, playing** and **Image, an animation playing or a selection** (2026-12-08): SVG's
@@ -122,11 +127,14 @@ take records on and is kept on return`
   interval) only show, so behind they wait and in front they go on from where they were.
   Tests: `rests behind its tab and plays on from the same time in front`
   (`apps/svg/src/hooks/usePlayback.svelte.test.ts`), `playback and the selection outline
-rest behind the tab and go on in front` (`packages/image-editor/tests/animation-play.test.ts`).
+rest behind the tab and go on in front`, `an animation opened behind its tab starts playing
+when the tab comes to the front` (`packages/image-editor/tests/animation-play.test.ts`).
 - **Idle prefetch** (2026-12-08): a tab's likely parts (shell.md, No editor before the first
   open) were queued when its editor mounted, also for a workbook opened behind; now only
   when the tab is or comes to the front. Test: `a tab opened behind loads its editor's likely
-parts only when it comes to the front` (`apps/web/tests/workspace-front.test.ts`).
+parts only when it comes to the front` (`apps/web/tests/workspace-front.test.ts`), `likely
+parts asked for while the idle preload fills every slot follow when a slot frees`
+  (`apps/web/tests/prefetch.test.ts`).
 - **E-book**: the page poll (selection, links and focus in the book's frames, 300 ms) runs
   only in front. Test: `the reader rests behind: its page poll stops and comes back in
 front` (`packages/ebook/tests/reader-ui.test.ts`).

@@ -337,6 +337,9 @@ async function pumpIdle(): Promise<void> {
     startSpeculative(href, (failed) => {
       idleFiles.delete(href)
       if (failed) idleFetchFailed(href)
+      // likely parts asked for while the preload held every slot go first (pumpIdle waits
+      // for them)
+      pump()
       void pumpIdle()
     })
   }
@@ -408,7 +411,8 @@ function startSpeculative(href: string, then: (failed: boolean) => void): void {
 export async function prefetchEditor(kind: EditorKind, part: Part = 'likely'): Promise<void> {
   if (filesOnDisk()) return
   if (!painted) {
-    queued.push([kind, part])
+    // asked again on every switch to a tab (Background tabs rest): queued once
+    if (!queued.some(([k, p]) => k === kind && p === part)) queued.push([kind, part])
     return
   }
   try {
