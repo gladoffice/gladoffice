@@ -16,8 +16,8 @@ Related: [ai.md](ai.md) (the in-app agent and its settings),
 
 ## Decisions
 
-1. **A provider.** Settings › AI offers "Copy the prompt to my own AI tool (connected to
-   GladOffice through MCP)" (`provider: 'prompt'`). Use these settings configures it like
+1. **A provider.** Settings › AI offers "Copy the prompt to my AI tool (via MCP)"
+   (`provider: 'prompt'`; the shorter label is an owner decision, 2026-12-09). Use these settings configures it like
    any provider, so the AI controls appear; the rule that every AI control hides until a
    provider is configured stays. No other switch. The configuration is
    `{ provider: 'prompt', apiKey: '', model: '', remember }`; model, key, Thinking,

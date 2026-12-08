@@ -208,7 +208,7 @@
     {
       "h2": "Copy the prompt to your own AI tool",
       "paragraphs": [
-        "Some AI subscriptions may not be driven by another app, but you can still paste a prompt into them yourself. In **AI settings**, choose the provider **Copy the prompt to my own AI tool (connected to GladOffice through MCP)**. GladOffice then sends no AI request and starts no agent: every AI action, Send in the AI panel included, copies a prompt for you to paste into your AI tool, which reads and edits the open document through GladOffice's MCP server."
+        "Some AI subscriptions may not be driven by another app, but you can still paste a prompt into them yourself. In **AI settings**, choose the provider **Copy the prompt to my AI tool (via MCP)**. GladOffice then sends no AI request and starts no agent: every AI action, Send in the AI panel included, copies a prompt for you to paste into your AI tool, which reads and edits the open document through GladOffice's MCP server."
       ],
       "src": [
         "docs/spec/ai-copy-prompt.md › Decisions 1, 2",
