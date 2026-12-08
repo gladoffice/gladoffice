@@ -126,68 +126,98 @@ describe('SmartArt', () => {
   })
 
   it('a SmartArt node filled with a picture keeps its picture when the edited diagram saves as its shapes', async () => {
-    // 5.9.3.7(unfinished).pptx (ISO Strict): no stored drawing, so the diagram is laid out
-    // from its data, where a node is filled with a picture through the data part's own
-    // relationships (Strict relationship types)
-    const repo = resolve(import.meta.dirname, '../../..')
-    const zip = unzipSync(
-      new Uint8Array(readFileSync(resolve(repo, 'fixtures/slides/06-smartart.pptx'))),
-    )
-    const data = 'ppt/diagrams/data1.xml'
-    zip[data] = strToU8(
-      strFromU8(zip[data]!).replace(
-        /(<dgm:pt modelId="\{54765C2C-6D18-4630-82A0-99144CE5C45B\}"><dgm:prSet phldrT="\[Text\]"\/>)<dgm:spPr\/>/,
-        '$1<dgm:spPr><a:blipFill><a:blip xmlns:r="http://purl.oclc.org/ooxml/officeDocument/relationships" r:embed="rId1"/>' +
-          '<a:stretch><a:fillRect/></a:stretch></a:blipFill></dgm:spPr>',
-      ),
-    )
-    expect(strFromU8(zip[data]!)).toContain('r:embed="rId1"')
-    zip['ppt/diagrams/_rels/data1.xml.rels'] = strToU8(
-      '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
-        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
-        '<Relationship Id="rId1" Type="http://purl.oclc.org/ooxml/officeDocument/relationships/image" Target="../media/image1.png"/>' +
-        '</Relationships>',
-    )
-    const drawing = 'ppt/diagrams/drawing1.xml'
-    zip[drawing] = strToU8(
-      strFromU8(zip[drawing]!).replace(
-        /<dsp:spTree>[\s\S]*<\/dsp:spTree>/,
-        () =>
-          '<dsp:spTree><dsp:nvGrpSpPr><dsp:cNvPr id="0" name=""/><dsp:cNvGrpSpPr/></dsp:nvGrpSpPr><dsp:grpSpPr/></dsp:spTree>',
-      ),
-    )
-    const png = new Uint8Array(readFileSync(resolve(repo, 'apps/web/public/icon-192.png')))
-    zip['ppt/media/image1.png'] = png
-    const types = '[Content_Types].xml'
-    if (!strFromU8(zip[types]!).includes('Extension="png"'))
-      zip[types] = strToU8(
-        strFromU8(zip[types]!).replace(
-          '<Default Extension="xml"',
-          '<Default Extension="png" ContentType="image/png"/><Default Extension="xml"',
-        ),
-      )
-    const original = zipSync(zip)
+    const { bytes: original, png } = pictureNodeDeck('rId1', 'data')
     const { doc, source } = await importPptx(original)
     const snapshot = structuredClone(doc)
-    const flat = (els: CanvasElement[]): CanvasElement[] =>
-      els.flatMap((e) => (e.type === 'group' ? [e, ...flat(e.children)] : [e]))
     const inSlide = flat(doc.pages[0]!.elements)
-    // the node shows its picture
-    expect(inSlide.some((e) => e.type === 'shape' && !!e.fillImage)).toBe(true)
     const parcel = inSlide.find((e): e is TextElement => e.type === 'text' && e.text === 'Parcel')!
+    // the picture is on the node the data gave it to, not on another
+    expect(
+      inSlide.find((e) => e.type === 'shape' && e.x === parcel.x && e.y === parcel.y),
+    ).toMatchObject({ fillImage: expect.anything() })
+    expect(inSlide.filter((e) => e.type === 'shape' && e.fillImage)).toHaveLength(1)
     parcel.text = `QZXV${parcel.text}`
     const run = parcel.paragraphs?.[0]?.runs[0]
     if (run) run.text = `QZXV${run.text}`
     const saved = unzipSync((await savePptxOnto(doc, { bytes: original, source, snapshot })).bytes)
-    expect(strFromU8(saved['ppt/slides/slide1.xml']!)).toContain('QZXVParcel')
-    // the picture is still in the package, used by the slide
-    const images = [
-      ...strFromU8(saved['ppt/slides/_rels/slide1.xml.rels']!).matchAll(
-        /Target="\.\.\/media\/([^"]+)"/g,
-      ),
-    ].map((m) => `ppt/media/${m[1]}`)
-    expect(images.some((p) => saved[p] && Buffer.from(saved[p]!).equals(Buffer.from(png)))).toBe(
-      true,
-    )
+    const slide = strFromU8(saved['ppt/slides/slide1.xml']!)
+    expect(slide).toContain('QZXVParcel')
+    // one picture is used by the slide, and it is the node's
+    const rels = strFromU8(saved['ppt/slides/_rels/slide1.xml.rels']!)
+    const used = [...slide.matchAll(/<a:blip\b[^>]*\br:embed="([^"]+)"/g)].map((m) => {
+      const target = new RegExp(`<Relationship\\b[^>]*\\bId="${m[1]}"[^>]*>`)
+        .exec(rels)?.[0]
+        .match(/Target="([^"]+)"/)?.[1]
+      return saved[`ppt/media/${target?.split('/').pop()}`]
+    })
+    expect(used).toHaveLength(1)
+    expect(Buffer.from(used[0]!).equals(Buffer.from(png))).toBe(true)
+  })
+
+  it('a point picture the data part has no relationship for is not taken from the slide', async () => {
+    // the slide's own rId9 is a picture, the data part has none
+    const { bytes } = pictureNodeDeck('rId9', 'slide')
+    const { doc } = await importPptx(bytes)
+    expect(flat(doc.pages[0]!.elements).some((e) => e.type === 'shape' && e.fillImage)).toBe(false)
   })
 })
+
+const flat = (els: CanvasElement[]): CanvasElement[] =>
+  els.flatMap((e) => (e.type === 'group' ? [e, ...flat(e.children)] : [e]))
+
+/**
+ * 5.9.3.7(unfinished).pptx (ISO Strict) in small: the diagram has no stored drawing, so it is
+ * laid out from its data, where the first node is filled with a picture through `embed`, a
+ * relationship of the data part (Strict relationship types) or, for `slide`, of the slide only
+ */
+function pictureNodeDeck(embed: string, owner: 'data' | 'slide') {
+  const repo = resolve(import.meta.dirname, '../../..')
+  const zip = unzipSync(
+    new Uint8Array(readFileSync(resolve(repo, 'fixtures/slides/06-smartart.pptx'))),
+  )
+  const relsOf = (id: string, type: string) =>
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+    `<Relationship Id="${id}" Type="${type}" Target="../media/image1.png"/></Relationships>`
+  const data = 'ppt/diagrams/data1.xml'
+  zip[data] = strToU8(
+    strFromU8(zip[data]!).replace(
+      /(<dgm:pt modelId="\{54765C2C-6D18-4630-82A0-99144CE5C45B\}"><dgm:prSet phldrT="\[Text\]"\/>)<dgm:spPr\/>/,
+      `$1<dgm:spPr><a:blipFill><a:blip xmlns:r="http://purl.oclc.org/ooxml/officeDocument/relationships" r:embed="${embed}"/>` +
+        '<a:stretch><a:fillRect/></a:stretch></a:blipFill></dgm:spPr>',
+    ),
+  )
+  expect(strFromU8(zip[data]!)).toContain(`r:embed="${embed}"`)
+  if (owner === 'data')
+    zip['ppt/diagrams/_rels/data1.xml.rels'] = strToU8(
+      relsOf(embed, 'http://purl.oclc.org/ooxml/officeDocument/relationships/image'),
+    )
+  else {
+    const slideRels = 'ppt/slides/_rels/slide1.xml.rels'
+    zip[slideRels] = strToU8(
+      strFromU8(zip[slideRels]!).replace(
+        '</Relationships>',
+        `<Relationship Id="${embed}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/image1.png"/></Relationships>`,
+      ),
+    )
+  }
+  const drawing = 'ppt/diagrams/drawing1.xml'
+  zip[drawing] = strToU8(
+    strFromU8(zip[drawing]!).replace(
+      /<dsp:spTree>[\s\S]*<\/dsp:spTree>/,
+      () =>
+        '<dsp:spTree><dsp:nvGrpSpPr><dsp:cNvPr id="0" name=""/><dsp:cNvGrpSpPr/></dsp:nvGrpSpPr><dsp:grpSpPr/></dsp:spTree>',
+    ),
+  )
+  const png = new Uint8Array(readFileSync(resolve(repo, 'apps/web/public/icon-192.png')))
+  zip['ppt/media/image1.png'] = png
+  const types = '[Content_Types].xml'
+  if (!strFromU8(zip[types]!).includes('Extension="png"'))
+    zip[types] = strToU8(
+      strFromU8(zip[types]!).replace(
+        '<Default Extension="xml"',
+        '<Default Extension="png" ContentType="image/png"/><Default Extension="xml"',
+      ),
+    )
+  return { bytes: zipSync(zip), png }
+}

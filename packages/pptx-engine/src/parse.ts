@@ -1434,11 +1434,12 @@ function graphicFramePassthrough(node: any, anchor: ByteAnchor, ctx: ParseContex
           ? /\buniqueId="([^"]+)"/.exec(layoutXml)?.[1]?.split('/').pop()
           : undefined
         const colorsXml = cs ? ctx.diagramColors?.get(String(cs)) : undefined
-        // a point's picture fill resolves against the data part's own rels
+        // a point's picture fill resolves against the data part's own rels only: an id the
+        // data part lacks must not pick up a picture of the slide that has the same id
         const dataRels = dm ? ctx.diagramDataMediaRels?.get(String(dm)) : undefined
         const shapes = layoutDiagramFallback(
           dataXml,
-          dataRels ? { ...ctx, mediaRels: dataRels } : ctx,
+          { ...ctx, mediaRels: dataRels },
           transform.offset.cx,
           transform.offset.cy,
           uniqueId,
