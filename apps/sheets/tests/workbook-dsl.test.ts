@@ -511,6 +511,8 @@ describe('extended operations', () => {
       /calendar/,
     )
     expect(() => dv({ kind: 'list', values: ['Smith, Jane', 'Lee'] })).toThrow(/comma/)
+    expect(() => dv({ kind: 'list', values: ['=B1'] })).toThrow(/start with =/)
+    expect(() => dv({ kind: 'date', operator: 'equal', value: '1899-12-31' })).toThrow()
     expect(() => dv({ kind: 'number', operator: 'between', value: 1 })).toThrow(/value2/)
     expect(() => dv({ kind: 'textLength', operator: 'notBetween', value: 9, value2: 2 })).toThrow(
       /value ≤ value2/,

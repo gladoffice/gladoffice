@@ -829,7 +829,8 @@ const clearConditionalFormatsSchema = z.object({
   range: cellRangeSchema.optional().describe('default: every rule of the sheet'),
 })
 
-const isoDateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/)
+// from 1900: Excel's dates have no serial before it
+const isoDateSchema = z.string().regex(/^(19|[2-9]\d)\d{2}-\d{2}-\d{2}$/)
 
 // The Data Validation dialog's Input Message and Error Alert tabs; titles and messages at
 // Excel's lengths (docs/spec/sheets-agent.md, Data validation).
@@ -915,8 +916,8 @@ export const dvRuleSchema = z
   .superRefine((rule, ctx) => {
     const issue = (message: string) => ctx.addIssue({ code: 'custom', message })
     // a file's literal list separates its choices by commas, Excel's and the grid's alike
-    if (rule.kind === 'list' && rule.values.some((value) => value.includes(',')))
-      issue('a list value cannot hold a comma; use listRef for such choices')
+    if (rule.kind === 'list' && rule.values.some((value) => /,|^=/.test(value)))
+      issue('a list value cannot hold a comma or start with =; use listRef for such choices')
     // the shorthands are between rules
     const [low, high, range] =
       rule.kind === 'numberBetween'
