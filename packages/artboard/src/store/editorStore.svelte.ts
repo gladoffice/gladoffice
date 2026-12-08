@@ -269,7 +269,10 @@ class EditorStore {
 
   /** Mutate the document immutably via immer */
   #mutate(fn: (doc: ArtboardDocument) => void, opts: UpdateOpts = {}) {
-    let next = produce(this.doc, fn)
+    // fn's return value is dropped: immer would take a returned value as the new document
+    let next = produce(this.doc, (draft) => {
+      fn(draft)
+    })
     // glued connector ends follow the elements they join: those of the changed elements only
     const route =
       next.pages[this.pageIndex] &&
