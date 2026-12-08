@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import type { Unit } from '@gladoffice/ui/units'
   import { getEditor } from '../../store/editor.svelte'
 
   import NumberInput from '../NumberInput.svelte'
@@ -31,7 +32,7 @@
     max?: number
     /** the unit inside the field, px unless another (docs/spec/shell.md, Units inside number
      *  fields) */
-    suffix?: string
+    suffix?: Unit | ''
     fieldKey: string
     keyframe?: KeyframeControl
     disabled?: boolean
@@ -48,19 +49,18 @@
   ]}
 >
   <span>{label}</span>
-  <span class="property-input-wrap"
-    ><NumberInput
-      aria-label={label}
-      {value}
-      {fieldKey}
-      {onChange}
-      {onCommit}
-      {min}
-      {max}
-      {step}
-      {disabled}
-      placeholder={value === '' && !disabled ? t('props.mixed') : undefined}
-    />{#if suffix}<span class="property-suffix">{suffix}</span>{/if}</span
-  >
+  <NumberInput
+    aria-label={label}
+    {value}
+    {fieldKey}
+    {onChange}
+    {onCommit}
+    {min}
+    {max}
+    {step}
+    {disabled}
+    unit={suffix}
+    placeholder={value === '' && !disabled ? t('props.mixed') : undefined}
+  />
   {#if keyframe}<KeyframeButton {...keyframe} />{/if}
 </div>

@@ -67,7 +67,6 @@
         value={radius}
         min={0}
         max={500}
-        unit="px"
         width={28}
         onCommit={(v) => editGround(group.id, (g) => setCornerRadius(g, v))}
       />

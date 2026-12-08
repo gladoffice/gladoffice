@@ -25,6 +25,7 @@ import HeaderFooterDialog from '@/app/components/dialogs/HeaderFooterDialog.svel
 import PageNumbersDialog from '@/app/components/dialogs/PageNumbersDialog.svelte';
 import BackgroundDialog from '@/app/components/dialogs/BackgroundDialog.svelte';
 import CropDialog from '@/app/components/dialogs/CropDialog.svelte';
+import NumberInput from '@/app/components/dialogs/NumberInput.svelte';
 
 const defaultStyle = { ...annotationStore.getState().style };
 
@@ -80,6 +81,30 @@ it('pdf: annotation properties show pt for width and font size, % for opacity, a
   await waitFor(() =>
     expect(readAnnotations(documentStore.getState().doc!, 0)[0]!.fontSize).toBe(24),
   );
+});
+
+it('pdf: annotation opacity is one change when the typing is done, not one per key', async () => {
+  await annotationActions.create(0, {
+    subtype: ANNOT.SQUARE,
+    rect: { left: 50, bottom: 600, right: 200, top: 700 },
+    opacity: 1,
+  });
+  renderSvelte(AnnotationProperties, {});
+  const update = vi.spyOn(annotationActions, 'update');
+  const opacity = command<HTMLInputElement>('annot-props.opacity');
+  for (const value of ['4', '40']) flushSync(() => fireEvent.input(opacity, { target: { value } }));
+  expect(update).not.toHaveBeenCalled();
+  flushSync(() => fireEvent.change(opacity, { target: { value: '40' } }));
+  expect(update).toHaveBeenCalledTimes(1);
+  expect(update.mock.calls[0]![2]).toEqual({ opacity: 0.4 });
+});
+
+it('pdf: a measuring field in ft or m converts a typed length', () => {
+  renderSvelte(NumberInput, { value: 3, unit: 'ft', 'aria-label': 'Known length' });
+  const known = field('Known length') as HTMLInputElement;
+  expect(unitOf(known)).toBe('ft');
+  type(known, '12in');
+  expect(known.value).toBe('1');
 });
 
 it('pdf: the watermark dialog shows pt, ° and % and converts a typed size', async () => {

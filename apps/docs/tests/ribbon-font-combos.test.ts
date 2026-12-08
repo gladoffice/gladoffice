@@ -129,6 +129,20 @@ describe('ribbon font and size combos', () => {
     expect(editor.getAttributes('docTextStyle').sizeHalfPoints).toBe(24)
   })
 
+  it('a size typed in another unit converts to pt (docs/spec/shell.md, Units inside number fields)', async () => {
+    flushSync(() => sizeBox().focus())
+    type(sizeBox(), '20px')
+    // the unit parser loads with the first key
+    await vi.dynamicImportSettled()
+    key(sizeBox(), 'Enter')
+    expect(editor.getAttributes('docTextStyle').sizeHalfPoints).toBe(30)
+    render()
+    flushSync(() => sizeBox().focus())
+    type(sizeBox(), '2em')
+    key(sizeBox(), 'Enter')
+    expect(editor.getAttributes('docTextStyle').sizeHalfPoints).toBe(30)
+  })
+
   it('Esc and blur restore the previous value without applying', () => {
     flushSync(() => sizeBox().focus())
     type(sizeBox(), '30')

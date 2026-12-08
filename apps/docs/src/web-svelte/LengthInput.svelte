@@ -54,6 +54,8 @@
   let input: HTMLInputElement
   let committed = untrack(() => value)
   let shown = untrack(() => (value === null ? '' : measure.number(value)))
+  /** the twips `shown` stands for, exact: a live field typed back to `shown` goes back to it */
+  let shownTwips = untrack(() => value)
   const text = $derived(value === null ? '' : measure.number(value))
 
   $effect(() => {
@@ -64,6 +66,7 @@
     if (input && input.ownerDocument.activeElement !== input) {
       input.value = formatted
       shown = formatted
+      shownTwips = value
     }
   })
   onMount(() => {
@@ -83,6 +86,7 @@
   }
   function format(next: number | null) {
     shown = next === null ? '' : measure.number(next)
+    shownTwips = next
     input.value = shown
   }
   function commit() {
@@ -108,8 +112,9 @@
   function handleInput() {
     if (!live || disabled) return
     const raw = input.value.trim()
-    if (isShown(raw)) return
-    if (raw === '' && allowEmpty) emit(null)
+    if (raw === shown) emit(shownTwips)
+    else if (isShown(raw)) return
+    else if (raw === '' && allowEmpty) emit(null)
     else if (raw !== '') {
       const parsed = parse(raw)
       if (parsed !== null) emit(clamp(parsed))

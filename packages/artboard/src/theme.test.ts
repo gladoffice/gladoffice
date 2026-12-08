@@ -215,7 +215,9 @@ describe('the artboard panels (UI sweep 2026-11-17)', () => {
       // selects are the shared Select (its own look); the document's form select is exempt
       const controls = [
         ...tags(source, 'input').flatMap((el) => {
-          const type = /\stype="(number|range)"/.exec(el)?.[1]
+          // a text field that takes a typed unit (typed-unit.ts) is a number field
+          const type =
+            /\stype="(number|range)"/.exec(el)?.[1] ?? (/typedUnit\(/.test(el) ? 'number' : null)
           return type
             ? [[el, type === 'number' ? 'artboard-number' : 'artboard-range'] as const]
             : []

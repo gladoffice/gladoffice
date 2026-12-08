@@ -3,6 +3,7 @@
   import { alignNodes, distributeNodes } from '../../model/align'
   import type { AlignMode, DistributionAxis } from '../../model/align'
   import { DEFAULT_STROKE } from '../../model/factories'
+  import type { Unit } from '@gladoffice/ui/units'
   import {
     compensateTransformForAnchor,
     getNodeLocalBBox,
@@ -46,7 +47,9 @@
     step: number
     min?: number
     max?: number
-    suffix?: string
+    /** none for X, Y, W and H: the canvas is px only (docs/spec/shell.md, Units inside number
+     *  fields) */
+    suffix?: Unit
     animationProperty?: AnimatableProperty
   }
 
@@ -391,7 +394,7 @@
     min={definition.min}
     max={definition.max}
     step={definition.step}
-    suffix={definition.suffix}
+    suffix={definition.suffix ?? ''}
     keyframe={definition.animationProperty
       ? keyframeControl(definition.animationProperty)
       : undefined}

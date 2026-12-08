@@ -107,6 +107,8 @@ describe('the colour picker', () => {
     flushSync()
     const angle = view.getByRole('spinbutton', { name: 'Angle' }) as HTMLInputElement
     expect(angle.value).toBe('0')
+    const unit = document.getElementById(angle.getAttribute('aria-describedby') ?? '')
+    expect(unit?.textContent).toBe('°')
     expect(view.queryByText(/From X|To Y/)).toBeNull()
     const presets = view.getByRole('group', { name: 'Angle presets' })
     expect([...presets.querySelectorAll('button')].map((button) => button.textContent)).toEqual([
@@ -205,6 +207,10 @@ describe('the colour picker', () => {
     expect(view.getByRole('button', { name: 'Select gradient stop 2' })).toBeTruthy()
     expect(view.getByRole('spinbutton', { name: 'Stop' })).toBeTruthy()
     const field = (name: string) => view.getByRole('spinbutton', { name }) as HTMLInputElement
+    const unit = (name: string) =>
+      field(name).closest('.property-input-wrap')?.querySelector('.property-suffix')?.textContent
+    // docs/spec/shell.md, Units inside number fields
+    expect(['Stop', 'Center X', 'Center Y', 'Radius'].map(unit)).toEqual(['%', 'px', 'px', 'px'])
     expect([field('Center X').value, field('Center Y').value, field('Radius').value]).toEqual([
       '40',
       '20',

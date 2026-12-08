@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { parseUnitValue } from '@gladoffice/ui/units'
 import {
   fontSizeList,
   fontSizeOptions,
@@ -45,6 +46,9 @@ describe('font size list per UI language', () => {
     expect(parseFontSize('0', 'en')).toBeNull()
     expect(parseFontSize('abc', 'en')).toBeNull()
     expect(parseFontSize('5000', 'en')).toBe(1638)
+    expect(parseFontSize('16px', 'en')).toBeNull()
+    expect(parseFontSize('16px', 'en', parseUnitValue)).toBe(12)
+    expect(parseFontSize('2em', 'en', parseUnitValue)).toBeNull()
   })
 })
 

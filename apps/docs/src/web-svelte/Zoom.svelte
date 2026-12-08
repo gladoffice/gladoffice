@@ -89,6 +89,14 @@
               choice = number !== null && presets.includes(number) ? number : 'custom'
             }}
             onblur={commitPercent}
+            onkeydown={(event) => {
+              if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return
+              event.preventDefault()
+              const base = parseUnitValue(percent, '%') ?? start
+              const next = clampDocsZoom(Math.round(base) + (event.key === 'ArrowUp' ? 10 : -10))
+              percent = String(next)
+              choice = presets.includes(next) ? next : 'custom'
+            }}
           />
         {/snippet}
       </UnitBox>

@@ -270,7 +270,7 @@
   }
   function commitSize(text: string) {
     const context = begin()
-    const pt = parseFontSize(text, props.lang)
+    const pt = parseFontSize(text, props.lang, docsDialogs.unitParser.component)
     sizeDraft = null
     if (pt !== null) textStyle({ sizeHalfPoints: Math.round(pt * 2) }, context)
     else {
@@ -459,6 +459,7 @@
             data-tip={t('ribbonFontSizeTip')}
             data-command="home.fontSize"
             oninput={(event) => {
+              docsDialogs.unitParser.need(() => {})
               if (begin()) sizeDraft = event.currentTarget.value
             }}
             onkeydown={sizeKey}

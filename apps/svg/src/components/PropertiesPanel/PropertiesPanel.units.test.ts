@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Every field of Properties shows its unit inside it (docs/spec/shell.md, UI consistency ›
 // Units inside number fields).
-import { render } from '@testing-library/svelte'
+import { fireEvent, render } from '@testing-library/svelte'
 import { flushSync } from 'svelte'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { makeProject, rect } from '../../bones/testing'
 import type { BoneNode } from '../../bones/types'
 import { createText } from '../../model/factories'
@@ -27,7 +27,8 @@ function setup(node: BoneNode) {
       .getByRole('spinbutton', { name })
       .closest('.property-field')
       ?.querySelector('.property-suffix')?.textContent
-  return { unitOf }
+  const field = (name: string) => view.getByRole('spinbutton', { name }) as HTMLInputElement
+  return { editor, unitOf, field }
 }
 
 describe('SVG Vector units', () => {
@@ -36,13 +37,13 @@ describe('SVG Vector units', () => {
     expect(unitOf('Size')).toBe('px')
   })
 
-  it('every transform and appearance field shows its unit', () => {
+  it('every transform and appearance field shows its unit; X, Y, W and H of the px canvas none', () => {
     const { unitOf } = setup(rect('card', { x: 10, y: 20 }))
-    const expected: Record<string, string> = {
-      X: 'px',
-      Y: 'px',
-      W: 'px',
-      H: 'px',
+    const expected: Record<string, string | undefined> = {
+      X: undefined,
+      Y: undefined,
+      W: undefined,
+      H: undefined,
       Rotation: '°',
       Skew: '°',
       'Scale X': '×',
@@ -50,5 +51,22 @@ describe('SVG Vector units', () => {
       Opacity: '%',
     }
     for (const [name, unit] of Object.entries(expected)) expect(unitOf(name), name).toBe(unit)
+  })
+
+  it('a value typed with a unit converts to the field unit', async () => {
+    const { editor, field } = setup(createText({ id: 'label', text: 'Hi' }) as BoneNode)
+    const size = field('Size')
+    fireEvent.focus(size)
+    size.value = '12pt'
+    fireEvent.input(size)
+    fireEvent.blur(size)
+    await vi.waitFor(() =>
+      expect(editor.document.project.nodes.label).toMatchObject({ fontSize: 16 }),
+    )
+    // the arrows step the value as a number field's did; Enter sends it
+    fireEvent.keyDown(size, { key: 'ArrowUp' })
+    fireEvent.keyDown(size, { key: 'ArrowUp' })
+    fireEvent.keyDown(size, { key: 'Enter' })
+    expect(editor.document.project.nodes.label).toMatchObject({ fontSize: 18 })
   })
 })

@@ -76,6 +76,17 @@ it('Fade in and Fade out are seconds stored as ms; 0 removes the fade', async ()
   await fireEvent.change(fadeIn)
   expect(clipSettings(clip()).fadeIn).toBe(0)
   expect(clipSettings(clip()).fadeOut).toBe(400)
+  // a typed unit converts to seconds; text that is no time changes nothing
+  fadeIn.value = '500ms'
+  await fireEvent.change(fadeIn)
+  expect(clipSettings(clip()).fadeIn).toBe(500)
+  fadeIn.value = '2 furlongs'
+  await fireEvent.change(fadeIn)
+  expect(clipSettings(clip()).fadeIn).toBe(500)
+  expect(fadeIn.value).toBe('0.5')
+  // the arrows step by the field's step
+  await fireEvent.keyDown(fadeOut, { key: 'ArrowUp' })
+  expect(clipSettings(clip()).fadeOut).toBe(500)
   view.unmount()
 })
 
