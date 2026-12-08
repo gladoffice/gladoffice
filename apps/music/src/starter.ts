@@ -4,7 +4,7 @@
  * the default pad, arpeggio, bass and drums playing and an empty melody, so Play makes
  * music at once and only the melody is left to write.
  */
-import { newScore, type MusicDoc } from '@gladoffice/music-core'
+import { arrange, newScore, type MusicDoc } from '@gladoffice/music-core'
 
 const STARTER_CHORDS = ['C', 'G', 'Am', 'F', 'C', 'G', 'Am', 'F']
 
@@ -21,21 +21,14 @@ export function starterScore(title: string): MusicDoc {
   return doc
 }
 
-/** Whether no notes track has a single note: the melody is still to write. */
 /**
- * The score makes no sound: no note in any notes track, no drum track and no chord
- * symbol for the accompaniment (docs/spec/music.md, Transport).
+ * The score makes no sound: the Form, as Play arranges it, holds no event in any track
+ * (docs/spec/music.md, Transport).
  */
 export const isSilent = (doc: MusicDoc): boolean =>
-  melodyIsEmpty(doc) &&
-  !doc.tracks.some(
-    (t) =>
-      t.kind === 'auto' &&
-      // a track No accompaniment silenced in every section plays nothing
-      !doc.sections.every((s) => s.patterns?.[t.id] === null) &&
-      (t.role === 'drums' || doc.sections.some((s) => s.bars.some((b) => b.chords?.length))),
-  )
+  arrange(doc).tracks.every((t) => t.events.length === 0)
 
+/** Whether no notes track has a single note: the melody is still to write. */
 export const melodyIsEmpty = (doc: MusicDoc) =>
   !doc.sections.some((s) =>
     s.bars.some((b) =>
