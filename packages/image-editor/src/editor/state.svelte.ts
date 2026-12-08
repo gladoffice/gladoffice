@@ -6,6 +6,7 @@ import { dialogRequests } from '../tools/context'
 import { prepareCommand, type CommandOptions } from './pointer'
 import { CommandQueue } from './command-queue.svelte'
 import { IS_MAC } from '@gladoffice/i18n'
+import type { FrontSignal } from '@gladoffice/platform/front'
 import type { PictureDoc } from '../doc'
 import type { Step, TileEdit } from '../history'
 import { en, text as phrase, uiLang, type Key, type Strings } from '../i18n'
@@ -52,6 +53,8 @@ interface Host {
   zoomUpTo: number
   /** what closing the tab would stop (Smart Upscale & Enhance in the background), or null */
   onBusy: ((message: string | null) => void) | undefined
+  /** whether the tab is in front: behind, playback and the selection outline rest */
+  front: FrontSignal | undefined
 }
 
 export type DialogComponent = Component<DialogProps & Record<string, unknown>, DialogExports>

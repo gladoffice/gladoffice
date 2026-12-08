@@ -89,8 +89,9 @@ function receive(tab: Tab, data: EditorToShell): void {
     // a slow editor that loads after all leaves no failure panel behind
     tab.failure = undefined
     void armFirstRecovery(tab)
-    // its likely parts follow while idle (shell.md, No editor before the first open)
-    void prefetchEditor(tab.kind)
+    // its likely parts follow while idle (shell.md, No editor before the first open); a tab
+    // opened behind waits until it comes to the front (activate; Background tabs rest)
+    if (workspace.active === tab.id) void prefetchEditor(tab.kind)
     if (tab.renamed) tab.send({ type: 'rename', name: stemOf(tab.title, tab.named) })
     tab.send({ type: 'file-menu', ...fileMenuState(tab) })
     // a file in a git folder offers Save with note… (docs/spec/git-folder.md)

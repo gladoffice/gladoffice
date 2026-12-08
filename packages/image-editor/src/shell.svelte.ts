@@ -148,6 +148,7 @@ export async function mountEditor(
     onSave: () => context.request?.('save'),
     onSaveAs: () => context.request?.('save-as'),
     onBusy: context.onBusy,
+    front: context.front,
     onHistory(can: { undo: boolean; redo: boolean }) {
       props.canUndo = can.undo
       props.canRedo = can.redo

@@ -8,6 +8,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { editor } from '../../../store/editorStore.svelte'
 import { createDocument } from '../../../utils/factory'
 import AddClipMenu from './AddClipMenu.svelte'
+import { ui } from '../../uiState.svelte'
 
 vi.mock('../../../sound/player', () => ({ previewSound: vi.fn() }))
 const mic = vi.hoisted(() => ({
@@ -130,6 +131,46 @@ it('Record counts in 3-2-1, records, and Stop puts a Voice recording of its leng
   })
   expect(String(add.mock.calls[0]![0].src)).toMatch(/^data:audio\/webm;base64,/)
   menu.unmount()
+})
+
+it('the voice meter rests behind its tab, the take records on and is kept on return', async () => {
+  // docs/spec/shell.md, Background tabs rest
+  vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] })
+  const frames = new Map<number, FrameRequestCallback>()
+  let next = 1
+  vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
+    frames.set(next, callback)
+    return next++
+  })
+  vi.stubGlobal('cancelAnimationFrame', (id: number) => frames.delete(id))
+  mic.blob = new Blob([new Uint8Array([1, 2, 3])], { type: 'audio/webm' })
+  mic.stop.mockClear()
+  const add = vi.fn()
+  const menu = render(AddClipMenu, { lane: 'voice', at: 0, add, onclose: vi.fn() })
+  flushSync()
+  try {
+    await fireEvent.click(menu.container.querySelector('[data-voice-record]')!)
+    await vi.waitFor(() =>
+      expect(menu.container.querySelector('[data-voice-count]')).not.toBeNull(),
+    )
+    vi.advanceTimersByTime(3000)
+    flushSync()
+    expect(frames.size).toBe(1)
+
+    ui.front = false
+    flushSync()
+    expect(frames.size).toBe(0)
+    expect(mic.stop).not.toHaveBeenCalled()
+
+    ui.front = true
+    flushSync()
+    expect(frames.size).toBe(1)
+    await fireEvent.click(menu.container.querySelector('[data-voice-stop]')!)
+    await vi.waitFor(() => expect(add).toHaveBeenCalled())
+  } finally {
+    ui.front = true
+    menu.unmount()
+  }
 })
 
 it('Stop during the count-in records nothing and lets the microphone go', async () => {

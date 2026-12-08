@@ -105,8 +105,28 @@ stopped` (`apps/audio/tests/front.test.ts`), `a recording goes on behind another
 is kept as a track on return` (`apps/audio/tests/editor.test.ts`).
 - **Video, playing** (not measured playing): the playhead's frame loop drives the preview,
   the scene shown and the timeline's scroll, and through the scene shown the scene clips
-  and effect sounds too, so freezing the playhead behind would cut sound that should play.
-  It is left running behind for now (TODO.md).
+  and effect sounds too, so freezing the playhead behind would cut sound that should play
+  (a scene two never started, an effect never fired). Behind, the playhead moves on a 0.1 s
+  timer instead of every frame, so everything that follows it still does, ten times a
+  second (2026-12-08). Test: `a playing video behind its tab moves the playhead ten times a
+second, not every frame` (`packages/artboard/src/components/video/state.test.ts`).
+- **Recording meters** (2026-12-08): Music's Record melody and Video's voice recording read
+  the level and the clock every frame. Behind, both stop; the take records on, and in front
+  they read it again (the clock from the take's own time). Tests: `Record melody's meter
+rests behind its tab and reads the take again in front`
+  (`apps/music/tests/hum-front.svelte.test.ts`), `the voice meter rests behind its tab, the
+take records on and is kept on return`
+  (`packages/artboard/src/components/video/audio/AddClipMenu-take.test.ts`).
+- **SVG, playing** and **Image, an animation playing or a selection** (2026-12-08): SVG's
+  playback frame loop, Image's frame timer and its moving selection outline (a 120 ms
+  interval) only show, so behind they wait and in front they go on from where they were.
+  Tests: `rests behind its tab and plays on from the same time in front`
+  (`apps/svg/src/hooks/usePlayback.svelte.test.ts`), `playback and the selection outline
+rest behind the tab and go on in front` (`packages/image-editor/tests/animation-play.test.ts`).
+- **Idle prefetch** (2026-12-08): a tab's likely parts (shell.md, No editor before the first
+  open) were queued when its editor mounted, also for a workbook opened behind; now only
+  when the tab is or comes to the front. Test: `a tab opened behind loads its editor's likely
+parts only when it comes to the front` (`apps/web/tests/workspace-front.test.ts`).
 - **E-book**: the page poll (selection, links and focus in the book's frames, 300 ms) runs
   only in front. Test: `the reader rests behind: its page poll stops and comes back in
 front` (`packages/ebook/tests/reader-ui.test.ts`).
@@ -116,7 +136,9 @@ front` (`packages/ebook/tests/reader-ui.test.ts`).
 
 Browser acceptance (`e2e/web/background-tabs.spec.ts`, Chromium): `a hidden tab's editor
 runs almost no animation frames`, a workbook (idle in front too, and a changed cell is
-drawn) and a playing score behind Home.
+drawn) and a playing score behind Home, each coming back in front (the cursor's frames, a
+changed cell drawn); `a playing video, a looping drawing and a playing GIF rest behind Home
+and play on in front` (the video's clock moved on behind).
 
 ## In front: Sheets idle, Music playing (2026-12-07)
 

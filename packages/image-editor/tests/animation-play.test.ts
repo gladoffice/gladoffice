@@ -17,6 +17,7 @@ import {
 } from '../src/animation/frames'
 import { compose } from '../src/animation/playback'
 import { composite } from '../src/layers/composite'
+import { createFront } from '@gladoffice/platform/front'
 import { found, mountEditor, press, solid, stubBrowser } from './harness'
 import { pick } from './pick'
 
@@ -160,6 +161,35 @@ describe('animation playback', () => {
     const again = mountEditor({ doc: opened() })
     await waitFor(() => expect(command(again.root, 'pause')).not.toBeNull())
     expect(shown(again.root)).toBe(1)
+  })
+
+  it('playback and the selection outline rest behind the tab and go on in front', async () => {
+    // docs/spec/shell.md, Background tabs rest
+    reducedMotion(true)
+    const doc = opened()
+    const front = createFront(true)
+    const { root } = mountEditor({ doc, front: front.signal })
+    await strip(root)
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] })
+    await press('a', { ctrlKey: true })
+    await fireEvent.click(command(root, 'play')!)
+    flushSync()
+    expect(shown(root)).toBe(1)
+    const running = vi.getTimerCount()
+
+    // behind: the outline's interval and the next frame's timer are gone
+    front.set(false)
+    expect(vi.getTimerCount()).toBe(running - 2)
+    await vi.advanceTimersByTimeAsync(1000)
+    flushSync()
+    expect(shown(root)).toBe(1)
+
+    // in front again: the frame it rested on, then on in turn
+    front.set(true)
+    expect(vi.getTimerCount()).toBe(running)
+    await vi.advanceTimersByTimeAsync(delayOf(framesOf(doc.layers)[0]!))
+    flushSync()
+    expect(shown(root)).toBe(2)
   })
 })
 

@@ -431,6 +431,7 @@
           countIn={metronome.countIn}
           at={humAt}
           target={humAt.target}
+          front={player.front}
           onClose={() => (humAt = null)}
         />
       {/if}

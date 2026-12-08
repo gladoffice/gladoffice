@@ -193,6 +193,7 @@ export class Animator {
         ed.showing = shot.picture
         draw(ed)
       },
+      ed.host.front,
     )
   }
   /** Pause, and the first edit (a press on the canvas, a key that runs a command, any change) */
