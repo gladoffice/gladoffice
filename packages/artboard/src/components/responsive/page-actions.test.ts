@@ -10,6 +10,7 @@ import { editor, findElement } from '../../store/editorStore.svelte'
 import { createDocument, createShape, createText } from '../../utils/factory'
 import { convertPage } from '../../layout/convert'
 import { setAutoLayout } from './ops'
+import { cornerRadiusOf } from './frame'
 import {
   MAX_PREVIEW,
   MAX_PREVIEW_HEIGHT,
@@ -146,7 +147,7 @@ describe('Add auto layout', () => {
     },
   )
 
-  it("a layout frame's Radius in the toolbar shows no unit (docs/spec/shell.md, Units inside number fields)", () => {
+  it("a layout frame's Radius in the toolbar shows no unit (docs/spec/shell.md, Units inside number fields)", async () => {
     const ground = createShape({
       id: 'bg',
       shapeId: 'rect',
@@ -175,6 +176,12 @@ describe('Add auto layout', () => {
     )!
     expect(radius.value).toBe('0')
     expect(radius.getAttribute('aria-describedby')).toBeNull()
+    // a typed length still converts to px
+    radius.value = '9pt'
+    await fireEvent.input(radius)
+    await fireEvent.keyDown(radius, { key: 'Enter' })
+    const bg = (findElement(editor.page, 'g') as GroupElement).children[0]!
+    expect(cornerRadiusOf(bg as never)).toBe(12)
   })
 
   it('is offered only at the design width', () => {

@@ -97,6 +97,12 @@ it('pdf: annotation opacity is one change when the typing is done, not one per k
   flushSync(() => fireEvent.change(opacity, { target: { value: '40' } }));
   expect(update).toHaveBeenCalledTimes(1);
   expect(update.mock.calls[0]![2]).toEqual({ opacity: 0.4 });
+  // a value that ends unreadable shows the annotation's opacity again
+  for (const value of ['6', '60', '60em'])
+    flushSync(() => fireEvent.input(opacity, { target: { value } }));
+  flushSync(() => fireEvent.change(opacity, { target: { value: '60em' } }));
+  expect(update).toHaveBeenCalledTimes(1);
+  expect(opacity.value).toBe('40');
 });
 
 it('pdf: a measuring field in ft or m converts a typed length', () => {
@@ -105,6 +111,9 @@ it('pdf: a measuring field in ft or m converts a typed length', () => {
   expect(unitOf(known)).toBe('ft');
   type(known, '12in');
   expect(known.value).toBe('1');
+  // a short length in a large unit keeps its digits
+  type(known, '1in');
+  expect(known.value).toBe('0.0833');
 });
 
 it('pdf: the watermark dialog shows pt, ° and % and converts a typed size', async () => {

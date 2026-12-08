@@ -47,8 +47,8 @@
     step: number
     min?: number
     max?: number
-    /** none for X, Y, W and H: the canvas is px only (docs/spec/shell.md, Units inside number
-     *  fields) */
+    /** none for X, Y, W and H, px not written: the canvas is px only (docs/spec/shell.md,
+     *  Units inside number fields) */
     suffix?: Unit
     animationProperty?: AnimatableProperty
   }
@@ -394,7 +394,8 @@
     min={definition.min}
     max={definition.max}
     step={definition.step}
-    suffix={definition.suffix ?? ''}
+    suffix={definition.suffix ?? 'px'}
+    showUnit={!!definition.suffix}
     keyframe={definition.animationProperty
       ? keyframeControl(definition.animationProperty)
       : undefined}

@@ -64,7 +64,7 @@
       ? value.trim() !== '' &&
           Number.isFinite(size) &&
           typed! >= 0 &&
-          size <= (dialog.axis === 'row' ? 409.5 : 255)
+          typed! <= (dialog.axis === 'row' ? 409.5 : 255)
       : dialog.kind === 'link'
         ? value.trim() !== ''
         : true,

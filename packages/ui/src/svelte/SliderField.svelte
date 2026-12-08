@@ -75,6 +75,8 @@
   const round = (n: number): number => Number(n.toFixed(decimals))
   const shown = $derived(String(round(value)))
   const clamp = (n: number): number => Math.min(max, Math.max(min, n))
+  /** the value before typing set it live: an unreadable commit (`40em`) goes back to it */
+  let before: number | undefined
 
   /** the number typed in the field (with a unit, converted to the field's), or null for an
    *  empty or half-typed one */
@@ -91,14 +93,18 @@
     // a value the step would round (`1.5` on the way to `1.5in`) waits for the commit, so the
     // field never rewrites what is being typed
     const n = parseUnitValue(event.currentTarget.value, unit)
-    if (n !== null && n === round(n) && n >= min && n <= max) set(n)
+    if (n !== null && n === round(n) && n >= min && n <= max) {
+      before ??= value
+      set(n)
+    }
   }
   function committed(event: Event & { currentTarget: HTMLInputElement }): void {
     const n = parsed(event.currentTarget)
     if (n !== null) {
       set(clamp(n))
       onchange?.(value)
-    }
+    } else if (before !== undefined) set(before)
+    before = undefined
     event.currentTarget.value = mixed ? '' : shown
   }
   function show(): void {
@@ -121,6 +127,7 @@
       event.preventDefault()
       const base = parsed(event.currentTarget) ?? value
       set(clamp(round(base + (event.key === 'ArrowUp' ? step : -step))))
+      before = undefined
       onchange?.(value)
       event.currentTarget.value = mixed ? '' : shown
     }

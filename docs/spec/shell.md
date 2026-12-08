@@ -3941,8 +3941,9 @@ design's Choose a template opens the library over the whole window`
   lighter form: Docs' ribbon font size draws its unit with the box loaded just after the first
   paint and reads another unit than pt with the parser loaded with the first key; SVG
   Vector's Properties and colour picker keep their own field with the unit written at its end
-  (`property-suffix`, px unless another) and load the parser with the first value typed with
-  a unit; the status bar's zoom field keeps its % while edited and takes a number with or
+  (`property-suffix`, px unless another; X, Y, W and H convert px without writing it) and load
+  the parser when a field takes the focus, so a commit never waits for it; its timeline fields
+  stay number fields that take a bare number (typed units there are Beta); the status bar's zoom field keeps its % while edited and takes a number with or
   without %, never another unit. A field with a live preview (a UnitField's `oninput`) goes
   back to its value from before the typing when the edit ends unreadable (`12em`) or with
   Escape; a field whose change rewrites the file (PDF annotation opacity) applies once the

@@ -53,16 +53,27 @@ describe('SVG Vector units', () => {
     for (const [name, unit] of Object.entries(expected)) expect(unitOf(name), name).toBe(unit)
   })
 
+  it('X, Y, W and H still convert a typed length to px', async () => {
+    const { editor, field } = setup(rect('card', { x: 10, y: 20 }))
+    const x = field('X')
+    fireEvent.focus(x)
+    await vi.dynamicImportSettled()
+    x.value = '1in'
+    fireEvent.input(x)
+    fireEvent.blur(x)
+    expect(editor.document.project.nodes.card!.transform.x).toBe(96)
+  })
+
   it('a value typed with a unit converts to the field unit', async () => {
     const { editor, field } = setup(createText({ id: 'label', text: 'Hi' }) as BoneNode)
     const size = field('Size')
+    // the parser loads with the focus; the commit itself never waits
     fireEvent.focus(size)
+    await vi.dynamicImportSettled()
     size.value = '12pt'
     fireEvent.input(size)
     fireEvent.blur(size)
-    await vi.waitFor(() =>
-      expect(editor.document.project.nodes.label).toMatchObject({ fontSize: 16 }),
-    )
+    expect(editor.document.project.nodes.label).toMatchObject({ fontSize: 16 })
     // the arrows step the value as a number field's did; Enter sends it
     fireEvent.keyDown(size, { key: 'ArrowUp' })
     fireEvent.keyDown(size, { key: 'ArrowUp' })

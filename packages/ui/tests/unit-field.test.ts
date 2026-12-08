@@ -103,6 +103,11 @@ it('a live field typed to a refused value or Escape goes back to the value befor
   type(field, 'abc')
   key(field, 'Escape')
   expect(oninput).not.toHaveBeenCalled()
+  // an empty field (an inherited value) goes back to empty
+  const empty = render({ value: null, allowEmpty: true, oninput })
+  type(empty.field, '12')
+  key(empty.field, 'Escape')
+  expect(empty.onCommit).toHaveBeenLastCalledWith(null)
 })
 
 it('a refused value typed and committed in one task still goes back', () => {

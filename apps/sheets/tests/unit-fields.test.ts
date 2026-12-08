@@ -93,9 +93,10 @@ describe('sheets: the row height field shows its unit', () => {
     expect(mounted!.commands).toEqual(['row-height:28.35'])
   })
 
-  it('a negative height is refused before it is rounded', async () => {
+  it('a height out of range is refused before it is rounded', async () => {
     const { input } = await open('row')
     typeAndEnter(input, '-0.001')
+    typeAndEnter(input, '409.501')
     expect(mounted!.commands).toEqual([])
   })
 

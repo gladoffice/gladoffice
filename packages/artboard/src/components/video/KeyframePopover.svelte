@@ -202,7 +202,7 @@
                 class="artboard-number"
                 type="text"
                 inputmode="decimal"
-                {@attach typedUnit(f.unit ?? '')}
+                {@attach typedUnit(f.unit ?? 'px')}
                 step={f.step}
                 value={kf[f.prop] === undefined ? '' : shown(kf[f.prop]! * f.scale)}
                 placeholder={shown(values[f.prop] * f.scale)}

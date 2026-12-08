@@ -84,7 +84,8 @@
   function revert(): void {
     const sent = before
     before = undefined
-    if (sent != null) oninput?.(sent)
+    if (sent === null && allowEmpty) onCommit(null)
+    else if (sent != null) oninput?.(sent)
   }
 
   function commit(): void {

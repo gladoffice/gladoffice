@@ -32,6 +32,7 @@
   <UnitField
     value={Number.isFinite(value) ? value : null}
     unit={known}
+    decimals={known === 'm' || known === 'ft' ? 4 : 2}
     min={bound(min, -Infinity)}
     max={bound(max, Infinity)}
     step={bound(step, 1)}

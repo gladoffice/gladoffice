@@ -131,9 +131,9 @@ describe('ribbon font and size combos', () => {
 
   it('a size typed in another unit converts to pt (docs/spec/shell.md, Units inside number fields)', async () => {
     flushSync(() => sizeBox().focus())
-    type(sizeBox(), '20px')
-    // the unit parser loads with the first key
+    // the unit parser loads with the focus
     await vi.dynamicImportSettled()
+    type(sizeBox(), '20px')
     key(sizeBox(), 'Enter')
     expect(editor.getAttributes('docTextStyle').sizeHalfPoints).toBe(30)
     render()

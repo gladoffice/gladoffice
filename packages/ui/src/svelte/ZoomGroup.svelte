@@ -162,7 +162,7 @@
    *  restores. Not the shared unit parser: this group is in most first opens. */
   function applyPercent() {
     if (typed === null) return
-    const m = /^\s*(\d+(?:[.,]\d*)?|[.,]\d+)\s*[%％]?\s*$/.exec(typed)
+    const m = /^\s*([+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+))\s*[%％]?\s*$/.exec(typed)
     const n = m ? Number(m[1]!.replace(',', '.')) : NaN
     typed = null
     if (Number.isFinite(n) && n !== percent) onZoomTo(n / 100)

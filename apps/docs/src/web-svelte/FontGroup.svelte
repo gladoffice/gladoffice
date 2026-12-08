@@ -459,11 +459,13 @@
             data-tip={t('ribbonFontSizeTip')}
             data-command="home.fontSize"
             oninput={(event) => {
-              docsDialogs.unitParser.need(() => {})
               if (begin()) sizeDraft = event.currentTarget.value
             }}
             onkeydown={sizeKey}
-            onfocus={comboFocus}
+            onfocus={(event) => {
+              docsDialogs.unitParser.need(() => {})
+              comboFocus(event)
+            }}
             onblur={() => comboBlur('fontSize')}
           />
         {/snippet}

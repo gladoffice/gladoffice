@@ -46,8 +46,8 @@ export const docsDialogs = {
   source: lazyPart(() => import('./ReferencesSourceDialog.svelte')),
   // the ribbon font size's unit, drawn once this arrives (just after the first paint)
   unitBox: lazyPart(() => import('@gladoffice/ui/svelte/UnitBox.svelte')),
-  // the ribbon font size's typed units (`16px`), loaded with the first key in it; the same
-  // chunk as the unit box
+  // the ribbon font size's typed units (`16px`), loaded when the field takes the focus; the
+  // same chunk as the unit box
   unitParser: lazyPart(() =>
     import('@gladoffice/ui/units').then((units) => ({ default: units.parseUnitValue })),
   ),

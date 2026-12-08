@@ -110,7 +110,6 @@
         step={0.1}
         decimals={1}
         value={percent}
-        oninput={setPercent}
         onCommit={(n) => n !== null && setPercent(n)}
         attrs={{ 'data-pe-size-percent': '' }}
       /></label

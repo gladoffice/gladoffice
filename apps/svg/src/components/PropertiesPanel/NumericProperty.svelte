@@ -18,6 +18,7 @@
     min,
     max,
     suffix = 'px',
+    showUnit = true,
     fieldKey,
     keyframe,
     disabled,
@@ -33,6 +34,8 @@
     /** the unit inside the field, px unless another (docs/spec/shell.md, Units inside number
      *  fields) */
     suffix?: Unit | ''
+    /** false: the unit converts typed values but is not written (a px canvas's X, Y, W, H) */
+    showUnit?: boolean
     fieldKey: string
     keyframe?: KeyframeControl
     disabled?: boolean
@@ -60,6 +63,7 @@
     {step}
     {disabled}
     unit={suffix}
+    {showUnit}
     placeholder={value === '' && !disabled ? t('props.mixed') : undefined}
   />
   {#if keyframe}<KeyframeButton {...keyframe} />{/if}
