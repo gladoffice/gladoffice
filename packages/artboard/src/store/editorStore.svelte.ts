@@ -21,13 +21,7 @@ import type {
 } from '../types'
 import { withBackgroundMusic } from '../media/backgroundMusic'
 import { setParagraphs } from '../text/runs'
-import {
-  createDocument,
-  createPage,
-  cloneElement,
-  cloneElements,
-  UNTITLED_DESIGN,
-} from '../utils/factory'
+import { createDocument, createPage, cloneElements, UNTITLED_DESIGN } from '../utils/factory'
 import { layoutsOf, resetPage } from '../layouts/layouts'
 import { uid } from '../utils/id'
 import { deleteComment } from '../utils/comments'
@@ -120,6 +114,7 @@ export interface UpdateOpts {
   transient?: boolean
   /** derived data sync (auto-height, natural aspect) — never makes history */
   noHistory?: boolean
+  /** design ops' result: music fitted op by op (agent/settle.ts) */ settled?: boolean
 }
 
 function allIds(page: Page): Set<string> {
@@ -294,9 +289,8 @@ class EditorStore {
     next.pages.forEach((page, index) => {
       if (index === this.pageIndex || before.get(page.id) !== page) next = relaidOut(next, index)
     })
-    // a video's music that ended with it follows its new length, in the same step
-    // (docs/spec/video.md, 3, V-N5)
-    if (isVideo(next)) next = followVideoEnd(this.doc, next)
+    // music that ended with the video follows its new length (docs/spec/video.md, 3, V-N5)
+    if (isVideo(next) && !opts.settled) next = followVideoEnd(this.doc, next)
     // a change the relayout undid (a measured text height below the box's minimum height)
     // is no change: a new document would redraw the canvas, which measures again, forever
     if (sameTree(next, this.doc)) return
@@ -649,7 +643,7 @@ class EditorStore {
    * Replace the document with `next` (made from the current one) in one undo step; parts
    * that are the current document's own objects stay as they are. False when nothing changed.
    */
-  replaceDocument(next: ArtboardDocument): boolean {
+  replaceDocument(next: ArtboardDocument, opts?: UpdateOpts): boolean {
     const current = this.doc
     if (next === current) return false
     this.#mutate((draft) => {
@@ -660,7 +654,7 @@ class EditorStore {
         if (value === undefined) delete target[key]
         else target[key] = value
       }
-    })
+    }, opts)
     return this.doc !== current
   }
 
@@ -1217,7 +1211,7 @@ class EditorStore {
         if (mode === 'theme')
           copy.elements = [
             ...((layout ? masterGraphicsFor(d, layout) : undefined) ??
-              here.elements.filter((e) => e.master).map((e) => cloneElement(e))),
+              cloneElements(here.elements.filter((e) => e.master))),
             ...copy.elements.filter((e) => !e.master),
           ]
         return copy

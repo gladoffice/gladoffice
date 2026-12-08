@@ -7,7 +7,7 @@ import { uid } from '../utils/id'
 import { followVideoEnd, isVideo } from '../video/model'
 import { relayIn } from './op-common'
 
-type Created = { created?: string; copies?: unknown }
+type Created = { op: string; created?: string }
 
 /** Where a batch's new elements went on a page laid out automatically. */
 export interface Sectioned {
@@ -27,8 +27,8 @@ export interface Sectioned {
  */
 function sectionAdded(doc: ArtboardDocument, created: Created[]): Sectioned[] {
   const out: Sectioned[] = []
-  // a duplicate (`copies`) sits by its original already
-  const wanted = new Set(created.filter((r) => r.created && !r.copies).map((r) => r.created!))
+  // inserted ones (add…), not a duplicate by its original or a group of elements already there
+  const wanted = new Set(created.filter((r) => /^add[A-Z]/.test(r.op)).map((r) => r.created))
   doc.pages.forEach((page, index) => {
     if (!page.autoLayout) return
     // one an op put at an index of its own (addFormControl `index`) stays where it was put

@@ -290,10 +290,9 @@
         editor.beginGesture()
         if (ev.altKey || deepKey(ev)) {
           // Alt-drag (Canva, Figma) and Ctrl/⌘-drag (PowerPoint) move copies
+          const picked = ids.map((id) => findElement(editor.page, id))
           const copies = cloneElements(
-            ids
-              .map((id) => findElement(editor.page, id))
-              .filter((el): el is CanvasElement => !!el && !el.locked),
+            picked.filter((el): el is CanvasElement => !!el && !el.locked),
           )
           if (copies.length) {
             editor.addElements(renameInputCopies(editor.doc, copies))

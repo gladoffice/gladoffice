@@ -1282,7 +1282,14 @@ refuses one it lacks`, `setCamera sets, keeps and removes a page camera move`).
     editor's and the op's) keep linked keyframes' `params.link` on the copies, and a copied
     calculator's results read the copied inputs (`renameInputCopies`). `setRichText` takes
     back an imported paragraph `marker`; `design read` gives `autofit` `none` and `shrink`
-    (absent: `resize`). Tests: `ops leave the design as the editor would`.
+    (absent: `resize`). New elements are those of `add…` ops; the in-app agent installs
+    the result without fitting the music again. Tests: `a duplicated group's linked
+keyframes follow the copies`, `a duplicated calculator's result reads the copied
+inputs`, `a move of a joined shape routes its connector`, `a longer video keeps its
+looped music to the end, in the CLI as in the app`, `design_apply keeps a music trim
+made after a longer scene in the same batch`, `setRichText takes back the marker an
+imported numbered paragraph reads with`, `design read tells autofit resize from none`,
+    `addSmartArt on a laid-out website page joins the section it is placed in`.
   - Slides and document: `setSlideLayout` (Change Layout), `moveSlide`, `setHidden`,
     `setNotes` (a page's notes: a slide's speaker notes, a scene's notes, where the motion
     checker reads `key`, `breath` and `explainer` lines and `design_check` a `palette` line;

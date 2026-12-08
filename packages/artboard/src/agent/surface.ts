@@ -359,8 +359,8 @@ export function createArtboardAgentSurface(
   const fitted = <R extends KeepResult>(run: (measurer?: LineMeasurer) => R | null) =>
     keepFitted((measurer) => (store.masterView ? null : run(measurer)))
   /** Install `next` (from immer on the current document) as one history step. */
-  const install = (next: ArtboardDocument) => {
-    if (!store.replaceDocument(next)) return false
+  const install = (next: ArtboardDocument, settled = false) => {
+    if (!store.replaceDocument(next, { settled })) return false
     // an edit that removed pages (removePage, removeSection) keeps a page on show
     if (store.pageIndex >= store.doc.pages.length) store.setPageIndex(store.doc.pages.length - 1)
     return true
@@ -940,7 +940,7 @@ export function createArtboardAgentSurface(
           const lowContrast = lowContrastTexts(next).filter((low) => !unreadable.has(low.id))
           // text the batch hid under a new card or shape ("look more modern" covered slides)
           const hidden = hiddenTexts(next, store.doc)
-          edit(run.id, () => install(next))
+          edit(run.id, () => install(next, true))
           return edited(
             {
               applied: true,

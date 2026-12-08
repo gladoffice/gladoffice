@@ -118,6 +118,8 @@ export const paragraphs = z
         rtl: paragraphFields.rtl.optional(),
         marker: textRun
           .extend({
+            // an imported 1 pt marker reads about 1.33 px
+            fontSize: z.number().min(0.5).max(800).optional(),
             x: z.number(),
             indent: z.number(),
             width: z.number(),

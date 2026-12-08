@@ -452,5 +452,8 @@ describe('ops leave the design as the editor would', () => {
     expect(t.pages[0]!.elements).toHaveLength(4)
     expect(sideAfter!.children).toHaveLength(0)
     expect(mainAfter!.children.map((c) => c.type)).toEqual(['table'])
+    // a group of elements already there stays a block of its own
+    const grouped = run([{ op: 'groupElements', ids: ['main', 'footer'], id: 'pair' }], d)
+    expect(grouped.pages[0]!.elements.map((e) => e.id)).toContain('pair')
   })
 })
