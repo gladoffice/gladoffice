@@ -160,6 +160,7 @@ gladoffice convert walk.svg --to svg [--svgo options.json]   # the same Optimize
 
 gladoffice text read src/app.ts [--range 10-40] [--max-lines 200]
 gladoffice text apply src/app.ts --ops ops.json [--dry-run] # replaceLines, insert, replaceText, applyDiff
+gladoffice text diff src/app.ts --from src/app.old.ts      # a unified diff from --from to the file
 gladoffice svg apply walk.svg --ops ops.json --mode best-effort  # any apply: the valid ops apply, the rejected ones come back in detail.failures and detail.retry
 
 gladoffice inspect report.docx [--json]                     # hidden data by category: properties, comments, tracked changes, hidden sheets/slides/text, notes, picture metadata…

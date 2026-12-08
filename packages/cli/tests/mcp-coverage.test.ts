@@ -68,6 +68,7 @@ const COVERED: Record<string, string> = {
   design_write: 'mcp-workflows-office.test.ts',
   text_read: 'mcp-coverage.test.ts',
   text_apply: 'mcp-coverage.test.ts',
+  text_diff: 'mcp-coverage.test.ts',
   music_read: 'mcp-workflows-music.test.ts',
   music_apply: 'mcp-workflows-music.test.ts',
   image_read: 'image.test.ts',
@@ -359,7 +360,7 @@ describe('tools first covered here', () => {
     expect(out.isError).toBe(true)
   }, 60_000)
 
-  it('text_read numbers the lines; text_apply edits them atomically', async () => {
+  it('text_read numbers the lines; text_apply edits them atomically; text_diff diffs', async () => {
     const file = join(dir, 'notes.txt')
     writeFileSync(file, 'alpha\r\nbeta\r\ngamma\r\n')
     const read = await ok('text_read', { file })
@@ -376,6 +377,11 @@ describe('tools first covered here', () => {
     const ranged = await ok('text_read', { file, range: '2-3' })
     expect(JSON.stringify(ranged.detail)).toContain('BETA')
     expect(JSON.stringify(ranged.detail)).not.toContain('gamma')
+    const older = join(dir, 'older.txt')
+    writeFileSync(older, 'alpha\nbeta\n')
+    const diff = await ok('text_diff', { file, from: older })
+    expect(diff.detail).toMatchObject({ changed: true })
+    expect(diff.detail.diff).toContain('-beta\n+BETA\n')
   })
 })
 

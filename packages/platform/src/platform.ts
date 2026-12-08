@@ -592,6 +592,20 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
         if (stored) handles.set(id, stored.handle)
       },
       path: pathOf,
+      diskReader(id) {
+        const handle = handles.get(id)
+        if (!handle || isDirectoryHandle(handle) || handle.writeOnly) return undefined
+        return () =>
+          visible('Read file', async () => {
+            // a handle restored from the last session asks again before it reads
+            if (
+              handle.queryPermission &&
+              (await handle.queryPermission({ mode: 'read' })) !== 'granted'
+            )
+              await handle.requestPermission?.({ mode: 'read' })
+            return new Uint8Array(await (await handle.getFile()).arrayBuffer())
+          })
+      },
       save(file, saveOptions = {}) {
         // Snapshot immediately, before the caller can mutate a view into engine-owned memory.
         const snapshot = copyOfficeFile(file)

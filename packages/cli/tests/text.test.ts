@@ -217,6 +217,24 @@ describe('gladoffice text', () => {
       'replaceText',
       'applyDiff',
     ])
-    expect(TOOLS.map((t) => t.name)).toEqual(expect.arrayContaining(['text_read', 'text_apply']))
+    expect(TOOLS.map((t) => t.name)).toEqual(
+      expect.arrayContaining(['text_read', 'text_apply', 'text_diff']),
+    )
+  })
+
+  it('text diff prints a unified diff from --from to the file', async () => {
+    const older = file('one\ntwo\n', 'old.txt')
+    const path = file('one\r\nTWO\r\nthree\r\n', 'new.txt')
+    const r = await run(['text', 'diff', path, '--from', older, '--json'])
+    expect(r.code, r.stdout).toBe(0)
+    const { diff, changed } = r.json().detail
+    expect(changed).toBe(true)
+    expect(diff).toBe('--- old.txt\n+++ new.txt\n@@ -1,2 +1,3 @@\n one\n-two\n+TWO\n+three\n')
+    const human = await run(['text', 'diff', path, '--from', older])
+    expect(human.stdout).toContain('+three')
+    const same = await run(['text', 'diff', path, '--from', path, '--json'])
+    expect(same.json().detail).toMatchObject({ changed: false, diff: '' })
+    const missing = await run(['text', 'diff', path, '--json'])
+    expect(missing.json().code).toBe('missing_argument')
   })
 })

@@ -22,9 +22,9 @@ export const canRestore = (
   (entry.fileId === undefined || entry.fileId === tab.file.id) &&
   extensionOf(entry.name) === extensionOf(tab.file.name)
 
-/** the tab's editor compares a file of this version's format */
+/** the tab's editor compares a file of this version's format; `*`: any (Code & Text) */
 export const canCompare = (tab: Tab, entry: Pick<VersionEntry, 'name'>): boolean =>
-  !!tab.compareExtensions?.includes(extensionOf(entry.name))
+  !!tab.compareExtensions?.some((ext) => ext === '*' || ext === extensionOf(entry.name))
 
 async function read(entry: VersionEntry): Promise<OfficeFile> {
   const file = await versionStore().read(entry)

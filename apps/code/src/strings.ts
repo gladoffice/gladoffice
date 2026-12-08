@@ -70,6 +70,17 @@ export const english = {
   convertXmlName: '“{name}” cannot be an XML name.',
   // the Keyboard shortcuts list (docs/spec/editors.md, Keyboard shortcuts button)
   shortcuts: 'Keyboard shortcuts',
+  // the diff view (docs/spec/editors/code-text.md, Compare)
+  compareDisk: 'Compare with file on disk…',
+  diffDisk: 'File on disk',
+  diffVersion: 'Version of {time}',
+  diffCurrent: 'Current text',
+  diffSame: 'No differences.',
+  diffUnchanged: '{count} unchanged lines',
+  diffClose: 'Close',
+  diskReadFailed: 'Could not read the file on disk: {error}',
+  aiComparedDisk: 'Compared with the file on disk',
+  aiNoDiskFile: 'No file on disk to compare with',
 }
 // The list's row labels are keys too, but their English is in shortcut-rows.ts, which loads with
 // the list and the command search: here it would be in Code's first open (build 35 budget).

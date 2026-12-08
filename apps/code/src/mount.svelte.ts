@@ -33,6 +33,8 @@ import './code.css'
 
 const newFileName = 'Untitled.txt'
 
+type DiffSides = { before: string; after: string; beforeLabel: string }
+
 /** An image the Word export can embed: inline data only, nothing is fetched. WebP and
  * AVIF become PNG or JPEG (docs/spec/architecture.md, Office compatibility on save). */
 async function inlineImage(src: string) {
@@ -120,6 +122,10 @@ export async function mountEditor(
   let written = read
   const keepsOriginal = () =>
     !!original && !edited && (!encodingChosen || write.encoding === read.encoding)
+  const diskReader = () => original && context.platform.files?.diskReader?.(original.id)
+  // a version or the file on disk, read as the editor reads its file
+  const textOf = (bytes: Uint8Array) =>
+    decodeText(bytes)?.text ?? decodeTextAs(bytes, read.encoding).text
   let view: EditorView | undefined
   const props = $state({
     printTarget: container,
@@ -186,6 +192,30 @@ export async function mountEditor(
     },
     onView(next: EditorView) {
       view = next
+    },
+    /** the diff view's two sides (docs/spec/editors/code-text.md, Compare) */
+    diff: null as DiffSides | null,
+    canCompareDisk: !!diskReader(),
+    async onCompareDisk() {
+      const read = diskReader()
+      if (!read) return
+      props.failure = null
+      try {
+        props.diff = {
+          before: textOf(await read()),
+          after: text,
+          beforeLabel: translate(props.strings, 'diffDisk'),
+        }
+      } catch (error) {
+        const message = translate(props.strings, 'diskReadFailed', {
+          error: error instanceof Error ? error.message : String(error),
+        })
+        props.failure = { message, error }
+      }
+    },
+    onCloseDiff() {
+      props.diff = null
+      view?.focus()
     },
   })
   /** Markdown or HTML as Word: the page's layout through html2docx, Markdown with its diagrams. */
@@ -258,6 +288,10 @@ export async function mountEditor(
       }),
       // step summaries follow the interface language
       say: (key, params) => translate(props.strings, key, params),
+      disk: () => {
+        const read = diskReader()
+        return read && (async () => textOf(await read()))
+      },
       // the preview pane of a file type that has one (docs/spec/agent-editors.md, Render)
       preview: () =>
         previewKindFor(name) === null
@@ -364,6 +398,20 @@ export async function mountEditor(
       props.canReopen = !edited
       props.unsaved = edited
       props.name = name
+      props.canCompareDisk = !!diskReader()
+    },
+    // Version history's Compare with current: a version of any name (version-history.md)
+    compareExtensions: () => ['*'],
+    compareWith(file: OfficeFile) {
+      const time = new Intl.DateTimeFormat(props.lang, {
+        dateStyle: 'medium',
+        timeStyle: 'short',
+      }).format(file.lastModified)
+      props.diff = {
+        before: textOf(file.bytes),
+        after: text,
+        beforeLabel: translate(props.strings, 'diffVersion', { time }),
+      }
     },
     // A new document's tab named with an extension (a rename, or document_new's name):
     // the syntax and the first Save follow it (docs/spec/editors/code-text.md, Naming a new document).

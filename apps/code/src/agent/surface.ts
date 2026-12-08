@@ -98,6 +98,8 @@ interface TextAgentOptions {
   preview?: () => HTMLElement | null | undefined
   /** A step summary in the interface language (the dock shows it as given); English by default. */
   say?: (key: CodeKey, params?: Params) => string
+  /** A reader of the file's text on disk now, for text_diff; undefined when it has none. */
+  disk?: () => (() => Promise<string>) | undefined
 }
 
 /** What one edit did, for the dock: lines inserted, deleted or changed, from which line. */
@@ -252,6 +254,25 @@ export function createTextAgentSurface(
     }
   }
 
+  /** The file on disk against the open text (docs/spec/editors/code-text.md, Compare). */
+  async function diskDiff(current: string): Promise<ToolExecution> {
+    const read = options.disk?.()
+    if (!read)
+      return {
+        output:
+          'this file has no copy on disk to compare with (never saved, or saved as a download)',
+        isError: true,
+        summary: say('aiNoDiskFile'),
+      }
+    const [{ textDiff }, saved] = await Promise.all([import('./text-diff'), read()])
+    const name = options.file().name
+    return {
+      output:
+        textDiff(saved, current, { before: `${name} (on disk)`, after: name }) || 'no differences',
+      summary: say('aiComparedDisk'),
+    }
+  }
+
   return createAgentSurface<TextSelection>({
     domain: 'text',
     systemPrompt: () => SYSTEM_PROMPT,
@@ -295,6 +316,7 @@ export function createTextAgentSurface(
       if (call.name === TEXT_RENDER.tool.name)
         return renderPreview(options.preview?.() ?? null, call.input, say('aiRenderedPreview'))
       const live = view()
+      if (call.name === 'text_diff') return diskDiff(live.state.doc.toString())
       if (call.name === 'text_read') {
         const from = Math.max(1, Math.floor(Number(call.input.from ?? 1)) || 1)
         const count = Math.min(

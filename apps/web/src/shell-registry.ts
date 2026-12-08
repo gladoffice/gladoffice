@@ -810,7 +810,13 @@ export const kindBuild = {
     mount: 'page',
     firstOpenMs: 1650,
     likelyAfterOpen: [],
-    onUseAfterOpen: [shortcutListOnUse],
+    onUseAfterOpen: [
+      shortcutListOnUse,
+      {
+        module: /\/apps\/code\/src\/DiffView\.svelte$/,
+        why: 'the diff view of Compare with current and Compare with file on disk (editors/code-text.md, Compare), the `code-diff` chunk',
+      },
+    ],
   },
   music: {
     source: '/apps/music/src/index.ts',

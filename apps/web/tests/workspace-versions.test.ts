@@ -227,6 +227,13 @@ it("an editor's compare formats reach the tab once mounted, and compare hands it
   expect(compareWith).toHaveBeenCalledWith(expect.objectContaining({ name: 'Report.docx' }))
 })
 
+it('Compare shows for any version when the editor lists *', async () => {
+  handle = { compareExtensions: () => ['*'], compareWith: vi.fn() }
+  const tab = await mounted()
+  expect(versions.canCompare(tab, entry('notes.md'))).toBe(true)
+  expect(versions.canCompare(tab, entry('Makefile'))).toBe(true)
+})
+
 it('Preview opens the version in a new tab beside, unsaved and with no file behind it', async () => {
   const tab = await mounted()
   const other = workspace.createTab('docs', { ...source, id: 'other', name: 'Other.docx' })
