@@ -11,7 +11,16 @@ const root = fileURLToPath(new URL('../..', import.meta.url))
 test('every PDF GladOffice writes is created without the export time', () => {
   const found = spawnSync(
     'git',
-    ['grep', '-n', 'PDFDocument.create()', '--', 'apps', 'packages', ':!**/tests/**', ':!*.test.ts'],
+    [
+      'grep',
+      '-n',
+      'PDFDocument.create()',
+      '--',
+      'apps',
+      'packages',
+      ':!**/tests/**',
+      ':!*.test.ts',
+    ],
     { cwd: root, encoding: 'utf8' },
   ).stdout
   assert.equal(found, '')

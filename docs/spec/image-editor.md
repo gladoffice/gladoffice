@@ -1090,7 +1090,7 @@ rest is a per-picture **Pixel art mode**.
     whole pixels, and the free transform's corners land on whole pixels and its pixels are
     sampled nearest-neighbour, so moving, flipping, turning by 90° and scaling by whole factors
     keep every pixel as it was; the drag's live pixels are sampled the same way (`with Snap to
-    pixels the scaled pixels show sampled nearest, as the release samples them`,
+pixels the scaled pixels show sampled nearest, as the release samples them`,
     `tests/move-live.test.ts`). On with the mode.
   - **Anti-alias** for the selections (`data-pe-select-antialias`, in the options of
     Rectangle select, Ellipse select, Lasso, Polygonal lasso and Magnetic lasso; on by default):

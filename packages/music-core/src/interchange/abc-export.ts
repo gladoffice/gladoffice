@@ -197,7 +197,10 @@ export function exportAbcText(score: MusicDoc): { text: string; report: Intercha
   const doc = defaultLyricsOnly(score)
   const report = lostMetadata(doc.meta, ['title', 'authors'], 'ABC')
   if (doc.meta.authors?.some((a) => a.role !== 'composer'))
-    report.push({ kind: 'dropped', what: 'song authors other than composers are not represented in ABC' })
+    report.push({
+      kind: 'dropped',
+      what: 'song authors other than composers are not represented in ABC',
+    })
   if (score.lyrics && Object.keys(score.lyrics.versions).length > 1)
     report.push({ kind: 'dropped', what: 'lyric versions other than the default' })
   const lost = (

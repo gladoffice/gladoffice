@@ -241,7 +241,7 @@ In right-to-left languages the order mirrors.
     its empty parts are `app-region: drag` and its controls `no-drag`, and the
     `theme-color` is the bar's own background so the browser's buttons sit on it, its shade
     while a file's tab is active (`the window controls overlay takes the bar's shade while a
-    file's tab is active`). A
+file's tab is active`). A
     `geometrychange` that turns the overlay off returns the normal layout and the brand
     `theme-color` at once.
   - **In a browser tab** none of this applies: no window buttons, no drag region, the bar
@@ -3926,7 +3926,7 @@ design's Choose a template opens the library over the whole window`
   fields of a canvas that is px only (X, Y, W and H in Design, Website & App and Video; a
   video keyframe's X and Y); a deck's X, Y, W and H keep px beside its pt text, and there, as
   in its Resize dialog, a typed length is read at the deck's own px, half a point (`a typed
-  inch is the deck's own inch (144 px) in a deck and 96 px elsewhere`). Docs' ribbon
+inch is the deck's own inch (144 px) in a deck and 96 px elsewhere`). Docs' ribbon
   lengths keep their unit, which follows the measurement-unit preference. The unit is
   written inside the field at its end (the right in left-to-right languages) in
   `--text-secondary`; it takes no pointer, is not selectable and typing never changes it. It
@@ -3959,7 +3959,7 @@ describes it`, `a letter unit keeps a space from the number; °, % and × sit ag
   `artboard: a design's X, Y, W and H show no unit, a deck's show px`; per editor, `<editor>: the font size field shows its unit` (Docs, Sheets,
   SVG Vector, PDF), `artboard: the font size field shows pt in a deck and px in a design`
   (`packages/artboard/src/components/toolbar/text-format.test.ts`) and `image: the text
-  tool's font size shows px` (`packages/image-editor/tests/units.test.ts`).
+tool's font size shows px` (`packages/image-editor/tests/units.test.ts`).
 - **Selects are our own** (owner decision, 2026-12-05, after the native-controls audit: the
   native list is drawn by the system, a GTK menu window as wide as the longest label and as
   tall as the list in WebKitGTK, and an option's text never wraps; the AI settings' "Copy the

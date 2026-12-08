@@ -397,7 +397,9 @@ export class CanvasInteraction {
     if (!this.#editor.view.showBones) return false
     const element = event.target instanceof Element ? event.target : null
     const boneId = overlayHandle(element, 'data-bone-id')
-    const part = element?.closest('[data-bone-id]')?.getAttribute('data-bone-part') as BonePart | null
+    const part = element
+      ?.closest('[data-bone-id]')
+      ?.getAttribute('data-bone-part') as BonePart | null
     if (!boneId || !part || !this.#editor.document.project.bones?.[boneId]) return false
     const selection = this.#editor.selection
     if (

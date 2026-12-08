@@ -157,7 +157,19 @@ function start(ed: EditorState, grab: Grab, moving: Moving): NonNullable<EditorS
     },
     paint(ctx, x, y, zoom) {
       if (way !== 'fast' || !ed.moving) return
-      drawMoved(ctx, sprite, above, aboveBox, ed.moving.quad, x, y, zoom, doc.width, doc.height, ed.pixel.snap)
+      drawMoved(
+        ctx,
+        sprite,
+        above,
+        aboveBox,
+        ed.moving.quad,
+        x,
+        y,
+        zoom,
+        doc.width,
+        doc.height,
+        ed.pixel.snap,
+      )
     },
   }
   const bw = moving.box[2] - moving.box[0]

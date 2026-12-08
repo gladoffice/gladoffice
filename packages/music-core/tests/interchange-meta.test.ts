@@ -120,12 +120,15 @@ describe('song metadata in other formats', () => {
   })
 
   it('musicxml and abc report the metadata they cannot hold as lost', () => {
-    const lost = (r: { what: string }[]) => r.map((n) => n.what).filter((w) => /metadata|authors/.test(w))
+    const lost = (r: { what: string }[]) =>
+      r.map((n) => n.what).filter((w) => /metadata|authors/.test(w))
     expect(lost(exportMusicXml(song({ authors: AUTHORS, source: 'x' })).report)).toEqual([])
-    expect(lost(exportMusicXml(song({ description: 'd', keywords: ['k'], language: ['en'] })).report)).toEqual([
-      'song metadata not represented in MusicXML: description, keywords, language',
-    ])
-    expect(lost(exportAbc(song({ authors: [{ name: 'Ann', role: 'composer' }] })).report)).toEqual([])
+    expect(
+      lost(exportMusicXml(song({ description: 'd', keywords: ['k'], language: ['en'] })).report),
+    ).toEqual(['song metadata not represented in MusicXML: description, keywords, language'])
+    expect(lost(exportAbc(song({ authors: [{ name: 'Ann', role: 'composer' }] })).report)).toEqual(
+      [],
+    )
     expect(lost(exportAbc(song({ authors: AUTHORS, license: 'MIT' })).report)).toEqual([
       'song metadata not represented in ABC: license',
       'song authors other than composers are not represented in ABC',
