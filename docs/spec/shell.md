@@ -3955,7 +3955,9 @@ design's Choose a template opens the library over the whole window`
   `a unit that cannot convert is refused`, `the unit sits inside the field, muted, and
 describes it`, `a letter unit keeps a space from the number; °, % and × sit against it`;
   `artboard: a design's X, Y, W and H show no unit, a deck's show px`; per editor, `<editor>: the font size field shows its unit` (Docs, Sheets,
-  Artboard per kind, SVG Vector, Image, PDF).
+  SVG Vector, PDF), `artboard: the font size field shows pt in a deck and px in a design`
+  (`packages/artboard/src/components/toolbar/text-format.test.ts`) and `image: the text
+  tool's font size shows px` (`packages/image-editor/tests/units.test.ts`).
 - **Selects are our own** (owner decision, 2026-12-05, after the native-controls audit: the
   native list is drawn by the system, a GTK menu window as wide as the longest label and as
   tall as the list in WebKitGTK, and an option's text never wraps; the AI settings' "Copy the
