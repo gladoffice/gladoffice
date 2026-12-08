@@ -16,6 +16,7 @@
 
 <script lang="ts">
   import { tick, type Snippet } from 'svelte'
+  import { parseUnitValue } from '../units'
   import { positionToZoom, zoomToPosition } from '../zoom-slider'
 
   /** the shortcuts of the fits, in ⌘ notation (`platformShortcuts` shows them) */
@@ -161,9 +162,10 @@
   /** apply the typed percent (the app clamps); no number or no change restores */
   function applyPercent() {
     if (typed === null) return
-    const n = Number.parseFloat(typed)
+    // `50%` reads, `50px` is no percent
+    const n = parseUnitValue(typed, '%')
     typed = null
-    if (Number.isFinite(n) && n !== percent) onZoomTo(n / 100)
+    if (n !== null && n !== percent) onZoomTo(n / 100)
   }
 
   const pressed = (on: boolean) => (fit === undefined ? undefined : on)

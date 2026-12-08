@@ -140,6 +140,23 @@ it('Docs status bar zoom steps ten points and the percentage is edited in place 
   field.dispatchEvent(new Event('input', { bubbles: true }))
   field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
   expect(ui.props.zoom).toBe(10)
+  // a typed % reads; another unit is no zoom
+  for (const [text, zoom] of [
+    ['80 %', 80],
+    ['50px', 80],
+  ] as const) {
+    await tick()
+    ui.target.querySelector<HTMLButtonElement>('[data-zoom-percent]')!.click()
+    const input = await vi.waitFor(() => {
+      const found = ui.target.querySelector<HTMLInputElement>('[data-zoom-percent-field]')!
+      expect(document.activeElement).toBe(found)
+      return found
+    })
+    input.value = text
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+    expect(ui.props.zoom, text).toBe(zoom)
+  }
 })
 
 it('Docs status bar fit buttons fit the page width and the whole page', () => {
