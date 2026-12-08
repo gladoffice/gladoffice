@@ -6,6 +6,7 @@ import {
   CellValueType,
   type ICellData,
   type IStyleData,
+  type ICommandService,
   WrapStrategy,
 } from '@univerjs/core'
 import { CENTER_ACROSS_END_KEY } from '../center-continuous'
@@ -302,14 +303,30 @@ class SparseCells {
     this.right = Math.max(this.right, column)
   }
 
-  /** One set-range-values write of the cells (absolute coordinates), then empty. */
-  write(worksheet: UniverWorksheet): void {
+  /**
+   * One set-range-values write of the cells (absolute coordinates), then empty. A
+   * style-only write runs the mutation with onlyLocal, which Univer's formula
+   * controllers skip: they read cells without `f` as formulas removed
+   * (style-replay-undo.ts).
+   */
+  write(worksheet: UniverWorksheet, styleOnly = false): void {
     if (this.rows.size === 0) return
     const matrix: Record<number, Record<number, ICellData>> = {}
     for (const [row, cells] of this.rows) matrix[row] = Object.fromEntries(cells)
-    worksheet
-      .getRange(this.top, this.left, this.bottom - this.top + 1, this.right - this.left + 1)
-      .setValues(matrix)
+    const range = worksheet.getRange(
+      this.top,
+      this.left,
+      this.bottom - this.top + 1,
+      this.right - this.left + 1,
+    )
+    if (styleOnly) {
+      const { _commandService: commands } = range as unknown as { _commandService: ICommandService }
+      commands.syncExecuteCommand(
+        'sheet.mutation.set-range-values',
+        { unitId: range.getUnitId(), subUnitId: range.getSheetId(), cellValue: matrix },
+        { onlyLocal: true },
+      )
+    } else range.setValues(matrix)
     this.rows.clear()
     this.top = this.left = Infinity
     this.bottom = this.right = -Infinity
@@ -357,16 +374,18 @@ export function applyJournalOverlay(
     // delta over the just-installed original reproduces the edited look. A
     // formula takes its delta in the same write (after any reset): a
     // style-only write after a formula makes Univer's formula controller
-    // drop the formula.
+    // drop the formula. A formula the reload just installed (a cell a row insert
+    // moved) gets only its style, so it keeps its cached value.
     const style = entry.style ? { s: fromNeutralStyle(entry.style) as IStyleData } : null
-    const formula = entry.hasValue && entry.formula ? entry.formula : null
     const { row, column } = entry
-    if (formula !== null) {
+    const installed =
+      !!entry.formula && worksheet.getSheet().getCellRaw(row, column)?.f === entry.formula
+    if (entry.hasValue && entry.formula && !installed) {
       if (entry.styleReset) resetsFirst.set(row, column, { s: null } as unknown as ICellData)
-      contents.set(row, column, { f: formula, ...style })
+      contents.set(row, column, { f: entry.formula, ...style })
       continue
     }
-    if (entry.hasValue) {
+    if (entry.hasValue && !entry.formula) {
       // Replayed rich/multiline docs need the same cell-font base as the
       // load path; the cell's composed style is already installed here.
       const baseFont = (): IStyleData =>
@@ -386,8 +405,9 @@ export function applyJournalOverlay(
   resetsFirst.write(worksheet)
   for (const { row, column } of cleared) worksheet.getRange(row, column, 1, 1).clearContent()
   contents.write(worksheet)
-  resetsAfter.write(worksheet)
-  styles.write(worksheet)
+  // a file formula under a style-only entry stays, with its cached value
+  resetsAfter.write(worksheet, true)
+  styles.write(worksheet, true)
 }
 
 export function patchWorksheetRangeInner(
