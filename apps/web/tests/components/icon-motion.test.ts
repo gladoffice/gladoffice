@@ -76,14 +76,12 @@ it('every listed top bar icon carries its motion and the excluded ones none', ()
   expect(motion('#info-button')).toEqual(['info'])
   expect(motion('#download-button')).toEqual(['install'])
   expect(motion('#settings-button')).toEqual(['settings'])
-  expect(motion('#github-link')).toEqual(['github'])
-  // the GitHub mark keeps its one filled path at rest; its moving copies are hidden
-  const github = document.querySelector('#github-link svg')!
-  expect(github.querySelector('[data-icon-part="body"]')).not.toBeNull()
-  for (const part of github.querySelectorAll('g[data-icon-part]'))
-    expect(part.getAttribute('visibility')).toBe('hidden')
-  // the brand, the phone hamburger and the narrow bar's menu move nothing
-  for (const selector of ['.brand', '.site-navigation', '.bar-menu']) {
+  // the gear turns as one group about the view box's centre
+  expect(document.querySelectorAll('#settings-button [data-icon-part="gear"] > *')).toHaveLength(2)
+  // the brand, GitHub's mark (GitHub's logo guidelines), the phone hamburger and the narrow
+  // bar's menu move nothing
+  expect(document.querySelectorAll('#github-link svg [data-icon-part]')).toHaveLength(0)
+  for (const selector of ['.brand', '#github-link', '.site-navigation', '.bar-menu']) {
     expect(motion(selector).length, selector).toBeGreaterThan(0)
     expect(motion(selector).filter(Boolean), selector).toEqual([])
   }
@@ -188,10 +186,8 @@ it('the motions play only at full motion and use no colour of their own', () => 
     .replace(/@keyframes[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, '')
     .split('}')
   // what moves or shows a part plays only at full motion; the rules at rest only place the
-  // parts, clip the hidden copies and ease the transition
-  const moving = rules.filter((rule) =>
-    /animation|visibility|scale\s*:|path\(|transition/.test(rule),
-  )
+  // parts and ease the transition
+  const moving = rules.filter((rule) => /animation|visibility|scale\s*:|transition/.test(rule))
   expect(moving.length).toBeGreaterThan(10)
   for (const rule of moving) expect(rule, rule).toContain(":root[data-motion='full']")
   expect(css).not.toMatch(/#[0-9a-f]{3,8}\b|rgb\(|hsl\(|oklch\(/i)

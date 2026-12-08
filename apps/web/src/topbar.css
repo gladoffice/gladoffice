@@ -71,7 +71,7 @@
   transition: background-color 0.15s ease;
 }
 .brand:hover {
-  background: var(--hover);
+  background: var(--hover-overlay);
 }
 .gladoffice-logo {
   display: block;
@@ -248,7 +248,7 @@
     color 0.15s ease;
 }
 .icon-button:hover {
-  background: var(--hover);
+  background: var(--hover-overlay);
   color: var(--text);
 }
 /* Opens on hover, tap or keyboard; lists every language in its own script. The Information
@@ -798,7 +798,7 @@ summary.bar-menu-button::-webkit-details-marker {
   height: 16px;
 }
 .window-control:hover {
-  background: var(--hover);
+  background: var(--hover-overlay);
   color: var(--text);
 }
 .window-control:active {
