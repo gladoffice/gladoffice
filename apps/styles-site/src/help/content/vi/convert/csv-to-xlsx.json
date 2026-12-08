@@ -19,7 +19,7 @@
     },
     {
       "title": "Lưu sổ làm việc",
-      "text": "Chọn nơi lưu. Thẻ mở lại trên `.xlsx` mới; các lần lưu sau ghi vào đó."
+      "text": "Chọn nơi lưu. Tệp `.xlsx` mới là bản sao: thẻ vẫn hiển thị tệp CSV của bạn và lệnh Lưu vẫn ghi vào tệp CSV đó. Mở `.xlsx` để tiếp tục làm việc trong sổ làm việc."
     }
   ],
   "kept": [
@@ -54,7 +54,7 @@
     {
       "h2": "Khi lưu CSV đã có thêm nội dung",
       "paragraphs": [
-        "Nếu sửa `.csv` rồi bấm Lưu, ứng dụng ghi lại CSV. Khi trang tính có công thức, định dạng hoặc trang tính khác, hộp hỏi trước: **Lưu dưới dạng CSV** chỉ giữ giá trị, **Lưu dưới dạng .xlsx** lưu sổ làm việc và mở lại thẻ trên đó.",
+        "Nếu bạn chỉnh sửa `.csv` rồi bấm Lưu, ứng dụng vẫn ghi tệp theo định dạng CSV. Nếu có công thức, định dạng hoặc trang tính khác, một hộp thoại sẽ hỏi trước: **Lưu dưới dạng CSV** chỉ giữ các giá trị, còn **Lưu dưới dạng .xlsx** lưu một bản sao dưới dạng sổ làm việc. Thẻ vẫn hiển thị tệp CSV.",
         "Nếu luôn muốn CSV, chọn **Không hỏi lại** trong hộp đó."
       ]
     }

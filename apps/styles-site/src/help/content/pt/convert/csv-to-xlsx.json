@@ -19,7 +19,7 @@
     },
     {
       "title": "Salve a pasta de trabalho",
-      "text": "Escolha onde salvar. A aba reabre no novo `.xlsx`, e os próximos salvamentos vão para ele."
+      "text": "Escolha onde salvar. O novo arquivo `.xlsx` é uma cópia: a aba continua no CSV, e o comando Salvar continua gravando nesse arquivo. Abra o `.xlsx` para continuar na pasta de trabalho."
     }
   ],
   "kept": [
@@ -54,7 +54,7 @@
     {
       "h2": "Ao salvar CSV que agora contém mais",
       "paragraphs": [
-        "Se editar `.csv` e pressionar Salvar, o app grava CSV novamente. Quando há fórmulas, formatação ou outras planilhas, uma caixa pergunta antes: **Salvar como CSV** mantém apenas valores; **Salvar como .xlsx** salva a pasta de trabalho e reabre a aba nela.",
+        "Se você editar um `.csv` e clicar em Salvar, o aplicativo salvará em CSV novamente. Se houver fórmulas, formatação ou outras planilhas, uma caixa de diálogo perguntará qual formato usar: **Salvar como CSV** mantém apenas os valores; **Salvar como .xlsx** salva uma cópia como pasta de trabalho, e a aba continua no CSV.",
         "Se sempre quiser CSV, marque **Não perguntar novamente** nessa caixa."
       ]
     }

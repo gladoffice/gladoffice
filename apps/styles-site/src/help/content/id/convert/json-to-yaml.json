@@ -19,7 +19,7 @@
     },
     {
       "title": "Pilih lokasi penyimpanan",
-      "text": "Tab lalu menampilkan berkas YAML baru."
+      "text": "Berkas YAML adalah salinan. Tab tetap menampilkan berkas JSON Anda. Buka berkas YAML untuk mengeditnya."
     }
   ],
   "kept": [

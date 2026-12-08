@@ -223,7 +223,7 @@ export default {
     '"{name}" มีขนาดใหญ่เกินกว่าจะเปิดได้ด้วยหน่วยความจำที่มีอยู่ ปิดแท็บอื่นแล้วลองอีกครั้ง',
   'dialogs.error.unexpected': 'ไม่สามารถดำเนินการให้เสร็จสมบูรณ์ได้ ลองอีกครั้ง',
   'dialogs.error.copyNotAllowed':
-    "This PDF's permissions don't allow copying its pages without the owner password.",
+    'สิทธิ์ของไฟล์ PDF นี้ไม่อนุญาตให้คัดลอกหน้าหากไม่มีรหัสผ่านเจ้าของ',
   'dialogs.error.copyDetails': 'รายงานบน GitHub',
   'dialogs.error.copied':
     'เปิดปัญหาบน GitHub พร้อมรายละเอียดข้อผิดพลาดในแท็บใหม่แล้ว รายละเอียดถูกคัดลอกไว้สำหรับอีเมลด้วย',

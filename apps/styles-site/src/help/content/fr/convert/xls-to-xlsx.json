@@ -19,7 +19,7 @@
     },
     {
       "title": "Enregistrez le nouveau fichier",
-      "text": "Choisissez où l’enregistrer. L’onglet se rouvre sur le `.xlsx`, et les enregistrements suivants gardent ce format."
+      "text": "Choisissez l’emplacement d’enregistrement. Le fichier `.xlsx` est une copie : l’onglet reste sur votre `.xls`. Ouvrez le `.xlsx` pour continuer à le modifier."
     }
   ],
   "kept": [

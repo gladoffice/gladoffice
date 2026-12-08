@@ -19,7 +19,7 @@
     },
     {
       "title": "Scegli dove salvare",
-      "text": "La scheda mostra poi il nuovo file YAML."
+      "text": "Il file YAML è una copia: la scheda resta sul tuo file JSON. Apri il file YAML per modificarlo."
     }
   ],
   "kept": [

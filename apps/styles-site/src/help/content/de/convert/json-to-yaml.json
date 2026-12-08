@@ -19,7 +19,7 @@
     },
     {
       "title": "Speicherort wählen",
-      "text": "Der Tab zeigt anschließend die neue YAML-Datei."
+      "text": "Die YAML-Datei ist eine Kopie. Im Tab bleibt Ihre JSON-Datei geöffnet. Öffnen Sie die YAML-Datei, um sie zu bearbeiten."
     }
   ],
   "kept": [

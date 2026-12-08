@@ -19,7 +19,7 @@
     },
     {
       "title": "Kiezen waar je opslaat",
-      "text": "Het tabblad bewerkt nu de PPTX; je `.odp` blijft ongewijzigd."
+      "text": "Het PPTX-bestand is een kopie: je `.odp`-bestand blijft ongewijzigd open in het tabblad. Open het PPTX-bestand om de kopie verder te bewerken."
     }
   ],
   "kept": [

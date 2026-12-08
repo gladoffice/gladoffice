@@ -19,7 +19,7 @@
     },
     {
       "title": "Vyberte místo uložení",
-      "text": "Karta pak zobrazí nový soubor YAML."
+      "text": "Soubor YAML je kopie. Na kartě zůstane otevřený soubor JSON. Chcete-li kopii upravit, otevřete soubor YAML."
     }
   ],
   "kept": [

@@ -19,7 +19,7 @@
     },
     {
       "title": "Continua nella cartella di lavoro",
-      "text": "La scheda riapre il `.xlsx`, quindi formattazione e formule aggiunte da ora vengono conservate."
+      "text": "Il file `.xlsx` è una copia: la scheda resta sul `.tsv`. Apri il file `.xlsx` per aggiungere formattazione e formule senza perderle al salvataggio."
     }
   ],
   "kept": [

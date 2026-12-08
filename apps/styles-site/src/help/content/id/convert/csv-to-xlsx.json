@@ -19,7 +19,7 @@
     },
     {
       "title": "Simpan buku kerja",
-      "text": "Pilih lokasi penyimpanan. Tab dibuka ulang pada `.xlsx` baru, dan penyimpanan berikutnya memakai berkas itu."
+      "text": "Pilih lokasi penyimpanan. Berkas `.xlsx` baru adalah salinan: tab tetap menampilkan berkas CSV Anda dan perintah Simpan tetap menulis ke berkas CSV itu. Buka `.xlsx` untuk melanjutkan pekerjaan di buku kerja."
     }
   ],
   "kept": [
@@ -54,7 +54,7 @@
     {
       "h2": "Saat menyimpan CSV yang kini memuat lebih banyak",
       "paragraphs": [
-        "Jika Anda mengedit `.csv` dan menekan Simpan, aplikasi menulis CSV lagi. Jika lembar memiliki rumus, pemformatan, atau lembar tambahan, dialog bertanya dahulu: **Simpan sebagai CSV** hanya mempertahankan nilai, **Simpan sebagai .xlsx** menyimpan buku kerja dan membuka ulang tab pada berkas itu.",
+        "Jika Anda mengedit `.csv` dan menekan Simpan, aplikasi kembali menyimpan dalam format CSV. Jika ada rumus, pemformatan, atau lembar tambahan, dialog akan bertanya lebih dahulu: **Simpan sebagai CSV** hanya menyimpan nilainya, sedangkan **Simpan sebagai .xlsx** menyimpan salinan sebagai buku kerja. Tab tetap menampilkan CSV.",
         "Jika selalu menginginkan CSV, centang **Jangan tanya lagi** dalam dialog itu."
       ]
     }

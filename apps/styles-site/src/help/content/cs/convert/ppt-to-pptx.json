@@ -19,7 +19,7 @@
     },
     {
       "title": "Vyberte místo uložení",
-      "text": "Vyberte složku a název končící `.pptx`. Karta potom upravuje nový soubor a další ukládání zachovává PPTX."
+      "text": "Vyberte složku a název s příponou `.pptx`. Soubor PPTX je kopie. Na kartě zůstane otevřený soubor PPT. Chcete-li upravovat kopii, otevřete soubor PPTX."
     }
   ],
   "kept": [

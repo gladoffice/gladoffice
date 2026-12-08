@@ -218,8 +218,7 @@ export default {
   'dialogs.error.unsupportedSecurity': '“{name}”使用了不受支持的安全处理程序。',
   'dialogs.error.outOfMemory': '“{name}”太大，可用内存不足，无法打开。请关闭其他标签页后重试。',
   'dialogs.error.unexpected': '无法完成此操作，请重试。',
-  'dialogs.error.copyNotAllowed':
-    "This PDF's permissions don't allow copying its pages without the owner password.",
+  'dialogs.error.copyNotAllowed': '根据此PDF的权限设置，复制页面需要所有者密码。',
   'dialogs.error.copyDetails': '在GitHub上报告',
   'dialogs.error.copied': '包含错误详情的GitHub问题已在新标签页中打开。详情也已复制，可用于邮件。',
   'dialogs.error.copyFailed': '包含错误详情的GitHub问题已在新标签页中打开。无法复制详情。',

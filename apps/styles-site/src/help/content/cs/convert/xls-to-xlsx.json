@@ -19,7 +19,7 @@
     },
     {
       "title": "Uložte nový soubor",
-      "text": "Vyberte místo uložení. Karta se znovu otevře na `.xlsx` a další ukládání tento formát zachová."
+      "text": "Vyberte místo uložení. Soubor `.xlsx` je kopie. Na kartě zůstane otevřený soubor `.xls`. Chcete-li upravovat kopii, otevřete soubor `.xlsx`."
     }
   ],
   "kept": [

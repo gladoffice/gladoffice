@@ -19,7 +19,7 @@
     },
     {
       "title": "Speicherort wählen",
-      "text": "Der Tab bearbeitet jetzt die neue `.docx`-Datei."
+      "text": "Die neue `.docx`-Datei ist eine Kopie. Im Tab bleibt Ihre `.doc`-Datei geöffnet. Öffnen Sie die `.docx`-Datei, um sie weiterzubearbeiten."
     }
   ],
   "kept": [
@@ -47,7 +47,7 @@
       "text": "Makros werden nicht übernommen, da DOCX sie nicht enthalten kann. Speichern Sie als Word-Dokument mit Makros (.docm), wenn Sie einen dafür geeigneten Dateityp brauchen."
     },
     {
-      "text": "Die Rückgängig-Historie endet beim Speichern unter…, da der Tab die neue Datei öffnet."
+      "text": "Der Tab der `.doc`-Datei behält seinen Rückgängig-Verlauf. Die `.docx`-Datei wird ohne eigenen Verlauf geöffnet."
     }
   ],
   "sections": [

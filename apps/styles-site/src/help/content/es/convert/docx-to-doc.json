@@ -19,7 +19,7 @@
     },
     {
       "title": "Elige dónde guardarlo",
-      "text": "La primera vez, el conversor descarga unos 35 MB y muestra su progreso. La pestaña pasa a editar el `.doc` y Guardar sigue escribiendo DOC."
+      "text": "La primera vez, el conversor descarga unos 35 MB y muestra el progreso. El archivo `.doc` es una copia: la pestaña sigue mostrando tu `.docx`."
     }
   ],
   "kept": [

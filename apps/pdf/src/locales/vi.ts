@@ -223,7 +223,7 @@ export default {
     '"{name}" quá lớn để mở với bộ nhớ hiện có. Hãy đóng các thẻ khác và thử lại.',
   'dialogs.error.unexpected': 'Không thể hoàn tất thao tác. Hãy thử lại.',
   'dialogs.error.copyNotAllowed':
-    "This PDF's permissions don't allow copying its pages without the owner password.",
+    'Quyền của tệp PDF này không cho phép sao chép các trang nếu không có mật khẩu chủ sở hữu.',
   'dialogs.error.copyDetails': 'Báo lỗi trên GitHub',
   'dialogs.error.copied':
     'Một vấn đề trên GitHub chứa chi tiết lỗi đã được mở trong thẻ mới. Chi tiết cũng đã được sao chép, để dùng cho email.',

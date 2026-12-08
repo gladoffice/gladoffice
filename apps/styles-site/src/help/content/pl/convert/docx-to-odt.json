@@ -19,7 +19,7 @@
     },
     {
       "title": "Wybierz miejsce zapisu",
-      "text": "Za pierwszym razem konwerter pobiera około 35 MB i pokazuje postęp. Karta edytuje następnie nowy `.odt`, a Zapisz zachowuje ten format."
+      "text": "Za pierwszym razem konwerter pobiera około 35 MB danych i pokazuje postęp pobierania. Plik `.odt` jest kopią. Na karcie pozostaje otwarty plik `.docx`. Aby kontynuować edycję kopii, otwórz plik `.odt`."
     }
   ],
   "kept": [
@@ -44,7 +44,7 @@
       "text": "Makra DOCM nie są zapisywane do ODT."
     },
     {
-      "text": "Historia cofania i rozmowa AI na karcie kończą się na Zapisz jako, ponieważ karta otwiera nowy plik."
+      "text": "Karta z plikiem `.docx` zachowuje historię cofania i rozmowę z AI. Po otwarciu pliku `.odt` nie ma w nim ani historii cofania, ani rozmowy."
     }
   ],
   "sections": [

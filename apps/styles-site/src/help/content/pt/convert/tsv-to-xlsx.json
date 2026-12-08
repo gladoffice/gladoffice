@@ -19,7 +19,7 @@
     },
     {
       "title": "Continue na pasta de trabalho",
-      "text": "A aba reabre no `.xlsx`, para preservar formatação e fórmulas adicionadas a partir de agora."
+      "text": "O `.xlsx` é uma cópia: a aba continua no `.tsv`. Abra o `.xlsx` para adicionar formatação e fórmulas sem perdê-las ao salvar."
     }
   ],
   "kept": [

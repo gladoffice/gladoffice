@@ -19,7 +19,7 @@
     },
     {
       "title": "Scegli dove salvare",
-      "text": "La scheda ora modifica il PPTX; il `.odp` resta com'era."
+      "text": "Il PPTX è una copia: la scheda resta sul tuo `.odp`, che rimane invariato. Apri il PPTX per continuare a modificare la copia."
     }
   ],
   "kept": [

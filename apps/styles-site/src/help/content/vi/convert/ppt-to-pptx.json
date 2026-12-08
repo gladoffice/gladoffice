@@ -19,7 +19,7 @@
     },
     {
       "title": "Chọn nơi lưu",
-      "text": "Chọn thư mục và tên kết thúc bằng `.pptx`. Sau đó, thẻ sẽ chỉnh sửa tệp mới và các lần lưu tiếp theo giữ định dạng PPTX."
+      "text": "Chọn thư mục và nhập tên tệp kết thúc bằng `.pptx`. Tệp PPTX là bản sao. Thẻ vẫn hiển thị tệp PPT của bạn. Mở PPTX để tiếp tục chỉnh sửa bản sao."
     }
   ],
   "kept": [

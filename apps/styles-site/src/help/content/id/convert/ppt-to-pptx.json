@@ -19,7 +19,7 @@
     },
     {
       "title": "Pilih lokasi penyimpanan",
-      "text": "Pilih folder dan nama berakhiran `.pptx`. Tab lalu mengedit berkas baru, dan penyimpanan berikutnya mempertahankan PPTX."
+      "text": "Pilih folder dan nama berkas yang berakhiran `.pptx`. PPTX adalah salinan. Tab tetap menampilkan PPT Anda. Buka PPTX untuk melanjutkan pengeditan di sana."
     }
   ],
   "kept": [

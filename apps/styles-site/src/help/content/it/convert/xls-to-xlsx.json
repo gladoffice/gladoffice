@@ -19,7 +19,7 @@
     },
     {
       "title": "Salva il nuovo file",
-      "text": "Scegli dove salvarlo. La scheda si riapre sul `.xlsx` e i salvataggi successivi mantengono quel formato."
+      "text": "Scegli dove salvare. Il file `.xlsx` è una copia: la scheda resta sul tuo `.xls`. Apri il file `.xlsx` per continuare a modificare la copia."
     }
   ],
   "kept": [

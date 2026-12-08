@@ -19,7 +19,7 @@
     },
     {
       "title": "Kies waar je het opslaat",
-      "text": "Het tabblad toont daarna het nieuwe YAML-bestand."
+      "text": "Het YAML-bestand is een kopie: je JSON-bestand blijft open in het tabblad. Open het YAML-bestand om het te bewerken."
     }
   ],
   "kept": [

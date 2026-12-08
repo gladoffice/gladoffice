@@ -19,7 +19,7 @@
     },
     {
       "title": "Chọn nơi lưu",
-      "text": "Thẻ giờ sửa PPTX; `.odp` giữ nguyên."
+      "text": "Tệp PPTX là bản sao. Thẻ vẫn hiển thị tệp `.odp` của bạn và tệp đó không thay đổi. Mở PPTX để tiếp tục chỉnh sửa bản sao."
     }
   ],
   "kept": [

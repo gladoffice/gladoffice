@@ -19,7 +19,7 @@
     },
     {
       "title": "Speicherort wählen",
-      "text": "Beim ersten Mal lädt der Konverter etwa 35 MB herunter und zeigt den Fortschritt. Danach bearbeitet der Tab die neue `.odt`; Speichern behält dieses Format bei."
+      "text": "Beim ersten Mal lädt der Konverter etwa 35 MB herunter und zeigt den Fortschritt an. Die `.odt`-Datei ist eine Kopie. Im Tab bleibt Ihre `.docx`-Datei geöffnet. Öffnen Sie die `.odt`-Datei, um sie weiterzubearbeiten."
     }
   ],
   "kept": [
@@ -44,7 +44,7 @@
       "text": "Makros aus DOCM werden nicht in ODT geschrieben."
     },
     {
-      "text": "Rückgängig-Historie und KI-Gespräch des Tabs enden bei Speichern unter…, da der Tab die neue Datei öffnet."
+      "text": "Der Tab der `.docx`-Datei behält seinen Rückgängig-Verlauf und sein KI-Gespräch. Die `.odt`-Datei wird ohne Verlauf und ohne KI-Gespräch geöffnet."
     }
   ],
   "sections": [

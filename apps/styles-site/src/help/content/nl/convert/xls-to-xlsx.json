@@ -19,7 +19,7 @@
     },
     {
       "title": "Het nieuwe bestand opslaan",
-      "text": "Kies waar je wilt opslaan. Het tabblad heropent op de `.xlsx` en latere opslag behoudt dat formaat."
+      "text": "Kies waar je het bestand wilt opslaan. Het `.xlsx`-bestand is een kopie: je `.xls`-bestand blijft open in het tabblad. Open het `.xlsx`-bestand om de kopie verder te bewerken."
     }
   ],
   "kept": [

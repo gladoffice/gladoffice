@@ -19,7 +19,7 @@
     },
     {
       "title": "Kies waar je het opslaat",
-      "text": "De eerste keer downloadt de converter ongeveer 35 MB en toont de voortgang. Daarna bewerkt het tabblad de nieuwe `.odt` en behoudt Opslaan dat formaat."
+      "text": "De eerste keer downloadt de converter ongeveer 35 MB en toont daarbij de voortgang. Het `.odt`-bestand is een kopie: je `.docx`-bestand blijft open in het tabblad. Open het `.odt`-bestand om de kopie verder te bewerken."
     }
   ],
   "kept": [
@@ -44,7 +44,7 @@
       "text": "Macro's in een DOCM worden niet naar de ODT geschreven."
     },
     {
-      "text": "De geschiedenis voor ongedaan maken en het AI-gesprek van het tabblad eindigen bij Opslaan als, omdat het tabblad op het nieuwe bestand wordt heropend."
+      "text": "Het tabblad met het `.docx`-bestand behoudt de geschiedenis voor ongedaan maken en het AI-gesprek; het `.odt`-bestand opent zonder geschiedenis of gesprek."
     }
   ],
   "sections": [

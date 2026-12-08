@@ -225,7 +225,7 @@ export default {
     '“{name}” is te groot om te openen met het beschikbare geheugen. Sluit andere tabbladen en probeer het opnieuw.',
   'dialogs.error.unexpected': 'Dit kon niet worden voltooid. Probeer het opnieuw.',
   'dialogs.error.copyNotAllowed':
-    "This PDF's permissions don't allow copying its pages without the owner password.",
+    'Met de machtigingen van deze PDF kun je de pagina’s niet kopiëren zonder het eigenaarswachtwoord.',
   'dialogs.error.copyDetails': 'Melden op GitHub',
   'dialogs.error.copied':
     'Er is in een nieuw tabblad een GitHub-melding met de foutdetails geopend. De details zijn ook gekopieerd, voor een e-mail.',

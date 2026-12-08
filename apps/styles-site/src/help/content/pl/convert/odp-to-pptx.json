@@ -19,7 +19,7 @@
     },
     {
       "title": "Wybierz miejsce zapisu",
-      "text": "Karta edytuje teraz PPTX; `.odp` pozostaje bez zmian."
+      "text": "Plik PPTX jest kopią. Na karcie pozostaje otwarty niezmieniony plik `.odp`. Aby kontynuować edycję kopii, otwórz plik PPTX."
     }
   ],
   "kept": [

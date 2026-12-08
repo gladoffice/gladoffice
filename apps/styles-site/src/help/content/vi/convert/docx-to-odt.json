@@ -19,7 +19,7 @@
     },
     {
       "title": "Chọn nơi lưu",
-      "text": "Lần đầu, bộ chuyển đổi tải khoảng 35 MB và hiện tiến trình. Thẻ sau đó sửa `.odt` mới, Lưu giữ định dạng đó."
+      "text": "Lần đầu sử dụng, bộ chuyển đổi tải xuống khoảng 35 MB và hiển thị tiến trình. Tệp `.odt` là bản sao. Thẻ vẫn hiển thị tệp `.docx` của bạn. Mở `.odt` để tiếp tục chỉnh sửa bản sao."
     }
   ],
   "kept": [
@@ -44,7 +44,7 @@
       "text": "Macro trong DOCM không được ghi vào ODT."
     },
     {
-      "text": "Lịch sử hoàn tác và cuộc trò chuyện AI của thẻ kết thúc ở Lưu dưới dạng vì thẻ mở lại trên tệp mới."
+      "text": "Thẻ `.docx` vẫn giữ lịch sử hoàn tác và cuộc trò chuyện với AI. Khi mở tệp `.odt`, tệp này chưa có lịch sử hoàn tác hay cuộc trò chuyện riêng."
     }
   ],
   "sections": [

@@ -19,7 +19,7 @@
     },
     {
       "title": "Choisissez l’emplacement",
-      "text": "Choisissez un dossier et un nom terminé par `.pptx`. L’onglet modifie ensuite le nouveau fichier et les enregistrements suivants conservent PPTX."
+      "text": "Choisissez un dossier et un nom se terminant par `.pptx`. Le PPTX est une copie : l’onglet reste sur votre PPT. Ouvrez le PPTX pour continuer à le modifier."
     }
   ],
   "kept": [

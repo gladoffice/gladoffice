@@ -19,7 +19,7 @@
     },
     {
       "title": "Verder werken in de werkmap",
-      "text": "Het tabblad heropent op de `.xlsx`, zodat opmaak en formules die je vanaf nu toevoegt behouden blijven."
+      "text": "Het `.xlsx`-bestand is een kopie: het `.tsv`-bestand blijft open in het tabblad. Open het `.xlsx`-bestand om opmaak en formules toe te voegen die bij het opslaan behouden blijven."
     }
   ],
   "kept": [

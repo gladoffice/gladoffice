@@ -19,7 +19,7 @@
     },
     {
       "title": "Speicherort wählen",
-      "text": "Beim ersten Mal lädt der Konverter etwa 35 MB herunter und zeigt den Fortschritt. Danach bearbeitet der Tab die `.doc`-Datei; Speichern schreibt weiterhin DOC."
+      "text": "Beim ersten Mal lädt der Konverter etwa 35 MB herunter und zeigt den Fortschritt an. Die `.doc`-Datei ist eine Kopie. Im Tab bleibt Ihre `.docx`-Datei geöffnet."
     }
   ],
   "kept": [

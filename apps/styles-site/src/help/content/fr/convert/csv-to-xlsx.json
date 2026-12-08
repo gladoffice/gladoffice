@@ -19,7 +19,7 @@
     },
     {
       "title": "Enregistrez le classeur",
-      "text": "Choisissez l’emplacement. L’onglet rouvre le nouveau `.xlsx`, qui reçoit les enregistrements suivants."
+      "text": "Choisissez l’emplacement d’enregistrement. Le nouveau fichier `.xlsx` est une copie : l’onglet reste sur le CSV et la commande Enregistrer continue d’écrire dans ce fichier. Ouvrez le `.xlsx` pour poursuivre dans le classeur."
     }
   ],
   "kept": [
@@ -54,7 +54,7 @@
     {
       "h2": "Enregistrer un CSV enrichi",
       "paragraphs": [
-        "Si vous modifiez un `.csv` et appuyez sur Enregistrer, l’application écrit de nouveau un CSV. Si la feuille contient des formules, une mise en forme ou d’autres feuilles, une boîte de dialogue demande d’abord votre choix : **Enregistrer en CSV** ne garde que les valeurs ; **Enregistrer en .xlsx** crée un classeur et le rouvre dans l’onglet.",
+        "Si vous modifiez un fichier `.csv` puis cliquez sur Enregistrer, l’application l’enregistre de nouveau au format CSV. Si la feuille contient des formules ou une mise en forme, ou si le classeur comporte d’autres feuilles, une boîte de dialogue vous demande de choisir : **Enregistrer en CSV** ne conserve que les valeurs, tandis que **Enregistrer en .xlsx** enregistre une copie sous forme de classeur. L’onglet reste sur le CSV.",
         "Si vous voulez toujours du CSV, cochez **Ne plus demander** dans cette boîte de dialogue."
       ]
     }

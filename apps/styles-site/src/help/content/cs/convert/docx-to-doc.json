@@ -19,7 +19,7 @@
     },
     {
       "title": "Vyberte místo uložení",
-      "text": "Poprvé konvertor stáhne asi 35 MB a ukáže průběh. Karta potom upravuje `.doc` a Uložit dál zapisuje DOC."
+      "text": "Při prvním použití konvertor stáhne přibližně 35 MB dat a zobrazí průběh stahování. Soubor `.doc` je kopie. Na kartě zůstane otevřený soubor `.docx`."
     }
   ],
   "kept": [

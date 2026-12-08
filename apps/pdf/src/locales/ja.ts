@@ -225,7 +225,7 @@ export default {
     '「{name}」は、使用可能なメモリでは開けないほど大きいファイルです。他のタブを閉じて、もう一度お試しください。',
   'dialogs.error.unexpected': '完了できませんでした。もう一度お試しください。',
   'dialogs.error.copyNotAllowed':
-    "This PDF's permissions don't allow copying its pages without the owner password.",
+    'このPDFの権限設定では、所有者パスワードがないとページをコピーできません。',
   'dialogs.error.copyDetails': 'GitHubで報告',
   'dialogs.error.copied':
     'エラーの詳細を含むGitHubの課題が新しいタブで開きました。詳細はメール用にもコピーしました。',

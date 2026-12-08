@@ -19,7 +19,7 @@
     },
     {
       "title": "Vyberte místo uložení",
-      "text": "Karta nyní upravuje PPTX; váš `.odp` zůstane beze změny."
+      "text": "Soubor PPTX je kopie. Na kartě zůstane otevřený původní soubor `.odp` beze změn. Chcete-li upravovat kopii, otevřete soubor PPTX."
     }
   ],
   "kept": [

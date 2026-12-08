@@ -19,7 +19,7 @@
     },
     {
       "title": "Scegli dove salvare",
-      "text": "La prima volta il convertitore scarica circa 35 MB e mostra l'avanzamento. La scheda modifica poi il `.doc` e Salva continua a scrivere DOC."
+      "text": "La prima volta il convertitore scarica circa 35 MB e mostra l’avanzamento. Il file `.doc` è una copia: la scheda resta sul tuo `.docx`."
     }
   ],
   "kept": [

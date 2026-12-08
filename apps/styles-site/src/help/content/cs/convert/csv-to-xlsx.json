@@ -19,7 +19,7 @@
     },
     {
       "title": "Uložte sešit",
-      "text": "Vyberte místo uložení. Karta znovu otevře nový `.xlsx` a další ukládání směřuje tam."
+      "text": "Vyberte místo uložení. Nový soubor `.xlsx` je kopie. Na kartě zůstane otevřený soubor CSV a příkaz Uložit bude i nadále ukládat změny do něj. Chcete-li pokračovat v práci v sešitu, otevřete soubor `.xlsx`."
     }
   ],
   "kept": [
@@ -54,7 +54,7 @@
     {
       "h2": "Když ukládáte CSV, které už obsahuje více",
       "paragraphs": [
-        "Pokud upravíte `.csv` a stisknete Uložit, aplikace znovu zapíše CSV. Má-li list vzorce, formátování či další listy, nejprve se zeptá: **Uložit jako CSV** zachová jen hodnoty, **Uložit jako .xlsx** uloží sešit a znovu jej otevře na kartě.",
+        "Když upravíte soubor `.csv` a zvolíte Uložit, aplikace ho opět uloží ve formátu CSV. Pokud sešit obsahuje vzorce, formátování nebo další listy, nejprve se zobrazí dotaz: **Uložit jako CSV** zachová jen hodnoty, zatímco **Uložit jako .xlsx** uloží kopii ve formátu sešitu. Na kartě zůstane otevřený soubor CSV.",
         "Pokud vždy chcete CSV, zaškrtněte v dialogu **Znovu se neptat**."
       ]
     }

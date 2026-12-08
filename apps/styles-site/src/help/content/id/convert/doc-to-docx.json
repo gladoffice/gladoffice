@@ -19,7 +19,7 @@
     },
     {
       "title": "Pilih lokasi penyimpanan",
-      "text": "Tab kini mengedit `.docx` baru."
+      "text": "Berkas `.docx` baru adalah salinan. Tab tetap menampilkan `.doc` Anda. Buka `.docx` untuk melanjutkan pengeditan di sana."
     }
   ],
   "kept": [
@@ -47,7 +47,7 @@
       "text": "Makro tidak dibawa, karena DOCX tidak bisa memuatnya. Simpan sebagai Dokumen Word dengan Makro (.docm) jika memerlukan jenis berkas yang bisa."
     },
     {
-      "text": "Riwayat urungkan berakhir saat Simpan Sebagai, karena tab dibuka ulang pada berkas baru."
+      "text": "Tab `.doc` mempertahankan riwayat urungkan. Saat `.docx` dibuka, riwayatnya masih kosong."
     }
   ],
   "sections": [

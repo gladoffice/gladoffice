@@ -19,7 +19,7 @@
     },
     {
       "title": "Guarda el libro",
-      "text": "Elige dónde guardarlo. La pestaña vuelve a abrirse con el nuevo `.xlsx` y las siguientes veces se guarda allí."
+      "text": "Elige dónde guardarlo. El nuevo archivo `.xlsx` es una copia: la pestaña sigue mostrando el CSV. Si pulsas Guardar, los cambios se escriben en el CSV. Abre el `.xlsx` para continuar en el libro."
     }
   ],
   "kept": [
@@ -54,7 +54,7 @@
     {
       "h2": "Cuando guardas un CSV que ahora contiene más",
       "paragraphs": [
-        "Si editas un `.csv` y pulsas Guardar, la aplicación vuelve a escribir CSV. Si la hoja contiene fórmulas, formato u otras hojas, aparece antes un cuadro: **Guardar como CSV** conserva solo los valores y **Guardar como .xlsx** guarda un libro y vuelve a abrirlo en la pestaña.",
+        "Si editas un `.csv` y pulsas Guardar, la aplicación vuelve a guardarlo en formato CSV. Si la hoja contiene fórmulas o formato, o si hay otras hojas, aparece un cuadro de diálogo para que elijas: **Guardar como CSV** conserva solo los valores y **Guardar como .xlsx** guarda una copia como libro. La pestaña sigue mostrando el CSV.",
         "Si siempre quieres CSV, marca **No volver a preguntar** en ese cuadro."
       ]
     }

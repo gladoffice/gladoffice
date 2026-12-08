@@ -231,7 +231,7 @@ export default {
   'dialogs.error.unexpected':
     'Der Vorgang konnte nicht abgeschlossen werden. Versuchen Sie es erneut.',
   'dialogs.error.copyNotAllowed':
-    "This PDF's permissions don't allow copying its pages without the owner password.",
+    'Die Berechtigungen dieser PDF-Datei erlauben es nicht, ihre Seiten ohne das Eigentümerkennwort zu kopieren.',
   'dialogs.error.copyDetails': 'Auf GitHub melden',
   'dialogs.error.copied':
     'Ein GitHub-Issue mit den Fehlerdetails wurde in einem neuen Tab geöffnet. Die Details wurden außerdem für eine E-Mail kopiert.',

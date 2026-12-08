@@ -19,7 +19,7 @@
     },
     {
       "title": "Elige dónde guardarlo",
-      "text": "La pestaña pasa a editar el PPTX; tu `.odp` queda tal como estaba."
+      "text": "El PPTX es una copia: la pestaña sigue mostrando tu `.odp`, que no ha cambiado. Abre el PPTX para seguir editándolo."
     }
   ],
   "kept": [
