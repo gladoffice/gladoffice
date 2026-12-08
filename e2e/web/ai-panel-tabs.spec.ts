@@ -3,7 +3,13 @@
 // tab until a configuration is usable, then the assistant tab, on Home and in every editor and
 // viewer. Every provider request is answered by a mock.
 import { expect, test, type Page } from '@playwright/test'
-import { passConnectionTest } from './agent-helpers'
+import {
+  lastToolResult,
+  mockMessages,
+  passConnectionTest,
+  textReply,
+  toolReply,
+} from './agent-helpers'
 import { chooseProvider, closeAiDock } from './bar-menu-helpers'
 import { dropFile, editor, fallbackFileApis } from './helpers'
 import { openPdf } from './pdf-helpers'
@@ -22,13 +28,130 @@ const assistantTab = (page: Page) => page.locator('#agent-dock-assistant-tab')
 const composer = (page: Page) => dock(page).getByRole('textbox', { name: 'Your message' })
 
 /** Fills the key tab's form for Anthropic and presses Use these settings. */
-async function useKey(page: Page) {
+async function useKey(page: Page, key = 'fake-gladoffice-test-key', remember = false) {
   const panel = page.locator('#ai-panel')
   await chooseProvider(panel, 'anthropic')
   await panel.locator('#model').fill('test-model')
-  await panel.locator('#key').fill('fake-gladoffice-test-key')
+  await panel.locator('#key').fill(key)
+  if (remember) await panel.locator('#remember').check()
   await panel.getByRole('button', { name: 'Use these settings' }).click()
 }
+
+const REFUSED = 'fake-refused-key'
+/** The connection test passes for every key but REFUSED. */
+async function testKeys(page: Page) {
+  await page.route('https://api.anthropic.com/v1/models/**', (route) => {
+    const refused = route.request().headers()['x-api-key'] === REFUSED
+    return route.fulfill({
+      status: refused ? 401 : 200,
+      headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' },
+      body: JSON.stringify(
+        refused
+          ? { type: 'error', error: { type: 'authentication_error' } }
+          : { id: 'test-model', type: 'model' },
+      ),
+    })
+  })
+}
+
+/** Go to AI assistant on the ready offer. */
+async function goToAssistant(page: Page) {
+  await page
+    .getByRole('dialog', { name: 'The AI assistant is ready' })
+    .getByRole('button', { name: 'Go to AI assistant' })
+    .click()
+  await expect(composer(page)).toBeVisible()
+}
+
+async function send(page: Page, text: string, reply: string) {
+  await composer(page).fill(text)
+  await composer(page).press('Enter')
+  await expect(dock(page).getByRole('log', { name: 'Conversation' })).toContainText(reply)
+}
+
+test('a kept conversation sends nothing after a failed replacement key, then sends with the next passing key', async ({
+  page,
+}) => {
+  await testKeys(page)
+  const keys: string[] = []
+  const requests = await mockMessages(
+    page,
+    [textReply('Reply one.'), textReply('Reply two.')],
+    keys,
+  )
+  await page.goto('/')
+  await aiButton(page).click()
+  await useKey(page)
+  await goToAssistant(page)
+  await send(page, 'First question', 'Reply one.')
+  // a replacement key the provider refuses: the assistant goes off, nothing can be sent
+  await keyTab(page).click()
+  await useKey(page, REFUSED)
+  await expect(page.locator('#ai-panel #settings-status')).toContainText(
+    'stays off until the connection test passes',
+  )
+  await expect(assistantTab(page)).toHaveCount(0)
+  await expect(composer(page)).toHaveCount(0)
+  expect(requests).toHaveLength(1)
+  // a passing key: the kept conversation goes on, with the new key and its history
+  await useKey(page, 'fake-second-key')
+  await goToAssistant(page)
+  await expect(dock(page).getByRole('log', { name: 'Conversation' })).toContainText('Reply one.')
+  await send(page, 'Second question', 'Reply two.')
+  expect(keys).toEqual(['fake-gladoffice-test-key', 'fake-second-key'])
+  expect(requests[1]).toContain('First question')
+  expect(keys).not.toContain(REFUSED)
+})
+
+test('the first request after a reload carries the remembered key', async ({ page }) => {
+  await testKeys(page)
+  const keys: string[] = []
+  await mockMessages(page, [textReply('After the reload.')], keys)
+  await page.goto('/')
+  await aiButton(page).click()
+  await useKey(page, 'fake-remembered-key', true)
+  await goToAssistant(page)
+  await page.reload()
+  await aiButton(page).click()
+  await expect(assistantTab(page)).toHaveAttribute('aria-selected', 'true')
+  await send(page, 'Hello again', 'After the reload.')
+  expect(keys).toEqual(['fake-remembered-key'])
+})
+
+test("a Home run's tab_activate brings Docs forward and the run answers in Home's conversation", async ({
+  page,
+}) => {
+  await testKeys(page)
+  const requests = await mockMessages(page, [
+    toolReply('tabs_list', {}),
+    (body) => {
+      const tabs = lastToolResult(body).tabs as { id: string; kind: string }[]
+      return toolReply('tab_activate', { tabId: tabs.find((tab) => tab.kind === 'docs')!.id })
+    },
+    textReply('Docs is in front.'),
+  ])
+  await page.goto('/')
+  await aiButton(page).click()
+  await useKey(page)
+  await goToAssistant(page)
+  await closeAiDock(page)
+  await page.locator('.create-card.docs').click()
+  await editor(page, 'docs')
+  const docsTab = page.locator('.tab[aria-selected="true"]')
+  const docsTitle = (await docsTab.getAttribute('title'))!
+  await page.getByRole('button', { name: 'GladOffice home' }).click()
+  await aiButton(page).click()
+  await composer(page).fill('Show me my document.')
+  await composer(page).press('Enter')
+  await expect(page.locator('.tab[aria-selected="true"]')).toHaveAttribute('title', docsTitle)
+  await expect.poll(() => requests.length).toBe(3)
+  // the answer stays in the shell conversation: back on Home it is there
+  await page.getByRole('button', { name: 'GladOffice home' }).click()
+  if (!(await dock(page).isVisible())) await aiButton(page).click()
+  await expect(dock(page).getByRole('log', { name: 'Conversation' })).toContainText(
+    'Docs is in front.',
+  )
+})
 
 test('no key: the AI button opens the key tab and there is no assistant tab', async ({ page }) => {
   // the key is refused: the reason shows, and nothing turns on

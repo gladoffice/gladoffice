@@ -4470,7 +4470,9 @@ AI button shows a check once a usable configuration exists`;
 dock on its key tab`; (`e2e/web/ai-panel-tabs.spec.ts`) `no key: the AI button opens the key
 tab and there is no assistant tab`, `a passing key: check marks, the ready modal and the
 assistant tab by default`, `the assistant is there on Home, Docs, Sheets, Design, PDF, Music
-and a viewer`.
+and a viewer`, `a kept conversation sends nothing after a failed replacement key, then sends
+with the next passing key`, `the first request after a reload carries the remembered key`,
+`a Home run's tab_activate brings Docs forward and the run answers in Home's conversation`.
 - **Placement.** On wide screens the dock is a fixed-width column at the inline end of
   the editor area (mirrored in right-to-left languages); the editor keeps the rest of
   the width. At phone width (650px and narrower) it is a bottom sheet over the editor,
