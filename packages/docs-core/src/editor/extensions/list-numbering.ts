@@ -339,6 +339,18 @@ export const AnchorLineExtension = Extension.create({
   },
 })
 
+/**
+ * No text of the paragraph is older than its inserted mark. Accepting the insertion takes the
+ * marks off its text, so an accepted paragraph counts again though the mark keeps its flag.
+ */
+function allInserted(node: PmNode): boolean {
+  let older = false
+  node.descendants((child) => {
+    if (child.isText && !child.marks.some((mark) => mark.type.name === 'ins')) older = true
+  })
+  return !older
+}
+
 export const ListNumberingExtension = Extension.create<object, ListNumberingStorage>({
   name: 'listNumbering',
   addStorage() {
@@ -350,15 +362,20 @@ export const ListNumberingExtension = Extension.create<object, ListNumberingStor
       if (storage.defs.size === 0) return null
       const refs: ListItemRef[] = []
       const nodes: Array<{ pos: number; node: PmNode }> = []
-      const original = revisionDisplayState.mode === 'original'
+      const { mode } = revisionDisplayState
+      const original = mode === 'original'
+      const hides = original ? 'ins' : mode === 'simple' || mode === 'none' ? 'del' : null
       const decos: Decoration[] = []
       doc.descendants((node, pos) => {
+        // a table row or cell the view hides takes no number (styles.css, revision display mode)
+        const kind = (node.attrs.rowRevision ?? node.attrs.cellRevision)?.kind
+        if (kind && kind === hides) return false
         if (node.type.name === 'docListItem') {
           const revision = (node.attrs.blockRevision as { kind?: string } | null)?.kind
           // Original shows the document as if every change were rejected: a deleted or
           // moved-away item is back in the sequence, an inserted or moved-here one is gone
           // (an empty data-marker also keeps the CSS counter fallback off it)
-          if (original && (revision === 'ins' || node.attrs.paraMarkIns)) {
+          if (original && (revision === 'ins' || (node.attrs.paraMarkIns && allInserted(node)))) {
             decos.push(Decoration.node(pos, pos + node.nodeSize, { 'data-marker': '' }))
             return false
           }

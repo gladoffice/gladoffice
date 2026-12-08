@@ -179,6 +179,20 @@ describe('encodings and line endings in Code & Text', () => {
     again.handle.dispose()
   })
 
+  it('an unedited file saved with a chosen encoding keeps it after a reload', async () => {
+    const first = await open(file('cities.txt', gbk()))
+    first.choose('encoding', 'save', 'gb18030')
+    const saved = await first.handle.save()
+    first.handle.dispose()
+    const { handle, editor } = await open(saved, 'ja')
+    editor.dispatch({ changes: { from: 0, insert: '新' } })
+    flushSync()
+    expect([...(await handle.save()).bytes]).toEqual([
+      ...encodeText(`新${chinese}`, 'gb18030', false)!,
+    ])
+    handle.dispose()
+  })
+
   it("a file's own charset parameter is not a save encoding the user chose", async () => {
     const western = 'Café\n'
     const { handle, editor } = await open(

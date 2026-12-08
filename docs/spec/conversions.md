@@ -106,7 +106,8 @@ Save As's own-extension rule) take UTF-8 and UTF-16 with a BOM only.
   reverse table built once per encoding from `TextDecoder` (no encoder library); it
   returns `null` when the text has a character the encoding cannot hold. GB18030 also
   writes its four-byte forms: those of the BMP come into the same table, those above it
-  (emoji) are computed, so every Unicode character fits in it.
+  (emoji) are computed, so every character the browser's GB18030 decoder reads fits in it (a
+  few private-use code points the decoder maps elsewhere do not).
 - Only `TextDecoder` and `TextEncoder`; no tables are shipped.
 
 Code & Text (`apps/code`):

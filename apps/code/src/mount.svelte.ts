@@ -330,8 +330,11 @@ export async function mountEditor(
       if (!options?.background) props.notice = null
       // the text, its encoding and its revision before any await (shell.md, Save state)
       const [source, encoding, captured] = [text, write, rev]
+      const type = (original?.mimeType || mimeTypeForName(name)).replace(SAVE_ENCODING, '')
+      const mimeType =
+        encoding.encoding === 'utf-8' ? type : `${type};x-save-encoding=${encoding.encoding}`
       // Unedited files go back byte for byte, whatever their encoding.
-      if (original && keepsOriginal()) return { ...original, rev: captured }
+      if (original && keepsOriginal()) return { ...original, mimeType, rev: captured }
       const bytes = isUnicodeEncoding(encoding.encoding)
         ? encodeText(source, encoding.encoding, encoding.bom)
         : (await legacyText()).encodeText(source, encoding.encoding, encoding.bom)
@@ -345,13 +348,11 @@ export async function mountEditor(
         throw new Error(props.notice)
       }
       if (!options?.background) written = encoding
-      const type = (original?.mimeType || mimeTypeForName(name)).replace(SAVE_ENCODING, '')
       return {
         id: original?.id ?? untitledId,
         name,
         bytes,
-        mimeType:
-          encoding.encoding === 'utf-8' ? type : `${type};x-save-encoding=${encoding.encoding}`,
+        mimeType,
         lastModified: Date.now(),
         rev: captured,
       }

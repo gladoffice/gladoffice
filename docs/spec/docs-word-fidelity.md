@@ -631,13 +631,14 @@ change were accepted (No Markup likewise; Original as if every change were rejec
 - List numbers follow the view: in Original a list item whose mark is deleted or moved away
   counts again, and one whose mark is inserted or moved here (`paraMarkIns`, or a whole
   inserted paragraph) has no number (`tdf149711`: Item 1, 2, 3, 4 in Original); text moved
-  into an item that was already there keeps its number. A moved text run shows once in every
-  view but All Markup (redline-move).
+  into an item that was already there keeps its number, and so does an item whose insertion
+  was accepted (no inserted text left). A table row or cell the view hides takes no number in
+  any view. A moved text run shows once in every view but All Markup (redline-move).
 - Text boxes draw the view too: in Original a tracked format change (`rPrChange`) shows its
   previous formatting there as in the body (the same approximation: only what the old run
   properties state is restored); switching the view redraws every editor that draws it
-  (`setRevisionDisplay`), a header being edited included. A header shown outside editing
-  keeps the revised formatting (TODO).
+  (`setRevisionDisplay`), a header being edited included. A header shown outside editing and
+  a text box drawn statically (one holding a table) keep the revised formatting (TODO).
 
 Tests:
 
@@ -648,8 +649,8 @@ and show inserted ones as plain text`, `a paragraph whose mark is deleted runs o
 next one in the final views`, `a paragraph with moved text is styled by its runs only, in every
 view` (the visible text in each view)
 - `apps/docs/tests/original-view.test.ts`: `Original view numbers a moved list item where it was
-and drops the moved-to marker`, `Original view restores the previous formatting of a tracked
-format change in a text box`
+and drops the moved-to marker`, `a table row the view hides takes no list number`, `Original
+view restores the previous formatting of a tracked format change in a text box`
 
 ## 11. Table of contents entries
 
