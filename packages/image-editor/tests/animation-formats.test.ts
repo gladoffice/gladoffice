@@ -6,7 +6,13 @@
 // are stand-ins (a VP8L chunk carrying the size and the raw pixels); the container logic is
 // what is tested here, the real pixels in the browser (E2E).
 import { inflateSync, deflateSync } from 'node:zlib'
-import { pngChunk, riffChunk, riffWebp, writeAnimatedWebp, writeApng } from '@gladoffice/platform/animated-image'
+import {
+  pngChunk,
+  riffChunk,
+  riffWebp,
+  writeAnimatedWebp,
+  writeApng,
+} from '@gladoffice/platform/animated-image'
 import { GIFEncoder } from 'gifenc'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { framesGroup, framesOf, setLoop } from '../src/animation/frames'
@@ -15,15 +21,38 @@ import { docFrom, type PictureDoc } from '../src/doc'
 import type { FormatRequest } from '../src/formats/formats.worker'
 import type { SaveOptions } from '../src/formats/save-options'
 import type { Pixels } from '../src/pixels'
+import { pictureFrames } from '../src/index'
 import { at, solid } from './harness'
 
 /** an unfiltered RGBA PNG of `p` */
 function pngOf(p: Pixels): Uint8Array {
-  const header = [0, 0, p.width >> 8, p.width & 255, 0, 0, p.height >> 8, p.height & 255, 8, 6, 0, 0, 0]
+  const header = [
+    0,
+    0,
+    p.width >> 8,
+    p.width & 255,
+    0,
+    0,
+    p.height >> 8,
+    p.height & 255,
+    8,
+    6,
+    0,
+    0,
+    0,
+  ]
   const raw = new Uint8Array((p.width * 4 + 1) * p.height)
-  for (let y = 0; y < p.height; y++) raw.set(p.data.subarray(y * p.width * 4, (y + 1) * p.width * 4), y * (p.width * 4 + 1) + 1)
+  for (let y = 0; y < p.height; y++)
+    raw.set(p.data.subarray(y * p.width * 4, (y + 1) * p.width * 4), y * (p.width * 4 + 1) + 1)
   return new Uint8Array([
-    0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a,
+    0x89,
+    0x50,
+    0x4e,
+    0x47,
+    0x0d,
+    0x0a,
+    0x1a,
+    0x0a,
     ...pngChunk('IHDR', header),
     ...pngChunk('IDAT', new Uint8Array(deflateSync(raw))),
     ...pngChunk('IEND', []),
@@ -45,13 +74,16 @@ function readPngOf(b: Uint8Array): Pixels {
   }
   const raw = new Uint8Array(inflateSync(Buffer.concat(idat)))
   const data = new Uint8ClampedArray(width * height * 4)
-  for (let y = 0; y < height; y++) data.set(raw.subarray(y * (width * 4 + 1) + 1, (y + 1) * (width * 4 + 1)), y * width * 4)
+  for (let y = 0; y < height; y++)
+    data.set(raw.subarray(y * (width * 4 + 1) + 1, (y + 1) * (width * 4 + 1)), y * width * 4)
   return { width, height, data }
 }
 
 /** a stand-in still WebP: a VP8L chunk with the size and the raw pixels */
 const webpOf = (p: Pixels) =>
-  riffWebp([riffChunk('VP8L', [p.width & 255, p.width >> 8, p.height & 255, p.height >> 8, ...p.data])])
+  riffWebp([
+    riffChunk('VP8L', [p.width & 255, p.width >> 8, p.height & 255, p.height >> 8, ...p.data]),
+  ])
 
 function readWebpOf(b: Uint8Array): Pixels {
   // after RIFF, size, WEBP: maybe a VP8X (our reader's), then the VP8L
@@ -68,17 +100,28 @@ function readWebpOf(b: Uint8Array): Pixels {
 
 vi.mock('../src/animation/stills', async (original) => ({
   ...(await original<typeof import('../src/animation/stills')>()),
-  decodeStill: async (bytes: Uint8Array, type: string) => (type === 'image/png' ? readPngOf(bytes) : readWebpOf(bytes)),
+  decodeStill: async (bytes: Uint8Array, type: string) =>
+    type === 'image/png' ? readPngOf(bytes) : readWebpOf(bytes),
   encodeStill: async (p: Pixels, type: string) => (type === 'image/png' ? pngOf(p) : webpOf(p)),
 }))
 
 // the format worker's answers, without a worker
 vi.mock('../src/formats/run', () => ({
   runFormat: async (request: FormatRequest) => {
-    if (request.op === 'decode-gif') return (await import('../src/formats/gif-frames')).gifFrames(request.bytes) ?? { still: true }
+    if (request.op === 'decode-gif')
+      return (await import('../src/formats/gif-frames')).gifFrames(request.bytes) ?? { still: true }
     if (request.op === 'encode-gif-frames') {
       const { encodeGifFrames } = await import('../src/animation/gif-out')
-      return { bytes: encodeGifFrames(request.frames, request.width, request.height, request.plays, request.colors, request.dither) }
+      return {
+        bytes: encodeGifFrames(
+          request.frames,
+          request.width,
+          request.height,
+          request.plays,
+          request.colors,
+          request.dither,
+        ),
+      }
     }
     if (request.op === 'encode-gif') {
       const { encodeGif } = await import('../src/formats/gif')
@@ -96,14 +139,19 @@ const RED = [255, 0, 0, 255]
 const GREEN = [0, 255, 0, 255]
 const BLUE = [0, 0, 255, 255]
 
-const open = async (bytes: Uint8Array, type: string) => docFrom(await decode(new Blob([bytes.slice()], { type })), 'Background')
+const open = async (bytes: Uint8Array, type: string) =>
+  docFrom(await decode(new Blob([bytes.slice()], { type })), 'Background')
 const save = async (doc: PictureDoc, type: SaveType) =>
   new Uint8Array(await (await encodeLayers(doc.layers, doc.width, doc.height, type)).arrayBuffer())
 
 /** the frames' delays, the loop and the colour of each frame at (0, 0) */
 function summary(doc: PictureDoc) {
   const frames = framesOf(doc.layers)
-  return { delays: frames.map((f) => f.delay), loop: framesGroup(doc.layers)?.anim?.loop, colours: frames.map((f) => at(f.pixels, 0, 0)) }
+  return {
+    delays: frames.map((f) => f.delay),
+    loop: framesGroup(doc.layers)?.anim?.loop,
+    colours: frames.map((f) => at(f.pixels, 0, 0)),
+  }
 }
 
 describe('animation formats', () => {
@@ -170,13 +218,55 @@ describe('animation formats', () => {
 
   it('the APNG reader composes offsets, blend and dispose', async () => {
     const { apngFrames } = await import('../src/animation/apng')
-    const fctl = (seq: number, w: number, h: number, x: number, y: number, dispose: number, blend: number) =>
-      pngChunk('fcTL', [0, 0, 0, seq, 0, 0, 0, w, 0, 0, 0, h, 0, 0, 0, x, 0, 0, 0, y, 0, 50, 3, 232, dispose, blend])
+    const fctl = (
+      seq: number,
+      w: number,
+      h: number,
+      x: number,
+      y: number,
+      dispose: number,
+      blend: number,
+    ) =>
+      pngChunk('fcTL', [
+        0,
+        0,
+        0,
+        seq,
+        0,
+        0,
+        0,
+        w,
+        0,
+        0,
+        0,
+        h,
+        0,
+        0,
+        0,
+        x,
+        0,
+        0,
+        0,
+        y,
+        0,
+        50,
+        3,
+        232,
+        dispose,
+        blend,
+      ])
     const idat = (p: Pixels) => readChunk(pngOf(p), 'IDAT')
     const fdat = (seq: number, p: Pixels) => pngChunk('fdAT', [0, 0, 0, seq, ...idat(p)])
     const half = solid(2, 2, [0, 0, 255, 128])
     const file = new Uint8Array([
-      0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a,
+      0x89,
+      0x50,
+      0x4e,
+      0x47,
+      0x0d,
+      0x0a,
+      0x1a,
+      0x0a,
       ...pngChunk('IHDR', [0, 0, 0, 4, 0, 0, 0, 4, 8, 6, 0, 0, 0]),
       ...pngChunk('acTL', [0, 0, 0, 4, 0, 0, 0, 0]),
       // 0: the whole red picture (the default image), kept
@@ -214,7 +304,15 @@ describe('animation formats', () => {
     const { webpFrames } = await import('../src/animation/webp-anim')
     const le24 = (n: number) => [n & 255, (n >> 8) & 255, n >> 16]
     const anmf = (p: Pixels, x: number, y: number, flags: number) =>
-      riffChunk('ANMF', [...le24(x / 2), ...le24(y / 2), ...le24(p.width - 1), ...le24(p.height - 1), ...le24(80), flags, ...riffChunk('VP8L', [p.width, 0, p.height, 0, ...p.data])])
+      riffChunk('ANMF', [
+        ...le24(x / 2),
+        ...le24(y / 2),
+        ...le24(p.width - 1),
+        ...le24(p.height - 1),
+        ...le24(80),
+        flags,
+        ...riffChunk('VP8L', [p.width, 0, p.height, 0, ...p.data]),
+      ])
     const file = riffWebp([
       riffChunk('VP8X', [0x12, 0, 0, 0, ...le24(3), ...le24(3)]),
       riffChunk('ANIM', [0, 0, 0, 0, 5, 0]),
@@ -243,7 +341,12 @@ describe('animation formats', () => {
       'OffscreenCanvas',
       class {
         getContext() {
-          return { drawImage() {}, getImageData: (_x: number, _y: number, w: number, h: number) => ({ data: new Uint8ClampedArray(w * h * 4) }) }
+          return {
+            drawImage() {},
+            getImageData: (_x: number, _y: number, w: number, h: number) => ({
+              data: new Uint8ClampedArray(w * h * 4),
+            }),
+          }
         }
       },
     )
@@ -252,8 +355,13 @@ describe('animation formats', () => {
     const webp = await decode(new Blob([webpOf(solid(2, 2, RED)).slice()], { type: 'image/webp' }))
     expect([webp.type, webp.layers]).toEqual(['image/webp', undefined])
     // a VP8X WebP without the animation flag is still too
-    const flagless = riffWebp([riffChunk('VP8X', [0x10, 0, 0, 0, 1, 0, 0, 1, 0, 0]), riffChunk('VP8L', [2, 0, 2, 0])])
-    expect((await decode(new Blob([flagless.slice()], { type: 'image/webp' }))).layers).toBeUndefined()
+    const flagless = riffWebp([
+      riffChunk('VP8X', [0x10, 0, 0, 0, 1, 0, 0, 1, 0, 0]),
+      riffChunk('VP8L', [2, 0, 2, 0]),
+    ])
+    expect(
+      (await decode(new Blob([flagless.slice()], { type: 'image/webp' }))).layers,
+    ).toBeUndefined()
   })
 
   it('a layer outside the Frames group appears in every frame of the GIF', async () => {
@@ -265,7 +373,12 @@ describe('animation formats', () => {
     ]
     // two frames, each red or green on the left half, transparent on the right
     for (const c of [0, 1])
-      gif.writeFrame(Uint8Array.from({ length: 16 }, (_, i) => (i % 4 < 2 ? c : 2)), 4, 4, { palette, delay: 100, transparent: true, transparentIndex: 2, dispose: 2 })
+      gif.writeFrame(
+        Uint8Array.from({ length: 16 }, (_, i) => (i % 4 < 2 ? c : 2)),
+        4,
+        4,
+        { palette, delay: 100, transparent: true, transparentIndex: 2, dispose: 2 },
+      )
     gif.finish()
     const doc = await open(gif.bytes(), 'image/gif')
     // a white background below the Frames group, shared by both frames
@@ -284,16 +397,60 @@ describe('animation formats', () => {
       [255, 0, 0],
       [0, 255, 0],
     ]
-    for (const [i, delay] of [100, 250].entries()) gif.writeFrame(new Uint8Array(16).fill(i), 4, 4, { palette, delay, repeat: 0 })
+    for (const [i, delay] of [100, 250].entries())
+      gif.writeFrame(new Uint8Array(16).fill(i), 4, 4, { palette, delay, repeat: 0 })
     gif.finish()
     const doc = await open(gif.bytes(), 'image/gif')
     const saved = async (options: SaveOptions) =>
-      open(new Uint8Array(await (await encodeLayers(doc.layers, 4, 4, 'image/gif', options)).arrayBuffer()), 'image/gif')
+      open(
+        new Uint8Array(
+          await (await encodeLayers(doc.layers, 4, 4, 'image/gif', options)).arrayBuffer(),
+        ),
+        'image/gif',
+      )
     // Use original timing (the default) keeps each frame's delay; off, every frame takes the Frame delay
     expect(summary(await saved({ original: true, delay: 300 })).delays).toEqual([100, 250])
     expect(summary(await saved({ original: false, delay: 300 })).delays).toEqual([300, 300])
     // fewer colours still keep two plain colours exact
     expect(summary(await saved({ colors: 16 })).colours).toEqual([RED, GREEN])
+  })
+
+  it("another editor's video export reads an animated picture's whole frames", async () => {
+    const dataUrl = (b: Uint8Array, type: string) =>
+      `data:${type};base64,${Buffer.from(b).toString('base64')}`
+    const apng = writeApng(
+      [
+        { png: pngOf(solid(2, 2, RED)), delay: 80 },
+        { png: pngOf(solid(2, 2, GREEN)), delay: 200 },
+      ],
+      0,
+    )
+    const read = await pictureFrames(dataUrl(apng, 'image/png'))
+    expect(
+      read && {
+        plays: read.plays,
+        delays: read.frames.map((f) => f.delay),
+        colours: read.frames.map((f) => at(f.pixels, 0, 0)),
+      },
+    ).toEqual({
+      plays: 0,
+      delays: [80, 200],
+      colours: [RED, GREEN],
+    })
+    const gif = GIFEncoder()
+    for (const i of [0, 1])
+      gif.writeFrame(new Uint8Array(4).fill(i), 2, 2, {
+        palette: [
+          [0, 0, 255],
+          [255, 0, 0],
+        ],
+        delay: 50,
+        repeat: 1,
+      })
+    gif.finish()
+    expect((await pictureFrames(dataUrl(gif.bytes(), 'image/gif')))?.plays).toBe(2)
+    // a still picture is told by its first bytes, without decoding it (Node could not)
+    expect(await pictureFrames(dataUrl(pngOf(solid(2, 2, RED)), 'image/png'))).toBeNull()
   })
 })
 
@@ -301,7 +458,8 @@ describe('animation formats', () => {
 function readChunk(b: Uint8Array, type: string): Uint8Array {
   for (let at = 8; at + 8 <= b.length;) {
     const n = ((b[at]! << 24) | (b[at + 1]! << 16) | (b[at + 2]! << 8) | b[at + 3]!) >>> 0
-    if (String.fromCharCode(...b.subarray(at + 4, at + 8)) === type) return b.subarray(at + 8, at + 8 + n)
+    if (String.fromCharCode(...b.subarray(at + 4, at + 8)) === type)
+      return b.subarray(at + 8, at + 8 + n)
     at += 12 + n
   }
   throw new Error(type)

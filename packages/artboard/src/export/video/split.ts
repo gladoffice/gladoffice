@@ -264,6 +264,8 @@ export function splitLayers(
   /** false: drawing strokes are captured frame by frame too (tests compare the two) */
   strokes = true,
   reveal: readonly string[] = [],
+  /** the APNG, GIF and animated WebP pictures (animated-picture.ts), played as artwork */
+  animated: ReadonlySet<string> = new Set(),
 ): {
   meta: PageMeta
   units: Unit[][]
@@ -347,9 +349,10 @@ export function splitLayers(
       const start = el.time?.start ?? from
       const model =
         video && ((el.type === 'model3d' && movingModel(el)) || el.type === 'lightfield')
-      // an SVG editor picture plays on its own clock, in a design as in a video
+      // an SVG editor picture or an animated PNG, GIF or WebP plays on its own clock, in a
+      // design as in a video
       const art = artworkOf(el)
-      const artwork = !!art?.animated && art.sampled
+      const artwork = (!!art?.animated && art.sampled) || animated.has(el.id)
       const lives = el.type === 'image' && living.has(el.id)
       const media =
         (el.type === 'media' && el.kind === 'video' && clips.has(el.id)) ||

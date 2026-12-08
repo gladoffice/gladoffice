@@ -894,14 +894,27 @@ false` (draw.ts), so a sprite moved by fractional output pixels or scaled by its
   group with opacity below 1 (at any depth) it stays in its group's layer, as the canvas
   composites the group first and fades it as one picture (split apart, each child would
   carry the opacity and a shape behind the sprite would show through it); that sprite is
-  captured sharp but composited with smoothing. **An animated raster picture (APNG, GIF, animated WebP) plays only on
-  the canvas, the show and the website**: the video export captures it as a still layer,
-  like any picture (whichever frame the browser shows at capture), because the export path
-  plays only video clips, animated SVG editor pictures, 3D clips and Living Photos; reading
-  an APNG's frames and delays would need the image editor's decoder through a host
-  capability (architecture.md, Artboard capabilities). Until then an animated pixel sprite
-  in a video is animated with frames as a pixel SVG asset is (svg-asset-library.md, 15,
-  Frames). Open in TODO.md (coordinator).
+  captured sharp but composited with smoothing. **An animated raster picture (APNG, GIF,
+  animated WebP) plays in the video export** as it does on the canvas, in the show and on
+  the website: a shown picture whose source may hold an animation (a PNG, GIF or WebP data
+  URL, a blob URL, or an address ending in `.png`, `.apng`, `.gif` or `.webp`; never a JPEG
+  or an SVG) is read by the image editor's own decoder through the `imageEditor` capability
+  (`pictureFrames`: the browser's ImageDecoder or the editor's APNG and WebP readers, the
+  GIF reader in its format worker; a still picture is told by its first bytes and not
+  decoded), loaded only when a page has such a picture (`export/video/animated-picture.ts`).
+  An animation is a clip of its own like an animated SVG editor picture (layers.ts,
+  `openArtwork`): its clock starts with its time, else its group's; each frame shows for its
+  delay; it loops forever, or plays its file's number of times and holds its last frame; its
+  frames are drawn in its box (crop, flips, corners, adjustments) without smoothing when it is
+  pixelated. A picture the decoder cannot read stays a still layer. The CLI's page registers
+  no image editor (its script would carry the editor's codecs), so `convert --to mp4` draws
+  such a picture still, as it does an SVG editor picture. Acceptance
+  (`packages/artboard/src/export/video/animated-picture.test.ts`,
+  `packages/image-editor/tests/animation-formats.test.ts`):
+  `an APNG, GIF or animated WebP picture plays in the video export`,
+  `an animated picture shows each frame for its delay and holds the last after its plays`,
+  `a picture the decoder cannot read, or without the image editor, stays still`,
+  `another editor's video export reads an animated picture's whole frames`.
 - **PowerPoint and Word** (`export/pixel-scale.ts`, loaded with the export): Office smooths
   every picture, so a pixel-art picture is written **pre-scaled by a whole factor with
   nearest-neighbour pixels**, every k × k block one source pixel. k is the smallest whole
@@ -922,7 +935,10 @@ false` (draw.ts), so a sprite moved by fractional output pixels or scaled by its
   capture (which draws its pixels sharp as well), always a PNG (an opaque capture of
   another picture may be a JPEG; pixel art keeps its exact colours), so the file never
   shows pixels the page hides. The flag is not written into the Office file: a picture opened
-  again from PowerPoint is a plain picture (approx).
+  again from PowerPoint is a plain picture (approx). The CLI's `convert <file>.glad --to docx`
+  and `--to pptx` run the same exports (conversions.md, Headless exports); acceptance
+  (`packages/cli/tests/pixel-art-export.test.ts`):
+  `a pixelated picture exports to Word pre-scaled by a whole factor`.
 - **Insert from the image library** (libraries.md, 5): a pick the browser marks
   `pixelated` is placed with `pixelated: true` at a whole multiple of its pixel size, as a
   pixel SVG asset is (svg-asset-library.md, 15): 4× its size (a 16 × 24 sprite is 64 × 96)

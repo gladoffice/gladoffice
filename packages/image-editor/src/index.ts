@@ -77,3 +77,8 @@ export async function removePictureBackground(
 ): Promise<{ blob: Blob; transparent: number } | null> {
   return (await import('./agent/cut-out')).removePictureBackground(src)
 }
+
+/** An animated PNG, GIF or WebP's frames for another editor's video export; loaded on use. */
+export async function pictureFrames(src: string) {
+  return (await import('./codec')).pictureFrames(src)
+}
