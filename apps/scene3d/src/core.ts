@@ -66,7 +66,10 @@ export interface SceneDocLike {
   readonly canUndo: boolean
   readonly canRedo: boolean
   readonly dirty: boolean
-  markSaved(): void
+  /** the history step the scene is at now */
+  readonly stepId: number
+  /** that step (by default the current one) is what the file holds */
+  markSaved(step?: number): void
   save(): Promise<Uint8Array>
   /** the three.js object of a node */
   node(id: string): unknown

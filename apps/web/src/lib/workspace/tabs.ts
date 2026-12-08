@@ -109,7 +109,7 @@ export async function closeTab(tab: Tab, options: CloseOptions = {}): Promise<bo
         return
       }
     }
-  } else if (tab.file) {
+  } else if (tab.recoveryFile) {
     // Only this tab's last capture can be discarded; another window may have replaced it.
     tab.closing = true
     try {
@@ -185,20 +185,26 @@ export async function reopenTab(
   saved = false,
   options: CloseOptions & { front?: boolean } = {},
 ): Promise<Tab | undefined> {
-  const file = from ?? tab.file
+  // its own file, else the seed it started from (never a recovery copy: shell.md, Save state)
+  const file = from ?? tab.file ?? tab.seed
   if (!file) return
   const index = workspace.tabs.indexOf(tab)
   const wasActive = await closeTab(tab, options)
   if (wasActive === undefined) return
   const shown = workspace.active
-  // after Discard the tab's file is its last recovery capture; the stored file wins
-  const current = tab.file ?? file
+  // a Save in the close question may have given it a file; the stored copy is the latest
+  const own = from ? undefined : tab.file
   const next = createTab(
     kind,
-    from ?? (await platform.files.get(current.id).catch(() => undefined)) ?? current,
+    own ? ((await platform.files.get(own.id).catch(() => undefined)) ?? own) : file,
     undefined,
     wasActive || (!!options.front && workspace.active === shown),
   )
+  // a seeded tab stays seeded, and unsaved if its document exists in no file
+  if (!from && !own) {
+    next.seedFromFile()
+    if (tab.savedRev < 0) next.dirty = true
+  }
   next.reopenedOnSave = saved
   workspace.tabs.splice(workspace.tabs.indexOf(next), 1)
   workspace.tabs.splice(Math.min(index, workspace.tabs.length), 0, next)
@@ -241,7 +247,7 @@ export async function reopenUnsaved(
 export async function reopenIn(tab: Tab, kind: EditorKind, front = false): Promise<void> {
   // the format is the file's as opened: an editor may keep it as something else (Sheets
   // keeps a CSV as a workbook), and the other editor gets the file as it was opened
-  const opened = tab.source ?? tab.file
+  const opened = tab.source ?? tab.file ?? tab.seed
   const choice = opened && editorChoiceFor(opened.name)
   const keptAs = tab.file && choice && !choice.test(tab.file.name)
   const file = keptAs ? opened : tab.file
@@ -258,7 +264,7 @@ export async function reopenIn(tab: Tab, kind: EditorKind, front = false): Promi
 export function fileMenuState(
   tab: Tab,
 ): Omit<Extract<ShellToEditor, { type: 'file-menu' }>, 'type'> {
-  const opened = tab.source ?? tab.file
+  const opened = tab.source ?? tab.file ?? tab.seed
   const editors = (opened && editorChoiceFor(opened.name)?.editors) || []
   return {
     fromTemplate: hasTemplates(tileKind(tab.kind, tab.docKind)),
@@ -317,7 +323,7 @@ export function openInspectDocument(tab: Tab): void {
 
 /** File › Open with: the tab's document in another editor of its format, remembered. */
 export async function openWith(tab: Tab, kind: EditorKind, front = false): Promise<void> {
-  const opened = tab.source ?? tab.file
+  const opened = tab.source ?? tab.file ?? tab.seed
   const choice = opened && editorChoiceFor(opened.name)
   if (!choice?.editors.includes(kind) || kind === tab.kind) return
   await reopenIn(tab, kind, front)
@@ -445,7 +451,7 @@ export async function duplicateTab(tab: Tab): Promise<Tab | undefined> {
   copy.renamed = true
   copy.dirty = true
   // never saved: its first save asks where and, in another format, makes the file its own
-  copy.saveAsFirst = true
+  copy.seedFromFile()
   copy.fromFile = tab.fromFile
   copy.docKind = tab.docKind
   copy.openedAs = undefined
@@ -472,9 +478,11 @@ export const closeAllTabs = (): Promise<void> => closeTabs([...workspace.tabs])
 
 /** Close a tab that failed to start and open the same file again. */
 export function retryTab(tab: Tab): void {
-  const { file, kind, template, templateLang } = tab
+  const { file, seed, kind, template, templateLang } = tab
   void closeTab(tab).then(() => {
-    if (!findTab(tab.id)) createTab(kind, file, undefined, true, template, tab.blank, templateLang)
+    if (findTab(tab.id)) return
+    const next = createTab(kind, file ?? seed, undefined, true, template, tab.blank, templateLang)
+    if (!file) next.seedFromFile()
   })
 }
 
@@ -488,7 +496,7 @@ export function createTab(
   templateLang?: string,
 ): Tab {
   if (file) {
-    const existing = workspace.tabs.find((tab) => tab.file?.id === file.id)
+    const existing = workspace.tabs.find((tab) => tab.docId === file.id)
     if (existing) {
       if (activateOnCreate) activate(existing.id)
       return existing

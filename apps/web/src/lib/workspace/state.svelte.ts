@@ -69,11 +69,31 @@ export class Tab {
   /** the order tabs were opened in, which the editor panels keep (moveTab) */
   readonly seq = ++tabsOpened
   title = $state('')
-  /** Raw: a proxy could not be posted to an editor frame. */
+  /**
+   * The tab's own file, or none (docs/spec/shell.md, Save state): Save, Open with, rename and
+   * Discard read it. Raw: a proxy could not be posted to an editor frame.
+   */
   file = $state.raw<OfficeFile | undefined>()
   /** the fonts the opened file shows in another face (docs/spec/fonts.md, Font substitution notice) */
   fontReport = $state.raw<FontSubstitution[] | undefined>()
-  dirty = $state(false)
+  get dirty(): boolean {
+    return this.editRev > this.savedRev
+  }
+  /** Only a document that exists in no file yet is marked unsaved this way (and tests clean). */
+  set dirty(value: boolean) {
+    this.savedRev = value ? Math.min(this.savedRev, this.editRev - 1) : this.editRev
+  }
+  /**
+   * the id the document goes by (the session, its lock, a second open of it): its recovery
+   * copy's, which an import's editor may give a new id, else its file's, else its seed's
+   */
+  get docId(): string | undefined {
+    return (this.recoveryFile ?? this.file ?? this.seed)?.id
+  }
+  /** what the editor opens: a restored tab's recovery copy, else the seed, else its own file */
+  get opens(): OfficeFile | undefined {
+    return this.recoveryFile ?? this.seed ?? this.file
+  }
   mounted = $state(false)
   /** The editor shows its own opening progress, which the loading screen must not cover. */
   openingProgress = $state(false)
@@ -124,7 +144,7 @@ export class Tab {
    * gladaudio.md, One save rule): a live save returns them as `infoDropped`.
    */
   infoDropped: string[] | undefined = undefined
-  /** the copy the last save wrote instead of the tab's file: a live save reports it */
+  /** the copy the last save wrote while the tab stayed on its own file: a live save names it */
   savedCopy: { name: string; method?: 'file-system' | 'download' } | undefined = undefined
   /**
    * Set when the editor could not start; the panel offers a retry. `true`: it did not
@@ -145,13 +165,23 @@ export class Tab {
   agentSession = $state<AgentSession | undefined>()
   agentLaunch = $state<AgentLaunchRequest | undefined>()
   agentMount?: WorkspaceAgentMount
-  generation = 0
-  /** the `generation` the last recovery copy holds: the 15 s capture skips a tab still at it */
-  copiedGeneration = -1
+  // docs/spec/shell.md, Save state: unsaved is only `editRev > savedRev`
+  /** the editor's last reported revision (a legacy editor's changes counted here) */
+  editRev = $state(0)
+  /** the revision the tab's own file holds; -1: the document exists in no file yet */
+  savedRev = $state(0)
+  /** the revision the recovery copy holds: the 15 s capture skips a tab still at it */
+  copiedRev = -1
   closed = false
   closing = false
   recovery = new RecoveryQueue()
+  /** the tab's recovery copy: never its own file (`file`) */
   recoveryFile?: OfficeFile
+  /**
+   * A seeded tab's start (a template, a library piece, a duplicate, a newer file, an import
+   * report): it has no own `file`, so its first Save asks where, starting from this one.
+   */
+  seed?: OfficeFile
   frame?: HTMLIFrameElement
   channel?: MessagePort
   autosaveTimer?: number
@@ -238,7 +268,7 @@ export class Tab {
   source?: OfficeFile
   /** Slides: what opening a .pptx found, shown above the editor */
   importSummary = $state<ImportSummary | undefined>()
-  /** the next save asks where, even for an opened file (a rebuilt .pptx) */
+  /** the next save asks where though the tab has its own file (a rename the file cannot follow) */
   saveAsFirst = false
   /**
    * The tab was reopened on the file its editor just wrote, where the user picked it (a
@@ -295,6 +325,13 @@ export class Tab {
 
   send(message: ShellToEditor): void {
     this.channel?.postMessage(message)
+  }
+
+  /** The file it opened becomes its seed: no file of its own, so its first Save asks where. */
+  seedFromFile(): void {
+    if (!this.file) return
+    this.seed = this.file
+    this.file = undefined
   }
 }
 
@@ -392,7 +429,7 @@ export function activate(id: string, updateRoute = true): void {
 /** Same file in several windows (shell.md): the lock code loads with the session's first file. */
 let fileLocks: Promise<(tabs: readonly Tab[]) => void> | undefined
 function lockFiles(): void {
-  if (!fileLocks && !workspace.tabs.some((tab) => tab.file)) return
+  if (!fileLocks && !workspace.tabs.some((tab) => tab.docId)) return
   // a named binding lets the dead-code check (knip) see the export in use
   fileLocks ??= import('./file-lock').then(({ syncFileLocks }) => syncFileLocks)
   void fileLocks.then(
@@ -406,11 +443,11 @@ function saveSession(): Promise<void> {
   lockFiles()
   const session: SavedSession = {
     tabs: workspace.tabs
-      .filter((tab) => tab.file)
+      .filter((tab) => tab.docId)
       .map((tab) => ({
         id: tab.id,
         kind: tab.kind,
-        fileId: tab.file!.id,
+        fileId: tab.docId!,
         title: tab.title,
         dirty: tab.dirty,
         ...(tab.renamed ? { renamed: true } : {}),
@@ -515,11 +552,29 @@ const withCopiesLimit = (text: string): string =>
   install.copiesExpire ? `${text} ${t('safariKeepsCopies')}` : text
 
 /**
+ * A tab restored on its stored file, or seeded when it had none, showing its recovery copy:
+ * that copy is never its own file (docs/spec/shell.md, Save state).
+ */
+function restoredTab(
+  kind: EditorKind,
+  original: OfficeFile | undefined,
+  recovery: OfficeFile | undefined,
+  saved: SessionTab,
+): Tab {
+  const tab = createTab(kind, (original ?? recovery)!, saved, false)
+  if (!original) tab.seedFromFile()
+  // a file of its own, not only a recovery copy (shell.md, Save as type)
+  else tab.named = true
+  if (recovery) restoredFrom(tab, recovery)
+  return tab
+}
+
+/**
  * Recovery copies no restored tab claims, offered once in one notice (docs/spec/shell.md,
  * Recovery): Restore opens them all, Discard removes each one no window rewrote since.
  */
 function offerRecovery(
-  unclaimed: { recovery: OfficeFile; kind: EditorKind; named: boolean }[],
+  unclaimed: { recovery: OfficeFile; kind: EditorKind; original?: OfficeFile }[],
 ): void {
   const [first] = unclaimed
   notify(
@@ -534,17 +589,14 @@ function offerRecovery(
       {
         label: () => t('restore'),
         run: () => {
-          for (const { recovery, kind, named } of unclaimed) {
-            const tab = createTab(kind, recovery, {
+          for (const { recovery, kind, original } of unclaimed)
+            restoredTab(kind, original, recovery, {
               id: crypto.randomUUID(),
               kind,
               fileId: recovery.id,
               title: recovery.name,
               dirty: true,
             })
-            tab.named = named
-            restoredFrom(tab, recovery)
-          }
         },
       },
       {
@@ -585,21 +637,18 @@ export async function restoreSession(startupRoute: string): Promise<void> {
       await platform.files.recall?.(saved.fileId).catch(() => undefined)
       // a document that was never saved is unsaved work only if the session says so
       const dirty = saved.dirty || (!!original && hasRecoveryChanges(original, recovery))
-      const tab = createTab(saved.kind, file, { ...saved, dirty }, false)
-      // a file of its own, not only a recovery copy (shell.md, Save as type)
-      tab.named = !!original
+      const tab = restoredTab(saved.kind, original, recovery, { ...saved, dirty })
       tab.restoredFrom = saved.restoredFrom
-      if (recovery) restoredFrom(tab, recovery)
       if (dirty) recovered += 1
     }
-    const unclaimed: { recovery: OfficeFile; kind: EditorKind; named: boolean }[] = []
+    const unclaimed: Parameters<typeof offerRecovery>[0] = []
     for (const recovery of await platform.autosave.list()) {
-      if (workspace.tabs.some((tab) => tab.file?.id === recovery.id)) continue
+      if (workspace.tabs.some((tab) => tab.docId === recovery.id)) continue
       const original = await platform.files.get(recovery.id)
       await learnGladKind(recovery.bytes)
       const kind = kindForFile(recovery)
       if (!kind || !hasRecoveryChanges(original, recovery)) continue
-      unclaimed.push({ recovery, kind, named: !!original })
+      unclaimed.push({ recovery, kind, ...(original ? { original } : {}) })
     }
     if (unclaimed.length) offerRecovery(unclaimed)
     if (navigationVersion === navigationAtStart)

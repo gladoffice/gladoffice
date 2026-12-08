@@ -435,7 +435,7 @@ it('closing a clean window preserves another window recovery', async () => {
   await workspace.closeTab(tab)
   expect(text(await otherWindow.autosave.get('report'))).toBe('B unsaved changes')
   await reload([{ id: 'other', kind: 'docs', fileId: 'report', dirty: true }])
-  expect(text(workspace.workspace.tabs[0]!.file)).toBe('B unsaved changes')
+  expect(text(workspace.workspace.tabs[0]!.opens)).toBe('B unsaved changes')
   expect(workspace.workspace.tabs[0]!.dirty).toBe(true)
 })
 
@@ -526,7 +526,9 @@ it('a recovery copy accepted when its file opens keeps that file as the tab’s 
   await loadShell()
   await platform.autosave.put(officeFile('report', 'Report.docx', 'recovered work'))
   const tab = (await workspace.openFile((await platform.files.get('report'))!))!
-  expect(text(tab.file)).toBe('recovered work')
+  // the editor shows the copy; the file stays the tab's own (shell.md, Save state)
+  expect(text(tab.file)).toBe('v0')
+  expect(text(tab.recoveryFile)).toBe('recovered work')
   expect(tab.dirty).toBe(true)
   expect(tab.named).toBe(true)
 })
@@ -889,7 +891,8 @@ it('an unsaved new document comes back after a crash', async () => {
   await workspace.restoreSession('home')
   const restored = workspace.workspace.tabs[0]!
   expect(restored.kind).toBe('code')
-  expect(text(restored.file)).toBe('first line\nsecond line')
+  expect(text(restored.opens)).toBe('first line\nsecond line')
+  expect(restored.file).toBeUndefined()
   expect(restored.dirty).toBe(true)
 })
 

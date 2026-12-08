@@ -142,7 +142,7 @@ export async function openLibraryPiece(
   const make = (show = true) => {
     const tab = createTab('music', libraryPieceFile(piece.name, piece.text), undefined, false)
     // as a template: the first save asks where
-    tab.saveAsFirst = true
+    tab.seedFromFile()
     // unshown when it takes an empty score's place and history entry (libraries.md, 3)
     if (show) activate(tab.id)
     return tab

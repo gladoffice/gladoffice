@@ -2766,9 +2766,24 @@ never shows a download bar`.
 
     Exports follow the same rule without the plain-text exception (below).
 
-  - **Save state** (design, 2026-12-07, for the owner's approval; TODO.md: Shell save state
-    machine). One small model replaces the flags (`dirty`, `generation`, `saveAsFirst` read as
-    "never had a file", `reopenedOnSave`, the recovery file in `tab.file`):
+  - **Save state** (owner-approved design, 2026-12-07; TODO.md: Shell save state machine).
+    One small model replaces the flags (`dirty`, `generation`, `saveAsFirst` read as "never had
+    a file", `reopenedOnSave`, the recovery file in `tab.file`). Until every editor reports
+    `onEdit`, a legacy `onDirty(true)` counts as one revision and a legacy capture holds the
+    revision reported before it was asked; `saveAsFirst` remains for a file the tab keeps as `own` but
+    must not save over unasked (a rename the file cannot follow, an import report, a newer file). The model follows, after its two exceptions to "another
+    format is a copy" (kept from the earlier rules, coordinator decision 2026-12-07); a loss
+    warning's choice of another format (`saveAsFormat`) is judged by the same rules once the
+    capture answers:
+    - **Exception: the editor's own project** (`SaveFormat.project`, Audio's project) is an own target from
+      any format (Save as type, below; owner decision, 2026-12-02). Reason: the project holds the
+      whole document (every track, label and setting), so it loses nothing; leaving the tab on
+      the WAV it opened would make the next Save flatten the work the user just kept.
+    - **Exception: a change of form only** (a package's ZIP file and its folder) is a copy in a git folder
+      and otherwise an own target that editors other than Image, Audio and Music reopen on.
+      Reason: both forms hold the same document in the same format, so nothing is lost and the
+      tab follows the form the user chose; in a git folder the tracked form is the one versions
+      are made of, so the other form is a copy that makes no version (git-folder.md, Opening).
     - **Revisions.** The editor numbers its document: `rev` starts at 0 and grows by one on every
       change the user or an agent makes, an undo and a redo included, never back. It reports
       `onEdit(rev)` (replacing `onDirty`; a clean report no longer exists). The tab keeps
@@ -2793,9 +2808,12 @@ never shows a download bar`.
       `savedRev = max(savedRev, capture.rev)`, and the editor gets `saved({ rev, captureId })`
       to mark exactly that step of its history saved. Recovery captures wait in `choosing` and
       `writing`; a recovery copy is removed only if `copiedRev <= savedRev`.
-    - **Seeded tabs** (a template, a library piece, a duplicate, a newer file, an import report)
-      have `own` none plus `seed` (the file they started from, for the dialog's folder and name),
-      so their first Save asks where and is an adopt; a rename never changes this.
+    - **Seeded tabs** (a template, a library piece, a duplicate, a version preview, a linked
+      picture whose host closed) have `own` none plus `seed` (the file they started from, for the
+      dialog's folder and name and the Save as type preselection), so their first Save asks where
+      and is an adopt; a rename never changes this. An import report and a newer file keep their
+      file as `own` with `saveAsFirst` instead, because features that act on the document's file
+      (Inspect document, versions and Restore, Remove from list) must work for these tabs.
     - **Linked tabs**: a host that closes during `writing` fails the save (`idle`, `savedRev`
       unchanged); the editor's Save stays enabled while the tab is unsaved.
 
@@ -2809,7 +2827,9 @@ never shows a download bar`.
 while a save writes keeps the tab unsaved`, `a save marks saved only the revision its capture
 holds`, `a late answer to a capture the shell gave up on is dropped`, `the target own, copy or
 adopt is decided before the editor is asked`, `a recovery copy never becomes the file a Save
-As or Open with reads`, `a seeded tab's first Save asks where and adopts the file`, `a rename
+As or Open with reads`, `a seeded tab's first Save asks where and adopts the file`,
+    `Inspect document › Remove on an imported PowerPoint removes the notes`, `the first save of an
+imported file keeps the version it overwrites`, `Remove from list keeps an open deck's versions`, `a rename
 the file cannot follow never makes a media Save As adopt a flattened copy`, `a Save As written
 to disk whose storage failed never sends the next Save to the other file`, `a linked tab whose
 host closes while it encodes neither waits forever nor clears its own dirty flag`, `the capture
@@ -2834,14 +2854,14 @@ after that save completes`, `a capture reads the committed document before it aw
   A Save As in another format never reopens the tab (owner decision, 2026-12-05): it always
   writes a copy, under its own new id, and the tab keeps its own file, name, format, unsaved
   state and undo history, unless the tab has no file of its own yet (never saved, or seeded
-  with a file it never saved: `saveAsFirst`). Such a tab takes the written file as its own:
+  with a file it never saved; Saving › Save state: copy or adopt). Such a tab takes the written file as its own:
   Image, Audio and Music without reopening, every other editor (which writes one format per
   document) reopened on it in the same place. A package's other form (its ZIP file or its
   folder, gladdoc.md › Folder form) is not another format: outside a git folder it still
   reopens the tab on the written form. An AI's Save As that writes a copy answers with the
   copy's name and method, not the tab's (`the shell control saves in the chosen format without
 the type dialog`, `apps/web/tests/control-host.test.ts`). Acceptance: `a cross-format Save As writes a
-copy and the tab keeps its own file`, `a never-saved document's cross-format Save As reopens
+copy and the tab stays on its own file`, `a never-saved document's cross-format Save As reopens
 the tab on the saved file` (`apps/web/tests/workspace-save-as.test.ts`).
   Save As then first shows a dialog with a "Save as type" list, preselected on the
   current format: the format the open file's bytes are (a GladOffice package's stored
@@ -2921,7 +2941,8 @@ workbook`. **A lossy Save As writes a copy** (owner decision, 2026-11-13): one r
   `a Code & Text lossy conversion writes a copy and the tab keeps its file`
   (`apps/web/tests/workspace-save-as.test.ts`). In the other editors a tab with no file of its
   own yet is reopened on the file a save in another format wrote, in the same place
-  (docs/spec/docs-format-entry.md). The reopened tab edits the file its editor just
+  (docs/spec/docs-format-entry.md); an edit made while it was written keeps the tab as it was,
+  unsaved, instead. The reopened tab edits the file its editor just
   wrote, where the user picked it: its next Save writes there without asking, also in
   Slides, whose import report otherwise makes an opened file's first save ask where
   (PowerPoint files, below). Acceptance: `a tab reopened after a cross-format Save As

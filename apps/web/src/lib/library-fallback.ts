@@ -33,8 +33,7 @@ export function openLate(open: (show: boolean) => void): void {
 
 /** A new tab, unsaved, whose first save asks where (as a library item's New file). */
 function newDocument(kind: 'image' | 'svg' | 'audio', file: OfficeFile, show: boolean): void {
-  const tab = createTab(kind, { ...file, id: crypto.randomUUID() }, undefined, show)
-  tab.saveAsFirst = true
+  createTab(kind, { ...file, id: crypto.randomUUID() }, undefined, show).seedFromFile()
 }
 
 /**

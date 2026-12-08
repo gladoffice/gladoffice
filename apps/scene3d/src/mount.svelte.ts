@@ -6,7 +6,13 @@
  * saves as GLB beside the original, as Audio does for formats it does not write.
  */
 import { mount, unmount } from 'svelte'
-import type { EditorContext, EditorHandle, OfficeFile, SaveFormat } from '@gladoffice/platform'
+import type {
+  EditorCapture,
+  EditorContext,
+  EditorHandle,
+  OfficeFile,
+  SaveFormat,
+} from '@gladoffice/platform'
 import { agentRender, editorAgent, ownLibrary } from './agent'
 import { SceneController } from './controller.svelte'
 import { agentRecipes, createDoc, exportModel, openDoc, type SceneDocLike } from './core'
@@ -88,16 +94,18 @@ export async function mountEditor(
   const report = () => {
     props.canUndo = doc.canUndo
     props.canRedo = doc.canRedo
-    const unsaved = doc.dirty || converted
-    if (unsaved !== props.unsaved) context.onDirty(unsaved)
-    props.unsaved = unsaved
+    props.unsaved = doc.dirty || converted
   }
-  // a change made while the scene is already unsaved is told too (`report` tells only the
-  // turns), so the shell knows a Save already writing does not hold it (shell.md, Saving);
-  // heard before the controller's `report`, while `props.unsaved` is still the state before
+  // the scene's revision for the shell: one more on every change, an undo and a redo included
+  // (docs/spec/shell.md, Save state); a converted file is a change from the file opened
+  let rev = converted ? 1 : 0
+  const tell = () => (context.onEdit ? context.onEdit(rev) : context.onDirty(true))
   const stopTelling = doc.onChange(() => {
-    if (props.unsaved && (doc.dirty || converted)) context.onDirty(true)
+    rev += 1
+    tell()
   })
+  // the last Save capture: its revision and the history step it holds
+  let captured: { rev: number; step: number } | undefined
   const controller = new SceneController(doc, report)
   controller.strings = strings
   controller.lang = context.lang
@@ -106,7 +114,7 @@ export async function mountEditor(
   props.controller = controller
   const app = mount(Scene3dEditor, { target: container, props })
   context.onTitle(name)
-  if (converted) context.onDirty(true)
+  if (converted) tell()
 
   let disposed = false
   // The agent surface, only for a shell-minted mount session (scene3d.md, AI and outside
@@ -150,22 +158,28 @@ export async function mountEditor(
     file(await exportModel(doc, as.id as 'obj' | 'stl'), as, `${base(name)}.${as.extensions[0]}`)
 
   return {
-    async save(options) {
-      await controller.idle()
-      const chosen = FORMATS.find((f) => f.id === options?.format)
-      // an export is written under its own name; the scene's file and name stay
-      if (chosen?.export) return exported(chosen)
-      if (chosen && !name.toLowerCase().endsWith('.glb')) name = `${base(name)}.glb`
-      if (original && !doc.dirty && !converted && !chosen) return original
-      return file(await doc.save(), GLB, name)
-    },
+    // the scene, its revision and its step as the queued edits leave it; an edit asked while
+    // it is written waits (docs/spec/shell.md, Save state)
+    save: (options) =>
+      controller.alone(async (): Promise<EditorCapture> => {
+        const now = { rev, step: doc.stepId }
+        const chosen = FORMATS.find((f) => f.id === options?.format)
+        // an export is written under its own name; the scene's file and name stay
+        if (chosen?.export) return { ...(await exported(chosen)), rev: now.rev }
+        if (chosen && !name.toLowerCase().endsWith('.glb')) name = `${base(name)}.glb`
+        if (!options?.background) captured = now
+        if (original && !doc.dirty && !converted && !chosen) return { ...original, rev: now.rev }
+        return { ...file(await doc.save(), GLB, name), rev: now.rev }
+      }),
     saveFormats: () => FORMATS,
-    saved(saved: OfficeFile) {
+    saved(saved: OfficeFile, savedRev?: number) {
       original = saved
       name = saved.name
       converted = false
       controller.title = base(name)
-      doc.markSaved()
+      // exactly the step the written capture holds; a host without revisions: the current one
+      if (savedRev === undefined) doc.markSaved()
+      else if (captured?.rev === savedRev) doc.markSaved(captured.step)
       report()
       context.onTitle(name)
     },

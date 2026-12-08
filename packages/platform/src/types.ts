@@ -84,6 +84,13 @@ export interface EditorContext {
    * its own language. Without it, the template opens in `lang` when it has that.
    */
   templateLang?: string
+  /**
+   * The document changed: `rev` is its revision, 0 as opened, one more for every change the
+   * user or an agent makes, an undo and a redo included, never back (docs/spec/shell.md,
+   * Save state). An editor that reports revisions answers every capture with its `rev`.
+   */
+  onEdit?(rev: number): void
+  /** Legacy, until every editor reports `onEdit`: a change; a clean report is ignored. */
   onDirty(dirty: boolean): void
   /**
    * The document's name. `named`: it has just taken a real name, as an untitled design does
@@ -317,6 +324,11 @@ export interface EditorSaveOptions {
 
 /** What `EditorHandle.save` returns: the captured file, and what to tell the user about it. */
 export interface EditorCapture extends OfficeFile {
+  /**
+   * The revision these bytes hold, read with the committed document in one synchronous step
+   * before the editor awaits anything (docs/spec/shell.md, Save state); editors on `onEdit`.
+   */
+  rev?: number
   /** An editor's loss dialog chose this advertised Save As format before capture. */
   saveAsFormat?: string
   /**
@@ -465,8 +477,11 @@ export interface EditorHandle {
    * docs/spec/document-info.md, Editors). Docs, Sheets and Slides.
    */
   documentProperties?(): void
-  /** The shell wrote the file, perhaps under a new name (Save As). */
-  saved?(file: OfficeFile): void
+  /**
+   * The shell wrote the file, perhaps under a new name (Save As); `rev`, the revision its
+   * capture held, is the step of the history now saved (docs/spec/shell.md, Save state).
+   */
+  saved?(file: OfficeFile, rev?: number): void
   /**
    * The extensions the editor's own compare takes (Docs' Compare, PDF's Compare): Version
    * history offers Compare for a version of one of these (docs/spec/version-history.md).

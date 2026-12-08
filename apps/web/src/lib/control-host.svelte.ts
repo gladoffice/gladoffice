@@ -106,7 +106,7 @@ function createWorkspaceControlHost(): WorkspaceControlHost {
         kind: tab.kind,
         title: tab.title,
         dirty: tab.dirty,
-        named: tab.named && !!tab.file && !tab.saveAsFirst,
+        named: tab.named && !!tab.file,
         ready: tab.mounted,
         ai: tab.agentMount?.available === true,
         saveFormats: tab.saveFormats?.map((format) => format.id) ?? [],
@@ -213,7 +213,7 @@ function createWorkspaceControlHost(): WorkspaceControlHost {
         show,
       )
       // as a template: the first save asks where
-      tab.saveAsFirst = true
+      tab.seedFromFile()
       return tab.id
     },
     async templates(query, limit) {
@@ -296,19 +296,19 @@ function createWorkspaceControlHost(): WorkspaceControlHost {
       })
       // the Info fields the sound file could not hold, named (One save rule)
       const dropped = tab.infoDropped?.length ? { infoDropped: tab.infoDropped } : {}
-      // a Save As that wrote a copy names the copy, not the tab's own file (shell.md, Save as type)
-      const method = tab.savedCopy ? tab.savedCopy.method : tab.saveMethod
+      // a copy is named itself; the tab stays on its own file
+      const written = tab.savedCopy ?? { name: tab.title, method: tab.saveMethod }
       return saved
         ? {
             saved,
-            name: tab.savedCopy?.name ?? tab.title,
-            ...(method ? { method } : {}),
+            name: written.name,
+            ...(written.method ? { method: written.method } : {}),
             ...dropped,
           }
         : { saved }
     },
     capture: (tabId, format) => captureTab(tabOf(tabId), format, true),
-    revision: (tabId) => tabOf(tabId).generation,
+    revision: (tabId) => tabOf(tabId).editRev,
     async outsideEditsSeen() {
       if (!platform.gitFolder) return undefined
       return (await import('../git-folder/shell')).outsideEditsSeen()

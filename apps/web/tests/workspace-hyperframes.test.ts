@@ -90,9 +90,9 @@ function expectNewVideo(
   bytes: Uint8Array,
   mimeType: string,
 ) {
-  expect(tab).toMatchObject({ kind: 'design', docKind: 'video', named: false, saveAsFirst: true })
-  expect(tab!.file).toMatchObject({ name, mimeType })
-  expect([...tab!.file!.bytes]).toEqual([...bytes])
+  expect(tab).toMatchObject({ kind: 'design', docKind: 'video', named: false, file: undefined })
+  expect(tab!.seed).toMatchObject({ name, mimeType })
+  expect([...tab!.seed!.bytes]).toEqual([...bytes])
 }
 
 it('an html file with a composition root opens as a video document', async () => {

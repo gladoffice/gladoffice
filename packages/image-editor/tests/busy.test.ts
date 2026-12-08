@@ -1812,17 +1812,21 @@ it('requesting Save As again cancels the first options and opens the second', as
   expect(decodeTga((await handle.save()).bytes).width).toBe(40)
 })
 
-it('an edit made while a save writes keeps the tab unsaved', async () => {
-  // the shell hears every edit, also one made while the picture is already unsaved
+it('an edit made while a save writes is in the next save, after that save completes', async () => {
+  // every move of the history is a revision the shell hears (docs/spec/shell.md, Save state)
   const onDirty = vi.fn()
   const { handle, canvas } = await openTab(undefined, onDirty)
   clickPixel(canvas, 3, 5)
   await nextPaint()
-  await handle.save()
+  const writing = await handle.save()
   onDirty.mockClear()
   clickPixel(canvas, 30, 5)
   await nextPaint()
   expect(onDirty).toHaveBeenCalledWith(true)
+  handle.saved!(writing, writing.rev)
+  const next = await handle.save()
+  expect(next.rev).toBeGreaterThan(writing.rev!)
+  expect(next.bytes).not.toBe(writing.bytes)
 })
 
 it('an edit undone before Save gives the opened bytes back unencoded', async () => {

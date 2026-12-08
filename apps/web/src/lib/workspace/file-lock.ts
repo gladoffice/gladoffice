@@ -60,7 +60,7 @@ export function syncFileLocks(tabs: readonly Tab[]): void {
   if (!locks) return
   const wanted = new Map<string, Tab>()
   for (const tab of tabs) {
-    const id = tab.file?.id
+    const id = tab.docId
     // a viewer never writes its file (docs/spec/viewers.md)
     if (id && !tab.closed && !isViewer(tab.kind) && !wanted.has(id)) wanted.set(id, tab)
   }
@@ -86,7 +86,7 @@ export function syncFileLocks(tabs: readonly Tab[]): void {
 /** Edit here: take the file's lock from the window that holds it, without waiting. */
 export function takeOver(tab: Tab): void {
   const locks = lockManager()
-  const id = tab.file?.id
+  const id = tab.docId
   const claim = id ? claims.get(id) : undefined
   if (locks && id && claim?.tab === tab) ask(locks, id, claim, true)
 }

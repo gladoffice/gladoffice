@@ -13,7 +13,7 @@ vi.mock('../src/lib/workspace/state.svelte', () => ({
 }))
 vi.mock('../src/lib/workspace/tabs', () => ({
   createTab: vi.fn((kind: string, _file: unknown, _saved: unknown, shown = true) => {
-    const tab = { kind, shown }
+    const tab = { kind, shown, seeded: false, seedFromFile: () => void (tab.seeded = true) }
     state.tabs.push(tab)
     return tab
   }),
@@ -101,5 +101,5 @@ it('an item refused while a library is open opens in the background, the library
   history.replaceState(null, '', '#/image-lib')
   openLibraryItem(picture, true)
   expect(shown()).toBe(true)
-  expect(state.tabs.every((tab) => (tab as { saveAsFirst?: boolean }).saveAsFirst)).toBe(true)
+  expect(state.tabs.every((tab) => (tab as { seeded?: boolean }).seeded)).toBe(true)
 })

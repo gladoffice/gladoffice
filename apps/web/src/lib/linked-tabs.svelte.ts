@@ -15,8 +15,10 @@ import { messageForError } from './error-message'
 import { notify } from './notices.svelte'
 import {
   autosave,
+  captureRev,
   createTab,
   findTab,
+  markSaved,
   removeOwnRecovery,
   saveTab,
   savedMessage,
@@ -77,7 +79,6 @@ export async function saveLinked(tab: Tab): Promise<boolean> {
     await tab.recovery.pause()
     // the tab's busy ring paints before the editor starts its capture
     await nextPaint()
-    const generation = tab.generation
     const {
       notices: _notices,
       saveAsFormat: _format,
@@ -85,6 +86,8 @@ export async function saveLinked(tab: Tab): Promise<boolean> {
     } = (await serialize(tab)) as EditorCapture
     const requestId = crypto.randomUUID()
     const answer = await new Promise<Outcome>((resolve) => {
+      // a host that closed while the tab encoded answers nothing: gone at once
+      if (host.closed) return resolve({ type: 'linked-saved', requestId, outcome: 'gone' })
       pending.set(requestId, { hostId: host.id, resolve })
       host.send({ type: 'linked-save', requestId, linkId: link.linkId, file })
     })
@@ -97,10 +100,8 @@ export async function saveLinked(tab: Tab): Promise<boolean> {
       return false
     }
     if (answer.outcome === 'failed') throw new Error(answer.message || t('editorNotReady'))
-    if (tab.generation === generation) {
-      tab.dirty = false
-      await removeOwnRecovery(tab)
-    }
+    markSaved(tab, captureRev(file))
+    await removeOwnRecovery(tab)
     tab.send(savedMessage(file, file, !tab.dirty))
     notify(() => t(notices.updated), false, {
       label: () => t('linkedUndo'),
@@ -130,7 +131,7 @@ export function hostClosed(host: Tab): void {
     tab.link = undefined
     tab.dirty = true
     // Save asks where: its file exists nowhere yet
-    tab.saveAsFirst = true
+    tab.seedFromFile()
   }
   const name = host.title
   if (linked.length) notify(() => t('linkedHostClosed', { document: name }))

@@ -136,24 +136,22 @@ class DocumentState {
   #undoStack = $state.raw<HistoryEntry[]>([])
   #redoStack = $state.raw<HistoryEntry[]>([])
   #revisionSequence = 0
-  #reportedDirty = false
-  /** Told whenever the dirty flag flips, and on every change that leaves it unsaved. */
-  onDirty: ((dirty: boolean) => void) | null = null
+  /**
+   * The document's revision for the shell: one more on every change, an undo and a redo
+   * included, never back (docs/spec/shell.md, Save state).
+   */
+  edits = 0
+  /** Told every change with the new `edits`. */
+  onEdit: ((edits: number) => void) | null = null
 
   constructor(editor: Editor, project?: Project) {
     this.#editor = editor
     if (project) this.project = project
   }
 
-  /**
-   * `changed`: a document change, told whenever it leaves the drawing unsaved, also when it
-   * already was, so the shell knows a Save already writing does not hold it (shell.md, Saving)
-   */
-  #notify(changed = true): void {
-    const dirty = this.isDirty()
-    if (dirty === this.#reportedDirty && !(changed && dirty)) return
-    this.#reportedDirty = dirty
-    this.onDirty?.(dirty)
+  #changed(): void {
+    this.edits += 1
+    this.onEdit?.(this.edits)
   }
 
   execute(command: Command): void {
@@ -203,7 +201,7 @@ class DocumentState {
     this.commandRevision += 1
     this.historyRevision = revision
     if (effectiveCommand.bonePreview) this.#editor.previewBones(effectiveCommand.bonePreview)
-    this.#notify()
+    this.#changed()
   }
 
   undo(): void {
@@ -213,7 +211,7 @@ class DocumentState {
     this.#redoStack = [...this.#redoStack, entry]
     this.project = entry.undoProject
     this.historyRevision = entry.previousRevision
-    this.#notify()
+    this.#changed()
   }
 
   redo(): void {
@@ -223,7 +221,7 @@ class DocumentState {
     this.#undoStack = [...this.#undoStack, entry]
     this.project = entry.after
     this.historyRevision = entry.revision
-    this.#notify()
+    this.#changed()
   }
 
   canUndo(): boolean {
@@ -241,7 +239,6 @@ class DocumentState {
   /** The given revision (by default the current one) is what is on disk now. */
   markSaved(revision = this.historyRevision): void {
     this.savedRevision = revision
-    this.#notify(false)
   }
 
   replaceProject(project: Project, resetHistory: boolean): void {
@@ -254,8 +251,7 @@ class DocumentState {
       this.#undoStack = []
       this.#redoStack = []
       this.savedRevision = revision
-    }
-    this.#notify()
+    } else this.#changed()
   }
 }
 
