@@ -14,6 +14,8 @@ import { shortcutList as artboardList } from '@gladoffice/artboard/shortcut-list
 import { shortcutList as imageList } from '@gladoffice/image-editor/shortcut-list'
 import { shortcutList as svgList } from '@gladoffice/svg/shortcut-list'
 import { shortcutList as musicList } from '@gladoffice/music/shortcut-list'
+import { shortcutList as textList } from '@gladoffice/code/shortcut-list'
+import { shortcutList as audioList } from '@gladoffice/audio/shortcut-list'
 import { makeContent, pagesOf } from '../src/help/lib/content'
 import { CONTENT } from '../src/help/lib/content-files'
 import { NOT_GUIDE_IDS, pathOf } from '../src/help/lib/links'
@@ -146,12 +148,10 @@ describe('keyboard pages', () => {
             readFileSync(join(REPO, root, 'src', f), 'utf8').includes('<ShortcutsButton'),
         ),
     )
-    // Code & Text and Audio have the button but no Help page yet (help-site.md; owner decision
-    // pending, 2026-12-08)
-    const noPage = ['apps/code', 'apps/audio']
-    for (const root of noPage) expect(withButton).toContain(root)
-    expect(withButton.filter((root) => !noPage.includes(root)).sort()).toEqual(
+    expect(withButton.sort()).toEqual(
       [
+        'apps/audio',
+        'apps/code',
         'apps/docs',
         'apps/music',
         'apps/pdf',
@@ -172,7 +172,9 @@ describe('keyboard pages', () => {
       'movie',
       'image',
       'svg',
+      'text',
       'music',
+      'audio',
     ])
   })
 
@@ -183,8 +185,16 @@ describe('keyboard pages', () => {
     expect(rowsOf(await pdfList('en')).length).toBeGreaterThan(20)
     for (const kind of ['deck', 'design', 'site', 'video'])
       expect(rowsOf(await artboardList('en', kind)).length, kind).toBeGreaterThan(40)
-    for (const list of [imageList, svgList, musicList])
+    for (const list of [imageList, svgList, musicList, textList, audioList])
       expect(rowsOf(await list('en')).every((r) => r.label && r.keys.length)).toBe(true)
+    // one group each, every row of the dialog's two columns (shortcut-rows.ts)
+    expect(await textList('en')).toHaveLength(1)
+    expect(rowsOf(await textList('en')).map((r) => r.id)).toContain('regions')
+    expect(rowsOf(await audioList('en')).map((r) => r.id)).toEqual(
+      expect.arrayContaining(['playPause', 'redo', 'regions']),
+    )
+    // Code & Text's row names have no English in its dictionary at run time (shortcut-rows.ts)
+    expect(rowsOf(await textList('en')).find((r) => r.id === 'findNext')!.label).toBe('Find next')
     // the two systems joined: a row only one system has keeps an empty column, never a gap
     const win: ListGroup[] = [
       {
@@ -238,6 +248,9 @@ describe('keyboard pages', () => {
     expect(rowsOf(await docsList('de')).find((r) => r.id === 'save-as')!.keys[0]).toContain(
       'Umschalt',
     )
+    // the key-table lists of Code & Text and Audio too
+    expect(rowsOf(await textList('de')).find((r) => r.id === 'find')!.label).toBe('Suchen')
+    expect(rowsOf(await audioList('de')).find((r) => r.id === 'cut')!.label).toBe('Ausschneiden')
   })
 
   it('the Document shortcuts page marks the AI commands as needing AI set up', async () => {

@@ -10,7 +10,8 @@
     "./agent/surface": "./src/agent/surface.ts",
     "./decode": "./src/decode.ts",
     "./sound-library": "./src/sound-library/SoundBrowser.svelte",
-    "./sound-file": "./src/sound-library/sound-file.ts"
+    "./sound-file": "./src/sound-library/sound-file.ts",
+    "./shortcut-list": "./src/shortcut-list.ts"
   },
   "scripts": {
     "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",

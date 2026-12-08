@@ -61,7 +61,7 @@
       "h2": "Keys every app shares",
       "list": [
         {
-          "text": "The editors with a shortcuts list (Document, Spreadsheet, Presentation, PDF, Design, Website & App, Video, Image, SVG Vector and Music & Scores) have a **Keyboard shortcuts** button in the bottom bar, just before the zoom controls. Its tooltip names the key that opens the list where there is one: `?`, or Ctrl+/ (⌘/) in the Document app.",
+          "text": "The editors with a shortcuts list (Document, Spreadsheet, Presentation, PDF, Design, Website & App, Video, Image, SVG Vector, Code & Text, Music & Scores and Audio) have a **Keyboard shortcuts** button in the bottom bar, just before the zoom controls. Audio has it in its toolbar, before Zoom out, and Code & Text at the end of its status bar. Its tooltip names the key that opens the list where there is one: `?`, or Ctrl+/ (⌘/) in the Document app.",
           "src": [
             "docs/spec/editors.md › Keyboard shortcuts button",
             "packages/ui/src/svelte/ShortcutsButton.svelte",
@@ -89,12 +89,6 @@
           "src": [
             "packages/i18n/src/index.ts platformShortcuts",
             "packages/artboard/src/components/dialogs/shortcuts-note.test.ts the footer keeps the Mac symbols ⌘ and ⌥ off a Mac"
-          ]
-        },
-        {
-          "text": "Code & Text and Audio have no shortcuts list of their own.",
-          "src": [
-            "docs/spec/editors.md › Keyboard shortcuts button (Editors with no shortcuts list)"
           ]
         }
       ]
