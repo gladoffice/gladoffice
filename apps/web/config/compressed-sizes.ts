@@ -46,20 +46,39 @@ interface CompressedSize {
   raw: number
   gzip: number
   brotli: number
+  /** the Brotli size of the file as served, hashes and all: what a transfer-time model needs */
+  brotliServed: number
 }
 
+/** the content hashes in the names of Vite's output files: every file under `assets/` in `paths`, relative to the output folder */
+export const chunkHashes = (paths: readonly string[]): string[] =>
+  paths.flatMap((path) => /^assets[\\/].*-([A-Za-z0-9_-]{8})\.\w+$/.exec(path)?.[1] ?? [])
+
+// Identical source gets new chunk hashes in every build, and the hash bytes alone swung a
+// chunk's Brotli size by about ±60 B, so `gzip` and `brotli` are measured with each emitted
+// hash replaced by one placeholder: the size budgets then move with code only.
 // CommonJS, run with `eval`: the config is bundled, so a worker file beside it has no path.
 const workerSource = `
-const { parentPort } = require('node:worker_threads')
+const { parentPort, workerData } = require('node:worker_threads')
 const { readFileSync } = require('node:fs')
 const { brotliCompressSync, gzipSync, constants } = require('node:zlib')
+const hashes = new Set(workerData)
+const brotli = (bytes) =>
+  brotliCompressSync(bytes, { params: { [constants.BROTLI_PARAM_QUALITY]: 11 } }).length
 parentPort.on('message', (file) => {
   try {
     const bytes = readFileSync(file)
+    const text = bytes.toString('latin1')
+    const normal = /\\.(?:js|css|html|json|svg)$/.test(file)
+      ? text.replace(/-([A-Za-z0-9_-]{8})(?=\\.\\w)/g, (name, hash) => (hashes.has(hash) ? '-xxxxxxxx' : name))
+      : text
+    const measured = normal === text ? bytes : Buffer.from(normal, 'latin1')
+    const size = brotli(measured)
     parentPort.postMessage({
       raw: bytes.length,
-      gzip: gzipSync(bytes, { level: 9 }).length,
-      brotli: brotliCompressSync(bytes, { params: { [constants.BROTLI_PARAM_QUALITY]: 11 } }).length,
+      gzip: gzipSync(measured, { level: 9 }).length,
+      brotli: size,
+      brotliServed: measured === bytes ? size : brotli(bytes),
     })
   } catch (error) {
     parentPort.postMessage({ error: String((error && error.stack) || error) })
@@ -67,17 +86,21 @@ parentPort.on('message', (file) => {
 })
 `
 
-/** each file's sizes, in the files' order, measured by `jobs` worker threads, largest first */
+/**
+ * each file's sizes, in the files' order, measured by `jobs` worker threads, largest first;
+ * `hashes` are the content hashes to normalise (`chunkHashes` of every output file)
+ */
 export async function compressedSizes(
   files: readonly string[],
   jobs = sizeJobs(),
+  hashes: readonly string[] = [],
 ): Promise<CompressedSize[]> {
   const order = files
     .map((file, index) => ({ index, bytes: statSync(file, { throwIfNoEntry: false })?.size ?? 0 }))
     .sort((a, b) => b.bytes - a.bytes || a.index - b.index)
   const idle = Array.from(
     { length: Math.min(jobs, files.length) },
-    () => new Worker(workerSource, { eval: true }),
+    () => new Worker(workerSource, { eval: true, workerData: [...hashes] }),
   )
   const workers = [...idle]
   const results = new Array<CompressedSize>(files.length)
@@ -96,7 +119,8 @@ export async function compressedSizes(
         worker.postMessage(file)
       })
       idle.push(worker)
-      results[index] = { file, raw: sizes.raw, gzip: sizes.gzip, brotli: sizes.brotli }
+      const { raw, gzip, brotli, brotliServed } = sizes
+      results[index] = { file, raw, gzip, brotli, brotliServed }
     })
   } finally {
     await Promise.all(workers.map((worker) => worker.terminate()))
