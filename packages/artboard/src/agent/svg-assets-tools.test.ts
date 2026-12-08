@@ -107,12 +107,12 @@ describe('the SVG assets tools', () => {
       searchSvgAssets: vi.fn((assets: unknown[]) => assets),
       prepareSvgNames: vi.fn(async () => {}),
     } as unknown as Parameters<typeof svgAssetHits>[0]
-    await svgAssetHits(samples, 'dog', 1, 'en')
-    await svgAssetHits(samples, 'dog', 1, 'en')
+    await svgAssetHits(samples, { query: 'dog', limit: 1 }, 'en')
+    await svgAssetHits(samples, { query: 'dog', limit: 1 }, 'en')
     const calls = vi.mocked(samples.searchSvgAssets).mock.calls
     expect(calls[1]![0]).toBe(calls[0]![0])
     expect(samples.loadSvgAssets).toHaveBeenCalledTimes(1)
-    await svgAssetHits(samples, 'chien', 1, 'fr')
+    await svgAssetHits(samples, { query: 'chien', limit: 1 }, 'fr')
     expect(vi.mocked(samples.loadSvgAssets).mock.calls.map(([lang]) => lang)).toEqual(['en', 'fr'])
   })
 
@@ -124,8 +124,8 @@ describe('the SVG assets tools', () => {
       searchSvgAssets: vi.fn((assets: unknown[]) => assets),
       prepareSvgNames: vi.fn(async () => {}),
     } as unknown as Parameters<typeof svgAssetHits>[0]
-    await svgAssetHits(samples, 'cat', 1, 'en')
-    await svgAssetHits(samples, 'cat', 1, 'en')
+    await svgAssetHits(samples, { query: 'cat', limit: 1 }, 'en')
+    await svgAssetHits(samples, { query: 'cat', limit: 1 }, 'en')
     expect(samples.loadSvgAssets).toHaveBeenCalledTimes(2)
   })
 })

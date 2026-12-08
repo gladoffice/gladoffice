@@ -1,5 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
-import type { TraceResult } from '@gladoffice/trace-wasm'
+import {
+  DEFAULTS,
+  presetSettings,
+  requestSettings,
+  type TraceRequest,
+  type TraceResult,
+} from '@gladoffice/trace-wasm'
 import { describe, expect, it } from 'vitest'
 import { createBlankProject } from '../model/factories'
 import type { GroupNode, Project } from '../model/types'
@@ -60,6 +66,68 @@ describe('traceImage', () => {
       tracer,
     )
     expect('project' in kept && kept.project.nodes.logo!.visible).toBe(true)
+  })
+
+  it("traceImage passes the dialog's settings over the preset, its palette as channels", async () => {
+    const asked: TraceRequest[] = []
+    const square = RESULT.shapes[0]!.subpaths[0]!
+    const tracer: HrefTracer = async (_href, request) => {
+      asked.push(request)
+      // a corner off the pixel grid, for decimals
+      return {
+        ...RESULT,
+        shapes: [{ color: 0, subpaths: [[{ ...square[0]!, x: 0.333 }, ...square.slice(1)]] }],
+      }
+    }
+    const settings = {
+      mode: 'bw',
+      detail: 70,
+      smoothness: 10,
+      corners: 'sharp',
+      layers: 'cutout',
+      ignoreBackground: 'color',
+      draw: 'centerline',
+      perfectShapes: false,
+      gradients: true,
+      quality: 'high',
+    } as const
+    const r = await applySvgOps(
+      withImage(),
+      [
+        {
+          op: 'traceImage',
+          image: 'logo',
+          preset: 'lineart',
+          ...settings,
+          palette: { colors: ['#FF0000', '#00ff80'], strict: true },
+          decimals: 0,
+        },
+      ],
+      tracer,
+    )
+    if ('failure' in r) throw new Error(r.failure.error)
+    const palette = {
+      colors: [
+        [255, 0, 0],
+        [0, 255, 128],
+      ],
+      strict: true,
+    }
+    expect(asked).toEqual([{ preset: 'lineart', ...settings, palette }])
+    // the settings win over the preset's, the others stay the preset's
+    expect(requestSettings(asked[0]!, () => DEFAULTS)).toEqual({
+      ...presetSettings('lineart'),
+      ...settings,
+      palette,
+    })
+    // decimals round the inserted paths, as the dialog's Advanced › decimals does
+    const paths = Object.values(r.project.nodes).filter((node) => node.type === 'path')
+    expect(paths.map((node) => (node as { d: string }).d).join(' ')).not.toContain('.')
+    // out of the dialog's ranges, or Subject (the app's model only): refused
+    for (const wrong of [{ detail: 101 }, { ignoreBackground: 'subject' }, { decimals: 5 }])
+      expect(
+        await applySvgOps(withImage(), [{ op: 'traceImage', image: 'logo', ...wrong }], tracer),
+      ).toMatchObject({ failure: { index: 0 } })
   })
 
   it('traceImage refuses a layer that is not an image before the batch and a picture it cannot read', async () => {

@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { basename, extname } from 'node:path'
+import { bytesToDataUrl } from '@gladoffice/platform/base64'
+import { SVG_ASSET_CATEGORIES, SVG_ASSET_STYLES } from '@gladoffice/platform/library-search-tools'
 import { flagBool, flagString, type ParsedArgs } from '../args'
 import {
   applySvgOps,
@@ -22,6 +24,7 @@ import {
   isGladFolder,
   readInput,
   resolveInput,
+  resolveInputPath,
   resolveOutput,
   writeChecked,
 } from '../fs'
@@ -148,6 +151,15 @@ async function read(
   return { summary: `${summary}\n${JSON.stringify(outline)}` }
 }
 
+/** importLottie's file read in as a data URL, as the app puts an attached file in */
+const inlineLottieFiles = (ops: unknown[], ctx: CommandContext) =>
+  ops.map((op) => {
+    const { op: name, file } = (op ?? {}) as { op?: unknown; file?: unknown }
+    if (name !== 'importLottie' || typeof file !== 'string' || file.startsWith('data:')) return op
+    const bytes = readInput(resolveInputPath(file, ctx))
+    return { ...(op as object), file: bytesToDataUrl(bytes, 'application/octet-stream') }
+  })
+
 /** applies `ops`, or throws the shared op-batch error; nothing is written on a failure */
 async function applyBatch(project: SvgProject, ops: unknown[]) {
   const result = await applySvgOps(project, ops)
@@ -194,7 +206,7 @@ async function apply(
         // an image href may name a picture file: embedded here, as design apply's src
         r = await applySvgOps(
           drawing.project,
-          inlinePictureSources(some, ctx, null, 'href'),
+          inlineLottieFiles(inlinePictureSources(some, ctx, null, 'href'), ctx),
           tracer,
         )
       } catch (err) {
@@ -502,8 +514,22 @@ async function assets(query: string, args: ParsedArgs, ctx: CommandContext) {
     throw new CliError(EXIT.usage, '--limit must be a whole number from 1 to 20', undefined, {
       reason: 'invalid_argument',
     })
+  // the picker's Style and Category filters
+  const filter: { style?: string; category?: string } = {}
+  for (const [key, values] of [
+    ['style', SVG_ASSET_STYLES],
+    ['category', SVG_ASSET_CATEGORIES],
+  ] as const) {
+    const value = flagString(args, key)
+    if (value === undefined) continue
+    if (!(values as readonly string[]).includes(value))
+      throw new CliError(EXIT.usage, `--${key} must be one of ${values.join(', ')}`, undefined, {
+        reason: 'invalid_argument',
+      })
+    filter[key] = value
+  }
   const { searchSvgAssetLibrary } = await import('../formats/svg-assets')
-  const hits = await searchSvgAssetLibrary(files, query, limit, langOf(args))
+  const hits = await searchSvgAssetLibrary(files, query, limit, langOf(args), filter)
   if (!hits)
     throw new CliError(EXIT.usage, 'give words to search the SVG assets for', undefined, {
       reason: 'missing_argument',

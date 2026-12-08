@@ -65,11 +65,6 @@ function ReplaceProjectCommand(project: Project, label = 'Import Lottie'): Comma
   }
 }
 
-/** A ZIP begins with "PK": a dotLottie file rather than Lottie JSON. */
-function isZip(bytes: Uint8Array): boolean {
-  return bytes[0] === 0x50 && bytes[1] === 0x4b
-}
-
 /**
  * File › Import Lottie…: the animation (of a `.lottie` file, its first) opens as a new SVG
  * document in its own tab; a host that cannot open one gets it in this tab's drawing,
@@ -79,16 +74,8 @@ export async function importLottieDocument(editor: Editor): Promise<void> {
   try {
     const picked = await editor.host.pickFile(['.json', '.lottie'])
     if (!picked) return
-    // the Lottie importer (and the dotLottie reader) load on first use
-    const { importLottie } = await import('../io/lottie-import')
-    const json = isZip(picked.bytes)
-      ? (await import('../dotlottie')).dotLottieAnimation(picked.bytes)
-      : (JSON.parse(new TextDecoder().decode(picked.bytes)) as Record<string, unknown>)
-    // merge paths combine shapes with the boolean ops, loaded only for a file that has them
-    const clipper = /"ty"\s*:\s*"mm"/.test(JSON.stringify(json))
-      ? await (await import('../agent/boolean')).loadClipper()
-      : undefined
-    const result = importLottie(json, { clipper })
+    const { importLottieBytes } = await import('../io/lottie-file')
+    const { json, ...result } = await importLottieBytes(picked.bytes)
     // the original as lottie-web plays it, expressions included, on the content origin
     // (docs/spec/svg-editor.md, Import safety)
     const previewOriginal = {

@@ -14,15 +14,17 @@ import {
 } from '@gladoffice/artboard/agent/svg-asset-tools'
 import { searchSvgAssetHits } from './asset-tools'
 import {
-  DEFAULTS,
+  requestQuality,
   requestSettings,
-  TRACE_PRESETS as PRESETS,
   type TraceRequest,
   type TraceResult,
 } from '@gladoffice/trace-wasm'
 import type { NodeId } from '../model/types'
 import type { Editor } from '../store/editor.svelte'
 import type { HrefTracer } from './svg-ops'
+import { opSchema } from './svg-ops-catalog'
+
+const { op: _op, ...TRACE_FIELDS } = opSchema('traceImage').properties!
 
 /** The picture traced with Automatic's settings or a preset's, the colour count fixed if asked */
 export type Tracer = (picture: Blob, request: TraceRequest) => Promise<TraceResult>
@@ -34,20 +36,8 @@ export const SVG_TRACE_TOOL: AgentToolCapability = {
     name: 'svg_trace',
     description:
       'Trace a picture into vector shapes, as Edit › Trace image does: one group per colour, just above the picture, which is hidden unless keepOriginal. image: the id of an image layer. The same as svg_apply {op: "traceImage"}; the answer gives the new group id in created. One undo step.',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        image: { type: 'string', description: 'an image layer id' },
-        preset: {
-          type: 'string',
-          enum: [...PRESETS],
-          description: 'auto (default) picks the settings for the picture',
-        },
-        colors: { type: 'integer', minimum: 2, maximum: 32, description: 'a fixed colour count' },
-        keepOriginal: { type: 'boolean', description: 'keep the picture visible' },
-      },
-      required: ['image'],
-    },
+    // traceImage's fields, so the two never drift apart
+    inputSchema: { type: 'object', properties: TRACE_FIELDS, required: ['image'] },
   },
   effect: 'edit',
 }
@@ -67,7 +57,7 @@ export const workerTracer: Tracer = async (picture, request) => {
     const opened = await client.request<'opened'>({
       type: 'open',
       blob: picture,
-      quality: DEFAULTS.quality,
+      quality: requestQuality(request),
     })
     const reply = await client.request<'traced'>({
       type: 'trace',

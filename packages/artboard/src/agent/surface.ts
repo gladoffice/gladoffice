@@ -835,12 +835,7 @@ export function createArtboardAgentSurface(
           return edited({ applied: true, id, picture: name }, t('Replaced an image'))
         }
         case 'svg_asset_search': {
-          const found = await svgAssetHits(
-            await svgSamples(),
-            input.query,
-            input.limit,
-            locale.current,
-          )
+          const found = await svgAssetHits(await svgSamples(), input, locale.current)
           if (!found) return refuse('give query')
           return {
             output: json(found),
