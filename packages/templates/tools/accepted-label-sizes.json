@@ -709,151 +709,81 @@
       "reason": "would break the layout: the fr translation would not fit (coupon-label: word 221px wider than box 208px)"
     },
     {
-      "template": "certificate-aerocomfort-quilt-score-g13078",
-      "page": 1,
-      "size": 17,
-      "style": "Public Sans|500|#283a48",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
       "template": "certificate-clay-shadow-story-g33151",
       "page": 1,
       "size": 11,
       "style": "Source Sans 3|700|#22201E",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "certificate-courtyard-care-g32944",
-      "page": 1,
-      "size": 18,
-      "style": "GFS Neohellenic|400|#244B58",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "certificate-every-yuan-accounted-g30681",
-      "page": 1,
-      "size": 15,
-      "style": "Spline Sans|500|#4B0C69",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "certificate-greenhill-sprint-award-n247",
-      "page": 1,
-      "size": 15,
-      "style": "Inter|600|#101020",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "certificate-lakeshore-finish-proud-n231",
-      "page": 1,
-      "size": 19,
-      "style": "Hanken Grotesk|700|#0b1b3f",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the fr translation would not fit (hours-label: word 87px wider than box 80px)"
     },
     {
       "template": "certificate-local1000-certificate-of-editorial-magazine-g20737",
       "page": 1,
       "size": 13,
       "style": "Noto Sans KR|400|#263B39",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: overlaps-text: sig-left-name meets \" 편집장 \" (sig-left-label)"
     },
     {
       "template": "certificate-local1000-course-completion-hand-drawn-g20265",
       "page": 1,
       "size": 13,
       "style": "Roboto Slab|400|#f0eeee",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: date-value runs into learning-puzzle"
     },
     {
       "template": "certificate-local1000-minimal-completion-g20061",
       "page": 1,
       "size": 18,
       "style": "Source Sans 3|600|#294064",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: director-label comes too close to director-name"
     },
     {
       "template": "certificate-local1000-minimal-completion-g20061",
       "page": 1,
       "size": 19,
       "style": "Source Sans 3|500|#294064",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "certificate-local1000-plumber-master-trade-blueprint-g20404",
-      "page": 1,
-      "size": 15,
-      "style": "Barlow|700|#e2e9df",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: director-label comes too close to director-name"
     },
     {
       "template": "certificate-meridian-crest-award-bill-g11090",
       "page": 1,
       "size": 13,
       "style": "Public Sans|700|#F0E3D0",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "certificate-meridian-crest-award-bill-g11090",
-      "page": 1,
-      "size": 14,
-      "style": "Public Sans|700|#F0E3D0",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: volume-label wraps to 2 lines"
     },
     {
       "template": "certificate-meridian-crest-award-bill-g11090",
       "page": 1,
       "size": 15,
       "style": "Public Sans|700|#F0E3D0",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "certificate-one-harbour-anniversary-g32936",
-      "page": 1,
-      "size": 13,
-      "style": "Hanken Grotesk|600|#141210",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "certificate-one-harbour-anniversary-g32936",
-      "page": 1,
-      "size": 15,
-      "style": "Hanken Grotesk|400|#655B50",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the es translation would not fit (units-label: text 51px taller than its box 37px)"
     },
     {
       "template": "certificate-own-rhythm-g33300",
       "page": 1,
       "size": 12,
       "style": "DM Sans|700|#1C1C1C",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: hours-label wraps to 2 lines"
     },
     {
       "template": "certificate-promise-still-growing-g33238",
       "page": 1,
       "size": 13,
       "style": "Source Sans 3|600|#354D40",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "certificate-skyward-airmail-solo-g9109",
-      "page": 1,
-      "size": 18,
-      "style": "IBM Plex Mono|400|#275F75",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the fr translation would not fit (years-label: text 52px taller than its box 36px)"
     },
     {
       "template": "certificate-steady-seasons-g33248",
       "page": 1,
       "size": 9,
       "style": "Source Sans 3|700|#243D34",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: breaks-word: seal-top \"COURSE\" breaks between \"S\" and \"E\""
     },
     {
       "template": "certificate-steady-seasons-g33248",
       "page": 1,
       "size": 10,
       "style": "Source Sans 3|700|#243D34",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: breaks-word: seal-top \"COURSE\" breaks between \"S\" and \"E\""
     },
     {
       "template": "certificate-welcome-weave-g33148",
@@ -867,7 +797,7 @@
       "page": 1,
       "size": 11,
       "style": "Source Sans 3|600|#2A2420",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: family-signatory-one-label runs into signature-one-rule"
     },
     {
       "template": "doc-after-the-room-t095",
