@@ -2064,756 +2064,322 @@
       "page": 3,
       "size": 24,
       "style": "Work Sans|400|#F0EBDD",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-blok-m-harvest-menu-g31721",
-      "page": 5,
-      "size": 24,
-      "style": "Work Sans|700|#F0EBDD",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: n-l-1 wraps to 2 lines"
     },
     {
       "template": "presentation-blue-hour-measured-g30809",
       "page": 3,
       "size": 22,
       "style": "Work Sans|400|#3A3A48",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: s-lab0 wraps to 3 lines"
     },
     {
       "template": "presentation-book-caravan-q3-g30449",
       "page": 6,
       "size": 22,
       "style": "Fira Sans|600|#140A26",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-book-caravan-q3-g30449",
-      "page": 6,
-      "size": 26,
-      "style": "Fira Sans|400|#F7F7F2",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-borrow-make-return-g32835",
-      "page": 1,
-      "size": 26,
-      "style": "Spline Sans|400|#666D66",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: chip-2-lab wraps to 2 lines"
     },
     {
       "template": "presentation-bottle-shout-hot-sauce-g34301",
       "page": 4,
       "size": 24,
       "style": "Archivo|800|#111111",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-bottle-shout-hot-sauce-g34301",
-      "page": 4,
-      "size": 26,
-      "style": "Archivo|800|#111111",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: s2-label wraps to 2 lines"
     },
     {
       "template": "presentation-brick-glaze-trail-g30115",
       "page": 4,
       "size": 24,
       "style": "Mukta|600|#2A2118",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-brindlewash-penny-ferry",
-      "page": 5,
-      "size": 24,
-      "style": "DM Sans|700|#253E45",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: s-lab-1 wraps to 2 lines"
     },
     {
       "template": "presentation-brisa-santiago-launch-g34038",
       "page": 3,
       "size": 24,
       "style": "Hanken Grotesk|500|#635B70",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-brisa-santiago-launch-g34038",
-      "page": 4,
-      "size": 25,
-      "style": "Hanken Grotesk|500|#2B2942",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: walk-leg runs into trip-rail"
     },
     {
       "template": "presentation-brisa-santiago-launch-g34038",
       "page": 4,
       "size": 25,
       "style": "Hanken Grotesk|500|#635B70",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-broken-line-weaving-g30805",
-      "page": 3,
-      "size": 22,
-      "style": "Work Sans|400|#3a2618",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-brussels-neighbourhood-tasting-ledger-g30415",
-      "page": 4,
-      "size": 27,
-      "style": "Nunito Sans|700|#4E3324",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the es translation would not fit (other-caption: text 68px taller than its box 45px)"
     },
     {
       "template": "presentation-cafe-route-quarter-review-g8503",
       "page": 5,
       "size": 23,
       "style": "Noto Sans|400|#204553",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: g8503-findings-total-label-1 wraps to 2 lines"
     },
     {
       "template": "presentation-calcadao-sunrise-run-g31350",
       "page": 3,
       "size": 24,
       "style": "DM Sans|500|#EDEAE2",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-calcadao-sunrise-run-g31350",
-      "page": 3,
-      "size": 24,
-      "style": "DM Sans|500|#1E1E1E",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-cangshan-q3-fried-g31788",
-      "page": 2,
-      "size": 22,
-      "style": "Archivo|700|#FFFFFF",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: stat0-label wraps to 2 lines"
     },
     {
       "template": "presentation-cao-lau-lantern-class-g31767",
       "page": 3,
       "size": 26,
       "style": "Source Sans 3|600|#E8DCC4",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-cao-lau-lantern-class-g31767",
-      "page": 4,
-      "size": 24,
-      "style": "Source Sans 3|400|#E8DCC4",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-carmel-stair-season-g31184",
-      "page": 3,
-      "size": 22,
-      "style": "Mulish|400|#d2c6ae",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-casa-cheia-celebration-g30494",
-      "page": 4,
-      "size": 27,
-      "style": "Lato|400|#F1E2B8",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: lab-1 runs into bar-1"
     },
     {
       "template": "presentation-casa-laco-no-dead-ends-g32031",
       "page": 7,
       "size": 22,
       "style": "Alegreya Sans|700|#1C1A17",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-casca-season-review-g32208",
-      "page": 3,
-      "size": 22,
-      "style": "Work Sans|600|#e8d9bc",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: x-before-a-0 runs into x-before-r-0"
     },
     {
       "template": "presentation-casca-season-review-g32208",
       "page": 5,
       "size": 24,
       "style": "Work Sans|700|#e8d9bc",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-cash-berth-porto-g32817",
-      "page": 4,
-      "size": 23,
-      "style": "IBM Plex Mono|500|#FFFFFF",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-chengdu-bingfen-parlour-g31845",
-      "page": 5,
-      "size": 24,
-      "style": "DM Sans|400|#F3E6CF",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-chengdu-bingfen-parlour-g31845",
-      "page": 7,
-      "size": 25,
-      "style": "DM Sans|400|#6B4A3A",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-chengdu-produce-share-workshop-g8290",
-      "page": 5,
-      "size": 25,
-      "style": "Noto Sans SC|400|#263942",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-city-leaves-clues-g32693",
-      "page": 6,
-      "size": 26,
-      "style": "IBM Plex Sans|600|#121212",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-ciyun-shard-matcher-g30266",
-      "page": 5,
-      "size": 23,
-      "style": "Noto Sans SC|400|#1B2238",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-coil-club-phuket-g32609",
-      "page": 6,
-      "size": 24,
-      "style": "Hanken Grotesk|400|#C49A6C",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the fr translation would not fit (topl: text 109px taller than the original text 73px)"
     },
     {
       "template": "presentation-comets-field-clinic-g34103",
       "page": 7,
       "size": 26,
       "style": "Source Sans 3|400|#0A2234",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-common-table-varanasi-g32683",
-      "page": 6,
-      "size": 26,
-      "style": "Hanken Grotesk|400|#8A5520",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-cool-without-current-thesis-g30659",
-      "page": 6,
-      "size": 26,
-      "style": "Source Sans 3|400|#D8CFC0",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-cooler-by-two-degrees-g30527",
-      "page": 6,
-      "size": 24,
-      "style": "Nunito|400|#b9a3d9",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: validator: page6#arrival-schedule#arrival-row-1#arrival-copy-1: text likely overflows its box (est 2 lines, 67px vs 43px tall)"
     },
     {
       "template": "presentation-corn-chita-june-g30286",
       "page": 5,
       "size": 22,
       "style": "Figtree|600|#111111",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: row-label-2 wraps to 2 lines"
     },
     {
       "template": "presentation-counter-seen-from-above-g30949",
       "page": 5,
       "size": 20,
       "style": "IBM Plex Sans|400|#4F5257",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-crete-festival-field-guide-g8614",
-      "page": 4,
-      "size": 26,
-      "style": "Noto Sans|700|#233F43",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-cuihu-canopy-case-study-g31993",
-      "page": 7,
-      "size": 24,
-      "style": "Jost|400|#D9DADB",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-cut-the-day-open-g34036",
-      "page": 8,
-      "size": 25,
-      "style": "DM Sans|700|#173E32",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-dadaocheng-lantern-quilling-g31542",
-      "page": 2,
-      "size": 21,
-      "style": "DM Sans|400|#344B4B",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-darb-link-breathing-room-g32657",
-      "page": 8,
-      "size": 27,
-      "style": "Manrope|700|#1C1C22",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-dharavi-strikers-season-review-g31755",
-      "page": 6,
-      "size": 25,
-      "style": "Mukta|400|#EFE6D2",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: t-text2 wraps to 2 lines"
     },
     {
       "template": "presentation-dihua-rain-canopy-g30063",
       "page": 2,
       "size": 24,
       "style": "IBM Plex Sans|400|#1C1C1C",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: t-card-l-0 wraps to 3 lines"
     },
     {
       "template": "presentation-dihua-rain-canopy-g30063",
       "page": 3,
       "size": 24,
       "style": "IBM Plex Sans|400|#1C1C1C",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-dihua-rain-canopy-g30063",
-      "page": 3,
-      "size": 26,
-      "style": "IBM Plex Sans|400|#1C1C1C",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-doljanchi-novel-slides-g30959",
-      "page": 4,
-      "size": 22,
-      "style": "Work Sans|500|#1F1F1F",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-doljanchi-novel-slides-g30959",
-      "page": 4,
-      "size": 22,
-      "style": "Work Sans|500|#FFFFFF",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-doljanchi-novel-slides-g30959",
-      "page": 4,
-      "size": 22,
-      "style": "Work Sans|500|#F2EFE8",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the fr translation would not fit (r-stat2-l: text 118px taller than its box 93px)"
     },
     {
       "template": "presentation-doljanchi-novel-slides-g30959",
       "page": 5,
       "size": 24,
       "style": "Work Sans|400|#1F1F1F",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-dot-cyanotype-photo-archive-g9376",
-      "page": 2,
-      "size": 24,
-      "style": "Source Sans 3|400|#254D48",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the fr translation would not fit (note3: text 113px taller than its box 78px)"
     },
     {
       "template": "presentation-dot-cybersecurity-zero-trust-briefing-g9379",
       "page": 4,
       "size": 23,
       "style": "IBM Plex Sans|400|#273C39",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-dot-cybersecurity-zero-trust-briefing-g9379",
-      "page": 4,
-      "size": 25,
-      "style": "Chocolate Classical Sans|400|#273C39",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-dot-cybersecurity-zero-trust-briefing-g9379",
-      "page": 4,
-      "size": 25,
-      "style": "IBM Plex Sans|400|#273C39",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-dot-cybersecurity-zero-trust-briefing-g9379",
-      "page": 4,
-      "size": 27,
-      "style": "IBM Plex Sans|400|#273C39",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-dot-education-lecture-gritty-textured-g9349",
-      "page": 2,
-      "size": 27,
-      "style": "Noto Sans JP|600|#DDE8EC",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-dot-mexico-talavera-travel-agency-g9390",
-      "page": 5,
-      "size": 27,
-      "style": "Mulish|400|#EFDAAE",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-dot-planetarium-deep-sky-season-g9353",
-      "page": 2,
-      "size": 25,
-      "style": "Noto Sans|400|#263F47",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-dot-retro-futurism-space-tourism-g9394",
-      "page": 2,
-      "size": 25,
-      "style": "Barlow|400|#2E4B58",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-dot-webinar-deck-art-nouveau-g9396",
-      "page": 2,
-      "size": 26,
-      "style": "PT Sans|400|#284B44",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-drizzle-95-launch-g32152",
-      "page": 4,
-      "size": 24,
-      "style": "Arimo|700|#FFFFFF",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-drizzle-95-launch-g32152",
-      "page": 7,
-      "size": 26,
-      "style": "Arimo|400|#000000",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the value of p3-col5 is a label itself (p3-tr-1)"
     },
     {
       "template": "presentation-dye-day-phuket-g32827",
       "page": 2,
       "size": 20,
       "style": "Manrope|600|#1e1a2e",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: stop0 wraps to 2 lines"
     },
     {
       "template": "presentation-eclipse-luxor-2027-fixed-g1",
       "page": 3,
       "size": 16,
       "style": "IBM Plex Mono|500|#d7e3f2",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: alt-label-80 leaves alt-label-80-back"
     },
     {
       "template": "presentation-eclipse-luxor-2027-fixed-g1",
       "page": 4,
       "size": 16,
       "style": "IBM Plex Mono|500|#d7e3f2",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: alt-label-80 leaves alt-label-80-back"
     },
     {
       "template": "presentation-eclipse-luxor-2027-fixed-g1",
       "page": 5,
       "size": 16,
       "style": "IBM Plex Mono|500|#d7e3f2",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: alt-label-80 leaves alt-label-80-back"
     },
     {
       "template": "presentation-eclipse-luxor-2027-fixed-g1",
       "page": 6,
       "size": 16,
       "style": "IBM Plex Mono|500|#d7e3f2",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: alt-label-80 leaves alt-label-80-back"
     },
     {
       "template": "presentation-eclipse-luxor-2027-fixed-g1",
       "page": 7,
       "size": 16,
       "style": "IBM Plex Mono|500|#d7e3f2",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: alt-label-80 leaves alt-label-80-back"
     },
     {
       "template": "presentation-eclipse-luxor-2027-fixed-g1",
       "page": 8,
       "size": 16,
       "style": "IBM Plex Mono|500|#d7e3f2",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: alt-label-80 leaves alt-label-80-back"
     },
     {
       "template": "presentation-eclipse-luxor-2027-fixed-g1",
       "page": 9,
       "size": 16,
       "style": "IBM Plex Mono|500|#d7e3f2",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: alt-label-80 leaves alt-label-80-back"
     },
     {
       "template": "presentation-eclipse-luxor-2027-fixed-g1",
       "page": 10,
       "size": 16,
       "style": "IBM Plex Mono|500|#d7e3f2",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: alt-label-80 leaves alt-label-80-back"
     },
     {
       "template": "presentation-eclipse-luxor-2027-fixed-g1",
       "page": 11,
       "size": 16,
       "style": "IBM Plex Mono|500|#d7e3f2",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: alt-label-80 leaves alt-label-80-back"
     },
     {
       "template": "presentation-eclipse-luxor-2027-fixed-g1",
       "page": 12,
       "size": 16,
       "style": "IBM Plex Mono|500|#d7e3f2",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: alt-label-80 leaves alt-label-80-back"
     },
     {
       "template": "presentation-eclipse-luxor-2027-fixed-g1",
       "page": 13,
       "size": 16,
       "style": "IBM Plex Mono|500|#d7e3f2",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: alt-label-80 leaves alt-label-80-back"
     },
     {
       "template": "presentation-eclipse-luxor-2027-fixed-g1",
       "page": 14,
       "size": 16,
       "style": "IBM Plex Mono|500|#d7e3f2",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: alt-label-80 leaves alt-label-80-back"
     },
     {
       "template": "presentation-eclipse-luxor-2027-fixed-g1",
       "page": 15,
       "size": 16,
       "style": "IBM Plex Mono|500|#d7e3f2",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-every-paw-belongs-g32504",
-      "page": 6,
-      "size": 24,
-      "style": "Alegreya Sans|700|#1E1E1E",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: alt-label-80 leaves alt-label-80-back"
     },
     {
       "template": "presentation-every-stitch-counts-g31162",
       "page": 2,
       "size": 20,
       "style": "Nunito Sans|600|#2a3550",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-every-stitch-counts-g31162",
-      "page": 2,
-      "size": 22,
-      "style": "Nunito Sans|600|#2a3550",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-every-stitch-counts-g31162",
-      "page": 5,
-      "size": 18,
-      "style": "Space Mono|700|#46527A",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-every-stitch-counts-g31162",
-      "page": 5,
-      "size": 18,
-      "style": "Space Mono|700|#e3a83b",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: p2-l2 wraps to 2 lines"
     },
     {
       "template": "presentation-every-stitch-counts-g31162",
       "page": 7,
       "size": 22,
       "style": "Nunito Sans|600|#2a3550",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: p7-askl wraps to 2 lines"
     },
     {
       "template": "presentation-every-tin-needs-a-rooster-g31710",
       "page": 5,
       "size": 24,
       "style": "Sarabun|600|#F2E8CF",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-every-tin-needs-a-rooster-g31710",
-      "page": 5,
-      "size": 24,
-      "style": "Sarabun|600|#1E2F5C",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-everyone-gets-a-turn-g32181",
-      "page": 7,
-      "size": 26,
-      "style": "Public Sans|400|#FFF9E8",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: stat-2-label wraps to 2 lines"
     },
     {
       "template": "presentation-fanlight-weekend-falmouth-g31890",
       "page": 6,
       "size": 20,
       "style": "Barlow|600|#1e2a3a",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: breaks-word: street-l3 \"CORNWALL\" breaks between \"L\" and \"L\""
     },
     {
       "template": "presentation-fanlight-weekend-falmouth-g31890",
       "page": 6,
       "size": 20,
       "style": "Barlow|500|#f4f1ea",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the es translation would not fit (stat-label: text 73px taller than its box 42px)"
     },
     {
       "template": "presentation-feathered-circles-thesis-g31918",
       "page": 5,
       "size": 22,
       "style": "Archivo|600|#1b1730",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the ja translation would not fit (hero-label: text 70px taller than its box 38px)"
     },
     {
       "template": "presentation-feathered-circles-thesis-g31918",
       "page": 5,
       "size": 24,
       "style": "Archivo|500|#1b1730",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-festival-street-plan-g8507",
-      "page": 4,
-      "size": 27,
-      "style": "Lato|400|#E8E9DF",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: row-label-1 wraps to 2 lines"
     },
     {
       "template": "presentation-fifty-years-knot-g30258",
       "page": 4,
       "size": 22,
       "style": "Cardo|400|#d8c9a6",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-fifty-years-one-kantha-g30728",
-      "page": 6,
-      "size": 26,
-      "style": "Mukta|400|#3a2e28",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-first-chair-wedding-g32831",
-      "page": 5,
-      "size": 25,
-      "style": "Barlow|400|#F1EBDD",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: label-2 wraps to 2 lines"
     },
     {
       "template": "presentation-first-snow-storyboard-g31645",
       "page": 4,
       "size": 24,
       "style": "Kalam|400|#2b2b2b",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-fjord-signals-lab-g34056",
-      "page": 1,
-      "size": 26,
-      "style": "IBM Plex Mono|400|#5B6975",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the fr translation would not fit (c-label: text 149px taller than the original text 113px)"
     },
     {
       "template": "presentation-floatbox-seed-patent-g31848",
       "page": 4,
       "size": 24,
       "style": "IBM Plex Sans|400|#1c1c1c",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the fr translation would not fit (stat-label: text 113px taller than its box 93px)"
     },
     {
       "template": "presentation-floor-and-flour-impact-g31216",
       "page": 2,
       "size": 18,
       "style": "IBM Plex Sans|600|#2A2826",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: peak-l wraps to 2 lines"
     },
     {
       "template": "presentation-fold-and-see-pitch-g32586",
       "page": 4,
       "size": 19,
       "style": "Work Sans|400|#0F0F12",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-fold-and-see-pitch-g32586",
-      "page": 4,
-      "size": 22,
-      "style": "Work Sans|400|#0f0f12",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-fold-hinge-lift-club-g31213",
-      "page": 5,
-      "size": 24,
-      "style": "DM Sans|400|#1f1f1f",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-fold-hinge-lift-club-g31213",
-      "page": 5,
-      "size": 24,
-      "style": "DM Sans|400|#ffffff",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-folded-bridge-rubric-g34137",
-      "page": 3,
-      "size": 25,
-      "style": "Spline Sans|400|#454842",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-folded-bridge-rubric-g34137",
-      "page": 4,
-      "size": 25,
-      "style": "Spline Sans|400|#454842",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-folded-bridge-rubric-g34137",
-      "page": 5,
-      "size": 25,
-      "style": "Spline Sans|400|#454842",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the fr translation would not fit (s1l: text 122px taller than its box 88px)"
     },
     {
       "template": "presentation-forty-years-in-ruby-g30320",
       "page": 4,
       "size": 26,
       "style": "DM Sans|500|#EFE3CF",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-four-crests-steady-shop-g31311",
-      "page": 2,
-      "size": 26,
-      "style": "Barlow|500|#1a1a1a",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: st-2-l runs into st-stain"
     },
     {
       "template": "presentation-four-faces-chili-oil-g30807",
@@ -2827,532 +2393,217 @@
       "page": 4,
       "size": 22,
       "style": "Outfit|500|#F5EFE4",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: d-l1 wraps to 2 lines"
     },
     {
       "template": "presentation-four-rooms-of-light-g30775",
       "page": 4,
       "size": 18,
       "style": "Zen Kaku Gothic New|700|#3A2E22",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-four-rooms-of-light-g30775",
-      "page": 5,
-      "size": 24,
-      "style": "Zen Kaku Gothic New|400|#e9d9b8",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the es translation would not fit (u1-mean: text 70px taller than the original text 36px)"
     },
     {
       "template": "presentation-four-stripes-one-winter-g30130",
       "page": 3,
       "size": 26,
       "style": "Karla|500|#e8dcc4",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-four-stripes-one-winter-g30130",
-      "page": 3,
-      "size": 26,
-      "style": "Karla|500|#1b1b1b",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: lab1 wraps to 2 lines"
     },
     {
       "template": "presentation-foxmere-family-visit-g39239",
       "page": 2,
       "size": 23,
       "style": "Public Sans|700|#A6E2CA",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the fr translation would not fit (cue-body-2: text 90px taller than its box 76px)"
     },
     {
       "template": "presentation-foxmere-family-visit-g39239",
       "page": 3,
       "size": 23,
       "style": "Public Sans|700|#A6E2CA",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the fr translation would not fit (cue-body-2: text 90px taller than its box 76px)"
     },
     {
       "template": "presentation-foxmere-family-visit-g39239",
       "page": 4,
       "size": 23,
       "style": "Public Sans|700|#A6E2CA",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the fr translation would not fit (cue-body-2: text 90px taller than its box 76px)"
     },
     {
       "template": "presentation-fractions-fit-together-g34116",
       "page": 5,
       "size": 22,
       "style": "Atkinson Hyperlegible Next|400|#2F2A26",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the ja translation would not fit (timer-label: text 70px taller than its box 43px)"
     },
     {
       "template": "presentation-freccia-cargo-velocity-g30879",
       "page": 5,
       "size": 22,
       "style": "Archivo|400|#f1ece0",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-gadhdhoo-craft-voyage-g32216",
-      "page": 3,
-      "size": 26,
-      "style": "Hind|600|#F4ECD8",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-garam-listening-room-g30379",
-      "page": 8,
-      "size": 24,
-      "style": "IBM Plex Sans|400|#5E5A54",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: t-b0 wraps to 2 lines"
     },
     {
       "template": "presentation-gezira-rowing-season-g30746",
       "page": 5,
       "size": 24,
       "style": "Nunito|700|#2b2522",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: s2l wraps to 2 lines"
     },
     {
       "template": "presentation-glaze-frame-guide-g8570",
       "page": 4,
       "size": 20,
       "style": "Noto Sans Arabic|400|#FCFEFA",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: g8570-p4-e33 runs into g8570-p4-e29"
     },
     {
       "template": "presentation-glaze-frame-guide-g8570",
       "page": 4,
       "size": 21,
       "style": "Noto Sans Arabic|400|#FCFEFA",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-golden-quilt-years-g30161",
-      "page": 6,
-      "size": 22,
-      "style": "Nunito|700|#2B1A1A",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-golden-thread-trail-g30787",
-      "page": 2,
-      "size": 24,
-      "style": "Figtree|700|#c9a13b",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: g8570-p4-e33 runs into g8570-p4-e29"
     },
     {
       "template": "presentation-golden-wedding-fiesta-g31294",
       "page": 3,
       "size": 22,
       "style": "Work Sans|500|#2B1B3D",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: t-note-5 wraps to 3 lines"
     },
     {
       "template": "presentation-golden-wedding-fiesta-g31294",
       "page": 4,
       "size": 22,
       "style": "Work Sans|600|#2B1B3D",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-golden-wedding-fiesta-g31294",
-      "page": 4,
-      "size": 26,
-      "style": "Work Sans|600|#2B1B3D",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-good-roots-harvest-g32692",
-      "page": 2,
-      "size": 27,
-      "style": "Source Sans 3|400|#1C1C1C",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: s-l-2 wraps to 3 lines"
     },
     {
       "template": "presentation-goutte-dor-food-plan-g30702",
       "page": 6,
       "size": 22,
       "style": "Nunito|700|#1e1c1a",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-grandmothers-rain-diary-g30846",
-      "page": 4,
-      "size": 23,
-      "style": "Noto Sans JP|400|#3A3A44",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: l-1 wraps to 2 lines"
     },
     {
       "template": "presentation-guangzhou-play-workshop-g8594",
       "page": 1,
       "size": 24,
       "style": "Noto Sans SC|400|#0B1720",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-hangzhou-festival-table-g8589",
-      "page": 3,
-      "size": 26,
-      "style": "Noto Sans SC|400|#10272D",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-hanoi-walking-field-research-g8112",
-      "page": 5,
-      "size": 25,
-      "style": "Be Vietnam Pro|400|#2C4544",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-harbin-walk-break-kit-g6530",
-      "page": 2,
-      "size": 27,
-      "style": "Noto Sans SC|400|#E4DCC5",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-harbour-night-project-g8555",
-      "page": 5,
-      "size": 27,
-      "style": "Source Sans 3|400|#18211F",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-hellwerk-notiz-briefing-g30520",
-      "page": 4,
-      "size": 26,
-      "style": "IBM Plex Sans|400|#D9D9D5",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-hien-may-first-week-g30110",
-      "page": 5,
-      "size": 22,
-      "style": "Poppins|400|#2B3A42",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: g8594-p1-17-type-label-1 runs into g8594-p1-14-workshop-original"
     },
     {
       "template": "presentation-himmeli-wedding-weekend-g30626",
       "page": 4,
       "size": 22,
       "style": "Jost|400|#3E3424",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the fr translation would not fit (s4-note-5: text 118px taller than its box 89px)"
     },
     {
       "template": "presentation-holes-in-the-sky-g30149",
       "page": 2,
       "size": 22,
       "style": "Archivo|400|#5A5650",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-holes-in-the-sky-g30149",
-      "page": 6,
-      "size": 24,
-      "style": "Archivo|400|#F4F1EA",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-holes-in-the-sky-g30149",
-      "page": 8,
-      "size": 26,
-      "style": "Archivo|400|#1A1A1A",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: row-2-l wraps to 2 lines"
     },
     {
       "template": "presentation-hollowglass-beam-ledger-g39408",
       "page": 1,
       "size": 23,
       "style": "IBM Plex Mono|500|#FFBE80",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-hollowglass-beam-ledger-g39408",
-      "page": 1,
-      "size": 25,
-      "style": "IBM Plex Mono|500|#C4CEE1",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-hong-kong-court-kit-review-g6552",
-      "page": 2,
-      "size": 25,
-      "style": "Noto Sans SC|400|#315485",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-hong-kong-night-tea-table-g31219",
-      "page": 6,
-      "size": 24,
-      "style": "Noto Sans SC|400|#C6B9BC",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-hoop-meridian-g39105",
-      "page": 2,
-      "size": 22,
-      "style": "Archivo|700|#13191F",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-hoop-meridian-g39105",
-      "page": 6,
-      "size": 23,
-      "style": "Archivo|700|#FF8647",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the fr translation would not fit (runs-label: text 63px taller than its box 39px)"
     },
     {
       "template": "presentation-hue-river-stride-guidelines-g30256",
       "page": 4,
       "size": 27,
       "style": "Be Vietnam Pro|400|#FFFFFF",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-ikeja-ayo-league-g30434",
-      "page": 6,
-      "size": 27,
-      "style": "Lexend|400|#111111",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: map-number-3 runs into map-route"
     },
     {
       "template": "presentation-indigo-cycle-route-g30170",
       "page": 5,
       "size": 20,
       "style": "Work Sans|500|#f3f0e6",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-indigo-cycle-route-g30170",
-      "page": 7,
-      "size": 18,
-      "style": "IBM Plex Mono|500|#f3f0e6",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: row-label-3 wraps to 3 lines"
     },
     {
       "template": "presentation-indigo-mile-trail-g31618",
       "page": 5,
       "size": 22,
       "style": "Figtree|500|#14223d",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-ireland-career-practice-impact-g8300",
-      "page": 2,
-      "size": 27,
-      "style": "Lato|400|#253B45",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-ireland-playful-movement-proposal-g8307",
-      "page": 2,
-      "size": 27,
-      "style": "Lato|400|#EFE5C9",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-ireland-weather-screenings-g8615",
-      "page": 4,
-      "size": 24,
-      "style": "Lato|400|#A6B9C1",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-irkutsk-pet-story-circle-g30417",
-      "page": 4,
-      "size": 27,
-      "style": "PT Sans|700|#17304D",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-isar-after-hours-g32690",
-      "page": 3,
-      "size": 23,
-      "style": "B612|400|#EFE6D2",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-isar-after-hours-g32690",
-      "page": 7,
-      "size": 27,
-      "style": "B612|400|#EFE6D2",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-island-shade-notebook-g31970",
-      "page": 3,
-      "size": 26,
-      "style": "Noto Sans JP|400|#2E6B4F",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-island-shade-notebook-g31970",
-      "page": 3,
-      "size": 26,
-      "style": "Noto Sans JP|400|#26342F",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: stat-label-2 wraps to 2 lines"
     },
     {
       "template": "presentation-iten-harriers-season-g30882",
       "page": 3,
       "size": 15,
       "style": "Source Sans 3|600|#2A2620",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the fr translation would not fit (m-km-l: text 70px taller than its box 41px)"
     },
     {
       "template": "presentation-iten-harriers-season-g30882",
       "page": 5,
       "size": 22,
       "style": "Source Sans 3|700|#2E7D4F",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-izulu-beaded-impact-report-g31696",
-      "page": 2,
-      "size": 26,
-      "style": "Barlow|600|#141414",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the fr translation would not fit (d-big-l: text 70px taller than its box 38px)"
     },
     {
       "template": "presentation-jalieza-loom-week-g32034",
       "page": 2,
       "size": 26,
       "style": "Work Sans|600|#F5EFE4",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the fr translation would not fit (s-numlab: text 105px taller than its box 70px)"
     },
     {
       "template": "presentation-junco-ready-together-g34119",
       "page": 8,
       "size": 27,
       "style": "DM Sans|600|#FFFFFF",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-juniper-cut-splits-g39407",
-      "page": 5,
-      "size": 26,
-      "style": "Source Sans 3|700|#435B50",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the ja translation would not fit (action-due-0: text 101px taller than its box 86px)"
     },
     {
       "template": "presentation-kabarnet-honey-week-g32262",
       "page": 5,
       "size": 22,
       "style": "Source Sans 3|600|#3A342D",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-kanazawa-market-table-g5002",
-      "page": 5,
-      "size": 25,
-      "style": "Murecho|400|#252B26",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-kasik-night-spoons-g30610",
-      "page": 7,
-      "size": 24,
-      "style": "DM Sans|600|#111111",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-katendrecht-print-season-g30411",
-      "page": 3,
-      "size": 26,
-      "style": "Archivo|600|#1A1A1A",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-katendrecht-print-season-g30411",
-      "page": 4,
-      "size": 26,
-      "style": "Archivo|600|#1A1A1A",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-kavuro-bay-season-g34129",
-      "page": 3,
-      "size": 26,
-      "style": "Barlow|400|#4B5F69",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: fig1-l wraps to 3 lines"
     },
     {
       "template": "presentation-kavuro-bay-season-g34129",
       "page": 5,
       "size": 22,
       "style": "Barlow|500|#4B5F69",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: breaks-word: card-0-cell-0-0 \"KBN\" breaks between \"B\" and \"N\""
     },
     {
       "template": "presentation-keep-third-open-lace-g30183",
       "page": 3,
       "size": 20,
       "style": "Karla|400|#e2d6be",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: label-wage-what wraps to 2 lines"
     },
     {
       "template": "presentation-keep-third-open-lace-g30183",
       "page": 5,
       "size": 19,
       "style": "Karla|400|#1e2433",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-keep-third-open-lace-g30183",
-      "page": 7,
-      "size": 20,
-      "style": "Karla|700|#e2d6be",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: stat-label-3 wraps to 3 lines"
     },
     {
       "template": "presentation-keep-third-open-lace-g30183",
       "page": 7,
       "size": 20,
       "style": "Karla|700|#1E2433",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-kelmora-textile-talent-g34114",
-      "page": 3,
-      "size": 27,
-      "style": "IBM Plex Sans|400|#EDE7DA",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-kenya-weaving-quarter-g8632",
-      "page": 4,
-      "size": 25,
-      "style": "Source Sans 3|400|#2B4243",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-kenya-weaving-quarter-g8632",
-      "page": 4,
-      "size": 26,
-      "style": "Source Sans 3|400|#2B4243",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-kettle-on-tinyml-g30297",
-      "page": 3,
-      "size": 22,
-      "style": "Inter|400|#e8e4d8",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-kettle-on-tinyml-g30297",
-      "page": 5,
-      "size": 20,
-      "style": "JetBrains Mono|500|#0f5132",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: after-kicker runs into after-lace"
     },
     {
       "template": "presentation-kilau-gold-soles-g31634",
       "page": 5,
       "size": 17,
       "style": "Jost|500|#E8D9A8",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: n-l1 wraps to 2 lines"
     },
     {
       "template": "presentation-kilau-gold-soles-g31634",
@@ -3366,49 +2617,21 @@
       "page": 2,
       "size": 21,
       "style": "Noto Sans KR|600|#101B20",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-kiln-log-impact-g8537",
-      "page": 2,
-      "size": 27,
-      "style": "Noto Sans KR|500|#FFFFFF",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-kiln-to-table-course-g30711",
-      "page": 5,
-      "size": 24,
-      "style": "Noto Sans|400|#1B1B1B",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-kima-thread-welcome-g34171",
-      "page": 1,
-      "size": 22,
-      "style": "DM Sans|400|#FBFBF8",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-kite-days-brand-g31007",
-      "page": 6,
-      "size": 24,
-      "style": "Pixelify Sans|500|#ffffff",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: 8537-p2-record-label-2 comes too close to 8537-p2-record-value-0"
     },
     {
       "template": "presentation-kopi-joss-nights-g32190",
       "page": 6,
       "size": 22,
       "style": "DM Sans|400|#1C1C1C",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the fr translation would not fit (n-s1l: text 113px taller than its box 76px)"
     },
     {
       "template": "presentation-korbeli-court-lab-g34234",
       "page": 6,
       "size": 20,
       "style": "Spline Sans|400|#F6E8D7",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: breaks-word: minutes-label-4 \"Review\" breaks between \"e\" and \"w\""
     },
     {
       "template": "presentation-korbeli-court-lab-g34234",
@@ -3422,119 +2645,56 @@
       "page": 4,
       "size": 22,
       "style": "Atkinson Hyperlegible Next|700|#FFFFFF",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-krakow-season-assistant-g12583",
-      "page": 5,
-      "size": 25,
-      "style": "Lato|400|#193E2E",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-kratzer-film-nights-g32505",
-      "page": 3,
-      "size": 26,
-      "style": "Space Grotesk|400|#f4efe4",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: e2-l wraps to 2 lines"
     },
     {
       "template": "presentation-la-estrella-quarterly-review-g31273",
       "page": 7,
       "size": 26,
       "style": "Barlow Semi Condensed|600|#1F1D1B",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-la-nappe-jaune-g31524",
-      "page": 4,
-      "size": 26,
-      "style": "Work Sans|500|#b23a2e",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: n0 runs into node0"
     },
     {
       "template": "presentation-la-nappe-jaune-g31524",
       "page": 4,
       "size": 26,
       "style": "Work Sans|500|#2b2118",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-lachine-paddle-season-g32043",
-      "page": 3,
-      "size": 26,
-      "style": "Karla|600|#F5F0E4",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-ladeira-gazette-report-g31240",
-      "page": 4,
-      "size": 26,
-      "style": "Source Serif 4|400|#3A3835",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the es translation would not fit (row-label-3: text 67px taller than its box 38px)"
     },
     {
       "template": "presentation-lakeside-sailing-youth-g34308",
       "page": 4,
       "size": 26,
       "style": "Karla|600|#2A2622",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the fr translation would not fit (b-l0: text 105px taller than its box 75px)"
     },
     {
       "template": "presentation-lantern-arc-wushu-g34210",
       "page": 7,
       "size": 24,
       "style": "Barlow|700|#1A1A1A",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-lantern-yard-launch-g30757",
-      "page": 6,
-      "size": 22,
-      "style": "Source Sans 3|700|#f4efe4",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-lantern-yard-launch-g30757",
-      "page": 6,
-      "size": 22,
-      "style": "Source Sans 3|700|#13161C",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-larkveil-first-light-g39603",
-      "page": 6,
-      "size": 25,
-      "style": "IBM Plex Mono|500|#F5CCA0",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: home-minute-label-2 runs into habit-cloud"
     },
     {
       "template": "presentation-lastlight-clear-departures-g32174",
       "page": 8,
       "size": 25,
       "style": "Hanken Grotesk|400|#F1F4FC",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: allocation-value-0 comes too close to allocation-value-1"
     },
     {
       "template": "presentation-linden-freight-q3-operating-review-g39815",
       "page": 1,
       "size": 24,
       "style": "Hanken Grotesk|400|#CCCCCC",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the es translation would not fit (cover-target: text 97px taller than its box 72px)"
     },
     {
       "template": "presentation-linden-freight-q3-operating-review-g39815",
       "page": 2,
       "size": 22,
       "style": "Hanken Grotesk|500|#CCCCCC",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-linden-freight-q3-operating-review-g39815",
-      "page": 2,
-      "size": 26,
-      "style": "Hanken Grotesk|400|#CCCCCC",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: metric-label-1 runs into stats-top"
     },
     {
       "template": "presentation-linden-freight-q3-operating-review-g39815",
@@ -3548,7 +2708,7 @@
       "page": 4,
       "size": 22,
       "style": "Hanken Grotesk|500|#0A0A0A",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: cost-key-2-label runs into cost-key-3-swatch"
     },
     {
       "template": "presentation-linden-freight-q3-operating-review-g39815",
@@ -3560,562 +2720,212 @@
     {
       "template": "presentation-local1000-annual-report-geometric-op-g20529",
       "page": 3,
-      "size": 17,
-      "style": "IBM Plex Mono|400|#FBF3E2",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-local1000-annual-report-geometric-op-g20529",
-      "page": 3,
-      "size": 17,
-      "style": "IBM Plex Mono|400|#28385D",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-local1000-annual-report-geometric-op-g20529",
-      "page": 3,
       "size": 23,
       "style": "IBM Plex Mono|400|#EAE2D0",
       "reason": "would break the layout: p3-cDl wraps to 3 lines"
     },
     {
-      "template": "presentation-local1000-annual-report-geometric-op-g20529",
-      "page": 4,
-      "size": 26,
-      "style": "Space Grotesk|400|#28385D",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-local1000-annual-report-nordic-noir-g20645",
-      "page": 2,
-      "size": 22,
-      "style": "Noto Sans JP|600|#F1EADB",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-local1000-annual-report-vintage-stamp-g20772",
-      "page": 1,
-      "size": 22,
-      "style": "Barlow|700|#401928",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-local1000-bachelor-prom-sweet16-event-g20898",
-      "page": 3,
-      "size": 24,
-      "style": "Source Sans 3|400|#E7E0EB",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-local1000-case-study-bauhaus-geometric-g20779",
-      "page": 4,
-      "size": 25,
-      "style": "Source Sans 3|400|#e7edf2",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-local1000-case-study-nordic-noir-g20768",
-      "page": 2,
-      "size": 27,
-      "style": "Noto Sans KR|400|#B8DACE",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-local1000-education-lecture-duotone-photographic-g20507",
-      "page": 2,
-      "size": 24,
-      "style": "Inter|700|#EFE9D6",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-local1000-education-lecture-luxe-gold-g20646",
-      "page": 4,
-      "size": 21,
-      "style": "Alexandria|400|#F0E4C6",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
       "template": "presentation-local1000-elbtor-hafen-quartalsbericht-g20649",
       "page": 2,
       "size": 20,
       "style": "IBM Plex Mono|500|#FFFFFF",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: p2-kpi-lab-1 wraps to 2 lines"
     },
     {
       "template": "presentation-local1000-elbtor-hafen-quartalsbericht-g20649",
       "page": 3,
       "size": 20,
       "style": "IBM Plex Mono|500|#FFFFFF",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-local1000-ethiopian-coffee-ceremony-buna-export-g20368",
-      "page": 2,
-      "size": 26,
-      "style": "IBM Plex Mono|400|#EFE5D0",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-local1000-ethiopian-coffee-ceremony-buna-export-g20368",
-      "page": 2,
-      "size": 27,
-      "style": "IBM Plex Mono|400|#EFE5D0",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: p3-fact-lab-1 runs into p3-gv4"
     },
     {
       "template": "presentation-local1000-ethiopian-coffee-ceremony-buna-export-g20368",
       "page": 6,
       "size": 18,
       "style": "IBM Plex Mono|400|#292D28",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-local1000-insurance-broker-family-protection-g20026",
-      "page": 4,
-      "size": 26,
-      "style": "Source Sans 3|400|#243E45",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-local1000-marine-biology-field-course-g20901",
-      "page": 3,
-      "size": 23,
-      "style": "Source Sans 3|400|#416465",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: p3-stat1l wraps to 2 lines"
     },
     {
       "template": "presentation-local1000-tax-accounting-firm-year-end-g20214",
       "page": 2,
       "size": 24,
       "style": "Source Sans 3|400|#d8ece8",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-local1000-thai-wellness-spa-franchise-g20046",
-      "page": 4,
-      "size": 23,
-      "style": "Sarabun|400|#E2F1EB",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: amount-marker runs into axis"
     },
     {
       "template": "presentation-local1000-thai-wellness-spa-franchise-g20046",
       "page": 4,
       "size": 24,
       "style": "Sarabun|500|#F7DC95",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: year-2022 runs into grid-0"
     },
     {
       "template": "presentation-local1000-tidal-marsh-restoration-report-g20775",
       "page": 4,
       "size": 25,
       "style": "Source Sans 3|400|#092f3c",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-lucknow-courtyard-fundraiser-g8636",
-      "page": 4,
-      "size": 25,
-      "style": "Noto Sans Devanagari|400|#DBE4D9",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-lucknow-courtyard-fundraiser-g8636",
-      "page": 5,
-      "size": 27,
-      "style": "Noto Sans Devanagari|400|#DBE4D9",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-madras-impact-report-g31863",
-      "page": 4,
-      "size": 26,
-      "style": "Barlow|500|#3A1410",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-make-room-to-move-g32427",
-      "page": 4,
-      "size": 23,
-      "style": "Alegreya Sans|400|#FFF8EA",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: t7 comes too close to t4"
     },
     {
       "template": "presentation-mama-pwani-chama-g30748",
       "page": 2,
       "size": 23,
       "style": "DM Sans|400|#1e3d59",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-mama-pwani-chama-g30748",
-      "page": 3,
-      "size": 27,
-      "style": "DM Sans|700|#1e3d59",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-mare-surf-q3-review-g31968",
-      "page": 3,
-      "size": 22,
-      "style": "Courier Prime|400|#000000",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: b0 comes too close to a0"
     },
     {
       "template": "presentation-mare-surf-q3-review-g31968",
       "page": 6,
       "size": 24,
       "style": "Arimo|400|#000000",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-medallion-quay-review-g30241",
-      "page": 5,
-      "size": 24,
-      "style": "EB Garamond|500|#f1e4c8",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: score-l wraps to 2 lines"
     },
     {
       "template": "presentation-mended-pages-press-g31582",
       "page": 6,
       "size": 22,
       "style": "Work Sans|400|#1e2b4a",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-mended-pages-press-g31582",
-      "page": 6,
-      "size": 26,
-      "style": "Work Sans|500|#1e2b4a",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: p6-l2 wraps to 2 lines"
     },
     {
       "template": "presentation-midnight-counter-noodle-bar-pitch-g39823",
       "page": 2,
       "size": 24,
       "style": "Inter|400|#7C8393",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: street-footfall-label leaves street-footfall-label-ink"
     },
     {
       "template": "presentation-mil-ruedas-launch-g32005",
       "page": 2,
       "size": 22,
       "style": "DM Sans|500|#1e1e24",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-mill-phase-mumbai-g32780",
-      "page": 6,
-      "size": 26,
-      "style": "Hanken Grotesk|400|#9DB3C4",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-minute-through-painted-valley-g30666",
-      "page": 4,
-      "size": 26,
-      "style": "Source Sans 3|400|#F2E8D0",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-minute-through-painted-valley-g30666",
-      "page": 4,
-      "size": 26,
-      "style": "Source Sans 3|400|#142B55",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-missing-tile-trail-g31308",
-      "page": 5,
-      "size": 20,
-      "style": "Nunito|600|#fffbf5",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-missing-tile-trail-g31308",
-      "page": 5,
-      "size": 24,
-      "style": "Nunito|600|#FFFBF5",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the es translation would not fit (chip-l-2: text 69px taller than its box 51px)"
     },
     {
       "template": "presentation-moire-nights-season-g30752",
       "page": 2,
       "size": 22,
       "style": "Instrument Sans|400|#141414",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-moire-nights-season-g30752",
-      "page": 3,
-      "size": 26,
-      "style": "Instrument Sans|400|#f4f4f2",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-moon-moth-night-festival-g30142",
-      "page": 3,
-      "size": 24,
-      "style": "Manrope|400|#D8D2C8",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-moon-moth-night-festival-g30142",
-      "page": 3,
-      "size": 24,
-      "style": "Manrope|400|#F3EEE8",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-moon-moth-night-festival-g30142",
-      "page": 3,
-      "size": 24,
-      "style": "Manrope|400|#0F0D12",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-morning-mile-g32529",
-      "page": 2,
-      "size": 23,
-      "style": "IBM Plex Sans|400|#DCE8ED",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-mouraria-shopfront-plan-g30080",
-      "page": 3,
-      "size": 26,
-      "style": "IBM Plex Sans|400|#d8ffe8",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the es translation would not fit (a-b3: text 76px taller than its box 46px)"
     },
     {
       "template": "presentation-mouraria-shopfront-plan-g30080",
       "page": 4,
       "size": 26,
       "style": "IBM Plex Sans|400|#d8ffe8",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: without-what-0 runs into without-rule-0"
     },
     {
       "template": "presentation-movable-square-bixiga-g30077",
       "page": 2,
       "size": 24,
       "style": "DM Sans|500|#1A1A1A",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: s-lab-0 wraps to 3 lines"
     },
     {
       "template": "presentation-movable-square-bixiga-g30077",
       "page": 2,
       "size": 24,
       "style": "DM Sans|500|#FFFFFF",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-munich-glitzerpause-dance-social-g30414",
-      "page": 3,
-      "size": 25,
-      "style": "Barlow|600|#451C3C",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: s-lab-1 wraps to 3 lines"
     },
     {
       "template": "presentation-mutrah-lattice-window-g31606",
       "page": 3,
       "size": 24,
       "style": "Alegreya Sans|400|#C3AF97",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-mycorrhizal-networks-thesis-defence-g39809",
-      "page": 5,
-      "size": 20,
-      "style": "Source Serif 4|400|#111111",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-neem-yard-cash-g32628",
-      "page": 2,
-      "size": 25,
-      "style": "Commissioner|400|#57614B",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-neungseon-route-atlas-g13330",
-      "page": 1,
-      "size": 26,
-      "style": "Gothic A1|700|#28535C",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the ja translation would not fit (s3-label: text 74px taller than its box 41px)"
     },
     {
       "template": "presentation-neungseon-route-atlas-g13330",
       "page": 3,
       "size": 23,
       "style": "Gothic A1|400|#EAF0DD",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-neungseon-route-atlas-g13330",
-      "page": 3,
-      "size": 26,
-      "style": "Gothic A1|700|#EAF0DD",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-neungseon-route-atlas-g13330",
-      "page": 4,
-      "size": 25,
-      "style": "Gothic A1|700|#28535C",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-neungseon-route-atlas-g13330",
-      "page": 5,
-      "size": 25,
-      "style": "Gothic A1|700|#D9C96C",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-neungseon-route-atlas-g13330",
-      "page": 6,
-      "size": 26,
-      "style": "Gothic A1|700|#28535C",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-new-orleans-felt-millinery-g30162",
-      "page": 7,
-      "size": 25,
-      "style": "Epilogue|400|#F2EFEA",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: p3-r1-alt-471 runs into corrected-21-3-b012-21-473"
     },
     {
       "template": "presentation-nganviet-chalk-boundaries-g9335",
       "page": 4,
       "size": 25,
       "style": "Noto Sans|400|#d9e1d5",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-night-garden-atelier-g32623",
-      "page": 5,
-      "size": 24,
-      "style": "Hanken Grotesk|600|#FFF1D6",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-night-garden-atelier-g32623",
-      "page": 7,
-      "size": 24,
-      "style": "Hanken Grotesk|400|#E8B23A",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-north-lantern-partners-g34174",
-      "page": 7,
-      "size": 24,
-      "style": "B612|400|#A3A3A3",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-nuvellan-resident-welcome-g34206",
-      "page": 1,
-      "size": 27,
-      "style": "Source Sans 3|400|#D8DFDF",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-nuvrali-glass-gathering-g34189",
-      "page": 7,
-      "size": 26,
-      "style": "Spline Sans|400|#F5F3EE",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-offbeat-kitchen-g32527",
-      "page": 6,
-      "size": 22,
-      "style": "Spline Sans|400|#CDD1CA",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the ja translation would not fit (p3-col4: text 99px taller than its box 72px)"
     },
     {
       "template": "presentation-one-circle-eight-points-g30685",
       "page": 5,
       "size": 20,
       "style": "Nunito Sans|700|#17223B",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: label-1 wraps to 2 lines"
     },
     {
       "template": "presentation-one-circle-eight-points-g30685",
       "page": 5,
       "size": 20,
       "style": "Nunito Sans|700|#17223b",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: label-2 wraps to 2 lines"
     },
     {
       "template": "presentation-one-circle-eight-points-g30685",
       "page": 5,
       "size": 20,
       "style": "Nunito Sans|700|#f4f3ee",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: label-3 wraps to 2 lines"
     },
     {
       "template": "presentation-one-more-cup-g30974",
       "page": 3,
       "size": 20,
       "style": "Work Sans|600|#6B3A2A",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: clay-row-2-label comes too close to clay-row-2-value"
     },
     {
       "template": "presentation-one-more-cup-g30974",
       "page": 5,
       "size": 22,
       "style": "Work Sans|500|#FAF1DC",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: stat-1-label wraps to 2 lines"
     },
     {
       "template": "presentation-one-more-tea-room-g31226",
       "page": 2,
       "size": 22,
       "style": "Work Sans|500|#2E2E2E",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: k-s2l wraps to 2 lines"
     },
     {
       "template": "presentation-one-more-tea-room-g31226",
       "page": 2,
       "size": 24,
       "style": "Work Sans|500|#2E2E2E",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: k-pctl wraps to 2 lines"
     },
     {
       "template": "presentation-one-patch-winter-g32694",
       "page": 5,
       "size": 24,
       "style": "Karla|400|#FBF8F2",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: breaks-word: session-0-label \"places\" breaks between \"e\" and \"s\""
     },
     {
       "template": "presentation-one-tape-four-turns-g30683",
       "page": 6,
       "size": 20,
       "style": "Courier Prime|400|#4A4A48",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-open-books-tuyau-g30622",
-      "page": 3,
-      "size": 22,
-      "style": "IBM Plex Mono|600|#F2C230",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: overlaps-text: c-a-0-b meets \" 7 \" (c-a-1-b)"
     },
     {
       "template": "presentation-open-your-carteira-g30723",
       "page": 4,
       "size": 20,
       "style": "Source Sans 3|400|#2B2B2A",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: detail-4 runs into rule-4"
     },
     {
       "template": "presentation-open-your-carteira-g30723",
       "page": 6,
       "size": 22,
       "style": "Source Sans 3|400|#2B2B2A",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: stat-2-label wraps to 2 lines"
     },
     {
       "template": "presentation-open-your-carteira-g30723",
@@ -4125,242 +2935,95 @@
       "reason": "would break the layout: tick-0-label runs into ruler-track"
     },
     {
-      "template": "presentation-orvelumo-everyday-forms-g34157",
-      "page": 7,
-      "size": 27,
-      "style": "Instrument Sans|400|#F3EDDF",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-orvelumo-everyday-forms-g34157",
-      "page": 8,
-      "size": 27,
-      "style": "Instrument Sans|400|#303736",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-orven-nook-review-g34117",
-      "page": 4,
-      "size": 25,
-      "style": "Spline Sans|400|#283C32",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-osaka-lunch-packaging-g6355",
-      "page": 2,
-      "size": 27,
-      "style": "Murecho|400|#2D423D",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
       "template": "presentation-paint-eaves-together-g30372",
       "page": 3,
       "size": 21,
       "style": "IBM Plex Sans KR|400|#1d1d1b",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the fr translation would not fit (label-2: text 113px taller than its box 79px)"
     },
     {
       "template": "presentation-paint-eaves-together-g30372",
       "page": 3,
       "size": 22,
       "style": "IBM Plex Sans KR|600|#1d1d1b",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-palermo-room-sleeve-g6536",
-      "page": 4,
-      "size": 26,
-      "style": "Public Sans|400|#554A87",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-palmyra-shade-lab-g32837",
-      "page": 7,
-      "size": 25,
-      "style": "Alegreya Sans|700|#185653",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-paris-anniversary-weekend-g32155",
-      "page": 4,
-      "size": 24,
-      "style": "Source Sans 3|400|#453742",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-patio-common-catalogue-g32647",
-      "page": 1,
-      "size": 23,
-      "style": "DM Mono|400|#A6A39C",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: bar-label-3 runs into bar-3-a"
     },
     {
       "template": "presentation-pause-parcel-pitch-g8568",
       "page": 3,
       "size": 25,
       "style": "Noto Sans Arabic|400|#FCFEFA",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-pause-parcel-pitch-g8568",
-      "page": 6,
-      "size": 25,
-      "style": "Noto Sans Arabic|400|#FCFEFA",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: g8568-p3-e17 runs out of its box"
     },
     {
       "template": "presentation-pearl-light-shophouse-g30233",
       "page": 2,
       "size": 22,
       "style": "Nunito Sans|600|#2A1A10",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-pearl-ribbon-rewear-salon-g30124",
-      "page": 6,
-      "size": 27,
-      "style": "Noto Sans SC|400|#FFF4DE",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-pebblepulse-movement-month-g34190",
-      "page": 1,
-      "size": 26,
-      "style": "Spline Sans|400|#162E29",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: stat-label-1 wraps to 2 lines"
     },
     {
       "template": "presentation-pebblepulse-movement-month-g34190",
       "page": 2,
       "size": 26,
       "style": "Spline Sans|400|#162E29",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-pick-up-the-stitch-g30458",
-      "page": 3,
-      "size": 26,
-      "style": "DM Sans|500|#1f2639",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the es translation would not fit (total-label-1: text 68px taller than its box 58px)"
     },
     {
       "template": "presentation-pieced-dark-sky-survey-g30044",
       "page": 4,
       "size": 22,
       "style": "Work Sans|400|#ece4d4",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-pieced-dark-sky-survey-g30044",
-      "page": 4,
-      "size": 26,
-      "style": "Work Sans|400|#ece4d4",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: stat-label-3 wraps to 2 lines"
     },
     {
       "template": "presentation-pierced-sound-jali-g31087",
       "page": 4,
       "size": 21,
       "style": "Hind|400|#e9dcc6",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: warm-stat-label runs out of its box"
     },
     {
       "template": "presentation-pinhole-four-seasons-g30893",
       "page": 4,
       "size": 20,
       "style": "Karla|400|#2E2E2C",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: n-lab0 wraps to 2 lines"
     },
     {
       "template": "presentation-piplo-pocket-franchise-g34153",
       "page": 7,
       "size": 23,
       "style": "IBM Plex Sans|400|#292521",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-porch-loop-portland-g32633",
-      "page": 2,
-      "size": 27,
-      "style": "Hanken Grotesk|500|#23474B",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-portico-one-launch-g30908",
-      "page": 4,
-      "size": 26,
-      "style": "Archivo|500|#F4EBD9",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-porto-courtyard-homes-g30261",
-      "page": 3,
-      "size": 25,
-      "style": "Fira Sans|700|#FFFFFF",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-porto-street-letters-g34043",
-      "page": 6,
-      "size": 27,
-      "style": "Source Sans 3|400|#FBF3E2",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-postmark-cupping-table-g11344",
-      "page": 3,
-      "size": 25,
-      "style": "Lato|400|#314841",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: month-unit-3 leaves rollout-path"
     },
     {
       "template": "presentation-postmortem-41-minute-outage-g39825",
       "page": 4,
       "size": 19.2,
       "style": "JetBrains Mono|400|#2D302A",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: overflows-box: connections-limit-remaining line 448 px wide in a box of 307 px"
     },
     {
       "template": "presentation-postmortem-41-minute-outage-g39825",
       "page": 7,
       "size": 19.2,
       "style": "JetBrains Mono|400|#2D302A",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-prairie-side-b-g31859",
-      "page": 5,
-      "size": 27,
-      "style": "Nunito Sans|400|#110D18",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-preorder-edition-g34118",
-      "page": 2,
-      "size": 22,
-      "style": "Source Sans 3|400|#F4F0E8",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: overflows-box: table-rule line 2156 px wide in a box of 1478 px"
     },
     {
       "template": "presentation-preorder-edition-g34118",
       "page": 3,
       "size": 21,
       "style": "Source Sans 3|400|#702B3C",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-preorder-edition-g34118",
-      "page": 6,
-      "size": 26,
-      "style": "Source Sans 3|400|#282525",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the ja translation would not fit (extract-page-label: text 69px taller than its box 49px)"
     },
     {
       "template": "presentation-pressed-for-profit-g32040",
       "page": 4,
       "size": 20,
       "style": "Spline Sans|600|#E9D9A6",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: p4-bar-label runs into p4-bar-track"
     },
     {
       "template": "presentation-pressed-for-profit-g32040",
@@ -4374,231 +3037,112 @@
       "page": 5,
       "size": 18,
       "style": "Spline Sans|400|#F4EFE6",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the fr translation would not fit (p5-post-label: text 109px taller than its box 73px)"
     },
     {
       "template": "presentation-produce-ticket-proposal-g8533",
       "page": 5,
       "size": 24,
       "style": "Noto Sans JP|500|#FFFFFF",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the fr translation would not fit (8533-p5-cost-label-2: text 74px taller than its box 58px)"
     },
     {
       "template": "presentation-pronto-suppli-pitch-g30691",
       "page": 2,
       "size": 24,
       "style": "Work Sans|400|#F2EDE3",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-pronto-suppli-pitch-g30691",
-      "page": 2,
-      "size": 24,
-      "style": "Work Sans|400|#141414",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: k0-b wraps to 2 lines"
     },
     {
       "template": "presentation-pronto-suppli-pitch-g30691",
       "page": 3,
       "size": 24,
       "style": "Work Sans|600|#F2EDE3",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: s-l2 wraps to 2 lines"
     },
     {
       "template": "presentation-pronto-suppli-pitch-g30691",
       "page": 5,
       "size": 22,
       "style": "Work Sans|500|#141414",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: e0-l runs into e0-dot"
     },
     {
       "template": "presentation-pustak-cycle-books-g31797",
       "page": 3,
       "size": 24,
       "style": "Hind|500|#F2EDE4",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: l2 wraps to 2 lines"
     },
     {
       "template": "presentation-qamar-lattice-cup-g32617",
       "page": 3,
       "size": 24,
       "style": "Outfit|400|#B9A68E",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: s1-label wraps to 2 lines"
     },
     {
       "template": "presentation-quiet-draw-archery-g31704",
       "page": 3,
       "size": 21,
       "style": "Alegreya Sans|400|#e2c375",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-quiet-draw-archery-g31704",
-      "page": 3,
-      "size": 24,
-      "style": "Alegreya Sans|400|#e2c375",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-quiet-edge-g32060",
-      "page": 4,
-      "size": 24,
-      "style": "Archivo|400|#3D3933",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-quiet-gleam-collection-g32867",
-      "page": 7,
-      "size": 27,
-      "style": "Spline Sans|400|#4A2F1E",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-quiet-pocket-festival-g32510",
-      "page": 6,
-      "size": 25,
-      "style": "Source Sans 3|400|#526A7C",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: cell-2-label wraps to 2 lines"
     },
     {
       "template": "presentation-raked-mornings-inn-g30732",
       "page": 4,
       "size": 22,
       "style": "Zen Kaku Gothic New|400|#B9B3A6",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: s-l-0 runs into s-r-0"
     },
     {
       "template": "presentation-random-dog-show-g30860",
       "page": 6,
       "size": 26,
       "style": "Courier Prime|400|#1A1A1A",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: t-what-2 runs into t-node-2"
     },
     {
       "template": "presentation-reading-street-medina-g30646",
       "page": 5,
       "size": 24,
       "style": "Source Sans 3|500|#F4ECDC",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-reed-by-reed-careers-g32651",
-      "page": 3,
-      "size": 26,
-      "style": "Instrument Sans|400|#F2E7D0",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: s2-label wraps to 2 lines"
     },
     {
       "template": "presentation-reef-station-handout-g30798",
       "page": 4,
       "size": 24,
       "style": "Courier Prime|400|#46306F",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-rest-stop-muscat-film-g8547",
-      "page": 2,
-      "size": 27,
-      "style": "Noto Sans Arabic|600|#FFFFFF",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the es translation would not fit (stat2-lab: text 105px taller than its box 93px)"
     },
     {
       "template": "presentation-rest-stop-muscat-film-g8547",
       "page": 3,
       "size": 23,
       "style": "Noto Sans Arabic|600|#FFFFFF",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: 8547-p3-anchor-label runs into 8547-p3-original-closing-transit-art"
     },
     {
       "template": "presentation-riversdale-commons-plan-g30696",
       "page": 4,
       "size": 22,
       "style": "Courier Prime|700|#7fa4d9",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the es translation would not fit (eyebrow: text 70px taller than its box 38px)"
     },
     {
       "template": "presentation-riversdale-commons-plan-g30696",
       "page": 4,
       "size": 24,
       "style": "Source Serif 4|400|#8DB2E8",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-rooiberg-trail-run-g31052",
-      "page": 2,
-      "size": 26,
-      "style": "Barlow|500|#3B2A1E",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-rooiberg-trail-run-g31052",
-      "page": 2,
-      "size": 26,
-      "style": "Barlow|500|#E9DFCF",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-rooiberg-trail-run-g31052",
-      "page": 4,
-      "size": 22,
-      "style": "Barlow|600|#E9DFCF",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-room-for-breeze-g32760",
-      "page": 2,
-      "size": 27,
-      "style": "Hanken Grotesk|400|#173f40",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-room-keeps-draft-g32687",
-      "page": 3,
-      "size": 25,
-      "style": "Instrument Sans|400|#263438",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-roomlight-one-location-g31153",
-      "page": 4,
-      "size": 24,
-      "style": "Source Sans 3|400|#F2EBDD",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-rooms-beneath-rain-g34229",
-      "page": 4,
-      "size": 23,
-      "style": "IBM Plex Sans|400|#6E5E8C",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-rooms-beneath-rain-g34229",
-      "page": 4,
-      "size": 25,
-      "style": "IBM Plex Sans|400|#302A43",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the es translation would not fit (stat-3-label: text 113px taller than its box 105px)"
     },
     {
       "template": "presentation-round-house-farms-g32258",
       "page": 5,
       "size": 24,
       "style": "Source Sans 3|500|#2A1F1A",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-route-seven-library-bus-g30333",
-      "page": 3,
-      "size": 24,
-      "style": "Archivo|500|#1a1a1a",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "presentation-saigon-inlaid-with-light-g31787",
-      "page": 1,
-      "size": 26,
-      "style": "Be Vietnam Pro|400|#C6D9CE",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the es translation would not fit (n-payl: text 76px taller than its box 70px)"
     },
     {
       "template": "presentation-saigon-ledger-reading-g6349",
