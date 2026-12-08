@@ -12,7 +12,7 @@ import { serviceWorkerSource } from './service-worker'
 import { converterFolders } from './convert-files'
 import { aacCode, modelCode, writeOfflinePlan } from './offline-plan'
 import { chunksFor, walk } from './bundle-files'
-import { compressedSizes, sizedFile } from './compressed-sizes'
+import { chunkHashes, compressedSizes, sizedFile } from './compressed-sizes'
 import {
   moduleProvenance,
   workerImportGraph,
@@ -194,11 +194,14 @@ export function staticOutput(): Plugin {
       )
       // measured only: Cloudflare Pages compresses responses itself, and compressed copies
       // would double the deployed file count (config/compressed-sizes.ts)
-      const sizes = (await compressedSizes(files.filter(sizedFile))).map((entry) => ({
-        ...entry,
-        // the bundle's and the preload list's `/` on Windows too
-        file: relative(outDir, entry.file).replaceAll('\\', '/'),
-      }))
+      const hashes = chunkHashes(files.map((file) => relative(outDir, file)))
+      const sizes = (await compressedSizes(files.filter(sizedFile), undefined, hashes)).map(
+        (entry) => ({
+          ...entry,
+          // the bundle's and the preload list's `/` on Windows too
+          file: relative(outDir, entry.file).replaceAll('\\', '/'),
+        }),
+      )
       const initialJavaScript = sizes.filter(
         (entry) => initialAssets.includes(entry.file) && entry.file.endsWith('.js'),
       )

@@ -308,6 +308,16 @@ it('an edit made while a save writes is in the next save, after that save comple
   expect(view.ctx.onDirty).not.toHaveBeenCalled()
 })
 
+it('a Word recovery copy, unchecked by the field guard, is marked to save as a new file', async () => {
+  const view = await open()
+  const { editor } = await ready(view)
+  append(editor, ' Edited.')
+  expect((await view.handle.save({ background: true })).saveAsFirst).toBe(true)
+  await view.api.openCopy()
+  expect(copied(view).saveAsFirst).toBeUndefined()
+  expect((await view.handle.save()).saveAsFirst).toBeUndefined()
+})
+
 it('Docs New Window without a document asks the shell for a blank document', async () => {
   const view = await open()
   const { file } = await ready(view)

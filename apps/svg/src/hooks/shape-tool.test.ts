@@ -15,8 +15,20 @@ import { forAll, SetNodePropsCommand } from '../store/commands'
 import { enterMode } from '../store/mode'
 import { mountApp, stubCanvasLayout } from './test/app-testing'
 
+// a dictionary fetch that fails (offline)
+const offline = vi.hoisted(() => ({ on: false }))
+vi.mock('@gladoffice/artboard/strings-in', async (original) => {
+  const real = await original<typeof import('@gladoffice/artboard/strings-in')>()
+  return {
+    ...real,
+    artboardStringsIn: (lang: string) =>
+      offline.on ? Promise.reject(new Error('offline')) : real.artboardStringsIn(lang),
+  }
+})
+
 beforeEach(stubCanvasLayout)
 afterEach(() => {
+  offline.on = false
   vi.restoreAllMocks()
   document.body.replaceChildren()
 })
@@ -93,6 +105,18 @@ describe('basic shapes tool', { timeout: 30_000 }, () => {
     )
     // a switch of language while it is open follows live
     await app.editor.setLang('en')
+    await vi.waitFor(() => {
+      flushSync()
+      expect(names()).toEqual({ group: 'Rectangles', shape: 'Rectangle' })
+    })
+    // a dictionary that cannot load: English, not the previous language's names
+    await app.editor.setLang('de')
+    await vi.waitFor(() => {
+      flushSync()
+      expect(names().group).toBe(de('Rectangles'))
+    })
+    offline.on = true
+    await app.editor.setLang('fr').catch(() => undefined)
     await vi.waitFor(() => {
       flushSync()
       expect(names()).toEqual({ group: 'Rectangles', shape: 'Rectangle' })

@@ -433,11 +433,32 @@ it('clear_conditional_formats with a range removes only the rules touching it', 
 it.each([
   {
     validation: { kind: 'list' as const, values: ['West', 'East'] },
-    expected: { type: 'list', formula1: '["West","East"]' },
+    expected: { type: 'list', formula1: 'West,East', errorStyle: 1 },
   },
   {
     validation: { kind: 'numberBetween' as const, min: 0, max: 100 },
     expected: { type: 'decimal', operator: 'between', formula1: '0', formula2: '100' },
+  },
+  {
+    validation: {
+      kind: 'textLength' as const,
+      operator: 'lessThanOrEqual' as const,
+      value: 8,
+      ignoreBlank: false,
+      inputMessage: 'At most 8 letters',
+      errorStyle: 'warning' as const,
+      errorMessage: 'Shorten it',
+    },
+    expected: {
+      type: 'textLength',
+      operator: 'lessThanOrEqual',
+      formula1: '8',
+      allowBlank: false,
+      showInputMessage: true,
+      prompt: 'At most 8 letters',
+      errorStyle: 2,
+      error: 'Shorten it',
+    },
   },
 ])(
   'set_data_validation installs $validation.kind and null removes it from grid and save with undo',

@@ -93,6 +93,13 @@ describe('sheets: the row height field shows its unit', () => {
     expect(mounted!.commands).toEqual(['row-height:28.35'])
   })
 
+  it('a height out of range is refused before it is rounded', async () => {
+    const { input } = await open('row')
+    typeAndEnter(input, '-0.001')
+    typeAndEnter(input, '409.501')
+    expect(mounted!.commands).toEqual([])
+  })
+
   it('a column width in characters keeps its label and has no length unit', async () => {
     const { dialog, input } = await open('col')
     expect(unitOf(input)).toBeNull()
@@ -112,5 +119,18 @@ describe('sheets: the zoom field shows its unit', () => {
     expect(unitOf(input)).toBe('%')
     typeAndEnter(input, '150%')
     expect(mounted.commands).toEqual(['zoom:150'])
+  })
+
+  it('ArrowUp and ArrowDown step the percent by 10', async () => {
+    mounted = mountChromePart(Dialogs, {}, { snapshot: { zoomPercent: 100 } })
+    mounted.chrome.openDialog({ kind: 'zoom' })
+    flushSync()
+    const dialog = await dialogCard(mounted.target)
+    const input = dialog.querySelector<HTMLInputElement>('[data-command="dialog.zoom.percent"]')!
+    for (const key of ['ArrowUp', 'ArrowUp', 'ArrowDown'])
+      flushSync(() => input.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true })))
+    expect(input.value).toBe('110')
+    typeAndEnter(input, input.value)
+    expect(mounted.commands).toEqual(['zoom:110'])
   })
 })

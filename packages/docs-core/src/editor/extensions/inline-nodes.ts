@@ -45,6 +45,7 @@ import {
   ItalicMark,
   LinkMark,
   RefFieldMark,
+  RevisionOriginalExtension,
   RprChangeMark,
   StrikeMark,
   TextStyleMark,
@@ -749,5 +750,6 @@ export const textboxSubExtensions = withHtmlInertAttributes([
   DelMark,
   // a tracked format change in a box (Comment042) otherwise fails the whole box's load
   RprChangeMark,
+  RevisionOriginalExtension,
   UndoRedo,
 ])

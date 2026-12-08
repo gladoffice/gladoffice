@@ -21,9 +21,8 @@ import type { InkAnnotation, InkTool } from '@gladoffice/docs-core/editor/ink'
 import type { InkPenSettings } from './ink-controls'
 import type { RevisionDisplayMode } from '@gladoffice/docs-core/editor/revision-view'
 import { untrack } from 'svelte'
-import { revisionDisplayState } from '@gladoffice/docs-core/editor/extensions'
+import { setRevisionDisplay as showRevisionDisplay } from '@gladoffice/docs-core/editor/extensions'
 import type { DocumentState } from './document-state.svelte'
-import type { DocumentPanelsLate } from './document-panels.svelte'
 import type { FootnoteArea } from './last-page-footnotes'
 
 type SetStateAction<T> = T | ((previous: T) => T)
@@ -32,7 +31,7 @@ type SetStateAction<T> = T | ((previous: T) => T)
  * The panels' first part: the side panes and their dialogs, comments, notes and sources,
  * watermark, ink, theme, tracked changes and protection (document-panels.svelte.ts).
  */
-export function createDocumentPanes(st: DocumentState, late: DocumentPanelsLate) {
+export function createDocumentPanes(st: DocumentState) {
   let showShortcuts = $state.raw(false)
   const setShowShortcuts = (
     value: typeof showShortcuts | ((previous: typeof showShortcuts) => typeof showShortcuts),
@@ -442,11 +441,7 @@ export function createDocumentPanes(st: DocumentState, late: DocumentPanelsLate)
 
   $effect(() => {
     void [revisionDisplay]
-    return untrack(() => {
-      revisionDisplayState.mode = revisionDisplay
-      if (late.editor)
-        late.editor.view.dispatch(late.editor.state.tr.setMeta('addToHistory', false))
-    })
+    return untrack(() => showRevisionDisplay(revisionDisplay))
   })
 
   const delSectBreaks = $derived.by(() => {

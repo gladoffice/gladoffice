@@ -376,7 +376,8 @@ describe('captions', () => {
       left: '图 1 测试',
       szHalfPoints: 18,
       align: 'center',
-      runs: [{ text: '图 1 测试', color: '44546A', sizeHalfPoints: 18 }],
+      // the SEQ result is its own (field) run
+      runs: ['图 ', '1', ' 测试'].map((text) => ({ text, color: '44546A', sizeHalfPoints: 18 })),
       spaceBeforeTwips: 80,
       spaceAfterTwips: 200,
     })

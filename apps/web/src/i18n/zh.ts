@@ -185,7 +185,7 @@ export default {
   closeTitle: '保存更改吗？',
   closeMessage: '“{name}”有尚未保存到文件的更改。',
   cancel: '取消',
-  ok: 'OK',
+  ok: '确定',
   discard: '放弃更改',
   save: '保存',
   saveReadyTitle: '文件已准备好',

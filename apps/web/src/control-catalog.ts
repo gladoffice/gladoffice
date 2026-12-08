@@ -305,6 +305,9 @@ export const TOOLS: ToolSpec[] = [
         description: 'The file content in base64 (at most 64 MiB of file).',
       },
       activate: { type: 'boolean', description: 'Show the tab (default true).' },
+      editor: id(
+        "Open with: another editor of the file's Open with choices, such as docs for a .md file or audio for a video (default: the editor the file opens in).",
+      ),
       path: realPath,
     },
     bridgeOnly: ['name', 'bytesBase64', 'activate', 'path'],
@@ -351,6 +354,27 @@ export const TOOLS: ToolSpec[] = [
     properties: {
       tabId,
       format: id('An export format id from the list.'),
+      options: {
+        type: 'object',
+        description:
+          "The export dialog's choices, for a format listed via export: the format takes those it has, the rest stay its defaults.",
+        properties: {
+          bitrate: { type: 'integer', description: 'Sound: MP3 or Ogg Opus kbit/s.' },
+          quality: {
+            type: 'integer',
+            minimum: 1,
+            maximum: 100,
+            description: 'Page images: JPEG quality.',
+          },
+          scale: { type: 'number', minimum: 1, maximum: 3, description: 'Page images: 1, 2 or 3.' },
+          resolution: { type: 'integer', description: 'Video: the height in px, 720 or 1080.' },
+          fps: { type: 'integer', description: 'Video: 30 or 60; GIF: 10 or 15.' },
+          videoQuality: { type: 'string', enum: ['medium', 'high', 'very-high'] },
+          width: { type: 'integer', description: 'GIF: the width in px, 360, 480 or 720.' },
+          toc: { type: 'boolean', description: 'EPUB: a table of contents from the headings.' },
+          bookmarks: { type: 'boolean', description: 'PDF: bookmarks from the headings.' },
+        },
+      },
       deliver,
     },
     bridgeOnly: ['deliver'],

@@ -54,6 +54,11 @@ export interface OfficeFile {
    * the folder type (docs/spec/gladdoc.md, Folder form). Absent for a file.
    */
   form?: 'folder'
+  /**
+   * A recovery copy no save check passed (Docs' Word field guard): a tab restored from it
+   * never saves over its own file unasked (docs/spec/docs-source-roundtrip.md).
+   */
+  saveAsFirst?: true
 }
 
 /** What a linked tab writes back to (docs/spec/shell.md, Linked tabs). */

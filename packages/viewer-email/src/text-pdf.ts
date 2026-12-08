@@ -97,7 +97,7 @@ export async function textPdf(
   options: TextPdfOptions = {},
 ): Promise<Uint8Array> {
   const { PDFDocument, rgb } = await import('pdf-lib')
-  const pdf = await PDFDocument.create()
+  const pdf = await PDFDocument.create({ updateMetadata: false })
   if (options.title) pdf.setTitle(options.title)
   pdf.setCreator('GladOffice')
   const texts: Record<Style, string> = { sans: ' ', bold: ' ', mono: ' ' }

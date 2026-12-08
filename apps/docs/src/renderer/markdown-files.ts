@@ -400,7 +400,8 @@ export async function importMarkdownFile(bytes: Uint8Array): Promise<MarkdownImp
       source.warnings.push(warning)
     }
     const { mapDocToSaveBlocks } = await import('@gladoffice/markdown-docx')
-    const mapping = await mapDocToSaveBlocks(document, inlineImage)
+    const blank = await parseDocx(await buildBlankDocx({ paperSize: defaultPaper() }))
+    const mapping = await mapDocToSaveBlocks(document, blank, inlineImage)
     // The shared DOCX exporter starts every ordered list at one. Preserve the authored
     // start in its existing numbering options before writing the temporary document.
     const starts = orderedStarts(document)
@@ -412,11 +413,7 @@ export async function importMarkdownFile(bytes: Uint8Array): Promise<MarkdownImp
         Object.keys(restart.startOverrides).map((level) => [level, starts[index]]),
       )
     })
-    const docxBytes = await saveDocx(
-      await parseDocx(await buildBlankDocx({ paperSize: defaultPaper() })),
-      mapping.blocks,
-      mapping.options,
-    )
+    const docxBytes = await saveDocx(blank, mapping.blocks, mapping.options)
     const parsed = await parseDocx(docxBytes)
     const editing = blocksToPmDoc(parsed.blocks, undefined, pmDocOptions(parsed))
     if (!plans.length && editing.content?.length === 1)

@@ -333,12 +333,16 @@ line weights below. Name the object on that individual unfilled shape with
   Size limit 40 KB. Do: build every object from boxes on the three axes, keep the same light on
   every face. Don't: a vanishing point, a fourth tone, a face shaded with a gradient.
   Checker (`isometric`, errors): `iso-faces`, a swatch drawn in more than three colours;
-  `iso-angle`, a drawing that mixes the 30° and the 2:1 axes, or whose straight edges
-  (path, polygon, polyline, rect and line edges at least 12 units long; curves are not
-  measured) are more than 20 % off the axes, by length: an edge is on an axis when its
-  direction is within 2° of 0°, 90° or ±30° (or ±26.57°); a gable or a ramp may be off the
-  axes, a whole drawing may not. Warnings: `iso-angle` over 5 % off the axes, or no straight
-  edge on the 30° axes at all. `view` and `rig` outside the rule above are `style` errors.
+  `iso-angle`, a drawing whose straight edges (path, polygon, polyline, rect and line edges at
+  least 12 units long; curves are not measured) are more than 40 % off the axes, by length: an
+  edge is on an axis when its direction is within 2° of 0°, 90° or ±30° (or ±26.57°); a gable
+  or a ramp may be off the axes, a whole drawing may not. `iso-angle` is also an error when the
+  drawing mixes the 30° and the 2:1 axes, that is, when the shorter of the two families is more
+  than 10 % of the sloped edge length (draw in one family; the 10 % only forgives rounding).
+  Warnings: `iso-angle` over 20 % off the axes, or no straight edge on the 30° axes at all.
+  `view` and `rig` outside the rule above are `style` errors. These are the checker's values
+  (`tools/svg-assets/lib/styles.mjs`), under which the owner approved the SVG-STYLEPILOT1
+  drawings (2026-12-06).
 - **`hand-drawn` — hand-drawn (owner, 2026-12-03).** The look of a felt pen or a brush on
   paper: irregular lines with a slight wobble, made as stroked paths with round caps and round
   joins or as filled paths (a brush stroke that swells and thins), loose flat colour patches

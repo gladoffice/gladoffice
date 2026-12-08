@@ -17,7 +17,9 @@ import {
   unitId,
   untranslated,
 } from '../src/docs/lib/translations'
-import { REPO } from '../src/lib/paths.mjs'
+import { DICTIONARIES } from '../src/docs/i18n/strings'
+import { CACHE, REPO } from '../src/lib/paths.mjs'
+import { SITE_LANGS } from '../src/lib/types'
 
 const read = (path: string) => readFileSync(join(REPO, path), 'utf8')
 const OUT = join(REPO, 'dist-docs')
@@ -207,14 +209,31 @@ describe('developer docs', () => {
   })
 
   it('a language that is not delivered has no page, no sitemap and no hreflang', () => {
-    // the delivered languages are the dictionaries beside en.ts (none yet)
-    const dictionaries = readdirSync(join(REPO, 'apps/styles-site/src/docs/i18n')).filter(
-      (f) => /^[a-z]{2}(?:-[A-Z]{2})?\.ts$/.test(f) && f !== 'en.ts',
-    )
     if (!built) return
-    const delivered = dictionaries.map((f) => f.slice(0, -3))
-    for (const name of readdirSync(OUT).filter((n) => /^[a-z]{2}(?:-[A-Z]{2})?$/.test(n)))
-      expect(delivered, `dist-docs/${name}`).toContain(name)
+    const folders = readdirSync(OUT).filter((n) => /^[a-z]{2}(?:-[A-Z]{2})?$/.test(n))
+    for (const name of folders) expect(DICTIONARIES[name], `dist-docs/${name}`).toBeDefined()
+    // a dictionary is not enough: a language is delivered when every unit of the build's
+    // pages is translated too (isDelivered), so an English-only build has no folder at all
+    const cache = join(CACHE, 'docs.json')
+    const pages = existsSync(cache)
+      ? docsPages(JSON.parse(readFileSync(cache, 'utf8')) as DocsData)
+      : undefined
+    const unitsOf = (lang: string) => {
+      const dir = join(REPO, 'apps/styles-site/src/docs/content', lang)
+      if (!existsSync(dir)) return {}
+      const files = readdirSync(dir).filter((f) => f.endsWith('.json'))
+      return Object.fromEntries(
+        files.map((f) => [f.slice(0, -5), JSON.parse(readFileSync(join(dir, f), 'utf8'))]),
+      )
+    }
+    const delivered = pages
+      ? SITE_LANGS.filter(
+          (lang) =>
+            lang !== 'en' &&
+            isDelivered(pages, lang, { [lang]: unitsOf(lang) }, DICTIONARIES[lang]),
+        )
+      : folders
+    expect(folders.sort()).toEqual([...delivered].sort())
     const sitemaps = readdirSync(OUT).filter((n) => n.startsWith('sitemap-docs-'))
     expect(sitemaps.sort()).toEqual(['en', ...delivered].map((l) => `sitemap-docs-${l}.xml`).sort())
     const html = readFileSync(join(OUT, 'docs', 'cli.html'), 'utf8')

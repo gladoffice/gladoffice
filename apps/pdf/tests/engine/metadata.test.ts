@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { clearMetadata, fromPdfDate, readMetadata, writeMetadata } from '@/engine/pdfium/metadata';
+import { readPdfInfo, writePdfInfo } from '@/engine/pdfium/info';
 import { makeFixture } from './helpers/fixtures';
 
 describe('metadata', () => {
@@ -31,6 +32,14 @@ describe('metadata', () => {
     expect(cleared.author).toBe('');
     expect(cleared.custom).toEqual({});
     re.dispose();
+  });
+
+  it('the Info reads only what the common metadata accepts', async () => {
+    const doc = await PdfDocument.open(await makeFixture('blank'));
+    writePdfInfo(doc, { title: 'x'.repeat(5000), language: ['en_US'] });
+    const { title, language } = readPdfInfo(doc);
+    expect([title?.length, language]).toEqual([4096, undefined]);
+    doc.dispose();
   });
 
   it('parses PDF dates', () => {

@@ -3,7 +3,7 @@
 import { Extension, Mark, combineTransactionSteps, getChangedRanges } from '@tiptap/core'
 import type { Mark as PmMark } from '@tiptap/pm/model'
 import { Plugin, PluginKey } from '@tiptap/pm/state'
-import { Decoration, DecorationSet } from '@tiptap/pm/view'
+import { Decoration, DecorationSet, type EditorView } from '@tiptap/pm/view'
 import {} from '@tiptap/pm/tables'
 import {
   cssCsFontFamily,
@@ -334,6 +334,17 @@ export const SymMark = Mark.create({
 /** Revision display mode (synced by App; in original mode the extension below restores old formatting via decorations) */
 export const revisionDisplayState = { mode: 'all' as RevisionDisplayMode }
 
+/** the editors that draw the view: the body, and each text box's and header's own editor */
+const revisionDisplayViews = new Set<EditorView>()
+
+/** Switch the review view and redraw every editor that draws it. */
+export function setRevisionDisplay(mode: RevisionDisplayMode): void {
+  if (revisionDisplayState.mode === mode) return
+  revisionDisplayState.mode = mode
+  for (const view of revisionDisplayViews)
+    view.dispatch(view.state.tr.setMeta('addToHistory', false))
+}
+
 const revisionOriginalKey = new PluginKey('revisionOriginal')
 
 /**
@@ -348,6 +359,10 @@ export const RevisionOriginalExtension = Extension.create({
     return [
       new Plugin({
         key: revisionOriginalKey,
+        view(view) {
+          revisionDisplayViews.add(view)
+          return { destroy: () => revisionDisplayViews.delete(view) }
+        },
         props: {
           decorations(state) {
             if (revisionDisplayState.mode !== 'original') return DecorationSet.empty
@@ -415,8 +430,10 @@ export const InstrFieldMark = Mark.create({
   addAttributes() {
     // beginXml: preserved w:fldChar begin run (form-field ffData) for verbatim write-back
     // fieldId/fieldPart are runtime-only and keep cross-paragraph Zotero fields addressable.
-    // code: a citation field's code as read (EndNote's EN.CITE.DATA record...), written back
-    // as it was; rendered so a copy pasted in the editor keeps it
+    // code: a citation's or an unmodeled field's code as read (EndNote's EN.CITE.DATA
+    // record, an IF's nested fields...), written back as it was; rendered so a copy pasted in
+    // the editor keeps it. simple: read from a w:fldSimple with these other attributes
+    // (w:fldLock...), written back as one
     return {
       instr: { default: '' },
       beginXml: { default: null },
@@ -424,6 +441,8 @@ export const InstrFieldMark = Mark.create({
       fieldId: { default: null, rendered: false },
       fieldPart: { default: null, rendered: false },
       code: { default: null },
+      // written into the file as is, so never taken from pasted HTML
+      simple: { default: null, rendered: false, parseHTML: () => null },
     }
   },
   parseHTML() {

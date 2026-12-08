@@ -158,6 +158,10 @@ export const svgLikely: AfterOpenRule[] = [
 /** the SVG editor's parts loaded on first use, kept in its offline copy (`onUseAfterOpen`) */
 export const svgOnUse: AfterOpenRule[] = [
   {
+    module: /\/packages\/ui\/src\/units\.ts$/,
+    why: 'the unit parser of a value typed with a unit in Properties (`2mm`; NumberInput.svelte)',
+  },
+  {
     module: /\/apps\/svg\/src\/components\/LayersPanel\/LayerContextMenu\.svelte$/,
     why: "the canvas's right-click layer menu, in the Layers panel's chunk (svg-editor.md, Lazy)",
   },

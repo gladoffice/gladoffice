@@ -343,7 +343,8 @@ read` and `email read` take `--out` (MCP `out`, with `force`): an archive's file
   that folder through the viewer's own `extractTo` (paths sanitized, an entry that cannot
   be unpacked left out with `entries_skipped`), or with `--part entry:<path>` that one
   entry, of any type and size within the unpacking limits, to that file; a message's
-  attachments go into the folder under their names. A folder that is not empty and a file
+  attachments go into the folder under their names, or with `--part attachment:<n>` (its place
+  in the attachments part, from 1, as the app's Save attachment) that one to that file. A folder that is not empty and a file
   that exists need `--force`; the source is never changed. Every file goes through the CLI's
   one write (`writeOutput`, created only while still missing unless `--force`) and is listed
   in `detail.files` (so an HTTP client gets a link for each): it must land inside `--out`

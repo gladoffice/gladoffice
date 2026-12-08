@@ -132,7 +132,7 @@ interface DeliveredFile {
 /** `file_open` from a path: the CLI reads the file and sends its bytes. */
 export async function openPath(
   session: LiveSession,
-  input: { path: string; activate?: boolean },
+  input: { path: string; activate?: boolean; editor?: string },
   ctx: PathContext,
   signal?: AbortSignal,
 ): Promise<JsonObject> {
@@ -150,6 +150,7 @@ export async function openPath(
       // the tab keeps the real path to answer open_check (docs/spec/agent-connector.md)
       path: realizedPath(abs),
       ...(input.activate !== undefined ? { activate: input.activate } : {}),
+      ...(input.editor !== undefined ? { editor: input.editor } : {}),
     },
     signal,
   )
@@ -252,7 +253,7 @@ export async function saveToPath(
 /** `document_export`: without `format` the formats, else the export written to `path`. */
 export async function exportToPath(
   session: LiveSession,
-  input: { tabId?: string; format?: string; path?: string },
+  input: { tabId?: string; format?: string; path?: string; options?: JsonObject },
   ctx: PathContext,
   signal?: AbortSignal,
 ): Promise<JsonObject> {
@@ -262,11 +263,9 @@ export async function exportToPath(
     throw new CliError(EXIT.usage, 'an export needs a path to write', undefined, {
       reason: 'missing_argument',
     })
-  const delivered = await session.value(
-    'document_export',
-    { ...tab, format: input.format, deliver: 'bytes' },
-    signal,
-  )
+  const request: JsonObject = { ...tab, format: input.format, deliver: 'bytes' }
+  if (input.options) request.options = input.options
+  const delivered = await session.value('document_export', request, signal)
   const file = delivered.file as unknown as DeliveredFile
   const result: JsonObject = {
     path: await writeDelivered(file, input.path, ctx),

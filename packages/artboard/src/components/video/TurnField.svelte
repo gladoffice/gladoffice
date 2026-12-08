@@ -4,6 +4,7 @@
   import { t } from '../../i18n'
   import type { Model3dElement } from '../../types'
   import { editor } from '../../store/editorStore.svelte'
+  import { typedUnit } from '../ui/typed-unit'
 
   /**
    * A 3D clip's Turn speed (docs/spec/video.md, 12; owner decision 2026-11-12): the
@@ -32,7 +33,9 @@
   <UnitBox unit="°/s">
     {#snippet children(unitId)}
       <input
-        type="number"
+        type="text"
+        inputmode="decimal"
+        {@attach typedUnit('°/s')}
         min="-360"
         max="360"
         step="5"

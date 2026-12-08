@@ -259,7 +259,8 @@ const ownChanges = (g: GroupElement) =>
  * Returns each child's shape ids in the group, and whether any child was written again,
  * or null when the group has to be written again as a whole: it has no child space or
  * no children, other own properties changed, its kept children changed order, or a
- * video or sound in a nested group changed.
+ * video or sound in a nested group changed. A nested group that keeps its place is saved
+ * the same way, inside its parent (`nested`).
  */
 export async function patchGroup(
   opened: OpenedPptx,
@@ -271,6 +272,9 @@ export async function patchGroup(
   spids: Record<string, number[]>,
   load: LoadImage,
   notice: ExportNotice[],
+  /** a group nested in a kept group: its XML in its parent group, and how much slide one
+   * unit of the parent's child space is */
+  nested?: { group: () => PptxGroup; sx: number; sy: number },
 ): Promise<{ ids: Record<string, number[]>; written: boolean } | null> {
   const ch = live.childOffset
   const spid = elementSpid(live)
@@ -291,6 +295,8 @@ export async function patchGroup(
     now.filter((c) => !before.has(c.id) || !same(content(c), content(before.get(c.id)!))),
   )
   if ([...changed].some((c) => c.type === 'group' && hasMedia(c))) return null
+  // setElementLink writes on a slide's top-level shape only
+  if (nested && !same(el.link, was.link)) return null
 
   // the group's link: written first, as it parses the slide again
   if (!same(el.link, was.link))
@@ -298,12 +304,32 @@ export async function patchGroup(
   // how much slide one unit of the group's child space is, before and after
   const g = live.transform.offset
   const scale = (ext: number, chExt: number) => (chExt > 0 ? ext / chExt : 1)
-  const sx0 = scale(g.cx, ch.cx)
-  const sy0 = scale(g.cy, ch.cy)
-  const sx = scale(Math.max(1, g.cx + emu(el.width - was.width)), ch.cx)
-  const sy = scale(Math.max(1, g.cy + emu(el.height - was.height)), ch.cy)
+  const [ox, oy] = nested ? [nested.sx, nested.sy] : [1, 1]
+  const sx0 = scale(g.cx, ch.cx) * ox
+  const sy0 = scale(g.cy, ch.cy) * oy
+  const sx = scale(Math.max(1, g.cx + emu(el.width - was.width)), ch.cx) * ox
+  const sy = scale(Math.max(1, g.cy + emu(el.height - was.height)), ch.cy) * oy
   // writing a child may parse the slide again: always the group as it is now
-  const group = () => findBySpid(opened, index, spid) as PptxGroup
+  const group = nested?.group ?? (() => findBySpid(opened, index, spid) as PptxGroup)
+  /** a group nested in this one, as a group of its own whose XML is its slice of ours */
+  const inner = (nvId: string) => (): PptxGroup => {
+    const model = group().children.find((e) => e.nvId === nvId) as PptxGroup
+    const anchor = { ...model.anchor }
+    Object.defineProperty(anchor, 'originalXml', {
+      get: () => groupChildSlices(group().anchor.originalXml).find((s) => s.nvId === nvId)!.xml,
+      set: (xml: string) => patchGroupChildXml(group(), model, () => xml),
+    })
+    return { ...model, anchor }
+  }
+  /** the shape ids of a nested group's children: kept as they were, or dropped */
+  const keepNested = (c: CanvasElement, keep: boolean) => {
+    if (c.type !== 'group') return
+    for (const x of c.children) {
+      if (keep && spids[x.id]) ids[x.id] = spids[x.id]!
+      else delete ids[x.id]
+      keepNested(x, keep)
+    }
+  }
   const slide = () => opened.deck.slides[index]!
   /** replace the group's shapes `old` with `xml` (at the first one), or insert `xml` right
    * after the shapes `after` (at the start without them); the replaced ones go with what
@@ -379,6 +405,8 @@ export async function patchGroup(
     const w = before.get(c.id)
     const pieces = w ? spids[c.id]! : []
     if (pieces.length) ids[c.id] = pieces
+    // a nested group's children keep their shape ids unless it is written again (below)
+    if (w) keepNested(c, true)
     if (w && !changed.has(c)) {
       const grp = group()
       const child =
@@ -427,6 +455,47 @@ export async function patchGroup(
         }
       }
     }
+    // a nested group in its place: saved in place too, inside this one
+    const model =
+      pieces.length === 1 ? group().children.find((e) => e.nvId === String(pieces[0])) : undefined
+    if (
+      w?.type === 'group' &&
+      c.type === 'group' &&
+      model?.type === 'group' &&
+      sx === sx0 &&
+      sy === sy0 &&
+      // a turned group in an unevenly scaled one swaps its scale axes: written again
+      (!model.transform.rot || sx === sy) &&
+      same(placementOf(c), placementOf(w))
+    ) {
+      const nvId = model.nvId!
+      const inPlace = await patchGroup(
+        opened,
+        index,
+        doc,
+        c,
+        w,
+        inner(nvId)(),
+        spids,
+        load,
+        notice,
+        {
+          group: inner(nvId),
+          sx,
+          sy,
+        },
+      )
+      if (inPlace) {
+        // what it wrote again deeper down has new shape ids, or none
+        keepNested(c, false)
+        Object.assign(ids, inPlace.ids)
+        // the slide's timing is rebuilt for the nested group's own animation too
+        if (inPlace.written || !same([c.animation, c.animations], [w.animation, w.animations]))
+          rewritten = true
+        previous = pieces
+        continue
+      }
+    }
     const done = await write(c)
     // what could not be written again, or writes nothing (hidden), stays as it was (a new
     // child is not added)
@@ -436,6 +505,7 @@ export async function patchGroup(
     }
     splice(pieces, done.xml, previous)
     ids[c.id] = done.spids
+    keepNested(c, false)
     previous = done.spids
     rewritten = true
   }
@@ -452,7 +522,8 @@ export async function patchGroup(
     )
     slide().structureDirty = true
   }
-  moveFrame(group(), el, was)
+  // a nested group keeps its place (its parent checked it)
+  if (!nested) moveFrame(group(), el, was)
   slide().structureDirty = true
   return { ids, written: rewritten }
 }

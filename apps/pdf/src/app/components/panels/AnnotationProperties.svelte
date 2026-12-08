@@ -94,6 +94,7 @@
     {/if}
     <div class="prop">
       <span class="key">{t('review.opacity')}</span>
+      <!-- applied when a drag or the typing is done: each change rewrites the annotation -->
       <SliderField
         min={5}
         max={100}
@@ -101,7 +102,7 @@
         label={t('review.opacity')}
         hideLabel
         value={Math.round(info.opacity * 100)}
-        oninput={(n) => update({ opacity: n / 100 })}
+        onchange={(n) => n !== Math.round(info.opacity * 100) && update({ opacity: n / 100 })}
         fieldAttrs={{ 'data-command': 'annot-props.opacity' }}
       />
     </div>

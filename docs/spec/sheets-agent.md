@@ -460,6 +460,44 @@ number of thresholds`.
 - E2E `e2e/web/sheets-cf-icons.spec.ts › an icon set from the dock shows in the rules panel
 and survives Save As`.
 
+### Data validation
+
+Ships in Alpha (headless parity S12, 2026-12-08); it widens `setDataValidation` (the dock,
+`sheet apply` and MCP) to what the Data Validation panel and Excel's dialog set, and the
+older kinds stay valid.
+
+- **Kinds**: `list` and `listRef` (with `showDropdown`, default true), `number`
+  (`integer` for whole numbers), `date` (ISO dates) and `textLength`, each
+  `{operator, value, value2?}` with Excel's eight operators (`value2` only and always with
+  `between` and `notBetween`, and not below `value`), `checkbox`, `formula`, `any` (an input
+  message alone), and the older `numberBetween` and `dateBetween`.
+- **Every kind** takes the dialog's other tabs: `ignoreBlank` (default true), `inputTitle`
+  and `inputMessage` (shown while the cell is selected), and the error alert `errorStyle`
+  (`stop` default, `warning`, `information`), `errorTitle` and `errorMessage`, at Excel's
+  lengths (32 for a title, 255 for a message).
+- One model, `packages/sheets-core/src/data-validation.ts` (`dvRuleModel`), turns the op
+  into the Univer rule the editor installs and the CLI hands the gateway, whose save writes
+  it (`xlsx-dv.ts`), so the two write the same file: a list as a comma list and a
+  reference as written, as a file's rules are installed; a list value with a comma is
+  refused (`listRef` holds such choices). The rule always carries its error style, Stop
+  too: Univer refuses a wrong entry only when it is set; its grid shows no Warning or
+  Information alert, which the file keeps for Excel. A date is written as its serial
+  number in the 1900 date system. The bound, `value2` and calendar-date checks (the
+  shorthands' too) are in the op's schema, so `sheet apply`, which does not expand this
+  op, refuses them as the dock does. Left (TODO): a 1904-dated workbook's dates, reading
+  a file's rule back without its default operator and Stop, `showDropdown: false` in the
+  grid, and the options in `read_sheet_features`.
+
+Acceptance (test names):
+
+- `packages/sheets-core/tests/data-validation.test.ts › maps every kind of the Data
+Validation dialog to the Univer rule the save writes`, `carries ignore blank, the input
+message and the error alert`.
+- `packages/cli/tests/xlsx-gateway-ops.test.ts › writes the Data Validation dialog:
+operators, text length, input message and error alert`.
+- `apps/sheets/tests/editor-ops-data.test.ts › set_data_validation installs textLength and
+null removes it from grid and save with undo`.
+
 ### Format Cells parity
 
 Ships in Alpha (owner decision, 2026-12-07, AI parity round); no feature switch, it widens

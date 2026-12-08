@@ -49,7 +49,7 @@ export async function drawingToPdf(
   const visible = options.visible ?? drawing.layers.map((layer) => layer.visible)
   const [x0, y0, w, h] = paddedExtent(drawing)
   const k = PAGE_SIDE / Math.max(w, h)
-  const pdf = await PDFDocument.create()
+  const pdf = await PDFDocument.create({ updateMetadata: false })
   const page = pdf.addPage([Math.max(1, w * k), Math.max(1, h * k)])
   const font = await pdf.embedFont(StandardFonts.Helvetica)
   const px = (x: number) => (x - x0) * k

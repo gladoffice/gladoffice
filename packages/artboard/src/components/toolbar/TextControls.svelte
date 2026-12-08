@@ -38,6 +38,7 @@
   import FontPickerPopover from '../pickers/FontPickerPopover.svelte'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import UnitBox from '@gladoffice/ui/svelte/UnitBox.svelte'
+  import { typedUnit } from '../ui/typed-unit'
   import IconBtn from '../ui/IconBtn.svelte'
   import NumberField from '../ui/NumberField.svelte'
   import Popover from '../ui/Popover.svelte'
@@ -666,7 +667,9 @@
           <UnitBox unit="%">
             {#snippet children(unitId)}
               <input
-                type="number"
+                type="text"
+                inputmode="decimal"
+                {@attach typedUnit('%')}
                 min="25"
                 max="400"
                 step="5"

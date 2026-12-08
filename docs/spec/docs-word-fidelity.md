@@ -105,12 +105,16 @@ Tests:
   portrait twips to the parse (`parseDocx(bytes, { paper: { w, h } })`, in the parse
   worker's request too); without it, as in the CLI, it is A4. Saving such a file unchanged
   writes no `w:pgSz`. A new document is made on the default paper too, and so is a document
-  from the Markdown import: a Markdown or HTML file and the AI's `create_document`. Tests:
+  from the Markdown import: a Markdown or HTML file and the AI's `create_document`. Its
+  tables share that paper's text width (page width less the margins) in equal columns,
+  never the engine's 9,360-twip US Letter grid, which runs past A4 and A5. Tests:
   `packages/docx-engine/tests/sections.test.ts`, `opens as A4 portrait, and saving writes no
 page size for it`, `opens as Letter when the parse is given Letter, and a stated size stays`;
   `apps/docs/tests/default-paper.test.ts`, `a new document and a file without a page size
 take the Region's paper, in the worker too`, `a chosen default paper wins for a new document
-and a section without a size`, `a section with a size keeps it`;
+and a section without a size`, `a section with a size keeps it`, `a Markdown or HTML table fits
+the text width of the default paper`; `packages/markdown-docx/tests/markdown-docx.test.ts`,
+  `a table is as wide as the page's text`;
   `apps/docs/tests/shared-agent-surface.test.ts`, `create_document takes the Default paper setting`.
 - **Page break before, in a table.** `w:pageBreakBefore` on the first paragraph of a table's
   first cell (set directly or through the paragraph's style) breaks the page before the whole
@@ -624,6 +628,19 @@ change were accepted (No Markup likewise; Original as if every change were rejec
   own lines. One whose text is all deleted as well leaves no trace (`RP045`).
 - Approximation: the joined line keeps each part's own run formatting and takes the flow's
   paragraph spacing; Word gives the joined paragraph the properties of the last paragraph mark.
+- List numbers follow the view: in Original a list item whose mark is deleted or moved away
+  counts again, and one whose mark is inserted or moved here (`paraMarkIns`, or a whole
+  inserted paragraph) has no number (`tdf149711`: Item 1, 2, 3, 4 in Original); text moved
+  into an item that was already there keeps its number. A table row or cell the view hides
+  takes no number. Not yet (TODO): an insertion accepted in the session keeps its
+  `paraMarkIns` until the file is saved and reopened; a paragraph mark revision inside a table
+  cell is not read; the print layout's balloon view hides deleted rows the counter still
+  visits. A moved text run shows once in every view but All Markup (redline-move).
+- Text boxes draw the view too: in Original a tracked format change (`rPrChange`) shows its
+  previous formatting there as in the body (the same approximation: only what the old run
+  properties state is restored); switching the view redraws every editor that draws it
+  (`setRevisionDisplay`), a header being edited included. A header shown outside editing and
+  a text box drawn statically (one holding a table) keep the revised formatting (TODO).
 
 Tests:
 
@@ -631,7 +648,11 @@ Tests:
 deleted paragraph mark are marked for the Markup views`
 - `apps/docs/tests/track-changes-views-css.test.ts`: `the final views hide deleted paragraphs
 and show inserted ones as plain text`, `a paragraph whose mark is deleted runs on into the
-next one in the final views`
+next one in the final views`, `a paragraph with moved text is styled by its runs only, in every
+view` (the visible text in each view)
+- `apps/docs/tests/original-view.test.ts`: `Original view numbers a moved list item where it was
+and drops the moved-to marker`, `a table row the view hides takes no list number`, `Original
+view restores the previous formatting of a tracked format change in a text box`
 
 ## 11. Table of contents entries
 

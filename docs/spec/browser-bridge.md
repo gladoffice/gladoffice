@@ -339,8 +339,9 @@ as text`).
 the page is still loading`).
 - **`gladoffice live …`** commands with the same operations and built-in help:
   `live status` (endpoints and their pages; no `hello`), `live tools`, `live tabs`,
-  `live open <path>`, `live save <tab> <path> [--format f]` (`document_save`, or
-  `document_save_as` with `--format`), `live export <tab> <format> <path>`,
+  `live open <path> [--editor kind]` (File › Open with), `live save <tab> <path> [--format f]` (`document_save`, or
+  `document_save_as` with `--format`), `live export <tab> <format> <path> [--options json]`
+  (the export dialog's choices, as `document_export` takes them),
   `live inspect <tab>`, `live run <tab> <tool> <json>`, `live call <tool> [json]`
   (any control tool, its input as JSON; `@file` reads the JSON from a file); options
   `--app <kind|pid>` and `--page-id <id>`. They print the control's answer (with

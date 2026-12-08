@@ -576,4 +576,118 @@ describe('a changed group saved onto the original pptx', () => {
     expect(childrenOf(slideOf(again.bytes))).toEqual(childrenOf(slideOf(original)))
     await valid(again.bytes)
   })
+
+  it('a changed child of a nested group keeps the nested group and its other children', async () => {
+    // tdf131082.pptx: a flipped group in a group, with a text box beside it
+    const rect = (id: number, x: number, y: number, color: string) =>
+      `<p:sp><p:nvSpPr><p:cNvPr id="${id}" name="Rectangle ${id}"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>` +
+      `<p:spPr>${xfrm('a:xfrm', x, y, 914400, 457200)}<a:prstGeom prst="rect"><a:avLst/></a:prstGeom>` +
+      `<a:solidFill><a:srgbClr val="${color}"/></a:solidFill></p:spPr></p:sp>`
+    const nested =
+      '<p:grpSp><p:nvGrpSpPr><p:cNvPr id="21" name="Group 21"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>' +
+      '<p:grpSpPr><a:xfrm flipV="1"><a:off x="0" y="0"/><a:ext cx="2743200" cy="914400"/>' +
+      '<a:chOff x="6035151" y="1964828"/><a:chExt cx="2743200" cy="914400"/></a:xfrm></p:grpSpPr>' +
+      `${rect(22, 6035151, 1964828, 'C00000')}${rect(23, 6949551, 2422028, '0070C0')}` +
+      `${CAPTION.replace('id="12"', 'id="24"')}</p:grpSp>`
+    const zip = unzipSync(read('fixtures/generated/chart-deck.pptx'))
+    const path = 'ppt/slides/slide1.xml'
+    const outer =
+      '<p:grpSp><p:nvGrpSpPr><p:cNvPr id="20" name="Group 20"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>' +
+      '<p:grpSpPr><a:xfrm><a:off x="914400" y="3657600"/><a:ext cx="5486400" cy="1828800"/>' +
+      '<a:chOff x="0" y="0"/><a:chExt cx="5486400" cy="1828800"/></a:xfrm></p:grpSpPr>' +
+      `${nested}${BAR.replace(/id="13" name="Rectangle 13"/, 'id="25" name="Rectangle 25"')}</p:grpSp>`
+    zip[path] = strToU8(strFromU8(zip[path]!).replace('</p:spTree>', `${outer}</p:spTree>`))
+    const original = zipSync(zip)
+    await valid(original)
+    const nestedOf = (bytes: Uint8Array) => {
+      const group = /<p:grpSp>[\s\S]*<\/p:grpSp>/.exec(slideOf(bytes))![0]
+      const inner = groupChildSlices(group).find((s) => s.nvId === '21')!.xml
+      return {
+        group,
+        inner,
+        children: new Map(groupChildSlices(inner).map((s) => [s.nvId, s.xml])),
+      }
+    }
+    const before = nestedOf(original)
+
+    // a new colour on a rectangle in the nested group: only that rectangle is written again
+    const { doc, base, group } = await open(original)
+    const inner = group.children.find((c) => c.type === 'group') as GroupElement
+    const red = inner.children.find((c) => c.type === 'shape' && c.fill === '#c00000')
+    expect(red?.type).toBe('shape')
+    if (red?.type === 'shape') red.fill = '#ffc000'
+    const saved = await savePptxOnto(doc, base)
+    expect(saved.notice).toEqual([])
+    const after = nestedOf(saved.bytes)
+    expect(slideOf(saved.bytes).split('<p:grpSp>')).toHaveLength(3)
+    const head = (xml: string) => xml.slice(0, groupChildSlices(xml)[0]!.start)
+    expect(head(after.inner)).toBe(head(before.inner))
+    for (const id of ['23', '24'])
+      expect(after.children.get(id), `shape ${id}`).toBe(before.children.get(id))
+    expect(after.children.has('22')).toBe(false)
+    const written = [...after.children.values()].find((xml) => xml.includes('FFC000'))!
+    // in the nested group's child space, where the rectangle was
+    expect(written).toMatch(/<a:off x="603515\d" y="196482\d"\/>/)
+    expect(groupChildSlices(after.group).find((s) => s.nvId === '25')?.xml).toBe(
+      groupChildSlices(before.group).find((s) => s.nvId === '25')?.xml,
+    )
+    await valid(saved.bytes)
+    // the nested children keep their shape ids in the source map, for the next save
+    const children = saved.source.pages[doc.pages[0]!.id]!.children
+    for (const c of inner.children) expect(children?.[c.id], c.name).toHaveLength(1)
+    const next = rebase(saved, doc)
+    const blue = inner.children.find((c) => c.type === 'shape' && c.fill === '#0070c0')
+    expect(blue?.type).toBe('shape')
+    if (blue?.type === 'shape') blue.fill = '#00b050'
+    const again = nestedOf((await savePptxOnto(doc, next)).bytes)
+    expect(again.children.get('24')).toBe(before.children.get('24'))
+    expect([...again.children.values()].some((xml) => xml.includes('FFC000'))).toBe(true)
+    expect([...again.children.values()].some((xml) => xml.includes('00B050'))).toBe(true)
+    expect(again.children.has('23')).toBe(false)
+  })
+
+  it('a child of a nested group keeps its animation when a sibling is changed', async () => {
+    const rect = (id: number, x: number, color: string) =>
+      `<p:sp><p:nvSpPr><p:cNvPr id="${id}" name="Rectangle ${id}"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>` +
+      `<p:spPr>${xfrm('a:xfrm', x, 0, 914400, 457200)}<a:prstGeom prst="rect"><a:avLst/></a:prstGeom>` +
+      `<a:solidFill><a:srgbClr val="${color}"/></a:solidFill></p:spPr></p:sp>`
+    const frame = (id: number, x: number, cx: number) =>
+      `<p:grpSp><p:nvGrpSpPr><p:cNvPr id="${id}" name="Group ${id}"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>` +
+      `<p:grpSpPr><a:xfrm><a:off x="${x}" y="0"/><a:ext cx="${cx}" cy="457200"/>` +
+      `<a:chOff x="${x}" y="0"/><a:chExt cx="${cx}" cy="457200"/></a:xfrm></p:grpSpPr>`
+    const zip = unzipSync(read('fixtures/generated/chart-deck.pptx'))
+    const path = 'ppt/slides/slide1.xml'
+    const outer =
+      `${frame(20, 0, 2743200)}${frame(21, 0, 1828800)}${rect(22, 0, 'C00000')}` +
+      `${rect(23, 914400, '0070C0')}</p:grpSp>${rect(24, 1828800, '00B050')}</p:grpSp>`
+    zip[path] = strToU8(strFromU8(zip[path]!).replace('</p:spTree>', `${outer}</p:spTree>`))
+    const fade = { effect: 'fade' as const, trigger: 'click' as const, duration: 500, delay: 0 }
+    const nested = (group: GroupElement) => {
+      const inner = group.children.find((c) => c.type === 'group') as GroupElement
+      const [red, blue] = inner.children
+      return { red: red!, blue: blue! }
+    }
+    // a fade on the blue rectangle, saved
+    const first = await open(zipSync(zip))
+    nested(first.group).blue.animation = { ...fade, order: 1 }
+    const faded = await savePptxOnto(first.doc, first.base)
+    expect(faded.notice).toEqual([])
+    // then only the red one changes
+    const { doc, base, group } = await open(faded.bytes)
+    expect(nested(group).blue.animation).toMatchObject(fade)
+    const red = nested(group).red
+    if (red.type === 'shape') red.fill = '#ffc000'
+    const saved = await savePptxOnto(doc, base)
+    expect(saved.notice).toEqual([])
+    expect(nested((await open(saved.bytes)).group).blue.animation).toMatchObject(fade)
+    await valid(saved.bytes)
+    // a fade on the nested group itself, its children untouched
+    const last = await open(saved.bytes)
+    const inner = last.group.children.find((c) => c.type === 'group') as GroupElement
+    inner.animation = { ...fade, order: 2 }
+    const grouped = await savePptxOnto(last.doc, last.base)
+    const back = (await open(grouped.bytes)).group.children.find((c) => c.type === 'group')
+    expect(back?.animation).toMatchObject(fade)
+    expect(nested((await open(grouped.bytes)).group).blue.animation).toMatchObject(fade)
+  })
 })

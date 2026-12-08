@@ -6211,7 +6211,8 @@
       "tests": [
         "apps/docs/tests/svelte-picture-dialogs.test.ts › Svelte Crop applies original-resolution coordinates",
         "apps/docs/tests/svelte-picture-dialogs.test.ts › Svelte Crop applies Enter inside its preview",
-        "e2e/web/docs-picture-dialogs.spec.ts › Docs crops a picture, undoes, redoes and reopens saved bytes"
+        "e2e/web/docs-picture-dialogs.spec.ts › Docs crops a picture, undoes, redoes and reopens saved bytes",
+        "packages/cli/tests/docx-headless-tools.test.ts › cropPicture cuts the picture as the Crop dialog does and keeps its width"
       ],
       "status": "covered",
       "note": "Apply (or Enter in the preview) crops the picture at full resolution.",

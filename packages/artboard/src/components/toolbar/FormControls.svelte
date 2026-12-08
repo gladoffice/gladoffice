@@ -12,6 +12,8 @@
   import Popover from '../ui/Popover.svelte'
   import { GHOST_BTN } from './shared'
   import { inputNameProblem } from '../../calc/model'
+  import { resolveKind } from '../../export/html/kind'
+  import { parseTextLength, textLengthPx, textLengthShown, textUnit } from '../../utils/fontSteps'
 
   let { el }: { el: FormControlElement } = $props()
   const set = (patch: Partial<FormControlElement>, transient = false) =>
@@ -19,6 +21,7 @@
   const FIELD = 'field'
   const toggle = $derived(el.control === 'checkbox' || el.control === 'radio')
   const number = $derived(el.control === 'number')
+  const deck = $derived(resolveKind(editor.doc) === 'deck')
 
   /** why the last name typed was refused (a number input's name is a formula's word) */
   let nameError = $state('')
@@ -176,14 +179,16 @@
   {/snippet}
 </Popover>
 <FontPickerPopover value={el.fontFamily} onChange={(fontFamily) => set({ fontFamily })} />
+<!-- pt in a deck, px elsewhere, as a text box's size (design-slides-more.md) -->
 <NumberField
   ariaLabel={t('Font size')}
   command="toolbar.form.Font size"
-  value={el.fontSize}
-  min={1}
-  unit="px"
+  value={textLengthShown(el.fontSize, deck)}
+  min={textLengthShown(1, deck)}
+  unit={textUnit(deck)}
+  parse={(text) => parseTextLength(text, deck)}
   width={40}
-  onCommit={(fontSize) => set({ fontSize })}
+  onCommit={(size) => set({ fontSize: Math.max(1, textLengthPx(size, deck)) })}
 />
 <IconBtn
   label={t('Bold')}

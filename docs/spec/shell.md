@@ -239,7 +239,9 @@ In right-to-left languages the order mirrors.
     the bar lays out inside the title bar area (`env(titlebar-area-x)`,
     `env(titlebar-area-width)`), leaving the browser's own window buttons their corner,
     its empty parts are `app-region: drag` and its controls `no-drag`, and the
-    `theme-color` is the bar's own background so the browser's buttons sit on it. A
+    `theme-color` is the bar's own background so the browser's buttons sit on it, its shade
+    while a file's tab is active (`the window controls overlay takes the bar's shade while a
+file's tab is active`). A
     `geometrychange` that turns the overlay off returns the normal layout and the brand
     `theme-color` at once.
   - **In a browser tab** none of this applies: no window buttons, no drag region, the bar
@@ -3932,8 +3934,8 @@ design's Choose a template opens the library over the whole window`
   Docs, Sheets and Slides, px in Design, Website & App, Video, SVG Vector and Image, so it
   always says which). It shows none for a plain length in a narrow toolbar (a line width, a
   corner radius, a border width, Image's options bar sizes) and for the position and size
-  fields of a canvas that is px only (X, Y, W and H in Design, Website & App and Video; a
-  video keyframe's X and Y); a deck's X, Y, W and H keep px beside its pt text. Docs' ribbon
+  fields of a canvas that is px only (X, Y, W and H in Design, Website & App, Video and SVG
+  Vector; a video keyframe's X and Y); a deck's X, Y, W and H keep px beside its pt text. Docs' ribbon
   lengths keep their unit, which follows the measurement-unit preference. The unit is
   written inside the field at its end (the right in left-to-right languages) in
   `--text-secondary`; it takes no pointer, is not selectable and typing never changes it. It
@@ -3949,10 +3951,15 @@ design's Choose a template opens the library over the whole window`
   Arabic, Hindi, Thai and the others the dictionaries used, listed in `units.ts`); a unit that
   cannot convert (`em` into a pt field) leaves the value as it was. Where the shared box and
   parser do not fit an editor's first-open budget (quality.md, Budgets), the field keeps a
-  lighter form: Docs' ribbon font size takes a number with pt or the Chinese point word and draws its unit with
-  the box loaded just after the first paint; SVG Vector's Properties and timeline stay number
-  fields with the unit written at their end (`property-suffix`), px unless another; typed
-  units there are Beta. Each editor keeps its
+  lighter form: Docs' ribbon font size draws its unit with the box loaded just after the first
+  paint and reads another unit than pt with the parser loaded with the first key; SVG
+  Vector's Properties and colour picker keep their own field with the unit written at its end
+  (`property-suffix`, px unless another; X, Y, W and H convert px without writing it) and load
+  the parser when a field takes the focus, so a commit never waits for it; its timeline fields
+  stay number fields that take a bare number (typed units there are Beta); the status bar's zoom field keeps its % while edited and takes a number with or
+  without %, never another unit. A slider field whose typing ends unreadable (`12em`) goes back
+  to its value from before the typing; a field whose change rewrites the file (PDF annotation
+  opacity) applies once the typing or the drag is done. Each editor keeps its
   domain unit: Docs, Sheets, Slides (the deck) and PDF use pt; Design, Website & App, Video,
   SVG Vector and Image use px. Slides stores px and shows font sizes and paragraph spacing in
   pt (px / 2, `packages/artboard/src/utils/fontSteps.ts`).
@@ -3962,9 +3969,12 @@ design's Choose a template opens the library over the whole window`
   box). Acceptance (`packages/ui/tests/units.test.ts`, `packages/ui/tests/unit-field.test.ts`):
   `a typed value with a unit converts to the field unit`, `localized unit words convert`,
   `a unit that cannot convert is refused`, `the unit sits inside the field, muted, and
-describes it`, `a letter unit keeps a space from the number; °, % and × sit against it`;
+describes it`, `a letter unit keeps a space from the number; °, % and × sit against it`
+  (drawn, `e2e/web/unit-gap.spec.ts`);
   `artboard: a design's X, Y, W and H show no unit, a deck's show px`; per editor, `<editor>: the font size field shows its unit` (Docs, Sheets,
-  Artboard per kind, SVG Vector, Image, PDF).
+  SVG Vector, PDF), `artboard: the font size field shows pt in a deck and px in a design`
+  (`packages/artboard/src/components/toolbar/text-format.test.ts`) and `image: the text
+tool's font size shows px` (`packages/image-editor/tests/units.test.ts`).
 - **Selects are our own** (owner decision, 2026-12-05, after the native-controls audit: the
   native list is drawn by the system, a GTK menu window as wide as the longest label and as
   tall as the list in WebKitGTK, and an option's text never wraps; the AI settings' "Copy the

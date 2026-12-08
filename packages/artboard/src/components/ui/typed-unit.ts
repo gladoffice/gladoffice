@@ -1,0 +1,49 @@
+// SPDX-License-Identifier: Apache-2.0
+import { parseUnitValue, type Unit } from '@gladoffice/ui/units'
+
+/**
+ * A plain text field inside `UnitBox` that takes a typed unit (docs/spec/shell.md, Units
+ * inside number fields): before the field's own `onchange` (delegated, so it runs after this
+ * listener) or Enter reads it, `500ms` in an s field becomes `0.5`. Text that is no value in
+ * `unit` goes back to what the field showed and reaches no handler; an empty field passes
+ * (it clears a value). ArrowUp and ArrowDown step by the `step` attribute, within `min` and
+ * `max`, as a number field's arrows did, each step a change.
+ */
+export function typedUnit(unit: Unit | '') {
+  return (input: HTMLInputElement) => {
+    let shown = input.value
+    const bound = (name: string, fallback: number) => {
+      const value = Number(input.getAttribute(name) ?? NaN)
+      return Number.isFinite(value) ? value : fallback
+    }
+    const read = (event: Event): void => {
+      if (input.value.trim() === '') return
+      const value = parseUnitValue(input.value, unit)
+      if (value === null) {
+        input.value = shown
+        event.stopImmediatePropagation()
+      } else input.value = shown = String(value)
+    }
+    const key = (event: KeyboardEvent): void => {
+      if (event.key === 'Enter' && !event.isComposing) return read(event)
+      if (event.isComposing || (event.key !== 'ArrowUp' && event.key !== 'ArrowDown')) return
+      event.preventDefault()
+      const step = bound('step', 1) * (event.key === 'ArrowUp' ? 1 : -1)
+      const base = parseUnitValue(input.value, unit) ?? 0
+      const next = Number((base + step).toFixed(6))
+      input.value = String(
+        Math.min(bound('max', Infinity), Math.max(bound('min', -Infinity), next)),
+      )
+      input.dispatchEvent(new Event('change', { bubbles: true }))
+    }
+    const focus = (): void => void (shown = input.value)
+    input.addEventListener('focus', focus)
+    input.addEventListener('change', read)
+    input.addEventListener('keydown', key)
+    return () => {
+      input.removeEventListener('focus', focus)
+      input.removeEventListener('change', read)
+      input.removeEventListener('keydown', key)
+    }
+  }
+}

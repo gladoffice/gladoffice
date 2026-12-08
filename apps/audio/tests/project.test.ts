@@ -6,7 +6,9 @@ import { decodeProject, projectBytes, readProject } from '@gladoffice/audio-core
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import type { OfficeFile } from '@gladoffice/platform'
 import { readSoundTags } from '@gladoffice/audio-core/tags-file'
-import { RATE, click, open, pickNext, ramp, setup, ui } from './harness'
+import { flushSync } from 'svelte'
+import { deliverLibraryItem } from '@gladoffice/platform/library-insert'
+import { RATE, button, click, nameOf, open, pickNext, ramp, setup, sources, ui } from './harness'
 
 setup()
 
@@ -226,6 +228,21 @@ describe('the audio project file', () => {
     ui.handle!.saved?.(wav)
     click('toolbar.addTrack')
     await vi.waitFor(() => expect(ui.host.querySelectorAll('.au-track')).toHaveLength(3))
+  })
+
+  it('a library sound sent to a read-only project while it plays is refused and playback goes on', async () => {
+    const file = await projectFile()
+    await open({ ...file, bytes: await newerBytes(file.bytes) })
+    const handle = ui.handle!
+    click('transport.play')
+    await vi.waitFor(() => expect(nameOf(button('transport.play'))).toBe('Pause'))
+    const pop = { library: 'sounds', sound: 'pop', name: 'Pop' } as const
+    expect(await deliverLibraryItem(handle, pop, () => true)).toBe(false)
+    flushSync()
+    expect(nameOf(button('transport.play'))).toBe('Pause')
+    expect(sources.some((s) => s.started && !s.stopped)).toBe(true)
+    expect(ui.host.querySelectorAll('.au-track')).toHaveLength(2)
+    expect(handle.undo!()).toBe(false)
   })
 
   it('a project saves as a project whatever its name: a .wav name, a folder without extension', async () => {

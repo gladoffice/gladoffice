@@ -20,13 +20,21 @@ const SUBCOMMANDS: [string, string, string][] = [
   ['status', '', 'the running GladOffice apps and their tabs (asks the user nothing)'],
   ['tools', '', 'the workspace control tools with their input schemas'],
   ['tabs', '', 'the open tabs (tabs_list)'],
-  ['open', '<path>', 'open a file of this computer in a new tab'],
+  [
+    'open',
+    '<path> [--editor kind]',
+    'open a file of this computer in a new tab (--editor: another of its Open with choices)',
+  ],
   [
     'save',
     '<tab> <path> [--format f]',
     'write the tab to path (in its own format the tab is then saved; --format: another of its Save As formats)',
   ],
-  ['export', '<tab> <format> <path>', 'write an export or converted copy of the tab'],
+  [
+    'export',
+    '<tab> <format> <path> [--options json]',
+    "write an export or converted copy of the tab (--options: the export dialog's, as document_export takes them)",
+  ],
   ['inspect', '<tab>', "the tab's AI context: its own tools, text and selection"],
   ['run', '<tab> <tool> <json>', "run one of the tab's tools (from inspect) with its input"],
   ['call', '<tool> [json]', 'call any workspace control tool (from tools) with its input'],
@@ -59,6 +67,18 @@ export const liveCommand: CommandDef = {
       value: 'f',
       description: "save: another of the tab's Save As formats (tabs saveFormats)",
     },
+    {
+      name: 'editor',
+      value: 'kind',
+      description:
+        "open: another editor of the file's Open with choices, such as docs for a .md file",
+    },
+    {
+      name: 'options',
+      value: 'json',
+      description:
+        'export: the export dialog\'s choices, such as {"bitrate":128} or {"resolution":720,"fps":30} (@file reads them from a file)',
+    },
   ],
   async run(args, ctx) {
     const [sub, ...rest] = args.positionals
@@ -75,10 +95,15 @@ export const liveCommand: CommandDef = {
         },
       )
     }
-    if (flagBool(args, 'format') && sub !== 'save')
-      throw new CliError(EXIT.usage, '--format applies to `live save`', undefined, {
-        reason: 'invalid_argument',
-      })
+    for (const [flag, verb] of [
+      ['format', 'save'],
+      ['editor', 'open'],
+      ['options', 'export'],
+    ])
+      if (flagBool(args, flag!) && sub !== verb)
+        throw new CliError(EXIT.usage, `--${flag} applies to \`live ${verb}\``, undefined, {
+          reason: 'invalid_argument',
+        })
     const app = flagString(args, 'app')
     if (sub === 'status') return output(await liveStatus(ctx.env, app), args)
     const need = (count: number) => {
@@ -117,8 +142,10 @@ async function perform(
       return session.connection.listTools()
     case 'tabs':
       return session.value('tabs_list', {})
-    case 'open':
-      return openPath(session, { path: a }, ctx)
+    case 'open': {
+      const editor = flagString(args, 'editor')
+      return openPath(session, { path: a, ...(editor ? { editor } : {}) }, ctx)
+    }
     case 'save': {
       const format = flagString(args, 'format')
       const saved = await saveToPath(
@@ -137,8 +164,14 @@ async function perform(
         })
       return saved
     }
-    case 'export':
-      return exportToPath(session, { tabId: a, format: b, path: c }, ctx)
+    case 'export': {
+      const options = flagString(args, 'options')
+      return exportToPath(
+        session,
+        { tabId: a, format: b, path: c, ...(options ? { options: jsonArg(options, ctx) } : {}) },
+        ctx,
+      )
+    }
     case 'inspect':
       return session.value('tab_inspect', { tabId: a })
     case 'run':

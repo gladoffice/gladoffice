@@ -401,8 +401,8 @@ origin only`, `Preview original animation plays the Lottie on the content origin
   are those of the other handles (a 24 px square or circle, 44 px with a coarse pointer).
   They are drawn above the scale handles and win where the two overlap. The Node tool
   shows only these handles on a rectangle or ellipse, no scale box. Only the editor's own
-  overlay counts as a handle: artwork carrying a `data-shape-handle` or
-  `data-transform-handle` attribute stays artwork. Each drag
+  overlay counts as a handle: artwork carrying a `data-shape-handle`,
+  `data-transform-handle` or `data-bone-id` attribute stays artwork. Each drag
   is one undo step; each handle edits the base values, also in Animate mode (width,
   height, the radii and the angles are not animated).
   - **Rectangle:** a square handle at the top-left corner and one at the bottom-right
@@ -489,6 +489,7 @@ type`, degrees) and `data-gladoffice-cx`, `data-gladoffice-cy`, `data-gladoffice
     `a release past the drag threshold counts after a tiny move`,
     `artwork carrying a shape-handle attribute is artwork, not a handle`,
     `artwork carrying a transform-handle attribute is artwork, not a handle`,
+    `artwork carrying a bone attribute is artwork, not a bone`,
     `a nearly whole arc never collapses on export: it draws as two halves`,
     `a rotated arc's box reaches the outline's extremes`,
     `a clipping slice keeps its arc data in a plain SVG`;

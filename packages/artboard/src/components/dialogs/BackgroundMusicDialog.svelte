@@ -2,6 +2,7 @@
 <script lang="ts">
   import { onDestroy, untrack } from 'svelte'
   import UnitBox from '@gladoffice/ui/svelte/UnitBox.svelte'
+  import { typedUnit } from '../ui/typed-unit'
   import { blobToDataUrl as dataUrl } from '@gladoffice/platform/base64'
   import { LibraryFiles, queryLibrary, type LibraryResult } from '@gladoffice/music-library'
   import { PreviewPlayer } from '@gladoffice/music-library/view'
@@ -356,7 +357,9 @@
               {#snippet children(unitId)}
                 <input
                   class="num artboard-number"
-                  type="number"
+                  type="text"
+                  inputmode="decimal"
+                  {@attach typedUnit('s')}
                   min="0"
                   step="0.1"
                   data-music-start
@@ -373,7 +376,9 @@
               {#snippet children(unitId)}
                 <input
                   class="num artboard-number"
-                  type="number"
+                  type="text"
+                  inputmode="decimal"
+                  {@attach typedUnit('s')}
                   min="0"
                   step="0.1"
                   data-music-end
@@ -390,7 +395,9 @@
               {#snippet children(unitId)}
                 <input
                   class="num artboard-number"
-                  type="number"
+                  type="text"
+                  inputmode="decimal"
+                  {@attach typedUnit('s')}
                   min="0"
                   max={MAX_FADE}
                   step="0.5"
@@ -408,7 +415,9 @@
               {#snippet children(unitId)}
                 <input
                   class="num artboard-number"
-                  type="number"
+                  type="text"
+                  inputmode="decimal"
+                  {@attach typedUnit('s')}
                   min="0"
                   max={MAX_FADE}
                   step="0.5"

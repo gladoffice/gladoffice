@@ -506,7 +506,7 @@ export async function mountEditor(
         if (disposed) return
         if (!context.openNew) throw new Error('Opening a derived document is not available.')
         await enqueue(async () => {
-          const file = await captureCurrent(true, true)
+          const file = await captureCurrent('copy', true)
           if (disposed) return
           context.openNew!({ ...file, id: crypto.randomUUID(), bytes: file.bytes.slice() })
         })
@@ -682,11 +682,12 @@ export async function mountEditor(
       convert,
     }
     async function captureCurrent(
-      background = false,
+      purpose: 'save' | 'copy' | 'recovery' = 'save',
       preserveName = false,
       format?: string,
       keepAlive?: () => void,
     ): Promise<EditorCapture> {
+      const background = purpose !== 'save'
       const notReady = nothingToSave()
       if (notReady) throw notReady
       if (disposed) throw closedError()
@@ -733,7 +734,7 @@ export async function mountEditor(
         }
       }
       const owner = controller.doc?.parsed
-      const result = await controller.serializeDocument()
+      const result = await controller.serializeDocument({ recovery: purpose === 'recovery' })
       let bytes = result.bytes
       if (isDocsLegacy(sourceFormat)) {
         const converted = await convert(
@@ -765,6 +766,9 @@ export async function mountEditor(
         bytes,
         preserveName || session.file ? session.name : result.name,
       )
+      // the field guard skipped this copy: restored, it never replaces the file unasked
+      // (docs-source-roundtrip.md, Every field written once)
+      if (purpose === 'recovery') return { ...file, saveAsFirst: true }
       return background
         ? file
         : remember(file, {
@@ -865,7 +869,7 @@ export async function mountEditor(
           // the snapshot taken later holds at least this revision (shell.md, Save state)
           const captured = rev
           const capture = await captureCurrent(
-            options?.background,
+            options?.background ? 'recovery' : 'save',
             false,
             options?.format,
             options?.onProgress,

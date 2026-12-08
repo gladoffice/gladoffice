@@ -3,6 +3,7 @@
   import { menuAt } from '@gladoffice/ui/menu-position'
   import { inOpenSelect, onPressOutside } from '@gladoffice/ui/popover-dismiss'
   import UnitBox from '@gladoffice/ui/svelte/UnitBox.svelte'
+  import { typedUnit } from '../ui/typed-unit'
   import type { Unit } from '@gladoffice/ui/units'
   import { Trash2 } from 'lucide'
   import { editor } from '../../store/editorStore.svelte'
@@ -199,7 +200,9 @@
             {#snippet children(unitId)}
               <input
                 class="artboard-number"
-                type="number"
+                type="text"
+                inputmode="decimal"
+                {@attach typedUnit(f.unit ?? 'px')}
                 step={f.step}
                 value={kf[f.prop] === undefined ? '' : shown(kf[f.prop]! * f.scale)}
                 placeholder={shown(values[f.prop] * f.scale)}
@@ -219,7 +222,9 @@
             {#snippet children(unitId)}
               <input
                 class="artboard-number"
-                type="number"
+                type="text"
+                inputmode="decimal"
+                {@attach typedUnit('%')}
                 min="0"
                 max="100"
                 step="1"

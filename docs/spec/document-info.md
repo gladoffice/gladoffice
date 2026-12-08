@@ -31,7 +31,8 @@ carries (docs/format/README.md, Common metadata: `title`, `description`, `keywor
 | `category`    | `core.xml` `cp:category`                              | `info.category`           |
 | `company`     | `app.xml` `Company`                                   | `info.company`            |
 
-A string is plain text, kept as typed (no trimming); an empty value is no value. Reading an
+A string is plain text, kept as typed (no trimming); an empty value is no value, and the Info
+dialog takes a value of spaces only as none. Reading an
 Office file splits `dc:creator` at `;` into authors (role `author`) and `cp:keywords` at `;`
 or `,`. A field Office cannot hold (license, license text, source, the roles, the further
 languages) is kept by `.glad`, `.gladdoc` and `.gladsheet` and is not written into a docx,
@@ -191,13 +192,15 @@ apply` and `image apply` run the op on the document like any other; `pdf apply` 
   reads as none: PDFium cannot remove the key); and the PDF's own `creator` ↔ `Creator` (the
   Properties dialog's Creator). `license`, `licenseText` and `source` are refused: the PDF
   editor writes no XMP. `pdf_metadata_read` gives these fields and, read-only, `producer`,
-  `creationDate` and `modDate`.
+  `creationDate` and `modDate`. They are read as a tolerant reader reads common metadata, so a
+  `/Lang` that is no BCP 47 tag (`en_US`) is no language and an over-long string is cut
+  (`the Info reads only what the common metadata accepts`).
 - **Image** (`setDocumentInfo` in `image_apply`, group `document`): `title`, `description`,
   `authors`, `license`, `licenseText` and `source`, the fields a PNG holds; `keywords` and
   `language` are refused (no PNG keyword holds them). A PNG save writes them as `iTXt`
   chunks (UTF-8, after `IHDR`): `Title` ← `title`, `Author` ← the names joined with `"; "`,
   `Description` ← `description`, `Copyright` ← `license`, else `licenseText`, `Source` ←
-  `source`. Opening a PNG reads them back (`tEXt`, `zTXt` and `iTXt`; the last chunk of a
+  `source`. Opening a PNG reads them back (`tEXt` and `zTXt` as ISO-8859-1, `iTXt` as UTF-8; the last chunk of a
   keyword that holds a text, read from the end so an earlier one is never decoded; a
   compressed text inflated to at most 256 KiB and all of a picture's to 2 MiB together; once
   that is spent no compressed text is inflated at all, the rest left unread; `Author` split
@@ -264,6 +267,7 @@ Editors:
   (`packages/ui/tests/doc-info-fields.test.ts`)
 - `characters XML cannot hold are dropped from every text it gives back`
   (`packages/ui/tests/doc-info-fields.test.ts`)
+- `a title or author name of spaces only is none` (`packages/ui/tests/doc-info-fields.test.ts`)
 - `File lists Document properties and opens the Info dialog` (Sheets)
 - `a save writes the chosen Info and leaves an unchanged file as it was` (Docs)
 - `reads workbook properties from the engine's checked parts` (Sheets: read, then written by a save)

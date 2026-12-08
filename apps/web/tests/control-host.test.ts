@@ -408,6 +408,23 @@ it("the shell control exports through the editor's own export with progress, as 
   })
   // reports cross at most four times a second: the first one at once
   expect(progress).toHaveBeenCalledWith({ done: 1, total: 2 })
+  // the export dialog's choices reach the editor's export
+  await control.call('document_export', {
+    tabId: tab.id,
+    format: 'pdf',
+    deliver: 'bytes',
+    options: { bookmarks: false, bitrate: 128 },
+  })
+  expect(vi.mocked(handle.exportAs!).mock.lastCall![1]).toMatchObject({
+    settings: { bookmarks: false, bitrate: 128 },
+  })
+  expect(
+    await control.call('document_export', {
+      tabId: tab.id,
+      format: 'md',
+      options: { quality: 50 },
+    }),
+  ).toMatchObject({ ok: false, code: 'invalid' })
   // the in-app dock's export goes through the shell's export path
   const dock = host.createShellControl({ caller: 'dock', tabId: tab.id })
   expect(await dock.call('document_export', { format: 'pdf' })).toEqual({
@@ -507,6 +524,38 @@ it('the shell control opens bytes in a new background tab and refuses unknown ty
     await control.call('file_open', { name: 'Setup.exe', bytesBase64: btoa('MZ\0\0\x90') }),
   ).toMatchObject({ ok: false, code: 'unsupported' })
   expect(f.files.fromFile).toHaveBeenCalledTimes(1)
+})
+
+it('the shell control opens a file with another editor of its Open with choices', async () => {
+  const first = await mounted()
+  const control = host.createShellControl({ caller: 'bridge' })
+  const pending = control.call('file_open', {
+    name: 'Notes.md',
+    bytesBase64: btoa('# Hi'),
+    editor: 'docs',
+  })
+  const opened = await vi.waitFor(() => {
+    const tab = workspace.workspace.tabs.find((other) => other !== first)
+    if (!tab) throw new Error('not yet')
+    return tab
+  })
+  await workspace.mountInPage(opened, document.createElement('div'), loader())
+  expect(await pending).toMatchObject({ ok: true, value: { kind: 'docs' } })
+  // the file's open tab would be reused in its own editor: refused, never a wrong kind
+  f.files.get.mockResolvedValueOnce(opened.file as never)
+  expect(
+    await control.call('file_open', { recentId: opened.file!.id, editor: 'code' }),
+  ).toMatchObject({ ok: false, code: 'invalid', message: expect.stringContaining('open in docs') })
+  expect(
+    await control.call('file_open', { name: 'Notes.md', bytesBase64: btoa('#'), editor: 'sheets' }),
+  ).toEqual({
+    ok: false,
+    code: 'invalid',
+    message: 'Notes.md opens with code or docs.',
+  })
+  expect(
+    await control.call('file_open', { name: 'Report.docx', bytesBase64: 'UEs=', editor: 'code' }),
+  ).toMatchObject({ ok: false, code: 'invalid', message: 'Report.docx has no Open with choice.' })
 })
 
 it("a local agent's own run does not hold its tab against the agent's live tools", async () => {

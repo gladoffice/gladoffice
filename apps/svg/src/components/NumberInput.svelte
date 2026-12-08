@@ -4,9 +4,28 @@
   Several layers selected): typing changes nothing in the document; leaving the field or
   Enter sends the number as one undo step (`onChange`, then `onCommit` for a tidy-up in
   the same step). Text that is empty or not a number sends nothing and shows the value again.
+  The unit is written at the field's end; a value typed with another unit (`2mm`) converts
+  with the shared parser, loaded when a field first takes the focus (docs/spec/shell.md, Units
+  inside number fields); the commit never waits for it, so a save or a new selection right
+  after it finds the document as it will stay.
 -->
+<script module lang="ts">
+  import type { parseUnitValue } from '@gladoffice/ui/units'
+
+  /** the shared unit parser once loaded; SVG's offline copy keeps it (svgOnUse) */
+  let parse: typeof parseUnitValue | undefined
+  function loadParser() {
+    if (!parse)
+      import('@gladoffice/ui/units').then(
+        (units) => (parse = units.parseUnitValue),
+        () => {},
+      )
+  }
+</script>
+
 <script lang="ts">
   import type { HTMLInputAttributes } from 'svelte/elements'
+  import type { Unit } from '@gladoffice/ui/units'
   import type { BoneId, NodeId } from '../model/types'
   import { getEditor } from '../store/editor.svelte'
   import { nextMergeKey } from './PropertiesPanel/fields'
@@ -16,6 +35,11 @@
     fieldKey,
     onChange,
     onCommit,
+    unit = '',
+    showUnit = true,
+    step = 1,
+    min,
+    max,
     ...attributes
   }: {
     value: number | ''
@@ -24,11 +48,28 @@
     onChange(value: number, mergeKey: string): void
     /** the typing is done (the field is left, or Enter): a tidy-up that must not run per key */
     onCommit?(mergeKey: string): void
+    /** the field's unit, written inside it; '' takes a bare number only */
+    unit?: Unit | ''
+    /** false for a px-only canvas's X, Y, W and H: the unit converts but is not written */
+    showUnit?: boolean
+    step?: number
+    min?: number
+    max?: number
   } & Omit<
     HTMLInputAttributes,
-    'value' | 'type' | 'onfocus' | 'onblur' | 'onkeydown' | 'oninput' | 'onchange'
+    | 'value'
+    | 'type'
+    | 'onfocus'
+    | 'onblur'
+    | 'onkeydown'
+    | 'oninput'
+    | 'onchange'
+    | 'step'
+    | 'min'
+    | 'max'
   > = $props()
 
+  const uid = $props.id()
   /** What the user typed, shown and not sent until the field is left or Enter is pressed. */
   let typed = $state<string | null>(null)
   const editor = getEditor()
@@ -49,39 +90,67 @@
    */
   let typedAt: { revision: number; ids: NodeId[]; bone: BoneId | null } | null = null
 
-  function commit() {
-    const text = typed
-    typed = null
-    const number = Number(text)
-    const current =
-      typedAt?.revision === editor.document.revision &&
-      typedAt.ids === editor.selection.selectedIds &&
-      typedAt.bone === editor.selection.selectedBoneId
-    if (current && text !== null && text.trim() !== '' && Number.isFinite(number)) {
-      // one undo step per commit, also in a field still focused after Enter
-      const key = nextMergeKey(fieldKey)
-      onChange(number, key)
-      onCommit?.(key)
-    }
-  }
-</script>
-
-<input
-  {...attributes}
-  type="number"
-  inputmode="decimal"
-  value={typed ?? value}
-  onblur={commit}
-  onkeydown={(event) => {
-    if (event.key === 'Enter') commit()
-  }}
-  oninput={(event) => {
+  function begin() {
     if (typed === null)
       typedAt = {
         revision: editor.document.revision,
         ids: editor.selection.selectedIds,
         bone: editor.selection.selectedBoneId,
       }
-    typed = event.currentTarget.value
-  }}
-/>
+  }
+
+  function commit() {
+    const text = typed
+    typed = null
+    const current =
+      typedAt?.revision === editor.document.revision &&
+      typedAt.ids === editor.selection.selectedIds &&
+      typedAt.bone === editor.selection.selectedBoneId
+    if (!current || text === null || text.trim() === '') return
+    const plain = Number(text)
+    const number = Number.isFinite(plain) ? plain : unit && parse ? parse(text, unit) : null
+    if (number === null) return
+    // one undo step per commit, also in a field still focused after Enter
+    const key = nextMergeKey(fieldKey)
+    onChange(number, key)
+    onCommit?.(key)
+  }
+
+  /** ArrowUp and ArrowDown step the shown value, as a number field's own arrows did */
+  function stepBy(direction: 1 | -1) {
+    const base = Number(typed ?? value)
+    if (!Number.isFinite(base)) return
+    const next = Number((base + direction * step).toFixed(6))
+    begin()
+    typed = String(Math.min(max ?? Infinity, Math.max(min ?? -Infinity, next)))
+  }
+</script>
+
+<span class="property-input-wrap"
+  ><input
+    {...attributes}
+    type="text"
+    role="spinbutton"
+    inputmode="decimal"
+    autocomplete="off"
+    aria-valuenow={value === '' ? undefined : value}
+    aria-valuemin={min}
+    aria-valuemax={max}
+    aria-describedby={unit && showUnit ? uid : undefined}
+    value={typed ?? value}
+    onfocus={loadParser}
+    onblur={commit}
+    onkeydown={(event) => {
+      if (event.key === 'Enter') commit()
+      else if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+        event.preventDefault()
+        stepBy(event.key === 'ArrowUp' ? 1 : -1)
+      }
+    }}
+    oninput={(event) => {
+      begin()
+      typed = event.currentTarget.value
+    }}
+  />{#if unit && showUnit}<span class="property-suffix" id={uid} aria-hidden="true">{unit}</span
+    >{/if}</span
+>

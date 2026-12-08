@@ -447,4 +447,14 @@ describe('form control', () => {
     await commitNumber(field('form.Radius'), '12')
     expect(get<FormControlElement>(id).radius).toBe(12)
   })
+
+  it("a deck's form control shows its font size in pt, as the deck's text", async () => {
+    editor.loadDoc({ ...createDocument({ width: 1920, height: 1080 }), kind: 'deck' as const })
+    const id = show(createFormControl('text', { fontSize: 32 }))
+    const size = field('form.Font size')
+    expect(document.getElementById(size.getAttribute('aria-describedby')!)!.textContent).toBe('pt')
+    expect(size.value).toBe('16')
+    await commitNumber(size, '20')
+    expect(get<FormControlElement>(id).fontSize).toBe(40)
+  })
 })

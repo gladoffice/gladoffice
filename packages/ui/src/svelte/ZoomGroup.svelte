@@ -158,13 +158,16 @@
     field?.focus()
     field?.select()
   }
-  /** apply the typed percent (the app clamps); no number or no change restores */
+  /** apply the typed percent (the app clamps); no number, another unit (`50px`) or no change
+   *  restores. Not the shared unit parser: this group is in most first opens. */
   function applyPercent() {
     if (typed === null) return
-    const n = Number.parseFloat(typed)
+    const m = /^\s*([+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+))\s*[%％]?\s*$/.exec(typed)
+    const n = m ? Number(m[1]!.replace(',', '.')) : NaN
     typed = null
     if (Number.isFinite(n) && n !== percent) onZoomTo(n / 100)
   }
+  const uid = $props.id()
 
   const pressed = (on: boolean) => (fit === undefined ? undefined : on)
 </script>
@@ -256,27 +259,30 @@
       {percent}%
     </button>
   {:else}
-    <input
-      bind:this={field}
-      bind:value={typed}
-      data-zoom-percent-field
-      type="text"
-      inputmode="numeric"
-      aria-label={labels.zoomLevel}
-      {...tip(labels.zoomLevel)}
-      class={fieldClass}
-      onkeydown={(e) => {
-        if (e.key === 'Enter') {
-          e.preventDefault()
-          applyPercent()
-        } else if (e.key === 'Escape') {
-          e.preventDefault()
-          e.stopPropagation()
-          typed = null
-        }
-      }}
-      onblur={applyPercent}
-    />
+    <span class="zoom-field-box"
+      ><input
+        bind:this={field}
+        bind:value={typed}
+        data-zoom-percent-field
+        type="text"
+        inputmode="decimal"
+        aria-label={labels.zoomLevel}
+        aria-describedby="{uid}-unit"
+        {...tip(labels.zoomLevel)}
+        class={fieldClass}
+        onkeydown={(e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault()
+            applyPercent()
+          } else if (e.key === 'Escape') {
+            e.preventDefault()
+            e.stopPropagation()
+            typed = null
+          }
+        }}
+        onblur={applyPercent}
+      /><span id="{uid}-unit" class="zoom-field-unit" aria-hidden="true">%</span></span
+    >
   {/if}
   {#if onFitWidth}
     <button
@@ -314,6 +320,24 @@
 </div>
 
 <style>
+  /* the % stays inside the field while it is edited, against the number (shell.md, Units
+     inside number fields); it takes no pointer and typing never changes it */
+  .zoom-field-box {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+  }
+  .zoom-field-box input {
+    padding-inline-end: calc(4px + 0.85em);
+    text-align: end;
+  }
+  .zoom-field-unit {
+    position: absolute;
+    inset-inline-end: 4px;
+    color: var(--text-secondary);
+    pointer-events: none;
+    user-select: none;
+  }
   .zoom-slider {
     /* no display here: unlayered component CSS would beat the app's utility classes, so
        the app gives it (`flex`, or `hidden sm:flex`) in sliderClass */

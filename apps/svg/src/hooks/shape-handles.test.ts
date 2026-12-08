@@ -4,7 +4,7 @@
 import { fireEvent } from '@testing-library/svelte'
 import { flushSync } from 'svelte'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import { rect } from '../bones/testing'
+import { bone, makeProject, rect } from '../bones/testing'
 import { loadLazyParts } from '../lazy-parts'
 import type { BoneNode } from '../bones/types'
 import { createEllipse, createRect } from '../model/factories'
@@ -162,6 +162,33 @@ describe('shape handles on the canvas', { timeout: 30_000 }, () => {
     )
     expect(view.node<RectNode>('a')).toMatchObject({ width: 40, height: 20 })
     expect(view.node<RectNode>('a').transform.scaleX).toBe(1)
+  })
+
+  it('artwork carrying a bone attribute is artwork, not a bone', () => {
+    const fake = {
+      ...rect('fake', { x: 200, y: 200 }),
+      attrs: { 'data-bone-id': 'arm', 'data-bone-part': 'body' },
+    } as RectNode
+    const view = app(fake)
+    view.editor.document.replaceProject(
+      makeProject({ bones: [bone('arm', null, 10, 10, 0, 40)], nodes: [fake] }),
+      true,
+    )
+    view.editor.view.showBones = true
+    flushSync()
+    const decoy = view.viewport.querySelector(
+      '[data-node-id="fake"] [data-bone-id], [data-node-id="fake"][data-bone-id]',
+    )
+    expect(decoy).not.toBeNull()
+    view.drag(
+      [
+        [210, 210],
+        [260, 240],
+      ],
+      {},
+      decoy!,
+    )
+    expect(view.project().bones!.arm).toMatchObject({ x: 10, y: 10, rotation: 0, length: 40 })
   })
 
   it('Ctrl+click on a rounding handle squares the corners', () => {

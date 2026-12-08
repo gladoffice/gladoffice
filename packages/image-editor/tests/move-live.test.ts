@@ -9,7 +9,8 @@ import { mover } from '../src/editor/canvas'
 import { liveLimits } from '../src/editor/move-live'
 import type { Pixels } from '../src/pixels'
 import { addShapeLayer } from '../src/shape/layer'
-import { boxMask, mountEditor, press, solid, stubBrowser } from './harness'
+import { pixel } from '../src/packs/pixel'
+import { boxMask, found, mountEditor, press, solid, stubBrowser } from './harness'
 
 // the pictures Cut and Copy put on the clipboard
 const copied = vi.hoisted(() => [] as { width: number; data: Uint8ClampedArray }[])
@@ -23,7 +24,7 @@ vi.mock('../src/clipboard', async (original) => ({
 
 // ---- a 2D context that keeps the pixels put into a canvas and the images drawn on it ----
 type Matrix = [number, number, number, number, number, number]
-type Drawn = { src: HTMLCanvasElement; m: Matrix; alpha: number }
+type Drawn = { src: HTMLCanvasElement; m: Matrix; alpha: number; smooth: unknown }
 const buffers = new WeakMap<HTMLCanvasElement, Uint8ClampedArray>()
 const drawn = new WeakMap<HTMLCanvasElement, Drawn[]>()
 const mul = (a: Matrix, b: Matrix): Matrix => [
@@ -42,7 +43,7 @@ function buffer(c: HTMLCanvasElement) {
 }
 function recorder(canvas: HTMLCanvasElement) {
   let m: Matrix = [1, 0, 0, 1, 0, 0]
-  const stack: { m: Matrix; alpha: number }[] = []
+  const stack: { m: Matrix; alpha: number; smooth: unknown }[] = []
   const state: Record<string, unknown> = { globalAlpha: 1 }
   const api: Record<string, unknown> = {
     canvas,
@@ -50,10 +51,15 @@ function recorder(canvas: HTMLCanvasElement) {
     translate: (x: number, y: number) => void (m = mul(m, [1, 0, 0, 1, x, y])),
     scale: (x: number, y: number) => void (m = mul(m, [x, 0, 0, y, 0, 0])),
     transform: (...t: number[]) => void (m = mul(m, t as Matrix)),
-    save: () => void stack.push({ m, alpha: state.globalAlpha as number }),
+    save: () =>
+      void stack.push({
+        m,
+        alpha: state.globalAlpha as number,
+        smooth: state.imageSmoothingEnabled,
+      }),
     restore: () => {
       const s = stack.pop()
-      if (s) [m, state.globalAlpha] = [s.m, s.alpha]
+      if (s) [m, state.globalAlpha, state.imageSmoothingEnabled] = [s.m, s.alpha, s.smooth]
     },
     // a new frame of the display canvas starts with clearRect
     clearRect: () => void drawn.set(canvas, []),
@@ -79,7 +85,12 @@ function recorder(canvas: HTMLCanvasElement) {
       let at = mul(m, [1, 0, 0, 1, a[0] ?? 0, a[1] ?? 0])
       if (a.length >= 4) at = mul(at, [a[2]! / src.width, 0, 0, a[3]! / src.height, 0, 0])
       if (!drawn.has(canvas)) drawn.set(canvas, [])
-      drawn.get(canvas)!.push({ src, m: at, alpha: state.globalAlpha as number })
+      drawn.get(canvas)!.push({
+        src,
+        m: at,
+        alpha: state.globalAlpha as number,
+        smooth: state.imageSmoothingEnabled,
+      })
     },
   }
   return new Proxy(api, {
@@ -391,6 +402,18 @@ describe('Move live pixels', () => {
     await pressAndMove(canvas, [34, 28], [25, 20], [19, 15])
     expect(showing(canvas, 10, 10)).toEqual(RED)
     expect(showing(canvas, 25, 20)).toEqual(WHITE)
+  })
+
+  it('with Snap to pixels the scaled pixels show sampled nearest, as the release samples them', async () => {
+    const { $ } = mountEditor({ doc: block(), packs: [pixel] })
+    await moveTool()
+    await fireEvent.click(await found<HTMLInputElement>($, '[data-pe-snap-pixels]', 10_000))
+    const canvas = $<HTMLCanvasElement>('[data-pe-canvas]')!
+    await pressAndMove(canvas, [34, 28], [25, 20], [19, 15])
+    // the moved block's sprite, 30 × 26
+    const sprite = drawn.get(canvas)!.filter(({ src }) => src.width === 30 && src.height === 26)
+    expect(sprite.length).toBeGreaterThan(0)
+    expect(sprite.map((d) => d.smooth)).not.toContain(true)
   })
 
   it('a drag just outside a corner shows the turned pixels', async () => {
