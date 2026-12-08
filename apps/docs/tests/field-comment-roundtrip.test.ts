@@ -236,6 +236,19 @@ describe('comment ranges survive typing', () => {
     expect(commentMarks(out.xml)).toEqual({ 1: 'ser' })
   })
 
+  it('a range end written with a closing tag keeps its start', async () => {
+    const out = saved(
+      await editAndSave(
+        withComments(
+          `<w:p>${cStart(1)}${run('Kept')}<w:commentRangeEnd w:id="1"></w:commentRangeEnd>${cRef(1)}</w:p>` +
+            `<w:p>${run('Other')}</w:p>`,
+        ),
+        typeAt('Other'),
+      ),
+    )
+    expect(out.xml).toContain(cStart(1))
+  })
+
   it('joining the paragraphs of a comment over two paragraphs leaves no unpaired marker', async () => {
     const out = saved(
       await editAndSave(
@@ -317,8 +330,9 @@ describe('kept fields stay one field', () => {
         },
       ),
     )
-    expect(out.xml.match(/<w:fldSimple /g)).toHaveLength(1)
-    expect(out.xml).toMatch(/<w:fldSimple w:instr=" SEQ Figure ">.*<w:b\/>.*1.*2.*<\/w:fldSimple>/)
+    // written complex, so its parts may sit in different revisions or links
+    expect(out.xml.match(/SEQ Figure/g)).toHaveLength(1)
+    expect(out.xml).toMatch(/SEQ Figure.*separate.*<w:b\/>.*1.*2.*fldCharType="end"/)
   })
 
   it('a simple field nested in an IF stays in its code', async () => {
@@ -355,6 +369,60 @@ describe('kept fields stay one field', () => {
       ),
     )
     expect(out.xml.match(/MERGEFIELD Name/g)).toHaveLength(1)
+  })
+
+  it('a simple field split by a tracked deletion is written as one complex field', async () => {
+    const out = saved(
+      await editAndSave(
+        `<w:p>${run('On ')}<w:fldSimple w:instr=" DATE ">${run('2/15/2008')}</w:fldSimple></w:p>`,
+        (editor) => {
+          const at = after(editor, '2/15', 0)
+          const del = editor.state.schema.marks.del!.create({ author: 'A', date: null, id: null })
+          editor.view.dispatch(editor.state.tr.addMark(at, at + 1, del))
+        },
+      ),
+    )
+    expect(out.xml).not.toContain('fldSimple')
+    expect(out.xml.match(/fldCharType="begin"/g)).toHaveLength(1)
+    expect(out.xml).toMatch(/<w:del\b.*2.*<\/w:del>.*\/15\/2008.*fldCharType="end"/)
+  })
+
+  it('text in the run of a field without a result is not written back', async () => {
+    const outcome = await editAndSave(
+      table([
+        `${run('Name ')}<w:r><w:t>OLD</w:t><w:fldChar w:fldCharType="begin"/></w:r>` +
+          '<w:r><w:instrText xml:space="preserve"> MERGEFIELD Name </w:instrText></w:r>' +
+          '<w:r><w:fldChar w:fldCharType="end"/></w:r>',
+      ]),
+      typeAt('Name'),
+    )
+    // the field's run is not copied back with its text; the field guard refuses instead
+    expect(outcome.refused).toBe('word/document.xml: MERGEFIELD Name')
+  })
+
+  it('a field whose result holds a tracked change is not written as plain text', async () => {
+    const outcome = await editAndSave(
+      table([
+        `${run('Name ')}` +
+          field(
+            'MERGEFIELD Name',
+            `<w:del w:id="7" w:author="A"><w:r><w:delText>Ada</w:delText></w:r></w:del>` +
+              `<w:ins w:id="8" w:author="A">${run('Grace')}</w:ins>`,
+          ),
+      ]),
+      typeAt('Name'),
+    )
+    expect(outcome.refused).toBe('word/document.xml: MERGEFIELD Name')
+  })
+
+  it('a field without a result after a self-closing simple field is kept', async () => {
+    const out = saved(
+      await editAndSave(
+        table([`${run('Name ')}<w:fldSimple w:instr=" XE &quot;Dog&quot; "/>${mergeNoResult}`]),
+        typeAt('Name'),
+      ),
+    )
+    expect(out.xml).toContain('MERGEFIELD "Nome"')
   })
 
   it('an index entry deleted from a paragraph is not written back', async () => {

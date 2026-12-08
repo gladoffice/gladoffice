@@ -222,7 +222,10 @@ engine.
   nested table and a text box paragraph keep neither (the guard refuses where a field goes);
   joining the paragraphs of a comment over two paragraphs loses its markers; Enter inside a
   kept field's result writes the field in both paragraphs; two adjacent fields with the same
-  code are written as one (refused); a field cut and pasted loses its code (refused).
+  code are written as one (refused); a field cut and pasted loses its code (refused); a
+  field whose result holds a tracked change, or shares a run with text, is not kept
+  (refused); a run holding several comment references loses them; a simple field split by
+  formatting or a revision is written as a complex field.
   Acceptance (`apps/docs/tests/field-comment-roundtrip.test.ts`):
   - `typing into a table cell keeps a formula field`
   - `typing into a table cell keeps an IF field and the field nested in it`
@@ -248,6 +251,11 @@ engine.
   - `a simple field nested in an IF stays in its code`
   - `a field without a result after a finished tracked move is kept`
   - `a field whose result is an empty text is kept`
+  - `a simple field split by a tracked deletion is written as one complex field`
+  - `text in the run of a field without a result is not written back`
+  - `a field whose result holds a tracked change is not written as plain text`
+  - `a field without a result after a self-closing simple field is kept`
+  - `a range end written with a closing tag keeps its start`
 - **Document properties.** A save that changes nothing returns the file's own bytes,
   so `docProps/core.xml` stays as it was. A save that changes the document updates
   `dcterms:modified` to the save time and adds one to `cp:revision`, as Word does;

@@ -3957,6 +3957,7 @@ function extractRuns(
   let fieldDirty = false
   // the runs of the open field's code, begin through separate (a citation keeps them as read)
   let fieldCode: string[] | null = null
+  let fieldRevs = new Set<RevCtx | undefined>()
   const eqField = (instr: string) => (/^\s*EQ\b/i.test(instr) ? eqFieldToOmml(instr) : null)
   // formatting of the field result: the first cached run, else the field code's rPr
   const resultFormat = (): Partial<Run> => {
@@ -4044,6 +4045,7 @@ function extractRuns(
           fieldBeginRun = node
           fieldDirty = /^(?:true|1)$/.test(String(attrsOf(fldChar)['w:dirty'] ?? ''))
           fieldCode = [serializeXNode(node)]
+          fieldRevs = new Set([rev])
         }
       } else if (type === 'separate') {
         if (fieldDepth === 1) fieldSeparated = true
@@ -4145,6 +4147,9 @@ function extractRuns(
           } else if (eqField(fieldInstr)) {
             const eq = eqField(fieldInstr)!
             pushRun({ ...resultFormat(), text: eq.text, math: { omml: eq.omml } }, rev)
+          } else if (fieldRevs.size > 1) {
+            // a tracked change in its result: plain runs, the field goes (the guard refuses)
+            for (const cached of fieldCachedRuns) pushRun(cached, rev)
           } else if (fieldCached !== '') {
             // any other field (MERGEFIELD, SEQ, a formula, IF with fields nested in its
             // code...): its result in the first result run's format, its code kept as read.
@@ -4194,6 +4199,7 @@ function extractRuns(
         if (cached) {
           fieldCached += cached.text
           fieldCachedRuns.push(cached)
+          fieldRevs.add(rev)
         }
       }
       return
