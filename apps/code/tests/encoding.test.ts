@@ -153,6 +153,25 @@ describe('encodings and line endings in Code & Text', () => {
     second.handle.dispose()
   })
 
+  it('a recovery copy keeps the chosen save encoding after a reload', async () => {
+    const first = await open(file('cities.txt', gbk()))
+    first.editor.dispatch({ changes: { from: 0, insert: '新' } })
+    flushSync()
+    first.choose('encoding', 'save', 'gb18030')
+    const recovery = await first.handle.save({ background: true })
+    first.handle.dispose()
+    // the reload mounts the recovery copy (shell.md, Save state)
+    const { handle, editor, picker } = await open(recovery, 'ja')
+    expect(editor.state.doc.toString()).toBe(`新${chinese}`)
+    expect(picker('encoding').textContent?.trim()).toBe('GBK')
+    editor.dispatch({ changes: { from: 0, insert: '旧' } })
+    flushSync()
+    expect([...(await handle.save()).bytes]).toEqual([
+      ...encodeText(`旧新${chinese}`, 'gb18030', false)!,
+    ])
+    handle.dispose()
+  })
+
   it("an encoding chosen while a save writes is the next save's", async () => {
     const { handle, editor, choose } = await open(file('cities.txt', gbk()))
     editor.dispatch({ changes: { from: 0, insert: '新' } })

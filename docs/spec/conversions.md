@@ -104,7 +104,9 @@ Save As's own-extension rule) take UTF-8 and UTF-16 with a BOM only.
 - `decodeTextAs(bytes, encoding)` reads the bytes in a named encoding (never fatal).
 - `encodeText(text, encoding, bom)` writes every encoding. The legacy ones go through a
   reverse table built once per encoding from `TextDecoder` (no encoder library); it
-  returns `null` when the text has a character the encoding cannot hold.
+  returns `null` when the text has a character the encoding cannot hold. GB18030 also
+  writes its four-byte forms: those of the BMP come into the same table, those above it
+  (emoji) are computed, so every Unicode character fits in it.
 - Only `TextDecoder` and `TextEncoder`; no tables are shipped.
 
 Code & Text (`apps/code`):
@@ -128,6 +130,10 @@ Code & Text (`apps/code`):
   the tab stays unsaved. A background recovery capture is declined meanwhile (retried later,
   never shown as an error): a UTF-8 recovery copy would let a restored tab save over the file
   in another encoding.
+- A recovery copy written in an encoding other than UTF-8 names it in its type
+  (`text/plain;charset=gb18030`); a tab restored from it after a reload reads the copy in
+  that encoding and keeps it as the save encoding, so the next Save does not fall back to
+  UTF-8.
 - **Line-ending picker**: LF or CRLF. The label shows what the file has (CRLF when any
   line ends so); choosing the other converts every line ending, counts as an edit and is
   what Save writes. A new file is LF.
@@ -141,6 +147,7 @@ Acceptance (`packages/platform/tests/text.test.ts`):
 - `binary bytes are still refused`
 - `a legacy encoding writes back the bytes it read`
 - `a character the encoding cannot hold makes encodeText return null`
+- `GB18030 writes the characters only its four-byte forms hold`
 
 Acceptance (`apps/code/tests/encoding.test.ts`):
 
@@ -150,6 +157,7 @@ Acceptance (`apps/code/tests/encoding.test.ts`):
 - `Reopen with encoding reads the bytes again and is disabled after an edit`
 - `the line-ending picker converts CRLF to LF and back`
 - `an unedited file is saved byte for byte`
+- `a recovery copy keeps the chosen save encoding after a reload`
 
 Acceptance (`apps/sheets/tests/csv-import.test.ts`, existing tests keep passing):
 `CSV import detects legacy encodings through the platform's detector`.
