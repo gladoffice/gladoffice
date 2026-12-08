@@ -61,6 +61,16 @@ describe('markdown pipeline', () => {
     expect(unknown).toContain('$\\unknowncommand{x}$')
   })
 
+  it("a table is as wide as the page's text", async () => {
+    const xml = documentXml(await markdownToDocx('| A | B | C |\n|---|---|---|\n| 1 | 2 | 3 |\n'))
+    const grid = [...xml.matchAll(/<w:gridCol w:w="(\d+)"/g)].map((match) => Number(match[1]))
+    expect(grid).toHaveLength(3)
+    // the blank document is A4 (11906 twips) with 1440-twip margins
+    const width = grid.reduce((sum, value) => sum + value, 0)
+    expect(width).toBeLessThanOrEqual(11906 - 2 * 1440)
+    expect(width).toBeGreaterThan(11906 - 2 * 1440 - 3)
+  })
+
   it('keeps an image it can load and falls back to alt text otherwise', async () => {
     const png = { base64: 'iVBORw0KGgo=', mime: 'image/png', widthPx: 10, heightPx: 10 } as const
     const kept = documentXml(
