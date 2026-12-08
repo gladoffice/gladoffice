@@ -21,7 +21,7 @@ import type { InkAnnotation, InkTool } from '@gladoffice/docs-core/editor/ink'
 import type { InkPenSettings } from './ink-controls'
 import type { RevisionDisplayMode } from '@gladoffice/docs-core/editor/revision-view'
 import { untrack } from 'svelte'
-import { setRevisionDisplay } from '@gladoffice/docs-core/editor/extensions'
+import { setRevisionDisplay as showRevisionDisplay } from '@gladoffice/docs-core/editor/extensions'
 import type { DocumentState } from './document-state.svelte'
 import type { FootnoteArea } from './last-page-footnotes'
 
@@ -441,7 +441,7 @@ export function createDocumentPanes(st: DocumentState) {
 
   $effect(() => {
     void [revisionDisplay]
-    return untrack(() => setRevisionDisplay(revisionDisplay))
+    return untrack(() => showRevisionDisplay(revisionDisplay))
   })
 
   const delSectBreaks = $derived.by(() => {

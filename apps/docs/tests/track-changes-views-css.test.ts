@@ -68,8 +68,7 @@ it('a paragraph with moved text is styled by its runs only, in every view', asyn
     const hidden = (node: Node | null): boolean =>
       !!node &&
       node !== frame &&
-      ((node instanceof Element && hiding.some((s) => node.matches(s))) ||
-        hidden(node.parentNode))
+      ((node instanceof Element && hiding.some((s) => node.matches(s))) || hidden(node.parentNode))
     const walker = document.createTreeWalker(editor.view.dom, NodeFilter.SHOW_TEXT)
     let text = ''
     for (let node = walker.nextNode(); node; node = walker.nextNode())

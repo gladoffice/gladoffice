@@ -250,7 +250,11 @@ function mapTable(node: JSONContent, textWidth: number): TableModel {
   }
   // the engine's own default grid is US Letter's 9,360 twips, wider than A4's text
   const columns = rows.reduce(
-    (most, row) => Math.max(most, row.reduce((n, cell) => n + (cell.colSpan ?? 1), 0)),
+    (most, row) =>
+      Math.max(
+        most,
+        row.reduce((n, cell) => n + (cell.colSpan ?? 1), 0),
+      ),
     1,
   )
   const width = Math.floor(textWidth / columns)
