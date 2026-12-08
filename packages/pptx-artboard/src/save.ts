@@ -14,6 +14,7 @@ import {
   elementSpid,
   listSlideLayouts,
   openPptx,
+  reparseDeck,
   savePptx,
   setSlideAdvanceTime,
   setSlideHidden,
@@ -90,7 +91,7 @@ export async function savePptxOnto(
   // one on, it exports afresh
   if (!opened.deck.slides.length) {
     if (!seedSlide(opened)) return exportPptx(doc, options)
-    opened = await openPptx(await savePptx(opened))
+    opened = reparseDeck(opened)
   }
   // a PowerPoint 365 3D model keeps its own frame; its code loads only for a deck with a
   // GLB part (scene3d-embed.md, Budgets)

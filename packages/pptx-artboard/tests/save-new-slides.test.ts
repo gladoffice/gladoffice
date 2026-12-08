@@ -590,22 +590,28 @@ describe('saving new slides onto the original', () => {
   it('a macro-enabled deck with no slides keeps its VBA project when slides are added', async () => {
     const zip = fixture()
     const VBA = 'http://schemas.microsoft.com/office/2006/relationships/vbaProject'
-    const vbaType = '<Default Extension="bin" ContentType="application/vnd.ms-office.vbaProject"/>'
+    const vbaType =
+      '<Override PartName="/ppt/vbaProject.bin" ContentType="application/vnd.ms-office.vbaProject"/>'
     const vbaRel = `<Relationship Id="rId99" Type="${VBA}" Target="vbaProject.bin"/>`
     const project = new Uint8Array([0xcc, 0x61, 0xff, 0x00, 0x01, 0x02, 0x03])
+    // as PowerPoint saves a template with no slides: no slide parts and no slide list
+    for (const name of Object.keys(zip)) if (name.startsWith('ppt/slides/')) delete zip[name]
     edit(zip, 'ppt/presentation.xml', (xml) =>
       xml.replace(/<p:sldIdLst>[\s\S]*?<\/p:sldIdLst>/, ''),
     )
     edit(zip, '[Content_Types].xml', (xml) =>
       xml
-        .replace('<Default ', `${vbaType}<Default `)
+        .replace(/<Override PartName="\/ppt\/slides\/[^>]*>/g, '')
+        .replace('</Types>', `${vbaType}</Types>`)
         .replace(
           'application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml',
           'application/vnd.ms-powerpoint.presentation.macroEnabled.main+xml',
         ),
     )
     edit(zip, 'ppt/_rels/presentation.xml.rels', (xml) =>
-      xml.replace('</Relationships>', `${vbaRel}</Relationships>`),
+      xml
+        .replace(/<Relationship [^>]*relationships\/slide"[^>]*>/g, '')
+        .replace('</Relationships>', `${vbaRel}</Relationships>`),
     )
     zip['ppt/vbaProject.bin'] = project
     const { doc, base } = await load(zipSync(zip))

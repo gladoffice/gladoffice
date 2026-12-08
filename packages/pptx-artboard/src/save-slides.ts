@@ -62,11 +62,9 @@ export function seedSlide(opened: OpenedPptx): boolean {
   const types = archive.readText('[Content_Types].xml')
   if (!layout || !pres || !presRels || !types) return false
   let n = 1
-  while (archive.entries.has(`ppt/slides/slide${n}.xml`)) n++
+  while (archive.entries.has(`ppt/slides/slide${n}.xml`) || presRels.includes(`"rIdSeed${n}"`)) n++
   const path = `ppt/slides/slide${n}.xml`
   const rid = `rIdSeed${n}`
-  const rels = (body: string) =>
-    `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${body}</Relationships>`
   const encode = (xml: string) => new TextEncoder().encode(xml)
   archive.entries.set(
     path,
@@ -77,9 +75,7 @@ export function seedSlide(opened: OpenedPptx): boolean {
   archive.entries.set(
     `ppt/slides/_rels/slide${n}.xml.rels`,
     encode(
-      rels(
-        `<Relationship Id="rId1" Type="${REL}/slideLayout" Target="../${escapeXmlAttr(layout.slice(4))}"/>`,
-      ),
+      `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${REL}/slideLayout" Target="../${escapeXmlAttr(layout.slice(4))}"/></Relationships>`,
     ),
   )
   archive.entries.set(
