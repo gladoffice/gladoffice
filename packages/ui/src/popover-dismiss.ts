@@ -196,20 +196,31 @@ export function dismissPopover(
   inside: () => ReadonlyArray<Element | null | undefined>,
   options: { blur?: boolean } = {},
 ): () => void {
+  // a window Escape (WebKit leaves the focus outside a clicked menu) closes only the last
+  // popover opened: a folded ribbon group stays open behind its Number Format menu
   const onKey = (event: KeyboardEvent): void => {
-    if (event.key === 'Escape') close()
+    if (event.key === 'Escape' && escapeOrder.at(-1) === onKey) close()
   }
+  escapeOrder.push(onKey)
   window.addEventListener('keydown', onKey)
+  const offKey = (): void => {
+    window.removeEventListener('keydown', onKey)
+    const at = escapeOrder.indexOf(onKey)
+    if (at >= 0) escapeOrder.splice(at, 1)
+  }
   if (options.blur === false) {
     const offPress = onPressOutside(inside, () => close())
     return () => {
-      window.removeEventListener('keydown', onKey)
+      offKey()
       offPress()
     }
   }
   const teardown = installPopoverDismiss(close, { inside })
   return () => {
-    window.removeEventListener('keydown', onKey)
+    offKey()
     teardown()
   }
 }
+
+/** the open popovers' Escape listeners, the last opened last */
+const escapeOrder: ((event: KeyboardEvent) => void)[] = []

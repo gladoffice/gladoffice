@@ -2808,7 +2808,11 @@ font picker), `blur`
 (window blur closes it: a press inside an iframe never reaches the page and only moves the
 focus) and `doc` (the document to listen in, for a popover inside an iframe, such as Docs'
 dialogs). A press that starts inside and is dragged outside keeps it open.
-`installPopoverDismiss` and `dismissPopover` are built on it. A listener that does more
+`installPopoverDismiss` and `dismissPopover` are built on it. A window Escape closes only the
+last `dismissPopover` opened (WebKit leaves the focus outside a clicked menu, so a folded
+Sheets ribbon group and its Number format menu both heard it; `dismissPopover › a window
+Escape closes only the last popover opened (a folded group and its menu, WebKit)`, E2E
+`Sheets phone: Escape closes the Number format menu and leaves its folded group open`). A listener that does more
 than close (a press that also selects, or that only closes on some targets) stays its own.
 Acceptance (`packages/ui/tests/press-outside.test.ts`):
 `a press inside keeps it open and a press outside closes it`,

@@ -109,3 +109,46 @@ it("a Music import finds the import Worker and its ZIP checks offline, not the s
   expect(offline).not.toContain('assets/piano-P.js')
   expect(preload.firstOpenAssets.music).not.toContain('assets/index-Z.js')
 })
+
+// a part a viewer or the image editor imports with the opened file (and the Select its fields
+// use) is in the idle list and the offline copy, never in the first open
+it.each([
+  ['ebook', '/repo/packages/ebook/src/open.svelte.ts'],
+  ['video', '/repo/packages/viewer-video/src/viewer.svelte.ts'],
+  // the image editor imports its start card (a new image) and frame strip (an animation) on open
+  ['image', '/repo/packages/image-editor/src/StartCard.svelte'],
+  ['image', '/repo/packages/image-editor/src/animation/strip.svelte.ts'],
+])(
+  "the %s editor's part loaded with the file is in its idle list and offline copy",
+  async (kind, part) => {
+    vi.resetModules()
+    const { editorSources } = await import('../config/build-env')
+    const { editorPreload } = await import('../config/editor-preload')
+    const { bundle, chunks } = bundleFor(editorSources)
+    const chunk = (fileName: string, module: string, imports: string[] = []) => {
+      const made = {
+        type: 'chunk',
+        fileName,
+        modules: { [module]: {} },
+        imports,
+        dynamicImports: [],
+        code: '',
+      } as unknown as OutputChunk
+      bundle[fileName] = made
+      chunks.push(made)
+    }
+    ;(bundle[`assets/${kind}.js`] as OutputChunk).dynamicImports = [`assets/${kind}-open.js`]
+    chunk(`assets/${kind}-open.js`, part, ['assets/Select.js'])
+    chunk('assets/Select.js', '/repo/packages/ui/src/svelte/Select.svelte')
+    const fail = (message: string): never => {
+      throw new Error(message)
+    }
+    const preload = editorPreload(bundle, chunks, [], fail)
+    const lists = JSON.parse(preload.source) as Record<string, Record<string, string[]>>
+    for (const file of [`assets/${kind}-open.js`, 'assets/Select.js']) {
+      expect(lists.likely![kind], file).toContain(file)
+      expect(preload.editorAssets[kind], file).toContain(file)
+      expect(preload.firstOpenAssets[kind], file).not.toContain(file)
+    }
+  },
+)
