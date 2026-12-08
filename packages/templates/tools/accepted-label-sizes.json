@@ -3754,165 +3754,102 @@
       "reason": "would break the layout: tag4-u wraps to 2 lines"
     },
     {
-      "template": "whiteboard-apricot-yard-supper-g31110",
-      "page": 1,
-      "size": 23,
-      "style": "Alegreya Sans|400|#FFF3D8",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "whiteboard-apricot-yard-supper-g31110",
-      "page": 1,
-      "size": 25,
-      "style": "Alegreya Sans|400|#FFF3D8",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "whiteboard-cooler-courtyard-corner-g31518",
-      "page": 1,
-      "size": 24,
-      "style": "Cabin|400|#183044",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
       "template": "whiteboard-dayward-good-looks-n033",
       "page": 1,
       "size": 24,
       "style": "Open Sans|600|#1E1E1E",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: meaning-020 comes too close to due-020"
     },
     {
       "template": "whiteboard-follow-the-flower-g30296",
       "page": 1,
       "size": 22,
       "style": "Barlow|400|#17121F",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: guest-label runs into guest-rule"
     },
     {
       "template": "whiteboard-grown-tea-lab-g31880",
       "page": 1,
       "size": 22,
       "style": "Spline Sans|400|#F4F7F2",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "whiteboard-kacyiru-story-circle-g30794",
-      "page": 1,
-      "size": 24,
-      "style": "Commissioner|400|#1C1A18",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the fr translation would not fit (budget-label: text 170px taller than its box 100px)"
     },
     {
       "template": "whiteboard-lamai-birthday-lunch-g31703",
       "page": 1,
       "size": 20,
       "style": "Alegreya Sans|700|#FAF7ED",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "whiteboard-little-walk-long-picnic-g30250",
-      "page": 1,
-      "size": 25,
-      "style": "Figtree|700|#173B2B",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: seat-letter-A leaves seat-tag-A"
     },
     {
       "template": "whiteboard-make-room-play-g30613",
       "page": 1,
       "size": 23,
       "style": "B612|400|#F3E6D3",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the es translation would not fit (session-date: text 100px taller than its box 59px)"
     },
     {
       "template": "whiteboard-margins-reading-club-g31925",
       "page": 1,
       "size": 24,
       "style": "Alegreya Sans|400|#6B4423",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "whiteboard-market-bag-club-g30705",
-      "page": 1,
-      "size": 26,
-      "style": "Alegreya Sans|500|#EDE3CF",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "whiteboard-mend-then-mingle-g31067",
-      "page": 1,
-      "size": 27,
-      "style": "Spline Sans|400|#215C60",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the ja translation would not fit (rail-label-2: text 78px taller than its box 40px)"
     },
     {
       "template": "whiteboard-morning-tea-league-g30387",
       "page": 1,
       "size": 22,
       "style": "Karla|400|#493F36",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "whiteboard-morning-tea-league-g30387",
-      "page": 1,
-      "size": 25,
-      "style": "Karla|400|#493F36",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "whiteboard-morning-tea-league-g30387",
-      "page": 1,
-      "size": 25,
-      "style": "Karla|700|#493F36",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the fr translation would not fit (rounds-label: text 68px taller than its box 36px)"
     },
     {
       "template": "whiteboard-odd-things-new-homes-g31018",
       "page": 1,
       "size": 21,
       "style": "IBM Plex Mono|600|#000000",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the fr translation would not fit (budget-heading: text 75px taller than its box 49px)"
     },
     {
       "template": "whiteboard-odd-things-new-homes-g31018",
       "page": 1,
       "size": 22,
       "style": "IBM Plex Mono|400|#000000",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the fr translation would not fit (budget-label: text 71px taller than its box 45px)"
     },
     {
       "template": "whiteboard-one-more-monsoon-g31473",
       "page": 1,
       "size": 21,
       "style": "Comic Neue|400|#431434",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the fr translation would not fit (capacity-label: text 107px taller than its box 90px)"
     },
     {
       "template": "whiteboard-osu-orbit-radio-g30749",
       "page": 1,
       "size": 20,
       "style": "Spline Sans|400|#BDB6CA",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: votes-0 runs into vote-rule-0"
     },
     {
       "template": "whiteboard-osu-orbit-radio-g30749",
       "page": 1,
       "size": 25,
       "style": "Spline Sans|400|#F4DFC0",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: votes-0 runs into vote-rule-0"
     },
     {
       "template": "whiteboard-salon-small-wonders-g30569",
       "page": 1,
       "size": 21,
       "style": "Source Sans 3|400|#293139",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: look-label wraps to 2 lines"
     },
     {
       "template": "whiteboard-second-boot-club-g31654",
       "page": 1,
       "size": 26,
       "style": "Source Sans 3|400|#4B4A47",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: volunteers-label wraps to 3 lines"
     },
     {
       "template": "whiteboard-second-life-saturday-g31249",
@@ -3926,28 +3863,28 @@
       "page": 1,
       "size": 22,
       "style": "Noto Sans KR|400|#D9C7A8",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the ja translation would not fit (free-hour-label: text 70px taller than its box 51px)"
     },
     {
       "template": "whiteboard-the-quiet-third-g31791",
       "page": 1,
       "size": 22,
       "style": "IBM Plex Sans|400|#A9A9AE",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: session-date comes too close to session-location"
     },
     {
       "template": "whiteboard-the-quiet-third-g31791",
       "page": 1,
       "size": 26,
       "style": "IBM Plex Sans|500|#D9D9DC",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: quiet-label runs into shoulder-callout"
     },
     {
       "template": "whiteboard-warmer-first-hello-g30885",
       "page": 1,
       "size": 20,
       "style": "Chivo|500|#3E5566",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: hear-time wraps to 2 lines"
     },
     {
       "template": "worksheet-after-dark-access-g30347",
