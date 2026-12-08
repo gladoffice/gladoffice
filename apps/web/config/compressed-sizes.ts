@@ -48,18 +48,28 @@ interface CompressedSize {
   brotli: number
 }
 
+// Rollup's 8-character content hash in a file name another file refers to. Identical source
+// gets different hashes from build to build, and the hash bytes alone swung a chunk's Brotli
+// size by about ±60 B, so gzip and Brotli are measured with every hash replaced by one
+// placeholder: the budgets then move with code only. `raw` stays the file's real length.
+const hashedName = String.raw`-[A-Za-z0-9_-]{8}(?=\.(?:js|css|wasm|json|svg|woff2|webp|png)\b)`
+
 // CommonJS, run with `eval`: the config is bundled, so a worker file beside it has no path.
 const workerSource = `
 const { parentPort } = require('node:worker_threads')
 const { readFileSync } = require('node:fs')
 const { brotliCompressSync, gzipSync, constants } = require('node:zlib')
+const hashedName = new RegExp(${JSON.stringify(hashedName)}, 'g')
 parentPort.on('message', (file) => {
   try {
     const bytes = readFileSync(file)
+    const measured = /\\.(?:js|css|html|json|svg)$/.test(file)
+      ? Buffer.from(bytes.toString('latin1').replace(hashedName, '-xxxxxxxx'), 'latin1')
+      : bytes
     parentPort.postMessage({
       raw: bytes.length,
-      gzip: gzipSync(bytes, { level: 9 }).length,
-      brotli: brotliCompressSync(bytes, { params: { [constants.BROTLI_PARAM_QUALITY]: 11 } }).length,
+      gzip: gzipSync(measured, { level: 9 }).length,
+      brotli: brotliCompressSync(measured, { params: { [constants.BROTLI_PARAM_QUALITY]: 11 } }).length,
     })
   } catch (error) {
     parentPort.postMessage({ error: String((error && error.stack) || error) })

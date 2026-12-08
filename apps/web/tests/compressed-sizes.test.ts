@@ -76,4 +76,21 @@ describe('compressed sizes', () => {
       rmSync(folder, { recursive: true, force: true })
     }
   })
+
+  it('measures two bundles that differ only in chunk hashes at the same size', async () => {
+    const folder = mkdtempSync(join(tmpdir(), 'gladoffice-sizes-'))
+    try {
+      const bundle = (hashes: string[]) =>
+        `import{a}from"./FileMenu-${hashes[0]}.js";const deps=["assets/Select-${hashes[1]}.js","assets/Select-${hashes[2]}.css"];new URL("patch.worker-${hashes[3]}.js",import.meta.url);${'const value = a(deps);\n'.repeat(50)}`
+      const first = join(folder, 'first.js')
+      const second = join(folder, 'second.js')
+      writeFileSync(first, bundle(['B8OomkYz', 'Dvvsgt9o', 'DdDOG6BJ', 'CtOvhNu5']))
+      writeFileSync(second, bundle(['q-_Z0aa1', 'xYzzy123', 'A1b2C3d4', '_-_-_-_-']))
+      const [a, b] = await compressedSizes([first, second], 2)
+      expect(b.brotli).toBe(a.brotli)
+      expect(b.gzip).toBe(a.gzip)
+    } finally {
+      rmSync(folder, { recursive: true, force: true })
+    }
+  })
 })

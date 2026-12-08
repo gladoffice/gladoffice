@@ -895,7 +895,12 @@ deployed` (`tools/tests/check-deploy.test.mjs`), `the apps are never built spars
 - **Compressed sizes.** `gladoffice-build.json` records, for every `.js`, `.css`, `.wasm`,
   `.html`, `.json` and `.svg` file the build hashes into its version (not the style site),
   the raw size, the gzip size at level 9 and the Brotli size at quality 11 (`sizes`), which
-  the budgets in `tools/check-web-build.mjs` read. They are measured only: no `.br` or `.gz`
+  the budgets in `tools/check-web-build.mjs` read. Gzip and Brotli are measured with every
+  chunk hash in a referenced file name (`-` and 8 characters before `.js`, `.css` and the like)
+  replaced by one placeholder, since identical source gets new hashes in every build and
+  those bytes alone moved a chunk's Brotli size by about ±60 B; a budget then moves with
+  code only: `measures two bundles that differ only in chunk hashes at the same size`.
+  They are measured only: no `.br` or `.gz`
   file is written, since Cloudflare compresses responses itself and compressed copies would
   double the deployed file count. Other types (pictures, fonts, video, archives) are not
   measured. `config/compressed-sizes.ts` measures in worker threads, the largest files
