@@ -523,10 +523,20 @@ it.each([
     } else await reload([{ id: 'r', kind: 'docs', fileId: 'report', dirty: true }])
     const tab = workspace.workspace.tabs[0]!
     expect(text(tab.file)).toBe('v0')
-    await mount(tab, () => officeFile('report', 'Report.docx', 'unchecked work'))
-    const save = vi.spyOn(platform.files, 'save').mockResolvedValue(undefined as never)
-    await workspace.saveTab(tab)
+    // an unedited Docs capture is the copy it opened, mark included
+    await mount(tab, () => ({
+      ...officeFile('report', 'Report.docx', 'unchecked work'),
+      saveAsFirst: true,
+    }))
+    // the picker gives a new file: the copy's edits go there, unmarked
+    const save = vi
+      .spyOn(platform.files, 'save')
+      .mockImplementation(async (file) => ({ ...file, id: 'copy', name: 'Copy.docx' }))
+    expect(await workspace.saveTab(tab)).toBe(true)
     expect(save).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ saveAs: true }))
+    expect(text(save.mock.calls[0]![0])).toBe('unchecked work')
+    expect(save.mock.calls[0]![0].saveAsFirst).toBeUndefined()
+    expect(tab.file?.id).toBe('copy')
     expect(disk).toBe('v0')
   },
 )

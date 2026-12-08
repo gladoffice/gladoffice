@@ -288,9 +288,10 @@ are the starting point of Beta's strict writer (TODO.md).
 - `a formula column deleted refuses (a known limit: deleted content is not excused)`
 - `a document the field guard refuses still gets its recovery copy`
 - `a Word recovery copy, unchecked by the field guard, is marked to save as a new file`
-  (`native-web-entry.test.ts`); `a restored recovery copy no save check passed is saved as a
-new file, never over its own`, `the next recovery copy of a tab that saves as a new file
-keeps that mark` (`apps/web/tests/workspace-recovery.test.ts`)
+  (`native-derived-document.test.ts`); `a restored recovery copy no save check passed is saved
+as a new file, never over its own`, `the next recovery copy of a tab that saves as a new file
+keeps that mark` (`apps/web/tests/workspace-recovery.test.ts`), `a package folder's Save that
+asks where first asks for a folder` (`apps/web/tests/save-state.test.ts`)
 - `a header holding a running head, a page number and a DATE put beside it, saves`
 - `Enter between two fields saves`
 - `a new table with a field in each of two cells saves`

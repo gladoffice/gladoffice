@@ -757,14 +757,6 @@ it.each(['docx', 'markdown'] as const)(
   },
 )
 
-it('a Word recovery copy, unchecked by the field guard, is marked to save as a new file', async () => {
-  const view = await open(await docx())
-  const editor = await editorReady('Original document.')
-  append(editor, ' Edited.')
-  expect((await view.handle.save({ background: true })).saveAsFirst).toBe(true)
-  expect((await view.handle.save()).saveAsFirst).toBeUndefined()
-})
-
 it('Docs browser entry accepts byte buffers from another realm and rejects invalid payloads', async () => {
   const view = await open()
   await editorReady()
