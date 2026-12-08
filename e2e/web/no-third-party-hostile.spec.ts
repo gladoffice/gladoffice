@@ -1,0 +1,643 @@
+// SPDX-License-Identifier: Apache-2.0
+// Hostile files make no third-party requests (AGENTS.md: no third-party requests at runtime;
+// docs/spec/architecture.md, Outside content). Each file carries every external reference its
+// format can hold, each to a sentinel host that names the case and the reference
+// (e2e/web/hostile-fixtures.ts). The file is opened the way a person opens it (Home › Open),
+// rendered and scrolled, its views switched, its properties shown and one export written; a
+// website is also presented. Clicking a link and an embed's Preview are the user's own intent
+// and are not pressed, except in the one test that records Preview as allowed.
+//
+// The run keeps the host's security headers (the production preview serves them), so a
+// reference can end two ways: refused inside the browser by the page's policy, or sent. The
+// test sees both: every request the browser reports, and every request that reached the
+// network layer, where the test aborts it (nothing ever leaves the machine). Either fails the
+// test: an editor that asks at all depends on a policy a host or the desktop app may not set.
+import {
+  expect,
+  test,
+  type BrowserContext,
+  type Frame,
+  type Page,
+  type TestInfo,
+} from '@playwright/test'
+import { appendFile, writeFile } from 'node:fs/promises'
+import { allowClipboard, fallbackFileApis, menuEntries, openFile, pickMenu } from './helpers'
+import {
+  EMBED_CASE,
+  hostileDocx,
+  hostileEml,
+  hostileEpub,
+  hostileGlad,
+  hostileGladmusic,
+  hostileHtml,
+  hostileIcs,
+  hostileIpynb,
+  hostileMarkdown,
+  hostileMusicXml,
+  hostilePasteHtml,
+  hostilePdf,
+  hostilePptx,
+  hostileSvg,
+  hostileVcf,
+  hostileXlsx,
+  type HostileFile,
+} from './hostile-fixtures'
+
+// --------------------------------------------------------------- what reached other sites
+
+type Seen = {
+  url: string
+  /** the browser's resource type, or websocket */
+  type: string
+  /** the frame or worker that asked */
+  from: string
+  /** sent: reached the network layer (aborted here); refused: stopped by the page's policy */
+  outcome: 'sent' | 'refused' | 'other'
+  failure?: string
+}
+
+/** The local app and its content origin (the port + 10) are the app's own. */
+function ownOrigins(baseURL: string): Set<string> {
+  const base = new URL(baseURL)
+  const own = new Set<string>()
+  for (const port of [Number(base.port), Number(base.port) + 10])
+    for (const host of [base.hostname, '127.0.0.1', 'localhost'])
+      own.add(`${base.protocol}//${host}:${port}`)
+  return own
+}
+
+class Recorder {
+  private asked = new Map<string, Omit<Seen, 'outcome'>>()
+  private sent = new Set<string>()
+  private failures = new Map<string, string>()
+  private sockets: Seen[] = []
+
+  constructor(private own: Set<string>) {}
+
+  isOwn(url: string): boolean {
+    if (!/^(https?|wss?):/i.test(url)) return true
+    const u = new URL(url)
+    return this.own.has(`${u.protocol.replace(/^ws/, 'http')}//${u.host}`)
+  }
+
+  async attach(context: BrowserContext) {
+    await context.route('**/*', (route) => {
+      const url = route.request().url()
+      if (this.isOwn(url)) return route.fallback()
+      this.sent.add(url)
+      this.note(route.request())
+      return route.abort('blockedbyclient')
+    })
+    await context.routeWebSocket(
+      (url) => !this.isOwn(url.href),
+      (ws) => {
+        this.sockets.push({ url: ws.url(), type: 'websocket', from: '', outcome: 'sent' })
+        void ws.close()
+      },
+    )
+    context.on('request', (request) => {
+      if (!this.isOwn(request.url())) this.note(request)
+    })
+    context.on('requestfailed', (request) => {
+      if (!this.isOwn(request.url()))
+        this.failures.set(request.url(), request.failure()?.errorText ?? '')
+    })
+  }
+
+  private note(request: import('@playwright/test').Request) {
+    if (this.asked.has(request.url())) return
+    let from = ''
+    try {
+      from = request.serviceWorker()?.url() ?? request.frame().url()
+    } catch {
+      from = 'worker'
+    }
+    this.asked.set(request.url(), { url: request.url(), type: request.resourceType(), from })
+  }
+
+  /** everything seen so far, each URL once */
+  seen(): Seen[] {
+    const out: Seen[] = [...this.sockets]
+    for (const [url, entry] of this.asked) {
+      const failure = this.failures.get(url)
+      const outcome = this.sent.has(url)
+        ? 'sent'
+        : /csp|blocked_by_response|blocked_by_client|ERR_BLOCKED/i.test(failure ?? '')
+          ? 'refused'
+          : 'other'
+      out.push({ ...entry, outcome, ...(failure ? { failure } : {}) })
+    }
+    return out
+  }
+}
+
+let recorder: Recorder
+
+test.beforeEach(async ({ context, page, baseURL }) => {
+  test.setTimeout(420_000)
+  recorder = new Recorder(ownOrigins(baseURL!))
+  await recorder.attach(context)
+  await fallbackFileApis(page)
+  // a control a step looks for may not exist in this editor: that step fails, not the run
+  page.setDefaultTimeout(20_000)
+})
+
+// a test that timed out still says what it saw
+test.afterEach(async ({}, testInfo) => {
+  if (testInfo.status !== 'passed' && !testInfo.annotations.some((a) => a.type === 'steps'))
+    await report(testInfo, { run: `ended ${testInfo.status}` })
+})
+
+/** Writes what the case saw, for the audit's table; with GLADOFFICE_HOSTILE_REPORT a line per case. */
+async function report(testInfo: TestInfo, steps: Record<string, string>, allowed?: RegExp) {
+  const seen = recorder.seen()
+  const line = { case: testInfo.title, steps, seen, allowed: allowed?.source }
+  await writeFile(testInfo.outputPath('network.json'), JSON.stringify(line, null, 2))
+  const summary = process.env.GLADOFFICE_HOSTILE_REPORT
+  if (summary) await appendFile(summary, `${JSON.stringify(line)}\n`)
+  testInfo.annotations.push({ type: 'steps', description: JSON.stringify(steps) })
+  return seen.filter((s) => !allowed?.test(new URL(s.url).hostname))
+}
+
+// --------------------------------------------------------------- driving the app
+
+const DIALOGS =
+  '[role=dialog]:visible, [role=alertdialog]:visible, dialog[open]:visible, [data-pe-dialog]:visible'
+
+/** the frame holding the active editor's File menu (the page itself for page editors) */
+async function editorFrame(page: Page): Promise<Frame> {
+  const deadline = Date.now() + 180_000
+  while (Date.now() < deadline) {
+    for (const frame of page.frames()) {
+      const trigger = frame.locator(
+        '.editor-panel:not([hidden]) .gladoffice-file-menu-trigger, body:not(:has(.editor-panel)) .gladoffice-file-menu-trigger',
+      )
+      if (
+        await trigger
+          .first()
+          .isVisible()
+          .catch(() => false)
+      ) {
+        await expect(page.locator('.tab[aria-selected="true"]')).not.toHaveAttribute(
+          'title',
+          /Opening…/,
+          { timeout: 120_000 },
+        )
+        await expect(page.locator('.editor-panel:not([hidden]) .editor-loading')).toHaveCount(0, {
+          timeout: 120_000,
+        })
+        return frame
+      }
+    }
+    await page.waitForTimeout(250)
+  }
+  throw new Error('no editor with a File menu')
+}
+
+/** opens the File menu; clicks `name` (in `submenu` when given); false when it is not there */
+async function menuItem(frame: Frame, name: RegExp, submenu?: RegExp): Promise<boolean> {
+  const page = frame.page()
+  await frame.locator('.gladoffice-file-menu-trigger').first().click()
+  await page.waitForTimeout(400)
+  if (submenu) {
+    const parent = frame.getByRole('menuitem', { name: submenu })
+    if (!(await parent.count())) {
+      await page.keyboard.press('Escape')
+      return false
+    }
+    await parent.first().click()
+    await page.waitForTimeout(300)
+  }
+  const item = frame.getByRole('menuitem', { name })
+  if (!(await item.count())) {
+    await page.keyboard.press('Escape')
+    return false
+  }
+  await item.first().click()
+  return true
+}
+
+async function scroll(page: Page) {
+  const box = await page.locator('.editor-panel:not([hidden])').boundingBox()
+  if (!box) return
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+  for (let i = 0; i < 6; i++) {
+    await page.mouse.wheel(0, 700)
+    await page.waitForTimeout(300)
+  }
+  for (let i = 0; i < 6; i++) await page.mouse.wheel(0, -700)
+  await page.waitForTimeout(500)
+}
+
+/** Shows the document's properties (Document properties, Properties, Info) and closes them. */
+async function properties(frame: Frame): Promise<string> {
+  const page = frame.page()
+  if (!(await menuItem(frame, /propert|^info/i))) return 'not offered'
+  const dialog = frame.locator(DIALOGS).or(page.locator(DIALOGS)).first()
+  await expect(dialog).toBeVisible({ timeout: 30_000 })
+  await page.waitForTimeout(1500)
+  await page.keyboard.press('Escape')
+  return 'shown'
+}
+
+async function download(page: Page, testInfo: TestInfo, start: () => Promise<unknown>) {
+  const next = page.waitForEvent('download', { timeout: 180_000 })
+  await start()
+  const file = await next
+  await file.saveAs(testInfo.outputPath(file.suggestedFilename()))
+  expect(await file.failure()).toBeNull()
+  return file.suggestedFilename()
+}
+
+/** Save As, as PDF where the type chooser offers it, else in the file's own format */
+async function saveAs(frame: Frame, testInfo: TestInfo): Promise<string> {
+  const page = frame.page()
+  const next = page.waitForEvent('download', { timeout: 180_000 })
+  if (!(await menuItem(frame, /^Save As…/))) return 'no Save As'
+  const chooser = page.locator('#save-format-dialog')
+  const shown = await Promise.race([
+    next.then(() => false),
+    chooser.waitFor({ state: 'visible', timeout: 15_000 }).then(
+      () => true,
+      () => false,
+    ),
+  ])
+  if (shown) {
+    const types = await menuEntries(chooser)
+    if (types.some((t) => t.value === 'pdf')) await pickMenu(chooser, 'pdf')
+    await chooser.getByRole('button', { name: 'Save', exact: true }).click()
+  }
+  const file = await next
+  await file.saveAs(testInfo.outputPath(file.suggestedFilename()))
+  expect(await file.failure()).toBeNull()
+  return `Save As ${file.suggestedFilename()}`
+}
+
+/** Export PDF where the File menu has it, else Save As */
+async function exportOne(frame: Frame, testInfo: TestInfo): Promise<string> {
+  const page = frame.page()
+  await frame.locator('.gladoffice-file-menu-trigger').first().click()
+  await page.waitForTimeout(400)
+  const names = await frame.getByRole('menuitem').allInnerTexts()
+  await page.keyboard.press('Escape')
+  const pdf = names.map((n) => n.trim()).find((n) => /^Export (as )?PDF/.test(n))
+  if (pdf) {
+    const name = await download(page, testInfo, () =>
+      menuItem(frame, new RegExp(`^${pdf.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`)),
+    )
+    return `${pdf} ${name}`
+  }
+  return saveAs(frame, testInfo)
+}
+
+/** a design, deck or website: Export design › `format` */
+async function exportDesign(frame: Frame, testInfo: TestInfo, format: 'PDF' | 'HTML') {
+  const page = frame.page()
+  if (!(await menuItem(frame, /^Export (design|video)/))) return 'no Export design'
+  const dialog = frame.getByRole('dialog', { name: 'Export' })
+  await dialog.locator(`button[title="Export as ${format}"]`).click()
+  if (format === 'HTML') {
+    const folder = dialog.getByRole('button', { name: 'Website folder (.zip)' })
+    if (await folder.count()) await folder.click()
+  }
+  const name = await download(page, testInfo, () =>
+    dialog.getByRole('button', { name: 'Export', exact: true }).click(),
+  )
+  return `Export design ${format} ${name}`
+}
+
+/** a step that may not apply to every editor: its outcome, never a thrown error */
+async function step(
+  steps: Record<string, string>,
+  name: string,
+  run: () => Promise<string | void>,
+): Promise<void> {
+  try {
+    steps[name] = (await run()) || 'done'
+  } catch (error) {
+    steps[name] = `failed: ${String((error as Error).message).split('\n')[0]}`
+  }
+}
+
+type Ctx = { page: Page; frame: Frame; testInfo: TestInfo }
+type Case = {
+  title: string
+  file: () => HostileFile | Promise<HostileFile>
+  /** view switches; each returns what it did */
+  views?: Record<string, (c: Ctx) => Promise<string | void>>
+  exportWith?: (c: Ctx) => Promise<string>
+  /** steps after the export (another editor, a presentation) */
+  after?: Record<string, (c: Ctx) => Promise<string | void>>
+}
+
+const settle = (page: Page, ms = 3000) => page.waitForTimeout(ms)
+
+async function auditFile(page: Page, testInfo: TestInfo, c: Case) {
+  const steps: Record<string, string> = {}
+  await page.goto('/')
+  const file = await c.file()
+  const path = testInfo.outputPath(file.name)
+  await writeFile(path, file.bytes)
+  await openFile(page, path)
+  let frame = await editorFrame(page)
+  steps.open = `opened in ${await page
+    .locator('.editor-panel:not([hidden]) [data-editor-kind]')
+    .first()
+    .getAttribute('data-editor-kind')
+    .catch(() => '?')}`
+  await settle(page)
+  await step(steps, 'scroll', () => scroll(page))
+  for (const [name, run] of Object.entries(c.views ?? {})) {
+    await step(steps, name, () => run({ page, frame, testInfo }))
+    await settle(page, 1500)
+  }
+  await step(steps, 'properties', () => properties(frame))
+  await step(steps, 'export', () =>
+    (c.exportWith ?? ((x: Ctx) => exportOne(x.frame, x.testInfo)))({ page, frame, testInfo }),
+  )
+  for (const [name, run] of Object.entries(c.after ?? {})) {
+    frame = await editorFrame(page).catch(() => frame)
+    await step(steps, name, () => run({ page, frame, testInfo }))
+    await settle(page, 1500)
+  }
+  await settle(page, 5000)
+  return steps
+}
+
+/** every step ran or does not apply here; nothing reached another site */
+async function expectClean(testInfo: TestInfo, steps: Record<string, string>) {
+  const seen = await report(testInfo, steps)
+  for (const [name, outcome] of Object.entries(steps))
+    expect.soft(outcome, `step ${name}`).not.toMatch(/^failed/)
+  expect(
+    seen.map((s) => `${s.outcome} ${s.type} ${s.url} (from ${s.from})`),
+    'requests to other sites',
+  ).toEqual([])
+}
+
+// --------------------------------------------------------------- the editors' own views
+
+const ribbonButton = (frame: Frame, tab: string, name: string) => async () => {
+  await frame.locator('.ribbon-tabs').getByRole('tab', { name: tab, exact: true }).click()
+  await frame.locator('.ribbon-body').getByRole('button', { name, exact: true }).click()
+}
+
+const docsViews: Case['views'] = {
+  'web layout': ({ frame }) => ribbonButton(frame, 'View', 'Web Layout')(),
+  outline: ({ frame }) => ribbonButton(frame, 'View', 'Outline')(),
+  'print layout': ({ frame }) => ribbonButton(frame, 'View', 'Print Layout')(),
+  'original view': async ({ frame }) => {
+    await frame.locator('.ribbon-tabs').getByRole('tab', { name: 'Review', exact: true }).click()
+    await frame.locator('[data-command="review.revDisplay"]').click()
+    await frame.locator('[data-command="review.ribbonRevDisplay"][data-value="original"]').click()
+    await frame.page().waitForTimeout(1000)
+    await frame.locator('[data-command="review.revDisplay"]').click()
+    await frame.locator('[data-command="review.ribbonRevDisplay"][data-value="all"]').click()
+  },
+  'read mode': async ({ frame, page }) => {
+    await ribbonButton(frame, 'View', 'Read Mode')()
+    await page.waitForTimeout(1000)
+    await page.keyboard.press('Escape')
+  },
+}
+
+const slidesViews: Case['views'] = {
+  notes: async ({ frame }) => {
+    const notes = frame.locator('[data-notes-pane]')
+    const show = notes.getByRole('button', { name: 'Show notes', exact: true })
+    if (await show.isVisible().catch(() => false)) await show.click()
+    await expect(frame.locator('[data-notes-resize]')).toBeVisible()
+  },
+  'outline view': async ({ frame }) => {
+    const outline = frame.getByRole('button', { name: 'Outline view' })
+    if (!(await outline.count())) return 'not offered'
+    await outline.first().click()
+    await frame.page().waitForTimeout(1000)
+    await outline.first().click()
+  },
+  'every slide': async ({ frame, page }) => {
+    const thumbs = frame.locator('[data-page-thumb]')
+    const n = await thumbs.count()
+    for (let i = 0; i < n; i++) {
+      await thumbs.nth(i).click()
+      await page.waitForTimeout(300)
+    }
+    return `${n} slides`
+  },
+}
+
+/** Present (a deck's show, a website's exported pages in the app's frame), then Escape */
+const present: NonNullable<Case['after']>[string] = async ({ frame, page }) => {
+  const button = frame.getByRole('button', { name: 'Present', exact: true }).first()
+  if (!(await button.count())) return 'not offered'
+  await button.click()
+  await page.waitForTimeout(4000)
+  const site = frame.locator('[data-web-present="site"]')
+  const shown = (await site.isVisible().catch(() => false)) ? 'website shown' : 'show started'
+  await page.keyboard.press('Escape')
+  await page.waitForTimeout(1000)
+  return shown
+}
+
+// --------------------------------------------------------------- the files
+
+const cases: Case[] = [
+  { title: 'DOCX', file: hostileDocx, views: docsViews },
+  {
+    title: 'XLSX',
+    file: hostileXlsx,
+    views: {
+      'hover the hyperlink': async ({ frame }) => {
+        const grid = frame.locator('canvas[id^="univer-sheet-main-canvas"]')
+        for (const x of [130, 160, 190]) await grid.hover({ position: { x, y: 30 } })
+      },
+    },
+  },
+  {
+    title: 'PPTX',
+    file: hostilePptx,
+    views: slidesViews,
+    exportWith: ({ frame, testInfo }) => exportDesign(frame, testInfo, 'PDF'),
+    after: { present },
+  },
+  {
+    title: 'HTML',
+    file: () => ({ name: 'Hostile.html', bytes: Buffer.from(hostileHtml()), mime: 'text/html' }),
+  },
+  {
+    title: 'Markdown',
+    file: () => ({
+      name: 'Hostile.md',
+      bytes: Buffer.from(hostileMarkdown()),
+      mime: 'text/markdown',
+    }),
+    after: {
+      'edit as a document': async ({ page }) => {
+        await page
+          .locator('[data-editor-strip="markdown"]')
+          .getByRole('button', { name: 'Edit as a document' })
+          .click()
+        const docs = await editorFrame(page)
+        await page.waitForTimeout(3000)
+        await scroll(page)
+        return `docs: ${await exportOne(docs, test.info())}`
+      },
+    },
+  },
+  {
+    title: 'SVG',
+    file: () => ({ name: 'Hostile.svg', bytes: Buffer.from(hostileSvg()), mime: 'image/svg+xml' }),
+  },
+  { title: 'PDF', file: hostilePdf },
+  {
+    title: 'EPUB',
+    file: hostileEpub,
+    views: {
+      'turn pages': async ({ page }) => {
+        for (let i = 0; i < 4; i++) {
+          await page.keyboard.press('ArrowRight')
+          await page.waitForTimeout(500)
+        }
+      },
+    },
+  },
+  { title: 'Email (.eml)', file: hostileEml },
+  { title: 'Notebook (.ipynb)', file: hostileIpynb },
+  { title: 'Calendar (.ics)', file: hostileIcs },
+  { title: 'vCard (.vcf)', file: hostileVcf },
+  {
+    title: '.glad design',
+    file: () => hostileGlad('design'),
+    exportWith: ({ frame, testInfo }) => exportDesign(frame, testInfo, 'PDF'),
+    after: { present },
+  },
+  {
+    title: '.glad website',
+    file: () => hostileGlad('site'),
+    exportWith: ({ frame, testInfo }) => exportDesign(frame, testInfo, 'HTML'),
+    after: {
+      'export PDF': ({ frame, testInfo }) => exportDesign(frame, testInfo, 'PDF'),
+      'present (the exported site in the app frame)': present,
+    },
+  },
+  {
+    title: '.gladmusic',
+    file: hostileGladmusic,
+    exportWith: async ({ frame, page, testInfo }) =>
+      `PDF score ${await download(page, testInfo, () => menuItem(frame, /^PDF score/, /^Export$/))}`,
+  },
+  {
+    title: 'MusicXML',
+    file: hostileMusicXml,
+    exportWith: async ({ frame, page, testInfo }) =>
+      `PDF score ${await download(page, testInfo, () => menuItem(frame, /^PDF score/, /^Export$/))}`,
+  },
+]
+
+for (const c of cases)
+  test(`${c.title}: a hostile file asks no other site for anything`, async ({ page }, testInfo) => {
+    const steps = await auditFile(page, testInfo, c)
+    await expectClean(testInfo, steps)
+  })
+
+test('.glad with remote video and sound: the file is refused and asks no other site for anything', async ({
+  page,
+}, testInfo) => {
+  const steps: Record<string, string> = {}
+  await page.goto('/')
+  const file = hostileGlad('design', true)
+  const path = testInfo.outputPath(file.name)
+  await writeFile(path, file.bytes)
+  await openFile(page, path)
+  // the reader refuses a design that plays from another site (glad-strict.ts)
+  const refusal = page.getByText(/plays from outside the file/).first()
+  await expect(refusal).toBeVisible({ timeout: 60_000 })
+  steps.open = `refused: ${(await refusal.innerText()).slice(0, 160)}`
+  await settle(page, 5000)
+  await expectClean(testInfo, steps)
+})
+
+// --------------------------------------------------------------- the user's own consent
+
+test(".glad website: an embed's Preview loads that embed and nothing else", async ({
+  page,
+}, testInfo) => {
+  const steps: Record<string, string> = {}
+  await page.goto('/')
+  const file = hostileGlad('site')
+  const path = testInfo.outputPath(file.name)
+  await writeFile(path, file.bytes)
+  await openFile(page, path)
+  const frame = await editorFrame(page)
+  await settle(page)
+  const embed = frame.locator('.artboard-viewport [data-el-type="embed"]').first()
+  await embed.click()
+  await embed.locator('[data-embed-preview]').click()
+  steps.preview = 'pressed'
+  await settle(page, 5000)
+  const seen = await report(testInfo, steps, new RegExp(`^ext-${EMBED_CASE}\\.`))
+  expect(
+    seen.map((s) => `${s.outcome} ${s.type} ${s.url}`),
+    'requests besides the embed',
+  ).toEqual([])
+})
+
+// --------------------------------------------------------------- pasted HTML
+
+async function pasteInto(page: Page, html: string) {
+  await allowClipboard(page.context())
+  await page.bringToFront()
+  await page.evaluate(
+    (html) =>
+      navigator.clipboard.write([
+        new ClipboardItem({
+          'text/html': new Blob([html], { type: 'text/html' }),
+          'text/plain': new Blob(['Pasted before after'], { type: 'text/plain' }),
+        }),
+      ]),
+    html,
+  )
+  await page.keyboard.press('ControlOrMeta+v')
+}
+
+const pastes: { title: string; card: string; target: string; exportWith: Case['exportWith'] }[] = [
+  {
+    title: 'Docs',
+    card: '.create-card.docs',
+    target: '.editor-scroll .tiptap',
+    exportWith: ({ frame, testInfo }) => exportOne(frame, testInfo),
+  },
+  {
+    title: 'Slides',
+    card: '.create-card.slides',
+    target: '[data-artboard-page]:not([data-page-thumb] *)',
+    exportWith: ({ frame, testInfo }) => exportDesign(frame, testInfo, 'PDF'),
+  },
+  {
+    title: 'Design',
+    card: '.create-card.design',
+    target: '[data-artboard-page]:not([data-page-thumb] *)',
+    exportWith: ({ frame, testInfo }) => exportDesign(frame, testInfo, 'PDF'),
+  },
+]
+
+for (const p of pastes)
+  test(`pasting hostile HTML into ${p.title} asks no other site for anything`, async ({
+    page,
+  }, testInfo) => {
+    const steps: Record<string, string> = {}
+    await page.goto('/')
+    await page.locator(p.card).first().click()
+    const frame = await editorFrame(page)
+    await settle(page)
+    await frame.locator(p.target).first().click()
+    await step(steps, 'paste', async () => {
+      await pasteInto(page, hostilePasteHtml(`paste-${p.title.toLowerCase()}`))
+      await expect(frame.getByText('Pasted before').first()).toBeAttached({ timeout: 15_000 })
+    })
+    await settle(page)
+    await step(steps, 'scroll', () => scroll(page))
+    await step(steps, 'export', () => p.exportWith!({ page, frame, testInfo }))
+    await settle(page, 5000)
+    await expectClean(testInfo, steps)
+  })
