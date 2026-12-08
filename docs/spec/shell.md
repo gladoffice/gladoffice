@@ -4109,8 +4109,10 @@ and picks once when the palette closes`. `alert`, `window.confirm` and `window.p
   the platform's `dialogs` (`confirm`, and `alert` with only an OK button), which the shell backs
   with that dialog (`setDialogHost`); an editor frame sends the question to the shell (`confirm`,
   answered by `confirmed`), so the browser's dialog is never reached, in the desktop app either.
-  A newer question replaces the one shown (answering it no); a message waits until every shell dialog
-  shown closes (a question, Save As), so two MusicXML imports with reports show both.
+  A newer question replaces the one shown (answering it no); a message waits until the shell's
+  file dialog shown closes (a question or message, Save As, Close, the save click, the
+  bridge prompt: `dialogs.svelte.ts`), so two MusicXML imports with reports show both.
+  Settings and the shell's other modals are not in that queue.
   Tests: `platform › asks the registered dialog host, never the browser`, `editor-file-bridge ›
 a frame's question is the shell's dialog: the answer comes back, a closed frame says no`,
   `an editor's message waits for the dialog shown, so two reports show one after the other`

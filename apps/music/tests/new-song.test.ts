@@ -155,5 +155,13 @@ describe('new-song card', () => {
     expect(left.doc.form).toEqual([section])
     expect(left.doc.sections).toHaveLength(2)
     expect(isSilent(left.doc)).toBe(true)
+    // a grace note before a rest sounds nothing either: Play's arrangement decides
+    const doc = structuredClone(left.doc)
+    const melody = doc.tracks.find((t) => t.kind === 'notes')!.id
+    doc.sections[0]!.bars[0]!.notes[melody] = [
+      { pitch: 62, dur: { base: 8 }, grace: 'acciaccatura' },
+      { pitch: null, dur: { base: 1 } },
+    ]
+    expect(isSilent(doc)).toBe(true)
   })
 })
