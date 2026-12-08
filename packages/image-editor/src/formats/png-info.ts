@@ -2,7 +2,7 @@
 // A picture's Info in a PNG (docs/spec/image-editor.md, Formats › Info): written as iTXt
 // chunks right after IHDR, read back from tEXt, zTXt and iTXt. Loaded on use (a PNG save of a
 // picture with Info or opened from a file, a PNG open that has text chunks).
-import { Unzlib } from 'fflate'
+import { strFromU8, Unzlib } from 'fflate'
 import { concat, crc32, pngChunk } from '@gladoffice/platform/png'
 import {
   cleanMetadata,
@@ -28,7 +28,7 @@ function keywordsOf(info: ImageInfo): [string, string][] {
 const utf8 = new TextEncoder()
 const latin1 = (s: string) => Uint8Array.from(s, (c) => c.charCodeAt(0))
 // not TextDecoder('latin1'): WHATWG maps that label to windows-1252 (0x80-0x9F become € …)
-const fromLatin1 = (b: Uint8Array) => Array.from(b, (c) => String.fromCharCode(c)).join('')
+const fromLatin1 = (b: Uint8Array) => strFromU8(b, true)
 
 /** the keywords the Info is written under; their text chunks are the picture's Info */
 const INFO_KEYWORDS = new Set(['Title', 'Author', 'Description', 'Copyright', 'Source'])

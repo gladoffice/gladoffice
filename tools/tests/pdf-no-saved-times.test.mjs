@@ -8,7 +8,7 @@ import { test } from 'node:test'
 
 const root = fileURLToPath(new URL('../..', import.meta.url))
 
-test('every PDF GladOffice writes is created without the export time', () => {
+test('every pdf-lib PDF GladOffice writes is created without the export time', () => {
   const found = spawnSync(
     'git',
     [

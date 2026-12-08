@@ -70,7 +70,7 @@ hold fields of its own beside these (a design's `subject`, a sound's `album`), w
 defines. Every field is optional, and an absent field and an empty one say the same:
 a writer leaves empty fields out. No format stores a created, modified or saved time (a save
 of an unchanged document gives the same bytes, and git keeps the history; PDF exports too:
-`every PDF GladOffice writes is created without the export time`); a date that is
+`every pdf-lib PDF GladOffice writes is created without the export time`); a date that is
 content, such as a sound's recording `date` or a website post's `date`, stays where its format
 puts it.
 

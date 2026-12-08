@@ -126,6 +126,10 @@ describe('song metadata in other formats', () => {
     expect(
       lost(exportMusicXml(song({ description: 'd', keywords: ['k'], language: ['en'] })).report),
     ).toEqual(['song metadata not represented in MusicXML: description, keywords, language'])
+    // one <rights>: with a license, the licence text is lost
+    expect(
+      lost(exportMusicXml(song({ license: 'MIT', licenseText: 'See NOTICE' })).report),
+    ).toEqual(['song metadata not represented in MusicXML: licenseText'])
     expect(lost(exportAbc(song({ authors: [{ name: 'Ann', role: 'composer' }] })).report)).toEqual(
       [],
     )

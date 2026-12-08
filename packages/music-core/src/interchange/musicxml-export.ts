@@ -300,7 +300,8 @@ function barDirections(bar: Bar, bpm: number, rampFrom: number): string {
 export function exportScore(doc: MusicDoc): { text: string; report: InterchangeNote[] } {
   const report = lostMetadata(
     doc.meta,
-    ['title', 'authors', 'license', 'licenseText', 'source'],
+    // one <rights>: the license, else the licence text
+    ['title', 'authors', 'license', ...(doc.meta.license ? [] : ['licenseText']), 'source'],
     'MusicXML',
   )
   const bars = writtenBars(doc, report)
