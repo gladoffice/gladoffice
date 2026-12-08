@@ -5,6 +5,8 @@
   import QuickAccess from '@gladoffice/ui/QuickAccess.svelte'
   import LibraryButton from '@gladoffice/ui/svelte/LibraryButton.svelte'
   import { lazyPart } from '@gladoffice/ui/svelte/lazy-part'
+  import { showToast } from '@gladoffice/ui/toast-bus'
+  import { REFERENCE_ACCEPT } from './formats'
   import LazySelect from '@gladoffice/ui/svelte/LazySelect.svelte'
   import { menuBarStyles } from '@gladoffice/ui/menu-bar-styles'
   import type { Params } from '@gladoffice/i18n'
@@ -136,12 +138,31 @@
     return { x: box.left, y: box.bottom, target: controller.recordTarget() }
   }
 
+  let referenceInput = $state<HTMLInputElement>()
+  function addReference() {
+    const file = referenceInput?.files?.[0]
+    if (referenceInput) referenceInput.value = ''
+    if (file)
+      import('./reference/recording')
+        .then(({ takeFile }) => takeFile(controller, file))
+        .catch((error: unknown) =>
+          showToast(error instanceof Error ? error.message : String(error), 'error', error),
+        )
+  }
+
   const fileItems: FileMenuItem[] = $derived([
     {
       label: t('importScore'),
       command: 'music.importScore',
       separatorBefore: true,
       onSelect: () => void onImport(),
+    },
+    // the reference recording (docs/spec/music/reference.md): picked here, the rest on use
+    {
+      label: t(controller.doc.reference ? 'replaceReference' : 'addReference'),
+      command: 'music.addReference',
+      disabled: !editable,
+      onSelect: () => referenceInput?.click(),
     },
     // File › Export ▸: the shared menu's one submenu level (docs/spec/music.md, Editor wiring)
     {
@@ -217,6 +238,22 @@
           checked: accompaniment,
           onSelect: () => onAccompaniment(!accompaniment),
         },
+        // what an audio export writes of the reference recording (music/reference.md, Export)
+        ...(controller.doc.reference
+          ? (
+              [
+                ['score', 'exportScoreOnly'],
+                ['both', 'exportScoreReference'],
+                ['reference', 'exportReferenceOnly'],
+              ] as const
+            ).map(([mix, key], i) => ({
+              label: t(key),
+              command: `music.${key}`,
+              checked: player.referenceMix === mix,
+              separatorBefore: i === 0,
+              onSelect: () => (player.referenceMix = mix),
+            }))
+          : []),
       ],
     },
     {
@@ -241,6 +278,14 @@
 <div class="music-toolbar gladoffice-file-row" bind:this={row} {@attach menuBarStyles}>
   <div>
     <FileMenu {lang} {onOpen} {onSave} {onSaveAs} extraItems={fileItems} />
+    <input
+      class="music-reference-add"
+      type="file"
+      accept={REFERENCE_ACCEPT}
+      hidden
+      bind:this={referenceInput}
+      onchange={addReference}
+    />
   </div>
   <QuickAccess
     {lang}

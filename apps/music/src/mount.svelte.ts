@@ -256,10 +256,16 @@ export async function mountEditor(
       if (missing) void showReport([{ kind: 'dropped', what: [...missing].join(' ') }])
     } else {
       // a new whole percent only
-      const buffer = await player.current(
+      let buffer = await player.current(
         wholePercents((share) => step?.({ progress: share })),
         signal,
       )
+      // the reference recording, when File › Export asks for it (music/reference.md, Export)
+      const reference = controller.doc.reference
+      if (reference && player.referenceMix !== 'score')
+        buffer = await (
+          await import('./reference/recording')
+        ).exportWithReference(reference, buffer, player.referenceMix)
       if (format === 'wav') bytes = encodeWav([buffer.left, buffer.right], buffer.sampleRate, bits)
       else {
         step?.('encoding')
@@ -398,8 +404,14 @@ export async function mountEditor(
         props.busy = { ...props.busy, key: 'exportStill' }
         return
       }
-      // an audio export of a score that makes no sound says so (Transport)
-      if ((format === 'wav' || AUDIO_EXPORTS.has(format)) && isSilent(controller.doc)) {
+      // an audio export of a score that makes no sound says so (Transport), unless the
+      // reference recording goes into it (music/reference.md, Export)
+      const withReference = !!controller.doc.reference && player.referenceMix !== 'score'
+      if (
+        (format === 'wav' || AUDIO_EXPORTS.has(format)) &&
+        isSilent(controller.doc) &&
+        !withReference
+      ) {
         props.failure = { key: 'nothingToPlay' }
         return
       }

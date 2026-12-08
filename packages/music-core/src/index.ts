@@ -128,6 +128,7 @@ export { DRUM_PARTS, TRACK_ROLES, trackClef, type DrumPart, type TrackRoleName }
 export { scoreText } from './score-text'
 export {
   mixReference,
+  monoHead,
   REFERENCE_MIXES,
   type MusicReference,
   type ReferenceAudio,

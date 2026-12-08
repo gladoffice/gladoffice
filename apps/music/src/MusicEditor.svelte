@@ -61,6 +61,7 @@
   import BarMenu, { BAR_MENU_KEYS, besideBarNumber, type BarMenuAt } from './BarMenu.svelte'
   import MusicToolbar from './MusicToolbar.svelte'
   import MusicBanners from './MusicBanners.svelte'
+  import ReferenceSlot from './reference/ReferenceSlot.svelte'
   import NewSongCard from './NewSongCard.svelte'
   import { readMetronome, writeMetronome, type MetronomeSettings } from './metronome'
   import { previewChords, suggestOps, type BarSpan, type ChordPreview } from './suggest'
@@ -1328,7 +1329,7 @@
     {setPlayOnEntry}
     {togglePiano}
   />
-
+  <ReferenceSlot {controller} {player} {lang} />
   <div class="music-body">
     <!-- the banners lie over the score's top edge: the staff never moves (Editor, New song) -->
     <div class="music-score-area">

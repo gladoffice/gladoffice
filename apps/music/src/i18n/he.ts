@@ -23,6 +23,11 @@ export default {
   exportSvg: 'תמונת הפרטיטורה (SVG)…',
   exportPng: 'תמונת הפרטיטורה (PNG)…',
   exportAccompaniment: 'ייצוא הפרטיטורה כולל ליווי',
+  addReference: 'Add reference audio…',
+  replaceReference: 'Replace reference audio…',
+  exportScoreOnly: 'Audio: score only',
+  exportScoreReference: 'Audio: score + reference',
+  exportReferenceOnly: 'Audio: reference only',
   importFailed: 'לא ניתן לייבא את “{name}”: {reason}. יש לנסות קובץ MusicXML, MIDI או ABC אחר.',
   notGladmusic: 'זה אינו קובץ מוזיקה של GladOffice.',
   newerFile:

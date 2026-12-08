@@ -25,6 +25,11 @@ export default {
   exportSvg: 'Obrázek partitury (SVG)…',
   exportPng: 'Obrázek partitury (PNG)…',
   exportAccompaniment: 'Export partitury zahrnuje doprovod',
+  addReference: 'Add reference audio…',
+  replaceReference: 'Replace reference audio…',
+  exportScoreOnly: 'Audio: score only',
+  exportScoreReference: 'Audio: score + reference',
+  exportReferenceOnly: 'Audio: reference only',
   importFailed:
     'Soubor „{name}“ se nepodařilo importovat: {reason}. Zkuste jiný soubor MusicXML, MIDI nebo ABC.',
   notGladmusic: 'nejde o hudební soubor GladOffice.',

@@ -23,6 +23,11 @@ export default {
   exportSvg: 'Gambar partitur (SVG)…',
   exportPng: 'Gambar partitur (PNG)…',
   exportAccompaniment: 'Ekspor partitur menyertakan iringan',
+  addReference: 'Add reference audio…',
+  replaceReference: 'Replace reference audio…',
+  exportScoreOnly: 'Audio: score only',
+  exportScoreReference: 'Audio: score + reference',
+  exportReferenceOnly: 'Audio: reference only',
   importFailed: 'Gagal mengimpor “{name}”: {reason}. Coba file MusicXML, MIDI, atau ABC lain.',
   notGladmusic: 'ini bukan file musik GladOffice.',
   newerFile:

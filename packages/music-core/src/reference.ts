@@ -42,9 +42,18 @@ export function alignReference(
     const out = new Float32Array(length)
     const from = Math.max(0, offset)
     const to = Math.max(from, Math.min(channel.length, offset + length))
-    out.set(channel.subarray(from, to), from - offset)
+    // a recording that starts after the end leaves the whole length silent
+    if (to > from) out.set(channel.subarray(from, to), from - offset)
     return out
   })
+}
+
+/** The first `frames` samples of the channels, averaged: what `detectTempo` hears. */
+export function monoHead(channels: Float32Array[], frames: number): Float32Array {
+  const mono = new Float32Array(Math.min(frames, channels[0]?.length ?? 0))
+  for (const channel of channels)
+    for (let i = 0; i < mono.length; i++) mono[i]! += channel[i]! / channels.length
+  return mono
 }
 
 /** Linear resampling: a reference only needs to be heard in time, not mastered. */

@@ -24,6 +24,11 @@ export default {
   exportSvg: 'Imej skor (SVG)…',
   exportPng: 'Imej skor (PNG)…',
   exportAccompaniment: 'Eksport skor termasuk iringan',
+  addReference: 'Add reference audio…',
+  replaceReference: 'Replace reference audio…',
+  exportScoreOnly: 'Audio: score only',
+  exportScoreReference: 'Audio: score + reference',
+  exportReferenceOnly: 'Audio: reference only',
   importFailed:
     'Tidak dapat mengimport “{name}”: {reason}. Cuba fail MusicXML, MIDI atau ABC yang lain.',
   notGladmusic: 'ia bukan fail muzik GladOffice.',

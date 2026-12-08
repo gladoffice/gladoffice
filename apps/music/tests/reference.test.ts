@@ -1,0 +1,108 @@
+// SPDX-License-Identifier: Apache-2.0
+// The reference recording in the editor (docs/spec/music/reference.md).
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { flushSync, mount, tick, unmount } from 'svelte'
+import { newScore } from '@gladoffice/music-core'
+import { sha256Hex } from '@gladoffice/platform/sha256'
+import { MusicController } from '../src/controller.svelte'
+import type { Player } from '../src/player.svelte'
+import { recording, takeFile } from '../src/reference/recording'
+import ReferenceStrip from '../src/reference/ReferenceStrip.svelte'
+
+// the device's IndexedDB, kept across module loads as a browser keeps it across visits
+const { saved } = vi.hoisted(() => ({ saved: new Map<string, unknown>() }))
+vi.mock('@gladoffice/platform/storage', () => ({
+  IndexedDbStorage: class {
+    get = async (_store: string, key: string) => saved.get(key)
+    write = async (mutations: { key: string; value: unknown }[]) => {
+      for (const m of mutations) saved.set(m.key, m.value)
+    }
+  },
+}))
+vi.mock('@gladoffice/platform/content-digest', () => ({
+  contentDigest: async (bytes: Uint8Array) => sha256Hex(bytes),
+}))
+
+/** a decoder that reads the bytes as samples, one channel */
+class FakeContext {
+  async decodeAudioData(data: ArrayBuffer) {
+    const samples = Float32Array.from(new Uint8Array(data), (b) => b / 255)
+    return {
+      numberOfChannels: 1,
+      length: samples.length,
+      sampleRate: 44_100,
+      getChannelData: () => samples,
+    }
+  }
+}
+
+const player = { follower: null, playing: false, setScoreLevel() {} } as unknown as Player
+const file = (bytes: number[], name: string) =>
+  Object.assign(new Blob([new Uint8Array(bytes)]), { name }) as File
+
+beforeEach(() => {
+  saved.clear()
+  vi.stubGlobal('OfflineAudioContext', FakeContext)
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    },
+  )
+})
+afterEach(() => {
+  vi.unstubAllGlobals()
+  document.body.innerHTML = ''
+})
+
+it('reference store restores the bytes by hash', async () => {
+  const controller = new MusicController(newScore('Song'))
+  expect(await takeFile(controller, file([10, 20, 30], 'take.wav'))).toBe(false)
+  const reference = controller.doc.reference!
+  expect(reference).toMatchObject({ name: 'take.wav', size: 3, offsetMs: 0, volume: 1 })
+  expect(reference.hash).toBe(sha256Hex(new Uint8Array([10, 20, 30])))
+  // Replace: another recording, then the first one again, read back from storage by its hash
+  expect(await takeFile(controller, file([7], 'next.wav'))).toBe(true)
+  const buffer = await recording(reference.hash)
+  expect([...buffer!.getChannelData(0)].map((x) => Math.round(x * 255))).toEqual([10, 20, 30])
+  expect(await recording('f'.repeat(64))).toBeUndefined()
+  // each is one undoable step
+  expect(controller.undo()).toBe(true)
+  expect(controller.doc.reference?.name).toBe('take.wav')
+  expect(controller.undo()).toBe(true)
+  expect(controller.doc.reference).toBeUndefined()
+})
+
+it('reference strip offers Choose file when the bytes are missing', async () => {
+  const doc = newScore('Song')
+  doc.reference = {
+    name: 'gone.wav',
+    hash: 'e'.repeat(64),
+    size: 3,
+    offsetMs: 500,
+    volume: 1,
+    muted: false,
+  }
+  const controller = new MusicController(doc)
+  const target = document.body.appendChild(document.createElement('div'))
+  const strip = mount(ReferenceStrip, { target, props: { controller, player, lang: 'en' } })
+  await vi.waitFor(() =>
+    expect(target.textContent).toContain('Reference audio gone.wav is not on this device'),
+  )
+  const choose = [...target.querySelectorAll('button')].find(
+    (b) => b.textContent === 'Choose file…',
+  )
+  expect(choose).toBeTruthy()
+  // another file: taken, with a notice; its hash and size are written, the offset kept
+  const input = target.querySelector<HTMLInputElement>('input[type=file]')!
+  Object.defineProperty(input, 'files', { value: [file([1, 2, 3, 4], 'other.wav')] })
+  input.dispatchEvent(new Event('change', { bubbles: true }))
+  await vi.waitFor(() => expect(target.textContent).toContain('not the same file'))
+  expect(controller.doc.reference).toMatchObject({ name: 'other.wav', size: 4, offsetMs: 500 })
+  await tick()
+  flushSync()
+  expect(target.textContent).not.toContain('is not on this device')
+  unmount(strip)
+})

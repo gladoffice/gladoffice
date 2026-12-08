@@ -24,5 +24,7 @@ export const EXPORT_FORMATS: SaveFormat[] = [
   { id: 'svg', extensions: ['svg'], mimeType: 'image/svg+xml' },
   { id: 'png', extensions: ['png'], mimeType: 'image/png' },
 ]
+/** what a reference recording may be: any audio the browser decodes (music/reference.md) */
+export const REFERENCE_ACCEPT = 'audio/*,.wav,.mp3,.m4a,.aac,.ogg,.oga,.opus,.flac,.webm'
 /** the compressed sound exports, each offered where this browser encodes it (audio-encode.ts) */
 export const AUDIO_EXPORTS = new Set(['mp3', 'ogg', 'm4a', 'flac'])

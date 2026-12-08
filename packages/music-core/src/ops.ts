@@ -124,7 +124,16 @@ function applyOne(
       const { name, hash, size } = { ...doc.reference, ...fields }
       if (name === undefined || hash === undefined || size === undefined)
         throw rejected('the song has no reference yet: give its name, hash and size', op.op)
-      doc.reference = { offsetMs: 0, volume: 1, muted: false, ...doc.reference, ...fields, name, hash, size }
+      doc.reference = {
+        offsetMs: 0,
+        volume: 1,
+        muted: false,
+        ...doc.reference,
+        ...fields,
+        name,
+        hash,
+        size,
+      }
       return 'reference recording'
     }
     case 'clearReference':

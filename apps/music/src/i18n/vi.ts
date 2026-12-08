@@ -23,6 +23,11 @@ export default {
   exportSvg: 'Ảnh bản nhạc (SVG)…',
   exportPng: 'Ảnh bản nhạc (PNG)…',
   exportAccompaniment: 'Bản nhạc xuất ra bao gồm phần đệm',
+  addReference: 'Add reference audio…',
+  replaceReference: 'Replace reference audio…',
+  exportScoreOnly: 'Audio: score only',
+  exportScoreReference: 'Audio: score + reference',
+  exportReferenceOnly: 'Audio: reference only',
   importFailed: 'Không thể nhập “{name}”: {reason}. Hãy thử tệp MusicXML, MIDI hoặc ABC khác.',
   notGladmusic: 'đây không phải là tệp nhạc của GladOffice.',
   newerFile:

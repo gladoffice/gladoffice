@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { LIBRARY_SORTS, type LibrarySort } from '@gladoffice/music-library/sort'
-import { closeSync, fstatSync, openSync, readSync, statSync } from 'node:fs'
+import { closeSync, fstatSync, openSync, readSync, realpathSync, statSync } from 'node:fs'
 import { basename, extname } from 'node:path'
 import { flagBool, flagString, type ParsedArgs } from '../args'
 import { checkResult } from '../check'
@@ -579,6 +579,11 @@ async function render(
     })
   const reference = await referenceFlags(args, ctx, doc)
   const output = destination()
+  // a render never writes over the recording it reads
+  if (reference && realpathSync(reference.path) === output)
+    throw new CliError(EXIT.usage, '--out must not be the --reference file', undefined, {
+      reason: 'invalid_argument',
+    })
   const result = await renderMusic(doc, format as 'wav' | 'mp3' | 'm4a' | 'flac', {
     ...(bitsRaw ? { bits: bitsRaw as 16 | 24 } : {}),
     ...(start !== undefined ? { start } : {}),

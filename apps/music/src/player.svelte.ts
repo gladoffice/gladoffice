@@ -15,6 +15,7 @@ import {
   SAMPLE_RATE,
   type Click,
   type MusicDoc,
+  type ReferenceMix,
 } from '@gladoffice/music-core'
 import type { MusicRenderer } from '@gladoffice/music-core/engine'
 import { clicksIn, type MetronomeSettings } from './metronome'
@@ -120,6 +121,18 @@ export class Player {
   private clicksUntil = 0
   /** a count-in to play before the next start (set by Play) */
   private leadIn = false
+  /**
+   * The reference recording (docs/spec/music/reference.md): what an audio export writes of it
+   * (the score only each time the song opens), and its playback, started and stopped with the
+   * clicks once its strip has loaded.
+   */
+  referenceMix = $state<ReferenceMix>('score')
+  follower: {
+    start(context: AudioContext, at: number, seconds: number, loop: LoopRange | null): void
+    stop(when?: number): void
+  } | null = null
+  private scoreBus: GainNode | null = null
+  private scoreLevel = 1
 
   constructor() {
     if (typeof Worker !== 'undefined') {
@@ -460,8 +473,25 @@ export class Player {
   private node(buffer: AudioBuffer): AudioBufferSourceNode {
     const node = this.context!.createBufferSource()
     node.buffer = buffer
-    node.connect(this.context!.destination)
+    node.connect(this.bus())
     return node
+  }
+
+  /** The score's level: 0 while only the reference is heard. */
+  setScoreLevel(level: number): void {
+    this.scoreLevel = level
+    if (this.scoreBus) this.scoreBus.gain.value = level
+  }
+
+  /** the destination itself until a reference first changes the score's level */
+  private bus(): AudioNode {
+    if (!this.scoreBus && this.scoreLevel === 1) return this.context!.destination
+    if (!this.scoreBus) {
+      this.scoreBus = this.context!.createGain()
+      this.scoreBus.gain.value = this.scoreLevel
+      this.scoreBus.connect(this.context!.destination)
+    }
+    return this.scoreBus
   }
 
   /**
@@ -695,6 +725,13 @@ export class Player {
     clearInterval(this.clickTimer)
     this.clickTimer = undefined
     const playback = this.playback
+    if (playback && this.context)
+      this.follower?.start(
+        this.context,
+        playback.at,
+        playback.from / playback.track.sampleRate,
+        playback.looped ? this.loop : null,
+      )
     if (!this.metronome.on || !playback || !this.context) return
     this.clicksUntil = Math.max(0, this.context.currentTime - playback.at)
     const tick = () => {
@@ -716,6 +753,7 @@ export class Player {
 
   /** Stop the clicks scheduled from `when` on (all of them without it). */
   private stopClicks(when?: number): void {
+    this.follower?.stop(when)
     clearInterval(this.clickTimer)
     this.clickTimer = undefined
     this.clickNodes = this.clickNodes.filter(({ node, when: at }) => {

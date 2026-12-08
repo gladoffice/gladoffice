@@ -328,10 +328,12 @@ export const lightfieldEdit =
  * Music's Transpose dialog with the `stretchRhythm` engine it loads (docs/spec/music/editor.md,
  * Transpose) as ONE lazy chunk, `music-note-values`, on first use; in no first open (Music's
  * is at its budget). Without this the engine, which music-core loads on use and the AI panel
- * loads too, would be a chunk of its own beside the dialog's. Only these two modules.
+ * loads too, would be a chunk of its own beside the dialog's. The reference recording's strip
+ * and its playback, storage and export (docs/spec/music/reference.md) join it: also on use,
+ * and too small for a request of their own. Only these modules.
  */
 export const musicNoteValues =
-  /\/(?:apps\/music\/src\/Transpose\.svelte|packages\/music-core\/src\/ops\/stretch\.ts)(?:\?|$)/
+  /\/(?:apps\/music\/src\/(?:Transpose\.svelte|reference\/(?:ReferenceStrip\.svelte|recording\.ts))|packages\/music-core\/src\/ops\/stretch\.ts)(?:\?|$)/
 
 /**
  * Inspect document (docs/spec/office-hidden-data.md, Editors): the shell's dialog and the

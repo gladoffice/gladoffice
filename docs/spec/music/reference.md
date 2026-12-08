@@ -11,14 +11,14 @@ multitrack recorder and never time-stretched (Beta).
 The audio bytes never go into `.gladmusic`. The envelope's optional `reference` (2.1,
 [gladmusic.md](../../format/gladmusic.md#the-envelope)) describes it:
 
-| Field      | Value                                                                    |
-| ---------- | ------------------------------------------------------------------------ |
-| `name`     | the file name it was added from, 1 to 255 characters                     |
-| `hash`     | SHA-256 of the file's bytes, 64 lowercase hex digits                     |
-| `size`     | the file's length in bytes                                               |
-| `offsetMs` | where bar 1 starts in the recording, ms, −3,600,000 to 3,600,000         |
-| `volume`   | its level in the mix, 0 to 2 (1 as recorded)                             |
-| `muted`    | whether playback leaves it out                                           |
+| Field      | Value                                                            |
+| ---------- | ---------------------------------------------------------------- |
+| `name`     | the file name it was added from, 1 to 255 characters             |
+| `hash`     | SHA-256 of the file's bytes, 64 lowercase hex digits             |
+| `size`     | the file's length in bytes                                       |
+| `offsetMs` | where bar 1 starts in the recording, ms, −3,600,000 to 3,600,000 |
+| `volume`   | its level in the mix, 0 to 2 (1 as recorded)                     |
+| `muted`    | whether playback leaves it out                                   |
 
 A song with a reference is written as 2.1. A file without one reads and writes as before; a
 newer minor's unknown fields inside it are ignored like any other (Versions and extensions).
@@ -33,12 +33,13 @@ does not delete them (Undo brings the reference back).
   audio the browser decodes. The file's hash and size are taken, its bytes stored, and the
   `setReference` op writes the description (one undoable step).
 - A thin **strip above the score** shows the waveform on the score's time line, with a line
-  at each bar's start and its number. Dragging it sideways moves the recording (sets
-  `offsetMs` when released). Its controls: listen (Both, Score only, Reference only; not
+  at each bar's start (the score shows the numbers). Dragging it sideways, or the arrow keys
+  (50 ms, Shift 1 s), move the recording (sets `offsetMs`). Its controls: listen (Both, Score only, Reference only; not
   saved), mute, volume, **Bar 1 starts here** (during playback: the recording's current
   moment becomes bar 1 and the score goes to bar 1, the recording playing on), **Detect
   tempo** (hears the recording with the hum analysis, `hum.md` steps 1 to 4, and its tempo
-  estimate, then `setGlobal` writes the tempo), **Replace** and **Remove** (`clearReference`).
+  estimate, then `setGlobal` writes the tempo) and **Remove** (`clearReference`); Replace is
+  the File menu's.
 - Bytes missing on this device: the strip says "Reference audio {name} is not on this
   device" with **Choose file…**. A file with another hash is taken with a notice ("This is not
   the same file as before"); its hash and size are written.

@@ -96,6 +96,8 @@ describe('alignReference', () => {
     expect(alignReference([ramp(30)], 0, 8)[0]!.length).toBe(8)
     expect([...alignReference([ramp(3)], 0, 5)[0]!]).toEqual([0, 1, 2, 0, 0])
     expect([...alignReference([ramp(3)], 10, 2)[0]!]).toEqual([0, 0])
+    // a recording that starts after the end
+    expect([...alignReference([ramp(3)], -5, 4)[0]!]).toEqual([0, 0, 0, 0])
   })
 })
 
@@ -117,9 +119,8 @@ describe('mixReference', () => {
     expect([...alone.left]).toEqual([2, 4, 6, 8])
     expect(alone.left.length).toBe(score.left.length)
     // mute is playback's: an export mixes what it was asked for
-    expect([...mixReference(score, recording, { ...ref, muted: true }, 'both').left]).toEqual([
-      2, 3, 4, 5,
-    ])
+    const muted: MusicReference = { ...ref, muted: true }
+    expect([...mixReference(score, recording, muted, 'both').left]).toEqual([2, 3, 4, 5])
   })
 
   it('mixReference resamples and spreads a mono recording', () => {

@@ -57,7 +57,18 @@ it('music render aligns reference only to the score length', async () => {
   writeFileSync(join(dir, 'ops.json'), JSON.stringify([{ op: 'setReference', offsetMs: -500 }]))
   expect((await cli(['music', 'apply', path, '--ops', 'ops.json', '--force'], dir)).code).toBe(0)
   await cli(
-    ['music', 'render', path, '--out', 'pad.wav', '--reference', 'take.wav', '--mix', 'reference', '--force'],
+    [
+      'music',
+      'render',
+      path,
+      '--out',
+      'pad.wav',
+      '--reference',
+      'take.wav',
+      '--mix',
+      'reference',
+      '--force',
+    ],
     dir,
   )
   const padded = readWav(new Uint8Array(readFileSync(join(dir, 'pad.wav')))).channels[0]!
@@ -72,7 +83,10 @@ it('music render mixes a reference', async () => {
   const path = await song(dir, [
     { op: 'setReference', name: 'other.wav', hash: 'c'.repeat(64), size: 1, volume: 0.5 },
   ])
-  const both = await cli(['music', 'render', path, '--out', 'both.wav', '--reference', 'take.wav'], dir)
+  const both = await cli(
+    ['music', 'render', path, '--out', 'both.wav', '--reference', 'take.wav'],
+    dir,
+  )
   expect(both.code, both.stdout).toBe(0)
   expect(both.stdout).toContain('reference_mismatch')
   await cli(['music', 'render', path, '--out', 'score.wav'], dir)

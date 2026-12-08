@@ -23,6 +23,11 @@ export default {
   exportSvg: 'صورة المدونة (SVG)…',
   exportPng: 'صورة المدونة (PNG)…',
   exportAccompaniment: 'يشمل تصدير المدونة المرافقة',
+  addReference: 'Add reference audio…',
+  replaceReference: 'Replace reference audio…',
+  exportScoreOnly: 'Audio: score only',
+  exportScoreReference: 'Audio: score + reference',
+  exportReferenceOnly: 'Audio: reference only',
   importFailed: 'تعذر استيراد «{name}»: {reason}. جرّب ملف MusicXML أو MIDI أو ABC آخر.',
   notGladmusic: 'الملف ليس ملف موسيقى من GladOffice.',
   newerFile:
