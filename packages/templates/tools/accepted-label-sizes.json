@@ -1763,42 +1763,14 @@
       "page": 1,
       "size": 24,
       "style": "Lato|400|#2f2a33",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: extra-0 comes too close to event-0"
     },
     {
       "template": "poster-fernhill-grow-team-o036",
       "page": 1,
       "size": 27,
       "style": "Hanken Grotesk|600|#F7F7F5",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "poster-foundry-market-listing-g13107",
-      "page": 1,
-      "size": 24,
-      "style": "Public Sans|600|#F5D6A2",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "poster-foundry-market-listing-g13107",
-      "page": 1,
-      "size": 28,
-      "style": "Public Sans|500|#2A3A42",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "poster-foundry-market-listing-g13107",
-      "page": 1,
-      "size": 32,
-      "style": "Public Sans|600|#F5D6A2",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "poster-kingsbury-season-renewal-n417",
-      "page": 1,
-      "size": 32,
-      "style": "Inter|400|#2A3A5C",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: pay0 comes too close to desc0"
     },
     {
       "template": "poster-local1000-gaming-esports-editorial-magazine-g20311",
@@ -1819,112 +1791,56 @@
       "page": 1,
       "size": 28,
       "style": "Noto Sans SC|400|#dce9dc",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "poster-local1000-moving-company-relocation-special-g20097",
-      "page": 1,
-      "size": 26,
-      "style": "Karla|400|#123958",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "poster-local1000-price-list-studio-tiers-g20441",
-      "page": 1,
-      "size": 25,
-      "style": "Work Sans|400|#f3f1e9",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "poster-local1000-tax-season-accountant-deadline-g20074",
-      "page": 1,
-      "size": 26,
-      "style": "Source Sans 3|700|#0C2529",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the ja translation would not fit (masthead-zh: text 85px taller than its box 49px)"
     },
     {
       "template": "poster-lost-in-tabs-g33035",
       "page": 1,
       "size": 23,
       "style": "Courier Prime|400|#C0C0C0",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: overlaps-text: capacity meets \" MEMPHIS, TN \" (event-place)"
     },
     {
       "template": "poster-nullbyte-tape-qualifier-g11048",
       "page": 1,
       "size": 29,
       "style": "IBM Plex Sans|400|#243B42",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: prize-label comes too close to awards"
     },
     {
       "template": "poster-porch-stories-g32969",
       "page": 1,
       "size": 25,
       "style": "Karla|400|#137F78",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: price-note wraps to 2 lines"
     },
     {
       "template": "poster-press-room-opening-t022",
       "page": 1,
       "size": 24,
       "style": "Hanken Grotesk|600|#f7f7f5",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "poster-riverline-riverside-property-folio-g7297",
-      "page": 1,
-      "size": 31,
-      "style": "Source Sans 3|400|#293e43",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: breaks-word: ticket-value-1 \"Fallowmere\" breaks between \"e\" and \"r\""
     },
     {
       "template": "poster-slow-miles-tea-g33125",
       "page": 1,
       "size": 21,
       "style": "DM Sans|700|#F5EEEA",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: distance-label wraps to 2 lines"
     },
     {
       "template": "poster-small-charms-big-purrs-g33130",
       "page": 1,
       "size": 20,
       "style": "DM Sans|500|#F5EFE0",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "poster-the-willow-room-t105",
-      "page": 1,
-      "size": 27,
-      "style": "Source Sans 3|700|#2E2A26",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "poster-vetiva-night-laboratory-g7148",
-      "page": 1,
-      "size": 32,
-      "style": "Source Sans 3|400|#dce4dc",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "poster-yunjin-folded-autumn-g9004",
-      "page": 1,
-      "size": 32,
-      "style": "Noto Sans SC|500|#F7E2AF",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "poster-zerafet-ritual-dial-g13294",
-      "page": 1,
-      "size": 26,
-      "style": "Public Sans|600|#EEE0BB",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: price-kicker wraps to 2 lines"
     },
     {
       "template": "poster-zerafet-ritual-dial-g13294",
       "page": 1,
       "size": 31,
       "style": "Public Sans|400|#EEE0BB",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the ja translation would not fit (t-step-3-tx-212: text 134px taller than its box 97px)"
     },
     {
       "template": "presentation-a-courtyard-to-share-g32756",
