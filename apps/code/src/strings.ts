@@ -65,16 +65,16 @@ export const english = {
     'Not saved: some characters do not exist in {encoding}. Choose another encoding under Save with encoding.',
   // Save As in another format (data and subtitle conversions)
   convertFailed: 'Not saved as {format}: {reason}',
-  convertCsvRecords: 'CSV needs a list of records (an array of objects or of arrays).',
-  convertTomlObject: 'TOML needs an object at the top level.',
-  convertXmlName: '“{name}” cannot be an XML name.',
   // the Keyboard shortcuts list (docs/spec/editors.md, Keyboard shortcuts button)
   shortcuts: 'Keyboard shortcuts',
 }
 // The list's row labels are keys too, but their English is in shortcut-rows.ts, which loads with
 // the list and the command search: here it would be in Code's first open (build 35 budget).
-// English text for those keys at run time comes from `rowLabel` there, never from `en`.
-export const en = english as typeof english & typeof import('./shortcut-rows').ROW_ENGLISH
+// English text for those keys at run time comes from `rowLabel` there, never from `en`. The
+// same holds for the conversion errors, whose English is in convert/strings.ts (build 36).
+export const en = english as typeof english &
+  typeof import('./shortcut-rows').ROW_ENGLISH &
+  typeof import('./convert/strings').CONVERT_ENGLISH
 export type CodeKey = keyof typeof en
 export type CodeStrings = Record<CodeKey, string>
 
@@ -86,18 +86,6 @@ export const { stringsFor: loadStrings } = lazyStrings<CodeStrings>(
 
 export function translate(strings: CodeStrings, key: CodeKey, params?: Params): string {
   return format(strings[key] ?? en[key], params)
-}
-
-/**
- * Why a data conversion wrote nothing (a `ConvertError` of ./convert/error.ts): Save As's
- * status line and the CLI's `convert` (English) say the same.
- */
-export function convertReason(error: unknown, strings: CodeStrings = en): string {
-  const { code, params } = error as { code?: string; params?: Record<string, string> }
-  if (code === 'csvRecords') return translate(strings, 'convertCsvRecords')
-  if (code === 'tomlObject') return translate(strings, 'convertTomlObject')
-  if (code === 'xmlName') return translate(strings, 'convertXmlName', params)
-  return error instanceof Error ? error.message : String(error)
 }
 
 /**

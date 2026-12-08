@@ -27,7 +27,7 @@ import { codeSaveFormats, convertibleFormat } from './save-formats'
 import { codeExportFormats, DOCX_MIME } from './export-formats'
 import { AgentSurfaceError } from '@gladoffice/platform/agent-surface'
 import { exportSettingsFor, type ExportSettings } from '@gladoffice/platform/export-settings'
-import { convertReason, loadStrings, translate } from './strings'
+import { loadStrings, translate } from './strings'
 import { fromBase64, toBase64 } from '@gladoffice/platform/base64'
 import './code.css'
 
@@ -282,9 +282,10 @@ export async function mountEditor(
     const target = saveFormats!.find((entry) => entry.id === format)!
     props.failure = null
     const [source, captured] = [text, rev]
+    let data: typeof import('./convert/data') | undefined
     try {
-      const { convertText } = await import('./convert/data')
-      const converted = await convertText(source, convertibleFormat(name)!, format)
+      data = await import('./convert/data')
+      const converted = await data.convertText(source, convertibleFormat(name)!, format)
       return {
         id: crypto.randomUUID(),
         name: `${name.replace(/\.[^.]+$/, '')}.${target.extensions[0]}`,
@@ -296,7 +297,7 @@ export async function mountEditor(
     } catch (error) {
       const message = translate(props.strings, 'convertFailed', {
         format: formatNames[format] ?? format,
-        reason: convertReason(error, props.strings),
+        reason: data?.convertReason(error, props.strings) ?? String(error),
       })
       props.failure = { message, error }
       throw new Error(message, { cause: error })

@@ -102,7 +102,9 @@ export function hashStandIns(folder: string, paths: readonly string[]): Map<stri
     keys.sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0))
     const count = new Set(keys.map(({ key }) => key)).size
     if (count > distinct && round < 8) {
-      standIns = new Map(keys.map(({ hash, key }) => [hash, standIn(key)]).reverse())
+      standIns = new Map(
+        keys.map(({ hash, key }): [string, string] => [hash, standIn(key)]).reverse(),
+      )
       distinct = count
       continue
     }
