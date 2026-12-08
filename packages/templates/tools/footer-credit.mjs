@@ -47,11 +47,23 @@ const texts = (els, out = []) => {
   return out
 }
 
-/** every page's footer band: the last top-level band of kind `footer` */
+/**
+ * every page's footer band: the last group of kind `footer`, a top-level band or one inside a
+ * band (the export makes either the page's footer), with its path from `page.elements`
+ */
 export function footerBands(template) {
   return template.pages.map((page, pageIndex) => {
-    const bandIndex = page.elements.findLastIndex((el) => el.section === 'footer')
-    return { page, pageIndex, bandIndex, band: page.elements[bandIndex] }
+    let found = { path: /** @type {number[]} */ ([]), band: undefined }
+    const visit = (els, at) =>
+      els.forEach((el, i) => {
+        if (el.type !== 'group') return
+        if (el.section === 'footer') found = { path: [...at, i], band: el }
+        else visit(el.children, [...at, i])
+      })
+    const top = page.elements.findLastIndex((el) => el.section === 'footer')
+    if (top >= 0) found = { path: [top], band: page.elements[top] }
+    else visit(page.elements, [])
+    return { page, pageIndex, ...found }
   })
 }
 
@@ -77,19 +89,31 @@ export function smallPrint(band) {
 
 const r2 = (n) => Math.round(n * 100) / 100
 
+/** where `el` starts and ends across `group` (children's boxes are their parent's), or null */
+function spanIn(group, el) {
+  for (const child of group.children ?? []) {
+    if (child === el) return [child.x, child.x + child.width]
+    const inner = spanIn(child, el)
+    if (inner) return [child.x + inner[0], child.x + inner[1]]
+  }
+  return null
+}
+
 /**
  * The credit for a band that stacks its content in a column, or why it needs a hand: its
  * box is where the column puts it (settle-geometry measures it exactly).
  */
-export function creditFor(band, families) {
+export function creditFor(band, families, model = band && smallPrint(band)) {
   if (band?.type !== 'group') return { reason: 'no footer band' }
   const al = band.autoLayout
   if (al?.direction !== 'column')
     return { reason: al ? `${al.direction} layout` : 'no auto layout' }
-  const model = smallPrint(band)
   if (!model) return { reason: 'no text in the footer' }
   const pad = { t: 0, r: 0, b: 0, l: 0, ...al.padding }
   const flow = band.children.filter((el) => !el.layout?.absolute)
+  if (!flow.length) return { reason: 'only absolute content' }
+  // never flush with the band's bottom edge
+  const below = Math.max(0, SPACE - 4 - pad.b)
   const bottom = Math.max(
     pad.t,
     ...flow.map((el) => el.y + el.height + (el.layout?.margin?.b ?? 0)),
@@ -102,20 +126,26 @@ export function creditFor(band, families) {
   // a fixed band keeps its height: the column, credit included, must fit inside it
   const top = Math.min(...flow.map((el) => el.y), bottom)
   const atTop = !al.justify || al.justify === 'start'
-  const needed = atTop ? y + height + pad.b : pad.t + bottom - top + gap + margin + height + pad.b
+  const needed = (atTop ? y + height : pad.t + bottom - top + gap + margin + height) + below + pad.b
   if (band.layout?.height === 'fixed' && needed > band.height)
     return { reason: 'fixed height, no room' }
   const family = families[model.fontFamily]?.subsets.includes('latin')
     ? model.fontFamily
     : mapFont(model.fontFamily, 'en', families)
+  const align = model.align === 'justify' ? 'left' : (model.align ?? 'left')
+  // the small print's own margin, where the column's content sets it rather than the column
+  const span = spanIn(band, model)
+  const inset = (n) => (n > 1 && n < band.width / 4 ? r2(n) : 0)
+  const l = span && align !== 'right' ? inset(span[0] - pad.l) : 0
+  const r = span && align !== 'left' ? inset(band.width - pad.r - span[1]) : 0
   /** @type {Record<string, unknown>} */
   const credit = {
     id: CREDIT_ID,
     role: 'footer',
     type: 'text',
-    x: pad.l,
+    x: pad.l + l,
     y,
-    width: r2(band.width - pad.l - pad.r),
+    width: r2(band.width - pad.l - pad.r - l - r),
     height,
     rotation: 0,
     opacity: 1,
@@ -126,7 +156,7 @@ export function creditFor(band, families) {
     italic: !!model.italic,
     underline: false,
     strike: false,
-    align: model.align === 'justify' ? 'left' : (model.align ?? 'left'),
+    align,
     lineHeight,
     letterSpacing: model.letterSpacing ?? 0,
     color: model.color,
@@ -137,7 +167,7 @@ export function creditFor(band, families) {
     autoHeight: true,
     link: { url: CREDIT_URL },
     animations: [{ effect: 'hover-underline', duration: 160, delay: 0, trigger: 'hover' }],
-    layout: { width: 'fill', height: 'hug', margin: { t: margin, r: 0, b: 0, l: 0 } },
+    layout: { width: 'fill', height: 'hug', margin: { t: margin, r, b: below, l } },
   })
   const phone = model.responsive?.phone?.fontSize
   const tablet = model.responsive?.tablet?.fontSize
@@ -149,14 +179,34 @@ export function creditFor(band, families) {
   return { credit }
 }
 
+/**
+ * the column that takes the credit: the band, or the full-width column wrapping its content
+ * when the band itself has no side padding (the wrapper holds the margins and the ground)
+ */
+export function columnOf(band) {
+  let column = band
+  const path = /** @type {number[]} */ ([])
+  for (;;) {
+    const pad = { l: 0, r: 0, ...column.autoLayout?.padding }
+    const flow = column.children.filter((el) => !el.layout?.absolute)
+    const last = flow.at(-1)
+    if (pad.l || pad.r || last?.type !== 'group') break
+    if (last.autoLayout?.direction !== 'column' || last.width < column.width * 0.8) break
+    path.push(column.children.indexOf(last))
+    column = last
+  }
+  return { column, path }
+}
+
 /** the template text with a credit in every footer that has none, and the pages left alone */
 export function insertCredits(text, families) {
   const template = JSON.parse(text)
   const left = []
   let inserted = 0
-  for (const { page, pageIndex, bandIndex, band } of footerBands(template)) {
+  for (const { page, pageIndex, path, band } of footerBands(template)) {
     if (creditsIn(band).length) continue
-    const { credit, reason } = creditFor(band, families)
+    const { column, path: inner } = band ? columnOf(band) : { column: band, path: [] }
+    const { credit, reason } = creditFor(column, families, band && smallPrint(band))
     if (!credit) {
       left.push({ page: page.id, reason })
       continue
@@ -165,7 +215,8 @@ export function insertCredits(text, families) {
     const collect = (els) => els.forEach((el) => (ids.add(el.id), collect(el.children ?? [])))
     collect(page.elements)
     for (let n = 2; ids.has(credit.id); n++) credit.id = `${CREDIT_ID}-${n}`
-    text = appendTo(text, ['pages', pageIndex, 'elements', bandIndex, 'children'], [credit])
+    const at = [...path, ...inner].flatMap((i, n) => (n ? ['children', i] : [i]))
+    text = appendTo(text, ['pages', pageIndex, 'elements', ...at, 'children'], [credit])
     inserted++
   }
   return { text, inserted, left }
@@ -192,6 +243,11 @@ export function fillCredits(id, phrases, families, root = TEMPLATES_ROOT) {
         if (isFooterCredit(el) && el.text !== CREDIT_SHORT) {
           credits.push({ key: `${page.id}/${el.id}`, el })
           if (el.text !== phrase) edits.push({ path: [...here, 'text'], value: phrase })
+          // the family taken from the footer drew English; the phrase may need another
+          if (TRANSLATED_LANGS.includes(own) && needsFont(el.fontFamily, phrase, own, families)) {
+            el.fontFamily = mapFont(el.fontFamily, own, families)
+            edits.push({ path: [...here, 'fontFamily'], value: el.fontFamily })
+          }
         } else if (el.type === 'group') visit(el.children, [...here, 'children'])
       })
     visit(page.elements, ['pages', p, 'elements'])

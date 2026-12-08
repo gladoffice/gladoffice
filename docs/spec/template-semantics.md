@@ -704,7 +704,10 @@ have no website footer and get none.
   `footer`, `link.url`, a `hover-underline` hover), set like the footer's copyright line, or its
   smallest text where it has none: the same family, size, weight, colour and alignment. In a band
   that stacks its content in a column it is a new line under the content, the column's full
-  width; nothing else moves or resizes, and a band that hugs its content grows by the line. A
+  width (the full-width column wrapping the content when the band itself has no side padding,
+  so the line keeps the content's margins and ground), with a little room below it. Nothing
+  else is resized; a band that hugs its content grows by the line, and content a fixed band
+  centres moves up by half of it. A
   narrow footer that cannot hold the phrase takes the short form `GladOffice`, with the same
   link. The export makes it an `<a target="_blank" rel="noopener noreferrer">` like every
   outside link.
@@ -716,15 +719,17 @@ have no website footer and get none.
   template's own language into the template and each translation's into its file, with its
   source hash and a font where the credit's own cannot draw it.
 - **Exceptions:** pages without a `footer` band get none; the hydrology symposium's fixed
-  footer has no room without moving its folio, and Pocket Post Parade's footer card, placed
-  per device, none without overlapping its links (`NO_ROOM` in the test).
+  footer has no room without moving its folio, Pocket Post Parade's footer card, placed per
+  device, none without overlapping its links, and Porto Neighbourhood Quay's placed footer
+  none between its links and its closing rules (`NO_ROOM` in the test).
 - **New templates:** `node tools/footer-credit.mjs insert <id> --write`, then
   `tools/settle-geometry.mjs <id> --write`; it lists the footers it cannot place (a row or
   fixed-height band without room) for placement by hand.
 
 Acceptance (`packages/templates/src/footer-credit.test.ts`): `every website footer has exactly
 one credit linking to gladoffice.com`, `the credit is never a translation job item or stale`,
-`fill writes the delivered phrase into the template and its translations`; in
+`fill writes the delivered phrase into the template and its translations`, `a translation job
+applied again keeps the filled credit`; in
 `footer-credit-export.test.ts`, `the export makes the credit an outside link in a new tab`.
 
 ## JSON Schema

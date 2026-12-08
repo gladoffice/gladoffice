@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest'
 import { readFamilies } from '../scripts/build-translations.mjs'
 import { isFooterCredit } from '../scripts/footer-credit-core.mjs'
 import { staleItems } from '../scripts/translation-sources.mjs'
-import { makeJob } from '../tools/translations.mjs'
+import { makeJob, translationFromJob } from '../tools/translations.mjs'
 import {
   CREDIT_TEXT,
   creditsIn,
@@ -16,10 +16,13 @@ import {
 } from '../tools/footer-credit.mjs'
 
 const DIR = new URL('../templates/', import.meta.url)
-const websites = readdirSync(DIR)
-  .filter((f) => f.startsWith('website-') && f.endsWith('.json'))
-  .map((f) => JSON.parse(readFileSync(new URL(f, DIR), 'utf8')))
-  .filter((t) => t.category === 'website')
+/** the website templates, read one at a time */
+function* websites() {
+  for (const f of readdirSync(DIR).filter((f) => f.startsWith('website-') && f.endsWith('.json'))) {
+    const t = JSON.parse(readFileSync(new URL(f, DIR), 'utf8'))
+    if (t.category === 'website') yield t
+  }
+}
 
 /** a one-page site whose footer stacks a copyright line in a column */
 const site = (text = 'Le Petit Four, boulangerie de quartier') => ({
@@ -83,13 +86,14 @@ const site = (text = 'Le Petit Four, boulangerie de quartier') => ({
 const NO_ROOM = new Set([
   'website-small-scale-hydrology-symposium-g39808',
   'website-pocket-post-parade-g35382',
+  'website-porto-neighbourhood-quay-g4212',
 ])
 
 describe('footer credit', () => {
   it('every website footer has exactly one credit linking to gladoffice.com', () => {
     const wrong: string[] = []
     let credits = 0
-    for (const t of websites)
+    for (const t of websites())
       for (const { page, band } of footerBands(t)) {
         if (!band || NO_ROOM.has(t.id)) continue
         const found = creditsIn(band)
@@ -148,5 +152,19 @@ describe('footer credit', () => {
     } finally {
       rmSync(root, { recursive: true, force: true })
     }
+  })
+
+  it('a translation job applied again keeps the filled credit', () => {
+    const { text } = insertCredits(JSON.stringify(site(), null, 2), readFamilies())
+    const template = JSON.parse(text)
+    const job = makeJob(template, 'fr', 'en')!
+    for (const item of job.items) item.translation = `The ${item.text}`
+    const previous = {
+      texts: { 'home/footer-credit': CREDIT_TEXT },
+      source: { 'home/footer-credit': 'abcd1234' },
+    }
+    const { translation } = translationFromJob(job, template, readFamilies(), previous)
+    expect(translation?.texts['home/footer-credit']).toBe(CREDIT_TEXT)
+    expect(translation?.source?.['home/footer-credit']).toBe('abcd1234')
   })
 })

@@ -474,6 +474,12 @@ export function translationFromJob(job, template, families, previous = null) {
       translation: mergeStale(job, template, families, previous, texts, meta, source, captions),
       i18n,
     }
+  // the footer credit is never in a job (tools/footer-credit.mjs fills it): it stays as filled
+  for (const { key, el } of translationElements(template))
+    if (isFooterCredit(el) && typeof previous?.texts?.[key] === 'string') {
+      texts[key] = previous.texts[key]
+      if (previous.source?.[key]) source[key] = previous.source[key]
+    }
   // every text kept as it is: `texts` stays empty, which records that it needs none
   const fonts = fontsFor(template, texts, job.targetLang, families)
   const translation = /** @type {TemplateTranslation & Record<string, unknown>} */ ({ texts })
