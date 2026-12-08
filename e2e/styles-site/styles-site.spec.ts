@@ -119,7 +119,7 @@ test('a style page reads without JavaScript and switches language', async ({ bro
   // the main site's language menu, a native disclosure of links
   await page.locator('details.language-menu summary').click()
   await page.locator('details.language-menu').getByRole('link', { name: '日本語' }).click()
-  await expect(page).toHaveURL(/\/ja\/bauhaus$/)
+  await expect(page).toHaveURL(/\/ja\/styles\/bauhaus$/)
   await expect(page.locator('html')).toHaveAttribute('lang', 'ja')
   await context.close()
 })
@@ -431,13 +431,13 @@ test("a style page's facts link to Home with their filter", async ({ page }) => 
   // a use opens Home with that filter selected
   await page.locator('.facts a.fact[href="/zh/styles/?use=business"]').click()
   await expect(page.locator('.browse')).toBeVisible()
-  await expect(page).toHaveURL(/\/zh\/\?use=business$/)
+  await expect(page).toHaveURL(/\/zh\/styles\/\?use=business$/)
   await expect(page.locator('[data-filter="use"]')).toHaveAttribute('value', 'business')
   // the family opens its page
   await page.goBack()
   await page.locator('.facts a.fact').first().click()
   await expect(page.locator('.browse')).toBeVisible()
-  await expect(page).toHaveURL(/\/zh\/c\/graphic-design$/)
+  await expect(page).toHaveURL(/\/zh\/styles\/c\/graphic-design$/)
 })
 
 test("the sidebar opens the chosen family's sub-categories and highlights the current one", async ({
@@ -481,7 +481,7 @@ test("the sidebar opens the chosen family's sub-categories and highlights the cu
   await expect(page.locator('.browse')).toBeVisible()
   // an older address with the sub-category in the query opens its page
   await page.goto('/zh/styles/?family=painting&sub=east-asian-painting')
-  await expect(page).toHaveURL(/\/styles\/zh\/c\/painting\/east-asian-painting$/)
+  await expect(page).toHaveURL(/\/zh\/styles\/c\/painting\/east-asian-painting$/)
   await expect(page.locator('.sub-tab[aria-current="page"]').first()).toBeAttached()
   expect(foreign).toEqual([])
 })
@@ -631,12 +631,12 @@ test("a family page lists its styles without JavaScript, and the style page's fa
   await guard(page)
   await page.goto('/zh/styles/ukiyo-e')
   await page.locator('nav.top-family a').first().click()
-  await expect(page).toHaveURL(/\/styles\/zh\/c\/printmaking$/)
+  await expect(page).toHaveURL(/\/zh\/styles\/c\/printmaking$/)
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('版画与印刷')
   await expect(page).toHaveTitle(/^版画与印刷 · GladOffice$/)
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     'href',
-    /\/styles\/zh\/c\/printmaking$/,
+    /\/zh\/styles\/c\/printmaking$/,
   )
   // its styles only, in the default order, 48 to a page, and its family current with its
   // sub-categories open
@@ -726,7 +726,7 @@ test('a style page has a breadcrumb and names its family and sub-category', asyn
   const field = page.locator('.facts > div').first()
   await expect(field.locator('a.fact')).toHaveText(['艺术流派', '各地现代主义'])
   await field.locator('a.fact').nth(1).click()
-  await expect(page).toHaveURL(/\/styles\/zh\/c\/art-movements\/regional-modernisms$/)
+  await expect(page).toHaveURL(/\/zh\/styles\/c\/art-movements\/regional-modernisms$/)
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('各地现代主义')
   await expect(page.locator('.browse-side .subs .sub-tab[aria-current="page"]')).toContainText(
     '各地现代主义',
@@ -835,7 +835,7 @@ test('templates come by category in a fixed order, ten or five at most each, sin
   page,
 }) => {
   await guard(page)
-  await page.goto('/styles/photo-editorial')
+  await page.goto('/styles/swiss')
   const groups = page.locator('section.templates .template-group')
   expect(await groups.count()).toBeGreaterThan(5)
   // presentation first; presentation and website hold ten cards at most, the others five
@@ -858,14 +858,14 @@ test('templates come by category in a fixed order, ten or five at most each, sin
       await expect(all).toHaveText(new RegExp(`^See all ${n} .+ templates$`))
       await expect(all).toHaveAttribute(
         'href',
-        `/?lang=en#/templates?category=${category}&style=photo-editorial`,
+        `/?lang=en#/templates?category=${category}&style=swiss`,
       )
       await expect(all).not.toHaveAttribute('target', /./)
     } else await expect(all).toHaveCount(0)
   }
   expect(order).not.toContain(-1)
   expect(order).toEqual([...order].sort((a, b) => a - b))
-  // its one brochure is under Other, the last group
+  // its one photo collage is under Other, the last group
   const other = groups.last()
   await expect(other).toHaveAttribute('aria-labelledby', 'tg-other')
   await expect(other.getByRole('heading', { level: 4 })).toHaveText('Other 1')
@@ -954,7 +954,7 @@ test('a style page shows its prompt, copies it, and links similar styles', async
   // similar styles: eight cards to other style pages
   const similar = page.locator('.similar .style-card')
   await expect(similar).toHaveCount(8)
-  await expect(similar.first()).toHaveAttribute('href', /^\/styles\/fr\/[a-z0-9-]+$/)
+  await expect(similar.first()).toHaveAttribute('href', /^\/fr\/styles\/[a-z0-9-]+$/)
   // without JavaScript the text is there and the button is not
   const plain = await page.context().browser()!.newContext({ javaScriptEnabled: false })
   const p = await plain.newPage()
