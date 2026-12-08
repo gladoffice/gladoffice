@@ -156,8 +156,8 @@ export async function mountEditor(
       const again = decodeTextAs(original.bytes, encoding)
       text = again.text
       read = written = { encoding, bom: again.bom }
-      write = defaultSave(read)
-      encodingChosen = false
+      // a chosen save encoding is what the next Save writes, whatever the text is read as
+      if (!encodingChosen) write = defaultSave(read)
       props.encoding = encoding
       props.bom = again.bom
       props.saveEncoding = write.encoding
@@ -167,10 +167,13 @@ export async function mountEditor(
       // UTF-16 is written with a BOM unless the file was read without one
       const bom =
         encoding === read.encoding ? read.bom : encoding === 'utf-16le' || encoding === 'utf-16be'
+      const wasOriginal = keepsOriginal()
       write = { encoding, bom }
       encodingChosen = true
       props.saveEncoding = encoding
-      if (!keepsOriginal()) {
+      // a choice back to the original is a change too, as an undo is: a save writing the
+      // other encoding meanwhile must not mark it saved
+      if (!keepsOriginal() || !wasOriginal) {
         props.unsaved = true
         changed()
       }

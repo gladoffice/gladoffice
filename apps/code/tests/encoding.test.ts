@@ -166,4 +166,25 @@ describe('encodings and line endings in Code & Text', () => {
     ])
     handle.dispose()
   })
+
+  it("an encoding chosen back to the original while a save writes is the next save's", async () => {
+    const { handle, choose, ctx } = await open(file('plain.txt', new TextEncoder().encode('abc\n')))
+    ctx.onEdit = vi.fn()
+    choose('encoding', 'save', 'utf-16le')
+    const writing = await handle.save()
+    choose('encoding', 'save', 'utf-8')
+    expect(ctx.onEdit).toHaveBeenLastCalledWith(writing.rev! + 1)
+    handle.saved?.(writing, writing.rev)
+    flushSync()
+    expect(new TextDecoder().decode((await handle.save()).bytes)).toBe('abc\n')
+    handle.dispose()
+  })
+
+  it('Reopen with encoding keeps a chosen save encoding', async () => {
+    const { handle, choose } = await open(file('plain.txt', new TextEncoder().encode('abc\n')))
+    choose('encoding', 'save', 'utf-16le')
+    choose('encoding', 'reopen', 'utf-8')
+    expect([...(await handle.save()).bytes]).toEqual([...encodeText('abc\n', 'utf-16le', true)!])
+    handle.dispose()
+  })
 })
