@@ -2,67 +2,25 @@
   "about": "Label sets left under the floor (TASTE.md, Labels beside a value): the template validator does not warn about a set listed here by template, page, label size and style (font, weight, colour). The list only shrinks; tools/label-sizes.mjs floor rewrites it.",
   "labels": [
     {
-      "template": "announcement-aisha-bright-beginning-n074",
-      "page": 1,
-      "size": 22,
-      "style": "Inter|600|#0e0e10",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "announcement-berlin-cloud-native-specimens-g11095",
-      "page": 1,
-      "size": 20,
-      "style": "IBM Plex Sans|700|#406A65",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
       "template": "announcement-local1000-accounting-firm-tax-deadline-g20103",
       "page": 1,
       "size": 25,
       "style": "Source Sans 3|400|#f4f7f5",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "announcement-local1000-baby-arrival-juniper-g20942",
-      "page": 1,
-      "size": 23,
-      "style": "Source Sans 3|600|#142D40",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "announcement-local1000-baby-arrival-juniper-g20942",
-      "page": 1,
-      "size": 27,
-      "style": "Source Sans 3|400|#142D40",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "announcement-local1000-hvac-seasonal-tuneup-bold-g20084",
-      "page": 1,
-      "size": 27,
-      "style": "Source Sans 3|600|#152C37",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "announcement-local1000-kids-family-scandinavian-calm-g20240",
-      "page": 1,
-      "size": 22,
-      "style": "PT Sans|400|#20344B",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: experience-context wraps to 3 lines"
     },
     {
       "template": "announcement-local1000-rain-tree-hotel-hiring-g20692",
       "page": 1,
       "size": 13,
       "style": "DM Mono|500|#183E30",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: hours-time comes too close to hours-address"
     },
     {
       "template": "announcement-local1000-real-estate-90s-grunge-g20687",
       "page": 1,
       "size": 13,
       "style": "Inter|700|#25343D",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: stamp-label runs into spec-column"
     },
     {
       "template": "announcement-local1000-real-estate-90s-grunge-g20687",
@@ -72,39 +30,11 @@
       "reason": "would break the layout: overlaps-text: spec-2-v meets \" BAUJAHR · ENERGIE \" (spec-3-k)"
     },
     {
-      "template": "announcement-local1000-rooftop-solar-coop-g20417",
-      "page": 1,
-      "size": 25,
-      "style": "Public Sans|400|#243f4f",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "announcement-local1000-store-closing-sale-g20798",
-      "page": 1,
-      "size": 26,
-      "style": "Public Sans|700|#FFFFFF",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "announcement-local1000-zero-downtime-release-g20797",
-      "page": 1,
-      "size": 18,
-      "style": "IBM Plex Mono|400|#282D31",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "announcement-neural-models-keynote-g1723",
-      "page": 1,
-      "size": 23,
-      "style": "Sora|600|#DFC4FE",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
       "template": "announcement-passo-lupo-night-route-g13219",
       "page": 1,
       "size": 21,
       "style": "Public Sans|500|#364853",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: t-routeLabel-405 runs into e404"
     },
     {
       "template": "announcement-passo-lupo-night-route-g13219",
