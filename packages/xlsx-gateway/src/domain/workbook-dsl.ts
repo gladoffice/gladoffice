@@ -913,17 +913,30 @@ export const dvRuleSchema = z
     // in the schema, so the dock and `sheet apply` (which does not expand this op) both refuse
   ])
   .superRefine((rule, ctx) => {
-    if (!('operator' in rule)) return
-    const range = rule.operator === 'between' || rule.operator === 'notBetween'
-    if (range !== (rule.value2 !== undefined))
-      ctx.addIssue({
-        code: 'custom',
-        message: `${rule.kind}: value2 goes with between and notBetween only, and they need it`,
-      })
-    else if (range && rule.value > rule.value2!)
-      ctx.addIssue({ code: 'custom', message: `${rule.kind} needs value ≤ value2` })
-    if (rule.kind !== 'date') return
-    for (const date of [rule.value, rule.value2]) {
+    const issue = (message: string) => ctx.addIssue({ code: 'custom', message })
+    // a file's literal list separates its choices by commas, Excel's and the grid's alike
+    if (rule.kind === 'list' && rule.values.some((value) => value.includes(',')))
+      issue('a list value cannot hold a comma; use listRef for such choices')
+    // the shorthands are between rules
+    const [low, high, range] =
+      rule.kind === 'numberBetween'
+        ? [rule.min, rule.max, true]
+        : rule.kind === 'dateBetween'
+          ? [rule.start, rule.end, true]
+          : 'operator' in rule
+            ? [
+                rule.value,
+                rule.value2,
+                rule.operator === 'between' || rule.operator === 'notBetween',
+              ]
+            : []
+    if (low === undefined) return
+    if (range !== (high !== undefined))
+      issue(`${rule.kind}: value2 goes with between and notBetween only, and they need it`)
+    else if (range && low > high!)
+      issue(`${rule.kind} needs its low bound first (min ≤ max, start ≤ end, value ≤ value2)`)
+    if (rule.kind !== 'date' && rule.kind !== 'dateBetween') return
+    for (const date of [low, high] as (string | undefined)[]) {
       const time = date === undefined ? NaN : Date.parse(`${date}T00:00:00Z`)
       if (
         date !== undefined &&
@@ -2576,15 +2589,6 @@ export function expandToPrimitiveOps(
       }
       const problem = cfScaleProblem(rule)
       if (problem) throw new Error(`add_conditional_format ${rule.kind}: ${problem}.`)
-      expanded.push(operation)
-    } else if (operation.op === 'set_data_validation') {
-      const rule = operation.validation
-      if (rule?.kind === 'numberBetween' && rule.min > rule.max) {
-        throw new Error('set_data_validation numberBetween needs min ≤ max.')
-      }
-      if (rule?.kind === 'dateBetween' && rule.start > rule.end) {
-        throw new Error('set_data_validation dateBetween needs start ≤ end.')
-      }
       expanded.push(operation)
     } else if (operation.op === 'set_page_setup') {
       const { op: _op, sheetId: _sheetId, ...settings } = operation

@@ -206,7 +206,9 @@ describe('gladoffice mcp --http', () => {
     expect(made.isError, made.text).toBe(false)
     const r = await call('audio_unpack', { file: made.json().output_url, folder: 'tone-folder' })
     expect(r.isError, r.text).toBe(false)
-    const detail = r.json().detail as { files: string[]; file_urls: string[] }
+    const detail = r.json().detail as { files: string[]; file_urls: string[]; entries: number }
+    // a new folder: every entry of the project is a file written
+    expect(detail.files).toHaveLength(detail.entries)
     expect(detail.files.map((f) => f.split(/[\\/]/).pop())).toContain('mimetype')
     expect(detail.file_urls).toHaveLength(detail.files.length)
     for (const link of detail.file_urls) expect((await fetch(link, { headers })).status).toBe(200)

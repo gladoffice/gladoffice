@@ -478,13 +478,15 @@ older kinds stay valid.
 - One model, `packages/sheets-core/src/data-validation.ts` (`dvRuleModel`), turns the op
   into the Univer rule the editor installs and the CLI hands the gateway, whose save writes
   it (`xlsx-dv.ts`), so the two write the same file: a list as a comma list and a
-  reference as written, as a file's rules are installed. The rule always carries its
-  error style, Stop too: Univer refuses a wrong entry only when it is set, so a file's rule
-  without one (OOXML's default, Stop) is installed as Stop, and a checkbox read back from
-  its `"1,0"` list keeps its input message and alert. A date is written as its serial
-  number in the 1900 date system (a 1904-dated workbook is not converted: left, as for
-  the panel's dates). The `value2` and calendar-date checks are in the op's schema, so
-  `sheet apply`, which does not expand this op, refuses them too.
+  reference as written, as a file's rules are installed; a list value with a comma is
+  refused (`listRef` holds such choices). The rule always carries its error style, Stop
+  too: Univer refuses a wrong entry only when it is set; its grid shows no Warning or
+  Information alert, which the file keeps for Excel. A date is written as its serial
+  number in the 1900 date system. The bound, `value2` and calendar-date checks (the
+  shorthands' too) are in the op's schema, so `sheet apply`, which does not expand this
+  op, refuses them as the dock does. Left (TODO): a 1904-dated workbook's dates, reading
+  a file's rule back without its default operator and Stop, `showDropdown: false` in the
+  grid, and the options in `read_sheet_features`.
 
 Acceptance (test names):
 
