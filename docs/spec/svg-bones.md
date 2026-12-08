@@ -144,8 +144,10 @@ interface AnimTrack {
     interpolates with each key's easing like any number, then is clamped to 0–1; `ikBend`
     holds each key's sign until the next key, and before the first key it is the first
     key's. Design mode uses the constraint's own values. Softness is not keyed. Removing a
-    constraint, or a bone of it, removes these tracks; so does applying a library motion to
-    its chain (the motion is solved with the chain's own mix and bend). `redundant_keys`
+    constraint, or a bone of it, removes these tracks. A library motion plays its chains at full
+    IK: it sets the constraint's mix back to 1 and, on a chain with these tracks, replaces
+    their keys inside the motion's span with `ikMix` 1 and the motion's bend at its start
+    and end; keys outside the span stay (svg-asset-library.md, 10). `redundant_keys`
     skips `ikBend` (held keys), and motion paths count `ikMix` and `ikBend` keys as motion.
   - `mix` and `softness` are written only when they differ from their defaults, so a file
     without them saves the same bytes as before. The reader treats a mix outside 0–1 or a

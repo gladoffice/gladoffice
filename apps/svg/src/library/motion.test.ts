@@ -296,6 +296,52 @@ describe('motion library', () => {
     expect(bend(applied(front, 'wave'))).toBe(-bend(front))
   })
 
+  it('a motion plays its chains at full IK and keeps their Mix and Bend keys outside its span', () => {
+    const person = open(PERSON)
+    const arm = person.ik!.find((ik) => ik.id === 'arm-r-ik')!
+    const end = arm.boneIds.at(-1)!
+    const key = (time: number, value: number) => ({
+      id: `m${time}`,
+      time,
+      value,
+      easing: { kind: 'linear' as const },
+    })
+    const mixed: Project = {
+      ...person,
+      asset: { ...person.asset!, view: 'front' },
+      ik: person.ik!.map((ik) => (ik === arm ? { ...ik, mix: 0.3 } : ik)),
+      tracks: [
+        ...person.tracks,
+        {
+          id: 'mix',
+          boneId: end,
+          property: 'ikMix',
+          keyframes: [key(0, 1), key(500, 0), key(2500, 0)],
+        },
+      ],
+    }
+    const at = 1000
+    const project = applied(mixed, 'wave', at)
+    const wave = MOTIONS[person.asset!.rig]!.motions.wave!
+    const motionEnd = wave.loop ? Math.max(at + wave.duration, mixed.duration) : at + wave.duration
+    const after = project.ik!.find((ik) => ik.id === 'arm-r-ik')!
+    expect(after.mix).toBeUndefined()
+    const mix = project.tracks.find((t) => t.boneId === end && t.property === 'ikMix')!
+    expect(mix.keyframes.map((k) => [k.time, k.value])).toEqual([
+      [0, 1],
+      [500, 0],
+      [at, 1],
+      [motionEnd, 1],
+      ...(motionEnd < 2500 ? [[2500, 0]] : []),
+    ])
+    const bend = project.tracks.find((t) => t.boneId === end && t.property === 'ikBend')
+    expect(bend).toBeUndefined()
+    // the hand follows its keyed target, as the motion was solved
+    const target = boneWorldMatrices(project, poseAt(project, at + 300)).get(arm.targetId)!
+    const tip = pointAt(project, end, at + 300, true)
+    expect(Math.hypot(tip.x - target.e, tip.y - target.f)).toBeLessThan(1)
+  })
+
   it('a ball or wheel on the root rolls with the travel instead of sliding with it', () => {
     // A ball (radius 40, pivot at its centre, tip on the rim) and a bag, both hung from the root.
     const extra = (id: string, cx: number) =>

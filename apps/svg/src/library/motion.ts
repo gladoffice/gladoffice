@@ -4,15 +4,7 @@
 // feet on the ground stay planted, and the result is written as bone and IK-target tracks.
 // Pure: project in, project out; `ApplyMotionCommand` wraps it as one undo step.
 import { thinSamples, type BoneSample } from '../bones/bake'
-import {
-  boneWorldMatrices,
-  IDENTITY,
-  IK_PROPERTIES,
-  ikKeyBoneId,
-  poseAt,
-  setupPose,
-  validIk,
-} from '../bones/pose'
+import { boneWorldMatrices, IDENTITY, ikKeyBoneId, poseAt, setupPose, validIk } from '../bones/pose'
 import type { Pose } from '../bones/types'
 import { flattenPathData } from '../engine/region'
 import { isConvertibleToPath, shapeToPathData } from '../engine/to-path'
@@ -506,9 +498,11 @@ export function applyMotion(
     return targets
   }
 
-  // A chain the motion bends the other way takes the motion's bend.
+  // A chain plays the motion at full IK; one the motion bends the other way takes its bend.
   const ik = (project.ik ?? []).map((constraint) => {
-    if (constraint.boneIds.length < 2 || !chains.includes(constraint)) return constraint
+    if (!chains.includes(constraint)) return constraint
+    const { mix: _mix, ...full } = constraint
+    if (constraint.boneIds.length < 2) return full
     let votes = 0
     for (const frame of frames) {
       const [a, b] = constraint.boneIds as [string, string]
@@ -523,7 +517,7 @@ export function applyMotion(
       if (size > 0 && Math.abs(cross) / size > 0.02) votes += cross < 0 ? -1 : 1
     }
     const bend: 1 | -1 = votes < 0 ? -1 : 1
-    return votes !== 0 && bend !== constraint.bend ? { ...constraint, bend } : constraint
+    return votes !== 0 ? { ...full, bend } : full
   })
   const solvedProject: Project = { ...project, ik }
   const driven = new Set(chains.flatMap((constraint) => constraint.boneIds))
@@ -582,19 +576,23 @@ export function applyMotion(
       if (!turned.includes(id)) push(id, frame.time, patch[id].x, patch[id].y, patch[id].rotation)
   })
 
-  const written: [string, AnimatableProperty][] = []
+  const written: [string, AnimatableProperty, number?][] = []
   for (const id of [...turned, ...rolling]) written.push([id, 'rotation'])
   for (const id of lifted) written.push([id, 'y'])
   for (const id of shifted) written.push([id, 'x'])
   for (const id of targets) written.push([id, 'x'], [id, 'y'])
   if (motion.travel && c.root) written.push([c.root, 'x'])
+  // keyed Mix and Bend: full IK and the motion's bend inside the span, other keys stay
+  for (const constraint of ik.filter((_, i) => chains.includes(project.ik![i])))
+    for (const [property, value] of [
+      ['ikMix', 1],
+      ['ikBend', constraint.bend],
+    ] as const)
+      if (project.tracks.some((t) => isTrackOf(t, { boneId: ikKeyBoneId(constraint) }, property)))
+        written.push([ikKeyBoneId(constraint), property, value])
 
-  // the motion is solved with each chain's own mix and bend, so their keys go (svg-bones.md)
-  const chainEnds = new Set(chains.map(ikKeyBoneId))
-  let tracks = project.tracks.filter(
-    (track) => !(IK_PROPERTIES.has(track.property) && chainEnds.has(track.boneId!)),
-  )
-  for (const [boneId, property] of written) {
+  let tracks = project.tracks
+  for (const [boneId, property, fixed] of written) {
     // each track is thinned on its own value: a bone whose y moves keeps no rotation keys
     // for it (the redundant_keys check, svg-bones.md, found every frame kept)
     const key = property as 'x' | 'y' | 'rotation'
@@ -605,7 +603,10 @@ export function applyMotion(
       rotation: 0,
       [key]: sample[key],
     }))
-    const kept = thinSamples(own, TOLERANCE)
+    const kept =
+      fixed === undefined
+        ? thinSamples(own, TOLERANCE)
+        : [start, end].map((timeMs) => ({ timeMs, x: 0, y: 0, rotation: 0, [key]: fixed }))
     const keyframes: Keyframe[] = kept.map((sample) => ({
       id: newId(),
       time: Math.round(sample.timeMs * 1000) / 1000,
