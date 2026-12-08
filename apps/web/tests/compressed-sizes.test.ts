@@ -86,67 +86,102 @@ describe('compressed sizes', () => {
 
   it('measures two bundles that differ only in chunk hashes at the same size', async () => {
     const folders: string[] = []
-    // one build: its output paths, the stand-ins and every file's sizes
-    const build = async (hashes: string[]) => {
+    // one build from its hashes: the stand-ins and each file's sizes, by file
+    const build = async (h: Record<string, string>) => {
       const folder = mkdtempSync(join(tmpdir(), 'gladoffice-sizes-'))
       folders.push(folder)
       mkdirSync(join(folder, 'assets'))
-      const [menu, selectJs, selectCss, worker, index1, index2, main] = hashes
-      const files: Record<string, string> = {
-        [`FileMenu-${menu}.js`]: 'export const a = (deps) => deps.length\n',
-        [`Select-${selectJs}.js`]: 'export const select = 1\n',
-        [`Select-${selectCss}.css`]: '.select { color: red }\n',
-        [`pdf.worker.min-${worker}.mjs`]: 'onmessage = () => {}\n',
-        [`index-${index1}.js`]: `import{a}from"./FileMenu-${menu}.js";export default a\n`,
-        [`index-${index2}.js`]: 'export default 2\n',
-        [`main-${main}.js`]:
-          `import{a}from"./FileMenu-${menu}.js";const deps=["assets/Select-${selectJs}.js","assets/Select-${selectCss}.css","assets/index-${index1}.js","assets/index-${index2}.js"];new URL("pdf.worker.min-${worker}.mjs",import.meta.url);const icons=["currency-btc-fill.svg","currency-eur-fill.svg"];` +
-          'const value = a(deps);\n'.repeat(50),
+      const files: Record<string, [string, string]> = {
+        menu: [`FileMenu-${h.menu}.js`, 'export const a = (deps) => deps.length\n'],
+        selectJs: [`Select-${h.selectJs}.js`, 'export const select = 1\n'],
+        selectCss: [`Select-${h.selectCss}.css`, '.select { color: red }\n'],
+        worker: [`pdf.worker.min-${h.worker}.mjs`, 'onmessage = () => {}\n'],
+        index1: [
+          `index-${h.index1}.js`,
+          `import{a}from"./FileMenu-${h.menu}.js";export default a\n`,
+        ],
+        index2: [`index-${h.index2}.js`, 'export default 2\n'],
+        // two wrappers equal but for the hashes they name: only a later round parts them
+        wrap1: [`wrap-${h.wrap1}.js`, `export*from"./locale-${h.locale1}.js"\n`],
+        wrap2: [`wrap-${h.wrap2}.js`, `export*from"./locale-${h.locale2}.js"\n`],
+        locale1: [`locale-${h.locale1}.js`, 'export default "one"\n'],
+        locale2: [`locale-${h.locale2}.js`, 'export default "two"\n'],
+        main: [
+          `main-${h.main}.js`,
+          `import{a}from"./FileMenu-${h.menu}.js";import"./wrap-${h.wrap1}.js";const deps=["assets/Select-${h.selectJs}.js","assets/Select-${h.selectCss}.css","assets/index-${h.index1}.js","assets/index-${h.index2}.js"];new URL("pdf.worker.min-${h.worker}.mjs",import.meta.url);const icons=["currency-btc-fill.svg","currency-eur-fill.svg"];` +
+            'const value = a(deps);\n'.repeat(50),
+        ],
       }
-      for (const [name, text] of Object.entries(files))
+      for (const [name, text] of Object.values(files))
         writeFileSync(join(folder, 'assets', name), text)
-      const paths = Object.keys(files).map((name) => join('assets', name))
-      const standIns = hashStandIns(folder, paths)
-      const sized = paths.filter(sizedFile).map((path) => join(folder, path))
-      const sizes = await compressedSizes(sized, 2, standIns)
-      return { standIns, sizes: sizes.map(({ raw, gzip, brotli }) => ({ raw, gzip, brotli })) }
+      // the preload list names every chunk once
+      const names = Object.values(files).map(([name]) => `assets/${name}`)
+      writeFileSync(join(folder, 'editor-preload.json'), JSON.stringify({ files: names }))
+      // in the hashed names' order, as a build lists them
+      const standIns = hashStandIns(folder, names.map((name) => join(...name.split('/'))).sort())
+      const roles = [...Object.keys(files), 'preload']
+      const paths = [
+        ...Object.values(files).map(([name]) => join(folder, 'assets', name)),
+        join(folder, 'editor-preload.json'),
+      ]
+      const sizes = await compressedSizes(paths, 2, standIns)
+      return {
+        folder,
+        standIns,
+        sizes: Object.fromEntries(
+          sizes.map(({ raw, gzip, brotli }, n) => [roles[n], { raw, gzip, brotli }]),
+        ),
+      }
     }
     try {
-      const one = [
-        'B8OomkYz',
-        'Dvvsgt9o',
-        'DdDOG6BJ',
-        'CLrFZWeq',
-        'Ab3_x9Qe',
-        'Zq0-77Lm',
-        'Mn4kPq2R',
-      ]
-      const two = [
-        'q-_Z0aa1',
-        'xYzzy123',
-        'A1b2C3d4',
-        '_-_-_-_-',
-        'P0o9I8u7',
-        'Kk2jJ3hH',
-        'Rr5tT6yY',
-      ]
+      const one = {
+        menu: 'B8OomkYz',
+        selectJs: 'Dvvsgt9o',
+        selectCss: 'DdDOG6BJ',
+        worker: 'CLrFZWeq',
+        index1: 'Ab3_x9Qe',
+        index2: 'Zq0-77Lm',
+        wrap1: 'Aaaaaaa1',
+        wrap2: 'Zzzzzzz2',
+        locale1: 'Bk3jJ3hH',
+        locale2: 'Cr5tT6yY',
+        main: 'Mn4kPq2R',
+      }
+      // other hashes, and the two wrappers' and the two locales' names sort the other way
+      const two = {
+        menu: 'q-_Z0aa1',
+        selectJs: 'xYzzy123',
+        selectCss: 'A1b2C3d4',
+        worker: '_-_-_-_-',
+        index1: 'P0o9I8u7',
+        index2: 'Kk2jJ3hH',
+        wrap1: 'Zyyyyyy1',
+        wrap2: 'Abbbbbb2',
+        locale1: 'Dq0-77Lm',
+        locale2: 'A9xYzzy1',
+        main: 'Rr5tT6yY',
+      }
       const first = await build(one)
       // same input twice: identical sizes
       expect((await build(one)).sizes).toEqual(first.sizes)
       // only the hashes change: identical sizes and stand-ins
       const second = await build(two)
       expect(second.sizes).toEqual(first.sizes)
-      expect(two.map((hash) => second.standIns.get(hash))).toEqual(
-        one.map((hash) => first.standIns.get(hash)),
+      const roles = Object.keys(one) as (keyof typeof one)[]
+      expect(roles.map((role) => second.standIns.get(two[role]))).toEqual(
+        roles.map((role) => first.standIns.get(one[role])),
       )
-      // every hash has its own stand-in, the two `index-` files included
-      const standIns = one.map((hash) => first.standIns.get(hash)!)
-      expect(new Set(standIns).size).toBe(one.length)
+      // every hash has its own stand-in, the files that share a name included
+      const standIns = roles.map((role) => first.standIns.get(one[role])!)
+      expect(new Set(standIns).size).toBe(roles.length)
       for (const standIn of standIns) expect(standIn).toMatch(/^[A-Za-z0-9_-]{8}$/)
       // only the emitted hashes change: `currency-eur-fill.svg` keeps its name
-      const main = readFileSync(join(folders[0], 'assets', `main-${one[6]}.js`), 'latin1')
-      const measured = one.reduce((text, hash, n) => text.replaceAll(hash, standIns[n]), main)
-      expect(first.sizes.at(-1)!.brotli).toBe(brotli(Buffer.from(measured, 'latin1')))
+      const main = readFileSync(join(first.folder, 'assets', `main-${one.main}.js`), 'latin1')
+      const measured = roles.reduce(
+        (text, role, n) => text.replaceAll(one[role], standIns[n]),
+        main,
+      )
+      expect(first.sizes.main.brotli).toBe(brotli(Buffer.from(measured, 'latin1')))
       expect(measured).toContain('currency-eur-fill.svg')
     } finally {
       for (const folder of folders) rmSync(folder, { recursive: true, force: true })

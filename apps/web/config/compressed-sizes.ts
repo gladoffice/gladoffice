@@ -74,28 +74,46 @@ export function hashStandIns(folder: string, paths: readonly string[]): Map<stri
       ? [{ path, hash: match[2], name: (match[1] + match[3]).replaceAll('\\', '/') }]
       : []
   })
-  const hashes = new Set(named.map(({ hash }) => hash))
-  const sharing = new Map<string, number>()
-  for (const { name } of named) sharing.set(name, (sharing.get(name) ?? 0) + 1)
+  const seen = new Set<string>()
+  const shared = new Set<string>()
+  for (const { name } of named) (seen.has(name) ? shared : seen).add(name)
+  const contents = new Map(
+    named
+      .filter(({ name }) => shared.has(name))
+      .map(({ path }) => [path, readFileSync(join(folder, path)).toString('latin1')]),
+  )
   const sha = (text: string) => createHash('sha256').update(text).digest('base64url')
-  const keys = named.map(({ path, hash, name }) => {
-    if (sharing.get(name) === 1) return { hash, key: name }
-    const content = readFileSync(join(folder, path))
-      .toString('latin1')
-      .replace(new RegExp(HASH_REFERENCE, 'g'), (ref, h) => (hashes.has(h) ? '-xxxxxxxx' : ref))
-    return { hash, key: `${name} ${sha(content)}` }
-  })
-  keys.sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0))
-  const standIns = new Map<string, string>()
-  let previous = ''
-  let same = 0
-  for (const { hash, key } of keys) {
-    // equal keys (same name, same content but for hashes) are interchangeable: number them
-    same = key === previous ? same + 1 : 0
-    previous = key
-    if (!standIns.has(hash)) standIns.set(hash, standIn(`${key} ${same}`))
+  // Files that share a name are told apart by their content with the hashes replaced: first
+  // by one placeholder, then by the previous round's stand-ins, so two `index-` wrappers of
+  // different chunks part too, until a round tells no more files apart.
+  let standIns = new Map(named.map(({ hash }) => [hash, 'xxxxxxxx']))
+  let distinct = 0
+  for (let round = 0; ; round++) {
+    const keys = named.map(({ path, hash, name }) => {
+      if (!shared.has(name)) return { hash, key: name }
+      const content = contents
+        .get(path)!
+        .replace(new RegExp(HASH_REFERENCE, 'g'), (ref, h) =>
+          standIns.has(h) ? `-${standIns.get(h)}` : ref,
+        )
+      return { hash, key: `${name} ${sha(content)}` }
+    })
+    keys.sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0))
+    const next = new Map<string, string>()
+    let previous = ''
+    let same = 0
+    for (const { hash, key } of keys) {
+      // still equal keys are the same code: Rollup gives such files one hash, so this
+      // numbering only meets files the rounds have not parted yet
+      same = key === previous ? same + 1 : 0
+      previous = key
+      if (!next.has(hash)) next.set(hash, standIn(`${key} ${same}`))
+    }
+    const count = new Set(keys.map(({ key }) => key)).size
+    if (count <= distinct || round === 8) return next
+    standIns = next
+    distinct = count
   }
-  return standIns
 }
 
 // Identical source gets new chunk hashes in every build, and the hash bytes alone swung a
