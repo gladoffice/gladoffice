@@ -1598,249 +1598,165 @@
       "reason": "would break the layout: the fr translation would not fit (yards-label: text 79px taller than its box 68px)"
     },
     {
-      "template": "planner-banquet-prep-g5000",
-      "page": 1,
-      "size": 17,
-      "style": "Source Sans 3|400|#E0E9E3",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
       "template": "planner-beyond-south-gate-g31796",
       "page": 2,
       "size": 16,
       "style": "Barlow|600|#171b1c",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "planner-coastal-club-week-g8184",
-      "page": 1,
-      "size": 16,
-      "style": "Source Sans 3|600|#E4ECDD",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "planner-daily-three-pencil-g11046",
-      "page": 1,
-      "size": 19,
-      "style": "Public Sans|700|#294E4A",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "planner-habit-market-week-g5117",
-      "page": 1,
-      "size": 20,
-      "style": "Source Sans 3|500|#E9EADF",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: return-label wraps to 2 lines"
     },
     {
       "template": "planner-hillside-print-week-g31040",
       "page": 1,
       "size": 14,
       "style": "B612|400|#F4E5BF",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the es translation would not fit (edition-label: text 55px taller than the original text 28px)"
     },
     {
       "template": "planner-little-wake-budget-g30664",
       "page": 1,
       "size": 15,
       "style": "Nunito Sans|750|#FFFFFF",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "planner-little-wake-budget-g30664",
-      "page": 1,
-      "size": 15,
-      "style": "Nunito Sans|650|#123557",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the es translation would not fit (total-label-0: text 51px taller than its box 26px)"
     },
     {
       "template": "planner-little-wake-budget-g30664",
       "page": 1,
       "size": 16,
       "style": "Nunito Sans|700|#123557",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: berth-label-2 runs into berth-node-2"
     },
     {
       "template": "planner-local1000-budget-monthly-finance-g20436",
       "page": 1,
       "size": 14,
       "style": "Lato|700|#405f50",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "planner-local1000-budget-monthly-finance-g20436",
-      "page": 1,
-      "size": 17,
-      "style": "Lato|700|#f8faf6",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: r1-cat runs into expense-rule-0"
     },
     {
       "template": "planner-local1000-diwali-madhubani-festival-g20561",
       "page": 1,
       "size": 17,
       "style": "Hind|500|#CA9A49",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: budget-c1-label comes too close to budget-title"
     },
     {
       "template": "planner-local1000-kaoyan-hundred-day-grid-g20197",
       "page": 1,
       "size": 12,
       "style": "Noto Sans SC|400|#275DA8",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: chip1-name comes too close to chip1-hours"
     },
     {
       "template": "planner-local1000-kaoyan-hundred-day-grid-g20197",
       "page": 1,
       "size": 14,
       "style": "Noto Sans SC|600|#275DA8",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: chip1-name comes too close to chip1-hours"
     },
     {
       "template": "planner-local1000-kaoyan-hundred-day-grid-g20197",
       "page": 1,
       "size": 16,
       "style": "Noto Sans SC|400|#275DA8",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "planner-local1000-kaoyan-hundred-day-grid-g20197",
-      "page": 1,
-      "size": 17,
-      "style": "Noto Sans SC|400|#275DA8",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: blk2-label comes too close to blk2-sub"
     },
     {
       "template": "planner-local1000-korean-hangeul-stroke-study-g20200",
       "page": 1,
       "size": 16,
       "style": "Gowun Dodum|400|#2E554E",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the en translation would not fit (tracker-note-ko: text 51px taller than its box 35px)"
     },
     {
       "template": "planner-local1000-korean-hangeul-stroke-study-g20200",
       "page": 1,
       "size": 17,
       "style": "Gowun Dodum|400|#2E554E",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "planner-local1000-project-tasks-week-g20201",
-      "page": 1,
-      "size": 12,
-      "style": "Source Sans 3|700|#D1AC5A",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "planner-local1000-prom-court-dark-academia-countdown-g20210",
-      "page": 1,
-      "size": 19,
-      "style": "Source Sans 3|400|#303440",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: tracker-label wraps to 2 lines"
     },
     {
       "template": "planner-local1000-ramadan-ibadah-tracker-arabic-g20744",
       "page": 1,
       "size": 18,
       "style": "Cairo|500|#143C5B",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: times-iftar-label comes too close to times-suhoor-time"
     },
     {
       "template": "planner-local1000-tutoring-coaching-session-riso-g20208",
       "page": 1,
       "size": 12,
       "style": "Atkinson Hyperlegible Next|400|#233c47",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "planner-local1000-tutoring-coaching-session-riso-g20208",
-      "page": 1,
-      "size": 14,
-      "style": "Atkinson Hyperlegible Next|400|#233c47",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: conf-scale-lo comes too close to conf-scale-hi"
     },
     {
       "template": "planner-local1000-vet-grooming-appointment-memphis-g20362",
       "page": 1,
       "size": 13,
       "style": "Source Sans 3|700|#216c70",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: breaks-word: col-head-groomer \"GROOMER\" breaks between \"E\" and \"R\""
     },
     {
       "template": "planner-market-miles-week-g30851",
       "page": 1,
       "size": 17,
       "style": "Alegreya Sans|700|#7B293D",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: day-1 runs into row-rule-0"
     },
     {
       "template": "planner-market-miles-week-g30851",
       "page": 2,
       "size": 18,
       "style": "Alegreya Sans|700|#7B293D",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: total runs into budget-rule"
     },
     {
       "template": "planner-nullvector-sprint-notebook-g5146",
       "page": 1,
       "size": 14,
       "style": "IBM Plex Sans|400|#D5DBB8",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the fr translation would not fit (vel-label: text 50px taller than its box 38px)"
     },
     {
       "template": "planner-phuket-market-pouch-outdoor-planner-g4602",
       "page": 1,
       "size": 15,
       "style": "Sarabun|400|#e3eee8",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: r2task runs into native-schedule-row-1"
     },
     {
       "template": "planner-prairie-pace-g31419",
       "page": 1,
       "size": 12,
       "style": "Public Sans|400|#F1EADB",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: planned-label runs into week-paper"
     },
     {
       "template": "planner-prairie-pace-g31419",
       "page": 2,
       "size": 12,
       "style": "Public Sans|600|#F1EADB",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the fr translation would not fit (next-label: text 50px taller than its box 26px)"
     },
     {
       "template": "planner-second-impression-log-t152",
       "page": 1,
       "size": 14,
       "style": "Lora|400|#2a2622",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "planner-seven-day-soundcheck-g10330",
-      "page": 1,
-      "size": 20,
-      "style": "Lato|400|#53345E",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: cell00 wraps to 2 lines"
     },
     {
       "template": "planner-small-stack-twentyone-days-n414",
       "page": 1,
       "size": 13,
       "style": "Inter|400|#2B2F2A",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: breaks-word: day-label-0 \"DAY\" breaks between \"A\" and \"Y\""
     },
     {
       "template": "planner-small-stack-twentyone-days-n414",
       "page": 1,
       "size": 14,
       "style": "Inter|400|#2B2F2A",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "planner-three-days-luanda-g8696",
-      "page": 1,
-      "size": 18,
-      "style": "Source Sans 3|400|#2a4a52",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: breaks-word: day-label-0 \"DAY\" breaks between \"A\" and \"Y\""
     },
     {
       "template": "poster-every-lovely-moment-n080",
