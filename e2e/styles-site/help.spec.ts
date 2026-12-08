@@ -841,7 +841,10 @@ test('a Help page makes no request to another origin', async ({ page }) => {
     await page.goto(path, { waitUntil: 'load' })
     await page.evaluate(() => document.fonts.ready)
   }
-  expect(foreign).toEqual([])
+  expect(
+    foreign,
+    'a production Help build loads its fonts from font0: test the --local-assets build (help.config.ts)',
+  ).toEqual([])
 })
 
 test('the JSON-LD of each page type parses and names its type', async ({ page }) => {

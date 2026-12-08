@@ -17,8 +17,9 @@ test('Made for Video ends the prompt with the tool-neutral motion guide and the 
     await page.locator(`[role="option"][data-value="${value}"]`).click()
   }
   await choose('video')
+  // the tool-neutral guide opens with How to make it (styles-site.md, Video motion guide)
   await expect(text).toHaveValue(
-    /\n## Design guide\n[\s\S]*\n## Video motion guide\n\nMotion for a video:[\s\S]*whatever tool/,
+    /\n## Design guide\n[\s\S]*\n## Video motion guide\n\nHow to make it, with whatever you have:\n[\s\S]*\nMotion for a video:[\s\S]*whatever tool/,
   )
   const value = (await text.inputValue()).trimEnd()
   expect(value).toMatch(/Review line and deliver the fixed version\.$/)

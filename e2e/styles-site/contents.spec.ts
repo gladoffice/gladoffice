@@ -111,8 +111,11 @@ test('on a phone the contents button sits between the menu and the language butt
 })
 
 test("the bar's icons are in the Menu on a phone and in the bar on a wide screen", async ({
-  page,
+  browser,
 }) => {
+  // the Menu's rows are 44 px targets on a touch screen only (shell.md, Header; owner, 2026-11-20)
+  const context = await browser.newContext({ hasTouch: true })
+  const page = await context.newPage()
   await quiet(page)
   const bar = page.locator('header.shell-bar')
   const icons = ['#language-button', '#theme-button', '#download-button', '#github-link']
@@ -167,4 +170,5 @@ test("the bar's icons are in the Menu on a phone and in the bar on a wide screen
   await bar.locator('#bar-menu-button').click()
   await expect(theme).toHaveAccessibleName(after === 'dark' ? '切换到浅色主题' : '切换到深色主题')
   await expect(theme.locator(`[data-icon="${after === 'dark' ? 'sun' : 'moon'}"]`)).toBeVisible()
+  await context.close()
 })
