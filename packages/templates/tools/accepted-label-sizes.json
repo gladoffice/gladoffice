@@ -1070,238 +1070,126 @@
       "page": 1,
       "size": 14,
       "style": "Nunito Sans|800|#1B2623",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "flyer-chrome-training-room-g11002",
-      "page": 1,
-      "size": 16,
-      "style": "PT Sans|400|#27323B",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: pace wraps to 2 lines"
     },
     {
       "template": "flyer-chrome-training-room-g11002",
       "page": 1,
       "size": 17,
       "style": "PT Sans|400|#27323B",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: time comes too close to date"
     },
     {
       "template": "flyer-dot-recipe-monoline-line-g9347",
       "page": 1,
       "size": 14,
       "style": "Noto Sans TC|500|#1D5B5B",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the value of ing-head-en is a label itself (ing-1-q)"
     },
     {
       "template": "flyer-dot-recipe-monoline-line-g9347",
       "page": 1,
       "size": 16,
       "style": "Noto Sans SC|500|#1D5B5B",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the value of ing-head-en is a label itself (ing-1-q)"
     },
     {
       "template": "flyer-finch-family-reunion-n308",
       "page": 1,
       "size": 20,
       "style": "Source Sans 3|400|#F7EEDB",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "flyer-ink-pull-dispatch-t077",
-      "page": 1,
-      "size": 20,
-      "style": "Hanken Grotesk|700|#ffc93c",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "flyer-ink-pull-dispatch-t077",
-      "page": 1,
-      "size": 20,
-      "style": "Hanken Grotesk|500|#f7f7f5",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: time-0 runs into dot-0"
     },
     {
       "template": "flyer-juniper-knife-soup-o085",
       "page": 1,
       "size": 14,
       "style": "Open Sans|700|#294f54",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "flyer-juniper-knife-soup-o085",
-      "page": 1,
-      "size": 20,
-      "style": "Open Sans|700|#eee9e1",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the fr translation would not fit (price-label: text 55px taller than its box 27px)"
     },
     {
       "template": "flyer-local1000-fresh-nest-cleaning-g20057",
       "page": 1,
       "size": 20,
       "style": "Source Sans 3|400|#173879",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "flyer-local1000-hvac-heating-cooling-tuneup-g20667",
-      "page": 1,
-      "size": 19,
-      "style": "Barlow|700|#16344A",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: service-0 runs into service-rule-0"
     },
     {
       "template": "flyer-local1000-plumber-emergency-home-service-g20071",
       "page": 1,
       "size": 15,
       "style": "Work Sans|500|#263A40",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: phone-label runs into contact-rule"
     },
     {
       "template": "flyer-local1000-plumber-emergency-home-service-g20071",
       "page": 1,
       "size": 18,
       "style": "Work Sans|600|#263A40",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "flyer-local1000-product-launch-wabi-sabi-g20916",
-      "page": 1,
-      "size": 15,
-      "style": "Noto Sans JP|400|#142E38",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: offer-label comes too close to offer-sub"
     },
     {
       "template": "flyer-local1000-restaurant-food-editorial-magazine-g20905",
       "page": 1,
       "size": 16,
       "style": "Work Sans|400|#213e33",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "flyer-local1000-trattoria-bella-nonna-g20218",
-      "page": 1,
-      "size": 20.5,
-      "style": "Alegreya|500|#394A3D",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: course-4 comes too close to course-4-n"
     },
     {
       "template": "flyer-local1000-tutoring-coaching-exam-prep-g20781",
       "page": 1,
       "size": 16,
       "style": "Source Sans 3|400|#D6E6E3",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the fr translation would not fit (average-label: text 91px taller than its box 66px)"
     },
     {
       "template": "flyer-louder-than-new-g32966",
       "page": 1,
       "size": 18,
       "style": "Archivo|700|#1B1B1B",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "flyer-meridian-compounding-building-brief-g7331",
-      "page": 1,
-      "size": 18,
-      "style": "Source Sans 3|400|#f3f1e8",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: price runs into ticket-tape"
     },
     {
       "template": "flyer-photography-liquid-blob-g478",
       "page": 1,
       "size": 17,
       "style": "Noto Sans SC|400|#f4ece0",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "flyer-roshni-lamp-stamp-g9319",
-      "page": 1,
-      "size": 20,
-      "style": "Hind|400|#dddcd1",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the en translation would not fit (info-price-lab: text 46px taller than its box 37px)"
     },
     {
       "template": "flyer-scenic-detour-g33230",
       "page": 1,
       "size": 12,
       "style": "Inter|600|#111111",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "flyer-sector-paper-finals-g11025",
-      "page": 1,
-      "size": 19,
-      "style": "Archivo|400|#F2DBB5",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "flyer-shape-of-rain-g32956",
-      "page": 1,
-      "size": 14,
-      "style": "B612|400|#26333F",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: step-01-title comes too close to step-01-detail"
     },
     {
       "template": "flyer-shape-of-rain-g32956",
       "page": 1,
       "size": 15,
       "style": "B612|400|#26333F",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: sample-unit wraps to 2 lines"
     },
     {
       "template": "flyer-small-bricks-big-ideas-g32963",
       "page": 1,
       "size": 12,
       "style": "Hanken Grotesk|700|#102E45",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: overlaps-text: workshop-date meets \" 10:00–12:00 \" (workshop-time)"
     },
     {
       "template": "flyer-still-life-after-dark-g33278",
       "page": 1,
       "size": 12,
       "style": "Manrope|800|#F2E6D5",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: price-label wraps to 2 lines"
     },
     {
       "template": "flyer-teacup-close-ups-g33042",
       "page": 1,
       "size": 11.5,
       "style": "DM Sans|700|#E8B931",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "flyer-tiny-beads-clip-club-g33050",
-      "page": 1,
-      "size": 17,
-      "style": "DM Sans|500|#FFFDF3",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "flyer-tiny-books-big-block-g32968",
-      "page": 1,
-      "size": 19,
-      "style": "Alegreya Sans|500|#1A1A1A",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "flyer-velvet-fern-glaze-g9082",
-      "page": 1,
-      "size": 24,
-      "style": "Source Sans 3|400|#D5E5D7",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "flyer-velvet-fern-glaze-g9082",
-      "page": 1,
-      "size": 26,
-      "style": "Source Sans 3|400|#D5E5D7",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "flyer-wonky-harvest-market-g32959",
-      "page": 1,
-      "size": 20,
-      "style": "Source Sans 3|600|#EDE3CC",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: ticket-includes wraps to 2 lines"
     },
     {
       "template": "infographic-aiguille-clay-profile-g11234",
