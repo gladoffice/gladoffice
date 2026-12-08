@@ -7,12 +7,20 @@ import { expect, vi } from 'vitest'
 /** opens More Colors, types `hex` and returns the Apply button, not yet pressed */
 export async function typeMoreColor(root: ParentNode, hex: string): Promise<HTMLButtonElement> {
   if (!root.querySelector('.gcp-hex')) {
-    // the square's parts compile on first import, which under load outlasts a short wait
+    // the row and the square's parts load on first use and compile on first import, which
+    // under load outlasts a short wait
     await Promise.all([
+      import('@gladoffice/ui/svelte/MoreColors.svelte'),
       import('@gladoffice/ui/svelte/HsvPicker.svelte'),
       import('@gladoffice/ui/svelte/HexField.svelte'),
     ])
-    flushSync(() => root.querySelector<HTMLButtonElement>('.gcp-more')!.click())
+    const more = await vi.waitFor(() => {
+      flushSync()
+      const row = root.querySelector<HTMLButtonElement>('.gcp-more')
+      expect(row).not.toBeNull()
+      return row!
+    })
+    flushSync(() => more.click())
     await vi.waitFor(
       () => {
         flushSync()

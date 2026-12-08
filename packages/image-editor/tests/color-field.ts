@@ -14,6 +14,19 @@ export function wellColor(well: Element): string {
     .join('')}`
 }
 
+/** the tool rail's foreground and background wells, which load after the editor opens */
+export function railWells($: (selector: string) => HTMLElement | null) {
+  return waitFor(
+    () => {
+      const fg = $('[data-pe-foreground]')
+      const bg = $('[data-pe-background]')
+      if (!fg || !bg) throw new Error('no rail wells yet')
+      return { fg, bg }
+    },
+    { timeout: 10_000 },
+  )
+}
+
 /** opens the well's palette, types `hex` into More Colors and closes it again */
 export async function pickColor(well: Element, hex: string): Promise<void> {
   const field = well.closest('.menu-select')!

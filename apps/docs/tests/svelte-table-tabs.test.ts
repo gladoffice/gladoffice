@@ -550,7 +550,14 @@ it('Svelte table menus retain their target when the same raw document key is rea
 it('Svelte table palette inputs retain native keyboard handling', async () => {
   const view = setup('design')
   menu(view.target, 'tableShading')
-  flushSync(() => view.target.querySelector<HTMLButtonElement>('.gcp-more')!.click())
+  // the More Colors row loads on the palette's first open
+  const more = await vi.waitFor(() => {
+    flushSync()
+    const row = view.target.querySelector<HTMLButtonElement>('.gcp-more')
+    expect(row).not.toBeNull()
+    return row!
+  })
+  flushSync(() => more.click())
   await vi.waitFor(() => {
     flushSync()
     expect(view.target.querySelector('.gcp-hex')).not.toBeNull()

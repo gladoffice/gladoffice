@@ -87,11 +87,17 @@ export const docsWorkers: WorkerOnUseRule[] = [
   { worker: /(?:^|\/)docx-build\.worker-[^/]+\.js$/, why: 'builds the .docx of a Save' },
 ]
 
+/** the shared colour field, which Image's tool rail loads after the first open (`likelyAfterOpen`) */
+export const colorWells: AfterOpenRule = {
+  module: /\/packages\/ui\/src\/svelte\/ColorDropdown\.svelte$/,
+  why: "the tool rail's foreground and background colour fields",
+}
+
 /** the shared colour field's palette and More Colors square, loaded on its first open */
 export const colorField: AfterOpenRule = {
   module:
-    /\/packages\/ui\/src\/(?:svelte\/(?:ColorPicker|MoreColorsPanel)\.svelte|strings-color-picker\.ts)$/,
-  why: "the colour field's palette and More Colors square, loaded on its first open",
+    /\/packages\/ui\/src\/(?:svelte\/(?:ColorPicker|MoreColors|MoreColorsPanel)\.svelte|strings-color-picker\.ts)$/,
+  why: "the colour field's palette, its More Colors row and square, loaded on first use",
 }
 
 /**

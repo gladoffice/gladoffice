@@ -12,7 +12,7 @@ import { BUILTIN, defineTool, GROUPS, railGroups, VIEW_GROUPS } from '../src/too
 import options from '../src/editor/OptionsBar.svelte?raw'
 import rail from '../src/editor/ToolRail.svelte?raw'
 import { select } from '../src/packs/select'
-import { pickColor, wellColor } from './color-field'
+import { pickColor, railWells, wellColor } from './color-field'
 import FakeDialog from './fixtures/FakeDialog.svelte'
 import FakeOptions from './fixtures/FakeOptions.svelte'
 import FakePanel from './fixtures/FakePanel.svelte'
@@ -232,8 +232,7 @@ describe('tool rail', () => {
 
   it('X swaps and D resets the foreground and background colours', async () => {
     const { $ } = mountEditor()
-    const fg = $('[data-pe-foreground]')!
-    const bg = $('[data-pe-background]')!
+    const { fg, bg } = await railWells($)
     const colours = () => [wellColor(fg), wellColor(bg)]
     expect(colours()).toEqual(['#000000', '#ffffff'])
     await pickColor(fg, '#ff0000')

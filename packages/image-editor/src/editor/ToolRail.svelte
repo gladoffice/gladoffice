@@ -2,7 +2,7 @@
 <script lang="ts">
   import { platformShortcuts } from '@gladoffice/i18n'
   import { menuBarStyles } from '@gladoffice/ui/menu-bar-styles'
-  import ColorDropdown from '@gladoffice/ui/svelte/ColorDropdown.svelte'
+  import type ColorDropdown from '@gladoffice/ui/svelte/ColorDropdown.svelte'
   import { ArrowLeftRight, RotateCcw } from '../vendor/lucide/icons'
   import Icon from '../Icon.svelte'
   import { hasFlyout, VIEW_GROUPS, type RailGroup } from '../tools/registry'
@@ -12,6 +12,15 @@
 
   /** the grouped tool rail and the colours (docs/spec/image-editor.md, Tool rail) */
   let { ed }: { ed: EditorState } = $props()
+
+  // the colour fields load after the first open (image-editor.md, Budgets); until then each
+  // swatch shows its colour
+  let ColorField: typeof ColorDropdown | null = $state.raw(null)
+  $effect(() => {
+    void import('@gladoffice/ui/svelte/ColorDropdown.svelte').then(
+      (module) => (ColorField = module.default),
+    )
+  })
 
   /** Hand and Zoom are in the status bar's zoom group (Tool rail) */
   const groups = $derived(ed.rail.filter((g) => !VIEW_GROUPS.includes(g.group.id)))
@@ -64,27 +73,39 @@
     >
   {/each}
   <div class="pe-colors">
-    <span class="pe-swatch pe-swatch-bg" title={ed.t('backgroundColor')}>
-      <ColorDropdown
-        label={ed.t('backgroundColor')}
-        value={ed.colors.background}
-        onPick={(hex) => {
-          if (hex) ed.colors.background = hex
-        }}
-        command="image.colors.background"
-        data-pe-background=""
-      />
+    <span
+      class="pe-swatch pe-swatch-bg"
+      title={ed.t('backgroundColor')}
+      style:background={ColorField ? undefined : ed.colors.background}
+    >
+      {#if ColorField}
+        <ColorField
+          label={ed.t('backgroundColor')}
+          value={ed.colors.background}
+          onPick={(hex) => {
+            if (hex) ed.colors.background = hex
+          }}
+          command="image.colors.background"
+          data-pe-background=""
+        />
+      {/if}
     </span>
-    <span class="pe-swatch pe-swatch-fg" title={ed.t('foreground')}>
-      <ColorDropdown
-        label={ed.t('foreground')}
-        value={ed.colors.foreground}
-        onPick={(hex) => {
-          if (hex) ed.colors.foreground = hex
-        }}
-        command="image.colors.foreground"
-        data-pe-foreground=""
-      />
+    <span
+      class="pe-swatch pe-swatch-fg"
+      title={ed.t('foreground')}
+      style:background={ColorField ? undefined : ed.colors.foreground}
+    >
+      {#if ColorField}
+        <ColorField
+          label={ed.t('foreground')}
+          value={ed.colors.foreground}
+          onPick={(hex) => {
+            if (hex) ed.colors.foreground = hex
+          }}
+          command="image.colors.foreground"
+          data-pe-foreground=""
+        />
+      {/if}
     </span>
     <button
       type="button"
