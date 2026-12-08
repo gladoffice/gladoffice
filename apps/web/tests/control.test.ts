@@ -329,7 +329,7 @@ describe('workspace control', () => {
       expect(Object.keys(saving.inputSchema.properties as object)).not.toContain('deliver')
     }
     const open = docked.find((tool) => tool.name === 'file_open')!
-    expect(Object.keys(open.inputSchema.properties as object)).toEqual(['recentId'])
+    expect(Object.keys(open.inputSchema.properties as object)).toEqual(['recentId', 'editor'])
     expect(await dock.call('file_open', { name: 'a.txt', bytesBase64: 'QQ==' })).toMatchObject({
       ok: false,
       code: 'forbidden',
@@ -444,7 +444,9 @@ describe('workspace control', () => {
       tabId: 'opened',
       title: 'Report.docx',
     })
-    expect(host.open).toHaveBeenCalledWith('r1', false)
+    expect(host.open).toHaveBeenCalledWith('r1', false, undefined)
+    await dock.call('file_open', { recentId: 'r1', editor: 'code' })
+    expect(host.open).toHaveBeenLastCalledWith('r1', false, 'code')
     expect(await dock.call('file_open', { recentId: 'gone' })).toMatchObject({
       ok: false,
       code: 'stale',
@@ -716,6 +718,7 @@ describe('workspace control', () => {
     expect(host.openBytes).toHaveBeenLastCalledWith(
       { name: 'Empty.txt', bytes: new Uint8Array() },
       false,
+      undefined,
     )
     const refused = [
       await bridge.call('file_open', {}),
@@ -1429,7 +1432,7 @@ describe('where is X (docs/spec/command-search.md, The assistant asks where)', (
     )
     // the dock's limits: no bridge-only properties
     const open = home.listTools().tools.find((tool) => tool.name === 'file_open')!
-    expect(Object.keys(open.inputSchema.properties as object)).toEqual(['recentId'])
+    expect(Object.keys(open.inputSchema.properties as object)).toEqual(['recentId', 'editor'])
     expect(await home.call('document_save', {})).toMatchObject({
       ok: false,
       code: 'forbidden',

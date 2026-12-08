@@ -495,26 +495,33 @@ describe('extended operations', () => {
         },
       ]),
     ).toThrow(/value2/)
+    // the schema refuses them, so `sheet apply`, which does not expand this op, does too
+    const dv = (validation: unknown) =>
+      workbookOperationSchema.parse({
+        op: 'set_data_validation',
+        sheetId: 's',
+        range: 'A1',
+        validation,
+      })
+    expect(() => dv({ kind: 'numberBetween', min: 10, max: 1 })).toThrow(/min/)
+    expect(() => dv({ kind: 'dateBetween', start: '2026-12-31', end: '2026-01-01' })).toThrow(
+      /start/,
+    )
+    expect(() => dv({ kind: 'dateBetween', start: '2026-02-31', end: '2026-03-01' })).toThrow(
+      /calendar/,
+    )
+    expect(() => dv({ kind: 'list', values: ['Smith, Jane', 'Lee'] })).toThrow(/comma/)
+    expect(() => dv({ kind: 'list', values: ['=B1'] })).toThrow(/start with =/)
+    expect(() => dv({ kind: 'date', operator: 'equal', value: '1899-12-31' })).toThrow()
+    expect(() => dv({ kind: 'number', operator: 'between', value: 1 })).toThrow(/value2/)
+    expect(() => dv({ kind: 'textLength', operator: 'notBetween', value: 9, value2: 2 })).toThrow(
+      /value ≤ value2/,
+    )
     expect(() =>
-      expandToPrimitiveOps([
-        {
-          op: 'set_data_validation',
-          sheetId: 's',
-          range: 'A1',
-          validation: { kind: 'numberBetween', min: 10, max: 1 },
-        },
-      ]),
-    ).toThrow(/min/)
-    expect(() =>
-      expandToPrimitiveOps([
-        {
-          op: 'set_data_validation',
-          sheetId: 's',
-          range: 'A1',
-          validation: { kind: 'dateBetween', start: '2026-12-31', end: '2026-01-01' },
-        },
-      ]),
-    ).toThrow(/start/)
+      dv({ kind: 'date', operator: 'equal', value: '2026-01-01', value2: '2026-02-01' }),
+    ).toThrow(/value2/)
+    expect(() => dv({ kind: 'date', operator: 'equal', value: '2026-02-31' })).toThrow(/calendar/)
+    expect(() => dv({ kind: 'any', errorStyle: 'stop', inputMessage: 'x' })).not.toThrow()
   })
 
   it('classifies new layout ops as content-compatible and sheet ops as structural', () => {

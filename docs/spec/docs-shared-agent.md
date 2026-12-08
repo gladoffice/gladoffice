@@ -123,12 +123,17 @@ repeatHeaderRows?}`, `splitTable {row}` and `setTableCellFormat`'s `textDirectio
   color and theme parts are written on save. `replacePicture` reads its `url` from a
   local path or a `data:` URL only (no web address: AGENTS.md, no third-party requests at
   runtime), rejects only itself when the file cannot be read, and writes
-  `replacedPictureAttrs`. A batch of only `findText` writes no file back. `crop_picture`
-  stays in the app: its raster crop needs a JPEG codec the command line has only through
-  a local Chrome. Acceptance (`packages/cli/tests/docx-headless-tools.test.ts`):
+  `replacedPictureAttrs`. A batch of only `findText` writes no file back. `cropPicture`
+  (2026-12-08) takes `crop_picture`'s fields and checks them with its `resolveCrop`,
+  cuts the same whole pixels (`cropBox`, `editor/image-actions.ts`), keeps a JPEG a
+  JPEG at quality 92 and writes the rest as PNG, as the canvas does; PNG and GIF are cut
+  in plain JavaScript, a JPEG through the local Chrome, Chromium or Edge `image apply`
+  also uses (without one, only that op is rejected). Acceptance
+  (`packages/cli/tests/docx-headless-tools.test.ts`):
   `findText lists matches and writes nothing back`,
   `insertBreak and setDesign write a page break, the page color and the theme`,
-  `replacePicture swaps the bytes of a picture and keeps its width`.
+  `replacePicture swaps the bytes of a picture and keeps its width`,
+  `cropPicture cuts the picture as the Crop dialog does and keeps its width`.
 - Paragraph format (setParagraphFormat, 2026-12-07): the Paragraph dialog and the
   direction buttons. `direction: ltr|rtl` flips each paragraph as Home › Left-to-Right /
   Right-to-Left does (`dirFlipAttrs`, `editor/direction.ts`: a left or right alignment

@@ -17,6 +17,47 @@
             "minLength": 1,
             "type": "string"
           },
+          "options": {
+            "properties": {
+              "bitrate": {
+                "type": "integer"
+              },
+              "bookmarks": {
+                "type": "boolean"
+              },
+              "fps": {
+                "type": "integer"
+              },
+              "quality": {
+                "maximum": 100,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "resolution": {
+                "type": "integer"
+              },
+              "scale": {
+                "maximum": 3,
+                "minimum": 1,
+                "type": "number"
+              },
+              "toc": {
+                "type": "boolean"
+              },
+              "videoQuality": {
+                "enum": [
+                  "medium",
+                  "high",
+                  "very-high"
+                ],
+                "type": "string"
+              },
+              "width": {
+                "type": "integer"
+              }
+            },
+            "type": "object"
+          },
           "tabId": {
             "maxLength": 256,
             "minLength": 1,
@@ -190,6 +231,11 @@
           },
           "bytesBase64": {
             "maxLength": 89478488,
+            "type": "string"
+          },
+          "editor": {
+            "maxLength": 256,
+            "minLength": 1,
             "type": "string"
           },
           "name": {

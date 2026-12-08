@@ -54,7 +54,7 @@ function liveTool(tool: ToolInfo): { description: string; inputSchema: Schema } 
       without('name', 'bytesBase64')
       properties.path = PATH
       description =
-        'Open a file in a new tab and wait until its editor has started: path (read here) or recentId from recent_list.'
+        'Open a file in a new tab and wait until its editor has started: path (read here) or recentId from recent_list; editor picks another of its Open with choices.'
       break
     case 'document_save':
     case 'document_save_as':
@@ -70,7 +70,7 @@ function liveTool(tool: ToolInfo): { description: string; inputSchema: Schema } 
       without('deliver')
       properties.path = { ...PATH, description: 'Where to write the export (with format).' }
       description =
-        'Export or convert the tab without changing it: without format, lists the formats; with format, writes the file to path.'
+        "Export or convert the tab without changing it: without format, lists the formats; with format, writes the file to path, with the export dialog's options."
       break
   }
   return {
@@ -251,6 +251,7 @@ export function registerLiveTools(server: McpServer, ctx: PathContext): void {
                 {
                   path: args.path,
                   ...(typeof args.activate === 'boolean' ? { activate: args.activate } : {}),
+                  ...stringArgs(args, ['editor']),
                 },
                 ctx,
                 signal,
@@ -273,7 +274,15 @@ export function registerLiveTools(server: McpServer, ctx: PathContext): void {
           )
         case 'document_export':
           return text(
-            await exportToPath(live, stringArgs(args, ['tabId', 'format', 'path']), ctx, signal),
+            await exportToPath(
+              live,
+              {
+                ...stringArgs(args, ['tabId', 'format', 'path']),
+                ...(args.options !== undefined ? { options: args.options as JsonObject } : {}),
+              },
+              ctx,
+              signal,
+            ),
           )
       }
       const reply = await live.call(tool, args, signal)

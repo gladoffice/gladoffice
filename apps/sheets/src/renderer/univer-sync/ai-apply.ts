@@ -11,6 +11,7 @@ import { isSheetRemoved, recordHyperlinkEdit } from '../edit-journal'
 import { t } from '../i18n/locale'
 import type { LazyWorkbookState, UniverWorksheet, UniverRuntime } from '../univer-state'
 import { cfScaleRule } from '@gladoffice/sheets-core/cf-scale-rules'
+import { dvRuleModel } from '@gladoffice/sheets-core/data-validation'
 import type { CfHighlightBuilder } from './conditional-format'
 import { setRangeStyleKey } from './load'
 
@@ -192,19 +193,9 @@ export function applyAiDataValidation(
     range.setDataValidation(null)
     return
   }
-  const rule = op.validation
-  const builder = runtime.univerAPI.newDataValidation()
-  const built =
-    rule.kind === 'list'
-      ? builder.requireValueInList([...rule.values], false, true)
-      : rule.kind === 'listRef'
-        ? builder.requireValueInRange(worksheet.getRange(rule.range), false, true)
-        : rule.kind === 'numberBetween'
-          ? builder.requireNumberBetween(rule.min, rule.max)
-          : rule.kind === 'dateBetween'
-            ? builder.requireDateBetween(new Date(rule.start), new Date(rule.end))
-            : rule.kind === 'checkbox'
-              ? builder.requireCheckbox()
-              : builder.requireFormulaSatisfied(rule.formula)
-  range.setDataValidation(built.build())
+  // the CLI's model (sheets-core), so both write one file: a list as the file's comma list
+  // and a sheet-local reference, as a file's rules are installed (data-validation.ts);
+  // setOptions assigns every field of the rule, the criteria too
+  const builder = runtime.univerAPI.newDataValidation().setOptions(dvRuleModel(op.validation))
+  range.setDataValidation(builder.build())
 }

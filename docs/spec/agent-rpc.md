@@ -294,12 +294,12 @@ createWorkspaceControl(host, { caller: 'dock', tabId } | { caller: 'bridge' })
 | `music_library_search`     | read   | `{ query?, style?, mood?, use?, instrument?, place?, tempo?, length?, loop?, limit? }` | `{ total, pieces: [{ id, name, description, style, styleName, places, moods, uses, instruments, loop, bpm, seconds, key, meter, author }] }` ([music-library.md](music-library.md))                                                                                                                 |
 | `music_library_open`       | edit   | `{ id, activate? }`                                                                    | `{ tabId, kind, title }` once the editor has started: a copy of the piece in a new music tab                                                                                                                                                                                                        |
 | `document_new`             | edit   | `{ kind, template?, width?, height?, name?, activate? }`                               | `{ tabId, kind, title }` once the editor has started                                                                                                                                                                                                                                                |
-| `file_open`                | edit   | `{ recentId \| name, bytesBase64, path?; activate? }`                                  | `{ tabId, kind, title }` once the editor has started                                                                                                                                                                                                                                                |
+| `file_open`                | edit   | `{ recentId \| name, bytesBase64, path?; activate?, editor? }`                         | `{ tabId, kind, title }` once the editor has started                                                                                                                                                                                                                                                |
 | `document_version_history` | edit   | `{ tabId?, versionId? }`                                                               | Lists this file's saved versions newest first. With a listed id, Restore returns `{ restored: true, tabId }` for the reopened unsaved tab, or `{ restored: false }` on cancellation.                                                                                                                |
 | `document_save`            | edit   | `{ tabId?, deliver? }`                                                                 | `{ saved: true, name, method? }` or `{ saved: false }`; `deliver: "bytes"` returns `{ file, notices, revision }`                                                                                                                                                                                    |
 | `document_save_as`         | edit   | `{ tabId?, format?, deliver? }`                                                        | as `document_save`; `deliver: "bytes"` returns `{ file, notices, revision? }` (`revision` only in the tab's own format)                                                                                                                                                                             |
 | `document_mark_saved`      | edit   | `{ tabId, name, revision, path? }`                                                     | `{ saved: true, name, dirty }` (bridge only)                                                                                                                                                                                                                                                        |
-| `document_export`          | edit   | `{ tabId?, format?, deliver? }`                                                        | without `format`: `{ formats: [{ id, via }] }`; else `{ exported: true, name }`, `{ exported: false }` or `{ file }`                                                                                                                                                                                |
+| `document_export`          | edit   | `{ tabId?, format?, options?, deliver? }`                                              | without `format`: `{ formats: [{ id, via }] }`; else `{ exported: true, name }`, `{ exported: false }` or `{ file }`                                                                                                                                                                                |
 | `undo`, `redo`             | edit   | `{ tabId? }`                                                                           | `{ changed }`: false when there was nothing to undo or redo                                                                                                                                                                                                                                         |
 | `navigate`                 | read   | `{ tabId?, page? \| slide? \| cell? \| line? \| block? }`                              | `{ moved }`                                                                                                                                                                                                                                                                                         |
 | `tab_inspect`              | read   | `{ tabId, selectionId? }`                                                              | the tab's `AgentContext`                                                                                                                                                                                                                                                                            |
@@ -337,7 +337,15 @@ createWorkspaceControl(host, { caller: 'dock', tabId } | { caller: 'bridge' })
   (bridge only): the tab keeps it only to answer `open_check`, never to read or write
   the file ([agent-connector.md](agent-connector.md#open-files)); a later wave may let
   the desktop app open `{ path }` itself. Both wait until the editor has started (or failed, `stale` with its
-  message).
+  message). `editor` is File › Open with (headless parity H5, 2026-12-08): one of the
+  file's Open with choices (`editorChoiceFor`, file-kind.ts, such as `docs` for a `.md`
+  file or `audio` for a video), opened as `openFile`'s chosen kind, without changing the
+  editor the format remembers; another editor, or a file with no choice, is `invalid`, and
+  so is a recent file already open in another editor (its tab's File › Open with
+  switches it).
+  The CLI's `live open --editor` and MCP `live_file_open` pass it. Acceptance
+  (`apps/web/tests/control-host.test.ts`): `the shell control opens a file with another
+editor of its Open with choices`.
 - **Saving** runs `saveTab`, the same flow as the Save button: a file with a known
   location is written back, a new or Save As target opens the save picker (a download
   where the browser has none), and `format` is a Save As format id (the tab's
@@ -389,7 +397,19 @@ its caller ended is ended at once, so the tab is not left busy`, control.test.ts
   file goes through the shell's export path (picker or download, with the same prompt)
   or, for a bridge, `deliver: "bytes"`. A sound file written with Info (Audio, Music) adds `infoDropped`: the fields
   its format could not hold, left out (docs/format/gladaudio.md, One save rule); a
-  `document_save_as` delivery carries it too.
+  `document_save_as` delivery carries it too. `options` are the export dialog's choices
+  (headless parity H3 and A1, 2026-12-08): the `ExportSettings` Batch convert already
+  hands an editor's `exportAs` (`@gladoffice/platform/export-settings`; video resolution,
+  frame rate and quality, GIF width and frame rate, page image quality and scale, EPUB
+  contents, PDF bookmarks) and a sound's MP3 or Ogg Opus `bitrate`, which Audio takes
+  when the format offers that rate, else the last one chosen. The editor takes those its
+  format has; a conversion (`via: "convert"`) takes none and refuses them (`invalid`).
+  The CLI's `live export --options` and MCP `live_document_export` pass them; headless,
+  `convert` and `audio render` have flags for most of them (an MP3's bitrate, not Ogg
+  Opus, which Node cannot encode: headless-parity `convert:audio:ogg`). Acceptance:
+  `apps/web/tests/control-host.test.ts`: `the shell control exports through the editor's
+own export with progress, as a file or bytes`; `apps/audio/tests/editor.test.ts`:
+  `Save As MP3 takes the given bitrate`.
 - **No editor dialog on an AI save** (owner decision, 2026-11-14, #20): `document_save`,
   `document_save_as` and `document_export` (and their `deliver: "bytes"` forms) tell the
   editor the save is an AI's (`EditorSaveOptions.agent`, carried by the shell's

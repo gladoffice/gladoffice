@@ -1831,7 +1831,8 @@
       "defined": "apps/web/src/protocol.ts",
       "tests": [
         "e2e/web/file-new-open.spec.ts › File Open with switches a Markdown tab to Docs",
-        "apps/web/tests/editor-runtime-file-menu.test.ts › New, New from template and Open with reach the shell from an editor frame"
+        "apps/web/tests/editor-runtime-file-menu.test.ts › New, New from template and Open with reach the shell from an editor frame",
+        "apps/web/tests/control-host.test.ts › the shell control opens a file with another editor of its Open with choices"
       ],
       "status": "covered",
       "manual": true

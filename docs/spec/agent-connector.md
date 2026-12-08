@@ -417,6 +417,8 @@ valid_range?, available?, supported?, needs?, run_in? }` (`field` with `unknown_
   - `links only the files the request wrote, never an input or a planned path`
   - `hands back no file a dry run only planned, even when one exists at that path`
   - `hands back every page picture of a batch conversion`
+  - `hands back every file an audio project unpack writes` (`audio_unpack` lists the
+    folder's files it wrote in `detail.files`, 2026-12-08)
 - **New outputs.** Every write goes through `writeOutput` in `fs.ts`. An output that did
   not exist when the command resolved it (an `--out`, a new file at the input's path, a file
   beside it, a video's WebM fallback, an `.srt`) is created only if it still does not exist

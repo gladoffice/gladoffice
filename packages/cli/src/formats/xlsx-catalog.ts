@@ -116,7 +116,7 @@ const NOTES: Record<string, string> = {
   clearConditionalFormats:
     'removes every rule of the sheet; later addConditionalFormat ops in the batch rebuild from scratch. With range: deletes every rule touching it, each with all its ranges',
   setDataValidation:
-    'adds to the rules the sheet already has; on a range that has one it replaces it, null removes it',
+    "adds to the rules the sheet already has; on a range that has one it replaces it, null removes it; number, date and textLength take an operator, value2 only and always with between / notBetween; every kind takes ignoreBlank, inputTitle, inputMessage, errorStyle, errorTitle and errorMessage (the dialog's Input Message and Error Alert)",
   setFreeze: '0/0 unfreezes',
   setTabColor: 'null removes the color',
   protectWorkbook: 'locks the sheet structure; no password',

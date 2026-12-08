@@ -379,10 +379,12 @@
     "live": {
       "options": {
         "app": "value",
+        "editor": "value",
         "format": "value",
+        "options": "value",
         "page-id": "value"
       },
-      "usage": "live status | live tools | live tabs | live open <path> | live save <tab> <path> [--format f] | live export <tab> <format> <path> | live inspect <tab> | live run <tab> <tool> <json> | live call <tool> [json] [--app <kind|pid>] [--page-id <id>]"
+      "usage": "live status | live tools | live tabs | live open <path> [--editor kind] | live save <tab> <path> [--format f] | live export <tab> <format> <path> [--options json] | live inspect <tab> | live run <tab> <tool> <json> | live call <tool> [json] [--app <kind|pid>] [--page-id <id>]"
     },
     "mcp": {
       "options": {
@@ -10902,6 +10904,32 @@
           "target": {}
         },
         "group": "block"
+      },
+      "cropPicture": {
+        "fields": {
+          "blockIndex": {
+            "minimum": 0,
+            "required": true,
+            "type": "integer"
+          },
+          "bottom": {
+            "type": "number",
+            "unit": "fraction"
+          },
+          "left": {
+            "type": "number",
+            "unit": "fraction"
+          },
+          "right": {
+            "type": "number",
+            "unit": "fraction"
+          },
+          "top": {
+            "type": "number",
+            "unit": "fraction"
+          }
+        },
+        "group": "content"
       },
       "defineList": {
         "fields": {
@@ -22956,10 +22984,36 @@
                 "anyOf": [
                   {
                     "properties": {
+                      "errorMessage": {
+                        "type": "string"
+                      },
+                      "errorStyle": {
+                        "enum": [
+                          "stop",
+                          "warning",
+                          "information"
+                        ],
+                        "type": "string"
+                      },
+                      "errorTitle": {
+                        "type": "string"
+                      },
+                      "ignoreBlank": {
+                        "type": "boolean"
+                      },
+                      "inputMessage": {
+                        "type": "string"
+                      },
+                      "inputTitle": {
+                        "type": "string"
+                      },
                       "kind": {
                         "const": "list",
                         "required": true,
                         "type": "string"
+                      },
+                      "showDropdown": {
+                        "type": "boolean"
                       },
                       "values": {
                         "items": {
@@ -22975,6 +23029,29 @@
                   },
                   {
                     "properties": {
+                      "errorMessage": {
+                        "type": "string"
+                      },
+                      "errorStyle": {
+                        "enum": [
+                          "stop",
+                          "warning",
+                          "information"
+                        ],
+                        "type": "string"
+                      },
+                      "errorTitle": {
+                        "type": "string"
+                      },
+                      "ignoreBlank": {
+                        "type": "boolean"
+                      },
+                      "inputMessage": {
+                        "type": "string"
+                      },
+                      "inputTitle": {
+                        "type": "string"
+                      },
                       "kind": {
                         "const": "listRef",
                         "required": true,
@@ -22983,12 +23060,38 @@
                       "range": {
                         "required": true,
                         "type": "string"
+                      },
+                      "showDropdown": {
+                        "type": "boolean"
                       }
                     },
                     "type": "object"
                   },
                   {
                     "properties": {
+                      "errorMessage": {
+                        "type": "string"
+                      },
+                      "errorStyle": {
+                        "enum": [
+                          "stop",
+                          "warning",
+                          "information"
+                        ],
+                        "type": "string"
+                      },
+                      "errorTitle": {
+                        "type": "string"
+                      },
+                      "ignoreBlank": {
+                        "type": "boolean"
+                      },
+                      "inputMessage": {
+                        "type": "string"
+                      },
+                      "inputTitle": {
+                        "type": "string"
+                      },
                       "kind": {
                         "const": "numberBetween",
                         "required": true,
@@ -23011,6 +23114,29 @@
                         "required": true,
                         "type": "string"
                       },
+                      "errorMessage": {
+                        "type": "string"
+                      },
+                      "errorStyle": {
+                        "enum": [
+                          "stop",
+                          "warning",
+                          "information"
+                        ],
+                        "type": "string"
+                      },
+                      "errorTitle": {
+                        "type": "string"
+                      },
+                      "ignoreBlank": {
+                        "type": "boolean"
+                      },
+                      "inputMessage": {
+                        "type": "string"
+                      },
+                      "inputTitle": {
+                        "type": "string"
+                      },
                       "kind": {
                         "const": "dateBetween",
                         "required": true,
@@ -23025,6 +23151,198 @@
                   },
                   {
                     "properties": {
+                      "errorMessage": {
+                        "type": "string"
+                      },
+                      "errorStyle": {
+                        "enum": [
+                          "stop",
+                          "warning",
+                          "information"
+                        ],
+                        "type": "string"
+                      },
+                      "errorTitle": {
+                        "type": "string"
+                      },
+                      "ignoreBlank": {
+                        "type": "boolean"
+                      },
+                      "inputMessage": {
+                        "type": "string"
+                      },
+                      "inputTitle": {
+                        "type": "string"
+                      },
+                      "integer": {
+                        "type": "boolean"
+                      },
+                      "kind": {
+                        "const": "number",
+                        "required": true,
+                        "type": "string"
+                      },
+                      "operator": {
+                        "enum": [
+                          "greaterThan",
+                          "greaterThanOrEqual",
+                          "lessThan",
+                          "lessThanOrEqual",
+                          "equal",
+                          "notEqual",
+                          "between",
+                          "notBetween"
+                        ],
+                        "required": true,
+                        "type": "string"
+                      },
+                      "value": {
+                        "required": true,
+                        "type": "number"
+                      },
+                      "value2": {
+                        "type": "number"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "errorMessage": {
+                        "type": "string"
+                      },
+                      "errorStyle": {
+                        "enum": [
+                          "stop",
+                          "warning",
+                          "information"
+                        ],
+                        "type": "string"
+                      },
+                      "errorTitle": {
+                        "type": "string"
+                      },
+                      "ignoreBlank": {
+                        "type": "boolean"
+                      },
+                      "inputMessage": {
+                        "type": "string"
+                      },
+                      "inputTitle": {
+                        "type": "string"
+                      },
+                      "kind": {
+                        "const": "date",
+                        "required": true,
+                        "type": "string"
+                      },
+                      "operator": {
+                        "enum": [
+                          "greaterThan",
+                          "greaterThanOrEqual",
+                          "lessThan",
+                          "lessThanOrEqual",
+                          "equal",
+                          "notEqual",
+                          "between",
+                          "notBetween"
+                        ],
+                        "required": true,
+                        "type": "string"
+                      },
+                      "value": {
+                        "required": true,
+                        "type": "string"
+                      },
+                      "value2": {
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "errorMessage": {
+                        "type": "string"
+                      },
+                      "errorStyle": {
+                        "enum": [
+                          "stop",
+                          "warning",
+                          "information"
+                        ],
+                        "type": "string"
+                      },
+                      "errorTitle": {
+                        "type": "string"
+                      },
+                      "ignoreBlank": {
+                        "type": "boolean"
+                      },
+                      "inputMessage": {
+                        "type": "string"
+                      },
+                      "inputTitle": {
+                        "type": "string"
+                      },
+                      "kind": {
+                        "const": "textLength",
+                        "required": true,
+                        "type": "string"
+                      },
+                      "operator": {
+                        "enum": [
+                          "greaterThan",
+                          "greaterThanOrEqual",
+                          "lessThan",
+                          "lessThanOrEqual",
+                          "equal",
+                          "notEqual",
+                          "between",
+                          "notBetween"
+                        ],
+                        "required": true,
+                        "type": "string"
+                      },
+                      "value": {
+                        "maximum": 9007199254740991,
+                        "minimum": 0,
+                        "required": true,
+                        "type": "integer"
+                      },
+                      "value2": {
+                        "maximum": 9007199254740991,
+                        "minimum": 0,
+                        "type": "integer"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "errorMessage": {
+                        "type": "string"
+                      },
+                      "errorStyle": {
+                        "enum": [
+                          "stop",
+                          "warning",
+                          "information"
+                        ],
+                        "type": "string"
+                      },
+                      "errorTitle": {
+                        "type": "string"
+                      },
+                      "ignoreBlank": {
+                        "type": "boolean"
+                      },
+                      "inputMessage": {
+                        "type": "string"
+                      },
+                      "inputTitle": {
+                        "type": "string"
+                      },
                       "kind": {
                         "const": "checkbox",
                         "required": true,
@@ -23035,12 +23353,68 @@
                   },
                   {
                     "properties": {
+                      "errorMessage": {
+                        "type": "string"
+                      },
+                      "errorStyle": {
+                        "enum": [
+                          "stop",
+                          "warning",
+                          "information"
+                        ],
+                        "type": "string"
+                      },
+                      "errorTitle": {
+                        "type": "string"
+                      },
                       "formula": {
                         "required": true,
                         "type": "string"
                       },
+                      "ignoreBlank": {
+                        "type": "boolean"
+                      },
+                      "inputMessage": {
+                        "type": "string"
+                      },
+                      "inputTitle": {
+                        "type": "string"
+                      },
                       "kind": {
                         "const": "formula",
+                        "required": true,
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "errorMessage": {
+                        "type": "string"
+                      },
+                      "errorStyle": {
+                        "enum": [
+                          "stop",
+                          "warning",
+                          "information"
+                        ],
+                        "type": "string"
+                      },
+                      "errorTitle": {
+                        "type": "string"
+                      },
+                      "ignoreBlank": {
+                        "type": "boolean"
+                      },
+                      "inputMessage": {
+                        "type": "string"
+                      },
+                      "inputTitle": {
+                        "type": "string"
+                      },
+                      "kind": {
+                        "const": "any",
                         "required": true,
                         "type": "string"
                       }

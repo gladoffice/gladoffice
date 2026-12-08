@@ -68,6 +68,7 @@ export const FAKE_TOOLS: ToolInfo[] = [
       name: str,
       bytesBase64: str,
       activate: { type: 'boolean' },
+      editor: str,
     }),
   },
   {
@@ -101,6 +102,7 @@ export const FAKE_TOOLS: ToolInfo[] = [
     inputSchema: object({
       tabId: str,
       format: str,
+      options: { type: 'object' },
       deliver: { type: 'string', enum: ['picker', 'bytes'] },
     }),
   },

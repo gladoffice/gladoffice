@@ -163,8 +163,11 @@ export async function applyDocOps(
       const r = await insertImage(doc, op, opts, tool === 'insert_picture')
       if (r.error) rejected(r.error)
       else results.push({ index, op: name, output: r.output! })
-    } else if (tool === 'replace_picture') {
-      const r = await replacePicture(doc, op, opts)
+    } else if (tool === 'replace_picture' || tool === 'crop_picture') {
+      const r =
+        tool === 'replace_picture'
+          ? await replacePicture(doc, op, opts)
+          : await (await import('./docx-crop')).cropPicture(doc, op, opts)
       if (r.error) rejected(r.error)
       else results.push({ index, op: name, output: r.output! })
     } else if (name === DOC_INFO_OP) {

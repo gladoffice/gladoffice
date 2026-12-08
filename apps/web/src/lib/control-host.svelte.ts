@@ -15,7 +15,7 @@ import {
   type WorkspaceControlHost,
 } from '../control'
 import { newDocumentTitle } from '../doc-name'
-import { homeCategories, isViewer } from '../file-kind'
+import { editorChoiceFor, homeCategories, isViewer } from '../file-kind'
 import { hiddenCategory, shownLibrary } from '../template-counts'
 import { routeFile } from '../route-file'
 import { libraryPieceFile } from './music-library.svelte'
@@ -44,6 +44,16 @@ import {
 /** How long a new tab's editor may take to start, or to announce its agent surface. */
 const START_LIMIT_MS = 60_000
 const POLL_MS = 100
+
+/** File › Open with as `file_open`'s editor: one of the file's choices (file-kind.ts). */
+function openWith(name: string, editor: string | undefined): EditorKind | undefined {
+  if (editor === undefined) return undefined
+  const editors = editorChoiceFor(name)?.editors
+  if (!editors) throw new ControlError('invalid', `${name} has no Open with choice.`)
+  if (!editors.includes(editor as EditorKind))
+    throw new ControlError('invalid', `${name} opens with ${editors.join(' or ')}.`)
+  return editor as EditorKind
+}
 
 function tabOf(tabId: string): Tab {
   const tab = findTab(tabId)
@@ -156,10 +166,19 @@ function createWorkspaceControlHost(): WorkspaceControlHost {
         blank = { ...blank, width, height, name: t(`untitled_${category.id}`) }
       return named(createTab(category.kind, undefined, undefined, activate, undefined, blank))
     },
-    async open(recentId, show) {
+    async open(recentId, show, editor) {
       const file = await platform.files.get(recentId)
       if (!file) return undefined
-      const tab = await openFile(file, { background: !show })
+      const kind = openWith(file.name, editor)
+      // the file's tab is reused whatever the kind; switching it reopens the tab, which the
+      // user does from its File menu
+      const open = kind && workspace.tabs.find((tab) => !tab.closed && tab.file?.id === file.id)
+      if (open && open.kind !== kind)
+        throw new ControlError(
+          'invalid',
+          `${file.name} is open in ${open.kind}; its tab's File › Open with switches it.`,
+        )
+      const tab = await openFile(file, { background: !show, ...(kind ? { kind } : {}) })
       if (!tab) throw new ControlError('invalid', 'This file could not be opened.')
       void refreshRecent()
       return tab.id
@@ -329,14 +348,15 @@ function createWorkspaceControlHost(): WorkspaceControlHost {
       else await mark()
       return { dirty: tab.dirty }
     },
-    async openBytes({ name, bytes, path }, show) {
+    async openBytes({ name, bytes, path }, show, editor) {
       const mimeType = mimeTypeForName(name)
       // an outside agent gets no hex dump: only a file an editor or viewer reads
       const kind = (await routeFile({ name, mimeType, bytes }))?.kind
       if (!kind || kind === 'hex')
         throw new ControlError('unsupported', 'GladOffice cannot open this type of file.')
+      const chosen = openWith(name, editor)
       const file = await platform.files.fromFile(new File([bytes], name, { type: mimeType }))
-      const tab = await openFile(file, { background: !show })
+      const tab = await openFile(file, { background: !show, ...(chosen ? { kind: chosen } : {}) })
       if (!tab) throw new ControlError('invalid', 'This file could not be opened.')
       // bytes carry no identity: the tab is new, and its first outside save replaces this copy
       if (tab.file?.id === file.id) {
