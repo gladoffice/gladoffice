@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { applyPdfOps, type PdfApplyEnv } from '@/headless/apply';
 import { ANNOT, readAnnotations } from '@/engine/pdfium/annots';
+import { listBookmarks } from '@/app/ai/read-lists';
 import { readBookmarks } from '@/engine/pdfium/bookmarks';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { readMetadata, writeMetadata } from '@/engine/pdfium/metadata';
@@ -167,6 +168,29 @@ describe('headless PDF file ops', () => {
     ).toMatchObject({ ok: false, failure: { error: expect.stringMatching(/nested/) } });
   });
 
+  it('a bookmark read, edited and set again keeps the vertical positions of the others', async () => {
+    const result = await apply(await numberedPages(1), [
+      {
+        op: 'pdf_bookmarks_set',
+        items: [
+          { title: 'Top', level: 1, page: 1, y: 700 },
+          { title: 'Lower', level: 1, page: 1, y: 300.5 },
+        ],
+      },
+    ]);
+    const items = await reopen(result.bytes!, listBookmarks);
+    expect(items).toEqual([
+      { title: 'Top', level: 1, page: 1, y: 700 },
+      { title: 'Lower', level: 1, page: 1, y: 300.5 },
+    ]);
+    items[0]!.title = 'Renamed';
+    const edited = await apply(result.bytes!, [{ op: 'pdf_bookmarks_set', items }]);
+    expect(await reopen(edited.bytes!, listBookmarks)).toEqual([
+      { title: 'Renamed', level: 1, page: 1, y: 700 },
+      { title: 'Lower', level: 1, page: 1, y: 300.5 },
+    ]);
+  });
+
   it('pdf apply replaces pages with pages of another PDF file', async () => {
     const other = await numberedPages(3);
     const pageTexts = (doc: PdfDocument) =>
@@ -209,5 +233,17 @@ describe('headless PDF file ops', () => {
     const kept = await apply(plain, [{ op: 'pdf_compress', quality: 'high' }]);
     expect(kept.bytes).toBeNull();
     expect(kept.warnings).toMatchObject([{ code: 'not_smaller' }]);
+
+    // several incremental saves: the rewrite alone is smaller than the file as stored
+    let saved = plain;
+    for (let i = 0; i < 4; i++) {
+      const doc = await PdfDocument.open(saved);
+      writeMetadata(doc, { title: `Draft ${i} `.repeat(200) });
+      saved = doc.save({ incremental: true });
+      doc.dispose();
+    }
+    const shrunk = await apply(saved, [{ op: 'pdf_compress', quality: 'high' }]);
+    expect(shrunk.bytes!.length).toBeLessThan(saved.length);
+    expect(shrunk.warnings).toEqual([]);
   });
 });

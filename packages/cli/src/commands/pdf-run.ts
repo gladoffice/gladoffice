@@ -255,6 +255,7 @@ async function apply(
       } catch (err) {
         throw pdfLoadCliError(engineLoadError(err), password)
       }
+      if (!r.ok && pictures.missing) throw pictures.missing
       return r.ok ? { ok: r } : { failure: r.failure }
     },
     (f) =>
@@ -324,7 +325,15 @@ function newPdfPath(file: string, ctx: CommandContext): string {
  */
 function pdfPictures(ctx: CommandContext) {
   let browser: PictureBrowser | undefined
-  return {
+  // the engine turns a thrown error into op_rejected; a missing browser must stay `unavailable`
+  const codec = <T>(work: (b: PictureBrowser) => Promise<T>) =>
+    work((browser ??= pictureBrowser(ctx.env))).catch((err: unknown) => {
+      if (err instanceof CliError && err.reason === 'unavailable') pictures.missing = err
+      throw err
+    })
+  const pictures = {
+    /** the local browser was missing: the batch's answer */
+    missing: undefined as CliError | undefined,
     async read(other: string) {
       const abs = resolveInput(other, ctx)
       const kind = extension(abs)
@@ -335,8 +344,7 @@ function pdfPictures(ctx: CommandContext) {
         const png = PNG.sync.read(Buffer.from(bytes))
         return { rgba: new Uint8Array(png.data), width: png.width, height: png.height }
       }
-      browser ??= pictureBrowser(ctx.env)
-      const pixels = await browser.decode(bytes, basename(abs))
+      const pixels = await codec((b) => b.decode(bytes, basename(abs)))
       return {
         rgba: new Uint8Array(pixels.data.buffer, pixels.data.byteOffset, pixels.data.length),
         width: pixels.width,
@@ -347,12 +355,12 @@ function pdfPictures(ctx: CommandContext) {
     },
     /** pdf_compress's JPEG encoder, as the app's canvas encodes */
     async encodeJpeg(rgba: Uint8Array, width: number, height: number, quality: number) {
-      browser ??= pictureBrowser(ctx.env)
       const data = new Uint8ClampedArray(rgba.buffer, rgba.byteOffset, rgba.length)
-      return browser.encode({ data, width, height }, 'image/jpeg', quality)
+      return codec((b) => b.encode({ data, width, height }, 'image/jpeg', quality))
     },
     close: async () => browser?.close(),
   }
+  return pictures
 }
 
 function parseSpan(spec: string, count: number, usage: string): [number, number] {

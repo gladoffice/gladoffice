@@ -217,7 +217,7 @@ export function pdfHeadlessOps(): readonly PdfHeadlessOp[] {
     {
       tool: withPdfFile(
         PDF_PAGES_REPLACE_TOOL,
-        'Replace pages of this PDF with pages of another PDF file, like Replace pages. pages lists the one-based pages to replace; the new pages go where the first of them was. sourcePages picks one-based pages of the other PDF, in the given order; all pages when omitted.',
+        'Replace pages of this PDF with pages of another PDF file, like Replace pages. pages lists the one-based pages to replace; the new pages go where the lowest of them was. sourcePages picks one-based pages of the other PDF, in the given order; all pages when omitted.',
       ),
       needs: ['modify'],
       group: 'page-files',

@@ -158,7 +158,7 @@ is one tagged history entry like the tools above.
   attachment that does not open without a password is refused before anything
   changes. `pdf_pages_replace` is Replace pages (`pageActions.replace`, which the
   dialog calls too): the listed pages give way to all or `sourcePages` of an
-  attached PDF, placed where the first listed page was; the dock confirms it as it
+  attached PDF, placed where the lowest listed page was; the dock confirms it as it
   confirms deleting pages. `pdf_pages_extract` (listed pages, in order, into one PDF) and
   `pdf_pages_split` (every N pages or explicit ranges, at most 20 parts) read
   pages with the Extract command's reader and open each result as a new unsaved
@@ -229,7 +229,8 @@ is one tagged history entry like the tools above.
   same `decorationActions` functions, with the dialogs' defaults.
 
 - **Whole file** (`file-executor.ts`): `pdf_bookmarks_list` reads the outline
-  as a flat list (title, one-based level, page or web link);
+  as a flat list (title, one-based level, page and the destination's `y` when it has one,
+  or web link), so a list read, edited and set again keeps each position;
   `pdf_bookmarks_set` replaces the whole outline from such a list, as the
   Bookmarks panel does (`bookmarkActions.write`); a level may go at most one
   deeper than the previous item, and links are limited to http, https and
@@ -403,7 +404,7 @@ document's scripts.
   places: `page`, `imageIndex` as the image tools take it, `rect` in page points, `pixels`,
   `nested` inside a Form XObject; read by `readPageImages`, `engine/pdfium/page-images.ts`,
   the editor reader's walk without its text session, so no `editable`); for the document, `bookmarks`
-  (pdf_bookmarks_list: `title`, one-based `level`, `page` or `uri`), `attachments` (`name`,
+  (pdf_bookmarks_list: `title`, one-based `level`, `page` and `y`, or `uri`), `attachments` (`name`,
   `description`, `mimeType`, `size` in bytes), `decorations` (pdf_decorations_list: the saved
   watermark and header/footer groups) and `security` (`encrypted`, the `permissions` flags and
   `signatures`: each signature's `signer`, `issuer`, `signingTime`, `reason`, `intact`,
