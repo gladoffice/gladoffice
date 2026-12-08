@@ -15,15 +15,13 @@ import { alphaMask, bounds } from '../selection'
 import { dropSource } from '../shape/drop-source'
 import { changedShape, setShape, type ShapeState } from '../shape/layer'
 import { fitCanvas } from '../size/fit'
+import { ALIGNS, alignOffset, type Align } from '../align-offset'
 import {
-  ALIGNS,
-  alignOffset,
   boxQuad,
   contentBox,
   flipH,
   flipV,
   transformPixels,
-  type Align,
   type Box,
   type Quad,
 } from '../transform'

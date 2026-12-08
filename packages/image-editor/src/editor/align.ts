@@ -4,12 +4,13 @@
 // Photoshop aligns one layer. Each is one undo step (Move). Loaded with the Move tool's options.
 import type { PictureDoc } from '../doc'
 import { bounds } from '../selection'
-import { alignOffset, contentBox, type Align, type Box, type Quad } from '../transform'
+import { alignOffset, type Align } from '../align-offset'
+import { contentBox, type Box, type Quad } from '../transform'
 import { draw } from './canvas'
 import type { EditorState } from './state.svelte'
 import { commitTransform, renderTransform, startTransform } from './transform'
 
-export { ALIGNS, alignOffset } from '../transform'
+export { ALIGNS, alignOffset } from '../align-offset'
 
 /**
  * The active layer's bounds the Move tool outlines (Tools › Move, Layer bounds): its content
