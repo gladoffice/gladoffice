@@ -634,6 +634,9 @@ async function other(
       const layer = doc.layers[i]!
       // unlocked before the other changes, locked after them: one op may do both
       if (raw.locked === false) doc.setLayer(i, { locked: false })
+      // the document ignores these on a locked layer: say so rather than report them set
+      if ((raw.opacity !== undefined || raw.blend !== undefined) && doc.lockedLayer(layer))
+        throw fail(`layer #${i} is locked: unlock it first (locked: false)`, def)
       if (raw.visible !== undefined) doc.setLayer(i, { visible: raw.visible as boolean })
       if (raw.opacity !== undefined) {
         const percent = raw.opacity as number

@@ -313,7 +313,7 @@ async function apply(
     force: flagBool(args, 'force'),
     fresh: out !== undefined,
   })
-  // a batch that only sets the Info of a PNG rewrites its text chunks, never its pixels, so
+  // a batch that only sets the Info of a PNG (and reads colours) rewrites its text chunks, never its pixels, so
   // an animated PNG or a larger one than the editor opens keeps every other byte; a
   // conversion, a pixel op that applied or --colors encodes the picture
   const infoOnly =
@@ -321,7 +321,7 @@ async function apply(
     target === 'png' &&
     flags.colors === undefined &&
     ran.length > 0 &&
-    ran.every((op) => (op as { op?: unknown } | null)?.op === INFO_OP)
+    ran.every((op) => [INFO_OP, 'pickColor'].includes((op as { op?: string } | null)?.op ?? ''))
   await writeChecked(
     output,
     infoOnly

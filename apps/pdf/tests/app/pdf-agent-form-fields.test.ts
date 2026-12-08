@@ -114,6 +114,20 @@ it("PDF agent sets a field's colours and type flags as the field properties pane
   );
 });
 
+it('PDF agent never unmasks a filled password field', async () => {
+  agent = await withField();
+  const [field] = fields();
+  const identity = { page: 1, fieldIndex: field!.index, name: 'City' };
+  const [masked] = await send(agent, 'mask', [
+    call('pdf_field_update', { ...identity, password: true }),
+  ]);
+  expect(masked).toMatchObject({ ok: true });
+  const [unmasked] = await send(agent, 'unmask', [
+    call('pdf_field_update', { ...identity, password: false }),
+  ]);
+  expect(unmasked).toMatchObject({ ok: false, code: 'invalid' });
+});
+
 it('PDF agent edits, deletes, resets and flattens fields through the form commands', async () => {
   agent = await withField();
   const [field] = fields();

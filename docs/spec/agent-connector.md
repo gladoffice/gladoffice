@@ -433,12 +433,12 @@ valid_range?, available?, supported?, needs?, run_in? }` (`field` with `unknown_
   (exit 4) with `detail.needs`: `"browser"` (a local Chrome, Chromium or Edge),
   `"app"` (only the GladOffice app runs it), `"model"`, `"library:<templates|pictures|music|styles|models|svg-assets>"`,
   `"addon:<id>"` or `"feature:<id>"`; an optional `detail.install_hint`; and
-  `detail.run_in: "live_tab_execute"` when the open app can do it (sheets editor-only ops,
-  the image editor's frames, upscale and recognizeText, the PDF editor's `pdf_ocr` and
-  `pdf_image_cutout`; the live connection passes every tab tool through, with no list of its
-  own: `a bridge caller reaches the editors' OCR and cut-out ops, which the command line
-refuses`, apps/web/tests/control.test.ts). A rejected op carries `needs` and `run_in` on
-  its failure too. `unsupported` is kept for what is never possible here: a wrong file
+  `detail.run_in: "live_tab_execute"` when the open app can do it. An op of a batch that
+  only the app runs (sheets editor-only ops, the image editor's frames, upscale and
+  recognizeText, the PDF editor's `pdf_ocr` and `pdf_image_cutout`) is refused with `needs`
+  and `run_in` on its failure (`detail.failures[i]`); the live connection passes every tab
+  tool through, with no list of its own (`a bridge caller reaches the editors' OCR and
+cut-out ops, which the command line refuses`, apps/web/tests/control.test.ts). `unsupported` is kept for what is never possible here: a wrong file
   type, a route that does not exist, AVIF output.
 - **Checkers** (`docs/sheet/design/music/audio check`, `slides audit`, `slides check`)
   exit 0 with their findings and `detail.counts`; a script gates on `counts.error`, or

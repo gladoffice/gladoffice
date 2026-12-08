@@ -287,9 +287,12 @@ export async function layerToolOp(
     case 'selectFromLayer': {
       const [i, layer] = layerOf(doc, raw, h)
       const mask = alphaMask(layer.pixels)
-      doc.selection = bounds(mask, doc.width, doc.height) ? mask : null
+      // an empty selection would read as "no selection", and the next fill would cover the layer
+      if (!bounds(mask, doc.width, doc.height))
+        throw h.fail(`layer #${i} is empty: there is nothing to select`)
+      doc.selection = mask
       doc.selectionStep('loadSelection')
-      return doc.selection ? `selection from layer #${i}` : `layer #${i} is empty: no selection`
+      return `selection from layer #${i}`
     }
     case 'pickColor': {
       const [x, y] = (raw.point as number[]).map(Math.floor) as [number, number]

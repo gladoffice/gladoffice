@@ -17,6 +17,9 @@ export interface Bookmark {
 /** FPDFAction_GetType values. */
 export const PDFACTION_GOTO = 1;
 export const PDFACTION_URI = 3;
+/** FPDFDest_GetView values whose one parameter is the top. */
+const PDFDEST_VIEW_FITH = 3;
+const PDFDEST_VIEW_FITBH = 7;
 
 type Target = Pick<Bookmark, 'pageIndex' | 'y' | 'uri'>;
 
@@ -25,12 +28,23 @@ function readDest(doc: PdfDocument, dest: number): Target {
   const m = doc.m;
   const pageIndex = m.FPDFDest_GetDestPageIndex(doc.handle, dest);
   // hasX, hasY, hasZoom (FPDF_BOOL), then x, y, zoom (float)
-  const y = withAlloc(m, 24, (ptr) =>
+  const xyz = withAlloc(m, 24, (ptr) =>
     m.FPDFDest_GetLocationInPage(dest, ptr, ptr + 4, ptr + 8, ptr + 12, ptr + 16, ptr + 20) &&
     readI32(m, ptr + 4)
-      ? Math.round(readF32(m, ptr + 16) * 100) / 100
+      ? readF32(m, ptr + 16)
       : undefined,
   );
+  // GetLocationInPage answers only for /XYZ; /FitH and /FitBH (Word's outlines) carry the top as
+  // their one parameter: view type, then the count at ptr and up to four floats after it
+  const top =
+    xyz ??
+    withAlloc(m, 20, (ptr) => {
+      const view = m.FPDFDest_GetView(dest, ptr, ptr + 4);
+      return (view === PDFDEST_VIEW_FITH || view === PDFDEST_VIEW_FITBH) && readI32(m, ptr) >= 1
+        ? readF32(m, ptr + 4)
+        : undefined;
+    });
+  const y = top === undefined || Number.isNaN(top) ? undefined : Math.round(top * 100) / 100;
   return y === undefined ? { pageIndex } : { pageIndex, y };
 }
 

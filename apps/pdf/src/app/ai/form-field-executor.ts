@@ -212,6 +212,12 @@ export const PDF_FORM_FIELD_OPS: readonly PdfOpDefinition[] = [
       if (input.maxLength !== undefined && field.type !== FIELD.TEXTFIELD)
         throw new PdfAgentFailure('invalid', 'Only text fields have a length limit.');
       const flags = withFlags(field.flags, input, field.type);
+      // pdf_fields_list hides only a password field's value: unmasking a filled one would show it
+      if (field.flags & FIELD_FLAG.PASSWORD && !(flags & FIELD_FLAG.PASSWORD) && field.value)
+        throw new PdfAgentFailure(
+          'invalid',
+          'This password field has a value: clear it with pdf_form_fill first.',
+        );
       const patch: FieldPatch = {
         ...(input.newName ? { name: input.newName as string } : {}),
         ...(input.tooltip !== undefined ? { alternateName: input.tooltip as string } : {}),

@@ -12,7 +12,7 @@ import { MAX_LIST_ITEMS, type FlatBookmark } from './read-lists';
 export const PDF_BOOKMARKS_SET_OP: SharedPdfOp<Bookmark[]> = {
   tool: opTool(
     'pdf_bookmarks_set',
-    'Replace the whole bookmark outline, like editing the Bookmarks panel. items is the flat list pdf_bookmarks_list returns, edited: the first item has level 1 and each next level is at most one deeper. Each bookmark targets a page or a web link (uri). An empty list removes all bookmarks.',
+    'Replace the whole bookmark outline, like editing the Bookmarks panel. items is the flat bookmark list a read returns (title, level, page, y), edited: the first item has level 1 and each next level is at most one deeper. Each bookmark targets a page or a web link (uri). An empty list removes all bookmarks.',
     {
       items: {
         type: 'array',

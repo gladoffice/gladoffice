@@ -3,6 +3,7 @@
 // without the editor
 // (docs/spec/pdf-agent.md, Command line and MCP): each batch is checked by reopening its PDF.
 import { readFileSync } from 'node:fs';
+import { PDFDocument, PDFHexString, PDFName } from 'pdf-lib';
 import { describe, expect, it, vi } from 'vitest';
 import { applyPdfOps, type PdfApplyEnv } from '@/headless/apply';
 import { ANNOT, readAnnotations } from '@/engine/pdfium/annots';
@@ -188,6 +189,28 @@ describe('headless PDF file ops', () => {
     expect(await reopen(edited.bytes!, listBookmarks)).toEqual([
       { title: 'Renamed', level: 1, page: 1, y: 700 },
       { title: 'Lower', level: 1, page: 1, y: 300.5 },
+    ]);
+  });
+
+  it('a bookmark to a /FitH destination, as Word writes them, reads with its top', async () => {
+    const doc = await PDFDocument.create();
+    const page = doc.addPage([612, 792]);
+    const [outlines, item] = [doc.context.nextRef(), doc.context.nextRef()];
+    doc.context.assign(
+      item,
+      doc.context.obj({
+        Title: PDFHexString.fromText('Section'),
+        Parent: outlines,
+        Dest: [page.ref, PDFName.of('FitH'), 312],
+      }),
+    );
+    doc.context.assign(
+      outlines,
+      doc.context.obj({ Type: 'Outlines', First: item, Last: item, Count: 1 }),
+    );
+    doc.catalog.set(PDFName.of('Outlines'), outlines);
+    expect(await reopen(await doc.save(), listBookmarks)).toEqual([
+      { title: 'Section', level: 1, page: 1, y: 312 },
     ]);
   });
 

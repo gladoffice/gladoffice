@@ -48,6 +48,7 @@ describe('layer tools', () => {
     // the dock's context read scans no pixels for the boxes
     expect(readImage(doc, undefined, { boxes: false })).not.toContain('box [')
     expect(await refused(doc, [{ op: 'fill', color: '#00ff00' }])).toMatch(/locked: unlock/)
+    expect(await refused(doc, [{ op: 'setLayer', layer: 1, opacity: 50 }])).toMatch(/locked/)
     // unlocked first, so the same op may change the opacity
     await ok(doc, [{ op: 'setLayer', layer: 1, locked: false, opacity: 50 }])
     expect(doc.layers[1]).toMatchObject({ locked: false, opacity: 0.5 })
@@ -166,6 +167,9 @@ describe('layer tools', () => {
     expect(doc.active).toBe(0)
     expect(readImage(doc, 'selection')).toMatch(/box \[4, 4, 10, 8\]/)
     expect(doc.history.steps.at(-1)).toMatchObject({ prefix: 'AI', label: 'loadSelection' })
+    // an empty layer selects nothing rather than leaving the whole picture to the next fill
+    await ok(doc, [{ op: 'addLayer' }])
+    expect(await refused(doc, [{ op: 'selectFromLayer' }])).toMatch(/empty/)
   })
 
   it('pickColor reads a pixel of the picture or of a layer and adds no history step', async () => {
