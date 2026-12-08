@@ -489,6 +489,20 @@ describe('image command', () => {
     expect(back.layers[1]).toMatchObject({ locked: true, shape: { fill: '#00ff00' } })
   })
 
+  it('image apply with only pickColor writes nothing back', async () => {
+    const dir = tempDir()
+    const path = png(dir)
+    const before = readFileSync(path)
+    const ops = join(dir, 'pick.json')
+    writeFileSync(ops, JSON.stringify([{ op: 'pickColor', point: [30, 5] }]))
+    const r = await cli(['image', 'apply', path, '--ops', ops], dir)
+    expect(r.code, r.stdout + r.stderr).toBe(0)
+    const body = JSON.parse(r.stdout)
+    expect(body.summary).toMatch(/nothing written/)
+    expect(body.detail.records).toEqual(['colour at 30, 5: #0000ff, alpha 255'])
+    expect(readFileSync(path).equals(before)).toBe(true)
+  })
+
   it('image apply updates the settings of an adjustment layer reopened from PSD', async () => {
     const dir = tempDir()
     const path = png(dir)

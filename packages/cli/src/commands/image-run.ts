@@ -301,6 +301,13 @@ async function apply(
       detail,
       ...warned,
     })
+  // a batch of only pickColor reads: the file stays as it is (an animated GIF keeps its frames)
+  if (
+    out === undefined &&
+    ran.length &&
+    ran.every((op) => (op as { op?: unknown }).op === 'pickColor')
+  )
+    return done({ summary: `read with ${applied} op(s), nothing written`, detail, ...warned })
   const output = resolveOutput(out, ctx, {
     fallback: path,
     force: flagBool(args, 'force'),

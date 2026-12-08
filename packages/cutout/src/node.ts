@@ -11,8 +11,19 @@ import type { Pixels } from './colour'
 import { MODEL_FILE } from './folder'
 import { MODEL_SIZE, modelInput, subjectMask } from './mask'
 
-/** the subject's alpha mask (0–255 a pixel) of a picture, by the model in `dir`; one session per finder */
-export function nodeSubject(dir: string): (pixels: Pixels) => Promise<Uint8ClampedArray> {
+type Finder = (pixels: Pixels) => Promise<Uint8ClampedArray>
+// one session per model folder for the process: an MCP server serves many image_apply calls,
+// and onnxruntime keeps every session it creates resident
+const finders = new Map<string, Finder>()
+
+/** the subject's alpha mask (0–255 a pixel) of a picture, by the model in `dir` */
+export function nodeSubject(dir: string): Finder {
+  let finder = finders.get(dir)
+  if (!finder) finders.set(dir, (finder = newFinder(dir)))
+  return finder
+}
+
+function newFinder(dir: string): Finder {
   type Ort = typeof import('onnxruntime-web')
   let opened: Promise<{ ort: Ort; session: import('onnxruntime-web').InferenceSession }> | null =
     null
