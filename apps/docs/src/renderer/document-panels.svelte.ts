@@ -25,7 +25,7 @@ import type { resolveHf } from './hf-sections'
 const TABLE_GRIDLINES_KEY = 'gladoffice.docs.tableGridlines'
 
 /** what this state reads from parts of the controller created after it, read on use */
-export interface DocumentPanelsLate {
+interface DocumentPanelsLate {
   readonly editor: Editor
   readonly shownHeader: ReturnType<typeof resolveHf>['value']
   readonly shownFooter: ReturnType<typeof resolveHf>['value']
