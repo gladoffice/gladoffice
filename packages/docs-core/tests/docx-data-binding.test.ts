@@ -310,7 +310,7 @@ describe('data-bound content controls', () => {
     const ins = (inner: string) => `<w:ins w:id="1" w:author="x">${inner}</w:ins>`
     const insert =
       `<w:p><w:pPr><w:rPr><w:ins w:id="2" w:author="x"/></w:rPr></w:pPr>${bound(path('a'), run('A'))}` +
-      `${ins(bound(path('a'), run('AA')))}${bound(path('a'), run('A'))}` +
+      `${ins(bound(path('a'), run('X')))}${bound(path('a'), run('A'))}` +
       `${ins(bound(path('b'), run('Bob')))}</w:p>`
     expect(await writeDataBindings(insert, pkg)).not.toContain('w:dataBinding')
     const deleted = '<w:r><w:delText>A</w:delText></w:r>'
@@ -371,6 +371,37 @@ describe('data-bound content controls', () => {
         '<a:r xmlns:a="urn:a" xmlns:b="urn:b"><a:v>one</a:v><b:v>deux</b:v></a:r><?audit v="2"?>',
       ],
     ])
+  })
+
+  it('an unprefixed step, a page break, an empty paragraph and a deleted twin read and write as Word does', async () => {
+    const written: string[] = []
+    const plain = (xpath: string, content: string, type = '<w:text/>') =>
+      `<w:sdt><w:sdtPr><w:dataBinding w:xpath="${xpath}" w:storeItemID="${STORE_ID}"/>${type}` +
+      `</w:sdtPr><w:sdtContent>${content}</w:sdtContent></w:sdt>`
+    const pkg = pkgOf(
+      customParts(
+        '<root xmlns:p="urn:p"><p:name>Inner</p:name><name>Public</name><v>one\ntwo</v></root>',
+      ),
+      written,
+    )
+    const opened = await refreshDataBindings(
+      plain('/root[1]/name[1]', `<w:p>${run('x')}</w:p>`) +
+        plain('/root[1]/name[1]', `<w:p>${run('x')}<w:r><w:br w:type="page"/></w:r></w:p>`) +
+        plain('/root[1]/name[1]', '<w:p/>'),
+      pkg,
+    )
+    expect(opened).toBe(
+      plain('/root[1]/name[1]', `<w:p>${run('Public')}</w:p>`) +
+        plain('/root[1]/name[1]', `<w:p>${run('x')}<w:r><w:br w:type="page"/></w:r></w:p>`) +
+        plain('/root[1]/name[1]', `<w:p>${run('Public')}</w:p>`),
+    )
+    // two controls of one node without a w:id; deleting the multi-line one leaves the other
+    // showing its own value, which is no edit
+    const twin = plain('/root[1]/v[1]', run('onetwo'))
+    const lines = `<w:r><w:t>one</w:t><w:br/><w:t>two</w:t></w:r>`
+    const base = plain('/root[1]/v[1]', lines, "<w:text w:multiLine='1'/>") + twin
+    expect(await writeDataBindings(twin, { ...pkg, base })).toBe(twin)
+    expect(written).toEqual([])
   })
 
   it('typing over the whole value of an inline control keeps the control', async () => {
@@ -475,10 +506,10 @@ describe.skipIf(!existsSync(corpusFile(FILES.mapped)))('data-bound controls in W
   // A bold save rebuilds every paragraph, and the editor loses some controls doing so (dates and
   // cover-page parts; TODO.md), so the pass is held to what the editor handed it. It drops a
   // binding only where the editor changed a control's text: a crafted checkbox whose text is not
-  // its glyph, and a control the editor splits around a tracked change.
+  // its glyph, and the empty part of a control the editor splits around a tracked change.
   const EDITOR_CHANGED = [
     'text-bind-parity.docx (bold): 18 -> 17',
-    '34b-tracked.docx (bold): 11 -> 9',
+    '34b-tracked.docx (bold): 11 -> 10',
   ]
   const count = (xml: string) => xml.match(/<w:dataBinding\b/g)?.length ?? 0
 
@@ -509,18 +540,17 @@ describe.skipIf(!existsSync(corpusFile(FILES.mapped)))('data-bound controls in W
         const json = editor.getJSON() as PmNode
         editor.destroy()
         const plan = pmDocToSavePlan(json, parsed.blocks, parsed.extras.elements)
-        let handed = 0
-        let passed = 0
+        let handed = -1
         const written: string[] = []
-        await saveDocx(parsed, plan.saveBlocks, {
+        const saved = await saveDocx(parsed, plan.saveBlocks, {
+          // a save that keeps the main part as it is (unedited, for one) runs no pass
           documentPass: async (xml, pkg) => {
             handed = count(xml)
-            const out = await writeDataBindings(xml, { ...pkg, write: (p) => !!written.push(p) })
-            passed = count(out)
-            return out
+            return writeDataBindings(xml, { ...pkg, write: (p) => !!written.push(p) })
           },
         })
-        const expected = bold ? handed : count(parsed.internal.documentXml)
+        const passed = count(strFromU8(unzipSync(saved)['word/document.xml']!))
+        const expected = handed >= 0 ? handed : count(parsed.internal.documentXml)
         const line = `${name.split('/').pop()}${bold ? ' (bold)' : ''}: ${expected} -> ${passed}`
         if ((passed !== expected && !EDITOR_CHANGED.includes(line)) || written.length > 0)
           changed.push(`${line} ${written}`)

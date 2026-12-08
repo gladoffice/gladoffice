@@ -824,24 +824,29 @@ pass over the main document part, given to the engine as `documentPass` (`parseD
 it, and so does the CLI's `info`). The save pass gets the main part as the open pass left it
 (`base`), and both read controls by one rule. A node is read through a plain path only
 (`/prefix:name[n]/…`; a step whose prefix `w:prefixMappings` names matches by local name and
-namespace, an unmapped prefix by local name, as Word reads `tdf151912`; `//`, predicates and
+namespace, an unmapped prefix by local name, as Word reads `tdf151912`, and a step without a
+prefix only an element written without one; `//`, predicates and
 other XPath select nothing), in a store without CDATA, and only when it has no child elements. A
 control is plain when it is not a date, drop-down list, combo box, picture, check box, building
 block or group and its content is safe to rewrite: one paragraph at most; no field, drawing or
-object, nested control, note reference, tracked change, comment range or `mc:AlternateContent`.
+object, nested control, note reference, tracked change, comment range, page or column break or
+`mc:AlternateContent`.
 Its text is its `w:t` (without `xml:space="preserve"`, trimmed, as the editor reads it), a run's
 `w:tab`, `w:br` or `w:cr`, `w:noBreakHyphen` as U+2011 and `w:softHyphen` as U+00AD; deleted
 text is not text. Headers and footers are neither refreshed nor written.
 
 - Open: a plain control whose node has a value shows it: the first text run takes it in its own
-  formatting, the other text runs go, and `w:showingPlcHdr` is dropped. A line break in the
+  formatting, the other text runs go (content without a text run gets one at the end of its
+  paragraph), and `w:showingPlcHdr` is dropped. A line break in the
   value (LF, CRLF or CR) becomes `w:br` only in a `w:multiLine` control; Word runs the lines of
   any other control together. Any other control keeps its cached text; a control over an empty
   node keeps its placeholder.
 - Save: a control is the same control at open and on save by its identity: its `w:id`, else its
   `w:tag`, `w:xpath` and `w:storeItemID`, with the occurrence of that identity in the document.
-  Only a control whose text differs from its text at open is touched; every other control, and
-  every store, is left byte for byte. The changed controls of one node write their text into it
+  Only a control whose text differs from its text at open, and from its node's value as the
+  control shows it, is touched (so deleting one of two controls without a `w:id` does not make
+  the other an edit); every other control, and every store, is left byte for byte, but for the
+  save's own time and revision stamp in the core properties. The changed controls of one node write their text into it
   and keep their binding when all of them were plain at open and are plain now, none lies in a
   tracked insertion, deletion or move, none is new since the open, all have the same text, and
   that text has no line break unless the control is multi-line. All controls bound to that node
@@ -873,6 +878,7 @@ Tests (`packages/docs-core/tests/docx-data-binding.test.ts`):
 - `a control whose part the save writes from other options drops its binding`
 - `a tracked change to a bound control drops its binding and leaves the node`
 - `the save reads a binding however it is spelled and writes only the node it names`
+- `an unprefixed step, a page break, an empty paragraph and a deleted twin read and write as Word does`
 - `typing over the whole value of an inline control keeps the control`
 - `Word's bound-control files keep their bindings and values through edits and a reopen` and
   `an unedited save, and one that bolds everything, of each corpus file with bindings writes no store and drops no binding`:

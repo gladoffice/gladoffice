@@ -27,9 +27,9 @@ const NOT_PLAIN =
   /<w:(?:date|richText|picture|docPartObj|group|dropDownList|comboBox)[\s/>]|<w14:checkbox[\s/>]/
 
 // content a text rewrite could damage: fields, objects, nested controls, tracked changes,
-// comment ranges, mc branches
+// comment ranges, mc branches, page and column breaks
 const UNSAFE_CONTENT =
-  /<(?:w:(?:fldChar|fldSimple|instrText|drawing|pict|object|sdt|ins|del|moveFrom|moveTo|rPrChange|commentRangeStart|commentRangeEnd|footnoteReference|endnoteReference)|mc:AlternateContent)[\s/>]/
+  /<(?:w:(?:fldChar|fldSimple|instrText|drawing|pict|object|sdt|ins|del|moveFrom|moveTo|rPrChange|commentRangeStart|commentRangeEnd|footnoteReference|endnoteReference)|mc:AlternateContent)[\s/>]|<w:br\b[^>]*\bw:type\s*=\s*["'](?:page|column)/
 
 const RUN = /<w:r(?:\s[^>]*)?>[\s\S]*?<\/w:r>/g
 // a run's text, tab and breaks; a paragraph's own tab stops are cut out before this is used
@@ -93,7 +93,7 @@ const namespaceOf = (el: El) => el.scope.get(/^<(?:([\w.-]+):)?/.exec(el.open)?.
 const picked = new WeakMap<El, Map<string, El[]>>()
 
 // Only a plain /prefix:name[n]/… path to a text-only element is read. Word matches an unmapped
-// prefix by local name (`tdf151912`).
+// prefix by local name (`tdf151912`); a step without a prefix skips a prefixed element.
 function boundNode(store: El, xpath: string, mappings: string): El | undefined {
   const ns = new Map(
     [...mappings.matchAll(/xmlns:([\w.-]+)\s*=\s*(["'])(.*?)\2/g)].map((m) => [m[1], m[3]]),
@@ -108,10 +108,14 @@ function boundNode(store: El, xpath: string, mappings: string): El | undefined {
     const uri = m[1] && ns.get(m[1])
     const byName: Map<string, El[]> = picked.get(parent) ?? new Map()
     picked.set(parent, byName)
-    const name = `${uri || ''} ${m[2]}`
+    const name = `${m[1] ? uri || '*' : ''} ${m[2]}`
     const list: El[] =
       byName.get(name) ??
-      children(parent).filter((n) => localName(n) === m[2] && (!uri || namespaceOf(n) === uri))
+      children(parent).filter(
+        (n) =>
+          localName(n) === m[2] &&
+          (uri ? namespaceOf(n) === uri : m[1] || !/^<[\w.-]+:/.test(n.open)),
+      )
     byName.set(name, list)
     node = list[Number(m[3] ?? 1) - 1]
   }
@@ -146,20 +150,17 @@ function controls(xml: string, stores: Map<string, Store | null>): Control[] {
   const out: Control[] = []
   const seen = new Map<string, number>()
   const sdt = new RegExp(SDT)
-  const revision = new RegExp(REVISION)
+  const revisions = [...xml.matchAll(REVISION)]
   let depth = 0
-  let scanned = 0
+  let next = 0
   for (let m = sdt.exec(xml); m; m = sdt.exec(xml)) {
     const binding = /<w:dataBinding\b[^>]*?(?:\/>|>[\s\S]*?<\/w:dataBinding\s*>)/.exec(m[1])?.[0]
     const from = m.index + m[0].length
-    const to = contentEnd(xml, from)
+    const to = binding ? contentEnd(xml, from) : -1
     if (!binding || to < 0) continue
     // the tracked insertions and deletions the control sits in
-    revision.lastIndex = scanned
-    for (let r = revision.exec(xml); r && r.index < m.index; r = revision.exec(xml)) {
-      if (!r[2]) depth += r[1] ? -1 : 1
-      scanned = revision.lastIndex
-    }
+    for (; next < revisions.length && revisions[next]!.index < m.index; next++)
+      if (!revisions[next]![2]) depth += revisions[next]![1] ? -1 : 1
     const attr = (source: string, name: string) =>
       new RegExp(`\\bw:${name}\\s*=\\s*(["'])(.*?)\\1`).exec(source)?.[2] ?? ''
     const store = stores.get(attr(binding, 'storeItemID').toUpperCase()) ?? undefined
@@ -208,15 +209,27 @@ function splice(xml: string, edits: [number, number, string][]): string {
   return out + xml.slice(at)
 }
 
-// The first text run takes the value in its own formatting; the other text runs go. Word runs
-// the lines of a control that is not multi-line together.
+// Word runs the lines of a control that is not multi-line together
+const shown = (value: string, multi: boolean) => value.split(/\r\n?|\n/).join(multi ? '\n' : '')
+
+// The first text run takes the value in its own formatting; the other text runs go. Content
+// with no text run gets one, at the end of its paragraph.
 function refreshedContent(content: string, value: string, multi: boolean): string | undefined {
+  if (controlText(content) === shown(value, multi)) return
   const runs = [...content.matchAll(RUN)].filter((r) => r[0].match(TEXT))
-  const lines = value.split(/\r\n?|\n/)
-  if (runs.length === 0 || controlText(content) === lines.join(multi ? '\n' : '')) return
-  const text = lines
+  const text = value
+    .split(/\r\n?|\n/)
     .map((line) => `<w:t xml:space="preserve">${escapeText(line)}</w:t>`)
     .join(multi ? '<w:br/>' : '')
+  if (runs.length === 0) {
+    const end = /<w:p(\s[^>]*)?\/>|<\/w:p>/.exec(content)
+    if (!end) return /<w:p[\s>]/.test(content) ? undefined : `${content}<w:r>${text}</w:r>`
+    const at =
+      end[0] === '</w:p>'
+        ? `<w:r>${text}</w:r></w:p>`
+        : `<w:p${end[1] ?? ''}><w:r>${text}</w:r></w:p>`
+    return content.slice(0, end.index) + at + content.slice(end.index + end[0].length)
+  }
   return splice(
     content,
     runs.map((run, i) => {
@@ -247,7 +260,10 @@ export const writeDataBindings: DocumentPass = async (xml, pkg) => {
   const opened = new Map(controls(pkg.base, stores).map((c) => [c.key, c]))
   const byNode = new Map<El | string, Control[]>()
   for (const c of controls(xml, stores)) {
-    if (opened.get(c.key)?.text === c.text) continue
+    // a control that shows its node's value is not an edit, even when deleting a twin without
+    // a w:id gave it the twin's key
+    if (opened.get(c.key)?.text === c.text || (c.node && c.text === shown(textOf(c.node), c.multi)))
+      continue
     const group = c.node ?? c.key
     byNode.set(group, [...(byNode.get(group) ?? []), c])
   }
