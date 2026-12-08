@@ -33,6 +33,7 @@ import {
   patchWorksheetRangeInner,
   applyPinnedOverlay,
   applyJournalOverlay,
+  gridFormulaResults,
   containsRange,
   isActiveSheet,
 } from './worksheet-patch'
@@ -246,6 +247,17 @@ async function remeasureWrapRowsAcrossSheet(
   // Merges first: Univer's measure skips merged cells only once it knows
   // them, and a merged label measured at its anchor column's width would
   // invent a multi-line height this row then keeps.
+  const frozenPart = (range: IRange): IRange => ({
+    ...range,
+    endRow: Math.min(range.endRow, frozenRows - 1),
+  })
+  const lastResults = new Map(
+    reads.flatMap(({ range }) =>
+      range.startRow < frozenRows
+        ? [...gridFormulaResults(worksheet, state.editJournal, frozenPart(range))]
+        : [],
+    ),
+  )
   keepActiveSheet(worksheet, () => {
     for (const { mapped } of reads) applyMerges(worksheet, state, sheetId, mapped.screen.merges)
   })
@@ -290,10 +302,10 @@ async function remeasureWrapRowsAcrossSheet(
       }
       if (range.startRow < frozenRows) {
         // Kept resident like any installed window: session edits win.
-        const kept = { ...range, endRow: Math.min(range.endRow, frozenRows - 1) }
+        const kept = frozenPart(range)
         const overlay = state.recalc.overlay.get(sheetId)
         if (overlay?.size) applyPinnedOverlay(worksheet, overlay, undefined, kept)
-        applyJournalOverlay(worksheet, state.editJournal, kept)
+        applyJournalOverlay(worksheet, state.editJournal, kept, lastResults)
       }
     }
   })

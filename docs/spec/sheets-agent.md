@@ -60,7 +60,13 @@ controllers skip: the formula and its cached value stay (tests: "a reloaded wind
 keeps a styled file formula"). A plain style write used to drop the formula, and the
 cell went blank. The style-only write names a text value's type, so a cached text result
 such as `"007"` stays text (tests: "in Manual calculation a reloaded styled formula keeps
-its text result").
+its text result"). A session formula the reload installs again (a row insert shifted its
+reference: `=SUM(A3)` is now `=SUM(A4)`) keeps the result the grid showed before the
+reload, as Excel keeps the last result in Manual calculation until the user recalculates;
+the file's cached result is never used for it, since a session edit of a precedent makes
+it stale. A window that scrolled out of memory has no grid result left, so such a formula
+comes back blank until recalculation (tests: "in Manual calculation a reloaded session
+formula keeps the grid's last result").
 
 ## Edits and undo
 
