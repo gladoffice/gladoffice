@@ -169,7 +169,9 @@ hosted weights and scripts. Obsolete font files are removed after each successfu
 refresh.
 Besides the templates' families, the fetcher keeps the editor's defaults, the authoring
 families and `STYLE_FAMILIES`, the faces the style library pairs before any template uses
-them (BIZ UDGothic, terminal-session's fixed-width Japanese, 2026-12-07).
+them (BIZ UDGothic, terminal-session's fixed-width Japanese, 2026-12-07). A family's category
+is Google's, except `MONO_FAMILIES`, fixed-width faces Google files as sans (BIZ UDGothic),
+which the manifest lists as `mono` for the picker's Mono filter and the generic fallback.
 A family the manifest does not have yet gets a slug on the open font site,
 `font1-<slug>` since 2026-11-19 (`newFontSlug`; architecture.md, Fonts site): `font0` keeps
 its families and takes no new one. A family already hosted keeps its folder.
