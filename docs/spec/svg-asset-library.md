@@ -1125,7 +1125,9 @@ document opened from an asset (section 11):
   the crossfade, or at the start without one. The `x` and `y` tracks of the motion's bones
   that earlier keys moved are written too (at the setup unless this motion lifts the bone),
   so walk, then wave, then sit stays where the walk stopped and does not bob. A ball or wheel
-  rolls on from the angle it had at the start.
+  rolls on from the angle it had at the start, and one with keys stops where a motion that does
+  not travel keys the root. The motion's last key on a track takes the easing of the earlier
+  key it replaces there, so the keys after it play on as they did (a held key still holds).
 
 **Blending** (owner, 2026-12-02; from the comparison of 2D bone editors, item 1). Three
 options of the agent's `applyMotion` op (the SVG op catalog, group `bones`; CLI `svg apply`,
@@ -1138,7 +1140,9 @@ frame before the motion is written (its tracks sampled, IK solved).
   (`upperBody`, `lowerBody`; section 6) or a list of bone ids. An IK limb counts as one:
   naming either of its bones takes the limb and its target. Every other track keeps its keys.
   A wave on the upper body over a walk leaves the root, the hips, the legs, the feet and their
-  targets exactly as the walk keyed them, so the walk's planted feet still do not slide.
+  targets exactly as the walk keyed them, so the walk's planted feet still do not slide. A
+  leg the mask takes without the root moves from its hip where the body stands (the motion's
+  travel and drop left out), so a walk on one leg keeps the foot within reach.
 - **Limbs outside the motion's bones**: a leg (a limb whose last bone carries a foot or paw
   that a motion of the rig plants) keeps its target's keys, so its foot stays where the base
   puts it and the IK bends the leg to the moved body. Any other limb (an arm) is re-keyed
@@ -1146,8 +1150,10 @@ frame before the motion is written (its tracks sampled, IK solved).
   follows its tip, so it hangs from the moved body as it did before.
 - **`crossfade`** (ms): over the first N ms after the start the result goes from the base to
   the motion, its weight eased from 0 to 1 (smoothstep). Each bone's rotation takes the shorter
-  arc between the two angles; positions, lifts and IK targets (artboard px) go in a straight
-  line, so a foot moves straight from where the base plants it to where the motion does. A
+  arc between the two angles; positions, lifts and a leg's IK target (artboard px) go in a
+  straight line, so a foot moves straight from where the base plants it to where the motion
+  does. Any other limb's target follows the tip of its blended bones, so a hand swings on its
+  arm's arc. A ball's or wheel's roll goes in a straight line too (whole turns count). A
   once motion that ends before the document does also blends back to the base over its last
   N ms (the keys after it play on). N is at most half the motion's span.
 - **`additive: true`**: the motion's offsets from its rest pose (the setup pose: its rotations
@@ -1161,8 +1167,9 @@ frame before the motion is written (its tracks sampled, IK solved).
   a crossfade, at full); in an additive layer, the factor on its offsets.
 - The motion's own planted feet and the body's drop are worked out on the motion alone, as
   above, before it is blended. The IK bend flip (above) is applied only to limbs a replace
-  takes and only when nothing keys the limb's target yet: earlier keys were solved with the
-  bend it has, and a flip would change them too. A pixel asset's clips take no blending
+  takes at full weight and only when nothing keys the limb's target yet: earlier keys were
+  solved with the bend it has, and a flip would change them too (the bend holds for the whole
+  document, so a part-weight motion leaves it). A pixel asset's clips take no blending
   option.
 
 ## 11. Opening an asset in the SVG Vector editor
@@ -2182,6 +2189,7 @@ Blending (`apps/svg/src/library/motion-blend.test.ts`):
 - `an additive idle over a walk adds its offsets times the weight and keeps the feet planted`
 - `an additive idle on a walking dog keeps its paws planted`
 - `the exported bone animation of a blended result matches the sampler`
+- `a blend keeps what plays after it, a one-leg mask on the body and a wheel on the travel`
 - `applyMotion op: applies, blends and refuses what it cannot do`
 
 Later in this line (each with its tests): the swatch panel (`changing a swatch recolours every use in one undo step`),

@@ -140,7 +140,7 @@ export function editorControlChunk(path: string): string | undefined {
   // it on use, never the editor's first open. A selected bone's Properties section joins it
   // too (build 26: out of the SVG first open, 1,294 ms of 1,270).
   if (
-    /\/apps\/svg\/src\/(?:components\/(?:BonesPanel\/(?:BonesPanel|MotionMenu)|PropertiesPanel\/BoneSection)\.svelte(?:\?|$)|library\/(?:motion|clips)\.ts$)/.test(
+    /\/apps\/svg\/src\/(?:components\/(?:BonesPanel\/(?:BonesPanel|MotionMenu)|PropertiesPanel\/BoneSection)\.svelte(?:\?|$)|library\/(?:motion|motion-blend|clips)\.ts$)/.test(
       path,
     )
   )

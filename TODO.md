@@ -1028,6 +1028,8 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
 
 ### Not started
 
+- [ ] SVG motion blending on long dense drawings (Codex svg-blend2-r1, P2, ../tmp/reviews/svg-blend2-r1-codex.md): `applyMotion` samples the base at every frame and each track lookup scans from its first key, so a motion over a 10-minute drawing with a key per frame is quadratic; sample the ordered frames with a forward cursor (apps/svg/src/library/motion.ts, apps/svg/src/engine/sample.ts). Library motions on a few seconds of keys are not affected.
+
 - [ ] PDF Replace pages and Insert from file (the dialogs and the in-app `pdf_pages_replace` / `pdf_pages_insert_file`) ignore the source PDF's copy permission; the headless `pdf apply` checks it (pre-existing in the app; Codex review parity-media-r1, 2026-12-08).
 
 - [ ] Docs: a lazy agent surface, as SVG, Audio, Music, Image and the artboard have (`lazyAgentSurface`, platform/lazy-agent-surface.ts; Alpha update or Beta; coordinator, 2026-12-07): the Docs agent's tools, guide (`renderer/ai/guide.ts`), op catalogue and runners load with Docs' first open; build 34's trial3 had Docs at 969,936 B Brotli of 968,704 after region-p12 (region.js 745 B) and feat/parity-docs (about 1.5 KB more in the Docs index chunk: ops/runners, ops/validate, field-ops, reference-tools, agent-tools, guide, store-access), with setCoverPage, arrangeObject, deleteBookmark and the Design presets already moved to on-use loading. The surface installs the store history and follows transactions from its creation, so the split needs its own branch and review; then lower the Docs budget back.

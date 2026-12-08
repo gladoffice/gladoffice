@@ -288,6 +288,53 @@ describe('motion blending', () => {
     }
   })
 
+  it('a blend keeps what plays after it, a one-leg mask on the body and a wheel on the travel', () => {
+    const person = open(PERSON)
+    const setup = person.bones!.head.rotation
+    // a held head after a hand-back still holds until its next key
+    const held = {
+      ...newTrack('head-hold', { boneId: 'head' }, 'rotation'),
+      keyframes: [
+        { id: 'h0', time: 0, value: setup, easing: { kind: 'hold' as const } },
+        { id: 'h1', time: 5000, value: setup + 90, easing: { kind: 'linear' as const } },
+      ],
+    }
+    const base = { ...person, duration: 6000, tracks: [held] }
+    const waved = applied(base, 'wave', 1000, { mask: ['head'], crossfade: 300 })
+    for (const t of [3500, 4000, 4900])
+      expect(Math.abs(turn(poseAt(waved, t).head.rotation - setup)), `at ${t}`).toBeLessThan(0.5)
+    // one leg walks where the body stands: its foot stays within reach
+    expect(
+      worstReach(applied(person, 'walk', 0, { mask: ['shin-r'] }), ['shin-r', 'foot-r-target']),
+    ).toBeLessThan(1)
+    // a replace at weight 0 changes nothing that plays, before it or in it
+    const none = applied(person, 'wave', 1000, { weight: 0 })
+    for (const t of [0, 500, 1500])
+      for (const [id, m] of worlds(person, t))
+        expect(distance(worlds(none, t).get(id)!, m), `${id} at ${t}`).toBeLessThan(0.5)
+    // a ball on the root rolls by the root's travel at half weight, and stops when the root does
+    const ball = open(
+      PERSON.replace(
+        '"bones":{',
+        '"bones":{"x-ball":{"parent":"root","pivot":[700,900],"tip":[740,900]},',
+      ).replace(
+        '</svg>',
+        '<g data-gladoffice-bone="x-ball"><circle cx="700" cy="900" r="40" fill="#E47869"/></g></svg>',
+      ),
+    )
+    const half = applied(ball, 'walk', 0, { weight: 0.5 })
+    for (const t of [250, 1000, 2000]) {
+      const travel = poseAt(half, t).root.x - poseAt(ball, t).root.x
+      expect(poseAt(half, t)['x-ball'].rotation, `at ${t}`).toBeCloseTo(
+        ((travel / 40) * 180) / Math.PI,
+        0,
+      )
+    }
+    const stood = applied(applied(ball, 'walk'), 'wave', 1000)
+    const roll = poseAt(stood, 1000)['x-ball'].rotation
+    for (const t of [1500, 2500]) expect(poseAt(stood, t)['x-ball'].rotation).toBeCloseTo(roll, 0)
+  })
+
   it('applyMotion op: applies, blends and refuses what it cannot do', () => {
     const person = open(PERSON)
     const run = (project: Project, ops: unknown[]) => applySvgOpsWith(project, ops)
@@ -333,6 +380,7 @@ describe('motion blending', () => {
     expect(refused(person, { motion: 'wlak' })).toContain('walk')
     expect(refused(person, { motion: 'walk', mask: 'upperBod' })).toContain('upperBody')
     expect(refused(person, { motion: 'walk', mask: ['hed'] })).toContain('head')
+    expect(refused(person, { motion: 'walk', mask: ['constructor'] })).toContain('not a bone')
     const plain = { ...person, asset: undefined }
     expect(refused(plain, { motion: 'walk' })).toContain('rig')
     // a pixel asset plays its clips, unblended

@@ -528,7 +528,9 @@ export function applyMotion(
     )
   const ik = (project.ik ?? []).map((constraint) => {
     if (constraint.boneIds.length < 2 || !chains.includes(constraint)) return constraint
-    if (additive || !takes(constraint) || keyedTarget(constraint)) return constraint
+    // the bend holds for the whole document, so a part-weight motion must not change it
+    if (additive || (blend.weight ?? 1) < 1 || !takes(constraint) || keyedTarget(constraint))
+      return constraint
     let votes = 0
     for (const frame of frames) {
       const [a, b] = constraint.boneIds as [string, string]
@@ -551,7 +553,7 @@ export function applyMotion(
   // An earlier motion's lifts and shifts are written over (to the setup) by a replace.
   const keyed = (id: string, property: AnimatableProperty) =>
     !additive &&
-    id !== c.root &&
+    !(id === c.root && property === 'x') &&
     project.tracks.some(
       (track) => isTrackOf(track, { boneId: id }, property) && track.keyframes.length,
     )
@@ -602,17 +604,21 @@ export function applyMotion(
       return !turned.includes(id) && !!chain && !written.includes(chain) && under(chain)
     }),
   )
-  // A ball or wheel on the root turns by the travel over its radius (the pivot-to-tip length).
-  const rolling =
-    travels && rootX
-      ? Object.keys(c.bones).filter(
-          (id) =>
-            !c.rigBones.includes(id) &&
-            c.bones[id].parentId === c.root &&
-            c.bones[id].length > 0 &&
-            ROLLS.test(id),
-        )
-      : []
+  // A ball or wheel on the root turns by the travel over its radius (the pivot-to-tip length),
+  // and stops where a motion that does not travel keys the root.
+  const rolling = rootX
+    ? Object.keys(c.bones).filter(
+        (id) =>
+          !c.rigBones.includes(id) &&
+          c.bones[id].parentId === c.root &&
+          c.bones[id].length > 0 &&
+          ROLLS.test(id) &&
+          (travels ||
+            project.tracks.some(
+              (track) => isTrackOf(track, { boneId: id }, 'rotation') && track.keyframes.length,
+            )),
+      )
+    : []
   const rollFrom = poseAt(project, start)
 
   // Each frame: the base (the keys already there, IK solved) and the motion composed per bone,
@@ -639,7 +645,14 @@ export function applyMotion(
       const last = constraint.boneIds.at(-1)!
       let tip = applyMatrix(world.get(last)!, { x: c.bones[last].length, y: 0 })
       if (isLeg(constraint) && takes(constraint)) {
-        const motionTip = tipAt(i, last, corrections)
+        let motionTip = tipAt(i, last, corrections)
+        // a mask without the root: the leg moves from its hip where the body stands, not with
+        // the motion's travel and drop
+        if (!additive && c.root && !owned.has(c.root)) {
+          const top = constraint.boneIds[0]
+          const [at, from] = [world.get(top)!, frame.world.get(top)!]
+          motionTip = { x: motionTip.x + at.e - from.e, y: motionTip.y + at.f - from.f }
+        }
         const baseTip = applyMatrix(baseWorld.get(constraint.targetId)!, { x: 0, y: 0 })
         const rest = restTips.get(constraint)!
         tip = additive
@@ -677,7 +690,8 @@ export function applyMotion(
     }
     for (const id of rolling) {
       const roll = ((speed * (frame.time - start)) / c.bones[id].length) * (180 / Math.PI)
-      const rotation = blendAngle(patch[id].rotation, rollFrom[id].rotation + roll, w)
+      // whole turns count here: a straight blend, not the shorter way round
+      const rotation = lerp(patch[id].rotation, rollFrom[id].rotation + roll, w)
       push(id, frame.time, patch[id].x, patch[id].y, rotation)
     }
     for (const id of new Set([...targets, ...lifted, ...shifted, ...(rootX ? [c.root!] : [])]))
@@ -713,6 +727,9 @@ export function applyMotion(
     const index = tracks.findIndex((track) => isTrackOf(track, { boneId }, property))
     const old =
       index >= 0 ? tracks[index].keyframes.filter((k) => k.time < start || k.time > end) : []
+    // the keys after the motion play on as they did: its last key eases as the old one there
+    const easing = index >= 0 ? tracks[index].keyframes.filter((k) => k.time <= end).at(-1) : null
+    if (easing && keyframes.length) keyframes[keyframes.length - 1].easing = easing.easing
     const track = {
       ...(index >= 0 ? tracks[index] : newTrack(newId(), { boneId }, property)),
       keyframes: [...old, ...keyframes].sort((a, b) => a.time - b.time),
