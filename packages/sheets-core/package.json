@@ -14,6 +14,7 @@
     "./chart-series": "./src/chart-series.ts",
     "./table-edits": "./src/table-edits.ts",
     "./display-text": "./src/display-text.ts",
+    "./json-table": "./src/json-table.ts",
     "./number-format": "./src/number-format.ts",
     "./region-formats": "./src/region-formats.ts",
     "./region-input": "./src/region-input.ts",

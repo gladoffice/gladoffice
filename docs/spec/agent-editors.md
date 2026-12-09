@@ -124,8 +124,9 @@ budget, MCP coverage below).
   formats of its own (FB2 → EPUB, WebM → MP4). An op a domain's apply refuses is a listed
   gap or twin in every guide domain, since the name checks see its name in the catalogue:
   `available: false` in the catalogue (the image editor's model and frames ops), and the
-  design ops the app draws before a batch (`needsPictures`: `addEquation`, `setEquation`,
-  `removeBackground`, which the catalogue keeps unmarked so the API contract stays as it is).
+  design ops the app draws before a batch (`needsPictures`: `addEquation` and `setEquation`,
+  which the catalogue keeps unmarked so the API contract stays as it is; `removeBackground`
+  runs headless too).
 - **Live connection.** Each reason says whether an outside agent connected to the running
   app (`live_connect`, then `live_tab_execute` with the tab's in-app tool) can still do it:
   "headless only; offered through the live connection" when the in-app assistant has it,
@@ -1270,7 +1271,9 @@ refuses one it lacks`, `setCamera sets, keeps and removes a page camera move`).
     paste renames them), `autoAnimate` (the Animate panel's Auto-animate, one page or
     every page), `setWordArt` (a WordArt style by its gallery index and/or a text warp
     preset, `null` straightens), `addSmartArt` (Insert › SmartArt's layouts with the node
-    labels in order). Fields: text runs take `highlight`, `href` (the `.glad` parser's own
+    labels in order), `recolorDesign {palette, mode?, font?}` (the Recolor panel: the palette
+    and font half of the in-app `restyle_design`, `restyle` in `agent/generate.ts`, so an
+    outside agent can recolour a design; parity recount, 2026-12-09). Fields: text runs take `highlight`, `href` (the `.glad` parser's own
     rule, `isRunHref`) and `textTransform`, paragraphs `rtl` (also `formatParagraphs`), so a
     `design read` paragraph writes back as it is; text boxes `autofit` (`none`, `shrink`,
     `resize`: Text box options' `setAutofit`); charts `threeD`, `axisTitles`, `palette`
@@ -1648,7 +1651,9 @@ edit and, like every op, lands in the batch's one undo step. The ops live in the
     one-click cut-out: the `imageEditor` host capability's `removePictureBackground`, which
     runs the same model the image editor's own `removeBackground` op runs. The picture's
     background turns transparent and the image's `src` becomes the PNG. The app makes the
-    cut-out before the batch runs; the CLI refuses with "needs the app". A picture where the
+    cut-out before the batch runs; the CLI does the same with the model in its own process,
+    as `image apply` does (`packages/cli/src/formats/design-cutouts.ts`; parity recount,
+    2026-12-09), and says "needs the app" only where the install has no model. A picture where the
     model finds no background is refused, and so is an image without a picture.
 - **Paragraphs** (op group `text`). `setRichText` paragraphs (and `setTableCell`'s) also
   take the paragraph's `align`, `spaceBefore` and `spaceAfter` (px, 0–2000) and `level` (0–8,
@@ -1681,7 +1686,9 @@ Acceptance (`packages/artboard/src/agent/more-ops.test.ts`):
 `an equation whose LaTeX does not parse is refused`,
 `equations and the cut-out are refused where nothing prepared them`,
 `the app draws an equation before the batch, one undo step`,
-`removeBackground puts the image editor's cut-out into the picture, one undo step`,
+`removeBackground puts the image editor's cut-out into the picture, one undo step`
+(and `design apply removes a picture's background with the cut-out model`,
+`packages/cli/tests/image-ml.test.ts`),
 `setRichText writes paragraph spacing, level and superscript runs`,
 `formatParagraphs changes the paragraphs given and keeps the text`,
 `setTableLayout sets column widths and row heights and the box follows`,
@@ -1909,7 +1916,8 @@ step`, `the AI reads a style prompt only when asked`.
 
 ## Render
 
-Every editor's catalog has a read tool `render` that returns pictures of the open
+The catalogs of the editors in the table below have a read tool `render` (Music and Audio
+have none) that returns pictures of the open
 document for the model to look at (layout, overflow, overlap, colours, what the user
 sees). It is a normal catalog entry with `effect: 'read'` (also offered on read-only
 documents and in Slide Master view), its input has the shared `scale` (0.25 to 2, a

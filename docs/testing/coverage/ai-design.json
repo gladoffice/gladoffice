@@ -1072,6 +1072,16 @@
       "status": "covered"
     },
     {
+      "id": "op.recolorDesign",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/action-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/action-ops.test.ts › recolorDesign maps the design onto a palette and sets every text font",
+        "packages/artboard/src/agent/surface-ops.test.ts › design_apply ${name} changes the document and undo run restores it"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "op.setGrain",
       "surface": "ai-op",
       "defined": "packages/artboard/src/agent/arrange-ops.ts",

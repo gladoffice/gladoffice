@@ -3214,8 +3214,7 @@ background with the cut-out model`, `packages/cli/tests/image-ml.test.ts`). A PS
     `--colors 0|2-256` (PNG: a palette of that many colours by our own indexed PNG
     writer, 0 full colour; GIF: the colours a frame, default 256) and `--dither`
     (Floyd–Steinberg, PNG with a palette and GIF). The MCP `image_apply` takes `quality`,
-    `lossless` and `colors`; `dither` stays a CLI flag (the tool list's size budget,
-    packages/cli/tests/mcp.test.ts). JPEG and lossy WebP are written by the
+    `lossless`, `colors` and `dither`. JPEG and lossy WebP are written by the
     app's canvas encoder (`canvasEncode`, src/formats/canvas-codec.ts) in the local
     browser; PNG, lossless WebP, GIF, TIFF, PSD, TGA and BMP need no browser. A flag the
     target format does not take is an `invalid_argument` error naming the formats that

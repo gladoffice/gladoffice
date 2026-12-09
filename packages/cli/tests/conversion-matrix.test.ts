@@ -411,6 +411,18 @@ const ROWS: Row[] = [
     },
   },
   {
+    // Save As › Plain text's words (docs-format-entry.md): a table row is tab-separated
+    source: fx('matrix.docx'),
+    to: 'txt',
+    check: (out, _detail, warnings) => {
+      const lines = text(out).split('\n')
+      expect(lines).toContain('Conversion Matrix')
+      expect(lines).toContain('Widget\t42')
+      expect(lines).toContain('Second Page')
+      expect(warnings.map((w: { code: string }) => w.code)).toContain('formatting_dropped')
+    },
+  },
+  {
     source: repo('fixtures/docs/06-images-inline.docx'),
     to: 'html',
     check: (out) => {
@@ -461,6 +473,28 @@ const ROWS: Row[] = [
         'Widget,42,3.5',
         '"Gadget, large",7,12',
         'Ünïcode 中文,1,0.25',
+      ]),
+  },
+  {
+    source: fx('matrix.xlsx'),
+    to: 'tsv',
+    check: (out) =>
+      expect(csvRows(out)).toEqual([
+        'Item\tQty\tPrice',
+        'Widget\t42\t3.5',
+        'Gadget, large\t7\t12',
+        'Ünïcode 中文\t1\t0.25',
+      ]),
+  },
+  {
+    // the active sheet's records, numbers typed, no byte-order mark (conversions.md, 6)
+    source: fx('matrix.xlsx'),
+    to: 'json',
+    check: (out) =>
+      expect(JSON.parse(text(out))).toEqual([
+        { Item: 'Widget', Qty: 42, Price: 3.5 },
+        { Item: 'Gadget, large', Qty: 7, Price: 12 },
+        { Item: 'Ünïcode 中文', Qty: 1, Price: 0.25 },
       ]),
   },
   {

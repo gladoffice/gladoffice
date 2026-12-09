@@ -418,7 +418,7 @@ async function produce(
       detail: { title },
     }
   }
-  if (from === 'csv' || to === 'csv') {
+  if (from === 'csv' || to === 'csv' || to === 'tsv' || to === 'json') {
     // one MCP server runs many conversions: the region lasts for this one
     useRegionFormats(regionFlag(args))
     try {
@@ -427,12 +427,14 @@ async function produce(
         const bytes = await csvToXlsx(readInput(input), sheet, ctx.warn, csvChoiceFlags(args))
         return { bytes, detail: { sheet } }
       }
-      const { csv, warnings, ...detail } = await sheetToCsv(input, {
+      const { text, warnings, ...detail } = await sheetToCsv(input, {
         sheet: flagString(args, 'sheet'),
+        format: to as 'csv' | 'tsv' | 'json',
       })
       for (const warning of warnings ?? []) ctx.warn(warning)
-      // UTF-8 BOM, as the app writes it, so Excel opens the file without a wizard
-      return { bytes: Buffer.from('\ufeff' + csv, 'utf-8'), detail }
+      // UTF-8 BOM, as the app writes CSV and TSV, so Excel opens the file without a wizard;
+      // JSON has none (conversions.md, 6)
+      return { bytes: Buffer.from((to === 'json' ? '' : '\ufeff') + text, 'utf-8'), detail }
     } finally {
       useRegionFormats(undefined)
     }
@@ -459,6 +461,24 @@ async function produce(
           skipped: exported.skipped,
           notes: exported.notes.length,
         },
+      }
+    } finally {
+      closeDocument(doc)
+    }
+  }
+  if (from === 'docx' && to === 'txt') {
+    const doc = await openDocument(readInput(input))
+    try {
+      const { documentPlainText } = await import('@gladoffice/docs-core/plain-text')
+      const { text, formatted } = documentPlainText(doc.editor.getJSON())
+      if (formatted)
+        ctx.warn({
+          code: 'formatting_dropped',
+          message: 'plain text keeps the words only: formatting, pictures and tables are dropped',
+        })
+      return {
+        bytes: Buffer.from(text, 'utf-8'),
+        detail: { blocks: doc.editor.state.doc.childCount },
       }
     } finally {
       closeDocument(doc)

@@ -1,0 +1,63 @@
+// SPDX-License-Identifier: Apache-2.0
+// The command line's side of the design op `removeBackground` (docs/spec/agent-editors.md,
+// Comments, generated pictures, paragraphs and table sizes): the app's picture-host.ts with
+// the cut-out model run in this process, as `image apply` runs it.
+import { toBase64, dataUrlBytes } from '@gladoffice/platform/base64'
+import type { OpFailure } from '@gladoffice/platform/op-catalog'
+import { locate } from '@gladoffice/artboard/agent/op-common'
+import type { ArtboardDocument } from '@gladoffice/artboard/types'
+import type { CommandContext } from '../registry'
+import { cutoutModelDir } from '../resources'
+import { pictureBrowser } from './image-browser'
+import { loadPicture, pngBytes } from './image-file'
+
+type Cutouts = Map<string, { src: string; transparent: number } | null>
+
+/**
+ * Each picture a batch's `removeBackground` names, cut out before the batch runs; no
+ * `cutouts` when the batch has none or this install has no model (the op then says it
+ * needs the app).
+ */
+export async function designCutouts(
+  ops: unknown[],
+  doc: ArtboardDocument,
+  ctx: CommandContext,
+): Promise<{ cutouts?: Cutouts } | { failure: OpFailure }> {
+  const modelDir = cutoutModelDir()
+  const wanted = ops.flatMap((raw, index) => {
+    const { op, id } = (raw ?? {}) as { op?: unknown; id?: unknown }
+    return op === 'removeBackground' && typeof id === 'string' ? [{ index, id }] : []
+  })
+  if (!wanted.length || !modelDir) return {}
+  const [{ nodeSubject }, { cutOutPixels }] = await Promise.all([
+    import('@gladoffice/cutout/node'),
+    import('@gladoffice/image-editor/agent'),
+  ])
+  const find = nodeSubject(modelDir)
+  const browser = pictureBrowser(ctx.env)
+  const cutouts: Cutouts = new Map()
+  try {
+    for (const { index, id } of wanted) {
+      const el = locate(doc, id)?.el
+      // a picture new in the batch, or no picture: the op says why
+      if (cutouts.has(id) || el?.type !== 'image' || !el.src?.startsWith('data:')) continue
+      try {
+        const { doc: picture } = await loadPicture(id, browser, ctx, dataUrlBytes(el.src), false)
+        const pixels = picture.flatten()
+        const transparent = await cutOutPixels(pixels, find)
+        cutouts.set(
+          id,
+          transparent === null
+            ? null
+            : { src: `data:image/png;base64,${toBase64(pngBytes(pixels))}`, transparent },
+        )
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error)
+        return { failure: { index, op: 'removeBackground', error: message, reason: 'op_rejected' } }
+      }
+    }
+  } finally {
+    await browser.close()
+  }
+  return { cutouts }
+}

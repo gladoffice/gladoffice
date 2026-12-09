@@ -26,6 +26,7 @@ import {
 } from '../utils/factory'
 import { applyDesignOps, describeDesign } from './design-ops'
 import { summarize } from './element-summary'
+import { fontFamilies } from './validate'
 import { dropVideoOps, registerVideoOps } from './video-ops'
 
 function deck(): ArtboardDocument {
@@ -112,6 +113,22 @@ describe('editor actions', () => {
     const two = doc.pages[1]!.elements[0]!
     expect(two.animation ?? two.animations).toBeTruthy()
     expect(describeDesign(doc).pages[1]).toMatchObject({ camera: { move: 'push-in' } })
+  })
+
+  it('recolorDesign maps the design onto a palette and sets every text font', () => {
+    const before = el<ShapeElement>(deck(), 'box').fill
+    const font = fontFamilies()[0]!
+    const r = applyDesignOps(deck(), [
+      { op: 'recolorDesign', palette: ['#102030', '#f4efe6', '#d0451b'], font },
+    ])
+    if ('failure' in r) throw new Error(r.failure.error)
+    expect(r.records[0]).toMatchObject({ op: 'recolorDesign', fonts: 1 })
+    expect(r.records[0]!.changed).toBeGreaterThan(0)
+    expect(el<ShapeElement>(r.doc, 'box').fill).not.toEqual(before)
+    expect(el<TextElement>(r.doc, 'title').fontFamily).toBe(font)
+    expect(
+      refused([{ op: 'recolorDesign', palette: ['#000000', '#ffffff'], font: 'No Such' }]),
+    ).toMatch(/not a self-hosted font family/)
   })
 
   it('setWordArt sets a gallery style and a warp, and straightens it again', () => {

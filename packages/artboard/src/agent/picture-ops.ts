@@ -83,7 +83,7 @@ type PictureOp = {
 }[keyof typeof PICTURE_OP_SCHEMAS]
 
 export const PICTURE_NOTES = [
-  'addEquation, setEquation and removeBackground draw in the browser: the CLI refuses them. A QR code works everywhere.',
+  'addEquation and setEquation draw in the browser: the CLI refuses them. QR codes and removeBackground work everywhere.',
 ]
 
 /** whether a batch has an op the app prepares before it runs (picture-host.ts) */

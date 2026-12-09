@@ -3,7 +3,7 @@
 // becomes the CSV the engine's text import opens, and the active sheet becomes records.
 import { describe, expect, it } from 'vitest'
 import { parseCsv } from '@gladoffice/xlsx-gateway/gateway/csv-import'
-import { cellModelValues, jsonTableCsv, sheetRecordsJson } from '../src/shared/json-table'
+import { cellModelValues, jsonTableCsv, sheetRecordsJson } from '../src/json-table'
 
 /** The rows the CSV open path reads from the JSON text. */
 const rowsOf = (json: string) => {

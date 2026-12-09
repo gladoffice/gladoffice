@@ -33,6 +33,8 @@
 
 ### Added
 
+- `convert` writes a Word file as plain text (`--to txt`, warning `formatting_dropped`) and a workbook's active sheet (or `--sheet`) as TSV or JSON records (`--to tsv|json`), as the apps' Save As do.
+- Design `recolorDesign {palette, mode?, font?}` maps a design onto a palette (the Recolor panel); design `removeBackground` runs the cut-out model in the command line's own process, as `image apply` does.
 - `text diff <file> --from <older>` (MCP `text_diff`): the unified diff of two text files' lines, with `detail.changed` and `detail.diff` (docs/spec/editors/code-text.md, Compare).
 - Music reference recording: the ops `setReference` (name, hash and size the first time; then `offsetMs`, `volume`, `muted`), `clearReference` and `detectTempo {file}` (the tempo heard in a WAV or FLAC, written as the song's tempo); `music render --reference <file> --mix score|both|reference` (MCP `music_render.reference`, `mix`) mixes the recording in or writes it alone aligned to bar 1, with the warning `reference_mismatch` when the file is not the one the song was aligned to.
 - Design `setRichText` and `setTableCell` paragraphs take back the `marker` of an imported list paragraph as `design read` gives it.

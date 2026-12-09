@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-// A sheet as CSV, with charts and display text (xlsx.ts).
+// A sheet as CSV, TSV or JSON, with charts and display text (xlsx.ts).
 import { displayText } from '@gladoffice/sheets-core/display-text'
+import { sheetRecordsJson } from '@gladoffice/sheets-core/json-table'
 import type { ChartSeriesVisualState } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import { CliError, EXIT, type Warning } from '../result'
 import {
@@ -37,15 +38,11 @@ interface SheetCsv {
   not_evaluated?: NotEvaluated
   /** for the command's warnings, not its detail */
   warnings?: Warning[]
-  csv: string
+  text: string
 }
 
-/**
- * One worksheet as CSV, cell text formatted the way the grid shows it (number
- * formats applied, formulas by their cached or freshly evaluated value); the
- * same shape the app's Export as CSV writes. Rows are produced band by band so
- * a wide, sparse used range never needs a dense grid of the whole sheet.
- */
+type SheetTextFormat = 'csv' | 'tsv' | 'json'
+
 /** A chart that came with the file: its part, sheet, plot types and series. */
 export interface FileChart {
   chartPath: string
@@ -86,7 +83,20 @@ export async function fileVisuals(path: string): Promise<Map<string, FileVisual>
   })
 }
 
-export async function sheetToCsv(path: string, opts: { sheet?: string }): Promise<SheetCsv> {
+/**
+ * One worksheet as CSV, TSV or JSON records, cell text formatted the way the grid shows
+ * it (number formats applied, formulas by their cached or freshly evaluated value); the
+ * same shapes the app's Save As writes (docs/spec/conversions.md, 6). Rows are produced
+ * band by band so a wide, sparse used range never needs a dense grid of the whole sheet.
+ */
+export async function sheetToCsv(
+  path: string,
+  opts: { sheet?: string; format?: SheetTextFormat },
+): Promise<SheetCsv> {
+  const format = opts.format ?? 'csv'
+  const delimiter = format === 'tsv' ? '\t' : ','
+  const shown: string[][] = []
+  const values: unknown[][] = []
   return withOpenWorkbook(path, async (client, wb) => {
     const meta = pickSheet(wb, opts.sheet) as SheetMeta
     const styles = wb.styles ?? []
@@ -119,6 +129,8 @@ export async function sheetToCsv(path: string, opts: { sheet?: string }): Promis
         const grid: string[][] = Array.from({ length: height }, () =>
           Array<string>(meta.columnCount).fill(''),
         )
+        // JSON keeps numbers and booleans typed (sheetRecordsJson)
+        const typed: unknown[][] = Array.from({ length: height }, () => [])
         // OOXML precedence: the cell's own xf, then the row default, then the column default
         const rowStyles = new Map((r.rows ?? []).map((row) => [row.row, row.styleIndex]))
         const pending: { row: number; column: number }[] = []
@@ -131,6 +143,7 @@ export async function sheetToCsv(path: string, opts: { sheet?: string }): Promis
           const styleIndex = c.styleIndex ?? rowStyles.get(c.row) ?? columnStyles.get(c.column)
           const format = styleIndex === undefined ? undefined : styles[styleIndex]?.numberFormat
           grid[c.row - band.startRow]![c.column] = displayText(c.value, format, date1904)
+          typed[c.row - band.startRow]![c.column] = c.value
         }
         if (pending.length && !arrays.length) {
           const evaluated = await recalcRangeForRead(
@@ -147,18 +160,24 @@ export async function sheetToCsv(path: string, opts: { sheet?: string }): Promis
             }
           for (const cell of evaluated.cells) {
             const row = grid[cell.row - band.startRow]
-            if (row && row[cell.column] === '') row[cell.column] = cell.formatted
+            if (row && row[cell.column] === '') {
+              row[cell.column] = cell.formatted
+              typed[cell.row - band.startRow]![cell.column] = cell.number ?? cell.boolean
+            }
           }
         }
-        for (const row of grid) {
-          const line = row.map(csvField).join(',') + '\r\n'
+        for (const [i, row] of grid.entries()) {
+          const line = row.map((text) => delimitedField(text, delimiter)).join(delimiter) + '\r\n'
           chars += line.length
           if (chars > MAX_CSV_CHARS) {
-            throw new CliError(EXIT.conversion, 'sheet is too large to export as CSV', {
+            throw new CliError(EXIT.conversion, `sheet is too large to export as ${format}`, {
               limit_chars: MAX_CSV_CHARS,
             })
           }
-          lines.push(line)
+          if (format === 'json') {
+            shown.push(row)
+            values.push(typed[i]!)
+          } else lines.push(line)
         }
       }
     }
@@ -170,13 +189,15 @@ export async function sheetToCsv(path: string, opts: { sheet?: string }): Promis
       formulas,
       ...(notEvaluated ? { not_evaluated: notEvaluated } : {}),
       ...(arrays.length ? { warnings: [arrayFormulasWarning(arrays)] } : {}),
-      csv: lines.join(''),
+      text: format === 'json' ? sheetRecordsJson(shown, values) : lines.join(''),
     }
   })
 }
 
-// same quoting as the app's csv-export.ts (RFC 4180: quote on comma, quote or newline)
-function csvField(text: string): string {
+// same quoting as the app's csv-export.ts (RFC 4180: quote on the delimiter, quote or newline)
+function delimitedField(text: string, delimiter: string): string {
   const normalized = text.replace(/\r\n|\r/g, '\n')
-  return /[",\n]/.test(normalized) ? `"${normalized.replace(/"/g, '""')}"` : normalized
+  return normalized.includes(delimiter) || /["\n]/.test(normalized)
+    ? `"${normalized.replace(/"/g, '""')}"`
+    : normalized
 }

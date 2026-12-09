@@ -301,7 +301,7 @@ export async function qualityStart(): Promise<number> {
     .quality!
 }
 
-function pngBytes(p: Pixels): Uint8Array {
+export function pngBytes(p: Pixels): Uint8Array {
   const png = new PNG({ width: p.width, height: p.height })
   png.data = Buffer.from(p.data.buffer, p.data.byteOffset, p.data.length)
   return new Uint8Array(PNG.sync.write(png))

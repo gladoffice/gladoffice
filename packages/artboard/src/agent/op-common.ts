@@ -197,6 +197,8 @@ export interface OpRecord {
   clicks?: number[]
   /** best effort: what the op dropped to apply (kf-step-ease.ts) */
   warnings?: string[]
+  /** recolorDesign: the text boxes whose font changed (`changed`: the colours moved) */
+  fonts?: number
 }
 
 /** audio a host read for an op before the batch runs (video-ops.ts addAudioClip) */

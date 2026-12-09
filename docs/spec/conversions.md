@@ -422,9 +422,10 @@ its JSON`.
   (`openCsv`), so types are read as for CSV, and the file keeps its identity: Save
   writes it back as JSON. Other JSON (an empty list, a list of plain values, an object
   with no or several lists) fails to open with "This JSON is not a table" (the tab's
-  failure panel); Code & Text still opens it. `apps/sheets/src/shared/json-table.ts`
+  failure panel); Code & Text still opens it. `@gladoffice/sheets-core/json-table`
   (own code) holds both directions and loads only when a `.json` file opens in Sheets
-  or a sheet saves as JSON.
+  or a sheet saves as JSON; the CLI's `convert x.xlsx --to json` writes the same records
+  (CLI matrix).
 - **Save As JSON** (`saveFormat_json`, in every workbook's Save as type list, after its
   package format): the active sheet's used range as an array of objects keyed by the
   first row (a blank heading is named by its column letter, a repeated one numbered:
@@ -443,7 +444,7 @@ its JSON`.
   refused with a reason. The writer (`apps/sheets/src/renderer/table-export.ts`) loads
   on the export.
 
-Acceptance (`apps/sheets/tests/json-table.test.ts`, `apps/sheets/tests/html-export.test.ts`):
+Acceptance (`packages/sheets-core/tests/json-table.test.ts`, `apps/sheets/tests/html-export.test.ts`):
 
 - `an array of objects opens as a sheet with a header row`
 - `a rows object and an array of arrays open as a sheet`
@@ -1217,7 +1218,11 @@ Word → PNG pages is `render` (any dedicated command, Export front door below);
 targets point to the app. Since 2026-12-06 (CLI parity, P6, P7, P14, C1) the PDF editor's
 converters and Code & Text's data Save As are routes too (Headless exports, PDF editor and
 Data below); their rows run on `matrix.txt`, `matrix.json`, `matrix.yaml`, `matrix.toml`,
-`matrix-data.xml`, `matrix.tsv`, the viewers' pictures and a TGA written by the test. The
+`matrix-data.xml`, `matrix.tsv`, the viewers' pictures and a TGA written by the test. Since
+2026-12-09 (parity recount) Word → TXT writes Docs' Save As › Plain text
+(`@gladoffice/docs-core/plain-text`, warning `formatting_dropped` when something was lost), and
+a workbook → TSV and JSON write Sheets' Save As of the active sheet (or `--sheet`): TSV with a
+byte-order mark like CSV, JSON as section 6's records. The
 viewers' other Save As (V3 to V5, 2026-12-06: EML and MSG → PDF, ICS and VCF → XLSX, IPYNB →
 PDF, fonts → TTF, OTF, WOFF2) run on `viewers/mail.eml`, `matrix.msg`, `matrix.ics`,
 `matrix.vcf`, `matrix.ipynb`, `viewers/matrix.otf`, the repository's Carlito and the WOFF,
