@@ -54,17 +54,29 @@ describe('inline content controls', () => {
       expect(xml, empty).toContain('typed text')
       expect(xml, empty).toMatch(/typed text<\/w:t><\/w:r><w:sdt><w:sdtPr><w:id w:val="9"\/>/)
     }
-    // one inside another control is not moved out of it
-    const nested = await parseDocx(
+  })
+
+  it('an empty control nested in another control stays inside it', async () => {
+    const empty = (id: number) => `<w:sdt><w:sdtPr><w:id w:val="${id}"/></w:sdtPr></w:sdt>`
+    const doc = await parseDocx(
       await buildDocx({
-        bodyXml: `<w:p>${control(1, `${run('a')}<w:sdt><w:sdtPr><w:id w:val="2"/></w:sdtPr></w:sdt>`)}</w:p>`,
+        bodyXml:
+          `<w:p>${control(1, `${run('a')}${empty(2)}`)}</w:p>` +
+          `<w:p>${run('b')}${control(3, empty(4))}</w:p>`,
       }),
     )
-    const saved = await saveDocx(nested, [
-      { kind: 'generated', docxIndex: 0, block: { type: 'paragraph', runs: [{ text: 'b' }] } },
-    ])
+    const saved = await saveDocx(
+      doc,
+      doc.blocks.map((block) => ({
+        kind: 'generated' as const,
+        docxIndex: block.docxIndex!,
+        block: { type: 'paragraph' as const, runs: block.runs!.map((r) => ({ ...r, text: `${r.text}x` })) },
+      })),
+    )
     const xml = await (await JSZip.loadAsync(saved)).file('word/document.xml')!.async('string')
-    expect(xml).not.toMatch(/<\/w:sdt><w:sdt><w:sdtPr><w:id w:val="2"\/>|b<\/w:t><\/w:r><w:sdt>/)
+    expect(xml).toMatch(/<w:id w:val="1"\/>[^]*ax<\/w:t><\/w:r><w:sdt><w:sdtPr><w:id w:val="2"\/><\/w:sdtPr><\/w:sdt><\/w:sdtContent><\/w:sdt>/)
+    // a control holding only an empty one goes to the paragraph end with it
+    expect(xml).toMatch(/bx<\/w:t><\/w:r><w:sdt><w:sdtPr><w:id w:val="3"\/>[^]*<w:id w:val="4"\/>/)
   })
 
   const control = (id: number, content: string) =>

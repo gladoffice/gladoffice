@@ -131,6 +131,25 @@ describe('content controls through edits', () => {
     expect(xml).toMatch(/>st<\/w:t><\/w:r><\/w:p><w:sdt><w:sdtPr><w:id w:val="1"\/>/)
   })
 
+  it('Enter at the very start of a controlled list item in a cell keeps its text in the control', async () => {
+    const li = (text: string) =>
+      `<w:p><w:pPr><w:numPr><w:ilvl w:val="0"/><w:numId w:val="2"/></w:numPr></w:pPr>${run(text)}</w:p>`
+    const { xml } = saved(
+      await editAndSave(
+        { bodyXml: table([control(1, li('start'))]), withNumbering: true },
+        (editor) => {
+          editor.commands.setTextSelection(after(editor, 'start', 0))
+          ;(editor.commands as unknown as { continueDocList: () => boolean }).continueDocList()
+        },
+      ),
+    )
+    expect(inside(xml, 1)).toEqual(['start'])
+    // the new empty item is before the control, in the same list
+    expect(xml).toMatch(
+      /<\/w:tcPr><w:p\b(?:(?!<\/w:p>)[^])*<w:numId w:val="2"\/>(?:(?!<\/w:p>)[^])*<\/w:p><w:sdt><w:sdtPr><w:id w:val="1"\/>/,
+    )
+  })
+
   it('typing in a table of contents heading keeps its bookmark', async () => {
     const { xml } = saved(
       await editAndSave(
@@ -138,7 +157,8 @@ describe('content controls through edits', () => {
           1,
           // Word puts the heading's bookmark start before the paragraph, in the control
           '<w:bookmarkStart w:id="5" w:name="_Toc1" w:displacedByCustomXml="prev"/>' +
-            `<w:p>${run('Contents')}<w:bookmarkEnd w:id="5"/></w:p>`,
+            `<w:p>${run('Contents')}<w:bookmarkEnd w:id="5"/></w:p>` +
+            `<w:p><w:hyperlink w:anchor="_Toc1">${run('Entry')}</w:hyperlink></w:p>`,
           '<w:docPartObj><w:docPartGallery w:val="Table of Contents"/></w:docPartObj>',
         ) + p('Body'),
         (editor) => {

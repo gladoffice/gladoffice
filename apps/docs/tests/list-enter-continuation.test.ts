@@ -70,6 +70,24 @@ describe('Enter continues a list', () => {
     editor.destroy()
   })
 
+  it("Enter at the start of a list item puts an empty item before it and keeps the item's anchor", () => {
+    const editor = listEditor('ordered')
+    editor.commands.command(({ tr }) => {
+      tr.setNodeAttribute(0, 'docxIndex', 4)
+      return true
+    })
+    editor.commands.setTextSelection(1)
+    pressEnter(editor)
+    expect(blockKinds(editor)).toEqual(['docListItem', 'docListItem'])
+    const [empty, item] = [editor.state.doc.child(0), editor.state.doc.child(1)]
+    expect(empty.textContent).toBe('')
+    expect([empty.attrs.numId, empty.attrs.docxIndex]).toEqual(['3', null])
+    expect([item.textContent, item.attrs.docxIndex]).toEqual(['first', 4])
+    // the caret stays with the text
+    expect(editor.state.selection.$from.parent).toBe(item)
+    editor.destroy()
+  })
+
   it('Enter in an empty item leaves the list', () => {
     const editor = listEditor('bullet', '')
     editor.commands.setTextSelection(1)

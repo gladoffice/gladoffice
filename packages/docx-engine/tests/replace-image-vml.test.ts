@@ -197,6 +197,45 @@ describe('a replaced picture leaves no old bytes in its VML', () => {
     }
   })
 
+  it("a VML stamp sharing its image with a neighbour's fallback is the one replaced and resized", async () => {
+    // the photo's VML fallback names the stamp's image (rId10)
+    const photo = withFallback(drawing('', '<a:blip r:embed="rId12"/>'), vmlPict())
+    const stamp = `<w:r>${vmlPict().replace('p1', 'p2')}</w:r>`
+    const opened = await parseDocx(
+      await buildDocx({
+        bodyXml: `<w:p>${photo}${stamp}</w:p>`,
+        withImage: true,
+        docRootExtraAttrs: NS,
+        extraRels:
+          '<Relationship Id="rId12" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/photo.png"/>',
+        binaryParts: [
+          { path: 'word/media/photo.png', base64: NEW_PNG, extension: 'png', contentType: 'image/png' },
+        ],
+      }),
+    )
+    const block = opened.blocks.find((b) => b.type === 'image')!
+    expect(block.imageRId).toBe('rId10')
+    const saved = await saveDocx(opened, [
+      {
+        kind: 'xml',
+        xml: onPicture(block.originalXml!, block.imageRId, (xml) =>
+          patchImageParagraphXml(xml, { widthPx: 80, heightPx: 80 }),
+        ),
+        replaceImage: { base64: NEW_PNG, mime: 'image/png', rId: block.imageRId },
+      },
+    ])
+    const xml = await (await JSZip.loadAsync(saved)).file('word/document.xml')!.async('string')
+    const [photoXml, stampXml] = xml.split('id="p2"')
+    // the photo and its fallback are as they were
+    expect(photoXml).toContain('<a:blip r:embed="rId12"/>')
+    expect(photoXml).toContain('<wp:extent cx="762000" cy="508000"/>')
+    expect(photoXml).toContain('r:id="rId10"')
+    expect(photoXml).toContain('width:60pt;height:40pt')
+    // the stamp has the new picture and size
+    expect(stampXml).toContain('width:60pt;height:60pt')
+    expect(stampXml).not.toContain('rId10')
+  })
+
   it('a resized VML-only picture reopens at its new size', async () => {
     const r = await replacedPicture(`<w:r>${vmlPict()}</w:r>`, (xml) =>
       patchImageParagraphXml(xml, { widthPx: 80, heightPx: 80 }),
