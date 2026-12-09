@@ -2,7 +2,17 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { expect, test, type Page } from '@playwright/test'
-import { editor, fallbackFileApis, dropFile, homeCardName, repoRoot } from './helpers'
+import { writeWav } from '../../packages/audio-core/src/wav'
+import { withWavLabels } from '../../packages/audio-core/src/wav-labels'
+import {
+  closeActive,
+  editor,
+  fallbackFileApis,
+  dropFile,
+  homeCardName,
+  repoRoot,
+  saveDownload,
+} from './helpers'
 
 // Playwright's WebKit fails every navigation while context.setOffline(true) is
 // active, even one a service worker answers without touching the network (a
@@ -232,6 +242,74 @@ for (const item of [
     await expect(page.locator('#notices [role="alert"]')).toHaveCount(0)
   })
 }
+
+// docs/spec/audio.md, Budgets: the on-use parts and the encode Worker's tag writer offline
+test("Audio opened once online shows a WAV's labels and saves it as FLAC offline", async ({
+  page,
+  context,
+  browserName,
+}, testInfo) => {
+  await fallbackFileApis(page)
+  await page.goto('/')
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready
+    if (!navigator.serviceWorker.controller)
+      await new Promise<void>((resolve) =>
+        navigator.serviceWorker.addEventListener('controllerchange', () => resolve(), {
+          once: true,
+        }),
+      )
+  })
+  await page.locator('.create-card.audio').click()
+  await expect(page.locator('.editor-page[data-editor-kind="audio"]')).toBeVisible()
+  const required = await page.evaluate(async () => {
+    const manifest = (await (await fetch('editor-preload.json')).json()) as {
+      editors: Record<string, string[]>
+    }
+    return manifest.editors.audio!.filter((path) => path.endsWith('.js'))
+  })
+  for (const part of [/\/write-guard-[^/]+\.js$/, /\/LabelStrip-[^/]+\.js$/, /\/tags-[^/]+\.js$/])
+    expect(
+      required.some((path) => part.test(path)),
+      String(part),
+    ).toBe(true)
+  // the service worker holds every file of Audio's offline copy
+  await expect
+    .poll(
+      async () =>
+        page.evaluate(async (paths) => {
+          const keys = new Set(
+            (
+              await Promise.all(
+                (await caches.keys()).map(async (name) =>
+                  (await (await caches.open(name)).keys()).map((request) => request.url),
+                ),
+              )
+            ).flat(),
+          )
+          return paths.every((path) => keys.has(new URL(path, document.baseURI).href))
+        }, required),
+      { timeout: 60_000 },
+    )
+    .toBe(true)
+  await closeActive(page)
+  if (webkitCannotEmulateOffline(browserName)) return
+  await context.setOffline(true)
+  const rate = 44100
+  const tone = Float32Array.from(
+    { length: rate },
+    (_, i) => 0.4 * Math.sin((2 * Math.PI * 440 * i) / rate),
+  )
+  const wav = withWavLabels(writeWav([tone], rate), [
+    { id: 'l1', at: rate / 4, end: rate / 4, text: 'Verse' },
+  ])
+  await dropFile(page, 'labelled.wav', Buffer.from(wav), 'audio/wav')
+  const root = page.locator('.editor-panel:not([hidden]) .editor-page[data-editor-kind="audio"]')
+  await expect(root.locator('.au-labels')).toContainText('Verse')
+  const { bytes } = await saveDownload(page, testInfo, 'labelled.flac', 'flac')
+  expect(bytes.subarray(0, 4).toString('latin1')).toBe('fLaC')
+  await expect(page.locator('#notices [role="alert"]')).toHaveCount(0)
+})
 
 // docs/spec/shell.md, Idle preload of the main editors: a worker's own lazy parts
 test('a compressed MusicXML file opens for the first time offline once the installed app prefetched Music', async ({

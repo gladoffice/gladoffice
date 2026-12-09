@@ -160,3 +160,55 @@ it("a new Docs file made offline finds the .docx build Worker's lazy parts (fiel
     expect(lists.opening!.docs, file).not.toContain(file)
   }
 })
+
+// docs/spec/audio.md, Budgets
+it("an Audio opened once online keeps Save's write guard, the label strip and the encode Worker's tag writer offline", async () => {
+  vi.resetModules()
+  const { editorSources } = await import('../config/build-env')
+  const { workerImportGraph, workerModuleGraph } = await import('../config/capture-worker-graph')
+  const { editorPreload } = await import('../config/editor-preload')
+  const { bundle, chunks } = bundleFor(editorSources)
+  const asset = (fileName: string, source: string) =>
+    (bundle[fileName] = { type: 'asset', fileName, source } as unknown as OutputBundle[string])
+  const lazy = (fileName: string, module: string) => {
+    const chunk = {
+      type: 'chunk',
+      fileName,
+      modules: { [`/repo/${module}`]: {} },
+      imports: [],
+      dynamicImports: [],
+      code: '',
+    } as unknown as OutputChunk
+    bundle[fileName] = chunk
+    chunks.push(chunk)
+  }
+  const audio = bundle['assets/audio.js'] as OutputChunk
+  audio.code = 'new URL("worker-E.js",import.meta.url)'
+  audio.dynamicImports = ['assets/write-guard-G.js', 'assets/LabelStrip-L.js']
+  lazy('assets/write-guard-G.js', 'packages/platform/src/write-guard.ts')
+  lazy('assets/LabelStrip-L.js', 'apps/audio/src/LabelStrip.svelte')
+  // the encode Worker writes a FLAC's comment block with `tags`; its MP3 encoder stays out
+  asset('assets/worker-E.js', 'import("./tags-T.js");import("./mp3-M.js")')
+  asset('assets/tags-T.js', '')
+  asset('assets/mp3-M.js', '')
+  Object.assign(workerImportGraph, {
+    'worker:assets/worker-E.js': ['assets/tags-T.js', 'assets/mp3-M.js'],
+    'worker:assets/tags-T.js': [],
+    'worker:assets/mp3-M.js': [],
+  })
+  Object.assign(workerModuleGraph, {
+    'worker:assets/tags-T.js': ['packages/audio-core/src/tags.ts'],
+    'worker:assets/mp3-M.js': ['packages/audio-core/src/encoders/mp3.ts'],
+  })
+  const fail = (message: string): never => {
+    throw new Error(message)
+  }
+  const preload = editorPreload(bundle, chunks, [], fail)
+  const lists = JSON.parse(preload.source) as Record<string, Record<string, string[]>>
+  for (const file of ['assets/write-guard-G.js', 'assets/LabelStrip-L.js', 'assets/tags-T.js']) {
+    expect(preload.editorAssets.audio, file).toContain(file)
+    expect(lists.onUse!.audio, file).toContain(file)
+    expect(lists.opening!.audio, file).not.toContain(file)
+  }
+  expect(preload.editorAssets.audio).not.toContain('assets/mp3-M.js')
+})
