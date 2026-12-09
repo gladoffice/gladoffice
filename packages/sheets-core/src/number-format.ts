@@ -125,7 +125,7 @@ export function formatPattern(
     })
     if (!meridiem) return text
     let index = 0
-    // the Region's own words for AM (`午前`) where it has them
+    // the Region's own word for AM where it has one (Japan's)
     const am = numfmt.format('AM/PM', 0, { locale: regionFormats().locale })
     return text.replace(MERIDIEM_MARK, (_, half: string) => {
       const [a, p] = meridiem.letters[index++] ?? ['a', 'p']
