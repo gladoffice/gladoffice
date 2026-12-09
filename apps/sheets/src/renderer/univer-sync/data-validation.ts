@@ -47,6 +47,7 @@ export function collectDvStates(
 /// OOXML errorStyle ↔ Univer DataValidationErrorStyle (INFO=0, STOP=1,
 /// WARNING=2). "stop" is the OOXML default.
 const DV_ERROR_STYLES: Record<string, number> = { stop: 1, warning: 2, information: 0 }
+const OPERATOR_TYPES = new Set(['whole', 'decimal', 'date', 'time', 'textLength'])
 
 /// Installs the file's validation rules verbatim into Univer's model — the
 /// model is the wire format for the declarative save, so install fidelity IS
@@ -118,7 +119,12 @@ export function toUniverDvRule(
   } else if (type === 'custom' && formula1 !== undefined) {
     formula1 = `=${formula1.replace(/^=/, '')}`
   }
-  const errorStyle = rule.errorStyle === undefined ? undefined : DV_ERROR_STYLES[rule.errorStyle]
+  // Excel leaves OOXML's defaults out (operator between, errorStyle stop); Univer enforces a
+  // rule only with an operator and refuses an entry only at Stop. A rule that shows no alert
+  // lets any entry in, as in Excel, so it is never Stop (the default the save leaves out).
+  const operator = rule.operator ?? (OPERATOR_TYPES.has(type) ? 'between' : undefined)
+  const style = rule.errorStyle ?? 'stop'
+  const errorStyle = rule.showErrorMessage || style !== 'stop' ? DV_ERROR_STYLES[style] : undefined
   return {
     uid,
     type,
@@ -129,7 +135,7 @@ export function toUniverDvRule(
       endColumn: area.endColumn,
     })),
     allowBlank: rule.allowBlank,
-    ...(rule.operator === undefined ? {} : { operator: rule.operator }),
+    ...(operator === undefined ? {} : { operator }),
     ...(formula1 === undefined ? {} : { formula1 }),
     // Univer overloads a list rule's formula2 as its per-item color list;
     // file list rules may carry a junk formula2 (LibreOffice writes "0"),

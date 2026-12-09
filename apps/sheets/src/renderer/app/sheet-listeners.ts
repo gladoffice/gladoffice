@@ -573,7 +573,12 @@ export function installJournalListener(deps: JournalListenerDeps) {
       event.id === SET_NUMFMT_MUTATION
         ? recordSetNumfmt(state.editJournal, params.subUnitId, params)
         : event.id === REMOVE_NUMFMT_MUTATION
-          ? recordRemoveNumfmt(state.editJournal, params.subUnitId, params)
+          ? recordRemoveNumfmt(
+              state.editJournal,
+              params.subUnitId,
+              params,
+              shownFormatAt(runtime, params.subUnitId),
+            )
           : recordSetRangeValues(
               state.editJournal,
               params.subUnitId,
@@ -924,4 +929,15 @@ export function installStructuralListener(deps: StructuralListenerDeps) {
       setMessage(t('appMoveRowsColsUnsaved'))
     }
   })
+}
+
+/// The format a grid cell shows once its own is gone (its row's or column's, else General);
+/// undefined where the grid holds no cell, so a window not loaded keeps the file's.
+function shownFormatAt(runtime: UniverRuntime, sheetId: string) {
+  const worksheet = runtime.univerAPI.getActiveWorkbook()?.getSheetBySheetId(sheetId)?.getSheet()
+  if (!worksheet) return undefined
+  return (row: number, column: number): string | undefined =>
+    worksheet.getCellRaw(row, column)
+      ? worksheet.getComposedCellStyle(row, column).n?.pattern || 'General'
+      : undefined
 }

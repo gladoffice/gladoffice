@@ -378,7 +378,7 @@ describe('blankXlsxBuffer', () => {
 
 describe('sheetCsvToXlsxBuffer (AI create_document)', () => {
   it('never sniffs the delimiter: semicolon-heavy cells stay one column', async () => {
-    // csvField quotes neither ; nor \t — sniffing would split these cells
+    // an unquoted ; or \t in the grid would split these cells if sniffed
     const buffer = await sheetCsvToXlsxBuffer('a;b;c,x\r\nd;e;f,y\r\n', 'de')
     const zip = await JSZip.loadAsync(buffer)
     const sheet = await sheetWithTexts(buffer)

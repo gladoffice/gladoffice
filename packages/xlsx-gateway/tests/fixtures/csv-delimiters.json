@@ -1,5 +1,11 @@
 [
   {
+    "name": "Sheets' own CSV quotes a semicolon in a text, so it splits at the comma",
+    "text": "\"ACME;Ltd\",3\r\n\"BETA;Ltd\",4\r\n",
+    "decimalComma": true,
+    "delimiter": ","
+  },
+  {
     "name": "a sep= line wins",
     "text": "sep=;\nname;qty\nApple;3\n",
     "decimalComma": false,

@@ -2817,7 +2817,11 @@ never shows a download bar`.
       `onEdit(rev)` (replacing `onDirty`; a clean report no longer exists). The tab keeps
       `editRev` (last reported), `savedRev` (what its own file holds) and `copiedRev` (what its
       recovery copy holds). **Unsaved is `editRev > savedRev`**, nothing else; an undo back to
-      the saved text is still unsaved until a Save, as in Audio today.
+      the saved text is still unsaved until a Save, as in Audio today. One exception: an
+      editor that reopens the tab's own file and drops every edit (Sheets' Reopen as…) reports
+      `onReverted()`, and a tab with its own file counts as saved at its last revision; a
+      document in no file stays unsaved. Acceptance: `an editor's revert to the tab's file
+marks the tab saved, but not a document in no file` (`apps/web/tests/save-state.test.ts`).
     - **Captures.** A capture answers `{ bytes, rev, captureId }`. The editor reads the
       committed document and its `rev` in one synchronous step before any await (never a live
       preview, an open dialog's or tool's state, or a mesh in edit), then encodes from that

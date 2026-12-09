@@ -6,6 +6,7 @@
 /// and writes UTF-8 with a BOM so Excel reopens it correctly.
 
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
+import { csvField } from '@gladoffice/sheets-core/csv-field'
 import { MAX_CSV_EXPORT_CHARS } from '../shared/ipc-channels'
 import type { WorkbookExportCsvRequest } from '../shared/desktop-api'
 import { formulaViewSheets } from './formula-view'
@@ -48,16 +49,6 @@ interface CsvWorksheet {
 /** The delimited formats Export writes: CSV (commas) and TSV (tabs). */
 export type DelimitedFormat = 'csv' | 'tsv'
 const DELIMITERS: Record<DelimitedFormat, string> = { csv: ',', tsv: '\t' }
-
-/// A field quoted as Excel quotes it when it carries the delimiter, a quote or a newline.
-/// A rich-text cell's display text is its document's dataStream, closed by CR LF: that
-/// end is not part of the cell's text.
-export function csvField(text: string, delimiter = ','): string {
-  const normalized = text.replace(/\r\n$/, '').replace(/\r\n|\r/g, '\n')
-  return normalized.includes(delimiter) || /["\n]/.test(normalized)
-    ? `"${normalized.replace(/"/g, '""')}"`
-    : normalized
-}
 
 export function csvFromDisplayRows(rows: readonly (readonly string[])[], delimiter = ','): string {
   return rows

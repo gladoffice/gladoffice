@@ -352,8 +352,8 @@ function bodyRowsAgreeOnWidth(rows: readonly (readonly string[])[]): boolean {
 /**
  * xlsx from the app's OWN comma-serialized sheet grid (AI create_document):
  * unlike the import path above, the delimiter is fixed to comma — cell text
- * may legitimately hold more semicolons/tabs than commas (csvField quotes
- * neither), and sniffing would then split the wrong columns — and an
+ * may legitimately hold more semicolons/tabs than commas (the caller's grid
+ * need not quote them), and sniffing would then split the wrong columns — and an
  * all-empty grid becomes a valid blank workbook instead of an import error.
  */
 export async function sheetCsvToXlsxBuffer(csvText: string, sheetName = 'Sheet1'): Promise<Buffer> {

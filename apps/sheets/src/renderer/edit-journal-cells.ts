@@ -89,27 +89,43 @@ export function recordSetNumfmt(
   return recorded
 }
 
-/// Ingests a `sheet.mutation.remove.numfmt` payload (`{ranges}`), which an undo also sends.
+/// Ingests a `sheet.mutation.remove.numfmt` payload (`{ranges}`), sent by an undo and by
+/// General chosen. `formatAt` gives the format a grid cell shows now (its row's or column's,
+/// else General), saved over the file's own (spreadsheet.md, Region); undefined: no grid cell,
+/// so only a journaled format is dropped.
 export function recordRemoveNumfmt(
   journal: EditJournal,
   sheetId: string,
   params: unknown,
+  formatAt?: (row: number, column: number) => string | undefined,
 ): JournalEntry[] {
   const ranges = (params as { ranges?: unknown } | null)?.ranges
-  const entries = journal.cells.get(sheetId)
-  if (!Array.isArray(ranges) || !entries) return []
+  if (!Array.isArray(ranges)) return []
   const recorded: JournalEntry[] = []
   for (const range of ranges as CellRange[]) {
-    for (const entry of journalEntriesInRange(journal, sheetId, range)) {
-      if (entry.style?.numberFormat === undefined) continue
-      const { numberFormat: _, ...style } = entry.style
-      const key = `${entry.row}:${entry.column}`
-      const next = { ...entry, style }
-      // Still reported when dropped, so the listener refreshes the pending-edit count.
-      if (!entry.hasValue && !entry.styleReset && Object.keys(style).length === 0) {
-        entries.delete(key)
-      } else entries.set(key, next)
-      recorded.push(next)
+    const entries = journal.cells.get(sheetId)
+    if (entries) {
+      for (const entry of journalEntriesInRange(journal, sheetId, range)) {
+        if (entry.style?.numberFormat === undefined) continue
+        const { numberFormat: _, ...style } = entry.style
+        const key = `${entry.row}:${entry.column}`
+        const next = { ...entry, style }
+        // Still reported when dropped, so the listener refreshes the pending-edit count.
+        if (!entry.hasValue && !entry.styleReset && Object.keys(style).length === 0) {
+          entries.delete(key)
+        } else entries.set(key, next)
+        recorded.push(next)
+      }
+    }
+    const bounds = [range.startRow, range.endRow, range.startColumn, range.endColumn]
+    if (!formatAt || !bounds.every(isBoundedIndex)) continue
+    for (let row = range.startRow; row <= range.endRow; row += 1) {
+      for (let column = range.startColumn; column <= range.endColumn; column += 1) {
+        const pattern = formatAt(row, column)
+        if (pattern === undefined) continue
+        const entry = mergeIntoJournal(journal, sheetId, row, column, { s: { n: { pattern } } })
+        if (entry) recorded.push(entry)
+      }
     }
   }
   return recorded

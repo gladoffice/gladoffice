@@ -500,9 +500,11 @@ older kinds stay valid.
   Information alert, which the file keeps for Excel. A date is written as its serial
   number in the 1900 date system. The bound, `value2` and calendar-date checks (the
   shorthands' too) are in the op's schema, so `sheet apply`, which does not expand this
-  op, refuses them as the dock does. Left (TODO): a 1904-dated workbook's dates, reading
-  a file's rule back without its default operator and Stop, `showDropdown: false` in the
-  grid, and the options in `read_sheet_features`.
+  op, refuses them as the dock does. A file's rule is installed with the OOXML defaults
+  Excel leaves out (`toUniverDvRule`): no operator is `between` and no error style is Stop,
+  so a reopened rule refuses what Excel refuses; a rule with `showErrorMessage="0"` lets
+  any entry in, as in Excel, so it is never Stop. Left (TODO): a 1904-dated workbook's
+  dates, `showDropdown: false` in the grid, and the options in `read_sheet_features`.
 
 Acceptance (test names):
 
@@ -513,6 +515,8 @@ message and the error alert`.
 operators, text length, input message and error alert`.
 - `apps/sheets/tests/editor-ops-data.test.ts › set_data_validation installs textLength and
 null removes it from grid and save with undo`.
+- `apps/sheets/tests/univer-data-validation.test.ts › a reopened %s rule takes the defaults
+the file leaves out`.
 
 ### Format Cells parity
 

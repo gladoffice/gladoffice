@@ -166,6 +166,17 @@ it('unsaved is only an edit revision past the saved one', async () => {
   expect([tab.savedRev, tab.dirty]).toEqual([1, false])
 })
 
+it("an editor's revert to the tab's file marks the tab saved, but not a document in no file", async () => {
+  const { tab, editor } = await mounted(file('prices', 'Prices.csv'))
+  editor.edit()
+  editor.context.onReverted!()
+  expect([tab.savedRev, tab.dirty]).toEqual([1, false])
+  const fresh = await mounted(undefined)
+  fresh.editor.edit()
+  fresh.editor.context.onReverted!()
+  expect(fresh.tab.dirty).toBe(true)
+})
+
 it('an edit made while a save writes keeps the tab unsaved', async () => {
   const { tab, editor } = await mounted(file('report', 'Report.docx'))
   editor.edit()

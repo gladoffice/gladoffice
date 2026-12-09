@@ -308,6 +308,8 @@ export async function createSheetsBridge(
   let closed = false
   /** an edit since the tab opened its file, also one saved since: a reopen asks first */
   let edited = false
+  /** a save wrote the tab's file since it opened: a reopen no longer gives the file's content */
+  let savedSinceOpen = false
   let savePromise: Promise<OfficeFile> | undefined
   let saveResolve: ((file: OfficeFile) => void) | undefined
   let saveReject: ((error: Error) => void) | undefined
@@ -580,7 +582,9 @@ export async function createSheetsBridge(
         return null
       current = await open({ file, csv: { ...csv, options: { ...csv.options, ...choice } } })
       serializedFile = current.file
+      if (!savedSinceOpen) context.onReverted?.()
       edited = false
+      chosenInfo = null
       return current.metadata
     },
     readWorkbookRange: async (request: Parameters<DesktopApi['readWorkbookRange']>[0]) => {
@@ -761,6 +765,7 @@ export async function createSheetsBridge(
   const saved = (event: Event) => {
     const detail = (event as CustomEvent<{ file: OfficeFile }>).detail
     const { id, name, mimeType } = detail.file
+    savedSinceOpen = true
     current.file = { ...current.file, id, name, mimeType }
     serializedFile = { ...serializedFile, id, name, mimeType }
     // the .gladsheet as written: the next save carries its ids
@@ -967,6 +972,7 @@ export async function createSheetsBridge(
       },
       choose(info: DocInfo): void {
         chosenInfo = info
+        edited = true
         context.onDirty(true)
       },
     },
