@@ -4,7 +4,9 @@
 import type { HeaderFooter } from '@gladoffice/docx-engine'
 import {
   hfCommitTarget,
+  hfLinked,
   resolveHf,
+  sharedPartKeys,
   withHfLink,
   type HfKind,
   type HfSectionState,
@@ -62,25 +64,42 @@ export function readHf(store: HfStore): AiHfState {
 export function setHf(store: HfStore, req: HfRequest): string | null {
   const { kind, view } = req
   const count = store.state().sections.length
+  const last = Math.max(0, count - 1)
   const si = req.section ?? defaultSection(kind, count)
-  if (si < 0 || si >= Math.max(1, count)) return `section must be 0-${Math.max(0, count - 1)}`
+  if (si < 0 || si > last) return `section must be 0-${last}`
+  // the first-page flag the hosts keep is the last section's; an earlier section has its own
+  const ownsFlag = view === 'even' || (req.off ? (req.section ?? last) : si) === last
   if (req.off) {
     if (view === 'default') return 'off needs view "first" or "even"'
+    if (!ownsFlag) return `use set_page_setup { section: ${si}, titlePg: false }`
     store.setVariant(view, false)
     return null
   }
   if (req.linkToPrevious !== undefined) {
-    const next = withHfLink(store.state(), si, kind, view, req.linkToPrevious)
+    const state = store.state()
+    if (req.linkToPrevious === false && hfLinked(state, si, kind, view)) {
+      const inherited = resolveHf(state, si, kind, view)
+      if (inherited.images?.length || hasLayout(inherited.value))
+        return 'the inherited part has pictures, tables or text boxes an own copy would lose; keep it linked'
+    }
+    const next = withHfLink(state, si, kind, view, req.linkToPrevious)
     if (!next) return 'linkToPrevious needs a section after the first'
     store.setEdits(next.edits)
     store.setLinks(next.links)
   }
   if (req.text === undefined) return null
-  if (view !== 'default' && !store.variantOn(view)) store.setVariant(view, true)
+  if (view !== 'default' && ownsFlag && !store.variantOn(view)) store.setVariant(view, true)
   const state = store.state()
   const target = hfCommitTarget(state, si, kind, view)
   if (!target) return 'The header/footer section no longer exists.'
   const current = resolveHf(state, si, kind, view).value
-  store.setEdits({ ...state.edits, [target.key]: applyHfText(current, req.text, req.format) })
+  // sections sharing the part are written once on save: the newest edit is the only one kept
+  const edits = { ...state.edits }
+  for (const key of sharedPartKeys(state, target.owner, kind, view)) delete edits[key]
+  store.setEdits({ ...edits, [target.key]: applyHfText(current, req.text, req.format) })
   return null
+}
+
+function hasLayout(value: HeaderFooter | null): boolean {
+  return !!value?.paras?.some((p) => p.cells || p.boxAnchored || p.runs.some((r) => r.image))
 }

@@ -1187,6 +1187,15 @@ describe('gladoffice docs: comments, revisions, header/footer, images, charts', 
     const sectPrs = (await documentXml(copy)).match(/<w:sectPr[\s\S]*?<\/w:sectPr>/g)!
     expect(sectPrs[0]).toContain('<w:headerReference w:type="default"')
     expect(sectPrs[1]).toContain('<w:headerReference w:type="default"')
+    const partOf = async (sectPr: string) => {
+      const rId = /<w:headerReference w:type="default" r:id="([^"]+)"/.exec(sectPr)![1]
+      const zip = await zipOf(copy)
+      const rels = await zip.file('word/_rels/document.xml.rels')!.async('string')
+      const target = new RegExp(`Id="${rId}"[^>]*Target="([^"]+)"`).exec(rels)![1]
+      return zip.file(`word/${target}`)!.async('string')
+    }
+    expect(await partOf(sectPrs[0])).toContain('Intro')
+    expect(await partOf(sectPrs[1])).toContain('Chapter')
     const read = async () =>
       (await run(['docs', 'read', copy, '--header-footer', '--json'])).json().detail.headerFooter
     expect(await read()).toMatchObject({ header: 'Intro', footerEven: 'Even', evenOddHf: true })

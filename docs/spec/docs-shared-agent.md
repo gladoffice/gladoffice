@@ -621,8 +621,13 @@ the same code.
   last, as before. An edit on a linked section writes the part it shows, as Word does.
   `linkToPrevious` (sections after the first) switches Word's Link to Previous: on drops
   the section's own part, off copies the inherited one into an own part; `text` is then
-  optional. `off: true` with `view` `first` or `even` switches that variant off (the
-  different-first-page flag of the last section, or odd/even pages for the document).
+  optional. Unlinking is refused when the inherited part has pictures, tables or text
+  boxes, which a copy of the text model would lose. Sections whose references name one
+  part share it: the newest edit is the one written. `off: true` with `view` `first` or
+  `even` switches that variant off (the different-first-page flag of the last section, or
+  odd/even pages for the document); an earlier section's first page is its own setting,
+  switched with `set_page_setup` `titlePg`, and writing its first-page text leaves it as
+  it is.
   The section model (`hf-sections.ts`) moved from the app to docs-core, and both hosts
   call the same request code (`ai/hf-access.ts`); the CLI keeps its pending edits by
   section-break block, as the app does.

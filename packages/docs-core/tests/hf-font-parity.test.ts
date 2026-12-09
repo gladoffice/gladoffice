@@ -2,7 +2,7 @@
 // docs/spec/docs-shared-agent.md, Header/footer formatting and Font dialog fields: the agent,
 // `docs apply` and MCP reach the header/footer formatting and the Font dialog's fields.
 import { Editor } from '@tiptap/core'
-import { PAGE_MARK, type SectionInfo } from '@gladoffice/docx-engine'
+import { PAGE_MARK, type HfImage, type SectionInfo } from '@gladoffice/docx-engine'
 import { beforeAll, expect, it } from 'vitest'
 import { executeOps } from '../src/ai/ops'
 import { setHf, type HfStore } from '../src/ai/hf-access'
@@ -122,4 +122,30 @@ it('set_header_footer writes a later section, links it to the previous one and s
   expect(setHf(store, { kind: 'footer', view: 'even', off: true })).toBeNull()
   expect(flags.even).toBe(false)
   expect(setHf(store, { kind: 'footer', view: 'default', off: true })).toMatch(/first.*even/)
+
+  // two sections sharing one part: the newest edit is the one the save writes
+  state = {
+    sections: [section(3, 'rId7'), section(9, 'rId7')],
+    edits: {},
+    links: {},
+    parsed,
+  }
+  setHf(store, { kind: 'header', view: 'default', text: 'B', section: 1 })
+  setHf(store, { kind: 'header', view: 'default', text: 'A', section: 0 })
+  expect(Object.keys(state.edits)).toEqual(['3:header'])
+  expect([header(0), header(1)]).toEqual(['A', 'A'])
+  // an earlier section's first page is its own setting, switched in set_page_setup
+  const cover = { kind: 'header', view: 'first', section: 0 } as const
+  expect(setHf(store, { ...cover, off: true })).toMatch(/set_page_setup/)
+  expect(setHf(store, { ...cover, text: 'Cover' })).toBeNull()
+  expect(flags.first).toBe(false)
+  // unlinking would copy only the text model: a logo inherited from section 0 refuses
+  state = {
+    sections: [section(3, 'rId7'), section(9)],
+    edits: {},
+    links: {},
+    parsed: { hfParts: { rId7: { ...parsed.hfParts.rId7, images: [{} as HfImage] } } },
+  }
+  expect(setHf(store, unlink)).toMatch(/pictures/)
+  expect(state.edits).toEqual({})
 })

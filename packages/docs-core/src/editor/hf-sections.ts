@@ -146,6 +146,20 @@ function pendingForRef(
   return undefined
 }
 
+/** edit keys of the other sections whose reference names the same part as section `si`'s */
+export function sharedPartKeys(
+  state: HfSectionState,
+  si: number,
+  kind: HfKind,
+  variant: HfView,
+): string[] {
+  const rId = refOf(state.sections[si], kind, variant)
+  if (!rId) return []
+  return state.sections
+    .filter((sec, j) => j !== si && refOf(sec, kind, variant) === rId)
+    .map((sec) => editKey(sec.lastBlockIndex, kind, variant))
+}
+
 /** the section's own strip; undefined = it has none and inherits */
 export function ownHf(
   state: HfSectionState,

@@ -156,4 +156,28 @@ describe('header/footer reference quote styles and element forms', () => {
     expect(reparsed.headerText).toBeNull()
     expect(reparsed.headerFirst?.text).toBe('FIRST')
   })
+
+  it('removing an empty-element-pair reference (LibreOffice form) keeps the even one', async () => {
+    const bytes = await buildDocx({
+      bodyXml: BODY,
+      extraRels: REL('rId92', 'header', 'header1.xml') + REL('rId93', 'header', 'header2.xml'),
+      extraParts: [
+        { path: 'word/header1.xml', xml: hdrPart('DEFAULT'), contentType: HEADER_TYPE },
+        { path: 'word/header2.xml', xml: hdrPart('EVEN'), contentType: HEADER_TYPE },
+      ],
+      sectPrExtra:
+        '<w:headerReference w:type="default" r:id="rId92"></w:headerReference>' +
+        '<w:headerReference w:type="even" r:id="rId93"></w:headerReference>',
+    })
+    const parsed = await parseDocx(bytes)
+    const sections = readSections(parsed)
+    const saved = await saveDocx(parsed, [{ kind: 'original', docxIndex: 0 }], {
+      sectionHfUnlink: [
+        { lastBlockIndex: sections.at(-1)!.lastBlockIndex, kind: 'header', variant: 'default' },
+      ],
+    })
+    const reparsed = await parseDocx(saved)
+    expect(reparsed.headerText).toBeNull()
+    expect(reparsed.headerEven?.text).toBe('EVEN')
+  })
 })
