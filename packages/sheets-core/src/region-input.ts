@@ -11,6 +11,7 @@ export interface RegionValue {
   readonly z?: string
 }
 
+const TIMED = /^(\S+) (\d{1,2}):(\d{2})(?::(\d{2}))?$/
 const DATE = /^(\d{1,4})([./-]) ?(\d{1,2})(?:\2 ?(\d{1,4}))?\.?$/
 const DAY_MS = 86_400_000
 const EPOCH = Date.UTC(1899, 11, 30)
@@ -47,6 +48,14 @@ export function regionValue(
   formats = regionFormats(),
 ): RegionValue | null {
   if (formats.locale === 'en-US' && formats.decimal === '.') return null
+  const timed = typed ? TIMED.exec(text) : null
+  if (timed) {
+    const [, day = '', hours = '', minutes = '', seconds = '0'] = timed
+    const date = regionValue(day, false, formats)
+    if (date?.z !== regionFormats().shortDate || +hours > 23 || +minutes > 59 || +seconds > 59)
+      return null
+    return { v: date.v + (+hours * 3600 + +minutes * 60 + +seconds) / 86_400, z: `${date.z} hh:mm` }
+  }
   const { number, dayFirst, yearFirst } = regionRules(formats)
   const match = number.exec(text)
   if (match) {

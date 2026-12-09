@@ -29,6 +29,9 @@ it('a typed value is read as the Region writes it', () => {
   for (const v of ['192.168.1.1', '1.56', '3/31/2016'])
     expect(regionTypedCell({ v }, undefined, false)).toEqual({ v, t: CellValueType.FORCE_STRING })
   // Univer's own reading goes on for the rest, a Text format and formulas keep the text
+  expect(regionTypedCell({ v: '9.3.2016 14:30' }, undefined, false)).toMatchObject({
+    s: { n: { pattern: 'd.m.yyyy hh:mm' } },
+  })
   const kept = [{ v: 'Apfel' }, { v: '14:30' }, { v: '007' }, { v: '=1.5*2' }, { f: '=A1' }]
   for (const cell of kept) expect(regionTypedCell(cell, undefined, false)).toBe(cell)
   const text = { v: '1,5' }
@@ -37,6 +40,21 @@ it('a typed value is read as the Region writes it', () => {
   useRegionFormats(undefined)
   const typed = { v: '3/9/2016' }
   expect(regionTypedCell(typed, undefined, false)).toBe(typed)
+})
+
+it('styled rich text is left to Univer', () => {
+  useRegionFormats('DE')
+  const body = (extra: object) => ({ p: { body: { dataStream: '102\r\n', ...extra } } }) as never
+  const kept = [
+    body({ textRuns: [{ st: 2, ed: 3, ts: { va: 3 } }] }),
+    body({ paragraphs: [{ startIndex: 1 }, { startIndex: 3 }] }),
+    body({ customRanges: [{ startIndex: 0, endIndex: 2, rangeId: 'l', rangeType: 0 }] }),
+  ]
+  for (const cell of kept) expect(regionTypedCell(cell, undefined, false)).toBe(cell)
+  // bold digits are a number still, as Univer reads them
+  expect(
+    regionTypedCell(body({ textRuns: [{ st: 0, ed: 3, ts: { bl: 1 } }] }), undefined, false),
+  ).toMatchObject({ v: 102, t: NUMBER })
 })
 
 it("the editor shows a number with the Region's decimal separator", () => {

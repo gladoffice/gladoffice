@@ -166,6 +166,25 @@ const KEEPS_MACROS: Readonly<Record<string, string>> = {
   gladsheet: 'xlsm',
 }
 
+let regionTurn: Promise<unknown> = Promise.resolve()
+
+/**
+ * `work` with the region's formats, which are module-wide: one MCP server runs many
+ * conversions at once, so they take their turns (spreadsheet.md, Region formats).
+ */
+function inRegion<T>(region: string | undefined, work: () => Promise<T>): Promise<T> {
+  const turn = regionTurn.then(async () => {
+    useRegionFormats(region)
+    try {
+      return await work()
+    } finally {
+      useRegionFormats(undefined)
+    }
+  })
+  regionTurn = turn.catch(() => undefined)
+  return turn
+}
+
 /** `--region XX` (spreadsheet.md, Region formats); none means en-US */
 function regionFlag(args: ParsedArgs): string | undefined {
   const code = flagString(args, 'region')?.toUpperCase()
@@ -419,9 +438,7 @@ async function produce(
     }
   }
   if (from === 'csv' || to === 'csv') {
-    // one MCP server runs many conversions: the region lasts for this one
-    useRegionFormats(regionFlag(args))
-    try {
+    return inRegion(regionFlag(args), async () => {
       if (from === 'csv') {
         const sheet = sheetNameFromStem(basename(input, extname(input)))
         const bytes = await csvToXlsx(readInput(input), sheet, ctx.warn, csvChoiceFlags(args))
@@ -433,9 +450,7 @@ async function produce(
       for (const warning of warnings ?? []) ctx.warn(warning)
       // UTF-8 BOM, as the app writes it, so Excel opens the file without a wizard
       return { bytes: Buffer.from('\ufeff' + csv, 'utf-8'), detail }
-    } finally {
-      useRegionFormats(undefined)
-    }
+    })
   }
   if (from === 'docx' && to === 'html') {
     const doc = await openDocument(readInput(input))

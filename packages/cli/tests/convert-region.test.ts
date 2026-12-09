@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import JSZip from 'jszip'
 import { expect, it } from 'vitest'
 import { run, tempDir } from './helpers'
+import { book } from './xlsx-helpers'
 
 const NS = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'
 const REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
@@ -55,6 +56,36 @@ it('convert --region shows dates and numbers as that region does', async () => {
   expect(await csv()).toBe('3/9/2016,"1,234.50","Wednesday, March 9, 2016"')
   const bad = await run(['convert', book, '--to', 'csv', '--force', '--region', 'Germany'])
   expect(bad.code).not.toBe(0)
+})
+
+it('convert --region writes an uncached formula by its format', async () => {
+  const dir = tempDir()
+  // `create` stores the formula without its value
+  const source = await book(dir, [[1234.5, '=A1/4']])
+  const out = join(dir, 'out.csv')
+  const r = await run(['convert', source, '--to', 'csv', '--out', out, '--force', '--region', 'DE'])
+  expect(r.code, r.stderr).toBe(0)
+  expect(readFileSync(out, 'utf8').slice(1).trim()).toBe('"1234,5","308,625"')
+})
+
+it('concurrent conversions keep their own regions', async () => {
+  const dir = tempDir()
+  const source = join(dir, 'book.xlsx')
+  await workbook(source)
+  const csv = async (name: string, ...flags: string[]) => {
+    const out = join(dir, name)
+    const r = await run(['convert', source, '--to', 'csv', '--out', out, '--force', ...flags])
+    expect(r.code, r.stderr).toBe(0)
+    return readFileSync(out, 'utf8').slice(1).trim()
+  }
+  const [de, us, fr] = await Promise.all([
+    csv('de.csv', '--region', 'DE'),
+    csv('us.csv'),
+    csv('fr.csv', '--region', 'FR'),
+  ])
+  expect(de).toBe('9.3.2016,"1.234,50","Mittwoch, 9. März 2016"')
+  expect(us).toBe('3/9/2016,"1,234.50","Wednesday, March 9, 2016"')
+  expect(fr).toMatch(/^09\/03\/2016,"1\s234,50",mercredi 9 mars 2016$/)
 })
 
 it('convert --region reads a CSV as that region writes it', async () => {

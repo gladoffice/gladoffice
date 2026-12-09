@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { numberFormatCategories } from '../src/renderer/number-format'
+import { useRegionFormats } from '@gladoffice/sheets-core/region-formats'
 import { getSystemShortDate, setSystemShortDate } from '@gladoffice/xlsx-gateway/shared/short-date'
 import {
   DATE_PATTERNS,
@@ -152,6 +153,16 @@ describe('preview', () => {
     expect(numfmtPreview('#,##0.00', 1234.56)).toBe('1,234.56')
     expect(numfmtPreview('0.00%', 0.5)).toBe('50.00%')
     expect(numfmtPreview('', 1234.56)).toBe('1234.56')
+  })
+
+  it("the preview shows the Region's separators", () => {
+    useRegionFormats('DE')
+    try {
+      expect(numfmtPreview('#,##0.00', 1234.56)).toBe('1.234,56')
+      expect(numfmtPreview('[$-F800]', 42438)).toBe('Mittwoch, 9. März 2016')
+    } finally {
+      useRegionFormats(undefined)
+    }
   })
 
   it('renders negatives per style', () => {
