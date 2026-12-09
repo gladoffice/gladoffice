@@ -62,7 +62,7 @@
           "src": ["docs/spec/font-embedding.md › 4. Faces and bytes (Office cloud fonts)"]
         },
         {
-          "text": "If a document with embedded Chinese, Japanese or Korean fonts is saved again in Microsoft Word, some bold text in those languages may then show in a system font. This is a limitation of Word; the original file is not affected.",
+          "text": "If a document with embedded Chinese, Japanese or Korean fonts is saved again in Microsoft Word, some bold text in those languages may then show in a system font. This is a limitation of Word; keep the copy saved by GladOffice to be safe.",
           "src": [
             "docs/spec/font-embedding.md › 4. Faces and bytes (Word saving embedded East Asian fonts)"
           ]
