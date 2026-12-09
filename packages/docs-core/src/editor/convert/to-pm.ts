@@ -452,12 +452,14 @@ function cellContentNodes(cell: TableCell): PmNode[] {
     const list = 'list' in paragraph ? paragraph.list : undefined
     const styleId = ('styleId' in paragraph ? paragraph.styleId : undefined) ?? null
     const markHidden = !!cell.hideMark && pi === all.length - 1
+    const paraMarkIns = ('paraMarkIns' in paragraph && paragraph.paraMarkIns) || null
     return list
       ? {
           type: 'docListItem',
           attrs: {
             ...formatAttrs(paragraph, paragraph.runs),
             markHidden,
+            paraMarkIns,
             styleId,
             kind: list.kind,
             numId: list.numId,

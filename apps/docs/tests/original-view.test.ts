@@ -115,6 +115,24 @@ it('an accepted moved-here or inserted list item is numbered in Original view', 
   ])
 })
 
+it('a list item in a table cell whose mark is inserted has no number in Original view', async () => {
+  const editor = await open(
+    '<w:tbl><w:tblPr><w:tblW w:w="4000" w:type="dxa"/></w:tblPr><w:tblGrid><w:gridCol w:w="4000"/></w:tblGrid>' +
+      '<w:tr><w:tc><w:tcPr><w:tcW w:w="4000" w:type="dxa"/></w:tcPr>' +
+      item('One') +
+      item('New', 'w:ins') +
+      item('Two') +
+      '</w:tc></w:tr></w:tbl>',
+  )
+  expect(markers(editor).map(([, marker]) => marker)).toEqual(['1.', '2.', '3.'])
+  setRevisionDisplay('original')
+  expect(markers(editor)).toEqual([
+    ['One', '1.'],
+    ['New', ''],
+    ['Two', '2.'],
+  ])
+})
+
 it('a table row the view hides takes no list number', async () => {
   const row = (text: string, trPr = '') =>
     `<w:tr>${trPr}<w:tc><w:tcPr><w:tcW w:w="4000" w:type="dxa"/></w:tcPr>${item(text)}</w:tc></w:tr>`

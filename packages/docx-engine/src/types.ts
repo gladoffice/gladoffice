@@ -1243,6 +1243,8 @@ export interface TableParagraph extends ParaFormat {
   styleId?: string
   /** list paragraph inside the cell (w:numPr) */
   list?: { kind: 'bullet' | 'ordered'; numId: string; ilvl: number }
+  /** as Block.paraMarkIns */
+  paraMarkIns?: true
 }
 
 /** One cell border (a w:tcBorders child element) */
