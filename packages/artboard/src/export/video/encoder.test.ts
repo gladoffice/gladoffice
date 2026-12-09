@@ -140,6 +140,12 @@ describe('soundChunks', () => {
       [1920, 960],
     ])
     expect(soundChunks('aac', 5, 5)).toEqual([])
+    // a feed that stopped off the grid continues to the next frame boundary first
+    expect(soundChunks('aac', 300, 2100)).toEqual([
+      [300, 724],
+      [1024, 1024],
+      [2048, 52],
+    ])
     // a second of sound: 47 samples, every start later than the one before
     const second = soundChunks('aac', 0, 48_000)
     expect(second).toHaveLength(47)

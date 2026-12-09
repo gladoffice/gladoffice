@@ -289,7 +289,12 @@ export function videoSourceOptions<Q>(
 export function soundChunks(codec: AudioCodecId, from: number, to: number): [number, number][] {
   const frame = codec === 'aac' ? 1024 : 960
   const chunks: [number, number][] = []
-  for (let at = from; at < to; at += frame) chunks.push([at, Math.min(frame, to - at)])
+  // pieces end on the codec's frame grid, so a short one never shifts those after it
+  for (let at = from; at < to;) {
+    const next = Math.min(to, (Math.floor(at / frame) + 1) * frame)
+    chunks.push([at, next - at])
+    at = next
+  }
   return chunks
 }
 
