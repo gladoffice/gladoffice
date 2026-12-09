@@ -341,3 +341,41 @@ it('hands the active session to the next strip before announcing its handle', ()
   expect(second.target.querySelector('.page-hf-editor')).not.toBeNull()
   expect(changes).toHaveLength(3)
 })
+
+it('Original view draws a header run with a tracked format change in its previous formatting', () => {
+  const revised: HeaderFooter = {
+    text: 'Revised',
+    paras: [
+      {
+        runs: [
+          {
+            text: 'Revised',
+            bold: true,
+            color: 'FF0000',
+            sizeHalfPoints: 28,
+            rPrChange: { author: 'A', old: { italic: true } },
+          },
+        ],
+      },
+    ],
+  }
+  const { target, props } = setup({ value: revised, readOnly: true })
+  const span = () =>
+    [...target.querySelectorAll<HTMLElement>('.page-hf span')].find(
+      (node) => node.textContent === 'Revised',
+    )!
+  expect(span().style.fontWeight).toBe('600')
+  expect(span().style.fontSize).toBe('14pt')
+  flushSync(() => {
+    props.original = true
+  })
+  // what the old run properties do not name falls back to the paragraph's own value
+  expect(span().style.fontWeight).toBe('')
+  expect(span().style.fontStyle).toBe('italic')
+  expect(span().style.color).toBe('')
+  expect(span().style.fontSize).toBe('')
+  flushSync(() => {
+    props.original = false
+  })
+  expect(span().style.fontWeight).toBe('600')
+})

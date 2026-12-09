@@ -2163,8 +2163,7 @@ function buildTextParagraph(
   let paraMarkIns: Block['paraMarkIns']
   {
     const pRPr = pPr ? findChild(pPr, 'w:rPr') : undefined
-    // an inserted or moved-here mark: the paragraph did not exist before (Original view)
-    if (pRPr && (findChild(pRPr, 'w:ins') ?? findChild(pRPr, 'w:moveTo'))) paraMarkIns = true
+    if (paraMarkInserted(pPr)) paraMarkIns = true
     const delEl = pRPr ? (findChild(pRPr, 'w:del') ?? findChild(pRPr, 'w:moveFrom')) : undefined
     if (delEl) {
       const a = attrsOf(delEl)
@@ -5590,6 +5589,12 @@ function hasDeepChildOutside(node: XNode, names: Set<string>, skip?: Set<string>
   return false
 }
 
+/** An inserted or moved-here paragraph mark: the paragraph did not exist before (Original view). */
+function paraMarkInserted(pPr: XNode | undefined): boolean {
+  const pRPr = pPr ? findChild(pPr, 'w:rPr') : undefined
+  return !!pRPr && !!(findChild(pRPr, 'w:ins') ?? findChild(pRPr, 'w:moveTo'))
+}
+
 function extractCell(tc: XNode, ctx: BuildContext, depth: number, docOffset?: number): TableCell {
   const cell: TableCell = { paras: [] }
   const richParas: NonNullable<TableCell['richParas']> = []
@@ -5749,6 +5754,7 @@ function extractCell(tc: XNode, ctx: BuildContext, depth: number, docOffset?: nu
       ...(emptyFont ? { emptyRunFontFamily: emptyFont } : {}),
       ...(markSz ? { markSizeHalfPoints: markSz } : {}),
       ...(list ? { list } : {}),
+      ...(paraMarkInserted(pPr) ? { paraMarkIns: true as const } : {}),
       runs,
     })
     if (paraText !== '') textParaJcs.add(attrsOf(findChild(pPr ?? {}, 'w:jc') ?? {})['w:val'] ?? '')

@@ -92,16 +92,23 @@ export function withHfFieldResults(
   value: HeaderFooter,
   text: (instr: string) => string | null,
 ): HeaderFooter {
+  return mapHfRuns(value, (r) => {
+    if (r.instrField === undefined) return r
+    const shown = text(r.instrField)
+    return shown === null || shown === r.text ? r : { ...r, text: shown }
+  })
+}
+
+/** a header/footer value with every paragraph and cell run passed through `map` (unchanged runs keep identity) */
+export function mapHfRuns(value: HeaderFooter, map: (run: Run) => Run): HeaderFooter {
   if (!value.paras) return value
   let changed = false
   const mapRuns = (runs: Run[]): Run[] => {
     let local = false
     const out = runs.map((r) => {
-      if (r.instrField === undefined) return r
-      const shown = text(r.instrField)
-      if (shown === null || shown === r.text) return r
-      local = true
-      return { ...r, text: shown }
+      const next = map(r)
+      if (next !== r) local = true
+      return next
     })
     if (!local) return runs
     changed = true

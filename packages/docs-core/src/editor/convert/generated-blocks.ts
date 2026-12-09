@@ -22,6 +22,7 @@ import { parseGlowAttr, parseTextEffectAttr } from '../text-effects'
 import type { PmMark, PmNode } from '../convert'
 import { WRAPPER_MARKS } from './to-pm-inline'
 import { indentSame, normalizedFormat } from './signatures'
+import { stripTrackMarker } from '../revision-fields'
 
 /**
  * High-fidelity pPr passthrough for in-place paragraph edits: text-only edits
@@ -65,7 +66,18 @@ export function applyRawPPr(generated: GeneratedBlock, original: Block): void {
   } else if (generated.pPrChange) {
     rawPPr = setPPrChange(rawPPr, generated.pPrChange)
   }
+  // only list items carry the mark into the editor (to-pm.ts), so only theirs can be accepted
+  if (original.type === 'listItem' && original.paraMarkIns && !generated.paraMarkIns)
+    rawPPr = stripParaMarkIns(rawPPr)
   generated.rawPPr = rawPPr
+}
+
+/** an accepted inserted or moved-here paragraph mark: the marker leaves the mark's w:rPr */
+function stripParaMarkIns(rawPPr: string): string {
+  return rawPPr.replace(
+    /<w:rPr>[\s\S]*?<\/w:rPr>/,
+    (rPr) => stripTrackMarker(stripTrackMarker(rPr, 'w:ins', 'w:rPr'), 'w:moveTo', 'w:rPr') ?? '',
+  )
 }
 
 const PAGINATION_FLAG_KEYS = [
@@ -212,6 +224,7 @@ export function pmNodeToGeneratedBlock(node: PmNode): GeneratedBlock {
         ...(sdtShell ? { sdtShell } : {}),
         ...(pPrChange !== undefined ? { pPrChange: pPrChange ?? null } : {}),
         ...(blockRevision !== undefined ? { blockRevision: blockRevision ?? null } : {}),
+        ...(node.attrs?.paraMarkIns ? { paraMarkIns: true as const } : {}),
       }
     }
     // list item without a docx numbering id degrades to a plain paragraph with marker

@@ -3111,6 +3111,23 @@ th.cell-rev-del {
   text-decoration: none;
 }
 
+/* What the old run properties of a format change do not name is the paragraph's own value
+   (docs-word-fidelity.md, 10). The Original decoration sits inside the run's style span, so
+   that span inherits instead; it beats the inline style and the dark page's colour twin. */
+.ProseMirror [data-doc-style]:has(.doc-rev-inherit-size) {
+  font-size: inherit !important;
+}
+
+.ProseMirror [data-doc-style]:has(.doc-rev-inherit-color) {
+  color: inherit !important;
+}
+
+/* script-fonts.ts draws East Asian text in its own span from this variable */
+.ProseMirror [data-doc-style]:has(.doc-rev-inherit-font) {
+  font-family: inherit !important;
+  --doc-east-asian-font: inherit !important;
+}
+
 .rev-display-original .has-ppr-change {
   border-left: none;
   padding-left: 0;

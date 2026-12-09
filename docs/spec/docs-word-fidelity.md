@@ -632,15 +632,25 @@ change were accepted (No Markup likewise; Original as if every change were rejec
   counts again, and one whose mark is inserted or moved here (`paraMarkIns`, or a whole
   inserted paragraph) has no number (`tdf149711`: Item 1, 2, 3, 4 in Original); text moved
   into an item that was already there keeps its number. A table row or cell the view hides
-  takes no number. Not yet (TODO): an insertion accepted in the session keeps its
-  `paraMarkIns` until the file is saved and reopened; a paragraph mark revision inside a table
-  cell is not read; the print layout's balloon view hides deleted rows the counter still
-  visits. A moved text run shows once in every view but All Markup (redline-move).
-- Text boxes draw the view too: in Original a tracked format change (`rPrChange`) shows its
-  previous formatting there as in the body (the same approximation: only what the old run
-  properties state is restored); switching the view redraws every editor that draws it
-  (`setRevisionDisplay`), a header being edited included. A header shown outside editing and
-  a text box drawn statically (one holding a table) keep the revised formatting (TODO).
+  takes no number, the print layout's balloon view (All Markup in Print Layout, which hides
+  deleted rows and cells) included. Accept and Accept All take in the inserted mark of the
+  paragraphs an accepted insertion touches (every one for Accept All), so the item is numbered
+  in Original at once, and the save drops the mark's `w:ins` or `w:moveTo` (a body list item
+  keeps its other paragraph property bytes; a table row holding one is rewritten). An
+  inserted mark counts as a change of its own for Accept All, which is enabled when it is the
+  only one; Accept (one change) does not reach a mark-only insertion. A paragraph inside a
+  table cell reads its inserted or moved-here mark
+  like a body paragraph. A moved text run shows once in every view but All Markup
+  (redline-move).
+- In Original a tracked format change (`rPrChange`) shows its previous formatting: a
+  property the old run properties name takes the old value, one they do not name takes the
+  paragraph's own (its style's) value, as Reject does. In an editor the run's own style span
+  takes the paragraph's size, colour and font (styles.css); approximation: there, bold and
+  italic the old properties do not name are drawn off, not inherited. Text boxes draw the view too;
+  switching the view redraws every editor that draws it (`setRevisionDisplay`), a header being
+  edited included. A header or footer shown outside editing (the edge strips and those
+  between pages), and the text boxes and tables drawn statically (a text box holding a table,
+  a nested table), are redrawn from the model as rejected.
 
 Tests:
 
@@ -652,7 +662,17 @@ next one in the final views`, `a paragraph with moved text is styled by its runs
 view` (the visible text in each view)
 - `apps/docs/tests/original-view.test.ts`: `Original view numbers a moved list item where it was
 and drops the moved-to marker`, `a table row the view hides takes no list number`, `Original
-view restores the previous formatting of a tracked format change in a text box`
+view restores the previous formatting of a tracked format change in a text box`, `an accepted
+moved-here or inserted list item is numbered in Original view`, `an accepted paragraph-mark
+insertion is saved, and the reopened item is numbered in Original`, `an edited plain paragraph
+keeps its inserted paragraph mark on save`, `a list item in a table cell
+whose mark is inserted has no number in Original view`, `the balloon view hides a deleted row,
+and the row takes no list number`, `Original view draws a text box holding a table in its
+previous formatting`, `Original view draws a nested table in its previous formatting`,
+  `Original view takes the inherited size and colour where the old run
+properties name none`
+- `apps/docs/tests/svelte-header-footer.test.ts`: `Original view draws a header run with a
+tracked format change in its previous formatting`
 
 ## 11. Table of contents entries
 

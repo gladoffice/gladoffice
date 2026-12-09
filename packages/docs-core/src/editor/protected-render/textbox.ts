@@ -27,6 +27,7 @@ import { hfCellGeometry, hfCellParaStyle, hfRowStyle, wordArtSvgParts } from '..
 import { INLINE_RULE_CLASS, inlineRuleDecls } from '../inline-rule'
 import { safeLinkHref } from '../link-actions'
 import { textColorDecls } from '../text-color'
+import { revisionDisplayState, runAsOriginal } from '../revision-view'
 import { textOutlineDecl } from '../text-outline'
 import {
   doubleStrikeDecl,
@@ -262,6 +263,8 @@ export function textSpanSpec(
   leadPad = false,
   neighbours: RunNeighbours = {},
 ): DomSpec {
+  // the protected node view redraws when the view changes (protected-node.ts)
+  if (revisionDisplayState.mode === 'original') run = runAsOriginal(run)
   const cs = run.csFont && textHasComplexScript(run.text) ? run.csFont : undefined
   const letterSpacing = runLetterSpacingCss(run)
   const kerning = fontKerningCss(run)

@@ -402,6 +402,7 @@
                     }}
                     pageNo={vm.firstPageNoText}
                     fieldText={vm.headerFieldText}
+                    original={vm.revisionDisplay === 'original'}
                     pageTotal={vm.pageInfo.total}
                     sectionLabel={vm.hfSectionLabel('header', 0)}
                     editRequest={vm.hfAreaEditRequest?.kind === 'header'
@@ -463,6 +464,7 @@
                     }}
                     pageNo={vm.lastPageNoText}
                     fieldText={vm.footerFieldText}
+                    original={vm.revisionDisplay === 'original'}
                     pageTotal={vm.pageInfo.total}
                     linked={vm.hfLinkedAt(vm.lastSectionIdx, 'footer', vm.footerAreaView)}
                     sectionLabel={vm.hfSectionLabel('footer', vm.lastSectionIdx)}

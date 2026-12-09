@@ -88,7 +88,9 @@ Save As's own-extension rule) take UTF-8 and UTF-16 with a BOM only.
   ASCII: München, Fläche, Ação) scores above an ideograph: its byte and the next letter
   form a valid GBK or Big5 pair, and without this Western Windows-1252 text (a German CSV,
   the US Census county file) opened as Chinese, whatever the UI language (2026-11-19,
-  found by the Sheets corpus). Sheets' CSV import calls the same function; the duplicate is deleted
+  found by the Sheets corpus). An emoji or dingbat (U+1F000–U+1FAFF, U+2600–U+27BF) scores above two of any other
+  character: GB18030 writes it in four bytes, which UTF-16 reads as two rare ideographs, and
+  a GB18030 file holding little more than an emoji opened as UTF-16 LE (2026-12-09). Sheets' CSV import calls the same function; the duplicate is deleted
   (`apps/sheets/src/shared/csv-charset.ts` and the scorer in
   `packages/xlsx-gateway/src/gateway/csv-import.ts`, an engine file already marked
   `Modified by GladOffice.`; when the gateway cannot import the platform package without

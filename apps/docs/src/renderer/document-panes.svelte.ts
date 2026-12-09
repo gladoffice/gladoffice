@@ -440,8 +440,8 @@ export function createDocumentPanes(st: DocumentState) {
   }
 
   $effect(() => {
-    void [revisionDisplay]
-    return untrack(() => showRevisionDisplay(revisionDisplay))
+    const balloons = revisionDisplay === 'all' && st.viewMode === 'print'
+    return untrack(() => showRevisionDisplay(revisionDisplay, balloons))
   })
 
   const delSectBreaks = $derived.by(() => {

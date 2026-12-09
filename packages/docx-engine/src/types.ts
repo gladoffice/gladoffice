@@ -1245,6 +1245,8 @@ export interface TableParagraph extends ParaFormat {
   list?: { kind: 'bullet' | 'ordered'; numId: string; ilvl: number }
   /** the cell paragraph it was opened as (both halves of an Enter keep it); set by the editor */
   source?: number
+  /** as Block.paraMarkIns */
+  paraMarkIns?: true
 }
 
 /** One cell border (a w:tcBorders child element) */
@@ -1970,6 +1972,8 @@ export interface GeneratedBlock {
    * applyRawPPr then strips <w:pPrChange> from rawPPr so the saved file is clean.
    */
   pPrChange?: string | null
+  /** Block.paraMarkIns as edited: absent once the inserted mark is accepted */
+  paraMarkIns?: true
   /** Used by editor dirty detection; SaveBlock carries the actual wrapper metadata. */
   blockRevision?: ({ kind: 'ins' | 'del' } & RevisionInfo) | null
 }

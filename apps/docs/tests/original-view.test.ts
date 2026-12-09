@@ -3,10 +3,16 @@
 // change were rejected, list numbers and text boxes included (corpus tdf149711, Comment042).
 import { afterEach, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
-import { parseDocx } from '@gladoffice/docx-engine'
+import { parseDocx, saveDocx } from '@gladoffice/docx-engine'
 import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
-import { blocksToPmDoc } from '@gladoffice/docs-core/editor/convert'
+import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '@gladoffice/docs-core/editor/convert'
 import { editorExtensions, setRevisionDisplay } from '@gladoffice/docs-core/editor/extensions'
+import {
+  acceptAllRevisions,
+  applyRevisions,
+  collectRevisions,
+  revisionCount,
+} from '@gladoffice/docs-core/editor/revisions'
 const NUMBERING =
   '<w:numbering xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">' +
   '<w:abstractNum w:abstractNumId="0"><w:lvl w:ilvl="0"><w:start w:val="1"/>' +
@@ -91,6 +97,100 @@ it('Original view numbers a moved list item where it was and drops the moved-to 
   expect(markers(editor).map(([, marker]) => marker)).toEqual(['1.', '2.', '2.', '3.', '4.', '5.'])
 })
 
+it('an accepted moved-here or inserted list item is numbered in Original view', async () => {
+  const INSERTED = item('Item 1') + item('New', 'w:ins', 'w:ins') + item('Item 2')
+  const all = await open(MOVED_ITEM)
+  acceptAllRevisions(all)
+  setRevisionDisplay('original')
+  expect(markers(all).map(([, marker]) => marker)).toEqual(['1.', '2.', '3.', '4.', '5.'])
+  setRevisionDisplay('all')
+  const moved = await open(MOVED_ITEM)
+  // only the moved-here text (the moved-away item stays a revision)
+  const movedHere = moved.view.dom.querySelectorAll('.doc-li')[3]
+  const at = moved.view.posAtDOM(movedHere, 0)
+  const ranges = collectRevisions(moved.state.doc).filter((r) => r.from <= at && r.to >= at)
+  expect(ranges.length).toBeGreaterThan(0)
+  applyRevisions(moved, ranges, 'accept')
+  setRevisionDisplay('original')
+  expect(markers(moved)[3]).toEqual(['Item 2', '4.'])
+  setRevisionDisplay('all')
+  const one = await open(INSERTED)
+  const inserted = collectRevisions(one.state.doc).filter((r) => r.kind !== 'del')
+  expect(inserted.length).toBeGreaterThan(0)
+  applyRevisions(one, inserted, 'accept')
+  setRevisionDisplay('original')
+  expect(markers(one)).toEqual([
+    ['Item 1', '1.'],
+    ['New', '2.'],
+    ['Item 2', '3.'],
+  ])
+})
+
+it('an accepted paragraph-mark insertion is saved, and the reopened item is numbered in Original', async () => {
+  const cell = (inner: string) =>
+    '<w:tbl><w:tblPr><w:tblW w:w="4000" w:type="dxa"/></w:tblPr><w:tblGrid><w:gridCol w:w="4000"/></w:tblGrid>' +
+    `<w:tr><w:tc><w:tcPr><w:tcW w:w="4000" w:type="dxa"/></w:tcPr>${inner}</w:tc></w:tr></w:tbl>`
+  for (const [label, body] of [
+    ['inserted item', item('One') + item('New', 'w:ins', 'w:ins') + item('Two')],
+    // the mark is the document's only change: Accept All must still reach it
+    ['mark only', item('One') + item('New', 'w:ins') + item('Two')],
+    ['in a cell', cell(item('One') + item('New', 'w:ins') + item('Two'))],
+  ] as const) {
+    const parsed = await parseDocx(await buildDocx({ bodyXml: body, numberingXml: NUMBERING }))
+    const editor = await open(body)
+    expect(revisionCount(editor.state.doc), label).toBeGreaterThan(0)
+    acceptAllRevisions(editor)
+    expect(revisionCount(editor.state.doc), label).toBe(0)
+    const plan = pmDocToSavePlan(editor.getJSON() as PmNode, parsed.blocks)
+    const reopened = await parseDocx(await saveDocx(parsed, plan.saveBlocks))
+    expect(reopened.internal.documentXml, label).not.toMatch(/<w:pPr>(?:(?!<\/w:pPr>).)*<w:ins /)
+    const again = new Editor({
+      element: document.body.appendChild(document.createElement('div')),
+      extensions: editorExtensions,
+    })
+    editors.push(again)
+    again.storage.listNumbering.defs = reopened.numbering
+    again.commands.setContent(blocksToPmDoc(reopened.blocks) as never)
+    setRevisionDisplay('original')
+    expect(
+      markers(again).map(([, marker]) => marker),
+      label,
+    ).toEqual(['1.', '2.', '3.'])
+    setRevisionDisplay('all')
+  }
+})
+
+it('an edited plain paragraph keeps its inserted paragraph mark on save', async () => {
+  const body =
+    `<w:p><w:pPr><w:rPr><w:ins w:id="9" ${by}/></w:rPr></w:pPr><w:r><w:t>Plain</w:t></w:r></w:p>` +
+    '<w:p><w:r><w:t>Next</w:t></w:r></w:p>'
+  const parsed = await parseDocx(await buildDocx({ bodyXml: body, numberingXml: NUMBERING }))
+  const editor = await open(body)
+  editor.commands.insertContentAt(1, 'Edited ')
+  const plan = pmDocToSavePlan(editor.getJSON() as PmNode, parsed.blocks)
+  const reopened = await parseDocx(await saveDocx(parsed, plan.saveBlocks))
+  expect(reopened.blocks[0].runs?.map((run) => run.text).join('')).toBe('Edited Plain')
+  expect(reopened.blocks[0].paraMarkIns).toBe(true)
+})
+
+it('a list item in a table cell whose mark is inserted has no number in Original view', async () => {
+  const editor = await open(
+    '<w:tbl><w:tblPr><w:tblW w:w="4000" w:type="dxa"/></w:tblPr><w:tblGrid><w:gridCol w:w="4000"/></w:tblGrid>' +
+      '<w:tr><w:tc><w:tcPr><w:tcW w:w="4000" w:type="dxa"/></w:tcPr>' +
+      item('One') +
+      item('New', 'w:ins') +
+      item('Two') +
+      '</w:tc></w:tr></w:tbl>',
+  )
+  expect(markers(editor).map(([, marker]) => marker)).toEqual(['1.', '2.', '3.'])
+  setRevisionDisplay('original')
+  expect(markers(editor)).toEqual([
+    ['One', '1.'],
+    ['New', ''],
+    ['Two', '2.'],
+  ])
+})
+
 it('a table row the view hides takes no list number', async () => {
   const row = (text: string, trPr = '') =>
     `<w:tr>${trPr}<w:tc><w:tcPr><w:tcW w:w="4000" w:type="dxa"/></w:tcPr>${item(text)}</w:tc></w:tr>`
@@ -110,6 +210,27 @@ it('a table row the view hides takes no list number', async () => {
   ])
 })
 
+it('the balloon view hides a deleted row, and the row takes no list number', async () => {
+  const row = (text: string, trPr = '') =>
+    `<w:tr>${trPr}<w:tc><w:tcPr><w:tcW w:w="4000" w:type="dxa"/></w:tcPr>${item(text)}</w:tc></w:tr>`
+  const editor = await open(
+    '<w:tbl><w:tblPr><w:tblW w:w="4000" w:type="dxa"/></w:tblPr><w:tblGrid><w:gridCol w:w="4000"/></w:tblGrid>' +
+      row('One') +
+      row('Gone', `<w:trPr><w:del w:id="5" ${by}/></w:trPr>`) +
+      row('Three') +
+      '</w:tbl>',
+  )
+  expect(markers(editor).map(([, marker]) => marker)).toEqual(['1.', '2.', '3.'])
+  setRevisionDisplay('all', true)
+  expect(markers(editor)).toEqual([
+    ['One', '1.'],
+    ['Gone', null],
+    ['Three', '2.'],
+  ])
+  setRevisionDisplay('all')
+  expect(markers(editor).map(([, marker]) => marker)).toEqual(['1.', '2.', '3.'])
+})
+
 it('Original view restores the previous formatting of a tracked format change in a text box', async () => {
   const run =
     '<w:r><w:rPr><w:b/><w:rPrChange w:id="3" w:author="A"><w:rPr/></w:rPrChange></w:rPr>' +
@@ -124,4 +245,70 @@ it('Original view restores the previous formatting of a tracked format change in
   expect(boxed()?.style.fontWeight).toBe('400')
   setRevisionDisplay('all')
   expect(boxed()).toBeUndefined()
+})
+
+const REVISED_RUN = (text: string) =>
+  '<w:r><w:rPr><w:b/><w:color w:val="FF0000"/><w:sz w:val="28"/>' +
+  '<w:rPrChange w:id="3" w:author="A"><w:rPr><w:i/></w:rPr></w:rPrChange></w:rPr>' +
+  `<w:t>${text}</w:t></w:r>`
+
+it('Original view draws a text box holding a table in its previous formatting', async () => {
+  const table =
+    '<w:tbl><w:tblPr><w:tblW w:w="2000" w:type="dxa"/></w:tblPr><w:tblGrid><w:gridCol w:w="2000"/></w:tblGrid>' +
+    '<w:tr><w:tc><w:tcPr><w:tcW w:w="2000" w:type="dxa"/></w:tcPr><w:p><w:r><w:t>Cell</w:t></w:r></w:p></w:tc></w:tr></w:tbl>'
+  const editor = await open(
+    `<w:p><w:r><w:t>Body</w:t></w:r></w:p>${TEXTBOX(`<w:p>${REVISED_RUN('Static')}</w:p>${table}`)}`,
+  )
+  // the box keeps its static spec: no sub-editor is mounted for a table
+  expect(editor.view.dom.querySelector('.doc-textbox-editor')).toBeNull()
+  const statics = () =>
+    [...editor.view.dom.querySelectorAll<HTMLElement>('span[style]')].filter(
+      (node) => node.textContent === 'Static',
+    )
+  expect(statics().length).toBeGreaterThan(0)
+  expect(statics().every((node) => node.style.fontWeight === '700')).toBe(true)
+  setRevisionDisplay('original')
+  expect(statics().length).toBeGreaterThan(0)
+  for (const node of statics()) {
+    expect(node.style.fontWeight).toBe('')
+    expect(node.style.fontStyle).toBe('italic')
+    expect(node.style.color).toBe('')
+    expect(node.style.fontSize).toBe('')
+  }
+  setRevisionDisplay('all')
+  expect(statics().every((node) => node.style.fontWeight === '700')).toBe(true)
+})
+
+it('Original view draws a nested table in its previous formatting', async () => {
+  const tbl = (inner: string) =>
+    '<w:tbl><w:tblPr><w:tblW w:w="3000" w:type="dxa"/></w:tblPr><w:tblGrid><w:gridCol w:w="3000"/></w:tblGrid>' +
+    `<w:tr><w:tc><w:tcPr><w:tcW w:w="3000" w:type="dxa"/></w:tcPr>${inner}<w:p/></w:tc></w:tr></w:tbl>`
+  const editor = await open(tbl(tbl(`<w:p>${REVISED_RUN('Nested')}</w:p>`)))
+  expect(editor.view.dom.querySelector('.doc-nested-table')).not.toBeNull()
+  const nested = () =>
+    [...editor.view.dom.querySelectorAll<HTMLElement>('.doc-nested-table span[style]')].find(
+      (node) => node.textContent === 'Nested',
+    )!
+  expect(nested().style.fontWeight).toBe('700')
+  setRevisionDisplay('original')
+  expect(nested().style.fontWeight).toBe('')
+  expect(nested().style.fontStyle).toBe('italic')
+  setRevisionDisplay('all')
+  expect(nested().style.fontWeight).toBe('700')
+})
+
+it('Original view takes the inherited size and colour where the old run properties name none', async () => {
+  const editor = await open(`<w:p>${REVISED_RUN('Body')}</w:p>`)
+  const decorated = () =>
+    [...editor.view.dom.querySelectorAll<HTMLElement>('.doc-rev-original')].find(
+      (node) => node.textContent === 'Body',
+    )
+  expect(decorated()).toBeUndefined()
+  setRevisionDisplay('original')
+  const node = decorated()!
+  expect(node.style.fontStyle).toBe('italic')
+  // the run's own size and colour give way to the paragraph's (styles.css, Original view)
+  expect(node.classList.contains('doc-rev-inherit-size')).toBe(true)
+  expect(node.classList.contains('doc-rev-inherit-color')).toBe(true)
+  expect(node.classList.contains('doc-rev-inherit-font')).toBe(true)
 })

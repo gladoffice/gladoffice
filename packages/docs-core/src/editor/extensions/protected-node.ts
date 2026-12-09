@@ -37,6 +37,12 @@ import {
   mountTextboxEditors,
 } from './protected-editing'
 import { protectedDomSpec } from './protected-spec'
+import {
+  protectedHasFormatRevision,
+  REVISION_ORIGINAL_SPEC,
+  revisionDisplayState,
+} from '../revision-view'
+import type { Decoration } from '@tiptap/pm/view'
 export { textboxBandBottom, textboxBandTop, wrapSliverGuardCss } from './protected-box-spec'
 export { protectedDomSpec, IMAGE_RESIZE_HANDLES } from './protected-spec'
 export type { ImageResizeHandle } from './protected-spec'
@@ -249,6 +255,9 @@ export const DocProtected = Node.create({
   addNodeView() {
     return ({ node, editor, getPos }) => {
       let currentNode = node
+      // static runs draw the view they were built in (textSpanSpec)
+      const builtOriginal =
+        revisionDisplayState.mode === 'original' && protectedHasFormatRevision(node.attrs)
       const dom = buildProtectedDom(currentNode)
       dom.addEventListener('paste', pasteIntoField)
       const getNode = () => currentNode
@@ -279,8 +288,10 @@ export const DocProtected = Node.create({
       ]
       return {
         dom,
-        update: (n: PmNode) => {
+        update: (n: PmNode, decorations: readonly Decoration[]) => {
           if (n.type.name !== 'docProtected') return false
+          const original = decorations.some((d) => d.spec[REVISION_ORIGINAL_SPEC])
+          if (original !== builtOriginal) return false
           if (n.eq(currentNode)) {
             currentNode = n
             return true
