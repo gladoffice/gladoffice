@@ -871,8 +871,8 @@ function patchCellXml(tcXml: string, paras: readonly CellParaPatch[]): string | 
     if (!home) return 0
     const own = home.indexOf(o)
     if (own >= 0) return own
-    const before = home.findLastIndex((s) => s < o)
-    return before >= 0 ? home.indexOf(home[before]!) : 0
+    const before = home.filter((s) => s < o).at(-1)
+    return before === undefined ? 0 : home.indexOf(before)
   })
   const written = paras.map((entry, i) => {
     if (entry === null) return originals[i] ?? ''
