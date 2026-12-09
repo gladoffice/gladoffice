@@ -32,9 +32,13 @@ export function hfParasOf(value: HeaderFooter, images?: HfImage[] | null): HfPar
 }
 
 /** Insert › Date & Time fields, as tokens; the result is the date when written (Word refreshes it) */
-const DATE_FIELDS: Record<string, string> = { '{DATE}': 'DATE', '{TIME}': 'TIME' }
+const DATE_FIELDS = new Map([
+  ['{DATE}', 'DATE'],
+  ['{TIME}', 'TIME'],
+])
+const keywordOf = (run: Run) => run.instrField?.trim().split(/\s/)[0]?.toUpperCase()
 const tokenOf = (run: Run) =>
-  Object.keys(DATE_FIELDS).find((t) => DATE_FIELDS[t] === run.instrField?.trim().toUpperCase())
+  [...DATE_FIELDS].find(([, keyword]) => keyword === keywordOf(run))?.[0]
 const fieldResult = (instr: string) =>
   instr === 'TIME'
     ? new Date().toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })
@@ -76,16 +80,19 @@ function runStyle(font: HfTextStyle['font']): Partial<Run> {
   }
 }
 
-/** a line's runs: the date and time tokens become fields, the rest one text run */
-function lineRuns(line: string, style: Partial<Run>): Run[] {
+/** a line's runs: the date and time tokens become fields (one the part had keeps its code and
+ *  result, so a `\@ "yyyy-MM-dd"` format survives), the rest one text run */
+function lineRuns(line: string, style: Partial<Run>, had: Map<string, Run>): Run[] {
   return line
     .split(/(\{DATE\}|\{TIME\})/)
     .filter((part) => part !== '')
     .map((part) => {
-      const instr = DATE_FIELDS[part]
-      return instr
-        ? { ...style, text: fieldResult(instr), instrField: instr }
-        : { ...style, text: part }
+      const keyword = DATE_FIELDS.get(part)
+      if (!keyword) return { ...style, text: part }
+      const old = had.get(keyword)
+      return old
+        ? { ...style, text: old.text, instrField: old.instrField }
+        : { ...style, text: fieldResult(keyword), instrField: keyword }
     })
 }
 
@@ -109,6 +116,9 @@ export function applyHfText(
   const textParas = paras.filter((p) => !p.cells)
   const templates: HfParagraph[] =
     textParas.length > 0 ? textParas : [{ align: 'center', runs: [] }]
+  const had = new Map<string, Run>()
+  for (const run of textParas.flatMap((p) => p.runs))
+    if (tokenOf(run)) had.set(keywordOf(run)!, run)
   const edited: HfParagraph[] = lines.map((line, i) => {
     const template = templates[Math.min(i, templates.length - 1)]
     const { instrField: _, ...first } = template.runs[0] ?? { text: '' }
@@ -116,7 +126,7 @@ export function applyHfText(
     return {
       ...template,
       ...(format.align ? { align: format.align } : {}),
-      runs: line === '' ? [] : lineRuns(line, style),
+      runs: line === '' ? [] : lineRuns(line, style, had),
     }
   })
   const nextParas: HfParagraph[] = []

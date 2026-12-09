@@ -28,6 +28,12 @@ it('set_header_footer aligns, formats and adds a date field, and reading shows i
   const again = applyHfText(next, 'Final {DATE}\n{PAGE}')
   expect(again.paras![0]!.runs[1]).toMatchObject({ instrField: 'DATE', bold: true })
   expect(again.paras![0]!.align).toBe('right')
+  // a Word date with its own format keeps its code; a time field is a field too
+  const word = { text: '', paras: [{ runs: [{ text: '2026', instrField: 'DATE \\@ "yyyy"' }] }] }
+  expect(hfEditText(word)).toBe('{DATE}')
+  const kept = applyHfText(word, 'Year {DATE} at {TIME}').paras![0]!.runs
+  expect(kept.map((r) => r.instrField)).toEqual([undefined, 'DATE \\@ "yyyy"', undefined, 'TIME'])
+  expect(applyHfText(null, 'constructor').paras![0]!.runs).toEqual([{ text: 'constructor' }])
 })
 
 it("setFont writes the Font dialog's effects, scale, spacing, position and kerning", () => {

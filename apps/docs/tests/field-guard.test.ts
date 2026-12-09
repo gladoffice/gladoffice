@@ -162,9 +162,13 @@ describe('the fields the editor does not model', () => {
     expect(unmodeledFields(xml)).toEqual([])
   })
 
-  it('in a header or footer, reads every field but page numbers and running heads', () => {
-    const xml = field('PAGE \\* ROMAN', 'i') + field('STYLEREF 1', 'H') + field('DATE', '2026')
-    expect(unmodeledFields(xml, true)).toEqual(['DATE'])
+  it('in a header or footer, reads every field but page numbers, running heads and dates', () => {
+    const xml =
+      field('PAGE \\* ROMAN', 'i') +
+      field('STYLEREF 1', 'H') +
+      field('DATE', '2026') +
+      field('MERGEFIELD Name', 'Ann')
+    expect(unmodeledFields(xml, true)).toEqual(['MERGEFIELD Name'])
   })
 
   it('a file without field markup is not read further', async () => {

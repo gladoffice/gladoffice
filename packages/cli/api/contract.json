@@ -12172,12 +12172,19 @@
         "fields": {
           "baseline": {},
           "bold": {},
+          "caps": {},
           "color": {},
+          "doubleStrike": {},
           "fontFamily": {},
           "fontSize": {},
+          "hidden": {},
           "highlight": {},
           "italic": {},
+          "kerning": {},
           "link": {},
+          "position": {},
+          "scale": {},
+          "spacing": {},
           "strike": {},
           "target": {},
           "underline": {}
@@ -12186,6 +12193,18 @@
       },
       "setHeaderFooter": {
         "fields": {
+          "align": {
+            "enum": [
+              "left",
+              "center",
+              "right"
+            ],
+            "type": "string"
+          },
+          "font": {
+            "type": "object",
+            "unit": "pt"
+          },
           "kind": {
             "enum": [
               "header",
@@ -12259,13 +12278,20 @@
         "fields": {
           "baseline": {},
           "bold": {},
+          "caps": {},
           "color": {},
+          "doubleStrike": {},
           "fontFamily": {},
           "fontSize": {},
+          "hidden": {},
           "highlight": {},
           "italic": {},
+          "kerning": {},
           "link": {},
           "matchCase": {},
+          "position": {},
+          "scale": {},
+          "spacing": {},
           "strike": {},
           "target": {},
           "text": {},

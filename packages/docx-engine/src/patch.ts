@@ -2316,6 +2316,9 @@ function headerFooterPartXml(
         // the visual align back as the logical one, flipping RTL headers to LTR
         const pPr = mergePPrFormat('<w:pPr/>', para)
         let runs = ''
+        // a page-number field takes its run's format, as Word formats the result
+        const field = (run: Run, instr: string) =>
+          inlineRunsXml([{ ...run, text: '1', instrField: instr }])
         for (const run of para.runs) {
           if (
             run.text.includes(TOTAL_PAGES_MARK) ||
@@ -2323,17 +2326,17 @@ function headerFooterPartXml(
             (!pageEmitted && run.text.includes('#'))
           ) {
             run.text.split(TOTAL_PAGES_MARK).forEach((seg, k) => {
-              if (k > 0) runs += numPagesField
+              if (k > 0) runs += field(run, 'NUMPAGES')
               if (seg.includes(PAGE_MARK)) {
                 seg.split(PAGE_MARK).forEach((piece, j) => {
-                  if (j > 0) runs += pageField
+                  if (j > 0) runs += field(run, 'PAGE')
                   if (piece) runs += inlineRunsXml([{ ...run, text: piece }])
                 })
               } else if (!pageEmitted && seg.includes('#')) {
                 const [before, ...rest] = seg.split('#')
                 runs +=
                   inlineRunsXml(before ? [{ ...run, text: before }] : []) +
-                  pageField +
+                  field(run, 'PAGE') +
                   inlineRunsXml(rest.join('#') ? [{ ...run, text: rest.join('#') }] : [])
                 pageEmitted = true
               } else if (seg) {

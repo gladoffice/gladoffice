@@ -103,9 +103,10 @@ function buildTextMarkPatch(op: Op): Record<string, unknown> {
 /** the Font dialog's effects and Advanced tab, written as the dialog writes them */
 function fontDialogAttrs(op: Op, sizeHalfPoints: number): Record<string, unknown> {
   const out: Record<string, unknown> = {}
-  if (op.doubleStrike !== undefined) out.dstrike = op.doubleStrike ?? null
-  if (op.caps !== undefined) out.caps = op.caps ?? null
-  if (op.hidden !== undefined) out.vanish = out.vanishOwn = op.hidden ?? null
+  // off is written as an explicit off: a cleared attr would let the run's saved rPr keep it
+  if (op.doubleStrike !== undefined) out.dstrike = op.doubleStrike === true
+  if (op.caps !== undefined) out.caps = op.caps ?? 'none'
+  if (op.hidden !== undefined) out.vanish = out.vanishOwn = op.hidden === true
   const touched = new Set(
     (['scale', 'spacing', 'position', 'kerning'] as const)
       .filter((k) => op[k] !== undefined)
@@ -154,12 +155,12 @@ function applyFontRange(
   // merge per text node: only the given attrs change, the rest survive
   let size = markPatch.sizeHalfPoints as number | undefined
   node.forEach((child, offset) => {
-    const existing = child.marks.find((m) => m.type.name === 'docTextStyle')?.attrs ?? {}
-    size ??= existing.sizeHalfPoints
-    if (!child.isText || Object.keys(markPatch).length === 0) return
     const childFrom = Math.max(contentFrom + offset, from)
     const childTo = Math.min(contentFrom + offset + child.nodeSize, to)
-    if (childFrom >= childTo) return
+    if (!child.isText || childFrom >= childTo) return
+    const existing = child.marks.find((m) => m.type.name === 'docTextStyle')?.attrs ?? {}
+    size ??= existing.sizeHalfPoints
+    if (Object.keys(markPatch).length === 0) return
     // spread keeps every non-listed attr (fontAscii/styleId/rawRPr…) alive
     const merged: Record<string, unknown> = { ...existing, ...markPatch }
     const empty = Object.values(merged).every((v) => v === null)

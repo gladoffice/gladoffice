@@ -172,7 +172,8 @@ describe('op catalogs', () => {
     expect((byName.get('setFont') as { signature: string }).signature).not.toContain('"setFont"')
     expect(byName.get('setHeaderFooter')).toMatchObject({
       group: 'content',
-      signature: '{kind: header|footer, text, view?: default|first|even}',
+      signature:
+        '{kind: header|footer, text, view?: default|first|even, align?: left|center|right, font?: {}}',
     })
     expect(
       (byName.get('insertContent') as { schema: any }).schema.properties.afterBlockIndex

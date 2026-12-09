@@ -15,7 +15,7 @@ import { fieldRefusal } from './field-refusal'
 /** the fields the body reader turns into something the editor shows and the writer remakes */
 const BODY_MODELED = /^(?:XE|REF|STYLEREF|EQ|TOC)\b/i
 /** the header and footer reader keeps page numbers and running heads; any other field is text */
-const HF_MODELED = /^(?:PAGE|NUMPAGES|STYLEREF)\b/i
+const HF_MODELED = /^(?:PAGE|NUMPAGES|STYLEREF|DATE|TIME)\b/i
 
 const MARK =
   /<(?:[\w.-]+:)?instrText\b[^>]*?(?:\/>|>([\s\S]*?)<\/(?:[\w.-]+:)?instrText>)|<(\/?)(?:[\w.-]+:)?(fldChar|fldSimple)\b((?:[^>"']|"[^"]*"|'[^']*')*)>/g

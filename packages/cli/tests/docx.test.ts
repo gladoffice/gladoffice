@@ -1136,7 +1136,7 @@ describe('gladoffice docs: comments, revisions, header/footer, images, charts', 
         {
           op: 'set_header_footer',
           kind: 'footer',
-          text: 'Printed {DATE}',
+          text: 'Printed {DATE}, page {PAGE}',
           align: 'right',
           font: { italic: true, fontSize: 8 },
         },
@@ -1151,12 +1151,15 @@ describe('gladoffice docs: comments, revisions, header/footer, images, charts', 
     expect(footer).toMatch(/<w:jc w:val="(right|end)"\/>/)
     expect(footer).toMatch(/DATE/)
     expect(footer).toMatch(/<w:i\/>[^]*<w:sz w:val="16"\/>/)
+    // the page number's result takes the line's font too
+    const page = footer.slice(footer.indexOf('PAGE'))
+    expect(page.slice(0, page.indexOf('fldCharType="end"'))).toContain('<w:sz w:val="16"/>')
     const body = await zip.file('word/document.xml')!.async('string')
     expect(body).toMatch(
       /<w:smallCaps\/>[^]*<w:spacing w:val="40"\/>|<w:spacing w:val="40"\/>[^]*<w:smallCaps\/>/,
     )
     const read = await run(['docs', 'read', copy, '--header-footer', '--json'])
-    expect(read.json().detail.headerFooter.footer).toBe('Printed {DATE}')
+    expect(read.json().detail.headerFooter.footer).toBe('Printed {DATE}, page {PAGE}')
   })
 
   it('changes the page setup, lists sections and inserts a section break', async () => {
