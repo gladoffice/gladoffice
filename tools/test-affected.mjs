@@ -303,7 +303,15 @@ function git(args) {
 
 function changedFiles(base) {
   // from the merge base to the working tree: committed and uncommitted changes in one diff
-  const [since] = git(['merge-base', base, 'HEAD'])
+  let since
+  try {
+    ;[since] = git(['merge-base', base, 'HEAD'])
+  } catch {
+    console.error(
+      `test:affected: no merge base of ${base} and HEAD: fetch ${base}, or pass --base <ref>`,
+    )
+    process.exit(2)
+  }
   const files = new Set([
     ...git(['diff', '--name-only', since]),
     ...git(['ls-files', '--others', '--exclude-standard']),
