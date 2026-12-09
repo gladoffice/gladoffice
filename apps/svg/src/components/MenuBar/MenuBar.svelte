@@ -19,7 +19,6 @@
 
   let openMenu = $state<string | null>(null)
   let header = $state<HTMLElement>()
-  let exportOpen = $state(false)
   const project = $derived(editor.document.project)
   const mode = $derived(editor.mode.mode)
   // Quick access (docs/spec/shell.md): the history and the unsaved state of this tab
@@ -67,7 +66,7 @@
         label: t('menu.file.export'),
         command: 'svg.file.export',
         onSelect: () => {
-          exportOpen = true
+          editor.view.exportOpen = true
         },
       },
     ]}
@@ -127,19 +126,19 @@
       type="button"
       data-command="svg.export"
       onclick={() => {
-        exportOpen = true
+        editor.view.exportOpen = true
       }}>{t('menu.file.export')}</button
     >
   </div>
 </header>
 <!-- The export dialog (with its exporters) and the shortcuts list load on first use. -->
-{#if exportOpen}
+{#if editor.view.exportOpen}
   {#await import('../ExportDialog/ExportDialog.svelte') then { default: ExportDialog }}
     <ExportDialog
       {project}
       currentTime={editor.playback.currentTime}
       onClose={() => {
-        exportOpen = false
+        editor.view.exportOpen = false
       }}
     />
   {/await}

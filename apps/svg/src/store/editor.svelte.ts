@@ -19,6 +19,7 @@ import { createBlankProject } from '../model/factories'
 import type { Bone, BoneId, NodeId, Project, SceneNode, Vec2 } from '../model/types'
 import { prepareAnimationAwareCommand } from './animation-interceptor'
 import type { Command } from './commands'
+import type { ExportFormat } from '../components/ExportDialog/formats'
 
 /**
  * The state of one SVG editor tab. `mountEditor` creates one per tab and hands
@@ -387,6 +388,9 @@ class ViewState {
   /** the Keyboard shortcuts list is open: `?` or the zoom bar's button (editors.md,
    * Keyboard shortcuts button) */
   shortcutsOpen = $state(false)
+  /** File › Export…'s dialog is open; `exportFormat`: the tab it opens on, from the search */
+  exportOpen = $state(false)
+  exportFormat = $state<ExportFormat | null>(null)
 
   /** View › Onion skin and Motion paths, Animate mode only (svg-bones.md, Onion skin and
    * motion paths): off by default */
