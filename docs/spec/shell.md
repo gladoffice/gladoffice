@@ -2711,7 +2711,9 @@ saves`, `a late mounted report never clears an editor failure message`.
   - **Download progress.** An editor's code that is not in the browser yet (a first
     open on a slow connection: Sheets is about 13 MB with its engine) is downloaded by
     the shell before the editor starts: the files its opening needs
-    (`editor-preload.json` → `opening`, each file's size in `sizes`), through the same
+    (its kind's `editor-opening/<kind>.json`, as `editor-preload.json` → `opening` and
+    `sizes` have them: `an opening reads its own kind’s opening list, never the whole
+    preload list`), through the same
     deduplicated fetches as the prefetch, so a file is downloaded once and the editor
     then loads it from the browser's cache or the service worker. Meanwhile the
     loading screen shows, under "Opening…", a determinate bar (a native

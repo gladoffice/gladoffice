@@ -728,7 +728,8 @@ path inside the repository`.
   `time ≈ depth × RTT + transfer ÷ bandwidth + js × parse cost`
 
   - **depth**: the network round-trip levels until the editor can start. The shell first
-    reads `editor-preload.json` (level 1; `getManifest` in `apps/web/src/prefetch.ts`), then
+    reads its kind's opening list, `editor-opening/<kind>.json` (level 1; `getOpeningList` in
+    `apps/web/src/prefetch.ts`; architecture.md, Build and hosting), then
     fetches the whole opening list at once (`downloadEditor`, level 2) and starts the editor
     when every file is in (`tab.downloaded`), so its own `import()` calls read the HTTP cache.
     The editor frame (`editor.html`, its bootstrap and the `modulepreload` links Vite emits
@@ -741,7 +742,8 @@ path inside the repository`.
     editor of the 2026-11-21 builds has depth 2: the batch download makes the number of files
     cost bytes, not round trips.
   - **transfer**: the Brotli bytes (`gladoffice-build.json` → `sizes`) of every file on the
-    path, `editor-preload.json` included. Files of one level share the bandwidth, so the total
+    path, the kind's opening list included (`the time model takes the hash-normalised Brotli
+    sizes of the build report`; the whole `editor-preload.json` is not on the path). Files of one level share the bandwidth, so the total
     counts, not the largest. A worker script the editor starts only on use is not on the
     path (`workersOnUse`, shell.md, Idle preload of the main editors).
   - **js**: the uncompressed JavaScript on the path (the build report's `raw` sizes), for the

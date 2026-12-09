@@ -93,22 +93,23 @@ test('a late dynamic import adds one level', () => {
 
 test('the model: round trips, the bytes on the wire and the JavaScript to parse', () => {
   const sizes = {
-    'editor-preload.json': { brotli: 4_800, raw: 40_000 },
+    'editor-opening/docs.json': { brotli: 4_800, raw: 40_000 },
     'assets/editor.js': { brotli: 100_000, raw: 400_000 },
     'assets/a.js': { brotli: 100_000, raw: 400_000 },
     'assets/editor.css': { brotli: 0, raw: 50_000 },
   }
   const sizeOf = (file) => sizes[file]
+  const list = 'editor-opening/docs.json'
   const files = ['assets/editor.js', 'assets/a.js', 'assets/editor.css']
   // a.js imports b.js, which the first three files leave out
   const chain = manifestGraph({
     x: { file: 'assets/a.js', imports: ['y'] },
     y: { file: 'assets/b.js' },
   })
-  const model = modelFirstOpen(files, manifestGraph({}), sizeOf)
+  const model = modelFirstOpen(list, files, manifestGraph({}), sizeOf)
   assert.equal(model.depth, 2)
   assert.equal(model.requests, 3)
-  // the preload list's bytes are on the path too; CSS is not parsed as JavaScript
+  // the opening list's bytes are on the path too; CSS is not parsed as JavaScript
   assert.equal(model.transfer, 204_800)
   assert.equal(model.js, 800_000)
   const { rttMs, bytesPerSecond, parseMsPerByte } = REFERENCE_PROFILE
@@ -119,12 +120,12 @@ test('the model: round trips, the bytes on the wire and the JavaScript to parse'
   assert.equal(model.ms, 300 + 1000 + 80)
   // a parallel extra chunk costs its bytes only; one more level costs a round trip
   sizes['assets/b.js'] = { brotli: 1_024, raw: 4_000 }
-  const wider = modelFirstOpen([...files, 'assets/b.js'], chain, sizeOf)
+  const wider = modelFirstOpen(list, [...files, 'assets/b.js'], chain, sizeOf)
   assert.equal(wider.depth, 2)
   assert.equal(wider.requests, 4)
   // (whole milliseconds: 1,380 + 5 + 0.4)
   assert.equal(wider.ms, 1385)
-  const deeper = modelFirstOpen([...files, 'assets/b.js'], chain, sizeOf, files)
+  const deeper = modelFirstOpen(list, [...files, 'assets/b.js'], chain, sizeOf, files)
   assert.equal(deeper.depth, 3)
   assert.equal(deeper.ms, wider.ms + 150)
 })
@@ -132,7 +133,9 @@ test('the model: round trips, the bytes on the wire and the JavaScript to parse'
 test('the time model takes the hash-normalised Brotli sizes of the build report', () => {
   const report = {
     sizes: [
-      { file: 'editor-preload.json', raw: 40_000, gzip: 6_000, brotli: 4_800 },
+      // an opening reads its own kind's list, not the whole preload list
+      { file: 'editor-preload.json', raw: 110_000, gzip: 20_000, brotli: 11_000 },
+      { file: 'editor-opening/docs.json', raw: 40_000, gzip: 6_000, brotli: 4_800 },
       { file: 'assets/editor.js', raw: 400_000, gzip: 120_000, brotli: 100_000 },
     ],
   }

@@ -53,6 +53,7 @@ export function staticOutput(): Plugin {
   let moduleGraph: Record<string, string[]> = {}
   let editorAssets: Record<string, string[]> = {}
   let firstOpenAssets: Record<string, string[]> = {}
+  let openingLists: string[] = []
   /** Remove Background's and Smart Upscale & Enhance's code, for the full offline download */
   let modelFiles: string[] = []
   let aacFiles: string[] = []
@@ -96,7 +97,8 @@ export function staticOutput(): Plugin {
             ]),
           ),
         }
-        // each editor's files and editor-preload.json (config/editor-preload.ts)
+        // each editor's files, editor-preload.json and each kind's opening list
+        // (config/editor-preload.ts)
         const preload = editorPreload(bundle, chunks, initialAssets, this.error.bind(this))
         editorAssets = preload.editorAssets
         modelFiles = modelCode(bundle)
@@ -110,6 +112,11 @@ export function staticOutput(): Plugin {
           type: 'asset',
           fileName: 'editor-preload.json',
           source: preload.source,
+        })
+        openingLists = Object.entries(preload.openingSources).map(([kind, source]) => {
+          const fileName = `editor-opening/${kind}.json`
+          this.emitFile({ type: 'asset', fileName, source })
+          return fileName
         })
       },
     },
@@ -158,6 +165,7 @@ export function staticOutput(): Plugin {
           'manifest.webmanifest',
           'icon-192.png',
           'editor-preload.json',
+          ...openingLists,
           ...initialAssets,
           // Fetching editor.html alone does not fetch its module script. Cache
           // the lightweight bootstrap too so prefetched editors can start offline.

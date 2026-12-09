@@ -41,7 +41,8 @@ const onUseAfterOpen: Record<string, AfterOpenRule[]> = Object.fromEntries(
 
 /**
  * The editors' files in an emitted bundle (`initialAssets`: the shell's), and the source of
- * editor-preload.json. `fail` is the plugin context's `error`.
+ * editor-preload.json and of each kind's editor-opening/<kind>.json. `fail` is the plugin
+ * context's `error`.
  */
 export function editorPreload(
   bundle: OutputBundle,
@@ -52,6 +53,7 @@ export function editorPreload(
   editorAssets: Record<string, string[]>
   firstOpenAssets: Record<string, string[]>
   source: string
+  openingSources: Record<string, string>
 } {
   const editorAssets: Record<string, string[]> = Object.fromEntries(
     Object.entries(editorSources).map(([kind, source]) => {
@@ -242,31 +244,44 @@ export function editorPreload(
         if (!files.includes(worker) && code.includes(`"./${worker.split('/').pop()}"`))
           files.push(worker)
     }
+  // in KiB, rounded up: every first open downloads its kind's sizes (quality.md, Budgets,
+  // First-open time), and byte counts made them about 0.8 KiB longer in Brotli
+  const sizes: Record<string, number> = Object.fromEntries(
+    [...new Set(Object.values(openingAssets).flat())].map((file) => {
+      const entry = bundle[file]!
+      const content = entry.type === 'chunk' ? entry.code : entry.source
+      const bytes = typeof content === 'string' ? Buffer.byteLength(content) : content.byteLength
+      return [file, Math.ceil(bytes / 1024)]
+    }),
+  )
   return {
     editorAssets,
     firstOpenAssets,
     source: JSON.stringify({
       license: 'SPDX-License-Identifier: Apache-2.0',
       editors: editorAssets,
-      // the files an editor's opening waits for, and each one's size, from which
-      // the shell shows its download progress (docs/spec/shell.md, Opening)
+      // the files an editor's opening waits for and each one's size, as each kind's
+      // editor-opening/<kind>.json has them (docs/spec/shell.md, Opening)
       opening: openingAssets,
       // what an opened editor fetches while idle (docs/spec/shell.md, No editor
       // before the first open)
       likely: likelyAssets,
       // what an open editor loads on first use, fetched first by the idle preload
       onUse: onUseAssets,
-      // in KiB, rounded up: every editor's first open downloads this list (quality.md, Budgets,
-      // First-open time), and byte counts made it about 0.8 KiB longer in Brotli
-      sizes: Object.fromEntries(
-        [...new Set(Object.values(openingAssets).flat())].map((file) => {
-          const entry = bundle[file]!
-          const content = entry.type === 'chunk' ? entry.code : entry.source
-          const bytes =
-            typeof content === 'string' ? Buffer.byteLength(content) : content.byteLength
-          return [file, Math.ceil(bytes / 1024)]
-        }),
-      ),
+      sizes,
     }),
+    // What an opening reads before its download: its own files and their sizes alone. The
+    // whole list above is about 11 KB in Brotli, some 50 ms of every first open on the
+    // reference profile (docs/spec/shell.md, Opening; quality.md, First-open time).
+    openingSources: Object.fromEntries(
+      Object.entries(openingAssets).map(([kind, files]) => [
+        kind,
+        JSON.stringify({
+          license: 'SPDX-License-Identifier: Apache-2.0',
+          files,
+          sizes: Object.fromEntries(files.map((file) => [file, sizes[file]])),
+        }),
+      ]),
+    ),
   }
 }

@@ -21,6 +21,7 @@ import {
   audioEffectOpeningErrors,
   packageFolderOpeningErrors,
   platformEntryErrors,
+  openingListErrors,
   preloadErrors,
   svgFontEmbedOpeningErrors,
   slidesCssErrors,
@@ -31,6 +32,7 @@ import {
   firstOpenModels,
   firstOpenTimeErrors,
   manifestGraph,
+  openingList,
 } from './check-web-build/first-open-time.mjs'
 import { actionsTable } from './check-web-build/actions.mjs'
 import {
@@ -98,6 +100,7 @@ export {
   WORKER_FILES,
   checkModuleGraph,
   docsTextErrors,
+  openingListErrors,
   preloadErrors,
   SLIDES_FIRST_OPEN_CSS_BROTLI,
   slidesCssErrors,
@@ -304,6 +307,12 @@ async function main() {
     ...preloadErrors(preload, (file) => {
       const path = resolve(dist, file)
       return existsSync(path) ? statSync(path).size : undefined
+    }),
+  )
+  errors.push(
+    ...openingListErrors(preload, (kind) => {
+      const path = resolve(dist, openingList(kind))
+      return existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : undefined
     }),
   )
   const brotliOf = new Map(report.sizes.map((entry) => [entry.file, entry.brotli]))

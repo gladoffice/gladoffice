@@ -19,8 +19,6 @@ interface PrefetchManifest {
   likely?: Partial<Record<EditorKind, string[]>>
   /** what an open editor loads on first use, fetched first by the idle preload (same section) */
   onUse?: Partial<Record<EditorKind, string[]>>
-  /** each listed file's size as the browser decodes it, in KiB rounded up */
-  sizes?: Record<string, number>
 }
 /** One file's fetch, shared by the prefetch and every opening tab. */
 interface Download {
@@ -109,6 +107,29 @@ function getManifest(): Promise<PrefetchManifest> {
     return response.json()
   })
   return manifest
+}
+
+/**
+ * One kind's opening files (editor-opening/<kind>.json), read instead of the whole preload
+ * list, which would cost every first open some 50 ms (quality.md, First-open time).
+ */
+interface OpeningList {
+  files: string[]
+  /** each file's size as the browser decodes it, in KiB rounded up */
+  sizes: Record<string, number>
+}
+const openingLists = new Map<EditorKind, Promise<OpeningList>>()
+
+function getOpeningList(kind: EditorKind): Promise<OpeningList> {
+  let list = openingLists.get(kind)
+  if (!list) {
+    list = fetch(new URL(`editor-opening/${kind}.json`, document.baseURI)).then((response) => {
+      if (!response.ok) throw new Error('No production opening list')
+      return response.json()
+    })
+    openingLists.set(kind, list)
+  }
+  return list
 }
 
 /** Whether the service worker's caches already hold this build file. */
@@ -438,13 +459,13 @@ export async function downloadEditor(
   if (filesOnDisk()) return
   // Not held for the first paint like the prefetch: a tab is opening (or restored) and
   // waits for this; a hidden page would never paint.
-  let preload: PrefetchManifest
+  let opening: OpeningList
   try {
-    preload = await getManifest()
+    opening = await getOpeningList(kind)
   } catch {
     return
   }
-  const files = (preload.opening?.[kind] ?? preload.editors[kind] ?? []).filter(
+  const files = opening.files.filter(
     (asset) => sameOrigin(asset).origin === location.origin,
   )
   // speculative fetches give way to an opening; the files it does not need wait for the
@@ -459,7 +480,7 @@ export async function downloadEditor(
   openings++
   const started = new Map(files.map((asset) => [asset, fetchOnce(sameOrigin(asset).href, 'auto')]))
   const report = () =>
-    onProgress(downloadShare(files, preload.sizes ?? {}, (file) => started.get(file)!.received))
+    onProgress(downloadShare(files, opening.sizes, (file) => started.get(file)!.received))
   watchers.add(report)
   report()
   try {
