@@ -66,6 +66,21 @@ import { persistableImage, EMU_PER_PX } from './pictures'
 import { wrapSliverGuardCss } from './protected-node'
 import { PAGE_BAND_FLOAT_CSS } from './protected-box-spec'
 
+/**
+ * Undo and Redo with Ctrl+Shift+Z always a redo. When a keydown's key stays lowercase with Shift
+ * held (Caps Lock on, some layouts, Playwright), ProseMirror's keymap falls back to the unshifted
+ * Ctrl+Z binding once redo fails, so with nothing to redo the key undid the last edit.
+ */
+export const DocsUndoRedo = UndoRedo.extend({
+  addKeyboardShortcuts() {
+    const redo = () => {
+      this.editor.commands.redo()
+      return true
+    }
+    return { ...this.parent?.(), 'Shift-Mod-z': redo, 'Shift-Mod-я': redo }
+  },
+})
+
 export const DocDocument = Node.create({
   name: 'doc',
   topNode: true,
@@ -751,5 +766,5 @@ export const textboxSubExtensions = withHtmlInertAttributes([
   // a tracked format change in a box (Comment042) otherwise fails the whole box's load
   RprChangeMark,
   RevisionOriginalExtension,
-  UndoRedo,
+  DocsUndoRedo,
 ])
