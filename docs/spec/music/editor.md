@@ -152,8 +152,8 @@ composer field edits the composer authors and keeps the others`; key, time signa
   running seconds of silence. The tab's Play (shell.md, Playback control on the tab) says
   the same, and the export handle (Batch Convert, an agent) fails with those words.
   Tests: `an empty score says so instead of playing silence`
-  (`apps/music/tests/editor.test.ts`), `an empty score exports no silent audio`, `the
-tab's Play says an empty score has no notes instead of playing silence`
+  (`apps/music/tests/editor.test.ts`), `an empty score exports no silent audio`,
+  `the tab's Play says an empty score has no notes instead of playing silence`
   (`apps/music/tests/import-export.test.ts`). Playback renders in a
   module Worker (same origin, `worker-src 'self'`) and plays through
   `AudioBufferSourceNode`s (Progressive playback below). Without a Worker the page renders
