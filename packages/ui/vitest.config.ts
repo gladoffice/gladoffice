@@ -16,6 +16,7 @@ export default defineConfig({
   test: {
     include: ['tests/**/*.test.ts'],
     environment: 'node',
+    setupFiles: ['tests/settle-waits.ts'],
     // the menu bar's and command search's stylesheets as text (`?inline`)
     css: {
       include: [/menu-bar\.css/, /command-search\.css/, /spotlight\.css/, /menu-select\.css/],
