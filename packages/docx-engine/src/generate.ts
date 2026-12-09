@@ -78,9 +78,9 @@ export function onPicture(xml: string, rId: string | undefined, edit: (xml: stri
   const head = /^<w:r\b[^>]*>/.exec(xml.slice(start))![0].length + start
   let from = head
   const pictures = splitXmlChildren(xml.slice(head, end)).flatMap((kid) => {
-    const at = xml.indexOf(kid.xml, from)
-    from = at + kid.xml.length
-    return RUN_PICTURES.has(kid.name) ? [[at, from] as const] : []
+    const kidAt = xml.indexOf(kid.xml, from)
+    from = kidAt + kid.xml.length
+    return RUN_PICTURES.has(kid.name) ? [[kidAt, from] as const] : []
   })
   const own = pictures.length > 1 ? pictures.find(([s, e]) => s <= at && at < e) : undefined
   const [s, e] = own ?? [start, end]
