@@ -118,8 +118,13 @@ A host serializing another file format can capture an opaque `DocumentSaveReceip
 immediately before serialization, then pass it to `adoptSavedFile` after persistence.
 The controller validates its own receipt and document identity rather than matching
 DOCX bytes. The snapshot baseline and undo semantics are the same for every format.
+A Markdown edit back to the opened text is a revision for the shell (the recovery copy
+must take it), but the acknowledged save itself is not: once the saved text is the file's,
+the tab is saved (shell.md, Save state).
 
 - `Docs opaque save receipts acknowledge Markdown bytes and preserve later edits`
+- `a Markdown undo back to the opened text reports a revision`
+- `a Markdown file saved as Markdown leaves the tab saved`
 - `Docs prepared import wins over the blank bootstrap`
 - `Docs Svelte root refreshes comment availability and navigation after editor transactions`
 - `Docs Svelte root enables insertion dialogs before a formatting dialog has opened`
