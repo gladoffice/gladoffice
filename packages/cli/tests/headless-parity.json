@@ -213,11 +213,12 @@
     "viewers:video.toolbar.mark-end": "a session-held part of the playback (viewers.md) (owner decision, 2026-12-09)",
     "shell:home.page-convert": "the in-app agent has no file access; CLI/MCP convert takes globs (owner decision, 2026-12-09)",
     "shell:palette.page": "the in-app agent has no file access; CLI/MCP convert takes globs (owner decision, 2026-12-09)",
-    "shell:hidden-data.*": "office-hidden-data.md; the CLI has hidden-data (owner decision, 2026-12-09)",
+    "shell:hidden-data.*": "the in-app agent has no file access to inspect or clean a file's hidden data; CLI/MCP hidden-data does it (office-hidden-data.md) (owner decision, 2026-12-09)",
     "sheets:panel.removeSlicer": "session-only UI state: slicers and timelines are not saved to the file (panel-models.ts) (owner decision, 2026-12-09)",
     "sheets:panel.selectAllSlicer": "session-only UI state: slicers and timelines are not saved to the file (panel-models.ts) (owner decision, 2026-12-09)",
     "sheets:panel.toggleSlicerMember": "session-only UI state: slicers and timelines are not saved to the file (panel-models.ts) (owner decision, 2026-12-09)",
     "sheets:panel.removeTimeline": "session-only UI state: slicers and timelines are not saved to the file (panel-models.ts) (owner decision, 2026-12-09)",
-    "sheets:panel.setTimelineRange": "session-only UI state: slicers and timelines are not saved to the file (panel-models.ts) (owner decision, 2026-12-09)"
+    "sheets:panel.setTimelineRange": "session-only UI state: slicers and timelines are not saved to the file (panel-models.ts) (owner decision, 2026-12-09)",
+    "docs:context.removeBackground": "needs the cut-out model in the editor's picture session; Design and Image offer it, and a Word picture can be cut out in Image first (owner decision, 2026-12-09)"
   }
 }

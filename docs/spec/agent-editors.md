@@ -149,8 +149,7 @@ budget, MCP coverage below).
   equations, the video poster frame, Image Reselect, Magnetic lasso, Liquify and Mesh warp,
   Music's reference mix, Code's encoding and line endings, the video viewer's Save frame and
   marks, Batch convert and hidden data in the in-app agent). Every key must name a command of
-  its coverage map. The list only grows by an owner decision: a new key's reason ends with a
-  dated one the guard lists (`OWNER_NOT_OFFERED`).
+  its coverage map. The list only grows by an owner decision (Only shrinks, below).
 - **Twins** (`same`): an in-app name mapped to the headless tool or op that does its job
   (`get_document_context` → `docs_read`), or `n/a: <why>` when the job has no meaning on a
   file (the user's selection, the editor's view, the app's web search). A twin that is an
@@ -171,8 +170,10 @@ budget, MCP coverage below).
   (`OWNER_ADDED`: `clean:pdf` and `slides:restyle_design`, 2026-12-06; the refused design
   ops and four own-format conversion targets, listed when the guard began seeing them,
   2026-12-07; `sheets:merge_attached_workbooks` is `n/a`: it needs chat attachments, so it
-  stays with the in-app assistant, owner decision 2026-12-07). `appGaps` and `notOffered`
-  only shrink the same way.
+  stays with the in-app assistant, owner decision 2026-12-07). `appGaps` only shrinks the
+  same way, and so does `notOffered`, except for keys whose reason ends with a dated owner
+  decision the test lists with the number of keys it added (`OWNER_NOT_OFFERED`: the parity
+  recount's 14 UI-only commands, 2026-12-09).
 
 Acceptance (`packages/cli/tests/headless-parity.test.ts`):
 `every in-app tool and op runs headless, has a headless twin or is a listed gap`,

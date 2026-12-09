@@ -3,8 +3,9 @@
 // Sheets, Image, Slides (pptx) and PDF assistants, and every target of the conversion table,
 // runs without the app, or is on headless-parity.json with its reason; so does the other
 // direction (every headless op is the assistant's, or an `appGaps` entry), and a UI command no
-// AI surface offers is a `notOffered` entry naming its coverage id. The lists only shrink: a
-// gap that closes must leave, and `max` comes down with it. The PDF assistant's own names are
+// AI surface offers is a `notOffered` entry naming its coverage id. The lists only shrink (a
+// `notOffered` entry may also come with a dated owner decision, OWNER_NOT_OFFERED): a gap that
+// closes must leave, and `max` comes down with it. The PDF assistant's own names are
 // checked in apps/pdf/tests/app/headless-parity.test.ts.
 import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
@@ -71,11 +72,11 @@ const OWNER_ADDED = [
   'image:recognizeText',
 ]
 
-/** owner decisions that added UI commands to notOffered; a new entry's reason names one */
-const OWNER_NOT_OFFERED = [
+/** owner decisions that added UI commands to notOffered, with how many keys each added; a new entry's reason ends with one */
+const OWNER_NOT_OFFERED: Record<string, number> = {
   // the 14 allowlist candidates of the parity recount (../tmp/parity-recount/GAPS.md)
-  '(owner decision, 2026-12-09)',
-]
+  '(owner decision, 2026-12-09)': 37,
+}
 
 const DOMAINS = ['docs', 'sheets', 'image', 'slides', 'pdf'] as const
 type Domain = (typeof DOMAINS)[number]
@@ -358,6 +359,11 @@ describe('headless parity', () => {
   })
 
   it('the gap list only shrinks', () => {
+    // a decision's keys are pinned: a forged reason adds one more
+    for (const [decision, count] of Object.entries(OWNER_NOT_OFFERED))
+      expect(Object.values(parity.notOffered).filter((r) => r.endsWith(decision))).toHaveLength(
+        count,
+      )
     const reasons = [parity.gaps, parity.appGaps, parity.notOffered].flatMap(Object.values)
     expect(reasons.every((reason) => reason.trim().length > 0)).toBe(true)
     expect(Object.keys(parity.gaps).length).toBe(parity.max)
@@ -381,7 +387,8 @@ describe('headless parity', () => {
             .filter(([key]) => !(key in before![list]))
             .filter(
               ([, reason]) =>
-                list !== 'notOffered' || !OWNER_NOT_OFFERED.some((d) => reason.endsWith(d)),
+                list !== 'notOffered' ||
+                !Object.keys(OWNER_NOT_OFFERED).some((d) => reason.endsWith(d)),
             )
             .map(([key]) => key),
         ).toEqual([])
