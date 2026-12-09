@@ -2866,7 +2866,7 @@ never shows a download bar`.
       keeps a CSV's as a workbook, so nothing the CSV cannot hold is lost): the editor opened
       that format, so a plain Save of such a tab names the own file's format to the editor
       (`a restored tab whose recovery copy is in another format saves in its own file's
-      format`). The session keeps the tab's own file's id beside the recovery copy's when an
+format`). The session keeps the tab's own file's id beside the recovery copy's when an
       editor gave the document a new id (an import: `Song.mid` as `Song.gladmusic`), so the
       restored tab keeps its source. Removing a recovery copy compares it with the one this tab
       wrote or opened (`autosave.remove(id, own)`), so another window's newer copy under the same
