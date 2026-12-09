@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0; Modified by GladOffice. */
 /* Shared Word-style color picker panel (packages/ui color-picker.tsx).
  * Appearance only — anchor/fixed positioning comes from the per-app class
  * passed through the className prop. Selection outlines use the app accent.
