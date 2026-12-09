@@ -28,7 +28,7 @@ export default {
   addReference: '参照音声を追加…',
   replaceReference: '参照音声を置き換え…',
   exportScoreOnly: '音声：楽譜のみ',
-  exportScoreReference: '音声：楽譜 + 参照音声',
+  exportScoreReference: '音声：楽譜+参照音声',
   exportReferenceOnly: '音声：参照音声のみ',
   importFailed:
     '「{name}」を読み込めませんでした：{reason}。別のMusicXML、MIDIまたはABCファイルを試してください。',

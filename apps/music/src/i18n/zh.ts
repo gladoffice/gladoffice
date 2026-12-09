@@ -26,7 +26,7 @@ export default {
   addReference: '添加参考音频…',
   replaceReference: '替换参考音频…',
   exportScoreOnly: '音频：仅乐谱',
-  exportScoreReference: '音频：乐谱 + 参考音频',
+  exportScoreReference: '音频：乐谱+参考音频',
   exportReferenceOnly: '音频：仅参考音频',
   importFailed: '无法导入“{name}”：{reason}。请尝试其他MusicXML、MIDI或ABC文件。',
   notGladmusic: '它不是GladOffice音乐文件',

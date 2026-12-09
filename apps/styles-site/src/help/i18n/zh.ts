@@ -123,7 +123,7 @@ export default {
   wayGuides: '指南',
   wayGuidesText: '{count}篇指南：入门、AI、隐私、Office文件等',
   crumbShortcuts: '键盘快捷键',
-  shortcutsTitle: '{app}在Windows、Linux和Mac上的键盘快捷键 | GladOffice',
+  shortcutsTitle: '{app}在Windows、Linux和Mac上的键盘快捷键| GladOffice',
   shortcutsDescription:
     '按应用内的分组列出GladOffice的{app}全部键盘快捷键，并对照显示Windows和Linux与Mac上的按键。',
   shortcutsH1: '{app}键盘快捷键',

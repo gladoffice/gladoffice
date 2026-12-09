@@ -56,7 +56,7 @@ export default {
   writes: '会写入文件。',
   noParameters: '无参数。',
   resultEnvelope:
-    '每个工具都返回一个JSON对象，其中包含`status`、`tool`和`summary`；如有更多信息，还会包含`detail`。出错时，`status`的值为"error"，并返回下表中一个取值稳定的`code`、对应的`exit_code`和一条`message`；如有建议，还会返回`suggestion`。',
+    '每个工具都返回一个JSON对象，其中包含`status`、`tool`和`summary`；如有更多信息，还会包含`detail`。出错时，`status`的值为“error”，并返回下表中一个取值稳定的`code`、对应的`exit_code`和一条`message`；如有建议，还会返回`suggestion`。',
   examples: '示例',
   opsAudio: '音频',
   opsDesign: '设计、网站与应用、视频',

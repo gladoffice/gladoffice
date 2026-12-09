@@ -125,7 +125,7 @@ export default {
   wayGuides: 'ガイド',
   wayGuidesText: '{count}件のガイド：はじめに、AI、プライバシー、Officeファイルなど',
   crumbShortcuts: 'キーボードショートカット',
-  shortcutsTitle: '{app}のキーボードショートカット（Windows、Linux、Mac） | GladOffice',
+  shortcutsTitle: '{app}のキーボードショートカット（Windows、Linux、Mac）| GladOffice',
   shortcutsDescription:
     'GladOfficeの{app}に表示されるすべてのキーボードショートカットをグループ別にまとめ、WindowsとLinux用のキーとMac用のキーを並べて紹介します。',
   shortcutsH1: '{app}のキーボードショートカット',
