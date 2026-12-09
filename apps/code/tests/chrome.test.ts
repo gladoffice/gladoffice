@@ -249,6 +249,19 @@ describe('Code & Text chrome', () => {
     handle.dispose()
   })
 
+  /**
+   * `exportFile` answering `answer`, and its first call: the conversion takes seconds when the
+   * suites run in parallel, so the tests wait for the call itself, within the test's limit
+   */
+  function exportSpy(answer: (file: OfficeFile) => Promise<boolean>): Promise<OfficeFile> {
+    return new Promise((called) => {
+      exportFile = vi.fn(async (file: OfficeFile) => {
+        called(file)
+        return answer(file)
+      })
+    })
+  }
+
   /** File › Export as Word… on a Markdown file */
   async function exportWord(name = 'report.md') {
     const md = await open(file(name, '# Report\n\n- one\n'))
@@ -263,10 +276,10 @@ describe('Code & Text chrome', () => {
 
   it('File › Export as Word hands a .docx of a Markdown file to the shell export', async () => {
     save.mockClear()
-    exportFile = vi.fn(async (_file: OfficeFile) => true)
+    const exported = exportSpy(async () => true)
     const md = await exportWord()
-    await vi.waitFor(() => expect(exportFile).toHaveBeenCalledTimes(1), { timeout: 10_000 })
-    const [docx] = exportFile.mock.calls[0]!
+    const docx = await exported
+    expect(exportFile).toHaveBeenCalledTimes(1)
     expect(docx.name).toBe('report.docx')
     expect(docx.mimeType).toBe(
       'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
@@ -286,7 +299,7 @@ describe('Code & Text chrome', () => {
   // File › Export as EPUB hands an .epub of a Markdown file to the shell export
   it('Markdown exports as EPUB', async () => {
     save.mockClear()
-    exportFile = vi.fn(async (_file: OfficeFile) => true)
+    const exported = exportSpy(async () => true)
     const png =
       'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLbtAAAAABJRU5ErkJggg=='
     const md = await open(file('book.md', `# One\n\nFirst.\n\n# Two\n\nSecond ![dot](${png}).\n`))
@@ -295,8 +308,8 @@ describe('Code & Text chrome', () => {
     ;[...md.host.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')]
       .find((b) => b.textContent?.startsWith('Export as EPUB…'))!
       .click()
-    await vi.waitFor(() => expect(exportFile).toHaveBeenCalledTimes(1), { timeout: 10_000 })
-    const [epub] = exportFile.mock.calls[0]!
+    const epub = await exported
+    expect(exportFile).toHaveBeenCalledTimes(1)
     expect(epub.name).toBe('book.epub')
     expect(epub.mimeType).toBe('application/epub+zip')
     // a stored mimetype first, then a file per chapter
@@ -327,9 +340,9 @@ describe('Code & Text chrome', () => {
 
   it('File › Export as Word cancelled at the destination is not an error', async () => {
     alert.mockClear()
-    exportFile = vi.fn(async (_file: OfficeFile) => false)
+    const exported = exportSpy(async () => false)
     const md = await exportWord()
-    await vi.waitFor(() => expect(exportFile).toHaveBeenCalledTimes(1), { timeout: 10_000 })
+    await exported
     await new Promise((resolve) => setTimeout(resolve, 0))
     expect(alert).not.toHaveBeenCalled()
     expect(save).not.toHaveBeenCalled()
@@ -341,19 +354,17 @@ describe('Code & Text chrome', () => {
     const handler = vi.fn()
     setEditorErrorHandler(handler)
     const failure = Object.assign(new Error('Disk full'), { stack: 'Error: Disk full\n    at w' })
-    exportFile = vi.fn(async (_file: OfficeFile) => {
+    const exported = exportSpy(async () => {
       throw failure
     })
     try {
       const md = await exportWord()
-      const status = await vi.waitFor(
-        () => {
-          const shown = md.host.querySelector('.code-status [role="alert"]')
-          expect(shown?.textContent).toContain('Disk full')
-          return shown!
-        },
-        { timeout: 10_000 },
-      )
+      await exported
+      const status = await vi.waitFor(() => {
+        const shown = md.host.querySelector('.code-status [role="alert"]')
+        expect(shown?.textContent).toContain('Disk full')
+        return shown!
+      })
       expect(alert).not.toHaveBeenCalled()
       const copy = [...status.querySelectorAll('button')].find(
         (b) => b.textContent === 'Report on GitHub',

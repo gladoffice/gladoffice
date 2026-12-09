@@ -13,6 +13,7 @@ import type {
   ToolExecution,
 } from '@gladoffice/platform'
 import { mountEditor } from '../src/index'
+import { loadStrings } from '../src/strings'
 
 const file = (name: string, bytes: Uint8Array): OfficeFile => ({
   id: 'f1',
@@ -123,6 +124,8 @@ describe('Code & Text agent surface', () => {
     expect(deleted!.summary).toBe('Deleted 1 line(s) at line 6')
     expect(changed!.summary).toBe('Changed 1 line(s) at line 1')
     handle.setLang?.('zh')
+    // the dictionary is a lazy chunk; its load (the editor's own, shared) can outlast waitFor
+    await loadStrings('zh')
     await vi.waitFor(async () => {
       const [read] = await run('read-zh', [{ name: 'text_read', input: {} }])
       expect(read!.summary).not.toBe('Read lines 1–5')
