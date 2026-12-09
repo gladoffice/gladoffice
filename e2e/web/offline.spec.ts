@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { readFileSync } from 'node:fs'
 import { basename, resolve } from 'node:path'
-import { expect, test, type BrowserContext, type Page } from '@playwright/test'
+import { expect, test, type BrowserContext, type Locator, type Page } from '@playwright/test'
 import { writeWav } from '../../packages/audio-core/src/wav'
 import { withWavLabels } from '../../packages/audio-core/src/wav-labels'
 import {
@@ -364,8 +364,8 @@ test('a compressed MusicXML file opens for the first time offline once the insta
   await expect(page.locator('#notices [role="alert"]')).toHaveCount(0)
 })
 
-// the lazy parts of the image editor and two viewers (kind-build-rules.ts: imageLikely,
-// imageOnUse, ebookLikely, videoLikely), in their offline lists
+// the lazy parts of the image editor and the viewers (kind-build-rules.ts: imageLikely,
+// imageOnUse, ebookLikely, videoLikely, viewerOnUse), in their offline lists
 const samples = resolve(repoRoot, 'e2e/fixtures/conversion-matrix')
 const pictures = resolve(repoRoot, 'packages/image-editor/tests/fixtures')
 const pageOf = (page: Page, kind: string) =>
@@ -419,6 +419,71 @@ for (const item of [
     ready: 'video',
     what: 'a video opens',
   },
+  // every other viewer's own lazy parts (kind-build-rules.ts, viewerOnUse)
+  {
+    kind: 'archive',
+    file: `${samples}/matrix.tgz`,
+    type: 'application/gzip',
+    ready: '[data-viewer-content] >> text=readme.txt',
+    what: 'a tar.gz opens',
+  },
+  {
+    kind: 'font',
+    file: `${samples}/viewers/matrix.otf`,
+    type: 'font/otf',
+    ready: '[data-viewer-content] > *',
+    what: 'a font opens',
+  },
+  {
+    kind: 'email',
+    file: `${samples}/viewers/mail.eml`,
+    type: 'message/rfc822',
+    ready: '[data-viewer-content] >> text=Quarterly café report',
+    what: 'an email opens',
+  },
+  {
+    kind: 'calendar',
+    file: `${samples}/matrix.ics`,
+    type: 'text/calendar',
+    ready: '[data-viewer-content] >> text=Matrix Review',
+    what: 'a calendar opens',
+  },
+  {
+    kind: 'notebook',
+    file: `${samples}/matrix.ipynb`,
+    type: 'application/x-ipynb+json',
+    ready: '[data-viewer-content] >> text=Matrix Notebook',
+    what: 'a notebook opens',
+  },
+  {
+    kind: 'model',
+    file: `${samples}/viewers/cube.glb`,
+    type: 'model/gltf-binary',
+    ready: '[data-mv-triangles]',
+    what: 'a 3D model opens',
+  },
+  {
+    kind: 'paged',
+    file: resolve(repoRoot, 'packages/djvu/tests/fixtures/bundle.djvu'),
+    type: 'image/vnd.djvu',
+    ready: '.pv-page canvas',
+    what: 'a DjVu file opens',
+  },
+  {
+    kind: 'cad',
+    file: `${samples}/matrix.dxf`,
+    type: 'image/vnd.dxf',
+    ready: '[data-cad-view]',
+    what: 'a DXF drawing opens',
+  },
+  {
+    kind: 'hex',
+    file: 'mystery.xyz',
+    bytes: Buffer.alloc(512, 0x07),
+    type: '',
+    ready: '[data-hex-row]',
+    what: 'an unknown file opens as hex',
+  },
 ]) {
   test(`${item.kind}: ${item.what} for the first time offline`, async ({
     page,
@@ -426,27 +491,61 @@ for (const item of [
     browserName,
   }) => {
     if (!(await prefetchedThenOffline(page, context, browserName, item.kind))) return
-    await dropFile(page, basename(item.file), readFileSync(item.file), item.type)
+    const bytes = item.bytes ?? readFileSync(item.file)
+    await dropFile(page, basename(item.file), bytes, item.type)
     await expect(pageOf(page, item.kind).locator(item.ready).first()).toBeAttached({
       timeout: 30_000,
     })
+    await expect(page.locator('.editor-panel:not([hidden]) .editor-error')).toHaveCount(0)
     await expect(page.getByRole('heading', { name: /^Could not open/ })).toHaveCount(0)
     await expect(page.locator('#notices [role="alert"]')).toHaveCount(0)
   })
 }
 
-// the formats Worker's AVIF encoder and its WebAssembly (kind-build-rules.ts, imageWorkerParts)
-test('image: Save As AVIF works for the first time offline', async ({
-  page,
-  context,
-  browserName,
-}, testInfo) => {
-  if (!(await prefetchedThenOffline(page, context, browserName, 'image'))) return
-  await dropFile(page, 'tiny-lzw.tif', readFileSync(`${pictures}/tiny-lzw.tif`), 'image/tiff')
-  await expect(pageOf(page, 'image').locator('[data-pe-canvas]').first()).toBeAttached({
-    timeout: 30_000,
+// the formats Worker's encoders, AVIF's with its WebAssembly (kind-build-rules.ts, imageWorkerParts)
+for (const item of [
+  {
+    name: 'AVIF',
+    format: 'avif',
+    signed: (bytes: Buffer) => bytes.subarray(4, 12).toString('latin1') === 'ftypavif',
+  },
+  {
+    name: 'an indexed PNG',
+    format: 'png',
+    // the shared Select: its trigger opens the list, a row picks
+    choose: async (card: Locator) => {
+      await card.locator('[data-pe-save-colors]').click()
+      await card.locator('[role="option"][data-value="64"]').click()
+    },
+    // colour type 3: a palette
+    signed: (bytes: Buffer) => bytes.subarray(1, 4).toString('latin1') === 'PNG' && bytes[25] === 3,
+  },
+  {
+    name: 'a lossless WebP',
+    format: 'webp',
+    choose: (card: Locator) => card.locator('[data-pe-save-lossless]').check(),
+    signed: (bytes: Buffer) => bytes.subarray(12, 16).toString('latin1') === 'VP8L',
+  },
+]) {
+  test(`image: Save As ${item.name} works for the first time offline`, async ({
+    page,
+    context,
+    browserName,
+  }, testInfo) => {
+    if (!(await prefetchedThenOffline(page, context, browserName, 'image'))) return
+    await dropFile(page, 'tiny-lzw.tif', readFileSync(`${pictures}/tiny-lzw.tif`), 'image/tiff')
+    await expect(pageOf(page, 'image').locator('[data-pe-canvas]').first()).toBeAttached({
+      timeout: 30_000,
+    })
+    const { bytes } = await saveDownload(
+      page,
+      testInfo,
+      `tiny.${item.format}`,
+      item.format,
+      undefined,
+      item.choose,
+    )
+    expect(item.signed(bytes)).toBe(true)
+    await expect(page.locator('#notices [role="alert"]')).toHaveCount(0)
   })
-  const { bytes } = await saveDownload(page, testInfo, 'tiny.avif', 'avif')
-  expect(String.fromCharCode(...bytes.subarray(4, 12))).toBe('ftypavif')
-  await expect(page.locator('#notices [role="alert"]')).toHaveCount(0)
-})
+}

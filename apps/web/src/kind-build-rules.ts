@@ -286,6 +286,10 @@ export const pagedOnUse = /* @__PURE__ */ viewerOnUse(
   /\/packages\/djvu\/src\/|\/packages\/image-editor\/src\/codec\.ts$/,
   true,
 )
+/** the DjVu worker's decoder, which it loads with the first DjVu file (`workerPartsOnUse`) */
+export const pagedWorkerParts: AfterOpenRule[] = [
+  { module: /\/packages\/djvu\/src\//, why: 'the DjVu decoder, so a DjVu file opens offline' },
+]
 export const cadOnUse = /* @__PURE__ */ viewerOnUse(
   'viewer-cad',
   'the viewer, the legacy text encodings, the reader view and Save As PNG and PDF',
