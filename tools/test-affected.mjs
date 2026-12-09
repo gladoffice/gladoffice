@@ -10,7 +10,7 @@
  *   bun run test:affected -- --base main  another base
  *   bun run test:affected -- --run        run the unit checks one after another; stop at the first failure
  *   bun run test:affected -- --run --cached  reuse complete workspace test passes (--no-cache forces a run)
- *   bun run test:affected -- --json       the plan as JSON
+ *   bun run test:affected -- --json       the plan as JSON (`changed` is the number of changed files)
  *
  * E2E is printed, never run (it needs a preview on 4174; AGENTS.md › Commands). The E2E
  * mapping is best effort: a spec covers a workspace when it imports from it (directly or
@@ -202,6 +202,14 @@ export const CONTRACT_SOURCES = [
   'apps/web/src/control-catalog.ts',
 ]
 
+/** The most names a command or a report line lists; past it they are summarised. */
+const LIST_MAX = 20
+
+const listed = (items) =>
+  items.length > LIST_MAX
+    ? `${items.slice(0, LIST_MAX).join(', ')} and ${items.length - LIST_MAX} more`
+    : items.join(', ')
+
 /** The plan for a list of changed paths. Pure: everything it reads is passed in. */
 export function planChecks({ changed, workspaces, e2eImports, toolTests = [], base = 'next' }) {
   // a README or other Markdown file in a workspace needs no unit run
@@ -228,7 +236,9 @@ export function planChecks({ changed, workspaces, e2eImports, toolTests = [], ba
     const nested = m[1] ? `tools/${m[1]}/tests/${m[2]}.test.mjs` : null
     if (nested && toolTests.includes(nested)) tools.add(nested)
   }
-  if (tools.size) commands.push(`node --test ${[...tools].sort().join(' ')}`)
+  // many files would overflow the command line: Node expands the pattern itself
+  if (tools.size > LIST_MAX) commands.push('node --test "tools/**/*.test.mjs"')
+  else if (tools.size) commands.push(`node --test ${[...tools].sort().join(' ')}`)
   if (code.some((f) => CONTRACT_SOURCES.some((source) => f.startsWith(source))))
     commands.push(`node tools/api-diff.mjs --base ${base}`)
   if (changed.some(isCss)) commands.push('bun run check:theme-colors')
@@ -260,14 +270,42 @@ export function planChecks({ changed, workspaces, e2eImports, toolTests = [], ba
   return { touched, affected, commands, e2e, rootWide }
 }
 
+/** What main prints for a plan: lists past LIST_MAX are summarised, so a large diff stays readable. */
+export function planReport({ base, changed, plan }) {
+  const lines = [`${changed.length} changed file(s) against ${base}.`]
+  lines.push(`Touched: ${listed(plan.touched) || 'no workspace'}`)
+  const extra = plan.affected.filter((d) => !plan.touched.includes(d))
+  if (extra.length) lines.push(`Dependents: ${listed(extra)}`)
+  if (plan.rootWide.length)
+    lines.push(
+      `Root files changed (${listed(plan.rootWide)}): run bun run test:all and bun run typecheck:all.`,
+    )
+  lines.push('\nChecks:', ...plan.commands.map((c) => `  ${c}`))
+  if (plan.e2e.length) {
+    const run =
+      'GLADOFFICE_TEST_URL=http://127.0.0.1:4174 bunx playwright test -c e2e/web/playwright.config.ts --project=chromium --workers=1'
+    lines.push('\nE2E (best effort; against a preview on 4174, AGENTS.md › Commands):')
+    lines.push(
+      plan.e2e.length > LIST_MAX
+        ? `  ${plan.e2e.length} spec files: run the whole suite\n  ${run}`
+        : `  ${run} \\\n    ${plan.e2e.join(' \\\n    ')}`,
+    )
+  }
+  return lines.join('\n')
+}
+
 function git(args) {
-  return execFileSync('git', args, { cwd: ROOT, encoding: 'utf8' }).split('\n').filter(Boolean)
+  // a branch far ahead of its base lists tens of thousands of paths, past the 1 MB default
+  return execFileSync('git', args, { cwd: ROOT, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 })
+    .split('\n')
+    .filter(Boolean)
 }
 
 function changedFiles(base) {
+  // from the merge base to the working tree: committed and uncommitted changes in one diff
+  const [since] = git(['merge-base', base, 'HEAD'])
   const files = new Set([
-    ...git(['diff', '--name-only', `${base}...HEAD`]),
-    ...git(['diff', '--name-only', 'HEAD']),
+    ...git(['diff', '--name-only', since]),
     ...git(['ls-files', '--others', '--exclude-standard']),
   ])
   return [...files].sort()
@@ -290,25 +328,10 @@ async function main(argv) {
     base,
   })
   if (argv.includes('--json')) {
-    console.log(JSON.stringify({ base, changed, ...plan }, null, 2))
+    console.log(JSON.stringify({ base, changed: changed.length, ...plan }, null, 2))
     return 0
   }
-  console.log(`${changed.length} changed file(s) against ${base}.`)
-  console.log(`Touched: ${plan.touched.join(', ') || 'no workspace'}`)
-  const extra = plan.affected.filter((d) => !plan.touched.includes(d))
-  if (extra.length) console.log(`Dependents: ${extra.join(', ')}`)
-  if (plan.rootWide.length)
-    console.log(
-      `Root files changed (${plan.rootWide.join(', ')}): run bun run test:all and bun run typecheck:all.`,
-    )
-  console.log('\nChecks:')
-  for (const c of plan.commands) console.log(`  ${c}`)
-  if (plan.e2e.length) {
-    console.log('\nE2E (best effort; against a preview on 4174, AGENTS.md › Commands):')
-    console.log(
-      `  GLADOFFICE_TEST_URL=http://127.0.0.1:4174 bunx playwright test -c e2e/web/playwright.config.ts --project=chromium --workers=1 \\\n    ${plan.e2e.join(' \\\n    ')}`,
-    )
-  }
+  console.log(planReport({ base, changed, plan }))
   if (!argv.includes('--run')) return 0
   // Only a plain full run may read or populate the cache. Extra flags (including
   // --no-cache, --bail and --max-failures) keep the ordinary execution path.
