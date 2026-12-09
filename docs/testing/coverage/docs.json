@@ -3714,6 +3714,18 @@
       "status": "covered"
     },
     {
+      "id": "hf.picture",
+      "label": "Picture",
+      "surface": "ribbon",
+      "defined": "apps/docs/src/web-svelte/HeaderFooterTools.svelte:187",
+      "tests": [
+        "packages/docs-core/tests/hf-font-parity.test.ts › set_header_footer adds a picture line that text edits keep, and the first-page flag is the last section's",
+        "packages/docx-engine/tests/hf-new-picture.test.ts › a new picture in a header gets its own relationship that resolves after a round trip"
+      ],
+      "status": "partial",
+      "note": "the shared op and its saved part are tested; the button's file picker is not"
+    },
+    {
       "id": "hf.pageNumberFormat",
       "label": "Format Page Numbers…",
       "surface": "ribbon",
