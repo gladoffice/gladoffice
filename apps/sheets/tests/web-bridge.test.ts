@@ -1082,6 +1082,23 @@ describe('delimited saves', () => {
     bridge.dispose()
   })
 
+  it('an edit made while a CSV save writes keeps the tab unsaved', async () => {
+    // the text is requested after the loss check: its revision is read just before
+    const hooks = delimited()
+    const { bridge, api, onEdit } = await mount({ file: book('Data.csv'), delimited: hooks })
+    const { capture } = await editDuringSave({
+      save: () => bridge.save(),
+      edit: () => api.notifyPendingEdits(1),
+      reported: () => onEdit.mock.lastCall?.[0] ?? 0,
+      saved: (file) =>
+        window.dispatchEvent(
+          new CustomEvent('gladoffice-save-complete', { detail: { file, clean: false } }),
+        ),
+    })
+    expect(capture.name).toBe('Data.csv')
+    bridge.dispose()
+  })
+
   it('choosing xlsx captures a workbook and cancelling writes nothing', async () => {
     const hooks = delimited(true, 'xlsx')
     const { bridge } = await mount({ file: book('Data.csv'), delimited: hooks })

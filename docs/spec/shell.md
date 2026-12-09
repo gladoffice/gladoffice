@@ -2912,8 +2912,11 @@ after that save completes`, `a capture reads the committed document before it aw
     editor tests listed under the TODO line keep their names. One shared test runs the rule
     against an editor (`tools/testing/edit-during-save.mjs`: an edit while the capture is
     pending and one while the shell writes keep the tab unsaved, and the next capture holds
-    the newest revision), in Sheets, Slides, PDF, Docs and Audio: `an edit made while a save
-writes keeps the tab unsaved`.
+    the newest revision), in Sheets (a workbook and a CSV), Slides, PDF, Docs (Word and
+    Markdown) and Audio: `an edit made while a save writes keeps the tab unsaved`; in Image:
+    `a capture reads the committed document before it awaits: an edit while it encodes keeps
+the tab unsaved` (its queue turn holds the picture); Docs' unchanged file: `a save of the
+unchanged file answers its own bytes with the revision read with them`.
 - **Version history.** Every save of a tab's own file keeps a local version of it, and
   File › Version history… lists, previews, restores and, in Docs and PDF, compares them
   ([version-history.md](version-history.md)).

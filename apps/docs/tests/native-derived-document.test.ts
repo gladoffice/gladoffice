@@ -309,8 +309,19 @@ it('an edit made while a save writes is in the next save, after that save comple
   expect(view.ctx.onDirty).not.toHaveBeenCalled()
 })
 
-it('an edit made while a save writes keeps the tab unsaved', async () => {
-  const view = await open()
+const markdown = (): OfficeFile => ({
+  id: 'notes',
+  name: 'Notes.md',
+  bytes: new TextEncoder().encode('Original notes.\n'),
+  mimeType: 'text/markdown',
+  lastModified: 1,
+})
+
+it.each([
+  ['Word', undefined],
+  ['Markdown', markdown],
+] as const)('an edit made while a save writes keeps the tab unsaved (%s)', async (_kind, file) => {
+  const view = await open(file ? { file: file() } : {})
   const onEdit = vi.fn<(rev: number) => void>()
   view.ctx.onEdit = onEdit
   const { editor } = await ready(view)
@@ -329,6 +340,23 @@ it('an edit made while a save writes keeps the tab unsaved', async () => {
   })
   // the revision read with the document, after the queue's waits, holds the edit made then
   expect(capture.rev).toBe(after[1])
+})
+
+it('a save of the unchanged file answers its own bytes with the revision read with them', async () => {
+  const view = await open()
+  const onEdit = vi.fn<(rev: number) => void>()
+  view.ctx.onEdit = onEdit
+  const { editor, file } = await ready(view)
+  append(editor, ' Undone.')
+  await vi.waitFor(() => expect(onEdit).toHaveBeenCalled())
+  editor.commands.undo()
+  // back at the opened text: the file's own bytes, not a regenerated archive
+  const capture = await vi.waitFor(async () => {
+    const answer = await view.handle.save()
+    expect(answer.bytes).toEqual(file.bytes)
+    return answer
+  })
+  expect(capture.rev).toBe(onEdit.mock.lastCall![0])
 })
 
 it('a Word recovery copy, unchecked by the field guard, is marked to save as a new file', async () => {

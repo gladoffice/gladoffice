@@ -10,6 +10,7 @@ import { afterEach, beforeEach, expect, it, onTestFinished, vi } from 'vitest'
 import { patchFrom } from '../src/clone'
 import { PictureDoc } from '../src/doc'
 import { decodeTga, encodeTga } from '../src/formats/tga'
+import { editDuringSave } from '../../../tools/testing/edit-during-save.mjs'
 import { PACKS } from '../src/packs'
 import { turnImage } from '../src/size/turn'
 import type { PatchRequest } from '../src/patch.worker'
@@ -58,7 +59,11 @@ function speck() {
   return picture
 }
 
-async function openTab(picture = solid(40, 30, white), onDirty = (_dirty: boolean) => {}) {
+async function openTab(
+  picture = solid(40, 30, white),
+  onDirty = (_dirty: boolean) => {},
+  extra: { onEdit?: (rev: number) => void } = {},
+) {
   const container = document.body.appendChild(document.createElement('div'))
   const handle = await mountTab(container, {
     file: {
@@ -73,6 +78,7 @@ async function openTab(picture = solid(40, 30, white), onDirty = (_dirty: boolea
     platform: {},
     onDirty,
     onTitle() {},
+    ...extra,
   } as never)
   onTestFinished(() => handle.dispose())
   const $ = (selector: string) => container.querySelector<HTMLElement>(selector)
@@ -1827,6 +1833,23 @@ it('an edit made while a save writes is in the next save, after that save comple
   const next = await handle.save()
   expect(next.rev).toBeGreaterThan(writing.rev!)
   expect(next.bytes).not.toBe(writing.bytes)
+})
+
+it('a capture reads the committed document before it awaits: an edit while it encodes keeps the tab unsaved', async () => {
+  // the capture holds its queue turn (Busy): the click lands after it (shell.md, Save state)
+  const onEdit = vi.fn()
+  const { handle, canvas } = await openTab(undefined, undefined, { onEdit })
+  let x = 3
+  const { capture, next } = await editDuringSave({
+    save: () => handle.save(),
+    edit: async () => {
+      clickPixel(canvas, (x += 4), 5)
+      await nextPaint()
+    },
+    reported: () => onEdit.mock.lastCall?.[0] ?? 0,
+    saved: (file) => handle.saved!(file, file.rev),
+  })
+  expect(next.bytes).not.toEqual(capture.bytes)
 })
 
 it('an edit undone before Save gives the opened bytes back unencoded', async () => {
