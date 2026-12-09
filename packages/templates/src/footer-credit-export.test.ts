@@ -14,5 +14,6 @@ it('the export makes the credit an outside link in a new tab', () => {
   expect(links).toHaveLength(1)
   expect(links[0].getAttribute('target')).toBe('_blank')
   expect(links[0].getAttribute('rel')).toBe('noopener noreferrer')
-  expect(links[0].textContent).toContain('Made with GladOffice')
+  // a Chinese template: the phrase is in its own language, the brand stays as written
+  expect(links[0].textContent).toContain('GladOffice')
 })
