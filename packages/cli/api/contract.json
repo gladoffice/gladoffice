@@ -170,20 +170,24 @@
         "no-captions": "switch",
         "no-sound": "switch",
         "out": "value",
+        "pages": "value",
         "password": "value",
         "quality": "value",
         "region": "value",
         "resolution": "value",
         "scale": "value",
+        "seconds-per-page": "value",
         "sheet": "value",
         "srt": "switch",
         "start": "value",
         "svgo": "value",
+        "text": "value",
         "time": "value",
         "to": "value",
+        "transparent": "switch",
         "width": "value"
       },
-      "usage": "convert <file|glob>... --to <format>|<category>=<format> [--out <path|folder>] [--force] [--embed-fonts all|<family>,…] [--password <pw>] [--sheet <name>] [--scale 1|2|3] [--html-format folder|single] [--exact] [--time <ms>] [--width <px>] [--height <px>] [--background #rrggbb|none] [--max-bytes <n>] [--fps <n>] [--resolution <px|page>] [--quality <q>] [--no-sound] [--no-captions] [--srt] [--lossless] [--colors <n>] [--dither] [--bits 16|24] [--bitrate kbps] [--start s] [--end s] [--no-accompaniment]"
+      "usage": "convert <file|glob>... --to <format>|<category>=<format> [--out <path|folder>] [--force] [--embed-fonts all|<family>,…] [--password <pw>] [--sheet <name>] [--scale 1|2|3] [--html-format folder|single] [--exact] [--pages <range>] [--transparent] [--seconds-per-page <s>] [--text embed|outline|names][--time <ms>] [--width <px>] [--height <px>] [--background #rrggbb|none] [--max-bytes <n>] [--fps <n>] [--resolution <px|page>] [--quality <q>] [--no-sound] [--no-captions] [--srt] [--lossless] [--colors <n>] [--dither] [--bits 16|24] [--bitrate kbps] [--start s] [--end s] [--no-accompaniment]"
     },
     "create": {
       "options": {
@@ -304,6 +308,7 @@
         "no-sound": "switch",
         "out": "value",
         "page": "value",
+        "pages": "value",
         "password": "value",
         "quality": "value",
         "region": "value",
@@ -311,13 +316,16 @@
         "ruler-grid": "switch",
         "rulers": "switch",
         "scale": "value",
+        "seconds-per-page": "value",
         "sheet": "value",
         "srt": "switch",
         "start": "value",
         "svgo": "value",
+        "text": "value",
         "tile": "value",
         "time": "value",
         "to": "value",
+        "transparent": "switch",
         "width": "value"
       },
       "usage": "export <file> [--to <format>] [--out <path>] [--force] [options of the command it runs]"
@@ -583,10 +591,11 @@
         "scale": "value",
         "style": "value",
         "svgo": "value",
+        "text": "value",
         "time": "value",
         "width": "value"
       },
-      "usage": "svg read <file.svg> [--ids a,b] [--time ms] | svg apply <file.svg> --ops <file|-> [--dry-run] [--out <file.svg>] [--force] | svg create --out <file.svg> --width <px> --height <px> [--background #rrggbb] [--force] | svg export <file.svg> --format png|webp|pdf|lottie|dotlottie|optimized|gif|mp4|webm|frames --out <file|folder> [--svgo <json|file>] [--time ms] [--width px | --height px | --scale n] [--fps n] [--background #rrggbb|none] [--max-bytes n] [--force] | svg assets <query> [--lang code] [--limit n] [--style <style>] [--category <category>] | svg insert-asset <file.svg|file.glad> --asset <id> [--id <image-id>] [--page n] [--width px] [--lang code] [--dry-run] [--out <path>] [--force]"
+      "usage": "svg read <file.svg> [--ids a,b] [--time ms] | svg apply <file.svg> --ops <file|-> [--dry-run] [--out <file.svg>] [--force] | svg create --out <file.svg> --width <px> --height <px> [--background #rrggbb] [--force] | svg export <file.svg> --format png|webp|pdf|lottie|dotlottie|optimized|gif|mp4|webm|frames --out <file|folder> [--svgo <json|file>] [--text embed|outline|names] [--time ms] [--width px | --height px | --scale n] [--fps n] [--background #rrggbb|none] [--max-bytes n] [--force] | svg assets <query> [--lang code] [--limit n] [--style <style>] [--category <category>] | svg insert-asset <file.svg|file.glad> --asset <id> [--id <image-id>] [--page n] [--width px] [--lang code] [--dry-run] [--out <path>] [--force]"
     },
     "text": {
       "options": {
@@ -30970,6 +30979,9 @@
         "out": {
           "type": "string"
         },
+        "pages": {
+          "type": "string"
+        },
         "password": {
           "type": "string"
         },
@@ -30987,6 +30999,9 @@
         "scale": {
           "type": "number"
         },
+        "seconds_per_page": {
+          "type": "number"
+        },
         "sheet": {
           "type": "string"
         },
@@ -30996,11 +31011,22 @@
         "svgo": {
           "type": "string"
         },
+        "text": {
+          "enum": [
+            "embed",
+            "outline",
+            "names"
+          ],
+          "type": "string"
+        },
         "time": {
           "type": "number"
         },
         "to": {
           "type": "string"
+        },
+        "transparent": {
+          "type": "boolean"
         },
         "video_quality": {
           "enum": [

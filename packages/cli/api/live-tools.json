@@ -28,6 +28,12 @@
               "fps": {
                 "type": "integer"
               },
+              "pages": {
+                "type": "string"
+              },
+              "perPage": {
+                "type": "number"
+              },
               "quality": {
                 "maximum": 100,
                 "minimum": 1,
@@ -41,7 +47,18 @@
                 "minimum": 1,
                 "type": "number"
               },
+              "text": {
+                "enum": [
+                  "embed",
+                  "outline",
+                  "names"
+                ],
+                "type": "string"
+              },
               "toc": {
+                "type": "boolean"
+              },
+              "transparent": {
                 "type": "boolean"
               },
               "videoQuality": {

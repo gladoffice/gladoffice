@@ -427,8 +427,17 @@ export async function exportFile(
     }
   }
   if (format === 'optimized') {
-    const { optimizedFile } = await import('../formats/svg-export')
-    const bytes = await optimizedFile(project, flagString(args, 'svgo'), ctx.cwd)
+    const [{ optimizedFile }, { svgText }] = await Promise.all([
+      import('../formats/svg-export'),
+      import('../formats/svg-fonts'),
+    ])
+    const { text, missing } = await svgText(project, flagString(args, 'text'), ctx.env)
+    if (missing.length)
+      ctx.warn({
+        code: 'fonts_not_embedded',
+        message: `kept as font names, so other devices may show another font: ${missing.join(', ')}`,
+      })
+    const bytes = await optimizedFile(project, flagString(args, 'svgo'), ctx.cwd, text)
     await writeChecked(output, bytes)
     return {
       summary: `exported ${basename(path)} as an optimized SVG to ${basename(output)} (${bytes.length} bytes)`,

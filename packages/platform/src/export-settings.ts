@@ -31,6 +31,14 @@ export interface ExportSettings {
   bookmarks?: boolean
   /** sound: MP3 or Ogg Opus kbit/s, one of the Save As dialog's rates (an agent's export) */
   bitrate?: number
+  /** a design's pages: a range such as `1-3, 5` (1-based); absent, every page */
+  pages?: string
+  /** a design's PNG: without the page's background (the dialog's Transparent background) */
+  transparent?: boolean
+  /** a design's video and animated picture: the seconds each page shows */
+  perPage?: number
+  /** an SVG drawing's Optimized SVG: its text with embedded fonts, as outlines, or font names only */
+  text?: 'embed' | 'outline' | 'names'
 }
 
 /** the choices and start values of each group: the batch's defaults and the editors' */
@@ -39,10 +47,12 @@ export const EXPORT_OPTIONS = {
     resolution: { choices: [720, 1080], start: 1080 },
     fps: { choices: [30, 60], start: 30 },
     videoQuality: { choices: ['medium', 'high', 'very-high'] as VideoQuality[], start: 'high' },
+    perPage: { min: 1, max: 60, start: 5 },
   },
   gif: {
     width: { choices: [360, 480, 720], start: 720 },
     fps: { choices: [10, 15], start: 15 },
+    perPage: { min: 1, max: 60, start: 5 },
   },
   images: {
     quality: { min: 1, max: 100, start: 92 },

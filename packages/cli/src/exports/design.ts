@@ -33,10 +33,23 @@ const OPTIONS: Record<string, readonly string[]> = {
   exact: ['html'],
   fps: MOTION_FORMATS,
   resolution: MOTION_FORMATS,
+  'seconds-per-page': MOTION_FORMATS,
+  transparent: ['png'],
+  // the formats whose dialog offers Current page or All pages
+  pages: ['pdf', 'png', 'jpg', 'svg', 'docx', ...MOTION_FORMATS],
 }
+
+/** `--pages`: the pages an export takes (headless-export.ts) */
+const pages = (args: ExportCall['args']) => ({ pages: flagString(args, 'pages') })
 
 export async function produce(call: ExportCall): Promise<Produced> {
   const { input, from, to, output, args, ctx } = call
+  // only some pages written as the whole document would be a wrong file, not a lost choice
+  if (args.flags.pages !== undefined && !OPTIONS.pages!.includes(to))
+    throw new CliError(EXIT.usage, `--pages: ${to} is always the whole document`, undefined, {
+      reason: 'invalid_argument',
+      suggestion: `--pages applies to ${OPTIONS.pages!.join(', ')}`,
+    })
   for (const [option, targets] of Object.entries(OPTIONS))
     if (args.flags[option] !== undefined && !targets.includes(to))
       ctx.warn({
@@ -75,7 +88,7 @@ async function pdf({ input, from, args, ctx }: ExportCall): Promise<Produced> {
     ctx,
     'gladofficeExportPdf',
     { scale: scale(args) },
-    { onProgress: (done, total) => ctx.log(`page ${done}/${total}`) },
+    { onProgress: (done, total) => ctx.log(`page ${done}/${total}`), ...pages(args) },
   )
   warnFonts(ctx, fonts)
   if (made.missingFonts.length)
@@ -109,8 +122,13 @@ async function pictures({ input, to, output, args, ctx }: ExportCall): Promise<P
     input,
     ctx,
     'gladofficeExportPictures',
-    { format: jpeg ? 'jpeg' : 'png', scale: scale(args), quality: quality ?? 100 },
-    { onProgress: (done, total) => ctx.log(`page ${done}/${total}`) },
+    {
+      format: jpeg ? 'jpeg' : 'png',
+      scale: scale(args),
+      quality: quality ?? 100,
+      clear: !jpeg && flagBool(args, 'transparent'),
+    },
+    { onProgress: (done, total) => ctx.log(`page ${done}/${total}`), ...pages(args) },
   )
   warnFonts(ctx, fonts)
   const zip = unzipSync(bytes)
@@ -218,7 +236,7 @@ async function svg({ input, output, args, ctx }: ExportCall): Promise<Produced> 
     bytes: number
     pages: number
     missingFonts: string[]
-  }>(input, ctx, 'gladofficeExportSvg', {})
+  }>(input, ctx, 'gladofficeExportSvg', {}, pages(args))
   warnFonts(ctx, fonts)
   if (made.missingFonts.length)
     ctx.warn({
@@ -243,7 +261,7 @@ async function svg({ input, output, args, ctx }: ExportCall): Promise<Produced> 
 }
 
 /** the dialog's Word export (docs/spec/design-docx-export.md): designs and decks */
-async function docx({ input, ctx }: ExportCall): Promise<Produced> {
+async function docx({ input, args, ctx }: ExportCall): Promise<Produced> {
   const kind = resolveKind(await openDesign(input))
   if (kind !== 'design' && kind !== 'deck')
     throw new CliError(
@@ -261,7 +279,7 @@ async function docx({ input, ctx }: ExportCall): Promise<Produced> {
     ctx,
     'gladofficeExportDocx',
     {},
-    { onProgress: (done, total) => ctx.log(`page ${done}/${total}`) },
+    { onProgress: (done, total) => ctx.log(`page ${done}/${total}`), ...pages(args) },
   )
   warnFonts(ctx, fonts)
   return {

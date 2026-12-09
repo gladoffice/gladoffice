@@ -8,6 +8,7 @@ import { describe, expect, it } from 'vitest'
 import { exportFile } from '../src/commands/svg-run'
 import { exportSize } from '../src/formats/svg-export'
 import { findBrowser } from '../src/formats/diagrams'
+import { hostedFontsDir } from '../src/resources'
 import type { ParsedArgs } from '../src/args'
 import type { CommandContext } from '../src/registry'
 import type { Warning } from '../src/result'
@@ -24,7 +25,9 @@ async function drawing(dir: string, text = false): Promise<string> {
   ).toBe(0)
   const ops = [
     { op: 'addEllipse', id: 'ball', cx: 100, cy: 180, rx: 40, ry: 40, fill: '#ff8800' },
-    ...(text ? [{ op: 'addText', id: 'label', x: 20, y: 40, text: 'Hi' }] : []),
+    ...(text
+      ? [{ op: 'addText', id: 'label', x: 20, y: 40, text: 'Hi', fontFamily: 'Inter' }]
+      : []),
     { op: 'setTiming', duration: 1000 },
     {
       op: 'setKeys',
@@ -149,6 +152,48 @@ describe('svg export', () => {
     expect(routed.code, routed.stderr).toBe(0)
     expect(readFileSync(join(dir, 'routed.svg'), 'utf8')).toBe(text)
   })
+
+  it.skipIf(!hostedFontsDir(env))(
+    "svg export --text gives the Optimized SVG's text as outlines or with its fonts embedded",
+    async () => {
+      const dir = tempDir()
+      const path = await drawing(dir, true)
+      const write = (out: string, ...more: string[]) =>
+        cli(['svg', 'export', path, '--format', 'optimized', '--out', out, ...more], dir)
+      expect((await write('names.svg')).code).toBe(0)
+      expect(readFileSync(join(dir, 'names.svg'), 'utf8')).toMatch(/<text[^>]*>Hi</)
+      expect((await write('outline.svg', '--text', 'outline')).code).toBe(0)
+      const outline = readFileSync(join(dir, 'outline.svg'), 'utf8')
+      expect(outline).not.toMatch(/<text/)
+      expect(outline).not.toBe(readFileSync(join(dir, 'names.svg'), 'utf8'))
+      expect((await write('embed.svg', '--text', 'embed')).code).toBe(0)
+      expect(readFileSync(join(dir, 'embed.svg'), 'utf8')).toMatch(/@font-face/)
+      const refused = await write('x.svg', '--text', 'fonts')
+      expect(refused.code).not.toBe(0)
+      expect(refused.stderr + refused.stdout).toContain('--text fonts is not embed, outline, names')
+      // convert's svg route takes it too
+      const routed = await cli(
+        ['convert', path, '--to', 'svg', '--text', 'outline', '--out', 'routed.svg'],
+        dir,
+      )
+      expect(routed.code, routed.stderr).toBe(0)
+      expect(readFileSync(join(dir, 'routed.svg'), 'utf8')).toBe(outline)
+      // text no GladOffice font draws keeps its font name, and the answer says so
+      expect((await write('a.svg', '--text', 'outline')).json().warnings).toBeUndefined()
+      writeFileSync(
+        join(dir, 'more.json'),
+        JSON.stringify([{ op: 'addText', x: 9, y: 90, text: 'Yo', fontFamily: 'Nope Sans' }]),
+      )
+      await cli(['svg', 'apply', path, '--ops', join(dir, 'more.json')], dir)
+      for (const mode of ['outline', 'embed'])
+        expect((await write(`${mode}2.svg`, '--text', mode)).json().warnings).toEqual([
+          expect.objectContaining({
+            code: 'fonts_not_embedded',
+            message: expect.stringMatching(/: Nope Sans$/),
+          }),
+        ])
+    },
+  )
 
   it("convert runs svg export with its options: Lottie JSON, a PDF's time, a frame's size", async () => {
     const dir = tempDir()

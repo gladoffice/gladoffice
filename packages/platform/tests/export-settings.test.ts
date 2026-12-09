@@ -22,18 +22,25 @@ describe('export settings (conversions.md 10.7)', () => {
         if (option.min !== undefined) expect(option.start).toBeGreaterThanOrEqual(option.min)
         if (option.max !== undefined) expect(option.start).toBeLessThanOrEqual(option.max)
       }
-    expect(exportDefaults('video')).toEqual({ resolution: 1080, fps: 30, videoQuality: 'high' })
-    expect(exportDefaults('gif')).toEqual({ width: 720, fps: 15 })
+    expect(exportDefaults('video')).toEqual({
+      resolution: 1080,
+      fps: 30,
+      videoQuality: 'high',
+      perPage: 5,
+    })
+    expect(exportDefaults('gif')).toEqual({ width: 720, fps: 15, perPage: 5 })
     expect(exportDefaults('images')).toEqual({ quality: 92, scale: 2 })
     expect(exportDefaults('epub')).toEqual({ toc: true })
   })
 
   it('exportSettingsFor keeps given choices and replaces the rest', () => {
-    expect(exportSettingsFor('video', { resolution: 720, fps: 59 })).toEqual({
+    expect(exportSettingsFor('video', { resolution: 720, fps: 59, perPage: 61 })).toEqual({
       resolution: 720,
       fps: 30,
       videoQuality: 'high',
+      perPage: 5,
     })
+    expect(exportSettingsFor('video', { perPage: 2.5 }).perPage).toBe(2.5)
     expect(exportSettingsFor('images', { quality: 150, scale: 3 })).toEqual({
       quality: 92,
       scale: 3,
@@ -41,6 +48,10 @@ describe('export settings (conversions.md 10.7)', () => {
     expect(exportSettingsFor('images', { quality: 60 }).quality).toBe(60)
     expect(exportSettingsFor('epub', { toc: false })).toEqual({ toc: false })
     // another group's keys are dropped
-    expect(exportSettingsFor('gif', { toc: false, width: 360 })).toEqual({ width: 360, fps: 15 })
+    expect(exportSettingsFor('gif', { toc: false, width: 360 })).toEqual({
+      width: 360,
+      fps: 15,
+      perPage: 5,
+    })
   })
 })

@@ -640,7 +640,11 @@ export function createWorkspaceControl(
       const settings = input.options
       if (settings !== undefined && chosen.via !== 'export')
         throw new ControlError('invalid', `${chosen.id} is a conversion and takes no options.`)
-      const { infoDropped, ...file }: OfficeFile & { infoDropped?: string[]; notices?: string[] } =
+      const {
+        infoDropped,
+        notices,
+        ...file
+      }: OfficeFile & { infoDropped?: string[]; notices?: string[] } =
         chosen.via === 'export'
           ? unwrap(
               await editor(target).exportAs(
@@ -649,9 +653,12 @@ export function createWorkspaceControl(
               ),
             )
           : await host.capture(target.id, chosen.id)
-      delete file.notices
-      // the Info fields the sound file could not hold, named for the caller (One save rule)
-      const dropped = infoDropped?.length ? { infoDropped } : {}
+      // the Info fields the sound file could not hold (One save rule) and what the export
+      // left out or changed (the dialog's notice), named for the caller
+      const dropped = {
+        ...(infoDropped?.length ? { infoDropped } : {}),
+        ...(notices?.length ? { notices } : {}),
+      }
       if (input.deliver === 'bytes') return { file: fileJson(file), ...dropped }
       const exported = await host.exportFile(file, signal)
       return exported ? { exported, name: file.name, ...dropped } : { exported }

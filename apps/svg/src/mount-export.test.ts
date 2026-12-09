@@ -30,6 +30,16 @@ function topBoxes(bytes: Uint8Array): string[] | null {
   return at === bytes.length ? names : null
 }
 
+/** the Text modes the Optimized SVG asked for (the fonts themselves are fetched in the browser) */
+const textModes = vi.hoisted(() => [] as string[])
+vi.mock('./io/svg-text-export', async (original) => ({
+  ...(await original<typeof import('./io/svg-text-export')>()),
+  prepareSvgText: async (_project: unknown, mode: string) => {
+    textModes.push(mode)
+    return { fontCss: '@font-face{font-family:"Embedded Sans"}', missing: ['Nope'] }
+  },
+}))
+
 /** the desktop app's OpenH264 switch (docs/spec/desktop.md, OpenH264 from Cisco) */
 const openH264 = vi.hoisted(() => ({ on: false }))
 vi.mock('@gladoffice/platform/desktop-openh264', async (original) => ({
@@ -207,6 +217,20 @@ describe('SVG editor exportAs', () => {
 
     const gif = await handle.exportAs!('gif')
     expect(gif).toMatchObject({ name: 'wave.gif', mimeType: 'image/gif' })
+    handle.dispose()
+  })
+
+  it("a headless Optimized SVG takes the dialog's Text choice", async () => {
+    const handle = await open(animatedProject())
+    const svg = (file: OfficeFile) => new TextDecoder().decode(file.bytes)
+    const embed = (await handle.exportAs!('optimized', { settings: { text: 'embed' } })) as
+      OfficeFile | (OfficeFile & { notices: string[] })
+    expect(svg(embed)).toContain('Embedded Sans')
+    expect((embed as { notices: string[] }).notices).toEqual([expect.stringContaining('Nope')])
+    await handle.exportAs!('optimized', { settings: { text: 'outline' } })
+    await handle.exportAs!('optimized', { settings: { text: 'names' } })
+    await handle.exportAs!('optimized')
+    expect(textModes).toEqual(['embed', 'outline'])
     handle.dispose()
   })
 

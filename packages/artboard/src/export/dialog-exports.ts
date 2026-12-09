@@ -8,12 +8,13 @@
 import { AgentSurfaceError } from '@gladoffice/platform/agent-surface'
 import { openH264On } from '@gladoffice/platform/desktop-openh264'
 import { pageShot } from '../fly-through/shot'
-import type { ExportSettings } from '@gladoffice/platform/export-settings'
+import { EXPORT_OPTIONS, type ExportSettings } from '@gladoffice/platform/export-settings'
 import type { FontEmbedScope } from '@gladoffice/platform/font-embed'
 import type { ArtboardDocument, ColorScheme, DocKind, Page } from '../types'
 import { pageHeight } from '../utils/pages'
 import { fontsSettled } from '../fonts/loader'
 import { htmlOutputFor } from './formats'
+import { exportPages } from './print'
 import { pictureFonts, rasterizePage } from './rasterize'
 import type { VideoPlan } from './video/plan'
 
@@ -35,17 +36,30 @@ interface PictureOptions {
   fonts?: ReturnType<typeof pictureFonts>
 }
 
-/** page `index` of `doc` as a picture */
+const MOTION = ['mp4', 'webm', 'gif', 'apng', 'webp']
+/** the formats whose dialog offers Current page or All pages */
+const PAGED = ['pdf', 'png', 'zip', 'jpeg', 'svg', 'docx', ...MOTION]
+
+/** the page indexes of an agent's `pages` for `format` (print.ts, exportPages) */
+export function exportedPages(doc: ArtboardDocument, range: string, format: string) {
+  const pages = PAGED.includes(format)
+    ? exportPages(doc, range, MOTION.includes(format))
+    : `${format} is always the whole document`
+  if (typeof pages === 'string') throw new AgentSurfaceError('invalid', `pages: ${pages}`)
+  return pages
+}
+
+/** page `index` of `doc` as a picture; `clear` leaves out the fill, picture and fly-through */
 export const pagePicture = (doc: ArtboardDocument, index: number, opts: PictureOptions) => {
   const page: Page = doc.pages[index]!
   return rasterizePage(
-    opts.clear ? { ...page, background: 'transparent' } : page,
+    opts.clear ? { ...page, background: 'transparent', backgroundImage: undefined } : page,
     doc.width,
     pageHeight(doc, page),
     {
       format: opts.format,
       number: index + 1,
-      flyThrough: pageShot(doc, page, 'still'),
+      flyThrough: opts.clear ? undefined : pageShot(doc, page, 'still'),
       ...(opts.scale ? { scale: opts.scale } : {}),
       ...(opts.quality !== undefined ? { quality: opts.quality } : {}),
       ...(opts.fonts ? { fonts: opts.fonts } : {}),
@@ -65,15 +79,16 @@ export async function pagesZip(
     before?: (n: number, total: number) => unknown
     after?: (n: number, total: number) => void
   } = {},
+  pages = doc.pages.map((_, i) => i),
 ): Promise<Written> {
   // one set of picture fonts for every page: each font file is fetched once
   const fonts = pictureFonts()
-  const total = doc.pages.length
+  const total = pages.length
   const pictures: Blob[] = []
-  for (let i = 0; i < total; i++) {
-    await hooks.before?.(i + 1, total)
+  for (const [n, i] of pages.entries()) {
+    await hooks.before?.(n + 1, total)
     pictures.push(await pagePicture(doc, i, { ...opts, fonts }))
-    hooks.after?.(i + 1, total)
+    hooks.after?.(n + 1, total)
   }
   const ext = opts.format === 'jpeg' ? 'jpg' : 'png'
   const { zipPictures } = await import('./images')
@@ -198,7 +213,7 @@ export async function astroExport(
 }
 
 /** the Export dialog's Seconds per page at its start (5 s) */
-export const PER_PAGE_MS = 5000
+export const PER_PAGE_MS = EXPORT_OPTIONS.video.perPage.start * 1000
 
 /** whether a video document has captions to burn in */
 export const hasCaptionCues = (doc: ArtboardDocument) =>
@@ -223,10 +238,9 @@ const NO_VIDEO_ENCODER = 'This browser cannot write video'
 
 /**
  * the whole document as a video or an animated GIF, APNG or WebP without the dialog
- * (conversions.md 10.7): `video` and `gif` settings (`exportSettingsFor`), the dialog's own
- * start values for seconds per page, sound and captions; a video's resolution is its height,
- * an animated picture's its width, the
- * document's aspect kept. The file is named by what was written (the other container when
+ * (conversions.md 10.7): `video` and `gif` settings (`exportSettingsFor`, seconds per page
+ * among them), the dialog's own start values for sound and captions; a video's resolution is
+ * its height, an animated picture's its width, the document's aspect kept. The file is named by what was written (the other container when
  * the browser writes only that one).
  */
 export async function motionExport(
@@ -235,6 +249,7 @@ export async function motionExport(
   format: 'mp4' | 'webm' | 'gif' | 'apng' | 'webp',
   settings: ExportSettings,
   onProgress: (done: number, total: number) => void,
+  pages = doc.pages.map((_, i) => i),
   signal?: AbortSignal,
 ): Promise<
   Written & { told: { notes: string[]; simplified: string[]; skipped: string[]; ext: string } }
@@ -257,8 +272,8 @@ export async function motionExport(
     import('./video/audio-plan'),
     import('./video/plan'),
   ])
-  const pages = doc.pages.map((_, i) => i)
-  const plan = planVideo(doc, { pages, perPage: PER_PAGE_MS })
+  const perPage = settings.perPage! * 1000
+  const plan = planVideo(doc, { pages, perPage })
   const defaults = motionDefaults(doc, plan, planAudio)
   // the export's size is set by the page's short side (plan.ts, outputSize)
   const short = Math.min(doc.width, doc.height)
@@ -271,7 +286,7 @@ export async function motionExport(
       format,
       resolution,
       fps: settings.fps!,
-      perPage: PER_PAGE_MS,
+      perPage,
       pages,
       sound: !picture && defaults.sound,
       captions: defaults.captions,

@@ -920,6 +920,34 @@ it as `via: 'export'` and the AI's export and the workspace control reach it too
   - `epub`: Table of contents **on** or off.
   - `pdf` (Docs): Bookmarks from headings **on** or off.
     A value that is not one of the choices (or outside 1–100) takes the start value.
+  - `video` and `gif` also take seconds per page, `perPage` 1–60 (start **5**, the dialog's).
+  - Outside the groups, for an agent's export only (AI parity, 2026-12-09):
+    - `pages`, a page range of a design or deck (`1-3, 5`, print.ts `exportPages`), for the
+      formats whose dialog offers Current page or All pages: PDF, PNG (the first page of it),
+      the pictures ZIP, SVG, Word, video and the animated pictures. They are indexes into the
+      whole document, so a slide number keeps its page's number. A range that is no range of
+      the document is refused, and so is `pages` for any other format and for a Video
+      document's video (always all its scenes, as in the dialog: its sound and captions run
+      on the whole video's clock).
+    - `transparent`, a design's PNG (one page or the ZIP) as the dialog's Transparent
+      background: without the page's fill, background picture and fly-through backdrop.
+    - `text`, an SVG drawing's Optimized SVG with its fonts embedded (`embed`), as outlines
+      (`outline`) or with font names only (`names`, the default), the dialog's Text. Text no
+      GladOffice font draws keeps its font name, and the answer names those fonts (the
+      dialog's notice; the CLI's warning `fonts_not_embedded`).
+
+    The CLI's `convert` takes them as `--pages`, `--transparent`, `--seconds-per-page` and
+    `--text` (also `svg export --text`), the MCP `convert` as `pages`, `transparent`,
+    `seconds_per_page` and `text`, the workspace's `document_export` as its options; its
+    answer carries the export's `notices` (the dialog's notice) when there are any. Tests:
+    `an agent exports some pages, a transparent PNG and its own seconds per page` (artboard
+    `mount-exports.test.ts`), `an export's page range is indexes into the whole document, and
+refuses what is not one` (`print.test.ts`), `a transparent picture leaves out the page
+fill, its picture and its fly-through` (`dialog-exports.test.ts`), `convert glad→pdf
+takes --pages and glad→png --transparent`, `convert refuses a page range or seconds per
+page it cannot use` (cli `design-exports.test.ts`), `svg export --text gives the
+Optimized SVG's text as outlines or with its fonts embedded` (cli `svg-export.test.ts`),
+    `a headless Optimized SVG takes the dialog's Text choice` (svg `mount-export.test.ts`).
 - A Markdown or HTML file reaches Word (and Markdown EPUB) through its own kind first, Code &
   Text's Export to Word and to EPUB (10.3's order), no longer through Docs' Save As.
 - The headless EPUB (Docs, Code & Text, and the CLI and MCP `convert` from Markdown and Word)
@@ -928,8 +956,8 @@ it as `via: 'export'` and the AI's export and the workspace control reach it too
 heading, else the file name`). Table of contents off leaves the book's
   navigation listing only its chapters (an EPUB always has one).
 - The headless video's Resolution is the output height and the GIF's Width the output width
-  (the dialog's size number is the frame's short side); seconds per page (5), sound and
-  captions take the dialog's defaults.
+  (the dialog's size number is the frame's short side); seconds per page (5 unless given),
+  sound and captions take the dialog's defaults.
 - **Animated pictures and developer bundles of a design** (parity, 2026-11-18). The Export
   dialog's Animated GIF also writes APNG and animated WebP, and its developer formats are
   HyperFrames (HTML), the Remotion project (a Video document's only) and the Astro project (a

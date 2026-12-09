@@ -114,7 +114,7 @@ export const convertCommand: CommandDef = {
   summary:
     "Convert a document to another format using the GladOffice engines; a .glad's or .pptx's PDF, pictures, SVG, Word, video, animated pictures, PowerPoint and website (--to html), a .docx's or .xlsx's PDF and an .svg's PDF, frames and video are the app's own exports, most in a local Chrome (--to hyperframes, for a .glad alias zip, is a HyperFrames video composition, not a website; --to zip is a .pptx's slide pictures, a .pdf's page pictures, an .svg's frames, an archive's files). Every route, with the command for formats convert does not make: `gladoffice guide export`; one file's: `gladoffice export <file>`.",
   usage:
-    'convert <file|glob>... --to <format>|<category>=<format> [--out <path|folder>] [--force] [--embed-fonts all|<family>,…] [--password <pw>] [--sheet <name>] [--scale 1|2|3] [--html-format folder|single] [--exact] [--time <ms>] [--width <px>] [--height <px>] [--background #rrggbb|none] [--max-bytes <n>] [--fps <n>] [--resolution <px|page>] [--quality <q>] [--no-sound] [--no-captions] [--srt] [--lossless] [--colors <n>] [--dither] [--bits 16|24] [--bitrate kbps] [--start s] [--end s] [--no-accompaniment]',
+    'convert <file|glob>... --to <format>|<category>=<format> [--out <path|folder>] [--force] [--embed-fonts all|<family>,…] [--password <pw>] [--sheet <name>] [--scale 1|2|3] [--html-format folder|single] [--exact] [--pages <range>] [--transparent] [--seconds-per-page <s>] [--text embed|outline|names][--time <ms>] [--width <px>] [--height <px>] [--background #rrggbb|none] [--max-bytes <n>] [--fps <n>] [--resolution <px|page>] [--quality <q>] [--no-sound] [--no-captions] [--srt] [--lossless] [--colors <n>] [--dither] [--bits 16|24] [--bitrate kbps] [--start s] [--end s] [--no-accompaniment]',
   options: [
     {
       name: 'to',
@@ -171,6 +171,17 @@ export const convertCommand: CommandDef = {
         '.glad→html: the website folder as a zip (default for a site or app) or one file (the rest)',
     },
     { name: 'exact', description: '.glad→html: pages with auto layout export fixed' },
+    {
+      name: 'pages',
+      value: 'range',
+      description: '.glad, .pptx (not html, zip): only these pages, such as 1-3,5',
+    },
+    { name: 'transparent', description: '.glad, .pptx→png: no page background' },
+    {
+      name: 'seconds-per-page',
+      value: 's',
+      description: '.glad, .pptx→mp4, webm, gif, apng, webp: 1-60 (default 5)',
+    },
     // glad→mp4 (docs/spec/video.md, 6, MP4 from the CLI and MCP)
     {
       name: 'fps',
@@ -195,6 +206,11 @@ export const convertCommand: CommandDef = {
       name: 'svgo',
       value: 'json|file',
       description: "svg→svg: the Optimized SVG's options (the Export dialog's names) as JSON",
+    },
+    {
+      name: 'text',
+      value: 'embed|outline|names',
+      description: 'svg→svg: text with its fonts embedded, as outlines, or font names (default)',
     },
     {
       name: 'quality',

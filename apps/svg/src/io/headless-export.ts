@@ -11,7 +11,7 @@ import type { Project } from '../model/types'
 import { dotLottieBytes, exportMedia, filenameStem, isAnimated, lottieText } from './dialog-export'
 import { SVG_EXPORT_FORMATS } from './export-formats'
 import { exportLottie } from './lottie-export'
-import { prepareSvgText, textNodes, type PreparedSvgText } from './svg-text-export'
+import { prepareSvgText, SVG_TEXT_MODES, textNodes, type PreparedSvgText } from './svg-text-export'
 import { VideoUnsupportedError } from './video-export'
 import { firstFamily } from '../utils/text-fonts'
 
@@ -52,7 +52,12 @@ export async function exportSvgAs(
       import('./svg-optimize'),
       import('./svg-optimize-options'),
     ])
-    const svg = await optimizedSvg(project, DEFAULT_OPTIMIZE_OPTIONS)
+    // the dialog's Text; absent, font names only, as before the choice was offered here
+    const mode = SVG_TEXT_MODES.find((known) => known === options.settings?.text)
+    const text = mode && mode !== 'names' ? await prepareSvgText(project, mode) : undefined
+    if (text?.missing.length)
+      notices.push(t('export.text.notCarried', { fonts: text.missing.join(', ') }))
+    const svg = await optimizedSvg(project, DEFAULT_OPTIMIZE_OPTIONS, text)
     const bytes = new TextEncoder().encode(svg)
     return { name: `${stem}-optimized.svg`, bytes, mimeType: entry.mimeType, notices }
   }

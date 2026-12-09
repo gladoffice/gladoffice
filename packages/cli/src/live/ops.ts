@@ -274,5 +274,7 @@ export async function exportToPath(
   // the Info fields the sound file could not hold, named (docs/format/gladaudio.md, One save
   // rule)
   if (Array.isArray(delivered.infoDropped)) result.infoDropped = delivered.infoDropped
+  // what the export left out or changed (the dialog's notice)
+  if (Array.isArray(delivered.notices)) result.notices = delivered.notices
   return result
 }

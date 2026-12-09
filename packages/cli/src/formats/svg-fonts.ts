@@ -11,20 +11,24 @@ import { join } from 'node:path'
 import type { EmbeddedFont } from '@gladoffice/artboard/export-fonts'
 import type { HostedFaces, HostedFamily } from '@gladoffice/fonts/hosted'
 import type { Project, TextNode } from '@gladoffice/svg/model/types'
+import type { optimizedSvg } from '@gladoffice/svg/io/svg-optimize'
 import { hostedFontsDir } from '../resources'
+import { CliError, EXIT } from '../result'
 import { codePoints, hostedFaceRules, parseRanges } from './design-fonts'
 
 const textLayers = (project: Project): TextNode[] =>
   Object.values(project.nodes).filter((node): node is TextNode => node.type === 'text')
 
+const firstFamily = (stack: string) =>
+  (stack.split(',')[0] ?? '').trim().replace(/^(['"])(.*)\1$/, '$2')
+
 /** The families the text layers draw in, fallbacks for their scripts included. */
 async function familiesOf(nodes: TextNode[]): Promise<string[]> {
   const { fallbackRuns } = await import('@gladoffice/fonts/fallback')
-  const first = (stack: string) =>
-    (stack.split(',')[0] ?? '').trim().replace(/^(['"])(.*)\1$/, '$2')
   const families = new Set<string>()
   for (const node of nodes)
-    for (const run of fallbackRuns(first(node.fontFamily), node.text)) families.add(run.family)
+    for (const run of fallbackRuns(firstFamily(node.fontFamily), node.text))
+      families.add(run.family)
   return [...families]
 }
 
@@ -82,14 +86,47 @@ export async function svgTextOutlines(
   return { outlines }
 }
 
+/** an exported SVG's text, as the SVG editor's serializer takes it */
+export type SvgText = NonNullable<Parameters<typeof optimizedSvg>[2]>
+
+const TEXT_MODES = ['embed', 'outline', 'names']
+
+/**
+ * `--text`, the Export dialog's Text: the fonts embedded, the text as outlines, or (absent,
+ * `names`) the font names only; `missing`, the families of the text left with its font name
+ * (no GladOffice font draws it), as the dialog's notice names them.
+ */
+export async function svgText(
+  project: Project,
+  mode: string | undefined,
+  env: NodeJS.ProcessEnv,
+): Promise<{ text?: SvgText; missing: string[] }> {
+  if (mode !== undefined && !TEXT_MODES.includes(mode))
+    throw new CliError(EXIT.usage, `--text ${mode} is not ${TEXT_MODES.join(', ')}`, undefined, {
+      reason: 'invalid_argument',
+      suggestion: 'try --text outline',
+    })
+  if (mode !== 'outline' && mode !== 'embed') return { missing: [] }
+  const nodes = textLayers(project)
+  const families = (list: TextNode[]) => [...new Set(list.map((n) => firstFamily(n.fontFamily)))]
+  if (mode === 'outline') {
+    const text = await svgTextOutlines(project, env)
+    return { text, missing: families(nodes.filter((node) => !text.outlines?.has(node.id))) }
+  }
+  // the script fallbacks count too: Latin Inter embedded leaves Chinese text on a device font
+  const needed = await familiesOf(nodes)
+  const { css, declared } = await fontRules(nodes, needed, env)
+  return { text: { fontCss: css }, missing: needed.filter((f) => !declared.includes(f)) }
+}
+
+async function fontRules(nodes: TextNode[], families: string[], env: NodeJS.ProcessEnv) {
+  const dir = hostedFontsDir(env)
+  if (!nodes.length || !dir) return { css: '', declared: [] as string[] }
+  return hostedFaceRules(dir, families, codePoints(nodes.map((n) => n.text).join('')))
+}
+
 /** The @font-face rules the frames embed (empty without text or hosted fonts). */
 export async function svgFontCss(project: Project, env: NodeJS.ProcessEnv): Promise<string> {
   const nodes = textLayers(project)
-  const dir = hostedFontsDir(env)
-  if (!nodes.length || !dir) return ''
-  return hostedFaceRules(
-    dir,
-    await familiesOf(nodes),
-    codePoints(nodes.map((n) => n.text).join('')),
-  ).css
+  return (await fontRules(nodes, await familiesOf(nodes), env)).css
 }
