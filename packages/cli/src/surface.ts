@@ -99,6 +99,11 @@ const IN_APP: [string, Wording][] = [
     'from pdf_notes_list',
     { cli: 'from `gladoffice pdf read --with notes`', mcp: 'from pdf_read with notes' },
   ],
+  ['pdf_fields_list', { cli: '`gladoffice pdf read` (detail.fields)', mcp: 'pdf_read (fields)' }],
+  [
+    'pdf_attachments_list',
+    { cli: '`gladoffice pdf read --with attachments`', mcp: 'pdf_read with attachments' },
+  ],
   ['; use pdf_text_insert to add text to the page content itself', ''],
   // the image editor's library search (its op notes name the app's tool)
   ['picture_search', { cli: '`gladoffice design pictures`', mcp: 'design_pictures' }],

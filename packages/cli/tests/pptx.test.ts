@@ -384,7 +384,16 @@ describe('gladoffice slides (arrangement, table styles, layouts)', () => {
     ).toBe(0)
 
     const read = (await run(['slides', 'read', out, '--layouts', '--json'])).json().detail
-    expect(read.layouts).toEqual([{ index: 0, name: 'Blank', type: 'blank', placeholders: [] }])
+    expect(read.layouts).toEqual([
+      {
+        index: 0,
+        name: 'Blank',
+        type: 'blank',
+        path: 'ppt/slideLayouts/slideLayout1.xml',
+        placeholders: [],
+        elements: [],
+      },
+    ])
     const [rect, ellipse, table] = read.pages[0].elements.map((e: { id: string }) => e.id)
     expect(read.pages[0].elements[2].style.name).toBe('Medium Style 2 - Accent 1')
 
