@@ -599,6 +599,7 @@ async function convertMusic(
 
 /** The warning and issue codes this module gives (docs/spec/agent-connector.md, Op names and compatibility). */
 export const CONVERT_WARNING_CODES = [
+  'formatting_dropped',
   'macros_removed',
   'music_deviations',
   'pictures_dropped',

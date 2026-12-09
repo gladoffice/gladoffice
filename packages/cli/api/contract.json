@@ -33481,6 +33481,7 @@
     "fonts_in_picture",
     "fonts_kept",
     "fonts_not_embedded",
+    "formatting_dropped",
     "formula_error",
     "formula_values_kept",
     "formulas_not_cached",
