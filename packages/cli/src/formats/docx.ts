@@ -237,7 +237,8 @@ function sideStateOf(parsed: Parsed): Omit<SideState, 'numbering'> {
     },
     hfEdits: {},
     hfLinks: {},
-    titlePg: parsed.titlePg ?? false,
+    // the last section's flag, the one the save's titlePg writes (parsed.titlePg is any section's)
+    titlePg: readSections(parsed).at(-1)?.titlePg ?? parsed.titlePg ?? false,
     evenOddHf: parsed.evenAndOddHeaders ?? false,
     titlePgDirty: false,
     evenOddHfDirty: false,

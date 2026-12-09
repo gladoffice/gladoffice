@@ -621,13 +621,17 @@ the same code.
   last, as before. An edit on a linked section writes the part it shows, as Word does.
   `linkToPrevious` (sections after the first) switches Word's Link to Previous: on drops
   the section's own part, off copies the inherited one into an own part; `text` is then
-  optional. Unlinking is refused when the inherited part has pictures, tables or text
-  boxes, which a copy of the text model would lose. Sections whose references name one
+  optional. Unlinking, from the agent or the app's Link to Previous button, copies the
+  inherited part whole, as Word does: the new part starts from the inherited part's XML
+  and its relationships (pictures), so tables, text boxes and logos survive, and later
+  text edits merge into that copy (`HeaderFooter.sourcePart`, the saver's
+  `copiedPart`). Sections whose references name one
   part share it: the newest edit is the one written. `off: true` with `view` `first` or
   `even` switches that variant off (the different-first-page flag of the last section, or
   odd/even pages for the document); an earlier section's first page is its own setting,
   switched with `set_page_setup` `titlePg`, and writing its first-page text leaves it as
-  it is.
+  it is. `docs read --header-footer` reports the last section's first-page flag, the one
+  `off` switches (not the first flag anywhere in the document).
   The section model (`hf-sections.ts`) moved from the app to docs-core, and both hosts
   call the same request code (`ai/hf-access.ts`); the CLI keeps its pending edits by
   section-break block, as the app does.
@@ -642,7 +646,10 @@ Acceptance (`packages/docs-core/tests/hf-font-parity.test.ts`):
 `setFont writes the Font dialog's effects, scale, spacing, position and kerning`,
 `set_header_footer writes a later section, links it to the previous one and switches a variant off`
 (and in `packages/cli/tests/docx.test.ts`,
-`writes a later section's header, unlinks it and switches odd and even pages off`).
+`writes a later section's header, unlinks it and switches odd and even pages off`,
+`unlinking copies the inherited header whole, logo included, and reads the last section's first-page flag`;
+and in `packages/docx-engine/tests/hf-unlink-copy.test.ts`,
+`a section unlinked from a header with a logo gets a copy with the picture's relationship`).
 
 ## Acceptance tests
 

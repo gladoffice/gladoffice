@@ -1099,6 +1099,7 @@ export async function saveDocx(
     const relsPath = partPath.replace(/^word\/([^/]+)$/, 'word/_rels/$1.rels')
     const relsFile = zip.file(relsPath)
     let relsXml =
+      hfRelsOut.get(relsPath) ??
       (await relsFile?.async('string')) ??
       '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
         '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"></Relationships>'
@@ -1127,6 +1128,20 @@ export async function saveDocx(
     }
     if (relsChanged) hfRelsOut.set(relsPath, relsXml)
     return xml
+  }
+  /**
+   * A new part copied from `hf.sourcePart` (Link to Previous switched off) starts from that
+   * part's XML, and its rels file is copied too, so pictures and tables survive as in Word.
+   */
+  const copiedPart = async (hf: HeaderFooter, newPath: string) => {
+    const target = hf.sourcePart ? relTargets.get(hf.sourcePart) : undefined
+    const path = target ? resolveRelationshipTargetPath(docPath, target) : null
+    const file = path ? zip.file(path) : null
+    if (!path || !file) return { originalXml: null, info: undefined }
+    const relsOf = (p: string) => p.replace(/^word\/([^/]+)$/, 'word/_rels/$1.rels')
+    const rels = zip.file(relsOf(path))
+    if (rels) hfRelsOut.set(relsOf(newPath), await rels.async('string'))
+    return { originalXml: await file.async('string'), info: parsed.hfParts?.[hf.sourcePart!] }
   }
   const planHeaderFooter = async (
     kind: 'header' | 'footer',
@@ -1172,9 +1187,12 @@ export async function saveDocx(
       )
         n++
       const filename = `${kind}${n}.xml`
+      const copy = await copiedPart(hf, `word/${filename}`)
       const wmXml =
-        kind === 'header' ? await watermarkXmlFor(watermark, `word/${filename}`, null) : undefined
-      const partXml = headerFooterPartXml(kind, hf, wmXml)
+        kind === 'header'
+          ? await watermarkXmlFor(watermark, `word/${filename}`, copy.originalXml)
+          : undefined
+      const partXml = headerFooterPartXml(kind, hf, wmXml, copy.originalXml, copy.info)
       const newRId = `rId${nextRelNum++}`
       newRels.push({ rId: newRId, type: HF_REL_TYPE[kind], target: filename, external: false })
       hfParts.push({ path: `word/${filename}`, xml: partXml })
@@ -1239,7 +1257,6 @@ export async function saveDocx(
         xml: headerFooterPartXml(edit.kind, edit.hf, undefined, originalXml, parsed.hfParts?.[rId]),
       })
     } else {
-      const partXml = headerFooterPartXml(edit.kind, edit.hf)
       let n = 1
       while (
         zip.file(`word/${edit.kind}${n}.xml`) ||
@@ -1247,6 +1264,14 @@ export async function saveDocx(
       )
         n++
       const filename = `${edit.kind}${n}.xml`
+      const copy = await copiedPart(edit.hf, `word/${filename}`)
+      const partXml = headerFooterPartXml(
+        edit.kind,
+        edit.hf,
+        undefined,
+        copy.originalXml,
+        copy.info,
+      )
       const newRId = `rId${nextRelNum++}`
       newRels.push({ rId: newRId, type: HF_REL_TYPE[edit.kind], target: filename, external: false })
       hfParts.push({ path: `word/${filename}`, xml: partXml })

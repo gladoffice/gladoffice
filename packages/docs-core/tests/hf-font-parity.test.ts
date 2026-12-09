@@ -139,13 +139,17 @@ it('set_header_footer writes a later section, links it to the previous one and s
   expect(setHf(store, { ...cover, off: true })).toMatch(/set_page_setup/)
   expect(setHf(store, { ...cover, text: 'Cover' })).toBeNull()
   expect(flags.first).toBe(false)
-  // unlinking would copy only the text model: a logo inherited from section 0 refuses
+  // unlinking copies the inherited part whole: the copy names it, shows its logo and keeps
+  // naming it through later text edits
+  const logo = {} as HfImage
   state = {
     sections: [section(3, 'rId7'), section(9)],
     edits: {},
     links: {},
-    parsed: { hfParts: { rId7: { ...parsed.hfParts.rId7, images: [{} as HfImage] } } },
+    parsed: { hfParts: { rId7: { ...parsed.hfParts.rId7, images: [logo] } } },
   }
-  expect(setHf(store, unlink)).toMatch(/pictures/)
-  expect(state.edits).toEqual({})
+  expect(setHf(store, unlink)).toBeNull()
+  setHf(store, { kind: 'header', view: 'default', text: 'Own', section: 1 })
+  expect(state.edits['9:header']).toMatchObject({ sourcePart: 'rId7', text: 'Own' })
+  expect(resolveHf(state, 1, 'header', 'default').images).toEqual([logo])
 })
