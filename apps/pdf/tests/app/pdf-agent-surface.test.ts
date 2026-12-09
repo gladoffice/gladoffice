@@ -514,6 +514,9 @@ it('every PDF assistant tool has a step summary, never its raw name', () => {
   expect(pdfToolSummary('pdf_extract', { what: 'images', pages: [2] })).toBe(
     'Saved the images on page 2',
   );
+  expect(pdfToolSummary('pdf_extract', { what: 'attachment', name: 'a.txt' })).toBe(
+    'Saved the attached file “a.txt”',
+  );
   expect(pdfToolSummary('pdf_pages_replace', { pages: [1, 3] })).toBe('Replaced pages 1, 3');
 });
 

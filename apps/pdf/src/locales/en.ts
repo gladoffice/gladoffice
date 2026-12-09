@@ -983,5 +983,5 @@ export const en = {
   'aiSteps.attachmentRemove': 'Removed the attached file {text}',
   'aiSteps.attachmentSave': 'Saved the attached file {text}',
   'aiSteps.imagesSave': 'Saved the images',
-  'aiSteps.securityRead': 'Read the security settings',
+  'aiSteps.securityRead': 'Read the encryption, permissions and signatures',
 };

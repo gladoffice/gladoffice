@@ -998,7 +998,7 @@ export default {
   'aiSteps.textStyle': 'Tekststijl gewijzigd',
   'aiSteps.redactArea': 'Gebieden weggelakt',
   'aiSteps.redactionsApply': 'Markeringen voor weglakken toegepast',
-  // English until Dot translates them (tmp/pdf-aisteps/DOT-ITEMS.md)
+  // English until Dot translates them (TODO.md, PDF dock step summaries)
   'aiSteps.replace': 'Replaced {pages}',
   'aiSteps.linksList': 'Read the links',
   'aiSteps.attachmentsList': 'Read the attached files',
@@ -1006,5 +1006,5 @@ export default {
   'aiSteps.attachmentRemove': 'Removed the attached file {text}',
   'aiSteps.attachmentSave': 'Saved the attached file {text}',
   'aiSteps.imagesSave': 'Saved the images',
-  'aiSteps.securityRead': 'Read the security settings',
+  'aiSteps.securityRead': 'Read the encryption, permissions and signatures',
 } satisfies Record<keyof typeof en, string>;
