@@ -1347,8 +1347,18 @@ never name the tracing library or any other tracer.
   first, then from the largest (stacked: a region also covers, inside its bounds, or
   anywhere when it is large, the regions above it that it reaches, so it has no holes and
   no gap shows; cut out: the shapes share their edges); the
-  WebAssembly curve tracer (corner detection, cubic fit, simplification); straight-line
-  snap and collinear merge; perfect circles, ellipses, rectangles and rounded rectangles
+  WebAssembly curve tracer (corner detection, cubic fit, simplification); in a flat picture
+  with Corners other than Smooth, sharp corners: the tracer's fit folds a right-angle corner
+  of a glyph into the curves beside it, so where two straight sides meet at 75–105° and the
+  outline passes within 1.5 px (and a third of either side) of their crossing, the corner
+  moves to the crossing and the curves' handles lie along the sides; a curve that rounds a
+  corner within itself becomes the two sides (a dot or a short arc turns as much over too
+  short a distance and stays round; `src/corners.ts`; an outline under 6 px both
+  ways, a full stop, keeps its curves; a circle, an ellipse and a rounded rectangle are
+  fitted from the outline as traced, except a rectangle whose fitted radius is under
+  3.5 px: that is how the tracer rounds a square corner (a square glyph at an em of 24
+  fits 2.9 px, a true 2 px radius 3.7 px), so its corners go sharp, a true radius under
+  about 1.5 px with them); straight-line snap and collinear merge; perfect circles, ellipses, rectangles and rounded rectangles
   (stacked only; an outline of up to 64 commands that keeps within 1.2 % of its size of the
   shape, gradient fills included unless turned; sides at the median of their points, the
   corner radius by least squares; a long thin outline tries the rectangle first, within a
@@ -1379,7 +1389,14 @@ sphere a circle with a radial gradient, MAE ≤ 2.0, a straight side within 0.5 
 with MAE ≤ 8.2; cartoon ≤ 9,000 nodes with MAE ≤ 9. `tests/quality.test.ts` holds them. Text logos (owner
 review, 2026-11-27; twelve, local with `TRACE_TEXT`, `tests/text.test.ts`): each within
 its MAE budget, and their small marks (i-dots, accents, full stops) kept in
-their colour, at least 80 % (the first version kept 38 %).
+their colour, at least 80 % (the first version kept 38 %). Glyph corners (2026-12-09,
+`tests/corners.test.ts`, drawn in code): eleven square-cornered glyphs, Latin (D, P, U, L,
+T, E, H) and CJK (U+53E3, U+7530, U+5DE5, U+5341), navy on cream, at an em of 24, 48 and 96 px; a corner's
+rounding is how far the traced outline passes from where its own traced sides cross. Before
+the corner pass the mean was 0.61, 0.46 and 0.45 px; now under 0.52, 0.36 and 0.3 px, the
+glyphs' MAE no higher, and a ring's outline within 0.5 px of its circles as before. The
+pass lowered every text logo's MAE (by up to 0.13) and left the drawn and real pictures'
+figures as they were.
 
 **Acceptance** (unit in `packages/trace-wasm` and `apps/svg`, E2E `e2e/web/svg-trace.spec.ts`):
 
@@ -1390,6 +1407,13 @@ their colour, at least 80 % (the first version kept 38 %).
 - `a shine's opacity stops are drawn, written as stop-opacity and reach the editor's gradient`
 - `a picture with no shine traces as before`
 - `a snapped straight side strays at most half a pixel from the true edge`
+- `a glyph's right-angle corners trace sharp at three sizes, Latin and CJK`
+- `a ring traces as true to its circles with the corner pass`
+- `a rounded corner between two curves becomes the crossing of their sides`
+- `a curve that rounds a corner on its own becomes the two sides`
+- `a circle, a small dot and an open path keep their curves`
+- `a traced full stop keeps its curves`
+- `a rounded rectangle of a 2 px radius keeps its rounding`
 - `Automatic turns Gradients on for an icon made of colour ramps`
 - `a scan with uneven light traces to black shapes on a transparent background`
 - `Trace image inserts one group per colour as one undo step`
