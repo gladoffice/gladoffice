@@ -103,7 +103,7 @@ import { selectedChartEcho, activePageLayoutEcho, chartDialogTargetEcho } from '
 import { registerSheetsAgent } from './app/agent-binding'
 import { ribbonDispatch, type RibbonDispatchDeps } from './app/ribbon-dispatch'
 import { inspectWorkbook, type InspectWorkbookDeps } from './app/inspect-workbook'
-import { listenSaveComplete, listenSaving } from './app/save-status'
+import { listenSaveComplete, listenSaving, pendingEditsReporter } from './app/save-status'
 
 // The selection Ask loads on first use (editors.md, Sheets chrome, First open); the
 // floating panels are the Svelte chrome's (src/chrome/panels/).
@@ -171,23 +171,12 @@ export function App({
   const [workbookFile, setWorkbookFile] = useState<WorkbookFile | null>(null)
   /// The journal size: a change re-renders the chrome snapshot.
   const [, setPendingEditsState] = useState(0)
-  const previousJournalCountRef = useRef(0)
   /// Save is offered while the shell holds unsaved changes: a committed edit
   /// marks them, a clean save clears them. A new workbook offers its first save.
   const [needsSave, setNeedsSave] = useState(false)
-  /// `opened`: a workbook just opened with an empty journal, which is no edit (a Reopen as…
-  /// after edits would otherwise mark the reopened file unsaved again)
-  const setPendingEdits = useCallback((count: number, opened = false) => {
-    const previousCount = previousJournalCountRef.current
-    previousJournalCountRef.current = count
-    setPendingEditsState(count)
-    // React suppresses an equal count, but overwriting the same cell/shape is
-    // still a new edit that must advance the shell's save generation.
-    if (!opened && (count > 0 || previousCount > 0)) {
-      setNeedsSave(true)
-      window.desktopApi?.notifyPendingEdits?.(Math.max(1, count))
-    }
-  }, [])
+  const [setPendingEdits] = useState(() =>
+    pendingEditsReporter({ setNeedsSave, setCount: setPendingEditsState }),
+  )
   useEffect(() => listenSaveComplete({ setNeedsSave, setMessage }), [])
   useEffect(() => listenSaving({ setMessage }), [])
   /// Streaming-mode filter gate: the filter panel builds
