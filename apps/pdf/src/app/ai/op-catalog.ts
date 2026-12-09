@@ -65,7 +65,7 @@ export const PDF_OP_TOPICS: readonly {
   },
   {
     name: 'file',
-    summary: 'bookmarks, links, attachments, security and signatures, metadata, compress, OCR',
+    summary: 'bookmarks, links, attachments, security, metadata, compress, OCR',
     ops: PDF_FILE_OPS,
   },
 ];

@@ -428,8 +428,10 @@ it('the PDF manifest stays within its byte budget', async () => {
   // annotation and area-redaction tools of 2026-12-01, the page tools and pdf_redact_text
   // guided and the guided tools' first sentences short; 26.6 KB with picture_search and
   // svg_asset_search and the inserts' name and asset (2026-12-04, agent-editors.md), kept brief;
-  // 26.8 KB with picture_search's kinds and type, which the spec names (review r6)
-  expect(bytes).toBeLessThanOrEqual(26_800);
+  // 26.8 KB with picture_search's kinds and type, which the spec names (review r6); 28.5 KB:
+  // parity-media added 4 PDF agent tools and new fields on 6 more, required by the AI-parity
+  // rule, their first sentences short (owner decision 2026-12-09, option A)
+  expect(bytes).toBeLessThanOrEqual(28_600);
 });
 
 it('PDF agent context of a long PDF gives the page count and says which pages are left out', async () => {
