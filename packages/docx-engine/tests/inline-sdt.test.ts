@@ -67,14 +67,19 @@ describe('inline content controls', () => {
     )
     const saved = await saveDocx(
       doc,
-      doc.blocks.map((block) => ({
+      doc.blocks.slice(0, 2).map((block) => ({
         kind: 'generated' as const,
         docxIndex: block.docxIndex!,
-        block: { type: 'paragraph' as const, runs: block.runs!.map((r) => ({ ...r, text: `${r.text}x` })) },
+        block: {
+          type: 'paragraph' as const,
+          runs: block.runs!.map((r) => ({ ...r, text: `${r.text}x` })),
+        },
       })),
     )
     const xml = await (await JSZip.loadAsync(saved)).file('word/document.xml')!.async('string')
-    expect(xml).toMatch(/<w:id w:val="1"\/>[^]*ax<\/w:t><\/w:r><w:sdt><w:sdtPr><w:id w:val="2"\/><\/w:sdtPr><\/w:sdt><\/w:sdtContent><\/w:sdt>/)
+    expect(xml).toMatch(
+      /<w:id w:val="1"\/>[^]*ax<\/w:t><\/w:r><w:sdt><w:sdtPr><w:id w:val="2"\/><\/w:sdtPr><\/w:sdt><\/w:sdtContent><\/w:sdt>/,
+    )
     // a control holding only an empty one goes to the paragraph end with it
     expect(xml).toMatch(/bx<\/w:t><\/w:r><w:sdt><w:sdtPr><w:id w:val="3"\/>[^]*<w:id w:val="4"\/>/)
   })

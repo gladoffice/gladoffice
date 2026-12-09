@@ -1669,7 +1669,11 @@ export async function saveDocx(
         ? lostMarkers(original, commentKeys(xml), carriedComments)
         : { starts: '', ends: '' }
       xml = keepParaId(
-        withMarkers(xml, { starts: marks.starts + lost.starts, ends: marks.ends + lost.ends }),
+        withMarkers(xml, {
+          ...lost,
+          starts: marks.starts + lost.starts,
+          ends: marks.ends + lost.ends,
+        }),
         fb.docxIndex,
       )
     } else if (fb.kind === 'table') {

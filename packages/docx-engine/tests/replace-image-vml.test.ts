@@ -209,7 +209,12 @@ describe('a replaced picture leaves no old bytes in its VML', () => {
         extraRels:
           '<Relationship Id="rId12" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/photo.png"/>',
         binaryParts: [
-          { path: 'word/media/photo.png', base64: NEW_PNG, extension: 'png', contentType: 'image/png' },
+          {
+            path: 'word/media/photo.png',
+            base64: NEW_PNG,
+            extension: 'png',
+            contentType: 'image/png',
+          },
         ],
       }),
     )
