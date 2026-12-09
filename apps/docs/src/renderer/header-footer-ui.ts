@@ -62,6 +62,8 @@ export interface HeaderFooterProps {
   ownerKey?: unknown
   /** this page's field results (STYLEREF; docs-layout-fields.md), display only */
   fieldText?: (instr: string) => string | null
+  /** the Original markup view: tracked format changes drawn as rejected */
+  original?: boolean
 }
 export interface PageNotesProps {
   lang: Lang

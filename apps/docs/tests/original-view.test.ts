@@ -125,3 +125,51 @@ it('Original view restores the previous formatting of a tracked format change in
   setRevisionDisplay('all')
   expect(boxed()).toBeUndefined()
 })
+
+const REVISED_RUN = (text: string) =>
+  '<w:r><w:rPr><w:b/><w:color w:val="FF0000"/><w:sz w:val="28"/>' +
+  '<w:rPrChange w:id="3" w:author="A"><w:rPr><w:i/></w:rPr></w:rPrChange></w:rPr>' +
+  `<w:t>${text}</w:t></w:r>`
+
+it('Original view draws a text box holding a table in its previous formatting', async () => {
+  const table =
+    '<w:tbl><w:tblPr><w:tblW w:w="2000" w:type="dxa"/></w:tblPr><w:tblGrid><w:gridCol w:w="2000"/></w:tblGrid>' +
+    '<w:tr><w:tc><w:tcPr><w:tcW w:w="2000" w:type="dxa"/></w:tcPr><w:p><w:r><w:t>Cell</w:t></w:r></w:p></w:tc></w:tr></w:tbl>'
+  const editor = await open(
+    `<w:p><w:r><w:t>Body</w:t></w:r></w:p>${TEXTBOX(`<w:p>${REVISED_RUN('Static')}</w:p>${table}`)}`,
+  )
+  // the box keeps its static spec: no sub-editor is mounted for a table
+  expect(editor.view.dom.querySelector('.doc-textbox-editor')).toBeNull()
+  const statics = () =>
+    [...editor.view.dom.querySelectorAll<HTMLElement>('span[style]')].filter(
+      (node) => node.textContent === 'Static',
+    )
+  expect(statics().length).toBeGreaterThan(0)
+  expect(statics().every((node) => node.style.fontWeight === '700')).toBe(true)
+  setRevisionDisplay('original')
+  expect(statics().length).toBeGreaterThan(0)
+  for (const node of statics()) {
+    expect(node.style.fontWeight).toBe('')
+    expect(node.style.fontStyle).toBe('italic')
+    expect(node.style.color).toBe('')
+    expect(node.style.fontSize).toBe('')
+  }
+  setRevisionDisplay('all')
+  expect(statics().every((node) => node.style.fontWeight === '700')).toBe(true)
+})
+
+it('Original view takes the inherited size and colour where the old run properties name none', async () => {
+  const editor = await open(`<w:p>${REVISED_RUN('Body')}</w:p>`)
+  const decorated = () =>
+    [...editor.view.dom.querySelectorAll<HTMLElement>('.doc-rev-original')].find(
+      (node) => node.textContent === 'Body',
+    )
+  expect(decorated()).toBeUndefined()
+  setRevisionDisplay('original')
+  const node = decorated()!
+  expect(node.style.fontStyle).toBe('italic')
+  // the run's own size and colour give way to the paragraph's (styles.css, Original view)
+  expect(node.classList.contains('doc-rev-inherit-size')).toBe(true)
+  expect(node.classList.contains('doc-rev-inherit-color')).toBe(true)
+  expect(node.classList.contains('doc-rev-inherit-font')).toBe(true)
+})

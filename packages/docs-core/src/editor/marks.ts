@@ -20,7 +20,12 @@ import { runBorderDecls } from './run-border'
 import { fillInk } from './shading-ink'
 import { safeLinkHref } from './link-actions'
 import { hexColor, textColorDecls } from './text-color'
-import type { RevisionDisplayMode } from './revision-view'
+import {
+  protectedHasFormatRevision,
+  REVISION_ORIGINAL_SPEC,
+  revisionDisplayState,
+  type RevisionDisplayMode,
+} from './revision-view'
 import { parseTextOutlineAttr, textOutlineDecl } from './text-outline'
 import {
   charScaleXDecls,
@@ -331,8 +336,7 @@ export const SymMark = Mark.create({
   },
 })
 
-/** Revision display mode (synced by App; in original mode the extension below restores old formatting via decorations) */
-export const revisionDisplayState = { mode: 'all' as RevisionDisplayMode }
+export { revisionDisplayState }
 
 /** the editors that draw the view: the body, and each text box's and header's own editor */
 const revisionDisplayViews = new Set<EditorView>()
@@ -368,6 +372,14 @@ export const RevisionOriginalExtension = Extension.create({
             if (revisionDisplayState.mode !== 'original') return DecorationSet.empty
             const decos: Decoration[] = []
             state.doc.descendants((node, pos) => {
+              if (node.type.name === 'docProtected') {
+                // a statically drawn box or table: the node view redraws when this changes
+                if (protectedHasFormatRevision(node.attrs))
+                  decos.push(
+                    Decoration.node(pos, pos + node.nodeSize, {}, { [REVISION_ORIGINAL_SPEC]: true }),
+                  )
+                return false
+              }
               if (!node.isText) return
               const rpr = node.marks.find((m) => m.type.name === 'rprChange')
               if (!rpr) return
@@ -376,14 +388,24 @@ export const RevisionOriginalExtension = Extension.create({
                 `font-weight:${old.bold ? 600 : 400}`,
                 `font-style:${old.italic ? 'italic' : 'normal'}`,
               ]
+              // what the old properties do not name is the paragraph's own value: this span
+              // sits inside the run's style span, so styles.css resets that span instead
+              const classes = ['doc-rev-original']
               if (old.color) styles.push(...textColorDecls(String(old.color)))
+              else classes.push('doc-rev-inherit-color')
               if (old.sizeHalfPoints) styles.push(`font-size:${Number(old.sizeHalfPoints) / 2}pt`)
+              else classes.push('doc-rev-inherit-size')
               if (old.font || old.fontAscii) {
                 const ea = old.font ? String(old.font) : null
                 const ascii = old.fontAscii ? String(old.fontAscii) : null
                 styles.push(`font-family:${cssRunFontFamily(ascii, ea)}`)
-              }
-              decos.push(Decoration.inline(pos, pos + node.nodeSize, { style: styles.join(';') }))
+              } else classes.push('doc-rev-inherit-font')
+              decos.push(
+                Decoration.inline(pos, pos + node.nodeSize, {
+                  class: classes.join(' '),
+                  style: styles.join(';'),
+                }),
+              )
             })
             return decos.length > 0 ? DecorationSet.create(state.doc, decos) : DecorationSet.empty
           },

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import type { Block, TableModel } from '@gladoffice/docx-engine'
+import type { Block, Run, TableModel } from '@gladoffice/docx-engine'
 import type { RevisionRange } from './revisions'
 
 /**
@@ -8,6 +8,9 @@ import type { RevisionRange } from './revisions'
  * Markup (inline revisions), No Markup (as accepted), Original (as rejected).
  */
 export type RevisionDisplayMode = 'simple' | 'all' | 'none' | 'original'
+
+/** the view every editor and static renderer draws (setRevisionDisplay in marks.ts switches it) */
+export const revisionDisplayState = { mode: 'all' as RevisionDisplayMode }
 
 const HIDDEN_AS_ACCEPTED = new Set<RevisionRange['kind']>([
   'del',
@@ -44,6 +47,65 @@ export function initialMarkupMode(
 ): RevisionDisplayMode {
   if (userPicked || !hasRevisions) return current
   return current === 'all' ? 'simple' : current
+}
+
+const OLD_RUN_FIELDS = [
+  'bold',
+  'italic',
+  'underline',
+  'strike',
+  'color',
+  'sizeHalfPoints',
+  'font',
+  'fontAscii',
+  'charSpacingTwips',
+  'charScalePct',
+  'highlight',
+  'vertAlign',
+  'styleId',
+] as const
+
+/**
+ * A run as Original shows it: a tracked format change rejected. A modeled property the old
+ * run properties do not name goes back to the inherited value, like Reject.
+ */
+export function runAsOriginal(run: Run): Run {
+  if (!run.rPrChange) return run
+  const old = run.rPrChange.old ?? {}
+  const shown: Run = { ...run }
+  delete shown.rPrChange
+  for (const field of OLD_RUN_FIELDS) {
+    if (old[field] === undefined) delete shown[field]
+    else (shown as Record<string, unknown>)[field] = old[field]
+  }
+  return shown
+}
+
+/** the spec key of the Original view's node decoration on a statically drawn protected block */
+export const REVISION_ORIGINAL_SPEC = 'revisionOriginal'
+
+const formatRevisionSeen = new WeakMap<object, boolean>()
+
+function holdsFormatRevision(value: unknown): boolean {
+  if (value === null || typeof value !== 'object') return false
+  if (Array.isArray(value)) return value.some(holdsFormatRevision)
+  if ('rPrChange' in value && value.rPrChange) return true
+  return Object.values(value).some(holdsFormatRevision)
+}
+
+/**
+ * A protected block's statically drawn parts (a table, a text box no editor is mounted in)
+ * carry a tracked format change. Attrs never change in place.
+ */
+export function protectedHasFormatRevision(attrs: Record<string, unknown>): boolean {
+  let seen = formatRevisionSeen.get(attrs)
+  if (seen === undefined) {
+    const boxes = Array.isArray(attrs.textboxes) ? attrs.textboxes : []
+    const staticBoxes = boxes.filter((box: { readOnly?: boolean } | null) => box?.readOnly)
+    seen = holdsFormatRevision([staticBoxes, attrs.table])
+    formatRevisionSeen.set(attrs, seen)
+  }
+  return seen
 }
 
 function tableHasRevisions(table: TableModel): boolean {

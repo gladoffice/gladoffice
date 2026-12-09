@@ -11,7 +11,8 @@ import {
 import { setDkBackground, setDkBorder } from '../dark-page'
 import { INLINE_RULE_CLASS, inlineRuleDecls } from '../inline-rule'
 import { hfParasOf } from '../hf-text'
-import { withHfFieldResults } from '../../layout-fields'
+import { mapHfRuns, withHfFieldResults } from '../../layout-fields'
+import { runAsOriginal } from '../revision-view'
 import {
   paraBorderCss,
   paraBorderPadding,
@@ -56,9 +57,12 @@ export function makeGapHfEl(opts: {
   geom?: HfStripGeom
   /** this page's result of a field run (STYLEREF), null = the cached text (docs-layout-fields.md) */
   fieldText?: (instr: string) => string | null
+  /** the Original markup view: tracked format changes drawn as rejected */
+  original?: boolean
 }): HTMLElement {
   const { kind, images, pageNo, pageTotal, geom } = opts
-  const value = opts.fieldText ? withHfFieldResults(opts.value, opts.fieldText) : opts.value
+  const fielded = opts.fieldText ? withHfFieldResults(opts.value, opts.fieldText) : opts.value
+  const value = opts.original ? mapHfRuns(fielded, runAsOriginal) : fielded
   const legacyHash = hfUsesLegacyHash(value)
   const display = (text: string) => {
     const substituted = text

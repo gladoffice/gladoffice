@@ -33,6 +33,7 @@
     boxGeom,
     ownerKey,
     fieldText,
+    original = false,
   }: HeaderFooterProps = $props()
   let editing = $state(false)
   let root: HTMLDivElement
@@ -42,7 +43,7 @@
   let observedKind = untrack(() => kind)
   let lastRequest: number | null | undefined
   const rendered = $derived(
-    makeGapHfEl({ kind, value, images, pageNo, pageTotal, geom: boxGeom, fieldText }),
+    makeGapHfEl({ kind, value, images, pageNo, pageTotal, geom: boxGeom, fieldText, original }),
   )
   const hasBoxes = $derived(boxGeom != null && hfParasOf(value, images).some((para) => para.box))
   const tip = $derived(
