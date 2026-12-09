@@ -94,15 +94,15 @@ function holdsFormatRevision(value: unknown): boolean {
 }
 
 /**
- * A protected block's statically drawn parts (a table, a text box no editor is mounted in)
- * carry a tracked format change. Attrs never change in place.
+ * A protected block's or nested table's statically drawn parts (a table, a text box no
+ * editor is mounted in) carry a tracked format change. Attrs never change in place.
  */
 export function protectedHasFormatRevision(attrs: Record<string, unknown>): boolean {
   let seen = formatRevisionSeen.get(attrs)
   if (seen === undefined) {
     const boxes = Array.isArray(attrs.textboxes) ? attrs.textboxes : []
     const staticBoxes = boxes.filter((box: { readOnly?: boolean } | null) => box?.readOnly)
-    seen = holdsFormatRevision([staticBoxes, attrs.table])
+    seen = holdsFormatRevision([staticBoxes, attrs.table, attrs.model])
     formatRevisionSeen.set(attrs, seen)
   }
   return seen

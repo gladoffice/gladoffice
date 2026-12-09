@@ -29,6 +29,7 @@ import {
 } from '@gladoffice/docs-core/pagination'
 import { GAP_BAND, type PageGapSpec } from '@gladoffice/docs-core/editor/pagination-gaps'
 import { pageMargins } from '@gladoffice/docs-core/page-margins'
+import { revisionDisplayState } from '@gladoffice/docs-core/editor/revision-view'
 import {
   hfHasVisibleContent,
   hfStripGeom,
@@ -489,6 +490,8 @@ export function buildPrintPageGaps(
         pageTotal: visiblePages,
         geom: { ...hfStripGeom(prevSec), stripLeft: gapStripLeft(prevSec, box, k) },
         fieldText: (instr) => fields.hfField(instr, k),
+        // the pass reruns when the markup view changes (document-layout paginationContext)
+        original: revisionDisplayState.mode === 'original',
       })
       Object.assign(el.dataset, {
         hfKind: 'footer',
@@ -517,6 +520,7 @@ export function buildPrintPageGaps(
         pageNo: pageNoTextOf(k + 1),
         pageTotal: visiblePages,
         fieldText: (instr) => fields.hfField(instr, k + 1),
+        original: revisionDisplayState.mode === 'original',
         geom: {
           ...hfStripGeom(nextSec),
           headerStripTop,

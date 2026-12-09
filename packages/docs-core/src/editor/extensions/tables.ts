@@ -13,12 +13,18 @@ import {
   isInTable,
   tableEditing,
 } from '@tiptap/pm/tables'
+import type { Decoration } from '@tiptap/pm/view'
 import { hexColor } from '../text-color'
 import type { TableCell, TableModel, TextboxDisplay } from '@gladoffice/docx-engine'
 import type { BorderLine } from '../border-metrics'
 import { dkBackground } from '../dark-page'
 import { fillInk } from '../shading-ink'
 import { TRACK_IGNORE } from '../revisions'
+import {
+  protectedHasFormatRevision,
+  REVISION_ORIGINAL_SPEC,
+  revisionDisplayState,
+} from '../revision-view'
 import { cellSpacingGridSharesTwips } from '../convert'
 import { constrainTableWidthAtCell } from '../table-sizing'
 import { tableColumnDrag } from '../table-column-drag'
@@ -552,6 +558,8 @@ export const DocNestedTable = Node.create({
   addNodeView() {
     return ({ node, editor, getPos }) => {
       let currentNode = node
+      let drawnOriginal =
+        revisionDisplayState.mode === 'original' && protectedHasFormatRevision(node.attrs)
       const dom = document.createElement('div')
       dom.className = 'doc-nested-table'
       dom.setAttribute('contenteditable', 'false')
@@ -641,9 +649,12 @@ export const DocNestedTable = Node.create({
 
       return {
         dom,
-        update: (n: PmNode) => {
+        update: (n: PmNode, decorations: readonly Decoration[]) => {
           if (n.type.name !== 'docNestedTable') return false
-          if (!n.eq(currentNode)) {
+          // its runs draw the markup view they were rendered in (textSpanSpec)
+          const original = decorations.some((d) => d.spec[REVISION_ORIGINAL_SPEC])
+          if (!n.eq(currentNode) || original !== drawnOriginal) {
+            drawnOriginal = original
             currentNode = n
             render()
           } else {

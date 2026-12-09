@@ -376,7 +376,7 @@ export const RevisionOriginalExtension = Extension.create({
             if (revisionDisplayState.mode !== 'original') return DecorationSet.empty
             const decos: Decoration[] = []
             state.doc.descendants((node, pos) => {
-              if (node.type.name === 'docProtected') {
+              if (node.type.name === 'docProtected' || node.type.name === 'docNestedTable') {
                 // a statically drawn box or table: the node view redraws when this changes
                 if (protectedHasFormatRevision(node.attrs))
                   decos.push(

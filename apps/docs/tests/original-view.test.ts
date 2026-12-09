@@ -103,6 +103,16 @@ it('an accepted moved-here or inserted list item is numbered in Original view', 
   setRevisionDisplay('original')
   expect(markers(all).map(([, marker]) => marker)).toEqual(['1.', '2.', '3.', '4.', '5.'])
   setRevisionDisplay('all')
+  const moved = await open(MOVED_ITEM)
+  // only the moved-here text (the moved-away item stays a revision)
+  const movedHere = moved.view.dom.querySelectorAll('.doc-li')[3]
+  const at = moved.view.posAtDOM(movedHere, 0)
+  const ranges = collectRevisions(moved.state.doc).filter((r) => r.from <= at && r.to >= at)
+  expect(ranges.length).toBeGreaterThan(0)
+  applyRevisions(moved, ranges, 'accept')
+  setRevisionDisplay('original')
+  expect(markers(moved)[3]).toEqual(['Item 2', '4.'])
+  setRevisionDisplay('all')
   const one = await open(INSERTED)
   const inserted = collectRevisions(one.state.doc).filter((r) => r.kind !== 'del')
   expect(inserted.length).toBeGreaterThan(0)
@@ -219,6 +229,24 @@ it('Original view draws a text box holding a table in its previous formatting', 
   }
   setRevisionDisplay('all')
   expect(statics().every((node) => node.style.fontWeight === '700')).toBe(true)
+})
+
+it('Original view draws a nested table in its previous formatting', async () => {
+  const tbl = (inner: string) =>
+    '<w:tbl><w:tblPr><w:tblW w:w="3000" w:type="dxa"/></w:tblPr><w:tblGrid><w:gridCol w:w="3000"/></w:tblGrid>' +
+    `<w:tr><w:tc><w:tcPr><w:tcW w:w="3000" w:type="dxa"/></w:tcPr>${inner}<w:p/></w:tc></w:tr></w:tbl>`
+  const editor = await open(tbl(tbl(`<w:p>${REVISED_RUN('Nested')}</w:p>`)))
+  expect(editor.view.dom.querySelector('.doc-nested-table')).not.toBeNull()
+  const nested = () =>
+    [...editor.view.dom.querySelectorAll<HTMLElement>('.doc-nested-table span[style]')].find(
+      (node) => node.textContent === 'Nested',
+    )!
+  expect(nested().style.fontWeight).toBe('700')
+  setRevisionDisplay('original')
+  expect(nested().style.fontWeight).toBe('')
+  expect(nested().style.fontStyle).toBe('italic')
+  setRevisionDisplay('all')
+  expect(nested().style.fontWeight).toBe('700')
 })
 
 it('Original view takes the inherited size and colour where the old run properties name none', async () => {

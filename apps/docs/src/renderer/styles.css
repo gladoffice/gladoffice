@@ -3122,8 +3122,10 @@ th.cell-rev-del {
   color: inherit !important;
 }
 
+/* script-fonts.ts draws East Asian text in its own span from this variable */
 .ProseMirror [data-doc-style]:has(.doc-rev-inherit-font) {
   font-family: inherit !important;
+  --doc-east-asian-font: inherit !important;
 }
 
 .rev-display-original .has-ppr-change {

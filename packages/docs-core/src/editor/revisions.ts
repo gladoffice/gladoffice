@@ -423,11 +423,14 @@ export function applyRevisions(
     }
   }
   // after the loop: its branches rewrite paragraph attrs from the untouched document
+  // mapped through the content start: a setNodeMarkup above replaces the opening token
   for (const pos of markInsAt) {
-    const mapped = tr.mapping.mapResult(pos, 1)
-    const node = mapped.deleted ? null : tr.doc.nodeAt(mapped.pos)
+    const inside = tr.mapping.mapResult(pos + 1, -1)
+    if (inside.deleted) continue
+    const at = inside.pos - 1
+    const node = tr.doc.nodeAt(at)
     if (node?.attrs.paraMarkIns)
-      tr.setNodeMarkup(mapped.pos, undefined, { ...node.attrs, paraMarkIns: null })
+      tr.setNodeMarkup(at, undefined, { ...node.attrs, paraMarkIns: null })
   }
   if (tr.docChanged) editor.view.dispatch(tr)
 }

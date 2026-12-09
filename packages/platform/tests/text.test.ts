@@ -165,7 +165,7 @@ describe('text files', () => {
   })
 
   it('GB18030 text with only a few four-byte characters is not read as UTF-16', () => {
-    for (const text of ['😀', '😀🎉', 'ok 👍', '🌍🚀✨']) {
+    for (const text of ['😀', '😀🎉', 'ok 👍', '🌍🚀✨', '✨', '☀']) {
       const encoded = encodeText(text, 'gb18030', false)!
       expect(decodeText(encoded), text).toEqual({ text, encoding: 'gb18030', bom: false })
     }

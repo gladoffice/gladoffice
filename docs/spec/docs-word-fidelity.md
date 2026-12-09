@@ -635,7 +635,8 @@ change were accepted (No Markup likewise; Original as if every change were rejec
   takes no number, the print layout's balloon view (All Markup in Print Layout, which hides
   deleted rows and cells) included. Accept and Accept All take in the inserted mark of the
   paragraphs an accepted insertion touches (every one for Accept All), so the item is numbered
-  in Original at once. A paragraph inside a table cell reads its inserted or moved-here mark
+  in Original at once; not yet (TODO): the save keeps the inserted mark, and a mark-only
+  insertion is no revision of its own for Accept All. A paragraph inside a table cell reads its inserted or moved-here mark
   like a body paragraph. A moved text run shows once in every view but All Markup
   (redline-move).
 - In Original a tracked format change (`rPrChange`) shows its previous formatting: a
@@ -644,8 +645,9 @@ change were accepted (No Markup likewise; Original as if every change were rejec
   takes the paragraph's size, colour and font (styles.css); approximation: there, bold and
   italic the old properties do not name are drawn off, not inherited. Text boxes draw the view too;
   switching the view redraws every editor that draws it (`setRevisionDisplay`), a header being
-  edited included. A header shown outside editing, and the text boxes and tables drawn
-  statically (a text box holding a table), are redrawn from the model as rejected.
+  edited included. A header or footer shown outside editing (the edge strips and those
+  between pages), and the text boxes and tables drawn statically (a text box holding a table,
+  a nested table), are redrawn from the model as rejected.
 
 Tests:
 
@@ -661,7 +663,8 @@ view restores the previous formatting of a tracked format change in a text box`,
 moved-here or inserted list item is numbered in Original view`, `a list item in a table cell
 whose mark is inserted has no number in Original view`, `the balloon view hides a deleted row,
 and the row takes no list number`, `Original view draws a text box holding a table in its
-previous formatting`, `Original view takes the inherited size and colour where the old run
+previous formatting`, `Original view draws a nested table in its previous formatting`,
+`Original view takes the inherited size and colour where the old run
 properties name none`
 - `apps/docs/tests/svelte-header-footer.test.ts`: `Original view draws a header run with a
 tracked format change in its previous formatting`
