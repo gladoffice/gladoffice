@@ -2,6 +2,6 @@
   "4a605fe8926a847e": "zakresy wierszy, dokładne dopasowania tekstu i łatki w formacie unified diff",
   "07e5faea85ea5c6c": "Zastępuje tekstem wiersze z zakresu from..to, włącznie z obydwoma końcami.",
   "4d5cf4211e5bae1d": "Wstawia wiersze przed wskazanym wierszem.",
-  "cf2d2d2078e0c553": "Zastępuje dokładne wystąpienie tekstu; bez all tekst musi wystąpić dokładnie raz.",
+  "f8ab223408f5c9d3": "Zastępuje dokładny tekst lub dopasowanie wyrażenia regularnego; bez all musi ono wystąpić dokładnie raz.",
   "0ef3ef062b4148c8": "Stosuje różnice w ujednoliconym formacie (unified diff). Każdy fragment musi pasować do bieżącego tekstu."
 }

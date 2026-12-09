@@ -640,6 +640,5 @@ export default {
   sampledFile:
     'Esta música usa instrumentos baseados em amostras que esta versão ainda não consegue reproduzir. Aqui o arquivo é somente leitura. Use “Salvar como” para manter uma cópia sem as amostras.',
   infoDropped: 'Este formato não aceita {fields}, por isso o arquivo foi gravado sem esses campos.',
-  // English until Dot translates it (TR44)
-  reportMeasures: 'measures {list}',
+  reportMeasures: 'compassos {list}',
 } satisfies MusicStrings

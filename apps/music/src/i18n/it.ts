@@ -639,6 +639,5 @@ export default {
     'Questo brano usa strumenti campionati che questa versione non può ancora riprodurre. Qui il brano è di sola lettura. Usa «Salva con nome» per conservarne una copia senza i campioni.',
   infoDropped:
     'Questo formato non può contenere {fields}. Il file è stato salvato senza questi dati.',
-  // English until Dot translates it (TR44)
-  reportMeasures: 'measures {list}',
+  reportMeasures: 'battute {list}',
 } satisfies MusicStrings

@@ -61,5 +61,10 @@
   "171ae68a623a33c6": "Master-reverb, Drive, Verstärkung, Softclip-limiter, sanfte compression und die Einstellung, ob die Datei ihre Instrumentenklänge speichert",
   "9305ef6f3d50fb20": "Tempo, Tonart oder Taktart (Takte werden auf die neue Länge aufgefüllt; notierte Tempoangaben folgen der Tempoänderung)",
   "d0a1c8f49c10886c": "Titel, authors und weitere Metadaten des Lieds",
-  "d96ee8029fc60b9a": "Alle Notenwerte der Notenspuren (Pausen, Akkorde, Vorschlagsnoten, N-Tolen) im gesamten Lied oder in einem Taktbereich verdoppeln oder halbieren. Taktart und Tempo bleiben erhalten. Die Musik wird neu in Takte eingeteilt, nachfolgende Takte verschieben sich"
+  "d96ee8029fc60b9a": "Alle Notenwerte der Notenspuren (Pausen, Akkorde, Vorschlagsnoten, N-Tolen) im gesamten Lied oder in einem Taktbereich verdoppeln oder halbieren. Taktart und Tempo bleiben erhalten. Die Musik wird neu in Takte eingeteilt, nachfolgende Takte verschieben sich",
+  "ff8bd0e73d4d37c7": "die einzige Referenzaufnahme des Stücks (zum Anhören beim Komponieren, nie in der Datei gespeichert): Beginn von Takt 1 in der Aufnahme, Lautstärke, Stummschaltung und hörbares Tempo",
+  "105f2daca7fa1a61": "Besetzung eines Stils wie unter Begleitstil im Register Spuren: das Standardmuster jeder automatischen Spur (Arpeggio, Bass, Bassdrum, Snare, Hi-Hat). Register, individuelle Einstellungen, Instrumente und Mix bleiben erhalten. none: keine Begleitung; Notenspuren und Akkorde bleiben",
+  "90b89c38ef56c003": "Beschreibung der Referenzaufnahme des Stücks (der Ton bleibt auf dem Gerät oder wird an music render --reference übergeben). Der erste Aufruf von setReference benötigt name, hash (SHA-256 der Datei) und size; danach ändern sich nur die angegebenen Felder",
+  "2dc8449382a73a6f": "Entfernt die Referenzaufnahme aus dem Stück",
+  "baa3bee837baa77b": "Einzeln senden: Erkennt das Tempo einer Aufnahme anhand der ersten 3 Minuten und übernimmt es als Songtempo (setGlobal bpm)"
 }

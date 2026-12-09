@@ -61,5 +61,10 @@
   "171ae68a623a33c6": "Riverbero (reverb), saturazione, guadagno, limitatore morbido (limiter) e compressione leggera (compression) del master, e scelta se conservare nel file i suoni degli strumenti",
   "9305ef6f3d50fb20": "Tempo, tonalità o indicazione metrica (le battute vengono riempite secondo la nuova durata; le indicazioni di tempo scritte si adeguano al tempo)",
   "d0a1c8f49c10886c": "Titolo, autori (authors) e gli altri metadati del brano",
-  "d96ee8029fc60b9a": "Raddoppia o dimezza tutti i valori delle note nelle tracce di note, comprese pause, accordi, note ornamentali e gruppi irregolari, nell’intero brano o in un intervallo di battute. Il tempo e l’indicazione metrica restano invariati. La musica viene ridistribuita in battute e quelle successive si spostano"
+  "d96ee8029fc60b9a": "Raddoppia o dimezza tutti i valori delle note nelle tracce di note, comprese pause, accordi, note ornamentali e gruppi irregolari, nell’intero brano o in un intervallo di battute. Il tempo e l’indicazione metrica restano invariati. La musica viene ridistribuita in battute e quelle successive si spostano",
+  "ff8bd0e73d4d37c7": "l’unica registrazione di riferimento del brano (da ascoltare mentre si scrive, mai salvata nel file): punto di inizio della battuta 1 nella registrazione, volume, stato muto e tempo rilevato",
+  "105f2daca7fa1a61": "L’organico dello stile, come Stile di accompagnamento nella scheda Tracce: lo schema predefinito di ogni traccia automatica (arpeggio, basso, cassa, rullante, charleston); registri, sostituzioni, strumenti e mix restano invariati. none: nessun accompagnamento, restano le tracce di note e gli accordi",
+  "90b89c38ef56c003": "Descrizione della registrazione di riferimento del brano (l’audio resta sul dispositivo o viene fornito a music render --reference): al primo setReference servono name, hash (SHA-256 del file) e size; in seguito cambiano solo i campi specificati",
+  "2dc8449382a73a6f": "Rimuove la registrazione di riferimento dal brano",
+  "baa3bee837baa77b": "Da inviare da solo: rileva il tempo nei primi 3 minuti di una registrazione e lo imposta come tempo del brano (setGlobal bpm)"
 }

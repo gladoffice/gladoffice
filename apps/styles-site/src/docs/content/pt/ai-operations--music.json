@@ -61,5 +61,10 @@
   "171ae68a623a33c6": "Reverberação (reverb), saturação, ganho, limitador de recorte suave (limiter) e compressão leve (compression) da saída principal, além da opção de manter no arquivo os sons dos instrumentos",
   "9305ef6f3d50fb20": "Andamento, tonalidade ou fórmula de compasso (as notas são redistribuídas nos compassos de nova duração; as indicações de andamento acompanham a mudança)",
   "d0a1c8f49c10886c": "Título, autores (authors) e outros metadados da música",
-  "d96ee8029fc60b9a": "Dobre ou reduza à metade todos os valores rítmicos das faixas de notas (pausas, acordes, notas ornamentais e quiálteras) da música inteira ou de um intervalo de compassos. A fórmula de compasso e o andamento permanecem, as notas são redistribuídas e os compassos posteriores mudam de posição"
+  "d96ee8029fc60b9a": "Dobre ou reduza à metade todos os valores rítmicos das faixas de notas (pausas, acordes, notas ornamentais e quiálteras) da música inteira ou de um intervalo de compassos. A fórmula de compasso e o andamento permanecem, as notas são redistribuídas e os compassos posteriores mudam de posição",
+  "ff8bd0e73d4d37c7": "a única gravação de referência da música (para ouvir durante a composição, nunca armazenada no arquivo): onde começa o compasso 1 na gravação, volume, silenciamento e andamento detectado",
+  "105f2daca7fa1a61": "Banda do estilo, como Estilo de acompanhamento na guia Faixas: define o padrão de todas as faixas automáticas (arpejo, baixo, bumbo, caixa, chimbal); registros, substituições, instrumentos e mixagem permanecem. none: sem acompanhamento; as faixas de notas e os acordes permanecem",
+  "90b89c38ef56c003": "Descrição da gravação de referência da música (o áudio permanece no dispositivo ou é fornecido a music render --reference): o primeiro setReference exige name, hash (SHA-256 do arquivo) e size; depois são alterados apenas os campos indicados",
+  "2dc8449382a73a6f": "Remove a gravação de referência da música",
+  "baa3bee837baa77b": "Envie isoladamente: detecta o andamento da gravação nos primeiros 3 minutos e o define como andamento da música (setGlobal bpm)"
 }

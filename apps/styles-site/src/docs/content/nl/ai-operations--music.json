@@ -61,5 +61,10 @@
   "171ae68a623a33c6": "Mastergalm (reverb), drive, gain, limiter met zachte begrenzing, lichte compressie (compression) en of de instrumentklanken in het bestand worden bewaard",
   "9305ef6f3d50fb20": "Tempo, toonsoort of maatsoort (maten worden opnieuw ingedeeld volgens de nieuwe lengte; genoteerde tempi volgen het tempo)",
   "d0a1c8f49c10886c": "Titel, auteurs (authors) en overige metagegevens van het stuk",
-  "d96ee8029fc60b9a": "Verdubbel of halveer elke nootwaarde van de notentracks (rusten, akkoorden, voorslagen en antimetrische figuren) in het hele stuk of in een reeks maten. Maatsoort en tempo blijven gelijk. De muziek wordt opnieuw in maten ingedeeld en latere maten schuiven op."
+  "d96ee8029fc60b9a": "Verdubbel of halveer elke nootwaarde van de notentracks (rusten, akkoorden, voorslagen en antimetrische figuren) in het hele stuk of in een reeks maten. Maatsoort en tempo blijven gelijk. De muziek wordt opnieuw in maten ingedeeld en latere maten schuiven op.",
+  "ff8bd0e73d4d37c7": "de enige referentieopname van het nummer (te beluisteren tijdens het schrijven, niet opgeslagen in het bestand): het beginpunt van maat 1 in de opname, het volume, de instelling voor dempen en het gemeten tempo",
+  "105f2daca7fa1a61": "De band voor een stijl, zoals Begeleidingsstijl op het tabblad Sporen: het standaardpatroon van elk automatisch spoor (arpeggio, bas, basdrum, snaredrum, hi-hat); registers, afwijkende instellingen, instrumenten en mix blijven behouden. none: geen begeleiding; notensporen en akkoorden blijven staan",
+  "90b89c38ef56c003": "Beschrijving van de referentieopname van het nummer (de audio blijft op het apparaat of wordt meegegeven aan music render --reference): de eerste setReference vereist name, hash (SHA-256 van het bestand) en size; daarna veranderen alleen de opgegeven velden",
+  "2dc8449382a73a6f": "Verwijdert de referentieopname uit het nummer",
+  "baa3bee837baa77b": "Verzend afzonderlijk: bepaalt het tempo uit de eerste 3 minuten van een opname en stelt dit in als tempo van het nummer (setGlobal bpm)"
 }

@@ -2,6 +2,6 @@
   "4a605fe8926a847e": "Khoảng dòng, văn bản khớp chính xác và bản vá dạng unified diff",
   "07e5faea85ea5c6c": "Thay các dòng từ from..to (tính cả hai đầu) bằng văn bản đã cho.",
   "4d5cf4211e5bae1d": "Chèn các dòng mới trước một dòng.",
-  "cf2d2d2078e0c553": "Thay văn bản khớp chính xác. Nếu không có all, văn bản phải xuất hiện đúng một lần.",
+  "f8ab223408f5c9d3": "Thay văn bản khớp chính xác hoặc kết quả khớp biểu thức chính quy; nếu không có all, chuỗi phải xuất hiện đúng một lần",
   "0ef3ef062b4148c8": "Áp dụng bản so sánh hợp nhất (diff); từng khối thay đổi phải khớp với văn bản hiện tại."
 }

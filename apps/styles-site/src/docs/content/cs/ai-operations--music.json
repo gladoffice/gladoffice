@@ -61,5 +61,10 @@
   "171ae68a623a33c6": "Celkový dozvuk (reverb), míra vybuzení, zesílení, omezovač s měkkým ořezem (limiter), jemná komprese (compression) a volba, zda soubor uchová zvuky svých nástrojů",
   "9305ef6f3d50fb20": "Tempo, tónina nebo taktové označení (takty se znovu naplní podle nové délky, zapsaná tempa se přizpůsobí tempu skladby)",
   "d0a1c8f49c10886c": "Název, autoři (authors) a další metadata skladby",
-  "d96ee8029fc60b9a": "Zdvojnásobí notové hodnoty nebo je zkrátí na polovinu na všech notových stopách (včetně pomlk, akordů, přírazů a nepravidelných skupin), v celé skladbě či ve vybraných taktech. Taktové označení a tempo se nemění, hudba se znovu rozdělí do taktů a následující takty se posunou"
+  "d96ee8029fc60b9a": "Zdvojnásobí notové hodnoty nebo je zkrátí na polovinu na všech notových stopách (včetně pomlk, akordů, přírazů a nepravidelných skupin), v celé skladbě či ve vybraných taktech. Taktové označení a tempo se nemění, hudba se znovu rozdělí do taktů a následující takty se posunou",
+  "ff8bd0e73d4d37c7": "jediná referenční nahrávka skladby (k poslechu při psaní, nikdy se neukládá do souboru): začátek taktu 1 v nahrávce, její hlasitost, ztlumení a zjištěné tempo",
+  "105f2daca7fa1a61": "Kapela v daném stylu jako při volbě stylu doprovodu na kartě Stopy: výchozí vzor každé automatické stopy (arpeggio, basa, kopák, virbl, hi-hat). Rejstříky, individuální nastavení, nástroje a mix zůstanou. none: bez doprovodu, notové stopy a akordy zůstanou",
+  "90b89c38ef56c003": "Popis referenční nahrávky skladby (zvuk zůstává na zařízení nebo se předá příkazu music render --reference): první setReference vyžaduje name, hash (SHA-256 souboru) a size; pak se mění jen uvedená pole",
+  "2dc8449382a73a6f": "Odebere referenční nahrávku ze skladby",
+  "baa3bee837baa77b": "Odeslat samostatně: zjistí tempo z prvních 3 minut nahrávky a zapíše je jako tempo skladby (setGlobal bpm)"
 }

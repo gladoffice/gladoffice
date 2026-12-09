@@ -61,5 +61,10 @@
   "171ae68a623a33c6": "Réverbération (reverb) du mixage général, saturation, gain, limiteur (limiter) à écrêtage doux, compression légère et conservation ou non des sons d’instruments dans le fichier",
   "9305ef6f3d50fb20": "Tempo, tonalité ou chiffrage de mesure (les mesures sont redistribuées selon leur nouvelle durée ; les indications de tempo de la partition suivent le tempo)",
   "d0a1c8f49c10886c": "Titre, auteurs (authors) et autres métadonnées du morceau",
-  "d96ee8029fc60b9a": "Doubler ou diviser par deux chaque valeur de note des pistes de notes (silences, accords, notes d’ornement, divisions irrégulières) dans tout le morceau ou une plage de mesures. Le chiffrage de mesure et le tempo ne changent pas ; la musique est redécoupée en mesures et les mesures suivantes sont décalées"
+  "d96ee8029fc60b9a": "Doubler ou diviser par deux chaque valeur de note des pistes de notes (silences, accords, notes d’ornement, divisions irrégulières) dans tout le morceau ou une plage de mesures. Le chiffrage de mesure et le tempo ne changent pas ; la musique est redécoupée en mesures et les mesures suivantes sont décalées",
+  "ff8bd0e73d4d37c7": "l’unique enregistrement de référence du morceau (à écouter en composant, jamais stocké dans le fichier) : position de départ de la mesure 1, volume, sourdine et tempo entendu",
+  "105f2daca7fa1a61": "Formation instrumentale d’un style, comme Style d’accompagnement dans l’onglet Pistes : motif par défaut de chaque piste automatique (arpège, basse, grosse caisse, caisse claire, charleston). Les registres, réglages personnalisés, instruments et mixage sont conservés. none : pas d’accompagnement ; les pistes de notes et les accords restent",
+  "90b89c38ef56c003": "Description de l’enregistrement de référence du morceau (le son reste sur l’appareil ou est fourni à music render --reference). Le premier setReference exige name, hash (SHA-256 du fichier) et size ; ensuite, seuls les champs indiqués sont modifiés",
+  "2dc8449382a73a6f": "Retire l’enregistrement de référence du morceau",
+  "baa3bee837baa77b": "À envoyer seul : détecte le tempo d’un enregistrement dans ses 3 premières minutes et l’applique au morceau (setGlobal bpm)"
 }

@@ -61,5 +61,10 @@
   "171ae68a623a33c6": "reverberación (reverb), saturación, ganancia, limitador (limiter) de recorte suave y compresión (compression) suave de la mezcla principal y opción de conservar en el archivo los sonidos de los instrumentos",
   "9305ef6f3d50fb20": "tempo, tonalidad o indicación de compás. El contenido se redistribuye en compases con la nueva duración; las indicaciones escritas de tempo siguen el nuevo tempo",
   "d0a1c8f49c10886c": "título, autores (authors) y demás metadatos de la canción",
-  "d96ee8029fc60b9a": "Duplica o reduce a la mitad la duración de todas las figuras de las pistas de notas (silencios, acordes, notas de adorno y grupos de valoración especial) en toda la canción o en un intervalo de compases. La indicación de compás y el tempo se mantienen; la música se redistribuye en compases y los posteriores se desplazan"
+  "d96ee8029fc60b9a": "Duplica o reduce a la mitad la duración de todas las figuras de las pistas de notas (silencios, acordes, notas de adorno y grupos de valoración especial) en toda la canción o en un intervalo de compases. La indicación de compás y el tempo se mantienen; la música se redistribuye en compases y los posteriores se desplazan",
+  "ff8bd0e73d4d37c7": "la única grabación de referencia de la pieza (se escucha al componer y nunca se guarda en el archivo): dónde empieza el compás 1, su volumen, si está silenciada y el tempo que se oye",
+  "105f2daca7fa1a61": "Conjunto instrumental de un estilo, como en Estilo de acompañamiento de la pestaña Pistas: patrón predeterminado de cada pista automática (arpegio, bajo, bombo, caja, charles). Se conservan registros, ajustes personalizados, instrumentos y mezcla. none: sin acompañamiento; permanecen las pistas de notas y los acordes",
+  "90b89c38ef56c003": "Descripción de la grabación de referencia de la pieza (el sonido permanece en el dispositivo o se pasa a music render --reference). El primer setReference requiere name, hash (SHA-256 del archivo) y size; después solo cambian los campos indicados",
+  "2dc8449382a73a6f": "Quita la grabación de referencia de la pieza",
+  "baa3bee837baa77b": "Enviar de forma aislada: detecta el tempo de una grabación en sus primeros 3 minutos y lo establece como tempo de la pieza (setGlobal bpm)"
 }
