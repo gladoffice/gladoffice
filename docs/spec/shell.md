@@ -887,7 +887,8 @@ else its largest text, else the top-most` (`packages/artboard/src/utils/first-ti
     picture) keeps its own name. Tests: `an export is named as Save As names the document`
     (`packages/artboard/src/utils/first-title.test.ts`), `an untitled deck exports under its
 first slide's title, a renamed or saved one under its name` (`packages/artboard/src/mount-exports.test.ts`), `the Export dialog names the file as Save As names the document`
-    (`packages/artboard/src/components/dialogs/ExportDialog.test.ts`).
+    (`packages/artboard/src/components/dialogs/ExportDialog.test.ts`), `the subtitle file is named
+as Save As names the document` (`packages/artboard/src/components/video/captions-io.test.ts`).
 
   - **Page title and tooltip** (owner decision, 2026-11-10). The browser's title is
     "_name_ · GladOffice _Kind_", after a "• " while unsaved; Home keeps the app's own

@@ -518,6 +518,7 @@ export async function mountEditor(
   let fileName = opened?.name ?? context.file?.name
   editor.fileStem = fileName?.replace(/\.\w+$/, '')
   let lastTitle: string | null = null
+  let reportedName: string | null = null
   let lastEdit: number | null = null
   let lastDirty = false
   // the design's revision for the shell: one more each time its edit stamp moves, an undo and a
@@ -572,6 +573,10 @@ export async function mountEditor(
     storage: context.platform?.settings,
     desktop: context.platform?.app === 'desktop',
     onTitle: (title) => {
+      // a name the document took itself (the AI's renameDocument, an undo) is its name for exports
+      if (reportedName !== null && title !== reportedName && title !== editor.untitledName)
+        editor.fileStem = title
+      reportedName = title
       // a PowerPoint file keeps its extension in the tab, like every opened file
       if (pptx) title = `${title}${/\.\w+$/.exec(fileName ?? '')?.[0] ?? '.pptx'}`
       if (title === lastTitle) return

@@ -5,6 +5,7 @@
 import type { OfficeFile, Platform } from '@gladoffice/platform'
 import { readFileSync } from 'node:fs'
 import { unzipSync } from 'fflate'
+import { flushSync } from 'svelte'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { mountEditor, type ArtboardEditorContext } from './mount'
 import { overlays } from './components/overlays.svelte'
@@ -500,5 +501,13 @@ describe('the Export dialog without its dialog (conversions.md 10.7)', () => {
     handle.saved!({ id: 'n', name: 'Final.glad', mimeType: '', lastModified: 1 } as OfficeFile)
     expect(await handle.exportAs!('html')).toMatchObject({ name: 'Final.html' })
     handle.dispose()
+
+    // an opened file exports under its file name, then under a name the document took itself
+    const opened = await deck()
+    expect(await opened.exportAs!('html')).toMatchObject({ name: 'Talk.html' })
+    editor.mapDocument((doc) => void (doc.name = 'Q4 plan'))
+    flushSync()
+    expect(await opened.exportAs!('html')).toMatchObject({ name: 'Q4 plan.html' })
+    opened.dispose()
   })
 })
