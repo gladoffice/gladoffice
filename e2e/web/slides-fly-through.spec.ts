@@ -4,6 +4,7 @@
 // road flying in the exported HTML. The decks are the catalogue's own fly-through templates.
 import { expect, test, type Frame, type FrameLocator, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { strFromU8, unzipSync } from 'fflate'
 import {
   exportHtml,
@@ -241,6 +242,26 @@ async function openExport(page: Page, dir: string, host: string) {
   await shown.goto(base)
   return { shown, errors }
 }
+
+test('a deck without a fly-through gets a 3D object from its model file, and undo takes it away', async ({
+  page,
+}) => {
+  const { frame } = await openTemplate(page, PLAIN)
+  await frame.locator('[data-command="panel.status.fly-through"]').click()
+  await frame.locator('[data-fly-through-mode] [data-fly-through-kind="model"]').click()
+  const panel = frame.locator('[data-fly-through-panel="model"]')
+  await expect(panel).toBeVisible()
+  await panel
+    .locator('input[type="file"]')
+    .setInputFiles(join(__dirname, '..', 'fixtures', 'conversion-matrix', 'viewers', 'cube.glb'))
+  await expect(panel.locator('[data-fly-through-model-name]')).toHaveText('cube')
+  await expect(panel.locator('[data-fly-through-model-pose]')).toBeVisible()
+  await expect(
+    frame.locator('[data-fly-through-ribbon] [data-fly-through-marker]').first(),
+  ).toBeVisible()
+  await page.keyboard.press('ControlOrMeta+z')
+  await expect(frame.locator('[data-fly-through-model-name]')).toHaveCount(0)
+})
 
 test('a depth road deck exports to HTML and the next slide flies in', async ({
   page,

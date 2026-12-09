@@ -20,6 +20,12 @@ import { pick, rows } from '../../../tests/select'
 /** every library asset, as the platformer's panel reads it here */
 const SVG =
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><rect width="1" height="1"/></svg>'
+/** a model file as core reads it; the 3D object's picker only needs its src and bounds */
+const MODEL = {
+  src: 'data:model/gltf-binary;base64,Z2xURg==',
+  bounds: { center: [0, 0, 0], radius: 1 },
+}
+vi.mock('../../model3d/insert', () => ({ readModelFile: async () => MODEL }))
 vi.mock('./strip/library', () => ({
   readAsset: async () => SVG,
   libraryAssets: async () => [],
@@ -212,6 +218,29 @@ describe('the kind chooser', () => {
     document.querySelector<HTMLElement>('[data-fly-through-kind="none"]')!.click()
     flushSync()
     expect(ui.flyThrough).toBe(false)
+    expect(editor.doc.flyThrough).toBeUndefined()
+  })
+
+  it("picking the 3D object's model on a deck without a fly-through sets it, one undo step", async () => {
+    await openDeck([page('a'), page('b')])
+    await enterFlyThrough()
+    await shown('[data-fly-through-kind="model"]')
+    document.querySelector<HTMLElement>('[data-fly-through-kind="model"]')!.click()
+    await shown('[data-fly-through-panel="model"]')
+    const before = editor.past.length
+    const input = document.querySelector<HTMLInputElement>(
+      '[data-fly-through-panel="model"] input[type="file"]',
+    )!
+    Object.defineProperty(input, 'files', {
+      configurable: true,
+      value: [new File([new Uint8Array([1])], 'cube.glb')],
+    })
+    input.dispatchEvent(new Event('change', { bubbles: true }))
+    await vi.waitFor(() => expect(editor.doc.flyThrough).toBeDefined())
+    expect(editor.doc.flyThrough).toEqual({ kind: 'model', ...MODEL, name: 'cube', stops: {} })
+    expect(editor.past.length).toBe(before + 1)
+    await shown('[data-fly-through-model-name]')
+    editor.undo()
     expect(editor.doc.flyThrough).toBeUndefined()
   })
 })

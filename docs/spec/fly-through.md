@@ -802,7 +802,8 @@ margin and sways only in flight`; the other themes draw as before.
   Depth road (each with a still preview), and None. Platformer sets a strip with the theme
   `meadow` chosen as the theme picker chooses it (its pieces, layers and hero copied in, 3.1;
   one undo step), Depth road a road with the theme `neon`; 3D object sets nothing and shows its
-  panel, whose model picker sets the fly-through (4.4); None goes back to Page mode.
+  panel, whose model picker (library or file) sets the 3D object with that model, one undo step
+  (4.4); None goes back to Page mode.
 - **Fly-through mode:**
   - the canvas shows the current stop with the fly-through editable: the slide's elements dimmed
     (40 %) and locked;
@@ -1139,6 +1140,7 @@ Editor (`components/fly-through/*.test.ts`):
 
 - `Fly-through switches between Page mode and Fly-through mode`
 - `a deck without a fly-through offers every kind`
+- `picking the 3D object's model on a deck without a fly-through sets it, one undo step`
 - `the ribbon shows a marker per slide and dragging between two sets the gap`
 - `a fly-through edit is one undo step`
 - `in Page mode the fly-through is locked and a click goes through to the page`
@@ -1166,6 +1168,7 @@ E2E (`e2e/web/slides-fly-through.spec.ts`, Chromium; Firefox and WebKit at the e
 - `a platformer flyThrough plays in Present: the hero walks to the next stop`
 - `Fly-through mode places a coin and the preview jumps it`
 - `a 3D object fly-through poses per slide and exports to pptx`
+- `a deck without a fly-through gets a 3D object from its model file, and undo takes it away`
 - `a depth road deck exports to HTML and the next slide flies in`
 - `an exported website's fly-through follows the scroll at desktop, tablet and phone widths` (`e2e/web/site-fly-through.spec.ts`)
 - `a landscape preset adds background layers that Present draws`, `a board's shape is chosen in the canvas panel and undone as one step` (`e2e/web/fly-through-layers.spec.ts`; 12, 10.1)
