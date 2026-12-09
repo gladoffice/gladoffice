@@ -875,6 +875,8 @@ it('an empty score exports no silent audio', async () => {
     ),
   )
   expect(app.context.exportFile).not.toHaveBeenCalled()
+  // the export handle (Batch Convert, an agent) refuses it with the same words
+  await expect(app.handle.exportAs!('wav')).rejects.toThrow('There are no notes to play yet.')
   // a score export still works
   const paint = holdFrames()
   try {
@@ -885,5 +887,23 @@ it('an empty score exports no silent audio', async () => {
     })
   } finally {
     vi.unstubAllGlobals()
+  }
+})
+
+it("the tab's Play says an empty score has no notes instead of playing silence", async () => {
+  const play = vi.spyOn(Player.prototype, 'play')
+  try {
+    const empty = score()
+    empty.tracks = empty.tracks.filter((t) => t.kind === 'notes')
+    for (const bar of empty.sections[0]!.bars) bar.notes = {}
+    const app = await editor({ ...file('empty.gladmusic'), bytes: serialize(empty) })
+    app.handle.playback!({ action: 'play' })
+    flushSync()
+    expect(app.host.querySelector('.music-message')?.textContent).toBe(
+      'There are no notes to play yet.',
+    )
+    expect(play).not.toHaveBeenCalled()
+  } finally {
+    play.mockRestore()
   }
 })

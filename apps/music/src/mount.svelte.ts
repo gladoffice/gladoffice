@@ -211,6 +211,11 @@ export async function mountEditor(
     )
   }
 
+  // an audio export of a score that makes no sound says so (Transport), unless the
+  // reference recording goes into it (music/reference.md, Export)
+  const silentAudio = () =>
+    isSilent(controller.doc) && !(controller.doc.reference && player.referenceMix !== 'score')
+
   /**
    * The export as a file. `step` hears an audio export's steps for the status line: the
    * share rendered so far, then encoding and the share encoded where the encoder counts it;
@@ -255,6 +260,8 @@ export async function mountEditor(
       )
       if (missing) void showReport([{ kind: 'dropped', what: [...missing].join(' ') }])
     } else {
+      // the export handle (Batch Convert, an agent) has no status line: the words go in the error
+      if (silentAudio()) throw new Error(translate(props.strings, 'nothingToPlay'))
       // a new whole percent only
       let buffer = await player.current(
         wholePercents((share) => step?.({ progress: share })),
@@ -406,14 +413,7 @@ export async function mountEditor(
         props.busy = { ...props.busy, key: 'exportStill' }
         return
       }
-      // an audio export of a score that makes no sound says so (Transport), unless the
-      // reference recording goes into it (music/reference.md, Export)
-      const withReference = !!controller.doc.reference && player.referenceMix !== 'score'
-      if (
-        (format === 'wav' || AUDIO_EXPORTS.has(format)) &&
-        isSilent(controller.doc) &&
-        !withReference
-      ) {
+      if ((format === 'wav' || AUDIO_EXPORTS.has(format)) && silentAudio()) {
         props.failure = { key: 'nothingToPlay' }
         return
       }
@@ -575,7 +575,11 @@ export async function mountEditor(
       if (command.action === 'pause') player.pause()
       else if (command.action === 'stop') player.stop()
       else if (command.action === 'seek') player.seek(command.position)
-      else if (!player.playing)
+      else if (player.playing) return
+      // as the toolbar's Play (Transport)
+      else if (isSilent(controller.doc) && !controller.doc.reference)
+        props.failure = { key: 'nothingToPlay' }
+      else
         void player.play().catch((error: unknown) => {
           player.error ??= {
             key: 'renderFailed',
