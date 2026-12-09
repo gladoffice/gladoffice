@@ -188,6 +188,44 @@ embedFaces(uses, stored, setting): Promise<{ faces: EmbedFace[]; kept: { family:
 - A face that cannot be read (a network error, a file the subsetter refuses) is left out and
   reported in `kept` with `unreadable`; the save still succeeds and its status line names
   the families kept as names.
+- **Faces Word and PowerPoint use** (the owner's check in Word 2024, 2026-12-05; Verification
+  in Office below). Every face written fresh (not a stored face kept as it was) is cut and
+  finished so:
+  - **One character set per family.** Every face of a family holds the same characters:
+    everything the document draws in that family, in any style, plus the space. Word decides
+    per character whether the family has it from its Regular face, so a character only a bold
+    or italic run uses fell back to another font (Cambria) although the run's own face had it.
+  - **The Regular face is always written** with the family's other faces, when the family has
+    a stored one or an upright face to cut, for the same reason; a stored Regular face that
+    lacks a character of the family's text is cut again. A Regular face written only for this
+    that cannot be cut (a failed download) is left out; the family's other faces are still
+    written.
+  - **Named and flagged as its slot.** The `name` table says the family the document names (ID
+    1), the style (ID 2: Regular, Bold, Italic, Bold Italic), the full name (ID 4, family and
+    style), the PostScript name (ID 6) and a unique ID (ID 3); typographic names (IDs 16, 17)
+    and the names only `STAT` or `fvar` used (256 and up) are dropped. OS/2 `fsSelection` (bits
+    Italic, Bold, Regular) and `head.macStyle` (Bold, Italic) match the style. Before this, a
+    bold face cut from a variable font kept the default instance's names (Lora's bold said
+    Regular; Noto Sans SC said "Noto Sans SC Thin").
+  - **Plain static tables.** No `STAT` and no variation tables; the `cmap` keeps only its
+    Windows records ((3,1), and (3,10) when needed) when it has them, and the Unicode
+    variation sequences record (0,5), which an ideographic variant (U+845B U+E0100) needs; nothing follows the last
+    table (the PDF writer's padding for fontkit is not carried). A merged face's OS/2
+    `ulUnicodeRange` and `ulCodePageRange` are the union of its slices' (before, the first
+    slice's alone: a Chinese face said Basic Latin only).
+
+  Word drew the faces of a family that met all of these (the complete Lora under a new name)
+  and the Regular subset; it never drew the bold subset, even with its names fixed. Which of
+  the remaining differences Word refuses is checked by the owner (Verification in Office).
+
+- **Office cloud fonts** (owner decision, 2026-12-06). Word and PowerPoint (Microsoft 365,
+  Office 2024) take a family in Office's cloud font catalogue (Lora is one) from the cloud
+  service and ignore the embedded copy; with the download blocked they draw a substitute
+  (Calibri). Office's copy is the same family, so the document normally looks as intended.
+  GladOffice never renames a font to get around this, and nothing in the list, the dialogs or
+  the CLI mentions it (a save never warns, section 1, and a notice would need a catalogue list
+  kept up to date). One sentence on the Help page Office files (Embedding fonts when you save)
+  says it.
 
 ## 5. Writers and readers
 
@@ -315,6 +353,16 @@ Core (`packages/fonts/tests/embed.test.ts`):
 - `a stored face is written back unchanged unless the text needs a character it lacks`
 - `an unreadable face is kept as a name and reported`
 
+Faces Word and PowerPoint use (`packages/fonts/tests/embed-office.test.ts`):
+
+- `every face of a family holds the same characters, and the regular face is always written`
+- `each face is named and flagged as its style`
+- `a written face has no STAT or variation tables, only Windows cmap records and nothing after its last table`
+- `a stored regular face is cut again for characters only a bold run uses`
+- `a regular face that cannot be cut leaves the family's other faces written`
+- `the cmap keeps the Unicode variation sequences record`
+- `a merged face's Unicode and code page ranges cover its slices`
+
 docx (`embedDocxFonts`; Docs tests):
 
 - `embedded docx fonts are obfuscated odttf parts with font keys`
@@ -390,7 +438,18 @@ CLI (`packages/cli/tests`):
 ## Verification in Office
 
 Word and PowerPoint cannot run here. Structure is checked with `tools/ooxml-validate`
-(xmllint) and our own reopen. A small fixture set for the owner to open in Word and
-PowerPoint lives in `tmp/font-embed/office-check/` (outside the repository): a docx and a
-pptx with a hosted font subset and whole, and one with a device font (TODO, Waiting on the
-owner).
+(xmllint) and our own reopen. The owner opens fixture packages in Word and PowerPoint 2024 on
+Windows; Word's own PDF export shows which font program drew each run.
+
+- **First check (2026-12-05, `go/font-embed`).** No repair prompt. Lora (a cloud font) came
+  from Office's cloud, never from the file (section 4, Office cloud fonts). Renamed to a name
+  outside the catalogue, Word drew the Regular subset; the Italic subset only for characters
+  the Regular subset also had; the Bold subset never (Calibri Bold, and Cambria Bold for the
+  characters the Regular subset lacked), even with its names and style bits fixed. Complete
+  fonts under the new name worked in all three styles. Word opened the file in Compatibility
+  Mode: a new docx had no `word/settings.xml` (docs-word-fidelity.md, section 17).
+- **Second check (`font-embed-20261209`, waiting on the owner; the package is in
+  `../archive/windows-checks/`, made from build 37's code).** Faces made as section 4 says,
+  under a renamed family outside the catalogue, Latin and Chinese in Regular, Bold, Italic and
+  Bold Italic, docx and pptx; and a set of docx files that each change one thing in the old
+  bold subset, to name the difference Word refuses.
