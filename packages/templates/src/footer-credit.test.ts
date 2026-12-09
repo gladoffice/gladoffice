@@ -10,6 +10,7 @@ import { loadCatalog, validateDocument } from '../scripts/validate-core.mjs'
 import { makeJob, translationFromJob } from '../tools/translations.mjs'
 import {
   CREDIT_TEXT,
+  columnOf,
   creditsIn,
   fillCredits,
   footerBands,
@@ -109,6 +110,41 @@ describe('footer credit', () => {
     const { text } = insertCredits(JSON.stringify(site(), null, 2), readFamilies())
     const errors = validateDocument(JSON.parse(text), loadCatalog()).errors
     expect(errors.filter((e: string) => e.includes('footer-credit'))).toEqual([])
+  })
+
+  it('a footer band inside another band takes the credit at its own path', () => {
+    const t = site()
+    const [hello, foot] = t.pages[0]!.elements
+    const outer = { ...foot!, id: 'outer', section: undefined, children: [hello!, foot!] }
+    const nestedSite = { ...t, pages: [{ ...t.pages[0]!, elements: [outer] }] }
+    const bands: { path: number[]; band?: { id: string } }[] = footerBands(nestedSite)
+    expect(bands.map(({ path, band }) => [path, band?.id])).toEqual([[[0, 1], 'foot']])
+    const { text, inserted } = insertCredits(JSON.stringify(nestedSite, null, 2), readFamilies())
+    expect(inserted).toBe(1)
+    const nested = JSON.parse(text).pages[0].elements[0].children[1]
+    expect(creditsIn(nested)).toHaveLength(1)
+  })
+
+  it('a band with no side padding puts the credit in its full-width wrapper column, by its margins', () => {
+    const t = site()
+    const foot = t.pages[0]!.elements[1]!
+    const wrapper = {
+      ...foot,
+      id: 'wrap',
+      section: undefined,
+      autoLayout: { direction: 'column', gap: 8, padding: { t: 0, r: 80, b: 0, l: 80 } },
+    }
+    Object.assign(foot, {
+      autoLayout: { direction: 'column', gap: 0, padding: { t: 40, b: 40 } },
+      children: [wrapper],
+    })
+    expect(columnOf(foot)).toEqual({ column: wrapper, path: [0] })
+    const { text } = insertCredits(JSON.stringify(t, null, 2), readFamilies())
+    const [credit] = creditsIn(JSON.parse(text).pages[0].elements[1].children[0])
+    expect(credit).toMatchObject({ x: 80, width: 1440 - 160 })
+    // a narrower last child is content, not the wrapper: the band keeps the credit
+    wrapper.width = 600
+    expect(columnOf(foot)).toEqual({ column: foot, path: [] })
   })
 
   it('the credit is never a translation job item or stale', () => {
