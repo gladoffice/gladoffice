@@ -43,6 +43,23 @@ it('a build with the SVG editor off writes the preload lists without it', async 
   const preload = editorPreload(bundle, chunks, [], fail)
   expect(preload.editorAssets.svg).toBeUndefined()
   expect(preload.source).not.toContain('"svg"')
+  expect(preload.openingSources.svg).toBeUndefined()
+})
+
+it("each kind's opening list holds its own opening files and their sizes alone", async () => {
+  vi.resetModules()
+  const { editorSources } = await import('../config/build-env')
+  const { editorPreload } = await import('../config/editor-preload')
+  const { bundle, chunks } = bundleFor(editorSources)
+  const fail = (message: string): never => {
+    throw new Error(message)
+  }
+  const preload = editorPreload(bundle, chunks, [], fail)
+  expect(JSON.parse(preload.openingSources.code!)).toEqual({
+    license: 'SPDX-License-Identifier: Apache-2.0',
+    files: ['assets/code.js'],
+    sizes: { 'assets/code.js': 0 },
+  })
 })
 
 // docs/spec/shell.md, Idle preload of the main editors (a worker's own lazy parts)

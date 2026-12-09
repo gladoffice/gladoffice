@@ -836,8 +836,13 @@ deployed` (`tools/tests/check-deploy.test.mjs`), `the apps are never built spars
   (`opening`: its prefetch list without the parts Sheets imports on first use and the
   likely parts, such as the font subsetter Docs loads on its first PDF export). Its
   `sizes` map covers the opening files, in decoded KiB rounded up, for the shell's download
-  progress (docs/spec/shell.md, Opening). `tools/check-web-build.mjs` checks that all
-  listed files exist and that `the preload list records the opening files' sizes in KiB`.
+  progress (docs/spec/shell.md, Opening). An opening reads only its own kind's
+  `editor-opening/<kind>.json` (its `opening` files and their `sizes`, precached with the
+  shell), never the whole list, which grows with every lazy part and was some 11 KB in Brotli
+  on every first open; the idle preload and the installed app's prefetch read
+  `editor-preload.json`. `tools/check-web-build.mjs` checks that all
+  listed files exist and that `the preload list records the opening files' sizes in KiB`
+  and `each kind's opening list holds its opening files and their sizes from the preload list`.
 - **The build configuration.** `apps/web/vite.config.ts` only composes: the plugin list
   (its order is part of the build), the aliases, the defines, the worker plugins and the
   Rollup options. What a build is, read once from the environment, is

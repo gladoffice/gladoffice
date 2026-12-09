@@ -21,6 +21,7 @@ import {
   audioEffectOpeningErrors,
   packageFolderOpeningErrors,
   platformEntryErrors,
+  openingListErrors,
   preloadErrors,
   svgFontEmbedOpeningErrors,
   slidesCssErrors,
@@ -31,6 +32,7 @@ import {
   firstOpenModels,
   firstOpenTimeErrors,
   manifestGraph,
+  openingList,
 } from './check-web-build/first-open-time.mjs'
 import { actionsTable } from './check-web-build/actions.mjs'
 import {
@@ -98,6 +100,7 @@ export {
   WORKER_FILES,
   checkModuleGraph,
   docsTextErrors,
+  openingListErrors,
   preloadErrors,
   SLIDES_FIRST_OPEN_CSS_BROTLI,
   slidesCssErrors,
@@ -306,6 +309,12 @@ async function main() {
       return existsSync(path) ? statSync(path).size : undefined
     }),
   )
+  errors.push(
+    ...openingListErrors(preload, (kind) => {
+      const path = resolve(dist, openingList(kind))
+      return existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : undefined
+    }),
+  )
   const brotliOf = new Map(report.sizes.map((entry) => [entry.file, entry.brotli]))
   errors.push(...slidesCssErrors(preload, (file) => brotliOf.get(file)))
   for (const kind of Object.keys(preload.editors))
@@ -333,6 +342,10 @@ async function main() {
     for (const file of shellFiles)
       if (!existsSync(resolve(dist, file))) errors.push(`Shell precache names missing ${file}`)
     errors.push(...playbackPrecacheErrors(report, shellFiles))
+    // a first open offline reads its kind's opening list from the precache
+    for (const kind of Object.keys(preload.opening ?? {}))
+      if (!shellFiles.includes(openingList(kind)))
+        errors.push(`Shell precache misses ${openingList(kind)}`)
   }
   for (const requirement of [
     'request.method',
