@@ -380,7 +380,12 @@ export const RevisionOriginalExtension = Extension.create({
                 // a statically drawn box or table: the node view redraws when this changes
                 if (protectedHasFormatRevision(node.attrs))
                   decos.push(
-                    Decoration.node(pos, pos + node.nodeSize, {}, { [REVISION_ORIGINAL_SPEC]: true }),
+                    Decoration.node(
+                      pos,
+                      pos + node.nodeSize,
+                      {},
+                      { [REVISION_ORIGINAL_SPEC]: true },
+                    ),
                   )
                 return false
               }

@@ -107,8 +107,7 @@ function score(text: string): number {
     if (character === '\uFFFD') value -= 20
     // an emoji or dingbat: GB18030 writes it in four bytes, which UTF-16 reads as two
     // rare ideographs (at most 3 each); a file holding little else went to UTF-16
-    else if ((code >= 0x1f000 && code <= 0x1faff) || (code >= 0x2600 && code <= 0x27bf))
-      value += 7
+    else if ((code >= 0x1f000 && code <= 0x1faff) || (code >= 0x2600 && code <= 0x27bf)) value += 7
     else if (code < 0x20 && character !== '\n' && character !== '\r' && character !== '\t')
       value -= 10
     else if (code < 0x7f) value += 1

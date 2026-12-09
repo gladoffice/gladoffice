@@ -664,7 +664,7 @@ moved-here or inserted list item is numbered in Original view`, `a list item in 
 whose mark is inserted has no number in Original view`, `the balloon view hides a deleted row,
 and the row takes no list number`, `Original view draws a text box holding a table in its
 previous formatting`, `Original view draws a nested table in its previous formatting`,
-`Original view takes the inherited size and colour where the old run
+  `Original view takes the inherited size and colour where the old run
 properties name none`
 - `apps/docs/tests/svelte-header-footer.test.ts`: `Original view draws a header run with a
 tracked format change in its previous formatting`

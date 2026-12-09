@@ -561,8 +561,7 @@ export const ListNumberingExtension = Extension.create<object, ListNumberingStor
           init: (_config, state) => fresh(state.doc),
           apply(tr, old) {
             // defs is replaced (never mutated) on open/reparse and marker overlay
-            if (old.defs !== storage.defs || old.mode !== viewKey())
-              return fresh(tr.doc)
+            if (old.defs !== storage.defs || old.mode !== viewKey()) return fresh(tr.doc)
             if (!tr.docChanged) return old
             // markers depend on the sequence of list items: a local edit that
             // touches no list item (and adds/removes no block) cannot move one
