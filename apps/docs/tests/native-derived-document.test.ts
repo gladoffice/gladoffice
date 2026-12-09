@@ -342,6 +342,23 @@ it.each([
   expect(capture.rev).toBe(after[1])
 })
 
+it('a Markdown file saved as Markdown leaves the tab saved', async () => {
+  // the adopted text is no edit back to the file (e2e/web/docs-markdown.nightly.spec.ts)
+  const view = await open({ file: markdown() })
+  const onEdit = vi.fn<(rev: number) => void>()
+  view.ctx.onEdit = onEdit
+  const { editor } = await ready(view)
+  append(editor, ' Edited.')
+  await vi.waitFor(() => expect(onEdit).toHaveBeenCalled())
+  const capture = await view.handle.save()
+  expect(new TextDecoder().decode(capture.bytes)).toContain('Edited.')
+  await view.handle.saved!(capture, capture.rev)
+  flushSync()
+  expect(onEdit.mock.lastCall![0]).toBe(capture.rev)
+  append(editor, ' Later.')
+  await vi.waitFor(() => expect(onEdit.mock.lastCall![0]).toBeGreaterThan(capture.rev!))
+})
+
 it('a save of the unchanged file answers its own bytes with the revision read with them', async () => {
   const view = await open()
   const onEdit = vi.fn<(rev: number) => void>()

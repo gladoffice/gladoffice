@@ -636,10 +636,12 @@ export async function mountEditor(
           (!capture.markdownReceipt || !markdown.adoptSaved(file, capture.markdownReceipt))
         )
           return
+        // before the controller's adoption reports: the text is now the file's, so reaching
+        // it is no edit back to the file, which would leave the saved tab unsaved
+        markdownUnsaved = false
         if (!controller.adoptSavedFile(file, { clean, receipt: capture.receipt })) return
         captures.clear()
         session.adoptSaved(file)
-        markdownUnsaved = false
         // the saved file was written by this version
         newerGladdoc = false
         lastTitle = file.name
