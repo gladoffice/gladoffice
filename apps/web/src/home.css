@@ -223,7 +223,9 @@
   align-items: center;
   column-gap: 10px;
   row-gap: 8px;
-  align-content: start;
+  /* the description's room at the card's foot, where the description is drawn, when a taller
+     card in the row stretches this one */
+  align-content: space-between;
   text-align: start;
   border: 1px solid var(--border);
   border-radius: 11px;

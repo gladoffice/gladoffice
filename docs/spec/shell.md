@@ -1232,12 +1232,14 @@ chip is a link to its category's address` (`apps/web/tests/components/template-s
     with an ellipsis and its full text is the `title` of the room the card keeps for it,
     under the description, which lets the pointer through to the card), and every grid row
     is as tall as the tallest (`grid-auto-rows: 1fr`), so a name that wraps in one card
-    lengthens every row alike. Pure CSS; the compact short-window cards keep their
+    lengthens every row alike; in a card that row stretches, the description sits at the
+    card's foot, so the descriptions of a row line up. Pure CSS; the compact short-window cards keep their
     hidden description. Acceptance: `every create card has one height: two description
 lines, ellipsis, equal rows` (`apps/web/tests/home-compact-cards.test.ts`),
     `Home has a Video card that opens a 16:9 video document` (the titles,
     `apps/web/tests/components/home.test.ts`), `a moved Home card glides to its new place
-and keeps focus and its link` (`e2e/web/home-card-move.spec.ts`).
+and keeps focus and its link` (`e2e/web/home-card-move.spec.ts`), `Home descriptions use the
+full card content width below the title row` (`e2e/web/home-layout.spec.ts`).
   - **PDF card drop** (owner decision, 2026-11-02; editors/pdf.md, PDF ribbon and adding
     pages). Files dropped on the PDF card open one new PDF tab made from them: the tab's
     `initialize` message and its `EditorContext.sources` carry them as `OfficeFile`s. They

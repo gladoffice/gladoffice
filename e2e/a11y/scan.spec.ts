@@ -341,7 +341,9 @@ function focusStop(page: Page): Promise<Stop> {
       .slice(0, 60)
     if (el.isContentEditable) return { at, name, shows: true, frame }
     const look = () => {
-      for (const animation of el.getAnimations({ subtree: true })) animation.finish()
+      // a looping animation (a spinner) cannot finish; it is no focus ring
+      for (const animation of el.getAnimations({ subtree: true }))
+        if (animation.effect?.getComputedTiming().endTime !== Infinity) animation.finish()
       const style = getComputedStyle(el)
       return [
         style.outlineStyle === 'none' ? 'none' : `${style.outlineWidth} ${style.outlineColor}`,

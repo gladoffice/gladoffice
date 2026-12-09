@@ -571,6 +571,10 @@ test('Home descriptions use the full card content width below the title row', as
       expect(description.x).toBeCloseTo(bounds.x + padding + 1, 0)
       expect(description.width).toBeCloseTo(bounds.width - padding * 2 - 2, 0)
       expect(description.y).toBeGreaterThanOrEqual(heading.y + heading.height)
+      // drawn over its room, also in a card a taller one in its row stretches
+      const room = (await card.locator('.card-description-room').boundingBox())!
+      expect(description.y).toBeCloseTo(room.y, 0)
+      expect(description.height).toBeCloseTo(room.height, 0)
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
       width,

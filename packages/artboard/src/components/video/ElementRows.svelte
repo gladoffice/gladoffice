@@ -213,14 +213,15 @@
     else shift(movedRows(row), by)
   }
 
-  function onSegmentKey(e: KeyboardEvent, s: EffectSegment) {
+  /** the keys an effect does not take act on the bar it lies over, as when it lay inside it */
+  function onSegmentKey(e: KeyboardEvent, row: ElementRow, s: EffectSegment) {
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault()
       e.stopPropagation()
       openEffect(s)
       return
     }
-    if (!s.retimable || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return
+    if (!s.retimable || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return onBarKey(e, row)
     e.preventDefault()
     e.stopPropagation()
     const by = (e.shiftKey ? 1000 : 100) * (e.key === 'ArrowLeft' ? -1 : 1)
@@ -462,7 +463,8 @@
             })}
             data-segment={segKey(s)}
             onpointerdown={(e) => onSegmentDown(e, row, s, false)}
-            onkeydown={(e) => onSegmentKey(e, s)}
+            onkeydown={(e) => onSegmentKey(e, row, s)}
+            oncontextmenu={(e) => openMenu(e, row)}
           >
             {#if s.retimable}
               <div
