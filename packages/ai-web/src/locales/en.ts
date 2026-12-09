@@ -203,7 +203,7 @@ export const en = {
   acpSaveFailed: 'The setting could not be saved.',
   acpSaved: 'Saved.',
   acpSaveCancelled: 'Cancelled; nothing was changed.',
-  copyPromptProvider: 'Copy the prompt to my own AI tool (connected to GladOffice through MCP)',
+  copyPromptProvider: 'Copy the prompt to my AI tool (via MCP)',
   help_prompt:
     'Nothing is sent from here. Every AI action copies a prompt; paste it into your own AI tool that is connected to the GladOffice MCP server, and it edits the open document. Set up the connection with npx gladoffice setup.',
 }

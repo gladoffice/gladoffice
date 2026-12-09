@@ -114,3 +114,20 @@ it('the shell tells each editor whether its tab is in front', async () => {
   workspace.activate(first.id)
   expect(sent).toContainEqual({ type: 'front', front: false })
 })
+
+it("a tab opened behind loads its editor's likely parts only when it comes to the front", async () => {
+  const { prefetchEditor } = await import('../src/prefetch')
+  const load = async () => ({
+    mountEditor: async (): Promise<EditorHandle> => ({ save: vi.fn(), dispose: vi.fn() }),
+  })
+  const shown = workspace.createTab('code')
+  await workspace.mountInPage(shown, document.createElement('div'), load)
+  expect(prefetchEditor).toHaveBeenCalledWith('code')
+  vi.mocked(prefetchEditor).mockClear()
+
+  const behind = workspace.createTab('sheets', undefined, undefined, false)
+  await workspace.mountInPage(behind, document.createElement('div'), load)
+  expect(prefetchEditor).not.toHaveBeenCalled()
+  workspace.activate(behind.id)
+  expect(prefetchEditor).toHaveBeenCalledWith('sheets')
+})

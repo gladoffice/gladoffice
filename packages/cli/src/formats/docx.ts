@@ -4,6 +4,7 @@ import { clipText } from '../preview'
 import { formulaLatexOf } from './formula-latex'
 import type { Editor } from '@tiptap/core'
 import { chartPartPatches } from '@gladoffice/docs-core/chart-part-patches'
+import { refreshDataBindings, writeDataBindings } from '@gladoffice/docs-core/docx-data-binding'
 import {
   buildBlankDocx,
   parseDocx,
@@ -268,7 +269,7 @@ export async function openDocument(bytes: Uint8Array): Promise<OpenDocument> {
   const { mayHoldModel3d } = await import('@gladoffice/docs-core/model3d/picture')
   const passes = mayHoldModel3d(bytes) ? await model3dPasses() : null
   const pass = passes?.openModel3dDocx(bytes) ?? null
-  const parsed = await parseDocx(pass?.bytes ?? bytes)
+  const parsed = await parseDocx(pass?.bytes ?? bytes, { documentPass: refreshDataBindings })
   const editor = new mods.Editor({
     element: document.createElement('div'),
     extensions: mods.extensions.editorExtensions,
@@ -312,6 +313,7 @@ export async function saveDocument(doc: OpenDocument): Promise<Uint8Array> {
     endnotes: side.notesDirty ? side.endnotes : undefined,
     sources: side.sourcesDirty ? side.sources : undefined,
     ...(await chartPartPatches(doc.parsed, plan.chartPatches)),
+    documentPass: writeDataBindings,
   }
   const bytes = await saveDocx(doc.parsed, sectionEdits.saveBlocks, options)
   // a field the editor does not model, lost, refuses the save and nothing is written

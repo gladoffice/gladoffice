@@ -2,6 +2,7 @@
 // Modified by GladOffice.
 import { statSync } from 'node:fs'
 import { parseDocx } from '@gladoffice/docx-engine'
+import { refreshDataBindings } from '@gladoffice/docs-core/docx-data-binding'
 import { openPptx } from '@gladoffice/pptx-engine'
 import { flagString } from '../args'
 import { csvInfo } from '../formats/csv'
@@ -155,7 +156,9 @@ async function describeGladdoc(path: string, named: string) {
 }
 
 async function describeDocx(path: string | Uint8Array): Promise<Description> {
-  const parsed = await parseDocx(typeof path === 'string' ? readInput(path) : path)
+  const parsed = await parseDocx(typeof path === 'string' ? readInput(path) : path, {
+    documentPass: refreshDataBindings,
+  })
   // hidden blocks (the trailing section properties) are not body blocks: the count
   // matches `docs read`
   const blocks = parsed.blocks.filter((b) => !b.hidden)

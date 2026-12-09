@@ -10,11 +10,13 @@
  * do.) Recalc requests we issue ourselves either carry `forceCalculation`
  * (Calculate Now) or set `allowNext` (Calculate Sheet).
  */
-import { CustomCommandExecutionError, ICommandService } from '@univerjs/core'
+import { CustomCommandExecutionError, ICommandService, type ICellData } from '@univerjs/core'
 
 import type { UniverRuntime, UniverWorksheet } from './univer-state'
 
 const START_MUTATION = 'formula.mutation.set-formula-calculation-start'
+const SET_RANGE_VALUES = 'sheet.mutation.set-range-values'
+const STRUCTURAL_COMMAND = /^sheet\.command\.(insert|remove|delete|move)-/
 
 interface CalcState {
   manual: boolean
@@ -34,6 +36,7 @@ function stateFor(runtime: UniverRuntime): CalcState {
   states.set(runtime, state)
   const commandService = runtime.univer.__getInjector().get(ICommandService)
   commandService.beforeCommandExecuted((command) => {
+    if (command.id === SET_RANGE_VALUES && state.manual) keepResultsOfMovedFormulas(command)
     if (command.id !== START_MUTATION || !state.manual || state.allowNext) return
     const params = command.params as { forceCalculation?: boolean } | undefined
     if (params?.forceCalculation) return
@@ -53,6 +56,28 @@ function stateFor(runtime: UniverRuntime): CalcState {
     throw new CustomCommandExecutionError('manual calculation mode')
   })
   return state
+
+  /**
+   * A structural edit (a row, column or cell insert, removal or move, a cut and paste, a
+   * sheet's insert or removal) rewrites the references of the formulas it
+   * shifts and clears their results (`v: null, t: null`) so that the engine recalculates
+   * them; in Manual calculation nothing does, and the cells went blank. Excel keeps the
+   * last result until the user recalculates, so here the clear is dropped and the moved
+   * cell keeps its value. Typed formulas get the same clear but stay blank: only a
+   * structural command (the outermost one on the stack) qualifies.
+   */
+  function keepResultsOfMovedFormulas(command: { params?: object }): void {
+    const stack = (commandService as unknown as { _commandExecutionStack?: { id: string }[] })
+      ._commandExecutionStack
+    if (!STRUCTURAL_COMMAND.test(stack?.[0]?.id ?? '')) return
+    const { cellValue } = command.params as { cellValue?: Record<string, Record<string, object>> }
+    for (const columns of Object.values(cellValue ?? {}))
+      for (const cell of Object.values(columns) as ICellData[])
+        if ((cell.f || cell.si) && cell.v === null && cell.t === null) {
+          delete cell.v
+          delete cell.t
+        }
+  }
 }
 
 export function isManualCalculation(runtime: UniverRuntime | null): boolean {

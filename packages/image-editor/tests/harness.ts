@@ -4,6 +4,7 @@
 // 100 % with its top-left corner at (180, 135).
 import { fireEvent, render } from '@testing-library/svelte'
 import { vi } from 'vitest'
+import type { FrontSignal } from '@gladoffice/platform/front'
 import { PictureDoc } from '../src/doc'
 import ImageEditor from '../src/ImageEditor.svelte'
 import type { Pack } from '../src/tools/context'
@@ -106,6 +107,8 @@ export function mountEditor(
     openPicture?: () => Promise<File | null>
     /** the tab's long action closing would stop (EditorContext.onBusy) */
     onBusy?: (message: string | null) => void
+    /** whether the tab is in front (EditorContext.front) */
+    front?: FrontSignal
   } = {},
 ) {
   const doc = options.doc ?? new PictureDoc(40, 30, solid(40, 30, [255, 255, 255, 255]))
@@ -118,6 +121,7 @@ export function mountEditor(
       ...(options.start ? { start: options.start } : {}),
       ...(options.openPicture ? { openPicture: options.openPicture } : {}),
       ...(options.onBusy ? { onBusy: options.onBusy } : {}),
+      ...(options.front ? { front: options.front } : {}),
     },
     ...(options.target ? { target: options.target } : {}),
   })

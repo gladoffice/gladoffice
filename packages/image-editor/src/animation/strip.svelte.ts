@@ -77,10 +77,22 @@ export class Animator {
       return model.frameView(layers, this.drawn)
     }
     recomposite(ed)
-    if (opened && !globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
-      void nextPaint().then(() => {
-        if (model.isAnimation(ed.doc.layers) && !this.playing) void this.play()
-      })
+    if (opened && !globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      // opened behind its tab, it composes nothing until the tab comes to the front
+      // (docs/spec/shell.md, Background tabs rest)
+      const front = ed.host.front
+      const autoplay = (): void => {
+        if (front?.front === false) {
+          const unwatch = front.watch((now) => now && (unwatch(), autoplay()))
+          return
+        }
+        void nextPaint().then(() => {
+          if (front?.front === false) autoplay()
+          else if (model.isAnimation(ed.doc.layers) && !this.playing) void this.play()
+        })
+      }
+      autoplay()
+    }
   }
 
   private currentFrame(): Layer | undefined {
@@ -193,6 +205,7 @@ export class Animator {
         ed.showing = shot.picture
         draw(ed)
       },
+      ed.host.front,
     )
   }
   /** Pause, and the first edit (a press on the canvas, a key that runs a command, any change) */

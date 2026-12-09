@@ -343,7 +343,26 @@ export interface ParseOptions {
   expandAltChunks?: boolean
   /** the page size of a section without w:pgSz: the app's default paper, else A4 */
   paper?: ParsedDoc['paper']
+  /** the host's pass over the main part before it is read (the save builds from its result) */
+  documentPass?: DocumentPass
 }
+
+/** `base` and `write` are given on save only. `base` is the main part as the parse read it,
+ * after the open pass; a part `write` takes replaces the package's own, and it refuses (false)
+ * a part the save writes from its other options. */
+export type DocumentPass = (
+  xml: string,
+  pkg: {
+    read(path: string): Promise<string | undefined>
+    names: string[]
+    base?: string
+    write?(path: string, xml: string): boolean
+  },
+) => Promise<string>
+
+// an inline control's key is unique in the document, so joining two paragraphs never merges
+// two controls on the save
+let nextSdtKey = 0
 
 export async function parseDocx(
   bytes: Uint8Array,
@@ -358,7 +377,12 @@ export async function parseDocx(
       throw new Error(`OpenDocument file (${mime}), not OOXML — save as .docx to open`)
     throw new Error('not a docx: missing word/document.xml')
   }
-  const documentXml = await zip.file(docPath)!.async('string')
+  let documentXml = await zip.file(docPath)!.async('string')
+  if (options.documentPass)
+    documentXml = await options.documentPass(documentXml, {
+      read: async (path) => zip.file(path)?.async('string'),
+      names: Object.keys(zip.files),
+    })
 
   const theme = await parseTheme(zip)
   const { styles, docDefaults } = await parseStyles(zip, theme.colors, theme.fonts)
@@ -3921,7 +3945,6 @@ function extractRuns(
   const runs: Run[] = []
   let mathIndex = 0
   let rubyIndex = 0
-  let sdtKey = 0
   // paragraph-style rtl inherits into runs without their own flag
   const pStyleId = attrsOf(findChild(findChild(pNode, 'w:pPr') ?? {}, 'w:pStyle') ?? {})['w:val']
   const paraRtl = pStyleId ? ctx.styles?.get(pStyleId)?.display?.rtl : undefined
@@ -4435,7 +4458,7 @@ function extractRuns(
         walk(childrenOf(node), link, rev)
         const held = runs.slice(first).filter((run) => !run.sdt)
         const control: InlineSdt = {
-          key: sdtKey++,
+          key: nextSdtKey++,
           pr: pr ? serializeXNode(pr) : '',
           ...(endPr ? { endPr: serializeXNode(endPr) } : {}),
           text: held.map((run) => run.text).join(''),

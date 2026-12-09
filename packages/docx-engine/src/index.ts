@@ -14,6 +14,7 @@ export {
   parseDocx,
   reconcileGridColumns,
   styleRunFormat,
+  type DocumentPass,
   type ParseExtras,
   type ParseOptions,
 } from './parse'

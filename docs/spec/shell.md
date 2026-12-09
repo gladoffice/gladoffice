@@ -747,19 +747,30 @@ music without switching tabs`.
     the user is waiting for: autosave and recovery, running exports and other long
     actions, and sound that is playing (Music and Audio keep sounding while the score
     scroll, playhead, waveform and meters stop; an Audio sound that ends behind leaves its
-    playhead where it stopped). A playing video is not rested yet: its preview drives the
-    scene clips and effect sounds, so it keeps following the playhead behind (an open item
-    in `TODO.md`). Leaving a tab never discards the user's work: a recording in
-    progress (Audio's Record, Music's Record melody) goes on recording behind, and its
-    dialog or take is there on return; a chord being typed in Music's chord editor is still
-    there too (both are popovers that only Escape or a press in the editor closes). The measurements behind this
+    playhead where it stopped). A playing video plays on behind with its sound: its scene
+    clips and effect sounds follow the playhead, so the playhead still moves, but ten times a
+    second on a timer instead of every frame (2026-12-08); a scene it plays into still sounds
+    from its start. What only shows stops until the tab
+    is back: SVG's playback (looping or not) waits where it is, and so do an animation
+    playing in Image (on the frame shown; one opened behind starts when its tab first comes
+    to the front) and Image's moving selection outline. Leaving a
+    tab never discards the user's work: a recording in
+    progress (Audio's Record, Music's Record melody, Video's voice recording) goes on
+    recording behind while its level meter and clock rest (a Record melody take that reaches
+    its limit behind is still handed over to transcription), and its dialog or take is there
+    on return; a chord being typed in Music's chord editor is still
+    there too (both are popovers that only Escape or a press in the editor closes). A tab
+    opened behind loads its editor's likely parts (No editor before the first open) only
+    when it first comes to the front. The measurements behind this
     and their results are in `docs/testing/background-tabs.md`. Tests: `the shell tells
-each editor whether its tab is in front` (`apps/web/tests/workspace-front.test.ts`), `a
+each editor whether its tab is in front`, `a tab opened behind loads its editor's likely
+parts only when it comes to the front` (`apps/web/tests/workspace-front.test.ts`), `a
 framed editor's front message reaches its context signal`
     (`apps/web/tests/editor-runtime-front.test.ts`), `a front signal reports each change
 once` (`packages/platform/tests/front.test.ts`), the editors' own tests named in
     `docs/testing/background-tabs.md`, and (`e2e/web/background-tabs.spec.ts`, Chromium)
-    `a hidden tab's editor runs almost no animation frames`.
+    `a hidden tab's editor runs almost no animation frames` and `a playing video, a looping
+drawing and a playing GIF rest behind Home and play on in front`.
   - **Names** (owner decisions, 2026-11-10). A document has one name, its tab's: the
     editors show no name field of their own (Design, Website & App and Slides lost theirs
     from the top bar). A new document is "Untitled …" in the interface language; an
@@ -4017,7 +4028,7 @@ tool's font size shows px` (`packages/image-editor/tests/units.test.ts`).
 - **Selects are our own** (owner decision, 2026-12-05, after the native-controls audit: the
   native list is drawn by the system, a GTK menu window as wide as the longest label and as
   tall as the list in WebKitGTK, and an option's text never wraps; the AI settings' "Copy the
-  prompt to my own AI tool (connected to GladOffice through MCP)" made it wider than a phone).
+  prompt to my own AI tool (connected to GladOffice through MCP)", since shortened, made it wider than a phone).
   Every select is the shared `Select` (`packages/ui/src/svelte/Select.svelte`), built on the
   suite's one list, `MenuSelect` (`packages/ui/src/svelte/MenuSelect.svelte`), which the
   ribbons and the Convert and Save As format menus use directly. `Select` behaves as a bound

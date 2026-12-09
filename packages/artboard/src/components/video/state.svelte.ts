@@ -7,6 +7,10 @@ import { beatGrid, beatTargets } from '../../video/beats'
 import type { PaneSize } from '../panels/paneSize'
 import { readLocalPref, writeLocalPref } from '@gladoffice/platform/local-pref'
 import { setSoundTransport, soundChanged } from '../../media/audible'
+import { ui } from '../uiState.svelte'
+
+/** ms between the playhead's steps while the tab is behind */
+const BEHIND_STEP = 100
 
 /** the panel's height, transport bar included (Splitter keeps it per document kind); by
  *  default it shows a scene's one element row, the Captions row and the three audio lanes */
@@ -116,7 +120,7 @@ class TimelineState {
   /** the time a drag sets (ms on the video's clock) and the pointer, while it goes (drag.ts) */
   dragTime = $state<{ ms: number; x: number; y: number } | null>(null)
 
-  #frame = 0
+  #cancel: (() => void) | null = null
   #origin = 0
 
   setZoom(z: number) {
@@ -165,13 +169,26 @@ class TimelineState {
         return
       }
       this.playhead = at
-      this.#frame = requestAnimationFrame(tick)
+      this.#next(tick, this.length - at)
     }
-    this.#frame = requestAnimationFrame(tick)
+    this.#next(tick, this.length)
+  }
+  /**
+   * Every frame in front. Behind, the playhead still moves, as the scene clips and effect
+   * sounds follow it, but ten times a second (docs/spec/shell.md, Background tabs rest).
+   */
+  #next(tick: () => void, left: number) {
+    if (ui.front) {
+      const id = requestAnimationFrame(tick)
+      this.#cancel = () => cancelAnimationFrame(id)
+    } else {
+      const id = setTimeout(tick, Math.min(BEHIND_STEP, left))
+      this.#cancel = () => clearTimeout(id)
+    }
   }
   pause() {
-    if (this.#frame) cancelAnimationFrame(this.#frame)
-    this.#frame = 0
+    this.#cancel?.()
+    this.#cancel = null
     this.playing = false
     this.muted = false
   }

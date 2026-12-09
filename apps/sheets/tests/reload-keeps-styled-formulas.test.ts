@@ -7,7 +7,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { patchWorksheetRange } from '../src/renderer/univer-sync/worksheet-patch'
 import { toSaveEdits } from '../src/renderer/edit-journal'
-import { setManualCalculation } from '../src/renderer/calc-options'
+import { calculateSheet, setManualCalculation } from '../src/renderer/calc-options'
 import type { WorkbookRangeResult } from '../src/shared/desktop-api'
 import { ribbonOpsFixture } from './ribbon-ops-harness'
 
@@ -144,5 +144,81 @@ describe('in Manual calculation a reloaded styled formula keeps its text result'
     expect(cell.getFormula()).toBe('=TEXT(7,"000")')
     expect(cell.getValue()).toBe('007')
     expect(cell.getCellStyleData()?.bl).toBe(1)
+  })
+})
+
+describe("in Manual calculation a reloaded session formula keeps the grid's last result", () => {
+  const reload = (
+    f: ReturnType<typeof ribbonOpsFixture>,
+    cells: WorkbookRangeResult['cells'],
+    previous?: typeof WINDOW,
+  ) =>
+    patchWorksheetRange(
+      f.sheet(),
+      previous,
+      WINDOW,
+      cells,
+      [],
+      [],
+      [],
+      [],
+      null,
+      true,
+      f.state.editJournal,
+    )
+
+  /** B3 `=SUM(A3)` made bold, then a row inserted above it: the formula is now B4 `=SUM(A4)`. */
+  async function shiftedStyledFormula() {
+    const f = ribbonOpsFixture()
+    fixtures.push(f)
+    setManualCalculation(f.runtime, true)
+    reload(f, [
+      { row: 2, column: 0, value: 6 },
+      { row: 2, column: 1, value: 6, formula: '=SUM(A3)' },
+    ])
+    f.select('B3')
+    await f.run('bold')
+    f.select('B2')
+    await f.run('insert-row-here')
+    return f
+  }
+
+  // the file's cells one row down, the formula's text as the file holds it
+  const fileCells = (cached: number): WorkbookRangeResult['cells'] => [
+    { row: 3, column: 0, value: 6 },
+    { row: 3, column: 1, value: cached, formula: '=SUM(A3)' },
+  ]
+
+  it('a row insert that shifts its reference', async () => {
+    const f = await shiftedStyledFormula()
+    reload(f, fileCells(6), WINDOW)
+    const cell = f.sheet().getRange('B4')
+    expect(cell.getFormula()).toBe('=SUM(A4)')
+    expect(cell.getValue()).toBe(6)
+    expect(cell.getCellStyleData()?.bl).toBe(1)
+  })
+
+  it('the grid result, never the file cache, after a session edit of a precedent', async () => {
+    const f = await shiftedStyledFormula()
+    f.sheet().getRange('A4').setValue(9)
+    expect(f.sheet().getRange('B4').getValue()).toBe(6)
+    reload(f, fileCells(5), WINDOW)
+    expect(f.sheet().getRange('A4').getValue()).toBe(9)
+    expect(f.sheet().getRange('B4').getValue()).toBe(6)
+  })
+
+  it("a row insert keeps another sheet's formula result too", async () => {
+    const f = ribbonOpsFixture()
+    fixtures.push(f)
+    setManualCalculation(f.runtime, true)
+    const totalSheet = f.runtime.univerAPI.getActiveWorkbook()!.getSheetBySheetId('total')!
+    const total = () => totalSheet.getRange('A1')
+    expect(total().getFormula()).toBe('=Data!A1*2')
+    calculateSheet(f.runtime, totalSheet)
+    await vi.waitFor(() => expect(total().getValue()).not.toBeNull())
+    const before = total().getValue()
+    f.select('B2')
+    await f.run('insert-row-here')
+    expect(total().getValue()).toBe(before)
   })
 })

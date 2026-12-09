@@ -17,6 +17,7 @@ import {
 } from '../src/animation/frames'
 import { compose } from '../src/animation/playback'
 import { composite } from '../src/layers/composite'
+import { createFront } from '@gladoffice/platform/front'
 import { found, mountEditor, press, solid, stubBrowser } from './harness'
 import { pick } from './pick'
 
@@ -160,6 +161,79 @@ describe('animation playback', () => {
     const again = mountEditor({ doc: opened() })
     await waitFor(() => expect(command(again.root, 'pause')).not.toBeNull())
     expect(shown(again.root)).toBe(1)
+  })
+
+  it('an animation opened behind its tab starts playing when the tab comes to the front', async () => {
+    // nothing is composed for a tab nobody looks at (docs/spec/shell.md, Background tabs rest)
+    reducedMotion(false)
+    const front = createFront(false)
+    const { root, unmount } = mountEditor({ doc: opened(), front: front.signal })
+    await strip(root)
+    await new Promise((resolve) => setTimeout(resolve, 250))
+    flushSync()
+    expect(command(root, 'play')).not.toBeNull()
+    front.set(true)
+    await waitFor(() => expect(command(root, 'pause')).not.toBeNull())
+    expect(shown(root)).toBe(1)
+    unmount()
+
+    // in front only for a moment, before the picture was shown: it stays still behind
+    const brief = createFront(false)
+    const again = mountEditor({ doc: opened(), front: brief.signal })
+    await strip(again.root)
+    brief.set(true)
+    brief.set(false)
+    await new Promise((resolve) => setTimeout(resolve, 250))
+    flushSync()
+    expect(command(again.root, 'play')).not.toBeNull()
+    // and it plays when the tab comes back to stay
+    brief.set(true)
+    await waitFor(() => expect(command(again.root, 'pause')).not.toBeNull())
+    again.unmount()
+  })
+
+  it('playback and the selection outline rest behind the tab and go on in front', async () => {
+    // docs/spec/shell.md, Background tabs rest
+    reducedMotion(true)
+    const doc = opened()
+    const front = createFront(true)
+    const { root } = mountEditor({ doc, front: front.signal })
+    await strip(root)
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] })
+    // the outline's 120 ms interval, while it runs
+    const outline = new Set<unknown>()
+    const setEvery = globalThis.setInterval
+    const clearEvery = globalThis.clearInterval
+    vi.spyOn(globalThis, 'setInterval').mockImplementation(((handler: () => void, ms?: number) => {
+      const id = setEvery(handler, ms)
+      if (ms === 120) outline.add(id)
+      return id
+    }) as typeof setInterval)
+    vi.spyOn(globalThis, 'clearInterval').mockImplementation((id) => {
+      outline.delete(id)
+      clearEvery(id)
+    })
+    await press('a', { ctrlKey: true })
+    await fireEvent.click(command(root, 'play')!)
+    flushSync()
+    expect(shown(root)).toBe(1)
+    expect(outline.size).toBe(1)
+
+    // behind: the outline stops, and the frame shown stays
+    front.set(false)
+    flushSync()
+    expect(outline.size).toBe(0)
+    await vi.advanceTimersByTimeAsync(1000)
+    flushSync()
+    expect(shown(root)).toBe(1)
+
+    // in front again: the outline moves, and the frame it rested on gives way to the next
+    front.set(true)
+    flushSync()
+    expect(outline.size).toBe(1)
+    await vi.advanceTimersByTimeAsync(delayOf(framesOf(doc.layers)[0]!))
+    flushSync()
+    expect(shown(root)).toBe(2)
   })
 })
 

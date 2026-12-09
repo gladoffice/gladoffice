@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { flushSync } from 'svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { createFront } from '@gladoffice/platform/front'
 import { createDefaultProject } from '../model/factories'
 import { Editor } from '../store/editor.svelte'
 import { usePlayback } from './usePlayback.svelte'
@@ -58,6 +59,32 @@ describe('usePlayback', () => {
     expect(editor.playback.currentTime).toBe(100)
     expect(editor.playback.playing).toBe(false)
 
+    unmount()
+  })
+
+  it('rests behind its tab and plays on from the same time in front', () => {
+    // docs/spec/shell.md, Background tabs rest
+    const front = createFront(true)
+    const unmount = $effect.root(() => usePlayback(editor, front.signal))
+    flushSync()
+    editor.playback.setLoop(true)
+    editor.playback.play()
+    flushSync()
+    const runFrame = (now: number) => {
+      const due = [...callbacks.values()]
+      callbacks.clear()
+      for (const callback of due) callback(now)
+    }
+    runFrame(30)
+    expect(editor.playback.currentTime).toBe(30)
+
+    front.set(false)
+    expect(callbacks.size).toBe(0)
+    vi.mocked(performance.now).mockReturnValue(5000)
+    front.set(true)
+    runFrame(5020)
+    expect(editor.playback.currentTime).toBe(50)
+    expect(editor.playback.playing).toBe(true)
     unmount()
   })
 })

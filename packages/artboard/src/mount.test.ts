@@ -156,6 +156,21 @@ describe('mountEditor', () => {
     handle.dispose()
   })
 
+  it("the editor follows its tab's front signal until it closes", async () => {
+    const { createFront } = await import('@gladoffice/platform/front')
+    const front = createFront(false)
+    const handle = await mountEditor(container(), context({ front: front.signal }))
+    expect(ui.front).toBe(false)
+    front.set(true)
+    expect(ui.front).toBe(true)
+    front.set(false)
+    handle.dispose()
+    expect(ui.front).toBe(true)
+    front.set(true)
+    front.set(false)
+    expect(ui.front).toBe(true)
+  })
+
   it('rename names the document without an undo step', async () => {
     const ctx = context({ blank: { width: 800, height: 600, name: 'Flyer' } })
     const handle = await mountEditor(container(), ctx)

@@ -339,7 +339,6 @@ async function pumpIdle(): Promise<void> {
     startSpeculative(href, (failed) => {
       idleFiles.delete(href)
       if (failed) idleFetchFailed(href)
-      void pumpIdle()
     })
   }
 }
@@ -382,13 +381,16 @@ function pump(): void {
     while (!openings && speculative.size < AT_ONCE && waiting.length) {
       const href = waiting.shift()!
       if (downloads.has(href)) continue
-      startSpeculative(href, pump)
+      startSpeculative(href)
     }
   })
 }
 
-/** Fetch one file at low priority, abortable by an opening tab. */
-function startSpeculative(href: string, then: (failed: boolean) => void): void {
+/**
+ * Fetch one file at low priority, abortable by an opening tab. Its slot then goes to the
+ * waiting files first (pumpIdle waits for them), then to the idle preload.
+ */
+function startSpeculative(href: string, then?: (failed: boolean) => void): void {
   const controller = new AbortController()
   speculative.set(href, controller)
   void fetchOnce(href, 'low', controller.signal).done.then((ok) => {
@@ -397,7 +399,9 @@ function startSpeculative(href: string, then: (failed: boolean) => void): void {
     // happens on the home page's main thread.
     if (ok && href.endsWith('.wasm')) compileWasm(href)
     // dropped for an opening tab is not a failure: it resumes at the next idle moment
-    then(!ok && !controller.signal.aborted)
+    then?.(!ok && !controller.signal.aborted)
+    pump()
+    void pumpIdle()
   })
 }
 
@@ -410,7 +414,8 @@ function startSpeculative(href: string, then: (failed: boolean) => void): void {
 export async function prefetchEditor(kind: EditorKind, part: Part = 'likely'): Promise<void> {
   if (filesOnDisk()) return
   if (!painted) {
-    queued.push([kind, part])
+    // asked again on every switch to a tab (Background tabs rest): queued once
+    if (!queued.some(([k, p]) => k === kind && p === part)) queued.push([kind, part])
     return
   }
   try {

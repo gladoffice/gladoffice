@@ -43,6 +43,20 @@ export async function runDocxBuild(request: DocxBuildRequest): Promise<Uint8Arra
       ...(partBinary ? { partBinary: { ...options.partBinary, ...partBinary } } : {}),
     }
   }
+  if (request.parsed.internal.documentXml.includes('<w:dataBinding')) {
+    const { writeDataBindings } = await import('@gladoffice/docs-core/docx-data-binding')
+    const { docInfo } = request
+    // the Document Properties are written after the save, over the properties parts
+    options = {
+      ...options,
+      documentPass: (xml, pkg) =>
+        writeDataBindings(xml, {
+          ...pkg,
+          write: (path, part) =>
+            !(docInfo && path.startsWith('docProps/')) && !!pkg.write?.(path, part),
+        }),
+    }
+  }
   const bytes = await saveDocx(request.parsed, request.saveBlocks, options)
   // a field the editor does not model, lost, refuses the save; never the recovery copy, which
   // keeps the unsaved edits (docs-source-roundtrip.md, Every field written once)

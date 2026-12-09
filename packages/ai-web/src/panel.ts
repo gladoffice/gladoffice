@@ -219,8 +219,8 @@ export async function mountAiPanel(
     root.prepend(shared)
   }
   const get = <T extends HTMLElement>(id: string) => root.getElementById(id) as T
-  // the Provider menu is the shared Select, whose rows wrap ("Copy the prompt to my own AI
-  // tool…" was wider than a phone as a native list; docs/spec/shell.md, Selects are our own)
+  // the Provider menu is the shared Select, whose rows wrap (the copy-prompt label was
+  // once wider than a phone as a native list; docs/spec/shell.md, Selects are our own)
   // the mobile app has no agent host and no live tools (docs/spec/ai-acp.md, Settings;
   // docs/spec/ai-copy-prompt.md)
   const providerOptions: MenuOption[] = CHOICES.filter(

@@ -111,7 +111,11 @@ export async function mountEditor(
 
   const app = mount(App, {
     target: container,
-    props: { editor, onImportLottie: () => void importLottieDocument(editor) },
+    props: {
+      editor,
+      front: context.front,
+      onImportLottie: () => void importLottieDocument(editor),
+    },
   })
   context.onTitle(name)
 
