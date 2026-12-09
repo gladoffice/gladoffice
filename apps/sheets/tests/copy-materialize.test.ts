@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { useRegionFormats } from '@gladoffice/sheets-core/region-formats'
