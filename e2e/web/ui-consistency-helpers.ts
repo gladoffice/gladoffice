@@ -13,6 +13,7 @@ export interface Probe {
   contrast(): string[]
   clipping(): string[]
   dialogPrimary(): Colour | null
+  nativeControls(): string[]
 }
 
 export interface Colour {
@@ -350,6 +351,15 @@ export function installProbe(): void {
         color: css(rgba(style(primary).color)),
         ratio: ratio(textOn(primary, behind), behind),
       }
+    },
+    nativeControls() {
+      // shell.md, Selects are our own: a file input stays native, document content too
+      const native =
+        'select, input:is([type="date"], [type="time"], [type="datetime-local"], [type="month"], [type="week"], [type="color"])'
+      return [...new Set([document, root().ownerDocument])]
+        .flatMap((doc) => [...doc.querySelectorAll(native)])
+        .filter((control) => !control.closest(CONTENT) && visible(control))
+        .map((control) => `${describe(control)} type=${control.getAttribute('type') ?? ''}`)
     },
   }
 }

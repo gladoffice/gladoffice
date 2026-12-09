@@ -224,6 +224,10 @@ for (const target of [...cards, ...viewers]) {
       expect(errors.filter((text) => !benign.some((pattern) => pattern.test(text)))).toEqual([])
     })
 
+    test(`${tile}: no native select, date, time or colour field in its chrome`, async () => {
+      expect(await measure(page, 'nativeControls')).toEqual([])
+    })
+
     test(`${tile}: opens without a focus frame`, async () => {
       expect(await measure(page, 'focus')).toMatchObject({ ring: false })
     })
@@ -296,7 +300,9 @@ for (const target of [...cards, ...viewers]) {
       ])
       test.skip(!asked, 'Save As asks no type here')
       const primary = await measure(page, 'dialogPrimary')
+      const native = await measure(page, 'nativeControls')
       await chooser.getByRole('button', { name: 'Cancel' }).click()
+      expect(native).toEqual([])
       const file = await measure(page, 'file', tile)
       expect(primary?.background).toBe(file.kind ?? officeColours[tile]?.light)
     })

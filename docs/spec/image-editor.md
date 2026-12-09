@@ -3565,6 +3565,14 @@ decoders and encoders (`src/codec.ts`: a new image draws without them; an opened
 Save and an export load them, and the idle preload fetches them after the tab mounts,
 `likelyAfterOpen`). The save formats' list, the quality defaults and the canvas's WebP
 check stay with the tab (`src/save-formats.ts`).
+The offline list keeps what a new picture and an animated one need, so both work for the
+first time offline once the editor was fetched, with no first-open cost: the start card and
+the long press (`likelyAfterOpen`), and, on use, the format sniffer, the frame decoders, the
+frame strip, the animation encoder and the formats Worker with its GIF reader and writers and
+its fit of a decoded picture to the editor's size (`imageOnUse`,
+`imageWorkerParts` in `apps/web/src/kind-build-rules.ts`; E2E `offline.spec.ts`: `image: a
+new picture's start card shows for the first time offline`, `image: an animated GIF opens with
+its frame strip for the first time offline`).
 Recognize text's dialog and its maths (`src/ocr/`) load when its menu row is chosen, its
 own dictionary (the row's label included) with the menu rows, and `@gladoffice/ocr` with
 tesseract.js and the encoder (`src/codec.ts`) only when Recognize is pressed; the first open

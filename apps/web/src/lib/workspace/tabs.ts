@@ -93,9 +93,9 @@ export async function closeTab(tab: Tab, options: CloseOptions = {}): Promise<bo
     closing = true
     const answer = options.discard
       ? 'discard'
-      : await askClose(tab.title, tab.kind, { discard: !options.noDiscard }).finally(
-          () => (closing = false),
-        )
+      : await askClose(tab.title, tileKind(tab.kind, tab.docKind), {
+          discard: !options.noDiscard,
+        }).finally(() => (closing = false))
     closing = false
     if (answer === 'cancel' || options.canClose?.() === false) return
     if (answer === 'save') {

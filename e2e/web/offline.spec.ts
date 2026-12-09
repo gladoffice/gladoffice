@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type BrowserContext, type Page } from '@playwright/test'
 import { editor, fallbackFileApis, dropFile, homeCardName, repoRoot } from './helpers'
 
 // Playwright's WebKit fails every navigation while context.setOffline(true) is
@@ -28,6 +28,47 @@ async function asInstalledApp(page: Page) {
       get: () => true,
     }),
   )
+}
+
+/**
+ * The installed app on Home, once it has fetched every file of `kind`'s offline list, taken
+ * offline: the list's URLs, or undefined where offline cannot be emulated.
+ */
+async function prefetchedThenOffline(
+  page: Page,
+  context: BrowserContext,
+  browserName: string,
+  kind: string,
+): Promise<string[] | undefined> {
+  await fallbackFileApis(page)
+  await asInstalledApp(page)
+  const completed = new Set<string>()
+  context.on('requestfinished', (request) => completed.add(request.url()))
+  await page.goto('/')
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready
+    if (!navigator.serviceWorker.controller)
+      await new Promise<void>((resolve) =>
+        navigator.serviceWorker.addEventListener('controllerchange', () => resolve(), {
+          once: true,
+        }),
+      )
+  })
+  // Firefox's rel=prefetch fills the HTTP cache rather than Cache Storage;
+  // both serve immutable assets offline, so wait for the fetches themselves.
+  const required = await page.evaluate(async (kind) => {
+    const manifest = (await (await fetch('editor-preload.json')).json()) as {
+      editors: Record<string, string[]>
+    }
+    return manifest.editors[kind]!.map((path) => new URL(path, document.baseURI).href)
+  }, kind)
+  await expect
+    .poll(() => required.every((url) => completed.has(url)), { timeout: 60_000 })
+    .toBe(true)
+  await expect(page.locator('iframe')).toHaveCount(0)
+  if (webkitCannotEmulateOffline(browserName)) return undefined
+  await context.setOffline(true)
+  return required
 }
 
 test('loaded shell and editor reopen offline; service worker stores only build assets', async ({
@@ -198,34 +239,7 @@ for (const item of [
     context,
     browserName,
   }) => {
-    await fallbackFileApis(page)
-    await asInstalledApp(page)
-    const completed = new Set<string>()
-    context.on('requestfinished', (request) => completed.add(request.url()))
-    await page.goto('/')
-    await page.evaluate(async () => {
-      await navigator.serviceWorker.ready
-      if (!navigator.serviceWorker.controller)
-        await new Promise<void>((resolve) =>
-          navigator.serviceWorker.addEventListener('controllerchange', () => resolve(), {
-            once: true,
-          }),
-        )
-    })
-    // Firefox's rel=prefetch fills the HTTP cache rather than Cache Storage;
-    // both serve immutable assets offline, so wait for the fetches themselves.
-    const required = await page.evaluate(async (kind) => {
-      const manifest = (await (await fetch('editor-preload.json')).json()) as {
-        editors: Record<string, string[]>
-      }
-      return manifest.editors[kind].map((path) => new URL(path, document.baseURI).href)
-    }, item.kind)
-    await expect
-      .poll(() => required.every((url) => completed.has(url)), { timeout: 60_000 })
-      .toBe(true)
-    await expect(page.locator('iframe')).toHaveCount(0)
-    if (webkitCannotEmulateOffline(browserName)) return
-    await context.setOffline(true)
+    if (!(await prefetchedThenOffline(page, context, browserName, item.kind))) return
     await page.getByRole('link', { name: homeCardName(item.action) }).click()
     const frame = await editor(page, item.kind)
     await expect(frame.locator(item.ready).first()).toBeVisible()
@@ -239,33 +253,10 @@ test('a compressed MusicXML file opens for the first time offline once the insta
   context,
   browserName,
 }) => {
-  await fallbackFileApis(page)
-  await asInstalledApp(page)
-  const completed = new Set<string>()
-  context.on('requestfinished', (request) => completed.add(request.url()))
-  await page.goto('/')
-  await page.evaluate(async () => {
-    await navigator.serviceWorker.ready
-    if (!navigator.serviceWorker.controller)
-      await new Promise<void>((resolve) =>
-        navigator.serviceWorker.addEventListener('controllerchange', () => resolve(), {
-          once: true,
-        }),
-      )
-  })
-  const required = await page.evaluate(async () => {
-    const manifest = (await (await fetch('editor-preload.json')).json()) as {
-      editors: Record<string, string[]>
-    }
-    return manifest.editors.music!.map((path) => new URL(path, document.baseURI).href)
-  })
+  const required = await prefetchedThenOffline(page, context, browserName, 'music')
+  if (!required) return
   // the import Worker and the ZIP checks it loads with the first .mxl are on the list
   expect(required.some((url) => /\/import-worker-[^/]+\.js$/.test(url))).toBe(true)
-  await expect
-    .poll(() => required.every((url) => completed.has(url)), { timeout: 60_000 })
-    .toBe(true)
-  if (webkitCannotEmulateOffline(browserName)) return
-  await context.setOffline(true)
   await dropFile(
     page,
     'lc6019054.mxl',
@@ -278,3 +269,62 @@ test('a compressed MusicXML file opens for the first time offline once the insta
   await expect(frame.locator('.music-paper').first()).toBeVisible()
   await expect(page.locator('#notices [role="alert"]')).toHaveCount(0)
 })
+
+// the lazy parts of the image editor and two viewers (kind-build-rules.ts: imageLikely,
+// imageOnUse, ebookLikely, videoLikely), in their offline lists
+const viewerSamples = resolve(repoRoot, 'e2e/fixtures/conversion-matrix')
+const pageOf = (page: Page, kind: string) =>
+  page.locator(`.editor-panel:not([hidden]) .editor-page[data-editor-kind="${kind}"]`)
+
+test("image: a new picture's start card shows for the first time offline", async ({
+  page,
+  context,
+  browserName,
+}) => {
+  if (!(await prefetchedThenOffline(page, context, browserName, 'image'))) return
+  await page.locator('.create-card.image').click()
+  await expect(pageOf(page, 'image').locator('[data-pe-start]')).toBeVisible()
+  await expect(page.locator('#notices [role="alert"]')).toHaveCount(0)
+})
+
+for (const item of [
+  {
+    kind: 'image',
+    file: 'viewers/anim.gif',
+    type: 'image/gif',
+    ready: '[data-pe-frames]',
+    what: 'an animated GIF opens with its frame strip',
+  },
+  {
+    kind: 'ebook',
+    file: 'matrix.epub',
+    type: 'application/epub+zip',
+    ready: 'foliate-view',
+    what: 'an EPUB opens',
+  },
+  {
+    kind: 'video',
+    file: 'viewers/clip.mp4',
+    type: 'video/mp4',
+    ready: 'video',
+    what: 'a video opens',
+  },
+]) {
+  test(`${item.kind}: ${item.what} for the first time offline`, async ({
+    page,
+    context,
+    browserName,
+  }) => {
+    if (!(await prefetchedThenOffline(page, context, browserName, item.kind))) return
+    await dropFile(
+      page,
+      item.file.split('/').pop()!,
+      readFileSync(resolve(viewerSamples, item.file)),
+      item.type,
+    )
+    await expect(pageOf(page, item.kind).locator(item.ready).first()).toBeAttached({
+      timeout: 30_000,
+    })
+    await expect(page.locator('#notices [role="alert"]')).toHaveCount(0)
+  })
+}

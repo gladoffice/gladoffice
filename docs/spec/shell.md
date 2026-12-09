@@ -3244,7 +3244,8 @@ state (Recovery, above).
   granted and the strip never shows there. The same code runs in its webview; when it gets more
   than one window, the lock holds across them as in a browser.
 - **Loading.** The lock code and the strip are one lazy chunk, loaded with the session's first
-  file after the tab opens; no editor's first open and not the shell's initial JavaScript.
+  file after the tab opens; no editor's first open and not the shell's initial JavaScript. The
+  shell precaches it, so a file opened offline is locked too.
 
 Acceptance (`apps/web/tests/workspace-file-lock.test.ts`): `a tab takes the lock of its file
 and releases it when it closes`, `a tab whose file is locked elsewhere is read-only and its
@@ -3409,7 +3410,8 @@ note stays as written`, `a plain notice leaves after 7 s; one asked to stay wait
   (Design, Slides, Website and App, Video). No editor keeps a toast of its own. An editor
   frame mounts one host; SVG Vector runs in the shell page, so its tabs share one host there,
   outside the tabs' containers (a hidden tab hides what it holds). The host loads with the first toast
-  (`lazyToastHost`, `@gladoffice/ui/svelte/lazy-part`), so no editor's first open holds it; that
+  (`lazyToastHost`, `@gladoffice/ui/svelte/lazy-part`), so no editor's first open holds it, and
+  the shell precaches it, so a toast sent offline shows too; that
   toast waits for it and shows, also one sent before the editor mounted (a template's pictures
   that did not download are reported while it opens). It is a
   pill at the top centre, right under the top bar (`--shell-bar-height`, Header › Height; in
@@ -4081,7 +4083,8 @@ list)`); ArrowDown or ArrowUp on the trigger opens the list at the chosen row, t
   (first-open budgets): it draws the closed Select at once with the same markup, in the
   closed look of its own small sheet (`menu-select-closed.css`, which `menu-select.css`
   imports), and loads `Select` while the page is idle (the kind lists it in
-  `likelyAfterOpen`) or at the field's first focus, press or key; then `Select` takes its
+  `likelyAfterOpen`; the shell precaches it too, so a field works offline in every editor) or
+  at the field's first focus, press or key; then `Select` takes its
   place and the focus stays on it. Before that, a press, Enter, Space, an arrow or Alt+Down
   only asks for the list (the field takes the focus and shows it as expanded, so a popover
   leaves Escape to it); the list opens once `Select` is in if the field still has the focus;
@@ -4237,7 +4240,12 @@ select`, `check-native-controls › the base is the list at the real merge base 
 with itself`, `check-native-controls › a merge base without the list: this change brings it,
 so nothing can have grown`, `check-native-controls › on next itself the base is the parent
 commit`, `check-native-controls › without a list to compare with, the check fails rather than
-skip the rule`.
+skip the rule`. In the built app, every editor and viewer opens with none in its chrome, and
+  Save As's dialog holds none (E2E `ui-consistency.spec.ts`: `<tile>: no native select, date,
+time or colour field in its chrome`). Offline, the shared `Select` and the editors' toast are
+  in the shell's precache, and each kind's offline list holds its colour palette and the
+  dialogs and panels with a shared field that it loads on use (`kind-build-rules.ts`), so an
+  editor fetched once shows them offline.
 - **Menus** (dropdowns, context menus, popovers): radius 8, padding 4, 29 px rows
   (`7px 10px`, radius 5), `--shadow-menu`, 1 px `--border`, so the edge shows in dark too;
   hover is the neutral `--hover`, never a tint of the accent.

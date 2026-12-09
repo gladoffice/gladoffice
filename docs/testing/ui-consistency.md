@@ -39,6 +39,10 @@ Per kind:
   one kind at a time, the Report-Only Trusted Types reports of a library sink that
   docs/spec/architecture.md, Trusted Types, leaves until step 4: Univer in Sheets,
   foliate-js in E-book).
+- `<tile>: no native select, date, time or colour field in its chrome`: once open, the shell
+  page and the editor show no visible `<select>` and no date, time or colour `<input>` outside
+  document content (docs/spec/shell.md, Selects are our own; a file input stays native); the
+  Save As test checks its dialog the same way.
 - `<tile>: opens without a focus frame`: the focused element after opening shows no
   `:focus-visible` outline or shadow.
 - `<tile>: the File button is the kind colour at rest and on hover (<scheme>)`, light and
@@ -56,7 +60,8 @@ Per kind:
 - `<tile>: keyboard focus shows a ring in the kind colour`: File, focused from the keyboard,
   draws its ring in `--accent`, the kind colour.
 - `<tile>: Save As's primary button is the kind colour`: where Save As asks for a type, the
-  dialog's Save button is filled with the kind colour.
+  dialog's Save button is filled with the colour of the tab's tile (a video's, a website's,
+  not Design's), and the dialog holds no native select.
 - `<tile>: chrome text has 4.5:1 contrast (<scheme>)`: every visible, enabled button, link,
   menu item, tab, input and select in the editor's chrome has 4.5:1 or more (3:1 for large
   text: 24 px, or 18.66 px bold).

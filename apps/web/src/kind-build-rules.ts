@@ -134,8 +134,8 @@ export const artboardOnUse: AfterOpenRule[] = [
 // Design's website parts (`onUseAfterOpen`): the idle on-use fetch and the offline copy
 export const websiteOnUse: AfterOpenRule = {
   module:
-    /\/packages\/artboard\/src\/components\/(?:panels\/(?:StandardPagesBlock|GeneratedBadge|SiteAddMenu)|dialogs\/PostDetailsDialog)\.svelte$/,
-  why: "a website's Standard pages block, Auto-generated mark, add menu and Post details",
+    /\/packages\/artboard\/src\/components\/(?:panels\/(?:StandardPagesBlock|GeneratedBadge|SiteAddMenu)|dialogs\/(?:PostDetails|SiteSettings)Dialog)\.svelte$/,
+  why: "a website's Standard pages block, Auto-generated mark, add menu, Post details and Site settings with its Select",
 }
 
 /**
@@ -155,6 +155,60 @@ export const imageLikely: AfterOpenRule[] = [
   },
   colorWells,
   lazySelect("the Layers header's blend mode"),
+  {
+    module:
+      /\/packages\/image-editor\/src\/StartCard\.svelte$|\/packages\/ui\/src\/press-menu\.ts$/,
+    why: "a new picture's start card and the long press the editor fetches right after its first open (popups.ts), so both work offline",
+  },
+]
+
+/**
+ * the image editor's parts loaded on first use, kept in its offline copy (`onUseAfterOpen`;
+ * image-editor.md, animation on use): an animated picture's reading, its frame strip and its
+ * save, so one opened for the first time offline still plays, edits and saves
+ */
+export const imageOnUse: AfterOpenRule[] = [
+  {
+    module:
+      /\/packages\/image-editor\/src\/(?:formats\/(?:sniff|run)|animation\/(?:decode|frames|apng|webp-anim|encode|strip\.svelte))\.ts$|\/packages\/image-editor\/src\/animation\/FrameStrip\.svelte$/,
+    why: 'an animated picture: the format sniffer, the formats Worker that reads and writes a GIF (`formats/run`, which names it), the frame decoders, the frame strip and the animation encoder',
+  },
+  colorField,
+]
+
+/** the image editor's formats Worker's lazy parts: a GIF's frames in and out (`workerPartsOnUse`) */
+export const imageWorkerParts: AfterOpenRule[] = [
+  {
+    module:
+      /\/packages\/image-editor\/src\/(?:formats\/(?:gif-frames|gif)|animation\/gif-out|size\/fit-editor)\.ts$/,
+    why: "the formats Worker's GIF reader and writers and the fit of a decoded picture to the editor's size, so a GIF opens and saves offline",
+  },
+]
+
+/**
+ * the e-book viewer's reader (`likelyAfterOpen`; viewers.md, E-book): the opening, foliate's
+ * book parsers and paginator and the ZIP checks, so a book opens for the first time offline
+ */
+export const ebookLikely: AfterOpenRule[] = [
+  {
+    module:
+      /\/packages\/ebook\/src\/(?:open\.svelte|reader|unzlib)\.ts$|\/packages\/ebook\/src\/vendor\/foliate-js\/|\/packages\/zip-gate\/src\//,
+    why: "the book's opening and reader, foliate's parsers (EPUB, MOBI, FB2, comic books) and paginator, and the ZIP checks",
+  },
+]
+
+/** the video viewer's player and notices (viewers.md, Video): its opening, then on use */
+export const videoLikely: AfterOpenRule[] = [
+  {
+    module: /\/packages\/viewer-video\/src\/viewer\.svelte\.ts$/,
+    why: 'the player, which every video opens',
+  },
+]
+export const videoOnUse: AfterOpenRule[] = [
+  {
+    module: /\/packages\/viewer-video\/src\/(?:failure|media|reader)\.ts$/,
+    why: 'the notice of a picture or a file this browser cannot play, with the container reader it needs, and the reader view',
+  },
 ]
 
 /** the lazy parts that write an exported PDF (`likelyAfterOpen`) */

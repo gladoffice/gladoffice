@@ -162,10 +162,14 @@ it('Save As with one format that embeds fonts still shows the dialog; an unchang
   const tab = await mounted([glad])
   f.askSaveFormat.mockResolvedValueOnce(glad)
   expect(await workspace.saveTab(tab, true)).toBe(true)
-  expect(f.askSaveFormat).toHaveBeenCalledWith('Report.docx', [glad], glad, 'docs', {
-    state: expect.any(Function),
-    choose: expect.any(Function),
-  })
+  expect(f.askSaveFormat).toHaveBeenCalledWith(
+    'Report.docx',
+    [glad],
+    glad,
+    'docs',
+    { state: expect.any(Function), choose: expect.any(Function) },
+    'docs',
+  )
   expect(save.mock.calls[0]![0]).not.toHaveProperty('fonts')
 })
 
@@ -193,7 +197,14 @@ it('an AI save follows the stored setting without a dialog', async () => {
   const multi = await mounted([docx, md])
   f.askSaveFormat.mockResolvedValueOnce(md)
   await workspace.saveTab(multi, true, { agent: true })
-  expect(f.askSaveFormat).toHaveBeenCalledWith('Report.docx', [docx, md], docx, 'docs')
+  expect(f.askSaveFormat).toHaveBeenCalledWith(
+    'Report.docx',
+    [docx, md],
+    docx,
+    'docs',
+    undefined,
+    'docs',
+  )
 })
 
 it('a malformed font answer from an editor gives no list', async () => {

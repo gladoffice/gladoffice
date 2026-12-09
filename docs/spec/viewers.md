@@ -1192,7 +1192,14 @@ Word document` (`packages/office-convert/tests/`, skipped without the converter)
   (`@gladoffice/viewer-email/sanitize`, `@gladoffice/ui/content-frame`: for an HTML body only, and in
   the Notebook with its Markdown tools) and the Notebook's highlighter (with a parser for
   the notebook's language); the EPUB export Docs and Code & Text load on use (`@gladoffice/ebook/epub-write`,
-  `/html-epub`) is never in their first open.
+  `/html-epub`) is never in their first open;
+- what a viewer loads after its opening to show a file is in its offline list, so a file
+  opens for the first time offline once the viewer was fetched (`likelyAfterOpen` and
+  `onUseAfterOpen` in `apps/web/src/kind-build-rules.ts`): the e-book reader with foliate's
+  parsers and paginator and the ZIP checks; the video player, with its notice of a picture
+  the browser cannot show and the container reader it needs. The writers of Save As stay on
+  use (E2E `offline.spec.ts`: `ebook: an EPUB opens for the first time offline`,
+  `video: a video opens for the first time offline`).
 
 Measured on 2026-11-12 (Chromium build of `next` with the viewers' kind colours and the
 first-open fixes; a test build without the template pictures, which no viewer loads).

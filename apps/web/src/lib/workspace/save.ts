@@ -26,7 +26,7 @@ import {
 } from '../../save-intent'
 import { fileNameFor, firstSaveStem } from '../../doc-name'
 import { scheduleIdle, whenInputRests } from '../../idle'
-import { isViewer } from '../../file-kind'
+import { isViewer, tileKind } from '../../file-kind'
 import { messageForError } from '../error-message'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { notify } from '../notices.svelte'
@@ -445,9 +445,14 @@ export async function saveTab(
     const format = options.format
       ? tab.saveFormats?.find((entry) => entry.id === options.format)
       : viewer || needsSaveFormatChoice(saveAs, tab.saveFormats, options.agent)
-        ? await (fontsChoice
-            ? askSaveFormat(tab.title, tab.saveFormats!, preselected, tab.kind, fontsChoice)
-            : askSaveFormat(tab.title, tab.saveFormats!, preselected, tab.kind))
+        ? await askSaveFormat(
+            tab.title,
+            tab.saveFormats!,
+            preselected,
+            tab.kind,
+            fontsChoice,
+            tileKind(tab.kind, tab.docKind),
+          )
         : undefined
     // a save in a git folder is a version there, maybe with a note (git-folder.md); a plain
     // Save plans it now, any save commits where it went
@@ -525,7 +530,7 @@ export async function saveTab(
         onWrite: () => choosing(false),
       },
       options.signal,
-      tab.kind,
+      tileKind(tab.kind, tab.docKind),
     ).catch((error: unknown) => {
       if (!(error instanceof SavePersistenceError)) throw error
       unrecorded = error

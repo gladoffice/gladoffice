@@ -123,7 +123,14 @@ it('a cross-format Save As writes a copy and the tab stays on its own file', asy
   const tab = await mounted()
   f.askSaveFormat.mockResolvedValueOnce(formats[1])
   expect(await workspace.saveTab(tab, true)).toBe(true)
-  expect(f.askSaveFormat).toHaveBeenCalledWith('Report.docx', formats, formats[0], 'docs')
+  expect(f.askSaveFormat).toHaveBeenCalledWith(
+    'Report.docx',
+    formats,
+    formats[0],
+    'docs',
+    undefined,
+    'docs',
+  )
   expect(save).toHaveBeenCalledExactlyOnceWith({
     background: false,
     format: 'md',
@@ -388,6 +395,8 @@ for (const [label, file, own] of [
       file.name,
       audioFormats,
       audioFormats.find((format) => format.id === own),
+      'audio',
+      undefined,
       'audio',
     )
     // the flattened sound is a copy under its own id: the tab keeps its project
@@ -673,7 +682,14 @@ it('Save As preselects the format the editor’s title names', async () => {
   contexts[0]!.onTitle('Report.md')
   f.askSaveFormat.mockResolvedValueOnce(formats[1])
   expect(await workspace.saveTab(tab, true)).toBe(true)
-  expect(f.askSaveFormat).toHaveBeenCalledWith('Report.md', formats, formats[1], 'docs')
+  expect(f.askSaveFormat).toHaveBeenCalledWith(
+    'Report.md',
+    formats,
+    formats[1],
+    'docs',
+    undefined,
+    'docs',
+  )
   // the editor already writes that format: the tab stays mounted
   await Promise.resolve()
   expect(workspace.workspace.tabs).toContain(tab)
@@ -685,12 +701,26 @@ it('Save As starts its type list on the type a search entry asked for', async ()
   const tab = await mounted()
   f.askSaveFormat.mockResolvedValueOnce(formats[0])
   expect(await workspace.saveTab(tab, true, { preselect: 'md' })).toBe(true)
-  expect(f.askSaveFormat).toHaveBeenLastCalledWith('Report.docx', formats, formats[1], 'docs')
+  expect(f.askSaveFormat).toHaveBeenLastCalledWith(
+    'Report.docx',
+    formats,
+    formats[1],
+    'docs',
+    undefined,
+    'docs',
+  )
   // the dialog chose the file's own type: the tab stays on it, as for any Save As
   expect(workspace.workspace.tabs).toContain(tab)
   f.askSaveFormat.mockResolvedValueOnce(formats[0])
   expect(await workspace.saveTab(tab, true, { preselect: 'nope' })).toBe(true)
-  expect(f.askSaveFormat).toHaveBeenLastCalledWith('Report.docx', formats, formats[0], 'docs')
+  expect(f.askSaveFormat).toHaveBeenLastCalledWith(
+    'Report.docx',
+    formats,
+    formats[0],
+    'docs',
+    undefined,
+    'docs',
+  )
 })
 
 it('an in-page editor’s Save as type request opens Save As on that type', async () => {
@@ -699,7 +729,14 @@ it('an in-page editor’s Save as type request opens Save As on that type', asyn
   f.askSaveFormat.mockRejectedValueOnce(new DOMException('Save canceled', 'AbortError'))
   window.dispatchEvent(new CustomEvent('gladoffice-save-as-request', { detail: { format: 'md' } }))
   await vi.waitFor(() =>
-    expect(f.askSaveFormat).toHaveBeenCalledWith('Report.docx', formats, formats[1], 'docs'),
+    expect(f.askSaveFormat).toHaveBeenCalledWith(
+      'Report.docx',
+      formats,
+      formats[1],
+      'docs',
+      undefined,
+      'docs',
+    ),
   )
   expect(workspace.workspace.tabs).toContain(tab)
 })
