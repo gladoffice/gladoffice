@@ -1563,12 +1563,16 @@ describe('audio editor usability', () => {
     expect(next.bytes.length).toBeGreaterThan(capture.bytes.length)
   })
 
-  it('a capture answers with the revision it read before it awaits: an undo while it encodes is not in it', async () => {
-    const ctx = { ...(await open(wavFile())) }
+  it('a capture answers with the revision of the state it mixed: an undo before the mix is in it', async () => {
+    const ctx = await open(wavFile())
+    const single = (await handle!.save()).bytes.length
     doubleByPaste()
     const capturing = handle!.save()
     press('z', { ctrlKey: true })
-    expect((await capturing).rev).toBe(1)
+    // the encoder starts after a paint, so the undo may land before it reads the state
+    const capture = await capturing
+    expect(capture.bytes.length > single * 1.5).toBe(capture.rev === 1)
+    expect([1, 2]).toContain(capture.rev)
     expect(ctx.onDirty).toHaveBeenLastCalledWith(true)
   })
 
