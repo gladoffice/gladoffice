@@ -58,17 +58,22 @@ test('withDependents follows the dependency graph transitively', () => {
 })
 
 // The repository's own graph: gladdoc's round-trip test went red with a docx-engine change
-// on 2026-12-08 because the integration gate did not run it (docs/testing/ci.md).
+// because the integration gate did not run it (docs/testing/ci.md).
 test('a docx-engine change runs every workspace that depends on it, a leaf change only itself', () => {
   const repo = readWorkspaces()
   const suites = (path) =>
     planChecks({ changed: [path], workspaces: repo, e2eImports: {} })
-      .commands.filter((c) => c.endsWith(' test'))
-      .map((c) => c.split(' ')[3])
+      .commands.map((c) => /^bun run --filter (\S+) test$/.exec(c)?.[1])
+      .filter(Boolean)
   const engine = suites('packages/docx-engine/src/parse.ts')
+  // gladdoc declares docx-engine only in devDependencies
   assert.ok(engine.includes('@gladoffice/gladdoc'))
-  // apps/web reaches docx-engine only through other packages
-  assert.ok(!repo.find((w) => w.dir === 'apps/web').deps.includes('@gladoffice/docx-engine'))
+  // every workspace that depends on a direct dependent is selected too
+  const direct = new Set(
+    repo.filter((w) => w.deps.includes('@gladoffice/docx-engine')).map((w) => w.name),
+  )
+  for (const w of repo)
+    if (w.scripts.test && w.deps.some((d) => direct.has(d))) assert.ok(engine.includes(w.name))
   assert.ok(engine.includes('@gladoffice/web'))
   assert.deepEqual(suites('apps/extension/src/background.ts'), ['@gladoffice/extension'])
 })
