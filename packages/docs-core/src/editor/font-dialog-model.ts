@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import type { Selection, Transaction } from '@tiptap/pm/state'
-import { charScaleEm, wordKerns } from '@gladoffice/docs-core/line-metrics'
+import { charScaleEm, wordKerns } from '../line-metrics'
 export type SpacingMode = 'normal' | 'expanded' | 'condensed'
 export type PositionMode = 'normal' | 'raised' | 'lowered'
 

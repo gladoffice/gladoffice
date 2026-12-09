@@ -15,7 +15,7 @@ import {
   fontTabAttrs,
   selectionRanges,
   setTextStyleWithScale,
-} from '../src/renderer/font-dialog-model'
+} from '@gladoffice/docs-core/editor/font-dialog-model'
 import { blocksToPmDoc, inlineToRuns, runsToInline } from '@gladoffice/docs-core/editor/convert'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 

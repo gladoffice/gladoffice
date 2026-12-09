@@ -13,6 +13,7 @@ import {
 import type { FloatSpec } from '@gladoffice/docs-core/ai/floating-ops'
 import type { AiNotesAccess, NoteKind } from '@gladoffice/docs-core/ai/note-ops'
 import type { AiCommentsAccess } from '@gladoffice/docs-core/ai/tools'
+import type { HfTextStyle } from '@gladoffice/docs-core/editor/hf-text'
 import { readImageSource } from './image-source'
 import { imageSize } from './image-size'
 import {
@@ -420,12 +421,12 @@ export function headerFooterState(doc: OpenDocument): HeaderFooterState {
 /** The default variant is written to the trailing section's part, as the app does for single-section documents. */
 export function headerFooterAccess(doc: OpenDocument): {
   read(): HeaderFooterState
-  set(kind: 'header' | 'footer', view: HfView, text: string): string | null
+  set(kind: 'header' | 'footer', view: HfView, text: string, format?: HfTextStyle): string | null
 } {
   const { side } = doc
   return {
     read: () => headerFooterState(doc),
-    set: (kind, view, text) => {
+    set: (kind, view, text, format) => {
       if (view === 'first' && !side.titlePg) {
         side.titlePg = true
         side.titlePgDirty = true
@@ -435,7 +436,7 @@ export function headerFooterAccess(doc: OpenDocument): {
         side.evenOddHfDirty = true
       }
       const slot = slotOf(kind, view)
-      side.hf[slot] = doc.mods.hfText.applyHfText(side.hf[slot] ?? null, text)
+      side.hf[slot] = doc.mods.hfText.applyHfText(side.hf[slot] ?? null, text, format)
       side.hfDirty.add(slot)
       return null
     },

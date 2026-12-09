@@ -4,7 +4,7 @@
  * Plain-text view of a header/footer part, shared by the on-canvas editing
  * surface and the AI set_header_footer tool: paragraphs edit as lines, the
  * invisible PAGE / NUMPAGES field sentinels as visible {PAGE} / {NUMPAGES}
- * tokens. Layout-table rows (cells) and images stay out of the text flow and
+ * tokens, DATE / TIME fields as {DATE} / {TIME}. Layout-table rows (cells) and images stay out of the text flow and
  * keep their original content.
  */
 import {
@@ -31,14 +31,69 @@ export function hfParasOf(value: HeaderFooter, images?: HfImage[] | null): HfPar
   return [{ align: 'center', runs }]
 }
 
+/** Insert › Date & Time fields, as tokens; the result is the date when written (Word refreshes it) */
+const DATE_FIELDS = new Map([
+  ['{DATE}', 'DATE'],
+  ['{TIME}', 'TIME'],
+])
+const keywordOf = (run: Run) => run.instrField?.trim().split(/\s/)[0]?.toUpperCase()
+const tokenOf = (run: Run) =>
+  [...DATE_FIELDS].find(([, keyword]) => keyword === keywordOf(run))?.[0]
+const fieldResult = (instr: string) =>
+  instr === 'TIME'
+    ? new Date().toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })
+    : new Date().toLocaleDateString()
+
 /** editable text of the part: one line per text paragraph, field sentinels as tokens */
 export function hfEditText(value: HeaderFooter): string {
   return hfParasOf(value)
     .filter((p) => !p.cells)
-    .map((p) => p.runs.map((r) => r.text).join(''))
+    .map((p) => p.runs.map((r) => tokenOf(r) ?? r.text).join(''))
     .join('\n')
     .replaceAll(PAGE_MARK, PAGE_TOKEN)
     .replaceAll(TOTAL_PAGES_MARK, TOTAL_TOKEN)
+}
+
+/** set_header_footer's formatting: every text line's alignment, every written run's font */
+export interface HfTextStyle {
+  align?: 'left' | 'center' | 'right'
+  font?: {
+    bold?: boolean
+    italic?: boolean
+    underline?: boolean
+    fontSize?: number
+    fontFamily?: string
+    color?: string
+  }
+}
+
+function runStyle(font: HfTextStyle['font']): Partial<Run> {
+  if (!font) return {}
+  const { bold, italic, underline, fontSize, fontFamily, color } = font
+  return {
+    ...(bold !== undefined ? { bold } : {}),
+    ...(italic !== undefined ? { italic } : {}),
+    ...(underline !== undefined ? { underline } : {}),
+    ...(fontSize ? { sizeHalfPoints: Math.round(fontSize * 2) } : {}),
+    ...(fontFamily ? { font: fontFamily, fontAscii: fontFamily } : {}),
+    ...(color ? { color: color.replace('#', '').toUpperCase() } : {}),
+  }
+}
+
+/** a line's runs: the date and time tokens become fields (one the part had keeps its code and
+ *  result, so a `\@ "yyyy-MM-dd"` format survives), the rest one text run */
+function lineRuns(line: string, style: Partial<Run>, had: Map<string, Run>): Run[] {
+  return line
+    .split(/(\{DATE\}|\{TIME\})/)
+    .filter((part) => part !== '')
+    .map((part) => {
+      const keyword = DATE_FIELDS.get(part)
+      if (!keyword) return { ...style, text: part }
+      const old = had.get(keyword)
+      return old
+        ? { ...style, text: old.text, instrField: old.instrField }
+        : { ...style, text: fieldResult(keyword), instrField: keyword }
+    })
 }
 
 /**
@@ -46,7 +101,11 @@ export function hfEditText(value: HeaderFooter): string {
  * paragraph's format and first-run styling (extra lines reuse the last
  * template), cells rows are spliced back at their original positions.
  */
-export function applyHfText(value: HeaderFooter | null, text: string): HeaderFooter {
+export function applyHfText(
+  value: HeaderFooter | null,
+  text: string,
+  format: HfTextStyle = {},
+): HeaderFooter {
   const base = value ?? { text: '' }
   const paras = hfParasOf(base)
   const lines = text
@@ -57,10 +116,18 @@ export function applyHfText(value: HeaderFooter | null, text: string): HeaderFoo
   const textParas = paras.filter((p) => !p.cells)
   const templates: HfParagraph[] =
     textParas.length > 0 ? textParas : [{ align: 'center', runs: [] }]
+  const had = new Map<string, Run>()
+  for (const run of textParas.flatMap((p) => p.runs))
+    if (tokenOf(run)) had.set(keywordOf(run)!, run)
   const edited: HfParagraph[] = lines.map((line, i) => {
     const template = templates[Math.min(i, templates.length - 1)]
-    const style = template.runs[0] ?? {}
-    return { ...template, runs: line === '' ? [] : [{ ...style, text: line }] }
+    const { instrField: _, ...first } = template.runs[0] ?? { text: '' }
+    const style = { ...first, ...runStyle(format.font) }
+    return {
+      ...template,
+      ...(format.align ? { align: format.align } : {}),
+      runs: line === '' ? [] : lineRuns(line, style, had),
+    }
   })
   const nextParas: HfParagraph[] = []
   let ei = 0

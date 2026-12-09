@@ -474,20 +474,18 @@ export const AGENT_TOOLS: AgentToolDef[] = [
   {
     name: 'set_header_footer',
     description:
-      'Set the page header or footer text (the current contents are listed in the message context). Plain text; \\n separates lines; the tokens {PAGE} and {NUMPAGES} become live page-number fields; an empty string clears the text. ' +
-      'Per-line alignment/styling of the existing header/footer is preserved; images in it are untouched. view "first"/"even" writes the different-first-page / even-page variant (enabling that setting if needed).',
+      'Set the page header or footer text (listed in the message context). \\n separates lines; {PAGE}, {NUMPAGES}, {DATE} and {TIME} become fields; "" clears. ' +
+      'Lines keep their alignment and styling unless align/font are given; images are untouched. view "first"/"even" writes that variant (switching it on).',
     inputSchema: {
       type: 'object',
       properties: {
         kind: { type: 'string', enum: ['header', 'footer'] },
-        text: {
-          type: 'string',
-          description: 'new text; \\n between lines; may contain {PAGE} / {NUMPAGES}; "" clears',
-        },
-        view: {
-          type: 'string',
-          enum: ['default', 'first', 'even'],
-          description: 'which variant to write (default when omitted)',
+        text: { type: 'string' },
+        view: { type: 'string', enum: ['default', 'first', 'even'] },
+        align: { type: 'string', enum: ['left', 'center', 'right'] },
+        font: {
+          type: 'object',
+          description: 'bold, italic, underline, fontSize (pt), fontFamily, color "#RRGGBB"',
         },
       },
       required: ['kind', 'text'],

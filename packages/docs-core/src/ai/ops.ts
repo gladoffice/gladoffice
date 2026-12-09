@@ -279,7 +279,7 @@ export function canonicalDocOps(ops: unknown): unknown {
 // ---- op definitions ----
 
 const FONT_SIGNATURE_FIELDS =
-  'bold?, italic?, underline?, strike?, color?: "#RRGGBB"|null, highlight?, fontSize?: pt(1-1638)|null, fontFamily?: string|null, baseline?: "superscript"|"subscript"|"none"|null, link?: {url}|null'
+  'bold?, italic?, underline?, strike?, color?: "#RRGGBB"|null, highlight?, fontSize?: pt(1-1638)|null, fontFamily?: string|null, baseline?: "superscript"|"subscript"|"none"|null, link?: {url}|null, doubleStrike?, caps?: "all"|"small"|"none", hidden?, scale?: %, spacing?: pt (<0 condensed), position?: pt (<0 lowered), kerning?: pt 0-1638 (0 off)'
 
 register({
   name: 'setFont',

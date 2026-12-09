@@ -6413,6 +6413,8 @@ async function parseSettingsFlag(zip: JSZip, tag: string): Promise<boolean> {
 
 /** Modified by GladOffice: STYLEREF results Word evaluates per page (header/footer fields) */
 const STYLEREF_INSTR_RE = /^\s*STYLEREF\b/
+/** header/footer fields read as fields, not their text */
+const HF_FIELD_RE = /^\s*(?:STYLEREF|DATE|TIME)\b/
 
 /** header/footer part XML -> display content (PAGE fields shown as PAGE_MARK) */
 function hfContentFromXml(
@@ -6479,8 +6481,9 @@ function hfContentFromXml(
         .filter((run) => run.includes('<w:t'))
         .join('')
       // STYLEREF stays a field (an instrField run): the renderer evaluates it
-      // per page and an edited part writes it back (docs-layout-fields.md)
-      if (STYLEREF_INSTR_RE.test(instr)) {
+      // per page and an edited part writes it back (docs-layout-fields.md);
+      // DATE and TIME too, shown with their cached result (docs-shared-agent.md)
+      if (HF_FIELD_RE.test(instr)) {
         return emit(
           `<w:fldSimple w:instr="${instr.replace(/"/g, '&quot;')}">${resultRuns}</w:fldSimple>`,
         )
@@ -6498,7 +6501,7 @@ function hfContentFromXml(
         hasPageNumber = true
         return `<w:r>${rPr}<w:t>${PAGE_MARK}</w:t></w:r>`
       }
-      if (STYLEREF_INSTR_RE.test(instr)) return whole
+      if (HF_FIELD_RE.test(instr)) return whole
       return inner ?? whole
     },
   )

@@ -17,6 +17,7 @@ import type { AiStyleAccess } from './style-ops'
 import type { PendingNumberingPort } from '../editor/pending-numbering'
 import { loadMoreOps, needsMoreOps } from './more-op-catalog'
 import type { AiNotesAccess } from './note-ops'
+import type { HfTextStyle } from '../editor/hf-text'
 import type { ParaIdLookup } from './block-ids'
 import { DraftLanding, type AiDocWriter, type DocWriteResult } from './doc-writer'
 import {
@@ -51,7 +52,12 @@ export { sniffImageMime } from './tools/image-tools'
 export interface AiHeaderFooterAccess {
   read(): AiHfState
   /** returns an error message, or null on success */
-  set(kind: 'header' | 'footer', view: 'default' | 'first' | 'even', text: string): string | null
+  set(
+    kind: 'header' | 'footer',
+    view: 'default' | 'first' | 'even',
+    text: string,
+    format?: HfTextStyle,
+  ): string | null
 }
 
 /**

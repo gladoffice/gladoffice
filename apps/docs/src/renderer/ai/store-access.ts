@@ -274,7 +274,7 @@ function accesses(
           multiSection: file.sections.length > 1,
         }
       },
-      set(kind, view, text) {
+      set(kind, view, text, format) {
         const target = hfCommitTarget(hfState(), hfIndex(kind), kind, view)
         if (!target) return 'The header/footer section no longer exists.'
         if (view === 'first' && !file.titlePg) {
@@ -287,7 +287,7 @@ function accesses(
         }
         file.setSectionHfEdits({
           ...file.sectionHfEdits,
-          [target.key]: applyHfText(hfValue(kind, view), text),
+          [target.key]: applyHfText(hfValue(kind, view), text, format),
         })
         return null
       },

@@ -309,8 +309,9 @@ bytes written. Keywords are read case-insensitively (`eq` is EQ).
   user may add, edit or delete those, so they are not counted. Everything else is: MERGEFIELD,
   IF, DOCVARIABLE, DOCPROPERTY, formulas (`=…`), SEQ, form fields, fields nested in those, and
   any field with `w:fldLock` on (counted as locked, so a lock lost counts as a field lost). In
-  a header or footer only page numbers, counts and running heads are modeled (the header
-  reader keeps any other field as its text).
+  a header or footer only page numbers, counts, running heads and DATE / TIME are modeled
+  (the header reader keeps a date or time field with its result, any other field as its
+  text).
 - **Links.** A HYPERLINK field the reader folds into a link counts as its target; in the
   written part a `w:hyperlink` to the same target (`w:anchor="x"` for `"#x"`) counts for it,
   so a link field written as a link saves, and one written as plain text refuses.
@@ -355,7 +356,7 @@ place is Beta's strict writer (TODO.md).
 
 - `reads formulas, mail merge, captions, IF, form fields and locked fields, under any prefix`
 - `leaves out what the editor models, and the fields a table of contents holds`
-- `in a header or footer, reads every field but page numbers and running heads`
+- `in a header or footer, reads every field but page numbers, running heads and dates`
 - `a file without field markup is not read further`
 - `%s written as its text refuses` (a MERGEFIELD, a formula, a caption number, an IF, an IF
   holding a formula, a text form field, a locked DATE: the corpus's losses)
