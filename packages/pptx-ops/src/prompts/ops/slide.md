@@ -108,7 +108,7 @@ another layout has is refused). Its part path is in `created`. To change its
 shapes, use element ops with `target:{part}` in a later batch.
 
 ```json
-{ "op": "addLayout", "copy": "Title and Content", "name": "Quote" }
+{ "op": "addLayout", "copy": "Blank", "name": "Two pictures" }
 ```
 
 ### renameLayout

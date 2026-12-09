@@ -51,9 +51,12 @@ function newName(op: Op, ctx: OpContext, except?: string): string {
   return name.trim()
 }
 
+const NAMED = /(<p:cSld\b[^>]*?\sname=")[^"]*(")/
+
 function withName(xml: string, name: string): string {
-  const named = xml.replace(/(<p:cSld\b[^>]*?\sname=")[^"]*(")/, `$1${attr(name)}$2`)
-  return named !== xml ? named : xml.replace(/<p:cSld\b/, `<p:cSld name="${attr(name)}"`)
+  return NAMED.test(xml)
+    ? xml.replace(NAMED, `$1${attr(name)}$2`)
+    : xml.replace(/<p:cSld\b/, `<p:cSld name="${attr(name)}"`)
 }
 
 /** The master whose layouts include `layout`. */

@@ -45,6 +45,15 @@ describe('layout ops on a pptx', () => {
     const clash = runTxn(reopened, { ops: [{ op: 'renameLayout', layout: 0, name: 'agenda' }] })
     expect(clash.applied).toBe(false)
     expect(clash.failures?.[0]?.error).toMatch(/another layout is named "Agenda"/)
+    expect(
+      runTxn(reopened, { ops: [{ op: 'renameLayout', layout: path, name: 'Agenda' }] }).applied,
+    ).toBe(true)
+    expect(
+      reopened.archive
+        .readText(path)!
+        .match(/<p:cSld\b[^>]*>/)![0]
+        .match(/\sname=/g),
+    ).toHaveLength(1)
   })
 
   it("removeLayout refuses a layout slides are on and a master's last layout", async () => {

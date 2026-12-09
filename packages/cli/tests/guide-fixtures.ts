@@ -182,6 +182,8 @@ export const FIXTURES: Record<GuideDomain, (dir: string, cli: Cli) => Promise<Fi
           { op: 'setSlideSize', cx: 9144000, cy: 6858000 },
           { op: 'addSection', atSlideIndex: 0, name: 'Intro' },
           { op: 'addSection', atSlideIndex: 1, name: 'Body' },
+          // a second layout, no slide on it, for the layout examples
+          { op: 'addLayout', copy: 'Blank', name: 'Quote' },
         ]),
       ],
       dir,
@@ -550,6 +552,21 @@ export const FIXTURES: Record<GuideDomain, (dir: string, cli: Cli) => Promise<Fi
     const read = (
       await cli(['pdf', 'read', 'annotated.pdf', '--with', 'notes,decorations', '--json'], dir)
     ).json().detail
+    // an attached file for the save and remove examples
+    writeFileSync(join(dir, 'data.csv'), 'a,b\n1,2\n')
+    await ok(
+      cli,
+      [
+        'pdf',
+        'apply',
+        'doc.pdf',
+        '--out',
+        'attached.pdf',
+        '--ops',
+        ops(dir, [{ op: 'pdf_attachment_add', file: 'data.csv' }], 'attach.json'),
+      ],
+      dir,
+    )
     const named = (page: number) => read.notes.find((n: { page: number }) => n.page === page).name
     const annotated = Object.fromEntries(
       [
@@ -562,7 +579,12 @@ export const FIXTURES: Record<GuideDomain, (dir: string, cli: Cli) => Promise<Fi
     return {
       command: 'pdf',
       file: 'doc.pdf',
-      opFiles: { pdf_redactions_apply: 'marked.pdf', ...annotated },
+      opFiles: {
+        pdf_redactions_apply: 'marked.pdf',
+        pdf_attachment_save: 'attached.pdf',
+        pdf_attachment_remove: 'attached.pdf',
+        ...annotated,
+      },
       ids: { 'note-1': named(2), 'square-1': named(1), 'decoration-1': read.decorations[0].id },
     }
   },

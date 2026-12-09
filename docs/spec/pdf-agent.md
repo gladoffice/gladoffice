@@ -460,11 +460,13 @@ description?}` attaches any file (`file` is a path, where the app takes a Send a
 format?}` writes `<name>-page<P>-image<N>.jpg|png` (the engine's `extractImages`, as
   Extract images; at most 500 per op) beside the output, as extract does; a name from the
   PDF keeps only letters, digits, `_` and `-`, and an extension that is not 1 to 8 letters or
-  digits becomes `bin`. In the app, save and extract open the save dialog, as the panel and
+  digits becomes `bin`. Files are written as they are (no Office repair of an attached
+  `.docx`), and a name already written in the batch, in any case, gets `-2`, `-3`. In the app, save and extract open the save dialog, as the panel and
   the command do (`app/ai/attachment-tools.ts`, shared). Acceptance
   (`apps/pdf/tests/engine/attachments-images.test.ts`): `pdf_attachment_add save and remove
 round-trip a file`, `pdf_attachment_save keeps a hostile name inside the output folder`,
-  `pdf_images_extract writes the page images`.
+  `pdf_images_extract writes the page images`; (`packages/cli/tests/pdf-apply.test.ts`): `pdf
+apply writes attached files as they are, each under its own name`.
 - `pdf_pages_add_numbers` and `pdf_pages_add_watermark`, the command line's names before the
   in-app ones, are aliases of `pdf_page_numbers_add` and `pdf_watermark_add`, with
   `fontSizePt` for `size` and `marginPt` for `margin` (agent-editors.md, Op aliases).
