@@ -60,7 +60,7 @@ const CONTENT_SLIDE_SCHEMA = {
     role: {
       enum: [...PAGE_ROLES],
       description:
-        'the kind of page, of the document’s kind: slide (title, content, stats, closing…), website page (home, about, contact…) or app screen (onboarding, list, detail…); none for a design; leave it out to let GladOffice decide',
+        'of the document’s kind: slide (title, content, stats, closing…), website page (home, about, contact…) or app screen (onboarding, list, detail…); none for a design; leave it out to let GladOffice decide',
     },
     brand: { ...str, description: 'website or app: the name in the header' },
     nav: { type: 'array', items: str, description: 'website: navigation link labels' },
@@ -105,7 +105,7 @@ export const WRITE_CONTENT_INPUT = {
   type: 'object',
   properties: {
     pages: { type: 'array', items: CONTENT_SLIDE_SCHEMA, description: 'the pages, in order' },
-    template: { type: 'string', description: 'a template id from template_search' },
+    template: { type: 'string' },
     topic: { type: 'string', description: 'what it is about, to pick a template' },
   },
   required: ['pages'],
