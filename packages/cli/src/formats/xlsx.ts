@@ -47,6 +47,8 @@ export interface OpenedWorkbook {
     }[]
     freeze?: { frozenRows: number; frozenColumns: number } | null
     hidden?: boolean
+    /** a chart sheet: no cells */
+    chartSheet?: boolean
     tables?: { range: CellArea; name?: string }[]
     comments?: { row: number; column: number }[]
     pivotTables?: { path: string; outputRef: string }[]

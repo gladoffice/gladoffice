@@ -3,6 +3,7 @@
 /** One structural / layout / range-level op against the live workbook (op-executor.ts). */
 import { ICommandService } from '@univerjs/core'
 import { SplitDelimiterEnum } from '@univerjs/sheets'
+import { customFilters } from '@gladoffice/sheets-core/filter-conditions'
 import {
   nextSheetName,
   applyAiTableAdd,
@@ -400,7 +401,15 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
         )
       }
     }
-    applyFilterCriteria(target, op.column, op.values === null ? null : { values: op.values })
+    applyFilterCriteria(
+      target,
+      op.column,
+      op.conditions
+        ? { customs: customFilters(op.conditions) }
+        : op.values
+          ? { values: op.values }
+          : null,
+    )
   } else if (op.op === 'add_conditional_format') {
     applyAiConditionalFormat(sheetById(op.sheetId), op)
   } else if (op.op === 'clear_conditional_formats') {

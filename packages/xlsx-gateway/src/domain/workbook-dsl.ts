@@ -698,14 +698,41 @@ const clearFilterSchema = z.object({
   sheetId: z.string().min(1),
 })
 
-// Checkbox-style column criteria on an existing auto-filter: rows whose cell
-// text is in `values` stay visible. values: null clears the column's criteria.
-const setFilterCriteriaSchema = z.object({
-  op: z.literal('set_filter_criteria'),
-  sheetId: z.string().min(1),
-  column: columnLabelSchema,
-  values: z.array(z.string().max(32_767)).min(1).max(1000).nullable(),
-})
+// Column criteria on an existing auto-filter: rows whose cell text is in `values` stay
+// visible (values: null clears the column's criteria), or the rows that meet one or two
+// Advanced Filter `conditions` (docs/spec/sheets-agent.md, Filter by condition).
+const setFilterCriteriaSchema = z
+  .object({
+    op: z.literal('set_filter_criteria'),
+    sheetId: z.string().min(1),
+    column: columnLabelSchema,
+    values: z.array(z.string().max(32_767)).min(1).max(1000).nullable().optional(),
+    conditions: z
+      .object({
+        and: z.boolean().optional(),
+        filters: z
+          .array(
+            z.object({
+              operator: z.enum([
+                'equal',
+                'notEqual',
+                'greaterThan',
+                'greaterThanOrEqual',
+                'lessThan',
+                'lessThanOrEqual',
+              ]),
+              value: z.string().max(255),
+            }),
+          )
+          .min(1)
+          .max(2),
+      })
+      .optional(),
+  })
+  .refine(
+    (op) => (op.values === undefined) !== (op.conditions === undefined),
+    'Give either values or conditions.',
+  )
 
 const cfFormatSchema = z
   .object({
@@ -2860,7 +2887,11 @@ export function layoutOpLabel(op: LayoutOperation): string {
     case 'clear_filter':
       return 'Remove auto-filter'
     case 'set_filter_criteria':
-      return op.values === null
+      if (op.conditions)
+        return `Filter column ${op.column} by ${op.conditions.filters
+          .map((filter) => `${filter.operator} ${filter.value}`)
+          .join(op.conditions.and ? ' and ' : ' or ')}`
+      return !op.values
         ? `Clear filter criteria on column ${op.column}`
         : `Filter column ${op.column} to ${op.values.length} value${op.values.length === 1 ? '' : 's'}`
     case 'add_conditional_format':

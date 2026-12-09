@@ -7,6 +7,7 @@ import { ResponseTooLargeError, fetchRemoteImage, readBodyCapped } from '../remo
 import { columnLabel, type RangeBounds } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import type { ChartVisualState } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import { cfScaleRule } from '@gladoffice/sheets-core/cf-scale-rules'
+import { customFiltersMatch, type CustomFilters } from '@gladoffice/sheets-core/filter-conditions'
 import {
   matchableCellText,
   type WorkbookOperation,
@@ -26,7 +27,12 @@ import { officePicture } from './picture-convert'
 
 const MAX_IMAGE_BYTES = 20 * 1024 * 1024
 
-export type FilterDraft = { range: RangeBounds; columns: Map<number, string[]>; cleared: boolean }
+export type FilterColumn = { values: string[] } | { customs: CustomFilters }
+export type FilterDraft = {
+  range: RangeBounds
+  columns: Map<number, FilterColumn>
+  cleared: boolean
+}
 
 /** `Sheet!A1` for every cell whose value or formula differs between the snapshots */
 export function editedCells(
@@ -94,13 +100,18 @@ export function copyName(source: string, taken: Set<string>): string {
 /** Rows of the filter span whose text is not among a column's checked values; like Excel's re-filter, the span's earlier hidden state is recomputed. */
 export function filteredRows(draft: FilterDraft, sheet: WorksheetState | undefined): number[] {
   const out = new Set<number>()
-  for (const [colId, values] of draft.columns) {
-    const wanted = new Set(values.map((v) => matchableCellText(v)))
+  for (const [colId, criteria] of draft.columns) {
+    const wanted =
+      'values' in criteria ? new Set(criteria.values.map((v) => matchableCellText(v))) : null
     const column = draft.range.startColumn + colId
     for (let r = draft.range.startRow + 1; r <= draft.range.endRow; r++) {
       const cell = sheet?.cells[`${columnLabel(column)}${r + 1}`]
-      const text = matchableCellText((cell?.value ?? null) as string | number | boolean | null)
-      if (!wanted.has(text)) out.add(r)
+      const value = (cell?.value ?? null) as string | number | boolean | null
+      const kept =
+        'customs' in criteria
+          ? customFiltersMatch(criteria.customs, value)
+          : wanted!.has(matchableCellText(value))
+      if (!kept) out.add(r)
     }
   }
   return [...out].sort((a, b) => a - b)

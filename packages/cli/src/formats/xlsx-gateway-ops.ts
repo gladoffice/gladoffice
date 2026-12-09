@@ -10,6 +10,7 @@ import {
 import type { SheetOperation } from '@gladoffice/sheets-core/op-catalog'
 import { outlineLevelRuns } from '@gladoffice/sheets-core/outline-subtotal'
 import { dvRuleModel } from '@gladoffice/sheets-core/data-validation'
+import { customFilters } from '@gladoffice/sheets-core/filter-conditions'
 import {
   absRangeRef,
   seriesDataEdit,
@@ -382,8 +383,9 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
         if (colId < 0 || colId > draft.range.endColumn - draft.range.startColumn) {
           reject(i, op.op, `column ${op.column} is outside the filter range`)
         }
-        if (op.values === null) draft.columns.delete(colId)
-        else draft.columns.set(colId, [...op.values])
+        if (op.conditions) draft.columns.set(colId, { customs: customFilters(op.conditions) })
+        else if (op.values) draft.columns.set(colId, { values: [...op.values] })
+        else draft.columns.delete(colId)
         break
       }
       case 'addConditionalFormat': {
@@ -804,7 +806,7 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
         ? null
         : {
             range: draft.range,
-            columns: [...draft.columns].map(([colId, values]) => ({ colId, values })),
+            columns: [...draft.columns].map(([colId, criteria]) => ({ colId, ...criteria })),
           },
       hiddenRows,
       visibilityRange: draft.range,

@@ -14,7 +14,7 @@ import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { cellModelValues, sheetRecordsJson } from '@gladoffice/sheets-core/json-table'
 import { MAX_CSV_EXPORT_CHARS } from '../shared/ipc-channels'
 import type { WorkbookExportCsvRequest } from '../shared/desktop-api'
-import { escapeMarkup } from '@gladoffice/platform/escape'
+import { workbookHtmlPage } from '@gladoffice/sheets-core/workbook-html'
 
 type ExportContext = Pick<CsvExportContext, 'univerRef' | 'lazyWorkbookRef'>
 
@@ -55,18 +55,9 @@ export function workbookHtml(
   const sections = sheets.map(({ name, worksheet }) => {
     const { html } = buildSheetPrintPayload(worksheet, HTML_SETUP, `${title}.html`, name)
     css ||= /<style>([\s\S]*?)<\/style>/.exec(html)?.[1] ?? ''
-    const body = /<body>([\s\S]*)<\/body>/.exec(html)?.[1] ?? ''
-    return `<section><h2>${escapeMarkup(name)}</h2>${body}</section>`
+    return { name, body: /<body>([\s\S]*)<\/body>/.exec(html)?.[1] ?? '' }
   })
-  return (
-    `<!doctype html><html lang="${htmlLang(getLang())}"><head><meta charset="utf-8">` +
-    `<meta name="viewport" content="width=device-width, initial-scale=1">` +
-    `<title>${escapeMarkup(title)}</title><style>${css}\n` +
-    `body { margin: 16px; }\nsection { overflow-x: auto; }\n` +
-    `h2 { font-size: 14pt; font-weight: 600; margin: 24px 0 8px; }\n</style></head><body>` +
-    sections.join('') +
-    `</body></html>\n`
-  )
+  return workbookHtmlPage({ title, lang: htmlLang(getLang()), css, sections })
 }
 
 /** The workbook's name without its extension. */
