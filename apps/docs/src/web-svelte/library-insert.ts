@@ -20,6 +20,7 @@ import {
 } from '@gladoffice/docs-core/editor/image-actions'
 import type { SvgRasterizer } from '@gladoffice/docs-core/editor/svg-picture'
 import { t } from '@gladoffice/docs-core/i18n/locale'
+import { insertHfPicture } from '@gladoffice/docs-core/editor/hf-editor'
 
 /**
  * The mount's `insertLibraryItem`: into the editor `current` gives (none once the tab is
@@ -90,6 +91,10 @@ export async function prepareLibraryItem(
     const { state } = editor
     const pos = state.doc === at.doc ? at.selection.from : state.doc.content.size
     editor.view.dispatch(caretAt(state.tr, pos))
+    // an open header or footer strip has no picture blocks: the picture goes in at its
+    // caret, an SVG as its PNG form (docs-shared-agent.md, Pictures)
+    if (!state.schema.nodes.docProtected)
+      return insertHfPicture(editor, picture.genImage as Parameters<typeof insertHfPicture>[1])
     placePicture(editor, picture)
     return true
   }

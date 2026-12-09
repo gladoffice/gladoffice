@@ -637,10 +637,17 @@ the same code.
 - **Pictures** (2026-12-09, third step). `set_header_footer` takes `image` (an http(s) or
   data: URL in the app; also a local path in `docs apply`): the picture is added as its
   own line at the end of the strip (`align` places it), scaled to at most 48 pt high
-  with its aspect kept, and the call's `text` (if any) is written first. In the app,
-  Insert › Picture while a header or footer is open, and the Header & Footer tab's
-  Picture button, add the picked picture the same way. A picture line stays out of the
-  text: editing the text keeps it. The save lands the picture's media once and gives
+  with its aspect kept, and the call's `text` (if any) is written first. A picture line
+  stays out of the tool's text: a later `text` keeps it. In the app, while a header or
+  footer is open, Insert › Picture (Upload image, Image library, SVG library) and the
+  Header & Footer tab's Image button put the picture at the strip's caret, inline in
+  its line as Word does, with the same 48 pt cap; an SVG goes in as its PNG form. In
+  the open strip a picture is an inline atom like a field: click selects it, Delete or
+  Backspace removes it, and the strip's Undo brings it back. The strip preview draws an
+  added picture inline in its own line, in paragraph order. A picture that came with
+  the file stays a part picture (drawn above the text, kept as it is; not removable in
+  the strip yet: that needs the parser to give such paragraphs to the strip model).
+  The save lands the picture's media once and gives
   the header or footer part its own image relationship in its own rels file
   (`patch.ts`, `embedHfPictures`); a new part declares the drawing namespaces.
   The section model (`hf-sections.ts`) moved from the app to docs-core, and both hosts
@@ -664,7 +671,14 @@ Acceptance (`packages/docs-core/tests/hf-font-parity.test.ts`):
 and in `packages/docx-engine/tests/hf-unlink-copy.test.ts`,
 `a section unlinked from a header with a logo gets a copy with the picture's relationship`,
 and in `packages/docx-engine/tests/hf-new-picture.test.ts`,
-`a new picture in a header gets its own relationship that resolves after a round trip`).
+`a new picture in a header gets its own relationship that resolves after a round trip`;
+in `apps/docs/tests/hf-editor.test.ts`,
+`a picture goes in at the strip's caret, capped at 48 pt, and deleting it removes it`
+and `the strip preview draws an added picture inline in its own line`;
+in `apps/docs/tests/svg-picture.test.ts`,
+`an open header strip takes a library picture, an SVG as its PNG form`;
+and in `e2e/web/docs-header-footer.spec.ts`,
+`inserts a picture into the open header, edits its text, undoes and keeps it after a reopen`).
 
 ## Acceptance tests
 

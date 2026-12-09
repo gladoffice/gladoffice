@@ -44,6 +44,17 @@ const fieldResult = (instr: string) =>
     ? new Date().toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })
     : new Date().toLocaleDateString()
 
+const MAX_PICTURE_HEIGHT_PX = 64 // 48 pt: a header logo, not a page-sized picture
+
+/** a new header or footer picture's size: at most 48 pt high, its aspect kept */
+export function hfPictureSize(widthPx: number, heightPx: number) {
+  const scale = Math.min(1, MAX_PICTURE_HEIGHT_PX / Math.max(1, heightPx))
+  return {
+    widthPx: Math.max(1, Math.round(widthPx * scale)),
+    heightPx: Math.max(1, Math.round(heightPx * scale)),
+  }
+}
+
 /** a layout-table row or an added picture line: kept as it is, outside the text lines */
 export const hfKeptPara = (p: HfParagraph): boolean =>
   !!p.cells || p.runs.some((r) => r.image?.newImage)

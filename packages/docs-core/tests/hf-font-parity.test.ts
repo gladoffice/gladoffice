@@ -182,7 +182,8 @@ it("set_header_footer adds a picture line that text edits keep, and the first-pa
   expect(line.align).toBe('right')
   // at most 48 pt (64 px) high, aspect kept
   expect(line.runs[0]!.image!.newImage).toMatchObject({ widthPx: 128, heightPx: 64 })
-  expect(footer().images).toMatchObject([{ widthPx: 128, heightPx: 64, align: 'right' }])
+  // the line carries it (drawn inline there), not the part's picture list
+  expect(footer().images ?? []).toEqual([])
   setHf(store, { ...req, text: 'Acme Ltd' })
   expect(hfEditText(footer().value!)).toBe('Acme Ltd')
   expect(footer().value!.paras!.at(-1)!.runs[0]!.image).toBeDefined()

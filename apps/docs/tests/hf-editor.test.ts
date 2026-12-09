@@ -16,9 +16,12 @@ import {
   hfValueFromDoc,
   insertHfField,
   insertHfInstrField,
+  insertHfPicture,
   mountHfEditor,
   type HfEditorHandle,
 } from '@gladoffice/docs-core/editor/hf-editor'
+import { makeGapHfEl } from '@gladoffice/docs-core/editor/hf-dom'
+import { withPicture } from '@gladoffice/docs-core/ai/hf-access'
 import type { PmNode } from '@gladoffice/docs-core/editor/convert'
 
 const handles: HfEditorHandle[] = []
@@ -219,6 +222,50 @@ describe('mountHfEditor', () => {
     expect(runs.map((r) => r.text).join('')).toBe(`${PAGE_MARK} / ${TOTAL_PAGES_MARK}2026-09-23`)
     expect(runs.at(-1)).toMatchObject({ text: '2026-09-23', instrField: 'DATE' })
     expect(commits[0].pageNumber).toBe(true)
+  })
+})
+
+describe('pictures in the strip (docs-shared-agent.md, Pictures)', () => {
+  const PNG = { base64: 'iVBORw0KGgo=', mime: 'image/png' as const, widthPx: 200, heightPx: 100 }
+  const pictureAt = (editor: Editor) => {
+    let at = -1
+    editor.state.doc.descendants((node, pos) => {
+      if (node.type.name === 'docInlineImage') at = pos
+    })
+    return at
+  }
+
+  it("a picture goes in at the strip's caret, capped at 48 pt, and deleting it removes it", () => {
+    const { handle, editor } = mount({ text: 'Acme', paras: [{ runs: [{ text: 'Acme' }] }] })
+    editor.commands.setTextSelection(editor.state.doc.content.size - 1)
+    expect(insertHfPicture(editor, PNG)).toBe(true)
+    const runs = handle.changed()!.paras![0]!.runs
+    expect(runs[0]).toMatchObject({ text: 'Acme' })
+    expect(runs[1]!.image?.newImage).toMatchObject({ widthPx: 128, heightPx: 64 })
+    // its own Undo step: undoing the typing after it keeps it
+    editor.commands.insertContent(' Ltd')
+    editor.commands.undo()
+    expect(editor.state.doc.textContent).toBe('Acme')
+    expect(pictureAt(editor)).toBeGreaterThan(0)
+    // a picture line (here the agent's) is selectable and deletable, and Undo brings it back
+    const added = mount(withPicture({ text: 'Acme' }, PNG, 'right'))
+    added.editor.commands.setNodeSelection(pictureAt(added.editor))
+    added.editor.commands.deleteSelection()
+    const left = added.handle.changed()!.paras!
+    expect(left.some((p) => p.runs.some((r) => r.image))).toBe(false)
+    added.editor.commands.undo()
+    expect(pictureAt(added.editor)).toBeGreaterThan(0)
+  })
+
+  it('the strip preview draws an added picture inline in its own line', () => {
+    const value = withPicture({ text: 'Acme', paras: [{ runs: [{ text: 'Acme' }] }] }, PNG, 'right')
+    const el = makeGapHfEl({ kind: 'header', value, pageNo: 1, pageTotal: 1 })
+    const lines = el.querySelectorAll<HTMLElement>('.page-hf-para')
+    expect(lines).toHaveLength(2)
+    expect(lines[0]!.textContent).toBe('Acme')
+    expect(lines[1]!.querySelector('img')).not.toBeNull()
+    expect(lines[1]!.style.textAlign).toBe('right')
+    expect(el.querySelector('.page-hf-images')).toBeNull()
   })
 })
 

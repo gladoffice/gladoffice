@@ -11,7 +11,13 @@ import {
   type HfSectionState,
   type HfView,
 } from '../editor/hf-sections'
-import { applyHfText, hfEditText, hfParasOf, type HfTextStyle } from '../editor/hf-text'
+import {
+  applyHfText,
+  hfEditText,
+  hfParasOf,
+  hfPictureSize,
+  type HfTextStyle,
+} from '../editor/hf-text'
 import type { AiHfState } from './protocol'
 
 export interface HfRequest {
@@ -120,17 +126,13 @@ export function setHf(store: HfStore, req: HfRequest): string | null {
   return null
 }
 
-const MAX_PICTURE_HEIGHT_PX = 64 // 48 pt: a header logo, not a page-sized picture
-
 /** the picture as its own line at the end of the strip (hf-text.ts keeps it out of the text) */
 export function withPicture(
   value: HeaderFooter,
   picture: HfPicture,
   align: HfParagraph['align'] = 'center',
 ): HeaderFooter {
-  const scale = Math.min(1, MAX_PICTURE_HEIGHT_PX / Math.max(1, picture.heightPx))
-  const widthPx = Math.max(1, Math.round(picture.widthPx * scale))
-  const heightPx = Math.max(1, Math.round(picture.heightPx * scale))
+  const { widthPx, heightPx } = hfPictureSize(picture.widthPx, picture.heightPx)
   const newImage = { ...picture, widthPx, heightPx }
   const dataUrl = `data:${picture.mime};base64,${picture.base64}`
   const run = { text: '', image: { dataUrl, widthPx, heightPx, xml: '', newImage } }

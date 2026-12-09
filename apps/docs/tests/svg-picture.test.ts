@@ -17,6 +17,7 @@ import {
   replacedPictureAttrs,
 } from '@gladoffice/docs-core/editor/image-actions'
 import { svgDataUrl, svgStill, svgTextOf } from '@gladoffice/docs-core/editor/svg-picture'
+import { mountHfEditor } from '@gladoffice/docs-core/editor/hf-editor'
 import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
 import { contextMenuItems } from '../src/renderer/context-menu-model'
 import { openLinkedSvgPicture } from '../src/web-svelte/linked-picture'
@@ -282,6 +283,25 @@ it('the place is taken when the item arrives, before its code loads: text select
   expect(editor.state.doc.textContent).toContain('Body')
   // at the arrival caret (the start of the text), never at the document's end
   expect(pictureAt(editor)!.pos).toBeLessThan(editor.state.doc.content.size - 'Body'.length)
+})
+
+it('an open header strip takes a library picture, an SVG as its PNG form', async () => {
+  const host = document.createElement('div')
+  document.body.append(host)
+  const strip = mountHfEditor(host, {
+    value: { text: 'Acme', paras: [{ runs: [{ text: 'Acme' }] }] },
+    pageNo: '1',
+    pageTotal: '1',
+    spellcheck: false,
+    onCommit: () => {},
+    onExit: () => host.remove(),
+  })
+  const item = { library: 'svg-assets', file: iconFile } as const
+  expect(await insertLibraryItem(strip.editor, item, () => true, { rasterize })).toBe(true)
+  const run = strip.changed()!.paras![0]!.runs.at(-1)!
+  // the icon is 40 x 20: under the strip's 48 pt cap it keeps its size
+  expect(run.image?.newImage).toMatchObject({ mime: 'image/png', base64: PNG, heightPx: 20 })
+  strip.exit()
 })
 
 it('nothing changes before the picture is ready: a failed rasterising leaves the document as it was', async () => {
