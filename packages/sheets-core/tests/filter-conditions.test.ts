@@ -66,6 +66,11 @@ describe('filter conditions (docs/spec/sheets-agent.md, Filter by condition)', (
       false,
       true,
     ])
+    const truth = customFilters({ filters: [{ operator: 'equal', value: 'TRUE' }] })
+    expect([true, false].map((cell) => customFiltersMatch(truth, cell))).toEqual([true, false])
+    // "1e2" is not a number to the editor's filter, so no row meets the comparison
+    const exponent = customFilters({ filters: [{ operator: 'greaterThan', value: '1e2' }] })
+    expect(customFiltersMatch(exponent, 150)).toBe(false)
     const textBound = customFilters({ filters: [{ operator: 'lessThan', value: 'm' }] })
     expect(customFiltersMatch(textBound, 1)).toBe(false)
   })

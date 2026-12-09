@@ -32,7 +32,7 @@ export const VALUES_TABLE_CSS =
 
 /** A sheet's displayed text as a plain table, short rows padded to the widest. */
 export function valuesTable(rows: readonly (readonly string[])[]): string {
-  const width = Math.max(0, ...rows.map((row) => row.length))
+  const width = rows.reduce((widest, row) => Math.max(widest, row.length), 0)
   const body = rows
     .map(
       (row) =>

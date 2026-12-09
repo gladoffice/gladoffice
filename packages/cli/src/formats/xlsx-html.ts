@@ -19,7 +19,7 @@ export async function workbookToHtml(
   title: string,
 ): Promise<{ html: string; sheets: number; warnings: Warning[] }> {
   const names = await withOpenWorkbook(path, async (_client, wb) =>
-    wb.sheets.filter((sheet) => !sheet.hidden).map((sheet) => sheet.name),
+    wb.sheets.filter((sheet) => !sheet.hidden && !sheet.chartSheet).map((sheet) => sheet.name),
   )
   const sections: { name: string; body: string }[] = []
   const warnings = new Map<string, Warning>()
@@ -27,7 +27,9 @@ export async function workbookToHtml(
   for (const name of names) {
     const { csv, warnings: sheetWarnings } = await sheetToCsv(path, { sheet: name })
     for (const warning of sheetWarnings ?? []) warnings.set(warning.code, warning)
-    const body = valuesTable(csv === '' ? [] : parseCsv(csv, ','))
+    // the leading empty line keeps a first cell that reads "sep=;" from being taken for
+    // Excel's delimiter declaration, which parseCsv strips
+    const body = valuesTable(parseCsv('\n' + csv, ',').slice(1))
     chars += body.length
     if (chars > MAX_HTML_CHARS)
       throw new CliError(EXIT.conversion, 'workbook is too large to export as HTML', {

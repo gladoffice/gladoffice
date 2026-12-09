@@ -34,8 +34,17 @@ function conditionMatches(
   { operator, val }: CustomFilters['filters'][number],
   value: CellValue,
 ): boolean {
-  const numeric = val.trim() !== '' && Number.isFinite(Number(val))
-  const text = typeof value === 'string' ? value : typeof value === 'number' ? String(value) : null
+  // Univer reads an operand as a number only in this plain form ("1e2" is text) and a
+  // boolean cell as the text TRUE or FALSE
+  const numeric = /^-?\d+(\.\d+)?$/.test(val)
+  const text =
+    typeof value === 'boolean'
+      ? value
+        ? 'TRUE'
+        : 'FALSE'
+      : typeof value === 'string' || typeof value === 'number'
+        ? String(value)
+        : null
   if (operator === 'equal') return text === null ? val === '' : wildcard(val).test(text)
   if (operator === 'notEqual') {
     if (numeric) return typeof value !== 'number' || value !== Number(val)

@@ -1131,6 +1131,33 @@ describe('conversion matrix (gladoffice convert)', () => {
     60_000,
   )
 
+  it('xlsx→html leaves chart sheets out and keeps a first cell that reads sep=', async () => {
+    const chartOut = join(dir, 'chartsheet-out.html')
+    const charted = await run(
+      [
+        'convert',
+        repo('fixtures/sheets/21-charts-combo-chartsheet.xlsx'),
+        '--to',
+        'html',
+        '--out',
+        chartOut,
+        '--json',
+      ],
+      { cwd: dir },
+    )
+    expect(charted.code, charted.stdout).toBe(0)
+    expect(text(chartOut)).not.toContain('<h2>Chart sheet</h2>')
+    expect(text(chartOut).match(/<table>/g)).toHaveLength(charted.json().detail.sheets)
+
+    const table = join(dir, 'sep.json')
+    writeFileSync(table, JSON.stringify([['sep=;'], ['Widget']]))
+    const book = join(dir, 'sep.xlsx')
+    expect((await run(['create', '--type', 'xlsx', '--from', table, '--out', book])).code).toBe(0)
+    const out = join(dir, 'sep.html')
+    expect((await run(['convert', book, '--to', 'html', '--out', out], { cwd: dir })).code).toBe(0)
+    expect(text(out)).toContain('<tr><td>sep=;</td></tr><tr><td>Widget</td></tr>')
+  }, 60_000)
+
   it('a refused route names the command that makes it', async () => {
     const refused = async (source: string, to: string) => {
       const r = await run(['convert', source, '--to', to, '--json'], { cwd: dir })
