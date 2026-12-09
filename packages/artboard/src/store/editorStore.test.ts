@@ -216,6 +216,16 @@ describe('no-op commands', () => {
     expect(store().past.length).toBe(steps + 1)
     expect(store().dirty).toBe(true)
   })
+
+  it('a mutation that returns a value still changes the document in one undo step', () => {
+    const steps = store().past.length
+    let name = ''
+    store().mapDocument((doc) => (name = doc.pages[0]!.id))
+    store().mapDocument((doc) => (doc.pages[0]!.name = 'Renamed'))
+    expect(name).toBe(store().doc.pages[0]!.id)
+    expect(store().doc.pages[0]!.name).toBe('Renamed')
+    expect(store().past.length).toBe(steps + 1)
+  })
 })
 
 describe('elements & history', () => {
