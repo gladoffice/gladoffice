@@ -228,8 +228,10 @@ it("editor-preload.json keeps a PSD's and a TIFF's readers and the viewers' Save
     ['cad', 'packages/viewer-cad/src/pdf.ts'],
     ['hex', 'packages/viewer-hex/src/reader.ts'],
   ] as const) {
-    expect(matches(kindBuild[kind].onUseAfterOpen, `/repo/${id}`), id).toBe(true)
-    expect(matches(kindBuild[kind].likelyAfterOpen, `/repo/${id}`), id).toBe(false)
+    const entry = kindBuild[kind]
+    expect(matches(entry.onUseAfterOpen, `/repo/${id}`), id).toBe(true)
+    const likely = 'likelyAfterOpen' in entry ? entry.likelyAfterOpen : []
+    expect(matches(likely, `/repo/${id}`), id).toBe(false)
   }
   expect(
     matches(kindBuild.archive.onUseAfterOpen, '/repo/packages/viewer-archive/src/locales/de.ts'),
