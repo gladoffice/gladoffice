@@ -444,10 +444,10 @@ it('an adopt left for an edit made while it was written: the written form has it
   expect(workspace.workspace.tabs).toContain(tab)
   expect(tab.dirty).toBe(true)
   // Recent keeps the source under its id and lists the written folder under its own
-  expect(f.files.save.mock.calls[0]![0].id).not.toBe('report')
+  const call = (at: number) => f.files.save.mock.calls.at(at) as [OfficeFile, { saveAs: boolean }]
+  expect(call(0)[0].id).not.toBe('report')
   expect(await workspace.saveTab(tab)).toBe(true)
-  const [again, options] = f.files.save.mock.calls.at(-1)!
-  expect([again.id, options.saveAs]).toEqual(['report', false])
+  expect([call(-1)[0].id, call(-1)[1].saveAs]).toEqual(['report', false])
 })
 
 it('a recovery copy does not stop a new picture adopting its first file in another format', async () => {

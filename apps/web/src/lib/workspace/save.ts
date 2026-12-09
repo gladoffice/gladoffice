@@ -312,12 +312,18 @@ function replacedCopy(tab: Tab): Promise<OfficeFile | undefined> | undefined {
  * Keep the saved file as a version, after the save: it never waits for this. A browser with
  * no local storage at all is told so by recovery already, so only another failure is shown.
  */
-function keepVersion(tab: Tab, saved: OfficeFile, replaced?: Promise<OfficeFile | undefined>) {
+function keepVersion(
+  tab: Tab,
+  saved: OfficeFile,
+  replaced?: Promise<OfficeFile | undefined>,
+  from?: string,
+) {
   void import('../../versions/store')
-    .then(({ versionStore }) => versionStore().record(saved, replaced))
+    .then(({ versionStore }) => versionStore().record(saved, replaced, from))
     .then(() => {
       tab.versionKept = saved.id
-      if (tab.firstReplaced?.fileId === saved.id) tab.firstReplaced = undefined
+      const read = tab.firstReplaced?.fileId
+      if (read === saved.id || (read && read === from)) tab.firstReplaced = undefined
     })
     .catch((error: unknown) => {
       if (error instanceof PlatformError && error.code === 'storage-unavailable') return
@@ -576,9 +582,11 @@ export async function saveTab(
       void refreshRecent()
       return true
     }
-    // an unrecorded destination keeps the id whose stored handle still names the source, so
-    // after a reload a plain Save would write the source: the next Save asks where again
+    // an unrecorded destination's id has no stored handle naming it (the source's, or none),
+    // so after a reload a plain Save could not write it: the next Save asks where again
     tab.saveAsFirst = !!unrecorded && asksWhere
+    // the versions of the file the tab leaves follow it to the file it reopens on
+    const from = reopens ? tab.file?.id : undefined
     tab.seed = undefined
     // the editor's own project is the tab's file now: a linked tab's next Save writes it, never
     // the project's ZIP into the host as the linked part (shell.md, Linked tabs)
@@ -610,7 +618,7 @@ export async function saveTab(
         ...(message !== undefined ? { message } : {}),
         ...(note ? { note } : {}),
       })
-    } else keepVersion(tab, saved, replaced)
+    } else keepVersion(tab, saved, replaced, from)
     scheduleSession()
     void refreshRecent()
     return true

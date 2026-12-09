@@ -3028,8 +3028,10 @@ workbook`. **A lossy Save As writes a copy** (owner decision, 2026-11-13): one r
   own yet is reopened on the file a save in another format wrote, in the same place
   (docs/spec/docs-format-entry.md); an edit made while it was written keeps the tab as it was,
   unsaved, instead. The file a tab reopens on (another format, or a package's other form) is
-  written under its own new id, as a copy is: the source keeps its Recent entry and its
-  versions, the written file gets its own and starts its own history, and a tab left on its
+  written under its own new id, as a copy is: the source keeps its Recent entry and the
+  written file gets its own; when the tab reopens on it, the source's versions move to it, so
+  the history follows the document (`a file the tab reopens on under a new id takes over its
+source’s versions`, `apps/web/tests/version-store.test.ts`), and a tab left on its
   source by such an edit saves the source in place (`an adopt left for an edit made while it
 was written: the written form has its own id, and the next Save writes the source in
 place`, `apps/web/tests/save-state.test.ts`). The reopened tab edits the file its editor just
