@@ -562,7 +562,7 @@ test('Home descriptions use the full card content width below the title row', as
     await page.setViewportSize({ width, height: 844 })
     for (const slot of await page.locator('.create-slot').all()) {
       const card = slot.locator('.create-card')
-      const description = (await card.locator('.card-description').boundingBox())!
+      const description = (await slot.locator('.card-description').boundingBox())!
       const heading = (await card.locator('.card-heading').boundingBox())!
       const bounds = (await card.boundingBox())!
       const padding = await card.evaluate((element) =>

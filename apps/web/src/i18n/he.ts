@@ -748,7 +748,7 @@ export default {
   settingsAskNote: 'לבקש הערה בזמן השמירה',
   gitFolderDisable: 'הפסקת שמירת ההיסטוריה',
   gitRestoreConfirm: 'להחליף את {name} בכונן בגרסה מ־{time}? היא תירשם כגרסה הבאה.',
-  createCardName: '{name}, {description}: {action}',
+  createCardName: '{name}: {action}',
   fontEmbedToggle: 'הטבעת גופנים',
   fontEmbedList: 'גופנים להטבעה',
   fontEmbedReading: 'קריאת גופנים…',

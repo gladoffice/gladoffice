@@ -758,7 +758,7 @@ export default {
   gitFolderDisable: 'หยุดเก็บประวัติ',
   gitRestoreConfirm:
     'แทนที่ {name} บนดิสก์ด้วยเวอร์ชันเมื่อ {time} หรือไม่ เวอร์ชันนี้จะเป็นเวอร์ชันถัดไป',
-  createCardName: '{name}, {description}: {action}',
+  createCardName: '{name}: {action}',
   fontEmbedToggle: 'ฝังฟอนต์',
   fontEmbedList: 'ฟอนต์ที่จะฝัง',
   fontEmbedReading: 'กำลังอ่านฟอนต์…',

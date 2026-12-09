@@ -730,7 +730,7 @@ export default {
   settingsAskNote: '保存时询问是否添加备注',
   gitFolderDisable: '停止保留历史记录',
   gitRestoreConfirm: '要用{time}的版本替换磁盘上的{name}吗？还原后的内容将成为下一个版本。',
-  createCardName: '{name}，{description}：{action}',
+  createCardName: '{name}：{action}',
   fontEmbedToggle: '嵌入字体',
   fontEmbedList: '要嵌入的字体',
   fontEmbedReading: '正在读取字体…',

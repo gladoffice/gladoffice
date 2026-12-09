@@ -30,7 +30,8 @@ function rule(body: string, selector: string): string {
 it('the stylesheet makes the create cards compact on short desktop windows', () => {
   const compact = media('@media (min-width: 1051px) and (max-height: 760px)')
   // the description shows on exactly one line, never hidden
-  const description = rule(compact, '.create-card .card-description')
+  const description = rule(compact, '.create-surface > .card-description')
+  expect(rule(compact, '.card-description-room')).toMatch(/height:\s*calc\(1em \* 1\.45\)/)
   expect(description).toMatch(/-webkit-line-clamp:\s*1\b/)
   expect(description).toMatch(/(^|[^-])line-clamp:\s*1\b/)
   expect(description).toMatch(/height:\s*calc\(1em \* 1\.45\)/)
@@ -40,7 +41,7 @@ it('the stylesheet makes the create cards compact on short desktop windows', () 
   expect(description).not.toMatch(/display:\s*none/)
   expect(description).not.toMatch(/visibility:\s*hidden/)
   // tighter padding and row gap; the balanced-rows custom properties are untouched
-  expect(rule(compact, '.create-card')).toMatch(/--card-padding:\s*9px/)
+  expect(rule(compact, '.create-surface')).toMatch(/--card-padding:\s*9px/)
   const grid = rule(compact, '.create-grid')
   expect(grid).toMatch(/row-gap:/)
   expect(grid).not.toMatch(/--(room|rows|columns|cards):/)
@@ -75,7 +76,8 @@ it('a format bubble tooltip puts Exports and Saves on lines of their own', () =>
 
 it('every create card has one height: two description lines, ellipsis, equal rows', () => {
   // outside any media block: the first top-level rule of each selector
-  const description = rule(css, '.create-card .card-description')
+  const description = rule(css, '.create-surface > .card-description')
+  expect(rule(css, '.card-description-room')).toMatch(/height:\s*calc\(2em \* 1\.45\)/)
   expect(description).toMatch(/-webkit-line-clamp:\s*2/)
   expect(description).toMatch(/overflow:\s*hidden/)
   expect(description).toMatch(/height:\s*calc\(2em \* 1\.45\)/)

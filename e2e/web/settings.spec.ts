@@ -65,7 +65,8 @@ test('Settings opens from the top bar and the Menu and its choices apply at once
   // the card descriptions off
   await descriptions.uncheck()
   await expect(page.locator('#home-panel')).toHaveClass(/\bno-card-descriptions\b/)
-  await expect(page.locator('.create-card.docs .card-description')).toBeHidden()
+  await expect(page.locator('.create-card.docs + .card-description')).toHaveCount(1)
+  await expect(page.locator('.create-card.docs + .card-description')).toBeHidden()
   expect(await page.evaluate(() => localStorage.getItem('gladoffice.home.descriptions'))).toBe(
     'hidden',
   )
@@ -76,7 +77,8 @@ test('Settings opens from the top bar and the Menu and its choices apply at once
   await expect(page.locator('#panels')).toBeVisible()
   await expect(page.locator('.create-card.docs')).toBeVisible()
   await expect(page.locator('.home-heading')).toBeHidden()
-  await expect(page.locator('.create-card.docs .card-description')).toBeHidden()
+  await expect(page.locator('.create-card.docs + .card-description')).toHaveCount(1)
+  await expect(page.locator('.create-card.docs + .card-description')).toBeHidden()
   await expect(open).toBeVisible()
   // the "+" opens its menu, whose Open file opens the file picker
   await open.click()

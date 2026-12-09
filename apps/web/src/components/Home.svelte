@@ -506,6 +506,10 @@
       {#each cards as { id, category, page }, index (id)}
         <div class="create-slot" style={cardStart(cards.length, index)} animate:cardMove>
           <div class="create-surface">
+            <!-- named by the title it shows (speech input says what it sees, WCAG 2.5.3); its
+              description is drawn beside the link, over the room the link keeps for it, so its
+              text is no part of the link (axe and speech input read a link's text, hidden or
+              not) and only describes it -->
             <a
               class="create-card {id}"
               class:drop-target={id === 'pdf' && dropDepth > 0}
@@ -518,10 +522,10 @@
               aria-label={category
                 ? t('createCardName', {
                     name: t(`label_${id}`),
-                    description: t(`description_${id}`),
                     action: t(`action_${category.id}`),
                   })
                 : undefined}
+              aria-describedby="create-card-description-{id}"
               onclick={(event) =>
                 follow(event, () =>
                   category ? createNew(category) : page && openHomePage(page.id),
@@ -530,9 +534,9 @@
                 ><span class="file-icon">{@html trustedHtml(fileTile(id))}</span><span
                   class="card-title">{t(`label_${id}`)}</span
                 ></span
-              ><span class="card-description" title={t(`description_${id}`)}
-                >{t(`description_${id}`)}</span
-              ></a
+              ><span class="card-description-room" title={t(`description_${id}`)}></span></a
+            ><span class="card-description" id="create-card-description-{id}"
+              >{t(`description_${id}`)}</span
             >
             {#if id === 'slides' || id === 'design' || id === 'web' || id === 'movie' || (id === 'scene3d' && counts.scene3d)}
               <a

@@ -762,7 +762,7 @@ export default {
   gitFolderDisable: '기록 보관 중지',
   gitRestoreConfirm:
     '디스크에 있는 {name} 파일을 {time} 버전으로 바꿀까요? 복원한 버전이 다음 버전이 됩니다.',
-  createCardName: '{name}, {description}: {action}',
+  createCardName: '{name}: {action}',
   fontEmbedToggle: '글꼴 포함',
   fontEmbedList: '포함할 글꼴',
   fontEmbedReading: '글꼴을 읽는 중…',

@@ -792,7 +792,7 @@ export default {
   gitFolderDisable: 'Ne plus conserver l’historique',
   gitRestoreConfirm:
     'Remplacer {name} sur le disque par la version du {time} ? Elle deviendra la prochaine version de l’historique.',
-  createCardName: '{name}, {description}: {action}',
+  createCardName: '{name}: {action}',
   fontEmbedToggle: 'Incorporer les polices',
   fontEmbedList: 'Polices à incorporer',
   fontEmbedReading: 'Lecture des polices…',

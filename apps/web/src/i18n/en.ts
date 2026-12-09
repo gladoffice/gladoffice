@@ -40,7 +40,7 @@ export const en = {
   /** a Home create card's name: what it shows first, then what it does (WCAG 2.5.3,
    *  accessibility.md, Label in name): {name} `label_…`, {description} `description_…`,
    *  {action} `action_…` */
-  createCardName: '{name}, {description}: {action}',
+  createCardName: '{name}: {action}',
   label_docs: 'Document',
   label_sheets: 'Spreadsheet',
   label_slides: 'Presentation',

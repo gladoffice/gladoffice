@@ -1211,10 +1211,9 @@ chip is a link to its category's address` (`apps/web/tests/components/template-s
   so the Alpha build (3D off) shows thirteen cards and a build with every switch on fourteen.
   Acceptance: `home lists the categories in order` (`e2e/web/design.spec.ts`). All cards are one
   balanced grid (every visible card counts; Balanced create rows above). Cards wrap into fewer columns as the
-  window narrows, keeping room for both format bubbles. A card's accessible name starts with
-  what it shows, its name and description, then its action ("Document, Reports, letters,
-  papers and more, Word-compatible: New Doc", `createCardName`; accessibility.md, Label in
-  name). Each card is a link to its New
+  window narrows, keeping room for both format bubbles. A card's accessible name is the title
+  it shows, then its action ("Document: New Doc", `createCardName`), and its description is
+  the accessible description (accessibility.md, Label in name). Each card is a link to its New
   link (`#/new/doc`, `#/new/sheet`, `#/new/slides`, `#/new/design`, `#/new/site`,
   `#/new/video`, `#/new/pdf`, `#/new/text`, `#/new/music`, `#/new/image` (with `#/new/picture` and
   `#/new/photo` as aliases), `#/new/audio`); a plain click
@@ -1230,7 +1229,8 @@ chip is a link to its category's address` (`apps/web/tests/components/template-s
     card change height). Every create card has one height, whatever the length of its
     description or name and the language: the description always takes exactly two lines
     (a shorter one leaves the second line empty, a longer one is clamped to two lines
-    with an ellipsis and its full text is the description's `title`), and every grid row
+    with an ellipsis and its full text is the `title` of the room the card keeps for it,
+    under the description, which lets the pointer through to the card), and every grid row
     is as tall as the tallest (`grid-auto-rows: 1fr`), so a name that wraps in one card
     lengthens every row alike. Pure CSS; the compact short-window cards keep their
     hidden description. Acceptance: `every create card has one height: two description

@@ -760,7 +760,7 @@ export default {
   settingsAskNote: 'طلب ملاحظة عند الحفظ',
   gitFolderDisable: 'إيقاف الاحتفاظ بالمحفوظات',
   gitRestoreConfirm: 'استبدال {name} على القرص بإصدار {time}؟ سيصبح هذا الإصدار هو الإصدار التالي.',
-  createCardName: '{name}, {description}: {action}',
+  createCardName: '{name}: {action}',
   fontEmbedToggle: 'تضمين الخطوط',
   fontEmbedList: 'الخطوط المراد تضمينها',
   fontEmbedReading: 'جارٍ قراءة الخطوط…',

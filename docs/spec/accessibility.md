@@ -86,9 +86,12 @@ content` (`apps/web/tests/skip-link.test.ts`).
   `aria-label` (or `title` plus `aria-label`) from an i18n key.
 - **Label in name** (WCAG 2.5.3, owner decision 2026-11-22): a control that shows text has an
   accessible name that starts with that text, so a speech-input user can say what they see; a
-  longer name only adds to it. Home's create cards are "<name>, <description>: <action>"
-  ("Document, Reports, letters, papers and more, Word-compatible: New Doc",
-  `createCardName`), with localized punctuation in Chinese and Japanese. The format bubbles
+  longer name only adds to it. Home's create cards are "<name>: <action>" ("Document: New
+  Doc", `createCardName`), with localized punctuation in Chinese and Japanese; the description
+  they show is their accessible description (`aria-describedby`): it lies beside the link, over
+  the room the card keeps for it, because a speech-input user and axe read a link's text,
+  `aria-hidden` or not, so the card's text is the title it shows. The same holds for a video
+  scene's button: its number and thumbnail lie under it, not in it. The format bubbles
   start with the extensions they show (".pdf .html .png … .docx … (saves and exports): New Doc",
   `formatsSavesExportsLabel`, `formatsOpensLabel`); the template counts
   with the count ("1,234 templates: see the Design templates", `seeEditorTemplates`); the
@@ -146,7 +149,8 @@ GLADOFFICE_TEST_URL=http://127.0.0.1:4174 GLADOFFICE_A11Y_REPORT=../tmp/a11y/axe
 scan's test names): `Home has no axe violations`, `Settings has no axe violations`,
 `Download & storage has no axe violations`, `the template library has no axe violations`,
 `<page> page has no axe violations`, `<card> has no axe violations`,
-`<card>: the File menu has no axe violations`, `<kind> viewer has no axe violations`.
+`<card>: the File menu has no axe violations`, `<card> with a sample has no axe violations` (a
+file or a catalogue template each), `<kind> viewer has no axe violations`.
 
 ## Keyboard regressions (E2E, push tier)
 
@@ -160,9 +164,9 @@ Acceptance:
 - `<card>: Escape closes the File menu and the focus returns to File`
 
 The scan leaves out, by name, buttons whose letters are a picture of what they do (Bold's B,
-Strikethrough's ab, Numbering's 1 2 3, Triplet's 3: WCAG 2.5.3's symbolic text), buttons that
-show their current value as a select does (Sheets' font and number format boxes, SVG Vector's
-paint buttons). Home's create cards, format bubbles, template counts and music pieces are
+Strikethrough's ab, Numbering's 1 2 3, Triplet's 3, the image editor's Layer style fx: WCAG
+2.5.3's symbolic text), buttons that show their current value as a select does (Sheets' font
+and number format boxes, SVG Vector's paint buttons, and every combobox). Home's create cards, format bubbles, template counts and music pieces are
 scanned like the rest since the owner's Label in name decision (Names, roles and states).
 
 ## Screen reader spot checks (owner, before each release)

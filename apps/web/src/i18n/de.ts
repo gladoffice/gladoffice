@@ -795,7 +795,7 @@ export default {
   gitFolderDisable: 'Verlauf nicht mehr speichern',
   gitRestoreConfirm:
     '{name} auf dem Datenträger durch die Version vom Zeitpunkt {time} ersetzen? Sie wird zur nächsten Version.',
-  createCardName: '{name}, {description}: {action}',
+  createCardName: '{name}: {action}',
   fontEmbedToggle: 'Schriftarten einbetten',
   fontEmbedList: 'Einzubettende Schriftarten',
   fontEmbedReading: 'Schriftarten werden ermittelt…',

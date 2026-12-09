@@ -21,7 +21,7 @@ async function problems(page: Page): Promise<string[]> {
       found.push(`page scrolls sideways: ${root.scrollWidth} > ${window.innerWidth}`)
     // card text wraps; a single word too long for its card shows as overflow
     for (const el of document.querySelectorAll<HTMLElement>(
-      '.create-card .card-title, .create-card .card-description, .section-heading h2',
+      '.create-card .card-title, .create-surface > .card-description, .section-heading h2',
     )) {
       if (el.scrollWidth > el.clientWidth + 1)
         found.push(`cut off: "${el.textContent?.trim()}" (${el.scrollWidth} > ${el.clientWidth})`)
@@ -130,7 +130,7 @@ test.describe('Home on a desktop', () => {
     await fallbackFileApis(page)
     await page.goto('/')
     const card = page.locator('.create-card.docs')
-    const description = card.locator('.card-description')
+    const description = page.locator('.create-surface:has(> .create-card.docs) > .card-description')
     const measure = async (width: number, height: number) => {
       await page.setViewportSize({ width, height })
       return {

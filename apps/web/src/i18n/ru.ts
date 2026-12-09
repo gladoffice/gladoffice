@@ -784,7 +784,7 @@ export default {
   gitFolderDisable: 'Не хранить историю',
   gitRestoreConfirm:
     'Заменить файл {name} на диске версией от {time}? Она станет следующей версией в истории.',
-  createCardName: '{name}, {description}: {action}',
+  createCardName: '{name}: {action}',
   fontEmbedToggle: 'Внедрять шрифты',
   fontEmbedList: 'Шрифты для внедрения',
   fontEmbedReading: 'Чтение шрифтов…',

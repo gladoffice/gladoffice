@@ -76,9 +76,13 @@ it('hiding card descriptions hides them on every card', async () => {
   const { readFileSync } = await import('node:fs')
   const css = readFileSync('src/home.css', 'utf8')
   // after every height's own rule, and more specific than each
-  const rule = '.home-panel.no-card-descriptions .create-card .card-description {\n  display: none;'
+  // the description and the room its card keeps for it
+  const rule =
+    '.home-panel.no-card-descriptions .card-description,\n.home-panel.no-card-descriptions .card-description-room {\n  display: none;'
   expect(css).toContain(rule)
-  for (const other of css.matchAll(/^\s*\.create-card \.card-description \{[^}]*\}/gm))
+  for (const other of css.matchAll(
+    /^\s*(\.create-surface > \.card-description|\.card-description-room) \{[^}]*\}/gm,
+  ))
     expect(other[0]).not.toContain('display: none')
 })
 

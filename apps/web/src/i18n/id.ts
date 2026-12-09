@@ -773,7 +773,7 @@ export default {
   settingsAskNote: 'Minta catatan saat menyimpan',
   gitFolderDisable: 'Berhenti menyimpan riwayat',
   gitRestoreConfirm: 'Pulihkan {name} di disk ke versi {time}? Hasilnya menjadi versi berikutnya.',
-  createCardName: '{name}, {description}: {action}',
+  createCardName: '{name}: {action}',
   fontEmbedToggle: 'Sematkan font',
   fontEmbedList: 'Font yang akan disematkan',
   fontEmbedReading: 'Membaca font…',

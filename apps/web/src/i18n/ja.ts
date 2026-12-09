@@ -778,7 +778,7 @@ export default {
   gitFolderDisable: '履歴の保存を停止',
   gitRestoreConfirm:
     '{time}のバージョンでディスク上の{name}を置き換えますか？復元した内容が次のバージョンになります。',
-  createCardName: '{name}、{description}：{action}',
+  createCardName: '{name}：{action}',
   fontEmbedToggle: 'フォントを埋め込む',
   fontEmbedList: '埋め込むフォント',
   fontEmbedReading: 'フォントを読み込んでいます…',
