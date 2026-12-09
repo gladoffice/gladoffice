@@ -239,3 +239,35 @@ export const audioLikely: AfterOpenRule[] = [
     why: "the `.gladaudio` project reader and writer with its ZIP reader, and the FLAC encoder a save of an edited clip's source needs: opening or saving a project offline (audio.md, Budgets)",
   },
 ]
+
+/** Audio's parts loaded on first use, kept in its offline copy (`onUseAfterOpen`; audio.md, Budgets) */
+export const audioOnUse: AfterOpenRule[] = [
+  {
+    module: /\/packages\/platform\/src\/write-guard\.ts$/,
+    why: "Save to a picked file's write guard (platform.ts, writeTarget), so a first offline save finds it",
+  },
+  {
+    module: /\/apps\/audio\/src\/LabelStrip\.svelte$/,
+    why: 'the label strip of a project or a WAV with labels, so a first offline open shows them',
+  },
+  {
+    module: /\/apps\/audio\/src\/ask-bitrate\.ts$/,
+    why: 'the bitrate dialog of Save As MP3 or Ogg Opus (audio.md, Formats), so a first offline Save As MP3 gets to its encoder',
+  },
+]
+
+/** the encode Worker's own lazy parts (`workerPartsOnUse`; audio.md, Budgets) */
+export const audioWorkerParts: AfterOpenRule[] = [
+  {
+    module: /\/packages\/audio-core\/src\/tags\.ts$/,
+    why: 'the tag writer of every FLAC the encode Worker writes (encoders/encode.ts), so a first offline save of an edited FLAC finds it',
+  },
+  {
+    module: /\/packages\/audio-core\/src\/encoders\/mp3\.ts$/,
+    why: 'the MP3 encoder with the WebAssembly its code names, so a first offline save of an edited MP3 or a Save As MP3 finds it',
+  },
+  {
+    module: /\/packages\/audio-core\/src\/project-media\.ts$/,
+    why: "the float WAV writer of a float WAV's faithful save (One save rule), so a first offline save finds it",
+  },
+]

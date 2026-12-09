@@ -2410,8 +2410,8 @@ not part of its opening`, `tools/tests/check-web-build.test.mjs`).
       instruments alone are 75 files). Those an offline first use needs are listed with
       their reason (`workerPartsOnUse` in the kind's `kindBuild` entry, a module path as
       for `onUseAfterOpen`): of the workers in the editor's offline list, the parts holding
-      a matching module, with their imports, join its offline list and its on-use parts,
-      never its opening. Music keeps its score importer (`onUseAfterOpen`, with the import
+      a matching module, with their imports and the WebAssembly files their code names,
+      join its offline list and its on-use parts, never its opening. Music keeps its score importer (`onUseAfterOpen`, with the import
       Worker its code names) and the ZIP checks that Worker loads with the first compressed
       MusicXML (.mxl), so a first offline .mxl import finds them (2026-12-04, after the
       ZIP checks left Music's first open; `a Music import finds the import Worker and its

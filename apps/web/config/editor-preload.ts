@@ -208,6 +208,13 @@ export function editorPreload(
   // A worker's own lazy parts (`workerPartsOnUse`, src/shell-registry.ts): of the workers in an
   // editor's offline list, the parts holding a matching module, with their imports, join its
   // offline list and its on-use parts (the worker build's graph, config/capture-worker-graph.ts).
+  // A kept part's WebAssembly is an emitted file too, named only in its code (the MP3 encoder's).
+  const workerCode = (file: string) => {
+    const entry = bundle[file]
+    if (entry?.type !== 'asset' || !workerScripts.includes(file)) return ''
+    return typeof entry.source === 'string' ? entry.source : new TextDecoder().decode(entry.source)
+  }
+  const wasmFiles = Object.keys(bundle).filter((file) => file.endsWith('.wasm'))
   for (const [kind, rules] of Object.entries(workerPartsOnUse)) {
     const files = editorAssets[kind]
     if (!files) continue
@@ -221,6 +228,12 @@ export function editorPreload(
       const parts = (onUseAssets[kind] ??= [])
       if (!parts.includes(file)) parts.push(file)
       for (const imported of workerImportGraph[`worker:${file}`] ?? []) keep(imported)
+      const code = workerCode(file)
+      for (const wasm of wasmFiles)
+        if (code.includes(`"${wasm.split('/').pop()}"`)) {
+          if (!files.includes(wasm)) files.push(wasm)
+          if (!parts.includes(wasm)) parts.push(wasm)
+        }
     }
     for (const worker of files.filter((file) => workerScripts.includes(file)))
       for (const lazy of workerImportGraph[`worker:${worker}`] ?? []) if (matches(lazy)) keep(lazy)
@@ -231,11 +244,6 @@ export function editorPreload(
   // Only Sheets keeps them all: other editors keep only the parts their `workerPartsOnUse`
   // names (above; music's instruments alone are 75 files), and every entry makes
   // editor-preload.json larger.
-  const workerCode = (file: string) => {
-    const entry = bundle[file]
-    if (entry?.type !== 'asset' || !workerScripts.includes(file)) return ''
-    return typeof entry.source === 'string' ? entry.source : new TextDecoder().decode(entry.source)
-  }
   for (const files of [editorAssets.sheets!])
     for (let index = 0; index < files.length; index++) {
       const code = workerCode(files[index]!)
