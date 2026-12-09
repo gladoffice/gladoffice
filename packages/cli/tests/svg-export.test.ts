@@ -178,6 +178,20 @@ describe('svg export', () => {
       )
       expect(routed.code, routed.stderr).toBe(0)
       expect(readFileSync(join(dir, 'routed.svg'), 'utf8')).toBe(outline)
+      // text no GladOffice font draws keeps its font name, and the answer says so
+      expect((await write('a.svg', '--text', 'outline')).json().warnings).toBeUndefined()
+      writeFileSync(
+        join(dir, 'more.json'),
+        JSON.stringify([{ op: 'addText', x: 9, y: 90, text: 'Yo', fontFamily: 'Nope Sans' }]),
+      )
+      await cli(['svg', 'apply', path, '--ops', join(dir, 'more.json')], dir)
+      for (const mode of ['outline', 'embed'])
+        expect((await write(`${mode}2.svg`, '--text', mode)).json().warnings).toEqual([
+          expect.objectContaining({
+            code: 'fonts_not_embedded',
+            message: expect.stringMatching(/: Nope Sans$/),
+          }),
+        ])
     },
   )
 

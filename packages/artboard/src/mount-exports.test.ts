@@ -14,7 +14,13 @@ import { exportFormats } from './export/formats'
 import type { ArtboardDocument, DocKind } from './types'
 
 const calls = vi.hoisted(() => ({
-  pictures: [] as { format?: string; scale?: number; quality?: number; background?: unknown }[],
+  pictures: [] as {
+    format?: string
+    scale?: number
+    quality?: number
+    number?: number
+    background?: unknown
+  }[],
   svg: [] as { pages: number[]; zip?: boolean }[],
   html: [] as { kind: string; format?: string }[],
   video: [] as Record<string, unknown>[],
@@ -336,14 +342,23 @@ describe('the Export dialog without its dialog (conversions.md 10.7)', () => {
     const handle = await deck()
     const zip = await handle.exportAs!('zip', { settings: { pages: '2-3', transparent: true } })
     expect(Object.keys(unzipSync(zip.bytes))).toHaveLength(2)
-    expect(calls.pictures.map((p) => p.background)).toEqual(['transparent', 'transparent'])
+    // pages keep their own numbers (a slide number field on page 3 still says 3)
+    expect(calls.pictures.map((p) => [p.number, p.background])).toEqual([
+      [2, 'transparent'],
+      [3, 'transparent'],
+    ])
     calls.pictures.length = 0
     await handle.exportAs!('png', { settings: { pages: '3' } })
-    expect(calls.pictures).toEqual([expect.objectContaining({ number: 1, background: '#000000' })])
+    expect(calls.pictures).toEqual([expect.objectContaining({ number: 3, background: '#000000' })])
+    await handle.exportAs!('svg', { settings: { pages: '1, 3' } })
+    expect(calls.svg.at(-1)).toMatchObject({ pages: [0, 2] })
     await handle.exportAs!('mp4', { settings: { pages: '1, 3', perPage: 8 } })
-    expect(calls.video[0]).toMatchObject({ perPage: 8000, pages: [0, 1] })
+    expect(calls.video[0]).toMatchObject({ perPage: 8000, pages: [0, 2] })
     await expect(handle.exportAs!('pdf', { settings: { pages: '7' } })).rejects.toThrow(
-      'pages "7" is not a page range of this document (1-3)',
+      'pages: "7" is not a page range of this document (1-3)',
+    )
+    await expect(handle.exportAs!('pptx', { settings: { pages: '1' } })).rejects.toThrow(
+      'pages: pptx is always the whole document',
     )
     handle.dispose()
   })

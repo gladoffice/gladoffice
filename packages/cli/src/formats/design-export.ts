@@ -126,6 +126,7 @@ export async function convertMotion(
     {
       onProgress: (done, total) => ctx.log(`frame ${done}/${total}`),
       pages: flagString(args, 'pages'),
+      motion: true,
     },
   )
   // the export's fallback container (no encoder for this one in this browser) keeps its own

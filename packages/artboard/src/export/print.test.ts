@@ -5,8 +5,8 @@ import { createDocument, createPage, createText } from '../model'
 import {
   defaultPaper,
   handoutGrid,
+  exportPages,
   outlineOf,
-  pagesOf,
   parseRange,
   printedPages,
   PRINT_DEFAULTS,
@@ -24,12 +24,15 @@ const deck = (n: number) => {
 }
 
 describe('a page range parses and clamps', () => {
-  it("an export's page range keeps only those pages, and refuses what is not one", () => {
+  it("an export's page range is indexes into the whole document, and refuses what is not one", () => {
     const doc = deck(4)
-    expect(pagesOf(doc, '2, 4')!.pages).toEqual([doc.pages[1], doc.pages[3]])
-    expect(doc.pages).toHaveLength(4)
-    expect(pagesOf(doc, '5')).toBeNull()
-    expect(pagesOf(doc, 'all')).toBeNull()
+    expect(exportPages(doc, '2, 4', false)).toEqual([1, 3])
+    expect(exportPages(doc, '2-3', true)).toEqual([1, 2])
+    expect(exportPages(doc, '5', false)).toMatch(/not a page range of this document \(1-4\)/)
+    expect(exportPages(doc, '', false)).toMatch(/not a page range/)
+    // a Video document's sound and captions run on the whole video's clock
+    expect(exportPages({ ...doc, kind: 'video' }, '2', true)).toMatch(/always all its scenes/)
+    expect(exportPages({ ...doc, kind: 'video' }, '2', false)).toEqual([1])
   })
 
   it('reads numbers and ranges, in order and without repeats', () => {

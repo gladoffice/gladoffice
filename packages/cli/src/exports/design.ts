@@ -35,7 +35,8 @@ const OPTIONS: Record<string, readonly string[]> = {
   resolution: MOTION_FORMATS,
   'seconds-per-page': MOTION_FORMATS,
   transparent: ['png'],
-  pages: ['pdf', 'png', 'jpg', 'svg', 'pptx', 'docx', 'handouts', ...MOTION_FORMATS],
+  // the formats whose dialog offers Current page or All pages
+  pages: ['pdf', 'png', 'jpg', 'svg', 'docx', ...MOTION_FORMATS],
 }
 
 /** `--pages`: the pages an export takes (headless-export.ts) */
@@ -143,7 +144,7 @@ async function pictures({ input, to, output, args, ctx }: ExportCall): Promise<P
 }
 
 /** the dialog's PowerPoint: decks and designs only, as in the app */
-async function pptx({ input, args, ctx }: ExportCall): Promise<Produced> {
+async function pptx({ input, ctx }: ExportCall): Promise<Produced> {
   const kind = resolveKind(await openDesign(input))
   if (!exportsToSlides(kind))
     throw new CliError(
@@ -160,7 +161,7 @@ async function pptx({ input, args, ctx }: ExportCall): Promise<Produced> {
     slides: number
     skipped: number
     flyThroughLosses?: string[]
-  }>(input, ctx, 'gladofficeExportPptx', {}, pages(args))
+  }>(input, ctx, 'gladofficeExportPptx', {})
   warnFonts(ctx, fonts)
   if (made.skipped)
     ctx.warn({
@@ -342,7 +343,7 @@ function dialogName({ to, output, args, ctx }: ExportCall, ext: string): string 
 
 /** Slides' handouts (docs/spec/conversions.md, Handouts): a deck's slides and notes in Word */
 async function handouts(call: ExportCall): Promise<Produced> {
-  const { input, from, args, ctx } = call
+  const { input, from, ctx } = call
   const kind = from === 'glad' ? resolveKind(await openDesign(input)) : 'deck'
   if (kind !== 'deck')
     throw new CliError(EXIT.usage, `a ${kind} has no handouts: decks do`, undefined, {
@@ -355,7 +356,7 @@ async function handouts(call: ExportCall): Promise<Produced> {
     ctx,
     'gladofficeExportHandouts',
     {},
-    { onProgress: (done, total) => ctx.log(`slide ${done}/${total}`), ...pages(args) },
+    { onProgress: (done, total) => ctx.log(`slide ${done}/${total}`) },
   )
   warnFonts(ctx, fonts)
   return {

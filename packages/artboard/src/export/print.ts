@@ -92,12 +92,18 @@ export function parseRange(text: string, count: number): number[] | null {
 }
 
 /**
- * `doc` with only the pages of `range` (`1-3, 5`), for an export of some pages (an agent's
- * or the CLI's `pages`); null when it is not a range of `doc`
+ * The page indexes of an agent's or the CLI's `pages` for an export, or why it is refused.
+ * Indexes into the whole document, never a copy with fewer pages: a slide number on page 3
+ * stays 3. A Video document's video is always all its scenes, as in the dialog: its sound and
+ * captions run on the whole video's clock (docs/spec/video.md, 4).
  */
-export function pagesOf(doc: ArtboardDocument, range: string): ArtboardDocument | null {
-  const picked = parseRange(range, doc.pages.length)
-  return picked?.length ? { ...doc, pages: picked.map((i) => doc.pages[i]!) } : null
+export function exportPages(doc: ArtboardDocument, range: string, motion: boolean) {
+  if (motion && doc.kind === 'video') return "a Video document's video is always all its scenes"
+  const count = doc.pages.length
+  return (
+    parseRange(range, count) ??
+    `"${range}" is not a page range of this document (1-${count}), such as 1-3, 5`
+  )
 }
 
 /** The pages that print, in order. */

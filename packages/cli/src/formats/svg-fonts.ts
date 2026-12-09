@@ -19,14 +19,16 @@ import { codePoints, hostedFaceRules, parseRanges } from './design-fonts'
 const textLayers = (project: Project): TextNode[] =>
   Object.values(project.nodes).filter((node): node is TextNode => node.type === 'text')
 
+const firstFamily = (stack: string) =>
+  (stack.split(',')[0] ?? '').trim().replace(/^(['"])(.*)\1$/, '$2')
+
 /** The families the text layers draw in, fallbacks for their scripts included. */
 async function familiesOf(nodes: TextNode[]): Promise<string[]> {
   const { fallbackRuns } = await import('@gladoffice/fonts/fallback')
-  const first = (stack: string) =>
-    (stack.split(',')[0] ?? '').trim().replace(/^(['"])(.*)\1$/, '$2')
   const families = new Set<string>()
   for (const node of nodes)
-    for (const run of fallbackRuns(first(node.fontFamily), node.text)) families.add(run.family)
+    for (const run of fallbackRuns(firstFamily(node.fontFamily), node.text))
+      families.add(run.family)
   return [...families]
 }
 
@@ -91,31 +93,41 @@ const TEXT_MODES = ['embed', 'outline', 'names']
 
 /**
  * `--text`, the Export dialog's Text: the fonts embedded, the text as outlines, or (absent,
- * `names`) the font names only.
+ * `names`) the font names only; `missing`, the families of the text left with its font name
+ * (no GladOffice font draws it), as the dialog's notice names them.
  */
 export async function svgText(
   project: Project,
   mode: string | undefined,
   env: NodeJS.ProcessEnv,
-): Promise<SvgText | undefined> {
+): Promise<{ text?: SvgText; missing: string[] }> {
   if (mode !== undefined && !TEXT_MODES.includes(mode))
     throw new CliError(EXIT.usage, `--text ${mode} is not ${TEXT_MODES.join(', ')}`, undefined, {
       reason: 'invalid_argument',
       suggestion: 'try --text outline',
     })
-  if (mode === 'outline') return svgTextOutlines(project, env)
-  if (mode === 'embed') return { fontCss: await svgFontCss(project, env) }
-  return undefined
+  if (mode !== 'outline' && mode !== 'embed') return { missing: [] }
+  const nodes = textLayers(project)
+  const families = (list: TextNode[]) => [...new Set(list.map((n) => firstFamily(n.fontFamily)))]
+  if (mode === 'outline') {
+    const text = await svgTextOutlines(project, env)
+    return { text, missing: families(nodes.filter((node) => !text.outlines?.has(node.id))) }
+  }
+  const { css, declared } = await fontRules(nodes, env)
+  return { text: { fontCss: css }, missing: families(nodes).filter((f) => !declared.includes(f)) }
 }
 
-/** The @font-face rules the frames embed (empty without text or hosted fonts). */
-export async function svgFontCss(project: Project, env: NodeJS.ProcessEnv): Promise<string> {
-  const nodes = textLayers(project)
+async function fontRules(nodes: TextNode[], env: NodeJS.ProcessEnv) {
   const dir = hostedFontsDir(env)
-  if (!nodes.length || !dir) return ''
+  if (!nodes.length || !dir) return { css: '', declared: [] as string[] }
   return hostedFaceRules(
     dir,
     await familiesOf(nodes),
     codePoints(nodes.map((n) => n.text).join('')),
-  ).css
+  )
+}
+
+/** The @font-face rules the frames embed (empty without text or hosted fonts). */
+export async function svgFontCss(project: Project, env: NodeJS.ProcessEnv): Promise<string> {
+  return (await fontRules(textLayers(project), env)).css
 }

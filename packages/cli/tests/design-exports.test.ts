@@ -350,7 +350,9 @@ describe('design and deck exports without the browser', () => {
     const out = (ext: string) => ['--out', join(dir, `refused.${ext}`)]
     const pages = await convert([deck, '--to', 'pdf', '--pages', '4', ...out('pdf')])
     expect(pages.code, pages.stdout).toBe(1)
-    expect(pages.json().message).toBe('--pages 4 is not a page range of this document (1-3)')
+    expect(pages.json().message).toBe(
+      '--pages: "4" is not a page range of this document (1-3), such as 1-3, 5',
+    )
     const seconds = await convert([deck, '--to', 'mp4', '--seconds-per-page', '0', ...out('mp4')])
     expect(seconds.json().message).toBe('--seconds-per-page 0 is not from 1 to 60')
   })

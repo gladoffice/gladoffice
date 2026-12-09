@@ -806,9 +806,11 @@ export async function mountEditor(
       // the Export dialog's own code (export/dialog-exports.ts), loaded on use
       const dialog = () => import('./export/dialog-exports')
       const settings = options?.settings
-      const doc = settings?.pages
-        ? (await dialog()).exportedPages(editor.documentNow, settings.pages)
-        : editor.documentNow
+      const doc = editor.documentNow
+      const pages =
+        settings?.pages === undefined
+          ? undefined
+          : (await dialog()).exportedPages(doc, settings.pages, format)
       const kind = resolveKind(doc)
       const name = safeFileName(doc.name)
       let blob: Blob
@@ -834,13 +836,13 @@ export async function mountEditor(
       // a long deck reports each page, which keeps the workspace control's request alive
       const onProgress = (done: number, total: number) => options?.onProgress?.({ done, total })
       const clear = settings?.transparent === true
-      if (format === 'pdf')
-        blob = await (await import('./export/pdf')).exportPdf(doc, { onProgress })
+      const paged = { onProgress, pageIndexes: pages }
+      if (format === 'pdf') blob = await (await import('./export/pdf')).exportPdf(doc, paged)
       else if (format === 'png')
         // the current page, or the first of the pages asked
         blob = await (
           await dialog()
-        ).pagePicture(doc, settings?.pages ? 0 : editor.pageIndex, { format: 'png', clear })
+        ).pagePicture(doc, pages?.[0] ?? editor.pageIndex, { format: 'png', clear })
       else if (format === 'zip' || format === 'jpeg') {
         // every page in one zip: a PNG's at the page's own default, a JPEG's as asked
         const images = exportSettingsFor('images', settings)
@@ -853,16 +855,12 @@ export async function mountEditor(
             ? { format: 'png', clear }
             : { format: 'jpeg', scale: images.scale!, quality: images.quality! / 100 },
           { after: onProgress },
+          pages,
         ))
       } else if (format === 'svg')
         ({ blob, file } = await (
           await dialog()
-        ).svgExport(
-          doc,
-          name,
-          doc.pages.map((_, i) => i),
-          { onMissingFonts, zip: true },
-        ))
+        ).svgExport(doc, name, pages ?? doc.pages.map((_, i) => i), { onMissingFonts, zip: true }))
       else if (format === 'html')
         ({ blob, file } = await (
           await dialog()
@@ -896,6 +894,7 @@ export async function mountEditor(
           format,
           exportSettingsFor(format === 'mp4' || format === 'webm' ? 'video' : 'gif', settings),
           onProgress,
+          pages,
         ))
         // the dialog's notice (a fallback, Opus sound, sounds left out…), with the Linux
         // desktop app's install advice where it helps (docs/spec/desktop.md, Linux media)
@@ -948,7 +947,7 @@ export async function mountEditor(
       } else if (format === 'docx' && kind === 'design') {
         // the document's fonts first (docs/spec/design-docx-export.md)
         await ensureDocumentFonts(doc)
-        blob = await (await import('./export/docx')).exportDocx(doc, { onProgress })
+        blob = await (await import('./export/docx')).exportDocx(doc, paged)
       } else throw new Error(`Unknown export format: ${format}`)
       return {
         id: crypto.randomUUID(),

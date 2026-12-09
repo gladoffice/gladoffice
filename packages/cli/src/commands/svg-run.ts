@@ -431,7 +431,12 @@ export async function exportFile(
       import('../formats/svg-export'),
       import('../formats/svg-fonts'),
     ])
-    const text = await svgText(project, flagString(args, 'text'), ctx.env)
+    const { text, missing } = await svgText(project, flagString(args, 'text'), ctx.env)
+    if (missing.length)
+      ctx.warn({
+        code: 'fonts_not_embedded',
+        message: `kept as font names, so other devices may show another font: ${missing.join(', ')}`,
+      })
     const bytes = await optimizedFile(project, flagString(args, 'svgo'), ctx.cwd, text)
     await writeChecked(output, bytes)
     return {

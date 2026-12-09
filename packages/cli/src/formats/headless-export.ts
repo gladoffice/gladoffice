@@ -16,7 +16,7 @@
  * whose `bytes` is the file's size (what `keepExport` returned), plus whatever it wants to
  * report. The file comes back in base64 chunks of 4 MB, under any DevTools message limit.
  */
-import { pagesOf } from '@gladoffice/artboard/export/print'
+import { exportPages } from '@gladoffice/artboard/export/print'
 import type { PathContext } from '../fs'
 import { CliError, EXIT } from '../result'
 import type { FontReport } from './design-fonts'
@@ -36,8 +36,10 @@ export interface PageExportOptions {
 interface HeadlessExportOptions extends PageExportOptions {
   /** the browser to run (default: Chrome, Chromium or Edge found on this machine) */
   find?: () => string | null
-  /** `--pages`: only these pages of the document (`1-3, 5`) */
+  /** `--pages` (`1-3, 5`): the page function gets their indexes as `args.pages` */
   pages?: string
+  /** a video or an animated picture (a Video document's is always all its scenes) */
+  motion?: boolean
 }
 
 interface HeadlessExport<T> {
@@ -61,15 +63,15 @@ export async function headlessExport<T extends { bytes: number }>(
   args: unknown,
   opts: HeadlessExportOptions = {},
 ): Promise<HeadlessExport<T>> {
-  const whole = await openDesign(path)
-  const doc = opts.pages === undefined ? whole : pagesOf(whole, opts.pages)
-  if (!doc)
-    throw new CliError(
-      EXIT.usage,
-      `--pages ${opts.pages} is not a page range of this document (1-${whole.pages.length})`,
-      undefined,
-      { reason: 'invalid_argument', suggestion: 'such as --pages 1-3,5' },
-    )
+  const doc = await openDesign(path)
+  if (opts.pages !== undefined) {
+    const pages = exportPages(doc, opts.pages, opts.motion === true)
+    if (typeof pages === 'string')
+      throw new CliError(EXIT.usage, `--pages: ${pages}`, undefined, {
+        reason: 'invalid_argument',
+      })
+    args = { ...(args as object), pages }
+  }
   const find = opts.find ?? (() => findBrowser(ctx.env))
   const { browser, fonts } = await openBrowser(doc, path, ctx, find, true)
   try {

@@ -14,7 +14,7 @@ import type { ArtboardDocument, ColorScheme, DocKind, Page } from '../types'
 import { pageHeight } from '../utils/pages'
 import { fontsSettled } from '../fonts/loader'
 import { htmlOutputFor } from './formats'
-import { pagesOf } from './print'
+import { exportPages } from './print'
 import { pictureFonts, rasterizePage } from './rasterize'
 import type { VideoPlan } from './video/plan'
 
@@ -36,29 +36,30 @@ interface PictureOptions {
   fonts?: ReturnType<typeof pictureFonts>
 }
 
-/** `doc` with the pages of an export's `pages` range only; every page without one */
-export function exportedPages(doc: ArtboardDocument, range: string | undefined) {
-  if (range === undefined) return doc
-  const picked = pagesOf(doc, range)
-  if (!picked)
-    throw new AgentSurfaceError(
-      'invalid',
-      `pages "${range}" is not a page range of this document (1-${doc.pages.length}), such as 1-3, 5`,
-    )
-  return picked
+const MOTION = ['mp4', 'webm', 'gif', 'apng', 'webp']
+/** the formats whose dialog offers Current page or All pages */
+const PAGED = ['pdf', 'png', 'zip', 'jpeg', 'svg', 'docx', ...MOTION]
+
+/** the page indexes of an agent's `pages` for `format` (print.ts, exportPages) */
+export function exportedPages(doc: ArtboardDocument, range: string, format: string) {
+  const pages = PAGED.includes(format)
+    ? exportPages(doc, range, MOTION.includes(format))
+    : `${format} is always the whole document`
+  if (typeof pages === 'string') throw new AgentSurfaceError('invalid', `pages: ${pages}`)
+  return pages
 }
 
-/** page `index` of `doc` as a picture */
+/** page `index` of `doc` as a picture; `clear` leaves out the fill, picture and fly-through */
 export const pagePicture = (doc: ArtboardDocument, index: number, opts: PictureOptions) => {
   const page: Page = doc.pages[index]!
   return rasterizePage(
-    opts.clear ? { ...page, background: 'transparent' } : page,
+    opts.clear ? { ...page, background: 'transparent', backgroundImage: undefined } : page,
     doc.width,
     pageHeight(doc, page),
     {
       format: opts.format,
       number: index + 1,
-      flyThrough: pageShot(doc, page, 'still'),
+      flyThrough: opts.clear ? undefined : pageShot(doc, page, 'still'),
       ...(opts.scale ? { scale: opts.scale } : {}),
       ...(opts.quality !== undefined ? { quality: opts.quality } : {}),
       ...(opts.fonts ? { fonts: opts.fonts } : {}),
@@ -78,15 +79,16 @@ export async function pagesZip(
     before?: (n: number, total: number) => unknown
     after?: (n: number, total: number) => void
   } = {},
+  pages = doc.pages.map((_, i) => i),
 ): Promise<Written> {
   // one set of picture fonts for every page: each font file is fetched once
   const fonts = pictureFonts()
-  const total = doc.pages.length
+  const total = pages.length
   const pictures: Blob[] = []
-  for (let i = 0; i < total; i++) {
-    await hooks.before?.(i + 1, total)
+  for (const [n, i] of pages.entries()) {
+    await hooks.before?.(n + 1, total)
     pictures.push(await pagePicture(doc, i, { ...opts, fonts }))
-    hooks.after?.(i + 1, total)
+    hooks.after?.(n + 1, total)
   }
   const ext = opts.format === 'jpeg' ? 'jpg' : 'png'
   const { zipPictures } = await import('./images')
@@ -247,6 +249,7 @@ export async function motionExport(
   format: 'mp4' | 'webm' | 'gif' | 'apng' | 'webp',
   settings: ExportSettings,
   onProgress: (done: number, total: number) => void,
+  pages = doc.pages.map((_, i) => i),
   signal?: AbortSignal,
 ): Promise<
   Written & { told: { notes: string[]; simplified: string[]; skipped: string[]; ext: string } }
@@ -269,7 +272,6 @@ export async function motionExport(
     import('./video/audio-plan'),
     import('./video/plan'),
   ])
-  const pages = doc.pages.map((_, i) => i)
   const perPage = settings.perPage! * 1000
   const plan = planVideo(doc, { pages, perPage })
   const defaults = motionDefaults(doc, plan, planAudio)

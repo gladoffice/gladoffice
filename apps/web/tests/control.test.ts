@@ -763,6 +763,16 @@ describe('workspace control', () => {
       expect.objectContaining({ name: 'a.pdf' }),
       undefined,
     )
+    // the dialog's notice (a font kept by name, motion left out) reaches the caller
+    vi.mocked(editors.get('a')!.exportAs).mockResolvedValueOnce({
+      ok: true,
+      value: Object.assign(file('a.pdf', 'PDF'), { notices: ['Kept as font names: Nope'] }),
+    })
+    expect(value(await bridge.call('document_export', { format: 'pdf' }))).toEqual({
+      exported: true,
+      name: 'a.pdf',
+      notices: ['Kept as font names: Nope'],
+    })
     // a conversion is the Save As capture, written as an export: the tab stays as it is
     const converted = value(
       await bridge.call('document_export', { format: 'odt', deliver: 'bytes' }),
