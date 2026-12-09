@@ -404,6 +404,56 @@ describe('data-bound content controls', () => {
     expect(written).toEqual([])
   })
 
+  it('a value refreshed into a control with no text run takes the control’s run formatting', async () => {
+    const pkg = pkgOf(store('<ns0:name>Ann</ns0:name>'), [])
+    const bold = '<w:rPr><w:b/></w:rPr>'
+    const formatted = (content: string) =>
+      bound(path('name'), content, `<w:text/>${bold}`).replace(
+        '</w:sdtPr>',
+        '</w:sdtPr><w:sdtEndPr><w:rPr><w:i/></w:rPr></w:sdtEndPr>',
+      )
+    const value = `<w:r>${bold}<w:t xml:space="preserve">Ann</w:t></w:r>`
+    const opened = await refreshDataBindings(
+      `<w:p>${run('Name: ')}${formatted('')}</w:p>` + formatted('<w:p/>'),
+      pkg,
+    )
+    expect(opened).toBe(
+      `<w:p>${run('Name: ')}${formatted(value).replace('<w:showingPlcHdr/>', '')}</w:p>` +
+        formatted(`<w:p>${value}</w:p>`).replace('<w:showingPlcHdr/>', ''),
+    )
+  })
+
+  it('an edit of an inline control that had no run is written into its node', async () => {
+    const bytes = await buildDocx({
+      bodyXml: `<w:p>${run('Name: ')}${bound(path('name'), '')}</w:p>`,
+      extraParts: store('<ns0:name>Ann</ns0:name>'),
+    })
+    const { parsed, editor } = await open(bytes)
+    expect(textOf(parsed)).toBe('Name: Ann')
+    editor.view.dispatch(editor.state.tr.insertText('X', find(editor, 'Ann').from + 1))
+    const saved = await save(parsed, editor)
+    expect(saved.bindings).toBe(1)
+    expect(saved.part('customXml/item1.xml')).toContain('<ns0:name>AXnn</ns0:name>')
+    expect(textOf(await parseDocx(saved.bytes))).toBe('Name: AXnn')
+  })
+
+  it('an edit through an unprefixed step is written into the unprefixed node', async () => {
+    const written = new Map<string, string>()
+    const plain = (content: string) =>
+      `<w:sdt><w:sdtPr><w:id w:val="7"/><w:dataBinding w:xpath="/root[1]/name[1]" ` +
+      `w:storeItemID="${STORE_ID}"/><w:text/></w:sdtPr><w:sdtContent>${content}</w:sdtContent></w:sdt>`
+    const pkg = pkgOf(
+      customParts('<root xmlns:p="urn:p"><p:name>Inner</p:name><name>Public</name></root>'),
+      written,
+    )
+    const base = await refreshDataBindings(plain(`<w:p>${run('x')}</w:p>`), pkg)
+    const edited = plain(`<w:p>${run('Publican')}</w:p>`)
+    expect(await writeDataBindings(edited, { ...pkg, base })).toBe(edited)
+    expect([...written.values()]).toEqual([
+      expect.stringContaining('<p:name>Inner</p:name><name>Publican</name>'),
+    ])
+  })
+
   it('typing over the whole value of an inline control keeps the control', async () => {
     const bytes = await buildDocx({
       bodyXml: `<w:p>${run('Hi ')}${bound(path('name'), run('x'))}${run('!')}</w:p>`,

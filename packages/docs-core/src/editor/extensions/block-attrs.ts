@@ -43,6 +43,9 @@ export const anchorAttrs = {
   cellSource: { default: null as number | null },
   /** made by Enter at the very start of the cell paragraph of that cellSource: it goes before it */
   cellBefore: { default: false },
+  /** JSON of the block content control around this cell paragraph as opened (TableParagraph
+   *  control): the SDT extension draws it; the save keeps the control from the cell's bytes */
+  cellSdt: { default: null as string | null },
   styleId: { default: null as string | null },
   aiChanged: { default: false },
   /** user bookmark names starting in this paragraph */

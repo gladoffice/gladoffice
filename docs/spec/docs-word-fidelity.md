@@ -878,7 +878,8 @@ text is not text. Headers and footers are neither refreshed nor written.
 
 - Open: a plain control whose node has a value shows it: the first text run takes it in its own
   formatting, the other text runs go (content without a text run gets one at the end of its
-  paragraph), and `w:showingPlcHdr` is dropped. A line break in the
+  paragraph, or at its end in an inline control, in the control's own run formatting,
+  `w:sdtPr/w:rPr`), and `w:showingPlcHdr` is dropped. A line break in the
   value (LF, CRLF or CR) becomes `w:br` only in a `w:multiLine` control; Word runs the lines of
   any other control together. Any other control keeps its cached text; a control over an empty
   node keeps its placeholder.
@@ -918,6 +919,9 @@ Tests (`packages/docs-core/tests/docx-data-binding.test.ts`):
 - `text typed over an empty node placeholder is written; formatting next to a nested or space-padded control writes nothing`
 - `a control whose part the save writes from other options drops its binding`
 - `a tracked change to a bound control drops its binding and leaves the node`
+- `a value refreshed into a control with no text run takes the control’s run formatting`
+- `an edit of an inline control that had no run is written into its node`
+- `an edit through an unprefixed step is written into the unprefixed node`
 - `the save reads a binding however it is spelled and writes only the node it names`
 - `an unprefixed step, a page break, an empty paragraph and a deleted twin read and write as Word does`
 - `typing over the whole value of an inline control keeps the control`

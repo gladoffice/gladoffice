@@ -118,6 +118,41 @@ describe('content controls through edits', () => {
     expect(inside(xml, 3)).toEqual(['', 'entry'])
   })
 
+  it('a block content control in a table cell marks its paragraphs, not the ones Enter put outside it', async () => {
+    const marked = (editor: Parameters<Parameters<typeof editAndSave>[1]>[0]) =>
+      Array.from(editor.view.dom.querySelectorAll('td p[data-sdt]')).map((el) => el.textContent)
+    const { xml } = saved(
+      await editAndSave(
+        table([
+          control(1, p('one') + p('two'), '<w:alias w:val="Notes"/>') + p('plain'),
+          control(2, p('start')),
+          control(3, control(4, p('entry'), item), '<w15:repeatingSection/>'),
+        ]),
+        (editor) => {
+          expect(marked(editor)).toEqual(['one', 'two', 'start', 'entry'])
+          // with the caret in it, the control's box and name cover both its paragraphs
+          // jsdom does not focus on commands.focus(); the chrome follows the focus event
+          editor.view.dom.dispatchEvent(new FocusEvent('focus'))
+          editor.commands.setTextSelection(after(editor, 'two', 1))
+          const lit = Array.from(editor.view.dom.querySelectorAll('td .has-sdt'))
+          expect(lit.map((el) => el.textContent)).toEqual(['one', 'two'])
+          expect(lit[0]!.getAttribute('data-sdt-alias')).toBe('Notes')
+          // Enter at the start of 'start' puts the new line before the control; in the
+          // repeating-section item it stays in the item
+          for (const at of ['start', 'entry']) {
+            editor.commands.setTextSelection(after(editor, at, 0))
+            editor.commands.splitBlock()
+          }
+          expect(marked(editor)).toEqual(['one', 'two', 'start', '', 'entry'])
+        },
+      ),
+    )
+    // what the editor marks is what the save writes inside the controls
+    expect(inside(xml, 1)).toEqual(['one', 'two'])
+    expect(inside(xml, 2)).toEqual(['start'])
+    expect(inside(xml, 4)).toEqual(['', 'entry'])
+  })
+
   it('text typed on the line Enter made before a controlled cell paragraph stays before the control', async () => {
     const { xml } = saved(
       await editAndSave(table([control(1, p('start'))]), (editor) => {

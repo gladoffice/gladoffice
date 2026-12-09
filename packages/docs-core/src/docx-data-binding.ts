@@ -213,8 +213,13 @@ function splice(xml: string, edits: [number, number, string][]): string {
 const shown = (value: string, multi: boolean) => value.split(/\r\n?|\n/).join(multi ? '\n' : '')
 
 // The first text run takes the value in its own formatting; the other text runs go. Content
-// with no text run gets one, at the end of its paragraph.
-function refreshedContent(content: string, value: string, multi: boolean): string | undefined {
+// with no text run gets one, at the end of its paragraph, in the control's sdtPr/rPr (rPr).
+function refreshedContent(
+  content: string,
+  value: string,
+  multi: boolean,
+  rPr: string,
+): string | undefined {
   if (controlText(content) === shown(value, multi)) return
   const runs = [...content.matchAll(RUN)].filter((r) => r[0].match(TEXT))
   const text = value
@@ -223,11 +228,9 @@ function refreshedContent(content: string, value: string, multi: boolean): strin
     .join(multi ? '<w:br/>' : '')
   if (runs.length === 0) {
     const end = /<w:p(\s[^>]*)?\/>|<\/w:p>/.exec(content)
-    if (!end) return /<w:p[\s>]/.test(content) ? undefined : `${content}<w:r>${text}</w:r>`
-    const at =
-      end[0] === '</w:p>'
-        ? `<w:r>${text}</w:r></w:p>`
-        : `<w:p${end[1] ?? ''}><w:r>${text}</w:r></w:p>`
+    const added = `<w:r>${rPr}${text}</w:r>`
+    if (!end) return /<w:p[\s>]/.test(content) ? undefined : content + added
+    const at = end[0] === '</w:p>' ? `${added}</w:p>` : `<w:p${end[1] ?? ''}>${added}</w:p>`
     return content.slice(0, end.index) + at + content.slice(end.index + end[0].length)
   }
   return splice(
@@ -246,7 +249,13 @@ export const refreshDataBindings: DocumentPass = async (xml, pkg) => {
   if (!xml.includes('<w:dataBinding')) return xml
   const edits = controls(xml, await loadStores(pkg)).flatMap((c): [number, number, string][] => {
     const value = c.plain && c.node && textOf(c.node)
-    const content = value ? refreshedContent(xml.slice(c.from, c.to), value, c.multi) : undefined
+    // sdtEndPr, after sdtPr in the shell, formats the control's end mark, not its content
+    const rPr = /<w:rPr\s*>[\s\S]*?<\/w:rPr\s*>/.exec(
+      c.shell.slice(0, c.shell.indexOf('</w:sdtPr')),
+    )
+    const content = value
+      ? refreshedContent(xml.slice(c.from, c.to), value, c.multi, rPr?.[0] ?? '')
+      : undefined
     // the value replaces the placeholder text, so the control no longer shows it
     const shell = c.shell.replace(/<w:showingPlcHdr\s*\/>/, '')
     return content === undefined ? [] : [[c.at, c.to, shell + content]]

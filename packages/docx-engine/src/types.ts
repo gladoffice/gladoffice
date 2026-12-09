@@ -1256,6 +1256,10 @@ export interface TableParagraph extends ParaFormat {
   before?: true
   /** as Block.paraMarkIns */
   paraMarkIns?: true
+  /** the block content control around this cell paragraph (display-only: the cell patch keeps
+   *  the control's bytes); group numbers the controls of one cell, item = a repeating-section
+   *  item, which takes the paragraphs Enter adds in it */
+  control?: { alias: string; group: number; item?: true }
 }
 
 /** One cell border (a w:tcBorders child element) */
