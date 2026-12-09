@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { LIBRARY_SORTS, type LibrarySort } from '@gladoffice/music-library/sort'
-import { closeSync, fstatSync, openSync, readSync, statSync } from 'node:fs'
+import { closeSync, fstatSync, openSync, readSync, realpathSync, statSync } from 'node:fs'
 import { basename, extname } from 'node:path'
 import { flagBool, flagString, type ParsedArgs } from '../args'
 import { checkResult } from '../check'
@@ -32,12 +32,14 @@ import {
   scoreImportFile,
   serializeReadable,
   suggestChords,
+  tempoDetectOp,
   type MusicDoc,
   type VoiceNo,
   type ImportResult,
 } from '@gladoffice/music-core'
 import { readInput, resolveInput, resolveOutput, writeChecked } from '../fs'
 import { renderOverSource, resolveSoundOutput } from '../sound-output'
+import { detectTempoOps, referenceFlags } from './music-reference'
 import { opSuggestion, type OpFailure } from '../op-errors'
 import { rejectedBatch, runApplyBatch } from '../batch'
 import { aliasedDetail, canonicalOps, parseOpsArray, readOpsInput } from '../ops-input'
@@ -198,10 +200,14 @@ async function apply(
   // the stretchRhythm engine loads on use (music-core keeps it out of the editor's first open)
   await loadStretchRhythm()
   const { path, doc } = load(file, ctx)
-  // a transcribeAudio op stands for the ops of the melody it hears (music/hum.md)
+  // a transcribeAudio op stands for the ops of the melody it hears (music/hum.md), a
+  // detectTempo op for the tempo it hears (music/reference.md)
   // the caller's one op stays the batch: the ops it stands for land together or not at all
   // in every mode, counted and refused as that op
-  const sung = ops.findIndex((op) => (op as { op?: unknown } | null)?.op === 'transcribeAudio')
+  const sung = ops.findIndex((op) =>
+    HEARD.includes((op as { op?: unknown } | null)?.op as (typeof HEARD)[number]),
+  )
+  const heard = sung >= 0 ? HEARD.find((name) => name === (ops[sung] as { op: string }).op)! : ''
   const written = sung >= 0 ? await transcribe(doc, ops, sung, ctx, suggest) : undefined
   const film = await import('./music-film')
   const batch = await runApplyBatch(
@@ -230,8 +236,8 @@ async function apply(
         const r = applyMusicOps(doc, written)
         // one op sent is one record, whatever ops it stands for
         return 'failure' in r
-          ? { failure: { ...r.failure, index: 0, op: 'transcribeAudio' } }
-          : { ok: { ...r, summary: [`transcribeAudio: ${r.summary.join('; ')}`] } }
+          ? { failure: { ...r.failure, index: 0, op: heard } }
+          : { ok: { ...r, summary: [`${heard}: ${r.summary.join('; ')}`] } }
       }
       const r = applyMusicOps(doc, some, imported)
       return 'failure' in r ? { failure: r.failure } : { ok: r }
@@ -295,10 +301,14 @@ async function apply(
   })
 }
 
+/** The ops a host resolves by hearing a recording, each sent alone. */
+const HEARD = ['transcribeAudio', 'detectTempo'] as const
+
 /**
  * The ops a `transcribeAudio` op stands for: its audio file (WAV or FLAC, read here; any
  * other format is refused) mixed to mono and heard (docs/spec/music/hum.md, Agent
- * and command line). Refused when it is not alone or no melody is heard.
+ * and command line); or a `detectTempo` op's tempo (music/reference.md). Refused when it is
+ * not alone or nothing is heard.
  */
 async function transcribe(
   doc: MusicDoc,
@@ -307,29 +317,32 @@ async function transcribe(
   ctx: CommandContext,
   suggest: (f: OpFailure) => string,
 ): Promise<unknown[]> {
+  const name = (ops[index] as { op: (typeof HEARD)[number] }).op
   const refuse = (message: string) =>
-    rejectedBatch(
-      [{ index, op: 'transcribeAudio', code: 'op_rejected', message }],
-      ops.length,
-      suggest,
-    )
+    rejectedBatch([{ index, op: name, code: 'op_rejected', message }], ops.length, suggest)
   // a file refusal (outside the allowed roots, unreadable…) keeps its code and detail
   const refuseError = (error: unknown) =>
     error instanceof CliError
       ? rejectedBatch(
-          [{ index, op: 'transcribeAudio', code: error.reason, message: error.message }],
+          [{ index, op: name, code: error.reason, message: error.message }],
           ops.length,
           suggest,
           error.detail,
         )
       : refuse(error instanceof Error ? error.message : String(error))
-  const op = audioTranscribeOp(ops)
+  const op = name === 'detectTempo' ? tempoDetectOp(ops) : audioTranscribeOp(ops)
   if (!op) {
     // alone and valid it is resolved here; an invalid one gets the op's own refusal
     const r = ops.length === 1 ? applyMusicOps(doc, ops) : undefined
-    throw refuse(
-      r && 'failure' in r ? r.failure.error : 'Send transcribeAudio alone with an audio file.',
-    )
+    throw refuse(r && 'failure' in r ? r.failure.error : `Send ${name} alone with an audio file.`)
+  }
+  if (op.op === 'detectTempo') {
+    if (!op.file) throw refuse('detectTempo needs file: a WAV or FLAC recording.')
+    try {
+      return await detectTempoOps(resolveInput(op.file, ctx))
+    } catch (error) {
+      throw refuseError(error)
+    }
   }
   const hum = await import('@gladoffice/music-core/hum')
   // the destination first: a mistyped section or track is said before any audio is read
@@ -564,12 +577,19 @@ async function render(
     throw new CliError(EXIT.usage, '--end must be after --start', undefined, {
       reason: 'invalid_argument',
     })
+  const reference = await referenceFlags(args, ctx, doc)
   const output = destination()
+  // a render never writes over the recording it reads
+  if (reference && realpathSync(reference.path) === output)
+    throw new CliError(EXIT.usage, '--out must not be the --reference file', undefined, {
+      reason: 'invalid_argument',
+    })
   const result = await renderMusic(doc, format as 'wav' | 'mp3' | 'm4a' | 'flac', {
     ...(bitsRaw ? { bits: bitsRaw as 16 | 24 } : {}),
     ...(start !== undefined ? { start } : {}),
     ...(end !== undefined ? { end } : {}),
     ...(flagBool(args, 'tail') ? { tail: true } : {}),
+    ...(reference ? { reference } : {}),
   })
   await writeChecked(output, result.bytes)
   if (result.dropped.length) ctx.warn(infoDroppedWarning(format, result.dropped))
@@ -749,5 +769,6 @@ export const MUSIC_WARNING_CODES = [
   'info_dropped',
   'music_deviations',
   'parse',
+  'reference_mismatch',
   'silent_render',
 ] as const

@@ -13,6 +13,7 @@ import {
   scoreImportFile,
   scoreText,
   suggestChords,
+  tempoDetectOp,
   type VoiceNo,
   type ImportResult,
 } from '@gladoffice/music-core'
@@ -413,6 +414,29 @@ export function createMusicAgentSurface(
           output: error instanceof Error ? error.message : String(error),
           summary: rejected,
         }
+      }
+    }
+    // detectTempo hears the song's reference recording on this device (music/reference.md)
+    const tempo = tempoDetectOp(ops)
+    if (tempo && !controller.readOnly && !controller.lockedElsewhere) {
+      const call = longCall(run)
+      try {
+        if (!before.reference) throw new Error('The song has no reference recording.')
+        const { detectTempo } = await untilAborted(import('../reference/recording'), call.signal)
+        const bpm = await detectTempo(before.reference, before.global.bpm, call.signal)
+        if (controller.doc.reference?.hash !== before.reference.hash)
+          throw new Error(
+            'The reference recording changed while it was heard; nothing was written.',
+          )
+        sung = [{ op: 'setGlobal', bpm }]
+      } catch (error) {
+        return {
+          isError: true,
+          output: error instanceof Error ? error.message : String(error),
+          summary: rejected,
+        }
+      } finally {
+        call.end()
       }
     }
     const file = scoreImportFile(ops)

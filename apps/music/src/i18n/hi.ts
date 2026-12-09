@@ -24,6 +24,11 @@ export default {
   exportSvg: 'स्वरलिपि छवि (SVG)…',
   exportPng: 'स्वरलिपि छवि (PNG)…',
   exportAccompaniment: 'स्वरलिपि निर्यात में संगत शामिल',
+  addReference: 'Add reference audio…',
+  replaceReference: 'Replace reference audio…',
+  exportScoreOnly: 'Audio: score only',
+  exportScoreReference: 'Audio: score + reference',
+  exportReferenceOnly: 'Audio: reference only',
   importFailed:
     '“{name}” आयात नहीं किया जा सका: {reason}। कोई दूसरी MusicXML, MIDI या ABC फ़ाइल आज़माएँ।',
   notGladmusic: 'यह GladOffice की संगीत फ़ाइल नहीं है',

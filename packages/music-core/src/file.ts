@@ -16,6 +16,7 @@ import { BAR_KEY, MusicFileError, readMusicFileText, writeMusicText } from './fi
 import { FILE_MINOR, FILE_SCHEMA, VOICE_MINOR } from './file-version'
 import { readMusicMeta } from './file-meta'
 import { sectionMixFields } from './section-mix'
+import { MAX_REFERENCE_OFFSET_MS, MAX_REFERENCE_VOLUME, REFERENCE_HASH } from './reference'
 import { CATALOG_NAME } from '@gladoffice/platform/catalog-name'
 import {
   ARTICULATIONS,
@@ -311,6 +312,20 @@ const trackSchema = z.strictObject({
   extensions: extensionsSchema,
 })
 
+export const referenceFields = {
+  name: z.string().min(1).max(255),
+  hash: z.string().regex(REFERENCE_HASH, 'a SHA-256 in lowercase hex'),
+  size: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER),
+  offsetMs: z
+    .number()
+    .min(-MAX_REFERENCE_OFFSET_MS)
+    .max(MAX_REFERENCE_OFFSET_MS)
+    .describe('ms into the recording where bar 1 starts; negative: silence before it'),
+  volume: z.number().min(0).max(MAX_REFERENCE_VOLUME).describe('its level, 0 to 2 (1 as recorded)'),
+  muted: z.boolean(),
+}
+const referenceSchema = z.strictObject(referenceFields)
+
 export const musicDocSchema = z.strictObject({
   format: z.literal('gladmusic'),
   schema: z.literal(FILE_SCHEMA),
@@ -335,6 +350,7 @@ export const musicDocSchema = z.strictObject({
     limiter: z.boolean(),
     compression: finite.optional(),
   }),
+  reference: referenceSchema.optional(),
   extensions: extensionsSchema,
 })
 
@@ -425,11 +441,12 @@ export function readMusicFile(input: Uint8Array | string): {
       if (lenient && doc.lyrics) doc.lyrics = knownLyricFields(doc.lyrics)
       validateReferences(doc)
       // lyric versions are 2.1 (validateReferences checked them)
-      if (doc.lyrics !== undefined && minor < VOICE_MINOR)
-        throw new MusicFileError(
-          `lyrics needs "minor": ${VOICE_MINOR} (version 2.${VOICE_MINOR})`,
-          'lyrics',
-        )
+      for (const field of ['lyrics', 'reference'] as const)
+        if (doc[field] !== undefined && minor < VOICE_MINOR)
+          throw new MusicFileError(
+            `${field} needs "minor": ${VOICE_MINOR} (version 2.${VOICE_MINOR})`,
+            field,
+          )
       if (keepsVoices(doc)) {
         // kept sounds are 2.1: a 2.0 file with them is not one a 2.0 reader would open
         if (minor < VOICE_MINOR)

@@ -23,6 +23,11 @@ export default {
   exportSvg: '악보 이미지(SVG)…',
   exportPng: '악보 이미지(PNG)…',
   exportAccompaniment: '악보 내보내기에 반주 포함',
+  addReference: 'Add reference audio…',
+  replaceReference: 'Replace reference audio…',
+  exportScoreOnly: 'Audio: score only',
+  exportScoreReference: 'Audio: score + reference',
+  exportReferenceOnly: 'Audio: reference only',
   importFailed:
     '“{name}” 파일을 가져올 수 없습니다: {reason}. 다른 MusicXML, MIDI 또는 ABC 파일로 다시 시도하세요.',
   notGladmusic: 'GladOffice 음악 파일이 아닙니다.',

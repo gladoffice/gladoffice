@@ -15,6 +15,7 @@ import {
   SAMPLE_RATE,
   type Click,
   type MusicDoc,
+  type ReferenceMix,
 } from '@gladoffice/music-core'
 import type { MusicRenderer } from '@gladoffice/music-core/engine'
 import { clicksIn, type MetronomeSettings } from './metronome'
@@ -120,6 +121,18 @@ export class Player {
   private clicksUntil = 0
   /** a count-in to play before the next start (set by Play) */
   private leadIn = false
+  /**
+   * The reference recording (docs/spec/music/reference.md): what an audio export writes of it
+   * (the score only each time the song opens), and its playback, started and stopped with the
+   * score's own sources once its strip has loaded.
+   */
+  referenceMix = $state<ReferenceMix>('score')
+  follower: {
+    start(context: AudioContext, at: number, seconds: number, loop: LoopRange | null): void
+    stop(when?: number): void
+  } | null = null
+  private scoreBus: GainNode | null = null
+  private scoreLevel = 1
 
   constructor() {
     if (typeof Worker !== 'undefined') {
@@ -441,6 +454,7 @@ export class Player {
   private silence(when?: number): void {
     const playback = this.playback
     this.playback = null
+    this.follower?.stop(when)
     this.stopClicks(when)
     // A handover stops only the current playback at the join. An immediate stop
     // also cancels sources from earlier handovers that have not reached their join.
@@ -460,8 +474,25 @@ export class Player {
   private node(buffer: AudioBuffer): AudioBufferSourceNode {
     const node = this.context!.createBufferSource()
     node.buffer = buffer
-    node.connect(this.context!.destination)
+    node.connect(this.bus())
     return node
+  }
+
+  /** The score's level: 0 while only the reference is heard. */
+  setScoreLevel(level: number): void {
+    this.scoreLevel = level
+    if (this.scoreBus) this.scoreBus.gain.value = level
+  }
+
+  /** the destination itself until a reference first changes the score's level */
+  private bus(): AudioNode {
+    if (!this.scoreBus && this.scoreLevel === 1) return this.context!.destination
+    if (!this.scoreBus) {
+      this.scoreBus = this.context!.createGain()
+      this.scoreBus.gain.value = this.scoreLevel
+      this.scoreBus.connect(this.context!.destination)
+    }
+    return this.scoreBus
   }
 
   /**
@@ -512,6 +543,7 @@ export class Player {
     this.watch(playback, node)
     this.at = from / sr
     this.waiting = false
+    this.follower?.start(context, at, from / sr, loop)
     this.startClicks()
     const starters = this.starters
     this.starters = []
@@ -542,6 +574,7 @@ export class Player {
       playback.nodes.splice(playback.nodes.indexOf(node), 1)
       this.release(node)
       if (this.playback !== playback || !last) return
+      this.follower?.stop()
       this.stopClicks()
       const total = playback.track.left.length
       if (playback.end >= total) {

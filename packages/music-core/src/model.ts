@@ -10,6 +10,7 @@ import { VOICES } from './synth/instruments/index'
 import type { Voice } from './synth/instruments/voice'
 import type { VoiceData } from './synth/voice-data'
 import type { LyricVersions } from './lyric-versions'
+import type { MusicReference } from './reference'
 import type { Metadata } from '@gladoffice/gladformat/metadata'
 
 export const MUSIC_MIME = 'application/vnd.gladoffice.music+json'
@@ -393,6 +394,8 @@ export interface MusicDoc {
   form: string[]
   tracks: Track[]
   master: Master
+  /** 2.1: the reference recording's description; its bytes stay on the device */
+  reference?: MusicReference
   extensions?: Extensions
 }
 /**

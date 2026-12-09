@@ -157,6 +157,26 @@ export const transcribeHum = (
   options: HumOptions,
 ): HumResult => writeHum(hearHum(samples, sampleRate, undefined, clickedBpm(options)), options)
 
+/**
+ * A recording's tempo, whole quarter notes a minute, from the notes heard in it (`detectTempo`,
+ * docs/spec/music/reference.md): the singer's beat of step 5; none from fewer than 3 notes.
+ */
+export function heardTempo(notes: HumNote[]): number | undefined {
+  const guess = estimateBeat(notes)
+  if (!guess) return undefined
+  // the estimate leans towards 100 BPM to pick the beat, not to set it: with each interval's
+  // eighths chosen, the quarter that fits them best (least squares)
+  let sum = 0
+  let weight = 0
+  for (let i = 0; i + 1 < notes.length; i++) {
+    const ioi = notes[i + 1]!.start - notes[i]!.start
+    const halves = Math.max(1, Math.round(ioi / (guess / 2))) / 2
+    sum += ioi * halves
+    weight += halves * halves
+  }
+  return Math.round((60 * weight) / sum)
+}
+
 /** Where a `transcribeAudio` op writes: its track, or the score's first notes track. */
 export const transcribeTarget = (
   doc: MusicDoc,

@@ -23,6 +23,11 @@ export default {
   exportSvg: 'ภาพโน้ตเพลง (SVG)…',
   exportPng: 'ภาพโน้ตเพลง (PNG)…',
   exportAccompaniment: 'การส่งออกโน้ตเพลงรวมดนตรีประกอบ',
+  addReference: 'Add reference audio…',
+  replaceReference: 'Replace reference audio…',
+  exportScoreOnly: 'Audio: score only',
+  exportScoreReference: 'Audio: score + reference',
+  exportReferenceOnly: 'Audio: reference only',
   importFailed: 'ไม่สามารถนำเข้า “{name}” ได้: {reason} ลองใช้ไฟล์ MusicXML, MIDI หรือ ABC อื่น',
   notGladmusic: 'ไม่ใช่ไฟล์เพลงของ GladOffice',
   newerFile:

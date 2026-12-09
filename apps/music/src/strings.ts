@@ -26,6 +26,12 @@ export const en = {
   exportSvg: 'Score image (SVG)…',
   exportPng: 'Score image (PNG)…',
   exportAccompaniment: 'Score exports include accompaniment',
+  // the reference recording (docs/spec/music/reference.md)
+  addReference: 'Add reference audio…',
+  replaceReference: 'Replace reference audio…',
+  exportScoreOnly: 'Audio: score only',
+  exportScoreReference: 'Audio: score + reference',
+  exportReferenceOnly: 'Audio: reference only',
   importFailed: 'Could not import “{name}”: {reason}. Try another MusicXML, MIDI or ABC file.',
   notGladmusic: 'it is not a GladOffice music file.',
   // a file of a newer minor version (docs/spec/music/editor.md, Files of a newer version)

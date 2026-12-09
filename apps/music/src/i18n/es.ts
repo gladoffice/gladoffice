@@ -25,6 +25,11 @@ export default {
   exportSvg: 'Imagen de la partitura (SVG)…',
   exportPng: 'Imagen de la partitura (PNG)…',
   exportAccompaniment: 'Las partituras exportadas incluyen el acompañamiento',
+  addReference: 'Add reference audio…',
+  replaceReference: 'Replace reference audio…',
+  exportScoreOnly: 'Audio: score only',
+  exportScoreReference: 'Audio: score + reference',
+  exportReferenceOnly: 'Audio: reference only',
   importFailed:
     'No se pudo importar «{name}»: {reason}. Pruebe con otro archivo MusicXML, MIDI o ABC.',
   notGladmusic: 'no es un archivo de música de GladOffice.',

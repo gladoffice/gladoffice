@@ -106,6 +106,12 @@ const GROUPS: { name: string; summary: string; ops: MusicOpName[] }[] = [
       'tempo (written tempos follow), key, time signature, title, transposing the whole piece, doubling or halving note values',
     ops: ['setGlobal', 'setMeta', 'transposePiece', 'stretchRhythm', 'importScore'],
   },
+  {
+    name: 'reference',
+    summary:
+      "the song's one reference recording (listened to while writing, never stored in the file): where bar 1 starts in it, its volume and mute, and the tempo heard in it",
+    ops: ['setReference', 'clearReference', 'detectTempo'],
+  },
 ]
 
 const EXAMPLES: Partial<Record<MusicOpName, string[]>> = {
@@ -113,6 +119,8 @@ const EXAMPLES: Partial<Record<MusicOpName, string[]>> = {
   transcribeAudio: [
     '{"op":"transcribeAudio","file":"hum.wav","section":"a","bar":1,"track":"melody","toKey":true}',
   ],
+  setReference: ['{"op":"setReference","offsetMs":1250,"volume":0.7}'],
+  detectTempo: ['{"op":"detectTempo","file":"take.wav"}'],
   setBarNotes: [
     '{"op":"setBarNotes","section":"a","bar":1,"notes":"G4/4;mf B4/4 D5/4 B4/4 | C5/2. r/4 | E5/8;(1 D5/8;1) C5+E5/4~ C5+E5/2 | E5/8;3:2/8 D5/8 C5/8 B4/4 r/2 v2: G4/1"}',
     '{"op":"setBarNotes","section":"a","bar":3,"track":"melody","voice":2,"notes":"C4/2 G3/2"}',
@@ -202,15 +210,21 @@ export function scoreImportFile(ops: unknown[]): string | undefined {
   return OP_SCHEMAS.importScore.safeParse(op).data?.file
 }
 
-/** A validated standalone transcribeAudio op, for the host to read its file and resolve. */
-export function audioTranscribeOp(
+/** A validated standalone op of the ones a host resolves by hearing a recording. */
+function standaloneOp<N extends 'transcribeAudio' | 'detectTempo'>(
   ops: unknown[],
-): Extract<MusicOp, { op: 'transcribeAudio' }> | undefined {
+  name: N,
+): Extract<MusicOp, { op: N }> | undefined {
   if (ops.length !== 1) return
   const op = normalizeOp(opAliasIndex(musicOpCatalogBody().ops), ops[0])
-  if ((op as { op?: unknown } | null)?.op !== 'transcribeAudio') return
-  return OP_SCHEMAS.transcribeAudio.safeParse(op).data
+  if ((op as { op?: unknown } | null)?.op !== name) return
+  return OP_SCHEMAS[name].safeParse(op).data as Extract<MusicOp, { op: N }> | undefined
 }
+
+/** A validated standalone transcribeAudio op, for the host to read its file and resolve. */
+export const audioTranscribeOp = (ops: unknown[]) => standaloneOp(ops, 'transcribeAudio')
+/** A validated standalone detectTempo op, for the host to hear its recording and resolve. */
+export const tempoDetectOp = (ops: unknown[]) => standaloneOp(ops, 'detectTempo')
 
 export const usageOf = (name: MusicOpName) => `Usage: ${name} ${signatureOf(opSchemaJson(name))}`
 

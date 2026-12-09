@@ -48,6 +48,7 @@ export {
   describeDuration,
   musicOpCatalogBody,
   scoreImportFile,
+  tempoDetectOp,
   nudgePitch,
   parseDuration,
   usageOf,
@@ -125,3 +126,11 @@ export {
 } from './metronome'
 export { DRUM_PARTS, TRACK_ROLES, trackClef, type DrumPart, type TrackRoleName } from './tracks'
 export { scoreText } from './score-text'
+export {
+  mixReference,
+  monoHead,
+  REFERENCE_MIXES,
+  type MusicReference,
+  type ReferenceAudio,
+  type ReferenceMix,
+} from './reference'

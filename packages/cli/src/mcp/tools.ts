@@ -250,6 +250,7 @@ export const PATH_KEYS = new Set([
   'spec',
   'template',
   'brief',
+  'reference',
 ])
 
 /** whether a parameter takes a path, so a remote client may give a URL for it */

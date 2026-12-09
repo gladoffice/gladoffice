@@ -25,6 +25,11 @@ export default {
   exportSvg: '楽譜画像（SVG）…',
   exportPng: '楽譜画像（PNG）…',
   exportAccompaniment: '楽譜の書き出しに伴奏を含める',
+  addReference: 'Add reference audio…',
+  replaceReference: 'Replace reference audio…',
+  exportScoreOnly: 'Audio: score only',
+  exportScoreReference: 'Audio: score + reference',
+  exportReferenceOnly: 'Audio: reference only',
   importFailed:
     '「{name}」を読み込めませんでした：{reason}。別のMusicXML、MIDIまたはABCファイルを試してください。',
   notGladmusic: 'GladOfficeの音楽ファイルではありません',
