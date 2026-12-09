@@ -623,16 +623,28 @@ last column (XFD) are LET names, not a column range`.
     medium time, as Excel patterns: `dddd, d. mmmm yyyy` and `hh:mm:ss` in Germany);
   - every number shows the region's decimal and group separators and day and month names
     (numfmt's `locale`, in Univer's grid formatter and in ours alike), unless the format's
-    own `[$-LCID]` tag names another locale. The separators are `Intl`'s for the locale
-    (Mexico writes `1,234.5`, though numfmt's `es-MX` is Spain's); where numfmt's differ,
-    its locale takes `Intl`'s, so display and reading agree. Where numfmt has no tables for
+    own `[$-LCID]` tag names another locale. The decimal and group separators are `Intl`'s
+    for the locale (owner decision, 2026-12-09: Mexico writes `1,234.5`, though numfmt's
+    `es-MX` is Spain's; Austria groups with a space, not numfmt's `.`; Switzerland and
+    Liechtenstein with the apostrophe `Intl` writes); where numfmt's differ, its locale takes
+    `Intl`'s, so display and reading agree. Where numfmt has no tables for
     the locale (Estonia, Malaysia, Kenya, Iran…), its separators, month and day names and AM/PM
     come from `Intl`; Excel's one-letter `a/p` shows `a` or `p` in every region, as in Excel;
     a long date keeps the words `Intl` writes around it, an era too (`ค.ศ.` in Thailand);
   - the Format Cells dialog's preview shows its sample as the grid does;
   - `convert xlsx→csv` writes a formula the file stores without a value by its format, as the
     grid shows it. One MCP server takes conversions that use a region one at a time, so each
-    keeps its own.
+    keeps its own;
+  - Save as CSV (Export, Save, Save As, the agent's CSV and `convert xlsx→csv`;
+    `regionCsvDelimiter` in `@gladoffice/sheets-core/csv-field`) separates fields with a
+    semicolon where the region's decimal is a comma, as Excel does there, else with a comma
+    (owner decision, 2026-12-09). A semicolon CSV leaves a decimal `1,5` bare and quotes a
+    tab and a comma that is not between two digits (`"Smith, J."`), so a one-column file
+    reopens whole; a TSV keeps the tab;
+  - copied text is the text the grid shows (owner decision, 2026-12-09, as Excel): a General
+    number in the region's separators (`1,5`), a formatted one as its format draws it, also
+    for a selection too large to load, read straight from the file (the 1904 date system
+    taken into account).
 
   **Typed values and CSV files (phase 3).** One strict reader,
   `@gladoffice/sheets-core/region-input` (`regionValue`), reads a whole text as the region
@@ -662,8 +674,8 @@ last column (XFD) are LET names, not a column range`.
   1904 date system workbook is 1,462 days less.
 
   CSV (the engine's `open_csv`, the app and `convert` alike; not in en-US): the delimiter is
-  found by the CSV delimiter rule below. Each field, quoted or not (Save
-  as CSV quotes `"1,5"`, as Excel does), is then read by the region's reader (the engine's
+  found by the CSV delimiter rule below. Each field, quoted or not (a comma CSV quotes
+  `"1,5"`, as Excel does), is then read by the region's reader (the engine's
   `CsvRegion`, the same rules without `%` or a missing year); everything else stays text.
   Dates take format 14 (the CSV
   skeleton's second cell style). The row limit and the cell limit work as before.
@@ -723,7 +735,9 @@ saves the file's format`, `a format taken off a cell in a formatted column saves
   Sheets' own CSV (Export, Save, Save As and the CLI's xlsx→csv; one writer, `csvField` in
   `@gladoffice/sheets-core/csv-field`) quotes a field that holds a comma, a semicolon, a tab,
   a quote or a line break, so the rule reads it back as written: `"ACME;Ltd",3` (Excel
-  leaves the semicolon bare, and the rule would split there). A TSV quotes only tabs, quotes
+  leaves the semicolon bare, and the rule would split there). A semicolon CSV (a
+  decimal-comma region, Region formats above) quotes a semicolon, a tab, a quote, a line break
+  and a comma that is not between two digits. A TSV quotes only tabs, quotes
   and line breaks (a `.tsv` pins the tab). A reopen that discards the tab's edits leaves the
   tab saved when nothing was saved since it opened, as the document is its file again
   (`EditorContext.onReverted`; shell.md, Save state); Document properties chosen count as an
@@ -773,7 +787,7 @@ auto|point|comma` for csv→xlsx (MCP `convert`'s `decimal`) and `sheet --decima
   (`packages/cli/tests/convert-region.test.ts`); the delimiter table holds the `commaDecimals`
   cases.
 
-  Not region-dependent: formulas, copied text and chart labels.
+  Not region-dependent: formulas and chart labels.
   Acceptance (unit, `packages/sheets-core/tests/region-input.test.ts`): `the region reads
 numbers and dates as it writes them`, `Mexico reads a decimal point`, `en-US reads nothing`,
   `a typed date may end in a time`;
@@ -799,7 +813,14 @@ separators`; (`packages/cli/tests/convert-region.test.ts`) `convert --region wri
 uncached formula by its format`, `concurrent conversions keep their own regions`;
   (`apps/sheets/tests/region-display.test.ts`) `the grid's formatter and the engine take the
 Region`; (`packages/cli/tests/convert-region.test.ts`) `convert --region shows dates and
-numbers as that region does`.
+numbers as that region does`. The owner decisions of 2026-12-09: (`region-formats.test.ts`)
+  `the group separator is Intl's where only it differs from numfmt's`;
+  (`apps/sheets/tests/csv-export.test.ts`) `Save as CSV writes semicolons where the decimal is
+a comma, and the file reopens`, `Save as CSV and the agent's CSV take the Region's delimiter;
+TSV keeps the tab`, and `convert --region shows dates and numbers as that region does` above;
+  (`apps/sheets/tests/clipboard-tsv.test.ts`) `a copied General number is the text the grid
+shows in the Region`; (`apps/sheets/tests/copy-materialize.test.ts`) `a copy past the
+full-load budget takes the text the grid shows in the Region`.
 
 - **Phase 7:**
   - Imported `aboveAverage` conditional formats compare numeric cells against the

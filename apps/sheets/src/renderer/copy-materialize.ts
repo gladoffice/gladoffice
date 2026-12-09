@@ -13,9 +13,10 @@
  * (values as displayed, no styles) so the clipboard never carries blanks
  * for cells the file has.
  */
-import { CellValueType, numfmt } from '@univerjs/core'
+import { CellValueType } from '@univerjs/core'
 import { ISheetClipboardService } from '@univerjs/sheets-ui'
 
+import { displayText } from '@gladoffice/sheets-core/display-text'
 import { formatAddress } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { FULL_LOAD_MAX_CELLS } from './app-constants'
 import { clipboardField } from './clipboard-tsv'
@@ -35,14 +36,14 @@ const COPY_MATERIALIZE_MAX_CELLS = FULL_LOAD_MAX_CELLS
 
 type CopyOutcome = 'grid' | 'done' | 'refused'
 
-/// TSV text for a directly read cell: number formats apply like the grid
-/// would show them; rich text collapsed to its plain run text upstream.
-function directCopyField(cell: RawCopyCell | undefined): string {
+/// TSV text for a directly read cell: a number as the grid shows it, in the Region
+/// (spreadsheet.md, Region formats: copied text is the displayed text); rich text
+/// collapsed to its plain run text upstream.
+function directCopyField(cell: RawCopyCell | undefined, date1904: boolean): string {
   if (!cell || cell.v === null || cell.v === undefined) return ''
-  const pattern = (cell.s as { n?: { pattern?: string } } | null)?.n?.pattern
-  if (typeof cell.v === 'number' && pattern && pattern !== 'General') {
-    const text = numfmt.format(pattern, cell.v, { throws: false })
-    if (typeof text === 'string') return clipboardField({ v: text, t: CellValueType.STRING })
+  if (typeof cell.v === 'number' && cell.t !== CellValueType.BOOLEAN) {
+    const pattern = (cell.s as { n?: { pattern?: string } } | null)?.n?.pattern
+    return clipboardField({ v: displayText(cell.v, pattern, date1904), t: CellValueType.STRING })
   }
   return clipboardField({
     v: cell.v,
@@ -50,8 +51,8 @@ function directCopyField(cell: RawCopyCell | undefined): string {
   })
 }
 
-function directCopyPlainText(rows: readonly (readonly RawCopyCell[])[]): string {
-  return rows.map((row) => row.map((cell) => directCopyField(cell)).join('\t')).join('\n')
+function directCopyPlainText(rows: readonly (readonly RawCopyCell[])[], date1904: boolean): string {
+  return rows.map((row) => row.map((cell) => directCopyField(cell, date1904)).join('\t')).join('\n')
 }
 
 async function materializeSelection(
@@ -117,7 +118,7 @@ async function materializeSelection(
       return 'refused'
     }
     try {
-      await navigator.clipboard.writeText(directCopyPlainText(source))
+      await navigator.clipboard.writeText(directCopyPlainText(source, state.file.date1904 === true))
     } catch {
       setMessage(t('appRangeTooManyCells', { range: rangeText, max: COPY_MATERIALIZE_MAX_CELLS }))
       return 'refused'

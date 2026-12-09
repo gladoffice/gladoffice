@@ -3565,7 +3565,8 @@ keep their own controls in the top bar.
     region-dependent built-in formats are shown, and typed numbers, dates and CSV files
     are read, with the region's date formats and decimal and group separators, from `Intl`
     for the region's main language (`de-CH`, `en-US`), the Gregorian calendar and Latin
-    digits.
+    digits; Save as CSV writes semicolons where the decimal is a comma, and copied cells are
+    their shown text (owner decision, 2026-12-09).
 
   Acceptance (`packages/platform/tests/region.test.ts`): `the region follows the system,
 then the browser's languages, then the interface language`, `a stored region wins and an

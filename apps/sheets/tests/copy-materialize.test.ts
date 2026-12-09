@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { useRegionFormats } from '@gladoffice/sheets-core/region-formats'
 import { installCopyMaterialize } from '../src/renderer/copy-materialize'
 import { ensureLazyRangeLoaded, readCopySourceDirect } from '../src/renderer/univer-sync'
 
@@ -17,6 +18,7 @@ function harness(opts: {
   ops: unknown[]
   selection: { row: number; column: number; height: number; width: number }
   loaded?: { startRow: number; endRow: number; startColumn: number; endColumn: number }
+  date1904?: boolean
 }) {
   const messages: string[] = []
   const clipboard = { copy: vi.fn().mockResolvedValue(true), cut: vi.fn() }
@@ -37,7 +39,10 @@ function harness(opts: {
   }
   const state = {
     formulaMode: false,
-    file: { sheets: [{ id: 's1', rowCount: opts.fileRows, columnCount: opts.fileCols }] },
+    file: {
+      sheets: [{ id: 's1', rowCount: opts.fileRows, columnCount: opts.fileCols }],
+      date1904: opts.date1904 === true,
+    },
     editJournal: { structuralOps: new Map([['s1', opts.ops]]) },
     loadedRanges: new Map(opts.loaded ? [['s1', opts.loaded]] : []),
   }
@@ -166,6 +171,38 @@ describe('copy materialize screen extent', () => {
     expect(written).toEqual(['Año\t1,234.50\n\tTRUE'])
     expect(h.messages.at(-1)).toMatch(/A1:DP12000.*1,440,000.*250,000/)
     dispose()
+  })
+
+  it('a copy past the full-load budget takes the text the grid shows in the Region', async () => {
+    // spreadsheet.md, Region formats: copied text is the displayed text (owner, 2026-12-09)
+    const written: string[] = []
+    Object.defineProperty(globalThis, 'navigator', {
+      configurable: true,
+      value: { clipboard: { writeText: async (text: string) => void written.push(text) } },
+    })
+    mockDirect.mockResolvedValue([
+      [
+        { v: 1.5, t: 2, s: null, f: null, fileFormula: null },
+        { v: 1234.5, t: 2, s: { n: { pattern: '#,##0.00' } }, f: null, fileFormula: null },
+        { v: 0, t: 2, s: { n: { pattern: 'd/m/yyyy' } }, f: null, fileFormula: null },
+      ],
+    ])
+    const h = harness({
+      fileRows: 12000,
+      fileCols: 120,
+      ops: [],
+      selection: { row: 0, column: 0, height: 12000, width: 120 },
+      date1904: true,
+    })
+    useRegionFormats('DE')
+    const { dispose } = h.installer()
+    try {
+      expect(await h.clipboard.copy()).toBe(true)
+    } finally {
+      useRegionFormats(undefined)
+      dispose()
+    }
+    expect(written).toEqual(['1,5\t1.234,50\t1/1/1904'])
   })
 
   it('refuses a cut past the full-load budget instead of clearing unseen cells', async () => {

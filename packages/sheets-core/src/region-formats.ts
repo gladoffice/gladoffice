@@ -65,16 +65,17 @@ export function useRegionFormats(region: string | undefined): void {
   }
   // numfmt writes a locale it has no tables for in English
   if (!numfmt.getLocale(locale)) numfmt.addLocale(intlLocale(locale), locale)
-  // the separators as numfmt writes them for the locale, unless Intl's decimal differs (numfmt
-  // knows `es-MX` only as Spain): then Intl's, for numfmt too, so display and reading agree
+  // the separators are Intl's, for numfmt too where its own differ (it knows `es-MX` only as
+  // Spain, groups Austria with `.`; owner decision, 2026-12-09), so display and reading agree
   let [group = ',', decimal = '.'] = [
     ...numfmt.format('#,##0.0', 1000, { locale }).replace(/\d/g, ''),
   ]
   const parts = new Intl.NumberFormat(locale, { numberingSystem: 'latn' }).formatToParts(1234567.5)
   const intlDecimal = parts.find((part) => part.type === 'decimal')?.value
-  if (intlDecimal && intlDecimal !== decimal) {
+  const intlGroup = parts.find((part) => part.type === 'group')?.value ?? ''
+  if (intlDecimal && (intlDecimal !== decimal || intlGroup !== group)) {
     decimal = intlDecimal
-    group = parts.find((part) => part.type === 'group')?.value ?? ''
+    group = intlGroup
     numfmt.addLocale({ ...numfmt.getLocale(locale), group, decimal }, locale)
   }
   current = {

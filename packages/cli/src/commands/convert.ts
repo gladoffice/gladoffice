@@ -145,7 +145,7 @@ export const convertCommand: CommandDef = {
       name: 'region',
       value: 'XX',
       description:
-        'xlsx→csv/html, csv→xlsx: dates and numbers as region XX writes them, e.g. DE (default: US)',
+        'xlsx→csv/html, csv→xlsx: dates and numbers as region XX writes them, a CSV split by ; where its decimal is a comma, e.g. DE (default: US)',
     },
     {
       name: 'delimiter',

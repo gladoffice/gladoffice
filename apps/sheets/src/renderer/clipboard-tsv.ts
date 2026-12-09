@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * Clipboard plain-text interop. Univer's copy joins raw cell text with
  * tabs — booleans land as 1/0 and embedded newlines go out unquoted (as bare
@@ -15,9 +17,28 @@ import {
 } from '@univerjs/core'
 import { ISheetClipboardService } from '@univerjs/preset-sheets-core'
 
+import { displayText } from '@gladoffice/sheets-core/display-text'
 import type { UniverRuntime } from './univer-state'
 
 type ClipboardCell = ICellData & { displayV?: string }
+
+/// A General number as the grid draws it, in the Region (Univer's numfmt interceptor leaves
+/// General alone, so its displayV is the raw `1.5`): copied text is the displayed text
+/// (spreadsheet.md, Region formats). A text the interceptor wrote stays.
+export function shownCell<C extends ClipboardCell | null | undefined>(
+  cell: C,
+  pattern?: string,
+): C {
+  if (
+    !cell ||
+    typeof cell.v !== 'number' ||
+    cell.t === CellValueType.BOOLEAN ||
+    (pattern && pattern !== 'General') ||
+    (cell.displayV !== undefined && cell.displayV !== String(cell.v))
+  )
+    return cell
+  return { ...cell, displayV: displayText(cell.v, 'General', false) }
+}
 
 /// One TSV field: booleans as TRUE/FALSE, newlines normalized to \n, and
 /// CSV-style quoting when the text carries tabs/newlines/quotes.
@@ -80,10 +101,10 @@ export function installTsvClipboardFix(runtime: UniverRuntime): { dispose(): voi
       return content
     }
     try {
-      const worksheet = instanceService
-        .getUniverSheetInstance(workbookId)
-        ?.getSheetBySheetId(worksheetId)
-      if (!worksheet) return content
+      const workbook = instanceService.getUniverSheetInstance(workbookId)
+      const worksheet = workbook?.getSheetBySheetId(worksheetId)
+      if (!workbook || !worksheet) return content
+      const styles = workbook.getStyles()
       const { rows, cols } = content.discreteRange
       const bounds = {
         startRow: Math.min(...rows),
@@ -98,11 +119,10 @@ export function installTsvClipboardFix(runtime: UniverRuntime): { dispose(): voi
         bounds.endColumn,
         CellModeEnum.Both,
       )
-      const plain = plainTextFromCells(
-        rows,
-        cols,
-        (row, column) => matrix.getValue(row, column) ?? null,
-      )
+      const plain = plainTextFromCells(rows, cols, (row, column) => {
+        const cell = matrix.getValue(row, column) ?? null
+        return shownCell(cell, styles.getStyleByCell(cell ?? undefined)?.n?.pattern)
+      })
       return { ...content, plain }
     } catch {
       return content

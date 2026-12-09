@@ -38,6 +38,26 @@ it('a region brings its long date, time and separators', () => {
   expect(show(1234.5, '#,##0.00')).toBe("1'234.50")
 })
 
+it("the group separator is Intl's where only it differs from numfmt's", () => {
+  // owner decision, 2026-12-09: Austria groups with a space, not numfmt's `.`; Switzerland and
+  // Liechtenstein with the apostrophe Intl writes
+  const intl = (locale: string) =>
+    new Intl.NumberFormat(locale).formatToParts(1234567.5).find((p) => p.type === 'group')!.value
+  for (const [region, locale] of [
+    ['AT', 'de-AT'],
+    ['CH', 'de-CH'],
+    ['LI', 'de-LI'],
+  ] as const) {
+    useRegionFormats(region)
+    expect(regionFormats().locale).toBe(locale)
+    expect(regionFormats().group, region).toBe(intl(locale))
+    expect(show(1234.5, '#,##0.00'), region).toBe(`1${intl(locale)}234${regionFormats().decimal}50`)
+  }
+  useRegionFormats('AT')
+  expect(regionFormats().decimal).toBe(',')
+  expect(regionFormats().group).not.toBe('.')
+})
+
 it('en-US stays the default', () => {
   expect(regionFormats()).toEqual({
     locale: 'en-US',
