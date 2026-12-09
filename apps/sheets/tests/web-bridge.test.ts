@@ -782,9 +782,12 @@ describe('the office converter', () => {
     const reopened = await api.reopenText({ delimiter: ';', decimal: ',' })
     expect(worker.csv.at(-1)).toMatchObject({ delimiter: ';', marks: ',.' })
     expect(reopened.commaDecimals).toBeUndefined()
+    // Reopen as… starts at it (spreadsheet.md, CSV decimal separator)
+    expect(reopened.textDecimal).toBe(',')
     // a delimiter chosen later keeps the decimal
-    await api.reopenText({ delimiter: ',' })
+    const later = await api.reopenText({ delimiter: ',' })
     expect(worker.csv.at(-1)).toMatchObject({ delimiter: ',', marks: ',.' })
+    expect(later.textDecimal).toBe(',')
   })
 
   it('a CSV reaches the engine worker as its raw bytes and the page decodes nothing', async () => {

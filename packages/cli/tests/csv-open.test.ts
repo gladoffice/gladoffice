@@ -114,4 +114,24 @@ describe('a CSV as Sheets opens it', () => {
       A3: 's:bread; milk; eggs',
     })
   })
+
+  it('sheet read takes a CSV that starts with PK for text', async () => {
+    const dir = tempDir()
+    const csv = join(dir, 'stock.csv')
+    writeFileSync(csv, 'PKG,Qty\r\nBox,2\r\n')
+    const r = await run(['sheet', 'read', csv, '--json'])
+    expect(r.code, r.stdout).toBe(0)
+    expect(r.json().detail.rows).toEqual([
+      ['PKG', 'Qty'],
+      ['Box', 2],
+    ])
+    // a sep= line ended by a lone CR is a declaration (the shared case table)
+    const sep = join(dir, 'pipes.csv')
+    writeFileSync(sep, 'sep=|\rA|B\r1|2\r')
+    const piped = await run(['sheet', 'read', sep, '--json'])
+    expect(piped.json().detail.rows).toEqual([
+      ['A', 'B'],
+      [1, 2],
+    ])
+  })
 })

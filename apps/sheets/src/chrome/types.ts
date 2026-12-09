@@ -119,6 +119,7 @@ export interface ChromeSnapshot {
   readonly selectionInPivot: boolean
   /// A tab opened from a CSV or TSV file: the delimiter it opened with (Reopen as…).
   readonly csvDelimiter: string | null
+  readonly csvDecimal: string | null
   /// Univer's find service, once a session first revealed Find and Replace; the
   /// panel stays mounted from then on and shows while the session is revealed.
   readonly findReplace: IFindReplaceService | null
@@ -152,6 +153,7 @@ export const EMPTY_SNAPSHOT: ChromeSnapshot = {
   activeCellA1: '',
   selectionInPivot: false,
   csvDelimiter: null,
+  csvDecimal: null,
   findReplace: null,
   chartPanel: null,
   slicers: [],

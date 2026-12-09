@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // docs/spec/editors/spreadsheet.md, Region formats, Typed values and CSV files
 import { CellValueType } from '@univerjs/core'
-import { afterEach, expect, it } from 'vitest'
+import { afterEach, expect, it, vi } from 'vitest'
 import { useRegionFormats } from '@gladoffice/sheets-core/region-formats'
 import * as csv from '@gladoffice/xlsx-gateway/gateway/csv-import'
 import { csvImportValues } from '../src/renderer/data-tools-actions'
@@ -118,4 +118,27 @@ it('Data From Text/CSV reads by the Region', () => {
   expect(csvImportValues('1.5,1,5,9.3.2016,007\n', csv, false)).toEqual([
     [{ v: 1.5 }, { v: 1 }, { v: 5 }, { v: '9.3.2016' }, { v: '007' }],
   ])
+})
+
+it('From Text/CSV parses a semicolon file once', () => {
+  // the prose guard parses a ; or tab file to decide; its rows are the import's
+  const parseCsv = vi.fn(csv.parseCsv)
+  const parseCsvAuto = vi.fn(csv.parseCsvAuto)
+  const read = { ...csv, parseCsv, parseCsvAuto }
+  expect(csvImportValues('a;b\n1;2\n', read, false)).toEqual([
+    [{ v: 'a' }, { v: 'b' }],
+    [{ v: 1 }, { v: 2 }],
+  ])
+  expect(parseCsvAuto).toHaveBeenCalledOnce()
+  expect(parseCsv).not.toHaveBeenCalled()
+  expect(csv.parseCsvAuto('a;b\n1;2\n')).toEqual({
+    rows: [
+      ['a', 'b'],
+      ['1', '2'],
+    ],
+    delimiter: { delimiter: ';', ambiguous: false },
+  })
+  // a delimiter chosen by hand is parsed as given
+  csvImportValues('a;b\n', read, false, { delimiter: ',' })
+  expect(parseCsv).toHaveBeenCalledOnce()
 })

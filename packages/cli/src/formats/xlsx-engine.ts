@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { basename, extname } from 'node:path'
 import initXlsxWasm, { set_text_format, XlsxEngine } from '@gladoffice/xlsx-wasm/engine'
 import { textFunction } from '@gladoffice/sheets-core/display-text'
+import { at } from '@gladoffice/platform/zip-names'
 import { xlsxWasmPath } from '../resources'
 import { CliError, EXIT } from '../result'
 import { csvToXlsx, sheetNameFromStem } from './csv'
@@ -66,9 +67,10 @@ export class XlsxEngineClient {
     let bytes: Uint8Array = readFileSync(path)
     let name = basename(path)
     // a CSV or TSV opens as the app opens it: one sheet named after the file, through the
-    // same import (Convert's csv → xlsx); a workbook renamed .csv is still read as itself
+    // same import (Convert's csv → xlsx); a workbook renamed .csv is still read as itself,
+    // known by its ZIP local header, not by a text that starts with PK
     const ext = extname(path).toLowerCase()
-    if ((ext === '.csv' || ext === '.tsv') && !(bytes[0] === 0x50 && bytes[1] === 0x4b)) {
+    if ((ext === '.csv' || ext === '.tsv') && !at(bytes, 0, [0x50, 0x4b, 0x03, 0x04])) {
       const stem = basename(path, extname(path))
       // a sheet read has no warning channel here; convert and create warn `csv_truncated`
       const delimiter = csv.delimiter ?? (ext === '.tsv' ? '\t' : undefined)

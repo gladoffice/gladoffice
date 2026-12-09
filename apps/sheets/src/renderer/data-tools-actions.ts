@@ -113,12 +113,15 @@ type CsvModule = typeof import('@gladoffice/xlsx-gateway/gateway/csv-import')
  */
 export function csvImportValues(
   text: string,
-  { csvDelimiter, isNumericCell, parseCsv }: CsvModule,
+  { isNumericCell, parseCsv, parseCsvAuto }: CsvModule,
   date1904: boolean,
   { delimiter, decimal }: CsvChoice = {},
 ): ICellData[][] | null {
   const formats = regionCsvFormats(decimal)
-  const rows = parseCsv(text, delimiter ?? csvDelimiter(text, formats?.decimal === ',').delimiter)
+  const rows =
+    delimiter === undefined
+      ? parseCsvAuto(text, formats?.decimal === ',').rows
+      : parseCsv(text, delimiter)
   const columns = rows.reduce((width, row) => Math.max(width, row.length), 0)
   if (rows.length * columns > CSV_IMPORT_MAX_CELLS) return null
   return rows.map((row) =>

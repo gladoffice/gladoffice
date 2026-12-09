@@ -39,7 +39,7 @@ import { designMdError, designMdSlidesTheme, readDesignMd } from '../formats/des
 import { markdownToDocx } from '../formats/markdown'
 import { runWorkbookDsl } from '../formats/xlsx-dsl'
 import { columnLabel } from '@gladoffice/xlsx-gateway/domain/cell-address'
-import { csvToXlsx, sheetNameFromStem } from '../formats/csv'
+import { csvChoiceFlags, csvToXlsx, sheetNameFromStem } from '../formats/csv'
 import { aliasedDetail, canonicalOps, readOpsInput } from '../ops-input'
 import type { CommandContext, CommandDef } from '../registry'
 import { CliError, EXIT, type CommandResult } from '../result'
@@ -224,17 +224,13 @@ async function createXlsx(
       reason: 'missing_argument',
     })
   const source = resolveInput(from, ctx)
-  const decimal = flagString(args, 'decimal')
-  if (decimal !== undefined && decimal !== ',' && decimal !== '.') {
-    throw new CliError(EXIT.usage, `--decimal must be "," or ".", got "${decimal}"`, undefined, {
-      reason: 'invalid_argument',
-    })
-  }
+  // convert's --decimal auto|point|comma, read by the engine as convert reads it
+  const choice = csvChoiceFlags(args)
   const sheetName = sheetNameFromStem(basename(source, extname(source)))
   // a CSV starts as the workbook Sheets opens it as; the table holds what create adds
   const csv =
     extname(source).toLowerCase() === '.csv'
-      ? csvTable(readFileSync(source), sheetName, { decimal })
+      ? csvTable(readFileSync(source), sheetName, choice)
       : undefined
   const tables = csv ? [csv] : readTables(source, sheetName)
   const [first, ...rest] = tables
@@ -242,7 +238,7 @@ async function createXlsx(
     throw new CliError(EXIT.usage, `${from}: no sheets`, undefined, { reason: 'invalid_argument' })
   const edits = tables.flatMap((t) => cellEditsFromTable(t.name, t.rows, t.formats))
   const base = csv
-    ? Buffer.from(await csvToXlsx(readFileSync(source), sheetName, ctx.warn))
+    ? Buffer.from(await csvToXlsx(readFileSync(source), sheetName, ctx.warn, choice))
     : await blankWorkbook(first.name)
   const plan = additionPlan(
     first.name,

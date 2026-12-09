@@ -141,8 +141,12 @@ fn split_sep_declaration(text: &str) -> (&str, Option<char>) {
                 .next()
                 .filter(|c| !matches!(c, '\n' | '\r' | '\u{2028}' | '\u{2029}'))?;
             let rest = chars.as_str();
-            let rest = rest.strip_prefix('\r').unwrap_or(rest);
-            rest.strip_prefix('\n').map(|after| (after, delimiter))
+            // CRLF, LF or a lone CR ends it, as they end a row
+            let after = rest
+                .strip_prefix("\r\n")
+                .or_else(|| rest.strip_prefix('\n'))
+                .or_else(|| rest.strip_prefix('\r'))?;
+            Some((after, delimiter))
         });
     match declared {
         Some((after, delimiter)) => (after, Some(delimiter)),

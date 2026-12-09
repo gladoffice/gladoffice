@@ -736,6 +736,8 @@ export const workbookFileSchema = z
     /// A CSV or TSV: the delimiter it opened with, and an ambiguous file's other reading
     /// (spreadsheet.md, CSV delimiter).
     textDelimiter: z.string().optional(),
+    /// The decimal chosen for it by hand; none: Automatic (spreadsheet.md, CSV decimal separator).
+    textDecimal: z.string().optional(),
     delimiterAlternative: z.string().optional(),
     /// A semicolon CSV whose commas read as decimals where the Region's do not (spreadsheet.md,
     /// CSV decimal separator).

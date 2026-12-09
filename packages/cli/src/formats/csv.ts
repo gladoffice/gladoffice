@@ -2,12 +2,11 @@
 // Modified by GladOffice.
 import {
   blankXlsxBuffer,
-  csvDelimiter,
   DECIMAL_CHOICES,
   decodeCsvBuffer,
   DELIMITER_CHOICES,
   type CsvChoice,
-  parseCsv,
+  parseCsvAuto,
 } from '@gladoffice/xlsx-gateway/gateway/csv-import'
 import { regionCsvMarks, regionFormats } from '@gladoffice/sheets-core/region-formats'
 import { CliError, EXIT, type Warning } from '../result'
@@ -43,8 +42,10 @@ export function csvChoiceFlags(args: ParsedArgs): CsvChoice {
 
 export function csvInfo(bytes: Uint8Array): CsvInfo {
   const text = decodeCsvBuffer(bytes)
-  const { delimiter } = csvDelimiter(text)
-  const rows = parseCsv(text, delimiter)
+  const {
+    rows,
+    delimiter: { delimiter },
+  } = parseCsvAuto(text)
   return {
     rows: rows.length,
     columns: rows.reduce((max, r) => Math.max(max, r.length), 0),

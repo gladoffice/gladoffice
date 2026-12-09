@@ -6,6 +6,7 @@
 
 ### Breaking
 
+- `create --type xlsx --from x.csv --decimal` takes `convert`'s `auto|point|comma` (was `,` or `.`), and the engine reads the numbers as `convert` does.
 - `sheet apply`, `sheet write`, `create` and `convert` to xlsx never write a formula result the local engine computed: a batch that changes values, formulas, rows, columns, sheets, names, tables, pivots, filters or links leaves every formula of the workbook without its stored result and sets `fullCalcOnLoad`; a batch of styles or metadata only keeps every stored result (`cached_values` is then true). The warnings `stored_value_kept` and `stale_kept_value` are no longer given (their codes stay listed until API 2), writes no longer give `array_formulas_not_recomputed` (reads still do), and the new warnings are `manual_calculation` and `formula_values_kept` (a part the writer could not read).
 - A value option given without its value (`--page` last, or followed by another option) is a usage error (`missing_argument`, "--page needs a value"), raised before the command runs; it was read as not given. `--embed-fonts` alone still means `all`.
 - Website semantics (docs/spec/template-semantics.md, Semantic websites): the website page roles are `home`, `about`, `services`, `work`, `contact`, `events`, `article`, `archive`, `not-found` (a converted Page not found, the site's 404) and `other`; `pricing` (now `services`) and `blog` are gone. New text roles `tag`, `author`, `lead`, `legal`; new section kinds `intro`, `posts`, `article`, `newsletter`; an image's `alt`, a page's `post` and the site setting `standardPages` (`setSiteSettings`). The contract lists these id catalogues under `catalogues`.
@@ -208,6 +209,7 @@
 
 ### Changed
 
+- A `.csv` or `.tsv` is read as a workbook only when it starts with a ZIP header: a text such as `PKG,Qty` is a CSV again. A `sep=` line ended by a lone CR names the delimiter.
 - JSON, YAML, CSV and TSV convert to TSV (and CSV and TSV into each other), as Code & Text's Save As now offers. CSV ↔ TSV changes only the delimiter: every cell stays as its text (duplicate headers, big integers, a header-only file).
 - `convert --to zip` and `export` say per source what the ZIP holds: a `.glad`'s HyperFrames composition, a `.pptx`'s slide pictures, a `.pdf`'s page pictures, an `.svg`'s frames, an archive's files.
 - The SVG assistant's `svg_trace` is `svg_apply`'s `traceImage` under its own name: one code path, and its answer is `svg_apply`'s (the new group in `created`).

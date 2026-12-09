@@ -5,10 +5,11 @@ import JSZip from 'jszip'
 import {
   blankXlsxBuffer,
   decodeCsvBuffer,
-  isNumericCell,
   parseCsv,
-  resolveImportDelimiter,
+  parseCsvAuto,
+  type CsvChoice,
 } from '@gladoffice/xlsx-gateway/gateway/csv-import'
+import { regionCsvFormats } from '@gladoffice/sheets-core/region-formats'
 import { columnLabel } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import {
   assembleWithJsZip,
@@ -101,11 +102,6 @@ export interface TableInput {
   formats?: Record<string, string>
 }
 
-interface CsvTableOptions {
-  /** decimal separator used by the file; `,` also accepts `.` as a thousands separator */
-  decimal?: '.' | ','
-}
-
 const EXCEL_EPOCH_UTC = Date.UTC(1899, 11, 30)
 const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2}))?)?$/
 
@@ -126,13 +122,6 @@ export function isoDateSerial(value: string): { serial: number; format: string }
   const format =
     hh === undefined ? 'yyyy-mm-dd' : ss === undefined ? 'yyyy-mm-dd hh:mm' : 'yyyy-mm-dd hh:mm:ss'
   return { serial, format }
-}
-
-/** `1.234,5` → 1234.5 under a comma decimal; plain `1234,5` too. Leading zeros stay text as in isNumericCell. */
-function commaDecimalNumber(value: string): number | undefined {
-  if (!/^-?(?:\d{1,3}(?:\.\d{3})+|\d+)(?:,\d+)?$/.test(value)) return undefined
-  const normalized = value.replace(/\./g, '').replace(',', '.')
-  return isNumericCell(normalized) ? Number(normalized) : undefined
 }
 
 const STYLES_XML =
@@ -184,31 +173,29 @@ export async function blankWorkbook(sheetName = 'Sheet1'): Promise<Buffer> {
 
 /**
  * What `create --from x.csv` adds on top of the workbook Sheets opens the CSV as (csv.ts
- * csvToXlsx; docs/spec/conversions.md, CSV to a workbook in the CLI): ISO dates as dates, `=`
- * cells as formulas and, with `decimal: ','`, comma decimals. The rows split as the open
- * splits them; a cell the open already holds as the command would write it is null.
+ * csvToXlsx; docs/spec/conversions.md, CSV to a workbook in the CLI): ISO dates as dates and `=`
+ * cells as formulas. The rows split as the open splits them with the same choice; every other
+ * cell is the open's (null), its numbers read by the engine with the chosen decimal.
  * `cells` counts the CSV's non-empty cells.
  */
 export function csvTable(
   bytes: Uint8Array,
   name: string,
-  opts: CsvTableOptions = {},
+  { delimiter, decimal }: CsvChoice = {},
 ): TableInput & { cells: number } {
   const formats: Record<string, string> = {}
   const text = decodeCsvBuffer(bytes)
   let cells = 0
-  const rows = parseCsv(text, resolveImportDelimiter(text)).map((r, rowIndex) =>
+  const split =
+    delimiter === undefined
+      ? parseCsvAuto(text, regionCsvFormats(decimal)?.decimal === ',').rows
+      : parseCsv(text, delimiter)
+  const rows = split.map((r, rowIndex) =>
     r.map((v, columnIndex): Scalar => {
       if (v !== '') cells++
-      // the open's own typing (apps/sheets native csv_import.rs numeric_value)
-      const opened = isNumericCell(v) ? Number(v) : v
       if (v.startsWith('=')) return v
-      if (opts.decimal === ',') {
-        const n = commaDecimalNumber(v)
-        if (n !== undefined) return n === opened ? null : n
-      } else if (isNumericCell(v)) return null
       const date = isoDateSerial(v)
-      if (!date) return v === opened ? null : v
+      if (!date) return null
       formats[`${rowIndex}:${columnIndex}`] = date.format
       return date.serial
     }),

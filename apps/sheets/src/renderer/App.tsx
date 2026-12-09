@@ -865,6 +865,7 @@ export function App({
     activeCellA1,
     selectionInPivot: isSelectionInPivotImpl(pivotContext()),
     csvDelimiter: workbookFile?.textDelimiter ?? null,
+    csvDecimal: workbookFile?.textDecimal ?? null,
     findReplace: findReplaceService,
     chartPanel:
       chartDialog && chartDialogTarget

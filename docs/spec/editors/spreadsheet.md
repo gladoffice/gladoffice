@@ -688,7 +688,7 @@ saves the file's format`, `a format taken off a cell in a formatted column saves
   engine's `resolve` (`csv_import.rs`; every opened CSV). It looks at the first 20 non-blank
   lines (of the first 64 Ki characters; a lone CR ends a line too) and counts only characters
   outside quotes, the lines of a quoted field that spans several counting as one record:
-  1. a `sep=` first line names the delimiter;
+  1. a `sep=` first line names the delimiter (ended by CRLF, LF or a lone CR, in both engines);
   2. a tab on at least half of the lines, and on no fewer lines than a comma: tab;
   3. else a semicolon on at least half of the lines, and on no fewer lines than a comma
      (`1,50;1,79`, `1,5;2`): semicolon;
@@ -711,11 +711,15 @@ saves the file's format`, `a format taken off a cell in a formatted column saves
   also be chosen by hand in one small dialog, **Delimiter** (Automatic, Comma, Semicolon, Tab;
   the shared Select): Data › From Text/CSV asks it before the file picker, and **Reopen as…**
   in Data › Get Data (enabled on a tab opened from a CSV or TSV file) asks it, starting at the
-  delimiter the tab opened with (Automatic when a `sep=` line named another character), and reopens the file
+  delimiter the tab opened with (Automatic when a `sep=` line named another character) and the
+  decimal chosen for it (Automatic when none was), and reopens the file
   that way. Data › From Text/CSV of a `.tsv` file splits at the tab. A reopen replaces the tab's
   content: after an edit it asks first, with the shell's confirm. The CLI takes the same
   choice: `convert --delimiter auto|comma|semicolon|tab` for csv→xlsx (MCP `convert`'s
-  `delimiter`) and `sheet --delimiter` for a `.csv` it reads; the in-app agent opens no CSV.
+  `delimiter`) and `sheet --delimiter` for a `.csv` it reads; the in-app agent opens no CSV. A `.csv`
+  the CLI reads is a workbook renamed only when it starts with a ZIP header (`PK` and bytes 3, 4);
+  other text, `PKG,Qty` too, is a CSV. The rule parses a `;` or tab file once to apply the prose
+  guard; Data › From Text/CSV and the CLI keep those rows (`parseCsvAuto`) instead of parsing again.
   Sheets' own CSV (Export, Save, Save As and the CLI's xlsx→csv; one writer, `csvField` in
   `@gladoffice/sheets-core/csv-field`) quotes a field that holds a comma, a semicolon, a tab,
   a quote or a line break, so the rule reads it back as written: `"ACME;Ltd",3` (Excel
@@ -733,13 +737,16 @@ saves the file's format`, `a format taken off a cell in a formatted column saves
   (`web-bridge.test.ts`), `a semicolon in a text is quoted, so the CSV reopens in its columns`
   (`apps/sheets/tests/csv-export.test.ts`; the shared case table),
   `From Text/CSV takes the chosen delimiter`
-  (`ribbon-home-insert.test.ts`), `convert --delimiter pins the CSV delimiter`
+  (`ribbon-home-insert.test.ts`), `From Text/CSV parses a semicolon file once`
+  (`apps/sheets/tests/region-typing.test.ts`), `Reopen as… starts at the tab's delimiter and decimal`
+  (`apps/sheets/tests/csv-delimiter-dialog.test.ts`), `sheet read takes a CSV that starts with PK for text`
+  (`packages/cli/tests/csv-open.test.ts`), `convert --delimiter pins the CSV delimiter`
   (`packages/cli/tests/convert-region.test.ts`); E2E `an ambiguous CSV reopens the other way
 from its notice` (`e2e/web/sheets-csv-delimiter.spec.ts`).
 
   **CSV decimal separator (owner decision, 2026-12-08).** The Delimiter dialog has a second
   Select, **Decimal separator** (Automatic, Point, Comma), as Excel's text import has under
-  Advanced…; it starts at Automatic. Automatic reads the fields by the Region, as above.
+  Advanced…; From Text/CSV starts it at Automatic, Reopen as… at the tab's choice. Automatic reads the fields by the Region, as above.
   Point or Comma reads them by the Region with that decimal and the other mark as the group
   separator (Comma: `1.234,5` is 1234.5; Point: `1,234.5`), the Region's short date kept; a
   choice equal to the Region's decimal is Automatic, so Point in en-US reads as before. The
@@ -756,7 +763,8 @@ from its notice` (`e2e/web/sheets-csv-delimiter.spec.ts`).
   **Reopen with comma decimals**, which reopens the file at the same delimiter with Comma. A
   decimal chosen by hand never shows it. The CLI takes the same choice: `convert --decimal
 auto|point|comma` for csv→xlsx (MCP `convert`'s `decimal`) and `sheet --decimal` for a `.csv`
-  it reads. (`create --from x.csv --decimal ,|.` keeps its own reading; conversions.md.)
+  it reads, and `create --from x.csv --decimal auto|point|comma` reads as `convert` does
+  (conversions.md).
   Acceptance (unit): `the decimal follows the shared case table`
   (`apps/sheets/tests/csv-decimal.test.ts`; Rust `the_decimal_follows_the_shared_case_table`),
   `a semicolon CSV with comma decimals offers to reopen with comma decimals`
