@@ -84,6 +84,7 @@
               value={(n[part] as Vec3)[i]!}
               {step}
               {digits}
+              unit={part === 'rotation' ? '°' : undefined}
               onChange={(v, drag) => void c.setTransform(n.id, part, i as 0 | 1 | 2, v, drag)}
               onEnd={end}
             />
@@ -252,6 +253,7 @@
         {#if l.light === 'spot'}
           <NumberField
             label={c.t('angle')}
+            unit="°"
             value={l.angle ?? 30}
             min={1}
             max={90}
@@ -303,6 +305,7 @@
         {#if cam.camera === 'perspective'}
           <NumberField
             label={c.t('fieldOfView')}
+            unit="°"
             value={cam.fov ?? 50}
             min={5}
             max={150}

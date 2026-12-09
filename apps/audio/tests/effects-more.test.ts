@@ -2,11 +2,15 @@
 // The Beta effects of the Effects menu, applied through their dialogs and checked by the
 // sound they leave (docs/spec/audio.md, More effects).
 import { describe, expect, it } from 'vitest'
+import { flushSync } from 'svelte'
 import {
   RATE,
   applyEffect,
   click,
+  controls,
+  effectDialog,
   open,
+  ui,
   saved,
   selectFrames,
   setup,
@@ -27,7 +31,50 @@ async function withSound(left: Float32Array) {
   return left
 }
 
+/** the label text and the unit drawn inside the field, of each field whose command starts so */
+const units = (within: ParentNode, command: string) =>
+  [...within.querySelectorAll<HTMLInputElement>(`input[data-command^="${command}"]`)].map(
+    (input) => [
+      input.closest('label')!.firstChild!.textContent!.trim(),
+      input.getAttribute('aria-describedby')
+        ? document.getElementById(input.getAttribute('aria-describedby')!)?.textContent
+        : undefined,
+    ],
+  )
+
 describe('audio Effects menu, more effects', () => {
+  it('audio: the time fields show s or ms inside, never in their label', async () => {
+    await withSound(sine(440, 1, 0.5))
+    let dialog = await effectDialog('effect.compressor')
+    expect(units(dialog, 'dialog.effect.param.')).toEqual(
+      expect.arrayContaining([
+        ['Attack', 'ms'],
+        ['Release', 'ms'],
+      ]),
+    )
+    // a value typed in seconds is taken in the field's ms
+    const attack = dialog.querySelector<HTMLInputElement>(
+      '[data-command="dialog.effect.param.attackMs"]',
+    )!
+    attack.value = '0.05 s'
+    attack.dispatchEvent(new Event('input', { bubbles: true }))
+    attack.dispatchEvent(new FocusEvent('blur'))
+    flushSync()
+    expect(attack.value).toBe('50')
+    click('dialog.effect.cancel')
+    dialog = await effectDialog('effect.limiter')
+    expect(units(dialog, 'dialog.effect.param.')).toContainEqual(['Release', 'ms'])
+    click('dialog.effect.cancel')
+    click('toolbar.addTrack')
+    controls('track.ducking')[0]!.click()
+    flushSync()
+    expect(units(ui.host, 'track.duckingSettings.')).toEqual([
+      ['Amount (dB)', undefined],
+      ['Attack', 's'],
+      ['Release', 's'],
+    ])
+  })
+
   it('Compressor and Limiter apply from the Effects menu as one undo step', async () => {
     await withSound(sine(440, 2, 1))
     selectFrames(0, RATE)

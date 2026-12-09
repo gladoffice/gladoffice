@@ -1,5 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import UnitBox from '@gladoffice/ui/svelte/UnitBox.svelte'
+
   /**
    * A number field that accepts dragging (docs/spec/scene3d.md, Properties): drag its label
    * sideways to change the value (one undo step for the whole drag), or type a value and
@@ -14,6 +16,7 @@
     slider = false,
     integer = false,
     digits,
+    unit,
     onChange,
     onEnd,
   }: {
@@ -26,6 +29,8 @@
     integer?: boolean
     /** decimals shown (the value itself keeps its own); by default at least two */
     digits?: number
+    /** drawn inside the field, never in the label (docs/spec/shell.md, Units inside number fields) */
+    unit?: '°'
     /** `drag`: a value along a drag, which `onEnd` closes */
     onChange: (value: number, drag: boolean) => void
     onEnd: () => void
@@ -95,10 +100,21 @@
       onchange={() => onEnd()}
     />
   {/if}
+  {#if unit}
+    <UnitBox {unit} class="s3-unit">
+      {#snippet children(unitId)}{@render field(unitId)}{/snippet}
+    </UnitBox>
+  {:else}
+    {@render field(undefined)}
+  {/if}
+</div>
+
+{#snippet field(unitId: string | undefined)}
   <input
     {id}
     type="number"
     class="s3-input"
+    aria-describedby={unitId}
     step={integer ? 1 : step}
     min={Number.isFinite(min) ? min : undefined}
     max={Number.isFinite(max) ? max : undefined}
@@ -108,7 +124,7 @@
       if (event.key === 'Enter') commit(event.currentTarget)
     }}
   />
-</div>
+{/snippet}
 
 <style>
   .s3-number {
@@ -148,6 +164,20 @@
     color: var(--text);
     font: inherit;
     font-variant-numeric: tabular-nums;
+  }
+  /* the box around a field with a unit takes the field's place in the row */
+  :global(.s3-unit) {
+    flex: 1;
+    min-width: 48px;
+    max-width: 90px;
+  }
+  /* the browser's spin buttons would cover the unit; the arrow keys and the drag still step */
+  :global(.s3-unit) .s3-input {
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
+  :global(.s3-unit) .s3-input::-webkit-inner-spin-button {
+    appearance: none;
   }
   .s3-input:focus-visible {
     outline: 2px solid var(--accent);
