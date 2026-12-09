@@ -22,22 +22,78 @@ export function faceCount(bytes: Uint8Array): number {
   return faceOffsets(bytes).length
 }
 
+/** The table directory entry of `name` in face `index`, or -1. */
+function entryOf(bytes: Uint8Array, index: number, name: string): number {
+  const start = faceOffsets(bytes)[index]
+  if (start === undefined) return -1
+  const count = view(bytes).getUint16(start + 4)
+  for (let i = 0; i < count; i++) {
+    const entry = start + 12 + i * 16
+    if (tag(bytes, entry) === name) return entry
+  }
+  return -1
+}
+
 /** A table of face `index`: its offset and length in `bytes`, or null. */
 export function table(
   bytes: Uint8Array,
   index: number,
   name: string,
 ): { at: number; length: number } | null {
-  const start = faceOffsets(bytes)[index]
-  if (start === undefined) return null
+  const entry = entryOf(bytes, index, name)
+  if (entry < 0) return null
   const v = view(bytes)
-  const count = v.getUint16(start + 4)
-  for (let i = 0; i < count; i++) {
-    const entry = start + 12 + i * 16
-    if (tag(bytes, entry) === name)
-      return { at: v.getUint32(entry + 8), length: v.getUint32(entry + 12) }
+  return { at: v.getUint32(entry + 8), length: v.getUint32(entry + 12) }
+}
+
+/** The OpenType checksum: the sum of the big-endian 32-bit words, zero-padded. */
+export function sfntChecksum(data: Uint8Array): number {
+  const padded = new Uint8Array((data.length + 3) & ~3)
+  padded.set(data)
+  const v = new DataView(padded.buffer)
+  let sum = 0
+  for (let i = 0; i < padded.length; i += 4) sum = (sum + v.getUint32(i)) >>> 0
+  return sum
+}
+
+/** The single face's OS/2 table, when it has `ulCodePageRange1` (version 1 and later). */
+function codePageTable(bytes: Uint8Array): { entry: number; at: number; length: number } | null {
+  if (bytes.byteLength < 12 || tag(bytes, 0) === 'ttcf') return null
+  const entry = entryOf(bytes, 0, 'OS/2')
+  if (entry < 0) return null
+  const v = view(bytes)
+  const at = v.getUint32(entry + 8)
+  const length = v.getUint32(entry + 12)
+  if (length < 86 || at + length > bytes.byteLength || v.getUint16(at) < 1) return null
+  return { entry, at, length }
+}
+
+/** OS/2 `ulCodePageRange1` of a single face, or undefined when it has none. */
+export function codePageRange1(bytes: Uint8Array): number | undefined {
+  const os2 = codePageTable(bytes)
+  return os2 ? view(bytes).getUint32(os2.at + 78) : undefined
+}
+
+/**
+ * The face with code page `bit` set in OS/2 `ulCodePageRange1`, its OS/2 checksum and
+ * `head.checkSumAdjustment` written anew; `bytes` itself when the bit is set already or
+ * the face has no such field (docs/spec/font-embedding.md, section 5, Setting a bit).
+ */
+export function withCodePageBit(bytes: Uint8Array, bit: number): Uint8Array {
+  const os2 = codePageTable(bytes)
+  if (!os2) return bytes
+  const range = view(bytes).getUint32(os2.at + 78)
+  if ((range >>> bit) & 1) return bytes
+  const out = bytes.slice()
+  const v = view(out)
+  v.setUint32(os2.at + 78, (range | (1 << bit)) >>> 0)
+  v.setUint32(os2.entry + 4, sfntChecksum(out.subarray(os2.at, os2.at + os2.length)))
+  const head = table(out, 0, 'head')
+  if (head && head.length >= 12 && head.at + 12 <= out.length) {
+    v.setUint32(head.at + 8, 0)
+    v.setUint32(head.at + 8, (0xb1b0afba - sfntChecksum(out)) >>> 0)
   }
-  return null
+  return out
 }
 
 /** Name `id` of face `index` (Windows or Unicode names first, then Macintosh), or ''. */

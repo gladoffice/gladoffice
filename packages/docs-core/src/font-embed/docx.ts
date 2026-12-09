@@ -20,9 +20,10 @@ import {
   type StoredFace,
 } from '@gladoffice/platform/font-embed'
 import { strFromU8, strToU8, unzipSync, zipSync, type Zippable } from 'fflate'
-import { faceCharset, faceClass, type Charset } from './docx-charset'
+import { withCodePageBit } from '@gladoffice/fonts/sfnt'
+import { chooseCharset, declaredCodePages, faceClass, type Charset } from './docx-charset'
 import {
-  docxEastAsianCharsets,
+  docxFamilyCharsets,
   docxMainPart,
   docxRelationships,
   type DocxParts,
@@ -364,6 +365,7 @@ export async function embedDocxFonts(
   // one face a slot: a later face of the same family and style replaces an earlier one
   const wanted = new Map<string, EmbedFace>()
   if (setting.embed) for (const face of faces) wanted.set(`${face.style}\u0000${face.family}`, face)
+  const classes = fontClasses(parts, wanted)
   const slots = readSlots(pkg)
   const keep = new Set<Slot>()
   const add: EmbedFace[] = []
@@ -379,7 +381,6 @@ export async function embedDocxFonts(
     pkg.settings && parts[pkg.settings] ? strFromU8(parts[pkg.settings]) : undefined
   const newSettings = settingsXml(oldSettings, setting.scope, embedding)
   const settingsChanged = oldSettings === undefined ? embedding : newSettings !== oldSettings
-  const classes = fontClasses(parts, [...wanted.values()])
   const oldTable = pkg.fontTable && parts[pkg.fontTable] ? strFromU8(parts[pkg.fontTable]) : ''
   const charsetStale = [...classes].some(
     ([family, { charset }]) =>
@@ -487,18 +488,30 @@ interface FontClass {
   pitch?: string
 }
 
-/** Each embedded family's charset and PANOSE class (section 5). */
-function fontClasses(parts: DocxParts, faces: readonly EmbedFace[]): Map<string, FontClass> {
+/**
+ * Each embedded family's charset and PANOSE class (section 5). A face that lacks the
+ * charset's code page bit is replaced in `wanted` by a copy with the bit set, no longer
+ * `stored`, so that it is written anew.
+ */
+function fontClasses(parts: DocxParts, wanted: Map<string, EmbedFace>): Map<string, FontClass> {
   const out = new Map<string, FontClass>()
-  if (!faces.length) return out
-  const eastAsian = docxEastAsianCharsets(parts)
+  if (!wanted.size) return out
+  const wants = docxFamilyCharsets(parts)
+  const faces = [...wanted.values()]
   for (const family of new Set(faces.map((face) => face.family))) {
     const own = faces.filter((face) => face.family === family)
+    const { charset, bit } = chooseCharset(
+      wants.get(family.toLowerCase()),
+      declaredCodePages(own.map((face) => face.bytes)),
+    )
+    if (bit !== undefined)
+      for (const face of own) {
+        const bytes = withCodePageBit(face.bytes, bit)
+        if (bytes !== face.bytes)
+          wanted.set(`${face.style}\u0000${face.family}`, { ...face, bytes, stored: false })
+      }
     const first = own.find((face) => face.style === 'regular') ?? own[0]
-    out.set(family, {
-      charset: eastAsian.get(family) ?? faceCharset(own.map((face) => face.bytes)),
-      ...faceClass(first.bytes),
-    })
+    out.set(family, { charset, ...faceClass(first.bytes) })
   }
   return out
 }

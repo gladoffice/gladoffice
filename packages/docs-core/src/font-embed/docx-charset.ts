@@ -2,12 +2,55 @@
 /**
  * The `w:charset`, `w:panose1`, `w:family` and `w:pitch` of an embedded font's font table
  * entry (docs/spec/font-embedding.md, section 5). Word draws East Asian text with an
- * embedded face only when the entry names an East Asian charset.
+ * embedded face only when the entry names an East Asian charset that the face's OS/2 code
+ * page bits declare.
  */
-import { table } from '@gladoffice/fonts/sfnt'
+import { codePageRange1, table } from '@gladoffice/fonts/sfnt'
 
-/** Charsets as w:charset writes them: the Windows charset byte in hex. */
+/** Charsets as w:charset writes them: the Windows charset byte in hex. Never 82 (Johab). */
 export type Charset = '00' | '80' | '81' | '86' | '88'
+
+/** each charset's ulCodePageRange1 bit */
+const CODE_PAGE_BIT: Record<Charset, number> = {
+  '00': 0,
+  '80': 17,
+  '81': 19,
+  '86': 18,
+  '88': 20,
+}
+const EAST_ASIAN: readonly Charset[] = ['86', '88', '80', '81']
+
+/** the code page bits every face declares (0 for a face without them) */
+export function declaredCodePages(faces: readonly Uint8Array[]): number {
+  let bits = -1
+  for (const bytes of faces) {
+    let own = 0
+    try {
+      own = codePageRange1(bytes) ?? 0
+    } catch {
+      // a face too damaged to read declares nothing
+    }
+    bits &= own
+  }
+  return faces.length ? bits >>> 0 : 0
+}
+
+/**
+ * The charset to write for a family wanting `want` ('00' for Latin-only text, undefined for
+ * no text) whose faces all declare `declared`, and the code page bit to set in every face
+ * when they do not declare it (section 5).
+ */
+export function chooseCharset(
+  want: Charset | undefined,
+  declared: number,
+): { charset: Charset; bit?: number } {
+  const has = (charset: Charset) => ((declared >>> CODE_PAGE_BIT[charset]) & 1) === 1
+  if (want === '00') return has('00') ? { charset: '00' } : { charset: '00', bit: 0 }
+  const order = want ? [want, ...EAST_ASIAN.filter((c) => c !== want)] : EAST_ASIAN
+  const found = order.find(has)
+  if (found) return { charset: found }
+  return want ? { charset: want, bit: CODE_PAGE_BIT[want] } : { charset: '00' }
+}
 
 /** the charset of a `w:lang w:eastAsia` value, or undefined for a language without one */
 export function charsetOfLang(lang: string | undefined): Charset | undefined {
@@ -19,14 +62,20 @@ export function charsetOfLang(lang: string | undefined): Charset | undefined {
   return undefined
 }
 
-/** the charset a character alone gives away: kana Japanese, Hangul Korean */
+/** the charset a character alone gives away: kana Japanese, Hangul Korean (halfwidth too) */
 export function charsetOfChar(cp: number): Charset | undefined {
-  if ((cp >= 0x3040 && cp <= 0x30ff) || (cp >= 0x31f0 && cp <= 0x31ff)) return '80'
+  if (
+    (cp >= 0x3040 && cp <= 0x30ff) ||
+    (cp >= 0x31f0 && cp <= 0x31ff) ||
+    (cp >= 0xff66 && cp <= 0xff9f)
+  )
+    return '80'
   if (
     (cp >= 0x1100 && cp <= 0x11ff) ||
     (cp >= 0x3130 && cp <= 0x318f) ||
     (cp >= 0xa960 && cp <= 0xa97f) ||
-    (cp >= 0xac00 && cp <= 0xd7ff)
+    (cp >= 0xac00 && cp <= 0xd7ff) ||
+    (cp >= 0xffa0 && cp <= 0xffdc)
   )
     return '81'
   return undefined
@@ -41,25 +90,6 @@ const os2Of = (bytes: Uint8Array) => {
   } catch {
     return null
   }
-}
-
-// ulCodePageRange1 bits; a CJK face often sets several, so the order decides
-const CODE_PAGE_BITS: [bit: number, charset: Charset][] = [
-  [18, '86'],
-  [20, '88'],
-  [17, '80'],
-  [19, '81'],
-]
-
-/** the East Asian charset the faces' OS/2 code page bits name, else '00' */
-export function faceCharset(faces: readonly Uint8Array[]): Charset {
-  let bits = 0
-  for (const bytes of faces) {
-    const os2 = os2Of(bytes)
-    if (os2 && os2.v.getUint16(os2.at) >= 1 && os2.length >= 86)
-      bits |= os2.v.getUint32(os2.at + 78)
-  }
-  return CODE_PAGE_BITS.find(([bit]) => bits & (1 << bit))?.[1] ?? '00'
 }
 
 /** w:panose1, w:family and w:pitch from the face's PANOSE, or nothing it cannot say */
