@@ -125,7 +125,8 @@ it('read_sheet_features reports live filters protection rules notes names and fr
     'Conditional formatting: 1 rule(s)',
     'C2:C4: type="highlightCell" subType="number" operator="greaterThan" value=15',
     'Data validation: 1 rule(s)',
-    'B2:B4: list ["West","East"]',
+    // the file's comma list, as a reopened file's rule reads (sheets-agent.md, Data validation)
+    'B2:B4: list West,East',
     'Defined names: SalesData = Total!$C$2:$C$4',
     'Notes: 1:',
     'C2: Provisional figure',

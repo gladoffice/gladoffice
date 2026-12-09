@@ -41,6 +41,8 @@ function closureState(): LazyWorkbookState {
 function stubWorksheet(id: string, patches: PatchCall[]): unknown {
   return {
     getSheetId: () => id,
+    // a reload reads the grid's formula results first (gridFormulaResults)
+    getSheet: () => ({ getCellRaw: () => null }),
     getRange: (row: number, column: number) => ({
       setValues: () => {
         patches.push({ sheetId: id, startRow: row, startColumn: column })
