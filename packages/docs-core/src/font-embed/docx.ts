@@ -20,7 +20,14 @@ import {
   type StoredFace,
 } from '@gladoffice/platform/font-embed'
 import { strFromU8, strToU8, unzipSync, zipSync, type Zippable } from 'fflate'
-import { docxMainPart, docxRelationships, type DocxParts } from './docx-font-uses'
+import { withCodePageBit } from '@gladoffice/fonts/sfnt'
+import { chooseCharset, declaredCodePages, faceClass, type Charset } from './docx-charset'
+import {
+  docxFamilyCharsets,
+  docxMainPart,
+  docxRelationships,
+  type DocxParts,
+} from './docx-font-uses'
 
 const W_NS = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main'
 const R_NS = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
@@ -358,6 +365,7 @@ export async function embedDocxFonts(
   // one face a slot: a later face of the same family and style replaces an earlier one
   const wanted = new Map<string, EmbedFace>()
   if (setting.embed) for (const face of faces) wanted.set(`${face.style}\u0000${face.family}`, face)
+  const classes = fontClasses(parts, wanted)
   const slots = readSlots(pkg)
   const keep = new Set<Slot>()
   const add: EmbedFace[] = []
@@ -373,7 +381,12 @@ export async function embedDocxFonts(
     pkg.settings && parts[pkg.settings] ? strFromU8(parts[pkg.settings]) : undefined
   const newSettings = settingsXml(oldSettings, setting.scope, embedding)
   const settingsChanged = oldSettings === undefined ? embedding : newSettings !== oldSettings
-  if (add.length === 0 && drop.length === 0 && !settingsChanged) return docx
+  const oldTable = pkg.fontTable && parts[pkg.fontTable] ? strFromU8(parts[pkg.fontTable]) : ''
+  const charsetStale = [...classes].some(
+    ([family, { charset }]) =>
+      /\bw:charset\s+w:val="([^"]*)"/.exec(fontEntry(oldTable, family) ?? '')?.[1] !== charset,
+  )
+  if (add.length === 0 && drop.length === 0 && !settingsChanged && !charsetStale) return docx
 
   const ctAdd: [string, string][] = []
   const ctDrop: string[] = []
@@ -447,7 +460,7 @@ export async function embedDocxFonts(
     const table = parts[tablePath]
       ? strFromU8(parts[tablePath])
       : `${XML_DECL}<w:fonts xmlns:w="${W_NS}" xmlns:r="${R_NS}"></w:fonts>`
-    parts[tablePath] = strToU8(rewriteFontTable(withRNamespace(table), slots, keep, fresh))
+    parts[tablePath] = strToU8(rewriteFontTable(withRNamespace(table), slots, keep, fresh, classes))
     if (tableRels && /<Relationship\b/.test(tableRels)) parts[tableRelsPath] = strToU8(tableRels)
     else delete parts[tableRelsPath]
   }
@@ -468,12 +481,91 @@ const withRNamespace = (table: string): string =>
     ? table
     : table.replace(/<w:fonts\b/, `<w:fonts xmlns:r="${R_NS}"`)
 
-/** Each `w:font`'s slots: the kept ones as the file has them and the new ones, in CT_Font order. */
+interface FontClass {
+  charset: Charset
+  panose?: string
+  family?: string
+  pitch?: string
+}
+
+/**
+ * Each embedded family's charset and PANOSE class (section 5). A face that lacks the
+ * charset's code page bit is replaced in `wanted` by a copy with the bit set, no longer
+ * `stored`, so that it is written anew.
+ */
+function fontClasses(parts: DocxParts, wanted: Map<string, EmbedFace>): Map<string, FontClass> {
+  const out = new Map<string, FontClass>()
+  if (!wanted.size) return out
+  const wants = docxFamilyCharsets(parts)
+  const faces = [...wanted.values()]
+  for (const family of new Set(faces.map((face) => face.family))) {
+    const own = faces.filter((face) => face.family === family)
+    const { charset, bit } = chooseCharset(
+      wants.get(family.toLowerCase()),
+      declaredCodePages(own.map((face) => face.bytes)),
+    )
+    if (bit !== undefined)
+      for (const face of own) {
+        const bytes = withCodePageBit(face.bytes, bit)
+        if (bytes !== face.bytes)
+          wanted.set(`${face.style}\u0000${face.family}`, { ...face, bytes, stored: false })
+      }
+    const first = own.find((face) => face.style === 'regular') ?? own[0]
+    out.set(family, { charset, ...faceClass(first.bytes) })
+  }
+  return out
+}
+
+/** the first `w:font` of `family` in a font table */
+function fontEntry(table: string, family: string): string | undefined {
+  for (const font of table.match(FONT_ELEMENT) ?? []) {
+    const raw = NAME_ATTR.exec(font)?.[1]
+    if (raw !== undefined && unescapeAttr(raw) === family) return font
+  }
+  return undefined
+}
+
+/** CT_Font's children before its w:embed* slots, in schema order */
+const CT_FONT = [
+  'w:altName',
+  'w:panose1',
+  'w:charset',
+  'w:family',
+  'w:notTrueType',
+  'w:pitch',
+  'w:sig',
+]
+
+/** A `w:font` body (slots removed) with the charset set and the class added where missing. */
+function withClass(body: string, cls: FontClass): string {
+  const found = new Map<string, string>()
+  const rest = body.replace(
+    /<(w:\w+)\b(?:[^>"']|"[^"]*"|'[^']*')*?(?:\/>|>[\s\S]*?<\/\1>)/g,
+    (el, name: string) => {
+      if (!CT_FONT.includes(name) || found.has(name)) return el
+      found.set(name, el)
+      return ''
+    },
+  )
+  found.set('w:charset', `<w:charset w:val="${cls.charset}"/>`)
+  if (cls.panose && !found.has('w:panose1'))
+    found.set('w:panose1', `<w:panose1 w:val="${cls.panose}"/>`)
+  if (cls.family && !found.has('w:family'))
+    found.set('w:family', `<w:family w:val="${cls.family}"/>`)
+  if (cls.pitch && !found.has('w:pitch')) found.set('w:pitch', `<w:pitch w:val="${cls.pitch}"/>`)
+  return CT_FONT.map((name) => found.get(name) ?? '').join('') + rest
+}
+
+/**
+ * Each `w:font`'s slots: the kept ones as the file has them and the new ones, in CT_Font
+ * order, and an embedded family's charset and class.
+ */
 function rewriteFontTable(
   xml: string,
   slots: readonly Slot[],
   keep: ReadonlySet<Slot>,
   fresh: ReadonlyMap<string, ReadonlyMap<FaceStyle, string>>,
+  classes: ReadonlyMap<string, FontClass>,
 ): string {
   const touched = new Set([...slots.map((s) => s.family), ...fresh.keys()])
   const seen = new Set<string>()
@@ -497,15 +589,16 @@ function rewriteFontTable(
             '',
           )
     const start = open[1] ? open[0].replace(/\s*\/>$/, '>') : open[0]
-    return `${start}${body}${elements.join('')}</w:font>`
+    const cls = elements.length ? classes.get(family) : undefined
+    return `${start}${cls ? withClass(body, cls) : body}${elements.join('')}</w:font>`
   })
   const missing = [...fresh.keys()].filter((family) => !seen.has(family))
   if (missing.length) {
     const added = missing
-      .map(
-        (family) =>
-          `<w:font w:name="${escapeMarkup(family)}">${STYLES.map((style) => fresh.get(family)!.get(style) ?? '').join('')}</w:font>`,
-      )
+      .map((family) => {
+        const cls = classes.get(family)
+        return `<w:font w:name="${escapeMarkup(family)}">${cls ? withClass('', cls) : ''}${STYLES.map((style) => fresh.get(family)!.get(style) ?? '').join('')}</w:font>`
+      })
       .join('')
     out = /<\/w:fonts>\s*$/.test(out)
       ? out.replace(/<\/w:fonts>\s*$/, `${added}</w:fonts>`)

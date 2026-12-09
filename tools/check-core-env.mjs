@@ -141,6 +141,8 @@ const ALLOWED_SUBPATHS = new Set([
   '@gladoffice/fonts/fallback',
   '@gladoffice/fonts/scripts',
   '@gladoffice/fonts/hosted/manifest.json',
+  // OpenType table lookups over bytes, no imports and no globals (a docx font's charset)
+  '@gladoffice/fonts/sfnt',
   '@gladoffice/platform/yield-to-main',
   // the stored Motion setting the player reads (motion.md, 1.5); no storage reads as unset
   '@gladoffice/platform/local-pref',

@@ -103,9 +103,11 @@ describe('embedDocxFonts', () => {
     )
     const table = text(out, 'word/fontTable.xml')
     expect(table).toMatch(
-      /<w:font w:name="Test Sans"><w:embedRegular r:id="rId\d+" w:fontKey="\{[^"]+\}"\/><w:embedBold r:id=/,
+      /<w:font w:name="Test Sans">(?:<w:\w+ w:val="\w+"\/>)+<w:embedRegular r:id="rId\d+" w:fontKey="\{[^"]+\}"\/><w:embedBold r:id=/,
     )
-    expect(table).toContain('<w:font w:name="Test Serif"><w:embedItalic r:id=')
+    expect(table).toMatch(
+      /<w:font w:name="Test Serif">(?:<w:\w+ w:val="\w+"\/>)+<w:embedItalic r:id=/,
+    )
     const rels = text(out, 'word/_rels/fontTable.xml.rels')
     expect(rels.match(/relationships\/font" Target="fonts\/font\d\.odttf"/g)).toHaveLength(3)
     const ct = text(out, '[Content_Types].xml')

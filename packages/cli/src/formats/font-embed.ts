@@ -3,13 +3,15 @@
  * Font embedding from the command line (docs/spec/font-embedding.md, 6): `--embed-fonts`
  * on the commands that write docx, pptx, .gladdoc or .glad, and the `fonts` field of
  * `docs read`, `slides read` and `design read`. The readers here are small XML walks over the
- * saved file (a `.glad` is read by the editor's own reader, then walked): the families it
+ * saved file (a docx's runs are walked by Docs' own `docxFontUses`, a `.glad` is read by the
+ * editor's own reader, then walked): the families it
  * names with the characters each style draws,
  * the faces it already embeds and its stored setting. The status logic and the faces come
  * from `@gladoffice/fonts/embed`; the writers are the formats' own (WRITERS below).
  */
 import { assertPackageWithinLimits } from '../limits'
 import JSZip from 'jszip'
+import { unzipSync } from 'fflate'
 import { parseFontTable, readEmbeddedFonts } from '@gladoffice/docx-engine'
 import { fromBase64 } from '@gladoffice/platform/base64'
 import {
@@ -171,7 +173,7 @@ export async function readFileFonts(bytes: Uint8Array, target: FontTarget): Prom
   if (target === 'glad') return readGlad(bytes)
   assertPackageWithinLimits(bytes, target)
   const zip = await JSZip.loadAsync(bytes)
-  return target === 'docx' ? readDocx(zip) : readPptx(zip)
+  return target === 'docx' ? readDocx(zip, bytes) : readPptx(zip)
 }
 
 /** one family's characters per style, collected while walking a file */
@@ -231,17 +233,7 @@ function wToggle(rPr: string, name: string): boolean | undefined {
   return m ? onOff(attr(m[0], 'w:val') ?? '1') : undefined
 }
 
-/** the family an `w:rFonts` names: its own name, or the theme's major or minor font */
-function rFontsFamily(rPr: string, theme: { major?: string; minor?: string }): string | undefined {
-  const fonts = /<w:rFonts\b[^>]*>/.exec(rPr)?.[0]
-  if (!fonts) return undefined
-  const named = attr(fonts, 'w:ascii') ?? attr(fonts, 'w:hAnsi') ?? attr(fonts, 'w:eastAsia')
-  if (named) return named
-  const themed = attr(fonts, 'w:asciiTheme') ?? attr(fonts, 'w:hAnsiTheme')
-  return themed ? (themed.startsWith('major') ? theme.major : theme.minor) : undefined
-}
-
-async function readDocx(zip: JSZip): Promise<FileFonts> {
+async function readDocx(zip: JSZip, bytes: Uint8Array): Promise<FileFonts> {
   const settings = await text(zip, 'word/settings.xml')
   const table = parseFontTable(await text(zip, 'word/fontTable.xml'))
   const stored: StoredFace[] = (await readEmbeddedFonts(zip, table)).map((face) => ({
@@ -254,68 +246,14 @@ async function readDocx(zip: JSZip): Promise<FileFonts> {
     settings,
   )
   const embedded = [...new Set(stored.map((face) => face.family))]
-  const themeXml = await text(zip, 'word/theme/theme1.xml')
-  const theme = {
-    major: /<a:majorFont>[\s\S]*?<a:latin\b[^>]*typeface="([^"]*)"/.exec(themeXml)?.[1],
-    minor: /<a:minorFont>[\s\S]*?<a:latin\b[^>]*typeface="([^"]*)"/.exec(themeXml)?.[1],
-  }
-  // the styles' fonts and toggles, with their basedOn chains
-  const stylesXml = await text(zip, 'word/styles.xml')
-  const defaults = /<w:rPrDefault>[\s\S]*?<\/w:rPrDefault>/.exec(stylesXml)?.[0] ?? ''
-  const styles = new Map<string, { basedOn?: string; rPr: string }>()
-  for (const m of stylesXml.matchAll(/<w:style\b[^>]*>[\s\S]*?<\/w:style>/g)) {
-    const id = attr(m[0], 'w:styleId')
-    if (!id) continue
-    const basedOn = /<w:basedOn\b[^>]*w:val="([^"]*)"/.exec(m[0])?.[1]
-    styles.set(id, {
-      ...(basedOn ? { basedOn } : {}),
-      rPr: /<w:rPr>[\s\S]*?<\/w:rPr>/.exec(m[0])?.[0] ?? '',
-    })
-  }
-  const chain = (id: string | undefined): string[] => {
-    const out: string[] = []
-    for (let at = id; at && out.length < 16; at = styles.get(at)?.basedOn) {
-      const style = styles.get(at)
-      if (!style) break
-      out.push(style.rPr)
-    }
-    return out
-  }
-  const uses = new Uses()
-  const parts = Object.keys(zip.files).filter((path) =>
-    /^word\/(document|header\d*|footer\d*|footnotes|endnotes)\.xml$/.test(path),
-  )
-  for (const path of parts) {
-    const xml = await text(zip, path)
-    for (const p of xml.matchAll(/<w:p\b[^>]*>[\s\S]*?<\/w:p>/g)) {
-      const pStyle = /<w:pStyle\b[^>]*w:val="([^"]*)"/.exec(p[0])?.[1]
-      for (const r of p[0].matchAll(/<w:r\b[^>]*>([\s\S]*?)<\/w:r>/g)) {
-        const rPr = /<w:rPr>[\s\S]*?<\/w:rPr>/.exec(r[1]!)?.[0] ?? ''
-        const rStyle = /<w:rStyle\b[^>]*w:val="([^"]*)"/.exec(rPr)?.[1]
-        // the run's own formatting, then its character style, its paragraph style, the defaults
-        const layers = [rPr, ...chain(rStyle), ...chain(pStyle ?? 'Normal'), defaults]
-        const pick = <T>(read: (layer: string) => T | undefined) => {
-          for (const layer of layers) {
-            const value = read(layer)
-            if (value !== undefined) return value
-          }
-          return undefined
-        }
-        const runText = [...r[1]!.matchAll(/<w:t(?:\s[^>]*)?>([^<]*)<\/w:t>/g)]
-          .map((t) => decode(t[1]!))
-          .join('')
-        if (!runText) continue
-        const style = faceStyle(!!pick((l) => wToggle(l, 'b')), !!pick((l) => wToggle(l, 'i')))
-        uses.add(
-          pick((l) => rFontsFamily(l, theme)),
-          style,
-          runText,
-        )
-      }
-    }
-  }
+  // Docs' own walk: every slot of every run, so the CLI embeds what a Docs save would
+  const { docxFontUses } = await import('@gladoffice/docs-core/font-embed/docx-font-uses')
   return {
-    uses: uses.list(),
+    // the walk reads XML parts only: pictures and fonts stay compressed
+    uses: docxFontUses(
+      unzipSync(bytes, { filter: (file) => /\.(?:xml|rels)$/i.test(file.name) }),
+      embedded,
+    ),
     stored,
     setting: embed
       ? {

@@ -226,6 +226,15 @@ embedFaces(uses, stored, setting): Promise<{ faces: EmbedFace[]; kept: { family:
   the CLI mentions it (a save never warns, section 1, and a notice would need a catalogue list
   kept up to date). One sentence on the Help page Office files (Embedding fonts when you save)
   says it.
+- **Word saving embedded East Asian fonts** (owner decision, 2026-12-09). When Word saves a
+  docx again, it cuts every embedded East Asian face anew from the runs of its own style:
+  the Regular keeps only the regular text's characters, the Bold only the bold text's. On
+  reopening, bold East Asian text falls back to a system font from the first character the
+  Regular lacks (Word checks East Asian runs against the Regular face). Word does the same
+  with the fonts it embeds itself; neither `w:saveSubsetFonts` nor OS/2 `fsType` changes it,
+  Latin families are kept whole, and PowerPoint is not affected (third check). The file
+  GladOffice wrote is not changed by this. One sentence on the Help page Office files, next
+  to the cloud fonts sentence, says it; nothing in the UI or the CLI does.
 
 ## 5. Writers and readers
 
@@ -238,10 +247,62 @@ embedFaces(uses, stored, setting): Promise<{ faces: EmbedFace[]; kept: { family:
     family the table lacks), a relationship of type `…/relationships/font` in
     `word/_rels/fontTable.xml.rels`, and the `odttf` Default
     (`application/vnd.openxmlformats-officedocument.obfuscatedFont`) in `[Content_Types].xml`;
+  - every embedded family's `w:font` carries `w:charset`. Word draws East Asian text with an
+    embedded face only when the font table marks the font with an East Asian charset; without
+    one it substitutes its default East Asian font (SimSun), while PowerPoint uses the same
+    faces (Verification in Office, second check). Word uses an embedded face for a charset
+    only when **that face's** OS/2 `ulCodePageRange1` declares the charset's code page, and
+    checks each face of the family on its own: a Regular without it makes Word draw regular
+    text with the Bold face, a Bold without it gives a synthetic bold, and with no face
+    declaring it Word draws a system font (third check). `w:sig` does not count. Charsets
+    and their code page bits:
+
+    | `w:charset` | Code page            | `ulCodePageRange1` bit | Languages                            |
+    | ----------- | -------------------- | ---------------------- | ------------------------------------ |
+    | `86`        | GB2312 (936)         | 18                     | `zh`, `zh-CN`, `zh-SG`, `zh-Hans`    |
+    | `88`        | Big5 (950)           | 20                     | `zh-TW`, `zh-HK`, `zh-MO`, `zh-Hant` |
+    | `80`        | Shift-JIS (932)      | 17                     | `ja`                                 |
+    | `81`        | Korean Wansung (949) | 19                     | `ko`                                 |
+    | `00`        | Latin 1 (1252)       | 0                      | (Latin)                              |
+
+    `82` (Johab) is never written: Word draws Korean text with Batang under it even when the
+    face declares Johab (third check). The value, from `declared`, the bits **every**
+    embedded face of the family declares:
+    1. a family the document draws East Asian text in (the characters of the runs whose East
+       Asian slot, `w:eastAsia` through styles and theme, is the family; a theme whose `a:ea`
+       is empty gives its `a:font` for the script of `w:themeFontLang w:eastAsia`, else of
+       the run's East Asian language) wants the charset of
+       that text: by the runs' `w:lang w:eastAsia` (resolved like the fonts), else by the
+       characters (kana Japanese, Hangul Korean), the charset drawing the most characters
+       winning; with neither, `86`. The wanted charset is written when `declared` has its
+       bit; otherwise the first East Asian charset `declared` has, in the order the wanted
+       one prefers (itself, then `86`, `88`, `80`, `81`: a Traditional Chinese face without
+       GB2312 in text tagged `zh-CN` gets `88`); otherwise the wanted charset, and its bit
+       is set in every face (below). East Asian text needs an East Asian charset, but any
+       of the four serves every East Asian language and the Latin text of the same family;
+    2. a family the document draws only Latin text in gets `00`, and bit 0 is set in every
+       face that lacks it;
+    3. a family the document draws no text in (a stored face kept) gets the first East Asian
+       charset `declared` has, else `00`, and no face changes.
+
+    **Setting a bit.** The bit is set in OS/2 `ulCodePageRange1` (offset 78, OS/2 version 1
+    and later) of every face of the family that lacks it, then the OS/2 table's checksum and
+    `head.checkSumAdjustment` are written anew; Word accepts the face then (third check, A2).
+    A face whose OS/2 has no code page field is left as it is. Every face of the family thus
+    declares the written charset. A stored face that gains the bit is written again as a new
+    part, like a changed face. Subsetting keeps the source's `ulCodePageRange1` and `2`
+    (section 4, Plain static tables).
+
+    An existing `w:charset` is replaced; `w:panose1` (from OS/2, unless all zero), `w:family`
+    and `w:pitch` (from the PANOSE family kind, serif style and proportion) are added only
+    when the entry lacks them, all in CT_Font order. `w:sig` is not written (the second check
+    showed it is not needed);
+
   - `w:embedTrueTypeFonts` and `w:saveSubsetFonts` in `word/settings.xml` in schema order;
   - turning embedding off, or unchecking a family, removes its slots, relationships and parts;
-  - a save whose setting and faces equal what the file holds leaves every part byte-identical
-    (the stored faces are written back as they were, under their own keys).
+  - a save whose setting and faces equal what the file holds, and whose embedded families
+    already carry their charset, leaves every part byte-identical (the stored faces are
+    written back as they were, under their own keys).
 - **Docs reading.** Docs already draws a docx's embedded faces (`readEmbeddedFonts`,
   `adoptEmbeddedFonts`). They become the document's `stored` faces, and the setting is read
   from `settings.xml` and the font table.
@@ -373,6 +434,18 @@ docx (`embedDocxFonts`; Docs tests):
 - `Docs reads a docx's embedding setting and its embedded faces as stored`
 - `each scope maps to saveSubsetFonts, and Used slices to the GladOfficeFontScope variable`
 - `a docx reopens with the scope it was saved with`
+- `the East Asian charset follows the runs' eastAsia language, else their kana or Hangul`
+  (`docxFamilyCharsets`)
+- `an East Asian theme font with an empty ea takes the script font of the theme language`
+- `East Asian text gets the wanted charset all faces declare, else another, else a bit to set`
+  (`chooseCharset`; a Traditional Chinese face in `zh-CN` text gives `88`)
+- `Latin-only text gets 00 and bit 0, no text the declared charset, and never 82`
+- `a set code page bit leaves the face with valid table and file checksums`
+  (`withCodePageBit`, `packages/fonts/tests`)
+- `each embedded font's fontTable entry carries the charset of its script, CJK over Latin`
+- `every face of a family declares the written charset after the save`
+- `an existing charset is replaced and PANOSE, family and pitch are added in CT_Font order`
+- `a file embedded without a charset gains it on an otherwise unchanged save`
 - `the written docx validates against the WordprocessingML schema` (xmllint, `tools/ooxml-validate`)
 
 .gladdoc (`packages/gladdoc/tests`):
@@ -433,6 +506,8 @@ Desktop (`apps/desktop/src-tauri`, Rust):
 CLI (`packages/cli/tests`):
 
 - `convert --embed-fonts all writes the hosted fonts into the docx`
+- `a docx run's East Asian font is embedded with its charset when its ascii font differs`
+  (the CLI reads a docx's uses with Docs' own `docxFontUses`)
 - `docs read lists the fonts with their embedding status`
 
 ## Verification in Office
@@ -453,3 +528,22 @@ Windows; Word's own PDF export shows which font program drew each run.
   under a renamed family outside the catalogue, Latin and Chinese in Regular, Bold, Italic and
   Bold Italic, docx and pptx; and a set of docx files that each change one thing in the old
   bold subset, to name the difference Word refuses.
+  Result: no repair prompt; Latin faces drawn in every style. Chinese in Word was drawn with
+  SimSun until `<w:charset w:val="86"/>` was added to the font's entry (section 5); PowerPoint
+  drew the same faces.
+- **Third check (`font-embed-20261209-r3`, 2026-12-09).** Word with the charset
+  rule of section 5: one docx each for Simplified Chinese, Traditional Chinese, Japanese and
+  Korean under renamed families, regular and real-bold lines, a Latin line and a Calibri line,
+  with a pptx each as the control.
+  Result: all four languages drawn with the embedded Regular and real Bold in Word, no repair
+  prompt. Follow-up tests on copies named the rule of section 5: Word uses a face for a
+  charset only when that face's `ulCodePageRange1` declares its code page (checked per face;
+  `w:sig` ignored), any East Asian charset serves East Asian and Latin text, `00` fails for
+  East Asian text, Johab (`82`) fails for Korean; setting the bit in the face fixes a face
+  that lacks it. Saving in Word breaks embedded East Asian bold (section 4, Word saving
+  embedded East Asian fonts); PowerPoint ignores the charset.
+- **Fourth check (`font-embed-20261209-r4`, waiting on the owner).** The charset chosen
+  against the faces' bits: one family drawing Chinese, Latin and a mixed run (`86`), a
+  Traditional Chinese face in `zh-CN` text (`88`), a CJK face without code page bits (bit
+  set by GladOffice), Korean (`81`), and Japanese and Traditional Chinese mixed families;
+  docx and pptx each, and Word's save-and-reopen to confirm the known limitation.

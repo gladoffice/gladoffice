@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { characterMap, table } from '../sfnt'
+import { characterMap, sfntChecksum as checksum, table } from '../sfnt'
 
 /**
  * The slice merger (docs/spec/font-embedding.md, section 4): TrueType (glyf) subsets cut
@@ -168,15 +168,6 @@ function writeCmap(map: Map<number, number>): Uint8Array {
     out.set(new Uint8Array(f12.buffer), header + f4.byteLength)
   }
   return out
-}
-
-const checksum = (data: Uint8Array): number => {
-  const padded = new Uint8Array((data.length + 3) & ~3)
-  padded.set(data)
-  const v = new DataView(padded.buffer)
-  let sum = 0
-  for (let i = 0; i < padded.length; i += 4) sum = (sum + v.getUint32(i)) >>> 0
-  return sum
 }
 
 /**

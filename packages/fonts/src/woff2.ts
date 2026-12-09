@@ -9,6 +9,7 @@
  * tables WOFF2 transforms, as the WOFF2 specification (section 5.1) describes. The
  * `hmtx` transform and collections are not read: no GladOffice font uses them.
  */
+import { sfntChecksum as checksum } from './sfnt'
 
 interface Woff2Entry {
   tag: string
@@ -259,15 +260,6 @@ function rebuildGlyf(data: Uint8Array): {
     else loca.u16(offset / 2)
   }
   return { glyf: glyf.done(), loca: loca.done(), indexFormat }
-}
-
-function checksum(table: Uint8Array): number {
-  const padded = new Uint8Array((table.length + 3) & ~3)
-  padded.set(table)
-  const view = new DataView(padded.buffer)
-  let sum = 0
-  for (let i = 0; i < padded.length; i += 4) sum = (sum + view.getUint32(i)) >>> 0
-  return sum
 }
 
 /** An sfnt file of these tables. */

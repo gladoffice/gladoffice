@@ -13,7 +13,7 @@ import { embedDocxFonts } from '@gladoffice/docs-core/font-embed/docx'
 import { FONT_EMBED_SCOPES, type EmbedFontRow, type FontUse } from '@gladoffice/platform/font-embed'
 import { parseArgs } from '../src/args'
 import { embedFontsFlag } from '../src/embed-fonts'
-import { readFileFonts } from '../src/formats/font-embed'
+import { embedFontsInto, readFileFonts } from '../src/formats/font-embed'
 import { run, tempDir } from './helpers'
 
 // the core decides the statuses; here every family the file embeds is stored, Lora is hosted
@@ -115,9 +115,34 @@ describe('--embed-fonts', () => {
     expect(settings).toContain('<w:embedTrueTypeFonts')
     const table = await zip.file('word/fontTable.xml')!.async('string')
     expect(table).toMatch(/<w:embed(?:Regular|Bold) [^>]*w:fontKey=/)
+    // Word draws East Asian text with an embedded face only under an East Asian charset
+    for (const entry of table.match(/<w:font\b[\s\S]*?<\/w:font>/g) ?? [])
+      if (entry.includes('<w:embed')) expect(entry).toMatch(/<w:charset w:val="[0-9A-F]{2}"\/>/)
     expect(Object.keys(zip.files).filter((name) => name.endsWith('.odttf')).length).toBeGreaterThan(
       0,
     )
+  })
+
+  it("a docx run's East Asian font is embedded with its charset when its ascii font differs", async () => {
+    const zip = await JSZip.loadAsync(readFileSync(DOCX))
+    const document = await zip.file('word/document.xml')!.async('string')
+    zip.file(
+      'word/document.xml',
+      document.replace(
+        '</w:body>',
+        '<w:p><w:r><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:eastAsia="Noto Sans TC"/><w:lang w:eastAsia="zh-TW"/></w:rPr><w:t>Ab 中文</w:t></w:r></w:p></w:body>',
+      ),
+    )
+    const out = await embedFontsInto(
+      await zip.generateAsync({ type: 'uint8array' }),
+      'docx',
+      { embed: true, scope: 'characters', families: null },
+      { warn: () => {} },
+    )
+    expect(out.embedded).toContain('Noto Sans TC')
+    const table = new TextDecoder().decode(unzipSync(out.bytes)['word/fontTable.xml'])
+    const entry = /<w:font w:name="Noto Sans TC">[\s\S]*?<\/w:font>/.exec(table)?.[0]
+    expect(entry).toContain('<w:charset w:val="88"/>')
   })
 })
 
@@ -154,7 +179,7 @@ describe('fonts in reads', () => {
   it("a docx's runs give each family's characters per style", async () => {
     const docx = await docxWithFonts(join(tempDir(), 'uses.docx'))
     const file = await readFileFonts(new Uint8Array(readFileSync(docx)), 'docx')
-    expect(file.uses.find((use) => use.family === 'Lora')?.text.bold).toBe('Bold Lra')
+    expect(file.uses.find((use) => use.family === 'Lora')?.text.bold).toBe('BoldLra')
     expect(file.stored).toEqual([{ family: 'Gelasio', style: 'regular', bytes: FACE }])
   })
 
