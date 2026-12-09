@@ -3569,11 +3569,13 @@ The offline list keeps what a new picture and an animated one need, so both work
 first time offline once the editor was fetched, with no first-open cost: the start card and
 the long press (`likelyAfterOpen`), and, on use, the format sniffer, the frame decoders, the
 frame strip, the animation encoder, a layered picture's fit, text fonts and PSD adjustment
-layers, a PNG's Info, and the formats Worker with its GIF, PSD and TIFF readers and writers
+layers with their flattening, a PNG's Info, Save As' options card, and the formats Worker
+with its GIF, PSD and TIFF readers and writers and Save As' indexed PNG, lossless WebP and AVIF encoders, the AVIF one with its WebAssembly
 (`imageOnUse`, `imageWorkerParts` in `apps/web/src/kind-build-rules.ts`; E2E
 `offline.spec.ts`: `image: a new picture's start card shows for the first time offline`,
 `image: an animated GIF opens with its frame strip for the first time offline`, `image: a PSD
-opens for the first time offline`, `image: a TIFF opens for the first time offline`).
+opens for the first time offline`, `image: a TIFF opens for the first time offline`, `image:
+Save As AVIF works for the first time offline`).
 Recognize text's dialog and its maths (`src/ocr/`) load when its menu row is chosen, its
 own dictionary (the row's label included) with the menu rows, and `@gladoffice/ocr` with
 tesseract.js and the encoder (`src/codec.ts`) only when Recognize is pressed; the first open

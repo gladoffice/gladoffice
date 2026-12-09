@@ -208,6 +208,8 @@ export function editorPreload(
   // A worker's own lazy parts (`workerPartsOnUse`, src/shell-registry.ts): of the workers in an
   // editor's offline list, the parts holding a matching module, with their imports, join its
   // offline list and its on-use parts (the worker build's graph, config/capture-worker-graph.ts).
+  // A part's WebAssembly (the AVIF encoder's) is an emitted asset its code names, in no graph.
+  const wasmAssets = Object.keys(bundle).filter((file) => file.endsWith('.wasm'))
   for (const [kind, rules] of Object.entries(workerPartsOnUse)) {
     const files = editorAssets[kind]
     if (!files) continue
@@ -221,6 +223,14 @@ export function editorPreload(
       const parts = (onUseAssets[kind] ??= [])
       if (!parts.includes(file)) parts.push(file)
       for (const imported of workerImportGraph[`worker:${file}`] ?? []) keep(imported)
+      const entry = bundle[file]
+      const code =
+        entry?.type !== 'asset'
+          ? ''
+          : typeof entry.source === 'string'
+            ? entry.source
+            : new TextDecoder().decode(entry.source)
+      for (const wasm of wasmAssets) if (code.includes(`${wasm.split('/').pop()}"`)) keep(wasm)
     }
     for (const worker of files.filter((file) => workerScripts.includes(file)))
       for (const lazy of workerImportGraph[`worker:${worker}`] ?? []) if (matches(lazy)) keep(lazy)

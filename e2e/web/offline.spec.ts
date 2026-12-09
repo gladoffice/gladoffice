@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs'
 import { basename, resolve } from 'node:path'
 import { expect, test, type BrowserContext, type Page } from '@playwright/test'
-import { editor, fallbackFileApis, dropFile, homeCardName, repoRoot } from './helpers'
+import { editor, fallbackFileApis, dropFile, homeCardName, repoRoot, saveDownload } from './helpers'
 
 // Playwright's WebKit fails every navigation while context.setOffline(true) is
 // active, even one a service worker answers without touching the network (a
@@ -340,3 +340,19 @@ for (const item of [
     await expect(page.locator('#notices [role="alert"]')).toHaveCount(0)
   })
 }
+
+// the formats Worker's AVIF encoder and its WebAssembly (kind-build-rules.ts, imageWorkerParts)
+test('image: Save As AVIF works for the first time offline', async ({
+  page,
+  context,
+  browserName,
+}, testInfo) => {
+  if (!(await prefetchedThenOffline(page, context, browserName, 'image'))) return
+  await dropFile(page, 'tiny-lzw.tif', readFileSync(`${pictures}/tiny-lzw.tif`), 'image/tiff')
+  await expect(pageOf(page, 'image').locator('[data-pe-canvas]').first()).toBeAttached({
+    timeout: 30_000,
+  })
+  const { bytes } = await saveDownload(page, testInfo, 'tiny.avif', 'avif')
+  expect(String.fromCharCode(...bytes.subarray(4, 12))).toBe('ftypavif')
+  await expect(page.locator('#notices [role="alert"]')).toHaveCount(0)
+})
