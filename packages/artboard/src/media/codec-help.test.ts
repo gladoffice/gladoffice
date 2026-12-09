@@ -76,6 +76,20 @@ describe('mediaRefusal', () => {
     }
   })
 
+  it('an AppImage refuses an H.264 clip without install advice', async () => {
+    // its own GStreamer has no H.264 decoder, and the system's plugins are never loaded
+    const out = await mediaRefusal(
+      { name: 'clip.mp4' },
+      true,
+      { command: null, aac: true, appimage: true },
+      H264,
+    )
+    expect(out.text).toBe(
+      'Could not add clip.mp4: GladOffice cannot play its video on this computer.',
+    )
+    expect(out.help).toBeNull()
+  })
+
   it('a file that is not a video keeps Could not import', async () => {
     expect((await mediaRefusal({ name: 'song.mp3' }, false, null)).text).toBe(
       'Could not import song.mp3',

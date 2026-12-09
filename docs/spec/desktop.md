@@ -171,8 +171,9 @@ What the app does:
   The generic advice, without a command or Copy button, also goes to: RHEL, CentOS and their
   rebuilds (`ID_LIKE` names fedora, but their repositories differ); an image-based Fedora
   (`VARIANT_ID` silverblue, kinoite, sericea or onyx, or `/run/ostree-booted`) and SteamOS
-  (`ID=steamos`), which install no packages the usual way; and an AppImage (below). On Fedora and the systems that name it in `ID`/`ID_LIKE` (its image-
-  based variants, RHEL and its rebuilds, an AppImage on any of them) the advice promises no
+  (`ID=steamos`), which install no packages the usual way. An AppImage gets no install
+  advice at all (below). On Fedora and the systems that name it in `ID`/`ID_LIKE` (its image-
+  based variants, RHEL and its rebuilds) the advice promises no
   AAC: its packages bring no voaacenc, so the advice says "To add H.264 video, run
   `<command>` in a terminal, then restart GladOffice." (or the generic "To add H.264 video,
   install your distribution's GStreamer "bad" plugins…"), and the Opus-sound notice gets no
@@ -199,10 +200,28 @@ What the app does:
   `gst-plugins-bad`, `gst-plugins-ugly`, `gst-libav` or another source. The AppImage
   therefore writes WebM (VP9 + Opus) on every system, and MP4 only through OpenH264 from
   Cisco (below), whatever the system has installed; installing the distribution's bad
-  plugins changes nothing for it, and its export notices keep the generic advice. Nor can
-  it play an H.264 picture or AAC sound in a clip (no decoder in base or good): such a clip
-  is refused or loses its sound as on a stock system. After the build
+  plugins changes nothing for it, so its notices never advise it (decision, 2026-12-09;
+  `MediaHelp.appimage`): an MP4 that became WebM says "GladOffice cannot write MP4 on this
+  computer yet, so the video was saved as WebM." and "Turn on “OpenH264 Video Codec
+  provided by Cisco Systems, Inc.” in Settings › Video export to write MP4." (where the
+  switch is off), with no command and no Copy command; an MP4 with Opus sound gets no
+  advice. Nor can it play an H.264 picture or AAC sound in a clip (no decoder in base or
+  good; OpenH264 here only encodes): such a clip is refused with "…GladOffice cannot play
+  its video on this computer." without advice, or loses its sound. Acceptance:
+  `an AppImage is pointed to OpenH264, never to the distribution's plugins`
+  (`export-formats.test.ts`), `an AppImage refuses an H.264 clip without install advice`
+  (`codec-help.test.ts`), `an AppImage gets no install advice` (`desktop-media.test.ts`).
+  **Their licences travel with them**: linuxdeploy copies the copyright files of the
+  libraries it deploys, not of the plugins, so `stage` (at `.cache/gst-plugins`, which
+  `tauri.conf.json` maps) also copies, for each plugin, its Debian package's
+  `/usr/share/doc/<package>/copyright` (libgstreamer1.0-0, gstreamer1.0-plugins-base and
+  -good, and the split packages built from them: gstreamer1.0-x, -gl, -alsa, -gtk3) to
+  `doc/<package>/copyright`, with `doc/plugins.txt` naming each plugin's package; the
+  AppImage carries that folder as `usr/share/doc/gladoffice/gstreamer/`. Acceptance: `every
+bundled plugin carries its package's copyright file` (`appimage-gst.test.mjs`).
+  After the build
   `scripts/appimage-gst.mjs verify` lists the AppDir's plugins and fails on any other source,
+  on a plugin whose package or copyright file is missing from that folder,
   and when one the WebM export needs is missing (`coreelements`, `app`, `vpx`, `opus`,
   `matroska`). The release workflow and the release suite both stage and verify, and install
   `gstreamer1.0-plugins-base` and `-good` by name; a local AppImage build sets
@@ -218,7 +237,7 @@ file`, `the AppImage stages and keeps only GStreamer's own, base and good plugin
 GStreamer plugins and the build verifies them`;
 (`packages/platform/tests/desktop-media.test.ts`) `names the install command for the
 distribution family`, `RHEL, CentOS, image-based Fedora and SteamOS get the generic advice`,
-`an AppImage gets the generic advice, without a command`, `Fedora gets no AAC promise`,
+`an AppImage gets no install advice`, `Fedora gets no AAC promise`,
 `openSUSE gets the generic advice: no command known to install cleanly`,
 `parseDataUrl reads RFC 2397 with quoted values and escapes`, `the note an MP4 that became
 WebM gets, on either route` (`encoder.test.ts`),

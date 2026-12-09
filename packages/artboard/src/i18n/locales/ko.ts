@@ -2166,6 +2166,8 @@ export default {
     '다른 앱의 애니메이션 이미지는 비디오에서 정지 상태로 표시됩니다.',
   // OpenH264 from Cisco (English until translated; {credit} is never translated)
   'Encoded with {credit}': '{credit}(으)로 인코딩',
+  'Turn on “{credit}” in Settings › Video export to write MP4.':
+    'Turn on “{credit}” in Settings › Video export to write MP4.',
   'Or turn on “{credit}” in Settings › Video export to write MP4.':
     '또는 설정 › 비디오 내보내기에서 “{credit}”을 켜서 MP4로 저장할 수 있습니다.',
   'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.':

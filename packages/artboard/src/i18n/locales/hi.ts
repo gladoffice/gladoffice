@@ -2173,6 +2173,8 @@ export default {
     'दूसरे ऐप की एनिमेटेड इमेज वीडियो में स्थिर दिखाई जाती है।',
   // OpenH264 from Cisco (English until translated; {credit} is never translated)
   'Encoded with {credit}': '{credit} से एनकोड किया गया',
+  'Turn on “{credit}” in Settings › Video export to write MP4.':
+    'Turn on “{credit}” in Settings › Video export to write MP4.',
   'Or turn on “{credit}” in Settings › Video export to write MP4.':
     'या MP4 सहेजने के लिए सेटिंग्स › वीडियो एक्सपोर्ट में “{credit}” चालू करें।',
   'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.':

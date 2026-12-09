@@ -2259,6 +2259,9 @@ export const en = {
   'Encoded with {credit}': 'Encoded with {credit}',
   'Or turn on “{credit}” in Settings › Video export to write MP4.':
     'Or turn on “{credit}” in Settings › Video export to write MP4.',
+  // the AppImage, where no install advice comes before it
+  'Turn on “{credit}” in Settings › Video export to write MP4.':
+    'Turn on “{credit}” in Settings › Video export to write MP4.',
   'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.':
     'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.',
   'Living photos are shown still: this browser cannot draw them (no WebGL).':

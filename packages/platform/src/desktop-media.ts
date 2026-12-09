@@ -71,16 +71,21 @@ export interface MediaHelp {
    * notice gets none (it would send the user round in a loop)
    */
   aac: boolean
+  /**
+   * an AppImage, which loads only its own GStreamer plugins (base and good): no install
+   * helps, only OpenH264 from Cisco
+   */
+  appimage?: boolean
 }
 
 /** the help for a distribution; null when it is not Linux */
 export function mediaHelpFor(d: LinuxDistro): MediaHelp | null {
   if (!d.linux) return null
-  // an AppImage's own GStreamer may not load the distribution's plugins: no command promised
-  const family = d.appimage ? null : distroFamily(d)
+  if (d.appimage) return { command: null, aac: true, appimage: true }
+  const family = distroFamily(d)
   return {
     command: family ? GSTREAMER_INSTALL[family] : null,
-    // a Fedora-based system without a command (Silverblue, RHEL, an AppImage) has no AAC either
+    // a Fedora-based system without a command (Silverblue, RHEL) has no AAC either
     aac: !d.ids.includes('fedora'),
   }
 }

@@ -2,7 +2,17 @@
 // The AppImage's own GStreamer plugins, base and good only (docs/spec/desktop.md, Linux media).
 //   node appimage-gst.mjs stage <system plugin folder> <folder>  copies the allowed plugins
 //   node appimage-gst.mjs verify <AppDir>                         fails on any other plugin
-import { copyFileSync, mkdirSync, readFileSync, readdirSync, rmSync } from 'node:fs'
+import { spawnSync } from 'node:child_process'
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  realpathSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
@@ -40,12 +50,55 @@ const plugins = (folder) =>
     .map((entry) => entry.name)
     .sort()
 
-export function stage(from, to) {
+// the Debian package that installed a file (the release builds on Ubuntu)
+function dpkgOwner(path) {
+  const result = spawnSync('dpkg', ['-S', realpathSync(path)], { encoding: 'utf8' })
+  if (result.status !== 0) throw new Error(`no Debian package owns ${path}: ${result.stderr}`)
+  return result.stdout.split(':')[0].trim()
+}
+
+/**
+ * The allowed plugins of `from` into `to`, and in `to/doc` each one's package copyright file
+ * with `plugins.txt` (plugin, package): linuxdeploy copies the copyright files of the libraries
+ * it deploys, not of these plugins. `owner` and `docs` are the tests'.
+ */
+export function stage(from, to, { owner = dpkgOwner, docs = '/usr/share/doc' } = {}) {
   rmSync(to, { recursive: true, force: true })
-  mkdirSync(to, { recursive: true })
+  mkdirSync(join(to, 'doc'), { recursive: true })
   const kept = plugins(from).filter((name) => allowedPlugin(readFileSync(join(from, name))))
-  for (const name of kept) copyFileSync(join(from, name), join(to, name))
+  const lines = []
+  for (const name of kept) {
+    const pkg = owner(join(from, name))
+    const copyright = join(docs, pkg, 'copyright')
+    if (!existsSync(copyright)) throw new Error(`${pkg} has no copyright file at ${copyright}`)
+    mkdirSync(join(to, 'doc', pkg), { recursive: true })
+    copyFileSync(copyright, join(to, 'doc', pkg, 'copyright'))
+    copyFileSync(join(from, name), join(to, name))
+    lines.push(`${name} ${pkg}`)
+  }
+  writeFileSync(join(to, 'doc', 'plugins.txt'), `${lines.join('\n')}\n`)
   return kept
+}
+
+// where tauri.conf.json puts the staged doc folder in the AppImage
+const DOC = join('usr', 'share', 'doc', 'gladoffice', 'gstreamer')
+
+function unlicensed(appDir, names) {
+  const doc = join(appDir, DOC)
+  const listed = new Map()
+  try {
+    for (const line of readFileSync(join(doc, 'plugins.txt'), 'utf8').split('\n')) {
+      const [name, pkg] = line.split(' ')
+      if (name && pkg) listed.set(name, pkg)
+    }
+  } catch {}
+  const unnamed = names.filter((name) => !listed.has(name))
+  if (unnamed.length) throw new Error(`no package named for: ${unnamed.join(', ')} (${doc})`)
+  const missing = names.filter((name) => !existsSync(join(doc, listed.get(name), 'copyright')))
+  if (missing.length)
+    throw new Error(
+      `no copyright file: ${missing.map((name) => `${name} (${listed.get(name)})`).join('; ')}`,
+    )
 }
 
 export function verify(appDir) {
@@ -63,6 +116,7 @@ export function verify(appDir) {
         .map(({ name, sources }) => `${name} (${sources.join(', ') || 'unknown source'})`)
         .join('; ')}`,
     )
+  unlicensed(appDir, names)
   return names
 }
 

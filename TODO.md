@@ -65,6 +65,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
 - [ ] The export notice "Some sounds could not be read and are left out: {names}" has no full stop, so the next note runs on ("…left out: Clip Videos in the pages show their poster frame."); add it in English and in every language through the translators (`packages/artboard/src/components/dialogs/export-formats.ts`; desktop trial build, 2026-12-09)
 - [ ] An export refused for its file name ("Choose a file name ending in .webm…") shows "Report on GitHub", which belongs only to unexpected failures; leave it off messages about the user's own input (desktop trial build, 2026-12-09)
 - [ ] The git folder dialog (Version history › Keep history in a folder…) opens on Recent, not the document's folder as docs/spec/desktop.md (Dialog start folder) asks (desktop trial build, 2026-12-09)
+- [ ] Strings for Dot (next package; fix/desktop-alpha, 2026-12-09): artboard `Turn on “{credit}” in Settings › Video export to write MP4.` (the AppImage's export notice, where no install advice comes before it; `{credit}` is Cisco's text, never translated; English in every language until then; docs/spec/desktop.md, Linux media)
 
 ## Alpha release
 

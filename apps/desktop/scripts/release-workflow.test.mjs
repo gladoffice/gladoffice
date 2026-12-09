@@ -138,9 +138,16 @@ test('the AppImage bundles its staged GStreamer plugins and the build verifies t
   // docs/spec/desktop.md, Linux media: base and good only, never bad, ugly or libav
   const conf = JSON.parse(read('../src-tauri/tauri.conf.json'))
   assert.equal(conf.bundle.linux.appimage.bundleMediaFramework, true)
+  // the plugins' copyright files, from the folder the workflows stage
+  assert.equal(
+    conf.bundle.linux.appimage.files['/usr/share/doc/gladoffice/gstreamer'],
+    '../../../.cache/gst-plugins/doc',
+  )
   const pkg = workflow.slice(workflow.indexOf('\n  package:'), workflow.indexOf('\n  updates:'))
   const staging = pkg.indexOf('scripts/appimage-gst.mjs stage')
   assert.ok(staging > 0 && staging < pkg.indexOf('bunx tauri build'))
+  for (const flow of [pkg, read('../../../.github/workflows/release-suite.yml')])
+    assert.match(flow, /appimage-gst\.mjs stage \S+ \.cache\/gst-plugins\n/)
   assert.match(pkg, /GSTREAMER_PLUGINS_DIR=/)
   assert.ok(pkg.indexOf('GSTREAMER_PLUGINS_DIR=') < pkg.indexOf('bunx tauri build'))
   const verifying = pkg.indexOf('scripts/appimage-gst.mjs verify')

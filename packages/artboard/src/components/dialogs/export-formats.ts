@@ -212,13 +212,19 @@ export const videoNotice = (
         t('Some motion is simplified in video: {effects}', { effects: simplified.join(', ') }),
       )
   }
-  if (advise) lines.push(codecHelpText(help!))
+  // an AppImage loads only its own plugins: no install helps it, OpenH264 does
+  const appimage = !!help?.appimage
+  if (advise && !appimage) lines.push(codecHelpText(help!))
   // the alternative to the install advice, so it comes after it
   if (notes.includes('openh264-offer'))
     lines.push(
-      t('Or turn on “{credit}” in Settings › Video export to write MP4.', {
-        credit: OPENH264_CREDIT,
-      }),
+      appimage
+        ? t('Turn on “{credit}” in Settings › Video export to write MP4.', {
+            credit: OPENH264_CREDIT,
+          })
+        : t('Or turn on “{credit}” in Settings › Video export to write MP4.', {
+            credit: OPENH264_CREDIT,
+          }),
     )
   return lines.length ? t('Exported. {notes}', { notes: lines.join(' ') }) : t('Exported')
 }

@@ -1,6 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 import assert from 'node:assert/strict'
-import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  cpSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
@@ -35,52 +43,124 @@ test("a plugin's source is read from its own file", () => {
   assert.equal(allowedPlugin(plugin('pipewire', 'pipewire')), false)
 })
 
-test("the AppImage stages and keeps only GStreamer's own, base and good plugins", () => {
+const files = {
+  'libgstapp.so': plugin('gst-plugins-base'),
+  'libgstcoreelements.so': plugin('gstreamer'),
+  'libgstmatroska.so': plugin('gst-plugins-good'),
+  'libgstopus.so': plugin('gst-plugins-base'),
+  'libgstvpx.so': plugin('gst-plugins-good'),
+  'libgstopenh264.so': plugin('gst-plugins-bad'),
+  'libgstx264.so': plugin('gst-plugins-ugly'),
+  'libgstlibav.so': plugin('gst-libav'),
+  'libgstpipewire.so': plugin('pipewire'),
+}
+const kept = [
+  'libgstapp.so',
+  'libgstcoreelements.so',
+  'libgstmatroska.so',
+  'libgstopus.so',
+  'libgstvpx.so',
+]
+const packageOf = (path) =>
+  path.endsWith('coreelements.so')
+    ? 'libgstreamer1.0-0'
+    : /(matroska|vpx)\.so$/.test(path)
+      ? 'gstreamer1.0-plugins-good'
+      : 'gstreamer1.0-plugins-base'
+
+/** a system's plugin folder and its packages' copyright files, then the AppDir staged from it */
+function withSystem(run) {
   const root = mkdtempSync(join(tmpdir(), 'appimage-gst-'))
   try {
     const system = join(root, 'system')
+    const docs = join(root, 'doc')
     mkdirSync(system)
-    const files = {
-      'libgstapp.so': plugin('gst-plugins-base'),
-      'libgstcoreelements.so': plugin('gstreamer'),
-      'libgstmatroska.so': plugin('gst-plugins-good'),
-      'libgstopus.so': plugin('gst-plugins-base'),
-      'libgstvpx.so': plugin('gst-plugins-good'),
-      'libgstopenh264.so': plugin('gst-plugins-bad'),
-      'libgstx264.so': plugin('gst-plugins-ugly'),
-      'libgstlibav.so': plugin('gst-libav'),
-      'libgstpipewire.so': plugin('pipewire'),
-    }
-    const kept = [
-      'libgstapp.so',
-      'libgstcoreelements.so',
-      'libgstmatroska.so',
-      'libgstopus.so',
-      'libgstvpx.so',
-    ]
     for (const [name, bytes] of Object.entries(files)) writeFileSync(join(system, name), bytes)
     writeFileSync(join(system, 'README'), 'not a plugin')
-    const staged = join(root, 'staged')
-    assert.deepEqual(stage(system, staged), kept)
-    assert.deepEqual(readdirSync(staged).sort(), kept)
+    for (const pkg of [
+      'libgstreamer1.0-0',
+      'gstreamer1.0-plugins-base',
+      'gstreamer1.0-plugins-good',
+    ]) {
+      mkdirSync(join(docs, pkg), { recursive: true })
+      writeFileSync(join(docs, pkg, 'copyright'), `Copyright of ${pkg}`)
+    }
+    // the AppDir as the bundler leaves it: the plugins, and the doc folder tauri.conf maps
+    const appDirOf = (staged) => {
+      const appDir = join(root, 'gladoffice.AppDir')
+      const bundled = join(appDir, 'usr', 'lib', 'gstreamer-1.0')
+      mkdirSync(bundled, { recursive: true })
+      for (const name of readdirSync(staged).filter((name) => name.endsWith('.so')))
+        cpSync(join(staged, name), join(bundled, name))
+      cpSync(join(staged, 'doc'), join(appDir, 'usr', 'share', 'doc', 'gladoffice', 'gstreamer'), {
+        recursive: true,
+      })
+      return appDir
+    }
+    run({ root, system, docs, appDirOf })
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+}
 
-    const appDir = join(root, 'gladoffice.AppDir')
+test("the AppImage stages and keeps only GStreamer's own, base and good plugins", () => {
+  withSystem(({ root, system, docs, appDirOf }) => {
+    const staged = join(root, 'staged')
+    assert.deepEqual(stage(system, staged, { owner: packageOf, docs }), kept)
+    assert.deepEqual(
+      readdirSync(staged)
+        .filter((name) => name.endsWith('.so'))
+        .sort(),
+      kept,
+    )
+
+    const appDir = appDirOf(staged)
     const bundled = join(appDir, 'usr', 'lib', 'gstreamer-1.0')
-    mkdirSync(bundled, { recursive: true })
-    assert.throws(() => verify(appDir), /no GStreamer plugins/)
+    assert.deepEqual(verify(appDir), kept)
     // without VP9 the AppImage could not write WebM
-    for (const name of kept.filter((name) => name !== 'libgstvpx.so'))
-      writeFileSync(join(bundled, name), files[name])
+    rmSync(join(bundled, 'libgstvpx.so'))
     assert.throws(() => verify(appDir), /missing for WebM: libgstvpx\.so/)
     writeFileSync(join(bundled, 'libgstvpx.so'), files['libgstvpx.so'])
-    assert.deepEqual(verify(appDir), kept)
     writeFileSync(join(bundled, 'libgstopenh264.so'), files['libgstopenh264.so'])
     writeFileSync(join(bundled, 'libgstlibav.so'), files['libgstlibav.so'])
     assert.throws(
       () => verify(appDir),
       /libgstlibav\.so \(gst-libav\); libgstopenh264\.so \(gst-plugins-bad\)/,
     )
-  } finally {
-    rmSync(root, { recursive: true, force: true })
-  }
+    for (const name of kept) rmSync(join(bundled, name))
+    rmSync(join(bundled, 'libgstopenh264.so'))
+    rmSync(join(bundled, 'libgstlibav.so'))
+    assert.throws(() => verify(appDir), /no GStreamer plugins/)
+  })
+})
+
+test("every bundled plugin carries its package's copyright file", () => {
+  withSystem(({ root, system, docs, appDirOf }) => {
+    const staged = join(root, 'staged')
+    stage(system, staged, { owner: packageOf, docs })
+    assert.equal(
+      readFileSync(join(staged, 'doc', 'gstreamer1.0-plugins-good', 'copyright'), 'utf8'),
+      'Copyright of gstreamer1.0-plugins-good',
+    )
+    assert.match(
+      readFileSync(join(staged, 'doc', 'plugins.txt'), 'utf8'),
+      /^libgstvpx\.so gstreamer1\.0-plugins-good$/m,
+    )
+    const appDir = appDirOf(staged)
+    const doc = join(appDir, 'usr', 'share', 'doc', 'gladoffice', 'gstreamer')
+    rmSync(join(doc, 'libgstreamer1.0-0', 'copyright'))
+    assert.throws(
+      () => verify(appDir),
+      /no copyright file: libgstcoreelements\.so \(libgstreamer1\.0-0\)/,
+    )
+    // a plugin the list does not name
+    writeFileSync(join(doc, 'plugins.txt'), 'libgstapp.so gstreamer1.0-plugins-base\n')
+    assert.throws(() => verify(appDir), /no package named for: libgstcoreelements\.so/)
+    // a package whose copyright file the system lacks stops the staging
+    rmSync(join(docs, 'gstreamer1.0-plugins-good', 'copyright'))
+    assert.throws(
+      () => stage(system, join(root, 'again'), { owner: packageOf, docs }),
+      /gstreamer1\.0-plugins-good.*copyright/,
+    )
+  })
 })

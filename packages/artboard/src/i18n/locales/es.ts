@@ -2205,6 +2205,8 @@ export default {
     'Una imagen animada de otra aplicación se muestra fija en el vídeo.',
   // OpenH264 from Cisco (English until translated; {credit} is never translated)
   'Encoded with {credit}': 'Codificado con {credit}',
+  'Turn on “{credit}” in Settings › Video export to write MP4.':
+    'Turn on “{credit}” in Settings › Video export to write MP4.',
   'Or turn on “{credit}” in Settings › Video export to write MP4.':
     'También puedes activar «{credit}» en Configuración › Exportación de vídeo para guardar en MP4.',
   'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.':

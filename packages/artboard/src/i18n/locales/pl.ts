@@ -2195,6 +2195,8 @@ export default {
     'Animowany obraz z innej aplikacji jest w wideo pokazywany jako nieruchomy.',
   // OpenH264 from Cisco (English until translated; {credit} is never translated)
   'Encoded with {credit}': 'Zakodowano za pomocą {credit}',
+  'Turn on “{credit}” in Settings › Video export to write MP4.':
+    'Turn on “{credit}” in Settings › Video export to write MP4.',
   'Or turn on “{credit}” in Settings › Video export to write MP4.':
     'Możesz też włączyć „{credit}” w sekcji Ustawienia › Eksport wideo, aby zapisać film w formacie MP4.',
   'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.':
