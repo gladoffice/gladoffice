@@ -34,7 +34,7 @@ async function applyEffect(root: Locator, name: string, values: number[]) {
   await root.locator('[data-au-effects]').click()
   await root.getByRole('menuitem', { name, exact: true }).click()
   const dialog = root.getByRole('dialog', { name })
-  const fields = dialog.locator('input[type="number"]')
+  const fields = dialog.locator('input[data-command^="dialog.effect.param."]')
   for (const [i, value] of values.entries()) await fields.nth(i).fill(String(value))
   await dialog.getByRole('button', { name: 'Apply', exact: true }).click()
   await expect(dialog).toHaveCount(0)
