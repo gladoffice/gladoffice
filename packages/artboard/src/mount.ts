@@ -605,15 +605,14 @@ export async function mountEditor(
         : undefined,
     onDirty: (dirty) => {
       const stamp = editor.doc.updatedAt
-      const opening = lastEdit === null
       // a change with no stamp of its own (a clip that arrives late, a font choice) counts
       // when it makes the document unsaved
       const unsaved = dirty && !lastDirty
       lastDirty = dirty
       if (stamp === lastEdit && !unsaved) return
       lastEdit = stamp
-      // the document as it opened is revision 0, unless it opened unsaved
-      if (opening && !dirty) return
+      // as it opened, and what joins it unedited (video.md, 1), is revision 0
+      if (!dirty) return
       rev += 1
       if (context.onEdit) context.onEdit(rev)
       else context.onDirty(true)
@@ -682,12 +681,15 @@ export async function mountEditor(
   let pending: number | null = null
   /**
    * After the document stamped `captured` was serialized: a user save is marked saved only
-   * when the host confirms the write (`saved`) and nothing changed meanwhile; a recovery
-   * capture saves nothing.
+   * when the host confirms the write (`saved`) and nothing changed meanwhile, and a change
+   * meanwhile leaves it unsaved, also one that is no edit (a template's music: video.md, 1);
+   * a recovery capture saves nothing.
    */
   const settle = (captured: number, background: boolean) => {
-    if (editor.doc.updatedAt !== captured) pending = null
-    else if (!background) pending = captured
+    if (editor.doc.updatedAt !== captured) {
+      pending = null
+      if (!background) editor.dirty = true
+    } else if (!background) pending = captured
   }
   return {
     playback: (command) => sound.playback(command),

@@ -12,13 +12,20 @@ import { mountEditor, type ArtboardEditorContext } from './mount'
 import { editor } from './store/editorStore.svelte'
 import { templateMusicReady } from './components/template-music-wait.svelte'
 import type { AudioClip, Template } from './types'
+import { createText } from './utils/factory'
+import { readGlad } from './export/glad-package'
 
-// jsdom renders no sound: each library piece comes back as a short clip at once
+// jsdom renders no sound: each library piece comes back as a short clip once `rendered` is
+// (at once unless a test holds it)
+const music = vi.hoisted(() => ({ rendered: Promise.resolve() }))
 vi.mock('./video/template-music', () => ({
-  renderTemplateMusic: async (music: readonly AudioClip[]) => ({
-    clips: music.map((clip) => ({ ...clip, src: 'data:audio/wav;base64,' })),
-    failed: false,
-  }),
+  renderTemplateMusic: async (clips: readonly AudioClip[]) => {
+    await music.rendered
+    return {
+      clips: clips.map((clip) => ({ ...clip, src: 'data:audio/wav;base64,' })),
+      failed: false,
+    }
+  },
 }))
 
 const TEMPLATES = join(__dirname, '../../templates/templates')
@@ -58,6 +65,7 @@ beforeAll(() => {
 })
 
 afterEach(() => {
+  music.rendered = Promise.resolve()
   vi.restoreAllMocks()
   document.body.replaceChildren()
 })
@@ -88,20 +96,25 @@ async function openTemplate(template: Template) {
   const host = document.body.appendChild(document.createElement('div'))
   const handle = await mountEditor(host, ctx)
   flushSync()
-  // what joins after the first draw: the music, the fonts, a settle pass
+  return { handle, ctx }
+}
+
+/** what joins after the first draw: the music, the fonts, a settle pass */
+async function settled() {
   await templateMusicReady()
   for (let i = 0; i < 5; i++) {
     await tick()
     await new Promise((done) => setTimeout(done, 0))
     flushSync()
   }
-  return { handle, ctx }
 }
+
+const withMusic = (t: Template) => !!(t as { audio?: unknown[] }).audio?.length
 
 describe('opening a template', () => {
   const kinds: [string, string, ((t: Template) => boolean)?][] = [
-    ['Video, with library music', 'video', (t) => !!(t as { audio?: unknown[] }).audio?.length],
-    ['Video, no music', 'video', (t) => !(t as { audio?: unknown[] }).audio?.length],
+    ['Video, with library music', 'video', withMusic],
+    ['Video, no music', 'video', (t) => !withMusic(t)],
     ['Design', 'poster'],
     ['Slides', 'presentation'],
     ['Web', 'website'],
@@ -110,6 +123,7 @@ describe('opening a template', () => {
   for (const [kind, category, want] of kinds)
     it(`a ${kind} template opened and left as it is has no unsaved edit`, async () => {
       const { handle, ctx } = await openTemplate(firstTemplate(category, want))
+      await settled()
       expect(ctx.onEdit).not.toHaveBeenCalled()
       expect(ctx.onDirty).not.toHaveBeenCalledWith(true)
       expect(editor.dirty).toBe(false)
@@ -117,4 +131,36 @@ describe('opening a template', () => {
       expect(editor.unsaved).toBe(true)
       handle.dispose()
     }, 60_000)
+
+  it("a Video template's music that joins while the first save writes keeps it unsaved", async () => {
+    let release!: () => void
+    music.rendered = new Promise((done) => (release = done))
+    const { handle, ctx } = await openTemplate(firstTemplate('video', withMusic))
+    const saving = handle.save()
+    release()
+    await templateMusicReady()
+    const file = await saving
+    handle.saved?.({ ...file, id: 'f1' } as never)
+    await settled()
+    // the file holds no music: the tab is unsaved, and closing it asks
+    const written = (await readGlad(file.bytes)).audio ?? []
+    expect(editor.doc.audio!.length).toBeGreaterThan(written.length)
+    expect(editor.dirty).toBe(true)
+    expect(ctx.onEdit).toHaveBeenCalled()
+    handle.dispose()
+  }, 60_000)
+
+  it("a Video template's music joins an edit made while it renders, under that edit", async () => {
+    let release!: () => void
+    music.rendered = new Promise((done) => (release = done))
+    const { handle, ctx } = await openTemplate(firstTemplate('video', withMusic))
+    const opened = editor.doc.audio?.length ?? 0
+    editor.addElements([createText({ id: 'mine', text: 'Mine' })])
+    flushSync()
+    release()
+    await settled()
+    expect(ctx.onEdit).toHaveBeenCalled()
+    expect(editor.doc.audio!.length).toBeGreaterThan(opened)
+    handle.dispose()
+  }, 60_000)
 })
