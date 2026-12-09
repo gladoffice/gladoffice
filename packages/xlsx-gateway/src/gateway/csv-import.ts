@@ -121,7 +121,11 @@ function sniff(input: string, decimalComma: boolean): CsvDelimiter {
   const onMostLines = (count: number) => count > 0 && count * 2 >= records && count >= commaLines
   // a point region reads `1,5;2,25` as text: the open offers comma decimals
   const offer = !decimalComma && commaLines > 0 && digitCommas
-  const semicolon = { delimiter: ';', ambiguous: false, ...(offer ? { commaDecimals: true } : {}) }
+  const semicolon: CsvDelimiter = {
+    delimiter: ';',
+    ambiguous: false,
+    ...(offer ? { commaDecimals: true } : {}),
+  }
   if (delimiter !== undefined) return semicolon
   if (onMostLines(tabLines)) return { delimiter: '\t', ambiguous: false }
   if (onMostLines(semicolonLines)) return semicolon
