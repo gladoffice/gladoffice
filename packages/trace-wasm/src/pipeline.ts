@@ -4,6 +4,7 @@
 // labels → regions in paint order → curve tracer → straight lines and perfect shapes.
 import { cornerColor } from '@gladoffice/cutout/colour'
 import { centerlines } from './centerline'
+import { sharpenCorners } from './corners'
 import { deltaE, srgbToOklab } from './oklab'
 import { detectKind } from './detect'
 import { mergeRamps, regionGradients } from './gradient'
@@ -136,7 +137,18 @@ export function tracePicture(
   for (const shape of shapes) {
     const gradient = gradients.get(shape.color)
     if (gradient) shape.gradient = gradient
+    // logos and text: a photo's or a drawing's turns are no glyph corners
+    const traced = shape.subpaths
+    if (kind === 'flat' && settings.corners !== 'smooth')
+      shape.subpaths = shape.subpaths.map(sharpenCorners)
+    const sharpened = shape.subpaths.some((sub, i) => sub !== traced[i])
     post(shape, settings, boxes)
+    // a rounded rectangle's fit reads the outline as the tracer drew it
+    if (!shape.shape && sharpened) {
+      const plain = { ...shape, subpaths: traced }
+      post(plain, settings, boxes)
+      if (plain.shape) Object.assign(shape, plain)
+    }
     if (settings.draw === 'stroke') shape.strokeWidth = 1
   }
   if (kind === 'flat' && settings.layers === 'stacked' && background >= 0)
