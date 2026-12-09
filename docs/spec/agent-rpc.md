@@ -350,9 +350,12 @@ other form reopens the tab outside a git folder, never in one`
   editor the format remembers; another editor, or a file with no choice, is `invalid`, and
   so is a recent file already open in another editor (its tab's File › Open with
   switches it).
-  The CLI's `live open --editor` and MCP `live_file_open` pass it. Acceptance
+  The CLI's `live open --editor` and MCP `live_file_open` pass it; an empty value is
+  refused (`invalid_argument`), never taken as no editor. Acceptance
   (`apps/web/tests/control-host.test.ts`): `the shell control opens a file with another
-editor of its Open with choices`.
+editor of its Open with choices`; `packages/cli/tests/live.test.ts`: `live open and export
+refuse an empty editor or options`, `live_document_export refuses options that are not an
+object`.
 - **Saving** runs `saveTab`, the same flow as the Save button: a file with a known
   location is written back, a new or Save As target opens the save picker (a download
   where the browser has none), and `format` is a Save As format id (the tab's
@@ -412,7 +415,9 @@ its caller ended is ended at once, so the tab is not left busy`, control.test.ts
   as its JPEG does) and a sound's MP3 or Ogg Opus `bitrate`, which Audio takes
   when the format offers that rate, else the last one chosen. The editor takes those its
   format has; a conversion (`via: "convert"`) takes none and refuses them (`invalid`).
-  The CLI's `live export --options` and MCP `live_document_export` pass them; headless,
+  The CLI's `live export --options` and MCP `live_document_export` pass them, and refuse
+  an empty value (`invalid_argument`) or one that is not a JSON object (`invalid_json` in
+  the CLI, `invalid_argument` in MCP); headless,
   `convert` and `audio render` have flags for most of them (an MP3's bitrate, not Ogg
   Opus, which Node cannot encode: headless-parity `convert:audio:ogg`). Acceptance:
   `apps/web/tests/control-host.test.ts`: `the shell control exports through the editor's

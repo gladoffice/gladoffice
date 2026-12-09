@@ -76,8 +76,7 @@ export function onPicture(xml: string, rId: string | undefined, edit: (xml: stri
   const seen = xml.replace(/<mc:Fallback\b[\s\S]*?<\/mc:Fallback>/g, (f) => ' '.repeat(f.length))
   const hit = rId ? seen.search(named) : -1
   const at = !rId || hit >= 0 ? hit : xml.search(named)
-  const start = at < 0 ? -1 : Math.max(xml.lastIndexOf('<w:r>', at), xml.lastIndexOf('<w:r ', at))
-  const end = start < 0 ? -1 : xml.indexOf('</w:r>', at)
+  const [start, end] = at < 0 ? [-1, -1] : outerRunAt(xml, at)
   if (end < 0) return edit(xml)
   // a run with several pictures: only the one holding `rId` (its fallback inside it)
   const head = /^<w:r\b[^>]*>/.exec(xml.slice(start))![0].length + start
@@ -90,6 +89,19 @@ export function onPicture(xml: string, rId: string | undefined, edit: (xml: stri
   const own = pictures.length > 1 ? pictures.find(([s, e]) => s <= at && at < e) : undefined
   const [s, e] = own ?? [start, end]
   return xml.slice(0, s) + edit(xml.slice(s, e)) + xml.slice(e)
+}
+
+// the paragraph-level run around `at` (start of `<w:r`, start of its `</w:r>`): a text box in
+// that run holds runs of its own, so the nearest `<w:r>` before `at` need not be it
+function outerRunAt(xml: string, at: number): [number, number] {
+  let depth = 0
+  let start = -1
+  for (const m of xml.matchAll(/<w:r(?=[\s>/])[^>]*?(\/?)>|<\/w:r>/g)) {
+    if (m[0] === '</w:r>') {
+      if (--depth === 0 && start <= at && at < m.index) return [start, m.index]
+    } else if (!m[1] && depth++ === 0) start = m.index
+  }
+  return [-1, -1]
 }
 
 /**

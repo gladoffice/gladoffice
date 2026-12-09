@@ -108,3 +108,23 @@ it('setParagraphFormat sets the pagination flags and the outline level like the 
     ).toBe(false)
   editor.destroy()
 })
+
+it('setParagraphFormat counts paragraphs that only one of keepNext and the outline level changed', () => {
+  // the first already keeps with next, the second is already an outline level 2 heading
+  const editor = editorWith('<p>One</p><p>Two</p><p>Three</p>')
+  executeOps(editor, [
+    { op: 'setParagraphFormat', target: { blockIndexes: [0] }, keepNext: true },
+    { op: 'setParagraphFormat', target: { blockIndexes: [1] }, outlineLevel: 2 },
+  ])
+  const done = executeOps(editor, [
+    {
+      op: 'setParagraphFormat',
+      target: { blockIndexes: [0, 1, 2] },
+      keepNext: true,
+      outlineLevel: 2,
+    },
+  ])
+  expect(done.ok, JSON.stringify(done)).toBe(true)
+  if (done.ok) expect(done.results[0]).toMatchObject({ matched: 3, changed: 3 })
+  editor.destroy()
+})

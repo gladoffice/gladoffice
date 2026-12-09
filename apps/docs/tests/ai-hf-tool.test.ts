@@ -13,6 +13,9 @@ import {
   type AiHeaderFooterAccess,
   type ToolExecution,
 } from '@gladoffice/docs-core/ai/tools'
+import type { SectionInfo } from '@gladoffice/docx-engine'
+import { readHf, setHf, type HfStore } from '@gladoffice/docs-core/ai/hf-access'
+import { resolveHf, type HfSectionState } from '../src/renderer/hf-sections'
 
 interface JsonNode {
   type: string
@@ -99,6 +102,33 @@ describe('set_header_footer tool', () => {
     const first = run(editor, { kind: 'header', text: 'Cover', view: 'first' }, access)
     expect(first.output).toContain('first-page variant')
     expect(writes[1]).toEqual({ kind: 'header', view: 'first', text: 'Cover' })
+  })
+
+  it('{TIME} through the tool becomes a TIME field and reads back as its token', () => {
+    const editor = createEditor()
+    const section = { lastBlockIndex: 0, headerRefs: {}, footerRefs: {} } as SectionInfo
+    let state: HfSectionState = { sections: [section], edits: {}, links: {} }
+    const store: HfStore = {
+      state: () => state,
+      setEdits: (edits) => (state = { ...state, edits }),
+      setLinks: (links) => (state = { ...state, links }),
+      variantOn: () => false,
+      setVariant: () => {},
+    }
+    const access: AiHeaderFooterAccess = {
+      read: () => readHf(store),
+      set: (req) => setHf(store, req),
+    }
+    const exec = run(editor, { kind: 'footer', text: 'Printed {DATE} at {TIME}' }, access)
+    expect(exec.isError, exec.output).toBeFalsy()
+    const footer = resolveHf(state, 0, 'footer', 'default').value!
+    expect(footer.paras![0]!.runs.map((r) => r.instrField ?? r.text)).toEqual([
+      'Printed ',
+      expect.stringMatching(/^DATE\b/),
+      ' at ',
+      'TIME',
+    ])
+    expect(readHf(store).footer).toBe('Printed {DATE} at {TIME}')
   })
 
   it('validates input and surfaces access errors', () => {

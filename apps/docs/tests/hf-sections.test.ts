@@ -5,6 +5,7 @@ import type { HeaderFooter, HfPartInfo, SectionInfo } from '@gladoffice/docx-eng
 import { EMPTY_HF_VARIANTS } from '../src/renderer/doc-state'
 import {
   editKey,
+  hfCommitEdits,
   hfCommitTarget,
   hfLinked,
   hfSaveOptions,
@@ -221,6 +222,41 @@ describe('Link to Previous', () => {
     expect(relinked.edits).toEqual({})
     expect(hfSaveOptions(relinked)).toEqual({
       sectionHfUnlink: [{ lastBlockIndex: 20, kind: 'header', variant: 'default' }],
+    })
+  })
+
+  it('a strip edited after an unlink keeps naming the part it was copied from', () => {
+    const s = threeSections()
+    const unlinked = apply(s, withHfLink(s, 1, 'header', 'default', false))
+    expect(unlinked.edits['20:header']?.sourcePart).toBe('rH1')
+    // the strip editor commits a value rebuilt from its text, without sourcePart
+    const edits = hfCommitEdits(unlinked.edits, '20:header', [], hf('mine'))
+    expect(edits['20:header']).toEqual({ ...hf('mine'), sourcePart: 'rH1' })
+    const saved = hfSaveOptions({ ...unlinked, edits }).sectionHf
+    expect(saved).toEqual([
+      expect.objectContaining({
+        lastBlockIndex: 20,
+        hf: expect.objectContaining({ sourcePart: 'rH1' }),
+      }),
+    ])
+  })
+
+  it('a chained unlink copies the part the unsaved copy came from', () => {
+    // section 2 (index 1) inherits rH1; the final section is made to inherit too
+    const s = threeSections()
+    s.sections[2] = section(30)
+    const first = apply(s, withHfLink(s, 1, 'header', 'default', false))
+    const edited = { ...first, edits: hfCommitEdits(first.edits, '20:header', [], hf('two')) }
+    const chained = apply(edited, withHfLink(edited, 2, 'header', 'default', false))
+    expect(chained.edits['30:header']).toMatchObject({ text: 'two', sourcePart: 'rH1' })
+    expect(resolveHf(chained, 2, 'header', 'default')).toMatchObject({
+      value: { text: 'two' },
+      owner: 2,
+      images: [{ dataUrl: 'logo' }],
+    })
+    expect(hfSaveOptions(chained)).toMatchObject({
+      sectionHf: [{ lastBlockIndex: 20, hf: { text: 'two', sourcePart: 'rH1' } }],
+      header: { text: 'two', sourcePart: 'rH1' },
     })
   })
 

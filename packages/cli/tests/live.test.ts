@@ -159,6 +159,23 @@ describe('gladoffice live', () => {
     expect(wrong.json()).toMatchObject({ code: 'invalid_argument' })
   })
 
+  it('live open and export refuse an empty editor or options', async () => {
+    app = await startFakeApp()
+    const file = join(app.env.GLADOFFICE_HOME!, 'Notes.md')
+    writeFileSync(file, '# Notes\n')
+    const out = join(app.env.GLADOFFICE_HOME!, 'Take.flac')
+    for (const argv of [
+      ['live', 'open', file, '--editor=', '--json'],
+      ['live', 'export', 't1', 'flac', out, '--options=', '--json'],
+    ]) {
+      const refused = await run(argv, { env: app.env })
+      expect(refused.code, argv.join(' ')).not.toBe(0)
+      expect(refused.json(), argv.join(' ')).toMatchObject({ code: 'invalid_argument' })
+    }
+    expect(app.calls.filter((c) => c.tool !== 'tabs_list')).toEqual([])
+    expect(existsSync(out)).toBe(false)
+  })
+
   it('runs a tab tool, calls any control tool and reports refusals with the control code', async () => {
     app = await startFakeApp()
     const ran = await run(['live', 'run', 't1', 'apply_ops', '{"ops":[]}', '--json'], {
@@ -437,6 +454,28 @@ describe('MCP live tools', () => {
       expect(JSON.parse((as.content as any)[0].text)).toMatchObject({ code: 'invalid_argument' })
       expect(app.calls.length).toBe(calls)
       expect(readFileSync(docx, 'utf8')).toBe('kept docx')
+    } finally {
+      await close()
+    }
+  })
+
+  it('live_document_export refuses options that are not an object', async () => {
+    app = await startFakeApp()
+    const { client, close } = await mcpClient(app)
+    try {
+      await client.callTool({ name: 'live_connect', arguments: {} })
+      const calls = app.calls.length
+      const out = join(app.env.GLADOFFICE_HOME!, 'Take.flac')
+      for (const options of ['{"bitrate":128}', null, [1], 0, '']) {
+        const bad = await client.callTool({
+          name: 'live_document_export',
+          arguments: { tabId: 't1', format: 'flac', path: out, options },
+        })
+        expect(bad.isError, JSON.stringify(options)).toBe(true)
+        expect(JSON.parse((bad.content as any)[0].text)).toMatchObject({ code: 'invalid_argument' })
+      }
+      expect(app.calls.length).toBe(calls)
+      expect(existsSync(out)).toBe(false)
     } finally {
       await close()
     }

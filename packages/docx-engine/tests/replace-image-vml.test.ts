@@ -241,6 +241,26 @@ describe('a replaced picture leaves no old bytes in its VML', () => {
     expect(stampXml).not.toContain('rId10')
   })
 
+  it('a picture whose run holds a text box with runs of its own is edited in that run', () => {
+    const textBox =
+      '<w:pict><v:shape id="tb" style="width:100pt;height:50pt"><v:textbox><w:txbxContent>' +
+      '<w:p><w:r><w:t>Caption</w:t></w:r></w:p></w:txbxContent></v:textbox></v:shape></w:pict>'
+    const stamp = vmlPict('<v:imagedata r:id="rId10" o:title=""/>')
+    for (const order of ['text box first', 'picture first']) {
+      const kids = order === 'text box first' ? textBox + stamp : stamp + textBox
+      const paragraph = `<w:p><w:r><w:rPr><w:b/></w:rPr>${kids}</w:r><w:r><w:t>after</w:t></w:r></w:p>`
+      const seen: string[] = []
+      const patched = onPicture(paragraph, 'rId10', (xml) => {
+        seen.push(xml)
+        return patchImageParagraphXml(xml, { widthPx: 80, heightPx: 80 })
+      })
+      expect(seen, order).toEqual([stamp])
+      expect(patched, order).toBe(
+        paragraph.replace('width:60pt;height:40pt', 'width:60pt;height:60pt'),
+      )
+    }
+  })
+
   it('a resized VML-only picture reopens at its new size', async () => {
     const r = await replacedPicture(`<w:r>${vmlPict()}</w:r>`, (xml) =>
       patchImageParagraphXml(xml, { widthPx: 80, heightPx: 80 }),

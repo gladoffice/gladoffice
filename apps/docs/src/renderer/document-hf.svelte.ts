@@ -7,6 +7,7 @@ import {
   type HfSectionState,
   resolveHf,
   hfLinked,
+  hfCommitEdits,
   hfCommitTarget,
   sharedPartKeys,
   withHfLink,
@@ -151,16 +152,8 @@ export function createDocumentHf(
     if (!target) return false
     // functional: two commits in one turn (Remove Page Numbers on both strips, an
     // editor exit racing an AI set) must both land
-    // the editor builds the strip from its text; the part it was copied from (Link to
-    // Previous off) still supplies the pictures and tables the save keeps
-    // sections sharing the part are written once on save: the newest edit is the only one kept
     const shared = sharedPartKeys(hfState, target.owner, kind, variant)
-    setSectionHfEdits((m) => {
-      const sourcePart = next.sourcePart ?? m[target.key]?.sourcePart
-      const edits = { ...m }
-      for (const key of shared) delete edits[key]
-      return { ...edits, [target.key]: sourcePart ? { ...next, sourcePart } : next }
-    })
+    setSectionHfEdits((m) => hfCommitEdits(m, target.key, shared, next))
     return true
   }
 

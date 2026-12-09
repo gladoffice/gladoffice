@@ -273,6 +273,10 @@ export function registerLiveTools(server: McpServer, ctx: PathContext): void {
             ),
           )
         case 'document_export':
+          if (args.options !== undefined && !record(args.options))
+            throw new CliError(EXIT.usage, 'options must be an object', undefined, {
+              reason: 'invalid_argument',
+            })
           return text(
             await exportToPath(
               live,

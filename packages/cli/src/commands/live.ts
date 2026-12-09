@@ -137,13 +137,22 @@ async function perform(
   ctx: CommandContext,
 ): Promise<unknown> {
   const [a, b, c] = rest as [string, string, string]
+  // `--editor=` would otherwise read as no flag and open in the default editor
+  const given = (name: string) => {
+    const value = flagString(args, name)
+    if (value === '')
+      throw new CliError(EXIT.usage, `--${name} needs a value`, undefined, {
+        reason: 'invalid_argument',
+      })
+    return value
+  }
   switch (sub) {
     case 'tools':
       return session.connection.listTools()
     case 'tabs':
       return session.value('tabs_list', {})
     case 'open': {
-      const editor = flagString(args, 'editor')
+      const editor = given('editor')
       return openPath(session, { path: a, ...(editor ? { editor } : {}) }, ctx)
     }
     case 'save': {
@@ -165,10 +174,15 @@ async function perform(
       return saved
     }
     case 'export': {
-      const options = flagString(args, 'options')
+      const options = given('options')
       return exportToPath(
         session,
-        { tabId: a, format: b, path: c, ...(options ? { options: jsonArg(options, ctx) } : {}) },
+        {
+          tabId: a,
+          format: b,
+          path: c,
+          ...(options !== undefined ? { options: jsonArg(options, ctx) } : {}),
+        },
         ctx,
       )
     }

@@ -6,6 +6,9 @@ import { join } from 'node:path'
 import { strFromU8, unzipSync } from 'fflate'
 import { PNG } from 'pngjs'
 import { describe, expect, it } from 'vitest'
+import { encodeGif } from '@gladoffice/image-editor/formats/gif'
+import { findBrowser } from '../src/formats/diagrams'
+import { pictureBrowser } from '../src/formats/image-browser'
 import { run, tempDir } from './helpers'
 
 // the first test also loads the Docs modules, which takes long on a busy machine
@@ -27,6 +30,14 @@ async function apply(dir: string, docx: string, ops: unknown[], ...flags: string
   const path = join(dir, 'ops.json')
   writeFileSync(path, JSON.stringify(ops))
   return run(['docs', 'apply', docx, '--ops', path, '--json', ...flags])
+}
+
+/** the left half red, the right half blue */
+function halves(width = 4, height = 2) {
+  const data = new Uint8ClampedArray(width * height * 4)
+  for (let i = 0; i < width * height; i++)
+    data.set(i % width < width / 2 ? [255, 0, 0, 255] : [0, 0, 255, 255], i * 4)
+  return { width, height, data }
 }
 
 const part = (docx: string, name: string) =>
@@ -128,6 +139,58 @@ describe('docs apply runs the assistant tools headless', () => {
       expect([...kept[0]!.data.subarray(0, 4)]).toEqual([255, 0, 0, 255])
       const nothing = await apply(dir, docx, [{ op: 'cropPicture', blockIndex: 1 }])
       expect(nothing.stdout + nothing.stderr).toContain('give at least one side to cut')
+    },
+    T,
+  )
+
+  it(
+    "cropPicture cuts a GIF's first frame into a PNG",
+    async () => {
+      const dir = tempDir()
+      const docx = await docxFrom(dir, 'Intro.\n')
+      const gif = encodeGif([{ name: '', visible: true, opacity: 1, pixels: halves() }], 4, 2)
+      const url = `data:image/gif;base64,${Buffer.from(gif).toString('base64')}`
+      expect((await apply(dir, docx, [{ op: 'insertPicture', url, width: '200px' }])).code).toBe(0)
+      const r = await apply(dir, docx, [{ op: 'cropPicture', blockIndex: 1, left: 0.5 }])
+      expect(r.code, r.stdout).toBe(0)
+      expect(r.json().detail.results[0].output).toContain('now 200x200px')
+      const files = unzipSync(new Uint8Array(readFileSync(docx)))
+      const media = Object.keys(files).filter((name) => /^word\/media\/./.test(name))
+      expect(media.map((name) => name.split('.').pop())).toEqual(['png'])
+      const kept = PNG.sync.read(Buffer.from(files[media[0]!]!))
+      expect([kept.width, kept.height]).toEqual([2, 2])
+      expect([...kept.data.subarray(0, 4)]).toEqual([0, 0, 255, 255])
+    },
+    T,
+  )
+
+  it.skipIf(!findBrowser())(
+    'cropPicture cuts a JPEG through the browser and keeps it a JPEG',
+    async () => {
+      const dir = tempDir()
+      const docx = await docxFrom(dir, 'Intro.\n')
+      const browser = pictureBrowser(process.env)
+      try {
+        const jpeg = await browser.encode(halves(16, 8), 'image/jpeg', 92)
+        const url = `data:image/jpeg;base64,${Buffer.from(jpeg).toString('base64')}`
+        expect((await apply(dir, docx, [{ op: 'insertPicture', url, width: '200px' }])).code).toBe(
+          0,
+        )
+        const r = await apply(dir, docx, [{ op: 'cropPicture', blockIndex: 1, right: 0.5 }])
+        expect(r.code, r.stdout).toBe(0)
+        expect(r.json().detail.results[0].output).toContain('now 200x200px')
+        const files = unzipSync(new Uint8Array(readFileSync(docx)))
+        const media = Object.keys(files).filter((name) => /^word\/media\/./.test(name))
+        expect(media.map((name) => name.split('.').pop())).toEqual(['jpg'])
+        const kept = await browser.decode(files[media[0]!]!, 'the cropped JPEG')
+        expect([kept.width, kept.height]).toEqual([8, 8])
+        // JPEG is lossy: the kept half is still red, not the blue cut away
+        const [r0, , b0] = kept.data.subarray((4 * kept.width + 4) * 4)
+        expect(r0).toBeGreaterThan(200)
+        expect(b0).toBeLessThan(60)
+      } finally {
+        await browser.close()
+      }
     },
     T,
   )
