@@ -110,6 +110,34 @@ describe('header/footer images (display-only Logo)', () => {
     expect(doc.headerParas![0]!.align).toBe('right')
   })
 
+  it.each([
+    ['text beside it', '</w:drawing></w:r>', '</w:drawing></w:r><w:r><w:t>Logo</w:t></w:r>'],
+    ['an anchored picture', '<wp:inline distT="0" distB="0" distL="0" distR="0">', '<wp:anchor>'],
+    [
+      'a content control around it',
+      '<w:p><w:r><w:drawing>',
+      '<w:sdt><w:sdtContent><w:p><w:r><w:drawing>',
+    ],
+  ])('a picture paragraph with %s is not a strip line', async (_, from, to) => {
+    let headerXml = HEADER_XML.replace(from, to)
+    if (to.startsWith('<wp:anchor')) headerXml = headerXml.replace('</wp:inline>', '</wp:anchor>')
+    if (to.startsWith('<w:sdt>'))
+      headerXml = headerXml.replace(
+        '</w:drawing></w:r></w:p>',
+        '</w:drawing></w:r></w:p></w:sdtContent></w:sdt>',
+      )
+    const doc = await parseDocx(await buildHeaderLogoDocx(headerXml))
+    expect(
+      doc.headerParas!.some(
+        (p) =>
+          p.runs.some((r) => r.image && !r.text && r.image.xml.includes('<wp:inline')) &&
+          p.runs.every((r) => !r.text),
+      ),
+    ).toBe(false)
+    // it stays a part picture: still drawn
+    expect(doc.headerImages).toHaveLength(1)
+  })
+
   it('a framed picture paragraph (w:framePr) stays a part picture, placed by its frame', async () => {
     const headerXml = HEADER_XML.replace(
       '<w:p><w:r><w:drawing>',

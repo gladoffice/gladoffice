@@ -6252,12 +6252,21 @@ export function isHfPictureLine(pXml: string): boolean {
   return rest.trim() === ''
 }
 
-/** the part's top-level picture-only paragraphs (not in a table, text box or content control) */
+/** the part's picture-only paragraphs that are its own children: hfParagraphs takes only those
+ *  as lines, so one inside a table, text box, content control or revision wrapper stays a part
+ *  picture */
 function hfPictureLineRanges(xml: string): Array<[number, number]> {
   const inside = [
     ...hfTblRanges(xml),
-    ...outerRanges(xml, 'w:txbxContent'),
-    ...outerRanges(xml, 'w:sdt'),
+    ...[
+      'w:txbxContent',
+      'w:sdt',
+      'w:customXml',
+      'w:ins',
+      'w:del',
+      'w:moveTo',
+      'w:moveFrom',
+    ].flatMap((tag) => outerRanges(xml, tag)),
   ]
   const out: Array<[number, number]> = []
   for (const m of xml.matchAll(/<w:p[\s>][\s\S]*?<\/w:p>/g)) {
