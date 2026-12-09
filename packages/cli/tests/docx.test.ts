@@ -1188,9 +1188,11 @@ describe('gladoffice docs: comments, revisions, header/footer, images, charts', 
     const parsed = await parseDocx(readFileSync(copy))
     expect(parsed.footerText).toContain('Acme')
     const footer = Object.values(parsed.hfParts!).find((p) => p.text.includes('Acme'))!
-    expect(footer.images).toHaveLength(1)
-    expect(footer.images![0]!.dataUrl).toMatch(/^data:image\/png;base64,/)
-    expect(footer.images![0]!.align).toBe('right')
+    // a picture-only paragraph reads back as a strip line, its picture a run (docs-shared-agent.md)
+    const line = footer.paras!.find((p) => p.runs.some((r) => r.image))!
+    expect(line.runs.filter((r) => r.image)).toHaveLength(1)
+    expect(line.runs.find((r) => r.image)!.image!.dataUrl).toMatch(/^data:image\/png;base64,/)
+    expect(line.align).toBe('right')
     const read = await run(['docs', 'read', copy, '--header-footer', '--json'])
     expect(read.json().detail.headerFooter.footer).toBe('Acme')
   })
