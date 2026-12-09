@@ -30,7 +30,7 @@ const name = { type: 'string', minLength: 1, maxLength: 255 };
 
 export const PDF_ATTACHMENT_ADD_TOOL = opTool(
   'pdf_attachment_add',
-  "Attach a Send attachment to the PDF. Like Attachments › Add; name defaults to the file's own name; a name the PDF already has is refused.",
+  "Attach a Send attachment. Like Attachments › Add; name defaults to the file's own name; a name the PDF already has is refused.",
   {
     attachment: schema.attachment,
     name,
@@ -41,27 +41,42 @@ export const PDF_ATTACHMENT_ADD_TOOL = opTool(
 
 export const PDF_ATTACHMENT_REMOVE_TOOL = opTool(
   'pdf_attachment_remove',
-  'Remove an attached file (its name as pdf_attachments_list gives it). Like Attachments › Delete.',
+  'Remove an attached file. Like Attachments › Delete; name as pdf_attachments_list gives it.',
   { name },
 );
 
-export const PDF_ATTACHMENT_SAVE_TOOL = opTool(
-  'pdf_attachment_save',
-  'Save an attached file through the save dialog. Like Attachments › Save; name as pdf_attachments_list gives it.',
-  { name },
-);
-
-export const PDF_IMAGES_EXTRACT_TOOL = opTool(
-  'pdf_images_extract',
-  'Save the page images through the save dialog. Like Convert › Extract images (all pages when omitted; several as one ZIP): JPEGs as they are, the others as PNG, or every one as PNG with format "png". skipSmall skips images under 64 px on both sides; dedupe keeps one of identical images. The PDF is unchanged.',
+export const PDF_EXTRACT_TOOL = opTool(
+  'pdf_extract',
+  'Save an attached file or the page images. Through the save dialog. what "attachment" saves the file called name (as pdf_attachments_list gives it), like Attachments › Save. what "images" saves the images on pages (all when omitted; several as one ZIP), like Convert › Extract images: JPEGs as they are, the others as PNG, or every one as PNG with format "png"; skipSmall skips images under 64 px on both sides; dedupe keeps one of identical images. The PDF is unchanged.',
   {
+    what: { type: 'string', enum: ['attachment', 'images'] },
+    name,
     pages: schema.pages(1000),
     skipSmall: { type: 'boolean' },
     dedupe: { type: 'boolean' },
     format: { type: 'string', enum: ['original', 'png'] },
   },
-  ['pages', 'skipSmall', 'dedupe', 'format'],
+  ['name', 'pages', 'skipSmall', 'dedupe', 'format'],
 );
+
+/** Why a pdf_extract input is refused, or null: name goes with an attachment, the image fields with images. */
+export function extractProblem(input: Record<string, unknown>): string | null {
+  const images = ['pages', 'skipSmall', 'dedupe', 'format'].filter((key) => key in input);
+  if (input.what === 'attachment')
+    return typeof input.name !== 'string'
+      ? 'what "attachment" needs name'
+      : images.length
+        ? `${images.join(', ')}: only with what "images"`
+        : null;
+  return 'name' in input ? 'name: only with what "attachment"' : null;
+}
+
+/** The options of Extract images an input gives. */
+export const imageOptions = (input: Record<string, unknown>) => ({
+  skipSmall: input.skipSmall === true,
+  dedupe: input.dedupe === true,
+  format: input.format === 'png' ? ('png' as const) : ('original' as const),
+});
 
 /** The index of the attached file called `name`; a name two files share is refused. */
 export function attachmentIndex(doc: PdfDocument, name: string): number {

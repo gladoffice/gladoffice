@@ -19903,15 +19903,6 @@
         },
         "group": "document"
       },
-      "pdf_attachment_save": {
-        "fields": {
-          "name": {
-            "required": true,
-            "type": "string"
-          }
-        },
-        "group": "document"
-      },
       "pdf_background_add": {
         "fields": {
           "color": {
@@ -20063,6 +20054,44 @@
         },
         "group": "decoration"
       },
+      "pdf_extract": {
+        "fields": {
+          "dedupe": {
+            "type": "boolean"
+          },
+          "format": {
+            "enum": [
+              "original",
+              "png"
+            ],
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "pages": {
+            "items": {
+              "minimum": 1,
+              "type": "integer"
+            },
+            "maxItems": 1000,
+            "minItems": 1,
+            "type": "array"
+          },
+          "skipSmall": {
+            "type": "boolean"
+          },
+          "what": {
+            "enum": [
+              "attachment",
+              "images"
+            ],
+            "required": true,
+            "type": "string"
+          }
+        },
+        "group": "document"
+      },
       "pdf_fields_flatten": {
         "fields": {},
         "group": "forms"
@@ -20142,33 +20171,6 @@
           }
         },
         "group": "decoration"
-      },
-      "pdf_images_extract": {
-        "fields": {
-          "dedupe": {
-            "type": "boolean"
-          },
-          "format": {
-            "enum": [
-              "original",
-              "png"
-            ],
-            "type": "string"
-          },
-          "pages": {
-            "items": {
-              "minimum": 1,
-              "type": "integer"
-            },
-            "maxItems": 1000,
-            "minItems": 1,
-            "type": "array"
-          },
-          "skipSmall": {
-            "type": "boolean"
-          }
-        },
-        "group": "document"
       },
       "pdf_link_add": {
         "fields": {

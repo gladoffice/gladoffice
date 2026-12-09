@@ -32,8 +32,7 @@ import { pdfEditCatalog } from './edit-ops';
 import {
   PDF_ATTACHMENT_ADD_TOOL,
   PDF_ATTACHMENT_REMOVE_TOOL,
-  PDF_ATTACHMENT_SAVE_TOOL,
-  PDF_IMAGES_EXTRACT_TOOL,
+  PDF_EXTRACT_TOOL,
 } from '../app/ai/attachment-tools';
 
 export type PdfOpGroup =
@@ -302,21 +301,15 @@ export function pdfHeadlessOps(): readonly PdfHeadlessOp[] {
     },
     {
       tool: written(
-        PDF_ATTACHMENT_SAVE_TOOL,
-        'Write an attached file of the PDF as <name>-<its name>.<its extension> next to the output (its name with anything but letters, digits, _ and - as _); read the path from detail.outputs. pdf read --with attachments gives the names. The PDF is unchanged.',
+        PDF_EXTRACT_TOOL,
+        'Write an attached file or the page images next to the output; read the paths from detail.outputs. The PDF is unchanged. what "attachment" writes the file called name (pdf read --with attachments gives the names) as <name>-<its name>.<its extension>, its name with anything but letters, digits, _ and - as _. what "images" writes the images on pages (all when omitted) as <name>-page<P>-image<N>.jpg or .png, like Convert › Extract images: JPEGs as they are, the others as PNG, or every one as PNG with format "png"; skipSmall skips images under 64 px on both sides; dedupe keeps one of identical images; at most 500 images per op.',
       ),
       needs: ['copy'],
       group: 'document',
-      examples: ['{"op":"pdf_attachment_save","name":"data.csv"}'],
-    },
-    {
-      tool: written(
-        PDF_IMAGES_EXTRACT_TOOL,
-        'Write the images on the pages (all pages when omitted) as <name>-page<P>-image<N>.jpg or .png next to the output, like Convert › Extract images: JPEGs as they are, the others as PNG, or every one as PNG with format "png". skipSmall skips images under 64 px on both sides; dedupe keeps one of identical images. At most 500 images per op. The PDF is unchanged.',
-      ),
-      needs: ['copy'],
-      group: 'document',
-      examples: ['{"op":"pdf_images_extract","pages":[2],"skipSmall":true,"dedupe":true}'],
+      examples: [
+        '{"op":"pdf_extract","what":"attachment","name":"data.csv"}',
+        '{"op":"pdf_extract","what":"images","pages":[2],"skipSmall":true,"dedupe":true}',
+      ],
     },
     {
       // the app's text speaks of its confirmation and of not saving; a batch writes the file

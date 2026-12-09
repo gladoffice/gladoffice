@@ -581,7 +581,7 @@ export const FIXTURES: Record<GuideDomain, (dir: string, cli: Cli) => Promise<Fi
       file: 'doc.pdf',
       opFiles: {
         pdf_redactions_apply: 'marked.pdf',
-        pdf_attachment_save: 'attached.pdf',
+        pdf_extract: 'attached.pdf',
         pdf_attachment_remove: 'attached.pdf',
         ...annotated,
       },

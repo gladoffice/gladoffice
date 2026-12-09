@@ -65,7 +65,6 @@ const pages: Schema = {
   minItems: 1,
   maxItems: MAX_PAGE_ARGUMENTS,
   uniqueItems: true,
-  description: 'One-based page numbers, 1 to the page count, each once.',
 };
 const dimension: Schema = {
   type: 'number',
@@ -175,7 +174,7 @@ export const PDF_PAGE_TOOL_CATALOG: readonly PdfPageToolDefinition[] = freeze([
   ),
   tool(
     'pdf_pages_nup',
-    'Compose all pages into a new unsaved PDF tab; preserve the source and never save or download.',
+    'Compose all pages into a new unsaved PDF tab. The source is unchanged; never save or download.',
     'new-document',
     {
       perSheet: { type: 'integer', minimum: 2, maximum: 16, description: 'pages per sheet' },
@@ -185,7 +184,7 @@ export const PDF_PAGE_TOOL_CATALOG: readonly PdfPageToolDefinition[] = freeze([
   ),
   tool(
     'pdf_pages_split_grid',
-    'Split every page into 2, 4 or 9 cells in a new unsaved PDF tab; preserve the source and never save or download.',
+    'Split every page into cells in a new unsaved PDF tab. 2, 4 or 9 cells; the source is unchanged; never save or download.',
     'new-document',
     {
       count: { type: 'integer', enum: [2, 4, 9] },

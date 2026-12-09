@@ -20,7 +20,7 @@ const range = {
 
 export const PDF_PAGES_INSERT_FILE_TOOL = opTool(
   'pdf_pages_insert_file',
-  'Insert pages of a PDF the user attached to this Send into this PDF, like Insert pages from file. after = 0 inserts before page 1; after = the page count appends (merge). pages picks one-based pages of the attached PDF, in the given order; all pages when omitted.',
+  'Insert pages of an attached PDF, like Insert pages from file. The PDF is one the user attached to this Send. after = 0 inserts before page 1; after = the page count appends (merge). pages picks one-based pages of the attached PDF, in the given order; all pages when omitted.',
   {
     attachment: schema.attachment,
     after: {

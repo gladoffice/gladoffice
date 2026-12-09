@@ -31,10 +31,11 @@ import {
   ATTACHABLE,
   PDF_ATTACHMENT_ADD_TOOL,
   PDF_ATTACHMENT_REMOVE_TOOL,
-  PDF_ATTACHMENT_SAVE_TOOL,
-  PDF_IMAGES_EXTRACT_TOOL,
+  PDF_EXTRACT_TOOL,
   attachFile,
   attachmentIndex,
+  extractProblem,
+  imageOptions,
   refuseTakenName,
 } from './attachment-tools';
 
@@ -123,29 +124,22 @@ export const PDF_FILE_OPS: readonly PdfOpDefinition[] = [
     },
   },
   {
-    tool: PDF_ATTACHMENT_SAVE_TOOL,
+    tool: PDF_EXTRACT_TOOL,
     needs: ['copy'],
     effect: 'read',
-    async execute(input) {
+    async execute(input, context) {
+      const problem = extractProblem(input);
+      if (problem) throw new PdfAgentFailure('invalid', problem);
+      if (input.what === 'images') {
+        const pages = input.pages ? pageIndices(input.pages, context.pageCount) : undefined;
+        const saved = await convertActions.extractImages(pages, imageOptions(input));
+        return { output: saved ? 'Saved the images.' : 'No images were saved.' };
+      }
       const doc = liveDoc();
       const index = attachmentIndex(doc, input.name as string);
       const file = listAttachments(doc).find((item) => item.index === index)!;
       const saved = await exportAttachment(doc, file, documentStore.getState().revision);
       return { output: saved ? `Saved ${JSON.stringify(file.name)}.` : 'The file was not saved.' };
-    },
-  },
-  {
-    tool: PDF_IMAGES_EXTRACT_TOOL,
-    needs: ['copy'],
-    effect: 'read',
-    async execute(input, context) {
-      const pages = input.pages ? pageIndices(input.pages, context.pageCount) : undefined;
-      const saved = await convertActions.extractImages(pages, {
-        skipSmall: input.skipSmall === true,
-        dedupe: input.dedupe === true,
-        format: input.format === 'png' ? 'png' : 'original',
-      });
-      return { output: saved ? 'Saved the images.' : 'No images were saved.' };
     },
   },
   readOp(

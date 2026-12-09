@@ -50,7 +50,7 @@ no receipt and no reservation.
 | `pdf_links_list`, `pdf_attachments_list`                   | copy            | read                                              |
 | `pdf_security_read`                                        | none            | read                                              |
 | `pdf_attachment_add`, `pdf_attachment_remove`              | modify          | source edit (Attachments panel; attached file)    |
-| `pdf_attachment_save`, `pdf_images_extract`                | copy            | save dialog (Attachments › Save, Extract images)  |
+| `pdf_extract`                                              | copy            | save dialog (Attachments › Save, Extract images)  |
 | `pdf_bookmarks_set`, `pdf_metadata_remove`, `pdf_compress` | modify          | source edit (panel and Protect/Compress commands) |
 | `pdf_ocr`                                                  | modify          | source edit (Convert › OCR)                       |
 | `pdf_objects_list`                                         | copy            | read                                              |
@@ -453,20 +453,24 @@ command (`annotationActions`, `decorationActions`, `bookmarkActions`, `pageActio
 
 - **Attachments and images** (CLI parity, 2026-12-09). `pdf_attachment_add {file, name?,
 description?}` attaches any file (`file` is a path, where the app takes a Send attachment
-  of a common kind, `ATTACHABLE`); `pdf_attachment_remove {name}` and `pdf_attachment_save
-{name}` name the file as `pdf read --with attachments` lists it (a name the PDF already has
-  is refused on add, and a name two files share is refused). Save writes
-  `<name>-<its name>.<its extension>` and `pdf_images_extract {pages?, skipSmall?, dedupe?,
-format?}` writes `<name>-page<P>-image<N>.jpg|png` (the engine's `extractImages`, as
-  Extract images; at most 500 per op) beside the output, as extract does; a name from the
-  PDF keeps only letters, digits, `_` and `-`, and an extension that is not 1 to 8 letters or
-  digits becomes `bin`. Files are written as they are (no Office repair of an attached
-  `.docx`), and a name already written in the batch, in any case, gets `-2`, `-3`. In the app, save and extract open the save dialog, as the panel and
-  the command do (`app/ai/attachment-tools.ts`, shared). Acceptance
-  (`apps/pdf/tests/engine/attachments-images.test.ts`): `pdf_attachment_add save and remove
-round-trip a file`, `pdf_attachment_save keeps a hostile name inside the output folder`,
-  `pdf_images_extract writes the page images`; (`packages/cli/tests/pdf-apply.test.ts`): `pdf
-apply writes attached files as they are, each under its own name`.
+  of a common kind, `ATTACHABLE`); `pdf_attachment_remove {name}` removes one. `pdf_extract
+{what, name?, pages?, skipSmall?, dedupe?, format?}` saves files: `what: "attachment"` the
+  attached file `name`, written as `<name>-<its name>.<its extension>`; `what: "images"` the
+  images on `pages` (all when omitted), written as `<name>-page<P>-image<N>.jpg|png` (the
+  engine's `extractImages`, as Extract images; at most 500 per op); `name` goes only with an
+  attachment and the image fields only with images. One tool, not two, keeps the assistant's
+  manifest within its budget (coordinator, 2026-12-09). A name is as `pdf read --with
+attachments` lists it (a name the PDF already has is refused on add, and a name two files
+  share is refused). Files go beside the output, as extract does; a name from the PDF keeps
+  only letters, digits, `_` and `-`, and an extension that is not 1 to 8 letters or digits
+  becomes `bin`. Files are written as they are (no Office repair of an attached `.docx`), and
+  a name already written in the batch, in any case, gets `-2`, `-3`. In the app, `pdf_extract`
+  opens the save dialog, as the panel and the command do (`app/ai/attachment-tools.ts`,
+  shared). Acceptance (`apps/pdf/tests/engine/attachments-images.test.ts`): `pdf_attachment_add,
+pdf_extract and pdf_attachment_remove round-trip a file`, `pdf_extract of an attachment keeps
+a hostile name inside the output folder`, `pdf_extract writes the page images`;
+  (`packages/cli/tests/pdf-apply.test.ts`): `pdf apply writes attached files as they are, each
+under its own name`.
 - `pdf_pages_add_numbers` and `pdf_pages_add_watermark`, the command line's names before the
   in-app ones, are aliases of `pdf_page_numbers_add` and `pdf_watermark_add`, with
   `fontSizePt` for `size` and `marginPt` for `margin` (agent-editors.md, Op aliases).

@@ -47,7 +47,13 @@ import { openPdfForExport } from './convert';
 import { Rejected, plural } from './rejected';
 import { readAttachment } from '../engine/pdfium/attachments';
 import { extractImages } from '../engine/convert/extractImages';
-import { attachFile, attachmentIndex, removeAttachment } from '../app/ai/attachment-tools';
+import {
+  attachFile,
+  attachmentIndex,
+  extractProblem,
+  imageOptions,
+  removeAttachment,
+} from '../app/ai/attachment-tools';
 
 /** A suffix and extension for a file named in the PDF: the name is untrusted, never a path. */
 function safeName(name: string): { stem: string; ext: string } {
@@ -291,20 +297,18 @@ const EXECUTORS: Partial<Record<string, Executor>> = {
     state.edited = true;
     return `removed the attached file ${JSON.stringify(input.name)}`;
   },
-  async pdf_attachment_save(input, state, _env, out) {
-    const name = input.name as string;
-    const bytes = readAttachment(state.doc, attachmentIndex(state.doc, name));
-    const { stem, ext } = safeName(name);
-    out.outputs.push({ op: out.index, suffix: `-${stem}`, ext, pages: [], bytes });
-    return `saved the attached file ${JSON.stringify(name)}`;
-  },
-  async pdf_images_extract(input, state, _env, out) {
+  async pdf_extract(input, state, _env, out) {
+    const problem = extractProblem(input);
+    if (problem) throw new Rejected(problem);
+    if (input.what === 'attachment') {
+      const name = input.name as string;
+      const bytes = readAttachment(state.doc, attachmentIndex(state.doc, name));
+      const { stem, ext } = safeName(name);
+      out.outputs.push({ op: out.index, suffix: `-${stem}`, ext, pages: [], bytes });
+      return `saved the attached file ${JSON.stringify(name)}`;
+    }
     const pages = input.pages ? indexes(input.pages as number[], state.doc.pageCount) : undefined;
-    const images = await extractImages(state.doc, pages, undefined, {
-      skipSmall: input.skipSmall === true,
-      dedupe: input.dedupe === true,
-      format: input.format === 'png' ? 'png' : 'original',
-    });
+    const images = await extractImages(state.doc, pages, undefined, imageOptions(input));
     if (images.length > MAX_IMAGES)
       throw new Rejected(
         `the pages have ${images.length} images; a batch writes at most ${MAX_IMAGES}: give fewer pages, or skipSmall and dedupe`,
@@ -412,7 +416,7 @@ function failure(index: number, op: string, err: unknown, def?: PdfHeadlessOp): 
   return { index, op, error: message, reason: 'op_rejected', ...usage };
 }
 
-/** The most images one pdf_images_extract writes. */
+/** The most images one pdf_extract writes. */
 const MAX_IMAGES = 500;
 
 /** what each permission lets the user do, for a refusal */

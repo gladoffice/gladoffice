@@ -271,7 +271,6 @@ guess`); the image and 3D agents keep `opNamesArray`. The topics are
   | PDF                                             | 35.2 KB  | 23.7 KB | 26,000     |
   | PDF with object, link and area tools (12-01)    |          | 26.0 KB | 26,000     |
   | PDF with the parity tools (12-09, see below)    |          | 28.5 KB | 28,600     |
-  | PDF with attachments and images (12-09)         |          | 29.6 KB | 29,700     |
   | Design, Website & App, Slides                   | 27.4 KB  | 12.3 KB | 15,250     |
   | the same, styled, with a brief                  | —        | 14.9 KB | 15,500     |
   | Design, with the design rules and guide (11-08) |          | 40.7 KB | 41,000     |
@@ -282,9 +281,7 @@ guess`); the image and 3D agents keep `opNamesArray`. The topics are
   | Code & Text                                     | 2.8 KB   | 2.8 KB  | none       |
 
   The PDF parity row: parity-media added 4 PDF agent tools and new fields on 6 more, required
-  by the AI-parity rule, with short first sentences (owner decision 2026-12-09, option A);
-  parity-recount-2 added 4 more under the same rule (attachments add, remove and save, and
-  image extraction).
+  by the AI-parity rule, with short first sentences (owner decision 2026-12-09, option A).
 
 Acceptance:
 

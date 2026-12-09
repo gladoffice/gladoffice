@@ -243,9 +243,9 @@ describe('gladoffice pdf read and apply', () => {
       join(dir, 'out.pdf'),
       '--ops',
       ops(dir, [
-        { op: 'pdf_attachment_save', name: 'report.pptx' },
-        { op: 'pdf_attachment_save', name: 'Report.pptx' },
-        { op: 'pdf_attachment_save', name: 'report-2.pptx' },
+        { op: 'pdf_extract', what: 'attachment', name: 'report.pptx' },
+        { op: 'pdf_extract', what: 'attachment', name: 'Report.pptx' },
+        { op: 'pdf_extract', what: 'attachment', name: 'report-2.pptx' },
       ]),
     ])
     const paths = saved.json().detail.outputs.map((o: { path: string }) => o.path)

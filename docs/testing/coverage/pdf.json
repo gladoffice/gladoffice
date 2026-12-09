@@ -3217,21 +3217,12 @@
       "status": "covered"
     },
     {
-      "id": "ai.pdf_attachment_save",
+      "id": "ai.pdf_extract",
       "surface": "ai-op",
       "defined": "apps/pdf/src/app/ai/",
       "tests": [
-        "apps/pdf/tests/engine/attachments-images.test.ts › pdf_attachment_save keeps a hostile name inside the output folder"
-      ],
-      "status": "partial",
-      "note": "the shared tool and the engine call are tested headless; in the app the op opens the save dialog through the panel's and the command's own code (exportAttachment, convertActions.extractImages)"
-    },
-    {
-      "id": "ai.pdf_images_extract",
-      "surface": "ai-op",
-      "defined": "apps/pdf/src/app/ai/",
-      "tests": [
-        "apps/pdf/tests/engine/attachments-images.test.ts › pdf_images_extract writes the page images"
+        "apps/pdf/tests/engine/attachments-images.test.ts › pdf_extract of an attachment keeps a hostile name inside the output folder",
+        "apps/pdf/tests/engine/attachments-images.test.ts › pdf_extract writes the page images"
       ],
       "status": "partial",
       "note": "the shared tool and the engine call are tested headless; in the app the op opens the save dialog through the panel's and the command's own code (exportAttachment, convertActions.extractImages)"
@@ -4951,7 +4942,7 @@
       "surface": "cli-op",
       "defined": "apps/pdf/src/headless/catalog.ts",
       "tests": [
-        "apps/pdf/tests/engine/attachments-images.test.ts › pdf_attachment_add save and remove round-trip a file"
+        "apps/pdf/tests/engine/attachments-images.test.ts › pdf_attachment_add, pdf_extract and pdf_attachment_remove round-trip a file"
       ],
       "status": "covered"
     },
@@ -4960,26 +4951,18 @@
       "surface": "cli-op",
       "defined": "apps/pdf/src/headless/catalog.ts",
       "tests": [
-        "apps/pdf/tests/engine/attachments-images.test.ts › pdf_attachment_add save and remove round-trip a file"
+        "apps/pdf/tests/engine/attachments-images.test.ts › pdf_attachment_add, pdf_extract and pdf_attachment_remove round-trip a file"
       ],
       "status": "covered"
     },
     {
-      "id": "headless.pdf_attachment_save",
+      "id": "headless.pdf_extract",
       "surface": "cli-op",
       "defined": "apps/pdf/src/headless/catalog.ts",
       "tests": [
-        "apps/pdf/tests/engine/attachments-images.test.ts › pdf_attachment_add save and remove round-trip a file",
-        "apps/pdf/tests/engine/attachments-images.test.ts › pdf_attachment_save keeps a hostile name inside the output folder"
-      ],
-      "status": "covered"
-    },
-    {
-      "id": "headless.pdf_images_extract",
-      "surface": "cli-op",
-      "defined": "apps/pdf/src/headless/catalog.ts",
-      "tests": [
-        "apps/pdf/tests/engine/attachments-images.test.ts › pdf_images_extract writes the page images"
+        "apps/pdf/tests/engine/attachments-images.test.ts › pdf_attachment_add, pdf_extract and pdf_attachment_remove round-trip a file",
+        "apps/pdf/tests/engine/attachments-images.test.ts › pdf_extract of an attachment keeps a hostile name inside the output folder",
+        "apps/pdf/tests/engine/attachments-images.test.ts › pdf_extract writes the page images"
       ],
       "status": "covered"
     },
