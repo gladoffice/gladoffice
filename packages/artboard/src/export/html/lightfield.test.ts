@@ -125,6 +125,10 @@ describe('light fields in the HTML export', () => {
     vi.stubGlobal('requestAnimationFrame', (cb: () => void) => frames.push(cb))
     vi.stubGlobal('cancelAnimationFrame', () => {})
     const draws: number[] = []
+    // the context's properties read as values; its methods (lineTo, fillRect…) stay functions,
+    // since the still drawing can finish after the test and must not throw
+    const VALUE =
+      /^(global[A-Z]|line(Width|Cap|Join|DashOffset)$|(stroke|fill)Style$|filter$|imageSmoothing)/
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(
       new Proxy(
         {},
@@ -132,7 +136,7 @@ describe('light fields in the HTML export', () => {
           get: (_t, k) =>
             k === 'canvas'
               ? document.createElement('canvas')
-              : typeof k === 'string' && /^(global|line|stroke|fill|filter|image)/.test(k)
+              : typeof k === 'string' && VALUE.test(k)
                 ? ''
                 : () => {
                     if (k === 'clearRect') draws.push(1)
