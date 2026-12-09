@@ -44,6 +44,12 @@ const pages = (args: ExportCall['args']) => ({ pages: flagString(args, 'pages') 
 
 export async function produce(call: ExportCall): Promise<Produced> {
   const { input, from, to, output, args, ctx } = call
+  // only some pages written as the whole document would be a wrong file, not a lost choice
+  if (args.flags.pages !== undefined && !OPTIONS.pages!.includes(to))
+    throw new CliError(EXIT.usage, `--pages: ${to} is always the whole document`, undefined, {
+      reason: 'invalid_argument',
+      suggestion: `--pages applies to ${OPTIONS.pages!.join(', ')}`,
+    })
   for (const [option, targets] of Object.entries(OPTIONS))
     if (args.flags[option] !== undefined && !targets.includes(to))
       ctx.warn({

@@ -353,6 +353,8 @@ describe('design and deck exports without the browser', () => {
     expect(pages.json().message).toBe(
       '--pages: "4" is not a page range of this document (1-3), such as 1-3, 5',
     )
+    const slides = await convert([deck, '--to', 'pptx', '--pages', '1', ...out('pptx')])
+    expect(slides.json().message).toBe('--pages: pptx is always the whole document')
     const seconds = await convert([deck, '--to', 'mp4', '--seconds-per-page', '0', ...out('mp4')])
     expect(seconds.json().message).toBe('--seconds-per-page 0 is not from 1 to 60')
   })

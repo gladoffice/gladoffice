@@ -131,6 +131,7 @@ describe('gladoffice live', () => {
                 base64: Buffer.from('fLaC').toString('base64'),
               },
               infoDropped: ['keywords'],
+              notices: ['Kept as font names: Nope'],
             },
           }
         : fallback(call)
@@ -138,6 +139,8 @@ describe('gladoffice live', () => {
     const sound = await run(['live', 'export', 't1', 'flac', flac, '--json'], { env: app.env })
     expect(sound.code, sound.stdout).toBe(0)
     expect(JSON.stringify(sound.json())).toContain('"infoDropped":["keywords"]')
+    // and what the export left out (the dialog's notice)
+    expect(JSON.stringify(sound.json())).toContain('"notices":["Kept as font names: Nope"]')
     // the export dialog's options, and File › Open with
     const again = join(app.env.GLADOFFICE_HOME!, 'Take 2.flac')
     const options = ['--options', '{"bitrate":128}']

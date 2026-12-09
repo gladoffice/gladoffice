@@ -113,21 +113,20 @@ export async function svgText(
     const text = await svgTextOutlines(project, env)
     return { text, missing: families(nodes.filter((node) => !text.outlines?.has(node.id))) }
   }
-  const { css, declared } = await fontRules(nodes, env)
-  return { text: { fontCss: css }, missing: families(nodes).filter((f) => !declared.includes(f)) }
+  // the script fallbacks count too: Latin Inter embedded leaves Chinese text on a device font
+  const needed = await familiesOf(nodes)
+  const { css, declared } = await fontRules(nodes, needed, env)
+  return { text: { fontCss: css }, missing: needed.filter((f) => !declared.includes(f)) }
 }
 
-async function fontRules(nodes: TextNode[], env: NodeJS.ProcessEnv) {
+async function fontRules(nodes: TextNode[], families: string[], env: NodeJS.ProcessEnv) {
   const dir = hostedFontsDir(env)
   if (!nodes.length || !dir) return { css: '', declared: [] as string[] }
-  return hostedFaceRules(
-    dir,
-    await familiesOf(nodes),
-    codePoints(nodes.map((n) => n.text).join('')),
-  )
+  return hostedFaceRules(dir, families, codePoints(nodes.map((n) => n.text).join('')))
 }
 
 /** The @font-face rules the frames embed (empty without text or hosted fonts). */
 export async function svgFontCss(project: Project, env: NodeJS.ProcessEnv): Promise<string> {
-  return (await fontRules(textLayers(project), env)).css
+  const nodes = textLayers(project)
+  return (await fontRules(nodes, await familiesOf(nodes), env)).css
 }
