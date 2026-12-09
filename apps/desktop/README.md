@@ -39,7 +39,7 @@ and UI belong in `apps/web` and the editor packages. The mobile app is the same 
 - `bun run --filter @gladoffice/desktop build` (`tauri build`) takes the converter from
   `GLADOFFICE_CONVERT_DIR` unless told to build without it; `dev` runs `tauri dev`. An
   AppImage first needs the release workflow's staging step (`scripts/appimage-gst.mjs
-  stage` into `.cache/gst-plugins` at the repository root, `GSTREAMER_PLUGINS_DIR` set to
+stage` into `.cache/gst-plugins` at the repository root, `GSTREAMER_PLUGINS_DIR` set to
   it); `appimage-gst.mjs verify` checks the result.
 - No typecheck script; not part of the root `test:all`.
 
