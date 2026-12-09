@@ -1162,6 +1162,56 @@ describe('gladoffice docs: comments, revisions, header/footer, images, charts', 
     expect(read.json().detail.headerFooter.footer).toBe('Printed {DATE}, page {PAGE}')
   })
 
+  it("writes a later section's header, unlinks it and switches odd and even pages off", async () => {
+    const dir = tempDir()
+    const copy = join(dir, 'hf-sections.docx')
+    writeFileSync(copy, readFileSync(DOCX))
+    const apply = async (list: unknown[]) => {
+      const ops = join(dir, 'ops.json')
+      writeFileSync(ops, JSON.stringify(list))
+      return run(['docs', 'apply', copy, '--ops', ops, '--json'])
+    }
+    const brk = { op: 'insert_section_break', afterBlockIndex: 1, type: 'continuous' }
+    const early = await apply([brk, { op: 'set_header_footer', kind: 'header', text: 'Intro' }])
+    expect(early.code).toBe(1)
+    expect(early.json().message).toContain('section break is new')
+    expect((await apply([brk])).code).toBe(0)
+
+    const r = await apply([
+      { op: 'set_header_footer', kind: 'header', section: 1, linkToPrevious: false },
+      { op: 'set_header_footer', kind: 'header', section: 1, text: 'Chapter' },
+      { op: 'set_header_footer', kind: 'header', text: 'Intro' },
+      { op: 'set_header_footer', kind: 'footer', view: 'even', text: 'Even' },
+    ])
+    expect(r.code, r.stdout).toBe(0)
+    const sectPrs = (await documentXml(copy)).match(/<w:sectPr[\s\S]*?<\/w:sectPr>/g)!
+    expect(sectPrs[0]).toContain('<w:headerReference w:type="default"')
+    expect(sectPrs[1]).toContain('<w:headerReference w:type="default"')
+    const partOf = async (sectPr: string) => {
+      const rId = /<w:headerReference w:type="default" r:id="([^"]+)"/.exec(sectPr)![1]
+      const zip = await zipOf(copy)
+      const rels = await zip.file('word/_rels/document.xml.rels')!.async('string')
+      const target = new RegExp(`Id="${rId}"[^>]*Target="([^"]+)"`).exec(rels)![1]
+      return zip.file(`word/${target}`)!.async('string')
+    }
+    expect(await partOf(sectPrs[0])).toContain('Intro')
+    expect(await partOf(sectPrs[1])).toContain('Chapter')
+    const read = async () =>
+      (await run(['docs', 'read', copy, '--header-footer', '--json'])).json().detail.headerFooter
+    expect(await read()).toMatchObject({ header: 'Intro', footerEven: 'Even', evenOddHf: true })
+
+    const off = await apply([
+      { op: 'set_header_footer', kind: 'header', section: 1, linkToPrevious: true },
+      { op: 'set_header_footer', kind: 'footer', view: 'even', off: true },
+    ])
+    expect(off.code, off.stdout).toBe(0)
+    const last = (await documentXml(copy)).match(/<w:sectPr[\s\S]*?<\/w:sectPr>/g)!.at(-1)!
+    expect(last).not.toContain('<w:headerReference w:type="default"')
+    const zip = await zipOf(copy)
+    expect(await zip.file('word/settings.xml')!.async('string')).not.toContain('evenAndOdd')
+    expect(await read()).toMatchObject({ header: 'Intro', evenOddHf: false })
+  })
+
   it('changes the page setup, lists sections and inserts a section break', async () => {
     const dir = tempDir()
     const copy = join(dir, 'pages.docx')

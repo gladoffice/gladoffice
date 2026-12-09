@@ -51,7 +51,7 @@ function hfContextLines(hf: AiHfState): string[] {
   }
   if (hf.multiSection) {
     lines.push(
-      '- the document has multiple sections; header/footer edits apply to the first section (later sections inherit unless they define their own)',
+      "- the document has multiple sections: shown are the first section's header and the last one's footer; set_header_footer section N writes another (a section without its own inherits the previous one's, Word's Link to Previous)",
     )
   }
   return lines

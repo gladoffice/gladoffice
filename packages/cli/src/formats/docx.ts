@@ -12,7 +12,6 @@ import {
   saveDocx,
   type CommentInfo,
   type HeaderFooter,
-  type HfPartInfo,
   type NoteInfo,
   type SaveOptions,
   type SourceInfo,
@@ -31,7 +30,12 @@ import {
 import { ensureDom } from '../dom'
 import { CliError, EXIT } from '../result'
 import { PARAGRAPH_MARKUP_KEPT } from '@gladoffice/docs-core/editor/convert/field-refusal'
-import { applySectionEdits } from './docx-sections'
+import { applySectionEdits, hfState } from './docx-sections'
+import {
+  hfFromPart,
+  hfSaveOptions,
+  type HfDocStrips,
+} from '@gladoffice/docs-core/editor/hf-sections'
 export { documentHtml, notesHtml, notesMarkdown, fillFromHtml } from './docx-html'
 export { importDesignMdDocx, applyDocOps } from './docx-apply'
 export type { DocOpsOutcome } from './docx-apply'
@@ -65,7 +69,7 @@ export async function docsModules() {
     tools,
     locale,
     comments,
-    hfText,
+    hfAccess,
     revisions,
     pageSetup,
     revisionOps,
@@ -86,7 +90,7 @@ export async function docsModules() {
     import('@gladoffice/docs-core/ai/tools'),
     import('@gladoffice/docs-core/i18n/locale'),
     import('@gladoffice/docs-core/editor/comments'),
-    import('@gladoffice/docs-core/editor/hf-text'),
+    import('@gladoffice/docs-core/ai/hf-access'),
     import('@gladoffice/docs-core/editor/revisions'),
     import('@gladoffice/docs-core/ai/page-setup'),
     import('@gladoffice/docs-core/ai/revision-ops'),
@@ -114,7 +118,7 @@ export async function docsModules() {
     ops,
     tools,
     comments,
-    hfText,
+    hfAccess,
     revisions,
     pageSetup,
     revisionOps,
@@ -132,13 +136,12 @@ export async function docsModules() {
 type Parsed = Awaited<ReturnType<typeof parseDocx>>
 export type Modules = Awaited<ReturnType<typeof docsModules>>
 
-export type HfView = 'default' | 'first' | 'even'
-export type HfSlot = `${'header' | 'footer'}${'' | 'First' | 'Even'}`
-
 /** Header/footer parts, comments and notes live outside the ProseMirror document; edits are kept here until save. */
 interface SideState {
-  hf: Partial<Record<HfSlot, HeaderFooter | null>>
-  hfDirty: Set<HfSlot>
+  /** the parsed document-level strips; pending edits and links as the app keeps them (hf-sections.ts) */
+  hfDoc: HfDocStrips
+  hfEdits: Record<string, HeaderFooter>
+  hfLinks: Record<string, true>
   titlePg: boolean
   evenOddHf: boolean
   titlePgDirty: boolean
@@ -212,19 +215,6 @@ function savedNumbering(doc: OpenDocument, json: unknown): SaveOptions['numberin
   return pendingNumberingDirty(used) ? used : undefined
 }
 
-function hfFromPart(part: HfPartInfo | null | undefined): HeaderFooter | null {
-  if (
-    !part ||
-    (!part.text && !part.hasPageNumber && part.paras.length === 0 && !part.images?.length)
-  )
-    return null
-  return {
-    text: part.text,
-    pageNumber: part.hasPageNumber,
-    paras: part.paras.length > 0 ? part.paras : undefined,
-  }
-}
-
 function sideStateOf(parsed: Parsed): Omit<SideState, 'numbering'> {
   const dflt = (kind: 'header' | 'footer'): HeaderFooter | null => {
     const text = kind === 'header' ? parsed.headerText : parsed.footerText
@@ -235,15 +225,18 @@ function sideStateOf(parsed: Parsed): Omit<SideState, 'numbering'> {
       : null
   }
   return {
-    hf: {
+    hfDoc: {
       header: dflt('header'),
       footer: dflt('footer'),
-      headerFirst: hfFromPart(parsed.headerFirst),
-      footerFirst: hfFromPart(parsed.footerFirst),
-      headerEven: hfFromPart(parsed.headerEven),
-      footerEven: hfFromPart(parsed.footerEven),
+      variants: {
+        headerFirst: hfFromPart(parsed.headerFirst),
+        footerFirst: hfFromPart(parsed.footerFirst),
+        headerEven: hfFromPart(parsed.headerEven),
+        footerEven: hfFromPart(parsed.footerEven),
+      },
     },
-    hfDirty: new Set(),
+    hfEdits: {},
+    hfLinks: {},
     titlePg: parsed.titlePg ?? false,
     evenOddHf: parsed.evenAndOddHeaders ?? false,
     titlePgDirty: false,
@@ -290,17 +283,11 @@ export async function saveDocument(doc: OpenDocument): Promise<Uint8Array> {
   const pmJson = doc.editor.getJSON()
   const plan = doc.mods.convert.pmDocToSavePlan(pmJson as never, doc.parsed.blocks)
   const { side } = doc
-  const hf = (slot: HfSlot) => (side.hfDirty.has(slot) ? (side.hf[slot] ?? undefined) : undefined)
   const sectionEdits = applySectionEdits(doc, plan)
   const options: SaveOptions = {
     ...sectionEdits.options,
     numbering: savedNumbering(doc, pmJson),
-    header: hf('header'),
-    footer: hf('footer'),
-    headerFirst: hf('headerFirst'),
-    footerFirst: hf('footerFirst'),
-    headerEven: hf('headerEven'),
-    footerEven: hf('footerEven'),
+    ...hfSaveOptions(hfState(doc)),
     titlePg: side.titlePgDirty ? side.titlePg : undefined,
     evenAndOddHeaders: side.evenOddHfDirty ? side.evenOddHf : undefined,
     comments: side.commentsDirty ? side.comments : undefined,

@@ -12246,8 +12246,18 @@
             "required": true,
             "type": "string"
           },
+          "linkToPrevious": {
+            "type": "boolean"
+          },
+          "off": {
+            "type": "boolean"
+          },
+          "section": {
+            "minimum": 0,
+            "type": "integer",
+            "unit": "0-based"
+          },
           "text": {
-            "required": true,
             "type": "string"
           },
           "view": {

@@ -2764,7 +2764,9 @@ export function removeHfReference(
   kind: 'header' | 'footer',
   variant: 'default' | 'first' | 'even',
 ): string {
-  return sectXml.replace(new RegExp(`<w:${kind}Reference\\b[^>]*/>`, 'g'), (tag) => {
+  // LibreOffice writes the reference as an empty element pair, which the reader accepts too
+  const re = new RegExp(`<w:${kind}Reference\\b[^>]*?(?:/>|>\\s*</w:${kind}Reference>)`, 'g')
+  return sectXml.replace(re, (tag) => {
     // Quote-agnostic, like hfReferenceType / onOffTagIn: a single-quoted
     // w:type went unread here, so its undefined type matched isDefault and
     // unlinking the default took the first/even references with it.

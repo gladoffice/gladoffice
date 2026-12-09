@@ -615,8 +615,22 @@ the same code.
   the tokens `{DATE}` and `{TIME}` become Insert › Date & Time fields (the result is the
   date when the call runs; Word refreshes it). Reading shows a date or time field as its
   token again, so a header with a date field keeps it when its other text changes
-  (`hf-text.ts`). Not covered yet: sections after the first, Link to Previous, pictures
-  and switching the first-page or odd/even variants off.
+  (`hf-text.ts`). Not covered yet: adding pictures.
+- **Sections** (2026-12-09, second step). `set_header_footer` takes `section` (0-based,
+  as `set_page_setup`); without it a header goes to the first section and a footer to the
+  last, as before. An edit on a linked section writes the part it shows, as Word does.
+  `linkToPrevious` (sections after the first) switches Word's Link to Previous: on drops
+  the section's own part, off copies the inherited one into an own part; `text` is then
+  optional. Unlinking is refused when the inherited part has pictures, tables or text
+  boxes, which a copy of the text model would lose. Sections whose references name one
+  part share it: the newest edit is the one written. `off: true` with `view` `first` or
+  `even` switches that variant off (the different-first-page flag of the last section, or
+  odd/even pages for the document); an earlier section's first page is its own setting,
+  switched with `set_page_setup` `titlePg`, and writing its first-page text leaves it as
+  it is.
+  The section model (`hf-sections.ts`) moved from the app to docs-core, and both hosts
+  call the same request code (`ai/hf-access.ts`); the CLI keeps its pending edits by
+  section-break block, as the app does.
 - **`setFont`** (and `setMatchedFont`) take the Font dialog's other fields:
   `doubleStrike`, `caps` (`all`, `small`, `none`), `hidden`, `scale` (percent),
   `spacing` (points, negative condensed), `position` (points, negative lowered) and
@@ -625,7 +639,10 @@ the same code.
 
 Acceptance (`packages/docs-core/tests/hf-font-parity.test.ts`):
 `set_header_footer aligns, formats and adds a date field, and reading shows its token`,
-`setFont writes the Font dialog's effects, scale, spacing, position and kerning`.
+`setFont writes the Font dialog's effects, scale, spacing, position and kerning`,
+`set_header_footer writes a later section, links it to the previous one and switches a variant off`
+(and in `packages/cli/tests/docx.test.ts`,
+`writes a later section's header, unlinks it and switches odd and even pages off`).
 
 ## Acceptance tests
 

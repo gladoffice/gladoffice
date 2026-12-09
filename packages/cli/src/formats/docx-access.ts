@@ -6,23 +6,18 @@ import {
   nextNoteId,
   pendingHeadingLevel,
   readPageColor,
-  readSections,
   type CommentInfo,
   type NoteInfo,
 } from '@gladoffice/docx-engine'
 import type { FloatSpec } from '@gladoffice/docs-core/ai/floating-ops'
 import type { AiNotesAccess, NoteKind } from '@gladoffice/docs-core/ai/note-ops'
-import type { AiCommentsAccess } from '@gladoffice/docs-core/ai/tools'
-import type { HfTextStyle } from '@gladoffice/docs-core/editor/hf-text'
+import type { AiCommentsAccess, AiHeaderFooterAccess } from '@gladoffice/docs-core/ai/tools'
+import type { HfStore } from '@gladoffice/docs-core/ai/hf-access'
+import type { AiHfState } from '@gladoffice/docs-core/ai/protocol'
 import { readImageSource } from './image-source'
 import { imageSize } from './image-size'
-import {
-  UNSUPPORTED_IMAGE,
-  type Modules,
-  type HfView,
-  type HfSlot,
-  type OpenDocument,
-} from './docx'
+import { UNSUPPORTED_IMAGE, type Modules, type OpenDocument } from './docx'
+import { hfState } from './docx-sections'
 import type { ApplyOptions } from './docx-apply'
 
 const CLI_COMMENT_AUTHOR = 'AI Assistant'
@@ -344,19 +339,7 @@ export function listFields(doc: OpenDocument): FieldSummary[] {
   return out
 }
 
-const slotOf = (kind: 'header' | 'footer', view: HfView): HfSlot =>
-  view === 'default' ? kind : `${kind}${view === 'first' ? 'First' : 'Even'}`
-
-interface HeaderFooterState {
-  header: string
-  footer: string
-  headerFirst: string | null
-  footerFirst: string | null
-  headerEven: string | null
-  footerEven: string | null
-  titlePg: boolean
-  evenOddHf: boolean
-  multiSection: boolean
+interface HeaderFooterState extends AiHfState {
   /** the default header's watermark: text, picture, or none; pending set_watermark results included */
   watermark: WatermarkState
 }
@@ -398,47 +381,44 @@ function watermarkState(doc: OpenDocument): WatermarkState {
   return { kind: 'none', text: null }
 }
 
-export function headerFooterState(doc: OpenDocument): HeaderFooterState {
+function hfStore(doc: OpenDocument): HfStore {
   const { side } = doc
-  const textOf = (slot: HfSlot) => {
-    const v = side.hf[slot]
-    return v ? doc.mods.hfText.hfEditText(v) : ''
-  }
   return {
-    header: textOf('header'),
-    footer: textOf('footer'),
-    headerFirst: side.titlePg ? textOf('headerFirst') : null,
-    footerFirst: side.titlePg ? textOf('footerFirst') : null,
-    headerEven: side.evenOddHf ? textOf('headerEven') : null,
-    footerEven: side.evenOddHf ? textOf('footerEven') : null,
-    titlePg: side.titlePg,
-    evenOddHf: side.evenOddHf,
-    multiSection: readSections(doc.parsed).length > 1,
-    watermark: watermarkState(doc),
+    state: () => hfState(doc),
+    setEdits: (edits) => (side.hfEdits = edits),
+    setLinks: (links) => (side.hfLinks = links),
+    variantOn: (view) => (view === 'first' ? side.titlePg : side.evenOddHf),
+    setVariant(view, on) {
+      if (view === 'first') {
+        side.titlePg = on
+        side.titlePgDirty = true
+      } else {
+        side.evenOddHf = on
+        side.evenOddHfDirty = true
+      }
+    },
   }
 }
 
-/** The default variant is written to the trailing section's part, as the app does for single-section documents. */
-export function headerFooterAccess(doc: OpenDocument): {
-  read(): HeaderFooterState
-  set(kind: 'header' | 'footer', view: HfView, text: string, format?: HfTextStyle): string | null
-} {
-  const { side } = doc
+export function headerFooterState(doc: OpenDocument): HeaderFooterState {
+  return { ...doc.mods.hfAccess.readHf(hfStore(doc)), watermark: watermarkState(doc) }
+}
+
+/** The same requests as the app's (hf-access.ts), against the CLI's side state. */
+export function headerFooterAccess(doc: OpenDocument): AiHeaderFooterAccess {
   return {
     read: () => headerFooterState(doc),
-    set: (kind, view, text, format) => {
-      if (view === 'first' && !side.titlePg) {
-        side.titlePg = true
-        side.titlePgDirty = true
-      }
-      if (view === 'even' && !side.evenOddHf) {
-        side.evenOddHf = true
-        side.evenOddHfDirty = true
-      }
-      const slot = slotOf(kind, view)
-      side.hf[slot] = doc.mods.hfText.applyHfText(side.hf[slot] ?? null, text, format)
-      side.hfDirty.add(slot)
-      return null
+    set(req) {
+      const { side } = doc
+      const before = { ...side }
+      const error = doc.mods.hfAccess.setHf(hfStore(doc), req)
+      if (error) return error
+      // a break this batch inserted has no block in the file the save can key a part by
+      // (hfState gives it a negative index)
+      const keys = [...Object.keys(side.hfEdits), ...Object.keys(side.hfLinks)]
+      if (!keys.some((key) => key.startsWith('-'))) return null
+      Object.assign(side, before)
+      return 'that section break is new: apply it, then set its header or footer'
     },
   }
 }

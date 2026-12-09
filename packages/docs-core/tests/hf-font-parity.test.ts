@@ -2,11 +2,13 @@
 // docs/spec/docs-shared-agent.md, Header/footer formatting and Font dialog fields: the agent,
 // `docs apply` and MCP reach the header/footer formatting and the Font dialog's fields.
 import { Editor } from '@tiptap/core'
-import { PAGE_MARK } from '@gladoffice/docx-engine'
+import { PAGE_MARK, type HfImage, type SectionInfo } from '@gladoffice/docx-engine'
 import { beforeAll, expect, it } from 'vitest'
 import { executeOps } from '../src/ai/ops'
+import { setHf, type HfStore } from '../src/ai/hf-access'
 import { loadMoreOps } from '../src/ai/more-op-catalog'
 import { editorExtensions } from '../src/editor/extensions'
+import { hfSaveOptions, resolveHf, type HfSectionState } from '../src/editor/hf-sections'
 import { applyHfText, hfEditText } from '../src/editor/hf-text'
 
 beforeAll(() => loadMoreOps())
@@ -76,4 +78,74 @@ it("setFont writes the Font dialog's effects, scale, spacing, position and kerni
   })
   expect(mark?.attrs.charScaleEm).not.toBeNull()
   editor.destroy()
+})
+
+it('set_header_footer writes a later section, links it to the previous one and switches a variant off', () => {
+  const section = (lastBlockIndex: number, rId?: string) =>
+    ({ lastBlockIndex, headerRefs: rId ? { default: rId } : {}, footerRefs: {} }) as SectionInfo
+  const parsed = { hfParts: { rId7: { text: 'Intro', hasPageNumber: false, paras: [] } } }
+  let state: HfSectionState = {
+    sections: [section(3, 'rId7'), section(9)],
+    edits: {},
+    links: {},
+    parsed,
+  }
+  const flags = { first: false, even: true }
+  const store: HfStore = {
+    state: () => state,
+    setEdits: (edits) => (state = { ...state, edits }),
+    setLinks: (links) => (state = { ...state, links }),
+    variantOn: (view) => flags[view],
+    setVariant: (view, on) => (flags[view] = on),
+  }
+  const header = (si: number) => hfEditText(resolveHf(state, si, 'header', 'default').value!)
+  // section 1 inherits: an edit there writes the part it shows (section 0's), as Word does
+  expect(setHf(store, { kind: 'header', view: 'default', text: 'Both', section: 1 })).toBeNull()
+  expect(Object.keys(state.edits)).toEqual(['3:header'])
+  // Link to Previous off: section 1 gets its own copy, then its own text
+  const unlink = { kind: 'header', view: 'default', section: 1, linkToPrevious: false } as const
+  expect(setHf(store, unlink)).toBeNull()
+  setHf(store, { kind: 'header', view: 'default', text: 'Body', section: 1 })
+  expect([header(0), header(1)]).toEqual(['Both', 'Body'])
+  expect(hfSaveOptions(state)).toMatchObject({
+    sectionHf: [{ lastBlockIndex: 3, kind: 'header' }],
+    header: { text: 'Body' },
+  })
+  // on again: the own part goes, and the save drops its reference
+  setHf(store, { ...unlink, linkToPrevious: true })
+  expect(header(1)).toBe('Both')
+  expect(hfSaveOptions(state).sectionHfUnlink).toEqual([
+    { lastBlockIndex: 9, kind: 'header', variant: 'default' },
+  ])
+  expect(setHf(store, { ...unlink, section: 0 })).toMatch(/after the first/)
+  expect(setHf(store, { kind: 'footer', view: 'default', text: 'x', section: 2 })).toMatch(/0-1/)
+  expect(setHf(store, { kind: 'footer', view: 'even', off: true })).toBeNull()
+  expect(flags.even).toBe(false)
+  expect(setHf(store, { kind: 'footer', view: 'default', off: true })).toMatch(/first.*even/)
+
+  // two sections sharing one part: the newest edit is the one the save writes
+  state = {
+    sections: [section(3, 'rId7'), section(9, 'rId7')],
+    edits: {},
+    links: {},
+    parsed,
+  }
+  setHf(store, { kind: 'header', view: 'default', text: 'B', section: 1 })
+  setHf(store, { kind: 'header', view: 'default', text: 'A', section: 0 })
+  expect(Object.keys(state.edits)).toEqual(['3:header'])
+  expect([header(0), header(1)]).toEqual(['A', 'A'])
+  // an earlier section's first page is its own setting, switched in set_page_setup
+  const cover = { kind: 'header', view: 'first', section: 0 } as const
+  expect(setHf(store, { ...cover, off: true })).toMatch(/set_page_setup/)
+  expect(setHf(store, { ...cover, text: 'Cover' })).toBeNull()
+  expect(flags.first).toBe(false)
+  // unlinking would copy only the text model: a logo inherited from section 0 refuses
+  state = {
+    sections: [section(3, 'rId7'), section(9)],
+    edits: {},
+    links: {},
+    parsed: { hfParts: { rId7: { ...parsed.hfParts.rId7, images: [{} as HfImage] } } },
+  }
+  expect(setHf(store, unlink)).toMatch(/pictures/)
+  expect(state.edits).toEqual({})
 })
