@@ -86,7 +86,7 @@ const CONTENT_NOTES: Record<ContentTool, string> = {
   edit_chart:
     'change the data of a chart block (`gladoffice docs read` lists blocks with kind "chart"); counts must match the original, null keeps a position',
   set_header_footer:
-    '\\n between lines; {PAGE} {NUMPAGES} {DATE} {TIME} become fields; "" clears; align and font {bold,italic,underline,fontSize,fontFamily,color} apply to every line; view first/even switches that variant on, off: true off; section N (header default 0, footer last); linkToPrevious true/false (text optional); `gladoffice docs read --header-footer` shows the text',
+    '\\n between lines; {PAGE} {NUMPAGES} {DATE} {TIME} become fields; "" clears; align and font {bold,italic,underline,fontSize,fontFamily,color} apply to every line; view first/even switches that variant on, off: true off; section N (header default 0, footer last); linkToPrevious true/false (text optional); image (path or URL) adds a picture line, at most 48 pt high, placed by align; `gladoffice docs read --header-footer` shows the text',
   set_page_setup:
     'paper (A3/A4/A5/B5/Letter/Legal/Tabloid) or width/height, orientation, margins {top,right,bottom,left,header,footer,gutter}, columns {count,spacing}, titlePg, pageNumberStart/pageNumberFormat; lengths as "2.54cm" / "1in" / "72pt" or twips; section or blockIndex picks one section, neither = all; `gladoffice docs read --sections` lists them. A break occupies a block index.',
   insert_section_break:

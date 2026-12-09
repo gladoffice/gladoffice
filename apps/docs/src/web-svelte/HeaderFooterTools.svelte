@@ -5,6 +5,7 @@
   import { translate, type StringKey } from '@gladoffice/docs-core/i18n/locale'
   import type { HfAction, HeaderFooterToolsProps } from '../renderer/header-footer-ui'
   import Icon from './HeaderFooterIcon.svelte'
+  import InsertIcon from './InsertIcon.svelte'
   import LengthInput from './LengthInput.svelte'
   let {
     lang,
@@ -179,6 +180,17 @@
             >
           </div>{/if}
       </div>
+      <button
+        class="rb-big"
+        disabled={!canEdit}
+        data-tip={t('ribbonPictureTip')}
+        data-command="hf.picture"
+        onclick={() => act({ type: 'picture' })}
+      >
+        <span class="rb-big-icon"><InsertIcon kind="Picture" /></span><span
+          >{t('ribbonPicture')}</span
+        >
+      </button>
     </div>
     <div class="ribbon-group-label">{t('ribbonGroupHfInsert')}</div>
   </div>

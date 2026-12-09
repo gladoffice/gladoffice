@@ -475,7 +475,8 @@ export const AGENT_TOOLS: AgentToolDef[] = [
     name: 'set_header_footer',
     description:
       'Set the header or footer text. \\n between lines; {PAGE} {NUMPAGES} {DATE} {TIME} become fields; "" clears. ' +
-      'Lines keep alignment/styling unless align/font given; images stay. view first/even writes that variant, switching it on (off:true: off).',
+      'Lines keep alignment/styling unless align/font given; images stay. view first/even writes that variant, switching it on (off:true: off). ' +
+      'image (http(s) or data: URL) adds a picture line, at most 48pt high, placed by align.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -485,6 +486,7 @@ export const AGENT_TOOLS: AgentToolDef[] = [
         section: { type: 'integer', minimum: 0, description: '0-based; header 0, footer last' },
         linkToPrevious: { type: 'boolean' },
         off: { type: 'boolean' },
+        image: { type: 'string' },
         align: { type: 'string', enum: ['left', 'center', 'right'] },
         font: {
           type: 'object',

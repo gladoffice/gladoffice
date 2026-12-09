@@ -20,7 +20,7 @@ import {
 import { dropActiveSubEditor, notifySubEditorState, setActiveSubEditor } from './active-editor'
 import { inlineToRuns, runsToInline, type PmNode } from './convert'
 import { TextboxParagraph, textboxSubExtensions } from './extensions'
-import { hfParasOf } from './hf-text'
+import { hfKeptPara, hfParasOf } from './hf-text'
 import { withHtmlInertAttributes } from './html-inert'
 
 export type HfFieldKind = 'PAGE' | 'NUMPAGES'
@@ -138,7 +138,7 @@ export const hfSubExtensions = withHtmlInertAttributes([
 
 /** Flow paragraphs and text box paragraphs with a source in the original part. */
 export function hfEditablePara(para: HfParagraph): boolean {
-  return !para.cells && (para.txbxIndex !== undefined || (!para.box && !para.boxAnchored))
+  return !hfKeptPara(para) && (para.txbxIndex !== undefined || (!para.box && !para.boxAnchored))
 }
 
 function fieldSplit(nodes: PmNode[]): PmNode[] {

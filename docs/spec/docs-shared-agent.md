@@ -615,7 +615,7 @@ the same code.
   the tokens `{DATE}` and `{TIME}` become Insert › Date & Time fields (the result is the
   date when the call runs; Word refreshes it). Reading shows a date or time field as its
   token again, so a header with a date field keeps it when its other text changes
-  (`hf-text.ts`). Not covered yet: adding pictures.
+  (`hf-text.ts`).
 - **Sections** (2026-12-09, second step). `set_header_footer` takes `section` (0-based,
   as `set_page_setup`); without it a header goes to the first section and a footer to the
   last, as before. An edit on a linked section writes the part it shows, as Word does.
@@ -630,8 +630,19 @@ the same code.
   `even` switches that variant off (the different-first-page flag of the last section, or
   odd/even pages for the document); an earlier section's first page is its own setting,
   switched with `set_page_setup` `titlePg`, and writing its first-page text leaves it as
-  it is. `docs read --header-footer` reports the last section's first-page flag, the one
-  `off` switches (not the first flag anywhere in the document).
+  it is. The app's Different First Page state and `docs read --header-footer` both start
+  from the last section's first-page flag, the one `off` and the save switch, as Word's
+  Header & Footer tab shows the current section's (not the first flag anywhere in the
+  document; `hf-sections.ts` `trailingTitlePg`).
+- **Pictures** (2026-12-09, third step). `set_header_footer` takes `image` (an http(s) or
+  data: URL in the app; also a local path in `docs apply`): the picture is added as its
+  own line at the end of the strip (`align` places it), scaled to at most 48 pt high
+  with its aspect kept, and the call's `text` (if any) is written first. In the app,
+  Insert › Picture while a header or footer is open, and the Header & Footer tab's
+  Picture button, add the picked picture the same way. A picture line stays out of the
+  text: editing the text keeps it. The save lands the picture's media once and gives
+  the header or footer part its own image relationship in its own rels file
+  (`patch.ts`, `embedHfPictures`); a new part declares the drawing namespaces.
   The section model (`hf-sections.ts`) moved from the app to docs-core, and both hosts
   call the same request code (`ai/hf-access.ts`); the CLI keeps its pending edits by
   section-break block, as the app does.
@@ -644,12 +655,16 @@ the same code.
 Acceptance (`packages/docs-core/tests/hf-font-parity.test.ts`):
 `set_header_footer aligns, formats and adds a date field, and reading shows its token`,
 `setFont writes the Font dialog's effects, scale, spacing, position and kerning`,
-`set_header_footer writes a later section, links it to the previous one and switches a variant off`
+`set_header_footer writes a later section, links it to the previous one and switches a variant off`,
+`set_header_footer adds a picture line that text edits keep, and the first-page flag is the last section's`
 (and in `packages/cli/tests/docx.test.ts`,
+`adds a picture to the footer from a local file`,
 `writes a later section's header, unlinks it and switches odd and even pages off`,
 `unlinking copies the inherited header whole, logo included, and reads the last section's first-page flag`;
 and in `packages/docx-engine/tests/hf-unlink-copy.test.ts`,
-`a section unlinked from a header with a logo gets a copy with the picture's relationship`).
+`a section unlinked from a header with a logo gets a copy with the picture's relationship`,
+and in `packages/docx-engine/tests/hf-new-picture.test.ts`,
+`a new picture in a header gets its own relationship that resolves after a round trip`).
 
 ## Acceptance tests
 

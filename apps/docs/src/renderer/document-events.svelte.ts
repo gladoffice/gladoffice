@@ -14,6 +14,8 @@ import { formatPageNumber } from '@gladoffice/docs-core/pagination'
 import type { HfAction, HfEditingInfo } from './header-footer-ui'
 import { PAGE_MARK } from '@gladoffice/docx-engine'
 import { hfHasPageField, hfWithoutPageMarks } from '@gladoffice/docs-core/editor/hf-dom'
+import { rasterPictureAttrs } from '@gladoffice/docs-core/editor/image-actions'
+import { withPicture, type HfPicture } from '@gladoffice/docs-core/ai/hf-access'
 import { focusDocumentNow } from './ribbon-focus'
 import { untrack } from 'svelte'
 import { installSelectionBar } from '@gladoffice/docs-core/editor/selection-bar'
@@ -41,6 +43,7 @@ export function createDocumentEvents(
   hf: DocumentHf,
   sect: DocumentSections,
   actions: DocumentActions,
+  withStoreUndo: (change: () => void) => void,
 ) {
   const {
     hfEditorRef,
@@ -299,6 +302,24 @@ export function createDocumentEvents(
     setStatus(on ? t('appEvenOddOn') : t('appEvenOddOff'))
   }
 
+  // Insert › Picture in a header or footer: the picture becomes its own line of the strip, as
+  // set_header_footer's image does (hf-access.ts); the editor reopens on the result
+  const addHfPicture = async () => {
+    const at = st.hfEditing
+    if (!at) return
+    const picked = await options.host.pickImage()
+    const attrs =
+      picked && (await rasterPictureAttrs(`data:${picked.mime};base64,${picked.base64}`, ''))
+    if (!attrs || st.hfEditing?.section !== at.section || st.hfEditing.kind !== at.kind) return
+    hfEditorRef.current?.exit()
+    const value = hf.hfValueAt(at.section, at.kind, at.variant) ?? { text: '' }
+    // one undoable step, as the agent's set_header_footer is
+    withStoreUndo(() =>
+      commitHfAt(at.section, at.kind, at.variant, withPicture(value, attrs.genImage as HfPicture)),
+    )
+    openHfEditor(at.kind, at.pageIdx)
+  }
+
   const onHfAction = (action: HfAction) => {
     const cur = st.hfEditing
     const sub = hfEditorRef.current?.editor
@@ -347,6 +368,9 @@ export function createDocumentEvents(
         break
       case 'field':
         if (sub) insertHfInstrField(sub, action.instr, sect.fieldValue(action.instr))
+        break
+      case 'picture':
+        void addHfPicture()
         break
       case 'linkToPrevious':
         if (cur) void setHfLink(cur.section, cur.kind, cur.variant, action.on)

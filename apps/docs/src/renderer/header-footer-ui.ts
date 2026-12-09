@@ -31,6 +31,7 @@ export type HfAction =
   | { type: 'removePageNumbers' }
   | { type: 'pageNumber'; kind: 'header' | 'footer'; align: 'left' | 'center' | 'right' }
   | { type: 'field'; instr: 'DATE' | 'TIME' }
+  | { type: 'picture' }
   | { type: 'linkToPrevious'; on: boolean }
   | { type: 'titlePg'; on: boolean }
   | { type: 'evenOddHf'; on: boolean }

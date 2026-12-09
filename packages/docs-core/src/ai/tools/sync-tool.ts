@@ -8,6 +8,7 @@ import { t } from '../../i18n/locale'
 import { executeOps } from '../ops'
 import { validateFontFields } from '../ops/validate'
 import type { HfTextStyle } from '../../editor/hf-text'
+import type { HfPicture } from '../hf-access'
 import { findText } from '../find-tool'
 import { BREAK_KINDS, runBreakCommand, type BreakKind } from '../break-tool'
 import { setDesign } from '../design-tool'
@@ -697,15 +698,29 @@ export function executeSyncTool(
       if (view !== 'default' && view !== 'first' && view !== 'even') {
         return fail(summaryOf(), 'view must be "default", "first" or "even"')
       }
-      const { text, section, linkToPrevious, off, align, font } = call.input as {
+      const { text, section, linkToPrevious, off, align, font, picture } = call.input as {
         text?: unknown
         section?: unknown
         linkToPrevious?: unknown
         off?: unknown
         align?: unknown
         font?: Record<string, unknown>
+        picture?: HfPicture
       }
-      const textOptional = linkToPrevious !== undefined || off === true
+      // `picture` is what the host read from `image` (tools.ts, docs apply)
+      if (
+        picture !== undefined &&
+        !(
+          typeof picture?.base64 === 'string' &&
+          ['image/png', 'image/jpeg', 'image/gif'].includes(picture.mime) &&
+          Number.isFinite(picture.widthPx) &&
+          Number.isFinite(picture.heightPx) &&
+          picture.widthPx > 0 &&
+          picture.heightPx > 0
+        )
+      )
+        return fail(summaryOf(), 'image must be a png, jpg or gif picture')
+      const textOptional = linkToPrevious !== undefined || off === true || picture !== undefined
       if (typeof text !== 'string' && !(text === undefined && textOptional))
         return fail(summaryOf(), 'text must be a string')
       if (typeof text === 'string' && text.length > 2000) {
@@ -734,6 +749,13 @@ export function executeSyncTool(
         section: section as number | undefined,
         linkToPrevious,
         off,
+        // only the four fields: anything else a model sends must not reach the saved part
+        picture: picture && {
+          base64: picture.base64,
+          mime: picture.mime,
+          widthPx: picture.widthPx,
+          heightPx: picture.heightPx,
+        },
       })
       if (error) return fail(summaryOf(), error)
       const where = section === undefined ? '' : ` of section ${section}`
