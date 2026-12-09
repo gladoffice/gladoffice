@@ -916,6 +916,10 @@ export default {
   'aiSteps.fieldsList': 'Bidang formulir dibaca',
   'aiSteps.notesList': 'Komentar dibaca',
   'aiSteps.imagesList': 'Gambar dibaca',
+  // English until Dot translates them (TODO.md, PDF dock step summaries)
+  'aiSteps.attachmentAddNamed': 'Attached the file {text}',
+  'aiSteps.attachmentNotSaved': 'Did not save the attached file {text}',
+  'aiSteps.imagesNotSaved': 'Saved no images',
   'aiSteps.bookmarksList': 'Markah dibaca',
   'aiSteps.navigate': 'Pindah ke {pages}',
   'aiSteps.rotate': 'Diputar: {pages}',

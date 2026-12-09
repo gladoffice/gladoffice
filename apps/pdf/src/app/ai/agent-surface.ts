@@ -399,7 +399,7 @@ export function createPdfAgentSurface(options: PdfAgentSurfaceOptions = {}): Pdf
         recordEdit(run.id, sourceGeneration);
       },
     };
-    const summary = pdfToolSummary(call.name, labelled(call.name, call.input));
+    let summary = pdfToolSummary(call.name, labelled(call.name, call.input));
     /** The outcome of one edit through the user's own command. */
     const edit = (applied: boolean, done: string): ToolExecution => {
       if (committed) return { output: done, summary, mutated: true };
@@ -422,6 +422,7 @@ export function createPdfAgentSurface(options: PdfAgentSurfaceOptions = {}): Pdf
         checkOpInput(op.tool, call.input),
         pdfOpContext({ run, guard, pageCount, assertCurrent, ...options }),
       );
+      summary = result.summary ?? summary;
       if (result.applied === undefined) return { output: result.output, summary };
       if (committed && run.selection) {
         // A markup leaves the selected text as it was; the run keeps its capture.

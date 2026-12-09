@@ -59,6 +59,8 @@ export interface PdfOpContext {
 export interface PdfOpResult {
   output: string;
   applied?: boolean;
+  /** The step summary when the input alone would tell it wrong (a cancelled save, a name from the file). */
+  summary?: string;
 }
 export interface PdfOpDefinition {
   tool: AgentToolDef;

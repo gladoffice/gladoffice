@@ -939,6 +939,10 @@ export default {
   'aiSteps.fieldsList': 'Formularfelder gelesen',
   'aiSteps.notesList': 'Kommentare gelesen',
   'aiSteps.imagesList': 'Bilder gelesen',
+  // English until Dot translates them (TODO.md, PDF dock step summaries)
+  'aiSteps.attachmentAddNamed': 'Attached the file {text}',
+  'aiSteps.attachmentNotSaved': 'Did not save the attached file {text}',
+  'aiSteps.imagesNotSaved': 'Saved no images',
   'aiSteps.bookmarksList': 'Lesezeichen gelesen',
   'aiSteps.navigate': 'Zu {pages} gewechselt',
   'aiSteps.rotate': '{pages} gedreht',

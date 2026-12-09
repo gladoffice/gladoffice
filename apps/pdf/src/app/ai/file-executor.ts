@@ -24,6 +24,7 @@ import {
   readSecurity,
 } from './read-lists';
 import { inAppOp } from './shared-op-executor';
+import { pdfToolSummary, pdfUnsavedSummary } from './summaries';
 import { runDocumentOp } from '@/app/document/runDocumentOp';
 import { exportAttachment } from '@/app/document/exportActions';
 import { deleteAttachment, listAttachments } from '@/engine/pdfium/attachments';
@@ -99,14 +100,15 @@ export const PDF_FILE_OPS: readonly PdfOpDefinition[] = [
       const name = (input.name as string | undefined) ?? file.name;
       const description = (input.description as string | undefined) ?? '';
       refuseTakenName(liveDoc(), name);
-      return edited(
-        await runDocumentOp(
-          'attach',
-          (doc) => attachFile(doc, name, file.bytes, description),
-          context.guard,
-        ),
-        `Attached ${JSON.stringify(name)} (${file.bytes.length} bytes).`,
+      const applied = await runDocumentOp(
+        'attach',
+        (doc) => attachFile(doc, name, file.bytes, description),
+        context.guard,
       );
+      return {
+        ...edited(applied, `Attached ${JSON.stringify(name)} (${file.bytes.length} bytes).`),
+        summary: pdfToolSummary('pdf_attachment_add', { name }),
+      };
     },
   },
   {
@@ -133,13 +135,17 @@ export const PDF_FILE_OPS: readonly PdfOpDefinition[] = [
       if (input.what === 'images') {
         const pages = input.pages ? pageIndices(input.pages, context.pageCount) : undefined;
         const saved = await convertActions.extractImages(pages, imageOptions(input));
-        return { output: saved ? 'Saved the images.' : 'No images were saved.' };
+        return saved
+          ? { output: 'Saved the images.' }
+          : { output: 'No images were saved.', summary: pdfUnsavedSummary(input) };
       }
       const doc = liveDoc();
       const index = attachmentIndex(doc, input.name as string);
       const file = listAttachments(doc).find((item) => item.index === index)!;
       const saved = await exportAttachment(doc, file, documentStore.getState().revision);
-      return { output: saved ? `Saved ${JSON.stringify(file.name)}.` : 'The file was not saved.' };
+      return saved
+        ? { output: `Saved ${JSON.stringify(file.name)}.` }
+        : { output: 'The file was not saved.', summary: pdfUnsavedSummary(input) };
     },
   },
   readOp(

@@ -236,9 +236,10 @@ export function planChecks({ changed, workspaces, e2eImports, toolTests = [], ba
     const nested = m[1] ? `tools/${m[1]}/tests/${m[2]}.test.mjs` : null
     if (nested && toolTests.includes(nested)) tools.add(nested)
   }
-  // many files would overflow the command line: Node expands the pattern itself
-  if (tools.size > LIST_MAX) commands.push('node --test "tools/**/*.test.mjs"')
-  else if (tools.size) commands.push(`node --test ${[...tools].sort().join(' ')}`)
+  // in chunks, so many files cannot overflow the command line
+  const toolList = [...tools].sort()
+  for (let i = 0; i < toolList.length; i += LIST_MAX)
+    commands.push(`node --test ${toolList.slice(i, i + LIST_MAX).join(' ')}`)
   if (code.some((f) => CONTRACT_SOURCES.some((source) => f.startsWith(source))))
     commands.push(`node tools/api-diff.mjs --base ${base}`)
   if (changed.some(isCss)) commands.push('bun run check:theme-colors')
@@ -280,7 +281,19 @@ export function planReport({ base, changed, plan }) {
     lines.push(
       `Root files changed (${listed(plan.rootWide)}): run bun run test:all and bun run typecheck:all.`,
     )
-  lines.push('\nChecks:', ...plan.commands.map((c) => `  ${c}`))
+  // the tool-test chunks print as one line, so they never push the checks after them out
+  const isToolRun = (c) => c.startsWith('node --test ')
+  const files = plan.commands.filter(isToolRun).flatMap((c) => c.split(' ').slice(2))
+  const folded =
+    files.length > 3
+      ? `node --test ${files[0]} … ${files.at(-1)} (${files.length} files)`
+      : plan.commands.find(isToolRun)
+  const checks = plan.commands.flatMap((c, i) =>
+    !isToolRun(c) ? [c] : plan.commands.findIndex(isToolRun) === i ? [folded] : [],
+  )
+  lines.push('\nChecks:', ...checks.slice(0, LIST_MAX).map((c) => `  ${c}`))
+  if (checks.length > LIST_MAX)
+    lines.push(`  … and ${checks.length - LIST_MAX} more checks (--json lists them)`)
   if (plan.e2e.length) {
     const run =
       'GLADOFFICE_TEST_URL=http://127.0.0.1:4174 bunx playwright test -c e2e/web/playwright.config.ts --project=chromium --workers=1'
@@ -294,18 +307,19 @@ export function planReport({ base, changed, plan }) {
   return lines.join('\n')
 }
 
-function git(args) {
+function git(args, cwd = ROOT) {
   // a branch far ahead of its base lists tens of thousands of paths, past the 1 MB default
-  return execFileSync('git', args, { cwd: ROOT, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 })
+  return execFileSync('git', args, { cwd, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 })
     .split('\n')
     .filter(Boolean)
 }
 
-function changedFiles(base) {
+/** The paths changed since the merge base with `base`, committed, uncommitted and untracked. */
+export function changedFiles(base, root = ROOT) {
   // from the merge base to the working tree: committed and uncommitted changes in one diff
   let since
   try {
-    ;[since] = git(['merge-base', base, 'HEAD'])
+    ;[since] = git(['merge-base', base, 'HEAD'], root)
   } catch {
     console.error(
       `test:affected: no merge base of ${base} and HEAD: fetch ${base}, or pass --base <ref>`,
@@ -313,8 +327,8 @@ function changedFiles(base) {
     process.exit(2)
   }
   const files = new Set([
-    ...git(['diff', '--name-only', since]),
-    ...git(['ls-files', '--others', '--exclude-standard']),
+    ...git(['diff', '--name-only', since], root),
+    ...git(['ls-files', '--others', '--exclude-standard'], root),
   ])
   return [...files].sort()
 }

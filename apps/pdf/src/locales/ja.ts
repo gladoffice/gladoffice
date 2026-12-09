@@ -916,6 +916,10 @@ export default {
   'aiSteps.fieldsList': 'フォームフィールドを読み取り',
   'aiSteps.notesList': 'コメントを読み取り',
   'aiSteps.imagesList': '画像を読み取り',
+  // English until Dot translates them (TODO.md, PDF dock step summaries)
+  'aiSteps.attachmentAddNamed': 'Attached the file {text}',
+  'aiSteps.attachmentNotSaved': 'Did not save the attached file {text}',
+  'aiSteps.imagesNotSaved': 'Saved no images',
   'aiSteps.bookmarksList': 'しおりを読み取り',
   'aiSteps.navigate': '{pages}に移動',
   'aiSteps.rotate': '{pages}を回転',

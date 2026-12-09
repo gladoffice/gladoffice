@@ -275,7 +275,11 @@ engine.
   code are written as one (refused); a field cut and pasted loses its code (refused); a
   field whose result holds a tracked change, or shares a run with text, is not kept
   (refused); a run holding several comment references loses them; a simple field split by
-  formatting or a revision is written as a complex field.
+  formatting or a revision is written as a complex field. The model holds one revision per
+  field and none per comment reference, so several tracked changes on a HYPERLINK field's
+  parts, or a tracked change on a comment-reference run alone, are saved as one revision:
+  the text is kept, their dates and authors merge (an accepted Alpha limit, owner
+  2026-12-09; found by the round-trip harness in `tdf124472` and `Comment025`).
   Acceptance (`apps/docs/tests/field-comment-roundtrip.test.ts`):
   - `typing into a table cell keeps a formula field`
   - `typing into a table cell keeps an IF field and the field nested in it`

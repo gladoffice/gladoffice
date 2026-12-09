@@ -148,7 +148,10 @@ const SUMMARIES: Record<string, (input: Input) => string> = {
   pdf_pages_replace: (input) => say('replace', { pages: pagesOf(input) }),
   pdf_links_list: (input) => on(input, 'linksList'),
   pdf_attachments_list: () => say('attachmentsList'),
-  pdf_attachment_add: () => say('attachmentAdd'),
+  pdf_attachment_add: (input) =>
+    typeof input.name === 'string'
+      ? say('attachmentAddNamed', { text: quote(input.name) })
+      : say('attachmentAdd'),
   pdf_attachment_remove: (input) => say('attachmentRemove', { text: quote(input.name) }),
   pdf_extract: (input) =>
     input.what === 'images'
@@ -156,6 +159,12 @@ const SUMMARIES: Record<string, (input: Input) => string> = {
       : say('attachmentSave', { text: quote(input.name) }),
   pdf_security_read: () => say('securityRead'),
 };
+
+/** The summary of a pdf_extract that saved nothing: the dialog was cancelled or there was nothing to save. */
+export const pdfUnsavedSummary = (input: Input) =>
+  input.what === 'images'
+    ? on(input, 'imagesNotSaved')
+    : say('attachmentNotSaved', { text: quote(input.name) });
 
 /**
  * A short summary of the call in the interface language, with one-based pages; the tool

@@ -895,6 +895,10 @@ export default {
   'aiSteps.fieldsList': 'تمت قراءة حقول النموذج',
   'aiSteps.notesList': 'تمت قراءة التعليقات',
   'aiSteps.imagesList': 'تمت قراءة الصور',
+  // English until Dot translates them (TODO.md, PDF dock step summaries)
+  'aiSteps.attachmentAddNamed': 'Attached the file {text}',
+  'aiSteps.attachmentNotSaved': 'Did not save the attached file {text}',
+  'aiSteps.imagesNotSaved': 'Saved no images',
   'aiSteps.bookmarksList': 'تمت قراءة الإشارات المرجعية',
   'aiSteps.navigate': 'تم الانتقال إلى {pages}',
   'aiSteps.rotate': 'تم تدوير {pages}',

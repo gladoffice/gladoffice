@@ -1,7 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import test from 'node:test'
 import {
+  changedFiles,
   e2eCoverage,
   planChecks,
   planReport,
@@ -169,12 +174,62 @@ test('a large diff gives short commands and a summarised report', () => {
     ...Array.from({ length: 20_000 }, (_, i) => `apps/music/src/file-${i}.ts`),
     ...toolTests,
   ]
-  const plan = planChecks({ changed, workspaces, e2eImports, toolTests })
+  const plan = planChecks({
+    changed,
+    workspaces,
+    e2eImports,
+    toolTests: [...toolTests, 'tools/tests/slow-and-unchanged.test.mjs'],
+  })
   // one command line stays far below the shell's argument limit
   for (const c of plan.commands) assert.ok(c.length < 2000, c.slice(0, 80))
-  assert.ok(plan.commands.includes('node --test "tools/**/*.test.mjs"'))
+  // the changed tool tests in chunks of 20, never a glob that takes unchanged or untracked ones
+  const runs = plan.commands.filter((c) => c.startsWith('node --test '))
+  assert.equal(runs.length, 20)
+  const ran = runs.flatMap((c) => c.split(' ').slice(2))
+  assert.deepEqual(ran.toSorted(), toolTests.toSorted())
   const report = planReport({ base: 'next', changed, plan })
   assert.ok(report.length < 4000, `report is ${report.length} characters`)
   assert.match(report, /20400 changed file\(s\) against next/)
   assert.doesNotMatch(report, /file-19999/)
+  // the 20 tool-test commands print as one line, and the checks after them stay in view
+  assert.match(report, /^ {2}node --test tools\/tests\/tool-0\.test\.mjs … \S+ \(400 files\)$/m)
+  assert.equal(report.match(/node --test/g).length, 1)
+  assert.match(report, /^ {2}bun run check:english-comments$/m)
+
+  const many = (prefix, n) => Array.from({ length: n }, (_, i) => `${prefix}${i}`)
+  const wide = planReport({
+    base: 'next',
+    changed: many('apps/a', 3),
+    plan: {
+      touched: many('apps/a', 30),
+      affected: [...many('apps/a', 30), ...many('packages/d', 25)],
+      commands: many('bun run check:c', 25),
+      e2e: many('e2e/web/s', 30).map((s) => `${s}.spec.ts`),
+      rootWide: [],
+    },
+  })
+  assert.match(wide, /^Touched: apps\/a0, .* and 10 more$/m)
+  assert.match(wide, /^Dependents: packages\/d0, .* and 5 more$/m)
+  assert.match(wide, /30 spec files: run the whole suite/)
+  assert.doesNotMatch(wide, /s29\.spec/)
+  assert.match(wide, /^ {2}… and 5 more checks \(--json lists them\)$/m)
+})
+
+test("changedFiles reads a diff past git's 1 MB default output", () => {
+  const root = mkdtempSync(join(tmpdir(), 'gladoffice-test-affected-'))
+  try {
+    const git = (...args) =>
+      execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', ...args], { cwd: root })
+    git('init', '-q', '-b', 'next')
+    writeFileSync(join(root, 'seed.txt'), '')
+    git('add', 'seed.txt')
+    git('commit', '-q', '-m', 'seed')
+    const long = 'x'.repeat(80)
+    for (let i = 0; i < 14_000; i++) writeFileSync(join(root, `${long}-${i}.txt`), '')
+    const files = changedFiles('next', root)
+    assert.equal(files.length, 14_000)
+    assert.ok(files.join('\n').length > 1024 * 1024)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
 })
