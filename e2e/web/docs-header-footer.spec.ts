@@ -2,7 +2,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { parseDocx, readSectionSettings } from '@gladoffice/docx-engine'
 import JSZip from 'jszip'
-import { buildDocx } from '../../packages/docx-engine/tests/helpers/build-docx'
+import { TINY_PNG_BASE64, buildDocx } from '../../packages/docx-engine/tests/helpers/build-docx'
 import { dropFile, editor, fallbackFileApis, saveDownload } from './helpers'
 
 async function openDocument(page: Page, withNote = false) {
@@ -199,6 +199,59 @@ test('edits and deletes footnotes through the Svelte note list', async ({ page }
   runs = parsed.blocks.flatMap((block) => block.runs ?? [])
   expect(runs.some((run) => run.noteRef)).toBe(false)
   expect(runs.map((run) => run.text).join('')).toBe('Body remains intact')
+})
+
+test('inserts a picture into the open header, edits its text, undoes and keeps it after a reopen', async ({
+  page,
+}, testInfo) => {
+  const { frame, header } = await openDocument(page)
+  await header.dblclick()
+  const stripEditor = header.locator('.page-hf-editor')
+  await stripEditor.press('End')
+  await frame.locator('.ribbon-tabs').getByRole('tab', { name: 'Insert', exact: true }).click()
+  await frame.locator('[data-command="insert.Picture"]').click()
+  const chooser = page.waitForEvent('filechooser')
+  await frame.locator('[data-command="insert.Picture.upload"]').click()
+  await (
+    await chooser
+  ).setFiles({
+    name: 'logo.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from(TINY_PNG_BASE64, 'base64'),
+  })
+  // inline at the strip's caret, after the header text
+  await expect(stripEditor.locator('img.doc-inline-img')).toHaveCount(1)
+  await stripEditor.press('End')
+  await page.keyboard.type(' Ltd')
+  await expect(stripEditor).toContainText('Original header Ltd')
+  await page.keyboard.press('ControlOrMeta+z')
+  await expect(stripEditor).not.toContainText('Ltd')
+  await expect(stripEditor.locator('img.doc-inline-img')).toHaveCount(1)
+  await frame
+    .locator('.ribbon-tabs')
+    .getByRole('tab', { name: 'Header & Footer', exact: true })
+    .click()
+  await frame
+    .locator('.hf-ribbon-body')
+    .getByRole('button', { name: 'Close Header and Footer', exact: true })
+    .click()
+  // the preview draws it in its line
+  await expect(header.locator('.page-hf-para img')).toHaveCount(1)
+  const saved = await saveDownload(page, testInfo, 'header-picture.docx')
+  const parsed = await parseDocx(saved.bytes)
+  expect(parsed.headerText).toContain('Original header')
+  expect(parsed.headerText).not.toContain('Ltd')
+  const part = Object.values(parsed.hfParts!).find((p) => p.text.includes('Original header'))!
+  expect(part.images?.map((im) => im.dataUrl.slice(0, 15))).toEqual(['data:image/png;'])
+  // reopened, the header still shows it
+  await dropFile(
+    page,
+    'Header picture.docx',
+    saved.bytes,
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  )
+  const reopened = await editor(page, 'docs')
+  await expect(reopened.locator('.page-wrap .page-hf-header img').first()).toBeVisible()
 })
 
 test('inserts Date and Time into the active header and saves without changing the body', async ({

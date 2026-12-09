@@ -835,10 +835,19 @@ export async function mountEditor(
         return agent?.track
       },
       insertLibraryItem(item) {
-        const current = () => (disposed ? undefined : controller?.editor)
+        // an open header or footer strip takes the picture (docs-shared-agent.md, Pictures)
+        const strip = controller?.hfEditorRef.current?.editor
+        const current = () =>
+          disposed
+            ? undefined
+            : strip
+              ? strip.isDestroyed
+                ? undefined
+                : strip
+              : controller?.editor
         const at = current()?.state // the place, taken before anything loads (docs-insert-ui.md)
         const load = import('../web-svelte/library-insert')
-        return load.then((m) => m.insertInto(current, item, at))
+        return load.then((m) => m.insertInto(current, item, at, !!strip))
       },
       // the workspace control's Undo and Redo (agent-rpc.md), without moving focus out of the dock
       undo: () => historyStep('undo'),

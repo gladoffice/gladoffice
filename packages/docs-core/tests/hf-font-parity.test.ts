@@ -182,10 +182,22 @@ it("set_header_footer adds a picture line that text edits keep, and the first-pa
   expect(line.align).toBe('right')
   // at most 48 pt (64 px) high, aspect kept
   expect(line.runs[0]!.image!.newImage).toMatchObject({ widthPx: 128, heightPx: 64 })
-  expect(footer().images).toMatchObject([{ widthPx: 128, heightPx: 64, align: 'right' }])
+  // the line carries it (drawn inline there), not the part's picture list
+  expect(footer().images ?? []).toEqual([])
   setHf(store, { ...req, text: 'Acme Ltd' })
   expect(hfEditText(footer().value!)).toBe('Acme Ltd')
   expect(footer().value!.paras!.at(-1)!.runs[0]!.image).toBeDefined()
+  // a picture put inline in a text line (the strip's Insert › Picture): the line stays text,
+  // and rewriting it keeps the picture at its end
+  const pictureRun = footer().value!.paras!.at(-1)!.runs[0]!
+  const mixed = { text: 'Original', paras: [{ runs: [{ text: 'Original' }, pictureRun] }] }
+  expect(hfEditText(mixed)).toBe('Original')
+  const rewritten = applyHfText(mixed, 'New')
+  expect(rewritten.paras).toHaveLength(1)
+  expect(rewritten.paras![0]!.runs.map((r) => [r.text, !!r.image])).toEqual([
+    ['New', false],
+    ['', true],
+  ])
 
   const parsed = {
     titlePg: true,

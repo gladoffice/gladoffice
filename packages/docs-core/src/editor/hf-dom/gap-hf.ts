@@ -298,6 +298,12 @@ export function makeGapHfEl(opts: {
       if (para.emptyRunSizeHalfPoints) p.style.fontSize = `${para.emptyRunSizeHalfPoints / 2}pt`
     }
     for (const run of para.runs) {
+      // a picture added in this session sits in its line, as Word draws an inline picture;
+      // the file's own pictures stay in the part's list (images) until the strip model holds them
+      if (run.image?.newImage && run.image.dataUrl) {
+        p.append(hfImgNode(run.image))
+        if (!run.text) continue
+      }
       const span = document.createElement('span')
       span.textContent = display(run.text)
       applyRunStyle(span, run)

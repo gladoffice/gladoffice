@@ -214,10 +214,7 @@ export function createDocumentController(options: DocumentControllerOptions) {
     },
   })
 
-  // the agent is made after the events; the picture command reaches its undo step lazily
-  const events = createDocumentEvents(options, st, panels, file, ed, hf, sect, actions, (change) =>
-    agent.withStoreUndo(change),
-  )
+  const events = createDocumentEvents(options, st, panels, file, ed, hf, sect, actions)
   const { hfSectionLabel } = events
 
   const agent = createDocumentStylesAgent(options, st, panels, ed, file, actions, hf)

@@ -20,6 +20,7 @@ import {
 } from '@gladoffice/docs-core/editor/image-actions'
 import type { SvgRasterizer } from '@gladoffice/docs-core/editor/svg-picture'
 import { t } from '@gladoffice/docs-core/i18n/locale'
+import { insertHfPicture } from '@gladoffice/docs-core/editor/hf-editor'
 
 /**
  * The mount's `insertLibraryItem`: into the editor `current` gives (none once the tab is
@@ -30,10 +31,11 @@ export async function insertInto(
   current: () => Editor | undefined,
   item: LibraryInsertItem,
   at: EditorState | undefined,
+  strip = false,
 ): Promise<LibraryApply | false> {
   const editor = current()
   if (!editor || editor.isDestroyed) return false
-  return prepareLibraryItem(editor, item, () => current() === editor, {}, at)
+  return prepareLibraryItem(editor, item, () => current() === editor, { strip }, at)
 }
 
 /**
@@ -63,7 +65,8 @@ export async function prepareLibraryItem(
   editor: Editor,
   item: LibraryInsertItem,
   isCurrent: () => boolean,
-  deps: { rasterize?: SvgRasterizer } = {},
+  /** strip: `editor` is an open header or footer strip (docs-shared-agent.md, Pictures) */
+  deps: { rasterize?: SvgRasterizer; strip?: boolean } = {},
   at: EditorState = editor.state,
 ): Promise<LibraryApply | false> {
   if (item.library !== 'pictures' && item.library !== 'svg-assets') return false
@@ -90,6 +93,9 @@ export async function prepareLibraryItem(
     const { state } = editor
     const pos = state.doc === at.doc ? at.selection.from : state.doc.content.size
     editor.view.dispatch(caretAt(state.tr, pos))
+    // a strip has no picture blocks: the picture goes in at its caret, an SVG as its PNG form
+    if (deps.strip)
+      return insertHfPicture(editor, picture.genImage as Parameters<typeof insertHfPicture>[1])
     placePicture(editor, picture)
     return true
   }

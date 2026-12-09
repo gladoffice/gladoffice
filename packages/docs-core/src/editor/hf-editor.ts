@@ -8,6 +8,7 @@
  * layout-table rows stay display-only.
  */
 import { Editor, Extension, Node } from '@tiptap/core'
+import { closeHistory } from '@tiptap/pm/history'
 import { Plugin, PluginKey } from '@tiptap/pm/state'
 import { Decoration, DecorationSet } from '@tiptap/pm/view'
 import {
@@ -20,7 +21,7 @@ import {
 import { dropActiveSubEditor, notifySubEditorState, setActiveSubEditor } from './active-editor'
 import { inlineToRuns, runsToInline, type PmNode } from './convert'
 import { TextboxParagraph, textboxSubExtensions } from './extensions'
-import { hfKeptPara, hfParasOf } from './hf-text'
+import { hfParasOf, hfPictureSize } from './hf-text'
 import { withHtmlInertAttributes } from './html-inert'
 
 export type HfFieldKind = 'PAGE' | 'NUMPAGES'
@@ -136,9 +137,12 @@ export const hfSubExtensions = withHtmlInertAttributes([
   HfFieldNumbersExtension,
 ])
 
-/** Flow paragraphs and text box paragraphs with a source in the original part. */
+/**
+ * Flow paragraphs and text box paragraphs with a source in the original part. A picture
+ * line set_header_footer added edits here too: its picture is an inline atom.
+ */
 export function hfEditablePara(para: HfParagraph): boolean {
-  return !hfKeptPara(para) && (para.txbxIndex !== undefined || (!para.box && !para.boxAnchored))
+  return !para.cells && (para.txbxIndex !== undefined || (!para.box && !para.boxAnchored))
 }
 
 function fieldSplit(nodes: PmNode[]): PmNode[] {
@@ -260,6 +264,24 @@ export function hfValueFromDoc(
   // come back as the save path's appended page-number paragraph
   const pageNumber = next.some((p) => p.runs.some((r) => r.text.includes(PAGE_MARK)))
   return { ...base, text, paras: next, pageNumber }
+}
+
+/** Insert › Picture in an open strip: inline at the caret, as Word places it (Pictures) */
+export function insertHfPicture(
+  editor: Editor,
+  picture: { base64: string; mime: string; widthPx: number; heightPx: number },
+): boolean {
+  const size = hfPictureSize(picture.widthPx, picture.heightPx)
+  const dataUrl = `data:${picture.mime};base64,${picture.base64}`
+  // its own Undo step, as in Word: neither the typing before nor after it joins it
+  editor.view.dispatch(closeHistory(editor.state.tr))
+  const done = editor
+    .chain()
+    .focus()
+    .insertContent({ type: 'docInlineImage', attrs: { dataUrl, ...size } })
+    .run()
+  editor.view.dispatch(closeHistory(editor.state.tr))
+  return done
 }
 
 export function insertHfField(editor: Editor, kind: HfFieldKind): void {
