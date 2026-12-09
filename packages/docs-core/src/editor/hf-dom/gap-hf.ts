@@ -10,7 +10,7 @@ import {
 } from '@gladoffice/docx-engine'
 import { setDkBackground, setDkBorder } from '../dark-page'
 import { INLINE_RULE_CLASS, inlineRuleDecls } from '../inline-rule'
-import { hfParasOf } from '../hf-text'
+import { hfParasOf, hfPictureLine } from '../hf-text'
 import { mapHfRuns, withHfFieldResults } from '../../layout-fields'
 import { runAsOriginal } from '../revision-view'
 import {
@@ -297,10 +297,11 @@ export function makeGapHfEl(opts: {
       p.textContent = ' '
       if (para.emptyRunSizeHalfPoints) p.style.fontSize = `${para.emptyRunSizeHalfPoints / 2}pt`
     }
+    // a picture line (added here, or a picture-only paragraph of the file) draws its pictures
+    // inline in it, as Word does; other pictures are the part's list (images)
+    const pictureLine = hfPictureLine(para)
     for (const run of para.runs) {
-      // a picture added in this session sits in its line, as Word draws an inline picture;
-      // the file's own pictures stay in the part's list (images) until the strip model holds them
-      if (run.image?.newImage && run.image.dataUrl) {
+      if (run.image?.dataUrl && (run.image.newImage || pictureLine)) {
         p.append(hfImgNode(run.image))
         if (!run.text) continue
       }

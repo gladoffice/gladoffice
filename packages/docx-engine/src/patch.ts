@@ -40,6 +40,7 @@ import {
 import { resolveRelationshipTargetPath } from './parse-package'
 import {
   assertZipWithinLimits,
+  isHfPictureLine,
   resolveMainDocumentPath,
   type DocumentPass,
   type ParseExtras,
@@ -2450,8 +2451,9 @@ function headerFooterPartXml(
     if (open && closeIdx >= 0) {
       const openIdx = originalXml.indexOf(open)
       const children = splitXmlChildren(originalXml.slice(openIdx + open.length, closeIdx))
+      // a picture-only line is in the model (parse.ts, isHfPictureLine): written from it
       const isProtectedPara = (xml: string) =>
-        /<w:drawing[\s>]|<w:pict[\s>]|<w:object[\s>]/.test(xml)
+        /<w:drawing[\s>]|<w:pict[\s>]|<w:object[\s>]/.test(xml) && !isHfPictureLine(xml)
       const isTextPara = (c: { name: string; xml: string }) =>
         c.name === 'w:p' && !isWatermarkChild(c) && !isProtectedPara(c.xml)
       if (children.some((c) => !isTextPara(c))) {

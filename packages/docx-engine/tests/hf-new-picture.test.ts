@@ -54,14 +54,52 @@ it('a new picture in a header gets its own relationship that resolves after a ro
   const parts = Object.values(reparsed.hfParts!)
   const letterhead = parts.find((p) => p.text.includes('Letterhead'))!
   const last = parts.find((p) => p.text.includes('Last'))!
-  // every picture resolves through its part's rels to landed bytes
-  expect(letterhead.images?.map((im) => im.dataUrl.slice(0, 15))).toEqual([
-    'data:image/png;',
-    'data:image/png;',
-  ])
-  expect(last.images).toHaveLength(1)
-  expect(last.images![0]!.dataUrl).toMatch(/^data:image\/png;base64,/)
+  // every picture resolves through its part's rels to landed bytes (picture-only lines are
+  // strip lines, their pictures runs)
+  const pictures = (part: (typeof parts)[number]) => [
+    ...(part.images ?? []).map((im) => im.dataUrl.slice(0, 15)),
+    ...(part.paras ?? []).flatMap((p) =>
+      p.runs.flatMap((r) => (r.image ? [r.image.dataUrl.slice(0, 15)] : [])),
+    ),
+  ]
+  expect(pictures(letterhead)).toEqual(['data:image/png;', 'data:image/png;'])
+  expect(pictures(last)).toEqual(['data:image/png;'])
   const rels = await zip.file('word/_rels/header1.xml.rels')!.async('string')
   expect(rels.match(/<Relationship /g)).toHaveLength(2)
   expect(Object.keys(zip.files).filter((f) => f.startsWith('word/media/image-'))).toHaveLength(1)
+})
+
+it('a logo in a paragraph of its own is a strip line: drawn inline, kept once on a text edit, gone when deleted', async () => {
+  const parsed = await parseDocx(await buildLetterheadSectionsDocx())
+  const part = parsed.hfParts!.rId20!
+  // the logo paragraph is the part's first line, its picture a run with its drawing
+  const logoLine = part.paras![0]!
+  expect(logoLine.runs).toHaveLength(1)
+  expect(logoLine.runs[0]!.image?.dataUrl).toMatch(/^data:image\/png;base64,/)
+  expect(logoLine.runs[0]!.image?.xml).toContain('r:embed="rId1"')
+  expect(part.images ?? []).toEqual([])
+  const sections = readSections(parsed)
+  const save = (paras: HfParagraph[]) =>
+    saveDocx(
+      parsed,
+      parsed.blocks.map((b) => ({ kind: 'original' as const, docxIndex: b.docxIndex! })),
+      {
+        sectionHf: [
+          { lastBlockIndex: sections[0]!.lastBlockIndex, kind: 'header', hf: { text: '', paras } },
+        ],
+      },
+    )
+  const header = async (bytes: Uint8Array) =>
+    (await JSZip.loadAsync(bytes)).file('word/header1.xml')!.async('string')
+  // a text edit writes the logo line back once, where it was
+  const edited = part.paras!.map((p) =>
+    p.runs[0]?.text === 'Letterhead' ? { ...p, runs: [{ text: 'Letterhead Ltd' }] } : p,
+  )
+  const kept = await header(await save(edited))
+  expect(kept.match(/<w:drawing>/g)).toHaveLength(1)
+  expect(kept.indexOf('<w:drawing>')).toBeLessThan(kept.indexOf('Letterhead Ltd'))
+  // deleting the line deletes the picture
+  const gone = await header(await save(edited.slice(1)))
+  expect(gone).not.toContain('<w:drawing>')
+  expect(gone).toContain('Letterhead Ltd')
 })

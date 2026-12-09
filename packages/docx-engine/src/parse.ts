@@ -5828,7 +5828,9 @@ async function hfImages(zip: JSZip, partPath: string, partXml: string): Promise<
   // runs (hfTableRowParagraphs); floating ones still position through this
   // part-level list
   const tbls = hfTblRanges(partXml)
-  const onCellRun = (at: number) => tbls.some(([s, e]) => at > s && at < e)
+  const lines = hfPictureLineRanges(partXml)
+  const onCellRun = (at: number) =>
+    tbls.some(([s, e]) => at > s && at < e) || lines.some(([s, e]) => at > s && at < e)
   // mc:AlternateContent: the Choice is authoritative; its Fallback re-emits the
   // same picture (an anchored logo shape falls back to an inline copy), doubling
   // the drawn image and inflating the strip's reserved height (prod100r4/43).
@@ -6207,6 +6209,64 @@ function hfTblRanges(xml: string): Array<[number, number]> {
   return out
 }
 
+/** [start, end) of every outermost `tag` element (nested ones inside it included) */
+function outerRanges(xml: string, tag: string): Array<[number, number]> {
+  const out: Array<[number, number]> = []
+  const re = new RegExp(`<${tag}[\\s>]|</${tag}>`, 'g')
+  let depth = 0
+  let start = 0
+  for (let m = re.exec(xml); m; m = re.exec(xml)) {
+    if (m[0].startsWith('</')) {
+      if (depth > 0 && --depth === 0) out.push([start, m.index + m[0].length])
+    } else {
+      if (depth === 0) start = m.index
+      depth++
+    }
+  }
+  return out
+}
+
+/** what a picture-only line may hold besides its inline pictures (docs-shared-agent.md, Pictures) */
+const PICTURE_LINE_REST =
+  /<\/?w:(?:p|r|proofErr|bookmarkStart|bookmarkEnd|permStart|permEnd|lastRenderedPageBreak)(?:\s[^>]*)?\/?>/g
+
+/**
+ * A header/footer paragraph that holds only inline DrawingML pictures: no text, tab, field,
+ * revision, shape, anchored or VML picture. The strip model takes it as a line with its
+ * pictures as runs; the save writes it back from the model (patch.ts) and the part's
+ * picture list leaves it out (`hfImages`).
+ */
+export function isHfPictureLine(pXml: string): boolean {
+  const drawings = pXml.match(/<w:drawing[\s>][\s\S]*?<\/w:drawing>/g) ?? []
+  if (drawings.length === 0) return false
+  for (const d of drawings) {
+    if (!/<wp:inline[\s>]/.test(d) || !/<a:blip[\s>]/.test(d) || isHiddenDrawing(d)) return false
+    if (/<(?:wps|wpg|wpc|c|dgm|mc):/.test(d)) return false
+  }
+  const rest = pXml
+    .replace(/<w:drawing[\s>][\s\S]*?<\/w:drawing>/g, '')
+    .replace(/<w:pPr[\s>][\s\S]*?<\/w:pPr>|<w:pPr\/>/g, '')
+    .replace(/<w:rPr[\s>][\s\S]*?<\/w:rPr>|<w:rPr\/>/g, '')
+    .replace(PICTURE_LINE_REST, '')
+  return rest.trim() === ''
+}
+
+/** the part's top-level picture-only paragraphs (not in a table, text box or content control) */
+function hfPictureLineRanges(xml: string): Array<[number, number]> {
+  const inside = [
+    ...hfTblRanges(xml),
+    ...outerRanges(xml, 'w:txbxContent'),
+    ...outerRanges(xml, 'w:sdt'),
+  ]
+  const out: Array<[number, number]> = []
+  for (const m of xml.matchAll(/<w:p[\s>][\s\S]*?<\/w:p>/g)) {
+    const at = m.index!
+    if (inside.some(([s, e]) => at > s && at < e)) continue
+    if (isHfPictureLine(m[0])) out.push([at, at + m[0].length])
+  }
+  return out
+}
+
 /** px from the margin to the text column of the table cell holding offset `at`:
  *  w:tblInd plus the grid columns of the cells before it in its row (the
  *  border sits a cell margin left of the text, which cancels the cell's own
@@ -6255,12 +6315,14 @@ async function hfTableMedia(
   partPath: string,
   partXml: string,
 ): Promise<Map<string, string> | undefined> {
-  if (!partXml.includes('<w:tbl')) return undefined
   if (!partXml.includes('<a:blip') && !partXml.includes('<v:imagedata')) return undefined
+  // tables and picture-only lines: their pictures are runs of the strip model
+  const ranges = [...hfTblRanges(partXml), ...hfPictureLineRanges(partXml)]
+  if (ranges.length === 0) return undefined
   const rels = await parseRels(zip, partPath.replace(/([^/]+)$/, '_rels/$1.rels'))
   const out = new Map<string, string>()
   const mediaCaps = pictureMediaCaps(partXml)
-  for (const [start, end] of hfTblRanges(partXml)) {
+  for (const [start, end] of ranges) {
     const slice = partXml.slice(start, end)
     const refs = [
       ...slice.matchAll(/<a:blip[^>]*r:(?:embed|link)\s*=\s*["']([^"']+)["']/g),
@@ -6786,6 +6848,14 @@ function hfParagraphs(
     }
     if (name !== 'w:p') continue
     const pNode = node
+    if (childrenOf(root).includes(pNode) && isHfPictureLine(serializeXNode(pNode))) {
+      out.push({
+        ...hfStyledParaFormat(pNode, styles, docDefaults),
+        runs: hfPictureLineRuns(pNode, tableMedia),
+      })
+      flushDeferred()
+      continue
+    }
     const runs = extractRuns(pNode, ctx)
     const boxed = hasDeepChild(pNode, TXBX_CONTENT) ? textboxParagraphs(pNode, ctx) : []
     if (runs.length === 0 && (findChild(pNode, 'w:r') || findChild(pNode, 'w:pict'))) {
@@ -6869,6 +6939,39 @@ function hfParagraphs(
   // empty paragraphs stay, even when the whole part is blank: Word lays them
   // out and their height pushes the body when it exceeds the margin
   return out
+}
+
+/** a picture-only line's runs: every drawing kept with its XML (saved back as it was), its
+ *  picture shown when the media resolved */
+function hfPictureLineRuns(pNode: XNode, media?: Map<string, string>): Run[] {
+  const runs: Run[] = []
+  for (const r of findChildren(pNode, 'w:r')) {
+    const rPr = findChild(r, 'w:rPr')
+    for (const drawing of findChildren(r, 'w:drawing')) {
+      const xml = serializeXNode(drawing)
+      const rId = /<a:blip[^>]*r:(?:embed|link)\s*=\s*["']([^"']+)["']/.exec(xml)?.[1]
+      const { imageWidthPx: widthPx, imageHeightPx: heightPx } = drawingPictureSize(xml)
+      const srcRect = /<a:srcRect\s[^>]*\/>/.exec(xml)?.[0]
+      const crop = srcRect && {
+        l: rectFrac(srcRect, 'l'),
+        t: rectFrac(srcRect, 't'),
+        r: rectFrac(srcRect, 'r'),
+        b: rectFrac(srcRect, 'b'),
+      }
+      runs.push({
+        text: '',
+        ...(rPr ? { rawRPr: serializeXNode(rPr) } : {}),
+        image: {
+          dataUrl: (rId && media?.get(rId)) || '',
+          xml,
+          ...(widthPx !== undefined ? { widthPx } : {}),
+          ...(heightPx !== undefined ? { heightPx } : {}),
+          ...(crop && (crop.l || crop.t || crop.r || crop.b) ? { crop } : {}),
+        },
+      })
+    }
+  }
+  return runs
 }
 
 type HfRawCell = {

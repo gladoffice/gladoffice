@@ -56,10 +56,14 @@ export function hfPictureSize(widthPx: number, heightPx: number) {
 }
 
 const isAddedPicture = (r: Run) => !!r.image?.newImage
+const isPicture = (r: Run) => !!r.image && !r.image.rule
 
-/** a layout-table row or an added picture-only line: kept as it is, outside the text lines */
-export const hfKeptPara = (p: HfParagraph): boolean =>
-  !!p.cells || (p.runs.some(isAddedPicture) && p.runs.every((r) => isAddedPicture(r) || !r.text))
+/** a line of pictures only: one added here, or a picture-only paragraph of the file (parse.ts) */
+export const hfPictureLine = (p: HfParagraph): boolean =>
+  p.runs.some(isPicture) && p.runs.every((r) => isPicture(r) || !r.text)
+
+/** a layout-table row or a picture line: kept as it is, outside the text lines */
+export const hfKeptPara = (p: HfParagraph): boolean => !!p.cells || hfPictureLine(p)
 
 /** editable text of the part: one line per text paragraph, field sentinels as tokens */
 export function hfEditText(value: HeaderFooter): string {
