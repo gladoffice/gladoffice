@@ -974,4 +974,6 @@ at the largest that fits` (`library-insert-pixel.test.ts`), `updateElement and
 addElement set and remove pixelated, and design read shows it`
   (`agent/pixel-art-ops.test.ts`), `a pixelated pick goes into the insert payload`
   (`apps/web/tests/library-choose.test.ts`); in a real browser, through the app's own export,
-  `a pixelated picture exports to PNG with crisp pixels` (`packages/cli/tests/pixel-art-export.test.ts`).
+  `a pixelated picture exports to PNG with crisp pixels`, `a pixelated picture exports to PDF
+with crisp pixels`, `a pixelated picture exports to MP4 with crisp pixels`
+  (`packages/cli/tests/pixel-art-export.test.ts`).
