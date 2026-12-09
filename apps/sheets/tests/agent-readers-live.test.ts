@@ -87,7 +87,7 @@ it('read_formats reads explicit live styles and number formats on the requested 
 it('read_formats reads back a double underline and distributed alignment', async () => {
   const f = fixture()
   const format = (range: string, value: Record<string, unknown>) => ({
-    op: 'format_range',
+    op: 'format_range' as const,
     sheetId: 'total',
     range,
     format: value,
