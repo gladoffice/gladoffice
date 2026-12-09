@@ -226,12 +226,19 @@ export function runSetParagraphFormat(op: Op, env: RunEnv): OpResult {
     else patch[k] = op[k] ?? null
   }
   const direction = op.direction as 'ltr' | 'rtl' | undefined
+  const before = env.tr.doc
   const result = applyParagraphPatch(env, op, patch, undefined, direction)
   if (op.outlineLevel === undefined) return result
   // the dialog's Outline level: a body paragraph becomes an outline-only heading (and back)
-  const outline = runSetOutlineLevel({ ...op, level: op.outlineLevel }, env)
-  // both passes walk the same paragraphs: the larger count is the paragraphs changed
-  return { ...result, changed: Math.max(result.changed, outline.changed) }
+  runSetOutlineLevel({ ...op, level: op.outlineLevel }, env)
+  // the passes may change different paragraphs; neither moves one (attrs and node type only)
+  const target = targetOf(op)
+  const scoped = scopedRange(target, env.sel)
+  let changed = 0
+  for (const b of matchTarget(before, target, env.sel))
+    if (b.node.type.name !== 'docProtected')
+      for (const p of paragraphsIn(b, scoped)) if (!env.tr.doc.nodeAt(p.pos)?.eq(p.node)) changed++
+  return { ...result, changed }
 }
 
 /** UI: raw paragraph attrs (any schema attr, e.g. lineRule / tabStops / dropCap); align also lands on images */

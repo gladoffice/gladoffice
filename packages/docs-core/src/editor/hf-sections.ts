@@ -168,6 +168,25 @@ export function sharedPartKeys(
 }
 
 /**
+ * The pending edits after writing `next` to `key`. Sections sharing the part are written once
+ * on save, so the newest edit is the only one kept. An unlinked copy keeps naming the part it
+ * was copied from: a strip rebuilt from its text has no `sourcePart`, and that part still
+ * supplies the pictures and tables the save keeps.
+ */
+export function hfCommitEdits(
+  edits: Record<string, HeaderFooter>,
+  key: string,
+  shared: readonly string[],
+  next: HeaderFooter,
+): Record<string, HeaderFooter> {
+  const sourcePart = next.sourcePart ?? edits[key]?.sourcePart
+  const out = { ...edits }
+  for (const k of shared) delete out[k]
+  out[key] = sourcePart ? { ...next, sourcePart } : next
+  return out
+}
+
+/**
  * Different First Page as the hosts keep it: the last section's flag, the one the save
  * writes (`parsed.titlePg` is the first flag anywhere in the document)
  */

@@ -85,6 +85,45 @@ it("setFont writes the Font dialog's effects, scale, spacing, position and kerni
   editor.destroy()
 })
 
+it('setMatchedFont gives a match over two sizes the Font dialog fields and keeps each size', () => {
+  const editor = new Editor({
+    element: document.createElement('div'),
+    extensions: editorExtensions,
+  })
+  const sized = (text: string, sizeHalfPoints: number) => ({
+    type: 'text',
+    text,
+    marks: [{ type: 'docTextStyle', attrs: { sizeHalfPoints } }],
+  })
+  editor.commands.setContent({
+    type: 'doc',
+    content: [
+      {
+        type: 'docParagraph',
+        attrs: { docxIndex: 0 },
+        content: [sized('Big', 40), sized('small', 20), sized(' rest', 20)],
+      },
+    ],
+  } as never)
+  const outcome = executeOps(editor, [
+    { op: 'setMatchedFont', text: 'Bigsmall', scale: 150, kerning: 8, caps: 'small' },
+  ])
+  expect(outcome.ok, outcome.summary).toBe(true)
+  const runs: Array<[string, Record<string, unknown>]> = []
+  editor.state.doc.firstChild!.forEach((n) =>
+    runs.push([n.text!, n.marks.find((m) => m.type.name === 'docTextStyle')!.attrs]),
+  )
+  expect(runs.map(([text, a]) => [text, a.sizeHalfPoints])).toEqual([
+    ['Big', 40],
+    ['small', 20],
+    [' rest', 20],
+  ])
+  for (const [text, attrs] of runs.slice(0, 2))
+    expect(attrs, text).toMatchObject({ charScalePct: 150, kernHalfPoints: 16, caps: 'small' })
+  expect(runs[2]![1]).toMatchObject({ charScalePct: null, kernHalfPoints: null, caps: null })
+  editor.destroy()
+})
+
 it('set_header_footer writes a later section, links it to the previous one and switches a variant off', () => {
   const section = (lastBlockIndex: number, rId?: string) =>
     ({ lastBlockIndex, headerRefs: rId ? { default: rId } : {}, footerRefs: {} }) as SectionInfo

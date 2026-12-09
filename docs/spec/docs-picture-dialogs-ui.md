@@ -28,7 +28,8 @@ VML-only w:pict) is re-pointed at the new bytes and loses its VML crop too, so a
 crop leaves none of the cut-away pixels in the file. In a paragraph with several pictures,
 the replacement and the resize go to the run of the picture the editor opened (the block's
 `imageRId`), never to a neighbour; when one run holds several pictures, only that picture
-(its drawing with its fallback, or its `w:pict`). A neighbour's fallback that names the same
+(its drawing with its fallback, or its `w:pict`). That run is the paragraph-level run around
+the picture, never a run inside a text box the same run holds. A neighbour's fallback that names the same
 image relationship does not make it the picture opened. Each replacement is one undoable operation.
 
 Cancel, Escape, unmount and stale data invalidate pending loads, preview frames and
@@ -67,6 +68,8 @@ Acceptance tests:
 - `a VML stamp beside a photo is the picture replaced and resized, the photo stays`
 - `of two pictures in one run, only the one opened is replaced`
 - `a VML stamp sharing its image with a neighbour's fallback is the one replaced and resized`
+- `a picture whose run holds a text box with runs of its own is edited in that run`
+- `a resized and replaced VML picture goes through the save plan to the run opened`
 - `Docs removes a picture background and reopens transparent pixels`
 - `Docs picture dialogs cancel without editing and fit a narrow viewport`
 - `Picture launchers remain usable after resetting, saving and cancelling Crop (shell focus)`

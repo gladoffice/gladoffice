@@ -3,6 +3,7 @@
 // (docs/spec/docs-shared-agent.md, Header/footer formatting, Sections).
 import type { HeaderFooter, HfParagraph } from '@gladoffice/docx-engine'
 import {
+  hfCommitEdits,
   hfCommitTarget,
   resolveHf,
   sharedPartKeys,
@@ -119,10 +120,8 @@ export function setHf(store: HfStore, req: HfRequest): string | null {
   let next =
     req.text === undefined ? (current ?? { text: '' }) : applyHfText(current, req.text, req.format)
   if (req.picture) next = withPicture(next, req.picture, req.format?.align)
-  // sections sharing the part are written once on save: the newest edit is the only one kept
-  const edits = { ...state.edits }
-  for (const key of sharedPartKeys(state, target.owner, kind, view)) delete edits[key]
-  store.setEdits({ ...edits, [target.key]: next })
+  const shared = sharedPartKeys(state, target.owner, kind, view)
+  store.setEdits(hfCommitEdits(state.edits, target.key, shared, next))
   return null
 }
 

@@ -133,7 +133,9 @@ repeatHeaderRows?}`, `splitTable {row}` and `setTableCellFormat`'s `textDirectio
   `findText lists matches and writes nothing back`,
   `insertBreak and setDesign write a page break, the page color and the theme`,
   `replacePicture swaps the bytes of a picture and keeps its width`,
-  `cropPicture cuts the picture as the Crop dialog does and keeps its width`.
+  `cropPicture cuts the picture as the Crop dialog does and keeps its width`,
+  `cropPicture cuts a GIF's first frame into a PNG`,
+  `cropPicture cuts a JPEG through the browser and keeps it a JPEG`.
 - Paragraph format (setParagraphFormat, 2026-12-07): the Paragraph dialog and the
   direction buttons. `direction: ltr|rtl` flips each paragraph as Home › Left-to-Right /
   Right-to-Left does (`dirFlipAttrs`, `editor/direction.ts`: a left or right alignment
@@ -144,11 +146,13 @@ repeatHeaderRows?}`, `splitTable {row}` and `setTableCellFormat`'s `textDirectio
   `widowControl` and `suppressLineNumbers` are the Line and Page Breaks checkboxes, `null`
   back to the style's value. `outlineLevel` 1-9 makes a body paragraph an outline-only
   heading at that level, and 0 turns it back into body text (`setOutlineLevel`, as the
-  dialog's Outline level; a heading with a heading style keeps its style's level).
+  dialog's Outline level; a heading with a heading style keeps its style's level). The
+  op's `changed` counts each paragraph either change touched once.
   Acceptance (`packages/docs-core/tests/paragraph-format-op.test.ts`):
   `setParagraphFormat direction flips a paragraph to RTL and back, keeping its logical alignment`,
   `setParagraphFormat sets exact and at-least line spacing, and a multiple clears the rule`,
-  `setParagraphFormat sets the pagination flags and the outline level like the Paragraph dialog`;
+  `setParagraphFormat sets the pagination flags and the outline level like the Paragraph dialog`,
+  `setParagraphFormat counts paragraphs that only one of keepNext and the outline level changed`;
   (`packages/cli/tests/docx-dialog-ops.test.ts`):
   `docs apply writes direction, exact line spacing, pagination flags and outline level`.
 - Find and replace (findReplace, 2026-12-07): the Replace dialog's options. Without
@@ -669,14 +673,21 @@ Acceptance (`packages/docs-core/tests/hf-font-parity.test.ts`):
 `set_header_footer aligns, formats and adds a date field, and reading shows its token`,
 `setFont writes the Font dialog's effects, scale, spacing, position and kerning`,
 `set_header_footer writes a later section, links it to the previous one and switches a variant off`,
-`set_header_footer adds a picture line that text edits keep, and the first-page flag is the last section's`
+`set_header_footer adds a picture line that text edits keep, and the first-page flag is the last section's`,
+`setMatchedFont gives a match over two sizes the Font dialog fields and keeps each size`
 (and in `packages/cli/tests/docx.test.ts`,
 `adds a picture to the footer from a local file`,
 `writes a later section's header, unlinks it and switches odd and even pages off`,
 `unlinking copies the inherited header whole, logo included, and reads the last section's first-page flag`;
 and in `packages/docx-engine/tests/hf-unlink-copy.test.ts`,
 `a section unlinked from a header with a logo gets a copy with the picture's relationship`,
-and in `packages/docx-engine/tests/hf-new-picture.test.ts`,
+`a section unlinked from a header with a picture watermark keeps, drops or replaces it in its copy only`,
+in `apps/docs/tests/hf-sections.test.ts`,
+`a strip edited after an unlink keeps naming the part it was copied from`,
+`a chained unlink copies the part the unsaved copy came from`,
+in `apps/docs/tests/ai-hf-tool.test.ts`,
+`{TIME} through the tool becomes a TIME field and reads back as its token`,
+in `packages/docx-engine/tests/hf-new-picture.test.ts`,
 `a new picture in a header gets its own relationship that resolves after a round trip`
 and `a logo in a paragraph of its own is a strip line: drawn inline, kept once on a text edit, gone when deleted`;
 in `apps/docs/tests/hf-editor.test.ts`,
