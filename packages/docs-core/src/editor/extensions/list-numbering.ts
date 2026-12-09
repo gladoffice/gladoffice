@@ -350,9 +350,13 @@ export const ListNumberingExtension = Extension.create<object, ListNumberingStor
       if (storage.defs.size === 0) return null
       const refs: ListItemRef[] = []
       const nodes: Array<{ pos: number; node: PmNode }> = []
-      const { mode } = revisionDisplayState
+      const { mode, balloons } = revisionDisplayState
       const original = mode === 'original'
-      const hides = original ? 'ins' : mode === 'simple' || mode === 'none' ? 'del' : null
+      const hides = original
+        ? 'ins'
+        : mode === 'simple' || mode === 'none' || balloons
+          ? 'del'
+          : null
       const decos: Decoration[] = []
       doc.descendants((node, pos) => {
         // a table row or cell the view hides takes no number (styles.css, revision display mode)
@@ -542,9 +546,11 @@ export const ListNumberingExtension = Extension.create<object, ListNumberingStor
       mode: string
       decos: DecorationSet | null
     }
+    const viewKey = () =>
+      `${revisionDisplayState.mode}${revisionDisplayState.balloons ? ' balloons' : ''}`
     const fresh = (doc: PmNode): CachedMarkers => ({
       defs: storage.defs,
-      mode: revisionDisplayState.mode,
+      mode: viewKey(),
       decos: compute(doc),
     })
     const key = new PluginKey<CachedMarkers>('listNumbering')
@@ -555,7 +561,7 @@ export const ListNumberingExtension = Extension.create<object, ListNumberingStor
           init: (_config, state) => fresh(state.doc),
           apply(tr, old) {
             // defs is replaced (never mutated) on open/reparse and marker overlay
-            if (old.defs !== storage.defs || old.mode !== revisionDisplayState.mode)
+            if (old.defs !== storage.defs || old.mode !== viewKey())
               return fresh(tr.doc)
             if (!tr.docChanged) return old
             // markers depend on the sequence of list items: a local edit that

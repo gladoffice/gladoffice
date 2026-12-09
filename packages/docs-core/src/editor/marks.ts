@@ -341,10 +341,14 @@ export { revisionDisplayState }
 /** the editors that draw the view: the body, and each text box's and header's own editor */
 const revisionDisplayViews = new Set<EditorView>()
 
-/** Switch the review view and redraw every editor that draws it. */
-export function setRevisionDisplay(mode: RevisionDisplayMode): void {
-  if (revisionDisplayState.mode === mode) return
+/**
+ * Switch the review view and redraw every editor that draws it. `balloons`: All Markup in
+ * Print Layout, which moves deletions into the margin (styles.css, .rev-balloon).
+ */
+export function setRevisionDisplay(mode: RevisionDisplayMode, balloons = false): void {
+  if (revisionDisplayState.mode === mode && revisionDisplayState.balloons === balloons) return
   revisionDisplayState.mode = mode
+  revisionDisplayState.balloons = balloons
   for (const view of revisionDisplayViews)
     view.dispatch(view.state.tr.setMeta('addToHistory', false))
 }

@@ -152,6 +152,27 @@ it('a table row the view hides takes no list number', async () => {
   ])
 })
 
+it('the balloon view hides a deleted row, and the row takes no list number', async () => {
+  const row = (text: string, trPr = '') =>
+    `<w:tr>${trPr}<w:tc><w:tcPr><w:tcW w:w="4000" w:type="dxa"/></w:tcPr>${item(text)}</w:tc></w:tr>`
+  const editor = await open(
+    '<w:tbl><w:tblPr><w:tblW w:w="4000" w:type="dxa"/></w:tblPr><w:tblGrid><w:gridCol w:w="4000"/></w:tblGrid>' +
+      row('One') +
+      row('Gone', `<w:trPr><w:del w:id="5" ${by}/></w:trPr>`) +
+      row('Three') +
+      '</w:tbl>',
+  )
+  expect(markers(editor).map(([, marker]) => marker)).toEqual(['1.', '2.', '3.'])
+  setRevisionDisplay('all', true)
+  expect(markers(editor)).toEqual([
+    ['One', '1.'],
+    ['Gone', null],
+    ['Three', '2.'],
+  ])
+  setRevisionDisplay('all')
+  expect(markers(editor).map(([, marker]) => marker)).toEqual(['1.', '2.', '3.'])
+})
+
 it('Original view restores the previous formatting of a tracked format change in a text box', async () => {
   const run =
     '<w:r><w:rPr><w:b/><w:rPrChange w:id="3" w:author="A"><w:rPr/></w:rPrChange></w:rPr>' +

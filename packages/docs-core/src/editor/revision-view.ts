@@ -10,7 +10,7 @@ import type { RevisionRange } from './revisions'
 export type RevisionDisplayMode = 'simple' | 'all' | 'none' | 'original'
 
 /** the view every editor and static renderer draws (setRevisionDisplay in marks.ts switches it) */
-export const revisionDisplayState = { mode: 'all' as RevisionDisplayMode }
+export const revisionDisplayState = { mode: 'all' as RevisionDisplayMode, balloons: false }
 
 const HIDDEN_AS_ACCEPTED = new Set<RevisionRange['kind']>([
   'del',
