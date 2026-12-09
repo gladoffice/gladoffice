@@ -252,6 +252,25 @@ export function ring(em: number): GlyphPicture {
   }
 }
 
+/** a full stop: a disc `diameter` px across, off the pixel grid, in a 60 px picture */
+export function dot(diameter: number): Rgba {
+  return draw(60, (x, y) => Math.hypot(x - 35.3, y - 25.3) <= diameter / 2, INK)
+}
+
+/** a 30 × 20 px rectangle with corners rounded by `radius` px, in a 60 × 60 px picture */
+export function roundedBox(radius: number): Rgba {
+  const [x0, y0, x1, y1] = [15.3, 20.3, 45.3, 40.3]
+  return draw(
+    60,
+    (x, y) => {
+      const dx = Math.max(x0 + radius - x, 0, x - (x1 - radius))
+      const dy = Math.max(y0 + radius - y, 0, y - (y1 - radius))
+      return x >= x0 && x <= x1 && y >= y0 && y <= y1 && Math.hypot(dx, dy) <= radius
+    },
+    INK,
+  )
+}
+
 export const GLYPH_NAMES = Object.keys(GLYPHS)
 
 /** every outline of the trace as points, each curve sampled finely */
@@ -338,11 +357,15 @@ export function cornerError(
 export function ringError(result: TraceResult, ring: NonNullable<GlyphPicture['ring']>): number {
   const { cx, cy, radii } = ring
   let worst = 0
+  const traced = [false, false]
   for (const [x, y] of outlinePoints(result)) {
     const d = Math.hypot(x - cx, y - cy)
     // the picture's own frame is no part of the ring
     if (d > radii[1] + 3) continue
-    worst = Math.max(worst, Math.min(Math.abs(d - radii[0]), Math.abs(d - radii[1])))
+    const off = radii.map((r) => Math.abs(d - r))
+    worst = Math.max(worst, Math.min(...off))
+    off.forEach((o, i) => (traced[i] ||= o < 1))
   }
-  return worst
+  // a ring that lost a circle is no true ring
+  return traced.every(Boolean) ? worst : Infinity
 }

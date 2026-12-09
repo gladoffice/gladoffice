@@ -1353,8 +1353,12 @@ never name the tracing library or any other tracer.
   outline passes within 1.5 px (and a third of either side) of their crossing, the corner
   moves to the crossing and the curves' handles lie along the sides; a curve that rounds a
   corner within itself becomes the two sides (a dot or a short arc turns as much over too
-  short a distance and stays round; `src/corners.ts`; a rounded rectangle is still fitted
-  from the outline as traced); straight-line snap and collinear merge; perfect circles, ellipses, rectangles and rounded rectangles
+  short a distance and stays round; `src/corners.ts`; an outline under 6 px both
+  ways, a full stop, keeps its curves; a circle, an ellipse and a rounded rectangle are
+  fitted from the outline as traced, except a rectangle whose fitted radius is under
+  3.5 px: that is how the tracer rounds a square corner (a square glyph at an em of 24
+  fits 2.9 px, a true 2 px radius 3.7 px), so its corners go sharp, a true radius under
+  about 1.5 px with them); straight-line snap and collinear merge; perfect circles, ellipses, rectangles and rounded rectangles
   (stacked only; an outline of up to 64 commands that keeps within 1.2 % of its size of the
   shape, gradient fills included unless turned; sides at the median of their points, the
   corner radius by least squares; a long thin outline tries the rectangle first, within a
@@ -1408,6 +1412,8 @@ figures as they were.
 - `a rounded corner between two curves becomes the crossing of their sides`
 - `a curve that rounds a corner on its own becomes the two sides`
 - `a circle, a small dot and an open path keep their curves`
+- `a traced full stop keeps its curves`
+- `a rounded rectangle of a 2 px radius keeps its rounding`
 - `Automatic turns Gradients on for an icon made of colour ramps`
 - `a scan with uneven light traces to black shapes on a transparent background`
 - `Trace image inserts one group per colour as one undo step`

@@ -21,6 +21,8 @@ const STRAIGHT = 0.6
 /** the corner moves at most this far (px), and at most this share of either side's length */
 const REACH = 1.5
 const SHARE = 1 / 3
+/** an outline smaller than this (px) both ways keeps its curves */
+const DOT = 6
 
 const sub = (a: Point, b: Point): Point => ({ x: a.x - b.x, y: a.y - b.y })
 const length = (a: Point) => Math.hypot(a.x, a.y)
@@ -150,6 +152,11 @@ export function sharpenCorners(path: SubPath): SubPath {
   if (length(sub(from, { x: move.x, y: move.y })) > 1e-6)
     segments.push({ from, c1: from, c2: move, to: { x: move.x, y: move.y }, line: true })
   if (segments.length < 2) return path
+  // a dot: the tracer's uneven fit of a few pixels' circle can pass for a rounded corner
+  const xs = segments.map((s) => s.from.x)
+  const ys = segments.map((s) => s.from.y)
+  const small = Math.max(...xs) - Math.min(...xs) < DOT && Math.max(...ys) - Math.min(...ys) < DOT
+  if (small) return path
   // a curve that rounds a corner on its own becomes the two sides
   const split = segments.flatMap((s): Segment[] => {
     const k = cornerWithin(s)
@@ -166,15 +173,16 @@ export function sharpenCorners(path: SubPath): SubPath {
   const sharp = split.map((s) => ({ ...s }))
   corners.forEach((k, i) => {
     if (!k) return
-    const a = sharp[i]!
-    const b = sharp[(i + 1) % sharp.length]!
+    const j = (i + 1) % sharp.length
+    // read from the segments as traced, so the result does not depend on where the outline starts
+    const [a, b] = [split[i]!, split[j]!]
     // the handles keep their lengths and lie along the sides, so the sides stay straight
     const da = unit(sub(k, a.from))
     const db = unit(sub(b.to, k))
-    a.c2 = a.line ? k : along(k, da, -length(sub(a.to, a.c2)))
-    a.to = k
-    b.c1 = b.line ? k : along(k, db, length(sub(b.c1, b.from)))
-    b.from = k
+    sharp[i]!.c2 = a.line ? k : along(k, da, -length(sub(a.to, a.c2)))
+    sharp[i]!.to = k
+    sharp[j]!.c1 = b.line ? k : along(k, db, length(sub(b.c1, b.from)))
+    sharp[j]!.from = k
   })
   const out: SubPath = [{ type: 'M', x: sharp[0]!.from.x, y: sharp[0]!.from.y }]
   for (const s of sharp)

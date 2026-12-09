@@ -84,6 +84,9 @@ export function autoSettings(picture: Rgba): TraceSettings {
 /** the share of a picture its ramps must cover to turn Gradients on */
 const RAMP_SHARE = 0.3
 
+/** a fitted corner radius (px) from which a rounded rectangle is round on purpose */
+const ROUNDED = 3.5
+
 export function tracePicture(
   core: Core,
   picture: Rgba,
@@ -138,16 +141,23 @@ export function tracePicture(
     const gradient = gradients.get(shape.color)
     if (gradient) shape.gradient = gradient
     // logos and text: a photo's or a drawing's turns are no glyph corners
-    const traced = shape.subpaths
-    if (kind === 'flat' && settings.corners !== 'smooth')
-      shape.subpaths = shape.subpaths.map(sharpenCorners)
-    const sharpened = shape.subpaths.some((sub, i) => sub !== traced[i])
-    post(shape, settings, boxes)
-    // a rounded rectangle's fit reads the outline as the tracer drew it
-    if (!shape.shape && sharpened) {
-      const plain = { ...shape, subpaths: traced }
+    const sharp =
+      kind === 'flat' && settings.corners !== 'smooth'
+        ? shape.subpaths.map(sharpenCorners)
+        : shape.subpaths
+    // a circle or a rounded rectangle is fitted from the outline as the tracer drew it,
+    // whose rounding the pass would square; but a fitted radius under ROUNDED is the
+    // tracer's own rounding of a square corner (a square traced at an em of 24 fits 2.9 px,
+    // a true 2 px radius 3.7 px), so that corner goes sharp
+    const plain = { ...shape }
+    if (sharp.some((sub, i) => sub !== shape.subpaths[i]) && settings.layers === 'stacked')
       post(plain, settings, boxes)
-      if (plain.shape) Object.assign(shape, plain)
+    const fitted = plain.shape
+    if (fitted && (fitted.type !== 'rect' || fitted.r === 0 || fitted.r >= ROUNDED))
+      Object.assign(shape, plain)
+    else {
+      shape.subpaths = sharp
+      post(shape, settings, boxes)
     }
     if (settings.draw === 'stroke') shape.strokeWidth = 1
   }

@@ -7,7 +7,7 @@ import { autoSettings, tracePicture } from '../src/pipeline'
 import { rasterize } from '../src/raster'
 import type { SubPath } from '../src/types'
 import { testCore } from './core'
-import { GLYPH_NAMES, cornerError, glyph, ring, ringError } from './glyphs'
+import { GLYPH_NAMES, cornerError, dot, glyph, ring, ringError, roundedBox } from './glyphs'
 
 /** a circle of `n` cubic arcs */
 function circle(cx: number, cy: number, r: number, n: number): SubPath {
@@ -101,6 +101,29 @@ describe('glyph corners through the whole trace', () => {
       expect(round, `em ${em}: rounding`).toBeLessThan(rounding)
       expect(meanError, `em ${em}: MAE`).toBeLessThanOrEqual(error)
     }
+  })
+
+  it('a traced full stop keeps its curves', async () => {
+    const core = await testCore()
+    for (const diameter of [4, 5, 6]) {
+      const picture = dot(diameter)
+      const result = tracePicture(core, picture, autoSettings(picture))
+      const ink = result.shapes.filter((s) => result.palette[s.color]![0] < 100)
+      const curves = ink.flatMap((s) => s.subpaths.flat()).filter((c) => c.type === 'C')
+      expect(ink.length, `${diameter} px`).toBeGreaterThan(0)
+      expect(
+        ink.every((s) => s.shape) || curves.length > 0,
+        `${diameter} px: ${JSON.stringify(ink.map((s) => s.shape ?? s.subpaths))}`,
+      ).toBe(true)
+    }
+  })
+
+  it('a rounded rectangle of a 2 px radius keeps its rounding', async () => {
+    const core = await testCore()
+    const picture = roundedBox(2)
+    const result = tracePicture(core, picture, autoSettings(picture))
+    const rect = result.shapes.find((s) => result.palette[s.color]![0] < 100)?.shape
+    expect(rect?.type === 'rect' ? rect.r : 0).toBeGreaterThan(0.5)
   })
 
   it('a ring traces as true to its circles with the corner pass', async () => {
