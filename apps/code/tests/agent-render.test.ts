@@ -70,8 +70,9 @@ async function open(name: string, text: string) {
 
 describe('Code & Text render', () => {
   it('text render is offered only for a file type with a preview', async () => {
-    expect((await open('main.ts', 'let a = 1\n')).tools).toEqual(['text_read', 'text_apply'])
-    expect((await open('notes.md', '# Hi\n')).tools).toEqual(['text_read', 'text_apply', 'render'])
+    const text = ['text_read', 'text_apply', 'text_diff']
+    expect((await open('main.ts', 'let a = 1\n')).tools).toEqual(text)
+    expect((await open('notes.md', '# Hi\n')).tools).toEqual([...text, 'render'])
   })
 
   it('text render draws the preview frame in view', async () => {

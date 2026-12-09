@@ -460,6 +460,16 @@ export const shortcutTables =
   /\/(?:apps\/(?:code|audio)\/src\/(?:ShortcutsList\.svelte|shortcut-rows\.ts)|packages\/ui\/src\/shortcut-table\.ts)(?:\?|$)/
 
 /**
+ * Code & Text's diff view (docs/spec/editors/code-text.md, Compare): its pane, CodeMirror's merge
+ * view (`@codemirror/merge`) and the unified diff the agent's `text_diff` writes, ONE chunk,
+ * `code-diff`, on first use (kindBuild `onUseAfterOpen`), in no first open. No existing chunk
+ * fits: `shortcut-table` is Audio's too, which would then carry the merge view. Left to Rollup,
+ * the agent's diff was a chunk of its own beside the pane's.
+ */
+export const codeDiff =
+  /\/(?:apps\/code\/src\/(?:DiffView\.svelte|agent\/text-diff\.ts)|node_modules\/@codemirror\/merge\/)/
+
+/**
  * Audio's sound model with what it opens with (docs/spec/audio.md, Budgets): the document
  * model (`audio-core/src/model.ts`), its peaks, its resampler and the range effects, ONE
  * chunk, `peaks`, in Audio's first open. The effects and the resampler are also imported by

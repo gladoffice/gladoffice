@@ -212,6 +212,12 @@ export const shortcutListOnUse: AfterOpenRule = {
   why: 'the Keyboard shortcuts list (its button and, in Audio, `?`), so a first offline use finds it',
 }
 
+/** Code & Text's diff view (editors/code-text.md, Compare): the `code-diff` chunk, on first use */
+export const codeDiffOnUse: AfterOpenRule = {
+  module: /\/apps\/code\/src\/DiffView\.svelte$/,
+  why: 'the diff view of Compare with current and Compare with file on disk, so a first offline use finds it',
+}
+
 /** Audio's lazy parts very likely needed soon (`likelyAfterOpen`; audio.md, Budgets) */
 export const audioLikely: AfterOpenRule[] = [
   {

@@ -24,6 +24,7 @@ import {
   libraryAgentTools,
   pdfOutput,
   shortcutListOnUse,
+  codeDiffOnUse,
   svgLikely,
   svgOnUse,
   websiteOnUse,
@@ -810,7 +811,7 @@ export const kindBuild = {
     mount: 'page',
     firstOpenMs: 1650,
     likelyAfterOpen: [],
-    onUseAfterOpen: [shortcutListOnUse],
+    onUseAfterOpen: [shortcutListOnUse, codeDiffOnUse],
   },
   music: {
     source: '/apps/music/src/index.ts',

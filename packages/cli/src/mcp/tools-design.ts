@@ -228,4 +228,14 @@ export const DESIGN_TOOLS: ToolSpec[] = [
       'force',
     ],
   },
+  {
+    name: 'text_diff',
+    command: 'text',
+    verb: 'diff',
+    readOnly: true,
+    description:
+      'A unified diff from an older text file to a newer one (three lines of context), as text_apply applyDiff takes it.',
+    positionals: [{ key: 'file', description: 'path of the newer text file' }],
+    options: [{ key: 'from', description: 'path of the older text file', required: true }],
+  },
 ]

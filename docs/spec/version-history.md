@@ -102,7 +102,8 @@ history**, the × in the header.
     and its first save asks where. Two tabs side by side in the strip are the comparison for the
     kinds without a compare.
   - **Compare with current**, only where the tab's editor compares that format: Docs (Review ›
-    Compare, a `.docx`, `.docm`, `.dotx` or `.dotm` version) and PDF (Compare, a `.pdf` version).
+    Compare, a `.docx`, `.docm`, `.dotx` or `.dotm` version), PDF (Compare, a `.pdf` version) and
+    Code & Text (its diff view, a version of any name: it lists `*`; editors/code-text.md, Compare).
     The shell hands the version to the editor (`EditorHandle.compareWith`), which opens its own
     compare with it in place of a picked file: Docs' Compare pane, PDF's Compare dialog with the
     version chosen. Editors list the extensions their compare takes in
@@ -193,6 +194,7 @@ File menu and editors:
   Version history (`apps/web/tests/editor-runtime-file-menu.test.ts`)
 - `Docs compares a version the shell hands it without a picker` (`apps/docs/tests/compare-version.test.ts`)
 - `PDF opens Compare with the version the shell hands it` (`apps/pdf/tests/app/compare-version.test.ts`)
+- `Compare shows for any version when the editor lists *` (`apps/web/tests/workspace-versions.test.ts`)
 
 Build (`tools/tests/check-web-build-lazy.test.mjs`):
 

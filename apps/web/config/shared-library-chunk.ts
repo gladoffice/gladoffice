@@ -4,6 +4,7 @@ import {
   audioEffectParts,
   audioModelParts,
   commandSearch,
+  codeDiff,
   cutoutClient,
   dialogShared,
   editorHelpers,
@@ -103,6 +104,8 @@ export function sharedLibraryChunk(id: string): string | undefined {
   if (audioEffectParts.test(path)) return 'effect-run'
   // Code & Text's and Audio's Keyboard shortcuts lists, on first use (config/shared-helpers.ts)
   if (shortcutTables.test(path)) return 'shortcut-table'
+  // Code & Text's diff view with the merge view and the agent's diff (config/shared-helpers.ts)
+  if (codeDiff.test(path)) return 'code-diff'
   // Audio's model, peaks, resampler and range effects: one request in its opening (config/shared-helpers.ts)
   if (audioModelParts.test(path)) return 'peaks'
   // a sound file's tag reader with the one Info writer, one request (config/shared-helpers.ts)
