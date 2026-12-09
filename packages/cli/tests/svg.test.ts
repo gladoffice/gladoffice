@@ -475,8 +475,9 @@ describe('svg command', () => {
     // (shape handles) and addShape with the gallery's ids (Basic shapes) met in build 26:
     // 25,375 together; 27,280 with the parity ops (applyMotion, setSwatch, importLottie,
     // transform's anchor, the Trace image dialog's settings; 2026-12-07); 27,631 with
-    // applyMotion's blending fields (svg-asset-library.md, 10, Blending)
-    expect(total).toBeLessThan(27_700)
+    // applyMotion's blending fields (svg-asset-library.md, 10, Blending); 27,819 with setIk and
+    // IK mix and softness, and the units of the trace, IK mix and motion weight fields
+    expect(total).toBeLessThan(27_900)
     const json = await cli(['guide', 'svg', '--json'], dir)
     expect(json.json().detail.domain).toBe('svg')
     expect(json.json().detail.fingerprint).toMatch(/^[0-9a-f]{12}$/)
