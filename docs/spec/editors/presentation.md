@@ -341,6 +341,14 @@ an untitled document` (`packages/artboard/src/utils/take-template.test.ts`).
     `importPptx gives the main thread back after each slide and reports it`
     (`packages/pptx-artboard/tests/import.test.ts`), `a long PowerPoint import shows the
 slide it is on over the loading screen` (`packages/artboard/src/mount.test.ts`).
+  - Every slide reads its layout and master again (placeholders, text styles, decoration
+    shapes). Within one import, export or `openPptx`, the engine parses each such part once
+    (`withParseMemo`, `packages/pptx-engine/src/parse-memo.ts`, a GladOffice addition) and
+    drops the trees when it ends: the akoka template, whose master carries large custom
+    geometry, imported in 23 s and exported in 51 s at load 28, now 6.5 s and 6.1 s at load
+    31 (2026-12-09).
+    Acceptance: `a deck's layout and master are parsed once, not once per slide` and `the
+memo keeps no tree after the read ends` (`packages/pptx-engine/tests/parse-memo.test.ts`).
   - The shell draws a strip above the editor when the import changed how something
     looks: "Imported from PowerPoint. Some things look a little different." with
     **Details** (the report grouped by kind, with slide numbers; what the editor cannot

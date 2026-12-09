@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * Placeholder geometry inheritance (Phase 2, filling a gap left by Phase 1).
  *
@@ -20,6 +22,7 @@ import type { Transform, TextAlign } from './types'
 import { type EaScript, type Theme, eaScriptOfLang, resolveFontRef } from './theme'
 import { resolveColorNode } from './color'
 import { asXmlNode, decodeNumericCharRefs, xmlArray, type XmlNode } from './xml-utils'
+import { parseShared } from './parse-memo'
 
 const phParser = new XMLParser({
   ignoreAttributes: false,
@@ -187,7 +190,7 @@ export function parsePlaceholderMap(
   const entries: PlaceholderGeom[] = []
   let doc: XmlNode
   try {
-    doc = asXmlNode(phParser.parse(layoutOrMasterXml))
+    doc = asXmlNode(parseShared(phParser, layoutOrMasterXml))
   } catch {
     return { entries }
   }
@@ -428,7 +431,7 @@ export function parseDefaultTextStyle(
 ): TextStyleLevels | undefined {
   let doc: XmlNode
   try {
-    doc = asXmlNode(phParser.parse(presentationXml))
+    doc = asXmlNode(parseShared(phParser, presentationXml))
   } catch {
     return undefined
   }
@@ -444,7 +447,7 @@ export function parseMasterTextStyles(
   const src: LstStyleSource = { mediaRels, foreignPart: true }
   let doc: XmlNode
   try {
-    doc = asXmlNode(phParser.parse(masterXml))
+    doc = asXmlNode(parseShared(phParser, masterXml))
   } catch {
     return {}
   }
