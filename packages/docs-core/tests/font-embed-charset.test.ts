@@ -127,6 +127,16 @@ describe('the charset each family wants', () => {
         ),
       ),
     ).toEqual({ own: '88' })
+    // without a theme part the literal font beside the theme reference draws
+    expect(
+      Object.fromEntries(
+        docxFamilyCharsets(
+          unzipSync(
+            docx(run('w:eastAsia="Literal" w:eastAsiaTheme="minorEastAsia"', '中文', 'zh-TW')),
+          ),
+        ),
+      ),
+    ).toEqual({ literal: '88' })
   })
 })
 

@@ -249,7 +249,11 @@ async function readDocx(zip: JSZip, bytes: Uint8Array): Promise<FileFonts> {
   // Docs' own walk: every slot of every run, so the CLI embeds what a Docs save would
   const { docxFontUses } = await import('@gladoffice/docs-core/font-embed/docx-font-uses')
   return {
-    uses: docxFontUses(unzipSync(bytes), embedded),
+    // the walk reads XML parts only: pictures and fonts stay compressed
+    uses: docxFontUses(
+      unzipSync(bytes, { filter: (file) => /\.(?:xml|rels)$/i.test(file.name) }),
+      embedded,
+    ),
     stored,
     setting: embed
       ? {

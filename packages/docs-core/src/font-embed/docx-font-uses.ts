@@ -111,10 +111,11 @@ function applyProp(
       if (ascii) props.ascii = ascii
       if (hAnsi) props.hAnsi = hAnsi
       if (cs) props.cs = cs
-      // set as a pair, so that a later layer's literal font hides an earlier theme font
+      // set as a pair, so that a later layer's literal font hides an earlier theme font; the
+      // literal beside a theme reference is what draws when the theme names no font
       if (attrs['w:eastAsiaTheme']) {
         props.eastAsiaTheme = attrs['w:eastAsiaTheme']
-        props.eastAsia = undefined
+        props.eastAsia = attrs['w:eastAsia'] || undefined
       } else if (attrs['w:eastAsia']) {
         props.eastAsia = attrs['w:eastAsia']
         props.eastAsiaTheme = undefined
@@ -343,11 +344,9 @@ function scanPart(
           ...run.props,
         }
         if (resolved.eastAsiaTheme)
-          resolved.eastAsia = themeFont(
-            theme,
-            resolved.eastAsiaTheme,
-            themeLang ?? resolved.eastAsiaLang,
-          )
+          resolved.eastAsia =
+            themeFont(theme, resolved.eastAsiaTheme, themeLang ?? resolved.eastAsiaLang) ??
+            resolved.eastAsia
         run.resolved = resolved
       }
       uses.add(t.text, run.resolved)
