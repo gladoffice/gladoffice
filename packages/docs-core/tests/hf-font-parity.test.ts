@@ -187,6 +187,17 @@ it("set_header_footer adds a picture line that text edits keep, and the first-pa
   setHf(store, { ...req, text: 'Acme Ltd' })
   expect(hfEditText(footer().value!)).toBe('Acme Ltd')
   expect(footer().value!.paras!.at(-1)!.runs[0]!.image).toBeDefined()
+  // a picture put inline in a text line (the strip's Insert › Picture): the line stays text,
+  // and rewriting it keeps the picture at its end
+  const pictureRun = footer().value!.paras!.at(-1)!.runs[0]!
+  const mixed = { text: 'Original', paras: [{ runs: [{ text: 'Original' }, pictureRun] }] }
+  expect(hfEditText(mixed)).toBe('Original')
+  const rewritten = applyHfText(mixed, 'New')
+  expect(rewritten.paras).toHaveLength(1)
+  expect(rewritten.paras![0]!.runs.map((r) => [r.text, !!r.image])).toEqual([
+    ['New', false],
+    ['', true],
+  ])
 
   const parsed = {
     titlePg: true,

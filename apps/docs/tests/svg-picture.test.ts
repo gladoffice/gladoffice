@@ -297,7 +297,9 @@ it('an open header strip takes a library picture, an SVG as its PNG form', async
     onExit: () => host.remove(),
   })
   const item = { library: 'svg-assets', file: iconFile } as const
-  expect(await insertLibraryItem(strip.editor, item, () => true, { rasterize })).toBe(true)
+  expect(await insertLibraryItem(strip.editor, item, () => true, { rasterize, strip: true })).toBe(
+    true,
+  )
   const run = strip.changed()!.paras![0]!.runs.at(-1)!
   // the icon is 40 x 20: under the strip's 48 pt cap it keeps its size
   expect(run.image?.newImage).toMatchObject({ mime: 'image/png', base64: PNG, heightPx: 20 })

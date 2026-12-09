@@ -31,10 +31,11 @@ export async function insertInto(
   current: () => Editor | undefined,
   item: LibraryInsertItem,
   at: EditorState | undefined,
+  strip = false,
 ): Promise<LibraryApply | false> {
   const editor = current()
   if (!editor || editor.isDestroyed) return false
-  return prepareLibraryItem(editor, item, () => current() === editor, {}, at)
+  return prepareLibraryItem(editor, item, () => current() === editor, { strip }, at)
 }
 
 /**
@@ -64,7 +65,8 @@ export async function prepareLibraryItem(
   editor: Editor,
   item: LibraryInsertItem,
   isCurrent: () => boolean,
-  deps: { rasterize?: SvgRasterizer } = {},
+  /** strip: `editor` is an open header or footer strip (docs-shared-agent.md, Pictures) */
+  deps: { rasterize?: SvgRasterizer; strip?: boolean } = {},
   at: EditorState = editor.state,
 ): Promise<LibraryApply | false> {
   if (item.library !== 'pictures' && item.library !== 'svg-assets') return false
@@ -91,9 +93,8 @@ export async function prepareLibraryItem(
     const { state } = editor
     const pos = state.doc === at.doc ? at.selection.from : state.doc.content.size
     editor.view.dispatch(caretAt(state.tr, pos))
-    // an open header or footer strip has no picture blocks: the picture goes in at its
-    // caret, an SVG as its PNG form (docs-shared-agent.md, Pictures)
-    if (!state.schema.nodes.docProtected)
+    // a strip has no picture blocks: the picture goes in at its caret, an SVG as its PNG form
+    if (deps.strip)
       return insertHfPicture(editor, picture.genImage as Parameters<typeof insertHfPicture>[1])
     placePicture(editor, picture)
     return true

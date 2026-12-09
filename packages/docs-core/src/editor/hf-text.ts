@@ -55,9 +55,11 @@ export function hfPictureSize(widthPx: number, heightPx: number) {
   }
 }
 
-/** a layout-table row or an added picture line: kept as it is, outside the text lines */
+const isAddedPicture = (r: Run) => !!r.image?.newImage
+
+/** a layout-table row or an added picture-only line: kept as it is, outside the text lines */
 export const hfKeptPara = (p: HfParagraph): boolean =>
-  !!p.cells || p.runs.some((r) => r.image?.newImage)
+  !!p.cells || (p.runs.some(isAddedPicture) && p.runs.every((r) => isAddedPicture(r) || !r.text))
 
 /** editable text of the part: one line per text paragraph, field sentinels as tokens */
 export function hfEditText(value: HeaderFooter): string {
@@ -136,12 +138,18 @@ export function applyHfText(
     if (tokenOf(run)) had.set(keywordOf(run)!, run)
   const edited: HfParagraph[] = lines.map((line, i) => {
     const template = templates[Math.min(i, templates.length - 1)]
-    const { instrField: _, ...first } = template.runs[0] ?? { text: '' }
+    const {
+      instrField: _,
+      image: _image,
+      ...first
+    } = template.runs.find((r) => !isAddedPicture(r)) ?? { text: '' }
     const style = { ...first, ...runStyle(format.font) }
+    // a picture put in this line (Insert › Picture in the strip) stays at its end
+    const pictures = i < templates.length ? template.runs.filter(isAddedPicture) : []
     return {
       ...template,
       ...(format.align ? { align: format.align } : {}),
-      runs: line === '' ? [] : lineRuns(line, style, had),
+      runs: [...(line === '' ? [] : lineRuns(line, style, had)), ...pictures],
     }
   })
   const nextParas: HfParagraph[] = []
