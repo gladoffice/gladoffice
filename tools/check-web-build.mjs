@@ -19,6 +19,7 @@ import {
   featureSvgOffErrors,
   middleClickOpeningErrors,
   audioEffectOpeningErrors,
+  audioOfflineErrors,
   packageFolderOpeningErrors,
   platformEntryErrors,
   openingListErrors,
@@ -111,6 +112,7 @@ export {
   packageFolderOpeningErrors,
   platformEntryErrors,
   audioEffectOpeningErrors,
+  audioOfflineErrors,
   svgFontEmbedOpeningErrors,
 } from './check-web-build/graph.mjs'
 export {
@@ -323,6 +325,7 @@ async function main() {
   errors.push(...packageFolderOpeningErrors(preload, report))
   errors.push(...platformEntryErrors(report))
   errors.push(...audioEffectOpeningErrors(preload))
+  errors.push(...audioOfflineErrors(preload, report))
   errors.push(...svgFontEmbedOpeningErrors(preload, report))
   const viteManifest = JSON.parse(readFileSync(resolve(dist, '.vite', 'manifest.json'), 'utf8'))
   errors.push(...docsTextErrors(report, viteManifest))
