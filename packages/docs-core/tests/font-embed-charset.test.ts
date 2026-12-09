@@ -267,7 +267,7 @@ describe('the charset written for the faces', () => {
         expect(['00', '80', '81', '86', '88']).toContain(charset)
         expect(bit).not.toBe(21)
         // text needs every face to declare the written charset, as it is or with the bit set
-        const needed = { '00': 0, '80': 17, '81': 19, '86': 18, '88': 20 }[charset]
+        const needed = { '00': 0, '80': 17, '81': 19, '86': 18, '88': 20 }[charset as Charset]
         if (want) expect(declared & (1 << needed) || bit === needed).toBeTruthy()
         else expect(bit).toBeUndefined()
       }
