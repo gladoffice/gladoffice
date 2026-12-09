@@ -26,7 +26,7 @@ const HOW_TO: Record<string, string[]> = {
     'blur and shadow turn and scale with the layer; svg_read lists an imported file’s filters, clip paths and masks as kept. blend is the CSS mix-blend-mode. Markers are four stroke widths wide, in the stroke colour.',
   ],
   arrange: [
-    'How to: transform sets the base values. A property with keyframes shows its keys, not the base value, so transform refuses it: change its keys with setKeys (or removeTrack first).',
+    'How to: transform sets the base values; a property with keyframes shows its keys instead, so transform refuses it: change its keys with setKeys (or removeTrack first).',
     'align and distribute move layers by their boxes on the artboard; layers inside a selected group move with it.',
   ],
   path: [
@@ -40,7 +40,7 @@ const HOW_TO: Record<string, string[]> = {
   ],
   bones: [
     'How to rig: add a root bone at the hip, then child bones from each pivot to the next (thigh from the hip to the knee, shin from the knee to the ankle); attach each part to its bone (attach), which moves it rigidly about the pivot. Draw order stays the layers’ order.',
-    'How to animate a limb with IK: {"op":"addIk","bone":"shin","id":"legIk","target":"foot"} adds the IK constraint legIk to the shin (its parent, the thigh, joins the chain) and makes the target bone foot at the ankle. The id names the constraint (for removeIk and flipBend); the target is a bone: key its x and y with setKeys {"bone":"foot"}, and the two bones follow. Rotation keys of bones in an IK chain are ignored while it is on (the result warns, listing them). flipBend turns the knee the other way.',
+    'How to animate a limb with IK: {"op":"addIk","bone":"shin","id":"legIk","target":"foot"} adds the IK constraint legIk to the shin (its parent, the thigh, joins the chain) and makes the target bone foot at the ankle. The target is a bone: key its x and y with setKeys {"bone":"foot"}, and the two bones follow. Rotation keys of bones in an IK chain are ignored while it is on (the result warns, listing them). flipBend turns the knee the other way.',
     'Pin a limb, then let go: key ikMix (0–1) or ikBend (1 or -1, held) on the chain’s last bone.',
     'A walk cycle: duration about 1000 ms; key each foot target’s x and y at 0, 250, 500, 750 and 1000 ms (lift the foot by a negative y while it moves forward, the last key equal to the first), the second foot half a cycle later, and the hip’s y down a little at each step.',
   ],
@@ -59,7 +59,7 @@ export function svgGuideHowTo(group: string, shapeNote: string): readonly string
   if (group !== 'shapes') return lines
   return [
     ...lines,
-    `addShape draws a shape of the Design editor’s gallery and keeps it parametric: update its width, height, adjust or shapeId and the outline is drawn again; toPath makes it a plain path. ${shapeNote}. Stars are the star-<n> shapes and the presets prst:star4 to prst:star32; a heart is heart.`,
+    `addShape draws a shape of the Design editor’s gallery and keeps it parametric: update its width, height, adjust or shapeId and the outline is drawn again; toPath makes it a plain path. ${shapeNote}. Stars also as prst:star4 to prst:star32.`,
   ]
 }
 

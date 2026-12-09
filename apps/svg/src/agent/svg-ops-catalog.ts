@@ -508,7 +508,7 @@ export const OPS = {
   // arrange
   transform: {
     group: 'arrange',
-    note: 'Set position (x, y or by dx, dy), rotation and scale of layers; a property with keys is refused: change its keys with setKeys',
+    note: 'Set position (x, y or by dx, dy), rotation and scale of layers',
     fields: {
       ids: refs('layer'),
       x: px(),
@@ -620,7 +620,7 @@ export const OPS = {
   },
   traceImage: {
     group: 'path',
-    note: 'Trace an image layer into vector shapes, as Edit › Trace image does: one group per colour just above it (created), the image hidden unless keepOriginal. The image must be in the drawing before the batch',
+    note: 'Trace an image layer into vector shapes, as Edit › Trace image does: one group per colour just above it, the image hidden unless keepOriginal. The image must be in the drawing before the batch',
     fields: {
       image: ref('image layer'),
       preset: {
@@ -773,7 +773,7 @@ export const OPS = {
   },
   addIk: {
     group: 'bones',
-    note: 'Add IK (id names the constraint) to a bone and its parent (a limb), with a new target bone (target) at its tip: key the target, not the constraint. The chain’s rotation keys are ignored while the IK is on (the result warns)',
+    note: 'Add IK to a bone and its parent (a limb), with a new target bone at its tip: key the target, not the constraint',
     fields: {
       bone: ref('the chain’s last bone'),
       id: newId,
@@ -805,7 +805,7 @@ export const OPS = {
   },
   applyMotion: {
     group: 'bones',
-    note: 'Key a motion of a rigged or pixel asset (svg_read motions: walk, run…) at ms at, as the Motion menu does; the duration grows to fit; on a rig the other fields blend it with the keys there',
+    note: 'Key a motion of a rigged or pixel asset (svg_read motions: walk, run…), as the Motion menu does; the duration grows to fit; on a rig the other fields blend it with the keys there',
     fields: {
       motion: text('a motion id', { minLength: 1 }),
       at: num('ms, default 0', { minimum: 0 }),
