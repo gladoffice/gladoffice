@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
+import { basename, resolve } from 'node:path'
 import { expect, test, type BrowserContext, type Page } from '@playwright/test'
 import { writeWav } from '../../packages/audio-core/src/wav'
 import { withWavLabels } from '../../packages/audio-core/src/wav-labels'
@@ -360,7 +360,8 @@ test('a compressed MusicXML file opens for the first time offline once the insta
 
 // the lazy parts of the image editor and two viewers (kind-build-rules.ts: imageLikely,
 // imageOnUse, ebookLikely, videoLikely), in their offline lists
-const viewerSamples = resolve(repoRoot, 'e2e/fixtures/conversion-matrix')
+const samples = resolve(repoRoot, 'e2e/fixtures/conversion-matrix')
+const pictures = resolve(repoRoot, 'packages/image-editor/tests/fixtures')
 const pageOf = (page: Page, kind: string) =>
   page.locator(`.editor-panel:not([hidden]) .editor-page[data-editor-kind="${kind}"]`)
 
@@ -378,21 +379,36 @@ test("image: a new picture's start card shows for the first time offline", async
 for (const item of [
   {
     kind: 'image',
-    file: 'viewers/anim.gif',
+    file: `${samples}/viewers/anim.gif`,
     type: 'image/gif',
     ready: '[data-pe-frames]',
     what: 'an animated GIF opens with its frame strip',
   },
+  // the formats Worker's PSD and TIFF readers (kind-build-rules.ts, imageWorkerParts)
+  {
+    kind: 'image',
+    file: `${pictures}/layers.psd`,
+    type: 'image/vnd.adobe.photoshop',
+    ready: '[data-pe-canvas]',
+    what: 'a PSD opens',
+  },
+  {
+    kind: 'image',
+    file: `${pictures}/tiny-lzw.tif`,
+    type: 'image/tiff',
+    ready: '[data-pe-canvas]',
+    what: 'a TIFF opens',
+  },
   {
     kind: 'ebook',
-    file: 'matrix.epub',
+    file: `${samples}/matrix.epub`,
     type: 'application/epub+zip',
     ready: 'foliate-view',
     what: 'an EPUB opens',
   },
   {
     kind: 'video',
-    file: 'viewers/clip.mp4',
+    file: `${samples}/viewers/clip.mp4`,
     type: 'video/mp4',
     ready: 'video',
     what: 'a video opens',
@@ -404,15 +420,11 @@ for (const item of [
     browserName,
   }) => {
     if (!(await prefetchedThenOffline(page, context, browserName, item.kind))) return
-    await dropFile(
-      page,
-      item.file.split('/').pop()!,
-      readFileSync(resolve(viewerSamples, item.file)),
-      item.type,
-    )
+    await dropFile(page, basename(item.file), readFileSync(item.file), item.type)
     await expect(pageOf(page, item.kind).locator(item.ready).first()).toBeAttached({
       timeout: 30_000,
     })
+    await expect(page.getByRole('heading', { name: /^Could not open/ })).toHaveCount(0)
     await expect(page.locator('#notices [role="alert"]')).toHaveCount(0)
   })
 }

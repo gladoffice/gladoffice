@@ -41,8 +41,8 @@ export interface KindBuild {
   /**
    * What an open editor loads on first use, never at its opening, and very likely soon: the
    * idle preload fetches it first for the editors of open tabs, on an unmetered connection
-   * only (docs/spec/shell.md, Idle preload of the main editors). Same form as above; only for
-   * a kind with `likelyAfterOpen`. Written to `editor-preload.json` → `onUse`.
+   * only (docs/spec/shell.md, Idle preload of the main editors). Same form as above. Written to
+   * `editor-preload.json` → `onUse`.
    */
   onUseAfterOpen?: AfterOpenRule[]
   /**
@@ -171,17 +171,25 @@ export const imageOnUse: AfterOpenRule[] = [
   {
     module:
       /\/packages\/image-editor\/src\/(?:formats\/(?:sniff|run)|animation\/(?:decode|frames|apng|webp-anim|encode|strip\.svelte))\.ts$|\/packages\/image-editor\/src\/animation\/FrameStrip\.svelte$/,
-    why: 'an animated picture: the format sniffer, the formats Worker that reads and writes a GIF (`formats/run`, which names it), the frame decoders, the frame strip and the animation encoder',
+    why: 'an animated picture: the format sniffer, the formats Worker that reads and writes a GIF, a PSD and a TIFF (`formats/run`, which names it), the frame decoders, the frame strip and the animation encoder',
+  },
+  {
+    module:
+      /\/packages\/image-editor\/src\/(?:size\/fit-editor|text\/commit|layers\/psd|formats\/png-info)\.ts$/,
+    why: "a layered picture's fit to the editor's size, its text layers' fonts and a PSD's adjustment layers (codec.ts, layered), and a PNG's text Info, so a PSD or a PNG opens for the first time offline",
   },
   colorField,
 ]
 
-/** the image editor's formats Worker's lazy parts: a GIF's frames in and out (`workerPartsOnUse`) */
+/**
+ * the image editor's formats Worker's lazy parts (`workerPartsOnUse`): a GIF's frames in and
+ * out, a PSD's and a TIFF's reader and writer
+ */
 export const imageWorkerParts: AfterOpenRule[] = [
   {
     module:
-      /\/packages\/image-editor\/src\/(?:formats\/(?:gif-frames|gif)|animation\/gif-out|size\/fit-editor)\.ts$/,
-    why: "the formats Worker's GIF reader and writers and the fit of a decoded picture to the editor's size, so a GIF opens and saves offline",
+      /\/packages\/image-editor\/src\/(?:formats\/(?:gif-frames|gif|psd|tiff)|animation\/gif-out|size\/fit-editor)\.ts$/,
+    why: "the formats Worker's GIF, PSD and TIFF readers and writers and the fit of a decoded picture to the editor's size, so these open and save offline",
   },
 ]
 
@@ -204,12 +212,6 @@ export const videoLikely: AfterOpenRule[] = [
     why: 'the player, which every video opens',
   },
 ]
-export const videoOnUse: AfterOpenRule[] = [
-  {
-    module: /\/packages\/viewer-video\/src\/(?:failure|media|reader)\.ts$/,
-    why: 'the notice of a picture or a file this browser cannot play, with the container reader it needs, and the reader view',
-  },
-]
 
 /** the lazy parts that write an exported PDF (`likelyAfterOpen`) */
 export const pdfOutput: AfterOpenRule[] = [
@@ -217,6 +219,79 @@ export const pdfOutput: AfterOpenRule[] = [
   { module: /\/packages\/pdf-text\/src\//, why: 'embeds the fonts of an exported PDF' },
   { module: /\/node_modules\/modern-screenshot\//, why: 'draws pages for PDF and PNG export' },
 ]
+
+/**
+ * A viewer's own lazy parts, its other languages' strings left out, and the shared ones `also`
+ * names (`onUseAfterOpen`; viewers.md, Budgets): what it loads to open a file of one format,
+ * its Save As writers and its reader view, so their first use works offline. A writer of PDF
+ * brings `pdfOutput` and the fonts. The shell imports this file through the registry: Rollup
+ * keeps a call it cannot prove pure, and every opening then carried these rules, so each call
+ * is marked pure.
+ */
+const viewerOnUse = (pkg: string, why: string, also?: RegExp, pdf = false): AfterOpenRule[] => [
+  {
+    module: new RegExp(`/packages/${pkg}/src/(?!locales/)${also ? `|${also.source}` : ''}`),
+    why,
+  },
+  ...(pdf
+    ? [...pdfOutput, { module: /\/packages\/fonts\/src\//, why: "an exported PDF's fonts" }]
+    : []),
+]
+
+export const ebookOnUse = /* @__PURE__ */ viewerOnUse(
+  'ebook',
+  "Save As (EPUB, AZW3, PDF, DOCX) and Edit as document, with the DOCX writer's editor",
+  /\/packages\/markdown-docx\/src\/|\/node_modules\/@tiptap\//,
+  true,
+)
+export const videoOnUse = /* @__PURE__ */ viewerOnUse(
+  'viewer-video',
+  'the notice of a picture or a file this browser cannot play with the container reader it needs, the reader view and Save As (a cut, WebM, MP4, GIF, a frame) with its AAC fallback',
+  /\/packages\/audio-core\/src\/encoders\/aac-fallback/,
+)
+export const archiveOnUse = /* @__PURE__ */ viewerOnUse(
+  'viewer-archive',
+  'the readers of ZIP, 7z, gzip and tar, the reader view and Save As ZIP',
+  /\/node_modules\/fflate\//,
+)
+export const fontOnUse = /* @__PURE__ */ viewerOnUse(
+  'viewer-font',
+  'the WOFF and WOFF2 readers, the WOFF2 writer and the reader view',
+  /\/packages\/fonts\/src\/woff2/,
+)
+export const emailOnUse = /* @__PURE__ */ viewerOnUse(
+  'viewer-email',
+  'the Outlook .msg reader, the HTML body sanitizer and its frame, the reader view and Save As PDF and EML',
+  /\/node_modules\/dompurify\/|\/packages\/ui\/src\/content-frame/,
+  true,
+)
+export const calendarOnUse = /* @__PURE__ */ viewerOnUse(
+  'viewer-calendar',
+  'the reader view and Save As XLSX',
+)
+export const notebookOnUse = /* @__PURE__ */ viewerOnUse(
+  'viewer-notebook',
+  'the page with its Markdown and highlighters, the reader view and Save As PDF and Python',
+  /\/node_modules\/(?:marked|dompurify|@lezer)\/|\/packages\/viewer-email\/src\/sanitize/,
+  true,
+)
+export const modelOnUse = /* @__PURE__ */ viewerOnUse(
+  'viewer-model',
+  'the viewer and the reader view',
+)
+export const pagedOnUse = /* @__PURE__ */ viewerOnUse(
+  'viewer-paged',
+  "the viewer, the DjVu decoder and the XPS reader with its pictures' decoders, the reader view and Save As PDF and PNG",
+  /\/packages\/djvu\/src\/|\/packages\/image-editor\/src\/codec\.ts$/,
+  true,
+)
+export const cadOnUse = /* @__PURE__ */ viewerOnUse(
+  'viewer-cad',
+  'the viewer, the legacy text encodings, the reader view and Save As PNG and PDF',
+  /\/packages\/platform\/src\/text-legacy/,
+  true,
+)
+export const hexOnUse = /* @__PURE__ */ viewerOnUse('viewer-hex', 'the reader view')
 
 /** the SVG editor's lazy parts very likely needed soon (`likelyAfterOpen`; svg-editor.md, Lazy) */
 export const svgLikely: AfterOpenRule[] = [

@@ -1196,10 +1196,15 @@ Word document` (`packages/office-convert/tests/`, skipped without the converter)
 - what a viewer loads after its opening to show a file is in its offline list, so a file
   opens for the first time offline once the viewer was fetched (`likelyAfterOpen` and
   `onUseAfterOpen` in `apps/web/src/kind-build-rules.ts`): the e-book reader with foliate's
-  parsers and paginator and the ZIP checks; the video player, with its notice of a picture
-  the browser cannot show and the container reader it needs. The writers of Save As stay on
-  use (E2E `offline.spec.ts`: `ebook: an EPUB opens for the first time offline`,
-  `video: a video opens for the first time offline`).
+  parsers and paginator and the ZIP checks; the video player (`likelyAfterOpen`). On use, every
+  viewer's offline list also holds its own lazy parts but other languages' strings (a format's
+  reader, the reader view, the Save As writers, the e-book's Edit as document) and the shared
+  ones they load (the PDF writers and fonts, the DOCX writer, the sanitizer, the DjVu decoder,
+  the XPS pictures' decoders), so their first use works offline; no opening grows
+  (`viewerOnUse`; E2E `offline.spec.ts`: `ebook: an EPUB opens for the first time offline`,
+  `video: a video opens for the first time offline`; unit `shell-registry.test.ts`:
+  `editor-preload.json keeps a PSD's and a TIFF's readers and the viewers' Save As writers on
+use, not their strings`).
 
 Measured on 2026-11-12 (Chromium build of `next` with the viewers' kind colours and the
 first-open fixes; a test build without the template pictures, which no viewer loads).
