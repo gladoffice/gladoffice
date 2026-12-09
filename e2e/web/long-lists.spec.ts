@@ -235,7 +235,10 @@ test('scrolling templates keeps earlier fonts loaded', async ({ page }) => {
     .getByRole('link', { name: /See all/ })
     .click()
   const gallery = page.locator('#template-gallery')
-  const first = gallery.getByTestId('template-card').first().locator('[data-artboard-page]')
+  // the first live render: a video card shows its poster and a picture card its thumb, and the
+  // occasion boost can put either first (template-semantics.md, Importance and the library's
+  // order)
+  const first = gallery.getByTestId('template-card').locator('[data-artboard-page]').first()
   await expect(first).toBeVisible()
   const earlier = await page.evaluateHandle(async () => {
     await document.fonts.ready
