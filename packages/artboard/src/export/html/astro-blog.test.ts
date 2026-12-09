@@ -207,7 +207,9 @@ describe('the Astro project’s standard pages (website-app.md, Export › Astro
     // from the site's root, as the generated pages are in folders (blog/, tag/<name>/)
     expect(header).toMatch(/<script [^>]*src="\/js\/site\.js"[^>]*is:inline/)
     expect(header).toContain('href="/index.html"')
-    expect(header + footer).not.toMatch(/\s(src|href)="(?![a-z][a-z0-9+.-]*:|\/|#)/)
+    expect(header + footer).not.toMatch(
+      /\s(?:data-)?(?:src|href|poster|model3d-src)="(?![a-z][a-z0-9+.-]*:|\/|#)/,
+    )
     expect(footer).not.toContain('<script')
     expect(footer).toContain('Made with &#123;care&#125;')
     // one main landmark and one skip link on a generated page: the layout's

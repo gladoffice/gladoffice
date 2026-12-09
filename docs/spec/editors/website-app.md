@@ -97,8 +97,8 @@ Part of [editors.md](../editors.md).
     - The favicon (owner request, 2026-12-09): the layout links one icon for every page, the
       generated ones too, so no browser asks for a missing `/favicon.ico`: the website's own
       (Website settings: `/favicon.<ext>`, an SVG one as its data URL), else
-      `public/favicon.svg`, the site title's first letter on the design's most colourful
-      colour (`siteIcon`, `astro.ts`); a page's own icon link gives way to it.
+      `public/favicon.svg`, the site title's first letter on the most colourful of the design's
+      five most used colours (`siteIcon`, `astro.ts`); a page's own icon link gives way to it.
     - `public/`: everything else of the folder at its own path: `assets/` (pictures, media,
       GLB models, fly-through stills), `fonts/` (the embedded WOFF2 fonts, their licences and
       `fonts.css`), `sounds/`, the share picture and favicon, and the scripts in `js/` (the

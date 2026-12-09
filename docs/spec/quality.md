@@ -1903,7 +1903,8 @@ the way any file is read:
 - Website, app, design and deck HTML (single file and folder): text, layer names, links,
   run links, picture addresses, colours, fills and font names holding markup, handlers,
   `javascript:`/`data:text/html` URLs, remote addresses, `url()` and `@import`; an embed
-  snippet runs in an opaque origin; an SVG picture is never a file of the folder; video
+  snippet runs in an opaque origin; an SVG picture is a file of the folder only when inert
+  (`inertSvg`; editors/design.md, HTML export formats); video
   or audio from outside the file refuses the file (`packages/artboard/src/export/html/
 untrusted.test.ts`: `an exported website from someone else’s document carries no script,
 handler, javascript: URL or remote load from its content`).

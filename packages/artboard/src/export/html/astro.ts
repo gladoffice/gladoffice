@@ -82,8 +82,9 @@ function bandComponent(
   for (const el of doc.querySelectorAll('main.gl-main')) el.replaceWith(...el.childNodes)
   // the generated pages are in folders (blog/, tag/<name>/): the band's paths start at the
   // root; a script's src is rooted as text below (a Trusted Types sink)
-  for (const el of doc.querySelectorAll('[src]:not(script), [href], [poster]'))
-    for (const attr of ['src', 'href', 'poster']) {
+  const attrs = ['src', 'href', 'poster', 'data-src', 'data-href', 'data-model3d-src']
+  for (const el of doc.querySelectorAll('body *:not(script)'))
+    for (const attr of attrs) {
       const value = el.getAttribute(attr)
       if (value && !ABSOLUTE.test(value)) el.setAttribute(attr, `/${value}`)
     }
@@ -382,7 +383,7 @@ export function astroProject(
   styles.sort((a, b) => (a === 'tokens.css' ? -1 : b === 'tokens.css' ? 1 : 0))
   // the site's own favicon from the root (an SVG one is never a file: its data URL), else
   // one of its initial; without a link the browser asks for a missing /favicon.ico
-  const own = [...folder.keys()].find((path) => /^favicon\.\w+$/.test(path))
+  const own = [...folder.keys()].find((path) => /^favicon\.(png|jpg|webp|gif|ico)$/.test(path))
   const href = own ? `/${own}` : icon?.startsWith('data:') ? icon : '/favicon.svg'
   if (href === '/favicon.svg')
     out.set('public/favicon.svg', siteIcon(title, String(folder.get('tokens.css') ?? '')))

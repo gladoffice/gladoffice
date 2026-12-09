@@ -77,6 +77,7 @@ describe('extractAssets', () => {
     for (const markup of [
       `<svg ${NS} onload="alert(1)"/>`,
       `<svg ${NS}><script>alert(1)</script></svg>`,
+      `<svg ${NS} xmlns:a.b="http://www.w3.org/2000/svg"><a.b:script>alert(1)</a.b:script></svg>`,
       `<svg ${NS}><foreignObject/></svg>`,
       `<svg ${NS}><a href="#x"><set attributeName="href" to="&#106;avascript:alert(1)"/></a></svg>`,
       `<svg ${NS}><a href="#x"><animate attributeName="href" values="javascript:alert(1)"/></a></svg>`,

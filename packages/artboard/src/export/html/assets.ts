@@ -47,11 +47,14 @@ export function decodeDataUrl(url: string): { mime: string; bytes: Uint8Array } 
  * Whether an SVG runs nothing and reaches nothing even opened by its own address, in the
  * site's origin (docs/spec/editors/design.md, HTML export formats): the fly-through's gate,
  * and none of what slips past a string test (a character reference spelling `javascript:`,
- * `<set>` or `<animate>` rewriting a link, an XSLT stylesheet, HTML elements).
+ * `<set>` or `<animate>` rewriting a link, an XSLT stylesheet, HTML elements, an element
+ * behind any namespace prefix, which may hold a dot).
  */
 const inertSvg = (svg: string): boolean =>
   safeFlyThroughSvg(svg) &&
-  !/&#|<\?xml-stylesheet|<\s*(?:[\w-]+:)?(?:set|animate)\b|\/1999\/xhtml/i.test(svg)
+  !/&#|<\?xml-stylesheet|\/1999\/xhtml|<\s*(?:[^\s<>/:]+:)?(?:script|foreignObject|iframe|object|embed|set|animate)\b/i.test(
+    svg,
+  )
 
 /**
  * Moves every embedded (data URL) picture, video, audio clip and clip poster into its own
