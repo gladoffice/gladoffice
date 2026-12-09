@@ -164,22 +164,27 @@ describe('gladoffice live', () => {
     const file = join(app.env.GLADOFFICE_HOME!, 'Notes.md')
     writeFileSync(file, '# Notes\n')
     const out = join(app.env.GLADOFFICE_HOME!, 'Take.flac')
-    for (const argv of [
+    const invalid = [
       ['live', 'open', file, '--editor=', '--json'],
       ['live', 'export', 't1', 'flac', out, '--options=', '--json'],
-    ]) {
+    ]
+    for (const argv of invalid) {
       const refused = await run(argv, { env: app.env })
       expect(refused.code, argv.join(' ')).not.toBe(0)
       expect(refused.json(), argv.join(' ')).toMatchObject({ code: 'invalid_argument' })
     }
-    expect(app.calls.filter((c) => c.tool !== 'tabs_list')).toEqual([])
+    // refused before connecting
+    expect(app.hellos).toEqual([])
+    expect(app.calls).toEqual([])
     expect(existsSync(out)).toBe(false)
-    // refused before connecting: the same answer with no app running
+    // and the same answer with no app running
     const env = app.env
     await app.close()
     app = undefined
-    const none = await run(['live', 'open', file, '--editor=', '--json'], { env })
-    expect(none.json()).toMatchObject({ code: 'invalid_argument' })
+    for (const argv of invalid)
+      expect((await run(argv, { env })).json(), argv.join(' ')).toMatchObject({
+        code: 'invalid_argument',
+      })
   })
 
   it('runs a tab tool, calls any control tool and reports refusals with the control code', async () => {

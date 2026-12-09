@@ -632,7 +632,9 @@ the same code.
   and its relationships (pictures), so tables, text boxes and logos survive, and later
   text edits merge into that copy (`HeaderFooter.sourcePart`, the saver's
   `copiedPart`). Unlinking a section that inherits from an unsaved copy copies the part that
-  copy came from, even when the copy's section had a part of its own before. The app's strip
+  copy came from, even when the copy's section had a part of its own before. A pending copy
+  no longer shares its section's original part with the sections that still reference it
+  (saving such a copy into a part of its own is open: L239 in TODO.md). The app's strip
   editor and `set_header_footer` commit through one function (`hf-sections.ts`, `hfCommit`).
   Sections whose references name one
   part share it: the newest edit is the one written. `off: true` with `view` `first` or
@@ -691,6 +693,7 @@ in `apps/docs/tests/hf-sections.test.ts`,
 `a strip edited after an unlink keeps naming the part it was copied from`,
 `a chained unlink copies the part the unsaved copy came from`,
 `a chained unlink through a section that had its own part copies the part it was relinked to`,
+`an edit on a section sharing a part keeps another section's pending copy`,
 in `apps/docs/tests/ai-hf-tool.test.ts`,
 `{TIME} through the tool becomes a TIME field and reads back as its token`,
 in `packages/docx-engine/tests/hf-new-picture.test.ts`,

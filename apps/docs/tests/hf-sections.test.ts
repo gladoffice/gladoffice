@@ -275,6 +275,23 @@ describe('Link to Previous', () => {
     })
   })
 
+  it("an edit on a section sharing a part keeps another section's pending copy", () => {
+    // sections 2 and 3 share rH2; section 2 is relinked and unlinked, a copy of rH1
+    const s = threeSections()
+    s.sections[1] = section(20, { default: 'rH2' })
+    s.sections[2] = section(30, { default: 'rH2' })
+    s.parsed!.hfParts!.rH2 = part('shared')
+    const linked = apply(s, withHfLink(s, 1, 'header', 'default', true))
+    const unlinked = apply(linked, withHfLink(linked, 1, 'header', 'default', false))
+    const third = apply(unlinked, withHfEdit(unlinked, 2, 'header', 'default', hf('three')))
+    expect(third.edits['20:header']).toMatchObject({ sourcePart: 'rH1' })
+    expect(third.edits['30:header']).toMatchObject({ text: 'three' })
+    // and an edit of the copy leaves the part it no longer shares alone
+    const second = apply(third, withHfEdit(third, 1, 'header', 'default', hf('two')))
+    expect(second.edits['30:header']).toMatchObject({ text: 'three' })
+    expect(second.edits['20:header']).toMatchObject({ text: 'two', sourcePart: 'rH1' })
+  })
+
   it('a commit whose owner moved backwards under the open editor is refused', () => {
     const s = threeSections()
     const before = resolveHf(s, 2, 'header', 'default').owner

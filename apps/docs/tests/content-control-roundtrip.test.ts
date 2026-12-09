@@ -256,8 +256,9 @@ describe('content controls through edits', () => {
     )
     expect(xml).toMatch(/>Host <[^]*>Field<[^]*>Chunk<[^]*> tail</)
     expect(xml).not.toContain('w:altChunk')
+    // one paragraph: no paragraph end between the host's text and the chunk's tail
     expect(xml).toMatch(
-      /<w:id w:val="11"\/>[^]*>Field<\/w:t>[^]*<\/w:sdt>[^]*<w:id w:val="22"\/>[^]*>Chunk</,
+      /<w:p\b(?:(?!<\/w:p>)[^])*>Host <(?:(?!<\/w:p>)[^])*<w:id w:val="11"\/>(?:(?!<\/w:p>)[^])*>Field<\/w:t>(?:(?!<\/w:p>)[^])*<\/w:sdt>(?:(?!<\/w:p>)[^])*<w:id w:val="22"\/>(?:(?!<\/w:p>)[^])*>Chunk<(?:(?!<\/w:p>)[^])*> tail</,
     )
   })
 })

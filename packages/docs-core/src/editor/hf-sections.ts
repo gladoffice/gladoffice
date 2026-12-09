@@ -160,10 +160,13 @@ function sharedPartKeys(
   kind: HfKind,
   variant: HfView,
 ): string[] {
+  // a pending copy (relinked, then unlinked) is saved into its own part, shared with no one
+  const copy = (sec: SectionInfo | undefined) =>
+    !!sec && state.edits[editKey(sec.lastBlockIndex, kind, variant)]?.sourcePart !== undefined
   const rId = refOf(state.sections[si], kind, variant)
-  if (!rId) return []
+  if (!rId || copy(state.sections[si])) return []
   return state.sections
-    .filter((sec, j) => j !== si && refOf(sec, kind, variant) === rId)
+    .filter((sec, j) => j !== si && !copy(sec) && refOf(sec, kind, variant) === rId)
     .map((sec) => editKey(sec.lastBlockIndex, kind, variant))
 }
 
