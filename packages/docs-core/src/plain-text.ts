@@ -7,6 +7,8 @@ import type { JSONContent } from '@tiptap/core'
 const SEEN = [
   'align',
   'lineSpacing',
+  'lineRule',
+  'lineRawTwips',
   'indentLeft',
   'indentRight',
   'indentFirstLine',

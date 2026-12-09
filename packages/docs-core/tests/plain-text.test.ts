@@ -17,7 +17,12 @@ describe('plain text', () => {
   })
 
   it('plain text warns when only paragraph alignment or a heading style is lost', () => {
-    for (const attrs of [{ align: 'center' }, { styleId: 'Heading1' }, { indentLeft: 20 }])
+    for (const attrs of [
+      { align: 'center' },
+      { styleId: 'Heading1' },
+      { indentLeft: 20 },
+      { lineRule: 'exact', lineRawTwips: 480 },
+    ])
       expect(documentPlainText({ type: 'doc', content: [para('One', attrs)] }).formatted).toBe(true)
   })
 })

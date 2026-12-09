@@ -29,9 +29,10 @@ export async function designCutouts(
     return op === 'removeBackground' && typeof id === 'string' ? [{ index, id }] : []
   })
   if (!wanted.length || !modelDir) return {}
-  const [{ nodeSubject }, { cutOutPixels }] = await Promise.all([
+  const [{ nodeSubject }, { cutOutPixels }, { MAX_SIDE }] = await Promise.all([
     import('@gladoffice/cutout/node'),
     import('@gladoffice/image-editor/agent'),
+    import('@gladoffice/image-editor/doc'),
   ])
   const find = nodeSubject(modelDir)
   const browser = pictureBrowser(ctx.env)
@@ -45,7 +46,7 @@ export async function designCutouts(
         const bytes = dataUrlBytes(el.src)
         // the command line's picture reader has no SVG: the browser draws it, as the app's codec does
         const pixels = el.src.startsWith('data:image/svg+xml')
-          ? await browser.decode(bytes, `${id} (SVG)`, 'image/svg+xml')
+          ? await browser.decode(bytes, `${id} (SVG)`, { maxSide: MAX_SIDE })
           : (await loadPicture(id, browser, ctx, bytes, false)).doc.flatten()
         const transparent = await cutOutPixels(pixels, find)
         cutouts.set(

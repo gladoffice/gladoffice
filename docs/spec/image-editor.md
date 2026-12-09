@@ -3074,7 +3074,8 @@ vertical?, strokeWidth?, strokeColor?, shadow?}` (group `paint`; needs
     `italic` and `underline` are run styles, as `bold`; `vertical`, `strokeWidth`,
     `strokeColor` and `shadow` are the Text options of the whole layer (as `text` takes them;
     the other shadow settings keep their values), so a vertical text reopens vertical in the
-    text box. `text` takes `italic` and `underline` too.
+    text box. `text` takes `italic` and `underline` too (`edit text sets italic, underline,
+vertical, stroke and shadow`, `packages/image-editor/tests/agent-layer-extras.test.ts`).
   - `shapeLayer {shape, x?, y?, width?, height?, from?, to?, fill?, stroke?, strokeWidth?,
 radius?, sides?, points?, lineWidth?}` (group `paint`): a new **shape layer** above the
     active one, as a drag of the shape tools makes (Shape layers: `addShapeLayer`, named

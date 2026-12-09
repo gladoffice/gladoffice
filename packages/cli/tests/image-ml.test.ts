@@ -101,7 +101,7 @@ describe('models on the command line', () => {
     async () => {
       const dir = tempDir()
       const svg =
-        '<svg xmlns="http://www.w3.org/2000/svg" width="96" height="64"><rect width="96" height="64" fill="#ebebeb"/><circle cx="48" cy="32" r="18" fill="#c81e28"/></svg>'
+        '<svg xmlns="http://www.w3.org/2000/svg" width="9600" height="6400" viewBox="0 0 96 64"><rect width="96" height="64" fill="#ebebeb"/><circle cx="48" cy="32" r="18" fill="#c81e28"/></svg>'
       const file = join(dir, 'd.glad')
       expect((await cli(['design', 'create', '--blank', '400x300', '--out', file], dir)).code).toBe(
         0,
@@ -119,8 +119,10 @@ describe('models on the command line', () => {
       )
       const png = join(dir, 'cut.png')
       writeFileSync(png, Buffer.from(pic.src.replace(/^data:image\/png;base64,/, ''), 'base64'))
-      expect(alpha(png, 2, 2)).toBe(0)
-      expect(alpha(png, 48, 32)).toBe(255)
+      // drawn at the editor's largest side (4096 px), as the app draws a large SVG
+      expect(PNG.sync.read(readFileSync(png)).width).toBe(4096)
+      expect(alpha(png, 40, 40)).toBe(0)
+      expect(alpha(png, 2048, 1365)).toBe(255)
     },
     120_000,
   )

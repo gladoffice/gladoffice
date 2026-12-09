@@ -75,6 +75,30 @@ describe('layout ops on a pptx', () => {
     expect(parseMasterPart(opened.archive, path)!.elements).toHaveLength(0)
   })
 
+  it('removeLayout then a target.part edit of that layout is refused, not written back', async () => {
+    const opened = await openPptx(await createBlankPptx())
+    const box =
+      '<p:sp><p:nvSpPr><p:cNvPr id="7" name="Box"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr/></p:sp>'
+    const first = 'ppt/slideLayouts/slideLayout1.xml'
+    const xml = opened.archive.readText(first)!.replace('</p:spTree>', `${box}</p:spTree>`)
+    opened.archive.entries.set(first, new TextEncoder().encode(xml))
+    expect(runTxn(opened, { ops: [{ op: 'addLayout', copy: 0, name: 'Spare' }] }).applied).toBe(
+      true,
+    )
+    const spare = 'ppt/slideLayouts/slideLayout2.xml'
+    const result = runTxn(opened, {
+      isolation: 'best-effort',
+      ops: [
+        { op: 'removeLayout', layout: spare },
+        { op: 'deleteElement', target: { part: spare, el: 'e_7' } },
+      ],
+    })
+    expect(result.failures?.map((f) => f.error)).toEqual([
+      expect.stringMatching(/no master\/layout part/),
+    ])
+    expect(opened.archive.has(spare)).toBe(false)
+  })
+
   it("removeLayout refuses a layout slides are on and a master's last layout", async () => {
     const opened = await openPptx(await createBlankPptx())
     const onSlide = runTxn(opened, { ops: [{ op: 'removeLayout', layout: 0 }] })

@@ -101,7 +101,11 @@ describe('PDF attachments and images headless', () => {
     );
     const doc = await PdfDocument.open(pdf);
     try {
-      expect(await extractImages(doc, undefined, undefined, { max: 1 })).toHaveLength(2);
+      const pages: number[] = [];
+      const capped = await extractImages(doc, undefined, (done) => pages.push(done), { max: 1 });
+      expect(capped).toHaveLength(2);
+      // the third page is never read
+      expect(pages).toEqual([1, 2]);
       expect(await extractImages(doc)).toHaveLength(3);
     } finally {
       doc.dispose();

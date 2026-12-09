@@ -1666,8 +1666,8 @@ edit and, like every op, lands in the batch's one undo step. The ops live in the
     cut-out before the batch runs; the CLI does the same with the model in its own process,
     as `image apply` does (`packages/cli/src/formats/design-cutouts.ts`; parity recount,
     2026-12-09), and says "needs the app" only where the install has no model. An SVG picture is
-    drawn first in the local browser (an image element, 512 px a side it does not give), as the
-    app's codec draws it. A picture an
+    drawn first in the local browser (an image element, 512 px a side it does not give, at most
+    4,096 px a side), as the app's codec draws it. A picture an
     earlier op of the same batch replaced is refused (the cut-out is of the picture before the
     batch). A picture where the
     model finds no background is refused, and so is an image without a picture.

@@ -2055,7 +2055,7 @@ theme, or with mode source its own`). One op per slide; a batch opens each sourc
   `target.part` edit after a layout op reads the part as that op left it. Acceptance
   (`packages/pptx-ops/tests/layout-ops.test.ts`): `addLayout renameLayout and removeLayout
 change the layouts of a pptx`, `renameLayout then a target.part edit of that layout in one batch
-keeps both`, `removeLayout refuses a layout slides are on and a
+keeps both`, `removeLayout then a target.part edit of that layout is refused, not written back`, `removeLayout refuses a layout slides are on and a
 master's last layout`; (`packages/cli/tests/slides-apply-batch.test.ts`): `slides read
 lists layout part paths that target.part takes`.
 - **Design review** (Design review above; owner decisions, 2026-11-09). `design check` and

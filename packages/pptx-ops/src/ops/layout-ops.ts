@@ -24,8 +24,8 @@ function read(ctx: OpContext, path: string): string {
   if (xml == null) throw new GuidedError(`part "${path}" is missing from the package.`)
   return xml
 }
-// a later `target.part` op of the batch parses the part again, from what this wrote: its
-// parse from validation would put the old XML back when the executor flushes it
+// a later `target.part` op of the batch parses the part again, from what this wrote (or finds
+// it gone): its parse from validation would put the old XML back when the executor flushes it
 function write(ctx: OpContext, path: string, xml: string): void {
   ctx.opened.archive.entries.set(path, Buffer.from(xml, 'utf8'))
   ctx.parts.delete(path)
@@ -157,6 +157,7 @@ function removeLayout(op: Op, ctx: OpContext, path: string): void {
     read(ctx, master).replace(new RegExp(`<p:sldLayoutId\\b[^>]*\\br:id="${rel.id}"[^>]*/>`), ''),
   )
   removePartWithOwnedResources(archive, path)
+  ctx.parts.delete(path)
 }
 
 register({
