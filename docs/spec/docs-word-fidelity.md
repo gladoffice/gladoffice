@@ -664,7 +664,8 @@ view` (the visible text in each view)
 and drops the moved-to marker`, `a table row the view hides takes no list number`, `Original
 view restores the previous formatting of a tracked format change in a text box`, `an accepted
 moved-here or inserted list item is numbered in Original view`, `an accepted paragraph-mark
-insertion is saved, and the reopened item is numbered in Original`, `a list item in a table cell
+insertion is saved, and the reopened item is numbered in Original`, `an edited plain paragraph
+keeps its inserted paragraph mark on save`, `a list item in a table cell
 whose mark is inserted has no number in Original view`, `the balloon view hides a deleted row,
 and the row takes no list number`, `Original view draws a text box holding a table in its
 previous formatting`, `Original view draws a nested table in its previous formatting`,
