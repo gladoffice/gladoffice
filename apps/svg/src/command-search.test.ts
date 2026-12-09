@@ -291,6 +291,8 @@ describe('command search', () => {
     const { search, editor } = await mount()
     const commands = await search.commands()
     expectRanksFirst(commands, 'optimized', 'svg.export.optimized-svg')
+    // a video tab is disabled as the tab is: these rectangles have no animation
+    expect(commands.find((command) => command.id === 'svg.export.mp4')?.disabled).toBe(true)
     const tab = await search.reveal('svg.export.optimized-svg')
     expect(tab?.getAttribute('role')).toBe('tab')
     expect(tab?.getAttribute('aria-selected')).toBe('true')

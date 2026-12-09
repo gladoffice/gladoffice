@@ -174,9 +174,10 @@ Export dialog already show, so "word", "markdown" or "folder" finds its type.
   path File › Export…, place `panel`, disabled where the tab is (a video or GIF tab of a drawing
   with no animation), while the dialog is closed. Showing it opens the dialog on that tab
   (`editor.view.exportFormat`, read once as the dialog opens) and pulses the tab; Run is the
-  tab's click. Acceptance: `"optimized" finds the Export dialog's Optimized SVG tab: showing it
-opens the dialog on that tab` (`apps/svg/src/command-search.test.ts`). The artboard's other File rows (Export design or video, Print…, Resize,
-  Website settings…, Bulk create, Save as template) carry `command` ids (`file.export`,
+  tab's click. Acceptance:
+  `"optimized" finds the Export dialog's Optimized SVG tab: showing it opens the dialog on that tab`
+  (`apps/svg/src/command-search.test.ts`). The artboard's other File rows (Export design or
+  video, Print…, Resize, Website settings…, Bulk create, Save as template) carry `command` ids (`file.export`,
   `file.print`, `file.resize`, `file.siteSettings`, `file.bulk`, `file.saveAsTemplate`) and
   are found as every File row is.
 

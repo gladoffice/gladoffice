@@ -17,6 +17,8 @@ import {
   exportCommand,
 } from './components/ExportDialog/formats'
 import { menusIn } from './components/MenuBar/menus'
+// the tab's own rule; the exporters it names load only when used
+import { isAnimated } from './io/dialog-export'
 import { GROUPS } from './components/ShortcutsModal/groups'
 import { getLocaleMap } from './i18n'
 import { en } from './i18n/en'
@@ -29,7 +31,7 @@ import type { Editor } from './store/editor.svelte'
 function exportEntries(editor: Editor, root: Element | null | undefined): SearchCommand[] {
   if (editor.view.exportOpen) return []
   const file = root?.querySelector('.gladoffice-file-menu-trigger')?.textContent?.trim() ?? ''
-  const animated = editor.document.project.tracks.some((track) => track.keyframes.length > 0)
+  const animated = isAnimated(editor.document.project)
   return FORMATS.map((format) => {
     const key = FORMAT_DETAILS[format].labelKey
     const name = editor.t(key)
