@@ -204,7 +204,7 @@ export default {
   acpSaveFailed: 'Nastavení se nepodařilo uložit.',
   acpSaved: 'Uloženo.',
   acpSaveCancelled: 'Ukládání bylo zrušeno. Nic se nezměnilo.',
-  copyPromptProvider: 'Kopírovat pokyn pro vlastní nástroj AI (připojený ke GladOffice přes MCP)',
+  copyPromptProvider: 'Kopírovat pokyn do mého nástroje AI (přes MCP)',
   help_prompt:
     'Odtud se nic neodesílá. Každá akce AI zkopíruje pokyn. Vložte ho do svého nástroje AI připojeného k serveru MCP sady GladOffice. Nástroj pak upraví otevřený dokument. Připojení nastavíte příkazem „npx gladoffice setup“.',
 } satisfies AiPanelStrings

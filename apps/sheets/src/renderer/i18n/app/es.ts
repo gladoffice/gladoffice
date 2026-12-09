@@ -1325,4 +1325,8 @@ export const es = {
   appCsvDelimiterTab: 'Tabulación',
   appCsvReopenAs: 'Volver a abrir como…',
   appCsvReopenAsTitle: 'Volver a abrir este archivo CSV con otro delimitador',
+  appCsvDecimal: 'Separador decimal',
+  appCsvDecimalPoint: 'Punto',
+  appCsvCommaDecimals: 'Los números de este archivo parecen usar la coma como separador decimal.',
+  appCsvOpenCommaDecimals: 'Volver a abrir con coma decimal',
 } satisfies Record<keyof typeof zh, string>

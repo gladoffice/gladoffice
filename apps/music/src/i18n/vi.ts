@@ -23,11 +23,11 @@ export default {
   exportSvg: 'Ảnh bản nhạc (SVG)…',
   exportPng: 'Ảnh bản nhạc (PNG)…',
   exportAccompaniment: 'Bản nhạc xuất ra bao gồm phần đệm',
-  addReference: 'Add reference audio…',
-  replaceReference: 'Replace reference audio…',
-  exportScoreOnly: 'Audio: score only',
-  exportScoreReference: 'Audio: score + reference',
-  exportReferenceOnly: 'Audio: reference only',
+  addReference: 'Thêm âm thanh tham chiếu…',
+  replaceReference: 'Thay âm thanh tham chiếu…',
+  exportScoreOnly: 'Âm thanh: chỉ bản nhạc',
+  exportScoreReference: 'Âm thanh: bản nhạc + phần tham chiếu',
+  exportReferenceOnly: 'Âm thanh: chỉ phần tham chiếu',
   importFailed: 'Không thể nhập “{name}”: {reason}. Hãy thử tệp MusicXML, MIDI hoặc ABC khác.',
   notGladmusic: 'đây không phải là tệp nhạc của GladOffice.',
   newerFile:
@@ -237,9 +237,9 @@ export default {
   countInTwo: 'Đếm vào 2 ô nhịp',
   recordMelody: 'Thu giai điệu',
   recordMelodyTooltip: 'Ngân nga hoặc hát theo máy đếm nhịp để ghi các nốt vào ô nhịp đã chọn',
-  melodyFromFile: 'Melody from audio file…',
+  melodyFromFile: 'Giai điệu từ tệp âm thanh…',
   melodyFromFileTooltip:
-    'Write the melody of a recording (WAV, MP3, M4A, Ogg, FLAC) at the selected bar',
+    'Chép giai điệu của bản thu (WAV, MP3, M4A, Ogg, FLAC) thành nốt nhạc, bắt đầu từ ô nhịp đã chọn',
   bpm: 'BPM',
   // on-screen piano
   pianoKeyboard: 'Bàn phím piano',

@@ -25,11 +25,11 @@ export default {
   exportSvg: 'Partituurafbeelding (SVG)…',
   exportPng: 'Partituurafbeelding (PNG)…',
   exportAccompaniment: 'Partituurexport bevat begeleiding',
-  addReference: 'Add reference audio…',
-  replaceReference: 'Replace reference audio…',
-  exportScoreOnly: 'Audio: score only',
-  exportScoreReference: 'Audio: score + reference',
-  exportReferenceOnly: 'Audio: reference only',
+  addReference: 'Referentieopname toevoegen…',
+  replaceReference: 'Referentieopname vervangen…',
+  exportScoreOnly: 'Audio: alleen partituur',
+  exportScoreReference: 'Audio: partituur + referentie',
+  exportReferenceOnly: 'Audio: alleen referentie',
   importFailed:
     'Kan “{name}” niet importeren: {reason}. Probeer een ander MusicXML-, MIDI- of ABC-bestand.',
   notGladmusic: 'het is geen GladOffice-muziekbestand.',
@@ -245,9 +245,9 @@ export default {
   recordMelody: 'Melodie opnemen',
   recordMelodyTooltip:
     'Neurie of zing een melodie op het ritme van de metronoom om de noten vanaf de geselecteerde maat te noteren',
-  melodyFromFile: 'Melody from audio file…',
+  melodyFromFile: 'Melodie uit audiobestand…',
   melodyFromFileTooltip:
-    'Write the melody of a recording (WAV, MP3, M4A, Ogg, FLAC) at the selected bar',
+    'Noteer de melodie van een opname (WAV, MP3, M4A, Ogg, FLAC) vanaf de geselecteerde maat',
   bpm: 'BPM',
   // on-screen piano
   pianoKeyboard: 'Pianotoetsenbord',

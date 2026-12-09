@@ -33,6 +33,9 @@
           "text": "Calibri, Cambria dan fon Office lain yang dipaparkan oleh GladOffice dengan fon pengganti tidak dibenamkan. Nama fon tersebut kekal dalam fail."
         },
         {
+          "text": "Word dan PowerPoint memuat turun sesetengah fon, seperti Lora, daripada perkhidmatan fon awan Microsoft dan menggunakan salinan itu sebagai ganti fon terbenam. Biasanya kedua-duanya fon yang sama. Tanpa muat turun itu, teks dipaparkan menggunakan fon pengganti."
+        },
+        {
           "text": "**Bahagian setiap fon yang hendak dibenamkan** menawarkan **Seluruh fon**, **Bahagian yang digunakan** dan **Aksara yang digunakan**. Pilihan lalai, Aksara yang digunakan, menghasilkan fail paling kecil."
         },
         {

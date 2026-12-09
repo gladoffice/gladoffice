@@ -23,11 +23,11 @@ export default {
   exportSvg: 'תמונת הפרטיטורה (SVG)…',
   exportPng: 'תמונת הפרטיטורה (PNG)…',
   exportAccompaniment: 'ייצוא הפרטיטורה כולל ליווי',
-  addReference: 'Add reference audio…',
-  replaceReference: 'Replace reference audio…',
-  exportScoreOnly: 'Audio: score only',
-  exportScoreReference: 'Audio: score + reference',
-  exportReferenceOnly: 'Audio: reference only',
+  addReference: 'הוספת הקלטת ייחוס…',
+  replaceReference: 'החלפת הקלטת הייחוס…',
+  exportScoreOnly: 'שמע: פרטיטורה בלבד',
+  exportScoreReference: 'שמע: פרטיטורה + הקלטת ייחוס',
+  exportReferenceOnly: 'שמע: הקלטת ייחוס בלבד',
   importFailed: 'לא ניתן לייבא את “{name}”: {reason}. יש לנסות קובץ MusicXML, MIDI או ABC אחר.',
   notGladmusic: 'זה אינו קובץ מוזיקה של GladOffice.',
   newerFile:
@@ -235,9 +235,8 @@ export default {
   countInTwo: 'ספירה של 2 תיבות',
   recordMelody: 'הקלטת מנגינה',
   recordMelodyTooltip: 'זמזמו או שירו מנגינה בקצב המטרונום כדי לרשום אותה בתיבה שנבחרה',
-  melodyFromFile: 'Melody from audio file…',
-  melodyFromFileTooltip:
-    'Write the melody of a recording (WAV, MP3, M4A, Ogg, FLAC) at the selected bar',
+  melodyFromFile: 'מנגינה מקובץ שמע…',
+  melodyFromFileTooltip: 'רישום המנגינה מתוך הקלטה (WAV, MP3, M4A, Ogg, FLAC) בתיבה שנבחרה',
   bpm: 'BPM',
   // on-screen piano
   pianoKeyboard: 'מקלדת פסנתר',

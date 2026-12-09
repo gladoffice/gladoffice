@@ -33,6 +33,9 @@
           "text": "Calibri, Cambria e gli altri caratteri di Office per cui GladOffice usa un sostituto non vengono incorporati. I loro nomi restano nel file."
         },
         {
+          "text": "Word e PowerPoint scaricano alcuni caratteri, come Lora, dalla raccolta di caratteri cloud di Microsoft e usano quella copia al posto di quella incorporata. Di solito il carattere è lo stesso; se non lo scaricano, ne usano uno sostitutivo."
+        },
+        {
           "text": "**Quanto incorporare di ogni carattere** offre **Carattere intero**, **Sezioni usate** e **Caratteri usati**. Caratteri usati è l’opzione predefinita e produce il file più piccolo."
         },
         {

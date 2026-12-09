@@ -110,7 +110,7 @@
     {
       "h2": "Copier le prompt vers votre propre outil d’IA",
       "paragraphs": [
-        "Certains abonnements à des services d’IA ne permettent pas de les piloter depuis une autre application, mais vous pouvez tout de même y coller vous-même un prompt. Dans **Paramètres de l’IA**, choisissez le fournisseur **Copier le prompt vers mon propre outil d’IA (connecté à GladOffice via MCP)**. GladOffice n’envoie alors aucune requête d’IA et ne démarre aucun agent. Chaque action d’IA, y compris Envoyer dans le panneau IA, copie un prompt à coller dans votre outil. Celui-ci lit et modifie le document ouvert via le serveur MCP de GladOffice."
+        "Certains abonnements à des services d’IA ne permettent pas de les piloter depuis une autre application, mais vous pouvez tout de même y coller vous-même un prompt. Dans **Paramètres de l’IA**, choisissez le fournisseur **Copier le prompt vers mon outil d’IA (via MCP)**. GladOffice n’envoie alors aucune requête d’IA et ne démarre aucun agent. Chaque action d’IA, y compris Envoyer dans le panneau IA, copie un prompt à coller dans votre outil. Celui-ci lit et modifie le document ouvert via le serveur MCP de GladOffice."
       ],
       "list": [
         {

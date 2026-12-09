@@ -1332,4 +1332,9 @@ export const de = {
   appCsvDelimiterTab: 'Tabulator',
   appCsvReopenAs: 'Erneut öffnen als…',
   appCsvReopenAsTitle: 'Diese CSV-Datei mit einem anderen Trennzeichen erneut öffnen',
+  appCsvDecimal: 'Dezimaltrennzeichen',
+  appCsvDecimalPoint: 'Punkt',
+  appCsvCommaDecimals:
+    'Die Zahlen in dieser Datei scheinen Kommas als Dezimaltrennzeichen zu verwenden.',
+  appCsvOpenCommaDecimals: 'Mit Dezimalkomma erneut öffnen',
 } satisfies Record<keyof typeof zh, string>

@@ -33,6 +33,9 @@
           "text": "Czcionki Calibri, Cambria i inne czcionki Office, do których wyświetlania GladOffice używa zamienników, nie są osadzane. Ich nazwy pozostają w pliku."
         },
         {
+          "text": "Word i PowerPoint pobierają niektóre czcionki, na przykład Lora, z usługi czcionek w chmurze firmy Microsoft i używają pobranej kopii zamiast osadzonej. Zwykle jest to ta sama czcionka. Jeśli jej nie pobiorą, używają zamiennika."
+        },
+        {
           "text": "Opcja **Zakres osadzania czcionek** pozwala wybrać **Cała czcionka**, **Użyte podzbiory** lub **Użyte znaki**. Domyślna opcja Użyte znaki daje najmniejszy plik."
         },
         {

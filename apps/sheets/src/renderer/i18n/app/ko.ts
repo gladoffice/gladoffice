@@ -1303,4 +1303,8 @@ export const ko = {
   appCsvDelimiterTab: '탭',
   appCsvReopenAs: '다른 방식으로 다시 열기…',
   appCsvReopenAsTitle: '다른 구분 기호로 이 CSV 파일 다시 열기',
+  appCsvDecimal: '소수 구분 기호',
+  appCsvDecimalPoint: '마침표',
+  appCsvCommaDecimals: '이 파일의 숫자는 쉼표를 소수점으로 사용하는 것 같습니다.',
+  appCsvOpenCommaDecimals: '쉼표를 소수점으로 사용해 다시 열기',
 } satisfies Record<keyof typeof zh, string>

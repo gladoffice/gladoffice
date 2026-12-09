@@ -1274,4 +1274,8 @@ export const vi = {
   appCsvDelimiterTab: 'Ký tự tab',
   appCsvReopenAs: 'Mở lại dưới dạng…',
   appCsvReopenAsTitle: 'Mở lại tệp CSV này với dấu phân cách khác',
+  appCsvDecimal: 'Dấu thập phân',
+  appCsvDecimalPoint: 'Dấu chấm',
+  appCsvCommaDecimals: 'Các số trong tệp này có vẻ dùng dấu phẩy làm dấu thập phân.',
+  appCsvOpenCommaDecimals: 'Mở lại: dấu phẩy làm dấu thập phân',
 } satisfies Record<keyof typeof zh, string>

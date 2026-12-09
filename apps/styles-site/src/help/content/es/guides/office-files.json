@@ -33,6 +33,9 @@
           "text": "Calibri, Cambria y las demás fuentes de Office que GladOffice muestra con una fuente sustituta no se incrustan. Sus nombres se conservan en el archivo."
         },
         {
+          "text": "Word y PowerPoint descargan algunas fuentes, como Lora, del servicio de fuentes en la nube de Microsoft y usan esa copia en lugar de la fuente incrustada. Suele ser la misma fuente; si no la descargan, usan una fuente de sustitución."
+        },
+        {
           "text": "La opción **Qué parte de cada fuente se incrusta** permite elegir **Fuente completa**, **Subconjuntos usados** o **Caracteres usados**. Caracteres usados es la opción predeterminada y produce el archivo más pequeño."
         },
         {

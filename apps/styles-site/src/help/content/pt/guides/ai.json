@@ -110,7 +110,7 @@
     {
       "h2": "Copiar o prompt para sua própria ferramenta de IA",
       "paragraphs": [
-        "Algumas assinaturas de IA não podem ser usadas por outro aplicativo, mas você pode colar um prompt manualmente. Em **Configurações de IA**, escolha o provedor **Copiar o prompt para minha própria ferramenta de IA (conectada ao GladOffice por MCP)**. Nesse modo, o GladOffice não envia solicitações de IA nem inicia agentes. Cada ação de IA, incluindo Enviar no painel de IA, copia um prompt para você colar na sua ferramenta. A ferramenta lê e edita o documento aberto pelo servidor MCP do GladOffice."
+        "Algumas assinaturas de IA não podem ser usadas por outro aplicativo, mas você pode colar um prompt manualmente. Em **Configurações de IA**, escolha o provedor **Copiar o prompt para minha ferramenta de IA (via MCP)**. Nesse modo, o GladOffice não envia solicitações de IA nem inicia agentes. Cada ação de IA, incluindo Enviar no painel de IA, copia um prompt para você colar na sua ferramenta. A ferramenta lê e edita o documento aberto pelo servidor MCP do GladOffice."
       ],
       "list": [
         {

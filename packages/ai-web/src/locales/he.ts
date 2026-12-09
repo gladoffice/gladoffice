@@ -197,7 +197,7 @@ export default {
   acpSaveFailed: 'לא ניתן היה לשמור את ההגדרה.',
   acpSaved: 'נשמר.',
   acpSaveCancelled: 'השמירה בוטלה. לא בוצעו שינויים.',
-  copyPromptProvider: 'העתקת ההנחיה לשימוש בכלי ה-AI שלי (מחובר ל-GladOffice דרך MCP)',
+  copyPromptProvider: 'העתקת ההנחיה לכלי ה-AI שלי (דרך MCP)',
   help_prompt:
     'מכאן לא נשלח דבר. כל פעולת AI מעתיקה הנחיה. יש להדביק אותה בכלי ה-AI שלך שמחובר לשרת ה-MCP של GladOffice. הכלי יערוך את המסמך הפתוח. להגדרת החיבור יש להריץ את הפקודה “npx gladoffice setup”.',
 } satisfies AiPanelStrings

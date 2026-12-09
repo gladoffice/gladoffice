@@ -24,11 +24,11 @@ export default {
   exportSvg: 'Imej skor (SVG)…',
   exportPng: 'Imej skor (PNG)…',
   exportAccompaniment: 'Eksport skor termasuk iringan',
-  addReference: 'Add reference audio…',
-  replaceReference: 'Replace reference audio…',
-  exportScoreOnly: 'Audio: score only',
-  exportScoreReference: 'Audio: score + reference',
-  exportReferenceOnly: 'Audio: reference only',
+  addReference: 'Tambah audio rujukan…',
+  replaceReference: 'Gantikan audio rujukan…',
+  exportScoreOnly: 'Audio: skor sahaja',
+  exportScoreReference: 'Audio: skor + rujukan',
+  exportReferenceOnly: 'Audio: rujukan sahaja',
   importFailed:
     'Tidak dapat mengimport “{name}”: {reason}. Cuba fail MusicXML, MIDI atau ABC yang lain.',
   notGladmusic: 'ia bukan fail muzik GladOffice.',
@@ -240,9 +240,9 @@ export default {
   recordMelody: 'Rakam melodi',
   recordMelodyTooltip:
     'Senandungkan atau nyanyikan melodi mengikut rentak metronom untuk menulis not pada bar yang dipilih',
-  melodyFromFile: 'Melody from audio file…',
+  melodyFromFile: 'Melodi daripada fail audio…',
   melodyFromFileTooltip:
-    'Write the melody of a recording (WAV, MP3, M4A, Ogg, FLAC) at the selected bar',
+    'Tulis melodi rakaman (WAV, MP3, M4A, Ogg, FLAC) bermula pada bar yang dipilih',
   bpm: 'BPM',
   // on-screen piano
   pianoKeyboard: 'Papan kekunci piano',

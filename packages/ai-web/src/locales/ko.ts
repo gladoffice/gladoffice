@@ -201,7 +201,7 @@ export default {
   acpSaveFailed: '설정을 저장할 수 없습니다.',
   acpSaved: '저장했습니다.',
   acpSaveCancelled: '저장을 취소했습니다. 변경된 내용이 없습니다.',
-  copyPromptProvider: '내 AI 도구용 프롬프트 복사(MCP를 통해 GladOffice에 연결)',
+  copyPromptProvider: '내 AI 도구에 프롬프트 복사(MCP 경유)',
   help_prompt:
     '여기서는 아무것도 전송하지 않습니다. AI 기능을 실행할 때마다 프롬프트가 복사됩니다. GladOffice의 MCP 서버에 연결해 둔 AI 도구에 프롬프트를 붙여넣으세요. 그러면 해당 도구가 현재 열려 있는 문서를 편집합니다. 연결을 설정하려면 “npx gladoffice setup” 명령을 실행하세요.',
 } satisfies AiPanelStrings

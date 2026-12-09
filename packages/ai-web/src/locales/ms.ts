@@ -204,8 +204,7 @@ export default {
   acpSaveFailed: 'Tetapan tidak dapat disimpan.',
   acpSaved: 'Disimpan.',
   acpSaveCancelled: 'Penyimpanan dibatalkan. Tiada perubahan dibuat.',
-  copyPromptProvider:
-    'Salin prom untuk alat AI saya sendiri (disambungkan ke GladOffice melalui MCP)',
+  copyPromptProvider: 'Salin arahan AI ke alat AI saya (melalui MCP)',
   help_prompt:
     'Tiada apa-apa dihantar dari sini. Setiap tindakan AI menyalin prom. Tampal prom itu ke dalam alat AI anda sendiri yang disambungkan ke pelayan MCP GladOffice. Alat itu akan menyunting dokumen yang terbuka. Sediakan sambungan dengan menjalankan arahan “npx gladoffice setup”.',
 } satisfies AiPanelStrings

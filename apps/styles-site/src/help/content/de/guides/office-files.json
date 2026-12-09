@@ -33,6 +33,9 @@
           "text": "Calibri, Cambria und andere Office-Schriften, die GladOffice durch eine Ersatzschrift darstellt, werden nicht eingebettet. Ihre Namen bleiben in der Datei erhalten."
         },
         {
+          "text": "Word und PowerPoint laden einige Schriftarten, etwa Lora, aus den Cloudschriftarten von Microsoft herunter und verwenden diese Kopie statt der eingebetteten Schriftart. Meist ist es dieselbe Schriftart; ohne den Download zeigen sie eine Ersatzschrift an."
+        },
+        {
           "text": "Unter **Umfang der Einbettung je Schrift** stehen **Ganze Schrift**, **Verwendete Teilmengen** und **Verwendete Zeichen** zur Wahl. Verwendete Zeichen ist die Standardeinstellung und ergibt die kleinste Datei."
         },
         {

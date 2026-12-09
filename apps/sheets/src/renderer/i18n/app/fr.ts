@@ -1348,4 +1348,9 @@ export const fr = {
   appCsvDelimiterTab: 'Tabulation',
   appCsvReopenAs: 'Rouvrir en tant que…',
   appCsvReopenAsTitle: 'Rouvrir ce fichier CSV avec un autre séparateur',
+  appCsvDecimal: 'Séparateur décimal',
+  appCsvDecimalPoint: 'Point',
+  appCsvCommaDecimals:
+    'Dans ce fichier, les nombres semblent utiliser la virgule comme séparateur décimal.',
+  appCsvOpenCommaDecimals: 'Rouvrir avec la virgule décimale',
 } satisfies Record<keyof typeof zh, string>

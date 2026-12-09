@@ -199,8 +199,7 @@ export default {
   acpSaveFailed: 'تعذّر حفظ الإعداد.',
   acpSaved: 'تم الحفظ.',
   acpSaveCancelled: 'أُلغي الحفظ. لم يُجرَ أي تغيير.',
-  copyPromptProvider:
-    'نسخ الطلب لاستخدامه في أداة الذكاء الاصطناعي الخاصة بي (متصلة بـGladOffice عبر MCP)',
+  copyPromptProvider: 'نسخ نص الطلب إلى أداة الذكاء الاصطناعي الخاصة بي (عبر MCP)',
   help_prompt:
     'لا يُرسل أي شيء من هنا. ينسخ كل إجراء للذكاء الاصطناعي طلبًا. الصق الطلب في أداة الذكاء الاصطناعي الخاصة بك المتصلة بخادم MCP الخاص بـGladOffice، وستعدّل الأداة المستند المفتوح. لإعداد الاتصال، شغّل الأمر «npx gladoffice setup».',
 } satisfies AiPanelStrings

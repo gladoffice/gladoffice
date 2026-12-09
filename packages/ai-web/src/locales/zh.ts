@@ -183,7 +183,7 @@ export default {
   acpSaveFailed: '无法保存设置。',
   acpSaved: '已保存。',
   acpSaveCancelled: '已取消保存，未进行任何更改。',
-  copyPromptProvider: '复制提示词，在我自己的AI工具中使用（通过MCP连接到GladOffice）',
+  copyPromptProvider: '将提示词复制到我的AI工具（通过MCP）',
   help_prompt:
     '这里不会发送任何内容。每次使用AI功能都会复制一条提示词。将提示词粘贴到你自己的AI工具中（需事先连接到GladOffice的MCP服务器）。该工具会编辑当前打开的文档。请运行命令“npx gladoffice setup”来设置连接。',
 } satisfies AiPanelStrings

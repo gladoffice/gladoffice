@@ -110,7 +110,7 @@
     {
       "h2": "Prompt in Ihr eigenes KI-Werkzeug kopieren",
       "paragraphs": [
-        "Manche KI-Abonnements dürfen nicht von einer anderen App gesteuert werden. Sie können trotzdem selbst einen Prompt in das KI-Werkzeug einfügen. Wählen Sie in den **KI-Einstellungen** den Anbieter **Prompt in mein eigenes KI-Werkzeug kopieren (über MCP mit GladOffice verbunden)**. GladOffice sendet dann keine KI-Anfrage und startet keinen Agenten. Jede KI-Aktion, auch Senden im KI-Panel, kopiert einen Prompt, den Sie in Ihr KI-Werkzeug einfügen können. Dieses liest und bearbeitet das geöffnete Dokument über den MCP-Server von GladOffice."
+        "Manche KI-Abonnements dürfen nicht von einer anderen App gesteuert werden. Sie können trotzdem selbst einen Prompt in das KI-Werkzeug einfügen. Wählen Sie in den **KI-Einstellungen** den Anbieter **Prompt in mein KI-Werkzeug kopieren (über MCP)**. GladOffice sendet dann keine KI-Anfrage und startet keinen Agenten. Jede KI-Aktion, auch Senden im KI-Panel, kopiert einen Prompt, den Sie in Ihr KI-Werkzeug einfügen können. Dieses liest und bearbeitet das geöffnete Dokument über den MCP-Server von GladOffice."
       ],
       "list": [
         {

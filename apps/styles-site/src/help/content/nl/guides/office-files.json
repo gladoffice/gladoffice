@@ -33,6 +33,9 @@
           "text": "Calibri, Cambria en andere Office-lettertypen die GladOffice met een plaatsvervanger weergeeft, worden niet ingesloten. Hun namen blijven in het bestand staan."
         },
         {
+          "text": "Word en PowerPoint downloaden sommige lettertypen, zoals Lora, uit de verzameling cloudlettertypen van Microsoft en gebruiken die kopie in plaats van de ingesloten versie. Meestal is dit hetzelfde lettertype; zonder die download geven ze de tekst met een vervangend lettertype weer."
+        },
+        {
           "text": "Bij **Hoeveel van elk lettertype insluiten** kun je kiezen tussen **Volledig lettertype**, **Gebruikte delen** en **Gebruikte tekens**. De standaardoptie Gebruikte tekens levert het kleinste bestand op."
         },
         {

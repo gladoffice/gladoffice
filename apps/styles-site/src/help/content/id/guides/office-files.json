@@ -33,6 +33,9 @@
           "text": "Calibri, Cambria, dan font Office lain yang ditampilkan GladOffice dengan font pengganti tidak disematkan. Namanya tetap tersimpan di file."
         },
         {
+          "text": "Word dan PowerPoint mengunduh beberapa font, seperti Lora, dari layanan font cloud Microsoft dan menggunakan salinan itu sebagai ganti font yang disematkan. Biasanya font tersebut sama. Tanpa unduhan itu, keduanya menampilkan teks dengan font pengganti."
+        },
+        {
           "text": "**Bagian dari tiap font yang disematkan** menyediakan pilihan **Seluruh font**, **Bagian yang dipakai**, dan **Karakter yang dipakai**. Pilihan bawaan, Karakter yang dipakai, menghasilkan file terkecil."
         },
         {
