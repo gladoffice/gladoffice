@@ -3,8 +3,8 @@
 // Versions): GladOffice owns only mimetype, project.json and media/<hash>.<ext> of a folder;
 // a reader counts only the sounds project.json names; one check before every write.
 import { constants, deflateRawSync } from 'node:zlib'
-import { describe, expect, it } from 'vitest'
-import { deflateSync, strFromU8, strToU8, zipSync } from 'fflate'
+import { describe, expect, it, vi, type MockInstance } from 'vitest'
+import { deflateSync, Inflate, strFromU8, strToU8, zipSync } from 'fflate'
 import { checkAudioSizes, unzipAudioPackage } from '../src/audio-package'
 import {
   fsaDirectory,
@@ -20,6 +20,18 @@ import { assertWritableTarget, blobReader, type WriteTarget } from '../src/write
 import { storedMimetype } from '../src/zip-head'
 import { fsaHandle } from './fsa-memory'
 import { MemoryStorage } from './memory-storage'
+
+/** the compressed bytes pushed into fflate's inflater while `push` was spied on */
+const inputBytes = (push: MockInstance<Inflate['push']>) =>
+  push.mock.calls.reduce((sum, [chunk]) => sum + chunk.length, 0)
+
+/**
+ * 32 MiB of zeros, raw DEFLATE: made once, by the native zlib (fflate's own takes about 0.3 s
+ * idle, enough under load for the 5 s limit)
+ */
+let bomb: Uint8Array | undefined
+const zeroBomb = () =>
+  (bomb ??= new Uint8Array(deflateRawSync(new Uint8Array(32 * 1024 ** 2), { level: 1 })))
 
 const AUDIO = 'application/vnd.gladoffice.audio+zip'
 const A = 'media/0123456789abcdef.wav'
@@ -538,17 +550,25 @@ function declared(zip: Uint8Array, name: string, size: number): Uint8Array {
 describe('an audio project ZIP read strictly, and never inflated past what it declares', () => {
   it('an entry that inflates past its declared size is refused the moment it passes it, never inflated whole', async () => {
     // 32 MiB of zeros declared as 4 KiB: refused within the first slice of output
-    const bomb = deflateSync(new Uint8Array(32 * 1024 ** 2), { level: 1 })
+    const bomb = zeroBomb()
     const zip = rawZip([
       { name: 'mimetype', data: strToU8(AUDIO), size: AUDIO.length },
       { name: 'project.json', data: bomb, size: 4096, deflated: true },
     ])
-    const started = performance.now()
-    expect(() => unzipAudioPackage(zip)).toThrow(/project\.json inflates past its declared size/)
-    await expect(assertWritableTarget(fileTarget(zip))).rejects.toMatchObject({
-      code: 'unchecked-target',
-    })
-    expect(performance.now() - started).toBeLessThan(250)
+    // what the inflater was fed, not the clock: a loaded machine makes any time limit flaky
+    const fed = vi.spyOn(Inflate.prototype, 'push')
+    try {
+      expect(() => unzipAudioPackage(zip)).toThrow(/project\.json inflates past its declared size/)
+      expect(inputBytes(fed)).toBeLessThanOrEqual(2 * 4096)
+      fed.mockClear()
+      await expect(assertWritableTarget(fileTarget(zip))).rejects.toMatchObject({
+        code: 'unchecked-target',
+      })
+      expect(inputBytes(fed)).toBeLessThanOrEqual(2 * 4096)
+      expect(bomb.length).toBeGreaterThan(4 * 4096)
+    } finally {
+      fed.mockRestore()
+    }
   })
 
   it('a central directory whose record count and length disagree is refused by the reader and the guard', async () => {
@@ -704,9 +724,14 @@ describe('an audio project ZIP: the sixth review', () => {
     const stream = new Uint8Array(deflateRawSync(json, { level: 0 }))
     const tail = new Uint8Array(stream.length + 32 * 1024 ** 2)
     tail.set(stream)
-    const started = performance.now()
-    expect(() => unzipAudioPackage(zipped(json, tail))).toThrow(/has data after its end/)
-    expect(performance.now() - started).toBeLessThan(250)
+    const fed = vi.spyOn(Inflate.prototype, 'push')
+    try {
+      expect(() => unzipAudioPackage(zipped(json, tail))).toThrow(/has data after its end/)
+      // the 32 MiB tail is never fed to the inflater, slice by slice
+      expect(inputBytes(fed)).toBeLessThanOrEqual(stream.length + 4096)
+    } finally {
+      fed.mockRestore()
+    }
     // one byte after the final block, inside the last slice: refused too
     for (const options of [{ level: 0 }, { level: 9 }]) {
       const short = new Uint8Array(deflateRawSync(json, options))
@@ -714,8 +739,7 @@ describe('an audio project ZIP: the sixth review', () => {
       padded.set(short)
       expect(() => unzipAudioPackage(zipped(json, padded))).toThrow(/has data after its end/)
     }
-    const bomb = deflateSync(new Uint8Array(32 * 1024 ** 2), { level: 1 })
-    expect(() => unzipAudioPackage(zipped(new Uint8Array(4096), bomb))).toThrow(
+    expect(() => unzipAudioPackage(zipped(new Uint8Array(4096), zeroBomb()))).toThrow(
       /inflates past its declared size/,
     )
   })

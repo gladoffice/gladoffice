@@ -38,13 +38,16 @@ const HTML_SINKS = [
 ]
 
 /** A word every pattern above (and the service worker check) contains. */
-const SINK_WORDS = /@html|HTML|srcdoc|\.write|parseFromString|createContextualFragment|serviceWorker/
+const SINK_WORDS =
+  /@html|HTML|srcdoc|\.write|parseFromString|createContextualFragment|serviceWorker/
 
-function ownFiles(): string[] {
-  return execFileSync('git', ['ls-files', 'apps/*/src/*', 'packages/*/src/*'], {
-    cwd: root,
-    encoding: 'utf8',
-  })
+/**
+ * Our source files that contain `words`: git's grep picks them, as reading every file of the
+ * repository (about 15,000) timed out under load
+ */
+function ownFiles(words: RegExp): string[] {
+  const args = ['grep', '-l', '-E', words.source, '--', 'apps/*/src/*', 'packages/*/src/*']
+  return execFileSync('git', args, { cwd: root, encoding: 'utf8' })
     .split('\n')
     .filter((file) => /\.(?:[cm]?[jt]s|svelte|tsx)$/.test(file) && !SKIP.test(file))
     .filter((file) => !(file in NOT_SINKS))
@@ -56,12 +59,8 @@ const code = (source: string) =>
 
 it('every HTML sink in our code goes through the svelte-html policy', () => {
   const bare: string[] = []
-  for (const file of ownFiles()) {
-    const raw = readFileSync(resolve(root, file), 'utf8')
-    // Most files name no sink at all; skip them before the comment strip (the scan covers
-    // thousands of files and timed out under load).
-    if (!SINK_WORDS.test(raw)) continue
-    const source = code(raw)
+  for (const file of ownFiles(SINK_WORDS)) {
+    const source = code(readFileSync(resolve(root, file), 'utf8'))
     for (const sink of HTML_SINKS)
       for (const match of source.matchAll(sink)) {
         const after = source.slice(match.index! + match[0].length)
@@ -101,10 +100,8 @@ it('no tiptap editor writes its own stylesheet; Docs ships it as a file', () => 
   // (architecture.md, Trusted Types step 4): every editor turns it off, and the rules
   // come from apps/docs/src/renderer/tiptap.css
   const missing: string[] = []
-  for (const file of ownFiles()) {
-    const raw = readFileSync(resolve(root, file), 'utf8')
-    if (!raw.includes('Editor({')) continue
-    const source = code(raw)
+  for (const file of ownFiles(/Editor\(\{/)) {
+    const source = code(readFileSync(resolve(root, file), 'utf8'))
     for (const match of source.matchAll(/new\s+(?:\w+\.)?Editor\(\{/g)) {
       let depth = 0
       let end = match.index! + match[0].length - 1
