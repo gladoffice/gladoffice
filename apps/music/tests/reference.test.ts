@@ -88,6 +88,9 @@ it('Remove deletes the stored recording, Undo writes it back and closing drops i
   controller.apply([{ op: 'clearReference' }])
   await vi.waitFor(() => expect(saved.has(hash)).toBe(false))
   controller.undo()
+  // the strip reads it at once, before the bytes are written back
+  const back = await recording(hash)
+  expect([...back!.getChannelData(0)].map((x) => Math.round(x * 255))).toEqual([1, 2, 3])
   await vi.waitFor(() => expect(saved.get(hash)).toEqual(new Uint8Array([1, 2, 3])))
   controller.redo()
   await vi.waitFor(() => expect(saved.has(hash)).toBe(false))

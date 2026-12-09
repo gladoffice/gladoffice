@@ -61,11 +61,15 @@ class RecordingWatch {
   }
 
   changed(before?: string, after?: string): void {
+    if (this.closed) return
     if (after) this.hold(after)
     if (before) this.letGo(before)
+    const back = after && this.kept.get(after)
+    // the strip reads the recording at once, before the bytes are written back
+    if (back) held = { hash: after, buffer: decode(back) }
     this.run(async () => {
-      if (after && this.kept.has(after)) {
-        await store.write([{ store: 'files', key: after, value: this.kept.get(after) }])
+      if (back) {
+        await store.write([{ store: 'files', key: after, value: back }])
         this.kept.delete(after)
       }
       if (before && before !== after) await this.drop(before)
