@@ -76,14 +76,16 @@ it('packs ooxml-repair: its JSON data export is left out and the bundle carries 
 
   const pkgDir = join(out, 'ooxml-repair')
   const manifest = JSON.parse(readFileSync(join(pkgDir, 'package.json'), 'utf8'))
-  assert.deepEqual(Object.keys(manifest.exports).sort(), [
-    '.',
-    './doc-info',
-    './doc-info-fields',
-    './doc-info-write',
-    './has-macros',
-    './hidden-data',
-  ])
+  const workspace = JSON.parse(
+    readFileSync(new URL('../../packages/ooxml-repair/package.json', import.meta.url), 'utf8'),
+  )
+  assert.ok('./order.json' in workspace.exports)
+  assert.deepEqual(
+    Object.keys(manifest.exports).sort(),
+    Object.keys(workspace.exports)
+      .filter((key) => key !== './order.json')
+      .sort(),
+  )
   for (const { types, import: js } of Object.values(manifest.exports)) {
     assert.ok(existsSync(join(pkgDir, types)), types)
     assert.ok(existsSync(join(pkgDir, js)), js)
@@ -141,6 +143,12 @@ it('a hand-written .d.mts module declaration is packed as the .d.ts its manifest
 })
 
 describe('pack-packages manifests', () => {
+  it('a workspace-only export is left out of the published manifest', () => {
+    // platform's content-digest loads its worker by asset URL, which only the app's bundler serves
+    assert.equal(publishedManifest('platform').exports['./content-digest'], undefined)
+    assert.ok(publishedManifest('platform').exports['./same-bytes'])
+  })
+
   it('a workspace dependency is pinned to the version of that package and the private flag is dropped', () => {
     const m = publishedManifest('docx-engine')
     assert.equal(m.private, undefined)

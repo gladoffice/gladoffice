@@ -117,7 +117,14 @@ function mapExports(value) {
 const targetsOf = (value) =>
   typeof value === 'string' ? [value] : Object.values(value).flatMap(targetsOf)
 
-/** the package's module exports, excluding workspace-only JSON data */
+/**
+ * Exports only the apps use, kept out of the published package because their output needs the
+ * app's bundler: content-digest loads its worker by asset URL (docs/spec/architecture.md,
+ * Publishable packages).
+ */
+const WORKSPACE_ONLY = { platform: ['./content-digest'] }
+
+/** the package's module exports, excluding workspace-only JSON data and WORKSPACE_ONLY */
 function exportsOf(dir, pkg) {
   const exp = pkg.exports ?? (pkg.main ? { '.': pkg.main } : null)
   if (!exp) throw new Error(`${SCOPE}${dir} has no exports`)
@@ -125,7 +132,9 @@ function exportsOf(dir, pkg) {
     typeof exp === 'string' || !Object.keys(exp)[0]?.startsWith('.') ? { '.': exp } : exp
   return Object.fromEntries(
     Object.entries(entries).filter(
-      ([, target]) => !(typeof target === 'string' && target.endsWith('.json')),
+      ([key, target]) =>
+        !(typeof target === 'string' && target.endsWith('.json')) &&
+        !WORKSPACE_ONLY[dir]?.includes(key),
     ),
   )
 }
