@@ -33,6 +33,9 @@
           "text": "Calibri, Cambria e as outras fontes do Office que o GladOffice exibe por meio de fontes substitutas não são incorporadas. Seus nomes permanecem no arquivo."
         },
         {
+          "text": "O Word e o PowerPoint baixam algumas fontes, como a Lora, da biblioteca de fontes na nuvem da Microsoft e usam essa cópia em vez da incorporada. Em geral, é a mesma fonte; sem o download, usam uma fonte substituta."
+        },
+        {
           "text": "**Quanto de cada fonte incorporar** oferece **Fonte completa**, **Segmentos usados** e **Caracteres usados**. Caracteres usados é a opção padrão e gera o menor arquivo."
         },
         {

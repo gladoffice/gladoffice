@@ -25,11 +25,11 @@ export default {
   exportSvg: 'Obraz partytury (SVG)…',
   exportPng: 'Obraz partytury (PNG)…',
   exportAccompaniment: 'Eksport partytury zawiera akompaniament',
-  addReference: 'Add reference audio…',
-  replaceReference: 'Replace reference audio…',
-  exportScoreOnly: 'Audio: score only',
-  exportScoreReference: 'Audio: score + reference',
-  exportReferenceOnly: 'Audio: reference only',
+  addReference: 'Dodaj nagranie odniesienia…',
+  replaceReference: 'Zastąp nagranie odniesienia…',
+  exportScoreOnly: 'Dźwięk: tylko partytura',
+  exportScoreReference: 'Dźwięk: partytura + nagranie odniesienia',
+  exportReferenceOnly: 'Dźwięk: tylko nagranie odniesienia',
   importFailed:
     'Nie udało się zaimportować pliku „{name}”: {reason}. Wypróbuj inny plik MusicXML, MIDI lub ABC.',
   notGladmusic: 'to nie jest plik muzyczny GladOffice.',
@@ -246,9 +246,9 @@ export default {
   recordMelody: 'Nagraj melodię',
   recordMelodyTooltip:
     'Zanuć lub zaśpiewaj melodię w rytm metronomu, aby zapisać ją od wybranego taktu',
-  melodyFromFile: 'Melody from audio file…',
+  melodyFromFile: 'Melodia z pliku audio…',
   melodyFromFileTooltip:
-    'Write the melody of a recording (WAV, MP3, M4A, Ogg, FLAC) at the selected bar',
+    'Zapisz melodię z nagrania (WAV, MP3, M4A, Ogg, FLAC), zaczynając od wybranego taktu',
   bpm: 'BPM',
   // on-screen piano
   pianoKeyboard: 'Klawiatura fortepianu',

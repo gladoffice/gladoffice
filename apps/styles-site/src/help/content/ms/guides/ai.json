@@ -110,7 +110,7 @@
     {
       "h2": "Salin arahan AI ke alat AI anda sendiri",
       "paragraphs": [
-        "Sesetengah langganan AI tidak boleh dikendalikan oleh aplikasi lain, tetapi anda masih boleh menampal sendiri arahan AI. Dalam **Tetapan AI**, pilih penyedia **Salin arahan AI ke alat AI saya (disambungkan kepada GladOffice melalui MCP)**. Selepas itu, GladOffice tidak menghantar permintaan AI atau memulakan ejen. Setiap tindakan AI, termasuk Hantar dalam panel AI, menyalin arahan untuk anda tampal dalam alat AI sendiri. Alat itu membaca dan menyunting dokumen yang terbuka melalui pelayan MCP milik GladOffice."
+        "Sesetengah langganan AI tidak boleh dikendalikan oleh aplikasi lain, tetapi anda masih boleh menampal sendiri arahan AI. Dalam **Tetapan AI**, pilih penyedia **Salin arahan AI ke alat AI saya (melalui MCP)**. Selepas itu, GladOffice tidak menghantar permintaan AI atau memulakan ejen. Setiap tindakan AI, termasuk Hantar dalam panel AI, menyalin arahan untuk anda tampal dalam alat AI sendiri. Alat itu membaca dan menyunting dokumen yang terbuka melalui pelayan MCP milik GladOffice."
       ],
       "list": [
         {

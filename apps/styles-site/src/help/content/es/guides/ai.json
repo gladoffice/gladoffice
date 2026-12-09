@@ -110,7 +110,7 @@
     {
       "h2": "Copiar el prompt en su propia herramienta de IA",
       "paragraphs": [
-        "Algunas suscripciones de IA no se pueden usar desde otra aplicación, pero pueden pegar un prompt manualmente en su herramienta de IA. En el apartado **Ajustes de IA**, elijan el proveedor **Copiar el prompt en mi propia herramienta de IA (conectada a GladOffice mediante MCP)**. GladOffice no envía ninguna solicitud de IA ni inicia ningún agente. Cada acción de IA, incluido Enviar en el panel de IA, copia un prompt para que lo peguen en su herramienta. Esta lee y modifica el documento abierto a través del servidor MCP de GladOffice."
+        "Algunas suscripciones de IA no se pueden usar desde otra aplicación, pero pueden pegar un prompt manualmente en su herramienta de IA. En el apartado **Ajustes de IA**, elijan el proveedor **Copiar el prompt en mi herramienta de IA (mediante MCP)**. GladOffice no envía ninguna solicitud de IA ni inicia ningún agente. Cada acción de IA, incluido Enviar en el panel de IA, copia un prompt para que lo peguen en su herramienta. Esta lee y modifica el documento abierto a través del servidor MCP de GladOffice."
       ],
       "list": [
         {

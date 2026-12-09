@@ -1319,4 +1319,8 @@ export const nl = {
   appCsvDelimiterTab: 'Tabteken',
   appCsvReopenAs: 'Opnieuw openen als…',
   appCsvReopenAsTitle: 'Dit CSV-bestand opnieuw openen met een ander scheidingsteken',
+  appCsvDecimal: 'Decimaalteken',
+  appCsvDecimalPoint: 'Punt',
+  appCsvCommaDecimals: 'De getallen in dit bestand lijken komma’s als decimaaltekens te gebruiken.',
+  appCsvOpenCommaDecimals: 'Opnieuw openen met decimale komma’s',
 } satisfies Record<keyof typeof zh, string>

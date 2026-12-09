@@ -1313,4 +1313,9 @@ export const pl = {
   appCsvDelimiterTab: 'Tabulator',
   appCsvReopenAs: 'Otwórz ponownie jako…',
   appCsvReopenAsTitle: 'Otwórz ten plik CSV ponownie z innym ogranicznikiem',
+  appCsvDecimal: 'Separator dziesiętny',
+  appCsvDecimalPoint: 'Kropka',
+  appCsvCommaDecimals:
+    'Wygląda na to, że liczby w tym pliku mają przecinek jako separator dziesiętny.',
+  appCsvOpenCommaDecimals: 'Otwórz znów: przecinek dziesiętny',
 } satisfies Record<keyof typeof zh, string>

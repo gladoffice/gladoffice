@@ -1286,4 +1286,8 @@ export const id = {
   appCsvDelimiterTab: 'Tab',
   appCsvReopenAs: 'Buka kembali sebagai…',
   appCsvReopenAsTitle: 'Buka kembali file CSV ini dengan pemisah lain',
+  appCsvDecimal: 'Pemisah desimal',
+  appCsvDecimalPoint: 'Titik',
+  appCsvCommaDecimals: 'Angka dalam file ini tampaknya menggunakan koma sebagai tanda desimal.',
+  appCsvOpenCommaDecimals: 'Buka kembali dengan koma desimal',
 } satisfies Record<keyof typeof zh, string>

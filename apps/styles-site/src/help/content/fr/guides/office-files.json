@@ -33,6 +33,9 @@
           "text": "Calibri, Cambria et les autres polices Office que GladOffice affiche avec des polices de substitution ne sont pas incorporées. Leurs noms restent dans le fichier."
         },
         {
+          "text": "Word et PowerPoint téléchargent certaines polices, comme Lora, depuis le service de polices cloud de Microsoft et utilisent cette copie plutôt que la police incorporée. Il s’agit généralement de la même police ; sans ce téléchargement, ils utilisent une police de substitution."
+        },
+        {
           "text": "**Partie de chaque police à incorporer** propose **Police entière**, **Sous-ensembles utilisés** et **Caractères utilisés**. Caractères utilisés, le choix par défaut, crée le fichier le plus léger."
         },
         {

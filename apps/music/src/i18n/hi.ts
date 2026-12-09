@@ -24,11 +24,11 @@ export default {
   exportSvg: 'स्वरलिपि छवि (SVG)…',
   exportPng: 'स्वरलिपि छवि (PNG)…',
   exportAccompaniment: 'स्वरलिपि निर्यात में संगत शामिल',
-  addReference: 'Add reference audio…',
-  replaceReference: 'Replace reference audio…',
-  exportScoreOnly: 'Audio: score only',
-  exportScoreReference: 'Audio: score + reference',
-  exportReferenceOnly: 'Audio: reference only',
+  addReference: 'संदर्भ ऑडियो जोड़ें…',
+  replaceReference: 'संदर्भ ऑडियो बदलें…',
+  exportScoreOnly: 'ऑडियो: केवल स्वरलिपि',
+  exportScoreReference: 'ऑडियो: स्वरलिपि + संदर्भ ऑडियो',
+  exportReferenceOnly: 'ऑडियो: केवल संदर्भ ऑडियो',
   importFailed:
     '“{name}” आयात नहीं किया जा सका: {reason}। कोई दूसरी MusicXML, MIDI या ABC फ़ाइल आज़माएँ।',
   notGladmusic: 'यह GladOffice की संगीत फ़ाइल नहीं है',
@@ -239,9 +239,9 @@ export default {
   recordMelody: 'धुन रिकॉर्ड करें',
   recordMelodyTooltip:
     'मेट्रोनोम की ताल पर धुन गुनगुनाएँ या गाएँ। उसे चुने हुए बार से स्वरलिपि में लिखा जाएगा',
-  melodyFromFile: 'Melody from audio file…',
+  melodyFromFile: 'ऑडियो फ़ाइल से धुन…',
   melodyFromFileTooltip:
-    'Write the melody of a recording (WAV, MP3, M4A, Ogg, FLAC) at the selected bar',
+    'रिकॉर्डिंग (WAV, MP3, M4A, Ogg, FLAC) की धुन चुने हुए बार से स्वरलिपि में लिखें',
   bpm: 'BPM',
   // on-screen piano
   pianoKeyboard: 'पियानो कीबोर्ड',

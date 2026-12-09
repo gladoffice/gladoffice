@@ -207,8 +207,7 @@ export default {
   acpSaveFailed: 'No se pudo guardar el ajuste.',
   acpSaved: 'Guardado.',
   acpSaveCancelled: 'Se canceló el guardado. No se hicieron cambios.',
-  copyPromptProvider:
-    'Copiar la instrucción para mi propia herramienta de IA (conectada a GladOffice mediante MCP)',
+  copyPromptProvider: 'Copiar el prompt en mi herramienta de IA (mediante MCP)',
   help_prompt:
     'Desde aquí no se envía nada. Cada acción de IA copia una instrucción. Pégala en tu propia herramienta de IA conectada al servidor MCP de GladOffice. La herramienta editará el documento abierto. Configura la conexión con el comando «npx gladoffice setup».',
 } satisfies AiPanelStrings

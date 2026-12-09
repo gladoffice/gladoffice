@@ -204,7 +204,7 @@ export default {
   acpSaveFailed: 'De instelling kon niet worden opgeslagen.',
   acpSaved: 'Opgeslagen.',
   acpSaveCancelled: 'Opslaan geannuleerd. Er is niets gewijzigd.',
-  copyPromptProvider: 'Prompt kopiëren voor mijn eigen AI-tool (via MCP verbonden met GladOffice)',
+  copyPromptProvider: 'Prompt naar mijn AI-hulpmiddel kopiëren (via MCP)',
   help_prompt:
     'Van hieruit wordt niets verzonden. Bij elke AI-actie wordt een prompt gekopieerd. Plak de prompt in je eigen AI-tool die met de MCP-server van GladOffice is verbonden. Die tool bewerkt vervolgens het geopende document. Stel de verbinding in met het commando ‘npx gladoffice setup’.',
 } satisfies AiPanelStrings

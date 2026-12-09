@@ -110,7 +110,7 @@
     {
       "h2": "Sao chép lời nhắc vào công cụ AI của bạn",
       "paragraphs": [
-        "Một số gói đăng ký AI không cho ứng dụng khác điều khiển, nhưng bạn vẫn có thể tự dán lời nhắc vào công cụ đó. Trong **Cài đặt AI**, chọn nhà cung cấp **Sao chép lời nhắc vào công cụ AI của tôi (kết nối với GladOffice qua MCP)**. Khi đó, GladOffice không gửi yêu cầu AI hay khởi động tác nhân. Mọi thao tác AI, kể cả Gửi trong bảng AI, đều sao chép lời nhắc để bạn dán vào công cụ AI. Công cụ đó đọc và chỉnh sửa tài liệu đang mở qua máy chủ MCP của GladOffice."
+        "Một số gói đăng ký AI không cho ứng dụng khác điều khiển, nhưng bạn vẫn có thể tự dán lời nhắc vào công cụ đó. Trong **Cài đặt AI**, chọn nhà cung cấp **Sao chép lời nhắc vào công cụ AI của tôi (qua MCP)**. Khi đó, GladOffice không gửi yêu cầu AI hay khởi động tác nhân. Mọi thao tác AI, kể cả Gửi trong bảng AI, đều sao chép lời nhắc để bạn dán vào công cụ AI. Công cụ đó đọc và chỉnh sửa tài liệu đang mở qua máy chủ MCP của GladOffice."
       ],
       "list": [
         {

@@ -205,8 +205,7 @@ export default {
   acpSaveFailed: 'Không lưu được cài đặt.',
   acpSaved: 'Đã lưu.',
   acpSaveCancelled: 'Đã hủy thao tác lưu. Không có thay đổi nào.',
-  copyPromptProvider:
-    'Sao chép lời nhắc để dùng trong công cụ AI riêng của tôi (kết nối với GladOffice qua MCP)',
+  copyPromptProvider: 'Sao chép lời nhắc vào công cụ AI của tôi (qua MCP)',
   help_prompt:
     'Không có gì được gửi từ đây. Mỗi thao tác AI sẽ sao chép một lời nhắc. Hãy dán lời nhắc vào công cụ AI riêng của bạn đã kết nối với máy chủ MCP của GladOffice. Công cụ đó sẽ chỉnh sửa tài liệu đang mở. Để thiết lập kết nối, hãy chạy lệnh “npx gladoffice setup”.',
 } satisfies AiPanelStrings

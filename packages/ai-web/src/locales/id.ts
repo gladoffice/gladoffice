@@ -203,8 +203,7 @@ export default {
   acpSaveFailed: 'Pengaturan gagal disimpan.',
   acpSaved: 'Berhasil disimpan.',
   acpSaveCancelled: 'Penyimpanan dibatalkan. Tidak ada perubahan.',
-  copyPromptProvider:
-    'Salin prompt untuk alat AI saya sendiri (terhubung ke GladOffice melalui MCP)',
+  copyPromptProvider: 'Salin prompt ke alat AI saya (melalui MCP)',
   help_prompt:
     'Tidak ada yang dikirim dari sini. Setiap tindakan AI menyalin prompt. Tempel prompt itu ke alat AI Anda sendiri yang terhubung ke server MCP GladOffice. Alat tersebut akan mengedit dokumen yang terbuka. Siapkan koneksi dengan menjalankan perintah “npx gladoffice setup”.',
 } satisfies AiPanelStrings

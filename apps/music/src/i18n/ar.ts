@@ -23,11 +23,11 @@ export default {
   exportSvg: 'صورة المدونة (SVG)…',
   exportPng: 'صورة المدونة (PNG)…',
   exportAccompaniment: 'يشمل تصدير المدونة المرافقة',
-  addReference: 'Add reference audio…',
-  replaceReference: 'Replace reference audio…',
-  exportScoreOnly: 'Audio: score only',
-  exportScoreReference: 'Audio: score + reference',
-  exportReferenceOnly: 'Audio: reference only',
+  addReference: 'إضافة تسجيل مرجعي…',
+  replaceReference: 'استبدال التسجيل المرجعي…',
+  exportScoreOnly: 'صوت: المدونة الموسيقية فقط',
+  exportScoreReference: 'صوت: المدونة الموسيقية + التسجيل المرجعي',
+  exportReferenceOnly: 'صوت: التسجيل المرجعي فقط',
   importFailed: 'تعذر استيراد «{name}»: {reason}. جرّب ملف MusicXML أو MIDI أو ABC آخر.',
   notGladmusic: 'الملف ليس ملف موسيقى من GladOffice.',
   newerFile:
@@ -236,9 +236,8 @@ export default {
   countInTwo: 'عدّ تمهيدي لميزانين',
   recordMelody: 'تسجيل اللحن',
   recordMelodyTooltip: 'دندن لحنًا أو غنّه على إيقاع المترونوم لتدوينه عند المازورة المحددة',
-  melodyFromFile: 'Melody from audio file…',
-  melodyFromFileTooltip:
-    'Write the melody of a recording (WAV, MP3, M4A, Ogg, FLAC) at the selected bar',
+  melodyFromFile: 'لحن من ملف صوتي…',
+  melodyFromFileTooltip: 'تدوين لحن تسجيل صوتي (WAV، MP3، M4A، Ogg، FLAC) عند المازورة المحددة',
   bpm: 'BPM',
   // on-screen piano
   pianoKeyboard: 'لوحة مفاتيح البيانو',

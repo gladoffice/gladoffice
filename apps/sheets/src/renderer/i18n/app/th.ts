@@ -1245,4 +1245,8 @@ export const th = {
   appCsvDelimiterTab: 'อักขระแท็บ',
   appCsvReopenAs: 'เปิดใหม่โดยใช้…',
   appCsvReopenAsTitle: 'เปิดไฟล์ CSV นี้อีกครั้งโดยใช้ตัวคั่นอื่น',
+  appCsvDecimal: 'ตัวคั่นทศนิยม',
+  appCsvDecimalPoint: 'จุด',
+  appCsvCommaDecimals: 'ตัวเลขในไฟล์นี้ดูเหมือนจะใช้จุลภาคเป็นเครื่องหมายทศนิยม',
+  appCsvOpenCommaDecimals: 'เปิดใหม่: จุลภาคเป็นตัวคั่นทศนิยม',
 } satisfies Record<keyof typeof zh, string>

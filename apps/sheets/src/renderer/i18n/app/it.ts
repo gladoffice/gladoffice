@@ -1326,4 +1326,9 @@ export const it = {
   appCsvDelimiterTab: 'Tabulazione',
   appCsvReopenAs: 'Riapri come…',
   appCsvReopenAsTitle: 'Riapri questo file CSV con un altro delimitatore',
+  appCsvDecimal: 'Separatore decimale',
+  appCsvDecimalPoint: 'Punto',
+  appCsvCommaDecimals:
+    'I numeri in questo file sembrano usare la virgola come separatore decimale.',
+  appCsvOpenCommaDecimals: 'Riapri con la virgola decimale',
 } satisfies Record<keyof typeof zh, string>

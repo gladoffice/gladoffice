@@ -23,11 +23,11 @@ export default {
   exportSvg: 'ภาพโน้ตเพลง (SVG)…',
   exportPng: 'ภาพโน้ตเพลง (PNG)…',
   exportAccompaniment: 'การส่งออกโน้ตเพลงรวมดนตรีประกอบ',
-  addReference: 'Add reference audio…',
-  replaceReference: 'Replace reference audio…',
-  exportScoreOnly: 'Audio: score only',
-  exportScoreReference: 'Audio: score + reference',
-  exportReferenceOnly: 'Audio: reference only',
+  addReference: 'เพิ่มเสียงอ้างอิง…',
+  replaceReference: 'เปลี่ยนเสียงอ้างอิง…',
+  exportScoreOnly: 'เสียง: เฉพาะโน้ตเพลง',
+  exportScoreReference: 'เสียง: โน้ตเพลง + เสียงอ้างอิง',
+  exportReferenceOnly: 'เสียง: เฉพาะเสียงอ้างอิง',
   importFailed: 'ไม่สามารถนำเข้า “{name}” ได้: {reason} ลองใช้ไฟล์ MusicXML, MIDI หรือ ABC อื่น',
   notGladmusic: 'ไม่ใช่ไฟล์เพลงของ GladOffice',
   newerFile:
@@ -235,9 +235,9 @@ export default {
   countInTwo: 'นับนำ 2 ห้อง',
   recordMelody: 'บันทึกทำนอง',
   recordMelodyTooltip: 'ฮัมหรือร้องทำนองตามจังหวะเมโทรนอมเพื่อเขียนโน้ตลงในห้องเพลงที่เลือก',
-  melodyFromFile: 'Melody from audio file…',
+  melodyFromFile: 'ถอดทำนองจากไฟล์เสียง…',
   melodyFromFileTooltip:
-    'Write the melody of a recording (WAV, MP3, M4A, Ogg, FLAC) at the selected bar',
+    'เขียนโน้ตทำนองจากเสียงบันทึก (WAV, MP3, M4A, Ogg, FLAC) โดยเริ่มที่ห้องเพลงที่เลือก',
   bpm: 'BPM',
   // on-screen piano
   pianoKeyboard: 'คีย์บอร์ดเปียโน',

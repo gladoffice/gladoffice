@@ -210,8 +210,7 @@ export default {
   acpSaveFailed: 'Impossible d’enregistrer le paramètre.',
   acpSaved: 'Paramètre enregistré.',
   acpSaveCancelled: 'Enregistrement annulé. Aucune modification.',
-  copyPromptProvider:
-    'Copier l’instruction pour mon propre outil d’IA (connecté à GladOffice via MCP)',
+  copyPromptProvider: 'Copier le prompt vers mon outil d’IA (via MCP)',
   help_prompt:
     'Rien n’est envoyé d’ici. Chaque action d’IA copie une instruction. Collez-la dans votre propre outil d’IA connecté au serveur MCP de GladOffice. Cet outil modifiera le document ouvert. Configurez la connexion avec la commande « npx gladoffice setup ».',
 } satisfies AiPanelStrings

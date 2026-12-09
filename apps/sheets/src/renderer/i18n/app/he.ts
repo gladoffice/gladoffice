@@ -1226,4 +1226,8 @@ export const he = {
   appCsvDelimiterTab: 'טאב',
   appCsvReopenAs: 'פתח מחדש עם מפריד…',
   appCsvReopenAsTitle: 'פתח מחדש את קובץ ה-CSV הזה עם מפריד אחר',
+  appCsvDecimal: 'מפריד עשרוני',
+  appCsvDecimalPoint: 'נקודה',
+  appCsvCommaDecimals: 'נראה שבמספרים שבקובץ הזה הפסיקים משמשים כסימנים עשרוניים.',
+  appCsvOpenCommaDecimals: 'פתח מחדש עם פסיקים כסימנים עשרוניים',
 } satisfies Record<keyof typeof zh, string>

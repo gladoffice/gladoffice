@@ -1303,4 +1303,8 @@ export const ru = {
   appCsvDelimiterTab: 'Знак табуляции',
   appCsvReopenAs: 'Открыть заново как…',
   appCsvReopenAsTitle: 'Открыть этот файл CSV заново с другим разделителем',
+  appCsvDecimal: 'Десятичный разделитель',
+  appCsvDecimalPoint: 'Точка',
+  appCsvCommaDecimals: 'Похоже, в числах этого файла запятая служит десятичным разделителем.',
+  appCsvOpenCommaDecimals: 'Открыть заново с десятичной запятой',
 } satisfies Record<keyof typeof zh, string>

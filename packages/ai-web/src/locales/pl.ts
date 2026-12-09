@@ -205,8 +205,7 @@ export default {
   acpSaveFailed: 'Nie udało się zapisać ustawienia.',
   acpSaved: 'Zapisano.',
   acpSaveCancelled: 'Anulowano zapisywanie. Nie wprowadzono zmian.',
-  copyPromptProvider:
-    'Kopiuj polecenie dla własnego narzędzia AI (połączonego z GladOffice przez MCP)',
+  copyPromptProvider: 'Kopiuj polecenie do mojego narzędzia AI (przez MCP)',
   help_prompt:
     'Stąd nic nie jest wysyłane. Każda akcja AI kopiuje polecenie. Wklej je do swojego narzędzia AI połączonego z serwerem MCP GladOffice. Narzędzie edytuje wtedy otwarty dokument. Skonfiguruj połączenie poleceniem „npx gladoffice setup”.',
 } satisfies AiPanelStrings

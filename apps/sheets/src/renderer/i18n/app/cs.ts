@@ -1289,4 +1289,9 @@ export const cs = {
   appCsvDelimiterTab: 'Tabulátor',
   appCsvReopenAs: 'Znovu otevřít jako…',
   appCsvReopenAsTitle: 'Znovu otevřít tento soubor CSV s jiným oddělovačem',
+  appCsvDecimal: 'Desetinný oddělovač',
+  appCsvDecimalPoint: 'Tečka',
+  appCsvCommaDecimals:
+    'Vypadá to, že v číslech v tomto souboru slouží čárky jako desetinné oddělovače.',
+  appCsvOpenCommaDecimals: 'Znovu otevřít s desetinnou čárkou',
 } satisfies Record<keyof typeof zh, string>

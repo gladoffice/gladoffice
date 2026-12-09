@@ -25,11 +25,11 @@ export default {
   exportSvg: 'Obrázek partitury (SVG)…',
   exportPng: 'Obrázek partitury (PNG)…',
   exportAccompaniment: 'Export partitury zahrnuje doprovod',
-  addReference: 'Add reference audio…',
-  replaceReference: 'Replace reference audio…',
-  exportScoreOnly: 'Audio: score only',
-  exportScoreReference: 'Audio: score + reference',
-  exportReferenceOnly: 'Audio: reference only',
+  addReference: 'Přidat referenční nahrávku…',
+  replaceReference: 'Nahradit referenční nahrávku…',
+  exportScoreOnly: 'Zvuk: pouze partitura',
+  exportScoreReference: 'Zvuk: partitura + referenční nahrávka',
+  exportReferenceOnly: 'Zvuk: pouze referenční nahrávka',
   importFailed:
     'Soubor „{name}“ se nepodařilo importovat: {reason}. Zkuste jiný soubor MusicXML, MIDI nebo ABC.',
   notGladmusic: 'nejde o hudební soubor GladOffice.',
@@ -243,9 +243,8 @@ export default {
   recordMelody: 'Nahrát melodii',
   recordMelodyTooltip:
     'Zabroukejte nebo zazpívejte melodii v rytmu metronomu. Noty se zapíšou od vybraného taktu',
-  melodyFromFile: 'Melody from audio file…',
-  melodyFromFileTooltip:
-    'Write the melody of a recording (WAV, MP3, M4A, Ogg, FLAC) at the selected bar',
+  melodyFromFile: 'Melodie ze zvukového souboru…',
+  melodyFromFileTooltip: 'Zapište melodii z nahrávky (WAV, MP3, M4A, Ogg, FLAC) od vybraného taktu',
   bpm: 'BPM',
   // on-screen piano
   pianoKeyboard: 'Klavírní klávesnice',

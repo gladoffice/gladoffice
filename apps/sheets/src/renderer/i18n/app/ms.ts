@@ -1287,4 +1287,8 @@ export const ms = {
   appCsvDelimiterTab: 'Tab',
   appCsvReopenAs: 'Buka semula sebagai…',
   appCsvReopenAsTitle: 'Buka semula fail CSV ini dengan pemisah lain',
+  appCsvDecimal: 'Pemisah perpuluhan',
+  appCsvDecimalPoint: 'Titik',
+  appCsvCommaDecimals: 'Nombor dalam fail ini nampaknya menggunakan koma sebagai tanda perpuluhan.',
+  appCsvOpenCommaDecimals: 'Buka semula dengan koma perpuluhan',
 } satisfies Record<keyof typeof zh, string>

@@ -25,11 +25,11 @@ export default {
   exportSvg: '楽譜画像（SVG）…',
   exportPng: '楽譜画像（PNG）…',
   exportAccompaniment: '楽譜の書き出しに伴奏を含める',
-  addReference: 'Add reference audio…',
-  replaceReference: 'Replace reference audio…',
-  exportScoreOnly: 'Audio: score only',
-  exportScoreReference: 'Audio: score + reference',
-  exportReferenceOnly: 'Audio: reference only',
+  addReference: '参照音声を追加…',
+  replaceReference: '参照音声を置き換え…',
+  exportScoreOnly: '音声：楽譜のみ',
+  exportScoreReference: '音声：楽譜 + 参照音声',
+  exportReferenceOnly: '音声：参照音声のみ',
   importFailed:
     '「{name}」を読み込めませんでした：{reason}。別のMusicXML、MIDIまたはABCファイルを試してください。',
   notGladmusic: 'GladOfficeの音楽ファイルではありません',
@@ -242,9 +242,9 @@ export default {
   recordMelody: 'メロディを録音',
   recordMelodyTooltip:
     'メトロノームに合わせて鼻歌や歌でメロディを録音し、選択した小節に音符を書き込みます。',
-  melodyFromFile: 'Melody from audio file…',
+  melodyFromFile: '音声ファイルからメロディを採譜…',
   melodyFromFileTooltip:
-    'Write the melody of a recording (WAV, MP3, M4A, Ogg, FLAC) at the selected bar',
+    '録音（WAV、MP3、M4A、Ogg、FLAC）からメロディを採譜し、選択した小節に書き込みます',
   bpm: 'BPM',
   // on-screen piano
   pianoKeyboard: 'ピアノ鍵盤',

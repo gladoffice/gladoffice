@@ -1220,4 +1220,8 @@ export const zh = {
   appCsvDelimiterTab: '制表符',
   appCsvReopenAs: '重新打开方式…',
   appCsvReopenAsTitle: '使用其他分隔符重新打开此CSV文件',
+  appCsvDecimal: '小数分隔符',
+  appCsvDecimalPoint: '点号',
+  appCsvCommaDecimals: '这个文件中的数字似乎用逗号作小数点。',
+  appCsvOpenCommaDecimals: '将逗号作为小数点重新打开',
 }

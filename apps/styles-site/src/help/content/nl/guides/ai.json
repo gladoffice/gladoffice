@@ -110,7 +110,7 @@
     {
       "h2": "De prompt naar je eigen AI-hulpmiddel kopiëren",
       "paragraphs": [
-        "Sommige AI-abonnementen mag je niet via een andere app aansturen, maar je kunt wel zelf een prompt plakken. Kies in **AI-instellingen** de aanbieder **De prompt naar mijn eigen AI-hulpmiddel kopiëren (verbonden met GladOffice via MCP)**. GladOffice verstuurt dan geen AI-verzoek en start geen agent. Elke AI-actie, ook Verzenden in het AI-paneel, kopieert een prompt die je in je AI-hulpmiddel kunt plakken. Het hulpmiddel leest en bewerkt het geopende document via de MCP-server van GladOffice."
+        "Sommige AI-abonnementen mag je niet via een andere app aansturen, maar je kunt wel zelf een prompt plakken. Kies in **AI-instellingen** de aanbieder **Prompt naar mijn AI-hulpmiddel kopiëren (via MCP)**. GladOffice verstuurt dan geen AI-verzoek en start geen agent. Elke AI-actie, ook Verzenden in het AI-paneel, kopieert een prompt die je in je AI-hulpmiddel kunt plakken. Het hulpmiddel leest en bewerkt het geopende document via de MCP-server van GladOffice."
       ],
       "list": [
         {

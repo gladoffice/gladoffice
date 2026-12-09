@@ -1247,4 +1247,8 @@ export const ar = {
   appCsvDelimiterTab: 'محرف جدولة',
   appCsvReopenAs: 'إعادة الفتح بفاصل…',
   appCsvReopenAsTitle: 'إعادة فتح ملف CSV هذا باستخدام فاصل آخر',
+  appCsvDecimal: 'الفاصل العشري',
+  appCsvDecimalPoint: 'نقطة',
+  appCsvCommaDecimals: 'يبدو أن الفواصل تُستخدم كعلامات عشرية في أعداد هذا الملف.',
+  appCsvOpenCommaDecimals: 'إعادة الفتح بفواصل عشرية',
 } satisfies Record<keyof typeof zh, string>

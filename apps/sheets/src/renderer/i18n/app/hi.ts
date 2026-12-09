@@ -1287,4 +1287,9 @@ export const hi = {
   appCsvDelimiterTab: 'टैब वर्ण',
   appCsvReopenAs: 'इस रूप में फिर खोलें…',
   appCsvReopenAsTitle: 'इस CSV फ़ाइल को किसी दूसरे विभाजक के साथ फिर से खोलें',
+  appCsvDecimal: 'दशमलव विभाजक',
+  appCsvDecimalPoint: 'बिंदु',
+  appCsvCommaDecimals:
+    'लगता है कि इस फ़ाइल में संख्याओं के लिए अल्पविराम को दशमलव चिह्न की तरह इस्तेमाल किया गया है।',
+  appCsvOpenCommaDecimals: 'दशमलव चिह्न अल्पविराम रखकर फिर खोलें',
 } satisfies Record<keyof typeof zh, string>

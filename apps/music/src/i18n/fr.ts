@@ -25,11 +25,11 @@ export default {
   exportSvg: 'Image de la partition (SVG)…',
   exportPng: 'Image de la partition (PNG)…',
   exportAccompaniment: 'L’export de la partition inclut l’accompagnement',
-  addReference: 'Add reference audio…',
-  replaceReference: 'Replace reference audio…',
-  exportScoreOnly: 'Audio: score only',
-  exportScoreReference: 'Audio: score + reference',
-  exportReferenceOnly: 'Audio: reference only',
+  addReference: 'Ajouter un audio de référence…',
+  replaceReference: 'Remplacer l’audio de référence…',
+  exportScoreOnly: 'Audio : partition seule',
+  exportScoreReference: 'Audio : partition + référence',
+  exportReferenceOnly: 'Audio : référence seule',
   importFailed:
     'Impossible d’importer « {name} » : {reason}. Essayez un autre fichier MusicXML, MIDI ou ABC.',
   notGladmusic: 'ce n’est pas un fichier de musique GladOffice.',
@@ -247,9 +247,9 @@ export default {
   recordMelody: 'Enregistrer une mélodie',
   recordMelodyTooltip:
     'Fredonnez ou chantez une mélodie au rythme du métronome pour l’inscrire dans la partition à partir de la mesure sélectionnée',
-  melodyFromFile: 'Melody from audio file…',
+  melodyFromFile: 'Mélodie à partir d’un fichier audio…',
   melodyFromFileTooltip:
-    'Write the melody of a recording (WAV, MP3, M4A, Ogg, FLAC) at the selected bar',
+    'Transcrire la mélodie d’un enregistrement (WAV, MP3, M4A, Ogg, FLAC) à partir de la mesure sélectionnée',
   bpm: 'BPM',
   // on-screen piano
   pianoKeyboard: 'Clavier de piano',

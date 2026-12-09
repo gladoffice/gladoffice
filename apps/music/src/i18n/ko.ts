@@ -23,11 +23,11 @@ export default {
   exportSvg: '악보 이미지(SVG)…',
   exportPng: '악보 이미지(PNG)…',
   exportAccompaniment: '악보 내보내기에 반주 포함',
-  addReference: 'Add reference audio…',
-  replaceReference: 'Replace reference audio…',
-  exportScoreOnly: 'Audio: score only',
-  exportScoreReference: 'Audio: score + reference',
-  exportReferenceOnly: 'Audio: reference only',
+  addReference: '참조 오디오 추가…',
+  replaceReference: '참조 오디오 교체…',
+  exportScoreOnly: '오디오: 악보만',
+  exportScoreReference: '오디오: 악보 + 참조 오디오',
+  exportReferenceOnly: '오디오: 참조 오디오만',
   importFailed:
     '“{name}” 파일을 가져올 수 없습니다: {reason}. 다른 MusicXML, MIDI 또는 ABC 파일로 다시 시도하세요.',
   notGladmusic: 'GladOffice 음악 파일이 아닙니다.',
@@ -238,9 +238,9 @@ export default {
   recordMelody: '멜로디 녹음',
   recordMelodyTooltip:
     '메트로놈에 맞춰 멜로디를 흥얼거리거나 노래하면 선택한 마디에 음표가 입력됩니다.',
-  melodyFromFile: 'Melody from audio file…',
+  melodyFromFile: '오디오 파일에서 멜로디 채보…',
   melodyFromFileTooltip:
-    'Write the melody of a recording (WAV, MP3, M4A, Ogg, FLAC) at the selected bar',
+    '녹음 파일(WAV, MP3, M4A, Ogg, FLAC)에서 멜로디를 채보해 선택한 마디에 입력합니다',
   bpm: 'BPM',
   // on-screen piano
   pianoKeyboard: '피아노 건반',

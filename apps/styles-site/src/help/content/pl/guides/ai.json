@@ -110,7 +110,7 @@
     {
       "h2": "Skopiuj polecenie do własnego narzędzia AI",
       "paragraphs": [
-        "Niektórych subskrypcji AI nie można używać za pośrednictwem innej aplikacji, ale nadal możesz samodzielnie wkleić polecenie do narzędzia. W **Ustawieniach AI** wybierz dostawcę **Kopiuj polecenie do mojego narzędzia AI (połączonego z GladOffice przez MCP)**. GladOffice nie wysyła wtedy żadnego żądania do AI ani nie uruchamia agenta. Każda czynność AI, w tym kliknięcie przycisku Wyślij w panelu AI, kopiuje polecenie do wklejenia w twoim narzędziu AI. Narzędzie odczytuje i edytuje otwarty dokument przez serwer MCP usługi GladOffice."
+        "Niektórych subskrypcji AI nie można używać za pośrednictwem innej aplikacji, ale nadal możesz samodzielnie wkleić polecenie do narzędzia. W **Ustawieniach AI** wybierz dostawcę **Kopiuj polecenie do mojego narzędzia AI (przez MCP)**. GladOffice nie wysyła wtedy żadnego żądania do AI ani nie uruchamia agenta. Każda czynność AI, w tym kliknięcie przycisku Wyślij w panelu AI, kopiuje polecenie do wklejenia w twoim narzędziu AI. Narzędzie odczytuje i edytuje otwarty dokument przez serwer MCP usługi GladOffice."
       ],
       "list": [
         {

@@ -110,7 +110,7 @@
     {
       "h2": "Zkopírujte pokyn do vlastního nástroje AI",
       "paragraphs": [
-        "Některá předplatná AI nelze ovládat z jiné aplikace, ale do nástroje můžete pokyn vložit sami. V nabídce **Nastavení AI** vyberte poskytovatele **Kopírovat pokyn do vlastního nástroje AI (připojeného k GladOffice pomocí MCP)**. GladOffice pak žádný požadavek AI neodešle ani nespustí agenta. Každá operace AI včetně tlačítka Odeslat v panelu AI zkopíruje pokyn, který můžete vložit do svého nástroje AI. Nástroj čte a upravuje otevřený dokument prostřednictvím serveru MCP služby GladOffice."
+        "Některá předplatná AI nelze ovládat z jiné aplikace, ale do nástroje můžete pokyn vložit sami. V nabídce **Nastavení AI** vyberte poskytovatele **Kopírovat pokyn do mého nástroje AI (přes MCP)**. GladOffice pak žádný požadavek AI neodešle ani nespustí agenta. Každá operace AI včetně tlačítka Odeslat v panelu AI zkopíruje pokyn, který můžete vložit do svého nástroje AI. Nástroj čte a upravuje otevřený dokument prostřednictvím serveru MCP služby GladOffice."
       ],
       "list": [
         {

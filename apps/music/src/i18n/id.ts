@@ -23,11 +23,11 @@ export default {
   exportSvg: 'Gambar partitur (SVG)…',
   exportPng: 'Gambar partitur (PNG)…',
   exportAccompaniment: 'Ekspor partitur menyertakan iringan',
-  addReference: 'Add reference audio…',
-  replaceReference: 'Replace reference audio…',
-  exportScoreOnly: 'Audio: score only',
-  exportScoreReference: 'Audio: score + reference',
-  exportReferenceOnly: 'Audio: reference only',
+  addReference: 'Tambah audio referensi…',
+  replaceReference: 'Ganti audio referensi…',
+  exportScoreOnly: 'Audio: partitur saja',
+  exportScoreReference: 'Audio: partitur + referensi',
+  exportReferenceOnly: 'Audio: referensi saja',
   importFailed: 'Gagal mengimpor “{name}”: {reason}. Coba file MusicXML, MIDI, atau ABC lain.',
   notGladmusic: 'ini bukan file musik GladOffice.',
   newerFile:
@@ -239,9 +239,9 @@ export default {
   recordMelody: 'Rekam melodi',
   recordMelodyTooltip:
     'Senandungkan atau nyanyikan melodi mengikuti metronom untuk menuliskan notnya pada birama yang dipilih',
-  melodyFromFile: 'Melody from audio file…',
+  melodyFromFile: 'Melodi dari file audio…',
   melodyFromFileTooltip:
-    'Write the melody of a recording (WAV, MP3, M4A, Ogg, FLAC) at the selected bar',
+    'Tulis melodi rekaman (WAV, MP3, M4A, Ogg, FLAC) mulai dari birama yang dipilih',
   bpm: 'BPM',
   // on-screen piano
   pianoKeyboard: 'Keyboard piano',

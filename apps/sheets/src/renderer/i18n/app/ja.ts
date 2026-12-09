@@ -1326,4 +1326,8 @@ export const ja = {
   appCsvDelimiterTab: 'タブ',
   appCsvReopenAs: '区切り文字を選んで開き直す…',
   appCsvReopenAsTitle: '別の区切り文字でこのCSVファイルを開き直す',
+  appCsvDecimal: '小数点',
+  appCsvDecimalPoint: 'ピリオド',
+  appCsvCommaDecimals: 'このファイルの数値では、カンマが小数点として使われているようです。',
+  appCsvOpenCommaDecimals: 'カンマを小数点として開き直す',
 } satisfies Record<keyof typeof zh, string>

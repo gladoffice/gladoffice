@@ -25,11 +25,11 @@ export default {
   exportSvg: 'Изображение партитуры (SVG)…',
   exportPng: 'Изображение партитуры (PNG)…',
   exportAccompaniment: 'Экспорт партитуры включает аккомпанемент',
-  addReference: 'Add reference audio…',
-  replaceReference: 'Replace reference audio…',
-  exportScoreOnly: 'Audio: score only',
-  exportScoreReference: 'Audio: score + reference',
-  exportReferenceOnly: 'Audio: reference only',
+  addReference: 'Добавить опорную запись…',
+  replaceReference: 'Заменить опорную запись…',
+  exportScoreOnly: 'Звук: только партитура',
+  exportScoreReference: 'Звук: партитура + опорная запись',
+  exportReferenceOnly: 'Звук: только опорная запись',
   importFailed:
     'Не удалось импортировать «{name}»: {reason}. Попробуйте другой файл MusicXML, MIDI или ABC.',
   notGladmusic: 'это не музыкальный файл GladOffice.',
@@ -245,9 +245,9 @@ export default {
   recordMelody: 'Записать мелодию',
   recordMelodyTooltip:
     'Напойте мелодию со словами или без них в такт метроному, чтобы записать ноты с выбранного такта',
-  melodyFromFile: 'Melody from audio file…',
+  melodyFromFile: 'Мелодия из аудиофайла…',
   melodyFromFileTooltip:
-    'Write the melody of a recording (WAV, MP3, M4A, Ogg, FLAC) at the selected bar',
+    'Записать нотами мелодию из аудиофайла (WAV, MP3, M4A, Ogg, FLAC), начиная с выбранного такта',
   bpm: 'BPM',
   // on-screen piano
   pianoKeyboard: 'Клавиатура фортепиано',

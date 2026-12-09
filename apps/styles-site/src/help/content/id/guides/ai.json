@@ -110,7 +110,7 @@
     {
       "h2": "Salin prompt ke alat AI Anda sendiri",
       "paragraphs": [
-        "Sebagian langganan AI tidak dapat dikendalikan oleh aplikasi lain, tetapi Anda tetap dapat menempelkan prompt sendiri. Di **Pengaturan AI**, pilih penyedia **Salin prompt ke alat AI saya (terhubung ke GladOffice melalui MCP)**. Setelah itu, GladOffice tidak mengirim permintaan AI atau memulai agen. Setiap tindakan AI, termasuk Kirim di panel AI, menyalin prompt untuk Anda tempelkan ke alat AI Anda. Alat tersebut membaca dan mengedit dokumen yang terbuka melalui server MCP milik GladOffice."
+        "Sebagian langganan AI tidak dapat dikendalikan oleh aplikasi lain, tetapi Anda tetap dapat menempelkan prompt sendiri. Di **Pengaturan AI**, pilih penyedia **Salin prompt ke alat AI saya (melalui MCP)**. Setelah itu, GladOffice tidak mengirim permintaan AI atau memulai agen. Setiap tindakan AI, termasuk Kirim di panel AI, menyalin prompt untuk Anda tempelkan ke alat AI Anda. Alat tersebut membaca dan mengedit dokumen yang terbuka melalui server MCP milik GladOffice."
       ],
       "list": [
         {

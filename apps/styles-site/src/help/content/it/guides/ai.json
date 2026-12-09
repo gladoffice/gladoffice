@@ -110,7 +110,7 @@
     {
       "h2": "Copiare il prompt nel tuo strumento di IA",
       "paragraphs": [
-        "Alcuni abbonamenti di IA non possono essere usati da un’altra app, ma puoi incollare un prompt nel tuo strumento di IA. In **Impostazioni IA**, scegli il fornitore **Copia il prompt nel mio strumento di IA (collegato a GladOffice tramite MCP)**. A quel punto, GladOffice non invia richieste di IA e non avvia agenti. Ogni azione di IA, compreso Invia nel pannello dell’IA, copia un prompt da incollare nel tuo strumento. Lo strumento legge e modifica il documento aperto tramite il server MCP di GladOffice."
+        "Alcuni abbonamenti di IA non possono essere usati da un’altra app, ma puoi incollare un prompt nel tuo strumento di IA. In **Impostazioni IA**, scegli il fornitore **Copia il prompt nel mio strumento di IA (tramite MCP)**. A quel punto, GladOffice non invia richieste di IA e non avvia agenti. Ogni azione di IA, compreso Invia nel pannello dell’IA, copia un prompt da incollare nel tuo strumento. Lo strumento legge e modifica il documento aperto tramite il server MCP di GladOffice."
       ],
       "list": [
         {
