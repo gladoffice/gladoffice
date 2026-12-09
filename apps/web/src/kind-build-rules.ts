@@ -413,3 +413,67 @@ export const audioWorkerParts: AfterOpenRule[] = [
     why: "the float WAV writer of a float WAV's faithful save (One save rule), so a first offline save finds it",
   },
 ]
+
+/** Docs' parts likely needed soon after it opens (`likelyAfterOpen`) */
+export const docsLikely: AfterOpenRule[] = [
+  {
+    module:
+      /\/apps\/docs\/src\/web\/pdf-export\/|\/packages\/docs-core\/src\/editor\/protected-render\/chart-svg\.ts$|\/apps\/docs\/src\/renderer\/html-export\.ts$/,
+    why: 'Print and Export as PDF (`docs-print`); the chart drawing, text files, Save As Markdown and HTML export (`docs-text`)',
+  },
+  {
+    module: /\/packages\/pdf-text\/src\/subset\.ts$/,
+    why: 'the font subsetter and its WASM, for Export as PDF',
+  },
+  {
+    module: /\/node_modules\/@noble\/hashes\/sha2\.js$/,
+    why: 'SHA-256 for every Save that changes the file (new picture names and drawing ids)',
+  },
+  {
+    module: /\/apps\/docs\/src\/web-svelte\/ContextMenu\.svelte$/,
+    why: 'the right-click menu (docs-dialogs.ts), so the first right-click is normally instant; one before the idle fetch loads it on use',
+  },
+  {
+    module: /\/packages\/i18n\/src\/search-rank\.ts$/,
+    why: 'the names-first order of the font search (fonts catalog.ts, loadFontRank) and the command search; until it is in, the font search keeps the popularity order',
+  },
+  lazySelect("Find's Go To, the Markdown block style"),
+  {
+    module: /\/packages\/ui\/src\/svelte\/UnitBox\.svelte$/,
+    why: "the pt inside the Home tab's font size (FontGroup.svelte), drawn once it is in",
+  },
+]
+
+/** Docs' parts loaded on first use and kept offline (`onUseAfterOpen`) */
+export const docsOnUse: AfterOpenRule[] = [
+  {
+    module:
+      /\/apps\/docs\/src\/web-svelte\/(?:Insert|Draw|Design|Layout|References|Review|View|HeaderFooterTools|TableDesign|TableLayout|PictureTab|ShapeFormatTab)\.svelte$/,
+    why: 'the ribbon tabs other than Home (Ribbon.svelte)',
+  },
+  {
+    module:
+      /\/apps\/docs\/src\/web-svelte\/(?:Shortcuts|InsertDialog|FieldDialog|Zoom|InsertEquation|ImageViewer|FontDialog|ParagraphDialog|TablePropertiesDialog|TableCellsDialog|DefineBulletDialog|DefineNumberFormatDialog|DefineMultilevelDialog|SetNumberingValueDialog|AdjustListIndentsDialog|PromptModal|PagePreview|Print|WordCount|AutoCorrect|Preferences|ProtectDialog|PasteSpecial|StyleDialog|CropDialog|MarginDialog|PaperSizeDialog|ReferencesCaptionDialog|ReferencesSourceDialog)\.svelte$/,
+    why: 'the dialogs (docs-dialogs.ts); not the password prompt, which only an encrypted file needs',
+  },
+  {
+    module:
+      /\/apps\/docs\/src\/web-svelte\/(?:NavigationPane|CommentsPanel|StylesPane|ComparePanel)\.svelte$/,
+    why: 'the side panels except Ask AI, which waits for a provider, and Markdown tools, which wait for a Markdown file',
+  },
+  {
+    module: /\/node_modules\/marked\/lib\/marked\.esm\.js$/,
+    why: 'the Markdown parser of a plain-text paste that looks like Markdown (markdown-paste.ts)',
+  },
+  {
+    module:
+      /\/apps\/docs\/src\/renderer\/ai\/(?:agent-surface|render)\.ts$|\/packages\/docs-core\/src\/ai\/tools\.ts$/,
+    why: "the agent's tools, guide, catalogue and executors with its first call or AI press, its render tool's drawing with the first render (docs-shared-agent.md, Browser adapter mount, Render)",
+  },
+  {
+    module: /\/apps\/docs\/src\/web\/capture-as\.ts$/,
+    why: 'Save As in another format (docs-format-entry.md), loaded with its first use',
+  },
+  libraryAgentTools,
+  colorField,
+]
