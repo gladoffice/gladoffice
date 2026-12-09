@@ -404,8 +404,8 @@ export function audioEffectOpeningErrors(preload) {
 
 /**
  * Audio's offline copy, its likely and on-use parts with it, holds no 3D, artboard export or
- * canvas, or image editor code: a shared chunk Rollup groups with the video export (the MP3 encoder's, 2026-12-09)
- * once put three.js and the artboard into Audio's idle preload, 141 files instead of 26
+ * canvas, or image editor code: Rollup can group an Audio part with the video export (the MP3
+ * encoder's shared chunk), which brings three.js and the artboard into Audio's idle preload
  * (config/shared-helpers.ts, oggOpus and audioFlac; audio.md, Budgets).
  */
 export function audioOfflineErrors(preload, report) {
