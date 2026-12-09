@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-// The reference recording in the editor (docs/spec/music/reference.md). Loaded on first use,
-// never in Music's first open.
+// The reference recording in the editor (docs/spec/music/reference.md). Loaded on first use
+// or, for a song that has a reference, just after it opens; never in Music's first open.
 import {
   mixReference,
   monoHead,
@@ -26,13 +26,18 @@ async function decode(bytes: Uint8Array): Promise<AudioBuffer> {
 
 /** The recording of `hash` on this device, decoded; undefined when its bytes are not here. */
 export function recording(hash: string): Promise<AudioBuffer | undefined> {
-  if (held?.hash !== hash) {
-    const buffer = store.get<Uint8Array>('files', hash).then((bytes) => bytes && decode(bytes))
-    held = { hash, buffer }
-    // a failed read or decode is asked again next time
-    buffer.catch(() => held?.buffer === buffer && (held = undefined))
-  }
-  return held.buffer
+  if (held?.hash !== hash)
+    cache(
+      hash,
+      store.get<Uint8Array>('files', hash).then((bytes) => bytes && decode(bytes)),
+    )
+  return held!.buffer
+}
+
+function cache(hash: string, buffer: Promise<AudioBuffer | undefined>): void {
+  held = { hash, buffer }
+  // a failed read or decode is asked again next time
+  buffer.catch(() => held?.buffer === buffer && (held = undefined))
 }
 
 /** the songs open in this page that use each recording */
@@ -66,7 +71,7 @@ class RecordingWatch {
     if (before) this.letGo(before)
     const back = after && this.kept.get(after)
     // the strip reads the recording at once, before the bytes are written back
-    if (back) held = { hash: after, buffer: decode(back) }
+    if (back) cache(after, decode(back))
     this.run(async () => {
       if (back) {
         await store.write([{ store: 'files', key: after, value: back }])
