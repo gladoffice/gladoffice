@@ -342,6 +342,8 @@ export interface ParseExtras {
 export interface ParseOptions {
   /** expand w:altChunk parts into display blocks (off inside the chunk's own parse) */
   expandAltChunks?: boolean
+  // a chunk's own parse keeps counting on the host's, as its controls land in the host's body
+  sdtKeys?: { next: number }
   /** the page size of a section without w:pgSz: the app's default paper, else A4 */
   paper?: ParsedDoc['paper']
   /** the host's pass over the main part before it is read (the save builds from its result) */
@@ -360,10 +362,6 @@ export type DocumentPass = (
     write?(path: string, xml: string): boolean
   },
 ) => Promise<string>
-
-// an inline control's key is unique in the document, so joining two paragraphs never merges
-// two controls on the save
-let nextSdtKey = 0
 
 export async function parseDocx(
   bytes: Uint8Array,
@@ -481,6 +479,7 @@ export async function parseDocx(
       : {}),
     nextZoteroFieldId:
       Math.max(0, ...[...zoteroFieldParagraphs.values()].map((field) => field.id)) + 1,
+    sdtKeys: options.sdtKeys ?? { next: 0 },
     // explicit breaks in any attribute order, plus Word's rendered-page hint
     // (catches natural pages in single-section docs); a false positive only
     // turns page-pinning off, which is the conservative direction
@@ -525,7 +524,15 @@ export async function parseDocx(
       continue
     }
     if (el.name === 'w:altChunk' && options.expandAltChunks !== false) {
-      const expanded = await expandAltChunk(xml, zip, rels, styles, numbering, docPath)
+      const expanded = await expandAltChunk(
+        xml,
+        zip,
+        rels,
+        styles,
+        numbering,
+        buildCtx.sdtKeys,
+        docPath,
+      )
       if (expanded.length > 0) {
         // the chunk element keeps its bytes under the first block; the rest
         // anchor to empty ranges so an untouched save re-emits nothing for them
@@ -731,6 +738,10 @@ interface BuildContext {
   vmlShapeTypes?: ReadonlyMap<string, Record<string, string>>
   /** Per-document identity source for editable Zotero fields. */
   nextZoteroFieldId?: number
+  // An inline control's key is unique in its part, so joining two paragraphs never merges two
+  // controls on a save; counted per parse, so the same file always gives the same model. An
+  // object, so a context copied for a table's pictures keeps counting on the same one.
+  sdtKeys: { next: number }
 }
 
 /** numbering reference of a paragraph: direct w:numPr, falling back to the pStyle's
@@ -790,6 +801,7 @@ async function expandAltChunk(
   rels: Map<string, RelInfo>,
   styles: Map<string, StyleInfo>,
   numbering: Map<string, NumberingDef>,
+  sdtKeys: { next: number },
   sourcePath = 'word/document.xml',
 ): Promise<Block[]> {
   const rId = /\br:id\s*=\s*["']([^"']+)["']/.exec(xml)?.[1]
@@ -812,7 +824,7 @@ async function expandAltChunk(
       }
       return []
     }
-    const sub = await parseDocx(bytes, { expandAltChunks: false })
+    const sub = await parseDocx(bytes, { expandAltChunks: false, sdtKeys })
     for (const [id, info] of sub.styles) if (!styles.has(id)) styles.set(id, info)
     let nextNumId = 1
     for (const id of numbering.keys()) nextNumId = Math.max(nextNumId, (Number(id) || 0) + 1)
@@ -4460,7 +4472,7 @@ function extractRuns(
         walk(childrenOf(node), link, rev)
         const held = runs.slice(first)
         const control: InlineSdt = {
-          key: nextSdtKey++,
+          key: ctx.sdtKeys.next++,
           pr: pr ? serializeXNode(pr) : '',
           ...(endPr ? { endPr: serializeXNode(endPr) } : {}),
           text: held.map((run) => run.text).join(''),
@@ -6872,6 +6884,8 @@ function hfParagraphs(
     styles,
     hfTextboxIndices: new Map(textboxes.map((node, i) => [node, i])),
     xmlSpacePreserve: attrsOf(root)['xml:space'] === 'preserve',
+    // a header or footer part is saved on its own, so its keys only differ within it
+    sdtKeys: { next: 0 },
   } as unknown as BuildContext
   const out: HfParagraph[] = []
   // floating tables (w:tblpPr) anchor to the paragraph that follows them in
