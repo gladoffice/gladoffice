@@ -140,6 +140,8 @@ function cellParaSpec(
   if (fmt?.spaceBeforeAuto) classes.push('sp-auto-b')
   if (fmt?.spaceAfterAuto) classes.push('sp-auto-a')
   if (classes.length) attrs.class = classes.join(' ')
+  // as the editable cell's paragraph carries it (paragraph-marks.ts, SdtExtension)
+  if (fmt?.control) attrs['data-sdt'] = 'true'
   if (content.length === 0) return ['div', attrs, ['br', {}]]
   // runs without w:rtl order LTR inside an RTL paragraph (same rule as the editor's paraContentSpec)
   const ltrRuns =

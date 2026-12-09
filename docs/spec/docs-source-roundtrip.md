@@ -98,24 +98,34 @@ rules those cases hold:
   is part of the shell, and one in a table cell stays around the cell paragraph. A cell
   paragraph split with Enter keeps its control: each cell paragraph remembers the paragraph
   it was opened as, the first part goes back in its place, and the new parts follow it,
-  inside the control when the control is a repeating-section item, else right after the
-  control. Enter at the very start of a controlled cell paragraph leaves its text in the
-  control and puts the new empty paragraph before it (inside a repeating-section item, in
-  the item); the editor marks the paragraph Enter made there, so what is typed in it later
+  inside the control when the control is a repeating-section item or the paragraph was not
+  its last, else right after the control. Enter at the very start of a controlled cell
+  paragraph leaves its text in the control and puts the new empty paragraph before it when
+  the paragraph was the control's first (inside a repeating-section item, in the item), else
+  in the control; the editor marks the paragraph Enter made there, so what is typed in it later
   stays before the control. Enter at the very start of a list item (in a cell or not) puts
   an empty item of the same list before it, as Word does, and the item keeps its place. With cell paragraphs removed or joined, the others go back in their places
   with their controls; a control left without a paragraph goes, and the removed
   paragraph's bookmarks, comment markers and drawings go to the paragraph it was joined to
   (the one before it, else the one after). In the editor a block control in a table cell
   shows as one in the body does: its paragraphs carry the control (`data-sdt`), and with the
-  caret in it the control's box and name light up over all its paragraphs. A paragraph that
-  Enter put outside the control (before it, or after it outside a repeating-section item)
-  does not (2026-12-09). Inline controls are told apart by keys counted per parse; an
-  altChunk's controls count on from the host's, so a host paragraph joined with a chunk
-  paragraph keeps both controls.
+  caret in it the control's box and name light up over all its paragraphs; with the caret in
+  controls nested in one another (a cell control in a body control around the table), the
+  innermost one lights up. Its name shows as written (`R&D`, not the XML's `R&amp;D`), and an
+  unnamed one's label follows the UI language. A paragraph that Enter put outside the control, by the rules
+  above, does not; one Enter put inside it does, so a reopen marks the same paragraphs
+  (2026-12-09). The paragraphs of a control in a nested table's cell carry `data-sdt` too.
+  The marks of a table are worked out again only when an edit touches that table, and the
+  caret finds its control in one pass over them. Inline controls are told apart by keys
+  counted per parse; an altChunk's controls count on from the host's, so a host paragraph
+  joined with a chunk paragraph keeps both controls.
   - `a host inline control joined with an altChunk's keeps both controls`
   - `joining or removing cell paragraphs keeps the content controls of the others`
   - `a block content control in a table cell marks its paragraphs, not the ones Enter put outside it`
+  - `a paragraph split inside a cell control, not at its end or start, stays in the control and keeps its mark`
+  - `the caret in a cell control inside a body control lights up the cell control`
+  - `a control in a nested table cell marks its paragraph`
+  - `typing outside the tables does not work out the cell control marks again`
   - `Docs content controls in a cell: removing the paragraphs between them and Enter at a control’s start keep every control`
   - `Docs a control’s paragraphs in a cell join and go one by one, and the control keeps the rest`
   - `Docs content controls: an edit inside a control and Enter at the start of a controlled paragraph survive a save and a reopen`

@@ -423,6 +423,16 @@ describe('data-bound content controls', () => {
     )
   })
 
+  it('a control run formatting with a tracked format change is copied whole', async () => {
+    const rPr =
+      '<w:rPr><w:b/><w:rPrChange w:id="7" w:author="A"><w:rPr><w:i/></w:rPr></w:rPrChange></w:rPr>'
+    const opened = await refreshDataBindings(
+      bound(path('name'), '<w:p/>', `<w:text/>${rPr}`),
+      pkgOf(store('<ns0:name>Ann</ns0:name>'), []),
+    )
+    expect(opened).toContain(`<w:p><w:r>${rPr}<w:t xml:space="preserve">Ann</w:t></w:r></w:p>`)
+  })
+
   it('an edit of an inline control that had no run is written into its node', async () => {
     const bytes = await buildDocx({
       bodyXml: `<w:p>${run('Name: ')}${bound(path('name'), '')}</w:p>`,

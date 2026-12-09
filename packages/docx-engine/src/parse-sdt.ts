@@ -2,6 +2,7 @@
 // Modified by GladOffice.
 // Structured document tags (w:sdt): block-level SDT classification and the
 // split of an SDT's run/table content.
+import { decodeEntities } from './parse-xml-text'
 import type { SdtShell } from './types'
 
 /**
@@ -66,7 +67,7 @@ export function sdtMeta(sdtXml: string): Pick<SdtShell, 'alias' | 'tag' | 'contr
   // tag first so the value can't belong to a later sibling element
   const attrVal = (tag: string): string => {
     const m = /\bw:val=(?:"([^"]*)"|'([^']*)')/.exec(tag)
-    return m?.[1] ?? m?.[2] ?? ''
+    return decodeEntities(m?.[1] ?? m?.[2] ?? '')
   }
   const alias = attrVal(/<w:alias[^>]*>/.exec(sdtPrXml)?.[0] ?? '')
   const tag = attrVal(/<w:tag[^>]*>/.exec(sdtPrXml)?.[0] ?? '')

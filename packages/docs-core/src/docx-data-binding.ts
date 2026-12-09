@@ -209,6 +209,21 @@ function splice(xml: string, edits: [number, number, string][]): string {
   return out + xml.slice(at)
 }
 
+// the first whole w:rPr: a tracked format change (w:rPrChange) holds a w:rPr of its own
+function runProps(xml: string): string {
+  const tag = /<(\/?)w:rPr\b[^>]*?(\/?)>/g
+  let depth = 0
+  let start = 0
+  for (let m = tag.exec(xml); m; m = tag.exec(xml)) {
+    if (m[2]) {
+      if (!depth) return m[0]
+    } else if (!m[1]) {
+      if (!depth++) start = m.index
+    } else if (!--depth) return xml.slice(start, m.index + m[0].length)
+  }
+  return ''
+}
+
 // Word runs the lines of a control that is not multi-line together
 const shown = (value: string, multi: boolean) => value.split(/\r\n?|\n/).join(multi ? '\n' : '')
 
@@ -237,7 +252,7 @@ function refreshedContent(
     content,
     runs.map((run, i) => {
       const open = /^<w:r(?:\s[^>]*)?>/.exec(run[0])![0]
-      const rPr = /<w:rPr>[\s\S]*?<\/w:rPr>/.exec(run[0])?.[0] ?? ''
+      const rPr = runProps(run[0])
       return [run.index, run.index + run[0].length, i === 0 ? `${open}${rPr}${text}</w:r>` : '']
     }),
   )
@@ -250,11 +265,9 @@ export const refreshDataBindings: DocumentPass = async (xml, pkg) => {
   const edits = controls(xml, await loadStores(pkg)).flatMap((c): [number, number, string][] => {
     const value = c.plain && c.node && textOf(c.node)
     // sdtEndPr, after sdtPr in the shell, formats the control's end mark, not its content
-    const rPr = /<w:rPr\s*>[\s\S]*?<\/w:rPr\s*>/.exec(
-      c.shell.slice(0, c.shell.indexOf('</w:sdtPr')),
-    )
+    const rPr = runProps(c.shell.slice(0, c.shell.indexOf('</w:sdtPr')))
     const content = value
-      ? refreshedContent(xml.slice(c.from, c.to), value, c.multi, rPr?.[0] ?? '')
+      ? refreshedContent(xml.slice(c.from, c.to), value, c.multi, rPr)
       : undefined
     // the value replaces the placeholder text, so the control no longer shows it
     const shell = c.shell.replace(/<w:showingPlcHdr\s*\/>/, '')

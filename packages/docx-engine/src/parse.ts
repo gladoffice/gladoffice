@@ -5631,13 +5631,21 @@ function cellParaControls(tc: XNode): Map<XNode, NonNullable<TableParagraph['con
   const out = new Map<XNode, NonNullable<TableParagraph['control']>>()
   let groups = 0
   const visit = (node: XNode, control?: NonNullable<TableParagraph['control']>): void => {
-    for (const child of childrenOf(node)) {
+    // text nodes (indentation) have no element name
+    const kids = childrenOf(node).filter((child) => nameOf(child) !== undefined)
+    kids.forEach((child, i) => {
       const name = nameOf(child)
       if (name === 'w:p') {
-        if (control) out.set(child, control)
+        // where Enter's new paragraphs go (generate.ts, patchCellXml)
+        if (control)
+          out.set(child, {
+            ...control,
+            ...(i === 0 ? { first: true as const } : {}),
+            ...(i === kids.length - 1 ? { last: true as const } : {}),
+          })
       } else if (name === 'w:sdt') {
         const content = findChild(child, 'w:sdtContent')
-        if (!content) continue
+        if (!content) return
         const sdtPr = findChild(child, 'w:sdtPr')
         const prXml = sdtPr ? serializeXNode(sdtPr) : ''
         const { alias, tag } = sdtMeta(prXml)
@@ -5647,7 +5655,7 @@ function cellParaControls(tc: XNode): Map<XNode, NonNullable<TableParagraph['con
           ...(prXml.includes('<w15:repeatingSectionItem') ? { item: true as const } : {}),
         })
       }
-    }
+    })
   }
   visit(tc)
   return out
