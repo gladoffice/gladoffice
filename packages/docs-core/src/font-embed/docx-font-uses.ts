@@ -188,10 +188,13 @@ const EAST_ASIAN = [
 const COMPLEX = [
   0x0590, 0x08ff, 0x0900, 0x0dff, 0x0e00, 0x0fff, 0x1780, 0x17ff, 0xfb1d, 0xfdff, 0xfe70, 0xfeff,
 ]
-// scripts other than Latin and East Asian: Greek to Mongolian, Greek Extended, Cyrillic
-// Extended-B, the presentation forms (charsets, section 5, rule 3)
-const OTHER_SCRIPT = [
-  0x0370, 0x1cff, 0x1f00, 0x1fff, 0xa640, 0xa6ff, 0xfb13, 0xfdff, 0xfe70, 0xfeff,
+// Latin text for the charset (section 5, rule 2): Latin and its extensions, the
+// punctuation, symbol and private use blocks, variation selectors, math letters, emoji;
+// every other character outside the East Asian slot is another script (rule 3)
+const LATIN = [
+  0x0000, 0x036f, 0x1d00, 0x1eff, 0x2000, 0x2bff, 0x2c60, 0x2c7f, 0x2e00, 0x2e7f, 0xa720, 0xa7ff,
+  0xab30, 0xab6f, 0xe000, 0xf8ff, 0xfb00, 0xfb06, 0xfe00, 0xfe0f, 0xfe20, 0xfe2f, 0xfff0, 0xffff,
+  0x1d400, 0x1d7ff, 0x1f000, 0x1faff, 0xe0000, 0xe01ef,
 ]
 
 type Slot = 'ascii' | 'hAnsi' | 'eastAsia' | 'cs'
@@ -224,8 +227,7 @@ class Uses {
             ? (props.hAnsi ?? props.ascii)
             : props[slot]
       if (!family) continue
-      if (slot !== 'eastAsia' && inRanges(cp, OTHER_SCRIPT))
-        this.otherScript.add(family.toLowerCase())
+      if (slot !== 'eastAsia' && !inRanges(cp, LATIN)) this.otherScript.add(family.toLowerCase())
       if (slot === 'eastAsia') {
         const charset = charsetOfLang(props.eastAsiaLang) ?? charsetOfChar(cp) ?? ''
         const key = family.toLowerCase()
@@ -382,15 +384,31 @@ export function docxFamilyCharsets(parts: DocxParts): Map<string, Charset | 'oth
   return out
 }
 
+/** The theme's fonts with the theme languages of `w:themeFontLang`, as the engine reads them. */
+function themeFontsOf(themeXml: string, settings: string): ThemeFonts | null {
+  const fonts = readThemeFonts(themeXml)
+  if (!fonts) return null
+  // the engine's reader keeps character references (`&#x660E;`) as written
+  const decoded = JSON.parse(JSON.stringify(fonts), (_, value: unknown) =>
+    typeof value === 'string' ? decodeEntities(value) : value,
+  ) as ThemeFonts
+  const lang = /<w:themeFontLang\b[^>]*>/.exec(settings)?.[0] ?? ''
+  const eaLang = /\bw:eastAsia="([^"]+)"/.exec(lang)?.[1]
+  const bidiLang = /\bw:bidi="([^"]+)"/.exec(lang)?.[1]
+  if (eaLang) decoded.eaLang = eaLang
+  if (bidiLang) decoded.bidiLang = bidiLang
+  return decoded
+}
+
 function scanPackage(parts: DocxParts): Uses {
   const text = (path: string | undefined) =>
     path && parts[path] ? strFromU8(parts[path]) : undefined
   const main = docxMainPart(parts)
   const rels = docxRelationships(parts, main)
-  const theme = readThemeFonts(text(rels.find(([type]) => type === 'theme')?.[1]) ?? '')
-  const settings = text(rels.find(([type]) => type === 'settings')?.[1]) ?? ''
-  const eaLang = /<w:themeFontLang\b[^>]*\bw:eastAsia="([^"]+)"/.exec(settings)?.[1]
-  if (theme && eaLang) theme.eaLang = eaLang
+  const theme = themeFontsOf(
+    text(rels.find(([type]) => type === 'theme')?.[1]) ?? '',
+    text(rels.find(([type]) => type === 'settings')?.[1]) ?? '',
+  )
   const styles = readStyles(text(rels.find(([type]) => type === 'styles')?.[1]), theme)
   const uses = new Uses()
   const content = [main, ...rels.filter(([type]) => CONTENT.has(type)).map(([, path]) => path)]

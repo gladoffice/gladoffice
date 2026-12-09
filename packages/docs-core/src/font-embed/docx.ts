@@ -522,7 +522,7 @@ function fontClasses(
 
 /** the `w:charset` of `family`'s entry in a font table */
 function ownCharset(table: string, family: string): string | undefined {
-  return /\bw:charset\s+w:val="([^"]*)"/.exec(fontEntry(table, family) ?? '')?.[1]
+  return /<w:charset\b[^>]*?\sw:val="([^"]*)"/.exec(fontEntry(table, family) ?? '')?.[1]
 }
 
 /** the first `w:font` of `family` in a font table */

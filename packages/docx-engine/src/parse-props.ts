@@ -743,6 +743,8 @@ const EA_LANG_SCRIPT: Record<string, string> = {
   'zh-tw': 'Hant',
   'zh-hk': 'Hant',
   'zh-mo': 'Hant',
+  'zh-hans': 'Hans',
+  'zh-hant': 'Hant',
 }
 
 /** themeFontLang w:bidi → theme script-table tag (<a:font script=…>) */

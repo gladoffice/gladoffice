@@ -285,7 +285,9 @@ embedFaces(uses, stored, setting): Promise<{ faces: EmbedFace[]; kept: { family:
     script of `w:themeFontLang w:eastAsia`, else that language's Word default (Yu Gothic and
     Yu Mincho for Japanese, Malgun Gothic for Korean), else DengXian, never the literal; and an
     ASCII or high ANSI slot that references an East Asian theme font (`minorEastAsia`) draws
-    its characters in the same face. The value, from `declared`, the bits **every**
+    its characters in the same face. An empty complex-script slot is likewise the theme's
+    font for the script of `w:themeFontLang w:bidi`, else Times New Roman; `zh-Hant` picks
+    the `Hant` script font; theme names are read with their character references decoded. The value, from `declared`, the bits **every**
     embedded face of the family declares:
     1. a family the document draws East Asian text in (the characters of the runs whose East
        Asian slot, `w:eastAsia` through styles and theme, is the family) wants the charset of
@@ -300,8 +302,10 @@ embedFaces(uses, stored, setting): Promise<{ faces: EmbedFace[]; kept: { family:
     2. a family the document draws only Latin text in gets `00`, and bit 0 is set in every
        face that lacks it;
     3. a family that draws text of another script (Greek, Cyrillic, Hebrew, Arabic, Thai, the
-       Indic scripts: U+0370 to U+1CFF, U+1F00 to U+1FFF, U+A640 to U+A6FF, U+FB13 to U+FDFF,
-       U+FE70 to U+FEFF) and no East Asian text keeps a charset its faces declare: the
+       Indic scripts, Adlam, Tifinagh: any character outside the East Asian slot that is not
+       Latin, where Latin is U+0000 to U+036F, the Latin extensions, the punctuation, symbol,
+       private use and variation selector blocks, the math letters and emoji) and no East
+       Asian text keeps a charset its faces declare: the
        entry's own `w:charset` when `declared` has its bit, else `00` when it has bit 0, else
        the first other charset `declared` has (in the order above); with none of them, the
        entry's own charset, else `00`. No face changes (an Arabic face declaring only 1256
@@ -465,6 +469,7 @@ docx (`embedDocxFonts`; Docs tests):
 - `an East Asian theme font with an empty ea takes the script font of the theme language`
   (else the language's Word default, else DengXian, never the literal beside it)
 - `a Latin slot that references an East Asian theme font draws its characters in that font`
+- `theme fonts are read as the engine reads them, with both theme languages`
 - `spaces other than U+0020 are characters the text draws` (`docxFontUses`)
 - `East Asian text gets the wanted charset all faces declare, else another, else a bit to set`
   (`chooseCharset`; a Traditional Chinese face in `zh-CN` text gives `88`)

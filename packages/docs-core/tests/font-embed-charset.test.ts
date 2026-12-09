@@ -195,7 +195,9 @@ describe('the charset each family wants', () => {
           run('w:ascii="Latin" w:hAnsi="Latin" w:cs="Arabic"', 'Ab مرحبا') +
             run('w:ascii="Cyr" w:hAnsi="Cyr"', 'Привет 1') +
             run('w:ascii="Greek" w:hAnsi="Greek" w:eastAsia="Greek"', 'αβ 中文', 'zh-CN') +
-            run('w:ascii="Accents" w:hAnsi="Accents"', 'Łódź Việt –'),
+            run('w:ascii="Accents" w:hAnsi="Accents"', 'Łódź Việt – → 😀') +
+            run('w:ascii="Adlam" w:hAnsi="Adlam"', '𞤀𞤣𞤤𞤢𞤥') +
+            run('w:ascii="Tifinagh" w:hAnsi="Tifinagh"', 'ⵜⴰⵎⴰⵣⵉⵖⵜ'),
         ),
       ),
     )
@@ -205,7 +207,24 @@ describe('the charset each family wants', () => {
       cyr: 'other',
       greek: '86',
       accents: '00',
+      adlam: 'other',
+      tifinagh: 'other',
     })
+  })
+
+  it('theme fonts are read as the engine reads them, with both theme languages', () => {
+    const theme = `${DECL}<a:theme xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" name="T"><a:themeElements><a:fontScheme name="T"><a:majorFont><a:latin typeface="Head"/><a:ea typeface=""/><a:cs typeface=""/></a:majorFont><a:minorFont><a:latin typeface="Body"/><a:ea typeface=""/><a:cs typeface=""/><a:font script="Hans" typeface="Theme SC"/><a:font script="Hant" typeface="Theme &#x7E41;"/><a:font script="Arab" typeface="Arab Face"/></a:minorFont></a:fontScheme></a:themeElements></a:theme>`
+    const settings = `${DECL}<w:settings xmlns:w="${W}"><w:themeFontLang w:val="en-US" w:eastAsia="zh-Hant" w:bidi="ar-SA"/></w:settings>`
+    const uses = docxFontUses(
+      unzipSync(
+        docx(
+          run('w:eastAsiaTheme="minorEastAsia"', '中文') +
+            run('w:cstheme="minorBidi" w:ascii="Latin" w:hAnsi="Latin"', 'مرحبا'),
+          { theme, settings },
+        ),
+      ),
+    )
+    expect(uses.map((u) => u.family)).toEqual(['Theme 繁', 'Arab Face'])
   })
 })
 
@@ -379,7 +398,13 @@ describe('the font table entry of an embedded font', () => {
 
   it("an Arabic family's B2 survives a save and its faces keep their bits", async () => {
     const arabic = withCodePages(1 << 6)
-    const table = `${DECL}<w:fonts xmlns:w="${W}" xmlns:r="${R}"><w:font w:name="Sans Arabic"><w:charset w:val="B2"/></w:font></w:fonts>`
+    const table = `${DECL}<w:fonts xmlns:w="${W}" xmlns:r="${R}"><w:font w:name="Sans Arabic"><w:charset w:val="B2"/></w:font><w:font w:name="Both"><w:charset w:characterSet="windows-1256" w:val="B2"/></w:font></w:fonts>`
+    const both = await embedDocxFonts(
+      docx(run('w:ascii="Both" w:hAnsi="Both" w:cs="Both"', 'مرحبا'), { fontTable: table }),
+      [face('Both', withCodePages((1 << 6) | BIT.latin))],
+      ON,
+    )
+    expect(charsetIn(strFromU8(unzipSync(both)['word/fontTable.xml']), 'Both')).toBe('B2')
     const out = await embedDocxFonts(
       docx(run('w:ascii="Sans Arabic" w:hAnsi="Sans Arabic" w:cs="Sans Arabic"', 'مرحبا 12'), {
         fontTable: table,
