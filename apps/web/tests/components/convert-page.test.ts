@@ -390,7 +390,7 @@ it("Settings starts at each group's defaults and passes the chosen values to the
   await vi.waitFor(() => expect(engine.convertFiles).toHaveBeenCalled())
   expect(vi.mocked(engine.convertFiles).mock.calls[0]![1].settings).toEqual({
     export: {
-      gif: { width: 360, fps: 15 },
+      gif: { width: 360, fps: 15, perPage: 5 },
       images: { quality: 70, scale: 2 },
       epub: { toc: false },
     },

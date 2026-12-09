@@ -389,6 +389,7 @@ it("an Export target passes the chosen settings and reports the export's progres
     resolution: 720,
     fps: 30,
     videoQuality: 'high',
+    perPage: 5,
   })
   expect(fileProgress.mock.calls).toEqual([
     [1, 4],
@@ -400,7 +401,11 @@ it("an Export target passes the chosen settings and reports the export's progres
   // a group nobody chose for: its start values
   const gif = { kind: 'svg' as const, target: target({ id: 'gif', options: 'gif' }) }
   await convertFiles([job('wave.svg', gif)])
-  expect(hosts[2]!.exportAs).toHaveBeenCalledWith('gif', undefined, { width: 720, fps: 15 })
+  expect(hosts[2]!.exportAs).toHaveBeenCalledWith('gif', undefined, {
+    width: 720,
+    fps: 15,
+    perPage: 5,
+  })
 })
 
 it('an MP4 written as WebM is named .webm and keeps its notice', async () => {
