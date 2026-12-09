@@ -646,8 +646,9 @@ last column (XFD) are LET names, not a column range`.
     has it so, `yyyy-dd-mm` in Kyrgyzstan); two-digit
     years are 1930–2029; the cell takes the region's short date (format 14). A typed date may
     leave out the year (`9.3`, `9/3` in Britain: this year, format `d-mmm`), and may end in a
-    24-hour time after a space (`9.3.2016 14:30`, seconds too): the cell takes the region's
-    short date with `hh:mm` (format 22).
+    24-hour time after a space (`9.3.2016 14:30`; seconds are kept in the value, as Excel
+    keeps them): the cell takes the region's short date with `hh:mm`, which Save writes as
+    format 22.
 
   Typing (`apps/sheets/src/renderer/region-typing.ts`; not in en-US, where Univer's own
   reading stays): the cell editor and the formula bar show a number with the region's decimal
