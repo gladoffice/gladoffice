@@ -36,7 +36,8 @@ and UI belong in `apps/web` and the editor packages. The mobile app is the same 
 - `bun run --filter @gladoffice/desktop test` (`cargo test` on `src-tauri`).
 - `node --test apps/desktop/scripts/*.test.mjs` for the scripts (CI lists them in the
   release suites' `desktop` job, `.github/workflows/release-suite.yml`; `docs/testing/ci.md`).
-- `bun run --filter @gladoffice/desktop build` (`tauri build`) takes the converter from
+- `bun run --filter @gladoffice/desktop build` (`tauri build`; on Linux the AppImage's
+  GStreamer plugins and their licences are staged first, `scripts/appimage-gst.mjs`) takes the converter from
   `GLADOFFICE_CONVERT_DIR` unless told to build without it; `dev` runs `tauri dev`.
 - No typecheck script; not part of the root `test:all`.
 

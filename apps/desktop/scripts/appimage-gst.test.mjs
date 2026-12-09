@@ -74,6 +74,7 @@ function withSystem(run) {
   try {
     const system = join(root, 'system')
     const docs = join(root, 'doc')
+    const licenses = join(root, 'common-licenses')
     mkdirSync(system)
     for (const [name, bytes] of Object.entries(files)) writeFileSync(join(system, name), bytes)
     writeFileSync(join(system, 'README'), 'not a plugin')
@@ -83,8 +84,14 @@ function withSystem(run) {
       'gstreamer1.0-plugins-good',
     ]) {
       mkdirSync(join(docs, pkg), { recursive: true })
-      writeFileSync(join(docs, pkg, 'copyright'), `Copyright of ${pkg}`)
+      // Debian's copyright files name the licence texts they do not repeat
+      writeFileSync(
+        join(docs, pkg, 'copyright'),
+        `Copyright of ${pkg}\nThe licence is in \`/usr/share/common-licenses/LGPL-2.1'.\n`,
+      )
     }
+    mkdirSync(licenses)
+    writeFileSync(join(licenses, 'LGPL-2.1'), 'GNU LESSER GENERAL PUBLIC LICENSE 2.1')
     // the AppDir as the bundler leaves it: the plugins, and the doc folder tauri.conf maps
     const appDirOf = (staged) => {
       const appDir = join(root, 'gladoffice.AppDir')
@@ -97,16 +104,17 @@ function withSystem(run) {
       })
       return appDir
     }
-    run({ root, system, docs, appDirOf })
+    const options = { owner: packageOf, docs, licenses }
+    run({ root, system, docs, licenses, options, appDirOf })
   } finally {
     rmSync(root, { recursive: true, force: true })
   }
 }
 
 test("the AppImage stages and keeps only GStreamer's own, base and good plugins", () => {
-  withSystem(({ root, system, docs, appDirOf }) => {
+  withSystem(({ root, system, options, appDirOf }) => {
     const staged = join(root, 'staged')
-    assert.deepEqual(stage(system, staged, { owner: packageOf, docs }), kept)
+    assert.deepEqual(stage(system, staged, options), kept)
     assert.deepEqual(
       readdirSync(staged)
         .filter((name) => name.endsWith('.so'))
@@ -135,12 +143,17 @@ test("the AppImage stages and keeps only GStreamer's own, base and good plugins"
 })
 
 test("every bundled plugin carries its package's copyright file", () => {
-  withSystem(({ root, system, docs, appDirOf }) => {
+  withSystem(({ root, system, docs, licenses, options, appDirOf }) => {
     const staged = join(root, 'staged')
-    stage(system, staged, { owner: packageOf, docs })
-    assert.equal(
+    stage(system, staged, options)
+    assert.match(
       readFileSync(join(staged, 'doc', 'gstreamer1.0-plugins-good', 'copyright'), 'utf8'),
-      'Copyright of gstreamer1.0-plugins-good',
+      /^Copyright of gstreamer1\.0-plugins-good/,
+    )
+    // the licence texts they name travel too
+    assert.equal(
+      readFileSync(join(staged, 'doc', 'common-licenses', 'LGPL-2.1'), 'utf8'),
+      'GNU LESSER GENERAL PUBLIC LICENSE 2.1',
     )
     assert.match(
       readFileSync(join(staged, 'doc', 'plugins.txt'), 'utf8'),
@@ -148,6 +161,10 @@ test("every bundled plugin carries its package's copyright file", () => {
     )
     const appDir = appDirOf(staged)
     const doc = join(appDir, 'usr', 'share', 'doc', 'gladoffice', 'gstreamer')
+    assert.deepEqual(verify(appDir), kept)
+    rmSync(join(doc, 'common-licenses', 'LGPL-2.1'))
+    assert.throws(() => verify(appDir), /licence texts missing: LGPL-2\.1/)
+    writeFileSync(join(doc, 'common-licenses', 'LGPL-2.1'), 'GNU LESSER GENERAL PUBLIC LICENSE 2.1')
     rmSync(join(doc, 'libgstreamer1.0-0', 'copyright'))
     assert.throws(
       () => verify(appDir),
@@ -156,10 +173,13 @@ test("every bundled plugin carries its package's copyright file", () => {
     // a plugin the list does not name
     writeFileSync(join(doc, 'plugins.txt'), 'libgstapp.so gstreamer1.0-plugins-base\n')
     assert.throws(() => verify(appDir), /no package named for: libgstcoreelements\.so/)
-    // a package whose copyright file the system lacks stops the staging
+    // a licence text or a copyright file the system lacks stops the staging
+    rmSync(join(licenses, 'LGPL-2.1'))
+    assert.throws(() => stage(system, join(root, 'again'), options), /LGPL-2\.1/)
+    writeFileSync(join(licenses, 'LGPL-2.1'), 'GNU LESSER GENERAL PUBLIC LICENSE 2.1')
     rmSync(join(docs, 'gstreamer1.0-plugins-good', 'copyright'))
     assert.throws(
-      () => stage(system, join(root, 'again'), { owner: packageOf, docs }),
+      () => stage(system, join(root, 'again'), options),
       /gstreamer1\.0-plugins-good.*copyright/,
     )
   })

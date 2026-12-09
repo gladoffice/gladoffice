@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The notice after a video export (docs/spec/video.md, 4; docs/spec/desktop.md, Linux media).
 import { describe, expect, it } from 'vitest'
-import { needsCodecHelp, videoNotice } from './export-formats'
+import { asksMediaHelp, needsCodecHelp, noticeHelp, videoNotice } from './export-formats'
 
 const APT = { command: 'sudo apt install gstreamer1.0-plugins-bad', aac: true }
 const DNF = {
@@ -43,6 +43,15 @@ describe('videoNotice', () => {
     expect(videoNotice(['opus-sound'], [], [], 'mp4', 'mp4', appimage)).toBe(
       'Exported. The sound is Opus because this browser cannot encode AAC; some players and apps may not play it.',
     )
+    // MediaRecorder's WebM (no `no-h264`): the help is still asked and handed over
+    const notes = ['fallback', 'openh264-offer']
+    expect(asksMediaHelp(notes)).toBe(true)
+    expect(noticeHelp(notes, appimage)).toBe(appimage)
+    expect(videoNotice(notes, [], [], 'webm', 'mp4', noticeHelp(notes, appimage))).toContain(
+      ' Turn on “OpenH264',
+    )
+    expect(noticeHelp(notes, APT)).toBeNull()
+    expect(noticeHelp(['fallback', 'no-h264'], APT)).toBe(APT)
     // elsewhere the switch stays the alternative to the install advice
     expect(
       videoNotice(['fallback', 'no-h264', 'openh264-offer'], [], [], 'webm', 'mp4', APT),

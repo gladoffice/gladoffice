@@ -138,6 +138,11 @@ test('the AppImage bundles its staged GStreamer plugins and the build verifies t
   // docs/spec/desktop.md, Linux media: base and good only, never bad, ugly or libav
   const conf = JSON.parse(read('../src-tauri/tauri.conf.json'))
   assert.equal(conf.bundle.linux.appimage.bundleMediaFramework, true)
+  // a local build stages them as the workflows do
+  assert.equal(
+    JSON.parse(read('../package.json')).scripts.build,
+    'node scripts/appimage-gst.mjs build',
+  )
   // the plugins' copyright files, from the folder the workflows stage
   assert.equal(
     conf.bundle.linux.appimage.files['/usr/share/doc/gladoffice/gstreamer'],

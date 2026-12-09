@@ -224,8 +224,10 @@ bundled plugin carries its package's copyright file` (`appimage-gst.test.mjs`).
   on a plugin whose package or copyright file is missing from that folder,
   and when one the WebM export needs is missing (`coreelements`, `app`, `vpx`, `opus`,
   `matroska`). The release workflow and the release suite both stage and verify, and install
-  `gstreamer1.0-plugins-base` and `-good` by name; a local AppImage build sets
-  `GSTREAMER_PLUGINS_DIR` the same way, or bundles every plugin the machine has.
+  `gstreamer1.0-plugins-base` and `-good` by name; on Linux the package's own build
+  (`bun run --filter @gladoffice/desktop build`, `appimage-gst.mjs build`) stages the same
+  way before `tauri build`. A copyright file's references to `/usr/share/common-licenses/…`
+  travel as `common-licenses/` beside it, and `verify` fails on one that is missing.
 
 Acceptance: (`apps/desktop/src-tauri`, `cargo test`) `the_linux_webview_gets_shared_memory_and_a_drawable_video_sink`,
 `reads_the_distribution_ids_from_os_release`, `reads_the_variant_of_an_image_based_fedora`,

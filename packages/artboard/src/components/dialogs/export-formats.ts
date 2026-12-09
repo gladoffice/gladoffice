@@ -141,6 +141,17 @@ export const needsCodecHelp = (notes: string[], help?: MediaHelp | null) =>
   notes.includes('no-h264') || (notes.includes('opus-sound') && (help?.aac ?? true))
 
 /**
+ * whether to ask for the Linux desktop help: for the install advice, or for an AppImage's
+ * pointer to OpenH264, which MediaRecorder's WebM offers without `no-h264`
+ */
+export const asksMediaHelp = (notes: string[]) =>
+  needsCodecHelp(notes) || notes.includes('openh264-offer')
+
+/** the help `videoNotice` gets: where it advises, and always in an AppImage */
+export const noticeHelp = (notes: string[], asked: MediaHelp | null) =>
+  asked && (needsCodecHelp(notes, asked) || asked.appimage) ? asked : null
+
+/**
  * the notice after a video export: what it could not do as the show does; `help`, in the
  * Linux desktop app, names what to install where the system's codecs fell short
  */
