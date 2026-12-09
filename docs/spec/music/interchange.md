@@ -13,6 +13,17 @@ the `.gladmusic` file. Importers and exporters live in `packages/music-core/src/
 (`InterchangeNote[]`: `{kind: 'dropped' | 'approximated', part?, measure?, what}`) of
 everything it could not carry over exactly, by part and measure, so a converted piece
 shows where it deviates. Exporters write auto tracks out as notes (the arranger's events).
+The editor shows a report in its **Conversion report** dialog, grouped: notes of the same
+kind, part and text are one line with their measures as runs (`groupReport`,
+`measureRanges` in `interchange/report.ts`), so MIDI's chord symbols dropped bar by bar read
+"Dropped — Verse, measures 1–28: chord symbols dropped"; at most 50 lines, then "and N
+more". The title is the dialog's own (`dialogs.alert(message, title)`), and a long body
+scrolls between it and OK, which stay in view in a short window (the shell's confirm dialog).
+Acceptance: `groupReport puts one note per kind, part and what, with its measures`,
+`measureRanges joins runs of measures` (`packages/music-core/tests/report-group.test.ts`);
+`music conversion report groups a repeated note into one line with its measures, under its own
+title` (`apps/music/tests/import-export.test.ts`); `shell: a long confirm message scrolls under
+the title while the buttons stay in view` (`apps/web/tests/components/dialog-frame.test.ts`).
 
 | Function                                                 | Formats                     |
 | -------------------------------------------------------- | --------------------------- |

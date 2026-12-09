@@ -243,7 +243,7 @@ export type EditorToShell =
   /** save an export (a PNG, a zip…) through the shell's platform */
   | { type: 'export'; requestId: string; file: OfficeFile }
   /** the platform's `dialogs` in a frame: the shell's own dialog (`alone`: an alert) */
-  | { type: 'confirm'; requestId: string; message: string; alone?: boolean }
+  | { type: 'confirm'; requestId: string; message: string; alone?: boolean; title?: string }
   /**
    * a blank document of a kind, or an unsaved one the editor derived (`file`); `untitled`: it
    * keeps the "Untitled …" of its kind, not the file's name (a template's New file)

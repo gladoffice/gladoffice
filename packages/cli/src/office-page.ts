@@ -4,7 +4,12 @@
 // office-page.mjs bundles with this module) and that editor's Export PDF makes the bytes, as
 // the app's hidden editor does for Batch convert. The file comes from the CLI at /input;
 // the PDF goes back through the headless export's chunks (design-page-export.ts).
-import { platform, type EditorContext, type EditorHandle, type Platform } from '@gladoffice/platform'
+import {
+  platform,
+  type EditorContext,
+  type EditorHandle,
+  type Platform,
+} from '@gladoffice/platform'
 import { AgentSurfaceError } from '@gladoffice/platform/agent-surface'
 import { exportProgress, keepExport, startExport } from './design-page-export'
 
@@ -50,7 +55,7 @@ function quietPlatform(notes: string[]): Platform {
       remove: async () => {},
     },
     dialogs: {
-      alert: async (message) => void notes.push(message),
+      alert: async (message, title) => void notes.push(title ? `${title}\n\n${message}` : message),
       confirm: async () => true,
     },
   }

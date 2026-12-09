@@ -383,7 +383,7 @@ function quietPlatform(notes: string[]): Platform {
       remove: async () => {},
     },
     dialogs: {
-      alert: async (message) => void notes.push(message),
+      alert: async (message, title) => void notes.push(title ? `${title}\n\n${message}` : message),
       confirm: async () => true,
     },
   }

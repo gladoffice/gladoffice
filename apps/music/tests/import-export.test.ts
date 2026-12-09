@@ -114,7 +114,8 @@ it('music imports notation into a new gladmusic tab and shows its report', async
     kind: 'dropped' as const,
     part: 'Piano',
     measure: i + 1,
-    what: 'trill',
+    // different notes: a repeated one is grouped into one line
+    what: `trill ${i + 1}`,
   }))
   const mix = [
     {
@@ -151,7 +152,7 @@ it('music imports notation into a new gladmusic tab and shows its report', async
   expect(parseMusicFile(output.bytes).meta.title).toBe('Imported')
   await vi.waitFor(() => expect(app.context.platform.dialogs.alert).toHaveBeenCalledOnce())
   const text = vi.mocked(app.context.platform.dialogs.alert).mock.calls[0]![0]
-  expect(text).toContain('Dropped — Piano, measure 1: trill')
+  expect(text).toContain('Dropped — Piano, measure 1: trill 1')
   expect(text).toContain('and 3 more')
   expect(text).not.toContain('measure 51:')
   // the default mix follows the deviations, as information
@@ -471,7 +472,26 @@ it('replaces the score when the host cannot open a new tab and displays export r
   await app.handle.exportAs!('mid')
   expect(app.context.platform.dialogs.alert).toHaveBeenCalledWith(
     expect.stringContaining('velocity'),
+    'Conversion report',
   )
+})
+
+it('music conversion report groups a repeated note into one line with its measures, under its own title', async () => {
+  converters.exportMidi.mockReturnValue({
+    bytes: new Uint8Array([1]),
+    report: Array.from({ length: 28 }, (_, i) => ({
+      kind: 'dropped' as const,
+      part: 'Verse',
+      measure: i + 1,
+      what: 'chord symbols dropped',
+    })),
+  })
+  const app = await editor()
+  await app.handle.exportAs!('mid')
+  expect(app.context.platform.dialogs.alert).toHaveBeenCalledOnce()
+  const [text, title] = vi.mocked(app.context.platform.dialogs.alert).mock.calls[0]!
+  expect(title).toBe('Conversion report')
+  expect(text.split('\n')).toEqual(['Dropped — Verse, measures 1–28: chord symbols dropped'])
 })
 
 it('leaves out audio formats this browser cannot encode and keeps the example song', async () => {

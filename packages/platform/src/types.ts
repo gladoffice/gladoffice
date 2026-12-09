@@ -672,7 +672,11 @@ export interface Platform {
     list(): Promise<OfficeFile[]>
     remove(id: string, ifFileEquals?: OfficeFile): Promise<void>
   }
-  dialogs: { confirm(message: string): Promise<boolean>; alert(message: string): Promise<void> }
+  dialogs: {
+    confirm(message: string): Promise<boolean>
+    /** `title` stays in view above a long message (Music's Conversion report) */
+    alert(message: string, title?: string): Promise<void>
+  }
   /**
    * The operating system's keychain, in the desktop and mobile apps only (their editor
    * frames included; absent in a browser; on Android a Keystore-encrypted store). The

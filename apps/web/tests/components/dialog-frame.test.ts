@@ -84,6 +84,20 @@ it('shell: the Close, Save, confirm, bridge and Save as type dialogs use the sha
   dialogs.bridge?.answer(false)
 })
 
+it('shell: a long confirm message scrolls under the title while the buttons stay in view', () => {
+  const svelte = src('components/Dialogs.svelte')
+  const css = svelte.slice(svelte.indexOf('<style>'))
+  expect(rules(src('dialog.css'), '.shell-dialog')).toMatch(/max-height:\s*calc\(100dvh/)
+  expect(rules(css, '#confirm-dialog form:has(.confirm-message)')).toMatch(/display:\s*flex/)
+  expect(rules(css, '.confirm-message')).toMatch(/overflow-y:\s*auto/)
+  const target = document.body.appendChild(document.createElement('div'))
+  component = mount(Dialogs, { target })
+  void askConfirm({ title: 'Conversion report', message: 'a\nb', confirm: 'OK', alone: true })
+  flushSync()
+  expect(target.querySelector('#confirm-title')!.textContent).toBe('Conversion report')
+  dialogs.confirm?.answer(true)
+})
+
 it('shell: the save dialog names the file, Save file runs the save and closing it cancels', async () => {
   const target = document.body.appendChild(document.createElement('div'))
   component = mount(Dialogs, { target })

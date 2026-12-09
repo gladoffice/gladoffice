@@ -51,6 +51,8 @@ export const en = {
   reportDropped: 'Dropped',
   reportApproximated: 'Approximated',
   reportMeasure: 'measure {n}',
+  // {list} is runs of measure numbers: 1–28, 31
+  reportMeasures: 'measures {list}',
   reportLine: '{kind} — {location}: {what}',
   reportMore: 'and {n} more',
   reportMix: 'Default mix (information, not a deviation)',
@@ -649,6 +651,7 @@ export const en = {
 export type MusicKey = keyof typeof en
 /** English keys still waiting for their translations: until then they show in English. */
 type PendingKey =
+  | 'reportMeasures'
   | 'keepSounds'
   | 'issueVoiceSampled'
   | 'issueVoiceUnplayable'

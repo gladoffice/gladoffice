@@ -20,11 +20,12 @@
   // Escape closes without a value: it answers Cancel, never the previous answer
   $effect(() => void showModalWhen(closeDialog, dialogs.close, { cancel: 'cancel' }))
   $effect(() => void showModalWhen(saveDialog, dialogs.saveReady))
-  // an untitled question stands for the browser's confirm, whose OK takes Enter, also when it
-  // replaces a question the dialog still shows
+  // an untitled question stands for the browser's confirm, and a message with one button for
+  // its alert: OK takes Enter, also when it replaces a question the dialog still shows
   $effect(() => {
     showModalWhen(confirmDialog, dialogs.confirm, { cancel: 'cancel' })
-    if (dialogs.confirm && !dialogs.confirm.title) confirmPrimary?.focus()
+    if (dialogs.confirm && (!dialogs.confirm.title || dialogs.confirm.alone))
+      confirmPrimary?.focus()
   })
   $effect(() => void showModalWhen(formatDialog, dialogs.saveFormat, { cancel: 'cancel' }))
   // Deny; closed unanswered when every client waiting for it left
@@ -304,9 +305,19 @@
     font-size: 13px;
     color: var(--text-secondary);
   }
+  /* a long message (Music's Conversion report) scrolls between the title and the buttons,
+     which stay in a short window (the dialog's own height is .shell-dialog's); 42px is the
+     frame's padding and border */
+  #confirm-dialog form:has(.confirm-message) {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100dvh - 32px - 42px);
+  }
   /* an editor's message may hold lines (Music's interchange report) */
   .confirm-message {
     white-space: pre-line;
+    min-height: 0;
+    overflow-y: auto;
   }
   .save-format-fonts {
     margin-top: var(--space-4);

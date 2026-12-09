@@ -88,7 +88,14 @@ export { importMusicXml, exportMusicXml } from './interchange/musicxml'
 export { importMidi, exportMidi } from './interchange/midi'
 export { importAbc, exportAbc, abcTunes, type AbcImportOptions } from './interchange/abc'
 export type { ImportOptions, ImportResult, InterchangeNote } from './interchange/report'
-export { HARMLESS, explainHarmless, harmlessEntry } from './interchange/report'
+export {
+  HARMLESS,
+  explainHarmless,
+  groupReport,
+  harmlessEntry,
+  measureRanges,
+} from './interchange/report'
+export type { GroupedNote } from './interchange/report'
 export type { MixNote } from './interchange/import-mix'
 export { drumKeyForPreset, programForPreset, presetForProgram } from './interchange/gm'
 export {

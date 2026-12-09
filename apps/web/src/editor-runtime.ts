@@ -179,7 +179,7 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
   const asks = files
   setDialogHost({
     confirm: (text) => asks.ask(text),
-    alert: async (text) => void (await asks.ask(text, true)),
+    alert: async (text, title) => void (await asks.ask(text, true, title)),
   })
   let currentTheme = message.theme
   let currentLang: Lang = isLang(message.lang) ? message.lang : 'en'
