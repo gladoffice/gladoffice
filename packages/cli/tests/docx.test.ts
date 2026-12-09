@@ -1190,7 +1190,7 @@ describe('gladoffice docs: comments, revisions, header/footer, images, charts', 
     const footer = Object.values(parsed.hfParts!).find((p) => p.text.includes('Acme'))!
     // a picture-only paragraph reads back as a strip line, its picture a run (docs-shared-agent.md)
     const line = footer.paras!.find((p) => p.runs.some((r) => r.image))!
-    expect(line.runs.filter((r) => r.image)).toHaveLength(1)
+    expect(footer.paras!.flatMap((p) => p.runs).filter((r) => r.image)).toHaveLength(1)
     expect(line.runs.find((r) => r.image)!.image!.dataUrl).toMatch(/^data:image\/png;base64,/)
     expect(line.align).toBe('right')
     const read = await run(['docs', 'read', copy, '--header-footer', '--json'])

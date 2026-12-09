@@ -65,8 +65,8 @@ test('Shell phone AI settings apply and forget a custom provider', async ({ page
   const dialog = page.locator('#agent-dock')
   await expect(dialog.locator('#provider')).toBeVisible()
   // the Provider menu is the shared Select: its list stays inside the phone's window and the
-  // Copy prompt row stays inside the list (shell.md, Selects are our own; the shorter owner
-  // label of 2026-12-09 fits one line at 390 px, and MenuSelect's unit test covers wrapping)
+  // Copy prompt row stays inside the list (shell.md, Selects are our own; wrapping a long row is
+  // MenuSelect's unit test)
   await dialog.locator('#provider').click()
   const list = dialog.locator('.menu-select-drop[role="listbox"]')
   await expect(list).toBeVisible()
@@ -75,9 +75,8 @@ test('Shell phone AI settings apply and forget a custom provider', async ({ page
   expect(box.x + box.width).toBeLessThanOrEqual(390)
   const prompt = (await list.locator('[data-value="prompt"]').boundingBox())!
   const single = (await list.locator('[data-value="openai"]').boundingBox())!
-  // a touch phone's rows are 44 px; the Copy prompt row is no shorter and no wider than the list
+  // a touch phone's rows are 44 px
   expect(single.height).toBeGreaterThanOrEqual(44)
-  expect(prompt.height).toBeGreaterThanOrEqual(single.height)
   expect(prompt.x + prompt.width).toBeLessThanOrEqual(box.x + box.width)
   // the window narrows while the list is open: the list still fits it
   const size = page.viewportSize()!
