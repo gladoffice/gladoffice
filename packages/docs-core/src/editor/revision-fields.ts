@@ -77,6 +77,29 @@ export function paragraphPropertiesChanged(before: PmNode, after: PmNode): boole
   )
 }
 
+/**
+ * The paragraphs whose inserted mark (`paraMarkIns`) an accept takes in: those an accepted
+ * insertion touches, or every one (Accept All). Original numbers them again (list-numbering.ts).
+ */
+export function acceptedParagraphMarks(
+  doc: PmNode,
+  ranges: ReadonlyArray<{ from: number; to: number; kind: string }>,
+  mode: 'accept' | 'reject',
+  every: boolean,
+): number[] {
+  const out: number[] = []
+  if (mode !== 'accept') return out
+  const take = (node: PmNode, pos: number) => {
+    if (PARAGRAPH_NODE_TYPES.has(node.type.name) && node.attrs.paraMarkIns) out.push(pos)
+  }
+  if (every) doc.descendants(take)
+  else
+    for (const r of ranges)
+      if (r.kind === 'ins' || r.kind === 'moveTo' || r.kind === 'blockIns')
+        doc.nodesBetween(r.from, r.to, take)
+  return [...new Set(out)]
+}
+
 export function formatSnapshot(node: PmNode): Record<string, unknown> {
   const textStyle = node.marks.find((m) => m.type.name === 'docTextStyle')
   const snapshot: Record<string, unknown> = {

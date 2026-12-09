@@ -24,6 +24,7 @@ import {
 import { t } from '../i18n/locale'
 import { escapeMarkup } from '@gladoffice/platform/escape'
 import {
+  acceptedParagraphMarks,
   formatSnapshot,
   PARAGRAPH_FORMAT_FIELDS,
   PARAGRAPH_NODE_TYPES,
@@ -433,29 +434,6 @@ export function applyRevisions(
       tr.setNodeMarkup(at, undefined, { ...node.attrs, paraMarkIns: null })
   }
   if (tr.docChanged) editor.view.dispatch(tr)
-}
-
-/**
- * The paragraphs whose inserted mark (`paraMarkIns`) an accept takes in: those an accepted
- * insertion touches, or every one (Accept All). Original numbers them again (list-numbering.ts).
- */
-function acceptedParagraphMarks(
-  doc: PmNode,
-  ranges: RevisionRange[],
-  mode: 'accept' | 'reject',
-  every: boolean,
-): number[] {
-  const out: number[] = []
-  if (mode !== 'accept') return out
-  const take = (node: PmNode, pos: number) => {
-    if (PARAGRAPH_NODE_TYPES.has(node.type.name) && node.attrs.paraMarkIns) out.push(pos)
-  }
-  if (every) doc.descendants(take)
-  else
-    for (const r of ranges)
-      if (r.kind === 'ins' || r.kind === 'moveTo' || r.kind === 'blockIns')
-        doc.nodesBetween(r.from, r.to, take)
-  return [...new Set(out)]
 }
 
 export function acceptAllRevisions(editor: Editor): void {
