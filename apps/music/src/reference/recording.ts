@@ -35,6 +35,104 @@ export function recording(hash: string): Promise<AudioBuffer | undefined> {
   return held.buffer
 }
 
+/** the songs open in this page that use each recording */
+const users = new Map<string, Set<object>>()
+
+/** the Web Lock a song in any tab or window holds, shared, while it uses the recording */
+const lockName = (hash: string) => `gladoffice-music-reference:${hash}`
+/** without Web Locks only this page's songs count */
+const webLocks = () => (typeof navigator === 'undefined' ? undefined : navigator.locks)
+
+/**
+ * Keeps the song's stored recording in step with it (docs/spec/music/reference.md): a
+ * recording the song stops using is deleted once no open song uses it, its bytes kept with
+ * the history so Undo or Redo writes them back; closing drops them.
+ */
+class RecordingWatch {
+  /** bytes only this song's history still names */
+  private kept = new Map<string, Uint8Array>()
+  /** releases the shared lock this song holds on a recording */
+  private held = new Map<string, () => void>()
+  private queue = Promise.resolve()
+  private closed = false
+
+  constructor(hash: string | undefined) {
+    if (hash) this.hold(hash)
+  }
+
+  changed(before?: string, after?: string): void {
+    if (after) this.hold(after)
+    if (before) this.letGo(before)
+    this.run(async () => {
+      if (after && this.kept.has(after)) {
+        await store.write([{ store: 'files', key: after, value: this.kept.get(after) }])
+        this.kept.delete(after)
+      }
+      if (before && before !== after) await this.drop(before)
+    })
+  }
+
+  close(): void {
+    this.closed = true
+    for (const hash of [...this.held.keys()]) this.letGo(hash)
+    this.kept.clear()
+  }
+
+  private run(task: () => Promise<void>): void {
+    this.queue = this.queue.then(() => (this.closed ? undefined : task())).catch(() => {})
+  }
+
+  private hold(hash: string): void {
+    if (this.held.has(hash)) return
+    const set = users.get(hash) ?? new Set()
+    users.set(hash, set.add(this))
+    let release: (() => void) | undefined
+    // let go before the lock was granted: it is given back at once
+    let gone = false
+    void webLocks()?.request(lockName(hash), { mode: 'shared' }, () =>
+      gone ? undefined : new Promise<void>((resolve) => (release = resolve)),
+    )
+    this.held.set(hash, () => {
+      gone = true
+      users.get(hash)?.delete(this)
+      if (!users.get(hash)?.size) users.delete(hash)
+      release?.()
+    })
+  }
+
+  private letGo(hash: string): void {
+    this.held.get(hash)?.()
+    this.held.delete(hash)
+  }
+
+  /** the bytes move into the history, and leave storage when no open song uses them */
+  private async drop(hash: string): Promise<void> {
+    const bytes = this.kept.get(hash) ?? (await store.get<Uint8Array>('files', hash))
+    if (!bytes || this.held.has(hash)) return
+    this.kept.set(hash, bytes)
+    if (users.has(hash)) return
+    const remove = async () => {
+      if (users.has(hash)) return
+      await store.write([{ store: 'files', key: hash, delete: true }])
+      if (held?.hash === hash) held = undefined
+    }
+    const locks = webLocks()
+    if (!locks) return remove()
+    await locks.request(lockName(hash), { mode: 'exclusive', ifAvailable: true }, (lock) =>
+      lock ? remove() : undefined,
+    )
+  }
+}
+
+/** The song's recording kept in step with it from now on (once per song). */
+export function watchRecording(controller: MusicController): void {
+  controller.referenceWatch ??= new RecordingWatch(controller.doc.reference?.hash)
+}
+
+/** The tab closed: its songs' holds go, and what only its history kept is dropped. */
+export const closeRecording = (controller: MusicController): void =>
+  controller.referenceWatch?.close()
+
 /**
  * A picked file as the song's reference, one undoable step; an undecodable file changes
  * nothing. Says whether it differs from the recording the song described.
@@ -43,6 +141,7 @@ export async function takeFile(controller: MusicController, file: File): Promise
   const bytes = new Uint8Array(await file.arrayBuffer())
   const decoded = await decode(bytes)
   const hash = await contentDigest(bytes)
+  watchRecording(controller)
   await store.write([{ store: 'files', key: hash, value: bytes }])
   held = { hash, buffer: Promise.resolve(decoded) }
   const before = controller.doc.reference

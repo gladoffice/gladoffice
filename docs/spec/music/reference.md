@@ -24,8 +24,14 @@ A song with a reference is written as 2.1. A file without one reads and writes a
 newer minor's unknown fields inside it are ignored like any other (Versions and extensions).
 
 The bytes live in the browser's IndexedDB (database `gladoffice-music-reference`, store
-`files`, keyed by the hash), so the song opens with its recording on the same device. Remove
-does not delete them (Undo brings the reference back).
+`files`, keyed by the hash), so the song opens with its recording on the same device. Remove,
+or Replace with another recording, deletes the bytes it no longer uses (owner decision,
+2026-12-09): the editor keeps them in memory with its history, and Undo or Redo that brings the
+recording back writes them again; closing the tab drops them with the history. They are
+deleted only when no open song uses them: each open song holds its recording (a shared Web
+Lock named for the hash, so other tabs and windows count; songs in the same page count too),
+and the bytes go only when none holds it. A closed song saved with that recording then opens
+with "Reference audio {name} is not on this device" and Choose file.
 
 ## Editor
 
@@ -91,6 +97,8 @@ MIDI and ABC never include it.
 - `clearReference removes it`
 - `detectTempo hears a steady pulse`
 - `reference store restores the bytes by hash`
+- `Remove deletes the stored recording, Undo writes it back and closing drops it`
+- `a recording another open song uses is not deleted`
 - `reference strip offers Choose file when the bytes are missing`
 - `reference strip reads the same file chosen again`
 - `music render mixes a reference`

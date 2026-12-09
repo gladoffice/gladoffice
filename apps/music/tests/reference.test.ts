@@ -6,7 +6,7 @@ import { newScore } from '@gladoffice/music-core'
 import { sha256Hex } from '@gladoffice/platform/sha256'
 import { MusicController } from '../src/controller.svelte'
 import type { Player } from '../src/player.svelte'
-import { recording, takeFile } from '../src/reference/recording'
+import { closeRecording, recording, takeFile } from '../src/reference/recording'
 import ReferenceStrip from '../src/reference/ReferenceStrip.svelte'
 
 // the device's IndexedDB, kept across module loads as a browser keeps it across visits
@@ -14,8 +14,11 @@ const { saved } = vi.hoisted(() => ({ saved: new Map<string, unknown>() }))
 vi.mock('@gladoffice/platform/storage', () => ({
   IndexedDbStorage: class {
     get = async (_store: string, key: string) => saved.get(key)
-    write = async (mutations: { key: string; value: unknown }[]) => {
-      for (const m of mutations) saved.set(m.key, m.value)
+    write = async (mutations: { key: string; value?: unknown; delete?: boolean }[]) => {
+      for (const m of mutations) {
+        if (m.delete) saved.delete(m.key)
+        else saved.set(m.key, m.value)
+      }
     }
   },
 }))
@@ -63,16 +66,52 @@ it('reference store restores the bytes by hash', async () => {
   const reference = controller.doc.reference!
   expect(reference).toMatchObject({ name: 'take.wav', size: 3, offsetMs: 0, volume: 1 })
   expect(reference.hash).toBe(sha256Hex(new Uint8Array([10, 20, 30])))
-  // Replace: another recording, then the first one again, read back from storage by its hash
+  // Replace: another recording, one undoable step; Undo brings the first one back, read
+  // from storage by its hash
   expect(await takeFile(controller, file([7], 'next.wav'))).toBe(true)
-  const buffer = await recording(reference.hash)
-  expect([...buffer!.getChannelData(0)].map((x) => Math.round(x * 255))).toEqual([10, 20, 30])
   expect(await recording('f'.repeat(64))).toBeUndefined()
-  // each is one undoable step
   expect(controller.undo()).toBe(true)
   expect(controller.doc.reference?.name).toBe('take.wav')
+  await vi.waitFor(() => expect(saved.has(reference.hash)).toBe(true))
+  const buffer = await recording(reference.hash)
+  expect([...buffer!.getChannelData(0)].map((x) => Math.round(x * 255))).toEqual([10, 20, 30])
   expect(controller.undo()).toBe(true)
   expect(controller.doc.reference).toBeUndefined()
+  closeRecording(controller)
+})
+
+it('Remove deletes the stored recording, Undo writes it back and closing drops it', async () => {
+  const controller = new MusicController(newScore('Song'))
+  await takeFile(controller, file([1, 2, 3], 'take.wav'))
+  const hash = controller.doc.reference!.hash
+  expect(saved.get(hash)).toEqual(new Uint8Array([1, 2, 3]))
+  controller.apply([{ op: 'clearReference' }])
+  await vi.waitFor(() => expect(saved.has(hash)).toBe(false))
+  controller.undo()
+  await vi.waitFor(() => expect(saved.get(hash)).toEqual(new Uint8Array([1, 2, 3])))
+  controller.redo()
+  await vi.waitFor(() => expect(saved.has(hash)).toBe(false))
+  // the tab closes: what only its history held is gone with it
+  closeRecording(controller)
+  controller.undo()
+  await new Promise((resolve) => setTimeout(resolve, 20))
+  expect(saved.has(hash)).toBe(false)
+})
+
+it('a recording another open song uses is not deleted', async () => {
+  const first = new MusicController(newScore('A'))
+  const second = new MusicController(newScore('B'))
+  await takeFile(first, file([5, 6], 'take.wav'))
+  await takeFile(second, file([5, 6], 'take.wav'))
+  const hash = first.doc.reference!.hash
+  first.apply([{ op: 'clearReference' }])
+  await new Promise((resolve) => setTimeout(resolve, 20))
+  expect(saved.has(hash)).toBe(true)
+  // the last song that used it lets it go
+  second.apply([{ op: 'clearReference' }])
+  await vi.waitFor(() => expect(saved.has(hash)).toBe(false))
+  closeRecording(first)
+  closeRecording(second)
 })
 
 it('reference strip offers Choose file when the bytes are missing', async () => {

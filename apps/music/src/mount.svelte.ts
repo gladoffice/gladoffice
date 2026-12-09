@@ -644,6 +644,7 @@ export async function mountEditor(
         context.onBusy?.(null)
       }
       player.dispose()
+      controller.referenceWatch?.close()
       void unmount(app)
     },
   }
