@@ -662,8 +662,13 @@ last column (XFD) are LET names, not a column range`.
   date system workbook).
 
   The edit journal keeps what these reads give: a text value stays text after the window
-  reloads, in fallback recalculation and on Save (`007`, `1.5`), and an Undo that takes a
-  format off a cell takes it off the saved cell too (the file's own format applies again).
+  reloads, in fallback recalculation and on Save (`007`, `1.5`). A format taken off a cell
+  (Univer's `remove.numfmt`: an Undo, or General chosen) saves as the format the grid then
+  shows, the cell's row or column format, else General, never the file's format under it (a
+  file's `0.00` cell set to General saves General); an Undo that puts a file's format back
+  saves that format. Acceptance (`apps/sheets/tests/numfmt-journal.test.ts`): `General chosen
+on a file's formatted cell saves General`, `an Undo of a format on a file's formatted cell
+saves the file's format`, `a format taken off a cell in a formatted column saves the column's`.
 
   **CSV delimiter (owner decision, 2026-12-08).** One rule, in every region, written once per
   engine and kept in step by one case table that both test suites read
@@ -700,12 +705,23 @@ last column (XFD) are LET names, not a column range`.
   content: after an edit it asks first, with the shell's confirm. The CLI takes the same
   choice: `convert --delimiter auto|comma|semicolon|tab` for csv→xlsx (MCP `convert`'s
   `delimiter`) and `sheet --delimiter` for a `.csv` it reads; the in-app agent opens no CSV.
+  Sheets' own CSV (Export, Save, Save As and the CLI's xlsx→csv; one writer, `csvField` in
+  `@gladoffice/sheets-core/csv-field`) quotes a field that holds a comma, a semicolon, a tab,
+  a quote or a line break, so the rule reads it back as written: `"ACME;Ltd",3` (Excel
+  leaves the semicolon bare, and the rule would split there). A TSV quotes only tabs, quotes
+  and line breaks (a `.tsv` pins the tab). A reopen that discards the tab's edits leaves the
+  tab saved when nothing was saved since it opened, as the document is its file again
+  (`EditorContext.onReverted`; shell.md, Save state); Document properties chosen count as an
+  edit for its question.
   Acceptance (unit): `the delimiter follows the shared case table`
   (`packages/xlsx-gateway/tests/csv-delimiters.test.ts`; Rust
   `the_delimiter_follows_the_shared_case_table`), `region_csv_splits_integers_at_the_comma`
   (Rust), `an ambiguous CSV opens with a notice that reopens it the other way`
   (`apps/sheets/tests/csv-delimiter.test.ts`), `a reopen after an edit asks first`
-  (`web-bridge.test.ts`), `From Text/CSV takes the chosen delimiter`
+  (`web-bridge.test.ts`), `a reopen that discards the edits leaves the tab saved`
+  (`web-bridge.test.ts`), `a semicolon in a text is quoted, so the CSV reopens in its columns`
+  (`apps/sheets/tests/csv-export.test.ts`; the shared case table),
+  `From Text/CSV takes the chosen delimiter`
   (`ribbon-home-insert.test.ts`), `convert --delimiter pins the CSV delimiter`
   (`packages/cli/tests/convert-region.test.ts`); E2E `an ambiguous CSV reopens the other way
 from its notice` (`e2e/web/sheets-csv-delimiter.spec.ts`).

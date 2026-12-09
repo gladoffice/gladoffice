@@ -3,10 +3,10 @@
 import { describe, expect, it, vi } from 'vitest'
 import { handleRibbonCommand } from '../src/renderer/ribbon-actions'
 
-import { parseCsv } from '@gladoffice/xlsx-gateway/gateway/csv-import'
+import { csvDelimiter, parseCsv } from '@gladoffice/xlsx-gateway/gateway/csv-import'
+import { csvField } from '@gladoffice/sheets-core/csv-field'
 import {
   activeSheetCsvRequest,
-  csvField,
   handleExportCsv,
   csvFromDisplayRows,
   serializeActiveSheetCsv,
@@ -38,8 +38,14 @@ describe('csvField', () => {
     expect(csvField('one\rtwo\r\n')).toBe('"one\ntwo"')
   })
 
-  it('leaves tabs unquoted (CSV only cares about its own delimiter)', () => {
-    expect(csvField('a\tb')).toBe('a\tb')
+  it('a semicolon in a text is quoted, so the CSV reopens in its columns', () => {
+    const rows = [
+      ['ACME;Ltd', '3'],
+      ['BETA;Ltd', '4'],
+    ]
+    const text = csvFromDisplayRows(rows)
+    expect(text).toBe('"ACME;Ltd",3\r\n"BETA;Ltd",4\r\n')
+    expect(parseCsv(text, csvDelimiter(text).delimiter)).toEqual(rows)
   })
 })
 

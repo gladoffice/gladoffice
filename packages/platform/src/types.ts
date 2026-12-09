@@ -98,6 +98,11 @@ export interface EditorContext {
   /** Legacy, until every editor reports `onEdit`: a change; a clean report is ignored. */
   onDirty(dirty: boolean): void
   /**
+   * The editor reopened the tab's file and dropped every edit (Sheets' Reopen as…): the
+   * document is its file again (docs/spec/shell.md, Save state).
+   */
+  onReverted?(): void
+  /**
    * The document's name. `named`: it has just taken a real name, as an untitled design does
    * when it takes a template in place; an untitled tab then takes it (shell.md, Names).
    */

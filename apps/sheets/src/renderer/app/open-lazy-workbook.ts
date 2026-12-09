@@ -51,7 +51,7 @@ export interface LazyWorkbookOpenerDeps {
     sheetId: string
     plan: ChangePlan
   } | null>
-  readonly setPendingEdits: (count: number) => void
+  readonly setPendingEdits: (count: number, opened?: boolean) => void
   readonly setSlicers: Dispatch<SetStateAction<readonly SlicerUiState[]>>
   readonly setTimelines: Dispatch<SetStateAction<readonly TimelineUiState[]>>
   readonly chrome: SheetsChrome
@@ -239,7 +239,7 @@ export function lazyWorkbookOpener(deps: LazyWorkbookOpenerDeps) {
     }
     setRevision(0)
     lazyPreviewRef.current = null
-    setPendingEdits(0)
+    setPendingEdits(0, true)
     // Slicers/timelines belong to the previous workbook's session only;
     // switching files invalidates them.
     setSlicers([])

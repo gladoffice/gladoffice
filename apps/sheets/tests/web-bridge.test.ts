@@ -256,6 +256,7 @@ async function mount({
   const put = vi.fn(async () => {})
   const onDirty = vi.fn()
   const onEdit = vi.fn()
+  const onReverted = vi.fn()
   const open = vi.fn(async () => [book('A.xlsx'), book('B.xlsx')])
   const confirm = vi.fn(async () => false)
   const bridge = await createSheetsBridge(
@@ -265,6 +266,7 @@ async function mount({
       lang: 'en',
       onDirty,
       onEdit,
+      onReverted,
       onTitle: vi.fn(),
       onOpeningProgress,
       onOpenedAsCopy,
@@ -300,6 +302,8 @@ async function mount({
     metadata,
     put,
     onEdit,
+    onDirty,
+    onReverted,
     confirm,
     requests,
     splitSave: () => {
@@ -745,6 +749,28 @@ describe('the office converter', () => {
     // a workbook that did not open from text has nothing to reopen
     const xlsx = await mount()
     expect(await xlsx.api.reopenText({ delimiter: ',' })).toBeNull()
+  })
+
+  it('a reopen that discards the edits leaves the tab saved', async () => {
+    const csv = { ...book('Prices.csv'), bytes: new TextEncoder().encode('1,5\n2,25\n') }
+    const { api, bridge, confirm, onReverted } = await mount({ file: csv })
+    // Document properties chosen are an edit its question asks about
+    bridge.docInfo!.choose({})
+    expect(await api.reopenText({ delimiter: ';' })).toBeNull()
+    expect(confirm).toHaveBeenCalledOnce()
+    confirm.mockResolvedValueOnce(true)
+    await api.reopenText({ delimiter: ';' })
+    expect(onReverted).toHaveBeenCalledOnce()
+    // after a save the file holds the edits, so a reopen leaves the tab unsaved
+    window.dispatchEvent(
+      new CustomEvent('gladoffice-save-complete', {
+        detail: { file: { ...csv, bytes: undefined } },
+      }),
+    )
+    api.notifyPendingEdits(1)
+    confirm.mockResolvedValueOnce(true)
+    await api.reopenText({ delimiter: ',' })
+    expect(onReverted).toHaveBeenCalledOnce()
   })
 
   // spreadsheet.md, CSV decimal separator

@@ -175,13 +175,15 @@ export function App({
   /// Save is offered while the shell holds unsaved changes: a committed edit
   /// marks them, a clean save clears them. A new workbook offers its first save.
   const [needsSave, setNeedsSave] = useState(false)
-  const setPendingEdits = useCallback((count: number) => {
+  /// `opened`: a workbook just opened with an empty journal, which is no edit (a Reopen as…
+  /// after edits would otherwise mark the reopened file unsaved again)
+  const setPendingEdits = useCallback((count: number, opened = false) => {
     const previousCount = previousJournalCountRef.current
     previousJournalCountRef.current = count
     setPendingEditsState(count)
     // React suppresses an equal count, but overwriting the same cell/shape is
     // still a new edit that must advance the shell's save generation.
-    if (count > 0 || previousCount > 0) {
+    if (!opened && (count > 0 || previousCount > 0)) {
       setNeedsSave(true)
       window.desktopApi?.notifyPendingEdits?.(Math.max(1, count))
     }

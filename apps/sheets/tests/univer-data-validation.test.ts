@@ -61,6 +61,35 @@ describe('toUniverDvRule', () => {
     ).toMatchObject({ formula1: '1', formula2: '10' })
   })
 
+  // OOXML's defaults, which Excel leaves out of the file: operator between, errorStyle stop;
+  // a rule that shows no error alert lets any entry in, as in Excel
+  it.each([
+    ['whole', {}, { operator: 'between', errorStyle: 1 }],
+    [
+      'decimal',
+      { operator: 'greaterThan', errorStyle: 'warning' },
+      { operator: 'greaterThan', errorStyle: 2 },
+    ],
+    ['date', { showErrorMessage: false }, { operator: 'between', errorStyle: undefined }],
+    [
+      'time',
+      { showErrorMessage: false, errorStyle: 'stop' },
+      { operator: 'between', errorStyle: undefined },
+    ],
+    ['textLength', { errorStyle: 'information' }, { operator: 'between', errorStyle: 0 }],
+    ['list', {}, { operator: undefined, errorStyle: 1 }],
+    ['custom', {}, { operator: undefined, errorStyle: 1 }],
+  ] as const)(
+    'a reopened %s rule takes the defaults the file leaves out',
+    (ruleType, file, expected) => {
+      const rule = toUniverDvRule(
+        { ...listRule, ruleType, formulas: ['1', '10'], ...file },
+        'file-dv-sheet-1-0',
+      )
+      expect({ operator: rule?.operator, errorStyle: rule?.errorStyle }).toEqual(expected)
+    },
+  )
+
   it('trims the items of a literal list like Excel', () => {
     expect(
       toUniverDvRule({ ...listRule, formulas: ['"Yes, No"'] }, 'file-dv-sheet-1-0'),

@@ -196,6 +196,8 @@ export type EditorToShell =
   | { type: 'dirty'; dirty: boolean }
   /** `EditorContext.onEdit` (docs/spec/shell.md, Save state) */
   | { type: 'edit'; rev: number }
+  /** `EditorContext.onReverted` */
+  | { type: 'reverted' }
   /** `named`: the document has just taken a real name (`EditorContext.onTitle`) */
   | { type: 'title'; title: string; named?: true }
   /** a design editor's kind of document (`EditorContext.onDocKind`), for the tab's tile */

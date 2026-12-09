@@ -434,6 +434,7 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
         : {}),
       onDirty: (dirty: boolean) => send({ type: 'dirty', dirty }),
       onEdit: (rev: number) => send({ type: 'edit', rev }),
+      onReverted: () => send({ type: 'reverted' }),
       onTitle: (title: string, named?: boolean) =>
         send({ type: 'title', title, ...(named ? { named: true as const } : {}) }),
       onDocKind: (kind) => send({ type: 'doc-kind', kind }),

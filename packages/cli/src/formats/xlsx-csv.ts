@@ -2,6 +2,7 @@
 // Modified by GladOffice.
 // A sheet as CSV, with charts and display text (xlsx.ts).
 import { displayText } from '@gladoffice/sheets-core/display-text'
+import { csvField } from '@gladoffice/sheets-core/csv-field'
 import type { ChartSeriesVisualState } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import { CliError, EXIT, type Warning } from '../result'
 import {
@@ -151,7 +152,7 @@ export async function sheetToCsv(path: string, opts: { sheet?: string }): Promis
           }
         }
         for (const row of grid) {
-          const line = row.map(csvField).join(',') + '\r\n'
+          const line = row.map((text) => csvField(text)).join(',') + '\r\n'
           chars += line.length
           if (chars > MAX_CSV_CHARS) {
             throw new CliError(EXIT.conversion, 'sheet is too large to export as CSV', {
@@ -173,10 +174,4 @@ export async function sheetToCsv(path: string, opts: { sheet?: string }): Promis
       csv: lines.join(''),
     }
   })
-}
-
-// same quoting as the app's csv-export.ts (RFC 4180: quote on comma, quote or newline)
-function csvField(text: string): string {
-  const normalized = text.replace(/\r\n|\r/g, '\n')
-  return /[",\n]/.test(normalized) ? `"${normalized.replace(/"/g, '""')}"` : normalized
 }

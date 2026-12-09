@@ -1251,7 +1251,9 @@ and leading zeros, long IDs, quotes, a BOM, a `sep=` line, comma decimals, CRLF 
 quotes, prose with semicolons) both wrote the same cells. Two differences the user sees,
 where the app's behaviour is now the CLI's: an empty CSV becomes an empty sheet (it was
 refused with "The CSV file has no data rows"), and rows past row 1,048,576 or columns past
-XFD are left out with a `csv_truncated` warning (they were refused).
+XFD are left out with a `csv_truncated` warning (they were refused). The other way,
+`convert book.xlsx --to csv` quotes its fields as Sheets' Export does (one writer,
+`csvField`; spreadsheet.md, CSV delimiter), so a text with a semicolon reopens in its column.
 
 `gladoffice create --type xlsx --from data.csv` starts from the same workbook and then
 writes only what the command adds on top of a plain open, as cell edits: an ISO date or

@@ -32,6 +32,7 @@ import { collectCellFormulaTexts, quadraticFormulaError } from '../formula-cost'
 import type { CellBounds } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import { iconSetSaveable, cfRuleUnsaveableReason } from '@gladoffice/xlsx-gateway/gateway/xlsx-cf'
 import {
+  type CellRange,
   recordSheetDuplicate,
   recordSheetInsert,
   recordSheetRemove,
@@ -573,7 +574,12 @@ export function installJournalListener(deps: JournalListenerDeps) {
       event.id === SET_NUMFMT_MUTATION
         ? recordSetNumfmt(state.editJournal, params.subUnitId, params)
         : event.id === REMOVE_NUMFMT_MUTATION
-          ? recordRemoveNumfmt(state.editJournal, params.subUnitId, params)
+          ? recordRemoveNumfmt(
+              state.editJournal,
+              params.subUnitId,
+              params,
+              shownFormats(runtime, params.subUnitId),
+            )
           : recordSetRangeValues(
               state.editJournal,
               params.subUnitId,
@@ -924,4 +930,23 @@ export function installStructuralListener(deps: StructuralListenerDeps) {
       setMessage(t('appMoveRowsColsUnsaved'))
     }
   })
+}
+
+/// The grid's cells in a range with the format each shows once its own is gone (its row's or
+/// column's, else General). Only the cells the grid holds, walked row by row, so General on a
+/// whole column or sheet costs its rows and filled cells; a window not loaded keeps the file's.
+function shownFormats(runtime: UniverRuntime, sheetId: string) {
+  const worksheet = runtime.univerAPI.getActiveWorkbook()?.getSheetBySheetId(sheetId)?.getSheet()
+  if (!worksheet) return undefined
+  const cells = worksheet.getCellMatrix()
+  return function* (range: CellRange): Generator<[number, number, string]> {
+    for (let row = range.startRow; row <= range.endRow; row += 1) {
+      for (const key of Object.keys(cells.getRow(row) ?? {})) {
+        const column = Number(key)
+        if (column < range.startColumn || column > range.endColumn) continue
+        const pattern = worksheet.getComposedCellStyle(row, column).n?.pattern || 'General'
+        yield [row, column, pattern]
+      }
+    }
+  }
 }

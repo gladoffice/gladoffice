@@ -34,6 +34,7 @@ import {
   exportForTab,
   exportFromEditor,
   fontEmbeddingAnswer,
+  markSaved,
   saveTab,
   unsavedEdit,
 } from './save'
@@ -131,6 +132,9 @@ function receive(tab: Tab, data: EditorToShell): void {
     clearTimeout(tab.autosaveTimer)
     // a report with no edit since the last copy (a restored tab's first) asks for none
     if (unsavedEdit(tab)) autosaveWhenIdle(tab, () => unsavedEdit(tab))
+  } else if (data.type === 'reverted') {
+    // a document in no file yet stays unsaved: nothing holds it
+    if (tab.file) markSaved(tab, tab.editRev)
   } else if (data.type === 'title') {
     // an untitled tab keeps its "Untitled …" until the document takes a real name (shell.md, Names)
     if ((tab.named || data.named) && !tab.renamed && !tab.link && data.title.trim()) {
@@ -578,6 +582,7 @@ export async function mountInPage(
       front: front.signal,
       onDirty: (dirty) => receiveMounted({ type: 'dirty', dirty }),
       onEdit: (rev) => receiveMounted({ type: 'edit', rev }),
+      onReverted: () => receiveMounted({ type: 'reverted' }),
       onTitle: (title, named) =>
         receiveMounted({ type: 'title', title, ...(named ? { named: true } : {}) }),
       onDocKind: (kind) => receiveMounted({ type: 'doc-kind', kind }),
