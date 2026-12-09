@@ -241,9 +241,11 @@ export function registerLiveTools(server: McpServer, ctx: PathContext): void {
         )
       const live = session
       switch (tool) {
-        case 'file_open':
+        case 'file_open': {
           if (typeof args.path === 'string' && args.recentId !== undefined)
             return failure(jsonError(name, 'invalid_argument', 'Give either path or recentId.'))
+          // a recent file goes to the app as given: an empty editor is refused here first
+          const editor = stringArgs(args, ['editor'])
           if (typeof args.path === 'string')
             return text(
               await openPath(
@@ -251,13 +253,14 @@ export function registerLiveTools(server: McpServer, ctx: PathContext): void {
                 {
                   path: args.path,
                   ...(typeof args.activate === 'boolean' ? { activate: args.activate } : {}),
-                  ...stringArgs(args, ['editor']),
+                  ...editor,
                 },
                 ctx,
                 signal,
               ),
             )
           break
+        }
         case 'document_save':
         case 'document_save_as':
           return text(

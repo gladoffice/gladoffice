@@ -3,10 +3,8 @@
 // (docs/spec/docs-shared-agent.md, Header/footer formatting, Sections).
 import type { HeaderFooter, HfParagraph } from '@gladoffice/docx-engine'
 import {
-  hfCommitEdits,
-  hfCommitTarget,
+  hfCommit,
   resolveHf,
-  sharedPartKeys,
   withHfLink,
   type HfKind,
   type HfSectionState,
@@ -114,14 +112,13 @@ export function setHf(store: HfStore, req: HfRequest): string | null {
   if (req.text === undefined && !req.picture) return null
   if (view !== 'default' && ownsFlag && !store.variantOn(view)) store.setVariant(view, true)
   const state = store.state()
-  const target = hfCommitTarget(state, si, kind, view)
-  if (!target) return 'The header/footer section no longer exists.'
   const current = resolveHf(state, si, kind, view).value
   let next =
     req.text === undefined ? (current ?? { text: '' }) : applyHfText(current, req.text, req.format)
   if (req.picture) next = withPicture(next, req.picture, req.format?.align)
-  const shared = sharedPartKeys(state, target.owner, kind, view)
-  store.setEdits(hfCommitEdits(state.edits, target.key, shared, next))
+  const commit = hfCommit(state, si, kind, view, next)
+  if (!commit) return 'The header/footer section no longer exists.'
+  store.setEdits(commit(state.edits))
   return null
 }
 

@@ -5,7 +5,6 @@ import type { HeaderFooter, HfPartInfo, SectionInfo } from '@gladoffice/docx-eng
 import { EMPTY_HF_VARIANTS } from '../src/renderer/doc-state'
 import {
   editKey,
-  hfCommitEdits,
   hfCommitTarget,
   hfLinked,
   hfSaveOptions,
@@ -230,7 +229,7 @@ describe('Link to Previous', () => {
     const unlinked = apply(s, withHfLink(s, 1, 'header', 'default', false))
     expect(unlinked.edits['20:header']?.sourcePart).toBe('rH1')
     // the strip editor commits a value rebuilt from its text, without sourcePart
-    const edits = hfCommitEdits(unlinked.edits, '20:header', [], hf('mine'))
+    const { edits } = apply(unlinked, withHfEdit(unlinked, 1, 'header', 'default', hf('mine')))
     expect(edits['20:header']).toEqual({ ...hf('mine'), sourcePart: 'rH1' })
     const saved = hfSaveOptions({ ...unlinked, edits }).sectionHf
     expect(saved).toEqual([
@@ -246,7 +245,7 @@ describe('Link to Previous', () => {
     const s = threeSections()
     s.sections[2] = section(30)
     const first = apply(s, withHfLink(s, 1, 'header', 'default', false))
-    const edited = { ...first, edits: hfCommitEdits(first.edits, '20:header', [], hf('two')) }
+    const edited = apply(first, withHfEdit(first, 1, 'header', 'default', hf('two')))
     const chained = apply(edited, withHfLink(edited, 2, 'header', 'default', false))
     expect(chained.edits['30:header']).toMatchObject({ text: 'two', sourcePart: 'rH1' })
     expect(resolveHf(chained, 2, 'header', 'default')).toMatchObject({
@@ -257,6 +256,22 @@ describe('Link to Previous', () => {
     expect(hfSaveOptions(chained)).toMatchObject({
       sectionHf: [{ lastBlockIndex: 20, hf: { text: 'two', sourcePart: 'rH1' } }],
       header: { text: 'two', sourcePart: 'rH1' },
+    })
+  })
+
+  it('a chained unlink through a section that had its own part copies the part it was relinked to', () => {
+    // sections 1 and 2 own distinct headers, the final section inherits section 2's
+    const s = threeSections()
+    s.sections[1] = section(20, { default: 'rH2' })
+    s.sections[2] = section(30)
+    s.parsed!.hfParts!.rH2 = { ...part('second section'), images: [{ dataUrl: 'stamp' }] }
+    const linked = apply(s, withHfLink(s, 1, 'header', 'default', true))
+    const unlinked = apply(linked, withHfLink(linked, 1, 'header', 'default', false))
+    expect(unlinked.edits['20:header']).toMatchObject({ sourcePart: 'rH1' })
+    const chained = apply(unlinked, withHfLink(unlinked, 2, 'header', 'default', false))
+    expect(chained.edits['30:header']).toMatchObject({
+      text: 'first section',
+      sourcePart: 'rH1',
     })
   })
 

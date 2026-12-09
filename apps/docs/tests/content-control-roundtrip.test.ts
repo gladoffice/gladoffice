@@ -2,6 +2,7 @@
 // Content controls survive edits in their paragraph or table cell (docs/spec/docs-source-roundtrip.md,
 // inline content control).
 import { describe, expect, it } from 'vitest'
+import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
 import { after, editAndSave, run, saved } from './helpers/checked-save'
 
 const control = (id: number, content: string, pr = '') =>
@@ -221,5 +222,42 @@ describe('content controls through edits', () => {
     expect(inside(xml, 2)).toEqual(['Block'])
     expect(inside(xml, 3)).toEqual(['Inline tail'])
     expect(xml).toMatch(/<w:id w:val="4"\/>[^]*<w:sdt><w:sdtPr><w:id w:val="5"\/>[^]*>Inline</)
+  })
+
+  it("a host inline control joined with an altChunk's keeps both controls", async () => {
+    // each control is the first inline one of its own parse
+    const chunk = await buildDocx({
+      bodyXml: `<w:p>${control(22, run('Chunk'))}${run(' tail')}</w:p>`,
+    })
+    const { xml } = saved(
+      await editAndSave(
+        {
+          bodyXml: `<w:p>${run('Host ')}${control(11, run('Field'))}</w:p><w:altChunk r:id="rIdChunk"/>`,
+          extraRels:
+            '<Relationship Id="rIdChunk" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/aFChunk" Target="/word/afchunk.docx"/>',
+          binaryParts: [
+            {
+              path: 'word/afchunk.docx',
+              base64: Buffer.from(chunk).toString('base64'),
+              extension: 'docx',
+              contentType:
+                'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+            },
+          ],
+        },
+        (editor) => {
+          editor.commands.setTextSelection({
+            from: after(editor, 'Field'),
+            to: after(editor, 'Chunk', 0),
+          })
+          editor.commands.deleteSelection()
+        },
+      ),
+    )
+    expect(xml).toMatch(/>Host <[^]*>Field<[^]*>Chunk<[^]*> tail</)
+    expect(xml).not.toContain('w:altChunk')
+    expect(xml).toMatch(
+      /<w:id w:val="11"\/>[^]*>Field<\/w:t>[^]*<\/w:sdt>[^]*<w:id w:val="22"\/>[^]*>Chunk</,
+    )
   })
 })

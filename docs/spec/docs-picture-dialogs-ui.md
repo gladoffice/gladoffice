@@ -30,7 +30,9 @@ the replacement and the resize go to the run of the picture the editor opened (t
 `imageRId`), never to a neighbour; when one run holds several pictures, only that picture
 (its drawing with its fallback, or its `w:pict`). That run is the paragraph-level run around
 the picture, never a run inside a text box the same run holds. A neighbour's fallback that names the same
-image relationship does not make it the picture opened. Each replacement is one undoable operation.
+image relationship does not make it the picture opened, and neither does a DrawingML picture
+before it that reuses that relationship: the opened picture is the VML picture the reader
+opened (its first `v:imagedata` outside fallbacks). Each replacement is one undoable operation.
 
 Cancel, Escape, unmount and stale data invalidate pending loads, preview frames and
 deferred processing. Cancellation remains available during processing, and a

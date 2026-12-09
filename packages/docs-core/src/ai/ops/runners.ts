@@ -39,6 +39,7 @@ function applyParagraphPatch(
   patch: Record<string, unknown>,
   imageAlign?: unknown,
   direction?: 'ltr' | 'rtl',
+  touched = new Set<number>(),
 ): OpResult {
   const { tr, ctx, sel } = env
   const target = targetOf(op)
@@ -46,7 +47,6 @@ function applyParagraphPatch(
   const scoped = scopedRange(target, sel)
   if ('spaceBefore' in patch && !('spaceBeforeAuto' in patch)) patch.spaceBeforeAuto = false
   if ('spaceAfter' in patch && !('spaceAfterAuto' in patch)) patch.spaceAfterAuto = false
-  let changed = 0
   let skippedProtected = 0
   for (const b of matched) {
     if (b.node.type.name === 'docProtected') {
@@ -54,7 +54,7 @@ function applyParagraphPatch(
         const align = imageAlign ?? null
         if (b.node.attrs.imageAlign !== align) {
           tr.setNodeMarkup(b.pos, undefined, { ...b.node.attrs, imageAlign: align })
-          changed++
+          touched.add(b.pos)
         }
       } else {
         skippedProtected++
@@ -71,10 +71,10 @@ function applyParagraphPatch(
       const dirty = Object.keys(attrs).some((k) => attrs[k] !== p.node.attrs[k])
       if (!dirty) continue
       tr.setNodeMarkup(p.pos, undefined, changedAttrs(ctx, attrs))
-      changed++
+      touched.add(p.pos)
     }
   }
-  return { op: op.op, matched: matched.length, changed, skippedProtected }
+  return { op: op.op, matched: matched.length, changed: touched.size, skippedProtected }
 }
 
 /** patch applied onto each text node's existing docTextStyle attrs (fonts route to their rFonts slot) */
@@ -226,19 +226,14 @@ export function runSetParagraphFormat(op: Op, env: RunEnv): OpResult {
     else patch[k] = op[k] ?? null
   }
   const direction = op.direction as 'ltr' | 'rtl' | undefined
-  const before = env.tr.doc
-  const result = applyParagraphPatch(env, op, patch, undefined, direction)
+  // the passes may change different paragraphs; neither moves one (attrs and node type only),
+  // so a position written by both is one paragraph
+  const touched = new Set<number>()
+  const result = applyParagraphPatch(env, op, patch, undefined, direction, touched)
   if (op.outlineLevel === undefined) return result
   // the dialog's Outline level: a body paragraph becomes an outline-only heading (and back)
-  runSetOutlineLevel({ ...op, level: op.outlineLevel }, env)
-  // the passes may change different paragraphs; neither moves one (attrs and node type only)
-  const target = targetOf(op)
-  const scoped = scopedRange(target, env.sel)
-  let changed = 0
-  for (const b of matchTarget(before, target, env.sel))
-    if (b.node.type.name !== 'docProtected')
-      for (const p of paragraphsIn(b, scoped)) if (!env.tr.doc.nodeAt(p.pos)?.eq(p.node)) changed++
-  return { ...result, changed }
+  runSetOutlineLevel({ ...op, level: op.outlineLevel }, env, touched)
+  return { ...result, changed: touched.size }
 }
 
 /** UI: raw paragraph attrs (any schema attr, e.g. lineRule / tabStops / dropCap); align also lands on images */
@@ -351,13 +346,12 @@ export function runSetHeadingLevel(op: Op, env: RunEnv): OpResult {
 }
 
 /** UI: Paragraph dialog outline level — a direct w:outlineLvl, the style stays (Word never restyles for it) */
-export function runSetOutlineLevel(op: Op, env: RunEnv): OpResult {
+export function runSetOutlineLevel(op: Op, env: RunEnv, touched = new Set<number>()): OpResult {
   const { tr, schema, ctx, sel } = env
   const level = Number(op.level)
   const target = targetOf(op)
   const matched = matchTarget(tr.doc, target, sel)
   const scoped = scopedRange(target, sel)
-  let changed = 0
   let skippedProtected = 0
   for (const b of matched) {
     if (b.node.type.name === 'docProtected') {
@@ -378,10 +372,10 @@ export function runSetOutlineLevel(op: Op, env: RunEnv): OpResult {
         const attrs = { ...p.node.attrs, level, outlineOnly: true }
         tr.setNodeMarkup(p.pos, schema.nodes.docHeading, changedAttrs(ctx, attrs))
       }
-      changed++
+      touched.add(p.pos)
     }
   }
-  return { op: 'setOutlineLevel', matched: matched.length, changed, skippedProtected }
+  return { op: 'setOutlineLevel', matched: matched.length, changed: touched.size, skippedProtected }
 }
 
 /**

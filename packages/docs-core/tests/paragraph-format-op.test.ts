@@ -2,7 +2,7 @@
 // setParagraphFormat carries the Paragraph dialog and the direction buttons
 // (docs/spec/docs-shared-agent.md, Paragraph format): direction, exact and at-least line
 // spacing, the pagination flags and the outline level.
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
 import { Editor } from '@tiptap/core'
 import { editorExtensions } from '../src/editor/extensions'
 import { executeOps } from '../src/ai/ops'
@@ -126,5 +126,25 @@ it('setParagraphFormat counts paragraphs that only one of keepNext and the outli
   ])
   expect(done.ok, JSON.stringify(done)).toBe(true)
   if (done.ok) expect(done.results[0]).toMatchObject({ matched: 3, changed: 3 })
+  editor.destroy()
+})
+
+it('setParagraphFormat with an outline level that changes nothing looks no paragraph up again', () => {
+  // a lookup by position walks the document from its first child: one per paragraph is quadratic
+  const count = 200
+  const editor = editorWith('<p>Body</p>'.repeat(count))
+  const nodeAt = vi.spyOn(Object.getPrototypeOf(editor.state.doc), 'nodeAt')
+  const done = executeOps(editor, [
+    {
+      op: 'setParagraphFormat',
+      target: { nodeType: 'docParagraph' },
+      outlineLevel: 0,
+      keepNext: null,
+    },
+  ])
+  expect(done.ok, JSON.stringify(done)).toBe(true)
+  if (done.ok) expect(done.results[0]).toMatchObject({ changed: 0 })
+  expect(nodeAt.mock.calls.length).toBeLessThan(count)
+  nodeAt.mockRestore()
   editor.destroy()
 })

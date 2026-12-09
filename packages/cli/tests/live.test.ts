@@ -174,6 +174,12 @@ describe('gladoffice live', () => {
     }
     expect(app.calls.filter((c) => c.tool !== 'tabs_list')).toEqual([])
     expect(existsSync(out)).toBe(false)
+    // refused before connecting: the same answer with no app running
+    const env = app.env
+    await app.close()
+    app = undefined
+    const none = await run(['live', 'open', file, '--editor=', '--json'], { env })
+    expect(none.json()).toMatchObject({ code: 'invalid_argument' })
   })
 
   it('runs a tab tool, calls any control tool and reports refusals with the control code', async () => {
@@ -476,6 +482,28 @@ describe('MCP live tools', () => {
       }
       expect(app.calls.length).toBe(calls)
       expect(existsSync(out)).toBe(false)
+    } finally {
+      await close()
+    }
+  })
+
+  it('live_file_open refuses an empty editor with a path or a recent file', async () => {
+    app = await startFakeApp()
+    const { client, close } = await mcpClient(app)
+    try {
+      await client.callTool({ name: 'live_connect', arguments: {} })
+      const calls = app.calls.length
+      const file = join(app.env.GLADOFFICE_HOME!, 'Notes.md')
+      writeFileSync(file, '# Notes\n')
+      for (const where of [{ path: file }, { recentId: 'r1' }]) {
+        const bad = await client.callTool({
+          name: 'live_file_open',
+          arguments: { ...where, editor: '' },
+        })
+        expect(bad.isError, JSON.stringify(where)).toBe(true)
+        expect(JSON.parse((bad.content as any)[0].text)).toMatchObject({ code: 'invalid_argument' })
+      }
+      expect(app.calls.length).toBe(calls)
     } finally {
       await close()
     }
