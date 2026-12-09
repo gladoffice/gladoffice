@@ -24,6 +24,21 @@ const region = (name: string, fill: string, text = '000000') =>
 const custom = (id = CUSTOM) =>
   `<a:tblStyle styleId="${id}" styleName="Custom">${region('wholeTbl', 'EEEEEE')}${region('band1H', 'CCCCCC')}${region('lastCol', 'AAAA00')}${region('firstCol', '00AA00')}${region('lastRow', 'AA0000')}${region('firstRow', '0000AA', 'FFFFFF')}</a:tblStyle>`
 
+/** the plain deck every fixture edits, written once per row count (74 styles share it) */
+const bases = new Map<number, Promise<Uint8Array>>()
+function baseDeck(rows: number): Promise<Uint8Array> {
+  let base = bases.get(rows)
+  if (!base) {
+    const doc = createDocument({ width: 1920, height: 1080 })
+    const table = createTable({ rows, cols: 3, width: 600, height: 200 })
+    for (const row of table.rows) for (const cell of row.cells) cell.text = 'Cell'
+    doc.pages[0]!.elements = [table]
+    base = exportPptx(doc).then((out) => out.bytes)
+    bases.set(rows, base)
+  }
+  return base
+}
+
 async function fixture(
   opts: {
     id?: string
@@ -34,11 +49,7 @@ async function fixture(
     rows?: number
   } = {},
 ) {
-  const doc = createDocument({ width: 1920, height: 1080 })
-  const table = createTable({ rows: opts.rows ?? 4, cols: 3, width: 600, height: 200 })
-  for (const row of table.rows) for (const cell of row.cells) cell.text = 'Cell'
-  doc.pages[0]!.elements = [table]
-  const zip = await JSZip.loadAsync((await exportPptx(doc)).bytes)
+  const zip = await JSZip.loadAsync(await baseDeck(opts.rows ?? 4))
   let xml = await zip.file('ppt/slides/slide1.xml')!.async('string')
   xml = xml.replace(
     /<a:tblPr[^>]*>[\s\S]*?<\/a:tblPr>/,

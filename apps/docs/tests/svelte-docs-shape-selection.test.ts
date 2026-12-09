@@ -8,7 +8,7 @@ import { buildShapeParagraphXml, parseDocx } from '@gladoffice/docx-engine'
 import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
 import Docs from '../src/web-svelte/Docs.svelte'
 import type { DocumentController } from '../src/renderer/document-controller.svelte'
-import { testHost } from './helpers/docs-host'
+import { docsOpened, testHost } from './helpers/docs-host'
 
 vi.mock('react', () => {
   throw new Error('Native shape selection must not import React')
@@ -83,7 +83,7 @@ async function ui() {
     target.remove()
   })
   await settle()
-  await vi.waitFor(() => expect(controller.sections.length).toBeGreaterThan(0))
+  await docsOpened(controller)
   controller.editor.view.setProps({ handleScrollToSelection: () => true })
   const xml = buildShapeParagraphXml({
     prst: 'rect',

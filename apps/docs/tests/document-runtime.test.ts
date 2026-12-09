@@ -3,7 +3,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { flushSync } from 'svelte'
 import type { Editor } from '@tiptap/core'
 import type { DocsHost } from '../src/web/host'
-import { testHost } from './helpers/docs-host'
+import { docsOpened, testHost } from './helpers/docs-host'
 import { runtimeRoot } from './document-runtime-harness.svelte'
 import { currentDocGeneration } from '../src/renderer/file-actions'
 import { createDocumentController } from '../src/renderer/document-controller.svelte'
@@ -335,7 +335,7 @@ it('Docs prepared import respects an invalidated host request before replacement
 
 it('Docs opaque save receipts acknowledge Markdown bytes and preserve later edits', async () => {
   const { controller } = runtime()
-  await vi.waitFor(() => expect(controller.sections.length).toBeGreaterThan(0))
+  await docsOpened(controller)
   controller.editor.commands.insertContent('Saved Markdown')
   const receipt = controller.captureSaveReceipt()!
   controller.editor.commands.insertContent(' newer edit')

@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 import './lazy-parts'
-import { afterEach, expect, vi } from 'vitest'
+import { afterEach, vi } from 'vitest'
 import { flushSync, mount, unmount, type Component } from 'svelte'
 import { setModuleLang } from '@gladoffice/docs-core/i18n/locale'
 import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
 import type { DocumentController } from '../../src/renderer/document-controller.svelte'
-import { testHost } from './docs-host'
+import { docsOpened, testHost } from './docs-host'
 
 const cleanups = new Set<() => Promise<void>>()
 afterEach(async () => {
@@ -99,7 +99,7 @@ export async function nativeRoot() {
       controller = value
     },
   })
-  await vi.waitFor(() => expect(controller.sections.length, controller.status).toBeGreaterThan(0))
+  await docsOpened(controller)
   flushSync()
   return { ...view, controller }
 }

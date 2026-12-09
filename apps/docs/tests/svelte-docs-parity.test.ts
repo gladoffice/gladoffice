@@ -9,7 +9,7 @@ import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-doc
 import Docs from '../src/web-svelte/Docs.svelte'
 import type { DocumentController } from '../src/renderer/document-controller.svelte'
 import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
-import { testHost } from './helpers/docs-host'
+import { docsOpened, testHost } from './helpers/docs-host'
 
 vi.mock('react', () => {
   throw new Error('Native root parity must not load React')
@@ -71,7 +71,7 @@ async function ui() {
     target.remove()
   })
   flushSync()
-  await vi.waitFor(() => expect(controller.sections.length, controller.status).toBeGreaterThan(0))
+  await docsOpened(controller)
   flushSync()
   return { target, controller, host, props }
 }

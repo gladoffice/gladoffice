@@ -11,7 +11,7 @@ import Docs from '../src/web-svelte/Docs.svelte'
 import type { DocumentController } from '../src/renderer/document-controller.svelte'
 import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
 import { createMarkdownSession } from '../src/web/markdown-session'
-import { testHost } from './helpers/docs-host'
+import { docsOpened, testHost } from './helpers/docs-host'
 import { pickOption } from './helpers/select'
 import { loadSelect } from '@gladoffice/ui/svelte/lazy-select'
 
@@ -126,7 +126,7 @@ async function ui(markdown: boolean | null = true, text = 'First\n\nSecond\n') {
   }
   cleanup.push(dispose)
   await settle()
-  await vi.waitFor(() => expect(controller.sections.length, controller.status).toBeGreaterThan(0))
+  await docsOpened(controller)
   controller.editor.view.setProps({ handleScrollToSelection: () => true })
   const open = async (content = text) => {
     const result = await session.open({

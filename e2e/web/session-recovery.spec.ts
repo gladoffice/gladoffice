@@ -20,7 +20,9 @@ test('a Home hash navigation during session recovery stays on Home', async ({ pa
   await page.clock.install({ time: now })
   await page.clock.pauseAt(new Date(now.getTime() + 60_000))
   await page.reload()
-  await expect(page.locator('.create-card.code')).toBeVisible()
+  // only Home's heading: the cards follow the first paint (shell.md, Heading first), and the
+  // paused clock holds that paint back as it holds recovery
+  await expect(page.locator('#home-panel .home-heading h1')).toBeVisible()
   await expect(page.locator('.tab')).toHaveCount(0)
   // A same-document navigation exercises the address bar's real hashchange handler.
   await page.goto('/#/home')

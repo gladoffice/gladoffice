@@ -15,11 +15,17 @@ export const fixedPage = (body: string, ns = XPS_NS, size = 'Width="816" Height=
 
 /**
  * An XPS package: `pages` are FixedPage markups, `extra` more parts by name. With
- * `interleave`, the first page is stored as three `[n].piece` parts.
+ * `interleave`, the first page is stored as three `[n].piece` parts. `store` writes the parts
+ * uncompressed: fflate deflates 10,000 empty parts in about a second, past a 5 s limit at load.
  */
 export function xps(
   pages: string[],
-  options: { extra?: Record<string, Uint8Array>; interleave?: boolean; ns?: string } = {},
+  options: {
+    extra?: Record<string, Uint8Array>
+    interleave?: boolean
+    ns?: string
+    store?: boolean
+  } = {},
 ): Uint8Array {
   const ns = options.ns ?? XPS_NS
   const files: Record<string, Uint8Array> = {
@@ -47,7 +53,7 @@ export function xps(
       files[`${name}/[2].last.piece`] = bytes.slice(2 * third)
     } else files[name] = bytes
   })
-  return zipSync(files)
+  return zipSync(files, options.store ? { level: 0 } : {})
 }
 
 /** a fake document of solid pages; it records what is drawn and freed */

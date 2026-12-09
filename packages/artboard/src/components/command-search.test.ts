@@ -18,6 +18,7 @@ import {
   expectRanksFirst,
   type GuardException,
 } from '../../../ui/tests/command-guard'
+import { commandSelector, isShown } from '@gladoffice/ui/command-search'
 import { source } from './command-search'
 import { loadLazyParts } from './lazy-parts'
 import { PANEL_COMMANDS } from './panels/commands'
@@ -46,6 +47,23 @@ const pressOutside = () =>
 
 /** side panel commands that a state the list does not follow may leave undrawn */
 const STATEFUL = new Set(PANEL_COMMANDS.filter((c) => c.stateful).map((c) => c.id))
+
+/** whether a side panel command's control is drawn now, its panel shown and its parts in */
+async function drawnInPanel(id: string): Promise<boolean> {
+  editor.activePanel = PANEL_COMMANDS.find((command) => command.id === id)!.panel
+  await settle()
+  const root = document.querySelector('.gladoffice-artboard')!
+  // reveal's own wait for the panel, which a mode without that panel never draws
+  const body = await vi
+    .waitFor(() => expect(root.querySelector('.panel-region .body > *')).not.toBeNull(), {
+      timeout: 10_000,
+    })
+    .then(
+      () => true,
+      () => false,
+    )
+  return body && [...root.querySelectorAll(commandSelector(id))].some(isShown)
+}
 
 /** every id listed in any mode and state, for the aliases */
 const listed = new Set<string>()
@@ -182,8 +200,10 @@ async function locate(kind: ArtboardDocument['kind'], elements: CanvasElement[],
       if (families.has(family)) continue
       families.add(family)
     }
+    // asked of reveal, an undrawn one costs its 1.5 s wait: some twenty per state and mode
+    // (Design, nothing selected) made the suite idle for many minutes and pass its limits
+    if (STATEFUL.has(command.id) && !(await drawnInPanel(command.id))) continue
     const element = await search.reveal(command.id)
-    if (!element && STATEFUL.has(command.id)) continue
     expect(element?.isConnected, `${command.id} is shown`).toBe(true)
     expect(element!.getAttribute('data-command'), command.id).toBe(command.id)
     pressOutside()

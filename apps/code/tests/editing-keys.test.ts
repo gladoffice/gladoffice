@@ -7,6 +7,7 @@ import { flushSync } from 'svelte'
 import { EditorView, runScopeHandlers } from '@codemirror/view'
 import type { EditorContext, OfficeFile } from '@gladoffice/platform'
 import { mountEditor } from '../src/index'
+import { loadSyntax } from '../src/languages'
 
 const file = (name: string, text: string): OfficeFile => ({
   id: 'f1',
@@ -168,6 +169,8 @@ describe('Code & Text keys', () => {
     const { host, handle, chooseSyntax } = await open('notes', '{"a": 1, "b": true}')
     const tokens = () => host.querySelectorAll('.cm-line span').length
     const plain = tokens()
+    // the language pack is a lazy chunk the editor loads too; loading it outlasts waitFor at load
+    await loadSyntax('json', 'notes')
     chooseSyntax('json')
     await vi.waitFor(() => expect(tokens()).toBeGreaterThan(plain + 2))
     chooseSyntax('plain')

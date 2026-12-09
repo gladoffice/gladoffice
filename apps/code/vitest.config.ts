@@ -19,6 +19,9 @@ export default defineConfig({
     setupFiles: ['../../packages/ui/tests/setup-popover.ts'],
     include: ['tests/**/*.test.ts'],
     environment: 'jsdom',
+    // a file's first mount transforms CodeMirror and the editor's lazy parts: over 5 s when
+    // the suites run in parallel (seen 5-14 s per file at load 30-50)
+    testTimeout: 20_000,
     // KaTeX's stylesheet is read as text for the preview frame.
     css: { include: [/katex/] },
   },

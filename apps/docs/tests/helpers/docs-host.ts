@@ -1,7 +1,21 @@
 // SPDX-License-Identifier: Apache-2.0
 import './lazy-parts'
-import { vi } from 'vitest'
+import { expect, vi } from 'vitest'
 import type { DocsHost } from '../../src/web/host'
+
+/**
+ * Waits until the mounted editor has opened its document. Opening parses the file and loads
+ * the editor's lazy parts: seconds on a loaded machine, so vi.waitFor's 1 s default would fail
+ * a correct opening; the test's own time limit bounds the wait instead.
+ */
+export async function docsOpened(controller: {
+  sections: { length: number }
+  status?: string
+}): Promise<void> {
+  await vi.waitFor(() => expect(controller.sections.length, controller.status).toBeGreaterThan(0), {
+    timeout: 15_000,
+  })
+}
 
 /** A browser host for one test editor: a blank document, no shell behind it. */
 export function testHost(overrides: Partial<DocsHost> = {}): DocsHost {

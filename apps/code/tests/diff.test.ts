@@ -58,6 +58,8 @@ async function open(text: string, disk?: () => Promise<Uint8Array>, agentSession
 
 /** the diff pane once its lazy module has mounted */
 async function pane(host: HTMLElement): Promise<HTMLElement> {
+  // the editor's own lazy import of the pane, shared: at load its first transform outlasts waitFor
+  await import('../src/DiffView.svelte')
   await vi.waitFor(() => expect(host.querySelector('.code-diff .cm-editor')).not.toBeNull())
   return host.querySelector<HTMLElement>('.code-diff')!
 }

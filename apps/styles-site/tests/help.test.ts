@@ -50,6 +50,7 @@ import { makeModel } from '../src/help/lib/model'
 import { appNameHtml, chips, iconLinks } from '../src/help/lib/parts'
 import { helpSitemap, sitemapLanguages } from '../src/help/lib/sitemap'
 import { escapeMarkup } from '@gladoffice/platform/escape'
+import { SHORTCUT_APPS } from '../src/help/lib/shortcuts'
 import { linkTargets, renderText, targetKind, TextError } from '../src/help/lib/text'
 import { REPO } from '../src/lib/paths.mjs'
 import { SITE_LANGS } from '../src/lib/types'
@@ -121,6 +122,25 @@ describe('help site', () => {
     }
     if (allowMissing()) console.warn([...missing].sort().join('\n'))
     else expect([...missing].sort()).toEqual([])
+  })
+
+  // read here, after beforeAll wrote it: elsewhere it could be a stale build's, or half rewritten
+  it("the built data has every keyboard page's list in every language", () => {
+    const { shortcuts } = JSON.parse(
+      readFileSync(join(import.meta.dirname, '..', '.cache', 'help.json'), 'utf8'),
+    ) as {
+      shortcuts: Record<string, Record<string, { rows: { win: string[]; mac: string[] }[] }[]>>
+    }
+    for (const app of SHORTCUT_APPS) {
+      expect(Object.keys(shortcuts[app] ?? {}), app).toHaveLength(21)
+      for (const row of shortcuts[app]!.en!.flatMap((g) => g.rows))
+        expect(row.win.length + row.mac.length, app).toBeGreaterThan(0)
+    }
+    // each page has its own editor's list
+    const labels = (app: string) =>
+      shortcuts[app]!.en!.flatMap((g) => g.rows.map((r) => (r as { label?: string }).label))
+    expect(labels('text')).toContain('Find next')
+    expect(labels('audio')).toContain('Play or pause')
   })
 
   it('every app slug maps to an editor kind and a new link', async () => {

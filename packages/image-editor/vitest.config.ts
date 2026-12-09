@@ -10,6 +10,10 @@ export default defineConfig({
     include: ['tests/**/*.test.ts'],
     testTimeout: 30_000,
     // jsdom's <dialog> without showModal() and close() (the library browser is a modal dialog)
-    setupFiles: ['../ui/tests/setup-popover.ts', 'tests/settle-imports.ts'],
+    setupFiles: [
+      '../ui/tests/setup-popover.ts',
+      'tests/settle-imports.ts',
+      '../ui/tests/settle-waits.ts',
+    ],
   },
 })

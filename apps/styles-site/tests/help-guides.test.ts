@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // The guides and each app's keyboard page (docs/spec/help-site.md, Guide pages).
-import { existsSync, readFileSync, readdirSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
@@ -226,22 +226,7 @@ describe('keyboard pages', () => {
         ],
       },
     ])
-    // and the built data, when there is one, has every app in every language
-    const cache = join(REPO, 'apps/styles-site/.cache/help.json')
-    if (!existsSync(cache)) return
-    const { shortcuts } = JSON.parse(readFileSync(cache, 'utf8')) as {
-      shortcuts: Record<string, Record<string, { rows: { win: string[]; mac: string[] }[] }[]>>
-    }
-    for (const app of SHORTCUT_APPS) {
-      expect(Object.keys(shortcuts[app]!), app).toHaveLength(21)
-      for (const row of shortcuts[app]!.en!.flatMap((g) => g.rows))
-        expect(row.win.length + row.mac.length, app).toBeGreaterThan(0)
-    }
-    // each page has its own editor's list
-    const labels = (app: string) =>
-      shortcuts[app]!.en!.flatMap((g) => g.rows.map((r) => (r as { label?: string }).label))
-    expect(labels('text')).toContain('Find next')
-    expect(labels('audio')).toContain('Play or pause')
+    // the built data's lists: help.test.ts, which writes .cache/help.json before it reads it
   })
 
   it("a shortcuts page names its rows in the page's language, from the app's dictionary", async () => {
