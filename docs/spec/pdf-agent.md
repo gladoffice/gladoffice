@@ -307,7 +307,10 @@ switch is on ([ai-local-attachments.md](ai-local-attachments.md), Pictures).
   "Inserted pages at the start"), never the tool's description (`PDF step summaries
 follow the interface language with one-based pages`). A fill names the field by its
   label (the tooltip the form gives it), else by its name (`a PDF fill step names the
-field by its label, not its id`).
+field by its label, not its id`). A save the user cancels, or one with nothing to save,
+  does not read as done ("Did not save the attached file “a.txt”", "Saved no images"),
+  and an attach names the file, its own name when the call gives none (`a PDF save step
+the user cancels does not read as done, and an attach step names the file`).
 - **Confirmations.** The destructive notice of page deletion names the pages
   (`count` and `name`, for example 2 and "4, 5"), redaction names the quoted
   phrases and how many places (`name` and `count`); area redaction names the pages
@@ -639,6 +642,7 @@ Surface (`apps/pdf/tests/app/pdf-agent-surface.test.ts`):
 - `PDF agent context of a long PDF gives the page count and says which pages are left out`
 - `PDF agent refuses a page outside the document naming the page count`
 - `PDF agent tool results carry short summaries of what they did`
+- `a PDF save step the user cancels does not read as done, and an attach step names the file` (`pdf-agent-file.test.ts`)
 - `PDF agent confirmations name the deleted pages and the redacted phrases`
 - `PDF agent selection summary is a short label, not the text again`
 - `PDF agent notes carry the author name or AI`

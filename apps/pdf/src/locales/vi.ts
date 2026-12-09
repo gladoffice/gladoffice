@@ -906,6 +906,10 @@ export default {
   'aiSteps.fieldsList': 'Đã đọc các trường biểu mẫu',
   'aiSteps.notesList': 'Đã đọc các chú thích',
   'aiSteps.imagesList': 'Đã đọc các hình ảnh',
+  // English until Dot translates them (TODO.md, PDF dock step summaries)
+  'aiSteps.attachmentAddNamed': 'Attached the file {text}',
+  'aiSteps.attachmentNotSaved': 'Did not save the attached file {text}',
+  'aiSteps.imagesNotSaved': 'Saved no images',
   'aiSteps.bookmarksList': 'Đã đọc các dấu trang',
   'aiSteps.navigate': 'Đã chuyển đến {pages}',
   'aiSteps.rotate': 'Đã xoay {pages}',

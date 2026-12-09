@@ -159,6 +159,40 @@ it('PDF agent pdf_extract saves an attached file and the page images through the
   expect([...(saveAs.mock.calls[0]![1] as Uint8Array)]).toEqual([...csv]);
 });
 
+it('a PDF save step the user cancels does not read as done, and an attach step names the file', async () => {
+  const fixture = await PdfDocument.open(
+    await imagesToPdf([{ width: 20, height: 10, rgba: new Uint8Array(800).fill(120) }]),
+  );
+  addAttachment(fixture, 'a.txt', new TextEncoder().encode('a'), '', 'text/plain');
+  const bytes = fixture.save();
+  fixture.dispose();
+  const saveAs = vi.fn<Platform['saveAs']>().mockResolvedValue({ ok: false, cancelled: true });
+  setPlatform({ saveAs, openFiles: vi.fn(), openExternal: vi.fn() });
+  agent = await openAgent(bytes, {
+    readAttachment: async () => ({
+      ok: true,
+      value: { name: 'data.csv', bytes: new TextEncoder().encode('a,b\n') },
+    }),
+  });
+  const replies = await send(
+    agent,
+    'cancel',
+    [
+      call('pdf_extract', { what: 'attachment', name: 'a.txt' }),
+      call('pdf_extract', { what: 'images', pages: [1] }),
+      call('pdf_attachment_add', { attachment: 0 }),
+      call('pdf_attachment_add', { attachment: 0, name: 'b.csv' }),
+    ],
+    { attachmentIds: ['a1'] },
+  );
+  expect(replies.map((reply) => reply.ok && reply.value.summary)).toEqual([
+    'Did not save the attached file “a.txt”',
+    'Saved no images on page 1',
+    'Attached the file “data.csv”',
+    'Attached the file “b.csv”',
+  ]);
+});
+
 it('PDF agent removes metadata and compresses through the Protect and Compress commands', async () => {
   agent = await openAgent(await textPdf());
   const remove = vi.spyOn(protectActions, 'removeMetadata');

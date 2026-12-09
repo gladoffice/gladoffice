@@ -928,6 +928,10 @@ export default {
   'aiSteps.fieldsList': 'Lecture des champs de formulaire',
   'aiSteps.notesList': 'Lecture des commentaires',
   'aiSteps.imagesList': 'Lecture des images',
+  // English until Dot translates them (TODO.md, PDF dock step summaries)
+  'aiSteps.attachmentAddNamed': 'Attached the file {text}',
+  'aiSteps.attachmentNotSaved': 'Did not save the attached file {text}',
+  'aiSteps.imagesNotSaved': 'Saved no images',
   'aiSteps.bookmarksList': 'Lecture des signets',
   'aiSteps.navigate': 'Affiché : {pages}',
   'aiSteps.rotate': 'Pivoté : {pages}',

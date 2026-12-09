@@ -390,6 +390,13 @@ the least recently used. If the cache runs short, cache only the fonts and downl
 Workers never build; builds and E2E go through the shared locks with `--workers=1`, on port
 4174, with `TMPDIR=~/.cache/gladoffice-e2e-tmp` (AGENTS.md › Commands).
 
+`test:affected` stays readable on a large diff: it runs only the tool tests the change
+names, in `node --test` commands of at most 20 files each (never a glob, which would take
+untracked files and the slow tool tests `test:web:unit` leaves out), and its report lists at
+most 20 names per line and 20 checks (`--json` gives them all; `tools/tests/test-affected.test.mjs`:
+`a large diff gives short commands and a summarised report`,
+`changedFiles reads a diff past git's 1 MB default output`).
+
 ```bash
 # before every commit
 bun run test:affected            # prints the checks and the E2E specs the change needs

@@ -918,6 +918,10 @@ export default {
   'aiSteps.fieldsList': 'Campos de formulário lidos',
   'aiSteps.notesList': 'Comentários lidos',
   'aiSteps.imagesList': 'Imagens lidas',
+  // English until Dot translates them (TODO.md, PDF dock step summaries)
+  'aiSteps.attachmentAddNamed': 'Attached the file {text}',
+  'aiSteps.attachmentNotSaved': 'Did not save the attached file {text}',
+  'aiSteps.imagesNotSaved': 'Saved no images',
   'aiSteps.bookmarksList': 'Marcadores lidos',
   'aiSteps.navigate': 'Exibido: {pages}',
   'aiSteps.rotate': 'Girado: {pages}',
