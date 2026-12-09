@@ -175,21 +175,22 @@ export const imageOnUse: AfterOpenRule[] = [
   },
   {
     module:
-      /\/packages\/image-editor\/src\/(?:size\/fit-editor|text\/commit|layers\/psd|formats\/png-info)\.ts$/,
-    why: "a layered picture's fit to the editor's size, its text layers' fonts and a PSD's adjustment layers (codec.ts, layered), and a PNG's text Info, so a PSD or a PNG opens for the first time offline",
+      /\/packages\/image-editor\/src\/(?:size\/fit-editor|text\/commit|layers\/(?:psd|composite)|formats\/(?:png-info|save-options|ask-options))\.ts$/,
+    why: "a layered picture's fit to the editor's size, its text layers' fonts, a PSD's adjustment layers and their flattening (codec.ts, layered), a PNG's text Info, and Save As' options card, so a PSD or a PNG opens and a JPEG, WebP or AVIF saves for the first time offline",
   },
   colorField,
 ]
 
 /**
  * the image editor's formats Worker's lazy parts (`workerPartsOnUse`): a GIF's frames in and
- * out, a PSD's and a TIFF's reader and writer
+ * out, a PSD's and a TIFF's reader and writer, and Save As' indexed PNG, lossless WebP and
+ * AVIF encoders (the AVIF one with its WebAssembly)
  */
 export const imageWorkerParts: AfterOpenRule[] = [
   {
     module:
-      /\/packages\/image-editor\/src\/(?:formats\/(?:gif-frames|gif|psd|tiff)|animation\/gif-out|size\/fit-editor)\.ts$/,
-    why: "the formats Worker's GIF, PSD and TIFF readers and writers and the fit of a decoded picture to the editor's size, so these open and save offline",
+      /\/packages\/image-editor\/src\/(?:formats\/(?:gif-frames|gif|psd|tiff|png-indexed|webp-lossless|avif-encode)|animation\/gif-out|size\/fit-editor)\.ts$/,
+    why: "the formats Worker's GIF, PSD and TIFF readers and writers, its indexed PNG, lossless WebP and AVIF encoders and the fit of a decoded picture to the editor's size, so these open and save offline",
   },
 ]
 

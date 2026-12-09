@@ -199,10 +199,10 @@ it("editor-preload.json lists the website parts for design and not for slides, a
       )
 })
 
-it("editor-preload.json keeps a PSD's and a TIFF's readers and the viewers' Save As writers on use, not their strings", () => {
+it("editor-preload.json keeps a PSD's and a TIFF's readers, the picture encoders and the viewers' Save As writers on use, not their strings", () => {
   const matches = (rules: readonly { module: RegExp }[] | undefined, id: string) =>
     (rules ?? []).some(({ module }) => module.test(id))
-  for (const part of ['psd', 'tiff'])
+  for (const part of ['psd', 'tiff', 'png-indexed', 'webp-lossless', 'avif-encode'])
     expect(
       matches(
         kindBuild.image.workerPartsOnUse,
@@ -210,9 +210,12 @@ it("editor-preload.json keeps a PSD's and a TIFF's readers and the viewers' Save
       ),
       part,
     ).toBe(true)
-  expect(
-    matches(kindBuild.image.onUseAfterOpen, '/repo/packages/image-editor/src/layers/psd.ts'),
-  ).toBe(true)
+  // Save As' options card, which asks a JPEG's, a WebP's or an AVIF's quality first
+  for (const id of ['layers/psd', 'formats/save-options', 'formats/ask-options'])
+    expect(
+      matches(kindBuild.image.onUseAfterOpen, `/repo/packages/image-editor/src/${id}.ts`),
+      id,
+    ).toBe(true)
   for (const [kind, id] of [
     ['ebook', 'packages/ebook/src/convert/docx.ts'],
     ['ebook', 'packages/markdown-docx/src/docx.ts'],
