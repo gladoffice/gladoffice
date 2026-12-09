@@ -145,14 +145,14 @@ export async function mountEditor(
   const warning = installXfaWarningSession(snapshot);
   warning.sync();
 
-  // Every change is reported, not only the first: the shell counts them to tell
-  // whether the copy it just saved is still the latest.
+  // `changes` is the document's revision for the shell (docs/spec/shell.md, Save state)
   let adopting = false;
   let changes = 0;
   const changed = () => {
     if (adopting) return;
     changes++;
-    context.onDirty(true);
+    if (context.onEdit) context.onEdit(changes);
+    else context.onDirty(true);
   };
   const stopDocument = documentStore.subscribe((state, previous) => {
     warning.sync();
@@ -379,6 +379,8 @@ export async function mountEditor(
           bytes: bytes.slice(),
           mimeType: 'application/pdf',
           lastModified: Date.now(),
+          // read with the revision token before the bytes were awaited, and unchanged since
+          rev: startedChanges,
         };
       }
     },

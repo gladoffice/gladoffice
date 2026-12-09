@@ -17,6 +17,7 @@ import * as session from '@/app/editor/editorSession';
 import { createBlankDocument } from '@/engine/pdfium/create';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { buildClassicPdf, streamBody } from '../engine/text/pdfFixtures';
+import { editDuringSave } from '../../../../tools/testing/edit-during-save.mjs';
 
 vi.mock('@/app/App.svelte', () => ({ default: () => ({}) }));
 let handle: PdfEditorHandle | undefined;
@@ -238,6 +239,22 @@ function editDuringSerialization(count: number) {
     });
   return serialize;
 }
+
+it('PDF: an edit made while a save writes keeps the tab unsaved', async () => {
+  // every change is a revision the shell hears (docs/spec/shell.md, Save state)
+  const context = await open();
+  const onEdit = vi.fn();
+  context.onEdit = onEdit;
+  const { capture, next } = await editDuringSave({
+    save: () => handle!.save(),
+    edit: () => documentStore.getState().bump(),
+    reported: () => onEdit.mock.lastCall?.[0] ?? 0,
+    saved: (file) => saved(file, false),
+  });
+  expect([capture.rev, next.rev]).toEqual([2, 3]);
+  expect(documentStore.getState().dirty).toBe(true);
+  expect(context.onDirty).not.toHaveBeenCalled();
+});
 
 it('PDF save retries once when an edit lands during serialization', async () => {
   await open();

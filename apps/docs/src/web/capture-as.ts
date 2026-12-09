@@ -42,7 +42,13 @@ export interface CaptureAsMount {
  * saved file (or keeps this tab, for a text type written as a copy), and an
  * acknowledgement in another format never relabels this session.
  */
-export async function captureAs(mount: CaptureAsMount, target: DocsFormat, keepAlive?: () => void) {
+export async function captureAs(
+  mount: CaptureAsMount,
+  target: DocsFormat,
+  keepAlive?: () => void,
+  /** called in the same step as the document is read (shell.md, Save state) */
+  onSnapshot?: () => void,
+) {
   const { session, sourceFormat, closedError } = mount
   await mount.waitUntilReady()
   const controller = mount.controller()
@@ -55,14 +61,25 @@ export async function captureAs(mount: CaptureAsMount, target: DocsFormat, keepA
   )
   const encoded = await encodeDocsAs(target, {
     title: name.replace(/\.[^.]+$/, ''),
-    docx: async () =>
-      isDocsFamily(sourceFormat) &&
-      session.file &&
-      !mount.controller()!.hasUnsavedChanges &&
-      !mount.encryption()
-        ? session.file.bytes
-        : (await mount.controller()!.serializeDocument()).bytes,
-    document: () => mount.controller()!.editor.getJSON(),
+    // the encoder reads the document through one of these, once: the revision is read with
+    // it; Info or styles read after it can only hold more (the safe direction)
+    docx: async () => {
+      if (
+        isDocsFamily(sourceFormat) &&
+        session.file &&
+        !mount.controller()!.hasUnsavedChanges &&
+        !mount.encryption()
+      ) {
+        onSnapshot?.()
+        return session.file.bytes
+      }
+      return (await mount.controller()!.serializeDocument({ onSnapshot })).bytes
+    },
+    document: () => {
+      const document = mount.controller()!.editor.getJSON()
+      onSnapshot?.()
+      return document
+    },
     styles: () => mount.controller()!.ribbonStyles,
     info: () => mount.controller()!.fileCtxRef.current.docInfo ?? null,
     convert: (format, bytes) =>

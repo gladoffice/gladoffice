@@ -2772,7 +2772,7 @@ never shows a download bar`.
   it never appears in Recent files and leaves nothing in browser storage. Test:
   `a file picked with record false never becomes a recent file`.
 - **Saving.** Save (Ctrl/⌘S) and Save As (Ctrl/⌘⇧S) go through `@gladoffice/platform`:
-  - Every editor tells the shell of every edit (`onDirty(true)`), also one made while the
+  - Every editor tells the shell of every edit (`onEdit(rev)`, Save state), also one made while the
     document is already unsaved, never only when its unsaved state turns: a Save clears
     the tab only if no edit was told while it wrote, so an edit made during the write keeps
     the tab unsaved. Test in Docs, Design, Image, Audio, Music, Code & Text, SVG Vector and
@@ -2804,7 +2804,8 @@ never shows a download bar`.
   - **Save state** (owner-approved design, 2026-12-07; TODO.md: Shell save state machine).
     One small model replaces the flags (`dirty`, `generation`, `saveAsFirst` read as "never had
     a file", `reopenedOnSave`, the recovery file in `tab.file`). Until every editor reports
-    `onEdit`, a legacy `onDirty(true)` counts as one revision and a legacy capture holds the
+    `onEdit` (every editor that can edit does, 2026-12-09; the hidden editors and the CLI's page
+    pass no `onEdit`), a legacy `onDirty(true)` counts as one revision and a legacy capture holds the
     revision reported before it was asked; `saveAsFirst` remains for a file the tab keeps as `own` but
     must not save over unasked (a rename the file cannot follow, an import report, a newer file). The model follows, after its two exceptions to "another
     format is a copy" (kept from the earlier rules, coordinator decision 2026-12-07); a loss
@@ -2828,7 +2829,13 @@ never shows a download bar`.
     - **Captures.** A capture answers `{ bytes, rev, captureId }`. The editor reads the
       committed document and its `rev` in one synchronous step before any await (never a live
       preview, an open dialog's or tool's state, or a mesh in edit), then encodes from that
-      snapshot. A late answer to a capture the shell stopped waiting for (timeout, closed host)
+      snapshot. An editor whose capture must first wait (a queue, a renderer, a dialog) reads
+      `rev` in the step that reads the document, after those waits: Sheets just before the
+      renderer reads its edit journal, PDF with its revision token (a capture an edit overtook
+      is taken again), Docs with its save snapshot (after its operation queue and its fonts
+      settle), Audio with the state its encoder mixes. Reading `rev` earlier is only ever safe
+      (the tab stays unsaved for an edit the file already holds); later never is. The viewers
+      cannot edit: they report no revision, and a capture of theirs is a copy. A late answer to a capture the shell stopped waiting for (timeout, closed host)
       is dropped by its `captureId`; it never replaces kept bytes or answers a later `saved`.
     - **The tab's file.** `own`: the tab's file (id, handle, name, format, form) or none. A
       recovery copy is a separate record (`recovery`, with `copiedRev`) and is never assigned to
@@ -2862,7 +2869,11 @@ never shows a download bar`.
     - **Restore.** A restored tab starts at `editRev = 0` with `savedRev = 0`, or `-1` when it
       holds unsaved work (the session says so, or its recovery copy differs from its file), and,
       when it shows its recovery copy, `copiedRev = editRev`, so the copy is taken again only
-      after an edit. The session keeps the tab's own file's id beside the recovery copy's when an
+      after an edit. A recovery copy may be in another format than the tab's own file (Sheets
+      keeps a CSV's as a workbook, so nothing the CSV cannot hold is lost): the editor opened
+      that format, so a plain Save of such a tab names the own file's format to the editor
+      (`a restored tab whose recovery copy is in another format saves in its own file's
+format`). The session keeps the tab's own file's id beside the recovery copy's when an
       editor gave the document a new id (an import: `Song.mid` as `Song.gladmusic`), so the
       restored tab keeps its source. Removing a recovery copy compares it with the one this tab
       wrote or opened (`autosave.remove(id, own)`), so another window's newer copy under the same
@@ -2905,7 +2916,16 @@ failed Save As record never lets Save write the source`; in
 the source tab's pending git edits`; per editor (Docs, Design, Image, Audio,
     Music, Code & Text, SVG Vector, 3D): `an edit made while a save writes is in the next save,
 after that save completes`, `a capture reads the committed document before it awaits`, and the
-    editor tests listed under the TODO line keep their names.
+    editor tests listed under the TODO line keep their names. One shared test runs the rule
+    against an editor (`tools/testing/edit-during-save.mjs`: an edit while the capture is
+    pending and one while the shell writes keep the tab unsaved, and the next capture holds
+    the newest revision), in Sheets (a workbook and a CSV), Slides, PDF, Docs (Word and
+    Markdown) and Audio: `an edit made while a save writes keeps the tab unsaved`; in Image:
+    `a capture reads the committed document before it awaits: an edit while it encodes keeps
+the tab unsaved` (its queue turn holds the picture); Docs' unchanged file: `a save of the
+unchanged file answers its own bytes with the revision read with them`; Docs' Save As in another
+    format reads it where its encoder reads the document: `a Save As in another format answers the
+revision read with the document`.
 - **Version history.** Every save of a tab's own file keeps a local version of it, and
   File › Version history… lists, previews, restores and, in Docs and PDF, compares them
   ([version-history.md](version-history.md)).
@@ -3014,7 +3034,14 @@ workbook`. **A lossy Save As writes a copy** (owner decision, 2026-11-13): one r
   (`apps/web/tests/workspace-save-as.test.ts`). In the other editors a tab with no file of its
   own yet is reopened on the file a save in another format wrote, in the same place
   (docs/spec/docs-format-entry.md); an edit made while it was written keeps the tab as it was,
-  unsaved, instead. The reopened tab edits the file its editor just
+  unsaved, instead. The file a tab reopens on (another format, or a package's other form) is
+  written under its own new id, as a copy is: the source keeps its Recent entry and the
+  written file gets its own; when the tab reopens on it, the source's versions move to it, so
+  the history follows the document (`a file the tab reopens on under a new id takes over its
+source’s versions`, `apps/web/tests/version-store.test.ts`), and a tab left on its
+  source by such an edit saves the source in place (`an adopt left for an edit made while it
+was written: the written form has its own id, and the next Save writes the source in
+place`, `apps/web/tests/save-state.test.ts`). The reopened tab edits the file its editor just
   wrote, where the user picked it: its next Save writes there without asking, also in
   Slides, whose import report otherwise makes an opened file's first save ask where
   (PowerPoint files, below). Acceptance: `a tab reopened after a cross-format Save As

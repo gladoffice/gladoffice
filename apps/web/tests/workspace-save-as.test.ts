@@ -729,8 +729,9 @@ it('a tab reopened after a cross-format Save As saves in place', async () => {
   f.askSaveFormat.mockResolvedValueOnce(pptFormats[0])
   expect(await workspace.saveTab(tab, true)).toBe(true)
   await vi.waitFor(() => expect(workspace.workspace.tabs.includes(tab)).toBe(false))
-  const reopened = workspace.workspace.tabs.find((other) => other.file?.id === 'talk')!
-  expect(reopened.file?.name).toBe('Talk.pptx')
+  // the written file has its own id: the opened deck keeps its own (shell.md, Save state)
+  const reopened = workspace.workspace.tabs.find((other) => other.file?.name === 'Talk.pptx')!
+  expect(reopened.file?.id).not.toBe('talk')
   await workspace.mountInPage(reopened, document.createElement('div'), slides())
   expect(reopened.saveAsFirst).toBe(false)
   f.files.save.mockClear()

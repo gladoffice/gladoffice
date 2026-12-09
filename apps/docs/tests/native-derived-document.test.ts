@@ -11,6 +11,7 @@ import { buildBlankDocx } from '@gladoffice/docx-engine'
 import type { EditorContext, OfficeFile } from '@gladoffice/platform'
 import { mountEditor } from '../src/web/mount'
 import type { DocsHost } from '../src/web/host'
+import { editDuringSave } from '../../../tools/testing/edit-during-save.mjs'
 
 // The office converter is not deployed in these tests: its availability probe would
 // otherwise read convert/manifest.json, which is not the network use these tests guard.
@@ -306,6 +307,74 @@ it('an edit made while a save writes is in the next save, after that save comple
   expect(next.rev).toBeGreaterThan(writing.rev!)
   expect(next.bytes).not.toEqual(writing.bytes)
   expect(view.ctx.onDirty).not.toHaveBeenCalled()
+})
+
+const markdown = (): OfficeFile => ({
+  id: 'notes',
+  name: 'Notes.md',
+  bytes: new TextEncoder().encode('Original notes.\n'),
+  mimeType: 'text/markdown',
+  lastModified: 1,
+})
+
+it.each([
+  ['Word', undefined],
+  ['Markdown', markdown],
+] as const)('an edit made while a save writes keeps the tab unsaved (%s)', async (_kind, file) => {
+  const view = await open(file ? { file: file() } : {})
+  const onEdit = vi.fn<(rev: number) => void>()
+  view.ctx.onEdit = onEdit
+  const { editor } = await ready(view)
+  const reported = () => onEdit.mock.lastCall?.[0] ?? 0
+  const after: number[] = []
+  const { capture } = await editDuringSave({
+    save: () => view.handle.save(),
+    edit: async () => {
+      const before = reported()
+      append(editor, ` Edit ${after.length + 1}.`)
+      await vi.waitFor(() => expect(reported()).toBeGreaterThan(before))
+      after.push(reported())
+    },
+    reported,
+    saved: (file) => view.handle.saved!(file, file.rev),
+  })
+  // the revision read with the document, after the queue's waits, holds the edit made then
+  expect(capture.rev).toBe(after[1])
+})
+
+it('a save of the unchanged file answers its own bytes with the revision read with them', async () => {
+  const view = await open()
+  const onEdit = vi.fn<(rev: number) => void>()
+  view.ctx.onEdit = onEdit
+  const { editor, file } = await ready(view)
+  append(editor, ' Undone.')
+  await vi.waitFor(() => expect(onEdit).toHaveBeenCalled())
+  editor.commands.undo()
+  // back at the opened text: the file's own bytes, not a regenerated archive
+  const capture = await vi.waitFor(async () => {
+    const answer = await view.handle.save()
+    expect(answer.bytes).toEqual(file.bytes)
+    return answer
+  })
+  expect(capture.rev).toBe(onEdit.mock.lastCall![0])
+})
+
+it('a Save As in another format answers the revision read with the document', async () => {
+  const view = await open()
+  const onEdit = vi.fn<(rev: number) => void>()
+  view.ctx.onEdit = onEdit
+  const { editor } = await ready(view)
+  append(editor, ' First.')
+  await vi.waitFor(() => expect(onEdit).toHaveBeenCalled())
+  // an edit that lands after the queue turn starts, just before the encoder reads the document
+  const read = editor.getJSON.bind(editor)
+  vi.spyOn(editor, 'getJSON').mockImplementationOnce(() => {
+    append(editor, ' Second.')
+    return read()
+  })
+  const capture = await view.handle.save({ format: 'txt' })
+  expect(new TextDecoder().decode(capture.bytes)).toContain('Second.')
+  expect(capture.rev).toBe(onEdit.mock.lastCall![0])
 })
 
 it('a Word recovery copy, unchecked by the field guard, is marked to save as a new file', async () => {

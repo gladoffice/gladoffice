@@ -312,12 +312,18 @@ function replacedCopy(tab: Tab): Promise<OfficeFile | undefined> | undefined {
  * Keep the saved file as a version, after the save: it never waits for this. A browser with
  * no local storage at all is told so by recovery already, so only another failure is shown.
  */
-function keepVersion(tab: Tab, saved: OfficeFile, replaced?: Promise<OfficeFile | undefined>) {
+function keepVersion(
+  tab: Tab,
+  saved: OfficeFile,
+  replaced?: Promise<OfficeFile | undefined>,
+  from?: string,
+) {
   void import('../../versions/store')
-    .then(({ versionStore }) => versionStore().record(saved, replaced))
+    .then(({ versionStore }) => versionStore().record(saved, replaced, from))
     .then(() => {
       tab.versionKept = saved.id
-      if (tab.firstReplaced?.fileId === saved.id) tab.firstReplaced = undefined
+      const read = tab.firstReplaced?.fileId
+      if (read === saved.id || (read && read === from)) tab.firstReplaced = undefined
     })
     .catch((error: unknown) => {
       if (error instanceof PlatformError && error.code === 'storage-unavailable') return
@@ -472,6 +478,14 @@ export async function saveTab(
     await nextPaint()
     // the target is decided before the editor is asked (docs/spec/shell.md, Save state)
     const decided = isCopy(tab, format, current, !!here)
+    // a restored tab's editor opened its recovery copy, which may be in another format
+    // (Sheets keeps a CSV's as a workbook): a plain Save names the tab's own (Restore)
+    const recovered =
+      tab.recoveryFile &&
+      tab.saveFormats &&
+      currentSaveFormat(tab.saveFormats, tab.recoveryFile.name)
+    const own =
+      !format && tab.file && recovered && recovered.id !== current?.id ? current : undefined
     // the outside agent's edits this capture holds; one noted later is its own version
     const outsideSeen = git?.outsideEditsSeen()
     // what a Save As in another format changed, in the user's language; not file data
@@ -483,7 +497,14 @@ export async function saveTab(
       // a file the user saved is checked, whatever recovery copy the editor opened
       saveAsFirst: _checked,
       ...file
-    } = (await serialize(tab, false, format?.id, options.agent, fonts, decided)) as EditorCapture
+    } = (await serialize(
+      tab,
+      false,
+      (format ?? own)?.id,
+      options.agent,
+      fonts,
+      decided,
+    )) as EditorCapture
     // the Info fields this save left out, for a live caller (control-host.svelte.ts)
     tab.infoDropped = infoDropped
     // A loss warning inside the editor can choose another advertised format, as a type choice.
@@ -493,8 +514,11 @@ export async function saveTab(
     const changedFormat = target && current && target.id !== current.id
     // the loss warning's choice is the last word on the type, so on copy or not
     const copy = saveAsFormat ? isCopy(tab, target, current, !!here) : decided
-    // a copy is stored under its own id, never over the tab's file (docs/spec/shell.md)
-    const written = copy ? { ...file, id: crypto.randomUUID() } : file
+    // the tab reopens on a file in another format (or another form)
+    const reopens = !copy && changedFormat && !KEEPS_DOCUMENT.has(tab.kind)
+    // a copy, and a file the tab reopens on, is stored under its own id, never over the tab's
+    // file: an adopt left for an edit keeps both reachable from Recent (docs/spec/shell.md)
+    const written = copy || reopens ? { ...file, id: crypto.randomUUID() } : file
     // a package folder's entries as its writer left them: this save's version holds them
     let entries: ReadonlyMap<string, Uint8Array> | undefined
     // closing the window waits from the write until this save's version is queued
@@ -537,9 +561,7 @@ export async function saveTab(
     for (const notice of notices) notify(notice)
     const rev = captureRev(file)
     // an adopt that would reopen the tab on a file without an edit made while it was written
-    // leaves the tab as it was: still unsaved, and its next Save asks where, since the platform
-    // already binds the tab's id to the file written
-    const reopens = !copy && changedFormat && !KEEPS_DOCUMENT.has(tab.kind)
+    // leaves the tab as it was: still unsaved, on its own file
     // a host whose linked tabs are unsaved asks before it reopens; Cancel leaves it as it was
     // (shell.md, Linked tabs)
     const unsavedLinks = reopens
@@ -548,7 +570,6 @@ export async function saveTab(
     const stays =
       unsavedLinks.length > 0 && !(await (await linkedTabs()).confirmCloseHost(tab, unsavedLinks))
     if (copy || stays || (reopens && tab.editRev !== rev)) {
-      tab.saveAsFirst ||= !copy
       // the converted file is written, and the tab stays on its own file (a viewer's; an export
       // format's, such as an icon too small to hold the picture: docs/spec/image-editor.md, ICO
       // out; another format's while the tab has a file)
@@ -561,9 +582,11 @@ export async function saveTab(
       void refreshRecent()
       return true
     }
-    // an unrecorded destination keeps the id whose stored handle still names the source, so
-    // after a reload a plain Save would write the source: the next Save asks where again
+    // an unrecorded destination's id has no stored handle naming it (the source's, or none),
+    // so after a reload a plain Save could not write it: the next Save asks where again
     tab.saveAsFirst = !!unrecorded && asksWhere
+    // the versions of the file the tab leaves follow it to the file it reopens on
+    const from = reopens ? tab.file?.id : undefined
     tab.seed = undefined
     // the editor's own project is the tab's file now: a linked tab's next Save writes it, never
     // the project's ZIP into the host as the linked part (shell.md, Linked tabs)
@@ -595,7 +618,7 @@ export async function saveTab(
         ...(message !== undefined ? { message } : {}),
         ...(note ? { note } : {}),
       })
-    } else keepVersion(tab, saved, replaced)
+    } else keepVersion(tab, saved, replaced, from)
     scheduleSession()
     void refreshRecent()
     return true

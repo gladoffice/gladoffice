@@ -88,6 +88,16 @@ it('each save keeps a version, newest first, with its time, name and size', asyn
   expect(await versions.list('plan')).toHaveLength(1)
 })
 
+it('a file the tab reopens on under a new id takes over its source’s versions', async () => {
+  // a package saved as its other form: the history follows the document (shell.md, Save as type)
+  await save(file('one'))
+  await save(file('two'))
+  clock += 1000
+  await versions.record(file('folder', 'folder'), undefined, 'report')
+  expect(await versions.list('report')).toEqual([])
+  expect((await versions.list('folder')).map((entry) => entry.size)).toEqual([6, 3, 3])
+})
+
 it('a save identical to the newest version keeps no second copy', async () => {
   await save(file('same'))
   await save(file('same'))

@@ -107,17 +107,26 @@ export function createVersionStore({
      * Keep `saved` as its file's newest version, unless it equals that one; on the file's
      * first version, `replaced` (the stored copy the save replaced) is kept first.
      */
-    async record(saved: OfficeFile, replaced?: Promise<OfficeFile | undefined>): Promise<void> {
+    async record(
+      saved: OfficeFile,
+      replaced?: Promise<OfficeFile | undefined>,
+      /** the file a tab reopened on `saved` was editing: its versions become `saved`'s */
+      from?: string,
+    ): Promise<void> {
       if (saved.bytes.byteLength > maxTotalBytes) return
       const at = now()
       // the digests first: a transaction cannot wait for them
-      const before = await replaced?.catch(() => undefined)
+      const read = await replaced?.catch(() => undefined)
+      const before = read && from === read.id ? { ...read, id: saved.id } : read
       const usable = before?.id === saved.id && before.bytes.byteLength <= maxTotalBytes
       const [digest, old] = await Promise.all([
         contentDigest(saved.bytes),
         usable ? contentDigest(before.bytes) : undefined,
       ])
-      await change((index) => {
+      await change((stored) => {
+        const index = from
+          ? stored.map((entry) => (entry.fileId === from ? { ...entry, fileId: saved.id } : entry))
+          : stored
         const own = index
           .filter((entry) => entry.fileId === saved.id)
           .sort((a, b) => b.savedAt - a.savedAt)

@@ -692,6 +692,8 @@ export async function mountEditor(
       preserveName = false,
       format?: string,
       keepAlive?: () => void,
+      /** called in the same step as the document is read (shell.md, Save state) */
+      onSnapshot?: () => void,
     ): Promise<EditorCapture> {
       const background = purpose !== 'save'
       const notReady = nothingToSave()
@@ -708,12 +710,18 @@ export async function mountEditor(
         )
       // Save As in another format loads with its first use (Docs' onUseAfterOpen)
       if (!background && target !== sourceFormat)
-        return (await import('./capture-as')).captureAs(captureAsMount, target, keepAlive)
+        return (await import('./capture-as')).captureAs(
+          captureAsMount,
+          target,
+          keepAlive,
+          onSnapshot,
+        )
       await waitUntilReady()
       if (disposed || !controller) throw closedError()
       if (markdown) {
         flushSync(() => window.dispatchEvent(new Event('ai-docs-commit-tables')))
         const receipt = controller.captureSaveReceipt()
+        onSnapshot?.()
         const capture = await markdown.serialize()
         if (!capture.ok || !receipt) {
           if (!capture.ok) reportFormat(capture.diagnostics)
@@ -735,12 +743,16 @@ export async function mountEditor(
       if (!controller.hasUnsavedChanges && session.file && !newerGladdoc) {
         const receipt = controller.captureSaveReceipt()
         if (receipt) {
+          onSnapshot?.()
           const file = session.makeFile(session.file.bytes)
           return background ? file : remember(file, { receipt })
         }
       }
       const owner = controller.doc?.parsed
-      const result = await controller.serializeDocument({ recovery: purpose === 'recovery' })
+      const result = await controller.serializeDocument({
+        recovery: purpose === 'recovery',
+        onSnapshot,
+      })
       let bytes = result.bytes
       if (isDocsLegacy(sourceFormat)) {
         const converted = await convert(
@@ -872,13 +884,15 @@ export async function mountEditor(
             await storeFontEmbedding(options.fonts)
             flushSync()
           }
-          // the snapshot taken later holds at least this revision (shell.md, Save state)
-          const captured = rev
+          // the snapshot holds at least this revision, and exactly the one read with it
+          // when the capture reads the document itself (shell.md, Save state)
+          let captured = rev
           const capture = await captureCurrent(
             options?.background ? 'recovery' : 'save',
             false,
             options?.format,
             options?.onProgress,
+            () => (captured = rev),
           )
           return context.onEdit ? { ...capture, rev: captured } : capture
         })

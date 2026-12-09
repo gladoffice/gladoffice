@@ -507,6 +507,40 @@ it('saving a tab restored from a recovery copy removes that copy', async () => {
   expect(await platform.autosave.get('report')).toBeUndefined()
 })
 
+it("a restored tab whose recovery copy is in another format saves in its own file's format", async () => {
+  // Sheets keeps a CSV's recovery copy as a workbook, so nothing the CSV cannot hold is lost
+  await storage.write([
+    {
+      store: 'files',
+      key: 'report',
+      value: { id: 'report', file: officeFile('report', 'Data.csv', 'a,b'), accessedAt: 1 },
+    },
+  ])
+  await platform.autosave.put(officeFile('report', 'Data.xlsx', 'workbook'))
+  await reload([{ id: 'r', kind: 'sheets', fileId: 'report', dirty: true }])
+  const tab = workspace.workspace.tabs[0]!
+  const asked: (string | undefined)[] = []
+  await workspace.mountInPage(tab, document.createElement('div'), async () => ({
+    mountEditor: async (): Promise<EditorHandle> => ({
+      // the editor opened the workbook: its own format is the one it is told
+      save: async (options) => {
+        asked.push(options?.format)
+        return options?.format === 'csv'
+          ? officeFile('report', 'Data.csv', 'a,b,c')
+          : officeFile('report', 'Data.xlsx', 'workbook, saved')
+      },
+      saveFormats: () => [
+        { id: 'xlsx', extensions: ['xlsx'], mimeType: 'application/xlsx' },
+        { id: 'csv', extensions: ['csv'], mimeType: 'text/csv' },
+      ],
+      dispose: vi.fn(),
+    }),
+  }))
+  expect(await workspace.saveTab(tab)).toBe(true)
+  expect(asked).toEqual(['csv'])
+  expect(disk).toBe('a,b,c')
+})
+
 it.each([
   ['a session reload', false],
   ['opening its file', true],
