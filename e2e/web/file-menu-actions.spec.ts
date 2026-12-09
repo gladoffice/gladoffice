@@ -332,6 +332,7 @@ const targets: Record<string, Target> = {
       'Rename…': { rename: true },
       'Version history…': { dialog: /^Version history/ },
       'Import…': { chooser: true },
+      'Add reference audio…': { chooser: true },
       'Export/MusicXML…': {
         download: true,
         name: 'Untitled song.musicxml',
