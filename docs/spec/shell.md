@@ -3541,9 +3541,13 @@ keep their own controls in the top bar.
   Windows' user locale, macOS's current locale, on Linux `LC_ALL`, `LC_TIME` or `LANG`;
   kept in `gladoffice.desktop.systemRegion`, never exported), else the first of the
   browser's languages that names a region (`de-DE` → DE), else the interface language's
-  main region (`de` → DE, `en` → US). Choosing the default region stores nothing. Editors
+  main region (`de` → DE, `en` → US). Choosing the default region stores nothing. A choice
+  that storage refuses holds for the visit, marked on the shell's root (`data-region`), which
+  editors in the shell's frames read from the shell's document, not their own; an import of
+  the settings drops that mark, so the imported Region (or Region default) applies. Editors
   read the region when they need it (`region()`), so a change applies to what is made or
-  opened next. The region brings:
+  opened next. The Region and Default paper shown in an open Settings dialog follow an import
+  and another tab's change. The region brings:
   - **the default paper**: Letter in the Letter regions (US, CA, MX, PH, LR, MM, PR, CL,
     CO, VE, GT, CR, PA, DO), A4 elsewhere (`paperForRegion`), for a new Docs document, a
     Word section without a page size (docs-word-fidelity.md, 4) and a score PDF
@@ -3566,10 +3570,12 @@ keep their own controls in the top bar.
   Acceptance (`packages/platform/tests/region.test.ts`): `the region follows the system,
 then the browser's languages, then the interface language`, `a stored region wins and an
 unknown one is ignored`, `Letter regions print on Letter and the rest on A4`, `Region
-default follows the region`;
+default follows the region`, `an editor frame reads the shell's refused Region choice, not its
+own document's`;
   (`apps/web/tests/components/settings-dialog.test.ts`) `Region lists named regions and
 stores only a change from the default`, `Default paper (Docs) starts with Region default and
-stores only a chosen size`.
+stores only a chosen size`, `Region and Default paper follow another tab, and an import drops a
+Region choice storage refused`.
 
 - **Motion** (owner decisions, 2026-11-20; a dropdown in place of radio buttons on
   2026-11-25): **Follow the system** (the default, nothing stored), **Full motion**,
