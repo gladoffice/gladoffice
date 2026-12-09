@@ -77,8 +77,9 @@
     if (step && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) {
       event.preventDefault()
       const base = parseUnitValue(draft ?? value, unit ?? '')
+      if (base === null) return
       draft = null
-      if (base !== null) commit(formatUnitValue(base + (event.key === 'ArrowUp' ? step : -step)))
+      commit(formatUnitValue(base + (event.key === 'ArrowUp' ? step : -step)))
       return
     }
     if (event.key === 'Enter') {
