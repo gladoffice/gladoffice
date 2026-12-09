@@ -472,6 +472,14 @@ export async function saveTab(
     await nextPaint()
     // the target is decided before the editor is asked (docs/spec/shell.md, Save state)
     const decided = isCopy(tab, format, current, !!here)
+    // a restored tab's editor opened its recovery copy, which may be in another format
+    // (Sheets keeps a CSV's as a workbook): a plain Save names the tab's own (Restore)
+    const recovered =
+      tab.recoveryFile &&
+      tab.saveFormats &&
+      currentSaveFormat(tab.saveFormats, tab.recoveryFile.name)
+    const own =
+      !format && tab.file && recovered && recovered.id !== current?.id ? current : undefined
     // the outside agent's edits this capture holds; one noted later is its own version
     const outsideSeen = git?.outsideEditsSeen()
     // what a Save As in another format changed, in the user's language; not file data
@@ -483,7 +491,14 @@ export async function saveTab(
       // a file the user saved is checked, whatever recovery copy the editor opened
       saveAsFirst: _checked,
       ...file
-    } = (await serialize(tab, false, format?.id, options.agent, fonts, decided)) as EditorCapture
+    } = (await serialize(
+      tab,
+      false,
+      (format ?? own)?.id,
+      options.agent,
+      fonts,
+      decided,
+    )) as EditorCapture
     // the Info fields this save left out, for a live caller (control-host.svelte.ts)
     tab.infoDropped = infoDropped
     // A loss warning inside the editor can choose another advertised format, as a type choice.

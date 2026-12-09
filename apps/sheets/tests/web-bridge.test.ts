@@ -1065,6 +1065,23 @@ describe('delimited saves', () => {
     }
   })
 
+  it('a CSV restored from its workbook recovery copy saves as the CSV the shell names, then keeps it', async () => {
+    // the shell names the tab's own format on a plain Save (docs/spec/shell.md, Restore)
+    const hooks = delimited()
+    const { bridge } = await mount({ file: book('Data.xlsx'), delimited: hooks })
+    const saved = await bridge.save({ format: 'csv' })
+    expect([saved.name, text(saved.bytes)]).toEqual([
+      'Data.csv',
+      hooks.request.mock.results[0]!.value.content,
+    ])
+    window.dispatchEvent(
+      new CustomEvent('gladoffice-save-complete', { detail: { file: saved, clean: true } }),
+    )
+    expect((await bridge.save()).name).toBe('Data.csv')
+    expect(hooks.request).toHaveBeenCalledTimes(2)
+    bridge.dispose()
+  })
+
   it('choosing xlsx captures a workbook and cancelling writes nothing', async () => {
     const hooks = delimited(true, 'xlsx')
     const { bridge } = await mount({ file: book('Data.csv'), delimited: hooks })
