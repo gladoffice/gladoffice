@@ -20,7 +20,7 @@ import {
   workerModuleGraph,
   workerStaticImports,
 } from './capture-worker-graph'
-import { editorPreload } from './editor-preload'
+import { deadPreloadRules, editorPreload } from './editor-preload'
 import { writeAssetSites, writeLastFiles } from './asset-sites'
 import { writeLicenses } from './licenses-output'
 import { tessdataFolder } from '../../pdf/vite.gladoffice'
@@ -100,6 +100,15 @@ export function staticOutput(): Plugin {
         // each editor's files, editor-preload.json and each kind's opening list
         // (config/editor-preload.ts)
         const preload = editorPreload(bundle, chunks, initialAssets, this.error.bind(this))
+        const dead = deadPreloadRules(
+          [
+            ...chunks.flatMap((chunk) => Object.keys(chunk.modules)),
+            ...Object.values(workerModuleGraph)
+              .flat()
+              .map((id) => `/${id}`),
+          ].map((id) => id.replaceAll('\\', '/')),
+        )
+        if (dead.length) this.error(`Preload rules that match no module:\n${dead.join('\n')}`)
         editorAssets = preload.editorAssets
         modelFiles = modelCode(bundle)
         aacFiles = aacCode(bundle, {

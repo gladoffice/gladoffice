@@ -62,6 +62,28 @@ it("each kind's opening list holds its own opening files and their sizes alone",
   })
 })
 
+// docs/spec/shell.md, Idle preload of the main editors
+it('the build fails on a preload rule or alternative that matches no module', async () => {
+  vi.resetModules()
+  const { deadPreloadRules } = await import('../config/editor-preload')
+  const builds = {
+    docs: {
+      likelyAfterOpen: [{ module: /\/apps\/docs\/src\/(?:a|b)\.ts$/, why: 'both found' }],
+      onUseAfterOpen: [
+        { module: /\/apps\/docs\/src\/a\.ts$|\/apps\/docs\/src\/gone\.ts$/, why: 'one gone' },
+        { module: /\/apps\/svg\/src\/x\.ts$|\/apps\/docs\/src\/b\.ts$/, why: 'svg is off' },
+      ],
+      workerPartsOnUse: [{ module: /\/packages\/w\/src\/[|]\.ts$/, why: 'no such worker part' }],
+    },
+    model: { onUseAfterOpen: [{ module: /\/apps\/model\//, why: 'kind is off' }] },
+  }
+  const ids = ['/repo/apps/docs/src/a.ts', '/repo/apps/docs/src/b.ts', '/packages/w/src/x.ts']
+  expect(deadPreloadRules(ids, ['docs'], builds)).toEqual([
+    'docs onUseAfterOpen rule "one gone": \\/apps\\/docs\\/src\\/gone\\.ts$ matches no module',
+    'docs workerPartsOnUse rule "no such worker part": \\/packages\\/w\\/src\\/[|]\\.ts$ matches no module',
+  ])
+})
+
 // docs/spec/shell.md, Idle preload of the main editors (a worker's own lazy parts)
 it("a Music import finds the import Worker and its ZIP checks offline, not the synthesizer's instruments", async () => {
   vi.resetModules()

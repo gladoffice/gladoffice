@@ -2421,6 +2421,13 @@ first time offline once the installed app prefetched Music`, `e2e/web/offline.sp
       Docs keeps the OOXML repair its save worker imports on every Save, so a first offline
       save finds it (`a first offline DOCX save finds the save worker's own lazy chunks in
 the offline copy`, same file).
+    - Every `likelyAfterOpen`, `onUseAfterOpen` and `workerPartsOnUse` rule of an editor in
+      the build, and every top-level alternative of its pattern, matches a module of the
+      build (the page's chunks or a worker's); the build fails on one that matches nothing,
+      so a renamed or deleted module never leaves a dead rule behind. An alternative naming
+      an editor switched off in this build (`/apps/svg/` with SVG off) is not checked
+      (`the build fails on a preload rule or alternative that matches no module`,
+      `apps/web/tests/editor-preload.test.ts`).
     - Design and Website & App run in the Slides editor and share its opening, but an open
       design's on-use parts are its own (`the idle preload fetches an open design's own
 on-use parts, not Slides'`, `apps/web/tests/prefetch.test.ts`).
