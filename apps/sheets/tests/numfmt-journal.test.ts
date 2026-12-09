@@ -29,9 +29,11 @@ const savedFormat = (f: ReturnType<typeof fileCell>, row = 0) =>
 
 it("General chosen on a file's formatted cell saves General", () => {
   const f = fileCell()
-  f.sheet().getRange('A1').setNumberFormat('')
+  f.sheet().getRange('A1:B40').setNumberFormat('')
   expect(f.sheet().getRange('A1').getDisplayValue()).toBe('2')
   expect(savedFormat(f)).toBe('General')
+  // only the cells the grid holds, not every cell of the range
+  expect(toSaveEdits(f.state.editJournal)).toHaveLength(1)
 })
 
 it("an Undo of a format on a file's formatted cell saves the file's format", async () => {

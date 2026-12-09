@@ -90,14 +90,14 @@ export function recordSetNumfmt(
 }
 
 /// Ingests a `sheet.mutation.remove.numfmt` payload (`{ranges}`), sent by an undo and by
-/// General chosen. `formatAt` gives the format a grid cell shows now (its row's or column's,
-/// else General), saved over the file's own (spreadsheet.md, Region); undefined: no grid cell,
-/// so only a journaled format is dropped.
+/// General chosen. `shownFormats` lists the grid's cells in a range with the format each shows
+/// now (its row's or column's, else General), saved over the file's own (spreadsheet.md,
+/// Region); a cell the grid does not hold only loses a journaled format.
 export function recordRemoveNumfmt(
   journal: EditJournal,
   sheetId: string,
   params: unknown,
-  formatAt?: (row: number, column: number) => string | undefined,
+  shownFormats?: (range: CellRange) => Iterable<[row: number, column: number, pattern: string]>,
 ): JournalEntry[] {
   const ranges = (params as { ranges?: unknown } | null)?.ranges
   if (!Array.isArray(ranges)) return []
@@ -118,14 +118,10 @@ export function recordRemoveNumfmt(
       }
     }
     const bounds = [range.startRow, range.endRow, range.startColumn, range.endColumn]
-    if (!formatAt || !bounds.every(isBoundedIndex)) continue
-    for (let row = range.startRow; row <= range.endRow; row += 1) {
-      for (let column = range.startColumn; column <= range.endColumn; column += 1) {
-        const pattern = formatAt(row, column)
-        if (pattern === undefined) continue
-        const entry = mergeIntoJournal(journal, sheetId, row, column, { s: { n: { pattern } } })
-        if (entry) recorded.push(entry)
-      }
+    if (!shownFormats || !bounds.every(isBoundedIndex)) continue
+    for (const [row, column, pattern] of shownFormats(range)) {
+      const entry = mergeIntoJournal(journal, sheetId, row, column, { s: { n: { pattern } } })
+      if (entry) recorded.push(entry)
     }
   }
   return recorded
