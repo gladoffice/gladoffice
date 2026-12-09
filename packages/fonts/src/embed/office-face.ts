@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { FaceStyle } from '@gladoffice/platform/font-embed'
+import { sha256Hex } from '@gladoffice/platform/sha256'
 import { nameString } from '../sfnt'
 import { DROPPED, writeSfnt } from './merge'
 
@@ -30,6 +31,23 @@ const RENAMED = new Set([1, 2, 3, 4, 6, 16, 17, 18, 21, 22, 25])
 
 /** A PostScript name part: printable ASCII without the delimiters it forbids. */
 const postscriptPart = (text: string) => text.replace(/[^\x21-\x7e]|[[\](){}<>/%]/g, '')
+
+/**
+ * `Family-Style` within PostScript's 63 characters; a family that loses more than its spaces
+ * gets a hash of its whole name, so two CJK families never share one (section 4).
+ */
+function postscriptName(family: string, style: string): string {
+  const ascii = postscriptPart(family)
+  const tag =
+    ascii === family.replace(/ /g, '')
+      ? ''
+      : sha256Hex(new TextEncoder().encode(family)).slice(0, 8).toUpperCase()
+  const suffix = `${tag}-${style}`
+  return `${(ascii || 'Font').slice(0, 63 - suffix.length)}${suffix}`
+}
+
+/** Tables a single face keeps that a face merged from slices cannot (merge.ts, DROPPED). */
+const VERTICAL = new Set(['vhea', 'vmtx', 'VORG'])
 
 interface NameRecord {
   platform: number
@@ -74,7 +92,7 @@ function nameTable(
     }
   }
   const name = STYLE_NAME[style]
-  const postscript = `${postscriptPart(family) || 'Font'}-${name.replace(' ', '')}`.slice(0, 63)
+  const postscript = postscriptName(family, name.replace(' ', ''))
   const version = nameString(face, 5)
   const own: [number, string][] = [
     [1, family],
@@ -148,7 +166,8 @@ export function officeFace(bytes: Uint8Array, family: string, style: FaceStyle):
     const entry = 12 + i * 16
     const tag = String.fromCharCode(...bytes.subarray(entry, entry + 4))
     const at = v.getUint32(entry + 8)
-    if (!DROPPED.has(tag)) tables.set(tag, bytes.slice(at, at + v.getUint32(entry + 12)))
+    if (!DROPPED.has(tag) || VERTICAL.has(tag))
+      tables.set(tag, bytes.slice(at, at + v.getUint32(entry + 12)))
   }
   tables.set('name', nameTable(bytes, tables.get('name'), family, style))
   const os2 = tables.get('OS/2')

@@ -9,7 +9,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { writeGlad } from '@gladoffice/artboard/export/glad-package'
 import { docFontsOf } from '@gladoffice/artboard/export/glad-fonts'
 import { createDocument, createText } from '@gladoffice/artboard/utils/factory'
-import { embedDocxFonts } from '@gladoffice/docs-core/font-embed/docx'
+import { embedDocxFonts, readDocxFontEmbedding } from '@gladoffice/docs-core/font-embed/docx'
 import { FONT_EMBED_SCOPES, type EmbedFontRow, type FontUse } from '@gladoffice/platform/font-embed'
 import { parseArgs } from '../src/args'
 import { embedFontsFlag } from '../src/embed-fonts'
@@ -31,13 +31,14 @@ vi.mock('@gladoffice/fonts/embed', () => ({
         styles: Object.keys(use.text) as EmbedFontRow['styles'],
       }
     }),
-  // a face for every family and style the text uses (the real core subsets the hosted files)
+  // a face for every family and style the text uses (the real core subsets the hosted files),
+  // its characters after the header in UTF-8, standing in for the glyphs a cut keeps
   embedFaces: async (uses: FontUse[]) => ({
     faces: uses.flatMap((use) =>
       (Object.keys(use.text) as EmbedFontRow['styles']).map((style) => ({
         family: use.family,
         style,
-        bytes: FACE,
+        bytes: Uint8Array.from([...FACE, ...new TextEncoder().encode(use.text[style])]),
         stored: false,
       })),
     ),
@@ -143,6 +144,8 @@ describe('--embed-fonts', () => {
     const table = new TextDecoder().decode(unzipSync(out.bytes)['word/fontTable.xml'])
     const entry = /<w:font w:name="Noto Sans TC">[\s\S]*?<\/w:font>/.exec(table)?.[0]
     expect(entry).toContain('<w:charset w:val="88"/>')
+    const face = readDocxFontEmbedding(out.bytes).stored.find((f) => f.family === 'Noto Sans TC')
+    expect(new TextDecoder().decode(face?.bytes.subarray(FACE.length))).toBe('中文')
   })
 })
 

@@ -19,6 +19,18 @@ const CODE_PAGE_BIT: Record<Charset, number> = {
   '88': 20,
 }
 const EAST_ASIAN: readonly Charset[] = ['86', '88', '80', '81']
+/** charsets kept for text of other scripts, never chosen for East Asian or Latin text */
+const OTHER_BIT: Record<string, number> = {
+  EE: 1,
+  CC: 2,
+  A1: 3,
+  A2: 4,
+  B1: 5,
+  B2: 6,
+  BA: 7,
+  A3: 8,
+  DE: 16,
+}
 
 /** the code page bits every face declares (0 for a face without them) */
 export function declaredCodePages(faces: readonly Uint8Array[]): number {
@@ -36,20 +48,30 @@ export function declaredCodePages(faces: readonly Uint8Array[]): number {
 }
 
 /**
- * The charset to write for a family wanting `want` ('00' for Latin-only text, undefined for
- * no text) whose faces all declare `declared`, and the code page bit to set in every face
- * when they do not declare it (section 5).
+ * The charset to write for a family wanting `want` ('00' for Latin-only text, 'other' for
+ * text of another script, undefined for no text) whose faces all declare `declared`, and
+ * the code page bit to set in every face when they do not declare it; `own` is the charset
+ * the font table entry has (section 5).
  */
 export function chooseCharset(
-  want: Charset | undefined,
+  want: Charset | 'other' | undefined,
   declared: number,
-): { charset: Charset; bit?: number } {
-  const has = (charset: Charset) => ((declared >>> CODE_PAGE_BIT[charset]) & 1) === 1
-  if (want === '00') return has('00') ? { charset: '00' } : { charset: '00', bit: 0 }
-  const order = want ? [want, ...EAST_ASIAN.filter((c) => c !== want)] : EAST_ASIAN
-  const found = order.find(has)
-  if (found) return { charset: found }
-  return want ? { charset: want, bit: CODE_PAGE_BIT[want] } : { charset: '00' }
+  own?: string,
+): { charset: string; bit?: number } {
+  const has = (bit: number | undefined) => bit !== undefined && ((declared >>> bit) & 1) === 1
+  if (want === '00') return has(0) ? { charset: '00' } : { charset: '00', bit: 0 }
+  if (want !== 'other') {
+    const order = want ? [want, ...EAST_ASIAN.filter((c) => c !== want)] : EAST_ASIAN
+    const found = order.find((c) => has(CODE_PAGE_BIT[c]))
+    if (found) return { charset: found }
+    if (want) return { charset: want, bit: CODE_PAGE_BIT[want] }
+  }
+  const kept = own && /^[0-9A-F]{2}$/i.test(own) && own !== '82' ? own.toUpperCase() : undefined
+  const bitOf = (charset: string) => CODE_PAGE_BIT[charset as Charset] ?? OTHER_BIT[charset]
+  if (kept && has(bitOf(kept))) return { charset: kept }
+  if (has(0)) return { charset: '00' }
+  const other = Object.keys(OTHER_BIT).find((charset) => has(OTHER_BIT[charset]))
+  return { charset: other ?? kept ?? '00' }
 }
 
 /** the charset of a `w:lang w:eastAsia` value, or undefined for a language without one */

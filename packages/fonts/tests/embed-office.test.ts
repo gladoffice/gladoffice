@@ -109,6 +109,46 @@ describe('faces Word and PowerPoint use', () => {
     }
   })
 
+  it('distinct family names outside ASCII get distinct PostScript names within 63 characters', () => {
+    const carlito = repoFont('Carlito-Regular.ttf')
+    const postscript = (family: string, style: FaceStyle = 'regular') =>
+      nameString(officeFace(carlito, family, style), 6)
+    const rule = /^[\x21-\x7e]{1,63}$/
+    const names = [
+      '宋体',
+      '黑体',
+      'Sans 宋体',
+      'Sans 黑体',
+      'x'.repeat(80) + '宋体',
+      'x'.repeat(80) + '黑体',
+    ]
+    const written = names.map((family) => postscript(family))
+    expect(new Set(written).size).toBe(names.length)
+    for (const name of written) {
+      expect(name).toMatch(rule)
+      expect(name).not.toMatch(/[[\](){}<>/%]/)
+      expect(name.endsWith('-Regular'), name).toBe(true)
+    }
+    expect(postscript('宋体')).toBe(written[0])
+    expect(postscript('宋体', 'boldItalic')).toBe(written[0]!.replace('-Regular', '-BoldItalic'))
+    // an ASCII family keeps its plain name
+    expect(postscript('Glad Test')).toBe('GladTest-Regular')
+    expect(postscript('y'.repeat(80), 'boldItalic')).toBe(`${'y'.repeat(52)}-BoldItalic`)
+  })
+
+  it('a single face keeps its vertical metrics', () => {
+    const carlito = repoFont('Carlito-Regular.ttf')
+    const parts = new Map<string, Uint8Array>()
+    for (const [tag, t] of tables(carlito)) parts.set(tag, carlito.slice(t.at, t.at + t.length))
+    const vhea = new Uint8Array(36)
+    new DataView(vhea.buffer).setUint32(0, 0x00011000)
+    parts.set('vhea', vhea)
+    parts.set('vmtx', new Uint8Array(4))
+    parts.set('VORG', new Uint8Array(8))
+    const out = officeFace(writeSfnt(view(carlito).getUint32(0), parts), 'Carlito', 'regular')
+    for (const tag of ['vhea', 'vmtx', 'VORG']) expect(tables(out).has(tag), tag).toBe(true)
+  })
+
   it('a written face has no STAT or variation tables, only Windows cmap records and nothing after its last table', async () => {
     const lora = await embedFaces([use('Lora', { regular: 'Hello', bold: 'Hello' })], [], ON)
     const bytes = repoFont('Caladea-Regular.ttf')

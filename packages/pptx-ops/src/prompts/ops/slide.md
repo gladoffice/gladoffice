@@ -1,3 +1,5 @@
+<!-- SPDX-License-Identifier: Apache-2.0; Modified by GladOffice. -->
+
 # Slide ops
 
 > Whole-page operations: delete, duplicate, insert blank or by layout, move, background, hide, transition, auto-advance, animations, speaker notes, comments.

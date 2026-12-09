@@ -12,7 +12,8 @@ import { characterMap, sfntChecksum as checksum, table } from '../sfnt'
 
 /**
  * Tables that count glyphs or vary them: they cannot follow the appended glyphs, and a
- * static face for Word and PowerPoint carries none of them (office-face.ts).
+ * static face for Word and PowerPoint carries none of them but a single face's vertical
+ * metrics (office-face.ts).
  */
 export const DROPPED: ReadonlySet<string> = new Set([
   'hdmx',

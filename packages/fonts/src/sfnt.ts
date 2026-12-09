@@ -84,7 +84,8 @@ export function withCodePageBit(bytes: Uint8Array, bit: number): Uint8Array {
   if (!os2) return bytes
   const range = view(bytes).getUint32(os2.at + 78)
   if ((range >>> bit) & 1) return bytes
-  const out = bytes.slice()
+  // a copy: a Node Buffer's slice() shares the caller's memory
+  const out = new Uint8Array(bytes)
   const v = view(out)
   v.setUint32(os2.at + 78, (range | (1 << bit)) >>> 0)
   v.setUint32(os2.entry + 4, sfntChecksum(out.subarray(os2.at, os2.at + os2.length)))
