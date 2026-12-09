@@ -56,14 +56,18 @@ export const editStop = (
   patch: { [K in keyof FlyThroughStop]?: FlyThroughStop[K] | null },
 ) => editor.mapDocument((doc) => setFlyThroughStop(doc, stop, patch, target))
 
-/** another model for the fly-through: its posters go, the poses stay (one undo step) */
+/**
+ * the model for the fly-through: on a document without one (the kind chooser's 3D object sets
+ * none until now, 4.1) it sets the 3D object; on a 3D object its posters go, the poses stay.
+ * One undo step either way.
+ */
 export function replaceModel(
   target: FlyThroughTarget,
   model: { src: string; bounds: ModelFlyThrough['bounds']; name: string },
 ) {
   editor.mapDocument((doc) => {
-    const flyThrough = flyThroughOf(doc, target)
-    if (flyThrough?.kind !== 'model') return
+    const flyThrough = flyThroughOf(doc, target) ?? { kind: 'model', ...model }
+    if (flyThrough.kind !== 'model') return
     const stops = Object.fromEntries(
       Object.entries(flyThrough.stops ?? {}).map(([id, { poster: _p, posterOf: _k, ...rest }]) => [
         id,
