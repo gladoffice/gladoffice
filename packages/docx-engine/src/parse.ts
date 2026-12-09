@@ -9,7 +9,7 @@ import { parseChartPartXml } from './chart'
 import { findInkRuns, stripInkRuns } from './ink'
 import { isMetafileMime, isTiffMime, metafileToDataUrl, tiffToDataUrlAsync } from './image-decoders'
 import { displayMathAlign, ommlFragmentsOf, ommlToMathML } from './math'
-import { splitXmlChildren } from './generate'
+import { modeledField, splitXmlChildren } from './generate'
 import { NOTE_PART_PATH, noteSeparatorPara, parseNotesXml, type NoteCharStyles } from './notes'
 import { scanBody, type BodyElement } from './scan'
 import {
@@ -4497,8 +4497,18 @@ function extractRuns(
     pushZoteroCachedRuns(zoteroField.part)
   } else if (fieldDepth > 0 && fieldSeparated) {
     // a field whose result runs on into the next paragraph (BIBLIOGRAPHY) has no
-    // fldChar end here; Word still shows the cached result of this paragraph
-    for (const cached of fieldCachedRuns) pushRun(cached)
+    // fldChar end here; Word still shows the cached result of this paragraph. An unmodeled
+    // one (a form field around a table) keeps its code: the writer writes no end for its
+    // 'begin' part, which stays where the file has it
+    if (fieldCached !== '' && fieldRevs.size === 1 && fieldCode && !modeledField(fieldInstr))
+      pushRun({
+        ...resultFormat(),
+        text: fieldCached,
+        instrField: fieldInstr.trim(),
+        fldCodeXml: fieldCode.join(''),
+        zoteroFieldPart: 'begin',
+      })
+    else for (const cached of fieldCachedRuns) pushRun(cached)
   }
   return mergeRuns(runs)
 }

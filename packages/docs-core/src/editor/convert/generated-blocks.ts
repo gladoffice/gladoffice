@@ -418,6 +418,8 @@ function runFromMarks(text: string, marks: PmMark[]): Run {
       if (mark.attrs?.dirty === true) run.fldDirty = true
       if (mark.attrs?.code) run.fldCodeXml = String(mark.attrs.code)
       if (typeof mark.attrs?.simple === 'string') run.fldSimple = mark.attrs.simple
+      // a kept field whose result runs on past its paragraph (its end stays where it is)
+      if (mark.attrs?.fieldPart === 'begin') run.zoteroFieldPart = 'begin'
       if (CITATION_FIELD_RE.test(run.instrField)) {
         const fieldId = Number(mark.attrs?.fieldId)
         if (Number.isSafeInteger(fieldId) && fieldId > 0) run.zoteroFieldId = fieldId

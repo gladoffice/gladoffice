@@ -27,7 +27,8 @@ the old OOXML crop/fill window. A picture's VML (the mc:Fallback beside its draw
 VML-only w:pict) is re-pointed at the new bytes and loses its VML crop too, so a saved
 crop leaves none of the cut-away pixels in the file. In a paragraph with several pictures,
 the replacement and the resize go to the run of the picture the editor opened (the block's
-`imageRId`), never to a neighbour. Each replacement is one undoable operation.
+`imageRId`), never to a neighbour; when one run holds several pictures, only that picture
+(its drawing with its fallback, or its `w:pict`). Each replacement is one undoable operation.
 
 Cancel, Escape, unmount and stale data invalidate pending loads, preview frames and
 deferred processing. Cancellation remains available during processing, and a
@@ -63,6 +64,7 @@ Acceptance tests:
 - `a cropped picture with a VML fallback keeps no uncropped bytes`
 - `a cropped VML-only picture saves its cropped bytes`
 - `a VML stamp beside a photo is the picture replaced and resized, the photo stays`
+- `of two pictures in one run, only the one opened is replaced`
 - `Docs removes a picture background and reopens transparent pixels`
 - `Docs picture dialogs cancel without editing and fit a narrow viewport`
 - `Picture launchers remain usable after resetting, saving and cancelling Crop (shell focus)`

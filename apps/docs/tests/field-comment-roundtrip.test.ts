@@ -136,6 +136,43 @@ describe('fields survive typing', () => {
     expect(out.xml).toMatch(/<w:fldSimple w:instr=" DATE ">.*1\/2\/2026.*<\/w:fldSimple>/)
     expect(out.xml).not.toContain('fldChar')
   })
+
+  // tdf149649.docx: the form field's result is the whole table and the caption after it
+  it('typing into a table cell keeps a form field whose result runs on past the table', async () => {
+    const begin =
+      '<w:r><w:fldChar w:fldCharType="begin"><w:ffData><w:name w:val="Text1"/><w:textInput/></w:ffData></w:fldChar></w:r>'
+    const out = saved(
+      await editAndSave(
+        table([
+          `${run('Name ')}${begin}<w:r><w:instrText xml:space="preserve"> FORMTEXT </w:instrText></w:r>` +
+            `<w:r><w:fldChar w:fldCharType="separate"/></w:r>${run('Data File')}`,
+        ]).replace(run('After'), `${run('Figure 1')}<w:r><w:fldChar w:fldCharType="end"/></w:r>`),
+        typeAt('Name'),
+      ),
+    )
+    expect(out.xml).toMatch(
+      /typed.*<w:ffData>.*> FORMTEXT <.*separate.*Data File.*<\/w:tbl>.*Figure 1.*fldCharType="end"/,
+    )
+    expect(out.xml.match(/fldCharType="(begin|end)"/g)).toEqual([
+      'fldCharType="begin"',
+      'fldCharType="end"',
+    ])
+  })
+
+  // if-field.docx: an IF begun before a table whose code runs through a cell
+  it("typing into a table cell keeps the part of a field's code the cell holds", async () => {
+    const out = saved(
+      await editAndSave(
+        `<w:p><w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText xml:space="preserve"> IF ="B" "</w:instrText></w:r></w:p>` +
+          table([`<w:r><w:instrText>Catégorie</w:instrText></w:r>${run('Seen')}`]).replace(
+            run('After'),
+            '<w:r><w:instrText>"""</w:instrText></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r>',
+          ),
+        typeAt('Seen'),
+      ),
+    )
+    expect(out.xml).toMatch(/<w:tc>.*<w:instrText>Catégorie<\/w:instrText>.*typed Seen/)
+  })
 })
 
 describe('comment ranges survive typing', () => {

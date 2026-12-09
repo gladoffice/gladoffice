@@ -156,6 +156,41 @@ describe('a replaced picture leaves no old bytes in its VML', () => {
     }
   })
 
+  it('of two pictures in one run, only the one opened is replaced', async () => {
+    for (const order of ['photo first', 'stamp first']) {
+      const photo = drawing('', '<a:blip r:embed="rId12"/>')
+      const opened = await parseDocx(
+        await buildDocx({
+          bodyXml: `<w:p><w:r>${order === 'photo first' ? photo + vmlPict() : vmlPict() + photo}</w:r></w:p>`,
+          withImage: true,
+          docRootExtraAttrs: NS,
+          extraRels:
+            '<Relationship Id="rId12" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/photo.png"/>',
+          binaryParts: [
+            {
+              path: 'word/media/photo.png',
+              base64: NEW_PNG,
+              extension: 'png',
+              contentType: 'image/png',
+            },
+          ],
+        }),
+      )
+      const block = opened.blocks.find((b) => b.type === 'image')!
+      const other = block.imageRId === 'rId12' ? 'rId10' : 'rId12'
+      const saved = await saveDocx(opened, [
+        {
+          kind: 'xml',
+          xml: block.originalXml!,
+          replaceImage: { base64: NEW_PNG, mime: 'image/png', rId: block.imageRId },
+        },
+      ])
+      const xml = await (await JSZip.loadAsync(saved)).file('word/document.xml')!.async('string')
+      expect(xml, order).toMatch(new RegExp(`["']${other}["']`))
+      expect(xml, order).not.toMatch(new RegExp(`["']${block.imageRId}["']`))
+    }
+  })
+
   it('a resized VML-only picture reopens at its new size', async () => {
     const r = await replacedPicture(`<w:r>${vmlPict()}</w:r>`, (xml) =>
       patchImageParagraphXml(xml, { widthPx: 80, heightPx: 80 }),
