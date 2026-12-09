@@ -9,6 +9,8 @@ import type { FontEmbedState } from '@gladoffice/platform/font-embed'
 import Dialogs from '../../src/components/Dialogs.svelte'
 import { askSaveFormat, dialogs } from '../../src/lib/dialogs.svelte'
 import { needsSaveFormatChoice } from '../../src/save-intent'
+// the dialog loads the list on first use: loaded here, its waits never race the transform
+import '@gladoffice/fonts/FontEmbedList.svelte'
 
 HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
   this.open = true
