@@ -171,6 +171,14 @@
     min-width: 48px;
     max-width: 90px;
   }
+  /* the browser's spin buttons would cover the unit; the arrow keys and the drag still step */
+  :global(.s3-unit) .s3-input {
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
+  :global(.s3-unit) .s3-input::-webkit-inner-spin-button {
+    appearance: none;
+  }
   .s3-input:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: -1px;
