@@ -170,7 +170,8 @@ describe('footer credit', () => {
       texts: { 'home/footer-credit': CREDIT_TEXT },
       source: { 'home/footer-credit': 'abcd1234' },
     }
-    const { translation } = translationFromJob(job, template, readFamilies(), previous)
+    const translation = translationFromJob(job, template, readFamilies(), previous).translation as
+      { texts: Record<string, string>; source?: Record<string, string> } | undefined
     expect(translation?.texts['home/footer-credit']).toBe(CREDIT_TEXT)
     expect(translation?.source?.['home/footer-credit']).toBe('abcd1234')
   })

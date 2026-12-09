@@ -20,6 +20,14 @@ export const KINDS = {
   tr: { model: 'gpt-6.1-sol', effort: 'xhigh', size: 100 },
 }
 
+/** The k-th of N batches (k = 1…N): every N-th id from the k-th on. */
+export function batchOf(ids, spec) {
+  const m = /^(\d+)\/(\d+)$/.exec(String(spec))
+  if (!m || +m[1] < 1 || +m[1] > +m[2]) throw new Error(`--batch takes k/N with 1 ≤ k ≤ N: ${spec}`)
+  const [k, n] = [+m[1], +m[2]]
+  return [...ids].sort().filter((_, i) => i % n === k - 1)
+}
+
 /** `items` cut into shards of at most `size`, as even as possible */
 export function shards(items, size) {
   if (!items.length) return []

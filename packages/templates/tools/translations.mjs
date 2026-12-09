@@ -71,7 +71,7 @@ import {
   translationCoverage,
 } from '../scripts/translation-sources.mjs'
 import { isFooterCredit } from '../scripts/footer-credit-core.mjs'
-import { setI18nMembers } from './delivery/jobs-core.mjs'
+import { batchOf, setI18nMembers } from './delivery/jobs-core.mjs'
 import {
   FILMS,
   acceptedCollisions,
@@ -117,14 +117,6 @@ export function allIds(root = TEMPLATES_ROOT) {
     .filter((f) => f.endsWith('.json'))
     .map((f) => f.slice(0, -'.json'.length))
     .sort()
-}
-
-/** The k-th of N batches (k = 1…N): every N-th id from the k-th on. */
-export function batchOf(ids, spec) {
-  const m = /^(\d+)\/(\d+)$/.exec(String(spec))
-  if (!m || +m[1] < 1 || +m[1] > +m[2]) throw new Error(`--batch takes k/N with 1 ≤ k ≤ N: ${spec}`)
-  const [k, n] = [+m[1], +m[2]]
-  return [...ids].sort().filter((_, i) => i % n === k - 1)
 }
 
 /** The language a translation is "into" when deciding whether a template is in it. */

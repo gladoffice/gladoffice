@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 // docs/spec/template-semantics.md, Translations: applying, loading, fonts, sizes, zh-TW.
 import { TEST_INDEX as TEMPLATE_INDEX } from './test-catalog'
+import { batchOf } from '../tools/delivery/jobs-core.mjs'
 import {
   existsSync,
   mkdirSync,
@@ -47,7 +48,6 @@ import {
 } from '../scripts/build-translations.mjs'
 import {
   apply,
-  batchOf,
   extract,
   itemProblems,
   jobItem,

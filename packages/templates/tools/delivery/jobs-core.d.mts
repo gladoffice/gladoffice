@@ -4,6 +4,7 @@ type Json = Record<string, unknown>
 type Template = Json & { id: string; pages: Json[] }
 
 export const KINDS: Record<string, { model: string; effort: string; size: number }>
+export function batchOf(ids: string[], spec: string): string[]
 export function shards<T>(items: T[], size: number): T[][]
 export function shardName(kind: string, n: number): string
 export function flatElements(

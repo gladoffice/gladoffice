@@ -255,7 +255,8 @@ export function fillCredits(id, phrases, families, root = TEMPLATES_ROOT) {
     visit(page.elements, ['pages', p, 'elements'])
   })
   if (edits.length) text = setScalarsAt(text, edits)
-  const translations = {}
+  const translations =
+    /** @type {Record<string, { texts: Record<string, string>; source: Record<string, string> }>} */ ({})
   for (const lang of TRANSLATED_LANGS) {
     if (lang === own || !phrases[lang] || !existsSync(translationPath(lang, id, root))) continue
     const { source = {}, ...rest } = readTranslation(lang, id, root) ?? { texts: {} }
