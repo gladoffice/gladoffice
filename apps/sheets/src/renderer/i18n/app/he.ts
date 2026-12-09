@@ -1216,4 +1216,14 @@ export const he = {
     'חוברת העבודה השמורה תחרוג ממגבלת הדפדפן לגודל הנתונים לאחר חילוץ (256 MiB), ולא ניתן יהיה לפתוח אותה מחדש.',
   appSaveOverPartLimit:
     'חוברת העבודה השמורה תחרוג ממגבלת הדפדפן של 10,000 חלקים, ולא ניתן יהיה לפתוח אותה מחדש.',
+  appCsvOpenedDecimal: 'הקובץ נפתח כשהפסיקים משמשים כסימנים עשרוניים.',
+  appCsvOpenSeparators: 'פתח מחדש עם פסיקים כמפרידים',
+  appCsvReopenAsk: 'לפתוח את הקובץ מחדש? השינויים שביצעת מאז פתיחתו יאבדו.',
+  appCsvDelimiter: 'מפריד',
+  appCsvDelimiterAuto: 'אוטומטי',
+  appCsvDelimiterComma: 'פסיק',
+  appCsvDelimiterSemicolon: 'נקודה-פסיק',
+  appCsvDelimiterTab: 'טאב',
+  appCsvReopenAs: 'פתח מחדש עם מפריד…',
+  appCsvReopenAsTitle: 'פתח מחדש את קובץ ה-CSV הזה עם מפריד אחר',
 } satisfies Record<keyof typeof zh, string>

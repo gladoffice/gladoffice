@@ -1235,4 +1235,14 @@ export const th = {
     'หากบันทึก สมุดงานจะเกินขีดจำกัดหลังคลายการบีบอัดของเบราว์เซอร์ที่ 256 MiB จึงจะเปิดอีกครั้งไม่ได้',
   appSaveOverPartLimit:
     'หากบันทึก สมุดงานจะมีส่วนประกอบเกินขีดจำกัดของเบราว์เซอร์ที่ 10,000 ส่วน จึงจะเปิดอีกครั้งไม่ได้',
+  appCsvOpenedDecimal: 'เปิดไฟล์โดยใช้จุลภาคเป็นเครื่องหมายทศนิยมแล้ว',
+  appCsvOpenSeparators: 'เปิดโดยใช้จุลภาคเป็นตัวคั่น',
+  appCsvReopenAsk: 'เปิดไฟล์อีกครั้งไหม การแก้ไขทั้งหมดที่ทำหลังจากเปิดไฟล์จะหายไป',
+  appCsvDelimiter: 'ตัวคั่น',
+  appCsvDelimiterAuto: 'อัตโนมัติ',
+  appCsvDelimiterComma: 'จุลภาค',
+  appCsvDelimiterSemicolon: 'อัฒภาค',
+  appCsvDelimiterTab: 'อักขระแท็บ',
+  appCsvReopenAs: 'เปิดใหม่โดยใช้…',
+  appCsvReopenAsTitle: 'เปิดไฟล์ CSV นี้อีกครั้งโดยใช้ตัวคั่นอื่น',
 } satisfies Record<keyof typeof zh, string>

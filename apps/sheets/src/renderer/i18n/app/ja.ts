@@ -1316,4 +1316,14 @@ export const ja = {
     '保存後のブックがブラウザーの展開後サイズ上限（256 MiB）を超え、開き直せなくなります。',
   appSaveOverPartLimit:
     '保存後のブックがブラウザーのパーツ数上限（10,000個）を超え、開き直せなくなります。',
+  appCsvOpenedDecimal: 'カンマを小数点として扱ってファイルを開きました。',
+  appCsvOpenSeparators: 'カンマを区切り文字として開き直す',
+  appCsvReopenAsk: 'ファイルを開き直しますか？開いてからの変更は失われます。',
+  appCsvDelimiter: '区切り文字',
+  appCsvDelimiterAuto: '自動',
+  appCsvDelimiterComma: 'カンマ',
+  appCsvDelimiterSemicolon: 'セミコロン',
+  appCsvDelimiterTab: 'タブ',
+  appCsvReopenAs: '区切り文字を選んで開き直す…',
+  appCsvReopenAsTitle: '別の区切り文字でこのCSVファイルを開き直す',
 } satisfies Record<keyof typeof zh, string>

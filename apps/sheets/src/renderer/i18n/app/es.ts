@@ -1314,4 +1314,15 @@ export const es = {
     'El libro guardado superaría el límite del navegador para datos descomprimidos (256 MiB) y no se podría volver a abrir.',
   appSaveOverPartLimit:
     'El libro guardado superaría el límite del navegador de 10 000 partes y no se podría volver a abrir.',
+  appCsvOpenedDecimal: 'El archivo se abrió con la coma como separador decimal.',
+  appCsvOpenSeparators: 'Volver a abrir con la coma como delimitador',
+  appCsvReopenAsk:
+    '¿Quieres volver a abrir el archivo? Se perderán los cambios que hayas hecho desde que lo abriste.',
+  appCsvDelimiter: 'Delimitador',
+  appCsvDelimiterAuto: 'Automático',
+  appCsvDelimiterComma: 'Coma',
+  appCsvDelimiterSemicolon: 'Punto y coma',
+  appCsvDelimiterTab: 'Tabulación',
+  appCsvReopenAs: 'Volver a abrir como…',
+  appCsvReopenAsTitle: 'Volver a abrir este archivo CSV con otro delimitador',
 } satisfies Record<keyof typeof zh, string>

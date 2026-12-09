@@ -1309,4 +1309,14 @@ export const nl = {
     'Na het opslaan zou de uitgepakte werkmap de browserlimiet van 256 MiB overschrijden en niet meer kunnen worden geopend.',
   appSaveOverPartLimit:
     'Na het opslaan zou de werkmap de browserlimiet van 10.000 onderdelen overschrijden en niet meer kunnen worden geopend.',
+  appCsvOpenedDecimal: 'Het bestand is geopend met komma’s als decimaaltekens.',
+  appCsvOpenSeparators: 'Opnieuw openen met komma’s als scheidingstekens',
+  appCsvReopenAsk: 'Het bestand opnieuw openen? De wijzigingen sinds het openen gaan verloren.',
+  appCsvDelimiter: 'Scheidingsteken',
+  appCsvDelimiterAuto: 'Automatisch',
+  appCsvDelimiterComma: 'Komma',
+  appCsvDelimiterSemicolon: 'Puntkomma',
+  appCsvDelimiterTab: 'Tabteken',
+  appCsvReopenAs: 'Opnieuw openen als…',
+  appCsvReopenAsTitle: 'Dit CSV-bestand opnieuw openen met een ander scheidingsteken',
 } satisfies Record<keyof typeof zh, string>

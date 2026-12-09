@@ -1316,4 +1316,14 @@ export const it = {
     'La cartella di lavoro salvata supererebbe il limite di 256 MiB del browser per i dati decompressi e non si potrebbe riaprire.',
   appSaveOverPartLimit:
     'La cartella di lavoro salvata supererebbe il limite di 10.000 componenti del browser e non si potrebbe riaprire.',
+  appCsvOpenedDecimal: 'Il file è stato aperto usando la virgola come separatore decimale.',
+  appCsvOpenSeparators: 'Riapri usando le virgole come delimitatori di colonna',
+  appCsvReopenAsk: 'Riaprire il file? Le modifiche apportate dopo l’apertura andranno perse.',
+  appCsvDelimiter: 'Delimitatore',
+  appCsvDelimiterAuto: 'Automatico',
+  appCsvDelimiterComma: 'Virgola',
+  appCsvDelimiterSemicolon: 'Punto e virgola',
+  appCsvDelimiterTab: 'Tabulazione',
+  appCsvReopenAs: 'Riapri come…',
+  appCsvReopenAsTitle: 'Riapri questo file CSV con un altro delimitatore',
 } satisfies Record<keyof typeof zh, string>

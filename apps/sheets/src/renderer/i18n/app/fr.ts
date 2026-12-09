@@ -1337,4 +1337,15 @@ export const fr = {
     'Une fois décompressé, le classeur enregistré dépasserait la limite de 256 MiB du navigateur et ne pourrait pas être rouvert.',
   appSaveOverPartLimit:
     'Le classeur enregistré dépasserait la limite de 10 000 parties du navigateur et ne pourrait pas être rouvert.',
+  appCsvOpenedDecimal: 'Fichier ouvert avec la virgule comme séparateur décimal.',
+  appCsvOpenSeparators: 'Rouvrir avec la virgule comme séparateur de colonnes',
+  appCsvReopenAsk:
+    'Rouvrir le fichier ? Les modifications apportées depuis son ouverture seront perdues.',
+  appCsvDelimiter: 'Séparateur',
+  appCsvDelimiterAuto: 'Automatique',
+  appCsvDelimiterComma: 'Virgule',
+  appCsvDelimiterSemicolon: 'Point-virgule',
+  appCsvDelimiterTab: 'Tabulation',
+  appCsvReopenAs: 'Rouvrir en tant que…',
+  appCsvReopenAsTitle: 'Rouvrir ce fichier CSV avec un autre séparateur',
 } satisfies Record<keyof typeof zh, string>

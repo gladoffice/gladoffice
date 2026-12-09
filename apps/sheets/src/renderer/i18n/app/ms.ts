@@ -1277,4 +1277,13 @@ export const ms = {
     'Buku kerja yang hendak disimpan akan melebihi had 256 MiB bagi saiz selepas dinyahmampat dalam penyemak imbas dan tidak dapat dibuka semula.',
   appSaveOverPartLimit:
     'Buku kerja yang hendak disimpan akan melebihi had 10,000 bahagian dalam penyemak imbas dan tidak dapat dibuka semula.',
+  appCsvOpenedDecimal: 'Fail dibuka dengan koma sebagai tanda perpuluhan.',
+  appCsvOpenSeparators: 'Buka dengan koma sebagai pemisah',
+  appCsvReopenAsk: 'Buka semula fail ini? Perubahan yang dibuat sejak fail dibuka akan hilang.',
+  appCsvDelimiter: 'Pemisah',
+  appCsvDelimiterAuto: 'Automatik',
+  appCsvDelimiterComma: 'Koma',
+  appCsvDelimiterSemicolon: 'Koma bertitik',
+  appCsvReopenAs: 'Buka semula sebagai…',
+  appCsvReopenAsTitle: 'Buka semula fail CSV ini dengan pemisah lain',
 } satisfies Record<keyof typeof zh, string>

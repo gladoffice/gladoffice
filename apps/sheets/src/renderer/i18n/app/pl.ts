@@ -1303,4 +1303,14 @@ export const pl = {
     'Po rozpakowaniu zapisany skoroszyt przekroczyłby limit przeglądarki (256 MiB), więc nie można byłoby go ponownie otworzyć.',
   appSaveOverPartLimit:
     'Zapisany skoroszyt przekroczyłby limit przeglądarki wynoszący 10 000 części, więc nie można byłoby go ponownie otworzyć.',
+  appCsvOpenedDecimal: 'Otwarto plik, traktując przecinki jako separatory dziesiętne.',
+  appCsvOpenSeparators: 'Otwórz z przecinkami jako ogranicznikami kolumn',
+  appCsvReopenAsk: 'Otworzyć plik ponownie? Utracisz zmiany wprowadzone od jego otwarcia.',
+  appCsvDelimiter: 'Ogranicznik',
+  appCsvDelimiterAuto: 'Automatycznie',
+  appCsvDelimiterComma: 'Przecinek',
+  appCsvDelimiterSemicolon: 'Średnik',
+  appCsvDelimiterTab: 'Tabulator',
+  appCsvReopenAs: 'Otwórz ponownie jako…',
+  appCsvReopenAsTitle: 'Otwórz ten plik CSV ponownie z innym ogranicznikiem',
 } satisfies Record<keyof typeof zh, string>

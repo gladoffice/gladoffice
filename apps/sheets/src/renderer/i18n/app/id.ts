@@ -1276,4 +1276,13 @@ export const id = {
     'Jika disimpan, buku kerja akan melampaui batas peramban sebesar 256 MiB setelah diekstrak sehingga tidak dapat dibuka kembali.',
   appSaveOverPartLimit:
     'Jika disimpan, buku kerja akan melampaui batas 10.000 bagian di peramban sehingga tidak dapat dibuka kembali.',
+  appCsvOpenedDecimal: 'File dibuka dengan koma sebagai tanda desimal.',
+  appCsvOpenSeparators: 'Buka dengan koma sebagai pemisah',
+  appCsvReopenAsk: 'Buka kembali file ini? Perubahan yang Anda buat sejak file dibuka akan hilang.',
+  appCsvDelimiter: 'Pemisah',
+  appCsvDelimiterAuto: 'Otomatis',
+  appCsvDelimiterComma: 'Koma',
+  appCsvDelimiterSemicolon: 'Titik koma',
+  appCsvReopenAs: 'Buka kembali sebagai…',
+  appCsvReopenAsTitle: 'Buka kembali file CSV ini dengan pemisah lain',
 } satisfies Record<keyof typeof zh, string>

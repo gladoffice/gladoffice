@@ -1237,4 +1237,14 @@ export const ar = {
     'سيتجاوز المصنف بعد الحفظ حد المتصفح للحجم بعد فك الضغط، وهو 256 MiB، ولن يمكن فتحه مجددًا.',
   appSaveOverPartLimit:
     'سيتجاوز المصنف بعد الحفظ حد المتصفح البالغ 10,000 جزء، ولن يمكن فتحه مجددًا.',
+  appCsvOpenedDecimal: 'فُتح الملف باعتبار الفواصل علامات عشرية.',
+  appCsvOpenSeparators: 'إعادة الفتح باستخدام الفواصل للفصل بين الأعمدة',
+  appCsvReopenAsk: 'هل تريد إعادة فتح الملف؟ ستفقد التغييرات التي أجريتها منذ فتحه.',
+  appCsvDelimiter: 'الفاصل',
+  appCsvDelimiterAuto: 'تلقائي',
+  appCsvDelimiterComma: 'فاصلة',
+  appCsvDelimiterSemicolon: 'فاصلة منقوطة',
+  appCsvDelimiterTab: 'محرف جدولة',
+  appCsvReopenAs: 'إعادة الفتح بفاصل…',
+  appCsvReopenAsTitle: 'إعادة فتح ملف CSV هذا باستخدام فاصل آخر',
 } satisfies Record<keyof typeof zh, string>

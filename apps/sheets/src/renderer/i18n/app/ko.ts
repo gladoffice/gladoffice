@@ -1293,4 +1293,14 @@ export const ko = {
     '저장한 통합 문서가 압축 해제 후 브라우저 한도인 256 MiB를 초과해 다시 열 수 없게 됩니다.',
   appSaveOverPartLimit:
     '저장한 통합 문서의 구성 요소가 브라우저 한도인 10,000개를 초과해 다시 열 수 없게 됩니다.',
+  appCsvOpenedDecimal: '쉼표를 소수점으로 해석해 파일을 열었습니다.',
+  appCsvOpenSeparators: '쉼표를 구분 기호로 사용해 다시 열기',
+  appCsvReopenAsk: '파일을 다시 열까요? 파일을 연 후 변경한 내용은 사라집니다.',
+  appCsvDelimiter: '구분 기호',
+  appCsvDelimiterAuto: '자동',
+  appCsvDelimiterComma: '쉼표',
+  appCsvDelimiterSemicolon: '세미콜론',
+  appCsvDelimiterTab: '탭',
+  appCsvReopenAs: '다른 방식으로 다시 열기…',
+  appCsvReopenAsTitle: '다른 구분 기호로 이 CSV 파일 다시 열기',
 } satisfies Record<keyof typeof zh, string>

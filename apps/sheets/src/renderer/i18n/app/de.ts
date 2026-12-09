@@ -1322,4 +1322,14 @@ export const de = {
     'Die gespeicherte Arbeitsmappe würde entpackt das Browserlimit von 256 MiB überschreiten und ließe sich nicht wieder öffnen.',
   appSaveOverPartLimit:
     'Die gespeicherte Arbeitsmappe würde das Browserlimit von 10.000 Bestandteilen überschreiten und ließe sich nicht wieder öffnen.',
+  appCsvOpenedDecimal: 'Beim Öffnen wurden Kommas als Dezimaltrennzeichen erkannt.',
+  appCsvOpenSeparators: 'Mit Kommas als Spaltentrennzeichen erneut öffnen',
+  appCsvReopenAsk: 'Datei erneut öffnen? Änderungen seit dem Öffnen gehen dabei verloren.',
+  appCsvDelimiter: 'Trennzeichen',
+  appCsvDelimiterAuto: 'Automatisch',
+  appCsvDelimiterComma: 'Komma',
+  appCsvDelimiterSemicolon: 'Semikolon',
+  appCsvDelimiterTab: 'Tabulator',
+  appCsvReopenAs: 'Erneut öffnen als…',
+  appCsvReopenAsTitle: 'Diese CSV-Datei mit einem anderen Trennzeichen erneut öffnen',
 } satisfies Record<keyof typeof zh, string>

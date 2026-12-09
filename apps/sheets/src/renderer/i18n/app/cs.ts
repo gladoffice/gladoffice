@@ -1279,4 +1279,14 @@ export const cs = {
     'Uložený sešit by po rozbalení překročil limit prohlížeče 256 MiB a nešel by znovu otevřít.',
   appSaveOverPartLimit:
     'Uložený sešit by překročil limit prohlížeče 10 000 částí a nešel by znovu otevřít.',
+  appCsvOpenedDecimal: 'Soubor byl otevřen s čárkami jako desetinnými oddělovači.',
+  appCsvOpenSeparators: 'Otevřít s čárkami jako oddělovači sloupců',
+  appCsvReopenAsk: 'Otevřít soubor znovu? Přijdete o změny provedené od jeho otevření.',
+  appCsvDelimiter: 'Oddělovač',
+  appCsvDelimiterAuto: 'Automaticky',
+  appCsvDelimiterComma: 'Čárka',
+  appCsvDelimiterSemicolon: 'Středník',
+  appCsvDelimiterTab: 'Tabulátor',
+  appCsvReopenAs: 'Znovu otevřít jako…',
+  appCsvReopenAsTitle: 'Znovu otevřít tento soubor CSV s jiným oddělovačem',
 } satisfies Record<keyof typeof zh, string>

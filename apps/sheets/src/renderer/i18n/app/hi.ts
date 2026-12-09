@@ -1277,4 +1277,14 @@ export const hi = {
     'सहेजी गई कार्यपुस्तिका का आकार अनपैक करने पर ब्राउज़र की 256 MiB सीमा से अधिक होता, इसलिए इसे दोबारा नहीं खोला जा सकता था।',
   appSaveOverPartLimit:
     'सहेजी गई कार्यपुस्तिका में ब्राउज़र की 10,000 हिस्सों की सीमा पार हो जाती, इसलिए इसे दोबारा नहीं खोला जा सकता था।',
+  appCsvOpenedDecimal: 'फ़ाइल खोलते समय अल्पविराम को दशमलव चिह्न के रूप में पढ़ा गया।',
+  appCsvOpenSeparators: 'अल्पविराम को विभाजक मानकर फिर खोलें',
+  appCsvReopenAsk: 'फ़ाइल फिर से खोलें? इसे खोलने के बाद किए गए बदलाव खो जाएँगे।',
+  appCsvDelimiter: 'विभाजक',
+  appCsvDelimiterAuto: 'स्वचालित',
+  appCsvDelimiterComma: 'अल्पविराम',
+  appCsvDelimiterSemicolon: 'अर्धविराम',
+  appCsvDelimiterTab: 'टैब वर्ण',
+  appCsvReopenAs: 'इस रूप में फिर खोलें…',
+  appCsvReopenAsTitle: 'इस CSV फ़ाइल को किसी दूसरे विभाजक के साथ फिर से खोलें',
 } satisfies Record<keyof typeof zh, string>

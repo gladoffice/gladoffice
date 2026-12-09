@@ -1264,4 +1264,14 @@ export const vi = {
     'Nếu lưu, sổ tính sau khi giải nén sẽ vượt giới hạn 256 MiB của trình duyệt và không thể mở lại.',
   appSaveOverPartLimit:
     'Nếu lưu, sổ tính sẽ vượt giới hạn 10.000 thành phần của trình duyệt và không thể mở lại.',
+  appCsvOpenedDecimal: 'Đã mở tệp với dấu phẩy làm dấu thập phân.',
+  appCsvOpenSeparators: 'Mở với dấu phẩy làm dấu phân cách',
+  appCsvReopenAsk: 'Mở lại tệp? Các thay đổi kể từ lúc mở tệp sẽ bị mất.',
+  appCsvDelimiter: 'Dấu phân cách',
+  appCsvDelimiterAuto: 'Tự động',
+  appCsvDelimiterComma: 'Dấu phẩy',
+  appCsvDelimiterSemicolon: 'Dấu chấm phẩy',
+  appCsvDelimiterTab: 'Ký tự tab',
+  appCsvReopenAs: 'Mở lại dưới dạng…',
+  appCsvReopenAsTitle: 'Mở lại tệp CSV này với dấu phân cách khác',
 } satisfies Record<keyof typeof zh, string>

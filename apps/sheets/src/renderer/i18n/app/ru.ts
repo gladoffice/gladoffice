@@ -1293,4 +1293,14 @@ export const ru = {
     'После распаковки сохранённая книга превысит предел браузера (256 MiB). Открыть её повторно будет невозможно.',
   appSaveOverPartLimit:
     'Число частей в сохранённой книге превысит предел браузера (10 000). Открыть книгу повторно будет невозможно.',
+  appCsvOpenedDecimal: 'Файл открыт: запятые распознаны как десятичные разделители.',
+  appCsvOpenSeparators: 'Открыть с запятыми в качестве разделителей столбцов',
+  appCsvReopenAsk: 'Открыть файл заново? Изменения, внесённые после открытия, будут потеряны.',
+  appCsvDelimiter: 'Разделитель',
+  appCsvDelimiterAuto: 'Автоматически',
+  appCsvDelimiterComma: 'Запятая',
+  appCsvDelimiterSemicolon: 'Точка с запятой',
+  appCsvDelimiterTab: 'Знак табуляции',
+  appCsvReopenAs: 'Открыть заново как…',
+  appCsvReopenAsTitle: 'Открыть этот файл CSV заново с другим разделителем',
 } satisfies Record<keyof typeof zh, string>
