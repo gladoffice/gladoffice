@@ -805,10 +805,11 @@ type Markers = { starts: string; ends: string; nested?: { id: string; xml: strin
 export function withMarkers(pXml: string, { starts, ends, nested }: Markers) {
   for (const { id, xml } of nested ?? []) {
     const at = pXml.indexOf(`<w:id w:val="${id}"/>`)
-    if (at < 0) continue
+    const sdt = Math.max(pXml.lastIndexOf('<w:sdt>', at), pXml.lastIndexOf('<w:sdt ', at))
+    if (at < 0 || sdt < 0) continue
     let depth = 0
     const tags = /<w:sdt[\s>]|<\/w:sdt>/g
-    tags.lastIndex = pXml.lastIndexOf('<w:sdt>', at)
+    tags.lastIndex = sdt
     for (let m = tags.exec(pXml); m; m = tags.exec(pXml)) {
       depth += m[0] === '</w:sdt>' ? -1 : 1
       if (depth) continue

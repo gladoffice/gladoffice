@@ -86,6 +86,15 @@ describe('Enter continues a list', () => {
     // the caret stays with the text
     expect(editor.state.selection.$from.parent).toBe(item)
     editor.destroy()
+
+    // a page break before the item is not doubled
+    const broken = listEditor('bullet')
+    broken.commands.updateAttributes('docListItem', { pageBreakBefore: true })
+    broken.commands.setTextSelection(1)
+    pressEnter(broken)
+    const breaks = [0, 1].map((i) => broken.state.doc.child(i).attrs.pageBreakBefore)
+    expect(breaks.filter(Boolean)).toHaveLength(1)
+    broken.destroy()
   })
 
   it('Enter in an empty item leaves the list', () => {

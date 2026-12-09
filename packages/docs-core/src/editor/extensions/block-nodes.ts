@@ -254,6 +254,9 @@ export const DocListItem = Node.create({
                     hiddenBookmarks: null,
                     commentStarts: null,
                     commentEnds: null,
+                    // kept on one half only (keepOnSplit: false): the item's own
+                    pageBreakBefore: false,
+                    markHidden: false,
                     cellBefore: typeof node.attrs.cellSource === 'number',
                   }),
                 )
