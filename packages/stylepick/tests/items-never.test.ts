@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Never lists (docs/spec/stylepick.md 4.5).
-import { mkdtempSync, writeFileSync, mkdirSync, cpSync } from 'node:fs'
+import { mkdtempSync, writeFileSync, mkdirSync, cpSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { describe, expect, test } from 'vitest'
+import { describe, expect, onTestFinished, test } from 'vitest'
 import { ITEMS, type Item, type ItemOption } from '../src/items/types'
 import { ROOT, readJson } from '../tools/lib/data'
 import { loadItem } from '../tools/lib/items'
@@ -90,6 +90,7 @@ describe('never lists', () => {
     expect(breaks('shapes', glass, {})).toBeUndefined()
     // a package without the file has no lists, and an empty record passes the validator
     const root = mkdtempSync(join(tmpdir(), 'never-'))
+    onTestFinished(() => rmSync(root, { recursive: true, force: true }))
     expect(readNever(root)).toEqual({})
     mkdirSync(join(root, 'data/items'), { recursive: true })
     cpSync(join(ROOT, 'data/items/style-colours.json'), join(root, 'data/items/style-colours.json'))
