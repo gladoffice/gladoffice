@@ -59,7 +59,8 @@ function alternatives(pattern: RegExp): RegExp[] {
     }
   }
   parts.push(source.slice(start))
-  return parts.map((part) => new RegExp(part, pattern.flags))
+  // without g or y, whose lastIndex would make test() skip ids
+  return parts.map((part) => new RegExp(part, pattern.flags.replace(/[gy]/g, '')))
 }
 
 /**
