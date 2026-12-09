@@ -640,4 +640,6 @@ export default {
     'Ce morceau utilise des instruments échantillonnés que cette version ne sait pas encore jouer. Il s’ouvre ici en lecture seule. Utilisez Enregistrer sous pour en garder une copie sans les échantillons.',
   infoDropped:
     'Ce format ne prend pas en charge les champs suivants : {fields}. Le fichier a été enregistré sans eux.',
+  // English until Dot translates it (TR44)
+  reportMeasures: 'measures {list}',
 } satisfies MusicStrings

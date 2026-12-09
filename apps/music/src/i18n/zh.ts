@@ -613,4 +613,6 @@ export default {
   sampledFile:
     '这首乐曲使用了当前版本尚无法播放的采样乐器，因此只能以只读方式打开。可用“另存为”保存一份不含采样的副本。',
   infoDropped: '此格式不支持{fields}，文件已保存，但未写入这些字段。',
+  // English until Dot translates it (TR44)
+  reportMeasures: 'measures {list}',
 } satisfies MusicStrings

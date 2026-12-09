@@ -626,4 +626,6 @@ export default {
   sampledFile:
     '이 곡은 이 버전에서 아직 재생할 수 없는 샘플 기반 악기를 사용하므로 여기서는 읽기 전용입니다. 샘플 없는 복사본을 보관하려면 다른 이름으로 저장하세요.',
   infoDropped: '이 형식에는 {fields} 항목을 담을 수 없어 해당 항목을 제외하고 파일을 저장했습니다.',
+  // English until Dot translates it (TR44)
+  reportMeasures: 'measures {list}',
 } satisfies MusicStrings

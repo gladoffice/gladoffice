@@ -632,4 +632,6 @@ export default {
   sampledFile:
     'Skladba používá nástroje se zvukovými vzorky, které tato verze zatím neumí přehrát. Zde je dostupná jen pro čtení; příkazem Uložit jako můžete uložit kopii bez vzorků.',
   infoDropped: 'Tento formát nepodporuje následující pole: {fields}. Soubor byl uložen bez nich.',
+  // English until Dot translates it (TR44)
+  reportMeasures: 'measures {list}',
 } satisfies MusicStrings

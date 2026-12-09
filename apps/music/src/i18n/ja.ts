@@ -630,4 +630,6 @@ export default {
   sampledFile:
     'この曲はサンプリング音源を使用していますが、このバージョンではまだ再生できません。ここでは読み取り専用です。「名前を付けて保存」でサンプルを除いたコピーを保存できます。',
   infoDropped: 'この形式では{fields}を保持できないため、それらを除いてファイルに書き込みました。',
+  // English until Dot translates it (TR44)
+  reportMeasures: 'measures {list}',
 } satisfies MusicStrings

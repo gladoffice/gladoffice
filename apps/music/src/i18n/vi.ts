@@ -626,4 +626,6 @@ export default {
     'Bài hát dùng nhạc cụ phát từ mẫu âm mà phiên bản này chưa phát được. Bài hát mở ở chế độ chỉ đọc; dùng Lưu dưới dạng để lưu bản sao không có các mẫu âm.',
   infoDropped:
     'Định dạng này không chứa được {fields}, nên tệp đã được lưu mà không có các trường đó.',
+  // English until Dot translates it (TR44)
+  reportMeasures: 'measures {list}',
 } satisfies MusicStrings

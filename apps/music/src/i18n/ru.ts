@@ -635,4 +635,6 @@ export default {
   sampledFile:
     'В этой песне используются семплированные инструменты, которые эта версия пока не воспроизводит. Песня доступна только для чтения. Чтобы сохранить копию без семплов, выберите «Сохранить как».',
   infoDropped: 'Этот формат не поддерживает следующие поля: {fields}. Файл сохранён без них.',
+  // English until Dot translates it (TR44)
+  reportMeasures: 'measures {list}',
 } satisfies MusicStrings

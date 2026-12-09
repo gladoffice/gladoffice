@@ -624,4 +624,6 @@ export default {
   sampledFile:
     'تستخدم هذه الأغنية آلات قائمة على عينات صوتية لا يمكن تشغيلها بعد في هذا الإصدار. وهي هنا للقراءة فقط. استخدم «حفظ باسم» للاحتفاظ بنسخة لا تحتوي على العينات.',
   infoDropped: 'لا يدعم هذا التنسيق {fields}، لذا حُفظ الملف بدونها.',
+  // English until Dot translates it (TR44)
+  reportMeasures: 'measures {list}',
 } satisfies MusicStrings

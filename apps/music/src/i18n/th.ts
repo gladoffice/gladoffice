@@ -622,4 +622,6 @@ export default {
   sampledFile:
     'เพลงนี้ใช้เครื่องดนตรีจากตัวอย่างเสียงที่เวอร์ชันนี้ยังเล่นไม่ได้ จึงเปิดได้แบบอ่านอย่างเดียว ใช้คำสั่ง “บันทึกเป็น” เพื่อเก็บสำเนาที่ไม่มีตัวอย่างเสียง',
   infoDropped: 'รูปแบบนี้เก็บฟิลด์ {fields} ไม่ได้ จึงเขียนไฟล์โดยไม่รวมฟิลด์เหล่านี้',
+  // English until Dot translates it (TR44)
+  reportMeasures: 'measures {list}',
 } satisfies MusicStrings

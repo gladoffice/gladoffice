@@ -641,4 +641,6 @@ export default {
   infoDropped:
     'Dieses Format unterstützt folgende Felder nicht: {fields}. Die Datei wurde ohne sie gespeichert.',
   lyricsVersionName: 'Name (optional)',
+  // English until Dot translates it (TR44)
+  reportMeasures: 'measures {list}',
 } satisfies MusicStrings

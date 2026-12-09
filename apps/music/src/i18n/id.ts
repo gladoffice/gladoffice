@@ -630,4 +630,6 @@ export default {
   sampledFile:
     'Lagu ini menggunakan instrumen berbasis sampel yang belum dapat dimainkan oleh versi ini, sehingga lagu hanya dapat dibaca di sini. Gunakan “Simpan sebagai” untuk menyimpan salinan tanpa sampel.',
   infoDropped: 'Format ini tidak dapat memuat {fields}, jadi file disimpan tanpa bidang tersebut.',
+  // English until Dot translates it (TR44)
+  reportMeasures: 'measures {list}',
 } satisfies MusicStrings

@@ -631,4 +631,6 @@ export default {
     'Lagu ini menggunakan alat muzik bersampel yang belum dapat dimainkan oleh versi ini. Lagu dibuka dalam mod baca sahaja di sini. Gunakan “Simpan Sebagai” untuk menyimpan salinan tanpa sampel.',
   infoDropped:
     'Format ini tidak dapat menyimpan {fields}, jadi fail disimpan tanpa medan tersebut.',
+  // English until Dot translates it (TR44)
+  reportMeasures: 'measures {list}',
 } satisfies MusicStrings
