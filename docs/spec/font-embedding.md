@@ -209,7 +209,7 @@ embedFaces(uses, stored, setting): Promise<{ faces: EmbedFace[]; kept: { family:
     Regular; Noto Sans SC said "Noto Sans SC Thin").
   - **Plain static tables.** No `STAT` and no variation tables; the `cmap` keeps only its
     Windows records ((3,1), and (3,10) when needed) when it has them, and the Unicode
-    variation sequences record (0,5), which an ideographic variant (葛 U+E0100) needs; nothing follows the last
+    variation sequences record (0,5), which an ideographic variant (U+845B U+E0100) needs; nothing follows the last
     table (the PDF writer's padding for fontkit is not carried). A merged face's OS/2
     `ulUnicodeRange` and `ulCodePageRange` are the union of its slices' (before, the first
     slice's alone: a Chinese face said Basic Latin only).
