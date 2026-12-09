@@ -828,6 +828,8 @@ describe('audio editor', () => {
 
 /** Save As MP3 or Ogg Opus, its bitrate dialog answered with its preselected rate */
 async function saveAs(format: string) {
+  // the dialog's chunk loads on use; under load its transform alone outlasts waitFor's 1 s
+  await import('../src/ask-bitrate')
   const saving = handle!.save({ format })
   const dialog = () => host.querySelector<HTMLElement>('[role="dialog"]')
   await vi.waitFor(() => expect(dialog()?.querySelector('[role="combobox"]')).toBeTruthy())
