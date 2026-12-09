@@ -42,8 +42,10 @@ export interface Param {
   step: number
   value: number
   /** drawn inside the field, never in its label (docs/spec/shell.md, Units inside number fields) */
-  unit?: 'ms'
+  unit?: ParamUnit
 }
+
+type ParamUnit = 's' | 'ms' | '%'
 
 export interface Effect {
   id: EffectId
@@ -65,7 +67,7 @@ const p = (
   max: number,
   step: number,
   value: number,
-  unit?: 'ms',
+  unit?: ParamUnit,
 ): Param => ({ key, field, min, max, step, value, ...(unit ? { unit } : {}) })
 
 /** the effect's op with these settings, on the selection */
@@ -83,7 +85,7 @@ export const EFFECTS: Effect[] = [
   {
     id: 'crossfade',
     op: 'crossfade',
-    params: [p('crossfadeLength', 'length', 0.01, 10, 0.05, 0.5)],
+    params: [p('crossfadeLength', 'length', 0.01, 10, 0.05, 0.5, 's')],
     modeless: true,
   },
   { id: 'loudness', op: 'loudnessMatch', params: [p('targetLufs', 'lufs', -36, -6, 0.5, -16)] },
@@ -98,10 +100,10 @@ export const EFFECTS: Effect[] = [
     op: 'removeSilence',
     params: [
       p('thresholdDb', 'thresholdDb', -80, -20, 1, -50),
-      p('minLength', 'minLength', 0.1, 5, 0.1, 0.5),
+      p('minLength', 'minLength', 0.1, 5, 0.1, 0.5, 's'),
     ],
   },
-  { id: 'tempo', op: 'tempo', params: [p('speed', 'speed', 50, 200, 1, 110)] },
+  { id: 'tempo', op: 'tempo', params: [p('speed', 'speed', 50, 200, 1, 110, '%')] },
   { id: 'pitch', op: 'pitch', params: [p('semitones', 'semitones', -12, 12, 1, 2)] },
   {
     id: 'eq',
@@ -141,15 +143,15 @@ export const EFFECTS: Effect[] = [
     id: 'reverb',
     op: 'reverb',
     params: [
-      p('roomSize', 'roomSize', 0, 100, 5, 50),
-      p('damping', 'damping', 0, 100, 5, 50),
-      p('mix', 'mix', 0, 100, 5, 30),
+      p('roomSize', 'roomSize', 0, 100, 5, 50, '%'),
+      p('damping', 'damping', 0, 100, 5, 50, '%'),
+      p('mix', 'mix', 0, 100, 5, 30, '%'),
     ],
   },
   {
     id: 'echo',
     op: 'echo',
-    params: [p('delay', 'delay', 0.01, 5, 0.05, 0.5), p('decay', 'decay', 0, 95, 5, 50)],
+    params: [p('delay', 'delay', 0.01, 5, 0.05, 0.5, 's'), p('decay', 'decay', 0, 95, 5, 50, '%')],
   },
   {
     id: 'highPass',
@@ -166,7 +168,7 @@ export const EFFECTS: Effect[] = [
     op: 'declick',
     params: [
       p('clickThreshold', 'threshold', 3, 50, 1, 10),
-      p('maxClickMs', 'maxLength', 0.1, 20, 0.5, 2),
+      p('maxClickMs', 'maxLength', 0.1, 20, 0.5, 2, 'ms'),
     ],
   },
   { id: 'toMono', op: 'channels', fixed: { mode: 'mono' }, params: [] },
@@ -177,7 +179,7 @@ export const EFFECTS: Effect[] = [
     fixed: { mode: 'balance' },
     params: [p('balancePercent', 'balance', -100, 100, 5, 0)],
   },
-  { id: 'changeSpeed', op: 'speed', params: [p('speed', 'speed', 50, 200, 1, 110)] },
+  { id: 'changeSpeed', op: 'speed', params: [p('speed', 'speed', 50, 200, 1, 110, '%')] },
   {
     id: 'envelope',
     op: 'envelope',

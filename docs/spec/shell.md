@@ -4063,11 +4063,14 @@ design's Choose a template opens the library over the whole window`
   so when given a `step` (Sheets' Format Cells size, 1 pt; owner rule, 2026-12-05), each step
   a commit that its own check may refuse (a size past 409 pt stays as it was). Acceptance:
   `an editable size box with a step steps its value with the arrows`
-  (`apps/sheets/tests/editable-menu-select.test.ts`). Audio's time fields (a compressor's and
-  a limiter's Attack and Release in ms, ducking's Attack and Release in s) are `UnitField`s,
+  (`apps/sheets/tests/editable-menu-select.test.ts`). Audio's fields in s, ms or % (a
+  compressor's and a limiter's Attack and Release in ms, ducking's Attack and Release,
+  Crossfade's Length, Remove silence's Minimum length and Echo's Delay in s, Speed, Reverb's
+  Room size, Damping and Mix and Echo's Decay in %, De-click's Longest click in ms) are
+  `UnitField`s; dB, Hz and the like are no units of this list and stay in their labels,
   and 3D's Rotation, a spotlight's Angle and a camera's Field of view show ° in their number
   field (its `unit`); none of their labels names the unit (owner rule, 2026-12-05). Acceptance:
-  `audio: the time fields show s or ms inside, never in their label`
+  `audio: the fields with a unit show s, ms or % inside, never in their label`
   (`apps/audio/tests/effects-more.test.ts`), `3D: rotation, spot angle and field of view show °
 inside, never in their label` (`apps/scene3d/tests/properties.test.ts`).
   Acceptance (`packages/ui/tests/units.test.ts`, `packages/ui/tests/unit-field.test.ts`):

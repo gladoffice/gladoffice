@@ -43,8 +43,36 @@ const units = (within: ParentNode, command: string) =>
   )
 
 describe('audio Effects menu, more effects', () => {
-  it('audio: the time fields show s or ms inside, never in their label', async () => {
+  it('audio: the fields with a unit show s, ms or % inside, never in their label', async () => {
     await withSound(sine(440, 1, 0.5))
+    for (const [command, fields] of [
+      ['effect.crossfade', [['Length', 's']]],
+      ['effect.removeSilence', [['Minimum length', 's']]],
+      ['effect.tempo', [['Speed', '%']]],
+      ['effect.changeSpeed', [['Speed', '%']]],
+      [
+        'effect.reverb',
+        [
+          ['Room size', '%'],
+          ['Damping', '%'],
+          ['Mix', '%'],
+        ],
+      ],
+      [
+        'effect.echo',
+        [
+          ['Delay', 's'],
+          ['Decay', '%'],
+        ],
+      ],
+      ['effect.declick', [['Longest click', 'ms']]],
+    ] as const) {
+      const shown = await effectDialog(command)
+      expect(units(shown, 'dialog.effect.param.'), command).toEqual(
+        expect.arrayContaining(fields.map((field) => [...field])),
+      )
+      click('dialog.effect.cancel')
+    }
     let dialog = await effectDialog('effect.compressor')
     expect(units(dialog, 'dialog.effect.param.')).toEqual(
       expect.arrayContaining([
