@@ -147,11 +147,18 @@ describe('fields survive typing', () => {
           `${run('Name ')}${begin}<w:r><w:instrText xml:space="preserve"> FORMTEXT </w:instrText></w:r>` +
             `<w:r><w:fldChar w:fldCharType="separate"/></w:r>${run('Data File')}`,
         ]).replace(run('After'), `${run('Figure 1')}<w:r><w:fldChar w:fldCharType="end"/></w:r>`),
-        typeAt('Name'),
+        (editor) => {
+          typeAt('Name')(editor)
+          // part of its result formatted: still one field
+          const bold = editor.schema.marks.bold!.create()
+          editor.view.dispatch(
+            editor.state.tr.addMark(after(editor, 'Data', 0), after(editor, 'Data'), bold),
+          )
+        },
       ),
     )
     expect(out.xml).toMatch(
-      /typed.*<w:ffData>.*> FORMTEXT <.*separate.*Data File.*<\/w:tbl>.*Figure 1.*fldCharType="end"/,
+      /typed.*<w:ffData>.*> FORMTEXT <.*separate.*<w:b\/>.*Data<.* File.*<\/w:tbl>.*Figure 1.*fldCharType="end"/,
     )
     expect(out.xml.match(/fldCharType="(begin|end)"/g)).toEqual([
       'fldCharType="begin"',
@@ -161,17 +168,25 @@ describe('fields survive typing', () => {
 
   // if-field.docx: an IF begun before a table whose code runs through a cell
   it("typing into a table cell keeps the part of a field's code the cell holds", async () => {
-    const out = saved(
-      await editAndSave(
-        `<w:p><w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText xml:space="preserve"> IF ="B" "</w:instrText></w:r></w:p>` +
-          table([`<w:r><w:instrText>Catégorie</w:instrText></w:r>${run('Seen')}`]).replace(
-            run('After'),
-            '<w:r><w:instrText>"""</w:instrText></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r>',
-          ),
-        typeAt('Seen'),
-      ),
-    )
-    expect(out.xml).toMatch(/<w:tc>.*<w:instrText>Catégorie<\/w:instrText>.*typed Seen/)
+    const separate = '<w:r><w:fldChar w:fldCharType="separate"/></w:r>'
+    const end = '<w:r><w:fldChar w:fldCharType="end"/></w:r>'
+    // the code goes on after the table, or ends in the cell with its separate
+    for (const [inCell, afterTable] of [
+      ['', `<w:r><w:instrText>"""</w:instrText></w:r>${end}`],
+      [separate, end],
+    ]) {
+      const out = saved(
+        await editAndSave(
+          `<w:p><w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText xml:space="preserve"> IF ="B" "</w:instrText></w:r></w:p>` +
+            table([
+              `<w:r><w:instrText>Catégorie</w:instrText></w:r>${inCell}${run('Seen')}`,
+            ]).replace(run('After'), afterTable!),
+          typeAt('Seen'),
+        ),
+      )
+      expect(out.xml).toMatch(/<w:tc>.*<w:instrText>Catégorie<\/w:instrText>.*typed Seen/)
+      expect(out.xml.includes(`Catégorie</w:instrText></w:r>${separate}`)).toBe(!!inCell)
+    }
   })
 })
 

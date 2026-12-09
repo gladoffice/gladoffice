@@ -688,8 +688,9 @@ export const modeledField = (instr: string) =>
   CITATION_FIELD_RE.test(instr)
 
 /** the outermost complex fields of `xml` the reader drops: an unmodeled instruction whose
- * result shows nothing, not inside or across a revision or link (not ours to move); and
- * `code`, the runs of code of a field begun in an earlier paragraph, which the reader skips */
+ * result shows nothing, not inside or across a revision or link (not ours to move); and the
+ * runs of a field begun in an earlier paragraph, which the reader skips: its code and
+ * separate (`code`, for the paragraph's start) and its end (with `out`, for its end) */
 function droppedFields(xml: string) {
   const wrappers = [...xml.matchAll(WRAPPER_RE)]
   const openAt = (at: number) =>
@@ -698,14 +699,21 @@ function droppedFields(xml: string) {
     Math.max(xml.lastIndexOf('<w:r>', at), xml.lastIndexOf('<w:r ', at))
   let out = ''
   let code = ''
+  let closes = ''
   let depth = 0
   let start = 0
   let instr = ''
   for (const m of xml.matchAll(FIELD_TOKEN_RE)) {
+    // code, separate or end of a field begun in an earlier paragraph
+    const at = depth === 0 ? runStart(m.index) : -1
+    const run = at >= 0 && !openAt(at) ? xml.slice(at, xml.indexOf('</w:r>', m.index) + 6) : ''
     if (!m[1]) {
       if (depth === 1) instr += decodeEntities(m[2] ?? '')
-      const at = depth === 0 ? runStart(m.index) : -1
-      if (at >= 0 && !openAt(at)) code += xml.slice(at, xml.indexOf('</w:r>', m.index) + 6)
+      code += run
+    } else if (m[1] === 'separate' && depth === 0) {
+      code += run
+    } else if (m[1] === 'end' && depth === 0) {
+      closes += run
     } else if (m[1] === 'begin') {
       if (depth++ > 0) continue
       start = runStart(m.index)
@@ -723,7 +731,7 @@ function droppedFields(xml: string) {
         out += span
     }
   }
-  return { out, code }
+  return { out: out + closes, code }
 }
 
 /**
@@ -846,7 +854,11 @@ function patchCellXml(tcXml: string, paras: readonly CellParaPatch[]): string | 
   // each written paragraph's original: index for index, or the one it was opened as (after
   // Enter, or with others removed or joined to it), the originals in order
   const sources = paras.map((entry, i) =>
-    aligned ? i : entry && typeof entry === 'object' ? entry.source : undefined,
+    entry && typeof entry === 'object' && entry.source !== undefined
+      ? entry.source
+      : aligned
+        ? i
+        : undefined,
   )
   const home = sources.every(
     (s, i) => typeof s === 'number' && s < originals.length && (i ? s >= sources[i - 1]! : s >= 0),
@@ -923,9 +935,18 @@ function patchCellXml(tcXml: string, paras: readonly CellParaPatch[]): string | 
       at = from + open
     }
   }
-  const blank = (w: number) => {
+  // the part of an Enter that keeps the original's place: the first whose text the original
+  // starts with (after Enter at the very start, or typing on the new line, the second)
+  const textOf = (w: number) => {
     const entry = paras[w]
-    return !!entry && typeof entry === 'object' && entry.runs.length === 0
+    return entry && typeof entry === 'object' ? entry.runs.map((r) => r.text).join('') : ''
+  }
+  const keeper = (group: number[], original: string) => {
+    const was = [...original.matchAll(/<w:t\b[^>]*>([^<]*)<\/w:t>/g)]
+      .map((m) => decodeEntities(m[1]!))
+      .join('')
+    const at = group.findIndex((w) => textOf(w) !== '' && was.startsWith(textOf(w)))
+    return at < 0 ? 0 : at
   }
   // each original's first paragraph goes back where it was, so what wraps it (a content
   // control) and the markers between paragraphs stay as read
@@ -939,9 +960,7 @@ function patchCellXml(tcXml: string, paras: readonly CellParaPatch[]): string | 
         cursor = seg.end
         return
       }
-      let lead = 0
-      while (lead < group.length && blank(group[lead]!)) lead++
-      if (lead === group.length) lead = 0
+      const lead = group.length > 1 ? keeper(group, originals[i]!) : 0
       const mine = originals.flatMap((_, o) => (owner[o] === group[0] ? [marks[o]!] : []))
       const before = lead ? startAt(seg, cursor) : seg.start
       const at = group.length > lead + 1 ? splitAt(seg) : seg.end
@@ -2924,6 +2943,16 @@ function runsXml(input: Run[], allocate: ((href: string) => string) | null): str
     a.fldSimple === b.fldSimple &&
     a.instrField === b.instrField
   const runs = input.map((run, i): Run => {
+    // the first result run of a field that runs on past its paragraph, formatted in part
+    const before = input[i - 1]
+    if (
+      run.zoteroFieldPart === 'begin' &&
+      before?.zoteroFieldPart === 'begin' &&
+      before.zoteroFieldId === run.zoteroFieldId &&
+      before.fldCodeXml === run.fldCodeXml &&
+      before.instrField === run.instrField
+    )
+      return { ...run, zoteroFieldPart: 'inside' }
     if ((!run.fldCodeXml && run.fldSimple === undefined) || run.zoteroFieldPart) return run
     const prev = sameField(input[i - 1], run)
     const next = sameField(input[i + 1], run)

@@ -181,13 +181,19 @@ describe('a replaced picture leaves no old bytes in its VML', () => {
       const saved = await saveDocx(opened, [
         {
           kind: 'xml',
-          xml: block.originalXml!,
+          xml: onPicture(block.originalXml!, block.imageRId, (xml) =>
+            patchImageParagraphXml(xml, { widthPx: 80, heightPx: 80 }),
+          ),
           replaceImage: { base64: NEW_PNG, mime: 'image/png', rId: block.imageRId },
         },
       ])
       const xml = await (await JSZip.loadAsync(saved)).file('word/document.xml')!.async('string')
       expect(xml, order).toMatch(new RegExp(`["']${other}["']`))
       expect(xml, order).not.toMatch(new RegExp(`["']${block.imageRId}["']`))
+      // the other one keeps its size
+      expect(xml, order).toContain(
+        other === 'rId12' ? '<wp:extent cx="762000" cy="508000"/>' : 'width:60pt;height:40pt',
+      )
     }
   })
 
