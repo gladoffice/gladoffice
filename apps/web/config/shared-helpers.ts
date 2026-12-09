@@ -517,8 +517,8 @@ export const oggOpus = /\/packages\/audio-core\/src\/encoders\/(?:encode|opus|re
 
 /**
  * The FLAC file writer Audio preloads after its opening (`audio-core/src/flac.ts`, kindBuild
- * `likelyAfterOpen`) as a chunk of its own, `flac`: with `encode.ts` in `ogg-opus`, Rollup moved
- * it into the MP3 encoder's chunk, and Audio's idle preload then fetched that chunk's video
- * export imports (140 files instead of 26).
+ * `likelyAfterOpen`) with the encoder it wraps (`music-core/src/flac.ts`), as a chunk of their
+ * own, `flac`: with `encode.ts` in `ogg-opus`, Rollup moved them into the MP3 encoder's chunk,
+ * and Audio's idle preload then fetched that chunk's video export imports (140 files, not 26).
  */
-export const audioFlac = /\/packages\/audio-core\/src\/flac\.ts$/
+export const audioFlac = /\/packages\/(?:audio|music)-core\/src\/flac\.ts$/

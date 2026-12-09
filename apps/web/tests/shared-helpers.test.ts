@@ -274,6 +274,8 @@ describe('the ogg-opus chunk', () => {
 
   it("the FLAC encoder Audio preloads is a chunk of its own, never in the MP3 encoder's", () => {
     expect(sharedLibraryChunk('/repo/packages/audio-core/src/flac.ts')).toBe('flac')
+    // the encoder it wraps, which imports nothing at run time
+    expect(sharedLibraryChunk('/repo/packages/music-core/src/flac.ts')).toBe('flac')
     expect(sharedLibraryChunk('/repo/packages/audio-core/src/flac-decode.ts')).toBeUndefined()
   })
 })
