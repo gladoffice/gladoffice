@@ -436,7 +436,12 @@ it('an item taken just as the tab’s close was decided still opens apart', asyn
   await vi.waitFor(() => expect(image.libraryTakenWhileClosing).toEqual([pop]))
   expect(image.libraryPending.size).toBe(0)
   expect(refused).not.toHaveBeenCalled()
+  // the tab goes while the mock is in place: left to afterEach, the real fallback would open
+  // the sound after the next test's module reset and race its import of the workspace (TDZ)
   image.closing = false
+  image.dirty = false
+  await workspace.closeTab(image)
+  await vi.waitFor(() => expect(refused).toHaveBeenCalledWith(pop, false))
   vi.doUnmock('../src/lib/library-fallback')
 })
 
