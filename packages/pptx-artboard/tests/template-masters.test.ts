@@ -14,10 +14,9 @@ import { listSlideLayouts, openPptx, type OpenedPptx } from '@gladoffice/pptx-en
 import { validatePptx, xmllintAvailable } from '../../../tools/ooxml-validate/validate-pptx.mjs'
 import { exportPptx, importPptx, type LoadImage } from '../src/index'
 
-// the akoka deck's custom geometry: its export and its import each spend about 30 s in
-// fast-xml-parser at load 40 (profiled 2026-12-09), and over 180 s with three more files
-// beside it at load 45; the first test of a deck bears its export
-vi.setConfig({ testTimeout: 400_000 })
+// the first test of a deck bears its export: the akoka deck's, with its custom geometry,
+// takes 10 s at load 25 since layouts and masters are parsed once (2026-12-09)
+vi.setConfig({ testTimeout: 60_000 })
 const repo = resolve(import.meta.dirname, '../../..')
 const FIXTURES = [
   'presentation-nderuva-judo-beginners-g34251',

@@ -10,6 +10,8 @@ import { Buffer } from 'buffer'
 import JSZip from 'jszip'
 import { PackageArchive, relsPathFor, resolveTarget, type Relationship } from './zip'
 import { parseClrMap, parseTheme, type Theme } from './theme'
+import { beginParseMemo, endParseMemo } from './parse-memo'
+export { withParseMemo } from './parse-memo'
 import {
   parseSlide,
   parseDecorations,
@@ -674,10 +676,15 @@ export async function openPptx(
   const { size, slidePaths } = archive.readPresentation()
 
   const slides: Slide[] = []
-  for (const slidePath of slidePaths) {
-    const slide = parseSlideFromArchive(archive, slidePath)
-    if (slide) slides.push(slide)
-    await betweenSlides?.()
+  beginParseMemo()
+  try {
+    for (const slidePath of slidePaths) {
+      const slide = parseSlideFromArchive(archive, slidePath)
+      if (slide) slides.push(slide)
+      await betweenSlides?.()
+    }
+  } finally {
+    endParseMemo()
   }
 
   const deck: SlideDeck = { slides, size, originalHash: archive.originalHash }
@@ -694,9 +701,14 @@ export function reparseDeck(opened: OpenedPptx): OpenedPptx {
   const { archive } = opened
   const { size, slidePaths } = archive.readPresentation()
   const slides: Slide[] = []
-  for (const slidePath of slidePaths) {
-    const slide = parseSlideFromArchive(archive, slidePath)
-    if (slide) slides.push(slide)
+  beginParseMemo()
+  try {
+    for (const slidePath of slidePaths) {
+      const slide = parseSlideFromArchive(archive, slidePath)
+      if (slide) slides.push(slide)
+    }
+  } finally {
+    endParseMemo()
   }
   return { deck: { slides, size, originalHash: archive.originalHash }, archive }
 }

@@ -28,6 +28,7 @@ import {
   getSlideNotes,
   openPptx,
   unescapeXml,
+  withParseMemo,
   type SlideElement,
 } from '@gladoffice/pptx-engine'
 import { buildRenderSlide, type RenderNode } from '@gladoffice/pptx-render'
@@ -189,20 +190,34 @@ export function importPptx(bytes: Uint8Array, opts: ImportOptions = {}) {
   })
 }
 
-/** Let the import worker finish pictures that need the page's canvas. */
-export async function importPptxWithPictures(
-  bytes: Uint8Array,
-  opts: ImportOptions,
-  finishPictures: (
-    pictures: ImportPicture[],
-    report: Map<string, ImportReportItem>,
-  ) => Promise<void>,
-): Promise<{
+type FinishPictures = (
+  pictures: ImportPicture[],
+  report: Map<string, ImportReportItem>,
+) => Promise<void>
+type Imported = {
   doc: ArtboardDocument
   report: ImportReport
   source: PptxSource
   fonts: EmbeddedFont[]
-}> {
+}
+
+/**
+ * Let the import worker finish pictures that need the page's canvas. Every slide re-reads its
+ * layout and master; one parse of each serves the whole import.
+ */
+export function importPptxWithPictures(
+  bytes: Uint8Array,
+  opts: ImportOptions,
+  finishPictures: FinishPictures,
+): Promise<Imported> {
+  return withParseMemo(() => importDeck(bytes, opts, finishPictures))
+}
+
+async function importDeck(
+  bytes: Uint8Array,
+  opts: ImportOptions,
+  finishPictures: FinishPictures,
+): Promise<Imported> {
   // an XML part no parser here could hold (docs/spec/quality.md, Malformed files)
   assertXmlPartsWithinLimit(bytes)
   // the parse, too, gives the page back after each slide (presentation.md, Opening PowerPoint files)

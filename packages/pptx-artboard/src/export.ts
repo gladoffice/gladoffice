@@ -45,6 +45,7 @@ import {
   setSlideHidden,
   setSlideNotes,
   setSlideSize,
+  withParseMemo,
   type OpenedPptx,
   type Slide,
 } from '@gladoffice/pptx-engine'
@@ -438,9 +439,17 @@ export function writeSlideSettings(
   if (page.notes) setSlideNotes(opened, index, page.notes)
 }
 
-export async function exportPptx(
+// every slide re-reads its layout and master; one parse of each serves the whole export
+export function exportPptx(
   doc: ArtboardDocument,
   options: { loadImage?: LoadImage } = {},
+): Promise<{ bytes: Uint8Array; notice: ExportNotice[]; source: PptxSource }> {
+  return withParseMemo(() => exportDeck(doc, options))
+}
+
+async function exportDeck(
+  doc: ArtboardDocument,
+  options: { loadImage?: LoadImage },
 ): Promise<{ bytes: Uint8Array; notice: ExportNotice[]; source: PptxSource }> {
   const load = options.loadImage ?? loadDataUrl
   const notice: ExportNotice[] = []
