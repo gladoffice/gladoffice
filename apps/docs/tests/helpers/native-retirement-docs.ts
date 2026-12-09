@@ -6,7 +6,7 @@ import { setActiveSubEditor } from '@gladoffice/docs-core/editor/active-editor'
 import { setModuleLang } from '@gladoffice/docs-core/i18n/locale'
 import Docs from '../../src/web-svelte/Docs.svelte'
 import type { DocumentController } from '../../src/renderer/document-controller.svelte'
-import { testHost } from './docs-host'
+import { docsOpened, testHost } from './docs-host'
 
 const cleanups: (() => Promise<void>)[] = []
 beforeEach(() => {
@@ -73,7 +73,7 @@ export async function nativeRetirementDocs() {
     target.remove()
   })
   flushSync()
-  await vi.waitFor(() => expect(controller.sections.length, controller.status).toBeGreaterThan(0))
+  await docsOpened(controller)
   flushSync()
   function key(
     code: string,

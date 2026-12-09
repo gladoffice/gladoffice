@@ -11,7 +11,7 @@ import { setModuleLang, translate } from '@gladoffice/docs-core/i18n/locale'
 import { platform } from '@gladoffice/platform'
 import Docs from '../src/web-svelte/Docs.svelte'
 import type { DocumentController } from '../src/renderer/document-controller.svelte'
-import { testHost } from './helpers/docs-host'
+import { docsOpened, testHost } from './helpers/docs-host'
 
 vi.mock('react', () => {
   throw new Error('The native Docs root must not import React')
@@ -75,7 +75,7 @@ async function ui(aiAvailable = false) {
   }
   cleanups.push(dispose)
   flushSync()
-  await vi.waitFor(() => expect(controller.sections.length, controller.status).toBeGreaterThan(0))
+  await docsOpened(controller)
   flushSync()
   function key(code: string, value: string, extra: KeyboardEventInit = {}) {
     controller.editor.view.dom.focus()

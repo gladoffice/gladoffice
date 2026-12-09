@@ -12,7 +12,7 @@ import type { DocumentController } from '../src/renderer/document-controller.sve
 import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
 import { commonApi } from '../src/web/shared'
 import { AI_REWRITE_ACK_KEY } from '../src/web-svelte/review-props'
-import { testHost } from './helpers/docs-host'
+import { docsOpened, testHost } from './helpers/docs-host'
 
 const cleanups: (() => void | Promise<void>)[] = []
 const initialLang = getLang()
@@ -120,7 +120,7 @@ async function ui() {
     common.dispose()
   })
   await settle()
-  await vi.waitFor(() => expect(controller.sections.length, controller.status).toBeGreaterThan(0))
+  await docsOpened(controller)
   await settle()
   controller.editor.view.setProps({ handleScrollToSelection: () => true })
   function key(code: string, key: string, extra: KeyboardEventInit = {}, element?: HTMLElement) {
