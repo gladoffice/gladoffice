@@ -1089,16 +1089,19 @@ encoder a save of an edited clip's source needs, fetched the same way, so a proj
 opened online opens and saves offline (`apps/web/tests/shared-helpers.test.ts`:
 `the Audio editor preloads the project reader after its opening, so a project opens
 offline`), and the installed app's idle prefetch holds Audio among the editors it copies for
-offline use, so a fresh install opens a sound file offline (shell.md, Installed app). Three
-more parts load on first use and are kept in Audio's offline copy and its on-use parts, never
+offline use, so a fresh install opens a sound file offline (shell.md, Installed app). More
+parts load on first use and are kept in Audio's offline copy and its on-use parts, never
 its opening: Save to a picked file's write guard (the platform's `write-guard`) and the label
 strip (`LabelStrip.svelte`) of a project or a WAV with labels (`onUseAfterOpen`), and the
-encode Worker's own tag writer (`tags`), which writes the comment block of every FLAC it
-encodes (`workerPartsOnUse`; shell.md, Idle preload of the main editors), so an Audio opened
-once online shows a WAV's labels and saves an edited FLAC offline
-(`apps/web/tests/editor-preload.test.ts`: `an Audio opened once online keeps Save's write
-guard, the label strip and the encode Worker's tag writer offline`; E2E `e2e/web/offline.spec.ts`:
-`Audio opened once online shows a WAV's labels and saves it as FLAC offline`). To make room in every editor's first open, the preload list records its sizes
+encode Worker's own lazy parts (`workerPartsOnUse`; shell.md, Idle preload of the main
+editors): the tag writer (`tags`) of every FLAC it encodes, the MP3 encoder with its
+WebAssembly, and the float WAV writer (`project-media`) of a float WAV's faithful save. So an
+Audio opened once online shows a WAV's labels and saves an edited FLAC, MP3 or float WAV
+offline (`apps/web/tests/editor-preload.test.ts`: `an Audio opened once online keeps Save's
+write guard, the label strip and the encode Worker's own parts offline`; E2E
+`e2e/web/offline.spec.ts`: `Audio opened once online shows a WAV's labels and saves it as FLAC
+and MP3 offline`). The bundled AAC encoder, which only a browser without its own needs, stays
+in the installed app's full offline copy (video.md, 4 › The bundled AAC encoder). To make room in every editor's first open, the preload list records its sizes
 in KiB (architecture.md, Build and hosting). A failed load fails the opening with
 the shell's Try again, or says why in the toolbar for an Import. Record
 loads the decoder before it asks for the microphone, so a take is never lost to a decoder

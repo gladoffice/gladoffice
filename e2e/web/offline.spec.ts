@@ -243,8 +243,8 @@ for (const item of [
   })
 }
 
-// docs/spec/audio.md, Budgets: the on-use parts and the encode Worker's tag writer offline
-test("Audio opened once online shows a WAV's labels and saves it as FLAC offline", async ({
+// docs/spec/audio.md, Budgets: the on-use parts and the encode Worker's own parts offline
+test("Audio opened once online shows a WAV's labels and saves it as FLAC and MP3 offline", async ({
   page,
   context,
   browserName,
@@ -266,9 +266,16 @@ test("Audio opened once online shows a WAV's labels and saves it as FLAC offline
     const manifest = (await (await fetch('editor-preload.json')).json()) as {
       editors: Record<string, string[]>
     }
-    return manifest.editors.audio!.filter((path) => path.endsWith('.js'))
+    return manifest.editors.audio!.filter((path) => /\.(?:js|wasm)$/.test(path))
   })
-  for (const part of [/\/write-guard-[^/]+\.js$/, /\/LabelStrip-[^/]+\.js$/, /\/tags-[^/]+\.js$/])
+  for (const part of [
+    /\/write-guard-[^/]+\.js$/,
+    /\/LabelStrip-[^/]+\.js$/,
+    /\/tags-[^/]+\.js$/,
+    /\/mp3-[^/]+\.js$/,
+    /\/rusty_mp3-[^/]+\.wasm$/,
+    /\/project-media-[^/]+\.js$/,
+  ])
     expect(
       required.some((path) => part.test(path)),
       String(part),
@@ -308,6 +315,9 @@ test("Audio opened once online shows a WAV's labels and saves it as FLAC offline
   await expect(root.locator('.au-labels')).toContainText('Verse')
   const { bytes } = await saveDownload(page, testInfo, 'labelled.flac', 'flac')
   expect(bytes.subarray(0, 4).toString('latin1')).toBe('fLaC')
+  // the encode Worker's MP3 encoder and its WebAssembly
+  const mp3 = (await saveDownload(page, testInfo, 'labelled.mp3', 'mp3')).bytes
+  expect(mp3.subarray(0, 3).toString('latin1') === 'ID3' || mp3[0] === 0xff).toBe(true)
   await expect(page.locator('#notices [role="alert"]')).toHaveCount(0)
 })
 

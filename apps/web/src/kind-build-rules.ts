@@ -258,4 +258,12 @@ export const audioWorkerParts: AfterOpenRule[] = [
     module: /\/packages\/audio-core\/src\/tags\.ts$/,
     why: 'the tag writer of every FLAC the encode Worker writes (encoders/encode.ts), so a first offline save of an edited FLAC finds it',
   },
+  {
+    module: /\/packages\/audio-core\/src\/encoders\/mp3\.ts$/,
+    why: 'the MP3 encoder with the WebAssembly its code names, so a first offline save of an edited MP3 or a Save As MP3 finds it',
+  },
+  {
+    module: /\/packages\/audio-core\/src\/project-media\.ts$/,
+    why: "the float WAV writer of a float WAV's faithful save (One save rule), so a first offline save finds it",
+  },
 ]
