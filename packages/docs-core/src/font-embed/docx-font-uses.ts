@@ -8,7 +8,12 @@
  * theme, each character given to the slot Word draws it with (ASCII, high ANSI, East Asian
  * or complex script). The same walk gives the charset each family wants (section 5).
  */
-import { decodeEntities } from '@gladoffice/docx-engine'
+import {
+  decodeEntities,
+  readThemeFonts,
+  themedRFonts,
+  type ThemeFonts,
+} from '@gladoffice/docx-engine'
 import { partPath } from '@gladoffice/platform/part-path'
 import type { FaceStyle, FontUse } from '@gladoffice/platform/font-embed'
 import { strFromU8 } from 'fflate'
@@ -20,8 +25,6 @@ interface RunProps {
   ascii?: string
   hAnsi?: string
   eastAsia?: string
-  /** w:eastAsiaTheme, resolved per run: a theme's script fonts depend on the language */
-  eastAsiaTheme?: string
   cs?: string
   b?: boolean
   i?: boolean
@@ -37,27 +40,6 @@ interface Style {
   type: string
   basedOn?: string
   props: RunProps
-}
-
-interface ThemeGroup {
-  latin?: string
-  ea?: string
-  cs?: string
-  /** `a:font` by its script (Jpan, Hang, Hans, Hant, …) */
-  scripts: Record<string, string>
-}
-
-interface ThemeFonts {
-  major: ThemeGroup
-  minor: ThemeGroup
-}
-
-const THEME_SCRIPT: Record<Charset, string | undefined> = {
-  '00': undefined,
-  '80': 'Jpan',
-  '81': 'Hang',
-  '86': 'Hans',
-  '88': 'Hant',
 }
 
 // ---- a small XML tokenizer: tags and text, enough to walk WordprocessingML ----
@@ -96,30 +78,15 @@ function applyProp(
   props: RunProps,
   name: string,
   attrs: Record<string, string>,
-  theme: ThemeFonts,
+  theme: ThemeFonts | null,
 ): void {
   switch (name) {
     case 'w:rFonts': {
-      const slot = (literal: string, themed: string) => {
-        const ref = attrs[themed]
-        if (ref) return themeFont(theme, ref)
-        return attrs[literal] || undefined
-      }
-      const ascii = slot('w:ascii', 'w:asciiTheme')
-      const hAnsi = slot('w:hAnsi', 'w:hAnsiTheme')
-      const cs = slot('w:cs', 'w:cstheme')
-      if (ascii) props.ascii = ascii
-      if (hAnsi) props.hAnsi = hAnsi
-      if (cs) props.cs = cs
-      // set as a pair, so that a later layer's literal font hides an earlier theme font; the
-      // literal beside a theme reference is what draws when the theme names no font
-      if (attrs['w:eastAsiaTheme']) {
-        props.eastAsiaTheme = attrs['w:eastAsiaTheme']
-        props.eastAsia = attrs['w:eastAsia'] || undefined
-      } else if (attrs['w:eastAsia']) {
-        props.eastAsia = attrs['w:eastAsia']
-        props.eastAsiaTheme = undefined
-      }
+      // resolved as the engine draws them (section 5): an empty theme slot is Word's face
+      // for the theme language, never the literal beside the reference
+      const fonts = themedRFonts(attrs, theme)
+      for (const slot of ['ascii', 'hAnsi', 'eastAsia', 'cs'] as const)
+        if (fonts[slot]) props[slot] = fonts[slot]
       return
     }
     case 'w:b':
@@ -143,39 +110,8 @@ function applyProp(
   }
 }
 
-/** a theme font; an empty East Asian one is the script font of `lang` */
-function themeFont(theme: ThemeFonts, ref: string, lang?: string): string | undefined {
-  const group = ref.startsWith('major') ? theme.major : theme.minor
-  if (/EastAsia$/.test(ref)) {
-    const script = THEME_SCRIPT[charsetOfLang(lang) ?? '00']
-    return group.ea ?? (script ? group.scripts[script] : undefined)
-  }
-  if (/Bidi$/.test(ref)) return group.cs
-  return group.latin
-}
-
-function readTheme(xml: string | undefined): ThemeFonts {
-  const theme: ThemeFonts = { major: { scripts: {} }, minor: { scripts: {} } }
-  if (!xml) return theme
-  let group: ThemeGroup | null = null
-  for (const t of tokens(xml)) {
-    if (t.kind === 'open') {
-      if (t.name === 'a:majorFont') group = theme.major
-      else if (t.name === 'a:minorFont') group = theme.minor
-      else if (group && (t.name === 'a:latin' || t.name === 'a:ea' || t.name === 'a:cs')) {
-        const face = t.attrs.typeface
-        if (face) group[t.name.slice(2) as 'latin' | 'ea' | 'cs'] = face
-      } else if (group && t.name === 'a:font' && t.attrs.script && t.attrs.typeface) {
-        group.scripts[t.attrs.script] = t.attrs.typeface
-      }
-    } else if (t.kind === 'close' && (t.name === 'a:majorFont' || t.name === 'a:minorFont'))
-      group = null
-  }
-  return theme
-}
-
 /** styles.xml: the defaults' run properties, each style, and the default paragraph style. */
-function readStyles(xml: string | undefined, theme: ThemeFonts) {
+function readStyles(xml: string | undefined, theme: ThemeFonts | null) {
   const styles = new Map<string, Style>()
   const defaults: RunProps = {}
   let defaultParagraph: string | undefined
@@ -252,6 +188,11 @@ const EAST_ASIAN = [
 const COMPLEX = [
   0x0590, 0x08ff, 0x0900, 0x0dff, 0x0e00, 0x0fff, 0x1780, 0x17ff, 0xfb1d, 0xfdff, 0xfe70, 0xfeff,
 ]
+// scripts other than Latin and East Asian: Greek to Mongolian, Greek Extended, Cyrillic
+// Extended-B, the presentation forms (charsets, section 5, rule 3)
+const OTHER_SCRIPT = [
+  0x0370, 0x1cff, 0x1f00, 0x1fff, 0xa640, 0xa6ff, 0xfb13, 0xfdff, 0xfe70, 0xfeff,
+]
 
 type Slot = 'ascii' | 'hAnsi' | 'eastAsia' | 'cs'
 function slotOf(cp: number, props: RunProps): Slot {
@@ -267,11 +208,15 @@ class Uses {
   private readonly byFamily = new Map<string, Map<FaceStyle, Set<string>>>()
   /** per family in lower case, its East Asian characters by charset ('' when none is known) */
   readonly eastAsian = new Map<string, Map<Charset | '', number>>()
+  /** the families, in lower case, drawing text of another script outside the East Asian slot */
+  readonly otherScript = new Set<string>()
 
   add(text: string, props: RunProps): void {
     for (const ch of text) {
-      if (/\s/.test(ch)) continue
-      const slot = slotOf(ch.codePointAt(0)!, props)
+      // the subsetter adds U+0020 itself; other spaces (U+00A0, U+202F, U+3000) have advances
+      if (/[ \t\n\r]/.test(ch)) continue
+      const cp = ch.codePointAt(0)!
+      const slot = slotOf(cp, props)
       const family =
         slot === 'ascii'
           ? (props.ascii ?? props.hAnsi)
@@ -279,8 +224,10 @@ class Uses {
             ? (props.hAnsi ?? props.ascii)
             : props[slot]
       if (!family) continue
+      if (slot !== 'eastAsia' && inRanges(cp, OTHER_SCRIPT))
+        this.otherScript.add(family.toLowerCase())
       if (slot === 'eastAsia') {
-        const charset = charsetOfLang(props.eastAsiaLang) ?? charsetOfChar(ch.codePointAt(0)!) ?? ''
+        const charset = charsetOfLang(props.eastAsiaLang) ?? charsetOfChar(cp) ?? ''
         const key = family.toLowerCase()
         let counts = this.eastAsian.get(key)
         if (!counts) this.eastAsian.set(key, (counts = new Map()))
@@ -321,8 +268,7 @@ function scanPart(
   xml: string,
   uses: Uses,
   styles: ReturnType<typeof readStyles>,
-  theme: ThemeFonts,
-  themeLang: string | undefined,
+  theme: ThemeFonts | null,
 ): void {
   const stack: string[] = []
   const paragraphs: (string | undefined)[] = []
@@ -333,21 +279,11 @@ function scanPart(
     if (t.kind === 'text') {
       const run = runs[runs.length - 1]
       if (!inText || !run) continue
-      if (!run.resolved) {
-        const resolved: RunProps = {
-          ...styles.defaults,
-          ...chainProps(
-            styles.styles,
-            paragraphs[paragraphs.length - 1] ?? styles.defaultParagraph,
-          ),
-          ...chainProps(styles.styles, run.style),
-          ...run.props,
-        }
-        if (resolved.eastAsiaTheme)
-          resolved.eastAsia =
-            themeFont(theme, resolved.eastAsiaTheme, themeLang ?? resolved.eastAsiaLang) ??
-            resolved.eastAsia
-        run.resolved = resolved
+      run.resolved ??= {
+        ...styles.defaults,
+        ...chainProps(styles.styles, paragraphs[paragraphs.length - 1] ?? styles.defaultParagraph),
+        ...chainProps(styles.styles, run.style),
+        ...run.props,
       }
       uses.add(t.text, run.resolved)
       continue
@@ -433,12 +369,12 @@ export function docxFontUses(parts: DocxParts, alsoName: readonly string[] = [])
  * The charset each family the package draws text in wants, by its name in lower case
  * (font-embedding.md, section 5): for East Asian text the one under which most of its
  * East Asian characters are drawn, by their runs' East Asian language, else by kana or
- * Hangul, else 86; for Latin text only, 00.
+ * Hangul, else 86; for text of another script 'other'; for Latin text only, 00.
  */
-export function docxFamilyCharsets(parts: DocxParts): Map<string, Charset> {
+export function docxFamilyCharsets(parts: DocxParts): Map<string, Charset | 'other'> {
   const uses = scanPackage(parts)
-  const out = new Map<string, Charset>()
-  for (const family of uses.drawn()) out.set(family, '00')
+  const out = new Map<string, Charset | 'other'>()
+  for (const family of uses.drawn()) out.set(family, uses.otherScript.has(family) ? 'other' : '00')
   for (const [family, counts] of uses.eastAsian) {
     const [top] = [...counts].filter(([charset]) => charset).sort((a, b) => b[1] - a[1])
     out.set(family, top ? (top[0] as Charset) : '86')
@@ -451,15 +387,16 @@ function scanPackage(parts: DocxParts): Uses {
     path && parts[path] ? strFromU8(parts[path]) : undefined
   const main = docxMainPart(parts)
   const rels = docxRelationships(parts, main)
-  const theme = readTheme(text(rels.find(([type]) => type === 'theme')?.[1]))
-  const styles = readStyles(text(rels.find(([type]) => type === 'styles')?.[1]), theme)
+  const theme = readThemeFonts(text(rels.find(([type]) => type === 'theme')?.[1]) ?? '')
   const settings = text(rels.find(([type]) => type === 'settings')?.[1]) ?? ''
-  const themeLang = /<w:themeFontLang\b[^>]*\bw:eastAsia="([^"]+)"/.exec(settings)?.[1]
+  const eaLang = /<w:themeFontLang\b[^>]*\bw:eastAsia="([^"]+)"/.exec(settings)?.[1]
+  if (theme && eaLang) theme.eaLang = eaLang
+  const styles = readStyles(text(rels.find(([type]) => type === 'styles')?.[1]), theme)
   const uses = new Uses()
   const content = [main, ...rels.filter(([type]) => CONTENT.has(type)).map(([, path]) => path)]
   for (const path of new Set(content)) {
     const xml = text(path)
-    if (xml) scanPart(xml, uses, styles, theme, themeLang)
+    if (xml) scanPart(xml, uses, styles, theme)
   }
   return uses
 }

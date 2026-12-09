@@ -1,3 +1,5 @@
+<!-- SPDX-License-Identifier: Apache-2.0; Modified by GladOffice. -->
+
 # Element ops
 
 > Change one existing element: fill, stroke, position and size, crop, opacity, z-order, grouping, shape geometry, text-body properties, effects, hyperlinks, deletion.

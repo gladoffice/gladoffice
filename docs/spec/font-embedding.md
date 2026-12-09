@@ -124,7 +124,9 @@ system emoji font and the math font are never listed. Rows, in this order of sta
     fall in, each slice whole (Latin text in Lora carries the latin slice; one Chinese
     character carries the whole of its slice). A device font has no slices: its whole face.
   - **Used characters** (`characters`): each face cut to the characters the text uses, plus
-    the space, with the HarfBuzz subsetter (`@gladoffice/pdf-text/subset`). A device font
+    the space, with the HarfBuzz subsetter (`@gladoffice/pdf-text/subset`). Every other space
+    character the text uses (no-break U+00A0, narrow no-break U+202F, ideographic U+3000, …)
+    is one of its characters; only tabs and line breaks are not. A device font
     whose `fsType` forbids subsetting stays whole (section 4).
 
   The default is **Used characters** for documents (docx, docm, dotx, dotm, pptx, .gladdoc,
@@ -203,7 +205,12 @@ embedFaces(uses, stored, setting): Promise<{ faces: EmbedFace[]; kept: { family:
   - **Named and flagged as its slot.** The `name` table says the family the document names (ID
     1), the style (ID 2: Regular, Bold, Italic, Bold Italic), the full name (ID 4, family and
     style), the PostScript name (ID 6) and a unique ID (ID 3); typographic names (IDs 16, 17)
-    and the names only `STAT` or `fvar` used (256 and up) are dropped. OS/2 `fsSelection` (bits
+    and the names only `STAT` or `fvar` used (256 and up) are dropped. The PostScript name is
+    the family's printable ASCII without spaces and PostScript delimiters, a hyphen and the
+    style (`Lora-BoldItalic`); a family name with any other character (SimSun's Chinese name) takes, after its
+    ASCII part (`Font` when it has none), the first eight hex digits of the SHA-256 of the
+    family name in UTF-8 (`Font1A2B3C4D-Regular`), so distinct names do not share one; the family part is
+    shortened so the name stays within 63 characters. OS/2 `fsSelection` (bits
     Italic, Bold, Regular) and `head.macStyle` (Bold, Italic) match the style. Before this, a
     bold face cut from a variable font kept the default instance's names (Lora's bold said
     Regular; Noto Sans SC said "Noto Sans SC Thin").
@@ -212,7 +219,9 @@ embedFaces(uses, stored, setting): Promise<{ faces: EmbedFace[]; kept: { family:
     variation sequences record (0,5), which an ideographic variant (U+845B U+E0100) needs; nothing follows the last
     table (the PDF writer's padding for fontkit is not carried). A merged face's OS/2
     `ulUnicodeRange` and `ulCodePageRange` are the union of its slices' (before, the first
-    slice's alone: a Chinese face said Basic Latin only).
+    slice's alone: a Chinese face said Basic Latin only). A single face keeps its vertical
+    metrics (`vhea`, `vmtx`, `VORG`), which vertical text needs; a face merged from slices
+    has none (they count the slices' glyphs).
 
   Word drew the faces of a family that met all of these (the complete Lora under a new name)
   and the Regular subset; it never drew the bold subset, even with its names fixed. Which of
@@ -265,13 +274,21 @@ embedFaces(uses, stored, setting): Promise<{ faces: EmbedFace[]; kept: { family:
     | `81`        | Korean Wansung (949) | 19                     | `ko`                                 |
     | `00`        | Latin 1 (1252)       | 0                      | (Latin)                              |
 
+    The other charsets are kept, never chosen for East Asian or Latin text: `EE` (1250, bit
+    1), `CC` (1251, bit 2), `A1` (1253, bit 3), `A2` (1254, bit 4), `B1` (1255, bit 5), `B2`
+    (1256, bit 6), `BA` (1257, bit 7), `A3` (1258, bit 8) and `DE` (874, bit 16).
+
     `82` (Johab) is never written: Word draws Korean text with Batang under it even when the
-    face declares Johab (third check). The value, from `declared`, the bits **every**
+    face declares Johab (third check). A run's slots are resolved as the Docs engine resolves
+    them (`themedRFonts` in `docx-engine`): a theme reference wins over the literal font
+    beside it; an empty theme slot (`<a:ea typeface=""/>`) is the theme's `a:font` for the
+    script of `w:themeFontLang w:eastAsia`, else that language's Word default (Yu Gothic and
+    Yu Mincho for Japanese, Malgun Gothic for Korean), else DengXian, never the literal; and an
+    ASCII or high ANSI slot that references an East Asian theme font (`minorEastAsia`) draws
+    its characters in the same face. The value, from `declared`, the bits **every**
     embedded face of the family declares:
     1. a family the document draws East Asian text in (the characters of the runs whose East
-       Asian slot, `w:eastAsia` through styles and theme, is the family; a theme whose `a:ea`
-       is empty gives its `a:font` for the script of `w:themeFontLang w:eastAsia`, else of
-       the run's East Asian language) wants the charset of
+       Asian slot, `w:eastAsia` through styles and theme, is the family) wants the charset of
        that text: by the runs' `w:lang w:eastAsia` (resolved like the fonts), else by the
        characters (kana Japanese, Hangul Korean), the charset drawing the most characters
        winning; with neither, `86`. The wanted charset is written when `declared` has its
@@ -282,8 +299,15 @@ embedFaces(uses, stored, setting): Promise<{ faces: EmbedFace[]; kept: { family:
        of the four serves every East Asian language and the Latin text of the same family;
     2. a family the document draws only Latin text in gets `00`, and bit 0 is set in every
        face that lacks it;
-    3. a family the document draws no text in (a stored face kept) gets the first East Asian
-       charset `declared` has, else `00`, and no face changes.
+    3. a family that draws text of another script (Greek, Cyrillic, Hebrew, Arabic, Thai, the
+       Indic scripts: U+0370 to U+1CFF, U+1F00 to U+1FFF, U+A640 to U+A6FF, U+FB13 to U+FDFF,
+       U+FE70 to U+FEFF) and no East Asian text keeps a charset its faces declare: the
+       entry's own `w:charset` when `declared` has its bit, else `00` when it has bit 0, else
+       the first other charset `declared` has (in the order above); with none of them, the
+       entry's own charset, else `00`. No face changes (an Arabic face declaring only 1256
+       keeps `B2`);
+    4. a family the document draws no text in (a stored face kept) gets the first East Asian
+       charset `declared` has, else the charset of rule 3, and no face changes.
 
     **Setting a bit.** The bit is set in OS/2 `ulCodePageRange1` (offset 78, OS/2 version 1
     and later) of every face of the family that lacks it, then the OS/2 table's checksum and
@@ -418,6 +442,8 @@ Faces Word and PowerPoint use (`packages/fonts/tests/embed-office.test.ts`):
 
 - `every face of a family holds the same characters, and the regular face is always written`
 - `each face is named and flagged as its style`
+- `distinct family names outside ASCII get distinct PostScript names within 63 characters`
+- `a single face keeps its vertical metrics`
 - `a written face has no STAT or variation tables, only Windows cmap records and nothing after its last table`
 - `a stored regular face is cut again for characters only a bold run uses`
 - `a regular face that cannot be cut leaves the family's other faces written`
@@ -437,11 +463,16 @@ docx (`embedDocxFonts`; Docs tests):
 - `the East Asian charset follows the runs' eastAsia language, else their kana or Hangul`
   (`docxFamilyCharsets`)
 - `an East Asian theme font with an empty ea takes the script font of the theme language`
+  (else the language's Word default, else DengXian, never the literal beside it)
+- `a Latin slot that references an East Asian theme font draws its characters in that font`
+- `spaces other than U+0020 are characters the text draws` (`docxFontUses`)
 - `East Asian text gets the wanted charset all faces declare, else another, else a bit to set`
   (`chooseCharset`; a Traditional Chinese face in `zh-CN` text gives `88`)
 - `Latin-only text gets 00 and bit 0, no text the declared charset, and never 82`
+- `text of another script keeps a charset its faces declare and sets no bit`
+  (an Arabic family's `B2` survives a save)
 - `a set code page bit leaves the face with valid table and file checksums`
-  (`withCodePageBit`, `packages/fonts/tests`)
+  (`withCodePageBit`, `packages/fonts/tests`; the caller's bytes stay as they were)
 - `each embedded font's fontTable entry carries the charset of its script, CJK over Latin`
 - `every face of a family declares the written charset after the save`
 - `an existing charset is replaced and PANOSE, family and pitch are added in CT_Font order`
@@ -507,7 +538,8 @@ CLI (`packages/cli/tests`):
 
 - `convert --embed-fonts all writes the hosted fonts into the docx`
 - `a docx run's East Asian font is embedded with its charset when its ascii font differs`
-  (the CLI reads a docx's uses with Docs' own `docxFontUses`)
+  (the CLI reads a docx's uses with Docs' own `docxFontUses`; the face holds the Chinese
+  glyphs)
 - `docs read lists the fonts with their embedding status`
 
 ## Verification in Office

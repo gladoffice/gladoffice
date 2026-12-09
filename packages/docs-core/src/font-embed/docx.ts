@@ -21,7 +21,7 @@ import {
 } from '@gladoffice/platform/font-embed'
 import { strFromU8, strToU8, unzipSync, zipSync, type Zippable } from 'fflate'
 import { withCodePageBit } from '@gladoffice/fonts/sfnt'
-import { chooseCharset, declaredCodePages, faceClass, type Charset } from './docx-charset'
+import { chooseCharset, declaredCodePages, faceClass } from './docx-charset'
 import {
   docxFamilyCharsets,
   docxMainPart,
@@ -365,7 +365,8 @@ export async function embedDocxFonts(
   // one face a slot: a later face of the same family and style replaces an earlier one
   const wanted = new Map<string, EmbedFace>()
   if (setting.embed) for (const face of faces) wanted.set(`${face.style}\u0000${face.family}`, face)
-  const classes = fontClasses(parts, wanted)
+  const oldTable = pkg.fontTable && parts[pkg.fontTable] ? strFromU8(parts[pkg.fontTable]) : ''
+  const classes = fontClasses(parts, wanted, oldTable)
   const slots = readSlots(pkg)
   const keep = new Set<Slot>()
   const add: EmbedFace[] = []
@@ -381,10 +382,8 @@ export async function embedDocxFonts(
     pkg.settings && parts[pkg.settings] ? strFromU8(parts[pkg.settings]) : undefined
   const newSettings = settingsXml(oldSettings, setting.scope, embedding)
   const settingsChanged = oldSettings === undefined ? embedding : newSettings !== oldSettings
-  const oldTable = pkg.fontTable && parts[pkg.fontTable] ? strFromU8(parts[pkg.fontTable]) : ''
   const charsetStale = [...classes].some(
-    ([family, { charset }]) =>
-      /\bw:charset\s+w:val="([^"]*)"/.exec(fontEntry(oldTable, family) ?? '')?.[1] !== charset,
+    ([family, { charset }]) => ownCharset(oldTable, family) !== charset,
   )
   if (add.length === 0 && drop.length === 0 && !settingsChanged && !charsetStale) return docx
 
@@ -482,7 +481,7 @@ const withRNamespace = (table: string): string =>
     : table.replace(/<w:fonts\b/, `<w:fonts xmlns:r="${R_NS}"`)
 
 interface FontClass {
-  charset: Charset
+  charset: string
   panose?: string
   family?: string
   pitch?: string
@@ -493,7 +492,11 @@ interface FontClass {
  * charset's code page bit is replaced in `wanted` by a copy with the bit set, no longer
  * `stored`, so that it is written anew.
  */
-function fontClasses(parts: DocxParts, wanted: Map<string, EmbedFace>): Map<string, FontClass> {
+function fontClasses(
+  parts: DocxParts,
+  wanted: Map<string, EmbedFace>,
+  oldTable: string,
+): Map<string, FontClass> {
   const out = new Map<string, FontClass>()
   if (!wanted.size) return out
   const wants = docxFamilyCharsets(parts)
@@ -503,6 +506,7 @@ function fontClasses(parts: DocxParts, wanted: Map<string, EmbedFace>): Map<stri
     const { charset, bit } = chooseCharset(
       wants.get(family.toLowerCase()),
       declaredCodePages(own.map((face) => face.bytes)),
+      ownCharset(oldTable, family),
     )
     if (bit !== undefined)
       for (const face of own) {
@@ -514,6 +518,11 @@ function fontClasses(parts: DocxParts, wanted: Map<string, EmbedFace>): Map<stri
     out.set(family, { charset, ...faceClass(first.bytes) })
   }
   return out
+}
+
+/** the `w:charset` of `family`'s entry in a font table */
+function ownCharset(table: string, family: string): string | undefined {
+  return /\bw:charset\s+w:val="([^"]*)"/.exec(fontEntry(table, family) ?? '')?.[1]
 }
 
 /** the first `w:font` of `family` in a font table */

@@ -9,7 +9,7 @@ import type { EmbedFace, FontEmbedSetting } from '@gladoffice/platform/font-embe
 import { validateOoxml, xmllintAvailable } from '../../../tools/ooxml-validate/validate-pptx.mjs'
 import { embedDocxFonts, readDocxFontEmbedding } from '../src/font-embed/docx'
 import { chooseCharset, type Charset } from '../src/font-embed/docx-charset'
-import { docxFamilyCharsets } from '../src/font-embed/docx-font-uses'
+import { docxFamilyCharsets, docxFontUses } from '../src/font-embed/docx-font-uses'
 
 const CARLITO = new Uint8Array(
   readFileSync(join(__dirname, '../../ui/src/fonts/Carlito-Regular.ttf')),
@@ -111,13 +111,33 @@ describe('the charset each family wants', () => {
   it('an East Asian theme font with an empty ea takes the script font of the theme language', () => {
     const theme = `${DECL}<a:theme xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" name="T"><a:themeElements><a:fontScheme name="T"><a:majorFont><a:latin typeface="Head"/><a:ea typeface=""/><a:cs typeface=""/></a:majorFont><a:minorFont><a:latin typeface="Body"/><a:ea typeface=""/><a:cs typeface=""/><a:font script="Jpan" typeface="Theme JP"/><a:font script="Hans" typeface="Theme SC"/></a:minorFont></a:fontScheme></a:themeElements></a:theme>`
     const body = run('w:eastAsiaTheme="minorEastAsia"', '日本語', 'ja-JP')
+    const themeLang = (lang: string) =>
+      `${DECL}<w:settings xmlns:w="${W}"><w:themeFontLang w:val="en-US" w:eastAsia="${lang}"/></w:settings>`
+    // as the engine resolves it: without w:themeFontLang the empty slot is DengXian
     expect(Object.fromEntries(docxFamilyCharsets(unzipSync(docx(body, { theme }))))).toEqual({
-      'theme jp': '80',
+      dengxian: '80',
     })
-    const settings = `${DECL}<w:settings xmlns:w="${W}"><w:themeFontLang w:val="en-US" w:eastAsia="zh-CN"/></w:settings>`
     expect(
-      Object.fromEntries(docxFamilyCharsets(unzipSync(docx(body, { theme, settings })))),
+      Object.fromEntries(
+        docxFamilyCharsets(unzipSync(docx(body, { theme, settings: themeLang('ja-JP') }))),
+      ),
+    ).toEqual({ 'theme jp': '80' })
+    expect(
+      Object.fromEntries(
+        docxFamilyCharsets(unzipSync(docx(body, { theme, settings: themeLang('zh-CN') }))),
+      ),
     ).toEqual({ 'theme sc': '80' })
+    // a language without a script entry takes Word's default for it, never the literal
+    const heading = run(
+      'w:eastAsiaTheme="majorEastAsia" w:eastAsia="Noto Sans CJK SC"',
+      '見出し',
+      'ja-JP',
+    )
+    expect(
+      Object.fromEntries(
+        docxFamilyCharsets(unzipSync(docx(heading, { theme, settings: themeLang('ja-JP') }))),
+      ),
+    ).toEqual({ 'yu gothic': '80' })
     // a literal eastAsia font of the run wins over the defaults' theme font
     const defaults = '<w:rFonts w:eastAsiaTheme="minorEastAsia"/>'
     expect(
@@ -137,6 +157,55 @@ describe('the charset each family wants', () => {
         ),
       ),
     ).toEqual({ literal: '88' })
+  })
+
+  it('a Latin slot that references an East Asian theme font draws its characters in that font', () => {
+    const theme = `${DECL}<a:theme xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" name="T"><a:themeElements><a:fontScheme name="T"><a:majorFont><a:latin typeface="Head"/><a:ea typeface=""/><a:cs typeface=""/></a:majorFont><a:minorFont><a:latin typeface="Body"/><a:ea typeface=""/><a:cs typeface=""/><a:font script="Jpan" typeface="ＭＳ 明朝"/></a:minorFont></a:fontScheme></a:themeElements></a:theme>`
+    const settings = `${DECL}<w:settings xmlns:w="${W}"><w:themeFontLang w:val="en-US" w:eastAsia="ja-JP"/></w:settings>`
+    const uses = docxFontUses(
+      unzipSync(
+        docx(
+          run(
+            'w:asciiTheme="minorEastAsia" w:eastAsiaTheme="minorEastAsia" w:hAnsiTheme="minorEastAsia"',
+            '日時：2026/09/07',
+          ),
+          { theme, settings },
+        ),
+      ),
+    )
+    expect(uses).toEqual([{ family: 'ＭＳ 明朝', text: { regular: '日時：206/97' } }])
+  })
+
+  it('spaces other than U+0020 are characters the text draws', () => {
+    const uses = docxFontUses(
+      unzipSync(
+        docx(run('w:ascii="Latin" w:hAnsi="Latin" w:eastAsia="CJK"', '10 000 a b\t中　文')),
+      ),
+    )
+    expect(Object.fromEntries(uses.map((u) => [u.family, u.text.regular]))).toEqual({
+      Latin: '10 a b',
+      CJK: '中　文',
+    })
+  })
+
+  it('text of another script wants a charset its faces declare', () => {
+    const charsets = docxFamilyCharsets(
+      unzipSync(
+        docx(
+          run('w:ascii="Latin" w:hAnsi="Latin" w:cs="Arabic"', 'Ab مرحبا') +
+            run('w:ascii="Cyr" w:hAnsi="Cyr"', 'Привет 1') +
+            run('w:ascii="Greek" w:hAnsi="Greek" w:eastAsia="Greek"', 'αβ 中文', 'zh-CN') +
+            run('w:ascii="Accents" w:hAnsi="Accents"', 'Łódź Việt –'),
+        ),
+      ),
+    )
+    expect(Object.fromEntries(charsets)).toEqual({
+      latin: '00',
+      arabic: 'other',
+      cyr: 'other',
+      greek: '86',
+      accents: '00',
+    })
   })
 })
 
@@ -177,6 +246,24 @@ describe('the charset written for the faces', () => {
         else expect(bit).toBeUndefined()
       }
     }
+  })
+
+  it('text of another script keeps a charset its faces declare and sets no bit', () => {
+    const ARABIC = 1 << 6
+    const CYRILLIC = 1 << 2
+    expect(chooseCharset('other', ARABIC)).toEqual({ charset: 'B2' })
+    expect(chooseCharset('other', ARABIC | BIT.latin, 'B2')).toEqual({ charset: 'B2' })
+    expect(chooseCharset('other', ARABIC | BIT.latin)).toEqual({ charset: '00' })
+    expect(chooseCharset('other', CYRILLIC | ARABIC)).toEqual({ charset: 'CC' })
+    // the entry's own charset when the faces declare none of them, else 00
+    expect(chooseCharset('other', 0, 'B2')).toEqual({ charset: 'B2' })
+    expect(chooseCharset('other', BIT.gb, 'CC')).toEqual({ charset: 'CC' })
+    expect(chooseCharset('other', 0)).toEqual({ charset: '00' })
+    // a stored face without text: an East Asian charset first, else as other text
+    expect(chooseCharset(undefined, ARABIC)).toEqual({ charset: 'B2' })
+    expect(chooseCharset(undefined, BIT.gb | ARABIC)).toEqual({ charset: '86' })
+    // Latin text still gets 00 and its bit, whatever the entry said
+    expect(chooseCharset('00', ARABIC, 'B2')).toEqual({ charset: '00', bit: 0 })
   })
 })
 
@@ -288,6 +375,28 @@ describe('the font table entry of an embedded font', () => {
     expect(codePageRange1(written[0]!.bytes)! & BIT.gb).toBe(BIT.gb)
     expect(Object.keys(unzipSync(again)).filter((name) => name.endsWith('.odttf'))).toEqual([odttf])
     expect(unzipSync(again)[odttf]).not.toEqual(parts[odttf])
+  })
+
+  it("an Arabic family's B2 survives a save and its faces keep their bits", async () => {
+    const arabic = withCodePages(1 << 6)
+    const table = `${DECL}<w:fonts xmlns:w="${W}" xmlns:r="${R}"><w:font w:name="Sans Arabic"><w:charset w:val="B2"/></w:font></w:fonts>`
+    const out = await embedDocxFonts(
+      docx(run('w:ascii="Sans Arabic" w:hAnsi="Sans Arabic" w:cs="Sans Arabic"', 'مرحبا 12'), {
+        fontTable: table,
+      }),
+      [face('Sans Arabic', arabic)],
+      ON,
+    )
+    expect(charsetIn(strFromU8(unzipSync(out)['word/fontTable.xml']), 'Sans Arabic')).toBe('B2')
+    const stored = readDocxFontEmbedding(out).stored
+    expect(stored.map((f) => f.bytes)).toEqual([arabic])
+    expect(
+      await embedDocxFonts(
+        out,
+        stored.map((f) => ({ ...f, stored: true })),
+        ON,
+      ),
+    ).toBe(out)
   })
 
   it('a file embedded without a charset gains it on an otherwise unchanged save', async () => {

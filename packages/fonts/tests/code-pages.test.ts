@@ -31,8 +31,11 @@ describe('code page bits of a face', () => {
     expect(codePageRange1(out)).toBe((before | (1 << 18)) >>> 0)
     expect(checksumsValid(out)).toBe(true)
     expect(out.length).toBe(CARLITO.length)
-    // the source is left as it was
+    // the source is left as it was, a Node Buffer too (its slice shares the memory)
     expect(codePageRange1(CARLITO)).toBe(before)
+    const buffer = Buffer.from(CARLITO)
+    expect(codePageRange1(withCodePageBit(buffer, 18))).toBe((before | (1 << 18)) >>> 0)
+    expect(codePageRange1(buffer)).toBe(before)
   })
 
   it('a bit the face declares, or a face without the field, is returned as it was', () => {
