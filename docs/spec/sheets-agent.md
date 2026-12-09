@@ -514,6 +514,34 @@ operators, text length, input message and error alert`.
 - `apps/sheets/tests/editor-ops-data.test.ts › set_data_validation installs textLength and
 null removes it from grid and save with undo`.
 
+### Filter by condition
+
+Ships in Alpha (AI parity recount, 2026-12-09): `setFilterCriteria` (the dock, `sheet apply`
+and MCP) takes what Data › Advanced Filter sets, besides the checkbox `values`:
+`conditions: {and?, filters}`, one or two `{operator, value}` with the dialog's six operators
+(`equal`, `notEqual`, `greaterThan`, `greaterThanOrEqual`, `lessThan`, `lessThanOrEqual`),
+`and` (default false: either condition) joining two. "amount > 100" is
+`{filters: [{operator: 'greaterThan', value: '100'}]}`. An op gives `values` or `conditions`,
+never both.
+
+- One model, `packages/sheets-core/src/filter-conditions.ts`: `customFilters` turns the op's
+  conditions into the custom filters the dialog applies and the gateway saves
+  (`<customFilters>`), and `customFiltersMatch` decides a row's visibility the way the
+  editor's filter does (Univer's custom filters): `equal` matches text with `*` and `?`
+  wildcards, letter case ignored; `notEqual` with a number compares numbers, with text the
+  text; the four comparisons need a number on both sides, so a text cell fails them. The CLI
+  hides the rows it fails, as the editor does.
+- The CLI still refuses criteria on a file filter that already has some (as for `values`).
+
+Acceptance (test names):
+
+- `packages/sheets-core/tests/filter-conditions.test.ts › matches the editor's custom
+filter on numbers, text and wildcards`.
+- `apps/sheets/tests/editor-ops-data.test.ts › set_filter_criteria with conditions filters
+by a comparison in grid and save with undo`.
+- `packages/cli/tests/xlsx-gateway-ops.test.ts › filters by condition: amount > 100 hides
+the other rows and saves the custom filter`.
+
 ### Format Cells parity
 
 Ships in Alpha (owner decision, 2026-12-07, AI parity round); no feature switch, it widens

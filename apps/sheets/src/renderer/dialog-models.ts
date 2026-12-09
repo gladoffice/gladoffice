@@ -3,6 +3,7 @@
 // the React dialog components when the chrome moved to Svelte.
 import { BooleanNumber } from '@univerjs/core'
 import type { IFilterColumn } from '@univerjs/preset-sheets-filter'
+import type { FilterOperator } from '@gladoffice/sheets-core/filter-conditions'
 import type { HeaderFooterParts } from './edit-journal'
 import { t } from './i18n/locale'
 
@@ -133,8 +134,7 @@ export interface AllowEditRange {
 /// Mirrors both the gateway's custom-filter operators and Univer's
 /// CustomFilterOperator string values (whose .d.ts declaration is missing,
 /// so the enum itself would type as `any`).
-export type AdvancedFilterOperator =
-  'equal' | 'notEqual' | 'greaterThan' | 'greaterThanOrEqual' | 'lessThan' | 'lessThanOrEqual'
+export type AdvancedFilterOperator = FilterOperator
 
 export interface AdvancedFilterCondition {
   readonly operator: AdvancedFilterOperator

@@ -24146,6 +24146,41 @@
             "required": true,
             "type": "string"
           },
+          "conditions": {
+            "properties": {
+              "and": {
+                "type": "boolean"
+              },
+              "filters": {
+                "items": {
+                  "properties": {
+                    "operator": {
+                      "enum": [
+                        "equal",
+                        "notEqual",
+                        "greaterThan",
+                        "greaterThanOrEqual",
+                        "lessThan",
+                        "lessThanOrEqual"
+                      ],
+                      "required": true,
+                      "type": "string"
+                    },
+                    "value": {
+                      "required": true,
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                },
+                "maxItems": 2,
+                "minItems": 1,
+                "required": true,
+                "type": "array"
+              }
+            },
+            "type": "object"
+          },
           "sheet": {
             "type": "string"
           },
@@ -24162,8 +24197,7 @@
               {
                 "type": "null"
               }
-            ],
-            "required": true
+            ]
           }
         },
         "group": "layout"

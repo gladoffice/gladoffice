@@ -225,6 +225,37 @@ describe('gladoffice sheet apply --ops: gateway-written features', () => {
     expect(sheet).not.toMatch(/hidden="1"/)
   })
 
+  it('filters by condition: amount > 100 hides the other rows and saves the custom filter', async () => {
+    const out = await book(tempDir())
+    const r = await apply(out, [
+      { op: 'setFilter', range: 'A1:C4' },
+      {
+        op: 'setFilterCriteria',
+        column: 'B',
+        conditions: { filters: [{ operator: 'greaterThan', value: '100' }] },
+      },
+    ])
+    expect(r.code, r.stdout).toBe(0)
+    const sheet = (await parts(out)).get('xl/worksheets/sheet1.xml')!
+    expect(sheet).toContain(
+      '<filterColumn colId="1"><customFilters><customFilter operator="greaterThan" val="100"/></customFilters></filterColumn>',
+    )
+    expect(sheet).toMatch(/<row r="3"[^>]*hidden="1"/)
+    expect(sheet).not.toMatch(/<row r="2"[^>]*hidden="1"/)
+    expect(sheet).not.toMatch(/<row r="4"[^>]*hidden="1"/)
+
+    const both = await apply(out, [
+      { op: 'setFilter', range: 'A1:C4' },
+      {
+        op: 'setFilterCriteria',
+        column: 'B',
+        values: ['80'],
+        conditions: { filters: [{ operator: 'lessThan', value: '100' }] },
+      },
+    ])
+    expect(both.code).not.toBe(0)
+  })
+
   it('writes the Data Validation dialog: operators, text length, input message and error alert', async () => {
     const out = await book(tempDir())
     const r = await apply(out, [

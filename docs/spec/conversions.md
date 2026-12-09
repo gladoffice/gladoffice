@@ -441,7 +441,11 @@ its JSON`.
   It is an export, like PDF, not a Save As type: Sheets does not open HTML, so a Save As
   could not reopen the tab on it. A sheet over the print layout's 50,000 cells is
   refused with a reason. The writer (`apps/sheets/src/renderer/table-export.ts`) loads
-  on the export.
+  on the export. `convert x.xlsx --to html` (CLI and MCP) writes the same page
+  (`@gladoffice/sheets-core/workbook-html`, shared with the editor) from the visible
+  sheets' values as displayed, the cells the CSV export writes; it has no grid layout in
+  Node, so its tables have no merged cells or cell formats, and charts and pictures are
+  left out as in the app.
 
 Acceptance (`apps/sheets/tests/json-table.test.ts`, `apps/sheets/tests/html-export.test.ts`):
 
@@ -451,6 +455,9 @@ Acceptance (`apps/sheets/tests/json-table.test.ts`, `apps/sheets/tests/html-expo
 - `the active sheet saves as an array of typed objects`
 - `the workbook exports one standalone HTML table per sheet`
 - `the HTML export carries no script and no external address`
+- `packages/cli/tests/conversion-matrix.test.ts › xlsx→html` (the visible sheets as
+  tables, no script); `packages/sheets-core/tests/workbook-html.test.ts › the page has a
+heading and a table per sheet, every text escaped`
 
 E2E (`e2e/web/sheets-json-html.spec.ts`): `a JSON list opens in Sheets through Open with
 and saves back as JSON`, `JSON that is not a table does not open in Sheets`, `a workbook

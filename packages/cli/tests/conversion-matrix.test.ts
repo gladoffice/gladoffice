@@ -464,6 +464,20 @@ const ROWS: Row[] = [
       ]),
   },
   {
+    // the editor's File › Export HTML page from the CSV export's cells (conversions.md, 6)
+    source: fx('matrix.xlsx'),
+    to: 'html',
+    check: (out, detail) => {
+      const html = text(out)
+      expect(html.startsWith('<!doctype html>')).toBe(true)
+      expect(html).toContain('<tr><td>Item</td><td>Qty</td><td>Price</td></tr>')
+      expect(html).toContain('<td>Gadget, large</td>')
+      expect(html).toContain('<td>Ünïcode 中文</td>')
+      expect(html.match(/<table>/g)).toHaveLength(detail.sheets as number)
+      expect(html).not.toMatch(/<script|https?:/)
+    },
+  },
+  {
     // a macro workbook kept in git: the VBA project rides along (docs/spec/gladsheet.md, Macros)
     source: repo('apps/sheets/fixtures/compatibility-macro.xlsm'),
     to: 'gladsheet',

@@ -1,0 +1,40 @@
+// SPDX-License-Identifier: Apache-2.0
+// The workbook as an HTML page (docs/spec/conversions.md, 6. Sheets: JSON and HTML): the
+// visible sheets' cells as the CSV export writes them, in the page the editor's Export HTML
+// writes. Node has no grid layout, so the tables carry no merges or cell formats.
+import { parseCsv } from '@gladoffice/xlsx-gateway/gateway/csv-import'
+import {
+  VALUES_TABLE_CSS,
+  valuesTable,
+  workbookHtmlPage,
+} from '@gladoffice/sheets-core/workbook-html'
+import { CliError, EXIT, type Warning } from '../result'
+import { sheetToCsv, withOpenWorkbook } from './xlsx'
+
+/** The app's ceiling for one export (MAX_CSV_EXPORT_CHARS), here over the whole page. */
+const MAX_HTML_CHARS = 64_000_000
+
+export async function workbookToHtml(
+  path: string,
+  title: string,
+): Promise<{ html: string; sheets: number; warnings: Warning[] }> {
+  const names = await withOpenWorkbook(path, async (_client, wb) =>
+    wb.sheets.filter((sheet) => !sheet.hidden).map((sheet) => sheet.name),
+  )
+  const sections: { name: string; body: string }[] = []
+  const warnings = new Map<string, Warning>()
+  let chars = 0
+  for (const name of names) {
+    const { csv, warnings: sheetWarnings } = await sheetToCsv(path, { sheet: name })
+    for (const warning of sheetWarnings ?? []) warnings.set(warning.code, warning)
+    const body = valuesTable(csv === '' ? [] : parseCsv(csv, ','))
+    chars += body.length
+    if (chars > MAX_HTML_CHARS)
+      throw new CliError(EXIT.conversion, 'workbook is too large to export as HTML', {
+        limit_chars: MAX_HTML_CHARS,
+      })
+    sections.push({ name, body })
+  }
+  const html = workbookHtmlPage({ title, css: VALUES_TABLE_CSS, sections })
+  return { html, sheets: sections.length, warnings: [...warnings.values()] }
+}

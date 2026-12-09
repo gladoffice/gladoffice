@@ -298,6 +298,25 @@ it('set_filter_criteria hides excluded rows and null clears criteria in grid and
   ])
 })
 
+it('set_filter_criteria with conditions filters by a comparison in grid and save with undo', async () => {
+  const f = await filterFixture()
+  await apply(f, {
+    op: 'set_filter_criteria',
+    sheetId: 'data',
+    column: 'C',
+    conditions: { filters: [{ operator: 'greaterThan', value: '1' }] },
+  })
+  expect(f.sheet().getFilter()?.getFilteredOutRows()).toEqual([1])
+  expect(collectFilterStates(f.runtime, f.state)[0]).toMatchObject({
+    filter: {
+      columns: [{ colId: 2, customs: { filters: [{ operator: 'greaterThan', val: '1' }] } }],
+    },
+    hiddenRows: [1],
+  })
+  await undo(f)
+  expect(f.sheet().getFilter()?.getFilteredOutRows()).toEqual([])
+})
+
 const cfCases: AddConditionalFormatOperation['rule'][] = [
   {
     kind: 'number',

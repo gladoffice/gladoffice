@@ -1285,6 +1285,7 @@
       "name": "@gladoffice/sheets-core",
       "version": "0.1.0",
       "dependencies": {
+        "@gladoffice/platform": "*",
         "@gladoffice/xlsx-gateway": "*",
         "numfmt": "^3.2.6",
       },

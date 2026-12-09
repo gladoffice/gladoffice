@@ -18,13 +18,16 @@
     "./region-formats": "./src/region-formats.ts",
     "./region-input": "./src/region-input.ts",
     "./numfmt-dbnum": "./src/numfmt-dbnum.ts",
-    "./formula-functions": "./src/formula-functions.ts"
+    "./formula-functions": "./src/formula-functions.ts",
+    "./filter-conditions": "./src/filter-conditions.ts",
+    "./workbook-html": "./src/workbook-html.ts"
   },
   "scripts": {
     "typecheck": "node ../../tools/tsgo.mjs --noEmit",
     "test": "vitest run"
   },
   "dependencies": {
+    "@gladoffice/platform": "*",
     "@gladoffice/xlsx-gateway": "*",
     "numfmt": "^3.2.6"
   },

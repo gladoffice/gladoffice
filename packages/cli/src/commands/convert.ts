@@ -29,7 +29,7 @@ export const ROUTES: Record<string, readonly string[]> = {
   md: ['docx', 'html', 'epub'],
   markdown: ['docx', 'html', 'epub'],
   docx: ['md', 'html', 'epub', 'gladdoc'],
-  xlsx: ['csv', 'gladsheet'],
+  xlsx: ['csv', 'html', 'gladsheet'],
   xlsm: ['csv', 'gladsheet'],
   // music (docs/spec/music.md, Command line and MCP)
   gladmusic: ['musicxml', 'mid', 'midi', 'abc'],
@@ -145,7 +145,7 @@ export const convertCommand: CommandDef = {
       name: 'region',
       value: 'XX',
       description:
-        'xlsx→csv, csv→xlsx: dates and numbers as region XX writes them, e.g. DE (default: US)',
+        'xlsx→csv/html, csv→xlsx: dates and numbers as region XX writes them, e.g. DE (default: US)',
     },
     {
       name: 'delimiter',
