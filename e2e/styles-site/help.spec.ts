@@ -674,6 +674,42 @@ test('no Help page scrolls sideways at 390 px', async ({ page }) => {
   }
 })
 
+test("a keyboard page shows each row's Windows and Linux and Mac keys and fits 390 px", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  // lib/shortcuts.ts, SHORTCUT_APPS
+  const apps = 'doc sheet slides pdf design site movie image svg text music audio'.split(' ')
+  for (const path of apps.map((app) => `/help/shortcuts/${app}`)) {
+    expect((await page.goto(path))?.status(), path).toBe(200)
+    const tables = page.locator('main table.keys')
+    expect(await tables.count(), path).toBeGreaterThan(0)
+    await expect(tables.first().locator('thead th'), path).toHaveText([
+      'Action',
+      'Windows and Linux',
+      'Mac',
+    ])
+    // every row: its name, then one cell of keys per system
+    const cells = await tables
+      .locator('tbody tr')
+      .evaluateAll((rows) => rows.map((row) => row.querySelectorAll(':scope > td').length))
+    expect(new Set(cells), path).toEqual(new Set([2]))
+    expect(await tables.locator('tbody td kbd').count(), path).toBeGreaterThan(0)
+    const wide = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+    expect(wide, path).toBeLessThanOrEqual(0)
+  }
+  // the two columns are each system's own keys
+  await page.goto('/help/shortcuts/doc')
+  const both = await page.locator('main table.keys tbody tr').evaluateAll(
+    (rows) =>
+      rows.filter((row) => {
+        const [win, mac] = row.querySelectorAll(':scope > td')
+        return win?.textContent?.includes('Ctrl') && mac?.textContent?.includes('⌘')
+      }).length,
+  )
+  expect(both).toBeGreaterThan(0)
+})
+
 test('the language menu opens the same page in another language', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
   await page.goto('/help/formats/epub')

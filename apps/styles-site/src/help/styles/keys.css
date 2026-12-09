@@ -16,6 +16,20 @@
   background: var(--field);
   white-space: nowrap;
 }
+/* a phone: the three columns share the width, and a long key or name wraps inside its cell */
+@media (max-width: 600px) {
+  .tbl.keys {
+    table-layout: fixed;
+  }
+  .tbl.keys th,
+  .tbl.keys td {
+    padding-inline-end: 12px;
+    overflow-wrap: anywhere;
+  }
+  .tbl.keys kbd {
+    white-space: normal;
+  }
+}
 .tbl.keys .tag,
 .tbl.keys .note {
   display: block;
