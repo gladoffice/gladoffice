@@ -169,11 +169,7 @@ export async function sheetToCsv(
         for (const [i, row] of grid.entries()) {
           const line = row.map((text) => delimitedField(text, delimiter)).join(delimiter) + '\r\n'
           chars += line.length
-          if (chars > MAX_CSV_CHARS) {
-            throw new CliError(EXIT.conversion, `sheet is too large to export as ${format}`, {
-              limit_chars: MAX_CSV_CHARS,
-            })
-          }
+          if (chars > MAX_CSV_CHARS) throw tooLarge(format)
           if (format === 'json') {
             shown.push(row)
             values.push(typed[i]!)
@@ -181,6 +177,9 @@ export async function sheetToCsv(
         }
       }
     }
+    const text = format === 'json' ? sheetRecordsJson(shown, values) : lines.join('')
+    // JSON repeats the headings in every record: the same ceiling on what is written
+    if (text.length > MAX_CSV_CHARS) throw tooLarge(format)
     return {
       sheet: meta.name,
       sheets: wb.sheets.length,
@@ -189,10 +188,15 @@ export async function sheetToCsv(
       formulas,
       ...(notEvaluated ? { not_evaluated: notEvaluated } : {}),
       ...(arrays.length ? { warnings: [arrayFormulasWarning(arrays)] } : {}),
-      text: format === 'json' ? sheetRecordsJson(shown, values) : lines.join(''),
+      text,
     }
   })
 }
+
+const tooLarge = (format: SheetTextFormat) =>
+  new CliError(EXIT.conversion, `sheet is too large to export as ${format}`, {
+    limit_chars: MAX_CSV_CHARS,
+  })
 
 // same quoting as the app's csv-export.ts (RFC 4180: quote on the delimiter, quote or newline)
 function delimitedField(text: string, delimiter: string): string {

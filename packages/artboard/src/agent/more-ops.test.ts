@@ -243,6 +243,14 @@ describe('picture ops', () => {
     const none = await run([{ op: 'removeBackground', id: 'img' }])
     expect(none.output.applied).toBe(false)
     expect(JSON.stringify(none.output)).toMatch(/no background/)
+
+    // the cut-out is made before the batch: a picture an earlier op replaced is refused
+    const swapped = await run([
+      { op: 'updateElement', id: 'img', set: { src: 'data:image/png;base64,AAAA' } },
+      { op: 'removeBackground', id: 'img' },
+    ])
+    expect(swapped.output.applied).toBe(false)
+    expect(JSON.stringify(swapped.output)).toMatch(/changed earlier in this batch/)
   })
 })
 

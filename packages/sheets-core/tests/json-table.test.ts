@@ -100,6 +100,14 @@ describe('JSON as a table', () => {
       ['', '', '', '', ''],
       ['Bob', '1200', '', '', 'FALSE'],
     ])
+    // a heading that a numbered repeat already took is numbered too: no column is lost
+    const clash = [
+      ['Name', 'Name', 'Name 2'],
+      ['A', 'B', 'C'],
+    ]
+    expect(JSON.parse(sheetRecordsJson(clash, clash))).toEqual([
+      { Name: 'A', 'Name 2': 'B', 'Name 2 2': 'C' },
+    ])
   })
 
   it('a number shown through a number format saves as a number', () => {

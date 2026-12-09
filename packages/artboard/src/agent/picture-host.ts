@@ -21,7 +21,7 @@ export async function pictureContext(
   doc: ArtboardDocument,
 ): Promise<Pick<OpContext, 'equations' | 'cutouts'> | { failure: OpFailure }> {
   const equations = new Map<string, DrawnEquation>()
-  const cutouts = new Map<string, { src: string; transparent: number } | null>()
+  const cutouts = new Map<string, { src: string; transparent: number; from: string } | null>()
   for (const [index, raw] of ops.entries()) {
     const { op, latex, id } = (raw ?? {}) as Raw
     const fail = (error: unknown) => ({
@@ -47,7 +47,10 @@ export async function pictureContext(
         // a picture new in the batch, or no picture: the op says why
         if (el?.type !== 'image' || !el.src) continue
         const cut = await (await imageEditor()).removePictureBackground(el.src)
-        cutouts.set(id, cut && { src: await blobToDataUrl(cut.blob), transparent: cut.transparent })
+        cutouts.set(
+          id,
+          cut && { src: await blobToDataUrl(cut.blob), transparent: cut.transparent, from: el.src },
+        )
       }
     } catch (error) {
       // a LaTeX error is the op's own refusal; the batch reports it in order

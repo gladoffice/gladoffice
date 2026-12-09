@@ -11,7 +11,7 @@ import { cutoutModelDir } from '../resources'
 import { pictureBrowser } from './image-browser'
 import { loadPicture, pngBytes } from './image-file'
 
-type Cutouts = Map<string, { src: string; transparent: number } | null>
+type Cutouts = Map<string, { src: string; transparent: number; from: string } | null>
 
 /**
  * Each picture a batch's `removeBackground` names, cut out before the batch runs; no
@@ -49,7 +49,11 @@ export async function designCutouts(
           id,
           transparent === null
             ? null
-            : { src: `data:image/png;base64,${toBase64(pngBytes(pixels))}`, transparent },
+            : {
+                src: `data:image/png;base64,${toBase64(pngBytes(pixels))}`,
+                transparent,
+                from: el.src,
+              },
         )
       } catch (error) {
         const message = error instanceof Error ? error.message : String(error)

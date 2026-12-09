@@ -257,9 +257,9 @@ export interface OpContext {
   bestEffort?: boolean
   /** in the app: each `addEquation`/`setEquation` formula drawn, by its LaTeX (picture-host.ts) */
   equations?: ReadonlyMap<string, DrawnEquation>
-  /** in the app: each `removeBackground` picture's cut-out by element id, null when the model
-   * found no background (picture-host.ts) */
-  cutouts?: ReadonlyMap<string, { src: string; transparent: number } | null>
+  /** each `removeBackground` picture's cut-out by element id and the picture it was cut from,
+   * null when the model found no background (picture-host.ts; the CLI's design-cutouts.ts) */
+  cutouts?: ReadonlyMap<string, { src: string; transparent: number; from: string } | null>
 }
 
 interface Located {
