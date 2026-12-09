@@ -175,10 +175,10 @@ Export dialog already show, so "word", "markdown" or "folder" finds its type.
   with no animation), while the dialog is closed. Showing it opens the dialog on that tab
   (`editor.view.exportFormat`, read once as the dialog opens) and pulses the tab; Run is the
   tab's click. File › Export… and the Export button clear it, so they always open on the
-  default tab, also after a search whose dialog never loaded. Acceptance:
+  default tab, whatever tab a search left unread. Acceptance:
   `"optimized" finds the Export dialog's Optimized SVG tab: showing it opens the dialog on that tab`,
   `with the Export dialog open from File › Export…, a search lists each tab once, and the dialog
-opens on its default tab even after a search left a tab whose dialog never loaded`
+opens on its default tab even when a search left a tab unread`
   (`apps/svg/src/command-search.test.ts`). The artboard's other File rows (Export design or
   video, Print…, Resize, Website settings…, Bulk create, Save as template) carry `command` ids (`file.export`,
   `file.print`, `file.resize`, `file.siteSettings`, `file.bulk`, `file.saveAsTemplate`) and

@@ -26,7 +26,7 @@
   const canRedo = $derived(editor.document.canRedo())
   const unsaved = $derived(editor.document.isDirty())
   const save = () => editor.host.request('save')
-  // the default tab: a search whose dialog never loaded may have left its tab behind
+  // the default tab: the dialog reads a search's tab only as it opens, so one may be left unread
   const openExport = () => {
     editor.view.exportFormat = null
     editor.view.exportOpen = true

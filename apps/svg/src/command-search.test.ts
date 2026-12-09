@@ -302,9 +302,9 @@ describe('command search', () => {
     expect(editor.view.exportFormat).toBeNull()
   })
 
-  it('with the Export dialog open from File › Export…, a search lists each tab once, and the dialog opens on its default tab even after a search left a tab whose dialog never loaded', async () => {
+  it('with the Export dialog open from File › Export…, a search lists each tab once, and the dialog opens on its default tab even when a search left a tab unread', async () => {
     const { search, editor, view } = await mount()
-    // a search that opened the dialog whose code then failed to load
+    // a tab no dialog has read yet
     editor.view.exportFormat = 'optimized-svg'
     view.container.querySelector<HTMLButtonElement>('.gladoffice-file-menu-trigger')!.click()
     flushSync()
