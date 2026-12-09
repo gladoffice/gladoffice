@@ -47,7 +47,7 @@ export const PDF_ATTACHMENT_REMOVE_TOOL = opTool(
 
 export const PDF_EXTRACT_TOOL = opTool(
   'pdf_extract',
-  'Save an attached file or the page images. Through the save dialog. what "attachment" saves the file called name (as pdf_attachments_list gives it), like Attachments › Save. what "images" saves the images on pages (all when omitted; several as one ZIP), like Convert › Extract images: JPEGs as they are, the others as PNG, or every one as PNG with format "png"; skipSmall skips images under 64 px on both sides; dedupe keeps one of identical images. The PDF is unchanged.',
+  'Save an attached file or the page images. Through the save dialog. what "attachment" saves the file called name (as pdf_attachments_list gives it), like Attachments › Save. what "images" saves the images on pages (all when omitted; several as one ZIP), like Convert › Extract images: JPEGs as they are, the others as PNG, or every one as PNG with format "png"; skipSmall skips images under 64 px on both sides; dedupe keeps one of identical images. name goes only with what "attachment" (and is needed there), the image fields only with what "images". The PDF is unchanged.',
   {
     what: { type: 'string', enum: ['attachment', 'images'] },
     name,

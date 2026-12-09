@@ -18,7 +18,7 @@ export const FIELD_TYPES = {
 
 export const PDF_FIELDS_SET_TOOL = opTool(
   'pdf_fields_set',
-  'Fill one existing editable form field. Give its one-based page, zero-based annotation fieldIndex and exact name. Uses normal form scripts and validation; never signs a document.',
+  'Fill one existing editable form field. Give its one-based page, zero-based annotation fieldIndex and exact name. Uses normal form scripts and validation; never signs a document. pdf_fields_list never gives a password field value.',
   {
     page: { type: 'integer', minimum: 1, description: 'One-based page number.' },
     fieldIndex: {

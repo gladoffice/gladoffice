@@ -302,7 +302,7 @@ export function pdfHeadlessOps(): readonly PdfHeadlessOp[] {
     {
       tool: written(
         PDF_EXTRACT_TOOL,
-        'Write an attached file or the page images next to the output; read the paths from detail.outputs. The PDF is unchanged. what "attachment" writes the file called name (pdf read --with attachments gives the names) as <name>-<its name>.<its extension>, its name with anything but letters, digits, _ and - as _. what "images" writes the images on pages (all when omitted) as <name>-page<P>-image<N>.jpg or .png, like Convert › Extract images: JPEGs as they are, the others as PNG, or every one as PNG with format "png"; skipSmall skips images under 64 px on both sides; dedupe keeps one of identical images; at most 500 images per op.',
+        'Write an attached file or the page images next to the output; read the paths from detail.outputs. The PDF is unchanged. what "attachment" writes the file called name (pdf read --with attachments gives the names) as <name>-<its name>.<its extension>, its name with anything but letters, digits, _ and - as _. what "images" writes the images on pages (all when omitted) as <name>-page<P>-image<N>.jpg or .png, like Convert › Extract images: JPEGs as they are, the others as PNG, or every one as PNG with format "png"; skipSmall skips images under 64 px on both sides; dedupe keeps one of identical images; at most 500 images per op. name goes only with what "attachment" (and is needed there), the image fields only with what "images".',
       ),
       needs: ['copy'],
       group: 'document',
