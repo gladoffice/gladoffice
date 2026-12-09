@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The models on the command line (docs/spec/image-editor.md, AI → CLI and MCP;
-// docs/spec/pdf-agent.md, Command line and MCP): image apply's removeBackground runs the
-// cut-out model in this process; Recognize text and the PDF editor's OCR and image cut-out
+// docs/spec/pdf-agent.md, Command line and MCP): image apply's and design apply's
+// removeBackground run the cut-out model in this process; Recognize text and the PDF editor's OCR and image cut-out
 // are refused with where they run instead, the live connection.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -9,7 +9,7 @@ import { PDFDocument } from 'pdf-lib'
 import { PNG } from 'pngjs'
 import { describe, expect, it } from 'vitest'
 import { cutoutModelDir } from '../src/resources'
-import { run, tempDir } from './helpers'
+import { readGladFile, run, tempDir } from './helpers'
 
 const env = { ...process.env, GLADOFFICE_AUDIT_LOG: 'off' }
 const cli = (argv: string[], cwd: string) => run([...argv, '--json'], { cwd, env })
@@ -66,6 +66,32 @@ describe('models on the command line', () => {
       ]
       expect(rgb(48, 32)).toEqual([0, 255, 0])
       expect(rgb(2, 2)).toEqual([235, 235, 235])
+    },
+    120_000,
+  )
+
+  it.skipIf(!cutoutModelDir())(
+    "design apply removes a picture's background with the cut-out model",
+    async () => {
+      const dir = tempDir()
+      const src = `data:image/png;base64,${readFileSync(disc(dir)).toString('base64')}`
+      const file = join(dir, 'd.glad')
+      const made = await cli(['design', 'create', '--blank', '400x300', '--out', file], dir)
+      expect(made.code, made.stdout).toBe(0)
+      const add = opsFile(dir, [
+        { op: 'addElement', page: 0, element: { type: 'image', id: 'pic', src } },
+      ])
+      expect((await cli(['design', 'apply', file, '--ops', add], dir)).code).toBe(0)
+      const cut = opsFile(dir, [{ op: 'removeBackground', id: 'pic' }])
+      const r = await cli(['design', 'apply', file, '--ops', cut], dir)
+      expect(r.code, r.stdout + r.stderr).toBe(0)
+      const pic = (await readGladFile(file)).pages[0].elements.find(
+        (el: { id: string }) => el.id === 'pic',
+      )
+      const png = join(dir, 'cut.png')
+      writeFileSync(png, Buffer.from(pic.src.replace(/^data:image\/png;base64,/, ''), 'base64'))
+      expect(alpha(png, 2, 2)).toBe(0)
+      expect(alpha(png, 48, 32)).toBe(255)
     },
     120_000,
   )

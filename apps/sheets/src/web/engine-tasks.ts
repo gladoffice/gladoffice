@@ -66,7 +66,8 @@ export const sheetsTasks = {
       await import('@gladoffice/sheets-core/region-formats')
     useRegionFormats(options.region)
     let text: string | null = decodeCsvBuffer(raw, options.charset)
-    if (options.kind === 'json') text = (await import('../shared/json-table')).jsonTableCsv(text)
+    if (options.kind === 'json')
+      text = (await import('@gladoffice/sheets-core/json-table')).jsonTableCsv(text)
     if (text === null) return null
     // a JSON table's CSV writes its numbers as JavaScript does, whatever the Region
     const marks = options.kind === 'json' ? undefined : regionCsvMarks(options.decimal)

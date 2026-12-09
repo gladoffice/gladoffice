@@ -3,7 +3,7 @@
 // becomes the CSV the engine's text import opens, and the active sheet becomes records.
 import { describe, expect, it } from 'vitest'
 import { parseCsv } from '@gladoffice/xlsx-gateway/gateway/csv-import'
-import { cellModelValues, jsonTableCsv, sheetRecordsJson } from '../src/shared/json-table'
+import { cellModelValues, jsonTableCsv, sheetRecordsJson } from '../src/json-table'
 
 /** The rows the CSV open path reads from the JSON text. */
 const rowsOf = (json: string) => {
@@ -99,6 +99,14 @@ describe('JSON as a table', () => {
       ['Ada', '0.955', 'x', 'Lovelace', 'TRUE'],
       ['', '', '', '', ''],
       ['Bob', '1200', '', '', 'FALSE'],
+    ])
+    // a heading that a numbered repeat already took is numbered too: no column is lost
+    const clash = [
+      ['Name', 'Name', 'Name 2'],
+      ['A', 'B', 'C'],
+    ]
+    expect(JSON.parse(sheetRecordsJson(clash, clash))).toEqual([
+      { Name: 'A', 'Name 2': 'B', 'Name 2 2': 'C' },
     ])
   })
 

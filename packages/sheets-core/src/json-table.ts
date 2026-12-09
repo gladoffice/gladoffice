@@ -65,13 +65,15 @@ export function sheetRecordsJson(
   display: readonly (readonly string[])[],
   values: readonly (readonly unknown[])[],
 ): string {
-  const seen = new Map<string, number>()
+  const used = new Set<string>()
   const keys = (display[0] ?? []).map((shown, column) => {
     const text = shownText(shown)
     const base = text.trim() === '' ? columnLabel(column) : text
-    const count = (seen.get(base) ?? 0) + 1
-    seen.set(base, count)
-    return count === 1 ? base : `${base} ${count}`
+    // headings Name, Name, Name 2: the third becomes Name 2 2, so no column is overwritten
+    let key = base
+    for (let n = 2; used.has(key); n++) key = `${base} ${n}`
+    used.add(key)
+    return key
   })
   const records = display.slice(1).map((row, offset) => {
     const record: Record<string, unknown> = {}

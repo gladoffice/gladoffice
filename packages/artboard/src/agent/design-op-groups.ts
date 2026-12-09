@@ -102,6 +102,7 @@ export const DESIGN_OP_GROUPS = [
       'renameDocument',
       'setSiteSettings',
       'applyTheme',
+      'recolorDesign',
       'importDesignMd',
       'findReplace',
       'applyHeaderFooter',

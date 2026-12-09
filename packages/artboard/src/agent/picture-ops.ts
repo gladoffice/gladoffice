@@ -74,7 +74,7 @@ export const PICTURE_OP_SCHEMAS = {
   removeBackground: z
     .object({ op: z.literal('removeBackground'), id: elementId })
     .describe(
-      "Picture Tools › Remove Background: the image editor's cut-out makes the picture's background transparent (in the app only)",
+      "Picture Tools › Remove Background: the image editor's cut-out makes the picture's background transparent",
     ),
 } as const
 
@@ -83,7 +83,7 @@ type PictureOp = {
 }[keyof typeof PICTURE_OP_SCHEMAS]
 
 export const PICTURE_NOTES = [
-  'addEquation, setEquation and removeBackground draw in the browser: the CLI refuses them. A QR code works everywhere.',
+  'addEquation and setEquation draw in the browser: the CLI refuses them. QR codes and removeBackground work everywhere.',
 ]
 
 /** whether a batch has an op the app prepares before it runs (picture-host.ts) */
@@ -199,6 +199,11 @@ export function applyPictureOp(
         )
       const cut = context.cutouts.get(el.id)
       if (!cut) throw new OpError(`the cut-out model found no background to remove in "${op.id}"`)
+      // the cut-out was made before the batch: an earlier op of it put another picture there
+      if (cut.from !== el.src)
+        throw new OpError(
+          `picture "${op.id}" changed earlier in this batch: remove its background in the next one`,
+        )
       el.src = cut.src
       // the cut-out is a plain picture now: no longer an icon, QR code or equation
       delete el.generated

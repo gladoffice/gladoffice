@@ -64,7 +64,6 @@ const OWNER_ADDED = [
   // a kind's own format as a target (ai-parity audit 2026-12-07, Guard holes 3 to 5)
   'design:addEquation',
   'design:setEquation',
-  'design:removeBackground',
   'convert:ebook:epub',
   'convert:video:mp4',
   'convert:model:glb',
@@ -178,9 +177,12 @@ async function refusedOps(): Promise<string[]> {
   for (const domain of GUIDE_DOMAINS) {
     const catalog = await loadCatalog(domain)
     for (const entry of catalog.ops)
-      // a design's equations and cut-outs are drawn by the app before the batch runs
-      // (picture-ops.ts); the CLI's apply refuses them though its catalogue lists them
-      if (entry.available === false || (domain === 'design' && needsPictures([entry])))
+      // a design's equations are drawn by the app before the batch runs (picture-ops.ts); the
+      // CLI's apply refuses them though its catalogue lists them (its cut-outs run here)
+      if (
+        entry.available === false ||
+        (domain === 'design' && entry.op !== 'removeBackground' && needsPictures([entry]))
+      )
         out.push(`${domain}:${entry.op}`)
   }
   return out

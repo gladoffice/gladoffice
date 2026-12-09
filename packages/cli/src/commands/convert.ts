@@ -28,8 +28,8 @@ export const ROUTES: Record<string, readonly string[]> = {
   ods: ['xlsx'],
   md: ['docx', 'html', 'epub'],
   markdown: ['docx', 'html', 'epub'],
-  docx: ['md', 'html', 'epub', 'gladdoc'],
-  xlsx: ['csv', 'gladsheet'],
+  docx: ['md', 'html', 'txt', 'epub', 'gladdoc'],
+  xlsx: ['csv', 'tsv', 'json', 'gladsheet'],
   xlsm: ['csv', 'gladsheet'],
   // music (docs/spec/music.md, Command line and MCP)
   gladmusic: ['musicxml', 'mid', 'midi', 'abc'],
@@ -139,7 +139,7 @@ export const convertCommand: CommandDef = {
     {
       name: 'sheet',
       value: 'name',
-      description: 'xlsx→csv: the sheet (default: active)',
+      description: 'xlsx→csv/tsv/json: the sheet (default: active)',
     },
     {
       name: 'region',

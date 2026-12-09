@@ -66,6 +66,7 @@ import { styleText } from './guide-run'
 import { designMdDesign, designMdError, readDesignMd } from '../formats/design-md'
 import { outsideApp } from '../surface'
 import { designFieldFailure } from '../formats/design-batch'
+import { designCutouts } from '../formats/design-cutouts'
 import { fillMediaLengths } from '@gladoffice/artboard/media/probe'
 import { isDocInfoOp } from '../formats/doc-info'
 import { cleanDocInfo } from '@gladoffice/ooxml-repair/doc-info-fields'
@@ -313,7 +314,10 @@ async function attemptDesignOps(doc: ArtboardDocument, ops: unknown[], ctx: Comm
       : undefined
     // a fly-through's layer preset copies its SVGs from the checkout's asset library (fly-through.md 12.7)
     const flyThroughPresets = await prepareFlyThroughPresets(ops, readSvgAsset)
+    const pictures = await designCutouts(ops, doc, ctx)
+    if ('failure' in pictures) return { failure: pictures.failure }
     const r = applyDesignOps(doc, ops, {
+      ...pictures,
       audio,
       designMd: designMdDesign,
       ...(speech ? { speech } : {}),

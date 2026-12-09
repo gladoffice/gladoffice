@@ -5647,6 +5647,30 @@
         },
         "group": "pages"
       },
+      "recolorDesign": {
+        "fields": {
+          "font": {
+            "type": "string"
+          },
+          "mode": {
+            "enum": [
+              "whole",
+              "accents"
+            ],
+            "type": "string"
+          },
+          "palette": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 8,
+            "minItems": 2,
+            "required": true,
+            "type": "array"
+          }
+        },
+        "group": "document"
+      },
       "removeAnimation": {
         "fields": {
           "id": {

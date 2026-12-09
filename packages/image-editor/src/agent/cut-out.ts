@@ -44,10 +44,18 @@ export async function removePictureBackground(
 ): Promise<{ blob: Blob; transparent: number } | null> {
   const { decode, encode } = await import('../codec')
   const { pixels } = await decode(src)
-  const mask = await subject(pixels)
-  if (!masksAway(pixels, mask)) return null
-  const clear = cutAlpha(pixels, mask)
-  return { blob: await encode(pixels), transparent: Math.round((clear / mask.length) * 100) / 100 }
+  const transparent = await cutOutPixels(pixels)
+  return transparent === null ? null : { blob: await encode(pixels), transparent }
+}
+
+/**
+ * `removePictureBackground` on pixels, in place (the CLI's design `removeBackground`):
+ * the share now fully transparent, or null when the model finds no background to remove
+ */
+export async function cutOutPixels(p: Pixels, find?: FindSubject): Promise<number | null> {
+  const mask = await subject(p, find)
+  if (!masksAway(p, mask)) return null
+  return Math.round((cutAlpha(p, mask) / mask.length) * 100) / 100
 }
 
 /** whether `mask` would make any pixel of `p` more transparent */

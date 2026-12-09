@@ -21,14 +21,17 @@ import {
   pageRef,
   relayIn,
   stackIndex,
+  styleValue,
   type OpRecord,
 } from './op-common'
+import { restyle } from './generate'
+import { fontFamilies } from './validate'
 import { placed } from './table-ops'
 
 /**
  * One-click editor actions of the design catalog (docs/spec/agent-editors.md, Editor
- * actions): Duplicate, Auto-animate, WordArt and SmartArt, each through the editor's own pure
- * edit.
+ * actions): Duplicate, Auto-animate, WordArt, SmartArt and Recolor, each through the editor's
+ * own pure edit.
  */
 
 const WARPS = WARP_GALLERY.flatMap((g) => g.presets) as [string, ...string[]]
@@ -89,6 +92,23 @@ export const ACTION_OP_SCHEMAS = {
     })
     .describe(
       'Insert › SmartArt: a layout as a group of editable shapes and text boxes (default: centred, 60 % of the page wide). Returns the group id and its text ids',
+    ),
+  recolorDesign: z
+    .object({
+      op: z.literal('recolorDesign'),
+      palette: z
+        .array(z.string().regex(/^#[0-9a-f]{6}$/i))
+        .min(2)
+        .max(8)
+        .describe('"#rrggbb"'),
+      mode: z
+        .enum(['whole', 'accents'])
+        .optional()
+        .describe('whole (default): backgrounds and text too; accents: accent colours only'),
+      font: styleValue.optional().describe('then every text box in this font family'),
+    })
+    .describe(
+      'Recolor panel: map the whole design onto a palette, text kept readable; returns changed (colours moved) and fonts (text boxes refonted)',
     ),
 } as const
 
@@ -169,6 +189,12 @@ export function applyActionOp(doc: ArtboardDocument, op: ActionOp): OpRecord {
       const list = doc.pages[at]!.elements
       list.splice(op.index ?? list.length, 0, group)
       return { op: op.op, page: doc.pages[at]!.id, created: group.id, ids: texts.map((t) => t.id) }
+    }
+    case 'recolorDesign': {
+      if (op.font && !fontFamilies().includes(op.font))
+        throw new OpError(`"${op.font}" is not a self-hosted font family`)
+      const { colors, fonts } = restyle(doc, op)
+      return { op: op.op, changed: colors, fonts }
     }
   }
 }

@@ -655,6 +655,11 @@ const CASES: [string, unknown[], () => void][] = [
     },
   ],
   [
+    'recolorDesign',
+    [{ op: 'recolorDesign', palette: ['#102030', '#f4efe6', '#d0451b'], font: 'Lora' }],
+    () => expect(el<TextElement>('t').fontFamily).toBe('Lora'),
+  ],
+  [
     'importDesignMd',
     [{ op: 'importDesignMd', markdown: ':root { --color-text: #10203A; }' }],
     () => {

@@ -9,6 +9,7 @@ import type { MarkdownDiagnostic } from '../renderer/markdown-files'
 import type { StyleMap } from '../renderer/style-gallery'
 import type { DocsExportFormat } from '../renderer/file-export'
 import type { DocInfo } from '@gladoffice/ooxml-repair/doc-info-fields'
+import { documentPlainText } from '@gladoffice/docs-core/plain-text'
 import {
   DocsFormatError,
   docsMainContentType,
@@ -191,30 +192,10 @@ async function lossyMarkdown(document: JSONContent, styles?: StyleMap): Promise<
   return { bytes: exported.bytes, diagnostics: exported.diagnostics }
 }
 
-/** The text of each block, table cells separated by tabs, without tracked deletions. */
 function plainText(document: JSONContent): DocsEncoded {
-  let formatted = false
-  const text = (node: JSONContent): string => {
-    if (node.type === 'text') {
-      if (node.marks?.length) formatted = true
-      return node.marks?.some((mark) => mark.type === 'del') ? '' : (node.text ?? '')
-    }
-    if (node.type === 'hardBreak') return '\n'
-    formatted = true
-    return inline(node)
-  }
-  const inline = (node: JSONContent) => (node.content ?? []).map(text).join('')
-  const lines = (document.content ?? []).flatMap((block): string[] => {
-    if (block.type === 'docParagraph') return [inline(block)]
-    formatted = true
-    if (block.type === 'docTable')
-      return (block.content ?? []).map((row) =>
-        (row.content ?? []).map((cell) => (cell.content ?? []).map(inline).join(' ')).join('\t'),
-      )
-    return [inline(block)]
-  })
+  const { text, formatted } = documentPlainText(document)
   return {
-    bytes: new TextEncoder().encode(lines.join('\n') + '\n'),
+    bytes: new TextEncoder().encode(text),
     diagnostics: formatted
       ? [{ code: 'plain-text-formatting', path: 'doc', severity: 'warning' }]
       : [],
