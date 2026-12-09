@@ -154,16 +154,19 @@ function pendingForRef(
 }
 
 /** edit keys of the other sections whose reference names the same part as section `si`'s */
-export function sharedPartKeys(
+function sharedPartKeys(
   state: HfSectionState,
   si: number,
   kind: HfKind,
   variant: HfView,
 ): string[] {
+  // a pending copy (relinked, then unlinked) is saved into its own part, shared with no one
+  const copy = (sec: SectionInfo | undefined) =>
+    !!sec && state.edits[editKey(sec.lastBlockIndex, kind, variant)]?.sourcePart !== undefined
   const rId = refOf(state.sections[si], kind, variant)
-  if (!rId) return []
+  if (!rId || copy(state.sections[si])) return []
   return state.sections
-    .filter((sec, j) => j !== si && refOf(sec, kind, variant) === rId)
+    .filter((sec, j) => j !== si && !copy(sec) && refOf(sec, kind, variant) === rId)
     .map((sec) => editKey(sec.lastBlockIndex, kind, variant))
 }
 
@@ -173,7 +176,7 @@ export function sharedPartKeys(
  * was copied from: a strip rebuilt from its text has no `sourcePart`, and that part still
  * supplies the pictures and tables the save keeps.
  */
-export function hfCommitEdits(
+function hfCommitEdits(
   edits: Record<string, HeaderFooter>,
   key: string,
   shared: readonly string[],
@@ -272,6 +275,25 @@ export function hfCommitTarget(
 }
 
 /**
+ * The pending-edit update for writing `next` to section `si`'s strip, or null when
+ * `hfCommitTarget` refuses it: the app's strip editor and `set_header_footer` both commit
+ * this way. A function of the edits so two commits in one turn both land.
+ */
+export function hfCommit(
+  state: HfSectionState,
+  si: number,
+  kind: HfKind,
+  variant: HfView,
+  next: HeaderFooter,
+  ownerAtOpen?: number,
+): ((edits: Record<string, HeaderFooter>) => Record<string, HeaderFooter>) | null {
+  const target = hfCommitTarget(state, si, kind, variant, ownerAtOpen)
+  if (!target) return null
+  const shared = sharedPartKeys(state, target.owner, kind, variant)
+  return (edits) => hfCommitEdits(edits, target.key, shared, next)
+}
+
+/**
  * Link to Previous: on = delete the section's own part (its pending edit goes
  * with it; the part it now inherits is untouched); off = the inherited part is
  * copied whole into the section's own part, as Word does (`sourcePart`: the save
@@ -292,7 +314,9 @@ export function withHfLink(
     return { edits, links: { ...state.links, [key]: true } }
   }
   const { value, owner } = resolveHf(state, si, kind, variant)
-  const sourcePart = refOf(state.sections[owner], kind, variant) ?? value?.sourcePart
+  // an unsaved copy names the part it came from; the owner's own reference may be the part
+  // it was relinked away from
+  const sourcePart = value?.sourcePart ?? refOf(state.sections[owner], kind, variant)
   const copy = { ...(value ?? { text: '' }), ...(sourcePart ? { sourcePart } : {}) }
   const { [key]: _unlinked, ...links } = state.links
   return { edits: { ...state.edits, [key]: copy }, links }

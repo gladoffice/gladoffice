@@ -241,6 +241,59 @@ describe('a replaced picture leaves no old bytes in its VML', () => {
     expect(stampXml).not.toContain('rId10')
   })
 
+  it('a VML stamp after a DrawingML logo with the same image is the one replaced and resized', async () => {
+    const logo = `<w:r>${drawing()}</w:r>`
+    const stamp = `<w:r>${vmlPict()}</w:r>`
+    const opened = await parseDocx(
+      await buildDocx({
+        bodyXml: `<w:p>${logo}${stamp}</w:p>`,
+        withImage: true,
+        docRootExtraAttrs: NS,
+      }),
+    )
+    const block = opened.blocks.find((b) => b.type === 'image')!
+    expect(block.imageRId).toBe('rId10')
+    const saved = await saveDocx(opened, [
+      {
+        kind: 'xml',
+        xml: onPicture(block.originalXml!, block.imageRId, (xml) =>
+          patchImageParagraphXml(xml, { widthPx: 80, heightPx: 80 }),
+        ),
+        replaceImage: { base64: NEW_PNG, mime: 'image/png', rId: block.imageRId },
+      },
+    ])
+    const xml = await (await JSZip.loadAsync(saved)).file('word/document.xml')!.async('string')
+    const [logoXml, stampXml] = xml.split('<w:pict>')
+    expect(logoXml).toContain('<a:blip r:embed="rId10"/>')
+    expect(logoXml).toContain('<wp:extent cx="762000" cy="508000"/>')
+    expect(stampXml).toContain('width:60pt;height:60pt')
+    expect(stampXml).not.toContain('rId10')
+  })
+
+  it('a VML stamp after a hidden drawing holding the same image is the one edited', async () => {
+    // a hidden DrawingML text box whose content holds a VML logo with the stamp's image
+    const hidden =
+      '<w:r><w:drawing><wp:anchor><wp:extent cx="762000" cy="508000"/><wp:docPr id="7" name="Box" hidden="1"/>' +
+      '<a:graphic><a:graphicData uri="http://schemas.microsoft.com/office/word/2010/wordprocessingShape">' +
+      `<wps:wsp><wps:txbx><w:txbxContent><w:p><w:r>${vmlPict().replace('p1', 'logo')}</w:r></w:p></w:txbxContent></wps:txbx></wps:wsp>` +
+      '</a:graphicData></a:graphic></wp:anchor></w:drawing></w:r>'
+    const stamp = `<w:r>${vmlPict().replace('p1', 'stamp')}</w:r>`
+    const opened = await parseDocx(
+      await buildDocx({
+        bodyXml: `<w:p>${hidden}${stamp}</w:p>`,
+        withImage: true,
+        docRootExtraAttrs: NS,
+      }),
+    )
+    const block = opened.blocks.find((b) => b.type === 'image')!
+    expect(block.imageRId).toBe('rId10')
+    const seen: string[] = []
+    onPicture(block.originalXml!, block.imageRId, (xml) => (seen.push(xml), xml))
+    expect(seen).toHaveLength(1)
+    expect(seen[0]).toContain('id="stamp"')
+    expect(seen[0]).not.toContain('id="logo"')
+  })
+
   it('a picture whose run holds a text box with runs of its own is edited in that run', () => {
     const textBox =
       '<w:pict><v:shape id="tb" style="width:100pt;height:50pt"><v:textbox><w:txbxContent>' +

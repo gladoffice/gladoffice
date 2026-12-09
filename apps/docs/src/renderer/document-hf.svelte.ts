@@ -3,15 +3,7 @@
 import type { SectionInfo, HeaderFooter } from '@gladoffice/docx-engine'
 import { liveSections, type BlockBox } from '@gladoffice/docs-core/pagination'
 import { sameSectionInfos } from '@gladoffice/docs-core/pagination-sections'
-import {
-  type HfSectionState,
-  resolveHf,
-  hfLinked,
-  hfCommitEdits,
-  hfCommitTarget,
-  sharedPartKeys,
-  withHfLink,
-} from './hf-sections'
+import { type HfSectionState, resolveHf, hfLinked, hfCommit, withHfLink } from './hf-sections'
 import type { HfView } from './doc-state'
 import { untrack } from 'svelte'
 import {
@@ -148,12 +140,11 @@ export function createDocumentHf(
     next: HeaderFooter,
     ownerAtOpen?: number,
   ): boolean => {
-    const target = hfCommitTarget(hfState, si, kind, variant, ownerAtOpen)
-    if (!target) return false
+    const commit = hfCommit(hfState, si, kind, variant, next, ownerAtOpen)
+    if (!commit) return false
     // functional: two commits in one turn (Remove Page Numbers on both strips, an
     // editor exit racing an AI set) must both land
-    const shared = sharedPartKeys(hfState, target.owner, kind, variant)
-    setSectionHfEdits((m) => hfCommitEdits(m, target.key, shared, next))
+    setSectionHfEdits(commit)
     return true
   }
 

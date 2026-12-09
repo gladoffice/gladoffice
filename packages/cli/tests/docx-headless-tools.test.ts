@@ -2,11 +2,10 @@
 // The Docs assistant's find_text, insert_break, set_design, replace_picture and crop_picture as docs apply
 // ops (docs/spec/agent-editors.md, Headless parity): the in-app tools' own code.
 import { readFileSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import { strFromU8, unzipSync } from 'fflate'
 import { PNG } from 'pngjs'
 import { describe, expect, it } from 'vitest'
-import { encodeGif } from '@gladoffice/image-editor/formats/gif'
 import { findBrowser } from '../src/formats/diagrams'
 import { pictureBrowser } from '../src/formats/image-browser'
 import { run, tempDir } from './helpers'
@@ -148,18 +147,21 @@ describe('docs apply runs the assistant tools headless', () => {
     async () => {
       const dir = tempDir()
       const docx = await docxFrom(dir, 'Intro.\n')
-      const gif = encodeGif([{ name: '', visible: true, opacity: 1, pixels: halves() }], 4, 2)
-      const url = `data:image/gif;base64,${Buffer.from(gif).toString('base64')}`
+      // 16 x 12, two frames: all red, then all green
+      const gif = readFileSync(
+        resolve(__dirname, '../../../e2e/fixtures/conversion-matrix/viewers/anim.gif'),
+      )
+      const url = `data:image/gif;base64,${gif.toString('base64')}`
       expect((await apply(dir, docx, [{ op: 'insertPicture', url, width: '200px' }])).code).toBe(0)
       const r = await apply(dir, docx, [{ op: 'cropPicture', blockIndex: 1, left: 0.5 }])
       expect(r.code, r.stdout).toBe(0)
-      expect(r.json().detail.results[0].output).toContain('now 200x200px')
+      expect(r.json().detail.results[0].output).toContain('now 200x300px')
       const files = unzipSync(new Uint8Array(readFileSync(docx)))
       const media = Object.keys(files).filter((name) => /^word\/media\/./.test(name))
       expect(media.map((name) => name.split('.').pop())).toEqual(['png'])
       const kept = PNG.sync.read(Buffer.from(files[media[0]!]!))
-      expect([kept.width, kept.height]).toEqual([2, 2])
-      expect([...kept.data.subarray(0, 4)]).toEqual([0, 0, 255, 255])
+      expect([kept.width, kept.height]).toEqual([8, 12])
+      expect([...kept.data.subarray(0, 4)]).toEqual([255, 0, 0, 255])
     },
     T,
   )

@@ -17,6 +17,8 @@ import type {
 import { CITATION_FIELD_RE } from './citation-fields'
 import { convertibleHyperlink, SIMPLE_INLINE_FIELD_RE } from './parse-props'
 import { decodeEntities } from './parse-xml-text'
+import { isHiddenDrawing } from './hidden-drawings'
+import { topLevelDrawings } from './parse-drawing-geometry'
 import { escapeXmlAttr, escapeXmlText } from './xml-utils'
 
 export interface GenerateContext {
@@ -70,10 +72,14 @@ const EMPTY_SDT =
  * a paragraph with a photo and a VML stamp need not be it.
  */
 export function onPicture(xml: string, rId: string | undefined, edit: (xml: string) => string) {
-  const named = new RegExp(`\\br:(?:embed|link|id)\\s*=\\s*["']${rId}["']`)
-  // the reader never opens a fallback, so a neighbour's fallback naming the same image is
-  // not the picture (blanked in place, so positions still hold)
-  const seen = xml.replace(/<mc:Fallback\b[\s\S]*?<\/mc:Fallback>/g, (f) => ' '.repeat(f.length))
+  // the reader opens only VML pictures by id (parse.ts), so a DrawingML picture reusing the
+  // relationship is never the one opened
+  const named = new RegExp(`<v:imagedata\\b[^>]*\\br:id\\s*=\\s*["']${rId}["']`)
+  // the reader never opens a fallback or a hidden drawing (parse.ts, detect), so one naming
+  // the same image is not the picture (blanked in place, so positions still hold)
+  let seen = xml.replace(/<mc:Fallback\b[\s\S]*?<\/mc:Fallback>/g, (f) => ' '.repeat(f.length))
+  for (const drawing of seen.includes('hidden="') ? topLevelDrawings(seen) : [])
+    if (isHiddenDrawing(drawing)) seen = seen.replace(drawing, ' '.repeat(drawing.length))
   const hit = rId ? seen.search(named) : -1
   const at = !rId || hit >= 0 ? hit : xml.search(named)
   const [start, end] = at < 0 ? [-1, -1] : outerRunAt(xml, at)

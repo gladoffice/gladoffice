@@ -110,7 +110,10 @@ rules those cases hold:
   shows as one in the body does: its paragraphs carry the control (`data-sdt`), and with the
   caret in it the control's box and name light up over all its paragraphs. A paragraph that
   Enter put outside the control (before it, or after it outside a repeating-section item)
-  does not (2026-12-09).
+  does not (2026-12-09). Inline controls are told apart by keys counted per parse; an
+  altChunk's controls count on from the host's, so a host paragraph joined with a chunk
+  paragraph keeps both controls.
+  - `a host inline control joined with an altChunk's keeps both controls`
   - `joining or removing cell paragraphs keeps the content controls of the others`
   - `a block content control in a table cell marks its paragraphs, not the ones Enter put outside it`
   - `Docs content controls in a cell: removing the paragraphs between them and Enter at a control’s start keep every control`
