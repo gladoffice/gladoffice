@@ -171,9 +171,7 @@ What the app does:
   The generic advice, without a command or Copy button, also goes to: RHEL, CentOS and their
   rebuilds (`ID_LIKE` names fedora, but their repositories differ); an image-based Fedora
   (`VARIANT_ID` silverblue, kinoite, sericea or onyx, or `/run/ostree-booted`) and SteamOS
-  (`ID=steamos`), which install no packages the usual way; and an AppImage, whose bundled
-  GStreamer may not load the distribution's plugins (to be measured at the Alpha-end desktop
-  hand check, TODO.md). On Fedora and the systems that name it in `ID`/`ID_LIKE` (its image-
+  (`ID=steamos`), which install no packages the usual way; and an AppImage (below). On Fedora and the systems that name it in `ID`/`ID_LIKE` (its image-
   based variants, RHEL and its rebuilds, an AppImage on any of them) the advice promises no
   AAC: its packages bring no voaacenc, so the advice says "To add H.264 video, run
   `<command>` in a terminal, then restart GladOffice." (or the generic "To add H.264 video,
@@ -189,10 +187,30 @@ What the app does:
   and the sound decoders' `dataUrlBytes` use) is decoded in the page, never fetched (the app's Content-Security-Policy refuses a fetch of
   a `data:` URL; `blobOf`).
 
+- **The AppImage carries its own GStreamer plugins, base and good only** (decision,
+  2026-12-09). Without plugins it found none at all: its bundled `libgstreamer` looks for
+  plugins next to itself, so on a stock Ubuntu 26.04 video export said "This browser cannot
+  export video" (trial build, 2026-12-09). Pointing it at the system's plugins was rejected:
+  the system's plugins are built against the system's GStreamer, not the AppImage's. Tauri's
+  `bundleMediaFramework` copies every plugin of the folder `GSTREAMER_PLUGINS_DIR` names and
+  points the AppImage's GStreamer at its own copies; the build fills that folder with the
+  plugins whose source is `gstreamer`, `gst-plugins-base` or `gst-plugins-good`
+  (`scripts/appimage-gst.mjs stage`, which reads each plugin's own source name), never
+  `gst-plugins-bad`, `gst-plugins-ugly`, `gst-libav` or another source. The AppImage
+  therefore writes WebM (VP9 + Opus) on every system, and MP4 only through OpenH264 from
+  Cisco (below), whatever the system has installed; installing the distribution's bad
+  plugins changes nothing for it, and its export notices keep the generic advice. After the
+  build `scripts/appimage-gst.mjs verify` lists the AppDir's plugins and fails on any other
+  source (release workflow, before the release asset names).
+
 Acceptance: (`apps/desktop/src-tauri`, `cargo test`) `the_linux_webview_gets_shared_memory_and_a_drawable_video_sink`,
 `reads_the_distribution_ids_from_os_release`, `reads_the_variant_of_an_image_based_fedora`,
 `the_page_gets_the_fields_in_camel_case`; (`apps/desktop/scripts/release-assets.test.mjs`)
 `the .deb recommends GStreamer's bad plugins for MP4 and H.264 clips`;
+(`apps/desktop/scripts/appimage-gst.test.mjs`) `a plugin's source is read from its own
+file`, `the AppImage stages and keeps only GStreamer's own, base and good plugins`;
+(`apps/desktop/scripts/release-workflow.test.mjs`) `the AppImage bundles its staged
+GStreamer plugins and the build verifies them`;
 (`packages/platform/tests/desktop-media.test.ts`) `names the install command for the
 distribution family`, `RHEL, CentOS, image-based Fedora and SteamOS get the generic advice`,
 `an AppImage gets the generic advice, without a command`, `Fedora gets no AAC promise`,

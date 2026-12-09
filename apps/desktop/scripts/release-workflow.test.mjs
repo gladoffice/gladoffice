@@ -134,6 +134,23 @@ test('the release workflow packs the Store package on Windows and keeps it off t
   assert.match(suite, /apps\/desktop\/scripts\/msix\.test\.mjs/)
 })
 
+test('the AppImage bundles its staged GStreamer plugins and the build verifies them', () => {
+  // docs/spec/desktop.md, Linux media: base and good only, never bad, ugly or libav
+  const conf = JSON.parse(read('../src-tauri/tauri.conf.json'))
+  assert.equal(conf.bundle.linux.appimage.bundleMediaFramework, true)
+  const pkg = workflow.slice(workflow.indexOf('\n  package:'), workflow.indexOf('\n  updates:'))
+  const staging = pkg.indexOf('scripts/appimage-gst.mjs stage')
+  assert.ok(staging > 0 && staging < pkg.indexOf('bunx tauri build'))
+  assert.match(pkg, /GSTREAMER_PLUGINS_DIR=/)
+  assert.ok(pkg.indexOf('GSTREAMER_PLUGINS_DIR=') < pkg.indexOf('bunx tauri build'))
+  const verifying = pkg.indexOf('scripts/appimage-gst.mjs verify')
+  assert.ok(verifying > pkg.indexOf('bunx tauri build'))
+  assert.ok(verifying < pkg.indexOf('release-assets.mjs'))
+  // the release suite runs the script's own tests
+  const suite = read('../../../.github/workflows/release-suite.yml')
+  assert.match(suite, /apps\/desktop\/scripts\/appimage-gst\.test\.mjs/)
+})
+
 test('the smoke test uses port 4350 unless --port names another', async () => {
   const { smokeArgs } = await import('./smoke-args.mjs')
   // the release workflow passes the app alone

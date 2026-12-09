@@ -99,6 +99,15 @@ jobs:
           echo "GLADOFFICE_CONVERT_DIR=$(node -p "require('path').resolve('.cache/converter/convert')")" >> "$GITHUB_ENV"
       - name: Spreadsheet engine WASM
         uses: ./.github/actions/wasm
+      # the AppImage's own GStreamer plugins, base and good only (docs/spec/desktop.md, Linux
+      # media): bundleMediaFramework copies every plugin of GSTREAMER_PLUGINS_DIR
+      - name: AppImage GStreamer plugins
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          node apps/desktop/scripts/appimage-gst.mjs stage /usr/lib/x86_64-linux-gnu/gstreamer-1.0 .cache/gst-plugins
+          echo "GSTREAMER_PLUGINS_DIR=$PWD/.cache/gst-plugins" >> "$GITHUB_ENV"
       - name: Desktop bundle
         working-directory: apps/desktop
         shell: bash
@@ -131,6 +140,7 @@ jobs:
           for package in apps/desktop/src-tauri/target/release/bundle/deb/*.deb; do
             node apps/desktop/scripts/verify-deb.mjs "$package"
           done
+          node apps/desktop/scripts/appimage-gst.mjs verify apps/desktop/src-tauri/target/release/bundle/appimage/gladoffice.AppDir
       - name: Release asset names
         run: node apps/desktop/scripts/release-assets.mjs apps/desktop/src-tauri/target/release/bundle release-assets
       # The Microsoft Store's MSIX (docs/spec/desktop.md, Microsoft Store package): the
