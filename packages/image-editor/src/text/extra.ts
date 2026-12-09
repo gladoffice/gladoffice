@@ -56,5 +56,11 @@ export function textExtra(extra: Record<string, unknown>): TextExtra {
   }
 }
 
+/** a text box with these Text options, its live box vertical when they are */
+export const textBoxOf = (extra: Record<string, unknown>) => ({
+  extra,
+  css: extra.vertical === true ? VERTICAL_CSS : '',
+})
+
 /** whether the text needs more than plain horizontal drawing */
 export const hasEffects = (e: TextExtra): boolean => e.vertical || e.strokeWidth > 0 || e.shadow

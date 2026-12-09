@@ -308,10 +308,13 @@ const EXECUTORS: Partial<Record<string, Executor>> = {
       return `saved the attached file ${JSON.stringify(name)}`;
     }
     const pages = input.pages ? indexes(input.pages as number[], state.doc.pageCount) : undefined;
-    const images = await extractImages(state.doc, pages, undefined, imageOptions(input));
+    const images = await extractImages(state.doc, pages, undefined, {
+      ...imageOptions(input),
+      max: MAX_IMAGES,
+    });
     if (images.length > MAX_IMAGES)
       throw new Rejected(
-        `the pages have ${images.length} images; a batch writes at most ${MAX_IMAGES}: give fewer pages, or skipSmall and dedupe`,
+        `the pages have more than ${MAX_IMAGES} images, the most a batch writes: give fewer pages, or skipSmall and dedupe`,
       );
     for (const image of images) {
       const { stem, ext } = safeName(image.name);

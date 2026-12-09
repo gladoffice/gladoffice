@@ -457,7 +457,7 @@ description?}` attaches any file (`file` is a path, where the app takes a Send a
 {what, name?, pages?, skipSmall?, dedupe?, format?}` saves files: `what: "attachment"` the
   attached file `name`, written as `<name>-<its name>.<its extension>`; `what: "images"` the
   images on `pages` (all when omitted), written as `<name>-page<P>-image<N>.jpg|png` (the
-  engine's `extractImages`, as Extract images; at most 500 per op); `name` goes only with an
+  engine's `extractImages`, as Extract images; at most 500 per op, counted while extracting: the 501st stops it, so a large scan is refused before every image is decoded); `name` goes only with an
   attachment and the image fields only with images. One tool, not two, keeps the assistant's
   manifest within its budget (coordinator, 2026-12-09). A name is as `pdf read --with
 attachments` lists it (a name the PDF already has is refused on add, and a name two files
@@ -468,7 +468,9 @@ attachments` lists it (a name the PDF already has is refused on add, and a name 
   opens the save dialog, as the panel and the command do (`app/ai/attachment-tools.ts`,
   shared). Acceptance (`apps/pdf/tests/engine/attachments-images.test.ts`): `pdf_attachment_add,
 pdf_extract and pdf_attachment_remove round-trip a file`, `pdf_extract of an attachment keeps
-a hostile name inside the output folder`, `pdf_extract writes the page images`;
+a hostile name inside the output folder`, `pdf_extract writes the page images`, `extractImages
+stops one image past its max, before decoding the rest`; (`apps/pdf/tests/app/pdf-agent-file.test.ts`):
+  `PDF agent pdf_extract saves an attached file and the page images through the save dialog`;
   (`packages/cli/tests/pdf-apply.test.ts`): `pdf apply writes attached files as they are, each
 under its own name`.
 - `pdf_pages_add_numbers` and `pdf_pages_add_watermark`, the command line's names before the

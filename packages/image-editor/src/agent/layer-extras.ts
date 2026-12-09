@@ -10,10 +10,11 @@ import type { Key } from '../i18n'
 import { addShapeLayer, numbered } from '../shape/layer'
 import { dragGeometry, type ShapeKind, type ShapeSource } from '../shape/model'
 import { clearSelected, copySelected } from '../selection'
+import { textBoxOf } from '../text/extra'
 import { applyStyle, type StylePatch } from '../text/runs'
 import type { OpError, OpFailure } from '@gladoffice/platform/op-catalog'
 import type { Field, OpDef } from './catalog'
-import { COORD, int, LAYER, num, POINT } from './fields'
+import { COORD, int, LAYER, num, POINT, TEXT_LOOK } from './fields'
 
 const COLOR = (description: string): Field => ({ type: 'color', named: true, description })
 
@@ -56,7 +57,7 @@ export const LAYER_EXTRA_OPS: OpDef[] = [
       size: num(4, 1000, 'px'),
       color: COLOR('the text colour'),
       font: { type: 'string', maxLength: 100, description: 'a font family' },
-      bold: { type: 'boolean' },
+      ...TEXT_LOOK,
     },
     needs: 'browser',
   },
@@ -142,12 +143,15 @@ export async function layerExtraOp(
   return shapeLayerOp(doc, raw, h)
 }
 
+/** the Text options of the whole layer, kept in its text box */
+const BOX_OPTIONS = ['vertical', 'strokeWidth', 'strokeColor', 'shadow'] as const
+
 async function editTextOp(doc: PictureDoc, raw: Raw, h: ExtraHelpers): Promise<string> {
   const i = h.pick()
   const layer = doc.layers[i]!
   if (!layer.text) throw h.fail(`layer #${i} is not a text layer (the text op adds one)`)
-  if (['text', 'x', 'y', 'size', 'color', 'font', 'bold'].every((key) => raw[key] === undefined))
-    throw h.fail('give text, x, y, size, color, font or bold')
+  const edits = Object.keys(raw).filter((key) => key !== 'op' && key !== 'layer')
+  if (!edits.length) throw h.fail('give text, x, y or a style field')
   h.needUnlocked()
   const { editText, textAt } = await import('../text/commit')
   const { runs, ...now } = textAt(layer)
@@ -158,11 +162,20 @@ async function editTextOp(doc: PictureDoc, raw: Raw, h: ExtraHelpers): Promise<s
     ...(raw.color === undefined ? {} : { color: h.color(raw.color as string) }),
     ...(raw.font === undefined ? {} : { font: raw.font as string }),
     ...(raw.bold === undefined ? {} : { bold: raw.bold as boolean }),
+    ...(raw.italic === undefined ? {} : { italic: raw.italic as boolean }),
+    ...(raw.underline === undefined ? {} : { underline: raw.underline as boolean }),
   }
+  const options = Object.fromEntries(
+    BOX_OPTIONS.filter((key) => raw[key] !== undefined).map((key) => [
+      key,
+      key === 'strokeColor' ? h.color(raw[key] as string) : raw[key],
+    ]),
+  )
   await editText({ doc }, layer, {
     ...now,
     ...style,
     value,
+    box: textBoxOf({ ...now.box.extra, ...options }),
     x: (raw.x as number | undefined) ?? now.x,
     y: (raw.y as number | undefined) ?? now.y,
     ...(raw.text === undefined && runs ? { runs: applyStyle(runs, 0, value.length, style) } : {}),

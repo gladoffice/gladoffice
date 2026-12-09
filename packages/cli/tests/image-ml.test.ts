@@ -96,6 +96,37 @@ describe('models on the command line', () => {
     120_000,
   )
 
+  it.skipIf(!cutoutModelDir())(
+    "design apply removes an SVG picture's background, drawn first as the app draws it",
+    async () => {
+      const dir = tempDir()
+      const svg =
+        '<svg xmlns="http://www.w3.org/2000/svg" width="9600" height="6400" viewBox="0 0 96 64"><rect width="96" height="64" fill="#ebebeb"/><circle cx="48" cy="32" r="18" fill="#c81e28"/></svg>'
+      const file = join(dir, 'd.glad')
+      expect((await cli(['design', 'create', '--blank', '400x300', '--out', file], dir)).code).toBe(
+        0,
+      )
+      const src = `data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`
+      const add = opsFile(dir, [
+        { op: 'addElement', page: 0, element: { type: 'image', id: 'pic', src } },
+      ])
+      expect((await cli(['design', 'apply', file, '--ops', add], dir)).code).toBe(0)
+      const cut = opsFile(dir, [{ op: 'removeBackground', id: 'pic' }])
+      const r = await cli(['design', 'apply', file, '--ops', cut], dir)
+      expect(r.code, r.stdout + r.stderr).toBe(0)
+      const pic = (await readGladFile(file)).pages[0].elements.find(
+        (el: { id: string }) => el.id === 'pic',
+      )
+      const png = join(dir, 'cut.png')
+      writeFileSync(png, Buffer.from(pic.src.replace(/^data:image\/png;base64,/, ''), 'base64'))
+      // drawn at the editor's largest side (4096 px), as the app draws a large SVG
+      expect(PNG.sync.read(readFileSync(png)).width).toBe(4096)
+      expect(alpha(png, 40, 40)).toBe(0)
+      expect(alpha(png, 2048, 1365)).toBe(255)
+    },
+    120_000,
+  )
+
   it('image apply refuses recognizeText and names the live connection', async () => {
     const dir = tempDir()
     const path = disc(dir)

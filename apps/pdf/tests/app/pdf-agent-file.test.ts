@@ -12,6 +12,8 @@ import { addAttachment, listAttachments } from '@/engine/pdfium/attachments';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { addLink } from '@/engine/pdfium/links';
 import { readPdfSections } from '@/headless/read-sections';
+import { imagesToPdf } from '@/engine/convert';
+import { setPlatform, type Platform } from '@/platform';
 import { call, openAgent, saved, send, textPdf } from './helpers/agent-ops';
 
 let agent: PdfAgentSurface | undefined;
@@ -129,6 +131,32 @@ it('PDF agent attaches a Send attachment and removes an attached file', async ()
   expect(removed).toMatchObject({ ok: true });
   expect(missing).toMatchObject({ ok: false, code: 'invalid' });
   expect(await saved((doc) => listAttachments(doc))).toEqual([]);
+});
+
+it('PDF agent pdf_extract saves an attached file and the page images through the save dialog', async () => {
+  const fixture = await PdfDocument.open(
+    await imagesToPdf([{ width: 20, height: 10, rgba: new Uint8Array(800).fill(120) }]),
+  );
+  const csv = new TextEncoder().encode('a,b\n');
+  addAttachment(fixture, 'data.csv', csv, 'Figures', 'text/csv');
+  const bytes = fixture.save();
+  fixture.dispose();
+  const saveAs = vi.fn<Platform['saveAs']>().mockResolvedValue({ ok: true });
+  setPlatform({ saveAs, openFiles: vi.fn(), openExternal: vi.fn() });
+  agent = await openAgent(bytes);
+  const [file, images, mixed] = await send(agent, 'extract', [
+    call('pdf_extract', { what: 'attachment', name: 'data.csv' }),
+    call('pdf_extract', { what: 'images', format: 'png' }),
+    call('pdf_extract', { what: 'images', name: 'data.csv' }),
+  ]);
+  expect(file).toMatchObject({ ok: true, value: { output: 'Saved "data.csv".' } });
+  expect(images).toMatchObject({ ok: true, value: { output: 'Saved the images.' } });
+  expect(mixed).toMatchObject({ ok: false, code: 'invalid' });
+  expect(saveAs.mock.calls.map(([name]) => name)).toEqual([
+    'data.csv',
+    expect.stringMatching(/\.png$/),
+  ]);
+  expect([...(saveAs.mock.calls[0]![1] as Uint8Array)]).toEqual([...csv]);
 });
 
 it('PDF agent removes metadata and compresses through the Protect and Compress commands', async () => {

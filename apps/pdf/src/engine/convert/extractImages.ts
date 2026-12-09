@@ -78,6 +78,8 @@ export interface ExtractImagesOptions {
   format?: 'original' | 'png';
   /** Only these object indices (on every page in `pages`). */
   objects?: number[];
+  /** Stop once there are more than this many, so a caller that refuses that many decodes no more. */
+  max?: number;
 }
 
 /** Images narrower and shorter than this (in pixels) count as tiny. */
@@ -144,6 +146,7 @@ export async function extractImages(
     for (let j = 0; j < count; j++) {
       const obj = m.FPDFPage_GetObject(page, j);
       if (!obj || m.FPDFPageObj_GetType(obj) !== FPDF_PAGEOBJ_IMAGE) continue;
+      if (options.max !== undefined && out.length > options.max) return out;
       const meta = withAlloc(m, 28, (p) => {
         if (!m.FPDFImageObj_GetImageMetadata(obj, page, p)) return null;
         return {

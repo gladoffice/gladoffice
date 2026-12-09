@@ -34,6 +34,9 @@
 
 ### Added
 
+- Image `editText` (and `text`) take `italic` and `underline`; `editText` also takes the Text options `vertical`, `strokeWidth`, `strokeColor` and `shadow` (live Image tab).
+- Design `removeBackground` on an SVG picture: the local browser draws it first, as the app does.
+- `convert --to txt` from Word warns `formatting_dropped` when only paragraph formatting (a style, alignment, indents, spacing) is lost.
 - Word `setHeaderFooter {image}`: a picture from a path or URL becomes its own line of the header or footer, at most 48 pt high, placed by `align`.
 - `convert` writes a Word file as plain text (`--to txt`, warning `formatting_dropped`) and a workbook's active sheet (or `--sheet`) as TSV or JSON records (`--to tsv|json`), as the apps' Save As do.
 - Slides `addLayout {copy, name}`, `renameLayout {layout, name}` and `removeLayout {layout}` on a .pptx; `slides read --layouts` gives each layout's `path` and elements and the `masters`, whose paths element ops take as `target.part`.

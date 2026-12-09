@@ -3,7 +3,7 @@
 // and images).
 import { describe, expect, it } from 'vitest';
 import { applyPdfOps, type PdfApplyEnv } from '@/headless/apply';
-import { imagesToPdf } from '@/engine/convert';
+import { extractImages, imagesToPdf } from '@/engine/convert';
 import { listAttachments } from '@/engine/pdfium/attachments';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { makeFixture } from './helpers/fixtures';
@@ -92,5 +92,23 @@ describe('PDF attachments and images headless', () => {
     expect(big.outputs.map((o) => o.pages)).toEqual([[2]]);
     const mixed = await applyPdfOps(pdf, [{ op: 'pdf_extract', what: 'images', name: 'x' }], env);
     expect(mixed.ok || mixed.failure.error).toMatch(/name: only with what "attachment"/);
+  });
+
+  it('extractImages stops one image past its max, before decoding the rest', async () => {
+    const solid = (w: number, h: number) => new Uint8Array(w * h * 4).fill(90);
+    const pdf = await imagesToPdf(
+      [1, 2, 3].map(() => ({ width: 8, height: 8, rgba: solid(8, 8) })),
+    );
+    const doc = await PdfDocument.open(pdf);
+    try {
+      const pages: number[] = [];
+      const capped = await extractImages(doc, undefined, (done) => pages.push(done), { max: 1 });
+      expect(capped).toHaveLength(2);
+      // the third page is never read
+      expect(pages).toEqual([1, 2]);
+      expect(await extractImages(doc)).toHaveLength(3);
+    } finally {
+      doc.dispose();
+    }
   });
 });

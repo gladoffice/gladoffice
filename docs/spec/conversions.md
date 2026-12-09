@@ -1257,7 +1257,10 @@ converters and Code & Text's data Save As are routes too (Headless exports, PDF 
 Data below); their rows run on `matrix.txt`, `matrix.json`, `matrix.yaml`, `matrix.toml`,
 `matrix-data.xml`, `matrix.tsv`, the viewers' pictures and a TGA written by the test. Since
 2026-12-09 (parity recount) Word → TXT writes Docs' Save As › Plain text
-(`@gladoffice/docs-core/plain-text`, warning `formatting_dropped` when something was lost), and
+(`@gladoffice/docs-core/plain-text`, warning `formatting_dropped` when something was lost: run
+marks, tables, pictures, a paragraph style other than Normal, or a paragraph's alignment,
+indents, spacing, shading or page break before; `plain text warns when only paragraph alignment
+or a heading style is lost`, `packages/docs-core/tests/plain-text.test.ts`), and
 a workbook → TSV and JSON write Sheets' Save As of the active sheet (or `--sheet`): TSV with a
 byte-order mark like CSV, JSON as section 6's records. The
 viewers' other Save As (V3 to V5, 2026-12-06: EML and MSG → PDF, ICS and VCF → XLSX, IPYNB →
