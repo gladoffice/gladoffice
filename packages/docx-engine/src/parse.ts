@@ -4451,19 +4451,24 @@ function extractRuns(
         pushRun({ ...(base ?? {}), text: control.glyph, sdtCheckboxXml: control.sdtPrXml }, rev)
       } else if (name === 'w:sdt') {
         // an inline content control: its runs carry it, so a save writes it around them
-        // again (an inner control keeps its runs)
+        // again; a run of an inner control carries the inner one, whose `parent` is this
         const pr = findChild(node, 'w:sdtPr')
         const endPr = findChild(node, 'w:sdtEndPr')
         const first = runs.length
         walk(childrenOf(node), link, rev)
-        const held = runs.slice(first).filter((run) => !run.sdt)
+        const held = runs.slice(first)
         const control: InlineSdt = {
           key: nextSdtKey++,
           pr: pr ? serializeXNode(pr) : '',
           ...(endPr ? { endPr: serializeXNode(endPr) } : {}),
           text: held.map((run) => run.text).join(''),
         }
-        for (const run of held) run.sdt = control
+        for (const run of held) {
+          let top = run.sdt
+          while (top?.parent) top = top.parent
+          if (!top) run.sdt = control
+          else if (top !== control) top.parent = control
+        }
       } else if (
         name === 'w:smartTag' ||
         name === 'w:sdtContent' ||

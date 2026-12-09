@@ -181,6 +181,7 @@ function runMarks(run: Run): PmMark[] {
         pr: run.sdt.pr,
         endPr: run.sdt.endPr ?? null,
         text: run.sdt.text,
+        parent: run.sdt.parent ?? null,
       },
     })
   if (run.commentIds?.length)

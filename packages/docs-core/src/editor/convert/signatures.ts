@@ -49,7 +49,9 @@ export function normalizedRuns(runs: Run[]): unknown[] {
           r.fldBeginXml ?? null,
           r.fldDirty ?? null,
           r.sdtCheckboxXml ?? null,
-          r.sdt ? [r.sdt.key, r.sdt.pr, r.sdt.endPr ?? null, r.sdt.text] : null,
+          r.sdt
+            ? [r.sdt.key, r.sdt.pr, r.sdt.endPr ?? null, r.sdt.text, r.sdt.parent ?? null]
+            : null,
           r.math?.omml ?? null,
           r.sym ? [r.sym.font, r.sym.char] : null,
           r.ptab ?? null,

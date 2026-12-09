@@ -47,9 +47,10 @@ export function parseSdtBlock(sdtXml: string): { shell: SdtShell; pXml: string }
   }
   const pXml = innerContent.slice(pStart, pEnd)
 
-  // openXml = everything from start of sdt to end of <w:sdtContent> open tag
-  const openXml = sdtXml.slice(0, contentTagEnd)
-  const closeXml = sdtXml.slice(contentClose) // "</w:sdtContent></w:sdt>"
+  // the shell is everything around the paragraph, so a control nested between them (a repeating
+  // section's item) and markers beside the paragraph are written back
+  const openXml = sdtXml.slice(0, contentTagEnd + pStart)
+  const closeXml = sdtXml.slice(contentTagEnd + pEnd)
 
   return {
     shell: { ...sdtMeta(sdtXml), openXml, closeXml },

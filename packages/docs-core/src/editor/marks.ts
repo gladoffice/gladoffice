@@ -504,6 +504,7 @@ export const InlineSdtMark = Mark.create({
       pr: { default: '' },
       endPr: { default: null },
       text: { default: '' },
+      parent: { default: null },
     }
   },
   renderHTML() {

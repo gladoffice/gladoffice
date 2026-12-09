@@ -300,6 +300,8 @@ export interface InlineSdt {
   endPr?: string
   /** the text the control held when read; other text drops w:showingPlcHdr on save */
   text: string
+  /** the control this one sits in, when it sits in another inline control */
+  parent?: InlineSdt
 }
 
 /**
@@ -320,14 +322,11 @@ export interface SdtShell {
    */
   controlType: 'text' | 'date' | 'dropdown' | 'checkbox' | 'unknown'
   /**
-   * Original XML bytes from the opening <w:sdt> up to and including the
-   * <w:sdtContent> tag (i.e. everything BEFORE the paragraph content).
-   * This is emitted verbatim before the regenerated paragraph XML on save.
+   * Original XML bytes from the opening <w:sdt> up to the paragraph (a nested
+   * control's opening included), emitted verbatim before the regenerated paragraph.
    */
   openXml: string
-  /**
-   * Closing bytes "</w:sdtContent></w:sdt>" (emitted after the paragraph XML).
-   */
+  /** Original XML bytes after the paragraph to the end of the w:sdt. */
   closeXml: string
   /**
    * Set when one w:sdt was split into several blocks (multi-paragraph

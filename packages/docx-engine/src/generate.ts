@@ -6,6 +6,7 @@ import type {
   CharIndents,
   GeneratedBlock,
   ImageWrap,
+  InlineSdt,
   ParaFormat,
   ParaFrame,
   Run,
@@ -823,24 +824,31 @@ function patchCellXml(tcXml: string, paras: readonly CellParaPatch[]): string | 
       entry && typeof entry === 'object' ? entry.runs.flatMap((r) => r.commentIds ?? []) : [],
     ),
   )
-  // a rewritten paragraph keeps its own bookmarks and what the rewrite lost; with paragraphs
-  // added or removed, the first one keeps those of every original not kept as it was
+  // a rewritten paragraph keeps its own bookmarks and what the rewrite lost
   const marks = originals.map((p, i) => {
-    if (paras[i] === null) return { starts: lead[i]!, ends: i === segs.length - 1 ? tail : '' }
+    if (paras[i] === null) return { starts: '', ends: '' }
     const own = bookmarkMarkers(p)
     const lost = lostMarkers(p, writtenKeys, carried)
-    return {
-      starts: lead[i] + own.starts + lost.starts,
-      ends: own.ends + lost.ends + (i === segs.length - 1 ? tail : ''),
-    }
+    return { starts: own.starts + lost.starts, ends: own.ends + lost.ends }
   })
-  const marksOf = (i: number) =>
-    aligned
-      ? marks[i]!
-      : i === 0
-        ? { starts: marks.map((m) => m.starts).join(''), ends: marks.map((m) => m.ends).join('') }
-        : { starts: '', ends: '' }
-  const body = written.map((p, i) => withMarkers(p, marksOf(i))).join('')
+  // paragraph for paragraph, each goes back where it was, so what wraps it (a content control)
+  // and the markers between paragraphs stay as read
+  if (aligned) {
+    let out = ''
+    let cursor = 0
+    segs.forEach((seg, i) => {
+      out += tcXml.slice(cursor, seg.start) + withMarkers(written[i]!, marks[i]!)
+      cursor = seg.end
+    })
+    return out + tcXml.slice(cursor)
+  }
+  // with paragraphs added or removed, the first one keeps the markers of every original
+  const all = {
+    starts: originals.map((_, i) => lead[i] + marks[i]!.starts).join(''),
+    ends: marks.map((m) => m.ends).join('') + tail,
+  }
+  const none = { starts: '', ends: '' }
+  const body = written.map((p, i) => withMarkers(p, i === 0 ? all : none)).join('')
   return openTag + tcPr + body + '</w:tc>'
 }
 
@@ -2852,9 +2860,14 @@ function runsXml(input: Run[], allocate: ((href: string) => string) | null): str
   })
 
   // inline content controls: the text each holds now, and which already wrote its w:id
+  const sdtChain = (run: Run) => {
+    const chain: InlineSdt[] = []
+    for (let sdt = run.sdt; sdt; sdt = sdt.parent) chain.unshift(sdt)
+    return chain
+  }
   const sdtText = new Map<number, string>()
   for (const run of runs)
-    if (run.sdt) sdtText.set(run.sdt.key, (sdtText.get(run.sdt.key) ?? '') + run.text)
+    for (const sdt of sdtChain(run)) sdtText.set(sdt.key, (sdtText.get(sdt.key) ?? '') + run.text)
   const sdtWritten = new Set<number>()
   const sdtOpen = (sdt: NonNullable<Run['sdt']>) => {
     let pr = sdt.pr
@@ -2868,16 +2881,17 @@ function runsXml(input: Run[], allocate: ((href: string) => string) | null): str
 
   // serialize run indices [from, to) handling content control and hyperlink grouping
   // + comment markers
-  const emitRange = (from: number, to: number, inSdt = false) => {
+  // `depth`: how many of the run's controls, outermost first, are already open
+  const emitRange = (from: number, to: number, depth = 0) => {
     let i = from
     while (i < to) {
       const run = runs[i]
-      if (run.sdt && !inSdt) {
+      const sdt = sdtChain(run)[depth]
+      if (sdt) {
         const start = i
-        const key = run.sdt.key
-        while (i < to && runs[i].sdt?.key === key) i++
-        parts.push(sdtOpen(run.sdt))
-        emitRange(start, i, true)
+        while (i < to && sdtChain(runs[i])[depth]?.key === sdt.key) i++
+        parts.push(sdtOpen(sdt))
+        emitRange(start, i, depth + 1)
         parts.push('</w:sdtContent></w:sdt>')
       } else if (run.link) {
         // group consecutive runs sharing the same link target; runs parsed from

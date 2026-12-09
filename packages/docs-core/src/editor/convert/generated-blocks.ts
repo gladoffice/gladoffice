@@ -10,6 +10,7 @@ import {
   symbolPuaChar,
   type Block,
   type GeneratedBlock,
+  type InlineSdt,
   type NewImage,
   type ParaFormat,
   type Run,
@@ -420,11 +421,13 @@ function runFromMarks(text: string, marks: PmMark[]): Run {
       run.sdtCheckboxXml = String(mark.attrs?.sdtPr ?? '')
     } else if (mark.type === 'inlineSdt') {
       const endPr = mark.attrs?.endPr
+      const parent = mark.attrs?.parent as InlineSdt | null | undefined
       run.sdt = {
         key: Number(mark.attrs?.key ?? 0),
         pr: String(mark.attrs?.pr ?? ''),
         ...(typeof endPr === 'string' ? { endPr } : {}),
         text: String(mark.attrs?.text ?? ''),
+        ...(parent ? { parent } : {}),
       }
     } else if (mark.type === 'comment') {
       const ids = String(mark.attrs?.ids ?? '')
@@ -574,7 +577,9 @@ function runStyleKey(run: Run): string {
     run.fldBeginXml ?? null,
     run.fldDirty ?? null,
     run.sdtCheckboxXml ?? null,
-    run.sdt ? [run.sdt.key, run.sdt.pr, run.sdt.endPr ?? null, run.sdt.text] : null,
+    run.sdt
+      ? [run.sdt.key, run.sdt.pr, run.sdt.endPr ?? null, run.sdt.text, run.sdt.parent ?? null]
+      : null,
     run.math?.omml ?? null,
     run.sym ? [run.sym.font, run.sym.char] : null,
     run.ptab ?? null,
