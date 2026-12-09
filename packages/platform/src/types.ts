@@ -650,6 +650,12 @@ export interface Platform {
      * files give real paths; undefined in a browser (docs/spec/agent-connector.md, Open files).
      */
     path?(id: string): string | undefined
+    /**
+     * A reader of the file's bytes as they are on disk now, through the handle this session
+     * holds for it; undefined when it holds none it can read (a download, a dropped file, a
+     * write-only document). Code & Text's Compare with file on disk (editors/code-text.md).
+     */
+    diskReader?(id: string): (() => Promise<Uint8Array>) | undefined
   }
   settings: {
     get<T>(key: string, fallback: T): Promise<T>
@@ -832,8 +838,8 @@ export interface BrowserFileHandle {
   readonly writeOnly?: true
   /** the picker made this file in the save that picked it (Android's document picker) */
   readonly created?: true
-  queryPermission?(options: { mode: 'readwrite' }): Promise<PermissionState>
-  requestPermission?(options: { mode: 'readwrite' }): Promise<PermissionState>
+  queryPermission?(options: { mode: 'read' | 'readwrite' }): Promise<PermissionState>
+  requestPermission?(options: { mode: 'read' | 'readwrite' }): Promise<PermissionState>
   createWritable(): Promise<{
     write(bytes: Uint8Array<ArrayBuffer>): Promise<void>
     close(): Promise<void>

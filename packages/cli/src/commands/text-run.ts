@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { basename } from 'node:path'
+import { textDiff } from '@gladoffice/code/agent/text-diff'
 import { flagBool, flagString, type ParsedArgs } from '../args'
 import { applyTextOps, decodeText, encodeText } from '../formats/text'
 import { readInput, resolveInput, writeChecked } from '../fs'
@@ -15,10 +16,11 @@ export const run: CommandDef['run'] = async (args, ctx) => {
   const [verb, file] = args.positionals
   if (verb === 'read') return read(file, args, ctx)
   if (verb === 'apply') return apply(file, args, ctx)
+  if (verb === 'diff') return diff(file, args, ctx)
   throw new CliError(
     EXIT.usage,
-    'expected "text read|apply <file>"',
-    { supported: ['read', 'apply'] },
+    'expected "text read|apply|diff <file>"',
+    { supported: ['read', 'apply', 'diff'] },
     {
       reason: verb === undefined ? 'missing_argument' : 'invalid_argument',
       suggestion: 'run `gladoffice help text`',
@@ -88,6 +90,28 @@ function read(file: string | undefined, args: ParsedArgs, ctx: CommandContext): 
           },
         }
       : {}),
+  }
+}
+
+/** The shared core's unified diff (docs/spec/editors/code-text.md, Compare). */
+function diff(file: string | undefined, args: ParsedArgs, ctx: CommandContext): CommandResult {
+  const from = flagString(args, 'from')
+  if (!from)
+    throw new CliError(EXIT.usage, 'text diff needs --from <older file>', undefined, {
+      reason: 'missing_argument',
+    })
+  const [older, newer] = [resolveInput(from, ctx), resolveInput(file, ctx)]
+  const lines = (path: string) => {
+    const text = decodeText(readInput(path), path)
+    return text.lines.join('\n') + (text.finalNewline ? '\n' : '')
+  }
+  const patch = textDiff(lines(older), lines(newer), {
+    before: basename(older),
+    after: basename(newer),
+  })
+  return {
+    summary: patch || `${basename(older)} and ${basename(newer)} have the same lines`,
+    ...(flagBool(args, 'json') ? { detail: { changed: patch !== '', diff: patch } } : {}),
   }
 }
 

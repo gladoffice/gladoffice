@@ -178,6 +178,43 @@ page.html` reads HTML semantically); a layout conversion there would need a brow
 document from its first heading`, `leaves a document without a leading heading
 untitled`, `a new document is named from its first heading until it is saved`, `a new
 document renamed with an extension keeps that name`.
+- **Compare (diff view):** owner decision, 2026-12-08 (Alpha). Two entries open a read-only
+  diff of two texts over the editor, the older on the left, the open text on the right:
+  - Version history › **Compare with current** (version-history.md, The dialog): the version
+    against the open text. Code & Text compares a version of any name
+    (`compareExtensions()` is `['*']`).
+  - File › **Compare with file on disk…** (`data-command="file.compareDisk"`): the file as it
+    is on disk now, read again through its handle (`Platform.files.diskReader`), against the
+    open text. Offered only while the file has one: in the desktop app and in a browser with
+    File System Access, after an Open or Save that gave a handle; not for a new document, a
+    download or a write-only document. A read that fails says so in the status line.
+
+  The diff is CodeMirror's merge view (`@codemirror/merge`, MIT, loaded on first use with its
+  pane, `apps/code/src/DiffView.svelte`; kindBuild `onUseAfterOpen`): side by side, or one
+  column with the removed lines inline on a window 720 px wide or less; unchanged stretches
+  fold; added and removed lines take the theme's `--success-bg` and `--danger-bg`. Both sides
+  are read-only snapshots taken when it opens; the bar above names both sides and has a
+  **Close** button (Escape closes too), and equal texts say "No differences." There is no
+  revert per chunk: the merge view reverts only into an editor it owns, and the open text is
+  not one (Beta, if asked). Text is decoded as the editor reads its file (UTF-8 and UTF-16
+  by their marks, else the file's encoding).
+  - **Agent and CLI** (one core, thin shells): `textDiff(before, after)` in
+    `apps/code/src/agent/text-diff.ts` (no DOM, no Node; in the diff view's chunk) makes a
+    unified diff by lines (Myers; three lines of context, `---` and `+++` headers; line
+    endings and a final newline are not compared) that `applyDiff` takes back. The in-app tool `text_diff {}` diffs the file
+    on disk against the open text; the CLI `gladoffice text diff <file> --from <older>` and
+    the MCP tool `text_diff {file, from}` diff two files. Equal texts give an empty diff.
+  - Acceptance: unit (`apps/code/tests/diff.test.ts`) `textDiff makes a unified diff that
+applyDiff takes back`, `textDiff of equal texts is empty`, `the diff view shows both
+sides and closes`, `a version compares with the open text`, `Compare with file on disk is
+offered only for a file with a handle and reads it again`, `text_diff diffs the file on
+disk against the open text`; platform (`packages/platform/tests/disk-reader.test.ts`)
+    `diskReader reads a file's handle again and has none without one`; CLI
+    (`packages/cli/tests/text.test.ts`) `text diff prints a unified diff from --from to
+the file`; E2E (`e2e/web/code-diff.spec.ts`, Chromium) `Version history compares a
+version with the open text`, `File › Compare with file on disk shows the edits since the
+save`.
+
 - **Saving:** an unedited file is saved as the bytes it was opened with. When the shell
   reports a finished write, the file counts as edited again if its text differs from
   the editor's, so text typed while the write ran goes into the next save. An untitled

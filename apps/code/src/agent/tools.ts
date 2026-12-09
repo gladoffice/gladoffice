@@ -44,6 +44,15 @@ export function textTools(): AgentToolCapability[] {
       },
       effect: 'edit',
     },
+    {
+      tool: {
+        name: 'text_diff',
+        description:
+          'A unified diff from the file as it is on disk now to the open text: what saving would change. applyDiff takes such a diff.',
+        inputSchema: { type: 'object', properties: {} },
+      },
+      effect: 'read',
+    },
   ]
   return cache
 }

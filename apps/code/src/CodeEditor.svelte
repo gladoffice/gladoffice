@@ -83,6 +83,10 @@
     onView,
     unsaved = false,
     failure = null,
+    diff = null,
+    canCompareDisk = false,
+    onCompareDisk,
+    onCloseDiff,
   }: {
     printTarget: HTMLElement
     text: string
@@ -113,6 +117,12 @@
     unsaved?: boolean
     /** a failed export, shown in the status line with Copy error details */
     failure?: { message: string; error: unknown } | null
+    /** the open diff view's sides (docs/spec/editors/code-text.md, Compare) */
+    diff?: { before: string; after: string; beforeLabel: string } | null
+    /** File › Compare with file on disk: only for a file with a handle */
+    canCompareDisk?: boolean
+    onCompareDisk: () => Promise<void>
+    onCloseDiff: () => void
   } = $props()
 
   const t = (key: CodeKey, params?: Params) => translate(strings, key, params)
@@ -511,6 +521,16 @@
           separatorBefore: !wordExport,
           onSelect: () => void print(),
         },
+        ...(canCompareDisk
+          ? [
+              {
+                label: t('compareDisk'),
+                command: 'file.compareDisk',
+                separatorBefore: true,
+                onSelect: () => void onCompareDisk(),
+              },
+            ]
+          : []),
       ]}
     />
     <QuickAccess
@@ -597,7 +617,24 @@
       <MenuBar label={t('syntax')} menus={syntaxMenus} bind:open={syntaxOpen} />
     </div>
   </div>
-  <div class="code-body" class:split={previewKind && showPreview}>
+  {#if diff}
+    {@const sides = diff}
+    {#await Promise.all( [import('./DiffView.svelte'), loadSyntax(syntax, name)] ) then [{ default: DiffView }, language]}
+      <DiffView
+        {...sides}
+        afterLabel={t('diffCurrent')}
+        language={language ?? []}
+        {strings}
+        onClose={onCloseDiff}
+      />
+    {/await}
+  {/if}
+  <!-- hidden, not removed, while the diff shows: the editor keeps its state and history -->
+  <div
+    class="code-body"
+    class:split={previewKind && showPreview}
+    style:display={diff ? 'none' : null}
+  >
     <div class="code-source" bind:this={host}></div>
     {#if previewKind && showPreview}
       <div class="code-preview" role="region" aria-label={t('previewOf', { name })}>

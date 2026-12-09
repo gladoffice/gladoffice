@@ -70,7 +70,11 @@ describe('Code & Text agent surface', () => {
     // the editor prompt sends saving and exporting to the workspace tools
     expect(context.manifest.systemPrompt).toContain(SAVE_THROUGH_WORKSPACE)
     expect(context.manifest.systemPrompt).not.toContain('Never save, export')
-    expect(context.manifest.tools.map((t) => t.name)).toEqual(['text_read', 'text_apply'])
+    expect(context.manifest.tools.map((t) => t.name)).toEqual([
+      'text_read',
+      'text_apply',
+      'text_diff',
+    ])
     expect(context.document).toContain('long.txt (utf-8, LF line endings, 450 lines)')
     expect(context.document).toContain('200: line 200')
     expect(context.document).not.toContain('201: line 201')
@@ -156,7 +160,11 @@ describe('Code & Text agent surface', () => {
       unit: 'lines',
     })
     const diff = ['@@ -1,60 +1,0 @@', ...lines.slice(0, 60).map((line) => `-${line}`)].join('\n')
-    expect(await assess([{ op: 'applyDiff', diff }])).toEqual({ kind: 'delete-content', count: 60, unit: 'lines' })
+    expect(await assess([{ op: 'applyDiff', diff }])).toEqual({
+      kind: 'delete-content',
+      count: 60,
+      unit: 'lines',
+    })
     expect(
       await assess([{ op: 'replaceText', find: 'line 7\n', replace: 'line seven\n' }]),
     ).toBeNull()
