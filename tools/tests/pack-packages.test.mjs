@@ -143,7 +143,7 @@ it('a hand-written .d.mts module declaration is packed as the .d.ts its manifest
 })
 
 describe('pack-packages manifests', () => {
-  it('a workspace-only export is neither bundled nor published', () => {
+  it('a workspace-only export is left out of the published manifest', () => {
     // platform's content-digest loads its worker by asset URL, which only the app's bundler serves
     assert.equal(publishedManifest('platform').exports['./content-digest'], undefined)
     assert.ok(publishedManifest('platform').exports['./same-bytes'])

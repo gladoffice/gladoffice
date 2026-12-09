@@ -2328,7 +2328,7 @@ without TypeScript`, `the packed package names no src/ path and holds no TypeScr
 `a workspace dependency is pinned to the version of that package and the private flag is
 dropped`, `a package that is not publishable, or depends on one, is refused`, `a bare import
 the package does not declare is refused; Node built-ins are not`, `dependencies are packed
-before the packages that use them`, `packs ooxml-repair: its JSON data export is left out and the bundle carries the table`, `a workspace-only export is neither bundled nor published`.
+before the packages that use them`, `packs ooxml-repair: its JSON data export is left out and the bundle carries the table`, `a workspace-only export is left out of the published manifest`.
 
 ### Feature switches
 
