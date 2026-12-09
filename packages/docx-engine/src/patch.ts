@@ -2322,9 +2322,10 @@ function hfTextboxPatches(
   return byIndex
 }
 
-/** `watermarkXml`: undefined keeps the part's own watermark child, '' drops it, otherwise replaces it */
+const R_NS = ' xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"'
 const WP_NS = ' xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"'
 
+/** `watermarkXml`: undefined keeps the part's own watermark child, '' drops it, otherwise replaces it */
 function headerFooterPartXml(
   kind: 'header' | 'footer',
   hf: HeaderFooter,
@@ -2473,6 +2474,8 @@ function headerFooterPartXml(
         // a picture added here (embedHfPictures) is a wp:inline drawing
         if (body.includes('<wp:') && !rootOpen.includes('xmlns:wp='))
           rootOpen = rootOpen.replace(/>$/, `${WP_NS}>`)
+        if (body.includes(' r:embed=') && !rootOpen.includes('xmlns:r='))
+          rootOpen = rootOpen.replace(/>$/, `${R_NS}>`)
         return `${originalXml.slice(0, openIdx)}${rootOpen}${parts.join('')}</${root}>`
       }
     }

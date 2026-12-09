@@ -43,6 +43,7 @@ export function createDocumentEvents(
   hf: DocumentHf,
   sect: DocumentSections,
   actions: DocumentActions,
+  withStoreUndo: (change: () => void) => void,
 ) {
   const {
     hfEditorRef,
@@ -312,7 +313,10 @@ export function createDocumentEvents(
     if (!attrs || st.hfEditing?.section !== at.section || st.hfEditing.kind !== at.kind) return
     hfEditorRef.current?.exit()
     const value = hf.hfValueAt(at.section, at.kind, at.variant) ?? { text: '' }
-    commitHfAt(at.section, at.kind, at.variant, withPicture(value, attrs.genImage as HfPicture))
+    // one undoable step, as the agent's set_header_footer is
+    withStoreUndo(() =>
+      commitHfAt(at.section, at.kind, at.variant, withPicture(value, attrs.genImage as HfPicture)),
+    )
     openHfEditor(at.kind, at.pageIdx)
   }
 

@@ -3,7 +3,14 @@
 import type { SectionInfo, HeaderFooter } from '@gladoffice/docx-engine'
 import { liveSections, type BlockBox } from '@gladoffice/docs-core/pagination'
 import { sameSectionInfos } from '@gladoffice/docs-core/pagination-sections'
-import { type HfSectionState, resolveHf, hfLinked, hfCommitTarget, withHfLink } from './hf-sections'
+import {
+  type HfSectionState,
+  resolveHf,
+  hfLinked,
+  hfCommitTarget,
+  sharedPartKeys,
+  withHfLink,
+} from './hf-sections'
 import type { HfView } from './doc-state'
 import { untrack } from 'svelte'
 import {
@@ -146,9 +153,13 @@ export function createDocumentHf(
     // editor exit racing an AI set) must both land
     // the editor builds the strip from its text; the part it was copied from (Link to
     // Previous off) still supplies the pictures and tables the save keeps
+    // sections sharing the part are written once on save: the newest edit is the only one kept
+    const shared = sharedPartKeys(hfState, target.owner, kind, variant)
     setSectionHfEdits((m) => {
       const sourcePart = next.sourcePart ?? m[target.key]?.sourcePart
-      return { ...m, [target.key]: sourcePart ? { ...next, sourcePart } : next }
+      const edits = { ...m }
+      for (const key of shared) delete edits[key]
+      return { ...edits, [target.key]: sourcePart ? { ...next, sourcePart } : next }
     })
     return true
   }

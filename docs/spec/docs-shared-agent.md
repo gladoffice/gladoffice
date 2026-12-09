@@ -662,8 +662,9 @@ Acceptance (`packages/docs-core/tests/hf-font-parity.test.ts`):
 `writes a later section's header, unlinks it and switches odd and even pages off`,
 `unlinking copies the inherited header whole, logo included, and reads the last section's first-page flag`;
 and in `packages/docx-engine/tests/hf-unlink-copy.test.ts`,
-`a section unlinked from a header with a logo gets a copy with the picture's relationship`
-and `a new picture in a header gets its own relationship that resolves after a round trip`).
+`a section unlinked from a header with a logo gets a copy with the picture's relationship`,
+and in `packages/docx-engine/tests/hf-new-picture.test.ts`,
+`a new picture in a header gets its own relationship that resolves after a round trip`).
 
 ## Acceptance tests
 

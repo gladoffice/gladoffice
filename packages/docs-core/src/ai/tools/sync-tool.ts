@@ -713,6 +713,8 @@ export function executeSyncTool(
         !(
           typeof picture?.base64 === 'string' &&
           ['image/png', 'image/jpeg', 'image/gif'].includes(picture.mime) &&
+          Number.isFinite(picture.widthPx) &&
+          Number.isFinite(picture.heightPx) &&
           picture.widthPx > 0 &&
           picture.heightPx > 0
         )
@@ -747,7 +749,13 @@ export function executeSyncTool(
         section: section as number | undefined,
         linkToPrevious,
         off,
-        picture,
+        // only the four fields: anything else a model sends must not reach the saved part
+        picture: picture && {
+          base64: picture.base64,
+          mime: picture.mime,
+          widthPx: picture.widthPx,
+          heightPx: picture.heightPx,
+        },
       })
       if (error) return fail(summaryOf(), error)
       const where = section === undefined ? '' : ` of section ${section}`

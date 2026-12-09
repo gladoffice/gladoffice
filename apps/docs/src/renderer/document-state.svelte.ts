@@ -293,7 +293,9 @@ export function createDocumentState(options: DocumentControllerOptions, late: Do
 
   const areaView = (kind: 'header' | 'footer'): HfView =>
     restingHfAreaVariant(kind, {
-      titlePg: core.titlePg,
+      // the header area is section 0's page 1; core.titlePg is the last section's flag
+      titlePg:
+        kind === 'header' && core.sections.length > 1 ? !!core.sections[0]?.titlePg : core.titlePg,
       evenOddHf: core.evenOddHf,
       pageCount: pageInfo.total,
       ...(lastPageNo ? { lastPageNo: lastPageNo.num } : {}),
