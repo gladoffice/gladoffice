@@ -50,7 +50,8 @@ gladoffice convert report.docx --to md                      # GFM; images are dr
 gladoffice convert poster.glad --to pdf|png|jpg             # the app's own exports in a local Chrome; also deck.pptx
 gladoffice convert deck.pptx --to png --out shots --scale 1  # a file per page (<stem>-NN.png); --quality 1-100 for jpg (default 92; picture conversions 90)
 gladoffice convert talk.glad --to pptx                       # a deck or design as PowerPoint, as the Export dialog writes it
-gladoffice convert deck.pptx --to png --pages 2-4 --transparent  # only those pages, no background; --seconds-per-page 3 for a video
+gladoffice convert deck.pptx --to png --pages 2-4 --transparent  # only those pages, no background
+gladoffice convert deck.pptx --to mp4 --seconds-per-page 3   # a deck as a video, 3 s a page
 gladoffice convert deck.pptx --to glad                       # Slides' project file, in Node (also .pptm, .ppsx, .potx)
 gladoffice convert notes.md --to docx --embed-fonts all      # embed the GladOffice fonts it uses (or --embed-fonts Lora,Inter); also docs/slides apply, design write
 gladoffice convert site.glad --to html                       # a website: its folder as site-html.zip (--html-format single: one file)
