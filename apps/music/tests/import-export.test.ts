@@ -494,6 +494,39 @@ it('music conversion report groups a repeated note into one line with its measur
   expect(text.split('\n')).toEqual(['Dropped — Verse, measures 1–28: chord symbols dropped'])
 })
 
+it('music File › Export offers what an audio export writes of the reference, score only by default', async () => {
+  const doc = score()
+  doc.reference = {
+    name: 'take.wav',
+    hash: 'a'.repeat(64),
+    size: 10,
+    offsetMs: 0,
+    volume: 1,
+    muted: false,
+  }
+  const app = await editor({ ...file('song.gladmusic'), bytes: serialize(doc) })
+  // a checkbox item leaves File › Export open, so the open menu is read again
+  const checked = () => {
+    const open = [...app.host.querySelectorAll<HTMLElement>('[role=menuitemcheckbox]')]
+    return (open.length ? open : app.items(true))
+      .filter((item) => item.getAttribute('aria-checked') === 'true')
+      .map((item) => item.textContent!.replace('✓', '').trim())
+      .filter((label) => label.startsWith('Audio:'))
+  }
+  const pick = (label: string) => {
+    const item = [...app.host.querySelectorAll<HTMLElement>('[role=menuitemcheckbox]')].find(
+      (button) => button.textContent!.replace('✓', '').trim() === label,
+    )
+    item!.click()
+    flushSync()
+  }
+  expect(checked()).toEqual(['Audio: score only'])
+  pick('Audio: score + reference')
+  expect(checked()).toEqual(['Audio: score + reference'])
+  pick('Audio: reference only')
+  expect(checked()).toEqual(['Audio: reference only'])
+})
+
 it('leaves out audio formats this browser cannot encode and keeps the example song', async () => {
   audio.audioExportFormats.mockResolvedValueOnce([])
   const app = await editor()

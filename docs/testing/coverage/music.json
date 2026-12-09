@@ -812,6 +812,36 @@
       "status": "covered"
     },
     {
+      "id": "file.exportScoreOnly",
+      "surface": "file",
+      "defined": "apps/music/src/MusicToolbar.svelte",
+      "tests": [
+        "apps/music/tests/import-export.test.ts › music File › Export offers what an audio export writes of the reference, score only by default"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "file.exportScoreReference",
+      "surface": "file",
+      "defined": "apps/music/src/MusicToolbar.svelte",
+      "tests": [
+        "apps/music/tests/import-export.test.ts › music File › Export offers what an audio export writes of the reference, score only by default"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "file.exportReferenceOnly",
+      "surface": "file",
+      "defined": "apps/music/src/MusicToolbar.svelte",
+      "tests": [
+        "apps/music/tests/import-export.test.ts › music File › Export offers what an audio export writes of the reference, score only by default"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
       "id": "file.openExample",
       "surface": "file",
       "defined": "apps/music/src/MusicToolbar.svelte",
