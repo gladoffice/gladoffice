@@ -133,3 +133,18 @@ test('the release workflow packs the Store package on Windows and keeps it off t
   )
   assert.match(suite, /apps\/desktop\/scripts\/msix\.test\.mjs/)
 })
+
+test('the smoke test uses port 4350 unless --port names another', async () => {
+  const { smokeArgs } = await import('./smoke-args.mjs')
+  // the release workflow passes the app alone
+  assert.deepEqual(smokeArgs(['/usr/bin/gladoffice']), { app: '/usr/bin/gladoffice', port: 4350 })
+  assert.deepEqual(smokeArgs(['/usr/bin/gladoffice', '--port', '4360']), {
+    app: '/usr/bin/gladoffice',
+    port: 4360,
+  })
+  assert.deepEqual(smokeArgs(['--port', '4360', '/usr/bin/gladoffice']), {
+    app: '/usr/bin/gladoffice',
+    port: 4360,
+  })
+  assert.throws(() => smokeArgs(['/usr/bin/gladoffice', '--port', 'x']), /--port/)
+})

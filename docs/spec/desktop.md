@@ -1085,7 +1085,9 @@ desktop's own Wayland session, `$XDG_RUNTIME_DIR/wayland-0`, even without `WAYLA
 through the bundled converter with its text on the page; About offers **Updates and storage**,
 which shows the app's version, the storage it measured and the update setting, and
 clearing the cached files reports what was freed (13 checks, 2026-11-11). `SMOKE_SCREENSHOT=<file.png>`
-keeps the window on a failure. Neither tool is a dependency of the repository:
+keeps the window on a failure. tauri-driver listens on port 4350 unless `--port` names another
+(`the smoke test uses port 4350 unless --port names another`,
+`scripts/release-workflow.test.mjs`); the release workflow passes the app alone. Neither tool is a dependency of the repository:
 `cargo install tauri-driver --locked`, and `WebKitWebDriver` from the distribution
 (`webkitgtk-webdriver` on Ubuntu; without root, `apt-get download` and `dpkg-deb -x`, as
 `Xvfb` from `xvfb`). Passed 2026-11-10 on Ubuntu 26.04 (WebKitGTK 2.52.6), 11 checks (12
