@@ -805,7 +805,9 @@ export function themeLangEaSlotFont(
   const full = fonts.eaLang?.toLowerCase()
   if (!full) return undefined
   const lang = full.split('-')[0]
-  const script = EA_LANG_SCRIPT[full] ?? EA_LANG_SCRIPT[lang]
+  // a script subtag (zh-Hant-TW) decides before the bare language
+  const subtag = /-(hans|hant)(?:-|$)/.exec(full)?.[1]
+  const script = EA_LANG_SCRIPT[full] ?? EA_LANG_SCRIPT[`zh-${subtag}`] ?? EA_LANG_SCRIPT[lang]
   const table = eaRef === 'majorEastAsia' ? fonts.majorScripts : fonts.minorScripts
   const fromScript = script ? table?.[script] : undefined
   if (fromScript) return fromScript

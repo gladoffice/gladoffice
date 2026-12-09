@@ -286,8 +286,8 @@ embedFaces(uses, stored, setting): Promise<{ faces: EmbedFace[]; kept: { family:
     Yu Mincho for Japanese, Malgun Gothic for Korean), else DengXian, never the literal; and an
     ASCII or high ANSI slot that references an East Asian theme font (`minorEastAsia`) draws
     its characters in the same face. An empty complex-script slot is likewise the theme's
-    font for the script of `w:themeFontLang w:bidi`, else Times New Roman; `zh-Hant` picks
-    the `Hant` script font; theme names are read with their character references decoded. The value, from `declared`, the bits **every**
+    font for the script of `w:themeFontLang w:bidi`, else Times New Roman; a `Hant` or `Hans`
+    script subtag (`zh-Hant`, `zh-Hant-TW`) picks that script font. The value, from `declared`, the bits **every**
     embedded face of the family declares:
     1. a family the document draws East Asian text in (the characters of the runs whose East
        Asian slot, `w:eastAsia` through styles and theme, is the family) wants the charset of

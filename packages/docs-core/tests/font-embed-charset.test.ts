@@ -197,7 +197,8 @@ describe('the charset each family wants', () => {
             run('w:ascii="Greek" w:hAnsi="Greek" w:eastAsia="Greek"', 'αβ 中文', 'zh-CN') +
             run('w:ascii="Accents" w:hAnsi="Accents"', 'Łódź Việt – → 😀') +
             run('w:ascii="Adlam" w:hAnsi="Adlam"', '𞤀𞤣𞤤𞤢𞤥') +
-            run('w:ascii="Tifinagh" w:hAnsi="Tifinagh"', 'ⵜⴰⵎⴰⵣⵉⵖⵜ'),
+            run('w:ascii="Tifinagh" w:hAnsi="Tifinagh"', 'ⵜⴰⵎⴰⵣⵉⵖⵜ') +
+            run('w:ascii="Phonetic" w:hAnsi="Phonetic"', 'a\u{1DF00}b'),
         ),
       ),
     )
@@ -209,22 +210,28 @@ describe('the charset each family wants', () => {
       accents: '00',
       adlam: 'other',
       tifinagh: 'other',
+      phonetic: '00',
     })
   })
 
   it('theme fonts are read as the engine reads them, with both theme languages', () => {
-    const theme = `${DECL}<a:theme xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" name="T"><a:themeElements><a:fontScheme name="T"><a:majorFont><a:latin typeface="Head"/><a:ea typeface=""/><a:cs typeface=""/></a:majorFont><a:minorFont><a:latin typeface="Body"/><a:ea typeface=""/><a:cs typeface=""/><a:font script="Hans" typeface="Theme SC"/><a:font script="Hant" typeface="Theme &#x7E41;"/><a:font script="Arab" typeface="Arab Face"/></a:minorFont></a:fontScheme></a:themeElements></a:theme>`
-    const settings = `${DECL}<w:settings xmlns:w="${W}"><w:themeFontLang w:val="en-US" w:eastAsia="zh-Hant" w:bidi="ar-SA"/></w:settings>`
-    const uses = docxFontUses(
-      unzipSync(
-        docx(
-          run('w:eastAsiaTheme="minorEastAsia"', '中文') +
-            run('w:cstheme="minorBidi" w:ascii="Latin" w:hAnsi="Latin"', 'مرحبا'),
-          { theme, settings },
+    const theme = `${DECL}<a:theme xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" name="T"><a:themeElements><a:fontScheme name="T"><a:majorFont><a:latin typeface="Head"/><a:ea typeface=""/><a:cs typeface=""/></a:majorFont><a:minorFont><a:latin typeface="Body"/><a:ea typeface=""/><a:cs typeface=""/><a:font script="Hans" typeface="Theme SC"/><a:font script="Hant" typeface="Theme TC"/><a:font script="Arab" typeface="Arab Face"/></a:minorFont></a:fontScheme></a:themeElements></a:theme>`
+    for (const lang of ['zh-Hant', 'zh-Hant-TW']) {
+      const settings = `${DECL}<w:settings xmlns:w="${W}"><w:themeFontLang w:val="en-US" w:eastAsia="${lang}" w:bidi="ar-SA"/></w:settings>`
+      const uses = docxFontUses(
+        unzipSync(
+          docx(
+            run('w:eastAsiaTheme="minorEastAsia"', '中文') +
+              run('w:cstheme="minorBidi" w:ascii="Latin" w:hAnsi="Latin"', 'مرحبا'),
+            { theme, settings },
+          ),
         ),
-      ),
-    )
-    expect(uses.map((u) => u.family)).toEqual(['Theme 繁', 'Arab Face'])
+      )
+      expect(
+        uses.map((u) => u.family),
+        lang,
+      ).toEqual(['Theme TC', 'Arab Face'])
+    }
   })
 })
 

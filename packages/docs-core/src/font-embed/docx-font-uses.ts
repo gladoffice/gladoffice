@@ -194,7 +194,8 @@ const COMPLEX = [
 const LATIN = [
   0x0000, 0x036f, 0x1d00, 0x1eff, 0x2000, 0x2bff, 0x2c60, 0x2c7f, 0x2e00, 0x2e7f, 0xa720, 0xa7ff,
   0xab30, 0xab6f, 0xe000, 0xf8ff, 0xfb00, 0xfb06, 0xfe00, 0xfe0f, 0xfe20, 0xfe2f, 0xfff0, 0xffff,
-  0x1d400, 0x1d7ff, 0x1f000, 0x1faff, 0xe0000, 0xe01ef,
+  0x10780, 0x107bf, 0x1d400, 0x1d7ff, 0x1df00, 0x1dfff, 0x1f000, 0x1faff, 0xe0000, 0xe01ef, 0xf0000,
+  0x10ffff,
 ]
 
 type Slot = 'ascii' | 'hAnsi' | 'eastAsia' | 'cs'
@@ -388,16 +389,12 @@ export function docxFamilyCharsets(parts: DocxParts): Map<string, Charset | 'oth
 function themeFontsOf(themeXml: string, settings: string): ThemeFonts | null {
   const fonts = readThemeFonts(themeXml)
   if (!fonts) return null
-  // the engine's reader keeps character references (`&#x660E;`) as written
-  const decoded = JSON.parse(JSON.stringify(fonts), (_, value: unknown) =>
-    typeof value === 'string' ? decodeEntities(value) : value,
-  ) as ThemeFonts
   const lang = /<w:themeFontLang\b[^>]*>/.exec(settings)?.[0] ?? ''
   const eaLang = /\bw:eastAsia="([^"]+)"/.exec(lang)?.[1]
   const bidiLang = /\bw:bidi="([^"]+)"/.exec(lang)?.[1]
-  if (eaLang) decoded.eaLang = eaLang
-  if (bidiLang) decoded.bidiLang = bidiLang
-  return decoded
+  if (eaLang) fonts.eaLang = eaLang
+  if (bidiLang) fonts.bidiLang = bidiLang
+  return fonts
 }
 
 function scanPackage(parts: DocxParts): Uses {
