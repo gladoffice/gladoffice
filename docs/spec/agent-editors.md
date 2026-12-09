@@ -143,8 +143,14 @@ budget, MCP coverage below).
   (e-book highlights, notes and bookmarks), session or view state (PDF object lock, the
   Code syntax menu, Save with note, the history folder, rename), low value or composable
   from existing ops (Docs shapes and WordArt, Distribute Rows, Sheets Consolidate, the hex
-  dump on the command line), and the switched-off 3D and Living Photo commands. Every key
-  must name a command of its coverage map.
+  dump on the command line), and the switched-off 3D and Living Photo commands. Since the
+  owner decision of 2026-12-09 it also holds the parity recount's 14 UI-only commands (picture
+  editing in Docs and Sheets, Sheets chart Switch Row/Column, slicers, timelines, icons and
+  equations, the video poster frame, Image Reselect, Magnetic lasso, Liquify and Mesh warp,
+  Music's reference mix, Code's encoding and line endings, the video viewer's Save frame and
+  marks, Batch convert and hidden data in the in-app agent). Every key must name a command of
+  its coverage map. The list only grows by an owner decision: a new key's reason ends with a
+  dated one the guard lists (`OWNER_NOT_OFFERED`).
 - **Twins** (`same`): an in-app name mapped to the headless tool or op that does its job
   (`get_document_context` → `docs_read`), or `n/a: <why>` when the job has no meaning on a
   file (the user's selection, the editor's view, the app's web search). A twin that is an

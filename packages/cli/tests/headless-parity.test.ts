@@ -71,6 +71,12 @@ const OWNER_ADDED = [
   'image:recognizeText',
 ]
 
+/** owner decisions that added UI commands to notOffered; a new entry's reason names one */
+const OWNER_NOT_OFFERED = [
+  // the 14 allowlist candidates of the parity recount (../tmp/parity-recount/GAPS.md)
+  '(owner decision, 2026-12-09)',
+]
+
 const DOMAINS = ['docs', 'sheets', 'image', 'slides', 'pdf'] as const
 type Domain = (typeof DOMAINS)[number]
 const mcpTools = new Set(TOOLS.map((tool) => tool.name))
@@ -370,6 +376,14 @@ describe('headless parity', () => {
     // the two later lists: a base without one is the change that adds it
     for (const list of ['appGaps', 'notOffered'] as const)
       if (before![list])
-        expect(Object.keys(parity[list]).filter((key) => !(key in before![list]))).toEqual([])
+        expect(
+          Object.entries(parity[list])
+            .filter(([key]) => !(key in before![list]))
+            .filter(
+              ([, reason]) =>
+                list !== 'notOffered' || !OWNER_NOT_OFFERED.some((d) => reason.endsWith(d)),
+            )
+            .map(([key]) => key),
+        ).toEqual([])
   })
 })
