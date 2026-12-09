@@ -184,9 +184,15 @@ it("an Audio opened once online keeps Save's write guard, the label strip and th
   }
   const audio = bundle['assets/audio.js'] as OutputChunk
   audio.code = 'new URL("worker-E.js",import.meta.url)'
-  audio.dynamicImports = ['assets/write-guard-G.js', 'assets/LabelStrip-L.js']
+  audio.dynamicImports = [
+    'assets/write-guard-G.js',
+    'assets/LabelStrip-L.js',
+    'assets/ask-bitrate-B.js',
+  ]
   lazy('assets/write-guard-G.js', 'packages/platform/src/write-guard.ts')
   lazy('assets/LabelStrip-L.js', 'apps/audio/src/LabelStrip.svelte')
+  // the bitrate an MP3's Save As asks before the Worker encodes it
+  lazy('assets/ask-bitrate-B.js', 'apps/audio/src/ask-bitrate.ts')
   // the encode Worker's own lazy parts: a FLAC's tag writer, the MP3 encoder with the
   // WebAssembly its code names, the float WAV writer; the bundled AAC is the full offline
   // plan's (offline-plan.ts, aacCode)
@@ -225,6 +231,7 @@ it("an Audio opened once online keeps Save's write guard, the label strip and th
   for (const file of [
     'assets/write-guard-G.js',
     'assets/LabelStrip-L.js',
+    'assets/ask-bitrate-B.js',
     'assets/tags-T.js',
     'assets/mp3-M.js',
     'assets/rusty_mp3-W.wasm',

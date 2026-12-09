@@ -250,6 +250,10 @@ export const audioOnUse: AfterOpenRule[] = [
     module: /\/apps\/audio\/src\/LabelStrip\.svelte$/,
     why: 'the label strip of a project or a WAV with labels, so a first offline open shows them',
   },
+  {
+    module: /\/apps\/audio\/src\/ask-bitrate\.ts$/,
+    why: 'the bitrate dialog of Save As MP3 or Ogg Opus (audio.md, Formats), so a first offline Save As MP3 gets to its encoder',
+  },
 ]
 
 /** the encode Worker's own lazy parts (`workerPartsOnUse`; audio.md, Budgets) */

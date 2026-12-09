@@ -1092,7 +1092,8 @@ offline`), and the installed app's idle prefetch holds Audio among the editors i
 offline use, so a fresh install opens a sound file offline (shell.md, Installed app). More
 parts load on first use and are kept in Audio's offline copy and its on-use parts, never
 its opening: Save to a picked file's write guard (the platform's `write-guard`) and the label
-strip (`LabelStrip.svelte`) of a project or a WAV with labels (`onUseAfterOpen`), and the
+strip (`LabelStrip.svelte`) of a project or a WAV with labels and the bitrate dialog of Save
+As MP3 or Ogg Opus (`ask-bitrate`) (`onUseAfterOpen`), and the
 encode Worker's own lazy parts (`workerPartsOnUse`; shell.md, Idle preload of the main
 editors): the tag writer (`tags`) of every FLAC it encodes, the MP3 encoder with its
 WebAssembly, and the float WAV writer (`project-media`) of a float WAV's faithful save. So an
