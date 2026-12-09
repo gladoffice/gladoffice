@@ -35,7 +35,7 @@ export function decodeCsvBuffer(bytes: Uint8Array, preferred?: string): string {
 /// Excel's own hint line: a first line of exactly `sep=<char>` names the
 /// delimiter and is not data. Excel writes it for CSV exports in locales
 /// that use ";" and honours it on open.
-const SEP_DECLARATION = /^\uFEFF?sep=(.)\r?\n/i
+const SEP_DECLARATION = /^\uFEFF?sep=(.)(?:\r\n|\r|\n)/i
 
 export function splitSepDeclaration(text: string): { text: string; delimiter?: string } {
   const match = SEP_DECLARATION.exec(text)
@@ -281,7 +281,7 @@ export function buildSharedStringsXml(sharedStrings: ReadonlyMap<string, number>
 }
 
 export async function csvToXlsxBuffer(csvText: string, sheetName = 'Sheet1'): Promise<Buffer> {
-  const rows = parseCsv(csvText, resolveImportDelimiter(csvText))
+  const { rows } = parseCsvAuto(csvText)
   if (rows.length === 0) throw new Error('The CSV file has no data rows.')
   return xlsxBufferFromRows(rows, sheetName)
 }
@@ -297,7 +297,7 @@ export async function csvToXlsxBufferForOpen(
   sheetName = 'Sheet1',
   delimiter?: string,
 ): Promise<{ buffer: Buffer; empty: boolean }> {
-  const rows = parseCsv(csvText, delimiter ?? resolveImportDelimiter(csvText))
+  const rows = delimiter === undefined ? parseCsvAuto(csvText).rows : parseCsv(csvText, delimiter)
   return { buffer: await xlsxBufferFromRows(rows, sheetName), empty: rows.length === 0 }
 }
 
@@ -323,6 +323,22 @@ export function resolveImportDelimiter(csvText: string, decimalComma = false): s
  * delimiter), as the engine's `resolve`: what every CSV reader outside the engine calls.
  */
 export function csvDelimiter(csvText: string, decimalComma = false): CsvDelimiter {
+  return resolveDelimiter(csvText, decimalComma).delimiter
+}
+
+/** The rows under the delimiter rule: the prose guard's own parse when it made one. */
+export function parseCsvAuto(
+  csvText: string,
+  decimalComma = false,
+): { rows: string[][]; delimiter: CsvDelimiter } {
+  const { delimiter, rows } = resolveDelimiter(csvText, decimalComma)
+  return { rows: rows ?? parseCsv(csvText, delimiter.delimiter), delimiter }
+}
+
+function resolveDelimiter(
+  csvText: string,
+  decimalComma: boolean,
+): { delimiter: CsvDelimiter; rows?: string[][] } {
   const sniffed = sniff(csvText, decimalComma)
   const { delimiter } = sniffed
   if (
@@ -330,13 +346,14 @@ export function csvDelimiter(csvText: string, decimalComma = false): CsvDelimite
     delimiter === ',' ||
     splitSepDeclaration(csvText).delimiter !== undefined
   )
-    return sniffed
-  const sniffedRows = parseCsv(csvText, delimiter)
-  if (sniffedRows.length === 0 || sniffedRows[0]!.length !== 1) return sniffed
-  if (bodyRowsAgreeOnWidth(sniffedRows.slice(1))) return sniffed
-  if (parseCsv(csvText, ',').every((row) => row.length === 1))
-    return { delimiter: ',', ambiguous: false }
-  return sniffed
+    return { delimiter: sniffed }
+  const rows = parseCsv(csvText, delimiter)
+  if (rows.length === 0 || rows[0]!.length !== 1 || bodyRowsAgreeOnWidth(rows.slice(1)))
+    return { delimiter: sniffed, rows }
+  const commaRows = parseCsv(csvText, ',')
+  if (commaRows.every((row) => row.length === 1))
+    return { delimiter: { delimiter: ',', ambiguous: false }, rows: commaRows }
+  return { delimiter: sniffed, rows }
 }
 
 const TABLE_WIDTH_AGREEMENT = 0.6

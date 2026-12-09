@@ -233,7 +233,7 @@ describe('gladoffice create --type xlsx / sheet', () => {
       '--out',
       out,
       '--decimal',
-      ',',
+      'comma',
       '--header',
       '--json',
     ])
@@ -250,6 +250,20 @@ describe('gladoffice create --type xlsx / sheet', () => {
     const styles = await part(out, 'xl/styles.xml')
     expect(styles).toContain('yyyy-mm-dd')
     expect(styles).toContain('yyyy-mm-dd hh:mm')
+    // convert's names: the older "," is refused with them
+    const old = await run([
+      'create',
+      '--type',
+      'xlsx',
+      '--from',
+      csv,
+      '--out',
+      join(dir, 'old.xlsx'),
+      '--decimal',
+      ',',
+    ])
+    expect(old.code).toBe(1)
+    expect(old.stderr + old.stdout).toContain('auto, point, comma')
     expect(isoDateSerial('2024-02-30')).toBeUndefined()
     expect(isoDateSerial('2024-01-01T12:00:00')).toEqual({
       serial: 45292.5,

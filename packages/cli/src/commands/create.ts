@@ -43,9 +43,9 @@ export const createCommand: CommandDef = {
     },
     {
       name: 'decimal',
-      value: ', or .',
+      value: 'auto|point|comma',
       description:
-        'xlsx --from .csv: the decimal separator the file uses (default "."); with "," a "." is read as a thousands separator',
+        "xlsx --from .csv: the numbers' decimal separator, as convert reads it (default: auto, the region's)",
     },
     {
       name: 'design-md',

@@ -263,7 +263,11 @@ export async function createSheetsBridge(
         ...(opened.truncatedColumns ? { truncatedColumns: true } : {}),
         ...(csv.options.kind === 'json'
           ? {}
-          : { textDelimiter: opened.delimiter, delimiterAlternative: opened.alternative }),
+          : {
+              textDelimiter: opened.delimiter,
+              delimiterAlternative: opened.alternative,
+              ...(csv.options.decimal === undefined ? {} : { textDecimal: csv.options.decimal }),
+            }),
         // only Automatic offers comma decimals (spreadsheet.md, CSV decimal separator)
         ...(opened.commaDecimals && csv.options.decimal === undefined
           ? { commaDecimals: true as const }

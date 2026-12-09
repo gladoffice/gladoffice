@@ -118,7 +118,11 @@ export function assertPackageWithinLimits(path: string | Uint8Array, ext: string
     const dir = readZipDirectory(input, PACKAGE_LIMITS[family])
     if (dir) {
       for (const entry of dir.entries) if (entry.method !== 0) readPart(input, entry)
-    } else if ((!stat || stat.size >= 2) && readAt(input, 0, 2).toString('latin1') === 'PK') {
+    } else if (
+      (!stat || stat.size >= 4) &&
+      // a ZIP local header, not a text that starts with PK (a CSV's `PKG,Qty`)
+      readAt(input, 0, 4).equals(Buffer.from([0x50, 0x4b, 0x03, 0x04]))
+    ) {
       throw new CliError(
         EXIT.file,
         `${typeof path === 'string' ? path : 'package'} is cut off: its ZIP directory is missing`,

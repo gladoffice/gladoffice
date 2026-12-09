@@ -18,6 +18,12 @@
     "delimiter": "\t"
   },
   {
+    "name": "a sep= line ended by a lone CR",
+    "text": "sep=|\rA|B\r1|2\r",
+    "decimalComma": false,
+    "delimiter": "|"
+  },
+  {
     "name": "en-US integers split at the comma",
     "text": "1,2,3\n4,5,6\n",
     "decimalComma": false,

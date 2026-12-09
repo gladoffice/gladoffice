@@ -82,7 +82,7 @@ gladoffice slides check deck/outline.json | deck/pages/03.json [--page 2]   # ou
 gladoffice slides replace deck.pptx --slide 2 --spec deck/pages/03.json
 
 gladoffice create --type xlsx --from table.json --out book.xlsx   # 2-D array or {sheets:[{name,rows}]}; "=..." cells are formulas
-gladoffice create --type xlsx --from data.csv --out data.xlsx --header --decimal ,
+gladoffice create --type xlsx --from data.csv --out data.xlsx --header --decimal comma
 gladoffice sheet read book.xlsx [--sheet Data] [--range A1:D20] [--cols A,C:E] [--formats] --json
 gladoffice sheet read data.csv --json                       # a CSV or TSV opens as the app opens it: one sheet named after the file
 #   a formula without a cached value is evaluated by the local engine; a workbook with an array formula is not:

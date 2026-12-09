@@ -10,14 +10,15 @@
   let { reopen }: { reopen: boolean } = $props()
   const chrome = getChrome()
   const t = $derived(chrome.t)
-  // Reopen as… starts at the tab's delimiter; a `sep=|` file's is none of the four, and
-  // Automatic reads its sep= line again
+  // Reopen as… starts at the tab's delimiter and decimal; a `sep=|` file's delimiter is none
+  // of the four, and Automatic reads its sep= line again
   const initial = (): string => {
     const opened = reopen ? chrome.snapshot.csvDelimiter : null
     return opened !== null && [',', ';', '\t'].includes(opened) ? opened : ''
   }
   let delimiter = $state(initial())
-  let decimal = $state('')
+  const initialDecimal = (): string => (reopen ? chrome.snapshot.csvDecimal : null) ?? ''
+  let decimal = $state(initialDecimal())
   const title = $derived(t(reopen ? 'appCsvReopenAs' : 'appFromTextCsv'))
 </script>
 

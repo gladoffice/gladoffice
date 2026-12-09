@@ -1299,9 +1299,10 @@ XFD are left out with a `csv_truncated` warning (they were refused). The other w
 
 `gladoffice create --type xlsx --from data.csv` starts from the same workbook and then
 writes only what the command adds on top of a plain open, as cell edits: an ISO date or
-date-time becomes a date with a `yyyy-mm-dd` format, a cell starting with `=` a formula, and
-with `--decimal ,` comma decimals (`1.234,5` is 1234.5, and a dot number such as `3.5` stays
-text). The rows split as the open splits them (its delimiter rules, the prose guard
+date-time becomes a date with a `yyyy-mm-dd` format and a cell starting with `=` a formula.
+Numbers are the open's: `--decimal auto|point|comma` is `convert`'s choice, read by the engine
+(`comma`: `1.234,5` is 1234.5, and a dot number such as `3.5` stays text); the older `,` and `.`
+are refused with the new names. The rows split as the open splits them (its delimiter rules, the prose guard
 included: a single-column note whose lines hold semicolons stays one column, where `create`
 used to split it). The sheet is named after the file as before (`sheetNameFromStem`).
 
@@ -1309,7 +1310,7 @@ Acceptance (`packages/cli/tests/csv-open.test.ts`): `convert csv→xlsx writes t
 opens from the CSV`, `convert csv→xlsx writes an empty CSV as an empty sheet`, `create
 --from csv splits the rows as Sheets opens them and adds its dates and formulas`; the
 existing `types ISO dates, honours sep= and --decimal, and --header freezes and filters`
-keeps passing (`xlsx.test.ts`).
+(`xlsx.test.ts`, now with `--decimal comma`).
 
 ### Headless exports (owner, 2026-11-18, Alpha)
 
