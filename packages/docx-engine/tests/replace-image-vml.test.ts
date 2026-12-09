@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
-import { parseDocx, patchImageParagraphXml, saveDocx } from '../src/index'
+import { onPicture, parseDocx, patchImageParagraphXml, saveDocx } from '../src/index'
 import { buildDocx, type BuildDocxOptions } from './helpers/build-docx'
 
 const NS =
@@ -114,6 +114,46 @@ describe('a replaced picture leaves no old bytes in its VML', () => {
     expectNoOldBytes(r)
     expect(r.xml).not.toContain('imgProps')
     expect(r.zip.file('word/media/hdphoto1.wdp')).toBeNull()
+  })
+
+  it('a VML stamp beside a photo is the picture replaced and resized, the photo stays', async () => {
+    for (const order of ['photo first', 'stamp first']) {
+      const photo = `<w:r>${drawing('', '<a:blip r:embed="rId12"/>')}</w:r>`
+      const stamp = `<w:r>${vmlPict()}</w:r>`
+      const opened = await parseDocx(
+        await buildDocx({
+          bodyXml: `<w:p>${order === 'photo first' ? photo + stamp : stamp + photo}</w:p>`,
+          withImage: true,
+          docRootExtraAttrs: NS,
+          extraRels:
+            '<Relationship Id="rId12" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/photo.png"/>',
+          binaryParts: [
+            {
+              path: 'word/media/photo.png',
+              base64: NEW_PNG,
+              extension: 'png',
+              contentType: 'image/png',
+            },
+          ],
+        }),
+      )
+      const block = opened.blocks.find((b) => b.type === 'image')!
+      expect(block.imageRId, order).toBe('rId10')
+      const saved = await saveDocx(opened, [
+        {
+          kind: 'xml',
+          xml: onPicture(block.originalXml!, block.imageRId, (xml) =>
+            patchImageParagraphXml(xml, { widthPx: 80, heightPx: 80 }),
+          ),
+          replaceImage: { base64: NEW_PNG, mime: 'image/png', rId: block.imageRId },
+        },
+      ])
+      const xml = await (await JSZip.loadAsync(saved)).file('word/document.xml')!.async('string')
+      expect(xml, order).toContain('<a:blip r:embed="rId12"/>')
+      expect(xml, order).toContain('<wp:extent cx="762000" cy="508000"/>')
+      expect(xml, order).toContain('style="width:60pt;height:60pt"')
+      expect(xml, order).not.toMatch(/["']rId10["']/)
+    }
   })
 
   it('a resized VML-only picture reopens at its new size', async () => {

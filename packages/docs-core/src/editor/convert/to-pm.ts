@@ -458,6 +458,7 @@ function cellContentNodes(cell: TableCell): PmNode[] {
           attrs: {
             ...formatAttrs(paragraph, paragraph.runs),
             markHidden,
+            cellSource: pi,
             styleId,
             kind: list.kind,
             numId: list.numId,
@@ -467,7 +468,7 @@ function cellContentNodes(cell: TableCell): PmNode[] {
         }
       : {
           type: 'docParagraph',
-          attrs: { ...formatAttrs(paragraph, paragraph.runs), markHidden, styleId },
+          attrs: { ...formatAttrs(paragraph, paragraph.runs), markHidden, styleId, cellSource: pi },
           content: runsToInline(paragraph.runs),
         }
   })

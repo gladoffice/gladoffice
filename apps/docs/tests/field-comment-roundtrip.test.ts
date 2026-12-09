@@ -72,6 +72,31 @@ describe('fields survive typing', () => {
     expect(out.xml).toMatch(/fldCharType="begin".*=50\*40.*separate.*2000.*fldCharType="end"/)
   })
 
+  it('typing into a paragraph keeps a HYPERLINK field as a field', async () => {
+    const out = saved(
+      await editAndSave(
+        `<w:p>${run('See ')}${field('HYPERLINK "https://example.com/a" \\o "tip"', run('site'))}</w:p>`,
+        typeAt('See'),
+      ),
+    )
+    expect(out.xml).toContain('typed')
+    expect(out.xml).not.toContain('<w:hyperlink')
+    expect(out.xml).toMatch(
+      /fldCharType="begin".*HYPERLINK "https:\/\/example\.com\/a" \\o "tip".*separate.*site.*fldCharType="end"/,
+    )
+  })
+
+  it('typing into a paragraph keeps a reference-only comment without a range', async () => {
+    const out = saved(
+      await editAndSave(
+        withComments(`<w:p>${run('noted')}${cRef(1)}${run(' body')}</w:p>`),
+        typeAt('body'),
+      ),
+    )
+    expect(out.xml).toContain('typed')
+    expect(commentMarks(out.xml)).toEqual({ 1: 'r' })
+  })
+
   it('typing into a table cell keeps an IF field and the field nested in it', async () => {
     const out = saved(await editAndSave(table([`${run('Is ')}${ifField}`]), typeAt('Is')))
     expect(out.xml).toContain('typed')

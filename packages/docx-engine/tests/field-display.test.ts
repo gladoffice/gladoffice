@@ -661,7 +661,7 @@ describe('HYPERLINK field folding', () => {
     expect(linkRun?.rawRPr).toContain('<w:u w:val="single"/>')
   })
 
-  it('the folded link regenerates as a w:hyperlink with a fresh rel', async () => {
+  it('the folded link is written back as its HYPERLINK field', async () => {
     const doc = await parseDocx(
       await buildDocx({ bodyXml: LIST_HYPERLINK_PARAGRAPH, withNumbering: true }),
     )
@@ -673,8 +673,9 @@ describe('HYPERLINK field folding', () => {
         allocateHyperlinkRel: (href) => (href === 'http://creativets.org' ? 'rId77' : 'rId0'),
       },
     )
-    expect(xml).toContain('<w:hyperlink r:id="rId77" w:tooltip="tip">')
-    expect(xml).toContain('creativets.org')
+    expect(xml).not.toContain('<w:hyperlink')
+    expect(xml).toContain('> HYPERLINK "http://creativets.org" \\o "tip" </w:instrText>')
+    expect(xml).toMatch(/fldCharType="separate"[^]*creativets\.org[^]*fldCharType="end"/)
   })
 
   it('a HYPERLINK with a bookmark switch stays a protected field paragraph', async () => {

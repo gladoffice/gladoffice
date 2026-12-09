@@ -14,6 +14,7 @@ import {
   inlineRunsXml,
   lostMarkers,
   mergePPrFormat,
+  onPicture,
   patchTextboxContents,
   splitXmlChildren,
   type TextboxParaPatch,
@@ -386,8 +387,9 @@ export type SaveBlock = (
       kind: 'xml'
       xml: string
       docxIndex?: number
-      /** `svg` (base64): the picture's new Office 2016 svgBlip over the new bytes */
-      replaceImage?: { base64: string; mime: NewImage['mime']; svg?: string }
+      /** `svg` (base64): the picture's new Office 2016 svgBlip over the new bytes; `rId`: the
+       *  picture replaced (the block's imageRId), else the paragraph's first */
+      replaceImage?: { base64: string; mime: NewImage['mime']; svg?: string; rId?: string }
     }
   /** a new inline image; bytes become word/media/... + relationship */
   | { kind: 'image'; image: NewImage }
@@ -803,6 +805,24 @@ export async function saveDocx(
     allocateHyperlinkRel,
     allocateBookmarkId: nextBookmarkIdAllocator(documentXml),
   }
+  // a comment anchored by its reference alone (LibreOffice) is read onto the run before it;
+  // the rewrite gives every comment a range, so these lose theirs again
+  const ranged = new Set(
+    [...documentXml.matchAll(/<w:commentRange(?:Start|End)\b[^>]*?w:id="([^"]*)"/g)].map(
+      (m) => m[1],
+    ),
+  )
+  const referenceOnly = new Set(
+    [...documentXml.matchAll(/<w:commentReference\b[^>]*?w:id="([^"]*)"/g)]
+      .map((m) => m[1])
+      .filter((id) => !ranged.has(id)),
+  )
+  const unranged = (xml: string) =>
+    referenceOnly.size
+      ? xml.replace(/<w:commentRange(?:Start|End)\b[^>]*?w:id="([^"]*)"[^>]*\/>/g, (tag, id) =>
+          referenceOnly.has(id) ? '' : tag,
+        )
+      : xml
   // run wrappers of a rewritten whole-paragraph revision, clear of every w:id in the part
   let revisionIdSeq = 0
   for (const m of documentXml.matchAll(/\bw:id="(\d{1,9})"/g))
@@ -1601,12 +1621,10 @@ export async function saveDocx(
       xml = fb.xml
       fbDocxIndex = fb.docxIndex
       if (fb.replaceImage) {
-        const { svg, ...raster } = fb.replaceImage
-        xml = retargetImageBlip(
-          xml,
-          embedImageMedia(raster),
-          svg ? embedImageMedia({ base64: svg, mime: 'image/svg+xml' }) : undefined,
-        )
+        const { svg, rId, ...raster } = fb.replaceImage
+        const to = embedImageMedia(raster)
+        const svgTo = svg ? embedImageMedia({ base64: svg, mime: 'image/svg+xml' }) : undefined
+        xml = onPicture(xml, rId, (run) => retargetImageBlip(run, to, svgTo))
       }
     } else if (fb.kind === 'chart') {
       xml = await embedChart(fb.chart, fb.extentPx)
@@ -1652,6 +1670,7 @@ export async function saveDocx(
     const shell =
       fb.kind === 'generated' ? fb.block.sdtShell : fb.kind === 'table' ? fb.sdtShell : undefined
     if (shell) xml = shell.openXml + xml + shell.closeXml
+    if (fb.kind !== 'original') xml = unranged(xml)
     if (fbDocxIndex !== undefined && fb.kind !== 'original') {
       // a block patched from its original bytes still holds its comments
       const nested = (nestedOpaque.get(fbDocxIndex) ?? []).filter((c) => !xml.includes(c)).join('')

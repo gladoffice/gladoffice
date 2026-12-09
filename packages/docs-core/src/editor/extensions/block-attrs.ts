@@ -38,6 +38,9 @@ import { frameBoxCss } from './pictures'
  */
 export const anchorAttrs = {
   docxIndex: { default: null as number | null },
+  /** a table cell paragraph's index in its cell as opened; both halves of an Enter keep it, so
+   *  the save puts them back where the original was (inside its content control) */
+  cellSource: { default: null as number | null },
   styleId: { default: null as string | null },
   aiChanged: { default: false },
   /** user bookmark names starting in this paragraph */

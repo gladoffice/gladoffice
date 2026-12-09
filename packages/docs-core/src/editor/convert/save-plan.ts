@@ -6,6 +6,7 @@ import {
   applyImageWrap,
   applyImageZOrder,
   applyShapeZOrderAt,
+  onPicture,
   patchImageParagraphXml,
   patchMathTokens,
   patchTableCellTexts,
@@ -568,9 +569,13 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
             : null
         if ((imagePatch || imageReplace) && original.originalXml) {
           changedCount++
-          let xml = imagePatch
-            ? patchImageParagraphXml(original.originalXml, imagePatch)
-            : original.originalXml
+          let xml = original.originalXml
+          if (imagePatch) {
+            // the alignment is the paragraph's, the rest the opened picture's
+            const { align, ...picture } = imagePatch
+            xml = onPicture(xml, original.imageRId, (run) => patchImageParagraphXml(run, picture))
+            if (align !== undefined) xml = patchImageParagraphXml(xml, { align })
+          }
           if (imagePatch?.wrap !== undefined) {
             const posOffset =
               imagePatch.posOffsetX !== undefined && imagePatch.posOffsetY !== undefined
@@ -582,12 +587,15 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
                 : undefined
             // a wrap-only change must not reset an existing stacking rank: the
             // patch carries zOrder only when the rank itself changed
-            xml = applyImageWrap(
-              xml,
-              imagePatch.wrap,
-              posOffset,
-              marginAlign,
-              imagePatch.zOrder ?? original.imageZOrder,
+            const wrap = imagePatch.wrap
+            xml = onPicture(xml, original.imageRId, (run) =>
+              applyImageWrap(
+                run,
+                wrap,
+                posOffset,
+                marginAlign,
+                imagePatch.zOrder ?? original.imageZOrder,
+              ),
             )
           } else if (
             imagePatch?.zOrder !== undefined &&
@@ -596,7 +604,8 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
             // z-order changed without a wrap-mode change on a still-floating
             // image: re-encode ONLY relativeHeight — a full anchor rebuild
             // would reset the position basis (relativeFrom) and distances
-            xml = applyImageZOrder(xml, imagePatch.zOrder)
+            const zOrder = imagePatch.zOrder
+            xml = onPicture(xml, original.imageRId, (run) => applyImageZOrder(run, zOrder))
           } else if (
             imagePatch &&
             (imagePatch.posOffsetX !== undefined || imagePatch.posOffsetY !== undefined)
@@ -623,6 +632,7 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
                     base64: imageReplace.base64,
                     mime: imageReplace.mime as NewImage['mime'],
                     ...(imageReplace.svg ? { svg: imageReplace.svg } : {}),
+                    ...(original.imageRId ? { rId: original.imageRId } : {}),
                   },
                 }
               : {}),

@@ -127,6 +127,7 @@ export const LinkMark = Mark.create({
       rId: { default: null as string | null },
       tooltip: { default: null as string | null },
       plain: { default: false },
+      field: { default: false },
     }
   },
   parseHTML() {
@@ -504,6 +505,7 @@ export const InlineSdtMark = Mark.create({
       pr: { default: '' },
       endPr: { default: null },
       text: { default: '' },
+      parent: { default: null },
     }
   },
   renderHTML() {

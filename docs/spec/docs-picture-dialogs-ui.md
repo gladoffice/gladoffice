@@ -25,7 +25,9 @@ editor prevents mutation. Replacement preserves the display width, wrapping and
 original-image patch identity, updates height to the new aspect ratio, and clears
 the old OOXML crop/fill window. A picture's VML (the mc:Fallback beside its drawing, or a
 VML-only w:pict) is re-pointed at the new bytes and loses its VML crop too, so a saved
-crop leaves none of the cut-away pixels in the file. Each replacement is one undoable operation.
+crop leaves none of the cut-away pixels in the file. In a paragraph with several pictures,
+the replacement and the resize go to the run of the picture the editor opened (the block's
+`imageRId`), never to a neighbour. Each replacement is one undoable operation.
 
 Cancel, Escape, unmount and stale data invalidate pending loads, preview frames and
 deferred processing. Cancellation remains available during processing, and a
@@ -60,6 +62,7 @@ Acceptance tests:
 - `Docs crops a picture, undoes, redoes and reopens saved bytes`
 - `a cropped picture with a VML fallback keeps no uncropped bytes`
 - `a cropped VML-only picture saves its cropped bytes`
+- `a VML stamp beside a photo is the picture replaced and resized, the photo stays`
 - `Docs removes a picture background and reopens transparent pixels`
 - `Docs picture dialogs cancel without editing and fit a narrow viewport`
 - `Picture launchers remain usable after resetting, saving and cancelling Crop (shell focus)`

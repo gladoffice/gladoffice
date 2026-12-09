@@ -126,7 +126,8 @@ export interface Run {
   em?: 'dot' | 'comma' | 'circle' | 'underDot'
   /** hyperlink info; rId references an existing relationship in the original docx.
    *  plain: unstyled run of a bookmark link (Word shows it in the paragraph's ink) */
-  link?: { href: string; rId?: string; tooltip?: string; plain?: boolean }
+  /** `field`: read from a HYPERLINK field, and written back as one */
+  link?: { href: string; rId?: string; tooltip?: string; plain?: boolean; field?: boolean }
   /**
    * ids of comments whose range covers this run. Only set when the whole
    * commentRangeStart..End pair lives inside the same paragraph, so an edited
@@ -300,6 +301,8 @@ export interface InlineSdt {
   endPr?: string
   /** the text the control held when read; other text drops w:showingPlcHdr on save */
   text: string
+  /** the control this one sits in, when it sits in another inline control */
+  parent?: InlineSdt
 }
 
 /**
@@ -320,14 +323,11 @@ export interface SdtShell {
    */
   controlType: 'text' | 'date' | 'dropdown' | 'checkbox' | 'unknown'
   /**
-   * Original XML bytes from the opening <w:sdt> up to and including the
-   * <w:sdtContent> tag (i.e. everything BEFORE the paragraph content).
-   * This is emitted verbatim before the regenerated paragraph XML on save.
+   * Original XML bytes from the opening <w:sdt> up to the paragraph (a nested
+   * control's opening included), emitted verbatim before the regenerated paragraph.
    */
   openXml: string
-  /**
-   * Closing bytes "</w:sdtContent></w:sdt>" (emitted after the paragraph XML).
-   */
+  /** Original XML bytes after the paragraph to the end of the w:sdt. */
   closeXml: string
   /**
    * Set when one w:sdt was split into several blocks (multi-paragraph
@@ -1243,6 +1243,8 @@ export interface TableParagraph extends ParaFormat {
   styleId?: string
   /** list paragraph inside the cell (w:numPr) */
   list?: { kind: 'bullet' | 'ordered'; numId: string; ilvl: number }
+  /** the cell paragraph it was opened as (both halves of an Enter keep it); set by the editor */
+  source?: number
 }
 
 /** One cell border (a w:tcBorders child element) */
@@ -1591,6 +1593,9 @@ export interface Block {
   imageDataUrl?: string
   /** the picture's Office 2016 `asvg:svgBlip` as an SVG data URL (type === 'image'); imageDataUrl is its fallback */
   imageSvgDataUrl?: string
+  /** the relationship of the picture shown, when it need not be the paragraph's first (a VML
+   * stamp beside a photo): the save edits that picture's run (onPicture) */
+  imageRId?: string
   /** OLE embed ProgID (o:OLEObject), e.g. "Excel.Sheet.12"; drives the friendly type caption */
   oleProgId?: string
   /** display size from wp:extent in CSS px (type === 'image') */

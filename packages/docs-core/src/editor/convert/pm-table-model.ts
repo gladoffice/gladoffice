@@ -98,16 +98,30 @@ export function tableFormattingSignature(table: PmNode): string {
 }
 
 function rowFormatting(row: PmNode): unknown[] {
-  return (row.content ?? []).map((cell) =>
-    (cell.content ?? []).map((paragraph) => [
-      normalizedFormat(nodeFormat(paragraph)),
-      // list toggles must force regeneration (the text patch keeps old pPr)
-      paragraph.type === 'docListItem'
-        ? [paragraph.attrs?.kind, paragraph.attrs?.numId, paragraph.attrs?.ilvl]
-        : null,
-      inlineFormattingSignature(paragraph.content),
-    ]),
-  )
+  return (row.content ?? []).map((cell) => {
+    const out: unknown[][] = []
+    let source: unknown = null
+    for (const paragraph of cell.content ?? []) {
+      const entry = [
+        normalizedFormat(nodeFormat(paragraph)),
+        // list toggles must force regeneration (the text patch keeps old pPr)
+        paragraph.type === 'docListItem'
+          ? [paragraph.attrs?.kind, paragraph.attrs?.numId, paragraph.attrs?.ilvl]
+          : null,
+        inlineFormattingSignature(paragraph.content),
+      ]
+      // the second half of an Enter with its source's properties is written by the cell
+      // patch like its source, so it does not rewrite the table
+      const prev = out.at(-1)
+      const split =
+        source != null &&
+        paragraph.attrs?.cellSource === source &&
+        JSON.stringify(entry.slice(0, 2)) === JSON.stringify(prev?.slice(0, 2))
+      source = paragraph.attrs?.cellSource ?? null
+      if (!split) out.push(entry)
+    }
+    return out
+  })
 }
 
 /**
@@ -299,6 +313,9 @@ export function pmTableToModel(table: PmNode): TableModel {
                     ilvl: Number(paragraph.attrs.ilvl) || 0,
                   },
                 }
+              : {}),
+            ...(typeof paragraph.attrs?.cellSource === 'number'
+              ? { source: paragraph.attrs.cellSource }
               : {}),
             runs: inlineToRuns(paragraph.content ?? []),
           })),

@@ -503,17 +503,23 @@ describe.skipIf(!existsSync(corpusFile(FILES.mapped)))('data-bound controls in W
     }
   }, 120_000)
 
-  // A bold save rebuilds every paragraph, and the editor loses some controls doing so (dates and
-  // cover-page parts; TODO.md), so the pass is held to what the editor handed it. It drops a
-  // binding only where the editor changed a control's text: a crafted checkbox whose text is not
-  // its glyph, and the empty part of a control the editor splits around a tracked change.
+  // A bold save rebuilds every paragraph and must keep every content control (controls in table
+  // cells, nested in another control, docs-source-roundtrip.md). The pass drops a binding only
+  // where the editor changed a control's text: a crafted checkbox whose text is not its glyph, and
+  // the empty part of a control the editor splits around a tracked change.
   const EDITOR_CHANGED = [
     'text-bind-parity.docx (bold): 18 -> 17',
-    '34b-tracked.docx (bold): 11 -> 10',
+    '34b-tracked.docx (bold): 10 -> 9',
   ]
   const count = (xml: string) => xml.match(/<w:dataBinding\b/g)?.length ?? 0
+  const controlIds = (xml: string) =>
+    new Set(
+      [...xml.matchAll(/<w:sdtPr\b[^>]*>(?:(?!<\/w:sdtPr>)[^])*?<w:id w:val="(-?\d+)"/g)].map(
+        (m) => m[1],
+      ),
+    )
 
-  it('an unedited save, and one that bolds everything, of each corpus file with bindings writes no store and drops no binding', async () => {
+  it('an unedited save, and one that bolds everything, of each corpus file with bindings keeps every content control, writes no store and drops no binding', async () => {
     const names = readdirSync(CORPUS, { recursive: true, encoding: 'utf8' }).filter((name) =>
       name.endsWith('.docx'),
     )
@@ -540,20 +546,23 @@ describe.skipIf(!existsSync(corpusFile(FILES.mapped)))('data-bound controls in W
         const json = editor.getJSON() as PmNode
         editor.destroy()
         const plan = pmDocToSavePlan(json, parsed.blocks, parsed.extras.elements)
-        let handed = -1
         const written: string[] = []
         const saved = await saveDocx(parsed, plan.saveBlocks, {
-          // a save that keeps the main part as it is (unedited, for one) runs no pass
-          documentPass: async (xml, pkg) => {
-            handed = count(xml)
-            return writeDataBindings(xml, { ...pkg, write: (p) => !!written.push(p) })
-          },
+          documentPass: (xml, pkg) =>
+            writeDataBindings(xml, { ...pkg, write: (p) => !!written.push(p) }),
         })
-        const passed = count(strFromU8(unzipSync(saved)['word/document.xml']!))
-        const expected = handed >= 0 ? handed : count(parsed.internal.documentXml)
+        const after = strFromU8(unzipSync(saved)['word/document.xml']!)
+        const passed = count(after)
+        const expected = count(parsed.internal.documentXml)
         const line = `${name.split('/').pop()}${bold ? ' (bold)' : ''}: ${expected} -> ${passed}`
-        if ((passed !== expected && !EDITOR_CHANGED.includes(line)) || written.length > 0)
-          changed.push(`${line} ${written}`)
+        const kept = controlIds(after)
+        const lost = [...controlIds(parsed.internal.documentXml)].filter((id) => !kept.has(id))
+        if (
+          (passed !== expected && !EDITOR_CHANGED.includes(line)) ||
+          written.length > 0 ||
+          lost.length > 0
+        )
+          changed.push(`${line} ${written} lost ${lost.length}`)
       }
     }
     expect(bound).toBeGreaterThanOrEqual(87)

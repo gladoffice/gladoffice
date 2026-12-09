@@ -290,7 +290,7 @@ export function tableTextsPatchFromModel(
             p.runs.map((run) => run.text).join('') === origTexts[i] ? null : { runs: p.runs },
           )
         }
-        return rich.map((p): CellParaPatch => ({ runs: p.runs }))
+        return rich.map((p): CellParaPatch => ({ runs: p.runs, source: p.source }))
       }
       return cell.paras
     })
