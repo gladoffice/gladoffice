@@ -84,4 +84,25 @@ describe('whole-paragraph revision attributes on save', () => {
     expect(new Set(ids).size).toBe(ids.length)
     expect(Number(ids[1])).toBeGreaterThan(8)
   })
+
+  it('a rewritten deleted paragraph with comments keeps one deletion around its runs', () => {
+    const del = '<w:del w:id="8" w:author="A">'
+    const xml = paragraphRevisionXml(
+      '<w:p><w:r><w:t>one </w:t></w:r><w:commentRangeStart w:id="1"/><w:r><w:t>two</w:t></w:r>' +
+        '<w:commentRangeEnd w:id="1"/><w:r><w:commentReference w:id="1"/></w:r>' +
+        `<w:ins w:id="3" w:author="B">${del}<w:r><w:delText>three</w:delText></w:r></w:del></w:ins>` +
+        '<w:r><w:t> four</w:t></w:r></w:p>',
+      { kind: 'del', author: 'A', id: '7' },
+      (() => {
+        let n = 20
+        return () => String(n++)
+      })(),
+    )!
+    // the paragraph mark, the runs before the insertion with the comment markers between
+    // them, the deletion inside the insertion, the last run
+    expect(xml.match(/<w:del\b/g)).toHaveLength(4)
+    expect(xml).toMatch(
+      /<w:del [^>]*><w:r><w:delText>one <[^]*commentReference w:id="1"\/><\/w:r><\/w:del><w:ins/,
+    )
+  })
 })

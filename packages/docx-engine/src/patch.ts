@@ -1643,7 +1643,13 @@ export async function saveDocx(
       // rewrite lost keep their ids and places at its ends, so one that ends in another
       // paragraph stays paired; only a bookmark name new to it is written anew
       const el = fb.docxIndex !== undefined ? elements[fb.docxIndex] : undefined
-      const original = el ? documentXml.slice(el.start, el.end) : ''
+      const whole = el ? documentXml.slice(el.start, el.end) : ''
+      // a paragraph in a content control: its own markup, inside the control's shell
+      const shell = fb.docxIndex !== undefined ? sdtShellByIndex.get(fb.docxIndex) : undefined
+      const original =
+        shell && whole.startsWith(shell.openXml) && whole.endsWith(shell.closeXml)
+          ? whole.slice(shell.openXml.length, whole.length - shell.closeXml.length)
+          : whole
       const isPara = /^<w:p[\s>]/.test(original)
       const names = new Set([...(fb.block.bookmarks ?? []), ...(fb.block.hiddenBookmarks ?? [])])
       const marks = isPara

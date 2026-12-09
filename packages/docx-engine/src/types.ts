@@ -1252,6 +1252,8 @@ export interface TableParagraph extends ParaFormat {
   list?: { kind: 'bullet' | 'ordered'; numId: string; ilvl: number }
   /** the cell paragraph it was opened as (both halves of an Enter keep it); set by the editor */
   source?: number
+  /** made by Enter at the very start of its source: written before it; set by the editor */
+  before?: true
   /** as Block.paraMarkIns */
   paraMarkIns?: true
 }

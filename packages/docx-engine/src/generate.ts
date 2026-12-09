@@ -745,10 +745,19 @@ export function lostMarkers(
   written: ReadonlySet<string>,
   carried: ReadonlySet<string>,
 ) {
-  if (!/<w:comment|<w:fldChar|<w:instrText/.test(original)) return { starts: '', ends: '' }
+  if (!/<w:comment|<w:fldChar|<w:instrText|<w:sdt[\s>]/.test(original))
+    return { starts: '', ends: '' }
   const own = original.replace(TEXTBOX_RE, '')
   let starts = ''
-  let ends = ''
+  // a control with no content holds no run to carry it: it goes to the end of the paragraph
+  // (one nested in another control is left to it)
+  const depth = (at: number) =>
+    (own.slice(0, at).match(/<w:sdt[\s>]/g)?.length ?? 0) -
+    (own.slice(0, at).match(/<\/w:sdt>/g)?.length ?? 0)
+  let ends = [...own.matchAll(/<w:sdt\b[^>]*>(?:(?!<w:sdt[\s>])[\s\S])*?<\/w:sdt>/g)]
+    .filter((m) => depth(m.index) === 0 && !/<w:sdtContent>(?!\s*<\/w:sdtContent>)/.test(m[0]))
+    .map((m) => m[0])
+    .join('')
   for (const m of own.matchAll(COMMENT_MARKER_RE)) {
     const id = idOf(m[0])
     if (carried.has(id) || written.has(`${m[1] ?? m[2]}:${id}`)) continue
@@ -935,18 +944,14 @@ function patchCellXml(tcXml: string, paras: readonly CellParaPatch[]): string | 
       at = from + open
     }
   }
-  // the part of an Enter that keeps the original's place: the first whose text the original
-  // starts with (after Enter at the very start, or typing on the new line, the second)
-  const textOf = (w: number) => {
-    const entry = paras[w]
-    return entry && typeof entry === 'object' ? entry.runs.map((r) => r.text).join('') : ''
-  }
-  const keeper = (group: number[], original: string) => {
-    const was = [...original.matchAll(/<w:t\b[^>]*>([^<]*)<\/w:t>/g)]
-      .map((m) => decodeEntities(m[1]!))
-      .join('')
-    const at = group.findIndex((w) => textOf(w) !== '' && was.startsWith(textOf(w)))
-    return at < 0 ? 0 : at
+  // the part of an Enter that keeps the original's place: the first not made by Enter at the
+  // very start of it
+  const keeper = (group: number[]) => {
+    const at = group.findIndex((w) => {
+      const entry = paras[w]
+      return !(entry && typeof entry === 'object' && entry.before)
+    })
+    return at < 0 ? group.length - 1 : at
   }
   // each original's first paragraph goes back where it was, so what wraps it (a content
   // control) and the markers between paragraphs stay as read
@@ -960,7 +965,7 @@ function patchCellXml(tcXml: string, paras: readonly CellParaPatch[]): string | 
         cursor = seg.end
         return
       }
-      const lead = group.length > 1 ? keeper(group, originals[i]!) : 0
+      const lead = keeper(group)
       const mine = originals.flatMap((_, o) => (owner[o] === group[0] ? [marks[o]!] : []))
       const before = lead ? startAt(seg, cursor) : seg.start
       const at = group.length > lead + 1 ? splitAt(seg) : seg.end
@@ -1015,7 +1020,7 @@ function cellRunContentXml(text: string): string {
 }
 
 /** one cell paragraph: control-char text (legacy first-run-rPr rebuild), rich runs, or null = keep the original paragraph bytes */
-export type CellParaPatch = string | { runs: Run[]; source?: number } | null
+export type CellParaPatch = string | { runs: Run[]; source?: number; before?: true } | null
 
 /** per-cell patch: paragraph patches, or nested-table cell texts by nested index */
 export type CellTextsPatch =
@@ -3121,32 +3126,62 @@ function runsXml(input: Run[], allocate: ((href: string) => string) | null): str
     ` w:author="${escapeXmlAttr(info.author)}"` +
     (info.date ? ` w:date="${escapeXmlAttr(info.date)}"` : '')
 
-  let g = 0
-  while (g < runs.length) {
-    const key = revKey(runs[g])
-    let end = g
-    while (end < runs.length && revKey(runs[end]) === key) end++
-    for (const range of moveRanges.values()) {
-      if (range.first === g && range.start) parts.push(range.start)
-    }
-    if (key === '') {
-      emitRange(g, end)
-    } else {
-      // a tracked move saves as w:moveTo / w:moveFrom inside its range markers
-      const { ins, del } = runs[g]
-      const insTag = ins?.move ? 'w:moveTo' : 'w:ins'
-      const delTag = del?.move ? 'w:moveFrom' : 'w:del'
-      if (ins) parts.push(`<${insTag}${revAttrs(ins)}>`)
-      if (del) parts.push(`<${delTag}${revAttrs(del)}>`)
-      emitRange(g, end)
-      if (del) parts.push(`</${delTag}>`)
-      if (ins) parts.push(`</${insTag}>`)
-    }
-    for (const range of [...moveRanges.values()].reverse()) {
-      if (range.last === end - 1 && range.end) parts.push(range.end)
-    }
-    g = end
+  // a revision written in two parts (on both sides of a control's edge) needs two ids
+  const revIds = new Set<string>()
+  const revOpen = (tag: string, info: { author: string; date?: string; id?: string }) => {
+    const id = info.id !== undefined && revIds.has(info.id) ? undefined : info.id
+    if (id !== undefined) revIds.add(id)
+    return `<${tag}${revAttrs({ ...info, id })}>`
   }
+  // `depth` controls of the runs are open around [from, to)
+  const emitRevisions = (from: number, to: number, depth: number) => {
+    let g = from
+    while (g < to) {
+      const key = revKey(runs[g])
+      let end = g
+      while (end < to && revKey(runs[end]) === key) end++
+      for (const range of moveRanges.values()) {
+        if (range.first === g && range.start) parts.push(range.start)
+      }
+      if (key === '') {
+        emitRange(g, end, depth)
+      } else {
+        // a tracked move saves as w:moveTo / w:moveFrom inside its range markers
+        const { ins, del } = runs[g]
+        const insTag = ins?.move ? 'w:moveTo' : 'w:ins'
+        const delTag = del?.move ? 'w:moveFrom' : 'w:del'
+        if (ins) parts.push(revOpen(insTag, ins))
+        if (del) parts.push(revOpen(delTag, del))
+        emitRange(g, end, depth)
+        if (del) parts.push(`</${delTag}>`)
+        if (ins) parts.push(`</${insTag}>`)
+      }
+      for (const range of [...moveRanges.values()].reverse()) {
+        if (range.last === end - 1 && range.end) parts.push(range.end)
+      }
+      g = end
+    }
+  }
+  // a control only part of whose text is a tracked change goes around the change, as Word
+  // writes it; one wholly inside a change stays inside it
+  const emitControls = (from: number, to: number, depth: number) => {
+    let i = from
+    let rest = from
+    while (i < to) {
+      const start = i
+      const sdt = sdtChain(runs[i])[depth]
+      const same = (r: Run) => sdtChain(r)[depth]?.key === sdt?.key
+      while (i < to && (sdt ? same(runs[i]) : !sdtChain(runs[i])[depth])) i++
+      if (!sdt || runs.slice(start, i).every((r) => revKey(r) === revKey(runs[start]))) continue
+      emitRevisions(rest, start, depth)
+      parts.push(sdtOpen(sdt))
+      emitControls(start, i, depth + 1)
+      parts.push('</w:sdtContent></w:sdt>')
+      rest = i
+    }
+    emitRevisions(rest, to, depth)
+  }
+  emitControls(0, runs.length, 0)
   return parts.join('')
 }
 

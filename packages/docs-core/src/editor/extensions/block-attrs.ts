@@ -41,6 +41,8 @@ export const anchorAttrs = {
   /** a table cell paragraph's index in its cell as opened; both halves of an Enter keep it, so
    *  the save puts them back where the original was (inside its content control) */
   cellSource: { default: null as number | null },
+  /** made by Enter at the very start of the cell paragraph of that cellSource: it goes before it */
+  cellBefore: { default: false },
   styleId: { default: null as string | null },
   aiChanged: { default: false },
   /** user bookmark names starting in this paragraph */

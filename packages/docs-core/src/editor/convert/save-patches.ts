@@ -5,6 +5,7 @@ import {
   type CellParaPatch,
   type CellTextsPatch,
   type ShapeStylePatch,
+  type TableParagraph,
   type TextboxSizePatch,
   type Block,
   type ChartDisplay,
@@ -233,6 +234,11 @@ export function tableTextsPatchFromModel(
   // a join and an Enter in one cell keep its paragraph count, not each one's place
   const moved = (rich: { source?: number }[]) =>
     rich.some((p, i) => p.source !== undefined && p.source !== i)
+  const placed = ({ runs, source, before }: TableParagraph): CellParaPatch => ({
+    runs,
+    source,
+    before,
+  })
   let changed = false
   let regenerate = false
   const texts = current.rows.map((row, r) => {
@@ -273,7 +279,7 @@ export function tableTextsPatchFromModel(
           // paragraphs added, removed or joined: each goes back with its source's controls
           if (rich?.every((p) => typeof p.source === 'number')) {
             changed = true
-            return rich.map((p): CellParaPatch => ({ runs: p.runs, source: p.source }))
+            return rich.map(placed)
           }
           regenerate = true
           return null
@@ -298,7 +304,7 @@ export function tableTextsPatchFromModel(
             p.runs.map((run) => run.text).join('') === origTexts[i] ? null : { runs: p.runs },
           )
         }
-        return rich.map((p): CellParaPatch => ({ runs: p.runs, source: p.source }))
+        return rich.map(placed)
       }
       return cell.paras
     })

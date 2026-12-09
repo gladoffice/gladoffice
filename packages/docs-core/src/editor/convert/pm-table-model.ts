@@ -347,6 +347,7 @@ export function pmTableToModel(table: PmNode): TableModel {
             ...(typeof paragraph.attrs?.cellSource === 'number'
               ? { source: paragraph.attrs.cellSource }
               : {}),
+            ...(paragraph.attrs?.cellBefore ? { before: true as const } : {}),
             runs: inlineToRuns(paragraph.content ?? []),
           })),
           ...(nestedModels.length > 0

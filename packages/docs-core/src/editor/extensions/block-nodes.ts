@@ -2,7 +2,8 @@
 // Modified by GladOffice.
 import { Editor, Node, type ChainedCommands, type RawCommands } from '@tiptap/core'
 import type { Node as PmNode } from '@tiptap/pm/model'
-import type { EditorState } from '@tiptap/pm/state'
+import { Plugin, type EditorState, type Transaction } from '@tiptap/pm/state'
+import { ReplaceStep } from '@tiptap/pm/transform'
 import type { DocDefaults, NumberingDef, StyleInfo } from '@gladoffice/docx-engine'
 import { anchorAttrs, clipboardParaAttrs, paraContentSpec, blockAttrs } from './block-attrs'
 
@@ -19,6 +20,9 @@ export const DocParagraph = Node.create({
   },
   renderHTML({ node }) {
     return ['p', blockAttrs(node), paraContentSpec(node)]
+  },
+  addProseMirrorPlugins() {
+    return [new Plugin({ appendTransaction: markCellBefore })]
   },
   addKeyboardShortcuts() {
     return {
@@ -45,6 +49,39 @@ export const DocParagraph = Node.create({
     }
   },
 })
+
+/**
+ * Enter at the very start of a cell paragraph: both parts keep its cellSource, so the empty
+ * part before it is marked, and the save keeps the control around the text after it
+ * (docs/spec/docs-source-roundtrip.md)
+ */
+function markCellBefore(trs: readonly Transaction[], _old: EditorState, state: EditorState) {
+  const at: number[] = []
+  trs.forEach((t, n) =>
+    t.steps.forEach((step, i) => {
+      // a split: an empty closing part and an empty opening part, inserted at one point
+      if (!(step instanceof ReplaceStep) || step.from !== step.to) return
+      const { content, openStart, openEnd } = step.slice
+      if (openStart !== 1 || openEnd !== 1 || content.childCount !== 2 || content.size !== 4) return
+      const $at = t.docs[i]!.resolve(step.from)
+      const para = $at.parent
+      if ($at.parentOffset || !para.content.size || typeof para.attrs.cellSource !== 'number')
+        return
+      let pos = t.mapping.slice(i).map(step.from, -1)
+      for (const later of trs.slice(n + 1)) pos = later.mapping.map(pos, -1)
+      at.push(pos)
+    }),
+  )
+  if (!at.length) return null
+  const tr = state.tr
+  for (const pos of at) {
+    const $pos = state.doc.resolve(pos)
+    const node = $pos.parent
+    if (node.isTextblock && typeof node.attrs.cellSource === 'number' && !node.attrs.cellBefore)
+      tr.setNodeAttribute($pos.before(), 'cellBefore', true)
+  }
+  return tr.docChanged ? tr : null
+}
 
 function styleIndentLeftTw(styleId: string | null, editor: Editor): number | null {
   if (!styleId) return null

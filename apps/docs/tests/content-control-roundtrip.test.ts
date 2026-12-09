@@ -118,6 +118,38 @@ describe('content controls through edits', () => {
     expect(inside(xml, 3)).toEqual(['', 'entry'])
   })
 
+  it('text typed on the line Enter made before a controlled cell paragraph stays before the control', async () => {
+    const { xml } = saved(
+      await editAndSave(table([control(1, p('start'))]), (editor) => {
+        editor.commands.setTextSelection(after(editor, 'start', 0))
+        editor.commands.splitBlock()
+        // the start of the control's own text
+        editor.commands.insertContentAt(after(editor, 'start', 0) - 2, 'st')
+      }),
+    )
+    expect(inside(xml, 1)).toEqual(['start'])
+    expect(xml).toMatch(/>st<\/w:t><\/w:r><\/w:p><w:sdt><w:sdtPr><w:id w:val="1"\/>/)
+  })
+
+  it('typing in a table of contents heading keeps its bookmark', async () => {
+    const { xml } = saved(
+      await editAndSave(
+        control(
+          1,
+          // Word puts the heading's bookmark start before the paragraph, in the control
+          '<w:bookmarkStart w:id="5" w:name="_Toc1" w:displacedByCustomXml="prev"/>' +
+            `<w:p>${run('Contents')}<w:bookmarkEnd w:id="5"/></w:p>`,
+          '<w:docPartObj><w:docPartGallery w:val="Table of Contents"/></w:docPartObj>',
+        ) + p('Body'),
+        (editor) => {
+          editor.commands.insertContentAt(after(editor, 'Contents', 0), 'My ')
+        },
+      ),
+    )
+    expect(xml).toContain('My ')
+    expect(xml).toMatch(/<w:bookmarkStart w:id="5"[^]*Contents[^]*<w:bookmarkEnd w:id="5"\/>/)
+  })
+
   it('a nested block control and a nested inline control in a controlled cell survive a save', async () => {
     const { xml } = saved(
       await editAndSave(

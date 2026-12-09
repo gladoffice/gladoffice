@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // Content controls around edited runs and paragraphs (docs/spec/docs-source-roundtrip.md).
+import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
-import { parseDocx, patchTableCellTexts, type InlineSdt } from '../src/index'
+import { parseDocx, patchTableCellTexts, saveDocx, type InlineSdt } from '../src/index'
 import { inlineRunsXml } from '../src/generate'
 import { buildDocx } from './helpers/build-docx'
 
 describe('inline content controls', () => {
-  it('a content control split by a tracked change writes its id once', () => {
+  it('a content control partly deleted as a tracked change is written once around it', () => {
     const sdt: InlineSdt = {
       key: 0,
       pr: '<w:sdtPr><w:id w:val="7"/><w:showingPlcHdr/></w:sdtPr>',
@@ -14,14 +15,56 @@ describe('inline content controls', () => {
     }
     const xml = inlineRunsXml([
       { text: 'Na', sdt },
-      { text: 'X', sdt, ins: { author: 'A', id: '1' } },
+      { text: 'X', sdt, del: { author: 'A', id: '1' } },
       { text: 'me', sdt },
+      { text: ' after' },
     ])
-    expect(xml.match(/<w:sdt>/g)).toHaveLength(3)
-    expect(xml.match(/<w:id w:val="7"\/>/g)).toHaveLength(1)
+    expect(xml.match(/<w:sdt>/g)).toHaveLength(1)
     // the user typed into it: no longer the placeholder
     expect(xml).not.toContain('showingPlcHdr')
-    expect(xml).toMatch(/<w:ins [^>]*><w:sdt>/)
+    expect(xml).toMatch(
+      /<w:sdtContent><w:r>.*Na<.*<w:del [^>]*><w:r>.*<w:delText[^>]*>X<.*<\/w:del>.*me<.*<\/w:sdt><w:r>.* after</,
+    )
+    // a control wholly inside a tracked change stays inside it, as one change
+    const ins = { author: 'A', id: '2' }
+    const inside = inlineRunsXml([
+      { text: 'A', ins },
+      { text: 'B', sdt, ins },
+      { text: 'C', ins },
+    ])
+    expect(inside.match(/<w:ins /g)).toHaveLength(1)
+    expect(inside).toMatch(/^<w:ins [^>]*>.*<w:sdt>.*<\/w:sdt>.*C<.*<\/w:ins>$/)
+  })
+
+  it('an inline content control with no content is kept', async () => {
+    for (const empty of ['', '<w:sdtContent/>', '<w:sdtContent> </w:sdtContent>']) {
+      const doc = await parseDocx(
+        await buildDocx({
+          bodyXml: `<w:p><w:r><w:t>text</w:t></w:r><w:sdt><w:sdtPr><w:id w:val="9"/></w:sdtPr>${empty}</w:sdt></w:p>`,
+        }),
+      )
+      const saved = await saveDocx(doc, [
+        {
+          kind: 'generated',
+          docxIndex: doc.blocks[0]!.docxIndex!,
+          block: { type: 'paragraph', runs: [{ text: 'typed text' }] },
+        },
+      ])
+      const xml = await (await JSZip.loadAsync(saved)).file('word/document.xml')!.async('string')
+      expect(xml, empty).toContain('typed text')
+      expect(xml, empty).toMatch(/typed text<\/w:t><\/w:r><w:sdt><w:sdtPr><w:id w:val="9"\/>/)
+    }
+    // one inside another control is not moved out of it
+    const nested = await parseDocx(
+      await buildDocx({
+        bodyXml: `<w:p>${control(1, `${run('a')}<w:sdt><w:sdtPr><w:id w:val="2"/></w:sdtPr></w:sdt>`)}</w:p>`,
+      }),
+    )
+    const saved = await saveDocx(nested, [
+      { kind: 'generated', docxIndex: 0, block: { type: 'paragraph', runs: [{ text: 'b' }] } },
+    ])
+    const xml = await (await JSZip.loadAsync(saved)).file('word/document.xml')!.async('string')
+    expect(xml).not.toMatch(/<\/w:sdt><w:sdt><w:sdtPr><w:id w:val="2"\/>|b<\/w:t><\/w:r><w:sdt>/)
   })
 
   const control = (id: number, content: string) =>
