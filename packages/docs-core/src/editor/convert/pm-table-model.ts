@@ -101,9 +101,15 @@ function rowFormatting(row: PmNode): unknown[] {
   return (row.content ?? []).map((cell) =>
     (cell.content ?? []).map((paragraph) => [
       normalizedFormat(nodeFormat(paragraph)),
-      // list toggles must force regeneration (the text patch keeps old pPr)
+      // list toggles and an accepted inserted mark must force regeneration (the text patch
+      // keeps old pPr)
       paragraph.type === 'docListItem'
-        ? [paragraph.attrs?.kind, paragraph.attrs?.numId, paragraph.attrs?.ilvl]
+        ? [
+            paragraph.attrs?.kind,
+            paragraph.attrs?.numId,
+            paragraph.attrs?.ilvl,
+            paragraph.attrs?.paraMarkIns ?? null,
+          ]
         : null,
       inlineFormattingSignature(paragraph.content),
     ]),

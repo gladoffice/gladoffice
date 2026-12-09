@@ -118,6 +118,8 @@ export function signatureOfBlock(block: Block): string {
     // include pPrChangeInfo in signature: present = has pPrChange, absent = clean
     pPrChange: block.pPrChangeInfo ? JSON.stringify(block.pPrChangeInfo) : null,
     blockRevision: block.blockRevision ?? null,
+    // only list items carry it into the editor (to-pm.ts): it moves their numbers
+    paraMarkIns: (block.type === 'listItem' && block.paraMarkIns) || null,
   })
 }
 
@@ -136,5 +138,6 @@ export function signatureOfGenerated(block: GeneratedBlock): string {
     // include pPrChange in signature: null (accepted/rejected) != non-null (has pPrChange)
     pPrChange: block.pPrChange ?? null,
     blockRevision: block.blockRevision ?? null,
+    paraMarkIns: block.paraMarkIns ?? null,
   })
 }

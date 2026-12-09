@@ -30,7 +30,7 @@
   "packages/artboard/src/utils/drawnReal.ts": 1604,
   "packages/artboard/src/utils/scheme.ts": 1090,
   "packages/docs-core/src/ai/table-ops.ts": 1079,
-  "packages/docs-core/src/editor/revisions.ts": 1112,
+  "packages/docs-core/src/editor/revisions.ts": 1108,
   "packages/music-core/src/arrange.ts": 1076,
   "packages/music-core/tools/lilypond/events-to-musicxml.ts": 1575,
   "packages/scene3d-core/src/doc/doc.ts": 1103,

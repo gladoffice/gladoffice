@@ -21,7 +21,7 @@ import { closeHistory } from '@tiptap/pm/history'
 import { isDocDirty } from './doc-dirty'
 import { waitForFullContent } from '@gladoffice/docs-core/phased-content'
 import { cachedByDoc } from './doc-cache'
-import { collectRevisions } from '@gladoffice/docs-core/editor/revisions'
+import { revisionCount } from '@gladoffice/docs-core/editor/revisions'
 import { platform, type OfficeFile } from '@gladoffice/platform'
 import type { ParsedDocFull } from '@gladoffice/docx-engine'
 import type { JSONContent } from '@tiptap/core'
@@ -40,7 +40,7 @@ interface DocumentLifecycleLate {
 
 const WORD_COUNT_THROTTLE_MS = 400
 const wordCountOfDoc = cachedByDoc((d) => countWords(documentTextForWordCount(d)))
-const revisionCountOfDoc = cachedByDoc((d) => collectRevisions(d).length)
+const revisionCountOfDoc = cachedByDoc(revisionCount)
 
 /**
  * Word and revision counts, statistics and proofreading, the saved baseline, save receipts,

@@ -3,14 +3,15 @@
 // change were rejected, list numbers and text boxes included (corpus tdf149711, Comment042).
 import { afterEach, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
-import { parseDocx } from '@gladoffice/docx-engine'
+import { parseDocx, saveDocx } from '@gladoffice/docx-engine'
 import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
-import { blocksToPmDoc } from '@gladoffice/docs-core/editor/convert'
+import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '@gladoffice/docs-core/editor/convert'
 import { editorExtensions, setRevisionDisplay } from '@gladoffice/docs-core/editor/extensions'
 import {
   acceptAllRevisions,
   applyRevisions,
   collectRevisions,
+  revisionCount,
 } from '@gladoffice/docs-core/editor/revisions'
 const NUMBERING =
   '<w:numbering xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">' +
@@ -123,6 +124,40 @@ it('an accepted moved-here or inserted list item is numbered in Original view', 
     ['New', '2.'],
     ['Item 2', '3.'],
   ])
+})
+
+it('an accepted paragraph-mark insertion is saved, and the reopened item is numbered in Original', async () => {
+  const cell = (inner: string) =>
+    '<w:tbl><w:tblPr><w:tblW w:w="4000" w:type="dxa"/></w:tblPr><w:tblGrid><w:gridCol w:w="4000"/></w:tblGrid>' +
+    `<w:tr><w:tc><w:tcPr><w:tcW w:w="4000" w:type="dxa"/></w:tcPr>${inner}</w:tc></w:tr></w:tbl>`
+  for (const [label, body] of [
+    ['inserted item', item('One') + item('New', 'w:ins', 'w:ins') + item('Two')],
+    // the mark is the document's only change: Accept All must still reach it
+    ['mark only', item('One') + item('New', 'w:ins') + item('Two')],
+    ['in a cell', cell(item('One') + item('New', 'w:ins') + item('Two'))],
+  ] as const) {
+    const parsed = await parseDocx(await buildDocx({ bodyXml: body, numberingXml: NUMBERING }))
+    const editor = await open(body)
+    expect(revisionCount(editor.state.doc), label).toBeGreaterThan(0)
+    acceptAllRevisions(editor)
+    expect(revisionCount(editor.state.doc), label).toBe(0)
+    const plan = pmDocToSavePlan(editor.getJSON() as PmNode, parsed.blocks)
+    const reopened = await parseDocx(await saveDocx(parsed, plan.saveBlocks))
+    expect(reopened.internal.documentXml, label).not.toMatch(/<w:pPr>(?:(?!<\/w:pPr>).)*<w:ins /)
+    const again = new Editor({
+      element: document.body.appendChild(document.createElement('div')),
+      extensions: editorExtensions,
+    })
+    editors.push(again)
+    again.storage.listNumbering.defs = reopened.numbering
+    again.commands.setContent(blocksToPmDoc(reopened.blocks) as never)
+    setRevisionDisplay('original')
+    expect(
+      markers(again).map(([, marker]) => marker),
+      label,
+    ).toEqual(['1.', '2.', '3.'])
+    setRevisionDisplay('all')
+  }
 })
 
 it('a list item in a table cell whose mark is inserted has no number in Original view', async () => {

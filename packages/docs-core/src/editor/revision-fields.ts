@@ -77,6 +77,20 @@ export function paragraphPropertiesChanged(before: PmNode, after: PmNode): boole
   )
 }
 
+/** strip a tracked-change marker element from raw trPr/tcPr bytes; empty container → null */
+export function stripTrackMarker(
+  raw: string | null,
+  tag: string,
+  container: string,
+): string | null {
+  if (!raw) return raw
+  const out = raw
+    .replace(new RegExp(`<${tag}[^>]*/>`, 'g'), '')
+    .replace(new RegExp(`<${tag}[^>]*>[\\s\\S]*?</${tag}>`, 'g'), '')
+  if (new RegExp(`^<${container}(?:\\s[^>]*)?>\\s*</${container}>$`).test(out)) return null
+  return out
+}
+
 /**
  * The paragraphs whose inserted mark (`paraMarkIns`) an accept takes in: those an accepted
  * insertion touches, or every one (Accept All). Original numbers them again (list-numbering.ts).

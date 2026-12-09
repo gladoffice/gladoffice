@@ -635,8 +635,11 @@ change were accepted (No Markup likewise; Original as if every change were rejec
   takes no number, the print layout's balloon view (All Markup in Print Layout, which hides
   deleted rows and cells) included. Accept and Accept All take in the inserted mark of the
   paragraphs an accepted insertion touches (every one for Accept All), so the item is numbered
-  in Original at once; not yet (TODO): the save keeps the inserted mark, and a mark-only
-  insertion is no revision of its own for Accept All. A paragraph inside a table cell reads its inserted or moved-here mark
+  in Original at once, and the save drops the mark's `w:ins` or `w:moveTo` (a body list item
+  keeps its other paragraph property bytes; a table row holding one is rewritten). An
+  inserted mark counts as a change of its own for Accept All, which is enabled when it is the
+  only one; Accept (one change) does not reach a mark-only insertion. A paragraph inside a
+  table cell reads its inserted or moved-here mark
   like a body paragraph. A moved text run shows once in every view but All Markup
   (redline-move).
 - In Original a tracked format change (`rPrChange`) shows its previous formatting: a
@@ -660,7 +663,8 @@ view` (the visible text in each view)
 - `apps/docs/tests/original-view.test.ts`: `Original view numbers a moved list item where it was
 and drops the moved-to marker`, `a table row the view hides takes no list number`, `Original
 view restores the previous formatting of a tracked format change in a text box`, `an accepted
-moved-here or inserted list item is numbered in Original view`, `a list item in a table cell
+moved-here or inserted list item is numbered in Original view`, `an accepted paragraph-mark
+insertion is saved, and the reopened item is numbered in Original`, `a list item in a table cell
 whose mark is inserted has no number in Original view`, `the balloon view hides a deleted row,
 and the row takes no list number`, `Original view draws a text box holding a table in its
 previous formatting`, `Original view draws a nested table in its previous formatting`,

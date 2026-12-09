@@ -31,6 +31,7 @@ import {
   PARAGRAPH_STRUCTURE_FIELDS,
   paragraphPropertiesChanged,
   paragraphSnapshot,
+  stripTrackMarker,
   TEXT_STYLE_FIELDS,
   TRACK_IGNORE,
   TRACKED_FORMAT_MARKS,
@@ -188,14 +189,9 @@ export function collectRevisions(doc: PmNode): RevisionRange[] {
   return out.sort((a, b) => a.from - b.from)
 }
 
-/** strip a tracked-change marker element from raw trPr/tcPr bytes; empty container → null */
-function stripTrackMarker(raw: string | null, tag: string, container: string): string | null {
-  if (!raw) return raw
-  const out = raw
-    .replace(new RegExp(`<${tag}[^>]*/>`, 'g'), '')
-    .replace(new RegExp(`<${tag}[^>]*>[\\s\\S]*?</${tag}>`, 'g'), '')
-  if (new RegExp(`^<${container}(?:\\s[^>]*)?>\\s*</${container}>$`).test(out)) return null
-  return out
+/** The changes Accept All takes in: the revisions and the inserted paragraph marks. */
+export function revisionCount(doc: PmNode): number {
+  return collectRevisions(doc).length + acceptedParagraphMarks(doc, [], 'accept', true).length
 }
 
 export function applyRevisions(
