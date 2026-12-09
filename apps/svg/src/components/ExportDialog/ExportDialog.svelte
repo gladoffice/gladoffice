@@ -52,48 +52,16 @@
   import { escapeMarkup } from '@gladoffice/platform/escape'
   import { readLocalPref, writeLocalPref } from '@gladoffice/platform/local-pref'
 
-  /** Formats rendered frame by frame (docs/spec/svg-editor.md, Export). */
-  type MediaFormat = 'mp4' | 'webm' | 'gif' | 'frames'
-  type ExportFormat =
-    | 'animated-svg'
-    | 'optimized-svg'
-    | 'static-svg'
-    | 'png'
-    | 'pdf'
-    | 'lottie'
-    | 'dotlottie'
-    | MediaFormat
+  import {
+    FORMAT_DETAILS,
+    FORMATS,
+    MEDIA_FORMATS,
+    exportCommand,
+    type ExportFormat,
+    type MediaFormat,
+  } from './formats'
+
   type BackgroundMode = 'project' | 'transparent' | 'custom'
-
-  const FORMAT_DETAILS: Record<
-    ExportFormat,
-    { extension: string; mimeType: string; labelKey: string }
-  > = {
-    // the tabs in this order: the still formats, then the animated ones
-    'static-svg': { extension: '.svg', mimeType: 'image/svg+xml', labelKey: 'export.staticSvg' },
-    png: { extension: '.png', mimeType: 'image/png', labelKey: 'export.png' },
-    pdf: { extension: '.pdf', mimeType: 'application/pdf', labelKey: 'export.pdf' },
-    'animated-svg': {
-      extension: '.svg',
-      mimeType: 'image/svg+xml',
-      labelKey: 'export.animatedSvg',
-    },
-    // SVGO over the saved artwork (docs/spec/svg-editor.md, Optimized SVG)
-    'optimized-svg': {
-      extension: '.svg',
-      mimeType: 'image/svg+xml',
-      labelKey: 'export.optimizedSvg',
-    },
-    lottie: { extension: '.json', mimeType: 'application/json', labelKey: 'export.lottie' },
-    // players and hosts serve .lottie as a ZIP; the format has no registered type
-    dotlottie: { extension: '.lottie', mimeType: 'application/zip', labelKey: 'export.dotLottie' },
-    mp4: { extension: '.mp4', mimeType: 'video/mp4', labelKey: 'export.video.mp4' },
-    webm: { extension: '.webm', mimeType: 'video/webm', labelKey: 'export.video.webm' },
-    gif: { extension: '.gif', mimeType: 'image/gif', labelKey: 'export.gif' },
-    frames: { extension: '.zip', mimeType: 'application/zip', labelKey: 'export.frames' },
-  }
-
-  const MEDIA_FORMATS = new Set<ExportFormat>(['mp4', 'webm', 'gif', 'frames'])
 
   /** The tabs showing the Lottie JSON, its warnings and its source preview. */
   const LOTTIE_FORMATS = new Set<ExportFormat>(['lottie', 'dotlottie'])
@@ -114,8 +82,6 @@
   function isAbort(error: unknown): boolean {
     return error instanceof DOMException && error.name === 'AbortError'
   }
-
-  const FORMATS = Object.keys(FORMAT_DETAILS) as ExportFormat[]
 
   const PNG_SCALES = [1, 2, 3]
 
@@ -195,8 +161,13 @@
     return t('export.size.megabytes', { size: (bytes / (1024 * 1024)).toFixed(1) })
   }
 
-  // Design mode has no animation on screen, so it opens on the static export.
-  let format = $state<ExportFormat>(editor.mode.mode === 'design' ? 'static-svg' : 'animated-svg')
+  // the command search's tab, read once (command-search.md, Save as and export types); else
+  // Design mode has no animation on screen, so it opens on the static export
+  let format = $state<ExportFormat>(
+    untrack(() => editor.view.exportFormat) ??
+      (editor.mode.mode === 'design' ? 'static-svg' : 'animated-svg'),
+  )
+  editor.view.exportFormat = null
   // static SVG and PNG show what the canvas shows: Design mode keeps the setup pose
   const setupPose = $derived(editor.mode.mode === 'design')
   // the Animated SVG tab's Loop starts as the document's
@@ -635,6 +606,7 @@
         <button
           type="button"
           role="tab"
+          data-command={exportCommand(option)}
           aria-selected={format === option}
           class={format === option ? 'is-active' : undefined}
           disabled={busy || needsAnimation}

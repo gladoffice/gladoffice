@@ -3,12 +3,62 @@
 // shared generic adapter over the editor's root, its Edit and View menus and its dictionary,
 // with the Keyboard shortcuts list's key-only rows. Loaded when the search first opens.
 import { normalizeLang, platformShortcuts } from '@gladoffice/i18n'
-import { domSource, type CommandSearchSource } from '@gladoffice/ui/command-search'
+import {
+  commandSelector,
+  domSource,
+  waitForElement,
+  type CommandSearchSource,
+  type SearchCommand,
+} from '@gladoffice/ui/command-search'
+import {
+  FORMAT_DETAILS,
+  FORMATS,
+  MEDIA_FORMATS,
+  exportCommand,
+} from './components/ExportDialog/formats'
 import { menusIn } from './components/MenuBar/menus'
+// the tab's own rule; the exporters it names load only when used
+import { isAnimated } from './io/dialog-export'
 import { GROUPS } from './components/ShortcutsModal/groups'
 import { getLocaleMap } from './i18n'
 import { en } from './i18n/en'
 import type { Editor } from './store/editor.svelte'
+
+/**
+ * The Export dialog's tabs as entries while it is closed (command-search.md, Save as and export
+ * types); open, its tabs are drawn controls the generic adapter reads.
+ */
+function exportEntries(editor: Editor, root: Element | null | undefined): SearchCommand[] {
+  if (editor.view.exportOpen) return []
+  const file = root?.querySelector('.gladoffice-file-menu-trigger')?.textContent?.trim() ?? ''
+  const animated = isAnimated(editor.document.project)
+  return FORMATS.map((format) => {
+    const key = FORMAT_DETAILS[format].labelKey
+    const name = editor.t(key)
+    const nameEn = en[key as keyof typeof en]
+    return {
+      id: exportCommand(format),
+      name,
+      ...(nameEn === name ? {} : { nameEn }),
+      path: [file, editor.t('menu.file.export')],
+      place: 'panel' as const,
+      direct: true,
+      ...(MEDIA_FORMATS.has(format) && !animated ? { disabled: true } : {}),
+    }
+  })
+}
+
+/** Shows an Export tab's entry: the dialog opens on that tab, which is the control. */
+function revealExport(editor: Editor, id: string): Promise<Element | null> | null {
+  const format = FORMATS.find((candidate) => exportCommand(candidate) === id)
+  if (!format) return null
+  if (!editor.view.exportOpen) {
+    editor.view.exportFormat = format
+    editor.view.exportOpen = true
+  }
+  // the dialog loads when first shown
+  return waitForElement(() => document.querySelector(commandSelector(id)), 10_000)
+}
 
 /** The adapter for `editor`, whose File row is `header`. */
 export function source(editor: Editor, header: HTMLElement): CommandSearchSource {
@@ -54,7 +104,7 @@ export function source(editor: Editor, header: HTMLElement): CommandSearchSource
       for (const key of root()?.querySelectorAll('.gladoffice-file-menu-key') ?? [])
         shown.add(key.textContent?.trim() ?? '')
       const t = editor.t
-      return GROUPS.flatMap((group) =>
+      const keys = GROUPS.flatMap((group) =>
         group.rows
           .filter(
             ([key, label]) =>
@@ -69,6 +119,8 @@ export function source(editor: Editor, header: HTMLElement): CommandSearchSource
             place: 'shortcut' as const,
           })),
       )
+      return [...keys, ...exportEntries(editor, root())]
     },
+    reveal: (id) => revealExport(editor, id),
   })
 }

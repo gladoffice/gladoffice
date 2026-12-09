@@ -176,6 +176,18 @@ describe('command search', () => {
       'svg.edit.ungroup',
       'svg.edit.union',
       'svg.export',
+      // the Export dialog's tabs: Run chooses the tab (command-search.md, Save as and export types)
+      'svg.export.animated-svg',
+      'svg.export.dotlottie',
+      'svg.export.frames',
+      'svg.export.gif',
+      'svg.export.lottie',
+      'svg.export.mp4',
+      'svg.export.optimized-svg',
+      'svg.export.pdf',
+      'svg.export.png',
+      'svg.export.static-svg',
+      'svg.export.webm',
       'svg.inspector.toggle',
       'svg.keyframe.fillColor',
       'svg.keyframe.opacity',
@@ -273,6 +285,21 @@ describe('command search', () => {
     expect(layers?.getAttribute('aria-selected')).toBe('false')
     expect(editor.document.project).toBe(before)
     expect(editor.selection.selectedIds).toEqual(['a', 'b', 'c'])
+  })
+
+  it('"optimized" finds the Export dialog\'s Optimized SVG tab: showing it opens the dialog on that tab', async () => {
+    const { search, editor } = await mount()
+    const commands = await search.commands()
+    expectRanksFirst(commands, 'optimized', 'svg.export.optimized-svg')
+    // a video tab is disabled as the tab is: these rectangles have no animation
+    expect(commands.find((command) => command.id === 'svg.export.mp4')?.disabled).toBe(true)
+    const tab = await search.reveal('svg.export.optimized-svg')
+    expect(tab?.getAttribute('role')).toBe('tab')
+    expect(tab?.getAttribute('aria-selected')).toBe('true')
+    // open, the tabs are drawn controls: no entry is listed twice
+    const open = (await search.commands()).map((command) => command.id)
+    expect(open.filter((id) => id === 'svg.export.optimized-svg')).toHaveLength(1)
+    expect(editor.view.exportFormat).toBeNull()
   })
 
   it('the Align buttons are listed while a selection shows them', async () => {
