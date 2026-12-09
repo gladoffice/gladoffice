@@ -390,6 +390,17 @@ the least recently used. If the cache runs short, cache only the fonts and downl
 Workers never build; builds and E2E go through the shared locks with `--workers=1`, on port
 4174, with `TMPDIR=~/.cache/gladoffice-e2e-tmp` (AGENTS.md › Commands).
 
+`test:affected` runs the unit tests and typechecks of every workspace a change touches and of
+every workspace that depends on one of them, directly or through others, as their
+`package.json` dependencies (all four fields) say: a change in `packages/docx-engine` runs
+`packages/gladdoc`'s tests, which import it, and those of `apps/web`, which reaches it only
+through other packages; a change in a workspace nothing depends on (`apps/extension`) runs
+only its own. An integration gate takes its unit suites from the same plan,
+`bun run test:affected -- --base <the integration tip before the merge> --json`
+(`commands`), never from a list of workspaces picked by hand: a hand-picked gate left out
+`packages/gladdoc` on 2026-12-08 and its round-trip test stayed red
+(`tools/tests/test-affected.test.mjs`: `a docx-engine change runs every workspace that depends on it, a leaf change only itself`).
+
 `test:affected` stays readable on a large diff: it runs only the tool tests the change
 names, in `node --test` commands of at most 20 files each (never a glob, which would take
 untracked files and the slow tool tests `test:web:unit` leaves out), and its report lists at

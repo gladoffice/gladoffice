@@ -10,6 +10,7 @@ import {
   e2eCoverage,
   planChecks,
   planReport,
+  readWorkspaces,
   withDependents,
   workspaceOf,
 } from '../test-affected.mjs'
@@ -54,6 +55,22 @@ test('withDependents follows the dependency graph transitively', () => {
     'apps/music',
     'packages/music-core',
   ])
+})
+
+// The repository's own graph: gladdoc's round-trip test went red with a docx-engine change
+// on 2026-12-08 because the integration gate did not run it (docs/testing/ci.md).
+test('a docx-engine change runs every workspace that depends on it, a leaf change only itself', () => {
+  const repo = readWorkspaces()
+  const suites = (path) =>
+    planChecks({ changed: [path], workspaces: repo, e2eImports: {} })
+      .commands.filter((c) => c.endsWith(' test'))
+      .map((c) => c.split(' ')[3])
+  const engine = suites('packages/docx-engine/src/parse.ts')
+  assert.ok(engine.includes('@gladoffice/gladdoc'))
+  // apps/web reaches docx-engine only through other packages
+  assert.ok(!repo.find((w) => w.dir === 'apps/web').deps.includes('@gladoffice/docx-engine'))
+  assert.ok(engine.includes('@gladoffice/web'))
+  assert.deepEqual(suites('apps/extension/src/background.ts'), ['@gladoffice/extension'])
 })
 
 test('e2eCoverage maps specs by imports through helpers and by file-name words', () => {
