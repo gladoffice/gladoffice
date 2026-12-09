@@ -406,6 +406,7 @@
             label={t('dlgFcSize')}
             value={draft.size}
             unit="pt"
+            step={1}
             inputmode="decimal"
             options={[unchanged, ...sizeOptions.map((size) => ({ value: size, label: size }))]}
             onPick={(value) => (draft.size = value)}
