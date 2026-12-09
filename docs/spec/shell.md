@@ -2916,7 +2916,9 @@ after that save completes`, `a capture reads the committed document before it aw
     Markdown) and Audio: `an edit made while a save writes keeps the tab unsaved`; in Image:
     `a capture reads the committed document before it awaits: an edit while it encodes keeps
 the tab unsaved` (its queue turn holds the picture); Docs' unchanged file: `a save of the
-unchanged file answers its own bytes with the revision read with them`.
+unchanged file answers its own bytes with the revision read with them`; Docs' Save As in another
+    format reads it where its encoder reads the document: `a Save As in another format answers the
+revision read with the document`.
 - **Version history.** Every save of a tab's own file keeps a local version of it, and
   File › Version history… lists, previews, restores and, in Docs and PDF, compares them
   ([version-history.md](version-history.md)).
@@ -3025,7 +3027,12 @@ workbook`. **A lossy Save As writes a copy** (owner decision, 2026-11-13): one r
   (`apps/web/tests/workspace-save-as.test.ts`). In the other editors a tab with no file of its
   own yet is reopened on the file a save in another format wrote, in the same place
   (docs/spec/docs-format-entry.md); an edit made while it was written keeps the tab as it was,
-  unsaved, instead. The reopened tab edits the file its editor just
+  unsaved, instead. The file a tab reopens on (another format, or a package's other form) is
+  written under its own new id, as a copy is: the source keeps its Recent entry and its
+  versions, the written file gets its own and starts its own history, and a tab left on its
+  source by such an edit saves the source in place (`an adopt left for an edit made while it
+was written: the written form has its own id, and the next Save writes the source in
+place`, `apps/web/tests/save-state.test.ts`). The reopened tab edits the file its editor just
   wrote, where the user picked it: its next Save writes there without asking, also in
   Slides, whose import report otherwise makes an opened file's first save ask where
   (PowerPoint files, below). Acceptance: `a tab reopened after a cross-format Save As

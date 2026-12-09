@@ -508,8 +508,11 @@ export async function saveTab(
     const changedFormat = target && current && target.id !== current.id
     // the loss warning's choice is the last word on the type, so on copy or not
     const copy = saveAsFormat ? isCopy(tab, target, current, !!here) : decided
-    // a copy is stored under its own id, never over the tab's file (docs/spec/shell.md)
-    const written = copy ? { ...file, id: crypto.randomUUID() } : file
+    // the tab reopens on a file in another format (or another form)
+    const reopens = !copy && changedFormat && !KEEPS_DOCUMENT.has(tab.kind)
+    // a copy, and a file the tab reopens on, is stored under its own id, never over the tab's
+    // file: an adopt left for an edit keeps both reachable from Recent (docs/spec/shell.md)
+    const written = copy || reopens ? { ...file, id: crypto.randomUUID() } : file
     // a package folder's entries as its writer left them: this save's version holds them
     let entries: ReadonlyMap<string, Uint8Array> | undefined
     // closing the window waits from the write until this save's version is queued
@@ -552,9 +555,7 @@ export async function saveTab(
     for (const notice of notices) notify(notice)
     const rev = captureRev(file)
     // an adopt that would reopen the tab on a file without an edit made while it was written
-    // leaves the tab as it was: still unsaved, and its next Save asks where, since the platform
-    // already binds the tab's id to the file written
-    const reopens = !copy && changedFormat && !KEEPS_DOCUMENT.has(tab.kind)
+    // leaves the tab as it was: still unsaved, on its own file
     // a host whose linked tabs are unsaved asks before it reopens; Cancel leaves it as it was
     // (shell.md, Linked tabs)
     const unsavedLinks = reopens
@@ -563,7 +564,6 @@ export async function saveTab(
     const stays =
       unsavedLinks.length > 0 && !(await (await linkedTabs()).confirmCloseHost(tab, unsavedLinks))
     if (copy || stays || (reopens && tab.editRev !== rev)) {
-      tab.saveAsFirst ||= !copy
       // the converted file is written, and the tab stays on its own file (a viewer's; an export
       // format's, such as an icon too small to hold the picture: docs/spec/image-editor.md, ICO
       // out; another format's while the tab has a file)

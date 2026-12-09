@@ -426,7 +426,7 @@ it("an import whose editor gives the document a new id goes by its recovery copy
   expect([tab.docId, tab.file?.id]).toEqual(['score', 'song'])
 })
 
-it('an adopt left for an edit made while it was written asks where on the next Save', async () => {
+it('an adopt left for an edit made while it was written: the written form has its own id, and the next Save writes the source in place', async () => {
   // a package's ZIP file saved as its folder outside a git folder: its own target
   f.files.canSaveFolders.mockReturnValueOnce(true)
   const formats: SaveFormat[] = [
@@ -443,8 +443,11 @@ it('an adopt left for an edit made while it was written asks where on the next S
   expect(await saving).toBe(true)
   expect(workspace.workspace.tabs).toContain(tab)
   expect(tab.dirty).toBe(true)
+  // Recent keeps the source under its id and lists the written folder under its own
+  expect(f.files.save.mock.calls[0]![0].id).not.toBe('report')
   expect(await workspace.saveTab(tab)).toBe(true)
-  expect(f.files.save.mock.calls.at(-1)![1]).toMatchObject({ saveAs: true })
+  const [again, options] = f.files.save.mock.calls.at(-1)!
+  expect([again.id, options.saveAs]).toEqual(['report', false])
 })
 
 it('a recovery copy does not stop a new picture adopting its first file in another format', async () => {
