@@ -56,11 +56,21 @@ export function monoHead(channels: Float32Array[], frames: number): Float32Array
   return mono
 }
 
-/** Linear resampling: a reference only needs to be heard in time, not mastered. */
-function resample(channel: Float32Array, ratio: number): Float32Array {
-  const out = new Float32Array(Math.floor(channel.length * ratio))
-  for (let i = 0; i < out.length; i++) {
-    const x = i / ratio
+/**
+ * `alignReference` of the channel resampled by `ratio`, resampling only the samples it keeps,
+ * so a short render of a long take never holds the whole take twice. Linear: a reference only
+ * needs to be heard in time, not mastered.
+ */
+function resampleAligned(
+  channel: Float32Array,
+  ratio: number,
+  offset: number,
+  length: number,
+): Float32Array {
+  const out = new Float32Array(length)
+  const end = Math.floor(channel.length * ratio)
+  for (let i = Math.max(0, -offset); i < length && offset + i < end; i++) {
+    const x = (offset + i) / ratio
     const k = Math.floor(x)
     const a = channel[k] ?? 0
     out[i] = a + ((channel[k + 1] ?? a) - a) * (x - k)
@@ -83,16 +93,13 @@ export function mixReference(
 ): StereoBuffer {
   if (mix === 'score') return score
   const rate = score.sampleRate
-  const channels =
-    audio.sampleRate === rate
-      ? audio.channels
-      : audio.channels.map((c) => resample(c, rate / audio.sampleRate))
   const offset = Math.round((reference.offsetMs / 1000 + from) * rate)
-  const [left = new Float32Array(score.left.length), right = left.slice()] = alignReference(
-    channels.slice(0, 2),
-    offset,
-    score.left.length,
-  )
+  const length = score.left.length
+  const channels = audio.channels.slice(0, 2)
+  const [left = new Float32Array(length), right = left.slice()] =
+    audio.sampleRate === rate
+      ? alignReference(channels, offset, length)
+      : channels.map((c) => resampleAligned(c, rate / audio.sampleRate, offset, length))
   if (mix === 'reference') return { left, right, sampleRate: rate }
   const gain = reference.volume
   const add = (a: Float32Array, b: Float32Array) => a.map((x, i) => x + b[i]! * gain)

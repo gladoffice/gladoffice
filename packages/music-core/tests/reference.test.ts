@@ -129,6 +129,36 @@ describe('mixReference', () => {
     expect([...out.left]).toEqual([0, 1, 2, 3])
     expect([...out.right]).toEqual([...out.left])
   })
+
+  it('mixReference resamples only the part a short render uses', () => {
+    const take = Float32Array.from({ length: 48_000 }, (_, i) => Math.sin(i / 7))
+    let reads = 0
+    const counted = new Proxy(take, {
+      get(target, key) {
+        if (typeof key === 'string' && /^\d+$/.test(key)) reads++
+        return Reflect.get(target, key)
+      },
+    })
+    const short = { left: new Float32Array(100), right: new Float32Array(100), sampleRate: 44_100 }
+    const reference = { ...REF, offsetMs: 250, volume: 1 }
+    const out = mixReference(
+      short,
+      { channels: [counted], sampleRate: 48_000 },
+      reference,
+      'reference',
+      0.5,
+    )
+    expect(reads).toBeLessThan(1_000)
+    // the same samples as the whole take resampled, then cut
+    const whole = mixReference(
+      { ...short, left: new Float32Array(44_100), right: new Float32Array(44_100) },
+      { channels: [take], sampleRate: 48_000 },
+      { ...reference, offsetMs: 0 },
+      'reference',
+    )
+    const at = Math.round(0.75 * 44_100)
+    expect([...out.left]).toEqual([...whole.left.subarray(at, at + 100)])
+  })
 })
 
 describe('detectTempo', () => {
