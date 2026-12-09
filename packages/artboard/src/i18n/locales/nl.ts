@@ -2195,6 +2195,8 @@ export default {
     'Een geanimeerde afbeelding uit een andere toepassing wordt in de video stilstaand weergegeven.',
   // OpenH264 from Cisco (English until translated; {credit} is never translated)
   'Encoded with {credit}': 'Gecodeerd met {credit}',
+  'Turn on “{credit}” in Settings › Video export to write MP4.':
+    'Turn on “{credit}” in Settings › Video export to write MP4.',
   'Or turn on “{credit}” in Settings › Video export to write MP4.':
     'Of schakel ‘{credit}’ in via Instellingen › Video-export om een MP4-bestand te schrijven.',
   'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.':

@@ -171,10 +171,9 @@ What the app does:
   The generic advice, without a command or Copy button, also goes to: RHEL, CentOS and their
   rebuilds (`ID_LIKE` names fedora, but their repositories differ); an image-based Fedora
   (`VARIANT_ID` silverblue, kinoite, sericea or onyx, or `/run/ostree-booted`) and SteamOS
-  (`ID=steamos`), which install no packages the usual way; and an AppImage, whose bundled
-  GStreamer may not load the distribution's plugins (to be measured at the Alpha-end desktop
-  hand check, TODO.md). On Fedora and the systems that name it in `ID`/`ID_LIKE` (its image-
-  based variants, RHEL and its rebuilds, an AppImage on any of them) the advice promises no
+  (`ID=steamos`), which install no packages the usual way. An AppImage gets no install
+  advice at all (below). On Fedora and the systems that name it in `ID`/`ID_LIKE` (its image-
+  based variants, RHEL and its rebuilds) the advice promises no
   AAC: its packages bring no voaacenc, so the advice says "To add H.264 video, run
   `<command>` in a terminal, then restart GladOffice." (or the generic "To add H.264 video,
   install your distribution's GStreamer "bad" plugins…"), and the Opus-sound notice gets no
@@ -189,13 +188,57 @@ What the app does:
   and the sound decoders' `dataUrlBytes` use) is decoded in the page, never fetched (the app's Content-Security-Policy refuses a fetch of
   a `data:` URL; `blobOf`).
 
+- **The AppImage carries its own GStreamer plugins, base and good only** (decision,
+  2026-12-09). Without plugins it found none at all: its bundled `libgstreamer` looks for
+  plugins next to itself, so on a stock Ubuntu 26.04 video export said "This browser cannot
+  export video" (trial build, 2026-12-09). Pointing it at the system's plugins was rejected:
+  the system's plugins are built against the system's GStreamer, not the AppImage's. Tauri's
+  `bundleMediaFramework` copies every plugin of the folder `GSTREAMER_PLUGINS_DIR` names and
+  points the AppImage's GStreamer at its own copies; the build fills that folder with the
+  plugins whose source is `gstreamer`, `gst-plugins-base` or `gst-plugins-good`
+  (`scripts/appimage-gst.mjs stage`, which reads each plugin's own source name), never
+  `gst-plugins-bad`, `gst-plugins-ugly`, `gst-libav` or another source. The AppImage
+  therefore writes WebM (VP9 + Opus) on every system, and MP4 only through OpenH264 from
+  Cisco (below), whatever the system has installed; installing the distribution's bad
+  plugins changes nothing for it, so its notices never advise it (decision, 2026-12-09;
+  `MediaHelp.appimage`): an MP4 that became WebM says "GladOffice cannot write MP4 on this
+  computer yet, so the video was saved as WebM." and "Turn on “OpenH264 Video Codec
+  provided by Cisco Systems, Inc.” in Settings › Video export to write MP4." (where the
+  switch is off), with no command and no Copy command; an MP4 with Opus sound gets no
+  advice. Nor can it play an H.264 picture or AAC sound in a clip (no decoder in base or
+  good; OpenH264 here only encodes): such a clip is refused with "…GladOffice cannot play
+  its video on this computer." without advice, or loses its sound. Acceptance:
+  `an AppImage is pointed to OpenH264, never to the distribution's plugins`
+  (`export-formats.test.ts`), `an AppImage refuses an H.264 clip without install advice`
+  (`codec-help.test.ts`), `an AppImage gets no install advice` (`desktop-media.test.ts`).
+  **Their licences travel with them**: linuxdeploy copies the copyright files of the
+  libraries it deploys, not of the plugins, so `stage` (at `.cache/gst-plugins`, which
+  `tauri.conf.json` maps) also copies, for each plugin, its Debian package's
+  `/usr/share/doc/<package>/copyright` (libgstreamer1.0-0, gstreamer1.0-plugins-base and
+  -good, and the split packages built from them: gstreamer1.0-x, -gl, -alsa, -gtk3) to
+  `doc/<package>/copyright`, with `doc/plugins.txt` naming each plugin's package; the
+  AppImage carries that folder as `usr/share/doc/gladoffice/gstreamer/`. Acceptance: `every
+bundled plugin carries its package's copyright file` (`appimage-gst.test.mjs`).
+  After the build
+  `scripts/appimage-gst.mjs verify` lists the AppDir's plugins and fails on any other source,
+  on a plugin whose package or copyright file is missing from that folder,
+  and when one the WebM export needs is missing (`coreelements`, `app`, `vpx`, `opus`,
+  `matroska`). The release workflow and the release suite both stage and verify, and install
+  `gstreamer1.0-plugins-base` and `-good` by name; a local AppImage build runs the same two
+  steps around `tauri build` (Packages). A copyright file's references to `/usr/share/common-licenses/…`
+  travel as `common-licenses/` beside it, and `verify` fails on one that is missing.
+
 Acceptance: (`apps/desktop/src-tauri`, `cargo test`) `the_linux_webview_gets_shared_memory_and_a_drawable_video_sink`,
 `reads_the_distribution_ids_from_os_release`, `reads_the_variant_of_an_image_based_fedora`,
 `the_page_gets_the_fields_in_camel_case`; (`apps/desktop/scripts/release-assets.test.mjs`)
 `the .deb recommends GStreamer's bad plugins for MP4 and H.264 clips`;
+(`apps/desktop/scripts/appimage-gst.test.mjs`) `a plugin's source is read from its own
+file`, `the AppImage stages and keeps only GStreamer's own, base and good plugins`;
+(`apps/desktop/scripts/release-workflow.test.mjs`) `the AppImage bundles its staged
+GStreamer plugins and the build verifies them`;
 (`packages/platform/tests/desktop-media.test.ts`) `names the install command for the
 distribution family`, `RHEL, CentOS, image-based Fedora and SteamOS get the generic advice`,
-`an AppImage gets the generic advice, without a command`, `Fedora gets no AAC promise`,
+`an AppImage gets no install advice`, `Fedora gets no AAC promise`,
 `openSUSE gets the generic advice: no command known to install cleanly`,
 `parseDataUrl reads RFC 2397 with quoted values and escapes`, `the note an MP4 that became
 WebM gets, on either route` (`encoder.test.ts`),
@@ -588,13 +631,13 @@ installer with their signatures at the tag`.
 
 ## Packages
 
-| System  | Package                             | Built                                                                                                     |
-| ------- | ----------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| Linux   | AppImage (x86_64)                   | `bunx tauri build --bundles deb,appimage` on Linux                                                        |
-| Linux   | `.deb` (amd64)                      | the same run                                                                                              |
-| Windows | NSIS installer (x64)                | on Windows, or cross-built on Linux (below)                                                               |
-| Windows | MSIX (x64), for the Microsoft Store | the NSIS run's `gladoffice.exe`, packed by `makeappx` on Windows ([below](#microsoft-store-package-msix)) |
-| macOS   | `.dmg`                              | Beta; CI keeps building it as a check, not released                                                       |
+| System  | Package                             | Built                                                                                                                                 |
+| ------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Linux   | AppImage (x86_64)                   | `bunx tauri build --bundles deb,appimage` on Linux, after `appimage-gst.mjs stage` and with `GSTREAMER_PLUGINS_DIR` set (Linux media) |
+| Linux   | `.deb` (amd64)                      | the same run                                                                                                                          |
+| Windows | NSIS installer (x64)                | on Windows, or cross-built on Linux (below)                                                                                           |
+| Windows | MSIX (x64), for the Microsoft Store | the NSIS run's `gladoffice.exe`, packed by `makeappx` on Windows ([below](#microsoft-store-package-msix))                             |
+| macOS   | `.dmg`                              | Beta; CI keeps building it as a check, not released                                                                                   |
 
 All packages are unsigned for Alpha (no code signing); the update packages carry the
 updater's own signature ([Updates](#updates)). The MSIX is signed by Microsoft when the
@@ -764,6 +807,11 @@ Measured on Linux, 2026-11-10 (`next` at `ebb9f55367` plus this work):
 | AppImage (also carries WebKitGTK and its libraries)         | 280 MiB             |
 | NSIS installer                                              | 198 MiB             |
 | Converter package release asset (`convert-20261113.tar.gz`) | 109 MB              |
+
+The AppImage's own GStreamer plugins (Linux media; trial builds on Ubuntu 26.04,
+2026-12-09) add 12,865,536 B (about 12.3 MiB): 371,014,136 B without them, 383,879,672 B with
+the 109 core, base and good plugins (13 MB in `usr/lib/gstreamer-1.0`) and the libraries they
+link; their copyright files and licence texts add 36,864 B more (383,916,536 B).
 
 Git folders' `gix` (2026-12-01, [git-folder.md](git-folder.md)) adds about 1.6 MB to the app
 binary: a release build of the same profile (`opt-level = "s"`, LTO, stripped) with the git
@@ -1085,7 +1133,9 @@ desktop's own Wayland session, `$XDG_RUNTIME_DIR/wayland-0`, even without `WAYLA
 through the bundled converter with its text on the page; About offers **Updates and storage**,
 which shows the app's version, the storage it measured and the update setting, and
 clearing the cached files reports what was freed (13 checks, 2026-11-11). `SMOKE_SCREENSHOT=<file.png>`
-keeps the window on a failure. Neither tool is a dependency of the repository:
+keeps the window on a failure. tauri-driver listens on port 4350 unless `--port` names another
+(`the smoke test uses port 4350 unless --port names another`,
+`scripts/release-workflow.test.mjs`); the release workflow passes the app alone. Neither tool is a dependency of the repository:
 `cargo install tauri-driver --locked`, and `WebKitWebDriver` from the distribution
 (`webkitgtk-webdriver` on Ubuntu; without root, `apt-get download` and `dpkg-deb -x`, as
 `Xvfb` from `xvfb`). Passed 2026-11-10 on Ubuntu 26.04 (WebKitGTK 2.52.6), 11 checks (12

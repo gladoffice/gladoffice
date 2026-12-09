@@ -302,8 +302,10 @@
         }
       },
       "appimage": {
+        "bundleMediaFramework": true,
         "files": {
-          "/usr/share/doc/gladoffice/licenses": "../../../dist/licenses"
+          "/usr/share/doc/gladoffice/licenses": "../../../dist/licenses",
+          "/usr/share/doc/gladoffice/gstreamer": "../../../.cache/gst-plugins/doc"
         }
       }
     },

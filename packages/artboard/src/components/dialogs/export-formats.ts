@@ -141,6 +141,17 @@ export const needsCodecHelp = (notes: string[], help?: MediaHelp | null) =>
   notes.includes('no-h264') || (notes.includes('opus-sound') && (help?.aac ?? true))
 
 /**
+ * whether to ask for the Linux desktop help: for the install advice, or for an AppImage's
+ * pointer to OpenH264, which MediaRecorder's WebM offers without `no-h264`
+ */
+export const asksMediaHelp = (notes: string[]) =>
+  needsCodecHelp(notes) || notes.includes('openh264-offer')
+
+/** the help `videoNotice` gets: where it advises, and always in an AppImage */
+export const noticeHelp = (notes: string[], asked: MediaHelp | null) =>
+  asked && (needsCodecHelp(notes, asked) || asked.appimage) ? asked : null
+
+/**
  * the notice after a video export: what it could not do as the show does; `help`, in the
  * Linux desktop app, names what to install where the system's codecs fell short
  */
@@ -160,8 +171,11 @@ export const videoNotice = (
         format: container === 'mp4' ? 'MP4' : 'WebM',
         other: ext === 'mp4' ? 'MP4' : 'WebM',
       }
+      // the app's own wording where it says what would give MP4: install advice or, in an
+      // AppImage, OpenH264 (also after MediaRecorder's WebM, which has no `no-h264`)
       lines.push(
-        advise && notes.includes('no-h264')
+        (advise && notes.includes('no-h264')) ||
+          (help?.appimage && notes.includes('openh264-offer'))
           ? t(
               'GladOffice cannot write {format} on this computer yet, so the video was saved as {other}.',
               formats,
@@ -212,13 +226,19 @@ export const videoNotice = (
         t('Some motion is simplified in video: {effects}', { effects: simplified.join(', ') }),
       )
   }
-  if (advise) lines.push(codecHelpText(help!))
+  // an AppImage loads only its own plugins: no install helps it, OpenH264 does
+  const appimage = !!help?.appimage
+  if (advise && !appimage) lines.push(codecHelpText(help!))
   // the alternative to the install advice, so it comes after it
   if (notes.includes('openh264-offer'))
     lines.push(
-      t('Or turn on “{credit}” in Settings › Video export to write MP4.', {
-        credit: OPENH264_CREDIT,
-      }),
+      appimage
+        ? t('Turn on “{credit}” in Settings › Video export to write MP4.', {
+            credit: OPENH264_CREDIT,
+          })
+        : t('Or turn on “{credit}” in Settings › Video export to write MP4.', {
+            credit: OPENH264_CREDIT,
+          }),
     )
   return lines.length ? t('Exported. {notes}', { notes: lines.join(' ') }) : t('Exported')
 }

@@ -17,13 +17,12 @@ import { spawn } from 'node:child_process'
 import { writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { setTimeout as sleep } from 'node:timers/promises'
+import { smokeArgs } from './smoke-args.mjs'
 
 const KINDS = ['docs', 'sheets', 'slides', 'pdf', 'design', 'code', 'music']
 const repo = fileURLToPath(new URL('../../../', import.meta.url))
 
-const args = process.argv.slice(2)
-const app = args.find((arg) => !arg.startsWith('--'))
-const port = Number(args[args.indexOf('--port') + 1] || 4350)
+const { app, port } = smokeArgs(process.argv.slice(2))
 if (!app) {
   console.error('Usage: node scripts/smoke.mjs <app binary> [--port 4350]')
   process.exit(2)

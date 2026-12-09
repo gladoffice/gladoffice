@@ -43,7 +43,13 @@
   import Segmented from '../ui/Segmented.svelte'
   import { ui } from '../uiState.svelte'
   import { templateMusicReady } from '../template-music-wait.svelte'
-  import { exportTiles, needsCodecHelp, videoNotice, type Format } from './export-formats'
+  import {
+    asksMediaHelp,
+    exportTiles,
+    noticeHelp,
+    videoNotice,
+    type Format,
+  } from './export-formats'
   import { linuxMediaHelp } from '@gladoffice/platform/desktop-media'
   import { codecHelpAction } from '../../media/codec-help'
   import { canEncodeWebpFrames } from '../../export/video/webp-probe'
@@ -424,8 +430,10 @@
         }
         if (saved) {
           // the Linux desktop app names what to install (docs/spec/desktop.md, Linux media)
-          const asked = needsCodecHelp(out.notes) ? await linuxMediaHelp() : null
-          const help = asked && needsCodecHelp(out.notes, asked) ? asked : null
+          const help = noticeHelp(
+            out.notes,
+            asksMediaHelp(out.notes) ? await linuxMediaHelp() : null,
+          )
           const action = codecHelpAction(help)
           toast(videoNotice(out.notes, out.simplified, out.skipped, out.ext, container, help), {
             duration: help ? 15000 : 8000,

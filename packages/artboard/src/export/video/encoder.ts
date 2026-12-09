@@ -281,6 +281,24 @@ export function videoSourceOptions<Q>(
 }
 
 /**
+ * The mix's frames [`from`, `to`) as [start, length] pieces of one codec frame each (AAC
+ * 1,024, Opus 960): WebKitGTK stamps every encoded packet with the time of the sample it
+ * came from, so a longer sample gives packets with equal times, which an MP4 cannot hold
+ * (docs/spec/video.md, 4, MP4 sound is AAC).
+ */
+export function soundChunks(codec: AudioCodecId, from: number, to: number): [number, number][] {
+  const frame = codec === 'aac' ? 1024 : 960
+  const chunks: [number, number][] = []
+  // pieces end on the codec's frame grid, so a short one never shifts those after it
+  for (let at = from; at < to;) {
+    const next = Math.min(to, (Math.floor(at / frame) + 1) * frame)
+    chunks.push([at, next - at])
+    at = next
+  }
+  return chunks
+}
+
+/**
  * WebCodecs through Mediabunny: frames from `canvas` at `fps` into MP4 or WebM, and with
  * `audio` its mix as the sound track, handed over a second ahead of the frames so the
  * two tracks interleave; an MP4 carries `tags`, the document's Info (tags.ts).
@@ -333,12 +351,10 @@ export async function webCodecsSink(
   const sources = new Map(audio?.sources)
   /** frames of the mix handed over */
   let sent = 0
-  /** the mix up to frame `until` (at most its end), a second at a time */
+  /** the mix up to frame `until` (at most its end), one codec frame at a time */
   const feed = async (until: number) => {
-    if (!sound || !audio) return
-    const end = Math.min(until, audio.frames)
-    while (sent < end) {
-      const n = Math.min(RATE, end - sent)
+    if (!sound || !audio || !codec) return
+    for (const [, n] of soundChunks(codec, sent, Math.min(until, audio.frames))) {
       const [left, right] = mixWindow(audio.sounds, sources, sent, n, audio.frames, audio.ceiling)
       const data = new Float32Array(2 * n)
       data.set(left)

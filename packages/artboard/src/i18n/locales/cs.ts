@@ -2179,6 +2179,8 @@ export default {
     'Animovaný obrázek z jiné aplikace se ve videu zobrazí jako nehybný.',
   // OpenH264 from Cisco (English until translated; {credit} is never translated)
   'Encoded with {credit}': 'Zakódováno pomocí {credit}',
+  'Turn on “{credit}” in Settings › Video export to write MP4.':
+    'Turn on “{credit}” in Settings › Video export to write MP4.',
   'Or turn on “{credit}” in Settings › Video export to write MP4.':
     'Nebo v části Nastavení › Export videa zapněte „{credit}“ pro zápis MP4.',
   'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.':

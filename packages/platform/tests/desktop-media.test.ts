@@ -39,8 +39,13 @@ describe('Linux desktop media help (docs/spec/desktop.md, Linux media)', () => {
     expect(distroFamily({ ids: ['steamos', 'arch'] })).toBeNull()
   })
 
-  it('an AppImage gets the generic advice, without a command', () => {
-    expect(mediaHelpFor(linux({ appimage: true }))).toEqual({ command: null, aac: true })
+  it('an AppImage gets no install advice', () => {
+    // it loads only its own GStreamer plugins: installing the system's changes nothing
+    expect(mediaHelpFor(linux({ appimage: true }))).toEqual({
+      command: null,
+      aac: true,
+      appimage: true,
+    })
   })
 
   it('Fedora gets no AAC promise', () => {
@@ -49,12 +54,11 @@ describe('Linux desktop media help (docs/spec/desktop.md, Linux media)', () => {
       aac: false,
     })
     expect(mediaHelpFor(linux())?.aac).toBe(true)
-    // the generic advice on a Fedora system promises no AAC either: Silverblue, an AppImage
-    for (const d of [
-      linux({ ids: ['fedora'], variant: 'silverblue' }),
-      linux({ ids: ['fedora'], appimage: true }),
-    ])
-      expect(mediaHelpFor(d)).toEqual({ command: null, aac: false })
+    // the generic advice on a Fedora system promises no AAC either: Silverblue
+    expect(mediaHelpFor(linux({ ids: ['fedora'], variant: 'silverblue' }))).toEqual({
+      command: null,
+      aac: false,
+    })
   })
 
   it('openSUSE gets the generic advice: no command known to install cleanly', () => {

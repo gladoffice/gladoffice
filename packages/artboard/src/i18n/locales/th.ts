@@ -2151,6 +2151,8 @@ export default {
     'รูปภาพเคลื่อนไหวจากแอปพลิเคชันอื่นจะแสดงเป็นภาพนิ่งในวิดีโอ',
   // OpenH264 from Cisco (English until translated; {credit} is never translated)
   'Encoded with {credit}': 'เข้ารหัสด้วย {credit}',
+  'Turn on “{credit}” in Settings › Video export to write MP4.':
+    'Turn on “{credit}” in Settings › Video export to write MP4.',
   'Or turn on “{credit}” in Settings › Video export to write MP4.':
     'หรือเปิด “{credit}” ใน การตั้งค่า › ส่งออกวิดีโอ เพื่อบันทึกเป็น MP4',
   'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.':

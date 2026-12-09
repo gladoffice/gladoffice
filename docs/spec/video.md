@@ -1064,6 +1064,14 @@ not fit`, `setFilm sets and resets loudness`.
   AAC encoder, the sound is the bundled encoder's AAC. The desktop apps carry the bundled
   encoder's file in the app, as every file of the web build (no download). No code differs
   per shell: the same probe decides.
+  **The sound goes to the encoder one codec frame at a time** (1,024 samples for AAC, 960
+  for Opus; `soundChunks`). WebKitGTK's `AudioEncoder` stamps every packet with the
+  timestamp of the sample it came from, so a second of sound handed over at once gave about
+  47 AAC packets with the same time: their decode times went backwards in the MP4 and
+  `tools/verify-mp4.mjs` failed its full decode (the built Alpha .deb with plugins-bad,
+  2026-12-09; the 2026-12-02 probe's MP4s too). One frame per sample keeps the times
+  rising everywhere. Acceptance: `the sound goes to the encoder one codec frame at a time`
+  (`encoder.test.ts`).
   Where an MP4's sound is still Opus (the rare paths above), the export notice says so (owner decision, 2026-12-02): "The
   sound is Opus because this browser cannot encode AAC; some players and apps may not play
   it." (note `opus-sound`), with the install advice in the Linux desktop app; on every path

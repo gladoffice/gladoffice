@@ -133,3 +133,48 @@ test('the release workflow packs the Store package on Windows and keeps it off t
   )
   assert.match(suite, /apps\/desktop\/scripts\/msix\.test\.mjs/)
 })
+
+test('the AppImage bundles its staged GStreamer plugins and the build verifies them', () => {
+  // docs/spec/desktop.md, Linux media: base and good only, never bad, ugly or libav
+  const conf = JSON.parse(read('../src-tauri/tauri.conf.json'))
+  assert.equal(conf.bundle.linux.appimage.bundleMediaFramework, true)
+  // the plugins' copyright files, from the folder the workflows stage
+  assert.equal(
+    conf.bundle.linux.appimage.files['/usr/share/doc/gladoffice/gstreamer'],
+    '../../../.cache/gst-plugins/doc',
+  )
+  const pkg = workflow.slice(workflow.indexOf('\n  package:'), workflow.indexOf('\n  updates:'))
+  const staging = pkg.indexOf('scripts/appimage-gst.mjs stage')
+  assert.ok(staging > 0 && staging < pkg.indexOf('bunx tauri build'))
+  for (const flow of [pkg, read('../../../.github/workflows/release-suite.yml')])
+    assert.match(flow, /appimage-gst\.mjs stage \S+ \.cache\/gst-plugins\n/)
+  assert.match(pkg, /GSTREAMER_PLUGINS_DIR=/)
+  assert.ok(pkg.indexOf('GSTREAMER_PLUGINS_DIR=') < pkg.indexOf('bunx tauri build'))
+  const verifying = pkg.indexOf('scripts/appimage-gst.mjs verify')
+  assert.ok(verifying > pkg.indexOf('bunx tauri build'))
+  assert.ok(verifying < pkg.indexOf('release-assets.mjs'))
+  assert.match(pkg, /apt-get install[^\n]*gstreamer1\.0-plugins-base gstreamer1\.0-plugins-good/)
+  // the release suite's AppImage is made the same way, and runs the script's own tests
+  const suite = read('../../../.github/workflows/release-suite.yml')
+  assert.match(suite, /apps\/desktop\/scripts\/appimage-gst\.test\.mjs/)
+  assert.match(suite, /apt-get install[^\n]*gstreamer1\.0-plugins-base gstreamer1\.0-plugins-good/)
+  const suiteStage = suite.indexOf('scripts/appimage-gst.mjs stage')
+  assert.ok(suiteStage > 0 && suiteStage < suite.indexOf('bunx tauri build'))
+  assert.ok(suite.indexOf('scripts/appimage-gst.mjs verify') > suite.indexOf('bunx tauri build'))
+  assert.ok(suite.indexOf('GSTREAMER_PLUGINS_DIR=') < suite.indexOf('bunx tauri build'))
+})
+
+test('the smoke test uses port 4350 unless --port names another', async () => {
+  const { smokeArgs } = await import('./smoke-args.mjs')
+  // the release workflow passes the app alone
+  assert.deepEqual(smokeArgs(['/usr/bin/gladoffice']), { app: '/usr/bin/gladoffice', port: 4350 })
+  assert.deepEqual(smokeArgs(['/usr/bin/gladoffice', '--port', '4360']), {
+    app: '/usr/bin/gladoffice',
+    port: 4360,
+  })
+  assert.deepEqual(smokeArgs(['--port', '4360', '/usr/bin/gladoffice']), {
+    app: '/usr/bin/gladoffice',
+    port: 4360,
+  })
+  assert.throws(() => smokeArgs(['/usr/bin/gladoffice', '--port', 'x']), /--port/)
+})

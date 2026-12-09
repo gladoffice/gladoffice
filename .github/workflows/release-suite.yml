@@ -727,18 +727,26 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Tauri system libraries
         if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf gstreamer1.0-plugins-base gstreamer1.0-plugins-good
       - name: Setup with every pack
         uses: ./.github/actions/web-setup
         with:
           packs: all
       - name: Desktop verification script tests
-        run: node --test apps/desktop/scripts/preflight.test.mjs apps/desktop/scripts/verify-deb.test.mjs apps/desktop/scripts/native-notices.test.mjs apps/desktop/scripts/ci.test.mjs apps/desktop/scripts/app-web.test.mjs apps/desktop/scripts/release-assets.test.mjs apps/desktop/scripts/msix.test.mjs apps/desktop/scripts/release-workflow.test.mjs apps/desktop/scripts/apt.test.mjs apps/desktop/scripts/window-frame.test.mjs apps/desktop/scripts/file-associations.test.mjs
+        run: node --test apps/desktop/scripts/preflight.test.mjs apps/desktop/scripts/verify-deb.test.mjs apps/desktop/scripts/native-notices.test.mjs apps/desktop/scripts/ci.test.mjs apps/desktop/scripts/app-web.test.mjs apps/desktop/scripts/release-assets.test.mjs apps/desktop/scripts/msix.test.mjs apps/desktop/scripts/release-workflow.test.mjs apps/desktop/scripts/apt.test.mjs apps/desktop/scripts/window-frame.test.mjs apps/desktop/scripts/file-associations.test.mjs apps/desktop/scripts/appimage-gst.test.mjs
       # Native prerequisite probes currently cover Linux only. macOS/Windows
       # readiness is established by their own Cargo tests and bundle build below.
       - name: Linux desktop preflight
         if: runner.os == 'Linux'
         run: node apps/desktop/scripts/preflight.mjs
+      # as the release workflow: the AppImage's own GStreamer plugins, base and good only
+      - name: AppImage GStreamer plugins
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          node apps/desktop/scripts/appimage-gst.mjs stage /usr/lib/x86_64-linux-gnu/gstreamer-1.0 .cache/gst-plugins
+          echo "GSTREAMER_PLUGINS_DIR=$PWD/.cache/gst-plugins" >> "$GITHUB_ENV"
       - name: Spreadsheet engine WASM and the macOS targets
         uses: ./.github/actions/wasm
         with:
@@ -774,6 +782,9 @@ jobs:
             node apps/desktop/scripts/deb-apt-source.mjs "$package"
             node apps/desktop/scripts/verify-deb.mjs "$package"
           done
+      - name: Verify the AppImage's GStreamer plugins
+        if: runner.os == 'Linux'
+        run: node apps/desktop/scripts/appimage-gst.mjs verify apps/desktop/src-tauri/target/release/bundle/appimage/gladoffice.AppDir
       # The Microsoft Store's MSIX as the release packs it (docs/spec/desktop.md, Microsoft
       # Store package); developer mode then registers the unsigned layout, which checks the
       # manifest as an install does, and removes it again.

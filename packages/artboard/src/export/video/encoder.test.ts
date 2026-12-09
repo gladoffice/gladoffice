@@ -8,6 +8,7 @@ import {
   gifWriter,
   mp4FallbackNote,
   noH264Encoder,
+  soundChunks,
   soundNote,
   type AudioCodecId,
   type EncoderEnv,
@@ -123,6 +124,34 @@ describe('chooseEncoder', () => {
     expect(await chooseEncoder('gif', { webcodecs: false, canEncode: async () => false })).toEqual({
       kind: 'gif',
     })
+  })
+})
+
+describe('soundChunks', () => {
+  // WebKitGTK stamps each packet with its sample's time (docs/spec/video.md, MP4 sound is AAC)
+  it('the sound goes to the encoder one codec frame at a time', () => {
+    expect(soundChunks('aac', 0, 3000)).toEqual([
+      [0, 1024],
+      [1024, 1024],
+      [2048, 952],
+    ])
+    expect(soundChunks('opus', 960, 2880)).toEqual([
+      [960, 960],
+      [1920, 960],
+    ])
+    expect(soundChunks('aac', 5, 5)).toEqual([])
+    // a feed that stopped off the grid continues to the next frame boundary first
+    expect(soundChunks('aac', 300, 2100)).toEqual([
+      [300, 724],
+      [1024, 1024],
+      [2048, 52],
+    ])
+    // a second of sound: 47 samples, every start later than the one before
+    const second = soundChunks('aac', 0, 48_000)
+    expect(second).toHaveLength(47)
+    expect(second.every(([at, n], i) => n <= 1024 && (i === 0 || at > second[i - 1]![0]))).toBe(
+      true,
+    )
   })
 })
 

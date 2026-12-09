@@ -65,7 +65,15 @@ export async function mediaRefusal(
       text: t('Could not add {name}: this browser cannot play its video.', { name }),
       help: null,
     }
-  const c = codecs !== undefined ? codecs : file instanceof Blob ? await probeCodecs(file) : null
+  // an AppImage has no H.264 decoder and never loads the system's (docs/spec/desktop.md):
+  // no advice, so nothing to probe
+  const c = h.appimage
+    ? null
+    : codecs !== undefined
+      ? codecs
+      : file instanceof Blob
+        ? await probeCodecs(file)
+        : null
   if (!adviceHelps(c))
     return {
       text: t('Could not add {name}: GladOffice cannot play its video on this computer.', { name }),
