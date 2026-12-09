@@ -23,6 +23,7 @@ export {
   removeOwnRecovery,
   currentTabFormat,
   saveTab,
+  saveAsReopens,
   captureTab,
   markTabSaved,
   markSaved,

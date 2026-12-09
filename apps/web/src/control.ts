@@ -212,6 +212,8 @@ export interface WorkspaceControlHost {
   conversing(tabId: string): boolean
   /** The tab's playback control, as its speaker sends it (docs/spec/shell.md). */
   playback(tabId: string, command: PlaybackCommand): void
+  /** A Save As in `format` would reopen the tab on the written file. */
+  saveAsReopens(tabId: string, format: string): Promise<boolean>
   /**
    * An outside agent (a bridge caller) ran `tool` in the tab: in a git folder its edits
    * become their own version (docs/spec/git-folder.md, AI edits).
@@ -605,14 +607,12 @@ export function createWorkspaceControl(
     async document_save_as(input, signal) {
       const target = tab(input.tabId)
       const format = saveFormat(target, input.format)
-      // another format reopens a tab with no file of its own yet on the saved file, which would
-      // end this conversation; a tab with its own file writes a copy (shell.md, Save as type)
+      // a save that reopens the tab on the written file would end this conversation
       if (
         target.id === own &&
-        !target.named &&
         format &&
         input.deliver !== 'bytes' &&
-        format !== (target.format ?? target.saveFormats[0])
+        (await host.saveAsReopens(target.id, format))
       )
         throw new ControlError(
           'forbidden',
