@@ -1,7 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { e2eCoverage, planChecks, withDependents, workspaceOf } from '../test-affected.mjs'
+import {
+  e2eCoverage,
+  planChecks,
+  planReport,
+  withDependents,
+  workspaceOf,
+} from '../test-affected.mjs'
 
 const ws = (dir, name, deps = [], scripts = { test: 'vitest run', typecheck: 'tsc' }) => ({
   dir,
@@ -155,4 +161,20 @@ test('planChecks runs the API diff when the public API may have changed', () => 
     e2eImports,
   })
   assert.ok(!other.commands.some((c) => c.includes('api-diff')))
+})
+
+test('a large diff gives short commands and a summarised report', () => {
+  const toolTests = Array.from({ length: 400 }, (_, i) => `tools/tests/tool-${i}.test.mjs`)
+  const changed = [
+    ...Array.from({ length: 20_000 }, (_, i) => `apps/music/src/file-${i}.ts`),
+    ...toolTests,
+  ]
+  const plan = planChecks({ changed, workspaces, e2eImports, toolTests })
+  // one command line stays far below the shell's argument limit
+  for (const c of plan.commands) assert.ok(c.length < 2000, c.slice(0, 80))
+  assert.ok(plan.commands.includes('node --test "tools/**/*.test.mjs"'))
+  const report = planReport({ base: 'next', changed, plan })
+  assert.ok(report.length < 4000, `report is ${report.length} characters`)
+  assert.match(report, /20400 changed file\(s\) against next/)
+  assert.doesNotMatch(report, /file-19999/)
 })
