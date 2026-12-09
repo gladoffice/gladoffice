@@ -65,6 +65,13 @@
       "reason": "would break the layout: fees-label wraps to 2 lines"
     },
     {
+      "template": "brochure-bracken-tide-harvest-g31000",
+      "page": 2,
+      "size": 13,
+      "style": "DM Sans|700|#F2EEE6",
+      "reason": "would break the layout: raised, the step numbers leave order-day, pack-day and collect-day under the floor, and those cannot grow (step-2-number leaves step-2-disc)"
+    },
+    {
       "template": "brochure-bracken-yard-apartments-n264",
       "page": 2,
       "size": 15,
@@ -1386,6 +1393,13 @@
       "size": 16,
       "style": "Noto Sans Devanagari|500|#9D442C",
       "reason": "would break the layout: sec1-dev comes too close to sec1"
+    },
+    {
+      "template": "menu-local1000-sabaa-zaytounat-mezze-g20824",
+      "page": 1,
+      "size": 12,
+      "style": "Work Sans|500|#342A37",
+      "reason": "would break the layout: raised, the grown dish names leave the Arabic descriptions under the floor, and those cannot grow (row-a0-desc comes too close to row-a0-name)"
     },
     {
       "template": "menu-local1000-vet-pet-cafe-doggo-treats-g20121",
