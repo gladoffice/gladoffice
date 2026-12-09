@@ -1202,7 +1202,9 @@ Word document` (`packages/office-convert/tests/`, skipped without the converter)
   ones they load (the PDF writers and fonts, the DOCX writer, the sanitizer, the DjVu decoder,
   the XPS pictures' decoders), so their first use works offline; no opening grows
   (`viewerOnUse`; E2E `offline.spec.ts`: `ebook: an EPUB opens for the first time offline`,
-  `video: a video opens for the first time offline`).
+  `video: a video opens for the first time offline`; unit `shell-registry.test.ts`:
+  `editor-preload.json keeps a PSD's and a TIFF's readers and the viewers' Save As writers on
+use, not their strings`).
 
 Measured on 2026-11-12 (Chromium build of `next` with the viewers' kind colours and the
 first-open fixes; a test build without the template pictures, which no viewer loads).

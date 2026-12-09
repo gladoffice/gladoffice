@@ -199,6 +199,43 @@ it("editor-preload.json lists the website parts for design and not for slides, a
       )
 })
 
+it("editor-preload.json keeps a PSD's and a TIFF's readers and the viewers' Save As writers on use, not their strings", () => {
+  const matches = (rules: readonly { module: RegExp }[] | undefined, id: string) =>
+    (rules ?? []).some(({ module }) => module.test(id))
+  for (const part of ['psd', 'tiff'])
+    expect(
+      matches(
+        kindBuild.image.workerPartsOnUse,
+        `/repo/packages/image-editor/src/formats/${part}.ts`,
+      ),
+      part,
+    ).toBe(true)
+  expect(
+    matches(kindBuild.image.onUseAfterOpen, '/repo/packages/image-editor/src/layers/psd.ts'),
+  ).toBe(true)
+  for (const [kind, id] of [
+    ['ebook', 'packages/ebook/src/convert/docx.ts'],
+    ['ebook', 'packages/markdown-docx/src/docx.ts'],
+    ['ebook', 'node_modules/pdf-lib/es/index.js'],
+    ['archive', 'packages/viewer-archive/src/sevenzip.ts'],
+    ['font', 'packages/viewer-font/src/woff2-write.ts'],
+    ['email', 'packages/viewer-email/src/eml-write.ts'],
+    ['calendar', 'packages/viewer-calendar/src/xlsx.ts'],
+    ['notebook', 'packages/viewer-notebook/src/py.ts'],
+    ['video', 'packages/viewer-video/src/encode.ts'],
+    ['model', 'packages/viewer-model/src/reader.ts'],
+    ['paged', 'packages/djvu/src/index.ts'],
+    ['cad', 'packages/viewer-cad/src/pdf.ts'],
+    ['hex', 'packages/viewer-hex/src/reader.ts'],
+  ] as const) {
+    expect(matches(kindBuild[kind].onUseAfterOpen, `/repo/${id}`), id).toBe(true)
+    expect(matches(kindBuild[kind].likelyAfterOpen, `/repo/${id}`), id).toBe(false)
+  }
+  expect(
+    matches(kindBuild.archive.onUseAfterOpen, '/repo/packages/viewer-archive/src/locales/de.ts'),
+  ).toBe(false)
+})
+
 it('Docs runs as an island: its editor-wide state is one per tab', () => {
   // the opened .gladdoc Info, the font embedding host and Document properties are module
   // values of apps/docs: one per iframe, never shared between tabs (docs/spec/gladdoc.md, Info)
