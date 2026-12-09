@@ -115,6 +115,9 @@ describe('--embed-fonts', () => {
     expect(settings).toContain('<w:embedTrueTypeFonts')
     const table = await zip.file('word/fontTable.xml')!.async('string')
     expect(table).toMatch(/<w:embed(?:Regular|Bold) [^>]*w:fontKey=/)
+    // Word draws East Asian text with an embedded face only under an East Asian charset
+    for (const entry of table.match(/<w:font\b[\s\S]*?<\/w:font>/g) ?? [])
+      if (entry.includes('<w:embed')) expect(entry).toMatch(/<w:charset w:val="[0-9A-F]{2}"\/>/)
     expect(Object.keys(zip.files).filter((name) => name.endsWith('.odttf')).length).toBeGreaterThan(
       0,
     )

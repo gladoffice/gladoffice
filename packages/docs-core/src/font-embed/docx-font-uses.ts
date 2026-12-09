@@ -6,12 +6,13 @@
  * run of the body, headers, footers, notes and comments (text boxes included), its fonts
  * resolved through the document defaults, the paragraph and character style chains and the
  * theme, each character given to the slot Word draws it with (ASCII, high ANSI, East Asian
- * or complex script).
+ * or complex script). The same walk gives each family's East Asian charset (section 5).
  */
 import { decodeEntities } from '@gladoffice/docx-engine'
 import { partPath } from '@gladoffice/platform/part-path'
 import type { FaceStyle, FontUse } from '@gladoffice/platform/font-embed'
 import { strFromU8 } from 'fflate'
+import { charsetOfChar, charsetOfLang, type Charset } from './docx-charset'
 
 export type DocxParts = Record<string, Uint8Array>
 
@@ -26,6 +27,8 @@ interface RunProps {
   iCs?: boolean
   /** w:rtl or w:cs: the whole run is complex script */
   complex?: boolean
+  /** w:lang w:eastAsia */
+  eastAsiaLang?: string
 }
 
 interface Style {
@@ -109,6 +112,9 @@ function applyProp(
     case 'w:rtl':
     case 'w:cs':
       props.complex = on(attrs)
+      return
+    case 'w:lang':
+      if (attrs['w:eastAsia']) props.eastAsiaLang = attrs['w:eastAsia']
   }
 }
 
@@ -228,6 +234,8 @@ const styleOf = (bold: boolean | undefined, italic: boolean | undefined): FaceSt
 
 class Uses {
   private readonly byFamily = new Map<string, Map<FaceStyle, Set<string>>>()
+  /** per family, the East Asian characters drawn in it under each charset */
+  readonly eastAsian = new Map<string, Map<Charset, number>>()
 
   add(text: string, props: RunProps): void {
     for (const ch of text) {
@@ -240,6 +248,14 @@ class Uses {
             ? (props.hAnsi ?? props.ascii)
             : props[slot]
       if (!family) continue
+      if (slot === 'eastAsia') {
+        const charset = charsetOfLang(props.eastAsiaLang) ?? charsetOfChar(ch.codePointAt(0)!)
+        if (charset) {
+          let counts = this.eastAsian.get(family)
+          if (!counts) this.eastAsian.set(family, (counts = new Map()))
+          counts.set(charset, (counts.get(charset) ?? 0) + 1)
+        }
+      }
       const style = slot === 'cs' ? styleOf(props.bCs, props.iCs) : styleOf(props.b, props.i)
       let styles = this.byFamily.get(family)
       if (!styles) this.byFamily.set(family, (styles = new Map()))
@@ -359,6 +375,26 @@ const CONTENT = new Set(['header', 'footer', 'footnotes', 'endnotes', 'comments'
  * families named in `alsoName` (a stored face's family) even when no text uses them.
  */
 export function docxFontUses(parts: DocxParts, alsoName: readonly string[] = []): FontUse[] {
+  const uses = scanPackage(parts)
+  for (const family of alsoName) uses.name(family)
+  return uses.list()
+}
+
+/**
+ * The charset of each family the package draws East Asian text in (font-embedding.md,
+ * section 5): the one under which most of its East Asian characters are drawn, by their
+ * runs' East Asian language, else by kana or Hangul.
+ */
+export function docxEastAsianCharsets(parts: DocxParts): Map<string, Charset> {
+  const out = new Map<string, Charset>()
+  for (const [family, counts] of scanPackage(parts).eastAsian) {
+    const [top] = [...counts].sort((a, b) => b[1] - a[1])
+    if (top) out.set(family, top[0])
+  }
+  return out
+}
+
+function scanPackage(parts: DocxParts): Uses {
   const text = (path: string | undefined) =>
     path && parts[path] ? strFromU8(parts[path]) : undefined
   const main = docxMainPart(parts)
@@ -371,6 +407,5 @@ export function docxFontUses(parts: DocxParts, alsoName: readonly string[] = [])
     const xml = text(path)
     if (xml) scanPart(xml, uses, styles, theme)
   }
-  for (const family of alsoName) uses.name(family)
-  return uses.list()
+  return uses
 }

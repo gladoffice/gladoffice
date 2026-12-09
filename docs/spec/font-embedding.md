@@ -238,10 +238,30 @@ embedFaces(uses, stored, setting): Promise<{ faces: EmbedFace[]; kept: { family:
     family the table lacks), a relationship of type `…/relationships/font` in
     `word/_rels/fontTable.xml.rels`, and the `odttf` Default
     (`application/vnd.openxmlformats-officedocument.obfuscatedFont`) in `[Content_Types].xml`;
+  - every embedded family's `w:font` carries `w:charset`. Word draws East Asian text with an
+    embedded face only when the font table marks the font with an East Asian charset; without
+    one it substitutes its default East Asian font (SimSun), while PowerPoint uses the same
+    faces (Verification in Office, second check). The value, in this order:
+    1. the East Asian script the document draws in the family: the characters of the runs
+       whose East Asian slot (`w:eastAsia`, through styles and theme) is the family, by the
+       runs' `w:lang w:eastAsia` (resolved like the fonts), else by the characters (kana
+       Japanese, Hangul Korean); the charset drawing the most characters wins;
+    2. otherwise the faces' OS/2 `ulCodePageRange1` (bits 18 GB2312, 20 Big5, 17 Shift-JIS,
+       19 Korean, checked in that order, since one CJK face often sets several);
+    3. otherwise `00` (ANSI).
+
+    Values: `86` GB2312 (`zh`, `zh-CN`, `zh-SG`, `zh-Hans`), `88` Big5 (`zh-TW`, `zh-HK`,
+    `zh-MO`, `zh-Hant`), `80` Shift-JIS (`ja`), `81` Hangul (`ko`), `00` Latin. A family that
+    draws both CJK and Latin text gets the CJK charset. An existing `w:charset` is replaced;
+    `w:panose1` (from OS/2, unless all zero), `w:family` and `w:pitch` (from the PANOSE family
+    kind, serif style and proportion) are added only when the entry lacks them, all in CT_Font
+    order. `w:sig` is not written (the second check showed it is not needed);
+
   - `w:embedTrueTypeFonts` and `w:saveSubsetFonts` in `word/settings.xml` in schema order;
   - turning embedding off, or unchecking a family, removes its slots, relationships and parts;
-  - a save whose setting and faces equal what the file holds leaves every part byte-identical
-    (the stored faces are written back as they were, under their own keys).
+  - a save whose setting and faces equal what the file holds, and whose embedded families
+    already carry their charset, leaves every part byte-identical (the stored faces are
+    written back as they were, under their own keys).
 - **Docs reading.** Docs already draws a docx's embedded faces (`readEmbeddedFonts`,
   `adoptEmbeddedFonts`). They become the document's `stored` faces, and the setting is read
   from `settings.xml` and the font table.
@@ -373,6 +393,13 @@ docx (`embedDocxFonts`; Docs tests):
 - `Docs reads a docx's embedding setting and its embedded faces as stored`
 - `each scope maps to saveSubsetFonts, and Used slices to the GladOfficeFontScope variable`
 - `a docx reopens with the scope it was saved with`
+- `the East Asian charset follows the runs' eastAsia language, else their kana or Hangul`
+  (`docxEastAsianCharsets`)
+- `a face's code page bits give the charset when no East Asian run uses the family`
+  (`faceCharset`)
+- `each embedded font's fontTable entry carries the charset of its script, CJK over Latin`
+- `an existing charset is replaced and PANOSE, family and pitch are added in CT_Font order`
+- `a file embedded without a charset gains it on an otherwise unchanged save`
 - `the written docx validates against the WordprocessingML schema` (xmllint, `tools/ooxml-validate`)
 
 .gladdoc (`packages/gladdoc/tests`):
@@ -453,3 +480,10 @@ Windows; Word's own PDF export shows which font program drew each run.
   under a renamed family outside the catalogue, Latin and Chinese in Regular, Bold, Italic and
   Bold Italic, docx and pptx; and a set of docx files that each change one thing in the old
   bold subset, to name the difference Word refuses.
+  Result: no repair prompt; Latin faces drawn in every style. Chinese in Word was drawn with
+  SimSun until `<w:charset w:val="86"/>` was added to the font's entry (section 5); PowerPoint
+  drew the same faces.
+- **Third check (`font-embed-20261209-r3`, waiting on the owner).** Word with the charset
+  rule of section 5: one docx each for Simplified Chinese, Traditional Chinese, Japanese and
+  Korean under renamed families, regular and real-bold lines, a Latin line and a Calibri line,
+  with a pptx each as the control.
