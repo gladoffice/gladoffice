@@ -441,7 +441,8 @@ Windows; Word's own PDF export shows which font program drew each run.
   characters the Regular subset lacked), even with its names and style bits fixed. Complete
   fonts under the new name worked in all three styles. Word opened the file in Compatibility
   Mode: a new docx had no `word/settings.xml` (docs-word-fidelity.md, section 17).
-- **Second check (`go/font-embed-2`, waiting on the owner).** Faces made as section 4 says,
+- **Second check (`font-embed-20261209`, waiting on the owner; the package is in
+  `../archive/windows-checks/`, made from build 37's code).** Faces made as section 4 says,
   under a renamed family outside the catalogue, Latin and Chinese in Regular, Bold, Italic and
   Bold Italic, docx and pptx; and a set of docx files that each change one thing in the old
   bold subset, to name the difference Word refuses.
