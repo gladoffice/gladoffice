@@ -743,7 +743,7 @@ path inside the repository`.
     cost bytes, not round trips.
   - **transfer**: the Brotli bytes (`gladoffice-build.json` → `sizes`) of every file on the
     path, the kind's opening list included (`the time model takes the hash-normalised Brotli
-    sizes of the build report`; the whole `editor-preload.json` is not on the path). Files of one level share the bandwidth, so the total
+sizes of the build report`; the whole `editor-preload.json` is not on the path). Files of one level share the bandwidth, so the total
     counts, not the largest. A worker script the editor starts only on use is not on the
     path (`workersOnUse`, shell.md, Idle preload of the main editors).
   - **js**: the uncompressed JavaScript on the path (the build report's `raw` sizes), for the

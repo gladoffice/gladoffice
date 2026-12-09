@@ -127,10 +127,7 @@ export function modelFirstOpen(
 ) {
   const { depth, levels } = openingLevels(opening, graph, batch)
   const files = [...levels.keys()]
-  const transfer = [list, ...files].reduce(
-    (total, file) => total + (sizeOf(file)?.brotli ?? 0),
-    0,
-  )
+  const transfer = [list, ...files].reduce((total, file) => total + (sizeOf(file)?.brotli ?? 0), 0)
   const js = files
     .filter((file) => /\.m?js$/.test(file))
     .reduce((total, file) => total + (sizeOf(file)?.raw ?? 0), 0)

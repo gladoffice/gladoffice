@@ -2713,7 +2713,7 @@ saves`, `a late mounted report never clears an editor failure message`.
     the shell before the editor starts: the files its opening needs
     (its kind's `editor-opening/<kind>.json`, as `editor-preload.json` → `opening` and
     `sizes` have them: `an opening reads its own kind’s opening list, never the whole
-    preload list`), through the same
+preload list`), through the same
     deduplicated fetches as the prefetch, so a file is downloaded once and the editor
     then loads it from the browser's cache or the service worker. Meanwhile the
     loading screen shows, under "Opening…", a determinate bar (a native
