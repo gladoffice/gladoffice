@@ -76,7 +76,7 @@ results`.
   OpenRouter, or a custom OpenAI-compatible endpoint), a model and a key, all in
   `packages/ai-web`. Or they pick **Local agent (ACP)**: the panel runs on a coding agent
   they installed and logged in to themselves, with no key ([ai-acp.md](ai-acp.md)).
-  Or **Copy the prompt to my own AI tool**: every AI action copies a prompt for the
+  Or **Copy the prompt to my AI tool (via MCP)**: every AI action copies a prompt for the
   user's own MCP-connected AI tool instead of sending a request
   ([ai-copy-prompt.md](ai-copy-prompt.md)).
   - DeepSeek and OpenRouter are presets of the custom endpoint: picking one fills its
