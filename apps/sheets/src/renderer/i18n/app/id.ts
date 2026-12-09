@@ -1283,6 +1283,7 @@ export const id = {
   appCsvDelimiterAuto: 'Otomatis',
   appCsvDelimiterComma: 'Koma',
   appCsvDelimiterSemicolon: 'Titik koma',
+  appCsvDelimiterTab: 'Tab',
   appCsvReopenAs: 'Buka kembali sebagai…',
   appCsvReopenAsTitle: 'Buka kembali file CSV ini dengan pemisah lain',
 } satisfies Record<keyof typeof zh, string>

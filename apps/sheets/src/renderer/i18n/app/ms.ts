@@ -1284,6 +1284,7 @@ export const ms = {
   appCsvDelimiterAuto: 'Automatik',
   appCsvDelimiterComma: 'Koma',
   appCsvDelimiterSemicolon: 'Koma bertitik',
+  appCsvDelimiterTab: 'Tab',
   appCsvReopenAs: 'Buka semula sebagai…',
   appCsvReopenAsTitle: 'Buka semula fail CSV ini dengan pemisah lain',
 } satisfies Record<keyof typeof zh, string>
