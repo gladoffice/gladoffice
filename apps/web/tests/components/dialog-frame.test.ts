@@ -87,8 +87,8 @@ it('shell: the Close, Save, confirm, bridge and Save as type dialogs use the sha
 it('shell: a long confirm message scrolls under the title while the buttons stay in view', () => {
   const svelte = src('components/Dialogs.svelte')
   const css = svelte.slice(svelte.indexOf('<style>'))
-  expect(rules(css, '#confirm-dialog')).toMatch(/max-height:\s*calc\(100(?:d)?vh/)
-  expect(rules(css, '#confirm-dialog form')).toMatch(/display:\s*flex/)
+  expect(rules(src('dialog.css'), '.shell-dialog')).toMatch(/max-height:\s*calc\(100dvh/)
+  expect(rules(css, '#confirm-dialog form:has(.confirm-message)')).toMatch(/display:\s*flex/)
   expect(rules(css, '.confirm-message')).toMatch(/overflow-y:\s*auto/)
   const target = document.body.appendChild(document.createElement('div'))
   component = mount(Dialogs, { target })

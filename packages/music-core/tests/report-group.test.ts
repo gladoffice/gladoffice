@@ -17,6 +17,7 @@ describe('grouped interchange report', () => {
       { kind: 'approximated', part: 'Verse', measure: 4, what: 'repeats written out' },
       { kind: 'dropped', part: 'Chorus', measure: 2, what: 'chord symbols dropped' },
       { kind: 'approximated', part: 'Verse', measure: 9, what: 'repeats written out' },
+      { kind: 'approximated', part: 'Verse', measure: 9, what: 'repeats written out' },
     ]
     expect(groupReport(report)).toEqual([
       {

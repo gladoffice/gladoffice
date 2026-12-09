@@ -52,7 +52,7 @@ export function groupReport(report: readonly InterchangeNote[]): GroupedNote[] {
         key,
         (group = { kind, ...(part === undefined ? {} : { part }), what, measures: [] }),
       )
-    if (measure !== undefined) group.measures.push(measure)
+    if (measure !== undefined && !group.measures.includes(measure)) group.measures.push(measure)
   }
   return [...groups.values()]
 }
