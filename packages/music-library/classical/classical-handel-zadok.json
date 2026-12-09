@@ -11,5 +11,6 @@
   "moods": ["flowing", "bright"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top500/handel-zadok.gladmusic"
+  "from": "top500/handel-zadok.gladmusic",
+  "lyrics": ["en"]
 }

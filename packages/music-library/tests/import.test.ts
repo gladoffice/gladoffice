@@ -22,6 +22,7 @@ import {
   nearDuplicates,
   normalizeUse,
   pieceEntry,
+  readOutsideScore,
   renameDuplicates,
   secondsOf,
   bpmOf,
@@ -91,6 +92,65 @@ describe('import', () => {
     const short = score(tune)
     short.sections[0]!.bars[0]!.notes.melody!.pop()
     expect(gateReason(ok, meta, text(short))).toEqual({ reason: 'check: bar-underfull' })
+  })
+
+  it('an outside score in the development layout with the old meta reads as the current file', () => {
+    const doc = score(tune)
+    doc.sections[0]!.bars[0]!.tempo = 90
+    doc.meta = {
+      title: 'Air',
+      authors: [{ name: 'Old Master', role: 'composer' }],
+      licenseText: 'Public domain',
+      source: 'https://example.org/air',
+      transcription: { edition: 'First print', deviations: [] },
+    }
+    const oldMeta = {
+      title: 'Air',
+      composer: 'Old Master',
+      source: {
+        url: 'https://example.org/air',
+        license: 'public-domain',
+        edition: 'First print',
+        deviations: [],
+      },
+    }
+    const current = parseMusicFile(text(doc))
+    // the development layout: the model itself, a bar's notes as objects, any schema number
+    const development = JSON.stringify({ ...doc, schema: 3, meta: oldMeta })
+    expect(readOutsideScore(development)).toEqual(current)
+    const compactOldMeta = JSON.stringify({ ...JSON.parse(text(doc)), meta: oldMeta })
+    expect(readOutsideScore(compactOldMeta)).toEqual(current)
+    // its words: verses with no language, which the piece's list makes lyric versions
+    const sung = structuredClone(doc)
+    const [first, second] = sung.sections[0]!.bars[0]!.notes.melody!
+    first!.lyric = [
+      { version: 'haw', text: 'A' },
+      { version: 'en', text: 'Fare' },
+    ]
+    second!.lyric = [
+      { version: 'haw', text: 'lo' },
+      { version: 'en', text: 'well' },
+    ]
+    sung.lyrics = { default: 'haw', versions: { haw: { lang: 'haw' }, en: { lang: 'en' } } }
+    const verses = structuredClone({ ...doc, schema: 3, meta: oldMeta }) as Record<string, any>
+    const [one, two] = verses.sections[0].bars[0].notes.melody
+    one.lyric = [{ text: 'A' }, { text: 'Fare', verse: 2 }]
+    two.lyric = [{ text: 'lo' }, { text: 'well', verse: 2 }]
+    expect(readOutsideScore(JSON.stringify(verses), ['haw', 'en'])).toEqual(
+      parseMusicFile(text(sung)),
+    )
+    // one language: every verse is in it
+    const german = structuredClone(sung)
+    german.sections[0]!.bars[0]!.notes.melody![0]!.lyric = [
+      { version: 'de', text: 'A' },
+      { version: 'de', verse: 2, text: 'Fare' },
+    ]
+    german.sections[0]!.bars[0]!.notes.melody![1]!.lyric = [
+      { version: 'de', text: 'lo' },
+      { version: 'de', verse: 2, text: 'well' },
+    ]
+    german.lyrics = { default: 'de', versions: { de: { lang: 'de' } } }
+    expect(readOutsideScore(JSON.stringify(verses), ['de'])).toEqual(parseMusicFile(text(german)))
   })
 
   it('import refuses a delivery with a preset or a parameter this version does not have', () => {

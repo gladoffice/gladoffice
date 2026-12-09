@@ -11,5 +11,6 @@
   "moods": ["flowing", "bright"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top500/liliuokalani-aloha.gladmusic"
+  "from": "top500/liliuokalani-aloha.gladmusic",
+  "lyrics": ["haw", "en"]
 }

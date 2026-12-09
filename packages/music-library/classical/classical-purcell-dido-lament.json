@@ -12,5 +12,6 @@
   "uses": ["background", "study"],
   "loopable": false,
   "from": "top500/purcell-dido-lament.gladmusic",
+  "lyrics": ["en"],
   "key": "G minor"
 }

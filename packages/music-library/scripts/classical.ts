@@ -35,6 +35,7 @@ import { readRegistry } from './composers'
 import { readIndex, writeIndex } from './library-files'
 import { PACKAGE, SOURCES } from './names'
 import { partNames } from './part-names'
+import { labelled } from './tags'
 
 export const CLASSICAL_SOURCE = join(SOURCES, 'classical')
 
@@ -63,6 +64,8 @@ export interface ClassicalMeta extends PieceMeta {
    * lost the signature (Classical pieces, Key); the notes stay as they are
    */
   key?: string
+  /** a sung source's verses as lyric versions, by language (Classical pieces; Import) */
+  lyrics?: string[]
 }
 
 /** Only the two ready-encoding batches the owner ordered into the library before listening. */
@@ -232,7 +235,7 @@ export function addClassical(
     const recordFile = join(PACKAGE, 'classical', `${meta.id}.repairs.json`)
     if (!existsSync(recordFile)) throw new Error(`${meta.id}: no repair record`)
     const record = JSON.parse(readFileSync(recordFile, 'utf8'))
-    const original = readOutsideScore(readFileSync(join(source, meta.from)))
+    const original = readOutsideScore(readFileSync(join(source, meta.from)), meta.lyrics)
     const doc = renameTracks(
       {
         ...original,
@@ -276,13 +279,22 @@ export function addClassical(
     const name = meta.name.trim()
     const bytes = libraryFile(doc, name, composer)
     writeFileSync(join(library, pieceFile(meta.id)), bytes)
+    const entry = pieceEntry(
+      { ...doc, meta: { ...doc.meta, title: name } },
+      { ...meta, style: classicalStyleId(meta.style) },
+      authorNames.indexOf(composer),
+      bytes.length,
+    )
+    // what labelling wrote into the index is in no meta file (Tags)
+    const before = catalog.pieces.find((piece) => piece.id === meta.id)
     pieces.push(
-      pieceEntry(
-        { ...doc, meta: { ...doc.meta, title: name } },
-        { ...meta, style: classicalStyleId(meta.style) },
-        authorNames.indexOf(composer),
-        bytes.length,
-      ),
+      before
+        ? labelled(entry, {
+            id: meta.id,
+            tags: before.tags ?? entry.tags ?? [],
+            addUses: before.uses,
+          })
+        : entry,
     )
     kept[meta.id] = meta.description.trim()
   }
