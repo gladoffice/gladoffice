@@ -119,18 +119,24 @@ export const paragraphs = z
         marker: textRun
           .extend({
             // an imported 1 pt marker reads about 1.33 px
-            fontSize: z.number().min(0.5).max(800).optional(),
-            x: z.number(),
-            indent: z.number(),
-            width: z.number(),
-            height: z.number(),
+            fontSize: z.number().min(0.5).max(800).optional().describe('px'),
+            x: z.number().describe('px, any value, as read'),
+            indent: z.number().describe('px, any value, as read'),
+            width: z.number().describe('px, any value, as read'),
+            height: z.number().describe('px, any value, as read'),
             // the pictures paragraphProps keeps (text/runs.ts)
             image: z
               .string()
               .regex(/^data:image\/(png|jpeg|gif);base64,/i)
               .optional(),
             numType: z.string().max(40).optional(),
-            startAt: z.number().int().optional(),
+            startAt: z
+              .number()
+              .int()
+              .min(1)
+              .max(32767)
+              .optional()
+              .describe('the first number, 1-based'),
             soft: z.boolean().optional(),
           })
           .optional()

@@ -379,6 +379,14 @@ export const FIXTURES: Record<GuideDomain, (dir: string, cli: Cli) => Promise<Fi
           0.3 * Math.min(1, i / 200) * Math.sin((2 * Math.PI * f * i) / rate)
     })
     writeFileSync(join(dir, 'hum.wav'), writeWav([hum], rate))
+    // detectTempo's take: eight sung quarters at 120 BPM
+    const take = new Float32Array(rate * 4.5)
+    ;[60, 62, 64, 65, 67, 65, 64, 62].forEach((midi, n) => {
+      const f = 440 * 2 ** ((midi - 69) / 12)
+      for (let i = 0; i < rate * 0.42; i++)
+        take[n * (rate / 2) + i] = 0.3 * Math.sin((2 * Math.PI * f * i) / rate)
+    })
+    writeFileSync(join(dir, 'take.wav'), writeWav([take], rate))
     return { command: 'music', file: 'song.gladmusic', ids: { 'attachment:0': 'tune.abc' } }
   },
 
@@ -456,7 +464,17 @@ export const FIXTURES: Record<GuideDomain, (dir: string, cli: Cli) => Promise<Fi
       ],
       dir,
     )
-    return { command: 'svg', file: 'd.svg' }
+    // applyMotion needs a rigged library asset (the asset checker's fixture)
+    writeFileSync(
+      join(dir, 'person.svg'),
+      readFileSync(
+        join(
+          import.meta.dirname,
+          '../../../tools/svg-assets/tests/fixtures/people-walker-jacket-flat-cut.svg',
+        ),
+      ),
+    )
+    return { command: 'svg', file: 'd.svg', opFiles: { applyMotion: 'person.svg' } }
   },
 
   async audio(dir) {

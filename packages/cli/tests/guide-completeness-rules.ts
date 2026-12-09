@@ -7,6 +7,7 @@ import type { JsonSchema, OpCatalog, OpEntry } from '../src/op-catalog'
 const UNIT_WORDS = [
   'px',
   'pixels?',
+  'bytes?',
   'pt',
   'points?',
   'emu',
@@ -74,7 +75,8 @@ const UNIT_RE = new RegExp(
   `(?:%|°|×|\\b0\\s*(?:-|–|\\.\\.|to)\\s*1\\b|(?<![\\w'’])(?:${UNIT_WORDS.join('|')})(?![\\w'’])|\\d\\s*s\\b)`,
   'i',
 )
-const NAME_UNIT_RE = /(?:Px|Pt|Emu|Twips|Db|Ms|Sec|Seconds|Pct|Percent|Deg|Hz|Bpm|Cents|Semitones|Index|Count)$/
+const NAME_UNIT_RE =
+  /(?:Px|Pt|Emu|Twips|Db|Ms|Sec|Seconds|Pct|Percent|Deg|Hz|Bpm|Cents|Semitones|Index|Count)$/
 
 /** a range in words: 0-1, 1..16, 2 to 8, ≥ 0, at least, up to, any … */
 const RANGE_RE =
@@ -132,8 +134,7 @@ function checkNumeric(
   const missing: Offender['missing'] = []
   if (!unit) missing.push('unit')
   if (!range) missing.push('range')
-  if (missing.length)
-    out.push({ ...where, missing, ...(description ? { description } : {}) })
+  if (missing.length) out.push({ ...where, missing, ...(description ? { description } : {}) })
 }
 
 /** array items without a description of their own are described by the array's */
@@ -177,15 +178,17 @@ function walkSignature(entry: OpEntry, domain: string, allow: Allowlist, out: Of
     if (name === 'target') continue
     if (allow[`${domain}/${entry.op}/${name}`]) continue
     if (annotation === undefined) {
-      if (!allow[`${domain}/untyped/${name.split(".").at(-1)}`])
+      if (!allow[`${domain}/untyped/${name.split('.').at(-1)}`])
         out.push({ domain, op: entry.op, path: name, missing: ['unit', 'range'] })
       continue
     }
-    if (!/\bn\b|number|integer|twips|\bpt\b|\bpx\b|\d/.test(annotation.replace(/"[^"]*"/g, ''))) continue
+    if (!/\bn\b|number|integer|twips|\bpt\b|\bpx\b|\d/.test(annotation.replace(/"[^"]*"/g, '')))
+      continue
     const missing: Offender['missing'] = []
     if (!UNIT_RE.test(annotation) && !NAME_UNIT_RE.test(name)) missing.push('unit')
     if (!RANGE_RE.test(annotation)) missing.push('range')
-    if (missing.length) out.push({ domain, op: entry.op, path: name, missing, description: annotation })
+    if (missing.length)
+      out.push({ domain, op: entry.op, path: name, missing, description: annotation })
   }
 }
 
@@ -195,7 +198,10 @@ function walkSignature(entry: OpEntry, domain: string, allow: Allowlist, out: Of
  * annotation (`row, col: n(0-based)`); a bare name at the end of a run has none.
  */
 function signatureFields(signature: string): { name: string; annotation?: string }[] {
-  const body = signature.trim().replace(/^\{/, '').replace(/\}\s*$/, '')
+  const body = signature
+    .trim()
+    .replace(/^\{/, '')
+    .replace(/\}\s*$/, '')
   const out: { name: string; annotation?: string }[] = []
   let depth = 0
   let quoted = false
@@ -225,7 +231,8 @@ function signatureFields(signature: string): { name: string; annotation?: string
     const nested = annotation.trim().match(/^\{([\s\S]*)\}(\|null)?$/)
     for (const n of names) {
       if (nested) {
-        for (const f of signatureFields(`{${nested[1]}}`)) out.push({ ...f, name: `${n}.${f.name}` })
+        for (const f of signatureFields(`{${nested[1]}}`))
+          out.push({ ...f, name: `${n}.${f.name}` })
       } else out.push({ name: n, annotation: annotation.trim() })
     }
   }
@@ -249,7 +256,15 @@ function walkMarkdownTable(entry: OpEntry, domain: string, allow: Allowlist, out
     if (allow[`${domain}/${entry.op}/${name}`]) continue
     const text = `${type} ${notes}`
     const missing: Offender['missing'] = []
-    if (!UNIT_RE.test(text) && !NAME_UNIT_RE.test(name.split(/[,.\s[\]]+/).filter(Boolean).at(-1)!))
+    if (
+      !UNIT_RE.test(text) &&
+      !NAME_UNIT_RE.test(
+        name
+          .split(/[,.\s[\]]+/)
+          .filter(Boolean)
+          .at(-1)!,
+      )
+    )
       missing.push('unit')
     if (!RANGE_RE.test(text)) missing.push('range')
     if (missing.length) out.push({ domain, op: entry.op, path: name, missing, description: text })

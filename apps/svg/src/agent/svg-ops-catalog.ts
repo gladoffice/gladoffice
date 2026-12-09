@@ -194,7 +194,7 @@ const property: JsonSchema = {
   enum: PROPERTIES,
   description: 'a bone takes x, y and rotation; an IK chain’s last bone also ikMix, ikBend',
 }
-const ikMix = unit('IK over FK')
+const ikMix = unit('0 to 1, IK over FK')
 const ikSoftness = size('ease-out near full reach')
 const target: Record<string, JsonSchema> = {
   node: ref('the animated layer (or give bone)'),
@@ -631,8 +631,8 @@ export const OPS = {
       keepOriginal: bool('keep the image visible'),
       // the Trace image dialog's settings over the preset's (trace-wasm settings.ts)
       mode: { enum: ['color', 'bw'] },
-      detail: int('0 to 100', { minimum: 0, maximum: 100 }),
-      smoothness: int('0 to 100', { minimum: 0, maximum: 100 }),
+      detail: int('level, 0 to 100', { minimum: 0, maximum: 100 }),
+      smoothness: int('level, 0 to 100', { minimum: 0, maximum: 100 }),
       corners: { enum: ['smooth', 'auto', 'sharp'] },
       layers: { enum: ['stacked', 'cutout'] },
       ignoreBackground: { enum: ['off', 'color'] },
@@ -649,7 +649,7 @@ export const OPS = {
         required: ['colors'],
         additionalProperties: false,
       },
-      decimals: int('0 to 4, default 2', { minimum: 0, maximum: 4 }),
+      decimals: int('count of decimal places, 0 to 4, default 2', { minimum: 0, maximum: 4 }),
     },
     required: ['image'],
     examples: ['{"op":"traceImage","image":"photo","preset":"flat"}'],
@@ -815,7 +815,7 @@ export const OPS = {
         description: 'upperBody, lowerBody or bone ids',
       },
       additive: bool('add its offsets to the keys there'),
-      weight: unit('default 1'),
+      weight: unit('0 to 1, default 1'),
     },
     required: ['motion'],
     examples: ['{"op":"applyMotion","motion":"wave","at":1000,"mask":"upperBody","crossfade":300}'],

@@ -33,6 +33,9 @@
 
 ### Added
 
+- `text diff <file> --from <older>` (MCP `text_diff`): the unified diff of two text files' lines, with `detail.changed` and `detail.diff` (docs/spec/editors/code-text.md, Compare).
+- Music reference recording: the ops `setReference` (name, hash and size the first time; then `offsetMs`, `volume`, `muted`), `clearReference` and `detectTempo {file}` (the tempo heard in a WAV or FLAC, written as the song's tempo); `music render --reference <file> --mix score|both|reference` (MCP `music_render.reference`, `mix`) mixes the recording in or writes it alone aligned to bar 1, with the warning `reference_mismatch` when the file is not the one the song was aligned to.
+- Design `setRichText` and `setTableCell` paragraphs take back the `marker` of an imported list paragraph as `design read` gives it.
 - `svg apply` IK softness and mix: `addIk` takes `mix` (0–1) and `softness` (px), the new op `setIk` changes them, and `setKeys`, `moveKey`, `removeKeys` and `removeTrack` take `ikMix` and `ikBend` on an IK chain's last bone.
 - SVG `applyMotion` blends with the keys already there on a rigged asset: `mask` (`upperBody`, `lowerBody` or bone ids), `crossfade` (ms) and `additive` with `weight` (0 to 1), baked into ordinary bone keys with planted feet kept (docs/spec/svg-asset-library.md, 10, Blending).
 - `image apply` layer tools, as the Image editor's commands (AI parity, 2026-12-07): `fitCanvas`, `alignLayer {align}`, `flipLayer {direction}`, `editShape`, `rasterizeLayer`, `ungroupLayer`, `selectFromLayer`, `pickColor {point}` (a read: no history step, and a batch of only `pickColor` writes no file back) and `removeColor` (background removal by colour, no model); `setLayer` takes `locked`, and `image read` marks a locked layer and gives each layer's content `box`. A PSD keeps the lock.

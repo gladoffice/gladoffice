@@ -119,7 +119,9 @@ const EXAMPLES: Partial<Record<MusicOpName, string[]>> = {
   transcribeAudio: [
     '{"op":"transcribeAudio","file":"hum.wav","section":"a","bar":1,"track":"melody","toKey":true}',
   ],
-  setReference: ['{"op":"setReference","offsetMs":1250,"volume":0.7}'],
+  setReference: [
+    '{"op":"setReference","name":"take.wav","hash":"9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08","size":96044,"offsetMs":1250,"volume":0.7}',
+  ],
   detectTempo: ['{"op":"detectTempo","file":"take.wav"}'],
   setBarNotes: [
     '{"op":"setBarNotes","section":"a","bar":1,"notes":"G4/4;mf B4/4 D5/4 B4/4 | C5/2. r/4 | E5/8;(1 D5/8;1) C5+E5/4~ C5+E5/2 | E5/8;3:2/8 D5/8 C5/8 B4/4 r/2 v2: G4/1"}',
