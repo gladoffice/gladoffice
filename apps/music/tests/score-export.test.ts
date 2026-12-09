@@ -112,15 +112,19 @@ it('music score PDF lays the systems out on pages with title and page numbers', 
   // the title only on page 1; each page carries its number
   for (let i = 1; i < pages; i++) expect(text[i]).not.toContain('Morning Light Étude')
   text.forEach((page, i) => expect(page).toMatch(new RegExp(`(^|\\s)${i + 1}(\\s|$)`)))
-  // without the accompaniment tracks: fewer staves, fewer pages
-  const notesOnly = await PDFDocument.load(
-    await exportScore(long(), 'pdf', options(undefined, false)),
-  )
-  expect(notesOnly.getPageCount()).toBeLessThan(pages)
   // no third-party request: the music font and the text faces come from our own files
   expect(fetched.every((url) => !/^https?:/.test(url) || url.startsWith(location.origin))).toBe(
     true,
   )
+})
+
+// apart from the test above: two long exports in one test outlast its limit at load 50-60
+it('music score PDF without the accompaniment tracks has fewer staves, so fewer pages', async () => {
+  const pages = async (tracks: boolean) =>
+    (
+      await PDFDocument.load(await exportScore(long(), 'pdf', options(undefined, tracks)))
+    ).getPageCount()
+  expect(await pages(false)).toBeLessThan(await pages(true))
 })
 
 it('music score PDF has no saved times: two exports give the same bytes', async () => {
