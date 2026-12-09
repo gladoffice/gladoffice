@@ -4,12 +4,19 @@
  * Shared document-state types and header/footer helpers used by App.tsx and
  * the extracted action modules (file-actions, review-actions, …).
  */
-import type { HeaderFooter, HfPartInfo, ParsedDocFull } from '@gladoffice/docx-engine'
+import type { ParsedDocFull } from '@gladoffice/docx-engine'
+import {
+  hfFromPart,
+  type HfVariantsState,
+  type HfView,
+} from '@gladoffice/docs-core/editor/hf-sections'
 
-/** first-page / even-page header & footer variants */
-export type HfVariantKey = 'headerFirst' | 'footerFirst' | 'headerEven' | 'footerEven'
-export type HfVariantsState = Record<HfVariantKey, HeaderFooter | null>
-export type HfView = 'default' | 'first' | 'even'
+export {
+  hfFromPart,
+  type HfVariantKey,
+  type HfVariantsState,
+  type HfView,
+} from '@gladoffice/docs-core/editor/hf-sections'
 
 /** Document rendering modes shared by the canvas and both UIs. */
 export type ViewMode = 'print' | 'web' | 'outline'
@@ -37,21 +44,6 @@ export {
   pendingNumberingDirty,
   type PendingNumbering,
 } from '@gladoffice/docs-core/editor/pending-numbering'
-
-export function hfFromPart(part: HfPartInfo | null | undefined): HeaderFooter | null {
-  // image-only parts (logo headers/footers) are not empty — the canvas path
-  // (hfHasVisibleContent) already counts images; keep both checks aligned
-  if (
-    !part ||
-    (!part.text && !part.hasPageNumber && part.paras.length === 0 && !part.images?.length)
-  )
-    return null
-  return {
-    text: part.text,
-    pageNumber: part.hasPageNumber,
-    paras: part.paras.length > 0 ? part.paras : undefined,
-  }
-}
 
 /**
  * Variant a canvas edge header/footer area shows (it follows its page, as in Word):

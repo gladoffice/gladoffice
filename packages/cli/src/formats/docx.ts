@@ -12,7 +12,6 @@ import {
   saveDocx,
   type CommentInfo,
   type HeaderFooter,
-  type HfPartInfo,
   type NoteInfo,
   type SaveOptions,
   type SourceInfo,
@@ -32,6 +31,7 @@ import { ensureDom } from '../dom'
 import { CliError, EXIT } from '../result'
 import { PARAGRAPH_MARKUP_KEPT } from '@gladoffice/docs-core/editor/convert/field-refusal'
 import { applySectionEdits } from './docx-sections'
+import { hfFromPart } from '@gladoffice/docs-core/editor/hf-sections'
 export { documentHtml, notesHtml, notesMarkdown, fillFromHtml } from './docx-html'
 export { importDesignMdDocx, applyDocOps } from './docx-apply'
 export type { DocOpsOutcome } from './docx-apply'
@@ -210,19 +210,6 @@ function listNumIds(
 function savedNumbering(doc: OpenDocument, json: unknown): SaveOptions['numbering'] {
   const used = pruneUnreferencedNumbering(doc.side.numbering, json as never)
   return pendingNumberingDirty(used) ? used : undefined
-}
-
-function hfFromPart(part: HfPartInfo | null | undefined): HeaderFooter | null {
-  if (
-    !part ||
-    (!part.text && !part.hasPageNumber && part.paras.length === 0 && !part.images?.length)
-  )
-    return null
-  return {
-    text: part.text,
-    pageNumber: part.hasPageNumber,
-    paras: part.paras.length > 0 ? part.paras : undefined,
-  }
 }
 
 function sideStateOf(parsed: Parsed): Omit<SideState, 'numbering'> {
