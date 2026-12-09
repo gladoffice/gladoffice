@@ -1289,7 +1289,8 @@ refuses one it lacks`, `setCamera sets, keeps and removes a page camera move`).
     gaps): after each op glued connector ends follow their shapes and a video's music that
     ended with it follows a new length (video.md, 3, V-N5); after a batch, the elements
     `add…` ops appended to a laid-out page without an `index` of their own, and copies of
-    them, join the section around them (or a new one before the footer), and every
+    them, join the section around the box their op gave them (or a new one before the
+    footer; a later op's layout pass does not move that box), and every
     laid-out page with a new element is laid out again (2026-12-09). An op's `index` keeps
     its element where it put it, after the footer too; a new section (an authored footer
     among them) stays a band of its own; a copy of an element already there and a group of

@@ -14,6 +14,7 @@ import { pageHeight } from '../utils/pages'
 import { themeOf } from '../utils/theme'
 import {
   boxFields,
+  DUPLICATE_STEP,
   element,
   elementId,
   pageIndex,
@@ -107,8 +108,8 @@ export function applyActionOp(doc: ArtboardDocument, op: ActionOp): OpRecord {
     case 'duplicateElement': {
       const { el, list, page } = element(doc, op.id)
       const [copy] = renameInputCopies(doc, [cloneElement(el, 0)])
-      copy!.x += op.dx ?? 16
-      copy!.y += op.dy ?? 16
+      copy!.x += op.dx ?? DUPLICATE_STEP
+      copy!.y += op.dy ?? DUPLICATE_STEP
       list.splice(list.indexOf(el) + 1, 0, copy!)
       // a layout frame places the copy, in the CLI as in the app (glued ends: settle.ts)
       relayIn(doc, page)

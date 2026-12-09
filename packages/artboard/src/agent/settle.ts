@@ -6,26 +6,37 @@ import { routeConnectors } from '../utils/connectors'
 import { findElement } from '../utils/pages'
 import { uid } from '../utils/id'
 import { followVideoEnd, isVideo } from '../video/model'
-import { relayIn } from './op-common'
+import { DUPLICATE_STEP, locate, relayIn } from './op-common'
 
 type Created = { op: string; created?: string; copies?: Record<string, string> }
 
 const isAdd = (r: Created) => /^add[A-Z]/.test(r.op) && r.created !== undefined
 
+type Box = { x: number; y: number; width: number; height: number }
+
 /**
- * What a batch leaves for its page's sections to place: the elements `add…` ops appended
- * without an `index` of their own, and copies of them. An op's index, a duplicate of an
- * element already there and a group of elements already there are where the batch put them.
+ * What a batch leaves for its page's sections to place, by id, with the box its op gave it
+ * (a later op's layout pass moves it into the page's flow): the top-level elements `add…`
+ * ops appended without an `index` of their own, and copies of them. An op's index, a
+ * duplicate of an element already there and a group of elements already there are where
+ * the batch put them.
  */
-function toPlace(records: Created[], ops: unknown[]): Set<string> {
-  const ids = new Set<string>()
-  records.forEach((r, i) => {
-    const appended = isAdd(r) && (ops[i] as { index?: unknown }).index === undefined
-    const copied =
-      r.op === 'duplicateElement' && Object.keys(r.copies ?? {}).some((id) => ids.has(id))
-    if (appended || copied) ids.add(r.created!)
-  })
-  return ids
+export type Placing = Map<string, Box>
+
+/** after each op, before the next can lay its page out */
+export function notePlacement(doc: ArtboardDocument, r: Created, op: object, placing: Placing) {
+  if (isAdd(r) && !('index' in op && op.index !== undefined)) {
+    const at = locate(doc, r.created!)
+    if (at && at.list === at.page.elements) {
+      const { x, y, width, height } = at.el
+      placing.set(at.el.id, { x, y, width, height })
+    }
+  }
+  const from = r.op === 'duplicateElement' && placing.get(Object.keys(r.copies ?? {})[0] ?? '')
+  if (from) {
+    const { dx = DUPLICATE_STEP, dy = DUPLICATE_STEP } = op as { dx?: number; dy?: number }
+    placing.set(r.created!, { ...from, x: from.x + dx, y: from.y + dy })
+  }
 }
 
 /** Where a batch's new elements went on a page laid out automatically. */
@@ -45,17 +56,19 @@ export interface Sectioned {
  * width, before the first section starting below them and never after the footer. A new
  * section (an authored footer among them) is a band already and stays one.
  */
-function sectionAdded(doc: ArtboardDocument, ids: Set<string>): Sectioned[] {
+function sectionAdded(doc: ArtboardDocument, placing: Placing): Sectioned[] {
   const out: Sectioned[] = []
   doc.pages.forEach((page, index) => {
     if (!page.autoLayout) return
-    const added = page.elements.filter((el) => ids.has(el.id) && el.role !== 'section')
+    const added = page.elements
+      .filter((el) => placing.has(el.id) && el.role !== 'section')
+      .map((el) => ({ ...el, ...placing.get(el.id)! }))
     if (!added.length) return
     const top = Math.min(...added.map((el) => el.y))
     const bottom = Math.max(...added.map((el) => el.y + el.height))
     const left = Math.min(...added.map((el) => el.x))
     const right = Math.max(...added.map((el) => el.x + el.width))
-    const rest = page.elements.filter((el) => !added.includes(el))
+    const rest = page.elements.filter((el) => !added.some((a) => a.id === el.id))
     const home = rest.find(
       (el): el is GroupElement =>
         el.type === 'group' &&
@@ -127,15 +140,15 @@ export function settleOp(doc: ArtboardDocument, before: ArtboardDocument | undef
 }
 
 /**
- * In place, after a batch (`records` one for each of `ops`): its new elements on a laid-out
- * page join its sections, and every laid-out page with a new element is laid out again.
+ * In place, after a batch: its new elements on a laid-out page join its sections, and every
+ * laid-out page with a new element is laid out again.
  */
 export function settleBatch(
   doc: ArtboardDocument,
   records: Created[],
-  ops: unknown[],
+  placing: Placing,
 ): Sectioned[] {
-  const sectioned = sectionAdded(doc, toPlace(records, ops))
+  const sectioned = sectionAdded(doc, placing)
   const added = records.filter(isAdd).map((r) => r.created!)
   doc.pages.forEach((page, i) => {
     if (!page.autoLayout || !added.some((id) => findElement(page, id))) return

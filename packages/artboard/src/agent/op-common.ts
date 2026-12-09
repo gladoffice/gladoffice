@@ -408,6 +408,9 @@ export function topLevelPage(doc: ArtboardDocument, ids: string[]): Page {
   return page
 }
 
+/** px a `duplicateElement` copy sits right of and below its original by default */
+export const DUPLICATE_STEP = 16
+
 /**
  * The page's stored geometry set to its layout at the document's width, in place (a copy or a
  * draft): an op that changes a laid-out page keeps the desktop design its layout's, in the CLI

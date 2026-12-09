@@ -134,7 +134,7 @@ const validParams = (v) =>
       ([k, x]) =>
         Number.isFinite(x) ||
         typeof x === 'boolean' ||
-        (typeof x === 'string' && (k === 'kf' || x.length <= (k === 'link' ? 2000 : 200))),
+        (typeof x === 'string' && (k === 'kf' || x.length <= (k === 'link' ? 4096 : 200))),
     ))
 
 /** the text effects' parameters and their ranges (docs/spec/motion.md, 9.35) */
