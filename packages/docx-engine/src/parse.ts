@@ -1266,6 +1266,7 @@ async function buildBlock(
           type: 'image',
           label: 'Image',
           imageDataUrl: image,
+          imageRId: rId,
           ...meta,
         }
       }
@@ -4096,10 +4097,11 @@ function extractRuns(
             )
           } else if (hyper) {
             // fold the field into plain link runs (the cached result keeps its
-            // formatting); regeneration emits w:hyperlink + a fresh rel
+            // formatting); regeneration writes the field again
             const linkVal: Run['link'] = {
               href: hyper.href,
               ...(hyper.tooltip ? { tooltip: hyper.tooltip } : {}),
+              field: true,
             }
             if (fieldCachedRuns.length > 0) {
               for (const cached of fieldCachedRuns) pushRun({ ...cached, link: linkVal }, rev)

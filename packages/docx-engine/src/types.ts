@@ -126,7 +126,8 @@ export interface Run {
   em?: 'dot' | 'comma' | 'circle' | 'underDot'
   /** hyperlink info; rId references an existing relationship in the original docx.
    *  plain: unstyled run of a bookmark link (Word shows it in the paragraph's ink) */
-  link?: { href: string; rId?: string; tooltip?: string; plain?: boolean }
+  /** `field`: read from a HYPERLINK field, and written back as one */
+  link?: { href: string; rId?: string; tooltip?: string; plain?: boolean; field?: boolean }
   /**
    * ids of comments whose range covers this run. Only set when the whole
    * commentRangeStart..End pair lives inside the same paragraph, so an edited
@@ -1242,6 +1243,8 @@ export interface TableParagraph extends ParaFormat {
   styleId?: string
   /** list paragraph inside the cell (w:numPr) */
   list?: { kind: 'bullet' | 'ordered'; numId: string; ilvl: number }
+  /** the cell paragraph it was opened as (both halves of an Enter keep it); set by the editor */
+  source?: number
 }
 
 /** One cell border (a w:tcBorders child element) */
@@ -1590,6 +1593,9 @@ export interface Block {
   imageDataUrl?: string
   /** the picture's Office 2016 `asvg:svgBlip` as an SVG data URL (type === 'image'); imageDataUrl is its fallback */
   imageSvgDataUrl?: string
+  /** the relationship of the picture shown, when it need not be the paragraph's first (a VML
+   * stamp beside a photo): the save edits that picture's run (onPicture) */
+  imageRId?: string
   /** OLE embed ProgID (o:OLEObject), e.g. "Excel.Sheet.12"; drives the friendly type caption */
   oleProgId?: string
   /** display size from wp:extent in CSS px (type === 'image') */

@@ -138,6 +138,7 @@ function runMarks(run: Run): PmMark[] {
         rId: run.link.rId ?? null,
         tooltip: run.link.tooltip ?? null,
         plain: run.link.plain === true,
+        field: run.link.field === true,
       },
     })
   if (run.refField !== undefined)

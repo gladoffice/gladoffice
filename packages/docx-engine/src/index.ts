@@ -55,6 +55,7 @@ export {
   setPPrChange,
   stripPPrChange,
   patchFieldParagraphXml,
+  onPicture,
   patchImageParagraphXml,
   patchMathTokens,
   patchTableCellTexts,

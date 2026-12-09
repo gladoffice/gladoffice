@@ -6,6 +6,7 @@ import {
   applyImageWrap,
   applyImageZOrder,
   applyShapeZOrderAt,
+  onPicture,
   patchImageParagraphXml,
   patchMathTokens,
   patchTableCellTexts,
@@ -568,9 +569,13 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
             : null
         if ((imagePatch || imageReplace) && original.originalXml) {
           changedCount++
-          let xml = imagePatch
-            ? patchImageParagraphXml(original.originalXml, imagePatch)
-            : original.originalXml
+          let xml = original.originalXml
+          if (imagePatch) {
+            // the alignment is the paragraph's, the rest the opened picture's
+            const { align, ...picture } = imagePatch
+            xml = onPicture(xml, original.imageRId, (run) => patchImageParagraphXml(run, picture))
+            if (align !== undefined) xml = patchImageParagraphXml(xml, { align })
+          }
           if (imagePatch?.wrap !== undefined) {
             const posOffset =
               imagePatch.posOffsetX !== undefined && imagePatch.posOffsetY !== undefined
@@ -623,6 +628,7 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
                     base64: imageReplace.base64,
                     mime: imageReplace.mime as NewImage['mime'],
                     ...(imageReplace.svg ? { svg: imageReplace.svg } : {}),
+                    ...(original.imageRId ? { rId: original.imageRId } : {}),
                   },
                 }
               : {}),

@@ -60,6 +60,19 @@ export interface ImagePatch {
 }
 
 /**
+ * `edit` applied to the run holding the picture `rId` (the one the editor opened), or to the
+ * whole paragraph without one: the picture edits take the paragraph's first picture, which in
+ * a paragraph with a photo and a VML stamp need not be it.
+ */
+export function onPicture(xml: string, rId: string | undefined, edit: (xml: string) => string) {
+  const at = rId ? xml.search(new RegExp(`\\br:(?:embed|link|id)\\s*=\\s*["']${rId}["']`)) : -1
+  const start = at < 0 ? -1 : Math.max(xml.lastIndexOf('<w:r>', at), xml.lastIndexOf('<w:r ', at))
+  const end = start < 0 ? -1 : xml.indexOf('</w:r>', at)
+  if (end < 0) return edit(xml)
+  return xml.slice(0, start) + edit(xml.slice(start, end)) + xml.slice(end)
+}
+
+/**
  * Rewrite the display size (wp:extent + a:xfrm a:ext) and/or paragraph
  * alignment (w:jc) of an image paragraph, leaving everything else untouched.
  */
@@ -800,6 +813,17 @@ function patchCellXml(tcXml: string, paras: readonly CellParaPatch[]): string | 
       .join('')
   }
   const aligned = paras.length === originals.length
+  // each written paragraph's original: index for index, or after Enter the one it was opened
+  // as, every original in order with nothing removed
+  const sources = paras.map((entry, i) =>
+    aligned ? i : entry && typeof entry === 'object' ? entry.source : undefined,
+  )
+  const home =
+    sources.every(
+      (s, i) => s === (i ? sources[i - 1]! : 0) || (i > 0 && s === sources[i - 1]! + 1),
+    ) && sources.at(-1) === originals.length - 1
+      ? (sources as number[])
+      : null
   const written = paras.map((entry, i) => {
     if (entry === null) return originals[i] ?? ''
     if (typeof entry === 'string') {
@@ -808,11 +832,13 @@ function patchCellXml(tcXml: string, paras: readonly CellParaPatch[]): string | 
         ? `<w:p>${firstPPr}${keep}</w:p>`
         : `<w:p>${firstPPr}<w:r>${rPr}${cellRunContentXml(entry)}</w:r>${keep}</w:p>`
     }
-    const template = originals[Math.min(i, originals.length - 1)] ?? ''
+    const template = originals[home?.[i] ?? Math.min(i, originals.length - 1)] ?? ''
     const emitted = runsXml(entry.runs, null)
     const emittedMedia = new Set(mediaRIds(emitted))
-    const keep = aligned
-      ? carriedRunsOf(template, emittedMedia)
+    const keep = home
+      ? home[i] !== home[i - 1]
+        ? carriedRunsOf(template, emittedMedia)
+        : ''
       : i === 0
         ? originals.map((p) => carriedRunsOf(p, emittedMedia)).join('')
         : ''
@@ -831,14 +857,32 @@ function patchCellXml(tcXml: string, paras: readonly CellParaPatch[]): string | 
     const lost = lostMarkers(p, writtenKeys, carried)
     return { starts: own.starts + lost.starts, ends: own.ends + lost.ends }
   })
-  // paragraph for paragraph, each goes back where it was, so what wraps it (a content control)
-  // and the markers between paragraphs stay as read
-  if (aligned) {
+  // a paragraph split from one in a content control: inside a repeating-section item, as
+  // Word's own Enter there adds to the item; else after the controls that end with it
+  const splitAt = (seg: { start: number; end: number }) => {
+    const open: number[] = []
+    for (const m of tcXml.slice(0, seg.start).matchAll(/<w:sdt[\s>]|<\/w:sdt>/g))
+      if (m[0][1] === '/') open.pop()
+      else open.push(m.index)
+    const inner = open.at(-1)
+    const pr = inner === undefined ? '' : tcXml.slice(inner, tcXml.indexOf('</w:sdtPr>', inner))
+    if (pr.includes('<w15:repeatingSectionItem')) return seg.end
+    return seg.end + /^(?:\s*<\/w:sdtContent>\s*<\/w:sdt>)*/.exec(tcXml.slice(seg.end))![0].length
+  }
+  // each original's first paragraph goes back where it was, so what wraps it (a content
+  // control) and the markers between paragraphs stay as read
+  if (home) {
     let out = ''
     let cursor = 0
     segs.forEach((seg, i) => {
-      out += tcXml.slice(cursor, seg.start) + withMarkers(written[i]!, marks[i]!)
-      cursor = seg.end
+      const group = written.filter((_, w) => home[w] === i)
+      const at = group.length > 1 ? splitAt(seg) : seg.end
+      out +=
+        tcXml.slice(cursor, seg.start) +
+        withMarkers(group[0]!, marks[i]!) +
+        tcXml.slice(seg.end, at) +
+        group.slice(1).join('')
+      cursor = at
     })
     return out + tcXml.slice(cursor)
   }
@@ -874,7 +918,7 @@ function cellRunContentXml(text: string): string {
 }
 
 /** one cell paragraph: control-char text (legacy first-run-rPr rebuild), rich runs, or null = keep the original paragraph bytes */
-export type CellParaPatch = string | { runs: Run[] } | null
+export type CellParaPatch = string | { runs: Run[]; source?: number } | null
 
 /** per-cell patch: paragraph patches, or nested-table cell texts by nested index */
 export type CellTextsPatch =
@@ -2903,6 +2947,7 @@ function runsXml(input: Run[], allocate: ((href: string) => string) | null): str
         while (i < to && runs[i].link && runs[i].link!.href === href) {
           const next = runs[i].link!.rId
           if (group.length > 0 && next !== undefined && rId !== undefined && next !== rId) break
+          if (!runs[i].link!.field !== !run.link.field) break
           rId = rId ?? next
           group.push(runs[i])
           i++
@@ -2911,7 +2956,17 @@ function runsXml(input: Run[], allocate: ((href: string) => string) | null): str
         for (let j = groupStart; j < i; j++) parts.push(startsAt(j))
         const tooltip = group[0]?.link?.tooltip
         const tipAttr = tooltip ? ` w:tooltip="${escapeXmlAttr(tooltip)}"` : ''
-        if (href.startsWith('#')) {
+        if (run.link.field) {
+          const instr = ` HYPERLINK "${href}"${tooltip ? ` \\o "${tooltip}"` : ''} `
+          const fld = (type: string) => `<w:r><w:fldChar w:fldCharType="${type}"/></w:r>`
+          parts.push(
+            fld('begin') +
+              `<w:r><w:instrText xml:space="preserve">${escapeXmlText(instr)}</w:instrText></w:r>` +
+              fld('separate') +
+              group.map((r) => runFragmentXml(r, false)).join('') +
+              fld('end'),
+          )
+        } else if (href.startsWith('#')) {
           const inner = group.map((r) => runFragmentXml(r, true)).join('')
           parts.push(
             `<w:hyperlink w:anchor="${escapeXmlAttr(href.slice(1))}"${tipAttr}>${inner}</w:hyperlink>`,
