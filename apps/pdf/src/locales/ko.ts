@@ -975,4 +975,13 @@ export default {
   'aiSteps.textStyle': '페이지 개체의 텍스트 서식 변경',
   'aiSteps.redactArea': '영역 가림 처리',
   'aiSteps.redactionsApply': '가림 처리 표시 적용',
+  // English until Dot translates them (tmp/pdf-aisteps/DOT-ITEMS.md)
+  'aiSteps.replace': 'Replaced {pages}',
+  'aiSteps.linksList': 'Read the links',
+  'aiSteps.attachmentsList': 'Read the attached files',
+  'aiSteps.attachmentAdd': 'Attached a file',
+  'aiSteps.attachmentRemove': 'Removed the attached file {text}',
+  'aiSteps.attachmentSave': 'Saved the attached file {text}',
+  'aiSteps.imagesSave': 'Saved the images',
+  'aiSteps.securityRead': 'Read the security settings',
 } satisfies Record<keyof typeof en, string>;

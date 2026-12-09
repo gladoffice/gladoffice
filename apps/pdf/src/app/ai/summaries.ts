@@ -145,6 +145,16 @@ const SUMMARIES: Record<string, (input: Input) => string> = {
   pdf_bookmarks_set: () => say('bookmarksSet'),
   pdf_compress: () => say('compress'),
   pdf_ocr: (input) => on(input, 'ocr'),
+  pdf_pages_replace: (input) => say('replace', { pages: pagesOf(input) }),
+  pdf_links_list: (input) => on(input, 'linksList'),
+  pdf_attachments_list: () => say('attachmentsList'),
+  pdf_attachment_add: () => say('attachmentAdd'),
+  pdf_attachment_remove: (input) => say('attachmentRemove', { text: quote(input.name) }),
+  pdf_extract: (input) =>
+    input.what === 'images'
+      ? on(input, 'imagesSave')
+      : say('attachmentSave', { text: quote(input.name) }),
+  pdf_security_read: () => say('securityRead'),
 };
 
 /**

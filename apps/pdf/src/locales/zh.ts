@@ -955,4 +955,13 @@ export default {
   'aiSteps.textStyle': '调整页面对象的文本样式',
   'aiSteps.redactArea': '涂黑区域',
   'aiSteps.redactionsApply': '应用涂黑标记',
+  // English until Dot translates them (tmp/pdf-aisteps/DOT-ITEMS.md)
+  'aiSteps.replace': 'Replaced {pages}',
+  'aiSteps.linksList': 'Read the links',
+  'aiSteps.attachmentsList': 'Read the attached files',
+  'aiSteps.attachmentAdd': 'Attached a file',
+  'aiSteps.attachmentRemove': 'Removed the attached file {text}',
+  'aiSteps.attachmentSave': 'Saved the attached file {text}',
+  'aiSteps.imagesSave': 'Saved the images',
+  'aiSteps.securityRead': 'Read the security settings',
 } satisfies Record<keyof typeof en, string>;

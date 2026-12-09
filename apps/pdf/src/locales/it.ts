@@ -992,4 +992,13 @@ export default {
   'aiSteps.textStyle': 'Stile del testo modificato',
   'aiSteps.redactArea': 'Aree oscurate',
   'aiSteps.redactionsApply': 'Contrassegni di oscuramento applicati',
+  // English until Dot translates them (tmp/pdf-aisteps/DOT-ITEMS.md)
+  'aiSteps.replace': 'Replaced {pages}',
+  'aiSteps.linksList': 'Read the links',
+  'aiSteps.attachmentsList': 'Read the attached files',
+  'aiSteps.attachmentAdd': 'Attached a file',
+  'aiSteps.attachmentRemove': 'Removed the attached file {text}',
+  'aiSteps.attachmentSave': 'Saved the attached file {text}',
+  'aiSteps.imagesSave': 'Saved the images',
+  'aiSteps.securityRead': 'Read the security settings',
 } satisfies Record<keyof typeof en, string>;

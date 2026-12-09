@@ -967,4 +967,13 @@ export default {
   'aiSteps.textStyle': 'تم تعديل تنسيق النص',
   'aiSteps.redactArea': 'تم حجب مناطق',
   'aiSteps.redactionsApply': 'تم تطبيق علامات الحجب',
+  // English until Dot translates them (tmp/pdf-aisteps/DOT-ITEMS.md)
+  'aiSteps.replace': 'Replaced {pages}',
+  'aiSteps.linksList': 'Read the links',
+  'aiSteps.attachmentsList': 'Read the attached files',
+  'aiSteps.attachmentAdd': 'Attached a file',
+  'aiSteps.attachmentRemove': 'Removed the attached file {text}',
+  'aiSteps.attachmentSave': 'Saved the attached file {text}',
+  'aiSteps.imagesSave': 'Saved the images',
+  'aiSteps.securityRead': 'Read the security settings',
 } satisfies Record<keyof typeof en, string>;
