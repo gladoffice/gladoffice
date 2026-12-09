@@ -194,6 +194,7 @@ describe('the Astro project’s standard pages (website-app.md, Export › Astro
       ...home.elements,
       band('foot', 'footer', ['Made with {care}']),
     ]
+    ;(home.elements[0] as GroupElement).children[0]!.link = { page: home.id }
     const { files } = project(withBands(doc))
     const header = text(files, 'src/components/SiteHeader.astro')
     const footer = text(files, 'src/components/SiteFooter.astro')
@@ -203,7 +204,12 @@ describe('the Astro project’s standard pages (website-app.md, Export › Astro
     expect(header).toContain('class="artboard-frame"')
     expect(files.has('src/styles/site-header.css')).toBe(true)
     // the header keeps its runtime (the menu); the footer runs none and has braces as text
-    expect(header).toMatch(/<script [^>]*src="js\/site\.js"[^>]*is:inline/)
+    // from the site's root, as the generated pages are in folders (blog/, tag/<name>/)
+    expect(header).toMatch(/<script [^>]*src="\/js\/site\.js"[^>]*is:inline/)
+    expect(header).toContain('href="/index.html"')
+    expect(header + footer).not.toMatch(
+      /\s(?:data-)?(?:src|href|poster|model3d-src)="(?![a-z][a-z0-9+.-]*:|\/|#)/,
+    )
     expect(footer).not.toContain('<script')
     expect(footer).toContain('Made with &#123;care&#125;')
     // one main landmark and one skip link on a generated page: the layout's

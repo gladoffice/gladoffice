@@ -5,6 +5,7 @@ import type { ArtboardDocument, CanvasElement } from '../../types'
 // Page.generated (a generated standard page's path, in memory) is declared there
 import type {} from '../../site/standard'
 import { fromBase64 } from '@gladoffice/platform/base64'
+import { safeFlyThroughSvg } from '../../fly-through/sanitize'
 
 const EXT: Record<string, string> = {
   'image/png': 'png',
@@ -43,6 +44,19 @@ export function decodeDataUrl(url: string): { mime: string; bytes: Uint8Array } 
 }
 
 /**
+ * Whether an SVG runs nothing and reaches nothing even opened by its own address, in the
+ * site's origin (docs/spec/editors/design.md, HTML export formats): the fly-through's gate,
+ * and none of what slips past a string test (a character reference spelling `javascript:`,
+ * `<set>` or `<animate>` rewriting a link, an XSLT stylesheet, HTML elements, an element
+ * behind any namespace prefix, which may hold a dot).
+ */
+const inertSvg = (svg: string): boolean =>
+  safeFlyThroughSvg(svg) &&
+  !/&#|<\?xml-stylesheet|\/1999\/xhtml|<\s*(?:[^\s<>/:]+:)?(?:script|foreignObject|iframe|object|embed|set|animate)\b/i.test(
+    svg,
+  )
+
+/**
  * Moves every embedded (data URL) picture, video, audio clip and clip poster into its own
  * file: `assets/1.png`, … The same file used several times is stored once. Returns a copy
  * of the document pointing at those files; web (https) addresses are left as they are.
@@ -63,9 +77,12 @@ export function extractAssets(doc: ArtboardDocument): {
     if (!path) {
       const data = decodeDataUrl(url)
       if (!data) return url
-      // an SVG stays a data URL in its <img>, where it runs no script: as a file of the
-      // site, opened by its address, it would run its own script in the site's origin
-      if (data.mime.toLowerCase() === 'image/svg+xml') return url
+      // any other SVG stays a data URL in its <img>, where it runs no script
+      if (
+        data.mime.toLowerCase() === 'image/svg+xml' &&
+        !inertSvg(new TextDecoder().decode(data.bytes))
+      )
+        return url
       path = `assets/${byUrl.size + 1}.${fileExt(data.mime)}`
       byUrl.set(url, path)
       files.set(path, data.bytes)

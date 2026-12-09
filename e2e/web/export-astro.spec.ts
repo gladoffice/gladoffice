@@ -51,7 +51,7 @@ async function checkAstro(page: Page, testInfo: TestInfo, template: string) {
 
   const pkg = JSON.parse(text('package.json'))
   expect(Object.keys(pkg.dependencies)).toEqual(['astro'])
-  expect(pkg.dependencies.astro).toMatch(/^\d+\.\d+\.\d+$/)
+  expect(pkg.dependencies.astro).toMatch(/^\^\d+\.\d+\.\d+$/)
   expect(text('astro.config.mjs')).toContain("output: 'static'")
   expect(text('README.md')).toContain('npm run dev')
   expect(text('src/layouts/Base.astro')).toContain('<slot name="head" />')

@@ -2816,7 +2816,7 @@
       "surface": "dialog",
       "defined": "packages/artboard/src/components/dialogs/export-formats.ts",
       "tests": [
-        "packages/artboard/src/export/html/astro.test.ts › an Astro project has package.json with astro pinned, a static config, a layout and a page per page file",
+        "packages/artboard/src/export/html/astro.test.ts › an Astro project has package.json with a caret range of astro, a static config, a layout and a page per page file",
         "packages/artboard/src/mount-exports.test.ts › the artboard exports a website as an Astro project without its dialog",
         "e2e/web/export-astro.spec.ts › a plain website exports as an Astro project"
       ],
