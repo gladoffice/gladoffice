@@ -24,7 +24,8 @@ import {
   needsFreshSaveGesture,
   needsSaveFormatChoice,
 } from '../../save-intent'
-import { fileNameFor, firstSaveStem } from '../../doc-name'
+import { firstSaveStem } from '@gladoffice/platform/file-stem'
+import { fileNameFor } from '../../doc-name'
 import { scheduleIdle, whenInputRests } from '../../idle'
 import { isViewer, tileKind } from '../../file-kind'
 import { messageForError } from '../error-message'

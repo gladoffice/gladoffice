@@ -4,7 +4,7 @@
 // a confirmation when there are any); Export subtitles saves them through the host.
 import { t } from '../../i18n'
 import { editor } from '../../store/editorStore.svelte'
-import { safeFileName } from '../../export/gladoffice-file'
+import { exportStem } from '../../utils/first-title'
 import { replaceCaptions } from '../../video/ops'
 import { readSubtitles, type SubtitleCue } from '@gladoffice/platform/subtitles'
 import { captionsFile, SUBTITLE_TYPES, type SubtitleFormat } from '../../video/subtitles'
@@ -52,6 +52,6 @@ export async function importSubtitles(file: File): Promise<boolean> {
 export function subtitleFile(format: SubtitleFormat): { blob: Blob; name: string } {
   return {
     blob: new Blob([captionsFile(editor.doc, format)], { type: SUBTITLE_TYPES[format] }),
-    name: `${safeFileName(editor.doc.name)}.${format}`,
+    name: `${exportStem(editor.doc, editor)}.${format}`,
   }
 }

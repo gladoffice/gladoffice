@@ -26,7 +26,6 @@ import { ui } from './components/uiState.svelte'
 import { hasMacros } from '@gladoffice/ooxml-repair/has-macros'
 import { annotate } from './annotate/state.svelte'
 import { toggleAnnotate, watchAnnotate } from './annotate/report.svelte'
-import { safeFileName } from './export/gladoffice-file'
 import { withFontsAndInfo } from './export/pptx-write'
 import { fillDeco } from './utils/deco'
 import type { SemanticAsk } from './export/semantic'
@@ -46,7 +45,7 @@ import {
   gladofficeFileName,
   UNTITLED_DESIGN,
 } from './utils/factory'
-import { firstPageTitle } from './utils/first-title'
+import { exportStem, firstPageTitle } from './utils/first-title'
 export { gladofficeFileName }
 import { resolveKind } from './export/html/kind'
 import {
@@ -517,7 +516,9 @@ export async function mountEditor(
   // A new design keeps one ID for its whole life, like every other editor's documents.
   let fileId = opened?.id ?? context.file?.id ?? crypto.randomUUID()
   let fileName = opened?.name ?? context.file?.name
+  editor.fileStem = fileName?.replace(/\.\w+$/, '')
   let lastTitle: string | null = null
+  let reportedName: string | null = null
   let lastEdit: number | null = null
   let lastDirty = false
   // the design's revision for the shell: one more each time its edit stamp moves, an undo and a
@@ -572,6 +573,10 @@ export async function mountEditor(
     storage: context.platform?.settings,
     desktop: context.platform?.app === 'desktop',
     onTitle: (title) => {
+      // a name the document took itself (the AI's renameDocument, an undo) is its name for exports
+      if (reportedName !== null && title !== reportedName && title !== editor.untitledName)
+        editor.fileStem = title
+      reportedName = title
       // a PowerPoint file keeps its extension in the tab, like every opened file
       if (pptx) title = `${title}${/\.\w+$/.exec(fileName ?? '')?.[0] ?? '.pptx'}`
       if (title === lastTitle) return
@@ -772,6 +777,7 @@ export async function mountEditor(
     saved(file) {
       fileId = file.id
       fileName = file.name
+      editor.fileStem = file.name.replace(/\.\w+$/, '')
       editor.neverSaved = false
       if (pending !== null && editor.doc.updatedAt === pending) editor.markSaved()
       else if (pending !== null) editor.dirty = true
@@ -780,6 +786,7 @@ export async function mountEditor(
     // the tab's name is the document's (docs/spec/editors.md, Design › No name field): not an
     // edit, so no undo step and no unsaved change
     rename(name) {
+      editor.fileStem = name
       editor.mapDocument((doc) => void (doc.name = name), { noHistory: true })
     },
     ...(agent ? { agent } : {}),
@@ -814,7 +821,7 @@ export async function mountEditor(
           ? undefined
           : (await dialog()).exportedPages(doc, settings.pages, format)
       const kind = resolveKind(doc)
-      const name = safeFileName(doc.name)
+      const name = exportStem(doc, editor)
       let blob: Blob
       let file = `${name}.${format}`
       // asked by an AI or a batch: no font choice, the fallback fonts and a notice

@@ -43,6 +43,7 @@
     "./canonical-json": "./src/canonical-json.ts",
     "./json-lines": "./src/json-lines.ts",
     "./escape": "./src/escape.ts",
+    "./file-stem": "./src/file-stem.ts",
     "./expression": "./src/expression.ts",
     "./text": "./src/text.ts",
     "./xml-tag": "./src/xml-tag.ts",
