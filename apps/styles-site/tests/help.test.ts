@@ -47,7 +47,6 @@ import en from '../src/help/i18n/en'
 import { headLinks } from '../src/help/lib/head'
 import { INDEX_IDS, allowMissing, makeLinks, pathOf } from '../src/help/lib/links'
 import { makeModel } from '../src/help/lib/model'
-import { appNameHtml, chips, iconLinks } from '../src/help/lib/parts'
 import { helpSitemap, sitemapLanguages } from '../src/help/lib/sitemap'
 import { escapeMarkup } from '@gladoffice/platform/escape'
 import { SHORTCUT_APPS } from '../src/help/lib/shortcuts'
@@ -408,7 +407,9 @@ describe('help site', () => {
     expect(Object.keys(NAMES_AHEAD_OF_SHELL)).toEqual([])
   })
 
-  it("app names in a language are the shell's names in that language", () => {
+  it("app names in a language are the shell's names in that language", async () => {
+    // lib/parts reads .cache/help.json when it loads: import it after beforeAll wrote it
+    const { appNameHtml } = await import('../src/help/lib/parts')
     for (const lang of SITE_LANGS) {
       if (lang === 'en') continue
       const shell = SHELLS[`../../web/src/i18n/${lang}.ts`]
@@ -426,7 +427,8 @@ describe('help site', () => {
     expect(appNameHtml('doc')).toBe(escapeMarkup(APPS.nameOf('doc')))
   })
 
-  it('chips and linked format icons are left to right', () => {
+  it('chips and linked format icons are left to right', async () => {
+    const { chips, iconLinks } = await import('../src/help/lib/parts')
     // a format with a page is a link, one without is a span: both read `.ext` left to right
     const row = chips(['pdf', 'zzz'], 'ar')
     const tags = [...row.matchAll(/<li>(<(?:a|span)\b[^>]*>)/g)].map((m) => m[1]!)
