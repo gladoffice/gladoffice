@@ -13,8 +13,10 @@ import {
   extension,
   readInput,
   resolveInput,
+  preflightWrite,
   resolveOutput,
   writeChecked,
+  writeOutput,
 } from '../fs'
 import { runApplyBatch } from '../batch'
 import { APP_RUNTIME, opSuggestion, PAGE_IMAGE_SESSION } from '../op-errors'
@@ -223,6 +225,7 @@ async function apply(
       if (extension(abs) !== 'pdf') throw new Error('not a .pdf file')
       return readInput(abs)
     },
+    readAttachment: (other: string) => readInput(resolveInput(other, ctx)),
     readPicture: pictures.read,
     encodeJpeg: pictures.encodeJpeg,
   }
@@ -268,13 +271,15 @@ async function apply(
   const dry = flagBool(args, 'dry-run')
   const target = out === undefined ? path : absolutePath(out, ctx)
   const stem = basename(target).replace(/\.pdf$/i, '')
-  // a suffix given twice in one batch (two N-ups) numbers its later files: -nup, -nup-2
-  const seen = new Map<string, number>()
+  // a name given twice in one batch (two N-ups) numbers its later files: -nup, -nup-2; names
+  // compare in lower case for a case-insensitive volume
+  const used = new Set<string>()
   const parts = result.outputs.map((o) => {
-    const n = (seen.get(o.suffix) ?? 0) + 1
-    seen.set(o.suffix, n)
-    const suffix = n === 1 ? o.suffix : `${o.suffix}-${n}`
-    return { ...o, suffix, path: join(dirname(target), `${stem}${suffix}.pdf`) }
+    const ext = o.ext ?? 'pdf'
+    let suffix = o.suffix
+    for (let n = 2; used.has(`${suffix}.${ext}`.toLowerCase()); n++) suffix = `${o.suffix}-${n}`
+    used.add(`${suffix}.${ext}`.toLowerCase())
+    return { ...o, suffix, path: join(dirname(target), `${stem}${suffix}.${ext}`) }
   })
   const detail: Record<string, unknown> = {
     ops: ops.length,
@@ -295,7 +300,11 @@ async function apply(
     ? resolveOutput(out, ctx, { fallback: path, force, fresh: out !== undefined })
     : undefined
   const written = parts.map((p) => resolveOutput(p.path, ctx, { force, fresh: true }))
-  for (const [i, part] of parts.entries()) await writeChecked(written[i]!, part.bytes)
+  // written as they are: an attached .docx gets no Office repair
+  for (const [i, part] of parts.entries()) {
+    await preflightWrite(written[i]!)
+    writeOutput(written[i]!, part.bytes)
+  }
   if (main) await writeChecked(main, result.bytes!)
   const made = parts.length ? ` and ${plural(parts.length, 'file')} beside it` : ''
   const outputPath =

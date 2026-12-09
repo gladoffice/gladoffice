@@ -122,7 +122,7 @@ register({
 })
 
 /** `layout` (gallery name, 0-based index or part path) or the legacy `layoutPath` → layout part path. */
-function resolveLayoutPath(op: Op, ctx: OpContext): string {
+export function resolveLayoutPath(op: Op, ctx: OpContext): string {
   const layouts = listSlideLayouts(ctx.opened.archive)
   const ref = op.layout ?? op.layoutPath
   const available = () => layouts.map((l, i) => `${i}: "${l.name}"`).join(', ')

@@ -211,7 +211,7 @@ export const PDF_ANNOTATION_OPS: readonly AnnotationOp[] = [
   {
     tool: opTool(
       'pdf_markup_add',
-      'Highlight, underline, strike out or squiggly-underline exact text found on explicit pages with the normal PDF search. Marks every match (at most 200) unless occurrence picks one match counted across the listed pages in page order. Creates review annotations; page text is unchanged.',
+      'Mark up exact text found on explicit pages by the normal PDF search. Marks every match (at most 200) unless occurrence picks one match counted across the listed pages in page order. Creates review annotations; page text is unchanged.',
       {
         pages: schema.pages(),
         query: schema.text(512),
@@ -230,7 +230,7 @@ export const PDF_ANNOTATION_OPS: readonly AnnotationOp[] = [
   {
     tool: opTool(
       'pdf_shape_add',
-      'Draw a rectangle, ellipse, line, arrow, polygon or polyline annotation on a page. A rectangle or ellipse takes rect, a line or arrow start and end, a polygon (at least 3) or polyline (at least 2) points, in native PDF points.',
+      'Draw a shape annotation on a page. A rectangle or ellipse takes rect, a line or arrow start and end, a polygon (at least 3) or polyline (at least 2) points, in native PDF points.',
       {
         page: schema.page,
         shape: {
@@ -293,7 +293,7 @@ export const PDF_ANNOTATION_OPS: readonly AnnotationOp[] = [
   {
     tool: opTool(
       'pdf_textbox_add',
-      'Add a text box (FreeText annotation) with the given text in a rectangle of native PDF points. pointTo makes it a callout whose line points from the box to that point, as the Callout tool draws. It sits on top of the page; use pdf_text_insert to add text to the page content itself.',
+      'Add a text box (FreeText annotation). It holds the given text in a rectangle of native PDF points. pointTo makes it a callout whose line points from the box to that point, as the Callout tool draws. It sits on top of the page; use pdf_text_insert to add text to the page content itself.',
       {
         page: schema.page,
         rect: schema.rect,
@@ -339,7 +339,7 @@ export const PDF_ANNOTATION_OPS: readonly AnnotationOp[] = [
   {
     tool: opTool(
       'pdf_stamp_add',
-      'Add a text stamp (for example APPROVED or DRAFT) in a rectangle of native PDF points.',
+      'Add a text stamp such as APPROVED. It goes in a rectangle of native PDF points.',
       { page: schema.page, rect: schema.rect, text: schema.text(64), color: schema.color },
       ['color'],
     ),

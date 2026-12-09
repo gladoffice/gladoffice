@@ -26,7 +26,7 @@ export const slidesCommand: CommandDef = {
     {
       name: 'layouts',
       description:
-        'read: also list the deck layouts (name, index, placeholders) for addSlideWithLayout',
+        'read: also list the deck layouts (name, index, path, placeholders, elements) and masters, for addSlideWithLayout and target.part',
     },
     {
       name: 'max-chars',

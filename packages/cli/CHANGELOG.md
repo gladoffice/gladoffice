@@ -34,6 +34,8 @@
 ### Added
 
 - `convert` writes a Word file as plain text (`--to txt`, warning `formatting_dropped`) and a workbook's active sheet (or `--sheet`) as TSV or JSON records (`--to tsv|json`), as the apps' Save As do.
+- Slides `addLayout {copy, name}`, `renameLayout {layout, name}` and `removeLayout {layout}` on a .pptx; `slides read --layouts` gives each layout's `path` and elements and the `masters`, whose paths element ops take as `target.part`.
+- PDF `pdf_attachment_add {file, name?, description?}`, `pdf_attachment_remove {name}` and `pdf_extract {what: attachment|images, name?, pages?, skipSmall?, dedupe?, format?}`; extract writes files beside the output (`detail.outputs`), which need not be PDFs.
 - Design `recolorDesign {palette, mode?, font?}` maps a design onto a palette (the Recolor panel); design `removeBackground` runs the cut-out model in the command line's own process, as `image apply` does.
 - `convert x.xlsx --to html` writes the visible sheets as one HTML page of tables (values as displayed), the page Sheets' File › Export HTML writes; sheet `setFilterCriteria` takes `conditions` (one or two `{operator, value}`, `and`), the Advanced Filter's "amount > 100".
 - `docs apply` (MCP `docs_apply`): `setHeaderFooter` takes `align` and `font`, and `{DATE}` / `{TIME}` become date and time fields; `setFont` and `setMatchedFont` take the Font dialog's `doubleStrike`, `caps`, `hidden`, `scale`, `spacing`, `position` and `kerning` (docs/spec/docs-shared-agent.md).

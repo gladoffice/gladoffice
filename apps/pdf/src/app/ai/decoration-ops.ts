@@ -101,7 +101,7 @@ export const PDF_DECORATION_EDIT_OPS: readonly DecorationOp[] = [
   {
     tool: opTool(
       'pdf_header_footer_add',
-      'Add centered header and footer text to explicit one-based pages. Supports normal page macros.',
+      'Add centered header and footer text to the pages. Pages are one-based; supports normal page macros.',
       {
         pages: schema.pages(),
         header: { type: 'string', maxLength: 4096 },

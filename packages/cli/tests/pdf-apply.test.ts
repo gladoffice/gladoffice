@@ -218,6 +218,41 @@ describe('gladoffice pdf read and apply', () => {
     expect(await texts(pdf)).toEqual(['One', 'Two'])
   })
 
+  it('pdf apply writes attached files as they are, each under its own name', async () => {
+    const dir = tempDir()
+    const pdf = writeMinimalPdf(join(dir, 'source.pdf'), ['One'])
+    // not a real deck: an Office repair on the way out would refuse or change it
+    writeFileSync(join(dir, 'report.pptx'), 'not a zip')
+    writeFileSync(join(dir, 'b.pptx'), 'second')
+    await cli([
+      'pdf',
+      'apply',
+      pdf,
+      '--ops',
+      ops(dir, [
+        { op: 'pdf_attachment_add', file: join(dir, 'report.pptx') },
+        { op: 'pdf_attachment_add', file: join(dir, 'b.pptx'), name: 'Report.pptx' },
+        { op: 'pdf_attachment_add', file: join(dir, 'b.pptx'), name: 'report-2.pptx' },
+      ]),
+    ])
+    const saved = await cli([
+      'pdf',
+      'apply',
+      pdf,
+      '--out',
+      join(dir, 'out.pdf'),
+      '--ops',
+      ops(dir, [
+        { op: 'pdf_extract', what: 'attachment', name: 'report.pptx' },
+        { op: 'pdf_extract', what: 'attachment', name: 'Report.pptx' },
+        { op: 'pdf_extract', what: 'attachment', name: 'report-2.pptx' },
+      ]),
+    ])
+    const paths = saved.json().detail.outputs.map((o: { path: string }) => o.path)
+    expect(new Set(paths.map((p: string) => p.toLowerCase())).size).toBe(3)
+    expect(readFileSync(paths[0], 'utf8')).toBe('not a zip')
+  })
+
   it('pdf apply points a single unknown op to the PDF guide', async () => {
     const dir = tempDir()
     const pdf = writeMinimalPdf(join(dir, 'source.pdf'), ['One'])

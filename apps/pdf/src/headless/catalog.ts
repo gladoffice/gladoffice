@@ -29,6 +29,11 @@ import {
   PDF_PAGES_SPLIT_TOOL,
 } from '../app/ai/page-file-tools';
 import { pdfEditCatalog } from './edit-ops';
+import {
+  PDF_ATTACHMENT_ADD_TOOL,
+  PDF_ATTACHMENT_REMOVE_TOOL,
+  PDF_EXTRACT_TOOL,
+} from '../app/ai/attachment-tools';
 
 export type PdfOpGroup =
   | 'forms'
@@ -63,7 +68,7 @@ const GROUP_SUMMARY: Record<PdfOpGroup, string> = {
   decoration:
     'watermarks, headers and footers, page numbers, Bates numbers, backgrounds; remove a decoration',
   document:
-    "the document's Info (set title, authors, description, keywords, language, creator, or remove it), the bookmark outline, compress",
+    "the document's Info (set title, authors, description, keywords, language, creator, or remove it), the bookmark outline, compress; add, save and remove attached files; extract the images",
   redaction:
     'permanently remove exact text, areas, or the Redact marks saved in the file (refused on signed PDFs)',
 };
@@ -87,7 +92,11 @@ const page = (name: string, tool = pageTool(name)) => ({
 });
 
 /** An app tool that takes an attached PDF, with a file path in place of the Send attachment. */
-function withPdfFile(tool: AgentToolDef, description: string): AgentToolDef {
+function withPdfFile(
+  tool: AgentToolDef,
+  description: string,
+  file = 'Path of the PDF to take pages from (absolute, or relative to the working directory); it must open without a password.',
+): AgentToolDef {
   const input = tool.inputSchema as {
     properties: Record<string, unknown>;
     required: string[];
@@ -102,8 +111,7 @@ function withPdfFile(tool: AgentToolDef, description: string): AgentToolDef {
         file: {
           type: 'string',
           minLength: 1,
-          description:
-            'Path of the PDF to take pages from (absolute, or relative to the working directory); it must open without a password.',
+          description: file,
         },
         ...rest,
       },
@@ -273,6 +281,34 @@ export function pdfHeadlessOps(): readonly PdfHeadlessOp[] {
       examples: [
         '{"op":"pdf_compress","quality":"medium"}',
         '{"op":"pdf_compress","quality":"low","removeMetadata":true,"flattenAnnotations":true}',
+      ],
+    },
+    {
+      tool: withPdfFile(
+        PDF_ATTACHMENT_ADD_TOOL,
+        "Attach a file to the PDF, like Attachments › Add. name defaults to the file's own name; a name the PDF already has is refused.",
+        'Path of the file to attach (absolute, or relative to the working directory).',
+      ),
+      needs: ['modify'],
+      group: 'document',
+      examples: ['{"op":"pdf_attachment_add","file":"data.csv","description":"Raw figures"}'],
+    },
+    {
+      tool: PDF_ATTACHMENT_REMOVE_TOOL,
+      needs: ['modify'],
+      group: 'document',
+      examples: ['{"op":"pdf_attachment_remove","name":"data.csv"}'],
+    },
+    {
+      tool: written(
+        PDF_EXTRACT_TOOL,
+        'Write an attached file or the page images next to the output; read the paths from detail.outputs. The PDF is unchanged. what "attachment" writes the file called name (pdf read --with attachments gives the names) as <name>-<its name>.<its extension>, its name with anything but letters, digits, _ and - as _. what "images" writes the images on pages (all when omitted) as <name>-page<P>-image<N>.jpg or .png, like Convert › Extract images: JPEGs as they are, the others as PNG, or every one as PNG with format "png"; skipSmall skips images under 64 px on both sides; dedupe keeps one of identical images; at most 500 images per op. name goes only with what "attachment" (and is needed there), the image fields only with what "images".',
+      ),
+      needs: ['copy'],
+      group: 'document',
+      examples: [
+        '{"op":"pdf_extract","what":"attachment","name":"data.csv"}',
+        '{"op":"pdf_extract","what":"images","pages":[2],"skipSmall":true,"dedupe":true}',
       ],
     },
     {

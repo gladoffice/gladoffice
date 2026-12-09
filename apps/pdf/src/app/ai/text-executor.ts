@@ -13,7 +13,7 @@ export const PDF_TEXT_TOOLS: readonly AgentToolDef[] = [
   {
     name: 'pdf_text_replace',
     description:
-      'Replace one unique occurrence of exact text within a single editable text run on a one-based page. Ambiguous or cross-run matches are rejected. Uses the normal PDF text editor commands.',
+      'Replace one unique occurrence of exact text within a single editable text run on a one-based page. Ambiguous or cross-run matches are rejected.',
     inputSchema: {
       type: 'object',
       properties: {

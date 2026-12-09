@@ -14,8 +14,10 @@ import {
   getSlideLinks,
   getSlideNotes,
   getSlideTransition,
+  listMasterParts,
   listSlideLayouts,
   openPptx,
+  parseMasterPart,
   savePptx,
   type LinkTarget,
   type OpenedPptx,
@@ -260,9 +262,12 @@ export interface ElementSummary {
 
 interface LayoutSummary {
   index: number
+  /** the part path element ops take as `target.part` */
+  path: string
   name: string
   type: string
   placeholders: Array<{ type: string; idx: string }>
+  elements: ElementSummary[]
 }
 export const PREVIEW_CHARS = 300
 
@@ -286,6 +291,7 @@ interface DeckSummary {
   size: { cx: number; cy: number; unit?: ReadUnit; inches: { width: number; height: number } }
   emu_per_inch: number
   layouts?: LayoutSummary[]
+  masters?: Array<{ path: string; name: string; elements: ElementSummary[] }>
   pages: SlideSummary[]
 }
 
@@ -307,8 +313,10 @@ export function describeDeck(
     .map((slide, index) => ({ slide, index }))
     .filter(({ index }) => only === undefined || index === only)
     .map(({ slide, index }) => summarizeSlide(opened, slide, index, full, maxChars))
+  const chrome = layouts ? describeLayouts(opened, full, maxChars) : undefined
   if (unit !== 'emu')
-    for (const page of pages) for (const el of page.elements) convertBoxes(el, unit)
+    for (const page of [...pages, ...(chrome?.layouts ?? []), ...(chrome?.masters ?? [])])
+      for (const el of page.elements) convertBoxes(el, unit)
   return {
     slides: deck.slides.length,
     size: {
@@ -321,19 +329,30 @@ export function describeDeck(
       },
     },
     emu_per_inch: EMU_PER_INCH,
-    ...(layouts ? { layouts: describeLayouts(opened) } : {}),
+    ...chrome,
     pages,
   }
 }
 
-/** Layouts an `addSlideWithLayout` / `setSlideLayout` op can name, with their content placeholders. */
-function describeLayouts(opened: OpenedPptx): LayoutSummary[] {
-  return listSlideLayouts(opened.archive).map((l, index) => ({
-    index,
-    name: l.name,
-    type: l.layoutType,
-    placeholders: l.placeholders.map((ph) => ({ type: ph.type || 'body', idx: ph.idx })),
-  }))
+/** The layouts a slide op can name and the masters, with the elements `target.part` edits. */
+function describeLayouts(opened: OpenedPptx, full: boolean, maxChars: number) {
+  const elements = (path: string) =>
+    (parseMasterPart(opened.archive, path)?.elements ?? []).map((el) =>
+      summarizeElement(el, full, maxChars, new Map()),
+    )
+  return {
+    layouts: listSlideLayouts(opened.archive).map((l, index): LayoutSummary => ({
+      index,
+      path: l.path,
+      name: l.name,
+      type: l.layoutType,
+      placeholders: l.placeholders.map((ph) => ({ type: ph.type || 'body', idx: ph.idx })),
+      elements: elements(l.path),
+    })),
+    masters: listMasterParts(opened.archive)
+      .filter((part) => part.kind === 'master')
+      .map((part) => ({ path: part.partPath, name: part.name, elements: elements(part.partPath) })),
+  }
 }
 
 function convertBoxes(el: ElementSummary, unit: ReadUnit): void {

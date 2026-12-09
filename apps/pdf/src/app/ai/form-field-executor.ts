@@ -99,7 +99,7 @@ export const PDF_FORM_FIELD_OPS: readonly PdfOpDefinition[] = [
   {
     tool: opTool(
       'pdf_field_create',
-      'Create a form field in a rectangle of native PDF points. Radio buttons with the same name form one group; each needs its own exportValue. A signature field is an empty field for signing later; it is never signed.',
+      'Create a form field. Its rect is in native PDF points. Radio buttons with the same name form one group; each needs its own exportValue. A signature field is an empty field for signing later; it is never signed.',
       {
         page: schema.page,
         type: { type: 'string', enum: Object.keys(TYPES) },

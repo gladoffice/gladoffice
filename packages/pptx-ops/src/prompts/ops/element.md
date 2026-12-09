@@ -6,6 +6,9 @@ Every op here takes `target:{slide, el}` unless its signature says otherwise
 (`flipElements` and `groupElements` take a list in `els`). Ops that say
 "group children" accept a direct child of a group when you add
 `group:"<group id>"` and put the child id in `target.el`.
+To edit a slide master or layout, as Slide Master view does, give
+`target:{part, el}` instead of `slide`: `part` is a layout's `path` from
+`slides read --layouts` or a `ppt/slideMasters/slideMasterN.xml` path.
 
 Geometry is document-space EMU: 1 pt = 12700 EMU, 1 px = 9525 EMU on a
 standard 1280 px wide deck (`read_slide` reports the exact factor for the

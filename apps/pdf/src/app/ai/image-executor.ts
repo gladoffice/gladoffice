@@ -34,7 +34,7 @@ function tool(
 export const PDF_IMAGE_TOOLS: readonly AgentToolDef[] = [
   tool(
     'pdf_images_list',
-    'Read image positions and editability on explicit one-based pages. imageIndex is zero-based within that page. Nested Form candidates are validated using the same Form-preserving backend before being advertised editable.',
+    'Read image positions and editability on explicit one-based pages. imageIndex is zero-based within that page.',
     { pages: { type: 'array', items: page, minItems: 1, maxItems: 100, uniqueItems: true } },
   ),
   tool(

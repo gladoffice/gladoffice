@@ -129,7 +129,7 @@ async function read(
       fonts: await fontsField(bytes, 'pptx'),
       // the file's Info (docs/spec/document-info.md, CLI and MCP)
       info: readDocInfo(bytes),
-      units: `${unitsNote(unit)}; slide ids s_<n> and element ids e_* are durable op targets; layouts[].name/index feed addSlideWithLayout`,
+      units: `${unitsNote(unit)}; slide ids s_<n> and element ids e_* are durable op targets; layouts[].name/index feed addSlideWithLayout; layouts[].path and masters[].path are target.part for element ops on a layout or master`,
     },
   }
 }

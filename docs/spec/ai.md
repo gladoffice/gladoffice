@@ -2039,6 +2039,23 @@ theme, or with mode source its own`). One op per slide; a batch opens each sourc
   once (`pasteSlide opens a source deck once per batch`), and a source or slide it cannot
   use rejects that op only, so best-effort applies the rest. A `.glad` deck has no op that
   takes pages from another file (design ops add, copy and move pages within one document).
+- **Masters and layouts of a .pptx** (CLI parity, 2026-12-09). `slides read --layouts` gives
+  each layout's part `path` (`ppt/slideLayouts/slideLayoutN.xml`); an element op with
+  `target: {part}` (that path or a `ppt/slideMasters/…` one) edits the layout or master
+  instead of a slide, as Slide Master view does. `addLayout {name, copy}` copies the
+  layout `copy` (its parts, under the same master) with a new name, `renameLayout
+{layout, name}` renames one, and `removeLayout {layout}` deletes one no slide is on and
+  that is not its master's last; `layout` and `copy` take what `setSlideLayout` takes (a
+  name, a 0-based index or the part path), and a name another layout has is refused, as
+  the `.glad` twins in agent-editors.md do (Slide masters and layouts). These ops write the
+  package directly, so unlike the editor's save (pptx-mapping.md, Saving onto the original)
+  they add and delete layouts. A layout op on a layout or master an earlier op of the same batch edited
+  through `target.part` is refused (the batch writes that edit back at its end): run the
+  edit and the layout op in two batches. Acceptance
+  (`packages/pptx-ops/tests/layout-ops.test.ts`): `addLayout renameLayout and removeLayout
+change the layouts of a pptx`, `removeLayout refuses a layout slides are on and a
+master's last layout`; (`packages/cli/tests/slides-apply-batch.test.ts`): `slides read
+lists layout part paths that target.part takes`.
 - **Design review** (Design review above; owner decisions, 2026-11-09). `design check` and
   `slides audit` (MCP `design_check`, `slides_audit`) take `brief`, the user's words as text
   or the path of a text file (`--brief <text|file>`; for an edit, the agent includes the
