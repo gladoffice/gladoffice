@@ -464,8 +464,8 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
         mapAnchor(idx!)
         const structurallyUnchanged =
           node.attrs?.originalStructure === tableStructureSignature(node)
-        const formattingUnchanged =
-          node.attrs?.originalFormatting === tableFormattingSignature(node)
+        const formatting = tableFormattingSignature(node, node.attrs?.originalFormatting)
+        const formattingUnchanged = node.attrs?.originalFormatting === formatting
         if (
           original.blockRevision &&
           !revision &&
@@ -481,8 +481,7 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
         const runsOnly =
           structurallyUnchanged &&
           !formattingUnchanged &&
-          paragraphFormatsOf(node.attrs?.originalFormatting) ===
-            paragraphFormatsOf(tableFormattingSignature(node))
+          paragraphFormatsOf(node.attrs?.originalFormatting) === paragraphFormatsOf(formatting)
         const tableTexts =
           structurallyUnchanged && (formattingUnchanged || runsOnly)
             ? tableTextsPatchFromModel(model, original, runsOnly)

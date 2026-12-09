@@ -59,6 +59,11 @@ export interface ImagePatch {
   flipV?: boolean
 }
 
+const RUN_PICTURES = new Set(['w:drawing', 'w:pict', 'w:object', 'mc:AlternateContent'])
+// a block content control with nothing in it (its properties stop at their own end)
+const EMPTY_SDT =
+  /<w:sdt(?:\s[^>]*)?>\s*<w:sdtPr\b(?:(?!<\/w:sdtPr>)[\s\S])*<\/w:sdtPr>\s*(?:<w:sdtEndPr\s*\/>|<w:sdtEndPr>(?:(?!<\/w:sdtEndPr>)[\s\S])*<\/w:sdtEndPr>)?\s*<w:sdtContent>\s*<\/w:sdtContent>\s*<\/w:sdt>/
+
 /**
  * `edit` applied to the run holding the picture `rId` (the one the editor opened), or to the
  * whole paragraph without one: the picture edits take the paragraph's first picture, which in
@@ -69,7 +74,17 @@ export function onPicture(xml: string, rId: string | undefined, edit: (xml: stri
   const start = at < 0 ? -1 : Math.max(xml.lastIndexOf('<w:r>', at), xml.lastIndexOf('<w:r ', at))
   const end = start < 0 ? -1 : xml.indexOf('</w:r>', at)
   if (end < 0) return edit(xml)
-  return xml.slice(0, start) + edit(xml.slice(start, end)) + xml.slice(end)
+  // a run with several pictures: only the one holding `rId` (its fallback inside it)
+  const head = /^<w:r\b[^>]*>/.exec(xml.slice(start))![0].length + start
+  let from = head
+  const pictures = splitXmlChildren(xml.slice(head, end)).flatMap((kid) => {
+    const kidAt = xml.indexOf(kid.xml, from)
+    from = kidAt + kid.xml.length
+    return RUN_PICTURES.has(kid.name) ? [[kidAt, from] as const] : []
+  })
+  const own = pictures.length > 1 ? pictures.find(([s, e]) => s <= at && at < e) : undefined
+  const [s, e] = own ?? [start, end]
+  return xml.slice(0, s) + edit(xml.slice(s, e)) + xml.slice(e)
 }
 
 /**
@@ -665,36 +680,58 @@ const idOf = (xml: string) => /\bw:id=(["'])(.*?)\1/.exec(xml)?.[2] ?? ''
 export const commentKeys = (xml: string) =>
   new Set([...xml.matchAll(COMMENT_MARKER_RE)].map((m) => `${m[1] ?? m[2]}:${idOf(m[0])}`))
 
+/** whether the reader turns a field with instruction `instr` into something of its own */
+export const modeledField = (instr: string) =>
+  MODELED_FIELD_RE.test(instr) ||
+  convertibleHyperlink(instr) !== null ||
+  SIMPLE_INLINE_FIELD_RE.test(instr) ||
+  CITATION_FIELD_RE.test(instr)
+
 /** the outermost complex fields of `xml` the reader drops: an unmodeled instruction whose
- * result shows nothing, not inside or across a revision or link (not ours to move) */
+ * result shows nothing, not inside or across a revision or link (not ours to move); and the
+ * runs of a field begun in an earlier paragraph, which the reader skips: its code and
+ * separate (`code`, for the paragraph's start) and its end (with `out`, for its end) */
 function droppedFields(xml: string) {
   const wrappers = [...xml.matchAll(WRAPPER_RE)]
   const openAt = (at: number) =>
     wrappers.reduce((n, w) => n + (w.index >= at || w[2] ? 0 : w[1] ? -1 : 1), 0)
+  const runStart = (at: number) =>
+    Math.max(xml.lastIndexOf('<w:r>', at), xml.lastIndexOf('<w:r ', at))
   let out = ''
+  let code = ''
+  let closes = ''
   let depth = 0
   let start = 0
   let instr = ''
   for (const m of xml.matchAll(FIELD_TOKEN_RE)) {
+    // code, separate or end of a field begun in an earlier paragraph
+    const at = depth === 0 ? runStart(m.index) : -1
+    const run = at >= 0 && !openAt(at) ? xml.slice(at, xml.indexOf('</w:r>', m.index) + 6) : ''
     if (!m[1]) {
       if (depth === 1) instr += decodeEntities(m[2] ?? '')
+      code += run
+    } else if (m[1] === 'separate' && depth === 0) {
+      code += run
+    } else if (m[1] === 'end' && depth === 0) {
+      closes += run
     } else if (m[1] === 'begin') {
       if (depth++ > 0) continue
-      start = Math.max(xml.lastIndexOf('<w:r>', m.index), xml.lastIndexOf('<w:r ', m.index))
+      start = runStart(m.index)
       instr = ''
     } else if (m[1] === 'end' && depth > 0 && --depth === 0) {
       const end = xml.indexOf('</w:r>', m.index) + '</w:r>'.length
-      const modeled =
-        MODELED_FIELD_RE.test(instr) ||
-        convertibleHyperlink(instr) !== null ||
-        SIMPLE_INLINE_FIELD_RE.test(instr) ||
-        CITATION_FIELD_RE.test(instr)
       const span = xml.slice(start, end)
-      if (start >= 0 && !modeled && !SHOWN_RE.test(span) && !openAt(start) && !openAt(end))
+      if (
+        start >= 0 &&
+        !modeledField(instr) &&
+        !SHOWN_RE.test(span) &&
+        !openAt(start) &&
+        !openAt(end)
+      )
         out += span
     }
   }
-  return out
+  return { out: out + closes, code }
 }
 
 /**
@@ -708,7 +745,7 @@ export function lostMarkers(
   written: ReadonlySet<string>,
   carried: ReadonlySet<string>,
 ) {
-  if (!/<w:comment|<w:fldChar/.test(original)) return { starts: '', ends: '' }
+  if (!/<w:comment|<w:fldChar|<w:instrText/.test(original)) return { starts: '', ends: '' }
   const own = original.replace(TEXTBOX_RE, '')
   let starts = ''
   let ends = ''
@@ -718,7 +755,8 @@ export function lostMarkers(
     if (m[1] === 'Start') starts += m[0]
     else ends += m[0]
   }
-  return { starts, ends: droppedFields(own) + ends }
+  const fields = droppedFields(own)
+  return { starts: fields.code + starts, ends: fields.out + ends }
 }
 
 /** a paragraph with `starts` after its properties and `ends` at its end */
@@ -813,17 +851,29 @@ function patchCellXml(tcXml: string, paras: readonly CellParaPatch[]): string | 
       .join('')
   }
   const aligned = paras.length === originals.length
-  // each written paragraph's original: index for index, or after Enter the one it was opened
-  // as, every original in order with nothing removed
+  // each written paragraph's original: index for index, or the one it was opened as (after
+  // Enter, or with others removed or joined to it), the originals in order
   const sources = paras.map((entry, i) =>
-    aligned ? i : entry && typeof entry === 'object' ? entry.source : undefined,
+    entry && typeof entry === 'object' && entry.source !== undefined
+      ? entry.source
+      : aligned
+        ? i
+        : undefined,
   )
-  const home =
-    sources.every(
-      (s, i) => s === (i ? sources[i - 1]! : 0) || (i > 0 && s === sources[i - 1]! + 1),
-    ) && sources.at(-1) === originals.length - 1
-      ? (sources as number[])
-      : null
+  const home = sources.every(
+    (s, i) => typeof s === 'number' && s < originals.length && (i ? s >= sources[i - 1]! : s >= 0),
+  )
+    ? (sources as number[])
+    : null
+  // the written paragraph that takes an original's markers and drawings: its own first one,
+  // else (removed) the one it was joined to, before it or else after it
+  const owner = originals.map((_, o) => {
+    if (!home) return 0
+    const own = home.indexOf(o)
+    if (own >= 0) return own
+    const before = home.filter((s) => s < o).at(-1)
+    return before === undefined ? 0 : home.indexOf(before)
+  })
   const written = paras.map((entry, i) => {
     if (entry === null) return originals[i] ?? ''
     if (typeof entry === 'string') {
@@ -835,13 +885,9 @@ function patchCellXml(tcXml: string, paras: readonly CellParaPatch[]): string | 
     const template = originals[home?.[i] ?? Math.min(i, originals.length - 1)] ?? ''
     const emitted = runsXml(entry.runs, null)
     const emittedMedia = new Set(mediaRIds(emitted))
-    const keep = home
-      ? home[i] !== home[i - 1]
-        ? carriedRunsOf(template, emittedMedia)
-        : ''
-      : i === 0
-        ? originals.map((p) => carriedRunsOf(p, emittedMedia)).join('')
-        : ''
+    const keep = originals
+      .map((p, o) => (owner[o] === i ? carriedRunsOf(p, emittedMedia) : ''))
+      .join('')
     return `<w:p>${pPrOf(template)}${emitted}${keep}</w:p>`
   })
   const writtenKeys = commentKeys(written.join(''))
@@ -869,22 +915,73 @@ function patchCellXml(tcXml: string, paras: readonly CellParaPatch[]): string | 
     if (pr.includes('<w15:repeatingSectionItem')) return seg.end
     return seg.end + /^(?:\s*<\/w:sdtContent>\s*<\/w:sdt>)*/.exec(tcXml.slice(seg.end))![0].length
   }
+  // the new empty paragraphs of Enter at the very start of one in a content control: before
+  // the controls that start with it, but inside a repeating-section item
+  const startAt = (seg: { start: number }, from: number) => {
+    for (let at = seg.start, first = true; ; first = false) {
+      const head = tcXml.slice(from, at)
+      const content = /<w:sdtContent>\s*$/.exec(head)
+      const open = content
+        ? Math.max(
+            head.lastIndexOf('<w:sdt>', content.index),
+            head.lastIndexOf('<w:sdt ', content.index),
+          )
+        : -1
+      if (
+        open < 0 ||
+        (first && head.slice(open, content!.index).includes('<w15:repeatingSectionItem'))
+      )
+        return at
+      at = from + open
+    }
+  }
+  // the part of an Enter that keeps the original's place: the first whose text the original
+  // starts with (after Enter at the very start, or typing on the new line, the second)
+  const textOf = (w: number) => {
+    const entry = paras[w]
+    return entry && typeof entry === 'object' ? entry.runs.map((r) => r.text).join('') : ''
+  }
+  const keeper = (group: number[], original: string) => {
+    const was = [...original.matchAll(/<w:t\b[^>]*>([^<]*)<\/w:t>/g)]
+      .map((m) => decodeEntities(m[1]!))
+      .join('')
+    const at = group.findIndex((w) => textOf(w) !== '' && was.startsWith(textOf(w)))
+    return at < 0 ? 0 : at
+  }
   // each original's first paragraph goes back where it was, so what wraps it (a content
   // control) and the markers between paragraphs stay as read
   if (home) {
     let out = ''
     let cursor = 0
     segs.forEach((seg, i) => {
-      const group = written.filter((_, w) => home[w] === i)
-      const at = group.length > 1 ? splitAt(seg) : seg.end
+      const group = home.flatMap((s, w) => (s === i ? [w] : []))
+      if (!group.length) {
+        out += tcXml.slice(cursor, seg.start)
+        cursor = seg.end
+        return
+      }
+      const lead = group.length > 1 ? keeper(group, originals[i]!) : 0
+      const mine = originals.flatMap((_, o) => (owner[o] === group[0] ? [marks[o]!] : []))
+      const before = lead ? startAt(seg, cursor) : seg.start
+      const at = group.length > lead + 1 ? splitAt(seg) : seg.end
+      const text = (ws: number[]) => ws.map((w) => written[w]).join('')
       out +=
-        tcXml.slice(cursor, seg.start) +
-        withMarkers(group[0]!, marks[i]!) +
+        tcXml.slice(cursor, before) +
+        text(group.slice(0, lead)) +
+        tcXml.slice(before, seg.start) +
+        withMarkers(written[group[lead]!]!, {
+          starts: mine.map((m) => m.starts).join(''),
+          ends: mine.map((m) => m.ends).join(''),
+        }) +
         tcXml.slice(seg.end, at) +
-        group.slice(1).join('')
+        text(group.slice(lead + 1))
       cursor = at
     })
-    return out + tcXml.slice(cursor)
+    out += tcXml.slice(cursor)
+    // a control whose only paragraph was removed goes with it
+    if (originals.every((_, o) => home.includes(o)) || EMPTY_SDT.test(tcXml)) return out
+    for (let prev = ''; prev !== out;) [prev, out] = [out, out.replace(EMPTY_SDT, '')]
+    return out
   }
   // with paragraphs added or removed, the first one keeps the markers of every original
   const all = {
@@ -2846,6 +2943,16 @@ function runsXml(input: Run[], allocate: ((href: string) => string) | null): str
     a.fldSimple === b.fldSimple &&
     a.instrField === b.instrField
   const runs = input.map((run, i): Run => {
+    // the first result run of a field that runs on past its paragraph, formatted in part
+    const before = input[i - 1]
+    if (
+      run.zoteroFieldPart === 'begin' &&
+      before?.zoteroFieldPart === 'begin' &&
+      before.zoteroFieldId === run.zoteroFieldId &&
+      before.fldCodeXml === run.fldCodeXml &&
+      before.instrField === run.instrField
+    )
+      return { ...run, zoteroFieldPart: 'inside' }
     if ((!run.fldCodeXml && run.fldSimple === undefined) || run.zoteroFieldPart) return run
     const prev = sameField(input[i - 1], run)
     const next = sameField(input[i + 1], run)

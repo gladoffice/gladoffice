@@ -230,6 +230,9 @@ export function tableTextsPatchFromModel(
   runsChanged = false,
 ): (CellTextsPatch | null)[][] | null | 'regenerate' {
   if (original.type !== 'table' || !original.table) return null
+  // a join and an Enter in one cell keep its paragraph count, not each one's place
+  const moved = (rich: { source?: number }[]) =>
+    rich.some((p, i) => p.source !== undefined && p.source !== i)
   let changed = false
   let regenerate = false
   const texts = current.rows.map((row, r) => {
@@ -265,8 +268,13 @@ export function tableTextsPatchFromModel(
       if (runsChanged) {
         const rich = cell.richParas
         const origRich = originalCell.richParas
-        if (!rich || !origRich || rich.length !== origRich.length) {
+        if (!rich || !origRich || rich.length !== origRich.length || moved(rich)) {
           if (cell.paras.join('\n') === origTexts.join('\n')) return null
+          // paragraphs added, removed or joined: each goes back with its source's controls
+          if (rich?.every((p) => typeof p.source === 'number')) {
+            changed = true
+            return rich.map((p): CellParaPatch => ({ runs: p.runs, source: p.source }))
+          }
           regenerate = true
           return null
         }
@@ -285,7 +293,7 @@ export function tableTextsPatchFromModel(
       // rich paragraph patches keep per-run formatting, hyperlinks and images;
       // untouched paragraphs (per-index text match) keep their original bytes
       if (rich && rich.length === cell.paras.length) {
-        if (rich.length === origTexts.length) {
+        if (rich.length === origTexts.length && !moved(rich)) {
           return rich.map((p, i): CellParaPatch =>
             p.runs.map((run) => run.text).join('') === origTexts[i] ? null : { runs: p.runs },
           )

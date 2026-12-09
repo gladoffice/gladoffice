@@ -93,13 +93,24 @@ function inlineFormattingSignature(content: PmNode[] | undefined): string[] {
   return styles
 }
 
-export function tableFormattingSignature(table: PmNode): string {
-  return JSON.stringify((table.content ?? []).map(rowFormatting))
+/**
+ * `original`, the signature as read, stands in for the cell paragraphs removed or joined to
+ * another since (by their cellSource): the cell patch writes the others in place
+ */
+export function tableFormattingSignature(table: PmNode, original?: unknown): string {
+  let was: unknown[][][][] = []
+  try {
+    if (typeof original === 'string') was = JSON.parse(original)
+  } catch {
+    // a signature that does not parse stands in for nothing
+  }
+  return JSON.stringify((table.content ?? []).map((row, r) => rowFormatting(row, was[r])))
 }
 
-function rowFormatting(row: PmNode): unknown[] {
-  return (row.content ?? []).map((cell) => {
+function rowFormatting(row: PmNode, was?: unknown[][][]): unknown[] {
+  return (row.content ?? []).map((cell, c) => {
     const out: unknown[][] = []
+    const sources: unknown[] = []
     let source: unknown = null
     for (const paragraph of cell.content ?? []) {
       const entry = [
@@ -124,9 +135,22 @@ function rowFormatting(row: PmNode): unknown[] {
         paragraph.attrs?.cellSource === source &&
         JSON.stringify(entry.slice(0, 2)) === JSON.stringify(prev?.slice(0, 2))
       source = paragraph.attrs?.cellSource ?? null
-      if (!split) out.push(entry)
+      // after Enter at the very start the text, and its formatting, is in the second part
+      if (split && (prev![2] as string[]).length === 0) out[out.length - 1] = entry
+      else if (!split) {
+        out.push(entry)
+        sources.push(source)
+      }
     }
-    return out
+    const read = was?.[c]
+    const removed =
+      Array.isArray(read) &&
+      out.length < read.length &&
+      sources.every(
+        (s, i) =>
+          typeof s === 'number' && s < read.length && (i === 0 || s > Number(sources[i - 1])),
+      )
+    return removed ? read.map((entry, s) => out[sources.indexOf(s)] ?? entry) : out
   })
 }
 

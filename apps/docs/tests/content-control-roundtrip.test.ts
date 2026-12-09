@@ -54,6 +54,70 @@ describe('content controls through edits', () => {
     expect(inside(xml, 2)).toEqual(['item', 'next'])
   })
 
+  it('joining or removing cell paragraphs keeps the content controls of the others', async () => {
+    const { xml } = saved(
+      await editAndSave(
+        table([
+          // a bold paragraph joined to a plain one changes the cell's formatting too
+          p('one') +
+            `<w:p><w:r><w:rPr><w:b/></w:rPr><w:t>two</w:t></w:r></w:p>` +
+            control(1, p('three')),
+          p('lead') + control(2, p('gone')) + control(3, p('kept')),
+          p('alpha') + p('beta') + control(4, p('gamma')),
+        ]),
+        (editor) => {
+          for (const [from, to] of [
+            ['one', 'two'],
+            ['lead', 'gone'],
+            ['alpha', 'beta'],
+          ] as const) {
+            editor.commands.setTextSelection({
+              from: after(editor, from),
+              to: after(editor, to, to === 'gone' ? 4 : 0),
+            })
+            editor.commands.deleteSelection()
+          }
+          // with a join and an Enter the cell has as many paragraphs as it had
+          editor.commands.setTextSelection(after(editor, 'gam'))
+          editor.commands.splitBlock()
+        },
+      ),
+    )
+    expect(xml).toMatch(/>one<[^]*<w:b\/>[^]*>two</)
+    expect(inside(xml, 1)).toEqual(['three'])
+    expect(inside(xml, 3)).toEqual(['kept'])
+    expect(inside(xml, 4)).toEqual(['gam'])
+    expect(xml).toMatch(
+      />alphabeta<[^]*<w:id w:val="4"\/>[^]*<\/w:sdt><w:p\b[^>]*>(?:(?!<\/w:p>)[^])*>ma</,
+    )
+    expect(xml).not.toContain('<w:id w:val="2"/>')
+    expect(xml).not.toMatch(/<w:sdtContent>\s*<\/w:sdtContent>/)
+  })
+
+  it('Enter at the very start of a controlled cell paragraph keeps its text in the control', async () => {
+    const { xml } = saved(
+      await editAndSave(
+        table([
+          control(1, p('start')),
+          control(2, control(3, p('entry'), item), '<w15:repeatingSection/>'),
+        ]),
+        (editor) => {
+          for (const at of ['start', 'entry']) {
+            editor.commands.setTextSelection(after(editor, at, 0))
+            editor.commands.splitBlock()
+          }
+          // typing on the new line before the control
+          editor.commands.insertContentAt(after(editor, 'start', 0) - 2, 'Label')
+        },
+      ),
+    )
+    expect(inside(xml, 1)).toEqual(['start'])
+    expect(xml).toMatch(
+      /<\/w:tcPr><w:p\b(?:(?!<\/w:p>)[^])*>Label<\/w:t><\/w:r><\/w:p><w:sdt><w:sdtPr><w:id w:val="1"\/>/,
+    )
+    expect(inside(xml, 3)).toEqual(['', 'entry'])
+  })
+
   it('a nested block control and a nested inline control in a controlled cell survive a save', async () => {
     const { xml } = saved(
       await editAndSave(
