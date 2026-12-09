@@ -17,8 +17,7 @@ const EPOCH = Date.UTC(1899, 11, 30)
 
 let rules: { formats: RegionFormats; number: RegExp; dayFirst: boolean; yearFirst: boolean }
 
-function regionRules() {
-  const formats = regionFormats()
+function regionRules(formats: RegionFormats) {
   if (rules?.formats !== formats) {
     const { group, decimal, shortDate } = formats
     // a space-like group separator takes any space; the Swiss one also the plain apostrophe
@@ -38,12 +37,17 @@ function regionRules() {
 }
 
 /**
- * The text as the Region reads it: a number or a date; null for anything else and in en-US.
+ * The text as the Region (or `formats`, a CSV's decimal chosen by hand) reads it: a number or
+ * a date; null for anything else and for en-US's own marks.
  * `typed` also reads a percent and a date without its year, as typing in Excel does.
  */
-export function regionValue(text: string, typed = false): RegionValue | null {
-  if (regionFormats().locale === 'en-US') return null
-  const { number, dayFirst, yearFirst } = regionRules()
+export function regionValue(
+  text: string,
+  typed = false,
+  formats = regionFormats(),
+): RegionValue | null {
+  if (formats.locale === 'en-US' && formats.decimal === '.') return null
+  const { number, dayFirst, yearFirst } = regionRules(formats)
   const match = number.exec(text)
   if (match) {
     const [, sign, whole = '', fraction = '', exponent, percent] = match

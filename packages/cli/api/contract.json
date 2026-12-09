@@ -153,6 +153,8 @@
         "bitrate": "value",
         "bits": "value",
         "colors": "value",
+        "decimal": "value",
+        "delimiter": "value",
         "dither": "switch",
         "embed-fonts": "value",
         "end": "value",
@@ -283,6 +285,8 @@
         "bits": "value",
         "colors": "value",
         "cols": "value",
+        "decimal": "value",
+        "delimiter": "value",
         "dither": "switch",
         "embed-fonts": "value",
         "end": "value",
@@ -509,6 +513,8 @@
       "options": {
         "cells": "value",
         "cols": "value",
+        "decimal": "value",
+        "delimiter": "value",
         "dry-run": "switch",
         "fail-on": "value",
         "force": "switch",
@@ -30558,6 +30564,23 @@
         "background": {
           "type": "string"
         },
+        "decimal": {
+          "enum": [
+            "auto",
+            "point",
+            "comma"
+          ],
+          "type": "string"
+        },
+        "delimiter": {
+          "enum": [
+            "auto",
+            "comma",
+            "semicolon",
+            "tab"
+          ],
+          "type": "string"
+        },
         "embed_fonts": {
           "type": "string"
         },
@@ -32348,6 +32371,12 @@
           "maximum": 9007199254740991,
           "minimum": 1,
           "type": "integer"
+        },
+        "decimal": {
+          "type": "string"
+        },
+        "delimiter": {
+          "type": "string"
         },
         "file": {
           "required": true,

@@ -2,7 +2,7 @@
 name: gladoffice
 description: Create, convert, read and edit documents locally with the gladoffice command line (npx gladoffice). Build a new presentation (pptx) from a brief through a checked outline and per-page spec, a new spreadsheet (xlsx) from CSV or JSON data with formulas, a new Word document (docx) from Markdown or HTML, or a GladOffice design (.glad: posters, social posts, web and app screens, slides) from a template or a blank size, or a song (.gladmusic) rendered to WAV or MP3; convert between pdf, docx, xlsx, pptx, md, html and csv; read the structure and text of an existing file (including the user's own docx / xlsx / pptx / pdf as source material) and apply structured edits to it, plus line and diff edits to plain text files; or work in the document the user has open in the GladOffice app (gladoffice live). Use whenever the user asks for a slide deck, presentation, spreadsheet, workbook, report, Word document, design file or any real Office file, a format conversion, or a rewrite of part of an existing document. Everything runs on this machine.
 metadata:
-  version: 4.0.21
+  version: 4.0.22
   api: 1
 ---
 
@@ -194,7 +194,7 @@ Three lines per artifact, every time:
 Source material the user hands you (a report to turn into slides, a workbook to summarize) is read by you: md, txt and csv you open directly (or with `gladoffice text read`). Office files are zipped XML, so go through the CLI:
 
 - docx: `gladoffice convert file.docx --to md --out file.md` for the whole text (images are dropped), or `gladoffice docs read file.docx --full --json` / `--html` for blocks with indexes.
-- xlsx: `gladoffice convert file.xlsx --to csv --sheet <name> --out file.csv` for a whole sheet as displayed text (`--region DE` shows, and for a CSV input reads, dates and numbers as that region writes them), or `gladoffice sheet read file.xlsx --range A1:H200 --json` for raw values (without `--range` it stops at 500 rows and says `truncated: true`; `--stats` first to size a workbook, `--cols`/`--max-rows` to page through a wide or long sheet, `--where formula` for the formulas alone).
+- xlsx: `gladoffice convert file.xlsx --to csv --sheet <name> --out file.csv` for a whole sheet as displayed text (`--region DE` shows, and for a CSV input reads, dates and numbers as that region writes them; `--delimiter comma|semicolon|tab` pins where a CSV input splits, `--decimal point|comma` its decimal separator), or `gladoffice sheet read file.xlsx --range A1:H200 --json` for raw values (without `--range` it stops at 500 rows and says `truncated: true`; `--stats` first to size a workbook, `--cols`/`--max-rows` to page through a wide or long sheet, `--where formula` for the formulas alone).
 - pptx: `gladoffice slides read file.pptx --full --json` for every slide's text, tables and speaker notes.
 - pdf: `gladoffice pdf read file.pdf --range 1-20 --json` for the text layer and form fields; `gladoffice pdf apply file.pdf --ops ops.json` to fill a form, merge, split, rotate, delete, reorder, crop or N-up pages, add notes, highlights, stamps, links or a signature picture, and add selectable page numbers, Bates numbers, headers and footers or a Unicode text watermark, redact text or areas, remove the metadata; `gladoffice render file.pdf --out shots --page 1` to see a page.
 - gladoffice: `gladoffice design read file.glad --json`.

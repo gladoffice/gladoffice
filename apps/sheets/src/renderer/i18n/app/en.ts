@@ -490,6 +490,24 @@ export const en = {
   appOpenFailed: 'Unable to open the workbook.',
   appCsvCut:
     'Only part of this file was opened: a sheet holds at most 1,048,576 rows and 16,384 columns.',
+  // an ambiguous CSV's notice and its button (spreadsheet.md, CSV delimiter)
+  appCsvOpenedDecimal: 'Opened with commas as decimal marks.',
+  appCsvOpenSeparators: 'Open with commas as separators',
+  appCsvReopenAsk: 'Open the file again? Your changes since it was opened are lost.',
+  // the Delimiter dialog of Data › From Text/CSV and Reopen as…
+  appCsvDelimiter: 'Delimiter',
+  appCsvDelimiterAuto: 'Automatic',
+  appCsvDelimiterComma: 'Comma',
+  appCsvDelimiterSemicolon: 'Semicolon',
+  appCsvDelimiterTab: 'Tab',
+  appCsvReopenAs: 'Reopen as…',
+  appCsvReopenAsTitle: 'Open this CSV file again with another delimiter',
+  // the Delimiter dialog's decimal and a semicolon CSV's notice (spreadsheet.md, CSV decimal
+  // separator)
+  appCsvDecimal: 'Decimal separator',
+  appCsvDecimalPoint: 'Point',
+  appCsvCommaDecimals: 'The numbers in this file look like they use commas as decimal marks.',
+  appCsvOpenCommaDecimals: 'Reopen with comma decimals',
   appGladsheetInvalid: 'This GladOffice spreadsheet cannot be read: {details}',
   appGladsheetNewer:
     'This workbook was made by a newer GladOffice. It opens read-only: use Save As to keep a copy.',

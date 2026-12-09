@@ -615,6 +615,7 @@ export function App({
       setCrossHighlightVisible,
       formulaBarVisible,
       setFormulaBarVisible,
+      reopenText: (choice) => void inspectWorkbook(inspectWorkbookDeps()).handleReopenText(choice),
     }
   }
 
@@ -872,6 +873,7 @@ export function App({
     calcManual,
     activeCellA1,
     selectionInPivot: isSelectionInPivotImpl(pivotContext()),
+    csvDelimiter: workbookFile?.textDelimiter ?? null,
     findReplace: findReplaceService,
     chartPanel:
       chartDialog && chartDialogTarget

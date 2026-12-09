@@ -499,7 +499,10 @@ describe('Data › From Text/CSV', () => {
     pickFile(new File(['name,score\nAda,9\nAlan,8.5\n'], 'scores.csv', { type: 'text/csv' }))
     const f = fixture()
     f.select('B2')
+    // the ribbon button asks the delimiter first; Automatic runs the delimiter rule
     await f.run('import-csv')
+    expect(f.dialogs).toEqual([{ kind: 'csv-delimiter', reopen: false }])
+    await f.run('import-csv:')
     await vi.waitFor(() =>
       expect(values(f, 'B2:C4')).toEqual([
         ['name', 'score'],
@@ -516,11 +519,29 @@ describe('Data › From Text/CSV', () => {
     ])
   })
 
+  // spreadsheet.md, CSV delimiter
+  it('From Text/CSV takes the chosen delimiter', async () => {
+    pickFile(new File(['a,b;c\nd,e;f\n'], 'mixed.csv', { type: 'text/csv' }))
+    const f = fixture()
+    f.select('A1')
+    await f.run('import-csv:;')
+    await vi.waitFor(() =>
+      expect(values(f, 'A1:B2')).toEqual([
+        ['a,b', 'c'],
+        ['d,e', 'f'],
+      ]),
+    )
+    // and the chosen decimal (spreadsheet.md, CSV decimal separator)
+    pickFile(new File(['1,5;2\n'], 'prices.csv', { type: 'text/csv' }))
+    await f.run('import-csv:;:,')
+    await vi.waitFor(() => expect(values(f, 'A1:B1')).toEqual([[1.5, 2]]))
+  })
+
   it('import-csv of an empty file says so and writes nothing', async () => {
     pickFile(new File([''], 'empty.csv', { type: 'text/csv' }))
     const f = fixture()
     f.select('B2')
-    await f.run('import-csv')
+    await f.run('import-csv:')
     await vi.waitFor(() => expect(f.messages).toHaveLength(1))
     expect(values(f, 'B2:B3')).toEqual([[null], [null]])
   })

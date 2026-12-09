@@ -344,7 +344,8 @@ describe('csvToXlsxBufferForOpen', () => {
       'Entry\tProtein names\tGene names\r\n' +
       'P38398\tBreast cancer protein 1, RING finger E3 ubiquitin protein ligase, BRC1, BRCA1, PARSUM1, PPP2R5S\tBRCA1, RNF3, c.1125dupT, 1253del7TTGGTCTAA\r\n' +
       'Q92766\tSentrin/SUMO-specific protease 6, GCP-2, SUMO-1/sentrin-specific peptidase activity, PIASY, SENP6\tSENP6, SENP7, GCP2, CA1H5\r\n'
-    expect(sniffDelimiter(tsv)).toBe(',')
+    // the delimiter rule finds the tab too: it is on every line (spreadsheet.md, CSV delimiter)
+    expect(sniffDelimiter(tsv)).toBe('\t')
     const lastColumn = async (buffer: Buffer): Promise<string> => {
       const zip = await JSZip.loadAsync(buffer)
       const sheet = await zip.file('xl/worksheets/sheet1.xml')?.async('text')
@@ -357,7 +358,7 @@ describe('csvToXlsxBufferForOpen', () => {
     // three tab columns instead of nine comma fragments, each field whole
     expect(pinned.empty).toBe(false)
     expect(await lastColumn(pinned.buffer)).toBe('C')
-    expect(await lastColumn(sniffed.buffer)).toBe('I')
+    expect(await lastColumn(sniffed.buffer)).toBe('C')
     const sheet = await sheetWithTexts(pinned.buffer)
     expect(sheet).toContain('<c r="C2" t="s">BRCA1, RNF3, c.1125dupT, 1253del7TTGGTCTAA</c>')
     expect(sheet).toContain('<c r="A2" t="s">P38398</c>')

@@ -2,12 +2,16 @@
 // Modified by GladOffice.
 import {
   blankXlsxBuffer,
+  csvDelimiter,
+  DECIMAL_CHOICES,
   decodeCsvBuffer,
+  DELIMITER_CHOICES,
+  type CsvChoice,
   parseCsv,
-  sniffDelimiter,
 } from '@gladoffice/xlsx-gateway/gateway/csv-import'
 import { regionCsvMarks, regionFormats } from '@gladoffice/sheets-core/region-formats'
-import type { Warning } from '../result'
+import { CliError, EXIT, type Warning } from '../result'
+import { flagString, type ParsedArgs } from '../args'
 
 interface CsvInfo {
   rows: number
@@ -15,9 +19,31 @@ interface CsvInfo {
   delimiter: string
 }
 
+/**
+ * `--delimiter auto|comma|semicolon|tab` and `--decimal auto|point|comma` as the choice a CSV
+ * open takes; auto is none, the delimiter rule and the Region's decimal (spreadsheet.md, CSV
+ * delimiter and CSV decimal separator).
+ */
+export function csvChoiceFlags(args: ParsedArgs): CsvChoice {
+  const pick = <T extends Record<string, string>>(flag: string, names: T) => {
+    const choice = flagString(args, flag)
+    if (choice === undefined || choice === 'auto') return undefined
+    if (!Object.hasOwn(names, choice))
+      throw new CliError(
+        EXIT.usage,
+        `--${flag} ${choice}: ${['auto', ...Object.keys(names)].join(', ')}`,
+      )
+    return names[choice]
+  }
+  return {
+    delimiter: pick('delimiter', DELIMITER_CHOICES),
+    decimal: pick('decimal', DECIMAL_CHOICES),
+  }
+}
+
 export function csvInfo(bytes: Uint8Array): CsvInfo {
   const text = decodeCsvBuffer(bytes)
-  const delimiter = sniffDelimiter(text)
+  const { delimiter } = csvDelimiter(text)
   const rows = parseCsv(text, delimiter)
   return {
     rows: rows.length,
@@ -30,16 +56,18 @@ export function csvInfo(bytes: Uint8Array): CsvInfo {
  * A CSV as the one-sheet workbook Sheets opens it as (docs/spec/conversions.md, CSV to a
  * workbook in the CLI): the text decoded as the app decodes it, then the spreadsheet engine's
  * `open_csv` on the blank package (apps/sheets/src/web/bridge.ts), in English. Rows and
- * columns past Excel's limits are not opened and warn `csv_truncated`.
+ * columns past Excel's limits are not opened and warn `csv_truncated`. `choice` pins the
+ * split (`--delimiter`, a .tsv) and the decimal (`--decimal`); none: the rule and the Region.
  */
 export async function csvToXlsx(
   bytes: Uint8Array,
   sheetName: string,
   warn: (warning: Warning) => void,
+  { delimiter, decimal }: CsvChoice = {},
 ): Promise<Uint8Array> {
   // `convert --region` reads the fields as that region writes them; taken before any await,
   // as one MCP server runs many conversions
-  const marks = regionCsvMarks()
+  const marks = regionCsvMarks(decimal)
   const region = marks === undefined ? undefined : { marks, shortDate: regionFormats().shortDate }
   const { XlsxEngineClient } = await import('./xlsx-engine')
   const client = new XlsxEngineClient()
@@ -49,6 +77,7 @@ export async function csvToXlsx(
       new Uint8Array(await blankXlsxBuffer(sheetName, region !== undefined)),
       `${sheetName}.csv`,
       region,
+      delimiter,
     )
     if (opened.truncatedRows || opened.truncatedColumns)
       warn({

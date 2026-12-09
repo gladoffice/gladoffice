@@ -4,6 +4,7 @@
 import JSZip from 'jszip'
 import { columnLabel, parseAddress } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import type { WorkbookStyleEdit } from '@gladoffice/xlsx-gateway/shared/edit-schemas'
+import type { CsvChoice } from '@gladoffice/xlsx-gateway/gateway/csv-import'
 import {
   echoStyleColor,
   fillDisplayColor,
@@ -119,6 +120,8 @@ interface ReadOptions {
   maxRows?: number
   where?: ReadWhere
   stats?: boolean
+  /** a .csv's delimiter and decimal, pinned; none: the delimiter rule and the Region */
+  csv?: CsvChoice
 }
 
 interface MatchedCell {
@@ -232,178 +235,188 @@ function parseRangeChecked(range: string): Bounds {
 
 export async function readSheet(path: string, opts: ReadOptions): Promise<SheetRead> {
   const cols = opts.cols ? parseCols(opts.cols) : undefined
-  return withOpenWorkbook(path, async (client, wb) => {
-    const meta = pickSheet(wb, opts.sheet)
-    const bounds = opts.range
-      ? parseRangeChecked(opts.range)
-      : {
-          startRow: 0,
-          startColumn: 0,
-          endRow: Math.max(0, Math.min(meta.rowCount, READ_ROW_CAP) - 1),
-          endColumn: Math.max(0, Math.min(meta.columnCount, READ_COL_CAP) - 1),
-        }
-    const truncated =
-      !opts.range && (meta.rowCount > READ_ROW_CAP || meta.columnCount > READ_COL_CAP)
-    // a range beyond the used area is simply empty, not an error; the sheet-wide
-    // features still come with the read, so the request is clamped, not skipped
-    const empty =
-      meta.rowCount === 0 ||
-      meta.columnCount === 0 ||
-      bounds.startRow >= meta.rowCount ||
-      bounds.startColumn >= meta.columnCount
-    const result: RangeResult = await readRangeIndexed(
-      client,
-      wb.sessionId,
-      meta.id,
-      empty
-        ? { startRow: 0, endRow: 0, startColumn: 0, endColumn: 0 }
+  return withOpenWorkbook(
+    path,
+    async (client, wb) => {
+      const meta = pickSheet(wb, opts.sheet)
+      const bounds = opts.range
+        ? parseRangeChecked(opts.range)
         : {
-            startRow: bounds.startRow,
-            endRow: Math.min(bounds.endRow, Math.max(meta.rowCount - 1, bounds.startRow)),
-            startColumn: bounds.startColumn,
-            endColumn: Math.min(
-              bounds.endColumn,
-              Math.max(meta.columnCount - 1, bounds.startColumn),
-            ),
-          },
-      true,
-    )
-    if (empty) {
-      // the A1 probe only serves the sheet-wide fields; nothing per-range belongs to the asked area
-      result.cells = []
-      result.rows = []
-      result.merges = []
-      result.hyperlinks = []
-    }
-    const height = bounds.endRow - bounds.startRow + 1
-    const width = bounds.endColumn - bounds.startColumn + 1
-    const rows: Scalar[][] = Array.from({ length: height }, () => Array<Scalar>(width).fill(null))
-    const formulas: Record<string, string> = {}
-    const pending: { row: number; column: number }[] = []
-    for (const c of result.cells) {
-      const r = c.row - bounds.startRow
-      const k = c.column - bounds.startColumn
-      if (r < 0 || k < 0 || r >= height || k >= width) continue
-      rows[r]![k] = c.value ?? null
-      if (c.formula) {
-        formulas[`${columnLabel(c.column)}${c.row + 1}`] = c.formula.startsWith('=')
-          ? c.formula
-          : `=${c.formula}`
-        if (c.value === undefined || c.value === null)
-          pending.push({ row: c.row, column: c.column })
-      }
-    }
-    // formulas written without a cached value (e.g. by gladoffice itself) are evaluated on the fly
-    let notEvaluated: NotEvaluated | undefined
-    let warnings: Warning[] | undefined
-    // a workbook with array formulas gets no recomputed result: its formulas show what it
-    // stores, and the read warns even where every one is stored (a value may be stale after
-    // an edit, also one read from an array on another sheet), so every sheet is checked
-    const arrays = await arrayFormulaCells(client, wb)
-    if (arrays.length) warnings = [arrayFormulasWarning(arrays)]
-    else if (pending.length) {
-      const box = boundingBox(pending)
-      const evaluated = await recalcRangeForRead(client, path, meta.name, box, pending.length)
-      notEvaluated = evaluated.notEvaluated
-      const cells = evaluated.cells
-      for (const cell of cells) {
-        const r = cell.row - bounds.startRow
-        const k = cell.column - bounds.startColumn
-        if (r < 0 || k < 0 || r >= height || k >= width) continue
-        if (rows[r]![k] === null && cell.formatted !== '')
-          rows[r]![k] = cell.boolean ?? cell.number ?? cell.formatted
-      }
-    }
-    const rangeLabel = `${columnLabel(bounds.startColumn)}${bounds.startRow + 1}:${columnLabel(bounds.endColumn)}${bounds.endRow + 1}`
-    const stats = opts.stats ? sheetStats(wb, meta, result, rows, formulas, rangeLabel) : undefined
-    const rowsTotal = opts.range ? height : Math.max(meta.rowCount, height)
-    const shownRows =
-      opts.maxRows !== undefined && opts.maxRows < rows.length ? rows.slice(0, opts.maxRows) : rows
-    const lastRow = bounds.startRow + Math.max(shownRows.length, 1) - 1
-    const keptColumns = cols?.filter((c) => c >= bounds.startColumn && c <= bounds.endColumn)
-    if (keptColumns && !keptColumns.length) {
-      throw new CliError(
-        EXIT.usage,
-        `--cols ${opts.cols} lies outside ${rangeLabel}`,
-        { valid_range: rangeLabel },
-        { reason: 'out_of_range', suggestion: 'widen --range or drop --cols' },
+            startRow: 0,
+            startColumn: 0,
+            endRow: Math.max(0, Math.min(meta.rowCount, READ_ROW_CAP) - 1),
+            endColumn: Math.max(0, Math.min(meta.columnCount, READ_COL_CAP) - 1),
+          }
+      const truncated =
+        !opts.range && (meta.rowCount > READ_ROW_CAP || meta.columnCount > READ_COL_CAP)
+      // a range beyond the used area is simply empty, not an error; the sheet-wide
+      // features still come with the read, so the request is clamped, not skipped
+      const empty =
+        meta.rowCount === 0 ||
+        meta.columnCount === 0 ||
+        bounds.startRow >= meta.rowCount ||
+        bounds.startColumn >= meta.columnCount
+      const result: RangeResult = await readRangeIndexed(
+        client,
+        wb.sessionId,
+        meta.id,
+        empty
+          ? { startRow: 0, endRow: 0, startColumn: 0, endColumn: 0 }
+          : {
+              startRow: bounds.startRow,
+              endRow: Math.min(bounds.endRow, Math.max(meta.rowCount - 1, bounds.startRow)),
+              startColumn: bounds.startColumn,
+              endColumn: Math.min(
+                bounds.endColumn,
+                Math.max(meta.columnCount - 1, bounds.startColumn),
+              ),
+            },
+        true,
       )
-    }
-    const inScope = (address: string): boolean => {
-      const a = parseAddress(address)
-      return a.row <= lastRow && (!keptColumns || keptColumns.includes(a.column))
-    }
-    const pick = <T>(byAddress: Record<string, T>): Record<string, T> =>
-      Object.fromEntries(Object.entries(byAddress).filter(([k]) => inScope(k)))
-    const read: SheetRead = {
-      sheet: meta.name,
-      range:
-        shownRows.length < rows.length
-          ? `${columnLabel(bounds.startColumn)}${bounds.startRow + 1}:${columnLabel(bounds.endColumn)}${lastRow + 1}`
-          : rangeLabel,
-      rows: keptColumns
-        ? shownRows.map((r) => keptColumns.map((c) => r[c - bounds.startColumn] ?? null))
-        : shownRows,
-      formulas: pick(formulas),
-      truncated: truncated || shownRows.length < rowsTotal,
-      rowsShown: shownRows.length,
-      rowsTotal,
-      ...(keptColumns ? { columns: keptColumns.map(columnLabel) } : {}),
-      features: sheetFeatures(wb, meta, result),
-      ...(notEvaluated ? { not_evaluated: notEvaluated } : {}),
-      ...(warnings ? { warnings } : {}),
-    }
-    if (opts.where) {
-      const cells: MatchedCell[] = []
-      const columns = keptColumns ?? Array.from({ length: width }, (_, k) => bounds.startColumn + k)
-      let matches = 0
-      shownRows.forEach((r, i) => {
-        columns.forEach((c) => {
-          const value = r[c - bounds.startColumn] ?? null
-          const ref = `${columnLabel(c)}${bounds.startRow + i + 1}`
-          const formula = formulas[ref]
-          if (!cellMatches(opts.where!, value, formula)) return
-          matches++
-          if (cells.length < MATCH_CAP) cells.push({ ref, value, ...(formula ? { formula } : {}) })
-        })
-      })
-      read.cells = cells
-      read.matches = matches
-    }
-    if (stats) read.stats = stats
-    if (opts.formats) {
-      const formats: Record<string, CellFormat> = {}
-      // xf 0 is the workbook default; a style only counts where it differs from it
-      const base = wb.styles?.[0]
-      const stored = await storedFormats(path)
+      if (empty) {
+        // the A1 probe only serves the sheet-wide fields; nothing per-range belongs to the asked area
+        result.cells = []
+        result.rows = []
+        result.merges = []
+        result.hyperlinks = []
+      }
+      const height = bounds.endRow - bounds.startRow + 1
+      const width = bounds.endColumn - bounds.startColumn + 1
+      const rows: Scalar[][] = Array.from({ length: height }, () => Array<Scalar>(width).fill(null))
+      const formulas: Record<string, string> = {}
+      const pending: { row: number; column: number }[] = []
       for (const c of result.cells) {
-        if (!c.styleIndex) continue
-        const style = wb.styles?.[c.styleIndex]
-        const format = style ? cellFormat(style, base) : undefined
-        const echoed = withStoredColors(format, stored, c.styleIndex, wb.themeColors)
-        if (echoed) formats[`${columnLabel(c.column)}${c.row + 1}`] = echoed
+        const r = c.row - bounds.startRow
+        const k = c.column - bounds.startColumn
+        if (r < 0 || k < 0 || r >= height || k >= width) continue
+        rows[r]![k] = c.value ?? null
+        if (c.formula) {
+          formulas[`${columnLabel(c.column)}${c.row + 1}`] = c.formula.startsWith('=')
+            ? c.formula
+            : `=${c.formula}`
+          if (c.value === undefined || c.value === null)
+            pending.push({ row: c.row, column: c.column })
+        }
       }
-      read.formats = pick(formats)
-      read.columnWidths = Object.fromEntries(
-        (meta.columnWidths ?? [])
-          .filter((w) => w.width !== undefined)
-          .flatMap((w) => {
-            const out: [string, number][] = []
-            for (let c = w.startColumn; c <= Math.min(w.endColumn, bounds.endColumn); c++) {
-              if (c >= bounds.startColumn && (!keptColumns || keptColumns.includes(c)))
-                out.push([columnLabel(c), Math.round(w.width! * PX_PER_CHAR)])
-            }
-            return out
-          }),
-      )
-      read.rowHeights = Object.fromEntries(
-        (result.rows ?? [])
-          .filter((r) => r.height !== undefined && r.row <= lastRow)
-          .map((r) => [String(r.row + 1), r.height!]),
-      )
-    }
-    return read
-  })
+      // formulas written without a cached value (e.g. by gladoffice itself) are evaluated on the fly
+      let notEvaluated: NotEvaluated | undefined
+      let warnings: Warning[] | undefined
+      // a workbook with array formulas gets no recomputed result: its formulas show what it
+      // stores, and the read warns even where every one is stored (a value may be stale after
+      // an edit, also one read from an array on another sheet), so every sheet is checked
+      const arrays = await arrayFormulaCells(client, wb)
+      if (arrays.length) warnings = [arrayFormulasWarning(arrays)]
+      else if (pending.length) {
+        const box = boundingBox(pending)
+        const evaluated = await recalcRangeForRead(client, path, meta.name, box, pending.length)
+        notEvaluated = evaluated.notEvaluated
+        const cells = evaluated.cells
+        for (const cell of cells) {
+          const r = cell.row - bounds.startRow
+          const k = cell.column - bounds.startColumn
+          if (r < 0 || k < 0 || r >= height || k >= width) continue
+          if (rows[r]![k] === null && cell.formatted !== '')
+            rows[r]![k] = cell.boolean ?? cell.number ?? cell.formatted
+        }
+      }
+      const rangeLabel = `${columnLabel(bounds.startColumn)}${bounds.startRow + 1}:${columnLabel(bounds.endColumn)}${bounds.endRow + 1}`
+      const stats = opts.stats
+        ? sheetStats(wb, meta, result, rows, formulas, rangeLabel)
+        : undefined
+      const rowsTotal = opts.range ? height : Math.max(meta.rowCount, height)
+      const shownRows =
+        opts.maxRows !== undefined && opts.maxRows < rows.length
+          ? rows.slice(0, opts.maxRows)
+          : rows
+      const lastRow = bounds.startRow + Math.max(shownRows.length, 1) - 1
+      const keptColumns = cols?.filter((c) => c >= bounds.startColumn && c <= bounds.endColumn)
+      if (keptColumns && !keptColumns.length) {
+        throw new CliError(
+          EXIT.usage,
+          `--cols ${opts.cols} lies outside ${rangeLabel}`,
+          { valid_range: rangeLabel },
+          { reason: 'out_of_range', suggestion: 'widen --range or drop --cols' },
+        )
+      }
+      const inScope = (address: string): boolean => {
+        const a = parseAddress(address)
+        return a.row <= lastRow && (!keptColumns || keptColumns.includes(a.column))
+      }
+      const pick = <T>(byAddress: Record<string, T>): Record<string, T> =>
+        Object.fromEntries(Object.entries(byAddress).filter(([k]) => inScope(k)))
+      const read: SheetRead = {
+        sheet: meta.name,
+        range:
+          shownRows.length < rows.length
+            ? `${columnLabel(bounds.startColumn)}${bounds.startRow + 1}:${columnLabel(bounds.endColumn)}${lastRow + 1}`
+            : rangeLabel,
+        rows: keptColumns
+          ? shownRows.map((r) => keptColumns.map((c) => r[c - bounds.startColumn] ?? null))
+          : shownRows,
+        formulas: pick(formulas),
+        truncated: truncated || shownRows.length < rowsTotal,
+        rowsShown: shownRows.length,
+        rowsTotal,
+        ...(keptColumns ? { columns: keptColumns.map(columnLabel) } : {}),
+        features: sheetFeatures(wb, meta, result),
+        ...(notEvaluated ? { not_evaluated: notEvaluated } : {}),
+        ...(warnings ? { warnings } : {}),
+      }
+      if (opts.where) {
+        const cells: MatchedCell[] = []
+        const columns =
+          keptColumns ?? Array.from({ length: width }, (_, k) => bounds.startColumn + k)
+        let matches = 0
+        shownRows.forEach((r, i) => {
+          columns.forEach((c) => {
+            const value = r[c - bounds.startColumn] ?? null
+            const ref = `${columnLabel(c)}${bounds.startRow + i + 1}`
+            const formula = formulas[ref]
+            if (!cellMatches(opts.where!, value, formula)) return
+            matches++
+            if (cells.length < MATCH_CAP)
+              cells.push({ ref, value, ...(formula ? { formula } : {}) })
+          })
+        })
+        read.cells = cells
+        read.matches = matches
+      }
+      if (stats) read.stats = stats
+      if (opts.formats) {
+        const formats: Record<string, CellFormat> = {}
+        // xf 0 is the workbook default; a style only counts where it differs from it
+        const base = wb.styles?.[0]
+        const stored = await storedFormats(path)
+        for (const c of result.cells) {
+          if (!c.styleIndex) continue
+          const style = wb.styles?.[c.styleIndex]
+          const format = style ? cellFormat(style, base) : undefined
+          const echoed = withStoredColors(format, stored, c.styleIndex, wb.themeColors)
+          if (echoed) formats[`${columnLabel(c.column)}${c.row + 1}`] = echoed
+        }
+        read.formats = pick(formats)
+        read.columnWidths = Object.fromEntries(
+          (meta.columnWidths ?? [])
+            .filter((w) => w.width !== undefined)
+            .flatMap((w) => {
+              const out: [string, number][] = []
+              for (let c = w.startColumn; c <= Math.min(w.endColumn, bounds.endColumn); c++) {
+                if (c >= bounds.startColumn && (!keptColumns || keptColumns.includes(c)))
+                  out.push([columnLabel(c), Math.round(w.width! * PX_PER_CHAR)])
+              }
+              return out
+            }),
+        )
+        read.rowHeights = Object.fromEntries(
+          (result.rows ?? [])
+            .filter((r) => r.height !== undefined && r.row <= lastRow)
+            .map((r) => [String(r.row + 1), r.height!]),
+        )
+      }
+      return read
+    },
+    opts.csv,
+  )
 }
 
 export async function hasThemePart(source: Buffer): Promise<boolean> {

@@ -1,0 +1,74 @@
+[
+  {
+    "name": "en-US reads a decimal point",
+    "region": "US",
+    "decimal": null,
+    "marks": null,
+    "text": "1.5;2\n",
+    "values": [1.5, 2]
+  },
+  {
+    "name": "en-US keeps comma decimals text",
+    "region": "US",
+    "decimal": null,
+    "marks": null,
+    "text": "1,5;2,25\n",
+    "values": ["1,5", "2,25"]
+  },
+  {
+    "name": "en-US with Comma reads comma decimals and dot groups",
+    "region": "US",
+    "decimal": ",",
+    "marks": ",.",
+    "text": "1,5;2,25\n1.234,5;3\n",
+    "values": [1.5, 2.25, 1234.5, 3]
+  },
+  {
+    "name": "en-US with Comma keeps a dot number text",
+    "region": "US",
+    "decimal": ",",
+    "marks": ",.",
+    "text": "3.5;1\n",
+    "values": ["3.5", 1]
+  },
+  {
+    "name": "en-US with Comma still splits integers at the comma",
+    "region": "US",
+    "decimal": ",",
+    "marks": ",.",
+    "text": "1,2,3\n",
+    "values": [1, 2, 3]
+  },
+  {
+    "name": "en-US with Point is Automatic",
+    "region": "US",
+    "decimal": ".",
+    "marks": null,
+    "text": "1.5;2\n",
+    "values": [1.5, 2]
+  },
+  {
+    "name": "Germany reads comma decimals",
+    "region": "DE",
+    "decimal": null,
+    "marks": ",.",
+    "text": "1,5;2\n",
+    "values": [1.5, 2]
+  },
+  {
+    "name": "Germany with Point reads a decimal point and comma groups",
+    "region": "DE",
+    "decimal": ".",
+    "marks": ".,",
+    "text": "1.5;1,234.5\n",
+    "values": [1.5, 1234.5]
+  },
+  {
+    "name": "Germany with Comma is Automatic: a column of decimals",
+    "region": "DE",
+    "decimal": ",",
+    "marks": ",.",
+    "text": "1,5\n2,25\n",
+    "values": [1.5, 2.25]
+  }
+]

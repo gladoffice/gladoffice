@@ -72,6 +72,7 @@ export interface RowButton extends Common {
   readonly command: Command
   readonly caret?: boolean
   readonly kbd?: string
+  readonly disabled?: (c: RibbonContext) => boolean
 }
 
 /** Small row opening a menu; `button` styles it like a row button. */

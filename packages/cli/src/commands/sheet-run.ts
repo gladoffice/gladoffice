@@ -13,6 +13,7 @@ import {
   type CellInput,
 } from '../formats/xlsx'
 import { checkWorkbook, SHEET_CHECKS } from '../formats/xlsx-check'
+import { csvChoiceFlags } from '../formats/csv'
 import { computeFormulaCells } from '../formats/xlsx-formulas'
 import { patchToStyleEdit, runWorkbookDsl, type DslOutcome } from '../formats/xlsx-dsl'
 import type { CellFormatPatch } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
@@ -135,6 +136,8 @@ async function read(
     maxRows: positiveInt(flagString(args, 'max-rows'), '--max-rows'),
     where,
     stats,
+    // a .csv's delimiter and decimal (spreadsheet.md, CSV delimiter)
+    csv: csvChoiceFlags(args),
   }
   // a .gladsheet stores no cached values: the engine calculates them for the read
   const { rows, formulas, info, warnings, ...data } = await withSheetFile(

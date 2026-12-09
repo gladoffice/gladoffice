@@ -20,6 +20,10 @@ export interface TextOpenOptions {
   charset?: string | undefined
   /** Settings › Region, which this worker cannot read (spreadsheet.md, Region formats) */
   region?: string | undefined
+  /** chosen by hand (Reopen as…, the notices' buttons); else the delimiter rule finds it */
+  delimiter?: string | undefined
+  /** chosen by hand likewise; else the Region's (spreadsheet.md, CSV decimal separator) */
+  decimal?: string | undefined
 }
 /** A text file opened as a workbook: the engine's result and the package's SHA-256. */
 export type TextOpened<T = unknown> = CsvOpenResult<T> & { sha256: string }
@@ -65,14 +69,16 @@ export const sheetsTasks = {
     if (options.kind === 'json') text = (await import('../shared/json-table')).jsonTableCsv(text)
     if (text === null) return null
     // a JSON table's CSV writes its numbers as JavaScript does, whatever the Region
-    const marks = options.kind === 'json' ? undefined : regionCsvMarks()
+    const marks = options.kind === 'json' ? undefined : regionCsvMarks(options.decimal)
     const opened = context.call<CsvOpenResult>(
       'openCsv',
       new TextEncoder().encode(text),
       new Uint8Array(await blankXlsxBuffer(options.sheet, marks !== undefined)),
       options.name,
       'en',
-      options.kind === 'tsv' ? '\t' : options.kind === 'json' ? ',' : undefined,
+      options.kind === 'json'
+        ? ','
+        : (options.delimiter ?? (options.kind === 'tsv' ? '\t' : undefined)),
       regionFormats().shortDate,
       marks,
     )

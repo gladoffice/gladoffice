@@ -6,6 +6,7 @@ import { CliError, EXIT } from '../result'
 import { sheetNotFoundHints } from '../suggest'
 import type { Bounds } from './xlsx-formulas'
 import type { DrawingAnchor } from '@gladoffice/xlsx-gateway/gateway/xlsx-drawing-add'
+import type { CsvChoice } from '@gladoffice/xlsx-gateway/gateway/csv-import'
 export { readSheet } from './xlsx-read'
 export { fileVisuals, type FileChart, type FileVisual, sheetToCsv } from './xlsx-csv'
 export {
@@ -180,6 +181,8 @@ export async function withSidecar<T>(fn: (client: XlsxEngineClient) => Promise<T
 export async function withOpenWorkbook<T>(
   path: string,
   fn: (client: XlsxEngineClient, wb: OpenedWorkbook) => Promise<T>,
+  /** a .csv's delimiter and decimal, pinned (`sheet read --delimiter --decimal`) */
+  csv?: CsvChoice,
 ): Promise<T> {
   return withSidecar(async (client) => {
     // builtin formats 14 and 22 in the region's short date (convert --region)
@@ -188,6 +191,7 @@ export async function withOpenWorkbook<T>(
       path,
       'en',
       locale === 'en-US' ? undefined : shortDate,
+      csv,
     )) as OpenedWorkbook
     try {
       return await fn(client, wb)

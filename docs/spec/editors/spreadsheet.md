@@ -651,21 +651,92 @@ last column (XFD) are LET names, not a column range`.
   1904 date system workbook is 1,462 days less.
 
   CSV (the engine's `open_csv`, the app and `convert` alike; not in en-US): the delimiter is
-  found as before, except that where the region's decimal is a comma, a comma between two
-  digits is not counted (`1,50;1,79` splits at the semicolon) and a tie goes to the semicolon
-  (a single column of `1,50` stays one column). Each field, quoted or not (Save
+  found by the CSV delimiter rule below. Each field, quoted or not (Save
   as CSV quotes `"1,5"`, as Excel does), is then read by the region's reader (the engine's
   `CsvRegion`, the same rules without `%` or a missing year); everything else stays text.
   Dates take format 14 (the CSV
-  skeleton's second cell style). `sep=`, the row limit and the cell limit work as before.
+  skeleton's second cell style). The row limit and the cell limit work as before.
   A JSON table is read as before. Data › From Text/CSV reads the same way into the open
-  sheet: its sniffer (`sniffDelimiter`) takes the same decimal-comma rule, and each field goes
+  sheet: the same delimiter rule, and each field goes
   through `regionValue`; a date takes the region's short date (1,462 days less in a 1904
   date system workbook).
 
   The edit journal keeps what these reads give: a text value stays text after the window
   reloads, in fallback recalculation and on Save (`007`, `1.5`), and an Undo that takes a
   format off a cell takes it off the saved cell too (the file's own format applies again).
+
+  **CSV delimiter (owner decision, 2026-12-08).** One rule, in every region, written once per
+  engine and kept in step by one case table that both test suites read
+  (`packages/xlsx-gateway/tests/fixtures/csv-delimiters.json`): `csvDelimiter`
+  (`@gladoffice/xlsx-gateway/gateway/csv-import`; Data › From Text/CSV, the CLI) and the
+  engine's `resolve` (`csv_import.rs`; every opened CSV). It looks at the first 20 non-blank
+  lines (of the first 64 Ki characters; a lone CR ends a line too) and counts only characters
+  outside quotes, the lines of a quoted field that spans several counting as one record:
+  1. a `sep=` first line names the delimiter;
+  2. a tab on at least half of the lines, and on no fewer lines than a comma: tab;
+  3. else a semicolon on at least half of the lines, and on no fewer lines than a comma
+     (`1,50;1,79`, `1,5;2`): semicolon;
+  4. else the comma, also where the region's decimal is a comma (`1,2,3` is three columns in
+     Germany). One exception: when no line holds more than one comma and every comma sits
+     between two digits (`1,5`, a column of prices with `2` among them), a region whose
+     decimal is a comma finds the file **ambiguous** and opens it as one column of decimals
+     (the semicolon, Excel's list separator there). Elsewhere it splits at the comma and is
+     not ambiguous: the other reading could only hold text there, as the region reads no
+     decimal comma, so en-US is unchanged.
+     The prose guard (a one-field first row over ragged rows stays one column) applies after it,
+     as before. The result is `{ delimiter, ambiguous, alternative }`; `alternative` is the other
+     reading of an ambiguous file. A `.tsv` pins the tab and a JSON table the comma.
+
+  An ambiguous open in the app shows, once the grid shows the file, the editor's notice (its
+  toast, shown 20 s like the
+  `.gladsheet` review notice), with one button that reopens the same file the other way:
+  "Opened with commas as decimal marks." with **Open with commas as separators** (a file also
+  cut at a sheet's edge says both in that one toast, as an error). The delimiter can
+  also be chosen by hand in one small dialog, **Delimiter** (Automatic, Comma, Semicolon, Tab;
+  the shared Select): Data › From Text/CSV asks it before the file picker, and **Reopen as…**
+  in Data › Get Data (enabled on a tab opened from a CSV or TSV file) asks it, starting at the
+  delimiter the tab opened with (Automatic when a `sep=` line named another character), and reopens the file
+  that way. Data › From Text/CSV of a `.tsv` file splits at the tab. A reopen replaces the tab's
+  content: after an edit it asks first, with the shell's confirm. The CLI takes the same
+  choice: `convert --delimiter auto|comma|semicolon|tab` for csv→xlsx (MCP `convert`'s
+  `delimiter`) and `sheet --delimiter` for a `.csv` it reads; the in-app agent opens no CSV.
+  Acceptance (unit): `the delimiter follows the shared case table`
+  (`packages/xlsx-gateway/tests/csv-delimiters.test.ts`; Rust
+  `the_delimiter_follows_the_shared_case_table`), `region_csv_splits_integers_at_the_comma`
+  (Rust), `an ambiguous CSV opens with a notice that reopens it the other way`
+  (`apps/sheets/tests/csv-delimiter.test.ts`), `a reopen after an edit asks first`
+  (`web-bridge.test.ts`), `From Text/CSV takes the chosen delimiter`
+  (`ribbon-home-insert.test.ts`), `convert --delimiter pins the CSV delimiter`
+  (`packages/cli/tests/convert-region.test.ts`); E2E `an ambiguous CSV reopens the other way
+from its notice` (`e2e/web/sheets-csv-delimiter.spec.ts`).
+
+  **CSV decimal separator (owner decision, 2026-12-08).** The Delimiter dialog has a second
+  Select, **Decimal separator** (Automatic, Point, Comma), as Excel's text import has under
+  Advanced…; it starts at Automatic. Automatic reads the fields by the Region, as above.
+  Point or Comma reads them by the Region with that decimal and the other mark as the group
+  separator (Comma: `1.234,5` is 1234.5; Point: `1,234.5`), the Region's short date kept; a
+  choice equal to the Region's decimal is Automatic, so Point in en-US reads as before. The
+  delimiter rule takes the chosen decimal as the region's (Comma: a column of `1,5` is
+  ambiguous). Both readers take it: the engine through the marks it is given
+  (`regionCsvMarks(decimal)`, `CsvRegion`) and Data › From Text/CSV (`csvImportValues`,
+  `regionCsvFormats(decimal)`); one case table, which both test suites read, keeps them in step
+  (`apps/sheets/tests/fixtures/csv-decimals.json`).
+
+  The reverse notice: where the decimal read is a point (Automatic in a point region), a file
+  the rule splits at the semicolon whose commas outside quotes all sit between two digits
+  (`1,5;2,25`) is found to have **comma decimals** (the rule's `commaDecimals`). Its open shows
+  the same notice, "The numbers in this file look like they use commas as decimal marks." with
+  **Reopen with comma decimals**, which reopens the file at the same delimiter with Comma. A
+  decimal chosen by hand never shows it. The CLI takes the same choice: `convert --decimal
+auto|point|comma` for csv→xlsx (MCP `convert`'s `decimal`) and `sheet --decimal` for a `.csv`
+  it reads. (`create --from x.csv --decimal ,|.` keeps its own reading; conversions.md.)
+  Acceptance (unit): `the decimal follows the shared case table`
+  (`apps/sheets/tests/csv-decimal.test.ts`; Rust `the_decimal_follows_the_shared_case_table`),
+  `a semicolon CSV with comma decimals offers to reopen with comma decimals`
+  (`apps/sheets/tests/csv-delimiter.test.ts`), `From Text/CSV takes the chosen delimiter`
+  (`ribbon-home-insert.test.ts`, the decimal too), `convert --decimal reads the chosen decimal`
+  (`packages/cli/tests/convert-region.test.ts`); the delimiter table holds the `commaDecimals`
+  cases.
 
   Not region-dependent: formulas, copied text and chart labels.
   Acceptance (unit, `packages/sheets-core/tests/region-input.test.ts`): `the region reads
@@ -856,8 +927,8 @@ edit`. The styled fixtures
       This preference never overrides a BOM, valid UTF-8, or a better scoring charset.
       The worker hands the engine the decoded text as UTF-8 with the
       blank one-sheet package (`blankXlsxBuffer`). The engine resolves the delimiter by
-      the same rules as the TypeScript import (a `sep=` line, the sniffer over the first
-      20 lines, the single-column prose guard; a `.tsv` pins the tab), parses the text
+      the same rules as the TypeScript import (Region formats, CSV delimiter; a `.tsv`
+      pins the tab, and a delimiter chosen by hand wins), parses the text
       into the sheet's cell index (cells that look like plain numbers by
       `isNumericCell`'s rule are numbers, everything else text) and writes the
       workbook package that saving and recalculation use: the blank package with the

@@ -80,3 +80,66 @@ it('convert --region reads a CSV as that region writes it', async () => {
   // en-US reads them as text, as before
   expect(await back()).toBe('09.03.2016,"1.234,50","1,5",192.168.1.1,123456789012345678,007')
 })
+
+// spreadsheet.md, CSV delimiter (owner decision, 2026-12-08)
+it('convert --delimiter pins the CSV delimiter', async () => {
+  const dir = tempDir()
+  const source = join(dir, 'pairs.csv')
+  writeFileSync(source, '1,5\r\n2,25\r\n')
+  const back = async (...flags: string[]) => {
+    const book = join(dir, 'pairs.xlsx')
+    const out = join(dir, 'back.csv')
+    const made = await run(['convert', source, '--to', 'xlsx', '--out', book, '--force', ...flags])
+    expect(made.code, made.stderr).toBe(0)
+    const r = await run(['convert', book, '--to', 'csv', '--out', out, '--force', ...flags])
+    expect(r.code, r.stderr).toBe(0)
+    return readFileSync(out, 'utf8').slice(1).trim()
+  }
+  // ambiguous: Germany reads one column of decimals, en-US two columns
+  expect(await back('--region', 'DE')).toBe('"1,5"\r\n"2,25"')
+  expect(await back()).toBe('1,5\r\n2,25')
+  expect(await back('--region', 'DE', '--delimiter', 'comma')).toBe('1,5\r\n2,25')
+  expect(await back('--delimiter', 'semicolon')).toBe('"1,5"\r\n"2,25"')
+  // Germany splits integers at the comma
+  writeFileSync(source, '1,2,3\r\n')
+  expect(await back('--region', 'DE')).toBe('1,2,3')
+  const bad = await run(['convert', source, '--to', 'xlsx', '--force', '--delimiter', 'pipe'])
+  expect(bad.code).not.toBe(0)
+  // sheet read takes the same choice
+  writeFileSync(source, '1,5\r\n2,25\r\n')
+  const read = async (...flags: string[]) =>
+    (await run(['sheet', 'read', source, '--json', ...flags])).json().detail.rows
+  expect(await read()).toEqual([
+    [1, 5],
+    [2, 25],
+  ])
+  expect(await read('--delimiter', 'semicolon')).toEqual([['1,5'], ['2,25']])
+})
+
+// spreadsheet.md, CSV decimal separator (owner decision, 2026-12-08)
+it('convert --decimal reads the chosen decimal', async () => {
+  const dir = tempDir()
+  const source = join(dir, 'prices.csv')
+  writeFileSync(source, '1,5;1.234,5\r\n')
+  const read = async (...flags: string[]) =>
+    (await run(['sheet', 'read', source, '--json', ...flags])).json().detail.rows
+  expect(await read()).toEqual([['1,5', '1.234,5']])
+  expect(await read('--decimal', 'comma')).toEqual([[1.5, 1234.5]])
+  expect(await read('--decimal', 'point')).toEqual([['1,5', '1.234,5']])
+  const book = join(dir, 'prices.xlsx')
+  const made = await run([
+    'convert',
+    source,
+    '--to',
+    'xlsx',
+    '--out',
+    book,
+    '--force',
+    '--decimal',
+    'comma',
+  ])
+  expect(made.code, made.stderr).toBe(0)
+  expect((await run(['sheet', 'read', book, '--json'])).json().detail.rows).toEqual([[1.5, 1234.5]])
+  const bad = await run(['convert', source, '--to', 'xlsx', '--force', '--decimal', 'dot'])
+  expect(bad.code).not.toBe(0)
+})

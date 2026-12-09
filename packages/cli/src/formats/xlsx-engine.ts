@@ -6,6 +6,7 @@ import { textFunction } from '@gladoffice/sheets-core/display-text'
 import { xlsxWasmPath } from '../resources'
 import { CliError, EXIT } from '../result'
 import { csvToXlsx, sheetNameFromStem } from './csv'
+import type { CsvChoice } from '@gladoffice/xlsx-gateway/gateway/csv-import'
 
 /**
  * The spreadsheet engine (Calamine reader, IronCalc recalculation) as the
@@ -55,7 +56,12 @@ export class XlsxEngineClient {
     return this.engine
   }
 
-  async open(path: string, locale = 'en', shortDateFormat?: string): Promise<unknown> {
+  async open(
+    path: string,
+    locale = 'en',
+    shortDateFormat?: string,
+    csv: CsvChoice = {},
+  ): Promise<unknown> {
     const engine = await this.instance()
     let bytes: Uint8Array = readFileSync(path)
     let name = basename(path)
@@ -65,7 +71,8 @@ export class XlsxEngineClient {
     if ((ext === '.csv' || ext === '.tsv') && !(bytes[0] === 0x50 && bytes[1] === 0x4b)) {
       const stem = basename(path, extname(path))
       // a sheet read has no warning channel here; convert and create warn `csv_truncated`
-      bytes = await csvToXlsx(bytes, sheetNameFromStem(stem), () => {})
+      const delimiter = csv.delimiter ?? (ext === '.tsv' ? '\t' : undefined)
+      bytes = await csvToXlsx(bytes, sheetNameFromStem(stem), () => {}, { ...csv, delimiter })
       name = `${stem}.xlsx`
     }
     return engine.open(bytes, name, locale, shortDateFormat)
@@ -73,13 +80,15 @@ export class XlsxEngineClient {
 
   /**
    * CSV text (UTF-8) as a one-sheet workbook on `skeleton` (the blank package), as Sheets
-   * opens a .csv (its delimiter resolved as the text import does); the session is closed again.
+   * opens a .csv (its delimiter given, or resolved as the text import does); the session is
+   * closed again.
    */
   async openCsv(
     csv: Uint8Array,
     skeleton: Uint8Array,
     name: string,
     region?: { marks: string; shortDate: string },
+    delimiter?: string,
   ): Promise<{ bytes: Uint8Array; truncatedRows: number; truncatedColumns: boolean }> {
     const engine = await this.instance()
     const opened = engine.open_csv(
@@ -87,7 +96,7 @@ export class XlsxEngineClient {
       skeleton,
       name,
       'en',
-      undefined,
+      delimiter,
       region?.shortDate,
       region?.marks,
     ) as {

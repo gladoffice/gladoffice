@@ -5,6 +5,7 @@ import { showToast } from '@gladoffice/ui/toast-bus'
 import type { UniverRuntime } from '../univer-state'
 import { ILayoutService } from '@univerjs/ui'
 import type { WorkbookFile } from '../../shared/desktop-api'
+import type { CsvChoice } from '@gladoffice/xlsx-gateway/gateway/csv-import'
 import { t } from '../i18n/locale'
 
 /** The review notice names at most this many cells, then how many more. */
@@ -64,20 +65,34 @@ export function inspectWorkbook(deps: InspectWorkbookDeps) {
     runtime.univer.__getInjector().get(ILayoutService).focus()
   }
 
-  async function handleInspectWorkbook(): Promise<void> {
+  /// File › Open's workbook, or the tab's CSV again at another delimiter or decimal (Reopen
+  /// as…, the CSV notices; spreadsheet.md, CSV delimiter and CSV decimal separator)
+  const handleInspectWorkbook = (): Promise<void> =>
+    openFrom(() => window.desktopApi.selectWorkbook())
+  const handleReopenText = (choice: CsvChoice): Promise<void> =>
+    openFrom(async () => (await window.desktopApi.reopenText?.(choice)) ?? null)
+
+  async function openFrom(select: () => Promise<WorkbookFile | null>): Promise<void> {
     if (workbookOpeningRef.current) return
     workbookOpeningRef.current = true
     setOpeningWorkbook(true)
+    // the ambiguous CSV's notice waits for the first range: its button reopens, which an open
+    // in progress would refuse
+    let opened = false
+    let whenOpened = (): void => {}
     const finishOpening = (): void => {
       workbookOpeningRef.current = false
       setOpeningWorkbook(false)
       focusSheetGrid()
+      opened = true
+      whenOpened()
+      whenOpened = () => {}
     }
     try {
       if (!window.desktopApi) {
         throw new Error(t('appBridgeUnavailable'))
       }
-      const selected = await window.desktopApi.selectWorkbook()
+      const selected = await select()
       if (!selected) {
         setMessage(t('appOpenCanceled'))
         finishOpening()
@@ -92,8 +107,31 @@ export function inspectWorkbook(deps: InspectWorkbookDeps) {
       // Save stays disabled (docs/spec/shell.md, Quick access); an opened file is saved.
       setNeedsSave(false)
       setMessage(t('appOpened', { name: selected.name }))
-      // a CSV larger than a sheet: say what was left out, as Excel does
-      if (selected.truncatedRows || selected.truncatedColumns) showToast(t('appCsvCut'), 'error')
+      // a CSV larger than a sheet: say what was left out, as Excel does; an ambiguous CSV or
+      // one with comma decimals: one button opens it the other way (one toast shows at a time,
+      // so they share it)
+      const cut = selected.truncatedRows || selected.truncatedColumns ? t('appCsvCut') : ''
+      const alternative = selected.delimiterAlternative
+      const offer =
+        alternative !== undefined
+          ? (['appCsvOpenedDecimal', 'appCsvOpenSeparators', { delimiter: alternative }] as const)
+          : selected.commaDecimals
+            ? ([
+                'appCsvCommaDecimals',
+                'appCsvOpenCommaDecimals',
+                { delimiter: selected.textDelimiter, decimal: ',' },
+              ] as const)
+            : undefined
+      if (offer) {
+        const [text, label, choice] = offer
+        const notice = () =>
+          showToast(`${cut} ${t(text)}`.trim(), cut ? 'error' : 'info', null, {
+            duration: REVIEW_NOTICE_MS,
+            action: { label: t(label), onClick: () => void handleReopenText(choice) },
+          })
+        if (opened) notice()
+        else whenOpened = notice
+      } else if (cut) showToast(cut, 'error')
       // a newer GladOffice's .gladsheet opens read-only until Save As (shell.md); a merged
       // one names what a person should check before saving marks it reviewed
       const notices = [
@@ -108,5 +146,5 @@ export function inspectWorkbook(deps: InspectWorkbookDeps) {
       finishOpening()
     }
   }
-  return { focusSheetGrid, handleInspectWorkbook }
+  return { focusSheetGrid, handleInspectWorkbook, handleReopenText }
 }

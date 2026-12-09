@@ -117,6 +117,8 @@ export interface ChromeSnapshot {
   readonly activeCellA1: string
   /// The selection lies in a pivot table (Insert and Data hints).
   readonly selectionInPivot: boolean
+  /// A tab opened from a CSV or TSV file: the delimiter it opened with (Reopen as…).
+  readonly csvDelimiter: string | null
   /// Univer's find service, once a session first revealed Find and Replace; the
   /// panel stays mounted from then on and shows while the session is revealed.
   readonly findReplace: IFindReplaceService | null
@@ -149,6 +151,7 @@ export const EMPTY_SNAPSHOT: ChromeSnapshot = {
   calcManual: false,
   activeCellA1: '',
   selectionInPivot: false,
+  csvDelimiter: null,
   findReplace: null,
   chartPanel: null,
   slicers: [],
@@ -272,6 +275,8 @@ export type ChromeDialog =
   | { kind: 'link' }
   | { kind: 'sort' }
   | { kind: 'remove-duplicates' }
+  /// Data › From Text/CSV, or Reopen as… a CSV tab: the delimiter (spreadsheet.md, CSV delimiter)
+  | { kind: 'csv-delimiter'; reopen: boolean }
   | { kind: 'name-manager' }
   | { kind: 'pivot' }
   | { kind: 'pivot-edit'; seed: PivotEditSeed }

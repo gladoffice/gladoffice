@@ -733,6 +733,13 @@ export const workbookFileSchema = z
     truncatedRows: z.number().int().positive().optional(),
     /// A CSV with data past Excel's last column, which was not opened.
     truncatedColumns: z.literal(true).optional(),
+    /// A CSV or TSV: the delimiter it opened with, and an ambiguous file's other reading
+    /// (spreadsheet.md, CSV delimiter).
+    textDelimiter: z.string().optional(),
+    delimiterAlternative: z.string().optional(),
+    /// A semicolon CSV whose commas read as decimals where the Region's do not (spreadsheet.md,
+    /// CSV decimal separator).
+    commaDecimals: z.literal(true).optional(),
     /// A merged .gladsheet: the cells, rows and names its check asks a person to review
     /// (docs/spec/gladsheet.md, The check on open).
     reviewCells: z.array(z.string()).optional(),
