@@ -11,6 +11,7 @@ import type { SheetsConvertApi } from '../src/web/sheets-converter'
 import { repairPackage } from '@gladoffice/ooxml-repair'
 
 import { loadXlsxEngine, XlsxTestEngine } from './xlsx-wasm-engine'
+import { editDuringSave } from '../../../tools/testing/edit-during-save.mjs'
 
 const archive = new XlsxTestEngine()
 const checkedEntries = vi.fn(async (bytes: Uint8Array, names: string[]) =>
@@ -254,6 +255,7 @@ async function mount({
 } = {}) {
   const put = vi.fn(async () => {})
   const onDirty = vi.fn()
+  const onEdit = vi.fn()
   const open = vi.fn(async () => [book('A.xlsx'), book('B.xlsx')])
   const confirm = vi.fn(async () => false)
   const bridge = await createSheetsBridge(
@@ -262,6 +264,7 @@ async function mount({
       platform: { autosave: { put }, files: { open }, dialogs: { confirm } } as never,
       lang: 'en',
       onDirty,
+      onEdit,
       onTitle: vi.fn(),
       onOpeningProgress,
       onOpenedAsCopy,
@@ -296,7 +299,7 @@ async function mount({
     api,
     metadata,
     put,
-    onDirty,
+    onEdit,
     confirm,
     requests,
     splitSave: () => {
@@ -346,14 +349,14 @@ describe('saving through the shell', () => {
     )
     const bytes = await zip.generateAsync({ type: 'uint8array' })
     worker.planned = bytes
-    const { bridge, onDirty } = await mount({ file: { ...book(), bytes } })
+    const { bridge, onEdit } = await mount({ file: { ...book(), bytes } })
     const { readDocInfo } = await import('@gladoffice/ooxml-repair/doc-info')
     expect(await bridge.docInfo.read()).toEqual({ title: 'Budget' })
     expect(checkedEntries).toHaveBeenCalledWith(bytes, ['docProps/core.xml'])
     // no choice: the save is as before
     const plain = (await bridge.save()).bytes
     expect(readDocInfo(plain)).toEqual({ title: 'Budget' })
-    onDirty.mockClear()
+    onEdit.mockClear()
     const chosen = {
       title: 'Budget 2027',
       keywords: ['plan', 'q3'],
@@ -361,7 +364,7 @@ describe('saving through the shell', () => {
       company: 'Acme',
     }
     bridge.docInfo.choose(chosen)
-    expect(onDirty).toHaveBeenCalledWith(true)
+    expect(onEdit).toHaveBeenCalledWith(1)
     expect(await bridge.docInfo.read()).toEqual(chosen)
     const saved = (await bridge.save()).bytes
     expect(readDocInfo(saved)).toEqual(chosen)
@@ -468,11 +471,10 @@ describe('saving through the shell', () => {
   })
 
   it('saving never marks the tab unsaved and writes no recovery copy of its own', async () => {
-    const { bridge, onDirty, put } = await mount()
-    onDirty.mockClear()
+    const { bridge, onEdit, put } = await mount()
     await bridge.save()
     await bridge.save({ background: true })
-    expect(onDirty).not.toHaveBeenCalled()
+    expect(onEdit).not.toHaveBeenCalled()
     expect(put).not.toHaveBeenCalled()
   })
 
@@ -546,12 +548,32 @@ describe('saving through the shell', () => {
   })
 
   it('a committed edit marks the tab unsaved; a count of zero does not', async () => {
-    const { api, onDirty } = await mount()
-    onDirty.mockClear()
+    const { api, onEdit } = await mount()
     api.notifyPendingEdits(0)
-    expect(onDirty).not.toHaveBeenCalled()
+    expect(onEdit).not.toHaveBeenCalled()
     api.notifyPendingEdits(1)
-    expect(onDirty).toHaveBeenCalledWith(true)
+    api.notifyPendingEdits(1)
+    expect(onEdit.mock.calls).toEqual([[1], [2]])
+  })
+
+  it('an edit made while a save writes keeps the tab unsaved', async () => {
+    // a capture holds the revision of the journal the renderer wrote (shell.md, Save state)
+    const { bridge, api, onEdit, edit } = await mount()
+    const { capture, next } = await editDuringSave({
+      save: () => bridge.save(),
+      edit: () => {
+        edit()
+        api.notifyPendingEdits(1)
+      },
+      reported: () => onEdit.mock.lastCall?.[0] ?? 0,
+      saved: (file) =>
+        window.dispatchEvent(
+          new CustomEvent('gladoffice-save-complete', { detail: { file, clean: false } }),
+        ),
+    })
+    // the journal is written after the edit made while the capture was asked for
+    expect([capture.rev, next.rev]).toEqual([2, 3])
+    bridge.dispose()
   })
 })
 

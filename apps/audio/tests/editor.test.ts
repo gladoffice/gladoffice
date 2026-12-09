@@ -12,6 +12,7 @@ import { clipEdges, clock, fitZoom, rulerLabel, seconds, waveBars } from '../src
 import type { Track } from '@gladoffice/audio-core'
 import { SFX } from '@gladoffice/music-core/sfx-ids'
 import { muxOpus } from '@gladoffice/audio-core/encoders/ogg-mux'
+import { editDuringSave } from '../../../tools/testing/edit-during-save.mjs'
 
 // the WebCodecs Opus encoder is the browser's: a stand-in Ogg stream
 const encodeOpus = vi.hoisted(() => vi.fn(async () => Uint8Array.of(0x4f, 0x67, 0x67, 0x53)))
@@ -1545,6 +1546,21 @@ describe('audio editor usability', () => {
     const next = await handle!.save()
     expect([writing.rev, next.rev]).toEqual([1, 2])
     expect(next.bytes.length).toBeGreaterThan(writing.bytes.length)
+  })
+
+  it('an edit made while a save writes keeps the tab unsaved', async () => {
+    const ctx = await open(wavFile())
+    const onEdit = vi.fn()
+    ctx.onEdit = onEdit
+    const { capture, next } = await editDuringSave({
+      save: () => handle!.save(),
+      edit: doubleByPaste,
+      reported: () => onEdit.mock.lastCall?.[0] ?? 0,
+      saved: (file) => handle!.saved!(file, file.rev),
+    })
+    // the capture's revision is that of the state the encoder mixed (shell.md, Save state)
+    expect([capture.rev, next.rev]).toEqual([2, 3])
+    expect(next.bytes.length).toBeGreaterThan(capture.bytes.length)
   })
 
   it('a capture answers with the revision it read before it awaits: an undo while it encodes is not in it', async () => {

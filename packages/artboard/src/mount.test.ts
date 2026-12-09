@@ -22,6 +22,7 @@ import { createChart } from './chart/data'
 import { loadChartRenderer } from './chart/render'
 import { loadLazyParts } from './components/lazy-parts'
 import { clearToast, lastToast } from '../dev/src/toasts'
+import { editDuringSave } from '../../../tools/testing/edit-during-save.mjs'
 
 // rendering pages needs a browser; the workspace control's export only hands them over
 vi.mock('./export/pdf', () => ({
@@ -790,6 +791,45 @@ describe('saving and the unsaved state', () => {
     flushSync()
     expect(editor.dirty).toBe(false)
     expect(next.rev).toBe(2)
+    handle.dispose()
+  })
+
+  it('Slides: an edit made while a save writes keeps the tab unsaved', async () => {
+    // a deck from PowerPoint reports revisions like a design (docs/spec/shell.md, Save state)
+    const onEdit = vi.fn()
+    const ctx = context({
+      onEdit,
+      file: {
+        id: 'deck',
+        name: 'Deck.pptx',
+        bytes: new Uint8Array([80, 75]),
+        mimeType: 'application/pptx',
+        lastModified: 1,
+      } as OfficeFile,
+      fromPptx: async () => ({
+        doc: { ...createDocument({ width: 960, height: 540 }), kind: 'deck' as const },
+        report: { compat: [], items: [] },
+        loaded() {},
+        save: async () => ({ bytes: pptxStub('saved'), skipped: 0 }),
+      }),
+    })
+    const handle = await mountEditor(container(), ctx)
+    let n = 0
+    const { capture } = await editDuringSave({
+      save: () => handle.save(),
+      edit: () => {
+        editor.addElements([createText({ id: `t${(n += 1)}`, text: 'Typed' })])
+        flushSync()
+      },
+      reported: () => onEdit.mock.lastCall?.[0] ?? 0,
+      saved: (file) => {
+        handle.saved?.(file, file.rev)
+        flushSync()
+      },
+    })
+    expect(capture.rev).toBe(1)
+    expect(editor.dirty).toBe(true)
+    expect(ctx.onDirty).not.toHaveBeenCalled()
     handle.dispose()
   })
 

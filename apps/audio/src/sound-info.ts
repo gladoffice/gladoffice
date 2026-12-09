@@ -70,6 +70,8 @@ function sourceTarget(
 /** what a save of a sound takes from the editor (mount.svelte.ts, bytesFor) */
 interface SoundSave {
   doc: AudioDoc
+  /** the document's revision for the shell, read with the state it mixes (shell.md, Save state) */
+  revision: () => number
   controller: Pick<AudioController, 'runTask' | 't'>
   /** the opened file's bytes, when the file on disk holds this document's sound */
   source: Uint8Array | undefined
@@ -101,9 +103,10 @@ async function soundBytes(
   kbps: number | undefined,
   quiet: boolean,
   { inPlace, chosen, explicit }: { inPlace: boolean; chosen: boolean; explicit: boolean },
-  { doc, controller, source, diskMeta, tagged }: SoundSave,
-): Promise<{ bytes: Uint8Array; state: AudioDoc['state']; dropped: string[] }> {
+  { doc, revision, controller, source, diskMeta, tagged }: SoundSave,
+): Promise<{ bytes: Uint8Array; state: AudioDoc['state']; rev: number; dropped: string[] }> {
   let state = doc.state
+  let rev = revision()
   const infoChanged = !sameInfo(state.meta, diskMeta)
   // a plain Save of the file on disk is into its actual encoding (sniffed: a float WAV
   // named .flac stays a float WAV); a chosen format is that format's own encoding
@@ -122,9 +125,9 @@ async function soundBytes(
     throw new Error(controller.t('infoNotWritten', { reason: plan.why }))
   if (plan.route === 'keep' && source) {
     // an Info-only save: the file's own bytes, a WAV's or FLAC's tags rewritten, never encoded
-    if (!infoChanged) return { bytes: source, state, dropped: [] }
+    if (!infoChanged) return { bytes: source, state, rev, dropped: [] }
     const out = tagged(source, state.meta, { keep: true, toSource: inPlace })
-    return { bytes: out.bytes, state, dropped: out.dropped }
+    return { bytes: out.bytes, state, rev, dropped: out.dropped }
   }
   // an encode with the destination encoding's exact writer (a float WAV as float)
   const float = plan.route === 'encode' ? plan.writer.float : undefined
@@ -139,6 +142,7 @@ async function soundBytes(
         () => controller.t('saving'),
         (signal, progress) => {
           state = doc.state
+          rev = revision()
           return encode(id, mix(doc), doc.sampleRate, { signal, progress, kbps, float })
         },
       )
@@ -156,7 +160,7 @@ async function soundBytes(
   // the Info the format holds is in the file as asked, or the save is refused; what it
   // cannot hold is left out and named; into the file itself nothing may be left out (Tags)
   const out = tagged(labelled, state.meta, { keep: false, toSource: inPlace })
-  return { bytes: out.bytes, state, dropped: out.dropped }
+  return { bytes: out.bytes, state, rev, dropped: out.dropped }
 }
 
 /** what the editor takes, as one value (the editor reads it after one dynamic import) */

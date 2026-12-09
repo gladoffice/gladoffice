@@ -11,6 +11,7 @@ import { buildBlankDocx } from '@gladoffice/docx-engine'
 import type { EditorContext, OfficeFile } from '@gladoffice/platform'
 import { mountEditor } from '../src/web/mount'
 import type { DocsHost } from '../src/web/host'
+import { editDuringSave } from '../../../tools/testing/edit-during-save.mjs'
 
 // The office converter is not deployed in these tests: its availability probe would
 // otherwise read convert/manifest.json, which is not the network use these tests guard.
@@ -306,6 +307,28 @@ it('an edit made while a save writes is in the next save, after that save comple
   expect(next.rev).toBeGreaterThan(writing.rev!)
   expect(next.bytes).not.toEqual(writing.bytes)
   expect(view.ctx.onDirty).not.toHaveBeenCalled()
+})
+
+it('an edit made while a save writes keeps the tab unsaved', async () => {
+  const view = await open()
+  const onEdit = vi.fn<(rev: number) => void>()
+  view.ctx.onEdit = onEdit
+  const { editor } = await ready(view)
+  const reported = () => onEdit.mock.lastCall?.[0] ?? 0
+  const after: number[] = []
+  const { capture } = await editDuringSave({
+    save: () => view.handle.save(),
+    edit: async () => {
+      const before = reported()
+      append(editor, ` Edit ${after.length + 1}.`)
+      await vi.waitFor(() => expect(reported()).toBeGreaterThan(before))
+      after.push(reported())
+    },
+    reported,
+    saved: (file) => view.handle.saved!(file, file.rev),
+  })
+  // the revision read with the document, after the queue's waits, holds the edit made then
+  expect(capture.rev).toBe(after[1])
 })
 
 it('a Word recovery copy, unchecked by the field guard, is marked to save as a new file', async () => {

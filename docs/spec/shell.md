@@ -2765,7 +2765,7 @@ never shows a download bar`.
   it never appears in Recent files and leaves nothing in browser storage. Test:
   `a file picked with record false never becomes a recent file`.
 - **Saving.** Save (Ctrl/⌘S) and Save As (Ctrl/⌘⇧S) go through `@gladoffice/platform`:
-  - Every editor tells the shell of every edit (`onDirty(true)`), also one made while the
+  - Every editor tells the shell of every edit (`onEdit(rev)`, Save state), also one made while the
     document is already unsaved, never only when its unsaved state turns: a Save clears
     the tab only if no edit was told while it wrote, so an edit made during the write keeps
     the tab unsaved. Test in Docs, Design, Image, Audio, Music, Code & Text, SVG Vector and
@@ -2797,7 +2797,8 @@ never shows a download bar`.
   - **Save state** (owner-approved design, 2026-12-07; TODO.md: Shell save state machine).
     One small model replaces the flags (`dirty`, `generation`, `saveAsFirst` read as "never had
     a file", `reopenedOnSave`, the recovery file in `tab.file`). Until every editor reports
-    `onEdit`, a legacy `onDirty(true)` counts as one revision and a legacy capture holds the
+    `onEdit` (every editor that can edit does, 2026-12-09; the hidden editors and the CLI's page
+    pass no `onEdit`), a legacy `onDirty(true)` counts as one revision and a legacy capture holds the
     revision reported before it was asked; `saveAsFirst` remains for a file the tab keeps as `own` but
     must not save over unasked (a rename the file cannot follow, an import report, a newer file). The model follows, after its two exceptions to "another
     format is a copy" (kept from the earlier rules, coordinator decision 2026-12-07); a loss
@@ -2821,7 +2822,13 @@ never shows a download bar`.
     - **Captures.** A capture answers `{ bytes, rev, captureId }`. The editor reads the
       committed document and its `rev` in one synchronous step before any await (never a live
       preview, an open dialog's or tool's state, or a mesh in edit), then encodes from that
-      snapshot. A late answer to a capture the shell stopped waiting for (timeout, closed host)
+      snapshot. An editor whose capture must first wait (a queue, a renderer, a dialog) reads
+      `rev` in the step that reads the document, after those waits: Sheets just before the
+      renderer reads its edit journal, PDF with its revision token (a capture an edit overtook
+      is taken again), Docs with its save snapshot (after its operation queue and its fonts
+      settle), Audio with the state its encoder mixes. Reading `rev` earlier is only ever safe
+      (the tab stays unsaved for an edit the file already holds); later never is. The viewers
+      cannot edit: they report no revision, and a capture of theirs is a copy. A late answer to a capture the shell stopped waiting for (timeout, closed host)
       is dropped by its `captureId`; it never replaces kept bytes or answers a later `saved`.
     - **The tab's file.** `own`: the tab's file (id, handle, name, format, form) or none. A
       recovery copy is a separate record (`recovery`, with `copiedRev`) and is never assigned to
@@ -2898,7 +2905,11 @@ failed Save As record never lets Save write the source`; in
 the source tab's pending git edits`; per editor (Docs, Design, Image, Audio,
     Music, Code & Text, SVG Vector, 3D): `an edit made while a save writes is in the next save,
 after that save completes`, `a capture reads the committed document before it awaits`, and the
-    editor tests listed under the TODO line keep their names.
+    editor tests listed under the TODO line keep their names. One shared test runs the rule
+    against an editor (`tools/testing/edit-during-save.mjs`: an edit while the capture is
+    pending and one while the shell writes keep the tab unsaved, and the next capture holds
+    the newest revision), in Sheets, Slides, PDF, Docs and Audio: `an edit made while a save
+writes keeps the tab unsaved`.
 - **Version history.** Every save of a tab's own file keeps a local version of it, and
   File › Version history… lists, previews, restores and, in Docs and PDF, compares them
   ([version-history.md](version-history.md)).

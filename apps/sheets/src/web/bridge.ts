@@ -308,7 +308,16 @@ export async function createSheetsBridge(
   let closed = false
   /** an edit since the tab opened its file, also one saved since: a reopen asks first */
   let edited = false
-  let savePromise: Promise<OfficeFile> | undefined
+  // the workbook's revision for the shell (docs/spec/shell.md, Save state), and the one the
+  // running capture's journal holds: read just before the renderer reads the journal
+  let rev = 0
+  let journalRev = 0
+  const changed = () => {
+    rev += 1
+    if (context.onEdit) context.onEdit(rev)
+    else context.onDirty(true)
+  }
+  let savePromise: Promise<EditorCapture> | undefined
   let saveResolve: ((file: OfficeFile) => void) | undefined
   let saveReject: ((error: Error) => void) | undefined
   /** A step of the running save finished: the shell's capture timeout restarts. */
@@ -648,7 +657,7 @@ export async function createSheetsBridge(
     },
     notifyPendingEdits: (count: number) => {
       edited ||= count > 0
-      if (count > 0) context.onDirty(true)
+      if (count > 0) changed()
     },
     reportCloseSaveResult: (ok: boolean, reason?: string) => {
       if (!exporting) return
@@ -721,7 +730,11 @@ export async function createSheetsBridge(
       runSave: <T>(run: () => Promise<T>): Promise<T> => {
         const result = saveTail
           .catch(() => undefined)
-          .then(run)
+          .then(() => {
+            // handleSave reads the journal synchronously when it starts
+            journalRev = rev
+            return run()
+          })
           .finally(async () => {
             const released = [...snapshotSessions]
             snapshotSessions.clear()
@@ -755,9 +768,6 @@ export async function createSheetsBridge(
       .then((fonts) => fonts.length && context.onFontReport?.(fonts))
       .catch(() => {})
   }
-  // A new workbook starts clean, like every other editor's new document: closing it
-  // untouched asks nothing.
-  context.onDirty(false)
   const saved = (event: Event) => {
     const detail = (event as CustomEvent<{ file: OfficeFile }>).detail
     const { id, name, mimeType } = detail.file
@@ -769,10 +779,12 @@ export async function createSheetsBridge(
   }
   window.addEventListener('gladoffice-save-complete', saved)
   /** The workbook as xlsx (or xlsm) bytes, from the renderer's save path. */
-  const capture = async (options?: EditorSaveOptions): Promise<OfficeFile> => {
+  const capture = async (options?: EditorSaveOptions): Promise<EditorCapture> => {
     if (savePromise) return savePromise
+    journalRev = rev
     if (queued) {
       // the editor has not shown it yet: the file as opened, without converted values
+      const held = rev
       const stripped = valuesChangedSessions.has(current.metadata.sessionId)
         ? await (
             await import('./formula-results')
@@ -782,14 +794,14 @@ export async function createSheetsBridge(
         : undefined
       // the repair runs on the bytes handed out (Codex review 12)
       capturedFrom = stripped ?? current.file.bytes
-      return { ...current.file, bytes: stripped ?? current.file.bytes.slice() }
+      return { ...current.file, bytes: stripped ?? current.file.bytes.slice(), rev: held }
     }
     exporting = true
     useOriginal = false
     savePromise = new Promise<OfficeFile>((resolve, reject) => {
       saveResolve = resolve
       saveReject = reject
-    })
+    }).then((file) => ({ ...file, rev: journalRev }))
     // A save that stops moving for a minute gives up; a large workbook that keeps
     // finishing steps reports them, so the shell's own timeout restarts too.
     let timer: ReturnType<typeof setTimeout> | undefined
@@ -845,6 +857,7 @@ export async function createSheetsBridge(
             switchToXlsx = true
           } else {
             if (options?.agent) await delimited.fullLoad?.()
+            const held = rev
             const request = await delimited.request(target)
             if (typeof request === 'string') throw new Error(request)
             // no sheet yet (the controller or Univer still starting): not ready, so a
@@ -862,6 +875,7 @@ export async function createSheetsBridge(
                   : csvBytes(request.content),
               mimeType: mimeTypeFor(target),
               lastModified: Date.now(),
+              rev: held,
             }
           }
         }
@@ -967,7 +981,7 @@ export async function createSheetsBridge(
       },
       choose(info: DocInfo): void {
         chosenInfo = info
-        context.onDirty(true)
+        changed()
       },
     },
     saveFormats: () =>

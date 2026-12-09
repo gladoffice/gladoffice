@@ -415,12 +415,13 @@ export async function mountEditor(
     kbps: number | undefined,
     quiet: boolean,
     { inPlace = false, chosen = false }: { inPlace?: boolean; chosen?: boolean } = {},
-  ): Promise<{ bytes: Uint8Array; state: AudioDoc['state']; dropped: string[] }> {
+  ): Promise<{ bytes: Uint8Array; state: AudioDoc['state']; rev: number; dropped: string[] }> {
     if (isProjectFormat(id)) {
       // the project is written from the state at its start, frozen: an edit made while it is
       // written stays unsaved (docs/spec/audio.md, Long actions)
       const write = async () => {
         const state = doc.state
+        const at = rev
         const frozen = new AudioDoc(
           doc.sampleRate,
           doc.channelCount,
@@ -429,7 +430,7 @@ export async function mountEditor(
           state.meta,
         )
         const bytes = await (await import('./project')).saveProject(frozen, info ?? { bits })
-        return { bytes, state, dropped: [] }
+        return { bytes, state, rev: at, dropped: [] }
       }
       return quiet ? write() : controller.runTask(() => controller.t('saving'), write)
     }
@@ -442,6 +443,7 @@ export async function mountEditor(
       { inPlace, chosen, explicit: chosen && BITRATES[id] !== undefined },
       {
         doc,
+        revision: () => rev,
         controller,
         // the opened file's bytes, when the file on disk holds this document's sound
         source:
@@ -521,8 +523,8 @@ export async function mountEditor(
 
   return {
     async save(options): Promise<EditorCapture> {
-      // the revision before any await: the bytes are mixed from this state or a later one, so
-      // the shell never takes the file for more than it holds (docs/spec/shell.md, Save state)
+      // the revision of the state handed back unencoded; an encoded save answers with the one
+      // it mixed (docs/spec/shell.md, Save state)
       const captured = rev
       const chosen = FORMATS.find((f) => f.id === options?.format)
       // a sound edit of a file whose encoding this editor does not write: never another
@@ -575,6 +577,7 @@ export async function mountEditor(
       const {
         bytes,
         state: mixed,
+        rev: mixedRev,
         dropped,
       } = await bytesFor(savingFormat, kbps, !!options?.background, {
         // into the opened file itself; a new tab, a recovery copy or a renamed file is another
@@ -592,7 +595,7 @@ export async function mountEditor(
         bytes,
         mimeType,
         lastModified: Date.now(),
-        rev: captured,
+        rev: mixedRev,
         ...(dropped.length ? { infoDropped: [...new Set(dropped)] } : {}),
       }
       // a project keeps every track and label: nothing is left out (Project file)

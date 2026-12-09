@@ -271,7 +271,12 @@ export function createDocumentLifecycle(
    * `embedFonts: false`: the bytes before the fonts are embedded (the font list's input);
    * `recovery`: the recovery copy, which the field guard never refuses
    */
-  async function serializeDocument(options?: { embedFonts?: boolean; recovery?: boolean }) {
+  async function serializeDocument(options?: {
+    embedFonts?: boolean
+    recovery?: boolean
+    /** called in the same step as the document is read, for the shell's revision */
+    onSnapshot?: () => void
+  }) {
     if (st.disposed || editor.isDestroyed) throw new Error(t('appDocsClosed'))
     await waitForFullContent(editor.view)
     window.dispatchEvent(new Event('ai-docs-commit-tables'))
@@ -280,6 +285,7 @@ export function createDocumentLifecycle(
     if (st.disposed || editor.isDestroyed || !context.doc) throw new Error(t('appDocsClosed'))
     editor.view.dispatch(closeHistory(editor.state.tr))
     const snapshot = snapshotFor(context)
+    options?.onSnapshot?.()
     // a save that would lose a field says why, translated
     const bytes = await buildDocBytes({ ...context, settleFontSettings: undefined }, options).catch(
       (error: unknown) => {
