@@ -104,16 +104,31 @@ export function remapSync(els: CanvasElement[], ids: Map<string, string>): void 
   visit(els, (el) => {
     for (const a of [el.animation, ...(el.animations ?? [])]) {
       if (a?.sync !== undefined && ids.has(a.sync)) a.sync = ids.get(a.sync)
-      const link = a?.params?.link
-      // `{ field: { from: "id.field", … } }` as JSON text (animation/effects/keyframes-link.ts)
-      if (typeof link === 'string' && link.includes('"from"'))
-        a!.params!.link = link.replace(
-          /("from"\s*:\s*")([^"]*)(\.[A-Za-z]+")/g,
-          (all, head: string, id: string, tail: string) =>
-            ids.has(id) ? head + ids.get(id) + tail : all,
-        )
+      if (typeof a?.params?.link === 'string') a.params.link = remapLink(a.params.link, ids)
     }
   })
+}
+
+/** `{ field: { from: "id.field", … } }` as JSON text (animation/effects/keyframes-link.ts) */
+function remapLink(link: string, ids: Map<string, string>): string {
+  let fields: unknown
+  try {
+    fields = JSON.parse(link)
+  } catch {
+    return link
+  }
+  if (!fields || typeof fields !== 'object') return link
+  let moved = false
+  for (const spec of Object.values(fields) as { from?: unknown }[]) {
+    if (typeof spec?.from !== 'string') continue
+    const at = spec.from.lastIndexOf('.')
+    const to = ids.get(spec.from.slice(0, at))
+    if (at > 0 && to) {
+      spec.from = to + spec.from.slice(at)
+      moved = true
+    }
+  }
+  return moved ? JSON.stringify(fields) : link
 }
 
 /** Find an element by id anywhere in a page (including inside groups) */

@@ -13,6 +13,7 @@ import type {
   ShapeElement,
   TextElement,
 } from '../types'
+import { parseGladOfficeFile, serializeDoc } from '../export/gladoffice-file'
 import { connectorEnds } from '../utils/connectors'
 import {
   cloneElements,
@@ -53,6 +54,39 @@ const refused = (ops: unknown[]) => {
 }
 const el = <T>(doc: ArtboardDocument, id: string) =>
   doc.pages[0]!.elements.find((e) => e.id === id) as T
+
+const column = {
+  direction: 'column',
+  gap: 0,
+  padding: { t: 0, r: 0, b: 0, l: 0 },
+  align: 'start',
+  justify: 'start',
+} as const
+const section = (id: string, y: number, height: number): GroupElement =>
+  createGroup({
+    id,
+    role: 'section',
+    ...(id === 'footer' ? { section: 'footer' } : {}),
+    x: 0,
+    y,
+    width: 1440,
+    height,
+    autoLayout: column,
+    layout: { width: 'fill', height: 'hug', minHeight: height },
+  })
+/** a website page laid out in a column: hero, body and footer bands */
+function laidOutSite(): ArtboardDocument {
+  const d = createDocument({ name: 'Site', width: 1440, height: 900 })
+  d.kind = 'site'
+  d.pages[0]!.height = 1400
+  d.pages[0]!.autoLayout = column
+  d.pages[0]!.elements = [
+    section('hero', 0, 600),
+    section('body', 600, 500),
+    section('footer', 1100, 300),
+  ]
+  return d
+}
 
 describe('editor actions', () => {
   it('duplicateElement copies an element with its animation just above it', () => {
@@ -399,34 +433,7 @@ describe('ops leave the design as the editor would', () => {
   })
 
   it('addSmartArt on a laid-out website page joins the section it is placed in', () => {
-    const column = {
-      direction: 'column',
-      gap: 0,
-      padding: { t: 0, r: 0, b: 0, l: 0 },
-      align: 'start',
-      justify: 'start',
-    } as const
-    const section = (id: string, y: number, height: number): GroupElement =>
-      createGroup({
-        id,
-        role: 'section',
-        ...(id === 'footer' ? { section: 'footer' } : {}),
-        x: 0,
-        y,
-        width: 1440,
-        height,
-        autoLayout: column,
-        layout: { width: 'fill', height: 'hug', minHeight: height },
-      })
-    const d = createDocument({ name: 'Site', width: 1440, height: 900 })
-    d.kind = 'site'
-    d.pages[0]!.height = 1400
-    d.pages[0]!.autoLayout = column
-    d.pages[0]!.elements = [
-      section('hero', 0, 600),
-      section('body', 600, 500),
-      section('footer', 1100, 300),
-    ]
+    const d = laidOutSite()
     const r = applyDesignOps(d, [
       {
         op: 'addSmartArt',
@@ -455,5 +462,115 @@ describe('ops leave the design as the editor would', () => {
     // a group of elements already there stays a block of its own
     const grouped = run([{ op: 'groupElements', ids: ['main', 'footer'], id: 'pair' }], d)
     expect(grouped.pages[0]!.elements.map((e) => e.id)).toContain('pair')
+  })
+
+  it("an add… op's own index keeps its element where the op put it, after the footer too", () => {
+    const doc = run(
+      [{ op: 'addFormControl', page: 0, control: 'text', id: 'q', index: 3, label: 'Search' }],
+      laidOutSite(),
+    )
+    expect(doc.pages[0]!.elements.map((e) => e.id)).toEqual(['hero', 'body', 'footer', 'q'])
+  })
+
+  it('an indexed insertion on a laid-out page is laid out in the CLI', () => {
+    const r = applyDesignOps(laidOutSite(), [
+      { op: 'addSmartArt', page: 0, layout: 'basic-process', index: 0, y: 650, width: 300 },
+    ])
+    if ('failure' in r) throw new Error(r.failure.error)
+    const [art, hero] = r.doc.pages[0]!.elements
+    expect([art!.id, art!.y, hero!.y]).toEqual([r.records[0]!.created, 0, art!.height])
+  })
+
+  it('a new element and its copy in one batch join the section together', () => {
+    const doc = run(
+      [
+        {
+          op: 'addElement',
+          page: 0,
+          element: { type: 'shape', id: 'badge', x: 100, y: 650, width: 80, height: 40 },
+        },
+        { op: 'duplicateElement', id: 'badge' },
+      ],
+      laidOutSite(),
+    )
+    const [, body] = doc.pages[0]!.elements as GroupElement[]
+    expect(doc.pages[0]!.elements.map((e) => e.id)).toEqual(['hero', 'body', 'footer'])
+    expect(body!.children).toHaveLength(2)
+  })
+
+  it('a new element a later op moves joins the section it was moved into', () => {
+    const doc = run(
+      [
+        {
+          op: 'addElement',
+          page: 0,
+          element: { type: 'shape', id: 'badge', x: 100, y: 200, width: 80, height: 40 },
+        },
+        { op: 'updateElement', id: 'badge', set: { y: 650 } },
+      ],
+      laidOutSite(),
+    )
+    const [hero, body] = doc.pages[0]!.elements as GroupElement[]
+    expect([hero!.children.length, body!.children.map((c) => c.id)]).toEqual([0, ['badge']])
+  })
+
+  it('an authored footer band stays a band of the page', () => {
+    const d = laidOutSite()
+    d.pages[0]!.elements.pop()
+    const band = { type: 'group', id: 'foot', role: 'section', section: 'footer', children: [] }
+    const doc = run(
+      [
+        {
+          op: 'addElement',
+          page: 0,
+          element: { ...band, x: 0, y: 1100, width: 1440, height: 300 },
+        },
+      ],
+      d,
+    )
+    expect(doc.pages[0]!.elements.map((e) => [e.id, e.section])).toEqual([
+      ['hero', undefined],
+      ['body', undefined],
+      ['foot', 'footer'],
+    ])
+  })
+})
+
+describe('copies keep their links', () => {
+  const follower = (link: string) =>
+    Object.assign(createShape({ id: 'f', x: 200, y: 0 }), {
+      animation: {
+        effect: 'keyframes',
+        duration: 1000,
+        delay: 0,
+        trigger: 'auto',
+        order: 0,
+        params: { link },
+      },
+    }) as ShapeElement
+  const duplicate = (source: string, link: string) => {
+    const d = deck()
+    const pair = createGroup({ id: 'pair', x: 0, y: 0, width: 400, height: 200 })
+    pair.children = [createShape({ id: source, x: 0, y: 0 }), follower(link)]
+    d.pages[0]!.elements = [pair]
+    const r = applyDesignOps(d, [{ op: 'duplicateElement', id: 'pair' }])
+    if ('failure' in r) throw new Error(r.failure.error)
+    const copy = (r.doc.pages[0]!.elements[1] as GroupElement).children[1]!
+    return { doc: r.doc, link: String(copy.animation!.params!.link), to: r.records[0]!.copies! }
+  }
+
+  it("a copy's linked keyframes follow an id written as JSON escapes", () => {
+    const { link, to } = duplicate('齿轮', '{"rotate":{"from":"\\u9f7f\\u8f6e.rotate","ratio":-1}}')
+    expect(JSON.parse(link)).toEqual({ rotate: { from: `${to['齿轮']}.rotate`, ratio: -1 } })
+  })
+
+  it("a copy's link to every field survives a save and reopen", () => {
+    const fields = ['x', 'y', 'rx', 'ry', 'sx', 'sy', 'rotate']
+    const link = JSON.stringify(Object.fromEntries(fields.map((f) => [f, { from: `a.${f}` }])))
+    const { doc, link: copied } = duplicate('a', link)
+    expect(copied.length).toBeGreaterThan(200)
+    const back = parseGladOfficeFile(serializeDoc(doc))
+    const copy = (back.pages[0]!.elements[1] as GroupElement).children[1]!
+    expect(copy.animation?.params?.link).toBe(copied)
   })
 })

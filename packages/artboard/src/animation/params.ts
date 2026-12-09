@@ -8,9 +8,17 @@ import { KF_MAX_LENGTH } from './effects/keyframes'
 export const AT_MAX = 1_800_000
 
 /**
+ * a linked step's `link`: every field linked, each to a source id of up to 200 characters,
+ * fits, so a copy's longer ids never push it out (motion/custom-motion-extras.md, 12.10)
+ */
+const LINK_MAX_LENGTH = 4096
+
+const maxLength = (k: string) => (k === 'kf' ? KF_MAX_LENGTH : k === 'link' ? LINK_MAX_LENGTH : 200)
+
+/**
  * an effect's parameters: a few names with plain values (docs/spec/motion.md, 1.9); a
- * string up to 200 characters, the keyframes effect's `kf` up to KF_MAX_LENGTH
- * (docs/spec/video.md, 5, Length)
+ * string up to 200 characters, the keyframes effect's `kf` up to KF_MAX_LENGTH and `link`
+ * up to LINK_MAX_LENGTH (docs/spec/video.md, 5, Length)
  */
 export function validParams(v: unknown): boolean {
   if (typeof v !== 'object' || v === null || Array.isArray(v)) return false
@@ -22,7 +30,7 @@ export function validParams(v: unknown): boolean {
         k.length <= 40 &&
         ((typeof x === 'number' && Number.isFinite(x)) ||
           typeof x === 'boolean' ||
-          (typeof x === 'string' && x.length <= (k === 'kf' ? KF_MAX_LENGTH : 200))),
+          (typeof x === 'string' && x.length <= maxLength(k))),
     )
   )
 }

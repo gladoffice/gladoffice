@@ -1287,14 +1287,25 @@ refuses one it lacks`, `setCamera sets, keeps and removes a page camera move`).
     on the CLI's export, resized copies in the app (tests in `agent/action-ops.test.ts`).
     In the CLI as in the app (`agent/settle.ts`, 2026-12-08, the parity-design review's
     gaps): after each op glued connector ends follow their shapes and a video's music that
-    ended with it follows a new length (video.md, 3, V-N5); after a batch, new elements
-    appended to a laid-out page join the section around them (or a new one before the
-    footer) and the page is laid out again. Elements copied together (`cloneElements`, the
-    editor's and the op's) keep linked keyframes' `params.link` on the copies, and a copied
-    calculator's results read the copied inputs (`renameInputCopies`). `setRichText` takes
-    back an imported paragraph `marker`; `design read` gives `autofit` `none` and `shrink`
-    (absent: `resize`). New elements are those of `add…` ops; the in-app agent installs
-    the result without fitting the music again. Tests: `a duplicated group's linked
+    ended with it follows a new length (video.md, 3, V-N5); after a batch, the elements
+    `add…` ops appended to a laid-out page without an `index` of their own, and copies of
+    them, join the section around the box their op gave them (or a new one before the
+    footer; a later op's layout pass does not move that box), and every
+    laid-out page with a new element is laid out again (2026-12-09). An op's `index` keeps
+    its element where it put it, after the footer too; a new section (an authored footer
+    among them) stays a band of its own; a copy of an element already there and a group of
+    elements already there stay where the op put them. Elements copied together
+    (`cloneElements`, the editor's and the op's) keep linked keyframes' `params.link` on
+    the copies (an id written with JSON escapes too), and a copied calculator's results
+    read the copied inputs (`renameInputCopies`). `setRichText` takes back an imported
+    paragraph `marker`; `design read` gives `autofit` `none` and `shrink` (absent:
+    `resize`). The in-app agent installs the result without fitting the music again.
+    Tests: `an add… op's own index keeps its element where the op put it, after the footer
+too`, `an indexed insertion on a laid-out page is laid out in the CLI`, `a new element
+and its copy in one batch join the section together`, `a new element a later op moves
+joins the section it was moved into`, `an authored footer band stays a
+band of the page`, `a copy's linked keyframes follow an id written as JSON escapes`, `a
+copy's link to every field survives a save and reopen`, `a duplicated group's linked
 keyframes follow the copies`, `a duplicated calculator's result reads the copied
 inputs`, `a move of a joined shape routes its connector`, `a longer video keeps its
 looped music to the end, in the CLI as in the app`, `design_apply keeps a music trim
