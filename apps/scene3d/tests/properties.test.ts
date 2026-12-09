@@ -228,7 +228,7 @@ describe('Properties › Light, Camera and Scene', () => {
     for (const [label, key, value] of [
       ['Intensity', 'intensity', 4.5],
       ['Range (m)', 'range', 12],
-      ['Angle (°)', 'angle', 45],
+      ['Angle', 'angle', 45],
       ['Softness', 'penumbra', 0.3],
     ] as const) {
       await type(field('Light', label), String(value))
@@ -253,7 +253,29 @@ describe('Properties › Light, Camera and Scene', () => {
     flushSync()
     const labels = [...section('Light').querySelectorAll('label')].map((l) => l.textContent?.trim())
     expect(labels).not.toContain('Range (m)')
-    expect(labels).not.toContain('Angle (°)')
+    expect(labels).not.toContain('Angle')
+  })
+
+  it('3D: rotation, spot angle and field of view show ° inside, never in their label', async () => {
+    await open()
+    await doc.apply([
+      { op: 'add', id: 'l', node: { kind: 'light', light: 'spot' } },
+      { op: 'add', id: 'c', node: { kind: 'camera', camera: 'perspective' } },
+    ])
+    await settle()
+    const unit = (input: HTMLInputElement) =>
+      document.getElementById(input.getAttribute('aria-describedby') ?? '')?.textContent
+    row('l').click()
+    flushSync()
+    const rotation = host.querySelector<HTMLElement>('[role="group"][aria-label="Rotation"]')!
+    const axes = [...rotation.querySelectorAll<HTMLInputElement>('input[type="number"]')]
+    expect(axes.map(unit)).toEqual(['°', '°', '°'])
+    expect(unit(field('Light', 'Angle'))).toBe('°')
+    // a field without an angle shows none
+    expect(unit(field('Light', 'Intensity'))).toBeUndefined()
+    row('c').click()
+    flushSync()
+    expect(unit(field('Camera', 'Field of view'))).toBe('°')
   })
 
   it('a camera takes its kind, lens, size and clipping, looks through and becomes the render camera', async () => {
@@ -263,7 +285,7 @@ describe('Properties › Light, Camera and Scene', () => {
     row('c').click()
     flushSync()
     const camera = () => doc.describe()[0]!.camera!
-    await type(field('Camera', 'Field of view (°)'), '35')
+    await type(field('Camera', 'Field of view'), '35')
     expect(lastOps()).toEqual([{ op: 'set', id: 'c', params: { fov: 35 } }])
     await type(field('Camera', 'Near (m)'), '0.5')
     expect(lastOps()).toEqual([{ op: 'set', id: 'c', params: { near: 0.5 } }])

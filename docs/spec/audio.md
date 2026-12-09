@@ -592,14 +592,15 @@ silent.
   one-pole time constant of `attackMs` while it grows (0.1 to 200 ms, default 10) and of
   `releaseMs` while it shrinks (10 to 2000 ms, default 150); `makeupDb` (0 to 24 dB,
   default 0) raises the whole range after. The dialog's fields: Threshold (dB), Ratio,
-  Attack (ms), Release (ms), Makeup gain (dB).
+  Attack and Release (ms, shown in the field: shell.md, Units inside number fields), Makeup
+  gain (dB).
 - **Limiter** (op `limiter`, group `level`): brick-wall with a 5 ms lookahead. `gainDb`
   (0 to 24 dB, default 0) raises the range first, then no sample of the result goes above
   `ceilingDb` (-24 to 0 dBFS, default -1). The gain each frame needs is the least over the
   next 5 ms, averaged over 5 ms, so it glides down before a peak and never after it; it
   comes back with a one-pole `releaseMs` (1 to 1000 ms, default 50). The sound more than
   5 ms before the first peak over the ceiling is untouched. Fields: Input gain (dB),
-  Ceiling (dBFS), Release (ms).
+  Ceiling (dBFS), Release (ms, in the field).
 
 Acceptance: `packages/audio-core/tests/dynamics.test.ts`: `the compressor turns a loud part
 down by the ratio above the threshold and leaves a quiet part`, `the compressor's attack

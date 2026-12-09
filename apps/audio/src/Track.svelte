@@ -2,6 +2,7 @@
 <script lang="ts">
   import { ArrowDownWideNarrow, Headphones, VolumeOff, X } from 'lucide'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
+  import UnitField from '@gladoffice/ui/svelte/UnitField.svelte'
   import type { Track } from '@gladoffice/audio-core'
   import type { AudioController } from './controller.svelte'
   import { clipEdges, waveBars } from './view'
@@ -165,17 +166,30 @@
     </div>
     {#if track.ducking}
       <div class="au-ducking">
-        {#each [['amount', 'duckAmount', 0, 48, 1], ['attack', 'duckAttack', 0.001, 2, 0.01], ['release', 'duckRelease', 0.01, 5, 0.01]] as const as [key, label, min, max, step] (key)}
+        <label
+          >{controller.t('duckAmount')}
+          <input
+            type="number"
+            data-command="track.duckingSettings.amount"
+            min={0}
+            max={48}
+            step={1}
+            value={track.ducking.amount}
+            onchange={(e) => setDucking('amount', Number(e.currentTarget.value))}
+          /></label
+        >
+        {#each [['attack', 'duckAttack', 0.001, 2, 0.01], ['release', 'duckRelease', 0.01, 5, 0.01]] as const as [key, label, min, max, step] (key)}
           <label
             >{controller.t(label)}
-            <input
-              type="number"
-              data-command={`track.duckingSettings.${key}`}
+            <UnitField
+              value={track.ducking[key]}
+              unit="s"
               {min}
               {max}
               {step}
-              value={track.ducking[key]}
-              onchange={(e) => setDucking(key, Number(e.currentTarget.value))}
+              decimals={3}
+              attrs={{ 'data-command': `track.duckingSettings.${key}` }}
+              onCommit={(value) => value !== null && setDucking(key, value)}
             /></label
           >
         {/each}
@@ -264,8 +278,9 @@
     justify-content: space-between;
     gap: 4px;
   }
-  .au-ducking input {
-    width: 56px;
+  /* global: the time fields are drawn by UnitField */
+  .au-ducking :global(input) {
+    width: 64px;
     min-height: 24px;
   }
   .au-wave-box {

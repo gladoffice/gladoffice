@@ -41,6 +41,8 @@ export interface Param {
   max: number
   step: number
   value: number
+  /** drawn inside the field, never in its label (docs/spec/shell.md, Units inside number fields) */
+  unit?: 'ms'
 }
 
 export interface Effect {
@@ -56,14 +58,15 @@ export interface Effect {
   fixed?: Record<string, unknown>
 }
 
-const p = (key: Key, field: string, min: number, max: number, step: number, value: number) => ({
-  key,
-  field,
-  min,
-  max,
-  step,
-  value,
-})
+const p = (
+  key: Key,
+  field: string,
+  min: number,
+  max: number,
+  step: number,
+  value: number,
+  unit?: 'ms',
+): Param => ({ key, field, min, max, step, value, ...(unit ? { unit } : {}) })
 
 /** the effect's op with these settings, on the selection */
 export const effectOp = (effect: Effect, values: number[]) => ({
@@ -120,8 +123,8 @@ export const EFFECTS: Effect[] = [
     params: [
       p('thresholdDb', 'thresholdDb', -60, 0, 1, -18),
       p('ratio', 'ratio', 1, 20, 0.5, 4),
-      p('attackMs', 'attackMs', 0.1, 200, 1, 10),
-      p('releaseMs', 'releaseMs', 10, 2000, 10, 150),
+      p('attackMs', 'attackMs', 0.1, 200, 1, 10, 'ms'),
+      p('releaseMs', 'releaseMs', 10, 2000, 10, 150, 'ms'),
       p('makeupDb', 'makeupDb', 0, 24, 0.5, 0),
     ],
   },
@@ -131,7 +134,7 @@ export const EFFECTS: Effect[] = [
     params: [
       p('inputGainDb', 'gainDb', 0, 24, 0.5, 0),
       p('ceilingDb', 'ceilingDb', -24, 0, 0.1, -1),
-      p('releaseMs', 'releaseMs', 1, 1000, 5, 50),
+      p('releaseMs', 'releaseMs', 1, 1000, 5, 50, 'ms'),
     ],
   },
   {

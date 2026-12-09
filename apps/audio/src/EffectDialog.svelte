@@ -3,6 +3,7 @@
   import { onMount, untrack } from 'svelte'
   import type { AudioController } from './controller.svelte'
   import type { Effect } from './effects'
+  import UnitField from '@gladoffice/ui/svelte/UnitField.svelte'
 
   /** An effect's settings with Preview, Apply and Cancel (docs/spec/audio.md, Effects). */
   let {
@@ -128,14 +129,28 @@
         {#each effect.params as param, i (param.key)}
           <label class="au-field"
             >{controller.t(param.key)}
-            <input
-              type="number"
-              data-command={`dialog.effect.param.${param.key}`}
-              min={param.min}
-              max={param.max}
-              step={param.step}
-              bind:value={values[i]}
-            /></label
+            {#if param.unit}
+              <UnitField
+                value={values[i] ?? null}
+                unit={param.unit}
+                min={param.min}
+                max={param.max}
+                step={param.step}
+                allowEmpty
+                attrs={{ 'data-command': `dialog.effect.param.${param.key}` }}
+                oninput={(value) => (values[i] = value)}
+                onCommit={(value) => (values[i] = value)}
+              />
+            {:else}
+              <input
+                type="number"
+                data-command={`dialog.effect.param.${param.key}`}
+                min={param.min}
+                max={param.max}
+                step={param.step}
+                bind:value={values[i]}
+              />
+            {/if}</label
           >
         {/each}
       {/if}
@@ -199,7 +214,8 @@
     gap: 12px;
     font-size: var(--text-sm);
   }
-  .au-field input {
+  /* global: a field with a unit is drawn by UnitField */
+  .au-field :global(input) {
     width: 88px;
   }
   .au-note {
