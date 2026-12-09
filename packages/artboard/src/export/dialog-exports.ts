@@ -8,7 +8,11 @@
 import { AgentSurfaceError } from '@gladoffice/platform/agent-surface'
 import { openH264On } from '@gladoffice/platform/desktop-openh264'
 import { pageShot } from '../fly-through/shot'
-import { EXPORT_OPTIONS, type ExportSettings } from '@gladoffice/platform/export-settings'
+import {
+  EXPORT_OPTIONS,
+  exportSettingsFor,
+  type ExportSettings,
+} from '@gladoffice/platform/export-settings'
 import type { FontEmbedScope } from '@gladoffice/platform/font-embed'
 import type { ArtboardDocument, ColorScheme, DocKind, Page } from '../types'
 import { pageHeight } from '../utils/pages'
@@ -93,6 +97,30 @@ export async function pagesZip(
   const ext = opts.format === 'jpeg' ? 'jpg' : 'png'
   const { zipPictures } = await import('./images')
   return { blob: await zipPictures(name, ext, pictures), file: `${name}-${ext}.zip` }
+}
+
+/**
+ * an agent's or Batch convert's page pictures (`exportAs`), as the dialog writes them: the PNG
+ * of `page`, or every page (or `pages`) in a ZIP of PNGs or JPEGs, at the settings' scale
+ */
+export async function exportedPictures(
+  doc: ArtboardDocument,
+  name: string,
+  format: 'png' | 'zip' | 'jpeg',
+  settings: ExportSettings | undefined,
+  page: number,
+  pages: number[] | undefined,
+  after?: (n: number, total: number) => void,
+): Promise<Written> {
+  const { scale, quality } = exportSettingsFor('images', settings)
+  const clear = settings?.transparent === true
+  if (format === 'png')
+    return { blob: await pagePicture(doc, page, { format, clear, scale }), file: `${name}.png` }
+  const picture: PictureOptions =
+    format === 'zip'
+      ? { format: 'png', clear, scale }
+      : { format: 'jpeg', scale, quality: quality! / 100 }
+  return pagesZip(doc, name, picture, { after }, pages)
 }
 
 /** pages of `doc` as SVG: one file, or a ZIP of several (or of one, with `zip`) */

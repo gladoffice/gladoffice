@@ -33,6 +33,7 @@ export interface CellFormatState {
   readonly bold?: boolean | undefined
   readonly italic?: boolean | undefined
   readonly underline?: boolean | undefined
+  readonly underlineStyle?: CellFormatPatch['underlineStyle']
   readonly strikethrough?: boolean | undefined
   readonly fontFamily?: string | undefined
   readonly fontSize?: number | undefined
@@ -40,6 +41,7 @@ export interface CellFormatState {
   readonly fillColor?: string | undefined
   readonly numberFormat?: string | undefined
   readonly horizontalAlign?: NonNullable<CellFormatPatch['horizontalAlign']> | undefined
+  readonly justifyLastLine?: boolean | undefined
   readonly verticalAlign?: NonNullable<CellFormatPatch['verticalAlign']> | undefined
   readonly wrapText?: boolean | undefined
   readonly textRotation?: number | 'vertical' | undefined

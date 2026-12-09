@@ -423,7 +423,7 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
       }
     }
   } else if (op.op === 'set_data_validation') {
-    applyAiDataValidation(runtime, sheetById(op.sheetId), op)
+    applyAiDataValidation(runtime, sheetById(op.sheetId), op, state.file.date1904 === true)
   } else if (op.op === 'add_defined_name') {
     if (!workbook) throw new Error(t('appNoWorkbookOpen'))
     workbook.insertDefinedName(op.name, op.ref)

@@ -408,7 +408,8 @@ its caller ended is ended at once, so the tab is not left busy`, control.test.ts
   (headless parity H3 and A1, 2026-12-08): the `ExportSettings` Batch convert already
   hands an editor's `exportAs` (`@gladoffice/platform/export-settings`; video resolution,
   frame rate and quality, GIF width and frame rate, page image quality and scale, EPUB
-  contents, PDF bookmarks) and a sound's MP3 or Ogg Opus `bitrate`, which Audio takes
+  contents, PDF bookmarks; a design's PNG, one page or every page in a ZIP, takes `scale`
+  as its JPEG does) and a sound's MP3 or Ogg Opus `bitrate`, which Audio takes
   when the format offers that rate, else the last one chosen. The editor takes those its
   format has; a conversion (`via: "convert"`) takes none and refuses them (`invalid`).
   The CLI's `live export --options` and MCP `live_document_export` pass them; headless,
@@ -416,7 +417,8 @@ its caller ended is ended at once, so the tab is not left busy`, control.test.ts
   Opus, which Node cannot encode: headless-parity `convert:audio:ogg`). Acceptance:
   `apps/web/tests/control-host.test.ts`: `the shell control exports through the editor's
 own export with progress, as a file or bytes`; `apps/audio/tests/editor.test.ts`:
-  `Save As MP3 takes the given bitrate`.
+  `Save As MP3 takes the given bitrate`; `packages/artboard/tests/exported-pictures.test.ts`:
+  `a design's PNG takes the given scale, one page or a ZIP`.
 - **No editor dialog on an AI save** (owner decision, 2026-11-14, #20): `document_save`,
   `document_save_as` and `document_export` (and their `deliver: "bytes"` forms) tell the
   editor the save is an AI's (`EditorSaveOptions.agent`, carried by the shell's

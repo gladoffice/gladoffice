@@ -98,6 +98,7 @@ export async function readWorkbookMeta(source: Buffer | EntrySource): Promise<Wo
     tableNames,
     tables,
     sheets: states,
+    date1904: /<workbookPr\b[^>]*\bdate1904="(?:1|true)"/.test(workbook),
   }
 }
 

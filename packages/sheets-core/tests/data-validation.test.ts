@@ -58,4 +58,21 @@ describe('dvRuleModel', () => {
       errorStyle: 0,
     })
   })
+
+  it("gives a 1904-dated workbook's dates in its own system", () => {
+    // 2026-01-01 is 46023 from 1900 and 44561 from 1904
+    expect(
+      dvRuleModel(
+        { kind: 'date', operator: 'between', value: '2026-01-01', value2: '2026-12-31' },
+        true,
+      ),
+    ).toMatchObject({ formula1: '44561', formula2: '44925' })
+    expect(
+      dvRuleModel({ kind: 'dateBetween', start: '2026-01-01', end: '2026-12-31' }, true),
+    ).toMatchObject({ formula1: '44561', formula2: '44925' })
+    // a 1900 workbook keeps the ISO text the save writes as its serial
+    expect(dvRuleModel({ kind: 'date', operator: 'equal', value: '2026-01-01' })).toMatchObject({
+      formula1: '2026-01-01',
+    })
+  })
 })

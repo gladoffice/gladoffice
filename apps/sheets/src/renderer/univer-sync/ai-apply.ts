@@ -187,6 +187,7 @@ export function applyAiDataValidation(
   runtime: UniverRuntime,
   worksheet: UniverWorksheet,
   op: SetDataValidationOperation,
+  date1904 = false,
 ): void {
   const range = worksheet.getRange(op.range)
   if (op.validation === null) {
@@ -196,6 +197,8 @@ export function applyAiDataValidation(
   // the CLI's model (sheets-core), so both write one file: a list as the file's comma list
   // and a sheet-local reference, as a file's rules are installed (data-validation.ts);
   // setOptions assigns every field of the rule, the criteria too
-  const builder = runtime.univerAPI.newDataValidation().setOptions(dvRuleModel(op.validation))
+  const builder = runtime.univerAPI
+    .newDataValidation()
+    .setOptions(dvRuleModel(op.validation, date1904))
   range.setDataValidation(builder.build())
 }

@@ -11,6 +11,7 @@ import { columnLabel, parseAddress } from '@gladoffice/xlsx-gateway/domain/cell-
 import { MAX_PATCH_ENTRY_BYTES } from '../../shared/desktop-api'
 import type { InMemoryWorkbookAdapter } from '@gladoffice/xlsx-gateway/domain/in-memory-workbook'
 import type { CellFormatState, CellScalar } from '@gladoffice/xlsx-gateway/domain/workbook.types'
+import { HT_DISTRIBUTED_LAST } from '../distributed-align'
 import { toSelectionFormat } from '../selection-format'
 import { lazyCellReader } from '../univer-sync'
 import { lazySheetScreenExtent, type LazyWorkbookState, type UniverRuntime } from '../univer-state'
@@ -268,11 +269,14 @@ export function readFormats(
     } catch {
       // number-format resolution can fail on never-touched cells; treat as General
     }
-    const echo = toSelectionFormat(range.getCellStyleData() ?? {}, pattern)
+    const style = range.getCellStyleData() ?? {}
+    const echo = toSelectionFormat(style, pattern)
     const format: Record<string, unknown> = {}
     if (echo.bold) format.bold = true
     if (echo.italic) format.italic = true
     if (echo.underline) format.underline = true
+    // the ribbon's double underline is ul type 10 (load.ts applyFormatPatchToRange)
+    if (echo.underline && style.ul?.t === 10) format.underlineStyle = 'double'
     if (echo.strike) format.strikethrough = true
     if (echo.fontFamily) format.fontFamily = echo.fontFamily
     if (echo.fontSize) format.fontSize = echo.fontSize
@@ -280,20 +284,9 @@ export function readFormats(
     if (echo.fillColor) format.fillColor = echo.fillColor
     if (echo.numberFormat && echo.numberFormat !== 'General')
       format.numberFormat = echo.numberFormat
-    if (
-      echo.horizontalAlignment === 'left' ||
-      echo.horizontalAlignment === 'center' ||
-      echo.horizontalAlignment === 'right'
-    ) {
-      format.horizontalAlign = echo.horizontalAlignment
-    }
-    if (
-      echo.verticalAlignment === 'top' ||
-      echo.verticalAlignment === 'center' ||
-      echo.verticalAlignment === 'bottom'
-    ) {
-      format.verticalAlign = echo.verticalAlignment
-    }
+    if (echo.horizontalAlignment) format.horizontalAlign = echo.horizontalAlignment
+    if (style.ht === HT_DISTRIBUTED_LAST) format.justifyLastLine = true
+    if (echo.verticalAlignment) format.verticalAlign = echo.verticalAlignment
     if (echo.wrap) format.wrapText = true
     if (Object.keys(format).length > 0) result[address] = format as CellFormatState
   }

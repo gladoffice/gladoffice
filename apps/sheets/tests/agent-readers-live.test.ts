@@ -84,6 +84,33 @@ it('read_formats reads explicit live styles and number formats on the requested 
   expect(readFormats(f.refs, ['B2'], 'total')).toEqual({})
 })
 
+it('read_formats reads back a double underline and distributed alignment', async () => {
+  const f = fixture()
+  const format = (range: string, value: Record<string, unknown>) => ({
+    op: 'format_range' as const,
+    sheetId: 'total',
+    range,
+    format: value,
+  })
+  expect(
+    await f.runOps([
+      format('B2', { underlineStyle: 'double', horizontalAlign: 'justify' }),
+      format('B3', {
+        horizontalAlign: 'distributed',
+        justifyLastLine: true,
+        verticalAlign: 'distributed',
+      }),
+      format('B4', { underline: true, horizontalAlign: 'distributed' }),
+    ]),
+  ).toMatchObject({ ok: true })
+  await settle()
+  expect(readFormats(f.refs, ['B2', 'B3', 'B4'], 'total')).toEqual({
+    B2: { underline: true, underlineStyle: 'double', horizontalAlign: 'justify' },
+    B3: { horizontalAlign: 'distributed', justifyLastLine: true, verticalAlign: 'distributed' },
+    B4: { underline: true, horizontalAlign: 'distributed' },
+  })
+})
+
 it('read_sheet_features reports live filters protection rules notes names and freeze on the requested sheet', async () => {
   const f = fixture()
   f.sheet('total')

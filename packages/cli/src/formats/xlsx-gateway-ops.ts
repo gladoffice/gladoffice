@@ -424,7 +424,10 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
             )
           }
         } else {
-          draft.rules.push({ ranges: [bounds], rule: dvRuleModel(op.validation) })
+          draft.rules.push({
+            ranges: [bounds],
+            rule: dvRuleModel(op.validation, file.date1904 === true),
+          })
         }
         dv.set(sheet, draft)
         break
