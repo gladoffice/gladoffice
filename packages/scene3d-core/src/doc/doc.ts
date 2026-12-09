@@ -38,7 +38,9 @@ import {
   cameraType,
   cameraValues,
   cloneNode,
+  countNodes,
   dataOf,
+  insert,
   lightProps,
   lightValues,
   makeCamera,
@@ -138,24 +140,6 @@ const place = (o: Object3D, p: Placement) => {
   o.position.copy(p.position)
   o.quaternion.copy(p.quaternion)
   o.scale.copy(p.scale)
-}
-
-/** puts `object` under `parent` before the node that is now at `index` (or last) */
-function insert(parent: Object3D, object: Object3D, index?: number) {
-  if (object.parent !== parent) parent.add(object)
-  if (index === undefined) return
-  const list = parent.children
-  list.splice(list.indexOf(object), 1)
-  const before = nodeChildren(parent)[index]
-  list.splice(before ? list.indexOf(before) : list.length, 0, object)
-}
-
-const countNodes = (object: Object3D) => {
-  let n = 0
-  object.traverse((o) => {
-    if (dataOf(o)) n++
-  })
-  return n
 }
 
 export class SceneDoc {

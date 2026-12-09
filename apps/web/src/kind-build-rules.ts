@@ -100,7 +100,7 @@ export const docsWorkerParts: AfterOpenRule[] = [
 ]
 
 /** the shared colour field, which Image's tool rail loads after the first open (`likelyAfterOpen`) */
-export const colorWells: AfterOpenRule = {
+const colorWells: AfterOpenRule = {
   module: /\/packages\/ui\/src\/svelte\/ColorDropdown\.svelte$/,
   why: "the tool rail's foreground and background colour fields",
 }

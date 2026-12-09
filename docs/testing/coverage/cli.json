@@ -216,14 +216,18 @@
       "id": "cli.audio.pack",
       "surface": "command",
       "defined": "packages/cli/src/commands/audio-pack.ts",
-      "tests": ["packages/cli/tests/audio-project.test.ts › audio unpack and pack give the same bytes back"],
+      "tests": [
+        "packages/cli/tests/audio-project.test.ts › audio unpack and pack give the same bytes back"
+      ],
       "status": "covered"
     },
     {
       "id": "cli.audio.unpack",
       "surface": "command",
       "defined": "packages/cli/src/commands/audio-pack.ts",
-      "tests": ["packages/cli/tests/audio-project.test.ts › audio unpack and pack give the same bytes back"],
+      "tests": [
+        "packages/cli/tests/audio-project.test.ts › audio unpack and pack give the same bytes back"
+      ],
       "status": "covered"
     },
     {
@@ -1964,6 +1968,26 @@
         "packages/cli/tests/mcp-workflows-office.test.ts › finds a template, checks it unedited, applies it and writes content into it"
       ],
       "status": "covered"
+    },
+    {
+      "id": "cli.text.diff",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/text-run.ts",
+      "tests": [
+        "packages/cli/tests/text.test.ts › text diff prints a unified diff from --from to the file"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "mcp.text_diff",
+      "surface": "mcp-tool",
+      "defined": "packages/cli/src/mcp/tools-design.ts",
+      "tests": [
+        "packages/cli/tests/text.test.ts › has a guide and MCP tools",
+        "packages/cli/tests/text.test.ts › text diff prints a unified diff from --from to the file"
+      ],
+      "status": "covered",
+      "note": "through cli.text.diff, which this tool runs"
     }
   ]
 }

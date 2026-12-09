@@ -29,7 +29,7 @@ import { clamp, onDevicePixels } from '../utils/geometry'
 import type { SnapLine } from '../utils/snapping'
 import { clonePageWithNewIds, resizeDocument, resizePageContent } from '../utils/resize'
 import { stackAdded } from './stack'
-import { copiedSlides, copySlides, type CopiedSlides } from './slideClipboard'
+import { copiedSlides, copySlides, pastedLayout } from './slideClipboard'
 import { applyStyle, extractStyle, type CopiedStyle } from '../utils/style'
 import { recordHandEdit } from '../utils/custom'
 import { findContainer, findElement, forEachElement, pageHeight, replacePage } from '../utils/pages'
@@ -1540,27 +1540,6 @@ class EditorStore {
 /** deleted slides drop out of every custom show */
 function dropFromShows(d: ArtboardDocument, gone: Set<string | undefined>) {
   for (const show of d.customShows ?? []) show.pages = show.pages.filter((id) => !gone.has(id))
-}
-
-/**
- * The layout of this deck a pasted slide is on. Layout ids belong to their deck (an
- * imported deck's are its part paths, which unrelated decks share): in its own deck a
- * slide keeps its layout; from another deck, Paste puts it on this deck's layout of the
- * same name, and Keep Source Formatting on none, as nothing here is its layout.
- */
-function pastedLayout(
-  id: string | undefined,
-  from: CopiedSlides,
-  d: ArtboardDocument,
-  mode: 'theme' | 'source',
-): string | undefined {
-  const ours = layoutsOf(d)
-  if (from.deck === d.id) return ours.some((l) => l.id === id) ? id : undefined
-  if (mode === 'source') return undefined
-  const name = from.layouts?.find((l) => l.id === id)?.name
-  if (name === undefined) return undefined
-  const named = ours.filter((l) => l.name === name)
-  return (named.find((l) => l.id === id) ?? named[0])?.id
 }
 
 export const editor = new EditorStore()

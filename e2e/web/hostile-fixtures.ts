@@ -21,11 +21,11 @@ import { GLAD_MIME } from './glad-file'
 import { repoRoot } from './helpers'
 
 /** the two sentinel addresses of a reference: plain http and https */
-export const ext = (c: string, what: string) => ({
+const ext = (c: string, what: string) => ({
   http: `http://ext-${c}.invalid/${what}`,
   https: `https://ext-${c}.example.net/${what}`,
 })
-export const sentinel = (c: string, what: string, secure = false) =>
+const sentinel = (c: string, what: string, secure = false) =>
   secure ? ext(c, what).https : ext(c, what).http
 
 export type HostileFile = { name: string; bytes: Buffer; mime: string }

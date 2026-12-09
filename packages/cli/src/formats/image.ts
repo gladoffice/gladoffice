@@ -21,7 +21,7 @@ import {
 const cached = new Map<boolean, OpCatalog>()
 
 /** the ops the cut-out model runs here when this install has it (`@gladoffice/cutout/node`) */
-export const SUBJECT_OPS = new Set(['selectSubject', 'removeBackground'])
+const SUBJECT_OPS = new Set(['selectSubject', 'removeBackground'])
 
 const PICTURE_GUIDE =
   '`removeBackground` runs the cut-out model here, on this machine. `recognizeText` (OCR) and `upscale` run in the app: with the picture open in a GladOffice Image tab, connect with `live_connect` and use `live_tab_execute` with `image_apply`.'

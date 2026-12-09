@@ -29,6 +29,24 @@ export const dataOf = (object: Object3D): NodeData | undefined =>
 /** the node children of `object` (not light targets, a model's parts or built meshes) */
 export const nodeChildren = (object: Object3D) => object.children.filter((c) => dataOf(c))
 
+/** puts `object` under `parent` before the node that is now at `index` (or last) */
+export function insert(parent: Object3D, object: Object3D, index?: number) {
+  if (object.parent !== parent) parent.add(object)
+  if (index === undefined) return
+  const list = parent.children
+  list.splice(list.indexOf(object), 1)
+  const before = nodeChildren(parent)[index]
+  list.splice(before ? list.indexOf(before) : list.length, 0, object)
+}
+
+export const countNodes = (object: Object3D) => {
+  let n = 0
+  object.traverse((o) => {
+    if (dataOf(o)) n++
+  })
+  return n
+}
+
 const LIGHT_DEFAULTS: Record<LightType, Omit<LightProps, 'light'>> = {
   directional: {
     color: '#ffffff',

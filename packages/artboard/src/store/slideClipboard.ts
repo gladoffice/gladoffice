@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copied slides (docs/spec/editors.md, Slides rail): kept in this frame and shared with
 // the other editor frames of the app (same origin), so a slide pastes into another deck.
-import type { Page, SlideLayout } from '../types'
+import { layoutsOf } from '../layouts/layouts'
+import type { ArtboardDocument, Page, SlideLayout } from '../types'
 
 export interface CopiedSlides {
   pages: Page[]
@@ -32,3 +33,24 @@ export function copySlides(slides: CopiedSlides): void {
 }
 
 export const copiedSlides = (): CopiedSlides | null => copied
+
+/**
+ * The layout of this deck a pasted slide is on. Layout ids belong to their deck (an
+ * imported deck's are its part paths, which unrelated decks share): in its own deck a
+ * slide keeps its layout; from another deck, Paste puts it on this deck's layout of the
+ * same name, and Keep Source Formatting on none, as nothing here is its layout.
+ */
+export function pastedLayout(
+  id: string | undefined,
+  from: CopiedSlides,
+  d: ArtboardDocument,
+  mode: 'theme' | 'source',
+): string | undefined {
+  const ours = layoutsOf(d)
+  if (from.deck === d.id) return ours.some((l) => l.id === id) ? id : undefined
+  if (mode === 'source') return undefined
+  const name = from.layouts?.find((l) => l.id === id)?.name
+  if (name === undefined) return undefined
+  const named = ours.filter((l) => l.name === name)
+  return (named.find((l) => l.id === id) ?? named[0])?.id
+}

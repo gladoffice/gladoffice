@@ -5353,6 +5353,26 @@
         "apps/sheets/tests/shortcuts-mac.test.ts › Sheets shows Mac keys on a Mac"
       ],
       "status": "covered"
+    },
+    {
+      "id": "ribbon.csv-reopen-open",
+      "label": "appCsvReopenAs",
+      "surface": "ribbon",
+      "defined": "apps/sheets/src/chrome/ribbon/layout-to-view.ts",
+      "tests": [
+        "e2e/web/sheets-csv-delimiter.spec.ts › an ambiguous CSV reopens the other way from its notice"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "dialog.csv-delimiter",
+      "surface": "dialog",
+      "defined": "apps/sheets/src/chrome/dialogs/Dialogs.svelte",
+      "tests": [
+        "e2e/web/sheets-csv-delimiter.spec.ts › an ambiguous CSV reopens the other way from its notice",
+        "apps/sheets/tests/csv-delimiter.test.ts › an ambiguous CSV opens with a notice that reopens it the other way"
+      ],
+      "status": "covered"
     }
   ]
 }

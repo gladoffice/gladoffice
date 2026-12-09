@@ -2585,6 +2585,34 @@
       "tests": [],
       "status": "exempt",
       "note": "an option of the Count-in select (toolbar.countIn)"
+    },
+    {
+      "id": "op.setReference",
+      "surface": "ai-op",
+      "defined": "packages/music-core/src/ops/schemas.ts",
+      "tests": [
+        "packages/music-core/tests/reference.test.ts › setReference needs name, hash and size the first time"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.clearReference",
+      "surface": "ai-op",
+      "defined": "packages/music-core/src/ops/schemas.ts",
+      "tests": [
+        "packages/music-core/tests/reference.test.ts › clearReference removes it"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.detectTempo",
+      "surface": "ai-op",
+      "defined": "packages/music-core/src/ops/schemas.ts",
+      "tests": [
+        "packages/music-core/tests/reference.test.ts › detectTempo is sent alone with its audio",
+        "packages/cli/tests/music-reference.test.ts › music detectTempo writes the tempo"
+      ],
+      "status": "covered"
     }
   ]
 }

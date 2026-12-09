@@ -510,6 +510,27 @@
         "packages/cli/tests/text.test.ts › applies a unified diff, also when the hunk moved"
       ],
       "status": "covered"
+    },
+    {
+      "id": "file.compareDisk",
+      "label": "Compare with file on disk",
+      "surface": "file",
+      "defined": "apps/code/src/CodeEditor.svelte",
+      "tests": [
+        "apps/code/tests/diff.test.ts › Compare with file on disk is offered only for a file with a handle and reads it again",
+        "apps/code/tests/diff.test.ts › the diff view shows both sides and closes"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.text_diff",
+      "label": "text_diff",
+      "surface": "ai-op",
+      "defined": "apps/code/src/agent/tools.ts",
+      "tests": [
+        "apps/code/tests/diff.test.ts › text_diff diffs the file on disk against the open text"
+      ],
+      "status": "covered"
     }
   ]
 }
