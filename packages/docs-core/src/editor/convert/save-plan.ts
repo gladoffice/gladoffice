@@ -587,12 +587,15 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
                 : undefined
             // a wrap-only change must not reset an existing stacking rank: the
             // patch carries zOrder only when the rank itself changed
-            xml = applyImageWrap(
-              xml,
-              imagePatch.wrap,
-              posOffset,
-              marginAlign,
-              imagePatch.zOrder ?? original.imageZOrder,
+            const wrap = imagePatch.wrap
+            xml = onPicture(xml, original.imageRId, (run) =>
+              applyImageWrap(
+                run,
+                wrap,
+                posOffset,
+                marginAlign,
+                imagePatch.zOrder ?? original.imageZOrder,
+              ),
             )
           } else if (
             imagePatch?.zOrder !== undefined &&
@@ -601,7 +604,8 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
             // z-order changed without a wrap-mode change on a still-floating
             // image: re-encode ONLY relativeHeight — a full anchor rebuild
             // would reset the position basis (relativeFrom) and distances
-            xml = applyImageZOrder(xml, imagePatch.zOrder)
+            const zOrder = imagePatch.zOrder
+            xml = onPicture(xml, original.imageRId, (run) => applyImageZOrder(run, zOrder))
           } else if (
             imagePatch &&
             (imagePatch.posOffsetX !== undefined || imagePatch.posOffsetY !== undefined)

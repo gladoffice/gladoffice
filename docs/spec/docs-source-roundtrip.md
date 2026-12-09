@@ -361,7 +361,7 @@ place is Beta's strict writer (TODO.md).
   holding a formula, a text form field, a locked DATE: the corpus's losses)
 - `a locked DATE written unlocked refuses`
 - `a link folded into a field in a table cell, written as plain text, refuses`
-- `a link folded into a field, its paragraph centred, saves as a link`
+- `a link folded into a field, its paragraph centred, saves as the field`
 - `a footer link held as a HYPERLINK field, written as its text, refuses`
 - `a note holding a MERGEFIELD, written without it, refuses`
 - `a formula column deleted refuses (a known limit: deleted content is not excused)`
@@ -376,7 +376,7 @@ keeps that mark` (`apps/web/tests/workspace-recovery.test.ts`)
 - `a plain row deleted above a total row, its formula kept, saves`
 - `notes renumbered, a MERGEFIELD kept in its note, save`
 - `a field lost in one place and the same written twice elsewhere passes (a known limit)`
-- `a link to a bookmark, its paragraph centred, saves as a link within the document`
+- `a link to a bookmark, its paragraph centred, saves as the field`
 - `a lowercase equation in a table cell, its paragraph centred, saves`
 - `a link whose quoted target holds two spaces, its paragraph centred, saves`
 - `a field-stored link given a new target refuses (a known limit)`

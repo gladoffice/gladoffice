@@ -208,17 +208,22 @@ describe('a field the editor does not model, lost, refuses', () => {
 
   it('a link folded into a field in a table cell, written as plain text, refuses', async () => {
     const link = field('HYPERLINK "https://example.com/guide"', 'User guide')
-    // next's writer writes a table cell's folded link as its text
-    const outcome = await editAndSave(table([[link, run('x')]]), (editor) =>
-      align(editor, 'User guide'),
+    // a writer that writes a table cell's folded link as its text
+    const asText = finisher((xml) =>
+      xml.replace(/<w:r><w:(?:fldChar|instrText)\b(?:(?!<\/w:r>)[^])*<\/w:r>/g, ''),
+    )
+    const outcome = await editAndSave(
+      table([[link, run('x')]]),
+      (editor) => align(editor, 'User guide'),
+      asText,
     )
     expect(outcome.refused).toMatch(/HYPERLINK "https:\/\/example.com\/guide"/)
   })
 
-  it('a link folded into a field, its paragraph centred, saves as a link', async () => {
+  it('a link folded into a field, its paragraph centred, saves as the field', async () => {
     const link = field('HYPERLINK "https://example.com/guide"', 'User guide')
     const out = saved(await editAndSave(`<w:p>${link}</w:p>`, (e) => align(e, 'User guide')))
-    expect(out.xml).toMatch(/<w:hyperlink /)
+    expect(out.xml).toMatch(/<w:instrText[^>]*> HYPERLINK "https:\/\/example.com\/guide" </)
   })
 
   it('a footer link held as a HYPERLINK field, written as its text, refuses', async () => {
@@ -374,10 +379,10 @@ describe('edits that keep every field save (review round 3)', () => {
 })
 
 describe('edits that keep every field save (review round 4)', () => {
-  it('a link to a bookmark, its paragraph centred, saves as a link within the document', async () => {
+  it('a link to a bookmark, its paragraph centred, saves as the field', async () => {
     const link = field('HYPERLINK "#Appendix"', 'Appendix')
     const out = saved(await editAndSave(`<w:p>${link}</w:p>`, (e) => align(e, 'Appendix')))
-    expect(out.xml).toMatch(/w:anchor="Appendix"/)
+    expect(out.xml).toMatch(/<w:instrText[^>]*> HYPERLINK "#Appendix" </)
   })
 
   it('a lowercase equation in a table cell, its paragraph centred, saves', async () => {

@@ -2956,7 +2956,8 @@ function runsXml(input: Run[], allocate: ((href: string) => string) | null): str
         for (let j = groupStart; j < i; j++) parts.push(startsAt(j))
         const tooltip = group[0]?.link?.tooltip
         const tipAttr = tooltip ? ` w:tooltip="${escapeXmlAttr(tooltip)}"` : ''
-        if (run.link.field) {
+        // a quote (from an edited target or tooltip) cannot stand in the field's code
+        if (run.link.field && !`${href}${tooltip ?? ''}`.includes('"')) {
           const instr = ` HYPERLINK "${href}"${tooltip ? ` \\o "${tooltip}"` : ''} `
           const fld = (type: string) => `<w:r><w:fldChar w:fldCharType="${type}"/></w:r>`
           parts.push(
