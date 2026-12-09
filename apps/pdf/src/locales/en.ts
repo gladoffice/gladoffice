@@ -976,4 +976,12 @@ export const en = {
   'aiSteps.ocr': 'Recognized the text',
   'aiSteps.render': 'Rendered {pages}',
   'aiSteps.renderAll': 'Rendered the pages',
+  'aiSteps.replace': 'Replaced {pages}',
+  'aiSteps.linksList': 'Read the links',
+  'aiSteps.attachmentsList': 'Read the attached files',
+  'aiSteps.attachmentAdd': 'Attached a file',
+  'aiSteps.attachmentRemove': 'Removed the attached file {text}',
+  'aiSteps.attachmentSave': 'Saved the attached file {text}',
+  'aiSteps.imagesSave': 'Saved the images',
+  'aiSteps.securityRead': 'Read the encryption, permissions and signatures',
 };

@@ -988,4 +988,13 @@ export default {
   'aiSteps.textStyle': 'ページオブジェクトの文字書式を変更',
   'aiSteps.redactArea': '範囲を墨消し',
   'aiSteps.redactionsApply': '墨消しマークを適用',
+  // English until Dot translates them (TODO.md, PDF dock step summaries)
+  'aiSteps.replace': 'Replaced {pages}',
+  'aiSteps.linksList': 'Read the links',
+  'aiSteps.attachmentsList': 'Read the attached files',
+  'aiSteps.attachmentAdd': 'Attached a file',
+  'aiSteps.attachmentRemove': 'Removed the attached file {text}',
+  'aiSteps.attachmentSave': 'Saved the attached file {text}',
+  'aiSteps.imagesSave': 'Saved the images',
+  'aiSteps.securityRead': 'Read the encryption, permissions and signatures',
 } satisfies Record<keyof typeof en, string>;

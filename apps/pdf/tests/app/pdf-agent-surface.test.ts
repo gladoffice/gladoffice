@@ -5,7 +5,12 @@ import type { OfficeFile } from '@gladoffice/platform';
 import { SAVE_THROUGH_WORKSPACE } from '@gladoffice/platform/agent-surface';
 import { makeFixture } from '../engine/helpers/fixtures';
 import { addDisplayedText, numberedPages } from '../engine/helpers/page-tools';
-import { createPdfAgentSurface, pdfSelection, type PdfAgentSurface } from '@/app/ai/agent-surface';
+import {
+  createPdfAgentSurface,
+  pdfAgentToolDefs,
+  pdfSelection,
+  type PdfAgentSurface,
+} from '@/app/ai/agent-surface';
 import { documentStore } from '@/app/stores/documentStore';
 import { historyStore } from '@/app/stores/historyStore';
 import { pageActions } from '@/app/document/pageActions';
@@ -496,6 +501,23 @@ it('PDF agent tool results carry short summaries of what they did', async () => 
     'Deleted pages 1, 9',
     'Added a note on page 1',
   ]);
+});
+
+it('every PDF assistant tool has a step summary, never its raw name', () => {
+  const raw = pdfAgentToolDefs()
+    .map((tool) => tool.name)
+    .filter((name) => pdfToolSummary(name, {}) === name);
+  expect(raw).toEqual([]);
+  expect(pdfToolSummary('pdf_attachment_remove', { name: 'data.csv' })).toBe(
+    'Removed the attached file “data.csv”',
+  );
+  expect(pdfToolSummary('pdf_extract', { what: 'images', pages: [2] })).toBe(
+    'Saved the images on page 2',
+  );
+  expect(pdfToolSummary('pdf_extract', { what: 'attachment', name: 'a.txt' })).toBe(
+    'Saved the attached file “a.txt”',
+  );
+  expect(pdfToolSummary('pdf_pages_replace', { pages: [1, 3] })).toBe('Replaced pages 1, 3');
 });
 
 it('PDF step summaries follow the interface language with one-based pages', async () => {
