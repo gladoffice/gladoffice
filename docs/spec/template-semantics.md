@@ -693,6 +693,45 @@ extension is left alone and listed`, `a form field’s sample value is not a con
 appears in it`; in `packages/artboard/src/export/html/html.test.ts`, `a run link is an inline
 anchor around its own words`.
 
+## Footer credit
+
+Every website template's footer carries one ordinary text, "Made with GladOffice", that links
+to `https://gladoffice.com/` (owner decision, 2026-12-08). The user edits or deletes it like any
+other text: it is not locked, and nothing adds it back on save or export. Mobile-app templates
+have no website footer and get none.
+
+- **Place and look:** the last child of every page's `footer` band (id `footer-credit`, role
+  `footer`, `link.url`, a `hover-underline` hover), set like the footer's copyright line, or its
+  smallest text where it has none: the same family, size, weight, colour and alignment. In a band
+  that stacks its content in a column it is a new line under the content, the column's full
+  width (the full-width column wrapping the content when the band itself has no side padding,
+  so the line keeps the content's margins and ground), with a little room below it. Nothing
+  else is resized; a band that hugs its content grows by the line, and content a fixed band
+  centres moves up by half of it. A
+  narrow footer that cannot hold the phrase takes the short form `GladOffice`, with the same
+  link. The export makes it an `<a target="_blank" rel="noopener noreferrer">` like every
+  outside link.
+- **Translation:** the phrase is one source string, translated once for every language a
+  template is written or translated in. It is never a translation job item and never stale
+  (`isFooterCredit`, `scripts/footer-credit-core.mjs`), and it does not count when a template's
+  language is detected. Until the phrase is delivered every template shows the English.
+  `node tools/footer-credit.mjs fill <phrases.json> --write` then writes the phrase of the
+  template's own language into the template and each translation's into its file, with its
+  source hash and a font where the credit's own cannot draw it.
+- **Exceptions:** pages without a `footer` band get none; the hydrology symposium's fixed
+  footer has no room without moving its folio, Pocket Post Parade's footer card, placed per
+  device, none without overlapping its links, and Porto Neighbourhood Quay's placed footer
+  none between its links and its closing rules (`NO_ROOM` in the test).
+- **New templates:** `node tools/footer-credit.mjs insert <id> --write`, then
+  `tools/settle-geometry.mjs <id> --write`; it lists the footers it cannot place (a row or
+  fixed-height band without room) for placement by hand.
+
+Acceptance (`packages/templates/src/footer-credit.test.ts`): `every website footer has exactly
+one credit linking to gladoffice.com`, `the credit is never a translation job item or stale`,
+`fill writes the delivered phrase into the template and its translations`, `a translation job
+applied again keeps the filled credit`; in
+`footer-credit-export.test.ts`, `the export makes the credit an outside link in a new tab`.
+
 ## JSON Schema
 
 Architecture refactor K1, 2026-11-15: the shape of a template file is a JSON Schema

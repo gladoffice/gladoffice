@@ -19,6 +19,7 @@ import {
   hasLanguage,
   translationElements,
 } from './translations-core.mjs'
+import { isFooterCredit } from './footer-credit-core.mjs'
 
 /** Catalogue metadata a translation file may hold, after its text keys. */
 export const META_KEYS = ['name', 'description', 'tags']
@@ -118,7 +119,7 @@ export function staleItems(template, translation) {
     if (reason) out.push({ key, reason })
   }
   for (const { key, el, field } of translationElements(template))
-    check(key, el[field], field === 'alt' || hasLanguage(el.text))
+    if (!isFooterCredit(el)) check(key, el[field], field === 'alt' || hasLanguage(el.text))
   for (const { key, cue } of captionCues(template)) check(key, cue.text, hasLanguage(cue.text))
   for (const key of META_KEYS) check(key, metaSource(template, key), translation[key] !== undefined)
   return out

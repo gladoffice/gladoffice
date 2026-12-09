@@ -10,6 +10,7 @@
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { isFooterCredit } from '../scripts/footer-credit-core.mjs'
 import { hasLanguage, translationElements } from '../scripts/translations-core.mjs'
 import { jsonSpans } from './images/shape-pictures-core.mjs'
 
@@ -196,7 +197,9 @@ export function translationJob(template, lang, overlay, stored = null) {
   const missing = [...entries]
     .filter(
       ([key, { el, field, page }]) =>
-        newPages.has(page.id) && (field === 'alt' || hasLanguage(el.text)) && !(key in delivered),
+        newPages.has(page.id) &&
+        (field === 'alt' || (hasLanguage(el.text) && !isFooterCredit(el))) &&
+        !(key in delivered),
     )
     .map(([key]) => key)
   const unknown = Object.keys(delivered).filter(
