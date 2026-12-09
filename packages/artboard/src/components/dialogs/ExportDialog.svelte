@@ -25,6 +25,7 @@
   import { GLADOFFICE_MIME, htmlOutputFor } from '../../export/formats'
   import { exportPdf } from '../../export/pdf'
   import { safeFileName } from '../../export/gladoffice-file'
+  import { exportStem } from '../../utils/first-title'
   import { aiGenerationNow, copiesPrompt } from '../../host/ai-mode'
   import { resolveKind } from '../../export/html/kind'
   import { withoutGenerated } from '../../site/standard'
@@ -83,6 +84,9 @@
   /** the open document, or a document of its own the dialog was opened on (one living
    *  picture: docs/spec/living-photo.md, 5), whose only page is the current one */
   const doc = $derived(withoutGenerated(ui.exportDoc ?? editor.doc))
+  // the document is named as Save As names it; a living picture keeps its own name (shell.md,
+  // Exports are named as Save As names the document)
+  const fileStem = () => (ui.exportDoc ? safeFileName(doc.name) : exportStem(doc, editor))
   // a generated standard page shown is not exported: the last designed page stands for it
   const currentIndex = $derived(ui.exportDoc ? 0 : Math.min(editor.pageIndex, doc.pages.length - 1))
   const multiPage = $derived(doc.pages.length > 1)
@@ -272,7 +276,7 @@
     // copy prompt: the user's own AI tool writes and opens the file (ai-copy-prompt.md, 5)
     if (copiesPrompt()) {
       const { semanticCodePrompt } = await import('../../export/semantic')
-      config.askAgent?.(semanticCodePrompt(kind === 'app' ? 'app' : 'site', safeFileName(doc.name)))
+      config.askAgent?.(semanticCodePrompt(kind === 'app' ? 'app' : 'site', fileStem()))
       return close()
     }
     generating = true
@@ -282,7 +286,7 @@
       const html = await generateSemanticCode(doc, kind, {
         complete: (request) => ask(request, at),
       })
-      config.onOpenCode(`${safeFileName(doc.name)}.html`, html)
+      config.onOpenCode(`${fileStem()}.html`, html)
       close()
     } catch (err) {
       errorToast(
@@ -330,7 +334,7 @@
       await templateMusicReady()
       if (['pdf', 'png', 'jpeg', 'handouts'].includes(format) && !(await confirmExportFonts(doc)))
         return
-      const name = safeFileName(doc.name)
+      const name = fileStem()
       const pageIndex = currentIndex
       if (format === 'pptx') {
         if (!config.toPptx) return

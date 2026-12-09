@@ -870,8 +870,24 @@ first save suggests its own name`, `an opened file is saved under its own name`,
 first save suggests the title in German and Chinese and a renamed document keeps its
 name` (`apps/web/tests/workspace-rename.test.ts`), `the suggested name is trimmed, on one
 line, without characters a file name cannot hold and at most 60 characters`
-    (`apps/web/tests/doc-name.test.ts`), `the first page's title is its title element,
+    (`packages/platform/tests/file-stem.test.ts`), `the first page's title is its title element,
 else its largest text, else the top-most` (`packages/artboard/src/utils/first-title.test.ts`).
+
+  - **Exports are named as Save As names the document** (owner decision, 2026-12-09). In
+    Slides, Design, Website & App and Video every export (each format of the Export dialog,
+    the captions' subtitle file, File › Open the code, and the workspace control's
+    `document_export`, which runs the same `exportAs`) is named with the stem Save As
+    would suggest, never "Untitled …" while the first page has a title: the name of the
+    file the document was opened from or last saved as, or the name the user gave it (a
+    rename, File › Rename…, the document's own name), whichever came last; else, while it
+    still has its untitled name, the first page's title through `firstSaveStem`
+    (`@gladoffice/platform/file-stem`, the one the shell's first save uses); else the
+    untitled name. A deck whose first slide's title is "Smoke text one" exports as
+    "Smoke text one.pdf". An export of something other than the document (a living
+    picture) keeps its own name. Tests: `an export is named as Save As names the document`
+    (`packages/artboard/src/utils/first-title.test.ts`), `an untitled deck exports under its
+first slide's title, a renamed or saved one under its name` (`packages/artboard/src/mount-exports.test.ts`), `the Export dialog names the file as Save As names the document`
+    (`packages/artboard/src/components/dialogs/ExportDialog.test.ts`).
 
   - **Page title and tooltip** (owner decision, 2026-11-10). The browser's title is
     "_name_ · GladOffice _Kind_", after a "• " while unsaved; Home keeps the app's own

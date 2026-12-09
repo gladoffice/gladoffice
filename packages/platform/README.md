@@ -46,6 +46,10 @@ from what it reads of it calls `EditorContext.onNewerFormat`.
 that grows (a role, an effect, an instrument) when it does not know the value
 (docs/format/README.md, Names from a growing list): `.glad` and `.gladmusic` use it.
 
+`./file-stem` (`firstSaveStem`) makes a still-untitled document's first page title into
+the name its first save suggests and its exports take: the shell and the artboard both use it
+(docs/spec/shell.md, First save suggests the first page's title).
+
 Small preferences in localStorage go through `./local-pref` (`readLocalPref`,
 `writeLocalPref`, `removeLocalPref`): blocked storage reads as unset and a write lasts for the
 visit, never an error. The viewer's Motion setting is `./motion-level` (`motionLevel`,

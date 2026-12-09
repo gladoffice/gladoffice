@@ -732,7 +732,8 @@ describe('mountEditor', () => {
       return new Blob(['%PDF'], { type: 'application/pdf' })
     })
     const pdf = await handle.exportAs!('pdf', { onProgress: (report) => progress.push(report) })
-    expect(pdf).toMatchObject({ name: 'Untitled design.pdf', mimeType: 'application/pdf' })
+    // still untitled: named after its first page's title, as Save As suggests (shell.md)
+    expect(pdf).toMatchObject({ name: 'Hello.pdf', mimeType: 'application/pdf' })
     // each exported page is reported, which keeps a long export alive
     expect(progress).toEqual([
       { done: 1, total: 2 },

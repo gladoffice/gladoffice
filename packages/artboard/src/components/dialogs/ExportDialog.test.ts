@@ -6,7 +6,7 @@ import { flushSync, tick } from 'svelte'
 import { afterEach, expect, it, vi } from 'vitest'
 import { editor } from '../../store/editorStore.svelte'
 import type { ArtboardDocument } from '../../types'
-import { createDocument, createPage } from '../../utils/factory'
+import { createDocument, createPage, createText } from '../../utils/factory'
 import { ui } from '../uiState.svelte'
 import ExportDialog from './ExportDialog.svelte'
 import { lastToast } from '../../../dev/src/toasts'
@@ -184,4 +184,22 @@ it('a website exports an Astro project from For developers', async () => {
     expect.objectContaining({ type: 'application/zip' }),
     'Project-astro.zip',
   )
+})
+
+it('the Export dialog names the file as Save As names the document', async () => {
+  await openOn('site')
+  ui.dialog = null
+  flushSync()
+  // still untitled: the first page's title, as the first save suggests
+  editor.mapDocument((doc) => {
+    doc.name = editor.untitledName
+    doc.pages[0]!.elements = [createText({ text: 'Smoke text one', fontSize: 60 })]
+  })
+  ui.dialog = 'export'
+  flushSync()
+  await tick()
+  await fireEvent.click(document.querySelector('[data-export-format="astro"]')!)
+  await fireEvent.click(document.querySelector('dialog .modal-footer button')!)
+  await vi.waitFor(() => expect(ui.dialog).toBeNull())
+  expect(saveExport).toHaveBeenLastCalledWith(expect.anything(), 'Smoke text one-astro.zip')
 })

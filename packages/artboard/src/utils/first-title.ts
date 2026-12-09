@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // The first page's title, which a still-untitled document's first save suggests as its
-// file name (docs/spec/shell.md, First save suggests the first page's title).
+// file name, and the name every export takes (docs/spec/shell.md, First save suggests the first
+// page's title; Exports are named as Save As names the document).
+import { firstSaveStem } from '@gladoffice/platform/file-stem'
+import { safeFileName } from '../export/gladoffice-file'
 import { paragraphsText, textParagraphs } from '../text/runs'
 import type { ArtboardDocument, CanvasElement, TextElement } from '../types'
 
@@ -26,4 +29,18 @@ export function firstPageTitle(doc: ArtboardDocument): string {
   if (titled) return titled.text
   texts.sort((a, b) => b.el.fontSize - a.el.fontSize || a.el.y - b.el.y)
   return texts[0]?.text ?? ''
+}
+
+/**
+ * The name an export of the document takes, without its extension: the one Save As would
+ * suggest. `fileStem` is the latest of the file it was opened or saved as and the name the
+ * user gave it; a document still on its untitled name takes its first page's title.
+ */
+export function exportStem(
+  doc: ArtboardDocument,
+  names: { untitledName: string; fileStem?: string | undefined },
+): string {
+  if (names.fileStem !== undefined) return safeFileName(names.fileStem)
+  if (doc.name !== names.untitledName) return safeFileName(doc.name)
+  return firstSaveStem(firstPageTitle(doc)) || safeFileName(doc.name)
 }

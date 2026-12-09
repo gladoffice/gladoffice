@@ -8,7 +8,8 @@ import { unzipSync } from 'fflate'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { mountEditor, type ArtboardEditorContext } from './mount'
 import { overlays } from './components/overlays.svelte'
-import { createDocument, createPage } from './utils/factory'
+import { createDocument, createPage, createText } from './utils/factory'
+import { editor } from './store/editorStore.svelte'
 import { readGlad, writeGlad } from './export/glad-package'
 import { exportFormats } from './export/formats'
 import type { ArtboardDocument, DocKind } from './types'
@@ -481,5 +482,23 @@ describe('the Export dialog without its dialog (conversions.md 10.7)', () => {
     expect(astro.notices).toEqual([expect.stringContaining('Lora')])
     await vi.dynamicImportSettled()
     site.dispose()
+  })
+
+  it("an untitled deck exports under its first slide's title, a renamed or saved one under its name", async () => {
+    const handle = await mountEditor(
+      container(),
+      context({
+        blank: { width: 1920, height: 1080, kind: 'deck', name: 'Untitled presentation' },
+      }),
+    )
+    editor.mapDocument((doc) => {
+      doc.pages[0]!.elements = [createText({ text: 'Smoke text one', fontSize: 60, role: 'title' })]
+    })
+    expect(await handle.exportAs!('html')).toMatchObject({ name: 'Smoke text one.html' })
+    handle.rename!('Q3 plan')
+    expect(await handle.exportAs!('html')).toMatchObject({ name: 'Q3 plan.html' })
+    handle.saved!({ id: 'n', name: 'Final.glad', mimeType: '', lastModified: 1 } as OfficeFile)
+    expect(await handle.exportAs!('html')).toMatchObject({ name: 'Final.html' })
+    handle.dispose()
   })
 })

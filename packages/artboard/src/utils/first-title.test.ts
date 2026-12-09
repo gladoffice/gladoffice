@@ -3,7 +3,7 @@
 import { expect, it } from 'vitest'
 import { createDocument, createText } from './factory'
 import type { GroupElement } from '../types'
-import { firstPageTitle } from './first-title'
+import { exportStem, firstPageTitle } from './first-title'
 
 const docWith = (...elements: ReturnType<typeof createText>[]) => {
   const doc = createDocument({ width: 1920, height: 1080 })
@@ -62,4 +62,22 @@ it("the first page's title is its title element, else its largest text, else the
   const second = docWith()
   second.pages.push({ ...second.pages[0]!, id: 'p2', elements: [createText({ text: 'Later' })] })
   expect(firstPageTitle(second)).toBe('')
+})
+
+it('an export is named as Save As names the document', () => {
+  const untitled = 'Untitled presentation'
+  const doc = docWith(createText({ text: 'Smoke text one', fontSize: 60 }))
+  doc.name = untitled
+  // untitled: the first page's title, made fit for a file name
+  expect(exportStem(doc, { untitledName: untitled })).toBe('Smoke text one')
+  doc.pages[0]!.elements = [createText({ text: 'Q3: plan?', fontSize: 60 })]
+  expect(exportStem(doc, { untitledName: untitled })).toBe('Q3 plan')
+  // no text: the untitled name
+  doc.pages[0]!.elements = []
+  expect(exportStem(doc, { untitledName: untitled })).toBe(untitled)
+  // a name of its own, and the file it was opened or saved as, which wins
+  doc.pages[0]!.elements = [createText({ text: 'Smoke text one', fontSize: 60 })]
+  doc.name = 'Board update'
+  expect(exportStem(doc, { untitledName: untitled })).toBe('Board update')
+  expect(exportStem(doc, { untitledName: untitled, fileStem: 'Final: v2' })).toBe('Final v2')
 })

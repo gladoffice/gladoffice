@@ -326,6 +326,9 @@ class EditorStore {
   /** the name a new document was made with (the shell's "Untitled …"): a document that
    * still has it reports a new name of its own as a real one */
   untitledName = UNTITLED_DESIGN
+  /** the stem of the file the document was opened or saved as, or of the name the user gave it,
+   * whichever came last: what Save As suggests and every export takes (utils/first-title.ts) */
+  fileStem: string | undefined = undefined
   /** counts the whole documents that came in (new, open, a template or the AI's write_design
    * taking the whole design over; never undo): each comes up with its kind's fit (comeUp) */
   opened = $state(0)
