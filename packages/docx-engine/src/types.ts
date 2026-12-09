@@ -250,6 +250,8 @@ export interface Run {
     noOverlap?: boolean
     /** picture outline (pic:spPr a:ln solid fill, display-only) */
     border?: { color: string; widthPt: number }
+    /** source crop (a:srcRect) as fractions, on a header/footer picture line (display-only) */
+    crop?: { l: number; t: number; r: number; b: number }
     /** wp:positionV relativeFrom="line" align="center": the floating picture
      *  centers on its anchor line instead of hanging below it (display-only) */
     lineCenterV?: boolean

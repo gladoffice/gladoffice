@@ -645,8 +645,14 @@ the same code.
   the open strip a picture is an inline atom like a field: click selects it, Delete or
   Backspace removes it, and the strip's Undo brings it back. The strip preview draws an
   added picture inline in its own line, in paragraph order. A picture that came with
-  the file stays a part picture (drawn above the text, kept as it is; not removable in
-  the strip yet: that needs the parser to give such paragraphs to the strip model).
+  the file in a paragraph of its own (inline DrawingML pictures and no text, outside tables
+  and text boxes) is the same kind of line: the parser gives the paragraph to the strip
+  model with its pictures as runs (`parse.ts`, `hfPictureLineRanges`), so it is drawn
+  inline where Word draws it, selects and deletes in the strip, and an edited part writes
+  it back from the model with its drawing as it was (its relationship stays). The agent's
+  text keeps such a line as it keeps an added one. Anchored and VML pictures, and
+  pictures sharing a line with text, stay part pictures. Gate: the fidelity harness over
+  the corpus files that have such a paragraph, before and after (2026-12-09).
   The save lands the picture's media once and gives
   the header or footer part its own image relationship in its own rels file
   (`patch.ts`, `embedHfPictures`); a new part declares the drawing namespaces.
@@ -671,7 +677,8 @@ Acceptance (`packages/docs-core/tests/hf-font-parity.test.ts`):
 and in `packages/docx-engine/tests/hf-unlink-copy.test.ts`,
 `a section unlinked from a header with a logo gets a copy with the picture's relationship`,
 and in `packages/docx-engine/tests/hf-new-picture.test.ts`,
-`a new picture in a header gets its own relationship that resolves after a round trip`;
+`a new picture in a header gets its own relationship that resolves after a round trip`
+and `a logo in a paragraph of its own is a strip line: drawn inline, kept once on a text edit, gone when deleted`;
 in `apps/docs/tests/hf-editor.test.ts`,
 `a picture goes in at the strip's caret, capped at 48 pt, and deleting it removes it`
 and `the strip preview draws an added picture inline in its own line`;

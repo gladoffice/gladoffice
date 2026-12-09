@@ -21,6 +21,7 @@ import {
   type HfEditorHandle,
 } from '@gladoffice/docs-core/editor/hf-editor'
 import { makeGapHfEl } from '@gladoffice/docs-core/editor/hf-dom'
+import { applyHfText, hfEditText } from '@gladoffice/docs-core/editor/hf-text'
 import { withPicture } from '@gladoffice/docs-core/ai/hf-access'
 import type { PmNode } from '@gladoffice/docs-core/editor/convert'
 
@@ -266,6 +267,30 @@ describe('pictures in the strip (docs-shared-agent.md, Pictures)', () => {
     expect(lines[1]!.querySelector('img')).not.toBeNull()
     expect(lines[1]!.style.textAlign).toBe('right')
     expect(el.querySelector('.page-hf-images')).toBeNull()
+  })
+
+  it("a file's own picture line is drawn inline, deletes in the strip and survives a text rewrite", () => {
+    // as the parser hands a picture-only paragraph over: its drawing kept, no newImage
+    const logo = {
+      text: '',
+      image: { dataUrl: 'data:image/png;base64,iVBORw0KGgo=', xml: '<w:drawing/>', heightPx: 40 },
+    }
+    const value: HeaderFooter = {
+      text: 'Acme',
+      paras: [{ align: 'right', runs: [logo] }, { runs: [{ text: 'Acme' }] }],
+    }
+    const lines = makeGapHfEl({ kind: 'header', value, pageNo: 1, pageTotal: 1 }).querySelectorAll(
+      '.page-hf-para',
+    )
+    expect(lines[0]!.querySelector('img')).not.toBeNull()
+    expect(hfEditText(value)).toBe('Acme')
+    expect(
+      applyHfText(value, 'Acme Ltd').paras!.map((p) => p.runs.map((r) => r.text || !!r.image)),
+    ).toEqual([[true], ['Acme Ltd']])
+    const { handle, editor } = mount(value)
+    editor.commands.setNodeSelection(pictureAt(editor))
+    editor.commands.deleteSelection()
+    expect(handle.changed()!.paras!.some((p) => p.runs.some((r) => r.image))).toBe(false)
   })
 })
 

@@ -31,7 +31,11 @@ it("a section unlinked from a header with a logo gets a copy with the picture's 
   const parts = Object.values(reparsed.hfParts!)
   for (const text of ['Two', 'Three']) {
     const own = parts.find((p) => p.paras.some((q) => q.runs.some((r) => r.text === text)))!
-    expect(own.images, text).toHaveLength(1)
+    // the logo is a picture line (a run), its relationship resolved in the copy
+    const logos = own.paras.flatMap((p) =>
+      p.runs.filter((r) => r.image?.dataUrl.startsWith('data:image/png')),
+    )
+    expect(logos, text).toHaveLength(1)
     expect(
       own.paras.some((p) => p.cells),
       text,

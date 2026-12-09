@@ -2594,6 +2594,12 @@ th.cell-rev-del {
   pointer-events: none;
 }
 
+/* a picture in a strip line: the line is as tall as the picture, with no descender gap
+   below it (as the height estimate and LibreOffice have it) */
+.page-hf-line-img {
+  vertical-align: bottom;
+}
+
 /* logo and other images in the part (display-only, excluded from text editing) */
 .page-hf-images {
   display: flex;

@@ -153,7 +153,9 @@ export function estimateHfHeight(
       p.runs.length === 0 && p.emptyRunSizeHalfPoints
         ? [{ text: '', sizeHalfPoints: p.emptyRunSizeHalfPoints, font: p.emptyRunFontFamily }]
         : p.runs
-    height += lineH(runs, p, Math.max(1, contentWidthPx - indentPx))
+    // a picture line (parse.ts, picture-only paragraphs) is as tall as its tallest picture
+    const imgH = Math.max(0, ...p.runs.map((r) => r.image?.heightPx ?? 0))
+    height += Math.max(lineH(runs, p, Math.max(1, contentWidthPx - indentPx)), imgH)
   }
   return Math.max(height + imagesHeight, anchoredPx)
 }

@@ -49,20 +49,25 @@ async function buildHeaderLogoDocx(
   })
 }
 
+/** a picture-only paragraph is a strip line, its picture a run (docs-shared-agent.md, Pictures) */
+const linePicture = (doc: Awaited<ReturnType<typeof parseDocx>>) =>
+  doc.headerParas![0]!.runs[0]!.image!
+
 describe('header/footer images (display-only Logo)', () => {
   it('parses header images with size, text paragraphs unaffected', async () => {
     const doc = await parseDocx(await buildHeaderLogoDocx())
-    expect(doc.headerImages).toHaveLength(1)
-    const img = doc.headerImages![0]
+    expect(doc.headerImages ?? []).toEqual([])
+    const img = linePicture(doc)
     expect(img.dataUrl.startsWith('data:image/png;base64,')).toBe(true)
     expect(img.widthPx).toBe(40)
     expect(img.heightPx).toBe(20)
-    expect(img.floating).toBeUndefined()
-    // text paragraphs enter the model as usual; image paragraphs produce no empty text paragraph
+    expect(img.xml).toContain('<wp:inline')
+    // the text line follows the picture line
     expect(doc.headerText).toBe('Confidential')
-    // hfParts (multi-section path) carries images too
+    expect(doc.headerParas![1]!.runs[0]!.text).toBe('Confidential')
+    // hfParts (multi-section path) carries the line too
     const part = Object.values(doc.hfParts ?? {}).find((p) => p.text === 'Confidential')
-    expect(part?.images).toHaveLength(1)
+    expect(part?.paras?.[0]?.runs[0]?.image?.dataUrl).toBe(img.dataUrl)
   })
 
   it('resolves absolute percent-encoded image targets', async () => {
@@ -74,8 +79,7 @@ describe('header/footer images (display-only Logo)', () => {
     zip.file('word/_rels/header1.xml.rels', rels)
     const bytes = await zip.generateAsync({ type: 'uint8array' })
     const doc = await parseDocx(bytes)
-    expect(doc.headerImages).toHaveLength(1)
-    expect(doc.headerImages![0].dataUrl.startsWith('data:image/png;base64,')).toBe(true)
+    expect(linePicture(doc).dataUrl.startsWith('data:image/png;base64,')).toBe(true)
     expect(rels).toContain('image%201.png')
   })
 
@@ -94,7 +98,7 @@ describe('header/footer images (display-only Logo)', () => {
       '<a:blip r:embed="rId1"/><a:srcRect t="69600" r="77114"/>',
     )
     const doc = await parseDocx(await buildHeaderLogoDocx(headerXml))
-    expect(doc.headerImages![0].crop).toEqual({ l: 0, t: 0.696, r: 0.77114, b: 0 })
+    expect(linePicture(doc).crop).toEqual({ l: 0, t: 0.696, r: 0.77114, b: 0 })
   })
 
   it('inline image follows its paragraph alignment (POI headerPic: w:jc right)', async () => {
@@ -103,7 +107,45 @@ describe('header/footer images (display-only Logo)', () => {
       '<w:p><w:pPr><w:jc w:val="right"/></w:pPr><w:r><w:drawing>',
     )
     const doc = await parseDocx(await buildHeaderLogoDocx(headerXml))
-    expect(doc.headerImages![0].align).toBe('right')
+    expect(doc.headerParas![0]!.align).toBe('right')
+  })
+
+  it.each([
+    ['text beside it', '</w:drawing></w:r>', '</w:drawing></w:r><w:r><w:t>Logo</w:t></w:r>'],
+    ['an anchored picture', '<wp:inline distT="0" distB="0" distL="0" distR="0">', '<wp:anchor>'],
+    [
+      'a content control around it',
+      '<w:p><w:r><w:drawing>',
+      '<w:sdt><w:sdtContent><w:p><w:r><w:drawing>',
+    ],
+  ])('a picture paragraph with %s is not a strip line', async (_, from, to) => {
+    let headerXml = HEADER_XML.replace(from, to)
+    if (to.startsWith('<wp:anchor')) headerXml = headerXml.replace('</wp:inline>', '</wp:anchor>')
+    if (to.startsWith('<w:sdt>'))
+      headerXml = headerXml.replace(
+        '</w:drawing></w:r></w:p>',
+        '</w:drawing></w:r></w:p></w:sdtContent></w:sdt>',
+      )
+    const doc = await parseDocx(await buildHeaderLogoDocx(headerXml))
+    expect(
+      doc.headerParas!.some(
+        (p) =>
+          p.runs.some((r) => r.image && !r.text && r.image.xml.includes('<wp:inline')) &&
+          p.runs.every((r) => !r.text),
+      ),
+    ).toBe(false)
+    // it stays a part picture: still drawn
+    expect(doc.headerImages).toHaveLength(1)
+  })
+
+  it('a framed picture paragraph (w:framePr) stays a part picture, placed by its frame', async () => {
+    const headerXml = HEADER_XML.replace(
+      '<w:p><w:r><w:drawing>',
+      '<w:p><w:pPr><w:framePr w:wrap="around" w:vAnchor="page" w:hAnchor="page" w:x="1146" w:y="721"/></w:pPr><w:r><w:drawing>',
+    )
+    const doc = await parseDocx(await buildHeaderLogoDocx(headerXml))
+    expect(doc.headerImages).toHaveLength(1)
+    expect(doc.headerParas!.some((p) => p.runs.some((r) => r.image))).toBe(false)
   })
 
   it('anchored image reads behindDoc and page-relative posOffsets (picture watermark)', async () => {
