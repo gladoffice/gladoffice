@@ -4,7 +4,7 @@
 import { layoutsOf } from '../layouts/layouts'
 import type { ArtboardDocument, Page, SlideLayout } from '../types'
 
-export interface CopiedSlides {
+interface CopiedSlides {
   pages: Page[]
   /** the source deck's page size, to scale into a deck of another size */
   width: number
