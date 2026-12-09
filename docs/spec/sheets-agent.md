@@ -60,7 +60,17 @@ controllers skip: the formula and its cached value stay (tests: "a reloaded wind
 keeps a styled file formula"). A plain style write used to drop the formula, and the
 cell went blank. The style-only write names a text value's type, so a cached text result
 such as `"007"` stays text (tests: "in Manual calculation a reloaded styled formula keeps
-its text result").
+its text result"). In Manual calculation a formula keeps its last result until the user
+recalculates, as in Excel, when a row or column insert, removal or move rewrites its
+references (`=SUM(A3)` becomes `=SUM(A4)`), on its own sheet or another: Univer clears the
+result of every rewritten formula for the engine to recalculate, and the Manual veto
+(`calc-options.ts`) drops that clear under a structural command (Univer's
+`sheet.command.insert-…`, `remove-…`, `delete-…` and `move-…`: rows, columns, cells, a cut
+and paste, sheets), never under a typed formula. The reload after the edit then keeps the result the grid showed for each session
+formula it installs again; the file's cached result is never used for it, since a session
+edit of a precedent makes it stale. A window that scrolled out of memory has no grid result left, so such a formula
+comes back blank until recalculation (tests: "in Manual calculation a reloaded session
+formula keeps the grid's last result").
 
 ## Edits and undo
 

@@ -216,6 +216,7 @@ export function patchWorksheetRange(
   loadAutoHeightSuppression.active = true
   try {
     keepActiveSheet(worksheet, () => {
+      const lastResults = journal && gridFormulaResults(worksheet, journal, range)
       patchWorksheetRangeInner(
         worksheet,
         previousRange,
@@ -240,7 +241,7 @@ export function patchWorksheetRange(
       // 1900). The journal overlay still runs after so
       // user edits always win.
       if (recalcOverlay?.size) applyPinnedOverlay(worksheet, recalcOverlay, previousRange, range)
-      if (journal) applyJournalOverlay(worksheet, journal, range)
+      if (journal) applyJournalOverlay(worksheet, journal, range, lastResults)
     })
   } finally {
     journalSuppression.active = false
@@ -340,10 +341,37 @@ class SparseCells {
   }
 }
 
+/**
+ * The results the grid shows for the session's formulas in `range`, read before a reload
+ * wipes them: a formula the reload installs again keeps its last result, as Excel does in
+ * Manual calculation until the user recalculates. The file's cached result is no
+ * substitute, since a session edit of a precedent makes it stale.
+ */
+export function gridFormulaResults(
+  worksheet: UniverWorksheet,
+  journal: EditJournal,
+  range: IRange,
+): Map<string, ICellData> {
+  const results = new Map<string, ICellData>()
+  const cells = worksheet.getSheet()
+  for (const { row, column, formula } of journalEntriesInRange(
+    journal,
+    worksheet.getSheetId(),
+    range,
+  )) {
+    if (!formula) continue
+    const cell = cells.getCellRaw(row, column)
+    if (cell?.f !== formula || cell.v === undefined || cell.v === null) continue
+    results.set(`${row}:${column}`, { v: cell.v, ...(cell.t ? { t: cell.t } : {}) })
+  }
+  return results
+}
+
 export function applyJournalOverlay(
   worksheet: UniverWorksheet,
   journal: EditJournal,
   range: IRange,
+  lastResults?: ReadonlyMap<string, ICellData>,
 ): void {
   const sheetId = worksheet.getSheetId()
   const fills = journal.bulkConstantFills?.get(sheetId) ?? []
@@ -389,7 +417,11 @@ export function applyJournalOverlay(
       !!entry.formula && worksheet.getSheet().getCellRaw(row, column)?.f === entry.formula
     if (entry.hasValue && entry.formula && !installed) {
       if (entry.styleReset) resetsFirst.set(row, column, { s: null } as unknown as ICellData)
-      contents.set(row, column, { f: entry.formula, ...style })
+      contents.set(row, column, {
+        f: entry.formula,
+        ...lastResults?.get(`${row}:${column}`),
+        ...style,
+      })
       continue
     }
     if (entry.hasValue && !entry.formula) {
