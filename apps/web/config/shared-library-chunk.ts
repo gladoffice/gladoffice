@@ -32,6 +32,7 @@ import {
   soundTags,
   mp4Helpers,
   oggOpus,
+  audioFlac,
   menuSelect,
   synthPrng,
   unitFields,
@@ -115,6 +116,8 @@ export function sharedLibraryChunk(id: string): string | undefined {
   if (mp4Helpers.test(path)) return 'aac-choice'
   // Save As Ogg Opus's mix-down and encoder, apart from the MP3 encoder's chunk (config/shared-helpers.ts)
   if (oggOpus.test(path)) return 'ogg-opus'
+  // the FLAC writer Audio preloads, never in the MP3 encoder's chunk (config/shared-helpers.ts)
+  if (audioFlac.test(path)) return 'flac'
   // the synthesizer's PRNG with its reverb: no request of its own in Music's opening (config/shared-helpers.ts)
   if (synthPrng.test(path)) return 'reverb'
   // Docs' PDF export with pdf-lib, and its text parts without (config/shared-helpers.ts)

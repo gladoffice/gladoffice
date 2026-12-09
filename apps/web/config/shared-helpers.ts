@@ -514,3 +514,11 @@ export const mp4Helpers = /\/packages\/audio-core\/src\/encoders\/(?:aac-choice|
  * image editor: one Save As Ogg loaded about 2.7 MB, and Audio's offline copy with them.
  */
 export const oggOpus = /\/packages\/audio-core\/src\/encoders\/(?:encode|opus|resample-stereo)\.ts$/
+
+/**
+ * The FLAC file writer Audio preloads after its opening (`audio-core/src/flac.ts`, kindBuild
+ * `likelyAfterOpen`) as a chunk of its own, `flac`: with `encode.ts` in `ogg-opus`, Rollup moved
+ * it into the MP3 encoder's chunk, and Audio's idle preload then fetched that chunk's video
+ * export imports (140 files instead of 26).
+ */
+export const audioFlac = /\/packages\/audio-core\/src\/flac\.ts$/
