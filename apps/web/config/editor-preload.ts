@@ -39,6 +39,56 @@ const onUseAfterOpen: Record<string, AfterOpenRule[]> = Object.fromEntries(
   ),
 )
 
+/** a pattern's top-level alternatives: `a|(?:b|c)` → `a`, `(?:b|c)` (escapes and classes kept) */
+function alternatives(pattern: RegExp): RegExp[] {
+  const parts: string[] = []
+  let depth = 0
+  let inClass = false
+  let start = 0
+  const source = pattern.source
+  for (let i = 0; i < source.length; i++) {
+    const char = source[i]
+    if (char === '\\') i++
+    else if (inClass) inClass = char !== ']'
+    else if (char === '[') inClass = true
+    else if (char === '(') depth++
+    else if (char === ')') depth--
+    else if (char === '|' && depth === 0) {
+      parts.push(source.slice(start, i))
+      start = i + 1
+    }
+  }
+  parts.push(source.slice(start))
+  // without g or y, whose lastIndex would make test() skip ids
+  return parts.map((part) => new RegExp(part, pattern.flags.replace(/[gy]/g, '')))
+}
+
+/**
+ * The preload rules of the editors in this build (`kinds`) with a top-level alternative that
+ * matches none of `moduleIds` (every module of the page's chunks and of the workers, as
+ * `/`-separated paths), one message each (docs/spec/shell.md, Idle preload of the main
+ * editors). An alternative naming a switched-off editor's folder (`/apps/svg/`) is skipped.
+ */
+export function deadPreloadRules(
+  moduleIds: string[],
+  kinds: string[] = Object.keys(editorSources),
+  builds: Record<string, Partial<KindBuild>> = kindBuild,
+): string[] {
+  const off = (alternative: RegExp) => {
+    const app = /\\\/apps\\\/([\w-]+)\\\//.exec(alternative.source)?.[1]
+    return !!app && app in kindBuild && !kinds.includes(app)
+  }
+  return kinds.flatMap((kind) =>
+    (['likelyAfterOpen', 'onUseAfterOpen', 'workerPartsOnUse'] as const).flatMap((list) =>
+      (builds[kind]?.[list] ?? []).flatMap(({ module, why }) =>
+        alternatives(module)
+          .filter((part) => !off(part) && !moduleIds.some((id) => part.test(id)))
+          .map((part) => `${kind} ${list} rule "${why}": ${part.source} matches no module`),
+      ),
+    ),
+  )
+}
+
 /**
  * The editors' files in an emitted bundle (`initialAssets`: the shell's), and the source of
  * editor-preload.json and of each kind's editor-opening/<kind>.json. `fail` is the plugin
