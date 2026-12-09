@@ -3222,10 +3222,10 @@
       "defined": "apps/pdf/src/app/ai/",
       "tests": [
         "apps/pdf/tests/engine/attachments-images.test.ts › pdf_extract of an attachment keeps a hostile name inside the output folder",
-        "apps/pdf/tests/engine/attachments-images.test.ts › pdf_extract writes the page images"
+        "apps/pdf/tests/engine/attachments-images.test.ts › pdf_extract writes the page images",
+        "apps/pdf/tests/app/pdf-agent-file.test.ts › PDF agent pdf_extract saves an attached file and the page images through the save dialog"
       ],
-      "status": "partial",
-      "note": "the shared tool and the engine call are tested headless; in the app the op opens the save dialog through the panel's and the command's own code (exportAttachment, convertActions.extractImages)"
+      "status": "covered"
     },
     {
       "id": "ai.pdf_security_read",

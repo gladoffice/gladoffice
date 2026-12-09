@@ -1665,7 +1665,9 @@ edit and, like every op, lands in the batch's one undo step. The ops live in the
     background turns transparent and the image's `src` becomes the PNG. The app makes the
     cut-out before the batch runs; the CLI does the same with the model in its own process,
     as `image apply` does (`packages/cli/src/formats/design-cutouts.ts`; parity recount,
-    2026-12-09), and says "needs the app" only where the install has no model. A picture an
+    2026-12-09), and says "needs the app" only where the install has no model. An SVG picture is
+    drawn first in the local browser (an image element, 512 px a side it does not give), as the
+    app's codec draws it. A picture an
     earlier op of the same batch replaced is refused (the cut-out is of the picture before the
     batch). A picture where the
     model finds no background is refused, and so is an image without a picture.
@@ -1702,6 +1704,7 @@ Acceptance (`packages/artboard/src/agent/more-ops.test.ts`):
 `the app draws an equation before the batch, one undo step`,
 `removeBackground puts the image editor's cut-out into the picture, one undo step`
 (and `design apply removes a picture's background with the cut-out model`,
+`design apply removes an SVG picture's background, drawn first as the app draws it`,
 `packages/cli/tests/image-ml.test.ts`),
 `setRichText writes paragraph spacing, level and superscript runs`,
 `formatParagraphs changes the paragraphs given and keeps the text`,

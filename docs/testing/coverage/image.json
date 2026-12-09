@@ -3940,6 +3940,7 @@
       "defined": "packages/image-editor/src/agent/layer-extras.ts",
       "tests": [
         "packages/image-editor/tests/agent-layer-extras.test.ts › edit text redraws a text layer with the new text and style",
+        "packages/image-editor/tests/agent-layer-extras.test.ts › edit text sets italic, underline, vertical, stroke and shadow",
         "packages/image-editor/tests/agent-layer-extras.test.ts › edit text keeps unedited run styles when changing the font",
         "packages/image-editor/tests/agent-layer-extras.test.ts › edit text is rejected on a layer that is not text",
         "packages/cli/tests/image.test.ts › image apply directs editText to a live Image tab"

@@ -26,7 +26,7 @@ import { INFO_OP_DEF } from './info'
 import { NEW_IMAGE_OP_DEF } from './new-image'
 import { PIXEL_OPS, RESAMPLE } from './pixel'
 import { RECOGNIZE_TEXT_OP_DEF } from './ocr'
-import { COORD, int, LAYER, num, POINT, req } from './fields'
+import { COORD, int, LAYER, num, POINT, req, TEXT_LOOK } from './fields'
 
 /** a field's type (a small JSON schema the validator, the guide and the tools share) */
 type FieldType =
@@ -677,11 +677,7 @@ const OTHER: OpDef[] = [
       size: num(4, 1000, 'px, default 48'),
       color: COLOR('default foreground'),
       font: { type: 'string', maxLength: 100, description: 'a font family, default sans-serif' },
-      bold: { type: 'boolean' },
-      vertical: { type: 'boolean' },
-      strokeWidth: num(0, 50, 'px'),
-      strokeColor: { type: 'color' },
-      shadow: { type: 'boolean' },
+      ...TEXT_LOOK,
     },
     needs: 'browser',
   },

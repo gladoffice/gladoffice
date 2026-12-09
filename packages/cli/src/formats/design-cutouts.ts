@@ -42,8 +42,11 @@ export async function designCutouts(
       // a picture new in the batch, or no picture: the op says why
       if (cutouts.has(id) || el?.type !== 'image' || !el.src?.startsWith('data:')) continue
       try {
-        const { doc: picture } = await loadPicture(id, browser, ctx, dataUrlBytes(el.src), false)
-        const pixels = picture.flatten()
+        const bytes = dataUrlBytes(el.src)
+        // the command line's picture reader has no SVG: the browser draws it, as the app's codec does
+        const pixels = el.src.startsWith('data:image/svg+xml')
+          ? await browser.decode(bytes, `${id} (SVG)`, 'image/svg+xml')
+          : (await loadPicture(id, browser, ctx, bytes, false)).doc.flatten()
         const transparent = await cutOutPixels(pixels, find)
         cutouts.set(
           id,

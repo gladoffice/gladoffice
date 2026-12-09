@@ -2051,9 +2051,11 @@ theme, or with mode source its own`). One op per slide; a batch opens each sourc
   package directly, so unlike the editor's save (pptx-mapping.md, Saving onto the original)
   they add and delete layouts. A layout op on a layout or master an earlier op of the same batch edited
   through `target.part` is refused (the batch writes that edit back at its end): run the
-  edit and the layout op in two batches. Acceptance
+  edit and the layout op in two batches. The other order works in one batch: a
+  `target.part` edit after a layout op reads the part as that op left it. Acceptance
   (`packages/pptx-ops/tests/layout-ops.test.ts`): `addLayout renameLayout and removeLayout
-change the layouts of a pptx`, `removeLayout refuses a layout slides are on and a
+change the layouts of a pptx`, `renameLayout then a target.part edit of that layout in one batch
+keeps both`, `removeLayout refuses a layout slides are on and a
 master's last layout`; (`packages/cli/tests/slides-apply-batch.test.ts`): `slides read
 lists layout part paths that target.part takes`.
 - **Design review** (Design review above; owner decisions, 2026-11-09). `design check` and

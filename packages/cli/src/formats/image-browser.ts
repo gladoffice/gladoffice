@@ -21,8 +21,8 @@ const NO_BROWSER_NEXT =
   'install Chrome, Chromium or Edge (or set CHROME_PATH to one), or open the picture in the GladOffice app; without a browser the command line reads PNG, PSD, TIFF, TGA and GIF and writes PNG, lossless WebP (--lossless), GIF, TIFF, PSD, TGA and BMP'
 
 export interface PictureBrowser {
-  /** a picture the browser opens (JPEG, WebP, BMP, AVIF) as pixels */
-  decode(bytes: Uint8Array, what: string): Promise<Pixels>
+  /** a picture the browser opens (JPEG, WebP, BMP, AVIF; SVG given its `type`) as pixels */
+  decode(bytes: Uint8Array, what: string, type?: 'image/svg+xml'): Promise<Pixels>
   /** pixels as JPEG or lossy WebP, `quality` 1–100 */
   encode(p: Pixels, type: 'image/jpeg' | 'image/webp', quality: number): Promise<Uint8Array>
   close(): Promise<void>
@@ -108,11 +108,19 @@ export function pictureBrowser(
     }
   }
   return {
-    async decode(bytes, what) {
+    async decode(bytes, what, type) {
+      // an SVG draws through an image element only, at 512 px a side it does not give (codec.ts)
       const png = await run(
         `reading ${what}`,
         bytes,
-        `const bitmap = await createImageBitmap(new Blob([takeBytes()]));
+        type
+          ? `const url = URL.createObjectURL(new Blob([takeBytes()], { type: ${JSON.stringify(type)} }));
+const img = new Image();
+img.src = url;
+await img.decode();
+URL.revokeObjectURL(url);
+return keepBytes(await canvasEncode(drawnPixels(img, img.naturalWidth || 512, img.naturalHeight || 512), 'image/png'))`
+          : `const bitmap = await createImageBitmap(new Blob([takeBytes()]));
 const p = drawnPixels(bitmap, bitmap.width, bitmap.height);
 bitmap.close();
 return keepBytes(await canvasEncode(p, 'image/png'))`,

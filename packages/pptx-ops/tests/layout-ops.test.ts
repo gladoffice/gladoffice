@@ -56,6 +56,25 @@ describe('layout ops on a pptx', () => {
     ).toHaveLength(1)
   })
 
+  it('renameLayout then a target.part edit of that layout in one batch keeps both', async () => {
+    const opened = await openPptx(await createBlankPptx())
+    const path = 'ppt/slideLayouts/slideLayout1.xml'
+    const box =
+      '<p:sp><p:nvSpPr><p:cNvPr id="7" name="Box"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="914400" cy="914400"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:sp>'
+    const xml = opened.archive.readText(path)!.replace('</p:spTree>', `${box}</p:spTree>`)
+    opened.archive.entries.set(path, new TextEncoder().encode(xml))
+    const result = runTxn(opened, {
+      ops: [
+        { op: 'renameLayout', layout: path, name: 'Agenda' },
+        { op: 'deleteElement', target: { part: path, el: 'e_7' } },
+      ],
+    })
+    expect(result.failures ?? []).toEqual([])
+    expect(result.applied).toBe(true)
+    expect(names(opened)).toEqual([[path, 'Agenda']])
+    expect(parseMasterPart(opened.archive, path)!.elements).toHaveLength(0)
+  })
+
   it("removeLayout refuses a layout slides are on and a master's last layout", async () => {
     const opened = await openPptx(await createBlankPptx())
     const onSlide = runTxn(opened, { ops: [{ op: 'removeLayout', layout: 0 }] })

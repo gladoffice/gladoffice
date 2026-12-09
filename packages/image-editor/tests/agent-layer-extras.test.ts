@@ -215,6 +215,53 @@ describe('edit text', () => {
     ])
   })
 
+  it('edit text sets italic, underline, vertical, stroke and shadow', async () => {
+    const doc = green()
+    const base = baseStyle({ font: 'sans-serif', size: 6, color: '#000000', bold: false })
+    await commitText(
+      { doc },
+      { ...base, x: 2, y: 2, value: 'Hi', box: { css: '', extra: { shadowBlur: 9 } } },
+    )
+    await ok(
+      doc,
+      [
+        {
+          op: 'editText',
+          italic: true,
+          underline: true,
+          vertical: true,
+          strokeWidth: 2,
+          strokeColor: '#112233',
+          shadow: true,
+        },
+      ],
+      env,
+    )
+    const spec = doc.layers[1]!.text!.spec
+    expect(spec).toMatchObject({ value: 'Hi', italic: true, underline: true })
+    expect(spec.box.extra).toEqual({
+      shadowBlur: 9,
+      vertical: true,
+      strokeWidth: 2,
+      strokeColor: '#112233',
+      shadow: true,
+    })
+    expect(spec.box.css).toMatch(/vertical-rl/)
+    await ok(doc, [{ op: 'editText', vertical: false }], env)
+    expect(doc.layers[1]!.text!.spec.box.css).toBe('')
+    await ok(
+      doc,
+      [{ op: 'text', text: 'B', x: 2, y: 20, size: 4, italic: true, vertical: true }],
+      env,
+    )
+    const added = doc.layers[2]!.text!.spec
+    expect(added).toMatchObject({ italic: true })
+    expect(added.box).toEqual({
+      extra: { vertical: true },
+      css: expect.stringMatching(/vertical-rl/),
+    })
+  })
+
   it('edit text is rejected on a layer that is not text', async () => {
     const doc = green()
     const notText = await applyImageOps(doc, [{ op: 'editText', layer: 0, text: 'x' }], env)

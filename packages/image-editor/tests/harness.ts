@@ -23,6 +23,7 @@ export function boxes(canvas: HTMLCanvasElement) {
   const api = {
     canvas,
     setTransform: (...t: number[]) => void (m = t),
+    getTransform: () => ({ a: m[0]!, b: m[1]!, c: m[2]!, d: m[3]!, e: m[4]!, f: m[5]! }),
     measureText: (text: string) => ({
       width: [...text].length * size(),
       fontBoundingBoxAscent: size(),

@@ -13326,9 +13326,15 @@
           "font": {
             "type": "string"
           },
+          "italic": {
+            "type": "boolean"
+          },
           "layer": {
             "minimum": 0,
             "type": "integer"
+          },
+          "shadow": {
+            "type": "boolean"
           },
           "size": {
             "maximum": 1000,
@@ -13336,8 +13342,23 @@
             "type": "number",
             "unit": "px"
           },
+          "strokeColor": {
+            "type": "string"
+          },
+          "strokeWidth": {
+            "maximum": 50,
+            "minimum": 0,
+            "type": "number",
+            "unit": "px"
+          },
           "text": {
             "type": "string"
+          },
+          "underline": {
+            "type": "boolean"
+          },
+          "vertical": {
+            "type": "boolean"
           },
           "x": {
             "type": "number",
@@ -15306,6 +15327,9 @@
           "font": {
             "type": "string"
           },
+          "italic": {
+            "type": "boolean"
+          },
           "shadow": {
             "type": "boolean"
           },
@@ -15327,6 +15351,9 @@
           "text": {
             "required": true,
             "type": "string"
+          },
+          "underline": {
+            "type": "boolean"
           },
           "vertical": {
             "type": "boolean"

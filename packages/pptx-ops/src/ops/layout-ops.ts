@@ -24,8 +24,12 @@ function read(ctx: OpContext, path: string): string {
   if (xml == null) throw new GuidedError(`part "${path}" is missing from the package.`)
   return xml
 }
-const write = (ctx: OpContext, path: string, xml: string) =>
+// a later `target.part` op of the batch parses the part again, from what this wrote: its
+// parse from validation would put the old XML back when the executor flushes it
+function write(ctx: OpContext, path: string, xml: string): void {
   ctx.opened.archive.entries.set(path, Buffer.from(xml, 'utf8'))
+  ctx.parts.delete(path)
+}
 
 // the executor writes a part edited through `target.part` back at the end of the batch,
 // over what these ops wrote to it

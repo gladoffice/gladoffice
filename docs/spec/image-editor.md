@@ -3063,13 +3063,18 @@ white), transparent?}`, the start card's Start drawing: a blank picture of one l
     ones, as the Layers panel's dialog does: `setAdjustment`), one step named after the
     adjustment; `asLayer` still adds a new adjustment layer above. An adjustment layer of
     another adjustment is rejected, naming the one it holds.
-  - `editText {layer?, text?, x?, y?, size?, color?, font?, bold?}` (group `paint`; needs
+  - `editText {layer?, text?, x?, y?, size?, color?, font?, bold?, italic?, underline?,
+vertical?, strokeWidth?, strokeColor?, shadow?}` (group `paint`; needs
     the browser's text drawing, as `text`): redraws an existing text layer from its source
     with the fields given (Text stays editable: `editText`, one step "Edit text"); `x`, `y`
     change its text origin. A layer that is not a text
     layer, a locked layer or an op that gives no edit field is rejected. Replacing the text
     uses one run in the current base style with the supplied changes. A style-only edit
     applies the supplied fields to each run and preserves its other style fields.
+    `italic` and `underline` are run styles, as `bold`; `vertical`, `strokeWidth`,
+    `strokeColor` and `shadow` are the Text options of the whole layer (as `text` takes them;
+    the other shadow settings keep their values), so a vertical text reopens vertical in the
+    text box. `text` takes `italic` and `underline` too.
   - `shapeLayer {shape, x?, y?, width?, height?, from?, to?, fill?, stroke?, strokeWidth?,
 radius?, sides?, points?, lineWidth?}` (group `paint`): a new **shape layer** above the
     active one, as a drag of the shape tools makes (Shape layers: `addShapeLayer`, named

@@ -942,7 +942,8 @@
       "defined": "apps/docs/src/web/save-as.ts:35",
       "tests": [
         "e2e/web/docs-save-as-formats.spec.ts › with the right content and keeps its tab",
-        "apps/docs/tests/docs-save-as.test.ts › Docs plain text keeps block text, separates table cells by tabs and leaves out deletions"
+        "apps/docs/tests/docs-save-as.test.ts › Docs plain text keeps block text, separates table cells by tabs and leaves out deletions",
+        "packages/docs-core/tests/plain-text.test.ts › plain text warns when only paragraph alignment or a heading style is lost"
       ],
       "status": "covered"
     },

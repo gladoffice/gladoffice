@@ -40,6 +40,7 @@ import { en as late } from '../late/locales/en'
 import type { LateKey } from '../late/strings.svelte'
 import { normal, rotateByAngle } from '../rotate/angle'
 import type { TextSpec } from '../text/commit'
+import { textBoxOf } from '../text/extra'
 import { cropPixels } from '../tools/select/crop-frame'
 import {
   boxQuad,
@@ -812,11 +813,12 @@ async function other(
         font: (raw.font as string | undefined) ?? 'sans-serif',
         size: (raw.size as number | undefined) ?? 48,
         bold: raw.bold === true,
+        italic: raw.italic === true,
+        underline: raw.underline === true,
         color: colorOf(env, color),
-        box: {
-          extra: fieldsOf(raw, 'text', 'x', 'y', 'size', 'color', 'font', 'bold'),
-          css: '',
-        },
+        box: textBoxOf(
+          fieldsOf(raw, 'text', 'x', 'y', 'size', 'color', 'font', 'bold', 'italic', 'underline'),
+        ),
       })
       return `text layer #${doc.active}`
     }

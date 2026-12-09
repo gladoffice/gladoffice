@@ -27,3 +27,14 @@ export const POINT = {
   maxItems: 2,
   description: '[x, y] in picture pixels',
 } satisfies Field
+
+/** the style and Text options both `text` and `editText` take */
+export const TEXT_LOOK: Record<string, Field> = {
+  bold: { type: 'boolean' },
+  italic: { type: 'boolean' },
+  underline: { type: 'boolean' },
+  vertical: { type: 'boolean' },
+  strokeWidth: num(0, 50, 'px'),
+  strokeColor: { type: 'color' },
+  shadow: { type: 'boolean' },
+}

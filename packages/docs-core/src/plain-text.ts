@@ -3,6 +3,23 @@
 // `convert x.docx --to txt` (docs/spec/conversions.md, CLI matrix).
 import type { JSONContent } from '@tiptap/core'
 
+// the paragraph attributes a reader sees; the others are bookkeeping for the save (block-attrs.ts)
+const SEEN = [
+  'align',
+  'lineSpacing',
+  'indentLeft',
+  'indentRight',
+  'indentFirstLine',
+  'spaceBefore',
+  'spaceAfter',
+  'shadingFill',
+  'pageBreakBefore',
+]
+
+const styled = (attrs: Record<string, unknown> = {}) =>
+  (attrs.styleId != null && attrs.styleId !== 'Normal') ||
+  SEEN.some((key) => attrs[key] != null && attrs[key] !== false)
+
 /**
  * The text of each block, table cells separated by tabs, without tracked deletions;
  * `formatted` says the document had something plain text cannot keep.
@@ -20,7 +37,10 @@ export function documentPlainText(document: JSONContent): { text: string; format
   }
   const inline = (node: JSONContent) => (node.content ?? []).map(text).join('')
   const lines = (document.content ?? []).flatMap((block): string[] => {
-    if (block.type === 'docParagraph') return [inline(block)]
+    if (block.type === 'docParagraph') {
+      if (styled(block.attrs)) formatted = true
+      return [inline(block)]
+    }
     formatted = true
     if (block.type === 'docTable')
       return (block.content ?? []).map((row) =>
