@@ -844,9 +844,9 @@ describe('browser platform', () => {
     try {
       const platform = createPlatform({ storage: new MemoryStorage() })
       expect(await platform.dialogs.confirm('Discard?')).toBe(true)
-      await platform.dialogs.alert('Information')
+      await platform.dialogs.alert('Information', 'Report')
       expect(confirm).toHaveBeenCalledWith('Discard?')
-      expect(alert).toHaveBeenCalledWith('Information')
+      expect(alert).toHaveBeenCalledWith('Information', 'Report')
     } finally {
       setDialogHost({})
       vi.unstubAllGlobals()

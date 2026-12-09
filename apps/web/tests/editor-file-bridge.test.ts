@@ -93,12 +93,17 @@ it("a frame's question is the shell's dialog: the answer comes back, a closed fr
   const send = vi.fn()
   const bridge = createEditorFileBridge({ kind: 'docs', send })
   const yes = bridge.ask('Link to the previous section?')
-  const note = bridge.ask('Report', true)
+  const note = bridge.ask('Report', true, 'Conversion report')
   expect(send.mock.calls[0][0]).toMatchObject({
     type: 'confirm',
     message: 'Link to the previous section?',
   })
-  expect(send.mock.calls[1][0]).toMatchObject({ type: 'confirm', message: 'Report', alone: true })
+  expect(send.mock.calls[1][0]).toMatchObject({
+    type: 'confirm',
+    message: 'Report',
+    alone: true,
+    title: 'Conversion report',
+  })
   bridge.receive({ type: 'confirmed', requestId: send.mock.calls[0][0].requestId, yes: true })
   expect(await yes).toBe(true)
   bridge.dispose()

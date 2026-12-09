@@ -182,10 +182,13 @@ function receive(tab: Tab, data: EditorToShell): void {
   } else if (data.type === 'export') {
     void exportForTab(tab, data.requestId, data.file)
   } else if (data.type === 'confirm') {
-    const { requestId, message, alone } = data
-    void askConfirm({ message, confirm: t('ok'), ...(alone ? { alone } : {}) }).then((yes) =>
-      tab.send({ type: 'confirmed', requestId, yes }),
-    )
+    const { requestId, message, alone, title } = data
+    void askConfirm({
+      message,
+      confirm: t('ok'),
+      ...(alone ? { alone } : {}),
+      ...(typeof title === 'string' ? { title } : {}),
+    }).then((yes) => tab.send({ type: 'confirmed', requestId, yes }))
   } else if (data.type === 'dropped-files') {
     void acceptDroppedFiles(data.files)
   } else if (data.type === 'new-document') {

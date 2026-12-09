@@ -149,7 +149,13 @@ setTimeout(() => {
 // an editor's question or message is the shell's own dialog, in every mode (shell.md, UI consistency)
 setDialogHost({
   confirm: (message) => askConfirm({ message, confirm: t('ok') }),
-  alert: async (message) => void (await askConfirm({ message, confirm: t('ok'), alone: true })),
+  alert: async (message, title) =>
+    void (await askConfirm({
+      message,
+      confirm: t('ok'),
+      alone: true,
+      ...(title ? { title } : {}),
+    })),
 })
 // the desktop app's endpoint: the bridge loads on the app's first mail
 if (platform.app === 'desktop')

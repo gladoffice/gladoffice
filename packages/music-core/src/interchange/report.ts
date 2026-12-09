@@ -30,6 +30,45 @@ export function lostMetadata(
     : []
 }
 
+/** Notes of one kind, part and text, with every measure they were reported in (in order). */
+export interface GroupedNote {
+  kind: InterchangeNote['kind']
+  part?: string
+  what: string
+  measures: number[]
+}
+
+/**
+ * The report as the Conversion report shows it: a note an exporter gives once per measure
+ * (MIDI drops chord symbols bar by bar) becomes one line, in the order first reported.
+ */
+export function groupReport(report: readonly InterchangeNote[]): GroupedNote[] {
+  const groups = new Map<string, GroupedNote>()
+  for (const { kind, part, measure, what } of report) {
+    const key = JSON.stringify([kind, part ?? null, what])
+    let group = groups.get(key)
+    if (!group)
+      groups.set(
+        key,
+        (group = { kind, ...(part === undefined ? {} : { part }), what, measures: [] }),
+      )
+    if (measure !== undefined) group.measures.push(measure)
+  }
+  return [...groups.values()]
+}
+
+/** Measures as runs: 1–4, 7, 9–10. */
+export function measureRanges(measures: readonly number[]): string {
+  const sorted = [...new Set(measures)].sort((a, b) => a - b)
+  const runs: string[] = []
+  for (let i = 0; i < sorted.length; i++) {
+    const from = sorted[i]!
+    while (sorted[i + 1] === sorted[i]! + 1) i++
+    runs.push(from === sorted[i] ? String(from) : `${from}–${sorted[i]}`)
+  }
+  return runs.join(', ')
+}
+
 /** The decision behind the harmless-deviation rule (docs/spec/music.md, Classical imports). */
 export const HARMLESS_RULE = 'owner-delegated rule, 2026-10-24'
 

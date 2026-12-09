@@ -42,7 +42,7 @@ export interface PlatformOptions {
   inputFiles?: (options: OpenOptions) => Promise<File[]>
   download?: (file: OfficeFile) => Promise<void>
   confirm?: (message: string) => boolean | Promise<boolean>
-  alert?: (message: string) => void | Promise<void>
+  alert?: (message: string, title?: string) => void | Promise<void>
   now?: () => number
   createId?: () => string
   /** The desktop app's keychain (`Platform.keychain`). */
@@ -696,11 +696,11 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
           if (!confirm) throw new UnsupportedCapabilityError('Confirmation dialog')
           return confirm(message)
         }),
-      alert: (message) =>
+      alert: (message, title) =>
         visible('Show alert', async () => {
           const show = options.alert ?? dialogHost.alert
           if (!show) throw new UnsupportedCapabilityError('Alert dialog')
-          await show(message)
+          await show(message, title)
         }),
     },
     ...(options.keychain ? { keychain: options.keychain } : {}),

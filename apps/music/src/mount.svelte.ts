@@ -5,7 +5,9 @@ import {
   MUSIC_EXTENSION,
   MUSIC_MIME,
   encodeWav,
+  groupReport,
   isMusicPackage,
+  measureRanges,
   type InterchangeNote,
   type MixNote,
   MusicFileError,
@@ -177,21 +179,25 @@ export async function mountEditor(
   async function showReport(report: InterchangeNote[], mix: MixNote[] = []): Promise<void> {
     if (!report.length && !mix.length) return
     const current = props.strings
-    const lines = report.slice(0, 50).map((note) =>
+    // a note repeated bar by bar is one line with its measures (music/interchange.md)
+    const groups = groupReport(report)
+    const lines = groups.slice(0, 50).map((note) =>
       translate(current, 'reportLine', {
         kind: translate(current, note.kind === 'dropped' ? 'reportDropped' : 'reportApproximated'),
         location: [
           note.part,
-          note.measure === undefined
-            ? undefined
-            : translate(current, 'reportMeasure', { n: note.measure }),
+          note.measures.length === 1
+            ? translate(current, 'reportMeasure', { n: note.measures[0]! })
+            : note.measures.length
+              ? translate(current, 'reportMeasures', { list: measureRanges(note.measures) })
+              : undefined,
         ]
           .filter(Boolean)
           .join(', '),
         what: note.what,
       }),
     )
-    if (report.length > 50) lines.push(translate(current, 'reportMore', { n: report.length - 50 }))
+    if (groups.length > 50) lines.push(translate(current, 'reportMore', { n: groups.length - 50 }))
     // the default mix an import set: information, after the deviations
     if (mix.length) {
       if (lines.length) lines.push('')
@@ -206,9 +212,7 @@ export async function mountEditor(
           }),
         )
     }
-    await context.platform.dialogs.alert(
-      `${translate(current, 'interchangeReport')}\n\n${lines.join('\n')}`,
-    )
+    await context.platform.dialogs.alert(lines.join('\n'), translate(current, 'interchangeReport'))
   }
 
   // an audio export of a score that makes no sound says so (Transport), unless the
