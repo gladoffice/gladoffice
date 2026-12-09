@@ -35,7 +35,7 @@ export const PDF_PAGES_INSERT_FILE_TOOL = opTool(
 
 export const PDF_PAGES_REPLACE_TOOL = opTool(
   'pdf_pages_replace',
-  'Replace pages of this PDF with pages of a PDF the user attached to this Send, like Replace pages. pages lists the one-based pages to replace; the new pages go where the lowest of them was. sourcePages picks one-based pages of the attached PDF, in the given order; all pages when omitted.',
+  'Replace pages with an attached PDF. Like Replace pages, it takes pages of a PDF the user attached to this Send. pages lists the one-based pages to replace; the new pages go where the lowest of them was. sourcePages picks one-based pages of the attached PDF, in the given order; all pages when omitted.',
   {
     attachment: schema.attachment,
     pages: schema.pages(1000),
