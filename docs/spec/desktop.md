@@ -811,7 +811,7 @@ Measured on Linux, 2026-11-10 (`next` at `ebb9f55367` plus this work):
 The AppImage's own GStreamer plugins (Linux media; trial builds on Ubuntu 26.04,
 2026-12-09) add 12,865,536 B (about 12.3 MiB): 371,014,136 B without them, 383,879,672 B with
 the 109 core, base and good plugins (13 MB in `usr/lib/gstreamer-1.0`) and the libraries they
-link.
+link; their copyright files and licence texts add 36,864 B more (383,916,536 B).
 
 Git folders' `gix` (2026-12-01, [git-folder.md](git-folder.md)) adds about 1.6 MB to the app
 binary: a release build of the same profile (`opt-level = "s"`, LTO, stripped) with the git
