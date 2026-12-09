@@ -51,7 +51,8 @@ it('convert --region shows dates and numbers as that region does', async () => {
     return readFileSync(out, 'utf8').slice(1).trim()
   }
   expect(await csv()).toBe('3/9/2016,"1,234.50","Wednesday, March 9, 2016"')
-  expect(await csv('--region', 'DE')).toBe('9.3.2016,"1.234,50","Mittwoch, 9. März 2016"')
+  // a decimal-comma region writes semicolons, as Excel does there (owner, 2026-12-09)
+  expect(await csv('--region', 'DE')).toBe('9.3.2016;1.234,50;"Mittwoch, 9. März 2016"')
   // the next run without the flag is en-US again (one MCP server runs many)
   expect(await csv()).toBe('3/9/2016,"1,234.50","Wednesday, March 9, 2016"')
   const bad = await run(['convert', book, '--to', 'csv', '--force', '--region', 'Germany'])
@@ -65,7 +66,7 @@ it('convert --region writes an uncached formula by its format', async () => {
   const out = join(dir, 'out.csv')
   const r = await run(['convert', source, '--to', 'csv', '--out', out, '--force', '--region', 'DE'])
   expect(r.code, r.stderr).toBe(0)
-  expect(readFileSync(out, 'utf8').slice(1).trim()).toBe('"1234,5","308,625"')
+  expect(readFileSync(out, 'utf8').slice(1).trim()).toBe('1234,5;308,625')
 })
 
 it('concurrent conversions keep their own regions', async () => {
@@ -83,9 +84,9 @@ it('concurrent conversions keep their own regions', async () => {
     csv('us.csv'),
     csv('fr.csv', '--region', 'FR'),
   ])
-  expect(de).toBe('9.3.2016,"1.234,50","Mittwoch, 9. März 2016"')
+  expect(de).toBe('9.3.2016;1.234,50;"Mittwoch, 9. März 2016"')
   expect(us).toBe('3/9/2016,"1,234.50","Wednesday, March 9, 2016"')
-  expect(fr).toMatch(/^09\/03\/2016,"1\s234,50",mercredi 9 mars 2016$/)
+  expect(fr).toMatch(/^09\/03\/2016;1\s234,50;mercredi 9 mars 2016$/)
 })
 
 it('convert --region reads a CSV as that region writes it', async () => {
@@ -106,7 +107,7 @@ it('convert --region reads a CSV as that region writes it', async () => {
   }
   // the date keeps its short date; the IP address and the long ID stay text
   expect(await back('--region', 'DE')).toBe(
-    '9.3.2016,"1234,5","1,5",192.168.1.1,123456789012345678,007',
+    '9.3.2016;1234,5;1,5;192.168.1.1;123456789012345678;007',
   )
   // en-US reads them as text, as before
   expect(await back()).toBe('09.03.2016,"1.234,50","1,5",192.168.1.1,123456789012345678,007')
@@ -127,13 +128,14 @@ it('convert --delimiter pins the CSV delimiter', async () => {
     return readFileSync(out, 'utf8').slice(1).trim()
   }
   // ambiguous: Germany reads one column of decimals, en-US two columns
-  expect(await back('--region', 'DE')).toBe('"1,5"\r\n"2,25"')
+  // (written back with Germany's semicolon: one column of decimals, two columns of integers)
+  expect(await back('--region', 'DE')).toBe('1,5\r\n2,25')
   expect(await back()).toBe('1,5\r\n2,25')
-  expect(await back('--region', 'DE', '--delimiter', 'comma')).toBe('1,5\r\n2,25')
+  expect(await back('--region', 'DE', '--delimiter', 'comma')).toBe('1;5\r\n2;25')
   expect(await back('--delimiter', 'semicolon')).toBe('"1,5"\r\n"2,25"')
   // Germany splits integers at the comma
   writeFileSync(source, '1,2,3\r\n')
-  expect(await back('--region', 'DE')).toBe('1,2,3')
+  expect(await back('--region', 'DE')).toBe('1;2;3')
   const bad = await run(['convert', source, '--to', 'xlsx', '--force', '--delimiter', 'pipe'])
   expect(bad.code).not.toBe(0)
   // sheet read takes the same choice

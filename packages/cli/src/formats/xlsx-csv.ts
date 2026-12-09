@@ -2,7 +2,7 @@
 // Modified by GladOffice.
 // A sheet as CSV, TSV or JSON, with charts and display text (xlsx.ts).
 import { displayText } from '@gladoffice/sheets-core/display-text'
-import { csvField } from '@gladoffice/sheets-core/csv-field'
+import { csvField, regionCsvDelimiter } from '@gladoffice/sheets-core/csv-field'
 import { sheetRecordsJson } from '@gladoffice/sheets-core/json-table'
 import type { ChartSeriesVisualState } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import { CliError, EXIT, type Warning } from '../result'
@@ -95,7 +95,7 @@ export async function sheetToCsv(
   opts: { sheet?: string; format?: SheetTextFormat },
 ): Promise<SheetCsv> {
   const format = opts.format ?? 'csv'
-  const delimiter = format === 'tsv' ? '\t' : ','
+  const delimiter = format === 'tsv' ? '\t' : regionCsvDelimiter()
   const shown: string[][] = []
   const values: unknown[][] = []
   return withOpenWorkbook(path, async (client, wb) => {

@@ -6,7 +6,7 @@
 /// and writes UTF-8 with a BOM so Excel reopens it correctly.
 
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
-import { csvField } from '@gladoffice/sheets-core/csv-field'
+import { csvField, regionCsvDelimiter } from '@gladoffice/sheets-core/csv-field'
 import { MAX_CSV_EXPORT_CHARS } from '../shared/ipc-channels'
 import type { WorkbookExportCsvRequest } from '../shared/desktop-api'
 import { formulaViewSheets } from './formula-view'
@@ -46,9 +46,8 @@ interface CsvWorksheet {
   }
 }
 
-/** The delimited formats Export writes: CSV (commas) and TSV (tabs). */
+/** The delimited formats Export writes: CSV (the Region's delimiter) and TSV (tabs). */
 export type DelimitedFormat = 'csv' | 'tsv'
-const DELIMITERS: Record<DelimitedFormat, string> = { csv: ',', tsv: '\t' }
 
 export function csvFromDisplayRows(rows: readonly (readonly string[])[], delimiter = ','): string {
   return rows
@@ -74,7 +73,7 @@ export function withoutFormulaView<T>(sheets: Set<string>, sheetId: string, read
 export function serializeActiveSheetCsv(
   sheet: CsvWorksheet,
   state: LazyWorkbookState | null,
-  delimiter = ',',
+  delimiter: string = regionCsvDelimiter(),
 ): string | 'too-large' {
   const rowCount = Math.max(sheet.getLastRow(), 0) + 1
   const columnCount = Math.max(sheet.getLastColumn(), 0) + 1
@@ -152,7 +151,11 @@ export function activeSheetCsvRequest(
   const { sheet, sheetCount } = active
   const state = ctx.lazyWorkbookRef.current
   if (state && !state.flags.preloadComplete) return t(MESSAGES[format].needsFullLoad)
-  const content = serializeActiveSheetCsv(sheet, state, DELIMITERS[format])
+  const content = serializeActiveSheetCsv(
+    sheet,
+    state,
+    format === 'tsv' ? '\t' : regionCsvDelimiter(),
+  )
   if (content === 'too-large') return t(MESSAGES[format].tooLarge)
   const baseName = (state?.file.name ?? 'Book1').replace(/\.[^.]+$/, '')
   return {

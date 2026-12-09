@@ -1,7 +1,33 @@
 import { CellValueType } from '@univerjs/core'
 import { describe, expect, it } from 'vitest'
 
-import { clipboardField, plainTextFromCells } from '../src/renderer/clipboard-tsv'
+import { useRegionFormats } from '@gladoffice/sheets-core/region-formats'
+import { clipboardField, plainTextFromCells, shownCell } from '../src/renderer/clipboard-tsv'
+
+it('a copied General number is the text the grid shows in the Region', () => {
+  // spreadsheet.md, Region formats: copied text is the displayed text (owner, 2026-12-09)
+  useRegionFormats('DE')
+  try {
+    // Univer's interceptor leaves General alone: its displayV is the raw value
+    expect(clipboardField(shownCell({ v: 1.5, t: CellValueType.NUMBER, displayV: '1.5' }))).toBe(
+      '1,5',
+    )
+    expect(clipboardField(shownCell({ v: 1.5, t: CellValueType.NUMBER }, 'General'))).toBe('1,5')
+    // a formatted cell keeps the interceptor's text
+    expect(
+      clipboardField(
+        shownCell({ v: 1234.5, t: CellValueType.NUMBER, displayV: '1.234,50' }, '#,##0.00'),
+      ),
+    ).toBe('1.234,50')
+    expect(clipboardField(shownCell({ v: 'text', displayV: 'text' }))).toBe('text')
+    expect(clipboardField(shownCell({ v: 1, t: CellValueType.BOOLEAN }))).toBe('TRUE')
+  } finally {
+    useRegionFormats(undefined)
+  }
+  expect(clipboardField(shownCell({ v: 1.5, t: CellValueType.NUMBER, displayV: '1.5' }))).toBe(
+    '1.5',
+  )
+})
 
 describe('clipboard TSV serialization', () => {
   it('booleans copy as TRUE/FALSE, not 1/0', () => {

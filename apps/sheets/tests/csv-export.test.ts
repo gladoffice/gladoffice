@@ -4,7 +4,8 @@ import { describe, expect, it, vi } from 'vitest'
 import { handleRibbonCommand } from '../src/renderer/ribbon-actions'
 
 import { csvDelimiter, parseCsv } from '@gladoffice/xlsx-gateway/gateway/csv-import'
-import { csvField } from '@gladoffice/sheets-core/csv-field'
+import { csvField, regionCsvDelimiter } from '@gladoffice/sheets-core/csv-field'
+import { useRegionFormats } from '@gladoffice/sheets-core/region-formats'
 import {
   activeSheetCsvRequest,
   handleExportCsv,
@@ -46,6 +47,58 @@ describe('csvField', () => {
     const text = csvFromDisplayRows(rows)
     expect(text).toBe('"ACME;Ltd",3\r\n"BETA;Ltd",4\r\n')
     expect(parseCsv(text, csvDelimiter(text).delimiter)).toEqual(rows)
+  })
+})
+
+describe('a decimal-comma region', () => {
+  // spreadsheet.md, Region formats: Save as CSV in a comma-decimal region separates fields
+  // with a semicolon, as Excel does there (owner decision, 2026-12-09)
+  it('Save as CSV writes semicolons where the decimal is a comma, and the file reopens', () => {
+    useRegionFormats('DE')
+    try {
+      expect(regionCsvDelimiter()).toBe(';')
+      const rows = [
+        ['ACME, Ltd', '1,5'],
+        ['a;b', '1.234,50'],
+      ]
+      const text = csvFromDisplayRows(rows, regionCsvDelimiter())
+      // a decimal comma stays bare, a text comma and a semicolon are quoted
+      expect(text).toBe('"ACME, Ltd";1,5\r\n"a;b";1.234,50\r\n')
+      expect(parseCsv(text, csvDelimiter(text, true).delimiter)).toEqual(rows)
+      // one column: no semicolon on any line, so a text comma must not split it
+      const column = csvFromDisplayRows([['Smith, J.'], ['2,5']], ';')
+      expect(column).toBe('"Smith, J."\r\n2,5\r\n')
+      expect(parseCsv(column, csvDelimiter(column, true).delimiter)).toEqual([
+        ['Smith, J.'],
+        ['2,5'],
+      ])
+    } finally {
+      useRegionFormats(undefined)
+    }
+    expect(regionCsvDelimiter()).toBe(',')
+  })
+
+  it("Save as CSV and the agent's CSV take the Region's delimiter; TSV keeps the tab", () => {
+    const sheet = fakeCsvSheet([['x', '1,5']])
+    const ctx = {
+      univerRef: {
+        current: {
+          univerAPI: {
+            getActiveWorkbook: () => ({ getActiveSheet: () => sheet, getSheets: () => [sheet] }),
+          },
+        },
+      },
+      lazyWorkbookRef: { current: null },
+    }
+    useRegionFormats('DE')
+    try {
+      expect(activeSheetCsvRequest(ctx as never, 'csv')).toMatchObject({ content: 'x;1,5\r\n' })
+      expect(serializeActiveSheetCsv(sheet as never, null)).toBe('x;1,5\r\n')
+      expect(activeSheetCsvRequest(ctx as never, 'tsv')).toMatchObject({ content: 'x\t1,5\r\n' })
+    } finally {
+      useRegionFormats(undefined)
+    }
+    expect(activeSheetCsvRequest(ctx as never, 'csv')).toMatchObject({ content: 'x,"1,5"\r\n' })
   })
 })
 
