@@ -230,7 +230,11 @@ export function editorPreload(
           : typeof entry.source === 'string'
             ? entry.source
             : new TextDecoder().decode(entry.source)
-      for (const wasm of wasmAssets) if (code.includes(`${wasm.split('/').pop()}"`)) keep(wasm)
+      const named = wasmAssets.filter((wasm) => code.includes(wasm.split('/').pop()!))
+      // a part that loads WebAssembly under a name we did not find would fail offline silently
+      if (/\.wasm\b/.test(code) && !named.length)
+        throw new Error(`editor-preload: ${file} loads WebAssembly the offline list cannot find`)
+      for (const wasm of named) keep(wasm)
     }
     for (const worker of files.filter((file) => workerScripts.includes(file)))
       for (const lazy of workerImportGraph[`worker:${worker}`] ?? []) if (matches(lazy)) keep(lazy)
