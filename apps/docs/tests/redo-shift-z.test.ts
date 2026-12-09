@@ -61,6 +61,9 @@ it('Ctrl+Shift+Z in the header strip redoes, and does nothing with nothing to re
     onCommit: () => {},
     onExit: () => host.remove(),
   })
-  check(handle.editor as Editor)
-  handle.exit()
+  try {
+    check(handle.editor as Editor)
+  } finally {
+    handle.exit()
+  }
 })
