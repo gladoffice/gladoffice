@@ -49,6 +49,8 @@ no receipt and no reservation.
 | `pdf_bookmarks_list`                                       | copy            | read                                              |
 | `pdf_links_list`, `pdf_attachments_list`                   | copy            | read                                              |
 | `pdf_security_read`                                        | none            | read                                              |
+| `pdf_attachment_add`, `pdf_attachment_remove`              | modify          | source edit (Attachments panel; attached file)    |
+| `pdf_attachment_save`, `pdf_images_extract`                | copy            | save dialog (Attachments › Save, Extract images)  |
 | `pdf_bookmarks_set`, `pdf_metadata_remove`, `pdf_compress` | modify          | source edit (panel and Protect/Compress commands) |
 | `pdf_ocr`                                                  | modify          | source edit (Convert › OCR)                       |
 | `pdf_objects_list`                                         | copy            | read                                              |
@@ -449,6 +451,20 @@ command (`annotationActions`, `decorationActions`, `bookmarkActions`, `pageActio
 | `document`   | `pdf_metadata_set`, `pdf_metadata_remove`, `pdf_bookmarks_set`, `pdf_compress`                                                                                                                 | the document's Info, the in-app tool's fields (Info, below); ModDate stays as it was. Remove clears the Info but Producer, as Remove metadata does (`clearMetadata`). Bookmarks: the in-app op (`file-ops.ts`). Compress: the dialog's presets (`compressDocument`); a resampled image is re-encoded as JPEG in the local Chrome, Chromium or Edge, as `pdf → jpg` encodes; a result that is not smaller and removes nothing is dropped with the warning `not_smaller` |
 | `redaction`  | `pdf_redact_text`, `pdf_redact_area`, `pdf_redactions_apply`                                                                                                                                   | the in-app tools' fields; see Redaction below                                                                                                                                                                                                                                                                                                                                                                                                                          |
 
+- **Attachments and images** (CLI parity, 2026-12-09). `pdf_attachment_add {file, name?,
+description?}` attaches any file (`file` is a path, where the app takes a Send attachment
+  of a common kind, `ATTACHABLE`); `pdf_attachment_remove {name}` and `pdf_attachment_save
+{name}` name the file as `pdf read --with attachments` lists it (a name the PDF already has
+  is refused on add, and a name two files share is refused). Save writes
+  `<name>-<its name>.<its extension>` and `pdf_images_extract {pages?, skipSmall?, dedupe?,
+format?}` writes `<name>-page<P>-image<N>.jpg|png` (the engine's `extractImages`, as
+  Extract images; at most 500 per op) beside the output, as extract does; a name from the
+  PDF keeps only letters, digits, `_` and `-`, and an extension that is not 1 to 8 letters or
+  digits becomes `bin`. In the app, save and extract open the save dialog, as the panel and
+  the command do (`app/ai/attachment-tools.ts`, shared). Acceptance
+  (`apps/pdf/tests/engine/attachments-images.test.ts`): `pdf_attachment_add save and remove
+round-trip a file`, `pdf_attachment_save keeps a hostile name inside the output folder`,
+  `pdf_images_extract writes the page images`.
 - `pdf_pages_add_numbers` and `pdf_pages_add_watermark`, the command line's names before the
   in-app ones, are aliases of `pdf_page_numbers_add` and `pdf_watermark_add`, with
   `fontSizePt` for `size` and `marginPt` for `margin` (agent-editors.md, Op aliases).

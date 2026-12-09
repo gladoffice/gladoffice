@@ -19879,6 +19879,39 @@
         },
         "group": "markup"
       },
+      "pdf_attachment_add": {
+        "fields": {
+          "description": {
+            "type": "string"
+          },
+          "file": {
+            "required": true,
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "group": "document"
+      },
+      "pdf_attachment_remove": {
+        "fields": {
+          "name": {
+            "required": true,
+            "type": "string"
+          }
+        },
+        "group": "document"
+      },
+      "pdf_attachment_save": {
+        "fields": {
+          "name": {
+            "required": true,
+            "type": "string"
+          }
+        },
+        "group": "document"
+      },
       "pdf_background_add": {
         "fields": {
           "color": {
@@ -20109,6 +20142,33 @@
           }
         },
         "group": "decoration"
+      },
+      "pdf_images_extract": {
+        "fields": {
+          "dedupe": {
+            "type": "boolean"
+          },
+          "format": {
+            "enum": [
+              "original",
+              "png"
+            ],
+            "type": "string"
+          },
+          "pages": {
+            "items": {
+              "minimum": 1,
+              "type": "integer"
+            },
+            "maxItems": 1000,
+            "minItems": 1,
+            "type": "array"
+          },
+          "skipSmall": {
+            "type": "boolean"
+          }
+        },
+        "group": "document"
       },
       "pdf_link_add": {
         "fields": {
@@ -24774,6 +24834,14 @@
         },
         "group": "insert"
       },
+      "addLayout": {
+        "fields": {
+          "copy": {},
+          "name": {},
+          "target": {}
+        },
+        "group": "slide"
+      },
       "addMedia": {
         "fields": {
           "bytes": {},
@@ -24980,12 +25048,27 @@
         },
         "group": "slide"
       },
+      "removeLayout": {
+        "fields": {
+          "layout": {},
+          "target": {}
+        },
+        "group": "slide"
+      },
       "removeSection": {
         "fields": {
           "id": {},
           "target": {}
         },
         "group": "deck"
+      },
+      "renameLayout": {
+        "fields": {
+          "layout": {},
+          "name": {},
+          "target": {}
+        },
+        "group": "slide"
       },
       "renameSection": {
         "fields": {

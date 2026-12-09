@@ -3199,6 +3199,44 @@
       "status": "covered"
     },
     {
+      "id": "ai.pdf_attachment_add",
+      "surface": "ai-op",
+      "defined": "apps/pdf/src/app/ai/",
+      "tests": [
+        "apps/pdf/tests/app/pdf-agent-file.test.ts › PDF agent attaches a Send attachment and removes an attached file"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.pdf_attachment_remove",
+      "surface": "ai-op",
+      "defined": "apps/pdf/src/app/ai/",
+      "tests": [
+        "apps/pdf/tests/app/pdf-agent-file.test.ts › PDF agent attaches a Send attachment and removes an attached file"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.pdf_attachment_save",
+      "surface": "ai-op",
+      "defined": "apps/pdf/src/app/ai/",
+      "tests": [
+        "apps/pdf/tests/engine/attachments-images.test.ts › pdf_attachment_save keeps a hostile name inside the output folder"
+      ],
+      "status": "partial",
+      "note": "the shared tool and the engine call are tested headless; in the app the op opens the save dialog through the panel's and the command's own code (exportAttachment, convertActions.extractImages)"
+    },
+    {
+      "id": "ai.pdf_images_extract",
+      "surface": "ai-op",
+      "defined": "apps/pdf/src/app/ai/",
+      "tests": [
+        "apps/pdf/tests/engine/attachments-images.test.ts › pdf_images_extract writes the page images"
+      ],
+      "status": "partial",
+      "note": "the shared tool and the engine call are tested headless; in the app the op opens the save dialog through the panel's and the command's own code (exportAttachment, convertActions.extractImages)"
+    },
+    {
       "id": "ai.pdf_security_read",
       "surface": "ai-op",
       "defined": "apps/pdf/src/app/ai/",
@@ -4905,6 +4943,43 @@
       "defined": "apps/pdf/src/headless/catalog.ts",
       "tests": [
         "packages/cli/tests/pdf-apply.test.ts › pdf apply --dry-run validates the whole batch and writes nothing"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "headless.pdf_attachment_add",
+      "surface": "cli-op",
+      "defined": "apps/pdf/src/headless/catalog.ts",
+      "tests": [
+        "apps/pdf/tests/engine/attachments-images.test.ts › pdf_attachment_add save and remove round-trip a file"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "headless.pdf_attachment_remove",
+      "surface": "cli-op",
+      "defined": "apps/pdf/src/headless/catalog.ts",
+      "tests": [
+        "apps/pdf/tests/engine/attachments-images.test.ts › pdf_attachment_add save and remove round-trip a file"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "headless.pdf_attachment_save",
+      "surface": "cli-op",
+      "defined": "apps/pdf/src/headless/catalog.ts",
+      "tests": [
+        "apps/pdf/tests/engine/attachments-images.test.ts › pdf_attachment_add save and remove round-trip a file",
+        "apps/pdf/tests/engine/attachments-images.test.ts › pdf_attachment_save keeps a hostile name inside the output folder"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "headless.pdf_images_extract",
+      "surface": "cli-op",
+      "defined": "apps/pdf/src/headless/catalog.ts",
+      "tests": [
+        "apps/pdf/tests/engine/attachments-images.test.ts › pdf_images_extract writes the page images"
       ],
       "status": "covered"
     },

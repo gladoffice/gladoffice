@@ -6,7 +6,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { pdfAgentToolNames } from '../../src/app/ai/agent-surface';
+import { pdfAgentToolDefs, pdfAgentToolNames } from '../../src/app/ai/agent-surface';
 import { pdfHeadlessOps } from '../../src/headless/catalog';
 
 const parity = JSON.parse(
@@ -31,6 +31,24 @@ describe('PDF headless parity', () => {
       .filter((key) => key.startsWith('pdf:'))
       .map((key) => key.slice(4));
     expect(keys.filter((name) => !names.includes(name))).toEqual([]);
+  });
+
+  it('a headless PDF op takes every field its assistant tool takes', () => {
+    const fields = (schema: unknown) =>
+      Object.keys((schema as { properties?: object }).properties ?? {});
+    const headless = new Map(pdfHeadlessOps().map((op) => [op.tool.name, op.tool.inputSchema]));
+    const narrowed = pdfAgentToolDefs()
+      .filter((tool) => headless.has(tool.name))
+      .flatMap((tool) => {
+        // a Send attachment is a file path headless
+        const own = new Set(
+          fields(headless.get(tool.name)).map((f) => (f === 'file' ? 'attachment' : f)),
+        );
+        return fields(tool.inputSchema)
+          .filter((field) => !own.has(field))
+          .map((field) => `${tool.name}.${field}`);
+      });
+    expect(narrowed).toEqual([]);
   });
 
   it('every headless PDF op is a PDF assistant tool or a listed app gap', () => {

@@ -8,7 +8,7 @@ import { documentStore } from '@/app/stores/documentStore';
 import { historyStore } from '@/app/stores/historyStore';
 import { readBookmarks } from '@/engine/pdfium/bookmarks';
 import { readMetadata } from '@/engine/pdfium/metadata';
-import { addAttachment } from '@/engine/pdfium/attachments';
+import { addAttachment, listAttachments } from '@/engine/pdfium/attachments';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { addLink } from '@/engine/pdfium/links';
 import { readPdfSections } from '@/headless/read-sections';
@@ -98,6 +98,37 @@ it('PDF agent reads links, attachments and security as pdf read does', async () 
     attachments: output(files).items,
     security: output(security),
   });
+});
+
+it('PDF agent attaches a Send attachment and removes an attached file', async () => {
+  const csv = new TextEncoder().encode('a,b\n');
+  agent = await openAgent(await textPdf(), {
+    readAttachment: async ({ accept }) =>
+      accept.includes('csv')
+        ? { ok: true, value: { name: 'data.csv', bytes: csv } }
+        : { ok: false, code: 'unsupported', message: 'no' },
+  });
+  const [added, twice] = await send(
+    agent,
+    'attach',
+    [
+      call('pdf_attachment_add', { attachment: 0, description: 'Figures' }),
+      call('pdf_attachment_add', { attachment: 0 }),
+    ],
+    { attachmentIds: ['a1'] },
+  );
+  expect(added).toMatchObject({ ok: true });
+  expect(twice).toMatchObject({ ok: false, code: 'invalid' });
+  expect(await saved((doc) => listAttachments(doc))).toMatchObject([
+    { name: 'data.csv', description: 'Figures', size: 4 },
+  ]);
+  const [removed, missing] = await send(agent, 'detach', [
+    call('pdf_attachment_remove', { name: 'data.csv' }),
+    call('pdf_attachment_remove', { name: 'data.csv' }),
+  ]);
+  expect(removed).toMatchObject({ ok: true });
+  expect(missing).toMatchObject({ ok: false, code: 'invalid' });
+  expect(await saved((doc) => listAttachments(doc))).toEqual([]);
 });
 
 it('PDF agent removes metadata and compresses through the Protect and Compress commands', async () => {

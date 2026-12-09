@@ -223,6 +223,7 @@ async function apply(
       if (extension(abs) !== 'pdf') throw new Error('not a .pdf file')
       return readInput(abs)
     },
+    readAttachment: (other: string) => readInput(resolveInput(other, ctx)),
     readPicture: pictures.read,
     encodeJpeg: pictures.encodeJpeg,
   }
@@ -268,13 +269,14 @@ async function apply(
   const dry = flagBool(args, 'dry-run')
   const target = out === undefined ? path : absolutePath(out, ctx)
   const stem = basename(target).replace(/\.pdf$/i, '')
-  // a suffix given twice in one batch (two N-ups) numbers its later files: -nup, -nup-2
+  // a name given twice in one batch (two N-ups) numbers its later files: -nup, -nup-2
   const seen = new Map<string, number>()
   const parts = result.outputs.map((o) => {
-    const n = (seen.get(o.suffix) ?? 0) + 1
-    seen.set(o.suffix, n)
+    const key = `${o.suffix}.${o.ext ?? 'pdf'}`
+    const n = (seen.get(key) ?? 0) + 1
+    seen.set(key, n)
     const suffix = n === 1 ? o.suffix : `${o.suffix}-${n}`
-    return { ...o, suffix, path: join(dirname(target), `${stem}${suffix}.pdf`) }
+    return { ...o, suffix, path: join(dirname(target), `${stem}${suffix}.${o.ext ?? 'pdf'}`) }
   })
   const detail: Record<string, unknown> = {
     ops: ops.length,

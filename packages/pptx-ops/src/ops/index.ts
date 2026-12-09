@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import './core-ops'
 import './text-ops'
 import './element-ops'
@@ -7,6 +9,7 @@ import './slide-ops'
 import './arrange-ops'
 import './animation-ops'
 import './equation-ops'
+import './layout-ops'
 export { listSlideAnimations, type AnimationEntry } from './animation-ops'
 export { equationRun } from './equation-ops'
 export { runTxn, type TxnRequest, type TxnResult, type OpFailure } from './executor'

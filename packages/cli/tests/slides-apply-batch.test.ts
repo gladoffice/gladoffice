@@ -81,7 +81,9 @@ describe('slides apply batches', () => {
       expect(r.code).toBe(1)
       const [chart, transition, misspelt] = r.json.detail.failures
       expect(chart.index).toBe(0)
-      expect(chart.message).toContain('"gridlines" (set it after adding with setChart patch.gridlines)')
+      expect(chart.message).toContain(
+        '"gridlines" (set it after adding with setChart patch.gridlines)',
+      )
       expect(chart.message).toContain(
         '"catAxisTitle" (set it after adding with setChart patch.catAxisTitle)',
       )
@@ -164,4 +166,24 @@ describe('slides apply batches', () => {
     }
     expect([...new Set(missing)]).toEqual([])
   })
+
+  it(
+    'slides read lists layout part paths that target.part takes',
+    async () => {
+      const { file } = businessDeck()
+      const before = await readDeck(file, ['--layouts'])
+      const master = before.masters[0]
+      const shape = master.elements.find((e: { type: string }) => e.type === 'shape')
+      expect(before.layouts[0].path).toMatch(/^ppt\/slideLayouts\/slideLayout\d+\.xml$/)
+      await applyOk(file, [
+        { op: 'addLayout', copy: before.layouts[0].path, name: 'Quote' },
+        { op: 'setFill', target: { part: master.path, el: shape.id }, fill: '#1A73E8' },
+      ])
+      await applyOk(file, [{ op: 'renameLayout', layout: 'Quote', name: 'Agenda' }])
+      const after = await readDeck(file, ['--layouts'])
+      expect(after.layouts.map((l: { name: string }) => l.name)).toContain('Agenda')
+      expect(after.layouts).toHaveLength(before.layouts.length + 1)
+    },
+    T,
+  )
 })

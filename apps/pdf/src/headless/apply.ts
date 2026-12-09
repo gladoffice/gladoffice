@@ -45,11 +45,26 @@ import { FIRST_PAGE_OPS, runEditOp, runPageTool } from './edit-ops';
 import { REDACTION_EXECUTORS } from './redact';
 import { openPdfForExport } from './convert';
 import { Rejected, plural } from './rejected';
+import { readAttachment } from '../engine/pdfium/attachments';
+import { extractImages } from '../engine/convert/extractImages';
+import { attachFile, attachmentIndex, removeAttachment } from '../app/ai/attachment-tools';
+
+/** A suffix and extension for a file named in the PDF: the name is untrusted, never a path. */
+function safeName(name: string): { stem: string; ext: string } {
+  const dot = name.lastIndexOf('.');
+  const ext = dot > 0 ? name.slice(dot + 1).toLowerCase() : '';
+  return {
+    stem: (dot > 0 ? name.slice(0, dot) : name).replace(/[^\p{L}\p{N}_-]+/gu, '_').slice(0, 80),
+    ext: /^[a-z0-9]{1,8}$/.test(ext) ? ext : 'bin',
+  };
+}
 
 export interface PdfApplyEnv {
   password?: string;
   /** The bytes of a PDF an op names by path (`pdf_pages_insert_file`). */
   readFile(path: string): Uint8Array | Promise<Uint8Array>;
+  /** The bytes of any file an op names by path (`pdf_attachment_add`). */
+  readAttachment?(path: string): Uint8Array | Promise<Uint8Array>;
   /** The pixels of a picture an op names by path (`pdf_signature_place`, `pdf_background_add`). */
   readPicture?(path: string): Promise<ImageSource>;
   /** The PDF's file name, for the `{file}` macro of headers and footers. */
@@ -58,10 +73,12 @@ export interface PdfApplyEnv {
   encodeJpeg?: JpegEncoder;
 }
 
-/** A PDF an op made beside the edited one: `<name><suffix>.pdf`. */
+/** A file an op made beside the edited one: `<name><suffix>.<ext>`. */
 export interface PdfOutputFile {
   op: number;
   suffix: string;
+  /** default `pdf` */
+  ext?: string;
   /** One-based pages of the document as the op saw it. */
   pages: number[];
   bytes: Uint8Array;
@@ -255,6 +272,55 @@ const EXECUTORS: Partial<Record<string, Executor>> = {
     out.outputs.push({ op: out.index, suffix: '-pages', pages: [...pages], bytes });
     return `extracted ${plural(pages.length, 'page')}`;
   },
+  async pdf_attachment_add(input, state, env) {
+    const path = input.file as string;
+    if (!env.readAttachment) throw new Rejected('files cannot be read here');
+    let bytes: Uint8Array;
+    try {
+      bytes = await env.readAttachment(path);
+    } catch (err) {
+      throw new Rejected(`cannot read ${path}: ${(err as Error).message}`);
+    }
+    const name = (input.name as string | undefined) ?? path.split(/[\\/]/).pop()!;
+    attachFile(state.doc, name, bytes, (input.description as string | undefined) ?? '');
+    state.edited = true;
+    return `attached ${JSON.stringify(name)} (${bytes.length} bytes)`;
+  },
+  async pdf_attachment_remove(input, state) {
+    removeAttachment(state.doc, input.name as string);
+    state.edited = true;
+    return `removed the attached file ${JSON.stringify(input.name)}`;
+  },
+  async pdf_attachment_save(input, state, _env, out) {
+    const name = input.name as string;
+    const bytes = readAttachment(state.doc, attachmentIndex(state.doc, name));
+    const { stem, ext } = safeName(name);
+    out.outputs.push({ op: out.index, suffix: `-${stem}`, ext, pages: [], bytes });
+    return `saved the attached file ${JSON.stringify(name)}`;
+  },
+  async pdf_images_extract(input, state, _env, out) {
+    const pages = input.pages ? indexes(input.pages as number[], state.doc.pageCount) : undefined;
+    const images = await extractImages(state.doc, pages, undefined, {
+      skipSmall: input.skipSmall === true,
+      dedupe: input.dedupe === true,
+      format: input.format === 'png' ? 'png' : 'original',
+    });
+    if (images.length > MAX_IMAGES)
+      throw new Rejected(
+        `the pages have ${images.length} images; a batch writes at most ${MAX_IMAGES}: give fewer pages, or skipSmall and dedupe`,
+      );
+    for (const image of images) {
+      const { stem, ext } = safeName(image.name);
+      out.outputs.push({
+        op: out.index,
+        suffix: `-${stem}`,
+        ext,
+        pages: [image.pageIndex + 1],
+        bytes: image.bytes,
+      });
+    }
+    return `extracted ${plural(images.length, 'image')}`;
+  },
   async pdf_pages_split(input, state, _env, out) {
     const { doc } = state;
     if ((input.every === undefined) === (input.ranges === undefined))
@@ -345,6 +411,9 @@ function failure(index: number, op: string, err: unknown, def?: PdfHeadlessOp): 
   const message = isPdfError(err) ? err.message : ((err as Error)?.message ?? String(err));
   return { index, op, error: message, reason: 'op_rejected', ...usage };
 }
+
+/** The most images one pdf_images_extract writes. */
+const MAX_IMAGES = 500;
 
 /** what each permission lets the user do, for a refusal */
 const NEED_WORDS = {

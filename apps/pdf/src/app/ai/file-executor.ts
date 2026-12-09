@@ -24,6 +24,25 @@ import {
   readSecurity,
 } from './read-lists';
 import { inAppOp } from './shared-op-executor';
+import { runDocumentOp } from '@/app/document/runDocumentOp';
+import { exportAttachment } from '@/app/document/exportActions';
+import { deleteAttachment, listAttachments } from '@/engine/pdfium/attachments';
+import {
+  ATTACHABLE,
+  PDF_ATTACHMENT_ADD_TOOL,
+  PDF_ATTACHMENT_REMOVE_TOOL,
+  PDF_ATTACHMENT_SAVE_TOOL,
+  PDF_IMAGES_EXTRACT_TOOL,
+  attachFile,
+  attachmentIndex,
+  refuseTakenName,
+} from './attachment-tools';
+
+const liveDoc = () => {
+  const { doc } = documentStore.getState();
+  if (!doc || doc.isDisposed) throw new PdfAgentFailure('stale', 'The PDF is unavailable.');
+  return doc;
+};
 
 /** A read of the open document; its result is untrusted PDF data. */
 function readOp(
@@ -69,6 +88,66 @@ export const PDF_FILE_OPS: readonly PdfOpDefinition[] = [
     ['copy'],
     (doc) => boundedList(listFileAttachments(doc)),
   ),
+  {
+    tool: PDF_ATTACHMENT_ADD_TOOL,
+    needs: ['modify'],
+    effect: 'source-edit',
+    attachments: true,
+    async execute(input, context) {
+      const file = await context.attachment(input.attachment as number, ATTACHABLE);
+      const name = (input.name as string | undefined) ?? file.name;
+      const description = (input.description as string | undefined) ?? '';
+      refuseTakenName(liveDoc(), name);
+      return edited(
+        await runDocumentOp(
+          'attach',
+          (doc) => attachFile(doc, name, file.bytes, description),
+          context.guard,
+        ),
+        `Attached ${JSON.stringify(name)} (${file.bytes.length} bytes).`,
+      );
+    },
+  },
+  {
+    tool: PDF_ATTACHMENT_REMOVE_TOOL,
+    needs: ['modify'],
+    effect: 'source-edit',
+    async execute(input, context) {
+      const name = input.name as string;
+      // checked on the open PDF first, so the model reads why instead of a failed edit
+      const index = attachmentIndex(liveDoc(), name);
+      return edited(
+        await runDocumentOp('detach', (doc) => deleteAttachment(doc, index), context.guard),
+        `Removed the attached file ${JSON.stringify(name)}.`,
+      );
+    },
+  },
+  {
+    tool: PDF_ATTACHMENT_SAVE_TOOL,
+    needs: ['copy'],
+    effect: 'read',
+    async execute(input) {
+      const doc = liveDoc();
+      const index = attachmentIndex(doc, input.name as string);
+      const file = listAttachments(doc).find((item) => item.index === index)!;
+      const saved = await exportAttachment(doc, file, documentStore.getState().revision);
+      return { output: saved ? `Saved ${JSON.stringify(file.name)}.` : 'The file was not saved.' };
+    },
+  },
+  {
+    tool: PDF_IMAGES_EXTRACT_TOOL,
+    needs: ['copy'],
+    effect: 'read',
+    async execute(input, context) {
+      const pages = input.pages ? pageIndices(input.pages, context.pageCount) : undefined;
+      const saved = await convertActions.extractImages(pages, {
+        skipSmall: input.skipSmall === true,
+        dedupe: input.dedupe === true,
+        format: input.format === 'png' ? 'png' : 'original',
+      });
+      return { output: saved ? 'Saved the images.' : 'No images were saved.' };
+    },
+  },
   readOp(
     'pdf_security_read',
     "Read encryption, permissions and signatures. Like Protect > Validate signatures, it says whether the PDF is encrypted, what it allows without the owner password, and each digital signature with its signer, time, whether the signed bytes are intact, whether the certificate is valid and whether it covers the whole document. Trust in the signer's certificate is not checked here.",

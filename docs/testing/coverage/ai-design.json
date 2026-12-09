@@ -1645,6 +1645,34 @@
       "status": "covered"
     },
     {
+      "id": "slides-op.addLayout",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/layout-ops.ts",
+      "tests": [
+        "packages/pptx-ops/tests/layout-ops.test.ts › addLayout renameLayout and removeLayout change the layouts of a pptx",
+        "packages/cli/tests/slides-apply-batch.test.ts › slides read lists layout part paths that target.part takes"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "slides-op.renameLayout",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/layout-ops.ts",
+      "tests": [
+        "packages/pptx-ops/tests/layout-ops.test.ts › addLayout renameLayout and removeLayout change the layouts of a pptx"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "slides-op.removeLayout",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/layout-ops.ts",
+      "tests": [
+        "packages/pptx-ops/tests/layout-ops.test.ts › removeLayout refuses a layout slides are on and a master's last layout"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "slides-op.setSlideSize",
       "surface": "ai-op",
       "defined": "packages/pptx-ops/src/ops/slide-ops.ts",
