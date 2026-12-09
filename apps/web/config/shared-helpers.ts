@@ -30,10 +30,14 @@ export const sharedHelpers =
  * load the rule already, and the shell loads the error only when an open fails. Left to
  * Rollup, the error joined a 48 KB shell chunk that the SVG editor's first open then loaded
  * (1,351 ms of 1,270), and in the `svelte` chunk it put the image editor's first open over
- * its budget (862 ms of 860). Neither module imports more than the other.
+ * its budget (862 ms of 860). Neither module imports more than the other. The tabs' front
+ * signal (`@gladoffice/platform/front`, about 0.3 KB; shell.md, Background tabs rest) joins
+ * them: SVG's playback opens with it, and Image's first open reads the signal without it; left
+ * to Rollup it brought the 70 KB shell chunk into SVG's first open (1,383 ms of 1,270), in the
+ * `svelte` chunk it put Image's and Code's over their budgets.
  */
 export const formatVersion =
-  /\/packages\/(?:gladformat\/src\/version|platform\/src\/newer-format)\.ts$/
+  /\/packages\/(?:gladformat\/src\/version|platform\/src\/(?:newer-format|front))\.ts$/
 
 /**
  * The reuse helpers that the editors' openings share, each well under 1 KB: markup escaping

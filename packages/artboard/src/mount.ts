@@ -635,6 +635,9 @@ export async function mountEditor(
   const sound = watchSound(container, context.onPlaying?.bind(context))
   // the dock's Annotate follows whether the editor offers it and whether it is on (ai.md)
   const annotating = watchAnnotate(context.onAnnotate?.bind(context))
+  // whether the tab is in front (docs/spec/shell.md, Background tabs rest)
+  ui.front = context.front?.front ?? true
+  const unwatchFront = context.front?.watch((front) => (ui.front = front))
   // compare later saves with the deck as the store holds it, not as the import made it
   source?.loaded(plain(editor.doc))
   // a template's library music joins the document as the template made it (video.md, 1)
@@ -659,6 +662,7 @@ export async function mountEditor(
     disposed = true
     sound.stop()
     annotating()
+    unwatchFront?.()
     agent?.dispose()
     if (active === entry) active = null
     void unmount(app)

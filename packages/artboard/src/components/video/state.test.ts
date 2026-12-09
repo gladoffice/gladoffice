@@ -3,6 +3,62 @@
 // The timeline's view state (docs/spec/video.md, 3).
 import { expect, it, vi } from 'vitest'
 import { rulerLabel, timeline, timelineRoom, VIDEO_CANVAS_MIN } from './state.svelte'
+import { ui } from '../uiState.svelte'
+
+it('a playing video behind its tab moves the playhead ten times a second, not every frame', () => {
+  // its scene clips and effect sounds follow the playhead, so it goes on, only slower
+  // (docs/spec/shell.md, Background tabs rest)
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance'] })
+  const frames = new Map<number, FrameRequestCallback>()
+  let next = 1
+  vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
+    frames.set(next, callback)
+    return next++
+  })
+  vi.stubGlobal('cancelAnimationFrame', (id: number) => frames.delete(id))
+  const runFrames = () => {
+    const due = [...frames.values()]
+    frames.clear()
+    for (const callback of due) callback(0)
+  }
+  try {
+    timeline.length = 1000
+    timeline.rewind()
+    timeline.play()
+    vi.advanceTimersByTime(16)
+    runFrames()
+    expect(timeline.playhead).toBe(16)
+
+    ui.front = false
+    vi.advanceTimersByTime(16)
+    runFrames()
+    expect(frames.size).toBe(0)
+    vi.advanceTimersByTime(99)
+    expect(timeline.playhead).toBe(32)
+    vi.advanceTimersByTime(1)
+    expect(timeline.playhead).toBe(132)
+    expect(frames.size).toBe(0)
+
+    // in front again, on the next frame
+    ui.front = true
+    vi.advanceTimersByTime(100)
+    expect(frames.size).toBe(1)
+    runFrames()
+    expect(timeline.playhead).toBe(232)
+
+    // behind, it still stops at the video's end
+    ui.front = false
+    runFrames()
+    vi.advanceTimersByTime(1000)
+    expect(timeline.playhead).toBe(1000)
+    expect(timeline.playing).toBe(false)
+  } finally {
+    ui.front = true
+    timeline.rewind()
+    vi.useRealTimers()
+    vi.unstubAllGlobals()
+  }
+})
 
 it('the timeline zooms out to half a pixel a second', () => {
   timeline.setZoom(0.1)

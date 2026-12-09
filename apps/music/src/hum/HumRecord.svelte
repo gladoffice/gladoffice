@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { onDestroy } from 'svelte'
+  import { onDestroy, untrack } from 'svelte'
   import Select from '@gladoffice/ui/svelte/Select.svelte'
   import type { Params } from '@gladoffice/i18n'
   import { barTicks, clickBeats } from '@gladoffice/music-core'
@@ -32,6 +32,7 @@
     countIn,
     at,
     target: pressed,
+    front = true,
     file,
     onClose,
   }: {
@@ -45,6 +46,8 @@
      * made while this loads never moves it, and a track deleted meanwhile closes it
      */
     target?: PressedTarget
+    /** the tab is in front: behind, the take records on while its meter and clock rest */
+    front?: boolean
     file?: File
     onClose: () => void
   } = $props()
@@ -147,8 +150,18 @@
       return void (phase = { kind: 'error', message })
     }
     phase = { kind: 'recording' }
-    watch()
   }
+  // the meter runs while recording in front; behind, only the take's end is looked for, so
+  // a take that reaches its limit is still handed over (docs/spec/shell.md, Background tabs rest)
+  $effect(() => {
+    if (phase.kind !== 'recording') return
+    if (!front) {
+      const timer = setInterval(() => take?.position().ended && void stop(), 1000)
+      return () => clearInterval(timer)
+    }
+    untrack(watch)
+    return () => cancelAnimationFrame(frame)
+  })
 
   async function stop() {
     if (!take) return

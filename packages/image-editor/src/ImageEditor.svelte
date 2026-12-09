@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { untilAborted } from '@gladoffice/platform/worker-task'
+  import type { FrontSignal } from '@gladoffice/platform/front'
   import { onDestroy, untrack, type Snippet } from 'svelte'
   import { IS_MAC } from '@gladoffice/i18n'
   import { onPressOutside } from '@gladoffice/ui/popover-dismiss'
@@ -62,6 +63,7 @@
     zoomUpTo = FIT_UP_TO,
     start,
     onBusy,
+    front,
   }: {
     doc: PictureDoc
     lang: () => string
@@ -88,6 +90,8 @@
     start?: { open(): void; library?(): void; libraryHref?: string }
     /** a long action closing the tab would stop, or null when it ended (`EditorContext.onBusy`) */
     onBusy?: (message: string | null) => void
+    /** whether the tab is in front (`EditorContext.front`; the modal's host has none) */
+    front?: FrontSignal | undefined
   } = $props()
   const ed = new EditorState(
     {
@@ -111,6 +115,9 @@
       },
       get onBusy() {
         return onBusy
+      },
+      get front() {
+        return front
       },
     },
     untrack(() => Boolean(start) && !docProp.history.steps.length),
@@ -161,13 +168,22 @@
     return () => observer.disconnect()
   })
 
+  // the outline moves only in front (docs/spec/shell.md, Background tabs rest); the signal is
+  // read here without `whileFront`, whose module stays out of this first open
   $effect(() => {
     if (!ed.selectionVersion || !doc.selection) return
-    const timer = setInterval(() => {
-      ed.antsOffset = (ed.antsOffset + 1) % 8
-      draw(ed)
-    }, 120)
-    return () => clearInterval(timer)
+    let timer: ReturnType<typeof setInterval> | undefined
+    const run = (now = true) => {
+      clearInterval(timer)
+      if (now)
+        timer = setInterval(() => {
+          ed.antsOffset = (ed.antsOffset + 1) % 8
+          draw(ed)
+        }, 120)
+    }
+    run(front?.front)
+    const unwatch = front?.watch(run)
+    return () => (unwatch?.(), run(false))
   })
   $effect(() => {
     void ed.view

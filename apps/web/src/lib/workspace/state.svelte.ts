@@ -25,6 +25,7 @@ import type { EditorToShell, ShellToEditor } from '../../protocol'
 import type { WorkspaceAgentMount } from '../../workspace-agent'
 import { autosave, autosaveWhenIdle, restoredFrom, saveTab, unsavedEdit } from './save'
 import { watchInput } from '../../idle'
+import { prefetchEditor } from '../../prefetch'
 import {
   beginRename,
   createTab,
@@ -419,7 +420,9 @@ export function activate(id: string, updateRoute = true): void {
     void previous?.agentMount?.deactivate()
     // behind, an editor rests (docs/spec/shell.md, Background tabs rest)
     previous?.send({ type: 'front', front: false })
-    findTab(id)?.send({ type: 'front', front: true })
+    const next = findTab(id)
+    next?.send({ type: 'front', front: true })
+    if (next?.mounted) void prefetchEditor(next.kind)
   }
   workspace.active = id
   const tab = findTab(id)

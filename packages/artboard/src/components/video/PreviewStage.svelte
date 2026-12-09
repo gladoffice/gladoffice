@@ -229,7 +229,9 @@
     const near = nearSounds(doc, plan.pages[i]!.index)
     untrack(() => sounds.prepare(near))
   })
-  // a scene's sounds as it plays: scheduled from where the playhead entered it
+  // a scene's sounds as it plays: scheduled from where the playhead entered it, or from its
+  // start when that is less than a step behind its tab past it (the playhead steps every
+  // 0.1 s there: docs/spec/shell.md, Background tabs rest)
   $effect(() => {
     const i = currentScene
     if (!timeline.playing || timeline.muted || i === undefined) {
@@ -239,10 +241,11 @@
     untrack(() => {
       quiet()
       const planned = plan.pages[i]!
-      const local = timeline.playhead - planned.start
+      const entered = timeline.playhead - planned.start
+      const local = entered < 150 ? 0 : entered
       const byKey = documentSounds(doc)
       const page = doc.pages[planned.index]!
-      if (local < 50 && page.transitionSound) sounds.play(page.transitionSound)
+      if (!local && page.transitionSound) sounds.play(page.transitionSound)
       for (const { at, key } of stepSounds(planned.timeline.auto))
         if (at >= local) timers.push(setTimeout(() => sounds.play(byKey.get(key)), at - local))
     })
