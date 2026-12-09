@@ -15,6 +15,7 @@ import {
 import { defaultPaper } from '@gladoffice/platform/region-settings'
 import type { DocsOpenFile } from '../web/host'
 import { hfVariantsFromParsed } from './doc-state'
+import { trailingTitlePg } from '@gladoffice/docs-core/editor/hf-sections'
 import { parseDocxOffThread } from './parse-off-thread'
 import { withModel3d } from './model3d-open'
 import { PHASED_APPEND } from '@gladoffice/docs-core/editor/streaming-tail-guard'
@@ -279,7 +280,7 @@ export async function loadFile(
     ctx.setHfVariants(hfVariantsFromParsed(parsed))
     ctx.setHfVariantsDirty([])
     resetCrossDocEditState(ctx)
-    ctx.setTitlePg(parsed.titlePg ?? false)
+    ctx.setTitlePg(trailingTitlePg(parsed))
     ctx.setTitlePgDirty(false)
     ctx.setEvenOddHf(parsed.evenAndOddHeaders ?? false)
     ctx.setEvenOddHfDirty(false)

@@ -8,7 +8,12 @@ import { executeOps } from '../src/ai/ops'
 import { setHf, type HfStore } from '../src/ai/hf-access'
 import { loadMoreOps } from '../src/ai/more-op-catalog'
 import { editorExtensions } from '../src/editor/extensions'
-import { hfSaveOptions, resolveHf, type HfSectionState } from '../src/editor/hf-sections'
+import {
+  hfSaveOptions,
+  resolveHf,
+  trailingTitlePg,
+  type HfSectionState,
+} from '../src/editor/hf-sections'
 import { applyHfText, hfEditText } from '../src/editor/hf-text'
 
 beforeAll(() => loadMoreOps())
@@ -152,4 +157,42 @@ it('set_header_footer writes a later section, links it to the previous one and s
   setHf(store, { kind: 'header', view: 'default', text: 'Own', section: 1 })
   expect(state.edits['9:header']).toMatchObject({ sourcePart: 'rId7', text: 'Own' })
   expect(resolveHf(state, 1, 'header', 'default').images).toEqual([logo])
+})
+
+it("set_header_footer adds a picture line that text edits keep, and the first-page flag is the last section's", () => {
+  let state: HfSectionState = {
+    sections: [{ lastBlockIndex: 0, headerRefs: {}, footerRefs: {} } as SectionInfo],
+    edits: {},
+    links: {},
+  }
+  const store: HfStore = {
+    state: () => state,
+    setEdits: (edits) => (state = { ...state, edits }),
+    setLinks: (links) => (state = { ...state, links }),
+    variantOn: () => false,
+    setVariant: () => {},
+  }
+  const png = { base64: 'iVBORw0KGgo=', mime: 'image/png', widthPx: 200, heightPx: 100 } as const
+  const req = { kind: 'footer', view: 'default' } as const
+  expect(
+    setHf(store, { ...req, text: 'Acme', picture: png, format: { align: 'right' } }),
+  ).toBeNull()
+  const footer = () => resolveHf(state, 0, 'footer', 'default')
+  const line = footer().value!.paras!.at(-1)!
+  expect(line.align).toBe('right')
+  // at most 48 pt (64 px) high, aspect kept
+  expect(line.runs[0]!.image!.newImage).toMatchObject({ widthPx: 128, heightPx: 64 })
+  expect(footer().images).toMatchObject([{ widthPx: 128, heightPx: 64, align: 'right' }])
+  setHf(store, { ...req, text: 'Acme Ltd' })
+  expect(hfEditText(footer().value!)).toBe('Acme Ltd')
+  expect(footer().value!.paras!.at(-1)!.runs[0]!.image).toBeDefined()
+
+  const parsed = {
+    titlePg: true,
+    blocks: [
+      { docxIndex: 0, originalXml: '<w:p><w:pPr><w:sectPr><w:titlePg/></w:sectPr></w:pPr></w:p>' },
+      { docxIndex: 1, hidden: true, originalXml: '<w:sectPr><w:pgSz w:w="11906"/></w:sectPr>' },
+    ],
+  }
+  expect(trailingTitlePg(parsed as never)).toBe(false)
 })

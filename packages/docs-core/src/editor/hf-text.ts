@@ -44,10 +44,14 @@ const fieldResult = (instr: string) =>
     ? new Date().toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })
     : new Date().toLocaleDateString()
 
+/** a layout-table row or an added picture line: kept as it is, outside the text lines */
+export const hfKeptPara = (p: HfParagraph): boolean =>
+  !!p.cells || p.runs.some((r) => r.image?.newImage)
+
 /** editable text of the part: one line per text paragraph, field sentinels as tokens */
 export function hfEditText(value: HeaderFooter): string {
   return hfParasOf(value)
-    .filter((p) => !p.cells)
+    .filter((p) => !hfKeptPara(p))
     .map((p) => p.runs.map((r) => tokenOf(r) ?? r.text).join(''))
     .join('\n')
     .replaceAll(PAGE_MARK, PAGE_TOKEN)
@@ -113,7 +117,7 @@ export function applyHfText(
     .replaceAll(PAGE_TOKEN, PAGE_MARK)
     .replaceAll(TOTAL_TOKEN, TOTAL_PAGES_MARK)
     .split('\n')
-  const textParas = paras.filter((p) => !p.cells)
+  const textParas = paras.filter((p) => !hfKeptPara(p))
   const templates: HfParagraph[] =
     textParas.length > 0 ? textParas : [{ align: 'center', runs: [] }]
   const had = new Map<string, Run>()
@@ -132,7 +136,7 @@ export function applyHfText(
   const nextParas: HfParagraph[] = []
   let ei = 0
   for (const p of paras) {
-    if (p.cells) nextParas.push(p)
+    if (hfKeptPara(p)) nextParas.push(p)
     else if (ei < edited.length) nextParas.push(edited[ei++])
   }
   nextParas.push(...edited.slice(ei))

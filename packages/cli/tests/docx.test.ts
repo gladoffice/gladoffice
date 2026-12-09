@@ -1162,6 +1162,39 @@ describe('gladoffice docs: comments, revisions, header/footer, images, charts', 
     expect(read.json().detail.headerFooter.footer).toBe('Printed {DATE}, page {PAGE}')
   })
 
+  it('adds a picture to the footer from a local file', async () => {
+    const dir = tempDir()
+    const copy = join(dir, 'logo-footer.docx')
+    writeFileSync(copy, readFileSync(DOCX))
+    const { TINY_PNG_BASE64 } = await import(HELPERS)
+    writeFileSync(join(dir, 'logo.png'), Buffer.from(TINY_PNG_BASE64, 'base64'))
+    const ops = join(dir, 'ops.json')
+    writeFileSync(
+      ops,
+      JSON.stringify([
+        {
+          op: 'set_header_footer',
+          kind: 'footer',
+          text: 'Acme',
+          image: 'logo.png',
+          align: 'right',
+        },
+      ]),
+    )
+    const r = await run(['docs', 'apply', copy, '--ops', ops, '--json'])
+    expect(r.code, r.stdout).toBe(0)
+    // the engine reads it back: the picture resolves through the footer's own rels
+    const { parseDocx } = await import('@gladoffice/docx-engine')
+    const parsed = await parseDocx(readFileSync(copy))
+    expect(parsed.footerText).toContain('Acme')
+    const footer = Object.values(parsed.hfParts!).find((p) => p.text.includes('Acme'))!
+    expect(footer.images).toHaveLength(1)
+    expect(footer.images![0]!.dataUrl).toMatch(/^data:image\/png;base64,/)
+    expect(footer.images![0]!.align).toBe('right')
+    const read = await run(['docs', 'read', copy, '--header-footer', '--json'])
+    expect(read.json().detail.headerFooter.footer).toBe('Acme')
+  })
+
   it("unlinking copies the inherited header whole, logo included, and reads the last section's first-page flag", async () => {
     const dir = tempDir()
     const copy = join(dir, 'letterhead.docx')

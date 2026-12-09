@@ -479,6 +479,23 @@ export async function insertImage(
   }
 }
 
+/** set_header_footer's image read from a path / data: / http(s) URL into the op's `picture` (hf-access.ts). */
+export async function headerFooterPicture(
+  op: Record<string, unknown>,
+  opts: ApplyOptions,
+): Promise<{ input: Record<string, unknown> } | { error: string }> {
+  const { image, ...rest } = op
+  const url = String(image).trim()
+  if (!opts.ctx) return { error: 'image sources need a path context' }
+  const source = url ? await readImageSource(url, opts.ctx, opts.baseDir) : null
+  if (!source) return { error: `image not found or not downloadable: ${url}` }
+  const size = imageSize(source.bytes)
+  if (!size || !source.mime || !IMAGE_MIMES.has(source.mime)) return { error: UNSUPPORTED_IMAGE }
+  const base64 = Buffer.from(source.bytes).toString('base64')
+  const picture = { base64, mime: source.mime, widthPx: size.width, heightPx: size.height }
+  return { input: { ...rest, picture } }
+}
+
 /** set_watermark with an image: the app downloads through the renderer bridge; here the bytes come from a path / data: / http(s) URL. */
 export async function setPictureWatermark(
   doc: OpenDocument,

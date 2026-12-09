@@ -33,6 +33,7 @@
 
 ### Added
 
+- Word `setHeaderFooter {image}`: a picture from a path or URL becomes its own line of the header or footer, at most 48 pt high, placed by `align`.
 - `convert` writes a Word file as plain text (`--to txt`, warning `formatting_dropped`) and a workbook's active sheet (or `--sheet`) as TSV or JSON records (`--to tsv|json`), as the apps' Save As do.
 - Slides `addLayout {copy, name}`, `renameLayout {layout, name}` and `removeLayout {layout}` on a .pptx; `slides read --layouts` gives each layout's `path` and elements and the `masters`, whose paths element ops take as `target.part`.
 - PDF `pdf_attachment_add {file, name?, description?}`, `pdf_attachment_remove {name}` and `pdf_extract {what: attachment|images, name?, pages?, skipSmall?, dedupe?, format?}`; extract writes files beside the output (`detail.outputs`), which need not be PDFs.

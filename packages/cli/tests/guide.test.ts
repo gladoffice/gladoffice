@@ -173,7 +173,7 @@ describe('op catalogs', () => {
     const hf = byName.get('setHeaderFooter') as { group: string; signature: string }
     expect(hf.group).toBe('content')
     expect(hf.signature.replace(/\s+/g, ' ')).toBe(
-      '{ kind: header|footer, text?, view?: default|first|even, section?: n(≥0 0-based), linkToPrevious?: bool, off?: bool, align?: left|center|right, font?: {} }',
+      '{ kind: header|footer, text?, view?: default|first|even, section?: n(≥0 0-based), linkToPrevious?: bool, off?: bool, image?, align?: left|center|right, font?: {} }',
     )
     expect(
       (byName.get('insertContent') as { schema: any }).schema.properties.afterBlockIndex

@@ -883,10 +883,11 @@ export async function saveDocx(
     }
     return rId
   }
-  const embedImage = (image: NewImage): string => {
-    const rId = embedImageMedia(image)
+  // relFor: where the picture's relationship lives (the document's, or a header part's rels)
+  const embedImage = (image: NewImage, relFor = embedImageMedia): string => {
+    const rId = relFor(image)
     const svgExt = image.svg
-      ? `<a:extLst>${svgBlipExt(embedImageMedia({ base64: image.svg, mime: 'image/svg+xml' }))}</a:extLst>`
+      ? `<a:extLst>${svgBlipExt(relFor({ base64: image.svg, mime: 'image/svg+xml' }))}</a:extLst>`
       : ''
     const cx = Math.max(1, Math.round(image.widthPx * EMU_PER_PX))
     const cy = Math.max(1, Math.round(image.heightPx * EMU_PER_PX))
@@ -931,7 +932,7 @@ export async function saveDocx(
   }
   /** the pictures' runs collected into the first picture's holder paragraph */
   const embedImages = (images: NewImage[]): string => {
-    const paras = images.map(embedImage)
+    const paras = images.map((image) => embedImage(image))
     if (paras.length <= 1) return paras[0] ?? ''
     const runOf = (para: string) => para.slice(para.indexOf('<w:r>'), para.lastIndexOf('</w:p>'))
     const first = paras[0]
@@ -940,10 +941,10 @@ export async function saveDocx(
     )
   }
 
-  const embedInlinePictures = (runs: Run[]): Run[] =>
+  const embedInlinePictures = (runs: Run[], relFor = embedImageMedia): Run[] =>
     runs.map((run) => {
       if (!run.image?.newImage) return run
-      const paragraph = embedImage(run.image.newImage)
+      const paragraph = embedImage(run.image.newImage, relFor)
       const xml = paragraph.slice(paragraph.indexOf('<w:drawing>'), paragraph.lastIndexOf('</w:r>'))
       return { ...run, image: { ...run.image, xml, newImage: undefined } }
     })
@@ -1143,6 +1144,28 @@ export async function saveDocx(
     if (rels) hfRelsOut.set(relsOf(newPath), await rels.async('string'))
     return { originalXml: await file.async('string'), info: parsed.hfParts?.[hf.sourcePart!] }
   }
+  /** New pictures in a header/footer: media landed once, the relationship in the part's own rels. */
+  const embedHfPictures = async (hf: HeaderFooter, partPath: string): Promise<HeaderFooter> => {
+    if (!hf.paras?.some((p) => p.runs.some((r) => r.image?.newImage))) return hf
+    const relsPath = partPath.replace(/^word\/([^/]+)$/, 'word/_rels/$1.rels')
+    let relsXml =
+      hfRelsOut.get(relsPath) ??
+      (await zip.file(relsPath)?.async('string')) ??
+      '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"></Relationships>'
+    const relFor = (image: Parameters<typeof landMedia>[0]) => {
+      const rId = nextFreeRelId(relsXml)
+      const target = landMedia(image).replace(/^word\//, '')
+      relsXml = relsXml.replace(
+        '</Relationships>',
+        `<Relationship Id="${rId}" Type="${IMAGE_REL_TYPE}" Target="${target}"/></Relationships>`,
+      )
+      return rId
+    }
+    const paras = hf.paras.map((p) => ({ ...p, runs: embedInlinePictures(p.runs, relFor) }))
+    hfRelsOut.set(relsPath, relsXml)
+    return { ...hf, paras }
+  }
   const planHeaderFooter = async (
     kind: 'header' | 'footer',
     hf: HeaderFooter | undefined,
@@ -1166,6 +1189,7 @@ export async function saveDocx(
       if (!path) return
       const file = zip.file(path)
       const originalXml = file ? await file.async('string') : null
+      hf = await embedHfPictures(hf, path)
       const wmXml =
         kind === 'header' ? await watermarkXmlFor(watermark, path, originalXml) : undefined
       // A watermark-only change patches the original part in place (tables/logos/fields
@@ -1188,6 +1212,7 @@ export async function saveDocx(
         n++
       const filename = `${kind}${n}.xml`
       const copy = await copiedPart(hf, `word/${filename}`)
+      hf = await embedHfPictures(hf, `word/${filename}`)
       const wmXml =
         kind === 'header'
           ? await watermarkXmlFor(watermark, `word/${filename}`, copy.originalXml)
@@ -1252,9 +1277,10 @@ export async function saveDocx(
       if (!path) continue
       const file = zip.file(path)
       const originalXml = file ? await file.async('string') : null
+      const hf = await embedHfPictures(edit.hf, path)
       hfParts.push({
         path,
-        xml: headerFooterPartXml(edit.kind, edit.hf, undefined, originalXml, parsed.hfParts?.[rId]),
+        xml: headerFooterPartXml(edit.kind, hf, undefined, originalXml, parsed.hfParts?.[rId]),
       })
     } else {
       let n = 1
@@ -1267,7 +1293,7 @@ export async function saveDocx(
       const copy = await copiedPart(edit.hf, `word/${filename}`)
       const partXml = headerFooterPartXml(
         edit.kind,
-        edit.hf,
+        await embedHfPictures(edit.hf, `word/${filename}`),
         undefined,
         copy.originalXml,
         copy.info,
@@ -2297,6 +2323,8 @@ function hfTextboxPatches(
 }
 
 /** `watermarkXml`: undefined keeps the part's own watermark child, '' drops it, otherwise replaces it */
+const WP_NS = ' xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"'
+
 function headerFooterPartXml(
   kind: 'header' | 'footer',
   hf: HeaderFooter,
@@ -2441,7 +2469,10 @@ function headerFooterPartXml(
           }
         }
         if (!injected) parts.unshift(body)
-        const rootOpen = watermarkXml ? withWatermarkNs(open) : open
+        let rootOpen = watermarkXml ? withWatermarkNs(open) : open
+        // a picture added here (embedHfPictures) is a wp:inline drawing
+        if (body.includes('<wp:') && !rootOpen.includes('xmlns:wp='))
+          rootOpen = rootOpen.replace(/>$/, `${WP_NS}>`)
         return `${originalXml.slice(0, openIdx)}${rootOpen}${parts.join('')}</${root}>`
       }
     }
@@ -2450,7 +2481,7 @@ function headerFooterPartXml(
     '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
     `<${root} xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"` +
     ' xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"' +
-    `${WATERMARK_NS}>` +
+    `${WP_NS}${WATERMARK_NS}>` +
     `${body}</${root}>`
   )
 }

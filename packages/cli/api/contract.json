@@ -12238,6 +12238,9 @@
             "type": "object",
             "unit": "pt"
           },
+          "image": {
+            "type": "string"
+          },
           "kind": {
             "enum": [
               "header",

@@ -4,6 +4,7 @@
   import { closeMenuOnEscape } from '../renderer/ribbon-focus'
   import { onMount, tick } from 'svelte'
   import type { PickImageResult } from '@gladoffice/docs-core/shared/ipc'
+  import type { HfAction, HfEditingInfo } from '../renderer/header-footer-ui'
   import type { Editor } from '@tiptap/core'
   import { closeHistory } from '@tiptap/pm/history'
   import type { HeaderFooter } from '@gladoffice/docx-engine'
@@ -68,6 +69,9 @@
     commentsAllowed: boolean
     onTableInserted: () => void
     pickImage: () => Promise<PickImageResult | null>
+    /** an open header or footer takes Upload image (header-footer-ui.ts, picture) */
+    hfEditing?: HfEditingInfo | null
+    onHfAction?: (action: HfAction) => void
     onError?: (error: unknown) => void
     documentKey?: unknown
     readOnly?: boolean
@@ -228,6 +232,11 @@
   // Insert › Picture (docs/spec/docs-insert-ui.md, Picture): Upload image, or the shell's
   // image or SVG library to insert here (the item comes back as `insertLibraryItem`)
   function uploadPicture() {
+    if (props.hfEditing && props.onHfAction) {
+      close()
+      props.onHfAction({ type: 'picture' })
+      return
+    }
     const valid = capture(true, true, true)
     close()
     void insertImageViaDialog(props.editor, valid, props.pickImage).catch((error) => {

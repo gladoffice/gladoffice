@@ -13,6 +13,7 @@ import {
   commentsAccess,
   notesAccess,
   headerFooterAccess,
+  headerFooterPicture,
   insertImage,
   replacePicture,
   setPictureWatermark,
@@ -193,10 +194,20 @@ export async function applyDocOps(
         tool === 'reply_comment' && typeof op.author === 'string' && op.author.trim()
           ? op.author.trim()
           : undefined
+      let side = op
+      if (tool === 'set_header_footer' && typeof op.image === 'string') {
+        // the picture is read here (a local path too); the op then runs with its bytes
+        const r = await headerFooterPicture(op, opts)
+        if ('error' in r) {
+          rejected(r.error)
+          continue
+        }
+        side = r.input
+      }
       const call = HTML_TOOLS.has(tool)
         ? { id: `gladoffice-${index}`, name: tool, input: htmlToolInput(doc, tool, op) }
         : SIDE_TOOLS.has(tool)
-          ? { id: `gladoffice-${index}`, name: tool, input: sideToolInput(doc, tool, op) }
+          ? { id: `gladoffice-${index}`, name: tool, input: sideToolInput(doc, tool, side) }
           : { id: `gladoffice-${index}`, name: 'apply_ops', input: { ops: [op] } }
       const before = doc.editor.state.doc
       const exec = await doc.mods.tools.executeTool(

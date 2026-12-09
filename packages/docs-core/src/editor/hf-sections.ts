@@ -14,7 +14,14 @@
  * Sections referencing the same parsed part show one another's pending edit,
  * since the save rewrites that shared part. No section is special-cased.
  */
-import type { HeaderFooter, HfImage, HfPartInfo, SectionInfo } from '@gladoffice/docx-engine'
+import {
+  readSections,
+  type HeaderFooter,
+  type HfImage,
+  type HfPartInfo,
+  type ParsedDocFull,
+  type SectionInfo,
+} from '@gladoffice/docx-engine'
 
 /** first-page / even-page header & footer variants */
 export type HfVariantKey = 'headerFirst' | 'footerFirst' | 'headerEven' | 'footerEven'
@@ -160,6 +167,36 @@ export function sharedPartKeys(
     .map((sec) => editKey(sec.lastBlockIndex, kind, variant))
 }
 
+/** pictures added since the open (not in the parsed part yet) show with the part's own */
+function withNewPictures(
+  value: HeaderFooter | null,
+  images: HfImage[] | undefined,
+): { value: HeaderFooter | null; images?: HfImage[] } {
+  const added: HfImage[] = (value?.paras ?? []).flatMap((p) =>
+    p.runs.flatMap(({ image }) =>
+      image?.newImage
+        ? [
+            {
+              dataUrl: image.dataUrl,
+              widthPx: image.widthPx,
+              heightPx: image.heightPx,
+              align: p.align as HfImage['align'],
+            },
+          ]
+        : [],
+    ),
+  )
+  return { value, images: added.length ? [...(images ?? []), ...added] : images }
+}
+
+/**
+ * Different First Page as the hosts keep it: the last section's flag, the one the save
+ * writes (`parsed.titlePg` is the first flag anywhere in the document)
+ */
+export function trailingTitlePg(parsed: ParsedDocFull): boolean {
+  return readSections(parsed).at(-1)?.titlePg ?? parsed.titlePg ?? false
+}
+
 /** the section's own strip; undefined = it has none and inherits */
 export function ownHf(
   state: HfSectionState,
@@ -181,10 +218,10 @@ export function ownHf(
   const own = sec ? state.edits[editKey(sec.lastBlockIndex, kind, variant)] : undefined
   // a copy made by Link to Previous off shows the pictures of the part it copies
   if (own)
-    return { value: own, images: rId ? images : (parts?.[own.sourcePart ?? '']?.images ?? images) }
+    return withNewPictures(own, rId ? images : (parts?.[own.sourcePart ?? '']?.images ?? images))
   if (rId) {
     const shared = pendingForRef(state, kind, variant, rId)
-    return { value: shared ?? hfFromPart(parts?.[rId]), images }
+    return withNewPictures(shared ?? hfFromPart(parts?.[rId]), images)
   }
   // a lone section carries the document-level parse (no reference to look up)
   return single ? { value: docStrip(state.docStrips, kind, variant), images } : undefined

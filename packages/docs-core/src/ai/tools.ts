@@ -38,7 +38,7 @@ import {
   STALE_DOC_ERROR,
   resolveWritePosition,
 } from './tools/tool-helpers'
-import { executeAsyncTool, setPictureWatermark } from './tools/image-tools'
+import { executeAsyncTool, headerFooterPicture, setPictureWatermark } from './tools/image-tools'
 import { executeSyncTool } from './tools/sync-tool'
 export { AGENT_TOOLS } from './tools/agent-tools'
 export { markDocSeen, carryDocSeen, resolveWritePosition } from './tools/tool-helpers'
@@ -240,6 +240,26 @@ export function executeTool(
       if (error instanceof DocsHostUnavailableError) return fail(call.name, error.message)
       throw error
     })
+  // set_header_footer's image: the bytes are read first, then the call runs as usual with them
+  if (call.name === 'set_header_footer' && typeof call.input.image === 'string')
+    return headerFooterPicture(editor, call, signal)
+      .then((read) =>
+        'error' in read
+          ? fail(call.name, read.error)
+          : executeSyncTool(
+              editor,
+              { ...call, input: read.input },
+              numIds,
+              track,
+              scope,
+              comments,
+              hf,
+            ),
+      )
+      .catch((error: unknown) => {
+        if (error instanceof DocsHostUnavailableError) return fail(call.name, error.message)
+        throw error
+      })
   return settle(
     executeSyncTool(editor, call, numIds, track, scope, comments, hf, pageSetup, extras, notes),
   )

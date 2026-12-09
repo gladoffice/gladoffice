@@ -130,6 +130,23 @@ async function pictureBytes(
   return { base64: fetched.base64, mime, natural }
 }
 
+/** set_header_footer's `image` URL read into the `picture` the call then adds (hf-access.ts) */
+export async function headerFooterPicture(
+  editor: Editor,
+  call: AgentToolCall,
+  signal: AbortSignal | undefined,
+): Promise<{ input: Record<string, unknown> } | { error: string }> {
+  const { image, ...input } = call.input
+  const url = String(image).trim()
+  if (!/^https?:\/\/|^data:image\//.test(url))
+    return { error: 'image must be an http(s) or data: image URL' }
+  const bytes = await pictureBytes(editor, url, signal, 'the picture was not added')
+  if ('error' in bytes) return bytes
+  const { base64, mime, natural } = bytes
+  const picture = { base64, mime, widthPx: natural.width, heightPx: natural.height }
+  return { input: { ...input, picture } }
+}
+
 /** insert_picture: sized, optionally floating picture after a block */
 async function insertPicture(
   editor: Editor,

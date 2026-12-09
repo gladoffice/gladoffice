@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // set_header_footer against the section model, shared by the app and the CLI
 // (docs/spec/docs-shared-agent.md, Header/footer formatting, Sections).
-import type { HeaderFooter } from '@gladoffice/docx-engine'
+import type { HeaderFooter, HfParagraph } from '@gladoffice/docx-engine'
 import {
   hfCommitTarget,
   resolveHf,
@@ -11,7 +11,7 @@ import {
   type HfSectionState,
   type HfView,
 } from '../editor/hf-sections'
-import { applyHfText, hfEditText, type HfTextStyle } from '../editor/hf-text'
+import { applyHfText, hfEditText, hfParasOf, type HfTextStyle } from '../editor/hf-text'
 import type { AiHfState } from './protocol'
 
 export interface HfRequest {
@@ -23,6 +23,15 @@ export interface HfRequest {
   linkToPrevious?: boolean
   /** with view first/even: switch that variant off */
   off?: boolean
+  /** a picture to add as its own line (the host has read the bytes) */
+  picture?: HfPicture
+}
+
+export interface HfPicture {
+  base64: string
+  mime: 'image/png' | 'image/jpeg' | 'image/gif'
+  widthPx: number
+  heightPx: number
 }
 
 /** A host's pending header/footer state: the app's file stores, or the CLI's side state. */
@@ -80,15 +89,35 @@ export function setHf(store: HfStore, req: HfRequest): string | null {
     store.setEdits(next.edits)
     store.setLinks(next.links)
   }
-  if (req.text === undefined) return null
+  if (req.text === undefined && !req.picture) return null
   if (view !== 'default' && ownsFlag && !store.variantOn(view)) store.setVariant(view, true)
   const state = store.state()
   const target = hfCommitTarget(state, si, kind, view)
   if (!target) return 'The header/footer section no longer exists.'
   const current = resolveHf(state, si, kind, view).value
+  let next =
+    req.text === undefined ? (current ?? { text: '' }) : applyHfText(current, req.text, req.format)
+  if (req.picture) next = withPicture(next, req.picture, req.format?.align)
   // sections sharing the part are written once on save: the newest edit is the only one kept
   const edits = { ...state.edits }
   for (const key of sharedPartKeys(state, target.owner, kind, view)) delete edits[key]
-  store.setEdits({ ...edits, [target.key]: applyHfText(current, req.text, req.format) })
+  store.setEdits({ ...edits, [target.key]: next })
   return null
+}
+
+const MAX_PICTURE_HEIGHT_PX = 64 // 48 pt: a header logo, not a page-sized picture
+
+/** the picture as its own line at the end of the strip (hf-text.ts keeps it out of the text) */
+export function withPicture(
+  value: HeaderFooter,
+  picture: HfPicture,
+  align: HfParagraph['align'] = 'center',
+): HeaderFooter {
+  const scale = Math.min(1, MAX_PICTURE_HEIGHT_PX / Math.max(1, picture.heightPx))
+  const widthPx = Math.max(1, Math.round(picture.widthPx * scale))
+  const heightPx = Math.max(1, Math.round(picture.heightPx * scale))
+  const newImage = { ...picture, widthPx, heightPx }
+  const dataUrl = `data:${picture.mime};base64,${picture.base64}`
+  const run = { text: '', image: { dataUrl, widthPx, heightPx, xml: '', newImage } }
+  return { ...value, paras: [...hfParasOf(value), { align, runs: [run] }] }
 }
