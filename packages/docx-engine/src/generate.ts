@@ -70,7 +70,12 @@ const EMPTY_SDT =
  * a paragraph with a photo and a VML stamp need not be it.
  */
 export function onPicture(xml: string, rId: string | undefined, edit: (xml: string) => string) {
-  const at = rId ? xml.search(new RegExp(`\\br:(?:embed|link|id)\\s*=\\s*["']${rId}["']`)) : -1
+  const named = new RegExp(`\\br:(?:embed|link|id)\\s*=\\s*["']${rId}["']`)
+  // the reader never opens a fallback, so a neighbour's fallback naming the same image is
+  // not the picture (blanked in place, so positions still hold)
+  const seen = xml.replace(/<mc:Fallback\b[\s\S]*?<\/mc:Fallback>/g, (f) => ' '.repeat(f.length))
+  const hit = rId ? seen.search(named) : -1
+  const at = !rId || hit >= 0 ? hit : xml.search(named)
   const start = at < 0 ? -1 : Math.max(xml.lastIndexOf('<w:r>', at), xml.lastIndexOf('<w:r ', at))
   const end = start < 0 ? -1 : xml.indexOf('</w:r>', at)
   if (end < 0) return edit(xml)
@@ -749,15 +754,38 @@ export function lostMarkers(
     return { starts: '', ends: '' }
   const own = original.replace(TEXTBOX_RE, '')
   let starts = ''
-  // a control with no content holds no run to carry it: it goes to the end of the paragraph
-  // (one nested in another control is left to it)
-  const depth = (at: number) =>
-    (own.slice(0, at).match(/<w:sdt[\s>]/g)?.length ?? 0) -
-    (own.slice(0, at).match(/<\/w:sdt>/g)?.length ?? 0)
-  let ends = [...own.matchAll(/<w:sdt\b[^>]*>(?:(?!<w:sdt[\s>])[\s\S])*?<\/w:sdt>/g)]
-    .filter((m) => depth(m.index) === 0 && !/<w:sdtContent>(?!\s*<\/w:sdtContent>)/.test(m[0]))
-    .map((m) => m[0])
-    .join('')
+  // a control with nothing in it (or only such controls) holds no run to carry it: it goes to
+  // the end of the paragraph, or of the control it was nested in
+  const controls: { start: number; end: number; parent?: number }[] = []
+  const open: number[] = []
+  for (const m of own.matchAll(/<w:sdt[\s>]|<\/w:sdt>/g)) {
+    if (m[0] !== '</w:sdt>') {
+      controls.push({ start: m.index, end: -1, parent: open.at(-1) })
+      open.push(controls.length - 1)
+    } else if (open.length) controls[open.pop()!]!.end = m.index + m[0].length
+  }
+  const xmlOf = (c: (typeof controls)[number]) => own.slice(c.start, c.end)
+  const holdsNothing = (c: (typeof controls)[number]) =>
+    c.end > 0 &&
+    !xmlOf(c)
+      .replace(
+        /<w:sdtPr>[\s\S]*?<\/w:sdtPr>|<w:sdtEndPr\s*\/>|<w:sdtEndPr>[\s\S]*?<\/w:sdtEndPr>/g,
+        '',
+      )
+      .replace(/<\/?w:sdt(?:Content)?(?:\s[^>]*)?\/?>|\s/g, '')
+  let ends = ''
+  const nested: { id: string; xml: string }[] = []
+  for (const c of controls) {
+    const parent = c.parent === undefined ? undefined : controls[c.parent]!
+    if (!holdsNothing(c) || (parent && holdsNothing(parent))) continue
+    if (!parent) ends += xmlOf(c)
+    else {
+      const id = /^<w:sdt\b[^>]*>\s*<w:sdtPr>(?:(?!<\/w:sdtPr>)[\s\S])*?<w:id w:val="([^"]*)"/.exec(
+        xmlOf(parent),
+      )?.[1]
+      if (id !== undefined) nested.push({ id, xml: xmlOf(c) })
+    }
+  }
   for (const m of own.matchAll(COMMENT_MARKER_RE)) {
     const id = idOf(m[0])
     if (carried.has(id) || written.has(`${m[1] ?? m[2]}:${id}`)) continue
@@ -765,11 +793,31 @@ export function lostMarkers(
     else ends += m[0]
   }
   const fields = droppedFields(own)
-  return { starts: fields.code + starts, ends: fields.out + ends }
+  return { starts: fields.code + starts, ends: fields.out + ends, nested }
 }
 
-/** a paragraph with `starts` after its properties and `ends` at its end */
-export function withMarkers(pXml: string, { starts, ends }: { starts: string; ends: string }) {
+type Markers = { starts: string; ends: string; nested?: { id: string; xml: string }[] }
+
+/**
+ * a paragraph with `starts` after its properties, `ends` at its end and each `nested` at the
+ * end of its control (by w:id; one whose control is not written goes)
+ */
+export function withMarkers(pXml: string, { starts, ends, nested }: Markers) {
+  for (const { id, xml } of nested ?? []) {
+    const at = pXml.indexOf(`<w:id w:val="${id}"/>`)
+    const sdt = Math.max(pXml.lastIndexOf('<w:sdt>', at), pXml.lastIndexOf('<w:sdt ', at))
+    if (at < 0 || sdt < 0) continue
+    let depth = 0
+    const tags = /<w:sdt[\s>]|<\/w:sdt>/g
+    tags.lastIndex = sdt
+    for (let m = tags.exec(pXml); m; m = tags.exec(pXml)) {
+      depth += m[0] === '</w:sdt>' ? -1 : 1
+      if (depth) continue
+      const close = pXml.lastIndexOf('</w:sdtContent>', m.index)
+      pXml = pXml.slice(0, close) + xml + pXml.slice(close)
+      break
+    }
+  }
   if (!starts && !ends) return pXml
   // Word's empty paragraph
   if (/^<w:p\b[^>]*\/>$/.test(pXml)) pXml = `${pXml.slice(0, -2)}></w:p>`
@@ -906,11 +954,11 @@ function patchCellXml(tcXml: string, paras: readonly CellParaPatch[]): string | 
     ),
   )
   // a rewritten paragraph keeps its own bookmarks and what the rewrite lost
-  const marks = originals.map((p, i) => {
+  const marks = originals.map((p, i): Markers => {
     if (paras[i] === null) return { starts: '', ends: '' }
     const own = bookmarkMarkers(p)
     const lost = lostMarkers(p, writtenKeys, carried)
-    return { starts: own.starts + lost.starts, ends: own.ends + lost.ends }
+    return { ...lost, starts: own.starts + lost.starts, ends: own.ends + lost.ends }
   })
   // a paragraph split from one in a content control: inside a repeating-section item, as
   // Word's own Enter there adds to the item; else after the controls that end with it
@@ -977,6 +1025,7 @@ function patchCellXml(tcXml: string, paras: readonly CellParaPatch[]): string | 
         withMarkers(written[group[lead]!]!, {
           starts: mine.map((m) => m.starts).join(''),
           ends: mine.map((m) => m.ends).join(''),
+          nested: mine.flatMap((m) => m.nested ?? []),
         }) +
         tcXml.slice(seg.end, at) +
         text(group.slice(lead + 1))
@@ -992,6 +1041,7 @@ function patchCellXml(tcXml: string, paras: readonly CellParaPatch[]): string | 
   const all = {
     starts: originals.map((_, i) => lead[i] + marks[i]!.starts).join(''),
     ends: marks.map((m) => m.ends).join('') + tail,
+    nested: marks.flatMap((m) => m.nested ?? []),
   }
   const none = { starts: '', ends: '' }
   const body = written.map((p, i) => withMarkers(p, i === 0 ? all : none)).join('')

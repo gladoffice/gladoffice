@@ -89,7 +89,7 @@ rules those cases hold:
   change, as Word writes it. When the text
   it holds changed, `w:showingPlcHdr` goes, as in Word once the user types. A control
   with no content (no `w:sdtContent`, or an empty one) is kept at the end of its
-  paragraph. The bookmarks of a paragraph inside a block control (a table of contents)
+  paragraph, or at the end of the control it was nested in. The bookmarks of a paragraph inside a block control (a table of contents)
   stay with it when it is rewritten, also one whose start Word put before the paragraph. The properties
   are never read from pasted HTML. Checkbox controls keep their own handling. A control
   nested in another (OpenDoPE repeats and conditions) is written inside it again, also
@@ -102,7 +102,8 @@ rules those cases hold:
   control. Enter at the very start of a controlled cell paragraph leaves its text in the
   control and puts the new empty paragraph before it (inside a repeating-section item, in
   the item); the editor marks the paragraph Enter made there, so what is typed in it later
-  stays before the control. With cell paragraphs removed or joined, the others go back in their places
+  stays before the control. Enter at the very start of a list item (in a cell or not) puts
+  an empty item of the same list before it, as Word does, and the item keeps its place. With cell paragraphs removed or joined, the others go back in their places
   with their controls; a control left without a paragraph goes, and the removed
   paragraph's bookmarks, comment markers and drawings go to the paragraph it was joined to
   (the one before it, else the one after).
@@ -112,6 +113,9 @@ rules those cases hold:
   - `typing in an inline content control keeps the control`
   - `a content control partly deleted as a tracked change is written once around it`
   - `an inline content control with no content is kept`
+  - `an empty control nested in another control stays inside it`
+  - `Enter at the very start of a controlled list item in a cell keeps its text in the control`
+  - `Enter at the start of a list item puts an empty item before it and keeps the item's anchor`
   - `typing in a table of contents heading keeps its bookmark`
   - `text typed on the line Enter made before a controlled cell paragraph stays before the control`
   - `typing beside an inline content control in a table cell keeps the table as written`

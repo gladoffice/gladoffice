@@ -240,6 +240,29 @@ export const DocListItem = Node.create({
               })
               .run()
           }
+          // Word: Enter at the start of an item adds an empty item before it; the item keeps
+          // its anchor and, in a cell, its content control
+          if ($from.parentOffset === 0)
+            return chain()
+              .command(({ tr }) => {
+                tr.insert(
+                  $from.before(),
+                  node.type.create({
+                    ...node.attrs,
+                    docxIndex: null,
+                    bookmarks: null,
+                    hiddenBookmarks: null,
+                    commentStarts: null,
+                    commentEnds: null,
+                    // kept on one half only (keepOnSplit: false): the item's own
+                    pageBreakBefore: false,
+                    markHidden: false,
+                    cellBefore: typeof node.attrs.cellSource === 'number',
+                  }),
+                )
+                return true
+              })
+              .run()
           return chain()
             .splitBlock()
             .command(({ tr, dispatch }) => {
