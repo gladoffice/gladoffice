@@ -34,6 +34,21 @@ export interface HfPicture {
   heightPx: number
 }
 
+/** a model's `picture` (read by the host from `image`): undefined when absent, null when not a
+ *  png, jpg or gif with a size; only the four fields, so nothing else reaches the saved part */
+export function hfPictureInput(value: unknown): HfPicture | undefined | null {
+  if (value === undefined) return undefined
+  const p = value as Partial<HfPicture> | null
+  if (
+    typeof p?.base64 !== 'string' ||
+    !['image/png', 'image/jpeg', 'image/gif'].includes(p.mime as string) ||
+    !(Number(p.widthPx) > 0 && Number.isFinite(p.widthPx)) ||
+    !(Number(p.heightPx) > 0 && Number.isFinite(p.heightPx))
+  )
+    return null
+  return { base64: p.base64, mime: p.mime!, widthPx: p.widthPx!, heightPx: p.heightPx! }
+}
+
 /** A host's pending header/footer state: the app's file stores, or the CLI's side state. */
 export interface HfStore {
   state(): HfSectionState
