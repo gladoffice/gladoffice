@@ -2,6 +2,6 @@
   "4a605fe8926a847e": "Plages de lignes, texte exact et différences au format unifié.",
   "07e5faea85ea5c6c": "Remplace par du texte les lignes de l’intervalle from..to, bornes incluses.",
   "4d5cf4211e5bae1d": "Insère des lignes avant une ligne.",
-  "cf2d2d2078e0c553": "Remplace le texte exact indiqué. Sans all, il doit apparaître une seule fois.",
+  "f8ab223408f5c9d3": "Remplace un texte exact ou une correspondance d’expression régulière ; sans all, il doit y avoir exactement une occurrence",
   "0ef3ef062b4148c8": "Applique un correctif unifié (diff). Chaque bloc du correctif doit correspondre au texte actuel."
 }

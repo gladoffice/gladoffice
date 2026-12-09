@@ -61,5 +61,10 @@
   "171ae68a623a33c6": "gema (reverb), saturasi, penguatan, pembatas (limiter) dengan clipping lunak, dan kompresi (compression) ringan pada keluaran utama, serta pilihan untuk menyimpan bunyi instrumen dalam file",
   "9305ef6f3d50fb20": "Tempo, nada dasar, atau tanda birama (birama diisi ulang sesuai panjang baru; penanda tempo pada partitur mengikuti tempo)",
   "d0a1c8f49c10886c": "Judul, authors, dan metadata lagu lainnya",
-  "d96ee8029fc60b9a": "Gandakan atau bagi dua semua nilai not pada trek not (termasuk tanda diam, akor, not hias, dan tuplet) di seluruh lagu atau dalam rentang birama. Tanda birama dan tempo tetap; partitur dibagi kembali menjadi birama dan birama berikutnya bergeser"
+  "d96ee8029fc60b9a": "Gandakan atau bagi dua semua nilai not pada trek not (termasuk tanda diam, akor, not hias, dan tuplet) di seluruh lagu atau dalam rentang birama. Tanda birama dan tempo tetap; partitur dibagi kembali menjadi birama dan birama berikutnya bergeser",
+  "ff8bd0e73d4d37c7": "satu rekaman referensi lagu (didengarkan saat menulis, tidak disimpan dalam berkas): letak awal birama 1 dalam rekaman, volume, pembisuan, serta tempo yang terdengar",
+  "105f2daca7fa1a61": "Susunan pengiring suatu gaya, seperti Gaya pengiring di tab Trek: pola bawaan setiap trek otomatis (arpeggio, bas, kick, snare, hi-hat); register, penggantian khusus, instrumen, dan campuran tetap. none: tanpa iringan, trek not dan akor tetap ada",
+  "90b89c38ef56c003": "Deskripsi rekaman referensi lagu (audionya tetap di perangkat atau diberikan ke music render --reference): pemanggilan pertama setReference membutuhkan name, hash (SHA-256 berkas) dan size; selanjutnya hanya bidang yang disebutkan yang berubah",
+  "2dc8449382a73a6f": "Hapus rekaman referensi dari lagu",
+  "baa3bee837baa77b": "Kirim tersendiri: deteksi tempo dari 3 menit pertama rekaman dan tetapkan sebagai tempo lagu (setGlobal bpm)"
 }

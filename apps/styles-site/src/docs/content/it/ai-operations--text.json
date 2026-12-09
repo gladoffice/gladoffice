@@ -2,6 +2,6 @@
   "4a605fe8926a847e": "intervalli di righe, testo esatto e differenze in formato unificato",
   "07e5faea85ea5c6c": "Sostituisce con testo le righe nell’intervallo from..to, estremi inclusi",
   "4d5cf4211e5bae1d": "Inserisce righe prima di una riga",
-  "cf2d2d2078e0c553": "Sostituisce il testo esatto; senza all, il testo deve comparire una sola volta",
+  "f8ab223408f5c9d3": "Sostituisce il testo esatto o una corrispondenza di espressione regolare; senza all deve esserci esattamente una corrispondenza.",
   "0ef3ef062b4148c8": "Applica una patch in formato unificato (diff); ogni blocco deve corrispondere al testo corrente"
 }

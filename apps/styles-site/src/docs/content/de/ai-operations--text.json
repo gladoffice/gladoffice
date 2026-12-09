@@ -2,6 +2,6 @@
   "4a605fe8926a847e": "Zeilenbereiche, exakter Text und Diffs im vereinheitlichten Format.",
   "07e5faea85ea5c6c": "Ersetzt die Zeilen im Bereich from..to einschließlich beider Grenzen durch Text.",
   "4d5cf4211e5bae1d": "Fügt Zeilen vor einer Zeile ein.",
-  "cf2d2d2078e0c553": "Ersetzt exakt übereinstimmenden Text. Ohne all muss er genau einmal vorkommen.",
+  "f8ab223408f5c9d3": "Ersetzt exakten Text oder einen Treffer eines regulären Ausdrucks; ohne all muss es genau einen Treffer geben",
   "0ef3ef062b4148c8": "Wendet eine Änderung im Unified-Diff-Format (diff) an. Jeder Änderungsblock muss zum aktuellen Text passen."
 }

@@ -61,5 +61,10 @@
   "171ae68a623a33c6": "Gema (reverb), pemacuan, gandaan, penghad (limiter) dengan pengklipan lembut, dan pemampatan (compression) ringan pada keluaran induk, serta pilihan untuk menyimpan bunyi alat muzik dalam fail",
   "9305ef6f3d50fb20": "Tempo, nada dasar atau tanda masa (bar diisi semula mengikut panjang baharu; tanda tempo bertulis turut mengikut perubahan tempo)",
   "d0a1c8f49c10886c": "Tajuk, authors dan metadata lagu yang lain",
-  "d96ee8029fc60b9a": "Gandakan atau bahagi dua semua nilai not pada trek not (tanda rehat, kord, not hiasan dan tuplet) dalam seluruh lagu atau julat bar. Tanda masa dan tempo kekal; sempadan bar disusun semula dan bar seterusnya beralih."
+  "d96ee8029fc60b9a": "Gandakan atau bahagi dua semua nilai not pada trek not (tanda rehat, kord, not hiasan dan tuplet) dalam seluruh lagu atau julat bar. Tanda masa dan tempo kekal; sempadan bar disusun semula dan bar seterusnya beralih.",
+  "ff8bd0e73d4d37c7": "satu rakaman rujukan lagu (untuk didengar semasa menulis skor, tidak disimpan dalam fail): kedudukan mula bar 1 dalam rakaman, kelantangan dan status bisu serta tempo yang dikesan",
+  "105f2daca7fa1a61": "Kumpulan alat muzik bagi sesuatu gaya seperti Gaya iringan pada tab Trek: tetapkan corak lalai setiap trek automatik (arpeggio, bes, dram tendang, dram jerat, hi-hat); daftar nada, tetapan pengganti, alat muzik dan adunan dikekalkan. none: tiada iringan, trek not dan kord dikekalkan",
+  "90b89c38ef56c003": "Tentukan maklumat rakaman rujukan lagu (audionya kekal pada peranti atau diberikan kepada music render --reference). setReference yang pertama memerlukan name, hash (SHA-256 fail) dan size. Selepas itu, hanya medan yang dinyatakan akan berubah",
+  "2dc8449382a73a6f": "Buang rakaman rujukan daripada lagu",
+  "baa3bee837baa77b": "Hantar bersendirian: kesan tempo daripada 3 minit pertama rakaman dan tulis sebagai tempo lagu (setGlobal bpm)"
 }

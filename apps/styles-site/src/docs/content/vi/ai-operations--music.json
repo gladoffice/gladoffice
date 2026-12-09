@@ -61,5 +61,10 @@
   "171ae68a623a33c6": "Độ vang tổng (reverb), mức đẩy tín hiệu (drive), độ khuếch đại, bộ giới hạn dùng xén đỉnh mềm (limiter), độ nén nhẹ (compression), và tùy chọn lưu âm sắc nhạc cụ trong tệp",
   "9305ef6f3d50fb20": "Tốc độ, giọng hoặc số chỉ nhịp (các ô nhịp được điền lại cho đúng độ dài mới; các chỉ dẫn tốc độ đã ghi cũng đổi theo tốc độ chung)",
   "d0a1c8f49c10886c": "Tiêu đề, tác giả (authors) và các siêu dữ liệu khác của bài hát",
-  "d96ee8029fc60b9a": "Tăng gấp đôi hoặc giảm một nửa mọi trường độ trên các rãnh ghi nốt (kể cả dấu lặng, hợp âm, nốt hoa mỹ và nhóm chia nốt bất quy tắc), trong toàn bộ bài hát hay một khoảng ô nhịp. Số chỉ nhịp và tốc độ không đổi; âm nhạc được chia ô nhịp lại và các ô nhịp sau dịch chuyển theo"
+  "d96ee8029fc60b9a": "Tăng gấp đôi hoặc giảm một nửa mọi trường độ trên các rãnh ghi nốt (kể cả dấu lặng, hợp âm, nốt hoa mỹ và nhóm chia nốt bất quy tắc), trong toàn bộ bài hát hay một khoảng ô nhịp. Số chỉ nhịp và tốc độ không đổi; âm nhạc được chia ô nhịp lại và các ô nhịp sau dịch chuyển theo",
+  "ff8bd0e73d4d37c7": "bản thu tham chiếu duy nhất của bài hát (để nghe khi viết nhạc, không lưu trong tệp): vị trí bắt đầu ô nhịp 1, âm lượng, chế độ tắt tiếng và nhịp độ nghe được trong bản thu",
+  "105f2daca7fa1a61": "Ban nhạc của một kiểu đệm, như mục Kiểu đệm trên thẻ Rãnh: mẫu mặc định cho mỗi rãnh tự động (hợp âm rải, bass, trống kick, snare, hi-hat); giữ nguyên âm khu, thiết lập ghi đè, nhạc cụ và bản phối. none: không đệm, vẫn giữ các rãnh nốt nhạc và hợp âm",
+  "90b89c38ef56c003": "Mô tả bản thu tham chiếu của bài hát (âm thanh nằm trên thiết bị hoặc được cung cấp cho music render --reference): lần gọi setReference đầu tiên cần name, hash (SHA-256 của tệp) và size; sau đó chỉ các trường được nêu mới thay đổi",
+  "2dc8449382a73a6f": "Xóa bản thu tham chiếu khỏi bài hát",
+  "baa3bee837baa77b": "Gửi riêng: phát hiện nhịp độ từ 3 phút đầu bản thu và ghi thành nhịp độ bài hát (setGlobal bpm)"
 }

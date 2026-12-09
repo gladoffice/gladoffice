@@ -61,5 +61,10 @@
   "171ae68a623a33c6": "Pogłos sumy (reverb), nasycenie, wzmocnienie, limiter z łagodnym obcinaniem sygnału, delikatna kompresja (compression) i decyzja, czy plik zachowuje brzmienia instrumentów",
   "9305ef6f3d50fb20": "Tempo, tonacja lub metrum (takty są ponownie wypełniane zgodnie z nową długością; oznaczenia tempa w zapisie zmieniają się wraz z tempem)",
   "d0a1c8f49c10886c": "Tytuł, autorzy (authors) i pozostałe metadane utworu",
-  "d96ee8029fc60b9a": "Podwój lub zmniejsz o połowę każdą wartość rytmiczną na ścieżkach nutowych (pauzy, akordy, przednutki, grupy nieregularne) w całym utworze lub zakresie taktów. Metrum i tempo pozostają bez zmian, zapis jest ponownie dzielony na takty, a dalsze takty się przesuwają"
+  "d96ee8029fc60b9a": "Podwój lub zmniejsz o połowę każdą wartość rytmiczną na ścieżkach nutowych (pauzy, akordy, przednutki, grupy nieregularne) w całym utworze lub zakresie taktów. Metrum i tempo pozostają bez zmian, zapis jest ponownie dzielony na takty, a dalsze takty się przesuwają",
+  "ff8bd0e73d4d37c7": "jedyne nagranie odniesienia utworu (do odsłuchu w trakcie pisania, nigdy niezapisywane w pliku): położenie początku taktu 1, głośność, wyciszenie i wykryte tempo",
+  "105f2daca7fa1a61": "Zespół w danym stylu, jak przy wyborze stylu akompaniamentu na karcie Ścieżki: domyślny schemat każdej ścieżki automatycznej (arpeggio, bas, stopa, werbel, hi-hat). Rejestry, ustawienia indywidualne, instrumenty i miks pozostają. none: bez akompaniamentu, ścieżki nut i akordy pozostają",
+  "90b89c38ef56c003": "Opis nagrania odniesienia utworu (dźwięk pozostaje na urządzeniu lub jest przekazywany do music render --reference): pierwsze setReference wymaga name, hash (SHA-256 pliku) i size; później zmieniają się tylko wskazane pola",
+  "2dc8449382a73a6f": "Usuwa nagranie odniesienia z utworu",
+  "baa3bee837baa77b": "Wyślij osobno: wykrywa tempo nagrania na podstawie pierwszych 3 minut i zapisuje je jako tempo utworu (setGlobal bpm)"
 }
