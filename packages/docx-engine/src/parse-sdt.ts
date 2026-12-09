@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 // Structured document tags (w:sdt): block-level SDT classification and the
 // split of an SDT's run/table content.
 import type { SdtShell } from './types'
