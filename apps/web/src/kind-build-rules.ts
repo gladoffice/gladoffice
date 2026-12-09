@@ -383,6 +383,19 @@ export const audioOnUse: AfterOpenRule[] = [
     module: /\/apps\/audio\/src\/ask-bitrate\.ts$/,
     why: 'the bitrate dialog of Save As MP3 or Ogg Opus (audio.md, Formats), so a first offline Save As MP3 gets to its encoder',
   },
+  {
+    module: /\/packages\/audio-core\/src\/encoders\/(?:opus|opus-config|encode)\.ts$/,
+    why: "Save As Ogg Opus: the encoder's check that offers the format, the mix-down and the encoder (encode/save.ts), so a first offline Save As Ogg finds them",
+  },
+  {
+    module: /\/apps\/audio\/src\/(?:label-export|command-search)\.ts$/,
+    why: 'Export label ranges and the command search, so their first offline use finds them',
+  },
+  {
+    module:
+      /\/(?:apps\/audio\/src\/SoundPicker\.svelte|packages\/music-core\/src\/sfx\/index\.ts)$/,
+    why: 'the sound effects picker and the renderer of the sounds it inserts, so a first offline insert finds them',
+  },
 ]
 
 /** the encode Worker's own lazy parts (`workerPartsOnUse`; audio.md, Budgets) */

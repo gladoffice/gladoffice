@@ -259,6 +259,27 @@ describe('the sound-tags chunk', () => {
   })
 })
 
+describe('the ogg-opus chunk', () => {
+  it("Save As Ogg Opus's mix-down and encoder are one chunk, apart from the MP3 encoder and the video export", () => {
+    for (const file of ['encode.ts', 'opus.ts', 'resample-stereo.ts'])
+      expect(sharedLibraryChunk(`/repo/packages/audio-core/src/encoders/${file}`), file).toBe(
+        'ogg-opus',
+      )
+    // the format check loads alone with the Save As list; the MP3 encoder stays apart
+    expect(
+      sharedLibraryChunk('/repo/packages/audio-core/src/encoders/opus-config.ts'),
+    ).toBeUndefined()
+    expect(sharedLibraryChunk('/repo/packages/audio-core/src/encoders/mp3.ts')).toBeUndefined()
+  })
+
+  it("the FLAC encoder Audio preloads is a chunk of its own, never in the MP3 encoder's", () => {
+    expect(sharedLibraryChunk('/repo/packages/audio-core/src/flac.ts')).toBe('flac')
+    // the encoder it wraps, which imports nothing at run time
+    expect(sharedLibraryChunk('/repo/packages/music-core/src/flac.ts')).toBe('flac')
+    expect(sharedLibraryChunk('/repo/packages/audio-core/src/flac-decode.ts')).toBeUndefined()
+  })
+})
+
 describe('the shapes chunk', () => {
   it('the shape gallery and its clip paths are one chunk, and nothing else joins it', () => {
     expect(uiShapes.test('/repo/packages/ui/src/shape-clip.ts')).toBe(true)

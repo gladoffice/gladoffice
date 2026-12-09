@@ -258,7 +258,7 @@ for (const item of [
 }
 
 // docs/spec/audio.md, Budgets: the on-use parts and the encode Worker's own parts offline
-test("Audio opened once online shows a WAV's labels and saves it as FLAC and MP3 offline", async ({
+test("Audio opened once online shows a WAV's labels and saves it as FLAC, MP3 and Ogg offline", async ({
   page,
   context,
   browserName,
@@ -289,6 +289,9 @@ test("Audio opened once online shows a WAV's labels and saves it as FLAC and MP3
     /\/mp3-[^/]+\.js$/,
     /\/rusty_mp3-[^/]+\.wasm$/,
     /\/project-media-[^/]+\.js$/,
+    /\/ask-bitrate-[^/]+\.js$/,
+    /\/ogg-opus-[^/]+\.js$/,
+    /\/opus-config-[^/]+\.js$/,
   ])
     expect(
       required.some((path) => part.test(path)),
@@ -332,6 +335,9 @@ test("Audio opened once online shows a WAV's labels and saves it as FLAC and MP3
   // the encode Worker's MP3 encoder and its WebAssembly
   const mp3 = (await saveDownload(page, testInfo, 'labelled.mp3', 'mp3')).bytes
   expect(mp3.subarray(0, 3).toString('latin1') === 'ID3' || mp3[0] === 0xff).toBe(true)
+  // the page's Ogg Opus check, mix-down and encoder
+  const ogg = (await saveDownload(page, testInfo, 'labelled.ogg', 'ogg')).bytes
+  expect(ogg.subarray(0, 4).toString('latin1')).toBe('OggS')
   await expect(page.locator('#notices [role="alert"]')).toHaveCount(0)
 })
 

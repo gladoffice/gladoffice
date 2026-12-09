@@ -403,6 +403,24 @@ export function audioEffectOpeningErrors(preload) {
 }
 
 /**
+ * Audio's offline copy, its likely and on-use parts with it, holds no 3D, artboard export or
+ * canvas, or image editor code: Rollup can group an Audio part with the video export (the MP3
+ * encoder's shared chunk), which brings three.js and the artboard into Audio's idle preload
+ * (config/shared-helpers.ts, oggOpus and audioFlac; audio.md, Budgets).
+ */
+export function audioOfflineErrors(preload, report) {
+  // the artboard's sound labels are Audio's too (artboard/src/sound)
+  const foreign =
+    /(?:^|\/)(?:node_modules\/three\/|packages\/image-editor\/|packages\/artboard\/src\/(?:export|components)\/)/
+  return (preload.editors?.audio ?? []).flatMap((file) => {
+    const module = (report.modules?.[file] ?? []).find((id) =>
+      foreign.test(id.replaceAll('\\', '/')),
+    )
+    return module ? [`Audio's offline copy holds ${file}, with ${module}.`] : []
+  })
+}
+
+/**
  * The platform's entry chunk is in the shell and most editors' first opens: the agent RPC (the shell's and
  * the editor frame's, imported from `@gladoffice/platform/agent-rpc`) stays out of it, so a
  * page editor (a viewer, Audio, Image, SVG) does not load it (docs/spec/agent-rpc.md).

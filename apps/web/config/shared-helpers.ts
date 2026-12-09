@@ -506,3 +506,19 @@ export const soundTags =
  * own); one request on export, never in a first open.
  */
 export const mp4Helpers = /\/packages\/audio-core\/src\/encoders\/(?:aac-choice|mp4-times)\.ts$/
+
+/**
+ * Save As Ogg Opus's mix-down and encoder (`encoders/encode.ts`, `opus.ts`, `resample-stereo.ts`;
+ * docs/spec/audio.md, Budgets) as ONE chunk, `ogg-opus`, on use. Left to Rollup they sat in the
+ * 555 KB MP3 encoder's chunk, whose other modules import three.js, the artboard's mount and the
+ * image editor: one Save As Ogg loaded about 2.7 MB, and Audio's offline copy with them.
+ */
+export const oggOpus = /\/packages\/audio-core\/src\/encoders\/(?:encode|opus|resample-stereo)\.ts$/
+
+/**
+ * The FLAC file writer Audio preloads after its opening (`audio-core/src/flac.ts`, kindBuild
+ * `likelyAfterOpen`) with the encoder it wraps (`music-core/src/flac.ts`), as a chunk of their
+ * own, `flac`: with `encode.ts` in `ogg-opus`, Rollup moved them into the MP3 encoder's chunk,
+ * and Audio's idle preload then fetched that chunk's video export imports (140 files, not 26).
+ */
+export const audioFlac = /\/packages\/(?:audio|music)-core\/src\/flac\.ts$/

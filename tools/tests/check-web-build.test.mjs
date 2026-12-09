@@ -33,6 +33,7 @@ import {
   packageFolderOpeningErrors,
   platformEntryErrors,
   audioEffectOpeningErrors,
+  audioOfflineErrors,
   svgFontEmbedOpeningErrors,
   PICKER_BROWSE_GZIP,
   PICKER_SEARCH_GZIP,
@@ -248,6 +249,25 @@ test("Audio's first open holds no effect Worker", () => {
     }).join(),
     /effect runner and dialog/,
   )
+})
+
+test("Audio's offline copy holds no 3D, artboard export or canvas, or image editor code", () => {
+  const preload = { editors: { audio: ['assets/index-ab12.js', 'assets/mp3-Cd34.js'] } }
+  const report = (module) => ({
+    modules: {
+      'assets/index-ab12.js': ['apps/audio/src/index.ts'],
+      'assets/mp3-Cd34.js': ['packages/audio-core/src/encoders/mp3.ts', module],
+    },
+  })
+  assert.deepEqual(audioOfflineErrors(preload, report('packages/audio-core/src/flac.ts')), [])
+  // the sound labels Audio shares with the artboard
+  assert.deepEqual(audioOfflineErrors(preload, report('packages/artboard/src/sound/labels.ts')), [])
+  for (const module of [
+    'node_modules/three/build/three.module.js',
+    'packages/artboard/src/export/video/encoder.ts',
+    'packages/image-editor/src/codec.ts',
+  ])
+    assert.match(audioOfflineErrors(preload, report(module)).join(), /assets\/mp3-Cd34\.js/)
 })
 
 test('SVG first open holds no font embedding list', () => {

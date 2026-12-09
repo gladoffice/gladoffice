@@ -215,6 +215,21 @@ it("an Audio opened once online keeps Save's write guard, the label strip and th
   lazy('assets/LabelStrip-L.js', 'apps/audio/src/LabelStrip.svelte')
   // the bitrate an MP3's Save As asks before the Worker encodes it
   lazy('assets/ask-bitrate-B.js', 'apps/audio/src/ask-bitrate.ts')
+  // the page's other parts on first use: Save As Ogg Opus, Export label ranges, the command
+  // search, the sound effects picker with the sounds it renders
+  const onUse = {
+    'assets/opus-O.js': 'packages/audio-core/src/encoders/opus.ts',
+    'assets/opus-config-C.js': 'packages/audio-core/src/encoders/opus-config.ts',
+    'assets/encode-N.js': 'packages/audio-core/src/encoders/encode.ts',
+    'assets/label-export-X.js': 'apps/audio/src/label-export.ts',
+    'assets/command-search-S.js': 'apps/audio/src/command-search.ts',
+    'assets/SoundPicker-P.js': 'apps/audio/src/SoundPicker.svelte',
+    'assets/index-F.js': 'packages/music-core/src/sfx/index.ts',
+  }
+  for (const [file, module] of Object.entries(onUse)) {
+    audio.dynamicImports.push(file)
+    lazy(file, module)
+  }
   // the encode Worker's own lazy parts: a FLAC's tag writer, the MP3 encoder with the
   // WebAssembly its code names, the float WAV writer; the bundled AAC is the full offline
   // plan's (offline-plan.ts, aacCode)
@@ -254,6 +269,7 @@ it("an Audio opened once online keeps Save's write guard, the label strip and th
     'assets/write-guard-G.js',
     'assets/LabelStrip-L.js',
     'assets/ask-bitrate-B.js',
+    ...Object.keys(onUse),
     'assets/tags-T.js',
     'assets/mp3-M.js',
     'assets/rusty_mp3-W.wasm',

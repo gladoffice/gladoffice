@@ -1092,16 +1092,22 @@ offline`), and the installed app's idle prefetch holds Audio among the editors i
 offline use, so a fresh install opens a sound file offline (shell.md, Installed app). More
 parts load on first use and are kept in Audio's offline copy and its on-use parts, never
 its opening: Save to a picked file's write guard (the platform's `write-guard`) and the label
-strip (`LabelStrip.svelte`) of a project or a WAV with labels and the bitrate dialog of Save
-As MP3 or Ogg Opus (`ask-bitrate`) (`onUseAfterOpen`), and the
+strip (`LabelStrip.svelte`) of a project or a WAV with labels, the bitrate dialog of Save
+As MP3 or Ogg Opus (`ask-bitrate`), Save As Ogg Opus's check, mix-down and encoder
+(`encoders/opus-config`; `encoders/encode`, `encoders/opus` and `resample-stereo` as one
+chunk, `ogg-opus`, apart from the MP3 encoder's chunk and the video export it shares:
+`apps/web/tests/shared-helpers.test.ts`, `Save As Ogg Opus's mix-down and encoder are one
+chunk, apart from the MP3 encoder and the video export`), Export label ranges
+(`label-export`), the command search (`command-search`) and the sound effects picker
+(`SoundPicker.svelte` with `@gladoffice/music-core/sfx`) (`onUseAfterOpen`), and the
 encode Worker's own lazy parts (`workerPartsOnUse`; shell.md, Idle preload of the main
 editors): the tag writer (`tags`) of every FLAC it encodes, the MP3 encoder with its
 WebAssembly, and the float WAV writer (`project-media`) of a float WAV's faithful save. So an
-Audio opened once online shows a WAV's labels and saves an edited FLAC, MP3 or float WAV
-offline (`apps/web/tests/editor-preload.test.ts`: `an Audio opened once online keeps Save's
-write guard, the label strip and the encode Worker's own parts offline`; E2E
-`e2e/web/offline.spec.ts`: `Audio opened once online shows a WAV's labels and saves it as FLAC
-and MP3 offline`). The bundled AAC encoder, which only a browser without its own needs, stays
+Audio opened once online shows a WAV's labels and saves an edited FLAC, MP3 or float WAV, or
+as Ogg Opus, offline (`apps/web/tests/editor-preload.test.ts`: `an Audio opened once online
+keeps Save's write guard, the label strip and the encode Worker's own parts offline`; E2E
+`e2e/web/offline.spec.ts`: `Audio opened once online shows a WAV's labels and saves it as FLAC,
+MP3 and Ogg offline`). The bundled AAC encoder, which only a browser without its own needs, stays
 in the installed app's full offline copy (video.md, 4 › The bundled AAC encoder). To make room in every editor's first open, the preload list records its sizes
 in KiB (architecture.md, Build and hosting). A failed load fails the opening with
 the shell's Try again, or says why in the toolbar for an Import. Record
