@@ -628,6 +628,5 @@ export default {
   sampledFile:
     'इस गीत में सैंपल-आधारित वाद्ययंत्र हैं जिन्हें यह संस्करण अभी नहीं बजा सकता। यहाँ गीत केवल पढ़ा जा सकता है। सैंपल के बिना प्रतिलिपि रखने के लिए ‘इस रूप में सहेजें’ चुनें।',
   infoDropped: 'यह फ़ॉर्मैट {fields} को नहीं रख सकता, इसलिए फ़ाइल इनके बिना सहेजी गई।',
-  // English until Dot translates it (TR44)
-  reportMeasures: 'measures {list}',
+  reportMeasures: 'बार {list}',
 } satisfies MusicStrings

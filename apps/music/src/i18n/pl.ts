@@ -636,6 +636,5 @@ export default {
   sampledFile:
     'W utworze użyto instrumentów próbkowanych, których ta wersja nie potrafi jeszcze odtworzyć. Utwór jest tu tylko do odczytu. Wybierz Zapisz jako, aby zachować kopię bez próbek.',
   infoDropped: 'Ten format nie obsługuje pól: {fields}. Plik zapisano bez nich.',
-  // English until Dot translates it (TR44)
-  reportMeasures: 'measures {list}',
+  reportMeasures: 'takty {list}',
 } satisfies MusicStrings

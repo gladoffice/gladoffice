@@ -638,6 +638,5 @@ export default {
     'Dit nummer gebruikt gesamplede instrumenten die deze versie nog niet kan afspelen. Het is hier alleen-lezen. Gebruik Opslaan als om een kopie zonder samples te bewaren.',
   infoDropped:
     'Dit formaat ondersteunt {fields} niet. Het bestand is zonder die velden geschreven.',
-  // English until Dot translates it (TR44)
-  reportMeasures: 'measures {list}',
+  reportMeasures: 'maten {list}',
 } satisfies MusicStrings

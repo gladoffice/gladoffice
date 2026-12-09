@@ -622,6 +622,5 @@ export default {
   sampledFile:
     'השיר משתמש בכלי נגינה מבוססי דגימות שגרסה זו עדיין אינה יכולה לנגן. כאן אפשר לפתוח אותו לקריאה בלבד. כדי לשמור עותק ללא הדגימות, יש לבחור ״שמירה בשם״.',
   infoDropped: 'הפורמט הזה אינו תומך בשדות {fields}, ולכן הקובץ נשמר בלעדיהם.',
-  // English until Dot translates it (TR44)
-  reportMeasures: 'measures {list}',
+  reportMeasures: 'תיבות {list}',
 } satisfies MusicStrings
