@@ -138,7 +138,10 @@ Export dialog already show, so "word", "markdown" or "folder" finds its type.
   (the dialog is asked only then; one type is File › Save As…). The shell offers the list to
   the File menu with the rest of its offer (`FileMenuOffer.saveTypes`, `{ id, label, labelEn }`:
   the type's name as the dialog shows it, in the interface language and in English, so no
-  editor and no search string holds a format name). The shared code (`sharedCommands`) makes
+  editor and no search string holds a format name). An editor in a frame and one mounted in
+  the page (Image, Audio, Music, Code) get the same offer, also when the editor names its types
+  only after it mounts ("a page editor's Save As types reach the File menu offer once it has
+  mounted"). The shared code (`sharedCommands`) makes
   the entries, right after File › Save As…: id `file-menu.saveAs.<type id>`, name **Save as
   {type}** ("Save as Word Document (.docx)", "Save as GladOffice Document Folder (.gladdoc)";
   the one new string, `saveAsType`), path File › Save As…, place `menu`, disabled as File ›

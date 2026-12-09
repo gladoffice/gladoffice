@@ -283,8 +283,11 @@ export class Tab {
    * cross-format Save As): an import report does not make its next save ask where.
    */
   reopenedOnSave = false
-  /** the formats Save As offers, when the editor writes more than its own */
-  saveFormats?: SaveFormat[]
+  /**
+   * the formats Save As offers, when the editor writes more than its own; state, so the File
+   * menu offer of a page editor follows them (they arrive after the offer is first made)
+   */
+  saveFormats = $state.raw<SaveFormat[] | undefined>()
   /** the extensions the editor's compare takes, lower case (docs/spec/version-history.md) */
   compareExtensions?: string[]
   /** the file id a record of this tab succeeded for: its saves need not read what they replace */
