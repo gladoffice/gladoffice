@@ -11,11 +11,14 @@ import {
   arrange,
   checkScore,
   freeLicenseOf,
+  fromSourceRecord,
   parseMusicFile,
   secondsAt,
   serialize,
   withComposers,
+  writeMusicText,
   type MusicDoc,
+  type SourceRecord,
 } from '@gladoffice/music-core'
 import type { LibraryCatalog, LibraryPiece, LibraryStyle, StyleGroup } from '../src/catalog'
 import { CLASSICAL_PERIODS, SHARDS, STYLE_GROUPS, isShardPiece } from '../src/catalog'
@@ -56,12 +59,61 @@ export interface StyleDefinition {
 /**
  * A score from outside the repository (a delivery, the classical sources, a baseline
  * library): a schema 1 file is converted by tools/gladmusic-schema1.ts first
- * (docs/spec/music-library.md, Duet), then read through the strict gate.
+ * (docs/spec/music-library.md, Duet), the development layout and the old meta of the
+ * classical sources are rewritten (Import), then it is read through the strict gate.
+ * `lyricLangs` names the development layout's verses as lyric versions (Classical pieces).
  */
-export function readOutsideScore(input: Uint8Array | string): MusicDoc {
-  return parseMusicFile(
-    convertSchema1(typeof input === 'string' ? input : new TextDecoder().decode(input)),
-  )
+export function readOutsideScore(
+  input: Uint8Array | string,
+  lyricLangs?: readonly string[],
+): MusicDoc {
+  const text = typeof input === 'string' ? input : new TextDecoder().decode(input)
+  const raw: unknown = JSON.parse(text.charCodeAt(0) === 0xfeff ? text.slice(1) : text)
+  if (!isRecord(raw) || !isRecord(raw.meta)) return parseMusicFile(convertSchema1(text))
+  const meta = currentMeta(raw.meta)
+  const development =
+    Array.isArray(raw.sections) &&
+    raw.sections.some(
+      (s) => isRecord(s) && Array.isArray(s.bars) && s.bars.some((b) => isRecord(b?.notes)),
+    )
+  if (!development) return parseMusicFile(convertSchema1(JSON.stringify({ ...raw, meta })))
+  const doc = { ...raw, schema: 2, meta } as unknown as MusicDoc
+  if (lyricLangs?.length) versionLyrics(doc, lyricLangs)
+  return parseMusicFile(writeMusicText(doc))
+}
+
+/** The verses as lyric versions: with one language every verse is in it, else verse n in the nth. */
+function versionLyrics(doc: MusicDoc, langs: readonly string[]): void {
+  doc.lyrics = {
+    default: langs[0]!,
+    versions: Object.fromEntries(langs.map((lang) => [lang, { lang }])),
+  }
+  for (const section of doc.sections)
+    for (const bar of section.bars)
+      for (const events of Object.values(bar.notes))
+        for (const event of events)
+          event.lyric = event.lyric?.map((words) =>
+            langs.length === 1
+              ? { ...words, version: langs[0]! }
+              : { ...words, verse: undefined, version: langs[(words.verse ?? 1) - 1]! },
+          )
+}
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  !!value && typeof value === 'object' && !Array.isArray(value)
+
+/** `meta` from before the common metadata: `composer`, and `source` as a record. */
+function currentMeta(meta: Record<string, unknown>): Record<string, unknown> {
+  const { composer, source, ...rest } = meta
+  return {
+    ...rest,
+    ...(typeof composer === 'string' ? { authors: [{ name: composer, role: 'composer' }] } : {}),
+    ...(isRecord(source)
+      ? fromSourceRecord(source as unknown as SourceRecord)
+      : source === undefined
+        ? {}
+        : { source }),
+  }
 }
 
 /** Why a piece cannot be taken, or null when it passes (step 1, Gate). */

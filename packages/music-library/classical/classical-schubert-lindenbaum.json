@@ -11,5 +11,6 @@
   "moods": ["calm", "bright"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top500/schubert-lindenbaum.gladmusic"
+  "from": "top500/schubert-lindenbaum.gladmusic",
+  "lyrics": ["de"]
 }

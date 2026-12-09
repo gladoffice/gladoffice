@@ -58,7 +58,8 @@
   })
   let motion = $state(readMotion())
   // the choices shown follow an import or another tab's change (shell.md, Icon hover motion):
-  // an import of the settings marks the motion level again, Region included
+  // an import of the settings marks the motion level again, Region included; another tab's
+  // import that leaves Motion as it was reaches this page only as storage events
   $effect(() => {
     const refresh = () => {
       motion = readMotion()
@@ -66,7 +67,11 @@
       paperChoice = storedPaper()
     }
     addEventListener(MOTION_CHANGE, refresh)
-    return () => removeEventListener(MOTION_CHANGE, refresh)
+    addEventListener('storage', refresh)
+    return () => {
+      removeEventListener(MOTION_CHANGE, refresh)
+      removeEventListener('storage', refresh)
+    }
   })
   /** Ask for a note when saving: shown once a folder keeps history (git-folder.md) */
   let hasGitFolders = $state(false)

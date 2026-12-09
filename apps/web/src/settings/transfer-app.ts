@@ -7,6 +7,7 @@
 import { platform, type OfficeFile } from '@gladoffice/platform'
 import { readLocalPref } from '@gladoffice/platform/local-pref'
 import { markMotionLevel } from '@gladoffice/platform/motion-level'
+import { setRegionMark } from '@gladoffice/platform/region'
 import { isLang } from '@gladoffice/i18n'
 import { setUpdateMode, updateInfo, type UpdateMode } from '../lib/desktop-updates'
 import { theme, toggleTheme } from '../lib/theme.svelte'
@@ -57,6 +58,9 @@ export async function applyOnScreen(categories: readonly Category[]): Promise<vo
   if (categories.includes('settings')) {
     ui.homeHeading = !hiddenHome('heading')
     ui.homeDescriptions = !hiddenHome('descriptions')
+    // a Region choice storage refused earlier in the visit gives way to the imported one,
+    // Region default included (shell.md, Settings › Region)
+    setRegionMark('region', undefined)
     // the icons' hover motion follows an imported Motion choice (shell.md, Icon hover motion)
     markMotionLevel(null)
   }

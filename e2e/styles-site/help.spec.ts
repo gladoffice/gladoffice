@@ -903,7 +903,7 @@ test('the JSON-LD of each page type parses and names its type', async ({ page })
   }
 })
 
-test('every guide opens in English and German with its headings and no broken Help link', async ({
+test('every guide opens in English and German with its headings, its numbered steps in order and no broken Help link', async ({
   page,
   request,
 }) => {
@@ -919,7 +919,7 @@ test('every guide opens in English and German with its headings and no broken He
         readFileSync(existsSync(file) ? file : join(content, 'en/guides', `${id}.json`), 'utf8'),
       ) as {
         h1: string
-        sections?: { h2: string }[]
+        sections?: { h2: string; steps?: { title: string }[] }[]
         faq?: { q: string }[]
       }
       const path = lang === 'en' ? `/help/${id}` : `/${lang}/help/${id}`
@@ -932,6 +932,14 @@ test('every guide opens in English and German with its headings and no broken He
           path,
         ).toHaveCount(1)
       }
+      // a numbered list per section with steps, its items in the content's order
+      const steps = (guide.sections ?? []).filter((s) => s.steps).map((s) => s.steps!)
+      const lists = main.locator('ol.steps')
+      await expect(lists, path).toHaveCount(steps.length)
+      for (const [i, list] of steps.entries())
+        await expect(lists.nth(i).locator(':scope > li h3'), path).toHaveText(
+          list.map((s) => s.title),
+        )
       for (const { q } of guide.faq ?? []) await expect(main, path).toContainText(q)
       const hrefs = await main
         .locator('a[href]')

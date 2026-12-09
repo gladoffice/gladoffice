@@ -77,6 +77,15 @@ it('a stored region wins and an unknown one is ignored', () => {
   expect(regionCodes().length).toBeGreaterThan(240)
 })
 
+it("an editor frame reads the shell's refused Region choice, not its own document's", () => {
+  browser(['en-US'])
+  // the shell marks a choice storage refused on its own root; the frame's root has no mark
+  vi.stubGlobal('top', { document: { documentElement: { dataset: { region: 'DE' } } } })
+  expect(region()).toBe('DE')
+  vi.stubGlobal('top', { document: { documentElement: { dataset: {} } } })
+  expect(region()).toBe('US')
+})
+
 it('Letter regions print on Letter and the rest on A4', () => {
   for (const code of ['US', 'CA', 'MX', 'PH', 'CL', 'CO', 'PR'])
     expect(paperForRegion(code)).toBe('Letter')

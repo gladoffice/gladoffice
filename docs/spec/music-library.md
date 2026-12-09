@@ -123,7 +123,17 @@ there (`authorName`: `opus-5.5 medium` is "Claude Opus 5.5 medium"; nothing list
 allowed authors, but a Claude model needs its effort, docs/spec/author-names.md). Duet still writes `.gladmusic` schema 1: the gate converts such a score
 with `tools/gladmusic-schema1.ts` (`readOutsideScore`; docs/spec/music/format-ops.md, File
 format) before it reads it, and the library stores schema 2. The classical sources and a
-re-orchestration baseline are read the same way.
+re-orchestration baseline are read the same way. Most classical sources are older still:
+the development layout from before the compact format, in which a bar holds its tracks'
+notes as objects (whatever its `schema` number says), and `meta` from before the common
+metadata (`composer`, and `source` as an object with the URL, licence, edition and
+deviations). `readOutsideScore` reads both: the bars are written in the current grammar,
+`composer` becomes a composer author and `source` becomes `source`, the licence and
+`transcription` (`fromSourceRecord`). The development layout's words have verses, not lyric
+versions, and say no language: a sung piece's `classical/<id>.json` names it in `lyrics`,
+the languages of its verses (`["de"]`: every verse is German; `["haw", "en"]`: verse 1 is
+Hawaiian, the default, and verse 2 English, each a version of its own). So the full
+`classical.ts` run reads every source and writes the files it wrote before.
 
 The first three Opus 5.5 pieces (owner decision, 2026-11-25) are **new** pieces beside the
 library's, ids `<style>-o1` as Fable's are `<style>-f1`: `corporate-o1` "Front Step
@@ -285,10 +295,10 @@ names changed (owner, 2026-11-02)`). The editor shows the standard part names in
   edition credits or publication details in list names; source records retain them.
   The catalogue, opened score title and popularity report use the same name.
 - The script replaces the piece's entry in `library/` (file, catalogue, search text)
-  and leaves every other piece as it is. `--only <id>[,<id>…]` adds or replaces only the
-  named pieces; every other piece, classical or not, keeps its file and entry (the way to add
-  one piece while the older ready encodings in the source folder no longer read under the
-  current format).
+  and leaves every other piece as it is. A replaced entry keeps what labelling gave it
+  (Tags): the old entry's tags and its uses beside the meta's, as `scripts/tags.ts apply`
+  writes them. `--only <id>[,<id>…]` adds or replaces only the
+  named pieces; every other piece, classical or not, keeps its file and entry.
 - **Happy Birthday to You (owner decision, 2026-12-03).** `classical-hill-happy-birthday`,
   "Happy Birthday to You", composer Mildred J. Hill (died 1916), Folk and traditional,
   popularity 99. Melody and piano part are transcribed by hand, note for note, from her
@@ -1086,6 +1096,7 @@ Acceptance (`packages/music-library/tests/reorchestrate.test.ts`):
 Import (`packages/music-library/tests/import.test.ts`):
 
 - `import takes only pieces whose report is ok, clean and unclipped, and that parse and check`
+- `an outside score in the development layout with the old meta reads as the current file`
 - `import names the author from the model and effort as templates do`
 - `import keeps one piece of each near-duplicate pair within a style`
 - `import renames a later duplicate name to a distinct title, the same on every run`
@@ -1101,6 +1112,7 @@ Classical pieces (`packages/music-library/tests/classical.test.ts`):
 - `the Canon parses, names its sources and licences, and has no unexplained deviation`
 - `a classical piece with an unexplained deviation or a non-free source is refused`
 - `classical pieces are in the catalogue with their composer as author`
+- `a classical piece added again keeps the tags and uses its labels gave it`
 - `a classical description is the listener's, with the source note kept beside it`
 - `import measures length through the tempo map and names the main tempo`
 - `music search with no match lists the values the other filters allow`

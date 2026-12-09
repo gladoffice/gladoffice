@@ -207,6 +207,33 @@ it('Region lists named regions and stores only a change from the default', async
 })
 
 // docs/spec/shell.md, Settings › Region
+it('Region and Default paper follow another tab, and an import drops a Region choice storage refused', async () => {
+  vi.stubGlobal('navigator', { ...navigator, languages: ['en-GB', 'en'] })
+  try {
+    await open()
+    const regionSelect = document.getElementById('settings-region') as HTMLButtonElement
+    const paperSelect = document.getElementById('settings-paper') as HTMLButtonElement
+    // another tab imports a backup that changes only the Region and the paper
+    localStorage.setItem('gladoffice.ui.region', 'FR')
+    window.dispatchEvent(new StorageEvent('storage', { key: 'gladoffice.ui.region' }))
+    localStorage.setItem('gladoffice.docs.defaultPaper', 'a5')
+    window.dispatchEvent(new StorageEvent('storage', { key: 'gladoffice.docs.defaultPaper' }))
+    flushSync()
+    expect([regionSelect.value, paperSelect.value]).toEqual(['FR', 'a5'])
+    // a choice storage refused earlier in the visit, then a backup with Region default
+    document.documentElement.dataset.region = 'CH'
+    localStorage.removeItem('gladoffice.ui.region')
+    await applyOnScreen(['settings'])
+    flushSync()
+    expect(document.documentElement.dataset.region).toBeUndefined()
+    expect(regionSelect.value).toBe('GB')
+  } finally {
+    delete document.documentElement.dataset.region
+    vi.unstubAllGlobals()
+  }
+})
+
+// docs/spec/shell.md, Settings › Region
 it('Default paper (Docs) starts with Region default and stores only a chosen size', async () => {
   await open()
   const select = document.getElementById('settings-paper') as HTMLButtonElement

@@ -1,8 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
 // Classical pieces (docs/spec/music-library.md, Classical pieces; music.md, Classical and
 // public-domain imports).
-import { existsSync, readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import {
+  copyFileSync,
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+} from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, join, sep } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import {
   checkScore,
@@ -12,8 +21,11 @@ import {
   type MusicDoc,
 } from '@gladoffice/music-core'
 import { readEvents, writeEvents } from '@gladoffice/music-core/file-text'
-import { classicalStyleId, type LibraryCatalog } from '../src/catalog'
+import { classicalStyleId, pieceFile, type LibraryCatalog } from '../src/catalog'
+import { readIndex, writeIndex } from '../scripts/library-files'
+import { labelled } from '../scripts/tags'
 import {
+  addClassical,
   classicalMetas,
   classicalProblems,
   classicalStyles,
@@ -427,6 +439,35 @@ describe('classical pieces', () => {
       expect(doc.meta.title).toBe(meta.name)
     }
     expect(classicalStyles(catalog.styles, metas)).toEqual(catalog.styles)
+  })
+
+  it('a classical piece added again keeps the tags and uses its labels gave it', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'classical-'))
+    try {
+      const id = 'classical-hill-happy-birthday'
+      // the index without the piece files; the piece's own file is its source
+      const library = join(dir, 'library')
+      cpSync(join(PACKAGE, 'library'), library, {
+        recursive: true,
+        filter: (path) => !path.includes(`${sep}pieces${sep}`),
+      })
+      const meta = classicalMetas().find((m) => m.id === id)!
+      const source = join(dir, 'source')
+      mkdirSync(dirname(join(source, meta.from)), { recursive: true })
+      copyFileSync(join(PACKAGE, 'library', pieceFile(id)), join(source, meta.from))
+      const { catalog, descriptions } = readIndex(library)
+      const pieces = catalog.pieces.map((piece) =>
+        piece.id === id ? labelled(piece, { id, tags: ['wedding'], addUses: ['ad'] }) : piece,
+      )
+      writeIndex({ ...catalog, pieces }, descriptions, library)
+      addClassical(source, library, [id])
+      const entry = readIndex(library).catalog.pieces.find((piece) => piece.id === id)!
+      expect(entry.uses).toEqual([...meta.uses!, 'ad'])
+      expect(entry.tags).toContain('wedding')
+      expect(entry.tags).not.toContain('birthday')
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
   })
 
   it("a classical description is the listener's, with the source note kept beside it", () => {

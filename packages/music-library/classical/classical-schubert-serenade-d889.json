@@ -11,5 +11,6 @@
   "moods": ["flowing", "bright"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top500/schubert-serenade-d889.gladmusic"
+  "from": "top500/schubert-serenade-d889.gladmusic",
+  "lyrics": ["de"]
 }
