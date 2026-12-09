@@ -26,6 +26,11 @@
   const canRedo = $derived(editor.document.canRedo())
   const unsaved = $derived(editor.document.isDirty())
   const save = () => editor.host.request('save')
+  // the default tab: the dialog reads a search's tab only as it opens, so one may be left unread
+  const openExport = () => {
+    editor.view.exportFormat = null
+    editor.view.exportOpen = true
+  }
 
   $effect(() =>
     on(editor.keyTarget, 'keydown', (event) => {
@@ -65,9 +70,7 @@
       {
         label: t('menu.file.export'),
         command: 'svg.file.export',
-        onSelect: () => {
-          editor.view.exportOpen = true
-        },
+        onSelect: openExport,
       },
     ]}
   />
@@ -121,13 +124,8 @@
         >
       {/each}
     </div>
-    <button
-      class="export-button"
-      type="button"
-      data-command="svg.export"
-      onclick={() => {
-        editor.view.exportOpen = true
-      }}>{t('menu.file.export')}</button
+    <button class="export-button" type="button" data-command="svg.export" onclick={openExport}
+      >{t('menu.file.export')}</button
     >
   </div>
 </header>

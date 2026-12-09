@@ -78,7 +78,7 @@
     {
       "id": "export-formats",
       "files": [
-        "apps/svg/src/components/ExportDialog/ExportDialog.svelte"
+        "apps/svg/src/components/ExportDialog/formats.ts"
       ],
       "pattern": "labelKey: 'export\\.([\\w.]+)'",
       "prefix": "export.",

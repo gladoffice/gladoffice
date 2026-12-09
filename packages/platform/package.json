@@ -36,6 +36,7 @@
     "./file-zip": "./src/file-zip.ts",
     "./unzip-capped": "./src/unzip-capped.ts",
     "./sha256": "./src/sha256.ts",
+    "./quiet-platform": "./src/quiet-platform.ts",
     "./content-digest": "./src/content-digest.ts",
     "./same-bytes": "./src/same-bytes.ts",
     "./base64": "./src/base64.ts",
