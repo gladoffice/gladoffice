@@ -196,7 +196,10 @@ embedFaces(uses, stored, setting): Promise<{ faces: EmbedFace[]; kept: { family:
     per character whether the family has it from its Regular face, so a character only a bold
     or italic run uses fell back to another font (Cambria) although the run's own face had it.
   - **The Regular face is always written** with the family's other faces, when the family has
-    an upright face to cut and no stored one, for the same reason.
+    a stored one or an upright face to cut, for the same reason; a stored Regular face that
+    lacks a character of the family's text is cut again. A Regular face written only for this
+    that cannot be cut (a failed download) is left out; the family's other faces are still
+    written.
   - **Named and flagged as its slot.** The `name` table says the family the document names (ID
     1), the style (ID 2: Regular, Bold, Italic, Bold Italic), the full name (ID 4, family and
     style), the PostScript name (ID 6) and a unique ID (ID 3); typographic names (IDs 16, 17)
@@ -205,7 +208,8 @@ embedFaces(uses, stored, setting): Promise<{ faces: EmbedFace[]; kept: { family:
     bold face cut from a variable font kept the default instance's names (Lora's bold said
     Regular; Noto Sans SC said "Noto Sans SC Thin").
   - **Plain static tables.** No `STAT` and no variation tables; the `cmap` keeps only its
-    Windows records ((3,1), and (3,10) when needed) when it has them; nothing follows the last
+    Windows records ((3,1), and (3,10) when needed) when it has them, and the Unicode
+    variation sequences record (0,5), which an ideographic variant (葛 U+E0100) needs; nothing follows the last
     table (the PDF writer's padding for fontkit is not carried). A merged face's OS/2
     `ulUnicodeRange` and `ulCodePageRange` are the union of its slices' (before, the first
     slice's alone: a Chinese face said Basic Latin only).
@@ -354,6 +358,9 @@ Faces Word and PowerPoint use (`packages/fonts/tests/embed-office.test.ts`):
 - `every face of a family holds the same characters, and the regular face is always written`
 - `each face is named and flagged as its style`
 - `a written face has no STAT or variation tables, only Windows cmap records and nothing after its last table`
+- `a stored regular face is cut again for characters only a bold run uses`
+- `a regular face that cannot be cut leaves the family's other faces written`
+- `the cmap keeps the Unicode variation sequences record`
 - `a merged face's Unicode and code page ranges cover its slices`
 
 docx (`embedDocxFonts`; Docs tests):

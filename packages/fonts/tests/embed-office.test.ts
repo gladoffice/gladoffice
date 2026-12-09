@@ -4,7 +4,15 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { resetDeviceFonts } from '../src/device'
 import { setNativeFontReader } from '../src/device-faces'
-import { embedFaces, type FaceStyle, type FontEmbedSetting, type FontUse } from '../src/embed'
+import {
+  embedFaces,
+  type FaceStyle,
+  type FontEmbedSetting,
+  type FontUse,
+  type StoredFace,
+} from '../src/embed'
+import { writeSfnt } from '../src/embed/merge'
+import { officeFace } from '../src/embed/office-face'
 import { characterMap, nameString } from '../src/sfnt'
 import { fontData, localFontAccess, repoFont, serveOwnOrigin, tables } from './helpers'
 
@@ -122,6 +130,67 @@ describe('faces Word and PowerPoint use', () => {
       for (const t of list.values()) end = Math.max(end, (t.at + t.length + 3) & ~3)
       expect(bytes.length, label).toBe(end)
     }
+  })
+
+  it('a stored regular face is cut again for characters only a bold run uses', async () => {
+    const cut = (await embedFaces([use('Lora', { regular: 'abc' })], [], ON)).faces[0]!.bytes
+    const stored: StoredFace[] = [{ family: 'Lora', style: 'regular', bytes: cut }]
+    const { faces } = await embedFaces([use('Lora', { bold: 'xyz' })], stored, ON)
+    const regular = faces.find((f) => f.style === 'regular')!
+    expect(regular.stored).toBe(false)
+    expect(codes(regular.bytes)).toEqual(codesOf('xyz '))
+  })
+
+  it("a regular face that cannot be cut leaves the family's other faces written", async () => {
+    const bold = (await embedFaces([use('Lora', { bold: 'xyz' })], [], ON)).faces.find(
+      (f) => f.style === 'bold',
+    )!.bytes
+    const served = globalThis.fetch
+    vi.stubGlobal('fetch', async (input: RequestInfo | URL) =>
+      String(input).endsWith('.woff2') ? { ok: false } : served(input),
+    )
+    const stored: StoredFace[] = [{ family: 'Lora', style: 'bold', bytes: bold }]
+    const { faces, kept } = await embedFaces([use('Lora', { bold: 'xyz' })], stored, ON)
+    expect(kept).toEqual([])
+    expect(faces).toEqual([{ family: 'Lora', style: 'bold', bytes: bold, stored: true }])
+  })
+
+  it('the cmap keeps the Unicode variation sequences record', async () => {
+    const face = (await embedFaces([use('Lora', { regular: 'Hi' })], [], ON)).faces[0]!.bytes
+    const source = tables(face)
+    // records (0,3) and (3,1) share subtable A (Lora's own format 4); (0,5) is an empty format 14
+    const own = face.slice(at(face, 'cmap'), at(face, 'cmap') + source.get('cmap')!.length)
+    const ov = view(own)
+    const sub = ov.getUint32(8)
+    const formatA = own.slice(sub, sub + ov.getUint16(sub + 2))
+    const format14 = new Uint8Array(10)
+    new DataView(format14.buffer).setUint16(0, 14)
+    new DataView(format14.buffer).setUint32(2, 10)
+    const header = 4 + 3 * 8
+    const cmap = new Uint8Array(header + formatA.length + format14.length)
+    const cv = new DataView(cmap.buffer)
+    cv.setUint16(2, 3)
+    const records: [number, number, number][] = [
+      [0, 3, header],
+      [0, 5, header + formatA.length],
+      [3, 1, header],
+    ]
+    records.forEach(([platform, encoding, offset], i) => {
+      cv.setUint16(4 + i * 8, platform)
+      cv.setUint16(6 + i * 8, encoding)
+      cv.setUint32(8 + i * 8, offset)
+    })
+    cmap.set(formatA, header)
+    cmap.set(format14, header + formatA.length)
+    const parts = new Map<string, Uint8Array>()
+    for (const [tag, t] of source) parts.set(tag, face.slice(t.at, t.at + t.length))
+    parts.set('cmap', cmap)
+    const out = officeFace(writeSfnt(view(face).getUint32(0), parts), 'Lora', 'regular')
+    expect(cmapRecords(out)).toEqual([
+      [0, 5],
+      [3, 1],
+    ])
+    expect(codes(out)).toEqual(codes(face))
   })
 
   it("a merged face's Unicode and code page ranges cover its slices", async () => {

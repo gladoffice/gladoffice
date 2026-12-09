@@ -195,8 +195,12 @@ async function familyEmbed(
   }
   // Word reads a family's characters from its Regular face: every face holds the family's
   // whole text, and the Regular face is written with the others (section 4)
-  if (target.size && !target.has('regular') && !storedOf('regular') && (await cutOf('regular')))
-    target.set('regular', '')
+  // A Regular face added only for that never costs the family its other faces when it fails
+  const extraRegular =
+    target.size > 0 &&
+    !target.has('regular') &&
+    !!(storedOf('regular') || (await cutOf('regular').catch(() => null)))
+  if (extraRegular) target.set('regular', '')
   const all = [...new Set([...target.values()].join(''))].join('')
   for (const style of target.keys()) target.set(style, all)
   const finish = async (cut: Cut, chars: string, style: FaceStyle) =>
@@ -218,7 +222,10 @@ async function familyEmbed(
     }
     if (chars === undefined) continue
     const cut = await cutOf(style)
-    if (cut) out.push({ family, style, bytes: await finish(cut, chars, style), stored: false })
+    if (!cut) continue
+    const made = finish(cut, chars, style)
+    const bytes = extraRegular && style === 'regular' ? await made.catch(() => null) : await made
+    if (bytes) out.push({ family, style, bytes, stored: false })
   }
   return out
 }

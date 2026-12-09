@@ -110,7 +110,11 @@ function nameTable(
   return out
 }
 
-/** The cmap with only its Windows records, when it has some and its subtables follow them. */
+/**
+ * The cmap with only its Windows records and the Unicode variation sequences (0, 5: the
+ * format 14 subtable an ideographic variant needs), when it has Windows records and its
+ * subtables follow them.
+ */
 function windowsCmap(cmap: Uint8Array): Uint8Array {
   const v = new DataView(cmap.buffer, cmap.byteOffset, cmap.byteLength)
   const count = v.getUint16(2)
@@ -119,10 +123,10 @@ function windowsCmap(cmap: Uint8Array): Uint8Array {
     encoding: v.getUint16(6 + i * 8),
     offset: v.getUint32(8 + i * 8),
   }))
-  const kept = records.filter((r) => r.platform === 3)
+  const kept = records.filter((r) => r.platform === 3 || (r.platform === 0 && r.encoding === 5))
   const header = 4 + count * 8
   const within = records.every((r) => r.offset >= header)
-  if (!kept.length || kept.length === count || !within) return cmap
+  if (!kept.some((r) => r.platform === 3) || kept.length === count || !within) return cmap
   const shift = (count - kept.length) * 8
   const out = new Uint8Array(cmap.length - shift)
   const o = new DataView(out.buffer)
