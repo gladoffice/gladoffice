@@ -7,7 +7,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { patchWorksheetRange } from '../src/renderer/univer-sync/worksheet-patch'
 import { toSaveEdits } from '../src/renderer/edit-journal'
-import { setManualCalculation } from '../src/renderer/calc-options'
+import { calculateSheet, setManualCalculation } from '../src/renderer/calc-options'
 import type { WorkbookRangeResult } from '../src/shared/desktop-api'
 import { ribbonOpsFixture } from './ribbon-ops-harness'
 
@@ -205,5 +205,20 @@ describe("in Manual calculation a reloaded session formula keeps the grid's last
     reload(f, fileCells(5), WINDOW)
     expect(f.sheet().getRange('A4').getValue()).toBe(9)
     expect(f.sheet().getRange('B4').getValue()).toBe(6)
+  })
+
+  it("a row insert keeps another sheet's formula result too", async () => {
+    const f = ribbonOpsFixture()
+    fixtures.push(f)
+    setManualCalculation(f.runtime, true)
+    const totalSheet = f.runtime.univerAPI.getActiveWorkbook()!.getSheetBySheetId('total')!
+    const total = () => totalSheet.getRange('A1')
+    expect(total().getFormula()).toBe('=Data!A1*2')
+    calculateSheet(f.runtime, totalSheet)
+    await vi.waitFor(() => expect(total().getValue()).not.toBeNull())
+    const before = total().getValue()
+    f.select('B2')
+    await f.run('insert-row-here')
+    expect(total().getValue()).toBe(before)
   })
 })
