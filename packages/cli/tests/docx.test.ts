@@ -1125,6 +1125,40 @@ describe('gladoffice docs: comments, revisions, header/footer, images, charts', 
     })
   })
 
+  it('formats a footer with a date field and sets the Font dialog fields', async () => {
+    const dir = tempDir()
+    const copy = join(dir, 'hf-font.docx')
+    writeFileSync(copy, readFileSync(DOCX))
+    const ops = join(dir, 'ops.json')
+    writeFileSync(
+      ops,
+      JSON.stringify([
+        {
+          op: 'set_header_footer',
+          kind: 'footer',
+          text: 'Printed {DATE}',
+          align: 'right',
+          font: { italic: true, fontSize: 8 },
+        },
+        { op: 'setFont', target: { blockIndexes: [0] }, caps: 'small', spacing: 2 },
+      ]),
+    )
+    const r = await run(['docs', 'apply', copy, '--ops', ops, '--json'])
+    expect(r.code, r.stdout).toBe(0)
+    const zip = await zipOf(copy)
+    const parts = Object.keys(zip.files).filter((f) => /^word\/footer\d+\.xml$/.test(f))
+    const footer = (await Promise.all(parts.map((p) => zip.file(p)!.async('string')))).join('')
+    expect(footer).toMatch(/<w:jc w:val="(right|end)"\/>/)
+    expect(footer).toMatch(/DATE/)
+    expect(footer).toMatch(/<w:i\/>[^]*<w:sz w:val="16"\/>/)
+    const body = await zip.file('word/document.xml')!.async('string')
+    expect(body).toMatch(
+      /<w:smallCaps\/>[^]*<w:spacing w:val="40"\/>|<w:spacing w:val="40"\/>[^]*<w:smallCaps\/>/,
+    )
+    const read = await run(['docs', 'read', copy, '--header-footer', '--json'])
+    expect(read.json().detail.headerFooter.footer).toBe('Printed {DATE}')
+  })
+
   it('changes the page setup, lists sections and inserts a section break', async () => {
     const dir = tempDir()
     const copy = join(dir, 'pages.docx')

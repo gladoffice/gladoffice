@@ -20,7 +20,7 @@
     type CharSpacingState,
     type SpacingMode,
     type PositionMode,
-  } from '../renderer/font-dialog-model'
+  } from '@gladoffice/docs-core/editor/font-dialog-model'
   import ColorDropdown from '@gladoffice/ui/svelte/ColorDropdown.svelte'
   import Dialog from './Dialog.svelte'
   import Dropdown from './DialogDropdown.svelte'

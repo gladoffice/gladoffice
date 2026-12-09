@@ -290,7 +290,7 @@ bytes written. Keywords are read case-insensitively (`eq` is EQ).
   IF, DOCVARIABLE, DOCPROPERTY, formulas (`=…`), SEQ, form fields, fields nested in those, and
   any field with `w:fldLock` on (counted as locked, so a lock lost counts as a field lost). In
   a header or footer only page numbers, counts and running heads are modeled (the header
-  reader keeps any other field as its text).
+  reader keeps DATE and TIME as fields with their result, any other field as its text).
 - **Links.** A HYPERLINK field the reader folds into a link counts as its target; in the
   written part a `w:hyperlink` to the same target (`w:anchor="x"` for `"#x"`) counts for it,
   so a link field written as a link saves, and one written as plain text refuses.

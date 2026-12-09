@@ -20,6 +20,13 @@ export const FONT_KEYS = [
   'fontFamily',
   'baseline',
   'link',
+  'doubleStrike',
+  'caps',
+  'hidden',
+  'scale',
+  'spacing',
+  'position',
+  'kerning',
 ] as const
 export const PARA_KEYS = [
   'align',
@@ -205,6 +212,24 @@ export function validateFontFields(op: Op, where: string): string | null {
     if (!link || typeof link !== 'object' || typeof link.url !== 'string') {
       return `${where}: link must be { url } or null`
     }
+  }
+  for (const k of ['doubleStrike', 'hidden'] as const) {
+    if (op[k] != null && typeof op[k] !== 'boolean') return `${where}: ${k} must be a boolean`
+  }
+  if (op.caps != null && !['all', 'small', 'none'].includes(String(op.caps))) {
+    return `${where}: caps must be all / small / none (or null)`
+  }
+  // the Font dialog's ranges (Word's: scale 1-600%, spacing and position 1584pt, kerning 1638pt)
+  const ranges = {
+    scale: [1, 600],
+    spacing: [-1584, 1584],
+    position: [-1584, 1584],
+    kerning: [0, 1638],
+  }
+  for (const [k, [min, max]] of Object.entries(ranges)) {
+    const v = op[k]
+    if (v != null && !(typeof v === 'number' && v >= min! && v <= max!))
+      return `${where}: ${k} must be a number ${min}-${max} (or null)`
   }
   if (present(op, FONT_KEYS).length === 0) {
     return `${where}: give at least one font field (${FONT_KEYS.join(', ')})`

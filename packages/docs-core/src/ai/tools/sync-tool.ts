@@ -6,6 +6,8 @@ import type { ChartDisplay, NewChart, NoteInfo } from '@gladoffice/docx-engine'
 import type { AgentToolCall } from '../../shared/ipc'
 import { t } from '../../i18n/locale'
 import { executeOps } from '../ops'
+import { validateFontFields } from '../ops/validate'
+import type { HfTextStyle } from '../../editor/hf-text'
 import { findText } from '../find-tool'
 import { BREAK_KINDS, runBreakCommand, type BreakKind } from '../break-tool'
 import { setDesign } from '../design-tool'
@@ -700,7 +702,17 @@ export function executeSyncTool(
       if (text.length > 2000) {
         return fail(summaryOf(), 'text is too long for a header/footer (2000 characters max)')
       }
-      const error = hf.set(kind, view, text)
+      const { align, font } = call.input as { align?: unknown; font?: Record<string, unknown> }
+      if (align !== undefined && !['left', 'center', 'right'].includes(String(align)))
+        return fail(summaryOf(), 'align must be "left", "center" or "right"')
+      if (font !== undefined) {
+        const bad = validateFontFields({ op: 'set_header_footer', ...font }, 'font')
+        const known = ['bold', 'italic', 'underline', 'fontSize', 'fontFamily', 'color']
+        const extra = Object.keys(font ?? {}).find((k) => !known.includes(k))
+        if (!font || typeof font !== 'object' || bad || extra)
+          return fail(summaryOf(), bad ?? `font takes ${known.join(', ')}`)
+      }
+      const error = hf.set(kind, view, text, { align, font } as HfTextStyle)
       if (error) return fail(summaryOf(), error)
       return {
         output: `Updated the ${kind}${view !== 'default' ? ` (${view}-page variant)` : ''}.`,

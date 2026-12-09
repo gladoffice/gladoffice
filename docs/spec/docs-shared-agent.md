@@ -603,6 +603,30 @@ Acceptance (`packages/cli/tests/docx-batch-report.test.ts`):
 `names the batch index in each output, never "op #0"`,
 `names docs read, not the app-only get_document_context, after insert_content`.
 
+## Header/footer formatting and Font dialog fields (2026-12-09)
+
+The parity recount (`../tmp/parity-recount/GAPS.md`) found two Docs dialogs with no agent,
+CLI or MCP route. Both close in docs-core; the app, `docs apply` and MCP `docs_apply` call
+the same code.
+
+- **`set_header_footer`** takes, besides `text`, `align` (left, center, right: every text
+  line) and `font` (`bold`, `italic`, `underline`, `fontSize` in points, `fontFamily`,
+  `color` `#RRGGBB`: every run of the written lines). Besides `{PAGE}` and `{NUMPAGES}`,
+  the tokens `{DATE}` and `{TIME}` become Insert › Date & Time fields (the result is the
+  date when the call runs; Word refreshes it). Reading shows a date or time field as its
+  token again, so a header with a date field keeps it when its other text changes
+  (`hf-text.ts`). Not covered yet: sections after the first, Link to Previous, pictures
+  and switching the first-page or odd/even variants off.
+- **`setFont`** (and `setMatchedFont`) take the Font dialog's other fields:
+  `doubleStrike`, `caps` (`all`, `small`, `none`), `hidden`, `scale` (percent),
+  `spacing` (points, negative condensed), `position` (points, negative lowered) and
+  `kerning` (points, the smallest size kerned; 0 off). They write the same run
+  properties as the dialog (`font-dialog-model.ts`, moved to docs-core).
+
+Acceptance (`packages/docs-core/tests/hf-font-parity.test.ts`):
+`set_header_footer aligns, formats and adds a date field, and reading shows its token`,
+`setFont writes the Font dialog's effects, scale, spacing, position and kerning`.
+
 ## Acceptance tests
 
 - `inspect reuses canonical catalog and keeps captured selection after focus moves`
