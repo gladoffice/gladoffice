@@ -164,6 +164,16 @@ describe('text files', () => {
     })
   })
 
+  it('GB18030 text with only a few four-byte characters is not read as UTF-16', () => {
+    for (const text of ['😀', '😀🎉', 'ok 👍', '🌍🚀✨']) {
+      const encoded = encodeText(text, 'gb18030', false)!
+      expect(decodeText(encoded), text).toEqual({ text, encoding: 'gb18030', bom: false })
+    }
+    // no NUL byte, so only the score tells: UTF-16 keeps its own emoji
+    const utf16 = encodeText('中🎉🚀', 'utf-16le', false)
+    expect(decodeText(utf16)).toEqual({ text: '中🎉🚀', encoding: 'utf-16le', bom: false })
+  })
+
   it('a legacy encoding writes back the bytes it read', () => {
     for (const [encoding, text] of [
       ['gb18030', '中文文本，€ 和 ASCII。\r\n第二行'],
