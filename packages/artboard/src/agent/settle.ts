@@ -23,20 +23,24 @@ type Box = { x: number; y: number; width: number; height: number }
  */
 export type Placing = Map<string, Box>
 
-/** after each op, before the next can lay its page out */
+/**
+ * After each op, before the next can lay its page out. An op naming a new element by `id`
+ * (a move, a resize) gives it its box again; a duplicate's copy takes its original's, moved.
+ */
 export function notePlacement(doc: ArtboardDocument, r: Created, op: object, placing: Placing) {
-  if (isAdd(r) && !('index' in op && op.index !== undefined)) {
-    const at = locate(doc, r.created!)
+  const take = (id: string) => {
+    const at = locate(doc, id)
     if (at && at.list === at.page.elements) {
       const { x, y, width, height } = at.el
-      placing.set(at.el.id, { x, y, width, height })
+      placing.set(id, { x, y, width, height })
     }
   }
+  if (isAdd(r) && !('index' in op && op.index !== undefined)) take(r.created!)
   const from = r.op === 'duplicateElement' && placing.get(Object.keys(r.copies ?? {})[0] ?? '')
   if (from) {
     const { dx = DUPLICATE_STEP, dy = DUPLICATE_STEP } = op as { dx?: number; dy?: number }
     placing.set(r.created!, { ...from, x: from.x + dx, y: from.y + dy })
-  }
+  } else if ('id' in op && typeof op.id === 'string' && placing.has(op.id)) take(op.id)
 }
 
 /** Where a batch's new elements went on a page laid out automatically. */

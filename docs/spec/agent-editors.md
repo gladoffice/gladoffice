@@ -1302,7 +1302,8 @@ refuses one it lacks`, `setCamera sets, keeps and removes a page camera move`).
     `resize`). The in-app agent installs the result without fitting the music again.
     Tests: `an add… op's own index keeps its element where the op put it, after the footer
 too`, `an indexed insertion on a laid-out page is laid out in the CLI`, `a new element
-and its copy in one batch join the section together`, `an authored footer band stays a
+and its copy in one batch join the section together`, `a new element a later op moves
+joins the section it was moved into`, `an authored footer band stays a
 band of the page`, `a copy's linked keyframes follow an id written as JSON escapes`, `a
 copy's link to every field survives a save and reopen`, `a duplicated group's linked
 keyframes follow the copies`, `a duplicated calculator's result reads the copied

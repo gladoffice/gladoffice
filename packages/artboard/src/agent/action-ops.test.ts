@@ -498,6 +498,22 @@ describe('ops leave the design as the editor would', () => {
     expect(body!.children).toHaveLength(2)
   })
 
+  it('a new element a later op moves joins the section it was moved into', () => {
+    const doc = run(
+      [
+        {
+          op: 'addElement',
+          page: 0,
+          element: { type: 'shape', id: 'badge', x: 100, y: 200, width: 80, height: 40 },
+        },
+        { op: 'updateElement', id: 'badge', set: { y: 650 } },
+      ],
+      laidOutSite(),
+    )
+    const [hero, body] = doc.pages[0]!.elements as GroupElement[]
+    expect([hero!.children.length, body!.children.map((c) => c.id)]).toEqual([0, ['badge']])
+  })
+
   it('an authored footer band stays a band of the page', () => {
     const d = laidOutSite()
     d.pages[0]!.elements.pop()
