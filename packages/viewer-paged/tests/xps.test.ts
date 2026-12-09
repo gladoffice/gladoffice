@@ -21,7 +21,7 @@ describe('XPS', () => {
     const extra = Object.fromEntries(
       Array.from({ length: 10_000 }, (_, i) => [`piece${i}`, new Uint8Array()]),
     )
-    expect(() => readXps(xps([fixedPage('')], { extra }))).toThrow()
+    expect(() => readXps(xps([fixedPage('')], { extra, store: true }))).toThrow()
   })
 
   it('the package lists its pages in order', () => {
