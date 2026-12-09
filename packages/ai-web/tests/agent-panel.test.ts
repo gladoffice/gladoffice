@@ -14,7 +14,11 @@ import type {
 import type { AgentRunRecord } from '../src/agent-session'
 import { agentPanelEnglish } from '../src/agent-panel-strings'
 import { LANGS } from '@gladoffice/i18n'
-import { createAgentPanelLocale } from '../src/agent-panel-locale'
+import {
+  createAgentPanelLocale,
+  loadAgentPanelQueueStrings,
+  loadAgentPanelStrings,
+} from '../src/agent-panel-locale'
 import { agentPanelQueueEnglish } from '../src/agent-panel-queue-strings'
 
 const mounted: ReturnType<typeof mount>[] = []
@@ -611,6 +615,13 @@ it('all 21 real locale bundles switch the live panel and queue without losing dr
     editQueue: { port, confirmClear: async () => false },
   })
   const locale = createAgentPanelLocale()
+  // the 40 dictionaries transform at once rather than one by one inside the switching loop
+  await Promise.all(
+    LANGS.filter((lang) => lang !== 'en').flatMap((lang) => [
+      loadAgentPanelStrings(lang),
+      loadAgentPanelQueueStrings(lang),
+    ]),
+  )
   model.setDraft('Preserve this draft')
   flushSync()
   const input = ui.getByRole('textbox') as HTMLTextAreaElement
