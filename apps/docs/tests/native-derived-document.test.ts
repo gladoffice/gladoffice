@@ -359,6 +359,24 @@ it('a save of the unchanged file answers its own bytes with the revision read wi
   expect(capture.rev).toBe(onEdit.mock.lastCall![0])
 })
 
+it('a Save As in another format answers the revision read with the document', async () => {
+  const view = await open()
+  const onEdit = vi.fn<(rev: number) => void>()
+  view.ctx.onEdit = onEdit
+  const { editor } = await ready(view)
+  append(editor, ' First.')
+  await vi.waitFor(() => expect(onEdit).toHaveBeenCalled())
+  // an edit that lands after the queue turn starts, just before the encoder reads the document
+  const read = editor.getJSON.bind(editor)
+  vi.spyOn(editor, 'getJSON').mockImplementationOnce(() => {
+    append(editor, ' Second.')
+    return read()
+  })
+  const capture = await view.handle.save({ format: 'txt' })
+  expect(new TextDecoder().decode(capture.bytes)).toContain('Second.')
+  expect(capture.rev).toBe(onEdit.mock.lastCall![0])
+})
+
 it('a Word recovery copy, unchecked by the field guard, is marked to save as a new file', async () => {
   const view = await open()
   const { editor } = await ready(view)

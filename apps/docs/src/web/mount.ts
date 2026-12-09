@@ -710,7 +710,12 @@ export async function mountEditor(
         )
       // Save As in another format loads with its first use (Docs' onUseAfterOpen)
       if (!background && target !== sourceFormat)
-        return (await import('./capture-as')).captureAs(captureAsMount, target, keepAlive)
+        return (await import('./capture-as')).captureAs(
+          captureAsMount,
+          target,
+          keepAlive,
+          onSnapshot,
+        )
       await waitUntilReady()
       if (disposed || !controller) throw closedError()
       if (markdown) {
