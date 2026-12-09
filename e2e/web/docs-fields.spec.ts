@@ -65,37 +65,15 @@ test('Docs field editing preserves instructions, results and undo in saved files
   await expect(result).toHaveAttribute('data-instr-field', instruction)
   await expect(result).toHaveText('Fields.docx')
   const saved = await saveDownload(page, info, 'edited-fields.docx')
-  // Unsupported instructions remain passthrough XML rather than Run.instrField.
+  // a w:fldSimple goes back as one, with the edited instruction (docs-source-roundtrip.md)
   const xml = strFromU8(unzipSync(saved.bytes)['word/document.xml'])
   const document = new DOMParser().parseFromString(xml, 'application/xml')
   const w = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main'
-  const markers = Array.from(document.getElementsByTagNameNS(w, 'fldChar'))
-  expect(markers.map((node) => node.getAttributeNS(w, 'fldCharType'))).toEqual([
-    'begin',
-    'separate',
-    'end',
-  ])
-  const runs = Array.from(document.getElementsByTagNameNS(w, 'r'))
-  const [begin, separate, end] = markers.map((node) =>
-    runs.findIndex((run) => run === node.parentNode),
-  )
-  expect(begin).toBeGreaterThanOrEqual(0)
-  expect(separate).toBeGreaterThan(begin)
-  expect(end).toBeGreaterThan(separate)
-  const instructions = runs
-    .slice(begin + 1, separate)
-    .flatMap((run) => Array.from(run.getElementsByTagNameNS(w, 'instrText')))
-  expect(
-    instructions
-      .map((node) => node.textContent)
-      .join('')
-      .trim(),
-  ).toBe(instruction)
-  for (const node of instructions)
-    expect(node.getAttributeNS('http://www.w3.org/XML/1998/namespace', 'space')).toBe('preserve')
-  const resultRuns = runs
-    .slice(separate + 1, end)
-    .filter((run) => run.getElementsByTagNameNS(w, 't').length)
+  expect(document.getElementsByTagNameNS(w, 'fldChar').length).toBe(0)
+  const fields = Array.from(document.getElementsByTagNameNS(w, 'fldSimple'))
+  expect(fields).toHaveLength(1)
+  expect(fields[0]!.getAttributeNS(w, 'instr')?.trim()).toBe(instruction)
+  const resultRuns = Array.from(fields[0]!.getElementsByTagNameNS(w, 'r'))
   expect(
     resultRuns
       .flatMap((run) => Array.from(run.getElementsByTagNameNS(w, 't')))
