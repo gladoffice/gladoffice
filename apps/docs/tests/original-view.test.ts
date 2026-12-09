@@ -160,6 +160,19 @@ it('an accepted paragraph-mark insertion is saved, and the reopened item is numb
   }
 })
 
+it('an edited plain paragraph keeps its inserted paragraph mark on save', async () => {
+  const body =
+    `<w:p><w:pPr><w:rPr><w:ins w:id="9" ${by}/></w:rPr></w:pPr><w:r><w:t>Plain</w:t></w:r></w:p>` +
+    '<w:p><w:r><w:t>Next</w:t></w:r></w:p>'
+  const parsed = await parseDocx(await buildDocx({ bodyXml: body, numberingXml: NUMBERING }))
+  const editor = await open(body)
+  editor.commands.insertContentAt(1, 'Edited ')
+  const plan = pmDocToSavePlan(editor.getJSON() as PmNode, parsed.blocks)
+  const reopened = await parseDocx(await saveDocx(parsed, plan.saveBlocks))
+  expect(reopened.blocks[0].runs?.map((run) => run.text).join('')).toBe('Edited Plain')
+  expect(reopened.blocks[0].paraMarkIns).toBe(true)
+})
+
 it('a list item in a table cell whose mark is inserted has no number in Original view', async () => {
   const editor = await open(
     '<w:tbl><w:tblPr><w:tblW w:w="4000" w:type="dxa"/></w:tblPr><w:tblGrid><w:gridCol w:w="4000"/></w:tblGrid>' +

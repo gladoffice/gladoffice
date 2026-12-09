@@ -65,7 +65,9 @@ export function applyRawPPr(generated: GeneratedBlock, original: Block): void {
   } else if (generated.pPrChange) {
     rawPPr = setPPrChange(rawPPr, generated.pPrChange)
   }
-  if (original.paraMarkIns && !generated.paraMarkIns) rawPPr = stripParaMarkIns(rawPPr)
+  // only list items carry the mark into the editor (to-pm.ts), so only theirs can be accepted
+  if (original.type === 'listItem' && original.paraMarkIns && !generated.paraMarkIns)
+    rawPPr = stripParaMarkIns(rawPPr)
   generated.rawPPr = rawPPr
 }
 
