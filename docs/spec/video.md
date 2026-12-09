@@ -1510,11 +1510,13 @@ keyframes guide says stepped eases are refused in a keyframe`.
   - **Length** (2026-11-14): the `.glad` parser keeps a parameter string up to 200
     characters, except `kf`, which may be up to `KF_MAX_LENGTH` (131 072 since 2026-11-15,
     motion/masks-blend.md 10.3) characters: 64 keyframes with every property at its longest
-    JSON form (25 characters a number, the longest easing, a 16-point polygon) fit with room. A
-    step whose `kf` is longer, or any other parameter string over 200, is malformed and
-    dropped as other malformed steps are (motion/principles.md, 1.9); the rest of the file is kept.
-    The bound keeps a hostile file's parse cheap: at most 16 parameters a step, one of
-    them long.
+    JSON form (25 characters a number, the longest easing, a 16-point polygon) fit with room,
+    and `link`, which may be up to 4,096 (2026-12-09: every field linked to a source id of up
+    to 200 characters fits, so a copy's longer ids never push it out;
+    motion/custom-motion-extras.md 12.10). A step whose `kf` or `link` is longer, or any
+    other parameter string over 200, is malformed and dropped as other malformed steps are
+    (motion/principles.md, 1.9); the rest of the file is kept. The bound keeps a hostile
+    file's parse cheap: at most 16 parameters a step, two of them long.
   - **Templates:** the validator accepts `keyframes` with a `params.kf` that is JSON text
     of a list of 1–64 keyframes whose fields are those above, in their ranges, with a
     known easing, within `KF_MAX_LENGTH`; anything else is an error naming the keyframe

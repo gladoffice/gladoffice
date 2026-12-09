@@ -878,7 +878,7 @@ export function applyDesignOpsInPlace(
   }
   // results follow their inputs (ai.md, Interactive elements); a website's page grows to hold them
   interactive.syncResultTexts(doc)
-  const sectioned = settleBatch(doc, records)
+  const sectioned = settleBatch(doc, records, rawOps)
   growSitePages(doc)
   return { records, sectioned }
 }
