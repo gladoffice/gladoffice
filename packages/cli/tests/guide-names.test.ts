@@ -42,10 +42,19 @@ const SURFACES = ['cli', 'mcp'] as const
 
 const registry = defaultRegistry(true, true)
 const resolvedTools = resolveTools(registry, true, true)
+// live_connect adds the app's live tools (the API snapshot), live_tab_execute among them
+const LIVE_TOOLS = Object.keys(
+  (
+    JSON.parse(readFileSync(join(import.meta.dirname, '..', 'api', 'live-tools.json'), 'utf8')) as {
+      live_tools: object
+    }
+  ).live_tools,
+)
 const TOOLS = new Set([
   ...resolvedTools.map((t) => t.name),
   ...DECK_TOOLS.map((t) => t.name),
   ...LIVE_STATIC_TOOLS,
+  ...LIVE_TOOLS,
 ])
 const COMMANDS = new Set(registry.list().map((d) => d.name))
 

@@ -194,7 +194,7 @@ const property: JsonSchema = {
   enum: PROPERTIES,
   description: 'a bone takes x, y and rotation; an IK chain’s last bone also ikMix, ikBend',
 }
-const ikMix = unit('IK over FK')
+const ikMix = unit('0 to 1, IK over FK')
 const ikSoftness = size('ease-out near full reach')
 const target: Record<string, JsonSchema> = {
   node: ref('the animated layer (or give bone)'),
@@ -508,7 +508,7 @@ export const OPS = {
   // arrange
   transform: {
     group: 'arrange',
-    note: 'Set position (x, y or by dx, dy), rotation and scale of layers; a property with keys is refused: change its keys with setKeys',
+    note: 'Set position (x, y or by dx, dy), rotation and scale of layers',
     fields: {
       ids: refs('layer'),
       x: px(),
@@ -620,7 +620,7 @@ export const OPS = {
   },
   traceImage: {
     group: 'path',
-    note: 'Trace an image layer into vector shapes, as Edit › Trace image does: one group per colour just above it (created), the image hidden unless keepOriginal. The image must be in the drawing before the batch',
+    note: 'Trace an image layer into vector shapes, as Edit › Trace image does: one group per colour just above it, the image hidden unless keepOriginal. The image must be in the drawing before the batch',
     fields: {
       image: ref('image layer'),
       preset: {
@@ -631,8 +631,8 @@ export const OPS = {
       keepOriginal: bool('keep the image visible'),
       // the Trace image dialog's settings over the preset's (trace-wasm settings.ts)
       mode: { enum: ['color', 'bw'] },
-      detail: int('0 to 100', { minimum: 0, maximum: 100 }),
-      smoothness: int('0 to 100', { minimum: 0, maximum: 100 }),
+      detail: int('level, 0 to 100', { minimum: 0, maximum: 100 }),
+      smoothness: int('level, 0 to 100', { minimum: 0, maximum: 100 }),
       corners: { enum: ['smooth', 'auto', 'sharp'] },
       layers: { enum: ['stacked', 'cutout'] },
       ignoreBackground: { enum: ['off', 'color'] },
@@ -649,7 +649,7 @@ export const OPS = {
         required: ['colors'],
         additionalProperties: false,
       },
-      decimals: int('0 to 4, default 2', { minimum: 0, maximum: 4 }),
+      decimals: int('count of decimal places, 0 to 4, default 2', { minimum: 0, maximum: 4 }),
     },
     required: ['image'],
     examples: ['{"op":"traceImage","image":"photo","preset":"flat"}'],
@@ -773,7 +773,7 @@ export const OPS = {
   },
   addIk: {
     group: 'bones',
-    note: 'Add IK (id names the constraint) to a bone and its parent (a limb), with a new target bone (target) at its tip: key the target, not the constraint. The chain’s rotation keys are ignored while the IK is on (the result warns)',
+    note: 'Add IK to a bone and its parent (a limb), with a new target bone at its tip: key the target, not the constraint',
     fields: {
       bone: ref('the chain’s last bone'),
       id: newId,
@@ -805,7 +805,7 @@ export const OPS = {
   },
   applyMotion: {
     group: 'bones',
-    note: 'Key a motion of a rigged or pixel asset (svg_read motions: walk, run…) at ms at, as the Motion menu does; the duration grows to fit; on a rig the other fields blend it with the keys there',
+    note: 'Key a motion of a rigged or pixel asset (svg_read motions: walk, run…), as the Motion menu does; the duration grows to fit; on a rig the other fields blend it with the keys there',
     fields: {
       motion: text('a motion id', { minLength: 1 }),
       at: num('ms, default 0', { minimum: 0 }),
@@ -815,7 +815,7 @@ export const OPS = {
         description: 'upperBody, lowerBody or bone ids',
       },
       additive: bool('add its offsets to the keys there'),
-      weight: unit('default 1'),
+      weight: unit('0 to 1, default 1'),
     },
     required: ['motion'],
     examples: ['{"op":"applyMotion","motion":"wave","at":1000,"mask":"upperBody","crossfade":300}'],

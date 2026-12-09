@@ -2,6 +2,7 @@
 // One fixture file per guide domain for guide-completeness.test.ts: made with the CLI's own create
 // commands (or the smallest valid file where a domain has none), holding the ids the guide
 // examples name. Test-only. Each domain's builder is its own function: change only yours.
+import { createHash } from 'node:crypto'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { strFromU8, unzipSync } from 'fflate'
@@ -10,6 +11,7 @@ import { PNG } from 'pngjs'
 import { expect } from 'vitest'
 import { writeWav } from '@gladoffice/audio-core/wav'
 import { withWavLabels } from '@gladoffice/audio-core/wav-labels'
+import { loadCatalog } from '../src/commands/guide-run'
 import type { GuideDomain } from '../src/op-catalog'
 import { run } from './helpers'
 
@@ -379,6 +381,22 @@ export const FIXTURES: Record<GuideDomain, (dir: string, cli: Cli) => Promise<Fi
           0.3 * Math.min(1, i / 200) * Math.sin((2 * Math.PI * f * i) / rate)
     })
     writeFileSync(join(dir, 'hum.wav'), writeWav([hum], rate))
+    // detectTempo's take: eight sung quarters at 120 BPM
+    const take = new Float32Array(rate * 4.5)
+    ;[60, 62, 64, 65, 67, 65, 64, 62].forEach((midi, n) => {
+      const f = 440 * 2 ** ((midi - 69) / 12)
+      for (let i = 0; i < rate * 0.42; i++)
+        take[n * (rate / 2) + i] = 0.3 * Math.sin((2 * Math.PI * f * i) / rate)
+    })
+    const takeWav = writeWav([take], rate)
+    writeFileSync(join(dir, 'take.wav'), takeWav)
+    // the setReference example describes this very file, so a copied example matches it
+    const example = (await loadCatalog('music')).ops.find((e) => e.op === 'setReference')!
+    const { hash, size } = JSON.parse(example.examples![0]!) as { hash: string; size: number }
+    expect({ hash, size }).toEqual({
+      hash: createHash('sha256').update(takeWav).digest('hex'),
+      size: takeWav.length,
+    })
     return { command: 'music', file: 'song.gladmusic', ids: { 'attachment:0': 'tune.abc' } }
   },
 
@@ -456,7 +474,17 @@ export const FIXTURES: Record<GuideDomain, (dir: string, cli: Cli) => Promise<Fi
       ],
       dir,
     )
-    return { command: 'svg', file: 'd.svg' }
+    // applyMotion needs a rigged library asset (the asset checker's fixture)
+    writeFileSync(
+      join(dir, 'person.svg'),
+      readFileSync(
+        join(
+          import.meta.dirname,
+          '../../../tools/svg-assets/tests/fixtures/people-walker-jacket-flat-cut.svg',
+        ),
+      ),
+    )
+    return { command: 'svg', file: 'd.svg', opFiles: { applyMotion: 'person.svg' } }
   },
 
   async audio(dir) {

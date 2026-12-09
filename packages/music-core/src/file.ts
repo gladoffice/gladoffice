@@ -315,7 +315,7 @@ const trackSchema = z.strictObject({
 export const referenceFields = {
   name: z.string().min(1).max(255),
   hash: z.string().regex(REFERENCE_HASH, 'a SHA-256 in lowercase hex'),
-  size: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER),
+  size: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER).describe('the file size in bytes'),
   offsetMs: z
     .number()
     .min(-MAX_REFERENCE_OFFSET_MS)
