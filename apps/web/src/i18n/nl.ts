@@ -789,7 +789,7 @@ export default {
   gitFolderDisable: 'Geschiedenis niet meer bewaren',
   gitRestoreConfirm:
     '{name} op schijf vervangen door de versie van {time}? Dit wordt de volgende versie.',
-  createCardName: '{name}, {description}: {action}',
+  createCardName: '{name}: {action}',
   fontEmbedToggle: 'Lettertypen insluiten',
   fontEmbedList: 'In te sluiten lettertypen',
   fontEmbedReading: 'Lettertypen worden gelezen…',

@@ -777,7 +777,7 @@ export default {
   gitFolderDisable: 'Berhenti menyimpan sejarah',
   gitRestoreConfirm:
     'Pulihkan {name} pada cakera kepada versi {time}? Hasilnya menjadi versi seterusnya.',
-  createCardName: '{name}, {description}: {action}',
+  createCardName: '{name}: {action}',
   fontEmbedToggle: 'Benamkan fon',
   fontEmbedList: 'Fon untuk dibenamkan',
   fontEmbedReading: 'Membaca fon…',

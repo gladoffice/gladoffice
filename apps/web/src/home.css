@@ -217,14 +217,15 @@
   --file-on: var(--kind-convert-on-accent);
 }
 .create-card {
-  --card-padding: 14px;
   container-type: inline-size;
   width: 100%;
   display: grid;
   align-items: center;
   column-gap: 10px;
   row-gap: 8px;
-  align-content: start;
+  /* the description's room at the card's foot, where the description is drawn, when a taller
+     card in the row stretches this one */
+  align-content: space-between;
   text-align: start;
   border: 1px solid var(--border);
   border-radius: 11px;
@@ -263,6 +264,8 @@ a.create-card.drop-target {
   margin-bottom: calc(-1 * var(--bubble-reach));
 }
 .create-surface {
+  /* here, not on the card: the description beside the card reads it too */
+  --card-padding: 14px;
   position: relative;
   /* the format bubbles' maximum width (.card-format-list) */
   container-type: inline-size;
@@ -364,16 +367,25 @@ a.create-card.drop-target {
   font-size: 15.5px;
   font-weight: 650;
 }
+.card-description-room,
 .card-description {
   grid-column: 1 / -1;
   font-size: 13px;
-  color: var(--text-tertiary);
   line-height: 1.45;
 }
-/* One card height whatever the description's length (docs/spec/shell.md, Home › Create
-   card height): the description always takes exactly two lines, a longer one ends in an
-   ellipsis and its full text is the description's title. */
-.create-card .card-description {
+.card-description {
+  color: var(--text-tertiary);
+}
+/* The description lies over the room its card keeps for it, inside the card's border and
+   padding; a click on it reaches the card, and the room's title shows its full text. One
+   card height whatever the description's length (docs/spec/shell.md, Home › Create card
+   height): the description always takes exactly two lines, a longer one ends in an
+   ellipsis. */
+.create-surface > .card-description {
+  position: absolute;
+  inset-inline: calc(var(--card-padding) + 1px);
+  bottom: calc(var(--card-padding) + var(--bubble-reach) + 1px);
+  pointer-events: none;
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -381,8 +393,12 @@ a.create-card.drop-target {
   overflow: hidden;
   height: calc(2em * 1.45);
 }
+.card-description-room {
+  height: calc(2em * 1.45);
+}
 /* Settings › Home: no descriptions, at every card height (docs/spec/shell.md, Settings) */
-.home-panel.no-card-descriptions .create-card .card-description {
+.home-panel.no-card-descriptions .card-description,
+.home-panel.no-card-descriptions .card-description-room {
   display: none;
 }
 /* Compact cards on a short desktop window, so the Templates heading stays above the fold
@@ -394,13 +410,16 @@ a.create-card.drop-target {
   .create-grid {
     row-gap: calc(var(--bubble-reach) + 14px);
   }
-  .create-card {
+  .create-surface {
     --card-padding: 9px;
   }
-  .create-card .card-description {
+  .create-surface > .card-description {
     -webkit-line-clamp: 1;
     line-clamp: 1;
     overflow: hidden;
+    height: calc(1em * 1.45);
+  }
+  .card-description-room {
     height: calc(1em * 1.45);
   }
 }

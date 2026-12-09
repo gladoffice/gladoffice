@@ -253,6 +253,51 @@ for (const kind of (Object.keys(kindRegistry) as Kind[]).filter(
   })
 }
 
+/**
+ * Each Home-card editor with content: some controls only show, or only change, once there is
+ * something to edit (a scene strip's thumbnails, a timeline's bars). A file to open, or for the
+ * artboard kinds a catalogue template.
+ */
+const sample: Record<string, { file: string } | { template: string }> = {
+  docs: { file: `${samples}/matrix.docx` },
+  sheets: { file: `${samples}/matrix.xlsx` },
+  slides: {
+    file: resolve(repoRoot, 'packages/pptx-engine/tests/fixtures/01_standard_business.pptx'),
+  },
+  design: { template: 'poster-dieppe-kite-festival-g2267' },
+  web: { template: 'website-four-weathers-tea-room-g30406' },
+  movie: { template: 'video-how-a-battery-stores-energy-g35211' },
+  pdf: { file: `${samples}/matrix.pdf` },
+  image: { file: `${samples}/viewers/photo.png` },
+  svg: { file: `${samples}/viewers/drawing.svg` },
+  code: { file: `${samples}/matrix.json` },
+  music: { file: resolve(repoRoot, 'fixtures/music/morning-light.gladmusic') },
+  audio: { file: `${samples}/viewers/tone.wav` },
+  scene3d: { file: `${samples}/viewers/cube.glb` },
+}
+
+for (const card of cards) {
+  test(`${card.id} with a sample has no axe violations`, async ({ page }) => {
+    const source = sample[card.id]
+    if (!source) throw new Error(`a11y-scan.spec.ts: no sample for the ${card.id} card`)
+    if ('template' in source) await page.goto(`./new?template=${source.template}`)
+    else {
+      await page.goto('./')
+      // a GLB opens in the model viewer unless Open with says the 3D editor
+      if (card.id === 'scene3d')
+        await page.evaluate(() =>
+          localStorage.setItem('gladoffice.shell.openWith:model', 'scene3d'),
+        )
+      const chooser = page.waitForEvent('filechooser')
+      await page.getByRole('button', { name: 'Open or drop a file', exact: false }).click()
+      await (await chooser).setFiles(source.file)
+    }
+    await editor(page, card.kind)
+    await page.waitForTimeout(1500)
+    expect(summary(await scan(page, `${card.id} with a sample`))).toEqual([])
+  })
+}
+
 interface Stop {
   at: string
   name: string
@@ -296,7 +341,9 @@ function focusStop(page: Page): Promise<Stop> {
       .slice(0, 60)
     if (el.isContentEditable) return { at, name, shows: true, frame }
     const look = () => {
-      for (const animation of el.getAnimations({ subtree: true })) animation.finish()
+      // a looping animation (a spinner) cannot finish; it is no focus ring
+      for (const animation of el.getAnimations({ subtree: true }))
+        if (animation.effect?.getComputedTiming().endTime !== Infinity) animation.finish()
       const style = getComputedStyle(el)
       return [
         style.outlineStyle === 'none' ? 'none' : `${style.outlineWidth} ${style.outlineColor}`,

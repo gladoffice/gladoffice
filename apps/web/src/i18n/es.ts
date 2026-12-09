@@ -786,7 +786,7 @@ export default {
   gitFolderDisable: 'Dejar de conservar el historial',
   gitRestoreConfirm:
     '¿Reemplazar {name} en el disco por la versión de {time}? Pasará a ser la siguiente versión del historial.',
-  createCardName: '{name}, {description}: {action}',
+  createCardName: '{name}: {action}',
   fontEmbedToggle: 'Incrustar fuentes',
   fontEmbedList: 'Fuentes para incrustar',
   fontEmbedReading: 'Leyendo las fuentes…',

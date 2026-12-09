@@ -91,7 +91,7 @@ test("a dropped video becomes a clip the scene's length", async ({ page }) => {
   const bar = timeline.locator('[data-time-bar]').first()
   await expect(bar).toHaveAttribute('aria-label', /from 0\.0 s to 1\.0 s/)
   await expect(bar.locator('[data-clip-thumbs] img').first()).toBeVisible()
-  await expect(bar.locator('[data-segment]')).toHaveCount(0)
+  await expect(timeline.locator('[data-segment]')).toHaveCount(0)
 })
 
 test('trimming and splitting a video on the timeline', async ({ page }) => {

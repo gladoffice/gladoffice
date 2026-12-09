@@ -25,7 +25,6 @@ it('on a French Home the assistant finds a create card by its English name', asy
     'aria-label',
     format(fr.createCardName, {
       name: fr.label_docs,
-      description: fr.description_docs,
       action: fr.action_docs,
     }),
   )
@@ -35,7 +34,6 @@ it('on a French Home the assistant finds a create card by its English name', asy
     id: 'home.new.docs',
     nameEn: format(en.createCardName, {
       name: en.label_docs,
-      description: en.description_docs,
       action: en.action_docs,
     }),
   })

@@ -779,7 +779,7 @@ export default {
   gitFolderDisable: 'Nie zachowuj historii',
   gitRestoreConfirm:
     'Zastąpić plik {name} na dysku wersją z {time}? Będzie ona następną wersją w historii.',
-  createCardName: '{name}, {description}: {action}',
+  createCardName: '{name}: {action}',
   fontEmbedToggle: 'Osadź czcionki',
   fontEmbedList: 'Czcionki do osadzenia',
   fontEmbedReading: 'Odczytywanie czcionek…',

@@ -1228,10 +1228,9 @@ chip is a link to its category's address` (`apps/web/tests/components/template-s
   so the Alpha build (3D off) shows thirteen cards and a build with every switch on fourteen.
   Acceptance: `home lists the categories in order` (`e2e/web/design.spec.ts`). All cards are one
   balanced grid (every visible card counts; Balanced create rows above). Cards wrap into fewer columns as the
-  window narrows, keeping room for both format bubbles. A card's accessible name starts with
-  what it shows, its name and description, then its action ("Document, Reports, letters,
-  papers and more, Word-compatible: New Doc", `createCardName`; accessibility.md, Label in
-  name). Each card is a link to its New
+  window narrows, keeping room for both format bubbles. A card's accessible name is the title
+  it shows, then its action ("Document: New Doc", `createCardName`), and its description is
+  the accessible description (accessibility.md, Label in name). Each card is a link to its New
   link (`#/new/doc`, `#/new/sheet`, `#/new/slides`, `#/new/design`, `#/new/site`,
   `#/new/video`, `#/new/pdf`, `#/new/text`, `#/new/music`, `#/new/image` (with `#/new/picture` and
   `#/new/photo` as aliases), `#/new/audio`); a plain click
@@ -1247,14 +1246,17 @@ chip is a link to its category's address` (`apps/web/tests/components/template-s
     card change height). Every create card has one height, whatever the length of its
     description or name and the language: the description always takes exactly two lines
     (a shorter one leaves the second line empty, a longer one is clamped to two lines
-    with an ellipsis and its full text is the description's `title`), and every grid row
+    with an ellipsis and its full text is the `title` of the room the card keeps for it,
+    under the description, which lets the pointer through to the card), and every grid row
     is as tall as the tallest (`grid-auto-rows: 1fr`), so a name that wraps in one card
-    lengthens every row alike. Pure CSS; the compact short-window cards keep their
+    lengthens every row alike; in a card that row stretches, the description sits at the
+    card's foot, so the descriptions of a row line up. Pure CSS; the compact short-window cards keep their
     hidden description. Acceptance: `every create card has one height: two description
 lines, ellipsis, equal rows` (`apps/web/tests/home-compact-cards.test.ts`),
     `Home has a Video card that opens a 16:9 video document` (the titles,
     `apps/web/tests/components/home.test.ts`), `a moved Home card glides to its new place
-and keeps focus and its link` (`e2e/web/home-card-move.spec.ts`).
+and keeps focus and its link` (`e2e/web/home-card-move.spec.ts`), `Home descriptions use the
+full card content width below the title row` (`e2e/web/home-layout.spec.ts`).
   - **PDF card drop** (owner decision, 2026-11-02; editors/pdf.md, PDF ribbon and adding
     pages). Files dropped on the PDF card open one new PDF tab made from them: the tab's
     `initialize` message and its `EditorContext.sources` carry them as `OfficeFile`s. They

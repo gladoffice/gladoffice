@@ -23,16 +23,16 @@ test('Home has a Video card that opens a 16:9 video document', async ({ page }) 
   const card = page.locator('.create-card[data-kind="movie"]')
   await expect(card).toHaveAttribute('href', '#/new/video')
   await expect(card.locator('.card-title')).toHaveText('Video')
-  await expect(card).toContainText('Animated and motion-graphics videos, with a timeline and sound')
+  await expect(page.locator('.create-surface:has(> .create-card.movie)')).toContainText(
+    'Animated and motion-graphics videos, with a timeline and sound',
+  )
   await expect(card).toHaveCSS('cursor', 'pointer')
   // after Website & App
   const ids = await page
     .locator('.create-card')
     .evaluateAll((cards) => cards.map((c) => (c as HTMLElement).dataset.kind))
   expect(ids[ids.indexOf('web') + 1]).toBe('movie')
-  await expect(page.locator('.card-formats.movie[data-formats="opens"]')).toContainText(
-    '.glad',
-  )
+  await expect(page.locator('.card-formats.movie[data-formats="opens"]')).toContainText('.glad')
   await expect(page.locator('.card-formats.movie[data-formats="savesAndExports"]')).toHaveAttribute(
     'aria-label',
     /^\.mp4 \.webm \.gif .* \.glad /,

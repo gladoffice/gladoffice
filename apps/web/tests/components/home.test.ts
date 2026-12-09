@@ -1032,12 +1032,23 @@ it('Home create card names start with the title and use Chinese and Japanese pun
     flushSync()
 
     const title = card.querySelector('.card-title')!.textContent!
-    const description = card.querySelector('.card-description')!.textContent
-    const name = card.getAttribute('aria-label')
-    expect(name?.startsWith(title)).toBe(true)
-    expect(name?.[title.length]).toMatch(/[，、]/)
-    expect(name?.slice(title.length + 1)).toBe(`${description}：${t('action_docs')}`)
+    expect(card.getAttribute('aria-label')).toBe(`${title}：${t('action_docs')}`)
   }
+})
+
+it('a Home create card is described by the description it shows, which is no part of its name', () => {
+  const target = showHome()
+  for (const card of target.querySelectorAll<HTMLAnchorElement>('.create-card')) {
+    const description = document.getElementById(card.getAttribute('aria-describedby')!)!
+    expect(description.classList.contains('card-description'), card.className).toBe(true)
+    // beside the link, so its text is no part of the link's text
+    expect(card.contains(description), card.className).toBe(false)
+    expect(description.parentElement).toBe(card.parentElement)
+    expect(card.textContent).not.toContain(description.textContent)
+  }
+  expect(target.querySelector('.create-card.docs')!.getAttribute('aria-label')).toBe(
+    'Document: New Doc',
+  )
 })
 
 it('Home shows SVG Vector, Audio and one Other viewers card after Image', () => {
@@ -1056,12 +1067,10 @@ it('Home shows SVG Vector, Audio and one Other viewers card after Image', () => 
   // the SVG Vector editor (svg-editor.md, Shell): its card, tile and bubble
   const svg = target.querySelector<HTMLAnchorElement>('.create-card.svg')!
   // the name starts with what the card shows (accessibility.md, Label in name)
-  expect(svg.getAttribute('aria-label')).toBe(
-    'SVG Vector, Vector drawings, icons and animations: New SVG Vector',
-  )
+  expect(svg.getAttribute('aria-label')).toBe('SVG Vector: New SVG Vector')
   expect(svg.getAttribute('href')).toBe('#/new/svg')
   expect(svg.querySelector('.card-title')?.textContent).toBe('SVG Vector')
-  expect(svg.textContent).toContain('Vector drawings, icons and animations')
+  expect(svg.parentElement!.textContent).toContain('Vector drawings, icons and animations')
   expect(svg.querySelector('.file-icon svg.svg')).not.toBeNull()
   expect(
     target.querySelector('.card-formats.svg[data-formats="opens"]')?.getAttribute('aria-label'),
@@ -1069,7 +1078,7 @@ it('Home shows SVG Vector, Audio and one Other viewers card after Image', () => 
   fireEvent.click(svg)
   expect(createTab).toHaveBeenLastCalledWith('svg')
   const audio = target.querySelector<HTMLAnchorElement>('.create-card.audio')!
-  expect(audio.getAttribute('aria-label')).toMatch(/^Audio, .+: New Audio$/)
+  expect(audio.getAttribute('aria-label')).toBe('Audio: New Audio')
   expect(audio.querySelector('.file-icon svg.audio')).not.toBeNull()
   fireEvent.click(audio)
   expect(createTab).toHaveBeenLastCalledWith('audio')
@@ -1096,22 +1105,21 @@ it('Home has a Video card that opens a 16:9 video document', () => {
   expect(ids.slice(ids.indexOf('web'), ids.indexOf('web') + 3)).toEqual(['web', 'movie', 'pdf'])
   const video = target.querySelector<HTMLAnchorElement>('.create-card.movie')!
   expect(video.getAttribute('href')).toBe('#/new/video')
-  expect(video.getAttribute('aria-label')).toBe(
-    'Video, Animated and motion-graphics videos, with a timeline and sound: New Video',
-  )
+  expect(video.getAttribute('aria-label')).toBe('Video: New Video')
   expect(video.querySelector('.card-title')?.textContent).toBe('Video')
   // no Preview label: Video ships in Alpha (architecture.md, Feature switches)
   expect(video.querySelector('.card-heading')?.textContent?.trim()).toBe('Video')
   expect(target.querySelector('.preview-label')).toBeNull()
-  expect(video.textContent).toContain(
+  const videoDescription = video.parentElement!.querySelector('.card-description')!
+  expect(videoDescription.textContent).toBe(
     'Animated and motion-graphics videos, with a timeline and sound',
   )
-  // a description clamped to two lines keeps its full text in its title
-  for (const description of target.querySelectorAll<HTMLElement>('.create-card .card-description'))
-    expect(description.title).toBe(description.textContent)
-  expect(video.querySelector('.card-description')?.getAttribute('title')).toBe(
-    'Animated and motion-graphics videos, with a timeline and sound',
-  )
+  // a description clamped to two lines keeps its full text in the title of the room it
+  // lies over (the description itself lets clicks through to the card)
+  for (const card of target.querySelectorAll<HTMLElement>('.create-card'))
+    expect(card.querySelector<HTMLElement>('.card-description-room')!.title).toBe(
+      card.parentElement!.querySelector('.card-description')!.textContent,
+    )
   // its own tile, never the Video viewer's
   expect(video.querySelector('.file-icon svg.movie')).not.toBeNull()
   expect(video.querySelector('.file-icon svg.video')).toBeNull()
@@ -1138,7 +1146,7 @@ it('the Other viewers card is a link to the viewers page and has no format bubbl
   const card = target.querySelector<HTMLAnchorElement>('.create-card.viewers')!
   expect(card.getAttribute('href')).toBe('#/viewers')
   expect(card.textContent).toContain('Other viewers')
-  expect(card.textContent).toContain(
+  expect(card.parentElement!.textContent).toContain(
     'E-books, archives, fonts, email, calendars, notebooks, video, 3D models and any file as hex',
   )
   expect(card.querySelector('.file-icon svg.viewers')).not.toBeNull()
@@ -1169,7 +1177,7 @@ it('Home ends with Other viewers and Batch convert, both page cards from the reg
   const card = target.querySelector<HTMLAnchorElement>('.create-card.convert')!
   expect(card.getAttribute('href')).toBe('#/convert')
   expect(card.querySelector('.card-title')?.textContent).toBe('Batch convert')
-  expect(card.textContent).toContain(
+  expect(card.parentElement!.textContent).toContain(
     'Convert many files at once: documents, sheets, images, sound and more',
   )
   expect(card.querySelector('.file-icon svg.convert')).not.toBeNull()

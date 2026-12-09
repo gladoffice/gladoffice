@@ -179,8 +179,8 @@ test.describe('video timeline presses and keys', () => {
     await page.keyboard.press('ControlOrMeta+z')
     await expect(clock).toContainText('/ 0:05')
     await expect(field).toHaveValue(/^5(\.0)?$/)
-    // leaving the field writes nothing new
-    await frame.locator('[data-time-bar="box"]').click()
+    // leaving the field writes nothing new (the row's name: a loop effect covers its bar)
+    await frame.locator('[data-element-row="box"] [data-row-name]').click()
     await expect(clock).toContainText('/ 0:05')
   })
 

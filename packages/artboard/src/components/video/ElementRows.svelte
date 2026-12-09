@@ -213,14 +213,15 @@
     else shift(movedRows(row), by)
   }
 
-  function onSegmentKey(e: KeyboardEvent, s: EffectSegment) {
+  /** the keys an effect does not take act on the bar it lies over, as when it lay inside it */
+  function onSegmentKey(e: KeyboardEvent, row: ElementRow, s: EffectSegment) {
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault()
       e.stopPropagation()
       openEffect(s)
       return
     }
-    if (!s.retimable || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return
+    if (!s.retimable || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return onBarKey(e, row)
     e.preventDefault()
     e.stopPropagation()
     const by = (e.shiftKey ? 1000 : 100) * (e.key === 'ArrowLeft' ? -1 : 1)
@@ -419,6 +420,28 @@
         {#if row.el.type === 'media' && row.el.kind === 'video'}
           <ClipThumbs el={row.el} width={px(row.end - row.start)} length={row.end - row.start} />
         {/if}
+        <div
+          class="edge"
+          data-trim="start"
+          aria-hidden="true"
+          onpointerdown={(e) => onTrimDown(e, row, 'start')}
+        ></div>
+        <div
+          class="edge"
+          data-trim="end"
+          aria-hidden="true"
+          title={row.el.type === 'media' && sceneCutsClip(row.el, row, scene)
+            ? t('The scene ends here: make the scene longer to show more of this clip')
+            : undefined}
+          onpointerdown={(e) => onTrimDown(e, row, 'end')}
+        ></div>
+      </div>
+      <!-- the effects lie over the bar, not in it: a button holds no other control (WCAG 4.1.2) -->
+      <div
+        class="segs"
+        style:left="{px(offset + row.start)}px"
+        style:width="{Math.max(2, px(row.end - row.start))}px"
+      >
         {#each row.segments as s (segKey(s))}
           <!-- within the bar: a loop or a long effect does not stick out of it -->
           {@const span = segmentSpan(s, row)}
@@ -440,7 +463,8 @@
             })}
             data-segment={segKey(s)}
             onpointerdown={(e) => onSegmentDown(e, row, s, false)}
-            onkeydown={(e) => onSegmentKey(e, s)}
+            onkeydown={(e) => onSegmentKey(e, row, s)}
+            oncontextmenu={(e) => openMenu(e, row)}
           >
             {#if s.retimable}
               <div
@@ -452,21 +476,6 @@
             {/if}
           </div>
         {/each}
-        <div
-          class="edge"
-          data-trim="start"
-          aria-hidden="true"
-          onpointerdown={(e) => onTrimDown(e, row, 'start')}
-        ></div>
-        <div
-          class="edge"
-          data-trim="end"
-          aria-hidden="true"
-          title={row.el.type === 'media' && sceneCutsClip(row.el, row, scene)
-            ? t('The scene ends here: make the scene longer to show more of this clip')
-            : undefined}
-          onpointerdown={(e) => onTrimDown(e, row, 'end')}
-        ></div>
       </div>
       {#each kfs as k, j (kfKey(k))}
         {@const pressed = isSel(k)}
@@ -612,6 +621,7 @@
   }
 
   .bar,
+  .segs,
   .extent {
     position: absolute;
     top: 0.25rem;
@@ -657,6 +667,14 @@
     touch-action: none;
     background: var(--color-ink-100);
     border: 1px solid var(--color-ink-200);
+  }
+  /* the bar's box, its border included, so the effects sit where they did inside it */
+  .segs {
+    pointer-events: none;
+    border: 1px solid transparent;
+  }
+  .segs > .seg {
+    pointer-events: auto;
   }
   .extent {
     pointer-events: none;

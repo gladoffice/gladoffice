@@ -25,10 +25,15 @@ export const pictographs = [
   '[data-command="ribbon.widget:font-color"]',
   // Music: the Triplet button's 3
   '[data-command="music.triplet"]',
+  // Image: Layer style's fx, the effects symbol
+  '[data-command="image.layers.style"]',
   // a button that shows its current value, not a label, as a select does: Sheets' font and
   // number format boxes, SVG Vector's paint buttons (the colour's code and opacity)
   '.select-like',
   '.paint-trigger',
+  // any combobox: it shows the value chosen, as a native select does (Home's recent sort, the
+  // image's Blend mode, Music's pickers; packages/ui LazySelect and MenuSelect)
+  '[role="combobox"]',
   // a template card shows the template itself, its own text included (document content); its
   // name is the template's title
   '.template-card',

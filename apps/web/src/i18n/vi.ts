@@ -769,7 +769,7 @@ export default {
   gitFolderDisable: 'Ngừng lưu lịch sử',
   gitRestoreConfirm:
     'Thay thế {name} trên đĩa bằng phiên bản lúc {time}? Phiên bản đó sẽ trở thành phiên bản kế tiếp.',
-  createCardName: '{name}, {description}: {action}',
+  createCardName: '{name}: {action}',
   fontEmbedToggle: 'Nhúng phông chữ',
   fontEmbedList: 'Phông chữ cần nhúng',
   fontEmbedReading: 'Đang đọc phông chữ…',

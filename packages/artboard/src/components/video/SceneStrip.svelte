@@ -103,6 +103,28 @@
       style:width="{Math.max(4, w - 2)}px"
       style:translate={moving?.index === block.index ? `${moving.dx}px 0` : undefined}
     >
+      <!-- the number and thumbnail lie under the scene's button, not in it: the thumbnail draws
+           the scene's own text, which would read as the button's text (WCAG 2.5.3) -->
+      <div
+        class="scene-head"
+        class:after-wedge={wedges && block.page.transition && k > 0}
+        aria-hidden="true"
+      >
+        <!-- a transition's wedge takes the left edge: the number starts after it -->
+        <span class="scene-number">{k + 1}</span>
+        {#if w > thumbW + 28}
+          <div class="scene-thumb" style:width="{thumbW}px" style:height="{THUMB_H}px">
+            <PageThumbnail
+              page={block.page}
+              width={editor.doc.width}
+              height={editor.doc.height}
+              targetWidth={thumbW}
+              flyThrough={pageShot(editor.doc, block.page, 'still', true)}
+              defer
+            />
+          </div>
+        {/if}
+      </div>
       <div
         class="scene-body"
         role="button"
@@ -124,24 +146,7 @@
             deletePageWithUndo(block.index)
           }
         }}
-      >
-        <!-- a transition's wedge takes the left edge: the number starts after it -->
-        <div class="scene-head" class:after-wedge={wedges && block.page.transition && k > 0}>
-          <span class="scene-number">{k + 1}</span>
-          {#if w > thumbW + 28}
-            <div class="scene-thumb" style:width="{thumbW}px" style:height="{THUMB_H}px">
-              <PageThumbnail
-                page={block.page}
-                width={editor.doc.width}
-                height={editor.doc.height}
-                targetWidth={thumbW}
-                flyThrough={pageShot(editor.doc, block.page, 'still', true)}
-                defer
-              />
-            </div>
-          {/if}
-        </div>
-      </div>
+      ></div>
       {#if wedges && block.page.transition && k > 0}
         <button
           type="button"
@@ -228,9 +233,10 @@
   }
 
   .scene-head {
+    position: absolute;
+    inset: 0;
     pointer-events: none;
     display: flex;
-    height: 100%;
     align-items: center;
     gap: 0.375rem;
     padding-inline: 0.375rem;

@@ -344,7 +344,7 @@
   .create-grid {
     --column-gap: 10px;
   }
-  .create-card {
+  .create-surface {
     --card-padding: 12px;
   }
   .recent-section {

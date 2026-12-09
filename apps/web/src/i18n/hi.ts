@@ -769,7 +769,7 @@ export default {
   gitFolderDisable: 'इतिहास रखना बंद करें',
   gitRestoreConfirm:
     'क्या डिस्क पर मौजूद {name} की जगह {time} वाला वर्शन रखें? वही अगला वर्शन बन जाएगा।',
-  createCardName: '{name}, {description}: {action}',
+  createCardName: '{name}: {action}',
   fontEmbedToggle: 'फ़ॉन्ट एम्बेड करें',
   fontEmbedList: 'एम्बेड करने के लिए फ़ॉन्ट',
   fontEmbedReading: 'फ़ॉन्ट पढ़े जा रहे हैं…',

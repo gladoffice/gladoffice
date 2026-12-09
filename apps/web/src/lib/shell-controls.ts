@@ -25,7 +25,6 @@ function cardNames(strings: ShellStrings): Record<string, string> {
     if (kind && s(`label_${kind}`))
       names[key] = format(s('createCardName'), {
         name: s(`label_${kind}`),
-        description: s(`description_${kind}`),
         action: s(key),
       })
   }

@@ -52,7 +52,9 @@ test('Home shows the SVG Vector card and it creates a blank drawing', async ({ p
   const card = page.locator('.create-card[data-kind="svg"]')
   // the editor is called SVG Vector (owner decision, 2026-11-14)
   await expect(card.locator('.card-title')).toHaveText('SVG Vector')
-  await expect(card).toContainText('Vector drawings, icons and animations')
+  await expect(page.locator('.create-surface:has(> .create-card.svg)')).toContainText(
+    'Vector drawings, icons and animations',
+  )
   await expect(card).toHaveAttribute('href', '#/new/svg')
   await expect(page.locator('.card-formats.svg[data-formats="opens"]')).toContainText('.svg')
   // right after Image (the card order, shell.md)

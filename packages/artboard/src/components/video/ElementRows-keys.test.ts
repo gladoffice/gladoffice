@@ -106,3 +106,24 @@ it("the menu key or Shift+F10 on a clip's bar opens its clip menu; on a shape it
   expect(document.querySelector('[data-clip-menu]')).toBeTruthy()
   view.unmount()
 })
+
+it("an effect over a clip's bar opens the clip menu, and a loop's arrows move the bar", async () => {
+  const clip: CanvasElement = {
+    ...createMedia({ kind: 'video', src: 'data:video/mp4;base64,AA==', mimeType: 'video/mp4' }),
+    id: 'clip',
+    time: { start: 0, end: 3000 },
+    animations: [{ effect: 'pulse', duration: 800, delay: 0, trigger: 'loop', order: 0 }],
+  }
+  const { view } = scene([clip])
+  const seg = () => view.container.querySelector<HTMLElement>('[data-segment="clip:0"]')!
+  await fireEvent.keyDown(seg(), { key: 'ArrowRight' })
+  expect(time('clip')).toEqual({ start: 100, end: 3100 })
+  await fireEvent.keyDown(seg(), { key: 'ContextMenu' })
+  expect(document.querySelector('[data-clip-menu]')).toBeTruthy()
+  await fireEvent.keyDown(document.querySelector('[data-clip-menu]')!, { key: 'Escape' })
+  flushSync()
+  expect(document.querySelector('[data-clip-menu]')).toBeNull()
+  await fireEvent.contextMenu(seg(), { clientX: 40, clientY: 20 })
+  expect(document.querySelector('[data-clip-menu]')).toBeTruthy()
+  view.unmount()
+})

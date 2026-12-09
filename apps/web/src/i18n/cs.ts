@@ -776,7 +776,7 @@ export default {
   gitFolderDisable: 'Neuchovávat historii',
   gitRestoreConfirm:
     'Nahradit soubor {name} na disku verzí z {time}? Stane se další verzí v historii.',
-  createCardName: '{name}, {description}: {action}',
+  createCardName: '{name}: {action}',
   fontEmbedToggle: 'Vložit písma',
   fontEmbedList: 'Písma k vložení',
   fontEmbedReading: 'Načítání písem…',
