@@ -680,10 +680,9 @@ export async function mountEditor(
   /** the edit stamp of the last user save's capture, until the host confirms the write */
   let pending: number | null = null
   /**
-   * After the document stamped `captured` was serialized: a user save is marked saved only
-   * when the host confirms the write (`saved`) and nothing changed meanwhile, and a change
-   * meanwhile leaves it unsaved, also one that is no edit (a template's music: video.md, 1);
-   * a recovery capture saves nothing.
+   * After `captured` was serialized: a user save is saved only when the host confirms the
+   * write (`saved`) and nothing changed meanwhile, else unsaved, also for a change that is
+   * no edit (template music: video.md, 1); a recovery capture saves nothing.
    */
   const settle = (captured: number, background: boolean) => {
     if (editor.doc.updatedAt !== captured) {
@@ -775,6 +774,7 @@ export async function mountEditor(
       fileName = file.name
       editor.neverSaved = false
       if (pending !== null && editor.doc.updatedAt === pending) editor.markSaved()
+      else if (pending !== null) editor.dirty = true
       pending = null
     },
     // the tab's name is the document's (docs/spec/editors.md, Design › No name field): not an

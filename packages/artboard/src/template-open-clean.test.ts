@@ -150,6 +150,21 @@ describe('opening a template', () => {
     handle.dispose()
   }, 60_000)
 
+  it("a Video template's music that joins before the host confirms the write keeps it unsaved", async () => {
+    let release!: () => void
+    music.rendered = new Promise((done) => (release = done))
+    const { handle, ctx } = await openTemplate(firstTemplate('video', withMusic))
+    const file = await handle.save()
+    // the host is still writing the file
+    release()
+    await templateMusicReady()
+    handle.saved?.({ ...file, id: 'f1' } as never)
+    await settled()
+    expect(editor.dirty).toBe(true)
+    expect(ctx.onEdit).toHaveBeenCalled()
+    handle.dispose()
+  }, 60_000)
+
   it("a Video template's music joins an edit made while it renders, under that edit", async () => {
     let release!: () => void
     music.rendered = new Promise((done) => (release = done))

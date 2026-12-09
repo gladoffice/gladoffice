@@ -344,7 +344,8 @@ video finds only them` (`agent/templates.test.ts`), `every video template has mo
     leaves the document unsaved, as the file does not hold it. Tests
     (`template-open-clean.test.ts`, every artboard kind): `a Video, with library music
 template opened and left as it is has no unsaved edit`, `a Video template's music that
-joins while the first save writes keeps it unsaved`, `a Video template's music joins an
+joins while the first save writes keeps it unsaved`, `a Video template's music that joins
+before the host confirms the write keeps it unsaved`, `a Video template's music joins an
 edit made while it renders, under that edit`.
   - **New from template**, and taking a template whole (the template library, Design) into a
     video document: every audio track (music, sound effects, voice) and the captions are
