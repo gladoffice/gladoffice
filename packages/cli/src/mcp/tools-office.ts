@@ -52,8 +52,17 @@ export const OFFICE_TOOLS: ToolSpec[] = [
         description: 'html',
       },
       { key: 'exact', kind: 'boolean', description: '.glad→html: auto layout fixed' },
+      { key: 'pages', description: '.glad/.pptx: range 1-3,5' },
+      { key: 'transparent', kind: 'boolean', description: '.glad/.pptx→png' },
+      {
+        key: 'seconds_per_page',
+        option: 'seconds-per-page',
+        kind: 'number',
+        description: '.glad/.pptx video, gif: 1-60 (5)',
+      },
       // an svg's export options (`svg export`; docs/spec/svg-editor.md, Samples, (f))
       { key: 'svgo', description: 'svg→svg: options JSON' },
+      { key: 'text', choices: ['embed', 'outline', 'names'], description: 'svg→svg (names)' },
       { key: 'time', kind: 'number', description: 'svg: ms drawn' },
       { key: 'width', kind: 'number', description: 'svg: px' },
       { key: 'height', kind: 'number', description: 'svg: px' },

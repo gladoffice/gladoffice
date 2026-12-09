@@ -91,6 +91,15 @@ export function parseRange(text: string, count: number): number[] | null {
   return [...out].sort((x, y) => x - y)
 }
 
+/**
+ * `doc` with only the pages of `range` (`1-3, 5`), for an export of some pages (an agent's
+ * or the CLI's `pages`); null when it is not a range of `doc`
+ */
+export function pagesOf(doc: ArtboardDocument, range: string): ArtboardDocument | null {
+  const picked = parseRange(range, doc.pages.length)
+  return picked?.length ? { ...doc, pages: picked.map((i) => doc.pages[i]!) } : null
+}
+
 /** The pages that print, in order. */
 export function printedPages(doc: ArtboardDocument, o: PrintOptions, current: number): number[] {
   if (o.range === 'current') return doc.pages[current] ? [current] : []

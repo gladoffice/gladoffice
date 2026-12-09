@@ -48,7 +48,6 @@ import {
 } from './utils/factory'
 import { firstPageTitle } from './utils/first-title'
 export { gladofficeFileName }
-import { pageHeight } from './utils/pages'
 import { resolveKind } from './export/html/kind'
 import {
   CONVERTED_TYPES,
@@ -804,7 +803,12 @@ export async function mountEditor(
     async exportAs(format, options) {
       // a template's music still on its way joins first: an export is never silent for it
       await templateMusicReady()
-      const doc = editor.documentNow
+      // the Export dialog's own code (export/dialog-exports.ts), loaded on use
+      const dialog = () => import('./export/dialog-exports')
+      const settings = options?.settings
+      const doc = settings?.pages
+        ? (await dialog()).exportedPages(editor.documentNow, settings.pages)
+        : editor.documentNow
       const kind = resolveKind(doc)
       const name = safeFileName(doc.name)
       let blob: Blob
@@ -829,20 +833,15 @@ export async function mountEditor(
           : ''
       // a long deck reports each page, which keeps the workspace control's request alive
       const onProgress = (done: number, total: number) => options?.onProgress?.({ done, total })
-      // the Export dialog's own code (export/dialog-exports.ts), loaded on use
-      const dialog = () => import('./export/dialog-exports')
-      const settings = options?.settings
+      const clear = settings?.transparent === true
       if (format === 'pdf')
         blob = await (await import('./export/pdf')).exportPdf(doc, { onProgress })
-      else if (format === 'png') {
-        const page = doc.pages[editor.pageIndex]!
+      else if (format === 'png')
+        // the current page, or the first of the pages asked
         blob = await (
-          await import('./export/rasterize')
-        ).rasterizePage(page, doc.width, pageHeight(doc, page), {
-          format: 'png',
-          number: editor.pageIndex + 1,
-        })
-      } else if (format === 'zip' || format === 'jpeg') {
+          await dialog()
+        ).pagePicture(doc, settings?.pages ? 0 : editor.pageIndex, { format: 'png', clear })
+      else if (format === 'zip' || format === 'jpeg') {
         // every page in one zip: a PNG's at the page's own default, a JPEG's as asked
         const images = exportSettingsFor('images', settings)
         ;({ blob, file } = await (
@@ -851,7 +850,7 @@ export async function mountEditor(
           doc,
           name,
           format === 'zip'
-            ? { format: 'png' }
+            ? { format: 'png', clear }
             : { format: 'jpeg', scale: images.scale!, quality: images.quality! / 100 },
           { after: onProgress },
         ))

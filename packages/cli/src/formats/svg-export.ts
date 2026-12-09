@@ -7,6 +7,7 @@
  */
 import { NO_BACKGROUND, hasBackground } from '@gladoffice/svg/model/background'
 import type { Project } from '@gladoffice/svg/model/types'
+import type { SvgText } from './svg-fonts'
 import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { CliError, EXIT } from '../result'
@@ -149,7 +150,12 @@ export function browserFrameRasterizer(
  * The Optimized SVG (docs/spec/svg-editor.md, Optimized SVG) with the Export dialog's option
  * names, given as JSON or as a JSON file (`--svgo`); an unknown name is refused.
  */
-export async function optimizedFile(project: Project, svgo: string | undefined, cwd: string) {
+export async function optimizedFile(
+  project: Project,
+  svgo: string | undefined,
+  cwd: string,
+  text?: SvgText,
+) {
   const { readOptimizeOptions } = await import('@gladoffice/svg/io/svg-optimize-options')
   let given: unknown = null
   if (svgo !== undefined) {
@@ -178,5 +184,5 @@ export async function optimizedFile(project: Project, svgo: string | undefined, 
       },
     )
   const { optimizedSvg } = await import('@gladoffice/svg/io/svg-optimize')
-  return new TextEncoder().encode(await optimizedSvg(project, options))
+  return new TextEncoder().encode(await optimizedSvg(project, options, text))
 }

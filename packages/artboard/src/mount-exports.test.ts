@@ -14,7 +14,7 @@ import { exportFormats } from './export/formats'
 import type { ArtboardDocument, DocKind } from './types'
 
 const calls = vi.hoisted(() => ({
-  pictures: [] as { format?: string; scale?: number; quality?: number }[],
+  pictures: [] as { format?: string; scale?: number; quality?: number; background?: unknown }[],
   svg: [] as { pages: number[]; zip?: boolean }[],
   html: [] as { kind: string; format?: string }[],
   video: [] as Record<string, unknown>[],
@@ -50,8 +50,8 @@ vi.mock('./export/rasterize', async (original) => ({
   ...(await original<typeof import('./export/rasterize')>()),
   pictureFonts: () => async () => ({}),
   rasterizePage: vi.fn(
-    async (_page: unknown, _w: number, _h: number, opts: { format?: string; scale?: number }) => {
-      calls.pictures.push(opts)
+    async (page: { background?: unknown }, _w: number, _h: number, opts: { format?: string }) => {
+      calls.pictures.push({ ...opts, background: page.background })
       return new Blob(['picture'], { type: opts.format === 'jpeg' ? 'image/jpeg' : 'image/png' })
     },
   ),
@@ -328,6 +328,23 @@ describe('the Export dialog without its dialog (conversions.md 10.7)', () => {
     const glad = await handle.exportAs!('glad')
     expect(glad.name).toBe('Talk.glad')
     expect((await readGlad(glad.bytes)).pages).toHaveLength(3)
+    handle.dispose()
+  })
+
+  it('an agent exports some pages, a transparent PNG and its own seconds per page', async () => {
+    vi.stubGlobal('VideoEncoder', class {})
+    const handle = await deck()
+    const zip = await handle.exportAs!('zip', { settings: { pages: '2-3', transparent: true } })
+    expect(Object.keys(unzipSync(zip.bytes))).toHaveLength(2)
+    expect(calls.pictures.map((p) => p.background)).toEqual(['transparent', 'transparent'])
+    calls.pictures.length = 0
+    await handle.exportAs!('png', { settings: { pages: '3' } })
+    expect(calls.pictures).toEqual([expect.objectContaining({ number: 1, background: '#000000' })])
+    await handle.exportAs!('mp4', { settings: { pages: '1, 3', perPage: 8 } })
+    expect(calls.video[0]).toMatchObject({ perPage: 8000, pages: [0, 1] })
+    await expect(handle.exportAs!('pdf', { settings: { pages: '7' } })).rejects.toThrow(
+      'pages "7" is not a page range of this document (1-3)',
+    )
     handle.dispose()
   })
 

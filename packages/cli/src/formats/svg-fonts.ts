@@ -11,7 +11,9 @@ import { join } from 'node:path'
 import type { EmbeddedFont } from '@gladoffice/artboard/export-fonts'
 import type { HostedFaces, HostedFamily } from '@gladoffice/fonts/hosted'
 import type { Project, TextNode } from '@gladoffice/svg/model/types'
+import type { optimizedSvg } from '@gladoffice/svg/io/svg-optimize'
 import { hostedFontsDir } from '../resources'
+import { CliError, EXIT } from '../result'
 import { codePoints, hostedFaceRules, parseRanges } from './design-fonts'
 
 const textLayers = (project: Project): TextNode[] =>
@@ -80,6 +82,30 @@ export async function svgTextOutlines(
   const { textOutlines } = await import('@gladoffice/svg/io/text-outlines')
   const { outlines } = await textOutlines(nodes, fonts)
   return { outlines }
+}
+
+/** an exported SVG's text, as the SVG editor's serializer takes it */
+export type SvgText = NonNullable<Parameters<typeof optimizedSvg>[2]>
+
+const TEXT_MODES = ['embed', 'outline', 'names']
+
+/**
+ * `--text`, the Export dialog's Text: the fonts embedded, the text as outlines, or (absent,
+ * `names`) the font names only.
+ */
+export async function svgText(
+  project: Project,
+  mode: string | undefined,
+  env: NodeJS.ProcessEnv,
+): Promise<SvgText | undefined> {
+  if (mode !== undefined && !TEXT_MODES.includes(mode))
+    throw new CliError(EXIT.usage, `--text ${mode} is not ${TEXT_MODES.join(', ')}`, undefined, {
+      reason: 'invalid_argument',
+      suggestion: 'try --text outline',
+    })
+  if (mode === 'outline') return svgTextOutlines(project, env)
+  if (mode === 'embed') return { fontCss: await svgFontCss(project, env) }
+  return undefined
 }
 
 /** The @font-face rules the frames embed (empty without text or hosted fonts). */

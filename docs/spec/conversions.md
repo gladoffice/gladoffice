@@ -910,6 +910,21 @@ it as `via: 'export'` and the AI's export and the workspace control reach it too
   - `epub`: Table of contents **on** or off.
   - `pdf` (Docs): Bookmarks from headings **on** or off.
     A value that is not one of the choices (or outside 1–100) takes the start value.
+  - `video` and `gif` also take seconds per page, `perPage` 1–60 (start **5**, the dialog's).
+  - Outside the groups, for an agent's export only (AI parity, 2026-12-09): `pages`, a page
+    range of a design or deck (`1-3, 5`, print.ts `parseRange`; every format, and a PNG is
+    the first page of it; a range that is no range of the document is refused), and
+    `transparent`, a design's PNG (one page or the zip) without the page background; `text`,
+    an SVG drawing's Optimized SVG with its fonts embedded (`embed`), as outlines (`outline`)
+    or with font names only (`names`, the default), the dialog's Text. The CLI's `convert`
+    takes them as `--pages`, `--transparent`, `--seconds-per-page` and `--text` (also `svg
+export --text`), the MCP `convert` as `pages`, `transparent`, `seconds_per_page` and
+    `text`, the workspace's `document_export` as its options. Tests: `an agent exports some
+pages, a transparent PNG and its own seconds per page` (artboard `mount-exports.test.ts`),
+    `convert glad→pdf takes --pages and glad→png --transparent`, `convert refuses a page
+range or seconds per page it cannot use` (cli `design-exports.test.ts`), `svg export --text
+gives the Optimized SVG's text as outlines or with its fonts embedded` (cli
+    `svg-export.test.ts`).
 - A Markdown or HTML file reaches Word (and Markdown EPUB) through its own kind first, Code &
   Text's Export to Word and to EPUB (10.3's order), no longer through Docs' Save As.
 - The headless EPUB (Docs, Code & Text, and the CLI and MCP `convert` from Markdown and Word)
@@ -918,8 +933,8 @@ it as `via: 'export'` and the AI's export and the workspace control reach it too
 heading, else the file name`). Table of contents off leaves the book's
   navigation listing only its chapters (an EPUB always has one).
 - The headless video's Resolution is the output height and the GIF's Width the output width
-  (the dialog's size number is the frame's short side); seconds per page (5), sound and
-  captions take the dialog's defaults.
+  (the dialog's size number is the frame's short side); seconds per page (5 unless given),
+  sound and captions take the dialog's defaults.
 - **Animated pictures and developer bundles of a design** (parity, 2026-11-18). The Export
   dialog's Animated GIF also writes APNG and animated WebP, and its developer formats are
   HyperFrames (HTML), the Remotion project (a Video document's only) and the Astro project (a

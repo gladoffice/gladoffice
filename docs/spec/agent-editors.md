@@ -1283,8 +1283,9 @@ refuses one it lacks`, `setCamera sets, keeps and removes a page camera move`).
     yet (owner audit 2026-12-07, tmp/ai-parity-audit): Lucide and Phosphor icons (their
     sets load asynchronously and Phosphor's files are a Vite glob the CLI bundle does not
     take; `svg_asset_insert` places SVG icons), Slide, Section and Summary Zoom (a page
-    picture drawn in the browser), PNG transparency, page ranges and seconds per page
-    on the CLI's export, resized copies in the app (tests in `agent/action-ops.test.ts`).
+    picture drawn in the browser), resized copies in the app (tests in
+    `agent/action-ops.test.ts`). Export's page range, transparent PNG and seconds per page
+    are export options (conversions.md, 10.7; 2026-12-09).
     In the CLI as in the app (`agent/settle.ts`, 2026-12-08, the parity-design review's
     gaps): after each op glued connector ends follow their shapes and a video's music that
     ended with it follows a new length (video.md, 3, V-N5); after a batch, new elements

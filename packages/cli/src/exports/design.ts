@@ -33,7 +33,13 @@ const OPTIONS: Record<string, readonly string[]> = {
   exact: ['html'],
   fps: MOTION_FORMATS,
   resolution: MOTION_FORMATS,
+  'seconds-per-page': MOTION_FORMATS,
+  transparent: ['png'],
+  pages: ['pdf', 'png', 'jpg', 'svg', 'pptx', 'docx', 'handouts', ...MOTION_FORMATS],
 }
+
+/** `--pages`: the pages an export takes (headless-export.ts) */
+const pages = (args: ExportCall['args']) => ({ pages: flagString(args, 'pages') })
 
 export async function produce(call: ExportCall): Promise<Produced> {
   const { input, from, to, output, args, ctx } = call
@@ -75,7 +81,7 @@ async function pdf({ input, from, args, ctx }: ExportCall): Promise<Produced> {
     ctx,
     'gladofficeExportPdf',
     { scale: scale(args) },
-    { onProgress: (done, total) => ctx.log(`page ${done}/${total}`) },
+    { onProgress: (done, total) => ctx.log(`page ${done}/${total}`), ...pages(args) },
   )
   warnFonts(ctx, fonts)
   if (made.missingFonts.length)
@@ -109,8 +115,13 @@ async function pictures({ input, to, output, args, ctx }: ExportCall): Promise<P
     input,
     ctx,
     'gladofficeExportPictures',
-    { format: jpeg ? 'jpeg' : 'png', scale: scale(args), quality: quality ?? 100 },
-    { onProgress: (done, total) => ctx.log(`page ${done}/${total}`) },
+    {
+      format: jpeg ? 'jpeg' : 'png',
+      scale: scale(args),
+      quality: quality ?? 100,
+      clear: !jpeg && flagBool(args, 'transparent'),
+    },
+    { onProgress: (done, total) => ctx.log(`page ${done}/${total}`), ...pages(args) },
   )
   warnFonts(ctx, fonts)
   const zip = unzipSync(bytes)
@@ -132,7 +143,7 @@ async function pictures({ input, to, output, args, ctx }: ExportCall): Promise<P
 }
 
 /** the dialog's PowerPoint: decks and designs only, as in the app */
-async function pptx({ input, ctx }: ExportCall): Promise<Produced> {
+async function pptx({ input, args, ctx }: ExportCall): Promise<Produced> {
   const kind = resolveKind(await openDesign(input))
   if (!exportsToSlides(kind))
     throw new CliError(
@@ -149,7 +160,7 @@ async function pptx({ input, ctx }: ExportCall): Promise<Produced> {
     slides: number
     skipped: number
     flyThroughLosses?: string[]
-  }>(input, ctx, 'gladofficeExportPptx', {})
+  }>(input, ctx, 'gladofficeExportPptx', {}, pages(args))
   warnFonts(ctx, fonts)
   if (made.skipped)
     ctx.warn({
@@ -218,7 +229,7 @@ async function svg({ input, output, args, ctx }: ExportCall): Promise<Produced> 
     bytes: number
     pages: number
     missingFonts: string[]
-  }>(input, ctx, 'gladofficeExportSvg', {})
+  }>(input, ctx, 'gladofficeExportSvg', {}, pages(args))
   warnFonts(ctx, fonts)
   if (made.missingFonts.length)
     ctx.warn({
@@ -243,7 +254,7 @@ async function svg({ input, output, args, ctx }: ExportCall): Promise<Produced> 
 }
 
 /** the dialog's Word export (docs/spec/design-docx-export.md): designs and decks */
-async function docx({ input, ctx }: ExportCall): Promise<Produced> {
+async function docx({ input, args, ctx }: ExportCall): Promise<Produced> {
   const kind = resolveKind(await openDesign(input))
   if (kind !== 'design' && kind !== 'deck')
     throw new CliError(
@@ -261,7 +272,7 @@ async function docx({ input, ctx }: ExportCall): Promise<Produced> {
     ctx,
     'gladofficeExportDocx',
     {},
-    { onProgress: (done, total) => ctx.log(`page ${done}/${total}`) },
+    { onProgress: (done, total) => ctx.log(`page ${done}/${total}`), ...pages(args) },
   )
   warnFonts(ctx, fonts)
   return {
@@ -331,7 +342,7 @@ function dialogName({ to, output, args, ctx }: ExportCall, ext: string): string 
 
 /** Slides' handouts (docs/spec/conversions.md, Handouts): a deck's slides and notes in Word */
 async function handouts(call: ExportCall): Promise<Produced> {
-  const { input, from, ctx } = call
+  const { input, from, args, ctx } = call
   const kind = from === 'glad' ? resolveKind(await openDesign(input)) : 'deck'
   if (kind !== 'deck')
     throw new CliError(EXIT.usage, `a ${kind} has no handouts: decks do`, undefined, {
@@ -344,7 +355,7 @@ async function handouts(call: ExportCall): Promise<Produced> {
     ctx,
     'gladofficeExportHandouts',
     {},
-    { onProgress: (done, total) => ctx.log(`slide ${done}/${total}`) },
+    { onProgress: (done, total) => ctx.log(`slide ${done}/${total}`), ...pages(args) },
   )
   warnFonts(ctx, fonts)
   return {

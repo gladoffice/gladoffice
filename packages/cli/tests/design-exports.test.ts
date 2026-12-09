@@ -108,6 +108,32 @@ describe.skipIf(!browser)('design and deck exports (convert)', () => {
     expect(r.json().detail).toMatchObject({ format: 'pdf', pages: 3, text_in_picture: [] })
   }, 120_000)
 
+  it('convert glad→pdf takes --pages and glad→png --transparent', async () => {
+    const out = join(dir, 'some.pdf')
+    const r = await convert([deck, '--to', 'pdf', '--pages', '2-3', '--out', out])
+    expect(r.code, r.stdout).toBe(0)
+    const { pages, text } = await pdfText(out)
+    expect([pages, text.includes('First slide'), text.includes('Third slide')]).toEqual([
+      2,
+      false,
+      true,
+    ])
+    const clear = join(dir, 'clear.png')
+    const png = await convert([
+      post,
+      '--to',
+      'png',
+      '--transparent',
+      '--scale',
+      '1',
+      '--out',
+      clear,
+    ])
+    expect(png.code, png.stdout).toBe(0)
+    // the corner, where the page's white was, lets what is under it through
+    expect(PNG.sync.read(readFileSync(clear)).data[3]).toBe(0)
+  }, 120_000)
+
   it('convert pptx→pdf writes a page per slide', async () => {
     const source = join(dir, 'business.pptx')
     copyFileSync(PPTX, source)
@@ -318,6 +344,15 @@ describe('design and deck exports without the browser', () => {
     const astro = await convert([deck, '--to', 'astro'])
     expect(astro.json()).toMatchObject({ code: 'unsupported' })
     expect(astro.json().suggestion).toContain('--to html')
+  })
+
+  it('convert refuses a page range or seconds per page it cannot use', async () => {
+    const out = (ext: string) => ['--out', join(dir, `refused.${ext}`)]
+    const pages = await convert([deck, '--to', 'pdf', '--pages', '4', ...out('pdf')])
+    expect(pages.code, pages.stdout).toBe(1)
+    expect(pages.json().message).toBe('--pages 4 is not a page range of this document (1-3)')
+    const seconds = await convert([deck, '--to', 'mp4', '--seconds-per-page', '0', ...out('mp4')])
+    expect(seconds.json().message).toBe('--seconds-per-page 0 is not from 1 to 60')
   })
 
   it.skipIf(browser)('every design export without a browser names Chrome', async () => {

@@ -21,6 +21,8 @@ import { exportProgress, keepExport, startExport } from './design-page-export'
 interface MotionOptions {
   format: 'mp4' | 'webm' | 'gif' | 'apng' | 'webp'
   fps: number
+  /** the seconds each page shows (the dialog's Seconds per page) */
+  perPage?: number
   /** the frame's short side in px, or the page's size; an animated picture's default is the dialog's width */
   resolution?: number | 'page'
   quality?: VideoQuality
@@ -35,7 +37,8 @@ async function exportMotion(doc: ArtboardDocument, o: MotionOptions) {
   startExport()
   const picture = o.format !== 'mp4' && o.format !== 'webm'
   const pages = doc.pages.map((_, i) => i)
-  const plan = planVideo(doc, { pages, perPage: PER_PAGE_MS })
+  const perPage = o.perPage ? o.perPage * 1000 : PER_PAGE_MS
+  const plan = planVideo(doc, { pages, perPage })
   const defaults = motionDefaults(doc, plan, planAudio)
   // an animated picture is the dialog's Animated GIF: its width, the document's aspect kept
   const resolution =
@@ -55,7 +58,7 @@ async function exportMotion(doc: ArtboardDocument, o: MotionOptions) {
       format: o.format,
       resolution,
       fps: o.fps,
-      perPage: PER_PAGE_MS,
+      perPage,
       pages,
       sound,
       captions,

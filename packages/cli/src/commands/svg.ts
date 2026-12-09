@@ -8,7 +8,7 @@ export const svgCommand: CommandDef = {
   summary:
     "Read, edit, create and export SVG drawings (.svg) with the GladOffice SVG Vector editor's operations: shapes, style, arrange, paths and booleans, keyframes, bones and IK. Saves the editor's own file, an SVG any browser plays; plain SVGs are imported. Export: a frame as PNG/WebP (local Chrome) or vector PDF; the animation as GIF, MP4, WebM or PNG frames (local Chrome), Lottie or dotLottie; an optimized plain SVG through SVGO. Assets: search the GladOffice SVG assets and insert one into a drawing or a .glad design.",
   usage:
-    'svg read <file.svg> [--ids a,b] [--time ms] | svg apply <file.svg> --ops <file|-> [--dry-run] [--out <file.svg>] [--force] | svg create --out <file.svg> --width <px> --height <px> [--background #rrggbb] [--force] | svg export <file.svg> --format png|webp|pdf|lottie|dotlottie|optimized|gif|mp4|webm|frames --out <file|folder> [--svgo <json|file>] [--time ms] [--width px | --height px | --scale n] [--fps n] [--background #rrggbb|none] [--max-bytes n] [--force] | svg assets <query> [--lang code] [--limit n] [--style <style>] [--category <category>] | svg insert-asset <file.svg|file.glad> --asset <id> [--id <image-id>] [--page n] [--width px] [--lang code] [--dry-run] [--out <path>] [--force]',
+    'svg read <file.svg> [--ids a,b] [--time ms] | svg apply <file.svg> --ops <file|-> [--dry-run] [--out <file.svg>] [--force] | svg create --out <file.svg> --width <px> --height <px> [--background #rrggbb] [--force] | svg export <file.svg> --format png|webp|pdf|lottie|dotlottie|optimized|gif|mp4|webm|frames --out <file|folder> [--svgo <json|file>] [--text embed|outline|names] [--time ms] [--width px | --height px | --scale n] [--fps n] [--background #rrggbb|none] [--max-bytes n] [--force] | svg assets <query> [--lang code] [--limit n] [--style <style>] [--category <category>] | svg insert-asset <file.svg|file.glad> --asset <id> [--id <image-id>] [--page n] [--width px] [--lang code] [--dry-run] [--out <path>] [--force]',
   options: [
     {
       name: 'asset',
@@ -67,6 +67,12 @@ export const svgCommand: CommandDef = {
       value: 'json|file',
       description:
         'export --format optimized: the Export dialog\'s options as JSON, such as {"floatPrecision": 2, "multipass": true, "plugins": {"removeTitle": true}}',
+    },
+    {
+      name: 'text',
+      value: 'embed|outline|names',
+      description:
+        "export --format optimized: the text with its fonts embedded, as outlines, or font names only (default), the Export dialog's Text",
     },
     {
       name: 'scale',

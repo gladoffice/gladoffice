@@ -9,7 +9,11 @@
  */
 import { basename, dirname, extname, join } from 'node:path'
 import { captionsFile } from '@gladoffice/artboard/video/subtitles'
-import { exportSettingsFor, type VideoQuality } from '@gladoffice/platform/export-settings'
+import {
+  EXPORT_OPTIONS,
+  exportSettingsFor,
+  type VideoQuality,
+} from '@gladoffice/platform/export-settings'
 import { flagBool, flagString, type ParsedArgs } from '../args'
 import { resolveOutput, writeChecked } from '../fs'
 import type { CommandContext } from '../registry'
@@ -28,6 +32,8 @@ const isVideo = (format: MotionFormat) => format === 'mp4' || format === 'webm'
 interface MotionOptions {
   format: MotionFormat
   fps: number
+  /** the seconds each page shows */
+  perPage: number
   resolution?: number | 'page'
   quality?: VideoQuality
   sound: boolean
@@ -80,9 +86,17 @@ function motionOptions(format: MotionFormat, args: ParsedArgs): MotionOptions {
   const quality = video ? (flagString(args, 'quality') as VideoQuality | undefined) : undefined
   if (quality !== undefined && !QUALITIES.includes(quality))
     throw usage(`--quality ${quality} is not one of ${QUALITIES.join(', ')}`, 'try --quality high')
+  const { min, max, start: seconds } = EXPORT_OPTIONS.video.perPage
+  const perPage = Number(flagString(args, 'seconds-per-page') ?? seconds)
+  if (!(perPage >= min && perPage <= max))
+    throw usage(
+      `--seconds-per-page ${flagString(args, 'seconds-per-page')} is not from ${min} to ${max}`,
+      `try --seconds-per-page ${seconds}`,
+    )
   return {
     format,
     fps,
+    perPage,
     ...(resolution !== undefined ? { resolution } : {}),
     ...(quality ? { quality } : {}),
     sound: !flagBool(args, 'no-sound'),
@@ -111,6 +125,7 @@ export async function convertMotion(
     opts,
     {
       onProgress: (done, total) => ctx.log(`frame ${done}/${total}`),
+      pages: flagString(args, 'pages'),
     },
   )
   // the export's fallback container (no encoder for this one in this browser) keeps its own
@@ -154,6 +169,7 @@ export async function convertMotion(
       width: made.width,
       height: made.height,
       fps: opts.fps,
+      seconds_per_page: opts.perPage,
       frames: made.frames,
       duration_ms: made.duration,
       ...(isVideo(format) ? { video_codec: made.video, audio_codec: made.audio } : {}),

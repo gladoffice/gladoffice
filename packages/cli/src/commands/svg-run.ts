@@ -427,8 +427,12 @@ export async function exportFile(
     }
   }
   if (format === 'optimized') {
-    const { optimizedFile } = await import('../formats/svg-export')
-    const bytes = await optimizedFile(project, flagString(args, 'svgo'), ctx.cwd)
+    const [{ optimizedFile }, { svgText }] = await Promise.all([
+      import('../formats/svg-export'),
+      import('../formats/svg-fonts'),
+    ])
+    const text = await svgText(project, flagString(args, 'text'), ctx.env)
+    const bytes = await optimizedFile(project, flagString(args, 'svgo'), ctx.cwd, text)
     await writeChecked(output, bytes)
     return {
       summary: `exported ${basename(path)} as an optimized SVG to ${basename(output)} (${bytes.length} bytes)`,

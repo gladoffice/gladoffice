@@ -6,6 +6,7 @@ import {
   defaultPaper,
   handoutGrid,
   outlineOf,
+  pagesOf,
   parseRange,
   printedPages,
   PRINT_DEFAULTS,
@@ -23,6 +24,14 @@ const deck = (n: number) => {
 }
 
 describe('a page range parses and clamps', () => {
+  it("an export's page range keeps only those pages, and refuses what is not one", () => {
+    const doc = deck(4)
+    expect(pagesOf(doc, '2, 4')!.pages).toEqual([doc.pages[1], doc.pages[3]])
+    expect(doc.pages).toHaveLength(4)
+    expect(pagesOf(doc, '5')).toBeNull()
+    expect(pagesOf(doc, 'all')).toBeNull()
+  })
+
   it('reads numbers and ranges, in order and without repeats', () => {
     expect(parseRange('1-3, 5', 9)).toEqual([0, 1, 2, 4])
     expect(parseRange('5,1-2,2', 9)).toEqual([0, 1, 4])

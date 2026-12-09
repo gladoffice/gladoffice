@@ -46,13 +46,13 @@ async function exportPdfFile(doc: ArtboardDocument, o: { scale: number }) {
 /** Every page as a PNG or JPEG, in the dialog's ZIP (`pagesZip`). */
 async function exportPictures(
   doc: ArtboardDocument,
-  o: { format: 'png' | 'jpeg'; scale: number; quality: number },
+  o: { format: 'png' | 'jpeg'; scale: number; quality: number; clear?: boolean },
 ) {
   begin()
   const out = await pagesZip(
     doc,
     'page',
-    { format: o.format, scale: o.scale, quality: o.quality / 100 },
+    { format: o.format, scale: o.scale, quality: o.quality / 100, clear: o.clear === true },
     { after: exportProgress },
   )
   return { bytes: await keep(out.blob), pages: doc.pages.length }
