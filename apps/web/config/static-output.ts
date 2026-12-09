@@ -49,7 +49,7 @@ export function staticOutput(): Plugin {
   let initialAssets: string[] = []
   let runtimeAssets: string[] = []
   let homeAssets: string[] = []
-  let playbackAssets: string[] = []
+  let lateShellAssets: string[] = []
   let moduleGraph: Record<string, string[]> = {}
   let editorAssets: Record<string, string[]> = {}
   let firstOpenAssets: Record<string, string[]> = {}
@@ -85,9 +85,17 @@ export function staticOutput(): Plugin {
           .filter((file) => /\.(?:js|css)$/.test(file))
         const playback = findSourceChunk(chunks, '/apps/web/src/components/TabPlaybackPanel.svelte')
         if (!playback) this.error("The tab's lazy playback popover is missing.")
-        playbackAssets = [...chunksFor(bundle, playback.fileName)].filter((file) =>
-          /\.(?:js|css)$/.test(file),
-        )
+        // the editors' toast host, loaded with an editor's first toast (lazy-part.svelte.ts):
+        // an error that comes offline still shows (shell.md, One editor toast)
+        const toast = findSourceChunk(chunks, '/packages/ui/src/svelte/ToastHost.svelte')
+        if (!toast) this.error("The editors' lazy toast host is missing.")
+        // the same-file lock, loaded with the session's first file: a file opened offline is
+        // still locked against a second window (shell.md, Same file in several windows)
+        const lock = findSourceChunk(chunks, '/apps/web/src/lib/workspace/file-lock.ts')
+        if (!lock) this.error('The lazy same-file lock is missing.')
+        lateShellAssets = [playback, toast, lock]
+          .flatMap((chunk) => [...chunksFor(bundle, chunk.fileName)])
+          .filter((file) => /\.(?:js|css)$/.test(file))
         moduleGraph = {
           ...byKey(workerModuleGraph),
           ...Object.fromEntries(
@@ -181,9 +189,10 @@ export function staticOutput(): Plugin {
           ...runtimeAssets,
           // Home may load the shelf before the first worker controls the page.
           ...homeAssets,
-          // the tab's playback popover loads on first hover, online; precached, it opens
-          // offline too (docs/spec/shell.md, Playback control on the tab)
-          ...playbackAssets,
+          // the tab's playback popover loads on first hover and the editors' toast host with
+          // the first toast; precached, both show offline too (docs/spec/shell.md, Playback
+          // control on the tab; One editor toast)
+          ...lateShellAssets,
         ]),
       ]
       const allAssets = files

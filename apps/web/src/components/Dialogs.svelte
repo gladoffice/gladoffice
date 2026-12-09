@@ -236,7 +236,9 @@
 
 <dialog
   id="save-format-dialog"
-  class="shell-dialog gladoffice-dialog {kindClass(dialogs.saveFormat?.kind)}"
+  class="shell-dialog gladoffice-dialog {kindClass(
+    dialogs.saveFormat?.tile ?? dialogs.saveFormat?.kind,
+  )}"
   aria-labelledby="save-format-title"
   bind:this={formatDialog}
   onclose={() =>

@@ -21,7 +21,10 @@ import {
   colorField,
   docsWorkerParts,
   docsWorkers,
+  ebookLikely,
   imageLikely,
+  imageOnUse,
+  imageWorkerParts,
   lazySelect,
   libraryAgentTools,
   pdfOutput,
@@ -29,6 +32,8 @@ import {
   codeDiffOnUse,
   svgLikely,
   svgOnUse,
+  videoLikely,
+  videoOnUse,
   websiteOnUse,
   type KindBuild,
 } from './kind-build-rules.ts'
@@ -867,7 +872,8 @@ export const kindBuild = {
     mount: 'page',
     firstOpenMs: 866, // 860 → 866 on build 35: blend-mode LazySelect, its CSS, caret (pictures.mjs)
     likelyAfterOpen: imageLikely,
-    onUseAfterOpen: [colorField],
+    onUseAfterOpen: imageOnUse,
+    workerPartsOnUse: imageWorkerParts,
   },
   // the SVG editor (svg-editor.md, Shell)
   svg: {
@@ -900,6 +906,7 @@ export const kindBuild = {
     source: '/packages/ebook/src/index.ts',
     mount: 'page',
     firstOpenMs: 630,
+    likelyAfterOpen: ebookLikely,
     ownCode: /packages\/ebook\/src\//,
     firstOpenBrotli: 250 * 1024,
   },
@@ -942,6 +949,8 @@ export const kindBuild = {
     source: '/packages/viewer-video/src/index.ts',
     mount: 'page',
     firstOpenMs: 630,
+    likelyAfterOpen: videoLikely,
+    onUseAfterOpen: videoOnUse,
     ownCode: /packages\/viewer-video\/src\//,
     firstOpenBrotli: 60 * 1024,
   },

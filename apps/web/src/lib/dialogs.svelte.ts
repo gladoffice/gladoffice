@@ -24,6 +24,8 @@ export const dialogs = $state<{
     name: string
     /** the tab's kind: a label may be the kind's own (`saveFormat_video_gif`) */
     kind?: string
+    /** the tile whose colour fills the primary button: a video's, a website's (`tileKind`) */
+    tile?: string
     formats: SaveFormat[]
     selected: string
     /** the Embed fonts row, for formats with `fonts` (docs/spec/font-embedding.md, 2) */
@@ -155,11 +157,13 @@ export function askSaveFormat(
   current: SaveFormat | undefined,
   kind?: string,
   fonts?: SaveFontsChoice,
+  tile?: string,
 ): Promise<SaveFormat> {
   return new Promise((resolve, reject) => {
     dialogs.saveFormat = {
       name,
       ...(kind ? { kind } : {}),
+      ...(tile ? { tile } : {}),
       formats,
       selected: (current ?? formats[0]!).id,
       ...(fonts ? { fonts: { read: fonts.state } } : {}),
