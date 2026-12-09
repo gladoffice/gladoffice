@@ -86,6 +86,8 @@ export class MusicController {
    * every edit is refused, Undo and Redo included, until Edit here.
    */
   lockedElsewhere = $state(false)
+  /** keeps the reference recording's stored bytes in step with the song (reference/recording.ts) */
+  referenceWatch: { changed(before?: string, after?: string): void; close(): void } | undefined
 
   /**
    * each track's serial, from a counter that only grows: a deleted track's is retired (in
@@ -215,7 +217,9 @@ export class MusicController {
   }
 
   private set(doc: MusicDoc): void {
+    const before = this.doc.reference?.hash
     this.doc = doc
+    if (before !== doc.reference?.hash) this.referenceWatch?.changed(before, doc.reference?.hash)
     this.countTracks(doc)
     this.canUndo = this.undoStack.length > 0
     this.canRedo = this.redoStack.length > 0

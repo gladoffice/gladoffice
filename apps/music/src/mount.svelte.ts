@@ -149,6 +149,13 @@ export async function mountEditor(
   /** the running export's or import's Cancel (docs/spec/music.md, Interchange) */
   let running: AbortController | null = null
   const controller = new MusicController(doc)
+  // a song opened with its recording holds it at once, before its strip loads
+  // (music/reference.md): another tab's Remove must not delete it meanwhile
+  let disposed = false
+  if (doc.reference)
+    void import('./reference/recording').then(
+      ({ watchRecording }) => disposed || watchRecording(controller),
+    )
   /** the scores Save has read back and found to open (by identity: each step is a new one) */
   const readBack = new WeakSet<MusicDoc>()
   controller.readOnly = readOnly
@@ -644,6 +651,8 @@ export async function mountEditor(
         context.onBusy?.(null)
       }
       player.dispose()
+      disposed = true
+      controller.referenceWatch?.close()
       void unmount(app)
     },
   }

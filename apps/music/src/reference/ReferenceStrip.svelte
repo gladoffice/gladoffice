@@ -8,7 +8,14 @@
   import type { MusicController } from '../controller.svelte'
   import type { Player } from '../player.svelte'
   import { REFERENCE_ACCEPT } from '../formats'
-  import { detectTempo, recording, ReferencePlayback, takeFile, type Listen } from './recording'
+  import {
+    detectTempo,
+    recording,
+    ReferencePlayback,
+    takeFile,
+    watchRecording,
+    type Listen,
+  } from './recording'
 
   let { controller, player, lang }: { controller: MusicController; player: Player; lang: string } =
     $props()
@@ -20,6 +27,8 @@
   const editable = $derived(!controller.readOnly && !controller.lockedElsewhere)
   // svelte-ignore state_referenced_locally
   const playback = new ReferencePlayback(player)
+  // a song opened with its recording holds it from the first time the strip shows
+  untrack(() => watchRecording(controller))
   let listen = $state<Listen>('both')
   /** undefined: not on this device; null: still loading */
   let peaks = $state.raw<Float32Array | null | undefined>(null)
