@@ -281,15 +281,19 @@ export function planReport({ base, changed, plan }) {
     lines.push(
       `Root files changed (${listed(plan.rootWide)}): run bun run test:all and bun run typecheck:all.`,
     )
-  const shown = (c) => {
-    const files = c.startsWith('node --test ') ? c.split(' ').slice(2) : []
-    return files.length > 3
+  // the tool-test chunks print as one line, so they never push the checks after them out
+  const isToolRun = (c) => c.startsWith('node --test ')
+  const files = plan.commands.filter(isToolRun).flatMap((c) => c.split(' ').slice(2))
+  const folded =
+    files.length > 3
       ? `node --test ${files[0]} … ${files.at(-1)} (${files.length} files)`
-      : c
-  }
-  lines.push('\nChecks:', ...plan.commands.slice(0, LIST_MAX).map((c) => `  ${shown(c)}`))
-  if (plan.commands.length > LIST_MAX)
-    lines.push(`  … and ${plan.commands.length - LIST_MAX} more checks (--json lists them)`)
+      : plan.commands.find(isToolRun)
+  const checks = plan.commands.flatMap((c, i) =>
+    !isToolRun(c) ? [c] : plan.commands.findIndex(isToolRun) === i ? [folded] : [],
+  )
+  lines.push('\nChecks:', ...checks.slice(0, LIST_MAX).map((c) => `  ${c}`))
+  if (checks.length > LIST_MAX)
+    lines.push(`  … and ${checks.length - LIST_MAX} more checks (--json lists them)`)
   if (plan.e2e.length) {
     const run =
       'GLADOFFICE_TEST_URL=http://127.0.0.1:4174 bunx playwright test -c e2e/web/playwright.config.ts --project=chromium --workers=1'

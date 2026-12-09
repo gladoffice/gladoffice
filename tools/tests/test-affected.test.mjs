@@ -191,7 +191,10 @@ test('a large diff gives short commands and a summarised report', () => {
   assert.ok(report.length < 4000, `report is ${report.length} characters`)
   assert.match(report, /20400 changed file\(s\) against next/)
   assert.doesNotMatch(report, /file-19999/)
-  assert.match(report, /and \d+ more checks \(--json lists them\)/)
+  // the 20 tool-test commands print as one line, and the checks after them stay in view
+  assert.match(report, /^ {2}node --test tools\/tests\/tool-0\.test\.mjs … \S+ \(400 files\)$/m)
+  assert.equal(report.match(/node --test/g).length, 1)
+  assert.match(report, /^ {2}bun run check:english-comments$/m)
 
   const many = (prefix, n) => Array.from({ length: n }, (_, i) => `${prefix}${i}`)
   const wide = planReport({
@@ -200,7 +203,7 @@ test('a large diff gives short commands and a summarised report', () => {
     plan: {
       touched: many('apps/a', 30),
       affected: [...many('apps/a', 30), ...many('packages/d', 25)],
-      commands: ['bun run check:english-comments'],
+      commands: many('bun run check:c', 25),
       e2e: many('e2e/web/s', 30).map((s) => `${s}.spec.ts`),
       rootWide: [],
     },
@@ -209,6 +212,7 @@ test('a large diff gives short commands and a summarised report', () => {
   assert.match(wide, /^Dependents: packages\/d0, .* and 5 more$/m)
   assert.match(wide, /30 spec files: run the whole suite/)
   assert.doesNotMatch(wide, /s29\.spec/)
+  assert.match(wide, /^ {2}… and 5 more checks \(--json lists them\)$/m)
 })
 
 test("changedFiles reads a diff past git's 1 MB default output", () => {
