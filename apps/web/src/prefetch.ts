@@ -123,10 +123,16 @@ const openingLists = new Map<EditorKind, Promise<OpeningList>>()
 function getOpeningList(kind: EditorKind): Promise<OpeningList> {
   let list = openingLists.get(kind)
   if (!list) {
-    list = fetch(new URL(`editor-opening/${kind}.json`, document.baseURI)).then((response) => {
-      if (!response.ok) throw new Error('No production opening list')
-      return response.json()
-    })
+    list = fetch(new URL(`editor-opening/${kind}.json`, document.baseURI))
+      .then((response) => {
+        if (!response.ok) throw new Error('No production opening list')
+        return response.json() as Promise<OpeningList>
+      })
+      .catch((error: unknown) => {
+        // a dropped request: the next opening of this kind asks again
+        openingLists.delete(kind)
+        throw error
+      })
     openingLists.set(kind, list)
   }
   return list
@@ -470,9 +476,7 @@ export async function downloadEditor(
   } catch {
     return
   }
-  const files = opening.files.filter(
-    (asset) => sameOrigin(asset).origin === location.origin,
-  )
+  const files = opening.files.filter((asset) => sameOrigin(asset).origin === location.origin)
   // speculative fetches give way to an opening; the files it does not need wait for the
   // next idle moment after it, the idle preload's for its next idle period
   noteActivity()

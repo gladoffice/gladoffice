@@ -178,6 +178,19 @@ describe('editor prefetch', () => {
     ])
   })
 
+  it('an opening list that failed to load is asked for again by the next opening', async () => {
+    const browser = installBrowser({ code: ['assets/code-a.js'] }, undefined, {
+      'assets/code-a.js': 1,
+    })
+    const working = globalThis.fetch
+    vi.stubGlobal('fetch', async () => new Response('', { status: 503 }))
+    const { downloadEditor } = await import('../src/prefetch')
+    await downloadEditor('code', () => {})
+    vi.stubGlobal('fetch', working)
+    await downloadEditor('code', () => {})
+    expect(browser.fetched).toEqual([`${base}assets/code-a.js`])
+  })
+
   it('an opening download without a preload list resolves at once', async () => {
     installBrowser()
     vi.stubGlobal('fetch', async () => new Response('', { status: 404 }))

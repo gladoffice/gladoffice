@@ -342,6 +342,10 @@ async function main() {
     for (const file of shellFiles)
       if (!existsSync(resolve(dist, file))) errors.push(`Shell precache names missing ${file}`)
     errors.push(...playbackPrecacheErrors(report, shellFiles))
+    // a first open offline reads its kind's opening list from the precache
+    for (const kind of Object.keys(preload.opening ?? {}))
+      if (!shellFiles.includes(openingList(kind)))
+        errors.push(`Shell precache misses ${openingList(kind)}`)
   }
   for (const requirement of [
     'request.method',
