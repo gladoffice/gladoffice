@@ -99,6 +99,12 @@ The remaining material acceptance gaps are explicit:
   Undo/Redo/select-all keyboard variants still require browser-owned verification.
   Synthetic clipboard or command calls do not prove the browser supplies the
   intended native clipboard format.
+  Ctrl+Shift+Z (⇧⌘Z) is always Redo, in the body and in every sub-editor (header
+  and footer strips, text boxes), and does nothing when there is nothing to redo: a key
+  that stays lowercase with Shift held (Caps Lock, some layouts) must not fall back to
+  Undo (2026-12-09). Tests: `Docs Ctrl+Shift+Z redoes and does nothing with nothing to
+redo`, `Ctrl+Shift+Z in the body redoes, and does nothing with nothing to redo`,
+  `Ctrl+Shift+Z in the header strip redoes, and does nothing with nothing to redo`.
 - **DOCS-034/104/258/289/301/303:** the native runtime owner supplies quick-access,
   page-number modal and save/open/review shortcut assertions. Their production
   mount wiring and the post-retirement browser aggregate remain integration gates.

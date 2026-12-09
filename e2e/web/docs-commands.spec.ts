@@ -298,6 +298,28 @@ test('Docs hanging indent uses browser-safe keys and remains undoable', async ({
   expect(page.context().pages()).toHaveLength(1)
 })
 
+test('Docs Ctrl+Shift+Z redoes and does nothing with nothing to redo', async ({ page }) => {
+  await fallbackFileApis(page)
+  await page.goto('/')
+  await page.locator('.create-card.docs').click()
+  const frame = await editor(page, 'docs')
+  const body = frame.locator('.tiptap').first()
+  await expect(body).toBeFocused()
+  await page.keyboard.type('Kept text')
+  await page.keyboard.press('Control+z')
+  await expect(body).not.toContainText('Kept text')
+  await page.keyboard.press('Control+y')
+  await expect(body).toContainText('Kept text')
+  // nothing left to redo: the key must not undo instead
+  await page.keyboard.press('Control+Shift+z')
+  await expect(body).toContainText('Kept text')
+  await page.keyboard.press('Control+z')
+  await page.keyboard.press('Control+Shift+z')
+  await expect(body).toContainText('Kept text')
+  await page.keyboard.press('Control+Shift+z')
+  await expect(body).toContainText('Kept text')
+})
+
 test('Docs editor keys work right after a document opens, before any click', async ({ page }) => {
   // a new document from Home
   await fallbackFileApis(page)

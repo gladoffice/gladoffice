@@ -4,7 +4,7 @@ import { ScriptFonts } from './script-fonts'
 import { PressSelectionSync } from './press-selection'
 import { Extension } from '@tiptap/core'
 import { StreamingTailGuardExtension } from './streaming-tail-guard'
-import { Gapcursor, UndoRedo } from '@tiptap/extensions'
+import { Gapcursor } from '@tiptap/extensions'
 import { Plugin, PluginKey } from '@tiptap/pm/state'
 import { installProseMirrorPerf } from './prosemirror-perf'
 import { withHtmlInertAttributes } from './html-inert'
@@ -72,6 +72,7 @@ import {
   DocInlineImage,
   DocInlineMath,
   DocHardBreak,
+  DocsUndoRedo,
 } from './extensions/inline-nodes'
 import {
   WordSelectAllDelete,
@@ -264,7 +265,7 @@ export const editorExtensions = withHtmlInertAttributes([
   CommentMark,
   InsMark,
   DelMark,
-  UndoRedo,
+  DocsUndoRedo,
   SearchHighlightExtension,
   PendingCommentHighlightExtension,
   ResolvedCommentsExtension,
