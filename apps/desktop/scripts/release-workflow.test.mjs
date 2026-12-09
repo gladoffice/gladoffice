@@ -146,9 +146,15 @@ test('the AppImage bundles its staged GStreamer plugins and the build verifies t
   const verifying = pkg.indexOf('scripts/appimage-gst.mjs verify')
   assert.ok(verifying > pkg.indexOf('bunx tauri build'))
   assert.ok(verifying < pkg.indexOf('release-assets.mjs'))
-  // the release suite runs the script's own tests
+  assert.match(pkg, /apt-get install[^\n]*gstreamer1\.0-plugins-base gstreamer1\.0-plugins-good/)
+  // the release suite's AppImage is made the same way, and runs the script's own tests
   const suite = read('../../../.github/workflows/release-suite.yml')
   assert.match(suite, /apps\/desktop\/scripts\/appimage-gst\.test\.mjs/)
+  assert.match(suite, /apt-get install[^\n]*gstreamer1\.0-plugins-base gstreamer1\.0-plugins-good/)
+  const suiteStage = suite.indexOf('scripts/appimage-gst.mjs stage')
+  assert.ok(suiteStage > 0 && suiteStage < suite.indexOf('bunx tauri build'))
+  assert.ok(suite.indexOf('scripts/appimage-gst.mjs verify') > suite.indexOf('bunx tauri build'))
+  assert.ok(suite.indexOf('GSTREAMER_PLUGINS_DIR=') < suite.indexOf('bunx tauri build'))
 })
 
 test('the smoke test uses port 4350 unless --port names another', async () => {

@@ -199,9 +199,14 @@ What the app does:
   `gst-plugins-bad`, `gst-plugins-ugly`, `gst-libav` or another source. The AppImage
   therefore writes WebM (VP9 + Opus) on every system, and MP4 only through OpenH264 from
   Cisco (below), whatever the system has installed; installing the distribution's bad
-  plugins changes nothing for it, and its export notices keep the generic advice. After the
-  build `scripts/appimage-gst.mjs verify` lists the AppDir's plugins and fails on any other
-  source (release workflow, before the release asset names).
+  plugins changes nothing for it, and its export notices keep the generic advice. Nor can
+  it play an H.264 picture or AAC sound in a clip (no decoder in base or good): such a clip
+  is refused or loses its sound as on a stock system. After the build
+  `scripts/appimage-gst.mjs verify` lists the AppDir's plugins and fails on any other source,
+  and when one the WebM export needs is missing (`coreelements`, `app`, `vpx`, `opus`,
+  `matroska`). The release workflow and the release suite both stage and verify, and install
+  `gstreamer1.0-plugins-base` and `-good` by name; a local AppImage build sets
+  `GSTREAMER_PLUGINS_DIR` the same way, or bundles every plugin the machine has.
 
 Acceptance: (`apps/desktop/src-tauri`, `cargo test`) `the_linux_webview_gets_shared_memory_and_a_drawable_video_sink`,
 `reads_the_distribution_ids_from_os_release`, `reads_the_variant_of_an_image_based_fedora`,

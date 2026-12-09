@@ -75,7 +75,7 @@ jobs:
           fi
       - name: Tauri system libraries
         if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf xdg-utils
+        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf xdg-utils gstreamer1.0-plugins-base gstreamer1.0-plugins-good
       # Chromium for the web smoke on Linux
       - name: Setup with every pack
         uses: ./.github/actions/web-setup

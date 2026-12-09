@@ -18,6 +18,12 @@ test("a plugin's source is read from its own file", () => {
   assert.deepEqual(pluginSources(plugin('gst-sparse-file-io-error-quark', 'gstreamer')), [
     'gstreamer',
   ])
+  // two sources side by side share one NUL
+  assert.deepEqual(pluginSources(plugin('gstreamer', 'gst-plugins-bad')), [
+    'gst-plugins-bad',
+    'gstreamer',
+  ])
+  assert.equal(allowedPlugin(plugin('gstreamer', 'gst-plugins-bad')), false)
   // a source inside a longer string is not one
   assert.deepEqual(pluginSources(Buffer.from('xgst-plugins-bad\0', 'latin1')), [])
   assert.equal(allowedPlugin(plugin('opus', 'gst-plugins-base')), true)
@@ -35,7 +41,9 @@ test("the AppImage stages and keeps only GStreamer's own, base and good plugins"
     const system = join(root, 'system')
     mkdirSync(system)
     const files = {
+      'libgstapp.so': plugin('gst-plugins-base'),
       'libgstcoreelements.so': plugin('gstreamer'),
+      'libgstmatroska.so': plugin('gst-plugins-good'),
       'libgstopus.so': plugin('gst-plugins-base'),
       'libgstvpx.so': plugin('gst-plugins-good'),
       'libgstopenh264.so': plugin('gst-plugins-bad'),
@@ -43,26 +51,29 @@ test("the AppImage stages and keeps only GStreamer's own, base and good plugins"
       'libgstlibav.so': plugin('gst-libav'),
       'libgstpipewire.so': plugin('pipewire'),
     }
+    const kept = [
+      'libgstapp.so',
+      'libgstcoreelements.so',
+      'libgstmatroska.so',
+      'libgstopus.so',
+      'libgstvpx.so',
+    ]
     for (const [name, bytes] of Object.entries(files)) writeFileSync(join(system, name), bytes)
     writeFileSync(join(system, 'README'), 'not a plugin')
     const staged = join(root, 'staged')
-    assert.deepEqual(stage(system, staged), [
-      'libgstcoreelements.so',
-      'libgstopus.so',
-      'libgstvpx.so',
-    ])
-    assert.deepEqual(readdirSync(staged).sort(), [
-      'libgstcoreelements.so',
-      'libgstopus.so',
-      'libgstvpx.so',
-    ])
+    assert.deepEqual(stage(system, staged), kept)
+    assert.deepEqual(readdirSync(staged).sort(), kept)
 
     const appDir = join(root, 'gladoffice.AppDir')
     const bundled = join(appDir, 'usr', 'lib', 'gstreamer-1.0')
     mkdirSync(bundled, { recursive: true })
     assert.throws(() => verify(appDir), /no GStreamer plugins/)
-    for (const name of readdirSync(staged)) writeFileSync(join(bundled, name), files[name])
-    assert.deepEqual(verify(appDir), ['libgstcoreelements.so', 'libgstopus.so', 'libgstvpx.so'])
+    // without VP9 the AppImage could not write WebM
+    for (const name of kept.filter((name) => name !== 'libgstvpx.so'))
+      writeFileSync(join(bundled, name), files[name])
+    assert.throws(() => verify(appDir), /missing for WebM: libgstvpx\.so/)
+    writeFileSync(join(bundled, 'libgstvpx.so'), files['libgstvpx.so'])
+    assert.deepEqual(verify(appDir), kept)
     writeFileSync(join(bundled, 'libgstopenh264.so'), files['libgstopenh264.so'])
     writeFileSync(join(bundled, 'libgstlibav.so'), files['libgstlibav.so'])
     assert.throws(

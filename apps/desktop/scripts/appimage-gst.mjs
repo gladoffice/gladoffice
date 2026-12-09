@@ -7,14 +7,23 @@ import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
 const ALLOWED = new Set(['gstreamer', 'gst-plugins-base', 'gst-plugins-good'])
+// what the webview's WebM export (VP9 + Opus) needs, so a runner without -good fails the build
+const WEBM = [
+  'libgstapp.so',
+  'libgstcoreelements.so',
+  'libgstmatroska.so',
+  'libgstopus.so',
+  'libgstvpx.so',
+]
 
 // A plugin names its source module in its GstPluginDesc as a NUL-terminated string; a
 // broader `gst-…` pattern would also catch quark and marker names.
 export function pluginSources(bytes) {
   const text = Buffer.from(bytes).toString('latin1')
   const found = new Set()
+  // the closing NUL is a lookahead: it is also the opening NUL of a source right after
   for (const match of text.matchAll(
-    /\0(gstreamer|gst-plugins-[a-z]+|gst-libav|gst-plugin-[a-z0-9]+)\0/g,
+    /\0(gstreamer|gst-plugins-[a-z]+|gst-libav|gst-plugin-[a-z0-9]+)(?=\0)/g,
   ))
     found.add(match[1])
   return [...found].sort()
@@ -46,6 +55,8 @@ export function verify(appDir) {
     .map((name) => ({ name, sources: pluginSources(readFileSync(join(folder, name))) }))
     .filter(({ sources }) => !sources.length || sources.some((source) => !ALLOWED.has(source)))
   if (!names.length) throw new Error(`no GStreamer plugins in ${folder}`)
+  const missing = WEBM.filter((name) => !names.includes(name))
+  if (missing.length) throw new Error(`plugins missing for WebM: ${missing.join(', ')}`)
   if (refused.length)
     throw new Error(
       `plugins from outside GStreamer's core, base and good: ${refused
