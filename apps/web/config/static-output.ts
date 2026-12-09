@@ -93,7 +93,12 @@ export function staticOutput(): Plugin {
         // still locked against a second window (shell.md, Same file in several windows)
         const lock = findSourceChunk(chunks, '/apps/web/src/lib/workspace/file-lock.ts')
         if (!lock) this.error('The lazy same-file lock is missing.')
-        lateShellAssets = [playback, toast, lock]
+        // where a file its name does not place opens, with the legacy-text check it may load
+        // (unknown-file.ts): an unknown file dropped offline still opens, as hex at the least
+        const unknown = findSourceChunk(chunks, '/apps/web/src/unknown-file.ts')
+        const legacy = findSourceChunk(chunks, '/packages/platform/src/text-legacy.ts')
+        if (!unknown || !legacy) this.error('The lazy unknown-file routing is missing.')
+        lateShellAssets = [playback, toast, lock, unknown, legacy]
           .flatMap((chunk) => [...chunksFor(bundle, chunk.fileName)])
           .filter((file) => /\.(?:js|css)$/.test(file))
         moduleGraph = {
@@ -191,7 +196,8 @@ export function staticOutput(): Plugin {
           ...homeAssets,
           // the tab's playback popover loads on first hover and the editors' toast host with
           // the first toast; precached, both show offline too (docs/spec/shell.md, Playback
-          // control on the tab; One editor toast)
+          // control on the tab; One editor toast), and so do the same-file lock and the
+          // unknown-file routing
           ...lateShellAssets,
         ]),
       ]

@@ -239,6 +239,8 @@ export async function saveDownload(
   format?: string,
   /** Audio's Save As MP3 or Ogg Opus: the bitrate to choose, kbit/s (else the one shown) */
   bitrate?: number,
+  /** the Image tab's save options card: what to set on it before OK */
+  choose?: (card: Locator) => Promise<void>,
 ): Promise<{ path: string; bytes: Buffer; download: Download }> {
   const next = page.waitForEvent('download')
   await fileMenuItem(page, /^Save As…/)
@@ -261,7 +263,10 @@ export async function saveDownload(
       shown(quality, 'quality'),
       shown(rate, 'bitrate'),
     ])
-    if (first === 'quality') await quality.click()
+    if (first === 'quality') {
+      await choose?.(page.locator('[data-pe-save-options]'))
+      await quality.click()
+    }
     if (first === 'bitrate') {
       if (bitrate) {
         // the shared Select: open its list, click the rate's row
