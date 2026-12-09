@@ -243,7 +243,13 @@ export const ParaBorderMergeExtension = Extension.create({
 type SdtState = { focused: boolean; marks: DecorationSet }
 // a control over one or more blocks; the alias as written ('' for none: the label is looked
 // up when shown, so it follows the UI language)
-type SdtControl = { from: number; to: number; alias: string; members: [number, number][] }
+type SdtControl = {
+  from: number
+  to: number
+  alias: string
+  members: [number, number][]
+  lit?: { alias: string; set: DecorationSet }
+}
 type CellControl = {
   alias?: string
   group?: number
@@ -258,7 +264,8 @@ const sdtAlias = (parsed: { alias?: string; tag?: string } | null) =>
   parsed?.alias || parsed?.tag || ''
 
 // group keys stay apart across rebuilds of single tables
-let cellKeys = 0
+let tableKeys = 0
+type CellMark = { alias: string; member: string; group: string }
 
 /**
  * Block controls in the cells of one table (TableParagraph control). A paragraph Enter made
@@ -267,10 +274,12 @@ let cellKeys = 0
  * repeating-section item.
  */
 function tableCellMarks(table: ProseMirrorNode, tablePos: number, out: Decoration[]) {
+  const key = ++tableKeys
+  let cells = 0
   table.descendants((cell, cellAt) => {
     if (cell.type.name !== 'docTableCell' && cell.type.name !== 'docTableHeader') return true
     const cellPos = tablePos + 1 + cellAt
-    const key = ++cellKeys
+    const index = cells++
     const opened = new Set<number>()
     cell.forEach((para, offset) => {
       const raw = para.attrs?.cellSdt as string | null
@@ -282,19 +291,21 @@ function tableCellMarks(table: ProseMirrorNode, tablePos: number, out: Decoratio
         return
       }
       const source = para.attrs.cellSource as number | null
-      const before = !!para.attrs.cellBefore
-      const keeper = !before && source !== null && !opened.has(source)
+      // the save writes the parts before the kept one before it, the others after it
+      const afterKept = source !== null && opened.has(source)
+      const keeper = !para.attrs.cellBefore && source !== null && !afterKept
       if (keeper) opened.add(source)
       const outside =
-        source === null || (!control?.item && (before ? control?.first : control?.last))
+        source === null || (!control?.item && (afterKept ? control?.last : control?.first))
       if (!keeper && outside) return
       const at = cellPos + 1 + offset
+      const member = `${index}:${control?.group ?? 0}`
       out.push(
         Decoration.node(
           at,
           at + para.nodeSize,
           { 'data-sdt': 'true' },
-          { alias: sdtAlias(control), group: `cell ${key}:${control?.group ?? 0}` },
+          { alias: sdtAlias(control), member, group: `${key} ${member}` },
         ),
       )
     })
@@ -320,9 +331,27 @@ function mappedCellMarks(tr: Transaction, old: DecorationSet): DecorationSet {
     const node = tr.doc.nodeAt(offset)
     if (!node) continue
     const end = offset + node.nodeSize
-    const stale = set.find(offset, end).filter((d) => d.from >= offset && d.to <= end)
+    const stale = set
+      .find(offset, end)
+      .filter((d) => d.from >= offset && d.to <= end)
+      .sort((a, b) => a.from - b.from)
+    const fresh: Decoration[] = []
+    if (node.type.name === 'docTable') tableCellMarks(node, offset, fresh)
+    // typing in a cell leaves its marks as they were; a remove over a long table is costly
+    const same =
+      fresh.length === stale.length &&
+      fresh.every((d, i) => {
+        const [a, b] = [d.spec as CellMark, stale[i]!.spec as CellMark]
+        return (
+          d.from === stale[i]!.from &&
+          d.to === stale[i]!.to &&
+          a.alias === b.alias &&
+          a.member === b.member
+        )
+      })
+    if (same) continue
     if (stale.length) set = set.remove(stale)
-    if (node.type.name === 'docTable') tableCellMarks(node, offset, decos)
+    decos.push(...fresh)
   }
   return decos.length ? set.add(tr.doc, decos) : set
 }
@@ -363,7 +392,7 @@ function controlsOf(doc: ProseMirrorNode, marks: DecorationSet): SdtControl[] {
     add(offset, offset + node.nodeSize, alias, group)
   })
   for (const d of marks.find().sort((a, b) => a.from - b.from)) {
-    const spec = d.spec as { alias: string; group: string }
+    const spec = d.spec as CellMark
     add(d.from, d.to, spec.alias, spec.group)
   }
   controlIndex.set(doc, list)
@@ -430,14 +459,18 @@ export const SdtExtension = Extension.create({
                 hit = c
             if (!hit) return sdt.marks
             const alias = hit.alias || t('editorContentControl')
-            const decos = hit.members.map(([start, end], i) =>
-              Decoration.node(start, end, {
-                // one control-wide box: the alias tab renders once, on the first member
-                ...(i === 0 ? { 'data-sdt-alias': alias } : {}),
-                class: i === 0 ? 'has-sdt' : 'has-sdt has-sdt-follow',
-              }),
-            )
-            return sdt.marks.add(state.doc, decos)
+            // caret moves inside one long control (a table of contents) reuse its set
+            if (hit.lit?.alias !== alias) {
+              const decos = hit.members.map(([start, end], i) =>
+                Decoration.node(start, end, {
+                  // one control-wide box: the alias tab renders once, on the first member
+                  ...(i === 0 ? { 'data-sdt-alias': alias } : {}),
+                  class: i === 0 ? 'has-sdt' : 'has-sdt has-sdt-follow',
+                }),
+              )
+              hit.lit = { alias, set: sdt.marks.add(state.doc, decos) }
+            }
+            return hit.lit.set
           },
         },
       }),

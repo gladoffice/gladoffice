@@ -5631,7 +5631,8 @@ function cellParaControls(tc: XNode): Map<XNode, NonNullable<TableParagraph['con
   const out = new Map<XNode, NonNullable<TableParagraph['control']>>()
   let groups = 0
   const visit = (node: XNode, control?: NonNullable<TableParagraph['control']>): void => {
-    const kids = childrenOf(node).filter((child) => nameOf(child) !== '#text')
+    // text nodes (indentation) have no element name
+    const kids = childrenOf(node).filter((child) => nameOf(child) !== undefined)
     kids.forEach((child, i) => {
       const name = nameOf(child)
       if (name === 'w:p') {

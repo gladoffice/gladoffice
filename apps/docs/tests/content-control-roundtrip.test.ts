@@ -2,6 +2,8 @@
 // Content controls survive edits in their paragraph or table cell (docs/spec/docs-source-roundtrip.md,
 // inline content control).
 import { describe, expect, it, vi } from 'vitest'
+import { loadDocsStrings, setModuleLang, translate } from '@gladoffice/docs-core/i18n/locale'
+import { DecorationSet } from '@tiptap/pm/view'
 import { after, editAndSave, run, saved } from './helpers/checked-save'
 
 const control = (id: number, content: string, pr = '') =>
@@ -174,14 +176,42 @@ describe('content controls through edits', () => {
         (editor) => {
           editor.commands.setTextSelection(after(editor, 'one', 2))
           editor.commands.splitBlock()
+          // Enter again, at the start of the part split off
+          editor.commands.splitBlock()
           editor.commands.setTextSelection(after(editor, 'two', 0))
           editor.commands.splitBlock()
-          expect(marked(editor)).toEqual(['on', 'e', '', 'two', 'three'])
-          expect(litAt(editor, 'thr').texts).toEqual(['on', 'e', '', 'two', 'three'])
+          const all = ['on', '', 'e', '', 'two', 'three']
+          expect(marked(editor)).toEqual(all)
+          expect(litAt(editor, 'thr').texts).toEqual(all)
         },
       ),
     )
-    expect(inside(xml, 1)).toEqual(['on', 'e', '', 'two', 'three'])
+    expect(inside(xml, 1)).toEqual(['on', '', 'e', '', 'two', 'three'])
+  })
+
+  it('Enter at the start of a control indented in the file puts the new line outside it', async () => {
+    const { xml } = saved(
+      await editAndSave(table([control(1, `\n  ${p('start')}\n`)]), (editor) => {
+        editor.commands.setTextSelection(after(editor, 'start', 0))
+        editor.commands.splitBlock()
+        expect(marked(editor)).toEqual(['start'])
+      }),
+    )
+    expect(inside(xml, 1)).toEqual(['start'])
+  })
+
+  it('the name of an unnamed control follows the UI language', async () => {
+    await loadDocsStrings('ja')
+    await editAndSave(table([control(1, p('nameless'))]), (editor) => {
+      try {
+        setModuleLang('en')
+        expect(litAt(editor, 'name').name).toBe('Content control')
+        setModuleLang('ja')
+        expect(litAt(editor, 'nameless').name).toBe(translate('ja', 'editorContentControl'))
+      } finally {
+        setModuleLang('en')
+      }
+    })
   })
 
   // fdo78333-1-minimized: the cover page control around the title table
@@ -221,6 +251,31 @@ describe('content controls through edits', () => {
         expect(marked(editor)).toEqual(['cell0', 'cell1', 'cell2'])
       },
     )
+  })
+
+  it('typing in a cell and moving the caret in a control keep the marks they had', async () => {
+    await editAndSave(table([control(1, p('first') + p('second') + p('third'))]), (editor) => {
+      const remove = vi.spyOn(DecorationSet.prototype, 'remove')
+      try {
+        editor.commands.insertContentAt(after(editor, 'second'), 'ly')
+        // other plugins keep their own sets
+        const cellMarks = remove.mock.calls.filter(([decos]) =>
+          decos.some((d) => d && 'member' in (d.spec as object)),
+        )
+        expect(cellMarks).toEqual([])
+      } finally {
+        remove.mockRestore()
+      }
+      expect(marked(editor)).toEqual(['first', 'secondly', 'third'])
+      const sdt = editor.state.plugins.find(
+        (p) => (p as unknown as { key: string }).key === 'sdt$',
+      )!
+      const shown = () => sdt.props.decorations!.call(sdt, editor.state)
+      litAt(editor, 'fir')
+      const first = shown()
+      litAt(editor, 'thi')
+      expect(shown()).toBe(first)
+    })
   })
 
   it('text typed on the line Enter made before a controlled cell paragraph stays before the control', async () => {
