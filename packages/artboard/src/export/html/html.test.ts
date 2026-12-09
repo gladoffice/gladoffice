@@ -57,13 +57,40 @@ describe('extractAssets', () => {
     expect(new TextDecoder().decode(files.get('assets/1.png'))).toBe('a b')
   })
 
-  it('keeps an SVG picture as its data URL, never a file of the site', () => {
+  it('an inert SVG picture becomes a file of the folder', () => {
     const d = doc()
-    const svg = 'data:image/svg+xml,%3Csvg%20onload%3D%22alert(1)%22%2F%3E'
-    d.pages[0].elements = [createImage({ src: svg })]
+    const markup =
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><defs><linearGradient id="g"/></defs><rect width="8" height="8" fill="url(#g)"/></svg>'
+    const svg = `data:image/svg+xml;base64,${btoa(markup)}`
+    d.pages[0].elements = [createImage({ src: svg }), createImage({ src: svg })]
     const { doc: out, files } = extractAssets(d)
-    expect(files.size).toBe(0)
-    expect((out.pages[0].elements[0] as { src: string }).src).toBe(svg)
+    expect([...files.keys()]).toEqual(['assets/1.svg'])
+    expect(new TextDecoder().decode(files.get('assets/1.svg'))).toBe(markup)
+    expect(out.pages[0].elements.map((el) => (el as { src: string }).src)).toEqual([
+      'assets/1.svg',
+      'assets/1.svg',
+    ])
+  })
+
+  it('an SVG picture that could run script stays its data URL, never a file of the site', () => {
+    const NS = 'xmlns="http://www.w3.org/2000/svg"'
+    for (const markup of [
+      `<svg ${NS} onload="alert(1)"/>`,
+      `<svg ${NS}><script>alert(1)</script></svg>`,
+      `<svg ${NS}><foreignObject/></svg>`,
+      `<svg ${NS}><a href="#x"><set attributeName="href" to="&#106;avascript:alert(1)"/></a></svg>`,
+      `<svg ${NS}><a href="#x"><animate attributeName="href" values="javascript:alert(1)"/></a></svg>`,
+      `<?xml-stylesheet type="text/xsl" href="#x"?><svg ${NS}/>`,
+      `<svg ${NS} xmlns:h="http://www.w3.org/1999/xhtml"><h:meta http-equiv="refresh"/></svg>`,
+      `<svg ${NS}><image href="https://example.com/x.png"/></svg>`,
+    ]) {
+      const d = doc()
+      const svg = `data:image/svg+xml,${encodeURIComponent(markup)}`
+      d.pages[0].elements = [createImage({ src: svg })]
+      const { doc: out, files } = extractAssets(d)
+      expect(files.size, markup).toBe(0)
+      expect((out.pages[0].elements[0] as { src: string }).src).toBe(svg)
+    }
   })
 })
 

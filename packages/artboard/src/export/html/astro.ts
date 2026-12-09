@@ -6,14 +6,19 @@
  * file the page reads, its CSS to `src/styles/`, everything else to `public/` unchanged.
  */
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
+import { escapeMarkup } from '@gladoffice/platform/escape'
+import { chroma, contrastRatio } from '../../utils/color'
 import { blogFiles, type AstroBlog } from './astro-blog'
 
 type Files = Map<string, string | Uint8Array>
 
-/** the Astro the project installs, an exact version */
+/** the Astro the project was tested with; package.json takes its major as a caret range */
 export const ASTRO_VERSION = '7.4.13'
 
 const VIEWPORT = 'width=device-width,initial-scale=1'
+
+/** a URL with a scheme, from the root or a fragment: the same on every page */
+const ABSOLUTE = /^(?:[a-z][a-z0-9+.-]*:|\/|#)/i
 
 /** the folder's CSS `url()`s from the site's root (`/assets/…`), as `src/styles/` is bundled */
 const rootUrls = (css: string, dir: string) =>
@@ -75,6 +80,15 @@ function bandComponent(
   if (name === 'header') doc.querySelector('.gc-scheme-row')?.remove()
   else for (const el of doc.querySelectorAll('.gl-skip')) el.remove()
   for (const el of doc.querySelectorAll('main.gl-main')) el.replaceWith(...el.childNodes)
+  // the generated pages are in folders (blog/, tag/<name>/): the band's paths start at the
+  // root; a script's src is rooted as text below (a Trusted Types sink)
+  for (const el of doc.querySelectorAll('[src]:not(script), [href], [poster]'))
+    for (const attr of ['src', 'href', 'poster']) {
+      const value = el.getAttribute(attr)
+      if (value && !ABSOLUTE.test(value)) el.setAttribute(attr, `/${value}`)
+    }
+  for (const el of doc.querySelectorAll('[style*="url("]'))
+    el.setAttribute('style', rootUrls(el.getAttribute('style')!, ''))
   inline(doc.body)
   for (const el of head) inline(el)
   const walker = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT)
@@ -90,6 +104,7 @@ function bandComponent(
     .join('\n')
     .replace(/\uE000/g, '&#123;')
     .replace(/\uE001/g, '&#125;')
+    .replace(/(<script\b[^>]*\ssrc=")(?![a-z][a-z0-9+.-]*:|\/|#)/gi, '$1/')
   // the header's menu opens over the article: its band does not clip it
   const open =
     name === 'header'
@@ -112,10 +127,11 @@ function astroPage(
   css: boolean,
   /** page files that moved: a post to blog/<slug>/, a page whose name a route took */
   moved: Map<string, string>,
-): { astro: string; json: string } {
+): { astro: string; json: string; icon?: string } {
   const doc = parsed(source, moved)
   const text: Record<string, string> = { title: doc.title }
   let viewport: string | null = null
+  let icon: string | undefined
   const head: string[] = []
   for (const el of doc.head.children) {
     const tag = el.localName
@@ -130,6 +146,11 @@ function astroPage(
     }
     // the layout's fonts and shared CSS, the page's CSS as an import
     if (tag === 'link' && /^(fonts\/fonts\.css|tokens\.css|css\/[^/]+\.css)$/.test(href)) continue
+    // the layout links the site's one icon, for the generated pages too
+    if (tag === 'link' && /(^|\s)icon(\s|$)/i.test(el.getAttribute('rel') ?? '')) {
+      icon = href
+      continue
+    }
     inline(el)
     head.push(html(el, true))
   }
@@ -177,11 +198,26 @@ ${css ? `import '../styles/${slug}.css'\n` : ''}import text from '../content/${s
 ${head.length ? `<Fragment slot="head">\n${head.join('\n')}\n</Fragment>\n` : ''}${markup.trim()}
 </Base>
 `
-  return { astro, json: `${JSON.stringify(text, null, 2)}\n` }
+  return { astro, json: `${JSON.stringify(text, null, 2)}\n`, ...(icon ? { icon } : {}) }
+}
+
+/**
+ * the site's initial on the design's most colourful colour of its five most used
+ * (`tokens.css` lists them most used first), in white or near-black, whichever reads better
+ */
+function siteIcon(title: string, tokens: string): string {
+  const colors = [...tokens.matchAll(/--color-\d+:\s*(#[0-9a-f]{6})\b/gi)]
+    .slice(0, 5)
+    .map((m) => m[1]!.toLowerCase())
+  const fill = colors.reduce((a, c) => (chroma(c) > chroma(a) ? c : a), colors[0] ?? '#333333')
+  const ink =
+    contrastRatio(fill, '#ffffff') >= contrastRatio(fill, '#111111') ? '#ffffff' : '#111111'
+  const letter = /[\p{L}\p{N}]/u.exec(title)?.[0]?.toUpperCase() ?? 'G'
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="${fill}"/><text x="32" y="45" font-family="system-ui,sans-serif" font-size="38" font-weight="700" text-anchor="middle" fill="${ink}">${letter}</text></svg>\n`
 }
 
 /** the layout every page shares: the head, the fonts and the shared CSS */
-const baseLayout = (fonts: boolean, styles: string[]) => `---
+const baseLayout = (fonts: boolean, styles: string[], icon: string) => `---
 // The head and styles every page shares. A page passes its title (from its texts), its
 // language and its own head tags (the "head" slot).
 ${styles.map((s) => `import '../styles/${s}'`).join('\n')}
@@ -203,8 +239,9 @@ const { title, lang, dir, viewport = '${VIEWPORT}' } = Astro.props
 <meta name="viewport" content={viewport}>
 <meta name="generator" content="GladOffice">
 <title>{title}</title>
+<link rel="icon" href="${escapeMarkup(icon)}">
 <slot name="head" />
-${fonts ? '<link rel="stylesheet" href="fonts/fonts.css">\n' : ''}</head>
+${fonts ? '<link rel="stylesheet" href="/fonts/fonts.css">\n' : ''}</head>
 <body>
 <slot />
 </body>
@@ -299,9 +336,16 @@ The texts, pictures and design are yours; GladOffice adds no licence to them. Th
  * after `name`: `src/pages/<slug>.astro` and `src/content/<slug>.json` per page file,
  * `src/layouts/Base.astro`, the CSS in `src/styles/`, every other file under `public/`.
  */
-export function astroProject(folder: Files, name: string, blog?: AstroBlog): Files {
+export function astroProject(
+  folder: Files,
+  name: string,
+  blog?: AstroBlog,
+  /** the site's title, whose initial the favicon shows when the site has none */
+  title = name,
+): Files {
   const out: Files = new Map()
   const styles: string[] = []
+  let icon: string | undefined
   // the posts are Markdown at blog/<slug>/ (the HTML export's own paths; pageSlugs already
   // gave a designed page named like a route "-page")
   const moved = new Map<string, string>(blog?.posts.map((p) => [p.file, `/blog/${p.slug}/`]))
@@ -324,6 +368,7 @@ export function astroProject(folder: Files, name: string, blog?: AstroBlog): Fil
       const page = astroPage(data, slug, folder.has(`css/${slug}.css`), moved)
       out.set(`src/pages/${slug}.astro`, page.astro)
       out.set(`src/content/${slug}.json`, page.json)
+      icon ??= page.icon
     } else if (path === 'README.md') out.set('DESIGN.md', data)
     else if ((css || path === 'tokens.css') && typeof data === 'string') {
       // a post's page CSS goes with its page
@@ -335,7 +380,13 @@ export function astroProject(folder: Files, name: string, blog?: AstroBlog): Fil
   }
   // tokens before the shared CSS, as the folder's pages link them
   styles.sort((a, b) => (a === 'tokens.css' ? -1 : b === 'tokens.css' ? 1 : 0))
-  out.set('src/layouts/Base.astro', baseLayout(folder.has('fonts/fonts.css'), styles))
+  // the site's own favicon from the root (an SVG one is never a file: its data URL), else
+  // one of its initial; without a link the browser asks for a missing /favicon.ico
+  const own = [...folder.keys()].find((path) => /^favicon\.\w+$/.test(path))
+  const href = own ? `/${own}` : icon?.startsWith('data:') ? icon : '/favicon.svg'
+  if (href === '/favicon.svg')
+    out.set('public/favicon.svg', siteIcon(title, String(folder.get('tokens.css') ?? '')))
+  out.set('src/layouts/Base.astro', baseLayout(folder.has('fonts/fonts.css'), styles, href))
   out.set(
     'package.json',
     `${JSON.stringify(
@@ -344,7 +395,7 @@ export function astroProject(folder: Files, name: string, blog?: AstroBlog): Fil
         private: true,
         type: 'module',
         scripts: { dev: 'astro dev', build: 'astro build', preview: 'astro preview' },
-        dependencies: { astro: ASTRO_VERSION },
+        dependencies: { astro: `^${ASTRO_VERSION}` },
       },
       null,
       2,

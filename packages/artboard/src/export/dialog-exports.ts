@@ -237,7 +237,8 @@ export async function astroExport(
     const lang = /<html lang="([^"]+)"/.exec(String(folder.get('index.html')))?.[1] ?? 'en'
     blog = astroBlog(doc, folder, htmlPageFiles(doc, kind), await standardStrings(lang), lang)
   }
-  return { blob: zipFiles(astroProject(folder, name, blog)), file: `${name}-astro.zip` }
+  const title = doc.site?.title || doc.name || name
+  return { blob: zipFiles(astroProject(folder, name, blog, title)), file: `${name}-astro.zip` }
 }
 
 /** the Export dialog's Seconds per page at its start (5 s) */

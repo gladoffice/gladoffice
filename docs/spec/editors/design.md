@@ -171,10 +171,14 @@ cannot tell` (`html.test.ts`), `a deck exported as HTML declares its text's lang
   design and slides) exports either **Website folder (.zip)** or **Single HTML file**.
   The folder contains `index.html`, the other pages, shared `css/site.css`, per-page
   CSS, `js/site.js`, `tokens.css`, and the used `fonts/` and `assets/` files. Relative
-  references work after extraction; fonts keep their licences. An SVG picture stays its
-  data URL in its `<img>` (where it runs no script) and is never a file of the folder: as
-  `assets/n.svg`, opened by its address, it would run its own script in the site's
-  origin. The README.md writes the document's names and text with `<`, `>` and `&` as
+  references work after extraction; fonts keep their licences. An SVG picture is a file
+  of the folder (`assets/n.svg`, as a raster picture is; owner request, 2026-12-09: inlined
+  art made a page weigh a megabyte) only when it is inert (`inertSvg`, `export/html/assets.ts`:
+  `safeFlyThroughSvg`'s gate, and no character reference, `xml-stylesheet`, `<set>`,
+  `<animate>` or XHTML namespace), since opened by its address it runs in the site's
+  origin; any other SVG stays its data URL in its `<img>`, where it runs no script.
+  Acceptance (`html.test.ts`): `an inert SVG picture becomes a file of the folder`,
+  `an SVG picture that could run script stays its data URL, never a file of the site`. The README.md writes the document's names and text with `<`, `>` and `&` as
   entities, so a code host that shows it as Markdown shows them as text. **Credit link**
   (owner, 2026-12-07): every README an export writes (this README, the Astro project's
   README and its `DESIGN.md`, the Remotion project's README) names GladOffice as a link to
@@ -182,8 +186,8 @@ cannot tell` (`html.test.ts`), `a deck exported as HTML declares its text's lang
   `GladOffice (https://gladoffice.com/)` in plain text. The exported pages and their CSS
   (which the single file inlines) carry no credit beyond
   `<meta name="generator" content="GladOffice">`. Acceptance: `tokens.css and README describe
-colors, fonts and pages` (`html.test.ts`), `an Astro project has package.json with astro
-pinned, a static config, a layout and a page per page file` (`astro.test.ts`), `a video
+colors, fonts and pages` (`html.test.ts`), `an Astro project has package.json with a
+caret range of astro, a static config, a layout and a page per page file` (`astro.test.ts`), `a video
 exports a Remotion project with its files` (`remotion/write.test.ts`). The single file
   carries all styles, scripts, fonts, pictures, clips and slide sounds inline, including
   large files. It reuses Present's inlining, while keeping live embeds as exports do.

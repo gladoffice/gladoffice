@@ -73,8 +73,9 @@ Part of [editors.md](../editors.md).
     folder's own files (`htmlFolder`, the files the HTML zip holds, with the fly-through runtime,
     live 3D models, fonts and fly-through stills) and lays them out as an Astro project; the packer
     loads on use. The zip holds:
-    - `package.json`: `astro` as the only dependency, at an exact version (`ASTRO_VERSION`),
-      and the scripts `dev`, `build` and `preview`; `astro.config.mjs`: static output, pages
+    - `package.json`: `astro` as the only dependency, a caret range of the version it was
+      tested with (`^ASTRO_VERSION`: `npm install` takes that major's later minor and patch
+      releases), and the scripts `dev`, `build` and `preview`; `astro.config.mjs`: static output, pages
       written as `<slug>.html` and the generated ones as folders (`build.format: 'preserve'`:
       `about.astro` → `about.html`, `blog/[slug]/index.astro` → `blog/<slug>/`), so the
       designed pages' relative paths and links work unchanged in `astro dev`, the build and on
@@ -90,9 +91,14 @@ Part of [editors.md](../editors.md).
       `text-1` …; and `title`), so editing one text moves no other key; the page reads it as
       `{text["text-<id>"]}`: editing the JSON edits the site.
       Inline formatting splits a text into several values.
-    - `src/layouts/Base.astro`: the shared head (charset, viewport, title, the fonts' link)
-      and imports of `src/styles/tokens.css` and `src/styles/site.css`; `src/styles/<slug>.css`
+    - `src/layouts/Base.astro`: the shared head (charset, viewport, title, the favicon's link,
+      the fonts' link) and imports of `src/styles/tokens.css` and `src/styles/site.css`; `src/styles/<slug>.css`
       each page's own CSS. Their `url()`s point at `public/` from the root (`/assets/…`).
+    - The favicon (owner request, 2026-12-09): the layout links one icon for every page, the
+      generated ones too, so no browser asks for a missing `/favicon.ico`: the website's own
+      (Website settings: `/favicon.<ext>`, an SVG one as its data URL), else
+      `public/favicon.svg`, the site title's first letter on the design's most colourful
+      colour (`siteIcon`, `astro.ts`); a page's own icon link gives way to it.
     - `public/`: everything else of the folder at its own path: `assets/` (pictures, media,
       GLB models, fly-through stills), `fonts/` (the embedded WOFF2 fonts, their licences and
       `fonts.css`), `sounds/`, the share picture and favicon, and the scripts in `js/` (the
@@ -124,7 +130,9 @@ Part of [editors.md](../editors.md).
       - `src/components/SiteHeader.astro` and `SiteFooter.astro`: the home page's header band
         (`section: 'nav'`) and last footer band, each exported as a page of its own through
         the same HTML export (`withBands`, `astro-bands.ts`; no second renderer) and written as
-        a component with its own CSS; the header keeps its runtime (the menu), the footer runs
+        a component with its own CSS, its paths (links, pictures, the runtime's `/js/site.js`)
+        and the layout's fonts link from the site's root, since the generated pages are in
+        folders (2026-12-09); the header keeps its runtime (the menu), the footer runs
         none and keeps the colour scheme toggle. The generated pages show them around the
         article; a home page without auto layout gives none, and the pages show a small header
         (the site's title and the blog link). The designed pages keep their own bands;
@@ -146,10 +154,11 @@ pages show the home page's header and footer bands as SiteHeader and SiteFooter`
 follows the site's other colour scheme only when the site has two`, `a post's address in the
 Astro project is the HTML export's`, `a designed page not found is the Astro project's 404`.
         Acceptance (`packages/artboard/src/export/html/astro.test.ts`): `an Astro project has
-package.json with astro pinned, a static config, a layout and a page per page file`, `a page's
+package.json with a caret range of astro, a static config, a layout and a page per page file`, `a page's
 texts move to its content JSON and the page reads them`, `scripts and styles stay inline files
 in public and CSS urls point at public`, `assets, fonts and the fly-through runtime move to public
-unchanged`; E2E (`e2e/web/export-astro.spec.ts`, Chromium): `a fly-through website exports as an
+unchanged`, `every page links the site's favicon, else a favicon.svg of its initial and accent
+colour`; E2E (`e2e/web/export-astro.spec.ts`, Chromium): `a fly-through website exports as an
 Astro project`, `a plain website exports as an Astro project`.
   - **Website and app exports never use JavaScript for layout or scaling** (owner
     decision, 2026-10-22). The page's scale is CSS, right from the first paint, so a page

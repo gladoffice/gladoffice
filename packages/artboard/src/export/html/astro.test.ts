@@ -4,7 +4,13 @@
 // website folder's own files re-packaged as an Astro project.
 import { describe, expect, it } from 'vitest'
 import type { ArtboardDocument } from '../../types'
-import { createDocument, createImage, createPage, createText } from '../../utils/factory'
+import {
+  createDocument,
+  createImage,
+  createPage,
+  createShape,
+  createText,
+} from '../../utils/factory'
 import { buildHtmlFiles, folderHtmlFiles } from './bundle'
 import { ASTRO_VERSION, astroProject } from './astro'
 
@@ -48,11 +54,11 @@ const text = (files: Map<string, string | Uint8Array>, path: string) => {
 }
 
 describe('the Astro project (website-app.md, Export › Astro project)', () => {
-  it('an Astro project has package.json with astro pinned, a static config, a layout and a page per page file', () => {
+  it('an Astro project has package.json with a caret range of astro, a static config, a layout and a page per page file', () => {
     const files = astroProject(folder(), 'Chair Studio')
     const pkg = JSON.parse(text(files, 'package.json'))
     expect(pkg.name).toBe('chair-studio')
-    expect(pkg.dependencies).toEqual({ astro: ASTRO_VERSION })
+    expect(pkg.dependencies).toEqual({ astro: `^${ASTRO_VERSION}` })
     expect(ASTRO_VERSION).toMatch(/^\d+\.\d+\.\d+$/)
     expect(pkg.scripts).toMatchObject({
       dev: 'astro dev',
@@ -72,7 +78,8 @@ describe('the Astro project (website-app.md, Export › Astro project)', () => {
     expect(base).toContain("import '../styles/tokens.css'")
     expect(base).toContain("import '../styles/site.css'")
     expect(base).toContain('<slot name="head" />')
-    expect(base).toContain('<link rel="stylesheet" href="fonts/fonts.css">')
+    // from the root: the generated pages are in folders (blog/)
+    expect(base).toContain('<link rel="stylesheet" href="/fonts/fonts.css">')
     expect(base).toContain('<title>{title}</title>')
     const home = text(files, 'src/pages/index.astro')
     expect(home).toContain("import Base from '../layouts/Base.astro'")
@@ -150,5 +157,29 @@ describe('the Astro project (website-app.md, Export › Astro project)', () => {
     expect(files.has('public/css/site.css')).toBe(false)
     expect(files.has('public/tokens.css')).toBe(false)
     expect(text(files, 'src/pages/index.astro')).toContain('src="assets/1.png"')
+  })
+
+  it("every page links the site's favicon, else a favicon.svg of its initial and accent colour", () => {
+    const d = site()
+    d.pages[0]!.elements.push(createShape({ fill: '#d9a03f' }), createShape({ fill: '#d9a03f' }))
+    const files = astroProject(
+      folderHtmlFiles(buildHtmlFiles(d, 'site')),
+      'site',
+      undefined,
+      'chair Studio',
+    )
+    const icon = text(files, 'public/favicon.svg')
+    expect(icon).toMatch(/^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"/)
+    expect(icon).toContain('fill="#d9a03f"')
+    expect(icon).toContain('>C</text>')
+    expect(text(files, 'src/layouts/Base.astro')).toContain('<link rel="icon" href="/favicon.svg">')
+    // the website's own favicon (Website settings) is the one, linked from the root
+    d.site = { favicon: PNG }
+    const own = astroProject(folderHtmlFiles(buildHtmlFiles(d, 'site')), 'Chair Studio')
+    expect(own.has('public/favicon.svg')).toBe(false)
+    expect(own.get('public/favicon.png')).toBeInstanceOf(Uint8Array)
+    expect(text(own, 'src/layouts/Base.astro')).toContain('<link rel="icon" href="/favicon.png">')
+    for (const page of ['index', 'about'])
+      expect(text(own, `src/pages/${page}.astro`)).not.toContain('rel="icon"')
   })
 })
