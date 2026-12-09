@@ -170,11 +170,14 @@ test.describe('an exported website', () => {
     expect(await lifted()).toBe(0)
     // the pointer: rises (6 px at a 1080 px short side, scaled with the page)
     await web.mouse.move(200, 120)
-    await web.locator('a').first().hover()
+    // the page starts with its skip link (template-semantics.md, Export mapping); the card's
+    // link is the first after it
+    await web.locator('a:not(.gl-skip)').first().hover()
     await expect.poll(lifted).toBeLessThan(-5)
     await web.mouse.move(1300, 850)
     await expect.poll(lifted).toBeGreaterThan(-0.5)
-    // the keyboard
+    // the keyboard: past the skip link to the card's link
+    await web.keyboard.press('Tab')
     await web.keyboard.press('Tab')
     await expect.poll(lifted).toBeLessThan(-5)
   })
