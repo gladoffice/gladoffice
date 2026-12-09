@@ -10,7 +10,7 @@ import {
   pendingHeadingLevel,
   type SectionInfo,
 } from '@gladoffice/docx-engine'
-import { applyHfText, hfEditText } from '@gladoffice/docs-core/editor/hf-text'
+import { readHf, setHf, type HfStore } from '@gladoffice/docs-core/ai/hf-access'
 import { applyResolvedPageSetup, describeSection } from '@gladoffice/docs-core/ai/page-setup'
 import { patchPendingSectPr, sectionIndexAtBlock } from '@gladoffice/docs-core/ai/pending-sections'
 import { protectedNoteMarkBlock } from '@gladoffice/docs-core/ai/note-ops'
@@ -28,8 +28,6 @@ import {
   deleteComment,
   type ReviewContext,
 } from '../review-actions'
-import { hfCommitTarget, resolveHf, type HfSectionState } from '../hf-sections'
-import type { HfView } from '../doc-state'
 import type { FileActionContext } from '../file-actions'
 import type { DocsAgentReads } from './agent-surface'
 import {
@@ -152,15 +150,27 @@ function accesses(
         }
       : {}),
   }
-  const hfState = (): HfSectionState => ({
-    sections: headerSections ?? file.sections,
-    edits: file.sectionHfEdits,
-    links: file.hfLinks,
-    docStrips: { header: file.header, footer: file.footer, variants: file.hfVariants },
-    parsed: file.doc?.parsed,
-  })
-  const hfIndex = (kind: 'header' | 'footer') =>
-    kind === 'header' ? 0 : Math.max(0, (headerSections ?? file.sections).length - 1)
+  const hfStore: HfStore = {
+    state: () => ({
+      sections: headerSections ?? file.sections,
+      edits: file.sectionHfEdits,
+      links: file.hfLinks,
+      docStrips: { header: file.header, footer: file.footer, variants: file.hfVariants },
+      parsed: file.doc?.parsed,
+    }),
+    setEdits: file.setSectionHfEdits,
+    setLinks: file.setHfLinks,
+    variantOn: (view) => (view === 'first' ? file.titlePg : file.evenOddHf),
+    setVariant(view, on) {
+      if (view === 'first') {
+        file.setTitlePg(on)
+        file.setTitlePgDirty(true)
+      } else {
+        file.setEvenOddHf(on)
+        file.setEvenOddHfDirty(true)
+      }
+    },
+  }
   /** a style definition over the pending one, as define_style and the Styles pane write it */
   const upsertStyle = (up: StyleUpsert) => {
     const previous = file.styleUpserts[up.styleId]
@@ -176,8 +186,6 @@ function accesses(
         : up,
     })
   }
-  const hfValue = (kind: 'header' | 'footer', view: HfView) =>
-    resolveHf(hfState(), hfIndex(kind), kind, view).value
   const effective = (index: number): string => {
     const sec = file.sections[index]
     if (sec.pendingBreak) return sec.sectPrXml
@@ -257,40 +265,8 @@ function accesses(
         ),
     },
     headerFooter: {
-      read() {
-        const text = (kind: 'header' | 'footer', view: HfView) => {
-          const value = hfValue(kind, view)
-          return value ? hfEditText(value) : ''
-        }
-        return {
-          header: text('header', 'default'),
-          footer: text('footer', 'default'),
-          headerFirst: file.titlePg ? text('header', 'first') : null,
-          footerFirst: file.titlePg ? text('footer', 'first') : null,
-          headerEven: file.evenOddHf ? text('header', 'even') : null,
-          footerEven: file.evenOddHf ? text('footer', 'even') : null,
-          titlePg: file.titlePg,
-          evenOddHf: file.evenOddHf,
-          multiSection: file.sections.length > 1,
-        }
-      },
-      set(kind, view, text, format) {
-        const target = hfCommitTarget(hfState(), hfIndex(kind), kind, view)
-        if (!target) return 'The header/footer section no longer exists.'
-        if (view === 'first' && !file.titlePg) {
-          file.setTitlePg(true)
-          file.setTitlePgDirty(true)
-        }
-        if (view === 'even' && !file.evenOddHf) {
-          file.setEvenOddHf(true)
-          file.setEvenOddHfDirty(true)
-        }
-        file.setSectionHfEdits({
-          ...file.sectionHfEdits,
-          [target.key]: applyHfText(hfValue(kind, view), text, format),
-        })
-        return null
-      },
+      read: () => readHf(hfStore),
+      set: (req) => setHf(hfStore, req),
     },
     extras: {
       // apply_ops { id } targets: the opened file's paragraph ids (agent-editors.md, Docs block ids)

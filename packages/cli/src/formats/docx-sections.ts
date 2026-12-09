@@ -11,6 +11,7 @@ import type { OpenDocument } from './docx'
 
 import type { AiPageSetupAccess, AiSectionState } from '@gladoffice/docs-core/ai/page-setup'
 import type { SavePlan } from '@gladoffice/docs-core/editor/convert'
+import type { HfSectionState } from '@gladoffice/docs-core/editor/hf-sections'
 
 const SECT_PR = /<w:sectPr[^>]*\/>|<w:sectPr[\s\S]*?<\/w:sectPr>/
 
@@ -86,6 +87,25 @@ export function listSections(doc: OpenDocument): AiSectionState[] {
   return sections(doc).map(({ info }, i) =>
     doc.mods.pageSetup.describeSection(info, i, info.firstBlockIndex, info.lastBlockIndex),
   )
+}
+
+/**
+ * Sections as the header/footer model keys them: by the docx index of the block carrying
+ * the sectPr, as the save's sectionHf does. A break this batch inserted has none yet, so
+ * it gets a negative index that no save option matches.
+ */
+export function hfState(doc: OpenDocument): HfSectionState {
+  const { side } = doc
+  return {
+    sections: sections(doc).map(({ info, boundary }) => ({
+      ...info,
+      lastBlockIndex: boundary.docxIndex ?? -1 - boundary.pmIndex,
+    })),
+    edits: side.hfEdits,
+    links: side.hfLinks,
+    docStrips: side.hfDoc,
+    parsed: doc.parsed,
+  }
 }
 
 function store(doc: OpenDocument, b: Boundary, xml: string): void {

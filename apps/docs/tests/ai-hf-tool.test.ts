@@ -66,8 +66,8 @@ function makeAccess(state: AiHfState): {
   return {
     access: {
       read: () => state,
-      set: (kind, view, text) => {
-        writes.push({ kind, view, text })
+      set: ({ kind, view, text }) => {
+        writes.push({ kind, view, text: text! })
         return null
       },
     },

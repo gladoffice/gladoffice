@@ -697,12 +697,26 @@ export function executeSyncTool(
       if (view !== 'default' && view !== 'first' && view !== 'even') {
         return fail(summaryOf(), 'view must be "default", "first" or "even"')
       }
-      if (typeof call.input.text !== 'string') return fail(summaryOf(), 'text must be a string')
-      const text = call.input.text
-      if (text.length > 2000) {
+      const { text, section, linkToPrevious, off, align, font } = call.input as {
+        text?: unknown
+        section?: unknown
+        linkToPrevious?: unknown
+        off?: unknown
+        align?: unknown
+        font?: Record<string, unknown>
+      }
+      const textOptional = linkToPrevious !== undefined || off === true
+      if (typeof text !== 'string' && !(text === undefined && textOptional))
+        return fail(summaryOf(), 'text must be a string')
+      if (typeof text === 'string' && text.length > 2000) {
         return fail(summaryOf(), 'text is too long for a header/footer (2000 characters max)')
       }
-      const { align, font } = call.input as { align?: unknown; font?: Record<string, unknown> }
+      if (section !== undefined && !(Number.isInteger(section) && Number(section) >= 0))
+        return fail(summaryOf(), 'section must be a section index (0-based)')
+      if (linkToPrevious !== undefined && typeof linkToPrevious !== 'boolean')
+        return fail(summaryOf(), 'linkToPrevious must be true or false')
+      if (off !== undefined && typeof off !== 'boolean')
+        return fail(summaryOf(), 'off must be true or false')
       if (align !== undefined && !['left', 'center', 'right'].includes(String(align)))
         return fail(summaryOf(), 'align must be "left", "center" or "right"')
       if (font !== undefined) {
@@ -712,10 +726,19 @@ export function executeSyncTool(
         if (!font || typeof font !== 'object' || bad || extra)
           return fail(summaryOf(), bad ?? `font takes ${known.join(', ')}`)
       }
-      const error = hf.set(kind, view, text, { align, font } as HfTextStyle)
+      const error = hf.set({
+        kind,
+        view,
+        text: text as string | undefined,
+        format: { align, font } as HfTextStyle,
+        section: section as number | undefined,
+        linkToPrevious,
+        off,
+      })
       if (error) return fail(summaryOf(), error)
+      const where = section === undefined ? '' : ` of section ${section}`
       return {
-        output: `Updated the ${kind}${view !== 'default' ? ` (${view}-page variant)` : ''}.`,
+        output: `Updated the ${kind}${view !== 'default' ? ` (${view}-page variant)` : ''}${where}.`,
         mutated: false, // app state only, saved with the document; not part of the PM doc
         summary: summaryOf(),
       }
