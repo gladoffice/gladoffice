@@ -101,6 +101,8 @@ describe('whole-paragraph revision attributes on save', () => {
     // the paragraph mark, the runs before the insertion with the comment markers between
     // them, the deletion inside the insertion, the last run
     expect(xml.match(/<w:del\b/g)).toHaveLength(4)
-    expect(xml).toMatch(/<w:del [^>]*><w:r><w:delText>one <[^]*commentReference w:id="1"\/><\/w:r><\/w:del><w:ins/)
+    expect(xml).toMatch(
+      /<w:del [^>]*><w:r><w:delText>one <[^]*commentReference w:id="1"\/><\/w:r><\/w:del><w:ins/,
+    )
   })
 })

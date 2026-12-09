@@ -745,13 +745,18 @@ export function lostMarkers(
   written: ReadonlySet<string>,
   carried: ReadonlySet<string>,
 ) {
-  if (!/<w:comment|<w:fldChar|<w:instrText|<w:sdt[\s>]/.test(original)) return { starts: '', ends: '' }
+  if (!/<w:comment|<w:fldChar|<w:instrText|<w:sdt[\s>]/.test(original))
+    return { starts: '', ends: '' }
   const own = original.replace(TEXTBOX_RE, '')
   let starts = ''
   // a control with no content holds no run to carry it: it goes to the end of the paragraph
+  // (one nested in another control is left to it)
+  const depth = (at: number) =>
+    (own.slice(0, at).match(/<w:sdt[\s>]/g)?.length ?? 0) -
+    (own.slice(0, at).match(/<\/w:sdt>/g)?.length ?? 0)
   let ends = [...own.matchAll(/<w:sdt\b[^>]*>(?:(?!<w:sdt[\s>])[\s\S])*?<\/w:sdt>/g)]
+    .filter((m) => depth(m.index) === 0 && !/<w:sdtContent>(?!\s*<\/w:sdtContent>)/.test(m[0]))
     .map((m) => m[0])
-    .filter((sdt) => !/<w:sdtContent>(?!\s*<\/w:sdtContent>)/.test(sdt))
     .join('')
   for (const m of own.matchAll(COMMENT_MARKER_RE)) {
     const id = idOf(m[0])
@@ -3161,20 +3166,20 @@ function runsXml(input: Run[], allocate: ((href: string) => string) | null): str
   // writes it; one wholly inside a change stays inside it
   const emitControls = (from: number, to: number, depth: number) => {
     let i = from
+    let rest = from
     while (i < to) {
       const start = i
       const sdt = sdtChain(runs[i])[depth]
       const same = (r: Run) => sdtChain(r)[depth]?.key === sdt?.key
       while (i < to && (sdt ? same(runs[i]) : !sdtChain(runs[i])[depth])) i++
-      const mixed = runs.slice(start, i).some((r) => revKey(r) !== revKey(runs[start]))
-      if (!sdt || !mixed) {
-        emitRevisions(start, i, depth)
-        continue
-      }
+      if (!sdt || runs.slice(start, i).every((r) => revKey(r) === revKey(runs[start]))) continue
+      emitRevisions(rest, start, depth)
       parts.push(sdtOpen(sdt))
       emitControls(start, i, depth + 1)
       parts.push('</w:sdtContent></w:sdt>')
+      rest = i
     }
+    emitRevisions(rest, to, depth)
   }
   emitControls(0, runs.length, 0)
   return parts.join('')

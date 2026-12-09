@@ -62,8 +62,7 @@ function markCellBefore(trs: readonly Transaction[], _old: EditorState, state: E
       // a split: an empty closing part and an empty opening part, inserted at one point
       if (!(step instanceof ReplaceStep) || step.from !== step.to) return
       const { content, openStart, openEnd } = step.slice
-      if (openStart !== 1 || openEnd !== 1 || content.childCount !== 2 || content.size !== 4)
-        return
+      if (openStart !== 1 || openEnd !== 1 || content.childCount !== 2 || content.size !== 4) return
       const $at = t.docs[i]!.resolve(step.from)
       const para = $at.parent
       if ($at.parentOffset || !para.content.size || typeof para.attrs.cellSource !== 'number')

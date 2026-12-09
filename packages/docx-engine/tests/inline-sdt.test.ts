@@ -15,17 +15,25 @@ describe('inline content controls', () => {
     }
     const xml = inlineRunsXml([
       { text: 'Na', sdt },
-      { text: 'X', sdt, ins: { author: 'A', id: '1' } },
+      { text: 'X', sdt, del: { author: 'A', id: '1' } },
       { text: 'me', sdt },
       { text: ' after' },
     ])
     expect(xml.match(/<w:sdt>/g)).toHaveLength(1)
     // the user typed into it: no longer the placeholder
     expect(xml).not.toContain('showingPlcHdr')
-    expect(xml).toMatch(/<w:sdtContent><w:r>.*Na<.*<w:ins [^>]*><w:r>.*X<.*<\/w:ins>.*me<.*<\/w:sdt><w:r>.* after</)
-    // a control wholly inside a tracked change stays inside it
-    const inside = inlineRunsXml([{ text: 'Name', sdt, del: { author: 'A', id: '2' } }])
-    expect(inside).toMatch(/^<w:del [^>]*><w:sdt>/)
+    expect(xml).toMatch(
+      /<w:sdtContent><w:r>.*Na<.*<w:del [^>]*><w:r>.*<w:delText[^>]*>X<.*<\/w:del>.*me<.*<\/w:sdt><w:r>.* after</,
+    )
+    // a control wholly inside a tracked change stays inside it, as one change
+    const ins = { author: 'A', id: '2' }
+    const inside = inlineRunsXml([
+      { text: 'A', ins },
+      { text: 'B', sdt, ins },
+      { text: 'C', ins },
+    ])
+    expect(inside.match(/<w:ins /g)).toHaveLength(1)
+    expect(inside).toMatch(/^<w:ins [^>]*>.*<w:sdt>.*<\/w:sdt>.*C<.*<\/w:ins>$/)
   })
 
   it('an inline content control with no content is kept', async () => {
@@ -46,6 +54,17 @@ describe('inline content controls', () => {
       expect(xml, empty).toContain('typed text')
       expect(xml, empty).toMatch(/typed text<\/w:t><\/w:r><w:sdt><w:sdtPr><w:id w:val="9"\/>/)
     }
+    // one inside another control is not moved out of it
+    const nested = await parseDocx(
+      await buildDocx({
+        bodyXml: `<w:p>${control(1, `${run('a')}<w:sdt><w:sdtPr><w:id w:val="2"/></w:sdtPr></w:sdt>`)}</w:p>`,
+      }),
+    )
+    const saved = await saveDocx(nested, [
+      { kind: 'generated', docxIndex: 0, block: { type: 'paragraph', runs: [{ text: 'b' }] } },
+    ])
+    const xml = await (await JSZip.loadAsync(saved)).file('word/document.xml')!.async('string')
+    expect(xml).not.toMatch(/<\/w:sdt><w:sdt><w:sdtPr><w:id w:val="2"\/>|b<\/w:t><\/w:r><w:sdt>/)
   })
 
   const control = (id: number, content: string) =>
