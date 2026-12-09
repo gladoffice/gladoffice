@@ -240,59 +240,135 @@ export const ParaBorderMergeExtension = Extension.create({
 
 // ---- SDT (structured document tag) rendering extension ----
 
-type SdtEntry = { offset: number; end: number; alias: string; group?: string }
-type SdtState = { focused: boolean; cells: SdtEntry[]; marks: DecorationSet }
+type SdtState = { focused: boolean; marks: DecorationSet }
+// a control over one or more blocks; the alias as written ('' for none: the label is looked
+// up when shown, so it follows the UI language)
+type SdtControl = { from: number; to: number; alias: string; members: [number, number][] }
+type CellControl = {
+  alias?: string
+  group?: number
+  item?: boolean
+  first?: boolean
+  last?: boolean
+}
 
 const sdtPluginKey = new PluginKey<SdtState>('sdt')
 
 const sdtAlias = (parsed: { alias?: string; tag?: string } | null) =>
-  parsed?.alias || parsed?.tag || t('editorContentControl')
+  parsed?.alias || parsed?.tag || ''
+
+// group keys stay apart across rebuilds of single tables
+let cellKeys = 0
 
 /**
- * Block controls in table cells (TableParagraph control). A paragraph Enter made from a
- * controlled one is outside the control, as the save writes it (docs-source-roundtrip.md):
- * the part marked cellBefore and any part after the first, except in a repeating-section item.
+ * Block controls in the cells of one table (TableParagraph control). A paragraph Enter made
+ * from a controlled one is where the save writes it (docs-source-roundtrip.md): outside the
+ * control when made at the start of its first paragraph or after its last, except in a
+ * repeating-section item.
  */
-function cellSdtEntries(doc: ProseMirrorNode): SdtEntry[] {
-  const out: SdtEntry[] = []
-  doc.forEach((table, tablePos) => {
-    if (table.type.name !== 'docTable') return
-    table.descendants((cell, cellAt) => {
-      if (cell.type.name !== 'docTableCell' && cell.type.name !== 'docTableHeader') return true
-      const cellPos = tablePos + 1 + cellAt
-      const opened = new Set<number>()
-      cell.forEach((para, offset) => {
-        const raw = para.attrs?.cellSdt as string | null
-        if (!raw) return
-        let control: { alias?: string; group?: number; item?: boolean } | null
-        try {
-          control = JSON.parse(raw)
-        } catch {
-          return
-        }
-        const source = para.attrs.cellSource as number | null
-        const first = !para.attrs.cellBefore && source !== null && !opened.has(source)
-        if (first) opened.add(source)
-        if (!first && !control?.item) return
-        const at = cellPos + 1 + offset
-        out.push({
-          offset: at,
-          end: at + para.nodeSize,
-          alias: sdtAlias(control),
-          group: `${cellPos}:${control?.group ?? 0}`,
-        })
-      })
-      return false
+function tableCellMarks(table: ProseMirrorNode, tablePos: number, out: Decoration[]) {
+  table.descendants((cell, cellAt) => {
+    if (cell.type.name !== 'docTableCell' && cell.type.name !== 'docTableHeader') return true
+    const cellPos = tablePos + 1 + cellAt
+    const key = ++cellKeys
+    const opened = new Set<number>()
+    cell.forEach((para, offset) => {
+      const raw = para.attrs?.cellSdt as string | null
+      if (!raw) return
+      let control: CellControl | null
+      try {
+        control = JSON.parse(raw)
+      } catch {
+        return
+      }
+      const source = para.attrs.cellSource as number | null
+      const before = !!para.attrs.cellBefore
+      const keeper = !before && source !== null && !opened.has(source)
+      if (keeper) opened.add(source)
+      const outside =
+        source === null || (!control?.item && (before ? control?.first : control?.last))
+      if (!keeper && outside) return
+      const at = cellPos + 1 + offset
+      out.push(
+        Decoration.node(
+          at,
+          at + para.nodeSize,
+          { 'data-sdt': 'true' },
+          { alias: sdtAlias(control), group: `cell ${key}:${control?.group ?? 0}` },
+        ),
+      )
     })
+    return false
   })
-  return out
 }
 
-const cellSdtMarks = (doc: ProseMirrorNode, cells: SdtEntry[]) =>
-  DecorationSet.create(
-    doc,
-    cells.map((e) => Decoration.node(e.offset, e.end, { 'data-sdt': 'true' })),
-  )
+function cellMarks(doc: ProseMirrorNode): DecorationSet {
+  const decos: Decoration[] = []
+  doc.forEach((node, pos) => {
+    if (node.type.name === 'docTable') tableCellMarks(node, pos, decos)
+  })
+  return DecorationSet.create(doc, decos)
+}
+
+// only the tables an edit touched are read again; the other marks map through it
+function mappedCellMarks(tr: Transaction, old: DecorationSet): DecorationSet {
+  const touched = touchedTopLevelBlocks(tr)
+  if (!touched) return cellMarks(tr.doc)
+  let set = old.map(tr.mapping, tr.doc)
+  const decos: Decoration[] = []
+  for (const offset of touched) {
+    const node = tr.doc.nodeAt(offset)
+    if (!node) continue
+    const end = offset + node.nodeSize
+    const stale = set.find(offset, end).filter((d) => d.from >= offset && d.to <= end)
+    if (stale.length) set = set.remove(stale)
+    if (node.type.name === 'docTable') tableCellMarks(node, offset, decos)
+  }
+  return decos.length ? set.add(tr.doc, decos) : set
+}
+
+// every control of a document, body and cell ones, built once per document
+const controlIndex = new WeakMap<ProseMirrorNode, SdtControl[]>()
+
+function controlsOf(doc: ProseMirrorNode, marks: DecorationSet): SdtControl[] {
+  const known = controlIndex.get(doc)
+  if (known) return known
+  const list: SdtControl[] = []
+  const groups = new Map<string, SdtControl>()
+  const add = (from: number, to: number, alias: string, group?: string) => {
+    const control = group === undefined ? undefined : groups.get(group)
+    if (control) {
+      control.to = to
+      control.members.push([from, to])
+      return
+    }
+    const added = { from, to, alias, members: [[from, to]] as [number, number][] }
+    list.push(added)
+    if (group !== undefined) groups.set(group, added)
+  }
+  // A multi-paragraph control (blocks sharing sdtShell.group, or cell paragraphs of one
+  // control) is one control: the caret anywhere inside lights up every member.
+  doc.forEach((node, offset) => {
+    const raw = node.attrs?.sdtShell as string | null
+    if (!raw) return
+    let alias = ''
+    let group: string | undefined
+    try {
+      const parsed = JSON.parse(raw)
+      alias = sdtAlias(parsed)
+      if (typeof parsed?.group === 'number') group = `body ${parsed.group}`
+    } catch {
+      /* ignore */
+    }
+    add(offset, offset + node.nodeSize, alias, group)
+  })
+  for (const d of marks.find().sort((a, b) => a.from - b.from)) {
+    const spec = d.spec as { alias: string; group: string }
+    add(d.from, d.to, spec.alias, spec.group)
+  }
+  controlIndex.set(doc, list)
+  return list
+}
 
 export const SdtExtension = Extension.create({
   name: 'sdt',
@@ -302,17 +378,13 @@ export const SdtExtension = Extension.create({
         key: sdtPluginKey,
         // focused = "editor focused"; decorations() can't reach the view, and focus changes
         // don't dispatch transactions on their own. Cell controls have no node attribute of
-        // their own to render, so their hook is a decoration, recomputed on doc changes.
+        // their own to render, so their hook is a decoration.
         state: {
-          init: (_config, state) => {
-            const cells = cellSdtEntries(state.doc)
-            return { focused: false, cells, marks: cellSdtMarks(state.doc, cells) }
-          },
+          init: (_config, state) => ({ focused: false, marks: cellMarks(state.doc) }),
           apply: (tr, prev) => {
             const focused = (tr.getMeta(sdtPluginKey) as boolean | undefined) ?? prev.focused
             if (!tr.docChanged) return focused === prev.focused ? prev : { ...prev, focused }
-            const cells = cellSdtEntries(tr.doc)
-            return { focused, cells, marks: cellSdtMarks(tr.doc, cells) }
+            return { focused, marks: mappedCellMarks(tr, prev.marks) }
           },
         },
         // after a ribbon click the editor's own blur already fired (with a
@@ -351,40 +423,17 @@ export const SdtExtension = Extension.create({
             const sdt = sdtPluginKey.getState(state)!
             if (!sdt.focused) return sdt.marks
             const { from, to } = state.selection
-            // A multi-paragraph control (blocks sharing sdtShell.group, or cell paragraphs of
-            // one control) is one control: the caret anywhere inside lights up every member.
-            const entries: SdtEntry[] = []
-            state.doc.forEach((node, offset) => {
-              const raw = node.attrs?.sdtShell as string | null
-              if (!raw) return
-              let alias = ''
-              let group: string | undefined
-              try {
-                const parsed = JSON.parse(raw)
-                alias = sdtAlias(parsed)
-                if (typeof parsed?.group === 'number') group = String(parsed.group)
-              } catch {
-                /* ignore */
-              }
-              entries.push({ offset, end: offset + node.nodeSize, alias, group })
-            })
-            entries.push(...sdt.cells)
-            const rangeOf = (e: SdtEntry): [number, number] => {
-              if (e.group === undefined) return [e.offset, e.end]
-              const members = entries.filter((m) => m.group === e.group)
-              return [members[0].offset, members[members.length - 1].end]
-            }
-            const hit = entries.find((e) => {
-              const [start, end] = rangeOf(e)
-              return from >= start && to <= end
-            })
+            // the innermost control around the selection: a cell control inside a body one
+            let hit: SdtControl | undefined
+            for (const c of controlsOf(state.doc, sdt.marks))
+              if (from >= c.from && to <= c.to && (!hit || c.to - c.from < hit.to - hit.from))
+                hit = c
             if (!hit) return sdt.marks
-            const members =
-              hit.group === undefined ? [hit] : entries.filter((m) => m.group === hit.group)
-            const decos = members.map((m, i) =>
-              Decoration.node(m.offset, m.end, {
+            const alias = hit.alias || t('editorContentControl')
+            const decos = hit.members.map(([start, end], i) =>
+              Decoration.node(start, end, {
                 // one control-wide box: the alias tab renders once, on the first member
-                ...(i === 0 ? { 'data-sdt-alias': m.alias } : {}),
+                ...(i === 0 ? { 'data-sdt-alias': alias } : {}),
                 class: i === 0 ? 'has-sdt' : 'has-sdt has-sdt-follow',
               }),
             )

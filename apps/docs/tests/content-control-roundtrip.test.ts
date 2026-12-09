@@ -1,17 +1,32 @@
 // SPDX-License-Identifier: Apache-2.0
 // Content controls survive edits in their paragraph or table cell (docs/spec/docs-source-roundtrip.md,
 // inline content control).
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { after, editAndSave, run, saved } from './helpers/checked-save'
 
 const control = (id: number, content: string, pr = '') =>
   `<w:sdt><w:sdtPr><w:id w:val="${id}"/>${pr}</w:sdtPr><w:sdtContent>${content}</w:sdtContent></w:sdt>`
 const item = '<w15:repeatingSectionItem/>'
 const p = (text: string) => `<w:p>${run(text)}</w:p>`
-const table = (cells: string[]) =>
+const grid = (cells: string[]) =>
   `<w:tbl><w:tblPr/><w:tblGrid>${cells.map(() => '<w:gridCol w:w="3000"/>').join('')}</w:tblGrid>` +
   `<w:tr>${cells.map((c) => `<w:tc><w:tcPr><w:tcW w:w="3000" w:type="dxa"/></w:tcPr>${c}</w:tc>`).join('')}</w:tr>` +
-  `</w:tbl>${p('After')}`
+  `</w:tbl>`
+const table = (cells: string[]) => grid(cells) + p('After')
+type TestEditor = Parameters<Parameters<typeof editAndSave>[1]>[0]
+const marked = (editor: TestEditor) =>
+  Array.from(editor.view.dom.querySelectorAll('td p[data-sdt]')).map((el) => el.textContent)
+/** the controls lit with the caret just after `at`: their paragraphs' text and the name shown */
+function litAt(editor: TestEditor, at: string) {
+  // jsdom does not focus on commands.focus(); the chrome follows the focus event
+  editor.view.dom.dispatchEvent(new FocusEvent('focus'))
+  editor.commands.setTextSelection(after(editor, at))
+  const lit = Array.from(editor.view.dom.querySelectorAll('.has-sdt'))
+  return {
+    texts: lit.map((el) => el.textContent),
+    name: lit[0]?.getAttribute('data-sdt-alias'),
+  }
+}
 /** the text of each paragraph inside the control `id` */
 const inside = (xml: string, id: number) => {
   const at = xml.indexOf(`<w:id w:val="${id}"/>`)
@@ -119,8 +134,6 @@ describe('content controls through edits', () => {
   })
 
   it('a block content control in a table cell marks its paragraphs, not the ones Enter put outside it', async () => {
-    const marked = (editor: Parameters<Parameters<typeof editAndSave>[1]>[0]) =>
-      Array.from(editor.view.dom.querySelectorAll('td p[data-sdt]')).map((el) => el.textContent)
     const { xml } = saved(
       await editAndSave(
         table([
@@ -151,6 +164,63 @@ describe('content controls through edits', () => {
     expect(inside(xml, 1)).toEqual(['one', 'two'])
     expect(inside(xml, 2)).toEqual(['start'])
     expect(inside(xml, 4)).toEqual(['', 'entry'])
+  })
+
+  // HC008-Test-03: the three-paragraph Notes control
+  it('a paragraph split inside a cell control, not at its end or start, stays in the control and keeps its mark', async () => {
+    const { xml } = saved(
+      await editAndSave(
+        table([control(1, p('one') + p('two') + p('three'), '<w:alias w:val="Notes"/>')]),
+        (editor) => {
+          editor.commands.setTextSelection(after(editor, 'one', 2))
+          editor.commands.splitBlock()
+          editor.commands.setTextSelection(after(editor, 'two', 0))
+          editor.commands.splitBlock()
+          expect(marked(editor)).toEqual(['on', 'e', '', 'two', 'three'])
+          expect(litAt(editor, 'thr').texts).toEqual(['on', 'e', '', 'two', 'three'])
+        },
+      ),
+    )
+    expect(inside(xml, 1)).toEqual(['on', 'e', '', 'two', 'three'])
+  })
+
+  // fdo78333-1-minimized: the cover page control around the title table
+  it('the caret in a cell control inside a body control lights up the cell control', async () => {
+    await editAndSave(
+      control(
+        9,
+        p('cover') + grid([control(1, p('inner'), '<w:alias w:val="R&amp;D"/>') + p('plain')]),
+        '<w:alias w:val="Cover"/>',
+      ) + p('After'),
+      (editor) => {
+        expect(litAt(editor, 'inn')).toEqual({ texts: ['inner'], name: 'R&D' })
+        expect(litAt(editor, 'cov').name).toBe('Cover')
+      },
+    )
+  })
+
+  // tdf158349_SDTstreamStateStack: a block control in an editable nested cell
+  it('a control in a nested table cell marks its paragraph', async () => {
+    await editAndSave(table([grid([control(1, p('deep')) + p('free')]) + p('outer')]), (editor) => {
+      const nested = editor.view.dom.querySelectorAll('.doc-nested-table [data-sdt]')
+      expect(Array.from(nested).map((el) => el.textContent)).toEqual(['deep'])
+    })
+  })
+
+  it('typing outside the tables does not work out the cell control marks again', async () => {
+    await editAndSave(
+      table(Array.from({ length: 3 }, (_, i) => control(i + 1, p(`cell${i}`)))),
+      (editor) => {
+        const parse = vi.spyOn(JSON, 'parse')
+        try {
+          editor.commands.insertContentAt(after(editor, 'After'), 'wards')
+          expect(parse.mock.calls.filter(([raw]) => String(raw).includes('"group"'))).toEqual([])
+        } finally {
+          parse.mockRestore()
+        }
+        expect(marked(editor)).toEqual(['cell0', 'cell1', 'cell2'])
+      },
+    )
   })
 
   it('text typed on the line Enter made before a controlled cell paragraph stays before the control', async () => {
