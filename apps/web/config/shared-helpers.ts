@@ -506,3 +506,11 @@ export const soundTags =
  * own); one request on export, never in a first open.
  */
 export const mp4Helpers = /\/packages\/audio-core\/src\/encoders\/(?:aac-choice|mp4-times)\.ts$/
+
+/**
+ * Save As Ogg Opus's mix-down and encoder (`encoders/encode.ts`, `opus.ts`, `resample-stereo.ts`;
+ * docs/spec/audio.md, Budgets) as ONE chunk, `ogg-opus`, on use. Left to Rollup they sat in the
+ * 555 KB MP3 encoder's chunk, whose other modules import three.js, the artboard's mount and the
+ * image editor: one Save As Ogg loaded about 2.7 MB, and Audio's offline copy with them.
+ */
+export const oggOpus = /\/packages\/audio-core\/src\/encoders\/(?:encode|opus|resample-stereo)\.ts$/

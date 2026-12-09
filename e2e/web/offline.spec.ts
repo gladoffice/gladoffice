@@ -276,7 +276,7 @@ test("Audio opened once online shows a WAV's labels and saves it as FLAC, MP3 an
     /\/rusty_mp3-[^/]+\.wasm$/,
     /\/project-media-[^/]+\.js$/,
     /\/ask-bitrate-[^/]+\.js$/,
-    /\/opus-(?!config-)[^/]+\.js$/,
+    /\/ogg-opus-[^/]+\.js$/,
     /\/opus-config-[^/]+\.js$/,
   ])
     expect(

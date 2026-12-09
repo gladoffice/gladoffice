@@ -1094,7 +1094,10 @@ parts load on first use and are kept in Audio's offline copy and its on-use part
 its opening: Save to a picked file's write guard (the platform's `write-guard`) and the label
 strip (`LabelStrip.svelte`) of a project or a WAV with labels, the bitrate dialog of Save
 As MP3 or Ogg Opus (`ask-bitrate`), Save As Ogg Opus's check, mix-down and encoder
-(`encoders/opus-config`, `encoders/encode`, `encoders/opus`), Export label ranges
+(`encoders/opus-config`; `encoders/encode`, `encoders/opus` and `resample-stereo` as one
+chunk, `ogg-opus`, apart from the MP3 encoder's chunk and the video export it shares:
+`apps/web/tests/shared-helpers.test.ts`, `Save As Ogg Opus's mix-down and encoder are one
+chunk, apart from the MP3 encoder and the video export`), Export label ranges
 (`label-export`), the command search (`command-search`) and the sound effects picker
 (`SoundPicker.svelte` with `@gladoffice/music-core/sfx`) (`onUseAfterOpen`), and the
 encode Worker's own lazy parts (`workerPartsOnUse`; shell.md, Idle preload of the main
