@@ -131,6 +131,8 @@ export interface WorkbookFileState {
   tableNames: string[]
   tables: FileTable[]
   sheets: Map<string, SheetFileState>
+  /** workbookPr/@date1904: serial dates count from 1904-01-01 */
+  date1904?: boolean
 }
 
 export interface SheetTabOps {

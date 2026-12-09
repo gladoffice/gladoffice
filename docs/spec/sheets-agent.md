@@ -498,21 +498,26 @@ older kinds stay valid.
   refused (`listRef` holds such choices). The rule always carries its error style, Stop
   too: Univer refuses a wrong entry only when it is set; its grid shows no Warning or
   Information alert, which the file keeps for Excel. A date is written as its serial
-  number in the 1900 date system. The bound, `value2` and calendar-date checks (the
+  number in the workbook's date system: the op's model (`dvRuleModel(rule, date1904)`) gives
+  the grid and the save that serial in a 1904-dated workbook (1,462 less), so Excel and the
+  grid check the date asked. The Data Validation panel keeps Univer's 1900 reading of a
+  typed date (TODO). The bound, `value2` and calendar-date checks (the
   shorthands' too) are in the op's schema, so `sheet apply`, which does not expand this
   op, refuses them as the dock does. A file's rule is installed with the OOXML defaults
   Excel leaves out (`toUniverDvRule`): no operator is `between` and no error style is Stop,
   so a reopened rule refuses what Excel refuses; a rule with `showErrorMessage="0"` lets
-  any entry in, as in Excel, so it is never Stop. Left (TODO): a 1904-dated workbook's
-  dates, `showDropdown: false` in the grid, and the options in `read_sheet_features`.
+  any entry in, as in Excel, so it is never Stop. Left (TODO): the panel's dates in a
+  1904-dated workbook, `showDropdown: false` in the grid, and the options in
+  `read_sheet_features`.
 
 Acceptance (test names):
 
 - `packages/sheets-core/tests/data-validation.test.ts › maps every kind of the Data
 Validation dialog to the Univer rule the save writes`, `carries ignore blank, the input
-message and the error alert`.
+message and the error alert`, `gives a 1904-dated workbook's dates in its own system`.
 - `packages/cli/tests/xlsx-gateway-ops.test.ts › writes the Data Validation dialog:
-operators, text length, input message and error alert`.
+operators, text length, input message and error alert`, `writes a data-validation date in a
+1904-dated workbook's own system`.
 - `apps/sheets/tests/editor-ops-data.test.ts › set_data_validation installs textLength and
 null removes it from grid and save with undo`.
 - `apps/sheets/tests/univer-data-validation.test.ts › a reopened %s rule takes the defaults
@@ -570,6 +575,9 @@ the older forms stay valid.
   (`<u val="double"/>`, the ribbon's double underline); `underline` stays a boolean, so the
   API change is additive, and `underlineStyle` with `underline: false` or `null` is refused.
   `underline: true` is single, also over a double underline set earlier in the batch.
+- **read_formats** reads back what these set, so a copied format keeps them: a double
+  underline as `underlineStyle: "double"` beside `underline: true`, `justify` and
+  `distributed` alignment (with `justifyLastLine`) and a `distributed` vertical alignment.
 - **clearConditionalFormats** takes an optional `range`: it removes only the rules that touch
   the range, each with all its ranges (the editor deletes them from the grid; the CLI drops
   their `<conditionalFormatting>` sections and refuses a section with an x14 extension, as a
@@ -587,7 +595,8 @@ Acceptance (test names):
 chosen line style and leaves the inside alone`, `formatRange sets justify, distributed and a
 double underline and keeps formulas`, `formatRange refuses cell protection over 10,000 cells
 before anything changes`, `formatRange records cell protection for the save and its undo
-takes it back`.
+takes it back`; `apps/sheets/tests/agent-readers-live.test.ts › read_formats reads back a
+double underline and distributed alignment`.
 - `apps/sheets/tests/editor-ops-data.test.ts › clear_conditional_formats with a range removes
 only the rules touching it`.
 - `packages/cli/tests/xlsx-format-cells.test.ts › sheet apply draws an outline in the chosen

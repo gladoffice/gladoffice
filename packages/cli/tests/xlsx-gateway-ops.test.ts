@@ -312,6 +312,35 @@ describe('gladoffice sheet apply --ops: gateway-written features', () => {
     expect(open.stdout + open.stderr).toContain('value2')
   })
 
+  it("writes a data-validation date in a 1904-dated workbook's own system", async () => {
+    const out = await book(tempDir())
+    const zip = await JSZip.loadAsync(readFileSync(out))
+    const workbook = await zip.file('xl/workbook.xml')!.async('string')
+    zip.file(
+      'xl/workbook.xml',
+      /<workbookPr\b/.test(workbook)
+        ? workbook.replace(/<workbookPr\b/, '<workbookPr date1904="1"')
+        : workbook.replace(/(<workbook\b[^>]*>)/, '$1<workbookPr date1904="1"/>'),
+    )
+    writeFileSync(out, await zip.generateAsync({ type: 'nodebuffer' }))
+    const r = await apply(out, [
+      {
+        op: 'setDataValidation',
+        range: 'C2:C4',
+        validation: {
+          kind: 'date',
+          operator: 'between',
+          value: '2026-01-01',
+          value2: '2026-12-31',
+        },
+      },
+    ])
+    expect(r.code, r.stdout).toBe(0)
+    expect((await parts(out)).get('xl/worksheets/sheet1.xml')).toMatch(
+      /sqref="C2:C4"><formula1>44561<\/formula1><formula2>44925<\/formula2>/,
+    )
+  })
+
   it('writes conditional formats and data validation, adding to the rules a sheet already has', async () => {
     const dir = tempDir()
     const out = await book(dir)

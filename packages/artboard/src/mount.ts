@@ -837,29 +837,22 @@ export async function mountEditor(
           : ''
       // a long deck reports each page, which keeps the workspace control's request alive
       const onProgress = (done: number, total: number) => options?.onProgress?.({ done, total })
-      const clear = settings?.transparent === true
       const paged = { onProgress, pageIndexes: pages }
       if (format === 'pdf') blob = await (await import('./export/pdf')).exportPdf(doc, paged)
-      else if (format === 'png')
-        // the current page, or the first of the pages asked
-        blob = await (
+      else if (format === 'png' || format === 'zip' || format === 'jpeg')
+        // a PNG of the current page or the first of the pages asked; a ZIP of every page
+        ({ blob, file } = await (
           await dialog()
-        ).pagePicture(doc, pages?.[0] ?? editor.pageIndex, { format: 'png', clear })
-      else if (format === 'zip' || format === 'jpeg') {
-        // every page in one zip: a PNG's at the page's own default, a JPEG's as asked
-        const images = exportSettingsFor('images', settings)
-        ;({ blob, file } = await (
-          await dialog()
-        ).pagesZip(
+        ).exportedPictures(
           doc,
           name,
-          format === 'zip'
-            ? { format: 'png', clear }
-            : { format: 'jpeg', scale: images.scale!, quality: images.quality! / 100 },
-          { after: onProgress },
+          format,
+          settings,
+          pages?.[0] ?? editor.pageIndex,
           pages,
+          onProgress,
         ))
-      } else if (format === 'svg')
+      else if (format === 'svg')
         ({ blob, file } = await (
           await dialog()
         ).svgExport(doc, name, pages ?? doc.pages.map((_, i) => i), { onMissingFonts, zip: true }))
