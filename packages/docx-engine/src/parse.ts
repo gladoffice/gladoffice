@@ -73,6 +73,7 @@ import type {
   TableStyleDisplay,
   TableBorders,
   TableCell,
+  TableParagraph,
   TableModel,
   TextboxDisplay,
   TextboxParaDisplay,
@@ -5613,6 +5614,33 @@ function paraMarkInserted(pPr: XNode | undefined): boolean {
   return !!pRPr && !!(findChild(pRPr, 'w:ins') ?? findChild(pRPr, 'w:moveTo'))
 }
 
+/** the innermost block content control around each paragraph of a cell (nested tables keep theirs) */
+function cellParaControls(tc: XNode): Map<XNode, NonNullable<TableParagraph['control']>> {
+  const out = new Map<XNode, NonNullable<TableParagraph['control']>>()
+  let groups = 0
+  const visit = (node: XNode, control?: NonNullable<TableParagraph['control']>): void => {
+    for (const child of childrenOf(node)) {
+      const name = nameOf(child)
+      if (name === 'w:p') {
+        if (control) out.set(child, control)
+      } else if (name === 'w:sdt') {
+        const content = findChild(child, 'w:sdtContent')
+        if (!content) continue
+        const sdtPr = findChild(child, 'w:sdtPr')
+        const prXml = sdtPr ? serializeXNode(sdtPr) : ''
+        const { alias, tag } = sdtMeta(prXml)
+        visit(content, {
+          alias: alias || tag,
+          group: groups++,
+          ...(prXml.includes('<w15:repeatingSectionItem') ? { item: true as const } : {}),
+        })
+      }
+    }
+  }
+  visit(tc)
+  return out
+}
+
 function extractCell(tc: XNode, ctx: BuildContext, depth: number, docOffset?: number): TableCell {
   const cell: TableCell = { paras: [] }
   const richParas: NonNullable<TableCell['richParas']> = []
@@ -5662,6 +5690,7 @@ function extractCell(tc: XNode, ctx: BuildContext, depth: number, docOffset?: nu
   let sawNonBold = false
   const runColors = new Set<string>()
   const textParaJcs = new Set<string>()
+  const controls = cellParaControls(tc)
   for (const block of childrenThroughSdt(tc, ['w:p', 'w:tbl'])) {
     if (nameOf(block) === 'w:tbl') {
       const model =
@@ -5773,6 +5802,7 @@ function extractCell(tc: XNode, ctx: BuildContext, depth: number, docOffset?: nu
       ...(markSz ? { markSizeHalfPoints: markSz } : {}),
       ...(list ? { list } : {}),
       ...(paraMarkInserted(pPr) ? { paraMarkIns: true as const } : {}),
+      ...(controls.has(block) ? { control: controls.get(block)! } : {}),
       runs,
     })
     if (paraText !== '') textParaJcs.add(attrsOf(findChild(pPr ?? {}, 'w:jc') ?? {})['w:val'] ?? '')

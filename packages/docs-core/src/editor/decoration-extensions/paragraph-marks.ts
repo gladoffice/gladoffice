@@ -240,26 +240,87 @@ export const ParaBorderMergeExtension = Extension.create({
 
 // ---- SDT (structured document tag) rendering extension ----
 
-const sdtPluginKey = new PluginKey<boolean>('sdt')
+type SdtEntry = { offset: number; end: number; alias: string; group?: string }
+type SdtState = { focused: boolean; cells: SdtEntry[]; marks: DecorationSet }
+
+const sdtPluginKey = new PluginKey<SdtState>('sdt')
+
+const sdtAlias = (parsed: { alias?: string; tag?: string } | null) =>
+  parsed?.alias || parsed?.tag || t('editorContentControl')
+
+/**
+ * Block controls in table cells (TableParagraph control). A paragraph Enter made from a
+ * controlled one is outside the control, as the save writes it (docs-source-roundtrip.md):
+ * the part marked cellBefore and any part after the first, except in a repeating-section item.
+ */
+function cellSdtEntries(doc: ProseMirrorNode): SdtEntry[] {
+  const out: SdtEntry[] = []
+  doc.forEach((table, tablePos) => {
+    if (table.type.name !== 'docTable') return
+    table.descendants((cell, cellAt) => {
+      if (cell.type.name !== 'docTableCell' && cell.type.name !== 'docTableHeader') return true
+      const cellPos = tablePos + 1 + cellAt
+      const opened = new Set<number>()
+      cell.forEach((para, offset) => {
+        const raw = para.attrs?.cellSdt as string | null
+        if (!raw) return
+        let control: { alias?: string; group?: number; item?: boolean } | null
+        try {
+          control = JSON.parse(raw)
+        } catch {
+          return
+        }
+        const source = para.attrs.cellSource as number | null
+        const first = !para.attrs.cellBefore && source !== null && !opened.has(source)
+        if (first) opened.add(source)
+        if (!first && !control?.item) return
+        const at = cellPos + 1 + offset
+        out.push({
+          offset: at,
+          end: at + para.nodeSize,
+          alias: sdtAlias(control),
+          group: `${cellPos}:${control?.group ?? 0}`,
+        })
+      })
+      return false
+    })
+  })
+  return out
+}
+
+const cellSdtMarks = (doc: ProseMirrorNode, cells: SdtEntry[]) =>
+  DecorationSet.create(
+    doc,
+    cells.map((e) => Decoration.node(e.offset, e.end, { 'data-sdt': 'true' })),
+  )
 
 export const SdtExtension = Extension.create({
   name: 'sdt',
   addProseMirrorPlugins() {
     return [
-      new Plugin({
+      new Plugin<SdtState>({
         key: sdtPluginKey,
-        // plugin state = "editor focused"; decorations() can't reach the view,
-        // and focus changes don't dispatch transactions on their own
+        // focused = "editor focused"; decorations() can't reach the view, and focus changes
+        // don't dispatch transactions on their own. Cell controls have no node attribute of
+        // their own to render, so their hook is a decoration, recomputed on doc changes.
         state: {
-          init: () => false,
-          apply: (tr, focused) => (tr.getMeta(sdtPluginKey) as boolean | undefined) ?? focused,
+          init: (_config, state) => {
+            const cells = cellSdtEntries(state.doc)
+            return { focused: false, cells, marks: cellSdtMarks(state.doc, cells) }
+          },
+          apply: (tr, prev) => {
+            const focused = (tr.getMeta(sdtPluginKey) as boolean | undefined) ?? prev.focused
+            if (!tr.docChanged) return focused === prev.focused ? prev : { ...prev, focused }
+            const cells = cellSdtEntries(tr.doc)
+            return { focused, cells, marks: cellSdtMarks(tr.doc, cells) }
+          },
         },
         // after a ribbon click the editor's own blur already fired (with a
         // relatedTarget), so a later alt-tab only blurs the ribbon control;
         // the window blur is the reliable "chrome must disappear" signal
         view: (editorView) => {
           const onWindowBlur = () => {
-            if (sdtPluginKey.getState(editorView.state)) {
+            if (sdtPluginKey.getState(editorView.state)?.focused) {
               editorView.dispatch(editorView.state.tr.setMeta(sdtPluginKey, false))
             }
           }
@@ -287,27 +348,28 @@ export const SdtExtension = Extension.create({
             // (export, screenshot, unfocused window) renders the content alone.
             // "Inside" means fully contained — a doc-wide selection (initial
             // AllSelection, ctrl-A) must not light up every control.
-            if (!sdtPluginKey.getState(state)) return DecorationSet.empty
+            const sdt = sdtPluginKey.getState(state)!
+            if (!sdt.focused) return sdt.marks
             const { from, to } = state.selection
-            // A multi-paragraph control (blocks sharing sdtShell.group) is one
-            // control: the caret anywhere inside lights up every member block.
-            type Entry = { offset: number; end: number; alias: string; group?: number }
-            const entries: Entry[] = []
+            // A multi-paragraph control (blocks sharing sdtShell.group, or cell paragraphs of
+            // one control) is one control: the caret anywhere inside lights up every member.
+            const entries: SdtEntry[] = []
             state.doc.forEach((node, offset) => {
               const raw = node.attrs?.sdtShell as string | null
               if (!raw) return
               let alias = ''
-              let group: number | undefined
+              let group: string | undefined
               try {
                 const parsed = JSON.parse(raw)
-                alias = parsed?.alias || parsed?.tag || t('editorContentControl')
-                if (typeof parsed?.group === 'number') group = parsed.group
+                alias = sdtAlias(parsed)
+                if (typeof parsed?.group === 'number') group = String(parsed.group)
               } catch {
                 /* ignore */
               }
               entries.push({ offset, end: offset + node.nodeSize, alias, group })
             })
-            const rangeOf = (e: Entry): [number, number] => {
+            entries.push(...sdt.cells)
+            const rangeOf = (e: SdtEntry): [number, number] => {
               if (e.group === undefined) return [e.offset, e.end]
               const members = entries.filter((m) => m.group === e.group)
               return [members[0].offset, members[members.length - 1].end]
@@ -316,7 +378,7 @@ export const SdtExtension = Extension.create({
               const [start, end] = rangeOf(e)
               return from >= start && to <= end
             })
-            if (!hit) return DecorationSet.empty
+            if (!hit) return sdt.marks
             const members =
               hit.group === undefined ? [hit] : entries.filter((m) => m.group === hit.group)
             const decos = members.map((m, i) =>
@@ -326,7 +388,7 @@ export const SdtExtension = Extension.create({
                 class: i === 0 ? 'has-sdt' : 'has-sdt has-sdt-follow',
               }),
             )
-            return DecorationSet.create(state.doc, decos)
+            return sdt.marks.add(state.doc, decos)
           },
         },
       }),

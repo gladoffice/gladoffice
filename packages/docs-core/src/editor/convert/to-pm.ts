@@ -453,6 +453,8 @@ function cellContentNodes(cell: TableCell): PmNode[] {
     const styleId = ('styleId' in paragraph ? paragraph.styleId : undefined) ?? null
     const markHidden = !!cell.hideMark && pi === all.length - 1
     const paraMarkIns = ('paraMarkIns' in paragraph && paragraph.paraMarkIns) || null
+    const cellSdt =
+      'control' in paragraph && paragraph.control ? JSON.stringify(paragraph.control) : null
     return list
       ? {
           type: 'docListItem',
@@ -460,6 +462,7 @@ function cellContentNodes(cell: TableCell): PmNode[] {
             ...formatAttrs(paragraph, paragraph.runs),
             markHidden,
             cellSource: pi,
+            cellSdt,
             paraMarkIns,
             styleId,
             kind: list.kind,
@@ -470,7 +473,13 @@ function cellContentNodes(cell: TableCell): PmNode[] {
         }
       : {
           type: 'docParagraph',
-          attrs: { ...formatAttrs(paragraph, paragraph.runs), markHidden, styleId, cellSource: pi },
+          attrs: {
+            ...formatAttrs(paragraph, paragraph.runs),
+            markHidden,
+            styleId,
+            cellSource: pi,
+            cellSdt,
+          },
           content: runsToInline(paragraph.runs),
         }
   })
