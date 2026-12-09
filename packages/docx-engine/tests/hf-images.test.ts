@@ -110,6 +110,16 @@ describe('header/footer images (display-only Logo)', () => {
     expect(doc.headerParas![0]!.align).toBe('right')
   })
 
+  it('a framed picture paragraph (w:framePr) stays a part picture, placed by its frame', async () => {
+    const headerXml = HEADER_XML.replace(
+      '<w:p><w:r><w:drawing>',
+      '<w:p><w:pPr><w:framePr w:wrap="around" w:vAnchor="page" w:hAnchor="page" w:x="1146" w:y="721"/></w:pPr><w:r><w:drawing>',
+    )
+    const doc = await parseDocx(await buildHeaderLogoDocx(headerXml))
+    expect(doc.headerImages).toHaveLength(1)
+    expect(doc.headerParas!.some((p) => p.runs.some((r) => r.image))).toBe(false)
+  })
+
   it('anchored image reads behindDoc and page-relative posOffsets (picture watermark)', async () => {
     const headerXml = HEADER_XML.replace(
       '<wp:inline distT="0" distB="0" distL="0" distR="0">' +

@@ -300,9 +300,21 @@ export function makeGapHfEl(opts: {
     // a picture line (added here, or a picture-only paragraph of the file) draws its pictures
     // inline in it, as Word does; other pictures are the part's list (images)
     const pictureLine = hfPictureLine(para)
+    if (pictureLine && geom) {
+      // Word draws a picture wider than the column into the right margin, cut at the paper edge
+      const end =
+        (para.indentLeft ?? 0) / 15 + para.runs.reduce((w, r) => w + (r.image?.widthPx ?? 0), 0)
+      const column = geom.pageW - geom.marginLeft - geom.marginRight
+      tabOver = Math.max(
+        tabOver,
+        Math.min(Math.max(0, end - column), Math.max(0, geom.marginRight)),
+      )
+    }
     for (const run of para.runs) {
       if (run.image?.dataUrl && (run.image.newImage || pictureLine)) {
-        p.append(hfImgNode(run.image))
+        const im = hfImgNode(run.image)
+        im.classList.add('page-hf-line-img')
+        p.append(im)
         if (!run.text) continue
       }
       const span = document.createElement('span')

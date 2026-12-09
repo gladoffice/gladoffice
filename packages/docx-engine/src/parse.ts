@@ -6238,7 +6238,8 @@ const PICTURE_LINE_REST =
  */
 export function isHfPictureLine(pXml: string): boolean {
   const drawings = pXml.match(/<w:drawing[\s>][\s\S]*?<\/w:drawing>/g) ?? []
-  if (drawings.length === 0) return false
+  // a frame (w:framePr) is placed on the page, not in the line flow
+  if (drawings.length === 0 || /<w:framePr[\s/>]/.test(pXml)) return false
   for (const d of drawings) {
     if (!/<wp:inline[\s>]/.test(d) || !/<a:blip[\s>]/.test(d) || isHiddenDrawing(d)) return false
     if (/<(?:wps|wpg|wpc|c|dgm|mc):/.test(d)) return false
