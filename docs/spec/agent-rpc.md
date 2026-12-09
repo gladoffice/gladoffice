@@ -259,7 +259,14 @@ createWorkspaceControl(host, { caller: 'dock', tabId } | { caller: 'bridge' })
   `pictures`.
   Activating another tab would stop the dock's own run (the dock follows the active
   tab), so documents the dock opens or creates open in the background, like other AI
-  outputs, and the dock cannot close its own tab. A bridge caller's `tabId` defaults
+  outputs, and the dock cannot close its own tab. Nor can it Save As its own tab in a
+  format whose save reopens the tab (shell.md, Save as type: a tab with no file of its own
+  yet, or a package's other form, its ZIP file or its folder, outside a git folder): the
+  shell answers which saves reopen (`saveAsReopens`), and the dock gets `forbidden`, pointing
+  at `document_export`. Acceptance: `the dock refuses a Save As that would reopen its own
+tab, a package's other form included` (`apps/web/tests/control.test.ts`), `a package's
+other form reopens the tab outside a git folder, never in one`
+  (`apps/web/tests/workspace-git-folder.test.ts`). A bridge caller's `tabId` defaults
   to the active tab.
 - **Confirming.** A dock call that would be destructive runs only after
   `options.confirm(notice)` answered true (the dock's Allow once); false is `forbidden`

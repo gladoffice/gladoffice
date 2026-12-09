@@ -4058,7 +4058,13 @@ design's Choose a template opens the library over the whole window`
   Docs' length fields follow its measurement-unit preference. One helper parses, converts
   and formats (`@gladoffice/ui/units`), and one box draws the unit (`UnitBox.svelte`; the
   number field with a unit, `UnitField.svelte`; `SliderField` and `EditableMenuSelect` use the
-  box). Acceptance (`packages/ui/tests/units.test.ts`, `packages/ui/tests/unit-field.test.ts`):
+  box). The arrows step a field with a unit: ArrowUp and ArrowDown add or take one step and
+  apply it, as a number field's arrows do; an editable size box (`EditableMenuSelect`) does
+  so when given a `step` (Sheets' Format Cells size, 1 pt; owner rule, 2026-12-05), each step
+  a commit that its own check may refuse (a size past 409 pt stays as it was). Acceptance:
+  `an editable size box with a step steps its value with the arrows`
+  (`apps/sheets/tests/editable-menu-select.test.ts`).
+  Acceptance (`packages/ui/tests/units.test.ts`, `packages/ui/tests/unit-field.test.ts`):
   `a typed value with a unit converts to the field unit`, `localized unit words convert`,
   `a unit that cannot convert is refused`, `the unit sits inside the field, muted, and
 describes it`, `a letter unit keeps a space from the number; °, % and × sit against it`

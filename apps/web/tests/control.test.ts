@@ -180,6 +180,11 @@ function setup(tabs: ControlTabInfo[] = [info('a'), info('b')]) {
     surface: vi.fn(async (id: string) => surfaces.get(id)),
     conversing: vi.fn((id: string) => conversing.has(id)),
     playback: vi.fn(),
+    // a tab without a file of its own reopens on another format (shell.md, Save as type)
+    saveAsReopens: vi.fn(async (id: string, format: string) => {
+      const tab = tabs.find((entry) => entry.id === id)!
+      return !tab.named && format !== (tab.format ?? tab.saveFormats[0])
+    }),
   } satisfies WorkspaceControlHost
   return { host, tabs, surfaces, editors, conversing, edit }
 }
@@ -549,6 +554,30 @@ describe('workspace control', () => {
     })
     host.save.mockResolvedValueOnce({ saved: false } as never)
     expect(value(await dock.call('document_save', {}, allow))).toEqual({ saved: false })
+  })
+
+  it("the dock refuses a Save As that would reopen its own tab, a package's other form included", async () => {
+    const own = info('a', {
+      saveFormats: ['gladdoc_folder', 'gladdoc', 'docx'],
+      format: 'gladdoc_folder',
+    })
+    const { host } = setup([own, info('b')])
+    const dock = createWorkspaceControl(host, { caller: 'dock', tabId: 'a' })
+    // the ZIP form of a package folder outside a git folder reopens the tab on the ZIP
+    host.saveAsReopens.mockResolvedValueOnce(true)
+    expect(await dock.call('document_save_as', { format: 'gladdoc' })).toMatchObject({
+      ok: false,
+      code: 'forbidden',
+    })
+    expect(host.saveAsReopens).toHaveBeenLastCalledWith('a', 'gladdoc')
+    expect(host.save).not.toHaveBeenCalled()
+    // in a git folder it is a copy
+    await dock.call('document_save_as', { format: 'gladdoc' })
+    expect(host.save).toHaveBeenLastCalledWith('a', { saveAs: true, format: 'gladdoc' })
+    // another tab is not the conversation's own: never asked
+    host.saveAsReopens.mockClear()
+    await dock.call('document_save_as', { tabId: 'b', format: 'odt' })
+    expect(host.saveAsReopens).not.toHaveBeenCalled()
   })
 
   it('control hands the bytes to a bridge caller and leaves the tab unsaved', async () => {

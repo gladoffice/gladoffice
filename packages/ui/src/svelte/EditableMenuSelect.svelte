@@ -10,7 +10,7 @@
   import { dismissPopover } from '../popover-dismiss'
   import { CARET_SVG } from '../caret'
   import type { EditableMenuOption } from './menu'
-  import type { Unit } from '../units'
+  import { formatUnitValue, parseUnitValue, type Unit } from '../units'
   import UnitBox from './UnitBox.svelte'
 
   let {
@@ -26,6 +26,7 @@
     commit,
     command,
     unit,
+    step,
   }: {
     label: string
     tip?: string | undefined
@@ -44,6 +45,8 @@
     command?: string | undefined
     /** the unit drawn inside the text box (the font size's pt); see UnitBox */
     unit?: Unit | undefined
+    /** ArrowUp and ArrowDown commit the value one step up or down (shell.md, Units) */
+    step?: number | undefined
   } = $props()
 
   let open = $state(false)
@@ -71,6 +74,14 @@
 
   function keydown(event: KeyboardEvent & { currentTarget: HTMLInputElement }): void {
     if (event.isComposing) return
+    if (step && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) {
+      event.preventDefault()
+      const base = parseUnitValue(draft ?? value, unit ?? '')
+      if (base === null) return
+      draft = null
+      commit(formatUnitValue(base + (event.key === 'ArrowUp' ? step : -step)))
+      return
+    }
     if (event.key === 'Enter') {
       open = false
       commitDraft()

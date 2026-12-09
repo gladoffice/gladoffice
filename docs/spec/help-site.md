@@ -733,8 +733,9 @@ repeats an app, format or conversion page and links to them instead.
   (`shortcutsNeedsAi`; owner decision, 2026-12-01). Code & Text (`/help/shortcuts/text`) and
   Audio list their key tables (`shortcut-rows.ts`) as one group (owner decision, 2026-12-08);
   the Audio page says its button is in the toolbar (`shortcutsOpenToolbar`), the others the
-  bottom bar (`shortcutsOpenButton`).
-  The viewers have no list and no page. JSON-LD: `TechArticle`. A page is translated (canonical, hreflang,
+  bottom bar (`shortcutsOpenButton`). On a phone the three columns share the width and a
+  long key or row name wraps inside its cell, so no keyboard page scrolls sideways
+  (`styles/keys.css`). The viewers have no list and no page. JSON-LD: `TechArticle`. A page is translated (canonical, hreflang,
   sitemap) in the languages whose Help strings and editor names are delivered: all 21.
 - **Translations.** Guides go to Dot as whole pages, as the other Help pages did; a
   translated guide is the same JSON without `src`. Until a language's guides arrive, its
@@ -1008,6 +1009,7 @@ End to end (`e2e/styles-site/help.spec.ts`, against `dist-help` on a port from
 - `the formats index filters by name, extension and category`
 - `the help pages follow the theme switch`
 - `no help page scrolls sideways at 390 px`
+- `a keyboard page shows each row's Windows and Linux and Mac keys and fits 390 px`
 - `the language menu opens the same page in another language`
 - `a help page makes no request to another origin`
 - `the JSON-LD of each page type parses and names its type`

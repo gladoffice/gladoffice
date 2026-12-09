@@ -101,6 +101,19 @@ describe('EditableMenuSelect', () => {
     expect(box.target.querySelector('[role="listbox"]')).toBeNull()
   })
 
+  it('an editable size box with a step steps its value with the arrows', () => {
+    const box = setup({ value: '11', unit: 'pt', step: 1, inputmode: 'decimal' })
+    box.focus()
+    box.press('ArrowUp')
+    box.press('ArrowDown')
+    // a typed draft steps from what is typed, its unit converted
+    box.type('16px')
+    box.press('ArrowUp')
+    box.press('ArrowUp', { isComposing: true })
+    expect(box.commits).toEqual(['12', '10', '13'])
+    expect(box.target.querySelector('[role="listbox"]')).toBeNull()
+  })
+
   it('a click on a list entry picks it without committing the draft', () => {
     const box = setup()
     box.focus()

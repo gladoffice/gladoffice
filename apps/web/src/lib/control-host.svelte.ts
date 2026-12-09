@@ -36,6 +36,7 @@ import {
   recent,
   refreshRecent,
   renameTab,
+  saveAsReopens,
   saveTab,
   workspace,
   type Tab,
@@ -124,6 +125,7 @@ function createWorkspaceControlHost(): WorkspaceControlHost {
         ...(tab.playing || tab.playback ? { playback: playbackOf(tab) } : {}),
       })),
     playback: (tabId, command) => controlPlayback(tabOf(tabId), command),
+    saveAsReopens: (tabId, format) => saveAsReopens(tabOf(tabId), format),
     activeTab: () => (workspace.active === 'home' ? undefined : workspace.active),
     activate,
     async close(tabId, discard) {

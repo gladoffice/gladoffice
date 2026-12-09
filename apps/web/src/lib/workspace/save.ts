@@ -356,6 +356,16 @@ function isCopy(
   return otherForm ? inGitFolder : !!tab.file && !format.project
 }
 
+/** A Save As of the tab in `formatId` reopens it on the written file (shell.md, Save as type). */
+export async function saveAsReopens(tab: Tab, formatId: string): Promise<boolean> {
+  const format = tab.saveFormats?.find((entry) => entry.id === formatId)
+  const current = currentTabFormat(tab)
+  if (!format || !current || format.id === current.id || KEEPS_DOCUMENT.has(tab.kind)) return false
+  const git = platform.gitFolder ? await import('../../git-folder/shell') : undefined
+  const here = tab.file ? await git?.planGitSave(tab) : undefined
+  return !isCopy(tab, format, current, !!here)
+}
+
 function notifyUnrecorded(error: SavePersistenceError): void {
   const key = error.result.method === 'download' ? 'downloadedButNoRecovery' : 'savedButNoRecovery'
   notify(() => t(key, { error: messageForError(error) }), true)

@@ -74,7 +74,8 @@ MIDI and ABC never include it.
   `reference`, `mix`): WAV or FLAC, read as `transcribeAudio` reads them; the default mix with a
   reference is `both`. The song's `offsetMs` and `volume` apply (0 and 1 without one); a file
   whose hash differs from the song's warns (`reference_mismatch`). `--start` and `--end` cut
-  the recording at the same moments.
+  the recording at the same moments, before it is resampled: only the part the render keeps
+  is resampled, so a short render of a long take holds no resampled copy of the whole take.
 
 ## Acceptance
 
@@ -85,6 +86,7 @@ MIDI and ABC never include it.
 - `alignReference is exactly the length asked`
 - `mixReference writes score, both and reference`
 - `mixReference resamples and spreads a mono recording`
+- `mixReference resamples only the part a short render uses`
 - `setReference needs name, hash and size the first time`
 - `clearReference removes it`
 - `detectTempo hears a steady pulse`

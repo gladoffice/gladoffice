@@ -259,6 +259,21 @@ it("in a git folder Save As to a package's other form is a copy that makes no ve
   expect(f.git.commit).not.toHaveBeenCalled()
 })
 
+it("a package's other form reopens the tab outside a git folder, never in one", async () => {
+  const tab = await mounted('slides', deck)
+  tab.saveFormats = [
+    { id: 'glad-folder', extensions: ['glad'], mimeType: 'x', folder: true },
+    { id: 'glad', extensions: ['glad'], mimeType: 'x' },
+    { id: 'pptx', extensions: ['pptx'], mimeType: 'y' },
+  ]
+  expect(await workspace.saveAsReopens(tab, 'glad')).toBe(false)
+  expect(await workspace.saveAsReopens(tab, 'glad-folder')).toBe(false)
+  expect(await workspace.saveAsReopens(tab, 'pptx')).toBe(false)
+  f.folders.clear()
+  expect(await workspace.saveAsReopens(tab, 'glad')).toBe(true)
+  expect(await workspace.saveAsReopens(tab, 'pptx')).toBe(false)
+})
+
 it("a conversion that ends as a copy keeps the source tab's pending git edits", async () => {
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
   try {
