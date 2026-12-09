@@ -72,13 +72,13 @@ const OLD_RUN_FIELDS = [
 export function runAsOriginal(run: Run): Run {
   if (!run.rPrChange) return run
   const old = run.rPrChange.old ?? {}
-  const shown: Run = { ...run }
+  const shown: Record<string, unknown> = { ...run }
   delete shown.rPrChange
   for (const field of OLD_RUN_FIELDS) {
     if (old[field] === undefined) delete shown[field]
-    else (shown as Record<string, unknown>)[field] = old[field]
+    else shown[field] = old[field]
   }
-  return shown
+  return shown as unknown as Run
 }
 
 /** the spec key of the Original view's node decoration on a statically drawn protected block */

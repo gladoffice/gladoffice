@@ -7,6 +7,11 @@ import { parseDocx } from '@gladoffice/docx-engine'
 import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
 import { blocksToPmDoc } from '@gladoffice/docs-core/editor/convert'
 import { editorExtensions, setRevisionDisplay } from '@gladoffice/docs-core/editor/extensions'
+import {
+  acceptAllRevisions,
+  applyRevisions,
+  collectRevisions,
+} from '@gladoffice/docs-core/editor/revisions'
 const NUMBERING =
   '<w:numbering xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">' +
   '<w:abstractNum w:abstractNumId="0"><w:lvl w:ilvl="0"><w:start w:val="1"/>' +
@@ -89,6 +94,25 @@ it('Original view numbers a moved list item where it was and drops the moved-to 
   // back to All Markup: the moved-away item takes no number of its own again
   setRevisionDisplay('all')
   expect(markers(editor).map(([, marker]) => marker)).toEqual(['1.', '2.', '2.', '3.', '4.', '5.'])
+})
+
+it('an accepted moved-here or inserted list item is numbered in Original view', async () => {
+  const INSERTED = item('Item 1') + item('New', 'w:ins', 'w:ins') + item('Item 2')
+  const all = await open(MOVED_ITEM)
+  acceptAllRevisions(all)
+  setRevisionDisplay('original')
+  expect(markers(all).map(([, marker]) => marker)).toEqual(['1.', '2.', '3.', '4.', '5.'])
+  setRevisionDisplay('all')
+  const one = await open(INSERTED)
+  const inserted = collectRevisions(one.state.doc).filter((r) => r.kind !== 'del')
+  expect(inserted.length).toBeGreaterThan(0)
+  applyRevisions(one, inserted, 'accept')
+  setRevisionDisplay('original')
+  expect(markers(one)).toEqual([
+    ['Item 1', '1.'],
+    ['New', '2.'],
+    ['Item 2', '3.'],
+  ])
 })
 
 it('a table row the view hides takes no list number', async () => {
