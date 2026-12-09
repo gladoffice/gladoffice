@@ -23,12 +23,24 @@ export function regionEditorCell(cell: Cell): Cell {
   return EN_NUMBER.test(text) ? { ...cell, v: text.replace('.', decimal) } : cell
 }
 
+/** Rich text Univer keeps as text: a superscript (`10²`), a link, a list, two paragraphs. */
+function richText(cell: ICellData): boolean {
+  const { textRuns, paragraphs = [], customRanges, customBlocks } = cell.p?.body ?? {}
+  return (
+    !!textRuns?.some((run) => run.ts?.va) ||
+    paragraphs.length > 1 ||
+    paragraphs.some((paragraph) => paragraph.bullet) ||
+    !!customRanges?.length ||
+    !!customBlocks?.length
+  )
+}
+
 /** The typed cell as the Region reads it; the cell itself in en-US, for formulas and text. */
 export function regionTypedCell(cell: Cell, pattern: string | undefined, date1904: boolean): Cell {
   if (regionFormats().locale === 'en-US' || !cell || cell.f || cell.si) return cell
   const typed = cell.p?.body?.dataStream?.replace(/\r\n$/, '') ?? cell.v
   if (cell.t === CellValueType.FORCE_STRING || isTextFormat(pattern)) return cell
-  if (typeof typed !== 'string' || typed.startsWith('=')) return cell
+  if (typeof typed !== 'string' || typed.startsWith('=') || richText(cell)) return cell
   const text = typed.trim()
   const read = regionValue(text, true)
   // Univer would read it as en-US (`1.5`, `3/9/2016`): it stays text

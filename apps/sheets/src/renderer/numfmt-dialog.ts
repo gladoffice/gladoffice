@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { numfmt } from '@univerjs/core'
-
+import { formatCellValue } from '@gladoffice/sheets-core/number-format'
 import { getSystemShortDate } from '@gladoffice/xlsx-gateway/shared/short-date'
 
 /// Model behind the Format Cells → Number tab: category + sub-options ⇄
@@ -230,11 +229,13 @@ export function numfmtOptionsOf(pattern: string): NumfmtOptions {
   return { ...defaults, category: 'custom', custom: pattern }
 }
 
+/** The sample as the grid shows it, in the Region's formats. */
 export function numfmtPreview(pattern: string, value: number | string): string {
   try {
-    return numfmt.format(pattern || 'General', value, { throws: false })
+    return formatCellValue(pattern || 'General', value)
   } catch {
-    return typeof value === 'string' ? value : String(value)
+    // a custom code still being typed
+    return String(value)
   }
 }
 

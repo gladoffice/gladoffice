@@ -121,15 +121,15 @@ export async function sheetToCsv(path: string, opts: { sheet?: string }): Promis
         )
         // OOXML precedence: the cell's own xf, then the row default, then the column default
         const rowStyles = new Map((r.rows ?? []).map((row) => [row.row, row.styleIndex]))
-        const pending: { row: number; column: number }[] = []
+        const pending: { row: number; column: number; format?: string }[] = []
         for (const c of r.cells) {
           if (c.formula) formulas++
-          if (c.value === undefined || c.value === null) {
-            if (c.formula) pending.push({ row: c.row, column: c.column })
-            continue
-          }
           const styleIndex = c.styleIndex ?? rowStyles.get(c.row) ?? columnStyles.get(c.column)
           const format = styleIndex === undefined ? undefined : styles[styleIndex]?.numberFormat
+          if (c.value === undefined || c.value === null) {
+            if (c.formula) pending.push({ row: c.row, column: c.column, format })
+            continue
+          }
           grid[c.row - band.startRow]![c.column] = displayText(c.value, format, date1904)
         }
         if (pending.length && !arrays.length) {
@@ -145,9 +145,15 @@ export async function sheetToCsv(path: string, opts: { sheet?: string }): Promis
               cells: (notEvaluated?.cells ?? 0) + evaluated.notEvaluated.cells,
               reason: evaluated.notEvaluated.reason,
             }
+          const formats = new Map(pending.map((p) => [`${p.row}:${p.column}`, p.format]))
           for (const cell of evaluated.cells) {
             const row = grid[cell.row - band.startRow]
-            if (row && row[cell.column] === '') row[cell.column] = cell.formatted
+            if (!row || row[cell.column] !== '') continue
+            // the engine formats in en-US: a number goes by the cell's format, as the grid shows it
+            row[cell.column] =
+              cell.isError || cell.number === undefined
+                ? cell.formatted
+                : displayText(cell.number, formats.get(`${cell.row}:${cell.column}`), date1904)
           }
         }
         for (const row of grid) {

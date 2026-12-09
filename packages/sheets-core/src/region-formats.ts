@@ -63,6 +63,8 @@ export function useRegionFormats(region: string | undefined): void {
     current = EN_US
     return
   }
+  // numfmt writes a locale it has no tables for in English
+  if (!numfmt.getLocale(locale)) numfmt.addLocale(intlLocale(locale), locale)
   // the separators as numfmt writes them for the locale, unless Intl's decimal differs (numfmt
   // knows `es-MX` only as Spain): then Intl's, for numfmt too, so display and reading agree
   let [group = ',', decimal = '.'] = [
@@ -85,6 +87,40 @@ export function useRegionFormats(region: string | undefined): void {
   }
 }
 
+/** numfmt's tables for a locale from Intl: separators, month and day names, AM/PM. */
+function intlLocale(locale: string): Parameters<typeof numfmt.addLocale>[0] {
+  const names = (
+    options: Intl.DateTimeFormatOptions,
+    count: number,
+    date: (i: number) => number,
+  ) => {
+    const format = new Intl.DateTimeFormat(locale, {
+      ...options,
+      calendar: 'gregory',
+      timeZone: 'UTC',
+    })
+    return Array.from({ length: count }, (_, i) => format.format(date(i)))
+  }
+  // 3 January 2016 was a Sunday
+  const month = (i: number) => Date.UTC(2016, i, 9)
+  const weekday = (i: number) => Date.UTC(2016, 0, 3 + i)
+  const half = (hour: number) =>
+    new Intl.DateTimeFormat(locale, { hour: 'numeric', hour12: true, timeZone: 'UTC' })
+      .formatToParts(Date.UTC(2016, 0, 1, hour))
+      .find((part) => part.type === 'dayPeriod')?.value
+  const parts = new Intl.NumberFormat(locale, { numberingSystem: 'latn' }).formatToParts(1234567.5)
+  const mark = (type: string) => parts.find((part) => part.type === type)?.value
+  return {
+    group: mark('group') ?? ',',
+    decimal: mark('decimal') ?? '.',
+    ampm: [half(3) ?? 'AM', half(15) ?? 'PM'],
+    mmmm: names({ month: 'long' }, 12, month),
+    mmm: names({ month: 'short' }, 12, month),
+    dddd: names({ weekday: 'long' }, 7, weekday),
+    ddd: names({ weekday: 'short' }, 7, weekday),
+  }
+}
+
 /** Intl's pattern as an Excel format code; a sample with one-digit parts shows the padding. */
 function excelPattern(locale: string, style: Intl.DateTimeFormatOptions): string | null {
   const parts = new Intl.DateTimeFormat(locale, {
@@ -104,7 +140,7 @@ function excelPattern(locale: string, style: Intl.DateTimeFormatOptions): string
     else if (type === 'minute') code += 'mm'
     else if (type === 'second') code += 'ss'
     else if (type === 'dayPeriod') code += 'AM/PM'
-    else if (type === 'literal') {
+    else if (type === 'literal' || type === 'era') {
       // newer ICU puts a narrow no-break space before AM/PM: a plain one in the code
       const text = value.replace(/\s/g, ' ')
       code += /^[\s,.:/-]*$/.test(text) ? text : `"${text}"`

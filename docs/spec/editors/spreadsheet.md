@@ -625,7 +625,14 @@ last column (XFD) are LET names, not a column range`.
     (numfmt's `locale`, in Univer's grid formatter and in ours alike), unless the format's
     own `[$-LCID]` tag names another locale. The separators are `Intl`'s for the locale
     (Mexico writes `1,234.5`, though numfmt's `es-MX` is Spain's); where numfmt's differ,
-    its locale takes `Intl`'s, so display and reading agree.
+    its locale takes `Intl`'s, so display and reading agree. Where numfmt has no tables for
+    the locale (Estonia, Malaysia, Kenya, Iran…), its separators, month and day names and AM/PM
+    come from `Intl`; Excel's one-letter `a/p` shows `a` or `p` in every region, as in Excel;
+    a long date keeps the words `Intl` writes around it, an era too (`ค.ศ.` in Thailand);
+  - the Format Cells dialog's preview shows its sample as the grid does;
+  - `convert xlsx→csv` writes a formula the file stores without a value by its format, as the
+    grid shows it. One MCP server takes conversions that use a region one at a time, so each
+    keeps its own.
 
   **Typed values and CSV files (phase 3).** One strict reader,
   `@gladoffice/sheets-core/region-input` (`regionValue`), reads a whole text as the region
@@ -638,7 +645,9 @@ last column (XFD) are LET names, not a column range`.
     `-` (`9.3.2016`, `09/03/16`), or year first with four digits (`2016-03-09`; day before month only where the short date
     has it so, `yyyy-dd-mm` in Kyrgyzstan); two-digit
     years are 1930–2029; the cell takes the region's short date (format 14). A typed date may
-    leave out the year (`9.3`, `9/3` in Britain: this year, format `d-mmm`).
+    leave out the year (`9.3`, `9/3` in Britain: this year, format `d-mmm`), and may end in a
+    24-hour time after a space (`9.3.2016 14:30`, seconds too): the cell takes the region's
+    short date with `hh:mm` (format 22).
 
   Typing (`apps/sheets/src/renderer/region-typing.ts`; not in en-US, where Univer's own
   reading stays): the cell editor and the formula bar show a number with the region's decimal
@@ -647,7 +656,8 @@ last column (XFD) are LET names, not a column range`.
   as Univer would read it as en-US; anything else (`TRUE`, `14:30`, `5 %`) goes on to
   Univer (a typed `007` or `+49` becomes 7 or 49, as in Excel and in en-US). A cell, row or
   column formatted as Text is left to Univer (which, as in en-US, checks the cell's own
-  format only); formulas keep en-US syntax (`=1.5*2`); a date in a
+  format only); rich text Univer keeps as text (a superscript `10²`, a link, two paragraphs)
+  is left to it; formulas keep en-US syntax (`=1.5*2`); a date in a
   1904 date system workbook is 1,462 days less.
 
   CSV (the engine's `open_csv`, the app and `convert` alike; not in en-US): the delimiter is
@@ -740,9 +750,11 @@ auto|point|comma` for csv→xlsx (MCP `convert`'s `decimal`) and `sheet --decima
 
   Not region-dependent: formulas, copied text and chart labels.
   Acceptance (unit, `packages/sheets-core/tests/region-input.test.ts`): `the region reads
-numbers and dates as it writes them`, `Mexico reads a decimal point`, `en-US reads nothing`;
+numbers and dates as it writes them`, `Mexico reads a decimal point`, `en-US reads nothing`,
+  `a typed date may end in a time`;
   (`apps/sheets/tests/region-typing.test.ts`) `a typed value is read as the Region writes it`,
-  `the editor shows a number with the Region's decimal separator`,
+  `the editor shows a number with the Region's decimal separator`, `styled rich text is left
+to Univer`,
   `Data From Text/CSV reads by the Region`; (`apps/sheets/tests/edit-journal.test.ts`)
   `keeps a text 1.5 text in recalculation`, `keeps rich text text in recalculation`,
   `leaves no date format on Save after a typed date is undone`, `leaves no date format on Save
@@ -755,7 +767,11 @@ Save`; (Rust,
   (`packages/cli/tests/convert-region.test.ts`) `convert --region reads a CSV as that region
 writes it`; E2E `e2e/web/sheets-region.spec.ts`.
   Acceptance (unit, `packages/sheets-core/tests/region-formats.test.ts`):
-  `a region brings its long date, time and separators`, `en-US stays the default`;
+  `a region brings its long date, time and separators`, `en-US stays the default`,
+  `a region numfmt does not know takes its names from Intl`, `a/p shows a or p in every
+region`; (`apps/sheets/tests/numfmt-dialog.test.ts`) `the preview shows the Region's
+separators`; (`packages/cli/tests/convert-region.test.ts`) `convert --region writes an
+uncached formula by its format`, `concurrent conversions keep their own regions`;
   (`apps/sheets/tests/region-display.test.ts`) `the grid's formatter and the engine take the
 Region`; (`packages/cli/tests/convert-region.test.ts`) `convert --region shows dates and
 numbers as that region does`.

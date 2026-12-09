@@ -78,6 +78,18 @@ it('Mexico reads a decimal point', () => {
   expect(regionValue('9/3/2016')).toMatchObject({ v: 42438 })
 })
 
+it('a typed date may end in a time', () => {
+  useRegionFormats('DE')
+  const timed = regionValue('9.3.2016 14:30', true)
+  expect(timed?.z).toBe('d.m.yyyy hh:mm')
+  expect(timed?.v).toBeCloseTo(42438 + 14.5 / 24, 9)
+  expect(regionValue('9.3.2016 14:30:36', true)?.v).toBeCloseTo(42438.6045833, 6)
+  for (const text of ['9.3.2016 24:00', '9.3.2016 9:60', '1.234 14:30', '9.3. 14:30'])
+    expect(regionValue(text, true), text).toBeNull()
+  // a CSV field is read as the engine reads it: a date alone
+  expect(regionValue('9.3.2016 14:30')).toBeNull()
+})
+
 it('en-US reads nothing', () => {
   for (const text of ['1.5', '3/9/2016', '1,5']) expect(regionValue(text, true)).toBeNull()
 })

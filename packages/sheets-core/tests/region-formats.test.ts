@@ -30,6 +30,9 @@ it('a region brings its long date, time and separators', () => {
   expect(regionFormats().longDate).toBe('yyyy"年"m"月"d"日"dddd')
   expect(show(SERIAL, '[$-F800]')).toBe('2016年3月9日水曜日')
 
+  useRegionFormats('DE')
+  expect(show(1500, '0.00e+00')).toBe('1,50e+03')
+
   useRegionFormats('CH')
   expect(regionFormats().locale).toBe('de-CH')
   expect(show(1234.5, '#,##0.00')).toBe("1'234.50")
@@ -48,4 +51,22 @@ it('en-US stays the default', () => {
   expect(show(1234567.891, '#,##0.00')).toBe('1,234,567.89')
   useRegionFormats('US')
   expect(regionFormats().locale).toBe('en-US')
+})
+
+it('a region numfmt does not know takes its names from Intl', () => {
+  useRegionFormats('EE')
+  expect(show(SERIAL, 'dddd, d. mmmm yyyy')).toBe('kolmapäev, 9. märts 2016')
+  expect(show(1234567.5, '#,##0.0').replace(/\s/g, ' ')).toBe('1 234 567,5')
+  useRegionFormats('MY')
+  expect(show(SERIAL, 'mmmm')).toBe('Mac')
+  useRegionFormats('TH')
+  expect(show(SERIAL, '[$-F800]')).toBe('วันพุธที่ 9 มีนาคม ค.ศ. 2016')
+})
+
+it('a/p shows a or p in every region', () => {
+  for (const region of ['JP', 'BG', 'TH', 'DE', 'US']) {
+    useRegionFormats(region)
+    expect(show(SERIAL, 'h:mm a/p'), region).toBe('2:24 p')
+    expect(show(0.25, 'h:mm A/P'), region).toBe('6:00 A')
+  }
 })

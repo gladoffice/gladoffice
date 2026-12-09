@@ -121,13 +121,15 @@ export function formatPattern(
       locale: regionFormats().locale,
       nbsp: options.nbsp === true,
       throws: false,
-      ...(exponent ? { locale: LOWERCASE_EXPONENT_LOCALE } : {}),
+      ...(exponent ? { locale: lowercaseExponentLocale() } : {}),
     })
     if (!meridiem) return text
     let index = 0
+    // the Region's own words for AM (`午前`) where it has them
+    const am = numfmt.format('AM/PM', 0, { locale: regionFormats().locale })
     return text.replace(MERIDIEM_MARK, (_, half: string) => {
       const [a, p] = meridiem.letters[index++] ?? ['a', 'p']
-      return half === 'AM' ? a : p
+      return half === 'AM' || half === am ? a : p
     })
   } catch {
     return null
@@ -136,7 +138,17 @@ export function formatPattern(
 
 // numfmt accepts only language-territory tags; no real locale has this territory
 const LOWERCASE_EXPONENT_LOCALE = 'en-lowerexp'
-numfmt.addLocale({ ...numfmt.getLocale('en'), exponent: 'e' }, LOWERCASE_EXPONENT_LOCALE)
+let lowercaseExponentOf = ''
+
+/** The Region's locale with a lowercase exponent, made when the Region changes. */
+function lowercaseExponentLocale(): string {
+  const { locale } = regionFormats()
+  if (lowercaseExponentOf !== locale) {
+    numfmt.addLocale({ ...numfmt.getLocale(locale), exponent: 'e' }, LOWERCASE_EXPONENT_LOCALE)
+    lowercaseExponentOf = locale
+  }
+  return LOWERCASE_EXPONENT_LOCALE
+}
 
 /**
  * Excel's TEXT reads `e+` and `e-` in a number pattern as the exponent, shown in lowercase
@@ -153,7 +165,7 @@ function lowercaseExponentPattern(pattern: string): string | null {
 }
 
 // eslint-disable-next-line no-control-regex -- match the delimiters around a meridiem marker
-const MERIDIEM_MARK = /\u0001(AM|PM)\u0002/g
+const MERIDIEM_MARK = /\u0001([^\u0002]*)\u0002/g
 
 /**
  * Excel's one-letter `a/p` (`A/P`) marker: the hours run 1 to 12 and the marker shows `a` or `p`
