@@ -44,8 +44,12 @@ export async function addTemplateMusic(
     const add = clips.filter((c) => !have.has(c.id))
     if (add.length) d.audio = [...(d.audio ?? []), ...add]
   }
-  if (clips.length && latestTemplateApply(apply.token) && !editor.amendFrom(apply.base, join))
-    if (editor.past.length === depth && editor.past.at(-1) === before)
-      editor.amendFrom(editor.doc, join)
+  if (clips.length && latestTemplateApply(apply.token)) {
+    const untouched = editor.past.length === depth && editor.past.at(-1) === before
+    // a document made from the template, not edited yet: the music is part of opening it,
+    // no edit (docs/spec/video.md, 1, Templates with sound and captions)
+    if (untouched && !depth && !editor.dirty) editor.mapDocument(join, { noHistory: true })
+    else if (!editor.amendFrom(apply.base, join) && untouched) editor.amendFrom(editor.doc, join)
+  }
   if (failed) toast(t('The music could not be added.'))
 }

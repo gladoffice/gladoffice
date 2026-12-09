@@ -336,6 +336,12 @@ video finds only them` (`agent/templates.test.ts`), `every video template has mo
     after the first draw) replaced it meanwhile, as long as no step was made or undone since
     (`joins after a sync without an undo step replaced the applied state`,
     `components/video/template-music.test.ts`).
+  - Opening a template is no edit (shell.md, Save state): a document made by New from
+    template whose music joins before anything was edited takes it without an undo step
+    and stays without unsaved changes, so closing it untouched asks nothing, as in Design
+    and Slides (2026-12-09, b37 smoke test). Taking a template into an open video is an
+    edit, and the music joins that step. Test: `a Video, with library music template opened
+and left as it is has no unsaved edit` (`template-open-clean.test.ts`, every artboard kind).
   - **New from template**, and taking a template whole (the template library, Design) into a
     video document: every audio track (music, sound effects, voice) and the captions are
     cleared, whatever the video had (owner request, 2026-11-21), and the template's clips and cues come
