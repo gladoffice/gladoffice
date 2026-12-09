@@ -98,6 +98,27 @@ it('shell: a long confirm message scrolls under the title while the buttons stay
   dialogs.confirm?.answer(true)
 })
 
+it('shell: a confirm message that opens overflowing is a tab stop, and one that fits is not', () => {
+  const target = document.body.appendChild(document.createElement('div'))
+  component = mount(Dialogs, { target })
+  flushSync()
+  const message = target.querySelector<HTMLElement>('#confirm-message')!
+  let scrollHeight = 400
+  Object.defineProperty(message, 'clientHeight', { configurable: true, value: 200 })
+  Object.defineProperty(message, 'scrollHeight', { configurable: true, get: () => scrollHeight })
+  void askConfirm({ title: 'Conversion report', message: 'a\nb', confirm: 'OK', alone: true })
+  flushSync()
+  expect(message.getAttribute('tabindex')).toBe('0')
+  dialogs.confirm?.answer(true)
+  flushSync()
+  scrollHeight = 200
+  void askConfirm({ title: 'Conversion report', message: 'a', confirm: 'OK', alone: true })
+  flushSync()
+  expect(target.querySelector('#confirm-message')).toBe(message)
+  expect(message.hasAttribute('tabindex')).toBe(false)
+  dialogs.confirm?.answer(true)
+})
+
 it('shell: the save dialog names the file, Save file runs the save and closing it cancels', async () => {
   const target = document.body.appendChild(document.createElement('div'))
   component = mount(Dialogs, { target })

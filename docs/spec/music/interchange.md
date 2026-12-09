@@ -16,14 +16,22 @@ shows where it deviates. Exporters write auto tracks out as notes (the arranger'
 The editor shows a report in its **Conversion report** dialog, grouped: notes of the same
 kind, part and text are one line with their measures as runs (`groupReport`,
 `measureRanges` in `interchange/report.ts`), so MIDI's chord symbols dropped bar by bar read
-"Dropped — Verse, measures 1–28: chord symbols dropped"; at most 50 lines, then "and N
+"Dropped — Verse, measures 1–28: chord symbols dropped"; a note with no measure stays a line
+of its own beside the same note with measures. At most 50 lines, then "and N
 more". The title is the dialog's own (`dialogs.alert(message, title)`), and a long body
-scrolls between it and OK, which stay in view in a short window (the shell's confirm dialog).
+scrolls between it and OK, which stay in view in a short window (the shell's confirm dialog);
+a body that opens overflowing is a tab stop, so the keyboard can scroll it where the browser
+does not make scrollers focusable (WebKitGTK). An app with no dialog (the hidden editor of
+Batch convert, the CLI's office page) keeps the title and message as one note (their shared
+`quietPlatform`, `@gladoffice/platform/quiet-platform`).
 Acceptance: `groupReport puts one note per kind, part and what, with its measures`,
+`groupReport keeps a note with no measure apart from the same note with measures`,
 `measureRanges joins runs of measures` (`packages/music-core/tests/report-group.test.ts`);
 `music conversion report groups a repeated note into one line with its measures, under its own
 title` (`apps/music/tests/import-export.test.ts`); `shell: a long confirm message scrolls under
-the title while the buttons stay in view` (`apps/web/tests/components/dialog-frame.test.ts`).
+the title while the buttons stay in view`, `shell: a confirm message that opens overflowing is a
+tab stop, and one that fits is not` (`apps/web/tests/components/dialog-frame.test.ts`); `quietPlatform writes nothing and
+keeps an alert's title and message as one note` (`packages/platform/tests/quiet-platform.test.ts`).
 
 | Function                                                 | Formats                     |
 | -------------------------------------------------------- | --------------------------- |

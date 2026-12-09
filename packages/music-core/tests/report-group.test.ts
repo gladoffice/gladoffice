@@ -36,6 +36,18 @@ describe('grouped interchange report', () => {
     ])
   })
 
+  it('groupReport keeps a note with no measure apart from the same note with measures', () => {
+    const report: InterchangeNote[] = [
+      { kind: 'dropped', part: 'Verse', what: 'lyrics dropped' },
+      { kind: 'dropped', part: 'Verse', measure: 3, what: 'lyrics dropped' },
+      { kind: 'dropped', part: 'Verse', what: 'lyrics dropped' },
+    ]
+    expect(groupReport(report)).toEqual([
+      { kind: 'dropped', part: 'Verse', what: 'lyrics dropped', measures: [] },
+      { kind: 'dropped', part: 'Verse', what: 'lyrics dropped', measures: [3] },
+    ])
+  })
+
   it('measureRanges joins runs of measures', () => {
     expect(measureRanges([1, 2, 3, 4, 7, 9, 10, 10])).toBe('1–4, 7, 9–10')
     expect(measureRanges([5])).toBe('5')

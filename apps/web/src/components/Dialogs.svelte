@@ -14,6 +14,7 @@
   let saveDialog = $state<HTMLDialogElement>()
   let confirmDialog = $state<HTMLDialogElement>()
   let confirmPrimary = $state<HTMLButtonElement>()
+  let confirmMessage = $state<HTMLParagraphElement>()
   let formatDialog = $state<HTMLDialogElement>()
   let bridgeDialog = $state<HTMLDialogElement>()
 
@@ -26,6 +27,12 @@
     showModalWhen(confirmDialog, dialogs.confirm, { cancel: 'cancel' })
     if (dialogs.confirm && (!dialogs.confirm.title || dialogs.confirm.alone))
       confirmPrimary?.focus()
+    // Chrome and Firefox let the keyboard into a scroller by themselves; WebKitGTK does not,
+    // so a message that overflows (Music's Conversion report) takes a tab stop of its own
+    const message = confirmMessage
+    if (!message || !dialogs.confirm) return
+    if (message.scrollHeight > message.clientHeight) message.tabIndex = 0
+    else message.removeAttribute('tabindex')
   })
   $effect(() => void showModalWhen(formatDialog, dialogs.saveFormat, { cancel: 'cancel' }))
   // Deny; closed unanswered when every client waiting for it left
@@ -199,7 +206,9 @@
         /></label
       >
     {:else}
-      <p id="confirm-message" class="confirm-message">{dialogs.confirm?.message ?? ''}</p>
+      <p id="confirm-message" class="confirm-message" bind:this={confirmMessage}>
+        {dialogs.confirm?.message ?? ''}
+      </p>
     {/if}
     <div class="gladoffice-dialog-actions">
       {#if !dialogs.confirm?.alone}<button value="cancel">{t('cancel')}</button>{/if}

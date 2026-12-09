@@ -45,7 +45,8 @@ export interface GroupedNote {
 export function groupReport(report: readonly InterchangeNote[]): GroupedNote[] {
   const groups = new Map<string, GroupedNote>()
   for (const { kind, part, measure, what } of report) {
-    const key = JSON.stringify([kind, part ?? null, what])
+    // a note with no measure would vanish into a "measures …" line, so it keeps its own
+    const key = JSON.stringify([kind, part ?? null, what, measure === undefined])
     let group = groups.get(key)
     if (!group)
       groups.set(

@@ -4,13 +4,9 @@
 // office-page.mjs bundles with this module) and that editor's Export PDF makes the bytes, as
 // the app's hidden editor does for Batch convert. The file comes from the CLI at /input;
 // the PDF goes back through the headless export's chunks (design-page-export.ts).
-import {
-  platform,
-  type EditorContext,
-  type EditorHandle,
-  type Platform,
-} from '@gladoffice/platform'
+import type { EditorContext, EditorHandle } from '@gladoffice/platform'
 import { AgentSurfaceError } from '@gladoffice/platform/agent-surface'
+import { quietPlatform } from '@gladoffice/platform/quiet-platform'
 import { exportProgress, keepExport, startExport } from './design-page-export'
 
 type Mount = (container: HTMLElement, context: EditorContext) => Promise<EditorHandle>
@@ -35,32 +31,6 @@ const RETRY_MS = 500
 /** an export the editor answers `busy` this many times in a row has failed */
 const BUSY_LIMIT = 3
 
-/** The real platform, writing nothing; an alert is kept as a note, a confirm answers OK. */
-function quietPlatform(notes: string[]): Platform {
-  return {
-    ...platform,
-    files: {
-      ...platform.files,
-      open: async () => [],
-      save: async (file) => file,
-      export: async () => 'download',
-      forget: async () => {},
-      rename: async () => 'none',
-    },
-    settings: { get: async (_key, fallback) => fallback, set: async () => {} },
-    autosave: {
-      put: async () => {},
-      get: async () => undefined,
-      list: async () => [],
-      remove: async () => {},
-    },
-    dialogs: {
-      alert: async (message, title) => void notes.push(title ? `${title}\n\n${message}` : message),
-      confirm: async () => true,
-    },
-  }
-}
-
 async function officePdf(mount: Mount, args: OfficePdfArgs): Promise<OfficePdfMade> {
   startExport()
   const response = await fetch('/input')
@@ -73,7 +43,7 @@ async function officePdf(mount: Mount, args: OfficePdfArgs): Promise<OfficePdfMa
   document.body.append(container)
   const handle = await mount(container, {
     file: { id: crypto.randomUUID(), name: args.name, bytes, mimeType: '', lastModified: 0 },
-    platform: quietPlatform(notes),
+    platform: quietPlatform(notes, { storedSettings: false }),
     lang: 'en',
     agentSessionId: crypto.randomUUID(),
     onDirty() {},

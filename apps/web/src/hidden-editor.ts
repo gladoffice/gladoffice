@@ -8,18 +8,17 @@
  * recovery copy or notice. Used by `convertOfficeToPdf` and the Batch convert runner.
  */
 import { createAgentRpcClient } from '@gladoffice/platform/agent-rpc'
-import {
-  platform,
-  type AgentProgress,
-  type EditorCapture,
-  type EditorContext,
-  type EditorHandle,
-  type EditorKind,
-  type EditorSaveOptions,
-  type OfficeFile,
-  type Platform,
-  type Reply,
-  type SaveFormat,
+import { quietPlatform } from '@gladoffice/platform/quiet-platform'
+import type {
+  AgentProgress,
+  EditorCapture,
+  EditorContext,
+  EditorHandle,
+  EditorKind,
+  EditorSaveOptions,
+  OfficeFile,
+  Reply,
+  SaveFormat,
 } from '@gladoffice/platform'
 import type { ExportSettings } from '@gladoffice/platform/export-settings'
 import type { Lang } from '@gladoffice/i18n'
@@ -360,35 +359,6 @@ function mountIsland(
   }
 }
 
-/**
- * The real platform, writing nothing: no file, setting or recovery copy; an alert is
- * recorded as the file's note and a confirm takes its default, OK.
- */
-function quietPlatform(notes: string[]): Platform {
-  return {
-    ...platform,
-    files: {
-      ...platform.files,
-      open: async () => [],
-      save: async (file) => file,
-      export: async () => 'download',
-      forget: async () => {},
-      rename: async () => 'none',
-    },
-    settings: { get: (key, fallback) => platform.settings.get(key, fallback), set: async () => {} },
-    autosave: {
-      put: async () => {},
-      get: async () => undefined,
-      list: async () => [],
-      remove: async () => {},
-    },
-    dialogs: {
-      alert: async (message, title) => void notes.push(title ? `${title}\n\n${message}` : message),
-      confirm: async () => true,
-    },
-  }
-}
-
 /** A page kind mounted in a hidden container in this page. */
 function mountPage(
   file: OfficeFile,
@@ -417,7 +387,7 @@ function mountPage(
       mountEditor(container, {
         agentSessionId: crypto.randomUUID(),
         file: { ...file, bytes: file.bytes.slice() },
-        platform: quietPlatform(notes),
+        platform: quietPlatform(notes, { storedSettings: true }),
         lang: options.lang,
         onDirty() {},
         onTitle() {},

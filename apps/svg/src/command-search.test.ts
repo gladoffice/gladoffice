@@ -302,6 +302,29 @@ describe('command search', () => {
     expect(editor.view.exportFormat).toBeNull()
   })
 
+  it('with the Export dialog open from File › Export…, a search lists each tab once, and the dialog opens on its default tab even after a search left a tab whose dialog never loaded', async () => {
+    const { search, editor, view } = await mount()
+    // a search that opened the dialog whose code then failed to load
+    editor.view.exportFormat = 'optimized-svg'
+    view.container.querySelector<HTMLButtonElement>('.gladoffice-file-menu-trigger')!.click()
+    flushSync()
+    view.container.querySelector<HTMLElement>('[data-command="svg.file.export"]')!.click()
+    // Animate mode opens on Animated SVG (svg-editor.md, Export)
+    const selected = await vi.waitFor(() => {
+      const tab = document.querySelector('.export-dialog-tabs [aria-selected="true"]')
+      if (!tab) throw new Error('no dialog')
+      return tab
+    }, LOAD)
+    expect(selected.getAttribute('data-command')).toBe('svg.export.animated-svg')
+    const ids = (await search.commands()).map((command) => command.id)
+    for (const id of ids.filter((id) => id.startsWith('svg.export.')))
+      expect(
+        ids.filter((other) => other === id),
+        id,
+      ).toHaveLength(1)
+    expect(ids).toContain('svg.export.optimized-svg')
+  })
+
   it('the Align buttons are listed while a selection shows them', async () => {
     const { search, editor } = await mount()
     const align = (await search.commands()).find((command) => command.id === 'svg.align.left')
