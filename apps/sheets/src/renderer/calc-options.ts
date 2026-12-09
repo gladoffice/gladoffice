@@ -58,7 +58,8 @@ function stateFor(runtime: UniverRuntime): CalcState {
   return state
 
   /**
-   * A row or column insert, removal or move rewrites the references of the formulas it
+   * A structural edit (a row, column or cell insert, removal or move, a cut and paste, a
+   * sheet's insert or removal) rewrites the references of the formulas it
    * shifts and clears their results (`v: null, t: null`) so that the engine recalculates
    * them; in Manual calculation nothing does, and the cells went blank. Excel keeps the
    * last result until the user recalculates, so here the clear is dropped and the moved
