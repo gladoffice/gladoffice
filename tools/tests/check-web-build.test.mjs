@@ -36,6 +36,7 @@ import {
   svgFontEmbedOpeningErrors,
   PICKER_BROWSE_GZIP,
   PICKER_SEARCH_GZIP,
+  openingListErrors,
   preloadErrors,
   SHEETS_FIRST_OPEN_BROTLI,
   SLIDES_FIRST_OPEN_CSS_BROTLI,
@@ -853,6 +854,31 @@ test("the preload list records the opening files' sizes in KiB", () => {
       sizeOf,
     ).join(),
     /names missing assets\/c\.js.*opening of sheets names assets\/d\.js/,
+  )
+})
+
+test("each kind's opening list holds its opening files and their sizes from the preload list", () => {
+  const preload = {
+    editors: { code: ['assets/a.js', 'assets/b.js'], image: ['assets/c.js'] },
+    opening: { code: ['assets/a.js'], image: ['assets/c.js'] },
+    sizes: { 'assets/a.js': 3, 'assets/c.js': 1 },
+  }
+  const lists = {
+    code: { files: ['assets/a.js'], sizes: { 'assets/a.js': 3 } },
+    image: { files: ['assets/c.js'], sizes: { 'assets/c.js': 1 } },
+  }
+  assert.deepEqual(
+    openingListErrors(preload, (kind) => lists[kind]),
+    [],
+  )
+  assert.match(
+    openingListErrors(preload, (kind) => (kind === 'image' ? undefined : lists[kind])).join(),
+    /No opening list written for image/,
+  )
+  lists.code.sizes['assets/a.js'] = 2
+  assert.match(
+    openingListErrors(preload, (kind) => lists[kind]).join(),
+    /The opening list of code differs from editor-preload\.json/,
   )
 })
 

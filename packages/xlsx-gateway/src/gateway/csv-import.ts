@@ -124,7 +124,7 @@ function sniff(input: string, decimalComma: boolean): CsvDelimiter {
   const semicolon: CsvDelimiter = {
     delimiter: ';',
     ambiguous: false,
-    ...(offer ? { commaDecimals: true } : {}),
+    ...(offer ? { commaDecimals: true as const } : {}),
   }
   if (delimiter !== undefined) return semicolon
   if (onMostLines(tabLines)) return { delimiter: '\t', ambiguous: false }

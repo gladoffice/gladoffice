@@ -25,6 +25,13 @@ function installBrowser(
     requested.push(url)
     if (url.endsWith('editor-preload.json'))
       return new Response(JSON.stringify({ editors, opening, sizes, likely, onUse }))
+    // each kind's opening list, as config/editor-preload.ts writes it
+    const kind = /editor-opening\/(\w+)\.json$/.exec(url)?.[1]
+    if (kind) {
+      const files = opening?.[kind] ?? editors[kind] ?? []
+      const own = Object.fromEntries(files.map((file) => [file, sizes?.[file]]))
+      return new Response(JSON.stringify({ files, sizes: own }))
+    }
     fetched.push(url)
     const signal = init?.signal
     if (!signal) return new Response(body(url))
@@ -155,6 +162,33 @@ describe('editor prefetch', () => {
     end()
     await download
     expect(shares.at(-1)).toBe(1)
+  })
+
+  it('an opening reads its own kind’s opening list, never the whole preload list', async () => {
+    const browser = installBrowser(
+      { code: ['assets/code-a.js'], docs: ['assets/docs-a.js'] },
+      { code: ['assets/code-a.js'], docs: ['assets/docs-a.js'] },
+      { 'assets/code-a.js': 1, 'assets/docs-a.js': 1 },
+    )
+    const { downloadEditor } = await import('../src/prefetch')
+    await downloadEditor('code', () => {})
+    expect(browser.requested).toEqual([
+      `${base}editor-opening/code.json`,
+      `${base}assets/code-a.js`,
+    ])
+  })
+
+  it('an opening list that failed to load is asked for again by the next opening', async () => {
+    const browser = installBrowser({ code: ['assets/code-a.js'] }, undefined, {
+      'assets/code-a.js': 1,
+    })
+    const working = globalThis.fetch
+    vi.stubGlobal('fetch', async () => new Response('', { status: 503 }))
+    const { downloadEditor } = await import('../src/prefetch')
+    await downloadEditor('code', () => {})
+    vi.stubGlobal('fetch', working)
+    await downloadEditor('code', () => {})
+    expect(browser.fetched).toEqual([`${base}assets/code-a.js`])
   })
 
   it('an opening download without a preload list resolves at once', async () => {

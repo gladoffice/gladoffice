@@ -771,6 +771,7 @@
   "apps/sheets/src/renderer/i18n/app|appBarSection": ["ms"],
   "apps/sheets/src/renderer/i18n/app|appCalcManual": ["es", "pt", "id", "ms"],
   "apps/sheets/src/renderer/i18n/app|appChartBar": ["ms"],
+  "apps/sheets/src/renderer/i18n/app|appCsvDelimiterTab": ["id", "ms"],
   "apps/sheets/src/renderer/i18n/app|appChartRadar": ["fr", "pt", "it", "nl", "vi", "id", "ms"],
   "apps/sheets/src/renderer/i18n/app|appChartTypeArea": ["it", "id"],
   "apps/sheets/src/renderer/i18n/app|appColorsWarm": ["nl"],

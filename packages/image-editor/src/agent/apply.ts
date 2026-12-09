@@ -706,7 +706,8 @@ async function other(
           (p) => {
             for (let q = 0; q < p.width * p.height; q++) {
               const a = (selection ? selection[q]! : 255) / 255
-              for (let c = 0; c < 3; c++) p.data[q * 4 + c] += (255 - 2 * p.data[q * 4 + c]!) * a
+              for (let c = q * 4; c < q * 4 + 3; c++)
+                p.data[c] = p.data[c]! + (255 - 2 * p.data[c]!) * a
             }
           },
           layer.mask,

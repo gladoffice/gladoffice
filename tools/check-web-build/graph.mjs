@@ -260,6 +260,26 @@ export function preloadErrors(preload, sizeOf, workersOnUse = WORKERS_ON_USE) {
   return errors
 }
 
+/**
+ * Each kind's opening list (`editor-opening/<kind>.json`, which an opening reads instead of
+ * editor-preload.json): its files and their sizes as editor-preload.json has them.
+ * `readList(kind)` gives the parsed list, or undefined.
+ */
+export function openingListErrors(preload, readList) {
+  const errors = []
+  for (const [kind, files] of Object.entries(preload.opening ?? {})) {
+    const list = readList(kind)
+    const sizes = Object.fromEntries(files.map((file) => [file, preload.sizes?.[file]]))
+    if (!list) errors.push(`No opening list written for ${kind}`)
+    else if (
+      JSON.stringify(list.files) !== JSON.stringify(files) ||
+      JSON.stringify(list.sizes) !== JSON.stringify(sizes)
+    )
+      errors.push(`The opening list of ${kind} differs from editor-preload.json`)
+  }
+  return errors
+}
+
 /** each kind's workers started on use (`workersOnUse`, apps/web/src/shell-registry.ts) */
 export const WORKERS_ON_USE = Object.fromEntries(
   Object.entries(kindBuild).flatMap(([kind, build]) =>

@@ -17,8 +17,8 @@ export const REFERENCE_PROFILE = Object.freeze({
   parseMsPerByte: 1 / 10_000,
 })
 
-/** the list the shell reads before it downloads an opening (prefetch.ts, getManifest) */
-const PRELOAD_LIST = 'editor-preload.json'
+/** the list the shell reads before it downloads an opening (prefetch.ts, getOpeningList) */
+export const openingList = (kind) => `editor-opening/${kind}.json`
 
 /**
  * quality.md (Budgets, First-open time): each kind's modelled first open, in ms
@@ -67,7 +67,7 @@ export function staticClosure(files, graph) {
 }
 
 /**
- * The network levels of an opening, as the browser loads it: level 1 is editor-preload.json;
+ * The network levels of an opening, as the browser loads it: level 1 is its opening list;
  * the shell then fetches `batch` all at once (prefetch.ts, downloadEditor: by default the
  * whole opening list), level 2, and starts the editor when they are in. A static import the
  * batch misses is fetched when its importer is imported, one level later, with its own
@@ -112,12 +112,13 @@ export function openingLevels(opening, graph, batch = opening) {
 }
 
 /**
- * One opening under the reference profile: its depth, its files (`requests`, the preload
- * list not counted), the Brotli bytes on the wire (`transfer`, the preload list's included:
+ * One opening under the reference profile: its depth, its files (`requests`, its opening
+ * list `list` not counted), the Brotli bytes on the wire (`transfer`, the list's included:
  * files of one level share the bandwidth, so they add up), the JavaScript to parse (`js`,
  * uncompressed) and the modelled time in whole ms. `sizeOf(file)` gives `{ brotli, raw }`.
  */
 export function modelFirstOpen(
+  list,
   opening,
   graph,
   sizeOf,
@@ -126,10 +127,7 @@ export function modelFirstOpen(
 ) {
   const { depth, levels } = openingLevels(opening, graph, batch)
   const files = [...levels.keys()]
-  const transfer = [PRELOAD_LIST, ...files].reduce(
-    (total, file) => total + (sizeOf(file)?.brotli ?? 0),
-    0,
-  )
+  const transfer = [list, ...files].reduce((total, file) => total + (sizeOf(file)?.brotli ?? 0), 0)
   const js = files
     .filter((file) => /\.m?js$/.test(file))
     .reduce((total, file) => total + (sizeOf(file)?.raw ?? 0), 0)
@@ -143,7 +141,7 @@ export function modelFirstOpen(
 
 /**
  * The models of every opening in editor-preload.json, by kind, from the sizes of
- * gladoffice-build.json. They take the Brotli sizes measured with the chunk hashes
+ * gladoffice-build.json (each kind's opening list among them). They take the Brotli sizes measured with the chunk hashes
  * normalised, so new hashes for the same code never move a time budget (architecture.md,
  * Compressed sizes).
  */
@@ -156,7 +154,7 @@ export function firstOpenModels(preload, graph, report) {
   return Object.fromEntries(
     Object.entries(preload.opening ?? {}).map(([kind, files]) => [
       kind,
-      modelFirstOpen(files, graph, sizeOf),
+      modelFirstOpen(openingList(kind), files, graph, sizeOf),
     ]),
   )
 }
