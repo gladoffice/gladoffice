@@ -171,8 +171,11 @@ export const videoNotice = (
         format: container === 'mp4' ? 'MP4' : 'WebM',
         other: ext === 'mp4' ? 'MP4' : 'WebM',
       }
+      // the app's own wording where it says what would give MP4: install advice or, in an
+      // AppImage, OpenH264 (also after MediaRecorder's WebM, which has no `no-h264`)
       lines.push(
-        advise && notes.includes('no-h264')
+        (advise && notes.includes('no-h264')) ||
+          (help?.appimage && notes.includes('openh264-offer'))
           ? t(
               'GladOffice cannot write {format} on this computer yet, so the video was saved as {other}.',
               formats,

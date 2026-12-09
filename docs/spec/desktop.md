@@ -224,9 +224,8 @@ bundled plugin carries its package's copyright file` (`appimage-gst.test.mjs`).
   on a plugin whose package or copyright file is missing from that folder,
   and when one the WebM export needs is missing (`coreelements`, `app`, `vpx`, `opus`,
   `matroska`). The release workflow and the release suite both stage and verify, and install
-  `gstreamer1.0-plugins-base` and `-good` by name; on Linux the package's own build
-  (`bun run --filter @gladoffice/desktop build`, `appimage-gst.mjs build`) stages the same
-  way before `tauri build`. A copyright file's references to `/usr/share/common-licenses/…`
+  `gstreamer1.0-plugins-base` and `-good` by name; a local AppImage build runs the same two
+  steps around `tauri build` (Packages). A copyright file's references to `/usr/share/common-licenses/…`
   travel as `common-licenses/` beside it, and `verify` fails on one that is missing.
 
 Acceptance: (`apps/desktop/src-tauri`, `cargo test`) `the_linux_webview_gets_shared_memory_and_a_drawable_video_sink`,
@@ -632,13 +631,13 @@ installer with their signatures at the tag`.
 
 ## Packages
 
-| System  | Package                             | Built                                                                                                     |
-| ------- | ----------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| Linux   | AppImage (x86_64)                   | `bunx tauri build --bundles deb,appimage` on Linux                                                        |
-| Linux   | `.deb` (amd64)                      | the same run                                                                                              |
-| Windows | NSIS installer (x64)                | on Windows, or cross-built on Linux (below)                                                               |
-| Windows | MSIX (x64), for the Microsoft Store | the NSIS run's `gladoffice.exe`, packed by `makeappx` on Windows ([below](#microsoft-store-package-msix)) |
-| macOS   | `.dmg`                              | Beta; CI keeps building it as a check, not released                                                       |
+| System  | Package                             | Built                                                                                                                                 |
+| ------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Linux   | AppImage (x86_64)                   | `bunx tauri build --bundles deb,appimage` on Linux, after `appimage-gst.mjs stage` and with `GSTREAMER_PLUGINS_DIR` set (Linux media) |
+| Linux   | `.deb` (amd64)                      | the same run                                                                                                                          |
+| Windows | NSIS installer (x64)                | on Windows, or cross-built on Linux (below)                                                                                           |
+| Windows | MSIX (x64), for the Microsoft Store | the NSIS run's `gladoffice.exe`, packed by `makeappx` on Windows ([below](#microsoft-store-package-msix))                             |
+| macOS   | `.dmg`                              | Beta; CI keeps building it as a check, not released                                                                                   |
 
 All packages are unsigned for Alpha (no code signing); the update packages carry the
 updater's own signature ([Updates](#updates)). The MSIX is signed by Microsoft when the

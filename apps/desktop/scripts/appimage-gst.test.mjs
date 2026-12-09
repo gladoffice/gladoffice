@@ -135,6 +135,9 @@ test("the AppImage stages and keeps only GStreamer's own, base and good plugins"
       () => verify(appDir),
       /libgstlibav\.so \(gst-libav\); libgstopenh264\.so \(gst-plugins-bad\)/,
     )
+    // a build machine without VP9 stops at the staging already
+    rmSync(join(system, 'libgstvpx.so'))
+    assert.throws(() => stage(system, join(root, 'again'), options), /WebM.*libgstvpx\.so/)
     for (const name of kept) rmSync(join(bundled, name))
     rmSync(join(bundled, 'libgstopenh264.so'))
     rmSync(join(bundled, 'libgstlibav.so'))

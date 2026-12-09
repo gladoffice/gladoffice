@@ -2,7 +2,6 @@
 // The AppImage's own GStreamer plugins, base and good only (docs/spec/desktop.md, Linux media).
 //   node appimage-gst.mjs stage <system plugin folder> <folder>  copies the allowed plugins
 //   node appimage-gst.mjs verify <AppDir>                         fails on any other plugin
-//   node appimage-gst.mjs build [tauri build args]                the package's build script
 import { spawnSync } from 'node:child_process'
 import {
   copyFileSync,
@@ -15,7 +14,7 @@ import {
   writeFileSync,
 } from 'node:fs'
 import { join } from 'node:path'
-import { fileURLToPath, pathToFileURL } from 'node:url'
+import { pathToFileURL } from 'node:url'
 
 const ALLOWED = new Set(['gstreamer', 'gst-plugins-base', 'gst-plugins-good'])
 // what the webview's WebM export (VP9 + Opus) needs, so a runner without -good fails the build
@@ -82,6 +81,8 @@ export function stage(
   rmSync(to, { recursive: true, force: true })
   mkdirSync(join(to, 'doc', 'common-licenses'), { recursive: true })
   const kept = plugins(from).filter((name) => allowedPlugin(readFileSync(join(from, name))))
+  const absent = WEBM.filter((name) => !kept.includes(name))
+  if (absent.length) throw new Error(`plugins missing for WebM in ${from}: ${absent.join(', ')}`)
   const lines = []
   for (const name of kept) {
     const pkg = owner(join(from, name))
@@ -153,38 +154,17 @@ export function verify(appDir) {
   return names
 }
 
-// the folder the workflows stage into and tauri.conf.json maps the licences from
-const STAGED = fileURLToPath(new URL('../../../.cache/gst-plugins', import.meta.url))
-
-/** `tauri build` with `args`; on Linux the AppImage's plugins staged first, as in the workflows */
-function build(args) {
-  const env = { ...process.env }
-  if (process.platform === 'linux') {
-    stage('/usr/lib/x86_64-linux-gnu/gstreamer-1.0', STAGED)
-    env.GSTREAMER_PLUGINS_DIR = STAGED
-  }
-  const run = spawnSync('tauri', ['build', ...args], {
-    stdio: 'inherit',
-    env,
-    shell: process.platform === 'win32',
-  })
-  return run.status ?? 1
-}
-
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const [command, ...args] = process.argv.slice(2)
   try {
-    if (command === 'build') process.exitCode = build(args)
-    else if (command === 'stage' && args.length === 2) {
+    if (command === 'stage' && args.length === 2) {
       const kept = stage(args[0], args[1])
       console.log(`staged ${kept.length} GStreamer plugins in ${args[1]}`)
     } else if (command === 'verify' && args.length === 1) {
       const names = verify(args[0])
       console.log(`${names.length} GStreamer plugins, all core, base or good:\n${names.join('\n')}`)
     } else {
-      console.error(
-        'usage: appimage-gst.mjs stage <plugin folder> <folder> | verify <AppDir> | build [args]',
-      )
+      console.error('usage: appimage-gst.mjs stage <plugin folder> <folder> | verify <AppDir>')
       process.exitCode = 2
     }
   } catch (error) {

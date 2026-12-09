@@ -47,8 +47,8 @@ describe('videoNotice', () => {
     const notes = ['fallback', 'openh264-offer']
     expect(asksMediaHelp(notes)).toBe(true)
     expect(noticeHelp(notes, appimage)).toBe(appimage)
-    expect(videoNotice(notes, [], [], 'webm', 'mp4', noticeHelp(notes, appimage))).toContain(
-      ' Turn on “OpenH264',
+    expect(videoNotice(notes, [], [], 'webm', 'mp4', noticeHelp(notes, appimage))).toBe(
+      'Exported. GladOffice cannot write MP4 on this computer yet, so the video was saved as WebM. Turn on “OpenH264 Video Codec provided by Cisco Systems, Inc.” in Settings › Video export to write MP4.',
     )
     expect(noticeHelp(notes, APT)).toBeNull()
     expect(noticeHelp(['fallback', 'no-h264'], APT)).toBe(APT)
