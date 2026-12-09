@@ -73,24 +73,54 @@ function renameRunText(runXml: string, toDeleted: boolean): string {
   return parts.open + inner + parts.close
 }
 
+const RANGE_MARKERS = new Set([
+  'w:commentRangeStart',
+  'w:commentRangeEnd',
+  'w:bookmarkStart',
+  'w:bookmarkEnd',
+  'w:proofErr',
+  'w:permStart',
+  'w:permEnd',
+])
+
 function wrapRuns(innerXml: string, mark: BlockRevisionMark, nextId?: () => string): string {
-  return splitXmlChildren(innerXml)
+  // consecutive runs, and the range markers between them, share one wrapper as Word writes
+  // them; markers after the last run of a stretch stay outside it
+  let runs: string[] = []
+  let between: string[] = []
+  const flush = () => {
+    const open = markerXml(nextId ? { ...mark, id: nextId() } : mark).replace(/\/>$/, '>')
+    const out = runs.length ? `${open}${runs.join('')}</w:${mark.kind}>` : ''
+    const rest = between.join('')
+    runs = []
+    between = []
+    return out + rest
+  }
+  const other = (child: { name: string; xml: string }) => {
+    // runs already inside a revision of the same kind stay as they are; a
+    // deleted insertion nests the deletion inside the insertion (Word's form)
+    if (child.name === `w:${mark.kind}`) return child.xml
+    if (child.name === 'w:ins' || child.name === 'w:del' || RUN_CONTAINERS.has(child.name)) {
+      const parts = splitElement(child.xml)
+      return parts ? parts.open + wrapRuns(parts.inner, mark, nextId) + parts.close : child.xml
+    }
+    return child.xml
+  }
+  const out = splitXmlChildren(innerXml)
     .map((child) => {
       if (child.name === 'w:r') {
-        const run = mark.kind === 'del' ? renameRunText(child.xml, true) : child.xml
-        const open = markerXml(nextId ? { ...mark, id: nextId() } : mark).replace(/\/>$/, '>')
-        return `${open}${run}</w:${mark.kind}>`
+        runs.push(...between, mark.kind === 'del' ? renameRunText(child.xml, true) : child.xml)
+        between = []
+        return ''
       }
-      // runs already inside a revision of the same kind stay as they are; a
-      // deleted insertion nests the deletion inside the insertion (Word's form)
-      if (child.name === `w:${mark.kind}`) return child.xml
-      if (child.name === 'w:ins' || child.name === 'w:del' || RUN_CONTAINERS.has(child.name)) {
-        const parts = splitElement(child.xml)
-        return parts ? parts.open + wrapRuns(parts.inner, mark, nextId) + parts.close : child.xml
+      if (runs.length && RANGE_MARKERS.has(child.name)) {
+        between.push(child.xml)
+        return ''
       }
-      return child.xml
+      return flush() + other(child)
     })
     .join('')
+  return out + flush()
 }
 
 /** Add the paragraph-mark marker as the first child of w:pPr/w:rPr (schema order). */
