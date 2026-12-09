@@ -607,7 +607,9 @@ describe('artboard agent template tools', () => {
     // budget stays 39,336, as before those ops; the masters group and design_read's masters
     // flag (2026-12-02) fit under it. 39,502 with the parity ops (duplicateElement, autoAnimate,
     // setWordArt, addSmartArt, setCamera) and the effects topic (AI parity, 2026-12-07): their
-    // names and one topic line, the group summaries shortened first.
+    // names and one topic line, the group summaries shortened first. 39,874 with svg_asset_search's
+    // style and category filters (2026-12-08), back to 39,327 by dropping prompt and parameter
+    // wording the tool texts already say; the budget is unchanged.
     expect(bytes, `${bytes} UTF-8 bytes`).toBeLessThanOrEqual(39_502)
   })
 })

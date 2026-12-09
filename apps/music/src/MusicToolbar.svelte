@@ -524,6 +524,7 @@
         at={humAt}
         target={humAt.target}
         file={humAt.file}
+        front={player.front}
         onClose={() => (humAt = null)}
       />
     {/if}

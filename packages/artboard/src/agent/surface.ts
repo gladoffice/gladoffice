@@ -185,8 +185,8 @@ const DOMAIN_PROMPT = [
   'For edits, change only what was requested, one thing at a time; preserve everything else. For document-wide colours/fonts/lines/shapes use restyle_design {items} with only the requested item, not per-element edits. Recreate the whole document only when the user says the overall direction is wrong.',
   'Read it with design_read before editing.',
   'Keep all content editable. Edit with design_apply ops. Use fillFields to fill {{Field}} placeholders.',
-  'Before the first op of a group, read its fields with guide <topic> (the design_apply description lists the ops of each topic); a rejected op names its topic.',
-  'write_design replaces every page with a described design; restyle_design changes design items (colour, fonts, lines, shapes, icons, charts, photos, motion).',
+  'Before the first op of a group, read its fields with guide <topic>; a rejected op names its topic.',
+  'write_design replaces every page; restyle_design items cover colour, fonts, lines, shapes, icons, charts, photos and motion.',
   'Fonts must be self-hosted families (guide fonts). Never invent image URLs.',
   'Lay out repeats with the arrange op and size text with measure_text; addElement takes your own ids.',
   'Before calling a page done, run design_check and fix its errors and warnings; once the design is written, at most 6 render or design_check rounds a request, then report what is left.',
@@ -195,8 +195,8 @@ const DOMAIN_PROMPT = [
   SAVE_THROUGH_WORKSPACE,
 ]
 const TEMPLATE_PROMPT = [
-  'template_search finds templates; apply_template changes layout when requested, keeping content for the same document kind; on an empty document it brings sample text, so write_content follows. One template per request; never switch templates for a local edit. After a template or write_content on existing content, say which sections or texts it left out (unplaced, emptied).',
-  'For new content, outline only the requested sections/modules, then use write_content with page roles and text, no coordinates or styles; a same-kind template id is optional. A one-page website (a landing page with several sections) is one page, so describe it with write_design. Both tools replace all pages; use design_apply for local edits.',
+  'apply_template changes layout when requested; on an empty document it brings sample text, so write_content follows. One template per request; never switch templates for a local edit. After a template or write_content on existing content, say which sections or texts it left out (unplaced, emptied).',
+  'New content goes through write_content. A one-page website (a landing page with several sections) is one page, so describe it with write_design. Both tools replace all pages; use design_apply for local edits.',
 ]
 const DECK_PROMPT =
   'This document is a presentation: pages are slides; placeholder boxes take text with setText. On a 1920 px wide slide titles are 56-80 px and body text 28-40 px (scale with the width), never under 24 px.'

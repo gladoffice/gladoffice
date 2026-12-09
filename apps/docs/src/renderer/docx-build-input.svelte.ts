@@ -5,5 +5,6 @@ import type { DocxBuildInput } from './docx-build-jobs'
 export function snapshotDocxBuildInput(input: DocxBuildInput): DocxBuildInput {
   // The 3D pass only reads top-level pictures with model attributes.
   const content = input.pmJson.content?.filter((node) => model3dOf(node.attrs))
-  return $state.snapshot({ ...input, pmJson: { type: 'doc', content } })
+  // the save job adds the options' one function, documentPass, on its own side
+  return $state.snapshot({ ...input, pmJson: { type: 'doc', content } }) as DocxBuildInput
 }

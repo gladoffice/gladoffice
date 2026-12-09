@@ -443,6 +443,41 @@ describe('no editor before the first open', () => {
     expect(browser.fetched[0]).toBe(`${base}assets/code-print.js`)
   })
 
+  it('likely parts asked for while the idle preload fills every slot follow when a slot frees', async () => {
+    // a tab opened behind asks for them when it comes to the front, perhaps mid-preload
+    // (docs/spec/shell.md, Background tabs rest)
+    let release!: () => void
+    const gate = new Promise<void>((resolve) => (release = resolve))
+    const many = Array.from({ length: 6 }, (_, i) => `assets/docs-${i}.js`)
+    const held = () =>
+      new ReadableStream({
+        async start(controller) {
+          await gate
+          controller.enqueue(new Uint8Array([1]))
+          controller.close()
+        },
+      })
+    const browser = installBrowser(
+      { ...openings, docs: many },
+      { ...openings, docs: many },
+      undefined,
+      (url) => (url.includes('code-print') ? 'abcd' : held()),
+      { code: ['assets/code-print.js'] },
+    )
+    const tab = await startTab()
+    await vi.advanceTimersByTimeAsync(IDLE + 2000)
+    await vi.waitFor(() => expect(browser.fetched).toHaveLength(4))
+    await tab.prefetch.prefetchEditor('code')
+    await vi.advanceTimersByTimeAsync(2000)
+    expect(browser.fetched).not.toContain(`${base}assets/code-print.js`)
+    release()
+    await vi.advanceTimersByTimeAsync(2000)
+    await vi.waitFor(() => expect(browser.fetched).toContain(`${base}assets/code-print.js`))
+    // and the idle preload goes on to its last file
+    await vi.advanceTimersByTimeAsync(2000)
+    await vi.waitFor(() => expect(browser.fetched).toContain(`${base}assets/docs-5.js`))
+  })
+
   it('the idle preload runs on an unmetered connection only', async () => {
     for (const connection of [
       { saveData: true },

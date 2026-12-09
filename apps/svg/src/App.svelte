@@ -10,8 +10,18 @@
   import { usePlayback } from './hooks/usePlayback.svelte'
   import { setEditor, type Editor } from './store/editor.svelte'
   import { htmlLang, isLang } from '@gladoffice/i18n'
+  import type { FrontSignal } from '@gladoffice/platform/front'
 
-  let { editor, onImportLottie }: { editor: Editor; onImportLottie(): void } = $props()
+  let {
+    editor,
+    front,
+    onImportLottie,
+  }: {
+    editor: Editor
+    /** the tab is in front (`EditorContext.front`) */
+    front?: FrontSignal | undefined
+    onImportLottie(): void
+  } = $props()
 
   // One editor per tab, for the tab's whole life.
   // svelte-ignore state_referenced_locally
@@ -19,7 +29,7 @@
   // svelte-ignore state_referenced_locally
   useKeyboardShortcuts(editor)
   // svelte-ignore state_referenced_locally
-  usePlayback(editor)
+  usePlayback(editor, front)
 
   const mode = $derived(editor.mode.mode)
 </script>

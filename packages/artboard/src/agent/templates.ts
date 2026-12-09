@@ -144,7 +144,7 @@ export const TEMPLATE_SEARCH_INPUT = {
   properties: {
     query: {
       type: 'string',
-      description: 'a topic, style or kind of document, in any language',
+      description: 'a topic, style or kind of document',
     },
     category: {
       type: 'string',

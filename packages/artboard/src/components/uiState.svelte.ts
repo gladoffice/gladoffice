@@ -118,6 +118,12 @@ class UiState {
    * PowerPoint say the macros are not saved (docs/spec/conversions.md, 11)
    */
   macros = $state(false)
+  /**
+   * the editor's tab is in front (`EditorContext.front`): behind, a playing video's playhead
+   * moves on a slow timer and a voice recording's meter rests (docs/spec/shell.md,
+   * Background tabs rest)
+   */
+  front = $state(true)
   /** the chart whose Edit data dialog is open (its toolbar button, or a double-click) */
   chartData = $state<string | null>(null)
   /** the picture the Living Photo panel edits (docs/spec/living-photo.md, 4.2) */
@@ -193,6 +199,7 @@ class UiState {
     this.exportFormat = null
     this.exportDoc = null
     this.macros = false
+    this.front = true
   }
 
   /** V, Esc or leaving the Draw panel: no pen, eraser or shape armed */

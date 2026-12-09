@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { onDestroy } from 'svelte'
+  import { onDestroy, untrack } from 'svelte'
   import { AudioLines, Mic, Play, Speech, Square } from 'lucide'
   import { Upload } from '../../../vendor/lucide/icons'
   import { t } from '../../../i18n'
@@ -23,6 +23,7 @@
   } from '../../../video/clips'
   import { CLIP_MAX_BYTES, videoLength } from '../../../video/model'
   import { toast } from '../../overlays.svelte'
+  import { ui } from '../../uiState.svelte'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { onPressOutside } from '@gladoffice/ui/popover-dismiss'
   import {
@@ -203,14 +204,21 @@
     }
     rec = { state: 'recording', since: performance.now() }
     onRecordStart?.(at)
+  }
+  // the meter and the clock run while recording in front; behind, the take records on
+  // (docs/spec/shell.md, Background tabs rest)
+  $effect(() => {
+    if (rec.state !== 'recording' || !ui.front) return
+    const since = rec.since
     const tick = () => {
-      if (rec.state !== 'recording' || !takeNow) return
+      if (!takeNow) return
       level = takeNow.level()
-      elapsed = performance.now() - rec.since
+      elapsed = performance.now() - since
       frame = requestAnimationFrame(tick)
     }
-    tick()
-  }
+    untrack(tick)
+    return () => cancelAnimationFrame(frame)
+  })
 
   async function stop() {
     if (rec.state === 'count') {

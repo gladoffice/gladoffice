@@ -30,10 +30,14 @@ export const sharedHelpers =
  * load the rule already, and the shell loads the error only when an open fails. Left to
  * Rollup, the error joined a 48 KB shell chunk that the SVG editor's first open then loaded
  * (1,351 ms of 1,270), and in the `svelte` chunk it put the image editor's first open over
- * its budget (862 ms of 860). Neither module imports more than the other.
+ * its budget (862 ms of 860). Neither module imports more than the other. The tabs' front
+ * signal (`@gladoffice/platform/front`, about 0.3 KB; shell.md, Background tabs rest) joins
+ * them: SVG's playback opens with it, and Image's first open reads the signal without it; left
+ * to Rollup it brought the 70 KB shell chunk into SVG's first open (1,383 ms of 1,270), in the
+ * `svelte` chunk it put Image's and Code's over their budgets.
  */
 export const formatVersion =
-  /\/packages\/(?:gladformat\/src\/version|platform\/src\/newer-format)\.ts$/
+  /\/packages\/(?:gladformat\/src\/version|platform\/src\/(?:newer-format|front))\.ts$/
 
 /**
  * The reuse helpers that the editors' openings share, each well under 1 KB: markup escaping
@@ -372,7 +376,8 @@ export const docsPrintParts = /\/apps\/docs\/src\/web\/pdf-export\/[^/]+\.ts$/
  * opening loads; the Markdown reader and writer and the HTML import
  * (`renderer/markdown-files.ts`, `renderer/html-import.ts`), which Save As Markdown, an HTML
  * `w:altChunk` part and the AI's create_document load on use; the HTML export writer
- * (`renderer/html-export.ts`); the inline save's chart patcher; and the code of the AI's list,
+ * (`renderer/html-export.ts`); the inline save's chart patcher and its data-binding pass, which
+ * the inline parse also loads for a file with bound controls (`docx-data-binding.ts`); and the code of the AI's list,
  * tab-stop, row-height, cover-page, arrange, bookmark-delete and find-replace ops with the list marker overlay they share with the list dialogs
  * (`ai/more-ops.ts` and what it imports, `editor/numbering-overlay.ts`, the number styles
  * `editor/list-formats.ts` the define dialogs share, Word's multilevel list library
@@ -384,7 +389,7 @@ export const docsPrintParts = /\/apps\/docs\/src\/web\/pdf-export\/[^/]+\.ts$/
  * in `docs-print` from 2026-11-25, where a chart or an .md file cost about 208 KiB cold.
  */
 export const docsTextParts =
-  /\/(?:apps\/docs\/src\/web\/(?:markdown-session|text-format-adapter)|apps\/docs\/src\/renderer\/(?:html-export|markdown-files|html-import|multilevel-library|numbering-dialog-actions)|packages\/docs-core\/src\/(?:chart-part-patches|editor\/protected-render\/chart-(?:svg|axes|plots)|editor\/(?:numbering-overlay|list-formats)|ai\/(?:more-ops|list-ops|tab-ops|table-row-ops|cover-op|arrange-op|bookmark-delete-op|find-replace-op)))\.ts$/
+  /\/(?:apps\/docs\/src\/web\/(?:markdown-session|text-format-adapter)|apps\/docs\/src\/renderer\/(?:html-export|markdown-files|html-import|multilevel-library|numbering-dialog-actions)|packages\/docs-core\/src\/(?:chart-part-patches|docx-data-binding|editor\/protected-render\/chart-(?:svg|axes|plots)|editor\/(?:numbering-overlay|list-formats)|ai\/(?:more-ops|list-ops|tab-ops|table-row-ops|cover-op|arrange-op|bookmark-delete-op|find-replace-op)))\.ts$/
 
 /**
  * The LaTeX parser of equations and the OMML → LaTeX reader (`@gladoffice/math-latex/parse`,

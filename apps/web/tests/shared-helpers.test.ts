@@ -33,6 +33,11 @@ describe('shared helpers in the svelte chunk', () => {
       // chunk it brought that 9 KB chunk into Audio's first open, the only one without it
       'packages/platform/src/same-bytes.ts',
     ]
+    // the front signal of every tab joins SVG's format-version chunk instead: left to Rollup
+    // it brought a 70 KB shell chunk into SVG's first open, in this chunk it put Image's and
+    // Code's over their budgets
+    expect(sharedHelpers.test('/repo/packages/platform/src/front.ts')).toBe(false)
+    expect(sharedLibraryChunk('/repo/packages/platform/src/front.ts')).toBe('format-version')
     for (const file of files) {
       expect(sharedHelpers.test(`/repo/${file}`)).toBe(true)
       expect(readFileSync(resolve(repo, file), 'utf8')).not.toMatch(

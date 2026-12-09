@@ -2,6 +2,7 @@
 // An animation's playback on the canvas (docs/spec/image-editor.md, Animation → Playback):
 // every frame not skipped is composed first, each with the shared layers, then shown in turn
 // for its delay over the speed, as many times as the loop says. Display only.
+import { whileFront, type FrontSignal } from '@gladoffice/platform/front'
 import type { PictureDoc } from '../doc'
 import { composite } from '../layers/composite'
 import type { Layer } from '../pixels'
@@ -40,12 +41,15 @@ export function compose(doc: PictureDoc): Shot[] {
 /**
  * Shows `shots` in turn: `show(shot)` for each, for its delay over `speed()`; `plays` times
  * through (0: until stopped), then `show(null)`. Returns the stop, which shows nothing more.
+ * Behind its tab it waits on the frame shown and goes on from it in front (docs/spec/shell.md,
+ * Background tabs rest).
  */
 export function run(
   shots: readonly Shot[],
   plays: number,
   speed: () => number,
   show: (shot: Shot | null) => void,
+  front?: FrontSignal,
 ): () => void {
   let at = 0
   let round = 0
@@ -63,7 +67,12 @@ export function run(
       step()
     }, shot.delay / speed())
   }
-  if (shots.length) step()
-  else show(null)
-  return () => clearTimeout(timer)
+  if (!shots.length) {
+    show(null)
+    return () => {}
+  }
+  return whileFront(front, () => {
+    step()
+    return () => clearTimeout(timer)
+  })
 }

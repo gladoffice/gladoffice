@@ -5,6 +5,7 @@
   import QuickAccess from '@gladoffice/ui/QuickAccess.svelte'
   import LibraryButton from '@gladoffice/ui/svelte/LibraryButton.svelte'
   import { plainClick } from '@gladoffice/ui/plain-click'
+  import type { FrontSignal } from '@gladoffice/platform/front'
   import type { PictureDoc } from './doc'
   import ImageEditor from './ImageEditor.svelte'
   import { PACKS } from './packs'
@@ -31,6 +32,7 @@
     libraryHref,
     start,
     onBusy,
+    front,
     editor = $bindable(),
   }: {
     doc: PictureDoc
@@ -60,6 +62,8 @@
     start?: { open(): void; library?(): void; libraryHref?: string }
     /** a long action closing the tab would stop (`EditorContext.onBusy`) */
     onBusy?: (message: string | null) => void
+    /** whether the tab is in front (`EditorContext.front`) */
+    front?: FrontSignal | undefined
     editor?:
       | {
           undo(): void
@@ -138,6 +142,7 @@
     {openPicture}
     {start}
     {onBusy}
+    {front}
     packs={openLibrary ? [...PACKS, libraryPack(openLibrary)] : PACKS}
   />
 </div>
