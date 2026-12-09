@@ -1162,6 +1162,39 @@ describe('gladoffice docs: comments, revisions, header/footer, images, charts', 
     expect(read.json().detail.headerFooter.footer).toBe('Printed {DATE}, page {PAGE}')
   })
 
+  it("unlinking copies the inherited header whole, logo included, and reads the last section's first-page flag", async () => {
+    const dir = tempDir()
+    const copy = join(dir, 'letterhead.docx')
+    const { buildLetterheadSectionsDocx } = await import(HELPERS)
+    writeFileSync(copy, await buildLetterheadSectionsDocx('<w:titlePg/>'))
+    const ops = join(dir, 'ops.json')
+    writeFileSync(
+      ops,
+      JSON.stringify([
+        { op: 'set_header_footer', kind: 'header', section: 2, linkToPrevious: false },
+        { op: 'set_header_footer', kind: 'header', view: 'first', off: true },
+      ]),
+    )
+    const r = await run(['docs', 'apply', copy, '--ops', ops, '--json'])
+    expect(r.code, r.stdout).toBe(0)
+    const zip = await zipOf(copy)
+    const xml = await zip.file('word/document.xml')!.async('string')
+    const last = xml.match(/<w:sectPr[\s\S]*?<\/w:sectPr>/g)!.at(-1)!
+    const rId = /<w:headerReference w:type="default" r:id="([^"]+)"/.exec(last)![1]
+    const rels = await zip.file('word/_rels/document.xml.rels')!.async('string')
+    const target = new RegExp(`Id="${rId}"[^>]*Target="([^"]+)"`).exec(rels)![1]
+    expect(target).not.toBe('header1.xml')
+    const part = await zip.file(`word/${target}`)!.async('string')
+    expect(part).toContain('Letterhead')
+    expect(part).toContain('<w:tbl>')
+    expect(part).toContain('r:embed="rId1"')
+    expect(await zip.file(`word/_rels/${target}.rels`)!.async('string')).toContain(
+      'media/image1.png',
+    )
+    const read = await run(['docs', 'read', copy, '--header-footer', '--json'])
+    expect(read.json().detail.headerFooter.titlePg).toBe(false)
+  })
+
   it("writes a later section's header, unlinks it and switches odd and even pages off", async () => {
     const dir = tempDir()
     const copy = join(dir, 'hf-sections.docx')

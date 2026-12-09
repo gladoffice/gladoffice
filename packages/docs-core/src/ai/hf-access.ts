@@ -4,7 +4,6 @@
 import type { HeaderFooter } from '@gladoffice/docx-engine'
 import {
   hfCommitTarget,
-  hfLinked,
   resolveHf,
   sharedPartKeys,
   withHfLink,
@@ -76,13 +75,7 @@ export function setHf(store: HfStore, req: HfRequest): string | null {
     return null
   }
   if (req.linkToPrevious !== undefined) {
-    const state = store.state()
-    if (req.linkToPrevious === false && hfLinked(state, si, kind, view)) {
-      const inherited = resolveHf(state, si, kind, view)
-      if (inherited.images?.length || hasLayout(inherited.value))
-        return 'the inherited part has pictures, tables or text boxes an own copy would lose; keep it linked'
-    }
-    const next = withHfLink(state, si, kind, view, req.linkToPrevious)
+    const next = withHfLink(store.state(), si, kind, view, req.linkToPrevious)
     if (!next) return 'linkToPrevious needs a section after the first'
     store.setEdits(next.edits)
     store.setLinks(next.links)
@@ -98,8 +91,4 @@ export function setHf(store: HfStore, req: HfRequest): string | null {
   for (const key of sharedPartKeys(state, target.owner, kind, view)) delete edits[key]
   store.setEdits({ ...edits, [target.key]: applyHfText(current, req.text, req.format) })
   return null
-}
-
-function hasLayout(value: HeaderFooter | null): boolean {
-  return !!value?.paras?.some((p) => p.cells || p.boxAnchored || p.runs.some((r) => r.image))
 }

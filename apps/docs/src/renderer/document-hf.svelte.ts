@@ -144,7 +144,12 @@ export function createDocumentHf(
     if (!target) return false
     // functional: two commits in one turn (Remove Page Numbers on both strips, an
     // editor exit racing an AI set) must both land
-    setSectionHfEdits((m) => ({ ...m, [target.key]: next }))
+    // the editor builds the strip from its text; the part it was copied from (Link to
+    // Previous off) still supplies the pictures and tables the save keeps
+    setSectionHfEdits((m) => {
+      const sourcePart = next.sourcePart ?? m[target.key]?.sourcePart
+      return { ...m, [target.key]: sourcePart ? { ...next, sourcePart } : next }
+    })
     return true
   }
 

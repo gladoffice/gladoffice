@@ -880,6 +880,11 @@ export interface HeaderFooter {
    * set). Absent = legacy single centered line.
    */
   paras?: HfParagraph[]
+  /**
+   * rId of the part this one was copied from (Link to Previous switched off): a new part
+   * starts from that part's XML and relationships, so its pictures and tables survive.
+   */
+  sourcePart?: string
 }
 
 /** Placeholder for NUMPAGES (total pages) fields in headers/footers; the renderer substitutes the total page count and saving writes the field back (PAGE uses PAGE_MARK the same way) */

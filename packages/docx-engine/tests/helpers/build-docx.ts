@@ -131,6 +131,56 @@ export async function buildDocx(options: BuildDocxOptions): Promise<Uint8Array> 
   return zip.generateAsync({ type: 'uint8array', compression: 'DEFLATE' })
 }
 
+const LOGO_HEADER_XML =
+  '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+  '<w:hdr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"' +
+  ' xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"' +
+  ' xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"' +
+  ' xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"' +
+  ' xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture">' +
+  '<w:p><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0">' +
+  '<wp:extent cx="381000" cy="190500"/><wp:docPr id="1" name="Logo"/>' +
+  '<a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">' +
+  '<pic:pic><pic:blipFill><a:blip r:embed="rId1"/></pic:blipFill></pic:pic>' +
+  '</a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>' +
+  '<w:tbl><w:tr><w:tc><w:p><w:r><w:t>Cell</w:t></w:r></w:p></w:tc></w:tr></w:tbl>' +
+  '<w:p><w:r><w:t>Letterhead</w:t></w:r></w:p>' +
+  '</w:hdr>'
+
+/**
+ * Three sections (blocks "A", "B", "C"); the first owns a letterhead header (logo picture
+ * `rId20`, a table, the line "Letterhead"), the others inherit it. `sectPr` adds to every
+ * section's properties.
+ */
+export function buildLetterheadSectionsDocx(sectPr = ''): Promise<Uint8Array> {
+  const para = (text: string, props?: string) =>
+    `<w:p>${props === undefined ? '' : `<w:pPr><w:sectPr>${props}${sectPr}</w:sectPr></w:pPr>`}<w:r><w:t>${text}</w:t></w:r></w:p>`
+  return buildDocx({
+    bodyXml:
+      para('A', '<w:headerReference w:type="default" r:id="rId20"/>') + para('B', '') + para('C'),
+    sectPrExtra: sectPr,
+    withImage: true,
+    extraRels:
+      '<Relationship Id="rId20" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header1.xml"/>',
+    extraParts: [
+      {
+        path: 'word/header1.xml',
+        xml: LOGO_HEADER_XML,
+        contentType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml',
+      },
+      {
+        path: 'word/_rels/header1.xml.rels',
+        xml:
+          '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+          '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+          '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image1.png"/>' +
+          '</Relationships>',
+        contentType: 'application/vnd.openxmlformats-package.relationships+xml',
+      },
+    ],
+  })
+}
+
 export const IMAGE_PARAGRAPH_XML =
   '<w:p><w:r><w:drawing><wp:inline><wp:extent cx="914400" cy="914400"/>' +
   '<a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">' +

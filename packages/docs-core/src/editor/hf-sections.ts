@@ -179,7 +179,9 @@ export function ownHf(
       ? docImages(state.parsed, kind, variant)
       : undefined
   const own = sec ? state.edits[editKey(sec.lastBlockIndex, kind, variant)] : undefined
-  if (own) return { value: own, images }
+  // a copy made by Link to Previous off shows the pictures of the part it copies
+  if (own)
+    return { value: own, images: rId ? images : (parts?.[own.sourcePart ?? '']?.images ?? images) }
   if (rId) {
     const shared = pendingForRef(state, kind, variant, rId)
     return { value: shared ?? hfFromPart(parts?.[rId]), images }
@@ -237,8 +239,9 @@ export function hfCommitTarget(
 
 /**
  * Link to Previous: on = delete the section's own part (its pending edit goes
- * with it; the part it now inherits is untouched); off = the inherited content
- * becomes the section's own part.
+ * with it; the part it now inherits is untouched); off = the inherited part is
+ * copied whole into the section's own part, as Word does (`sourcePart`: the save
+ * starts from that part's XML and relationships).
  */
 export function withHfLink(
   state: HfSectionState,
@@ -254,7 +257,9 @@ export function withHfLink(
     const { [key]: _dropped, ...edits } = state.edits
     return { edits, links: { ...state.links, [key]: true } }
   }
-  const copy = resolveHf(state, si, kind, variant).value ?? { text: '' }
+  const { value, owner } = resolveHf(state, si, kind, variant)
+  const sourcePart = refOf(state.sections[owner], kind, variant) ?? value?.sourcePart
+  const copy = { ...(value ?? { text: '' }), ...(sourcePart ? { sourcePart } : {}) }
   const { [key]: _unlinked, ...links } = state.links
   return { edits: { ...state.edits, [key]: copy }, links }
 }
