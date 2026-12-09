@@ -28,11 +28,11 @@ const brief = (tool: AgentToolCapability, description: string): AgentToolCapabil
 export const DOCS_LIBRARY_TOOLS: AgentToolCapability[] = [
   brief(
     pictureSearchTool(''),
-    'Find GladOffice library pictures (never generated) by words in any language; kinds reach textures, patterns, graphics, decorations, logos; type filters (photo, 3d…). Then insert_picture {name}.',
+    'Find GladOffice library pictures (never generated) by words in any language. Then insert_picture {name}.',
   ),
   brief(
     SVG_ASSET_SEARCH_TOOL,
-    'Find GladOffice SVG assets (icons, illustrations, characters) by words in any language; for people prefer humaaans, open-peeps, kenney-toon, kenney-shape. Then insert_picture {asset}.',
+    'Find GladOffice SVG assets by words in any language; for people prefer the humaaans, open-peeps and kenney styles. Then insert_picture {asset}.',
   ),
 ]
 
