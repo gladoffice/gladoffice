@@ -70,7 +70,7 @@ import {
 import { validateOp } from './validate-op'
 import { retouchOp } from './retouch'
 import { AUTO_OP_NAMES, autoOp } from './auto'
-import { meanChroma } from '../adjust/chroma'
+import { MODEL_OP_NAMES, modelOp } from './models'
 import { STROKE_OP_NAMES, strokeOp } from './strokes'
 import { pixelOp } from './pixel'
 import { LAYER_EXTRA_OP_NAMES, layerExtraOp, shapeLabel } from './layer-extras'
@@ -320,6 +320,13 @@ async function run(
       needPixels: (editing) => needPixels(doc, def, editing),
       renderOn: (label, render) => renderOn(doc, label, render),
       ...(env.filter ? { filter: env.filter } : {}),
+    })
+  if (MODEL_OP_NAMES.has(def.op))
+    return modelOp(doc, def, raw, env, {
+      pick: () => pick(doc, def, raw),
+      needPixels: () => needPixels(doc, def),
+      fail: (message, reason) => fail(message, def, reason),
+      label: labelOf(def, raw, env),
     })
   if (def.op === NEW_IMAGE_OP) return newImage(doc, raw)
   if (def.op === RECOGNIZE_TEXT_OP) return recognizeText(doc, raw, env, (m) => fail(m, def))
@@ -859,56 +866,6 @@ async function other(
       let clear = 0
       doc.edit('removeBackground', (p) => void (clear = cutAlpha(p, mask)), layer)
       return `background removed from #${doc.active}: ${Math.round((clear / mask.length) * 100)}% of it transparent`
-    }
-    case 'upscale': {
-      pick(doc, def, raw)
-      needPixels(doc, def)
-      const scale = raw.scale as UpscaleScale
-      if (doc.width * scale > MAX_SIDE || doc.height * scale > MAX_SIDE)
-        throw fail(
-          `${doc.width * scale} × ${doc.height * scale} is too large: at most ${MAX_SIDE} px a side`,
-          def,
-          'out_of_range',
-        )
-      // the stack's layer, never its mask when the mask is the paint target
-      const layer = doc.layers[doc.active]!
-      const result = await env.upscale!(layer.pixels, scale)
-      // with the menu command's chunk, loaded on use (apps/web/config/shared-helpers.ts, upscaleParts);
-      // the batch's group makes its steps one
-      const { upscaleSteps } = await import('../size/upscale')
-      upscaleSteps(doc, layer, scale, result, labelOf(def, raw, env))
-      return scale === 1
-        ? `#${doc.active} enhanced`
-        : `upscaled ${scale}×: now ${doc.width} × ${doc.height}`
-    }
-    case 'colorize': {
-      pick(doc, def, raw)
-      needPixels(doc, def)
-      // the stack's layer, never its mask when the mask is the paint target
-      const layer = doc.layers[doc.active]!
-      const src = layer.pixels
-      const mask = doc.selection ?? undefined
-      const before = meanChroma(src, mask)
-      const dst = await env.colorize!(src, ((raw.strength as number | undefined) ?? 100) / 100)
-      if (doc.selection) masked(src, dst, doc.selection)
-      const box = doc.selection
-        ? bounds(doc.selection, doc.width, doc.height)
-        : [0, 0, doc.width, doc.height]
-      if (!box) throw fail('the selection is empty: nothing changed', def)
-      doc.edit(labelOf(def, raw, env), (p) => p.data.set(dst.data), layer, [...box])
-      return `#${doc.active} colorized: mean chroma ${before} → ${meanChroma(dst, mask)}`
-    }
-    case 'smartDenoise': {
-      pick(doc, def, raw)
-      needPixels(doc, def)
-      const layer = doc.layers[doc.active]!
-      const keepGrain = (raw.keepGrain as number | undefined) ?? 0
-      const result = await env.denoise!(layer.pixels)
-      // the same mix and step as the Filter menu's, from the menu command's chunk
-      const { denoiseMix, upscaleSteps } = await import('../size/upscale')
-      denoiseMix(layer.pixels, result, keepGrain, doc.selection)
-      upscaleSteps(doc, layer, 1, result, labelOf(def, raw, env))
-      return `#${doc.active} denoised${doc.selection ? ' inside the selection' : ''}${keepGrain ? `, ${keepGrain}% grain kept` : ''}`
     }
     case 'insertPicture': {
       // an attached picture that cannot be used says why (its reader's message)
