@@ -356,4 +356,8 @@ it('an editor whose code failed to load shows the connection text', async () => 
   // the panel's own "check your connection" text, not the browser's
   expect(tab.failure).toBe(true)
   expect(tab.mounted).toBe(false)
+  // the browser's own words go only into Copy error details
+  expect(tab.failureMessage).toBe(
+    'Failed to fetch dynamically imported module: https://gladoffice.test/assets/code-A.js',
+  )
 })

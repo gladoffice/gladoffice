@@ -171,7 +171,9 @@ function receive(tab: Tab, data: EditorToShell): void {
     } else if (data.type === 'failed') {
       // the editor cannot open its file, perhaps after it mounted: the tab saves nothing.
       // Code that did not arrive gets the panel's own connection text, not the browser's.
-      tab.failure = isStaleChunkError(data.message) ? true : data.message
+      const notArrived = isStaleChunkError(data.message)
+      tab.failure = notArrived ? true : data.message
+      tab.failureMessage = notArrived ? data.message : undefined
       tab.failureStack = data.stack
       tab.failureLimit = data.limit === true
       tab.newerFormat = data.newer
