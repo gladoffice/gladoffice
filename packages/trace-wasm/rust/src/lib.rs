@@ -217,7 +217,6 @@ pub fn trace(labels: &[u32], width: usize, height: usize, layers: usize, p: &Par
                 length_threshold: fit.length_threshold,
                 max_iterations: fit.max_iterations,
                 splice_threshold: fit.splice_threshold,
-                ..SplineSegmentFitter::default()
             }),
             merge_diff: -1,
         }

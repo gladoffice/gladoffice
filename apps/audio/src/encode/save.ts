@@ -6,7 +6,7 @@
  */
 import { channelBuffers, remap, resample, type Channels } from '@gladoffice/audio-core'
 import { invokeNative, nativeCaps, withNativeFallback } from '@gladoffice/platform/native-compute'
-import { runWorkerTask } from '@gladoffice/platform/worker-task'
+import { runWorkerTask, untilAborted } from '@gladoffice/platform/worker-task'
 import type { FormatId } from '../formats'
 import type { EncodeJob } from './worker'
 
@@ -106,10 +106,11 @@ export async function encode(
         ).nativeMp3(channels, rate, kbps)
       : null
   if (!native) return cpu()
-  const bytes = await withNativeFallback(() => invokeNative(...native), cpu, 'mp3')
-  // the native call cannot be stopped: a Cancel meanwhile still cancels the save
-  signal?.throwIfAborted()
-  return bytes
+  // the native call cannot be stopped: a Cancel ends the save at once and its file is dropped
+  return untilAborted(
+    withNativeFallback(() => invokeNative(...native), cpu, 'mp3'),
+    signal,
+  )
 }
 
 /** a job in the encode Worker, the channels' buffers moved there (the caller's mix) */

@@ -1241,7 +1241,8 @@ no new third-party code.
   (`u32::MAX` = no region). `x-native-meta`: `{ "width", "height", "layers", "params" }`,
   `params` the WebAssembly's seven numbers (cut-out 0/1, corner threshold °, length
   threshold px, splice threshold °, simplify tolerance px, max iterations, decimals).
-  Answer: the tracer's text, UTF-8, exactly as the WebAssembly writes it.
+  Answer: the tracer's text, UTF-8, in the WebAssembly's format: the same shapes and labels;
+  outlines may differ by a few nodes (Same result, below).
 - **Caps:** `"trace": true`.
 - **Several cores:** a stacked trace fits each layer alone, so `trace_parallel` makes each
   layer's mask and fits it on up to 8 threads (a shared counter hands out layers one at a
@@ -1254,13 +1255,25 @@ no new third-party code.
   64 Mpx, the body exactly `width × height × 4` bytes, at most 2²⁴ layers and every label
   below `layers` or the no-region mark, each parameter finite and in range (cut-out 0 or 1,
   angles 0–180, lengths 0–1,000, iterations 0–100, decimals 0–8). Anything else is an
-  error, so the WebAssembly runs (`a_bad_request_is_refused_before_the_tracer`).
+  error, so the WebAssembly runs (`a_bad_request_is_refused_before_the_tracer`). A panic
+  inside the tracer cannot be caught in the release build (`catch_unwind` needs unwinding),
+  so it would close the app where the WebAssembly only traps its worker; test builds unwind
+  and check overflow, and `odd_label_maps_trace_without_a_panic` traces hundreds of odd maps
+  (noise, one-pixel regions, a label in pieces, unused labels, holes, 1 × N, N × 1) in both
+  modes on 1, 2 and 8 threads.
 - **The page's side:** a worker cannot reach the app, so `TraceClient` (the page) asks
   `nativeCaps()` before its first request and, when `trace` is there, tells the worker; the
   worker then sends each stacked trace's map to the page (`native-trace`), the page runs the
   command and answers with the text or the error (`native-reply`), and `nativeFirst` runs
-  the WebAssembly on any failure (`withNativeFallback`, label `trace`). Cut-out traces and
-  the browser keep the WebAssembly. `tracePicture` and `Core.trace` are asynchronous for it.
+  the WebAssembly on any failure (`withNativeFallback`, label `trace`); after one failure the
+  worker's later traces go straight to the WebAssembly, without another copy of the map.
+  Cut-out traces and the browser keep the WebAssembly. `tracePicture` and `Core.trace` are
+  asynchronous for it. A Cancel ends the worker and drops the native answer, but the native
+  trace cannot be stopped and finishes in the background (about a second at most on the
+  largest maps). A request's transfer list is handed over after the client's first
+  `nativeCaps()` answer, a tick later than before; no caller changes a buffer it transfers.
+- **Layers:** at most one a pixel (each is a region of at least one pixel), so a malformed
+  request cannot make the tracer size a table past the map.
 - **Same result:** the native and the WebAssembly tracer are the same code, but their f64
   maths functions (`atan2`, `sin`, `powi`) come from the system's library natively and from
   Rust's own in WebAssembly, so a corner can fall on the other side of a threshold. The
@@ -1268,8 +1281,10 @@ no new third-party code.
   95–100% of the outlines are byte-identical and the rest differ in a few nodes. The test
   scene `packages/trace-wasm/tests/fixtures/scene-*.txt` is the WebAssembly's text
   (`native-fixture.test.ts` checks it stays so); `the_native_trace_matches_the_web_builds`
-  holds the native text to it: the same shapes and labels, 90% of the outlines identical,
-  the rest's on-curve points within 2 px of the same box.
+  holds the native text to it: the same shapes and labels, the on-curve points of every
+  differing outline within 2 px of the same box, and on Linux 90% of the outlines
+  identical (measured with glibc only; the Windows and macOS maths libraries may round
+  elsewhere, so there the share is not checked).
 - **Release profile:** the tracer's crates (`gladoffice-trace-wasm`, `vtracer`,
   `visioncortex`, `flo_curves`) build at `opt-level = 3`, the rest of the app at `"s"`;
   at `"s"` the tracer was up to 1.7 times slower.
@@ -1321,25 +1336,36 @@ Worker ([audio.md](audio.md), Formats). The desktop app compiles the same wrappe
   little-endian. `x-native-meta`: `{ "rate", "kbps" }` (`kbps` 0 = 192). Answer: the MP3
   file.
 - **Caps:** `"mp3": true`.
-- **Same result, byte for byte:** the encoder calls maths functions (`sin`, `cos`, `powf`,
-  `log10`), whose last bit can differ natively, yet every file tested came out the
-  WebAssembly's, so the test holds it there
-  (`the_native_file_is_the_web_builds_byte_for_byte` against
-  `packages/audio-core/tests/fixtures/tone-1s-128.mp3`, which `mp3-native.test.ts` keeps the
-  WebAssembly's file; the 5-minute track below was identical too).
+- **Same result:** byte for byte on Linux; elsewhere the same frames. The encoder calls
+  maths functions (`sin`, `cos`, `powf`, `log10`), whose last bit can differ natively; with
+  glibc every file tested came out the WebAssembly's (the 5-minute track below too), and
+  `the_native_file_is_the_web_builds_byte_for_byte` holds it there against
+  `packages/audio-core/tests/fixtures/tone-1s-128.mp3` (`mp3-native.test.ts` keeps that the
+  WebAssembly's file). The MSVC and Apple libraries were never measured, so on Windows and
+  macOS the test checks the length (a constant bitrate makes it independent of the sound),
+  the frame header and the Info tag.
 - **One core:** MP3 frames share the bit reservoir, so a file is one serial encode; a split
   into parts would change the bytes. One call is one thread.
 - **Checked input** (the release build aborts on a panic): a rate of 32, 44.1 or 48 kHz
   (the page resamples others first), a bitrate of 0 or 32–320 kbit/s, a body of whole
-  stereo samples (a multiple of 8 bytes), not empty and at most 4 GiB. Anything else is an
-  error, so the Worker encodes (`a_bad_request_is_refused_before_the_encoder`).
+  stereo samples (a multiple of 8 bytes), not empty and at most 1 GiB (about 46 minutes at
+  48 kHz). Anything else is an error, so the Worker encodes
+  (`a_bad_request_is_refused_before_the_encoder`).
+- **Memory:** the app decodes the samples from the request's own body (no owned copy) and
+  the encoder sanitizes them in place and streams them frame by frame, so the app holds the
+  body and one copy of the samples, at most 2 GiB; the page holds its channels and their
+  interleaved copy. Past 1 GiB the page does not ask (`nativeMp3` answers null) and the
+  Worker, which takes the channels over, encodes. The trace command decodes its labels the
+  same way.
 - **The page's side:** audio-core's `nativeMp3(channels, rate, kbps)` (no app reached: it
   only builds the call, with `encodeAudio`'s stereo, rate and bitrate) answers the command,
   the samples and the metadata, or null at a rate MP3 has not, whose resampling stays in the
-  Worker, off the page. The editors run it on the page when `nativeCaps()` has `mp3`
+  Worker, off the page, and past 1 GiB of samples (`NATIVE_MP3_FRAMES`). The editors run it on the page when `nativeCaps()` has `mp3`
   (`apps/audio/src/encode/save.ts`, `apps/music/src/audio-encode.ts`) through
   `withNativeFallback` (label `mp3`); their Worker is the fallback. The native call cannot be
-  stopped: a Cancel meanwhile is honoured when it returns.
+  stopped, so a Cancel ends the save or export at once (`untilAborted`) and the encode
+  finishes in the background, its file dropped. Neither path reports progress for MP3 (the
+  Worker's encoder has no progress either).
 - **Release profile:** `rusty_mp3` builds at `opt-level = 3`; at `"s"` the 5-minute track
   took 13.1 s against 7.7 s (median of 3 at load 33).
 

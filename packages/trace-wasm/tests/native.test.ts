@@ -55,6 +55,15 @@ describe('nativeFirst', () => {
     expect(await nativeFirst(wasm, async () => new Uint8Array([0xff]))(map, PARAMS)).toBe('wasm')
     expect(wasm).toHaveBeenCalledTimes(2)
   })
+
+  it('after one native failure the worker’s later traces skip the native copy of the map', async () => {
+    const wasm = vi.fn(() => 'wasm')
+    const ask = vi.fn(async () => Promise.reject(new Error('refused')))
+    const text = nativeFirst(wasm, ask)
+    expect(await text(map, PARAMS)).toBe('wasm')
+    expect(await text(map, PARAMS)).toBe('wasm')
+    expect(ask).toHaveBeenCalledTimes(1)
+  })
 })
 
 class FakeWorker {

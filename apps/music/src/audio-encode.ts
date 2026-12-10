@@ -2,7 +2,7 @@
 /** Compressed audio export, isolated from playback in a short-lived module Worker. */
 import type { StereoBuffer } from '@gladoffice/music-core'
 import { invokeNative, nativeCaps, withNativeFallback } from '@gladoffice/platform/native-compute'
-import { runWorkerTask } from '@gladoffice/platform/worker-task'
+import { runWorkerTask, untilAborted } from '@gladoffice/platform/worker-task'
 import { writesM4a } from './aac-encode'
 
 export type AudioFormat = 'mp3' | 'ogg' | 'm4a' | 'flac'
@@ -59,8 +59,9 @@ export async function encodeAudio(
         ).nativeMp3([buffer.left, buffer.right], buffer.sampleRate)
       : null
   if (!native) return inWorker()
-  const bytes = await withNativeFallback(() => invokeNative(...native), inWorker, 'mp3')
-  // the native call cannot be stopped: a Cancel meanwhile still cancels the export
-  options.signal?.throwIfAborted()
-  return bytes
+  // the native call cannot be stopped: a Cancel ends the export at once and its file is dropped
+  return untilAborted(
+    withNativeFallback(() => invokeNative(...native), inWorker, 'mp3'),
+    options.signal,
+  )
 }

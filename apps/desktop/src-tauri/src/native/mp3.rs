@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Native MP3 encoding (docs/spec/native-compute.md, MP3 encoding): the web build's own encoder
-// wrapper (tools/mp3-wasm, rusty_mp3) compiled natively, byte for byte the same file.
+// wrapper (tools/mp3-wasm, rusty_mp3) compiled natively: the same file, byte for byte on Linux.
 use serde::Deserialize;
 use serde_json::Value;
 use tauri::ipc::{Request, Response};
@@ -12,8 +12,10 @@ pub fn caps() -> Value {
 
 /// The rates the page encodes MP3 at (audio-core's MP3_RATES); others are resampled first.
 const RATES: [u32; 3] = [32_000, 44_100, 48_000];
-/// About 3 hours of 48 kHz stereo; a longer sound goes to the WebAssembly encoder.
-const MAX_BYTES: usize = 4 << 30;
+/// About 46 minutes of 48 kHz stereo (audio-core's NATIVE_MP3_FRAMES): the body and its
+/// samples are both held while encoding, so a longer sound goes to the Worker, whose peak is
+/// no higher than before.
+const MAX_BYTES: usize = 1 << 30;
 
 #[derive(Deserialize)]
 struct Meta {
@@ -22,9 +24,9 @@ struct Meta {
     kbps: u32,
 }
 
-/// The MP3 file of interleaved stereo f32 little-endian `bytes`, every input checked first:
+/// The interleaved stereo samples of f32 little-endian `bytes`, every input checked first:
 /// the release build aborts on a panic, so nothing untested reaches the encoder.
-fn encode(bytes: &[u8], meta: &Meta) -> Result<Vec<u8>, String> {
+fn samples(bytes: &[u8], meta: &Meta) -> Result<Vec<f32>, String> {
     if !RATES.contains(&meta.rate) {
         return Err(format!("{} Hz is not encoded natively.", meta.rate));
     }
@@ -34,22 +36,34 @@ fn encode(bytes: &[u8], meta: &Meta) -> Result<Vec<u8>, String> {
     if bytes.is_empty() || !bytes.len().is_multiple_of(8) || bytes.len() > MAX_BYTES {
         return Err("The sound is not stereo float samples of a size encoded natively.".into());
     }
-    let pcm: Vec<f32> = bytes
+    Ok(bytes
         .chunks_exact(4)
         .map(|b| f32::from_le_bytes([b[0], b[1], b[2], b[3]]))
-        .collect();
-    gladoffice_mp3_wasm::encode(&pcm, meta.rate, meta.kbps)
+        .collect())
+}
+
+/// The MP3 file of checked samples; the encoder sanitizes them in place, with no copy.
+fn encode_samples(pcm: Vec<f32>, meta: &Meta) -> Result<Vec<u8>, String> {
+    gladoffice_mp3_wasm::encode_owned(pcm, meta.rate, meta.kbps)
         .map_err(|e| format!("MP3 encoding failed: {e:?}"))
+}
+
+#[cfg(test)]
+fn encode(bytes: &[u8], meta: &Meta) -> Result<Vec<u8>, String> {
+    encode_samples(samples(bytes, meta)?, meta)
 }
 
 #[tauri::command]
 pub async fn native_mp3_encode(request: Request<'_>) -> Result<Response, String> {
     let meta: Meta = serde_json::from_value(super::request_meta(&request)?)
         .map_err(|e| format!("The MP3 settings are not valid: {e}"))?;
-    let bytes = crate::body_bytes(request.body())
-        .ok_or("The request has no body.")?
-        .into_owned();
-    tauri::async_runtime::spawn_blocking(move || encode(&bytes, &meta))
+    // decoded from the borrowed body here (a copy-speed pass), so the encode thread holds the
+    // samples alone and no owned copy of the body is made
+    let pcm = samples(
+        &crate::body_bytes(request.body()).ok_or("The request has no body.")?,
+        &meta,
+    )?;
+    tauri::async_runtime::spawn_blocking(move || encode_samples(pcm, &meta))
         .await
         .map_err(|e| e.to_string())?
         .map(Response::new)
@@ -60,7 +74,7 @@ mod tests {
     use super::*;
 
     /// Interleaved stereo with values exact in f32 (k / 1024), so the page's test draws the
-    /// same samples: packages/audio-core/tests/mp3-native-fixture.test.ts.
+    /// same samples: packages/audio-core/tests/mp3-native.test.ts.
     fn tone(frames: usize) -> Vec<u8> {
         (0..frames * 2)
             .flat_map(|i| ((((i * 37) % 2001) as f32 - 1000.0) / 1024.0).to_le_bytes())
@@ -72,15 +86,22 @@ mod tests {
     }
 
     /// The fixture is the web build's encoder (packages/audio-core/src/encoders/rusty_mp3.wasm)
-    /// on this tone, written by packages/audio-core/tests/mp3-native-fixture.test.ts: the same
-    /// crate in integer and IEEE float arithmetic gives the same bytes on both targets.
+    /// on this tone, written by packages/audio-core/tests/mp3-native.test.ts. The encoder
+    /// calls sin, cos, powf and log10, which come from the system's maths library natively:
+    /// with glibc the file is the same byte for byte; the MSVC and Apple libraries were never
+    /// measured, so there only the frames must match (a constant bitrate makes the length
+    /// independent of the sound).
     #[test]
     fn the_native_file_is_the_web_builds_byte_for_byte() {
         let file = encode(&tone(44_100), &meta(44_100, 128)).unwrap();
         let fixture =
             include_bytes!("../../../../../packages/audio-core/tests/fixtures/tone-1s-128.mp3");
-        assert_eq!(file.len(), fixture.len());
-        assert!(file == fixture.as_slice(), "the same bytes");
+        assert_eq!(file.len(), fixture.len(), "the same frames");
+        assert_eq!(file[..4], fixture[..4], "the same frame header");
+        assert_eq!(file[36..40], fixture[36..40], "the Info tag");
+        if cfg!(target_os = "linux") {
+            assert!(file == fixture.as_slice(), "the same bytes");
+        }
     }
 
     #[test]
@@ -120,6 +141,11 @@ mod tests {
             assert!(encode(&pcm, &meta(44_100, kbps)).is_err(), "{kbps} kbit/s");
         }
         assert!(encode(&[], &meta(44_100, 0)).is_err(), "empty");
+        // never written, so the pages are not touched: refused on its length
+        assert!(
+            encode(&vec![0; MAX_BYTES + 8], &meta(44_100, 0)).is_err(),
+            "past 1 GiB"
+        );
         assert!(
             encode(&pcm[..pcm.len() - 4], &meta(44_100, 0)).is_err(),
             "half a frame"

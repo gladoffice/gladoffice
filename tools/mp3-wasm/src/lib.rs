@@ -3,17 +3,13 @@
 //! calls `encode` natively (docs/spec/native-compute.md, MP3 encoding).
 use rusty_mp3::{Error, Mp3Encoder, Mp3EncoderConfig};
 
-fn prepare_pcm(pcm: &[f32]) -> Vec<f32> {
-    // Upstream silences NaN but clamps infinities and finite input to +/-8.
-    pcm.iter()
-        .map(|&value| {
-            if value.is_finite() {
-                value.clamp(-1.0, 1.0)
-            } else {
-                0.0
-            }
-        })
-        .collect()
+// Upstream silences NaN but clamps infinities and finite input to +/-8.
+fn sanitize(value: f32) -> f32 {
+    if value.is_finite() {
+        value.clamp(-1.0, 1.0)
+    } else {
+        0.0
+    }
 }
 
 /// The bitrate when the host names none (0): the one every caller had before the choice.
@@ -21,11 +17,20 @@ const DEFAULT_KBPS: u32 = 192;
 
 /// The MP3 file of interleaved stereo `pcm` at `rate`, constant `kbps` (0 = 192).
 pub fn encode(pcm: &[f32], rate: u32, kbps: u32) -> Result<Vec<u8>, Error> {
+    encode_owned(pcm.to_vec(), rate, kbps)
+}
+
+/// `encode` on samples the caller gives up, sanitized in place: no second copy of a long sound.
+pub fn encode_owned(mut pcm: Vec<f32>, rate: u32, kbps: u32) -> Result<Vec<u8>, Error> {
+    for value in &mut pcm {
+        *value = sanitize(*value);
+    }
     let mut encoder = Mp3Encoder::new(Mp3EncoderConfig {
         bitrate_kbps: if kbps == 0 { DEFAULT_KBPS } else { kbps },
         vbr_quality: None,
     });
-    encoder.push_pcm_f32(&prepare_pcm(pcm), 2, rate)?;
+    encoder.push_pcm_f32(&pcm, 2, rate)?;
+    drop(pcm);
     // Finish flushes the audio and completes the queued Info tag before we drain it.
     encoder.finish();
     let mut bytes = Vec::new();
@@ -109,9 +114,8 @@ mod tests {
     #[test]
     fn sanitizes_stereo_pcm_without_adding_samples() {
         let input = [f32::NAN, f32::INFINITY, f32::NEG_INFINITY, 2.0, -2.0, 0.25];
-        let prepared = prepare_pcm(&input);
+        let prepared: Vec<f32> = input.iter().map(|&v| sanitize(v)).collect();
         assert_eq!(prepared, [0.0, 0.0, 0.0, 1.0, -1.0, 0.25]);
-        assert!(input[0].is_nan());
     }
 
     // CRC-16/ARC: the LAME tag and music checksums use reflected polynomial 0xA001.
@@ -203,6 +207,22 @@ mod tests {
         }
         assert_eq!(rate_of(&encode(&pcm, 44100, 0).unwrap()), DEFAULT_KBPS);
         assert!(encode(&pcm, 44100, 96).unwrap().len() < encode(&pcm, 44100, 192).unwrap().len());
+    }
+
+    #[test]
+    fn the_owned_samples_encode_as_the_borrowed_ones() {
+        let pcm: Vec<f32> = (0..8820)
+            .map(|i| match i % 97 {
+                0 => f32::NAN,
+                1 => f32::INFINITY,
+                2 => -3.0,
+                _ => (i as f32 * 0.04).sin() * 0.5,
+            })
+            .collect();
+        assert_eq!(
+            encode_owned(pcm.clone(), 44100, 128).unwrap(),
+            encode(&pcm, 44100, 128).unwrap()
+        );
     }
 
     #[test]

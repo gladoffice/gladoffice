@@ -52,7 +52,9 @@ fn labels_of(bytes: &[u8], meta: &Meta) -> Result<Vec<u32>, String> {
     if w == 0 || h == 0 || w > MAX_SIDE || h > MAX_SIDE || w * h > MAX_PIXELS {
         return Err(format!("A {w} × {h} label map is not traced natively."));
     }
-    if meta.layers > MAX_LAYERS {
+    // the tracer sizes a table by `layers` before it reads a pixel; the page's layers are its
+    // regions (regionsOf), each at least one pixel
+    if meta.layers > MAX_LAYERS || meta.layers > w * h {
         return Err("Too many regions to trace natively.".into());
     }
     if bytes.len() != w * h * 4 {
@@ -75,32 +77,43 @@ fn threads() -> usize {
     std::thread::available_parallelism().map_or(1, |n| n.get().min(MAX_THREADS))
 }
 
-/// The tracer's text for a checked request (`trace` in packages/trace-wasm/rust/src/lib.rs).
-fn run(bytes: &[u8], meta: &Meta) -> Result<Vec<u8>, String> {
+/// The checked request's labels.
+fn checked(bytes: &[u8], meta: &Meta) -> Result<Vec<u32>, String> {
     check_params(&meta.params)?;
-    let labels = labels_of(bytes, meta)?;
-    let text = gladoffice_trace_wasm::trace_parallel(
-        &labels,
+    labels_of(bytes, meta)
+}
+
+/// The tracer's text for checked labels (`trace` in packages/trace-wasm/rust/src/lib.rs).
+fn trace(labels: &[u32], meta: &Meta) -> Vec<u8> {
+    gladoffice_trace_wasm::trace_parallel(
+        labels,
         meta.width,
         meta.height,
         meta.layers,
         &meta.params,
         threads(),
-    );
-    Ok(text.into_bytes())
+    )
+    .into_bytes()
+}
+
+#[cfg(test)]
+fn run(bytes: &[u8], meta: &Meta) -> Result<Vec<u8>, String> {
+    Ok(trace(&checked(bytes, meta)?, meta))
 }
 
 #[tauri::command]
 pub async fn native_trace_run(request: Request<'_>) -> Result<Response, String> {
     let meta: Meta = serde_json::from_value(super::request_meta(&request)?)
         .map_err(|e| format!("The trace request is not valid: {e}"))?;
-    let bytes = crate::body_bytes(request.body())
-        .ok_or("The request has no body.")?
-        .into_owned();
-    tauri::async_runtime::spawn_blocking(move || run(&bytes, &meta))
+    // checked and decoded from the borrowed body here, so no owned copy of the body is made
+    let labels = checked(
+        &crate::body_bytes(request.body()).ok_or("The request has no body.")?,
+        &meta,
+    )?;
+    tauri::async_runtime::spawn_blocking(move || trace(&labels, &meta))
         .await
-        .map_err(|e| e.to_string())?
         .map(Response::new)
+        .map_err(|e| e.to_string())
 }
 
 #[cfg(test)]
@@ -229,8 +242,9 @@ mod tests {
                     }
                 }
             }
+            // measured with glibc only; the MSVC and Apple maths libraries may round elsewhere
             assert!(
-                identical * 10 >= ours.len() * 9,
+                !cfg!(target_os = "linux") || identical * 10 >= ours.len() * 9,
                 "{identical} of {} identical",
                 ours.len()
             );
@@ -298,6 +312,10 @@ mod tests {
         );
         assert!(run(&bytes, &meta(40, 30, MAX_LAYERS + 1, STACKED)).is_err());
         assert!(
+            run(&le(&[0]), &meta(1, 1, MAX_LAYERS, STACKED)).is_err(),
+            "more layers than pixels"
+        );
+        assert!(
             run(&[], &meta(MAX_SIDE + 1, 1, 1, STACKED)).is_err(),
             "too wide"
         );
@@ -315,6 +333,61 @@ mod tests {
                 run(&bytes, &meta(40, 30, layers, params)).is_err(),
                 "param {i} = {bad}"
             );
+        }
+    }
+
+    /// The release build aborts on a panic, so a tracer bug on some map would close the app
+    /// where the WebAssembly's would only trap its worker. Test builds unwind and check integer
+    /// overflow: hundreds of odd maps (noise, one-pixel regions, a label in several pieces,
+    /// unused labels, no-region holes, whole-frame layers, 1 × N and N × 1) in both modes on
+    /// 1, 2 and 8 threads must trace without a panic, and alike on every thread count.
+    #[test]
+    fn odd_label_maps_trace_without_a_panic() {
+        let mut seed = 0x9E37_79B9_7F4A_7C15u64;
+        let mut next = move |n: u64| {
+            seed ^= seed << 13;
+            seed ^= seed >> 7;
+            seed ^= seed << 17;
+            seed % n
+        };
+        for case in 0..240 {
+            let (w, h) = match case % 6 {
+                0 => (1, 1 + next(60) as usize),
+                1 => (1 + next(60) as usize, 1),
+                _ => (1 + next(40) as usize, 1 + next(40) as usize),
+            };
+            // never more layers than pixels, as labels_of asks
+            let kinds = 1 + next(9.min(w * h) as u64) as u32;
+            let layers = (kinds as usize + next(3) as usize).min(w * h);
+            let labels: Vec<u32> = (0..w * h)
+                .map(|p| match case % 4 {
+                    // noise: every pixel its own pick
+                    0 => next(u64::from(kinds)) as u32,
+                    // stripes and checks: one label in many pieces
+                    1 => ((p % w) / (1 + case % 3) + (p / w) / 2) as u32 % kinds,
+                    // a frame-filling layer with holes and one-pixel islands
+                    2 if next(7) == 0 => {
+                        if next(2) == 0 {
+                            gladoffice_trace_wasm::NONE
+                        } else {
+                            next(u64::from(kinds)) as u32
+                        }
+                    }
+                    2 => 0,
+                    _ => (p * kinds as usize / (w * h)) as u32,
+                })
+                .collect();
+            for params in [STACKED, CUTOUT] {
+                run(&le(&labels), &meta(w, h, layers, params))
+                    .unwrap_or_else(|e| panic!("case {case}: {e}"));
+                let one = gladoffice_trace_wasm::trace(&labels, w, h, layers, &params);
+                for threads in [1, 2, 8] {
+                    let text = gladoffice_trace_wasm::trace_parallel(
+                        &labels, w, h, layers, &params, threads,
+                    );
+                    assert_eq!(text, one, "case {case}, {threads} threads");
+                }
+            }
         }
     }
 
