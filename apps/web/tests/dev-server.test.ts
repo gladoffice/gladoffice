@@ -80,7 +80,12 @@ async function fixture() {
   symlinkSync(resolve(repo, 'packages'), resolve(base, 'packages'), 'junction')
   symlinkSync(resolve(repo, 'apps/web/src'), resolve(root, 'src'), 'junction')
   cpSync(resolve(repo, 'apps/web/site'), resolve(root, 'site'), { recursive: true })
-  for (const file of ['site-pages.ts', 'site-page-html.ts', 'topbar-renderer.ts'])
+  for (const file of [
+    'site-pages.ts',
+    'site-page-html.ts',
+    'shell-dictionaries.ts',
+    'topbar-renderer.ts',
+  ])
     cpSync(resolve(repo, `apps/web/config/${file}`), resolve(root, `config/${file}`))
   const dev = await serve(root, {
     plugins: [sitePages({ version: 'test', siteUrl: 'https://gladoffice.com/' })],
