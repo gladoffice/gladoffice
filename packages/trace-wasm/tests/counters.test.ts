@@ -42,7 +42,7 @@ function rings(): Rgba {
 it('a letter counter is a hole in the letter, not a shape of the background colour', async () => {
   const picture = rings()
   const settings = { ...presetSettings('flat'), perfectShapes: false }
-  const result = tracePicture(await testCore(), picture, settings)
+  const result = await tracePicture(await testCore(), picture, settings)
   const navy = result.palette.findIndex(([r, , b]) => r < 100 && b < 120)
   const cream = result.palette.findIndex(([r]) => r > 200)
   // the background, and the rings with holes; no cream shape on top of a ring

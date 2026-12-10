@@ -22,7 +22,11 @@ build it before the web build and before the tests.
 - `rust/`: the wrapper crate (Apache-2.0): our frontend that turns the regions (largest first)
   into paint layers (stacked: inside its bounding box each region also covers the regions
   above it that it reaches through them, so it has no holes and no gap shows; cut-out:
-  exact pixels), the curve options, and the text output.
+  exact pixels), the curve options, and the text output. It is also a Rust library: the
+  desktop app traces with it natively, stacked layers on several cores
+  (`apps/desktop/src-tauri/src/native/trace.rs`; docs/spec/native-compute.md, Trace image).
+  The build asks Cargo for the cdylib itself (`cargo rustc --crate-type cdylib`): listed
+  beside the rlib in the manifest, it links about 30% larger.
 - `vendor/vtracer/`: the curve tracer, `vtracer` 1.0.0-alpha.4 (MIT OR Apache-2.0, both texts kept; `vendor/README.md`),
   `crates/vtracer` of https://github.com/visioncortex/vtracer at commit
   `82fedd1a9effeaf835d47518db8da60c4f3edaa7`, unchanged except its manifest
@@ -39,14 +43,17 @@ build it before the web build and before the tests.
   worker, for the command line's `svg apply` `traceImage` (the app's `svg_trace` request:
   `TRACE_PRESETS`, `requestSettings`, in `.`).
 - `./client`: `TraceClient` (one worker; `request({ type: 'open' | 'pixels' | 'trace' | 'tune' })`;
-  `dispose()` terminates the worker at once).
+  `dispose()` terminates the worker at once). In the desktop app it turns the worker's
+  native tracer on (`native.ts`): the worker asks the page, the page runs
+  `native_trace_run`, and any failure traces with the WebAssembly.
 
 ## The pipeline (`src/pipeline.ts`)
 
 Ignore background (`@gladoffice/cutout/colour`, or a subject mask) → pre-pass
 (`prepass.ts`) → palette (`palette.ts`: OKLab k-means++; `binarize` for black and white
 and line art) → gradient regions (`gradient.ts`) → small regions (`regions.ts`) → paint
-order → sub-pixel labels (`subpixel.ts`) → the WebAssembly tracer (`wasm.ts`) → straight
+order → sub-pixel labels (`subpixel.ts`) → the WebAssembly tracer (`wasm.ts`; the native
+one in the desktop app) → straight
 lines and perfect shapes (`shapes.ts`); centreline for line art (`centerline.ts`). The
 picture kind comes from `detect.ts`; Find the best settings is `autotune.ts`, scored with
 `raster.ts` and `metrics.ts`.

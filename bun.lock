@@ -1346,6 +1346,7 @@
       "version": "0.1.0",
       "dependencies": {
         "@gladoffice/cutout": "*",
+        "@gladoffice/platform": "*",
         "@gladoffice/ui": "*",
       },
       "devDependencies": {

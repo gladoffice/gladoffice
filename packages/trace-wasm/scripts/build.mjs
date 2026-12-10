@@ -13,7 +13,10 @@ const RUSTFLAGS = [process.env.RUSTFLAGS, `--remap-path-prefix=${homedir()}=~`]
 const result = spawnSync(
   'cargo',
   [
-    'build',
+    'rustc',
+    '--lib',
+    '--crate-type',
+    'cdylib',
     '--manifest-path',
     'rust/Cargo.toml',
     '--locked',

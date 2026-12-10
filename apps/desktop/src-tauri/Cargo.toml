@@ -46,6 +46,9 @@ tauri-plugin-updater = { version = "2", default-features = false, features = ["r
 # No `attributes` feature: files are committed as their raw bytes and no filter program a
 # repository configures is ever run (docs/spec/git-folder.md, Saving in a git folder).
 gix = { version = "=0.90.0", default-features = false, features = ["sha1", "index"] }
+# Trace image natively (docs/spec/native-compute.md, Trace image): the web build's own tracer
+# crate, vendored vtracer and its locked crates; nothing new.
+gladoffice-trace-wasm = { path = "../../../packages/trace-wasm/rust" }
 
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"
@@ -84,3 +87,14 @@ lto = true
 opt-level = "s"
 panic = "abort"
 strip = true
+
+# The tracer optimized for speed, not size as the rest of the app: at "s" it traces up to 1.7x
+# slower (native-compute.md, Trace image)
+[profile.release.package.gladoffice-trace-wasm]
+opt-level = 3
+[profile.release.package.vtracer]
+opt-level = 3
+[profile.release.package.visioncortex]
+opt-level = 3
+[profile.release.package.flo_curves]
+opt-level = 3

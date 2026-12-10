@@ -10,6 +10,8 @@ export interface NativeCaps {
   onnx: { providers: string[] } | null
   sheets: boolean
   libreoffice: { path: string; version: string } | null
+  /** Trace image's curve tracer (native-compute.md, Trace image) */
+  trace?: boolean
 }
 
 /** Set to "1", every feature runs its WASM path (native-compute.md, Opt-out). */

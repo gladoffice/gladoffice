@@ -36,7 +36,8 @@ each feature adds its own section below, appending only.
   "version": 1,
   "onnx": { "providers": ["cpu", "cuda", "directml", "coreml"] } | null,
   "sheets": true | false,
-  "libreoffice": { "path": "/usr/bin/soffice", "version": "25.8.2" } | null
+  "libreoffice": { "path": "/usr/bin/soffice", "version": "25.8.2" } | null,
+  "trace": true
 }
 ```
 
@@ -125,3 +126,85 @@ webview's own IPC copy is the number still to measure: in the app's developer co
 
 Each feature appends its section here: what runs natively, its commands, its caps part,
 its fallback and its numbers.
+
+### Trace image
+
+The SVG editor's Trace image ([svg-editor.md](svg-editor.md), Trace image) runs its whole
+pipeline in a worker; only its last step, the curve tracer (corner detection, cubic fit,
+simplification of each region of the label map), is Rust. The desktop app runs that step
+natively, from the same crate: `packages/trace-wasm/rust` is both the WebAssembly module and
+a Rust library (`trace`, `trace_parallel`), with the vendored vtracer and its locked crates;
+no new third-party code.
+
+- **Command:** `native_trace_run`. Raw body: the label map, `u32` little-endian a pixel
+  (`u32::MAX` = no region). `x-native-meta`: `{ "width", "height", "layers", "params" }`,
+  `params` the WebAssembly's seven numbers (cut-out 0/1, corner threshold °, length
+  threshold px, splice threshold °, simplify tolerance px, max iterations, decimals).
+  Answer: the tracer's text, UTF-8, exactly as the WebAssembly writes it.
+- **Caps:** `"trace": true`.
+- **Several cores:** a stacked trace fits each layer alone, so `trace_parallel` makes each
+  layer's mask and fits it on up to 8 threads (a shared counter hands out layers one at a
+  time: a background costs as much as hundreds of small regions) and puts the shapes back in
+  paint order; the text is the one-thread text (`several_threads_trace_what_one_thread_traces`).
+  Each mask is its own visited set, so no map-sized buffer is shared (the WebAssembly uses
+  the same code on one thread, with the same output as before). A cut-out trace shares every
+  edge between layers in one graph and stays on one thread.
+- **Checked input** (the release build aborts on a panic): sides 1–16,384 and at most
+  64 Mpx, the body exactly `width × height × 4` bytes, at most 2²⁴ layers and every label
+  below `layers` or the no-region mark, each parameter finite and in range (cut-out 0 or 1,
+  angles 0–180, lengths 0–1,000, iterations 0–100, decimals 0–8). Anything else is an
+  error, so the WebAssembly runs (`a_bad_request_is_refused_before_the_tracer`).
+- **The page's side:** a worker cannot reach the app, so `TraceClient` (the page) asks
+  `nativeCaps()` before its first request and, when `trace` is there, tells the worker; the
+  worker then sends each stacked trace's map to the page (`native-trace`), the page runs the
+  command and answers with the text or the error (`native-reply`), and `nativeFirst` runs
+  the WebAssembly on any failure (`withNativeFallback`, label `trace`). Cut-out traces and
+  the browser keep the WebAssembly. `tracePicture` and `Core.trace` are asynchronous for it.
+- **Same result:** the native and the WebAssembly tracer are the same code, but their f64
+  maths functions (`atan2`, `sin`, `powi`) come from the system's library natively and from
+  Rust's own in WebAssembly, so a corner can fall on the other side of a threshold. The
+  shapes, their order and labels are always the same; on the reference pictures below
+  95–100% of the outlines are byte-identical and the rest differ in a few nodes. The test
+  scene `packages/trace-wasm/tests/fixtures/scene-*.txt` is the WebAssembly's text
+  (`native-fixture.test.ts` checks it stays so); `the_native_trace_matches_the_web_builds`
+  holds the native text to it: the same shapes and labels, 90% of the outlines identical,
+  the rest's on-curve points within 2 px of the same box.
+- **Release profile:** the tracer's crates (`gladoffice-trace-wasm`, `vtracer`,
+  `visioncortex`, `flo_curves`) build at `opt-level = 3`, the rest of the app at `"s"`;
+  at `"s"` the tracer was up to 1.7 times slower.
+
+#### Measured (Trace image, 2026-12-10)
+
+The core step alone, on label maps the page's own pipeline made (Automatic settings, High
+quality) from a 4000 × 3000 photo (a photo: 2048 × 1536 map), a cartoon at 4000 × 2665
+(an illustration: the sub-pixel map 4096 × 2728) and a logo at 3000 × 3000 (flat:
+4096 × 4096); these are project pictures enlarged to 12 and 9 Mpx, and the dialog caps every
+picture at a 2,048 px long edge (High), so a camera's 12 Mpx photo gives maps of the same
+size. WebAssembly in Node 24 (V8, as Chromium and WebView2) and Bun 1.4 (JSC, as
+WebKitGTK and WKWebView), native in the release profile above; median of 3 runs, load
+average 11–13 on 20 cores, which other jobs shared (spread up to ±20%):
+
+| map (stacked)       | WASM V8 | WASM JSC | native 1 thread | native 8 threads |
+| ------------------- | ------- | -------- | --------------- | ---------------- |
+| photo 2048 × 1536   | 993 ms  | 766 ms   | 803 ms          | 239 ms           |
+| cartoon 4096 × 2728 | 4223 ms | 3465 ms  | 3395 ms         | 865 ms           |
+| logo 4096 × 4096    | 4604 ms | 4860 ms  | 2926 ms         | 1122 ms          |
+
+| map (cut-out)       | WASM V8 | WASM JSC | native  |
+| ------------------- | ------- | -------- | ------- |
+| photo 2048 × 1536   | 384 ms  | 372 ms   | 356 ms  |
+| cartoon 4096 × 2728 | 1799 ms | 2022 ms  | 2298 ms |
+| logo 4096 × 4096    | 2709 ms | 3146 ms  | 1564 ms |
+
+One thread natively is at most 1.6 times the WebAssembly's speed; the gain is the cores.
+Stacked (the default) is 3–5 times faster than the WebAssembly in either engine, so it runs
+natively; cut-out is as fast on a photo, slower on the cartoon and faster only on the logo,
+so it keeps the WebAssembly. 16 threads were no faster than 8. Small maps gain too: Find the
+best settings traces at a 400 px long edge, whose stacked maps (800 × 600 and 800 × 534 after
+the sub-pixel pass) took 294 and 441 ms in V8, 344 and 325 ms in JSC, and 53 and 78 ms
+natively (load 24), so there is no size threshold. The core is only the last
+step: the whole trace in the worker (pre-pass, palette, regions, then the core) took about
+9 s for the photo and 21 s for the cartoon, of which the core about 2 s and 7 s (measured
+earlier the same day at load 25–45), so native saves the core's share and the JavaScript
+steps are unchanged. The map costs two copies on its way (worker → page, page → app):
+about 12 MB for the photo, 45 MB for the cartoon (IPC throughput, above).

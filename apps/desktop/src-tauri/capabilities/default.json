@@ -71,6 +71,7 @@
     "allow-openh264-finish",
     "allow-openh264-licence",
     "allow-native-caps",
-    "allow-native-echo"
+    "allow-native-echo",
+    "allow-native-trace-run"
   ]
 }
