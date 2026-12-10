@@ -9,6 +9,8 @@
     "dev": "tauri dev",
     "build": "tauri build",
     "icons": "node scripts/icons.mjs",
+    "sheets:golden": "bun scripts/sheets-native-golden.mjs",
+    "sheets:bench": "node scripts/sheets-native-bench.mjs",
     "test": "cargo test --manifest-path src-tauri/Cargo.toml"
   },
   "devDependencies": {

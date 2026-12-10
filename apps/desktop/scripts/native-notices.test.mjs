@@ -103,6 +103,22 @@ test('native notices fail closed when a full license text is unavailable', (t) =
   writeFileSync(join(root, 'normal', 'LICENSE'), 'MIT')
   assert.throws(() => collectNativeInventory(options), /full license.*normal/i)
 })
+test('native notices leave out the app’s own crates but keep a vendored one', (t) => {
+  const { root, metadata, options } = fixture(t)
+  const local = (name) => {
+    const pkg = metadata.packages.find((p) => p.name === name)
+    pkg.source = null
+    rmSync(join(root, name, '.cargo_vcs_info.json'))
+    return pkg
+  }
+  const own = local('normal')
+  own.name = 'gladoffice-trace-wasm'
+  rmSync(join(root, 'normal', 'LICENSE'))
+  local('build')
+  const names = collectNativeInventory(options).components.map(({ name }) => name)
+  assert.ok(!names.includes('gladoffice-trace-wasm'))
+  assert.ok(names.includes('build'), 'a path crate of another name, as vendored vtracer')
+})
 test('native supplements require exact versions source revisions and text hashes', (t) => {
   const { root, options } = fixture(t)
   rmSync(join(root, 'normal', 'LICENSE'))

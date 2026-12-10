@@ -22,6 +22,23 @@ export function stereo(channels: Channels, rate: number, rates: number[]): Stere
   return { left, right, sampleRate: to }
 }
 
+/** 1 GiB of interleaved stereo f32, about 46 minutes at 48 kHz (MAX_BYTES in native/mp3.rs) */
+export const NATIVE_MP3_FRAMES = 1 << 27
+
+/**
+ * The desktop app's native MP3 call for what `encodeAudio` encodes as MP3 (the same stereo,
+ * rate and bitrate): the editors run it with `invokeNative` and `withNativeFallback`
+ * (docs/spec/native-compute.md, MP3 encoding). Null at a rate MP3 has not: resampling a long
+ * sound would hold the page, so the editor's Worker encodes it. Null too past
+ * NATIVE_MP3_FRAMES, where the page's interleaved copy and the app's samples would hold more
+ * memory than the Worker, which takes the channels over.
+ */
+export async function nativeMp3(channels: Channels, rate: number, kbps?: number) {
+  if (!MP3_RATES.includes(rate) || (channels[0]?.length ?? 0) > NATIVE_MP3_FRAMES) return null
+  const { nativeMp3Call } = await import('./mp3')
+  return nativeMp3Call(stereo(channels, rate, MP3_RATES), kbps)
+}
+
 export async function encodeAudio(
   channels: Channels,
   rate: number,

@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 /** Compressed audio export, isolated from playback in a short-lived module Worker. */
 import type { StereoBuffer } from '@gladoffice/music-core'
-import { runWorkerTask } from '@gladoffice/platform/worker-task'
+import { invokeNative, nativeCaps, withNativeFallback } from '@gladoffice/platform/native-compute'
+import { runWorkerTask, untilAborted } from '@gladoffice/platform/worker-task'
 import { writesM4a } from './aac-encode'
 
 export type AudioFormat = 'mp3' | 'ogg' | 'm4a' | 'flac'
@@ -41,11 +42,26 @@ export async function encodeAudio(
   if (typeof Worker === 'undefined')
     throw new Error('This browser cannot run the audio encoder. Choose WAV export instead.')
   options.signal?.throwIfAborted()
-  const worker = new Worker(new URL('./audio-worker.ts', import.meta.url), { type: 'module' })
-  const { bytes } = await runWorkerTask<{ bytes: Uint8Array }>(
-    worker,
-    { buffer, format },
-    { ...options, failure: 'The audio encoder failed. Choose WAV instead.' },
+  const inWorker = async () => {
+    const worker = new Worker(new URL('./audio-worker.ts', import.meta.url), { type: 'module' })
+    const { bytes } = await runWorkerTask<{ bytes: Uint8Array }>(
+      worker,
+      { buffer, format },
+      { ...options, failure: 'The audio encoder failed. Choose WAV instead.' },
+    )
+    return bytes
+  }
+  // the desktop app's native encoder, the same file (docs/spec/native-compute.md, MP3 encoding)
+  const native =
+    format === 'mp3' && (await nativeCaps())?.mp3
+      ? await (
+          await import('@gladoffice/audio-core/encoders/encode')
+        ).nativeMp3([buffer.left, buffer.right], buffer.sampleRate)
+      : null
+  if (!native) return inWorker()
+  // the native call cannot be stopped: a Cancel ends the export at once and its file is dropped
+  return untilAborted(
+    withNativeFallback(() => invokeNative(...native), inWorker, 'mp3'),
+    options.signal,
   )
-  return bytes
 }

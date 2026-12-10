@@ -721,7 +721,8 @@ worker`).
     build without it warns, serves no model and hides the Smart option (`GLADOFFICE_AI_FILL` is
     `off`); its licence, `packages/cutout/assets/inpaint/LICENSE-MI-GAN`, stays in git.
     Backends: WebGPU on a real adapter, else WebAssembly, and WebAssembly when the GPU
-    cannot open or run the model. Nothing of it is in the editor's first open: `src/ai-fill.ts`
+    cannot open or run the model; in the desktop app its native ONNX Runtime first, with the
+    same fallbacks (native-compute.md, ONNX Runtime, The page's side). Nothing of it is in the editor's first open: `src/ai-fill.ts`
     and the worker load on the first fill with the box ticked, and the model and runtime
     download then (once; the offline cache keeps them).
   - The notice is the fill's, "Filling… 40%" (here the share of the download; the model's
@@ -2238,7 +2239,9 @@ Recognize text…`.
   Remove Background's worker (`@gladoffice/cutout`, `./upscale`: the one-click cut-out and the
   upscaler share that worker and its opened runtime; the AI fill has a worker of its own), on
   WebGPU when the device has a real adapter, else WebAssembly, and WebAssembly when the GPU
-  cannot open the model.
+  cannot open the model; in the desktop app its native ONNX Runtime first, moving to
+  WebAssembly when it cannot open the model or run a tile (native-compute.md, ONNX Runtime,
+  The page's side).
   - **Files** (architecture.md, Heavy files on use): the model,
     `realesr-general-x4v3_fp16.onnx` (2.4 MB), is in git beside U²-Net small in
     `packages/cutout/assets/` (it is about U²-Net's size; the AI fill's 14 MB model is a release
@@ -3577,9 +3580,10 @@ mirrored as its irot and imir say, once`.
 refused before UTIF.js reads it: directory loops, huge counts, huge sizes` (security
   review 2026-11-13).
 - **AVIF out** with jSquash's encoder (Apache-2.0; libavif and libaom, BSD-2-Clause), its
-  single-threaded WebAssembly build.
-- TIFF, PSD, GIF out and AVIF out run in one worker (`src/formats/formats.worker.ts`),
-  started on the first such file and loading each format on its first use: a large picture
+  single-threaded WebAssembly build. The desktop app encodes it natively on all cores, with
+  the WebAssembly encoder as its fallback (native-compute.md, Image encoding).
+- TIFF, PSD, GIF out and AVIF out run in the format worker (`src/formats/formats.worker.ts`;
+  a pool of up to four for a batch, native-compute.md, Multi-core batch), started on the first such file and loading each format on its first use: a large picture
   does not stop the page, and the libraries never share a chunk with an editor that uses
   them too (UTIF.js in Docs), so no editor's first open grows.
 - **HEIC in** (iPhone photos): libheif and its HEVC decoder libde265 are LGPL-3.0, and the

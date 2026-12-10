@@ -1,17 +1,22 @@
 // SPDX-License-Identifier: Apache-2.0
 /** OCR: render → recognise → invisible text layer. */
-import type { PdfDocument } from '../pdfium/document';
+import type { PdfDocument, Rotation } from '../pdfium/document';
 import { extractPageText } from '../pdfium/text';
 import { ensureFallbackFontBytes } from '../pdfium/objects';
 import { createOcrRenderer, type OcrRenderer } from './rasterClient';
 import {
   createOcrWorker,
+  nativeWorkerMbFor,
+  ocrPoolSize,
+  OcrPool,
   recognizeBestOrientation,
   type OcrAssets,
-  type OcrProgress,
+  type OcrPass,
+  type OcrRaster,
   type OcrWorker,
 } from '@gladoffice/ocr';
 import { addInvisibleText } from './textLayer';
+import { ocrScale } from './raster';
 
 export { type OcrAssets } from '@gladoffice/ocr';
 export { createOcrRenderer, workerOcrRenderer, type OcrRenderer } from './rasterClient';
@@ -29,10 +34,14 @@ export interface OcrOptions {
   assets?: OcrAssets;
   /** Renders the pages (the caller keeps and disposes it); default a PDFium worker for this run. */
   renderer?: OcrRenderer;
-  /** Keep the Tesseract worker for the next run (the editor; `KEEP_MS` idle, one language set). */
+  /** Keep the Tesseract workers for the next run (the editor; `KEEP_MS` idle, one language set). */
   keepWorker?: boolean;
+  /** At most this many Tesseract workers (default `ocrPoolSize`, docs/spec/native-compute.md). */
+  workers?: number;
   /** Called before each page is recognized; throw to stop (the document is a working copy). */
   beforePage?: () => void;
+  /** Stops every worker at once (the busy overlay's Cancel). */
+  signal?: AbortSignal;
   onProgress?: (p: {
     page: number;
     done: number;
@@ -42,9 +51,11 @@ export interface OcrOptions {
   }) => void;
 }
 
-interface OcrResult {
+export interface OcrResult {
   pagesProcessed: number;
   pagesSkipped: number;
+  /** pages that could not be read, left without text */
+  pagesFailed: number;
   words: number;
 }
 
@@ -57,7 +68,10 @@ export function pageHasText(doc: PdfDocument, pageIndex: number, threshold = 10)
   }
 }
 
-/** Run OCR over `pages` and add invisible text. The document is modified in place (not saved). */
+/**
+ * Run OCR over `pages` and add invisible text. The document is modified in place (not
+ * saved). Pages are read on several workers and their text added in page order.
+ */
 export async function ocrPages(
   doc: PdfDocument,
   pages: number[],
@@ -65,7 +79,8 @@ export async function ocrPages(
 ): Promise<OcrResult> {
   const langs = opts.langs?.length ? opts.langs : ['eng'];
   const dpi = opts.dpi ?? 300;
-  const result: OcrResult = { pagesProcessed: 0, pagesSkipped: 0, words: 0 };
+  const minConfidence = opts.minConfidence ?? 30;
+  const result: OcrResult = { pagesProcessed: 0, pagesSkipped: 0, pagesFailed: 0, words: 0 };
   const todo = pages.filter((i) => {
     if ((opts.skipPagesWithText ?? true) && pageHasText(doc, i)) {
       result.pagesSkipped++;
@@ -74,114 +89,144 @@ export async function ocrPages(
     return true;
   });
   if (!todo.length) return result;
-  let current = todo[0]!;
   let done = 0;
-  const report = (p: OcrProgress) =>
-    opts.onProgress?.({
-      page: current,
-      done,
-      total: todo.length,
-      status: p.status,
-      progress: p.progress,
-    });
-  const tesseract = await ocrWorker(langs, opts.assets, report, opts.keepWorker ?? false);
-  const worker = tesseract.worker;
+  const report = (page: number, status: string, progress: number) =>
+    opts.onProgress?.({ page, done, total: todo.length, status, progress });
+  const keep = opts.keepWorker ?? false;
+  const pool = ocrPool(langs, opts.assets, keep);
+  let firstError: unknown;
   let renderer: OcrRenderer | undefined;
-  let ok = false;
+  // a cancelled or failed run draws nothing more ahead
+  let running = true;
+  const stop = () => (running = false);
+  opts.signal?.addEventListener('abort', stop);
   try {
     renderer = opts.renderer ?? (await createOcrRenderer(doc));
-    for (const i of todo) {
-      opts.beforePage?.();
-      current = i;
-      const best = await recognizeBestOrientation(
-        worker,
-        (rotation) => renderer!.render(i, dpi, rotation),
-        opts.detectOrientation ?? true,
-      );
-      await ensureFallbackFontBytes(
-        best.words
-          .filter((w) => w.confidence >= (opts.minConfidence ?? 30))
-          .map((w) => w.text)
-          .join(' '),
-      );
-      result.words += addInvisibleText(
-        doc,
-        i,
-        best.words,
-        { width: best.width, height: best.height, rotation: best.rotation },
-        opts.minConfidence ?? 30,
-      );
-      result.pagesProcessed++;
-      done++;
-      report({ status: 'page done', progress: 1 });
-    }
-    ok = true;
+    const render = renderer;
+    const workerMb = (await nativeWorkerMbFor(langs)) ?? undefined;
+    const size =
+      opts.workers ?? ocrPoolSize(todo.length, largestDrawing(doc, todo, dpi), undefined, workerMb);
+    // upright drawings made ahead (native-compute.md, Multi-core OCR: Drawing ahead)
+    const drawn = new Map<number, Promise<OcrRaster>>();
+    const drawErrors = new WeakSet<object>();
+    const draw = (index: number) => {
+      let raster = drawn.get(index);
+      if (!raster) {
+        if (!running) throw new Error('OCR stopped');
+        raster = render.render(todo[index]!, dpi, 0);
+        raster.catch(() => {});
+        drawn.set(index, raster);
+      }
+      return raster;
+    };
+    await pool.run<OcrPass>({
+      count: todo.length,
+      size,
+      signal: opts.signal,
+      beforeTask: opts.beforePage,
+      onProgress: (index, p) => report(todo[index]!, p.status, p.progress),
+      task(worker, index) {
+        const upright = draw(index);
+        drawn.delete(index);
+        // after its own page, so the drawing queue keeps page order
+        const ahead = index + size;
+        if (ahead < todo.length) void upright.finally(() => running && draw(ahead)).catch(() => {});
+        const drawing = (rotation: Rotation) =>
+          (rotation ? render.render(todo[index]!, dpi, rotation) : upright).catch((error) => {
+            if (error && typeof error === 'object') drawErrors.add(error);
+            throw error;
+          });
+        return recognizeBestOrientation(worker, drawing, opts.detectOrientation ?? true);
+      },
+      // a page that could not be drawn fails alone; its worker is fine
+      pageOnly: (error) => !!error && typeof error === 'object' && drawErrors.has(error),
+      async deliver(index, outcome) {
+        const page = todo[index]!;
+        if ('error' in outcome) {
+          firstError ??= outcome.error;
+          result.pagesFailed++;
+        } else {
+          const best = outcome.value;
+          await ensureFallbackFontBytes(
+            best.words
+              .filter((w) => w.confidence >= minConfidence)
+              .map((w) => w.text)
+              .join(' '),
+          );
+          // cancelled while a font loaded: the working copy may be gone
+          if (!running) return;
+          result.words += addInvisibleText(
+            doc,
+            page,
+            best.words,
+            { width: best.width, height: best.height, rotation: best.rotation },
+            minConfidence,
+          );
+          result.pagesProcessed++;
+        }
+        done++;
+        report(page, 'page done', 1);
+      },
+    });
+  } catch (error) {
+    if (kept?.pool === pool) kept = null;
+    throw error;
   } finally {
+    stop();
+    opts.signal?.removeEventListener('abort', stop);
     if (renderer !== opts.renderer) renderer?.dispose();
-    await tesseract.release(ok);
+  }
+  if (!result.pagesProcessed && result.pagesFailed) {
+    if (kept?.pool === pool) dropKept();
+    throw firstError;
   }
   return result;
 }
 
-/** How long a kept Tesseract worker waits for the next run. */
-const KEEP_MS = 120_000;
-
-interface KeptWorker {
-  key: string;
-  worker: Promise<OcrWorker>;
-  /** the progress of the run using it now */
-  report: ((p: OcrProgress) => void) | null;
-  timer?: ReturnType<typeof setTimeout>;
+/** Megapixels of the largest page drawing, as `rasterizeForOcr` sizes it. */
+function largestDrawing(doc: PdfDocument, pages: number[], dpi: number): number {
+  let most = 0;
+  for (const page of pages) {
+    const { width, height } = doc.pageInfo(page);
+    const scale = ocrScale(width, height, dpi);
+    most = Math.max(most, width * height * scale * scale);
+  }
+  return most / 1e6;
 }
 
-let kept: KeptWorker | null = null;
+/** How long kept Tesseract workers wait for the next run. */
+const KEEP_MS = 120_000;
+
+let kept: { key: string; pool: OcrPool<OcrWorker> } | null = null;
 
 function dropKept(): void {
-  const entry = kept;
-  if (!entry) return;
+  kept?.pool.dispose();
   kept = null;
-  clearTimeout(entry.timer);
-  void entry.worker.then((w) => w.terminate()).catch(() => {});
 }
 
 /**
- * A Tesseract worker for one run: a new one, or with `keep` the one kept from the last run
- * with the same languages (another set replaces it). `release(ok)` ends the run; a failed
- * run never leaves its worker for the next.
+ * The Tesseract workers for one run: a pool of its own, or with `keep` the one kept from
+ * the last run with the same languages (another set replaces it). A run that fails or is
+ * cancelled ends its workers; a kept pool ends them after `KEEP_MS` idle.
  */
-async function ocrWorker(
+function ocrPool(
   langs: string[],
   assets: OcrAssets | undefined,
-  report: (p: OcrProgress) => void,
   keep: boolean,
-): Promise<{ worker: OcrWorker; release(ok: boolean): Promise<void> }> {
-  if (!keep) {
-    const worker = await createOcrWorker(langs, assets, report);
-    return { worker, release: () => worker.terminate().then(() => {}) };
-  }
+): OcrPool<OcrWorker> {
+  const create = (report: Parameters<typeof createOcrWorker>[2]) =>
+    createOcrWorker(langs, assets, report);
+  if (!keep) return new OcrPool(create, null);
   const key = JSON.stringify([langs, assets ?? {}]);
   if (kept?.key !== key) dropKept();
-  let entry = kept;
-  if (!entry) {
-    const fresh: KeptWorker = { key, worker: null!, report: null };
-    fresh.worker = createOcrWorker(langs, assets, (p) => fresh.report?.(p));
-    fresh.worker.catch(() => {
-      if (kept === fresh) kept = null;
-    });
-    kept = entry = fresh;
+  if (!kept) {
+    const entry = {
+      key,
+      pool: new OcrPool<OcrWorker>(create, KEEP_MS, () => {
+        if (kept === entry) kept = null;
+      }),
+    };
+    kept = entry;
   }
-  clearTimeout(entry.timer);
-  entry.report = report;
-  const worker = await entry.worker;
-  return {
-    worker,
-    async release(ok) {
-      entry.report = null;
-      if (kept !== entry) return;
-      if (!ok) return dropKept();
-      entry.timer = setTimeout(() => {
-        if (kept === entry) dropKept();
-      }, KEEP_MS);
-    },
-  };
+  return kept.pool;
 }

@@ -1,6 +1,17 @@
 {
   "schemaVersion": 1,
   "packages": {
+    "bitcode_derive@0.6.9": {
+      "revision": "f41da053c08178189aaee8c62f4c6e738add6eda",
+      "license": "MIT OR Apache-2.0",
+      "texts": [
+        {
+          "file": "licenses/bitcode-0.6.9-LICENSE-MIT",
+          "sha256": "d3419a82898ce3b9b1360f8d3e646e32fc7609619cbe3d8428197d7d059f7aa5",
+          "source": "https://raw.githubusercontent.com/SoftbearStudios/bitcode/f41da053c08178189aaee8c62f4c6e738add6eda/LICENSE-MIT"
+        }
+      ]
+    },
     "alloc-stdlib@0.3.0": {
       "revision": "0a81fd6928ea3b33c8cd484aa4575d50ffb98012",
       "license": "BSD-3-Clause",
@@ -79,6 +90,28 @@
           "file": "licenses/dlopen2-cc80e4a0-LICENSE",
           "sha256": "39fa265207450e77c62e90c5594a06c085b655d8374c7ced4bf7894b6bd95dd2",
           "source": "https://raw.githubusercontent.com/OpenByteDev/dlopen2/cc80e4a0a90d499b677fdf7743699b4b3a43a989/LICENSE"
+        }
+      ]
+    },
+    "flo_curves@0.3.1": {
+      "revision": "fccd933942532562557be2a61a706ebc0a1f1888",
+      "license": "Apache-2.0",
+      "texts": [
+        {
+          "file": "licenses/flo_curves-0.8.1-LICENSE",
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "source": "https://raw.githubusercontent.com/Logicalshift/flo_curves/1f21e6b525269d2538cea351003df8adca6caf3f/LICENSE"
+        }
+      ]
+    },
+    "flo_curves@0.8.1": {
+      "revision": "1f21e6b525269d2538cea351003df8adca6caf3f",
+      "license": "Apache-2.0",
+      "texts": [
+        {
+          "file": "licenses/flo_curves-0.8.1-LICENSE",
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "source": "https://raw.githubusercontent.com/Logicalshift/flo_curves/1f21e6b525269d2538cea351003df8adca6caf3f/LICENSE"
         }
       ]
     },

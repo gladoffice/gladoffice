@@ -2,13 +2,18 @@
 
 # Version-bound native license supplements
 
-The locked Linux Cargo graph currently selects eight published crates whose crate
+The locked Linux Cargo graph currently selects nine published crates whose crate
 archives omit a full conventional license file. `provenance.json` binds each
 supplement to its exact crate version, published Git revision, declared license
 expression and original text SHA-256. The generator verifies all four before using
 it and never fetches legal text during a build. Source texts are preserved as
 received; do not insert a GladOffice Apache-2.0 header into third-party license files.
 
+- bitcode_derive 0.6.9 (in the graph through IronCalc, the spreadsheet engine run
+  natively; docs/spec/native-compute.md, Sheets): the MIT text, selected from its
+  dual-license offer, copied from the cached bitcode 0.6.9 archive, whose
+  `.cargo_vcs_info.json` names the same revision (the web notices do the same,
+  tools/web-notices/README.md).
 - alloc-stdlib 0.3.0: upstream repository-root BSD-3-Clause text at the published
   revision, fetched from the official Dropbox repository.
 - defmt-parser 1.0.0: upstream repository-root MIT and Apache texts at the published
@@ -26,6 +31,11 @@ received; do not insert a GladOffice Apache-2.0 header into third-party license 
 - tauri-plugin 2.7.1: MIT and Apache texts copied from the cached tauri 2.12.1
   archive, which shares the exact upstream revision and declared dual-license
   expression. Repository-root source URLs are included in the manifest.
+- flo_curves 0.3.1 (through visioncortex, Trace image's tracer, native-compute.md): its
+  archive predates the repository's LICENSE; the Apache-2.0 text is the one the same
+  repository's 0.8.1 archive carries (also in the graph, through vtracer), copied from the
+  cached 0.8.1 archive, with its repository-root URL at 0.8.1's revision. Both declare
+  Apache-2.0; 0.8.1 is listed too, since every version of a supplemented name needs one.
 - selectors 0.38.0: its published `lib.rs` explicitly applies MPL 2.0 and names
   Mozilla's license URL. The full unchanged text comes from Mozilla's official
   plaintext license. The crate's exact published revision is still required.

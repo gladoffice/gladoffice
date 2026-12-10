@@ -486,6 +486,19 @@ export async function encodeLayers(
     return new Blob([(await import('./formats/bmp')).encodeBmp(await flat()).slice()], { type })
   if (type === 'image/x-icon') return new Blob([(await icoBytes(await flat())).slice()], { type })
   const { runFormat } = await import('./formats/run')
+  if (type === 'image/avif') {
+    const pixels = await flat()
+    const quality = o.quality ?? 80
+    const bytes = await (
+      await import('./formats/avif-native')
+    ).encodeAvif(
+      pixels,
+      quality,
+      async () =>
+        (await runFormat<{ bytes: Uint8Array }>({ op: 'encode-avif', pixels, quality })).bytes,
+    )
+    return new Blob([bytes.slice()], { type })
+  }
   const plain = (list: readonly LayerData[]) =>
     list.map(({ mask, ...rest }) => {
       // what the worker needs: no adjustment values, the mask as its pixels and visibility
@@ -503,27 +516,25 @@ export async function encodeLayers(
         ? { op: 'encode-webp-lossless', pixels: await flat() }
         : type === 'image/tiff'
           ? { op: 'encode-tiff', pixels: await flat(), compression: o.compression ?? 'none' }
-          : type === 'image/avif'
-            ? { op: 'encode-avif', pixels: await flat(), quality: o.quality ?? 80 }
-            : type === 'image/gif'
-              ? {
-                  op: 'encode-gif',
-                  layers: plain(layers.filter((l) => !l.kind)),
-                  width,
-                  height,
-                  options: o,
-                }
-              : {
-                  op: 'encode-psd',
-                  layers: plain(
-                    await (
-                      await import('./layers/psd')
-                    ).forPsd(withActive(layers, active), width, height),
-                  ),
-                  width,
-                  height,
-                  pixels: await flat(),
-                },
+          : type === 'image/gif'
+            ? {
+                op: 'encode-gif',
+                layers: plain(layers.filter((l) => !l.kind)),
+                width,
+                height,
+                options: o,
+              }
+            : {
+                op: 'encode-psd',
+                layers: plain(
+                  await (
+                    await import('./layers/psd')
+                  ).forPsd(withActive(layers, active), width, height),
+                ),
+                width,
+                height,
+                pixels: await flat(),
+              },
   )
   return new Blob([bytes.slice()], { type })
 }

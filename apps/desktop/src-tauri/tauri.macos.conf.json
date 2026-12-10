@@ -1,5 +1,14 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
+  "bundle": {
+    "macOS": {
+      "files": {
+        "Resources/onnxruntime": "./target/onnxruntime",
+        "Resources/tesseract": "./target/tesseract",
+        "Resources/pdfium": "./target/pdfium"
+      }
+    }
+  },
   "app": {
     "windows": [
       {

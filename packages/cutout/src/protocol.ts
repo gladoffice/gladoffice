@@ -9,6 +9,7 @@
  * request (src/channel.ts). The page cancels an upscale it no longer wants (`cancel`): the
  * tiles stop, and a request queued behind it runs at once.
  */
+import { nativeFirst, type Backend } from '@gladoffice/heavy-files/ort'
 import type { Pixels } from './colour'
 import { MODEL_FILE, UPSCALE_MODEL_FILE } from './folder'
 import { MODEL_SIZE, modelInput, subjectMask } from './mask'
@@ -74,32 +75,48 @@ type OpenRuntime = (
   model: string,
 ) => Promise<Runtime>
 
-type Backend = 'webgpu' | 'wasm'
-
 /**
- * A model's runtime on WebGPU (`gpu`) or WebAssembly that moves to WebAssembly when the GPU
- * cannot open the model or fails to run a tile (a tile larger than the preview's can run out
- * of GPU memory): the GPU session is released and the tile runs again on WebAssembly.
+ * A model's runtime on the desktop app's native ONNX Runtime (`native`), WebGPU (`gpu`) or
+ * WebAssembly. When one cannot open the model or fails to run a tile (a tile larger than the
+ * preview's can run out of GPU memory), the session is released and the next path runs it:
+ * native → WebGPU (with a real adapter) → WebAssembly. `gpuFailed` hears only WebGPU's own
+ * failures, so a native failure never turns WebGPU off.
  */
 export async function withFallback(
   open: (backend: Backend) => Promise<Runtime & { release(): Promise<void> }>,
   gpu: boolean,
+  native = false,
+  gpuFailed: () => void = () => {},
 ): Promise<Runtime & { release(): Promise<void> }> {
-  let current = gpu ? await open('webgpu').catch(() => open('wasm')) : await open('wasm')
+  const noGpu = () => {
+    gpu = false
+    gpuFailed()
+  }
+  const web = () =>
+    gpu
+      ? open('webgpu').catch(() => {
+          noGpu()
+          return open('wasm')
+        })
+      : open('wasm')
+  let current = await nativeFirst(native, () => open('native'), web)
+  const run: Runtime['run'] = async (input, height, width) => {
+    try {
+      return await current.run(input, height, width)
+    } catch (error) {
+      const failed = current.backend
+      if (failed === 'wasm') throw error
+      await current.release().catch(() => {})
+      if (failed === 'webgpu') noGpu()
+      current = await web()
+      return run(input, height, width)
+    }
+  }
   return {
     get backend() {
       return current.backend
     },
-    async run(input, height, width) {
-      try {
-        return await current.run(input, height, width)
-      } catch (error) {
-        if (current.backend !== 'webgpu') throw error
-        await current.release().catch(() => {})
-        current = await open('wasm')
-        return current.run(input, height, width)
-      }
-    },
+    run,
     release: () => current.release(),
   }
 }

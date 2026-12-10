@@ -269,8 +269,9 @@
         signal,
         settings: settings(),
         progress: (current, total, name) => {
+          // a picture starting beside a document keeps the document's name and its percent
+          if (name !== progress?.name) filePercent = undefined
           progress = { current, total, name }
-          filePercent = undefined
         },
         fileProgress: (done, total) =>
           (filePercent = total ? Math.min(100, Math.round((done / total) * 100)) : undefined),

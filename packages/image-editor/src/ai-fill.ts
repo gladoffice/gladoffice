@@ -5,6 +5,7 @@
 // scaled back; `fillSelection` then writes only the selected pixels. Loaded on first AI use.
 import { abortError, untilAborted } from '@gladoffice/platform/worker-task'
 import { modelFolder, ortFolder } from '@gladoffice/cutout/folder'
+import { serveNativeOnnx } from '@gladoffice/heavy-files/native-page'
 import type { AiFillRequest } from './ai-fill.worker'
 import type { Picture } from './patchmatch'
 import { fillIn, type Fill, type Progress } from './patch'
@@ -147,7 +148,7 @@ const inWorker: RunModel = (request, onProgress, signal) => {
 const runOne: RunModel = (request, onProgress, signal) => {
   signal?.throwIfAborted()
   if (kept) clearTimeout(kept.timer)
-  else
+  else {
     kept = {
       worker: new Worker(new URL('./ai-fill.worker.ts', import.meta.url), {
         type: 'module',
@@ -155,6 +156,8 @@ const runOne: RunModel = (request, onProgress, signal) => {
       }),
       timer: undefined,
     }
+    serveNativeOnnx(kept.worker)
+  }
   const { worker } = kept
   return new Promise<Uint8Array>((resolve, reject) => {
     const end = (settle: () => void, keep: boolean) => {

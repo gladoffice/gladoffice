@@ -25,6 +25,11 @@ semver = "1"
 # agent host (docs/spec/ai-acp.md)
 tokio = { version = "1", features = ["net", "io-util", "sync", "rt", "macros", "time", "process"] }
 reqwest = { version = "0.13", default-features = false, features = ["rustls", "http2", "system-proxy"] }
+# native OCR (docs/spec/native-compute.md, OCR): Tesseract opened at run time, the page's PNG
+# decoded and the app's gzipped language data unpacked; png and flate2 are already in the lock
+libloading = "0.9"
+png = "0.18"
+flate2 = "1"
 
 # The desktop only (docs/spec/mobile.md): native file dialogs, one instance, the window's
 # size and place, updates (docs/spec/desktop.md, Updates). The mobile app uses the page's
@@ -46,6 +51,32 @@ tauri-plugin-updater = { version = "2", default-features = false, features = ["r
 # No `attributes` feature: files are committed as their raw bytes and no filter program a
 # repository configures is ever run (docs/spec/git-folder.md, Saving in a git folder).
 gix = { version = "=0.90.0", default-features = false, features = ["sha1", "index"] }
+# Trace image natively (docs/spec/native-compute.md, Trace image): the web build's own tracer
+# crate, vendored vtracer and its locked crates; nothing new.
+gladoffice-trace-wasm = { path = "../../../packages/trace-wasm/rust" }
+# MP3 natively (native-compute.md, MP3 encoding): the web build's own encoder wrapper and its
+# pinned rusty_mp3; nothing new.
+gladoffice-mp3-wasm = { path = "../../../tools/mp3-wasm" }
+# Native AI inference (docs/spec/native-compute.md, ONNX Runtime; owner, 2026-12-10): opens
+# the ONNX Runtime library shipped beside the app (load-dynamic), never downloads or links
+# one. rc.13 is the newest release that builds on the crate's rust-version (rc.14 needs 1.92).
+# API 24: Microsoft's DirectML build of ONNX Runtime stops at 1.24 (Windows x64).
+ort = { version = "=2.0.0-rc.13", default-features = false, features = ["std", "load-dynamic", "api-24", "cuda", "directml", "coreml"] }
+# The spreadsheet engine run natively (docs/spec/native-compute.md, Sheets): the same Rust
+# source as the WASM build (packages/xlsx-wasm), so no new third-party crate. The mobile app
+# keeps the WASM engine.
+xlsx-sidecar = { path = "../../sheets/native/xlsx-engine" }
+# its formula engine, for TEXT's formatter (src/native/sheets_text.rs); already in the graph
+ironcalc_base = "0.7.1"
+# AVIF out (docs/spec/native-compute.md, Image encoding; owner decision, 2026-12-10): rav1e on
+# all cores. Its x86-64 assembly needs `nasm` at build time.
+ravif = { version = "0.13", default-features = false, features = ["asm", "threading"] }
+
+# Native PDF page rendering (docs/spec/native-compute.md, PDF rendering; owner decision,
+# 2026-12-10): PDFium as a shared library staged by scripts/pdfium.mjs and opened at run
+# time, the build pinned there being pdfium-render's newest API. No image crate: png (above,
+# for every target) is already in the graph through Tauri's icons.
+pdfium-render = { version = "=0.9.7", default-features = false, features = ["pdfium_8179", "thread_safe"] }
 
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"
@@ -68,8 +99,10 @@ keyring = { version = "3", features = ["apple-native"] }
 keyring = { version = "3", features = ["windows-native"] }
 webview2-com = "0.39"
 windows-core = "0.62"
-# ReplaceFileW for atomic saves that keep the replaced file's ACL (src/atomic_save.rs)
-windows = { version = "0.62", features = ["Win32_Foundation", "Win32_Storage_FileSystem", "Win32_Globalization"] }
+# ReplaceFileW for atomic saves that keep the replaced file's ACL (src/atomic_save.rs);
+# LibraryLoader for ONNX Runtime's DLL folder and the DirectML check (src/native/onnx.rs);
+# SetStdHandle and a kill-on-close job for the spreadsheet engines (src/native/sheets_process.rs)
+windows = { version = "0.62", features = ["Win32_Foundation", "Win32_Storage_FileSystem", "Win32_Globalization", "Win32_System_LibraryLoader", "Win32_System_Console", "Win32_System_JobObjects", "Win32_System_Threading", "Win32_Security"] }
 
 # Android: reqwest's certificate checks ask the system through the JVM, which
 # rustls-platform-verifier must be given once (src/mobile.rs).
@@ -78,9 +111,35 @@ jni = { version = "0.22", default-features = false }
 ndk-context = "0.1"
 rustls-platform-verifier = "0.7"
 
+# IronCalc as the WASM build vendors it (packages/xlsx-wasm/rust/Cargo.toml): the same
+# formula results on both paths.
+[patch.crates-io]
+ironcalc = { path = "../../../packages/xlsx-wasm/vendor/ironcalc" }
+ironcalc_base = { path = "../../../packages/xlsx-wasm/vendor/ironcalc_base" }
+
 [profile.release]
 codegen-units = 1
 lto = true
 opt-level = "s"
-panic = "abort"
+# a panic in a native command answers an error and the page falls back to WASM, instead of
+# closing the app (docs/spec/native-compute.md, A panic is an error)
+panic = "unwind"
 strip = true
+
+# the AV1 encoder optimized for speed, not size as the rest of the app
+[profile.release.package.rav1e]
+opt-level = 3
+
+# The tracer optimized for speed, not size as the rest of the app: at "s" it traces up to 1.7x
+# slower (native-compute.md, Trace image)
+[profile.release.package.gladoffice-trace-wasm]
+opt-level = 3
+[profile.release.package.vtracer]
+opt-level = 3
+[profile.release.package.visioncortex]
+opt-level = 3
+[profile.release.package.flo_curves]
+opt-level = 3
+# the MP3 encoder too: at "s" it encodes 1.7 times slower (native-compute.md, MP3 encoding)
+[profile.release.package.rusty_mp3]
+opt-level = 3

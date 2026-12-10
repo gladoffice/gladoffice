@@ -1,0 +1,1406 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+# Native compute
+
+The desktop app (`apps/desktop`, Tauri 2; [desktop.md](desktop.md)) runs heavy work in
+native code where native is measurably faster: AI inference (ONNX Runtime), the sheets
+engine, the office conversions through an installed LibreOffice, text recognition
+(Tesseract), AVIF encoding (rav1e through ravif), drawing OCR's PDF pages (PDFium), Trace
+image's curve tracer and MP3 encoding (the web build's own Rust crates). The web build and
+the mobile app keep their WASM paths unchanged (owner decision, 2026-12-10, pulling forward the
+Beta item "Native compute in the desktop app", TODO.md). This page is the shared frame;
+each feature adds its own section below, appending only. The multi-core sections (OCR,
+batch) need no native code and run in every build.
+
+## Why and the fallback rule
+
+- **Native is an accelerator, never a requirement.** Every native path has a WASM path that
+  gives the same result (within the feature's stated tolerance). The page calls the native
+  path through `withNativeFallback(native, wasm, label)`: on any rejection (the command is
+  missing in an older app, the native library failed to load, the input was refused, the
+  call threw) the WASM path runs instead, and a warning is written to the console once per
+  label. The user sees no dialog and no notice; the result is the same, only slower.
+- **A feature uses native only when the probe says so.** `nativeCaps()` answers what the
+  app offers; a feature whose part is `null` or `false` never calls its native commands.
+- **No new runtime requests.** Native code reads only what the app bundles or what is
+  installed on the user's system (an ONNX Runtime provider, LibreOffice); it never
+  downloads anything ([AGENTS.md](../../AGENTS.md), No third-party requests at runtime).
+- **New third-party libraries** need the owner's OK and an entry in `NOTICE` and
+  [desktop-native-notices.md](desktop-native-notices.md). Allowed for this work (owner,
+  2026-12-10): `ort` with the ONNX Runtime shared library, DirectML on Windows, an
+  installed LibreOffice (found, not bundled), Tesseract with Leptonica, ravif with rav1e,
+  and PDFium with pdfium-render. CUDA is never bundled.
+
+## Capability probe
+
+`native_caps` (`apps/desktop/src-tauri/src/native/mod.rs`) answers JSON:
+
+```text
+{
+  "version": 1,
+  "onnx": { "providers": ["cpu", "cuda", "directml", "coreml"] } | null,
+  "sheets": true | false,
+  "libreoffice": { "path": "/usr/bin/soffice", "version": "25.8.2" } | null,
+  "ocr": { "version": "5.5.1", "library": "bundled" | "system", "langs": ["eng"] } | null,
+  "imageEncode": ["avif"],
+  "pdfRender": { "pdfium": "chromium/8179" } | null,
+  "trace": true,
+  "mp3": true
+}
+```
+
+- `version` rises only on an incompatible change of this shape; the page treats an
+  unknown higher version as no native compute.
+- Each feature module contributes its part through one function
+  `pub fn caps() -> serde_json::Value`; until a feature module exists, the bridge answers
+  `null` (or `false` for `sheets`) for it.
+- On the page, `nativeCaps()` (`@gladoffice/platform/native-compute`) answers `null` in a
+  browser, in the mobile app, when the probe fails (an app too old to have the command)
+  and when the opt-out is set. It asks the app once per page and keeps the answer.
+
+## IPC: bytes never go through JSON
+
+Tauri's JSON IPC turns a byte array into an array of numbers, several times larger and far
+slower. Large buffers therefore travel raw:
+
+- **Request:** the command takes `request: tauri::ipc::Request<'_>`; the bytes are the
+  raw body (`InvokeBody::Raw`, read with `crate::body_bytes`, which also accepts the
+  Android JSON array) and the metadata is JSON in the `x-native-meta` header,
+  percent-encoded (`encodeURIComponent`), as `write_file` and `fetch_send` do;
+  `native::request_meta(&request)` reads it (`Null` without the header).
+- **Response:** `tauri::ipc::Response::new(bytes)`, which the page receives as an
+  `ArrayBuffer`. When the command must return metadata too it returns a **frame**:
+
+  | bytes   | content                                    |
+  | ------- | ------------------------------------------ |
+  | 0–3     | `n`, the JSON's length, unsigned 32-bit LE |
+  | 4–4+n   | the metadata, UTF-8 JSON                   |
+  | 4+n–end | the payload bytes                          |
+
+  `native::encode_frame(meta, bytes)` writes it in Rust; `decodeFrame(bytes)` on the page
+  reads it without copying the payload (a view of the same buffer). A frame whose length
+  runs past its end, or whose JSON does not parse, is an error, which the fallback turns
+  into the WASM path.
+
+- **Commands** are named `native_<feature>_<verb>` (e.g. `native_onnx_run`), one line each
+  in `lib.rs`'s `generate_handler!`, in `build.rs`'s `COMMANDS` and in
+  `capabilities/default.json` (`allow-native-<feature>-<verb>`). The mobile capability
+  grants none of them.
+- **Known limit:** when Tauri's custom IPC protocol fails on a page, Tauri falls back to
+  `postMessage` for the rest of that page and sends a byte array as JSON numbers, as it
+  does for `write_file`. Raw bodies then cost several times their size; this is Tauri's
+  behaviour for every raw command and is not detected here.
+- **Heavy work never blocks the IPC thread:** a command that computes is `async` and runs
+  its work in `tauri::async_runtime::spawn_blocking` (a sync command runs on the UI thread).
+  So are `native_caps`, whose first probe opens ONNX Runtime and NVIDIA's libraries, and
+  `native_onnx_release`, whose dropped GPU session frees the provider's handles.
+
+## Opt-out
+
+Every native path will be switchable off in Settings (Beta UI). Until then the
+localStorage key `gladoffice.native.off`, set to `"1"`, makes `nativeCaps()` answer `null`
+for the rest of the page's life (read when the page first asks), so every feature runs its
+WASM path. It exists for A/B measurement and as the user's escape hatch.
+
+## A panic is an error
+
+Every native command does its work through one helper, `native::blocking`: off the main
+thread, inside `catch_unwind`. A panic there answers the error "The native code stopped on
+an internal error", the page falls back to its WASM path as for any native failure, and the
+next call runs normally; a WASM path that panics only traps its worker, and native code
+must not do worse by closing the app with every open document. The desktop crate's release
+profile therefore unwinds (`panic = "unwind"`;
+`a_panicking_command_answers_an_error_and_the_next_call_works`,
+`the_release_build_unwinds_so_a_panic_can_be_caught`). A panic hook keeps every other panic
+as it was, ending the app: only a panic on a thread running a native command's work, or on
+a nameless helper thread that work started, is left to unwind
+(`a_panic_is_caught_only_inside_a_native_command`); `every_native_command_works_through_blocking`
+checks the commands. Locks a panic may leave poisoned are used as they stand, except an
+ONNX session's, which is closed so the page loads its model again. Measured on Linux x64
+(2026-12-10) with the same sources and an empty web build: the release binary grows from 20,348,576 to
+22,954,016 bytes (+2.6 MB, 12.8% of the code); the shipped binary, which embeds the web
+build (291 MB on 2026-12-09), grows by under 1%. Not covered: a panic inside a C library's
+callback into Rust (Tesseract's progress callback) still aborts, as Rust does at an
+`extern "C"` boundary; the C libraries themselves can still crash the process, which is
+why Sheets runs in its own process.
+
+## Measurement rule
+
+A native path ships only with numbers. Each feature measures native against WASM on the
+reference machine (20 cores, RTX 3050 Ti, Linux): the same input, three runs each, the
+machine's load average noted, and writes median and spread into its section below. A
+native path that is not faster for the typical input is not used for it.
+
+### IPC throughput (the bridge)
+
+`native_echo` returns its raw body unchanged; it exists to measure the round trip of 1, 16
+and 64 MB in the real app's webview. The webview cannot run headless here (no window may
+be opened on the development machine), so the round trip is measured at the first desktop
+build that runs on a test machine; until then only the Rust side is measured.
+
+Rust side: `cargo test --lib native::tests::frame_throughput -- --ignored --nocapture`
+(encode a frame with a small JSON head, decode it; median of 3 runs; the test profile,
+unoptimized, so a release build is no slower). 2026-12-10, load average 23.7 on 20 cores:
+
+| payload | median   | throughput |
+| ------- | -------- | ---------- |
+| 1 MB    | 0.55 ms  | 1,808 MB/s |
+| 16 MB   | 10.18 ms | 1,572 MB/s |
+| 64 MB   | 45.49 ms | 1,407 MB/s |
+
+The frame costs one copy of the payload, about 10 ms per 16 MB on a loaded machine. The
+webview's own IPC copy is the number still to measure: in the app's developer console,
+`await invokeNative('native_echo', new Uint8Array(16 << 20))` (from
+`@gladoffice/platform/native-compute`) timed three times per size, or the same through
+`__TAURI_INTERNALS__.invoke('native_echo', bytes)`.
+
+## Features
+
+Each feature appends its section here: what runs natively, its commands, its caps part,
+its fallback and its numbers.
+
+### ONNX Runtime (AI inference)
+
+The models the page already runs in onnxruntime-web (Remove Background's U²-Net, Smart
+Upscale & Enhance's Real-ESRGAN, the image editor's AI fill, speech) run in the native ONNX
+Runtime in the desktop app: on the GPU through CUDA when the user has NVIDIA's runtime
+installed, DirectML on Windows, Core ML on macOS, else on the CPU with all cores. WebKitGTK
+has no WebGPU, so on Linux the page's only other path is WebAssembly.
+
+- **Library.** `ort` (Rust binding, MIT OR Apache-2.0) with its `load-dynamic` feature opens
+  Microsoft's ONNX Runtime shared library (MIT), pinned to **1.28.3** (Windows x64:
+  **1.24.4**, the newest DirectML build; so `ort` asks for API 24) and shipped beside the
+  app; it is never downloaded at runtime. `apps/desktop/scripts/onnxruntime.mjs` fetches
+  Microsoft's release for the build's target at build time and checks its SHA-256 (pins in
+  the script). The app looks for it, in order: `ORT_DYLIB_PATH` (debug builds and
+  tests only; a release build ignores it), then the app's `onnxruntime/` folder (beside the executable on Windows,
+  `../lib/gladoffice/onnxruntime/` on Linux, `../Resources/onnxruntime/` on macOS). No
+  library, or one that fails to open: `onnx` is `null` in the probe and the page stays on
+  WASM.
+- **Providers.** CUDA's own libraries (cudart, cuBLAS, cuDNN) are never bundled. The caps
+  part lists the providers that may work, in the order a load tries them:
+  `{ "providers": ["cuda"?, "directml"?, "coreml"?, "cpu"] }`, `cpu` always last. `cuda`
+  is listed when the loaded ONNX Runtime has the CUDA provider and (on Linux) the system
+  opens NVIDIA's `libcudart.so.13` and `libcublas.so.13`; `directml` when the runtime has
+  the DirectML provider and `DirectML.dll` loads (the app's own copy if shipped, else
+  Windows' own); `coreml` when the runtime has it. A DirectML session runs without memory
+  patterns and sequentially, as that provider requires. On Windows the app's `DirectML.dll`
+  (when shipped) and the runtime are loaded first with `LoadLibraryExW` and
+  `LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR | LOAD_LIBRARY_SEARCH_DEFAULT_DIRS`, so their own imports
+  load from beside them; the process's DLL search path is never changed.
+- **Sessions.** At most **4** open sessions; opening a fifth closes the least recently used.
+  A run on a closed session is an error (`The session is not open.`), on which the page
+  loads the model again or falls back.
+
+#### Commands
+
+`native_onnx_load` opens a session.
+
+- Body: the model's bytes (raw).
+- `x-native-meta`: `{ "threads"?: number, "providers"?: string[] }`.
+  `threads` is the intra-op thread count (default: ONNX Runtime's, the physical cores);
+  `providers` is the order to try, the caller's order, keeping those the caps list has
+  (default: the caps list's order). The first provider that opens the model wins; one that
+  fails to register or to open the model is skipped, so the answer names the one that runs.
+- Answer: bytes, the UTF-8 JSON below (every command answers bytes, which `invokeNative`
+  reads), with `provider` one of `cuda`, `directml`, `coreml`, `cpu` and a dynamic
+  dimension as `-1`:
+
+  ```text
+  { "session": number, "provider": string,
+    "inputs": [{ "name", "dtype", "dims" }], "outputs": [{ "name", "dtype", "dims" }] }
+  ```
+
+`native_onnx_run` runs a session once.
+
+- Body: the input tensors' bytes, each little-endian and row-major, one after another.
+- `x-native-meta`, with `offset` and `length` in bytes within the body, and `outputs`
+  (default: every output of the model, in the model's order):
+
+  ```text
+  { "session": number, "outputs"?: string[],
+    "inputs": [{ "name", "dtype", "dims", "offset", "length" }] }
+  ```
+
+- Answer: a frame whose metadata is
+  `{ "outputs": [{ "name", "dtype", "dims", "offset", "length" }], "ms": number }`
+  (`ms`: the run's own time, without IPC); the payload is the output tensors' bytes in the
+  same form as the input.
+- `dtype` is onnxruntime-web's name: `float32`, `int64`, `int32`, `uint8`, `int8`, `bool`.
+  Any other type is an error and the page falls back. No float16: none of the shipped
+  models takes or gives it (checked 2026-12-10: U²-Net small and Real-ESRGAN take and give
+  float32, MI-GAN uint8, Kokoro int64 and float32; their fp16 is inside). A tensor whose `length` is not its dims' product times the type's size,
+  or that runs past the body, is refused.
+- The run is `spawn_blocking`; two runs of one session wait for each other.
+
+`native_onnx_release` closes the session its `x-native-meta` names, `{ "session": number }`
+(an empty body), and answers empty bytes. Closing a session that is not open is not an
+error; metadata that names no session is.
+
+ONNX Runtime's telemetry is turned off right after its environment opens (its Windows
+build logs events that Windows may send to Microsoft). Opening the environment itself may
+still log one process event on Windows before that; to be checked against ONNX Runtime
+1.24.4's source before the Windows release.
+
+#### Packaging
+
+`node apps/desktop/scripts/onnxruntime.mjs stage <target triple> <folder> [--cuda] [--directml-redist]`
+downloads Microsoft's release for the target (pinned version and SHA-256), checks it, and
+copies only the runtime's shared libraries, its `LICENSE` and its `ThirdPartyNotices.txt`
+into `<folder>` (`apps/desktop/src-tauri/target/onnxruntime/`); the release workflow runs
+it before the bundle. Linux ships them at `/usr/lib/gladoffice/onnxruntime/` in the deb
+and the AppImage (`tauri.linux.conf.json`, `files`), macOS in
+`Contents/Resources/onnxruntime/` (`tauri.macos.conf.json`), Windows in `onnxruntime/`
+beside the executable (`tauri.windows.conf.json`, `resources`), and the Microsoft Store
+layout copies that folder too (`scripts/msix.mjs`). `build.rs` creates the folder empty
+for every desktop build, so a build or bundle without staging (development, the release
+suite) still works and the app then has no native inference.
+
+- Linux, macOS, Windows arm64: Microsoft's GitHub release, the CPU build.
+- Windows x64: Microsoft's NuGet package `Microsoft.ML.OnnxRuntime.DirectML` 1.24.4 (MIT;
+  ONNX Runtime with its DirectML provider), unpacked by the script's own zip reader.
+- `--cuda` (Linux x64 and Windows x64) takes the CUDA 13 build instead, whose CUDA provider
+  library adds about 280 MB. Not in the bundles (coordinator, 2026-12-10; the size is the
+  owner's question).
+- `--directml-redist` (Windows x64) adds `DirectML.dll` from Microsoft's NuGet package
+  `Microsoft.AI.DirectML` 1.15.4, with its licence as `DirectML-LICENSE.txt`. Not in the
+  bundles: that DLL is under Microsoft's DirectML licence terms, not MIT (they allow
+  redistribution inside an application, forbid reverse engineering, and say the software
+  may send usage data to Microsoft), so it needs the owner's decision. Without it the
+  DirectML provider uses Windows' own `DirectML.dll`; where that one is too old for ONNX
+  Runtime the provider fails to register and the session opens on the CPU.
+
+Acceptance criteria (Rust, `native::onnx::tests`):
+
+- `an identity model returns its input`
+- `a model with two named inputs adds them`
+- `a session over the cap closes the least recently used`
+- `a run on a released session is an error`
+- `a tensor whose length does not match its dims is refused`
+- `the caps list gpus first and cpu always last`
+- `a load tries the callers providers in the callers order`
+- `the upscale model matches the WASM reference` (the real Real-ESRGAN model on a small
+  picture, against values recorded from onnxruntime-web)
+
+#### Measured
+
+2026-12-10, i7-12700H (20 threads), RTX 3050 Ti Laptop (driver 595.91), Linux. Native:
+`native::onnx::tests::measure` (release build, ONNX Runtime 1.28.3; CUDA 13 build with
+NVIDIA's CUDA 13 runtime and cuDNN 9 from their pip wheels, outside the repository). WASM:
+onnxruntime-web 1.31.1's WebAssembly build in Node 24 with its default threads, the same
+inputs. The model's own run time without IPC; median of three runs after a first
+(warm-up) run, min–max in brackets. **The machine was shared with other agents' builds
+(load average 50–70)**, so the CPU and WASM numbers are noisy and only their order of
+magnitude holds; CUDA, mostly on the GPU, is the least affected.
+
+| Input                                    | CUDA             | Native CPU         | WASM               |
+| ---------------------------------------- | ---------------- | ------------------ | ------------------ |
+| Upscale tile, 324×324 (256 px + margins) | 234 ms (220–291) | 17.2 s (15.5–20.4) | 61.9 s (9.6–106.6) |
+| Upscale, whole 512×512 picture           | 675 ms (514–710) | 28.6 s (28.1–30.2) | 33.3 s (19.6–51.7) |
+| Cut-out (U²-Net small), 320×320          | 35 ms (34–62)    | 3.4 s (2.1–3.8)    | 4.3 s (3.0–6.0)    |
+
+- **CUDA is 40–120× faster than WASM** on these models and is the path worth shipping
+  for NVIDIA users. Its first session pays the provider's start (9.7 s for the first load
+  in the process, 1–3.6 s for a first run while cuDNN picks its kernels); a session is
+  therefore kept open between tiles and jobs.
+- **Native CPU is about as fast as WASM** here (the fp16 models' half-precision kernels
+  are slow on x86 in both); with no GPU provider the page may prefer its WASM path for
+  these models until a quiet-machine measurement shows a clear gain.
+- Not measured yet: DirectML (Windows) and Core ML (macOS), which need those machines, and
+  the IPC cost in the real webview (see IPC throughput): a 324×324 tile is 1.3 MB in and
+  20 MB out.
+
+#### The page's side
+
+The four models (Remove Background, Smart Upscale & Enhance, the AI fill, speech) keep their
+code; only the runtime they open changes. `@gladoffice/heavy-files/ort` has a third backend,
+`native`, beside `webgpu` and `wasm`:
+
+- **One adapter.** `openOrt(folder, 'native', …)` downloads nothing and answers the subset of
+  onnxruntime-web the models use (`packages/heavy-files/src/native-onnx.ts`):
+  `InferenceSession.create(model)` (`native_onnx_load` with the model's bytes and
+  `{ "providers": ["cuda", "directml", "coreml"] }`: a GPU or nothing, since native on the
+  CPU is no faster than WebAssembly and slower than WebGPU; an answer whose `provider` is
+  `cpu` is released and refused, so the model takes its web path), a session's `inputNames`, `outputNames`,
+  `run(feeds)` (`native_onnx_run`, the feeds' bytes one after another, `offset` and `length`
+  in the metadata, the answer's frame decoded into tensors by name) and `release()`
+  (`native_onnx_release`), and `new Tensor(type, data, dims)` for `float32`, `int64`,
+  `int32`, `uint8`, `int8` and `bool`. A tensor of another type (`float16`) is refused before
+  any call, so the model falls back. An output is copied out of the frame, since a typed
+  array needs its element's alignment.
+- **Native first.** `withBackend` (the AI fill and speech) and Remove Background's
+  `withFallback` (the cut-out and the upscaler) try `native` first when the page offers it,
+  through `nativeFirst`, which is `withNativeFallback(…, 'ONNX Runtime')`: a native load that
+  fails runs the model's previous path (WebGPU on a real adapter, else WebAssembly; speech
+  WebAssembly only). A native run that fails moves the cut-out and the upscaler to the
+  previous path (WebGPU on a real adapter, else WebAssembly); only WebGPU's own failure turns
+  WebGPU off for the worker. The AI fill runs that fill on the previous path; speech
+  reports it and its next request opens the model again on WebAssembly. Speech's download
+  bar never moves back: after a failed native open it holds its place until the WebAssembly
+  open passes it.
+- **Workers reach the app through the page.** The models run in Web Workers, where Tauri's
+  IPC is not available (it is the main frame's). Each page module that starts a model worker
+  calls `serveNativeOnnx(worker)` (`@gladoffice/heavy-files/native-page`, one line), which
+  posts the worker one hello (`gladoffice-native-onnx`): a `MessagePort` when
+  `nativeCaps().onnx` lists a GPU provider (`cuda`, `directml` or `coreml`), else none: on
+  the CPU native measured about WebAssembly's speed on these models (Measured, above), so a
+  CPU-only app keeps the web paths. The worker's calls go through that port to
+  `invokeNative` on the page, which passes only `native_onnx_*` commands; the answer's
+  buffer is transferred back. A run's tensors move to the page without a copy (their body is
+  the worker's own); a model's bytes are copied, as the session keeps them to open the model
+  again and the caller's web path opens them when native fails. The worker listens for the hello before its own handler and
+  stops it there, so the request handlers never see it; a worker that hears no hello within
+  3 s counts as having no native runtime. Moving the models' sessions to the page was the
+  alternative; it would split each model's code in two, where the port is one line per page.
+- **Answers as bytes.** Every native command answers bytes and `invokeNative` returns them;
+  `native_onnx_load`'s bytes are its JSON's UTF-8, which the page parses. The answer's
+  `ArrayBuffer` is built in the top window, so in an editor frame it is from another realm:
+  `invokeNative` never tests it with `instanceof`. `native_onnx_release` is sent as every other call: `{ "session" }` in
+  `x-native-meta` and an empty body. A release that fails is ignored.
+- **Sessions follow their worker.** Sessions stay open while their worker lives: across
+  tiles, cut-outs and fills, and for speech until the page goes. A worker cannot release on
+  its way out (it is terminated), so the page does: `serveNativeOnnx` keeps the ids its
+  worker's loads answered, and releases those still open when the worker is terminated
+  (`worker.terminate`, as the AI fill does after a minute) and on `pagehide`. The app's
+  four-session cap may still close a live session; a run that answers
+  `The session is not open.` opens the model again (the session keeps its bytes) and runs
+  once more. Speech opens its model again after any failed run, and a failed native run
+  sends that worker to WebAssembly.
+- **float16.** No model here feeds or reads float16 tensors (the fp16 models take and give
+  float32); one that did would fall back, never be converted.
+
+Acceptance criteria (Vitest, `packages/heavy-files/tests/native-onnx.test.ts`):
+`opens a model, names its inputs and outputs, and releases it`, `round-trips float32, int64
+and uint8 tensors through a frame`, `refuses float16 before the call, and a tensor cut
+short`, `falls back to onnxruntime-web when the native runtime fails, and warns once`,
+`never tries native without it, and runs native alone when it works`, `says there is none in
+a browser`, `in the desktop app with only the CPU, says there is none`, `in the desktop app,
+hands the worker a port to the ONNX commands only`, `asks for a GPU provider only, and refuses
+and releases a CPU session`, `opens the model again, once, when the app closed its session`,
+`releases the sessions a worker left open when it is terminated or the page goes`, `hands
+its tiles to the page without a copy and keeps its model`;
+(`packages/tts/tests/protocol.test.ts`) `a model that fails to run is opened again for the
+next request`; (`packages/platform/tests/native-compute.test.ts`)
+`invokeNative reads an ArrayBuffer from another realm (an editor frame asks the top window)`;
+(`packages/cutout/tests/upscale-tiles.test.ts`) `the native runtime goes first and moves to
+the web path when it cannot open or run`. E2E in the desktop app (at the first desktop build
+on a test machine; no window here): Remove Background, Smart Upscale, the AI fill and Read
+aloud each give their result with `onnx` in the probe, and again with
+`gladoffice.native.off` set to `"1"`.
+
+### Sheets
+
+**What runs natively.** The spreadsheet engine: the same Rust source as the WASM build
+(`apps/sheets/native/xlsx-engine`, with IronCalc patched to `packages/xlsx-wasm/vendor` as
+the WASM build does), a path dependency of the desktop crate, so no new third-party crate and
+no engine edit. The mobile app keeps the WASM engine. Native gains: no 4 GB WASM memory
+ceiling, no WASM bounds checks, and the session's archive is shared with the engine instead
+of copied into WASM memory. IronCalc evaluates on one thread, so a recalculation is not
+multithreaded; two workbooks (two clients) do run at once.
+
+**Command.** `native_sheets_call` answers the engine worker's protocol
+(`packages/xlsx-wasm/src/protocol.ts`, `host.ts`) with the same results:
+
+- The request is a frame in the body, not in the metadata header (a recalculation's
+  complete edit set can run to megabytes): `{ engine, command, args, keep? }`, where every
+  byte array in `args` is `{ "$bytes": [offset, length] }` into the frame's payload, and a
+  held archive is `{ held, bytes? }` as the worker gets it.
+- The answer is a frame: `{ ok: true, result, texts?, rich? }` or
+  `{ ok: false, message, fatal }`, byte arrays again as `$bytes`. A range's long texts (256
+  characters or more) and rich runs that many cells share are sent once, as `{ "$text": i }`
+  and `{ "$rich": i }` into `texts` and `rich` (host.ts boxes them for the same reason).
+- `engine` is the page client's random id: each client has its own sessions, recalculation
+  models and held archives, as each worker does; `dispose` (the client's `terminate`) drops
+  them. Every call runs in `spawn_blocking`; each engine has its own lock.
+- An engine error is an ordinary `{ ok: false }`.
+
+**Its own process.** Each page client's engine runs in a child process, so that a crash in it
+loses that engine only, as a WASM trap
+loses its worker, never the app with every open document. The child is the app binary
+started with `--sheets-engine` (`native/sheets_process.rs`; `main.rs` serves it before
+Tauri starts, so it opens no window; the flag is read with `args_os`, so a launch name that
+is not UTF-8 still reaches the app's own relaunch): no second binary to sign and ship. On
+Linux it runs `/proc/self/exe`, the same binary even after a package upgrade replaced the
+file. It reads the command's frames from stdin and writes the answers to a copy of its
+stdout, each with a u64 length first, after a `GLADSHEETS1` line that says it is ready;
+its fd 1 (Windows: its standard output handle) then points at stderr, which is null, so what
+the engine prints (IronCalc's importer `println!`s features it does not know) never reaches
+the frames. The parent refuses a length past any frame's, never allocates from a length
+alone, and takes any unreadable reply as the engine's death.
+
+It starts on the client's first call. It ends on `dispose`, when the editor frame that
+started it is removed (the frame lists its engines, `pageSheetsEngines`, and the shell ends
+that list when the tab closes, the frame reloads or a hidden editor frame is released: a
+removed frame runs no `terminate`), when the page that started it reloads (engines are keyed
+by the webview's label and the client's id), and with the app (`RunEvent::Exit`, or its
+stdin closes; on Windows every engine is in a kill-on-close job, so it ends with the app
+however the app ends). An engine that dies between calls is collected on the next call to
+any engine, not left a zombie, and its client's next call answers fatal. Ending kills the
+process even mid-call, so a timed-out recalculation does not run on; ended ids are
+remembered, so a late call (a fire-and-forget `release`) never starts one again, and a
+`release` never starts a process. An idle engine is not ended: its open workbooks would be
+lost, as an idle worker's are not. When the child dies mid-call the answer is `fatal`
+(`The spreadsheet engine stopped`) and the editor reopens its file; the client's next call
+starts a fresh child. Inside the child a panic is caught (the release build unwinds; A
+panic is an error) and the engine is dropped with it.
+
+**Caps part.** `sheets` is true in every desktop build; the mobile app answers false.
+
+**Page side.** `nativeSheetsWorker(wasm)` (`@gladoffice/platform/native-sheets`) is the
+engine worker for `XlsxWorkerClient`'s `workerFactory` (Sheets' editor, the AI attachment
+reader). Tauri's IPC is not reachable from a worker, so the choice is made on the page, not
+in the worker's loop. It asks `nativeCaps()` on the first request; without `sheets` every
+request goes to `wasm()` unchanged. With it the engine's commands run natively, and the WASM
+worker starts only for a host's own tasks (Sheets' save plan, repair, CSV decode), which run
+there with the archives they name. `open` and the stateless archive commands fall back to
+the worker through `withNativeFallback` when the native call cannot run (no engine process);
+the engine's own error (a damaged file) is the answer, as the same engine would give it in
+WASM, so a file is never opened twice. A session opened in the worker (after a fallback, or
+by a task's `openText`) is read there from then on. A failed call on a native session has
+nowhere else to go and is fatal.
+
+**TEXT().** Sheets formats TEXT() in recalculation with its own formatter (`set_text_format`,
+the JS `textFunction` its worker installs per session date system; spreadsheet.md, TEXT).
+The native engine has no JS to call, so before each recalculation it installs
+`native/sheets_text.rs` with the session's date system: IronCalc's own number formatter
+(`ironcalc_base::formatter`, already in the graph) for number codes, with the editor's
+answers where the two part (text sections and `@`, `General` as numfmt and Excel write it:
+11 characters, 10 significant digits or the exponent form, bare `£ ¥ €`, the sign of a
+one-section negative, `E+00`, fractions as numfmt's `dec2frac`), and dates, times and
+elapsed times (both date systems, `[h]`, `.000`, `a/p` in the code's case, a date code with
+a text section after it as Format Cells writes them) rendered there.
+`sheets_text_cases.json`, written from `textFunction` by the golden script (the editor's 35
+cases and 30 common codes on 17 values, General's hard ones among them, in both date
+systems: 1,378 cases), holds both to the same answers: `native::sheets_text::tests` asserts
+the set of codes that still part.
+
+**Known differences.**
+
+- TEXT: 1,244 of the 1,378 cases agree. A date or time code on a negative serial or one past
+  9999-12-31 (106 cases) answers General natively, where numfmt writes dates Excel never
+  shows (`0:00` for -1, `-24:00` for an elapsed -1, a year past 9999). A number past a
+  double's 15 significant digits under a digit code (19 cases) shows the double's digits,
+  where numfmt shows float noise (`…011,999,980.00`) and Excel zeros. Nine of the editor's
+  corpus codes with literals between the digits of an exponent or a fraction (`|#|e-|#|`,
+  `|#\:#/#|` and the like) answer #VALUE! natively. The test's list of parting codes only
+  shrinks.
+- A number that is not finite (only a crafted file's `<v>NaN</v>` makes one) comes as `null`
+  natively, where the WASM build keeps `NaN`: JSON has no NaN, and serde_json writes `null`
+  before any hook could mark it. Left so: a crafted file only needs to fail safely.
+- A sheet's `tables` come in hash-map order in the engine: fixed in WASM (no random hash
+  seed there), random natively. The native command sorts them by name, so the order is
+  stable; WASM's order is the hash order, so the two can still list the same tables in
+  another order (the golden test compares tables as a set).
+
+**Tests.** `apps/desktop/scripts/sheets-native-golden.mjs` runs the protocol's requests
+(open; readRange and readFormulaCells per sheet; two recalculations; archiveManifest,
+readEntries, scanEntries, a clean saveArchive; close) on the 31 sheet fixtures through the
+WASM build, with the editor's TEXT formatter installed, and writes
+`src/native/sheets_golden.json` and `src/native/sheets_text_cases.json` (run it with Bun: it
+imports sheets-core's TypeScript); `cargo test --lib native::sheets`
+replays them natively and compares every answer (byte results by hash). Rerun the script
+after an engine change. `native::sheets_process::tests` run the engine in a child (the test
+binary itself), kill it mid-session (fatal for that client only, a fresh child after) and
+reload a page (its engines end, another page's stay), recalculate a workbook whose import
+prints, dispose a busy engine, and call a disposed one. Vitest:
+`packages/platform/tests/native-sheets.test.ts` (the choice, the fallback, tasks in the
+worker, held and kept archives, dispose, the page's engine list, a failed request) and
+`apps/web/tests/workspace-sheets-engines.test.ts` (closing a tab ends its frame's engines).
+
+#### Measured (Sheets)
+
+The engine alone, without the webview's IPC (not measurable here, see IPC throughput):
+native through `call()` as the command runs it (`native::sheets::tests::bench`, release
+profile at opt-level 3 without LTO; the shipped `s` profile measured 2,700 ms open and
+11,700 ms first recalculation at load 64), WASM through the same engine methods in Node
+(`apps/desktop/scripts/sheets-native-bench.mjs`, the generated speed build). Open the
+workbook; first recalculation with one edit (imports the IronCalc model, evaluates, reads
+A1:J20); next recalculation with another edit. Three runs each on a fresh engine,
+2026-12-10, 20 cores.
+
+`fixtures/corpus/xlsx/5def81e6d17a-test-performance.xlsx` (18.7 MB, 1.48 million cells,
+formulas), load average 20 to 22:
+
+| run | native open | WASM open | native first recalc | WASM first recalc | native next | WASM next |
+| --- | ----------- | --------- | ------------------- | ----------------- | ----------- | --------- |
+| 1   | 1,099 ms    | 2,363 ms  | 4,692 ms            | 7,552 ms          | 1,583 ms    | 2,306 ms  |
+| 2   | 1,107 ms    | 1,670 ms  | 5,153 ms            | 6,220 ms          | 2,066 ms    | 2,199 ms  |
+| 3   | 1,028 ms    | 1,710 ms  | 4,851 ms            | 5,899 ms          | 1,679 ms    | 2,310 ms  |
+
+Medians: open 1.10 s against 1.71 s (1.6×), first recalculation 4.85 s against 6.22 s
+(1.3×), next recalculation 1.68 s against 2.31 s (1.4×). The same file at load 49 to 51 gave
+open 1.74 s against 2.66 s but first recalculation 8.21 s against 7.33 s: under heavy load
+the gain shrinks to the noise. Peak memory: native 1.41 GB, WASM (Node) 0.90 GB.
+
+`fixtures/corpus/xlsx/d146d8e69740-ts24individual_occupation-transition-matrix-2011-to-2024.xls.xlsx`
+(10.6 MB, 2.9 million cells), load average 23 to 36: native open 1,468 / 1,482 / 1,560 ms
+against WASM 2,362 / 2,446 / 2,286 ms (1.6×); first recalculation 3,715 / 3,712 / 3,098 ms
+against 3,596 / 4,381 / 4,063 ms (1.1×); next 539 / 412 / 341 ms against 389 / 603 / 416 ms
+(the same).
+
+The child process's pipe on top (`native::sheets_process::tests::bench`, the same profile,
+18.7 MB workbook, load average 31 to 37): open through the child 972 / 973 / 956 ms against
+1,122 / 920 / 923 ms in process, about 40 ms (5 %) for writing the workbook to the child and
+reading the answer back.
+
+Reading: native opens large workbooks about 1.6 times faster and recalculates 1.1 to 1.4
+times faster; IronCalc is single-threaded, so recalculation gains come only from native code,
+not from cores. The other gain is room: past WASM's 4 GB a workbook opens only natively.
+
+### LibreOffice
+
+The desktop app converts the legacy and open office formats (doc, rtf, odt, ppt, odp,
+xls, ods and back; Pages, Numbers, Keynote, Visio and Publisher open-only) through the
+**LibreOffice installed on the user's system** instead of the WebAssembly converter
+(owner decision, 2026-12-05). LibreOffice is found, never bundled or downloaded (bundling
+is a later decision); the web build and the mobile app keep the WebAssembly converter
+([architecture.md](architecture.md), The converter).
+
+- **Finding it** (`apps/desktop/src-tauri/src/native/libreoffice.rs`, `find`): the first
+  `soffice` (or `libreoffice`; `soffice.com`, `soffice.exe` on Windows) on `PATH`, then the
+  usual install places: `/usr/bin/soffice`, `/usr/lib/libreoffice/program/soffice`,
+  `/usr/lib64/…`, `/opt/libreoffice/program/soffice`, `/usr/local/bin/soffice`;
+  `/Applications/LibreOffice.app/Contents/MacOS/soffice`;
+  `C:\Program Files\LibreOffice\program\soffice.com` (then `.exe`, then `Program Files (x86)`).
+  Flatpak and Snap builds are not used: their sandboxes see neither our temporary folder
+  nor our profile. `soffice --version` (20 s at most) gives the version; a LibreOffice
+  that does not answer one is treated as absent. Looked for once per run of the app.
+- **Caps part:** `libreoffice::caps()` answers `{ "path", "version" }` or `null`.
+- **Command** `native_libreoffice_convert`: the document is the raw body, the metadata
+  `{ from, to, filter? }` (the converter's own `FILTERS` name). `from` and `to` must be
+  among the converter's formats and the filter a plain name (letters, digits, space,
+  `._-()`; no `:`, so no filter options); anything else is refused. Answers the converted
+  bytes; an error when LibreOffice wrote no file.
+- **How it runs:** one headless `soffice --convert-to <to>:<filter> --outdir` per call, in
+  `spawn_blocking`, in a folder of our own (`$XDG_RUNTIME_DIR/gladoffice-libreoffice` on
+  Linux, where `/tmp` is shared by every user; the user's temporary folder elsewhere;
+  created `0700`). The job's input and output folder is removed when the call ends,
+  however it ends.
+- **Profiles:** never the user's own. Each call takes an idle profile from a pool or makes
+  a new slot (`profile-<n>`), so concurrent calls never share one; a warm profile saves
+  about 0.2 s a call (Measured). Every profile is seeded before its first start with
+  `MacroSecurityLevel` 3, `DisableMacrosExecution` true and `BlockUntrustedRefererLinks`
+  true: **document macros never run**. A stale `.lock` from a killed run is removed before
+  a new slot starts.
+- **Timeout:** 180 s. Past it the whole process group is killed (the `soffice` launcher
+  starts `soffice.bin` as its child; on Windows `taskkill /T`), the profile is deleted
+  (it may be half written) and the call fails.
+- **Page side** (`packages/office-convert`, `convert` and `available`): when
+  `nativeCaps().libreoffice` is set, `convert` calls the command through
+  `withNativeFallback(native, wasm, 'LibreOffice')`, so any native failure runs the
+  WebAssembly converter instead; `available` answers true for every pair the converter
+  knows. A conversion cancelled while LibreOffice runs is not answered (the process runs
+  to its end; its result is dropped).
+- **Notices:** an installed LibreOffice is not distributed with the app, so it needs no
+  entry in `NOTICE` or [desktop-native-notices.md](desktop-native-notices.md) until it is
+  bundled.
+
+Acceptance criteria: native (`cargo test --lib native::libreoffice`):
+`reads_the_version_soffice_prints`,
+`only_the_converters_formats_and_plain_filter_names_reach_soffice`,
+`a_profile_path_becomes_a_file_url`, `caps_answers_the_installed_libreoffice_or_null`,
+`converts_legacy_and_open_formats_to_ooxml`, `writes_legacy_formats_too`,
+`profiles_never_run_document_macros`,
+`a_document_libreoffice_cannot_read_never_answers_empty_bytes`,
+`concurrent_conversions_each_get_their_own_profile`,
+`a_conversion_past_its_time_is_killed_and_cleaned_up` (the conversions skip without an
+installed LibreOffice); Vitest (`packages/office-convert/tests/native.test.ts`): `uses the
+installed LibreOffice when the app has one, with the target filter`, `falls back to the
+WebAssembly converter when the native conversion fails`, `keeps the WebAssembly converter
+where the app has no LibreOffice, and on the web`, `offers conversions the installed
+LibreOffice can do even without the WebAssembly modules`, `a cancelled conversion is not
+answered, even when LibreOffice finished`.
+
+#### Measured (LibreOffice)
+
+2026-12-10, LibreOffice 26.2.5.2, load average about 22 (other agents' builds running).
+Native: `cargo test --lib native::libreoffice::tests::measure -- --ignored --nocapture`
+(debug build; the time is almost all LibreOffice's), four calls per file, the first with a
+new profile.
+
+| File (fixture)                      | Native, new profile | Native, warm (3 runs) | WebAssembly (recorded)       |
+| ----------------------------------- | ------------------- | --------------------- | ---------------------------- |
+| `legacy-sample.doc` → docx (10 KB)  | 643 ms              | 402, 361, 482 ms      | 1.3–2.5 s start + conversion |
+| `matrix.xls` → xlsx (6 KB)          | 502 ms              | 321, 382, 361 ms      | about 1.6 s from cold        |
+| `legacy-sample.ppt` → pptx (451 KB) | 563 ms              | 362, 382, 382 ms      | 1.3–2.5 s start + conversion |
+
+The WebAssembly converter runs only in a browser page (a threaded module in a hidden
+frame); there is no Node path to time it in the same harness, so its column is the
+numbers recorded in `tools/lo-wasm/README.md` (Measurements, Chromium, a fresh page per
+file, module already downloaded). Against the first file of a family, native is about
+2–4× faster even before the module's first-use download (about 26 MB brotli) is counted.
+A later file in the same page skips WebAssembly's start (load 0.25–1.7 s plus save
+0.05–0.6 s recorded), so for small files a warm WebAssembly module can be as quick as a
+warm native call (about 0.35 s, mostly LibreOffice's own start); a same-harness
+comparison of warm runs needs the desktop app on a test machine and is still to do.
+
+### Multi-core OCR
+
+OCR of a scanned PDF recognises its pages in parallel, in the browser and in the desktop app
+alike (owner, 2026-12-05, TODO.md Beta "Multi-core research", pulled forward 2026-12-10). It
+needs no native code: tesseract.js already runs each recogniser in its own Web Worker (a
+`worker_threads` thread in Node), so several workers read several pages at once. The image
+editor's Recognize text reads one picture with its own worker and is not part of this.
+
+- **The pool** (`OcrPool` in `@gladoffice/ocr`, `packages/ocr/src/pool.ts`): the Tesseract workers of one language
+  set. A run hands out its pages to at most `ocrPoolSize(pages)` workers, each taking the
+  next page when it finishes one; workers are started only as a run needs them, so a
+  single-page run starts one. The others start once the first has loaded its language data,
+  so a first use downloads it once (then it is in the browser's cache), not once per worker.
+  The PDF editor keeps one warm worker between runs, as before (editors/pdf.md, OCR: 2
+  minutes idle, dropped after a failed or cancelled run and when another language set is
+  used): when a run ends well the pool ends all its workers but the first at once, so four
+  workers' 660 MB do not wait idle; the next run starts only the workers it lacks.
+- **Drawing ahead:** a page is drawn (rendered and encoded as PNG) before a worker is free
+  to read it: when a worker takes page i, page i + size is asked for, so the one drawing
+  thread works while the workers read, and at most `size` drawn pages (about 1 MB of PNG
+  each) wait. Only the upright drawing is made ahead; the turned ones that orientation
+  detection needs are drawn when asked.
+- **How many workers:** min(pages, cores − 1, 4, memory budget), through the shared
+  `workerCount` (`@gladoffice/platform/map-limited`; Multi-core batch). Cores are
+  `navigator.hardwareConcurrency` (Node has it too); the memory budget is a quarter of
+  `navigator.deviceMemory` divided by one worker's measured size for the run's largest page
+  drawing (`ocrWorkerMb`: 44 MB plus 14 MB per megapixel, so about 166 MB for A4 at 300 dpi
+  and 492 MB at the 32-megapixel drawing cap). Where the browser does not give
+  `deviceMemory` (Firefox, Safari, iOS; Node) at most 2 workers run: nothing says more
+  would fit, and mobile Safari closes a tab near 1 GB. Four is the cap: one thread draws every page (about
+  0.8 s each), which keeps up with four workers (about 1.1 s per page between them) but not
+  with many more, and four workers already hold about 660 MB while reading (measurements
+  below). A second PDFium worker for drawing is not used: it would cost a second copy of
+  the open document for a gain that drawing ahead already takes.
+- **Order:** pages are read in any order but delivered in page order: page k's text layer is
+  added only after the pages before it. The progress keeps its meaning: `done` counts pages
+  whose text layer is added, `page` is the page a status line comes from.
+- **A failing page:** a page whose recognition or drawing throws is left without text, its
+  worker is ended and replaced for the next page, and the run goes on; the run's result
+  counts it in `pagesFailed`. When no page was read, the run throws the first page's error.
+  A page that could not be drawn fails alone and keeps its worker. A worker whose thread
+  dies (a Web Worker's `error`, a Node thread's `error` or `exit`) fails the page it was
+  reading, since tesseract.js never settles that job, and the run goes on with a fresh
+  worker; a kept worker that died while idle is replaced before the next run uses it.
+  A worker that cannot start (language data missing) fails the whole run. Workers are made
+  with an `errorHandler`, because tesseract.js otherwise rethrows a failed job inside its
+  worker's message handler: in the Office conversion's worker that uncaught error ended the
+  whole conversion. The OCR dialog's closing message names the unread pages
+  (`dialogs.ocr.unread`); the AI op's reply does too.
+- **Progress while starting:** a worker loading its language data reports it as the page it
+  is about to read, so a first use in a large language shows the download.
+- **Cancel:** the run's `beforePage` throwing (the AI run's stop, a document that changed)
+  or its `AbortSignal` (the busy overlay's Cancel) ends every worker of the pool at once,
+  mid-page, and the run rejects at once; tesseract.js has no other way to stop a page. No
+  page is drawn ahead after it (the drawings already sent to the PDFium worker, at most one
+  per worker, still finish), and a page whose text was being added when it came is left
+  alone. The Office conversion's progress counts pages done, so it only moves forward.
+
+Measured 2026-12-10 on this machine (20 cores, Node 24, `ocrPages` as the Office conversion
+calls it: pages drawn at 300 dpi on the calling thread, recognised in `worker_threads`), a
+12-page French report from the Word corpus turned into a scan (each page rasterised at
+200 dpi), `fra`, orientation detection off, niced through the shared heavy-job lanes while
+other agents kept the load at 20 to 60, so wall times are noisy and CPU time is the steady
+figure. Script: `../tmp/native-mc-ocr/zz-ocr-bench.test.ts`.
+
+| Workers | Wall, 3 runs (load)                    | CPU time           | Words |
+| ------- | -------------------------------------- | ------------------ | ----- |
+| 1       | 101.1 s (22), 98.9 s (52), 71.1 s (30) | 73.7, 60.3, 61.7 s | 3,757 |
+| 4       | 53.1 s (44), 22.2 s (38), 19.7 s (31)  | 74.3, 60.2, 57.3 s | 3,757 |
+
+The same CPU time and the same words: the pool adds no work and changes no result; at
+similar load four workers finish 3.6× sooner (71.1 → 19.7 s). Recognition alone (8 reads of
+one page, one worker against four): 46.7 → 19.9 s and 65.6 → 17.3 s at load 50 to 74, CPU
+35 to 38 s either way. One page costs about 0.5 s to draw and 0.3 s to encode as PNG, both
+on the single drawing thread, against about 4.5 s of recognition. Memory: one worker holds
+44 MB after loading `fra` and about 160 MB after reading a 300 dpi page (WebAssembly memory
+does not shrink), four about 660 MB; hence `ocrWorkerMb` (44 MB plus 14 MB per megapixel of the
+page's 8.4-megapixel drawing), and the idle pool keeps only one.
+
+Drawing ahead, four workers, the run before it (each worker drew its next page only after
+reading the last) against drawing ahead, interleaved, same setup:
+
+| Four workers  | Wall, 3 runs (load)                   | CPU time           |
+| ------------- | ------------------------------------- | ------------------ |
+| without       | 19.4 s (33), 20.7 s (26), 47.5 s (23) | 57.3, 59.7, 73.4 s |
+| drawing ahead | 18.2 s (30), 17.6 s (24), 27.8 s (39) | 58.8, 52.0, 70.9 s |
+
+6 to 15 % sooner in the quieter runs, against a floor of CPU time ÷ 4 = 13 to 15 s; the rest
+is the first page's drawing and the last pages' tail, which a second drawing worker would
+not remove. Left: the same in headless Chromium on a built preview (the PDFium worker draws
+there), on a quiet machine.
+
+Acceptance: `the pool delivers results in page order whatever order the pages finish`,
+`the pool uses at most its size and one worker for one page`, `the other workers start once
+the first one is ready`, `after a run the pool keeps one warm worker and ends the others`, `a failing page is reported
+and the others are kept`, `cancelling the pool ends every worker and rejects at once`,
+`the pool size follows cores, memory, page size and the cap`, `a starting worker reports its
+language download`, `a page error that is not the worker’s keeps the worker`, `a worker that
+dies fails its page, and the run goes on with a fresh worker`
+(`packages/ocr/tests/pool.test.ts`), `a failed recognition never throws outside its own
+promise`, `a worker that dies says so, in Node and in a browser`
+(`packages/ocr/tests/worker-options.test.ts`);
+`OCR recognises pages on several workers and adds the text in page order`, `OCR keeps the
+other pages when one page fails`, `cancelling OCR ends every worker`, `OCR draws the next
+pages while the workers read, at most one per worker waiting`, `OCR without a memory figure
+reads on two workers and draws nothing after Cancel` (`apps/pdf/tests/engine/ocr-warm.test.ts`);
+`the OCR dialog names the pages that could not be read` (`apps/pdf/tests/app/pdf-agent-ocr.test.ts`).
+
+### OCR (Tesseract)
+
+What runs natively: the page recognition of `@gladoffice/ocr` (the PDF editor's OCR and the
+image editor's Recognize text) runs Tesseract 5 in the app's own process instead of
+tesseract.js. Everything around it stays in the page: rendering, the best-orientation passes,
+the page pool (Multi-core OCR) and the text layer. A native worker replaces only the
+per-page `recognize` call inside that pool; its answer has tesseract.js's block, paragraph,
+line and word shape, so `wordsOf` reads both alike.
+
+The library (owner, 2026-12-10; Tesseract Apache-2.0, Leptonica BSD-2-Clause):
+
+- `apps/desktop/scripts/tesseract.mjs build <folder>` builds Leptonica 1.85.0 and Tesseract
+  5.5.1 from their pinned source tarballs (SHA-256) with CMake into one shared library with
+  Leptonica linked in: `libtesseract.so.5` (Linux), `libtesseract.5.dylib` (macOS),
+  `tesseract.dll` (Windows). Minimal features: no image codecs (the app hands over decoded
+  pixels), no curl, no archive, no OpenCL, no OpenMP (the page pool is the parallelism), no
+  training tools. The release workflow runs it before the bundle; the bundles ship the folder
+  as they ship ONNX Runtime's (`/usr/lib/gladoffice/tesseract`, `Resources/tesseract`,
+  `tesseract\` beside the exe).
+- The app opens it at run time (`libloading`, Tesseract's C API). Without the bundled copy it
+  tries an installed Tesseract 5 (`libtesseract.so.5`; Homebrew's `libtesseract.5.dylib`),
+  so an unpackaged build has the same code path. Windows has no such fallback: a bare DLL
+  name would be searched for on the current folder and `PATH`, which other programs control,
+  so there it is the bundled copy or tesseract.js.
+  `GLADOFFICE_TESSERACT_LIB` names the file directly (tests, measurement).
+
+Language data: the same `tessdata_fast` files the web app serves
+(`pdf/tessdata/<hash>/<lang>.traineddata.gz`, apps/pdf/vite.gladoffice.ts), read from the
+app's own embedded assets and unpacked once into the app's cache folder under the same
+`<hash>`. Never a download. One language is handed to Tesseract from memory
+(`TessBaseAPIInit5`, the file read by Rust), so any cache folder name works; several
+languages are read by Tesseract itself from the folder (it loads a second language from files
+only), through its narrow `fopen`: on Windows, when the cache folder's name is not ASCII (a
+user name in Chinese), the folder is reached by its 8.3 short name (`GetShortPathNameW`). The
+files are never copied to a shared folder such as `%ProgramData%`: another local user could
+put a crafted file there, and Tesseract's parser trusts its files. Without a short name (8.3
+names turned off on that drive) tesseract.js reads the page.
+
+Commands:
+
+- `native_ocr_recognize`: raw body = the page image; `x-native-meta`
+  `{ "format": "png" | "rgba" | "grey", "width", "height", "langs": ["eng"], "tessdata":
+"pdf/tessdata/<hash>", "psm"?: 6, "dpi"?: 300 }` (`width` and `height` for raw pixels only).
+  Answers UTF-8 JSON `{ "blocks": [{ "paragraphs": [{ "lines": [{ "words": [{ "text",
+"bbox": { "x0", "y0", "x1", "y1" }, "confidence" }] }] }] }] }`. PSM defaults to 6 (single
+  block), Tesseract's API default and so tesseract.js's; a `psm` outside 0 to 13 is refused
+  (Tesseract does not check it); without `dpi` Tesseract estimates
+  the resolution, as it does for tesseract.js with a canvas PNG. With a numeric `"job"` in
+  the meta, the page's progress comes as the event `native-ocr-progress` `{ "job",
+"progress": 0-100 }` (Tesseract's progress monitor, steps of 5 or more, then 100), which
+  the native worker hands on as tesseract.js's `recognizing text` progress
+  (`onNativeEvent` in `@gladoffice/platform/native-compute`).
+- `native_ocr_release`: meta `{ "langs", "tessdata" }`; ends one idle engine of that
+  language set (the page pool ending one worker).
+
+Engines: one Tesseract instance per worker of the page pool, kept idle per language set
+after a page and reused, so a pool of four reads four pages at once on four instances; each
+call runs on a blocking thread.
+
+Caps part: `"ocr": { "version": "5.5.1", "library": "bundled" | "system", "langs": [...] }`,
+or `null` when no library opens; `langs` are the language files in the app's assets.
+`createOcrWorker` takes the native path when the caps list every language asked for; a page
+that fails natively (library, data, decode) is read by tesseract.js instead, on a worker
+created on first need (`withNativeFallback`, label `ocr`).
+
+Acceptance criteria:
+
+- Rust (`src/native/ocr.rs`): `recognize_reads_a_rendered_english_line`,
+  `a_raw_grey_image_reads_like_its_png`, `meta_without_langs_is_an_error`,
+  `language_data_unpacks_once_into_the_cache`, `asset_paths_list_the_languages`,
+  `a_release_during_a_page_ends_that_engine_when_it_comes_back` (a worker ended while its page
+  is read: that engine ends when the page is done, never stays idle for good),
+  `a_page_reports_its_progress_and_two_languages_read_from_files`; the test cache folder's
+  name is not ASCII (two Chinese characters), so every recognition test loads from memory
+  under such a name.
+- Vitest (`packages/ocr/tests/native.test.ts`): `uses native when caps list every language`,
+  `stays on tesseract.js when there are no caps or a language is missing`,
+  `falls back to tesseract.js when a native page fails`,
+  `terminate releases one native engine`, `a native page reports its progress as tesseract.js does`.
+
+Measured 2026-12-10 on this machine (20 cores), the 12-page French report of Multi-core OCR
+drawn at 300 dpi in grey (`pdftoppm -r 300 -gray`), `fra`, PSM 6, the same PNG files on both
+sides, engines or workers loaded before timing, other agents keeping the load at 30 to 60.
+Native: the library built by `tesseract.mjs` (Linux x64), `ocr_throughput` in `ocr.rs`
+(PNG decode included). tesseract.js 7: Node `worker_threads`, the app's SIMD LSTM core.
+
+| Engines | Native, 3 runs (load)                 | tesseract.js, 3 runs (load)           | Words        |
+| ------- | ------------------------------------- | ------------------------------------- | ------------ |
+| 1       | 40.7 s (49), 26.3 s (49), 22.6 s (41) | 83.1 s (57), 81.1 s (53), 92.3 s (59) | 3,862; 3,860 |
+| 4       | 9.2 s (32), 11.3 s (31), 30.6 s (35)  | 19.9 s (60), 16.9 s (53), 34.3 s (47) | 3,862        |
+
+At similar load one native engine reads the 12 pages about 3× sooner (81 → 26 s) and four
+about 2× (17 → 9 to 11 s); the words agree to 2 in 3,860. The load makes single runs noisy
+(30.6 s); a quiet-machine run and the webview round trip (PNG through the raw-body IPC,
+about 1 MB a page) are left.
+
+Memory (`ocr_memory` in `ocr.rs`, `fra`, resident size against before the first engine,
+glibc's allocator, so later engines partly reuse freed pages): 1 engine +15 MB loaded and
++38 MB after a 300 dpi page; 2 engines +33 MB, 3 +60 MB, 4 +64 MB after each has read a page.
+About 15 to 20 MB an engine, against about 160 MB a tesseract.js worker (Multi-core OCR):
+four native engines hold about a tenth of four workers' memory. The page pool plans with
+`nativeOcrWorkerMb` (20 MB plus 3 MB a megapixel) when `nativeWorkerMbFor(langs)` says the
+worker is native, else with tesseract.js's `ocrWorkerMb`; where the webview does not tell the
+memory, native engines may still run four (`native engines plan with their own memory and are
+not held to two where it is unknown`, `packages/ocr/tests/pool.test.ts`). Leptonica's messages are off
+(`setMsgSeverity(L_SEVERITY_NONE)` when the library exports it, else its warnings are
+compiled out), so a new engine writes nothing to the app's error output.
+
+### Multi-core batch (owner, 2026-12-05; pulled forward 2026-12-10)
+
+Batch operations process files in parallel where the work leaves the page's thread (a worker,
+the browser's own image decoder and encoders); work that needs the page (a hidden editor's
+DOM, the one PDFium instance on the page) stays one file at a time. This is the web build's
+path, so the desktop app gets it too; no native code.
+
+#### The shared helper (`@gladoffice/platform/map-limited`)
+
+- `mapLimited(items, limit, run, { signal?, weigh?, budget? })`: each item's result in the
+  items' order, with at most `limit` runs at once, started in the items' order (a limit that
+  is not a positive number is 1). A run that throws stops new starts and rejects (callers that
+  must go on catch inside `run`). Once `signal` is aborted no item starts; the running ones
+  end on their own (each run hears the signal itself), and the result has no entry for the
+  items that never started. With `weigh` (a file's bytes) the running items' weights stay
+  within `budget` (`BATCH_BYTES`, 64 MB, by default): items are admitted in order, and an
+  item heavier than the budget waits until nothing runs and runs alone, so a few large files
+  (layered PSDs, big TIFFs, read whole before they decode) never decode side by side
+  (review B-P2a, 2026-12-10).
+- `batchLimit(cores?, memoryGb?)`: how many files at once: half the cores
+  (`navigator.hardwareConcurrency`), at least 1 and at most 4, and at most half the memory in
+  GB where the browser reports it (`navigator.deviceMemory`, Chromium only; a rounded value,
+  so a 2 GB phone gets 1); where it is unknown (Firefox, Safari, so possibly a phone) at most 2.
+  This machine (20 cores, 32 reported) gets 4. A flat 24-megapixel picture holds about 100 MB
+  of pixels a copy; larger inputs are held back by the bytes budget above.
+- **Pool sizes**: `workerCount({ cores, memoryGb, jobMb, coreShare, spareCores, memoryShare,
+max, unknownMemory, jobs })` is the one rule every pool uses: the cores it may use, the
+  memory it may take at `jobMb` a job, the cap (4) and 2 where the memory is unknown.
+  `batchLimit` is `workerCount` with half the cores and 2 GB a file; OCR's `ocrPoolSize`
+  (Multi-core OCR) is `workerCount` with a core kept, a quarter of the memory and
+  its measured MB a worker (`map-limited.test.ts` pins both). Pools do not see each other:
+  OCR in one tab and a batch in another each size themselves. Nor do they count the
+  desktop's native memory: open ONNX sessions (up to 4, each holding its weights; ONNX
+  Runtime) and the sheets engine processes (Sheets) are outside every pool's budget. The
+  memory shares above (a quarter for OCR, half for a batch) leave the rest for them; a
+  shared count is not worth a cross-process ledger while the shares hold.
+- The build's compressed sizes (`apps/web/config/compressed-sizes.ts`) use the same
+  `mapLimited`; the copy there is deleted.
+
+#### Which batches run in parallel
+
+- **Batch convert** (conversions.md 10.3): pictures through the picture batch, and files that
+  are skipped before they open, run in up to `batchLimit()` lanes. Files that open in a
+  hidden editor (a frame or a page container: DOM, layout and the editor's memory; only one
+  host exists at a time) and pictures → PDF (PDFium's WebAssembly, one instance on the page)
+  run one at a time in one page lane, beside the picture lanes.
+- **Batch images** (conversions.md 4, `convertPictures`): up to `batchLimit()` files at once
+  (`concurrency` option; the Image tab's Batch dialog and Batch convert both use it).
+- **The format worker** (image-editor.md, AVIF out): a pool of up to `batchLimit()` workers
+  (`src/formats/run.ts`); a request goes to an idle worker, else a new one while under the
+  limit, else the least busy. The first worker is kept as before; the others close after 10 s
+  without work, so an editor that converted a batch does not keep four workers.
+- **Stay serial**, with the reason:
+  - the PDF editor's batch (Bates numbers run on from file to file in input order; PDFium
+    runs on the page);
+  - design Bulk create (`file.bulk`, the agent op `bulkCreate`): one model operation in
+    memory that takes milliseconds; its pages then render in the editor's own DOM;
+  - every hidden-editor export (above).
+- **The CLI's batch convert** (conversions.md, Batch convert in the CLI and MCP): up to
+  `batchLimit(availableParallelism(), freemem() in GB)` files at once, each in a Node worker
+  thread (`packages/cli/src/commands/convert-pool.ts`). A worker loads the convert module once
+  and converts one file at a time with its own engines (the spreadsheet engine's WebAssembly,
+  PDFium, the docx engine), so no engine instance is shared between files that run at once and
+  no route has to stay serial for one; a Word or Excel PDF starts its own headless browser per
+  file, as before, so those weigh at least half the bytes budget (`jobWeight`: PDF, JPEG, WebP,
+  AVIF and video targets, and JPEG, WebP, AVIF, BMP, design and SVG sources): at most two
+  browsers run at once. A worker runs each file as one command of its own (`withWrites`,
+  `withOpenScope`, as `cli.ts` does): an output found missing is created only while it is
+  still missing, so two files that run at once never overwrite one output (the second is
+  refused with `output_exists`, as one at a time), and the files a worker wrote go back with
+  its answer into the command's own list (`noteWritten`), so an HTTP MCP client gets a link
+  to each (review B-P1). Names, the `--json` report (`converted`, `skipped`, `files`), the exit code
+  and `status: partial` are the same as one at a time: targets and unique names are planned
+  in input order before any file runs, and results are reported in input order. A worker that
+  crashes or ends (its `error` or `exit` event) fails only its own file
+  (`conversion_failed`); the others go on (review B-P2b). A refusal keeps
+  its code, message, suggestion and detail across the thread. `GLADOFFICE_CONVERT_JOBS` sets
+  how many (1: one at a time in the CLI's own thread). Workers start only from the built
+  module (`dist/lazy-commands-convert-run.mjs`); run from the TypeScript source (the unit
+  tests) the batch is one at a time. The progress line on stderr counts the files started.
+
+#### Progress, Cancel, errors
+
+- Progress "{current} of {total}" counts the files started, so it only grows and ends at the
+  total; the name is the document converting in a hidden editor while one does (its export's
+  percent stays under its name as pictures start beside it), else the file that started last
+  (review B-P3b). Each start still paints before that file is
+  read (`nextPaint`; shell.md, Long actions).
+- Cancel: no file starts after it; a running hidden editor is disposed at once (as before),
+  running pictures finish, and nothing is exported.
+- One file's failure is listed with its reason and the others go on. Results, skipped files
+  and notes are in the input order, and output names are made unique in the input order, so
+  a parallel run gives the same ZIP as a serial one.
+
+#### Acceptance
+
+- Unit (`packages/platform/tests/map-limited.test.ts`): `results come in the input order`,
+  `no more than the limit run at once`, `a throw stops new starts`, `an aborted signal starts
+nothing more`, `the batch limit is half the cores, at most 4, and fits the memory`.
+- Unit (`packages/image-editor/tests/batch.test.ts`): `pictures convert in parallel up to the
+limit and come back in input order`, `one unreadable picture does not stop the others`,
+  `Cancel stops after the current file` (no file starts after Cancel).
+- Unit (`apps/web/tests/convert-runner.test.ts`): `pictures convert in parallel while hidden
+editors stay one at a time`, `results and skipped files keep the input order in a parallel
+run`, and the existing tests (one host at a time, Cancel, progress).
+- Unit (`packages/image-editor/tests/format-pool.test.ts`): `format requests spread over
+several workers up to the limit`, `a crashed worker rejects only its own requests`;
+  (`batch.test.ts`) `a picture over the bytes budget converts alone`; (`map-limited.test.ts`)
+  `the weights in flight stay within the budget and a heavier item runs alone`, `a limit that
+is not a number runs one at a time`.
+- Unit (`packages/cli/tests/convert-pool.test.ts`): `the report keeps the input order when
+files finish in another order`, `a worker's answer and error reach the batch as the file's
+result`, `two files that run at once never overwrite one output, and the written files are
+reported`, `a picture or a Word PDF weighs at least half the bytes budget: two browsers at
+once`, `the worker pool runs up to its size at once and a crashed worker fails only its file`
+  (a worker that exits fails its file too, and its files reach the command's list); `packages/cli/tests/convert-batch.test.ts` unchanged.
+- Built package (`packages/cli/tests/dist-convert-pool.test.ts`, runs dist/): `a worker
+converts its file and never runs the command line itself`, `an HTTP MCP client gets a download
+link for every file the workers wrote` (fails without the written files sent back, B-P1).
+- E2E (later, Chromium): `e2e/web/batch-convert.spec.ts`, `e2e/web/image-batch.spec.ts`,
+  `e2e/web/batch-convert-dialog-exports.spec.ts`.
+
+#### Measured (Multi-core batch, 2026-12-10)
+
+Batch convert's runner (`convertFiles`) in headless Chromium against the dev server, 20 PNG
+photos of 1200 × 900 with noise, serial (`concurrency: 1`, as before) and parallel (the
+default, 4 here) alternating so both see the same load; this machine has 20 cores, and other
+agents kept its load at 25–58 (the load average at each run's start is noted). Milliseconds:
+
+| Target                       | Serial, 3 runs (load)                 | Parallel, 3 runs (load)               | Speed-up |
+| ---------------------------- | ------------------------------------- | ------------------------------------- | -------- |
+| AVIF (format workers)        | 97,761 (38), 62,663 (58), 71,217 (30) | 32,501 (53), 18,060 (34), 16,224 (30) | 3.0–4.4× |
+| JPEG (the browser's encoder) | 1,621 (29), 1,462 (28), 1,551 (28)    | 976 (29), 890 (28), 1,131 (28)        | 1.4–1.6× |
+| TIFF (format workers)        | 2,037 (27), 1,641 (27), 1,780 (25)    | 1,129 (27), 722 (25), 823 (25)        | 1.8–2.3× |
+
+Documents through hidden editors are unchanged (one at a time). The dev server misplaces the
+AVIF encoder's WebAssembly (its optimized dependencies), so the measuring script served that
+file from `node_modules`; a built preview serves it itself.
+
+The CLI's batch convert, built (`node packages/cli/bin/gladoffice convert … --out <dir>`),
+`GLADOFFICE_CONVERT_JOBS=1` (one at a time, as before) and the pool (4 here) alternating;
+seconds, the load average at each run's start in brackets. 20 PNG photos of 1200 × 900 with
+noise to WebP (the browser's codec, a headless Chromium per file); 10 documents: 4 DOCX → PDF
+(a Chromium per file), 3 XLSX → CSV, 3 Markdown → DOCX. The `--json` reports of both are the
+same but for the folder name.
+
+| Batch        | One at a time                                           | Pool, before the two-browser cap | Pool, two browsers at most |
+| ------------ | ------------------------------------------------------- | -------------------------------- | -------------------------- |
+| 20 pictures  | 81.9 (66), 57.6 (68), 105.7 (59), 82.0 (90), 104.9 (84) | 36.0 (62), 27.8 (51), 26.8 (78)  | 48.8 (77), 39.0 (88)       |
+| 10 documents | 21.1 (62), 23.1 (61), 22.8 (61), 29.8 (50), 31.2 (85)   | 11.1 (58), 12.8 (60), 17.2 (65)  | 26.5 (72), 21.6 (90)       |
+
+The pool is kept for every route: it helped both batches, also with the browsers capped at two
+(the review's memory limit, B-P2a), at a load of 50–90 from other agents; with fewer
+browsers at once the documents gain least, as their time is the browsers'.
+
+### Image encoding
+
+AVIF out (Image editor's Save as and Export, Batch images, Batch convert;
+[image-editor.md](image-editor.md), AVIF out) runs in the desktop app with rav1e through
+`ravif` (owner decision, 2026-12-10), on all cores. The web build keeps jSquash's
+single-threaded libavif/libaom WebAssembly in the format workers. JPEG XL is not added:
+its encoder (libjxl) is a C++ build with CMake, not a simple dependency.
+
+- **Command:** `native_image_encode` (`src/native/image_encode.rs`). Raw body: the
+  picture's RGBA, 8 bits a channel, unassociated alpha, row by row. Metadata:
+  `{ "width", "height", "format": "avif", "quality" }`. Answer: the AVIF file's bytes. A
+  size that does not match the bytes, an empty picture, a side over 16,384 or more than
+  64 Mpx, a quality that is not a number or another format is an error (the page then
+  encodes with WASM); a quality outside 0–100 is clamped. Every input is checked before
+  rav1e sees it, so nothing untested reaches it, and the tests encode 1 × 1, thin,
+  odd-sized and partly or fully transparent pictures at every quality. Quality 100 is the
+  web encoder's finest setting, not lossless; the app's 100 matches its size and SSIM
+  (Calibration).
+- **Caps part:** `"imageEncode": ["avif"]`; an app before this answers no `imageEncode`,
+  which the page reads as none.
+- **The same setting gives the same file.** `quality` is the web encoder's 0–100 scale
+  (libavif's): libavif turns it into libaom's 0–63 quantizer, `⌊((100 − q) × 63 + 50) / 100⌋`,
+  which libaom maps to AV1's quantizer index (`4 × n`, 249 and 255 at the top). rav1e
+  writes 4:4:4 chroma where libaom writes 4:2:0, so at the same index its files are about
+  35% larger and finer. The app therefore encodes a calibrated number of index steps
+  coarser (`INDEX_STEPS`: 13 at quality 20, 16 at 40, 22 at 60, 26 at 80, 16 at 90, 10 at
+  95, 4 at 100; straight lines between the points along libaom's index, the end values
+  held outside them) and picks the ravif quality whose own mapping gives that index. A
+  picture saved at any calibrated quality then has the web encoder's size within 5%
+  (Calibration below); a higher quality never gets a coarser index.
+  Speed 6 and 8-bit output, as the web encoder's defaults. An opaque picture gets no alpha
+  plane (ravif, as libavif); the alpha plane uses the same quality, as the web encoder's
+  `qualityAlpha: -1`.
+- **Threads:** rayon's global pool, one thread per core, shared by the pictures a batch
+  encodes at once, so parallel lanes never multiply the threads. rav1e splits a picture
+  into tiles and encodes them in parallel.
+- **The page's side:** `encodeAvif` (`packages/image-editor/src/formats/avif-native.ts`)
+  runs on the page, where the IPC is, before the format worker would be asked: native when
+  `nativeCaps().imageEncode` includes `avif`, through `withNativeFallback` to the format
+  worker's WASM encoder. No worker needs a port: every AVIF request starts on the page
+  (`encodeLayers`, which Save, Export and both batch dialogs use).
+- **Build:** rav1e's x86-64 assembly needs `nasm` at build time (Linux and Windows CI install
+  it); the release profile builds rav1e at `opt-level = 3`, the rest of the app stays at
+  `"s"`.
+
+Acceptance criteria:
+
+- Rust (`cargo test --lib native::image_encode`): `an_opaque_picture_encodes_as_avif`,
+  `a_transparent_picture_keeps_an_alpha_plane`, `higher_quality_is_larger`,
+  `wrong_sizes_are_refused`, `the_quality_scale_follows_libavifs_quantizer`,
+  `a_higher_quality_never_gets_a_coarser_index`, `tiny_odd_and_thin_pictures_encode`,
+  `every_quality_encodes`, `mixed_alpha_keeps_an_alpha_plane`.
+- Vitest (`packages/image-editor/tests/avif-native.test.ts`): `the browser encodes with
+WASM and never asks the app`, `an app without a native AVIF encoder encodes with WASM`,
+  `the desktop app encodes natively: the RGBA bytes raw, the settings as metadata`,
+  `a native failure falls back to WASM`.
+
+#### Measured (Image encoding, 2026-12-10)
+
+20 photos (the style site's photo pictures, scaled and cropped to 1200 × 900, raw RGBA),
+quality 60 (the Image editor's AVIF start), three runs each, one picture at a time and
+four at once (Batch convert's lanes on this machine). Native: the `bench_photos` test
+(`-- --ignored`, release profile with rav1e at `opt-level = 3`, without LTO). WASM: the
+same jSquash build the app uses, in Node worker threads (V8, as Chromium; the desktop
+webview's engine may be slower). The native numbers leave out the IPC copy of 4.3 MB per
+picture (IPC throughput above). Other agents kept the load average at 55–79 on 20 cores
+(noted per run). Seconds for the 20 photos:
+
+| Encoder                 | One at a time, 3 runs (load)     | Four at once, 3 runs (load)     |
+| ----------------------- | -------------------------------- | ------------------------------- |
+| WASM (libaom, 1 thread) | 98.3 (61), 117.9 (66), 78.5 (63) | 36.5 (55), 46.0 (63), 45.3 (79) |
+| Native (rav1e, rayon)   | 20.7 (66), 15.5 (64), 14.3 (59)  | 9.7 (55), 12.4 (56), 12.7 (59)  |
+| Speed-up (medians)      | 6.3×                             | 3.7×                            |
+
+(The times were taken with a fixed offset of 24 steps, before the calibration below, which
+uses 22 at quality 60: about 3% larger files, the same work.)
+
+##### Calibration
+
+The same 20 photos at each calibrated quality; every file decodes with dav1d through
+ffmpeg; SSIM and PSNR over RGB against the original pixels, means of the 20. The steps were
+searched with `AVIF_BENCH_STEPS` in `bench_photos` (`AVIF_BENCH_OUT`, `AVIF_BENCH_Q`):
+
+| Quality | Steps | WASM: bytes, SSIM, PSNR     | Native: bytes, SSIM, PSNR    | Size  | SSIM    |
+| ------- | ----- | --------------------------- | ---------------------------- | ----- | ------- |
+| 20      | 13    | 250,625, 0.8610, 30.68 dB   | 254,994, 0.8445, 30.25 dB    | +1.7% | −0.0165 |
+| 40      | 16    | 639,600, 0.9289, 34.46 dB   | 664,574, 0.9239, 34.29 dB    | +3.9% | −0.0050 |
+| 60      | 22    | 1,470,913, 0.9667, 38.63 dB | 1,472,422, 0.9663, 38.72 dB  | +0.1% | −0.0004 |
+| 80      | 26    | 2,520,133, 0.9810, 41.53 dB | 2,532,574, 0.9825, 42.19 dB  | +0.5% | +0.0015 |
+| 90      | 16    | 4,011,786, 0.9883, 43.78 dB | 3,944,634, 0.9903, 45.33 dB  | −1.7% | +0.0020 |
+| 95      | 10    | 5,469,490, 0.9916, 44.93 dB | 5,498,055, 0.9939, 47.54 dB  | +0.5% | +0.0023 |
+| 100     | 4     | 9,967,305, 0.9956, 46.40 dB | 10,078,498, 0.9972, 50.86 dB | +1.1% | +0.0016 |
+
+From 60 up the native file matches the web encoder's size and is as fine or finer. At 20
+and 40 both aims cannot be met at once: rav1e loses more SSIM than libaom at coarse
+indexes. The table keeps the size (the setting means the same file size); the SSIM within
+0.003 would need 8 steps at 20 (287,021 bytes, +14.5%, SSIM −0.0045) and 12 at 40 (714,630
+bytes, +11.7%, SSIM −0.0002). Other measured points: 20 at 16 steps (−4.6%, −0.0229), 40 at
+15 (+5.6%, −0.0039), 60 at 24 (−2.9%, −0.0016), 90 at 24 (−11.9%), 95 at 8 (+5.2%) and 14
+(−7.4%), 100 at 0 (+17.3%) and 8 (−15.4%).
+
+At the same quantizer index (no steps) native files were 37% larger at 60
+(2,008,149 bytes, SSIM 0.9765) and 33% at 80; at equal size (interpolated between
+the measured settings) SSIM differed by less than 0.002, so rav1e's 4:4:4 costs no fidelity per byte, only size per setting.
+
+4:2:0 was tried as well (rav1e directly with avif-serialize, libavif's BT.601 full-range
+conversion, chroma averaged over 2 × 2, libaom's index unchanged) and not kept: rav1e's
+files stay larger than libaom's at the same index even in 4:2:0, so it would need an offset
+too, and 4:4:4 plus 24 follows the web encoder's size curve more closely. Bytes, SSIM, PSNR:
+
+| Quality | WASM (libaom 4:2:0)         | Native 4:4:4, index + 24    | Native 4:2:0, same index    |
+| ------- | --------------------------- | --------------------------- | --------------------------- |
+| 40      | 639,600, 0.9289, 34.46 dB   | 570,154, 0.9134, 33.57 dB   | 852,623, 0.9411, 35.61 dB   |
+| 60      | 1,470,913, 0.9667, 38.63 dB | 1,427,656, 0.9651, 38.53 dB | 1,903,894, 0.9739, 39.72 dB |
+| 80      | 2,520,133, 0.9810, 41.53 dB | 2,585,643, 0.9830, 42.34 dB | 3,137,265, 0.9852, 42.37 dB |
+| 95      | 5,469,490, 0.9916, 44.93 dB | 4,206,888, 0.9912, 45.78 dB | 6,476,976, 0.9929, 45.22 dB |
+
+Sizes against the web encoder's: 4:4:4 plus 24 is −11%, −3%, +3% and −23%; 4:2:0 at the
+same index +33%, +29%, +24% and +18%. At 95 the native file has the web encoder's SSIM at
+three quarters of its size; at 40 it is 11% smaller and a little softer (SSIM −0.015).
+
+### PDF rendering
+
+The desktop app draws the pages OCR reads with a native PDFium (owner decision, 2026-12-10).
+The editor's pages and thumbnails stay on the WASM PDFium worker
+([editors/pdf.md](editors/pdf.md), PDFium off the page thread): measured, native page drawing
+is not faster (Measured, below), so by the measurement rule above it is not used for them
+(coordinator decision, 2026-12-10). Editing, annotations, forms, text selection and every
+operation stay on the page's WASM PDFium, the document of record.
+
+- **Library:** PDFium chromium/8179, the prebuilt shared library of bblanchon/pdfium-binaries
+  (PDFium BSD-3-Clause and Apache-2.0; the packaging MIT), staged at build time by
+  `apps/desktop/scripts/pdfium.mjs` (pinned SHA-256 per target) into the bundles'
+  `pdfium` folder and opened at run time through `pdfium-render` 0.9.7 (MIT OR Apache-2.0,
+  dynamic loading). The build is pdfium-render's newest API (`pdfium_8179`); the two move
+  together. Never downloaded at run time. A build without the staged library has no native
+  renderer (`pdfRender: null`). `GLADOFFICE_PDFIUM_PATH` names another library (tests,
+  measurement).
+- **Caps part:** `"pdfRender": { "pdfium": "8179" } | null`, null when the library is missing
+  or fails to open.
+- **Commands** (`src/native/pdf_render.rs`):
+  - `native_pdf_open`: raw body the PDF's bytes, meta `{ password? }`; answers UTF-8 JSON
+    `{ id, pageCount, pages: [[width, height], …] }` (points). Eight documents stay open at
+    most; the oldest closes first.
+  - `native_pdf_render`: meta `{ id, page, scale, rotation?, annotations?, forms?, png? }`
+    (`scale` in pixels per point, `rotation` quarter turns on top of the page's own, the
+    flags default to true, true, false); answers a frame `{ width, height, format }` then
+    tight RGBA (for measurement) or a PNG (OCR). The size is the page renderer's `rasterSize`
+    (`round(points × scale)`, at least 1), and over the page renderer's budget of 32M pixels
+    it refuses.
+  - `native_pdf_close`: meta `{ id }`.
+- **Threads.** PDFium keeps process-wide state (font caches, the page-object caches) and is
+  not thread-safe even across documents, and pdfium-render binds one library per process. A
+  lock per document would therefore not be safe; every PDFium call runs under one process-wide
+  lock. Each request runs in Tauri's blocking pool (`spawn_blocking`), and the work outside
+  PDFium (copying the bitmap out as RGBA, PNG encoding for OCR) runs there in parallel,
+  outside the lock. Drawing pages in parallel would take one PDFium per process (worker
+  processes); that is left until the numbers below ask for it.
+- **The copy and the dirty rule** (`apps/pdf/src/app/render/nativeOcr.ts`, called from
+  `convertActions.ocr`): an OCR run opens one native copy of the store's `file.bytes`, the
+  bytes the run's own document was opened from, and closes it when the run ends. It does so
+  only while `storedBytesCurrent` (`pageMirror.ts`) holds: no page has changed in place (an
+  edit-mode edit moves that page's revision) since the store installed its document. After
+  such an edit OCR draws with the WASM worker as before until the store installs the next
+  document; no bytes are re-sent to keep a native copy current, and nothing is opened
+  natively while the user only views or edits.
+- **Fallback:** OCR's renderer calls the native path through
+  `withNativeFallback(…, 'PDF page rendering')`; on any failure that page is drawn by the
+  WASM renderer the run had already set up. A copy that fails to open leaves the run on WASM.
+- **The page's thread.** The native commands are called from the page, where OCR's renderer
+  lives; no worker calls them, so the worker-to-page route of the ONNX work is not needed.
+
+Acceptance (Rust, `src/native/pdf_render_tests.rs`, with the library staged; without it the
+drawing tests say so and pass): `raster_size_matches_the_pages_renderer`,
+`opens_answers_page_sizes_and_closes`, `refuses_what_it_cannot_draw`,
+`draws_page_one_as_the_wasm_renderer_does` (matrix.pdf page 1 at scale 1 against the WASM
+render in `tests/fixtures/matrix-page1-wasm-scale1.png`, written by
+`apps/pdf/tests/engine/native-render-reference.test.ts`: mean channel difference under 2 and
+under 1 % of pixels off by more than 64; measured 0.46 and 0.55 %, glyph-edge anti-aliasing),
+`a_quarter_turn_swaps_the_bitmaps_sides`, `png_and_rgba_frames_agree`,
+`pages_drawn_from_many_threads_match_one_thread`. Vitest
+(`apps/pdf/tests/app/native-pages.test.ts`): `the editor draws its pages in WASM even where
+the native renderer is offered`, `OCR pages are drawn natively from the stored bytes at the
+OCR scale, without annotations or forms, as PNG`, `a native failure draws that OCR page in
+WASM`, `without the native renderer in caps OCR keeps its WASM renderer and nothing native is
+called`, `a page changed in place leaves the stored bytes behind until the store installs the
+next document`.
+
+#### Measured (PDF rendering)
+
+50 pages at 150 dpi (scale 150/72, 1275 × 1650 for A4), three runs each, median (min–max),
+2026-12-10 on the reference machine under other agents' load (load average noted per file).
+Native: `GLADOFFICE_PDF_BENCH=<file> cargo test --release --lib
+native::pdf_render::tests::bench -- --ignored --nocapture` (Rust side only: no webview IPC).
+WASM: `GLADOFFICE_PDF_BENCH=<file> bunx vitest run tests/engine/native-render-reference.test.ts
+--silent=false --reporter=verbose` in `apps/pdf` (Node, the same `renderPage` and
+`encodeRgbaAsPng` as the editor and OCR; pages released after each run, so every run parses
+its pages as the native one does). PNG is the OCR form (render + encode).
+
+| file (pages are text and tables)           | load  | WASM RGBA          | native RGBA, 1 thread | native RGBA, 4 threads | WASM PNG           | native PNG, 1 thread | native PNG, 4 threads |
+| ------------------------------------------ | ----- | ------------------ | --------------------- | ---------------------- | ------------------ | -------------------- | --------------------- |
+| ISO-IEC-29500-1.pdf (5,032 pages, 32 MB)   | 29–57 | 0.84 s (0.78–1.18) | 1.25 s (1.25–1.38)    | 0.94 s (0.86–0.96)     | 7.22 s (7.18–7.83) | 7.06 s (6.42–7.34)   | 2.67 s (2.33–3.61)    |
+| credit_rep_202611.pdf (4,059 pages, 53 MB) | 38–43 | 1.47 s (1.42–1.55) | 1.34 s (0.89–1.36)    | 1.92 s (1.13–2.19)     | 7.74 s (6.70–8.95) | 7.88 s (6.70–8.12)   | 1.91 s (1.89–2.06)    |
+
+Native PNG above is the png crate's `Fast` level. The shipped level is `Fastest` (OCR reads
+the PNG at once on the same machine, so file size does not matter), measured after it:
+
+| native, PNG `Fastest` | load   | 1 thread           | 4 threads          |
+| --------------------- | ------ | ------------------ | ------------------ |
+| ISO-IEC-29500-1.pdf   | 45–68  | 1.70 s (1.44–1.82) | 1.24 s (1.03–1.31) |
+| credit_rep_202611.pdf | 45–134 | 5.88 s (5.57–7.28) | 4.77 s (4.25–5.32) |
+
+The second row ran while the load average climbed to 134 on 20 cores and is not a clean
+number; it is to be measured again on a quiet machine.
+
+Reading:
+
+- **Drawing one page is not faster natively.** Under the one lock the native PDFium draws
+  these pages at about WASM's speed (0.5× to 1.1× across runs at this load); four threads
+  gain only the copy-out. Before the webview's IPC copy of about 8 MB per page is even
+  counted, the native page path does not meet the measurement rule for the editor's pages
+  and thumbnails on these inputs.
+- **OCR's pages are faster natively**, about 4× on the cleanly measured file (render + PNG:
+  1.70 s against WASM's 7.22 s for 50 pages, one at a time as OCR asks for them; 1.3× on the
+  second file under a load of up to 134), almost all from the encoder: the png crate's
+  `Fastest` (fdeflate) against the page's `CompressionStream` deflate. Against the
+  0.8 s per OCR page measured on feat/native-mc-ocr this saves about 0.1 s per page at
+  150 dpi (more at OCR's 300 dpi, four times the pixels).
+- **Heavier pages** (the corpus has no true scan or map PDF; the nearest, read-only from
+  fixtures-local): `Rec2017_011.pdf` (58 pages, an image on nearly every page, JPEG) and
+  `10x10000.pdf` (193 pages of a dense ruled grid, vector only). 50 pages at 150 dpi,
+  native with PNG at `Fastest`; the native runs had the higher load:
+
+  | file        | load native / WASM | WASM RGBA | native RGBA, 1 / 4 threads | WASM PNG | native PNG, 1 / 4 threads |
+  | ----------- | ------------------ | --------- | -------------------------- | -------- | ------------------------- |
+  | Rec2017_011 | 107 / 29           | 2.11 s    | 3.82 s / 3.21 s            | 8.62 s   | 3.67 s / 3.00 s           |
+  | 10x10000    | 73 / 34            | 1.11 s    | 1.34 s / 1.12 s            | 7.17 s   | 1.66 s / 1.11 s           |
+
+  The page route does not win here either (0.55× and 0.83×, partly the load gap); OCR's
+  pages win again, 2.3× and 4.3×.
+
+- Decided (coordinator, 2026-12-10): the editor's page route is off; OCR keeps the native
+  path. The page route comes back only if a heavier input or per-process parallel PDFium
+  measures a gain, including the webview's IPC copy.
+
+### Trace image
+
+The SVG editor's Trace image ([svg-editor.md](svg-editor.md), Trace image) runs its whole
+pipeline in a worker; only its last step, the curve tracer (corner detection, cubic fit,
+simplification of each region of the label map), is Rust. The desktop app runs that step
+natively, from the same crate: `packages/trace-wasm/rust` is both the WebAssembly module and
+a Rust library (`trace`, `trace_parallel`), with the vendored vtracer and its locked crates;
+no new third-party code.
+
+- **Command:** `native_trace_run`. Raw body: the label map, `u32` little-endian a pixel
+  (`u32::MAX` = no region). `x-native-meta`: `{ "width", "height", "layers", "params" }`,
+  `params` the WebAssembly's seven numbers (cut-out 0/1, corner threshold °, length
+  threshold px, splice threshold °, simplify tolerance px, max iterations, decimals).
+  Answer: the tracer's text, UTF-8, in the WebAssembly's format: the same shapes and labels;
+  outlines may differ by a few nodes (Same result, below).
+- **Caps:** `"trace": true`.
+- **Several cores:** a stacked trace fits each layer alone, so `trace_parallel` makes each
+  layer's mask and fits it on up to 8 threads (a shared counter hands out layers one at a
+  time: a background costs as much as hundreds of small regions) and puts the shapes back in
+  paint order; the text is the one-thread text (`several_threads_trace_what_one_thread_traces`).
+  Each mask is its own visited set, so no map-sized buffer is shared (the WebAssembly uses
+  the same code on one thread, with the same output as before). A cut-out trace shares every
+  edge between layers in one graph and stays on one thread.
+- **Checked input:** sides 1–16,384 and at most
+  64 Mpx, the body exactly `width × height × 4` bytes, at most 2²⁴ layers and every label
+  below `layers` or the no-region mark, each parameter finite and in range (cut-out 0 or 1,
+  angles 0–180, lengths 0–1,000, iterations 0–100, decimals 0–8). Anything else is an
+  error, so the WebAssembly runs (`a_bad_request_is_refused_before_the_tracer`). A panic
+  inside the tracer answers an error (A panic is an error), but the release build does not
+  check integer overflow; test builds do, and `odd_label_maps_trace_without_a_panic` traces hundreds of odd maps
+  (noise, one-pixel regions, a label in pieces, unused labels, holes, 1 × N, N × 1) in both
+  modes on 1, 2 and 8 threads.
+- **The page's side:** a worker cannot reach the app, so `TraceClient` (the page) asks
+  `nativeCaps()` before its first request and, when `trace` is there, tells the worker; the
+  worker then sends each stacked trace's map to the page (`native-trace`), the page runs the
+  command and answers with the text or the error (`native-reply`), and `nativeFirst` runs
+  the WebAssembly on any failure (`withNativeFallback`, label `trace`); after one failure the
+  worker's later traces go straight to the WebAssembly, without another copy of the map.
+  Cut-out traces and the browser keep the WebAssembly. `tracePicture` and `Core.trace` are
+  asynchronous for it. A Cancel ends the worker and drops the native answer, but the native
+  trace cannot be stopped and finishes in the background (about a second at most on the
+  largest maps). A request's transfer list is handed over after the client's first
+  `nativeCaps()` answer, a tick later than before; no caller changes a buffer it transfers.
+- **Layers:** at most one a pixel (each is a region of at least one pixel), so a malformed
+  request cannot make the tracer size a table past the map.
+- **Same result:** the native and the WebAssembly tracer are the same code, but their f64
+  maths functions (`atan2`, `sin`, `powi`) come from the system's library natively and from
+  Rust's own in WebAssembly, so a corner can fall on the other side of a threshold. The
+  shapes, their order and labels are always the same; on the reference pictures below
+  95–100% of the outlines are byte-identical and the rest differ in a few nodes. The test
+  scene `packages/trace-wasm/tests/fixtures/scene-*.txt` is the WebAssembly's text
+  (`native-fixture.test.ts` checks it stays so); `the_native_trace_matches_the_web_builds`
+  holds the native text to it: the same shapes and labels, the on-curve points of every
+  differing outline within 2 px of the same box, and on Linux 90% of the outlines
+  identical (measured with glibc only; the Windows and macOS maths libraries may round
+  elsewhere, so there the share is not checked).
+- **Release profile:** the tracer's crates (`gladoffice-trace-wasm`, `vtracer`,
+  `visioncortex`, `flo_curves`) build at `opt-level = 3`, the rest of the app at `"s"`;
+  at `"s"` the tracer was up to 1.7 times slower.
+
+#### Measured (Trace image, 2026-12-10)
+
+The core step alone, on label maps the page's own pipeline made (Automatic settings, High
+quality) from a 4000 × 3000 photo (a photo: 2048 × 1536 map), a cartoon at 4000 × 2665
+(an illustration: the sub-pixel map 4096 × 2728) and a logo at 3000 × 3000 (flat:
+4096 × 4096); these are project pictures enlarged to 12 and 9 Mpx, and the dialog caps every
+picture at a 2,048 px long edge (High), so a camera's 12 Mpx photo gives maps of the same
+size. WebAssembly in Node 24 (V8, as Chromium and WebView2) and Bun 1.4 (JSC, as
+WebKitGTK and WKWebView), native in the release profile above; median of 3 runs, load
+average 11–13 on 20 cores, which other jobs shared (spread up to ±20%):
+
+| map (stacked)       | WASM V8 | WASM JSC | native 1 thread | native 8 threads |
+| ------------------- | ------- | -------- | --------------- | ---------------- |
+| photo 2048 × 1536   | 993 ms  | 766 ms   | 803 ms          | 239 ms           |
+| cartoon 4096 × 2728 | 4223 ms | 3465 ms  | 3395 ms         | 865 ms           |
+| logo 4096 × 4096    | 4604 ms | 4860 ms  | 2926 ms         | 1122 ms          |
+
+| map (cut-out)       | WASM V8 | WASM JSC | native  |
+| ------------------- | ------- | -------- | ------- |
+| photo 2048 × 1536   | 384 ms  | 372 ms   | 356 ms  |
+| cartoon 4096 × 2728 | 1799 ms | 2022 ms  | 2298 ms |
+| logo 4096 × 4096    | 2709 ms | 3146 ms  | 1564 ms |
+
+One thread natively is at most 1.6 times the WebAssembly's speed; the gain is the cores.
+Stacked (the default) is 3–5 times faster than the WebAssembly in either engine, so it runs
+natively; cut-out is as fast on a photo, slower on the cartoon and faster only on the logo,
+so it keeps the WebAssembly. 16 threads were no faster than 8. Small maps gain too: Find the
+best settings traces at a 400 px long edge, whose stacked maps (800 × 600 and 800 × 534 after
+the sub-pixel pass) took 294 and 441 ms in V8, 344 and 325 ms in JSC, and 53 and 78 ms
+natively (load 24), so there is no size threshold. The core is only the last
+step: the whole trace in the worker (pre-pass, palette, regions, then the core) took about
+9 s for the photo and 21 s for the cartoon, of which the core about 2 s and 7 s (measured
+earlier the same day at load 25–45), so native saves the core's share and the JavaScript
+steps are unchanged. The map costs two copies on its way (worker → page, page → app):
+about 12 MB for the photo, 45 MB for the cartoon (IPC throughput, above).
+
+### MP3 encoding
+
+Audio's Save As MP3 and Music's MP3 export (with the videos' background music, which uses
+Music's export) encode with the rusty_mp3 wrapper of `tools/mp3-wasm` as WebAssembly in a
+Worker ([audio.md](audio.md), Formats). The desktop app compiles the same wrapper natively
+(`gladoffice-mp3-wasm`'s `encode`, rusty_mp3 =1.0.5 pinned; no new third-party code).
+
+- **Command:** `native_mp3_encode`. Raw body: the stereo samples interleaved, `f32`
+  little-endian. `x-native-meta`: `{ "rate", "kbps" }` (`kbps` 0 = 192). Answer: the MP3
+  file.
+- **Caps:** `"mp3": true`.
+- **Same result:** byte for byte on Linux; elsewhere the same frames. The encoder calls
+  maths functions (`sin`, `cos`, `powf`, `log10`), whose last bit can differ natively; with
+  glibc every file tested came out the WebAssembly's (the 5-minute track below too), and
+  `the_native_file_is_the_web_builds_byte_for_byte` holds it there against
+  `packages/audio-core/tests/fixtures/tone-1s-128.mp3` (`mp3-native.test.ts` keeps that the
+  WebAssembly's file). The MSVC and Apple libraries were never measured, so on Windows and
+  macOS the test checks the length (a constant bitrate makes it independent of the sound),
+  the frame header and the Info tag.
+- **One core:** MP3 frames share the bit reservoir, so a file is one serial encode; a split
+  into parts would change the bytes. One call is one thread.
+- **Checked input:** a rate of 32, 44.1 or 48 kHz
+  (the page resamples others first), a bitrate of 0 or 32–320 kbit/s, a body of whole
+  stereo samples (a multiple of 8 bytes), not empty and at most 1 GiB (about 46 minutes at
+  48 kHz). Anything else is an error, so the Worker encodes
+  (`a_bad_request_is_refused_before_the_encoder`).
+- **Memory:** the app decodes the samples from the request's own body (no owned copy) and
+  the encoder sanitizes them in place and streams them frame by frame, so the app holds the
+  body and one copy of the samples, at most 2 GiB; the page holds its channels and their
+  interleaved copy. Past 1 GiB the page does not ask (`nativeMp3` answers null) and the
+  Worker, which takes the channels over, encodes. The trace command decodes its labels the
+  same way.
+- **The page's side:** audio-core's `nativeMp3(channels, rate, kbps)` (no app reached: it
+  only builds the call, with `encodeAudio`'s stereo, rate and bitrate) answers the command,
+  the samples and the metadata, or null at a rate MP3 has not, whose resampling stays in the
+  Worker, off the page, and past 1 GiB of samples (`NATIVE_MP3_FRAMES`). The editors run it on the page when `nativeCaps()` has `mp3`
+  (`apps/audio/src/encode/save.ts`, `apps/music/src/audio-encode.ts`) through
+  `withNativeFallback` (label `mp3`); their Worker is the fallback. The native call cannot be
+  stopped, so a Cancel ends the save or export at once (`untilAborted`) and the encode
+  finishes in the background, its file dropped. Neither path reports progress for MP3 (the
+  Worker's encoder has no progress either).
+- **Release profile:** `rusty_mp3` builds at `opt-level = 3`; at `"s"` the 5-minute track
+  took 13.1 s against 7.7 s (median of 3 at load 33).
+
+#### Measured (MP3 encoding, 2026-12-10)
+
+A 5-minute stereo track at 44.1 kHz (two tones and noise, 106 MB of samples), 192 kbit/s,
+7,190,862 bytes from every encoder; the encode alone, median of 3 runs:
+
+| encoder                    | median    | runs             | load  |
+| -------------------------- | --------- | ---------------- | ----- |
+| WebAssembly, Node 24 (V8)  | 20,757 ms | 17,811–33,008 ms | 21–36 |
+| WebAssembly, Bun 1.4 (JSC) | 16,776 ms | 16,452–17,312 ms | 25–36 |
+| native, release profile    | 6,288 ms  | 5,490–6,582 ms   | 21–24 |
+
+Native is 2.7 times faster than JSC and 3.3 times faster than V8 (earlier the same day, at
+load 33: 7.7 s native against 20.4 s in V8), so MP3 runs natively. The samples' trip to the app costs
+one copy of 106 MB (about 70 ms, IPC throughput above), small beside the encode.

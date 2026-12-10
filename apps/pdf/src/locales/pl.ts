@@ -430,6 +430,7 @@ export default {
   'dialogs.ocr.submit': 'Rozpoznaj',
   'dialogs.ocr.done':
     'OCR zakończono: przetworzono stron: {pages}, pominięto: {skipped}, słów: {words}.',
+  'dialogs.ocr.unread': '{pages} page(s) could not be read and have no text.',
   'dialogs.extractText.title': 'Wyodrębnij tekst',
   'dialogs.extractText.submit': 'Wyodrębnij',
   'dialogs.extractText.copy': 'Kopiuj',

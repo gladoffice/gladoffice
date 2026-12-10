@@ -2,12 +2,15 @@
 /**
  * `gladoffice convert` on several files (docs/spec/conversions.md, Batch convert in the CLI
  * and MCP): paths and globs the CLI expands itself, `--to <ext>` for all or `--to
- * <category>=<ext>` per category, one file at a time through the single-file route, into the
- * `--out` folder. A file with no route is skipped with the refusal's reason.
+ * <category>=<ext>` per category, each through the single-file route, into the
+ * `--out` folder; several at once in worker threads (native-compute.md, Multi-core batch). A
+ * file with no route is skipped with the refusal's reason.
  */
 import { existsSync, mkdirSync, readdirSync, statSync } from 'node:fs'
 import { basename, extname, join, relative, resolve, sep } from 'node:path'
 import { categoryOf, conversions } from '@gladoffice/platform/conversions'
+import { mapLimited } from '@gladoffice/platform/map-limited'
+import { jobWeight } from './convert-pool'
 import { flagString, flagStrings, type ParsedArgs } from '../args'
 import { assertAllowed, resolveInput } from '../fs'
 import { isPackagePath } from '../package-folder'
@@ -15,7 +18,7 @@ import type { CommandContext } from '../registry'
 import { CliError, EXIT, newerFormatError, type CommandResult, type ErrorReason } from '../result'
 import { categoryShown } from '../beta-formats'
 
-type ConvertFile = (
+export type ConvertFile = (
   input: string,
   to: string,
   out: string | undefined,
@@ -118,10 +121,41 @@ interface Skipped {
   suggestion?: string
 }
 
+/**
+ * How the batch converts its files: `run` gives each job's outcome in the jobs' order, one at
+ * a time or several at once in worker threads (docs/spec/native-compute.md, Multi-core batch).
+ */
+export interface BatchRunner {
+  run<T, R>(
+    jobs: readonly T[],
+    each: (job: T) => Promise<R>,
+    weigh?: (job: T) => number,
+  ): Promise<R[]>
+  convert: ConvertFile
+  close?(): Promise<void>
+}
+
+export const serialRunner = (convert: ConvertFile): BatchRunner => ({
+  run: (jobs, each) => mapLimited(jobs, 1, each),
+  convert,
+})
+
 export async function runBatch(
   args: ParsedArgs,
   ctx: CommandContext,
-  convertFile: ConvertFile,
+  runner: BatchRunner,
+): Promise<CommandResult> {
+  try {
+    return await batch(args, ctx, runner)
+  } finally {
+    await runner.close?.()
+  }
+}
+
+async function batch(
+  args: ParsedArgs,
+  ctx: CommandContext,
+  runner: BatchRunner,
 ): Promise<CommandResult> {
   const targets = parseTargets(flagStrings(args, 'to'))
   if (!targets.all && !targets.byCategory.size)
@@ -160,48 +194,74 @@ export async function runBatch(
       reason: 'missing_argument',
     })
 
-  const converted: { input: string; output: string }[] = []
-  const files: string[] = []
+  // planned in input order first: targets and unique names (a.pdf, a-2.pdf) as a serial run
   const taken = new Set<string>()
-  let first: CliError | undefined
-  for (const [index, input] of inputs.entries()) {
+  const planned = inputs.map((input) => {
     const category = categoryOf(basename(input))
     const to = (category && targets.byCategory.get(category)) ?? targets.all
-    if (!to) {
-      skipped.push({
+    if (!to)
+      return {
         input,
-        code: 'unsupported',
-        message: category ? `no --to for its category ${category}` : 'no GladOffice kind opens it',
-      })
-      continue
-    }
-    // unique names in the folder: a.pdf, a-2.pdf
+        skip: category ? `no --to for its category ${category}` : 'no GladOffice kind opens it',
+      }
     const stem = basename(input, extname(input))
     let name = `${stem}.${to}`
     for (let n = 2; taken.has(name.toLowerCase()); n++) name = `${stem}-${n}.${to}`
     taken.add(name.toLowerCase())
-    ctx.log(`${index + 1} of ${inputs.length}: ${basename(input)}`)
-    try {
-      const file = resolveInput(input, ctx, 'any', flagString(args, 'password'))
-      const { output, detail } = await convertFile(file, to, join(outDir, name), args, ctx)
-      converted.push({ input, output })
+    return { input, to, out: join(outDir, name) }
+  })
+  const jobs = planned.flatMap((job) => ('to' in job ? [job] : []))
+  let started = 0
+  type Outcome = { done: Awaited<ReturnType<ConvertFile>> } | { failure: CliError }
+  const outcomes = await runner.run(
+    jobs,
+    async ({ input, to, out }): Promise<Outcome> => {
+      ctx.log(`${++started} of ${jobs.length}: ${basename(input)}`)
+      try {
+        const file = resolveInput(input, ctx, 'any', flagString(args, 'password'))
+        return { done: await runner.convert(file, to!, out!, args, ctx) }
+      } catch (error) {
+        return {
+          failure:
+            error instanceof CliError
+              ? error
+              : // a file made with a newer GladOffice keeps its own code (result.ts)
+                (newerFormatError(error) ??
+                new CliError(
+                  EXIT.conversion,
+                  error instanceof Error ? error.message : String(error),
+                )),
+        }
+      }
+    },
+    (job) => jobWeight(job.input, job.to!),
+  )
+
+  // reported in input order, whatever order the files finished in
+  const converted: { input: string; output: string }[] = []
+  const files: string[] = []
+  let first: CliError | undefined
+  for (const job of planned) {
+    if (!('to' in job)) {
+      skipped.push({ input: job.input, code: 'unsupported', message: job.skip })
+      continue
+    }
+    const outcome = outcomes[jobs.indexOf(job)]!
+    if ('done' in outcome) {
+      const { output, detail } = outcome.done
+      converted.push({ input: job.input, output })
       // a route that writes several files (page pictures) lists them; a remote client gets each
       files.push(...((detail.files as string[] | undefined) ?? [output]))
-    } catch (error) {
-      const failure =
-        error instanceof CliError
-          ? error
-          : // a file made with a newer GladOffice keeps its own code (result.ts)
-            (newerFormatError(error) ??
-            new CliError(EXIT.conversion, error instanceof Error ? error.message : String(error)))
-      first ??= failure
-      skipped.push({
-        input,
-        code: failure.reason,
-        message: failure.message,
-        ...(failure.suggestion ? { suggestion: failure.suggestion } : {}),
-      })
+      continue
     }
+    const { failure } = outcome
+    first ??= failure
+    skipped.push({
+      input: job.input,
+      code: failure.reason,
+      message: failure.message,
+      ...(failure.suggestion ? { suggestion: failure.suggestion } : {}),
+    })
   }
   const detail = { converted, skipped, files }
   if (!converted.length) {

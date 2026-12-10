@@ -7,6 +7,7 @@
  * runtime in the build's one runtime folder (`ort/<hash>/`, `@gladoffice/heavy-files`), which
  * the service worker keeps once used (docs/spec/architecture.md, Heavy files on use).
  */
+import { serveNativeOnnx } from '@gladoffice/heavy-files/native-page'
 import { modelFolder, ortFolder } from './folder'
 import type { CancelRequest, CutReply, WorkerRequest } from './protocol'
 
@@ -40,6 +41,7 @@ const waiting = new Map<
 function start(): Worker {
   if (worker) return worker
   worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module', name: 'cutout' })
+  serveNativeOnnx(worker)
   worker.onmessage = (event: MessageEvent<CutReply>) => {
     const reply = event.data
     const job = waiting.get(reply.id)

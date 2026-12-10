@@ -125,6 +125,8 @@ export const EXCLUDED_KEYS: readonly Key[] = [
   'shell.fontNotices',
   // this machine's regional format, read at each start (shell.md, Settings › Region)
   'gladoffice.desktop.systemRegion',
+  // this machine's switch off native compute, for measurement (native-compute.md, Opt-out)
+  'gladoffice.native.off',
   // whether this browser was already asked for persistent storage (mobile.md)
   'gladoffice-persist-asked',
   'gladoffice.pdf.charcodeStrategy',

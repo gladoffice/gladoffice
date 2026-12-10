@@ -12,6 +12,9 @@
     "typecheck": "node ../../tools/tsgo.mjs --noEmit",
     "test": "vitest run"
   },
+  "dependencies": {
+    "@gladoffice/platform": "*"
+  },
   "devDependencies": {
     "typescript": "~6.0.3",
     "vitest": "^4.1.12"

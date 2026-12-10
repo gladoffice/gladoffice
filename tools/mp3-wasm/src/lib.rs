@@ -1,29 +1,36 @@
 // SPDX-License-Identifier: Apache-2.0
-//! One-shot stereo CBR encoder. The host owns PCM and the returned MP3 handle.
+//! One-shot stereo CBR encoder. The host owns PCM and the returned MP3 handle. The desktop app
+//! calls `encode` natively (docs/spec/native-compute.md, MP3 encoding).
 use rusty_mp3::{Error, Mp3Encoder, Mp3EncoderConfig};
 
-fn prepare_pcm(pcm: &[f32]) -> Vec<f32> {
-    // Upstream silences NaN but clamps infinities and finite input to +/-8.
-    pcm.iter()
-        .map(|&value| {
-            if value.is_finite() {
-                value.clamp(-1.0, 1.0)
-            } else {
-                0.0
-            }
-        })
-        .collect()
+// Upstream silences NaN but clamps infinities and finite input to +/-8.
+fn sanitize(value: f32) -> f32 {
+    if value.is_finite() {
+        value.clamp(-1.0, 1.0)
+    } else {
+        0.0
+    }
 }
 
 /// The bitrate when the host names none (0): the one every caller had before the choice.
 const DEFAULT_KBPS: u32 = 192;
 
-fn encode(pcm: &[f32], rate: u32, kbps: u32) -> Result<Vec<u8>, Error> {
+/// The MP3 file of interleaved stereo `pcm` at `rate`, constant `kbps` (0 = 192).
+pub fn encode(pcm: &[f32], rate: u32, kbps: u32) -> Result<Vec<u8>, Error> {
+    encode_owned(pcm.to_vec(), rate, kbps)
+}
+
+/// `encode` on samples the caller gives up, sanitized in place: no second copy of a long sound.
+pub fn encode_owned(mut pcm: Vec<f32>, rate: u32, kbps: u32) -> Result<Vec<u8>, Error> {
+    for value in &mut pcm {
+        *value = sanitize(*value);
+    }
     let mut encoder = Mp3Encoder::new(Mp3EncoderConfig {
         bitrate_kbps: if kbps == 0 { DEFAULT_KBPS } else { kbps },
         vbr_quality: None,
     });
-    encoder.push_pcm_f32(&prepare_pcm(pcm), 2, rate)?;
+    encoder.push_pcm_f32(&pcm, 2, rate)?;
+    drop(pcm);
     // Finish flushes the audio and completes the queued Info tag before we drain it.
     encoder.finish();
     let mut bytes = Vec::new();
@@ -39,6 +46,7 @@ fn encode(pcm: &[f32], rate: u32, kbps: u32) -> Result<Vec<u8>, Error> {
     Ok(bytes)
 }
 
+#[cfg(target_arch = "wasm32")]
 #[no_mangle]
 pub extern "C" fn alloc_pcm(samples: usize) -> *mut f32 {
     Box::into_raw(vec![0.0f32; samples].into_boxed_slice()) as *mut f32
@@ -46,6 +54,7 @@ pub extern "C" fn alloc_pcm(samples: usize) -> *mut f32 {
 
 /// # Safety
 /// `ptr` and `samples` must describe a live allocation returned by alloc_pcm.
+#[cfg(target_arch = "wasm32")]
 #[no_mangle]
 pub unsafe extern "C" fn free_pcm(ptr: *mut f32, samples: usize) {
     drop(Box::from_raw(std::ptr::slice_from_raw_parts_mut(
@@ -57,6 +66,7 @@ pub unsafe extern "C" fn free_pcm(ptr: *mut f32, samples: usize) {
 /// `ptr` must reference `samples` initialized, interleaved stereo f32 values. `kbps` is the
 /// constant bitrate (snapped to the nearest MPEG rate); 0, as a host that passes only three
 /// arguments gives, is 192.
+#[cfg(target_arch = "wasm32")]
 #[no_mangle]
 pub unsafe extern "C" fn encode_mp3(
     ptr: *const f32,
@@ -72,6 +82,7 @@ pub unsafe extern "C" fn encode_mp3(
 
 /// # Safety
 /// `handle` must be a live handle returned by encode_mp3.
+#[cfg(target_arch = "wasm32")]
 #[no_mangle]
 pub unsafe extern "C" fn mp3_ptr(handle: *const Vec<u8>) -> *const u8 {
     (*handle).as_ptr()
@@ -79,6 +90,7 @@ pub unsafe extern "C" fn mp3_ptr(handle: *const Vec<u8>) -> *const u8 {
 
 /// # Safety
 /// `handle` must be a live handle returned by encode_mp3.
+#[cfg(target_arch = "wasm32")]
 #[no_mangle]
 pub unsafe extern "C" fn mp3_len(handle: *const Vec<u8>) -> usize {
     (*handle).len()
@@ -86,6 +98,7 @@ pub unsafe extern "C" fn mp3_len(handle: *const Vec<u8>) -> usize {
 
 /// # Safety
 /// `handle` must be returned by encode_mp3 and freed exactly once.
+#[cfg(target_arch = "wasm32")]
 #[no_mangle]
 pub unsafe extern "C" fn free_mp3(handle: *mut Vec<u8>) {
     drop(Box::from_raw(handle));
@@ -101,9 +114,8 @@ mod tests {
     #[test]
     fn sanitizes_stereo_pcm_without_adding_samples() {
         let input = [f32::NAN, f32::INFINITY, f32::NEG_INFINITY, 2.0, -2.0, 0.25];
-        let prepared = prepare_pcm(&input);
+        let prepared: Vec<f32> = input.iter().map(|&v| sanitize(v)).collect();
         assert_eq!(prepared, [0.0, 0.0, 0.0, 1.0, -1.0, 0.25]);
-        assert!(input[0].is_nan());
     }
 
     // CRC-16/ARC: the LAME tag and music checksums use reflected polynomial 0xA001.
@@ -198,10 +210,29 @@ mod tests {
     }
 
     #[test]
+    fn the_owned_samples_encode_as_the_borrowed_ones() {
+        let pcm: Vec<f32> = (0..8820)
+            .map(|i| match i % 97 {
+                0 => f32::NAN,
+                1 => f32::INFINITY,
+                2 => -3.0,
+                _ => (i as f32 * 0.04).sin() * 0.5,
+            })
+            .collect();
+        assert_eq!(
+            encode_owned(pcm.clone(), 44100, 128).unwrap(),
+            encode(&pcm, 44100, 128).unwrap()
+        );
+    }
+
+    #[test]
     fn encodes_deterministically() {
         let pcm: Vec<f32> = (0..4410).map(|i| (i as f32 * 0.04).sin() * 0.5).collect();
         for rate in [44100, 48000] {
-            assert_eq!(encode(&pcm, rate, 0).unwrap(), encode(&pcm, rate, 0).unwrap());
+            assert_eq!(
+                encode(&pcm, rate, 0).unwrap(),
+                encode(&pcm, rate, 0).unwrap()
+            );
         }
     }
 }
