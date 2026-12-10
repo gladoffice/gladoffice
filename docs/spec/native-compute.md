@@ -112,6 +112,9 @@ result`, `two files that run at once never overwrite one output, and the written
 reported`, `a picture or a Word PDF weighs at least half the bytes budget: two browsers at
 once`, `the worker pool runs up to its size at once and a crashed worker fails only its file`
   (a worker that exits fails its file too, and its files reach the command's list); `packages/cli/tests/convert-batch.test.ts` unchanged.
+- Built package (`packages/cli/tests/dist-convert-pool.test.ts`, runs dist/): `a worker
+converts its file and never runs the command line itself`, `an HTTP MCP client gets a download
+link for every file the workers wrote` (fails without the written files sent back, B-P1).
 - E2E (later, Chromium): `e2e/web/batch-convert.spec.ts`, `e2e/web/image-batch.spec.ts`,
   `e2e/web/batch-convert-dialog-exports.spec.ts`.
 
