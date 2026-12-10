@@ -1,6 +1,40 @@
 // SPDX-License-Identifier: Apache-2.0
 import { existsSync, readFileSync, statSync } from 'node:fs'
-import { resolve, sep } from 'node:path'
+import { extname, resolve, sep } from 'node:path'
+
+/**
+ * Types by extension for the hosts that serve the build themselves: the local static server
+ * and the desktop app's scheme (docs/spec/desktop-electron.md, Loading code under the app
+ * scheme). Module scripts and workers are refused under any type but JavaScript (the pdf.js
+ * worker, onnxruntime), and WebAssembly compiles while it streams only as application/wasm.
+ */
+const CONTENT_TYPES: Readonly<Record<string, string>> = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json',
+  '.webmanifest': 'application/manifest+json',
+  '.wasm': 'application/wasm',
+  '.txt': 'text/plain; charset=utf-8',
+  '.md': 'text/markdown; charset=utf-8',
+  '.xml': 'application/xml',
+  '.svg': 'image/svg+xml',
+  '.webp': 'image/webp',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.ico': 'image/x-icon',
+  '.woff2': 'font/woff2',
+  '.ttf': 'font/ttf',
+  '.mp4': 'video/mp4',
+  '.mp3': 'audio/mpeg',
+  '.glb': 'model/gltf-binary',
+  '.gz': 'application/gzip',
+}
+
+export function contentType(file: string): string {
+  return CONTENT_TYPES[extname(file).toLowerCase()] ?? 'application/octet-stream'
+}
 
 interface HeaderRule {
   path: RegExp

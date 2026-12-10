@@ -1,0 +1,154 @@
+// SPDX-License-Identifier: Apache-2.0
+// The app's two schemes (docs/spec/desktop-electron.md, Security model and Loading code under
+// the app scheme). Plain Node and fetch types, so the tests run without Electron.
+import { createHash } from 'node:crypto'
+import { createReadStream } from 'node:fs'
+import { readFile, realpath, stat } from 'node:fs/promises'
+import { extname, join, resolve, sep } from 'node:path'
+import { Readable } from 'node:stream'
+import { contentType } from '@gladoffice/web/config/static-headers'
+
+export const APP_HOST = 'gladoffice'
+const CONTENT_HOST = 'localhost'
+
+// on every response, workers and their chunks too: a module worker of an isolated page
+// fails to start when its script or any module it imports lacks them
+const ISOLATION = {
+  'Cross-Origin-Opener-Policy': 'same-origin',
+  'Cross-Origin-Embedder-Policy': 'require-corp',
+  'Cross-Origin-Resource-Policy': 'same-origin',
+  'X-Content-Type-Options': 'nosniff',
+}
+
+// Tauri's IPC and its Windows address of the content scheme mean nothing in Electron
+const TAURI_SOURCES = new Set([
+  'ipc:',
+  'http://ipc.localhost',
+  'http://gladoffice-content.localhost',
+])
+
+/** The apps' CSP (`siteCsp(BASE_CSP, …)`, scripts/app-web.mjs) without Tauri's sources. */
+export function desktopCsp(csp: string): string {
+  return csp
+    .split(';')
+    .map((part) =>
+      part
+        .trim()
+        .split(/\s+/)
+        .filter((source) => !TAURI_SOURCES.has(source))
+        .join(' '),
+    )
+    .join('; ')
+}
+
+/** `csp` with the hash of each inline script in `html`, as Tauri added them to its pages */
+function withInlineScripts(csp: string, html: string): string {
+  const hashes = [...html.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)]
+    .map(([, body]) => `'sha256-${createHash('sha256').update(body!).digest('base64')}'`)
+    .join(' ')
+  if (!hashes) return csp
+  return csp.replace(
+    /(^|;\s*)(script-src\b[^;]*)/,
+    (_, lead: string, part: string) => `${lead}${part} ${hashes}`,
+  )
+}
+
+/** The real path of `path` under `root`, or null when it leaves it (dot segments, a symlink). */
+async function inside(root: string, path: string): Promise<string | null> {
+  const file = resolve(root, `.${path}`)
+  if (file !== root && !file.startsWith(root + sep)) return null
+  try {
+    const [real, realRoot] = await Promise.all([realpath(file), realpath(root)])
+    return real === realRoot || real.startsWith(realRoot + sep) ? real : null
+  } catch {
+    return file
+  }
+}
+
+const notFound = (headers: Record<string, string>) => new Response(null, { status: 404, headers })
+
+/** A single `bytes=` range of a file of `size` bytes: [start, end], 'bad' (416) or null (whole). */
+function byteRange(header: string | null, size: number): [number, number] | 'bad' | null {
+  const match = header && /^bytes=(\d*)-(\d*)$/.exec(header.trim())
+  if (!match || (match[1] === '' && match[2] === '')) return null
+  let start: number
+  let end: number
+  if (match[1] === '') {
+    start = Math.max(0, size - Number(match[2]))
+    end = size - 1
+  } else {
+    start = Number(match[1])
+    end = match[2] === '' ? size - 1 : Math.min(Number(match[2]), size - 1)
+  }
+  return start >= size || start > end ? 'bad' : [start, end]
+}
+
+const stream = (file: string, start: number, end: number) =>
+  Readable.toWeb(createReadStream(file, { start, end })) as ReadableStream<Uint8Array>
+
+/** A request to `app://gladoffice/…`, answered from the web build in `root`. */
+export async function serveApp(root: string, csp: string, request: Request): Promise<Response> {
+  const headers: Record<string, string> = { ...ISOLATION, 'Content-Security-Policy': csp }
+  const url = new URL(request.url)
+  let path: string
+  try {
+    path = decodeURIComponent(url.pathname)
+  } catch {
+    return notFound(headers)
+  }
+  if (url.host !== APP_HOST) return notFound(headers)
+  let file = await inside(root, path)
+  if (!file) return notFound(headers)
+  let info = await stat(file).catch(() => null)
+  if (info?.isDirectory()) {
+    file = join(file, 'index.html')
+    info = await stat(file).catch(() => null)
+  } else if (!info) {
+    // as the web host: a missing file is a 404, a missing route the app page
+    const extension = extname(path)
+    if (extension && extension !== '.html') return notFound(headers)
+    file = join(root, 'index.html')
+    info = await stat(file).catch(() => null)
+  }
+  if (!info?.isFile()) return notFound(headers)
+  headers['Content-Type'] = contentType(file)
+  if (file.endsWith('.html')) {
+    const html = await readFile(file, 'utf8')
+    headers['Content-Security-Policy'] = withInlineScripts(csp, html)
+    return new Response(html, { status: 200, headers })
+  }
+  headers['Accept-Ranges'] = 'bytes'
+  const range = byteRange(request.headers.get('Range'), info.size)
+  if (range === 'bad') {
+    headers['Content-Range'] = `bytes */${info.size}`
+    return new Response(null, { status: 416, headers })
+  }
+  const [start, end] = range ?? [0, info.size - 1]
+  headers['Content-Length'] = String(end - start + 1)
+  if (range) headers['Content-Range'] = `bytes ${start}-${end}/${info.size}`
+  const body = info.size ? stream(file, start, end) : null
+  return new Response(body, { status: range ? 206 : 200, headers })
+}
+
+const pageHeaders = new Map<string, Promise<Record<string, Record<string, string>>>>()
+
+/**
+ * A request to `gladoffice-content://localhost/…`: only the pages `desktop-headers.json`
+ * names, each with its own policy and sandbox (apps/web/config/usercontent.ts).
+ */
+export async function serveContent(root: string, request: Request): Promise<Response> {
+  const url = new URL(request.url)
+  const name = url.pathname.replace(/^\//, '')
+  if (!pageHeaders.has(root))
+    pageHeaders.set(
+      root,
+      readFile(join(root, 'desktop-headers.json'), 'utf8').then(
+        (text) => JSON.parse(text) as Record<string, Record<string, string>>,
+        () => ({}),
+      ),
+    )
+  const pages = await pageHeaders.get(root)!
+  if (url.host !== CONTENT_HOST || !Object.hasOwn(pages, name) || name.includes('/'))
+    return notFound({})
+  return new Response(await readFile(join(root, name)), { status: 200, headers: pages[name] })
+}
