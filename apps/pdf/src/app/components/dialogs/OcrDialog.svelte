@@ -12,7 +12,7 @@
     rememberedOcrLanguage,
     rememberOcrLanguage,
   } from '@gladoffice/i18n/ocr-languages';
-  import { convertActions } from '@/app/convert/convertActions';
+  import { convertActions, ocrDoneToast } from '@/app/convert/convertActions';
   import { filesInApp } from '@gladoffice/heavy-files/in-app';
   let { onClose }: { onClose: () => void } = $props();
   const id = $props.id();
@@ -25,12 +25,10 @@
     if (!pages) return;
     onClose();
     const result = await convertActions.ocr({ langs: [lang], pages, skipPagesWithText: skip });
-    if (result)
-      showToast(t('dialogs.ocr.done', {
-          pages: result.pagesProcessed,
-          skipped: result.pagesSkipped,
-          words: result.words,
-        }), 'success');
+    if (result) {
+      const toast = ocrDoneToast(result);
+      showToast(toast.text, toast.kind);
+    }
   };
 </script>
 

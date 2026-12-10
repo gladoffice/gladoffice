@@ -28,7 +28,9 @@ export async function prepareOfficePdf(
       assets: options.assets,
       langs: options.langs,
       skipPagesWithText: false,
-      onProgress: ({ page }) => options.onProgress?.(page + 1, doc.pageCount),
+      // pages are read several at once: the first page not yet done keeps the count going forward
+      onProgress: ({ done }) =>
+        options.onProgress?.(pages[Math.min(done, pages.length - 1)]! + 1, doc.pageCount),
     });
     for (const index of pages) {
       if (!extractPageText(doc, index).trim()) continue;

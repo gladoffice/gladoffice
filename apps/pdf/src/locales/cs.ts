@@ -427,6 +427,7 @@ export default {
   'dialogs.ocr.submit': 'Rozpoznat',
   'dialogs.ocr.done':
     'OCR dokončeno: zpracováno stránek: {pages}, přeskočeno: {skipped}, slov: {words}.',
+  'dialogs.ocr.unread': '{pages} page(s) could not be read and have no text.',
   'dialogs.extractText.title': 'Extrahovat text',
   'dialogs.extractText.submit': 'Extrahovat',
   'dialogs.extractText.copy': 'Kopírovat',

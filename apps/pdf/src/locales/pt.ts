@@ -429,6 +429,7 @@ export default {
   'dialogs.ocr.submit': 'Reconhecer',
   'dialogs.ocr.done':
     'OCR concluído: {pages} página(s) processada(s), {skipped} ignorada(s), {words} palavras.',
+  'dialogs.ocr.unread': '{pages} page(s) could not be read and have no text.',
   'dialogs.extractText.title': 'Extrair texto',
   'dialogs.extractText.submit': 'Extrair',
   'dialogs.extractText.copy': 'Copiar',

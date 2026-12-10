@@ -191,6 +191,36 @@ it('OCR draws the next pages while the workers read, at most one per worker wait
   doc.dispose();
 });
 
+it('OCR without a memory figure reads on two workers and draws nothing after Cancel', async () => {
+  const { ocrPages } = await import('@/engine/ocr');
+  // Node, like Firefox and Safari, has no navigator.deviceMemory
+  expect((navigator as { deviceMemory?: number }).deviceMemory).toBeUndefined();
+  const doc = await blankPages(8);
+  tesseract.readMs = 30;
+  const renderer: OcrRenderer = {
+    async render(page) {
+      tesseract.log.push(`draw Page${page}`);
+      await new Promise((done) => setTimeout(done, 2));
+      return { png: new Uint8Array(), width: 595, height: 842, label: `Page${page}` };
+    },
+    dispose() {},
+  };
+  const controller = new AbortController();
+  const run = ocrPages(doc, [0, 1, 2, 3, 4, 5, 6, 7], {
+    assets: { langPath: '/x' },
+    renderer,
+    signal: controller.signal,
+  });
+  await vi.waitFor(() => expect(tesseract.log).toContain('read Page1'));
+  expect(tesseract.created).toBe(2);
+  controller.abort(new Error('cancelled'));
+  const drawn = tesseract.log.filter((e) => e.startsWith('draw')).length;
+  await expect(run).rejects.toThrow('cancelled');
+  await new Promise((done) => setTimeout(done, 80));
+  expect(tesseract.log.filter((e) => e.startsWith('draw')).length).toBe(drawn);
+  doc.dispose();
+});
+
 it('OCR keeps the other pages when one page fails', async () => {
   const { ocrPages } = await import('@/engine/ocr');
   const doc = await blankPages(5);

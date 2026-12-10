@@ -1,7 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 // docs/spec/native-compute.md, Multi-core OCR
 import { afterEach, expect, it, vi } from 'vitest'
-import { OCR_MAX_WORKERS, OCR_WORKER_MB, OcrPool, ocrPoolSize, type PageOutcome } from '../src/pool'
+import {
+  OCR_MAX_WORKERS,
+  OCR_UNKNOWN_MEMORY_WORKERS,
+  OcrPool,
+  ocrPoolSize,
+  ocrWorkerMb,
+  type PageOutcome,
+} from '../src/pool'
 
 interface Fake {
   id: number
@@ -107,6 +114,23 @@ it('the other workers start once the first one is ready', async () => {
   expect(started).toEqual([0, 1, 2])
 })
 
+it('a starting worker reports its language download', async () => {
+  const pool = new OcrPool(async (report) => {
+    await later(1)
+    report({ status: 'loading language traineddata', progress: 0.5 })
+    return { terminate: async () => {} }
+  }, null)
+  const seen: [number, string][] = []
+  await pool.run({
+    count: 2,
+    size: 1,
+    task: async () => 1,
+    deliver() {},
+    onProgress: (index, p) => seen.push([index, p.status]),
+  })
+  expect(seen).toEqual([[0, 'loading language traineddata']])
+})
+
 it('a pool kept idle ends its workers after keepMs', async () => {
   vi.useFakeTimers()
   const { made, create } = fakes()
@@ -201,15 +225,20 @@ it('cancelling the pool ends every worker and rejects at once', async () => {
   expect(made.slice(3).every((w) => w.terminated)).toBe(true)
 })
 
-it('the pool size follows cores, memory and the cap', () => {
-  expect(ocrPoolSize(1, { cores: 20, memoryGb: 8 })).toBe(1)
-  expect(ocrPoolSize(12, { cores: 20, memoryGb: 8 })).toBe(OCR_MAX_WORKERS)
-  expect(ocrPoolSize(12, { cores: 3, memoryGb: 8 })).toBe(2)
-  expect(ocrPoolSize(12, { cores: 1, memoryGb: 8 })).toBe(1)
-  // a quarter of the memory, one worker's size each
-  expect(ocrPoolSize(12, { cores: 20, memoryGb: 1 })).toBe(
-    Math.max(1, Math.floor(256 / OCR_WORKER_MB)),
-  )
-  // unknown machine: two cores and 4 GB assumed
-  expect(ocrPoolSize(12, {})).toBe(1)
+it('the pool size follows cores, memory, page size and the cap', () => {
+  const a4 = 8.7
+  expect(ocrPoolSize(1, a4, { cores: 20, memoryGb: 8 })).toBe(1)
+  expect(ocrPoolSize(12, a4, { cores: 20, memoryGb: 8 })).toBe(OCR_MAX_WORKERS)
+  expect(ocrPoolSize(12, a4, { cores: 3, memoryGb: 8 })).toBe(2)
+  expect(ocrPoolSize(12, a4, { cores: 1, memoryGb: 8 })).toBe(1)
+  // a quarter of the memory, one worker's size each: about 166 MB for A4, 492 MB for 32 MP
+  expect(ocrWorkerMb(a4)).toBeCloseTo(166, 0)
+  expect(ocrPoolSize(12, a4, { cores: 20, memoryGb: 2 })).toBe(3)
+  expect(ocrPoolSize(12, 32, { cores: 20, memoryGb: 4 })).toBe(2)
+  expect(ocrPoolSize(12, 32, { cores: 20, memoryGb: 2 })).toBe(1)
+  // the browser does not say (Firefox, Safari): two workers at most
+  expect(ocrPoolSize(12, a4, { cores: 20 })).toBe(OCR_UNKNOWN_MEMORY_WORKERS)
+  expect(OCR_UNKNOWN_MEMORY_WORKERS).toBe(2)
+  // unknown cores: two assumed, so one worker
+  expect(ocrPoolSize(12, a4, {})).toBe(1)
 })

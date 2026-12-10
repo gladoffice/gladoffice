@@ -2,10 +2,18 @@
 // Pages recognised on several Tesseract workers at once (docs/spec/native-compute.md, Multi-core OCR).
 import type { OcrProgress } from './index'
 
-/** One worker reading a 300 dpi A4 page, measured (native-compute.md, Multi-core OCR). */
-export const OCR_WORKER_MB = 160
 /** More workers gain little: one PDFium worker draws every page. */
 export const OCR_MAX_WORKERS = 4
+/** Without `navigator.deviceMemory` (Firefox, Safari, iOS) nothing says four would fit. */
+export const OCR_UNKNOWN_MEMORY_WORKERS = 2
+
+/**
+ * One worker's memory reading a page of `megapixels`, measured (native-compute.md,
+ * Multi-core OCR): 44 MB with its language data, 160 MB after a 300 dpi A4 page (8.4 MP).
+ */
+export function ocrWorkerMb(megapixels: number): number {
+  return 44 + 14 * megapixels
+}
 
 export interface OcrMachine {
   cores?: number
@@ -19,9 +27,16 @@ function thisMachine(): OcrMachine {
   return { cores: nav?.hardwareConcurrency, memoryGb: nav?.deviceMemory }
 }
 
-export function ocrPoolSize(pages: number, machine: OcrMachine = thisMachine()): number {
+/** Workers for `pages` pages whose largest drawing has `megapixels` (default A4 at 300 dpi). */
+export function ocrPoolSize(
+  pages: number,
+  megapixels = 8.7,
+  machine: OcrMachine = thisMachine(),
+): number {
   const cores = Math.max(1, (machine.cores || 2) - 1)
-  const byMemory = Math.floor(((machine.memoryGb || 4) * 1024) / 4 / OCR_WORKER_MB)
+  const byMemory = machine.memoryGb
+    ? Math.floor((machine.memoryGb * 1024) / 4 / ocrWorkerMb(megapixels))
+    : OCR_UNKNOWN_MEMORY_WORKERS
   return Math.max(1, Math.min(pages, cores, OCR_MAX_WORKERS, byMemory))
 }
 
@@ -133,6 +148,8 @@ export class OcrPool<W extends PoolWorker> {
       while (!halted && taken < count) {
         let worker: W
         const slot = this.slot(n)
+        // a starting worker reports its language download as the page it is about to take
+        slot.report = (p) => job.onProgress?.(Math.min(taken, count - 1), p)
         try {
           job.signal?.throwIfAborted()
           job.beforeTask?.()

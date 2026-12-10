@@ -49,6 +49,9 @@ export async function createOcrWorker(
   const options: Record<string, unknown> = {
     gzip: true,
     langPath: assets.langPath,
+    // tesseract.js rethrows a failed job inside its worker's message handler unless given
+    // one; the job's own promise already rejects, so a failing page stays that page's error
+    errorHandler: () => {},
     logger: (msg: { status: string; progress: number }) =>
       onProgress?.({ status: msg.status, progress: msg.progress }),
   }

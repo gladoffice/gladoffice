@@ -425,6 +425,7 @@ export default {
   'dialogs.ocr.skip': 'Bỏ qua các trang đã có văn bản',
   'dialogs.ocr.submit': 'Nhận dạng',
   'dialogs.ocr.done': 'OCR hoàn tất: đã xử lý {pages} trang, bỏ qua {skipped}, {words} từ.',
+  'dialogs.ocr.unread': '{pages} page(s) could not be read and have no text.',
   'dialogs.extractText.title': 'Trích xuất văn bản',
   'dialogs.extractText.submit': 'Trích xuất',
   'dialogs.extractText.copy': 'Sao chép',

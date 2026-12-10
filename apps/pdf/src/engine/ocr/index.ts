@@ -15,6 +15,7 @@ import {
   type OcrWorker,
 } from '@gladoffice/ocr';
 import { addInvisibleText } from './textLayer';
+import { ocrScale } from './raster';
 
 export { type OcrAssets } from '@gladoffice/ocr';
 export { createOcrRenderer, workerOcrRenderer, type OcrRenderer } from './rasterClient';
@@ -96,15 +97,18 @@ export async function ocrPages(
   let renderer: OcrRenderer | undefined;
   // a cancelled or failed run draws nothing more ahead
   let running = true;
+  const stop = () => (running = false);
+  opts.signal?.addEventListener('abort', stop);
   try {
     renderer = opts.renderer ?? (await createOcrRenderer(doc));
     const render = renderer;
-    const size = opts.workers ?? ocrPoolSize(todo.length);
+    const size = opts.workers ?? ocrPoolSize(todo.length, largestDrawing(doc, todo, dpi));
     // upright drawings made ahead (native-compute.md, Multi-core OCR: Drawing ahead)
     const drawn = new Map<number, Promise<OcrRaster>>();
     const draw = (index: number) => {
       let raster = drawn.get(index);
       if (!raster) {
+        if (!running) throw new Error('OCR stopped');
         raster = render.render(todo[index]!, dpi, 0);
         raster.catch(() => {});
         drawn.set(index, raster);
@@ -142,6 +146,8 @@ export async function ocrPages(
               .map((w) => w.text)
               .join(' '),
           );
+          // cancelled while a font loaded: the working copy may be gone
+          if (!running) return;
           result.words += addInvisibleText(
             doc,
             page,
@@ -159,7 +165,8 @@ export async function ocrPages(
     if (kept?.pool === pool) kept = null;
     throw error;
   } finally {
-    running = false;
+    stop();
+    opts.signal?.removeEventListener('abort', stop);
     if (renderer !== opts.renderer) renderer?.dispose();
   }
   if (!result.pagesProcessed && result.pagesFailed) {
@@ -167,6 +174,17 @@ export async function ocrPages(
     throw firstError;
   }
   return result;
+}
+
+/** Megapixels of the largest page drawing, as `rasterizeForOcr` sizes it. */
+function largestDrawing(doc: PdfDocument, pages: number[], dpi: number): number {
+  let most = 0;
+  for (const page of pages) {
+    const { width, height } = doc.pageInfo(page);
+    const scale = ocrScale(width, height, dpi);
+    most = Math.max(most, width * height * scale * scale);
+  }
+  return most / 1e6;
 }
 
 /** How long kept Tesseract workers wait for the next run. */

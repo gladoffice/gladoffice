@@ -26,8 +26,11 @@ editor's Recognize text reads one picture with its own worker and is not part of
   detection needs are drawn when asked.
 - **How many workers:** min(pages, cores − 1, 4, memory budget). Cores are
   `navigator.hardwareConcurrency` (Node has it too); the memory budget is a quarter of
-  `navigator.deviceMemory` (4 GB when it is not given, as in Firefox, Safari and Node) divided by `OCR_WORKER_MB`, the measured size of one
-  worker reading a 300 dpi A4 page. Four is the cap: one thread draws every page (about
+  `navigator.deviceMemory` divided by one worker's measured size for the run's largest page
+  drawing (`ocrWorkerMb`: 44 MB plus 14 MB per megapixel, so about 166 MB for A4 at 300 dpi
+  and 492 MB at the 32-megapixel drawing cap). Where the browser does not give
+  `deviceMemory` (Firefox, Safari, iOS; Node) at most 2 workers run: nothing says more
+  would fit, and mobile Safari closes a tab near 1 GB. Four is the cap: one thread draws every page (about
   0.8 s each), which keeps up with four workers (about 1.1 s per page between them) but not
   with many more, and four workers already hold about 660 MB while reading (measurements
   below). A second PDFium worker for drawing is not used: it would cost a second copy of
@@ -38,10 +41,19 @@ editor's Recognize text reads one picture with its own worker and is not part of
 - **A failing page:** a page whose recognition or drawing throws is left without text, its
   worker is ended and replaced for the next page, and the run goes on; the run's result
   counts it in `pagesFailed`. When no page was read, the run throws the first page's error.
-  A worker that cannot start (language data missing) fails the whole run.
+  A worker that cannot start (language data missing) fails the whole run. Workers are made
+  with an `errorHandler`, because tesseract.js otherwise rethrows a failed job inside its
+  worker's message handler: in the Office conversion's worker that uncaught error ended the
+  whole conversion. The OCR dialog's closing message names the unread pages
+  (`dialogs.ocr.unread`); the AI op's reply does too.
+- **Progress while starting:** a worker loading its language data reports it as the page it
+  is about to read, so a first use in a large language shows the download.
 - **Cancel:** the run's `beforePage` throwing (the AI run's stop, a document that changed)
   or its `AbortSignal` (the busy overlay's Cancel) ends every worker of the pool at once,
-  mid-page, and the run rejects at once; tesseract.js has no other way to stop a page.
+  mid-page, and the run rejects at once; tesseract.js has no other way to stop a page. No
+  page is drawn ahead after it (the drawings already sent to the PDFium worker, at most one
+  per worker, still finish), and a page whose text was being added when it came is left
+  alone. The Office conversion's progress counts pages done, so it only moves forward.
 
 Measured 2026-12-10 on this machine (20 cores, Node 24, `ocrPages` as the Office conversion
 calls it: pages drawn at 300 dpi on the calling thread, recognised in `worker_threads`), a
@@ -61,8 +73,8 @@ one page, one worker against four): 46.7 → 19.9 s and 65.6 → 17.3 s at load 
 35 to 38 s either way. One page costs about 0.5 s to draw and 0.3 s to encode as PNG, both
 on the single drawing thread, against about 4.5 s of recognition. Memory: one worker holds
 44 MB after loading `fra` and about 160 MB after reading a 300 dpi page (WebAssembly memory
-does not shrink), four about 660 MB; hence `OCR_WORKER_MB = 160`, and the idle pool keeps
-only one.
+does not shrink), four about 660 MB; hence `ocrWorkerMb` (44 MB plus 14 MB per megapixel of the
+page's 8.4-megapixel drawing), and the idle pool keeps only one.
 
 Drawing ahead, four workers, the run before it (each worker drew its next page only after
 reading the last) against drawing ahead, interleaved, same setup:
@@ -81,7 +93,11 @@ Acceptance: `the pool delivers results in page order whatever order the pages fi
 `the pool uses at most its size and one worker for one page`, `the other workers start once
 the first one is ready`, `after a run the pool keeps one warm worker and ends the others`, `a failing page is reported
 and the others are kept`, `cancelling the pool ends every worker and rejects at once`,
-`the pool size follows cores, memory and the cap` (`packages/ocr/tests/pool.test.ts`);
+`the pool size follows cores, memory, page size and the cap`, `a starting worker reports its
+language download` (`packages/ocr/tests/pool.test.ts`), `a failed recognition never throws
+outside its own promise` (`packages/ocr/tests/worker-options.test.ts`);
 `OCR recognises pages on several workers and adds the text in page order`, `OCR keeps the
 other pages when one page fails`, `cancelling OCR ends every worker`, `OCR draws the next
-pages while the workers read, at most one per worker waiting` (`apps/pdf/tests/engine/ocr-warm.test.ts`).
+pages while the workers read, at most one per worker waiting`, `OCR without a memory figure
+reads on two workers and draws nothing after Cancel` (`apps/pdf/tests/engine/ocr-warm.test.ts`);
+`the OCR dialog names the pages that could not be read` (`apps/pdf/tests/app/pdf-agent-ocr.test.ts`).

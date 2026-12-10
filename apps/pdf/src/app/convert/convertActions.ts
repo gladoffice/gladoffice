@@ -96,6 +96,20 @@ async function withCancellableBusy<T>(
   });
 }
 
+/** The OCR dialog's closing toast: pages that could not be read are named, not hidden. */
+export function ocrDoneToast(result: OcrResult): { text: string; kind: 'success' | 'info' } {
+  const done = t('dialogs.ocr.done', {
+    pages: result.pagesProcessed,
+    skipped: result.pagesSkipped,
+    words: result.words,
+  });
+  if (!result.pagesFailed) return { text: done, kind: 'success' };
+  return {
+    text: `${done} ${t('dialogs.ocr.unread', { pages: result.pagesFailed })}`,
+    kind: 'info',
+  };
+}
+
 export const convertActions = {
   /** Rebuild the document as an editable Word, PowerPoint or Excel file, in the browser. */
   async toOffice(
