@@ -422,6 +422,7 @@ export default {
   'dialogs.ocr.skip': 'تخطي الصفحات التي تحتوي على نص بالفعل',
   'dialogs.ocr.submit': 'تعرّف',
   'dialogs.ocr.done': 'اكتمل OCR: تمت معالجة {pages} صفحة، وتخطي {skipped}، و{words} كلمة.',
+  'dialogs.ocr.unread': '{pages} page(s) could not be read and have no text.',
   'dialogs.extractText.title': 'استخراج النص',
   'dialogs.extractText.submit': 'استخراج',
   'dialogs.extractText.copy': 'نسخ',

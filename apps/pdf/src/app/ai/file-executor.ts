@@ -238,7 +238,7 @@ export const PDF_FILE_OPS: readonly PdfOpDefinition[] = [
       return edited(
         !!result,
         result
-          ? `Recognized ${result.words} words on ${result.pagesProcessed} page(s); skipped ${result.pagesSkipped} page(s) that already had text.`
+          ? `Recognized ${result.words} words on ${result.pagesProcessed} page(s); skipped ${result.pagesSkipped} page(s) that already had text.${result.pagesFailed ? ` ${result.pagesFailed} page(s) could not be read and have no text.` : ''}`
           : 'Text recognition did not finish.',
       );
     },

@@ -46,7 +46,7 @@ describe('OCR', () => {
   it('skips pages that already have text and handles rotated pages', async () => {
     const doc = await PdfDocument.open(await makeFixture('text'));
     const skipped = await ocrPages(doc, [0], { assets });
-    expect(skipped).toEqual({ pagesProcessed: 0, pagesSkipped: 1, words: 0 });
+    expect(skipped).toEqual({ pagesProcessed: 0, pagesSkipped: 1, pagesFailed: 0, words: 0 });
     rasterizePage(doc, 0, 200);
     rotatePages(doc, [0], 1);
     const result = await ocrPages(doc, [0], { assets, dpi: 200 });

@@ -4,7 +4,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import '../engine/helpers/pdfium';
 import { addDisplayedText } from '../engine/helpers/page-tools';
 import type { PdfAgentSurface } from '@/app/ai/agent-surface';
-import { convertActions } from '@/app/convert/convertActions';
+import { convertActions, ocrDoneToast } from '@/app/convert/convertActions';
 import { documentStore } from '@/app/stores/documentStore';
 import { historyStore } from '@/app/stores/historyStore';
 import { createBlankDocument } from '@/engine/pdfium/create';
@@ -21,7 +21,7 @@ vi.mock('@/engine/ocr', async (load) => {
   return {
     ...engine,
     async ocrPages(doc: PdfDocument, pages: number[], opts: OcrOptions = {}) {
-      const result = { pagesProcessed: 0, pagesSkipped: 0, words: 0 };
+      const result = { pagesProcessed: 0, pagesSkipped: 0, pagesFailed: 0, words: 0 };
       const todo = pages.filter((page) => {
         const skip = (opts.skipPagesWithText ?? true) && engine.pageHasText(doc, page);
         if (skip) result.pagesSkipped++;
@@ -135,4 +135,16 @@ it('PDF agent OCR stops between pages when the run is stopped', async () => {
   expect(reply).toMatchObject({ ok: false, code: 'stale' });
   expect(documentStore.getState().file!.bytes).toBe(before);
   expect(await saved((doc) => extractPageText(doc, 0).trim())).toBe('');
+});
+
+it('the OCR dialog names the pages that could not be read', () => {
+  const read = { pagesProcessed: 3, pagesSkipped: 1, pagesFailed: 0, words: 40 };
+  expect(ocrDoneToast(read)).toEqual({
+    text: 'OCR finished: 3 page(s) processed, 1 skipped, 40 words.',
+    kind: 'success',
+  });
+  expect(ocrDoneToast({ ...read, pagesFailed: 2 })).toEqual({
+    text: 'OCR finished: 3 page(s) processed, 1 skipped, 40 words. 2 page(s) could not be read and have no text.',
+    kind: 'info',
+  });
 });
