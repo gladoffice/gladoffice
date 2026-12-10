@@ -189,7 +189,9 @@ class LayerSession implements AdjustSession {
 function autoTarget(ctx: ToolContext, surface: CommandSurface) {
   const layer = surface.target()
   if (!layer || ctx.doc.lockedLayer(layer)) return
-  if (layer.kind || !layer.pixels.width) return void ctx.notice(ctx.t('noPixels'))
+  // a layer mask (not in the list) as the target is no picture to analyse
+  if (layer.kind || !layer.pixels.width || !ctx.doc.layers.includes(layer))
+    return void ctx.notice(ctx.t('noPixels'))
   return layer
 }
 

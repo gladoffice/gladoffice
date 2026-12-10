@@ -1929,7 +1929,9 @@ the user can fine-tune it in that adjustment's dialog.
   selection when there is one (the analysis reads the selected pixels), as one undo step named
   after them; their result is a Levels change. The three rows are disabled, with the tooltip
   "The active layer has no pixels." or "The layer is locked.", on a group, an adjustment, a
-  text or a shape layer and on a locked layer.
+  text or a shape layer, on a layer mask as the target and on a locked layer. The analysis
+  reads about one megapixel: every n-th opaque (and selected) pixel in reading order, so a
+  thin selection is read too.
 - **Auto Tone:** Levels on the RGB channel only (no colour shift): black and white input points
   at the 0.1 % and 99.9 % points of the three channels' joint histogram, and a gamma that moves
   the stretched mean luma towards mid grey, kept within 0.7–1.6. A flat picture (the two points
@@ -1944,19 +1946,20 @@ the user can fine-tune it in that adjustment's dialog.
   them; Preview follows), and three eyedroppers beside the Channel choice, **Set black point**,
   **Set gray point** and **Set white point** (`data-pe-auto`, `data-pe-pick="black|grey|white"`):
   pressed, the next click on the canvas samples that pixel of what the dialog reads (the layer,
-  or the visible picture under an adjustment layer: the histogram's source) and sets each
+  or for an adjustment layer the picture below it, without it and what lies over it) and sets each
   colour channel's levels so that the pixel becomes black (each channel's black input at the
   pixel's value), white (each channel's white input at it) or a neutral grey of its own luma
   (each channel's gamma). The canvas cursor is a crosshair while a pick is armed; pressing the
   button again disarms it, and closing the dialog drops it.
 - **Temperature/Tint dialog:** an **Auto** button (the cast estimated as for Auto Color, as
   Temperature and Tint) and one eyedropper **Pick a neutral color** (`data-pe-pick="neutral"`)
-  that sets Temperature and Tint so the clicked pixel turns neutral. Both are hooks of the
+  that sets Temperature and Tint so the clicked pixel turns neutral (black, which has no
+  colour, sets both to 0). Both are hooks of the
   adjustment's definition (`auto`, `picks`), which the shared slider dialog and Levels draw
   with one row (`AutoRow.svelte`), so adjustment layers of Levels and Temperature/Tint get them
   in the same dialog.
 - **Auto Enhance…** (dialog): the active layer is analysed (tone and colour on a copy of at most
-  about one megapixel, taken every n-th pixel; noise and softness on a full-resolution crop of
+  about one megapixel, as above; noise and softness on a full-resolution crop of
   at most 1024 × 1024 from its middle):
   - exposure: the joint histogram's 0.1 % and 99.9 % points and the mean luma ("Too dark" below
     a mean of 90, "Too bright" above 170, "Low contrast" when the points span less than 180
@@ -1984,14 +1987,19 @@ the user can fine-tune it in that adjustment's dialog.
 
 - **AI and command line** (One core, thin shells): `autoTone` and `autoColor` (adjust group;
   `layer`), and `autoEnhance` (adjust group; `analyse: true` returns the findings and the
-  planned values without changing anything; `steps` sets a step's strength 0–100, 0 leaves it
+  planned values without changing anything, the active layer included, and on the command line
+  without writing the file, as `pickColor`; `steps` sets a step's strength 0–100, 0 leaves it
   out, an omitted step keeps the suggestion: 100 when needed, else 0). They are `image_apply`
-  ops in the app, the CLI and MCP alike.
+  ops in the app, the CLI and MCP alike; like the other filter ops, the app's assistant runs
+  Auto Enhance on the page, not in the filter worker. Acceptance
+  (`packages/cli/tests/image.test.ts`): `image apply with only autoEnhance's analyse writes
+nothing back`.
 
 Acceptance (`packages/image-editor/tests/auto-adjust.test.ts`):
 
 - `auto tone stretches a dark low-contrast picture with the same points for every channel`
 - `auto tone leaves a flat picture as it is`
+- `auto tone reads a one-pixel-wide selection of a large picture`
 - `auto color neutralises a warm cast within two levels`
 - `the noise estimate finds noise on a noisy flat picture and none on a clean one`
 - `softness is found on a blurred picture and not on a sharp one`

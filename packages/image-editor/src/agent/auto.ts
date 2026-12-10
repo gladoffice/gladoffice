@@ -62,6 +62,8 @@ interface Helpers {
 }
 
 export function autoOp(doc: PictureDoc, def: OpDef, raw: Record<string, unknown>, h: Helpers) {
+  // analyse reads a layer without making it the active one (it changes nothing)
+  const was = { active: doc.active, target: doc.target }
   h.pick()
   const at = `#${doc.active}`
   if (def.op !== 'autoEnhance') {
@@ -73,6 +75,7 @@ export function autoOp(doc: PictureDoc, def: OpDef, raw: Record<string, unknown>
   }
   h.needPixels(!raw.analyse)
   const plan = analyse(doc.layer.pixels, doc.selection)
+  if (raw.analyse) Object.assign(doc, was)
   const strengths = { ...suggested(plan), ...(raw.steps as Partial<Record<StepId, number>>) }
   const values = enhanceValues(plan, strengths)
   const findings = plan.steps

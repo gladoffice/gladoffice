@@ -18,8 +18,19 @@
 
   let armed = $state<string | null>(null)
   const say = (key: LateKey) => lateText(ctx.lang ?? 'en', key)
-  // the layer, or the visible picture under an adjustment layer (as Levels' histogram)
-  const source = () => (ctx.doc.layer.pixels.width ? ctx.doc.layer.pixels : ctx.snapshot())
+  // the layer, or under an adjustment layer the picture below it: the layers from the
+  // adjustment up are hidden for the read, so neither its own preview nor what lies over it counts
+  function source() {
+    const { doc } = ctx
+    if (doc.layer.pixels.width) return doc.layer.pixels
+    const shown = doc.layers.slice(doc.active).filter((l) => l.visible)
+    for (const l of shown) l.visible = false
+    try {
+      return ctx.snapshot()
+    } finally {
+      for (const l of shown) l.visible = true
+    }
+  }
 
   function auto() {
     values = def.auto!($state.snapshot(values), source(), ctx.doc.selection)

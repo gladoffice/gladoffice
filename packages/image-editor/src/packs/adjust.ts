@@ -18,7 +18,16 @@ const runAdjustment =
  */
 function autoRefusal(doc: PictureDoc): 'noPixels' | 'layerLocked' | null {
   const layer = doc.layers[doc.active]
-  if (!layer || layer.kind || layer.shape || layer.text || !layer.pixels.width) return 'noPixels'
+  // a mask as the paint target is no picture to analyse
+  if (
+    !layer ||
+    layer.kind ||
+    layer.shape ||
+    layer.text ||
+    !layer.pixels.width ||
+    doc.target === 'mask'
+  )
+    return 'noPixels'
   return doc.isLocked(layer) ? 'layerLocked' : null
 }
 const autoOnly = {

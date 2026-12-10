@@ -91,6 +91,18 @@ describe('auto adjustments', () => {
     expect(autoTone(solid(8, 8, [120, 120, 120, 255]))[0]).toEqual(neutralLevel())
   })
 
+  it('auto tone reads a one-pixel-wide selection of a large picture', () => {
+    const p = picture(2048, 2048, (x, y) =>
+      x === 101 ? [20 + (y >> 5), 20 + (y >> 5), 20 + (y >> 5)] : [128, 128, 128],
+    )
+    const mask = new Uint8Array(2048 * 2048)
+    for (let y = 0; y < 2048; y++) mask[y * 2048 + 101] = 255
+    const tone = autoTone(p, mask)[0]!
+    expect(tone.black).toBeLessThanOrEqual(21)
+    expect(tone.white).toBeGreaterThanOrEqual(80)
+    expect(tone.white).toBeLessThan(90)
+  })
+
   it('auto color neutralises a warm cast within two levels', () => {
     const p = picture(160, 8, (x) => {
       const v = 40 + x
@@ -171,6 +183,8 @@ describe('auto adjustments', () => {
     const [r, g, b] = temperatureTintTables(temperature, tint)
     const out = [r[180]!, g[160]!, b[140]!]
     expect(Math.max(...out) - Math.min(...out)).toBeLessThanOrEqual(2)
+    // black holds no colour: nothing changes
+    expect(neutralTemperatureTint([0, 0, 0])).toEqual({ temperature: 0, tint: 0 })
   })
 
   it('auto tone and auto color are Image menu rows with their keys, one undo step each, disabled on a layer without pixels', async () => {
@@ -195,6 +209,17 @@ describe('auto adjustments', () => {
     const row = $('[data-pe-command-autoTone]')!
     expect(row.getAttribute('aria-disabled') ?? (row as HTMLButtonElement).disabled).toBeTruthy()
     expect(row.getAttribute('title')).toBe('The layer is locked.')
+    await press('Escape')
+    // a layer mask as the target: no picture to analyse
+    await edit(() => {
+      doc.layers[0]!.locked = false
+      doc.layers[0]!.mask = { visible: true, pixels: solid(40, 30, [255, 255, 255, 255]) } as never
+      doc.target = 'mask'
+    })
+    await clickMenu($, 'image')
+    expect($('[data-pe-command-autoTone]')!.getAttribute('title')).toBe(
+      'The active layer has no pixels.',
+    )
   })
 
   it("the Levels dialog's Auto fills the fields and its eyedroppers take a canvas pick", async () => {
@@ -351,5 +376,14 @@ describe('auto adjustments', () => {
     expect(enhanced).toMatchObject({ changed: true })
     const bad = await applyImageOps(doc, [{ op: 'autoEnhance', steps: { tone: 200 } }])
     expect(bad).toMatchObject({ failure: { error: expect.stringMatching(/tone/) } })
+    // analyse of another layer leaves the active layer as it was
+    doc.addLayer(dark, 'copy')
+    doc.active = 0
+    expect(
+      await applyImageOps(doc, [{ op: 'autoEnhance', analyse: true, layer: 1 }]),
+    ).toMatchObject({
+      changed: false,
+    })
+    expect(doc.active).toBe(0)
   })
 })

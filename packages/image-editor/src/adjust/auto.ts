@@ -21,16 +21,22 @@ const CLIP = 0.001
 const GAMMA = 2.2
 const LINEAR = Float64Array.from({ length: 256 }, (_, v) => (v / 255) ** GAMMA)
 
-/** the opaque (and selected) pixels, every n-th row and column: about SAMPLED of them, as r, g, b triples */
+/**
+ * the opaque (and selected) pixels, every n-th of them in reading order: about SAMPLED, as r,
+ * g, b triples. Counted among the eligible pixels, so a thin selection is never skipped.
+ */
 function samples(p: Pixels, mask?: Mask): Uint8Array {
-  const step = Math.max(1, Math.ceil(Math.sqrt((p.width * p.height) / SAMPLED)))
-  const out = new Uint8Array(Math.ceil(p.width / step) * Math.ceil(p.height / step) * 3)
   const d = p.data
+  const size = p.width * p.height
+  const takes = (i: number) => d[i * 4 + 3]! > 0 && (!mask || mask[i]! > 0)
+  let count = 0
+  for (let i = 0; i < size; i++) if (takes(i)) count++
+  const step = Math.max(1, Math.ceil(count / SAMPLED))
+  const out = new Uint8Array(Math.ceil(count / step) * 3)
   let n = 0
-  for (let y = 0; y < p.height; y += step)
-    for (let x = 0; x < p.width; x += step) {
-      const i = y * p.width + x
-      if (!d[i * 4 + 3] || (mask && !mask[i])) continue
+  let seen = 0
+  for (let i = 0; i < size; i++)
+    if (takes(i) && seen++ % step === 0) {
       out[n++] = d[i * 4]!
       out[n++] = d[i * 4 + 1]!
       out[n++] = d[i * 4 + 2]!
@@ -153,6 +159,8 @@ function castTemperatureTint(s: Uint8Array) {
 /** the Temperature/Tint dialog's eyedropper: the values that make this colour neutral */
 export function neutralTemperatureTint(rgb: Rgb) {
   const y = luma(...rgb)
+  // black (or nearly) holds no colour to neutralise: its gains would be 0 / 0
+  if (y < 1) return { temperature: 0, tint: 0 }
   return temperatureTintOf(rgb.map((v) => y / Math.max(1, v)) as unknown as Rgb)
 }
 
