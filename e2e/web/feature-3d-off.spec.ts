@@ -49,6 +49,7 @@ test('Design and Docs offer no 3D model to insert, Slides still does', async ({ 
   const slides = await editor(page, 'slides')
   await slides.getByRole('button', { name: 'Elements', exact: true }).first().click()
   await expect(slides.locator('[data-insert-model3d]')).toBeVisible()
+  await expect(slides.locator('[data-insert-model3d-library]')).toBeVisible()
 
   await page.getByRole('button', { name: 'GladOffice home' }).click()
   await page.locator('.create-card.design').click()
