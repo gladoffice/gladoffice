@@ -67,6 +67,7 @@ pub const COMMANDS: &[&str] = &[
     "native_onnx_run",
     "native_onnx_release",
     "native_sheets_call",
+    "native_libreoffice_convert",
 ];
 
 /// The content origin's pages (docs/spec/architecture.md, Outside content), built by the web

@@ -57,6 +57,7 @@ mod bridge_server;
 #[cfg_attr(not(target_os = "android"), allow(dead_code))]
 mod documents;
 mod fetch;
+mod native;
 // device font bytes (docs/spec/font-embedding.md, 8. Device font bytes)
 mod fonts;
 mod keychain;
@@ -682,7 +683,8 @@ pub fn run() {
             native::onnx::native_onnx_load,
             native::onnx::native_onnx_run,
             native::onnx::native_onnx_release,
-            native::sheets::native_sheets_call
+            native::sheets::native_sheets_call,
+            native::libreoffice::native_libreoffice_convert
         ])
         .setup(|app| {
             // the app's own settings (local agents, granted paths) are never a document

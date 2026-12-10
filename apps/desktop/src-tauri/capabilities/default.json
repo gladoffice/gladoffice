@@ -75,6 +75,7 @@
     "allow-native-onnx-load",
     "allow-native-onnx-run",
     "allow-native-onnx-release",
-    "allow-native-sheets-call"
+    "allow-native-sheets-call",
+    "allow-native-libreoffice-convert"
   ]
 }

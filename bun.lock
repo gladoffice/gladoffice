@@ -1112,6 +1112,9 @@
     "packages/office-convert": {
       "name": "@gladoffice/office-convert",
       "version": "0.1.0",
+      "dependencies": {
+        "@gladoffice/platform": "*",
+      },
       "devDependencies": {
         "typescript": "~6.0.3",
         "vitest": "^4.1.12",

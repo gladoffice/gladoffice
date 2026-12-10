@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-native-libreoffice-convert"
+description = "Enables the native_libreoffice_convert command without any pre-configured scope."
+commands.allow = ["native_libreoffice_convert"]
+
+[[permission]]
+identifier = "deny-native-libreoffice-convert"
+description = "Denies the native_libreoffice_convert command without any pre-configured scope."
+commands.deny = ["native_libreoffice_convert"]

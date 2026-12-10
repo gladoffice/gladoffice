@@ -4,6 +4,7 @@
 use serde_json::{json, Value};
 use tauri::ipc::{Request, Response};
 
+pub mod libreoffice;
 pub mod onnx;
 #[cfg(desktop)]
 pub mod sheets;
@@ -34,7 +35,7 @@ fn caps() -> Value {
         "version": CAPS_VERSION,
         "onnx": onnx::caps(),
         "sheets": sheets::caps(),
-        "libreoffice": Value::Null,
+        "libreoffice": libreoffice::caps(),
     })
 }
 
@@ -113,7 +114,7 @@ mod tests {
         // null without a runtime; with one (ORT_DYLIB_PATH), its providers
         assert!(caps["onnx"].is_null() || caps["onnx"]["providers"][0].is_string());
         assert_eq!(caps["sheets"], sheets::caps());
-        assert!(caps["libreoffice"].is_null());
+        assert_eq!(caps["libreoffice"], libreoffice::caps());
     }
 
     #[test]
