@@ -39,8 +39,7 @@ if (!aiFillShipped)
  * ships in Beta (owner decision, 2026-12-10): only a build with GLADOFFICE_COLORIZE=on uses the pack
  */
 const colorizeModel = resolve(repoRoot, 'packages/cutout/colorize', COLORIZE_MODEL_FILE)
-export const colorizeShipped =
-  process.env.GLADOFFICE_COLORIZE === 'on' && existsSync(colorizeModel)
+export const colorizeShipped = process.env.GLADOFFICE_COLORIZE === 'on' && existsSync(colorizeModel)
 if (process.env.GLADOFFICE_COLORIZE === 'on' && !colorizeShipped)
   console.warn(
     `${COLORIZE_MODEL_FILE} is missing (the colorize pack: bun run assets:fetch); building without the image editor's Colorize.`,

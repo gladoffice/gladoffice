@@ -1406,6 +1406,7 @@ A 5-minute stereo track at 44.1 kHz (two tones and noise, 106 MB of samples), 19
 Native is 2.7 times faster than JSC and 3.3 times faster than V8 (earlier the same day, at
 load 33: 7.7 s native against 20.4 s in V8), so MP3 runs natively. The samples' trip to the app costs
 one copy of 106 MB (about 70 ms, IPC throughput above), small beside the encode.
+
 ### Tiled models (Smart Upscale and Smart Denoise)
 
 The image editor's tiled models (docs/spec/image-editor.md, Smart Upscale & Enhance and Smart
