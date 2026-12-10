@@ -8,7 +8,11 @@
  */
 // coordinator, 2026-12-08 (260 → 264 KiB; measured 263.2 KiB on feat/parity-media): owner-mandated
 // AI parity and OCR for AI (2026-12-07); agent code loads only when the assistant is used
-export const IMAGE_EDITOR_BROTLI = 264 * 1024
+// coordinator, 2026-12-10 (264 → 272 KiB; measured 271.3 KiB on int/b38): the owner-mandated
+// Alpha Auto adjustments (owner, 2026-12-10). Their code already loads on use (AutoRow, AutoEnhance
+// and auto-enhance chunks, adjust/auto.ts in the registry chunk, agent/auto.ts in the assistant
+// surface), but this total counts lazy chunks too. The next image editor feature fits inside it.
+export const IMAGE_EDITOR_BROTLI = 272 * 1024
 /**
  * docs/spec/image-editor.md (Full image editor, Budgets): the image editor's first open
  * (`editor-preload.json` → `opening.image`), Brotli: its size at the end of the tools series
@@ -41,7 +45,10 @@ export const IMAGE_EDITOR_BROTLI = 264 * 1024
 // measured with one placeholder for every hash, which compresses better than real hashes; with
 // a stable random-looking stand-in per hash the same build 36 code measures 99,027 B, so the
 // cap is back at the earlier approved 99,300 B
-export const PICTURE_FIRST_OPEN_BROTLI = 99_300
+// coordinator, 2026-12-10 (99,300 → 100,000 B; measured 99,942 B): the Auto adjustments menu
+// rows, their disabled tooltip and the dialog eyedropper wiring, which the Image menu needs at
+// once; the adjustments themselves load on use
+export const PICTURE_FIRST_OPEN_BROTLI = 100_000
 const PICTURE_PATCH_BROTLI = 20 * 1024
 const pictureModule = /packages\/image-editor\/src\//
 const patchModule = /packages\/image-editor\/src\/patch(?:match|\.worker)\.ts/
