@@ -223,7 +223,8 @@ the set of codes that still part.
   `|#\:#/#|` and the like) answer #VALUE! natively. The test's list of parting codes only
   shrinks.
 - A number that is not finite (only a crafted file's `<v>NaN</v>` makes one) comes as `null`
-  natively, where the WASM build keeps `NaN`: JSON has no NaN, and both show an empty cell.
+  natively, where the WASM build keeps `NaN`: JSON has no NaN, and serde_json writes `null`
+  before any hook could mark it. Left so: a crafted file only needs to fail safely.
 - A sheet's `tables` come in hash-map order in the engine: fixed in WASM (no random hash
   seed there), random natively. The native command sorts them by name, so the order is
   stable; WASM's order is the hash order, so the two can still list the same tables in
