@@ -67,15 +67,19 @@ const download = async (url) => {
   return Buffer.from(await response.arrayBuffer())
 }
 
-/**
- * Fetches and checks the target's archive and stages into `folder` (replaced) the library,
- * the packaging's LICENSE and every licence of PDFium and the code built into it
- * (`licenses/`, as `LICENSE-<name>`); answers the staged names.
- */
+/** Fetches the target's archive, checks it against its pin and stages it into `folder`. */
 export async function stage(target, folder, fetchBytes = download) {
   const { url, sha256 } = plan(target)
   const bytes = await fetchBytes(url)
   checkHash(bytes, sha256, url.split('/').pop())
+  return stageArchive(target, bytes, folder)
+}
+
+/**
+ * Stages into `folder` (replaced) the library, the packaging's LICENSE and every licence of
+ * PDFium and the code built into it (`licenses/`, as `LICENSE-<name>`); answers the names.
+ */
+export function stageArchive(target, bytes, folder) {
   const work = mkdtempSync(join(tmpdir(), 'gladoffice-pdfium-'))
   try {
     writeFileSync(join(work, 'archive.tgz'), bytes)

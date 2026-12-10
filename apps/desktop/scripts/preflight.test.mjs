@@ -83,6 +83,8 @@ test('desktop preflight requires the custom MIME and existing license directory 
     '/usr/share/doc/gladoffice/native-licenses': './target/native-notices',
     // the apt repository's key, which the postinst installs (docs/spec/desktop.md, Apt repository)
     '/usr/share/gladoffice/gladoffice.gpg': '../apt/gladoffice.gpg',
+    // PDFium, staged by scripts/pdfium.mjs (docs/spec/native-compute.md, PDF rendering)
+    '/usr/lib/gladoffice/pdfium': './target/pdfium',
   })
   const config = structuredClone(sources.config)
   config.bundle.linux.deb.files = {}

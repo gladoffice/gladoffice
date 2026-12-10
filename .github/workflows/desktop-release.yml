@@ -108,6 +108,11 @@ jobs:
           set -euo pipefail
           node apps/desktop/scripts/appimage-gst.mjs stage /usr/lib/x86_64-linux-gnu/gstreamer-1.0 .cache/gst-plugins
           echo "GSTREAMER_PLUGINS_DIR=$PWD/.cache/gst-plugins" >> "$GITHUB_ENV"
+      # the PDFium library that draws PDF pages (docs/spec/native-compute.md, PDF rendering),
+      # which the bundle configs take from target/pdfium
+      - name: PDFium
+        shell: bash
+        run: node apps/desktop/scripts/pdfium.mjs stage "$(rustc -vV | sed -n 's/^host: //p')" apps/desktop/src-tauri/target/pdfium
       - name: Desktop bundle
         working-directory: apps/desktop
         shell: bash

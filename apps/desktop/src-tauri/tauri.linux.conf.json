@@ -7,12 +7,14 @@
     "linux": {
       "deb": {
         "files": {
-          "/usr/share/doc/gladoffice/native-licenses": "./target/native-notices"
+          "/usr/share/doc/gladoffice/native-licenses": "./target/native-notices",
+          "/usr/lib/gladoffice/pdfium": "./target/pdfium"
         }
       },
       "appimage": {
         "files": {
-          "/usr/share/doc/gladoffice/native-licenses": "./target/native-notices"
+          "/usr/share/doc/gladoffice/native-licenses": "./target/native-notices",
+          "/usr/lib/gladoffice/pdfium": "./target/pdfium"
         }
       }
     }

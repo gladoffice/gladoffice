@@ -733,7 +733,7 @@ jobs:
         with:
           packs: all
       - name: Desktop verification script tests
-        run: node --test apps/desktop/scripts/preflight.test.mjs apps/desktop/scripts/verify-deb.test.mjs apps/desktop/scripts/native-notices.test.mjs apps/desktop/scripts/ci.test.mjs apps/desktop/scripts/app-web.test.mjs apps/desktop/scripts/release-assets.test.mjs apps/desktop/scripts/msix.test.mjs apps/desktop/scripts/release-workflow.test.mjs apps/desktop/scripts/apt.test.mjs apps/desktop/scripts/window-frame.test.mjs apps/desktop/scripts/file-associations.test.mjs apps/desktop/scripts/appimage-gst.test.mjs
+        run: node --test apps/desktop/scripts/preflight.test.mjs apps/desktop/scripts/verify-deb.test.mjs apps/desktop/scripts/native-notices.test.mjs apps/desktop/scripts/ci.test.mjs apps/desktop/scripts/app-web.test.mjs apps/desktop/scripts/release-assets.test.mjs apps/desktop/scripts/msix.test.mjs apps/desktop/scripts/release-workflow.test.mjs apps/desktop/scripts/apt.test.mjs apps/desktop/scripts/window-frame.test.mjs apps/desktop/scripts/file-associations.test.mjs apps/desktop/scripts/appimage-gst.test.mjs apps/desktop/scripts/pdfium.test.mjs
       # Native prerequisite probes currently cover Linux only. macOS/Windows
       # readiness is established by their own Cargo tests and bundle build below.
       - name: Linux desktop preflight

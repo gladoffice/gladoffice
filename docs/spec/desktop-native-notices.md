@@ -63,5 +63,29 @@ Additional acceptance criteria:
 - `deb inspection rejects extra native notice payload`
 - `deb inspection rejects symlinked native notice payload`
 
+## PDFium and pdfium-render
+
+Native PDF page rendering ([native-compute.md](native-compute.md), PDF rendering; owner,
+2026-12-10) adds:
+
+- **pdfium-render 0.9.7** (MIT OR Apache-2.0, Alastair Carey) and the crates it brings
+  into the locked Linux graph (itertools, either, maybe-owned, utf16string, vecmath,
+  piston-float; console_log and console_error_panic_hook are WASM-only and not built for
+  the desktop): Cargo crates, listed by the generator above with their own licence files.
+- **PDFium chromium/8179**, the prebuilt shared library of bblanchon/pdfium-binaries: not a
+  crate, staged by `apps/desktop/scripts/pdfium.mjs` (pinned SHA-256) into
+  `/usr/lib/gladoffice/pdfium/` (macOS `Resources/pdfium`, Windows `pdfium\` beside the
+  executable) together with the archive's own `LICENSE` (the packaging, MIT) and each file of
+  its `licenses/` folder as `LICENSE-<name>` (PDFium itself, BSD-3-Clause and Apache-2.0, and
+  the code built into it), unchanged; those files are its notice in every package.
+
+Acceptance criteria (`apps/desktop/scripts/pdfium.test.mjs`):
+
+- `each desktop target stages a pinned PDFium build from pdfium-binaries`
+- `the staged library names are the ones the app opens, at the API pdfium-render binds`
+- `a download whose hash differs is refused`
+- `the library and every licence are staged from the release archive`
+- `the bundles ship the staged folder where the app looks for it`
+
 The standalone generation is not native compile, package, installation or GUI
 acceptance. Windows/macOS native attribution remains a separate platform gate.
