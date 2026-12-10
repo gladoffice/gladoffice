@@ -73,7 +73,7 @@ export async function createNewFrom({ kind }: Category, dropped: File[]): Promis
         lastModified: file.lastModified,
       })
     } catch (error) {
-      notify(() => t('readFailed', { name: file.name, error: messageForError(error) }), true)
+      notify(() => t('readFailed', { name: file.name, error: messageForError(error) }), error)
       return
     }
   }

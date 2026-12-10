@@ -404,7 +404,8 @@ changes nothing, the app creates no folder for this (no `GladOffice` folder in D
 and the folder picker (`pick_folder`) starts this way only when the page names a document:
 Version history › Keep history in a folder… passes the document's path (a file's, or a
 document folder's) as `currentPath`, so the dialog starts in the folder that holds the
-document ([git-folder.md](git-folder.md), Turning it on), else in the last folder,
+document ([git-folder.md](git-folder.md), Turning it on; the path counts when it, or the
+folder holding it, was granted: a document folder saved into a picked folder), else in the last folder,
 Documents or home, and a folder picked there does not become the last folder; without a path
 (a document folder's Save As) the start is left to the system as before (desktop trial
 build, 2026-12-09). The page's path is only a hint for

@@ -1846,9 +1846,10 @@ the message>`, at most 80 characters. Body (English Markdown, not a UI string): 
   (`newer-package`, `newer-file`) or of another kind (`other-kind`), and a folder picked for
   Keep history in a folder… that does not hold the document. `isInputError` in
   `@gladoffice/platform/error-report` decides it once, following an error's `cause`:
-  `canCopyEditorError(error)` is false for such an error (the editors' error toasts and the
-  Export dialog's failure line), the shell's `notify` given the caught error shows its error
-  notice without the button, and the shell's answer to an editor frame's export (`exported`)
+  `canCopyEditorError(error)` is false for such an error (the editors' error toasts, the
+  Export dialog's failure line, Code & Text's and Music's status errors), the shell's `notify`
+  given the caught error (its open, save and Keep history failures) shows its error notice
+  without the button, and the shell's answer to an editor frame's export (`exported`)
   carries `input: true`, so the frame's error is told apart too (desktop trial build,
   2026-12-09). Tests: `a refusal about the user's own input offers no report`
   (`packages/platform/tests/error-report.test.ts`), `an error notice about the user's own

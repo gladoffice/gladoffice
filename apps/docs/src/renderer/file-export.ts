@@ -225,11 +225,12 @@ export async function exportImages(
   if (!doc) return false
   const isCurrent = exportOwner(editor)
   ctx.setStatus(t('appExportingImages'))
-  const fail = (error: string) => {
+  // `thrown` decides the toast's Report on GitHub (none for a refused file name)
+  const fail = (error: string, thrown?: unknown) => {
     if (isCurrent()) {
       const message = t('appExportImagesFailed', { error })
       ctx.setStatus(message)
-      showToast(message, 'error')
+      showToast(message, 'error', thrown)
     }
     return false
   }
@@ -294,7 +295,7 @@ export async function exportImages(
       if (isCurrent()) ctx.setStatus(t('appExportImagesCanceled'))
       return false
     }
-    return fail(String(err))
+    return fail(String(err), err)
   }
 }
 

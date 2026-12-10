@@ -37,7 +37,7 @@ pub async fn pick_folder(
     // without a document the start stays the system's, as for a document folder's Save As
     if let Some(folder) = current_path
         .as_deref()
-        .and_then(|current| crate::start_folder::start_in(&app, &grants, Some(current), None))
+        .and_then(|current| crate::start_folder::start_beside(&app, &grants, current))
     {
         dialog = dialog.set_directory(folder);
     }
