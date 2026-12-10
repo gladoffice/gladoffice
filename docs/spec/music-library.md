@@ -160,6 +160,17 @@ plucks, pad, a round bass and a soft kit, Db major, 112 BPM, 55.7 s, with the ol
 moods, uses and tags. Its stored mix carries the gate's common gain (−0.67 dB), so it sits at
 the library level; its name and description come with the next translation batch.
 
+**Slide-deck underscore for serious topics (owner request, 2026-12-10).** One new piece by
+Fable 5.2 for research, teaching and reflective talks: `presentation-underscore-f4` "Open
+Question" (author "Claude Fable 5.2 medium", job `presentation-underscore-fable-four`), the
+style's slowest piece, without drums or a tune: between A minor and C major, 72 BPM, 24 bars
+(80 s), a soft low-brightness piano in sparse broken chords, a warm pad, a low cello drone
+and a rare celesta note; moods `calm`, `focused`, `reflective`; uses slides, background and
+study; tags `tutorial`, `documentary`. It loops: bar 1 starts in the texture and bar 24
+(Gsus4) turns back to the Am9 of bar 1, with no ending, ritardando or fade. The style is not
+in the generator's style files, so the job was added from a source folder whose `styles.json`
+holds the style's definition. Its name and description come with the next translation batch.
+
 **Video scores (owner decision, 2026-11-25).** A piece whose meta says `"collection":
 "video-score"` is a video score (Collections, Video scores): the soundtracks composed for the
 video templates, ids `video-score-001`, … . It still names an ordinary `style` (an existing
