@@ -178,6 +178,17 @@ ending, ritardando or fade. The style is not in the generator's style files, so 
 added from a source folder whose `styles.json` holds the style's definition. Its name and
 description come with the next translation batch.
 
+**Business-deck underscore (owner request, 2026-12-10).** One new piece by Fable 5.2 for
+business updates, product decks and pitches: `presentation-underscore-f3` "Next Quarter"
+(author "Claude Fable 5.2 medium", job `presentation-underscore-fable-three`): D major, 100 BPM,
+32 bars (76.8 s), a muted marimba ostinato over a pedal D, felt piano chords, finger bass,
+far-back strings and a soft shaker, with no kick or snare and no tune; moods `hopeful`,
+`steady`, `focused`; uses slides, background and video; tag `business`. It loops: bar 1 starts
+in the groove and bar 32 is the turnaround (A7sus4, the bass walking A, B, C# back to D), with
+no ending, ritardando or fade. The style is not in the generator's style files, so the job was
+added from a source folder whose `styles.json` holds the style's definition. Its name and
+description come with the next translation batch.
+
 **Video scores (owner decision, 2026-11-25).** A piece whose meta says `"collection":
 "video-score"` is a video score (Collections, Video scores): the soundtracks composed for the
 video templates, ids `video-score-001`, … . It still names an ordinary `style` (an existing
