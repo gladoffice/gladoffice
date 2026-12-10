@@ -738,8 +738,10 @@ The library (owner, 2026-12-10; Tesseract Apache-2.0, Leptonica BSD-2-Clause):
   as they ship ONNX Runtime's (`/usr/lib/gladoffice/tesseract`, `Resources/tesseract`,
   `tesseract\` beside the exe).
 - The app opens it at run time (`libloading`, Tesseract's C API). Without the bundled copy it
-  tries an installed Tesseract 5 (`libtesseract.so.5`; Homebrew's `libtesseract.5.dylib`;
-  `libtesseract-5.dll` on the DLL path), so an unpackaged build has the same code path.
+  tries an installed Tesseract 5 (`libtesseract.so.5`; Homebrew's `libtesseract.5.dylib`),
+  so an unpackaged build has the same code path. Windows has no such fallback: a bare DLL
+  name would be searched for on the current folder and `PATH`, which other programs control,
+  so there it is the bundled copy or tesseract.js.
   `GLADOFFICE_TESSERACT_LIB` names the file directly (tests, measurement).
 
 Language data: the same `tessdata_fast` files the web app serves
@@ -855,7 +857,11 @@ max, unknownMemory, jobs })` is the one rule every pool uses: the cores it may u
   `batchLimit` is `workerCount` with half the cores and 2 GB a file; OCR's `ocrPoolSize`
   (Multi-core OCR) is `workerCount` with a core kept, a quarter of the memory and
   its measured MB a worker (`map-limited.test.ts` pins both). Pools do not see each other:
-  OCR in one tab and a batch in another each size themselves.
+  OCR in one tab and a batch in another each size themselves. Nor do they count the
+  desktop's native memory: open ONNX sessions (up to 4, each holding its weights; ONNX
+  Runtime) and the sheets engine processes (Sheets) are outside every pool's budget. The
+  memory shares above (a quarter for OCR, half for a batch) leave the rest for them; a
+  shared count is not worth a cross-process ledger while the shares hold.
 - The build's compressed sizes (`apps/web/config/compressed-sizes.ts`) use the same
   `mapLimited`; the copy there is deleted.
 

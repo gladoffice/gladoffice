@@ -29,9 +29,9 @@ const SYSTEM: &[&str] = &[
     "/opt/homebrew/lib/libtesseract.5.dylib",
     "/usr/local/lib/libtesseract.5.dylib",
 ];
-#[cfg(windows)]
-const SYSTEM: &[&str] = &["libtesseract-5.dll", "tesseract55.dll", "tesseract54.dll"];
-#[cfg(not(any(target_os = "linux", target_os = "macos", windows)))]
+// none on Windows: a bare DLL name is looked up in the current folder and on PATH
+// (native-compute.md, OCR), so Windows uses the bundled copy or tesseract.js
+#[cfg(not(any(target_os = "linux", target_os = "macos")))]
 const SYSTEM: &[&str] = &[];
 
 const RIL_BLOCK: c_int = 0;
