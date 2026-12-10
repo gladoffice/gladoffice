@@ -294,9 +294,12 @@ times include more of the editor's own boot. On 2026-11-29 at load 12–15 (perf
 .pptx open took 3.49 / 2.90 s wall and 1.91 / 1.54 s on the main thread, the .glad open 1.86 /
 2.16 s wall, the .docx save 10.5 s wall. The longest task in these four operations is 252 ms.
 
-`tools/measure-main-thread-ops.mjs` (the page-versus-worker split) needs the development server
-and could not be run on this snapshot: its first `import()` of `glad-package.ts` gets a 504
-"Outdated Optimize Dep" for `fflate` on every attempt, also after a restart of the server.
+`tools/measure-main-thread-ops.mjs` (the page-versus-worker split) needs the development server.
+On the snapshot above its first `import()` of `glad-package.ts` got a 504 "Outdated Optimize Dep"
+for `fflate` on every attempt, also after a restart. On a fresh worktree and server (dependency
+cache removed, 2026-12-10, load 25–35) it ran through twice with no 504, so the failure was not
+reproduced and its cause is not known; each import attempt now has a browser context of its own
+and a failed attempt is printed with its module.
 
 ## Heading in the HTML (perf/lcp-static-heading, 2026-12-10)
 
