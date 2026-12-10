@@ -1075,10 +1075,16 @@ release`). Nor does a decorative part's failed load (the AI mark, ai.md): its lo
     build never reloads twice in a tab's session, so a chunk that is really missing
     never loops. Offline, nothing reloads (the editor shows its own error), and neither
     does it when the host cannot be reached although the browser says it is online: the
-    shell first asks the host for `sw.js?reachable=…` (past the worker, which leaves a
-    URL with a query to the network) and treats a failed request as a lost connection,
-    not a release (quality.md, Bad networks; `a failed chunk while the host cannot be
-reached neither reloads nor offers a reload`).
+    shell first asks the host for its app page, `./?release=…` (past the worker, which
+    leaves a URL with a query to the network), and treats a failed request as a lost
+    connection, not a release (quality.md, Bad networks; `a failed chunk while the host
+cannot be reached neither reloads nor offers a reload`). Only a page that no longer loads
+    this page's entry script is a new release: when the host still serves this build, the
+    failure is the editor's own (a chunk or worker that failed to load or run in this
+    browser, as a module worker did in Linux's webview, 2026-12-10), so nothing reloads and
+    no "new version" notice shows; the editor's failure panel is the only report (`a failed
+chunk of the build the host still serves is no new release`, `the host serves this build
+while its page loads this page's entry script`).
     (`apps/web/src/stale-build.ts`; `apps/web/tests/stale-build.test.ts`:
     `a failed chunk reloads once per build and session`, `unsaved work or a reload
 already used shows the notice instead`, `offline nothing reloads and nothing is
@@ -1104,7 +1110,8 @@ page in place of a missing chunk, and stores nothing`). The production preview
   - Acceptance (`e2e/web/stale-chunk.spec.ts`, a release simulated by a server in the
     test that renames a chunk): `a chunk gone after a release reloads the page once and
 Present then works`, `with unsaved changes a gone chunk shows the reload notice and
-does not reload`, `a chunk that stays missing reloads once, then shows the notice`.
+does not reload`, `a chunk missing from the build the host still serves neither reloads
+nor offers a reload`.
 - **Host limits** (Hosting, above): each static-assets Worker's folder (`dist`, `dist-styles`,
   `dist-help`, `dist-docs`) at most 99,000 files on its own (a Worker allows 100,000 a version);
   each template site, picture site, the font site and

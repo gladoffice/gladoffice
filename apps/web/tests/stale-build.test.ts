@@ -7,6 +7,7 @@ import {
   claimReload,
   isStaleChunkError,
   isStalePreload,
+  servesBuild,
   staleChunkHandler,
   watchFailedChunks,
 } from '../src/stale-build'
@@ -25,7 +26,7 @@ function setup(
     dirty?: boolean
     online?: boolean
     storage?: Storage | null
-    reachable?: () => Promise<boolean>
+    release?: () => Promise<boolean | undefined>
   } = {},
 ) {
   const reload = vi.fn()
@@ -37,7 +38,7 @@ function setup(
       storage: storage ?? undefined,
       dirty: () => options.dirty ?? false,
       online: () => options.online ?? true,
-      ...(options.reachable ? { reachable: options.reachable } : {}),
+      ...(options.release ? { release: options.release } : {}),
       reload,
       offer,
     })
@@ -48,16 +49,53 @@ describe('stale chunks', () => {
   it('a failed chunk while the host cannot be reached neither reloads nor offers a reload', async () => {
     // the browser says online, but the connection is down: not a new release
     let up = false
-    const { reload, offer, storage, page } = setup({ reachable: async () => up })
+    const { reload, offer, storage, page } = setup({
+      release: async () => (up ? true : undefined),
+    })
     const handle = page('build')
     await handle()
     expect(reload).not.toHaveBeenCalled()
     expect(offer).not.toHaveBeenCalled()
     expect(storage!.getItem('gladoffice-stale-build-reload')).toBeNull()
-    // once the host answers, a chunk that still fails is a release
+    // once the host answers with another build, a chunk that still fails is a release
     up = true
     await handle()
     expect(reload).toHaveBeenCalledOnce()
+  })
+
+  it('a failed chunk of the build the host still serves is no new release', async () => {
+    // a chunk or worker of this very build that fails to load or run in this browser: a
+    // reload brings back the same failure, so neither a reload nor the notice
+    let newer = false
+    const { reload, offer, storage, page } = setup({ release: async () => newer })
+    const handle = page('build')
+    await handle()
+    await handle()
+    expect(reload).not.toHaveBeenCalled()
+    expect(offer).not.toHaveBeenCalled()
+    expect(storage!.getItem('gladoffice-stale-build-reload')).toBeNull()
+    // a release later in the same page is still found
+    newer = true
+    await handle()
+    expect(reload).toHaveBeenCalledOnce()
+  })
+
+  it("the host serves this build while its page loads this page's entry script", () => {
+    const page = '<script type="module" crossorigin src="./assets/home-D8JmQE93.js"></script>'
+    expect(servesBuild(page, 'https://gladoffice.com/assets/home-D8JmQE93.js')).toBe(true)
+    expect(servesBuild(page, 'tauri://localhost/assets/home-D8JmQE93.js')).toBe(true)
+    expect(servesBuild(page, 'https://gladoffice.com/assets/home-Xa1b2c3d.js')).toBe(false)
+    // the host's not-found page or a captive portal's is no page of this build
+    expect(
+      servesBuild('<h1>Not found</h1>', 'https://gladoffice.com/assets/home-D8JmQE93.js'),
+    ).toBe(false)
+    // the dev server's page loads the source
+    expect(
+      servesBuild(
+        '<script type="module" src="/src/main.ts"></script>',
+        'http://localhost:4173/src/main.ts',
+      ),
+    ).toBe(true)
   })
 
   it('a failed chunk reloads once per build and session', () => {
