@@ -297,9 +297,10 @@ code; only the runtime they open changes. `@gladoffice/heavy-files/ort` has a th
   `withFallback` (the cut-out and the upscaler) try `native` first when the page offers it,
   through `nativeFirst`, which is `withNativeFallback(…, 'ONNX Runtime')`: a native load that
   fails runs the model's previous path (WebGPU on a real adapter, else WebAssembly; speech
-  WebAssembly only). A native run that fails moves the model to WebAssembly as a failed GPU
-  run does (the cut-out and the upscaler), or runs that fill on the previous path (the AI
-  fill); speech reports it.
+  WebAssembly only). A native run that fails moves the cut-out and the upscaler to the
+  previous path (WebGPU on a real adapter, else WebAssembly); only WebGPU's own failure turns
+  WebGPU off for the worker. The AI fill runs that fill on the previous path; speech
+  reports it and its next request opens the model again on WebAssembly.
 - **Workers reach the app through the page.** The models run in Web Workers, where Tauri's
   IPC is not available (it is the main frame's). Each page module that starts a model worker
   calls `serveNativeOnnx(worker)` (`@gladoffice/heavy-files/native-page`, one line), which
@@ -331,7 +332,7 @@ a browser`, `in the desktop app with only the CPU, says there is none`, `in the 
 hands the worker a port to the ONNX commands only`; (`packages/platform/tests/native-compute.test.ts`)
 `invokeNative reads an ArrayBuffer from another realm (an editor frame asks the top window)`;
 (`packages/cutout/tests/upscale-tiles.test.ts`) `the native runtime goes first and moves to
-WebAssembly when it cannot open or run`. E2E in the desktop app (at the first desktop build
+the web path when it cannot open or run`. E2E in the desktop app (at the first desktop build
 on a test machine; no window here): Remove Background, Smart Upscale, the AI fill and Read
 aloud each give their result with `onnx` in the probe, and again with
 `gladoffice.native.off` set to `"1"`.

@@ -87,12 +87,10 @@ async function open(
 ) {
   const [sizes, runtime] = await Promise.all([readList(folder), readOrt(ort)])
   return withFallback(
-    (backend) => {
-      if (backend === 'wasm') gpu = Promise.resolve(false)
-      return openWith(backend, folder, sizes, runtime, model, progress)
-    },
+    (backend) => openWith(backend, folder, sizes, runtime, model, progress),
     await (gpu ??= hasGpu()),
     await hasNative(),
+    () => (gpu = Promise.resolve(false)),
   )
 }
 

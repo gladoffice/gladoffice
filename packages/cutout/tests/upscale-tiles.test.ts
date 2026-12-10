@@ -251,9 +251,10 @@ describe('Smart Upscale & Enhance tiles', () => {
     expect((await withFallback(failing, true)).backend).toBe('wasm')
   })
 
-  it('the native runtime goes first and moves to WebAssembly when it cannot open or run', async () => {
+  it('the native runtime goes first and moves to the web path when it cannot open or run', async () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {})
     const released: string[] = []
+    const gpuFailed = vi.fn()
     const open = vi.fn(async (backend: Backend) => ({
       backend,
       async run() {
@@ -262,11 +263,27 @@ describe('Smart Upscale & Enhance tiles', () => {
       },
       release: async () => void released.push(backend),
     }))
-    const runtime = await withFallback(open, true, true)
+    const runtime = await withFallback(open, true, true, gpuFailed)
     expect(runtime.backend).toBe('native')
     expect(await runtime.run(new Float32Array(3), 1, 1)).toEqual([3])
-    expect(runtime.backend).toBe('wasm')
+    // a native failure goes to WebGPU and leaves it on
+    expect(runtime.backend).toBe('webgpu')
     expect(released).toEqual(['native'])
+    expect(gpuFailed).not.toHaveBeenCalled()
+    // then a WebGPU failure goes to WebAssembly and turns WebGPU off
+    const gpuToo = vi.fn(async (backend: Backend) => ({
+      backend,
+      async run() {
+        if (backend !== 'wasm') throw new Error(`${backend} run failed`)
+        return [5]
+      },
+      release: async () => {},
+    }))
+    const both = await withFallback(gpuToo, true, true, gpuFailed)
+    expect(await both.run(new Float32Array(3), 1, 1)).toEqual([5])
+    expect(both.backend).toBe('wasm')
+    expect(gpuFailed).toHaveBeenCalledOnce()
+    expect(gpuToo.mock.calls.map(([backend]) => backend)).toEqual(['native', 'webgpu', 'wasm'])
     const failing = vi.fn(async (backend: Backend) => {
       if (backend === 'native') throw new Error('no native runtime')
       return { backend, run: async () => [4], release: async () => {} }
