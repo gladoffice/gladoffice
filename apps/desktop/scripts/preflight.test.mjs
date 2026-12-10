@@ -46,6 +46,27 @@ test('desktop preflight reports missing native dependencies without running a bu
   assert.ok(calls.every(([, args]) => !args.some((arg) => /^(build|install|dev|ci)$/.test(arg))))
 })
 
+// rav1e's x86-64 assembly (docs/spec/native-compute.md, Image encoding)
+test('desktop preflight requires NASM on Linux', () => {
+  const calls = []
+  const checks = probeEnvironment({
+    root,
+    platform: 'linux',
+    nodeVersion: '22.12.0',
+    minimumRust: '1.88',
+    probe: (command, args) => {
+      calls.push([command, args])
+      if (command === 'nasm') return { ok: false, detail: 'not found' }
+      return { ok: true, detail: command === 'rustc' ? 'rustc 1.88.0' : '1.4.2' }
+    },
+  })
+  assert.ok(checks.some((check) => !check.ok && check.id === 'nasm'))
+  assert.deepEqual(
+    calls.find(([command]) => command === 'nasm'),
+    ['nasm', ['-v']],
+  )
+})
+
 test('desktop preflight detects unsupported Node and Rust versions', () => {
   const checks = probeEnvironment({
     root,
