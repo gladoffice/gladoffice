@@ -72,6 +72,8 @@ export const en = {
   upscaleAsNewLayer:
     'The layer changed, was locked or was deleted while Smart Upscale & Enhance ran, so the result is a new layer.',
   upscaling: 'Upscaling…',
+  // Filter › Smart: the Colorize row and its undo step (a model on the device, no AI provider)
+  colorize: 'Colorize',
   pixelArtOn: 'Pixel art mode on',
   pixelGrid: 'Pixel grid',
   pixelEraser: 'Pixel',

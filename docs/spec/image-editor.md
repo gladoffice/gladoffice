@@ -2092,8 +2092,8 @@ colour, black and white to colour, old photo, and the Chinese words for "add col
   `needs: 'model'`): the same model, merge and selection, applied in the batch at once; one
   undo step. A layer that already has colour is not refused (an agent may tint a toned print);
   the result says how much colour it added. The file CLI and MCP refuse it with where it runs
-  (live tab; headless-parity allowlist: "Beta: needs the colorize model (130 MB), whose pack is
-  not in the CLI (IM1)", as `upscale`).
+  (live tab; a gap in `packages/cli/tests/headless-parity.json` with the owner's decision, D7:
+  "needs the colorize model (130 MB), which runs in the GladOffice app", as `upscale`).
 
 Acceptance:
 

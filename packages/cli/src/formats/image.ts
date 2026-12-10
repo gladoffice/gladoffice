@@ -24,7 +24,7 @@ const cached = new Map<boolean, OpCatalog>()
 const SUBJECT_OPS = new Set(['selectSubject', 'removeBackground'])
 
 const PICTURE_GUIDE =
-  '`removeBackground` runs the cut-out model here, on this machine. `recognizeText` (OCR) and `upscale` run in the app: with the picture open in a GladOffice Image tab, connect with `live_connect` and use `live_tab_execute` with `image_apply`.'
+  '`removeBackground` runs the cut-out model here, on this machine. `recognizeText` (OCR), `upscale` and `colorize` run in the app: with the picture open in a GladOffice Image tab, connect with `live_connect` and use `live_tab_execute` with `image_apply`.'
 
 /** why the frames ops do not run here (`gladoffice image apply` refuses them with it) */
 const FRAMES_REFUSED =
@@ -47,7 +47,7 @@ function catalogFor(pictures: boolean): OpCatalog {
     const needs = new Map(imageOps().flatMap((d) => (d.needs ? [[d.op, d.needs] as const] : [])))
     const cutout = cutoutModelDir() !== null
     // the frames ops and the ops that need the app are the app's: the command line opens and
-    // saves no animation and runs no upscale model, text drawing or text recognition; the
+    // saves no animation and runs no upscale or colorize model, text drawing or text recognition; the
     // cut-out model runs here too
     const body = {
       ...all,

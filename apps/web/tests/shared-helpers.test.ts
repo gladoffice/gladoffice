@@ -417,6 +417,8 @@ describe('Smart Upscale & Enhance', () => {
       'cutout/src/upscale-dialog.ts',
       'cutout/src/upscale-client.ts',
       'cutout/src/upscale-tiles.ts',
+      'cutout/src/colorize.ts',
+      'cutout/src/colorize-client.ts',
       'cutout/src/UpscaleDialog.svelte',
       'cutout/src/UpscaleDialog.svelte?svelte&type=style&lang.css',
     ])

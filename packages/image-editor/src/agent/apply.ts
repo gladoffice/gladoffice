@@ -70,6 +70,7 @@ import {
 import { validateOp } from './validate-op'
 import { retouchOp } from './retouch'
 import { AUTO_OP_NAMES, autoOp } from './auto'
+import { meanChroma } from '../adjust/auto'
 import { STROKE_OP_NAMES, strokeOp } from './strokes'
 import { pixelOp } from './pixel'
 import { LAYER_EXTRA_OP_NAMES, layerExtraOp, shapeLabel } from './layer-extras'
@@ -96,6 +97,8 @@ export interface ApplyEnv {
   subject?(picture: Pixels): Promise<Uint8Array>
   /** the upscale model: `picture` at `scale` times its size (1: enhanced at the same size), alpha 255 */
   upscale?(picture: Pixels, scale: UpscaleScale): Promise<Pixels>
+  /** the colorize model: `picture` coloured at `strength` (0–1.5), its lightness and alpha kept */
+  colorize?(picture: Pixels, strength: number): Promise<Pixels>
   /** draws a text into a new layer named after it (one step) */
   text?(doc: PictureDoc, spec: TextSpec): Promise<void>
   /** the text recognizer (recognizeText) */
@@ -137,7 +140,12 @@ const fail = (
 
 function hasNeed(env: ApplyEnv, def: OpDef): boolean {
   const need = def.needs!
-  if (need === 'model') return def.op === 'upscale' ? !!env.upscale : !!env.subject
+  if (need === 'model')
+    return def.op === 'upscale'
+      ? !!env.upscale
+      : def.op === 'colorize'
+        ? !!env.colorize
+        : !!env.subject
   if (need === 'vision') return !!env.readsPictures && !!env.subject
   if (need === 'ocr') return !!env.ocr
   return !!env.text
@@ -165,8 +173,8 @@ function labelOf(def: OpDef, raw: Raw, env: ApplyEnv): Key {
     return raw.direction === 'vertical' ? 'flipV' : 'flipH'
   if (def.op === 'shapeLayer') return shapeLabel(raw)
   if (def.op === 'rotate') return rotateLabel(raw, env)
-  if (def.op === 'upscale') {
-    const key = raw.scale === 1 ? 'enhance' : 'upscale'
+  if (def.op === 'upscale' || def.op === 'colorize') {
+    const key = def.op === 'colorize' ? 'colorize' : raw.scale === 1 ? 'enhance' : 'upscale'
     return (env.late?.(key) ?? late[key]) as Key
   }
   if (def.op === 'editMask' && raw.fill === undefined && !raw.invert && raw.enabled !== undefined)
@@ -867,6 +875,23 @@ async function other(
       return scale === 1
         ? `#${doc.active} enhanced`
         : `upscaled ${scale}×: now ${doc.width} × ${doc.height}`
+    }
+    case 'colorize': {
+      pick(doc, def, raw)
+      needPixels(doc, def)
+      // the stack's layer, never its mask when the mask is the paint target
+      const layer = doc.layers[doc.active]!
+      const src = layer.pixels
+      const mask = doc.selection ?? undefined
+      const before = meanChroma(src, mask)
+      const dst = await env.colorize!(src, ((raw.strength as number | undefined) ?? 100) / 100)
+      if (doc.selection) masked(src, dst, doc.selection)
+      const box = doc.selection
+        ? bounds(doc.selection, doc.width, doc.height)
+        : [0, 0, doc.width, doc.height]
+      if (!box) throw fail('the selection is empty: nothing changed', def)
+      doc.edit(labelOf(def, raw, env), (p) => p.data.set(dst.data), layer, [...box])
+      return `#${doc.active} colorized: mean chroma ${before} → ${meanChroma(dst, mask)}`
     }
     case 'insertPicture': {
       // an attached picture that cannot be used says why (its reader's message)

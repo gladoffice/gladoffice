@@ -292,7 +292,7 @@ describe('picture agent ops', () => {
     expect(readImage(doc, 'selection')).toMatch(/box \[0, 0, 10, 10\]/)
     // the other model ops are rejected where no model runs (the command line)
     expect(await applyImageOps(doc, [{ op: 'selectSubject' }])).toMatchObject({
-      failure: { error: /needs its model \(the cut-out or the upscale model\)/ },
+      failure: { error: /needs its model \(the cut-out, upscale or colorize model\)/ },
     })
   })
 

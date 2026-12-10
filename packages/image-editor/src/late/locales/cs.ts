@@ -63,6 +63,7 @@ export default {
   upscaleAsNewLayer:
     'Během chytrého zvětšení a vylepšení byla vrstva změněna, zamčena nebo odstraněna. Výsledek je proto v nové vrstvě.',
   upscaling: 'Zvětšování…',
+  colorize: 'Colorize',
   pixelArtOn: 'Režim pixelové grafiky zapnut',
   pixelGrid: 'Mřížka pixelů',
   pixelEraser: 'Pixel',

@@ -63,6 +63,7 @@ export default {
   upscaleAsNewLayer:
     'Während der Ausführung von „Intelligent vergrößern und verbessern“ wurde die Ebene geändert, gesperrt oder gelöscht. Das Ergebnis liegt daher auf einer neuen Ebene.',
   upscaling: 'Wird vergrößert…',
+  colorize: 'Colorize',
   pixelArtOn: 'Pixelgrafikmodus aktiviert',
   pixelGrid: 'Pixelraster',
   pixelEraser: 'Pixel',

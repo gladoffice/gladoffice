@@ -62,6 +62,7 @@ export default {
   upscaleAsNewLayer:
     'スマート拡大・補正の実行中にレイヤーが変更、ロック、または削除されたため、結果を新しいレイヤーに配置しました。',
   upscaling: '拡大中…',
+  colorize: 'Colorize',
   pixelArtOn: 'ドット絵モードがオン',
   pixelGrid: 'ピクセルグリッド',
   pixelEraser: 'ピクセル',

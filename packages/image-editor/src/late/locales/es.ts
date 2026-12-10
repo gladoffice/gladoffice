@@ -63,6 +63,7 @@ export default {
   upscaleAsNewLayer:
     'La capa se modificó, se bloqueó o se eliminó durante la operación «Ampliación y mejora inteligentes». El resultado se ha colocado en una capa nueva.',
   upscaling: 'Ampliando…',
+  colorize: 'Colorize',
   pixelArtOn: 'Modo de arte de píxeles activado',
   pixelGrid: 'Cuadrícula de píxeles',
   pixelEraser: 'Píxel',

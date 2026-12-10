@@ -62,6 +62,7 @@ export default {
   upscaleAsNewLayer:
     'Lapisan diubah, dikunci, atau dihapus saat Perbesar dan sempurnakan secara cerdas berjalan. Hasilnya ditempatkan pada lapisan baru.',
   upscaling: 'Memperbesar…',
+  colorize: 'Colorize',
   pixelArtOn: 'Mode seni piksel aktif',
   pixelGrid: 'Kisi piksel',
   pixelEraser: 'Piksel',

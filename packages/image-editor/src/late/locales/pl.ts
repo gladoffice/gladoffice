@@ -62,6 +62,7 @@ export default {
   upscaleAsNewLayer:
     'Podczas inteligentnego powiększania i ulepszania warstwę zmieniono, zablokowano lub usunięto. Wynik umieszczono na nowej warstwie.',
   upscaling: 'Powiększanie…',
+  colorize: 'Colorize',
   pixelArtOn: 'Tryb pixel art włączony',
   pixelGrid: 'Siatka pikseli',
   pixelEraser: 'Piksel',

@@ -62,6 +62,7 @@ export default {
   upscaleAsNewLayer:
     'De laag is tijdens het slim vergroten en verbeteren gewijzigd, vergrendeld of verwijderd. Het resultaat staat daarom op een nieuwe laag.',
   upscaling: 'Vergroten…',
+  colorize: 'Colorize',
   pixelArtOn: 'Pixelartmodus ingeschakeld',
   pixelGrid: 'Pixelraster',
   pixelEraser: 'Pixel',

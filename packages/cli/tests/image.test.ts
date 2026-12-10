@@ -724,7 +724,9 @@ describe('mcp image tools', () => {
       ops: [{ op: 'upscale', scale: 2 }, { op: 'invertColors' }],
     })
     expect(rejected.isError).toBe(true)
-    expect(rejected.text).toMatch(/upscale: needs its model \(the cut-out or the upscale model\)/)
+    expect(rejected.text).toMatch(
+      /upscale: needs its model \(the cut-out, upscale or colorize model\)/,
+    )
     expect(rejected.text).toContain('live_connect')
     expect(readFileSync(path).equals(before)).toBe(true)
     // an op that runs here is applied
