@@ -9,13 +9,14 @@
  * request (src/channel.ts). The page cancels an upscale it no longer wants (`cancel`): the
  * tiles stop, and a request queued behind it runs at once.
  */
+import { COLORIZE_SIZE, colorizeInput } from './colorize'
 import type { Pixels } from './colour'
-import { MODEL_FILE, UPSCALE_MODEL_FILE } from './folder'
+import { COLORIZE_MODEL_FILE, MODEL_FILE, UPSCALE_MODEL_FILE } from './folder'
 import { MODEL_SIZE, modelInput, subjectMask } from './mask'
 import { tilePlan, upscaleTiles, type Scale } from './upscale-tiles'
 
 /** the models, in the versioned folder (docs/spec/architecture.md, Heavy files on use) */
-export { INPAINT_MODEL_FILE, MODEL_FILE, UPSCALE_MODEL_FILE } from './folder'
+export { COLORIZE_MODEL_FILE, INPAINT_MODEL_FILE, MODEL_FILE, UPSCALE_MODEL_FILE } from './folder'
 
 export interface CutRequest {
   type: 'cut'
@@ -35,13 +36,18 @@ export interface UpscaleRequest extends Omit<CutRequest, 'type'> {
   scale: Scale
 }
 
+/** Colorize: the same picture fields; one pass of the model answers the picture's a*b* */
+export interface ColorizeRequest extends Omit<CutRequest, 'type'> {
+  type: 'colorize'
+}
+
 /** the page no longer wants request `id` */
 export interface CancelRequest {
   type: 'cancel'
   id: number
 }
 
-export type WorkerRequest = CutRequest | UpscaleRequest
+export type WorkerRequest = CutRequest | UpscaleRequest | ColorizeRequest
 
 /** every reply of the worker */
 export type CutReply =
@@ -56,6 +62,14 @@ export type CutReply =
       data: Uint8ClampedArray
       backend: string
       /** the time the model ran, for the estimate of a larger job */
+      ms: number
+    }
+  | {
+      type: 'colorized'
+      id: number
+      /** 2 × 512 × 512: a* then b* (src/colorize.ts) */
+      ab: Float32Array
+      backend: string
       ms: number
     }
   | { type: 'error'; id: number; message: string }
@@ -147,7 +161,12 @@ export function cutoutHandler(
 
   async function handle(request: WorkerRequest, between: () => Promise<void>) {
     const { id, width, height, data } = request
-    const file = request.type === 'upscale' ? UPSCALE_MODEL_FILE : MODEL_FILE
+    const file =
+      request.type === 'upscale'
+        ? UPSCALE_MODEL_FILE
+        : request.type === 'colorize'
+          ? COLORIZE_MODEL_FILE
+          : MODEL_FILE
     try {
       if (cancelled.has(id)) throw new DOMException('cancelled', 'AbortError')
       let runtime = models.get(file)
@@ -177,6 +196,15 @@ export function cutoutHandler(
         post({ type: 'upscaled', id, ...result, backend: model.backend }, [result.data.buffer])
         return
       }
+      if (request.type === 'colorize') {
+        const start = performance.now()
+        const output = await model.run(colorizeInput(pixels), COLORIZE_SIZE, COLORIZE_SIZE)
+        warm.add(model)
+        const ab = Float32Array.from(output)
+        const ms = performance.now() - start
+        post({ type: 'colorized', id, ab, backend: model.backend, ms }, [ab.buffer])
+        return
+      }
       const output = await model.run(modelInput(pixels), MODEL_SIZE, MODEL_SIZE)
       warm.add(model)
       const mask = subjectMask(output, width, height)
@@ -196,7 +224,9 @@ export function cutoutHandler(
       return Promise.resolve()
     }
     const request = message
-    const isShort = request.type === 'cut' || tilePlan(request.width, request.height).length === 1
+    // a colorize is one pass, which cannot yield anyway, and its dialog waits for it
+    const isShort =
+      request.type !== 'upscale' || tilePlan(request.width, request.height).length === 1
     return new Promise<void>((resolve) => {
       const job = () => handle(request, isShort ? async () => {} : runShort).then(resolve)
       ;(isShort ? short : long).push(job)

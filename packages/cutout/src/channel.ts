@@ -11,7 +11,7 @@ import { modelFolder, ortFolder } from './folder'
 import type { CancelRequest, CutReply, WorkerRequest } from './protocol'
 
 /** a reply that ends a request */
-type Final = Extract<CutReply, { type: 'mask' | 'upscaled' }>
+type Final = Extract<CutReply, { type: 'mask' | 'upscaled' | 'colorized' }>
 /** a reply on the way: download progress or tiles done */
 type Progress = Extract<CutReply, { type: 'progress' | 'tiles' }>
 /** a request as a client writes it; the channel adds the id and the folders */

@@ -7,6 +7,7 @@ import { existsSync, readdirSync } from 'node:fs'
 import { join, relative, resolve } from 'node:path'
 import { heavyDevFiles, heavyFolder, ortFolder } from '../../../packages/heavy-files/files'
 import {
+  COLORIZE_MODEL_FILE,
   INPAINT_MODEL_FILE,
   MODEL_FILE,
   UPSCALE_MODEL_FILE,
@@ -25,11 +26,23 @@ if (!aiFillShipped)
     `${INPAINT_MODEL_FILE} is missing (the inpaint pack: bun run assets:fetch); building without the image editor's AI fill.`,
   )
 
+/**
+ * the image editor's Colorize model (docs/spec/image-editor.md, Colorize), from the `colorize`
+ * pack (optional until published): a build without it warns and the row stays hidden
+ */
+const colorizeModel = resolve(repoRoot, 'packages/cutout/colorize', COLORIZE_MODEL_FILE)
+export const colorizeShipped = existsSync(colorizeModel)
+if (!colorizeShipped)
+  console.warn(
+    `${COLORIZE_MODEL_FILE} is missing (the colorize pack: bun run assets:fetch); building without the image editor's Colorize.`,
+  )
+
 export const cutoutFiles = heavyFolder('cutout', () => ({
   [MODEL_FILE]: resolve(repoRoot, 'packages/cutout/assets', MODEL_FILE),
   // Smart Upscale & Enhance's model (docs/spec/image-editor.md), in git beside U²-Net
   [UPSCALE_MODEL_FILE]: resolve(repoRoot, 'packages/cutout/assets', UPSCALE_MODEL_FILE),
   ...(aiFillShipped ? { [INPAINT_MODEL_FILE]: inpaintModel } : {}),
+  ...(colorizeShipped ? { [COLORIZE_MODEL_FILE]: colorizeModel } : {}),
 }))
 
 export const ortFiles = ortFolder

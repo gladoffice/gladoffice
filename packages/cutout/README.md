@@ -29,6 +29,10 @@ through its own undoable change; this package changes no document. The image edi
 - `./upscale-dialog`: `openUpscale({ pixels, lang, maxSide, target?, signal? })`, Smart Upscale &
   Enhance's dialog with its preview and estimate; resolves with `{ scale, estimateMs }` on
   Apply (the editor runs the job), or `null`.
+- `./colorize`: `colorizeAb(pixels, { onDownload?, signal? })` runs Colorize's model (DDColor
+  tiny) once and resolves with its a*b* at 512 × 512 and `ms`; `mergeChroma(pixels, ab,
+strength)` gives the coloured picture (the picture's own lightness and alpha), so a strength
+  change never reruns the model (docs/spec/image-editor.md, Colorize).
 - The models are served from the build's `cutout/<hash>/` folder and onnxruntime-web from the
   shared `ort/<hash>/` folder, both through `@gladoffice/heavy-files`
   (`apps/web/config/heavy-files.ts` declares them).
@@ -49,7 +53,11 @@ through its own undoable change; this package changes no document. The image edi
   `tools/convert-upscale.py`: how the Real-ESRGAN model was converted (provenance; the build
   does not run it); `assets/inpaint/`: the licence of the image editor's AI fill model
   (MI-GAN 512, fp16), whose file is the `inpaint` release pack in `inpaint/` (not in git;
-  `bun run assets:fetch`). All recorded in `ASSET-MODIFICATIONS.md`.
+  `bun run assets:fetch`); `assets/colorize/`: the licence of the Colorize model (DDColor tiny,
+  fp16 weights), whose file is the `colorize` release pack in `colorize/`, and
+  `tools/convert-ddcolor.py`, how it was converted (needs python3 with torch, onnx and numpy).
+  `src/colorize.ts`: its input and the merge of its colour with the picture's own lightness.
+  All recorded in `ASSET-MODIFICATIONS.md`.
 - `@gladoffice/cutout/folder`: the page's URLs of the models' folder (`cutout/<hash>/`) and the
   runtime's (`ort/<hash>/`), and the models' names, shared by Remove Background, Smart Upscale &
   Enhance and the image editor's AI fill (all open onnxruntime through

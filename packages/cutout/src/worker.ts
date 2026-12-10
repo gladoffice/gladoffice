@@ -96,5 +96,6 @@ async function open(
 const handle = cutoutHandler(open, (reply, transfer) => self.postMessage(reply, { transfer }))
 self.onmessage = (event: MessageEvent<WorkerRequest | CancelRequest>) => {
   const type = event.data?.type
-  if (type === 'cut' || type === 'upscale' || type === 'cancel') void handle(event.data)
+  if (type === 'cut' || type === 'upscale' || type === 'colorize' || type === 'cancel')
+    void handle(event.data)
 }

@@ -1,8 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 // The one-click cut-out's worker protocol (docs/spec/editors.md, Remove Background).
 import { describe, expect, it, vi } from 'vitest'
+import { COLORIZE_SIZE } from '../src/colorize'
 import { MODEL_SIZE } from '../src/mask'
-import { cutoutHandler, type CutReply, type CutRequest, type Runtime } from '../src/protocol'
+import {
+  COLORIZE_MODEL_FILE,
+  cutoutHandler,
+  type CutReply,
+  type CutRequest,
+  type Runtime,
+} from '../src/protocol'
 
 const request = (id: number): CutRequest => ({
   type: 'cut',
@@ -75,5 +82,27 @@ describe('cut-out worker protocol', () => {
       () => {},
     )(request(1))
     expect(run.mock.calls[0]![1]).toBe(MODEL_SIZE)
+  })
+
+  it('the worker runs the colorize model by its own file and answers its a*b*', async () => {
+    const replies: CutReply[] = []
+    const files: string[] = []
+    const run = vi.fn(async (input: Float32Array, size: number) => {
+      expect(input).toHaveLength(3 * size * size)
+      return new Float32Array(2 * size * size).fill(7)
+    })
+    const handle = cutoutHandler(
+      async (_folders, _progress, model) => {
+        files.push(model)
+        return { backend: 'stub', run }
+      },
+      (reply) => replies.push(reply),
+    )
+    await handle({ ...request(1), type: 'colorize' })
+    expect(files).toEqual([COLORIZE_MODEL_FILE])
+    expect(run.mock.calls[0]![1]).toBe(COLORIZE_SIZE)
+    const reply = replies[0]!
+    expect(reply).toMatchObject({ type: 'colorized', id: 1, backend: 'stub' })
+    if (reply.type === 'colorized') expect(reply.ab).toHaveLength(2 * COLORIZE_SIZE ** 2)
   })
 })

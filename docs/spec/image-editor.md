@@ -2042,6 +2042,72 @@ Acceptance (`packages/image-editor/tests/auto-adjust.test.ts`):
 applies and undoes`, `levels eyedropper sets the gray point from a canvas click`, `auto
 enhance previews, applies the checked steps and undoes`
 
+#### Colorize (owner decisions, 2026-12-10; Beta)
+
+Plan: `docs/research/beta-plans/photo-ai.md` (all its recommendations approved). Colours a black
+and white photo. A model on the device, so, like Smart Upscale & Enhance, no AI mark and no "AI"
+in its name; Search commands also finds it by its aliases (AI colorize, colourise, colorise, add
+colour, black and white to colour, old photo, and the Chinese words for "add colour" and
+"colour a black and white photo").
+
+- **Model:** DDColor tiny (`ddcolor_paper_tiny`; code and weights Apache-2.0; trained on
+  ImageNet, whose non-commercial research terms the owner accepted on 2026-12-10, as DIV2K and
+  Places2; disclosed on /licenses, in NOTICE and in ASSET-MODIFICATIONS.md), 55.0 M parameters,
+  converted by us from upstream's weights and code at pinned revisions
+  (`packages/cutout/tools/convert-ddcolor.py`, pinned URLs and SHA-256; never a community ONNX
+  file) to ONNX with fp16 weights and float32 input, output and arithmetic:
+  `ddcolor-tiny_fp16.onnx`, 135.5 MB (about 124 MB as it travels compressed). It is the
+  `colorize` release pack (`packages/cutout/colorize/`, optional until published), served from
+  the models' folder (`cutout/<hash>/`) in pieces of at most 20 MiB, on the shared
+  onnxruntime-web, in the models worker with the cut-out and the upscaler
+  (`@gladoffice/cutout`, `./colorize`). Not bundled and not in `offline-plan.json`: the web app
+  and the desktop app both download it once from our own origin on first use and the service
+  worker keeps it (owner decision, 2026-12-10: page-download on desktop too, so the desktop
+  installer stays as it is). A build without the pack hides the row (`GLADOFFICE_COLORIZE=off`,
+  as the AI fill).
+- **One pass, the picture's own lightness** (`src/colorize.ts`): the model sees the layer
+  shrunk to 512 × 512 (each model pixel the mean of the layer pixels it covers) as grey of its
+  own CIE L* (upstream's pre-processing: L* with a* = b* = 0, back to sRGB, 0–1), and answers
+  a* and b* at 512 × 512. Each layer pixel keeps its own L* and alpha, and takes the answer's
+  a*b* sampled bilinearly at its place and scaled by the colour strength, so full-resolution
+  detail is never touched and nothing is tiled. A colour outside sRGB is pulled toward grey
+  until it fits (never clipped, which would change its lightness), so the luma stays within one
+  level. Fully transparent pixels count with the colour they hold.
+- **Filter menu:** in the last group, **Smart** (shared with Smart Denoise), **Colorize…**
+  (`data-pe-command-colorize`). Disabled while the editor is busy; a group or adjustment layer
+  as the active layer does nothing, a locked layer refuses with the lock's notice (as Smart
+  Upscale & Enhance); disabled with the tooltip "The layer already has colour." when the layer
+  has colour (Auto Enhance's test: mean chroma of the samples 3 or more).
+- **The dialog** is Smart Upscale & Enhance's frame (its first-use note, download progress,
+  failure lines and Try again, keys and focus), with one control, **Colour strength** 0–150 %
+  (100), and a before/after preview of the whole layer scaled to fit. Unlike the tiled models,
+  the preview is the job: the model runs once, on the whole layer, when the dialog opens, and
+  the slider only mixes its answer again on the page (`mergeChroma`), so moving it never reruns
+  the model. **Apply** applies at once at full resolution, inside the selection taken when the
+  row was chosen (weighted by its mask, `masked`), alpha kept, in one undo step, "Colorize";
+  there is no background job. Help line: "Colours a black and white photo. The colours are a
+  guess; a lower strength gives softer colours." First-use note: "Downloads about 130 MB,
+  once" (the model and the runtime not yet stored).
+- **Op** `colorize {layer?, strength? 0–150, default 100}` (image_apply, picture group,
+  `needs: 'model'`): the same model, merge and selection, applied in the batch at once; one
+  undo step. A layer that already has colour is not refused (an agent may tint a toned print);
+  the result says how much colour it added. The file CLI and MCP refuse it with where it runs
+  (live tab; headless-parity allowlist: "Beta: needs the colorize model (130 MB), whose pack is
+  not in the CLI (IM1)", as `upscale`).
+
+Acceptance:
+
+- (`packages/cutout/tests/colorize.test.ts`) `the model input is the picture as grey, 3 × 512 ×
+512`, `colorize keeps the luma within one level`, `colorize gives colour, scaled by strength,
+and keeps alpha`, `the colour is sampled where the pixel is`
+- (`packages/cutout/tests/colorize-model.test.ts`, with the pack) `colorize gives colour and
+keeps the luma within one level (needs the colorize pack)`
+- (`packages/cutout/tests/protocol.test.ts`) `the worker runs the colorize model by its own file
+and answers its a*b*`
+- (`packages/image-editor/tests/colorize.test.ts`) `the colorize op colours the layer inside the
+selection in one undo step`, `the colorize op needs its model`
+- E2E (Chromium): `colorize is disabled on a colour layer`
+
 ### Formats
 
 Owner decision, 2026-11-11. Each is a module of its own under `src/formats/`, loaded when
