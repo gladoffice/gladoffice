@@ -920,10 +920,9 @@ export default {
   'aiSteps.fieldsList': 'Odczytano pola formularza',
   'aiSteps.notesList': 'Odczytano komentarze',
   'aiSteps.imagesList': 'Odczytano obrazy',
-  // English until Dot translates them (TODO.md, PDF dock step summaries)
-  'aiSteps.attachmentAddNamed': 'Attached the file {text}',
-  'aiSteps.attachmentNotSaved': 'Did not save the attached file {text}',
-  'aiSteps.imagesNotSaved': 'Saved no images',
+  'aiSteps.attachmentAddNamed': 'Dołączono plik {text}',
+  'aiSteps.attachmentNotSaved': 'Nie zapisano załącznika {text}',
+  'aiSteps.imagesNotSaved': 'Nie zapisano żadnych obrazów',
   'aiSteps.bookmarksList': 'Odczytano zakładki',
   'aiSteps.navigate': 'Przejście do: {pages}',
   'aiSteps.rotate': 'Obrócono: {pages}',

@@ -391,5 +391,16 @@
   "c849aa28147aa81e": "ตัวคั่นช่องใน .csv (ค่าเริ่มต้น: auto ตรวจหาแบบเดียวกับ Sheets)",
   "7ebf60402b25acaf": "ผลต่างแบบรวมจากไฟล์ข้อความเก่าไปยังไฟล์ใหม่ (มีบริบทสามบรรทัด) ในรูปแบบที่ applyDiff ของ text_apply รับ",
   "de065165cc8a6724": "พาธของไฟล์ข้อความฉบับใหม่",
-  "236c1d35bf3459ac": "พาธของไฟล์ข้อความฉบับเก่า"
+  "236c1d35bf3459ac": "พาธของไฟล์ข้อความฉบับเก่า",
+  "190341692f0c7c1c": "แทรกแอสเซ็ต SVG ลงในไฟล์ .svg (จัดรูปทรงเป็นกลุ่มเดียวไว้ตรงกลาง ใช้ detail.id กับ svg_apply) หรือไฟล์ .glad (แทรกรูปภาพ SVG ลงในองค์ประกอบรูปภาพตาม id หากไม่ระบุจะวางไว้กลางหน้า โดยกำหนดความกว้างด้วย width ในหน่วย px)",
+  "472d790bfdc43d6d": "จาก svg_asset_search",
+  "12efec8479f0ef02": ".svg หรือ .glad",
+  "ccf2ea03efc5b99b": "องค์ประกอบรูปภาพใน .glad",
+  "d81a543644b87190": "assets, insert-asset: ภาษาของผู้อ่าน (en, fr, zh, zh-TW, ja…) สำหรับชื่อและแท็ก (ค่าเริ่มต้น en)",
+  "570d4bb64bb0cdf7": ".glad นับจาก 0",
+  "8ba3780c8d3f0978": ".glad, px",
+  "8aac97f2b94f1c30": "ค้นหาแอสเซ็ต SVG ของ GladOffice (ไอคอน ภาพประกอบ ตัวละคร) ด้วยคำในภาษาใดก็ได้ หากระบุสไตล์หรือหมวดหมู่ จะค้นหาเฉพาะสไตล์หรือหมวดหมู่นั้น ผลลัพธ์มี id, name, tags, style, category, aspect และ path (.svg) หรือ bundle (JSON โดยมี SVG อยู่ที่ assets[id]) จากนั้นใช้ svg_asset_insert สำหรับภาพคน ให้ใช้ humaaans, open-peeps, kenney-toon, kenney-shape ก่อน",
+  "849676f17941602b": "เฉพาะหมวดหมู่นี้ (people, animals, objects, vehicles, buildings, nature, symbols, tiles)",
+  "e89b73df95e40e7c": "ภาษาใดก็ได้",
+  "c74f2f65cbe6e1a1": "เฉพาะสไตล์นี้ (flat-cut, mono-line, rounded-cartoon, shaded-game, isometric, hand-drawn, humaaans, open-peeps, kenney-toon, kenney-shape, pixel)"
 }

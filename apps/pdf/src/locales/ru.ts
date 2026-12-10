@@ -916,10 +916,9 @@ export default {
   'aiSteps.fieldsList': 'Прочитаны поля формы',
   'aiSteps.notesList': 'Прочитаны комментарии',
   'aiSteps.imagesList': 'Прочитаны изображения',
-  // English until Dot translates them (TODO.md, PDF dock step summaries)
-  'aiSteps.attachmentAddNamed': 'Attached the file {text}',
-  'aiSteps.attachmentNotSaved': 'Did not save the attached file {text}',
-  'aiSteps.imagesNotSaved': 'Saved no images',
+  'aiSteps.attachmentAddNamed': 'Прикреплён файл {text}',
+  'aiSteps.attachmentNotSaved': 'Вложение {text} не сохранено',
+  'aiSteps.imagesNotSaved': 'Не сохранено ни одного изображения',
   'aiSteps.bookmarksList': 'Прочитаны закладки',
   'aiSteps.navigate': 'Выполнен переход: {pages}',
   'aiSteps.rotate': 'Повернуто: {pages}',

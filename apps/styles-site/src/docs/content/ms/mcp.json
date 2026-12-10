@@ -391,5 +391,16 @@
   "c849aa28147aa81e": "pemisah medan .csv (lalai: auto, dikesan seperti dalam Sheets)",
   "7ebf60402b25acaf": "Beza bersepadu daripada fail teks lama kepada fail yang lebih baharu (tiga baris konteks), dalam bentuk yang diterima oleh applyDiff bagi text_apply.",
   "de065165cc8a6724": "laluan fail teks yang lebih baharu",
-  "236c1d35bf3459ac": "laluan fail teks yang lebih lama"
+  "236c1d35bf3459ac": "laluan fail teks yang lebih lama",
+  "190341692f0c7c1c": "Masukkan aset SVG ke dalam fail .svg (satu kumpulan bentuk di tengah; gunakan detail.id untuk svg_apply) atau fail .glad (masukkan imej SVG ke dalam elemen imej mengikut id; jika id tidak diberikan, letakkannya di tengah halaman, dengan lebar yang ditetapkan oleh width dalam px).",
+  "472d790bfdc43d6d": "daripada svg_asset_search",
+  "12efec8479f0ef02": ".svg atau .glad",
+  "ccf2ea03efc5b99b": "elemen imej dalam .glad",
+  "d81a543644b87190": "assets, insert-asset: bahasa pembaca (en, fr, zh, zh-TW, ja…) untuk nama dan tag (lalai: en)",
+  "570d4bb64bb0cdf7": ".glad, penomboran bermula dari 0",
+  "8ba3780c8d3f0978": ".glad, px",
+  "8aac97f2b94f1c30": "Cari aset SVG GladOffice (ikon, ilustrasi, watak) menggunakan kata kunci dalam sebarang bahasa. Jika gaya atau kategori dinyatakan, carian terhad kepada gaya atau kategori tersebut. Hasil carian mengandungi id, name, tags, style, category, aspect serta path (.svg) atau bundle (JSON dengan SVG di assets[id]). Kemudian gunakan svg_asset_insert. Untuk imej orang, utamakan humaaans, open-peeps, kenney-toon dan kenney-shape.",
+  "849676f17941602b": "kategori ini sahaja (people, animals, objects, vehicles, buildings, nature, symbols, tiles)",
+  "e89b73df95e40e7c": "sebarang bahasa",
+  "c74f2f65cbe6e1a1": "gaya ini sahaja (flat-cut, mono-line, rounded-cartoon, shaded-game, isometric, hand-drawn, humaaans, open-peeps, kenney-toon, kenney-shape, pixel)"
 }

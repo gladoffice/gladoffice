@@ -80,7 +80,7 @@
   "1a79ebffad11ac7d": "gambar persegi panjang atau elips berisi warna pada piksel lapisan, bukan pada mask; gunakan shapeLayer untuk membuat bentuk apa pun yang dapat diedit",
   "0cb1e86fa605d5e7": "edit teks, titik asal, atau gaya lapisan teks yang sudah ada. Teks baru memakai gaya dasar dengan properti yang ditentukan. Jika hanya mengubah gaya, properti gaya lainnya pada tiap rentang teks tidak berubah; perlu perender teks browser (aplikasi GladOffice)",
   "a6b6c47091d96aef": "lapisan bentuk baru yang dapat diedit di atas lapisan aktif, seperti yang dibuat alat bentuk: kotak (x, y, width, height) untuk persegi panjang, roundedRectangle, elips, poligon, dan bintang; from dan to untuk garis dan panah (kepala panah pada to)",
-  "30bbd48112c9e8d6": "tambahkan gambar pustaka (nama dari picture_search) atau, di aplikasi, gambar yang dilampirkan pengguna (nama \"attachment:<index>\") sebagai lapisan baru, diperkecil agar muat dan diletakkan di tengah; perlu pustaka gambar GladOffice (aplikasi)",
+  "fa559854ed6b3053": "tambahkan gambar pustaka (nama dari picture_search) sebagai lapisan baru, diperkecil agar muat dan diletakkan di tengah; di baris perintah bisa juga menggunakan berkas gambar (melalui jalurnya), dan di aplikasi bisa juga menggunakan gambar yang dilampirkan pengguna (nama \"attachment:<index>\")",
   "09868e621faa9da3": "seni piksel, piksel presisi tanpa penghalusan tepi: mode seni piksel, goresan pensil, pengaturan piksel dari daftar atau baris dengan palet, dan ember cat",
   "8c5b03e03dd27785": "hapus latar belakang, tingkatkan resolusi atau kualitas, sisipkan gambar sebagai lapisan, kenali teks (OCR)",
   "4039ae21f6e84b5d": "gambar kosong baru (newImage); Info gambar (judul, penulis, deskripsi, lisensi, sumber), disimpan ke PNG",

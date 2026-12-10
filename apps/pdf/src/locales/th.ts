@@ -900,10 +900,9 @@ export default {
   'aiSteps.fieldsList': 'อ่านฟิลด์แบบฟอร์ม',
   'aiSteps.notesList': 'อ่านข้อคิดเห็น',
   'aiSteps.imagesList': 'อ่านรูปภาพ',
-  // English until Dot translates them (TODO.md, PDF dock step summaries)
-  'aiSteps.attachmentAddNamed': 'Attached the file {text}',
-  'aiSteps.attachmentNotSaved': 'Did not save the attached file {text}',
-  'aiSteps.imagesNotSaved': 'Saved no images',
+  'aiSteps.attachmentAddNamed': 'แนบไฟล์ {text}',
+  'aiSteps.attachmentNotSaved': 'ไม่ได้บันทึกไฟล์แนบ {text}',
+  'aiSteps.imagesNotSaved': 'ไม่ได้บันทึกรูปภาพใดเลย',
   'aiSteps.bookmarksList': 'อ่านบุ๊กมาร์ก',
   'aiSteps.navigate': 'ไปที่{pages}',
   'aiSteps.rotate': 'หมุน{pages}',

@@ -391,5 +391,16 @@
   "c849aa28147aa81e": ".csvの区切り文字（既定：auto。Sheetsと同じ方法で検出）",
   "7ebf60402b25acaf": "古いテキストファイルから新しいファイルへの統一差分（前後3行の文脈付き）。text_applyのapplyDiffに渡せる形式です。",
   "de065165cc8a6724": "新しいテキストファイルのパス",
-  "236c1d35bf3459ac": "古いテキストファイルのパス"
+  "236c1d35bf3459ac": "古いテキストファイルのパス",
+  "190341692f0c7c1c": "SVG素材を.svgまたは.gladに挿入します。.svgでは図形を1つのグループとして中央に配置します。svg_applyにはdetail.idを使います。.gladではidで指定した画像要素にSVG画像を挿入し、指定がなければページ中央に配置します。幅はwidthで指定し、単位はpxです。",
+  "472d790bfdc43d6d": "svg_asset_searchから取得",
+  "12efec8479f0ef02": ".svgまたは.glad",
+  "ccf2ea03efc5b99b": ".gladの画像要素",
+  "d81a543644b87190": "assets、insert-asset：名前とタグの表示に使う読者の言語（en、fr、zh、zh-TW、jaなど。既定はen）",
+  "570d4bb64bb0cdf7": ".gladのページ番号（0から開始）",
+  "8ba3780c8d3f0978": ".glad, px",
+  "8aac97f2b94f1c30": "任意の言語のキーワードでGladOfficeのSVG素材（アイコン、イラスト、キャラクター）を検索します。スタイルやカテゴリを指定して絞り込めます。検索結果にはid、name、tags、style、category、aspectと、path（.svg）またはbundle（JSON形式で、SVGはassets[id]に格納）が含まれます。挿入にはsvg_asset_insertを使います。人物の検索ではhumaaans、open-peeps、kenney-toon、kenney-shapeが優先されます。",
+  "849676f17941602b": "このカテゴリのみ（people、animals、objects、vehicles、buildings、nature、symbols、tiles）",
+  "e89b73df95e40e7c": "任意の言語",
+  "c74f2f65cbe6e1a1": "このスタイルのみ（flat-cut、mono-line、rounded-cartoon、shaded-game、isometric、hand-drawn、humaaans、open-peeps、kenney-toon、kenney-shape、pixel）"
 }

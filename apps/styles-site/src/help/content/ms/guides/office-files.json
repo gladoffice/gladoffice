@@ -36,6 +36,9 @@
           "text": "Word dan PowerPoint memuat turun sesetengah fon, seperti Lora, daripada perkhidmatan fon awan Microsoft dan menggunakan salinan itu sebagai ganti fon terbenam. Biasanya kedua-duanya fon yang sama. Tanpa muat turun itu, teks dipaparkan menggunakan fon pengganti."
         },
         {
+          "text": "Jika dokumen yang mengandungi fon Cina, Jepun atau Korea terbenam disimpan semula dalam Microsoft Word, sebahagian teks tebal dalam bahasa tersebut mungkin dipaparkan menggunakan fon sistem. Ini ialah batasan Word. Sebagai langkah berjaga-jaga, simpan salinan yang disimpan oleh GladOffice."
+        },
+        {
           "text": "**Bahagian setiap fon yang hendak dibenamkan** menawarkan **Seluruh fon**, **Bahagian yang digunakan** dan **Aksara yang digunakan**. Pilihan lalai, Aksara yang digunakan, menghasilkan fail paling kecil."
         },
         {

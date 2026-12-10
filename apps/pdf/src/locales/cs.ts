@@ -912,10 +912,9 @@ export default {
   'aiSteps.fieldsList': 'Přečtena pole formuláře',
   'aiSteps.notesList': 'Přečteny komentáře',
   'aiSteps.imagesList': 'Přečteny obrázky',
-  // English until Dot translates them (TODO.md, PDF dock step summaries)
-  'aiSteps.attachmentAddNamed': 'Attached the file {text}',
-  'aiSteps.attachmentNotSaved': 'Did not save the attached file {text}',
-  'aiSteps.imagesNotSaved': 'Saved no images',
+  'aiSteps.attachmentAddNamed': 'Připojen soubor {text}',
+  'aiSteps.attachmentNotSaved': 'Příloha {text} nebyla uložena',
+  'aiSteps.imagesNotSaved': 'Nebyly uloženy žádné obrázky',
   'aiSteps.bookmarksList': 'Přečteny záložky',
   'aiSteps.navigate': 'Přejito na: {pages}',
   'aiSteps.rotate': 'Otočeno: {pages}',

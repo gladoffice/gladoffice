@@ -80,7 +80,7 @@
   "1a79ebffad11ac7d": "vẽ hình chữ nhật hoặc hình elip có tô màu lên điểm ảnh của lớp, không vẽ lên mặt nạ; dùng shapeLayer để tạo hình bất kỳ có thể chỉnh sửa",
   "0cb1e86fa605d5e7": "chỉnh sửa văn bản, điểm gốc hoặc kiểu của một lớp văn bản hiện có. Văn bản mới dùng kiểu cơ sở kết hợp với các trường được chỉ định. Nếu chỉ sửa kiểu, các trường kiểu khác của từng đoạn văn bản giữ nguyên; cần chức năng vẽ chữ của trình duyệt (ứng dụng GladOffice)",
   "a6b6c47091d96aef": "tạo lớp hình dạng có thể chỉnh sửa phía trên lớp đang hoạt động, như công cụ hình dạng: hộp (x, y, width, height) cho hình chữ nhật, roundedRectangle, elip, đa giác và ngôi sao; from và to cho đường thẳng và mũi tên (đầu mũi tên ở to)",
-  "30bbd48112c9e8d6": "thêm ảnh thư viện (tên từ picture_search) hoặc ảnh người dùng đính kèm trong ứng dụng (tên \"attachment:<index>\") dưới dạng lớp mới, thu nhỏ cho vừa và căn giữa; cần thư viện ảnh GladOffice (ứng dụng)",
+  "fa559854ed6b3053": "thêm ảnh thư viện (tên từ picture_search) dưới dạng lớp mới, thu nhỏ cho vừa và căn giữa; trên dòng lệnh cũng có thể dùng tệp ảnh (đường dẫn đến tệp), còn trong ứng dụng cũng có thể dùng ảnh người dùng đính kèm (tên \"attachment:<index>\")",
   "09868e621faa9da3": "đồ họa pixel với từng điểm ảnh chính xác, không khử răng cưa: chế độ Đồ họa pixel, nét bút chì, đặt điểm ảnh theo danh sách hoặc các hàng có bảng màu, công cụ thùng sơn",
   "8c5b03e03dd27785": "xóa nền, tăng độ phân giải hoặc nâng chất lượng, chèn ảnh dưới dạng lớp, nhận dạng văn bản (OCR)",
   "4039ae21f6e84b5d": "ảnh trống mới (newImage); Thông tin của ảnh (tiêu đề, tác giả, mô tả, giấy phép, nguồn), lưu trong PNG",

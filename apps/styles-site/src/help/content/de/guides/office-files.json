@@ -36,6 +36,9 @@
           "text": "Word und PowerPoint laden einige Schriftarten, etwa Lora, aus den Cloudschriftarten von Microsoft herunter und verwenden diese Kopie statt der eingebetteten Schriftart. Meist ist es dieselbe Schriftart; ohne den Download zeigen sie eine Ersatzschrift an."
         },
         {
+          "text": "Wenn Sie ein Dokument mit eingebetteten chinesischen, japanischen oder koreanischen Schriften erneut in Microsoft Word speichern, können manche fett gesetzten Textstellen in diesen Sprachen anschließend in einer Systemschrift erscheinen. Das ist eine Einschränkung von Word. Bewahren Sie vorsichtshalber die von GladOffice gespeicherte Kopie auf."
+        },
+        {
           "text": "Unter **Umfang der Einbettung je Schrift** stehen **Ganze Schrift**, **Verwendete Teilmengen** und **Verwendete Zeichen** zur Wahl. Verwendete Zeichen ist die Standardeinstellung und ergibt die kleinste Datei."
         },
         {

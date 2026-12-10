@@ -36,6 +36,9 @@
           "text": "Word en PowerPoint downloaden sommige lettertypen, zoals Lora, uit de verzameling cloudlettertypen van Microsoft en gebruiken die kopie in plaats van de ingesloten versie. Meestal is dit hetzelfde lettertype; zonder die download geven ze de tekst met een vervangend lettertype weer."
         },
         {
+          "text": "Als je een document met ingesloten Chinese, Japanse of Koreaanse lettertypen opnieuw opslaat in Microsoft Word, kunnen sommige vetgedrukte passages in die talen in een systeemlettertype worden weergegeven. Dit is een beperking van Word. Bewaar voor de zekerheid de kopie die GladOffice heeft opgeslagen."
+        },
+        {
           "text": "Bij **Hoeveel van elk lettertype insluiten** kun je kiezen tussen **Volledig lettertype**, **Gebruikte delen** en **Gebruikte tekens**. De standaardoptie Gebruikte tekens levert het kleinste bestand op."
         },
         {

@@ -903,10 +903,9 @@ export default {
   'aiSteps.fieldsList': '양식 필드 읽기',
   'aiSteps.notesList': '주석 읽기',
   'aiSteps.imagesList': '이미지 읽기',
-  // English until Dot translates them (TODO.md, PDF dock step summaries)
-  'aiSteps.attachmentAddNamed': 'Attached the file {text}',
-  'aiSteps.attachmentNotSaved': 'Did not save the attached file {text}',
-  'aiSteps.imagesNotSaved': 'Saved no images',
+  'aiSteps.attachmentAddNamed': '파일 {text} 첨부',
+  'aiSteps.attachmentNotSaved': '첨부 파일 {text} 저장 안 함',
+  'aiSteps.imagesNotSaved': '저장한 이미지 없음',
   'aiSteps.bookmarksList': '책갈피 읽기',
   'aiSteps.navigate': '{pages}로 이동',
   'aiSteps.rotate': '{pages} 회전',

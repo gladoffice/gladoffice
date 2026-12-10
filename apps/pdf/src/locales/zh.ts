@@ -883,10 +883,9 @@ export default {
   'aiSteps.fieldsList': '读取表单域',
   'aiSteps.notesList': '读取批注',
   'aiSteps.imagesList': '读取图片',
-  // English until Dot translates them (TODO.md, PDF dock step summaries)
-  'aiSteps.attachmentAddNamed': 'Attached the file {text}',
-  'aiSteps.attachmentNotSaved': 'Did not save the attached file {text}',
-  'aiSteps.imagesNotSaved': 'Saved no images',
+  'aiSteps.attachmentAddNamed': '已添加附件{text}',
+  'aiSteps.attachmentNotSaved': '未保存附件{text}',
+  'aiSteps.imagesNotSaved': '未保存任何图片',
   'aiSteps.bookmarksList': '读取书签',
   'aiSteps.navigate': '转到{pages}',
   'aiSteps.rotate': '旋转{pages}',

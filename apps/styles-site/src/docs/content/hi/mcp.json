@@ -390,5 +390,16 @@
   "c849aa28147aa81e": ".csv में फ़ील्ड का विभाजक (डिफ़ॉल्ट: auto, Sheets की तरह पहचान)",
   "7ebf60402b25acaf": "पुरानी टेक्स्ट फ़ाइल से नई तक एकीकृत डिफ़ (संदर्भ की तीन पंक्तियों सहित), जैसे text_apply की applyDiff कार्रवाई लेती है।",
   "de065165cc8a6724": "नई टेक्स्ट फ़ाइल का पथ",
-  "236c1d35bf3459ac": "पुरानी टेक्स्ट फ़ाइल का पथ"
+  "236c1d35bf3459ac": "पुरानी टेक्स्ट फ़ाइल का पथ",
+  "190341692f0c7c1c": "SVG एसेट को .svg फ़ाइल में आकृतियों के एक समूह के रूप में बीच में जोड़ता है (svg_apply के लिए detail.id)। .glad फ़ाइल में SVG तस्वीर को दिए गए id वाले छवि एलिमेंट में जोड़ता है। अगर id न दिया गया हो, तो तस्वीर पेज के बीच में जुड़ती है। width से चौड़ाई px में तय होती है।",
+  "472d790bfdc43d6d": "svg_asset_search से",
+  "12efec8479f0ef02": ".svg या .glad",
+  "ccf2ea03efc5b99b": ".glad का छवि एलिमेंट",
+  "d81a543644b87190": "assets, insert-asset: नामों और टैगों के लिए पाठक की भाषा (en, fr, zh, zh-TW, ja…; डिफ़ॉल्ट en)",
+  "570d4bb64bb0cdf7": ".glad में गिनती 0 से शुरू होती है",
+  "8ba3780c8d3f0978": ".glad, px",
+  "8aac97f2b94f1c30": "किसी भी भाषा के शब्दों से GladOffice के SVG एसेट (आइकन, चित्रांकन और पात्र) खोजता है। शैली या श्रेणी देने पर खोज उसी तक सीमित रहती है। हर नतीजे में id, name, tags, style, category और aspect के साथ path (.svg) या bundle (JSON, जिसमें SVG assets[id] पर है) मिलता है। इसके बाद svg_asset_insert का इस्तेमाल करें। लोगों के चित्रों के लिए पहले humaaans, open-peeps, kenney-toon और kenney-shape देखे जाते हैं।",
+  "849676f17941602b": "केवल यह श्रेणी (people, animals, objects, vehicles, buildings, nature, symbols, tiles)",
+  "e89b73df95e40e7c": "किसी भी भाषा में",
+  "c74f2f65cbe6e1a1": "केवल यह शैली (flat-cut, mono-line, rounded-cartoon, shaded-game, isometric, hand-drawn, humaaans, open-peeps, kenney-toon, kenney-shape, pixel)"
 }

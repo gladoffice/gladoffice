@@ -36,6 +36,9 @@
           "text": "Word et PowerPoint téléchargent certaines polices, comme Lora, depuis le service de polices cloud de Microsoft et utilisent cette copie plutôt que la police incorporée. Il s’agit généralement de la même police ; sans ce téléchargement, ils utilisent une police de substitution."
         },
         {
+          "text": "Si vous enregistrez à nouveau dans Microsoft Word un document contenant des polices chinoises, japonaises ou coréennes incorporées, certains passages en gras dans ces langues peuvent alors s’afficher dans une police du système. C’est une limite de Word. Par précaution, gardez la copie enregistrée par GladOffice."
+        },
+        {
           "text": "**Partie de chaque police à incorporer** propose **Police entière**, **Sous-ensembles utilisés** et **Caractères utilisés**. Caractères utilisés, le choix par défaut, crée le fichier le plus léger."
         },
         {
