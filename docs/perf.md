@@ -210,3 +210,39 @@ mostly the initial JavaScript and CSS on the preset's network (about 200 KB gzip
 first paint). Runs whose LCP stayed over 2.5 s had a slow first paint in the observed trace
 (the preview server and the mount task slowed by load: initial requests ending at 0.6–1 s
 instead of 0.2 s). The release measurement on an idle machine is still to be done.
+
+## Heading in the HTML (perf/lcp-static-heading, 2026-12-10)
+
+On build b38u, idle (load about 2), every page's mobile LCP was 3.11–3.21 s: the LCP element
+is Home's heading, and the page painted nothing until the 28 initial scripts (about 200 KB
+before the first paint) had loaded and mounted the app. Lighthouse's simulated LCP counts every
+request that ended before the observed paint, and the scripts' High priority made them count as
+render-blocking.
+
+Fix (shell.md, Home › Heading first): on a phone the HTML holds an empty top bar and Home's
+English heading and note, shown by the inline theme script only when the app will start in
+English on Home with its heading; the app's first mount replaces them at the same place. The
+app's module script and its preloads load with `fetchpriority="low"`, so the stylesheets come
+first.
+
+Measured on the built preview (`vite preview` on 4183, `lighthouse-pages.mjs --presets mobile
+--runs 3 --lcp`, the tool from docs/release-prep), medians of three runs, load 1.4–3:
+
+| Variant                         | home | docs | music |
+| ------------------------------- | ---- | ---- | ----- |
+| before                          | 3.14 | 3.16 | 3.21  |
+| heading in the HTML only        | 2.56 | 2.59 | 2.72  |
+| low-priority scripts only       | 3.13 | 3.17 | 3.27  |
+| heading in the HTML + low prio. | 2.45 | 2.31 | 2.43  |
+
+Simulated FCP falls from 2.85 s to 1.06 s with both. The LCP left is a race in the observed
+trace: in runs where the scripts finish before the heading paints (about 30 ms after the last
+stylesheet, on an unthrottled local server) Lighthouse still counts their bytes, and LCP is
+about 2.7–2.9 s; where they finish after it, about 2.1–2.3 s. Across the 39 runs of all 13
+pages, LCP followed the script bytes finished before the paint (100 KB → 1.83 s, 150 KB →
+about 2.3 s, 210 KB → about 2.9 s).
+
+Tried and not taken: starting the app's scripts only after the first paint (the inline script
+adds them from a `<template>`) gives 1.07–1.23 s on every run even at load 24, but makes the
+app's start depend on the inline script and its CSP hash, delays the scripts by a round trip
+on a slow network, and reports a CSP issue in Best practices (96); an owner decision.

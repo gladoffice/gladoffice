@@ -194,17 +194,40 @@ function readMigratedChoice(key, oldKey) {
 const readThemeChoice = () => readMigratedChoice(themeKey, ${JSON.stringify(LEGACY_THEME_KEY)})
 `
 
-/** The app applies the saved theme before its module loads. */
+const legacyKey = (key: string) => [...LEGACY_LOCAL_KEYS].find(([, now]) => now === key)![0]
+const choiceOf = (key: string) =>
+  `readMigratedChoice(${JSON.stringify(key)}, ${JSON.stringify(legacyKey(key))})`
+
+/**
+ * The app applies the saved theme before its module loads, and on a phone paints Home's
+ * English heading from the HTML when the app will start with it (shell.md, Home › Heading first).
+ */
 export function withAppTheme(html: string): string {
-  return html.replace(
-    '<!-- GladOffice theme script -->',
-    inlineScript(`(() => {${themeChoice}
+  return html
+    .replace(
+      '<!-- GladOffice theme script -->',
+      inlineScript(`(() => {${themeChoice}
 const choice = readThemeChoice()
 const dark = choice === 'dark' || (choice !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)
 document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+const lang = ${choiceOf('gladoffice.ui.language')}
+const english = lang ? lang === 'en' : /^en\\b/i.test(navigator.languages[0] ?? navigator.language)
+if (english && !/[?&]lang=/i.test(location.search) && (!location.hash || location.hash.startsWith('#/new/')) && ${choiceOf('gladoffice.home.heading')} !== 'hidden')
+  document.documentElement.dataset.firstPaint = ''
 })()`),
-  )
+    )
+    .replace(
+      '<!-- GladOffice first paint -->',
+      `<div class="first-paint"><div class="shell-bar"></div><div class="first-paint-panels"><section class="home-panel"><div class="home-heading"><div><h1>${escapeMarkup(shellEn.slogan)}</h1><p class="subtitle">${escapeMarkup(shellEn.sloganNote)}</p></div></div></section></div></div>`,
+    )
 }
+
+/** Stylesheets before scripts: the app's first paint needs only the HTML and its CSS. */
+export const lowPriorityScripts = (html: string): string =>
+  html.replace(
+    /<(script type="module"|link rel="modulepreload") crossorigin/g,
+    '<$1 crossorigin fetchpriority="low"',
+  )
 
 /** Inline the same reveal function Home imports, without loading an app runtime. */
 async function themeScript(withSitePreferences = false): Promise<string> {

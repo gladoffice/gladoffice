@@ -20,6 +20,7 @@ import {
   sectionChrome,
   LIBREOFFICE_COMMIT,
   LIBREOFFICE_SOURCE,
+  lowPriorityScripts,
   NAV_PAGES,
   notFoundFiles,
   PRIVACY_UPDATED,
@@ -571,6 +572,50 @@ describe('site pages', () => {
     const policy = headersForPath(rules, '/index.html')['Content-Security-Policy']!
     const hash = createHash('sha256').update(script!).digest('base64')
     expect(policy.match(/script-src ([^;]+)/)?.[1]).toContain(`'sha256-${hash}'`)
+  })
+
+  it("the page's HTML shows Home's English heading only when the app starts in English on Home", () => {
+    const html = withAppTheme(readFileSync(resolve('index.html'), 'utf8'))
+    const script = html.match(/<head>[\s\S]*?<script>([\s\S]*?)<\/script>/)![1]!
+    const shown = (
+      address: string,
+      stored: Record<string, string> = {},
+      languages = ['en-US', 'de'],
+    ) => {
+      const dom = new JSDOM(html, {
+        url: `https://gladoffice.com/${address}`,
+        runScripts: 'outside-only',
+      })
+      const { window } = dom
+      mockScheme(window)
+      Object.defineProperty(window.navigator, 'languages', { value: languages })
+      for (const [key, value] of Object.entries(stored)) window.localStorage.setItem(key, value)
+      window.eval(script)
+      const first = window.document.querySelector('#app > .first-paint')
+      expect(first?.querySelector('h1')?.textContent).toBe(shellEn.slogan)
+      expect(first?.querySelector('.subtitle')?.textContent).toBe(shellEn.sloganNote)
+      const on = 'firstPaint' in window.document.documentElement.dataset
+      dom.window.close()
+      return on
+    }
+    expect(shown('')).toBe(true)
+    expect(shown('#/new/docx')).toBe(true)
+    expect(shown('', { 'gladoffice.ui.language': 'en' }, ['de'])).toBe(true)
+    expect(shown('', {}, ['de', 'en'])).toBe(false)
+    expect(shown('', { 'gladoffice.ui.language': 'zh' })).toBe(false)
+    expect(shown('', { 'gladoffice-lang': 'fr' })).toBe(false)
+    expect(shown('?lang=de')).toBe(false)
+    expect(shown('#/convert')).toBe(false)
+    expect(shown('', { 'gladoffice.home.heading': 'hidden' })).toBe(false)
+    expect(shown('', { 'gladoffice-home-heading': 'hidden' })).toBe(false)
+    // the stylesheets load before the app's script and its preloads
+    expect(
+      lowPriorityScripts(
+        '<script type="module" crossorigin src="./a.js"></script><link rel="modulepreload" crossorigin href="./b.js"><link rel="stylesheet" crossorigin href="./c.css">',
+      ),
+    ).toBe(
+      '<script type="module" crossorigin fetchpriority="low" src="./a.js"></script><link rel="modulepreload" crossorigin fetchpriority="low" href="./b.js"><link rel="stylesheet" crossorigin href="./c.css">',
+    )
   })
 
   it('the site CSP allows the exact theme and language scripts without arbitrary inline scripts', () => {
