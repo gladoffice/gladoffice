@@ -188,6 +188,21 @@ Owner policy (2026-10-24), binding on every agent and contributor:
     mark or ornament accidental is reported as `pedal mark moved …`, `technique mark
 moved …` or `ornament accidental moved …` and is not on the list).
 
+  Added by owner decision, 2026-12-11 (no blanket exception: only marks the importer drops
+  that take no written time and change no written note; `explained` names this decision
+  instead of the 2026-10-24 rule):
+  - `up-bow`, `down-bow`: bowings;
+  - `breath-mark`, `caesura`: a breath or a break that takes no written time;
+  - `string`, `fret`, `pluck`: string, fret and plucking-finger numbers, fingering of
+    another kind;
+  - `figured-bass`: the figures over a continuo whose notes the score writes out;
+  - `bracket`: a bracket line over notes;
+  - `non-arpeggiate`: the bracket that asks for a chord as written.
+
+  Still not on the list, because they change how long or how loud a note sounds: barline
+  fermatas, `detached-legato` and other articulations the model lacks, colliding or
+  playback-only dynamics, and every timing, tempo, key, duration or repeat approximation.
+
   Every other kind still needs a person, or the same-print double-reading rule for an
   OMR misreading (Correcting an OMR misreading, above). A test (`music import explains only harmless
 deviations by rule`) imports, for every kind on the list, a source that produces it

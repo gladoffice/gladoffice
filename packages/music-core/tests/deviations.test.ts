@@ -11,6 +11,7 @@ import { importMidi } from '../src/interchange/midi'
 import { importMusicXml } from '../src/interchange/musicxml'
 import {
   HARMLESS,
+  HARMLESS_MARKS_RULE,
   HARMLESS_RULE,
   explainHarmless,
   harmlessEntry,
@@ -44,6 +45,19 @@ const sounding = (doc: MusicDoc) =>
       t.events.flatMap((e) => e.pitches.map((p) => [p, +e.start.toFixed(9), +e.dur.toFixed(9)])),
     )
     .sort((a, b) => a[1]! - b[1]! || a[0]! - b[0]!)
+
+const technical = (marks: string) => `<notations><technical>${marks}</technical></notations>`
+/** A pair whose first source writes each of `notations` on a note of its own. */
+const marked = (id: string, notations: string[]) => ({
+  [id]: async (): Promise<[ImportResult, ImportResult]> => [
+    await importMusicXml(
+      xml(
+        ['C', 'D', 'E', 'F'].map((step, i) => q(step, notations[i % notations.length])).join(''),
+      ),
+    ),
+    await importMusicXml(xml(q('C') + q('D') + q('E') + q('F'))),
+  ],
+})
 
 /** For each allowlisted kind: a source that produces it, and the same without its feature. */
 const PAIRS: Record<string, () => Promise<[ImportResult, ImportResult]>> = {
@@ -121,6 +135,38 @@ const PAIRS: Record<string, () => Promise<[ImportResult, ImportResult]>> = {
     ),
     await importMusicXml(xml(dynamic('f') + q('C') + q('D') + q('E') + q('F'))),
   ],
+  ...marked('bowing', [technical('<up-bow/>'), technical('<down-bow/>')]),
+  ...marked('breath', [
+    '<notations><articulations><breath-mark/></articulations></notations>',
+    '<notations><articulations><caesura/></articulations></notations>',
+  ]),
+  ...marked('string-fingering', [technical('<string>2</string><fret>3</fret><pluck>p</pluck>')]),
+  ...marked('non-arpeggiate', ['<notations><non-arpeggiate type="bottom"/></notations>']),
+  'figured-bass': async () => [
+    await importMusicXml(
+      xml(
+        '<figured-bass><figure><figure-number>6</figure-number></figure></figured-bass>' +
+          q('C') +
+          q('D') +
+          q('E') +
+          q('F'),
+      ),
+    ),
+    await importMusicXml(xml(q('C') + q('D') + q('E') + q('F'))),
+  ],
+  bracket: async () => [
+    await importMusicXml(
+      xml(
+        '<direction><direction-type><bracket type="start" line-end="down"/></direction-type></direction>' +
+          q('C') +
+          q('D') +
+          '<direction><direction-type><bracket type="stop" line-end="down"/></direction-type></direction>' +
+          q('E') +
+          q('F'),
+      ),
+    ),
+    await importMusicXml(xml(q('C') + q('D') + q('E') + q('F'))),
+  ],
   'direction-moved': async () => [
     // a dynamic and words half-way through a note, moved to the next note
     await importMusicXml(
@@ -173,6 +219,9 @@ describe('harmless deviations', () => {
       },
       { kind: 'dropped', part: 'P', what: 'sound dynamics without a written dynamic' },
       { kind: 'dropped', part: 'P', what: 'fingering', explained: 'checked by a person' },
+      { kind: 'dropped', part: 'P', measure: 2, what: 'caesura' },
+      { kind: 'dropped', part: 'P', what: 'detached-legato' },
+      { kind: 'dropped', part: 'P', what: 'barline fermata' },
     ]
     const explained = explainHarmless(report)
     expect(explained.map((n) => n.explained)).toEqual([
@@ -183,6 +232,9 @@ describe('harmless deviations', () => {
       undefined,
       undefined,
       'checked by a person',
+      `harmless by rule: a breath mark or caesura takes no written time (${HARMLESS_MARKS_RULE})`,
+      undefined,
+      undefined,
     ])
   })
 })
