@@ -2,7 +2,9 @@
 // AI inference in the native ONNX Runtime (docs/spec/native-compute.md, ONNX Runtime): the
 // library shipped beside the app, opened once; sessions the page opens with the model's
 // bytes and runs with raw tensors.
-use std::path::{Component, Path, PathBuf};
+#[cfg(windows)]
+use std::path::Path;
+use std::path::PathBuf;
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::Instant;
 
@@ -12,7 +14,6 @@ use ort::value::{DynValue, Tensor, TensorElementType, ValueType};
 use serde::Deserialize;
 use serde_json::{json, Value};
 use tauri::ipc::{Request, Response};
-use tauri::Manager;
 
 /// Sessions kept open at once; the least recently used one closes first (each holds its
 /// model's weights, on the GPU too).
@@ -31,6 +32,8 @@ const LIBRARY: &str = "";
 /// Where the app's resources are, relative to its executable (Tauri's resource folder:
 /// beside it on Windows, the package's lib folder on Linux, Resources in a macOS bundle).
 fn library_path() -> Option<PathBuf> {
+    // development and tests only: a release build opens nothing its environment names
+    #[cfg(any(debug_assertions, test))]
     if let Some(path) = std::env::var_os("ORT_DYLIB_PATH") {
         return Some(PathBuf::from(path));
     }
@@ -54,7 +57,7 @@ fn providers() -> Option<&'static [&'static str]> {
         .get_or_init(|| {
             let path = library_path()?;
             #[cfg(windows)]
-            search_beside(&path);
+            load_beside(&path);
             // ort checks the library's API version and refuses an older one
             let builder = ort::init_from(&path).ok()?;
             // ONNX Runtime's Windows build logs telemetry events Windows may send to
@@ -115,10 +118,10 @@ fn cuda_runtime_present() -> bool {
 fn directml_present() -> bool {
     use windows::core::w;
     use windows::Win32::Foundation::FreeLibrary;
-    use windows::Win32::System::LibraryLoader::LoadLibraryW;
-    // SAFETY: a constant name; the module is freed at once
+    use windows::Win32::System::LibraryLoader::{LoadLibraryExW, LOAD_LIBRARY_SEARCH_DEFAULT_DIRS};
+    // SAFETY: a constant name; this reference is freed at once (load_beside keeps its own)
     unsafe {
-        match LoadLibraryW(w!("DirectML.dll")) {
+        match LoadLibraryExW(w!("DirectML.dll"), None, LOAD_LIBRARY_SEARCH_DEFAULT_DIRS) {
             Ok(module) => {
                 let _ = FreeLibrary(module);
                 true
@@ -128,14 +131,30 @@ fn directml_present() -> bool {
     }
 }
 
-/// Windows looks for a DLL's own imports (DirectML.dll, the providers) beside the
-/// executable, not beside the DLL that ort opens by its full path.
+/// Loads the app's DirectML.dll (when shipped) and the runtime with their own folder in the
+/// search for their imports: Windows otherwise looks beside the executable, not beside a DLL
+/// opened by its full path. Scoped to these loads, unlike SetDllDirectoryW. The modules stay
+/// loaded for the process's life, so ort's open and the provider's later DirectML.dll load
+/// find them by name.
 #[cfg(windows)]
-fn search_beside(library: &Path) {
-    if let Some(folder) = library.parent() {
-        let folder = windows::core::HSTRING::from(folder.as_os_str());
-        // SAFETY: a NUL-terminated path the call copies
-        let _ = unsafe { windows::Win32::System::LibraryLoader::SetDllDirectoryW(&folder) };
+fn load_beside(library: &Path) {
+    use windows::Win32::System::LibraryLoader::{
+        LoadLibraryExW, LOAD_LIBRARY_SEARCH_DEFAULT_DIRS, LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR,
+    };
+    let directml = library.with_file_name("DirectML.dll");
+    for path in [directml.as_path(), library] {
+        if !path.is_file() {
+            continue;
+        }
+        let path = windows::core::HSTRING::from(path.as_os_str());
+        // SAFETY: a NUL-terminated absolute path; the handle is kept, never freed
+        let _ = unsafe {
+            LoadLibraryExW(
+                &path,
+                None,
+                LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR | LOAD_LIBRARY_SEARCH_DEFAULT_DIRS,
+            )
+        };
     }
 }
 
@@ -206,28 +225,8 @@ impl Sessions {
 
 #[derive(Deserialize, Default)]
 struct LoadMeta {
-    path: Option<String>,
     threads: Option<usize>,
     providers: Option<Vec<String>>,
-}
-
-/// A path the page names inside the app's cache folder; one that leaves it is refused.
-fn cache_path(cache: &Path, relative: &str) -> Result<PathBuf, String> {
-    let relative = Path::new(relative);
-    if relative.as_os_str().is_empty()
-        || !relative
-            .components()
-            .all(|part| matches!(part, Component::Normal(_)))
-    {
-        return Err("The model's path must be inside the app's cache folder.".into());
-    }
-    let path = cache.join(relative);
-    let real = path.canonicalize().map_err(|e| e.to_string())?;
-    let root = cache.canonicalize().map_err(|e| e.to_string())?;
-    if !real.starts_with(&root) {
-        return Err("The model's path must be inside the app's cache folder.".into());
-    }
-    Ok(real)
 }
 
 fn dtype_name(ty: TensorElementType) -> Option<&'static str> {
@@ -463,29 +462,16 @@ fn run(meta: &RunMeta, body: &[u8]) -> Result<Vec<u8>, String> {
 }
 
 #[tauri::command]
-pub async fn native_onnx_load(
-    app: tauri::AppHandle,
-    request: Request<'_>,
-) -> Result<Response, String> {
+pub async fn native_onnx_load(request: Request<'_>) -> Result<Response, String> {
     let meta: LoadMeta = match super::request_meta(&request)? {
         Value::Null => LoadMeta::default(),
         meta => serde_json::from_value(meta).map_err(|e| e.to_string())?,
     };
     let body = crate::body_bytes(request.body()).map(|b| b.into_owned());
-    let path = match &meta.path {
-        Some(relative) => {
-            let cache = app.path().app_cache_dir().map_err(|e| e.to_string())?;
-            Some(cache_path(&cache, relative)?)
-        }
-        None => None,
-    };
     tauri::async_runtime::spawn_blocking(move || {
-        let model = match path {
-            Some(path) => std::fs::read(path).map_err(|e| e.to_string())?,
-            None => body
-                .filter(|b| !b.is_empty())
-                .ok_or("The request has no model.")?,
-        };
+        let model = body
+            .filter(|b| !b.is_empty())
+            .ok_or("The request has no model.")?;
         load(&model, &meta)
     })
     .await

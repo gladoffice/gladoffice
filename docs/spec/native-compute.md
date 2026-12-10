@@ -141,8 +141,8 @@ has no WebGPU, so on Linux the page's only other path is WebAssembly.
   **1.24.4**, the newest DirectML build; so `ort` asks for API 24) and shipped beside the
   app; it is never downloaded at runtime. `apps/desktop/scripts/onnxruntime.mjs` fetches
   Microsoft's release for the build's target at build time and checks its SHA-256 (pins in
-  the script). The app looks for it, in order: `ORT_DYLIB_PATH` (development and
-  tests), then the app's `onnxruntime/` folder (beside the executable on Windows,
+  the script). The app looks for it, in order: `ORT_DYLIB_PATH` (debug builds and
+  tests only; a release build ignores it), then the app's `onnxruntime/` folder (beside the executable on Windows,
   `../lib/gladoffice/onnxruntime/` on Linux, `../Resources/onnxruntime/` on macOS). No
   library, or one that fails to open: `onnx` is `null` in the probe and the page stays on
   WASM.
@@ -153,8 +153,10 @@ has no WebGPU, so on Linux the page's only other path is WebAssembly.
   opens NVIDIA's `libcudart.so.13` and `libcublas.so.13`; `directml` when the runtime has
   the DirectML provider and `DirectML.dll` loads (the app's own copy if shipped, else
   Windows' own); `coreml` when the runtime has it. A DirectML session runs without memory
-  patterns and sequentially, as that provider requires. On Windows the runtime's folder is
-  added to the DLL search path before it opens, so its own imports load from beside it.
+  patterns and sequentially, as that provider requires. On Windows the app's `DirectML.dll`
+  (when shipped) and the runtime are loaded first with `LoadLibraryExW` and
+  `LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR | LOAD_LIBRARY_SEARCH_DEFAULT_DIRS`, so their own imports
+  load from beside them; the process's DLL search path is never changed.
 - **Sessions.** At most **4** open sessions; opening a fifth closes the least recently used.
   A run on a closed session is an error (`The session is not open.`), on which the page
   loads the model again or falls back.
@@ -163,9 +165,8 @@ has no WebGPU, so on Linux the page's only other path is WebAssembly.
 
 `native_onnx_load` opens a session.
 
-- Body: the model's bytes (raw). Or an empty body and `path` in the metadata: a file inside
-  the app's cache folder, relative to it; a path that leaves it is refused.
-- `x-native-meta`: `{ "path"?: string, "threads"?: number, "providers"?: string[] }`.
+- Body: the model's bytes (raw).
+- `x-native-meta`: `{ "threads"?: number, "providers"?: string[] }`.
   `threads` is the intra-op thread count (default: ONNX Runtime's, the physical cores);
   `providers` is the order to try, the caller's order, keeping those the caps list has
   (default: the caps list's order). The first provider that opens the model wins; one that
@@ -245,7 +246,6 @@ Acceptance criteria (Rust, `native::onnx::tests`):
 - `a session over the cap closes the least recently used`
 - `a run on a released session is an error`
 - `a tensor whose length does not match its dims is refused`
-- `a cache path outside the cache folder is refused`
 - `the caps list gpus first and cpu always last`
 - `a load tries the callers providers in the callers order`
 - `the upscale model matches the WASM reference` (the real Real-ESRGAN model on a small

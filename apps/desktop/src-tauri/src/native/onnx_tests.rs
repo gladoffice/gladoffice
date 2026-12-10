@@ -277,33 +277,6 @@ fn a_load_tries_the_callers_providers_in_the_callers_order() {
     assert!(provider_order(&available, Some(&[])).is_empty());
 }
 
-#[test]
-fn a_cache_path_outside_the_cache_folder_is_refused() {
-    let root = std::env::temp_dir().join(format!("gladoffice-onnx-cache-{}", std::process::id()));
-    let cache = root.join("cache");
-    std::fs::create_dir_all(cache.join("models")).unwrap();
-    std::fs::write(cache.join("models/a.onnx"), b"x").unwrap();
-    std::fs::write(root.join("secret.onnx"), b"x").unwrap();
-    assert!(cache_path(&cache, "models/a.onnx").is_ok());
-    for bad in [
-        "../secret.onnx",
-        "models/../../secret.onnx",
-        "",
-        "/etc/passwd",
-    ] {
-        assert!(cache_path(&cache, bad).is_err(), "{bad}");
-    }
-    #[cfg(unix)]
-    {
-        std::os::unix::fs::symlink(root.join("secret.onnx"), cache.join("link.onnx")).unwrap();
-        assert!(
-            cache_path(&cache, "link.onnx").is_err(),
-            "a link out of the folder"
-        );
-    }
-    std::fs::remove_dir_all(&root).unwrap();
-}
-
 /// The image editor's real upscale model; its file is in git (packages/cutout/assets).
 fn upscale_model() -> Vec<u8> {
     std::fs::read(concat!(
