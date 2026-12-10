@@ -492,6 +492,115 @@ only at the upbeats (owner, 2026-12-03)`.
   cello's on every half bar, except the bars the record lists as muted and the final
   cadence (its D2 is printed an octave below the cello).
 
+### Cross-checked bulk import
+
+Owner decisions, 2026-12-11 (all "as recommended"): the classical collection grows to about
+1,000 pieces (233 in the library, Duet's MuseScore 3 deliveries, and bulk imports). The first
+bulk batch takes up to 300 new pieces from the cross-checkable rows of the survey
+(`recommended-new.csv`: works with at least two independent encodings, ranked by fame, not
+already in the library or in Duet's list). `scripts/classical-bulk.ts` does it, repeatably,
+from a job file outside the repository (`--jobs <file>`, default
+`<classical source>/bulk1/jobs.json`):
+
+- **Sources.** PDMX (MuseScore user files, PDMX v9) is accepted when its per-score licence is
+  CC0 or Public Domain with no licence conflict, and the composer and any arranger or editor
+  died in 1955 or earlier and the work was first published in 1930 or earlier (US rule;
+  music/interchange.md, Which pieces). OpenScore Lieder and Hauptstimme (OpenScore orchestral
+  movements, scores CC0) are accepted as before. Mutopia LilyPond files are not used here (no
+  converter on the import machine).
+- **Cross-check.** Each piece is imported from one encoding, the _primary_, and compared with
+  a second, independent encoding of the same movement (not a copy: another MuseScore score, or
+  another source). `crossCheck` (`scripts/cross-check.ts`) compares the written notes as they
+  are played (every repeat and jump followed, ties joined, the first note at beat 0; marks
+  that change how a note is played but not which note is written are left out: articulations,
+  ornaments, tremolos, pedal, arpeggios, slurs, techniques, dynamics). A pitch doubled at the
+  same time and length by two parts counts once. The two agree when every note, by pitch,
+  onset and duration in beats, is in both; the differing bars are listed otherwise. A piece
+  whose primary agrees with no other encoding is **held** (listed with the bars), never
+  guessed or merged from both.
+- **Which encoding.** Among the encodings that agree, the primary is the one whose
+  instrumentation is the original work's (the solo piano of a piano piece, the voice and piano
+  of a song, the string quartet of a quartet), then the one with more views. A pair of two
+  reductions of an orchestral or vocal work (melody only, piano reduction, other
+  instruments) is **rejected**.
+- **Title and instrumentation check.** Every row is read by title, subtitle, composer and part
+  names against the work before import (the survey found about 20 % wrong items:
+  arrangements, a wrong composer, a performer or band named as composer, a part's
+  instrumentation that is not the work's). Anything suspicious is **rejected** with the reason.
+- **Gate.** The primary passes the Classical pieces gate (above) with no recorded exception:
+  `checkScore` with no issue and every deviation explained, by the harmless-deviation rule
+  (music/interchange.md) or not at all. Any other unexplained deviation: **held** (not
+  imported), with the kinds listed. No note is changed and no deviation explained by hand.
+- **Long files.** A file that holds several movements of a whole work is skipped and listed;
+  a single movement of any length is taken.
+- **What it writes.** Per piece: the `.gladmusic` under `<classical source>/bulk1/`, built
+  from the piece's MusicXML pack file (MusicXML pack, below), so the pack file and the library
+  piece hold the same notes; `classical/<id>.json` (id `classical-<composer>-<work>`, the
+  meta, popularity from the survey's fame score scaled to 0–100) and
+  `classical/<id>.repairs.json` (work, composer and dates, publication evidence, the primary
+  and second encoding with licence, URL and archive path, the cross-check result, the
+  deviations with their rule). Then `classical.ts --only` adds them. `reports/classical-bulk.md`
+  lists every row of the batch: imported, held (with the differing bars or the unexplained
+  kinds) or rejected (with the reason).
+- **Names and descriptions.** English only, short and factual (Names and Descriptions above):
+  the best-known name, then one or two sentences of form, instrumentation, key and character
+  from the metadata. New pieces and composers wait for the translators
+  (`tests/awaiting-translators.ts`); `TODO.md` lists them for the next Dot package.
+
+Acceptance (`tests/classical-bulk.test.ts`): `cross-check agrees on the same notes however
+the parts, marks and repeats are written`, `cross-check lists the bars where two encodings
+differ`, `bulk import takes a piece only when its primary agrees with a second encoding and
+passes the gate`, `every bulk piece holds the notes of its MusicXML pack file`.
+
+### MusicXML pack
+
+Owner decisions, 2026-12-11. For every classical piece the library offers the score it was
+made from as compressed MusicXML (`.mxl`), the verified **source** encoding rather than an
+export of the `.gladmusic`:
+
+- **The file.** The source MusicXML, cut to the measures the piece uses, with the piece's
+  recorded repairs and corrections applied (none in a bulk piece), and its `identification`
+  rewritten: `work-title` and `movement-title` the piece's name, `creator type="composer"` the
+  composer (and arranger or editor where the record names one), `rights` "Public domain
+  composition. Encoding: <source licence>, <source URL>. Changes by GladOffice: CC0 1.0." and
+  `encoding` with `software` GladOffice, the date of the pack and `encoding-description`
+  naming the source (archive path or file) and what changed. Nothing else in the file
+  changes. `scripts/classical-scores.ts` writes `scores/<id>.mxl` and the whole pack
+  `scores/gladoffice-classical-musicxml.zip` (the `.mxl` files and a `README.txt` with the
+  licence and the list of pieces and sources) under `packages/music-library/`.
+- **Same notes.** Importing a piece's `.mxl` gives exactly the notes of its library piece:
+  every bar of every track, note for note (`every classical score file imports to the notes of
+its library piece`, `tests/classical-scores.test.ts`).
+- **Outside git.** The `.mxl` files and the zip are a packed group, `music-scores`
+  (architecture.md, Large files outside git), optional until its pack is published: fetched by
+  `bun run assets:fetch`, copied by the build into the library's `scores/` folder (beside
+  `pieces/`, so on the template site or the library's own origin; never a third-party URL) and
+  checked there by `check-web-build`. The catalogue marks a piece that has one with
+  `score: 1`.
+- **Existing pieces** (after the re-import comparison of 2026-12-11): a piece imported from
+  MusicXML (PDMX or OpenScore) uses that source, cut to its recorded measures, with its
+  repair record's corrections applied. A piece converted from LilyPond or MIDI (Mutopia,
+  Noctave) uses the MusicXML of the same work from the survey's clusters when its notes agree
+  with the library piece bar by bar (which also gives the piece its cross-check); else a
+  MusicXML exported from the `.gladmusic`, its `encoding-description` saying "generated from
+  the playback version; accidental spelling inferred". A piece read by OMR or by hand uses the
+  MusicXML of its OMR or transcription stage with its corrections applied, else the same
+  export. `reports/classical-scores.md` counts each route and lists the exported ones.
+
+**Download** (owner decision, 2026-12-11). Every piece's row has a **Download** button
+(`ml-download`) that opens a menu of exactly two formats: **GladOffice music (.gladmusic)**, the
+library file, and **MusicXML (.mxl)**: the pack's file where the catalogue marks one, else the
+music editor's MusicXML export of the piece. The menu is the shared dropdown menu of
+`@gladoffice/ui`, works with the keyboard (Enter, Space and the arrow keys; Escape closes it and
+returns focus) and its items show the pointer cursor. The downloaded file is named after the
+piece's name. The Classical masterpieces category shows one more link, **All classical scores
+(MusicXML, .zip)**, to the whole pack. The CLI writes either format: `music open <id> --out
+<file>` writes `.gladmusic`, or with an `.mxl` or `.musicxml` path the MusicXML as the menu
+does; MCP `music_library_open` the same. Acceptance (`tests/view.test.ts`): `a piece downloads
+as .gladmusic or as its MusicXML score from the row's menu`, `Classical masterpieces links the
+whole MusicXML pack`; (`packages/cli/tests/music-library.test.ts`) `music open writes the
+library piece as .gladmusic or MusicXML`.
+
 ### Composer names
 
 Owner, 2026-10-31. The library shows a classical composer in the interface language.
@@ -671,6 +780,14 @@ dist-music, else beside the template files`, `apps/web/tests/template-site.test.
   loads, the main ones wait for it rather than load twice). A shard that cannot be read leaves
   the view on the main library, which still loads its search data and names. The agent
   search (and so the background music picker) reads the main files and the shard's.
+- **Classical shard (2026-12-11).** The main catalogue was at 58.5 of its 64 KiB with 1,520
+  pieces, and the classical collection grows to about 1,000 (Cross-checked bulk import), so the
+  Classical masterpieces move to a shard of their own, `classical/` (`collection: "classical"`,
+  shaped as the Video scores shard; budgets unchanged, each file alone). Because the Default
+  order lists them first, the view loads this shard together with the main catalogue when it
+  opens, and its search data and names with the main ones; nothing a reader sees changes.
+  Acceptance: `the classical pieces are served from their own shard and listed first as before`
+  (`tests/catalog.test.ts`).
 - **Lookup by id.** `LibraryFiles.find(id)` (`src/files.ts`) is the one way a piece id becomes
   its catalogue entry: the main catalogue first, the shard's only when the id is not there.
   The library view, Home's piece links, the workspace control tool, the video editor's template
