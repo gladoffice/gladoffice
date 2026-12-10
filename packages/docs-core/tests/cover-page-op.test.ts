@@ -69,10 +69,12 @@ it('setCoverPage refuses an unknown preset and a removal without a cover', () =>
 })
 
 it("the Docs guide's cover advice goes through setCoverPage, never plain paragraphs", () => {
-  const cover = opsGuide()
-    .split('\n')
-    .filter((line) => /cover page/i.test(line))
-    .join('\n')
-  expect(cover).toContain('setCoverPage')
-  expect(cover).not.toContain('pageBreakBefore')
+  const lines = opsGuide().split('\n')
+  // the advice line itself: the op's own signature line also names a cover page
+  const advice = lines.filter((line) => line.startsWith('- "Add a cover page"'))
+  expect(advice).toHaveLength(1)
+  expect(advice[0]).toContain('one setCoverPage')
+  expect(lines.filter((line) => /cover page/i.test(line)).join('\n')).not.toContain(
+    'pageBreakBefore',
+  )
 })
