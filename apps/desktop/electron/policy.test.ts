@@ -1,6 +1,27 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
-import { mayLeave, ownOrigins, permissionAllowed } from './policy'
+import { ExternalLinks, mayLeave, ownOrigins, permissionAllowed } from './policy'
+
+describe('links that leave the app', () => {
+  it('a link opens in the browser after the user clicked or pressed a key, once per gesture', () => {
+    const gate = new ExternalLinks()
+    gate.input(1_000)
+    expect(gate.mayOpen('https://example.com/', 1_200)).toBe(true)
+    expect(gate.mayOpen('https://example.com/again', 1_300)).toBe(false)
+    gate.input(2_000)
+    expect(gate.mayOpen('http://example.com/', 2_100)).toBe(true)
+  })
+
+  it('no gesture, a stale one, or a scheme other than http(s): nothing opens', () => {
+    const gate = new ExternalLinks()
+    expect(gate.mayOpen('https://example.com/', 500)).toBe(false)
+    gate.input(1_000)
+    expect(gate.mayOpen('https://example.com/', 2_500)).toBe(false)
+    gate.input(3_000)
+    for (const url of ['file:///etc/passwd', 'mailto:a@b.c', 'javascript:alert(1)', 'app://x/'])
+      expect(gate.mayOpen(url, 3_100), url).toBe(false)
+  })
+})
 
 describe('permissions', () => {
   it('the app page asks on every route: its origin or any URL of it, hash routes included', () => {

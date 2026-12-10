@@ -21,7 +21,7 @@ import { confirmAgents, dialogCommands } from './dialogs'
 import { answer, makeGate, type Caller } from './gate'
 import { debuggingSwitch, launchArgv } from './launch'
 import { APP_HOST, desktopCsp, serveApp, serveContent } from './serve'
-import { isAppUrl, mayLeave, ownOrigins, permissionAllowed } from './policy'
+import { ExternalLinks, isAppUrl, mayLeave, ownOrigins, permissionAllowed } from './policy'
 import { placeOn, readWindowState, writeWindowState } from './window-state'
 
 /** the apps' CSP with our own sites, made at build time (electron/build.mjs) */
@@ -176,8 +176,14 @@ function protect(): void {
       if (!isAppUrl(url)) event.preventDefault()
     })
     contents.on('will-attach-webview', (event) => event.preventDefault())
+    const links = new ExternalLinks()
+    contents.on('input-event', (_, input) => {
+      if (/^(mouseDown|rawKeyDown|keyDown|gestureTap|touchStart)$/.test(input.type))
+        links.input(Date.now())
+    })
     contents.setWindowOpenHandler(({ url }) => {
-      if (url.startsWith('https:')) void shell.openExternal(url)
+      if (links.mayOpen(url, Date.now()))
+        shell.openExternal(url).catch((error: unknown) => console.warn(`Not opened: ${url}`, error))
       return { action: 'deny' }
     })
   })

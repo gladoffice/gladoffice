@@ -39,8 +39,10 @@ keeps its behaviour and its spec.
   process's event loop never waits on it. The bridge endpoint and the agent host keep their
   Tokio code unchanged.
 - **One window.** The app keeps one main window (`main`); editors stay frames inside it. No
-  `window.open`: `setWindowOpenHandler` denies every request and hands an `https:` URL to
-  `shell.openExternal` (the external-link rule in AGENTS.md).
+  `window.open`: `setWindowOpenHandler` denies every request and hands an `http:` or `https:`
+  URL to `shell.openExternal` (the external-link rule in AGENTS.md), one per click or key
+  press within a second of it: Electron has no popup blocker, and a script in a previewed
+  embed could otherwise open tabs without end.
 
 ## Rust layout
 

@@ -31,6 +31,28 @@ export function permissionAllowed(
   return !!mediaTypes?.length && mediaTypes.every((type) => type === 'audio')
 }
 
+/** how long after a click or key press a page may still open a link */
+const GESTURE_MS = 1_000
+
+/**
+ * Links a page opens in the system's browser (`window.open`, `target=_blank`). Electron has
+ * no popup blocker, so a script in an embed the user previewed could open tabs without end:
+ * one link per click or key press, soon after it, and only http(s).
+ */
+export class ExternalLinks {
+  private gesture = -Infinity
+
+  input(now: number): void {
+    this.gesture = now
+  }
+
+  mayOpen(url: string, now: number): boolean {
+    if (!/^https?:\/\//i.test(url) || now - this.gesture > GESTURE_MS) return false
+    this.gesture = -Infinity
+    return true
+  }
+}
+
 /** The https origins the CSP names: our own sites (AGENTS.md, No third-party requests). */
 export function ownOrigins(csp: string): Set<string> {
   return new Set([...csp.matchAll(/https:\/\/[^\s;]+/g)].map(([source]) => new URL(source).origin))
