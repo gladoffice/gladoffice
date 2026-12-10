@@ -150,14 +150,23 @@ multithreaded; two workbooks (two clients) do run at once.
 - `engine` is the page client's random id: each client has its own sessions, recalculation
   models and held archives, as each worker does; `dispose` (the client's `terminate`) drops
   them. Every call runs in `spawn_blocking`; each engine has its own lock.
-- An engine error is an ordinary `{ ok: false }`. A panic is caught, the engine is dropped
-  and the answer is `fatal`, as a WASM trap ends the worker: the editor reopens its file.
+- An engine error is an ordinary `{ ok: false }`.
 
-**Caps part.** `sheets` is true only in a build whose panics unwind
-(`cfg!(panic = "unwind")`). The release profile has `panic = "abort"`, under which an engine
-panic would close the app with every open document, where the WASM path loses only its
-worker; the release build therefore does not offer native sheets until its profile unwinds
-(an owner decision: binary size against safety).
+**Its own process.** Each page client's engine runs in a child process, so that a crash or
+a panic (the release profile keeps `panic = "abort"`) loses that engine only, as a WASM trap
+loses its worker, never the app with every open document. The child is the app binary
+started with `--sheets-engine` (`native/sheets_process.rs`; `main.rs` serves it before
+Tauri starts, so it opens no window): no second binary to sign and ship. It reads the
+command's frames from stdin and writes the answers to stdout, each with a u64 length first,
+after a `GLADSHEETS1` line that says it is ready. It starts on the client's first call; it
+ends on `dispose`, when the page that started it reloads (engines are keyed by the webview's
+label and the client's id), and with the app (its stdin closes). An idle engine is not
+ended: its open workbooks would be lost, as an idle worker's are not. When the child dies
+mid-call the answer is `fatal` (`The spreadsheet engine stopped`) and the editor reopens its
+file; the client's next call starts a fresh child. Inside the child a panic is still caught
+where it unwinds (tests and development builds) and dropped with the engine.
+
+**Caps part.** `sheets` is true in every desktop build; the mobile app answers false.
 
 **Page side.** `nativeSheetsWorker(wasm)` (`@gladoffice/platform/native-sheets`) is the
 engine worker for `XlsxWorkerClient`'s `workerFactory` (Sheets' editor, the AI attachment
@@ -170,22 +179,41 @@ the worker through `withNativeFallback`; a session opened in the worker (after a
 by a task's `openText`) is read there from then on. A failed call on a native session has
 nowhere else to go and is fatal.
 
+**TEXT().** Sheets formats TEXT() in recalculation with its own formatter (`set_text_format`,
+the JS `textFunction` its worker installs per session date system; spreadsheet.md, TEXT).
+The native engine has no JS to call, so before each recalculation it installs
+`native/sheets_text.rs` with the session's date system: IronCalc's own number formatter
+(`ironcalc_base::formatter`, already in the graph) for number codes, with the editor's
+answers where the two part (text sections and `@`, `General`, bare `£ ¥ €`, the sign of a
+one-section negative, `E+00`, fractions as numfmt's `dec2frac`), and dates, times and
+elapsed times (both date systems, `[h]`, `.000`) rendered there. `sheets_text_cases.json`,
+written from `textFunction` by the golden script (the editor's 35 cases and 24 common codes
+on 11 values in both date systems, 816 cases), holds both to the same answers:
+`native::sheets_text::tests` asserts the set of codes that still part.
+
 **Known differences.**
 
-- Sheets formats TEXT() in recalculation with its own formatter (`set_text_format`, a JS
-  callback its worker installs; spreadsheet.md, TEXT). The native engine has no JS to call
-  and uses IronCalc's formatter, so TEXT results can differ until that formatter runs in
-  Rust. As the release build does not offer native sheets, this shows only in development
-  builds.
-- A sheet's `tables` come in hash-map order: fixed in WASM (no random hash seed there),
-  random natively. The same tables, in another order.
+- TEXT: 721 of the 816 cases agree. A date or time code on a negative serial or one past
+  9999-12-31 (86 cases) answers the number natively, where numfmt writes dates Excel never
+  shows (`0:00` for -1, `-24:00` for an elapsed -1, a year past 9999). Nine of the editor's
+  corpus codes with literals between the digits of an exponent or a fraction (`|#|e-|#|`,
+  `|#\:#/#|` and the like) answer #VALUE! natively. The test's list of parting codes only
+  shrinks.
+- A sheet's `tables` come in hash-map order in the engine: fixed in WASM (no random hash
+  seed there), random natively. The native command sorts them by name, so the order is
+  stable; WASM's order is the hash order, so the two can still list the same tables in
+  another order (the golden test compares tables as a set).
 
 **Tests.** `apps/desktop/scripts/sheets-native-golden.mjs` runs the protocol's requests
 (open; readRange and readFormulaCells per sheet; two recalculations; archiveManifest,
 readEntries, scanEntries, a clean saveArchive; close) on the 31 sheet fixtures through the
-WASM build and writes `src/native/sheets_golden.json`; `cargo test --lib native::sheets`
+WASM build, with the editor's TEXT formatter installed, and writes
+`src/native/sheets_golden.json` and `src/native/sheets_text_cases.json` (run it with Bun: it
+imports sheets-core's TypeScript); `cargo test --lib native::sheets`
 replays them natively and compares every answer (byte results by hash). Rerun the script
-after an engine change. Vitest: `packages/platform/tests/native-sheets.test.ts` (the choice,
+after an engine change. `native::sheets_process::tests` run the engine in a child (the test
+binary itself), kill it mid-session (fatal for that client only, a fresh child after) and
+reload a page (its engines end, another page's stay). Vitest: `packages/platform/tests/native-sheets.test.ts` (the choice,
 the fallback, tasks in the worker, held and kept archives, dispose).
 
 #### Measured (Sheets)
@@ -218,6 +246,11 @@ the gain shrinks to the noise. Peak memory: native 1.41 GB, WASM (Node) 0.90 GB.
 against WASM 2,362 / 2,446 / 2,286 ms (1.6×); first recalculation 3,715 / 3,712 / 3,098 ms
 against 3,596 / 4,381 / 4,063 ms (1.1×); next 539 / 412 / 341 ms against 389 / 603 / 416 ms
 (the same).
+
+The child process's pipe on top (`native::sheets_process::tests::bench`, the same profile,
+18.7 MB workbook, load average 31 to 37): open through the child 972 / 973 / 956 ms against
+1,122 / 920 / 923 ms in process, about 40 ms (5 %) for writing the workbook to the child and
+reading the answer back.
 
 Reading: native opens large workbooks about 1.6 times faster and recalculates 1.1 to 1.4
 times faster; IronCalc is single-threaded, so recalculation gains come only from native code,
