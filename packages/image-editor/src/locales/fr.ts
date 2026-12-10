@@ -247,6 +247,7 @@ export default {
   foldGroup: 'Réduire le groupe',
   unfoldGroup: 'Développer le groupe',
   newAdjustmentLayer: 'Nouveau calque de réglage',
+  layersHere: 'Layers under the pointer',
   noPixels: 'Le calque actif ne contient aucun pixel.',
   lockLayer: 'Verrouiller le calque',
   unlockLayer: 'Déverrouiller le calque',

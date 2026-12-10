@@ -248,6 +248,7 @@ export default {
   foldGroup: 'Zwiń grupę',
   unfoldGroup: 'Rozwiń grupę',
   newAdjustmentLayer: 'Nowa warstwa dopasowania',
+  layersHere: 'Layers under the pointer',
   noPixels: 'Aktywna warstwa nie ma pikseli.',
   lockLayer: 'Zablokuj warstwę',
   unlockLayer: 'Odblokuj warstwę',

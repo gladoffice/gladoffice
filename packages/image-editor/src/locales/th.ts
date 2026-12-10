@@ -246,6 +246,7 @@ export default {
   foldGroup: 'ย่อกลุ่ม',
   unfoldGroup: 'ขยายกลุ่ม',
   newAdjustmentLayer: 'เลเยอร์ปรับแต่งใหม่',
+  layersHere: 'Layers under the pointer',
   noPixels: 'เลเยอร์ที่ใช้งานอยู่ไม่มีพิกเซล',
   lockLayer: 'ล็อกเลเยอร์',
   unlockLayer: 'ปลดล็อกเลเยอร์',

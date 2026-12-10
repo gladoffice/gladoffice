@@ -248,6 +248,7 @@ export default {
   foldGroup: 'समूह समेटें',
   unfoldGroup: 'समूह फैलाएँ',
   newAdjustmentLayer: 'नई एडजस्टमेंट लेयर',
+  layersHere: 'Layers under the pointer',
   noPixels: 'सक्रिय लेयर में कोई पिक्सल नहीं है।',
   lockLayer: 'लेयर लॉक करें',
   unlockLayer: 'लेयर अनलॉक करें',

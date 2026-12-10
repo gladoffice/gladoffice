@@ -19,9 +19,24 @@ import {
   cancelTransform,
   commitTransform,
   layerAt,
+  layersAt,
   renderTransform,
   startTransform,
 } from './transform'
+
+/**
+ * a right-click with the Move tool: the layers that show under the pointer, the topmost
+ * first, as a menu to pick the active one from (Tools › Move, Photoshop's); none, no menu
+ */
+export function onContextMenu(ed: EditorState, e: MouseEvent) {
+  e.preventDefault()
+  if (ed.tool !== 'move' || ed.moving || ed.mode || !ed.canvas) return
+  const layers = layersAt(ed.doc, ...toPicture(ed.view, ...local(ed, e)))
+  if (!layers.length) return
+  ed.flyout = null
+  ed.barMenu = null
+  ed.menu = { id: 'layers', x: e.clientX, y: e.clientY, layers }
+}
 
 function fingers(ed: EditorState): Fingers {
   const [[ax, ay], [bx, by]] = [...ed.touches.values()] as [[number, number], [number, number]]

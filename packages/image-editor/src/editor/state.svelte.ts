@@ -63,7 +63,7 @@ type LayersPanelComponent = Component<{
   onSelect: (index: number, target: 'pixels' | 'mask') => void
 }>
 /** the menus opened at an anchor (the menus beside File are the shared menu bar's: `barMenu`) */
-type MenuId = 'adjustment'
+type MenuId = 'adjustment' | 'layers'
 
 export class EditorState {
   readonly host: Host
@@ -339,7 +339,8 @@ export class EditorState {
 
   // ---- the rail's flyouts and the options bar's menus ----
   flyout = $state.raw<{ group: RailGroup; x: number; y: number } | null>(null)
-  menu = $state.raw<{ id: MenuId; x: number; y: number } | null>(null)
+  /** `layers`: the indices Move's right-click lists (onContextMenu) */
+  menu = $state.raw<{ id: MenuId; x: number; y: number; layers?: number[] } | null>(null)
   /** the open menu of the menu bar beside File (HeadMenus.svelte), bound to the shared MenuBar */
   barMenu = $state<string | null>(null)
   popup = $state<HTMLDivElement>()

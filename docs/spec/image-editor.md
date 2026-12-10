@@ -493,6 +493,14 @@ active layer`, `with a selection the active layer's pixels move`, `auto-select p
 layer by its lettering's box`, `auto-select picks a shape layer by its drawn pixels`; E2E
   (`e2e/web/image-editor-owner-1123.spec.ts`): `the Move tool picks the layer under the
 pointer and drags it in one press`.
+  **Right-click: the layers here** (Beta proposal P4, owner, 2026-11-26; Photoshop's): a
+  right-click on the canvas with Move (no drag or mode under way) opens a menu at the pointer
+  listing every layer that shows there, the topmost first, found as Auto-select finds one
+  (`layersAt`), the active one checked; a row makes that layer active. Where no layer shows,
+  no menu; other tools keep the canvas's right-click doing nothing. Menu mark
+  `data-pe-menu="layers"`, rows `data-pe-layer-pick`; its name `layersHere` ("Layers under the
+  pointer"). Acceptance (`tests/move-autoselect.test.ts`): `a right-click with Move lists the
+layers under the pointer and a row makes one active`.
   **Layer bounds** (owner, 2026-11-24; Photoshop's and Photopea's layer bounds): without a
   selection the Move tool works on the box round the active layer's content (its pixels
   that are not wholly transparent, `contentBox`: a text's lettering, a shape's drawn fill and
