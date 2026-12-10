@@ -187,3 +187,38 @@ WASM build and writes `src/native/sheets_golden.json`; `cargo test --lib native:
 replays them natively and compares every answer (byte results by hash). Rerun the script
 after an engine change. Vitest: `packages/platform/tests/native-sheets.test.ts` (the choice,
 the fallback, tasks in the worker, held and kept archives, dispose).
+
+#### Measured (Sheets)
+
+The engine alone, without the webview's IPC (not measurable here, see IPC throughput):
+native through `call()` as the command runs it (`native::sheets::tests::bench`, release
+profile at opt-level 3 without LTO; the shipped `s` profile measured 2,700 ms open and
+11,700 ms first recalculation at load 64), WASM through the same engine methods in Node
+(`apps/desktop/scripts/sheets-native-bench.mjs`, the generated speed build). Open the
+workbook; first recalculation with one edit (imports the IronCalc model, evaluates, reads
+A1:J20); next recalculation with another edit. Three runs each on a fresh engine,
+2026-12-10, 20 cores.
+
+`fixtures/corpus/xlsx/5def81e6d17a-test-performance.xlsx` (18.7 MB, 1.48 million cells,
+formulas), load average 20 to 22:
+
+| run | native open | WASM open | native first recalc | WASM first recalc | native next | WASM next |
+| --- | ----------- | --------- | ------------------- | ----------------- | ----------- | --------- |
+| 1   | 1,099 ms    | 2,363 ms  | 4,692 ms            | 7,552 ms          | 1,583 ms    | 2,306 ms  |
+| 2   | 1,107 ms    | 1,670 ms  | 5,153 ms            | 6,220 ms          | 2,066 ms    | 2,199 ms  |
+| 3   | 1,028 ms    | 1,710 ms  | 4,851 ms            | 5,899 ms          | 1,679 ms    | 2,310 ms  |
+
+Medians: open 1.10 s against 1.71 s (1.6×), first recalculation 4.85 s against 6.22 s
+(1.3×), next recalculation 1.68 s against 2.31 s (1.4×). The same file at load 49 to 51 gave
+open 1.74 s against 2.66 s but first recalculation 8.21 s against 7.33 s: under heavy load
+the gain shrinks to the noise. Peak memory: native 1.41 GB, WASM (Node) 0.90 GB.
+
+`fixtures/corpus/xlsx/d146d8e69740-ts24individual_occupation-transition-matrix-2011-to-2024.xls.xlsx`
+(10.6 MB, 2.9 million cells), load average 23 to 36: native open 1,468 / 1,482 / 1,560 ms
+against WASM 2,362 / 2,446 / 2,286 ms (1.6×); first recalculation 3,715 / 3,712 / 3,098 ms
+against 3,596 / 4,381 / 4,063 ms (1.1×); next 539 / 412 / 341 ms against 389 / 603 / 416 ms
+(the same).
+
+Reading: native opens large workbooks about 1.6 times faster and recalculates 1.1 to 1.4
+times faster; IronCalc is single-threaded, so recalculation gains come only from native code,
+not from cores. The other gain is room: past WASM's 4 GB a workbook opens only natively.
