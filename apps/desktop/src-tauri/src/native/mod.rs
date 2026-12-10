@@ -21,9 +21,13 @@ fn caps() -> Value {
     })
 }
 
+/// Async and off the main thread: the first probe opens ONNX Runtime and, on Linux, NVIDIA's
+/// libraries, which can take a second on a cold disk (a sync command runs on the UI thread).
 #[tauri::command]
-pub fn native_caps() -> Value {
-    caps()
+pub async fn native_caps() -> Result<Value, String> {
+    tauri::async_runtime::spawn_blocking(caps)
+        .await
+        .map_err(|e| e.to_string())
 }
 
 /// Returns its raw body unchanged: the IPC round trip measured in the real webview

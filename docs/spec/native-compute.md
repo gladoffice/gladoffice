@@ -82,7 +82,9 @@ slower. Large buffers therefore travel raw:
   does for `write_file`. Raw bodies then cost several times their size; this is Tauri's
   behaviour for every raw command and is not detected here.
 - **Heavy work never blocks the IPC thread:** a command that computes is `async` and runs
-  its work in `tauri::async_runtime::spawn_blocking`.
+  its work in `tauri::async_runtime::spawn_blocking` (a sync command runs on the UI thread).
+  So are `native_caps`, whose first probe opens ONNX Runtime and NVIDIA's libraries, and
+  `native_onnx_release`, whose dropped GPU session frees the provider's handles.
 
 ## Opt-out
 

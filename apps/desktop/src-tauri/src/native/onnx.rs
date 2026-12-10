@@ -506,9 +506,13 @@ pub async fn native_onnx_run(request: Request<'_>) -> Result<Response, String> {
         .map(Response::new)
 }
 
+/// Async: dropping a GPU session frees the provider's handles, kept off the UI thread.
 #[tauri::command]
-pub fn native_onnx_release(request: Request<'_>) -> Result<Response, String> {
-    release(&super::request_meta(&request)?)?;
+pub async fn native_onnx_release(request: Request<'_>) -> Result<Response, String> {
+    let meta = super::request_meta(&request)?;
+    tauri::async_runtime::spawn_blocking(move || release(&meta))
+        .await
+        .map_err(|e| e.to_string())??;
     Ok(Response::new(Vec::new()))
 }
 
