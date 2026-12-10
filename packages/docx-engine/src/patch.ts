@@ -1056,6 +1056,16 @@ export async function saveDocx(
   }
   const hfParts: Array<{ path: string; xml: string }> = []
   const hfRefTags: string[] = []
+  /**
+   * References dropped because their section's copy (`sourcePart`) goes into a new part: the
+   * old part may still be shared with another section, and its pictures (an old watermark)
+   * are not the copy's
+   */
+  const swappedRefs: Array<{
+    lastBlockIndex: number
+    kind: 'header' | 'footer'
+    variant: 'default' | 'first' | 'even'
+  }> = []
   const hfOverrides: string[] = []
   /** header-part rels rewritten for a picture watermark (path -> xml) */
   const hfRelsOut = new Map<string, string>()
@@ -1185,7 +1195,9 @@ export async function saveDocx(
         : undefined)
     const rId = existing ? hfReferenceRId(existing) : undefined
     const target = rId ? relTargets.get(rId) : undefined
-    if (target && rId) {
+    if (existing && hf.sourcePart && sectBlock?.docxIndex != null)
+      swappedRefs.push({ lastBlockIndex: sectBlock.docxIndex, kind, variant: hfType })
+    if (target && rId && !hf.sourcePart) {
       const path = resolveRelationshipTargetPath(docPath, target)
       if (!path) return
       const file = zip.file(path)
@@ -1252,7 +1264,7 @@ export async function saveDocx(
   const sectionRefTags = new Map<number, string[]>()
   const unlinkSectionHf = (xml: string, docxIndex: number): string => {
     let out = xml
-    for (const u of options.sectionHfUnlink ?? []) {
+    for (const u of [...(options.sectionHfUnlink ?? []), ...swappedRefs]) {
       if (u.lastBlockIndex !== docxIndex) continue
       out = removeHfReference(out, u.kind, u.variant ?? 'default')
     }
@@ -1273,7 +1285,9 @@ export async function saveDocx(
         : undefined)
     const rId = existing ? hfReferenceRId(existing) : undefined
     const target = rId ? relTargets.get(rId) : undefined
-    if (target && rId) {
+    if (existing && edit.hf.sourcePart)
+      swappedRefs.push({ lastBlockIndex: edit.lastBlockIndex, kind: edit.kind, variant })
+    if (target && rId && !edit.hf.sourcePart) {
       const path = resolveRelationshipTargetPath(docPath, target)
       if (!path) continue
       const file = zip.file(path)
@@ -1697,11 +1711,12 @@ export async function saveDocx(
     }
     // Inject newly created per-section header/footer references into the section's sectPr
     // (the reference must be the first sectPr child)
+    // dropped first: a swapped reference's replacement is among the new tags
+    if (fbDocxIndex !== undefined) xml = unlinkSectionHf(xml, fbDocxIndex)
     const refTags = fbDocxIndex !== undefined ? sectionRefTags.get(fbDocxIndex) : undefined
     if (refTags && refTags.length > 0) {
       xml = injectIntoSectPr(xml, refTags.join(''))
     }
-    if (fbDocxIndex !== undefined) xml = unlinkSectionHf(xml, fbDocxIndex)
     // The ink list is authoritative: old aidocs-ink runs go away, the desired
     // set is re-injected at its (possibly new) anchor paragraphs.
     if (options.inks !== undefined) xml = stripInkRuns(xml)
@@ -1758,11 +1773,11 @@ export async function saveDocx(
         if (options.pgNumType)
           xml = applyPageNumType(xml, options.pgNumType.fmt, options.pgNumType.start)
         if (options.titlePg !== undefined) xml = applyTitlePg(xml, options.titlePg)
+        xml = unlinkSectionHf(xml, block.docxIndex)
         // headerReference/footerReference must be the first sectPr children
         if (hfRefTags.length > 0) {
           xml = injectIntoSectPr(xml, hfRefTags.join(''))
         }
-        xml = unlinkSectionHf(xml, block.docxIndex)
       }
       const index = block.docxIndex
       if (index !== null) {
