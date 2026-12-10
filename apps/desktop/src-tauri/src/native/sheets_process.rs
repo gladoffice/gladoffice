@@ -220,6 +220,11 @@ fn end(keys: impl Fn(&str) -> bool) {
     gone.iter().for_each(|slot| slot.kill());
 }
 
+/// The app exits: every engine ends, busy or not.
+pub fn end_all() {
+    end(|_| true);
+}
+
 /// A page (re)loads in the webview `page`: the engines its last load started end, as its
 /// workers did.
 pub fn page_loading(page: &str) {

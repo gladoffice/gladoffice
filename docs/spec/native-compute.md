@@ -156,15 +156,28 @@ multithreaded; two workbooks (two clients) do run at once.
 a panic (the release profile keeps `panic = "abort"`) loses that engine only, as a WASM trap
 loses its worker, never the app with every open document. The child is the app binary
 started with `--sheets-engine` (`native/sheets_process.rs`; `main.rs` serves it before
-Tauri starts, so it opens no window): no second binary to sign and ship. It reads the
-command's frames from stdin and writes the answers to stdout, each with a u64 length first,
-after a `GLADSHEETS1` line that says it is ready. It starts on the client's first call; it
-ends on `dispose`, when the page that started it reloads (engines are keyed by the webview's
-label and the client's id), and with the app (its stdin closes). An idle engine is not
-ended: its open workbooks would be lost, as an idle worker's are not. When the child dies
-mid-call the answer is `fatal` (`The spreadsheet engine stopped`) and the editor reopens its
-file; the client's next call starts a fresh child. Inside the child a panic is still caught
-where it unwinds (tests and development builds) and dropped with the engine.
+Tauri starts, so it opens no window; the flag is read with `args_os`, so a launch name that
+is not UTF-8 still reaches the app's own relaunch): no second binary to sign and ship. On
+Linux it runs `/proc/self/exe`, the same binary even after a package upgrade replaced the
+file. It reads the command's frames from stdin and writes the answers to a copy of its
+stdout, each with a u64 length first, after a `GLADSHEETS1` line that says it is ready;
+its fd 1 (Windows: its standard output handle) then points at stderr, which is null, so what
+the engine prints (IronCalc's importer `println!`s features it does not know) never reaches
+the frames. The parent refuses a length past any frame's, never allocates from a length
+alone, and takes any unreadable reply as the engine's death.
+
+It starts on the client's first call. It ends on `dispose`, when the editor frame that
+started it is removed (the frame lists its engines, `pageSheetsEngines`, and the shell ends
+that list when the tab closes or the frame reloads: a removed frame runs no `terminate`),
+when the page that started it reloads (engines are keyed by the webview's label and the
+client's id), and with the app (`RunEvent::Exit`, or its stdin closes). Ending kills the
+process even mid-call, so a timed-out recalculation does not run on; ended ids are
+remembered, so a late call (a fire-and-forget `release`) never starts one again, and a
+`release` never starts a process. An idle engine is not ended: its open workbooks would be
+lost, as an idle worker's are not. When the child dies mid-call the answer is `fatal`
+(`The spreadsheet engine stopped`) and the editor reopens its file; the client's next call
+starts a fresh child. Inside the child a panic is still caught where it unwinds (tests and
+development builds) and dropped with the engine.
 
 **Caps part.** `sheets` is true in every desktop build; the mobile app answers false.
 
@@ -184,18 +197,23 @@ the JS `textFunction` its worker installs per session date system; spreadsheet.m
 The native engine has no JS to call, so before each recalculation it installs
 `native/sheets_text.rs` with the session's date system: IronCalc's own number formatter
 (`ironcalc_base::formatter`, already in the graph) for number codes, with the editor's
-answers where the two part (text sections and `@`, `General`, bare `£ ¥ €`, the sign of a
+answers where the two part (text sections and `@`, `General` as numfmt and Excel write it:
+11 characters, 10 significant digits or the exponent form, bare `£ ¥ €`, the sign of a
 one-section negative, `E+00`, fractions as numfmt's `dec2frac`), and dates, times and
-elapsed times (both date systems, `[h]`, `.000`) rendered there. `sheets_text_cases.json`,
-written from `textFunction` by the golden script (the editor's 35 cases and 24 common codes
-on 11 values in both date systems, 816 cases), holds both to the same answers:
-`native::sheets_text::tests` asserts the set of codes that still part.
+elapsed times (both date systems, `[h]`, `.000`, `a/p` in the code's case, a date code with
+a text section after it as Format Cells writes them) rendered there.
+`sheets_text_cases.json`, written from `textFunction` by the golden script (the editor's 35
+cases and 30 common codes on 17 values, General's hard ones among them, in both date
+systems: 1,378 cases), holds both to the same answers: `native::sheets_text::tests` asserts
+the set of codes that still part.
 
 **Known differences.**
 
-- TEXT: 721 of the 816 cases agree. A date or time code on a negative serial or one past
-  9999-12-31 (86 cases) answers the number natively, where numfmt writes dates Excel never
-  shows (`0:00` for -1, `-24:00` for an elapsed -1, a year past 9999). Nine of the editor's
+- TEXT: 1,244 of the 1,378 cases agree. A date or time code on a negative serial or one past
+  9999-12-31 (106 cases) answers General natively, where numfmt writes dates Excel never
+  shows (`0:00` for -1, `-24:00` for an elapsed -1, a year past 9999). A number past a
+  double's 15 significant digits under a digit code (19 cases) shows the double's digits,
+  where numfmt shows float noise (`…011,999,980.00`) and Excel zeros. Nine of the editor's
   corpus codes with literals between the digits of an exponent or a fraction (`|#|e-|#|`,
   `|#\:#/#|` and the like) answer #VALUE! natively. The test's list of parting codes only
   shrinks.
@@ -213,8 +231,11 @@ imports sheets-core's TypeScript); `cargo test --lib native::sheets`
 replays them natively and compares every answer (byte results by hash). Rerun the script
 after an engine change. `native::sheets_process::tests` run the engine in a child (the test
 binary itself), kill it mid-session (fatal for that client only, a fresh child after) and
-reload a page (its engines end, another page's stay). Vitest: `packages/platform/tests/native-sheets.test.ts` (the choice,
-the fallback, tasks in the worker, held and kept archives, dispose).
+reload a page (its engines end, another page's stay), recalculate a workbook whose import
+prints, dispose a busy engine, and call a disposed one. Vitest:
+`packages/platform/tests/native-sheets.test.ts` (the choice, the fallback, tasks in the
+worker, held and kept archives, dispose, the page's engine list, a failed request) and
+`apps/web/tests/workspace-sheets-engines.test.ts` (closing a tab ends its frame's engines).
 
 #### Measured (Sheets)
 

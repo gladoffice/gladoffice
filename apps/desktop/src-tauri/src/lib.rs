@@ -751,6 +751,8 @@ pub fn run() {
                 if let Some(agents) = _app.try_state::<Arc<agents::Agents>>() {
                     agents.shutdown();
                 }
+                // a busy engine would outlive the app (and hold its binary for an update)
+                native::sheets_process::end_all();
             }
             // macOS hands double-clicked files over through this event, not argv;
             // they are filtered like launch arguments before being granted.
