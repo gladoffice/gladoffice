@@ -140,14 +140,16 @@ its encoder (libjxl) is a C++ build with CMake, not a simple dependency.
   size that does not match the bytes, an empty picture or another format is an error.
 - **Caps part:** `"imageEncode": ["avif"]`; an app before this answers no `imageEncode`,
   which the page reads as none.
-- **The same settings mean the same thing.** `quality` is the web encoder's 0–100 scale
+- **The same setting gives the same file.** `quality` is the web encoder's 0–100 scale
   (libavif's): libavif turns it into libaom's 0–63 quantizer, `⌊((100 − q) × 63 + 50) / 100⌋`,
-  which libaom maps to AV1's quantizer index (`4 × n`, 249 and 255 at the top). The app
-  picks the ravif quality whose own mapping gives the same index, so a picture saved at 60
-  in the app and in the browser is quantized alike. Speed 6 and 8-bit output, as the web
-  encoder's defaults. An opaque picture gets no alpha plane (ravif, as libavif); the alpha
-  plane uses the same quality, as the web encoder's `qualityAlpha: -1`. rav1e writes 4:4:4
-  chroma where libaom writes 4:2:0, so files differ somewhat in size (Measured below).
+  which libaom maps to AV1's quantizer index (`4 × n`, 249 and 255 at the top). rav1e
+  writes 4:4:4 chroma where libaom writes 4:2:0, so at the same index its files are about
+  35% larger and finer. The app therefore uses that index plus 24 (at most 255) and picks
+  the ravif quality whose own mapping gives it: a picture saved at 60 or 80 in the app and
+  in the browser then has about the same size and the same SSIM and PSNR (Measured below).
+  Speed 6 and 8-bit output, as the web encoder's defaults. An opaque picture gets no alpha
+  plane (ravif, as libavif); the alpha plane uses the same quality, as the web encoder's
+  `qualityAlpha: -1`.
 - **Threads:** rayon's global pool, one thread per core, shared by the pictures a batch
   encodes at once, so parallel lanes never multiply the threads. rav1e splits a picture
   into tiles and encodes them in parallel.
@@ -164,7 +166,7 @@ Acceptance criteria:
 
 - Rust (`cargo test --lib native::image_encode`): `an_opaque_picture_encodes_as_avif`,
   `a_transparent_picture_keeps_an_alpha_plane`, `higher_quality_is_larger`,
-  `wrong_sizes_are_refused`, `the_quality_scale_matches_libavifs_quantizer`.
+  `wrong_sizes_are_refused`, `the_quality_scale_follows_libavifs_quantizer`.
 - Vitest (`packages/image-editor/tests/avif-native.test.ts`): `the browser encodes with
 WASM and never asks the app`, `an app without a native AVIF encoder encodes with WASM`,
   `the desktop app encodes natively: the RGBA bytes raw, the settings as metadata`,

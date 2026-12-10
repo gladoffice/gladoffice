@@ -19,9 +19,14 @@ struct Meta {
     quality: f32,
 }
 
-/// libavif's quality as ravif's: the same AV1 quantizer index (0–255). libavif turns
-/// `quality` into libaom's 0–63 quantizer, which libaom maps to `4 × q` (249 and 255 at the
-/// top); ravif maps its own 1–100 scale to the index by three straight pieces, inverted here.
+/// rav1e writes 4:4:4 chroma where libaom writes 4:2:0: at the same AV1 quantizer index its
+/// files are about 35% larger. 24 steps coarser gives files of the web encoder's size with
+/// the same SSIM and PSNR, measured at 60 and 80 (native-compute.md, Image encoding).
+const INDEX_STEP_FOR_444: f32 = 24.0;
+
+/// libavif's quality as ravif's. libavif turns `quality` into libaom's 0–63 quantizer, which
+/// libaom maps to the AV1 quantizer index `4 × q` (249 and 255 at the top); ravif maps its own
+/// 1–100 scale to the index by three straight pieces, inverted here.
 fn ravif_quality(libavif_quality: f32) -> f32 {
     let q = libavif_quality.clamp(0.0, 100.0);
     let aom = ((100.0 - q) * 63.0 + 50.0) / 100.0;
@@ -31,7 +36,7 @@ fn ravif_quality(libavif_quality: f32) -> f32 {
         62 => 249.0,
         n => 4.0 * n as f32,
     };
-    let t = index / 255.0;
+    let t = (index + INDEX_STEP_FOR_444).min(255.0) / 255.0;
     let quality = if t <= 0.18 * 2.6 {
         1.0 - t / 2.6
     } else if t < 0.75 {
@@ -61,9 +66,8 @@ pub fn encode_avif(
         .collect();
     debug_assert_eq!(rgba.len(), pixels);
     let quality = ravif_quality(quality);
-    // Speed 6 matches the web encoder's (libaom's cpu-used 6) time-for-size trade best;
-    // 8-bit as the web encoder writes. Threads: rayon's global pool, one per core, shared by
-    // the pictures of a batch encoded at once.
+    // speed 6 and 8 bits as the web encoder; rayon's global pool (a thread per core) is
+    // shared by the pictures a batch encodes at once
     let encoded = Encoder::new()
         .with_quality(quality)
         .with_alpha_quality(quality)
@@ -162,8 +166,8 @@ mod tests {
     }
 
     #[test]
-    fn the_quality_scale_matches_libavifs_quantizer() {
-        // libavif 60 → libaom 25 → index 100; ravif's index of the answer must be 100
+    fn the_quality_scale_follows_libavifs_quantizer() {
+        // libavif 60 → libaom 25 → index 100; ravif's index of the answer is 24 coarser
         let index = |q: f32| {
             let q = q / 100.0;
             let x = if q >= 0.82 {
@@ -181,12 +185,10 @@ mod tests {
             (60.0, 100),
             (30.0, 176),
             (10.0, 228),
+            (0.0, 255),
         ] {
-            assert_eq!(
-                index(ravif_quality(libavif)),
-                aom_index,
-                "libavif {libavif}"
-            );
+            let expected = (aom_index + 24).min(252); // ravif's coarsest index at quality 1
+            assert_eq!(index(ravif_quality(libavif)), expected, "libavif {libavif}");
         }
     }
 
@@ -206,19 +208,41 @@ mod tests {
             .collect();
         files.sort();
         let photos: Vec<Vec<u8>> = files.iter().map(|p| std::fs::read(p).unwrap()).collect();
-        for run in 0..3 {
-            let start = std::time::Instant::now();
-            let sizes: Vec<usize> = photos
-                .iter()
-                .map(|p| encode_avif(p, w, h, 60.0).unwrap().len())
-                .collect();
-            println!(
-                "run {run}: {} photos {:.2} s, {} bytes in all, sizes {:?}",
-                photos.len(),
-                start.elapsed().as_secs_f64(),
-                sizes.iter().sum::<usize>(),
-                sizes
-            );
+        // the files themselves, at `$AVIF_BENCH_Q`, for comparing sizes and fidelity
+        if let Ok(out) = std::env::var("AVIF_BENCH_OUT") {
+            let q: f32 = std::env::var("AVIF_BENCH_Q").map_or(60.0, |q| q.parse().unwrap());
+            for (file, photo) in files.iter().zip(&photos) {
+                let name = file.with_extension("avif");
+                let path = std::path::Path::new(&out).join(name.file_name().unwrap());
+                std::fs::write(path, encode_avif(photo, w, h, q).unwrap()).unwrap();
+            }
+            return;
+        }
+        // one at a time, then four at once as Batch convert's lanes on this machine
+        for lanes in [1usize, 4] {
+            for run in 0..3 {
+                let load = std::fs::read_to_string("/proc/loadavg").unwrap_or_default();
+                let start = std::time::Instant::now();
+                let next = std::sync::atomic::AtomicUsize::new(0);
+                let total = std::sync::atomic::AtomicUsize::new(0);
+                std::thread::scope(|s| {
+                    for _ in 0..lanes {
+                        s.spawn(|| loop {
+                            let i = next.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                            let Some(p) = photos.get(i) else { break };
+                            let n = encode_avif(p, w, h, 60.0).unwrap().len();
+                            total.fetch_add(n, std::sync::atomic::Ordering::Relaxed);
+                        });
+                    }
+                });
+                println!(
+                    "run {run}: lanes {lanes}, {} photos {:.2} s, load {}, {} bytes",
+                    photos.len(),
+                    start.elapsed().as_secs_f64(),
+                    load.split(' ').next().unwrap_or("?"),
+                    total.into_inner()
+                );
+            }
         }
     }
 }
