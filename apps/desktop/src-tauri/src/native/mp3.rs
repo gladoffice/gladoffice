@@ -31,7 +31,7 @@ fn encode(bytes: &[u8], meta: &Meta) -> Result<Vec<u8>, String> {
     if meta.kbps != 0 && !(32..=320).contains(&meta.kbps) {
         return Err(format!("{} kbit/s is not encoded natively.", meta.kbps));
     }
-    if bytes.is_empty() || bytes.len() % 8 != 0 || bytes.len() > MAX_BYTES {
+    if bytes.is_empty() || !bytes.len().is_multiple_of(8) || bytes.len() > MAX_BYTES {
         return Err("The sound is not stereo float samples of a size encoded natively.".into());
     }
     let pcm: Vec<f32> = bytes
