@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-// Temporary: the names and behaviour of `@gladoffice/platform/native-compute`
-// (docs/spec/native-compute.md) until that module merges; deleted then, and `native.ts`
-// imports the platform's.
+// Temporary shim, DELETE AT THE MERGE with feat/native-bridge (b0c58bc807): the names and
+// behaviour of `@gladoffice/platform/native-compute` (docs/spec/native-compute.md); then
+// `index.ts` imports the platform's and this package depends on @gladoffice/platform.
 
-export interface NativeCaps {
+interface NativeCaps {
   version: number
   onnx: { providers: string[] } | null
   sheets: boolean

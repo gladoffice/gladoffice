@@ -371,6 +371,8 @@ fn hide_window(_command: &mut Command) {}
 /// Answers the converted document's bytes.
 #[tauri::command]
 pub async fn native_libreoffice_convert(request: Request<'_>) -> Result<Response, String> {
+    // at the merge with feat/native-bridge this becomes `super::request_meta(&request)`
+
     let header = request
         .headers()
         .get("x-native-meta")
