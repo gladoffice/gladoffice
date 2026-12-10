@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { decodeFrame } from '../src/native-compute'
-import { decodeAnswer, encodeCall, nativeSheetsWorker } from '../src/native-sheets'
+import { decodeAnswer, nativeSheetsWorker } from '../src/native-sheets'
+import { encodeCall, endSheetsEngines, pageSheetsEngines } from '../src/native-sheets-engines'
 
 interface Call {
   engine: string
@@ -144,20 +145,38 @@ describe('native sheets engine (docs/spec/native-compute.md, Sheets)', () => {
     expect(new Set(link.calls.map((call) => call.engine)).size).toBe(1)
   })
 
-  it('a failed native open falls back to WASM, and that session stays there', async () => {
+  it('a native open that cannot run falls back to WASM, and that session stays there', async () => {
     const wasm = fakeWorker()
     vi.spyOn(console, 'warn').mockImplementation(() => {})
-    const link = nativeLink((call) =>
-      call.command === 'open'
-        ? frame({ ok: false, message: 'refused', fatal: false })
-        : ok({ native: call.command }),
-    )
+    const link = nativeLink((call) => {
+      if (call.command === 'open') throw new Error('The spreadsheet engine did not start')
+      return ok({ native: call.command })
+    })
     const worker = nativeSheetsWorker(() => wasm as unknown as Worker, link)
     const { next } = client(worker)
     const bytes = new Uint8Array([7])
     worker.postMessage({ id: 1, command: 'open', args: [{ held: 1, bytes }] })
     expect((await next(1)).result).toEqual({ wasm: 'open' })
     expect(wasm.posted[0]!.args[0]).toEqual({ held: 1, bytes })
+  })
+
+  it('a file the native engine refuses is answered once, not opened again in WASM', async () => {
+    const wasm = fakeWorker()
+    const link = nativeLink((call) =>
+      call.command === 'open'
+        ? frame({ ok: false, message: 'not a workbook', fatal: false })
+        : ok({ native: call.command }),
+    )
+    let started = 0
+    const worker = nativeSheetsWorker(() => (started++, wasm as unknown as Worker), link)
+    const { next } = client(worker)
+    worker.postMessage({ id: 1, command: 'open', args: [{ held: 1, bytes: new Uint8Array([7]) }] })
+    expect(await next(1)).toMatchObject({ id: 1, ok: false, fatal: false })
+    expect(started).toBe(0)
+    // and its archive was not taken as held: the next call sends the bytes again
+    worker.postMessage({ id: 2, command: 'archiveManifest', args: [{ held: 1 }] })
+    await next(2)
+    expect(link.calls[1]!.args[0]).toMatchObject({ held: 1, bytes: { $bytes: [0, 1] } })
   })
 
   it('a host task runs in the worker, with a held archive the worker has not seen', async () => {
@@ -202,5 +221,39 @@ describe('native sheets engine (docs/spec/native-compute.md, Sheets)', () => {
     await vi.waitFor(() =>
       expect(link.calls.map((call) => call.command)).toEqual(['saveArchive', 'release', 'dispose']),
     )
+  })
+
+  it('the page lists its native engines, so a removed frame’s can be ended from outside', async () => {
+    pageSheetsEngines().clear()
+    const link = nativeLink(() => ok(null))
+    const worker = nativeSheetsWorker(() => fakeWorker() as unknown as Worker, link)
+    const { next } = client(worker)
+    worker.postMessage({ id: 1, command: 'prewarm', args: [] })
+    await next(1)
+    const engine = link.calls[0]!.engine
+    const engines = pageSheetsEngines()
+    expect(engines.has(engine)).toBe(true)
+    // the shell ends them when the frame goes without its own terminate
+    const ended: string[] = []
+    await endSheetsEngines(engines, async (frame) => {
+      const call = decodeFrame(frame).meta as Call
+      ended.push(`${call.command} ${call.engine}`)
+    })
+    expect(ended).toEqual([`dispose ${engine}`])
+    expect(engines.size).toBe(0)
+  })
+
+  it('one failed request answers itself and the next still runs', async () => {
+    const link = nativeLink(() => ok(null), false)
+    let starts = 0
+    const worker = nativeSheetsWorker(() => {
+      if (starts++ === 0) throw new Error('no worker')
+      return fakeWorker() as unknown as Worker
+    }, link)
+    const { next } = client(worker)
+    worker.postMessage({ id: 1, command: 'open', args: [] })
+    worker.postMessage({ id: 2, command: 'open', args: [] })
+    expect(await next(1)).toMatchObject({ id: 1, ok: false, fatal: false })
+    expect(await next(2)).toMatchObject({ id: 2, ok: true })
   })
 })

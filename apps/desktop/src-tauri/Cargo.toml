@@ -81,8 +81,8 @@ webview2-com = "0.39"
 windows-core = "0.62"
 # ReplaceFileW for atomic saves that keep the replaced file's ACL (src/atomic_save.rs);
 # LibraryLoader for ONNX Runtime's DLL folder and the DirectML check (src/native/onnx.rs);
-# SetStdHandle for the spreadsheet engine's protocol channel (src/native/sheets_process.rs)
-windows = { version = "0.62", features = ["Win32_Foundation", "Win32_Storage_FileSystem", "Win32_Globalization", "Win32_System_LibraryLoader", "Win32_System_Console"] }
+# SetStdHandle and a kill-on-close job for the spreadsheet engines (src/native/sheets_process.rs)
+windows = { version = "0.62", features = ["Win32_Foundation", "Win32_Storage_FileSystem", "Win32_Globalization", "Win32_System_LibraryLoader", "Win32_System_Console", "Win32_System_JobObjects", "Win32_System_Threading", "Win32_Security"] }
 
 # Android: reqwest's certificate checks ask the system through the JVM, which
 # rustls-platform-verifier must be given once (src/mobile.rs).

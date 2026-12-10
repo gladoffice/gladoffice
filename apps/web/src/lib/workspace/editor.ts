@@ -19,6 +19,7 @@ import {
 } from '../../protocol'
 import { STALE_BUILD_EVENT, isStaleChunkError } from '../../stale-build'
 import { createFront } from '@gladoffice/platform/front'
+import { endSheetsEngines, pageSheetsEngines } from '@gladoffice/platform/native-sheets-engines'
 import { Tab, ai, linkedTabs, requests, workspace } from './state.svelte'
 import { type WorkspaceAgentMount, createWorkspaceAgentMount } from '../../workspace-agent'
 import {
@@ -399,6 +400,9 @@ export function connect(tab: Tab): void {
   // typing in the editor keeps the idle preload waiting (shell.md, No editor before the first open)
   try {
     if (tab.frame?.contentWindow) {
+      // a reloaded frame's earlier engines are its last load's: they end now
+      if (tab.sheetsEngines?.size) void endSheetsEngines(tab.sheetsEngines)
+      tab.sheetsEngines = pageSheetsEngines(tab.frame.contentWindow)
       watchActivity(tab.frame.contentWindow)
       // and a recovery copy waits for it to rest (docs/spec/quality.md, Recovery copies)
       watchInput(tab.frame.contentWindow)
