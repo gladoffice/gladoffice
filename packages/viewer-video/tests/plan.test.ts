@@ -10,6 +10,7 @@ import {
   planVideo,
   recorderNotices,
   saveNotices,
+  withInstallAdvice,
   type PlanEnv,
 } from '../src/plan'
 
@@ -213,6 +214,29 @@ describe('Save As codecs', () => {
     expect(saveNotices('mp4', { scaled: null, soundDropped: true, opus: true })).toEqual([
       { key: 'noSound', params: { format: 'MP4' } },
     ])
+  })
+
+  test('the Opus-sound notice carries the install advice where it brings AAC', () => {
+    const opus = saveNotices('mp4', { scaled: null, soundDropped: false, opus: true })
+    const apt = { command: 'sudo apt install gstreamer1.0-plugins-bad', aac: true }
+    expect(withInstallAdvice(opus, apt)).toEqual([
+      { key: 'opusSound', params: {} },
+      { key: 'installAdvice', params: { command: apt.command } },
+    ])
+    expect(withInstallAdvice(opus, { command: null, aac: true })).toEqual([
+      { key: 'opusSound', params: {} },
+      { key: 'installAdviceGeneric', params: {} },
+    ])
+    // a browser, Fedora (no AAC from the advice) and an AppImage (no install helps): none
+    for (const help of [
+      null,
+      { command: 'sudo dnf install x', aac: false },
+      { command: null, aac: true, appimage: true },
+    ])
+      expect(withInstallAdvice(opus, help)).toEqual(opus)
+    // sound dropped or scaled down: other causes, no advice
+    const other = saveNotices('mp4', { scaled: { width: 2, height: 2 }, soundDropped: true })
+    expect(withInstallAdvice(other, apt)).toEqual(other)
   })
 
   test('the MediaRecorder route says Opus sound when it records MP4 with Opus and sound', () => {

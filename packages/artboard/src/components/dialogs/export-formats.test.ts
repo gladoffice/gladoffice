@@ -1,7 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // The notice after a video export (docs/spec/video.md, 4; docs/spec/desktop.md, Linux media).
 import { describe, expect, it } from 'vitest'
-import { asksMediaHelp, needsCodecHelp, noticeHelp, videoNotice } from './export-formats'
+import {
+  asksMediaHelp,
+  exportNotice,
+  needsCodecHelp,
+  noticeHelp,
+  videoNotice,
+} from './export-formats'
 
 const APT = { command: 'sudo apt install gstreamer1.0-plugins-bad', aac: true }
 const DNF = {
@@ -121,5 +127,31 @@ describe('videoNotice', () => {
     expect(videoNotice(['morph'], [], [], 'mp4', 'mp4', APT)).toBe(
       'Exported. Morph plays as a fade.',
     )
+  })
+})
+
+describe('exportNotice', () => {
+  const out = (notes: string[]) => ({ notes, simplified: [], skipped: [], ext: 'webm' })
+
+  it("Batch convert's video notice carries the install advice the Export dialog shows", async () => {
+    let asked = 0
+    const ask = async () => (asked++, APT)
+    const told = await exportNotice(out(['fallback', 'no-h264']), 'mp4', ask)
+    expect(told).toEqual({
+      text: videoNotice(['fallback', 'no-h264'], [], [], 'webm', 'mp4', APT),
+      help: APT,
+    })
+    expect(told.text).toContain(APT.command)
+    // notes no install helps never ask the desktop app
+    expect(await exportNotice(out(['morph']), 'mp4', ask)).toEqual({
+      text: 'Exported. Morph plays as a fade.',
+      help: null,
+    })
+    expect(asked).toBe(1)
+    // a browser: the browser's wording, no help
+    expect(await exportNotice(out(['fallback', 'no-h264']), 'mp4', async () => null)).toEqual({
+      text: 'Exported. This browser cannot write MP4, so the video was saved as WebM.',
+      help: null,
+    })
   })
 })

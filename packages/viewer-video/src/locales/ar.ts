@@ -31,4 +31,7 @@ export default {
   // English until translated
   opusSound:
     'الصوت بترميز Opus لأن هذا المتصفح لا يستطيع ترميز AAC. قد يتعذّر تشغيله في بعض المشغّلات والتطبيقات',
+  installAdvice: 'لإضافة دعم MP4 (H.264 وAAC)، نفّذ {command} في الطرفية ثم أعد تشغيل GladOffice.',
+  installAdviceGeneric:
+    'لإضافة دعم MP4 (H.264 وAAC)، ثبّت إضافات GStreamer من مجموعة «Bad» الخاصة بتوزيعتك، ثم أعد تشغيل GladOffice.',
 } satisfies Record<keyof typeof en, string>

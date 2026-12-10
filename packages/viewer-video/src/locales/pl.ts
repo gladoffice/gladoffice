@@ -32,4 +32,8 @@ export default {
   // English until translated
   opusSound:
     'Dźwięk zapisano w formacie Opus, ponieważ ta przeglądarka nie może kodować w AAC. Niektóre odtwarzacze i aplikacje mogą go nie odtworzyć',
+  installAdvice:
+    'Aby dodać obsługę MP4 (H.264 i AAC), uruchom polecenie {command} w terminalu, a następnie uruchom ponownie GladOffice.',
+  installAdviceGeneric:
+    'Aby dodać obsługę MP4 (H.264 i AAC), zainstaluj dostępny w swojej dystrybucji zestaw wtyczek GStreamer „bad”, a następnie uruchom ponownie GladOffice.',
 } satisfies Record<keyof typeof en, string>

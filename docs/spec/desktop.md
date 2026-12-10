@@ -146,8 +146,16 @@ What the app does:
   control's `exportAs` returns it in `notices`, the runner's result keeps it in the file's
   `notes`, and the Convert page lists each note once under Notes, conversions.md 10.3;
   owner decision, 2026-12-04), and a video
-  that fell back to WebM is named `.webm` there. The Video viewer's Save As MP4 says its
-  Opus sound without the install advice (an open owner decision). A video
+  that fell back to WebM is named `.webm` there (the dialog and Batch convert build the
+  notice with one function, `exportNotice`; `export-formats.test.ts`: `Batch convert's video
+notice carries the install advice the Export dialog shows`). The Video viewer's Save As MP4
+  whose sound stays Opus adds the same advice to its Opus-sound notice, as the dialog decides
+  (only where the advice brings AAC, never in an AppImage; the dialog's two sentences, copied
+  with their translations into the viewer's dictionary as `installAdvice` and
+  `installAdviceGeneric`; `plan.test.ts`: `the Opus-sound notice carries the install advice
+where it brings AAC`; `encode-recorder.test.ts`: `Save As MP4 with Opus sound names the
+install advice, and a failed lookup keeps the file`). The shell shows it once the file is written, without the button, and
+  Batch convert lists it under Notes (owner decision, 2026-12-10). A video
   without sound, a clip shown as its poster and a sound left out can have other causes and
   get no advice. A video file that cannot be played is refused with "Could not add
   `<name>`: GladOffice cannot play its video on this computer yet." and the same advice when
