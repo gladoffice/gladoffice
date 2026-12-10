@@ -2,13 +2,15 @@
 /**
  * `gladoffice convert` on several files (docs/spec/conversions.md, Batch convert in the CLI
  * and MCP): paths and globs the CLI expands itself, `--to <ext>` for all or `--to
- * <category>=<ext>` per category, one file at a time through the single-file route, into the
- * `--out` folder. A file with no route is skipped with the refusal's reason.
+ * <category>=<ext>` per category, each through the single-file route, into the
+ * `--out` folder; several at once in worker threads (native-compute.md, Multi-core batch). A
+ * file with no route is skipped with the refusal's reason.
  */
 import { existsSync, mkdirSync, readdirSync, statSync } from 'node:fs'
 import { basename, extname, join, relative, resolve, sep } from 'node:path'
 import { categoryOf, conversions } from '@gladoffice/platform/conversions'
 import { mapLimited } from '@gladoffice/platform/map-limited'
+import { jobWeight } from './convert-pool'
 import { flagString, flagStrings, type ParsedArgs } from '../args'
 import { assertAllowed, resolveInput } from '../fs'
 import { isPackagePath } from '../package-folder'
@@ -124,7 +126,11 @@ interface Skipped {
  * a time or several at once in worker threads (docs/spec/native-compute.md, Multi-core batch).
  */
 export interface BatchRunner {
-  run<T, R>(jobs: readonly T[], each: (job: T) => Promise<R>): Promise<R[]>
+  run<T, R>(
+    jobs: readonly T[],
+    each: (job: T) => Promise<R>,
+    weigh?: (job: T) => number,
+  ): Promise<R[]>
   convert: ConvertFile
   close?(): Promise<void>
 }
@@ -224,7 +230,7 @@ async function batch(
               )),
       }
     }
-  })
+  }, (job) => jobWeight(job.input, job.to!))
 
   // reported in input order, whatever order the files finished in
   const converted: { input: string; output: string }[] = []

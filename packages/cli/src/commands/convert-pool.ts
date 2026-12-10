@@ -2,10 +2,14 @@
 // The CLI's batch convert in worker threads (docs/spec/native-compute.md, Multi-core batch):
 // each worker loads the convert module once and converts one file at a time with its own
 // engines (no engine instance is shared between files that run at once).
-import { availableParallelism, totalmem } from 'node:os'
+import { statSync } from 'node:fs'
+import { availableParallelism, freemem } from 'node:os'
+import { extname } from 'node:path'
 import { Worker, type MessagePort } from 'node:worker_threads'
-import { batchLimit, mapLimited } from '@gladoffice/platform/map-limited'
+import { BATCH_BYTES, batchLimit, mapLimited } from '@gladoffice/platform/map-limited'
 import type { ParsedArgs } from '../args'
+import { noteWritten, withWrites } from '../fs'
+import { withOpenScope } from '../open-files'
 import type { CommandContext } from '../registry'
 import { CliError, EXIT, newerFormatError, type ErrorReason, type Warning } from '../result'
 import type { BatchRunner, ConvertFile } from './convert-batch'
@@ -21,7 +25,7 @@ interface Request {
 type Reply = { id: number } & (
   | { log: string }
   | { warning: Warning }
-  | { done: Awaited<ReturnType<ConvertFile>> }
+  | { done: Awaited<ReturnType<ConvertFile>>; written: string[] }
   | {
       error: {
         message: string
@@ -29,6 +33,7 @@ type Reply = { id: number } & (
         suggestion?: string
         detail?: Record<string, unknown>
       }
+      written: string[]
     }
 )
 
@@ -40,8 +45,25 @@ export interface PoolData {
   mcp?: boolean
 }
 
-/** how many files at once: the platform's batch limit with Node's cores and memory */
-export const poolSize = (): number => batchLimit(availableParallelism(), totalmem() / 2 ** 30)
+/** how many files at once: the platform's batch limit with Node's cores and free memory */
+export const poolSize = (): number => batchLimit(availableParallelism(), freemem() / 2 ** 30)
+
+// An estimate by the formats: these conversions start a headless Chrome, Chromium or Edge for
+// each file (Word and Excel to PDF, the browser's picture codecs, renders and videos)
+const BROWSER_TARGETS = new Set(['pdf', 'jpg', 'jpeg', 'webp', 'avif', 'mp4', 'webm'])
+const BROWSER_SOURCES = new Set(['jpg', 'jpeg', 'webp', 'avif', 'bmp', 'glad', 'svg'])
+
+/**
+ * a file's weight in the batch's bytes in flight: its size, and at least half the budget when
+ * it starts a browser, so at most two browsers run at once
+ */
+export function jobWeight(file: string, to: string): number {
+  const size = statSync(file, { throwIfNoEntry: false })?.size ?? 0
+  const from = extname(file).slice(1).toLowerCase()
+  return BROWSER_TARGETS.has(to) || BROWSER_SOURCES.has(from)
+    ? Math.max(size, BATCH_BYTES / 2)
+    : size
+}
 
 /** a runner that converts up to `size` files at once, each in a worker started from `entry` */
 export function workerRunner(entry: URL, ctx: CommandContext, size = poolSize()): BatchRunner {
@@ -61,44 +83,51 @@ export function workerRunner(entry: URL, ctx: CommandContext, size = poolSize())
     all.add(worker)
     return worker
   }
+  const ask = (request: Omit<Request, 'id'>) =>
+    new Promise<Exclude<Reply, { log: string } | { warning: Warning }>>((resolve, reject) => {
+      const worker = take()
+      const id = next++
+      const end = (keep: boolean) => {
+        worker.off('message', hear)
+        worker.off('error', fail)
+        worker.off('exit', exited)
+        if (keep) idle.push(worker)
+        else {
+          all.delete(worker)
+          void worker.terminate()
+        }
+      }
+      const hear = (reply: Reply) => {
+        if (reply.id !== id) return
+        if ('log' in reply) return ctx.log(reply.log)
+        if ('warning' in reply) return ctx.warn(reply.warning)
+        end(true)
+        resolve(reply)
+      }
+      // a worker that crashed (out of memory) or ended fails its own file; the others go on
+      const fail = (error: Error) => {
+        end(false)
+        reject(new CliError(EXIT.conversion, error.message))
+      }
+      const exited = (code: number) => fail(new Error(`the conversion's worker ended (${code})`))
+      worker.on('message', hear)
+      worker.on('error', fail)
+      worker.on('exit', exited)
+      worker.postMessage({ id, ...request } satisfies Request)
+    })
   return {
-    run: (jobs, each) => mapLimited(jobs, size, each),
-    convert: (file, to, out, args) =>
-      new Promise((resolve, reject) => {
-        const worker = take()
-        const id = next++
-        const end = (keep: boolean) => {
-          worker.off('message', hear)
-          worker.off('error', fail)
-          if (keep) idle.push(worker)
-          else {
-            all.delete(worker)
-            void worker.terminate()
-          }
-        }
-        const hear = (reply: Reply) => {
-          if (reply.id !== id) return
-          if ('log' in reply) return ctx.log(reply.log)
-          if ('warning' in reply) return ctx.warn(reply.warning)
-          end(true)
-          if ('done' in reply) return resolve(reply.done)
-          const { message, reason, suggestion, detail } = reply.error
-          reject(
-            new CliError(EXIT.conversion, message, detail, {
-              reason,
-              ...(suggestion ? { suggestion } : {}),
-            }),
-          )
-        }
-        // a worker that crashed (out of memory) fails its own file; the others go on
-        const fail = (error: Error) => {
-          end(false)
-          reject(error)
-        }
-        worker.on('message', hear)
-        worker.on('error', fail)
-        worker.postMessage({ id, file, to: to, out: out!, args } satisfies Request)
-      }),
+    run: (jobs, each, weigh) => mapLimited(jobs, size, each, { weigh }),
+    convert: async (file, to, out, args) => {
+      const reply = await ask({ file, to, out: out!, args })
+      // the worker's files are this command's: an HTTP client gets a link to each
+      noteWritten(reply.written)
+      if ('done' in reply) return reply.done
+      const { message, reason, suggestion, detail } = reply.error
+      throw new CliError(EXIT.conversion, message, detail, {
+        reason,
+        ...(suggestion ? { suggestion } : {}),
+      })
+    },
     close: async () => {
       await Promise.all([...all].map((worker) => worker.terminate()))
     },
@@ -115,8 +144,15 @@ export function serveConversions(port: MessagePort, data: PoolData, convert: Con
       log: (log) => port.postMessage({ id, log } satisfies Reply),
       warn: (warning) => port.postMessage({ id, warning } satisfies Reply),
     }
+    // one command's writes, as on the main thread (cli.ts): a missing output is created only
+    // while it is still missing, so two files that run at once never overwrite each other
+    const written = new Set<string>()
     try {
-      port.postMessage({ id, done: await convert(file, to, out, args, ctx) } satisfies Reply)
+      const done = await withWrites(
+        () => withOpenScope(ctx.env, ctx.warn, () => convert(file, to, out, args, ctx)),
+        written,
+      )
+      port.postMessage({ id, done, written: [...written] } satisfies Reply)
     } catch (error) {
       const failure =
         error instanceof CliError
@@ -131,6 +167,7 @@ export function serveConversions(port: MessagePort, data: PoolData, convert: Con
           ...(failure.suggestion ? { suggestion: failure.suggestion } : {}),
           ...(failure.detail ? { detail: failure.detail } : {}),
         },
+        written: [...written],
       } satisfies Reply)
     }
   })

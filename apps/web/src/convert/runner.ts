@@ -129,10 +129,19 @@ export async function convertFiles(
   const outcomes: (Outcome | undefined)[] = []
   const lane = async (onPage: boolean, limit: number) => {
     const picked = [...jobs.keys()].filter((i) => onPage === needsPage(jobs[i]!))
-    const done = await mapLimited(picked, limit, (i) => one(jobs[i]!), signal)
+    // pictures within the batch's bytes in flight: a large one runs alone
+    const done = await mapLimited(picked, limit, (i) => one(jobs[i]!), {
+      signal,
+      weigh: (i) => jobs[i]!.file.size,
+    })
     picked.forEach((i, k) => (outcomes[i] = done[k]))
   }
-  await Promise.all([lane(true, 1), lane(false, options.concurrency ?? batchLimit())])
+  // both lanes end (a hidden editor is disposed) before a failure of either is thrown
+  const lanes = await Promise.allSettled([
+    lane(true, 1),
+    lane(false, options.concurrency ?? batchLimit()),
+  ])
+  for (const settled of lanes) if (settled.status === 'rejected') throw settled.reason
 
   const result: ConvertResult = { files: [], skipped: [], notes: [], canceled: false }
   // names in the files' order, so a parallel run names them as a serial one would

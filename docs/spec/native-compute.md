@@ -9,16 +9,22 @@ path, so the desktop app gets it too; no native code.
 
 ### The shared helper (`@gladoffice/platform/map-limited`)
 
-- `mapLimited(items, limit, run, signal?)`: each item's result in the items' order, with at
-  most `limit` runs at once, started in the items' order. A run that throws stops new starts
-  and rejects (callers that must go on catch inside `run`). Once `signal` is aborted no item
-  starts; the running ones end on their own (each run hears the signal itself), and the
-  result has no entry for the items that never started.
+- `mapLimited(items, limit, run, { signal?, weigh?, budget? })`: each item's result in the
+  items' order, with at most `limit` runs at once, started in the items' order (a limit that
+  is not a positive number is 1). A run that throws stops new starts and rejects (callers that
+  must go on catch inside `run`). Once `signal` is aborted no item starts; the running ones
+  end on their own (each run hears the signal itself), and the result has no entry for the
+  items that never started. With `weigh` (a file's bytes) the running items' weights stay
+  within `budget` (`BATCH_BYTES`, 64 MB, by default): items are admitted in order, and an
+  item heavier than the budget waits until nothing runs and runs alone, so a few large files
+  (layered PSDs, big TIFFs, read whole before they decode) never decode side by side
+  (review B-P2a, 2026-12-10).
 - `batchLimit(cores?, memoryGb?)`: how many files at once: half the cores
   (`navigator.hardwareConcurrency`), at least 1 and at most 4, and at most half the memory in
   GB where the browser reports it (`navigator.deviceMemory`, Chromium only; a rounded value,
-  so a 2 GB phone gets 1). This machine (20 cores, 32 reported) gets 4. A 24-megapixel picture holds about 100 MB of pixels
-  a copy, so four at once stay well within a tab's memory.
+  so a 2 GB phone gets 1); where it is unknown (Firefox, Safari, so possibly a phone) at most 2.
+  This machine (20 cores, 32 reported) gets 4. A flat 24-megapixel picture holds about 100 MB
+  of pixels a copy; larger inputs are held back by the bytes budget above.
 - The build's compressed sizes (`apps/web/config/compressed-sizes.ts`) use the same
   `mapLimited`; the copy there is deleted.
 
@@ -42,15 +48,23 @@ path, so the desktop app gets it too; no native code.
     memory that takes milliseconds; its pages then render in the editor's own DOM;
   - every hidden-editor export (above).
 - **The CLI's batch convert** (conversions.md, Batch convert in the CLI and MCP): up to
-  `batchLimit(availableParallelism(), totalmem() in GB)` files at once, each in a Node worker
+  `batchLimit(availableParallelism(), freemem() in GB)` files at once, each in a Node worker
   thread (`packages/cli/src/commands/convert-pool.ts`). A worker loads the convert module once
   and converts one file at a time with its own engines (the spreadsheet engine's WebAssembly,
   PDFium, the docx engine), so no engine instance is shared between files that run at once and
   no route has to stay serial for one; a Word or Excel PDF starts its own headless browser per
-  file, as before. Names, the `--json` report (`converted`, `skipped`, `files`), the exit code
+  file, as before, so those weigh at least half the bytes budget (`jobWeight`: PDF, JPEG, WebP,
+  AVIF and video targets, and JPEG, WebP, AVIF, BMP, design and SVG sources): at most two
+  browsers run at once. A worker runs each file as one command of its own (`withWrites`,
+  `withOpenScope`, as `cli.ts` does): an output found missing is created only while it is
+  still missing, so two files that run at once never overwrite one output (the second is
+  refused with `output_exists`, as one at a time), and the files a worker wrote go back with
+  its answer into the command's own list (`noteWritten`), so an HTTP MCP client gets a link
+  to each (review B-P1). Names, the `--json` report (`converted`, `skipped`, `files`), the exit code
   and `status: partial` are the same as one at a time: targets and unique names are planned
   in input order before any file runs, and results are reported in input order. A worker that
-  crashes fails only its own file (`conversion_failed`); the others go on. A refusal keeps
+  crashes or ends (its `error` or `exit` event) fails only its own file
+  (`conversion_failed`); the others go on (review B-P2b). A refusal keeps
   its code, message, suggestion and detail across the thread. `GLADOFFICE_CONVERT_JOBS` sets
   how many (1: one at a time in the CLI's own thread). Workers start only from the built
   module (`dist/lazy-commands-convert-run.mjs`); run from the TypeScript source (the unit
@@ -79,11 +93,16 @@ limit and come back in input order`, `one unreadable picture does not stop the o
 editors stay one at a time`, `results and skipped files keep the input order in a parallel
 run`, and the existing tests (one host at a time, Cancel, progress).
 - Unit (`packages/image-editor/tests/format-pool.test.ts`): `format requests spread over
-several workers up to the limit`, `a crashed worker rejects only its own requests`.
+several workers up to the limit`, `a crashed worker rejects only its own requests`;
+  (`batch.test.ts`) `a picture over the bytes budget converts alone`; (`map-limited.test.ts`)
+  `the weights in flight stay within the budget and a heavier item runs alone`, `a limit that
+  is not a number runs one at a time`.
 - Unit (`packages/cli/tests/convert-pool.test.ts`): `the report keeps the input order when
 files finish in another order`, `a worker's answer and error reach the batch as the file's
-result`, `the worker pool runs up to its size at once and a crashed worker fails only its
-file`; `packages/cli/tests/convert-batch.test.ts` unchanged.
+result`, `two files that run at once never overwrite one output, and the written files are
+reported`, `a picture or a Word PDF weighs at least half the bytes budget: two browsers at
+once`, `the worker pool runs up to its size at once and a crashed worker fails only its file`
+(a worker that exits fails its file too, and its files reach the command's list); `packages/cli/tests/convert-batch.test.ts` unchanged.
 - E2E (later, Chromium): `e2e/web/batch-convert.spec.ts`, `e2e/web/image-batch.spec.ts`,
   `e2e/web/batch-convert-dialog-exports.spec.ts`.
 

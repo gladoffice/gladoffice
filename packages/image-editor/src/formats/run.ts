@@ -21,7 +21,9 @@ const waiting = new Map<number, { resolve(reply: FormatReply): void; reject(erro
 function close(lane: Lane): void {
   clearTimeout(lane.idle)
   lane.worker.terminate()
-  lanes.splice(lanes.indexOf(lane), 1)
+  // a crashed lane may close twice (its error, then its idle timer): only once from the list
+  const at = lanes.indexOf(lane)
+  if (at >= 0) lanes.splice(at, 1)
 }
 
 function start(): Lane {

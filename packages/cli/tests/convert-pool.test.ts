@@ -7,7 +7,9 @@ import { MessageChannel } from 'node:worker_threads'
 import { describe, expect, it } from 'vitest'
 import { parseArgs } from '../src/args'
 import { runBatch, type BatchRunner, type ConvertFile } from '../src/commands/convert-batch'
-import { serveConversions, workerRunner } from '../src/commands/convert-pool'
+import { BATCH_BYTES } from '@gladoffice/platform/map-limited'
+import { jobWeight, serveConversions, workerRunner } from '../src/commands/convert-pool'
+import { resolveOutput, withWrites, writeOutput } from '../src/fs'
 import type { CommandContext } from '../src/registry'
 import { CliError, EXIT } from '../src/result'
 import { tempDir } from './helpers'
@@ -98,16 +100,68 @@ describe('the batch convert on several cores', () => {
         port1.on('message', hear)
         port1.postMessage({ id, file, to: 'pdf', out: `/o/${file}.pdf`, args: parseArgs([]) })
       })
-    expect(await ask(1, 'good')).toEqual({ id: 1, done: { output: '/o/good.pdf', detail: { to: 'pdf' } } })
+    expect(await ask(1, 'good')).toEqual({
+      id: 1,
+      done: { output: '/o/good.pdf', detail: { to: 'pdf' } },
+      written: [],
+    })
     expect(await ask(2, 'bad')).toEqual({
       id: 2,
       error: { message: 'no route', reason: 'unsupported', detail: { supported: [] } },
+      written: [],
     })
     expect(await ask(3, 'odd')).toMatchObject({
       id: 3,
       error: { message: 'broken', reason: 'conversion_failed' },
     })
     port1.close()
+  })
+
+  it('two files that run at once never overwrite one output, and the written files are reported', async () => {
+    const dir = tempDir()
+    const { port1, port2 } = new MessageChannel()
+    // both resolve the missing output, then both write it: the second must be refused
+    let resolved = 0
+    let bothResolved: () => void
+    const ready = new Promise<void>((done) => (bothResolved = done))
+    const convert: ConvertFile = async (_file, _to, out, _args, ctx) => {
+      const output = resolveOutput(out, ctx, { fresh: true })
+      if (++resolved === 2) bothResolved()
+      await ready
+      writeOutput(output, 'x')
+      return { output, detail: {} }
+    }
+    serveConversions(port2, { gladofficeConvert: true, cwd: dir, env: {} }, convert)
+    const out = join(dir, 'scan-01.png')
+    const replies: unknown[] = []
+    const all = new Promise<void>((done) =>
+      port1.on('message', (reply) => {
+        replies.push(reply)
+        if (replies.length === 2) done()
+      }),
+    )
+    for (const id of [1, 2]) port1.postMessage({ id, file: 'f', to: 'png', out, args: parseArgs([]) })
+    await all
+    port1.close()
+    expect(replies).toEqual(
+      expect.arrayContaining([
+        { id: expect.any(Number), done: { output: out, detail: {} }, written: [out] },
+        {
+          id: expect.any(Number),
+          error: expect.objectContaining({ reason: 'output_exists' }),
+          written: [],
+        },
+      ]),
+    )
+  })
+
+  it('a picture or a Word PDF weighs at least half the bytes budget: two browsers at once', () => {
+    const dir = tempDir()
+    const docx = join(dir, 'a.docx')
+    writeFileSync(docx, 'x')
+    expect(jobWeight(docx, 'pdf')).toBe(BATCH_BYTES / 2)
+    expect(jobWeight(docx, 'html')).toBe(1)
+    expect(jobWeight(join(dir, 'missing.png'), 'webp')).toBe(BATCH_BYTES / 2)
   })
 
   it('the worker pool runs up to its size at once and a crashed worker fails only its file', async () => {
@@ -119,20 +173,35 @@ describe('the batch convert on several cores', () => {
       `import { parentPort } from 'node:worker_threads'
 parentPort.on('message', ({ id, file, out }) => {
   if (file === 'crash') throw new Error('out of memory')
-  setTimeout(() => parentPort.postMessage({ id, done: { output: out, detail: { at: Date.now() } } }), Number(file))
+  if (file === 'exit') process.exit(3)
+  setTimeout(() => parentPort.postMessage({ id, done: { output: out, detail: {} }, written: [out] }), Number(file))
 })`,
     )
     const { ctx } = context(dir)
     const runner = workerRunner(pathToFileURL(entry), ctx, 2)
+    const written = new Set<string>()
     try {
       const started = Date.now()
-      const results = await runner.run(['60', '60', '60', 'crash', '1'], (file) =>
-        runner.convert(file, 'pdf', `/o/${file}`, parseArgs([]), ctx).then(
-          (done) => done.output,
-          (error: Error) => `failed: ${error.message}`,
-        ),
+      const results = await withWrites(
+        () =>
+          runner.run(['60', '60', '60', 'crash', 'exit', '1'], (file) =>
+            runner.convert(file, 'pdf', `/o/${file}`, parseArgs([]), ctx).then(
+              (done) => done.output,
+              (error: Error) => `failed: ${error.message}`,
+            ),
+          ),
+        written,
       )
-      expect(results).toEqual(['/o/60', '/o/60', '/o/60', 'failed: out of memory', '/o/1'])
+      expect(results).toEqual([
+        '/o/60',
+        '/o/60',
+        '/o/60',
+        'failed: out of memory',
+        "failed: the conversion's worker ended (3)",
+        '/o/1',
+      ])
+      // the workers' files are the command's own: an HTTP client gets a link to each
+      expect([...written].sort()).toEqual(['/o/1', '/o/60'])
       // two at once: three 60 ms files take two rounds, not one and not three
       const took = Date.now() - started
       expect(took).toBeGreaterThanOrEqual(110)

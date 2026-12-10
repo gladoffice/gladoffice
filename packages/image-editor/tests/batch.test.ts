@@ -205,6 +205,27 @@ describe('batch pictures', () => {
     expect(result.files.map((f) => f.name)).toEqual(['1.jpg', '2.jpg', '4.jpg', '5.jpg', '6.jpg'])
   })
 
+  it('a picture over the bytes budget converts alone', async () => {
+    let running = 0
+    const beside: Record<string, number> = {}
+    const codec = fakeCodec()
+    codec.decode.mockImplementation(async (f: File) => {
+      beside[f.name] = ++running
+      await new Promise((done) => setTimeout(done, 10))
+      running--
+      return { pixels: { width: 1, height: 1, data: new Uint8ClampedArray(4) }, type: 'image/png' }
+    })
+    const big = new File([new Uint8Array(65 * 2 ** 20)], 'big.psd')
+    await convertPictures(
+      [file('1.png', '1x1'), big, file('2.png', '1x1'), file('3.png', '1x1')],
+      { target: 'png', resize: { mode: 'none' }, concurrency: 4 },
+      codec,
+    )
+    // the layered PSD waits until nothing runs, and nothing starts beside it
+    expect(beside['big.psd']).toBe(1)
+    expect(beside['2.png']).toBe(1)
+  })
+
   it('Cancel stops after the current file', async () => {
     const cancel = new AbortController()
     const codec = fakeCodec((name) => {

@@ -51,7 +51,7 @@ describe('mapLimited', () => {
         await wait(2)
         return value
       },
-      cancel.signal,
+      { signal: cancel.signal },
     )
     // the two running ones finish; nothing after them starts
     expect(started).toEqual([1, 2])
@@ -61,6 +61,37 @@ describe('mapLimited', () => {
   it('an empty list runs nothing', async () => {
     expect(await mapLimited([], 4, async () => 1)).toEqual([])
   })
+
+  it('a limit that is not a number runs one at a time', async () => {
+    expect(await mapLimited([1, 2], Number.NaN, async (v) => v)).toEqual([1, 2])
+    expect(await mapLimited([1, 2], 0, async (v) => v)).toEqual([1, 2])
+  })
+
+  it('the weights in flight stay within the budget and a heavier item runs alone', async () => {
+    let weight = 0
+    let most = 0
+    const alone: number[] = []
+    let running = 0
+    const results = await mapLimited(
+      [30, 30, 30, 150, 10, 10],
+      4,
+      async (w, index) => {
+        weight += w
+        most = Math.max(most, weight)
+        if (w > 100 && ++running === 1) alone.push(index)
+        else running++
+        await wait(5)
+        running--
+        weight -= w
+        return index
+      },
+      { weigh: (w) => w, budget: 100 },
+    )
+    expect(results).toEqual([0, 1, 2, 3, 4, 5])
+    expect(most).toBeLessThanOrEqual(150)
+    // the heavy item ran with nothing beside it
+    expect(alone).toEqual([3])
+  })
 })
 
 it('the batch limit is half the cores, at most 4, and fits the memory', () => {
@@ -69,6 +100,7 @@ it('the batch limit is half the cores, at most 4, and fits the memory', () => {
   expect(batchLimit(1, 8)).toBe(1)
   expect(batchLimit(16, 2)).toBe(1)
   expect(batchLimit(16, 4)).toBe(2)
-  expect(batchLimit(16, undefined)).toBe(4)
+  // unknown memory (Firefox, Safari): 2, as a phone may be one of them
+  expect(batchLimit(16, undefined)).toBe(2)
   expect(batchLimit(0, 0.5)).toBe(1)
 })

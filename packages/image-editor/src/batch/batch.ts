@@ -191,7 +191,8 @@ export async function convertPictures(
         return { reason: (options.reason ?? message)(error) }
       }
     },
-    options.signal,
+    // within the batch's bytes in flight: a large file (a layered PSD) runs alone
+    { signal: options.signal, weigh: (file) => file.size },
   )
   const result: BatchResult = { files: [], skipped: [], canceled: !!options.signal?.aborted }
   // names in the files' order, so a parallel run names them as a serial one would

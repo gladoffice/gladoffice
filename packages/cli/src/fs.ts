@@ -387,6 +387,12 @@ export function withWrites<T>(
   return writes.run({ creates: new Set(), written }, run)
 }
 
+/** files another thread wrote for this command (the batch's worker pool, convert-pool.ts) */
+export function noteWritten(paths: readonly string[]): void {
+  const scope = writes.getStore()
+  for (const path of paths) scope?.written.add(path)
+}
+
 /** The input `readInput` gives instead of the file's, inside one request's `run` only
  * (withHeldInput): a concurrent MCP call never sees it. */
 const heldInput = new AsyncLocalStorage<{ abs: string; bytes: Uint8Array }>()
