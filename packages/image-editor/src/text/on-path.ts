@@ -59,7 +59,7 @@ export function onPathOf(v: unknown): OnPath | null {
 }
 
 /** how far along `path` the point nearest (x, y) lies, when it is within `reach` px; else null */
-export function footOn(path: PenPath, x: number, y: number, reach: number): number | null {
+function footOn(path: PenPath, x: number, y: number, reach: number): number | null {
   const points = flattenPath(path)
   if (path.closed && points.length) points.push(points[0]!)
   let best: { d: number; along: number } | null = null
@@ -106,7 +106,7 @@ export function pathAt(
 }
 
 /** a character laid on a path: its baseline's left end and its turn (radians) */
-export interface Placed {
+interface Placed {
   index: number
   x: number
   y: number

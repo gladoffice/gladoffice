@@ -23,13 +23,7 @@ import {
 } from './upscale-tiles'
 
 /** the models, in the versioned folder (docs/spec/architecture.md, Heavy files on use) */
-export {
-  COLORIZE_MODEL_FILE,
-  DENOISE_MODEL_FILE,
-  INPAINT_MODEL_FILE,
-  MODEL_FILE,
-  UPSCALE_MODEL_FILE,
-} from './folder'
+export { COLORIZE_MODEL_FILE, DENOISE_MODEL_FILE, UPSCALE_MODEL_FILE } from './folder'
 
 export interface CutRequest {
   type: 'cut'
@@ -81,7 +75,7 @@ export interface CancelRequest {
 export type WorkerRequest = CutRequest | UpscaleRequest | ColorizeRequest | MergeRequest
 
 /** the model file a request runs (a merge runs none: the cut-out's folder serves) */
-export function requestFile(request: { type: WorkerRequest['type']; model?: TileModelName }) {
+function requestFile(request: { type: WorkerRequest['type']; model?: TileModelName }) {
   if (request.type === 'upscale') return TILE_MODELS[request.model ?? 'upscale'].file
   return request.type === 'colorize' ? COLORIZE_MODEL_FILE : MODEL_FILE
 }

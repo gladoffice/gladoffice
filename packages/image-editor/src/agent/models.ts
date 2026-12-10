@@ -15,7 +15,7 @@ import type { OpDef } from './catalog'
 
 export const MODEL_OP_NAMES: ReadonlySet<string> = new Set(['upscale', 'colorize', 'smartDenoise'])
 
-export interface ModelContext {
+interface ModelContext {
   /** the layer the op names (or the active one) becomes the active one */
   pick(): void
   needPixels(): void
