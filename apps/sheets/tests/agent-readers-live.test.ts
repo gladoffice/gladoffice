@@ -14,7 +14,7 @@ import { UniverDataValidationPlugin } from '@univerjs/data-validation'
 import { UniverSheetsDataValidationPlugin } from '@univerjs/sheets-data-validation'
 import '@univerjs/sheets-data-validation/facade'
 import { UniverSheetsNotePlugin } from '@univerjs/preset-sheets-note'
-import { readFormats, readSheetFeatures } from '../src/renderer/ai/workbook-readers'
+import { dvMessages, readFormats, readSheetFeatures } from '../src/renderer/ai/workbook-readers'
 import { ribbonOpsFixture, settle } from './ribbon-ops-harness'
 
 const fixtures: ReturnType<typeof ribbonOpsFixture>[] = []
@@ -171,6 +171,14 @@ it('read_sheet_features reports live filters protection rules with their message
   expect(readSheetFeatures(f.refs)).toContain('Feature state of sheet Data (id=data):')
   expect(readSheetFeatures(f.refs)).toContain('AutoFilter: none')
   expect(readSheetFeatures(f.refs, 'missing')).toBe('Unknown sheet: missing')
+})
+
+it('read_sheet_features is silent on a plain Stop rule and on an alert switched off', () => {
+  // the op's rule: alert on, Stop, no texts
+  expect(dvMessages({ showErrorMessage: true, errorStyle: 1 })).toEqual([])
+  // a file rule with "Show error alert" unticked keeps its texts and style (toUniverDvRule)
+  expect(dvMessages({ errorStyle: 2, errorTitle: 'Unknown', error: 'Not a region' })).toEqual([])
+  expect(dvMessages({ showErrorMessage: true, errorStyle: 0 })).toEqual(['alert information'])
 })
 
 it('read_sheet_features reports the live table name range and columns', async () => {

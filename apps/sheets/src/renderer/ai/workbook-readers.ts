@@ -252,7 +252,7 @@ export function readSheetFeatures(ctx: WorkbookReadContext, sheetIdInput?: strin
 // Univer's DataValidationErrorStyle numbers, as data-validation.ts writes them
 const DV_ERROR_STYLES = ['information', 'stop', 'warning']
 
-function dvMessages(rule: {
+export function dvMessages(rule: {
   showInputMessage?: boolean
   promptTitle?: string
   prompt?: string
@@ -270,10 +270,8 @@ function dvMessages(rule: {
   const out: string[] = []
   if (rule.showInputMessage && (rule.promptTitle || rule.prompt))
     out.push(titled('input', rule.promptTitle || undefined, rule.prompt || undefined))
-  if (
-    rule.showErrorMessage !== false &&
-    (rule.errorTitle || rule.error || (rule.errorStyle ?? 1) !== 1)
-  )
+  // a file rule with its alert off keeps its texts and lets every entry in, as in Excel
+  if (rule.showErrorMessage && (rule.errorTitle || rule.error || (rule.errorStyle ?? 1) !== 1))
     out.push(
       titled(
         `alert ${DV_ERROR_STYLES[rule.errorStyle ?? 1] ?? 'stop'}`,
