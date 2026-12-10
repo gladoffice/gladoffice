@@ -95,6 +95,9 @@ test('music e2e a renamed track exports its name to MIDI and MusicXML', async ({
   }
   const xml = (await exported(/^MusicXML/, 'renamed.musicxml')).toString('utf8')
   expect(xml).toContain('<part-name>Violin I</part-name>')
+  // the export's Conversion report is the shell's modal dialog (shell.md, no browser
+  // dialogs; music/interchange.md): OK answers it before the next export
+  await page.locator('#confirm-dialog').getByRole('button', { name: 'OK', exact: true }).click()
   const midi = await exported(/^MIDI/, 'renamed.mid')
   // the track name meta event (FF 03 len "Violin I")
   const meta = Buffer.from([0xff, 0x03, 8, ...Buffer.from('Violin I')])
