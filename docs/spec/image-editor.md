@@ -1882,8 +1882,7 @@ line`.
   the width and between CJK characters (the browser's `overflow-wrap: anywhere` in the live
   box; `layoutLines` the same when drawing, so box and drawing break alike); Enter still
   starts a new paragraph. Lines whose bottom falls below the frame are not drawn, as in
-  Photoshop (the live box shows them, faded past its bottom edge, so nothing typed is
-  lost). Vertical paragraph text wraps at the frame's height into more columns. Runs,
+  Photoshop (the live box shows them past its bottom edge, so nothing typed is lost). Vertical paragraph text wraps at the frame's height into more columns. Runs,
   effects, Move, free transform and editing again work as for point text (`textAt` keeps
   `frame`); the live box opens at the frame's size. While the box is open (a new
   paragraph text, or one opened again), handles on its right edge, bottom edge and corner
@@ -1902,6 +1901,28 @@ text shows them`. Built so far (branch feat/beta-image-move-proposals): wrapping
   the frame's size and its handles; the AI's
   `width` and `height`; PSD box text (`boxBounds` `[0, 0, width, height]` from the
   transform's origin at the frame's top-left; to be checked in Photoshop).
+- **Warp Text** (Beta proposal P7, owner, 2026-11-26; Photoshop's Warp Text): a Text
+  options button (Warp text, shown while a text layer is active or a box is open) opens a
+  small dialog with Photoshop's styles (None, Arc, Arc Lower, Arc Upper, Arch, Bulge, Shell
+  Lower, Shell Upper, Flag, Wave, Fish, Rise, Fisheye, Inflate, Squeeze, Twist), Horizontal
+  or Vertical, Bend and Horizontal and Vertical Distortion (−100 to 100 %, Photoshop's
+  ranges and defaults: Bend 50, the distortions 0). The text stays editable: the warp is
+  `TextSpec.warp = {style, bend, h, v, vertical?}`, and the lettering is drawn as before and
+  then mapped through the style's envelope over the lettering's box, sampled bilinearly
+  with the Mesh warp's sampler (one envelope function a style, `src/text/warp.ts`, each a
+  map from the unit box to the warped one; the distortions add Photoshop's perspective in
+  x and y). The live box shows the text unwarped while it is open, the warped lettering
+  hidden, as Photoshop does. A paragraph text, a text on a path and a vertical text warp
+  the same way over their lettering (Photoshop allows warp on point and paragraph text; on
+  a path the style is ignored, as Photoshop disables it). Move, Free transform and runs work
+  as before; the warp is applied before the text's transform. PSD: written and read as
+  ag-psd `warp` (`style`, `value` the bend, `perspective` and `perspectiveOther` the
+  distortions, `rotate` horizontal or vertical), so Photoshop shows the same text warped,
+  and our envelopes are compared with Photoshop's renders by hand (to be checked). The
+  AI's `text` and `editText` take `warp {style, bend?, distortH?, distortV?, vertical?}`
+  (`vertical`: the Vertical choice); `style: "none"` removes it. Acceptance: `each warp style moves the
+lettering as its envelope says`, `a warped text reopens unwarped in its box and is warped
+again on commit`, `PSD round trip keeps a text's warp`, `the text op warps text`.
 
 ### More adjustments and filters
 
