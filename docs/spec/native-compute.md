@@ -27,8 +27,9 @@ batch) need no native code and run in every build.
   downloads anything ([AGENTS.md](../../AGENTS.md), No third-party requests at runtime).
 - **New third-party libraries** need the owner's OK and an entry in `NOTICE` and
   [desktop-native-notices.md](desktop-native-notices.md). Allowed for this work (owner,
-  2026-12-10): `ort` with the ONNX Runtime shared library, DirectML on Windows, and an
-  installed LibreOffice (found, not bundled). CUDA is never bundled.
+  2026-12-10): `ort` with the ONNX Runtime shared library, DirectML on Windows, an
+  installed LibreOffice (found, not bundled), Tesseract with Leptonica, ravif with rav1e,
+  and PDFium with pdfium-render. CUDA is never bundled.
 
 ## Capability probe
 
