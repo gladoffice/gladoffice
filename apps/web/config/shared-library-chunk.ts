@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import {
+  appUpdates,
   artboardShared,
   audioEffectParts,
   audioModelParts,
@@ -97,6 +98,8 @@ export function sharedLibraryChunk(id: string): string | undefined {
   if (latexParser.test(path)) return 'latex-parser'
   // Inspect document, one chunk on first use (config/shared-helpers.ts)
   if (hiddenData.test(path)) return 'hidden-data'
+  // the desktop app's update dialogs, one chunk on first use (config/shared-helpers.ts)
+  if (appUpdates.test(path)) return 'app-updates'
   // Smart Upscale & Enhance, one chunk on first use, and the models worker's page side (config/shared-helpers.ts)
   if (upscaleParts.test(path)) return 'upscale'
   if (cutoutClient.test(path)) return 'cutout-client'
