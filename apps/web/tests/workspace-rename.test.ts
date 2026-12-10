@@ -263,7 +263,8 @@ it('files the system hands over open in their editors', async () => {
   openHandles.mockRejectedValueOnce(new Error('gone'))
   await workspace.openFromSystem(handles as never)
   expect(workspace.workspace.tabs).toHaveLength(2)
-  expect(f.notify.mock.lastCall![1]).toBe(true)
+  // an error notice, given what was thrown (quality.md, Bug reports)
+  expect(f.notify.mock.lastCall![1]).toEqual(new Error('gone'))
 })
 
 // one handle the platform refuses (a folder that is not a package) leaves the rest to open
@@ -281,7 +282,7 @@ it('a refused handle the system hands over does not stop the others', async () =
   expect(openHandles).toHaveBeenCalledTimes(2)
   expect(workspace.workspace.tabs.map((tab) => tab.title)).toContain('Late.md')
   expect(f.notify).toHaveBeenCalledTimes(1)
-  expect(f.notify.mock.lastCall![1]).toBe(true)
+  expect(f.notify.mock.lastCall![1]).toEqual(new Error('not a package folder'))
 })
 
 // Names never come from a template; the first save suggests the first page's title
