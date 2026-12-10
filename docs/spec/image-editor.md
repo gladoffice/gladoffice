@@ -2183,8 +2183,11 @@ Chinese).
 - **The job** is Smart Upscale & Enhance's background job (`upscale-command.ts`, `kind`
   `denoise`): the notice's progress ("Denoising… 3 of 40, about 2 min left"), its Cancel, the
   tab's close question ("Smart Denoise is still running. Closing the tab stops it, and the
-  picture is not changed."), choosing the row again joins it (one job per kind; Smart Upscale &
-  Enhance and Smart Denoise may run at once, their tiles queued in the one worker), the result
+  picture is not changed."), choosing the row again joins it. **One tiled job at a time**
+  (review, 2026-12-10: the notice has one line and one Cancel): while Smart Denoise or Smart
+  Upscale & Enhance runs, choosing either row shows the running job's notice and Cancel and
+  opens no dialog; the close question ends when that job ends, whatever dialog is open. The
+  result
   waits for a quiet editor, a changed, locked or deleted layer or a changed canvas gets it as a
   new layer named "Smart Denoise" with the notice "The layer changed, was locked or was deleted
   while Smart Denoise ran, so the result is a new layer.". Unlike Upscale it is a filter: the
@@ -2212,7 +2215,9 @@ without seams` (PSNR +6 dB on σ ≈ 25; tiled vs whole under 2 levels on averag
 - (`packages/image-editor/tests/denoise.test.ts`) `keep grain mixes the layer back and the
 selection keeps the rest`, `the Filter menu ends with the Smart group`, `a build without the
 denoise pack has no Smart Denoise row`, `smart denoise is one undo step, or a new layer when
-the layer changed`
+the layer changed`, `one tiled job at a time: the other row shows the running job and its
+Cancel`, `smart jobs: the close question ends with the last running job, not with an open
+dialog`
 - (`packages/image-editor/tests/agent.test.ts`) `smartDenoise is an image_apply op that needs
 its model`
 - (`packages/cli/tests`) `the command line runs smartDenoise with the installed model and refuses

@@ -59,7 +59,7 @@ function placeFile(ed: EditorState, file: File) {
 
 /** Smart Upscale & Enhance… or Smart Denoise…: its dialog, then its job in the background */
 export async function smartCommand(ed: EditorState, kind: SmartKind) {
-  const shown = ed.smartJobs[kind]
+  const shown = ed.smartRunning ?? ed.smartJobs[kind]
   if (shown) return shown()
   const layer = ed.doc.layers[ed.doc.active]
   if (!layer || layer.kind) return
