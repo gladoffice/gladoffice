@@ -69,6 +69,7 @@ import {
 } from './catalog'
 import { validateOp } from './validate-op'
 import { retouchOp } from './retouch'
+import { AUTO_OP_NAMES, autoOp } from './auto'
 import { STROKE_OP_NAMES, strokeOp } from './strokes'
 import { pixelOp } from './pixel'
 import { LAYER_EXTRA_OP_NAMES, layerExtraOp, shapeLabel } from './layer-extras'
@@ -79,6 +80,7 @@ import { INFO_OP, setPictureInfo } from './info'
 import { NEW_IMAGE_OP, newImage } from './new-image'
 import { RECOGNIZE_TEXT_OP, recognizeText, type OcrRead } from './ocr'
 import type { Fill } from '../patch'
+import type { FilterValues } from '../filters/def'
 
 /** what the ops that need more than pixels get from where they run */
 export interface ApplyEnv {
@@ -94,6 +96,8 @@ export interface ApplyEnv {
   subject?(picture: Pixels): Promise<Uint8Array>
   /** the upscale model: `picture` at `scale` times its size (1: enhanced at the same size), alpha 255 */
   upscale?(picture: Pixels, scale: UpscaleScale): Promise<Pixels>
+  /** Smart Denoise's model: `picture` at its size with its own alpha */
+  denoise?(picture: Pixels): Promise<Pixels>
   /** draws a text into a new layer named after it (one step) */
   text?(doc: PictureDoc, spec: TextSpec): Promise<void>
   /** the text recognizer (recognizeText) */
@@ -106,6 +110,8 @@ export interface ApplyEnv {
   library?(name: string): Promise<{ pixels: Pixels; title: string } | null>
   /** the content-aware fill in this thread (spot healing where there is no Worker: `inProcessFill`) */
   fill?: Fill
+  /** the filter `src/filters/<name>.ts` on `src`, in the filter worker (the page runs it without one) */
+  filter?(name: string, values: FilterValues, src: Pixels): Promise<Pixels>
   /** why an op of this need cannot run here (the catalogue's reason without it) */
   unavailable?(need: Need): string
 }
@@ -133,7 +139,12 @@ const fail = (
 
 function hasNeed(env: ApplyEnv, def: OpDef): boolean {
   const need = def.needs!
-  if (need === 'model') return def.op === 'upscale' ? !!env.upscale : !!env.subject
+  if (need === 'model')
+    return def.op === 'upscale'
+      ? !!env.upscale
+      : def.op === 'smartDenoise'
+        ? !!env.denoise
+        : !!env.subject
   if (need === 'vision') return !!env.readsPictures && !!env.subject
   if (need === 'ocr') return !!env.ocr
   return !!env.text
@@ -165,6 +176,7 @@ function labelOf(def: OpDef, raw: Raw, env: ApplyEnv): Key {
     const key = raw.scale === 1 ? 'enhance' : 'upscale'
     return (env.late?.(key) ?? late[key]) as Key
   }
+  if (def.op === 'smartDenoise') return (env.late?.('smartDenoise') ?? late.smartDenoise) as Key
   if (def.op === 'editMask' && raw.fill === undefined && !raw.invert && raw.enabled !== undefined)
     return raw.enabled ? 'enableMask' : 'disableMask'
   if (def.op === 'deleteMask' && raw.apply) return 'applyMask'
@@ -297,6 +309,13 @@ async function run(
   const name = (key: Key) => env.name?.(key) ?? en[key]
   const at = () => `#${doc.active}`
   if (def.op === INFO_OP) return setPictureInfo(doc, raw)
+  if (AUTO_OP_NAMES.has(def.op))
+    return autoOp(doc, def, raw, {
+      pick: () => pick(doc, def, raw),
+      needPixels: (editing) => needPixels(doc, def, editing),
+      renderOn: (label, render) => renderOn(doc, label, render),
+      ...(env.filter ? { filter: env.filter } : {}),
+    })
   if (def.op === NEW_IMAGE_OP) return newImage(doc, raw)
   if (def.op === RECOGNIZE_TEXT_OP) return recognizeText(doc, raw, env, (m) => fail(m, def))
   const tool = LAYER_TOOL_OP_NAMES.has(def.op)
@@ -856,6 +875,18 @@ async function other(
       return scale === 1
         ? `#${doc.active} enhanced`
         : `upscaled ${scale}×: now ${doc.width} × ${doc.height}`
+    }
+    case 'smartDenoise': {
+      pick(doc, def, raw)
+      needPixels(doc, def)
+      const layer = doc.layers[doc.active]!
+      const keepGrain = (raw.keepGrain as number | undefined) ?? 0
+      const result = await env.denoise!(layer.pixels)
+      // the same mix and step as the Filter menu's, from the menu command's chunk
+      const { denoiseMix, upscaleSteps } = await import('../size/upscale')
+      denoiseMix(layer.pixels, result, keepGrain, doc.selection)
+      upscaleSteps(doc, layer, 1, result, labelOf(def, raw, env))
+      return `#${doc.active} denoised${doc.selection ? ' inside the selection' : ''}${keepGrain ? `, ${keepGrain}% grain kept` : ''}`
     }
     case 'insertPicture': {
       // an attached picture that cannot be used says why (its reader's message)

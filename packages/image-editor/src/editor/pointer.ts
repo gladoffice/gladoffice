@@ -134,8 +134,9 @@ function pick(
 
 export function refreshCursor(ed: EditorState) {
   const { pan, held, tool, altDown, busy, handler } = ed
-  ed.cursor =
-    pan || held === 'hand' || (!held && tool === 'hand')
+  ed.cursor = ed.pointPick
+    ? 'crosshair'
+    : pan || held === 'hand' || (!held && tool === 'hand')
       ? 'grab'
       : held === 'zoom' || tool === 'zoomTool'
         ? altDown !== (!held && ed.zoomOut)
@@ -151,6 +152,15 @@ export function refreshCursor(ed: EditorState) {
 }
 export function onPointerDown(ed: EditorState, e: PointerEvent) {
   const { doc, canvas, brush } = ed
+  // an open dialog's eyedropper takes the press (Auto adjustments; ToolContext.pickPoint)
+  if (ed.pointPick && ed.dialog && e.button === 0 && canvas && !ed.busy) {
+    const done = ed.pointPick
+    ed.pointPick = null
+    refreshCursor(ed)
+    const [px, py] = toPicture(ed.view, ...local(ed, e))
+    done(px, py)
+    return
+  }
   // a tool's code loading takes no press either: it would go to the tool before it
   // nor while a release still runs (Patch's work loading): its press would be half taken
   if (ed.busy || ed.loadingTool || ed.dialog || !canvas || releasing.has(ed) || ed.releaseCommand)

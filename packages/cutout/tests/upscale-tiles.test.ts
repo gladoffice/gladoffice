@@ -13,10 +13,12 @@ import {
   MARGIN,
   NATIVE,
   tilePlan,
+  TILE_MODELS,
   upscaleSize,
   upscaleTiles,
   workPixels,
   writeTile,
+  type RunModel,
   type Tile,
 } from '../src/upscale-tiles'
 
@@ -460,5 +462,78 @@ describe('Smart Upscale & Enhance tiles', () => {
       name: 'AbortError',
     })
     expect(workers[1]!.postMessage).toHaveBeenCalledOnce()
+  })
+})
+
+describe('Smart Denoise tiles', () => {
+  /** a scale-1 stub that inverts its input and checks the sides the network needs */
+  const inverting =
+    (sides: [number, number][]): RunModel =>
+    async (input, h, w) => {
+      sides.push([h, w])
+      expect(h % 16).toBe(0)
+      expect(w % 16).toBe(0)
+      expect(input).toHaveLength(3 * h * w)
+      return input.map((v) => 1 - v)
+    }
+
+  it('a denoise tile is padded to a multiple of 16 and only its own part is kept', async () => {
+    const width = 37
+    const height = 21
+    const data = new Uint8ClampedArray(width * height * 4)
+    for (let i = 0; i < data.length; i += 4) {
+      data[i] = (i * 7) & 255
+      data[i + 1] = (i * 3) & 255
+      data[i + 2] = (i * 11) & 255
+      data[i + 3] = 255
+    }
+    const sides: [number, number][] = []
+    const picture = { width, height, data: new Uint8ClampedArray(data) }
+    const result = await upscaleTiles(inverting(sides), picture, 1, { model: 'denoise' })
+    expect(sides).toEqual([[32, 48]])
+    expect(result.width).toBe(width)
+    expect(result.height).toBe(height)
+    for (let i = 0; i < data.length; i += 4) {
+      expect(result.data[i]).toBe(255 - data[i]!)
+      expect(result.data[i + 2]).toBe(255 - data[i + 2]!)
+    }
+    expect(TILE_MODELS.denoise).toMatchObject({ native: 1, margin: 32, multiple: 16 })
+  })
+
+  it("the tile runner runs a scale-1 model tile by tile with the picture's alpha", async () => {
+    const width = 40
+    const height = 24
+    const data = new Uint8ClampedArray(width * height * 4).fill(40)
+    for (let i = 3; i < data.length; i += 8) data[i] = 200
+    const sides: [number, number][] = []
+    const picture = { width, height, data: new Uint8ClampedArray(data) }
+    const result = await upscaleTiles(inverting(sides), picture, 1, { model: 'denoise', tile: 16 })
+    expect(sides).toHaveLength(3 * 2)
+    expect(result.data[0]).toBe(215)
+    expect(result.data[3]).toBe(200)
+    expect(result.data[7]).toBe(40)
+    expect(workPixels(width, height, 'denoise')).toBeGreaterThan(width * height)
+  })
+
+  it('the worker runs the denoise model by its own file', async () => {
+    const replies: CutReply[] = []
+    const stub: Runtime = { backend: 'stub', run: async (input) => input }
+    const open = vi.fn(
+      async (_folders: { folder: string; ort: string }, _progress: unknown, _model: string) => stub,
+    )
+    const handle = cutoutHandler(open, (reply) => replies.push(reply))
+    await handle({
+      type: 'upscale',
+      model: 'denoise',
+      id: 3,
+      folder: 'f/',
+      ort: 'o/',
+      width: 20,
+      height: 10,
+      data: new Uint8ClampedArray(20 * 10 * 4).fill(90),
+      scale: 1,
+    })
+    expect(open.mock.calls[0]![2]).toBe('nafnet-sidd-w32_fp16.onnx')
+    expect(replies.at(-1)).toMatchObject({ type: 'upscaled', id: 3, width: 20, height: 10 })
   })
 })

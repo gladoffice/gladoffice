@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { isInputError } from '@gladoffice/platform/error-report'
 /**
  * Notice text. A function is read while the notice is shown, so a notice that stays
  * (an error, an offer) follows a language switch; a string is shown as it is (an
@@ -13,6 +14,8 @@ interface Notice {
   id: number
   message: NoticeText
   error: boolean
+  /** an error notice offers Report on GitHub, unless it refused the user's own input */
+  report: boolean
   actions: NoticeAction[]
   key?: string
 }
@@ -29,16 +32,20 @@ export function dismiss(id: number): void {
  * Show a message; plain status messages leave by themselves after 7 s, errors, actions and
  * a notice asked to `stay` (one the user must not miss, docs/spec/shell.md, Notices) stay.
  * A notice with a `key` is not shown while one with that key is: they offer the same thing.
+ * `error` is true or what was thrown, which decides whether it offers a report.
  */
 export function notify(
   message: NoticeText,
-  error = false,
+  error?: unknown,
   action?: NoticeAction | NoticeAction[],
   options: { stay?: boolean; key?: string } = {},
 ): void {
   if (options.key && notices.some((shown) => shown.key === options.key)) return
   const id = ++nextId
   const actions = action ? [action].flat() : []
-  notices.push({ id, message, error, actions, key: options.key })
-  if (!error && !actions.length && !options.stay) setTimeout(() => dismiss(id), 7000)
+  // a thrown `undefined` is an error too: the count of arguments tells it from none
+  const failed = arguments.length > 1 && error !== false
+  const report = failed && !isInputError(error)
+  notices.push({ id, message, error: failed, report, actions, key: options.key })
+  if (!failed && !actions.length && !options.stay) setTimeout(() => dismiss(id), 7000)
 }

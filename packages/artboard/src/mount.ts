@@ -901,16 +901,9 @@ export async function mountEditor(
         // the dialog's notice (a fallback, Opus sound, sounds left out…), with the Linux
         // desktop app's install advice where it helps (docs/spec/desktop.md, Linux media)
         if (told.notes.length) {
-          const [formats, { linuxMediaHelp }] = await Promise.all([
-            import('./components/dialogs/export-formats'),
-            import('@gladoffice/platform/desktop-media'),
-          ])
-          const asked = formats.asksMediaHelp(told.notes) ? await linuxMediaHelp() : null
-          const help = formats.noticeHelp(told.notes, asked)
-          const { notes, simplified, skipped, ext } = told
-          const container = format === 'mp4' ? 'mp4' : 'webm'
-          const notice = formats.videoNotice(notes, simplified, skipped, ext, container, help)
-          if (notice !== t('Exported')) motionNotice = notice
+          const { exportNotice } = await import('./components/dialogs/export-formats')
+          const { text } = await exportNotice(told, format === 'mp4' ? 'mp4' : 'webm')
+          if (text !== t('Exported')) motionNotice = text
         }
       } else if (format === 'hyperframes' && playsAsVideo(kind)) {
         // the Export dialog's HyperFrames (docs/spec/video.md, 5)

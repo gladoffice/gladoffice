@@ -727,8 +727,9 @@ export interface GitComparison {
 export interface GitFolderHost {
   /** the folders turned on */
   folders(): Promise<string[]>
-  /** the folder dialog; the folder picked (and granted), or null */
-  pickFolder(): Promise<string | null>
+  /** the folder dialog, starting in the folder that holds `document`; the folder picked (and
+   * granted), or null */
+  pickFolder(document: string): Promise<string | null>
   /** turn on `folder`, which holds `document`; the repository's working folder */
   enable(folder: string, document: string): Promise<string>
   /** stop keeping history for the folder that holds `path`; its history stays */

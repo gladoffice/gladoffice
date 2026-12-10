@@ -28,9 +28,19 @@ pub async fn pick_folder(
     app: tauri::AppHandle,
     window: tauri::Window,
     grants: State<'_, Grants>,
+    // the document Keep history in a folder… is for: only where the dialog starts, never a
+    // grant (docs/spec/desktop.md, Dialog start folder)
+    current_path: Option<String>,
 ) -> Result<Option<String>, String> {
     use tauri_plugin_dialog::DialogExt;
-    let dialog = app.dialog().file();
+    let mut dialog = app.dialog().file();
+    // without a document the start stays the system's, as for a document folder's Save As
+    if let Some(folder) = current_path
+        .as_deref()
+        .and_then(|current| crate::start_folder::start_beside(&app, &grants, current))
+    {
+        dialog = dialog.set_directory(folder);
+    }
     #[cfg(any(windows, target_os = "macos"))]
     let dialog = dialog.set_parent(&window);
     #[cfg(not(any(windows, target_os = "macos")))]

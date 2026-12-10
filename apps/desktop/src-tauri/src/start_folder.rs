@@ -136,8 +136,27 @@ pub fn start_in<R: Runtime>(
     current: Option<&str>,
     name: Option<&str>,
 ) -> Option<PathBuf> {
-    let path = app.path();
     let current = current.filter(|current| local_hint(current, cfg!(windows)) && grants.holds(current));
+    start_from(app, current, name)
+}
+
+/// Where the folder dialog for Keep history in a folder… starts: beside `document`. Its path
+/// is looked at as `start_in`'s, and also when only the folder holding it was granted (a
+/// document folder saved into a folder the user picked, whose own path is no exact grant).
+pub fn start_beside<R: Runtime>(app: &AppHandle<R>, grants: &Grants, document: &str) -> Option<PathBuf> {
+    let current = document_hint(document, cfg!(windows), |path| grants.holds(path)).then_some(document);
+    start_from(app, current, None)
+}
+
+/// Whether a document's path may pick where the folder dialog starts: a local absolute path,
+/// granted itself or by its folder (compared as text, no file system call).
+fn document_hint(document: &str, windows: bool, holds: impl Fn(&str) -> bool) -> bool {
+    local_hint(document, windows)
+        && (holds(document) || Path::new(document).parent().and_then(Path::to_str).is_some_and(&holds))
+}
+
+fn start_from<R: Runtime>(app: &AppHandle<R>, current: Option<&str>, name: Option<&str>) -> Option<PathBuf> {
+    let path = app.path();
     let last = file(app).and_then(|file| read(&file));
     let folder = choose(
         current.map(Path::new),
@@ -206,6 +225,23 @@ mod tests {
         home: Option<&Path>,
     ) -> Option<PathBuf> {
         choose(current, last, || documents.map(Path::to_path_buf), || home.map(Path::to_path_buf))
+    }
+
+    #[test]
+    fn a_document_folder_starts_in_the_folder_that_holds_it() {
+        // Keep history in a folder… hands the document's path: a document folder's or a file's
+        let scratch = Scratch::new();
+        let work = scratch.folder("work");
+        let deck = scratch.folder("work/Deck.glad");
+        let last = scratch.folder("last");
+        assert_eq!(pick(Some(&deck), Some(&last), None, None), Some(work.clone()));
+        assert_eq!(pick(Some(&work.join("Report.svg")), Some(&last), None, None), Some(work));
+        // a document folder saved into a picked folder: only that folder is granted
+        let granted = |path: &str| path == "/work";
+        assert!(document_hint("/work/Report.gladdoc", false, granted));
+        assert!(document_hint("/work", false, granted));
+        assert!(!document_hint("/other/Report.gladdoc", false, granted));
+        assert!(!document_hint("//work/Report.gladdoc", false, |_| true));
     }
 
     #[test]

@@ -13,6 +13,7 @@ import {
   redo,
   undo,
 } from './commands'
+import { refreshCursor } from './pointer'
 import { hexRgb, select, setSelection } from './select'
 import type { DialogComponent, EditorState } from './state.svelte'
 
@@ -97,6 +98,10 @@ export function makeContext(ed: EditorState): ToolContext {
     exitMode: () => exitMode(ed),
     setLastFilter: (run) => {
       ed.lastFilter = run
+    },
+    pickPoint: (done) => {
+      ed.pointPick = done
+      refreshCursor(ed)
     },
   }
 }

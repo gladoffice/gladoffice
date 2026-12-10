@@ -420,6 +420,13 @@ export function generateWebNotices({
       textsAt(join(assets, 'inpaint')),
       'MI-GAN by Picsart AI Research, its ONNX pipeline converted to fp16 weights by GladOffice (ASSET-MODIFICATIONS.md). Trained on Places2, offered for academic research and education purposes.',
     )
+    add(
+      'Model: NAFNet-SIDD-width32, fp16 (image editor Smart Denoise)',
+      'MIT (code); Apache-2.0 (BasicSR parts)',
+      'https://github.com/megvii-research/NAFNet',
+      textsAt(join(assets, 'denoise')),
+      'NAFNet by Megvii Research, converted to ONNX with fp16 weights by GladOffice (ASSET-MODIFICATIONS.md). Trained on SIDD, which its authors publish under the MIT License.',
+    )
   }
 
   const speechFiles = join(root, 'packages/tts/files')

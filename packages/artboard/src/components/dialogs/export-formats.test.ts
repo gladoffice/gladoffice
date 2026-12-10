@@ -1,7 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // The notice after a video export (docs/spec/video.md, 4; docs/spec/desktop.md, Linux media).
-import { describe, expect, it } from 'vitest'
-import { asksMediaHelp, needsCodecHelp, noticeHelp, videoNotice } from './export-formats'
+import { describe, expect, it, vi } from 'vitest'
+import {
+  asksMediaHelp,
+  exportNotice,
+  needsCodecHelp,
+  noticeHelp,
+  videoNotice,
+} from './export-formats'
 
 const APT = { command: 'sudo apt install gstreamer1.0-plugins-bad', aac: true }
 const DNF = {
@@ -38,7 +44,7 @@ describe('videoNotice', () => {
     expect(
       videoNotice(['fallback', 'no-h264', 'openh264-offer'], [], [], 'webm', 'mp4', appimage),
     ).toBe(
-      'Exported. GladOffice cannot write MP4 on this computer yet, so the video was saved as WebM. Turn on “OpenH264 Video Codec provided by Cisco Systems, Inc.” in Settings › Video export to write MP4.',
+      'Exported. GladOffice cannot write MP4 on this computer yet, so the video was saved as WebM.\nTurn on “OpenH264 Video Codec provided by Cisco Systems, Inc.” in Settings › Video export to write MP4.',
     )
     expect(videoNotice(['opus-sound'], [], [], 'mp4', 'mp4', appimage)).toBe(
       'Exported. The sound is Opus because this browser cannot encode AAC; some players and apps may not play it.',
@@ -48,14 +54,14 @@ describe('videoNotice', () => {
     expect(asksMediaHelp(notes)).toBe(true)
     expect(noticeHelp(notes, appimage)).toBe(appimage)
     expect(videoNotice(notes, [], [], 'webm', 'mp4', noticeHelp(notes, appimage))).toBe(
-      'Exported. GladOffice cannot write MP4 on this computer yet, so the video was saved as WebM. Turn on “OpenH264 Video Codec provided by Cisco Systems, Inc.” in Settings › Video export to write MP4.',
+      'Exported. GladOffice cannot write MP4 on this computer yet, so the video was saved as WebM.\nTurn on “OpenH264 Video Codec provided by Cisco Systems, Inc.” in Settings › Video export to write MP4.',
     )
     expect(noticeHelp(notes, APT)).toBeNull()
     expect(noticeHelp(['fallback', 'no-h264'], APT)).toBe(APT)
     // elsewhere the switch stays the alternative to the install advice
     expect(
       videoNotice(['fallback', 'no-h264', 'openh264-offer'], [], [], 'webm', 'mp4', APT),
-    ).toContain('then restart GladOffice. Or turn on “OpenH264')
+    ).toContain('then restart GladOffice.\nOr turn on “OpenH264')
   })
 
   it('an MP4 with Opus sound says so, and the Linux desktop app adds the advice', () => {
@@ -87,6 +93,26 @@ describe('videoNotice', () => {
     )
   })
 
+  it('each note of the export notice is a line of its own', () => {
+    // a note that ends in names or in Cisco's credit has no full stop of its own
+    expect(
+      videoNotice(
+        ['sound-skipped', 'poster', 'openh264', 'simplified'],
+        ['Spin'],
+        ['Clip'],
+        'mp4',
+        'mp4',
+      ),
+    ).toBe(
+      [
+        'Exported. Some sounds could not be read and are left out: Clip',
+        'Videos in the pages show their poster frame.',
+        'Encoded with OpenH264 Video Codec provided by Cisco Systems, Inc.',
+        'Some motion is simplified in video: Spin',
+      ].join('\n'),
+    )
+  })
+
   it('advice follows only notes that missing codecs cause', () => {
     expect(needsCodecHelp(['morph', 'simplified'])).toBe(false)
     // a WebM asked for and an MP4 written, or MediaRecorder's fallback: no H.264 encoder missing
@@ -101,5 +127,38 @@ describe('videoNotice', () => {
     expect(videoNotice(['morph'], [], [], 'mp4', 'mp4', APT)).toBe(
       'Exported. Morph plays as a fade.',
     )
+  })
+})
+
+describe('exportNotice', () => {
+  const out = (notes: string[]) => ({ notes, simplified: [], skipped: [], ext: 'webm' })
+
+  it("Batch convert's video notice carries the install advice the Export dialog shows", async () => {
+    let asked = 0
+    const ask = async () => (asked++, APT)
+    const told = await exportNotice(out(['fallback', 'no-h264']), 'mp4', ask)
+    expect(told).toEqual({
+      text: videoNotice(['fallback', 'no-h264'], [], [], 'webm', 'mp4', APT),
+      help: APT,
+    })
+    expect(told.text).toContain(APT.command)
+    // notes no install helps never ask the desktop app
+    expect(await exportNotice(out(['morph']), 'mp4', ask)).toEqual({
+      text: 'Exported. Morph plays as a fade.',
+      help: null,
+    })
+    expect(asked).toBe(1)
+    // a browser: the browser's wording, no help
+    expect(await exportNotice(out(['fallback', 'no-h264']), 'mp4', async () => null)).toEqual({
+      text: 'Exported. This browser cannot write MP4, so the video was saved as WebM.',
+      help: null,
+    })
+  })
+  it('a help chunk that fails to load leaves the exported video with its notice', async () => {
+    vi.doMock('@gladoffice/platform/desktop-media', () => {
+      throw new Error('offline')
+    })
+    expect((await exportNotice(out(['fallback', 'no-h264']), 'mp4')).help).toBeNull()
+    vi.doUnmock('@gladoffice/platform/desktop-media')
   })
 })

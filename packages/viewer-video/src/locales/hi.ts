@@ -32,4 +32,8 @@ export default {
   // English until translated
   opusSound:
     'इस ब्राउज़र में AAC एन्कोड नहीं हो सकता, इसलिए ऑडियो Opus में है। कुछ प्लेयर और ऐप शायद इसे न चला पाएँ',
+  installAdvice:
+    'MP4 (H.264 और AAC) का समर्थन जोड़ने के लिए टर्मिनल में {command} चलाएँ, फिर GladOffice दोबारा शुरू करें।',
+  installAdviceGeneric:
+    'MP4 (H.264 और AAC) का समर्थन जोड़ने के लिए अपने वितरण के GStreamer “Bad” प्लगइन इंस्टॉल करें, फिर GladOffice दोबारा शुरू करें।',
 } satisfies Record<keyof typeof en, string>

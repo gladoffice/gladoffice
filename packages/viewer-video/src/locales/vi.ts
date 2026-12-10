@@ -31,4 +31,8 @@ export default {
   // English until translated
   opusSound:
     'Âm thanh dùng Opus vì trình duyệt này không mã hóa được AAC. Một số trình phát và ứng dụng có thể không phát được âm thanh này',
+  installAdvice:
+    'Để thêm hỗ trợ MP4 (H.264 và AAC), hãy chạy {command} trong cửa sổ dòng lệnh rồi khởi động lại GladOffice.',
+  installAdviceGeneric:
+    'Để thêm hỗ trợ MP4 (H.264 và AAC), hãy cài nhóm phần bổ trợ “bad” của GStreamer từ bản phân phối Linux đang dùng rồi khởi động lại GladOffice.',
 } satisfies Record<keyof typeof en, string>

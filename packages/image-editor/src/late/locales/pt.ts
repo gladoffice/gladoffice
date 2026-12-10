@@ -74,4 +74,26 @@ export default {
   contentFillToolHint: 'Contorne o objeto para removê-lo',
   contentAwareFillTip: 'Preencher a seleção com a área ao redor',
   selectAreaFirst: 'Selecione uma área primeiro',
+  // English until translated
+  autoButton: 'Auto',
+  setBlackPoint: 'Set black point',
+  setGrayPoint: 'Set gray point',
+  setWhitePoint: 'Set white point',
+  pickNeutral: 'Pick a neutral color',
+  autoTooDark: 'Too dark',
+  autoTooBright: 'Too bright',
+  autoLowContrast: 'Low contrast',
+  autoWarmCast: 'Warm cast',
+  autoCoolCast: 'Cool cast',
+  autoGreenCast: 'Green cast',
+  autoMagentaCast: 'Magenta cast',
+  autoNoise: 'Visible noise',
+  autoSoft: 'Slightly soft',
+  autoFine: 'Looks fine',
+  autoEnhanceNote:
+    'Each step uses the matching adjustment; open it from Image › Adjustments to fine-tune.',
+  smartDenoise: 'Smart Denoise',
+  denoiseAsNewLayer:
+    'The layer changed, was locked or was deleted while Smart Denoise ran, so the result is a new layer.',
+  denoising: 'Denoising…',
 } satisfies Record<keyof typeof en, string>

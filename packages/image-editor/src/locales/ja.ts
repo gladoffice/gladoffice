@@ -453,4 +453,8 @@ export default {
   documentInfo: 'ドキュメント情報',
   pngTextDamaged:
     'PNGのテキストまたは構造が破損しているため、画像を保存しませんでした（{chunk}）。',
+  // English until translated
+  autoTone: 'Auto Tone',
+  autoColor: 'Auto Color',
+  autoEnhance: 'Auto Enhance',
 } satisfies Record<keyof typeof en, string>

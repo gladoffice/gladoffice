@@ -87,6 +87,8 @@ packages/templates/.render/
 /packages/tts/files/
 # the picture editor's AI fill model, packed the same way (docs/spec/image-editor.md, AI mode)
 /packages/cutout/inpaint/
+# the picture editor's Smart Denoise model, packed the same way (docs/spec/image-editor.md, Smart Denoise)
+/packages/cutout/denoise/
 # the video templates' posters and hover clips, packed the same way (architecture.md, Motion previews)
 /packages/templates/assets/motion/
 

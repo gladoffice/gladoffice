@@ -103,7 +103,7 @@ export async function openFile(
       compositionNames.set(file.id, opened.name)
     }
   } catch (error) {
-    notify(() => t('openNamedFailed', { name: opened.name, error: messageForError(error) }), true)
+    notify(() => t('openNamedFailed', { name: opened.name, error: messageForError(error) }), error)
     return
   }
   const existing = await findOpenTab(file)
@@ -157,7 +157,7 @@ export async function openFile(
     if (compositionNames.has(file.id)) tab.docKind = 'video'
     return tab
   } catch (error) {
-    notify(() => t('openNamedFailed', { name: file.name, error: messageForError(error) }), true)
+    notify(() => t('openNamedFailed', { name: file.name, error: messageForError(error) }), error)
   }
 }
 
@@ -197,7 +197,7 @@ export async function openFiles(
     await refreshRecent()
   } catch (error) {
     if (!isPlatformCancellation(error))
-      notify(() => t('openFailed', { error: messageForError(error) }), true)
+      notify(() => t('openFailed', { error: messageForError(error) }), error)
   } finally {
     opening = false
   }
@@ -225,7 +225,7 @@ export async function openFilesIn(kind: ViewerKind): Promise<void> {
     await refreshRecent()
   } catch (error) {
     if (!isPlatformCancellation(error))
-      notify(() => t('openFailed', { error: messageForError(error) }), true)
+      notify(() => t('openFailed', { error: messageForError(error) }), error)
   } finally {
     opening = false
   }
@@ -245,7 +245,7 @@ export async function acceptDroppedFiles(files: File[]): Promise<void> {
     try {
       await openFile(await platform.files.fromFile(file))
     } catch (error) {
-      notify(() => t('readFailed', { name: file.name, error: messageForError(error) }), true)
+      notify(() => t('readFailed', { name: file.name, error: messageForError(error) }), error)
     }
   }
   await refreshRecent()
@@ -263,7 +263,7 @@ export async function openFolder(): Promise<void> {
     await refreshRecent()
   } catch (error) {
     if (!isPlatformCancellation(error))
-      notify(() => t('openFailed', { error: messageForError(error) }), true)
+      notify(() => t('openFailed', { error: messageForError(error) }), error)
   } finally {
     opening = false
   }
@@ -281,7 +281,7 @@ export async function acceptDroppedFolders(handles: Promise<unknown>[]): Promise
       if (!handle) continue
       for (const file of await platform.files.openHandles([handle])) await openFile(file)
     } catch (error) {
-      notify(() => t('openFailed', { error: messageForError(error) }), true)
+      notify(() => t('openFailed', { error: messageForError(error) }), error)
     }
   }
   await refreshRecent()
@@ -299,7 +299,7 @@ export async function openFromSystem(
     try {
       for (const file of await platform.files.openHandles([handle])) await openFile(file)
     } catch (error) {
-      notify(() => t('openFailed', { error: messageForError(error) }), true)
+      notify(() => t('openFailed', { error: messageForError(error) }), error)
     }
   }
 }

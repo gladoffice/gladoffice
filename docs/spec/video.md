@@ -1186,6 +1186,11 @@ HyperFrames composition sits under For developers`).
   ignored; the progress row's Cancel is the one way to stop it, and a toast then says
   "Export cancelled".
 - A sound that cannot be decoded is skipped and named in the notice.
+- **One note per line.** The export notice ("Exported." and its notes) puts each note on a
+  line of its own, so a note that ends in a list of names ("Some sounds could not be read and
+  are left out: …") or in Cisco's credit never runs into the next; the editors' toast and the
+  shell's notice keep the line breaks (desktop trial build, 2026-12-09). Test: `each note of
+the export notice is a line of its own` (`components/dialogs/export-formats.test.ts`).
 - **Colour of the MP4** (video gaps, 2026-11-18): the encoder gets each frame as
   limited-range BT.709 I420 (luma 16-235, chroma 16-240; tagged primaries, transfer and
   matrix BT.709, `fullRange: false`), converted from the canvas's pixels in the worker or on

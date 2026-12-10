@@ -240,5 +240,28 @@ export const videoNotice = (
             credit: OPENH264_CREDIT,
           }),
     )
-  return lines.length ? t('Exported. {notes}', { notes: lines.join(' ') }) : t('Exported')
+  // a line each: some notes end in names or in Cisco's credit, with no full stop of their own
+  return lines.length ? t('Exported. {notes}', { notes: lines.join('\n') }) : t('Exported')
+}
+
+/**
+ * The notice after a video export and the help it names, for the Export dialog and Batch
+ * convert alike (docs/spec/desktop.md, Linux media); the desktop app is asked only when the
+ * notes could get advice. `ask` is the tests'.
+ */
+export async function exportNotice(
+  out: { notes: string[]; simplified: string[]; skipped: string[]; ext: string },
+  container: 'mp4' | 'webm',
+  // the video is already encoded: a help chunk that fails to load (offline after a deploy)
+  // only drops the help
+  ask: () => Promise<MediaHelp | null> = () =>
+    import('@gladoffice/platform/desktop-media')
+      .then((media) => media.linuxMediaHelp())
+      .catch(() => null),
+): Promise<{ text: string; help: MediaHelp | null }> {
+  const help = noticeHelp(out.notes, asksMediaHelp(out.notes) ? await ask() : null)
+  return {
+    text: videoNotice(out.notes, out.simplified, out.skipped, out.ext, container, help),
+    help,
+  }
 }

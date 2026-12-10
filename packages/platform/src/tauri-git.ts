@@ -59,7 +59,7 @@ export function unframeFiles(buffer: ArrayBuffer | Uint8Array): Map<string, Uint
 export function tauriGitFolder(invoke: Invoke): GitFolderHost {
   return {
     folders: () => invoke<string[]>('git_folders'),
-    pickFolder: () => invoke<string | null>('pick_folder'),
+    pickFolder: (document) => invoke<string | null>('pick_folder', { currentPath: document }),
     enable: (folder, document) => invoke<string>('git_folder_enable', { folder, document }),
     disable: (path) => invoke<string | null>('git_folder_disable', { path }),
     folderOf: (path) => invoke<string | null>('git_folder_of', { path }),

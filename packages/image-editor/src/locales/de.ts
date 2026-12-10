@@ -457,4 +457,8 @@ export default {
   documentInfo: 'Dokumentinformationen',
   pngTextDamaged:
     'Das Bild wurde nicht gespeichert: PNG-Text oder -Struktur ist beschädigt ({chunk}).',
+  // English until translated
+  autoTone: 'Auto Tone',
+  autoColor: 'Auto Color',
+  autoEnhance: 'Auto Enhance',
 } satisfies Record<keyof typeof en, string>

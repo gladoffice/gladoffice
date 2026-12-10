@@ -453,4 +453,8 @@ export default {
   documentInfo: 'Info dokumen',
   pngTextDamaged:
     'Gambar tidak disimpan karena data teks dalam PNG atau struktur filenya rusak ({chunk}).',
+  // English until translated
+  autoTone: 'Auto Tone',
+  autoColor: 'Auto Color',
+  autoEnhance: 'Auto Enhance',
 } satisfies Record<keyof typeof en, string>

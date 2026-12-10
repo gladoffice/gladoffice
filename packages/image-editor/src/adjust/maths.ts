@@ -20,7 +20,40 @@ export const hexRgb = (hex: string): [number, number, number] => {
 }
 
 /** [r, g, b] (0–255) as '#rrggbb' */
-export const rgbHex = (rgb: readonly number[]) => '#' + rgb.map((v) => clamp(v).toString(16).padStart(2, '0')).join('')
+export const rgbHex = (rgb: readonly number[]) =>
+  '#' + rgb.map((v) => clamp(v).toString(16).padStart(2, '0')).join('')
+
+/** one channel's levels: input black and white points (0–255), gamma (0.1–9.99), output range */
+export type Level = { black: number; gamma: number; white: number; low: number; high: number }
+
+export const neutralLevel = (): Level => ({ black: 0, gamma: 1, white: 255, low: 0, high: 255 })
+
+/** the 256-entry table of one channel's levels */
+export function levelTable({ black, gamma, white, low, high }: Level): Uint8Array {
+  const span = Math.max(1, white - black)
+  return Uint8Array.from({ length: 256 }, (_, v) => {
+    const t = Math.min(1, Math.max(0, (v - black) / span))
+    return clamp(low + (high - low) * t ** (1 / gamma))
+  })
+}
+
+/** the channels' tables of Levels: each colour channel's, then the RGB channel's over them */
+export function levelTables(channels: readonly Level[]): [Uint8Array, Uint8Array, Uint8Array] {
+  const [all, ...each] = channels.map(levelTable)
+  const [r, g, b] = each.map((table) => table.map((v) => all![v]!))
+  return [r!, g!, b!]
+}
+
+/** a channel's table for a gain of `k` (−1 to 1): up to 30 % more or less of it */
+const gain = (k: number) => Uint8Array.from({ length: 256 }, (_, v) => clamp(v * (1 + 0.3 * k)))
+
+/** Temperature and Tint (each −100 to 100) as red, green and blue tables */
+export function temperatureTintTables(
+  temperature: number,
+  tint: number,
+): [Uint8Array, Uint8Array, Uint8Array] {
+  return [gain(temperature / 100), gain(-tint / 100), gain(-temperature / 100)]
+}
 
 /** one table for every channel: brightness and contrast, each −100 to 100 */
 export function brightnessContrast(brightness: number, contrast: number): Uint8Array {
@@ -39,7 +72,13 @@ export function curveTable(points: readonly Point[]): Uint8Array {
   const n = p.length
   const d = p.slice(1).map((q, i) => (q[1] - p[i]![1]) / (q[0] - p[i]![0] || 1))
   const m = p.map((_, i) =>
-    i === 0 ? d[0] ?? 0 : i === n - 1 ? d[n - 2]! : d[i - 1]! * d[i]! <= 0 ? 0 : (d[i - 1]! + d[i]!) / 2,
+    i === 0
+      ? (d[0] ?? 0)
+      : i === n - 1
+        ? d[n - 2]!
+        : d[i - 1]! * d[i]! <= 0
+          ? 0
+          : (d[i - 1]! + d[i]!) / 2,
   )
   for (let i = 0; i < n - 1; i++) {
     if (d[i] === 0) {
@@ -69,7 +108,10 @@ export function curveTable(points: readonly Point[]): Uint8Array {
       const t2 = t * t
       const t3 = t2 * t
       table[x] = clamp(
-        (2 * t3 - 3 * t2 + 1) * y0 + (t3 - 2 * t2 + t) * h * m[k]! + (-2 * t3 + 3 * t2) * y1 + (t3 - t2) * h * m[k + 1]!,
+        (2 * t3 - 3 * t2 + 1) * y0 +
+          (t3 - 2 * t2 + t) * h * m[k]! +
+          (-2 * t3 + 3 * t2) * y1 +
+          (t3 - t2) * h * m[k + 1]!,
       )
     }
   }
@@ -77,7 +119,13 @@ export function curveTable(points: readonly Point[]): Uint8Array {
 }
 
 /** each channel through its own table */
-export function mapTables(src: Pixels, dst: Pixels, r: Uint8Array, g: Uint8Array, b: Uint8Array): void {
+export function mapTables(
+  src: Pixels,
+  dst: Pixels,
+  r: Uint8Array,
+  g: Uint8Array,
+  b: Uint8Array,
+): void {
   const s = src.data
   const o = dst.data
   for (let i = 0; i < s.length; i += 4) {
@@ -100,7 +148,13 @@ const hslPart = (n: number, h: number, l: number, a: number) => {
 }
 
 /** hue −180° to 180°, saturation and lightness −100 to 100 (HSL, as the familiar dialog has it) */
-export function hueSaturation(src: Pixels, dst: Pixels, hue: number, saturation: number, lightness: number): void {
+export function hueSaturation(
+  src: Pixels,
+  dst: Pixels,
+  hue: number,
+  saturation: number,
+  lightness: number,
+): void {
   hslShift(src, dst, (_, out) => {
     out.hue = hue
     out.saturation = saturation
@@ -119,7 +173,11 @@ interface HslShift {
  * The Hue/Saturation change, each pixel by the shift `shiftOf` sets from its hue (degrees,
  * 0–360; NaN for a grey)
  */
-export function hslShift(src: Pixels, dst: Pixels, shiftOf: (hue: number, out: HslShift) => void): void {
+export function hslShift(
+  src: Pixels,
+  dst: Pixels,
+  shiftOf: (hue: number, out: HslShift) => void,
+): void {
   const s = src.data
   const o = dst.data
   const at: HslShift = { hue: 0, saturation: 0, lightness: 0 }
@@ -132,7 +190,8 @@ export function hslShift(src: Pixels, dst: Pixels, shiftOf: (hue: number, out: H
     const l = (max + min) / 2
     const c0 = max - min
     let h = 0
-    if (c0 > 0) h = max === r ? ((g - b) / c0 + 6) % 6 : max === g ? (b - r) / c0 + 2 : (r - g) / c0 + 4
+    if (c0 > 0)
+      h = max === r ? ((g - b) / c0 + 6) % 6 : max === g ? (b - r) / c0 + 2 : (r - g) / c0 + 4
     shiftOf(c0 > 0 ? h * 60 : NaN, at)
     const sat = 1 + at.saturation / 100
     const light = at.lightness / 100
@@ -185,7 +244,11 @@ export function masked(src: Pixels, dst: Pixels, mask: Uint8Array): void {
 }
 
 /** the box [x0, y0, x1, y1) round the mask's selected pixels, or null when none is */
-export function bounds(mask: Uint8Array, width: number, height: number): [number, number, number, number] | null {
+export function bounds(
+  mask: Uint8Array,
+  width: number,
+  height: number,
+): [number, number, number, number] | null {
   let x0 = width
   let y0 = height
   let x1 = 0
@@ -203,7 +266,11 @@ export function bounds(mask: Uint8Array, width: number, height: number): [number
 
 /** the count of each value of each channel (red, green, blue) over the opaque pixels */
 export function histogram(p: Pixels): [Uint32Array, Uint32Array, Uint32Array] {
-  const h: [Uint32Array, Uint32Array, Uint32Array] = [new Uint32Array(256), new Uint32Array(256), new Uint32Array(256)]
+  const h: [Uint32Array, Uint32Array, Uint32Array] = [
+    new Uint32Array(256),
+    new Uint32Array(256),
+    new Uint32Array(256),
+  ]
   const d = p.data
   for (let i = 0; i < d.length; i += 4)
     if (d[i + 3]) {

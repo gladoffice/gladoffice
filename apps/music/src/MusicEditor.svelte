@@ -1447,7 +1447,7 @@
             statusMessage.params,
           )}{#if statusMessage.progress !== undefined}{` ${percent(
               statusMessage.progress,
-            )}`}{/if}{#if statusMessage.error !== undefined && canCopyEditorError()}
+            )}`}{/if}{#if statusMessage.error !== undefined && canCopyEditorError(statusMessage.error)}
             {@const failed = statusMessage}<button
               type="button"
               class="music-tool"

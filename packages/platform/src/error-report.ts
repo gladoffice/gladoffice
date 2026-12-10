@@ -5,6 +5,7 @@
  * themselves. Nothing here makes a request; the report never holds document content or
  * file names.
  */
+import type { PlatformErrorCode } from './errors'
 
 /** Where a user sends a report. */
 export const BUG_REPORT_ISSUES = 'https://github.com/gladoffice/gladoffice/issues'
@@ -371,8 +372,33 @@ export function setEditorErrorHandler(handler: ((error: EditorError) => void) | 
   editorErrorHandler = handler
 }
 
-/** Whether an editor may offer Report on GitHub: a host takes the report. */
-export const canCopyEditorError = (): boolean => !!editorErrorHandler
+// PlatformError codes (errors.ts) that refuse what the user chose, not a fault of the app
+const INPUT_CODES = new Set<string>([
+  'wrong-extension',
+  'not-a-package',
+  'newer-package',
+  'newer-file',
+  'other-kind',
+] satisfies PlatformErrorCode[])
+
+/**
+ * Whether an error is about the user's own input (a file name, a folder they picked), which
+ * is told, never reported (docs/spec/quality.md, Bug reports): a platform error with such a
+ * code, or one the shell marked `input` for an editor frame, also as another error's cause.
+ */
+export function isInputError(error: unknown): boolean {
+  for (let at = error, depth = 0; at && typeof at === 'object' && depth < 5; depth++) {
+    const { code, input, cause } = at as { code?: unknown; input?: unknown; cause?: unknown }
+    if (input === true || (typeof code === 'string' && INPUT_CODES.has(code))) return true
+    at = cause
+  }
+  return false
+}
+
+/** Whether an editor may offer Report on GitHub for `error`: a host takes the report, and the
+ * error is no refusal of the user's own input. */
+export const canCopyEditorError = (error?: unknown): boolean =>
+  !!editorErrorHandler && !isInputError(error)
 
 /**
  * The one Report on GitHub action of the editors' own error toasts and status errors

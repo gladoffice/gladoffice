@@ -451,4 +451,8 @@ export default {
   makeShape: '도형 만들기',
   documentInfo: '문서 정보',
   pngTextDamaged: 'PNG 텍스트 또는 구조가 손상되어 이미지를 저장하지 않았습니다({chunk}).',
+  // English until translated
+  autoTone: 'Auto Tone',
+  autoColor: 'Auto Color',
+  autoEnhance: 'Auto Enhance',
 } satisfies Record<keyof typeof en, string>

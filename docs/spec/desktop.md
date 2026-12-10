@@ -146,8 +146,16 @@ What the app does:
   control's `exportAs` returns it in `notices`, the runner's result keeps it in the file's
   `notes`, and the Convert page lists each note once under Notes, conversions.md 10.3;
   owner decision, 2026-12-04), and a video
-  that fell back to WebM is named `.webm` there. The Video viewer's Save As MP4 says its
-  Opus sound without the install advice (an open owner decision). A video
+  that fell back to WebM is named `.webm` there (the dialog and Batch convert build the
+  notice with one function, `exportNotice`; `export-formats.test.ts`: `Batch convert's video
+notice carries the install advice the Export dialog shows`). The Video viewer's Save As MP4
+  whose sound stays Opus adds the same advice to its Opus-sound notice, as the dialog decides
+  (only where the advice brings AAC, never in an AppImage; the dialog's two sentences, copied
+  with their translations into the viewer's dictionary as `installAdvice` and
+  `installAdviceGeneric`; `plan.test.ts`: `the Opus-sound notice carries the install advice
+where it brings AAC`; `encode-recorder.test.ts`: `Save As MP4 with Opus sound names the
+install advice, and a failed lookup keeps the file`). The shell shows it once the file is written, without the button, and
+  Batch convert lists it under Notes (owner decision, 2026-12-10). A video
   without sound, a clip shown as its poster and a sound left out can have other causes and
   get no advice. A video file that cannot be played is refused with "Could not add
   `<name>`: GladOffice cannot play its video on this computer yet." and the same advice when
@@ -401,7 +409,14 @@ folder of that name, such a start is left to the system rather than one level to
 `last-folder.json` is readable by its user only (Unix mode 0600 from its creation).
 When none of them exists the dialog is left to the system. A dialog that is cancelled
 changes nothing, the app creates no folder for this (no `GladOffice` folder in Documents),
-and the folder picker (`pick_folder`) is unchanged. The page's path is only a hint for
+and the folder picker (`pick_folder`) starts this way only when the page names a document:
+Version history › Keep history in a folder… passes the document's path (a file's, or a
+document folder's) as `currentPath`, so the dialog starts in the folder that holds the
+document ([git-folder.md](git-folder.md), Turning it on; the path counts when it, or the
+folder holding it, was granted: a document folder saved into a picked folder), else in the last folder,
+Documents or home, and a folder picked there does not become the last folder; without a path
+(a document folder's Save As) the start is left to the system as before (desktop trial
+build, 2026-12-09). The page's path is only a hint for
 where the dialog starts: it grants nothing, and a relative one is ignored. The web app
 and the mobile app are unchanged (a browser chooses its own start folder and takes no
 `currentPath`; the mobile app has no native dialog). **Clear all data** deletes
@@ -425,8 +440,11 @@ native dialog to start in that file's folder`, `a copy's Save As starts in its s
 file's folder`, `a new document's Save As and an export send no current path`, `the open
 dialog sends no current path`. Shell: `a copy’s Save As asks the dialog to start beside the
 tab’s own file` (`apps/web/tests/workspace-save-as.test.ts`). Native, also:
-`only_a_plain_suggested_name_reaches_the_dialog`
-(`start_folder.rs`), `holds_matches_an_exact_grant_or_a_granted_folder_itself`
+`only_a_plain_suggested_name_reaches_the_dialog`,
+`a_document_folder_starts_in_the_folder_that_holds_it`
+(`start_folder.rs`), `the folder dialog starts where the document is`
+(`packages/platform/tests/tauri-git.test.ts`), `keeping history asks the folder dialog to
+start at the document` (`apps/web/tests/workspace-git-folder.test.ts`), `holds_matches_an_exact_grant_or_a_granted_folder_itself`
 (`granted_paths.rs`).
 
 ## Window frame

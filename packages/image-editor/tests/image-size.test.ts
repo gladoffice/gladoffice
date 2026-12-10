@@ -106,6 +106,7 @@ describe('Image size', () => {
     })
     expect(top).toEqual([
       ['adjustments'],
+      ['autoTone', 'autoColor', 'autoEnhance'],
       ['imageSize', 'upscale', 'canvasSize', 'fit-canvas'],
       ['image-rotation'],
       ['remove-background', 'recognise-text'],

@@ -664,7 +664,7 @@
       <!-- docs/spec/quality.md, Bug reports -->
       {@const failed = failure}
       <span class="code-failure" role="alert"
-        >{failed.message}{#if canCopyEditorError()}
+        >{failed.message}{#if canCopyEditorError(failed.error)}
           <button
             type="button"
             class="code-failure-copy"

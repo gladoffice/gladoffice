@@ -57,6 +57,16 @@ it('a version comes back as its files, a single file under the empty name', asyn
   ])
 })
 
+it('the folder dialog starts where the document is', async () => {
+  const calls: unknown[][] = []
+  const git = tauriGitFolder(async <T>(command: string, args?: unknown) => {
+    calls.push([command, args])
+    return '/w' as T
+  })
+  expect(await git.pickFolder('/w/Deck.glad')).toBe('/w')
+  expect(calls).toEqual([['pick_folder', { currentPath: '/w/Deck.glad' }]])
+})
+
 it('the desktop platform loads the git-folder calls on first use and forwards them', async () => {
   const calls: unknown[][] = []
   ;(globalThis as Record<string, unknown>).__TAURI_INTERNALS__ = {

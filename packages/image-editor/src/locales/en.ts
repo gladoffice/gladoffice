@@ -483,4 +483,8 @@ export const en = {
   // a history step: the agent's setDocumentInfo (docs/spec/image-editor.md, AI › document)
   documentInfo: 'Document info',
   pngTextDamaged: 'The picture was not saved: its PNG text or structure is damaged ({chunk}).',
+  // Image › Auto Tone, Auto Color, Auto Enhance… and their history steps (Auto adjustments)
+  autoTone: 'Auto Tone',
+  autoColor: 'Auto Color',
+  autoEnhance: 'Auto Enhance',
 }

@@ -5,8 +5,9 @@
 <script lang="ts">
   import Select from '@gladoffice/ui/svelte/Select.svelte'
   import type { Key } from '../i18n'
+  import AutoRow from './AutoRow.svelte'
   import Buttons from './Buttons.svelte'
-  import type { Level } from './levels.adjustment'
+  import type { Level } from './maths'
   import Histogram from './Histogram.svelte'
   import Markers from './Markers.svelte'
   import { histogram } from './maths'
@@ -73,6 +74,11 @@
       labelledby="{uid}-channel"
       options={CHANNELS.map((key, i) => ({ value: i, label: ctx.t(key) }))}
       data-pe-levels-channel=""
+    />
+    <AutoRow
+      {ctx}
+      {def}
+      bind:values={() => ({ channels }), (v) => (channels = v.channels as Level[])}
     />
   </div>
   <div class="pe-levels">

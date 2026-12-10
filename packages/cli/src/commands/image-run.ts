@@ -4,7 +4,8 @@
  * editor's own read and ops on a picture file, everything local. The file formats are
  * formats/image-file.ts: JPEG, WebP, BMP and AVIF go through the local browser's decoder
  * and JPEG and lossy WebP out through the app's canvas encoder there
- * (formats/image-browser.ts). The cut-out model runs here (`@gladoffice/cutout/node`); ops
+ * (formats/image-browser.ts). The cut-out model runs here (`@gladoffice/cutout/node`), and
+ * Smart Denoise's when it is installed (the checkout's denoise pack); ops
  * that need the app's browser or another model are refused, naming the live tab that can run
  * them, and so are the frames ops: the command line opens and saves no animation.
  */
@@ -41,7 +42,7 @@ import {
 } from '../formats/image-file'
 import { pictureBrowser } from '../formats/image-browser'
 import type { Pixels } from '@gladoffice/image-editor/pixels'
-import { cutoutModelDir, pictureLibrary } from '../resources'
+import { cutoutModelDir, denoiseModelDir, pictureLibrary } from '../resources'
 
 const VERBS = ['read', 'apply']
 /** image read's sections: the editor's own, and the preview alone */
@@ -226,6 +227,11 @@ async function apply(
   // the cut-out model in this process, opened on its first op (docs/spec/image-editor.md, AI → CLI and MCP)
   const modelDir = cutoutModelDir()
   const find = modelDir ? (await import('@gladoffice/cutout/node')).nodeSubject(modelDir) : null
+  // Smart Denoise's model, when installed (slow here: WebAssembly on the CPU)
+  const denoiseDir = denoiseModelDir()
+  const denoise = denoiseDir
+    ? (await import('@gladoffice/cutout/node')).nodeDenoise(denoiseDir)
+    : null
   // the ops the app runs but the command line cannot (the frames ops: no animation is opened
   // here): `unavailable` with what they need and where they run (agent-connector.md, Results and errors)
   const modelOps = new Set(
@@ -273,6 +279,7 @@ async function apply(
             unavailable: (need) => elsewhere(need, needText),
             fill: inProcessFill,
             ...(find ? { subject: (p: Pixels) => subject(p, find) } : {}),
+            ...(denoise ? { denoise } : {}),
             library: async (name) => {
               const path = libraryPicturePath(name) ?? resolveInput(name, ctx)
               const { doc } = await loadPicture(path, browser, ctx)
@@ -301,11 +308,15 @@ async function apply(
       detail,
       ...warned,
     })
-  // a batch of only pickColor reads: the file stays as it is (an animated GIF keeps its frames)
+  // a batch of only reads (pickColor, autoEnhance's analyse): the file stays as it is (an
+  // animated GIF keeps its frames)
   if (
     out === undefined &&
     ran.length &&
-    ran.every((op) => (op as { op?: unknown }).op === 'pickColor')
+    ran.every((op) => {
+      const o = op as { op?: unknown; analyse?: unknown }
+      return o.op === 'pickColor' || (o.op === 'autoEnhance' && o.analyse === true)
+    })
   )
     return done({ summary: `read with ${applied} op(s), nothing written`, detail, ...warned })
   const output = resolveOutput(out, ctx, {

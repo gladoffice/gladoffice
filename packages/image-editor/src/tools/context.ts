@@ -187,6 +187,11 @@ export interface ToolContext {
   exitMode?(): void
   /** remembers the filter just applied, with its values: Ctrl/⌘+Alt+F runs `run` again; the editor always gives it */
   setLastFilter?(run: (ctx: ToolContext) => void | Promise<void>): void
+  /**
+   * a dialog's eyedropper: the next press on the canvas while the dialog is open goes to
+   * `done` with its picture point; null disarms it. The editor always gives it.
+   */
+  pickPoint?(done: ((x: number, y: number) => void) | null): void
 }
 
 /** Pixel art's state in an editor (reactive): the mode as shown, its grid, and the tools' pixel options */
@@ -272,6 +277,8 @@ export interface CommandDef {
   shortcut?: readonly string[]
   /** false greys the row out (and the keys do nothing) */
   enabled?(ctx: ToolContext): boolean
+  /** the greyed-out row's tooltip: why it cannot run (a dictionary key) */
+  disabledTip?(ctx: ToolContext): Key | null
   run(ctx: ToolContext, surface?: CommandSurface): void | Promise<void>
 }
 

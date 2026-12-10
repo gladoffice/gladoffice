@@ -7,6 +7,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
 const client = vi.hoisted(() => ({
   upscale: vi.fn(),
+  denoise: vi.fn(),
   firstUseMegabytes: vi.fn(async () => 0),
   upscaleSize: (width: number, height: number, scale: number) => ({
     width: width * scale,
@@ -54,6 +55,7 @@ afterEach(() => {
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
   client.upscale.mockReset()
+  client.denoise.mockReset()
   document.body.replaceChildren()
 })
 
@@ -205,4 +207,48 @@ it('the first-use note keeps its size while the download runs, whatever the work
 it('stays usable over a busy editor: the panel is marked data-busy-exempt', () => {
   const { $ } = open(8, 6)
   expect($('[data-upscale]')!.hasAttribute('data-busy-exempt')).toBe(true)
+})
+
+it("Smart Denoise's dialog previews, mixes Keep grain and applies with its value", async () => {
+  // the model's answer: every colour 0, the picture's alpha; 1 ms a pixel
+  client.denoise.mockImplementation(
+    async (p: { width: number; height: number; data: Uint8ClampedArray }) => {
+      const data = new Uint8ClampedArray(p.data)
+      for (let i = 0; i < data.length; i += 4) data.fill(0, i, i + 3)
+      return { width: p.width, height: p.height, data, ms: p.width * p.height }
+    },
+  )
+  const drawn: { data: Uint8ClampedArray; width: number }[] = []
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
+    putImageData(image: { data: Uint8ClampedArray; width: number }) {
+      drawn.push(image)
+    },
+  } as never)
+  const onDone = vi.fn()
+  const pixels = { width: 300, height: 200, data: new Uint8ClampedArray(300 * 200 * 4).fill(200) }
+  render(UpscaleDialog, { pixels, lang: () => 'en', kind: 'denoise', onDone })
+  flushSync()
+  await settle()
+  const $ = (s: string) => document.body.querySelector<HTMLElement>(s)
+  expect($('h2')!.textContent).toBe('Smart Denoise')
+  expect($('[data-upscale-scale="2"]')).toBeNull()
+  // a 192 px crop at the centre with the denoiser's 32 px margin round it, at its own size
+  expect(client.upscale).not.toHaveBeenCalled()
+  const [crop] = client.denoise.mock.calls[0]!
+  expect([crop.width, crop.height]).toEqual([256, 200])
+  // the preview at 1:1: the before half the picture's 200, the after half the model's 0
+  let last = drawn.at(-1)!
+  expect(last.width).toBe(192)
+  expect(last.data[0]).toBe(200)
+  expect(last.data[191 * 4]).toBe(0)
+  // Keep grain 50 % mixes half of the picture back, without running the model again
+  const field = $('[data-denoise-grain]') as HTMLInputElement
+  await fireEvent.input(field, { target: { value: '50' } })
+  await fireEvent.keyDown(field, { key: 'Enter' })
+  flushSync()
+  last = drawn.at(-1)!
+  expect(last.data[191 * 4]).toBe(100)
+  expect(client.denoise).toHaveBeenCalledTimes(1)
+  await fireEvent.click($('[data-upscale-apply]')!)
+  expect(onDone).toHaveBeenCalledWith({ keepGrain: 50, estimateMs: 300 * 200 })
 })

@@ -325,7 +325,7 @@ describe('the Export dialog without its dialog (conversions.md 10.7)', () => {
     const told = (await handle.exportAs!('mp4')) as OfficeFile & { notices?: string[] }
     calls.videoNotes = []
     expect(told.notices).toEqual([
-      'Exported. This browser cannot write MP4, so the video was saved as WebM. The sound is Opus because this browser cannot encode AAC; some players and apps may not play it.',
+      'Exported. This browser cannot write MP4, so the video was saved as WebM.\nThe sound is Opus because this browser cannot encode AAC; some players and apps may not play it.',
     ])
     calls.video.splice(1)
     // GIF: 720 px wide at 15 fps by default, the deck's aspect kept
