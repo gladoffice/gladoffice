@@ -14,7 +14,13 @@ import type {
   LibrarySearchData,
   LibraryTerms,
 } from './catalog'
-import { pieceFile, withShardSearch, withShards } from './catalog'
+import {
+  isListedShard,
+  pieceFile,
+  withListedShards,
+  withShardSearch,
+  withShards,
+} from './catalog'
 
 // a variable, not a literal: the bundler must not resolve the folder as assets
 const PACKAGE_FILES = '../library/'
@@ -57,37 +63,55 @@ export class LibraryFiles {
     return request
   }
 
-  /** the shards' own catalogues, those the main catalogue names */
-  private shards(): Promise<{ path: string; catalog: LibraryCatalog }[]> {
-    return this.catalog().then((main) =>
+  /** the catalogues of the shards `catalog.json` names, the listed ones or the others */
+  private shardCatalogs(listed: boolean): Promise<{ path: string; catalog: LibraryCatalog }[]> {
+    return this.json<LibraryCatalog>('catalog.json').then((served) =>
       Promise.all(
-        (main.shards ?? []).map(async ({ path }) => ({
-          path,
-          catalog: await this.json<LibraryCatalog>(`${path}catalog.json`),
-        })),
+        (served.shards ?? [])
+          .filter((shard) => isListedShard(shard) === listed)
+          .map(async ({ path }) => ({
+            path,
+            catalog: await this.json<LibraryCatalog>(`${path}catalog.json`),
+          })),
       ),
     )
   }
+  /** the shards listed under their own entry (Video scores), loaded only when needed */
+  private shards() {
+    return this.shardCatalogs(false)
+  }
+  /** the shards listed with the main pieces (Classical shard), loaded with the main catalogue */
+  private listed() {
+    return this.shardCatalogs(true)
+  }
 
-  /** `catalog.json`; with `shards`, joined with the shards' (Served files, Lookup by id) */
+  /**
+   * The main catalogue: `catalog.json` joined with its listed shards (Served files, Classical
+   * shard); with `shards`, with the other shards' too (Lookup by id)
+   */
   catalog(scope: Scope = {}): Promise<LibraryCatalog> {
-    if (!scope.shards) return this.json('catalog.json')
-    return Promise.all([this.catalog(), this.shards()]).then(([main, shards]) =>
+    const main = Promise.all([this.json<LibraryCatalog>('catalog.json'), this.listed()]).then(
+      ([served, listed]) =>
+        withListedShards(
+          served,
+          listed.map((shard) => shard.catalog),
+        ),
+    )
+    if (!scope.shards) return main
+    return Promise.all([main, this.shards()]).then(([joined, shards]) =>
       withShards(
-        main,
+        joined,
         shards.map((shard) => shard.catalog),
       ),
     )
   }
   search(scope: Scope = {}): Promise<LibrarySearchData> {
-    const main = this.json<LibrarySearchData>('search.json')
-    if (!scope.shards) return main
-    return Promise.all([
-      main,
-      this.shards().then((shards) =>
-        Promise.all(shards.map(({ path }) => this.json<LibrarySearchData>(`${path}search.json`))),
-      ),
-    ]).then(([data, shards]) => withShardSearch(data, shards))
+    const shards = Promise.all([this.listed(), scope.shards ? this.shards() : []]).then((all) =>
+      Promise.all(all.flat().map(({ path }) => this.json<LibrarySearchData>(`${path}search.json`))),
+    )
+    return Promise.all([this.json<LibrarySearchData>('search.json'), shards]).then(
+      ([data, own]) => (own.length ? withShardSearch(data, own) : data),
+    )
   }
   /** names and descriptions in `lang`, or null when the library has none in it */
   async names(
@@ -97,12 +121,16 @@ export class LibraryFiles {
   ): Promise<LibraryNames | null> {
     const file = (path: string, has: readonly string[]) =>
       has.includes(lang) ? this.json<LibraryNames>(`${path}i18n/${lang}.json`) : null
-    const main = await file('', scope.shards ? (await this.catalog()).nameLangs : langs)
-    if (!scope.shards) return main
-    const own = await Promise.all(
-      (await this.shards()).map(({ path, catalog }) => file(path, catalog.nameLangs)),
-    )
-    const all = [main, ...own].filter((names) => names !== null)
+    // `langs`: the languages the caller's catalogue has names in (the main one's when joined)
+    if (!scope.shards && !langs.includes(lang)) return null
+    const served = await this.json<LibraryCatalog>('catalog.json')
+    const shards = [...(await this.listed()), ...(scope.shards ? await this.shards() : [])]
+    const all = (
+      await Promise.all([
+        file('', served.nameLangs ?? langs),
+        ...shards.map(({ path, catalog }) => file(path, catalog.nameLangs)),
+      ])
+    ).filter((names) => names !== null)
     return all.length
       ? { license: all[0]!.license, pieces: Object.assign({}, ...all.map((n) => n.pieces)) }
       : null
