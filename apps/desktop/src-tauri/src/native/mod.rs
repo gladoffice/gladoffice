@@ -4,6 +4,20 @@
 use serde_json::{json, Value};
 use tauri::ipc::{Request, Response};
 
+#[cfg(desktop)]
+pub mod sheets;
+/// The mobile app keeps the WASM engine (native-compute.md, Sheets).
+#[cfg(mobile)]
+pub mod sheets {
+    #[tauri::command]
+    pub fn native_sheets_call() -> Result<tauri::ipc::Response, String> {
+        Err("The native spreadsheet engine is desktop-only.".into())
+    }
+    pub fn caps() -> serde_json::Value {
+        false.into()
+    }
+}
+
 /// Rises only on an incompatible change of the probe's shape (native-compute.md).
 pub const CAPS_VERSION: u32 = 1;
 
@@ -14,7 +28,7 @@ fn caps() -> Value {
     json!({
         "version": CAPS_VERSION,
         "onnx": Value::Null,
-        "sheets": false,
+        "sheets": sheets::caps(),
         "libreoffice": Value::Null,
     })
 }
@@ -88,7 +102,7 @@ mod tests {
         let caps = caps();
         assert_eq!(caps["version"], 1);
         assert!(caps["onnx"].is_null());
-        assert_eq!(caps["sheets"], false);
+        assert_eq!(caps["sheets"], sheets::caps());
         assert!(caps["libreoffice"].is_null());
     }
 

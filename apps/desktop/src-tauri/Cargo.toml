@@ -46,6 +46,10 @@ tauri-plugin-updater = { version = "2", default-features = false, features = ["r
 # No `attributes` feature: files are committed as their raw bytes and no filter program a
 # repository configures is ever run (docs/spec/git-folder.md, Saving in a git folder).
 gix = { version = "=0.90.0", default-features = false, features = ["sha1", "index"] }
+# The spreadsheet engine run natively (docs/spec/native-compute.md, Sheets): the same Rust
+# source as the WASM build (packages/xlsx-wasm), so no new third-party crate. The mobile app
+# keeps the WASM engine.
+xlsx-sidecar = { path = "../../sheets/native/xlsx-engine" }
 
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"
@@ -77,6 +81,12 @@ windows = { version = "0.62", features = ["Win32_Foundation", "Win32_Storage_Fil
 jni = { version = "0.22", default-features = false }
 ndk-context = "0.1"
 rustls-platform-verifier = "0.7"
+
+# IronCalc as the WASM build vendors it (packages/xlsx-wasm/rust/Cargo.toml): the same
+# formula results on both paths.
+[patch.crates-io]
+ironcalc = { path = "../../../packages/xlsx-wasm/vendor/ironcalc" }
+ironcalc_base = { path = "../../../packages/xlsx-wasm/vendor/ironcalc_base" }
 
 [profile.release]
 codegen-units = 1
