@@ -27,8 +27,11 @@ editor's Recognize text reads one picture with its own worker and is not part of
 - **How many workers:** min(pages, cores − 1, 4, memory budget). Cores are
   `navigator.hardwareConcurrency` (Node has it too); the memory budget is a quarter of
   `navigator.deviceMemory` (4 GB when it is not given, as in Firefox, Safari and Node) divided by `OCR_WORKER_MB`, the measured size of one
-  worker reading a 300 dpi A4 page. Four is the cap because the pages are drawn by one
-  PDFium worker and the gain flattens above it (measurements below).
+  worker reading a 300 dpi A4 page. Four is the cap: one thread draws every page (about
+  0.8 s each), which keeps up with four workers (about 1.1 s per page between them) but not
+  with many more, and four workers already hold about 660 MB while reading (measurements
+  below). A second PDFium worker for drawing is not used: it would cost a second copy of
+  the open document for a gain that drawing ahead already takes.
 - **Order:** pages are read in any order but delivered in page order: page k's text layer is
   added only after the pages before it. The progress keeps its meaning: `done` counts pages
   whose text layer is added, `page` is the page a status line comes from.
@@ -56,11 +59,23 @@ The same CPU time and the same words: the pool adds no work and changes no resul
 similar load four workers finish 3.6× sooner (71.1 → 19.7 s). Recognition alone (8 reads of
 one page, one worker against four): 46.7 → 19.9 s and 65.6 → 17.3 s at load 50 to 74, CPU
 35 to 38 s either way. One page costs about 0.5 s to draw and 0.3 s to encode as PNG, both
-on the single drawing thread, against about 4.5 s of recognition, so above four workers the
-drawing becomes the limit. Memory: one worker holds 44 MB after loading `fra` and about
-160 MB after reading a 300 dpi page (WebAssembly memory does not shrink), four about
-660 MB; hence `OCR_WORKER_MB = 160`. Left: the same in headless Chromium on a built preview
-(the PDFium worker draws there), on a quiet machine.
+on the single drawing thread, against about 4.5 s of recognition. Memory: one worker holds
+44 MB after loading `fra` and about 160 MB after reading a 300 dpi page (WebAssembly memory
+does not shrink), four about 660 MB; hence `OCR_WORKER_MB = 160`, and the idle pool keeps
+only one.
+
+Drawing ahead, four workers, the run before it (each worker drew its next page only after
+reading the last) against drawing ahead, interleaved, same setup:
+
+| Four workers  | Wall, 3 runs (load)                   | CPU time           |
+| ------------- | ------------------------------------- | ------------------ |
+| without       | 19.4 s (33), 20.7 s (26), 47.5 s (23) | 57.3, 59.7, 73.4 s |
+| drawing ahead | 18.2 s (30), 17.6 s (24), 27.8 s (39) | 58.8, 52.0, 70.9 s |
+
+6 to 15 % sooner in the quieter runs, against a floor of CPU time ÷ 4 = 13 to 15 s; the rest
+is the first page's drawing and the last pages' tail, which a second drawing worker would
+not remove. Left: the same in headless Chromium on a built preview (the PDFium worker draws
+there), on a quiet machine.
 
 Acceptance: `the pool delivers results in page order whatever order the pages finish`,
 `the pool uses at most its size and one worker for one page`, `the other workers start once
