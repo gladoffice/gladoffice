@@ -303,6 +303,23 @@ describe('the Text tool on a text layer', () => {
     await waitFor(() => expect(layer.text!.spec.warp).toBeUndefined())
   })
 
+  it('Warp text is not offered on a text on a path', async () => {
+    const { $, layer } = withText()
+    layer.text!.spec.path = {
+      path: {
+        closed: false,
+        anchors: [
+          { x: 5, y: 20, in: null, out: null },
+          { x: 35, y: 20, in: null, out: null },
+        ],
+      },
+      offset: 0,
+    }
+    await press('t')
+    await found($, '[data-pe-font]', 10_000)
+    expect($('[data-pe-warp-text]')).toBeNull()
+  })
+
   it('a click with the Text tool on a text layer reopens its text and settings', async () => {
     const { $, layer } = withText()
     await press('t')

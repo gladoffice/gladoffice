@@ -149,7 +149,8 @@
     data-pe-text-color=""
   />
 </span>
-{#if layer}
+<!-- a text on a path is drawn unwarped (Tools › Text: Warp Text) -->
+{#if layer && !layer.text?.spec.path}
   <button type="button" class="pe-text-button" onclick={() => void warpText()} data-pe-warp-text
     >{lateText(ed.code, 'warpText')}…</button
   >
