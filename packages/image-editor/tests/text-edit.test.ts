@@ -309,8 +309,8 @@ describe('the Text tool on a text layer', () => {
       path: {
         closed: false,
         anchors: [
-          { x: 5, y: 20, in: null, out: null },
-          { x: 35, y: 20, in: null, out: null },
+          { x: 5, y: 20, in: null, out: null, smooth: false },
+          { x: 35, y: 20, in: null, out: null, smooth: false },
         ],
       },
       offset: 0,
