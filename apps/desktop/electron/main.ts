@@ -21,6 +21,7 @@ import { confirmAgents, dialogCommands } from './dialogs'
 import { answer, makeGate, type Caller } from './gate'
 import { debuggingSwitch, launchArgv } from './launch'
 import { APP_HOST, desktopCsp, serveApp, serveContent } from './serve'
+import { mayLeave, ownOrigins } from './policy'
 import { placeOn, readWindowState, writeWindowState } from './window-state'
 
 /** the apps' CSP with our own sites, made at build time (electron/build.mjs) */
@@ -120,8 +121,8 @@ function createWindow(): void {
       nodeIntegration: false,
       nodeIntegrationInSubFrames: false,
       webSecurity: true,
-      // Chromium would download its dictionaries from Google (no third-party requests)
-      spellcheck: false,
+      // the system's checker on Windows and macOS; on Linux protect() sets no dictionary
+      spellcheck: true,
     },
   })
   const current = window
@@ -157,6 +158,27 @@ function createWindow(): void {
 }
 
 function protect(): void {
+  const ses = session.defaultSession
+  // Windows and macOS check spelling with the system's own checker. On Linux Chromium fetches
+  // Hunspell dictionaries, from Google unless told otherwise, even with `spellcheck: false`
+  // (seen 2026-12-10): they would come from our own site, which hosts none yet, so no
+  // language is set and nothing is fetched (spelling on Linux is open, desktop-electron.md)
+  if (process.platform === 'linux') {
+    ses.setSpellCheckerDictionaryDownloadURL('https://font0.gladoffice.com/dict/')
+    ses.setSpellCheckerLanguages([])
+  }
+  // the guard behind every rule: whatever Chromium or the page asks for, only our own sites,
+  // and an embed's own site after Preview, are reached (AGENTS.md, No third-party requests)
+  const own = ownOrigins(CSP)
+  const refused = new Set<string>()
+  ses.webRequest.onBeforeRequest((details, callback) => {
+    const leaves = mayLeave(own, { ...details, frameOrigin: details.frame?.origin })
+    if (!leaves && !refused.has(new URL(details.url).host)) {
+      refused.add(new URL(details.url).host)
+      console.warn(`Refused a request to ${new URL(details.url).host} (no third-party requests)`)
+    }
+    callback({ cancel: !leaves })
+  })
   app.on('web-contents-created', (_, contents) => {
     contents.on('will-navigate', (event, url) => {
       if (!isAppUrl(url)) event.preventDefault()

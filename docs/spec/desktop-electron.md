@@ -181,10 +181,22 @@ window's own page may call, only listed commands, only on granted paths.
 - **Permissions.** `setPermissionRequestHandler` and `setPermissionCheckHandler` allow only
   the app's origin and only `clipboard-sanitized-write`, `fullscreen`, `local-fonts` and
   `media` (microphone, for hum to score and recording); everything else is denied.
-- **No runtime requests of Electron's own.** The spellchecker's dictionary download is off
-  (`setSpellCheckerDictionaryDownloadURL` to our own site, or the spellchecker off until it
-  has one); no crash reporter upload; no remote debugging port in a release. The only
+- **No runtime requests of Electron's own.** Spelling: Windows and macOS use the system's
+  checker (no download). On Linux Chromium fetches Hunspell dictionaries, from Google by
+  default and even with the window's `spellcheck: false` (seen 2026-12-10): the download URL
+  points at our own font site (`https://font0.gladoffice.com/dict/`) and no language is set,
+  so nothing is fetched. **Open item, owner to decide:** spelling on Linux from our own hosted
+  dictionaries. No crash reporter upload; no remote debugging port in a release. The only
   outgoing requests stay those of [desktop-network.md](desktop-network.md) and AGENTS.md.
+- **The guard behind them.** A session `webRequest` filter cancels, and logs once per host,
+  any http(s) or WebSocket request to a site that is not our own (the https origins the CSP
+  names), from Chromium itself, the app page or its workers. Only a frame of another origin
+  may reach its own site: an embed the user added, which the page frames only after Preview
+  (CSP `frame-src https:`), and what that frame loads. The in-app AI's requests go through the
+  addon, not Chromium; electron-updater uses Chromium's network, so step 7 adds GitHub's
+  release hosts to the guard's list. Acceptance (`e2e/desktop/no-third-party.spec.ts`): `the app
+idle on Home for 15 s makes no request to a third party` (from Chromium's net log, refused
+  requests included), `a request to a third party from the main process is refused`.
 - **Fuses** (`@electron/fuses`, set at packaging): `RunAsNode` off,
   `EnableNodeOptionsEnvironmentVariable` off, `EnableNodeCliInspectArguments` off,
   `EnableEmbeddedAsarIntegrityValidation` on, `OnlyLoadAppFromAsar` on,
