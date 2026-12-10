@@ -144,7 +144,8 @@
   function keydown(e: KeyboardEvent) {
     const mod = e.ctrlKey || e.metaKey
     const key = e.key.toLowerCase()
-    if (e.key === 'Enter' && mod) {
+    // a text on a path is one line: Enter commits it (Tools › Text: type on a path)
+    if (e.key === 'Enter' && (mod || (ed.text?.path && !composing && !e.isComposing))) {
       e.preventDefault()
       void commitText(ed)
     } else if (e.key === 'Escape') {
@@ -161,7 +162,9 @@
   /** a paste inserts plain text only */
   function paste(e: ClipboardEvent) {
     e.preventDefault()
-    const text = (e.clipboardData?.getData('text/plain') ?? '').replace(/\r\n?/g, '\n')
+    const plain = (e.clipboardData?.getData('text/plain') ?? '').replace(/\r\n?/g, '\n')
+    // one line on a path
+    const text = ed.text?.path ? plain.replace(/\n/g, ' ') : plain
     if (text) editing.replace(editing.from, editing.to, text, 'other')
   }
 

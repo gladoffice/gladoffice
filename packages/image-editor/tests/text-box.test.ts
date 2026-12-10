@@ -4,8 +4,9 @@
 // options change, and the drawn text sits where the box showed it.
 import { fireEvent, waitFor } from '@testing-library/svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { PictureDoc } from '../src/doc'
 import { cssBaseline } from '../src/text/commit'
-import { mountEditor, press, stubBrowser } from './harness'
+import { mountEditor, press, solid, stubBrowser } from './harness'
 
 beforeEach(stubBrowser)
 afterEach(() => {
@@ -40,7 +41,9 @@ function selected(box: HTMLElement): [number, number] {
     range.setEnd(node, at)
     return range.toString().replaceAll('\u200b', '').length
   }
-  return [offset(sel.anchorNode!, sel.anchorOffset), offset(sel.focusNode!, sel.focusOffset)].sort((a, b) => a - b) as [number, number]
+  return [offset(sel.anchorNode!, sel.anchorOffset), offset(sel.focusNode!, sel.focusOffset)].sort(
+    (a, b) => a - b,
+  ) as [number, number]
 }
 
 /** the editor with the Text tool and an open box holding `value`, its "ll" selected */
@@ -49,7 +52,13 @@ async function openBox(value = 'Hello') {
   const { $ } = view
   await press('t')
   await waitFor(() => expect($('[data-pe-font]')).not.toBeNull(), { timeout: 5000 })
-  await fireEvent.pointerDown($('[data-pe-canvas]')!, { clientX: 190, clientY: 140, button: 0, buttons: 1, pointerId: 1 })
+  await fireEvent.pointerDown($('[data-pe-canvas]')!, {
+    clientX: 190,
+    clientY: 140,
+    button: 0,
+    buttons: 1,
+    pointerId: 1,
+  })
   const area = await waitFor(() => {
     const found = $<HTMLElement>('[data-pe-text]')
     expect(found).not.toBeNull()
@@ -74,7 +83,12 @@ describe('the text box', () => {
     await waitFor(() => expect(document.activeElement).toBe(area))
     await waitFor(() => expect(selected(area)).toEqual([2, 4]))
     // only the selected characters are bold
-    expect([...area.querySelectorAll('span:not([data-pe-text-end])')].map((s) => [s.textContent, (s as HTMLElement).style.font.includes('bold')])).toEqual([
+    expect(
+      [...area.querySelectorAll('span:not([data-pe-text-end])')].map((s) => [
+        s.textContent,
+        (s as HTMLElement).style.font.includes('bold'),
+      ]),
+    ).toEqual([
       ['He', false],
       ['ll', true],
       ['o', false],
@@ -105,7 +119,9 @@ describe('the text box', () => {
   })
 
   it('the drawn baseline is the CSS baseline: half the leading plus the ascent', () => {
-    const c = { measureText: () => ({ fontBoundingBoxAscent: 8, fontBoundingBoxDescent: 2 }) } as unknown as CanvasRenderingContext2D
+    const c = {
+      measureText: () => ({ fontBoundingBoxAscent: 8, fontBoundingBoxDescent: 2 }),
+    } as unknown as CanvasRenderingContext2D
     // a 10 px font in a 12.5 px line: 1.25 px of half-leading above the 8 px ascent
     expect(cssBaseline(c, 10)).toBeCloseTo(9.25)
   })
@@ -126,6 +142,54 @@ describe('the text box', () => {
     await fireEvent.keyDown(area, { key: 'z', ctrlKey: true })
     expect($('[data-pe-text]')).toBeNull()
     expect(doc.history.steps).toHaveLength(0)
+  })
+
+  it('Enter commits a text on a path', async () => {
+    // a path shape over the whole picture, a row every 2 px, so the click falls on it
+    const doc = new PictureDoc(40, 30, solid(40, 30, [255, 255, 255, 255]))
+    const shape = doc.addLayer(solid(40, 30, [0, 0, 0, 0]), 'Path')
+    const anchors = Array.from({ length: 16 }, (_, row) =>
+      (row % 2 ? [40, 0] : [0, 40]).map((x) => ({
+        x,
+        y: row * 2,
+        in: null,
+        out: null,
+        smooth: false,
+      })),
+    ).flat()
+    shape.shape = {
+      geometry: { kind: 'path', paths: [{ closed: false, anchors }] },
+      fill: null,
+      stroke: null,
+    }
+    const { $ } = mountEditor({ doc })
+    await press('t')
+    await waitFor(() => expect($('[data-pe-font]')).not.toBeNull(), { timeout: 5000 })
+    await fireEvent.pointerDown($('[data-pe-canvas]')!, {
+      clientX: 190,
+      clientY: 140,
+      button: 0,
+      buttons: 1,
+      pointerId: 1,
+    })
+    const area = await waitFor(() => {
+      const found = $<HTMLElement>('[data-pe-text]')
+      expect(found).not.toBeNull()
+      return found!
+    })
+    area.textContent = 'Hi'
+    area.focus()
+    await fireEvent.input(area)
+    const enter = await fireEvent.keyDown(area, { key: 'Enter' })
+    expect(enter).toBe(false)
+    await waitFor(() => expect(doc.layers).toHaveLength(3))
+    expect(doc.layers[2]!.text!.spec.path!.path.anchors).toHaveLength(32)
+  })
+
+  it("Enter in point text is the box's own new line", async () => {
+    const point = await openBox()
+    expect(await fireEvent.keyDown(point.area, { key: 'Enter' })).toBe(true)
+    expect(point.doc.layers).toHaveLength(1)
   })
 
   it('the text options show no hint', async () => {

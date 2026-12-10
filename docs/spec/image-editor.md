@@ -1849,7 +1849,8 @@ style dialog show on the canvas and undo in one step`
   starts a point text as before. The text keeps a copy of the path
   (`TextSpec.path = {path: PenPath, offset}`, `offset` the px along the path where the text
   starts, the click's foot on it), so editing or deleting the source path later leaves the
-  text as it is. It is one line (Enter commits it); each character is
+  text as it is. It is one line: Enter commits it (Ctrl/⌘+Enter as in point text; not while an input
+  method is composing), and a paste's line breaks become spaces; each character is
   placed by its advance along the flattened path, its baseline on the path and turned to
   the path's direction at the character's middle; characters past the path's end are not
   drawn (Photoshop hides them too), and on a closed path the text wraps once round. Runs,
@@ -1869,7 +1870,8 @@ follow its direction and stop at its end`, `a click on the work path with Text s
 on the path`, `a text on a path is drawn a character at a time along it, and moves with Move`, `the text op
 types on a path given as points from an offset`, `a text on
 a path reopens on its path from a PSD`, `a damaged GladOffice record in a PSD's XMP opens the
-texts as point text`.
+texts as point text`, `Enter commits a text on a path`, `Enter in point text is the box's own new
+line`.
 
 ### More adjustments and filters
 
