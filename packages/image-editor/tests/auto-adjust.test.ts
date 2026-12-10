@@ -24,6 +24,7 @@ import { adjustmentDef, type Values } from '../src/adjust/registry'
 import { applyImageOps, imageOpCatalogBody } from '../src/agent'
 import { PictureDoc } from '../src/doc'
 import { loadFilter } from '../src/filters/filter'
+import { addAdjustmentLayer, groupLayer, install } from '../src/layers/model'
 import { adjust } from '../src/packs/adjust'
 import { blank, type Pixels } from '../src/pixels'
 import type { ToolContext } from '../src/tools/context'
@@ -263,6 +264,46 @@ describe('auto adjustments', () => {
       expect(channels.slice(1).map((l) => l.gamma)).not.toEqual([1, 1, 1])
     })
     expect(grey.getAttribute('aria-pressed')).toBe('false')
+  })
+
+  it("Auto on an adjustment layer inside a group reads the group's layers below it; an eyedropper on a transparent pixel changes nothing", async () => {
+    const p = picture(8, 8, (x, y) => [30 + x * 10, 40 + y * 10, 50 + x * 5])
+    const doc = new PictureDoc(8, 8, p)
+    // the full layer model, which composites groups, as the editor installs it
+    install(doc)
+    groupLayer(doc, 'Group', 0)
+    addAdjustmentLayer(doc, 'levels', adjustmentDef('levels')!.defaults(), 'Levels', 0)
+    expect(doc.layer.kind).toBe('adjustment')
+    expect(doc.layer.parent).toBe(doc.layers.at(-1)!.id)
+    let picked: ((x: number, y: number) => void) | null = null
+    const ctx = {
+      doc,
+      version: 0,
+      t: (k: string) => k,
+      snapshot: () => doc.flatten(),
+      pickPoint: (done: typeof picked) => (picked = done),
+    } as unknown as ToolContext
+    const def = adjustmentDef('levels')!
+    const { default: Dialog } = await def.dialog!()
+    const shown: Values[] = []
+    const session = {
+      preview: true,
+      show: (v: Values) => shown.push(v),
+      ok: vi.fn(),
+      cancel: vi.fn(),
+    }
+    const { container } = render(Dialog, {
+      props: { ctx, close: () => {}, def, values: def.defaults(), session },
+    })
+    await fireEvent.click(container.querySelector('[data-pe-auto]')!)
+    await waitFor(() => expect(shown.at(-1)).toEqual({ channels: autoTone(p) }))
+    // a transparent pixel holds no colour to pick
+    doc.layers[0]!.pixels.data[3] = 0
+    const count = shown.length
+    await fireEvent.click(container.querySelector('[data-pe-pick="white"]')!)
+    picked!(0.5, 0.5)
+    await new Promise((r) => setTimeout(r, 20))
+    expect(shown.length).toBe(count)
   })
 
   it("the temperature and tint dialog's Auto fills the sliders", async () => {

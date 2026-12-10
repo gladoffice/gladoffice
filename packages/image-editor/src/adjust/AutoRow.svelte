@@ -19,11 +19,17 @@
   let armed = $state<string | null>(null)
   const say = (key: LateKey) => lateText(ctx.lang ?? 'en', key)
   // the layer, or under an adjustment layer the picture below it: the layers from the
-  // adjustment up are hidden for the read, so neither its own preview nor what lies over it counts
+  // adjustment up are hidden for the read, so neither its own preview nor what lies over it counts;
+  // its groups stay (a group sits above its layers, and hiding it would hide them all)
   function source() {
     const { doc } = ctx
     if (doc.layer.pixels.width) return doc.layer.pixels
-    const shown = doc.layers.slice(doc.active).filter((l) => l.visible)
+    const groups = new Set<number>()
+    for (let id = doc.layer.parent; id !== undefined && !groups.has(id);) {
+      groups.add(id)
+      id = doc.layers.find((l) => l.id === id)?.parent
+    }
+    const shown = doc.layers.slice(doc.active).filter((l) => l.visible && !groups.has(l.id))
     for (const l of shown) l.visible = false
     try {
       return ctx.snapshot()
@@ -47,6 +53,8 @@
             const [px, py] = [Math.floor(x), Math.floor(y)]
             if (px < 0 || py < 0 || px >= p.width || py >= p.height) return
             const i = (py * p.width + px) * 4
+            // a transparent pixel holds no colour (its stored RGB is usually black)
+            if (!p.data[i + 3]) return
             values = pick.set($state.snapshot(values), [p.data[i]!, p.data[i + 1]!, p.data[i + 2]!])
           }
         : null,
