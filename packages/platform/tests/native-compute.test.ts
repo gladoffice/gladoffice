@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { runInNewContext } from 'node:vm'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 type Invoke = (
@@ -107,10 +108,14 @@ describe('native compute bridge (docs/spec/native-compute.md)', () => {
     expect(JSON.parse(decodeURIComponent(header))).toEqual(meta)
   })
 
-  it('invokeNative answers a JSON answer as its UTF-8 bytes', async () => {
-    inApp(async () => ({ session: 2, inputs: [] }))
+  it('invokeNative reads an ArrayBuffer from another realm (an editor frame asks the top window)', async () => {
+    const json = new TextEncoder().encode('{"session":2}')
+    const foreign = runInNewContext('new ArrayBuffer(13)') as ArrayBuffer
+    new Uint8Array(foreign).set(json)
+    expect(foreign instanceof ArrayBuffer).toBe(false)
+    inApp(async () => foreign)
     const answer = await (await load()).invokeNative('native_onnx_load', new Uint8Array(1), {})
-    expect(JSON.parse(new TextDecoder().decode(answer))).toEqual({ session: 2, inputs: [] })
+    expect(JSON.parse(new TextDecoder().decode(answer))).toEqual({ session: 2 })
   })
 
   it('invokeNative sends no header without metadata', async () => {

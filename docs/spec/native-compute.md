@@ -312,9 +312,10 @@ code; only the runtime they open changes. `@gladoffice/heavy-files/ort` has a th
   stops it there, so the request handlers never see it; a worker that hears no hello within
   3 s counts as having no native runtime. Moving the models' sessions to the page was the
   alternative; it would split each model's code in two, where the port is one line per page.
-- **Answers as bytes.** `invokeNative` returns bytes; a command that answers JSON (as
-  `native_onnx_load` does, which Tauri parses) comes back as that JSON's UTF-8, which the
-  page parses. `native_onnx_release` is sent as every other call: `{ "session" }` in
+- **Answers as bytes.** Every native command answers bytes and `invokeNative` returns them;
+  `native_onnx_load`'s bytes are its JSON's UTF-8, which the page parses. The answer's
+  `ArrayBuffer` is built in the top window, so in an editor frame it is from another realm:
+  `invokeNative` never tests it with `instanceof`. `native_onnx_release` is sent as every other call: `{ "session" }` in
   `x-native-meta` and an empty body. A release that fails is ignored; the app's four-session
   cap closes the least recently used. Sessions stay open while their worker lives: across
   tiles, cut-outs and fills, and for speech until the page goes.
@@ -328,7 +329,7 @@ short`, `falls back to onnxruntime-web when the native runtime fails, and warns 
 `never tries native without it, and runs native alone when it works`, `says there is none in
 a browser`, `in the desktop app with only the CPU, says there is none`, `in the desktop app,
 hands the worker a port to the ONNX commands only`; (`packages/platform/tests/native-compute.test.ts`)
-`invokeNative answers a JSON answer as its UTF-8 bytes`;
+`invokeNative reads an ArrayBuffer from another realm (an editor frame asks the top window)`;
 (`packages/cutout/tests/upscale-tiles.test.ts`) `the native runtime goes first and moves to
 WebAssembly when it cannot open or run`. E2E in the desktop app (at the first desktop build
 on a test machine; no window here): Remove Background, Smart Upscale, the AI fill and Read

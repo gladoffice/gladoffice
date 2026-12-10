@@ -44,10 +44,9 @@ export async function invokeNative(
 ): Promise<Uint8Array> {
   const headers =
     meta === undefined ? undefined : { [META_HEADER]: encodeURIComponent(JSON.stringify(meta)) }
-  const answer = await invoke<unknown>(command, bytes, headers)
-  if (answer instanceof ArrayBuffer) return new Uint8Array(answer)
-  // a command that answers JSON (Tauri parses it): its UTF-8, never an empty array
-  return new TextEncoder().encode(JSON.stringify(answer ?? null))
+  // every native command answers bytes; an editor frame's ArrayBuffer comes from the top
+  // window's realm, so no `instanceof` here
+  return new Uint8Array(await invoke<ArrayBuffer>(command, bytes, headers))
 }
 
 /** A frame: the JSON's length (u32, little-endian), the JSON, then the payload (a view). */
