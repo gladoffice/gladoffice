@@ -8,7 +8,8 @@ import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { hasPixels, openFilter } from '../filters/filter'
 import type { CommandSurface, ToolContext } from '../tools/context'
 import { subjectMask } from '../tools/select2/subject'
-import { blurBackgroundFilter, hasSubject } from './blur-background'
+import { blurBackgroundFilter } from '../filters/blur-background'
+import { hasSubject } from './blur-background'
 
 /** the mask of the subject on `surface`'s layer, or null (cancelled, failed, none found) */
 async function findSubject(ctx: ToolContext, surface: CommandSurface): Promise<Uint8Array | null> {

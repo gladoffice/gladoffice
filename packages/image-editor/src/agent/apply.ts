@@ -22,7 +22,8 @@ import {
 } from '../layers/model'
 import { blank, fitInto, type BlendMode, type Pixels } from '../pixels'
 import { cutAlpha, masksAway } from './cut-out'
-import { blurBackgroundFilter, hasSubject } from '../photo/blur-background'
+import blurBackground from '../filters/blur-background'
+import { hasSubject } from '../photo/blur-background'
 import {
   combine,
   fillSelected,
@@ -855,13 +856,9 @@ async function other(
       const mask = await env.subject!(pixels)
       if (!hasSubject(mask))
         throw fail(`the cut-out model found no subject in #${doc.active}: nothing changed`, def)
-      const filter = blurBackgroundFilter({
-        width: pixels.width,
-        height: pixels.height,
-        data: mask,
-      })
-      const values = { ...filter.defaults(), ...(fieldsOf(raw, 'layer') as FilterValues) }
-      renderOn(doc, 'blurBackground', filter.render(values))
+      const values = { ...blurBackground.defaults(), ...(fieldsOf(raw, 'layer') as FilterValues) }
+      const data = { width: pixels.width, height: pixels.height, data: mask }
+      renderOn(doc, 'blurBackground', blurBackground.render(values, data))
       return `${raw.blurSubject ? 'subject' : 'background'} blurred in #${doc.active}`
     }
     case 'upscale': {

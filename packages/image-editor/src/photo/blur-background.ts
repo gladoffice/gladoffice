@@ -1,19 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // Blur Background's pixels (docs/spec/image-editor.md, Blur Background and Remove Scratches &
 // Dust): a lens blur of the background, the subject kept by the cut-out model's mask. The
-// filter is made for one mask, so it runs where the mask is (the page, or the op's thread),
-// never in the filter worker, which loads filters by their module's name.
-import { blurValues, within } from '../filters/blur'
-import { defineFilter, type Field, type FilterDef } from '../filters/def'
+// filter (`src/filters/blur-background.ts`) carries the mask as its data into the filter worker.
+import { blurValues } from '../filters/blur'
+import type { FilterData } from '../filters/def'
 import type { Pixels } from '../pixels'
 import { scaleMask } from '../selection'
-
-/** a 0–255 mask a pixel, the subject's (the cut-out model's answer) */
-interface SubjectMask {
-  width: number
-  height: number
-  data: Uint8Array
-}
 
 /** the disc's largest radius at the size it is blurred at: a larger blur runs on a reduced copy */
 const MAX_DISC = 8
@@ -110,41 +102,34 @@ export const hasSubject = (mask: ArrayLike<number>): boolean => {
   return false
 }
 
-const FIELDS: readonly Field[] = [
-  { key: 'blur', kind: 'range', min: 0, max: 100, px: true },
-  { key: 'feather', kind: 'range', min: 0, max: 20, px: true },
-  { key: 'blurSubject', kind: 'check' },
-]
-
-/** Blur Background for the subject `mask`; the preview's scaled copy gets the mask scaled to it */
-export function blurBackgroundFilter(mask: SubjectMask): FilterDef {
-  return defineFilter({
-    name: 'blurBackground',
-    defaults: () => ({ blur: 20, feather: 4, blurSubject: false as boolean }),
-    fields: FIELDS,
-    render: (values) => (src, dst) => {
-      const { width, height } = src
-      const n = width * height
-      const m = scaleMask(mask.data, mask.width, mask.height, width, height)
-      const invert = values.blurSubject === true
-      // the side that is blurred counts; the other is kept out of its average (no halo)
-      const weight = new Float32Array(n)
-      const soft = new Float32Array(n)
-      for (let q = 0; q < n; q++) {
-        soft[q] = m[q]! / 255
-        weight[q] = invert ? soft[q]! : 1 - soft[q]!
-      }
-      const blurred = lensBlur(src, within(values.blur, 0, 100), weight)
-      const feather = within(values.feather, 0, 20)
-      if (feather > 0) blurValues(soft, width, height, feather / 2)
-      const s = src.data
-      const d = dst.data
-      for (let q = 0; q < n; q++) {
-        const keep = invert ? 1 - soft[q]! : soft[q]!
-        for (let c = 0; c < 3; c++)
-          d[q * 4 + c] = keep * s[q * 4 + c]! + (1 - keep) * blurred[q * 3 + c]!
-        d[q * 4 + 3] = s[q * 4 + 3]!
-      }
-    },
-  })
+/**
+ * `src` with its background (or with `invert`, its subject) lens-blurred by `blur` px, the
+ * subject `mask` scaled to it and softened by `feather` px mixing the two
+ */
+export function blurBehind(
+  src: Pixels,
+  dst: Pixels,
+  mask: FilterData,
+  { blur, feather, invert }: { blur: number; feather: number; invert: boolean },
+): void {
+  const { width, height } = src
+  const n = width * height
+  const m = scaleMask(mask.data, mask.width, mask.height, width, height)
+  // the side that is blurred counts; the other is kept out of its average (no halo)
+  const weight = new Float32Array(n)
+  const soft = new Float32Array(n)
+  for (let q = 0; q < n; q++) {
+    soft[q] = m[q]! / 255
+    weight[q] = invert ? soft[q]! : 1 - soft[q]!
+  }
+  const blurred = lensBlur(src, blur, weight)
+  if (feather > 0) blurValues(soft, width, height, feather / 2)
+  const s = src.data
+  const d = dst.data
+  for (let q = 0; q < n; q++) {
+    const keep = invert ? 1 - soft[q]! : soft[q]!
+    for (let c = 0; c < 3; c++)
+      d[q * 4 + c] = keep * s[q * 4 + c]! + (1 - keep) * blurred[q * 3 + c]!
+    d[q * 4 + 3] = s[q * 4 + 3]!
+  }
 }

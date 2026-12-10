@@ -31,16 +31,25 @@ export function applied(def: Pick<FilterDef, 'fields'>, values: FilterValues): F
   return out
 }
 
+/** what a filter is made for beyond its values, a 0–255 plane (Blur Background's subject mask) */
+export interface FilterData {
+  width: number
+  height: number
+  data: Uint8Array
+}
+
 export interface FilterDef {
   /** its name, a dictionary key: the menu row and the undo step */
   name: Key
   defaults(): FilterValues
   /** the dialog's fields, in order */
   fields: readonly Field[]
-  /** the filter with these values: reads `src`, writes `dst` of the same size */
-  render(values: FilterValues): Render
+  /** the filter with these values (and its `data`): reads `src`, writes `dst` of the same size */
+  render(values: FilterValues, data?: FilterData): Render
   /** its module's name (`src/filters/<file>.ts`), set when `loadFilter` loads it: the filter worker loads it by this name */
   file?: string
+  /** goes with the pixels wherever it runs, the filter worker too */
+  data?: FilterData
 }
 
 /** types a filter's definition */
@@ -48,7 +57,7 @@ export function defineFilter<V extends FilterValues>(def: {
   name: Key
   defaults(): V
   fields: readonly Field[]
-  render(values: V): Render
+  render(values: V, data?: FilterData): Render
 }): FilterDef {
   return def as unknown as FilterDef
 }

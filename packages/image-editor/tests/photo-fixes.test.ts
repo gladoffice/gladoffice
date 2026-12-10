@@ -8,7 +8,10 @@ import { applyImageOps, imageOpCatalogBody } from '../src/agent'
 import { PictureDoc } from '../src/doc'
 import { filters } from '../src/packs/filters'
 import removeScratches from '../src/filters/remove-scratches'
-import { blurBackgroundFilter, lensBlur } from '../src/photo/blur-background'
+import { blurBackgroundFilter } from '../src/filters/blur-background'
+import { runFilter, type FilterRequest } from '../src/filters/filter.worker'
+import { filtered } from '../src/filters/run'
+import { lensBlur } from '../src/photo/blur-background'
 import { findDefects } from '../src/photo/scratches'
 import { blank, type Pixels } from '../src/pixels'
 import { damage, PH, psnr, PW, scene, share } from './damaged-photo'
@@ -58,7 +61,7 @@ const subjectMask = () => boxMask(W, H, SUBJECT)
 function blurred(src: Pixels, values: Record<string, unknown>): Pixels {
   const def = blurBackgroundFilter({ width: W, height: H, data: subjectMask() })
   const out = blank(src.width, src.height)
-  def.render({ ...def.defaults(), ...values } as never)(src, out)
+  def.render({ ...def.defaults(), ...values } as never, def.data)(src, out)
   return out
 }
 
@@ -116,6 +119,31 @@ describe('Blur Background', () => {
     // feather softens the edge: a background pixel next to the subject mixes in some blur
     const soft = blurred(src, { blur: 6, feather: 8, blurSubject: true })
     expect(contrast(soft, 18, 20)).toBeLessThan(255)
+  })
+
+  it('blur background runs in the filter worker with the mask as its data', async () => {
+    let sent: FilterRequest | undefined
+    class StubWorker {
+      onmessage: ((event: { data: unknown }) => void) | null = null
+      onerror = null
+      onmessageerror = null
+      postMessage(request: FilterRequest) {
+        sent = request
+        void runFilter(request).then((pixels) => this.onmessage?.({ data: { pixels } }))
+      }
+      terminate() {}
+    }
+    vi.stubGlobal('Worker', StubWorker)
+    try {
+      const def = blurBackgroundFilter({ width: W, height: H, data: subjectMask() })
+      const out = await filtered(def, { ...def.defaults(), blur: 6, feather: 0 }, redSubject())
+      expect(sent!.name).toBe('blur-background')
+      expect([...sent!.data!.data]).toEqual([...subjectMask()])
+      expect(contrast(out, 6, 20)).toBeLessThan(40)
+      expect(at(out, 30, 20)).toEqual([220, 20, 20, 255])
+    } finally {
+      vi.unstubAllGlobals()
+    }
   })
 
   it('blur background finds the subject, previews, applies as one undo step and stays inside the selection', async () => {

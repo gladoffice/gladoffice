@@ -1933,9 +1933,11 @@ inside the selection, and `image_apply` ops.
   (the subject's pixels with Blur the subject instead); alpha is kept. A blur over 8 px runs
   on a copy reduced by a whole factor (the disc at most 8 px there) and is scaled back
   bilinearly. The mask, scaled to the layer and softened by a Gaussian of σ Feather / 2,
-  mixes the layer's own pixel (the subject) with the blurred one. The mask stays on the page,
-  so preview and OK run there (the preview on the zoom's copy, as the filters'), not in the
-  filter worker. `src/photo/blur-background.ts` (the pixel maths, shared with the ops) and
+  mixes the layer's own pixel (the subject) with the blurred one. The mask is the filter's
+  data (`FilterDef.data`, a 0–255 plane): it goes with the pixels to the filter worker (copied,
+  each preview sends it again), so the preview (on the zoom's copy, the mask scaled to it) and
+  OK run there as the other filters'. `src/filters/blur-background.ts` (the filter),
+  `src/photo/blur-background.ts` (the pixel maths, shared with the op) and
   `src/photo/blur-background-command.ts` (the row).
 - **Remove Scratches & Dust…** (`data-pe-command-removeScratches`, right after Reduce noise),
   a filter (`src/filters/remove-scratches.ts`, the detector `src/photo/scratches.ts`) run in
@@ -1967,7 +1969,7 @@ inside the selection, and `image_apply` ops.
 layer?}` is a filter op (from the filter registry; Show the mask is not a field) and runs
   everywhere, the command line too.
 - **Cost** (measured 2026-12-10, Node, a loaded machine, 3000 × 2250): the detector about
-  3 s, the fill of a few marks about 1 s; Blur Background's OK about 2 s on the page.
+  3 s, the fill of a few marks about 1 s; Blur Background's OK about 2 s in the filter worker.
 
 Acceptance (`packages/image-editor/tests/photo-fixes.test.ts`; the fixtures are a scene
 drawn in code with scripted damage, `tests/damaged-photo.ts`):
@@ -1975,6 +1977,7 @@ drawn in code with scripted damage, `tests/damaged-photo.ts`):
 - `lens blur spreads a bright point into a flat disc of its radius`
 - `blur background blurs the background, keeps the subject and bleeds no subject colour into it`
 - `blur the subject instead blurs the subject and keeps the background`
+- `blur background runs in the filter worker with the mask as its data`
 - `blur background finds the subject, previews, applies as one undo step and stays inside the selection`
 - `without a subject no dialog opens and nothing changes`
 - `blurBackground is an op of the cut-out model and is rejected without a subject`

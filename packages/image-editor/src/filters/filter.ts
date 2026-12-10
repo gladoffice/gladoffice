@@ -118,8 +118,8 @@ class FilterSession implements AdjustSession {
     }
     if (!inWorker(this.def)) {
       // a large image previews on a copy at the zoom: its pixel distances scale with it
-      return this.session.show(this.def.render(values), (k) =>
-        this.def.render(this.scaled(values, k)),
+      return this.session.show(this.def.render(values, this.def.data), (k) =>
+        this.def.render(this.scaled(values, k), this.def.data),
       )
     }
     // latest wins: one run at a time, then the newest values
