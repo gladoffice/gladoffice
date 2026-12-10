@@ -25,7 +25,9 @@ editor prevents mutation. Replacement preserves the display width, wrapping and
 original-image patch identity, updates height to the new aspect ratio, and clears
 the old OOXML crop/fill window. A picture's VML (the mc:Fallback beside its drawing, or a
 VML-only w:pict) is re-pointed at the new bytes and loses its VML crop too, so a saved
-crop leaves none of the cut-away pixels in the file. In a paragraph with several pictures,
+crop leaves none of the cut-away pixels in the file. A new size goes into that VML's shape
+style too, so older Word draws the fallback at the drawing's size (`replace-image-vml.test.ts
+› a resized picture's VML fallback takes the new size`). In a paragraph with several pictures,
 the replacement and the resize go to the run of the picture the editor opened (the block's
 `imageRId`), never to a neighbour; when one run holds several pictures, only that picture
 (its drawing with its fallback, or its `w:pict`). That run is the paragraph-level run around

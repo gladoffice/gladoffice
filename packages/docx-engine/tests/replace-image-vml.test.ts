@@ -341,6 +341,14 @@ describe('a replaced picture leaves no old bytes in its VML', () => {
     }
   })
 
+  it("a resized picture's VML fallback takes the new size", async () => {
+    const r = await replacedPicture(withFallback(drawing(), vmlPict()), (xml) =>
+      patchImageParagraphXml(xml, { widthPx: 80, heightPx: 80 }),
+    )
+    expect(r.xml).toContain('<wp:extent cx="762000" cy="762000"/>')
+    expect(r.xml).toContain('style="width:60pt;height:60pt"')
+  })
+
   it('a resized VML-only picture reopens at its new size', async () => {
     const r = await replacedPicture(`<w:r>${vmlPict()}</w:r>`, (xml) =>
       patchImageParagraphXml(xml, { widthPx: 80, heightPx: 80 }),
