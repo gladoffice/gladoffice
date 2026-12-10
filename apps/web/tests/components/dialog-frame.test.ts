@@ -199,7 +199,8 @@ it("a question without a title, like the browser's confirm, opens on its primary
   const target = document.body.appendChild(document.createElement('div'))
   component = mount(Dialogs, { target })
   const dialog = target.querySelector<HTMLDialogElement>('#confirm-dialog')!
-  const primary = dialog.querySelector('.gladoffice-dialog-primary')
+  const primary = dialog.querySelector<HTMLButtonElement>('.gladoffice-dialog-primary')!
+  const focus = vi.spyOn(primary, 'focus')
   void askConfirm({ title: 'Close', message: 'M', confirm: 'Close anyway' })
   flushSync()
   expect(document.activeElement).not.toBe(primary)
@@ -207,6 +208,7 @@ it("a question without a title, like the browser's confirm, opens on its primary
   void askConfirm({ message: 'A newer copy', confirm: 'Restore' })
   flushSync()
   expect(document.activeElement).toBe(primary)
+  expect(focus).toHaveBeenCalledWith({ focusVisible: false })
   dialogs.confirm?.answer(false)
 })
 
