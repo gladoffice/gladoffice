@@ -302,6 +302,12 @@ async function main() {
     errors.push('The design editor itself is not in the design prefetch list')
   for (const file of ['index.html', 'editor.html', 'sw.js', 'editor-preload.json', '_headers'])
     if (!existsSync(resolve(dist, file))) errors.push(`Missing static output ${file}`)
+  // the first paint needs only the HTML and its CSS (shell.md, Home › Heading first)
+  for (const tag of readFileSync(resolve(dist, 'index.html'), 'utf8').match(
+    /<(script type="module"|link rel="modulepreload")[^>]*>/g,
+  ) ?? [])
+    if (!tag.includes('fetchpriority="low"'))
+      errors.push(`index.html loads a script without fetchpriority="low": ${tag}`)
   // Every speculative or precached path must exist: a dangling preload entry is a
   // wasted 404, and one in the shell precache makes cache.addAll() reject install.
   const preload = JSON.parse(readFileSync(resolve(dist, 'editor-preload.json'), 'utf8'))
