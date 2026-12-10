@@ -673,7 +673,7 @@ pub async fn native_ocr_recognize(request: Request<'_>) -> Result<Response, Stri
     let bytes = crate::body_bytes(request.body())
         .ok_or("The request has no body.")?
         .into_owned();
-    tauri::async_runtime::spawn_blocking(move || {
+    super::blocking(move || {
         let langs = langs_of(&meta)?;
         let datapath = ensure_data(&cache_dir()?, &tessdata_folder(&meta)?, &langs, asset_bytes)?;
         // the page's progress as the `native-ocr-progress` event, named by the page's `job`
@@ -688,8 +688,7 @@ pub async fn native_ocr_recognize(request: Request<'_>) -> Result<Response, Stri
             .map(Response::new)
             .map_err(|e| e.to_string())
     })
-    .await
-    .map_err(|e| e.to_string())?
+    .await?
 }
 
 #[tauri::command]
@@ -698,9 +697,7 @@ pub async fn native_ocr_release(request: Request<'_>) -> Result<(), String> {
     let langs = langs_of(&meta)?;
     let datapath = cache_dir()?.join(tessdata_folder(&meta)?);
     let engine = release(datapath, langs);
-    tauri::async_runtime::spawn_blocking(move || drop(engine))
-        .await
-        .map_err(|e| e.to_string())
+    super::blocking(move || drop(engine)).await
 }
 
 #[cfg(test)]

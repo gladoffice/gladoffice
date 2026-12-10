@@ -28,7 +28,7 @@ struct Meta {
 }
 
 /// The ranges the trace dialog's settings can produce, with room; anything outside them is
-/// refused, so nothing untested reaches the tracer (the release build aborts on a panic).
+/// refused, so nothing untested reaches the tracer.
 fn check_params(p: &gladoffice_trace_wasm::Params) -> Result<(), String> {
     let within = |v: f64, lo: f64, hi: f64| v.is_finite() && v >= lo && v <= hi;
     let ok = (p[0] == 0.0 || p[0] == 1.0)
@@ -110,10 +110,9 @@ pub async fn native_trace_run(request: Request<'_>) -> Result<Response, String> 
         &crate::body_bytes(request.body()).ok_or("The request has no body.")?,
         &meta,
     )?;
-    tauri::async_runtime::spawn_blocking(move || trace(&labels, &meta))
+    super::blocking(move || trace(&labels, &meta))
         .await
         .map(Response::new)
-        .map_err(|e| e.to_string())
 }
 
 #[cfg(test)]
@@ -336,11 +335,11 @@ mod tests {
         }
     }
 
-    /// The release build aborts on a panic, so a tracer bug on some map would close the app
-    /// where the WebAssembly's would only trap its worker. Test builds unwind and check integer
-    /// overflow: hundreds of odd maps (noise, one-pixel regions, a label in several pieces,
-    /// unused labels, no-region holes, whole-frame layers, 1 × N and N × 1) in both modes on
-    /// 1, 2 and 8 threads must trace without a panic, and alike on every thread count.
+    /// A panic only answers an error (native-compute.md, A panic is an error), but the release
+    /// build does not check integer overflow, so a tracer bug on some map could trace wrong.
+    /// Test builds check it: hundreds of odd maps (noise, one-pixel regions, a label in several
+    /// pieces, unused labels, no-region holes, whole-frame layers, 1 × N and N × 1) in both
+    /// modes on 1, 2 and 8 threads must trace without a panic, and alike on every thread count.
     #[test]
     fn odd_label_maps_trace_without_a_panic() {
         let mut seed = 0x9E37_79B9_7F4A_7C15u64;

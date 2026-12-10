@@ -380,9 +380,8 @@ pub async fn native_libreoffice_convert(request: Request<'_>) -> Result<Response
         .ok_or("LibreOffice is not installed.")?
         .path
         .clone();
-    tauri::async_runtime::spawn_blocking(move || pool().convert(&soffice, &bytes, &meta, TIMEOUT))
-        .await
-        .map_err(|e| e.to_string())?
+    super::blocking(move || pool().convert(&soffice, &bytes, &meta, TIMEOUT))
+        .await?
         .map(Response::new)
 }
 

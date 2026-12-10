@@ -94,7 +94,7 @@ pub fn encode_avif(
 }
 
 /// The largest side and area encoded natively; a larger picture goes to the WASM encoder.
-/// The release build aborts on a panic, so nothing outside what is tested reaches rav1e.
+/// Nothing outside what is tested reaches rav1e.
 const MAX_SIDE: usize = 16_384;
 const MAX_PIXELS: usize = 64 << 20;
 
@@ -142,12 +142,9 @@ pub async fn native_image_encode(request: Request<'_>) -> Result<Response, Strin
     let bytes = crate::body_bytes(request.body())
         .ok_or("The request has no body.")?
         .into_owned();
-    tauri::async_runtime::spawn_blocking(move || {
-        encode_avif(&bytes, meta.width, meta.height, meta.quality)
-    })
-    .await
-    .map_err(|e| e.to_string())?
-    .map(Response::new)
+    super::blocking(move || encode_avif(&bytes, meta.width, meta.height, meta.quality))
+        .await?
+        .map(Response::new)
 }
 
 #[cfg(test)]

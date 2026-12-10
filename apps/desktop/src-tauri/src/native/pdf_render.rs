@@ -89,8 +89,8 @@ pub fn caps() -> Value {
 }
 
 fn lock(engine: &Engine) -> std::sync::MutexGuard<'_, Documents> {
-    // a panic inside PDFium aborts the process (release profile); a poisoned lock only
-    // means a test thread failed
+    // a panic in a command answers an error (native-compute.md, A panic is an error) and
+    // leaves the map as it was between calls
     engine
         .documents
         .lock()
@@ -266,9 +266,7 @@ pub async fn native_pdf_open(request: Request<'_>) -> Result<Response, String> {
         .into_owned();
     let meta = super::request_meta(&request)?;
     let password = meta["password"].as_str().map(str::to_owned);
-    let answer = tauri::async_runtime::spawn_blocking(move || open(bytes, password.as_deref()))
-        .await
-        .map_err(|e| e.to_string())??;
+    let answer = super::blocking(move || open(bytes, password.as_deref())).await??;
     Ok(Response::new(answer.to_string().into_bytes()))
 }
 
@@ -277,9 +275,7 @@ pub async fn native_pdf_open(request: Request<'_>) -> Result<Response, String> {
 pub async fn native_pdf_render(request: Request<'_>) -> Result<Response, String> {
     let meta: RenderMeta = serde_json::from_value(super::request_meta(&request)?)
         .map_err(|e| format!("The render request is not valid: {e}"))?;
-    let frame = tauri::async_runtime::spawn_blocking(move || render_frame(&meta))
-        .await
-        .map_err(|e| e.to_string())??;
+    let frame = super::blocking(move || render_frame(&meta)).await??;
     Ok(Response::new(frame))
 }
 
@@ -290,9 +286,7 @@ pub async fn native_pdf_close(request: Request<'_>) -> Result<bool, String> {
         .as_u64()
         .and_then(|id| u32::try_from(id).ok())
         .ok_or("The close request has no document id.")?;
-    tauri::async_runtime::spawn_blocking(move || close(id))
-        .await
-        .map_err(|e| e.to_string())
+    super::blocking(move || close(id)).await
 }
 
 #[cfg(test)]

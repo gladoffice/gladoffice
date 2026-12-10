@@ -59,9 +59,8 @@ pub async fn native_sheets_call(
         .ok_or("The request has no body.")?
         .into_owned();
     let page = webview.label().to_string();
-    tauri::async_runtime::spawn_blocking(move || super::sheets_process::call(&page, &body))
-        .await
-        .map_err(|e| e.to_string())?
+    super::blocking(move || super::sheets_process::call(&page, &body))
+        .await?
         .map(Response::new)
 }
 

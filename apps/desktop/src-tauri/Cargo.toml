@@ -121,7 +121,9 @@ ironcalc_base = { path = "../../../packages/xlsx-wasm/vendor/ironcalc_base" }
 codegen-units = 1
 lto = true
 opt-level = "s"
-panic = "abort"
+# a panic in a native command answers an error and the page falls back to WASM, instead of
+# closing the app (docs/spec/native-compute.md, A panic is an error)
+panic = "unwind"
 strip = true
 
 # the AV1 encoder optimized for speed, not size as the rest of the app

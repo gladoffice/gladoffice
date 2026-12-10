@@ -469,14 +469,13 @@ pub async fn native_onnx_load(request: Request<'_>) -> Result<Response, String> 
         meta => serde_json::from_value(meta).map_err(|e| e.to_string())?,
     };
     let body = crate::body_bytes(request.body()).map(|b| b.into_owned());
-    tauri::async_runtime::spawn_blocking(move || {
+    super::blocking(move || {
         let model = body
             .filter(|b| !b.is_empty())
             .ok_or("The request has no model.")?;
         load(&model, &meta)
     })
-    .await
-    .map_err(|e| e.to_string())?
+    .await?
     .map(|answer| Response::new(answer.to_string().into_bytes()))
 }
 
@@ -487,9 +486,8 @@ pub async fn native_onnx_run(request: Request<'_>) -> Result<Response, String> {
     let body = crate::body_bytes(request.body())
         .map(|b| b.into_owned())
         .unwrap_or_default();
-    tauri::async_runtime::spawn_blocking(move || run(&meta, &body))
-        .await
-        .map_err(|e| e.to_string())?
+    super::blocking(move || run(&meta, &body))
+        .await?
         .map(Response::new)
 }
 
@@ -497,9 +495,7 @@ pub async fn native_onnx_run(request: Request<'_>) -> Result<Response, String> {
 #[tauri::command]
 pub async fn native_onnx_release(request: Request<'_>) -> Result<Response, String> {
     let meta = super::request_meta(&request)?;
-    tauri::async_runtime::spawn_blocking(move || release(&meta))
-        .await
-        .map_err(|e| e.to_string())??;
+    super::blocking(move || release(&meta)).await??;
     Ok(Response::new(Vec::new()))
 }
 

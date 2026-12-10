@@ -102,6 +102,23 @@ localStorage key `gladoffice.native.off`, set to `"1"`, makes `nativeCaps()` ans
 for the rest of the page's life (read when the page first asks), so every feature runs its
 WASM path. It exists for A/B measurement and as the user's escape hatch.
 
+## A panic is an error
+
+Every native command does its work through one helper, `native::blocking`: off the main
+thread, inside `catch_unwind`. A panic there answers the error "The native code stopped on
+an internal error", the page falls back to its WASM path as for any native failure, and the
+next call runs normally; a WASM path that panics only traps its worker, and native code
+must not do worse by closing the app with every open document. The desktop crate's release
+profile therefore unwinds (`panic = "unwind"`;
+`a_panicking_command_answers_an_error_and_the_next_call_works`,
+`the_release_build_unwinds_so_a_panic_can_be_caught`). Measured on Linux x64 (2026-12-10)
+with the same sources and an empty web build: the release binary grows from 20,348,576 to
+22,954,016 bytes (+2.6 MB, 12.8% of the code); the shipped binary, which embeds the web
+build (291 MB on 2026-12-09), grows by under 1%. Not covered: a panic inside a C library's
+callback into Rust (Tesseract's progress callback) still aborts, as Rust does at an
+`extern "C"` boundary; the C libraries themselves can still crash the process, which is
+why Sheets runs in its own process.
+
 ## Measurement rule
 
 A native path ships only with numbers. Each feature measures native against WASM on the
@@ -392,8 +409,8 @@ multithreaded; two workbooks (two clients) do run at once.
   them. Every call runs in `spawn_blocking`; each engine has its own lock.
 - An engine error is an ordinary `{ ok: false }`.
 
-**Its own process.** Each page client's engine runs in a child process, so that a crash or
-a panic (the release profile keeps `panic = "abort"`) loses that engine only, as a WASM trap
+**Its own process.** Each page client's engine runs in a child process, so that a crash in it
+loses that engine only, as a WASM trap
 loses its worker, never the app with every open document. The child is the app binary
 started with `--sheets-engine` (`native/sheets_process.rs`; `main.rs` serves it before
 Tauri starts, so it opens no window; the flag is read with `args_os`, so a launch name that
@@ -1251,14 +1268,13 @@ no new third-party code.
   Each mask is its own visited set, so no map-sized buffer is shared (the WebAssembly uses
   the same code on one thread, with the same output as before). A cut-out trace shares every
   edge between layers in one graph and stays on one thread.
-- **Checked input** (the release build aborts on a panic): sides 1–16,384 and at most
+- **Checked input:** sides 1–16,384 and at most
   64 Mpx, the body exactly `width × height × 4` bytes, at most 2²⁴ layers and every label
   below `layers` or the no-region mark, each parameter finite and in range (cut-out 0 or 1,
   angles 0–180, lengths 0–1,000, iterations 0–100, decimals 0–8). Anything else is an
   error, so the WebAssembly runs (`a_bad_request_is_refused_before_the_tracer`). A panic
-  inside the tracer cannot be caught in the release build (`catch_unwind` needs unwinding),
-  so it would close the app where the WebAssembly only traps its worker; test builds unwind
-  and check overflow, and `odd_label_maps_trace_without_a_panic` traces hundreds of odd maps
+  inside the tracer answers an error (A panic is an error), but the release build does not
+  check integer overflow; test builds do, and `odd_label_maps_trace_without_a_panic` traces hundreds of odd maps
   (noise, one-pixel regions, a label in pieces, unused labels, holes, 1 × N, N × 1) in both
   modes on 1, 2 and 8 threads.
 - **The page's side:** a worker cannot reach the app, so `TraceClient` (the page) asks
@@ -1346,7 +1362,7 @@ Worker ([audio.md](audio.md), Formats). The desktop app compiles the same wrappe
   the frame header and the Info tag.
 - **One core:** MP3 frames share the bit reservoir, so a file is one serial encode; a split
   into parts would change the bytes. One call is one thread.
-- **Checked input** (the release build aborts on a panic): a rate of 32, 44.1 or 48 kHz
+- **Checked input:** a rate of 32, 44.1 or 48 kHz
   (the page resamples others first), a bitrate of 0 or 32–320 kbit/s, a body of whole
   stereo samples (a multiple of 8 bytes), not empty and at most 1 GiB (about 46 minutes at
   48 kHz). Anything else is an error, so the Worker encodes

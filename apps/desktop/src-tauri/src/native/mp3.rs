@@ -24,8 +24,8 @@ struct Meta {
     kbps: u32,
 }
 
-/// The interleaved stereo samples of f32 little-endian `bytes`, every input checked first:
-/// the release build aborts on a panic, so nothing untested reaches the encoder.
+/// The interleaved stereo samples of f32 little-endian `bytes`, every input checked first, so
+/// nothing untested reaches the encoder.
 fn samples(bytes: &[u8], meta: &Meta) -> Result<Vec<f32>, String> {
     if !RATES.contains(&meta.rate) {
         return Err(format!("{} Hz is not encoded natively.", meta.rate));
@@ -63,9 +63,8 @@ pub async fn native_mp3_encode(request: Request<'_>) -> Result<Response, String>
         &crate::body_bytes(request.body()).ok_or("The request has no body.")?,
         &meta,
     )?;
-    tauri::async_runtime::spawn_blocking(move || encode_samples(pcm, &meta))
-        .await
-        .map_err(|e| e.to_string())?
+    super::blocking(move || encode_samples(pcm, &meta))
+        .await?
         .map(Response::new)
 }
 

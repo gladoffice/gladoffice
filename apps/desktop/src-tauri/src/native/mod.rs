@@ -112,9 +112,31 @@ fn caps() -> Value {
 /// libraries, which can take a second on a cold disk (a sync command runs on the UI thread).
 #[tauri::command]
 pub async fn native_caps() -> Result<Value, String> {
-    tauri::async_runtime::spawn_blocking(caps)
-        .await
-        .map_err(|e| e.to_string())
+    blocking(caps).await
+}
+
+/// Every native command's work, off the main thread. A panic in it answers an error, which
+/// the page treats as any native failure and falls back to its WASM path, instead of closing
+/// the app with every open document; the release build unwinds for this (native-compute.md,
+/// A panic is an error).
+pub async fn blocking<T: Send + 'static>(
+    work: impl FnOnce() -> T + Send + 'static,
+) -> Result<T, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        std::panic::catch_unwind(std::panic::AssertUnwindSafe(work))
+    })
+    .await
+    .map_err(|e| e.to_string())?
+    .map_err(|panic| {
+        let why = panic
+            .downcast_ref::<&str>()
+            .map(|s| s.to_string())
+            .or_else(|| panic.downcast_ref::<String>().cloned())
+            .unwrap_or_default();
+        format!("The native code stopped on an internal error. {why}")
+            .trim_end()
+            .to_string()
+    })
 }
 
 /// Returns its raw body unchanged: the IPC round trip measured in the real webview
@@ -189,6 +211,26 @@ mod tests {
         assert_eq!(caps["pdfRender"], pdf_render::caps());
         assert_eq!(caps["trace"], trace::caps());
         assert_eq!(caps["mp3"], mp3::caps());
+    }
+
+    #[test]
+    fn a_panicking_command_answers_an_error_and_the_next_call_works() {
+        let failed = tauri::async_runtime::block_on(blocking(|| -> u32 {
+            panic!("a deliberate test panic")
+        }));
+        assert_eq!(
+            failed,
+            Err("The native code stopped on an internal error. a deliberate test panic".into())
+        );
+        assert_eq!(tauri::async_runtime::block_on(blocking(|| 7)), Ok(7));
+    }
+
+    #[test]
+    fn the_release_build_unwinds_so_a_panic_can_be_caught() {
+        let manifest = include_str!("../../Cargo.toml");
+        let release = manifest.split("[profile.release]").nth(1).unwrap();
+        let release = release.split("\n[").next().unwrap();
+        assert!(release.contains("panic = \"unwind\""), "{release}");
     }
 
     #[test]
