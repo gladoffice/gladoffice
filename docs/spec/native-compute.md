@@ -1245,3 +1245,27 @@ from the `denoise` pack on a 16×16 picture, against values recorded from onnxru
 skipped without the pack).
 
 #### Measured (tiled models)
+
+2026-12-10, the machine of ONNX Runtime's Measured (i7-12700H, RTX 3050 Ti Laptop, Linux). A
+12 MP photo (4000×3000) through the tile runner's plan: Smart Denoise is 192 tiles of 320×320;
+Enhance (keep size) runs the upscaler on the 1000×750 picture it works on, 12 tiles of 324×324.
+Native: `native::onnx::tests::measure_tiles` (CUDA 13 build of ONNX Runtime 1.28.3, as above),
+the model's run time without IPC, median of three whole jobs after a warm-up tile, load average
+20–30. WASM: onnxruntime-web 1.31.1's WebAssembly build in Node 24 (default threads), median of
+three runs of two tiles each, scaled to the job's tiles (every tile has the same size), load
+average 25–51, so its numbers are noisy.
+
+| 12 MP photo                   | CUDA                      | WASM                             |
+| ----------------------------- | ------------------------- | -------------------------------- |
+| Smart Denoise (192 tiles)     | 49 s (34–50), 0.26 s/tile | about 19 min (18–29), 6.0 s/tile |
+| Enhance, keep size (12 tiles) | 5.4 s (5.2–5.6)           | about 5.3 min (4.5–5.5)          |
+
+- **CUDA is about 23× (denoise) and 60× (enhance) faster than WebAssembly** for a whole photo:
+  Smart Denoise on a 12 MP photo goes from about 20 minutes to under a minute. The first tile
+  of a fresh session pays cuDNN's kernel choice (1.6 s for NAFNet, 0.5 s for the upscaler).
+- **IPC** adds 1.2 MB each way for a denoise tile (320×320 float32), small against a 260 ms run
+  (IPC throughput, above).
+- **WebGPU not measured**: headless Chromium on this machine gets no WebGPU adapter (with and
+  without Vulkan), and the Linux desktop's WebKitGTK has no WebGPU, so on Linux the desktop's
+  only alternative to native is WebAssembly. WebGPU against DirectML (Windows) and Core ML
+  (macOS) needs those machines.
