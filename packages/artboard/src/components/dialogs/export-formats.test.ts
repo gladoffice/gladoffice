@@ -38,7 +38,7 @@ describe('videoNotice', () => {
     expect(
       videoNotice(['fallback', 'no-h264', 'openh264-offer'], [], [], 'webm', 'mp4', appimage),
     ).toBe(
-      'Exported. GladOffice cannot write MP4 on this computer yet, so the video was saved as WebM. Turn on “OpenH264 Video Codec provided by Cisco Systems, Inc.” in Settings › Video export to write MP4.',
+      'Exported. GladOffice cannot write MP4 on this computer yet, so the video was saved as WebM.\nTurn on “OpenH264 Video Codec provided by Cisco Systems, Inc.” in Settings › Video export to write MP4.',
     )
     expect(videoNotice(['opus-sound'], [], [], 'mp4', 'mp4', appimage)).toBe(
       'Exported. The sound is Opus because this browser cannot encode AAC; some players and apps may not play it.',
@@ -48,14 +48,14 @@ describe('videoNotice', () => {
     expect(asksMediaHelp(notes)).toBe(true)
     expect(noticeHelp(notes, appimage)).toBe(appimage)
     expect(videoNotice(notes, [], [], 'webm', 'mp4', noticeHelp(notes, appimage))).toBe(
-      'Exported. GladOffice cannot write MP4 on this computer yet, so the video was saved as WebM. Turn on “OpenH264 Video Codec provided by Cisco Systems, Inc.” in Settings › Video export to write MP4.',
+      'Exported. GladOffice cannot write MP4 on this computer yet, so the video was saved as WebM.\nTurn on “OpenH264 Video Codec provided by Cisco Systems, Inc.” in Settings › Video export to write MP4.',
     )
     expect(noticeHelp(notes, APT)).toBeNull()
     expect(noticeHelp(['fallback', 'no-h264'], APT)).toBe(APT)
     // elsewhere the switch stays the alternative to the install advice
     expect(
       videoNotice(['fallback', 'no-h264', 'openh264-offer'], [], [], 'webm', 'mp4', APT),
-    ).toContain('then restart GladOffice. Or turn on “OpenH264')
+    ).toContain('then restart GladOffice.\nOr turn on “OpenH264')
   })
 
   it('an MP4 with Opus sound says so, and the Linux desktop app adds the advice', () => {
@@ -84,6 +84,26 @@ describe('videoNotice', () => {
   it('the clips whose sound could not be read are named', () => {
     expect(videoNotice(['sound-skipped'], [], ['Interview'], 'mp4', 'mp4')).toBe(
       'Exported. Some sounds could not be read and are left out: Interview',
+    )
+  })
+
+  it('each note of the export notice is a line of its own', () => {
+    // a note that ends in names or in Cisco's credit has no full stop of its own
+    expect(
+      videoNotice(
+        ['sound-skipped', 'poster', 'openh264', 'simplified'],
+        ['Spin'],
+        ['Clip'],
+        'mp4',
+        'mp4',
+      ),
+    ).toBe(
+      [
+        'Exported. Some sounds could not be read and are left out: Clip',
+        'Videos in the pages show their poster frame.',
+        'Encoded with OpenH264 Video Codec provided by Cisco Systems, Inc.',
+        'Some motion is simplified in video: Spin',
+      ].join('\n'),
     )
   })
 

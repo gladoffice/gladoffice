@@ -60,7 +60,10 @@ export function createEditorFileBridge(options: {
       if (!entry) return true
       pending.delete(message.requestId)
       if (message.type === 'confirmed') entry.resolve(message.yes)
-      else if (message.outcome === 'failed') entry.reject(new Error(message.message))
+      else if (message.outcome === 'failed')
+        entry.reject(
+          Object.assign(new Error(message.message), message.input ? { input: true } : {}),
+        )
       else entry.resolve(message.outcome === 'saved')
       return true
     },

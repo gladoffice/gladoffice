@@ -209,6 +209,17 @@ mod tests {
     }
 
     #[test]
+    fn a_document_folder_starts_in_the_folder_that_holds_it() {
+        // Keep history in a folder… hands the document's path: a document folder's or a file's
+        let scratch = Scratch::new();
+        let work = scratch.folder("work");
+        let deck = scratch.folder("work/Deck.glad");
+        let last = scratch.folder("last");
+        assert_eq!(pick(Some(&deck), Some(&last), None, None), Some(work.clone()));
+        assert_eq!(pick(Some(&work.join("Report.svg")), Some(&last), None, None), Some(work));
+    }
+
+    #[test]
     fn only_a_local_absolute_hint_is_looked_at() {
         // Windows: a drive letter and a separator, nothing else; no file system call decides
         for local in [r"C:\Users\me\report.docx", "D:/work/report.docx", r"c:\a"] {

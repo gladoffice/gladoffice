@@ -1840,6 +1840,21 @@ the message>`, at most 80 characters. Body (English Markdown, not a UI string): 
   and the Export dialog's failure line, Music's status line for a failed playback, import,
   export or example song, and Code & Text's status line for a failed Word export (Music
   and Code & Text showed these in a browser alert before, which cannot hold a button).
+- **Only for unexpected failures.** A refusal about the user's own input is told, never
+  offered for a report: a file name with another extension (`wrong-extension`), a folder
+  that is not a GladOffice document (`not-a-package`), a document made by a newer GladOffice
+  (`newer-package`, `newer-file`) or of another kind (`other-kind`), and a folder picked for
+  Keep history in a folder… that does not hold the document. `isInputError` in
+  `@gladoffice/platform/error-report` decides it once, following an error's `cause`:
+  `canCopyEditorError(error)` is false for such an error (the editors' error toasts and the
+  Export dialog's failure line), the shell's `notify` given the caught error shows its error
+  notice without the button, and the shell's answer to an editor frame's export (`exported`)
+  carries `input: true`, so the frame's error is told apart too (desktop trial build,
+  2026-12-09). Tests: `a refusal about the user's own input offers no report`
+  (`packages/platform/tests/error-report.test.ts`), `an error notice about the user's own
+input offers no report` (`apps/web/tests/components/error-report-ui.test.ts`), `an export
+refused for its file name reaches the frame as the user's input`
+  (`apps/web/tests/editor-file-bridge.test.ts`).
 - **The addresses look like the app's links.** The two addresses (GitHub Issues and the
   email) take the accent colour (`--accent`), visited or not, in both themes, never the
   browser's default blue and purple (UI audit, 2026-11-17). Acceptance: `the failure

@@ -110,6 +110,8 @@ export type ShellToEditor =
       requestId: string
       outcome: 'saved' | 'canceled' | 'failed'
       message?: string
+      /** the failure refused the user's own input: no Report on GitHub (quality.md) */
+      input?: true
     }
   /** the shell's answer to an editor's `confirm` */
   | { type: 'confirmed'; requestId: string; yes: boolean }

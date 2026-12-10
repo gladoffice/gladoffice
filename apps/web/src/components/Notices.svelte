@@ -31,7 +31,7 @@
           >
         {/if}
       {/each}
-      {#if notice.error}
+      {#if notice.report}
         <!-- docs/spec/quality.md, Bug reports -->
         <button
           class="quiet-button"

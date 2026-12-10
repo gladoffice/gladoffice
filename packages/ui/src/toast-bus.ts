@@ -22,7 +22,8 @@ export interface ToastData {
  * imports nothing that an editor's first open holds elsewhere. */
 export interface ToastReport {
   label: string
-  can: () => boolean
+  /** false also for an error about the user's own input */
+  can: (error: unknown) => boolean
   copy: (error: unknown) => void
 }
 

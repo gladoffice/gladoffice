@@ -330,18 +330,18 @@ export async function enableGitFolder(tab: Tab): Promise<boolean> {
   const git = host()
   const path = await pathOf(tab)
   if (!git || !path) return false
-  const folder = await git.pickFolder()
+  const folder = await git.pickFolder(path)
   if (!folder) return false
   try {
     await git.enable(folder, path)
   } catch (error) {
     const reason = messageForError(error)
     // the native side says why (filters, the document itself…); a folder that does not
-    // hold the document is worded for the tab
+    // hold the document is worded for the tab, and is the user's own pick: no report
+    const picked = reason.includes('does not hold')
     notify(
-      () =>
-        reason.includes('does not hold') ? t('gitFolderPickHolder', { name: tab.title }) : reason,
-      true,
+      () => (picked ? t('gitFolderPickHolder', { name: tab.title }) : reason),
+      picked ? { input: true } : error,
     )
     return false
   }

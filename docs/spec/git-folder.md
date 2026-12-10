@@ -31,7 +31,8 @@ The interface never says git, repository, commit, branch or HEAD. It says **hist
   a package folder on disk and is not in a git folder yet: one button, **Keep history in a
   folder…** (`data-command="dialog.version-history.git-folder"`). It is the opt-in control and
   the only new place where the feature starts.
-- **What it asks.** The app's folder dialog (`pick_folder`, which grants the folder). The
+- **What it asks.** The app's folder dialog (`pick_folder`, which grants the folder), starting
+  in the folder that holds the document ([desktop.md](desktop.md), Dialog start folder). The
   folder must hold the document (itself or below it); any other folder, and the document
   folder itself or a folder in it (a package is never its own history), is refused before
   anything is made, with "Pick the folder that holds {name}, or a folder above it." The
