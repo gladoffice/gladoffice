@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { type IRange, DataValidationRenderMode } from '@univerjs/core'
+import { DV_ERROR_STYLES } from '@gladoffice/sheets-core/data-validation'
 import type { WorkbookDvState, WorkbookRangeResult, WorkbookFile } from '../../shared/desktop-api'
 import { isSheetRemoved } from '../edit-journal'
 import { type UniverRuntime, type LazyWorkbookState, journalSuppression } from '../univer-state'
@@ -44,9 +45,6 @@ export function collectDvStates(
   return states
 }
 
-/// OOXML errorStyle ↔ Univer DataValidationErrorStyle (INFO=0, STOP=1,
-/// WARNING=2). "stop" is the OOXML default.
-const DV_ERROR_STYLES: Record<string, number> = { stop: 1, warning: 2, information: 0 }
 const OPERATOR_TYPES = new Set(['whole', 'decimal', 'date', 'time', 'textLength'])
 
 /// Installs the file's validation rules verbatim into Univer's model — the
@@ -124,7 +122,10 @@ export function toUniverDvRule(
   // lets any entry in, as in Excel, so it is never Stop (the default the save leaves out).
   const operator = rule.operator ?? (OPERATOR_TYPES.has(type) ? 'between' : undefined)
   const style = rule.errorStyle ?? 'stop'
-  const errorStyle = rule.showErrorMessage || style !== 'stop' ? DV_ERROR_STYLES[style] : undefined
+  const errorStyle =
+    rule.showErrorMessage || style !== 'stop'
+      ? DV_ERROR_STYLES[style as keyof typeof DV_ERROR_STYLES]
+      : undefined
   return {
     uid,
     type,

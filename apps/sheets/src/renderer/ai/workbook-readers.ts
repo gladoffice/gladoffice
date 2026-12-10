@@ -7,6 +7,7 @@
  * WorkbookReadContext closing over its refs.
  */
 import type { IRange } from '@univerjs/core'
+import { DV_ERROR_STYLES } from '@gladoffice/sheets-core/data-validation'
 import { columnLabel, parseAddress } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { MAX_PATCH_ENTRY_BYTES } from '../../shared/desktop-api'
 import type { InMemoryWorkbookAdapter } from '@gladoffice/xlsx-gateway/domain/in-memory-workbook'
@@ -249,9 +250,6 @@ export function readSheetFeatures(ctx: WorkbookReadContext, sheetIdInput?: strin
   return lines.join('\n')
 }
 
-// Univer's DataValidationErrorStyle numbers, as data-validation.ts writes them
-const DV_ERROR_STYLES = ['information', 'stop', 'warning']
-
 export function dvMessages(rule: {
   showInputMessage?: boolean
   promptTitle?: string
@@ -274,7 +272,7 @@ export function dvMessages(rule: {
   if (rule.showErrorMessage && (rule.errorTitle || rule.error || (rule.errorStyle ?? 1) !== 1))
     out.push(
       titled(
-        `alert ${DV_ERROR_STYLES[rule.errorStyle ?? 1] ?? 'stop'}`,
+        `alert ${Object.entries(DV_ERROR_STYLES).find(([, n]) => n === (rule.errorStyle ?? 1))?.[0] ?? 'stop'}`,
         rule.errorTitle || undefined,
         rule.error || undefined,
       ),

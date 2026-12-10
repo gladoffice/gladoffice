@@ -7,7 +7,7 @@
 import type { DvRule } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
 
 /** Univer's DataValidationErrorStyle: INFO 0, STOP 1, WARNING 2 */
-const ERROR_STYLES = { information: 0, stop: 1, warning: 2 } as const
+export const DV_ERROR_STYLES = { information: 0, stop: 1, warning: 2 } as const
 
 /**
  * `date1904`: the workbook counts dates from 1904, so its dates go in as that system's
@@ -76,7 +76,7 @@ function options(rule: DvRule): Record<string, unknown> {
     ...(rule.inputTitle !== undefined ? { promptTitle: rule.inputTitle } : {}),
     ...(rule.inputMessage !== undefined ? { prompt: rule.inputMessage } : {}),
     // set even for Stop, the default: Univer refuses a wrong entry only when it is set
-    errorStyle: ERROR_STYLES[rule.errorStyle ?? 'stop'],
+    errorStyle: DV_ERROR_STYLES[rule.errorStyle ?? 'stop'],
     ...(rule.errorTitle !== undefined ? { errorTitle: rule.errorTitle } : {}),
     ...(rule.errorMessage !== undefined ? { error: rule.errorMessage } : {}),
   }
