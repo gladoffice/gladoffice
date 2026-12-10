@@ -72,16 +72,10 @@ export function isTauriMobile(): boolean {
 /** The Tauri desktop app, whose font, Linux media and OpenH264 commands Electron has not. */
 export const isTauriDesktop = (): boolean => appIpc()?.shell === 'tauri' && !isTauriMobile()
 
-/** Electron rejects with "Error invoking remote method …: Error: <reason>"; Tauri with the reason. */
-const reason = (error: unknown) =>
-  String(error instanceof Error ? error.message : error).replace(
-    /^Error invoking remote method '[^']*': (?:\w*Error: )?/,
-    '',
-  )
-
 /**
- * An app command. `body` goes as raw bytes, never JSON: Electron passes it beside the
- * arguments, Tauri as the request body with each argument in a header.
+ * An app command (docs/spec/desktop-electron.md, IPC calls). `body` goes as raw bytes, never
+ * JSON: Electron passes it beside the arguments, Tauri as the request body with each argument
+ * in a header. Both reject with the app's own text ('cancelled', 'not-found').
  */
 export function invoke<T>(
   command: string,
@@ -89,11 +83,7 @@ export function invoke<T>(
   body?: Uint8Array,
 ): Promise<T> {
   const app = electron()
-  if (app)
-    return app.invoke(command, args, body).then(
-      (value) => value as T,
-      (error: unknown) => Promise.reject(reason(error)),
-    )
+  if (app) return app.invoke(command, args, body) as Promise<T>
   if (body === undefined) return tauri()!.invoke<T>(command, args)
   const headers =
     args &&
@@ -212,14 +202,12 @@ function pathHandle(path: string): PathHandle {
         // permissions cannot be kept, or another program holds it;
         // docs/spec/desktop-atomic-save.md) has its own code.
         close: () =>
-          invoke<void>('write_file', { path }, pending).catch(
-            (error: unknown) => {
-              const text = String(error)
-              const refusal = SAVE_REFUSALS.find(([start]) => text.startsWith(start))
-              if (!refusal) throw error
-              throw new PlatformError(text, refusal[1], 'Save file', { cause: error })
-            },
-          ),
+          invoke<void>('write_file', { path }, pending).catch((error: unknown) => {
+            const text = String(error)
+            const refusal = SAVE_REFUSALS.find(([start]) => text.startsWith(start))
+            if (!refusal) throw error
+            throw new PlatformError(text, refusal[1], 'Save file', { cause: error })
+          }),
       }
     },
   }

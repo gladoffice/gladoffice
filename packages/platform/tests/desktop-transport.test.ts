@@ -22,10 +22,8 @@ function fakeElectron(serve?: (message: Record<string, unknown>, port: MessagePo
       try {
         return await answer(command, args)
       } catch (error) {
-        // as ipcRenderer.invoke rejects for a handler that threw
-        throw new Error(
-          `Error invoking remote method 'gladoffice:invoke': Error: ${(error as Error).message}`,
-        )
+        // the preload unwraps the main process's `{ error }` to its text
+        throw (error as Error).message
       }
     },
     on(event: string, listener: Listener) {
@@ -37,7 +35,9 @@ function fakeElectron(serve?: (message: Record<string, unknown>, port: MessagePo
       computePorts++
       const { port1, port2 } = new MessageChannel()
       port1.onmessage = ({ data }) => serve?.(data as Record<string, unknown>, port1)
-      windowEvents.dispatchEvent(new MessageEvent('message', { data: { computePort: nonce }, ports: [port2] }))
+      windowEvents.dispatchEvent(
+        new MessageEvent('message', { data: { computePort: nonce }, ports: [port2] }),
+      )
     },
   }
 }
@@ -65,9 +65,8 @@ const inElectron = (serve?: Parameters<typeof fakeElectron>[0]) =>
 describe('desktop transport (docs/spec/desktop-electron.md, Page transport)', () => {
   it('Electron: a command goes with its arguments and raw body, and a refusal is the app’s own reason', async () => {
     inElectron()
-    const { desktopPlatformOptions, invoke, isDesktopApp, isDesktopFrame } = await import(
-      '../src/desktop'
-    )
+    const { desktopPlatformOptions, invoke, isDesktopApp, isDesktopFrame } =
+      await import('../src/desktop')
     expect([isDesktopApp(), isDesktopFrame()]).toEqual([true, false])
     expect(desktopPlatformOptions().app).toBe('desktop')
     answer = (command) => {
@@ -106,9 +105,8 @@ describe('desktop transport (docs/spec/desktop-electron.md, Page transport)', ()
   it('Electron: an editor frame reaches the app through the top window', async () => {
     const top = { gladofficeDesktop: fakeElectron() }
     vi.stubGlobal('top', top)
-    const { desktopFrameOptions, invoke, isDesktopApp, isDesktopFrame } = await import(
-      '../src/desktop'
-    )
+    const { desktopFrameOptions, invoke, isDesktopApp, isDesktopFrame } =
+      await import('../src/desktop')
     expect([isDesktopApp(), isDesktopFrame()]).toEqual([false, true])
     expect(desktopFrameOptions().app).toBe('desktop')
     await invoke('fetch_cancel', { id: 'x' })

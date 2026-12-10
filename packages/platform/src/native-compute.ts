@@ -40,8 +40,7 @@ let probe: Promise<NativeCaps | null> | undefined
 
 // Electron: the compute port (docs/spec/desktop-electron.md, Native compute and the bytes frame)
 type PortMessage =
-  | { id: number; result?: unknown; error?: unknown }
-  | { event: string; payload: unknown }
+  { id: number; result?: unknown; error?: unknown } | { event: string; payload: unknown }
 let port: Promise<MessagePort> | undefined
 let lastCall = 0
 const calls = new Map<number, { resolve(value: unknown): void; reject(error: unknown): void }>()
@@ -57,7 +56,8 @@ function computePort(app: ElectronDesktop): Promise<MessagePort> {
       target.removeEventListener('message', take)
       const opened = event.ports[0]!
       opened.onmessage = ({ data }: MessageEvent<PortMessage>) => {
-        if ('event' in data) return progress.get(data.event)?.forEach((heard) => heard(data.payload))
+        if ('event' in data)
+          return progress.get(data.event)?.forEach((heard) => heard(data.payload))
         const call = calls.get(data.id)
         calls.delete(data.id)
         if ('error' in data) call?.reject(data.error)
@@ -118,8 +118,11 @@ export async function invokeNative(
   return new Uint8Array(
     (app
       ? await onPort(app, command, meta ?? null, bytes)
-      : await invoke(command, meta === undefined ? undefined : { [META_HEADER]: JSON.stringify(meta) }, bytes)) as
-      ArrayBuffer,
+      : await invoke(
+          command,
+          meta === undefined ? undefined : { [META_HEADER]: JSON.stringify(meta) },
+          bytes,
+        )) as ArrayBuffer,
   )
 }
 

@@ -125,7 +125,7 @@ impl TemporaryFile {
 }
 
 /// The start of a save's refusal when the replaced file's permissions cannot be kept: the
-/// desktop adapter (packages/platform/src/tauri.ts) shows it in the user's language.
+/// desktop adapter (packages/platform/src/desktop.ts) shows it in the user's language.
 #[cfg_attr(not(windows), allow(dead_code))]
 pub const PERMISSIONS_NOT_KEPT: &str =
     "permissions-not-kept: This file's permissions can't be kept — save under another name.";

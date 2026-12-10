@@ -85,7 +85,7 @@ redirect, at most 4 MiB, User-Agent `GladOffice/<version>` and nothing else
   page; never a redirect (a 3xx is answered as it is, and `redirect: 'error'` then fails
   as in a browser); at most 32 open at once.
 - **Editor frames.** Tauri gives its IPC entry point to the main frame only. An editor
-  frame of the app's own origin uses the top window's (`isTauriFrame()`): its platform
+  frame of the app's own origin uses the top window's (`isDesktopFrame()`): its platform
   gets `network.fetch`, and nothing else (no keychain: only the shell reads and writes
   the remembered AI configuration, [ai.md](ai.md), Keys stay in the shell; no file
   pickers, no file commands). A same-origin frame could reach the top window's IPC anyway; a frame of

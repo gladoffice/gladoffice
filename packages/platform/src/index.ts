@@ -44,7 +44,12 @@ export type { AppCommand, DesktopBridgeChannel, WindowCommand } from './desktop'
 import { keepWhenStored, persistentStorageRequest } from './mobile'
 import { createPlatform } from './platform'
 import { IndexedDbStorage } from './storage'
-import { desktopFrameOptions, desktopPlatformOptions, isDesktopApp, isDesktopFrame } from './desktop'
+import {
+  desktopFrameOptions,
+  desktopPlatformOptions,
+  isDesktopApp,
+  isDesktopFrame,
+} from './desktop'
 // the web asks to keep its data the first time it stores the user's (mobile.md, Keep local copies)
 export const platform = createPlatform(
   isDesktopApp()

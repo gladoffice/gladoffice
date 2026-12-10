@@ -327,7 +327,7 @@ back by it.
   that it has none. One page, so at most four agents.
 - **The page side.** The `AgentHost` port (`@gladoffice/platform` types), chosen by
   `localAgentHost()` (`apps/web/src/agent-host-extension.ts`): in the desktop app's main
-  window `@gladoffice/platform/tauri-agent-host` over its commands (not in the platform's
+  window `@gladoffice/platform/desktop-agent-host` over its commands (not in the platform's
   main chunk, which every editor's first open loads); none in the mobile app; on the web the extension's over hop D
   (`apps/web/src/agent-host-extension.ts`, in the page bridge's chunk), present once the
   content script said `ext_ready`; a probe it does not answer in 3 s counts as no host.

@@ -132,7 +132,11 @@ test('the page has no ipcRenderer, require or process', async () => {
 
 test('the page knows it is the desktop app: no service worker, its own window buttons, a command and an event through the platform', async () => {
   const { page } = launched
-  expect(await page.evaluate(() => (window as { probeWorkerRegistered?: boolean }).probeWorkerRegistered)).toBeUndefined()
+  expect(
+    await page.evaluate(
+      () => (window as { probeWorkerRegistered?: boolean }).probeWorkerRegistered,
+    ),
+  ).toBeUndefined()
   const buttons = page.locator('.window-controls .window-control')
   await expect(buttons).toHaveCount(process.platform === 'darwin' ? 0 : 3)
   test.skip(process.platform === 'darwin', 'macOS keeps the system’s traffic lights')
@@ -146,7 +150,9 @@ test('the page knows it is the desktop app: no service worker, its own window bu
   // Maximize: the platform's `window_toggle_maximize`, then its `window_is_maximized` round trip
   await page.getByRole('button', { name: 'Maximize' }).click()
   await expect(page.getByRole('button', { name: 'Restore' })).toBeVisible()
-  expect(await page.evaluate(() => (window as { probeMaximized?: unknown[] }).probeMaximized)).toContain(true)
+  expect(
+    await page.evaluate(() => (window as { probeMaximized?: unknown[] }).probeMaximized),
+  ).toContain(true)
   await page.getByRole('button', { name: 'Restore' }).click()
   await expect(page.getByRole('button', { name: 'Maximize' })).toBeVisible()
 })

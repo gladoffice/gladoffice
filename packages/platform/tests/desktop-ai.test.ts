@@ -404,7 +404,10 @@ describe('the mobile app', () => {
     const uri = 'content://docs/document/msf%3A42'
     fakeAndroid(written, () => ({ uri, name: 'notes.md' }))
     const storage = new MemoryStorage()
-    const first = createPlatform({ ...desktopPlatformOptions(), storage: pathHandleStorage(storage) })
+    const first = createPlatform({
+      ...desktopPlatformOptions(),
+      storage: pathHandleStorage(storage),
+    })
     const file = officeFile('m', 'notes.md', '# one')
     await first.files.save(file, { saveAs: true })
     expect(storage.stores.get('handles')!.get('m')).toEqual({ id: 'm', uri, name: 'notes.md' })

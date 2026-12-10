@@ -300,7 +300,7 @@ starts on the folder type for a file opened from a folder`
   The desktop app's Open dialog picks files only; the desktop app has File › **Open
   folder…** for a folder (owner decision, 2026-11-24; [shell.md](shell.md), New and Open
   with), which browsers never list. The folder code (`package-folder.ts` with its ZIP
-  library, and the desktop app's folder handle, `tauri-folder.ts`) loads only when a folder
+  library, and the desktop app's folder handle, `desktop-folder.ts`) loads only when a folder
   is picked, opened, saved or read back from Recent files: no editor's first open holds it
   (`the package-folder code is in no first open`, tools/check-web-build).
 - **Macros** (coordinator decision, 2026-11-25; [conversions.md](conversions.md), 11). A

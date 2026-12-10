@@ -154,9 +154,8 @@ connect policy). The page-facing API keeps its behaviour for every editor:
 - `invoke(command, args?, body?)`: `body` is raw bytes, never JSON (`write_file`,
   `fetch_send`, `bridge_send`, `git_changes`, `git_commit`). Electron passes it beside the
   arguments; Tauri sends it as the request body with each argument in a header, URI-encoded,
-  an object as JSON, as before. Electron's rejection ("Error invoking remote method …") is
-  reduced to the app's own reason (`cancelled`, `not-found`, `file-in-use: …`), the string
-  Tauri rejects with, so callers compare it unchanged.
+  an object as JSON, as before. Both reject with the app's own text (IPC calls, Answers), so
+  callers compare it unchanged.
 - `listen(event, listener)` hands the listener the payload (`close-requested`,
   `update-status`, `bridge-mail`, `open-files`, `window-maximized`).
 - Window buttons: `windowCommand('minimize' | 'toggle_maximize' | 'close' | 'is_maximized')`
@@ -180,9 +179,6 @@ connect policy). The page-facing API keeps its behaviour for every editor:
   `tauriFrameOptions` → `desktopFrameOptions`, `tauriAgentHost` → `desktopAgentHost`,
   `tauriGitFolder` → `desktopGitFolder`. The mobile app's names (`isTauriMobile`) stay: it
   stays on Tauri.
-- Until step 4 serves the app's commands in the main process, only the window commands
-  answer on Electron; every other command is refused, which the page meets as it meets an
-  app too old to have it.
 
 Acceptance (`packages/platform/tests/desktop-transport.test.ts`, a fake `gladofficeDesktop`):
 `Electron: a command goes with its arguments and raw body, and a refusal is the app's own

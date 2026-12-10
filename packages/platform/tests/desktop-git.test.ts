@@ -32,12 +32,10 @@ it('a version comes back as its files, a single file under the empty name', asyn
   expect(() => unframeFiles(new Uint8Array([5, 0, 0, 0, 97]))).toThrow()
 
   const calls: unknown[][] = []
-  const git = desktopGitFolder(
-    async <T>(command: string, args?: unknown, body?: Uint8Array) => {
-      calls.push(body ? [command, args, body] : [command, args])
-      return (command === 'git_read' ? frame([['', 'a']]) : null) as T
-    },
-  )
+  const git = desktopGitFolder(async <T>(command: string, args?: unknown, body?: Uint8Array) => {
+    calls.push(body ? [command, args, body] : [command, args])
+    return (command === 'git_read' ? frame([['', 'a']]) : null) as T
+  })
   // the bytes a save produced go framed as the raw body
   await git.commit('/w/é.svg', 'Save: é.svg', new Map([['', new TextEncoder().encode('a')]]))
   await git.commit('/w/a.svg', 'Start')

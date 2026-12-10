@@ -115,7 +115,7 @@ wry's WebView sets no `DownloadListener`, so a download does nothing in the app.
 Android the shell saves and exports through the system's document picker instead
 (`ACTION_CREATE_DOCUMENT`), the same File System Access path the desktop's dialogs use:
 
-- **Page.** On Android `tauriPlatformOptions()` adds `documentPickers`, whose
+- **Page.** On Android `desktopPlatformOptions()` adds `documentPickers`, whose
   `showSaveFilePicker` calls `pick_save_document` with the suggested name, and the desktop's
   handle storage (`pathHandleStorage`), which keeps a document's address and name.
   Opening stays the file input (no `showOpenFilePicker`). Editor frames keep only the
