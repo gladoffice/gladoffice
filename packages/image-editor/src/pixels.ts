@@ -81,7 +81,12 @@ export interface Layer {
 /** the layer style's effects (docs/spec/image-editor.md, Layer styles): opacity in %, sizes in px, colours #rrggbb */
 export interface LayerStyle {
   dropShadow?: { color: string; opacity: number; angle: number; distance: number; size: number }
-  stroke?: { color: string; size: number; position: 'outside' | 'inside' | 'center'; opacity: number }
+  stroke?: {
+    color: string
+    size: number
+    position: 'outside' | 'inside' | 'center'
+    opacity: number
+  }
   outerGlow?: { color: string; opacity: number; size: number }
   colorOverlay?: { color: string; opacity: number }
 }
@@ -92,7 +97,9 @@ export const styled = (layer: Pick<Layer, 'kind' | 'style'>): boolean =>
 
 /** whether the layers use the layer model (a blend mode, a mask, a group, an adjustment layer or a shape layer) */
 export function isAdvanced(layers: readonly Layer[]): boolean {
-  return layers.some((l) => l.kind || l.mask || (l.blend && l.blend !== 'normal') || styled(l) || l.shape)
+  return layers.some(
+    (l) => l.kind || l.mask || (l.blend && l.blend !== 'normal') || styled(l) || l.shape,
+  )
 }
 
 /**
@@ -115,8 +122,7 @@ export function over(
       if (sa <= 0) continue
       const da = d[i + 3]! / 255
       const oa = sa + da * (1 - sa)
-      for (let c = 0; c < 3; c++)
-        d[i + c] = (s[i + c]! * sa + d[i + c]! * da * (1 - sa)) / oa
+      for (let c = 0; c < 3; c++) d[i + c] = (s[i + c]! * sa + d[i + c]! * da * (1 - sa)) / oa
       d[i + 3] = oa * 255
     }
 }
@@ -218,9 +224,14 @@ export function flattenBox(
     // the bottom layer at full opacity is copied straight into the picture, not blended
     const copy = first && layer.opacity >= 1
     first = false
-    const part: Pixels = copy ? out : { width: w, height: h, data: new Uint8ClampedArray(w * h * 4) }
+    const part: Pixels = copy
+      ? out
+      : { width: w, height: h, data: new Uint8ClampedArray(w * h * 4) }
     for (let y = 0; y < h; y++)
-      part.data.set(layer.pixels.data.subarray(((y0 + y) * width + x0) * 4, ((y0 + y) * width + x1) * 4), y * w * 4)
+      part.data.set(
+        layer.pixels.data.subarray(((y0 + y) * width + x0) * 4, ((y0 + y) * width + x1) * 4),
+        y * w * 4,
+      )
     if (!copy) over(out, part, layer.opacity)
   }
   return out
