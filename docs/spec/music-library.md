@@ -212,6 +212,19 @@ study; tags `tutorial`, `documentary`. It loops: bar 1 starts in the texture and
 in the generator's style files, so the job was added from a source folder whose `styles.json`
 holds the style's definition. Its name and description come with the next translation batch.
 
+**Light electronic loop (owner request, 2026-12-10).** One new piece by Fable 5.2 for a
+website's background, product videos, social clips and slides: `light-electronic-f2` "Soft
+Launch" (author "Claude Fable 5.2 medium", job `light-electronic-fable-two`): Eb major, a key
+the style lacked, 96 BPM, 32 bars (80 s), pad chords that swell in on every quarter like a
+side-chained pad, a plucked ostinato in sixteenths grouped 3+3+2 over a pedal Bb, a warm sub
+bass, a soft kick, a light snap, an offbeat hat, a shaker and a few glass bell notes, with no
+tune; moods `light`, `dreamy`, `steady`; uses background, video, product-demo, social-media
+and slides; tag `technology`. In B the pad holds instead of pulsing, the pluck thins to even
+eighths and the kick plays beats 1 and 3, at the same level. It loops: bar 1 starts in the
+groove and bar 32 is the turnaround (Bb7sus4 to Bb7, the bass walking Bb, C, D back to Eb),
+with no ending, ritardando or fade. Its name and description come with the next translation
+batch.
+
 **Video scores (owner decision, 2026-11-25).** A piece whose meta says `"collection":
 "video-score"` is a video score (Collections, Video scores): the soundtracks composed for the
 video templates, ids `video-score-001`, … . It still names an ordinary `style` (an existing
