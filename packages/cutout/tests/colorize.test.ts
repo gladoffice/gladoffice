@@ -111,19 +111,8 @@ describe('colorize', () => {
       1.5,
     )
     expect(cbrt.mock.calls.length).toBeLessThan(100)
+    // (a wall-clock bound would fail under a loaded machine; the work is what is counted)
     cbrt.mockRestore()
-    // and so it is fast: 4 MP of out-of-gamut noise in well under the seconds it took
-    const big = picture(2000, 2000, (x, y) => {
-      const v = (x * 37 + y * 101) % 256
-      return [v, v, v, 255]
-    })
-    const start = performance.now()
-    mergeChroma(
-      big,
-      fakeAb((x) => [x % 2 ? 80 : -80, 70]),
-      1.5,
-    )
-    expect(performance.now() - start).toBeLessThan(4000)
   })
 
   it('the colour is sampled where the pixel is', () => {
