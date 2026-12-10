@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /** OCR: render → recognise → invisible text layer. */
-import type { PdfDocument } from '../pdfium/document';
+import type { PdfDocument, Rotation } from '../pdfium/document';
 import { extractPageText } from '../pdfium/text';
 import { ensureFallbackFontBytes } from '../pdfium/objects';
 import { createOcrRenderer, type OcrRenderer } from './rasterClient';
@@ -105,6 +105,7 @@ export async function ocrPages(
     const size = opts.workers ?? ocrPoolSize(todo.length, largestDrawing(doc, todo, dpi));
     // upright drawings made ahead (native-compute.md, Multi-core OCR: Drawing ahead)
     const drawn = new Map<number, Promise<OcrRaster>>();
+    const drawErrors = new WeakSet<object>();
     const draw = (index: number) => {
       let raster = drawn.get(index);
       if (!raster) {
@@ -127,12 +128,15 @@ export async function ocrPages(
         // after its own page, so the drawing queue keeps page order
         const ahead = index + size;
         if (ahead < todo.length) void upright.finally(() => running && draw(ahead)).catch(() => {});
-        return recognizeBestOrientation(
-          worker,
-          (rotation) => (rotation ? render.render(todo[index]!, dpi, rotation) : upright),
-          opts.detectOrientation ?? true,
-        );
+        const drawing = (rotation: Rotation) =>
+          (rotation ? render.render(todo[index]!, dpi, rotation) : upright).catch((error) => {
+            if (error && typeof error === 'object') drawErrors.add(error);
+            throw error;
+          });
+        return recognizeBestOrientation(worker, drawing, opts.detectOrientation ?? true);
       },
+      // a page that could not be drawn fails alone; its worker is fine
+      pageOnly: (error) => !!error && typeof error === 'object' && drawErrors.has(error),
       async deliver(index, outcome) {
         const page = todo[index]!;
         if ('error' in outcome) {

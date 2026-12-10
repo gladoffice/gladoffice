@@ -174,6 +174,69 @@ it('a failing page is reported and the others are kept', async () => {
   pool.dispose()
 })
 
+it('a page error that is not the worker’s keeps the worker', async () => {
+  const { made, create } = fakes()
+  const pool = new OcrPool(create, null)
+  const outcomes: PageOutcome<number>[] = []
+  await pool.run({
+    count: 4,
+    size: 1,
+    async task(_w, i) {
+      if (i === 1) throw new RangeError('drawing failed')
+      return i
+    },
+    pageOnly: (error) => error instanceof RangeError,
+    deliver(_i, outcome) {
+      outcomes.push(outcome)
+    },
+  })
+  expect(outcomes.filter((o) => 'error' in o)).toHaveLength(1)
+  expect(made.length).toBe(1)
+})
+
+it('a worker that dies fails its page, and the run goes on with a fresh worker', async () => {
+  const deaths: ((e: Error) => void)[] = []
+  const made: { id: number; terminated: boolean }[] = []
+  const pool = new OcrPool(async () => {
+    const w = {
+      id: made.length,
+      terminated: false,
+      died: new Promise<Error>((resolve) => deaths.push(resolve)),
+      async terminate() {
+        w.terminated = true
+      },
+    }
+    made.push(w)
+    return w
+  }, 1000)
+  const outcomes: [number, string][] = []
+  const run = pool.run({
+    count: 3,
+    size: 1,
+    // the first worker hangs on page 0, as a crashed tesseract.js worker leaves its job
+    task: (w, i) => (w.id === 0 ? new Promise<number>(() => {}) : Promise.resolve(i)),
+    deliver(i, outcome) {
+      outcomes.push([i, 'error' in outcome ? (outcome.error as Error).message : 'read'])
+    },
+  })
+  await later(5)
+  deaths[0]!(new Error('worker crashed'))
+  await run
+  expect(outcomes).toEqual([
+    [0, 'worker crashed'],
+    [1, 'read'],
+    [2, 'read'],
+  ])
+  expect(made.map((w) => w.terminated)).toEqual([true, false])
+
+  // a kept worker that dies while idle is replaced before the next run uses it
+  deaths[1]!(new Error('worker crashed'))
+  await later(0)
+  await pool.run({ count: 1, size: 1, task: async (w) => w.id, deliver() {} })
+  expect(made.length).toBe(3)
+  pool.dispose()
+})
+
 it('a worker that cannot start fails the run', async () => {
   const pool = new OcrPool(() => Promise.reject(new Error('no language data')), 1000)
   await expect(pool.run({ count: 3, size: 2, task: async () => 1, deliver() {} })).rejects.toThrow(

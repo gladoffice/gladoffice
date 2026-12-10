@@ -42,11 +42,14 @@ export function ocrPoolSize(
 
 export interface PoolWorker {
   terminate(): Promise<unknown>
+  /** Settles with the reason when the worker can no longer answer (its pending jobs never will). */
+  died?: Promise<Error>
 }
 
 interface Slot<W> {
   worker: Promise<W>
   report: ((p: OcrProgress) => void) | null
+  dead?: boolean
 }
 
 export type PageOutcome<R> = { value: R } | { error: unknown }
@@ -60,6 +63,8 @@ export interface PoolRun<W, R> {
   onProgress?(index: number, p: OcrProgress): void
   /** Called before each task; throw to cancel the run. */
   beforeTask?(): void
+  /** True for a task error that is the page's own (its drawing), so its worker stays. */
+  pageOnly?(error: unknown): boolean
   signal?: AbortSignal
 }
 
@@ -95,7 +100,10 @@ export class OcrPool<W extends PoolWorker> {
     const slot: Slot<W> = { worker: null!, report: null }
     const create = () => this.create((p) => slot.report?.(p))
     slot.worker = after ? after.then(create, create) : create()
-    slot.worker.catch(() => {})
+    slot.worker.then(
+      (w) => w.died?.then(() => (slot.dead = true)),
+      () => {},
+    )
     return slot
   }
 
@@ -147,7 +155,11 @@ export class OcrPool<W extends PoolWorker> {
     const lane = async (n: number) => {
       while (!halted && taken < count) {
         let worker: W
-        const slot = this.slot(n)
+        let slot = this.slot(n)
+        if (slot.dead) {
+          OcrPool.end(slot)
+          slot = this.slots[n] = this.fresh()
+        }
         // a starting worker reports its language download as the page it is about to take
         slot.report = (p) => job.onProgress?.(Math.min(taken, count - 1), p)
         try {
@@ -161,11 +173,14 @@ export class OcrPool<W extends PoolWorker> {
         const index = taken++
         slot.report = (p) => job.onProgress?.(index, p)
         try {
-          settle(index, { value: await job.task(worker, index) })
+          const read = job.task(worker, index)
+          const died = worker.died?.then((reason) => Promise.reject(reason))
+          settle(index, { value: await (died ? Promise.race([read, died]) : read) })
         } catch (error) {
           if (halted) return
           settle(index, { error })
-          // a worker that threw may be broken: the next page gets a new one
+          if (job.pageOnly?.(error) && !slot.dead) continue
+          // a worker that threw or died may be broken: the next page gets a new one
           OcrPool.end(slot)
           this.slots[n] = this.fresh()
         } finally {
