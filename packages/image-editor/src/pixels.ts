@@ -81,12 +81,7 @@ export interface Layer {
 /** the layer style's effects (docs/spec/image-editor.md, Layer styles): opacity in %, sizes in px, colours #rrggbb */
 export interface LayerStyle {
   dropShadow?: { color: string; opacity: number; angle: number; distance: number; size: number }
-  stroke?: {
-    color: string
-    size: number
-    position: 'outside' | 'inside' | 'center'
-    opacity: number
-  }
+  stroke?: { color: string; size: number; position: 'outside' | 'inside' | 'center'; opacity: number }
   outerGlow?: { color: string; opacity: number; size: number }
   colorOverlay?: { color: string; opacity: number }
 }
@@ -97,9 +92,7 @@ export const styled = (layer: Pick<Layer, 'kind' | 'style'>): boolean =>
 
 /** whether the layers use the layer model (a blend mode, a mask, a group, an adjustment layer or a shape layer) */
 export function isAdvanced(layers: readonly Layer[]): boolean {
-  return layers.some(
-    (l) => l.kind || l.mask || (l.blend && l.blend !== 'normal') || styled(l) || l.shape,
-  )
+  return layers.some((l) => l.kind || l.mask || (l.blend && l.blend !== 'normal') || styled(l) || l.shape)
 }
 
 /**
@@ -122,7 +115,8 @@ export function over(
       if (sa <= 0) continue
       const da = d[i + 3]! / 255
       const oa = sa + da * (1 - sa)
-      for (let c = 0; c < 3; c++) d[i + c] = (s[i + c]! * sa + d[i + c]! * da * (1 - sa)) / oa
+      for (let c = 0; c < 3; c++)
+        d[i + c] = (s[i + c]! * sa + d[i + c]! * da * (1 - sa)) / oa
       d[i + 3] = oa * 255
     }
 }
@@ -224,49 +218,10 @@ export function flattenBox(
     // the bottom layer at full opacity is copied straight into the picture, not blended
     const copy = first && layer.opacity >= 1
     first = false
-    const part: Pixels = copy
-      ? out
-      : { width: w, height: h, data: new Uint8ClampedArray(w * h * 4) }
+    const part: Pixels = copy ? out : { width: w, height: h, data: new Uint8ClampedArray(w * h * 4) }
     for (let y = 0; y < h; y++)
-      part.data.set(
-        layer.pixels.data.subarray(((y0 + y) * width + x0) * 4, ((y0 + y) * width + x1) * 4),
-        y * w * 4,
-      )
+      part.data.set(layer.pixels.data.subarray(((y0 + y) * width + x0) * 4, ((y0 + y) * width + x1) * 4), y * w * 4)
     if (!copy) over(out, part, layer.opacity)
-  }
-  return out
-}
-
-/**
- * a `width` × `height` mask scaled (bilinear) to `toWidth` × `toHeight`; here rather than in
- * selection.ts, which the shared cut-out chunk (agent/cut-out.ts) would otherwise split from the
- * editor's first open
- */
-export function scaleMask(
-  mask: ArrayLike<number>,
-  width: number,
-  height: number,
-  toWidth: number,
-  toHeight: number,
-): Uint8Array {
-  if (width === toWidth && height === toHeight) return Uint8Array.from(mask)
-  const out = new Uint8Array(toWidth * toHeight)
-  const kx = width / toWidth
-  const ky = height / toHeight
-  for (let y = 0; y < toHeight; y++) {
-    const sy = Math.min(height - 1, Math.max(0, (y + 0.5) * ky - 0.5))
-    const y0 = Math.floor(sy)
-    const y1 = Math.min(height - 1, y0 + 1)
-    const fy = sy - y0
-    for (let x = 0; x < toWidth; x++) {
-      const sx = Math.min(width - 1, Math.max(0, (x + 0.5) * kx - 0.5))
-      const x0 = Math.floor(sx)
-      const x1 = Math.min(width - 1, x0 + 1)
-      const fx = sx - x0
-      const top = mask[y0 * width + x0]! * (1 - fx) + mask[y0 * width + x1]! * fx
-      const bottom = mask[y1 * width + x0]! * (1 - fx) + mask[y1 * width + x1]! * fx
-      out[y * toWidth + x] = Math.round(top * (1 - fy) + bottom * fy)
-    }
   }
   return out
 }

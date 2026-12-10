@@ -9,7 +9,8 @@
 import { isPlatformCancellation } from '@gladoffice/platform'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { untilAborted, wholePercents } from '@gladoffice/platform/worker-task'
-import { fitInto, scaleMask, type Pixels } from '../../pixels'
+import { scaleMask } from '../../agent/cut-out'
+import { fitInto, type Pixels } from '../../pixels'
 import type { ToolContext } from '../context'
 
 /** the longest side the model is given, as Remove background's dialog does */
