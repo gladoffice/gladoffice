@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Colorize's page-side maths with a fake model (docs/spec/image-editor.md, Colorize).
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { COLORIZE_SIZE, colorizeInput, lightness, mergeChroma } from '../src/colorize'
 
 const N = COLORIZE_SIZE
@@ -20,6 +20,13 @@ const fakeAb = (ab: (x: number, y: number) => [number, number]) => {
       out[N * N + y * N + x] = b
     }
   return out
+}
+/** L* by the formulas (CIE, D65), the reference the tables must match */
+const exactLightness = (r: number, g: number, b: number) => {
+  const lin = (c: number) =>
+    c <= 0.04045 * 255 ? c / 255 / 12.92 : ((c / 255 + 0.055) / 1.055) ** 2.4
+  const y = 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b)
+  return y > 216 / 24389 ? 116 * Math.cbrt(y) - 16 : (24389 / 27) * y
 }
 const chroma = (r: number, g: number, b: number) => Math.max(r, g, b) - Math.min(r, g, b)
 
@@ -73,6 +80,50 @@ describe('colorize', () => {
     expect(at(strong, 0)).toBeGreaterThan(at(full, 0))
     expect(full[0]).toBeGreaterThan(full[2]!) // a* and b* > 0: warm
     for (let x = 0; x < 64; x++) expect(full[x * 4 + 3]).toBe(x * 4)
+  })
+
+  it('colorize keeps the exact luma within one level, also far out of gamut', () => {
+    // dark and light noise under strong colour: most of it is outside sRGB
+    const p = picture(300, 200, (x, y) => {
+      const v = (x * 37 + y * 101) % 256
+      return [v, v, v, 255]
+    })
+    const out = mergeChroma(
+      p,
+      fakeAb((x, y) => [((x * 7) % 160) - 80, ((y * 11) % 160) - 80]),
+      1.5,
+    )
+    let worst = 0
+    for (let i = 0; i < out.length; i += 4) {
+      const before = exactLightness(p.data[i]!, p.data[i + 1]!, p.data[i + 2]!)
+      const after = exactLightness(out[i]!, out[i + 1]!, out[i + 2]!)
+      worst = Math.max(worst, Math.abs(before - after) * 2.55)
+    }
+    expect(worst).toBeLessThanOrEqual(1)
+  })
+
+  it('colorize reads tables per pixel, not cube roots', () => {
+    const cbrt = vi.spyOn(Math, 'cbrt')
+    const p = picture(200, 100, (x) => [x, x, x, 255])
+    mergeChroma(
+      p,
+      fakeAb(() => [60, -60]),
+      1.5,
+    )
+    expect(cbrt.mock.calls.length).toBeLessThan(100)
+    cbrt.mockRestore()
+    // and so it is fast: 4 MP of out-of-gamut noise in well under the seconds it took
+    const big = picture(2000, 2000, (x, y) => {
+      const v = (x * 37 + y * 101) % 256
+      return [v, v, v, 255]
+    })
+    const start = performance.now()
+    mergeChroma(
+      big,
+      fakeAb((x) => [x % 2 ? 80 : -80, 70]),
+      1.5,
+    )
+    expect(performance.now() - start).toBeLessThan(4000)
   })
 
   it('the colour is sampled where the pixel is', () => {

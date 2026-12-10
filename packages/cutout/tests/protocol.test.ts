@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // The one-click cut-out's worker protocol (docs/spec/editors.md, Remove Background).
 import { describe, expect, it, vi } from 'vitest'
-import { COLORIZE_SIZE } from '../src/colorize'
+import { COLORIZE_SIZE, mergeChroma } from '../src/colorize'
 import { MODEL_SIZE } from '../src/mask'
 import {
   COLORIZE_MODEL_FILE,
+  type ColorizeRequest,
   cutoutHandler,
   type CutReply,
   type CutRequest,
@@ -98,11 +99,65 @@ describe('cut-out worker protocol', () => {
       },
       (reply) => replies.push(reply),
     )
-    await handle({ ...request(1), type: 'colorize' })
+    await handle(colorizeRequest(1))
     expect(files).toEqual([COLORIZE_MODEL_FILE])
     expect(run.mock.calls[0]![1]).toBe(COLORIZE_SIZE)
     const reply = replies[0]!
     expect(reply).toMatchObject({ type: 'colorized', id: 1, backend: 'stub' })
     if (reply.type === 'colorized') expect(reply.ab).toHaveLength(2 * COLORIZE_SIZE ** 2)
   })
+
+  it('colorize takes only the 512 input and releases its session after the run', async () => {
+    const release = vi.fn(async () => {})
+    const run = vi.fn(
+      async (_input: Float32Array, size: number) => new Float32Array(2 * size * size),
+    )
+    const open = vi.fn(async () => ({ backend: 'stub', run, release }))
+    const handle = cutoutHandler(open, () => {})
+    await handle(colorizeRequest(1))
+    expect(run.mock.calls[0]![0]).toHaveLength(3 * COLORIZE_SIZE ** 2)
+    await vi.waitFor(() => expect(release).toHaveBeenCalledTimes(1))
+    // the next Colorize opens the model again
+    await handle(colorizeRequest(2))
+    expect(open).toHaveBeenCalledTimes(2)
+  })
+
+  it('a colorize cancelled while its model loads does not run', async () => {
+    const replies: CutReply[] = []
+    const run = vi.fn(async () => new Float32Array(2 * COLORIZE_SIZE ** 2))
+    let loaded = () => {}
+    const handle = cutoutHandler(
+      () => new Promise<Runtime>((resolve) => (loaded = () => resolve({ backend: 'stub', run }))),
+      (reply) => replies.push(reply),
+    )
+    const done = handle(colorizeRequest(1))
+    await vi.waitFor(() => expect(typeof loaded).toBe('function'))
+    await handle({ type: 'cancel', id: 1 })
+    loaded()
+    await done
+    expect(run).not.toHaveBeenCalled()
+  })
+
+  it('the worker merges the colour at the strength and answers the RGBA', async () => {
+    const replies: CutReply[] = []
+    const open = vi.fn()
+    const handle = cutoutHandler(open, (reply) => replies.push(reply))
+    const data = new Uint8ClampedArray(4 * 2 * 4).fill(128)
+    const ab = new Float32Array(2 * COLORIZE_SIZE ** 2).fill(30)
+    await handle({ ...request(3), type: 'merge', data, ab, strength: 0.5 })
+    expect(open).not.toHaveBeenCalled()
+    const reply = replies[0]!
+    expect(reply.type).toBe('merged')
+    if (reply.type !== 'merged') return
+    expect(reply.data).toEqual(mergeChroma({ width: 4, height: 2, data }, ab, 0.5))
+    expect(reply.data[0]).toBeGreaterThan(reply.data[2]!)
+  })
+})
+
+const colorizeRequest = (id: number): ColorizeRequest => ({
+  type: 'colorize',
+  id,
+  folder: 'https://example.test/cutout/abc/',
+  ort: 'https://example.test/ort/def/',
+  input: new Float32Array(3 * COLORIZE_SIZE ** 2).fill(0.5),
 })

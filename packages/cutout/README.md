@@ -35,9 +35,11 @@ through its own undoable change; this package changes no document. The image edi
   `openColorize({ pixels, lang, target?, signal? })`, the same dialog for Colorize; resolves
   with `{ strength, ab }` (the model's one run), or `null`.
 - `./colorize`: `colorizeAb(pixels, { onDownload?, signal? })` runs Colorize's model (DDColor
-  tiny) once and resolves with its a*b* at 512 × 512 and `ms`; `mergeChroma(pixels, ab,
-strength)` gives the coloured picture (the picture's own lightness and alpha), so a strength
-  change never reruns the model (docs/spec/image-editor.md, Colorize).
+  tiny) once on the picture's 512 × 512 grey (made on the page) and resolves with its a*b* at
+  512 × 512 and `ms`; `colorizeMerge(pixels, ab, strength, signal?)` gives the coloured picture
+  (the picture's own lightness and alpha) from the models worker, and `mergeChroma` the same on
+  the page for a small preview, so a strength change never reruns the model
+  (docs/spec/image-editor.md, Colorize).
 - The models are served from the build's `cutout/<hash>/` folder and onnxruntime-web from the
   shared `ort/<hash>/` folder, both through `@gladoffice/heavy-files`
   (`apps/web/config/heavy-files.ts` declares them).

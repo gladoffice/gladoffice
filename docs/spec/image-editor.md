@@ -2073,6 +2073,14 @@ colour, black and white to colour, old photo, and the Chinese words for "add col
   detail is never touched and nothing is tiled. A colour outside sRGB is pulled toward grey
   until it fits (never clipped, which would change its lightness), so the luma stays within one
   level. Fully transparent pixels count with the colour they hold.
+- **Where it runs:** the page makes the 512 × 512 input (`colorizeInput`) and sends only that
+  to the models worker, which releases the model's session right after its one run (it runs once
+  a dialog; its weights need not wait for the worker's idle end). The full-resolution merge runs
+  in the same worker (`colorizeMerge`; a 24 MP layer would stall the page for seconds) while the
+  notice says "Colorizing…" and the editor is held; it reads two tables per pixel (L* of linear
+  Y, sRGB of linear light, 4,096 steps, interpolated) instead of a cube root and three powers.
+  The dialog's preview mixes the same merge on the page, on its small copy. A Colorize cancelled
+  while its model downloads does not run once the download ends.
 - **Filter menu:** in the last group, **Smart**, after Smart Denoise…, **Colorize…**
   (`data-pe-command-colorize`). Disabled while the editor is busy; a group or adjustment layer
   as the active layer does nothing, a locked layer refuses with the lock's notice (as Smart
@@ -2089,7 +2097,7 @@ colour, black and white to colour, old photo, and the Chinese words for "add col
   and no estimate line (nothing is left to run after Apply). Unlike the tiled models,
   the preview is the job: the model runs once, on the whole layer, when the dialog opens, and
   the slider only mixes its answer again on the page (`mergeChroma`), so moving it never reruns
-  the model. **Apply** applies at once at full resolution, inside the selection taken when the
+  the model. **Apply** applies at full resolution as soon as the worker's merge is back, inside the selection taken when the
   row was chosen (weighted by its mask, `masked`), alpha kept, in one undo step, "Colorize";
   there is no background job. Help line: "Colours a black and white photo. The colours are a
   guess; a lower strength gives softer colours." First-use note: "Downloads about 130 MB,
@@ -2109,7 +2117,13 @@ and keeps alpha`, `the colour is sampled where the pixel is`
 - (`packages/cutout/tests/colorize-model.test.ts`, with the pack) `colorize gives colour and
 keeps the luma within one level (needs the colorize pack)`
 - (`packages/cutout/tests/protocol.test.ts`) `the worker runs the colorize model by its own file
-and answers its a*b*`
+and answers its a*b*`, `colorize takes only the 512 input and releases its session after the
+run`, `a colorize cancelled while its model loads does not run`, `the worker merges the colour
+at the strength and answers the RGBA`
+- (`packages/cutout/tests/colorize.test.ts`) `colorize keeps the exact luma within one level,
+also far out of gamut`, `colorize reads tables per pixel, not cube roots`
+- (`packages/image-editor/tests/colorize-menu.test.ts`) `Apply merges in the worker with the
+Colorizing notice, the editor held`
 - (`packages/image-editor/tests/colorize.test.ts`) `the colorize op colours the layer inside the
 selection in one undo step`, `the colorize op needs its model`
 - (`packages/cutout/tests/upscale-dialog.test.ts`) `Colorize's dialog runs the model once on the

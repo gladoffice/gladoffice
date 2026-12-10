@@ -11,7 +11,9 @@ const model = vi.hoisted(() => ({ signal: undefined as AbortSignal | undefined }
 vi.mock('@gladoffice/cutout/colorize', async () => {
   const { COLORIZE_SIZE, mergeChroma } = await import('../../cutout/src/colorize')
   return {
-    mergeChroma,
+    // the worker's merge, without the worker
+    colorizeMerge: async (p: never, ab: Float32Array, strength: number) =>
+      mergeChroma(p, ab, strength),
     colorizeAb: async (_p: unknown, opts: { signal?: AbortSignal }) => {
       model.signal = opts.signal
       return { ab: new Float32Array(2 * COLORIZE_SIZE ** 2).fill(30), ms: 1 }

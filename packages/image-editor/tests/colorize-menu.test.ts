@@ -19,7 +19,22 @@ vi.mock('@gladoffice/cutout/upscale-dialog', () => ({
   },
 }))
 
+/** the worker's merge, held until `release()` when `hold` */
+const merge = vi.hoisted(() => ({ hold: false, release: () => {}, runs: 0 }))
+vi.mock('@gladoffice/cutout/colorize', async () => {
+  const { mergeChroma } = await import('../../cutout/src/colorize')
+  return {
+    colorizeMerge: async (p: never, ab: Float32Array, strength: number) => {
+      merge.runs++
+      if (merge.hold) await new Promise<void>((resolve) => (merge.release = resolve))
+      return mergeChroma(p, ab, strength)
+    },
+  }
+})
+
 beforeEach(() => {
+  merge.hold = false
+  merge.runs = 0
   stubBrowser()
   Object.assign(dialog, { strength: 100, opened: 0, answer: true })
 })
@@ -56,6 +71,22 @@ describe('Colorize', () => {
     expect(at(doc.layers[0]!.pixels, 3, 1)).toEqual([128, 128, 128, 255])
     await edit(() => doc.undo())
     expect(at(doc.layers[0]!.pixels, 0, 0)).toEqual([128, 128, 128, 255])
+  })
+
+  it('Apply merges in the worker with the Colorizing notice, the editor held', async () => {
+    merge.hold = true
+    const doc = picture()
+    const { $ } = mountEditor({ doc, packs: [filters] })
+    await clickMenu($, 'filter')
+    await fireEvent.click(await found($, '[data-pe-command-colorize]'))
+    await waitFor(() => expect(merge.runs).toBe(1))
+    expect($('.pe-notice')?.textContent).toContain('Colorizing…')
+    // busy: the editor takes no input but the notice (inertExcept)
+    expect($('[inert]')).not.toBeNull()
+    expect(doc.history.steps).toHaveLength(0)
+    merge.release()
+    await waitFor(() => expect(doc.history.steps).toHaveLength(1))
+    expect($('.pe-notice')?.textContent ?? '').not.toContain('Colorizing…')
   })
 
   it('Cancel changes nothing', async () => {

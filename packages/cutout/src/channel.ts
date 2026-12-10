@@ -11,7 +11,7 @@ import { modelFolder, ortFolder } from './folder'
 import type { CancelRequest, CutReply, WorkerRequest } from './protocol'
 
 /** a reply that ends a request */
-type Final = Extract<CutReply, { type: 'mask' | 'upscaled' | 'colorized' }>
+type Final = Extract<CutReply, { type: 'mask' | 'upscaled' | 'colorized' | 'merged' }>
 /** a reply on the way: download progress or tiles done */
 type Progress = Extract<CutReply, { type: 'progress' | 'tiles' }>
 /** a request as a client writes it; the channel adds the id and the folders */
@@ -95,13 +95,14 @@ export function ask(
       reject: settle(reject),
       ...(progress && { progress }),
     })
-    const message = {
-      ...request,
-      id,
-      folder: modelFolder(),
-      ort: ortFolder(),
-      data: new Uint8ClampedArray(request.data),
-    } as WorkerRequest
-    start().postMessage(message, [message.data.buffer])
+    const message = { ...request, id, folder: modelFolder(), ort: ortFolder() } as WorkerRequest
+    // the pixels are copied (the caller keeps its own) and the copy moves; Colorize's input
+    // was made for this request and moves as it is
+    const transfer: Transferable[] = []
+    if ('data' in message) {
+      message.data = new Uint8ClampedArray(message.data)
+      transfer.push(message.data.buffer)
+    } else transfer.push(message.input.buffer)
+    start().postMessage(message, transfer)
   })
 }

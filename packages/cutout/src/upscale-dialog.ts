@@ -44,7 +44,7 @@ export interface DenoiseResult {
 export interface ColorizeResult {
   /** the colour strength, 0–150 % */
   strength: number
-  /** the model's a*b* for the layer (`mergeChroma` in `./colorize` applies it) */
+  /** the model's a*b* for the layer (`colorizeMerge` in `./colorize-client` applies it) */
   ab: Float32Array
 }
 

@@ -9,7 +9,7 @@
  * request (src/channel.ts). The page cancels an upscale it no longer wants (`cancel`): the
  * tiles stop, and a request queued behind it runs at once.
  */
-import { COLORIZE_SIZE, colorizeInput } from './colorize'
+import { COLORIZE_SIZE, mergeChroma } from './colorize'
 import type { Pixels } from './colour'
 import { COLORIZE_MODEL_FILE, MODEL_FILE } from './folder'
 import { MODEL_SIZE, modelInput, subjectMask } from './mask'
@@ -53,9 +53,20 @@ export interface UpscaleRequest extends Omit<CutRequest, 'type'> {
   scale: Scale
 }
 
-/** Colorize: the same picture fields; one pass of the model answers the picture's a*b* */
-export interface ColorizeRequest extends Omit<CutRequest, 'type'> {
+/**
+ * Colorize: the model's input, made on the page (`colorizeInput`, 3 × 512 × 512), so the layer
+ * is not copied here; one pass answers the picture's a*b*
+ */
+export interface ColorizeRequest extends Pick<CutRequest, 'id' | 'folder' | 'ort'> {
   type: 'colorize'
+  input: Float32Array
+}
+
+/** Colorize's Apply: the picture's fields and the model's a*b* at `strength`; answers the RGBA */
+export interface MergeRequest extends Omit<CutRequest, 'type'> {
+  type: 'merge'
+  ab: Float32Array
+  strength: number
 }
 
 /** the page no longer wants request `id` */
@@ -64,7 +75,7 @@ export interface CancelRequest {
   id: number
 }
 
-export type WorkerRequest = CutRequest | UpscaleRequest | ColorizeRequest
+export type WorkerRequest = CutRequest | UpscaleRequest | ColorizeRequest | MergeRequest
 
 /** every reply of the worker */
 export type CutReply =
@@ -89,6 +100,7 @@ export type CutReply =
       backend: string
       ms: number
     }
+  | { type: 'merged'; id: number; data: Uint8ClampedArray }
   | { type: 'error'; id: number; message: string }
 
 /** an opened model: input tensor (1 × 3 × height × width) in, the first output out */
@@ -177,7 +189,17 @@ export function cutoutHandler(
   }
 
   async function handle(request: WorkerRequest, between: () => Promise<void>) {
-    const { id, width, height, data } = request
+    const { id } = request
+    if (request.type === 'merge') {
+      // no model: the page's main thread would stall seconds on a large layer
+      try {
+        const data = mergeChroma(request, request.ab, request.strength)
+        post({ type: 'merged', id, data }, [data.buffer])
+      } catch (error) {
+        post({ type: 'error', id, message: error instanceof Error ? error.message : String(error) })
+      }
+      return
+    }
     const file =
       request.type === 'upscale'
         ? TILE_MODELS[request.model ?? 'upscale'].file
@@ -196,6 +218,22 @@ export function cutoutHandler(
         models.set(file, runtime)
       }
       const model = await runtime
+      // a long download: the page may have given up meanwhile
+      if (cancelled.has(id)) throw new DOMException('cancelled', 'AbortError')
+      if (request.type === 'colorize') {
+        const start = performance.now()
+        try {
+          const output = await model.run(request.input, COLORIZE_SIZE, COLORIZE_SIZE)
+          const ab = Float32Array.from(output)
+          const ms = performance.now() - start
+          post({ type: 'colorized', id, ab, backend: model.backend, ms }, [ab.buffer])
+        } finally {
+          // it runs once a dialog: its weights (about 220 MB) need not wait for the idle end
+          forget(file)
+        }
+        return
+      }
+      const { width, height, data } = request
       const pixels: Pixels = { width, height, data }
       if (request.type === 'upscale') {
         const result = await upscaleTiles(
@@ -212,15 +250,6 @@ export function cutoutHandler(
         )
         warm.add(model)
         post({ type: 'upscaled', id, ...result, backend: model.backend }, [result.data.buffer])
-        return
-      }
-      if (request.type === 'colorize') {
-        const start = performance.now()
-        const output = await model.run(colorizeInput(pixels), COLORIZE_SIZE, COLORIZE_SIZE)
-        warm.add(model)
-        const ab = Float32Array.from(output)
-        const ms = performance.now() - start
-        post({ type: 'colorized', id, ab, backend: model.backend, ms }, [ab.buffer])
         return
       }
       const output = await model.run(modelInput(pixels), MODEL_SIZE, MODEL_SIZE)
@@ -242,7 +271,8 @@ export function cutoutHandler(
       return Promise.resolve()
     }
     const request = message
-    // a colorize is one pass, which cannot yield anyway, and its dialog waits for it
+    // a colorize is one pass, which cannot yield anyway, and its dialog waits for it; a merge
+    // is Colorize's Apply, which the editor waits for
     const isShort =
       request.type !== 'upscale' || tilePlan(request.width, request.height).length === 1
     return new Promise<void>((resolve) => {

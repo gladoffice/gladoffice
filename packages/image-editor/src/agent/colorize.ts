@@ -12,12 +12,12 @@ export async function agentColorize(
   strength: number,
   signal?: AbortSignal,
 ): Promise<Pixels> {
-  const { colorizeAb, mergeChroma } = await import('@gladoffice/cutout/colorize')
+  const { colorizeAb, colorizeMerge } = await import('@gladoffice/cutout/colorize')
   const { ab } = await colorizeAb(picture, signal ? { signal } : {})
   signal?.throwIfAborted()
   return {
     width: picture.width,
     height: picture.height,
-    data: mergeChroma(picture, ab, strength),
+    data: await colorizeMerge(picture, ab, strength, signal),
   }
 }
