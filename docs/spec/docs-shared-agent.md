@@ -258,10 +258,12 @@ reopen?}` with `reopen: true` its Reopen, through the host's comments store
   `editor/cover-pages.ts`), at the start of the document and replacing an earlier gallery
   cover, as the gallery does (`setCoverPageTr`, shared with it); `title`, `subtitle` and
   `author` replace the preset's placeholder text where it has that line. `preset: null` is
-  Remove Current Cover Page; without a gallery cover it is refused. Acceptance
-  (`packages/docs-core/tests/cover-page-op.test.ts`):
+  Remove Current Cover Page; without a gallery cover it is refused. The ops guide sends a
+  cover request to `setCoverPage`, never to plain paragraphs and a page break, which it
+  could not remove. Acceptance (`packages/docs-core/tests/cover-page-op.test.ts`):
   `setCoverPage inserts a gallery cover with the given texts, replaces it and removes it`,
-  `setCoverPage refuses an unknown preset and a removal without a cover`;
+  `setCoverPage refuses an unknown preset and a removal without a cover`,
+  `the Docs guide's cover advice goes through setCoverPage, never plain paragraphs`;
   (`packages/cli/tests/docx-dialog-ops.test.ts`):
   `docs apply setCoverPage writes a gallery cover and removes it`.
 

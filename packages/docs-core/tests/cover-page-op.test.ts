@@ -6,6 +6,7 @@ import { Editor } from '@tiptap/core'
 import { editorExtensions } from '../src/editor/extensions'
 import { executeOps } from '../src/ai/ops'
 import { loadMoreOps } from '../src/ai/more-op-catalog'
+import { opsGuide } from '../src/ai/protocol'
 import { coverPageRange } from '../src/editor/cover-pages'
 import { setModuleLang } from '../src/i18n/locale'
 
@@ -65,4 +66,13 @@ it('setCoverPage refuses an unknown preset and a removal without a cover', () =>
   expect(executeOps(editor, [{ op: 'setCoverPage', preset: null }]).ok).toBe(false)
   expect(texts(editor)).toEqual(['Body text.'])
   editor.destroy()
+})
+
+it("the Docs guide's cover advice goes through setCoverPage, never plain paragraphs", () => {
+  const cover = opsGuide()
+    .split('\n')
+    .filter((line) => /cover page/i.test(line))
+    .join('\n')
+  expect(cover).toContain('setCoverPage')
+  expect(cover).not.toContain('pageBreakBefore')
 })
