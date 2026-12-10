@@ -210,4 +210,28 @@ Acceptance criteria (Rust, `native::onnx::tests`):
 
 #### Measured
 
-To be filled with the numbers of the run (CPU and CUDA against onnxruntime-web WASM).
+2026-12-10, i7-12700H (20 threads), RTX 3050 Ti Laptop (driver 595.91), Linux. Native:
+`native::onnx::tests::measure` (release build, ONNX Runtime 1.28.3; CUDA 13 build with
+NVIDIA's CUDA 13 runtime and cuDNN 9 from their pip wheels, outside the repository). WASM:
+onnxruntime-web 1.31.1's WebAssembly build in Node 24 with its default threads, the same
+inputs. The model's own run time without IPC; median of three runs after a first
+(warm-up) run, min–max in brackets. **The machine was shared with other agents' builds
+(load average 50–70)**, so the CPU and WASM numbers are noisy and only their order of
+magnitude holds; CUDA, mostly on the GPU, is the least affected.
+
+| Input                                    | CUDA             | Native CPU         | WASM               |
+| ---------------------------------------- | ---------------- | ------------------ | ------------------ |
+| Upscale tile, 324×324 (256 px + margins) | 234 ms (220–291) | 17.2 s (15.5–20.4) | 61.9 s (9.6–106.6) |
+| Upscale, whole 512×512 picture           | 675 ms (514–710) | 28.6 s (28.1–30.2) | 33.3 s (19.6–51.7) |
+| Cut-out (U²-Net small), 320×320          | 35 ms (34–62)    | 3.4 s (2.1–3.8)    | 4.3 s (3.0–6.0)    |
+
+- **CUDA is 40–120× faster than WASM** on these models and is the path worth shipping
+  for NVIDIA users. Its first session pays the provider's start (9.7 s for the first load
+  in the process, 1–3.6 s for a first run while cuDNN picks its kernels); a session is
+  therefore kept open between tiles and jobs.
+- **Native CPU is about as fast as WASM** here (the fp16 models' half-precision kernels
+  are slow on x86 in both); with no GPU provider the page may prefer its WASM path for
+  these models until a quiet-machine measurement shows a clear gain.
+- Not measured yet: DirectML (Windows) and Core ML (macOS), which need those machines, and
+  the IPC cost in the real webview (see IPC throughput): a 324×324 tile is 1.3 MB in and
+  20 MB out.
