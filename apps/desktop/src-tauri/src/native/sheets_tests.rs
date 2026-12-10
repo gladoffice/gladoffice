@@ -321,3 +321,59 @@ fn a_long_text_many_cells_share_crosses_once() {
 fn native_sheets_are_offered_where_a_panic_unwinds() {
     assert_eq!(caps(), Value::Bool(true));
 }
+
+/// Open and first recalculation of a large workbook, the native half of the measurement in
+/// native-compute.md (Sheets); scripts/sheets-native-bench.mjs is the WASM half. Run with
+/// `SHEETS_BENCH=<file.xlsx> cargo test --release --lib native::sheets::tests::bench -- --ignored --nocapture`.
+#[test]
+#[ignore]
+fn bench() {
+    let path = std::env::var("SHEETS_BENCH").expect("SHEETS_BENCH names a workbook");
+    let bytes = std::fs::read(&path).unwrap();
+    let file = json!({ "$bytes": [0, bytes.len()] });
+    for run in 1..=3 {
+        let engine = format!("bench {run}");
+        let start = std::time::Instant::now();
+        let opened = request(
+            &engine,
+            "open",
+            json!([file, "bench.xlsx", "en", null, false]),
+            None,
+            &bytes,
+        );
+        let open = start.elapsed();
+        assert_eq!(opened.meta["ok"], true, "{}", opened.meta);
+        let session = opened.meta["result"]["sessionId"].clone();
+        let sheet = opened.meta["result"]["sheets"][0]["name"].clone();
+        let range = json!({ "startRow": 0, "endRow": 19, "startColumn": 0, "endColumn": 9 });
+        let edits = json!([{ "sheet": sheet, "row": 1, "column": 1, "input": "7" }]);
+        let reads = json!([{ "sheet": sheet, "range": range }]);
+        let start = std::time::Instant::now();
+        let recalc = request(
+            &engine,
+            "recalcCells",
+            json!([session, edits, reads]),
+            None,
+            &[],
+        );
+        let first = start.elapsed();
+        assert_eq!(recalc.meta["ok"], true, "{}", recalc.meta);
+        let edits = json!([{ "sheet": sheet, "row": 1, "column": 1, "input": "8" }]);
+        let start = std::time::Instant::now();
+        request(
+            &engine,
+            "recalcCells",
+            json!([session, edits, reads]),
+            None,
+            &[],
+        );
+        let again = start.elapsed();
+        println!(
+            "native run {run}: open {:.0} ms, first recalc {:.0} ms, next recalc {:.0} ms",
+            open.as_secs_f64() * 1e3,
+            first.as_secs_f64() * 1e3,
+            again.as_secs_f64() * 1e3
+        );
+        request(&engine, "dispose", json!([]), None, &[]);
+    }
+}

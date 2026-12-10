@@ -65,9 +65,7 @@ for (const file of fixtures) {
   const steps = []
   // `$file` stands for the fixture's bytes, `$session` for the session id
   const run = (command, args) => {
-    const real = args.map((arg) =>
-      arg === '$file' ? bytes : arg === '$session' ? session : arg,
-    )
+    const real = args.map((arg) => (arg === '$file' ? bytes : arg === '$session' ? session : arg))
     let result
     try {
       const raw = engine[METHODS[command]](...real)

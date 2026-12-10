@@ -125,3 +125,65 @@ webview's own IPC copy is the number still to measure: in the app's developer co
 
 Each feature appends its section here: what runs natively, its commands, its caps part,
 its fallback and its numbers.
+
+### Sheets
+
+**What runs natively.** The spreadsheet engine: the same Rust source as the WASM build
+(`apps/sheets/native/xlsx-engine`, with IronCalc patched to `packages/xlsx-wasm/vendor` as
+the WASM build does), a path dependency of the desktop crate, so no new third-party crate and
+no engine edit. The mobile app keeps the WASM engine. Native gains: no 4 GB WASM memory
+ceiling, no WASM bounds checks, and the session's archive is shared with the engine instead
+of copied into WASM memory. IronCalc evaluates on one thread, so a recalculation is not
+multithreaded; two workbooks (two clients) do run at once.
+
+**Command.** `native_sheets_call` answers the engine worker's protocol
+(`packages/xlsx-wasm/src/protocol.ts`, `host.ts`) with the same results:
+
+- The request is a frame in the body, not in the metadata header (a recalculation's
+  complete edit set can run to megabytes): `{ engine, command, args, keep? }`, where every
+  byte array in `args` is `{ "$bytes": [offset, length] }` into the frame's payload, and a
+  held archive is `{ held, bytes? }` as the worker gets it.
+- The answer is a frame: `{ ok: true, result, texts?, rich? }` or
+  `{ ok: false, message, fatal }`, byte arrays again as `$bytes`. A range's long texts (256
+  characters or more) and rich runs that many cells share are sent once, as `{ "$text": i }`
+  and `{ "$rich": i }` into `texts` and `rich` (host.ts boxes them for the same reason).
+- `engine` is the page client's random id: each client has its own sessions, recalculation
+  models and held archives, as each worker does; `dispose` (the client's `terminate`) drops
+  them. Every call runs in `spawn_blocking`; each engine has its own lock.
+- An engine error is an ordinary `{ ok: false }`. A panic is caught, the engine is dropped
+  and the answer is `fatal`, as a WASM trap ends the worker: the editor reopens its file.
+
+**Caps part.** `sheets` is true only in a build whose panics unwind
+(`cfg!(panic = "unwind")`). The release profile has `panic = "abort"`, under which an engine
+panic would close the app with every open document, where the WASM path loses only its
+worker; the release build therefore does not offer native sheets until its profile unwinds
+(an owner decision: binary size against safety).
+
+**Page side.** `nativeSheetsWorker(wasm)` (`@gladoffice/platform/native-sheets`) is the
+engine worker for `XlsxWorkerClient`'s `workerFactory` (Sheets' editor, the AI attachment
+reader). Tauri's IPC is not reachable from a worker, so the choice is made on the page, not
+in the worker's loop. It asks `nativeCaps()` on the first request; without `sheets` every
+request goes to `wasm()` unchanged. With it the engine's commands run natively, and the WASM
+worker starts only for a host's own tasks (Sheets' save plan, repair, CSV decode), which run
+there with the archives they name. `open` and the stateless archive commands fall back to
+the worker through `withNativeFallback`; a session opened in the worker (after a fallback, or
+by a task's `openText`) is read there from then on. A failed call on a native session has
+nowhere else to go and is fatal.
+
+**Known differences.**
+
+- Sheets formats TEXT() in recalculation with its own formatter (`set_text_format`, a JS
+  callback its worker installs; spreadsheet.md, TEXT). The native engine has no JS to call
+  and uses IronCalc's formatter, so TEXT results can differ until that formatter runs in
+  Rust. As the release build does not offer native sheets, this shows only in development
+  builds.
+- A sheet's `tables` come in hash-map order: fixed in WASM (no random hash seed there),
+  random natively. The same tables, in another order.
+
+**Tests.** `apps/desktop/scripts/sheets-native-golden.mjs` runs the protocol's requests
+(open; readRange and readFormulaCells per sheet; two recalculations; archiveManifest,
+readEntries, scanEntries, a clean saveArchive; close) on the 31 sheet fixtures through the
+WASM build and writes `src/native/sheets_golden.json`; `cargo test --lib native::sheets`
+replays them natively and compares every answer (byte results by hash). Rerun the script
+after an engine change. Vitest: `packages/platform/tests/native-sheets.test.ts` (the choice,
+the fallback, tasks in the worker, held and kept archives, dispose).
