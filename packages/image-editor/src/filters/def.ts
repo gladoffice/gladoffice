@@ -21,7 +21,15 @@ export type Field =
       unit?: '°' | '%'
     }
   | { key: Key; kind: 'choice'; options: readonly Key[] }
-  | { key: Key; kind: 'check' }
+  /** `preview`: it changes the preview only (Show the mask): OK, Repeat filter and the op run it off */
+  | { key: Key; kind: 'check'; preview?: true }
+
+/** `values` as OK, Repeat filter and the op apply them: every preview-only box off */
+export function applied(def: Pick<FilterDef, 'fields'>, values: FilterValues): FilterValues {
+  const out = { ...values }
+  for (const f of def.fields) if (f.kind === 'check' && f.preview) out[f.key] = false
+  return out
+}
 
 export interface FilterDef {
   /** its name, a dictionary key: the menu row and the undo step */

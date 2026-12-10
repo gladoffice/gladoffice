@@ -55,6 +55,13 @@ const commands: CommandDef[] = [
     dialog: true,
     run: runFilter('reduce-noise'),
   },
+  {
+    id: 'removeScratches',
+    name: 'removeScratches',
+    menu: 'filter',
+    dialog: true,
+    run: runFilter('remove-scratches'),
+  },
   { id: 'pixelate', name: 'pixelate', menu: 'filter', dialog: true, run: runFilter('pixelate') },
   // Further filters (docs/spec/image-editor.md, More adjustments and filters → Further filters)
   {

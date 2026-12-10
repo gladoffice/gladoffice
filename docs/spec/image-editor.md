@@ -1943,13 +1943,18 @@ inside the selection, and `image_apply` ops.
   default), **Sensitivity** 0–100 (50), **Max size** 1–20 px (6: a scratch's width, a speck's
   diameter), **Show the mask** (off). The detector works on luma: the white and black
   top-hats (the luma minus its opening, its closing minus the luma) with a square of side
-  Max size + 2 (separable running minimum and maximum); pixels above a threshold that falls
-  with Sensitivity and rises with the picture's noise (Immerkaer's σ, as Auto Enhance) are
-  the seeds, grown to the connected pixels above half of it. Each 8-connected part is judged
-  by its second moments: a speck is compact (axes ratio below 3) with a long axis of at most
-  1.5 × Max size + 1; a scratch is thin (short axis at most Max size), long (long axis at
-  least max(12, 4 × Max size)) and elongated (ratio at least 4). Anything else is the
-  picture's detail and stays. The kept parts, grown by 1 px, are filled by the Content-aware
+  Max size + 2 (separable running maximum, van Herk–Gil-Werman), each pixel's response also
+  at most its difference from the median of the square of radius Max size round it (a sliver
+  of an object cut off by two scratches is thin but has the object's colour, so it stays).
+  Pixels above a threshold, 6 + (100 − Sensitivity) / 2 + 3σ (σ the picture's noise by
+  Immerkaer, as Auto Enhance), are the seeds, grown to the connected pixels above half of it;
+  light and dark marks are found apart (the strip of background between a dark scratch and a
+  dark edge near it is a light mark and must not widen the scratch). Each 8-connected part is
+  judged by the diagonal of its box: a speck's is at most 1.5 × Max size + 1; a scratch's at
+  least max(12, 4 × Max size) with a mean width (its pixels over that diagonal) of at most
+  Max size, which holds however it curves or crosses another. Anything else is the picture's
+  detail and stays; a speck lying on a scratch goes with the scratch. The kept parts, grown
+  by 1 px, are filled by the Content-aware
   fill (PatchMatch, `inpaint`), each group of parts within its own box (parts closer than the
   fill's margin, 2 × Max size + 16 px, share one), in the same worker. Show the mask changes
   only the preview: the found pixels are drawn red instead of filled; OK, Repeat filter and
@@ -1958,18 +1963,24 @@ inside the selection, and `image_apply` ops.
 - **Ops:** `blurBackground {blur?, feather?, blurSubject?, layer?}` (alias `invert` →
   `blurSubject`), group picture, needs the cut-out model, rejected when the model finds no
   subject; it runs on the command line with the cut-out model as `removeBackground` does.
-  `removeScratches {defects?, sensitivity?, maxSize?, layer?}` is a filter op (from the
-  filter registry; Show the mask is not a field) and runs everywhere, the command line too.
+  `removeScratches {defects?: dust | scratches | dustAndScratches, sensitivity?, maxSize?,
+layer?}` is a filter op (from the filter registry; Show the mask is not a field) and runs
+  everywhere, the command line too.
+- **Cost** (measured 2026-12-10, Node, a loaded machine, 3000 × 2250): the detector about
+  3 s, the fill of a few marks about 1 s; Blur Background's OK about 2 s on the page.
 
-Acceptance (`packages/image-editor/tests/photo-fixes.test.ts`):
+Acceptance (`packages/image-editor/tests/photo-fixes.test.ts`; the fixtures are a scene
+drawn in code with scripted damage, `tests/damaged-photo.ts`):
 
 - `lens blur spreads a bright point into a flat disc of its radius`
 - `blur background blurs the background, keeps the subject and bleeds no subject colour into it`
 - `blur the subject instead blurs the subject and keeps the background`
 - `blur background finds the subject, previews, applies as one undo step and stays inside the selection`
+- `without a subject no dialog opens and nothing changes`
 - `blurBackground is an op of the cut-out model and is rejected without a subject`
 - `the detector finds at least 90 % of scripted scratch and dust pixels with at most 1 % false positives on the clean picture`
 - `remove scratches and dust raises the PSNR of a damaged picture and leaves a clean one nearly as it was`
+  (measured: 23.0 dB damaged, 27.8 dB repaired; the test asks for 4 dB more)
 - `show the mask paints the found pixels red in the preview only`
 - `the new rows follow Gaussian blur and Reduce noise; removeScratches is a filter op without showMask`
 - CLI (`packages/cli/tests/image-photo-fixes.test.ts`): `image apply removes scratches from a file`,

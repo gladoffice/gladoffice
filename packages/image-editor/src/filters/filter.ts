@@ -4,7 +4,7 @@
 // session (on the active layer or its mask, inside the selection, weighted by the mask); OK
 // is one undo step named after the filter and Ctrl/⌘+Alt+F repeats it with the same values.
 // The preview and OK run the pixel map in the filter worker (Off the page, `./run.ts`).
-import type { FilterDef, FilterValues } from './def'
+import { applied, type FilterDef, type FilterValues } from './def'
 import { isPlatformCancellation } from '@gladoffice/platform'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import type { Layer } from '../pixels'
@@ -35,11 +35,12 @@ export function hasPixels(ctx: ToolContext, layer: Layer = ctx.doc.layer): boole
 async function runOnLayer(
   ctx: ToolContext,
   def: FilterDef,
-  values: FilterValues,
+  shown: FilterValues,
   session: Session,
 ): Promise<void> {
   const layer = session.surface.target()
   if (!layer || !hasPixels(ctx, layer)) return
+  const values = applied(def, shown)
   ctx.hold('filter')
   const signal = ctx.cancellable()
   const say = (share: number) =>

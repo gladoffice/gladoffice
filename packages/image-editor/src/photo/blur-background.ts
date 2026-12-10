@@ -9,7 +9,7 @@ import type { Pixels } from '../pixels'
 import { scaleMask } from '../selection'
 
 /** a 0–255 mask a pixel, the subject's (the cut-out model's answer) */
-export interface SubjectMask {
+interface SubjectMask {
   width: number
   height: number
   data: Uint8Array
@@ -128,9 +128,13 @@ export function blurBackgroundFilter(mask: SubjectMask): FilterDef {
       const m = scaleMask(mask.data, mask.width, mask.height, width, height)
       const invert = values.blurSubject === true
       // the side that is blurred counts; the other is kept out of its average (no halo)
-      const weight = Float32Array.from(m, (v) => (invert ? v : 255 - v) / 255)
+      const weight = new Float32Array(n)
+      const soft = new Float32Array(n)
+      for (let q = 0; q < n; q++) {
+        soft[q] = m[q]! / 255
+        weight[q] = invert ? soft[q]! : 1 - soft[q]!
+      }
       const blurred = lensBlur(src, within(values.blur, 0, 100), weight)
-      const soft = Float32Array.from(m, (v) => v / 255)
       const feather = within(values.feather, 0, 20)
       if (feather > 0) blurValues(soft, width, height, feather / 2)
       const s = src.data

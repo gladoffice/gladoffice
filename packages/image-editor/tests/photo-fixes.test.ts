@@ -7,8 +7,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { applyImageOps, imageOpCatalogBody } from '../src/agent'
 import { PictureDoc } from '../src/doc'
 import { filters } from '../src/packs/filters'
+import removeScratches from '../src/filters/remove-scratches'
 import { blurBackgroundFilter, lensBlur } from '../src/photo/blur-background'
+import { findDefects } from '../src/photo/scratches'
 import { blank, type Pixels } from '../src/pixels'
+import { damage, PH, psnr, PW, scene, share } from './damaged-photo'
 import { at, boxMask, clickMenu, mountEditor, press, solid, stubBrowser } from './harness'
 
 const model = {
@@ -187,5 +190,85 @@ describe('Blur Background', () => {
       subject: async (p) => new Uint8Array(p.width * p.height),
     })
     expect(none).toMatchObject({ failure: { error: /found no subject/ } })
+  })
+})
+
+// ── Remove Scratches & Dust ─────────────────────────────────────────
+
+/** a copy a document may change (it edits the pixels it is given) */
+const copy = (p: Pixels): Pixels => ({ ...p, data: p.data.slice() })
+
+const removeWith = (src: Pixels, values: Record<string, unknown> = {}) => {
+  const out = blank(src.width, src.height)
+  removeScratches.render({ ...removeScratches.defaults(), ...values } as never)(src, out)
+  return out
+}
+
+describe('Remove Scratches & Dust', () => {
+  const clean = scene()
+  const { damaged, scratches, dust } = damage(clean)
+  const OPTIONS = { defects: 'dustAndScratches', sensitivity: 50, maxSize: 6 } as const
+
+  it('the detector finds at least 90 % of scripted scratch and dust pixels with at most 1 % false positives on the clean picture', () => {
+    const found = findDefects(damaged, OPTIONS)
+    expect(share(found, scratches)).toBeGreaterThanOrEqual(0.9)
+    expect(share(found, dust)).toBeGreaterThanOrEqual(0.9)
+    const onClean = findDefects(clean, OPTIONS).reduce((s, v) => s + v, 0) / (PW * PH)
+    expect(onClean).toBeLessThanOrEqual(0.01)
+    // each kind alone leaves the other (a speck lying on a scratch goes with the scratch)
+    const dustOnly = findDefects(damaged, { ...OPTIONS, defects: 'dust' })
+    expect(share(dustOnly, dust)).toBeGreaterThanOrEqual(0.7)
+    expect(share(dustOnly, scratches)).toBeLessThan(0.1)
+    const scratchesOnly = findDefects(damaged, { ...OPTIONS, defects: 'scratches' })
+    expect(share(scratchesOnly, scratches)).toBeGreaterThanOrEqual(0.9)
+    expect(share(scratchesOnly, dust)).toBeLessThan(0.3)
+    // a lower sensitivity finds less
+    const strict = findDefects(damaged, { ...OPTIONS, sensitivity: 0 })
+    expect(strict.reduce((s, v) => s + v, 0)).toBeLessThanOrEqual(found.reduce((s, v) => s + v, 0))
+  })
+
+  it('remove scratches and dust raises the PSNR of a damaged picture and leaves a clean one nearly as it was', () => {
+    // measured 2026-12-10: 23.0 dB damaged, 27.8 dB repaired, the clean one unchanged
+    const before = psnr(damaged, clean)
+    expect(psnr(removeWith(damaged), clean)).toBeGreaterThan(before + 4)
+    expect(psnr(removeWith(clean), clean)).toBeGreaterThan(40)
+  })
+
+  it('show the mask paints the found pixels red in the preview only', async () => {
+    const shown = removeWith(damaged, { showMask: true })
+    const found = findDefects(damaged, OPTIONS)
+    const q = found.indexOf(1)
+    expect(at(shown, q % PW, Math.floor(q / PW)).slice(0, 3)).toEqual([255, 0, 0])
+    expect(share(found, scratches)).toBeGreaterThan(0)
+    // OK applies with Show the mask off: the layer is repaired, never red
+    const { $, doc } = mountEditor({ doc: new PictureDoc(PW, PH, copy(damaged)), packs: [filters] })
+    await clickMenu($, 'filter')
+    expect(filterRows($).indexOf('removescratches')).toBe(filterRows($).indexOf('reducenoise') + 1)
+    await fireEvent.click($('[data-pe-command-removeScratches]')!)
+    await waitFor(() =>
+      expect($('[data-pe-dialog] [data-pe-filter-field="showMask"]')).not.toBeNull(),
+    )
+    await fireEvent.click($('[data-pe-dialog] [data-pe-filter-field="showMask"]')!)
+    await fireEvent.click($('[data-pe-dialog] [data-pe-adjust-ok]')!)
+    await waitFor(() => expect(doc.history.steps.map((s) => s.label)).toEqual(['removeScratches']))
+    expect(at(doc.layer.pixels, q % PW, Math.floor(q / PW)).slice(0, 3)).not.toEqual([255, 0, 0])
+    expect(psnr(doc.layer.pixels, clean)).toBeGreaterThan(psnr(damaged, clean) + 4)
+  })
+
+  it('the new rows follow Gaussian blur and Reduce noise; removeScratches is a filter op without showMask', async () => {
+    const entry = imageOpCatalogBody().ops.find((e) => e.op === 'removeScratches')!
+    expect(entry.group).toBe('filter')
+    expect(Object.keys(entry.schema!.properties!)).toEqual(
+      expect.arrayContaining(['defects', 'sensitivity', 'maxSize', 'layer']),
+    )
+    expect(Object.keys(entry.schema!.properties!)).not.toContain('showMask')
+    expect(entry.note).not.toContain('showMask')
+    const doc = new PictureDoc(PW, PH, copy(damaged))
+    const done = await applyImageOps(doc, [{ op: 'removeScratches', maxSize: 6 }])
+    expect(done).toMatchObject({ summary: ['removeScratches on #0'] })
+    expect(psnr(doc.layer.pixels, clean)).toBeGreaterThan(psnr(damaged, clean) + 4)
+    expect(await applyImageOps(doc, [{ op: 'removeScratches', showMask: true }])).toMatchObject({
+      failure: { error: /showMask/ },
+    })
   })
 })

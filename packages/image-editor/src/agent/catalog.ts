@@ -353,18 +353,21 @@ const FILTER_EXAMPLES: Record<string, string[]> = {
 
 function filterOp(def: FilterDef): OpDef {
   const fields: Record<string, Field> = {}
-  for (const f of def.fields)
+  // a preview-only box (Show the mask) is the dialog's, not the op's
+  const own = def.fields.filter((f) => !(f.kind === 'check' && f.preview))
+  for (const f of own)
     fields[f.key] =
       f.kind === 'range'
         ? hinted(num(f.min, f.max, f.px ? 'px' : undefined), `${def.name}.${f.key}`)
         : f.kind === 'choice'
           ? { type: 'enum', values: f.options }
           : { type: 'boolean' }
+  const defaults = Object.fromEntries(own.map((f) => [f.key, def.defaults()[f.key]]))
   return {
     op: def.name,
     group: 'filter',
     name: def.name,
-    note: `defaults ${JSON.stringify(def.defaults())}; on the active layer inside the selection`,
+    note: `defaults ${JSON.stringify(defaults)}; on the active layer inside the selection`,
     fields: { ...fields, layer: LAYER },
     ...(FILTER_EXAMPLES[def.name] ? { examples: FILTER_EXAMPLES[def.name] } : {}),
   }
