@@ -607,6 +607,16 @@ export default {
     'Dipasang daripada pakej .deb: pengemas kini perisian sistem anda memasang versi baharu.',
   appUpdatesDebManual:
     'Dipasang daripada pakej .deb: GladOffice memberitahu anda tentang versi baharu dan memautkan muat turunnya.',
+  updateSettingTitle: 'How should GladOffice update?',
+  updateSettingMode_auto: 'Check and install automatically (recommended)',
+  updateSettingMode_notify: 'Ask me when there is a new version',
+  updateSettingLater: 'You can change this later in Download & storage › Updates.',
+  updateReadyTitle: 'GladOffice {version} is ready to update.',
+  updateReadyWhatsNew: "What's new",
+  updateReadyStopAsking: "Don't ask again",
+  updateReadyNow: 'Update now',
+  updateReadyLater: 'Later',
+  updateReadyOff: 'Updates are off. You can turn them back on in Download & storage › Updates.',
   appUpdatesStore: 'Aplikasi dikemas kini secara automatik melalui Microsoft Store',
   appStorageClearCached: 'Kosongkan templat, fon, imej dan muzik dalam cache',
   appStorageClearCachedWithSize:

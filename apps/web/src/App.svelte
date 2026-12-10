@@ -43,6 +43,7 @@
   import type {} from '@gladoffice/ui/file-menu-host'
   import type { Component } from 'svelte'
   import { lazyOnOpen } from './lib/lazy-on-open.svelte'
+  import { firstRunDue, updatePrompts } from './lib/update-prompts.svelte'
 
   // The dock and the AI client load once a provider is configured or the AI button opens
   // the dock (its AI settings), and stay.
@@ -67,6 +68,18 @@
       installClosed()
       notify(() => t('installLoadFailed', { error: messageForError(error) }), true)
     },
+  )
+
+  // the desktop app's update questions load when first asked (desktop-electron.md, Updates)
+  const updateSettingPrompt = lazyOnOpen(
+    firstRunDue,
+    () => import('./components/UpdateSettingPrompt.svelte'),
+    () => (updatePrompts.firstRun = false),
+  )
+  const updateReadyPrompt = lazyOnOpen(
+    () => !!updatePrompts.ready,
+    () => import('./components/UpdateReadyPrompt.svelte'),
+    () => (updatePrompts.ready = undefined),
   )
 
   // Settings loads the first time it opens (docs/spec/shell.md, Settings)
@@ -268,6 +281,8 @@
 <Dialogs />
 {#if installDialog.component}<installDialog.component />{/if}
 {#if settingsDialog.component}<settingsDialog.component />{/if}
+{#if updateSettingPrompt.component}<updateSettingPrompt.component />{/if}
+{#if updateReadyPrompt.component}<updateReadyPrompt.component />{/if}
 {#if musicLibraryHost.component && musicLibrary.open}<musicLibraryHost.component />{/if}
 {#if libraryDialog.component && libraries.view}<libraryDialog.component />{/if}
 {#if versionHistory.component}<versionHistory.component />{/if}
