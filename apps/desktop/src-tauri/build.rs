@@ -74,6 +74,8 @@ pub const COMMANDS: &[&str] = &[
     "native_pdf_open",
     "native_pdf_render",
     "native_pdf_close",
+    "native_trace_run",
+    "native_mp3_encode",
 ];
 
 /// The content origin's pages (docs/spec/architecture.md, Outside content), built by the web

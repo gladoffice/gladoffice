@@ -5,9 +5,9 @@
 The desktop app (`apps/desktop`, Tauri 2; [desktop.md](desktop.md)) runs heavy work in
 native code where native is measurably faster: AI inference (ONNX Runtime), the sheets
 engine, the office conversions through an installed LibreOffice, text recognition
-(Tesseract), AVIF encoding (rav1e through ravif) and PDF page drawing (PDFium). The web
-build and the
-mobile app keep their WASM paths unchanged (owner decision, 2026-12-10, pulling forward the
+(Tesseract), AVIF encoding (rav1e through ravif), drawing OCR's PDF pages (PDFium), Trace
+image's curve tracer and MP3 encoding (the web build's own Rust crates). The web build and
+the mobile app keep their WASM paths unchanged (owner decision, 2026-12-10, pulling forward the
 Beta item "Native compute in the desktop app", TODO.md). This page is the shared frame;
 each feature adds its own section below, appending only. The multi-core sections (OCR,
 batch) need no native code and run in every build.
@@ -43,7 +43,9 @@ batch) need no native code and run in every build.
   "libreoffice": { "path": "/usr/bin/soffice", "version": "25.8.2" } | null,
   "ocr": { "version": "5.5.1", "library": "bundled" | "system", "langs": ["eng"] } | null,
   "imageEncode": ["avif"],
-  "pdfRender": { "pdfium": "chromium/8179" } | null
+  "pdfRender": { "pdfium": "chromium/8179" } | null,
+  "trace": true,
+  "mp3": true
 }
 ```
 
@@ -1225,3 +1227,133 @@ Reading:
 - Decided (coordinator, 2026-12-10): the editor's page route is off; OCR keeps the native
   path. The page route comes back only if a heavier input or per-process parallel PDFium
   measures a gain, including the webview's IPC copy.
+
+### Trace image
+
+The SVG editor's Trace image ([svg-editor.md](svg-editor.md), Trace image) runs its whole
+pipeline in a worker; only its last step, the curve tracer (corner detection, cubic fit,
+simplification of each region of the label map), is Rust. The desktop app runs that step
+natively, from the same crate: `packages/trace-wasm/rust` is both the WebAssembly module and
+a Rust library (`trace`, `trace_parallel`), with the vendored vtracer and its locked crates;
+no new third-party code.
+
+- **Command:** `native_trace_run`. Raw body: the label map, `u32` little-endian a pixel
+  (`u32::MAX` = no region). `x-native-meta`: `{ "width", "height", "layers", "params" }`,
+  `params` the WebAssembly's seven numbers (cut-out 0/1, corner threshold °, length
+  threshold px, splice threshold °, simplify tolerance px, max iterations, decimals).
+  Answer: the tracer's text, UTF-8, exactly as the WebAssembly writes it.
+- **Caps:** `"trace": true`.
+- **Several cores:** a stacked trace fits each layer alone, so `trace_parallel` makes each
+  layer's mask and fits it on up to 8 threads (a shared counter hands out layers one at a
+  time: a background costs as much as hundreds of small regions) and puts the shapes back in
+  paint order; the text is the one-thread text (`several_threads_trace_what_one_thread_traces`).
+  Each mask is its own visited set, so no map-sized buffer is shared (the WebAssembly uses
+  the same code on one thread, with the same output as before). A cut-out trace shares every
+  edge between layers in one graph and stays on one thread.
+- **Checked input** (the release build aborts on a panic): sides 1–16,384 and at most
+  64 Mpx, the body exactly `width × height × 4` bytes, at most 2²⁴ layers and every label
+  below `layers` or the no-region mark, each parameter finite and in range (cut-out 0 or 1,
+  angles 0–180, lengths 0–1,000, iterations 0–100, decimals 0–8). Anything else is an
+  error, so the WebAssembly runs (`a_bad_request_is_refused_before_the_tracer`).
+- **The page's side:** a worker cannot reach the app, so `TraceClient` (the page) asks
+  `nativeCaps()` before its first request and, when `trace` is there, tells the worker; the
+  worker then sends each stacked trace's map to the page (`native-trace`), the page runs the
+  command and answers with the text or the error (`native-reply`), and `nativeFirst` runs
+  the WebAssembly on any failure (`withNativeFallback`, label `trace`). Cut-out traces and
+  the browser keep the WebAssembly. `tracePicture` and `Core.trace` are asynchronous for it.
+- **Same result:** the native and the WebAssembly tracer are the same code, but their f64
+  maths functions (`atan2`, `sin`, `powi`) come from the system's library natively and from
+  Rust's own in WebAssembly, so a corner can fall on the other side of a threshold. The
+  shapes, their order and labels are always the same; on the reference pictures below
+  95–100% of the outlines are byte-identical and the rest differ in a few nodes. The test
+  scene `packages/trace-wasm/tests/fixtures/scene-*.txt` is the WebAssembly's text
+  (`native-fixture.test.ts` checks it stays so); `the_native_trace_matches_the_web_builds`
+  holds the native text to it: the same shapes and labels, 90% of the outlines identical,
+  the rest's on-curve points within 2 px of the same box.
+- **Release profile:** the tracer's crates (`gladoffice-trace-wasm`, `vtracer`,
+  `visioncortex`, `flo_curves`) build at `opt-level = 3`, the rest of the app at `"s"`;
+  at `"s"` the tracer was up to 1.7 times slower.
+
+#### Measured (Trace image, 2026-12-10)
+
+The core step alone, on label maps the page's own pipeline made (Automatic settings, High
+quality) from a 4000 × 3000 photo (a photo: 2048 × 1536 map), a cartoon at 4000 × 2665
+(an illustration: the sub-pixel map 4096 × 2728) and a logo at 3000 × 3000 (flat:
+4096 × 4096); these are project pictures enlarged to 12 and 9 Mpx, and the dialog caps every
+picture at a 2,048 px long edge (High), so a camera's 12 Mpx photo gives maps of the same
+size. WebAssembly in Node 24 (V8, as Chromium and WebView2) and Bun 1.4 (JSC, as
+WebKitGTK and WKWebView), native in the release profile above; median of 3 runs, load
+average 11–13 on 20 cores, which other jobs shared (spread up to ±20%):
+
+| map (stacked)       | WASM V8 | WASM JSC | native 1 thread | native 8 threads |
+| ------------------- | ------- | -------- | --------------- | ---------------- |
+| photo 2048 × 1536   | 993 ms  | 766 ms   | 803 ms          | 239 ms           |
+| cartoon 4096 × 2728 | 4223 ms | 3465 ms  | 3395 ms         | 865 ms           |
+| logo 4096 × 4096    | 4604 ms | 4860 ms  | 2926 ms         | 1122 ms          |
+
+| map (cut-out)       | WASM V8 | WASM JSC | native  |
+| ------------------- | ------- | -------- | ------- |
+| photo 2048 × 1536   | 384 ms  | 372 ms   | 356 ms  |
+| cartoon 4096 × 2728 | 1799 ms | 2022 ms  | 2298 ms |
+| logo 4096 × 4096    | 2709 ms | 3146 ms  | 1564 ms |
+
+One thread natively is at most 1.6 times the WebAssembly's speed; the gain is the cores.
+Stacked (the default) is 3–5 times faster than the WebAssembly in either engine, so it runs
+natively; cut-out is as fast on a photo, slower on the cartoon and faster only on the logo,
+so it keeps the WebAssembly. 16 threads were no faster than 8. Small maps gain too: Find the
+best settings traces at a 400 px long edge, whose stacked maps (800 × 600 and 800 × 534 after
+the sub-pixel pass) took 294 and 441 ms in V8, 344 and 325 ms in JSC, and 53 and 78 ms
+natively (load 24), so there is no size threshold. The core is only the last
+step: the whole trace in the worker (pre-pass, palette, regions, then the core) took about
+9 s for the photo and 21 s for the cartoon, of which the core about 2 s and 7 s (measured
+earlier the same day at load 25–45), so native saves the core's share and the JavaScript
+steps are unchanged. The map costs two copies on its way (worker → page, page → app):
+about 12 MB for the photo, 45 MB for the cartoon (IPC throughput, above).
+
+### MP3 encoding
+
+Audio's Save As MP3 and Music's MP3 export (with the videos' background music, which uses
+Music's export) encode with the rusty_mp3 wrapper of `tools/mp3-wasm` as WebAssembly in a
+Worker ([audio.md](audio.md), Formats). The desktop app compiles the same wrapper natively
+(`gladoffice-mp3-wasm`'s `encode`, rusty_mp3 =1.0.5 pinned; no new third-party code).
+
+- **Command:** `native_mp3_encode`. Raw body: the stereo samples interleaved, `f32`
+  little-endian. `x-native-meta`: `{ "rate", "kbps" }` (`kbps` 0 = 192). Answer: the MP3
+  file.
+- **Caps:** `"mp3": true`.
+- **Same result, byte for byte:** the encoder calls maths functions (`sin`, `cos`, `powf`,
+  `log10`), whose last bit can differ natively, yet every file tested came out the
+  WebAssembly's, so the test holds it there
+  (`the_native_file_is_the_web_builds_byte_for_byte` against
+  `packages/audio-core/tests/fixtures/tone-1s-128.mp3`, which `mp3-native.test.ts` keeps the
+  WebAssembly's file; the 5-minute track below was identical too).
+- **One core:** MP3 frames share the bit reservoir, so a file is one serial encode; a split
+  into parts would change the bytes. One call is one thread.
+- **Checked input** (the release build aborts on a panic): a rate of 32, 44.1 or 48 kHz
+  (the page resamples others first), a bitrate of 0 or 32–320 kbit/s, a body of whole
+  stereo samples (a multiple of 8 bytes), not empty and at most 4 GiB. Anything else is an
+  error, so the Worker encodes (`a_bad_request_is_refused_before_the_encoder`).
+- **The page's side:** audio-core's `nativeMp3(channels, rate, kbps)` (no app reached: it
+  only builds the call, with `encodeAudio`'s stereo, rate and bitrate) answers the command,
+  the samples and the metadata, or null at a rate MP3 has not, whose resampling stays in the
+  Worker, off the page. The editors run it on the page when `nativeCaps()` has `mp3`
+  (`apps/audio/src/encode/save.ts`, `apps/music/src/audio-encode.ts`) through
+  `withNativeFallback` (label `mp3`); their Worker is the fallback. The native call cannot be
+  stopped: a Cancel meanwhile is honoured when it returns.
+- **Release profile:** `rusty_mp3` builds at `opt-level = 3`; at `"s"` the 5-minute track
+  took 13.1 s against 7.7 s (median of 3 at load 33).
+
+#### Measured (MP3 encoding, 2026-12-10)
+
+A 5-minute stereo track at 44.1 kHz (two tones and noise, 106 MB of samples), 192 kbit/s,
+7,190,862 bytes from every encoder; the encode alone, median of 3 runs:
+
+| encoder                    | median    | runs             | load  |
+| -------------------------- | --------- | ---------------- | ----- |
+| WebAssembly, Node 24 (V8)  | 20,757 ms | 17,811–33,008 ms | 21–36 |
+| WebAssembly, Bun 1.4 (JSC) | 16,776 ms | 16,452–17,312 ms | 25–36 |
+| native, release profile    | 6,288 ms  | 5,490–6,582 ms   | 21–24 |
+
+Native is 2.7 times faster than JSC and 3.3 times faster than V8 (earlier the same day, at
+load 33: 7.7 s native against 20.4 s in V8), so MP3 runs natively. The samples' trip to the app costs
+one copy of 106 MB (about 70 ms, IPC throughput above), small beside the encode.

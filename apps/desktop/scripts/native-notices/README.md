@@ -31,6 +31,11 @@ received; do not insert a GladOffice Apache-2.0 header into third-party license 
 - tauri-plugin 2.7.1: MIT and Apache texts copied from the cached tauri 2.12.1
   archive, which shares the exact upstream revision and declared dual-license
   expression. Repository-root source URLs are included in the manifest.
+- flo_curves 0.3.1 (through visioncortex, Trace image's tracer, native-compute.md): its
+  archive predates the repository's LICENSE; the Apache-2.0 text is the one the same
+  repository's 0.8.1 archive carries (also in the graph, through vtracer), copied from the
+  cached 0.8.1 archive, with its repository-root URL at 0.8.1's revision. Both declare
+  Apache-2.0; 0.8.1 is listed too, since every version of a supplemented name needs one.
 - selectors 0.38.0: its published `lib.rs` explicitly applies MPL 2.0 and names
   Mozilla's license URL. The full unchanged text comes from Mozilla's official
   plaintext license. The crate's exact published revision is still required.

@@ -87,12 +87,12 @@ const RAMP_SHARE = 0.3
 /** a fitted corner radius (px) from which a rounded rectangle is round on purpose */
 const ROUNDED = 3.5
 
-export function tracePicture(
+export async function tracePicture(
   core: Core,
   picture: Rgba,
   settings: TraceSettings,
   extras: TraceExtras = {},
-): TraceResult {
+): Promise<TraceResult> {
   const kind = settings.preset
   const rgba = withoutSubject(picture, settings, extras)
   const clean = prepass(rgba, kind)
@@ -133,7 +133,7 @@ export function tracePicture(
   if (settings.ignoreBackground === 'color') fine = withoutColour(fine, cornerColor(rgba))
   const background = backgroundOf(fine)
   const regions = regionsOf(fine, kind === 'flat')
-  let shapes = core.trace(regions, coreOptions(settings, fine.scale))
+  let shapes = await core.trace(regions, coreOptions(settings, fine.scale))
   // a stacked flat picture's counters (background-coloured regions inside one other region)
   // are holes in that region's shape, not shapes of the background's colour on top of it
   const boxes = regionBoxes(regions)

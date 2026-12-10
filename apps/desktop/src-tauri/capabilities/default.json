@@ -82,6 +82,8 @@
     "allow-native-image-encode",
     "allow-native-pdf-open",
     "allow-native-pdf-render",
-    "allow-native-pdf-close"
+    "allow-native-pdf-close",
+    "allow-native-trace-run",
+    "allow-native-mp3-encode"
   ]
 }

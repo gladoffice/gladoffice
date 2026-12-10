@@ -5,7 +5,10 @@
 The desktop has its own native notice payload, separate from the unchanged web
 notice inventory. Generate it offline from locked Cargo metadata filtered to the
 actual Linux target and traversed from gladoffice-desktop through normal and build
-edges. Dev-only and unrelated nodes are excluded. Build/code-generation dependencies
+edges. Dev-only and unrelated nodes are excluded, and so are GladOffice's own crates in
+the repository (path crates named `gladoffice-…`: the tracer and MP3 wrapper the web build
+also uses, native-compute.md); a vendored third-party path crate (vtracer) keeps its
+notice. Build/code-generation dependencies
 are included conservatively; graph membership does not prove static linkage.
 
 Every third-party crate retains its exact version, declared license expression,
@@ -35,6 +38,7 @@ Acceptance criteria:
 - `native notices reject symlinked legal text inputs`
 - `native notices identify MPL source availability separately from compliance approval`
 - `native generation leaves the web notice inventory unchanged`
+- `native notices leave out the app’s own crates but keep a vendored one`
 
 Run from the repository root with the same cached Cargo/Rust environment as the
 native build:

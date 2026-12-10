@@ -689,7 +689,9 @@ pub fn run() {
             native::image_encode::native_image_encode,
             native::pdf_render::native_pdf_open,
             native::pdf_render::native_pdf_render,
-            native::pdf_render::native_pdf_close
+            native::pdf_render::native_pdf_close,
+            native::trace::native_trace_run,
+            native::mp3::native_mp3_encode
         ])
         .setup(|app| {
             native::ocr::init(app.handle());

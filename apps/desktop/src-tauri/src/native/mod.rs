@@ -7,6 +7,7 @@ use tauri::ipc::{Request, Response};
 #[cfg(desktop)]
 pub mod image_encode;
 pub mod libreoffice;
+pub mod mp3;
 pub mod ocr;
 #[cfg(desktop)]
 pub mod onnx;
@@ -18,6 +19,7 @@ pub mod sheets;
 pub mod sheets_process;
 #[cfg(desktop)]
 pub mod sheets_text;
+pub mod trace;
 /// The mobile app keeps the WASM engine (native-compute.md, Sheets).
 #[cfg(mobile)]
 pub mod sheets {
@@ -101,6 +103,8 @@ fn caps() -> Value {
         "ocr": ocr::caps(),
         "imageEncode": image_encode::caps(),
         "pdfRender": pdf_render::caps(),
+        "trace": trace::caps(),
+        "mp3": mp3::caps(),
     })
 }
 
@@ -183,6 +187,8 @@ mod tests {
         assert_eq!(caps["ocr"], ocr::caps());
         assert_eq!(caps["imageEncode"], json!(["avif"]));
         assert_eq!(caps["pdfRender"], pdf_render::caps());
+        assert_eq!(caps["trace"], trace::caps());
+        assert_eq!(caps["mp3"], mp3::caps());
     }
 
     #[test]

@@ -1347,7 +1347,8 @@ never name the tracing library or any other tracer.
   first, then from the largest (stacked: a region also covers, inside its bounds, or
   anywhere when it is large, the regions above it that it reaches, so it has no holes and
   no gap shows; cut out: the shapes share their edges); the
-  WebAssembly curve tracer (corner detection, cubic fit, simplification); in a flat picture
+  WebAssembly curve tracer (corner detection, cubic fit, simplification; in the desktop app
+  its native copy on several cores, native-compute.md, Trace image); in a flat picture
   with Corners other than Smooth, sharp corners: the tracer's fit folds a right-angle corner
   of a glyph into the curves beside it, so where two straight sides meet at 75–105° and the
   outline passes within 1.5 px (and a third of either side) of their crossing, the corner

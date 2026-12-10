@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-//! One-shot stereo CBR encoder. The host owns PCM and the returned MP3 handle.
+//! One-shot stereo CBR encoder. The host owns PCM and the returned MP3 handle. The desktop app
+//! calls `encode` natively (docs/spec/native-compute.md, MP3 encoding).
 use rusty_mp3::{Error, Mp3Encoder, Mp3EncoderConfig};
 
 fn prepare_pcm(pcm: &[f32]) -> Vec<f32> {
@@ -18,7 +19,8 @@ fn prepare_pcm(pcm: &[f32]) -> Vec<f32> {
 /// The bitrate when the host names none (0): the one every caller had before the choice.
 const DEFAULT_KBPS: u32 = 192;
 
-fn encode(pcm: &[f32], rate: u32, kbps: u32) -> Result<Vec<u8>, Error> {
+/// The MP3 file of interleaved stereo `pcm` at `rate`, constant `kbps` (0 = 192).
+pub fn encode(pcm: &[f32], rate: u32, kbps: u32) -> Result<Vec<u8>, Error> {
     let mut encoder = Mp3Encoder::new(Mp3EncoderConfig {
         bitrate_kbps: if kbps == 0 { DEFAULT_KBPS } else { kbps },
         vbr_quality: None,
@@ -39,6 +41,7 @@ fn encode(pcm: &[f32], rate: u32, kbps: u32) -> Result<Vec<u8>, Error> {
     Ok(bytes)
 }
 
+#[cfg(target_arch = "wasm32")]
 #[no_mangle]
 pub extern "C" fn alloc_pcm(samples: usize) -> *mut f32 {
     Box::into_raw(vec![0.0f32; samples].into_boxed_slice()) as *mut f32
@@ -46,6 +49,7 @@ pub extern "C" fn alloc_pcm(samples: usize) -> *mut f32 {
 
 /// # Safety
 /// `ptr` and `samples` must describe a live allocation returned by alloc_pcm.
+#[cfg(target_arch = "wasm32")]
 #[no_mangle]
 pub unsafe extern "C" fn free_pcm(ptr: *mut f32, samples: usize) {
     drop(Box::from_raw(std::ptr::slice_from_raw_parts_mut(
@@ -57,6 +61,7 @@ pub unsafe extern "C" fn free_pcm(ptr: *mut f32, samples: usize) {
 /// `ptr` must reference `samples` initialized, interleaved stereo f32 values. `kbps` is the
 /// constant bitrate (snapped to the nearest MPEG rate); 0, as a host that passes only three
 /// arguments gives, is 192.
+#[cfg(target_arch = "wasm32")]
 #[no_mangle]
 pub unsafe extern "C" fn encode_mp3(
     ptr: *const f32,
@@ -72,6 +77,7 @@ pub unsafe extern "C" fn encode_mp3(
 
 /// # Safety
 /// `handle` must be a live handle returned by encode_mp3.
+#[cfg(target_arch = "wasm32")]
 #[no_mangle]
 pub unsafe extern "C" fn mp3_ptr(handle: *const Vec<u8>) -> *const u8 {
     (*handle).as_ptr()
@@ -79,6 +85,7 @@ pub unsafe extern "C" fn mp3_ptr(handle: *const Vec<u8>) -> *const u8 {
 
 /// # Safety
 /// `handle` must be a live handle returned by encode_mp3.
+#[cfg(target_arch = "wasm32")]
 #[no_mangle]
 pub unsafe extern "C" fn mp3_len(handle: *const Vec<u8>) -> usize {
     (*handle).len()
@@ -86,6 +93,7 @@ pub unsafe extern "C" fn mp3_len(handle: *const Vec<u8>) -> usize {
 
 /// # Safety
 /// `handle` must be returned by encode_mp3 and freed exactly once.
+#[cfg(target_arch = "wasm32")]
 #[no_mangle]
 pub unsafe extern "C" fn free_mp3(handle: *mut Vec<u8>) {
     drop(Box::from_raw(handle));
@@ -201,7 +209,10 @@ mod tests {
     fn encodes_deterministically() {
         let pcm: Vec<f32> = (0..4410).map(|i| (i as f32 * 0.04).sin() * 0.5).collect();
         for rate in [44100, 48000] {
-            assert_eq!(encode(&pcm, rate, 0).unwrap(), encode(&pcm, rate, 0).unwrap());
+            assert_eq!(
+                encode(&pcm, rate, 0).unwrap(),
+                encode(&pcm, rate, 0).unwrap()
+            );
         }
     }
 }

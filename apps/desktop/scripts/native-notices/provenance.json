@@ -93,6 +93,28 @@
         }
       ]
     },
+    "flo_curves@0.3.1": {
+      "revision": "fccd933942532562557be2a61a706ebc0a1f1888",
+      "license": "Apache-2.0",
+      "texts": [
+        {
+          "file": "licenses/flo_curves-0.8.1-LICENSE",
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "source": "https://raw.githubusercontent.com/Logicalshift/flo_curves/1f21e6b525269d2538cea351003df8adca6caf3f/LICENSE"
+        }
+      ]
+    },
+    "flo_curves@0.8.1": {
+      "revision": "1f21e6b525269d2538cea351003df8adca6caf3f",
+      "license": "Apache-2.0",
+      "texts": [
+        {
+          "file": "licenses/flo_curves-0.8.1-LICENSE",
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "source": "https://raw.githubusercontent.com/Logicalshift/flo_curves/1f21e6b525269d2538cea351003df8adca6caf3f/LICENSE"
+        }
+      ]
+    },
     "libappindicator-sys@0.9.0": {
       "revision": "eafd1e3682a1247f595410266091e9684021cb6f",
       "license": "Apache-2.0 OR MIT",
