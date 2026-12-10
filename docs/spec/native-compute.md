@@ -112,3 +112,92 @@ To be filled by the bridge with the numbers of its run.
 
 Each feature appends its section here: what runs natively, its commands, its caps part,
 its fallback and its numbers.
+
+### ONNX Runtime (AI inference)
+
+The models the page already runs in onnxruntime-web (Remove Background's U²-Net, Smart
+Upscale & Enhance's Real-ESRGAN, the image editor's AI fill, speech) run in the native ONNX
+Runtime in the desktop app: on the GPU through CUDA when the user has NVIDIA's runtime
+installed, DirectML on Windows, Core ML on macOS, else on the CPU with all cores. WebKitGTK
+has no WebGPU, so on Linux the page's only other path is WebAssembly.
+
+- **Library.** `ort` (Rust binding, MIT OR Apache-2.0) with its `load-dynamic` feature opens
+  Microsoft's ONNX Runtime shared library (MIT), pinned to **1.28.3** and shipped beside the
+  app; it is never downloaded at runtime. `apps/desktop/scripts/onnxruntime.mjs` fetches
+  Microsoft's GitHub release for the build's target at build time and checks its SHA-256
+  (pins in the script). The app looks for it, in order: `ORT_DYLIB_PATH` (development and
+  tests), then the app's `onnxruntime/` folder (beside the executable on Windows,
+  `../lib/gladoffice/onnxruntime/` on Linux, `../Resources/onnxruntime/` on macOS). No
+  library, or one that fails to open: `onnx` is `null` in the probe and the page stays on
+  WASM.
+- **Providers.** CUDA's own libraries (cudart, cuBLAS, cuDNN) are never bundled. The caps
+  part lists the providers that may work, in the order a load tries them:
+  `{ "providers": ["cuda"?, "directml"?, "coreml"?, "cpu"] }`, `cpu` always last. `cuda`
+  is listed when the loaded ONNX Runtime has the CUDA provider and (on Linux) the system
+  opens NVIDIA's `libcudart.so.13` and `libcublas.so.13`; DirectML and Core ML when the
+  runtime has them.
+- **Sessions.** At most **4** open sessions; opening a fifth closes the least recently used.
+  A run on a closed session is an error (`The session is not open.`), on which the page
+  loads the model again or falls back.
+
+#### Commands
+
+`native_onnx_load` opens a session.
+
+- Body: the model's bytes (raw). Or an empty body and `path` in the metadata: a file inside
+  the app's cache folder, relative to it; a path that leaves it is refused.
+- `x-native-meta`: `{ "path"?: string, "threads"?: number, "providers"?: string[] }`.
+  `threads` is the intra-op thread count (default: ONNX Runtime's, the physical cores);
+  `providers` is the order to try, from the caps list (default: the caps list's order). The
+  first provider that opens the model wins; one that fails to register or to open the model
+  is skipped, so the answer names the one that runs.
+- Answer (JSON): `{ "session": number, "provider": "cuda" | "directml" | "coreml" | "cpu",
+  "inputs": [{ "name", "dtype", "dims" }], "outputs": [{ "name", "dtype", "dims" }] }`;
+  a dynamic dimension is `-1`.
+
+`native_onnx_run` runs a session once.
+
+- Body: the input tensors' bytes, each little-endian and row-major, one after another.
+- `x-native-meta`: `{ "session": number, "inputs": [{ "name", "dtype", "dims", "offset",
+  "length" }], "outputs"?: string[] }`: `offset` and `length` in bytes within the body;
+  `outputs` defaults to every output of the model, in the model's order.
+- Answer: a frame. Metadata `{ "outputs": [{ "name", "dtype", "dims", "offset", "length" }],
+  "ms": number }` (`ms`: the run's own time, without IPC); the payload is the output
+  tensors' bytes in the same form as the input.
+- `dtype` is onnxruntime-web's name: `float32`, `int64`, `int32`, `uint8`, `int8`, `bool`.
+  Any other type is an error and the page falls back (the shipped fp16 models take and
+  give float32). A tensor whose `length` is not its dims' product times the type's size,
+  or that runs past the body, is refused.
+- The run is `spawn_blocking`; two runs of one session wait for each other.
+
+`native_onnx_release` takes `{ "session": number }` (JSON arguments) and closes it.
+Closing a session that is not open is not an error.
+
+#### Packaging
+
+`node apps/desktop/scripts/onnxruntime.mjs stage <target triple> <folder> [--cuda]`
+downloads Microsoft's release for the target (pinned version and SHA-256), checks it, and
+copies only the runtime's shared libraries, its `LICENSE` and its `ThirdPartyNotices.txt`
+into `<folder>` (`apps/desktop/src-tauri/target/onnxruntime/`). Linux ships them at
+`/usr/lib/gladoffice/onnxruntime/` in the deb and the AppImage (`tauri.linux.conf.json`,
+`files`), macOS in `Contents/Resources/onnxruntime/` (`tauri.macos.conf.json`), Windows
+beside the executable (`tauri.windows.conf.json`). `--cuda` (Linux x64 and Windows x64)
+takes the CUDA 13 build instead, whose CUDA provider library adds about 280 MB; the
+default ships the CPU build (owner decision pending). Windows DirectML needs Microsoft's
+DirectML build of ONNX Runtime, published on NuGet, not on GitHub; until that is decided,
+Windows ships the CPU build and its caps list no `directml`.
+
+Acceptance criteria (Rust, `native::onnx::tests`):
+
+- `an identity model returns its input`
+- `a model with two named inputs adds them`
+- `a session over the cap closes the least recently used`
+- `a run on a released session is an error`
+- `a tensor whose length does not match its dims is refused`
+- `a cache path outside the cache folder is refused`
+- `the upscale model matches the WASM reference` (the real Real-ESRGAN model on a small
+  picture, against values recorded from onnxruntime-web)
+
+#### Measured
+
+To be filled with the numbers of the run (CPU and CUDA against onnxruntime-web WASM).
