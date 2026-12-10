@@ -156,6 +156,42 @@ webview's own IPC copy is the number still to measure: in the app's developer co
 `@gladoffice/platform/native-compute`) timed three times per size, or the same through
 `__TAURI_INTERNALS__.invoke('native_echo', bytes)`.
 
+#### On Electron (the compute process's port)
+
+The Electron app's page reaches native code over a `MessagePort` to the compute process
+([desktop-electron.md](desktop-electron.md), The compute process), so the whole round trip
+can be measured headless: `e2e/desktop/compute.spec.ts` with `GLADOFFICE_COMPUTE_OUT` set
+(the release addon through `GLADOFFICE_ADDON`, the CUDA 13 ONNX Runtime through
+`GLADOFFICE_NATIVE_RESOURCES`, NVIDIA's libraries on `LD_LIBRARY_PATH`). 2026-12-10, Electron
+45.7, i7-12700H, RTX 3050 Ti; **beside a full Chromium E2E suite and other agents' builds,
+load average 25–30 at each start**. Three runs of the spec; in each, a size is posted four
+times and the first is dropped. A round trip moves the payload both ways (page → compute
+process → page), each crossing one structured-clone copy (no transfer: desktop-electron.md,
+Calls), plus the addon's own copy in `native_echo`.
+
+| payload | round trip, median of each run | throughput (payload / round trip) |
+| ------- | ------------------------------ | --------------------------------- |
+| 1 MB    | 7, 10, 16 ms                   | 63–140 MB/s                       |
+| 20 MB   | 162, 210, 167 ms               | 95–123 MB/s                       |
+| 100 MB  | 855, 1,145, 877 ms             | 87–117 MB/s                       |
+
+About 8–10 ms per MB there and back on this loaded machine, ten times the Rust frame's own
+cost above: the port, not the frame, is the bridge's cost. Upscale tile (324×324, 1.3 MB in,
+20 MB out) on CUDA through the port, three spec runs, three runs each after a first:
+
+| run | model (`ms` in the answer) | round trip on the page | port's share |
+| --- | -------------------------- | ---------------------- | ------------ |
+| 1   | 584–590 ms                 | 772–942 ms             | 190–350 ms   |
+| 2   | 593–596 ms                 | 850–1,032 ms           | 260–440 ms   |
+| 3   | 589–597 ms                 | 767–788 ms             | 180–190 ms   |
+
+First run in each process 1.0–1.2 s (cuDNN picks its kernels), session load 0.8–2.5 s. The
+port adds about 0.2–0.4 s per tile, matching the 20 MB echo; the tile is still 15–80× faster
+than WASM's 9.6–106.6 s (ONNX Runtime, Measured). The model's own time, 590 ms, is 2.5× the
+234 ms the Tauri-era `native::onnx::tests::measure` gave for the same tile and provider; the
+input values differ (a ramp here, the test's pattern there) and the GPU was shared, so it is
+to be measured again on a quiet machine before it is read as a cost of the compute process.
+
 ## Features
 
 Each feature appends its section here: what runs natively, its commands, its caps part,

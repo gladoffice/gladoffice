@@ -23,9 +23,9 @@ keeps its behaviour and its spec.
 | Process        | Runs                                                                         | Holds                                                                                                                                                                                                                                               |
 | -------------- | ---------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Main (Node)    | `apps/desktop/electron/main.ts`, bundled to one file                         | the window, the `app://` and `gladoffice-content://` protocols, the IPC gate, the addon's app functions (files, grants, git, keychain, fetch, agents, bridge, updates, storage), native dialogs, single instance, window state, the close guard     |
-| Preload        | `preload.ts`, `contextIsolation: true`, `sandbox: true`, no Node integration | one frozen object, `window.gladofficeDesktop`, through `contextBridge`: `invoke(command, args, body?)`, `on(event, listener)`, `pathOf(file)`, `computePort()`; never `ipcRenderer` itself                                                          |
+| Preload        | `preload.ts`, `contextIsolation: true`, `sandbox: true`, no Node integration | one frozen object, `window.gladofficeDesktop`, through `contextBridge`: `invoke(command, args, body?)`, `on(event, listener)`, `pathOf(file)`, `computePort(request)`; never `ipcRenderer` itself                                                   |
 | Renderer       | the web build, as on the web                                                 | the shell and editors; `@gladoffice/platform` picks the desktop transport when `gladofficeDesktop` exists in its own or the top window                                                                                                              |
-| Native compute | one `utilityProcess` (`compute.ts`), started on the first `native_*` call    | the addon's `native_*` functions (ONNX Runtime, OCR, PDFium, AVIF, trace, MP3, LibreOffice, the sheets bridge). The page talks to it over a `MessagePort` the main process hands over; bytes are transferred, never copied through the main process |
+| Native compute | one `utilityProcess` (`compute.ts`), started on the first `native_*` call    | the addon's `native_*` functions (ONNX Runtime, OCR, PDFium, AVIF, trace, MP3, LibreOffice, the sheets bridge). The page talks to it over a `MessagePort` the main process hands over; bytes are cloned once, never copied through the main process |
 | Sheets engine  | `gladoffice-engine`, a small Rust binary from the same crate                 | the spreadsheet engine's process, as `sheets_process.rs` runs it today (the Electron binary cannot re-run itself as the engine, as the Tauri binary did)                                                                                            |
 
 - **Why a utility process for compute.** A C library (Tesseract, PDFium, ONNX Runtime, an
@@ -80,7 +80,7 @@ Until step 9 deletes it, the Tauri crate builds on the core and keeps what only 
 
 The addon's exports that are no command are the main process's own steps, in camelCase:
 `start(folders, version, package, webCache, emit, confirm)` once in the main process,
-`startCompute(folders, emit)` in the compute process, `pageLoading()`, `shutdown()`,
+`startCompute(folders, emit)` and `computePageLoading()` in the compute process, `pageLoading()`, `shutdown()`,
 `launchArgs(argv, cwd)` and `launchFiles(paths)` (granted, then answered or queued),
 `dialogStart`, `folderDialogStart`, `plainName`, `filesPicked` and `folderPicked` around
 Electron's dialogs. The addon installs no abort-on-panic hook, as that would end Electron's
@@ -123,8 +123,8 @@ function unchanged behind napi; "Electron" means an Electron API replaces a Taur
 ## Native compute and the bytes frame
 
 - `invokeNative(command, bytes, meta)` keeps its signature. On Electron it posts
-  `{ id, command, meta, bytes }` on the compute port with `bytes.buffer` in the transfer list;
-  the answer `{ id, bytes }` or `{ id, error }` comes back the same way. No JSON for the bytes,
+  `{ id, command, meta, bytes }` on the compute port, with an empty transfer list (The
+  compute process, Calls: a transferred buffer arrives as nothing); the answer `{ id, bytes }` or `{ id, error }` comes back the same way. No JSON for the bytes,
   no copy through the main process, and no `x-native-meta` header: `meta` is a plain object
   in the message.
 - The Rust side keeps `request_meta` and `encode_frame`: the addon's dispatcher hands each
@@ -132,12 +132,75 @@ function unchanged behind napi; "Electron" means an Electron API replaces a Taur
   metadata. `decodeFrame` on the page is unchanged, as are the frame's tests.
 - Progress (`native-ocr-progress` and the like) is posted on the same port as
   `{ event, payload }`; `onNativeEvent` keeps its signature.
-- An editor frame gets its port from the top window's `gladofficeDesktop.computePort()`, as it
+- An editor frame gets its port from the top window's `gladofficeDesktop.computePort(request)`, as it
   reaches the Tauri internals today. A frame of the content origin cannot: it is another
   origin and the top window refuses it.
 - `native_caps` answers the same shape, so the probe, the opt-out key and every feature's
   fallback are unchanged. The Tauri limit "a failed IPC protocol falls back to postMessage
   with JSON numbers" goes away.
+
+### The compute process (step 5)
+
+`electron/compute-host.ts` in the main process, `electron/compute.ts` in the utility process.
+
+- **Port handoff.** `gladofficeDesktop.computePort(request)` asks the main process, which
+  checks the sender as the IPC gate does (the main window, the app origin), starts the
+  compute process if none runs, makes a `MessageChannelMain`, posts one end to the compute
+  process and the other to the preload. `contextBridge` cannot carry a `MessagePort` (it
+  arrives as an empty object; measured on Electron 45), so the preload hands the port to the
+  page with `window.postMessage({ gladofficeComputePort: request }, location.origin, [port])`
+  and the promise resolves once it is posted. `request` is the caller's own string, so a
+  page and its frames asking at once each take their own port from the top window's
+  `message` events. Each call of `computePort` gives a new port; a page keeps the one it got.
+- **Calls.** On the port: `{ id, command, meta?, bytes? }` (`bytes` an `ArrayBuffer` or a
+  view of one). **The page never puts a buffer in the transfer list:** Electron's
+  `MessagePortMain` does not take Blink's transferred array buffers, and the whole message
+  then arrives as `null`, so the call is never answered (measured on Electron 45.7; a
+  message without transfers arrives whole). Structured clone copies the bytes once into the
+  message, as a transfer across processes would; the copy the page keeps is the only
+  difference, and the page drops it when it stops holding the view. The compute process runs only `native_*` functions the addon exports (never
+  `native_test_panic`); anything else answers `{ id, error }`. An answer is `{ id, bytes }`
+  (an `ArrayBuffer` of exactly the answer's bytes) when the addon answers bytes, and
+  `{ id, value }` otherwise (`native_caps`'s object, `native_pdf_close`'s boolean,
+  `native_ocr_release`'s nothing). Bytes cross the process boundary once each way, from
+  the page to the compute process and back; the main process never sees them.
+- **Caps.** `native_caps` travels unchanged as a value. Its `onnx.providers` already tells
+  a native GPU (`cuda`, `directml`, `coreml`) apart from the native CPU (`cpu`, always last),
+  so the page can later try WebGPU before the native CPU (owner decision 9, after step 10's
+  GPU measurements) with no change to the probe or the port.
+- **Cancel.** `{ cancel: id }` answers that call `{ id, error: "Cancelled." }` at once; its
+  native work runs to its end (no native command can be stopped midway) and its answer is
+  dropped, so a large result is never sent to a page that stopped waiting.
+- **Progress.** The addon's `emit` in the compute process posts `{ event, payload }` on every
+  open port (OCR's `native-ocr-progress` names its page's `job`, so other pages ignore it).
+- **Crash.** When the compute process ends without being asked (a crash in a C library, an
+  out-of-memory kill), every port to it closes and the page's port fires `close` (Chromium
+  123 and later): the page rejects its calls in flight, which `withNativeFallback` turns into
+  the WASM path, and asks for a new port on its next call; that request starts a new
+  process. The main process counts the ends: after the third, `computePort` refuses for
+  the rest of the session, so the next probe answers `null` and every feature stays on WASM.
+- **Page reload.** When the main window starts loading a new page, the main process posts
+  `{ type: "page-loading" }` to the compute process, which ends that page's sheets engines
+  (`computePageLoading()`, the addon's `sheets_process::page_loading("main")`), as the Tauri
+  shell did on its page-load event.
+- **Quitting** ends the compute process with the app; that end is no crash.
+
+Acceptance (Vitest, `electron/compute.test.ts`, fakes for the process and the ports):
+`the compute process starts on the first port and each request gets its own port`,
+`a crash fails nothing in the main process, and the next port starts a new process`,
+`after three crashes no port is given`, `quitting is no crash`,
+`a page reload is passed on to the compute process`,
+`a call answers its bytes as an ArrayBuffer of exactly their length`,
+`an answer that is not bytes travels as a value`,
+`an unknown command, a test command and a malformed call are refused`,
+`a rejected native call answers its error`,
+`a cancelled call answers at once and its late answer is dropped`,
+`progress goes to every open port and stops at a closed one`,
+`a port that closes mid-call gets no answer`,
+`a page reload ends its sheets engines`. In Electron (`e2e/desktop/compute.spec.ts`):
+`the page gets a compute port, echoes bytes and reads the caps`,
+`a call whose buffer is transferred is lost, so the page never transfers`,
+`a crashed compute process closes the port and the next port works`.
 
 ## Security model
 

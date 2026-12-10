@@ -2,10 +2,11 @@
 // The desktop app's main process (docs/spec/desktop-electron.md): the window, the app's two
 // schemes, the IPC gate in front of the addon, the system dialogs, the close guard, the
 // window's state, launches and the rules that keep the page to its own origin.
-import { join } from 'node:path'
+import { delimiter, join } from 'node:path'
 import {
   BrowserWindow,
   Menu,
+  MessageChannelMain,
   app,
   dialog,
   ipcMain,
@@ -13,10 +14,13 @@ import {
   screen,
   session,
   shell,
+  utilityProcess,
   type IpcMainEvent,
   type IpcMainInvokeEvent,
 } from 'electron'
 import { loadAddon, nativeFiles, type Addon } from './addon'
+import type { ComputeStart } from './compute'
+import { ComputeHost } from './compute-host'
 import { CloseGuard, FALLBACK_MS } from './close-guard'
 import { confirmAgents, dialogCommands } from './dialogs'
 import { answer, makeGate, type Caller } from './gate'
@@ -67,6 +71,34 @@ const folders = app.isPackaged
       app: process.env.GLADOFFICE_DIST ?? join(repo, 'dist'),
       content: process.env.GLADOFFICE_CONTENT_DIST ?? join(repo, 'dist-usercontent'),
     }
+
+// the addon's native_* functions run in their own process (The compute process)
+function computeStart(): ComputeStart {
+  const files = nativeFiles(app.isPackaged, process.resourcesPath, desktop)
+  const userData = app.getPath('userData')
+  return {
+    addon: files.addon,
+    folders: {
+      config: userData,
+      data: userData,
+      cache: join(userData, 'native-cache'),
+      web: folders.app,
+      engine: files.engine,
+      // where onnxruntime/ and the other bundled libraries are
+      resources: app.isPackaged
+        ? [process.resourcesPath]
+        : (process.env.GLADOFFICE_NATIVE_RESOURCES ?? '').split(delimiter).filter(Boolean),
+    },
+  }
+}
+
+const compute = new ComputeHost(
+  () =>
+    utilityProcess.fork(join(__dirname, 'compute.cjs'), [JSON.stringify(computeStart())], {
+      serviceName: 'GladOffice native compute',
+    }),
+  () => new MessageChannelMain(),
+)
 
 let window: BrowserWindow | null = null
 let addon: Addon | undefined
@@ -143,6 +175,7 @@ function createWindow(): void {
     if (!details.isMainFrame || details.isSameDocument) return
     guard.pageLoading()
     addon?.pageLoading()
+    compute.pageLoading()
   })
   void current.loadURL(`${APP_ORIGIN}/`)
 }
@@ -269,6 +302,17 @@ function serveCommands(native: Addon): void {
       console.error('GladOffice could not grant a dropped file', error)
     }
   })
+  // editor frames ask through the top window's preload, so only the top frame asks here
+  ipcMain.on('gladoffice:compute-port', (event, request: unknown) => {
+    const from = caller(event)
+    if (!from.mainWindow || !from.top || from.origin !== APP_ORIGIN) return
+    if (typeof request !== 'string') return
+    try {
+      event.sender.postMessage('gladoffice:compute-port', { request }, [compute.port()])
+    } catch (error) {
+      event.sender.send('gladoffice:compute-port', { request, error: String(error) })
+    }
+  })
 }
 
 if (!app.requestSingleInstanceLock()) {
@@ -286,7 +330,10 @@ if (!app.requestSingleInstanceLock()) {
     else earlyFiles.push(path)
   })
   app.on('window-all-closed', () => app.quit())
-  app.on('will-quit', () => addon?.shutdown())
+  app.on('will-quit', () => {
+    compute.stop()
+    addon?.shutdown()
+  })
   void app.whenReady().then(() => {
     protocol.handle('app', (request) => serveApp(folders.app, CSP, request))
     protocol.handle('gladoffice-content', (request) => serveContent(folders.content, request))
