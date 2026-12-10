@@ -36,6 +36,9 @@
           "text": "Word e PowerPoint scaricano alcuni caratteri, come Lora, dalla raccolta di caratteri cloud di Microsoft e usano quella copia al posto di quella incorporata. Di solito il carattere è lo stesso; se non lo scaricano, ne usano uno sostitutivo."
         },
         {
+          "text": "Se salvi di nuovo in Microsoft Word un documento con caratteri cinesi, giapponesi o coreani incorporati, alcuni passaggi in grassetto in queste lingue potrebbero apparire con un carattere di sistema. È un limite di Word: per sicurezza, conserva la copia salvata da GladOffice."
+        },
+        {
           "text": "**Quanto incorporare di ogni carattere** offre **Carattere intero**, **Sezioni usate** e **Caratteri usati**. Caratteri usati è l’opzione predefinita e produce il file più piccolo."
         },
         {

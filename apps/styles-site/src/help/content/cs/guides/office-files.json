@@ -36,6 +36,9 @@
           "text": "Word a PowerPoint stahují některá písma, například Lora, z nabídky cloudových písem společnosti Microsoft a používají staženou kopii místo vložené. Většinou jde o totéž písmo; bez stažení zobrazí náhradní písmo."
         },
         {
+          "text": "Pokud dokument s vloženými čínskými, japonskými nebo korejskými písmy znovu uložíte v aplikaci Microsoft Word, některé tučné pasáže v těchto jazycích se mohou zobrazit systémovým písmem. Jde o omezení Wordu. Pro jistotu si ponechte kopii uloženou v GladOffice."
+        },
+        {
           "text": "Volba **Jakou část písma vložit** nabízí možnosti **Celé písmo**, **Použité podmnožiny** a **Použité znaky**. Výchozí možnost Použité znaky vytvoří nejmenší soubor."
         },
         {

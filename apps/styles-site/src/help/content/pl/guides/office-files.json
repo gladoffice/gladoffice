@@ -36,6 +36,9 @@
           "text": "Word i PowerPoint pobierają niektóre czcionki, na przykład Lora, z usługi czcionek w chmurze firmy Microsoft i używają pobranej kopii zamiast osadzonej. Zwykle jest to ta sama czcionka. Jeśli jej nie pobiorą, używają zamiennika."
         },
         {
+          "text": "Po ponownym zapisaniu w programie Microsoft Word dokumentu z osadzonymi czcionkami chińskimi, japońskimi lub koreańskimi niektóre pogrubione fragmenty tekstu w tych językach mogą być wyświetlane czcionką systemową. To ograniczenie programu Word. Na wszelki wypadek zachowaj kopię zapisaną przez GladOffice."
+        },
+        {
           "text": "Opcja **Zakres osadzania czcionek** pozwala wybrać **Cała czcionka**, **Użyte podzbiory** lub **Użyte znaki**. Domyślna opcja Użyte znaki daje najmniejszy plik."
         },
         {

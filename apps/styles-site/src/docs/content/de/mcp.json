@@ -390,5 +390,16 @@
   "c849aa28147aa81e": "Feldtrennzeichen einer .csv-Datei (Standard: auto, Erkennung wie in Sheets)",
   "7ebf60402b25acaf": "Unified Diff von einer älteren zu einer neueren Textdatei (drei Kontextzeilen), wie von applyDiff in text_apply erwartet.",
   "de065165cc8a6724": "Pfad der neueren Textdatei",
-  "236c1d35bf3459ac": "Pfad der älteren Textdatei"
+  "236c1d35bf3459ac": "Pfad der älteren Textdatei",
+  "190341692f0c7c1c": "Fügt eine SVG-Grafik in eine .svg-Datei ein (eine zentrierte Gruppe von Formen; detail.id für svg_apply) oder in eine .glad-Datei (als SVG-Bild im Bildelement mit der angegebenen id, andernfalls auf der Seite zentriert; Breite width in px).",
+  "472d790bfdc43d6d": "Aus svg_asset_search",
+  "12efec8479f0ef02": ".svg oder .glad",
+  "ccf2ea03efc5b99b": "Bildelement der .glad-Datei",
+  "d81a543644b87190": "assets, insert-asset: Sprache des Lesers (en, fr, zh, zh-TW, ja…) für Namen und Schlagwörter (standardmäßig en)",
+  "570d4bb64bb0cdf7": ".glad, Zählung ab 0",
+  "8ba3780c8d3f0978": ".glad, px",
+  "8aac97f2b94f1c30": "Sucht mit Wörtern in einer beliebigen Sprache nach SVG-Grafiken von GladOffice (Symbole, Illustrationen, Figuren). Bei Angabe eines Stils oder einer Kategorie wird die Suche darauf beschränkt. Jeder Treffer enthält id, name, tags, style, category, aspect sowie entweder path (.svg) oder bundle (JSON mit dem SVG unter assets[id]). Verwenden Sie anschließend svg_asset_insert. Bei Personen haben humaaans, open-peeps, kenney-toon und kenney-shape Vorrang.",
+  "849676f17941602b": "Nur diese Kategorie (people, animals, objects, vehicles, buildings, nature, symbols, tiles)",
+  "e89b73df95e40e7c": "Beliebige Sprache",
+  "c74f2f65cbe6e1a1": "Nur dieser Stil (flat-cut, mono-line, rounded-cartoon, shaded-game, isometric, hand-drawn, humaaans, open-peeps, kenney-toon, kenney-shape, pixel)"
 }

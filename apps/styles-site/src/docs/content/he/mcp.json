@@ -390,5 +390,16 @@
   "c849aa28147aa81e": "מפריד השדות ב־.csv (ברירת מחדל: auto, זיהוי כמו ב־Sheets)",
   "7ebf60402b25acaf": "הפרש מאוחד מקובץ טקסט ישן לחדש (שלוש שורות הקשר), בפורמט שמקבלת applyDiff של text_apply.",
   "de065165cc8a6724": "נתיב קובץ הטקסט החדש יותר",
-  "236c1d35bf3459ac": "נתיב קובץ הטקסט הישן יותר"
+  "236c1d35bf3459ac": "נתיב קובץ הטקסט הישן יותר",
+  "190341692f0c7c1c": "מוסיף נכס SVG לקובץ .svg כקבוצה אחת של צורות במרכז (detail.id לשימוש עם svg_apply), או לקובץ .glad כתמונת SVG ברכיב התמונה המזוהה לפי id. אם לא צוין רכיב, התמונה ממוקמת במרכז העמוד; הפרמטר width קובע את רוחבה ביחידות px.",
+  "472d790bfdc43d6d": "מתוך svg_asset_search",
+  "12efec8479f0ef02": ".svg או .glad",
+  "ccf2ea03efc5b99b": "רכיב תמונה בקובץ .glad",
+  "d81a543644b87190": "assets, insert-asset: שפת הקורא (en, fr, zh, zh-TW, ja…) לשמות ולתגיות (ברירת המחדל: en)",
+  "570d4bb64bb0cdf7": ".glad, הספירה מתחילה ב-0",
+  "8ba3780c8d3f0978": ".glad, px",
+  "8aac97f2b94f1c30": "מחפש נכסי SVG של GladOffice (סמלים, איורים ודמויות) לפי מילים בכל שפה. אם מציינים סגנון או קטגוריה, החיפוש מוגבל להם. כל תוצאה כוללת id, name, tags, style, category, aspect וכן path (.svg) או bundle (בפורמט JSON, עם SVG ב-assets[id]). לאחר מכן משתמשים ב-svg_asset_insert. בחיפוש דמויות אנושיות ניתנת עדיפות ל-humaaans, open-peeps, kenney-toon, kenney-shape.",
+  "849676f17941602b": "רק הקטגוריה הזאת (people, animals, objects, vehicles, buildings, nature, symbols, tiles)",
+  "e89b73df95e40e7c": "בכל שפה",
+  "c74f2f65cbe6e1a1": "רק הסגנון הזה (flat-cut, mono-line, rounded-cartoon, shaded-game, isometric, hand-drawn, humaaans, open-peeps, kenney-toon, kenney-shape, pixel)"
 }

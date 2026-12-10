@@ -80,7 +80,7 @@
   "1a79ebffad11ac7d": "wypełniony prostokąt lub elipsa narysowane w pikselach warstwy, nigdy na jej masce; shapeLayer pozwala zamiast tego utworzyć edytowalny kształt dowolnego typu",
   "0cb1e86fa605d5e7": "Zmienia tekst, punkt początkowy lub styl istniejącej warstwy tekstowej. Nowy tekst używa stylu podstawowego z podanymi polami. Przy zmianie samego stylu pozostałe pola stylu każdego fragmentu tekstu są zachowywane. Wymaga renderowania tekstu w przeglądarce (w aplikacji GladOffice)",
   "a6b6c47091d96aef": "nowa edytowalna warstwa kształtu nad aktywną, taka jak tworzona przez narzędzia kształtów: obszar (x, y, width, height) dla prostokąta, roundedRectangle, elipsy, wielokąta lub gwiazdy; from i to dla linii i strzałki (grot w punkcie to)",
-  "30bbd48112c9e8d6": "obraz z biblioteki (nazwa z picture_search) lub, w aplikacji, obraz dołączony przez użytkownika (nazwa \"attachment:<index>\") jako nowa warstwa, zmniejszona do dostępnego rozmiaru i wyśrodkowana; wymaga biblioteki obrazów GladOffice (w aplikacji)",
+  "fa559854ed6b3053": "obraz z biblioteki (nazwa z picture_search), w wierszu poleceń także plik obrazu (jego ścieżka), a w aplikacji także obraz dołączony przez użytkownika (nazwa \"attachment:<index>\") jako nowa warstwa, zmniejszona do dostępnego rozmiaru i wyśrodkowana",
   "09868e621faa9da3": "Pixel art, dokładne piksele bez wygładzania krawędzi: tryb pixel art, rysowanie ołówkiem, ustawianie pikseli z listy albo z wierszy z paletą, wypełnianie kubełkiem",
   "8c5b03e03dd27785": "usuwanie tła, powiększanie lub poprawianie obrazu, wstawianie obrazu jako warstwy, rozpoznawanie tekstu (OCR)",
   "4039ae21f6e84b5d": "nowy pusty obraz (newImage); informacje o obrazie (tytuł, autorzy, opis, licencja, źródło), zapisywane w PNG",

@@ -36,6 +36,9 @@
           "text": "Word y PowerPoint descargan algunas fuentes, como Lora, del servicio de fuentes en la nube de Microsoft y usan esa copia en lugar de la fuente incrustada. Suele ser la misma fuente; si no la descargan, usan una fuente de sustitución."
         },
         {
+          "text": "Si vuelven a guardar en Microsoft Word un documento con fuentes chinas, japonesas o coreanas incrustadas, algunos fragmentos en negrita en esos idiomas pueden aparecer en una fuente del sistema. Es una limitación de Word. Por precaución, conserven la copia guardada por GladOffice."
+        },
+        {
           "text": "La opción **Qué parte de cada fuente se incrusta** permite elegir **Fuente completa**, **Subconjuntos usados** o **Caracteres usados**. Caracteres usados es la opción predeterminada y produce el archivo más pequeño."
         },
         {

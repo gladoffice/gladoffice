@@ -914,10 +914,9 @@ export default {
   'aiSteps.fieldsList': 'फ़ॉर्म फ़ील्ड पढ़े गए',
   'aiSteps.notesList': 'टिप्पणियाँ पढ़ी गईं',
   'aiSteps.imagesList': 'इमेज पढ़ी गईं',
-  // English until Dot translates them (TODO.md, PDF dock step summaries)
-  'aiSteps.attachmentAddNamed': 'Attached the file {text}',
-  'aiSteps.attachmentNotSaved': 'Did not save the attached file {text}',
-  'aiSteps.imagesNotSaved': 'Saved no images',
+  'aiSteps.attachmentAddNamed': 'फ़ाइल {text} संलग्न की गई',
+  'aiSteps.attachmentNotSaved': 'संलग्न फ़ाइल {text} नहीं सहेजी गई',
+  'aiSteps.imagesNotSaved': 'कोई छवि नहीं सहेजी गई',
   'aiSteps.bookmarksList': 'बुकमार्क पढ़े गए',
   'aiSteps.navigate': '{pages} पर गए',
   'aiSteps.rotate': 'घुमाया गया: {pages}',

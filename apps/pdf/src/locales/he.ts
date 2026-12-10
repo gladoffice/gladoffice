@@ -895,10 +895,9 @@ export default {
   'aiSteps.fieldsList': 'קריאת שדות הטופס',
   'aiSteps.notesList': 'קריאת ההערות',
   'aiSteps.imagesList': 'קריאת התמונות',
-  // English until Dot translates them (TODO.md, PDF dock step summaries)
-  'aiSteps.attachmentAddNamed': 'Attached the file {text}',
-  'aiSteps.attachmentNotSaved': 'Did not save the attached file {text}',
-  'aiSteps.imagesNotSaved': 'Saved no images',
+  'aiSteps.attachmentAddNamed': 'הקובץ {text} צורף',
+  'aiSteps.attachmentNotSaved': 'הקובץ המצורף {text} לא נשמר',
+  'aiSteps.imagesNotSaved': 'לא נשמרו תמונות',
   'aiSteps.bookmarksList': 'קריאת הסימניות',
   'aiSteps.navigate': 'מעבר אל {pages}',
   'aiSteps.rotate': 'סיבוב {pages}',

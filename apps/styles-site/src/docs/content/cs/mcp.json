@@ -390,5 +390,16 @@
   "c849aa28147aa81e": "oddělovač polí .csv (výchozí: auto, stejná detekce jako v Sheets)",
   "7ebf60402b25acaf": "Rozdíl mezi starším a novějším textovým souborem ve formátu unified diff (tři řádky kontextu), který přijímá applyDiff v text_apply.",
   "de065165cc8a6724": "cesta k novějšímu textovému souboru",
-  "236c1d35bf3459ac": "cesta ke staršímu textovému souboru"
+  "236c1d35bf3459ac": "cesta ke staršímu textovému souboru",
+  "190341692f0c7c1c": "Vloží prvek SVG do souboru .svg (jako jednu skupinu tvarů zarovnanou na střed; detail.id lze použít v svg_apply) nebo do souboru .glad (jako obrázek SVG do obrazového prvku určeného parametrem id, jinak na střed stránky; šířka je dána parametrem width v px).",
+  "472d790bfdc43d6d": "z nástroje svg_asset_search",
+  "12efec8479f0ef02": ".svg nebo .glad",
+  "ccf2ea03efc5b99b": "obrazový prvek v souboru .glad",
+  "d81a543644b87190": "assets, insert-asset: jazyk čtenáře (en, fr, zh, zh-TW, ja…) pro názvy a štítky (výchozí je en)",
+  "570d4bb64bb0cdf7": ".glad, číslování od 0",
+  "8ba3780c8d3f0978": ".glad, px",
+  "8aac97f2b94f1c30": "Vyhledá prvky SVG v GladOffice (ikony, ilustrace, postavy) podle slov v libovolném jazyce. Pokud zadáte styl nebo kategorii, omezí výsledky na tento styl nebo kategorii. Každý výsledek obsahuje pole id, name, tags, style, category, aspect a buď path (.svg), nebo bundle (JSON s SVG v assets[id]). Poté použijte svg_asset_insert. U postav mají přednost humaaans, open-peeps, kenney-toon a kenney-shape.",
+  "849676f17941602b": "pouze tato kategorie (people, animals, objects, vehicles, buildings, nature, symbols, tiles)",
+  "e89b73df95e40e7c": "libovolný jazyk",
+  "c74f2f65cbe6e1a1": "pouze tento styl (flat-cut, mono-line, rounded-cartoon, shaded-game, isometric, hand-drawn, humaaans, open-peeps, kenney-toon, kenney-shape, pixel)"
 }

@@ -918,10 +918,9 @@ export default {
   'aiSteps.fieldsList': 'Campos de formulario leídos',
   'aiSteps.notesList': 'Comentarios leídos',
   'aiSteps.imagesList': 'Imágenes leídas',
-  // English until Dot translates them (TODO.md, PDF dock step summaries)
-  'aiSteps.attachmentAddNamed': 'Attached the file {text}',
-  'aiSteps.attachmentNotSaved': 'Did not save the attached file {text}',
-  'aiSteps.imagesNotSaved': 'Saved no images',
+  'aiSteps.attachmentAddNamed': 'Archivo {text} adjuntado',
+  'aiSteps.attachmentNotSaved': 'Adjunto {text} no guardado',
+  'aiSteps.imagesNotSaved': 'No se guardó ninguna imagen',
   'aiSteps.bookmarksList': 'Marcadores leídos',
   'aiSteps.navigate': 'Mostrado: {pages}',
   'aiSteps.rotate': 'Girado: {pages}',

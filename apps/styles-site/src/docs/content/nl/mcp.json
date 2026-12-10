@@ -390,5 +390,16 @@
   "c849aa28147aa81e": "veldscheidingsteken van een .csv (standaard: auto, gedetecteerd zoals in Sheets)",
   "7ebf60402b25acaf": "Een unified diff van een ouder naar een nieuwer tekstbestand (drie regels context), in het formaat voor applyDiff van text_apply.",
   "de065165cc8a6724": "pad naar het nieuwere tekstbestand",
-  "236c1d35bf3459ac": "pad naar het oudere tekstbestand"
+  "236c1d35bf3459ac": "pad naar het oudere tekstbestand",
+  "190341692f0c7c1c": "Voegt een SVG-bibliotheekelement in een .svg-bestand in als één gecentreerde groep vormen (gebruik detail.id voor svg_apply). In een .glad-bestand komt de SVG-afbeelding in het afbeeldingselement dat id aangeeft, of zonder id midden op de pagina; width is de breedte in px.",
+  "472d790bfdc43d6d": "uit svg_asset_search",
+  "12efec8479f0ef02": ".svg of .glad",
+  "ccf2ea03efc5b99b": "afbeeldingselement in het .glad-bestand",
+  "d81a543644b87190": "assets, insert-asset: taal van de lezer (en, fr, zh, zh-TW, ja…) voor namen en tags (standaard: en)",
+  "570d4bb64bb0cdf7": ".glad, nummering vanaf 0",
+  "8ba3780c8d3f0978": ".glad, px",
+  "8aac97f2b94f1c30": "Zoekt SVG-bibliotheekelementen van GladOffice (pictogrammen, illustraties en personages) met woorden in elke taal. Geef een stijl of categorie op om de zoekopdracht te beperken. Elk resultaat bevat id, name, tags, style, category, aspect en path (.svg) of bundle (JSON met de SVG in assets[id]). Gebruik daarna svg_asset_insert. Voor personen krijgen humaaans, open-peeps, kenney-toon en kenney-shape voorrang.",
+  "849676f17941602b": "alleen deze categorie (people, animals, objects, vehicles, buildings, nature, symbols, tiles)",
+  "e89b73df95e40e7c": "elke taal",
+  "c74f2f65cbe6e1a1": "alleen deze stijl (flat-cut, mono-line, rounded-cartoon, shaded-game, isometric, hand-drawn, humaaans, open-peeps, kenney-toon, kenney-shape, pixel)"
 }

@@ -18,10 +18,10 @@ Composez à plat, de manière douce et ordonnée, avec de généreuses marges in
 Ne reprenez qu’une carte blanche arrondie avec un grand chiffre gras, un petit libellé et un bouton en pilule.
 
 ## À éviter
-Les reliefs qui semblent extrudés du fond par deux ombres, une claire et une sombre (Neumorphisme) ; les mosaïques de tuiles de multiples dimensions (Grille bento) ; les panneaux givrés translucides (Glassmorphisme) ; les feuilles de papier superposées aux ombres nettes (Material Design) ; les tuiles d’aplats aux bords durs, jointives (Interface à tuiles) ; le texte gris fin, les tableaux denses, les dégradés partout et les illustrations décoratives.
+Les reliefs semblant extrudés du fond par deux ombres, l’une claire, l’autre sombre (Neumorphisme) ; les mosaïques de tuiles de tailles variées (Grille bento) ; les panneaux givrés translucides (Glassmorphisme) ; les feuilles de papier superposées aux ombres nettes (Material Design) ; les tuiles d’aplats aux bords durs, jointives (Interface à tuiles) ; le texte gris fin, les tableaux denses, les dégradés partout et les illustrations décoratives.
 
 ## Modèle de prompt d’image
 `Rendu net et plat d’une interface mobile conviviale sur le thème {subject} : fond gris clair, cartes blanches à grands coins arrondis et ombres très douces, grands chiffres gras figurés par des formes floues, anneaux et barres simples de progression, boutons en pilule, petites icônes pleines dans des cercles teintés, un accent bleu franc et un accent corail doux ou menthe, grands espacements. Texte sous forme floue, illisible. Ni mots lisibles, ni logos, ni personnes, ni visages.`
 
 ## Notes pour le code
-Utilisez un fond gris et des cartes blanches (`border-radius` de 20 à 28 px), avec un `box-shadow` doux à une opacité de 2% à 6%, ou sans ombre. Choisissez une police géométrique arrondie sans empattement avec des chiffres tabulaires. Donnez aux boutons une forme de pilule et une hauteur d’au moins 44 px. Pour le mouvement, ajoutez un rebond doux et rapide au toucher et une courte montée à l’apparition des cartes.
+Utilisez un fond gris et des cartes blanches (`border-radius` de 20 à 28 px), avec un `box-shadow` doux (opacité de 2% à 6%) ou sans ombre. Choisissez une police géométrique arrondie sans empattement avec des chiffres tabulaires. Créez des boutons en pilule d’au moins 44 px de haut. Ajoutez un rebond doux et rapide au toucher et une courte montée à l’apparition des cartes.

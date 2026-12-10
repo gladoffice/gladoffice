@@ -36,6 +36,9 @@
           "text": "Word và PowerPoint tải một số phông chữ, chẳng hạn như Lora, từ kho phông chữ đám mây của Microsoft và dùng bản tải về thay cho bản nhúng. Hai bản thường là cùng một phông chữ; nếu không tải về, hai ứng dụng sẽ hiển thị văn bản bằng phông chữ thay thế."
         },
         {
+          "text": "Nếu bạn lưu lại trong Microsoft Word một tài liệu có nhúng phông chữ tiếng Trung, tiếng Nhật hoặc tiếng Hàn, một số đoạn in đậm bằng các ngôn ngữ đó có thể hiển thị bằng phông chữ hệ thống. Đây là hạn chế của Word; để đề phòng, hãy giữ bản mà GladOffice đã lưu."
+        },
+        {
           "text": "**Phần cần nhúng của mỗi phông chữ** có các lựa chọn **Toàn bộ phông chữ**, **Các phần được sử dụng** và **Các ký tự được sử dụng**. Lựa chọn mặc định là Các ký tự được sử dụng, cho tệp nhỏ nhất."
         },
         {

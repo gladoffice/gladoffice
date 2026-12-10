@@ -80,7 +80,7 @@
   "1a79ebffad11ac7d": "vyplněný obdélník nebo elipsa vykreslené do pixelů vrstvy, nikoli do její masky; shapeLayer místo toho vytvoří upravitelný tvar libovolného druhu",
   "0cb1e86fa605d5e7": "Upraví text, výchozí bod nebo styl existující textové vrstvy. Nový text používá základní styl doplněný o zadaná pole. Změny pouze ve stylu zachovají ostatní pole stylu každého úseku textu. Vyžaduje vykreslování textu prohlížečem (aplikace GladOffice)",
   "a6b6c47091d96aef": "nová upravitelná vrstva tvaru nad aktivní vrstvou jako při použití nástrojů pro tvary: rámeček (x, y, width, height) pro obdélník, roundedRectangle, elipsu, mnohoúhelník nebo hvězdu; from a to pro čáru a šipku (hrot je v bodě to)",
-  "30bbd48112c9e8d6": "obrázek z knihovny (název z picture_search) nebo v aplikaci obrázek z přílohy uživatele (název \"attachment:<index>\") jako nová vrstva, zmenšená na dostupnou plochu a zarovnaná na střed; vyžaduje knihovnu obrázků GladOffice (v aplikaci)",
+  "fa559854ed6b3053": "obrázek z knihovny (název z picture_search), na příkazovém řádku také soubor obrázku (jeho cesta), v aplikaci také obrázek z přílohy uživatele (název \"attachment:<index>\") jako nová vrstva, zmenšená na dostupnou plochu a zarovnaná na střed",
   "09868e621faa9da3": "pixelová grafika: přesná práce s pixely bez vyhlazování, režim Pixelová grafika, tahy tužkou, nastavení pixelů podle seznamu nebo řádků s paletou a plechovka barvy",
   "8c5b03e03dd27785": "odstranění pozadí, zvětšení či vylepšení obrázku, vložení obrázku jako vrstvy, rozpoznání textu (OCR)",
   "4039ae21f6e84b5d": "nový prázdný obrázek (newImage); informace o obrázku (název, autoři, popis, licence, zdroj) ukládané do PNG",

@@ -390,5 +390,16 @@
   "c849aa28147aa81e": "разделитель полей .csv (по умолчанию: auto, определяется как в Sheets)",
   "7ebf60402b25acaf": "Различия между старым и новым текстовыми файлами в формате unified diff (три строки контекста), который принимает applyDiff в text_apply.",
   "de065165cc8a6724": "путь к новому текстовому файлу",
-  "236c1d35bf3459ac": "путь к старому текстовому файлу"
+  "236c1d35bf3459ac": "путь к старому текстовому файлу",
+  "190341692f0c7c1c": "Вставляет ресурс SVG в файл .svg (как одну группу фигур по центру; detail.id можно использовать в svg_apply) или в файл .glad (как изображение SVG в элемент изображения с указанным id; если id не задан, по центру страницы; ширину задаёт width в px).",
+  "472d790bfdc43d6d": "из svg_asset_search",
+  "12efec8479f0ef02": ".svg или .glad",
+  "ccf2ea03efc5b99b": "элемент изображения в файле .glad",
+  "d81a543644b87190": "assets, insert-asset: язык читателя (en, fr, zh, zh-TW, ja…) для названий и тегов (по умолчанию en)",
+  "570d4bb64bb0cdf7": ".glad, нумерация с 0",
+  "8ba3780c8d3f0978": ".glad, px",
+  "8aac97f2b94f1c30": "Ищет ресурсы SVG в GladOffice (значки, иллюстрации, персонажей) по словам на любом языке. Если указан стиль или категория, поиск ограничивается соответствующими ресурсами. Каждый результат содержит поля id, name, tags, style, category, aspect, а также path (.svg) или bundle (JSON с изображением SVG в assets[id]). Затем используйте svg_asset_insert. Для изображений людей в первую очередь предлагаются humaaans, open-peeps, kenney-toon и kenney-shape.",
+  "849676f17941602b": "только эта категория (people, animals, objects, vehicles, buildings, nature, symbols, tiles)",
+  "e89b73df95e40e7c": "любой язык",
+  "c74f2f65cbe6e1a1": "только этот стиль (flat-cut, mono-line, rounded-cartoon, shaded-game, isometric, hand-drawn, humaaans, open-peeps, kenney-toon, kenney-shape, pixel)"
 }
