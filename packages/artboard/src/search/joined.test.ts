@@ -20,13 +20,13 @@ const metas = [
   i18n: { zh: { name: zh } },
 })) as never as TemplateMeta[]
 
-/** the documents of `numbers` staged in one part */
+/** the documents of `numbers` staged in one part, numbered from 0 as in a category's file */
 const staged = (numbers: number[]) => {
   const stager = new Stager()
-  for (const n of numbers) {
-    stager.add(toIndexed(metas[n]!), n)
-    stager.cjk(toIndexed(metas[n]!), n)
-  }
+  numbers.forEach((n, j) => {
+    stager.add(toIndexed(metas[n]!), j)
+    stager.cjk(toIndexed(metas[n]!), j)
+  })
   return { numbers, words: stager.packWords(), cjk: stager.packCjk() }
 }
 
@@ -45,14 +45,15 @@ const dataOf = ({ keys, postings, offsets }: StagedWords, word: string): TermDat
 describe('Joined', () => {
   const single = staged([0, 1, 2, 3])
   // two parts that interleave, the later documents' part first: 1 and 3, then 0 and 2
-  const parts = [staged([1, 3]), staged([0, 2])]
+  // (joining renumbers a part's postings: each test stages its own)
+  const parts = () => [staged([1, 3]), staged([0, 2])]
 
   it('joins parts in any order as one pass in document order would stage them', () => {
     const joined = new Joined(metas.length)
-    for (const { words, numbers } of parts) joined.addWords(words, numbers)
+    for (const { words, numbers } of parts()) joined.addWords(words, numbers)
     expect(joined.ordered().map(([word]) => word)).toEqual(single.words.keys.split('\n'))
-    for (const [word, occurrences] of joined.ordered())
-      expect(joined.data(occurrences), word).toEqual(dataOf(single.words, word))
+    for (const [word, n] of joined.ordered())
+      expect(joined.data(n), word).toEqual(dataOf(single.words, word))
     expect([...joined.lengths]).toEqual([...single.words.lengths])
     expect(joined.docs).toBe(4)
   })
@@ -63,26 +64,39 @@ describe('Joined', () => {
     const stager = new Stager()
     order.forEach((n, j) => stager.add(toIndexed(metas[n]!), j))
     const file = stager.packWords()
-    for (let i = 0; i < file.postings.length; i += 3) file.postings[i] = order[file.postings[i]!]!
-    // what the search did before: every word sorted on arrival
+    // what the search did before: every word renumbered and sorted on arrival
     const sorted = { ...file, postings: Int32Array.from(file.postings) }
+    for (let i = 0; i < sorted.postings.length; i += 3)
+      sorted.postings[i] = order[sorted.postings[i]!]!
+    const before = Int32Array.from(sorted.postings)
     const words = file.keys.split('\n')
     expect(words.map((_, k) => sortDocuments(sorted, k))).toContain(true)
     const eager = new Joined(metas.length)
-    eager.addWords(sorted, order)
+    eager.addWords(sorted, [0, 1, 2, 3])
 
-    const before = Int32Array.from(file.postings)
     const joined = new Joined(metas.length)
-    joined.addWords(file, order, true)
+    joined.addWords(file, order)
     // nothing is sorted on arrival: a first search reads a few of the catalogue's words
     expect([...file.postings]).toEqual([...before])
     expect(joined.ordered().map(([word]) => word)).toEqual(eager.ordered().map(([word]) => word))
-    const [word, occurrences] = joined.ordered().find(([word]) => word === 'birthday')!
-    expect(joined.data(occurrences), word).toEqual(dataOf(single.words, word))
+    const [word, n] = joined.ordered().find(([word]) => word === 'birthday')!
+    expect(joined.data(n), word).toEqual(dataOf(single.words, word))
     expect([...file.postings]).not.toEqual([...before])
-    for (const [word, occurrences] of eager.ordered())
-      expect(joined.data(joined.words.get(word)!), word).toEqual(eager.data(occurrences))
-    expect([...joined.lengths]).toEqual([...eager.lengths])
+    for (const [word, n] of eager.ordered())
+      expect(joined.data(joined.words.get(word)!), word).toEqual(eager.data(n))
+    expect([...joined.lengths]).toEqual([...single.words.lengths])
+  })
+
+  it("renumbers a part's documents as it joins them", () => {
+    // a file in another order than the scope's: its document j is the scope's document order[j]
+    const order = [2, 0, 3, 1]
+    const stager = new Stager()
+    order.forEach((n, j) => stager.add(toIndexed(metas[n]!), j))
+    const joined = new Joined(metas.length)
+    joined.addWords(stager.packWords(), order)
+    for (const word of single.words.keys.split('\n'))
+      expect(joined.data(joined.words.get(word)!), word).toEqual(dataOf(single.words, word))
+    expect([...joined.lengths]).toEqual([...single.words.lengths])
   })
 
   it('orders the words by their first document, then by their place in its category', () => {
@@ -98,18 +112,15 @@ describe('Joined', () => {
       const stager = new Stager()
       const numbers = scope.filter((n) => n % 3 === part)
       numbers.forEach((n, j) => stager.add(toIndexed(many[n]!), j))
-      const words = stager.packWords()
-      for (let i = 0; i < words.postings.length; i += 3)
-        words.postings[i] = numbers[words.postings[i]!]!
-      joined.addWords(words, numbers, true)
+      joined.addWords(stager.packWords(), numbers)
     }
-    const expected = [...joined.words].sort((a, b) => a[1].first - b[1].first)
+    const expected = [...joined.words].sort((a, b) => joined.first[a[1]]! - joined.first[b[1]]!)
     expect(joined.ordered()).toEqual(expected)
   })
 
   it('keeps the CJK words until they are asked for', () => {
     const joined = new Joined(metas.length)
-    for (const { cjk } of parts) joined.addCjk(cjk)
+    for (const { cjk, numbers } of parts()) joined.addCjk(cjk, numbers)
     expect(joined.cjk.size).toBe(0)
     for (const step of joined.joinCjk()) void step
     expect([...joined.cjk.keys()].sort()).toEqual([...single.cjk.keys].sort())

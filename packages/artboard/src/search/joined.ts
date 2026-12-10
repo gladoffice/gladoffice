@@ -13,23 +13,9 @@ const FIRST_SPAN = 2 ** 24
 /** a reference to a word in a part: the part's number times this, plus the word's place */
 const KEY_SPAN = 2 ** 21
 
-/**
- * A word's tree position (`FIRST_SPAN`) and a reference to each part that contains
- * it (`KEY_SPAN`), in arrival order.
- */
-export interface Occurrences {
-  first: number
-  at: number | number[]
-}
-
 interface Part {
   postings: Int32Array
   offsets: Int32Array
-}
-
-interface JoinedPart extends Part {
-  /** per word: 1 while its documents are not yet in document order */
-  unsorted?: Uint8Array
 }
 
 /**
@@ -60,84 +46,88 @@ export function sortDocuments({ postings, offsets }: Part, k: number): boolean {
  * document in scope order determines where a word enters the tree. Words first found
  * in the same document keep their category's key order, which a prebuilt file takes
  * from the original catalogue. CJK lists are joined when a query needs them.
+ *
+ * A word is a number (design.md, Templates › search index › On a slow CPU): `words` and
+ * `cjk` map to it, and `first` and `refs` hold, for each number, its tree position
+ * (`FIRST_SPAN`) and a reference to each part that contains it (`KEY_SPAN`), in arrival order.
  */
 export class Joined {
-  private readonly parts: JoinedPart[] = []
-  readonly words = new Map<string, Occurrences>()
+  private readonly parts: Part[] = []
+  readonly words = new Map<string, number>()
+  readonly first: number[] = []
+  private readonly refs: (number | number[])[] = []
   /** different words of each document's fields, `FIELDS.length` per document */
   readonly lengths: Int32Array
   /** documents whose words are in */
   docs = 0
-  /** CJK words by their number (`cjkPairKey`) */
-  readonly cjk = new Map<number, Occurrences>()
+  /** CJK words by their key (`cjkPairKey`) */
+  readonly cjk = new Map<number, number>()
   /** a CJK character → the bigrams it starts */
   readonly bigrams = new Map<number, number[]>()
-  private readonly cjkWaiting: [StagedCjk, boolean][] = []
+  private readonly cjkWaiting: [StagedCjk, number[]][] = []
 
   constructor(count: number) {
     this.lengths = new Int32Array(count * FIELDS.length)
   }
 
   /**
-   * `outOfOrder`: the part's documents are numbered in another order than its file's, so a
-   * word's entries may be out of document order. They are sorted when the word is read
-   * (`data`), not here: a search reads a few of the catalogue's words.
+   * Renumbers the part's postings from its own documents to the scope's (`numbers`) while
+   * finding each word's first document, one pass. A word's entries may then be out of
+   * document order; they are sorted when the word is read (`data`): a search reads a few of
+   * the catalogue's words.
    */
   private join<K>(
-    lists: Map<K, Occurrences>,
+    lists: Map<K, number>,
     keys: ArrayLike<K>,
     part: Part,
-    outOfOrder: boolean,
+    numbers: number[],
     added?: (key: K) => void,
   ) {
     const { postings, offsets } = part
-    const unsorted = outOfOrder ? new Uint8Array(keys.length) : undefined
-    const p = this.parts.push({ postings, offsets, unsorted }) - 1
+    const p = this.parts.push(part) - 1
     for (let k = 0; k < keys.length; k++) {
-      let doc = postings[offsets[k]!]!
-      if (unsorted)
-        for (let i = offsets[k]! + 3, end = offsets[k + 1]!; i < end; i += 3) {
-          const next = postings[i]!
-          if (next < postings[i - 3]!) unsorted[k] = 1
-          if (next < doc) doc = next
-        }
+      let doc = FIRST_SPAN
+      for (let i = offsets[k]!, end = offsets[k + 1]!; i < end; i += 3) {
+        const n = numbers[postings[i]!]!
+        postings[i] = n
+        if (n < doc) doc = n
+      }
       const first = doc * FIRST_SPAN + k
       const at = p * KEY_SPAN + k
       const word = lists.get(keys[k]!)
-      if (!word) {
-        lists.set(keys[k]!, { first, at })
+      if (word === undefined) {
+        lists.set(keys[k]!, this.first.push(first) - 1)
+        this.refs.push(at)
         added?.(keys[k]!)
       } else {
-        if (typeof word.at === 'number') word.at = [word.at, at]
-        else word.at.push(at)
-        if (first < word.first) word.first = first
+        const refs = this.refs[word]!
+        if (typeof refs === 'number') this.refs[word] = [refs, at]
+        else refs.push(at)
+        if (first < this.first[word]!) this.first[word] = first
       }
     }
   }
 
-  /**
-   * a part's words without CJK, its documents' numbers in `numbers` (`outOfOrder`: not
-   * ascending, see `join`)
-   */
-  addWords(part: StagedWords, numbers: number[], outOfOrder = false) {
+  /** a part's words without CJK, its own document `i` the scope's `numbers[i]` */
+  addWords(part: StagedWords, numbers: number[]) {
     const fields = FIELDS.length
     for (let i = 0; i < numbers.length; i++)
       for (let field = 0; field < fields; field++)
         this.lengths[numbers[i]! * fields + field] = part.lengths[i * fields + field]!
     this.docs += numbers.length
-    this.join(this.words, part.keys ? part.keys.split('\n') : [], part, outOfOrder)
+    this.join(this.words, part.keys ? part.keys.split('\n') : [], part, numbers)
   }
 
-  /** a part's CJK words, kept until `joinCjk` */
-  addCjk(part: StagedCjk, outOfOrder = false) {
-    this.cjkWaiting.push([part, outOfOrder])
+  /** a part's CJK words, numbered as in `addWords`, kept until `joinCjk` */
+  addCjk(part: StagedCjk, numbers: number[]) {
+    this.cjkWaiting.push([part, numbers])
   }
 
   /** joins the CJK words kept so far, a part a step */
   *joinCjk(): Generator<void, void> {
     for (let next = this.cjkWaiting.shift(); next; next = this.cjkWaiting.shift()) {
-      const [part, outOfOrder] = next
-      this.join(this.cjk, part.keys, part, outOfOrder, (key) => {
+      const [part, numbers] = next
+      this.join(this.cjk, part.keys, part, numbers, (key) => {
         if (key < 0x10000) return
         const first = Math.floor(key / 0x10000) - 1
         const starts = this.bigrams.get(first)
@@ -153,41 +143,36 @@ export class Joined {
    * words put in their first documents' order (a counting sort), then each document's words
    * by their place among its category's keys.
    */
-  ordered(): [string, Occurrences][] {
+  ordered(): [string, number][] {
     const docs = this.lengths.length / FIELDS.length
+    const first = this.first
     const ends = new Int32Array(docs + 1)
-    for (const { first } of this.words.values()) ends[Math.floor(first / FIRST_SPAN) + 1]++
+    for (const word of this.words.values()) ends[Math.floor(first[word]! / FIRST_SPAN) + 1]++
     for (let doc = 0; doc < docs; doc++) ends[doc + 1]! += ends[doc]!
     const next = ends.slice(0, docs)
-    const out = new Array<[string, Occurrences]>(this.words.size)
-    for (const entry of this.words) out[next[Math.floor(entry[1].first / FIRST_SPAN)]!++] = entry
+    const out = new Array<[string, number]>(this.words.size)
+    for (const entry of this.words) out[next[Math.floor(first[entry[1]]! / FIRST_SPAN)]!++] = entry
     for (let doc = 0; doc < docs; doc++) {
       const start = ends[doc]!,
         end = ends[doc + 1]!
       if (end - start < 2) continue
-      const words = out.slice(start, end).sort((a, b) => a[1].first - b[1].first)
+      const words = out.slice(start, end).sort((a, b) => first[a[1]]! - first[b[1]]!)
       for (let i = 0; i < words.length; i++) out[start + i] = words[i]!
     }
     return out
   }
 
   /**
-   * The data MiniSearch would hold for a word: fields and documents in the same order. A
-   * part's entries (document, field, count) are in document order and a document's are all
-   * in one part: the parts' entries merged in document order.
+   * The data MiniSearch would hold for word `word`: fields and documents in the same order.
+   * Once sorted, a part's entries (document, field, count) are in document order and a
+   * document's are all in one part: the parts' entries merged in document order.
    */
-  data({ at }: Occurrences): TermData {
+  data(word: number): TermData {
     const data: TermData = new Map()
+    const at = this.refs[word]!
     const refs = typeof at === 'number' ? [at] : at
     const lists = refs.map((ref) => this.parts[Math.floor(ref / KEY_SPAN)]!)
-    refs.forEach((ref, r) => {
-      const { unsorted } = lists[r]!
-      const k = ref % KEY_SPAN
-      if (unsorted?.[k]) {
-        sortDocuments(lists[r]!, k)
-        unsorted[k] = 0
-      }
-    })
+    refs.forEach((ref, r) => sortDocuments(lists[r]!, ref % KEY_SPAN))
     const next = refs.map((ref, r) => lists[r]!.offsets[ref % KEY_SPAN]!)
     const end = refs.map((ref, r) => lists[r]!.offsets[(ref % KEY_SPAN) + 1]!)
     for (;;) {

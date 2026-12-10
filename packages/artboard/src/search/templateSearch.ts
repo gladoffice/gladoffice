@@ -19,9 +19,8 @@ import {
   type IndexedTemplate,
   type SearchResources,
   type StagedCjk,
-  type StagedWords,
 } from './stage'
-import { Joined, sortDocuments, type Occurrences, type TermData } from './joined'
+import { Joined, sortDocuments, type TermData } from './joined'
 import { treeFiller } from './fill-tree'
 import { decodeWords, decodeCjk, idsFingerprint } from './staged-file.mjs'
 export { foldDiacritics } from './lexicon-shards.mjs'
@@ -158,8 +157,8 @@ interface TermTree {
   get: (term: string) => TermData | undefined
   /** the words that start with `prefix` (itself included) and their data */
   atPrefix: (prefix: string) => Iterable<[string, TermData]>
-  /** stores `data` as the data of `term` */
-  set: (term: string, data: TermData | Occurrences) => void
+  /** stores `data` as the data of `term`: a joined word's number until a search reads it */
+  set: (term: string, data: TermData | number) => void
 }
 
 /** documents kept over all the remembered words of an index: 12 bytes each */
@@ -281,9 +280,9 @@ function quickIndex(mini: MiniSearch<IndexedTemplate>, joined: Joined, cjkBeside
         ? String.fromCharCode(key)
         : String.fromCharCode(Math.floor(key / 0x10000) - 1, key % 0x10000),
     )
-  const built = new WeakMap<Occurrences, TermData>()
-  const data = (value: TermData | Occurrences | undefined) => {
-    if (!value || value instanceof Map) return value
+  const built = new Map<number, TermData>()
+  const data = (value: TermData | number | undefined) => {
+    if (typeof value !== 'number') return value
     let out = built.get(value)
     if (!out) built.set(value, (out = joined.data(value)))
     return out
@@ -340,14 +339,14 @@ function quickIndex(mini: MiniSearch<IndexedTemplate>, joined: Joined, cjkBeside
         const longer = prefix.length === CJK_CODE_LENGTH ? (bigrams.get(key) ?? []) : []
         return [key, ...longer].flatMap((word) => {
           const list = cjk.get(word)
-          return list
+          return list !== undefined
             ? [[word === key ? prefix : cjkWord(word), data(list)!] as [string, TermData]]
             : []
         })
       }
       tree.fuzzyGet = (term, maxDistance) =>
         new Map(
-          [...(fuzzyGet.call(tree, term, maxDistance) as Map<string, [Occurrences, number]>)].map(
+          [...(fuzzyGet.call(tree, term, maxDistance) as Map<string, [number, number]>)].map(
             ([word, [value, distance]]) => [word, [data(value), distance]],
           ),
         )
@@ -520,15 +519,11 @@ interface SearchPart {
 }
 
 /**
- * A file's postings use category-local document numbers: maps them to the scope's. True when
- * `numbers` is not ascending: each word's documents then follow the ranked summary and are
- * sorted when the word is read (`Joined`), never all at once (design.md, Templates › search
- * index › First search in All).
+ * A file's postings use category-local document numbers, which `Joined` maps to the scope's
+ * (`numbers`) as it joins them: the file must have one document per number.
  */
-function renumber(part: (StagedWords | StagedCjk) & { docs: number }, numbers: number[]) {
+function checkCount(part: { docs: number }, numbers: number[]) {
   if (part.docs !== numbers.length) throw new Error('Template search document count changed')
-  for (let i = 0; i < part.postings.length; i += 3) part.postings[i] = numbers[part.postings[i]!]!
-  return numbers.some((n, i) => i > 0 && n < numbers[i - 1]!)
 }
 
 /**
@@ -549,17 +544,18 @@ function arriving(
   const joined = new Joined(metas.length)
   const styles = new Set<string>()
   const parts: SearchPart[] = []
+  // one pass over the scope, not one per category: All has 32 categories and 12,000 templates
+  const byCategory = new Map<string | undefined, number[]>()
+  const unnamed: number[] = []
+  for (const { category } of given) byCategory.set(category, [])
+  metas.forEach((m, i) => (byCategory.get(m.category) ?? unnamed).push(i))
   const sources = given.map((source) => ({
     ...source,
-    numbers: metas.flatMap((m, i) =>
-      source.category === undefined || m.category === source.category ? [i] : [],
-    ),
+    numbers:
+      source.category === undefined ? metas.map((_, i) => i) : byCategory.get(source.category)!,
   }))
-  const named = new Set(given.map((s) => s.category))
-  if (!named.has(undefined)) {
-    const numbers = metas.flatMap((m, i) => (named.has(m.category) ? [] : [i]))
-    if (numbers.length) sources.push({ numbers, resources: {} })
-  }
+  if (!byCategory.has(undefined) && unnamed.length)
+    sources.push({ numbers: unnamed, resources: {} })
   function setText(part: SearchPart, resources: SearchResources) {
     part.resources = resources
     for (const name of styleWords(
@@ -592,7 +588,8 @@ function arriving(
           return n
         })
       }
-      joined.addWords(words, numbers, renumber(words, numbers))
+      checkCount(words, numbers)
+      joined.addWords(words, numbers)
       part.fileNumbers = numbers
       part.fileBuild = words.build
       for (const name of words.styles) styles.add(name)
@@ -617,11 +614,14 @@ function arriving(
   let forget: (() => void) | undefined
   let cjkIn = false
   const treeCjk: StagedCjk[] = []
-  function joinCjk(part: SearchPart, staged: StagedCjk, outOfOrder = false) {
-    if (multilingual) joined.addCjk(staged, outOfOrder)
+  /** a part's CJK words, its own document `i` the scope's `numbers[i]` */
+  function joinCjk(part: SearchPart, staged: StagedCjk, numbers: number[]) {
+    if (multilingual) joined.addCjk(staged, numbers)
     else {
+      const { postings } = staged
+      for (let i = 0; i < postings.length; i += 3) postings[i] = numbers[postings[i]!]!
       // the tree takes the words' documents in order
-      if (outOfOrder) for (let k = 0; k < staged.keys.length; k++) sortDocuments(staged, k)
+      for (let k = 0; k < staged.keys.length; k++) sortDocuments(staged, k)
       treeCjk.push(staged)
     }
     part.cjkIn = true
@@ -633,14 +633,13 @@ function arriving(
     if (!resources) throw new Error('The search data is still loading.')
     const stager = new Stager()
     for (let i = 0; i < part.numbers.length; i++) {
-      const n = part.numbers[i]!
-      const m = metas[n]!
+      const m = metas[part.numbers[i]!]!
       const doc = (part.docs[i] ??= toIndexed(m, resources.extras?.[m.id], resources.styleWords))
-      if (cjk) stager.cjk(doc, n)
-      else stager.add(doc, n)
+      if (cjk) stager.cjk(doc, i)
+      else stager.add(doc, i)
       yield
     }
-    if (cjk) joinCjk(part, stager.packCjk())
+    if (cjk) joinCjk(part, stager.packCjk(), part.numbers)
     else joined.addWords(stager.packWords(), part.numbers)
   }
   const wordSteps = (part: SearchPart) => (part.words ??= stage(part, false))
@@ -675,7 +674,8 @@ function arriving(
         // (a file that names no build, of the earlier format, matches nothing)
         if (!file.build || file.build !== part.fileBuild)
           throw new Error('Template search build changed')
-        joinCjk(part, file, renumber(file, part.fileNumbers))
+        checkCount(file, part.fileNumbers)
+        joinCjk(part, file, part.fileNumbers)
         return
       } catch (error) {
         await fallback(part, part.resources!, error)

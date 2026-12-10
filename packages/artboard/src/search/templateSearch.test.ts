@@ -445,7 +445,7 @@ describe('lazyTemplateSearch', () => {
         )
         await search.prepare('夜')
         expect(search.search('夜')).toEqual(full.search('夜'))
-        const staged = added.mock.calls.map(([, n]) => metas[n]!.category)
+        const staged = added.mock.calls.map(([doc]) => metas.find((m) => m.id === doc.id)!.category)
         expect(staged.filter((c, i) => c !== staged[i - 1]).sort()).toEqual([...categories].sort())
       } finally {
         added.mockRestore()

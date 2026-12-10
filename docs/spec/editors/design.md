@@ -632,6 +632,35 @@ from the text` (`packages/artboard/src/search/templateSearch.test.ts`),
           `sorts a word's documents only when it
 is read` (`packages/artboard/src/search/joined.test.ts`), `a loaded category can be
 searched again offline` (`e2e/web/catalog-split.spec.ts`).
+      - **On a slow CPU** (2026-12-10). The idle-machine check of build b38u met both targets
+        unthrottled (first results 0.46 s) but, with the page's CPU slowed four times
+        (`--cpu-throttle 4`, a mid-range laptop), the first results took 1.68–2.04 s against
+        1.5 s. Everything from the first key to the results is main-thread work: a CPU profile
+        of that search counts decoding and joining the 32 files at about 0.5 s of the slowed
+        thread, filling the tree 0.3 s, the names index 0.13 s and setting up the scope 0.08
+        s, with the gallery's own rendering and the files' unzipping around them. No step can
+        answer before all the files are joined: a word's place in the tree is its first
+        document in the whole scope, and the tree's order is what makes equal scores list as
+        the full index lists them. So the work itself is made smaller, with the same index:
+        - A file's postings keep its own document numbers until they are joined: `Joined`
+          renumbers them into the scope's as it joins the part and finds each word's first
+          document in the same pass (one pass over the postings instead of two), and keeps each
+          word as a number into plain lists, not an object of its own. A word's documents are
+          put in order when a search reads it, as before, without a flag per word: the check
+          is the sort's own scan.
+        - The scope's documents are split by category in one pass, not one pass a category.
+        - Measured 2026-12-10: renumbering and joining the 32 files in a cold Node process
+          93 → 68 ms (five runs each); in Chromium slowed four times
+          (`node tools/measure-template-search.mjs <url> --cpu-throttle 4`, the build before
+          and after alternated, 15 runs each, load average 5–10 from other work) first results
+          2.96 → 2.50 s and the longest task 241 → 199 ms (medians); the result lists of 30
+          queries in seven languages, asked in both orders, the same id for id. The
+          idle-machine number against 1.5 s is left to TODO.md. Not taken up: answering from
+          part of the files (it changes the ties), a worker for decoding (it was removed with
+          the staging pool), fetching the files before the first key (quality.md, Template
+          library: the data is fetched at a search).
+        - Acceptance: `renumbers a part's documents as it joins them` (`packages/artboard/src/search/joined.test.ts`),
+          with the tests above that compare the joined index with the full one.
       - Acceptance: `a prebuilt category file decodes to what the text stages`, `encodes
 and decodes words and CJK words, empty files and documents without words`
         (`packages/artboard/src/search/staged-file.test.ts`), `the search index files built from the text
