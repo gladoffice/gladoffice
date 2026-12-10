@@ -252,6 +252,80 @@ window's own page may call, only listed commands, only on granted paths.
   cannot forge it: a `File` it builds itself has no path, and the preload is the only way to
   the IPC.
 
+### IPC calls
+
+What crosses `gladoffice:invoke`, so the page's transport (step 3) and the gate (step 4)
+agree:
+
+- **Arguments.** `invoke(command, args, body?)`. `args` is a plain object holding the
+  command's named arguments as the page passes them to Tauri today, in camelCase
+  (`{ path, offset, length }`, `{ suggestedName, currentPath, filters }`); a command
+  without arguments takes `{}` or nothing. Bytes the Tauri call sent as the raw body, with
+  their names percent-encoded in headers, go as `body`, a `Uint8Array`, and those names
+  move into `args`: `write_file` `{ path }`, `git_changes` `{ path }`, `git_commit`
+  `{ path, message }`, `bridge_send` `{}`, `fetch_send` `{ request }` with `request` the
+  object itself, not its JSON. A command without bytes refuses a body. `agent_start` takes
+  `{ entry }`: the agent's lines come as `agent-message` events.
+- **Answers.** The value, with bytes as a `Uint8Array`. A refusal or failure rejects with
+  its text, a plain string, as Tauri's `invoke` did (`'cancelled'`, `'not-found'`, the save
+  refusals), never Electron's "Error invoking remote method" wrapper: the main process
+  answers `{ ok }` or `{ error }` and the preload unwraps it.
+- **Events.** One channel, `gladoffice:event`, `(name, payload)`, sent to the main window
+  only: `window-maximized`, `close-requested`, `open-files`, `bridge-mail`,
+  `agent-message`, `update-status`.
+- **The gate's checks, in order.** The sender is the main window and the calling frame's
+  origin is `app://gladoffice` (the top frame or an editor frame; a content frame, and a
+  sandboxed frame, whose origin is opaque, are refused); the command is in `COMMANDS`; a
+  top-frame-only command (`keychain_*`, `agent_*`, `bridge_*`, `clear_app_data`: the
+  shell's, ai.md, Keys stay in the shell) comes from the top frame; `args` has only the
+  command's keys, each of its type and within its bound (a path at most 32,768
+  characters; every text, list and number bounded per argument); `body` is there exactly
+  when the command takes bytes. Paths are not resolved here: the addon checks each against
+  the grants, as the Tauri commands did. `updates_check`, `updates_install` and
+  `updates_open_download` join `COMMANDS` with step 7; `native_*` go over the compute port
+  (step 5), never through the gate.
+- **The app's folders.** `config` and `data` are Electron's `userData`; `cache` is
+  `<userData>/native-cache` (downloaded updates); Chromium's HTTP cache is
+  `<userData>/Cache`. The addon protects `userData` from every grant, so no command reaches
+  the app's own files.
+- **Dialogs** are modal to the main window. `pick_open_files` and `pick_save_file` start
+  where the addon's `dialogStart` says (desktop.md, Dialog start folder); the save
+  dialog's file name is the suggested name only when `plainName` keeps it; what is picked
+  goes to `filesPicked` (granted, remembered as the last folder). `pick_folder` starts at
+  `folderDialogStart(currentPath)` when the page names a document, else where the system
+  chooses, and its folder goes to `folderPicked` (granted, not remembered).
+- **A dropped file.** `pathOf(file)` in the preload tells the main process the path on a
+  channel of its own (`gladoffice:dropped`), which the page cannot reach, before it
+  returns it; the addon grants it as a launch file is granted (`fileDropped`: an existing
+  file or a document folder). Messages from one renderer keep their order, so the grant
+  lands before the page's next call.
+- **Launches.** The first instance's `process.argv`, a second launch's `argv` and `cwd`
+  (`second-instance`) and macOS `open-file` go to the addon (`launchArgs`, `launchFiles`)
+  and nowhere else: an argument only ever names a file to open. In a development run the
+  script after Electron's own path is dropped first. A packaged app started with a
+  Chromium or V8 debugging switch (`--remote-debugging-*`, `--inspect*`, `--js-flags`)
+  exits before it opens a window.
+- **Window state.** `window-state.json` in the config folder: `{ x, y, width, height,
+maximized, fullScreen }`, the normal bounds, written whenever the window is asked to
+  close. The position is used only when the window's top strip (its first 40 px, at least
+  100 px of its width) lies on a display's work area; otherwise only the size, centred. A
+  missing or broken file starts at 1280 × 820.
+- **Close guard**, as `close_guard.rs` did: `close_guard_arm` arms it; while armed, the
+  window's `close` is prevented, and the first one sends `close-requested` and starts a
+  12 s fallback that destroys the window; `close_window_now` destroys it; a main-frame
+  navigation disarms it and calls the addon's `pageLoading`.
+- **Agent confirmation** (step 6). The addon's `confirm({ title, message, allow, cancel })`
+  is `dialog.showMessageBox` on the main window with those two buttons, Cancel the default
+  and the Escape answer; only Allow answers true.
+
+Acceptance (Vitest, `apps/desktop/electron/*.test.ts`): `an unknown command is refused`,
+`a frame of another origin is refused`, `an editor frame may call, but not a top-frame-only
+command`, `unknown keys, wrong types and oversized values are refused`, `a body is refused
+where no bytes are taken and required where they are`, `the commands are the addon's
+exports and Electron's own`, `every close request waits for the page's pending version`,
+`a remembered position is used only on a visible display`, `a launch's arguments only name
+files`, `a packaged app refuses debugging switches`.
+
 ## Loading code under the app scheme
 
 Lessons from the Linux webview (2026-12-10: the image editor's format worker failed under

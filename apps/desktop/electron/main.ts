@@ -1,25 +1,39 @@
 // SPDX-License-Identifier: Apache-2.0
 // The desktop app's main process (docs/spec/desktop-electron.md): the window, the app's two
-// schemes, the window commands and the rules that keep the page to its own origin.
+// schemes, the IPC gate in front of the addon, the system dialogs, the close guard, the
+// window's state, launches and the rules that keep the page to its own origin.
 import { join } from 'node:path'
 import {
   BrowserWindow,
   MessageChannelMain,
   app,
+  dialog,
   ipcMain,
   protocol,
+  screen,
   session,
   shell,
   type IpcMainEvent,
   type IpcMainInvokeEvent,
 } from 'electron'
+import { loadAddon, nativeFiles, type Addon } from './addon'
+import { CloseGuard, FALLBACK_MS } from './close-guard'
+import { confirmAgents, dialogCommands } from './dialogs'
+import { answer, makeGate, type Caller } from './gate'
+import { debuggingSwitch, launchArgv } from './launch'
 import { APP_HOST, desktopCsp, serveApp, serveContent } from './serve'
+import { placeOn, readWindowState, writeWindowState } from './window-state'
 
 /** the apps' CSP with our own sites, made at build time (electron/build.mjs) */
 declare const __GLADOFFICE_CSP__: string
+/** apps/desktop/package.json's version, made at build time */
+declare const __GLADOFFICE_VERSION__: string
 
 const APP_ORIGIN = `app://${APP_HOST}`
 const CSP = desktopCsp(__GLADOFFICE_CSP__)
+
+// a packaged app answers no one who started it with a debugger (IPC calls, Launches)
+if (app.isPackaged && debuggingSwitch(process.argv)) app.exit(1)
 
 // before `ready`, as Electron requires; `standard` gives the schemes real origins, `secure`
 // makes them trustworthy, which cross-origin isolation and WebCodecs need
@@ -44,7 +58,8 @@ protocol.registerSchemesAsPrivileged([
 if (process.env.GLADOFFICE_USER_DATA) app.setPath('userData', process.env.GLADOFFICE_USER_DATA)
 
 // out/main.cjs sits four folders below the repository in a development run
-const repo = join(__dirname, '../../../..')
+const desktop = join(__dirname, '../..')
+const repo = join(desktop, '../..')
 const folders = app.isPackaged
   ? { app: join(app.getAppPath(), 'dist'), content: join(app.getAppPath(), 'dist-usercontent') }
   : {
@@ -55,13 +70,20 @@ const folders = app.isPackaged
 const PERMISSIONS = new Set(['clipboard-sanitized-write', 'fullscreen', 'local-fonts', 'media'])
 
 let window: BrowserWindow | null = null
+let addon: Addon | undefined
+const guard = new CloseGuard()
+// macOS can hand files over before `ready`, when the addon is not loaded yet
+const earlyFiles: string[] = []
 
-const WINDOW_COMMANDS: Record<string, (w: BrowserWindow) => unknown> = {
-  window_minimize: (w) => w.minimize(),
-  window_toggle_maximize: (w) => (w.isMaximized() ? w.unmaximize() : w.maximize()),
-  window_close: (w) => w.close(),
-  window_is_maximized: (w) => w.isMaximized(),
+const send = (event: string, payload: unknown) =>
+  window?.webContents.send('gladoffice:event', event, payload)
+
+function mainWindow(): BrowserWindow {
+  if (!window) throw new Error('The app window is closed.')
+  return window
 }
+
+const windowState = () => join(app.getPath('userData'), 'window-state.json')
 
 function isAppUrl(url: string): boolean {
   try {
@@ -72,10 +94,20 @@ function isAppUrl(url: string): boolean {
   }
 }
 
+function caller(event: IpcMainEvent | IpcMainInvokeEvent): Caller {
+  const frame = event.senderFrame
+  return {
+    mainWindow: !!window && event.sender === window.webContents,
+    top: !!frame && frame === event.sender.mainFrame,
+    origin: frame?.origin,
+  }
+}
+
 function createWindow(): void {
+  const state = readWindowState(windowState())
+  const areas = screen.getAllDisplays().map((display) => display.workArea)
   window = new BrowserWindow({
-    width: 1280,
-    height: 820,
+    ...placeOn(state, areas),
     minWidth: 720,
     minHeight: 480,
     title: 'GladOffice',
@@ -95,18 +127,38 @@ function createWindow(): void {
     },
   })
   const current = window
+  if (state.maximized) current.maximize()
+  if (state.fullScreen) current.setFullScreen(true)
   current.once('ready-to-show', () => current.show())
-  const maximized = () =>
-    current.webContents.send('gladoffice:event', 'window-maximized', current.isMaximized())
+  const maximized = () => send('window-maximized', current.isMaximized())
   current.on('maximize', maximized)
   current.on('unmaximize', maximized)
+  current.on('close', (event) => {
+    writeWindowState(windowState(), {
+      ...current.getNormalBounds(),
+      maximized: current.isMaximized(),
+      fullScreen: current.isFullScreen(),
+    })
+    const held = guard.request()
+    if (held === 'pass') return
+    event.preventDefault()
+    if (held === 'held') return
+    send('close-requested', null)
+    // a hung page never answers
+    setTimeout(() => current.isDestroyed() || current.destroy(), FALLBACK_MS)
+  })
   current.on('closed', () => {
     window = null
+  })
+  current.webContents.on('did-start-navigation', (details) => {
+    if (!details.isMainFrame || details.isSameDocument) return
+    guard.pageLoading()
+    addon?.pageLoading()
   })
   void current.loadURL(`${APP_ORIGIN}/`)
 }
 
-function guard(): void {
+function protect(): void {
   app.on('web-contents-created', (_, contents) => {
     contents.on('will-navigate', (event, url) => {
       if (!isAppUrl(url)) event.preventDefault()
@@ -132,41 +184,111 @@ function guard(): void {
   })
 }
 
-const fromApp = (event: IpcMainEvent | IpcMainInvokeEvent): boolean =>
-  !!window && event.sender === window.webContents && event.senderFrame?.origin === APP_ORIGIN
-
-ipcMain.handle('gladoffice:invoke', (event, command: unknown) => {
-  if (!fromApp(event)) throw new Error('Refused: not the app window')
-  if (typeof command !== 'string' || !Object.hasOwn(WINDOW_COMMANDS, command))
-    throw new Error(`Unknown command: ${String(command)}`)
-  return WINDOW_COMMANDS[command]!(window!)
-})
-
-// Until the compute process (migration step 5) serves the port, every native call fails and
-// the page takes its WASM path.
-ipcMain.on('gladoffice:compute-port', (event, nonce: unknown) => {
-  if (!fromApp(event) || typeof nonce !== 'string') return
-  const { port1, port2 } = new MessageChannelMain()
-  port1.on('message', ({ data }) =>
-    port1.postMessage({ id: (data as { id?: unknown }).id, error: 'no native compute yet' }),
+function startAddon(): Addon {
+  const files = nativeFiles(app.isPackaged, process.resourcesPath, desktop)
+  const loaded = loadAddon(files.addon)
+  const userData = app.getPath('userData')
+  const optionalPath = (name: 'documents' | 'home') => {
+    try {
+      return app.getPath(name)
+    } catch {
+      return null
+    }
+  }
+  loaded.start(
+    {
+      config: userData,
+      data: userData,
+      cache: join(userData, 'native-cache'),
+      documents: optionalPath('documents'),
+      home: optionalPath('home'),
+      resources: [process.resourcesPath],
+      web: folders.app,
+      engine: files.engine,
+    },
+    __GLADOFFICE_VERSION__,
+    // packaging (step 8) names the package; a development run updates nothing
+    'other',
+    join(userData, 'Cache'),
+    ({ event, payload }) => send(event, payload),
+    (text) => confirmAgents(dialog, window, text),
   )
-  port1.start()
-  event.sender.postMessage('gladoffice:compute-port', nonce, [port2])
-})
+  return loaded
+}
+
+function deliver(opened: unknown): void {
+  if (opened) send('open-files', opened)
+}
+
+function serveCommands(native: Addon): void {
+  const electron = {
+    ...dialogCommands(dialog, native, mainWindow),
+    close_guard_arm: () => guard.arm(),
+    close_window_now: () => mainWindow().destroy(),
+    window_minimize: () => mainWindow().minimize(),
+    window_toggle_maximize: () => {
+      const current = mainWindow()
+      if (current.isMaximized()) current.unmaximize()
+      else current.maximize()
+    },
+    window_close: () => mainWindow().close(),
+    window_is_maximized: () => mainWindow().isMaximized(),
+    clear_web_cache: () => session.defaultSession.clearCache(),
+    // the page clears its own storage and reloads
+    clear_app_data: async () => {
+      await native.clear_app_data()
+      await session.defaultSession.clearStorageData()
+      await session.defaultSession.clearCache()
+    },
+  }
+  const gate = makeGate({ origin: APP_ORIGIN, addon: native, electron })
+  ipcMain.handle('gladoffice:invoke', (event, command: unknown, args: unknown, body: unknown) =>
+    answer(async () => gate(caller(event), command, args, body)),
+  )
+  ipcMain.on('gladoffice:dropped', (event, path: unknown) => {
+    const from = caller(event)
+    if (!from.mainWindow || !from.top || from.origin !== APP_ORIGIN) return
+    if (typeof path === 'string' && path.length <= 32_768) native.fileDropped(path)
+  })
+  // Until the compute process (migration step 5) serves the port, every native call fails
+  // and the page takes its WASM path.
+  ipcMain.on('gladoffice:compute-port', (event, nonce: unknown) => {
+    const from = caller(event)
+    if (!from.mainWindow || from.origin !== APP_ORIGIN || typeof nonce !== 'string') return
+    const { port1, port2 } = new MessageChannelMain()
+    port1.on('message', ({ data }) =>
+      port1.postMessage({ id: (data as { id?: unknown }).id, error: 'no native compute yet' }),
+    )
+    port1.start()
+    event.sender.postMessage('gladoffice:compute-port', nonce, [port2])
+  })
+}
 
 if (!app.requestSingleInstanceLock()) {
   app.quit()
 } else {
-  app.on('second-instance', () => {
+  app.on('second-instance', (_, argv, cwd) => {
+    deliver(addon?.launchArgs(launchArgv(argv, !app.isPackaged), cwd))
     if (!window) return
     if (window.isMinimized()) window.restore()
     window.focus()
   })
+  app.on('open-file', (event, path) => {
+    event.preventDefault()
+    if (addon) deliver(addon.launchFiles([path]))
+    else earlyFiles.push(path)
+  })
   app.on('window-all-closed', () => app.quit())
+  app.on('will-quit', () => addon?.shutdown())
   void app.whenReady().then(() => {
     protocol.handle('app', (request) => serveApp(folders.app, CSP, request))
     protocol.handle('gladoffice-content', (request) => serveContent(folders.content, request))
-    guard()
+    protect()
+    addon = startAddon()
+    serveCommands(addon)
+    // queued until the page asks (get_launch_files)
+    addon.launchArgs(launchArgv(process.argv, !app.isPackaged), process.cwd())
+    if (earlyFiles.length) addon.launchFiles(earlyFiles.splice(0))
     createWindow()
   })
 }

@@ -278,6 +278,14 @@ fn deliver(files: Vec<gladoffice_desktop_core::Opened>) -> Result<Value> {
     to_js(Ok(ready))
 }
 
+/// A file dropped on the page, its path told by the preload (desktop-electron.md, IPC calls):
+/// granted as a launch file is, never handed to the page from here.
+#[napi]
+pub fn file_dropped(path: String) -> Result<()> {
+    grant_opened(&app()?.grants, &openable_files([PathBuf::from(path)]));
+    Ok(())
+}
+
 #[napi(js_name = "get_launch_files")]
 pub fn get_launch_files() -> Result<Value> {
     to_js(Ok(app()?.launch.0.lock().unwrap().drain()))
