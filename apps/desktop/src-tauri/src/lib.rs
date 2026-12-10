@@ -62,6 +62,8 @@ mod fonts;
 mod keychain;
 // the Linux webview's environment and distribution (docs/spec/desktop.md, Linux media)
 pub mod linux_webview;
+// native compute (docs/spec/native-compute.md)
+mod native;
 mod openh264; // OpenH264 from Cisco, opt-in, Linux (docs/spec/desktop.md)
 mod storage;
 mod system_region;
@@ -656,7 +658,9 @@ pub fn run() {
             openh264::openh264_start,
             openh264::openh264_encode,
             openh264::openh264_finish,
-            openh264::openh264_licence
+            openh264::openh264_licence,
+            native::native_caps,
+            native::native_echo
         ])
         .setup(|app| {
             // the app's own settings (local agents, granted paths) are never a document
