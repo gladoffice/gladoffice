@@ -228,7 +228,7 @@ export class EditorState {
     request.replaced?.()
   }
   /** the open dialog's armed eyedropper: the next canvas press goes to it (ToolContext.pickPoint) */
-  pointPick: ((x: number, y: number) => void) | null = null
+  pointPick = $state.raw<((x: number, y: number) => void) | null>(null)
   /** the dialog sits in the middle of the canvas (a save's questions) instead of beside it */
   dialogCentred = $state(false)
   /** the dialog is its own modal `<dialog>` (DialogOptions.modal) */
@@ -427,7 +427,8 @@ export class EditorState {
     const outlined = this.handler
       ? this.handler.brushOutline
       : ['brush', 'eraser', 'smudge'].includes(this.tool)
-    if (!outlined || this.held || this.busy || this.cursor === 'grab') return null
+    // a dialog's armed eyedropper shows its crosshair instead
+    if (!outlined || this.held || this.busy || this.cursor === 'grab' || this.pointPick) return null
     return this.brush.size * this.view.zoom
   })
   /** the canvas's CSS cursor: the brush outline where a cursor image can be it, else hidden for the outline element */

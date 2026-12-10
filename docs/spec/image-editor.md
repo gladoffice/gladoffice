@@ -1961,13 +1961,21 @@ the user can fine-tune it in that adjustment's dialog.
 - **Auto Enhance…** (dialog): the active layer is analysed (tone and colour on a copy of at most
   about one megapixel, as above; noise and softness on a full-resolution crop of
   at most 1024 × 1024 from its middle):
-  - exposure: the joint histogram's 0.1 % and 99.9 % points and the mean luma ("Too dark" below
-    a mean of 90, "Too bright" above 170, "Low contrast" when the points span less than 180
-    levels);
-  - colour cast: CIELAB a\* and b\* of the mid-tones' mean colour ("Warm cast", "Cool cast",
-    "Green cast", "Magenta cast" when its chroma is above 4; the larger of a\* and b\* names it);
+  - exposure: the joint histogram's 0.1 % and 99.9 % points and the mean luma ("Too dark" for a
+    mean below 110 with the white point below 200 and the black point below 40, so a night
+    scene that keeps its highlights is not; "Too bright" for a mean above 170 with the black
+    point above 60, so a product on white that keeps its shadows is not; "Low contrast" when the
+    points span less than 180 levels);
+  - colour cast: what should be grey shows a cast, so only near-grey pixels count (largest minus
+    smallest channel at most half the largest): the mean, in linear light, of the near-grey
+    mid-tones' colour and the near-grey highlights' colour (luma above 190, when at least 0.5 %
+    of the samples), as CIELAB a\* and b\* ("Warm cast", "Cool cast", "Green cast", "Magenta
+    cast" when its chroma is above 20; the larger of a\* and b\* names it). Its Temperature and
+    Tint are the ones that make that colour neutral (the dialog's Auto and Image › Auto Color
+    keep shades of grey over all mid-tones, as above);
   - noise: the median absolute response of Immerkaer's Laplacian difference kernel on luma
-    (σ ≈ median / (0.6745 · 6), robust to edges); "Visible noise" above σ = 2.5;
+    (σ ≈ median / (0.6745 · 6), robust to edges); "Visible noise" above σ = 5 (fine texture,
+    stone, denim or pencil, measures up to σ ≈ 5 with no noise);
   - softness: the variance of the 4-neighbour Laplacian of luma less the noise's share
     (20 σ²); "Slightly soft" below 120 where the picture has detail (luma deviation above 12);
   - black and white: mean chroma (largest minus smallest channel) below 3; then the colour
@@ -1985,13 +1993,28 @@ the user can fine-tune it in that adjustment's dialog.
   noise's strength, Levels' points and gamma towards neutral, Temperature and Tint, and Unsharp
   mask's amount.
 
+  Tuning (2026-12-10): 40 photos drawn at random (seed 10) from the picture library's `photo`
+  medium (`packages/templates/assets/picture-mediums.json`: product shots on white, interiors,
+  street and night scenes, textiles, a pencil portrait), each analysed as it is and as seven
+  degraded copies: dark (gamma 2.2, × 0.6), flat (70 + 0.45 v), bright (70 + 1.1 v), cool (red
+  × 0.88, blue × 1.15), warm (red × 1.12, blue × 0.82), noisy (σ 9 luma and σ 4 chroma noise)
+  and soft (Gaussian blur, radius 2.5). With the thresholds above: originals 33 of 40 "Looks
+  fine" (the other 7 a warm or cool cast, all warm-lit or strongly coloured scenes: a cinema,
+  lamp light, yellow paper, a carved gourd, a night sky); dark 39 "Too dark"; flat 40 "Low
+  contrast"; bright 28 "Too bright" and 3 "Low contrast"; warm 30 a cast; noisy 40 "Visible
+  noise"; soft 31 "Slightly soft" (the rest smooth subjects with little detail to lose). Cool
+  copies are found 2 times in 40: a blue shift of that size measures less than a warm scene's
+  own colour, and Image › Auto Color still corrects it. A cast threshold of 15 finds 36 warm and
+  6 cool copies but flags 11 originals.
+
 - **AI and command line** (One core, thin shells): `autoTone` and `autoColor` (adjust group;
   `layer`), and `autoEnhance` (adjust group; `analyse: true` returns the findings and the
   planned values without changing anything, the active layer included, and on the command line
   without writing the file, as `pickColor`; `steps` sets a step's strength 0–100, 0 leaves it
   out, an omitted step keeps the suggestion: 100 when needed, else 0). They are `image_apply`
-  ops in the app, the CLI and MCP alike; like the other filter ops, the app's assistant runs
-  Auto Enhance on the page, not in the filter worker. Acceptance
+  ops in the app, the CLI and MCP alike. The app's assistant runs Auto Enhance in the filter
+  worker like the dialog's OK (`ApplyEnv.filter`, stopped with the run); the command line, which
+  has no worker, runs it in its own process. Acceptance
   (`packages/cli/tests/image.test.ts`): `image apply with only autoEnhance's analyse writes
 nothing back`.
 

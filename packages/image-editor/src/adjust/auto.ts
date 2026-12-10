@@ -278,24 +278,43 @@ function labAb(r: number, g: number, b: number): [number, number] {
   return [500 * (x - y), 200 * (y - z)]
 }
 
-/** the mid-tones' mean colour as a* and b*, and the mean chroma (largest minus smallest channel) */
-function colourOf(s: Uint8Array): { a: number; b: number; chroma: number } {
-  const m = [0, 0, 0]
-  let n = 0
+/**
+ * The cast: `grey`, the mean of the near-grey mid-tones' colour and the near-grey highlights'
+ * colour (when at least 0.5 % of the samples are highlights) in linear light, as a* and b*;
+ * and the mean chroma (largest minus smallest channel)
+ */
+function colourOf(s: Uint8Array) {
+  // [r, g, b, count] in linear light: the mid-tones, the highlights
+  const mid = [0, 0, 0, 0]
+  const high = [0, 0, 0, 0]
   let chroma = 0
   for (let i = 0; i < s.length; i += 3) {
     const r = s[i]!
     const g = s[i + 1]!
     const b = s[i + 2]!
-    chroma += Math.max(r, g, b) - Math.min(r, g, b)
-    if (!midtone(r, g, b)) continue
-    m[0]! += LINEAR[r]!
-    m[1]! += LINEAR[g]!
-    m[2]! += LINEAR[b]!
-    n++
+    const max = Math.max(r, g, b)
+    const spread = max - Math.min(r, g, b)
+    chroma += spread
+    // a cast shows in what should be grey: strongly coloured pixels are the scene's own colour
+    if (spread > 0.5 * max) continue
+    const at = (m: number[]) => {
+      m[0]! += LINEAR[r]!
+      m[1]! += LINEAR[g]!
+      m[2]! += LINEAR[b]!
+      m[3]!++
+    }
+    if (midtone(r, g, b)) at(mid)
+    // warm light and coloured objects tint the mid-tones; a cast tints the whites too
+    if (luma(r, g, b) > 190) at(high)
   }
-  const [a, b] = n ? labAb(m[0]! / n, m[1]! / n, m[2]! / n) : [0, 0]
-  return { a, b, chroma: s.length ? chroma / (s.length / 3) : 0 }
+  const n = s.length / 3
+  const both = [mid, high].filter((m, i) => m[3]! > (i ? 0.005 * n : 0))
+  // the two groups' mean colours, averaged
+  const grey = [0, 1, 2].map((c) =>
+    both.length ? both.reduce((sum, m) => sum + m[c]! / m[3]!, 0) / both.length : 1,
+  ) as unknown as Rgb
+  const [a, b] = labAb(...grey)
+  return { a, b, chroma: n ? chroma / n : 0, grey }
 }
 
 /** the standard deviation of luma over the samples */
@@ -310,17 +329,20 @@ export function analyse(p: Pixels, mask?: Mask): Plan {
   const s = samples(p, mask)
   const { black, white, mean } = points(s)
   const tone = toneOf(s)
+  // the thresholds were tuned on 40 library photos and their degraded copies (the spec's
+  // Auto Enhance tuning): a night scene is dark but keeps its highlights, a white-backed
+  // product is bright but keeps its shadows
   const toneFinding: LateKey =
-    mean < 90
+    mean < 110 && white < 200 && black < 40
       ? 'autoTooDark'
-      : mean > 170
+      : mean > 170 && black > 60
         ? 'autoTooBright'
         : white - black < 180
           ? 'autoLowContrast'
           : 'autoFine'
-  const { a, b, chroma } = colourOf(s)
+  const { a, b, chroma, grey: castRgb } = colourOf(s)
   const grey = chroma < 3
-  const cast = Math.hypot(a, b) > 4
+  const cast = Math.hypot(a, b) > 20
   const colorFinding: LateKey = !cast
     ? 'autoFine'
     : Math.abs(b) >= Math.abs(a)
@@ -330,13 +352,21 @@ export function analyse(p: Pixels, mask?: Mask): Plan {
       : a > 0
         ? 'autoMagentaCast'
         : 'autoGreenCast'
-  const tt = grey ? { temperature: 0, tint: 0 } : castTemperatureTint(s)
+  // corrected from the same near-grey colour the cast was measured on, not the whole
+  // picture's, so a scene's own colours are not pulled toward grey
+  const y = 0.2126 * castRgb[0] + 0.7152 * castRgb[1] + 0.0722 * castRgb[2]
+  const tt = grey
+    ? { temperature: 0, tint: 0 }
+    : temperatureTintOf(
+        castRgb.map((v) => (y / Math.max(v, 1e-6)) ** (1 / GAMMA)) as unknown as Rgb,
+      )
   const { sigma, laplace } = noiseAndDetail(p)
   const sharpness = laplace - 20 * sigma * sigma
   const soft = lumaDeviation(s, mean) > 12 && sharpness < 120
   const neutral = tone.black === 0 && tone.white === 255 && tone.gamma === 1
   const steps: Step[] = [
-    { id: 'noise', needed: sigma > 2.5, finding: sigma > 2.5 ? 'autoNoise' : 'autoFine' },
+    // fine texture (stone, denim, pencil) measures up to σ 5; shot noise above
+    { id: 'noise', needed: sigma > 5, finding: sigma > 5 ? 'autoNoise' : 'autoFine' },
     { id: 'tone', needed: toneFinding !== 'autoFine' && !neutral, finding: toneFinding },
     ...(grey
       ? []

@@ -114,8 +114,14 @@ describe('auto adjustments', () => {
       expect(Math.abs(r! - g!), `x ${x}`).toBeLessThanOrEqual(2)
       expect(Math.abs(b! - g!), `x ${x}`).toBeLessThanOrEqual(2)
     }
-    // the cast is named by Auto Enhance's analysis
-    expect(analyse(p).steps.find((s) => s.id === 'color')).toMatchObject({
+    // so mild a cast is not one of Auto Enhance's findings (a warm scene measures as much);
+    // a strong one is
+    expect(analyse(p).steps.find((s) => s.id === 'color')).toMatchObject({ needed: false })
+    const strong = picture(160, 8, (x) => {
+      const v = 40 + x
+      return [Math.round(v * 1.2), v, Math.round(v * 0.7)]
+    })
+    expect(analyse(strong).steps.find((s) => s.id === 'color')).toMatchObject({
       needed: true,
       finding: 'autoWarmCast',
     })
@@ -385,5 +391,19 @@ describe('auto adjustments', () => {
       changed: false,
     })
     expect(doc.active).toBe(0)
+  })
+
+  it("the app's autoEnhance runs through the filter worker's hook", async () => {
+    const dark = picture(32, 32, (x, y) => [20 + x + y, 20 + x + y, 30 + x + y])
+    const doc = new PictureDoc(32, 32, dark)
+    const calls: string[] = []
+    const filter = async (name: string, _: unknown, src: { data: Uint8ClampedArray }) => {
+      calls.push(name)
+      return { ...src, data: new Uint8ClampedArray(src.data.length).fill(200) } as never
+    }
+    const env = { filter } as unknown as Parameters<typeof applyImageOps>[2]
+    expect(await applyImageOps(doc, [{ op: 'autoEnhance' }], env)).toMatchObject({ changed: true })
+    expect(calls).toEqual(['auto-enhance'])
+    expect(doc.layer.pixels.data[0]).toBe(200)
   })
 })
