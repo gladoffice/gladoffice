@@ -339,7 +339,7 @@ function quickIndex(mini: MiniSearch<IndexedTemplate>, joined: Joined, cjkBeside
         const longer = prefix.length === CJK_CODE_LENGTH ? (bigrams.get(key) ?? []) : []
         return [key, ...longer].flatMap((word) => {
           const list = cjk.get(word)
-          return list
+          return list !== undefined
             ? [[word === key ? prefix : cjkWord(word), data(list)!] as [string, TermData]]
             : []
         })

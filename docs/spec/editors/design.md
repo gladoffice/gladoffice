@@ -649,6 +649,16 @@ searched again offline` (`e2e/web/catalog-split.spec.ts`).
           put in order when a search reads it, as before, without a flag per word: the check
           is the sort's own scan.
         - The scope's documents are split by category in one pass, not one pass a category.
+        - Measured 2026-12-10: renumbering and joining the 32 files in a cold Node process
+          93 → 68 ms (five runs each); in Chromium slowed four times
+          (`node tools/measure-template-search.mjs <url> --cpu-throttle 4`, the build before
+          and after alternated, 15 runs each, load average 5–10 from other work) first results
+          2.96 → 2.50 s and the longest task 241 → 199 ms (medians); the result lists of 30
+          queries in seven languages, asked in both orders, the same id for id. The
+          idle-machine number against 1.5 s is left to TODO.md. Not taken up: answering from
+          part of the files (it changes the ties), a worker for decoding (it was removed with
+          the staging pool), fetching the files before the first key (quality.md, Template
+          library: the data is fetched at a search).
         - Acceptance: `renumbers a part's documents as it joins them` (`packages/artboard/src/search/joined.test.ts`),
           with the tests above that compare the joined index with the full one.
       - Acceptance: `a prebuilt category file decodes to what the text stages`, `encodes
