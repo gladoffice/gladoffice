@@ -125,7 +125,8 @@ CompressionStream.
 gives the results in the items' order; `batchLimit()` is how many files a batch processes at
 once (half the cores, 1 to 4, within the memory). Batch convert, Batch images, the picture
 format workers and the build's compressed sizes use it (docs/spec/native-compute.md,
-Multi-core batch). Pure, no DOM. Tests: `tests/map-limited.test.ts`.
+Multi-core batch). Plain JavaScript with its types beside it (`map-limited.d.mts`), as the
+build's config loads it in Node; no DOM. Tests: `tests/map-limited.test.ts`.
 
 ## Search in any language
 

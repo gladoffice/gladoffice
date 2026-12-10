@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
-import { batchLimit, mapLimited } from '../src/map-limited'
+import { batchLimit, mapLimited } from '../src/map-limited.mjs'
 
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms))
 
