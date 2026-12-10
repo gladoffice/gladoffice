@@ -6,7 +6,9 @@
  * own origin. Apple Pages, Numbers and Keynote only open, each through its family's module,
  * and Visio and Publisher through Impress (as a presentation), where the deployed build has
  * the import filter (`Manifest.reads`). A module downloads only when a file needs it (about
- * 26 MB brotli each).
+ * 26 MB brotli each). The desktop app converts through the user's installed LibreOffice
+ * instead when it found one, and falls back to the modules on any native failure
+ * (docs/spec/native-compute.md, LibreOffice).
  *
  * Until the modules are deployed (`convert/manifest.json`) or where the page is not
  * cross-origin isolated (the build uses threads), `convert` rejects with
@@ -14,6 +16,7 @@
  */
 
 import { frameRunner } from './frame'
+import { invokeNative, nativeCaps, withNativeFallback } from './native-compute-shim'
 
 export type ConvertFormat = WritableFormat | OpenOnlyFormat
 /** The formats the converter reads and writes. */
@@ -114,7 +117,28 @@ export interface Runner {
   ): Promise<ConvertResult>
 }
 
-type Env = { base?: string; isolated?: boolean; runner?: Runner }
+/**
+ * The desktop app's installed LibreOffice (docs/spec/native-compute.md, LibreOffice);
+ * replaceable in tests.
+ */
+export interface NativeConverter {
+  convert(
+    bytes: Uint8Array,
+    job: { from: ConvertFormat; to: WritableFormat; filter: string },
+  ): Promise<Uint8Array>
+}
+
+type Env = { base?: string; isolated?: boolean; runner?: Runner; native?: NativeConverter | null }
+
+/** The installed LibreOffice when the desktop app found one; null on the web and on phones. */
+async function nativeConverter(env: Env): Promise<NativeConverter | null> {
+  if (env.native !== undefined) return env.native
+  return (await nativeCaps())?.libreoffice
+    ? { convert: (bytes, job) => invokeNative('native_libreoffice_convert', bytes, job) }
+    : null
+}
+
+const cancelled = () => new DOMException('The conversion was cancelled.', 'AbortError')
 
 let manifest: Promise<Manifest | null> | null = null
 
@@ -183,12 +207,15 @@ export async function available(
   to: ConvertFormat,
   env: Env = {},
 ): Promise<boolean> {
-  return canConvert(from, to) && !((await prepare(from, to, env)) instanceof Error)
+  if (!canConvert(from, to)) return false
+  return (await nativeConverter(env)) !== null || !((await prepare(from, to, env)) instanceof Error)
 }
 
 /**
- * `bytes` in format `from` as format `to`. Rejects with `ConverterUnavailableError` when
- * the module for the pair is not deployed or the page cannot run it.
+ * `bytes` in format `from` as format `to`: through the installed LibreOffice in the desktop
+ * app when it has one, falling back to the WebAssembly modules on any failure. Rejects with
+ * `ConverterUnavailableError` when the WebAssembly module for the pair is needed but not
+ * deployed or the page cannot run it.
  */
 export async function convert(
   bytes: Uint8Array,
@@ -196,6 +223,31 @@ export async function convert(
   to: ConvertFormat,
   options: ConvertOptions = {},
   env: Env = {},
+): Promise<ConvertResult> {
+  const native = canConvert(from, to) ? await nativeConverter(env) : null
+  if (!native) return convertWasm(bytes, from, to, options, env)
+  if (options.signal?.aborted) throw cancelled()
+  // `canConvert` held, so `to` is a format the converter writes
+  const job = { from, to: to as WritableFormat, filter: FILTERS[to as WritableFormat] }
+  const result = await withNativeFallback(
+    async () => {
+      options.onProgress?.('convert')
+      return { bytes: await native.convert(bytes, job), format: to }
+    },
+    () => convertWasm(bytes, from, to, options, env),
+    'LibreOffice',
+  )
+  // the native process cannot be stopped midway; its answer is dropped instead
+  if (options.signal?.aborted) throw cancelled()
+  return result
+}
+
+async function convertWasm(
+  bytes: Uint8Array,
+  from: ConvertFormat,
+  to: ConvertFormat,
+  options: ConvertOptions,
+  env: Env,
 ): Promise<ConvertResult> {
   const ready = await prepare(from, to, env)
   if (ready instanceof Error) throw ready

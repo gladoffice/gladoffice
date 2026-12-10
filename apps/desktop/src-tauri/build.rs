@@ -61,6 +61,7 @@ pub const COMMANDS: &[&str] = &[
     "openh264_encode",
     "openh264_finish",
     "openh264_licence",
+    "native_libreoffice_convert",
 ];
 
 /// The content origin's pages (docs/spec/architecture.md, Outside content), built by the web

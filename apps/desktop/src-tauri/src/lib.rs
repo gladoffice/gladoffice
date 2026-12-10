@@ -57,6 +57,7 @@ mod bridge_server;
 #[cfg_attr(not(target_os = "android"), allow(dead_code))]
 mod documents;
 mod fetch;
+mod native;
 // device font bytes (docs/spec/font-embedding.md, 8. Device font bytes)
 mod fonts;
 mod keychain;
@@ -656,7 +657,8 @@ pub fn run() {
             openh264::openh264_start,
             openh264::openh264_encode,
             openh264::openh264_finish,
-            openh264::openh264_licence
+            openh264::openh264_licence,
+            native::libreoffice::native_libreoffice_convert
         ])
         .setup(|app| {
             // the app's own settings (local agents, granted paths) are never a document
