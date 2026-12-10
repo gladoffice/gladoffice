@@ -262,8 +262,19 @@ After Home shows on the first start of an AppImage, NSIS or macOS install, the a
 - The first choice is preselected. **OK** saves the choice (`updates.json`, `answered: true`).
 - Closing the dialog any other way (Escape, the close button, closing the app) leaves the
   question unanswered: no request, and the question shows again at the next start.
-- The three choices are the existing setting's (`install`, `ask`, `off`); the Updates & storage
-  dialog keeps them unchanged, and choosing there also counts as an answer.
+- The three choices are the existing setting's (`auto`, `notify`, `off`); the Updates & storage
+  dialog keeps them unchanged, and choosing there (or importing settings that hold it) also
+  counts as an answer: once answered, the question no longer shows, in this run either.
+- Every package that checks by itself asks: the AppImage, NSIS, macOS, a `.deb` without our
+  apt source, an `.rpm` and a build of unknown kind. A `.deb` with our apt source and the Store
+  package never ask (they never check).
+- "After Home shows" means Home is the view in front: when a launch file opens first, the
+  question waits until Home is in front. It shows at most once a run.
+- The page reads `answered` from `updates_get` (beside `mode` and `package`); `updates_set_mode`
+  saves the mode and `answered: true`. The page reaches the app only through
+  `apps/web/src/lib/desktop-updates.ts` over the platform's `appCommand` and `onUpdateStatus`,
+  so the transport (step 3) changes nothing in the dialogs, and the page tests fake those two.
+  Both dialogs load on use, never with the first paint.
 
 ### Ask me
 
@@ -282,7 +293,15 @@ dialog, `UpdateReadyPrompt.svelte`):
 - **Later** skips this version (`skipped: "<version>"`): no prompt again until a newer one.
 - **Don't ask again** ticked, with either button: that button's action, and the setting
   becomes **Don't check**; a line in the dialog's place says "Updates are off. You can turn
-  them back on in Download & storage › Updates."
+  them back on in Download & storage › Updates." and an **OK** button closes it.
+- The prompt takes the place of the notice for a check the app ran by itself that finds a
+  version this package installs (`available` with action `offer`). A `.deb` without our apt
+  source or an `.rpm` (action `download`) keeps the notice with **Download**; a check by the
+  button in Updates & storage answers in that dialog, as before.
+- **Later** sends `updates_skip` with the version; the app keeps it (`skipped`) and its own
+  checks never report that version again. Closing the prompt any other way (Escape, the close
+  button) neither installs nor skips: the next check asks again.
+- **What's new** links `https://github.com/gladoffice/gladoffice/releases/tag/v{version}`.
 
 New strings (the two dialogs, the "Updates are off" line) go to the next Dot package; English
 ships first.

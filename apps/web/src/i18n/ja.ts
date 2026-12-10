@@ -604,6 +604,16 @@ export default {
     '.debパッケージからインストール済み：新しいバージョンはシステムのソフトウェア更新ツールがインストールします。',
   appUpdatesDebManual:
     '.debパッケージからインストール済み：新しいバージョンがあるとGladOfficeが通知し、ダウンロードへのリンクを表示します。',
+  updateSettingTitle: 'How should GladOffice update?',
+  updateSettingMode_auto: 'Check and install automatically (recommended)',
+  updateSettingMode_notify: 'Ask me when there is a new version',
+  updateSettingLater: 'You can change this later in Download & storage › Updates.',
+  updateReadyTitle: 'GladOffice {version} is ready to update.',
+  updateReadyWhatsNew: "What's new",
+  updateReadyStopAsking: "Don't ask again",
+  updateReadyNow: 'Update now',
+  updateReadyLater: 'Later',
+  updateReadyOff: 'Updates are off. You can turn them back on in Download & storage › Updates.',
   appUpdatesStore: 'Microsoft Storeで自動更新',
   appStorageClearCached: 'キャッシュされたテンプレート、フォント、画像、音楽を消去',
   appStorageClearCachedWithSize:

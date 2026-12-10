@@ -128,6 +128,7 @@ export async function onWindowCloseRequested(prepare: () => Promise<unknown>): P
 export type AppCommand =
   | 'updates_get'
   | 'updates_set_mode'
+  | 'updates_skip'
   | 'updates_check'
   | 'updates_install'
   | 'updates_open_download'

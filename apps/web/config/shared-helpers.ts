@@ -350,6 +350,16 @@ export const hiddenData =
   /\/(?:apps\/web\/src\/components\/HiddenDataDialog\.svelte|packages\/ooxml-repair\/src\/hidden-data\/[^/?]+\.ts)(?:\?|$)/
 
 /**
+ * The desktop app's update dialogs as ONE lazy chunk, `app-updates`: Updates & storage
+ * (docs/spec/desktop.md) and the first-run and Ask me questions (desktop-electron.md, Updates),
+ * all loaded on use and only in the desktop app, so the questions take no request of their own.
+ * Only the three components: what Updates & storage shares with the Install dialog stays where
+ * Rollup puts it.
+ */
+export const appUpdates =
+  /\/apps\/web\/src\/components\/(?:AppUpdatesDialog|UpdateSettingPrompt|UpdateReadyPrompt)\.svelte(?:\?|$)/
+
+/**
  * PDF's idle part (docs/spec/editors/pdf.md, PDFium off the page thread): the font subsetter
  * (`@gladoffice/pdf-text/subset`, PDF's `likelyAfterOpen` chunk) with the PDFium worker's
  * page-side client (`worker-client.ts`, under 1 KB), one chunk fetched when the open page is
