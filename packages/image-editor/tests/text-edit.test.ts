@@ -255,14 +255,12 @@ describe('the Text tool on a text layer', () => {
     return { doc, $: mountEditor({ doc }).$, layer }
   }
   /** a click on the 40 × 30 picture at 100 % (its top-left corner at (180, 135)) */
-  const click = (canvas: Element, x: number, y: number) =>
-    fireEvent.pointerDown(canvas, {
-      clientX: 180 + x,
-      clientY: 135 + y,
-      button: 0,
-      buttons: 1,
-      pointerId: 1,
-    })
+  const click = async (canvas: Element, x: number, y: number) => {
+    const at = { clientX: 180 + x, clientY: 135 + y, button: 0, pointerId: 1 }
+    await fireEvent.pointerDown(canvas, { ...at, buttons: 1 })
+    // the box opens on release: a drag would draw a paragraph frame
+    await fireEvent.pointerUp(canvas, at)
+  }
 
   it('a click with the Text tool on a text layer reopens its text and settings', async () => {
     const { $, layer } = withText()

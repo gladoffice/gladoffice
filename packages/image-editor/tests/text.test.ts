@@ -297,6 +297,7 @@ describe('text options', () => {
       buttons: 1,
       pointerId: 1,
     })
+    await fireEvent.pointerUp(canvas, { clientX: 190, clientY: 140, button: 0, pointerId: 1 })
     await waitFor(() => expect($('[data-pe-text]')).not.toBeNull())
     const style = $('[data-pe-text]')!.getAttribute('style')!
     expect(style).toContain('writing-mode: vertical-rl')

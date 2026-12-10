@@ -165,6 +165,8 @@ export class EditorState {
   pointer: [number, number] | null = null
   /** Rectangle select's drag, in picture pixels */
   marquee: { mode: SelectMode; from: Point; to: Point } | null = null
+  /** a Text press: a click starts point text, a drag a paragraph frame (Tools › Text: Paragraph text) */
+  textPress: { from: Point; to: Point } | null = null
   /** the outline Lasso, Patch and Content-aware fill are drawing */
   lasso: { mode: SelectMode; points: Point[]; target?: () => Layer | undefined } | null = null
   /** Patch's drag from the selection to its source, and the offset so far */
@@ -262,6 +264,8 @@ export class EditorState {
     transform?: Affine
     /** a text on a path: the box edits it as a line above the path's start */
     path?: OnPath
+    /** a paragraph text's frame, px */
+    frame?: { width: number; height: number }
   } | null>(null)
   /** the open box's model (src/text/editing.svelte.ts), set by the box while it is open */
   textEdit = $state.raw<TextEditing | null>(null)

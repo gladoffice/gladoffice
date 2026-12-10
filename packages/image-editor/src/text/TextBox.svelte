@@ -27,9 +27,11 @@
     const { zoom, x, y } = ed.view
     void [editing.runs, editing.typing]
     const size = editing.endStyle().size * zoom
-    const min = ed.textBox.css.includes('vertical')
-      ? `min-height:${4 * size}px`
-      : `min-width:${4 * size}px`
+    const min = t.frame
+      ? `width:${t.frame.width * zoom}px;height:${t.frame.height * zoom}px;white-space:pre-wrap;overflow-wrap:anywhere`
+      : ed.textBox.css.includes('vertical')
+        ? `min-height:${4 * size}px`
+        : `min-width:${4 * size}px`
     const m = t.transform
     if (!m) return `left:${x + t.x * zoom}px;top:${y + t.y * zoom}px;${min};${ed.textBox.css}`
     // a transformed text (Text stays editable): the box at its place through the transform,
@@ -206,6 +208,7 @@
   tabindex="0"
   spellcheck="false"
   data-pe-text
+  data-pe-text-frame={ed.text?.frame ? '' : undefined}
   oninput={input}
   onbeforeinput={beforeInput}
   onkeydown={keydown}

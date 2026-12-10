@@ -46,19 +46,21 @@ function selected(box: HTMLElement): [number, number] {
   ) as [number, number]
 }
 
+/** a Text tool press at (190, 140), released at `to` (a click when not given) */
+async function textPress(canvas: Element, to: [number, number] = [190, 140]) {
+  const at = (x: number, y: number) => ({ clientX: x, clientY: y, button: 0, pointerId: 1 })
+  await fireEvent.pointerDown(canvas, { ...at(190, 140), buttons: 1 })
+  await fireEvent.pointerMove(canvas, { ...at(...to), buttons: 1 })
+  await fireEvent.pointerUp(canvas, { ...at(...to), buttons: 0 })
+}
+
 /** the editor with the Text tool and an open box holding `value`, its "ll" selected */
 async function openBox(value = 'Hello') {
   const view = mountEditor()
   const { $ } = view
   await press('t')
   await waitFor(() => expect($('[data-pe-font]')).not.toBeNull(), { timeout: 5000 })
-  await fireEvent.pointerDown($('[data-pe-canvas]')!, {
-    clientX: 190,
-    clientY: 140,
-    button: 0,
-    buttons: 1,
-    pointerId: 1,
-  })
+  await textPress($('[data-pe-canvas]')!)
   const area = await waitFor(() => {
     const found = $<HTMLElement>('[data-pe-text]')
     expect(found).not.toBeNull()
@@ -144,6 +146,31 @@ describe('the text box', () => {
     expect(doc.history.steps).toHaveLength(0)
   })
 
+  it('a dragged Text frame opens a box at its width, and the text keeps the frame', async () => {
+    const { $, doc } = mountEditor()
+    await press('t')
+    await waitFor(() => expect($('[data-pe-font]')).not.toBeNull(), { timeout: 5000 })
+    // a 2 px move is still a click: point text, no frame
+    await textPress($('[data-pe-canvas]')!, [192, 140])
+    const point = await waitFor(() => $<HTMLElement>('[data-pe-text]')!)
+    expect(point.style.width).toBe('')
+    await fireEvent.keyDown(point, { key: 'Escape' })
+    await waitFor(() => expect($('[data-pe-text]')).toBeNull())
+    // a drag of 100 × 60 screen px: a frame that size, the box as wide and as high
+    await textPress($('[data-pe-canvas]')!, [290, 200])
+    const area = await waitFor(() => $<HTMLElement>('[data-pe-text]')!)
+    expect(area.style.width).toBe('100px')
+    expect(area.style.height).toBe('60px')
+    expect(area.hasAttribute('data-pe-text-frame')).toBe(true)
+    area.textContent = 'Hello there'
+    area.focus()
+    await fireEvent.input(area)
+    await fireEvent.keyDown(area, { key: 'Enter', ctrlKey: true })
+    await waitFor(() => expect(doc.layers).toHaveLength(2))
+    const frame = doc.layers[1]!.text!.spec.frame!
+    expect(frame.width / frame.height).toBeCloseTo(100 / 60)
+  })
+
   it('Enter commits a text on a path', async () => {
     // a path shape over the whole picture, a row every 2 px, so the click falls on it
     const doc = new PictureDoc(40, 30, solid(40, 30, [255, 255, 255, 255]))
@@ -165,13 +192,7 @@ describe('the text box', () => {
     const { $ } = mountEditor({ doc })
     await press('t')
     await waitFor(() => expect($('[data-pe-font]')).not.toBeNull(), { timeout: 5000 })
-    await fireEvent.pointerDown($('[data-pe-canvas]')!, {
-      clientX: 190,
-      clientY: 140,
-      button: 0,
-      buttons: 1,
-      pointerId: 1,
-    })
+    await textPress($('[data-pe-canvas]')!)
     const area = await waitFor(() => {
       const found = $<HTMLElement>('[data-pe-text]')
       expect(found).not.toBeNull()
