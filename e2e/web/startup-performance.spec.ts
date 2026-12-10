@@ -119,7 +119,9 @@ test.describe('Home heading in the HTML', () => {
     await page.reload()
     await expect(page.locator('#home-panel h1')).toHaveText(enStrings.slogan)
     await expect(page.locator('.first-paint')).toHaveCount(0)
-    expect(await page.locator('#home-panel h1').boundingBox()).toEqual(fromHtml)
+    // once Home has measured its scrollbar's room (--home-scrollbar), which a phone's overlay
+    // scrollbar does not take
+    await expect.poll(() => page.locator('#home-panel h1').boundingBox()).toEqual(fromHtml)
     // in another language the HTML's English heading never shows
     await page.evaluate(() => localStorage.setItem('gladoffice.ui.language', 'de'))
     await page.route(scripts, (route) => route.abort())
