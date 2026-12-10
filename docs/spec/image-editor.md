@@ -1892,7 +1892,8 @@ line`.
 paragraph frame are not drawn`, `PSD round trip keeps a paragraph text's frame`, `the text
 op makes paragraph text with width and height`. Built so far (branch feat/beta-image-move-proposals): wrapping
   and the frame's height in the drawing (`drawnLines`), horizontal text only; the AI's
-  `width` and `height`.
+  `width` and `height`; PSD box text (`boxBounds` `[0, 0, width, height]` from the
+  transform's origin at the frame's top-left; to be checked in Photoshop).
 
 ### More adjustments and filters
 

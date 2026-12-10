@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // A text layer as a Photoshop type layer (docs/spec/image-editor.md, Tools › Text stays
 // editable: Saving and Opening).
+import { readPsd } from 'ag-psd'
 import { describe, expect, it } from 'vitest'
 import type { LayerData } from '../src/codec'
 import { decodePsd, encodePsd } from '../src/formats/psd'
@@ -151,6 +152,35 @@ describe('PSD type layers', () => {
       offset: 3,
     })
     expect(back.layers[1]!.text!.spec.path).toBeUndefined()
+  })
+
+  it("PSD round trip keeps a paragraph text's frame", () => {
+    const pixels = solid(40, 30, [0, 0, 0, 0])
+    for (let y = 6; y < 20; y++)
+      for (let x = 4; x < 30; x++) pixels.data.set([17, 34, 51, 255], (y * 40 + x) * 4)
+    const source: TextSource = {
+      spec: {
+        x: 4,
+        y: 5,
+        value: 'Hi there',
+        ...A,
+        box: { extra: {}, css: '' },
+        frame: { width: 26, height: 20 },
+      },
+      box: [4, 6, 30, 20],
+    }
+    const bytes = encodePsd(
+      [{ name: 'Hi', visible: true, opacity: 1, pixels, text: source }],
+      40,
+      30,
+      solid(40, 30, [255, 255, 255, 255]),
+    )
+    // Photoshop's box text: the frame from the transform's origin, the box's top-left
+    const psd = readPsd(bytes, { skipCompositeImageData: true, skipThumbnail: true })
+    expect(psd.children![0]!.text).toMatchObject({ shapeType: 'box', boxBounds: [0, 0, 26, 20] })
+    expect(psd.children![0]!.text!.transform!.slice(4)).toEqual([4, 5])
+    const back = decodePsd(bytes).layers[0]!.text!.spec
+    expect(back).toMatchObject({ x: 4, y: 5, frame: { width: 26, height: 20 } })
   })
 
   it("a damaged GladOffice record in a PSD's XMP opens the texts as point text", () => {

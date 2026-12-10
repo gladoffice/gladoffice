@@ -69,9 +69,13 @@ export function textToPsd(source: TextSource, pixels: Pixels): LayerTextData {
     fillColor: rgb(s.color),
     ...stroke,
   })
-  const anchor: [number, number] = extra.vertical
-    ? [spec.x - (size * LINE) / 2, spec.y]
-    : [spec.x, spec.y + ANCHOR * size]
+  // Photoshop's box text measures its frame from the transform's origin, the frame's top-left
+  const frame = !extra.vertical && spec.frame
+  const anchor: [number, number] = frame
+    ? [spec.x, spec.y]
+    : extra.vertical
+      ? [spec.x - (size * LINE) / 2, spec.y]
+      : [spec.x, spec.y + ANCHOR * size]
   // a transformed text: its whole transform, the anchor mapped through it
   const [a, b, c, d, e, f] = source.transform ?? [1, 0, 0, 1, 0, 0]
   return {
@@ -87,6 +91,7 @@ export function textToPsd(source: TextSource, pixels: Pixels): LayerTextData {
     orientation: extra.vertical ? 'vertical' : 'horizontal',
     style: styleOf(base),
     styleRuns: runs.map((r) => ({ length: r.text.length, style: styleOf(r.style) })),
+    ...(frame ? { shapeType: 'box' as const, boxBounds: [0, 0, frame.width, frame.height] } : {}),
   }
 }
 
@@ -193,8 +198,18 @@ export function textFromPsd(data: LayerTextData, pixels: Pixels): TextSource | u
   const list = normalize(runs)
   const vertical = data.orientation === 'vertical'
   const size = firstSize(list, base)
-  const x = vertical ? t[4]! + (size * LINE) / 2 : t[4]!
-  const y = vertical ? t[5]! : t[5]! - ANCHOR * size
+  // a box text's frame, from the transform's origin; its points scale with the transform as the sizes do
+  const bounds = data.shapeType === 'box' && !vertical ? data.boxBounds : undefined
+  const framed =
+    bounds?.length === 4 &&
+    bounds.every(Number.isFinite) &&
+    bounds[2]! > bounds[0]! &&
+    bounds[3]! > bounds[1]!
+  const frame = framed
+    ? { width: (bounds[2]! - bounds[0]!) * scale, height: (bounds[3]! - bounds[1]!) * scale }
+    : undefined
+  const x = framed ? t[4]! + bounds[0]! * scale : vertical ? t[4]! + (size * LINE) / 2 : t[4]!
+  const y = framed ? t[5]! + bounds[1]! * scale : vertical ? t[5]! : t[5]! - ANCHOR * size
   const strokeRun = [data.style, ...(data.styleRuns ?? []).map((r) => r.style)].find(
     (s) => s?.strokeFlag && s.outlineWidth,
   )
@@ -203,7 +218,13 @@ export function textFromPsd(data: LayerTextData, pixels: Pixels): TextSource | u
     extra.strokeWidth = strokeRun.outlineWidth
     extra.strokeColor = hex(strokeRun.strokeColor) ?? '#ffffff'
   }
-  const spec = { x, y, ...fromRuns(list, base), box: { extra, css: vertical ? VERTICAL_CSS : '' } }
+  const spec = {
+    x,
+    y,
+    ...fromRuns(list, base),
+    box: { extra, css: vertical ? VERTICAL_CSS : '' },
+    ...(frame ? { frame } : {}),
+  }
   const box: [number, number, number, number] = contentBox(pixels) ?? [
     Math.round(x),
     Math.round(y),
