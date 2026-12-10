@@ -5,13 +5,7 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSyn
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { brotliCompressSync, constants, gzipSync } from 'node:zlib'
-import {
-  compressedSizes,
-  hashStandIns,
-  mapLimited,
-  sizedFile,
-  sizeJobs,
-} from '../config/compressed-sizes'
+import { compressedSizes, hashStandIns, sizedFile, sizeJobs } from '../config/compressed-sizes'
 
 const brotli = (bytes: Buffer) =>
   brotliCompressSync(bytes, { params: { [constants.BROTLI_PARAM_QUALITY]: 11 } }).length
@@ -30,29 +24,6 @@ describe('compressed sizes', () => {
     expect(sizeJobs({ GLADOFFICE_SIZE_JOBS: '3' }, 20)).toBe(3)
     expect(sizeJobs({ GLADOFFICE_SIZE_JOBS: '0' }, 20)).toBe(10)
     expect(sizeJobs({ GLADOFFICE_SIZE_JOBS: 'many' }, 20)).toBe(10)
-  })
-
-  it('runs no more jobs than its limit', async () => {
-    let running = 0
-    let most = 0
-    const results = await mapLimited([5, 1, 4, 2, 3, 0, 6], 3, async (value) => {
-      running++
-      most = Math.max(most, running)
-      await new Promise((done) => setTimeout(done, value))
-      running--
-      return value * 10
-    })
-    expect(most).toBe(3)
-    expect(results).toEqual([50, 10, 40, 20, 30, 0, 60])
-  })
-
-  it('stops at the first failed job', async () => {
-    await expect(
-      mapLimited([1, 2, 3], 2, async (value) => {
-        if (value === 2) throw new Error('two')
-        return value
-      }),
-    ).rejects.toThrow('two')
   })
 
   it('measures the same sizes in worker threads', async () => {

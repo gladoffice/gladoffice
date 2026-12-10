@@ -38,7 +38,7 @@ export interface ConvertedFile {
 }
 
 export interface ConvertEngine {
-  /** one file at a time; `progress` paints before each file is read */
+  /** pictures several at once, other files one at a time; `progress` paints before each file is read */
   convertFiles(
     jobs: readonly ConvertJob[],
     options: {
