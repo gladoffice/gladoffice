@@ -30,11 +30,11 @@ it('a worker that dies says so, in Node and in a browser', async () => {
   tesseract.raw = thread
   const inNode = await createOcrWorker(['eng'], { langPath: '/x' })
   thread.emit('exit', 1)
-  expect((await inNode.died).message).toContain('exited (1)')
+  expect((await inNode.died!).message).toContain('exited (1)')
   // a browser: a Web Worker
   const web = new EventTarget()
   tesseract.raw = web
   const inBrowser = await createOcrWorker(['eng'], { langPath: '/x' })
   web.dispatchEvent(Object.assign(new Event('error'), { message: 'out of memory' }))
-  expect((await inBrowser.died).message).toContain('out of memory')
+  expect((await inBrowser.died!).message).toContain('out of memory')
 })

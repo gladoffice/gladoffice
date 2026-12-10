@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Pages recognised on several Tesseract workers at once (docs/spec/native-compute.md, Multi-core OCR).
+import { workerCount } from '@gladoffice/platform/map-limited'
 import type { OcrProgress } from './index'
 
 /** More workers gain little: one PDFium worker draws every page. */
@@ -33,11 +34,16 @@ export function ocrPoolSize(
   megapixels = 8.7,
   machine: OcrMachine = thisMachine(),
 ): number {
-  const cores = Math.max(1, (machine.cores || 2) - 1)
-  const byMemory = machine.memoryGb
-    ? Math.floor((machine.memoryGb * 1024) / 4 / ocrWorkerMb(megapixels))
-    : OCR_UNKNOWN_MEMORY_WORKERS
-  return Math.max(1, Math.min(pages, cores, OCR_MAX_WORKERS, byMemory))
+  return workerCount({
+    jobs: pages,
+    cores: machine.cores || 2,
+    spareCores: 1,
+    memoryGb: machine.memoryGb,
+    memoryShare: 1 / 4,
+    jobMb: ocrWorkerMb(megapixels),
+    max: OCR_MAX_WORKERS,
+    unknownMemory: OCR_UNKNOWN_MEMORY_WORKERS,
+  })
 }
 
 export interface PoolWorker {

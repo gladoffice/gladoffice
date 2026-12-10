@@ -627,7 +627,8 @@ editor's Recognize text reads one picture with its own worker and is not part of
   thread works while the workers read, and at most `size` drawn pages (about 1 MB of PNG
   each) wait. Only the upright drawing is made ahead; the turned ones that orientation
   detection needs are drawn when asked.
-- **How many workers:** min(pages, cores − 1, 4, memory budget). Cores are
+- **How many workers:** min(pages, cores − 1, 4, memory budget), through the shared
+  `workerCount` (`@gladoffice/platform/map-limited`; Multi-core batch). Cores are
   `navigator.hardwareConcurrency` (Node has it too); the memory budget is a quarter of
   `navigator.deviceMemory` divided by one worker's measured size for the run's largest page
   drawing (`ocrWorkerMb`: 44 MB plus 14 MB per megapixel, so about 166 MB for A4 at 300 dpi
@@ -820,7 +821,7 @@ path, so the desktop app gets it too; no native code.
 max, unknownMemory, jobs })` is the one rule every pool uses: the cores it may use, the
   memory it may take at `jobMb` a job, the cap (4) and 2 where the memory is unknown.
   `batchLimit` is `workerCount` with half the cores and 2 GB a file; OCR's `ocrPoolSize`
-  (Multi-core OCR) switches to it at the merge with a core kept, a quarter of the memory and
+  (Multi-core OCR) is `workerCount` with a core kept, a quarter of the memory and
   its measured MB a worker (`map-limited.test.ts` pins both). Pools do not see each other:
   OCR in one tab and a batch in another each size themselves.
 - The build's compressed sizes (`apps/web/config/compressed-sizes.ts`) use the same
