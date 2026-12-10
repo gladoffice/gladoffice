@@ -125,6 +125,26 @@ fn draws_page_one_as_the_wasm_renderer_does() {
 }
 
 #[test]
+fn a_quarter_turn_swaps_the_bitmaps_sides() {
+    if !ready() {
+        return;
+    }
+    let (id, answer) = open_file(MATRIX);
+    let [w, h] = [0, 1].map(|i| answer["pages"][0][i].as_f64().unwrap() as f32);
+    let turned = render(&RenderMeta {
+        rotation: 1,
+        ..meta(id, 0, 0.5)
+    })
+    .unwrap();
+    close(id);
+    assert_eq!((turned.width, turned.height), raster_size(w, h, 0.5, 1));
+    assert_eq!(
+        turned.rgba.len(),
+        (turned.width * turned.height * 4) as usize
+    );
+}
+
+#[test]
 fn png_and_rgba_frames_agree() {
     if !ready() {
         return;
