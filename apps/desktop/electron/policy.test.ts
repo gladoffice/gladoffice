@@ -1,6 +1,32 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
-import { mayLeave, ownOrigins } from './policy'
+import { mayLeave, ownOrigins, permissionAllowed } from './policy'
+
+describe('permissions', () => {
+  it('the app page asks on every route: its origin or any URL of it, hash routes included', () => {
+    for (const at of [
+      'app://gladoffice',
+      'app://gladoffice/',
+      'app://gladoffice/#/image',
+      'app://gladoffice/?release=x#/music',
+    ])
+      expect(permissionAllowed('local-fonts', at), at).toBe(true)
+  })
+
+  it('another origin, or a permission not on the list, is refused', () => {
+    expect(permissionAllowed('local-fonts', 'gladoffice-content://localhost/show.html')).toBe(false)
+    expect(permissionAllowed('local-fonts', 'app://other/')).toBe(false)
+    expect(permissionAllowed('geolocation', 'app://gladoffice/')).toBe(false)
+  })
+
+  it('media is the microphone only: no camera, and no request without its types', () => {
+    const at = 'app://gladoffice/#/music'
+    expect(permissionAllowed('media', at, ['audio'])).toBe(true)
+    expect(permissionAllowed('media', at, ['video'])).toBe(false)
+    expect(permissionAllowed('media', at, ['audio', 'video'])).toBe(false)
+    expect(permissionAllowed('media', at, [])).toBe(false)
+  })
+})
 
 const CSP =
   "default-src 'self'; img-src 'self' data: https://img0.gladoffice.com; font-src https://font0.gladoffice.com; connect-src 'self' blob: https://tmpl0.gladoffice.com https://gladoffice.com; frame-src 'self' blob: https: gladoffice-content:"

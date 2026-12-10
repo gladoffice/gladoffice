@@ -21,7 +21,7 @@ import { confirmAgents, dialogCommands } from './dialogs'
 import { answer, makeGate, type Caller } from './gate'
 import { debuggingSwitch, launchArgv } from './launch'
 import { APP_HOST, desktopCsp, serveApp, serveContent } from './serve'
-import { mayLeave, ownOrigins } from './policy'
+import { isAppUrl, mayLeave, ownOrigins, permissionAllowed } from './policy'
 import { placeOn, readWindowState, writeWindowState } from './window-state'
 
 /** the apps' CSP with our own sites, made at build time (electron/build.mjs) */
@@ -67,8 +67,6 @@ const folders = app.isPackaged
       content: process.env.GLADOFFICE_CONTENT_DIST ?? join(repo, 'dist-usercontent'),
     }
 
-const PERMISSIONS = new Set(['clipboard-sanitized-write', 'fullscreen', 'local-fonts', 'media'])
-
 let window: BrowserWindow | null = null
 let addon: Addon | undefined
 const guard = new CloseGuard()
@@ -84,15 +82,6 @@ function mainWindow(): BrowserWindow {
 }
 
 const windowState = () => join(app.getPath('userData'), 'window-state.json')
-
-function isAppUrl(url: string): boolean {
-  try {
-    const { protocol, host } = new URL(url)
-    return protocol === 'app:' && host === APP_HOST
-  } catch {
-    return false
-  }
-}
 
 function caller(event: IpcMainEvent | IpcMainInvokeEvent): Caller {
   const frame = event.senderFrame
@@ -192,15 +181,12 @@ function protect(): void {
       return { action: 'deny' }
     })
   })
-  const allowed = (origin: string, permission: string) =>
-    origin.replace(/\/$/, '') === APP_ORIGIN && PERMISSIONS.has(permission)
-  session.defaultSession.setPermissionCheckHandler((_, permission, origin) =>
-    allowed(origin, permission),
+  ses.setPermissionCheckHandler((_, permission, origin, details) =>
+    permissionAllowed(permission, origin, details.mediaType ? [details.mediaType] : []),
   )
-  session.defaultSession.setPermissionRequestHandler((_, permission, callback, details) => {
-    // the microphone only (hum to score, recording), never the camera
+  ses.setPermissionRequestHandler((_, permission, callback, details) => {
     const media = 'mediaTypes' in details ? (details.mediaTypes ?? []) : []
-    callback(allowed(details.requestingUrl, permission) && media.every((type) => type === 'audio'))
+    callback(permissionAllowed(permission, details.requestingUrl, media))
   })
 }
 
