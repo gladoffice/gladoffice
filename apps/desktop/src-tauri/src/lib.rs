@@ -685,7 +685,8 @@ pub fn run() {
             native::sheets::native_sheets_call,
             native::libreoffice::native_libreoffice_convert,
             native::ocr::native_ocr_recognize,
-            native::ocr::native_ocr_release
+            native::ocr::native_ocr_release,
+            native::image_encode::native_image_encode
         ])
         .setup(|app| {
             native::ocr::init(app.handle());

@@ -148,6 +148,9 @@ export function probeEnvironment({
       const result = probe(command, ['--version'])
       checks.push(check(command, result.ok, result.detail.split('\n')[0]))
     }
+    // rav1e's x86-64 assembly (docs/spec/native-compute.md, Image encoding)
+    const nasm = probe('nasm', ['-v'])
+    checks.push(check('nasm', nasm.ok, nasm.detail.split('\n')[0]))
   } else {
     checks.push(
       check(

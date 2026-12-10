@@ -4,6 +4,7 @@
 use serde_json::{json, Value};
 use tauri::ipc::{Request, Response};
 
+pub mod image_encode;
 pub mod libreoffice;
 pub mod ocr;
 pub mod onnx;
@@ -38,6 +39,7 @@ fn caps() -> Value {
         "sheets": sheets::caps(),
         "libreoffice": libreoffice::caps(),
         "ocr": ocr::caps(),
+        "imageEncode": image_encode::caps(),
     })
 }
 
@@ -118,6 +120,7 @@ mod tests {
         assert_eq!(caps["sheets"], sheets::caps());
         assert_eq!(caps["libreoffice"], libreoffice::caps());
         assert_eq!(caps["ocr"], ocr::caps());
+        assert_eq!(caps["imageEncode"], json!(["avif"]));
     }
 
     #[test]

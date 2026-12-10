@@ -78,6 +78,7 @@
     "allow-native-sheets-call",
     "allow-native-libreoffice-convert",
     "allow-native-ocr-recognize",
-    "allow-native-ocr-release"
+    "allow-native-ocr-release",
+    "allow-native-image-encode"
   ]
 }

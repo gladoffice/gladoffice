@@ -137,6 +137,12 @@ Media Patent License 1.0). A page of a PDF is drawn by the PDF editor's PDFium b
 licence). All are used unmodified. HEIC is read by GladOffice's own HEIF
 reader (Apache-2.0) and decoded by the browser's own HEVC decoder; no HEVC decoder is shipped.
 All are listed with their full licences in licenses/THIRD-PARTY-NOTICES.txt.
+The desktop app (apps/desktop) encodes AVIF natively with ravif 0.13.0
+(https://github.com/kornelski/cavif-rs, BSD-3-Clause, Copyright (c) 2020 Kornel) and
+rav1e 0.8.1 (https://github.com/xiph/rav1e, BSD-2-Clause, Copyright (c) 2017-2023 the rav1e
+contributors, with the Alliance for Open Media Patent License 1.0), unmodified Cargo crates
+listed with their full licences in the desktop's native notices
+(docs/spec/desktop-native-notices.md).
 
 SVG editor boolean operations
 

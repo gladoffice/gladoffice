@@ -12,6 +12,8 @@ export interface NativeCaps {
   libreoffice: { path: string; version: string } | null
   /** Absent from an app older than native OCR. */
   ocr?: { version: string; library: 'bundled' | 'system'; langs: string[] } | null
+  /** formats the app encodes natively ("avif"); absent in an app before it */
+  imageEncode?: string[]
 }
 
 /** Set to "1", every feature runs its WASM path (native-compute.md, Opt-out). */

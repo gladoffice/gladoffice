@@ -70,6 +70,7 @@ pub const COMMANDS: &[&str] = &[
     "native_libreoffice_convert",
     "native_ocr_recognize",
     "native_ocr_release",
+    "native_image_encode",
 ];
 
 /// The content origin's pages (docs/spec/architecture.md, Outside content), built by the web
