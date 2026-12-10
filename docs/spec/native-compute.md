@@ -77,6 +77,10 @@ slower. Large buffers therefore travel raw:
   in `lib.rs`'s `generate_handler!`, in `build.rs`'s `COMMANDS` and in
   `capabilities/default.json` (`allow-native-<feature>-<verb>`). The mobile capability
   grants none of them.
+- **Known limit:** when Tauri's custom IPC protocol fails on a page, Tauri falls back to
+  `postMessage` for the rest of that page and sends a byte array as JSON numbers, as it
+  does for `write_file`. Raw bodies then cost several times their size; this is Tauri's
+  behaviour for every raw command and is not detected here.
 - **Heavy work never blocks the IPC thread:** a command that computes is `async` and runs
   its work in `tauri::async_runtime::spawn_blocking`.
 
