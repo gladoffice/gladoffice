@@ -160,6 +160,20 @@ plucks, pad, a round bass and a soft kit, Db major, 112 BPM, 55.7 s, with the ol
 moods, uses and tags. Its stored mix carries the gate's common gain (−0.67 dB), so it sits at
 the library level; its name and description come with the next translation batch.
 
+**Looping inspirational bed (owner request, 2026-12-10).** One new piece by Fable 5.2 for
+brand and story videos, a website's about page and closing slides: `inspirational-f2`
+"Where We Started" (author "Claude Fable 5.2 medium", job `inspirational-fable-two`): G major,
+a key the style lacked, 88 BPM, 40 bars (109.1 s), felt piano broken chords, a soft pad and
+bass, then picked acoustic guitar, warm low strings, a small piano motif and a light kick
+and low tom, with no snare, cymbal or riser; moods `warm`, `hopeful`, `gentle`; uses video,
+intro, outro, slides, background and ad; tags `inspiring`, `business`, `documentary`. It is
+the style's first looping piece: the layers rise through the middle sixteen bars and step
+back down over the last eight, bars 39 and 40 have bar 1's texture (piano, pad, bass), and
+bar 40 is the turnaround (D7sus4, the bass walking D, E, F# back to G), with no ending,
+ritardando or fade. The style is not in the generator's style files, so the job was added
+from a source folder whose `styles.json` holds the style's definition. Its name and
+description come with the next translation batch.
+
 **Video scores (owner decision, 2026-11-25).** A piece whose meta says `"collection":
 "video-score"` is a video score (Collections, Video scores): the soundtracks composed for the
 video templates, ids `video-score-001`, … . It still names an ordinary `style` (an existing
