@@ -41,6 +41,8 @@ const RIL_WORD: c_int = 3;
 const OEM_LSTM_ONLY: c_int = 1;
 /// Tesseract's API default and so tesseract.js's (native-compute.md, OCR).
 const PSM_SINGLE_BLOCK: c_int = 6;
+/// `PSM_COUNT` in Tesseract's publictypes.h: modes are 0 to 13.
+const PSM_COUNT: i64 = 14;
 /// Idle engines kept per language set; the page pool runs at most four workers.
 const MAX_IDLE: usize = 4;
 /// `{ job, progress }` while a page is read (native-compute.md, OCR).
@@ -261,32 +263,43 @@ fn engine(api: &Api, datapath: &Path, langs: &str) -> Result<Engine, String> {
     Ok(engine)
 }
 
-/// A folder Tesseract's narrow `fopen` can open: on Windows a cache under a user name
-/// outside the ANSI code page is copied once under %ProgramData% (shared, public data).
+/// A folder Tesseract's narrow `fopen` can open. On Windows a cache under a user name
+/// outside the ANSI code page is reached by its 8.3 short name; no copy is made, since a
+/// copy in a shared folder could be swapped by another local user (Tesseract's parser
+/// trusts its files). Without a short name the page falls back to tesseract.js.
 fn narrow_path(dir: &Path) -> Result<PathBuf, String> {
-    if !cfg!(windows) || dir.to_str().is_some_and(str::is_ascii) {
+    if !cfg!(windows) || is_ascii(dir) {
         return Ok(dir.to_path_buf());
     }
-    let base = std::env::var_os("ProgramData").ok_or("No ProgramData folder.")?;
-    let name = dir.file_name().ok_or("No language data folder.")?;
-    let target = PathBuf::from(base)
-        .join("GladOffice")
-        .join("tessdata")
-        .join(name);
-    if !target.to_str().is_some_and(str::is_ascii) {
-        return Err("No folder Tesseract can read.".into());
+    let path = short_path(dir)?;
+    if is_ascii(&path) {
+        Ok(path)
+    } else {
+        Err("No folder Tesseract can read.".into())
     }
-    std::fs::create_dir_all(&target).map_err(|e| e.to_string())?;
-    for entry in std::fs::read_dir(dir).map_err(|e| e.to_string())? {
-        let from = entry.map_err(|e| e.to_string())?.path();
-        let file = target.join(from.file_name().unwrap_or_default());
-        if from.extension().is_some_and(|e| e == "traineddata") && !file.is_file() {
-            let part = file.with_extension(format!("{}.part", std::process::id()));
-            std::fs::copy(&from, &part).map_err(|e| e.to_string())?;
-            std::fs::rename(&part, &file).map_err(|e| e.to_string())?;
-        }
+}
+
+fn is_ascii(path: &Path) -> bool {
+    path.to_str().is_some_and(str::is_ascii)
+}
+
+#[cfg(windows)]
+fn short_path(dir: &Path) -> Result<PathBuf, String> {
+    use std::os::windows::ffi::{OsStrExt, OsStringExt};
+    use windows::Win32::Storage::FileSystem::GetShortPathNameW;
+    let long: Vec<u16> = dir.as_os_str().encode_wide().chain([0]).collect();
+    let mut short = vec![0u16; 32_768];
+    let n = unsafe { GetShortPathNameW(windows::core::PCWSTR(long.as_ptr()), Some(&mut short)) };
+    let n = usize::try_from(n).unwrap_or(usize::MAX);
+    if n == 0 || n >= short.len() {
+        return Err("No short name for the language data folder.".into());
     }
-    Ok(target)
+    Ok(std::ffi::OsString::from_wide(&short[..n]).into())
+}
+
+#[cfg(not(windows))]
+fn short_path(dir: &Path) -> Result<PathBuf, String> {
+    Ok(dir.to_path_buf())
 }
 
 /// Keeps an engine for the next page; answers it when it is to end instead.
@@ -398,6 +411,18 @@ fn langs_of(meta: &Value) -> Result<String, String> {
         return Err("The request names no valid language.".into());
     }
     Ok(langs.join("+"))
+}
+
+/// The page segmentation mode of a request; Tesseract's `SetPageSegMode` does not check it.
+fn psm_of(meta: &Value) -> Result<c_int, String> {
+    match &meta["psm"] {
+        Value::Null => Ok(PSM_SINGLE_BLOCK),
+        v => v
+            .as_i64()
+            .filter(|m| (0..PSM_COUNT).contains(m))
+            .and_then(|m| c_int::try_from(m).ok())
+            .ok_or_else(|| "The request names no valid page mode.".into()),
+    }
 }
 
 /// Reads one page on an engine; tesseract.js's blocks, paragraphs, lines and words.
@@ -631,10 +656,7 @@ fn recognize(
     let api = api().ok_or("No Tesseract library.")?;
     let langs = langs_of(meta)?;
     let page = pixels(bytes, meta)?;
-    let psm = meta["psm"]
-        .as_i64()
-        .and_then(|v| c_int::try_from(v).ok())
-        .unwrap_or(PSM_SINGLE_BLOCK);
+    let psm = psm_of(meta)?;
     let dpi = meta["dpi"].as_i64().and_then(|v| c_int::try_from(v).ok());
     let engine = engine(api, datapath, &langs)?;
     let result = read(api, &engine, &page, psm, dpi, report);
@@ -783,6 +805,34 @@ mod tests {
         let raw = recognize(grey, &meta, &data).unwrap();
         let from_png = recognize(fixture(), &json!({ "langs": ["eng"] }), &data).unwrap();
         assert_eq!(words(&raw), words(&from_png));
+    }
+
+    #[test]
+    fn a_page_mode_outside_tesseracts_range_is_an_error() {
+        assert_eq!(psm_of(&json!({})), Ok(PSM_SINGLE_BLOCK));
+        assert_eq!(psm_of(&json!({ "psm": 0 })), Ok(0));
+        assert_eq!(psm_of(&json!({ "psm": 13 })), Ok(13));
+        for bad in [
+            json!(-1),
+            json!(14),
+            json!(i64::MAX),
+            json!("6"),
+            json!(6.5),
+        ] {
+            assert!(psm_of(&json!({ "psm": bad })).is_err());
+        }
+    }
+
+    #[test]
+    fn a_folder_is_used_in_place_never_copied() {
+        let dir = std::env::temp_dir().join("tessdata-\u{6570}\u{636e}");
+        assert_eq!(
+            narrow_path(Path::new("/data/tessdata")).unwrap(),
+            Path::new("/data/tessdata")
+        );
+        if !cfg!(windows) {
+            assert_eq!(narrow_path(&dir).unwrap(), dir);
+        }
     }
 
     #[test]
