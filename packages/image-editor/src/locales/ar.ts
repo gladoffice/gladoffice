@@ -247,7 +247,7 @@ export default {
   foldGroup: 'طيّ المجموعة',
   unfoldGroup: 'توسيع المجموعة',
   newAdjustmentLayer: 'طبقة تعديل جديدة',
-  layersHere: 'Layers under the pointer',
+  layersHere: 'الطبقات تحت المؤشر',
   noPixels: 'لا تحتوي الطبقة النشطة على بكسلات.',
   lockLayer: 'قفل الطبقة',
   unlockLayer: 'إلغاء قفل الطبقة',

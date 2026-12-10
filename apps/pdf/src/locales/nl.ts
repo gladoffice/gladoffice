@@ -431,7 +431,7 @@ export default {
   'dialogs.ocr.submit': 'Herkennen',
   'dialogs.ocr.done':
     "OCR voltooid: {pages} pagina('s) verwerkt, {skipped} overgeslagen, {words} woorden.",
-  'dialogs.ocr.unread': '{pages} page(s) could not be read and have no text.',
+  'dialogs.ocr.unread': '{pages} pagina(’s) konden niet worden gelezen en bevatten geen tekst.',
   'dialogs.extractText.title': 'Tekst extraheren',
   'dialogs.extractText.submit': 'Extraheren',
   'dialogs.extractText.copy': 'Kopiëren',

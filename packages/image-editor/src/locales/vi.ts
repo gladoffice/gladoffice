@@ -246,7 +246,7 @@ export default {
   foldGroup: 'Thu gọn nhóm',
   unfoldGroup: 'Mở rộng nhóm',
   newAdjustmentLayer: 'Lớp điều chỉnh mới',
-  layersHere: 'Layers under the pointer',
+  layersHere: 'Lớp dưới con trỏ',
   noPixels: 'Lớp đang chọn không có điểm ảnh.',
   lockLayer: 'Khóa lớp',
   unlockLayer: 'Mở khóa lớp',

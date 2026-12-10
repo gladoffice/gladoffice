@@ -431,7 +431,7 @@ export default {
   'dialogs.ocr.submit': 'Kenali',
   'dialogs.ocr.done':
     'OCR selesai: {pages} halaman diproses, {skipped} dilangkau, {words} perkataan.',
-  'dialogs.ocr.unread': '{pages} page(s) could not be read and have no text.',
+  'dialogs.ocr.unread': '{pages} halaman tidak dapat dibaca dan tidak mengandungi teks.',
   'dialogs.extractText.title': 'Ekstrak teks',
   'dialogs.extractText.submit': 'Ekstrak',
   'dialogs.extractText.copy': 'Salin',

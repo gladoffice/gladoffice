@@ -429,7 +429,7 @@ export default {
   'dialogs.ocr.submit': '認識',
   'dialogs.ocr.done':
     'OCRが完了しました: {pages}ページを処理、{skipped}ページをスキップ、{words}語。',
-  'dialogs.ocr.unread': '{pages} page(s) could not be read and have no text.',
+  'dialogs.ocr.unread': '{pages}ページで読み取りができなかったため、テキストがありません。',
   'dialogs.extractText.title': 'テキストを抽出',
   'dialogs.extractText.submit': '抽出',
   'dialogs.extractText.copy': 'コピー',

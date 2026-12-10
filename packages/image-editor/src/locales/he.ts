@@ -246,7 +246,7 @@ export default {
   foldGroup: 'כיווץ קבוצה',
   unfoldGroup: 'הרחבת קבוצה',
   newAdjustmentLayer: 'שכבת התאמה חדשה',
-  layersHere: 'Layers under the pointer',
+  layersHere: 'שכבות מתחת לסמן',
   noPixels: 'בשכבה הפעילה אין פיקסלים.',
   lockLayer: 'נעל שכבה',
   unlockLayer: 'בטל נעילת שכבה',

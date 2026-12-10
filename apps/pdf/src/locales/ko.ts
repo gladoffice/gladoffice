@@ -426,7 +426,7 @@ export default {
   'dialogs.ocr.skip': '이미 텍스트가 있는 페이지 건너뛰기',
   'dialogs.ocr.submit': '인식',
   'dialogs.ocr.done': 'OCR 완료: {pages}페이지 처리, {skipped}페이지 건너뜀, {words}단어.',
-  'dialogs.ocr.unread': '{pages} page(s) could not be read and have no text.',
+  'dialogs.ocr.unread': '읽을 수 없던 {pages}페이지에는 텍스트가 없습니다.',
   'dialogs.extractText.title': '텍스트 추출',
   'dialogs.extractText.submit': '추출',
   'dialogs.extractText.copy': '복사',
