@@ -119,6 +119,8 @@ impl Slot {
             // never a pipe nobody drains (IronCalc `dbg!`s to it)
             .stderr(Stdio::null())
             .spawn()?;
+        #[cfg(windows)]
+        with_the_app(&process);
         let input = process.stdin.take();
         let output = process.stdout.take();
         *self.process.lock().unwrap_or_else(|e| e.into_inner()) = Some(process);
@@ -151,6 +153,54 @@ impl Slot {
 impl Drop for Slot {
     fn drop(&mut self) {
         self.kill();
+    }
+}
+
+/// Puts an engine in the app's job, which kills it when the app's last handle to the job
+/// closes: when the app ends in any way, a busy engine ends with it (on other systems an
+/// engine waiting for a call ends when its stdin closes; `end_all` covers an orderly exit).
+#[cfg(windows)]
+fn with_the_app(process: &Child) {
+    use std::os::windows::io::AsRawHandle;
+    use windows::Win32::Foundation::HANDLE;
+    use windows::Win32::System::JobObjects::{
+        AssignProcessToJobObject, CreateJobObjectW, JobObjectExtendedLimitInformation,
+        SetInformationJobObject, JOBOBJECT_EXTENDED_LIMIT_INFORMATION,
+        JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE,
+    };
+    // the job's handle, never closed: it closes with the app
+    static JOB: LazyLock<Option<usize>> = LazyLock::new(|| {
+        // SAFETY: a new unnamed job and its limits, from a struct of the size given
+        unsafe {
+            let job = CreateJobObjectW(None, windows::core::PCWSTR::null()).ok()?;
+            let mut limits = JOBOBJECT_EXTENDED_LIMIT_INFORMATION::default();
+            limits.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
+            SetInformationJobObject(
+                job,
+                JobObjectExtendedLimitInformation,
+                std::ptr::from_ref(&limits).cast(),
+                std::mem::size_of_val(&limits) as u32,
+            )
+            .ok()?;
+            Some(job.0 as usize)
+        }
+    });
+    if let Some(job) = *JOB {
+        // SAFETY: the job above and the live child's own process handle
+        let _ =
+            unsafe { AssignProcessToJobObject(HANDLE(job as _), HANDLE(process.as_raw_handle())) };
+    }
+}
+
+/// Collects the engines that died while idle (a crash between calls), so none stays a
+/// zombie until its client's next call; run on every call. Their next call answers fatal.
+fn reap(slots: &[Arc<Slot>]) {
+    for slot in slots {
+        if let Ok(mut process) = slot.process.try_lock() {
+            if let Some(child) = process.as_mut() {
+                let _ = child.try_wait();
+            }
+        }
     }
 }
 
@@ -249,6 +299,12 @@ pub fn call(page: &str, frame: &[u8]) -> Result<Vec<u8>, String> {
         end(|key| key == engine);
         return done;
     }
+    let running: Vec<Arc<Slot>> = {
+        let all = ENGINES.lock().unwrap_or_else(|e| e.into_inner());
+        all.engines.values().cloned().collect()
+    };
+    reap(&running);
+    drop(running);
     let slot = {
         let mut all = ENGINES.lock().unwrap_or_else(|e| e.into_inner());
         let release = meta["command"] == "release";
@@ -431,6 +487,31 @@ pub(super) mod tests {
             "the busy call ended with its process"
         );
         assert_eq!(answer["fatal"], true);
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn an_engine_that_dies_idle_is_collected_on_the_next_call() {
+        request("dies idle", "prewarm", json!([]), &[]);
+        let slot = Arc::clone(&ENGINES.lock().unwrap().engines["test\ndies idle"]);
+        let pid = slot.process.lock().unwrap().as_ref().unwrap().id();
+        // SAFETY: a signal to the test's own child
+        unsafe { libc::kill(pid as i32, libc::SIGKILL) };
+        let gone = || !std::path::Path::new(&format!("/proc/{pid}")).exists();
+        for _ in 0..50 {
+            request("bystander of the dead", "prewarm", json!([]), &[]);
+            if gone() {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(100));
+        }
+        assert!(gone(), "no zombie left");
+        assert_eq!(
+            request("dies idle", "prewarm", json!([]), &[])["fatal"],
+            true
+        );
+        request("dies idle", "dispose", json!([]), &[]);
+        request("bystander of the dead", "dispose", json!([]), &[]);
     }
 
     #[test]
