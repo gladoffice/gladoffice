@@ -23,3 +23,16 @@ export function claudeNameProblem(author) {
   }
   return null
 }
+
+/** coding tools that run models of other makers: their works name the model, not the tool */
+const TOOLS = { Antigravity: 'Gemini 4' }
+
+/** Why `author` names the tool a model ran in rather than the model, or null (owner, 2026-12-10). */
+export function toolNameProblem(author) {
+  for (const part of String(author).split(' + ')) {
+    const tool = Object.keys(TOOLS).find((name) => part.split(' ')[0] === name)
+    if (tool)
+      return `write "${part}" with the model's name, not the tool's: "${part.replace(tool, TOOLS[tool])}" (docs/spec/author-names.md)`
+  }
+  return null
+}

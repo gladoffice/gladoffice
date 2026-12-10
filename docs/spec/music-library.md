@@ -239,8 +239,8 @@ ritardando or fade. The style is not in the generator's style files, so the job 
 from a source folder whose `styles.json` holds the style's definition. Its name and
 description come with the next translation batch.
 
-**Antigravity Neon additions (owner request, 2026-12-10).** Two original pieces by author
-"Antigravity Neon xhigh" (job `antigravity-neon`, imported from a private source folder whose
+**Gemini 4 Neon additions (owner request, 2026-12-10).** Two original pieces by author
+"Gemini 4 Neon xhigh" (job `antigravity-neon`, imported from a private source folder whose
 `styles.json` holds `warm-acoustic` and `upbeat-pop`) fill two catalogue gaps: `warm-acoustic-n1`
 "Kettle on Low" (`warm-acoustic`, Bb major, 92 BPM, 4/4, 32 bars, 83.5 s, looping, form A A' B A'',
 fingerpicked steel guitar bed, quiet nylon guitar answering figure, soft piano chords, finger bass,
@@ -259,8 +259,8 @@ and tags `technology`, `fashion`, `summer`, `party`). Both stored mixes carry `r
 gain (+3.992 dB and −0.193 dB) to sit at the library level (−16.5 dBFS RMS); their names and
 descriptions come with the next translation batch.
 
-**Antigravity Carbon loops (owner request, 2026-12-10).** Two original loops enter beside the
-library's pieces through `--add` from job `antigravity-carbon` (author "Antigravity Carbon
+**Gemini 4 Carbon loops (owner request, 2026-12-10).** Two original loops enter beside the
+library's pieces through `--add` from job `antigravity-carbon` (author "Gemini 4 Carbon
 high"), imported from a private source folder whose `styles.json` holds the `documentary` and
 `cinematic` style definitions, balanced to the library level under the compressed master:
 `documentary-c1` "Trace Elements" (A minor, 72 BPM, 4/4, 24 bars, 80.0 s; eighth-note muted
@@ -275,14 +275,17 @@ horn line in B; moods `hopeful`, `dreamy`, `calm`; uses `background`, `video`, `
 suspended turnaround in bar 16 back to bar 1's `Ebadd9`). Their names and descriptions come
 with the next translation batch.
 
-**No Antigravity Neon below xhigh (owner decision, 2026-12-10).** Pieces composed by Antigravity
+**No Gemini 4 Neon below xhigh (owner decision, 2026-12-10).** Pieces composed by Gemini 4
 Neon at medium or high effort are not kept: `solo-keys-n2` "Quiet Margin" (Neon medium, job
 `antigravity-neon2`) was deleted with its file, entry and search text, and its author left the
 authors list; `chillout-n4` "Slate Transit" (Neon high, job `antigravity-neon4`) was never added.
-Neon xhigh and Antigravity Carbon pieces stay.
+Neon xhigh and Gemini 4 Carbon pieces stay. These models ran in the Antigravity CLI; an
+author names the model, never the tool (owner decision, 2026-12-10; docs/spec/author-names.md):
+the MODEL file says `gemini-4-neon xhigh`, the import writes "Gemini 4 Neon xhigh", and the
+pieces first imported as "Antigravity …" were renamed.
 
 **Jazz lounge loop (owner request, 2026-12-10).** `jazz-lounge-c2` "Bistro Banquette" (author
-"Antigravity Carbon medium", job `antigravity-carbon2`), a quiet cafe-jazz bed loop in
+"Gemini 4 Carbon medium", job `antigravity-carbon2`), a quiet cafe-jazz bed loop in
 `jazz-lounge`: A minor, 88 BPM, 4/4, 16 bars (43.6 s), scored for a two-bar vibraphone motif,
 syncopated electric-piano comping, two-feel and walking pizzicato double bass, and soft brushes.
 Bar 1 opens in the full groove and bar 16 turns back through `Bm7b5` and `E7b9` to `Am9` for a
@@ -295,7 +298,7 @@ the bass a little quieter; notes, harmony, form and loop seam unchanged), which 
 1-4 kHz band share from -36.6 dB to -22.7 dB.
 
 **Bright lo-fi loop (owner request, 2026-12-10).** Added beside the existing `lofi` pieces:
-`lofi-n3` "Open Notebook" (author "Antigravity Neon xhigh", job `antigravity-neon3`), in G major,
+`lofi-n3` "Open Notebook" (author "Gemini 4 Neon xhigh", job `antigravity-neon3`), in G major,
 80 BPM, 4/4, 16 bars (48.0 s, form A B, loopable). The palette pairs a two-bar vibraphone motif
 (stated in the first phrase of A, resting in the second and returning in B) with electric piano
 9th, 11th and 13th chords, muted finger bass and a laid-back kit (`kickDrum`, `snareDrum` slightly
@@ -307,16 +310,18 @@ the compressed master. Moods are `light`, `warm` and `focused`; uses are `study`
 job came through `--add antigravity-neon3` from a source folder whose `styles.json` holds the
 `lofi` style, and its name and description come with the next translation batch.
 
-**Five Astra pieces composed again by Neon xhigh (owner decision, 2026-12-10).** Five of the
+**Astra pieces composed again by Neon xhigh (owner decisions, 2026-12-10).** Eight of the
 weakest "GPT 6.2 Astra max" pieces, chosen without listening from a structure scan ranked within
 each style (copied bars, static harmony, melody variety and range, repeated notes, chord likeness
-to the style's other pieces) and the gate metrics, were composed again by Antigravity Neon xhigh
-(author "Antigravity Neon xhigh", one job each, `antigravity-neon-x-<id>`) and replace them
+to the style's other pieces) and the gate metrics, were composed again by Gemini 4 Neon xhigh
+(author "Gemini 4 Neon xhigh", one job each, `antigravity-neon-x-<id>`) and replace them
 through `--add` under the same id: `thai-southeast-asian-09` "Apricot Window Afterglow",
 `korean-traditional-05` "Apricot at Dawn", `thai-southeast-asian-03` "Rain on Silk Refrain",
-`klezmer-03` "Apricot Lamplight" and `samba-07` "Courtyard Pendulum". Each keeps its id, name,
-style, moods, uses, tags, tempo, key, meter and form shape (bar count, length within 5 %, intro
-and ending, no loop); the notes are new. None of the five is used by a template or a video plan.
+`klezmer-03` "Apricot Lamplight" and `samba-07` "Courtyard Pendulum", then, after the owner's
+listen, `game-town-09` "The Mill Counts Twice", `jazz-lounge-13` "Lemon Windowseat" and
+`chiptune-15` "Teacup Trapdoor". Each keeps its id, name, style, moods, uses, tags, tempo, key,
+meter and form shape (bar count, length within 5 %, an intro and ending or the loop); the notes
+are new. None of the eight is used by a template or a video plan.
 A description that no longer fits was rewritten, and its translations come with the next
 translation batch; the names stay.
 

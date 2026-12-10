@@ -6,7 +6,7 @@ describe('author model', () => {
   it('a model is its author without the effort', () => {
     expect(modelOf('Claude Fable 5.2 medium')).toBe('Claude Fable 5.2')
     expect(modelOf('GPT 6.1 Sol xhigh')).toBe('GPT 6.1 Sol')
-    expect(modelOf('Antigravity Neon xhigh')).toBe('Antigravity Neon')
+    expect(modelOf('Gemini 4 Neon xhigh')).toBe('Gemini 4 Neon')
     expect(modelOf('Some Model none')).toBe('Some Model')
     expect(modelOf('Claude Fable 5.2 high + Claude Opus 5.5 high')).toBe(
       'Claude Fable 5.2 + Claude Opus 5.5',

@@ -2,7 +2,7 @@
 // docs/spec/author-names.md (Author names of models, Acceptance).
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { claudeNameProblem } from '../author-names.mjs'
+import { claudeNameProblem, toolNameProblem } from '../author-names.mjs'
 import { checkAll } from '../check-author-names.mjs'
 
 test('a Claude name needs the family, the version and the effort', () => {
@@ -42,6 +42,13 @@ test('other makers and people named Claude pass', () => {
     'Frédéric Chopin',
   ])
     assert.equal(claudeNameProblem(ok), null, ok)
+})
+
+test('a model run in a coding tool is named by the model, not the tool', () => {
+  for (const ok of ['Gemini 4 Neon xhigh', 'Gemini 4 Carbon medium', 'Claude Debussy'])
+    assert.equal(toolNameProblem(ok), null, ok)
+  assert.match(toolNameProblem('Antigravity Neon xhigh') ?? '', /"Gemini 4 Neon xhigh"/)
+  assert.notEqual(toolNameProblem('Claude Opus 5.5 high + Antigravity Carbon high'), null)
 })
 
 test('every library in the repository passes', () => {

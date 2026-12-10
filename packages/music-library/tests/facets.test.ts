@@ -168,15 +168,15 @@ describe('facets', () => {
   it("the author facet groups a model's efforts into one value", () => {
     const data: LibraryCatalog = {
       ...catalog,
-      authors: ['Claude Fable 5.2 medium', 'Claude Fable 5.2 high', 'Antigravity Neon xhigh'],
+      authors: ['Claude Fable 5.2 medium', 'Claude Fable 5.2 high', 'Gemini 4 Neon xhigh'],
       pieces: [piece('a', { author: 0 }), piece('b', { author: 1 }), piece('c', { author: 2 })],
     }
     expect(Object.fromEntries(facetCounts(data, {}, 'author'))).toEqual({
       'Claude Fable 5.2': 2,
-      'Antigravity Neon': 1,
+      'Gemini 4 Neon': 1,
     })
     expect(ids(filterPieces(data, { author: ['Claude Fable 5.2'] }))).toEqual(['a', 'b'])
-    expect(ids(filterPieces(data, { author: ['Antigravity Neon'] }))).toEqual(['c'])
+    expect(ids(filterPieces(data, { author: ['Gemini 4 Neon'] }))).toEqual(['c'])
   })
 
   it('every world style names its places', () => {

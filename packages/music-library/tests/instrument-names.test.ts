@@ -13,7 +13,7 @@ import { mismatchedWords, nameTracksByInstrument } from '../scripts/instrument-n
 import { generatedPieces, renameInFile } from '../scripts/track-names'
 
 const PACKAGE = join(import.meta.dirname, '..')
-const REPLACED_BY = new Set(['GPT 6.2 Astra max', 'Antigravity Neon xhigh'])
+const REPLACED_BY = new Set(['GPT 6.2 Astra max', 'Gemini 4 Neon xhigh'])
 
 const score = (tracks: [string, InstrumentPreset][]): MusicDoc => {
   const doc = newScore()

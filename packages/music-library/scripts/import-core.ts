@@ -5,7 +5,7 @@
  * facets computed from a score.
  */
 import { convertSchema1 } from '../../../tools/gladmusic-schema1'
-import { claudeNameProblem } from '../../../tools/author-names.mjs'
+import { claudeNameProblem, toolNameProblem } from '../../../tools/author-names.mjs'
 import {
   DRUM_PRESETS,
   arrange,
@@ -162,7 +162,7 @@ export function authorName(model: string): string {
     .join(' ')
     .replace(/^(Fable|Opus|Sonnet|Haiku) /, 'Claude $1 ')
   const author = [name, ...effort].join(' ')
-  const problem = claudeNameProblem(author)
+  const problem = claudeNameProblem(author) ?? toolNameProblem(author)
   if (problem) throw new Error(`MODEL "${model.trim()}": ${problem}`)
   return author
 }
