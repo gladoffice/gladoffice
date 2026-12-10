@@ -35,6 +35,7 @@
 ### Added
 
 - Image `smartDenoise {keepGrain?, layer?}` (the Image editor's Filter › Smart Denoise…: the NAFNet denoise model, inside the selection, `keepGrain` 0–100 % of the layer mixed back). `image apply` runs it in the CLI's own process when the denoise model is installed (a checkout with the `denoise` pack; slow on the CPU, minutes for a photo); the published package carries no model and refuses it with `unavailable` and `run_in: "live_tab_execute"`, where the open app runs it.
+- Image `colorize {strength?, layer?}` (the Image editor's Filter › Colorize…: the DDColor tiny model colours a black and white layer, inside the selection, `strength` 0–150 %). It runs only in the open app: `image apply` refuses it with `unavailable` and `run_in: "live_tab_execute"`.
 - Image `editText` (and `text`) take `italic` and `underline`; `editText` also takes the Text options `vertical`, `strokeWidth`, `strokeColor` and `shadow` (live Image tab).
 - Design `removeBackground` on an SVG picture: the local browser draws it first, as the app does.
 - `convert --to txt` from Word warns `formatting_dropped` when only paragraph formatting (a style, alignment, indents, spacing) is lost.
