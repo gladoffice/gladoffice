@@ -311,6 +311,23 @@ describe('a replaced picture leaves no old bytes in its VML', () => {
     expect(patched).toBe(block.originalXml!.replace(photo, photo.replace(/<a:srcRect[^>]*>/, '')))
   })
 
+  it('without an id, the picture edited is the first picture the reader draws, past rules, fallbacks and hidden drawings', () => {
+    const hidden = `<w:r>${drawing().replace('name="Picture 1"', 'name="Hidden" hidden="1"')}</w:r>`
+    const fallback = withFallback('<w:t>box</w:t>', drawing())
+    const rule = '<w:r><w:pict><v:rect o:hr="t" style="width:0;height:1.5pt"/></w:pict></w:r>'
+    const photo = `<w:r>${drawing().replace('id="1" name="Picture 1"', 'id="2" name="Photo"')}</w:r>`
+    for (const [name, lead] of [
+      ['hidden drawing, rule', hidden + rule],
+      ['fallback, rule', fallback + rule],
+      ['fallback', fallback],
+    ]) {
+      const paragraph = `<w:p>${lead}${photo}</w:p>`
+      const seen: string[] = []
+      onPicture(paragraph, undefined, (xml) => (seen.push(xml), xml))
+      expect(seen, name).toEqual([photo.slice(0, -'</w:r>'.length)])
+    }
+  })
+
   it('a picture whose run holds a text box with runs of its own is edited in that run', () => {
     const textBox =
       '<w:pict><v:shape id="tb" style="width:100pt;height:50pt"><v:textbox><w:txbxContent>' +
