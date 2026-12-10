@@ -108,6 +108,11 @@ jobs:
           set -euo pipefail
           node apps/desktop/scripts/appimage-gst.mjs stage /usr/lib/x86_64-linux-gnu/gstreamer-1.0 .cache/gst-plugins
           echo "GSTREAMER_PLUGINS_DIR=$PWD/.cache/gst-plugins" >> "$GITHUB_ENV"
+      # the ONNX Runtime library the app ships (docs/spec/native-compute.md, ONNX Runtime),
+      # which the Linux and Windows bundle configs take from target/onnxruntime
+      - name: ONNX Runtime
+        shell: bash
+        run: node apps/desktop/scripts/onnxruntime.mjs stage "$(rustc -vV | sed -n 's/^host: //p')" apps/desktop/src-tauri/target/onnxruntime
       - name: Desktop bundle
         working-directory: apps/desktop
         shell: bash
