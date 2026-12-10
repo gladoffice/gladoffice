@@ -15,13 +15,16 @@
     "test:electron": "vitest run",
     "typecheck": "node ../../tools/tsgo.mjs --noEmit",
     "electron:build": "node electron/build.mjs",
-    "electron:start": "node electron/build.mjs && electron electron/out/main.cjs"
+    "electron:start": "node electron/build.mjs && electron electron/out/main.cjs",
+    "electron:package": "node scripts/package.mjs"
   },
   "dependencies": {
     "@gladoffice/web": "*"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.9.0",
-    "electron": "45.7.0"
+    "app-builder-lib": "26.18.0",
+    "electron": "45.7.0",
+    "electron-builder": "26.18.0"
   }
 }

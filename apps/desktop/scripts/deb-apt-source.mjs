@@ -1,16 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
-// Adds the apt repository's debconf question and maintainer scripts to a .deb Tauri
-// built (docs/spec/desktop.md, Apt repository). Tauri's bundler takes maintainer
-// scripts but no debconf templates or config script, so the package is unpacked, given
-// apps/desktop/apt/{templates,config,postinst,postrm}, and packed again in place. Its
-// version takes Debian's `~` for a pre-release (deb-version.mjs): 1.0.0-alpha.1 is packaged
-// as 1.0.0~alpha.1, which apt ranks below 1.0.0.
+// Adds the apt repository's debconf question and maintainer scripts to a built .deb
+// (docs/spec/desktop.md, Apt repository; electron-builder, like Tauri's bundler, takes no
+// debconf templates or config script), so the package is unpacked, given
+// apps/desktop/apt/{templates,config,postinst,postrm} (merged with the scripts it has), and
+// packed again in place. Its version takes Debian's `~` for a pre-release (deb-version.mjs):
+// 1.0.0-alpha.1 is packaged as 1.0.0~alpha.1, which apt ranks below 1.0.0.
 //
 //   node scripts/deb-apt-source.mjs <package.deb>
 import { spawnSync } from 'node:child_process'
 import {
   chmodSync,
   copyFileSync,
+  existsSync,
   mkdtempSync,
   readFileSync,
   renameSync,
@@ -33,6 +34,19 @@ function run(command, args) {
   return result.stdout
 }
 
+/**
+ * One maintainer script from ours and the one the package has (electron-builder's link to
+ * /usr/bin, the sandbox's mode, the MIME and desktop databases): ours first, as sourcing
+ * debconf's confmodule may run the script again from its start, and without its final
+ * `exit 0` and `set -e`, which the package's own lines were not written for; under the
+ * package's interpreter, as its lines may need bash.
+ */
+export function mergeScripts(ours, theirs) {
+  const [shebang, ...rest] = theirs.startsWith('#!') ? theirs.split('\n') : ['#!/bin/sh', theirs]
+  const body = ours.replace(/^#!.*\n/, '').replace(/\nexit 0\n?$/, '\n')
+  return `${shebang}\n${body}set +e\n${rest.join('\n')}`
+}
+
 export function addAptSource(deb) {
   const work = mkdtempSync(join(tmpdir(), 'gladoffice-deb-'))
   try {
@@ -40,7 +54,12 @@ export function addAptSource(deb) {
     run('dpkg-deb', ['-R', deb, root])
     for (const [name, mode] of Object.entries(MAINTAINER_FILES)) {
       const target = join(root, 'DEBIAN', name)
-      copyFileSync(join(APT_FOLDER, name), target)
+      if (existsSync(target))
+        writeFileSync(
+          target,
+          mergeScripts(readFileSync(join(APT_FOLDER, name), 'utf8'), readFileSync(target, 'utf8')),
+        )
+      else copyFileSync(join(APT_FOLDER, name), target)
       chmodSync(target, mode)
     }
     const control = join(root, 'DEBIAN', 'control')
@@ -48,7 +67,8 @@ export function addAptSource(deb) {
       control,
       readFileSync(control, 'utf8').replace(
         /^Version: (.+)$/m,
-        (_, version) => `Version: ${debianVersion(version)}`,
+        // electron-builder already writes the Debian form (1.0.0~alpha.1)
+        (_, version) => `Version: ${version.includes('~') ? version : debianVersion(version)}`,
       ),
     )
     // xz, which every dpkg reads (zstd needs dpkg 1.21.18 or a recent Ubuntu)

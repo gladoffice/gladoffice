@@ -366,6 +366,88 @@ Built with electron-builder, at build time only (owner decision, 2026-12-10). Th
   and the Licences page links them; `native-notices.mjs` covers the addon's crates on all
   three systems (closing the Windows gap in TODO).
 
+### Building the packages (step 8)
+
+`node apps/desktop/scripts/package.mjs --out <dir> --linux deb,rpm,AppImage` (or `--win`,
+`--mac`, each on its own system) builds the main process and preload, stages the app and
+hands electron-builder the configuration below; `--dist` and `--content` name the web build
+(the app build of `scripts/app-web.mjs --desktop`) and `dist-usercontent/`,
+`--cargo-target` the folder whose `release/` holds the addon and the engine (`cargo build
+--release` of `native/`), `--libraries` the staged `onnxruntime/`, `tesseract/` and `pdfium/`
+(`scripts/{onnxruntime,tesseract,pdfium}.mjs`; a missing one fails unless
+`--without-libraries`).
+
+- **One configuration.** `electron-builder.json` holds what Tauri's configuration held
+  (identifier, names, copyright, icons from `src-tauri/icons` until step 9 moves them,
+  descriptions, the association list with its `contentTypes`, the exported types as
+  `mac.extendInfo`) plus the fuses, `electronLanguages` (the 21 languages, in Chromium's
+  names) and the asset names. `package.mjs` adds the paths and the version and turns the
+  association list into each system's form: Windows and the Store get it as it is; macOS
+  gets the four package formats as document types naming their two exported types
+  (`LSItemContentTypes`) and the rest by extension; Linux gets the MIME types for its desktop
+  file (`Exec=… %F`) and installs `gladoffice.xml`, never electron-builder's own MIME file,
+  which would redefine every associated type (`application/pdf` and the rest).
+- **Layout.** `app.asar` holds `package.json` (`main: out/main.cjs`, `desktopName:
+gladoffice.desktop`, so Electron's `WM_CLASS` matches the desktop file), `out/main.cjs`,
+  `out/preload.cjs`, `dist/` and `dist-usercontent/`; the addon is
+  `native/gladoffice-desktop-node.node`, unpacked to `app.asar.unpacked/native/`. Beside the
+  asar in `resources/` (`process.resourcesPath`, the folder the main process hands the addon
+  as `resources` and `engine`): `gladoffice-engine` (`.exe` on Windows), `onnxruntime/`,
+  `tesseract/`, `pdfium/` and `licenses/` (`LICENSE.electron.txt`, `LICENSES.chromium.html`,
+  `THIRD-PARTY-NATIVE-NOTICES.txt`, `native-inventory.json`). The `.deb` and `.rpm` also
+  install the web build's notices in `/usr/share/doc/gladoffice/licenses`, the native ones in
+  `…/native-licenses`, the apt key in `/usr/share/gladoffice/gladoffice.gpg` and the MIME
+  definitions in `/usr/share/mime/packages/gladoffice.xml`, the paths `verify-deb.mjs` reads.
+- **The `.deb`.** electron-builder's own maintainer scripts (the `/usr/bin/gladoffice`
+  link, the sandbox helper's mode, the MIME and desktop databases, the AppArmor profile)
+  stay; `deb-apt-source.mjs` puts the debconf question, the config script and the apt
+  source step first in the same `postinst` and `postrm` (ours first, as sourcing
+  `confmodule` may restart the script; `db_stop` before the package's own steps print). It
+  depends on electron-builder's libraries and `debconf (>= 0.5) | debconf-2.0`, and
+  recommends nothing (no GStreamer).
+- **Windows associations.** electron-builder's `APP_ASSOCIATE` keeps no earlier default, so
+  `windows/file-associations.nsh` keeps it itself: `customInit` saves it as
+  `<class>_backup`, `customInstall` puts it back and adds the Open with entry, and
+  `customUnInstall` restores and cleans up, except when the old version's uninstaller runs
+  for an update (`--updated`), which leaves them to the new install.
+- **Update feeds.** With `publish` set to this repository's GitHub releases, a build writes
+  `latest-linux.yml` (AppImage), `latest.yml` (NSIS) and `latest-mac.yml` (the `.zip`
+  electron-updater installs on macOS) naming the versionless assets. The release workflow
+  signs each update package with minisign (`<asset>.minisig`); `release-assets.mjs` collects
+  the assets, their `.minisig` and the feeds, and refuses a feed naming a file that is not an
+  asset. The `.rpm` (`GladOffice-linux-x86_64.rpm`) and the `.dmg`
+  (`GladOffice-macos-<arch>.dmg`) are built but not in `release-assets.json` until the
+  Install dialog links them (an owner decision).
+- **Store package.** `msix.mjs <win-unpacked> <layout>` copies the whole unpacked app into
+  the layout beside `Assets/` and `AppxManifest.xml`; `Executable="gladoffice.exe"`.
+- **Where each is built.** Linux packages build on Linux (the `.rpm` needs `rpmbuild`);
+  the Windows and macOS configurations are written and checked here but built only in CI
+  (step 10, with the release workflows, which still run Tauri until then).
+- **Sizes.** `node apps/desktop/scripts/sizes.mjs <out>` measures the unpacked app and the
+  packages against Sizes and memory's budgets and fails over one; `package.mjs` runs it.
+- **First local build (2026-12-10, Linux x64, Electron 45.7.0).** A stand-in web build was used:
+  the step-1 dist without `templates/` and `fonts/`, plus the converter (365 MB; `app.asar`
+  467 MB). Measured: Electron runtime 269.2 MiB unpacked (the `electron` binary alone 235 MB;
+  over the 110 MB budget), addon + engine 16.8 MiB, `.deb` 405.2 MiB, AppImage 464.6 MiB (both
+  over budget). The runtime budget was set before Electron 45 was measured; the owner decides
+  the new budgets. `.rpm`, NSIS and macOS sizes come from CI.
+- **The .deb's feed entry.** The `.deb` is rebuilt after electron-builder wrote
+  `latest-linux.yml` (its debconf question), so `package.mjs` writes its new hash and size
+  into the feed.
+
+Acceptance (`node --test apps/desktop/scripts/*.test.mjs`): `the configuration is one
+electron-builder accepts`, `the fuses turn off running as Node and load the app only from its
+checked asar`, `Electron's locales are the 21 interface languages`, `the addon is unpacked
+from the asar and the engine and libraries are resources`, `the packages are named as the
+release assets, with no version`, `each system gets its form of the one association list`,
+`the association list is the Tauri app’s, and the shell opens every extension in it`, `the
+Linux packages install the MIME definitions, the apt key and the notices`, `the update feed
+names the .deb as rebuilt with its debconf question`, `an Electron .deb
+keeps its own maintainer steps after the debconf part`, `an update keeps the earlier default
+through the old version’s uninstaller`, `a build copies its packages, their signatures and
+the update feeds`, `a feed naming another file, or no package at all, fails`, `the sizes
+script measures Electron, the addon and engine, and each package against its budget`.
+
 ## What gets deleted
 
 - `apps/desktop/src-tauri/` as a Tauri project: `tauri*.conf.json` (desktop ones),

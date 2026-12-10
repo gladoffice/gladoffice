@@ -25,30 +25,35 @@ test('release asset names carry no version so the latest download links stay the
   for (const name of Object.values(RELEASE_ASSETS)) assert.doesNotMatch(name, /\d+\.\d+\.\d+/)
 })
 
-test('a build copies each bundle it made to its release asset name', (t) => {
+test('a build copies its packages, their signatures and the update feeds', (t) => {
   const root = bundles(t, [
-    'deb/GladOffice_0.1.0_amd64.deb',
-    'appimage/GladOffice_0.1.0_amd64.AppImage',
-    'appimage/build_appimage.sh',
+    'GladOffice-linux-x86_64.AppImage',
+    'GladOffice-linux-x86_64.AppImage.minisig',
+    'GladOffice-linux-amd64.deb',
+    'linux-unpacked/gladoffice',
+    'builder-debug.yml',
   ])
+  writeFileSync(
+    join(root, 'latest-linux.yml'),
+    'version: 1.0.0\nfiles:\n  - url: GladOffice-linux-x86_64.AppImage\npath: GladOffice-linux-x86_64.AppImage\n',
+  )
   assert.deepEqual(releaseCopies(root, '/out'), [
+    [join(root, 'GladOffice-linux-x86_64.AppImage'), '/out/GladOffice-linux-x86_64.AppImage'],
     [
-      join(root, 'appimage/GladOffice_0.1.0_amd64.AppImage'),
-      '/out/GladOffice-linux-x86_64.AppImage',
+      join(root, 'GladOffice-linux-x86_64.AppImage.minisig'),
+      '/out/GladOffice-linux-x86_64.AppImage.minisig',
     ],
-    [join(root, 'deb/GladOffice_0.1.0_amd64.deb'), '/out/GladOffice-linux-amd64.deb'],
-  ])
-  const windows = bundles(t, ['nsis/GladOffice_0.1.0_x64-setup.exe'])
-  assert.deepEqual(releaseCopies(windows, '/out'), [
-    [join(windows, 'nsis/GladOffice_0.1.0_x64-setup.exe'), '/out/GladOffice-windows-x64-setup.exe'],
+    [join(root, 'GladOffice-linux-amd64.deb'), '/out/GladOffice-linux-amd64.deb'],
+    [join(root, 'latest-linux.yml'), '/out/latest-linux.yml'],
   ])
 })
 
-test('a stale second bundle or no bundle at all fails instead of picking one', (t) => {
-  const two = bundles(t, ['deb/GladOffice_0.1.0_amd64.deb', 'deb/GladOffice_0.0.9_amd64.deb'])
-  assert.throws(() => releaseCopies(two, '/out'), /Expected one \.deb/)
-  const none = bundles(t, [])
-  assert.throws(() => releaseCopies(none, '/out'), /No desktop bundles/)
+test('a feed naming another file, or no package at all, fails', (t) => {
+  const stale = bundles(t, ['GladOffice-windows-x64-setup.exe'])
+  writeFileSync(join(stale, 'latest.yml'), 'path: GladOffice-Setup-1.0.0.exe\n')
+  assert.throws(() => releaseCopies(stale, '/out'), /names GladOffice-Setup-1\.0\.0\.exe/)
+  const none = bundles(t, ['GladOffice_0.1.0_amd64.deb'])
+  assert.throws(() => releaseCopies(none, '/out'), /No desktop packages/)
 })
 
 test('the Linux package is named gladoffice and its launcher shows GladOffice', () => {
