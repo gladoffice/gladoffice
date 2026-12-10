@@ -190,8 +190,10 @@ has no WebGPU, so on Linux the page's only other path is WebAssembly.
 (an empty body), and answers empty bytes. Closing a session that is not open is not an
 error; metadata that names no session is.
 
-ONNX Runtime's telemetry is turned off when it opens (its Windows build logs events that
-Windows may send to Microsoft).
+ONNX Runtime's telemetry is turned off right after its environment opens (its Windows
+build logs events that Windows may send to Microsoft). Opening the environment itself may
+still log one process event on Windows before that; to be checked against ONNX Runtime
+1.24.4's source before the Windows release.
 
 #### Packaging
 
