@@ -294,6 +294,23 @@ describe('a replaced picture leaves no old bytes in its VML', () => {
     expect(seen[0]).not.toContain('id="logo"')
   })
 
+  it('a DrawingML photo after a hidden one is the one cropped, the hidden one stays', async () => {
+    const hidden = `<w:r>${drawing().replace('name="Picture 1"', 'name="Hidden" hidden="1"')}</w:r>`
+    const photo = `<w:r>${drawing().replace('id="1" name="Picture 1"', 'id="2" name="Photo"')}</w:r>`
+    const opened = await parseDocx(
+      await buildDocx({ bodyXml: `<w:p>${hidden}${photo}</w:p>`, withImage: true }),
+    )
+    const block = opened.blocks.find((b) => b.type === 'image')!
+    expect(block.imageRId).toBeUndefined()
+    const seen: string[] = []
+    const patched = onPicture(block.originalXml!, block.imageRId, (xml) => {
+      seen.push(xml)
+      return xml.replace('<a:srcRect t="16667" l="25000"/>', '')
+    })
+    expect(seen).toEqual([photo.slice(0, -'</w:r>'.length)])
+    expect(patched).toBe(block.originalXml!.replace(photo, photo.replace(/<a:srcRect[^>]*>/, '')))
+  })
+
   it('a picture whose run holds a text box with runs of its own is edited in that run', () => {
     const textBox =
       '<w:pict><v:shape id="tb" style="width:100pt;height:50pt"><v:textbox><w:txbxContent>' +
