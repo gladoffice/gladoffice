@@ -47,6 +47,8 @@ export function serveNativeOnnx(worker: Worker): void {
         port1.postMessage({ id, error: String(error) })
       }
     }
-    worker.postMessage({ type: NATIVE_HELLO, port: port2 }, [port2])
+    worker.postMessage({ type: NATIVE_HELLO, port: port2, unorm8: caps.onnx.unorm8 === true }, [
+      port2,
+    ])
   }, none)
 }

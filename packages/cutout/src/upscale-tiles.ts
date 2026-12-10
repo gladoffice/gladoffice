@@ -139,23 +139,60 @@ function bleedColours({ width, height, data }: Pixels): void {
 }
 
 /**
- * the model's input for a tile: planar RGB, 0..1 (1 × 3 × h × w), its sides padded to
+ * the model's input for a tile as bytes: planar RGB (1 × 3 × h × w), its sides padded to
  * `multiple` by repeating the input's last row and column
  */
-function tileInput({ width, data }: Pixels, t: Tile, w: number, h: number): Float32Array {
+function tileBytes({ width, data }: Pixels, t: Tile, w: number, h: number): Uint8Array {
   const plane = w * h
-  const input = new Float32Array(plane * 3)
+  const input = new Uint8Array(plane * 3)
   for (let y = 0; y < h; y++)
     for (let x = 0; x < w; x++) {
       const sy = t.inY + Math.min(y, t.inHeight - 1)
       const sx = t.inX + Math.min(x, t.inWidth - 1)
       const from = (sy * width + sx) * 4
       const to = y * w + x
-      input[to] = data[from]! / 255
-      input[plane + to] = data[from + 1]! / 255
-      input[2 * plane + to] = data[from + 2]! / 255
+      input[to] = data[from]!
+      input[plane + to] = data[from + 1]!
+      input[2 * plane + to] = data[from + 2]!
     }
   return input
+}
+
+/** bytes as the model reads them, 0..1; the native runtime does the same (native-compute.md, Commands) */
+export function unorm8ToFloat(bytes: Uint8Array): Float32Array {
+  const out = new Float32Array(bytes.length)
+  for (let i = 0; i < bytes.length; i++) out[i] = bytes[i]! / 255
+  return out
+}
+
+/**
+ * A model's output (`channels` planes of `height × width`) as bytes, each block × block block
+ * averaged: each value clamped to 0..1 before averaging and the average rounded to a byte, so
+ * the colours depend on the model's output only. The native runtime's `unorm8` answer is the
+ * same arithmetic in Rust, bit for bit (native-compute.md, Commands).
+ */
+export function toUnorm8(
+  output: ArrayLike<number>,
+  channels: number,
+  height: number,
+  width: number,
+  block: number,
+): Uint8Array {
+  const w = width / block
+  const h = height / block
+  const area = block * block
+  const bytes = new Uint8Array(channels * h * w)
+  for (let c = 0; c < channels; c++)
+    for (let y = 0; y < h; y++)
+      for (let x = 0; x < w; x++) {
+        let sum = 0
+        for (let by = 0; by < block; by++) {
+          const row = (c * height + y * block + by) * width + x * block
+          for (let bx = 0; bx < block; bx++) sum += Math.min(1, Math.max(0, output[row + bx]!))
+        }
+        bytes[(c * h + y) * w + x] = Math.round((sum / area) * 255)
+      }
+  return bytes
 }
 
 /**
@@ -184,39 +221,29 @@ export function alphaAt(
 }
 
 /**
- * Writes the tile's own part of the model's output (3 × native·h × native·w, the padded input's
- * sides) into the result (RGBA, `scale` times the picture), averaging each block of
- * (native / scale)² output pixels. Each value is clamped to 0..1 before averaging and the
- * average rounded to a byte, so the colours depend on the model's output only; the alpha is the
- * picture's (`source`, sampled at the result's size: the worker always passes it), or opaque
- * when none is given.
+ * Writes the tile's own part of the model's output, as `toUnorm8` bytes at the result's scale
+ * (3 × scale·h × scale·w, the padded input's sides), into the result (RGBA, `scale` times the
+ * picture); the alpha is the picture's (`source`, sampled at the result's size: the worker
+ * always passes it), or opaque when none is given.
  */
 export function writeTile(
-  output: ArrayLike<number>,
+  bytes: Uint8Array,
   t: Tile,
   scale: Scale,
   result: Uint8ClampedArray,
   resultWidth: number,
   source?: Pixels,
-  { native, multiple }: TileModel = TILE_MODELS.upscale,
+  { multiple }: TileModel = TILE_MODELS.upscale,
 ): void {
-  const block = native / scale
-  const outWidth = padded(t.inWidth, multiple) * native
-  const plane = outWidth * padded(t.inHeight, multiple) * native
-  const left = (t.x - t.inX) * native
-  const top = (t.y - t.inY) * native
-  const area = block * block
+  const outWidth = padded(t.inWidth, multiple) * scale
+  const plane = outWidth * padded(t.inHeight, multiple) * scale
+  const left = (t.x - t.inX) * scale
+  const top = (t.y - t.inY) * scale
   for (let y = 0; y < t.height * scale; y++)
     for (let x = 0; x < t.width * scale; x++) {
       const to = ((t.y * scale + y) * resultWidth + t.x * scale + x) * 4
-      for (let c = 0; c < 3; c++) {
-        let sum = 0
-        for (let by = 0; by < block; by++) {
-          const row = c * plane + (top + y * block + by) * outWidth + left + x * block
-          for (let bx = 0; bx < block; bx++) sum += Math.min(1, Math.max(0, output[row + bx]!))
-        }
-        result[to + c] = Math.round((sum / area) * 255)
-      }
+      for (let c = 0; c < 3; c++)
+        result[to + c] = bytes[c * plane + (top + y) * outWidth + left + x]!
       result[to + 3] = source ? alphaAt(source, scale, t.x * scale + x, t.y * scale + y) : 255
     }
 }
@@ -227,6 +254,17 @@ export type RunModel = (
   height: number,
   width: number,
 ) => Promise<ArrayLike<number>>
+
+/**
+ * runs the model on a tile's input bytes and answers its output as `toUnorm8(…, block)` bytes,
+ * or null when the runtime takes float32 only (the native runtime's 8-bit runs, native-compute.md)
+ */
+export type RunBytes = (
+  input: Uint8Array,
+  height: number,
+  width: number,
+  block: number,
+) => Promise<Uint8Array | null>
 
 interface TileOptions {
   /** the tiled model (the upscaler by default) */
@@ -244,6 +282,8 @@ interface TileOptions {
    * behind it. Else the first tile is left out of `ms` (one tile alone runs once more for it)
    */
   warm?: boolean
+  /** the runtime's 8-bit runs, tried before `run` on every tile */
+  runBytes?: RunBytes
 }
 
 /**
@@ -255,9 +295,21 @@ export async function upscaleTiles(
   run: RunModel,
   pixels: Pixels,
   scale: Scale,
-  { model = 'upscale', onTiles, stop, tile = TILE, between, warm = true }: TileOptions = {},
+  {
+    model = 'upscale',
+    onTiles,
+    stop,
+    tile = TILE,
+    between,
+    warm = true,
+    runBytes,
+  }: TileOptions = {},
 ): Promise<Pixels & { ms: number }> {
   const spec = TILE_MODELS[model]
+  const block = spec.native / scale
+  const once = async (input: Uint8Array, h: number, w: number) =>
+    (await runBytes?.(input, h, w, block)) ??
+    toUnorm8(await run(unorm8ToFloat(input), h, w), 3, h * spec.native, w * spec.native, block)
   bleedColours(pixels)
   const size = upscaleSize(pixels.width, pixels.height, scale)
   const data = new Uint8ClampedArray(size.width * size.height * 4)
@@ -273,12 +325,12 @@ export async function upscaleTiles(
     await between?.()
     if (stop?.()) throw new DOMException('the job was cancelled', 'AbortError')
     const [w, h] = sides(t)
-    const input = tileInput(pixels, t, w, h)
+    const input = tileBytes(pixels, t, w, h)
     let started = performance.now()
-    let output = await run(input, h, w)
+    let output = await once(input, h, w)
     if (i === 0 && !warm && tiles.length === 1) {
       started = performance.now()
-      output = await run(input, h, w)
+      output = await once(input, h, w)
     }
     if (i > 0 || warm || tiles.length === 1) {
       ms += performance.now() - started

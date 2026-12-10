@@ -39,23 +39,36 @@ interface TensorMeta {
   dims: readonly number[]
   offset: number
   length: number
+  unorm8?: true
+}
+
+/**
+ * A run in 8-bit pixels (native-compute.md, Commands): `unorm8` is the block side its float32
+ * outputs are averaged over; its uint8 feeds are pixels the model reads as float32 (byte / 255)
+ */
+export interface NativeRunOptions {
+  unorm8?: number
 }
 
 /** the feeds as `native_onnx_run`'s body (the tensors' bytes, one after another) and metadata */
 function encodeFeeds(
   session: number,
   feeds: Record<string, NativeTensor>,
-): { bytes: Uint8Array; meta: { session: number; inputs: TensorMeta[] } } {
+  { unorm8 }: NativeRunOptions = {},
+): { bytes: Uint8Array; meta: { session: number; inputs: TensorMeta[]; unorm8?: number } } {
   let offset = 0
   const inputs = Object.entries(feeds).map(([name, { type, dims, data }]) => {
-    const input = { name, dtype: type, dims, offset, length: data.byteLength }
+    const pixels = unorm8 !== undefined && type === 'uint8'
+    const dtype = pixels ? 'float32' : type
+    const input: TensorMeta = { name, dtype, dims, offset, length: data.byteLength }
+    if (pixels) input.unorm8 = true
     offset += data.byteLength
     return input
   })
   const bytes = new Uint8Array(offset)
   for (const [i, { data }] of Object.values(feeds).entries())
     bytes.set(new Uint8Array(data.buffer, data.byteOffset, data.byteLength), inputs[i]!.offset)
-  return { bytes, meta: { session, inputs } }
+  return { bytes, meta: { session, inputs, ...(unorm8 !== undefined && { unorm8 }) } }
 }
 
 /** `native_onnx_run`'s frame as tensors by name */
@@ -114,9 +127,12 @@ export class NativeSession {
     return new NativeSession(invoke, model, session, names(inputs), names(outputs))
   }
 
-  async run(feeds: Record<string, NativeTensor>): Promise<Record<string, NativeTensor>> {
+  async run(
+    feeds: Record<string, NativeTensor>,
+    options?: NativeRunOptions,
+  ): Promise<Record<string, NativeTensor>> {
     const once = () => {
-      const { bytes, meta } = encodeFeeds(this.id, feeds)
+      const { bytes, meta } = encodeFeeds(this.id, feeds, options)
       return this.invoke('native_onnx_run', bytes, meta)
     }
     try {
@@ -149,26 +165,37 @@ const WorkerScope = (globalThis as { WorkerGlobalScope?: abstract new () => obje
   .WorkerGlobalScope
 const inWorker = Boolean(WorkerScope && globalThis instanceof WorkerScope)
 
-let hello: (port: MessagePort | null) => void = () => {}
-const pagePort = new Promise<MessagePort | null>((resolve) => (hello = resolve))
+/** the page's port, and whether the app's runs take 8-bit pixels (its caps' `onnx.unorm8`) */
+type Hello = { port: MessagePort; unorm8: boolean } | null
+let hello: (answer: Hello) => void = () => {}
+const pageHello = new Promise<Hello>((resolve) => (hello = resolve))
 // registered while the worker's modules load, so before the worker's own `onmessage`: the hello
 // never reaches the worker's request handler
 if (inWorker)
   globalThis.addEventListener('message', (event) => {
-    const data = (event as MessageEvent).data as { type?: string; port?: MessagePort | null }
+    const data = (event as MessageEvent).data as {
+      type?: string
+      port?: MessagePort | null
+      unorm8?: boolean
+    }
     if (data?.type !== NATIVE_HELLO) return
     event.stopImmediatePropagation()
-    hello(data.port ?? null)
+    hello(data.port ? { port: data.port, unorm8: data.unorm8 === true } : null)
   })
 
-const port = () =>
+const answer = () =>
   Promise.race([
-    pagePort,
+    pageHello,
     new Promise<null>((resolve) => setTimeout(() => resolve(null), HELLO_WAIT_MS)),
   ])
+const port = async () => (await answer())?.port ?? null
 
 /** whether this worker's page offers the native runtime */
 export const hasNative = async (): Promise<boolean> => inWorker && (await port()) !== null
+
+/** whether the page's native runtime takes runs in 8-bit pixels (`NativeRunOptions`) */
+export const nativeTakesUnorm8 = async (): Promise<boolean> =>
+  inWorker && (await answer())?.unorm8 === true
 
 const waiting = new Map<number, { resolve(bytes: Uint8Array): void; reject(error: Error): void }>()
 let nextCall = 0

@@ -34,18 +34,23 @@ const loaded = (outputs: string[]) =>
     outputs: outputs.map((name) => ({ name, dtype: 'float32', dims: [-1] })),
   })
 
-/** the Rust side's stand-in: a model whose outputs are its inputs, renamed `out_<name>` */
+/**
+ * the Rust side's stand-in: a model whose outputs are its inputs, renamed `out_<name>` (an
+ * unorm8 input's bytes answered as uint8)
+ */
 function echoRuntime() {
   const calls: { cmd: string; meta: unknown }[] = []
   const invoke: NativeInvoke = async (cmd, bytes, meta) => {
     calls.push({ cmd, meta })
     if (cmd === 'native_onnx_load') return loaded(['out_a'])
     if (cmd === 'native_onnx_run') {
-      const { inputs } = meta as { inputs: Meta[] }
-      return frame(
-        { outputs: inputs.map((input) => ({ ...input, name: `out_${input.name}` })), ms: 1 },
-        bytes,
-      )
+      const { inputs } = meta as { inputs: (Meta & { unorm8?: true })[] }
+      const outputs = inputs.map(({ unorm8, ...input }) => ({
+        ...input,
+        name: `out_${input.name}`,
+        ...(unorm8 && { dtype: 'uint8' }),
+      }))
+      return frame({ outputs, ms: 1 }, bytes)
     }
     return new Uint8Array(0)
   }
@@ -90,6 +95,24 @@ describe('native ONNX session', () => {
       ['float32', 3, 8],
       ['int64', 11, 16],
     ])
+  })
+
+  it('a run in 8-bit pixels sends its uint8 feeds as unorm8 float32 inputs and asks for unorm8 outputs', async () => {
+    const { invoke, calls } = echoRuntime()
+    const session = await NativeSession.create(invoke, new Uint8Array(1))
+    const feeds = { a: new NativeTensor('uint8', new Uint8Array([0, 128, 255]), [1, 3]) }
+    const out = await session.run(feeds, { unorm8: 2 })
+    expect(Array.from(out.out_a!.data as Uint8Array)).toEqual([0, 128, 255])
+    expect(calls[1]!.meta).toEqual({
+      session: 7,
+      unorm8: 2,
+      inputs: [{ name: 'a', dtype: 'float32', unorm8: true, dims: [1, 3], offset: 0, length: 3 }],
+    })
+    await session.run(feeds)
+    expect(calls[2]!.meta).toEqual({
+      session: 7,
+      inputs: [{ name: 'a', dtype: 'uint8', dims: [1, 3], offset: 0, length: 3 }],
+    })
   })
 
   it('refuses float16 before the call, and a tensor cut short', async () => {
@@ -194,19 +217,19 @@ describe('the page serves a worker its native calls', () => {
   })
 
   /** the page in a desktop app whose ONNX Runtime has `providers` */
-  async function inApp(providers: string[]) {
+  async function inApp(providers: string[], unorm8?: boolean) {
     vi.resetModules()
     let session = 0
     const invoke = vi.fn(async (cmd: string, _args?: unknown, _options?: unknown) =>
       cmd === 'native_caps'
-        ? { version: 1, onnx: { providers }, sheets: false, libreoffice: null }
+        ? { version: 1, onnx: { providers, unorm8 }, sheets: false, libreoffice: null }
         : cmd === 'native_onnx_load'
           ? json({ session: ++session, provider: 'cuda', inputs: [], outputs: [] }).buffer
           : new Uint8Array([5, 6]).buffer,
     )
     ;(globalThis as { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__ = { invoke }
     const { serveNativeOnnx: serve } = await import('../src/native-page')
-    const posted: { type: string; port: MessagePort | null }[] = []
+    const posted: { type: string; port: MessagePort | null; unorm8?: boolean }[] = []
     const terminated = vi.fn()
     const worker = {
       postMessage: (message: never) => void posted.push(message),
@@ -214,8 +237,14 @@ describe('the page serves a worker its native calls', () => {
     } as unknown as Worker
     serve(worker)
     await vi.waitFor(() => expect(posted).toHaveLength(1))
-    return { invoke, port: posted[0]!.port, worker, terminated }
+    return { invoke, port: posted[0]!.port, unorm8: posted[0]!.unorm8, worker, terminated }
   }
+
+  it('tells the worker whether the app takes 8-bit pixels, from its caps', async () => {
+    expect((await inApp(['cuda', 'cpu'], true)).unorm8).toBe(true)
+    // an app before 8-bit runs: its caps have no `unorm8`
+    expect((await inApp(['cuda', 'cpu'])).unorm8).toBe(false)
+  })
 
   /** a worker's call through its port */
   const callOn = (port: MessagePort, id: number, cmd: string, meta: unknown = { session: 3 }) =>
@@ -307,5 +336,20 @@ describe('a worker calls the page', () => {
       ['native_onnx_run', 1],
     ])
     expect(model.byteLength).toBe(3)
+  })
+
+  it('hears from the hello whether the app takes 8-bit pixels', async () => {
+    for (const unorm8 of [true, undefined]) {
+      vi.resetModules()
+      vi.stubGlobal('WorkerGlobalScope', { [Symbol.hasInstance]: () => true })
+      let hello: (event: unknown) => void = () => {}
+      vi.stubGlobal('addEventListener', (_type: string, listener: (event: unknown) => void) => {
+        hello = listener
+      })
+      const { nativeTakesUnorm8 } = await import('../src/native-onnx')
+      const port = { postMessage() {} }
+      hello({ data: { type: NATIVE_HELLO, port, unorm8 }, stopImmediatePropagation() {} })
+      expect(await nativeTakesUnorm8()).toBe(unorm8 === true)
+    }
   })
 })

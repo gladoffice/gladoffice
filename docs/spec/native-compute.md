@@ -40,7 +40,7 @@ batch) need no native code and run in every build.
 ```text
 {
   "version": 1,
-  "onnx": { "providers": ["cpu", "cuda", "directml", "coreml"] } | null,
+  "onnx": { "providers": ["cpu", "cuda", "directml", "coreml"], "unorm8": true } | null,
   "sheets": true | false,
   "libreoffice": { "path": "/usr/bin/soffice", "version": "25.8.2" } | null,
   "ocr": { "version": "5.5.1", "library": "bundled" | "system", "langs": ["eng"] } | null,
@@ -331,6 +331,24 @@ has no WebGPU, so on Linux the page's only other path is WebAssembly.
   `{ "outputs": [{ "name", "dtype", "dims", "offset", "length" }], "ms": number }`
   (`ms`: the run's own time, without IPC); the payload is the output tensors' bytes in the
   same form as the input.
+- **8-bit pixels** (`unorm8`), only when the caps' `onnx` part has `"unorm8": true`: an addon
+  without it would misread such a run, so the page never sends one there. A tiled model's
+  tensors are pixels the page makes from bytes and turns back into bytes, so they cross as
+  bytes, a quarter of float32 (the upscale tile's 20 MB answer is 5 MB, its 1.3 MB input 0.3 MB):
+  - an input with `"unorm8": true` keeps `dtype` `float32` but carries one byte `b` an element
+    (`length` is the element count); the model gets `b / 255`, computed in f64 and stored as
+    f32, as the page's `Float32Array` does;
+  - `"unorm8": n` in the run's metadata (n ≥ 1) answers every output, each float32
+    `[N, C, H, W]` with H and W multiples of n, as `uint8` `[N, C, H/n, W/n]`: each n × n
+    block's values clamped to 0..1, summed in f64 row by row, then `round(sum / n² × 255)`
+    (NaN gives 0). That is the page's own arithmetic (`toUnorm8`, `writeTile`), so the
+    picture is bit-identical to the float32 answer's.
+
+  Only Smart Upscale & Enhance and Smart Denoise use it (Tiled models). Remove Background's
+  saliency map is stretched by its own minimum and maximum before it is scaled (400 KB of
+  float32), and Colorize's a\*b\* are blended at a strength (2 MB, one pass): bytes would
+  change both results, so they stay float32.
+
 - `dtype` is onnxruntime-web's name: `float32`, `int64`, `int32`, `uint8`, `int8`, `bool`.
   Any other type is an error and the page falls back. No float16: none of the shipped
   models takes or gives it (checked 2026-12-10: U²-Net small and Real-ESRGAN take and give
@@ -377,6 +395,7 @@ suite) still works and the app then has no native inference.
 
 Acceptance criteria (Rust, `native::onnx::tests`):
 
+- `unorm8 inputs are bytes over 255 and outputs the pages block average`
 - `an identity model returns its input`
 - `a model with two named inputs adds them`
 - `a session over the cap closes the least recently used`
@@ -428,7 +447,8 @@ code; only the runtime they open changes. `@gladoffice/heavy-files/ort` has a th
   CPU is no faster than WebAssembly and slower than WebGPU; an answer whose `provider` is
   `cpu` is released and refused, so the model takes its web path), a session's `inputNames`, `outputNames`,
   `run(feeds)` (`native_onnx_run`, the feeds' bytes one after another, `offset` and `length`
-  in the metadata, the answer's frame decoded into tensors by name) and `release()`
+  in the metadata, the answer's frame decoded into tensors by name; `run(feeds, { unorm8 })`
+  sends its uint8 feeds as 8-bit pixels, Commands) and `release()`
   (`native_onnx_release`), and `new Tensor(type, data, dims)` for `float32`, `int64`,
   `int32`, `uint8`, `int8` and `bool`. A tensor of another type (`float16`) is refused before
   any call, so the model falls back. An output is copied out of the frame, since a typed
@@ -1518,15 +1538,26 @@ Denoise's NAFNet takes the same native path as the upscaler (ONNX Runtime, The p
 the worker's `withFallback` opens the model on `native` first when the app's caps list a GPU
 provider, and a native open or run that fails moves the job, from the tile it failed on, to
 WebGPU (with a real adapter) or WebAssembly. A CPU-only app keeps the web path. Both models take
-and give float32 tensors (their fp16 weights are inside the graph), so their tiles cross the IPC
-as float32; a denoise tile is 320×320 at most (256 px, a 32 px margin, padded to a multiple of
-16), 1.2 MB each way.
+and give float32 tensors (their fp16 weights are inside the graph). The page makes a tile's input
+from bytes and turns its output, averaged to the result's scale, back into bytes, so where the
+caps say `unorm8` the tile crosses the IPC as 8-bit pixels (Commands): the worker hears it in the
+page's hello and gives the tile runner a `runBytes`; a runtime without it (the web paths, an older
+app) gets float32 and the runner makes the same bytes itself (`toUnorm8`). An upscale tile is then
+0.3 MB in and 5 MB out at ×4 (1.3 MB at ×2, 0.3 MB at Keep size) instead of 1.3 and 20 MB; a
+denoise tile (320×320 at most: 256 px, a 32 px margin, padded to a multiple of 16) 0.3 MB each
+way instead of 1.2 MB.
 
 Acceptance criteria: (Vitest, `packages/cutout/tests/upscale-tiles.test.ts`) `a denoise job runs
-on the native runtime first with float32 tiles and finishes on the web path when native fails`;
-(Rust, `native::onnx::tests`) `the denoise model matches the wasm reference` (the real model
-from the `denoise` pack on a 16×16 picture, against values recorded from onnxruntime-web;
-skipped without the pack).
+on the native runtime first with float32 tiles and finishes on the web path when native fails`,
+`an app that takes 8-bit tiles gets them as bytes, and the picture is the same as from float32`;
+(`packages/cutout/tests/native-unorm8.test.ts`, with the built addon and ONNX Runtime) `gives the
+page's own bytes of its float32 answer` for the upscaler at each scale and the denoiser;
+(`packages/heavy-files/tests/native-onnx.test.ts`) `a run in 8-bit pixels sends its uint8 feeds
+as unorm8 float32 inputs and asks for unorm8 outputs`, `tells the worker whether the app takes
+8-bit pixels, from its caps`, `hears from the hello whether the app takes 8-bit pixels`; (Rust,
+`native::onnx::tests`) `the denoise model matches the wasm reference` (the real model from the
+`denoise` pack on a 16×16 picture, against values recorded from onnxruntime-web; skipped
+without the pack).
 
 #### Measured (tiled models)
 
@@ -1553,3 +1584,19 @@ average 25–51, so its numbers are noisy.
   without Vulkan), and the Linux desktop's WebKitGTK has no WebGPU, so on Linux the desktop's
   only alternative to native is WebAssembly. WebGPU against DirectML (Windows) and Core ML
   (macOS) needs those machines.
+
+8-bit tiles through the Electron compute process (2026-12-10, `e2e/desktop/compute.spec.ts`,
+the release addon, CUDA; the upscale tile of On Electron above, ×4, float32 and 8-bit runs in
+turn in one session; three spec runs, three runs each after a warm-up; beside another agent's
+full Chromium E2E suite, load average 16–18):
+
+| run | float32 (21.4 MB), round trip | 8-bit (5.4 MB), round trip | model (`ms`), both |
+| --- | ----------------------------- | -------------------------- | ------------------ |
+| 1   | 733–741 ms                    | 635–677 ms                 | 585–595 ms         |
+| 2   | 725–754 ms                    | 654–674 ms                 | 584–592 ms         |
+| 3   | 1,259–1,593 ms                | 998–1,068 ms               | 588–602 ms         |
+
+The port's share (round trip less the model) falls from 141–162 ms to 50–88 ms in the quiet
+runs, about 80 ms of a tile's 0.73 s; the third run met a burst of the other suite's load and
+shows the same order. The 8-bit answers equal the page's own bytes of the float32 answers for
+the upscaler at ×4, ×2 and Keep size and for the denoiser (`native-unorm8.test.ts`, CUDA).

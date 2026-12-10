@@ -7,7 +7,8 @@ import { internals, invoke, isTauri, isTauriFrame, isTauriMobile } from './tauri
 /** What `native_caps` answers (apps/desktop/native/core/src/native/mod.rs). */
 export interface NativeCaps {
   version: 1
-  onnx: { providers: string[] } | null
+  /** `unorm8`: runs take and give 8-bit pixels (native-compute.md, ONNX Runtime, Commands) */
+  onnx: { providers: string[]; unorm8?: boolean } | null
   sheets: boolean
   libreoffice: { path: string; version: string } | null
   /** Absent from an app older than native OCR. */
