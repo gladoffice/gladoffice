@@ -1607,7 +1607,8 @@ CLI itself so they work on every shell), `--to <ext>` for all, or `--to <categor
 once per category (the categories of `@gladoffice/platform/conversions`, section 10.1, such
 as `docs=pdf`, `sheets=csv`, `music=mid`; a comma list in one `--to` works too), and `--out
 <dir>` (required with more than one input; created when missing). Each input is converted by
-the single-file route above (`ROUTES`), one at a time; an input with no route to its target
+the single-file route above (`ROUTES`), several at once in worker threads with the result
+in input order (native-compute.md, Multi-core batch); an input with no route to its target
 is skipped with the refusal's code, message and suggestion. The result lists `converted` (input and
 output paths), `files` (every file written, a route's page pictures each, so an HTTP client gets
 a link to each: `detail.file_urls`) and `skipped` (`{ input, code, message, suggestion? }`, the error envelope's words), and the exit code is 0 when at least one file

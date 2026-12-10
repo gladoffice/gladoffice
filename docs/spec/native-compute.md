@@ -40,9 +40,21 @@ path, so the desktop app gets it too; no native code.
     runs on the page);
   - design Bulk create (`file.bulk`, the agent op `bulkCreate`): one model operation in
     memory that takes milliseconds; its pages then render in the editor's own DOM;
-  - the CLI's batch convert: its routes run on Node's main thread, so a pool would only
-    interleave them (a worker-thread pool is a later step, measured first);
   - every hidden-editor export (above).
+- **The CLI's batch convert** (conversions.md, Batch convert in the CLI and MCP): up to
+  `batchLimit(availableParallelism(), totalmem() in GB)` files at once, each in a Node worker
+  thread (`packages/cli/src/commands/convert-pool.ts`). A worker loads the convert module once
+  and converts one file at a time with its own engines (the spreadsheet engine's WebAssembly,
+  PDFium, the docx engine), so no engine instance is shared between files that run at once and
+  no route has to stay serial for one; a Word or Excel PDF starts its own headless browser per
+  file, as before. Names, the `--json` report (`converted`, `skipped`, `files`), the exit code
+  and `status: partial` are the same as one at a time: targets and unique names are planned
+  in input order before any file runs, and results are reported in input order. A worker that
+  crashes fails only its own file (`conversion_failed`); the others go on. A refusal keeps
+  its code, message, suggestion and detail across the thread. `GLADOFFICE_CONVERT_JOBS` sets
+  how many (1: one at a time in the CLI's own thread). Workers start only from the built
+  module (`dist/lazy-commands-convert-run.mjs`); run from the TypeScript source (the unit
+  tests) the batch is one at a time. The progress line on stderr counts the files started.
 
 ### Progress, Cancel, errors
 
@@ -68,6 +80,10 @@ editors stay one at a time`, `results and skipped files keep the input order in 
 run`, and the existing tests (one host at a time, Cancel, progress).
 - Unit (`packages/image-editor/tests/format-pool.test.ts`): `format requests spread over
 several workers up to the limit`, `a crashed worker rejects only its own requests`.
+- Unit (`packages/cli/tests/convert-pool.test.ts`): `the report keeps the input order when
+files finish in another order`, `a worker's answer and error reach the batch as the file's
+result`, `the worker pool runs up to its size at once and a crashed worker fails only its
+file`; `packages/cli/tests/convert-batch.test.ts` unchanged.
 - E2E (later, Chromium): `e2e/web/batch-convert.spec.ts`, `e2e/web/image-batch.spec.ts`,
   `e2e/web/batch-convert-dialog-exports.spec.ts`.
 
