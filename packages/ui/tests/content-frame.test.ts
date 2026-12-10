@@ -27,4 +27,14 @@ describe('the content origin', () => {
     at('https://www.example.org/')
     expect(contentOrigin()).toBe('https://usercontent.example.org')
   })
+
+  it('the desktop app frames its content scheme; Tauri on Windows as plain http', () => {
+    at('app://gladoffice/')
+    vi.stubGlobal('gladofficeDesktop', {})
+    vi.stubGlobal('navigator', { userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)' })
+    expect(contentOrigin()).toBe('gladoffice-content://localhost')
+    vi.stubGlobal('gladofficeDesktop', undefined)
+    vi.stubGlobal('__TAURI_INTERNALS__', {})
+    expect(contentOrigin()).toBe('http://gladoffice-content.localhost')
+  })
 })

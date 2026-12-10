@@ -2,7 +2,7 @@
 // OpenH264 from Cisco (docs/spec/desktop.md, OpenH264 from Cisco): the desktop app's switch
 // that downloads Cisco's binary on Linux, and its H.264 encoder for an MP4 export where the
 // webview writes no H.264. The commands live in apps/desktop/src-tauri/src/openh264/.
-import { invoke, isTauri, isTauriFrame, isTauriMobile } from './tauri'
+import { invoke, isTauriDesktop } from './desktop'
 
 /**
  * The text Cisco's licence requires where the user controls the codec (and that the app
@@ -56,9 +56,10 @@ export interface DesktopOpenH264 {
   licence(page: string): Promise<void>
 }
 
-/** The desktop app's OpenH264 commands; null in a browser and in the mobile app. */
+/** The Tauri desktop app's OpenH264 commands; null in a browser, on Electron (its Chromium
+ * encodes H.264) and in the mobile app. */
 export function desktopOpenH264(): DesktopOpenH264 | null {
-  if ((!isTauri() && !isTauriFrame()) || isTauriMobile()) return null
+  if (!isTauriDesktop()) return null
   return {
     status: () => invoke<OpenH264Status>('openh264_status', {}),
     enable: () => invoke<OpenH264Status>('openh264_enable', {}),
@@ -68,11 +69,15 @@ export function desktopOpenH264(): DesktopOpenH264 | null {
     async encode(session, i420, key, timestampMs) {
       // the frame is the raw invoke body: no JSON for megabytes of pixels
       const out = new Uint8Array(
-        await invoke<ArrayBuffer>('openh264_encode', i420, {
-          session: String(session),
-          key: key ? '1' : '0',
-          timestamp: String(Math.round(timestampMs)),
-        }),
+        await invoke<ArrayBuffer>(
+          'openh264_encode',
+          {
+            session: String(session),
+            key: key ? '1' : '0',
+            timestamp: String(Math.round(timestampMs)),
+          },
+          i420,
+        ),
       )
       return { key: out[0] === 1, data: out.subarray(1) }
     },

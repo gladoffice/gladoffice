@@ -8,15 +8,15 @@ import {
   desktopBridgeChannel,
   desktopFetch,
   documentPickers,
-  isTauri,
-  isTauriFrame,
+  desktopFrameOptions,
+  desktopKeychain,
+  desktopPlatformOptions,
+  isDesktopApp,
+  isDesktopFrame,
   isTauriMobile,
   pathHandleStorage,
-  tauriFrameOptions,
-  tauriKeychain,
   tauriMobileSystem,
-  tauriPlatformOptions,
-} from '../src/tauri'
+} from '../src/desktop'
 import type { PlatformStorage, StorageMutation, StoreName } from '../src/types'
 
 type Handler = (command: string, args: unknown, headers?: Record<string, string>) => unknown
@@ -66,11 +66,11 @@ describe('desktop keychain', () => {
       if (command === 'keychain_delete') return void entries.delete(name)
       throw new Error(command)
     })
-    expect(await tauriKeychain.get('ai-configuration')).toBeUndefined()
-    await tauriKeychain.set('ai-configuration', '{"apiKey":"k"}')
-    expect(await tauriKeychain.get('ai-configuration')).toBe('{"apiKey":"k"}')
-    await tauriKeychain.delete('ai-configuration')
-    expect(await tauriKeychain.get('ai-configuration')).toBeUndefined()
+    expect(await desktopKeychain.get('ai-configuration')).toBeUndefined()
+    await desktopKeychain.set('ai-configuration', '{"apiKey":"k"}')
+    expect(await desktopKeychain.get('ai-configuration')).toBe('{"apiKey":"k"}')
+    await desktopKeychain.delete('ai-configuration')
+    expect(await desktopKeychain.get('ai-configuration')).toBeUndefined()
     expect(calls.map((call) => call.command)).toEqual([
       'keychain_get',
       'keychain_set',
@@ -83,8 +83,8 @@ describe('desktop keychain', () => {
   it('is a platform capability only where the app provides it', () => {
     expect(createPlatform().keychain).toBeUndefined()
     expect(createPlatform().network).toBeUndefined()
-    const desktop = createPlatform({ keychain: tauriKeychain, fetch: desktopFetch })
-    expect(desktop.keychain).toBe(tauriKeychain)
+    const desktop = createPlatform({ keychain: desktopKeychain, fetch: desktopFetch })
+    expect(desktop.keychain).toBe(desktopKeychain)
     expect(desktop.network?.fetch).toBe(desktopFetch)
   })
 })
@@ -277,14 +277,14 @@ describe('desktop bridge channel', () => {
 
 describe('editor frames in the desktop app', () => {
   it("an editor frame uses the app through its top window's IPC, a browser frame does not", async () => {
-    expect(isTauri()).toBe(false)
-    expect(isTauriFrame()).toBe(false)
+    expect(isDesktopApp()).toBe(false)
+    expect(isDesktopFrame()).toBe(false)
     ;(globalThis as Record<string, unknown>).top = {
       __TAURI_INTERNALS__: fakeInternals((command) => (command === 'keychain_get' ? 'v' : null)),
     }
-    expect(isTauri()).toBe(false)
-    expect(isTauriFrame()).toBe(true)
-    expect(await tauriKeychain.get('ai-configuration')).toBe('v')
+    expect(isDesktopApp()).toBe(false)
+    expect(isDesktopFrame()).toBe(true)
+    expect(await desktopKeychain.get('ai-configuration')).toBe('v')
     // another origin's top window throws on access: not the app
     Object.defineProperty(globalThis, 'top', {
       configurable: true,
@@ -292,14 +292,14 @@ describe('editor frames in the desktop app', () => {
         throw new DOMException('Blocked a frame', 'SecurityError')
       },
     })
-    expect(isTauriFrame()).toBe(false)
+    expect(isDesktopFrame()).toBe(false)
   })
 })
 
 describe('the mobile app', () => {
   it('keeps the keychain and fetch and opens files as a browser does', () => {
     fakeDesktop(() => null)
-    const desktop = tauriPlatformOptions()
+    const desktop = desktopPlatformOptions()
     expect(desktop.app).toBe('desktop')
     expect(desktop.pickers).toBeDefined()
     expect(isTauriMobile()).toBe(false)
@@ -307,13 +307,13 @@ describe('the mobile app', () => {
     ;(globalThis as Record<string, unknown>).__GLADOFFICE_MOBILE__ = 'android'
     expect(isTauriMobile()).toBe(true)
     expect(tauriMobileSystem()).toBe('android')
-    const mobile = tauriPlatformOptions()
-    expect(mobile).toMatchObject({ keychain: tauriKeychain, fetch: desktopFetch, app: 'mobile' })
+    const mobile = desktopPlatformOptions()
+    expect(mobile).toMatchObject({ keychain: desktopKeychain, fetch: desktopFetch, app: 'mobile' })
     // no open picker: the file input opens files, through the system picker
     expect(mobile.pickers!().showOpenFilePicker).toBeUndefined()
     const platform = createPlatform(mobile)
     expect(platform.app).toBe('mobile')
-    expect(platform.keychain).toBe(tauriKeychain)
+    expect(platform.keychain).toBe(desktopKeychain)
     expect(platform.network?.fetch).toBe(desktopFetch)
     expect(createPlatform().app).toBeUndefined()
     // an unknown value is not the app
@@ -326,9 +326,9 @@ describe('the mobile app', () => {
       __TAURI_INTERNALS__: fakeInternals(() => null),
       __GLADOFFICE_MOBILE__: 'android',
     }
-    expect(isTauriFrame()).toBe(true)
+    expect(isDesktopFrame()).toBe(true)
     expect(isTauriMobile()).toBe(true)
-    expect(tauriFrameOptions().app).toBe('mobile')
+    expect(desktopFrameOptions().app).toBe('mobile')
     // a flag without the app's IPC is not the app
     ;(globalThis as Record<string, unknown>).top = { __GLADOFFICE_MOBILE__: 'android' }
     expect(isTauriMobile()).toBe(false)
@@ -342,7 +342,7 @@ describe('the mobile app', () => {
     }
     fakeAndroid(written, () => picked)
     const platform = createPlatform({
-      ...tauriPlatformOptions(),
+      ...desktopPlatformOptions(),
       storage: pathHandleStorage(new MemoryStorage()),
     })
     const file = officeFile('n', 'report.docx', 'one')
@@ -377,7 +377,7 @@ describe('the mobile app', () => {
     let picked = { uri: 'content://docs/document/9', name: 'Talk.gladaudio' }
     fakeAndroid(written, () => picked)
     const platform = createPlatform({
-      ...tauriPlatformOptions(),
+      ...desktopPlatformOptions(),
       storage: pathHandleStorage(new MemoryStorage()),
     })
     const project = new Uint8Array([
@@ -404,12 +404,12 @@ describe('the mobile app', () => {
     const uri = 'content://docs/document/msf%3A42'
     fakeAndroid(written, () => ({ uri, name: 'notes.md' }))
     const storage = new MemoryStorage()
-    const first = createPlatform({ ...tauriPlatformOptions(), storage: pathHandleStorage(storage) })
+    const first = createPlatform({ ...desktopPlatformOptions(), storage: pathHandleStorage(storage) })
     const file = officeFile('m', 'notes.md', '# one')
     await first.files.save(file, { saveAs: true })
     expect(storage.stores.get('handles')!.get('m')).toEqual({ id: 'm', uri, name: 'notes.md' })
     const restarted = createPlatform({
-      ...tauriPlatformOptions(),
+      ...desktopPlatformOptions(),
       storage: pathHandleStorage(storage),
     })
     calls.length = 0
@@ -422,8 +422,8 @@ describe('the mobile app', () => {
   it('the iOS app and editor frames save as a browser does', async () => {
     fakeDesktop(() => null)
     ;(globalThis as Record<string, unknown>).__GLADOFFICE_MOBILE__ = 'ios'
-    const ios = tauriPlatformOptions()
-    expect(ios).toEqual({ keychain: tauriKeychain, fetch: desktopFetch, app: 'mobile' })
+    const ios = desktopPlatformOptions()
+    expect(ios).toEqual({ keychain: desktopKeychain, fetch: desktopFetch, app: 'mobile' })
     const downloads: string[] = []
     const platform = createPlatform({
       ...ios,
@@ -439,7 +439,7 @@ describe('the mobile app', () => {
       __GLADOFFICE_MOBILE__: 'android',
     }
     // no keychain in a frame: only the shell reads the remembered AI key (ai.md)
-    expect(tauriFrameOptions()).toEqual({
+    expect(desktopFrameOptions()).toEqual({
       fetch: desktopFetch,
       app: 'mobile',
     })

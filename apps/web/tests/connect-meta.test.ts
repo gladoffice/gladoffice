@@ -4,7 +4,7 @@
 // Connections narrowed at startup).
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   APPLIED_SOURCES_KEY,
   CONNECT_LOOPBACK,
@@ -27,6 +27,7 @@ afterEach(() => {
   document.head.replaceChildren()
   delete (globalThis as Host)[APPLIED_SOURCES_KEY]
   delete (globalThis as Host).__TAURI_INTERNALS__
+  vi.unstubAllGlobals()
 })
 
 describe('connections narrowed at startup', () => {
@@ -86,6 +87,9 @@ describe('connections narrowed at startup', () => {
     expect(narrows({ DEV: true })).toBe(false)
     expect(narrows({ DEV: false })).toBe(true)
     ;(globalThis as Host).__TAURI_INTERNALS__ = {}
+    expect(narrows({ DEV: false })).toBe(false)
+    delete (globalThis as Host).__TAURI_INTERNALS__
+    vi.stubGlobal('gladofficeDesktop', {})
     expect(narrows({ DEV: false })).toBe(false)
     installConnectMeta({ ...SITES, DEV: false })
     expect(document.head.querySelector('meta')).toBeNull()

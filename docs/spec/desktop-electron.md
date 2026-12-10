@@ -23,7 +23,7 @@ keeps its behaviour and its spec.
 | Process        | Runs                                                                         | Holds                                                                                                                                                                                                                                               |
 | -------------- | ---------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Main (Node)    | `apps/desktop/electron/main.ts`, bundled to one file                         | the window, the `app://` and `gladoffice-content://` protocols, the IPC gate, the addon's app functions (files, grants, git, keychain, fetch, agents, bridge, updates, storage), native dialogs, single instance, window state, the close guard     |
-| Preload        | `preload.ts`, `contextIsolation: true`, `sandbox: true`, no Node integration | one frozen object, `window.gladofficeDesktop`, through `contextBridge`: `invoke(command, args, body?)`, `on(event, listener)`, `pathOf(file)`, `computePort()`; never `ipcRenderer` itself                                                          |
+| Preload        | `preload.ts`, `contextIsolation: true`, `sandbox: true`, no Node integration | one frozen object, `window.gladofficeDesktop`, through `contextBridge`: `invoke(command, args, body?)`, `on(event, listener)`, `pathOf(file)`, `computePort(nonce)`; never `ipcRenderer` itself                                                     |
 | Renderer       | the web build, as on the web                                                 | the shell and editors; `@gladoffice/platform` picks the desktop transport when `gladofficeDesktop` exists in its own or the top window                                                                                                              |
 | Native compute | one `utilityProcess` (`compute.ts`), started on the first `native_*` call    | the addon's `native_*` functions (ONNX Runtime, OCR, PDFium, AVIF, trace, MP3, LibreOffice, the sheets bridge). The page talks to it over a `MessagePort` the main process hands over; bytes are transferred, never copied through the main process |
 | Sheets engine  | `gladoffice-engine`, a small Rust binary from the same crate                 | the spreadsheet engine's process, as `sheets_process.rs` runs it today (the Electron binary cannot re-run itself as the engine, as the Tauri binary did)                                                                                            |
@@ -121,10 +121,17 @@ function unchanged behind napi; "Electron" means an Electron API replaces a Taur
 ## Native compute and the bytes frame
 
 - `invokeNative(command, bytes, meta)` keeps its signature. On Electron it posts
-  `{ id, command, meta, bytes }` on the compute port with `bytes.buffer` in the transfer list;
-  the answer `{ id, bytes }` or `{ id, error }` comes back the same way. No JSON for the bytes,
-  no copy through the main process, and no `x-native-meta` header: `meta` is a plain object
-  in the message.
+  `{ id, command, meta, bytes }` on the compute port with a copy of `bytes` in the transfer
+  list (the caller's bytes stay whole for the WASM path if the call fails); the answer
+  `{ id, result }` or `{ id, error }` comes back the same way (`native_caps` answers its JSON
+  as `result`, the other commands bytes). No JSON for the bytes, no copy through the main
+  process, and no `x-native-meta` header: `meta` is a plain object in the message.
+- **How the port arrives.** `contextBridge` cannot hand a `MessagePort` over, so
+  `computePort(nonce)` asks the main process for one and the preload posts it to its window
+  as `{ computePort: nonce }` with the port in the transfer list; the page (or an editor
+  frame, listening on the top window) takes the message carrying its own nonce. One port per
+  page, opened on the first native call. Until step 5 starts the compute process, the main
+  process answers every call on the port with an error, so each feature takes its WASM path.
 - The Rust side keeps `request_meta` and `encode_frame`: the addon's dispatcher hands each
   `native_*` function `(meta, &[u8])` and gets bytes back, a frame when the command returns
   metadata. `decodeFrame` on the page is unchanged, as are the frame's tests.
@@ -136,6 +143,56 @@ function unchanged behind napi; "Electron" means an Electron API replaces a Taur
 - `native_caps` answers the same shape, so the probe, the opt-out key and every feature's
   fallback are unchanged. The Tauri limit "a failed IPC protocol falls back to postMessage
   with JSON numbers" goes away.
+
+## Page transport
+
+`packages/platform/src/desktop.ts` (step 3) holds the page's one way to the app, Electron's
+`gladofficeDesktop` or, until step 9, Tauri's IPC, chosen at run time by which one the page's
+window or its top window has (`desktop-window.ts`, also read by the content frame and the
+connect policy). The page-facing API keeps its behaviour for every editor:
+
+- `invoke(command, args?, body?)`: `body` is raw bytes, never JSON (`write_file`,
+  `fetch_send`, `bridge_send`, `git_changes`, `git_commit`). Electron passes it beside the
+  arguments; Tauri sends it as the request body with each argument in a header, URI-encoded,
+  an object as JSON, as before. Electron's rejection ("Error invoking remote method …") is
+  reduced to the app's own reason (`cancelled`, `not-found`, `file-in-use: …`), the string
+  Tauri rejects with, so callers compare it unchanged.
+- `listen(event, listener)` hands the listener the payload (`close-requested`,
+  `update-status`, `bridge-mail`, `open-files`, `window-maximized`).
+- Window buttons: `windowCommand('minimize' | 'toggle_maximize' | 'close' | 'is_maximized')`
+  calls `window_<name>` on Electron. The page knows it runs in the desktop app
+  (`platform.app === 'desktop'`), so it registers no service worker and draws its own window
+  buttons on Windows and Linux; on macOS the window keeps the system's traffic lights
+  (`titleBarStyle: 'hidden'`) over the bar. The bar drags the window through
+  `app-region: drag` under `data-window-frame`, its controls `no-drag`, as the installed web
+  app's title bar does.
+- Agents: on Electron every agent's messages come as the `agent-message` event
+  `{ agent, index, message }`; the page keeps those of the agent `agent_start` named (holding
+  any that came before its answer), in `index` order, and stops listening at its
+  `agent_exit`.
+- Tauri-only commands (`font_file`, `linux_distro`, `openh264_*`) are asked for only in the
+  Tauri desktop app (`isTauriDesktop`); on Electron those features are absent until step 9
+  deletes them.
+- Renames: `tauri.ts` → `desktop.ts`, `tauri-agent-host.ts` → `desktop-agent-host.ts`,
+  `tauri-git.ts` → `desktop-git.ts`, `tauri-folder.ts` → `desktop-folder.ts`; `isTauri` →
+  `isDesktopApp`, `isTauriFrame` → `isDesktopFrame`, `tauriPickers` → `desktopPickers`,
+  `tauriKeychain` → `desktopKeychain`, `tauriPlatformOptions` → `desktopPlatformOptions`,
+  `tauriFrameOptions` → `desktopFrameOptions`, `tauriAgentHost` → `desktopAgentHost`,
+  `tauriGitFolder` → `desktopGitFolder`. The mobile app's names (`isTauriMobile`) stay: it
+  stays on Tauri.
+- Until step 4 serves the app's commands in the main process, only the window commands
+  answer on Electron; every other command is refused, which the page meets as it meets an
+  app too old to have it.
+
+Acceptance (`packages/platform/tests/desktop-transport.test.ts`, a fake `gladofficeDesktop`):
+`Electron: a command goes with its arguments and raw body, and a refusal is the app's own
+reason`, `Electron: an event's listener gets its payload`, `Electron: window buttons call the
+window commands`, `Electron: an editor frame reaches the app through the top window`,
+`Electron: native calls go on the compute port, with a copy of the bytes, and progress comes
+on it`, `Electron: an agent's messages come in order, those before agent_start's answer
+included, and no other agent's`, `Tauri: a raw body sends each argument in a header`. Probe
+(`e2e/desktop/probe.spec.ts`): `the page knows it is the desktop app: no service worker, its
+own window buttons, a command and an event through the platform`.
 
 ## Security model
 
@@ -514,9 +571,9 @@ What it decides:
   AAC encoder there.
 - **`fonts.rs` goes**: Local Font Access answers in the app once the permission handler
   allows `local-fonts`.
-- Until step 3 tells the page it runs in the desktop app, it tries to register its service
-  worker, which `app://` refuses with a notice (the probe removes the API first), and draws no
-  window buttons on the frameless window.
+- Until step 3 told the page it runs in the desktop app, it tried to register its service
+  worker, which `app://` refuses with a notice, and drew no window buttons on the frameless
+  window (Page transport).
 - Playwright's Electron launcher adds `--no-sandbox`: the E2E project checks the page's
   isolation, not Chromium's OS sandbox, which only a packaged run (step 8) shows.
 - Bun does not run Electron's install script in this repository: after `bun install`,

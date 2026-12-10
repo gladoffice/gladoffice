@@ -8,6 +8,7 @@
  * then sends it the content, once, and only to that frame. Origins, pages and policies:
  * apps/web/config/usercontent.ts.
  */
+import { appIpc } from '@gladoffice/platform/desktop-window'
 
 /** the content site's pages (config/usercontent.ts) */
 export type ContentPage =
@@ -28,25 +29,13 @@ export const CONTENT_SANDBOX: Readonly<Record<ContentPage, string>> = {
 const contentSiteUrl = (): string | undefined => import.meta.env.GLADOFFICE_USERCONTENT_URL
 const contentPages = (): string | undefined => import.meta.env.GLADOFFICE_USERCONTENT_PAGES
 
-function inApp(): { tauri: boolean; plainHttp: boolean } {
-  const tauri = (w: unknown) =>
-    !!(w as { __TAURI_INTERNALS__?: unknown } | null)?.__TAURI_INTERNALS__
-  let inTauri = tauri(globalThis)
-  try {
-    inTauri ||= tauri((globalThis as { top?: unknown }).top)
-  } catch {
-    /* a frame of another origin */
-  }
-  const agent = globalThis.navigator?.userAgent ?? ''
-  // Tauri serves custom schemes as http://<scheme>.localhost on Windows and Android
-  return { tauri: inTauri, plainHttp: /Windows|Android/.test(agent) }
-}
-
 /** the content origin for this app */
 export function contentOrigin(): string {
-  const { tauri, plainHttp } = inApp()
-  if (tauri)
-    return plainHttp ? 'http://gladoffice-content.localhost' : 'gladoffice-content://localhost'
+  const shell = appIpc()?.shell
+  // Tauri serves custom schemes as http://<scheme>.localhost on Windows and Android
+  if (shell === 'tauri' && /Windows|Android/.test(globalThis.navigator?.userAgent ?? ''))
+    return 'http://gladoffice-content.localhost'
+  if (shell) return 'gladoffice-content://localhost'
   const { protocol, hostname, port } = globalThis.location
   // a local app (this machine, or a preview on the LAN by its address): its own scheme and
   // host, ten ports up

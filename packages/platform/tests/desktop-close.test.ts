@@ -3,7 +3,7 @@
 // git-folder.md, Saving; docs/spec/desktop.md, Window frame), over a fake
 // `__TAURI_INTERNALS__`.
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { onWindowCloseRequested } from '../src/tauri'
+import { onWindowCloseRequested } from '../src/desktop'
 
 const calls: { command: string; args: unknown }[] = []
 let callbacks: ((event: unknown) => void)[] = []

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 import {
   EditorNotReadyError,
-  isTauri,
-  isTauriFrame,
+  isDesktopApp,
+  isDesktopFrame,
   type EditorCapture,
   type EditorContext,
   type EditorSaveOptions,
@@ -187,7 +187,7 @@ export async function createSheetsBridge(
   // natively in the desktop app (native-compute.md, Sheets); loaded only in the app, so the
   // web's first open does not carry it
   const nativeWorker =
-    isTauri() || isTauriFrame()
+    isDesktopApp() || isDesktopFrame()
       ? (await import('@gladoffice/platform/native-sheets')).nativeSheetsWorker
       : undefined
   const engineWorker = () =>

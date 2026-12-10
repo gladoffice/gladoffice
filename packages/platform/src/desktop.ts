@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
-// The desktop app (Tauri) gives the same file API real paths: its pickers
-// return handles that read and write through native commands, so the shared
-// File System Access code path saves in place. No Tauri package is imported;
-// the webview's own IPC entry point is enough, and a browser never loads it.
-// The mobile app (docs/spec/mobile.md) is the same app on a phone: it keeps the
+// The desktop app gives the same file API real paths: its pickers return handles that read
+// and write through native commands, so the shared File System Access code path saves in
+// place. The app is Electron (its preload's `gladofficeDesktop`) or, until step 9 of
+// docs/spec/desktop-electron.md deletes it, Tauri (the webview's own IPC entry point); no
+// package of either is imported, and a browser never loads this.
+// The mobile app (docs/spec/mobile.md) is the same Tauri app on a phone: it keeps the
 // keychain and fetch and opens files as a browser does; on Android it saves through the
 // system's document picker, with handles that write through native commands.
 import { mimeTypeForName } from './browser'
+import { appIpc } from './desktop-window'
 import { PlatformError, UnsupportedCapabilityError } from './errors'
 
 /** How the native save starts a refusal (apps/desktop/native/core/src/atomic_save.rs,
@@ -39,42 +41,26 @@ interface TauriInternals {
   transformCallback(callback: (event: unknown) => void, once?: boolean): number
   unregisterCallback?(id: number): void
 }
-type TauriWindow = {
-  __TAURI_INTERNALS__?: TauriInternals
-  /** Set by the mobile app before the page runs (apps/desktop/src-tauri/src/mobile.rs). */
-  __GLADOFFICE_MOBILE__?: unknown
+
+/** The Electron preload's object (apps/desktop/electron/preload.ts). */
+export interface ElectronDesktop {
+  invoke(command: string, args?: unknown, body?: Uint8Array): Promise<unknown>
+  on(event: string, listener: (payload: unknown) => void): () => void
+  computePort(nonce: string): void
 }
-const own = () => (globalThis as TauriWindow).__TAURI_INTERNALS__
-/**
- * Tauri gives its IPC entry point to the main frame only. An editor frame of the same
- * origin reaches it through the top window, as it could anyway; another origin cannot.
- */
-function topWindow(): TauriWindow | undefined {
-  try {
-    const top = (globalThis as { top?: unknown }).top as TauriWindow | null | undefined
-    return top && top !== (globalThis as unknown) && top.__TAURI_INTERNALS__ ? top : undefined
-  } catch {
-    return undefined // a frame of another origin
-  }
-}
-const topInternals = () => topWindow()?.__TAURI_INTERNALS__
-/** The page's Tauri internals, its own or the main window's. */
-export const internals = () => own() ?? topInternals()
+
+export const electron = () => appIpc()?.window.gladofficeDesktop as ElectronDesktop | undefined
+export const tauri = () => appIpc()?.window.__TAURI_INTERNALS__ as TauriInternals | undefined
 
 /** The desktop app's main frame (the shell). */
-export function isTauri(): boolean {
-  return own() !== undefined
-}
+export const isDesktopApp = (): boolean => appIpc()?.own === true
 
 /** A same-origin frame inside the desktop app (an editor): no files, but keychain and fetch. */
-export function isTauriFrame(): boolean {
-  return own() === undefined && topInternals() !== undefined
-}
+export const isDesktopFrame = (): boolean => appIpc()?.own === false
 
 /** The mobile app's system, in its main frame or an editor frame; undefined elsewhere. */
 export function tauriMobileSystem(): 'android' | 'ios' | undefined {
-  const app = own() ? (globalThis as TauriWindow) : topWindow()
-  const system = app?.__GLADOFFICE_MOBILE__
+  const system = appIpc()?.window.__GLADOFFICE_MOBILE__
   return system === 'android' || system === 'ios' ? system : undefined
 }
 
@@ -83,21 +69,57 @@ export function isTauriMobile(): boolean {
   return tauriMobileSystem() !== undefined
 }
 
-/** An app command (also for `tauri-agent-host.ts`). */
+/** The Tauri desktop app, whose font, Linux media and OpenH264 commands Electron has not. */
+export const isTauriDesktop = (): boolean => appIpc()?.shell === 'tauri' && !isTauriMobile()
+
+/** Electron rejects with "Error invoking remote method …: Error: <reason>"; Tauri with the reason. */
+const reason = (error: unknown) =>
+  String(error instanceof Error ? error.message : error).replace(
+    /^Error invoking remote method '[^']*': (?:\w*Error: )?/,
+    '',
+  )
+
+/**
+ * An app command. `body` goes as raw bytes, never JSON: Electron passes it beside the
+ * arguments, Tauri as the request body with each argument in a header.
+ */
 export function invoke<T>(
   command: string,
-  args?: unknown,
-  headers?: Record<string, string>,
+  args?: Record<string, unknown>,
+  body?: Uint8Array,
 ): Promise<T> {
-  return internals()!.invoke<T>(command, args, headers ? { headers } : undefined)
+  const app = electron()
+  if (app)
+    return app.invoke(command, args, body).then(
+      (value) => value as T,
+      (error: unknown) => Promise.reject(reason(error)),
+    )
+  if (body === undefined) return tauri()!.invoke<T>(command, args)
+  const headers =
+    args &&
+    Object.fromEntries(
+      Object.entries(args).map(([name, value]) => [
+        name,
+        encodeURIComponent(typeof value === 'string' ? value : JSON.stringify(value)),
+      ]),
+    )
+  return tauri()!.invoke<T>(command, body, headers && { headers })
 }
 
-/** The window plugin's commands the shell's own window buttons use (docs/spec/desktop.md, Window frame). */
+/** Hears an app event: the listener gets its payload. */
+export async function listen(event: string, listener: (payload: unknown) => void): Promise<void> {
+  const app = electron()
+  if (app) return void app.on(event, listener)
+  const handler = tauri()!.transformCallback((e) => listener((e as { payload: unknown }).payload))
+  await invoke('plugin:event|listen', { event, target: { kind: 'Any' }, handler })
+}
+
+/** The window commands the shell's own window buttons use (docs/spec/desktop.md, Window frame). */
 export type WindowCommand = 'minimize' | 'toggle_maximize' | 'close' | 'is_maximized'
 
 /** Runs a window command on the desktop app's own window. */
 export function windowCommand<T = void>(command: WindowCommand): Promise<T> {
-  return invoke<T>(`plugin:window|${command}`, {})
+  return invoke<T>(electron() ? `window_${command}` : `plugin:window|${command}`, {})
 }
 
 /** How long the window's close waits for the page at most (the app's own fallback is longer). */
@@ -109,17 +131,12 @@ const CLOSE_WAIT_MS = 10_000
  * (docs/spec/git-folder.md, Saving: a version a save is still making).
  */
 export async function onWindowCloseRequested(prepare: () => Promise<unknown>): Promise<void> {
-  const handler = internals()!.transformCallback(() => {
+  // listening first: a close held once the guard is armed is always heard
+  await listen('close-requested', () => {
     const limit = new Promise((resolve) => setTimeout(resolve, CLOSE_WAIT_MS))
     void Promise.race([prepare().catch(() => undefined), limit]).then(() =>
       invoke('close_window_now'),
     )
-  })
-  // listening first: a close held once the guard is armed is always heard
-  await invoke('plugin:event|listen', {
-    event: 'close-requested',
-    target: { kind: 'Any' },
-    handler,
   })
   await invoke('close_guard_arm')
 }
@@ -145,11 +162,8 @@ export function appCommand<T = void>(
 }
 
 /** What the app's own update checks and downloads find, as they find it. */
-export async function onUpdateStatus(listener: (status: unknown) => void): Promise<void> {
-  const handler = internals()!.transformCallback((event) =>
-    listener((event as { payload: unknown }).payload),
-  )
-  await invoke('plugin:event|listen', { event: 'update-status', target: { kind: 'Any' }, handler })
+export function onUpdateStatus(listener: (status: unknown) => void): Promise<void> {
+  return listen('update-status', listener)
 }
 
 interface PathHandle extends BrowserFileHandle {
@@ -198,7 +212,7 @@ function pathHandle(path: string): PathHandle {
         // permissions cannot be kept, or another program holds it;
         // docs/spec/desktop-atomic-save.md) has its own code.
         close: () =>
-          invoke<void>('write_file', pending, { path: encodeURIComponent(path) }).catch(
+          invoke<void>('write_file', { path }, pending).catch(
             (error: unknown) => {
               const text = String(error)
               const refusal = SAVE_REFUSALS.find(([start]) => text.startsWith(start))
@@ -213,7 +227,7 @@ function pathHandle(path: string): PathHandle {
 
 /** A package folder's handle by its path; the folder code loads only for a folder. */
 async function pathDirectoryHandle(path: string): Promise<DirectoryHandleLike> {
-  return (await import('./tauri-folder')).pathDirectoryHandle(path, {
+  return (await import('./desktop-folder')).pathDirectoryHandle(path, {
     invoke,
     fileHandle: pathHandle,
   })
@@ -249,7 +263,7 @@ function documentHandle(uri: string, name: string, created = false): DocumentHan
         async write(bytes) {
           pending = bytes
         },
-        close: () => invoke<void>('write_document', pending, { uri: encodeURIComponent(uri) }),
+        close: () => invoke<void>('write_document', { uri }, pending),
       }
     },
   }
@@ -267,7 +281,7 @@ function filters(types: PickerType[] | undefined) {
 }
 
 /** The dialogs run natively so the app records which paths the user granted. */
-export const tauriPickers: BrowserPickers = {
+export const desktopPickers: BrowserPickers = {
   async showOpenFilePicker({ multiple, types }) {
     const picked = await invoke<string[]>('pick_open_files', {
       multiple: multiple ?? false,
@@ -359,7 +373,7 @@ export function pathHandleStorage(inner: PlatformStorage): PlatformStorage {
 }
 
 /** GladOffice's own entries in the system keychain (`keychain_*` commands). */
-export const tauriKeychain: PlatformKeychain = {
+export const desktopKeychain: PlatformKeychain = {
   get: async (name) => (await invoke<string | null>('keychain_get', { name })) ?? undefined,
   set: (name, secret) => invoke<void>('keychain_set', { name, secret }),
   delete: (name) => invoke<void>('keychain_delete', { name }),
@@ -416,9 +430,7 @@ export const desktopFetch: typeof fetch = async (input, init: RequestInit = {}) 
   let head: FetchHead
   try {
     const request = { id, url, method, headers: [...new Headers(init.headers).entries()] }
-    head = await invoke<FetchHead>('fetch_send', bytes, {
-      request: encodeURIComponent(JSON.stringify(request)),
-    })
+    head = await invoke<FetchHead>('fetch_send', { request }, bytes)
   } catch {
     finish()
     throw signal?.aborted ? aborted() : unreachable()
@@ -490,15 +502,10 @@ export function desktopBridgeChannel(): DesktopBridgeChannel {
           taking = false
         }
       }
-      const handler = internals()!.transformCallback(() => void take())
-      await invoke('plugin:event|listen', {
-        event: 'bridge-mail',
-        target: { kind: 'Any' },
-        handler,
-      })
+      await listen('bridge-mail', () => void take())
       await take()
     },
-    send: (lines) => invoke<void>('bridge_send', encoder.encode(lines)),
+    send: (lines) => invoke<void>('bridge_send', undefined, encoder.encode(lines)),
   }
 }
 
@@ -507,17 +514,17 @@ export function desktopBridgeChannel(): DesktopBridgeChannel {
  * shell reads the remembered AI key (docs/spec/ai.md, Keys stay in the shell). Files open
  * and save as in a browser there.
  */
-export function tauriFrameOptions(): PlatformOptions {
+export function desktopFrameOptions(): PlatformOptions {
   return { fetch: desktopFetch, app: isTauriMobile() ? 'mobile' : 'desktop' }
 }
 
 /** The mobile app's shell: a frame's options and the keychain. */
 const tauriMobileShellOptions = (): PlatformOptions => ({
-  ...tauriFrameOptions(),
-  keychain: tauriKeychain,
+  ...desktopFrameOptions(),
+  keychain: desktopKeychain,
 })
 
-export function tauriPlatformOptions(): PlatformOptions {
+export function desktopPlatformOptions(): PlatformOptions {
   const mobile = tauriMobileSystem()
   // Android saves through its document picker; iOS has none yet and downloads.
   if (mobile === 'android')
@@ -529,19 +536,19 @@ export function tauriPlatformOptions(): PlatformOptions {
     }
   if (mobile) return tauriMobileShellOptions()
   return {
-    pickers: () => tauriPickers,
+    pickers: () => desktopPickers,
     abortIsClose: true,
     storage: pathHandleStorage(new IndexedDbStorage()),
-    keychain: tauriKeychain,
+    keychain: desktopKeychain,
     fetch: desktopFetch,
     app: 'desktop',
     gitFolder: lazyGitFolder,
   }
 }
 
-// The git-folder calls (`tauri-git.ts`) load on the first call, in a small chunk of their
+// The git-folder calls (`desktop-git.ts`) load on the first call, in a small chunk of their
 // own with no imports: out of every first open, and the shared `index` chunk lists none of
-// the `git-folder` chunk's dependencies (tests/tauri-git.test.ts checks every call is here).
+// the `git-folder` chunk's dependencies (tests/desktop-git.test.ts checks every call is here).
 let gitHost: Promise<GitFolderHost> | undefined
 type GitCall = (...args: unknown[]) => Promise<unknown>
 const lazyGitFolder = Object.fromEntries(
@@ -550,7 +557,7 @@ const lazyGitFolder = Object.fromEntries(
     .map((name) => [
       name,
       (...args: unknown[]) =>
-        (gitHost ??= import('./tauri-git').then((m) => m.tauriGitFolder(invoke))).then((host) =>
+        (gitHost ??= import('./desktop-git').then((m) => m.desktopGitFolder(invoke))).then((host) =>
           (host[name as keyof GitFolderHost] as GitCall)(...args),
         ),
     ]),
@@ -578,9 +585,6 @@ export async function onDesktopOpen(
       ),
     )
   }
-  const handler = internals()!.transformCallback(
-    (event) => void deliver((event as { payload: DesktopOpened[] }).payload),
-  )
-  await invoke('plugin:event|listen', { event: 'open-files', target: { kind: 'Any' }, handler })
+  await listen('open-files', (opened) => void deliver(opened as DesktopOpened[]))
   await deliver(await invoke<DesktopOpened[]>('get_launch_files'))
 }

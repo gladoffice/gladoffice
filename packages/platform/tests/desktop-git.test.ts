@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // The desktop app's git folders over its commands (docs/spec/git-folder.md, Code).
 import { expect, it } from 'vitest'
-import { tauriPlatformOptions } from '../src/tauri'
-import { tauriGitFolder, unframeFiles } from '../src/tauri-git'
+import { desktopPlatformOptions } from '../src/desktop'
+import { desktopGitFolder, unframeFiles } from '../src/desktop-git'
 
 const frame = (files: [string, string][]) => {
   const out: number[] = []
@@ -32,13 +32,13 @@ it('a version comes back as its files, a single file under the empty name', asyn
   expect(() => unframeFiles(new Uint8Array([5, 0, 0, 0, 97]))).toThrow()
 
   const calls: unknown[][] = []
-  const git = tauriGitFolder(
-    async <T>(command: string, args?: unknown, headers?: Record<string, string>) => {
-      calls.push(headers ? [command, args, headers] : [command, args])
+  const git = desktopGitFolder(
+    async <T>(command: string, args?: unknown, body?: Uint8Array) => {
+      calls.push(body ? [command, args, body] : [command, args])
       return (command === 'git_read' ? frame([['', 'a']]) : null) as T
     },
   )
-  // the bytes a save produced go framed as the body, the path and message as headers
+  // the bytes a save produced go framed as the raw body
   await git.commit('/w/é.svg', 'Save: é.svg', new Map([['', new TextEncoder().encode('a')]]))
   await git.commit('/w/a.svg', 'Start')
   await git.changes('/w/a.svg', new Map([['', new TextEncoder().encode('a')]]))
@@ -47,11 +47,11 @@ it('a version comes back as its files, a single file under the empty name', asyn
   expect(calls).toEqual([
     [
       'git_commit',
+      { path: '/w/é.svg', message: 'Save: é.svg' },
       new Uint8Array(frame([['', 'a']])),
-      { path: '%2Fw%2F%C3%A9.svg', message: 'Save%3A%20%C3%A9.svg' },
     ],
-    ['git_commit', new Uint8Array(), { path: '%2Fw%2Fa.svg', message: 'Start' }],
-    ['git_changes', new Uint8Array(frame([['', 'a']])), { path: '%2Fw%2Fa.svg' }],
+    ['git_commit', { path: '/w/a.svg', message: 'Start' }, new Uint8Array()],
+    ['git_changes', { path: '/w/a.svg' }, new Uint8Array(frame([['', 'a']]))],
     ['git_set_note', { path: '/w/a.svg', version: 'c0ffee', note: 'Sent' }],
     ['git_read', { path: '/w/a.svg', version: 'c0ffee', entries: null }],
   ])
@@ -59,7 +59,7 @@ it('a version comes back as its files, a single file under the empty name', asyn
 
 it('the folder dialog starts where the document is', async () => {
   const calls: unknown[][] = []
-  const git = tauriGitFolder(async <T>(command: string, args?: unknown) => {
+  const git = desktopGitFolder(async <T>(command: string, args?: unknown) => {
     calls.push([command, args])
     return '/w' as T
   })
@@ -77,10 +77,10 @@ it('the desktop platform loads the git-folder calls on first use and forwards th
     transformCallback: () => 0,
   }
   try {
-    const git = tauriPlatformOptions().gitFolder!
+    const git = desktopPlatformOptions().gitFolder!
     // every call the native host has, none more
     expect(Object.keys(git).sort()).toEqual(
-      Object.keys(tauriGitFolder(async <T>() => null as T)).sort(),
+      Object.keys(desktopGitFolder(async <T>() => null as T)).sort(),
     )
     expect(await git.folders()).toEqual(['/w'])
     await git.commit('/w/a.svg', 'Start')

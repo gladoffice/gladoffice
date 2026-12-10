@@ -5,7 +5,7 @@
  */
 import type { GitComparison, GitFolderHost, GitVersion } from './types'
 
-type Invoke = <T>(command: string, args?: unknown, headers?: Record<string, string>) => Promise<T>
+type Invoke = <T>(command: string, args?: Record<string, unknown>, body?: Uint8Array) => Promise<T>
 
 /** Files framed as `unframeFiles` reads them, for a raw request body. */
 function frameFiles(files: ReadonlyMap<string, Uint8Array>): Uint8Array {
@@ -56,22 +56,22 @@ export function unframeFiles(buffer: ArrayBuffer | Uint8Array): Map<string, Uint
   return files
 }
 
-export function tauriGitFolder(invoke: Invoke): GitFolderHost {
+export function desktopGitFolder(invoke: Invoke): GitFolderHost {
   return {
     folders: () => invoke<string[]>('git_folders'),
     pickFolder: (document) => invoke<string | null>('pick_folder', { currentPath: document }),
     enable: (folder, document) => invoke<string>('git_folder_enable', { folder, document }),
     disable: (path) => invoke<string | null>('git_folder_disable', { path }),
     folderOf: (path) => invoke<string | null>('git_folder_of', { path }),
-    // the bytes a save produced go as the raw body, the path and message as headers
-    changes: (path, files) =>
-      invoke<string[]>('git_changes', frameFiles(files), { path: encodeURIComponent(path) }),
+    // the bytes a save produced go as the raw body
+    changes: (path, files) => invoke<string[]>('git_changes', { path }, frameFiles(files)),
     // no files: the native side reads the disk (turning on)
     commit: (path, message, files) =>
-      invoke<string | null>('git_commit', files ? frameFiles(files) : new Uint8Array(), {
-        path: encodeURIComponent(path),
-        message: encodeURIComponent(message),
-      }),
+      invoke<string | null>(
+        'git_commit',
+        { path, message },
+        files ? frameFiles(files) : new Uint8Array(),
+      ),
     log: (path) => invoke<GitVersion[]>('git_log', { path }),
     read: async (path, version, entries) =>
       unframeFiles(

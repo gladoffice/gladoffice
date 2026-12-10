@@ -8,7 +8,7 @@ import { writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, test } from '@playwright/test'
-import { editor, openFile, repoRoot as repo } from '../web/helpers'
+import { editor, repoRoot as repo } from '../web/helpers'
 import { launchApp, type Launched } from './electron'
 
 const dist = process.env.GLADOFFICE_DIST ?? join(repo, 'dist')
@@ -22,13 +22,14 @@ const results: Record<string, unknown> = {}
 
 test.beforeAll(async () => {
   launched = await launchApp()
-  // the page's own pickers would open the system's dialog, which Playwright cannot answer
+  // the page must register no service worker in the desktop app: any attempt is recorded
   await launched.app.context().addInitScript(() => {
-    Object.defineProperty(window, 'showOpenFilePicker', { value: undefined, configurable: true })
-    Object.defineProperty(window, 'showSaveFilePicker', { value: undefined, configurable: true })
-    // the page registers no service worker in the desktop app once it knows it is there
-    // (step 3); until then the registration's failure notice would cover the editors
-    delete (Navigator.prototype as { serviceWorker?: unknown }).serviceWorker
+    const container = globalThis.ServiceWorkerContainer?.prototype
+    if (container)
+      container.register = () => {
+        ;(window as { probeWorkerRegistered?: boolean }).probeWorkerRegistered = true
+        return new Promise(() => {})
+      }
   })
   await launched.page.reload()
   await expect(launched.page.locator('.create-card.image')).toBeVisible()
@@ -112,7 +113,7 @@ test('the page has no ipcRenderer, require or process', async () => {
     require: 'undefined',
     process: 'undefined',
     ipcRenderer: 'undefined',
-    desktop: ['invoke', 'on', 'pathOf'],
+    desktop: ['computePort', 'invoke', 'on', 'pathOf'],
   })
   const maximized = await launched.page.evaluate(() =>
     (
@@ -127,6 +128,27 @@ test('the page has no ipcRenderer, require or process', async () => {
       ).gladofficeDesktop.invoke('read_file'),
     ),
   ).rejects.toThrow(/Unknown command/)
+})
+
+test('the page knows it is the desktop app: no service worker, its own window buttons, a command and an event through the platform', async () => {
+  const { page } = launched
+  expect(await page.evaluate(() => (window as { probeWorkerRegistered?: boolean }).probeWorkerRegistered)).toBeUndefined()
+  const buttons = page.locator('.window-controls .window-control')
+  await expect(buttons).toHaveCount(process.platform === 'darwin' ? 0 : 3)
+  test.skip(process.platform === 'darwin', 'macOS keeps the system’s traffic lights')
+  // the event as the main process sends it, heard through the preload
+  await page.evaluate(() => {
+    type Desktop = { on(event: string, listener: (payload: unknown) => void): () => void }
+    const desktop = (window as unknown as { gladofficeDesktop: Desktop }).gladofficeDesktop
+    const heard: unknown[] = ((window as { probeMaximized?: unknown[] }).probeMaximized = [])
+    desktop.on('window-maximized', (maximized) => heard.push(maximized))
+  })
+  // Maximize: the platform's `window_toggle_maximize`, then its `window_is_maximized` round trip
+  await page.getByRole('button', { name: 'Maximize' }).click()
+  await expect(page.getByRole('button', { name: 'Restore' })).toBeVisible()
+  expect(await page.evaluate(() => (window as { probeMaximized?: unknown[] }).probeMaximized)).toContain(true)
+  await page.getByRole('button', { name: 'Restore' }).click()
+  await expect(page.getByRole('button', { name: 'Maximize' })).toBeVisible()
 })
 
 test('a content page loads in a frame of the content origin and says it is ready', async () => {
@@ -396,10 +418,17 @@ test('a picture over 4 MP opens through the format worker', async () => {
       }
     }
   })
-  await page.locator('.create-card.image').click()
-  await editor(page, 'image')
+  // dropped, as the app's Open asks the main process for its dialog (migration step 4)
+  await pickedFile(photo)
   const started = Date.now()
-  await openFile(page, photo)
+  await page.evaluate(() => {
+    const transfer = new DataTransfer()
+    transfer.items.add(document.querySelector<HTMLInputElement>('#probe-file')!.files![0]!)
+    document.body.dispatchEvent(
+      new DragEvent('drop', { dataTransfer: transfer, bubbles: true, cancelable: true }),
+    )
+  })
+  await page.locator('#probe-file').evaluate((node) => node.remove())
   const name = photo.replace(/^.*[\\/]/, '').replace(/\.jpg$/, '')
   await expect(page.locator('.tab[aria-selected="true"]')).toContainText(name, { timeout: 60_000 })
   const opened = await editor(page, 'image')

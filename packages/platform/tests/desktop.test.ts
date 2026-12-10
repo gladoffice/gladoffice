@@ -4,7 +4,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { isDirectoryHandle } from '../src/directory-handle'
 import { createPlatform } from '../src/platform'
-import { onDesktopOpen, pathHandleStorage, tauriPickers } from '../src/tauri'
+import { onDesktopOpen, pathHandleStorage, desktopPickers } from '../src/desktop'
 import type { PlatformStorage, StorageMutation, StoreName, StoredHandle } from '../src/types'
 import './doc-format'
 
@@ -107,7 +107,7 @@ describe('desktop files', () => {
       return invoke(command, args, options)
     }
     const platform = createPlatform({
-      pickers: () => tauriPickers,
+      pickers: () => desktopPickers,
       storage: pathHandleStorage(new MemoryStorage()),
     })
     const [opened] = await platform.files.open({ accept: ['.md'] })
@@ -130,7 +130,7 @@ describe('desktop files', () => {
       return invoke(command, args, options)
     }
     const platform = createPlatform({
-      pickers: () => tauriPickers,
+      pickers: () => desktopPickers,
       storage: pathHandleStorage(new MemoryStorage()),
     })
     const [opened] = await platform.files.open({ accept: ['.md'] })
@@ -143,7 +143,7 @@ describe('desktop files', () => {
     const files = { '/home/me/notes.md': '# Hello' }
     fakeDesktop(files, { open: ['/home/me/notes.md'] })
     const platform = createPlatform({
-      pickers: () => tauriPickers,
+      pickers: () => desktopPickers,
       storage: pathHandleStorage(new MemoryStorage()),
     })
     const [opened] = await platform.files.open({ accept: ['.md'] })
@@ -159,12 +159,12 @@ describe('desktop files', () => {
     fakeDesktop(files, { open: ['C:\\Docs\\report.docx'] })
     const storage = new MemoryStorage()
     const first = createPlatform({
-      pickers: () => tauriPickers,
+      pickers: () => desktopPickers,
       storage: pathHandleStorage(storage),
     })
     const [opened] = await first.files.open()
     const restarted = createPlatform({
-      pickers: () => tauriPickers,
+      pickers: () => desktopPickers,
       storage: pathHandleStorage(storage),
     })
     await restarted.files.save({ ...opened!, bytes: new TextEncoder().encode('y') })
@@ -176,7 +176,7 @@ describe('desktop files', () => {
   it('treats a dismissed dialog as a cancellation', async () => {
     fakeDesktop({}, { open: [] })
     const platform = createPlatform({
-      pickers: () => tauriPickers,
+      pickers: () => desktopPickers,
       storage: pathHandleStorage(new MemoryStorage()),
     })
     expect(await platform.files.open()).toEqual([])
@@ -187,7 +187,7 @@ describe('desktop files', () => {
     const calls: { command: string; args: unknown }[] = []
     fakeDesktop(files, { save: '/home/me/new.md' }, calls)
     const platform = createPlatform({
-      pickers: () => tauriPickers,
+      pickers: () => desktopPickers,
       storage: pathHandleStorage(new MemoryStorage()),
     })
     await platform.files.open({ accept: ['.md'], multiple: true })
@@ -226,7 +226,7 @@ describe('desktop files', () => {
         calls,
       )
       const platform = createPlatform({
-        pickers: () => tauriPickers,
+        pickers: () => desktopPickers,
         storage: pathHandleStorage(new MemoryStorage()),
       })
       const [opened] = await platform.files.open({ accept: ['.md'] })
@@ -251,7 +251,7 @@ describe('desktop files', () => {
         calls,
       )
       const platform = createPlatform({
-        pickers: () => tauriPickers,
+        pickers: () => desktopPickers,
         storage: pathHandleStorage(new MemoryStorage()),
       })
       const [opened] = await platform.files.open({ accept: ['.png'] })
@@ -266,7 +266,7 @@ describe('desktop files', () => {
       const calls: { command: string; args: unknown }[] = []
       fakeDesktop({}, { save: '/home/me/new.md' }, calls)
       const platform = createPlatform({
-        pickers: () => tauriPickers,
+        pickers: () => desktopPickers,
         storage: pathHandleStorage(new MemoryStorage()),
       })
       const file = {
@@ -287,7 +287,7 @@ describe('desktop files', () => {
       const calls: { command: string; args: unknown }[] = []
       fakeDesktop({ '/home/me/notes.md': '# Hello' }, { open: ['/home/me/notes.md'] }, calls)
       const platform = createPlatform({
-        pickers: () => tauriPickers,
+        pickers: () => desktopPickers,
         storage: pathHandleStorage(new MemoryStorage()),
       })
       await platform.files.open({ accept: ['.md'] })
@@ -341,7 +341,7 @@ describe('opening from the system (docs/spec/desktop.md, Opening a file from the
     ])
     // the platform reads the folder as its package, the file as its bytes
     const platform = createPlatform({
-      pickers: () => tauriPickers,
+      pickers: () => desktopPickers,
       storage: pathHandleStorage(new MemoryStorage()),
     })
     const opened = await platform.files.openHandles(received[0]!)
@@ -371,7 +371,7 @@ describe('desktop package folders (docs/spec/gladdoc.md, Folder form)', () => {
     const calls = fakeDesktop(files, { folder: '/home/me/Docs' })
     const storage = new MemoryStorage()
     const platform = createPlatform({
-      pickers: () => tauriPickers,
+      pickers: () => desktopPickers,
       storage: pathHandleStorage(storage),
     })
     expect(platform.files.canSaveFolders?.()).toBe(true)
@@ -398,7 +398,7 @@ describe('desktop package folders (docs/spec/gladdoc.md, Folder form)', () => {
     expect(files['/home/me/Docs/notes.txt']).toBe('mine')
     // after a restart, the stored path is a folder's: Save writes into it
     const restarted = createPlatform({
-      pickers: () => tauriPickers,
+      pickers: () => desktopPickers,
       storage: pathHandleStorage(storage),
     })
     await restarted.files.save({ ...saved, bytes: entries('two') })

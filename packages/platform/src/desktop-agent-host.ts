@@ -11,30 +11,68 @@ import type {
   AgentHostMcp,
   AgentHostSettings,
 } from './types'
-import { internals, invoke } from './tauri'
+import { electron, invoke, tauri } from './desktop'
+
+interface Numbered {
+  agent?: unknown
+  index: number
+  message?: unknown
+  end?: unknown
+}
+
+interface AgentChannel {
+  /** Tauri's channel argument for `agent_start` */
+  arg?: string
+  /** the agent `agent_start` named: its messages from now on, and any that came before */
+  bind(agent: string): void
+  close(): void
+}
 
 /**
- * A Tauri IPC channel without `@tauri-apps/api`: the app numbers its messages, which may
- * arrive out of order, and says where they end. `arg` is the command argument.
+ * An agent's messages, numbered by the app as they may arrive out of order; `onMessage`
+ * answers true for the agent's last. Tauri: an IPC channel without `@tauri-apps/api`, which
+ * says itself where it ends. Electron: every agent's `agent-message` event
+ * (docs/spec/desktop-electron.md, Page transport), heard until the agent's last message.
  */
-function ipcChannel(onMessage: (message: unknown) => void): { arg: string; close(): void } {
-  const tauri = internals()!
+function agentChannel(onMessage: (message: unknown) => boolean): AgentChannel {
   const waiting = new Map<number, unknown>()
   let next = 0
   let end: number | undefined
-  const close = () => tauri.unregisterCallback?.(id)
-  const id = tauri.transformCallback((value) => {
-    const event = value as { index: number; message?: unknown; end?: unknown }
+  let last = false
+  const take = (event: Numbered): boolean => {
     if ('end' in event) end = event.index
     else waiting.set(event.index, event.message)
     while (waiting.has(next)) {
       const message = waiting.get(next)
       waiting.delete(next++)
-      onMessage(message)
+      last = onMessage(message) || last
     }
-    if (next === end) close()
+    return next === end
+  }
+  const app = electron()
+  if (app) {
+    let agent: string | undefined
+    const early: Numbered[] = []
+    const heard = (event: Numbered) => {
+      if (event.agent === agent && (take(event) || last)) close()
+    }
+    const close = app.on('agent-message', (payload) =>
+      agent === undefined ? early.push(payload as Numbered) : heard(payload as Numbered),
+    )
+    return {
+      bind(id) {
+        agent = id
+        early.splice(0).forEach(heard)
+      },
+      close,
+    }
+  }
+  const ipc = tauri()!
+  const close = () => ipc.unregisterCallback?.(id)
+  const id = ipc.transformCallback((value) => {
+    if (take(value as Numbered)) close()
   })
-  return { arg: `__CHANNEL__:${id}`, close }
+  return { arg: `__CHANNEL__:${id}`, bind() {}, close }
 }
 
 /**
@@ -42,7 +80,7 @@ function ipcChannel(onMessage: (message: unknown) => void): { arg: string; close
  * agent's lines and its end come on a channel as the JSON of `agent_line` and
  * `agent_exit`. The app keeps the local agent settings and resolves each agent from them.
  */
-export const tauriAgentHost: AgentHost = {
+export const desktopAgentHost: AgentHost = {
   probe: () => invoke<AgentHostFound>('agent_probe', {}),
   settings: {
     read: () => invoke<AgentHostSettings>('agent_settings_get', {}),
@@ -57,7 +95,7 @@ export const tauriAgentHost: AgentHost = {
     // events wait until start has answered, so the caller holds the agent first
     let held: AgentHostEvent[] | undefined = []
     const deliver = (event: AgentHostEvent) => (held ? held.push(event) : onEvent(event))
-    const channel = ipcChannel((text) => {
+    const channel = agentChannel((text) => {
       const msg = JSON.parse(String(text)) as {
         type: string
         line?: string
@@ -68,16 +106,21 @@ export const tauriAgentHost: AgentHost = {
         deliver({ type: 'line', line: msg.line })
       else if (msg.type === 'agent_exit' && msg.reason)
         deliver({ type: 'exit', code: msg.code ?? null, reason: msg.reason })
+      return msg.type === 'agent_exit'
     })
     let started: { agent: string; cwd: string; mcp: AgentHostMcp | null }
     try {
-      started = await invoke('agent_start', { entry, channel: channel.arg })
+      started = await invoke(
+        'agent_start',
+        channel.arg ? { entry, channel: channel.arg } : { entry },
+      )
     } catch (error) {
       channel.close()
       const reason = error === 'not-found' || error === 'refused' ? error : 'failed'
       throw new Error(reason, { cause: error })
     }
     const { agent } = started
+    channel.bind(agent)
     // after the caller's await has resumed
     setTimeout(() => {
       const events = held ?? []

@@ -25,7 +25,7 @@ import {
   type AgentHostFound,
   type AgentHostMcp,
 } from '@gladoffice/platform'
-import { tauriAgentHost } from '@gladoffice/platform/tauri-agent-host'
+import { desktopAgentHost } from '@gladoffice/platform/desktop-agent-host'
 import {
   extensionSaidReady,
   receiveAgentEnvelopes,
@@ -229,7 +229,7 @@ function heldAgentHost(host: AgentHost): AgentHost {
  * browser, none in the mobile app.
  */
 export function localAgentHost(): AgentHost | undefined {
-  if (platform.app === 'desktop') return tauriAgentHost
+  if (platform.app === 'desktop') return desktopAgentHost
   return platform.app ? undefined : extensionAgentHost()
 }
 

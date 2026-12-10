@@ -81,7 +81,8 @@
     "./search-lexicon": "./src/search-lexicon.ts",
     "./picture-mediums.mjs": "./src/picture-mediums.mjs",
     "./picture-colours.mjs": "./src/picture-colours.mjs",
-    "./tauri-agent-host": "./src/tauri-agent-host.ts"
+    "./desktop-agent-host": "./src/desktop-agent-host.ts",
+    "./desktop-window": "./src/desktop-window.ts"
   },
   "scripts": {
     "typecheck": "node ../../tools/tsgo.mjs --noEmit",

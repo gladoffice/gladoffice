@@ -2,7 +2,16 @@
 // Native compute in the desktop app (docs/spec/native-compute.md): native code where it is
 // faster, the WASM path on any native failure. A browser and the mobile app never get here.
 import { readLocalPref } from './local-pref'
-import { internals, invoke, isTauri, isTauriFrame, isTauriMobile } from './tauri'
+import {
+  electron,
+  invoke,
+  isDesktopApp,
+  isDesktopFrame,
+  isTauriMobile,
+  listen,
+  type ElectronDesktop,
+} from './desktop'
+import { appIpc } from './desktop-window'
 
 /** What `native_caps` answers (apps/desktop/native/core/src/native/mod.rs). */
 export interface NativeCaps {
@@ -29,11 +38,62 @@ const META_HEADER = 'x-native-meta'
 
 let probe: Promise<NativeCaps | null> | undefined
 
+// Electron: the compute port (docs/spec/desktop-electron.md, Native compute and the bytes frame)
+type PortMessage =
+  | { id: number; result?: unknown; error?: unknown }
+  | { event: string; payload: unknown }
+let port: Promise<MessagePort> | undefined
+let lastCall = 0
+const calls = new Map<number, { resolve(value: unknown): void; reject(error: unknown): void }>()
+const progress = new Map<string, Set<(payload: unknown) => void>>()
+
+function computePort(app: ElectronDesktop): Promise<MessagePort> {
+  return (port ??= new Promise((resolve) => {
+    // the preload posts it to the window holding the app (the top one for an editor frame)
+    const target = appIpc()!.window as unknown as Window
+    const nonce = crypto.randomUUID()
+    const take = (event: MessageEvent) => {
+      if ((event.data as { computePort?: unknown } | null)?.computePort !== nonce) return
+      target.removeEventListener('message', take)
+      const opened = event.ports[0]!
+      opened.onmessage = ({ data }: MessageEvent<PortMessage>) => {
+        if ('event' in data) return progress.get(data.event)?.forEach((heard) => heard(data.payload))
+        const call = calls.get(data.id)
+        calls.delete(data.id)
+        if ('error' in data) call?.reject(data.error)
+        else call?.resolve(data.result)
+      }
+      resolve(opened)
+    }
+    target.addEventListener('message', take)
+    app.computePort(nonce)
+  }))
+}
+
+async function onPort(
+  app: ElectronDesktop,
+  command: string,
+  meta: unknown,
+  bytes?: Uint8Array,
+): Promise<unknown> {
+  const opened = await computePort(app)
+  const id = ++lastCall
+  // a copy is transferred: the caller's bytes stay whole for the WASM path
+  const copy = bytes?.slice()
+  return new Promise((resolve, reject) => {
+    calls.set(id, { resolve, reject })
+    opened.postMessage({ id, command, meta, bytes: copy }, copy ? [copy.buffer] : [])
+  })
+}
+
 async function askApp(): Promise<NativeCaps | null> {
   if (readLocalPref(NATIVE_OFF_KEY) === '1') return null
-  if (!(isTauri() || isTauriFrame()) || isTauriMobile()) return null
+  if (!(isDesktopApp() || isDesktopFrame()) || isTauriMobile()) return null
   try {
-    const caps = await invoke<NativeCaps | null>('native_caps')
+    const app = electron()
+    const caps = (
+      app ? await onPort(app, 'native_caps', null) : await invoke('native_caps')
+    ) as NativeCaps | null
     // a later, incompatible shape counts as none
     return caps?.version === 1 ? caps : null
   } catch {
@@ -46,17 +106,21 @@ export function nativeCaps(): Promise<NativeCaps | null> {
   return (probe ??= askApp())
 }
 
-/** A native command with a raw body; the metadata travels as JSON in a header. */
+/** A native command with a raw body; on Tauri the metadata travels as JSON in a header. */
 export async function invokeNative(
   command: string,
   bytes: Uint8Array,
   meta?: unknown,
 ): Promise<Uint8Array> {
-  const headers =
-    meta === undefined ? undefined : { [META_HEADER]: encodeURIComponent(JSON.stringify(meta)) }
+  const app = electron()
   // every native command answers bytes; an editor frame's ArrayBuffer comes from the top
   // window's realm, so no `instanceof` here
-  return new Uint8Array(await invoke<ArrayBuffer>(command, bytes, headers))
+  return new Uint8Array(
+    (app
+      ? await onPort(app, command, meta ?? null, bytes)
+      : await invoke(command, meta === undefined ? undefined : { [META_HEADER]: JSON.stringify(meta) }, bytes)) as
+      ArrayBuffer,
+  )
 }
 
 /** Listens to an event a native command emits while it runs (a page's progress). */
@@ -64,10 +128,11 @@ export async function onNativeEvent(
   event: string,
   listener: (payload: unknown) => void,
 ): Promise<void> {
-  const handler = internals()!.transformCallback((e) =>
-    listener((e as { payload: unknown }).payload),
-  )
-  await invoke('plugin:event|listen', { event, target: { kind: 'Any' }, handler })
+  const app = electron()
+  if (!app) return listen(event, listener)
+  if (!progress.has(event)) progress.set(event, new Set())
+  progress.get(event)!.add(listener)
+  await computePort(app)
 }
 
 /** A frame: the JSON's length (u32, little-endian), the JSON, then the payload (a view). */

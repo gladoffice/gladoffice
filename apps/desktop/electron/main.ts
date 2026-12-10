@@ -2,7 +2,17 @@
 // The desktop app's main process (docs/spec/desktop-electron.md): the window, the app's two
 // schemes, the window commands and the rules that keep the page to its own origin.
 import { join } from 'node:path'
-import { BrowserWindow, app, ipcMain, protocol, session, shell } from 'electron'
+import {
+  BrowserWindow,
+  MessageChannelMain,
+  app,
+  ipcMain,
+  protocol,
+  session,
+  shell,
+  type IpcMainEvent,
+  type IpcMainInvokeEvent,
+} from 'electron'
 import { APP_HOST, desktopCsp, serveApp, serveContent } from './serve'
 
 /** the apps' CSP with our own sites, made at build time (electron/build.mjs) */
@@ -69,8 +79,9 @@ function createWindow(): void {
     minWidth: 720,
     minHeight: 480,
     title: 'GladOffice',
-    // the page draws the title bar and its buttons (docs/spec/desktop.md, window frame)
-    frame: false,
+    // the page draws the title bar and, but on macOS, its buttons (docs/spec/desktop.md,
+    // window frame); macOS keeps its traffic lights over the bar
+    ...(process.platform === 'darwin' ? { titleBarStyle: 'hidden' as const } : { frame: false }),
     show: false,
     webPreferences: {
       preload: join(__dirname, 'preload.cjs'),
@@ -121,12 +132,26 @@ function guard(): void {
   })
 }
 
+const fromApp = (event: IpcMainEvent | IpcMainInvokeEvent): boolean =>
+  !!window && event.sender === window.webContents && event.senderFrame?.origin === APP_ORIGIN
+
 ipcMain.handle('gladoffice:invoke', (event, command: unknown) => {
-  if (!window || event.sender !== window.webContents || event.senderFrame?.origin !== APP_ORIGIN)
-    throw new Error('Refused: not the app window')
+  if (!fromApp(event)) throw new Error('Refused: not the app window')
   if (typeof command !== 'string' || !Object.hasOwn(WINDOW_COMMANDS, command))
     throw new Error(`Unknown command: ${String(command)}`)
-  return WINDOW_COMMANDS[command]!(window)
+  return WINDOW_COMMANDS[command]!(window!)
+})
+
+// Until the compute process (migration step 5) serves the port, every native call fails and
+// the page takes its WASM path.
+ipcMain.on('gladoffice:compute-port', (event, nonce: unknown) => {
+  if (!fromApp(event) || typeof nonce !== 'string') return
+  const { port1, port2 } = new MessageChannelMain()
+  port1.on('message', ({ data }) =>
+    port1.postMessage({ id: (data as { id?: unknown }).id, error: 'no native compute yet' }),
+  )
+  port1.start()
+  event.sender.postMessage('gladoffice:compute-port', nonce, [port2])
 })
 
 if (!app.requestSingleInstanceLock()) {

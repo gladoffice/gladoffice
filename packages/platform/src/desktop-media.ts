@@ -7,7 +7,7 @@
  * read by the app's `linux_distro` command). Elsewhere (a browser, Windows, the mobile app)
  * nothing here applies and the notices keep their browser wording.
  */
-import { invoke, isTauri, isTauriFrame, isTauriMobile } from './tauri'
+import { invoke, isTauriDesktop } from './desktop'
 
 /** the distribution families whose install command the notices name */
 export type DistroFamily = 'debian' | 'fedora' | 'arch'
@@ -98,7 +98,7 @@ interface MediaHelpEnv {
 }
 
 const defaultEnv = (): MediaHelpEnv => ({
-  desktop: (isTauri() || isTauriFrame()) && !isTauriMobile(),
+  desktop: isTauriDesktop(),
   distro: () => invoke<LinuxDistro>('linux_distro'),
 })
 
