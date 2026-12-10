@@ -294,6 +294,19 @@ level; its name and description come with the next translation batch. After the 
 the bass a little quieter; notes, harmony, form and loop seam unchanged), which lifted the
 1-4 kHz band share from -36.6 dB to -22.7 dB.
 
+**Bright lo-fi loop (owner request, 2026-12-10).** Added beside the existing `lofi` pieces:
+`lofi-n3` "Open Notebook" (author "Antigravity Neon xhigh", job `antigravity-neon3`), in G major,
+80 BPM, 4/4, 16 bars (48.0 s, form A B, loopable). The palette pairs a two-bar vibraphone motif
+(stated in the first phrase of A, resting in the second and returning in B) with electric piano
+9th, 11th and 13th chords, muted finger bass and a laid-back kit (`kickDrum`, `snareDrum` slightly
+behind beats 2 and 4, and quiet `hiHat` with ghost notes). Its loop seam runs directly from bar
+16's `D7sus4` to `D7` turnaround back into bar 1's `Gmaj9` full groove with no intro, fade,
+ritardando or barline fill; stored track gains include the common balance shift (+4.191 dB) for
+the compressed master. Moods are `light`, `warm` and `focused`; uses are `study`, `podcast`,
+`slides`, `background`, `vlog` and `video`; tags are `tutorial`, `morning` and `technology`. The
+job came through `--add antigravity-neon3` from a source folder whose `styles.json` holds the
+`lofi` style, and its name and description come with the next translation batch.
+
 **Video scores (owner decision, 2026-11-25).** A piece whose meta says `"collection":
 "video-score"` is a video score (Collections, Video scores): the soundtracks composed for the
 video templates, ids `video-score-001`, … . It still names an ordinary `style` (an existing
