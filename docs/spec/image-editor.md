@@ -3273,11 +3273,13 @@ with a permissive licence); load everything on use.
   `src/formats/save-options.ts` and its asking into `src/formats/ask-options.ts` (in the card's
   own chunk, which now loads beside the options' on a Save As that may ask), and the frame strip's and Batch convert's close icon (X) into
   `vendor/lucide/late-icons.ts`.
-- The whole editor with every module loaded may reach 272 KiB Brotli (264 KiB until the
+- The whole editor with every module loaded may reach 289 KiB Brotli (272 KiB until the Beta
+  photo and Move batch moved into Alpha, owner decision 2026-12-10, all of it on use; 264 KiB until the
   owner-mandated Alpha Auto adjustments, 2026-12-10, whose code loads on use but counts here; 260 KiB until the
   owner-mandated AI parity and OCR for AI, 2026-12-07; the agent code loads only when the
   assistant is used), and the first open
-  stays within 100,000 B Brotli (99,300 B until the Auto adjustments menu rows, 2026-12-10), measured with a stable stand-in for each chunk hash (architecture.md,
+  stays within 100,700 B Brotli (100,000 B until that batch, whose Text press, Move layer list and
+  Filter rows are on the open screen; 99,300 B until the Auto adjustments menu rows, 2026-12-10), measured with a stable stand-in for each chunk hash (architecture.md,
   Compressed sizes; 99,027 B on build 36; 97,500 B for a day on sizes measured with one placeholder
   for every hash, which under-counts, so 99,300 B is a measurement correction, owner 2026-12-08) (92.3 KiB at the end of the tools series; owner decision,
   2026-11-11; 93 KiB until the owner's unified Keyboard shortcuts button, 93.25 KiB until the
