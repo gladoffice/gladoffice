@@ -7,6 +7,7 @@ import { existsSync, readdirSync } from 'node:fs'
 import { join, relative, resolve } from 'node:path'
 import { heavyDevFiles, heavyFolder, ortFolder } from '../../../packages/heavy-files/files'
 import {
+  DENOISE_MODEL_FILE,
   INPAINT_MODEL_FILE,
   MODEL_FILE,
   UPSCALE_MODEL_FILE,
@@ -25,11 +26,20 @@ if (!aiFillShipped)
     `${INPAINT_MODEL_FILE} is missing (the inpaint pack: bun run assets:fetch); building without the image editor's AI fill.`,
   )
 
+/** Smart Denoise's model (docs/spec/image-editor.md, Smart Denoise), the `denoise` pack, as the AI fill's */
+const denoiseModel = resolve(repoRoot, 'packages/cutout/denoise', DENOISE_MODEL_FILE)
+export const denoiseShipped = existsSync(denoiseModel)
+if (!denoiseShipped)
+  console.warn(
+    `${DENOISE_MODEL_FILE} is missing (the denoise pack: bun run assets:fetch); building without the image editor's Smart Denoise.`,
+  )
+
 export const cutoutFiles = heavyFolder('cutout', () => ({
   [MODEL_FILE]: resolve(repoRoot, 'packages/cutout/assets', MODEL_FILE),
   // Smart Upscale & Enhance's model (docs/spec/image-editor.md), in git beside U²-Net
   [UPSCALE_MODEL_FILE]: resolve(repoRoot, 'packages/cutout/assets', UPSCALE_MODEL_FILE),
   ...(aiFillShipped ? { [INPAINT_MODEL_FILE]: inpaintModel } : {}),
+  ...(denoiseShipped ? { [DENOISE_MODEL_FILE]: denoiseModel } : {}),
 }))
 
 export const ortFiles = ortFolder

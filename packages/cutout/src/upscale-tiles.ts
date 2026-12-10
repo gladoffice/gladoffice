@@ -1,24 +1,46 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * Smart Upscale & Enhance's tiles (docs/spec/image-editor.md, Smart Upscale & Enhance): the
- * model is native ×4. The picture is cut into tiles, each run with a margin of real
- * neighbours as wide as the model's receptive field (34 3×3 convolutions), and only the
- * tile's own part of the output is kept, so the result equals the whole-picture result
- * exactly. 2× and Keep size average each 2×2 or 4×4 block of the ×4 output (an area filter),
- * tile by tile. The model sees colours only: fully transparent pixels first take the colour
- * of their nearest visible pixel (`bleedColours`), so hidden colours leave no fringe, and the
- * result carries the picture's own alpha, sampled at the new size. Pure: no DOM.
+ * The tiles of every tiled model (docs/spec/image-editor.md, Smart Upscale & Enhance and Smart
+ * Denoise). The picture is cut into tiles, each run with a margin of real neighbours, and only
+ * the tile's own part of the output is kept. The upscaler is native ×4 and its margin is its
+ * receptive field (34 3×3 convolutions), so its tiled result equals the whole-picture result
+ * exactly; 2× and Keep size average each 2×2 or 4×4 block of the ×4 output (an area filter),
+ * tile by tile. The denoiser is ×1 and needs sides that are multiples of 16, so each tile's
+ * input is padded by repeating its edge pixels. The model sees colours only: fully transparent
+ * pixels first take the colour of their nearest visible pixel (`bleedColours`), so hidden
+ * colours leave no fringe, and the result carries the picture's own alpha, sampled at the new
+ * size. Pure: no DOM.
  */
 import type { Pixels } from './colour'
+import { DENOISE_MODEL_FILE, UPSCALE_MODEL_FILE } from './folder'
 
-/** the model's own factor */
-export const NATIVE = 4
+/** a tiled model: its file, its output's factor, the margin its tiles run with, and the multiple its input sides must be */
+export interface TileModel {
+  file: string
+  native: 1 | 4
+  margin: number
+  multiple: number
+}
+
+export const TILE_MODELS = {
+  upscale: { file: UPSCALE_MODEL_FILE, native: 4, margin: 34, multiple: 1 },
+  // the margin is not the receptive field: the network's channel attention averages the
+  // whole tile, so tiled is close to whole, never equal (measured in the spec)
+  denoise: { file: DENOISE_MODEL_FILE, native: 1, margin: 32, multiple: 16 },
+} as const satisfies Record<string, TileModel>
+
+export type TileModelName = keyof typeof TILE_MODELS
+
+/** the upscaler's own factor */
+export const NATIVE = TILE_MODELS.upscale.native
 /** a tile's side, without its margin */
 const TILE = 256
-/** the margin each tile is run with: the model's whole receptive field */
-export const MARGIN = 34
+/** the upscaler's margin: its whole receptive field */
+export const MARGIN: number = TILE_MODELS.upscale.margin
 
 export type Scale = 1 | 2 | 4
+
+const padded = (side: number, multiple: number) => Math.ceil(side / multiple) * multiple
 
 /** a tile: its own part (`x`, `y`, `width`, `height`) and what the model sees (`in…`), the
  * own part with the margin, clipped at the picture's edges */
@@ -66,9 +88,13 @@ export function tilePlan(width: number, height: number, tile = TILE, margin = MA
   return tiles
 }
 
-/** the input pixels the model runs for a picture: each tile with its margin (the estimate) */
-export function workPixels(width: number, height: number): number {
-  return tilePlan(width, height).reduce((sum, t) => sum + t.inWidth * t.inHeight, 0)
+/** the input pixels the model runs for a picture: each tile with its margin and padding (the estimate) */
+export function workPixels(width: number, height: number, name: TileModelName = 'upscale'): number {
+  const { margin, multiple } = TILE_MODELS[name]
+  return tilePlan(width, height, TILE, margin).reduce(
+    (sum, t) => sum + padded(t.inWidth, multiple) * padded(t.inHeight, multiple),
+    0,
+  )
 }
 
 /** a duration in the UI language: whole minutes, or seconds (by tens) under a minute */
@@ -112,14 +138,19 @@ function bleedColours({ width, height, data }: Pixels): void {
   }
 }
 
-/** the model's input for a tile: planar RGB, 0..1 (1 × 3 × inHeight × inWidth) */
-function tileInput({ width, data }: Pixels, t: Tile): Float32Array {
-  const plane = t.inWidth * t.inHeight
+/**
+ * the model's input for a tile: planar RGB, 0..1 (1 × 3 × h × w), its sides padded to
+ * `multiple` by repeating the input's last row and column
+ */
+function tileInput({ width, data }: Pixels, t: Tile, w: number, h: number): Float32Array {
+  const plane = w * h
   const input = new Float32Array(plane * 3)
-  for (let y = 0; y < t.inHeight; y++)
-    for (let x = 0; x < t.inWidth; x++) {
-      const from = ((t.inY + y) * width + t.inX + x) * 4
-      const to = y * t.inWidth + x
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      const sy = t.inY + Math.min(y, t.inHeight - 1)
+      const sx = t.inX + Math.min(x, t.inWidth - 1)
+      const from = (sy * width + sx) * 4
+      const to = y * w + x
       input[to] = data[from]! / 255
       input[plane + to] = data[from + 1]! / 255
       input[2 * plane + to] = data[from + 2]! / 255
@@ -153,11 +184,12 @@ export function alphaAt(
 }
 
 /**
- * Writes the tile's own part of the model's ×4 output (3 × 4·inHeight × 4·inWidth) into
- * the result (RGBA, `scale` times the picture), averaging each block of (4 / scale)² output
- * pixels. Each value is clamped to 0..1 before averaging and the average rounded to a byte,
- * so the colours depend on the model's output only; the alpha is the picture's (`source`,
- * sampled at the result's size: the worker always passes it), or opaque when none is given.
+ * Writes the tile's own part of the model's output (3 × native·h × native·w, the padded input's
+ * sides) into the result (RGBA, `scale` times the picture), averaging each block of
+ * (native / scale)² output pixels. Each value is clamped to 0..1 before averaging and the
+ * average rounded to a byte, so the colours depend on the model's output only; the alpha is the
+ * picture's (`source`, sampled at the result's size: the worker always passes it), or opaque
+ * when none is given.
  */
 export function writeTile(
   output: ArrayLike<number>,
@@ -166,12 +198,13 @@ export function writeTile(
   result: Uint8ClampedArray,
   resultWidth: number,
   source?: Pixels,
+  { native, multiple }: TileModel = TILE_MODELS.upscale,
 ): void {
-  const block = NATIVE / scale
-  const outWidth = t.inWidth * NATIVE
-  const plane = outWidth * t.inHeight * NATIVE
-  const left = (t.x - t.inX) * NATIVE
-  const top = (t.y - t.inY) * NATIVE
+  const block = native / scale
+  const outWidth = padded(t.inWidth, multiple) * native
+  const plane = outWidth * padded(t.inHeight, multiple) * native
+  const left = (t.x - t.inX) * native
+  const top = (t.y - t.inY) * native
   const area = block * block
   for (let y = 0; y < t.height * scale; y++)
     for (let x = 0; x < t.width * scale; x++) {
@@ -188,7 +221,7 @@ export function writeTile(
     }
 }
 
-/** runs the model on a tile's input (1 × 3 × height × width) and returns its ×4 output */
+/** runs the model on a tile's input (1 × 3 × height × width) and returns its output */
 export type RunModel = (
   input: Float32Array,
   height: number,
@@ -196,6 +229,8 @@ export type RunModel = (
 ) => Promise<ArrayLike<number>>
 
 interface TileOptions {
+  /** the tiled model (the upscaler by default) */
+  model?: TileModelName
   /** hears each finished tile */
   onTiles?(done: number, total: number): void
   /** asked before each tile: true stops the job (an AbortError) */
@@ -212,7 +247,7 @@ interface TileOptions {
 }
 
 /**
- * The whole upscale, tile after tile, with the picture's own alpha (its hidden colours are
+ * The whole job, tile after tile, with the picture's own alpha (its hidden colours are
  * filled in place first: `pixels` is the caller's copy); `ms` is the time the model takes for
  * the whole picture, without a fresh session's warm-up, for the estimate of a larger job
  */
@@ -220,32 +255,36 @@ export async function upscaleTiles(
   run: RunModel,
   pixels: Pixels,
   scale: Scale,
-  { onTiles, stop, tile = TILE, between, warm = true }: TileOptions = {},
+  { model = 'upscale', onTiles, stop, tile = TILE, between, warm = true }: TileOptions = {},
 ): Promise<Pixels & { ms: number }> {
+  const spec = TILE_MODELS[model]
   bleedColours(pixels)
   const size = upscaleSize(pixels.width, pixels.height, scale)
   const data = new Uint8ClampedArray(size.width * size.height * 4)
-  const tiles = tilePlan(pixels.width, pixels.height, tile)
-  const work = (t: Tile) => t.inWidth * t.inHeight
+  const tiles = tilePlan(pixels.width, pixels.height, tile, spec.margin)
+  const sides = (t: Tile) =>
+    [padded(t.inWidth, spec.multiple), padded(t.inHeight, spec.multiple)] as const
+  const work = (t: Tile) => sides(t)[0] * sides(t)[1]
   /** the time measured, and the input pixels it covers */
   let ms = 0
   let timed = 0
   onTiles?.(0, tiles.length)
   for (const [i, t] of tiles.entries()) {
     await between?.()
-    if (stop?.()) throw new DOMException('the upscale was cancelled', 'AbortError')
-    const input = tileInput(pixels, t)
+    if (stop?.()) throw new DOMException('the job was cancelled', 'AbortError')
+    const [w, h] = sides(t)
+    const input = tileInput(pixels, t, w, h)
     let started = performance.now()
-    let output = await run(input, t.inHeight, t.inWidth)
+    let output = await run(input, h, w)
     if (i === 0 && !warm && tiles.length === 1) {
       started = performance.now()
-      output = await run(input, t.inHeight, t.inWidth)
+      output = await run(input, h, w)
     }
     if (i > 0 || warm || tiles.length === 1) {
       ms += performance.now() - started
       timed += work(t)
     }
-    writeTile(output, t, scale, data, size.width, pixels)
+    writeTile(output, t, scale, data, size.width, pixels, spec)
     onTiles?.(i + 1, tiles.length)
   }
   const all = tiles.reduce((sum, t) => sum + work(t), 0)

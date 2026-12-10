@@ -10,12 +10,18 @@
  * tiles stop, and a request queued behind it runs at once.
  */
 import type { Pixels } from './colour'
-import { MODEL_FILE, UPSCALE_MODEL_FILE } from './folder'
+import { MODEL_FILE } from './folder'
 import { MODEL_SIZE, modelInput, subjectMask } from './mask'
-import { tilePlan, upscaleTiles, type Scale } from './upscale-tiles'
+import {
+  tilePlan,
+  TILE_MODELS,
+  upscaleTiles,
+  type Scale,
+  type TileModelName,
+} from './upscale-tiles'
 
 /** the models, in the versioned folder (docs/spec/architecture.md, Heavy files on use) */
-export { INPAINT_MODEL_FILE, MODEL_FILE, UPSCALE_MODEL_FILE } from './folder'
+export { DENOISE_MODEL_FILE, INPAINT_MODEL_FILE, MODEL_FILE, UPSCALE_MODEL_FILE } from './folder'
 
 export interface CutRequest {
   type: 'cut'
@@ -29,9 +35,14 @@ export interface CutRequest {
   data: Uint8ClampedArray
 }
 
-/** Smart Upscale & Enhance: the same picture fields, and the result's scale (1 is Keep size) */
+/**
+ * A tiled model's job (Smart Upscale & Enhance, Smart Denoise): the same picture fields, the
+ * model (the upscaler when left out) and the result's scale (1 is Keep size; the denoiser's
+ * only one)
+ */
 export interface UpscaleRequest extends Omit<CutRequest, 'type'> {
   type: 'upscale'
+  model?: TileModelName
   scale: Scale
 }
 
@@ -147,7 +158,8 @@ export function cutoutHandler(
 
   async function handle(request: WorkerRequest, between: () => Promise<void>) {
     const { id, width, height, data } = request
-    const file = request.type === 'upscale' ? UPSCALE_MODEL_FILE : MODEL_FILE
+    const file =
+      request.type === 'upscale' ? TILE_MODELS[request.model ?? 'upscale'].file : MODEL_FILE
     try {
       if (cancelled.has(id)) throw new DOMException('cancelled', 'AbortError')
       let runtime = models.get(file)
@@ -167,6 +179,7 @@ export function cutoutHandler(
           pixels,
           request.scale,
           {
+            ...(request.model && { model: request.model }),
             onTiles: (done, total) => post({ type: 'tiles', id, done, total }),
             stop: () => cancelled.has(id),
             between,

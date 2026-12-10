@@ -41,4 +41,13 @@ export default {
   retry: 'Tentar novamente',
   upscaleCloseStops:
     'A ampliação e o aprimoramento inteligentes ainda estão em andamento. Se você fechar a aba, o processo será interrompido e a imagem não será alterada.',
+  denoiseTitle: 'Smart Denoise',
+  denoiseKeepGrain: 'Keep grain',
+  denoiseHelp:
+    'Removes noise from photos taken in low light or at high ISO. Fine detail may soften; Keep grain brings some back.',
+  denoiseWorking: 'Denoising… {done} of {total}',
+  denoiseProgress: 'Denoising… {done} of {total}, about {time} left',
+  denoiseFailed: 'Smart Denoise does not work on this device.',
+  denoiseCloseStops:
+    'Smart Denoise is still running. Closing the tab stops it, and the picture is not changed.',
 } satisfies Record<keyof typeof en, string>
