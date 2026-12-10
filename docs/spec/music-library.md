@@ -151,6 +151,18 @@ piece replace `corporate-01` was reverted.
 Opus**: Opus 5.5 is only slightly better than GPT 6.2 Astra max. A weak Astra piece may be
 composed again with Opus, **one at a time, when it is found**.
 
+**All-purpose corporate loop (owner request, 2026-12-10).** One new piece by Fable 5.2 for
+slides, product and explainer videos and a website's background: `corporate-f2` "Clear Runway"
+(author "Claude Fable 5.2 medium", job `corporate-fable-two`): G major, 108 BPM, 40 bars
+(88.9 s), a muted guitar arpeggio, Rhodes chords, round bass, a light kick with low claps on
+two and four, a closed hat and an airy pad; a soft pluck and a shaker join for the eight bars
+of the B section, the only lift; moods `confident`, `light`, `steady`; uses slides, video,
+product-demo, background and ad; tags `business` and `technology`. Unlike the style's other
+pieces it loops: bar 1 starts in the groove and bar 40 is the turnaround (Dsus4 to D, the bass
+walking D, E, F# back to G), with no ending, ritardando or fade. The job was added from a
+source folder whose `styles.json` holds only this style's definition. Its name and description
+come with the next translation batch.
+
 **Kites of Glass remake (owner decision, 2026-11-25).** The owner found the Tidewater album
 story's music unpleasant; GPT 6.2 Astra at max effort (local Codex) composed `light-electronic-06`
 "Kites of Glass" again at its tempo, key and length. After listening, the owner kept the old
