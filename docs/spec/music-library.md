@@ -160,6 +160,16 @@ plucks, pad, a round bass and a soft kit, Db major, 112 BPM, 55.7 s, with the ol
 moods, uses and tags. Its stored mix carries the gate's common gain (−0.67 dB), so it sits at
 the library level; its name and description come with the next translation batch.
 
+**Jazz lounge loop (owner request, 2026-12-10).** `jazz-lounge-c2` "Bistro Banquette" (author
+"Antigravity Carbon medium", job `antigravity-carbon2`), a quiet cafe-jazz bed loop in
+`jazz-lounge`: A minor, 88 BPM, 4/4, 16 bars (43.6 s), scored for a two-bar vibraphone motif,
+syncopated electric-piano comping, two-feel and walking pizzicato double bass, and soft brushes.
+Bar 1 opens in the full groove and bar 16 turns back through `Bm7b5` and `E7b9` to `Am9` for a
+clean loop seam; moods are `cool`, `relaxed` and `cozy`, uses `podcast`, `vlog`, `background`,
+`study`, `video` and `slides`, and tags `city`, `food` and `night`. The job enters via `--add`
+from a private source folder whose `styles.json` holds `jazz-lounge`, balanced to the library
+level; its name and description come with the next translation batch.
+
 **Video scores (owner decision, 2026-11-25).** A piece whose meta says `"collection":
 "video-score"` is a video score (Collections, Video scores): the soundtracks composed for the
 video templates, ids `video-score-001`, … . It still names an ordinary `style` (an existing
