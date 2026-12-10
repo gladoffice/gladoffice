@@ -247,7 +247,7 @@ export default {
   foldGroup: 'Contraer grupo',
   unfoldGroup: 'Expandir grupo',
   newAdjustmentLayer: 'Nueva capa de ajuste',
-  layersHere: 'Layers under the pointer',
+  layersHere: 'Capas bajo el puntero',
   noPixels: 'La capa activa no tiene píxeles.',
   lockLayer: 'Bloquear capa',
   unlockLayer: 'Desbloquear capa',

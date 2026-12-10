@@ -246,7 +246,7 @@ export default {
   foldGroup: 'グループを折りたたむ',
   unfoldGroup: 'グループを展開',
   newAdjustmentLayer: '新規調整レイヤー',
-  layersHere: 'Layers under the pointer',
+  layersHere: 'ポインターの下のレイヤー',
   noPixels: 'アクティブなレイヤーにピクセルがありません。',
   lockLayer: 'レイヤーをロック',
   unlockLayer: 'レイヤーのロックを解除',

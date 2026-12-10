@@ -424,7 +424,7 @@ export default {
   'dialogs.ocr.skip': 'ข้ามหน้าที่มีข้อความอยู่แล้ว',
   'dialogs.ocr.submit': 'รู้จำข้อความ',
   'dialogs.ocr.done': 'OCR เสร็จสิ้น: ประมวลผล {pages} หน้า ข้าม {skipped} หน้า {words} คำ',
-  'dialogs.ocr.unread': '{pages} page(s) could not be read and have no text.',
+  'dialogs.ocr.unread': 'ไม่สามารถอ่าน {pages} หน้า จึงไม่มีข้อความในหน้าเหล่านั้น',
   'dialogs.extractText.title': 'แยกข้อความ',
   'dialogs.extractText.submit': 'แยก',
   'dialogs.extractText.copy': 'คัดลอก',

@@ -427,7 +427,7 @@ export default {
   'dialogs.ocr.skip': 'जिन पृष्ठों में पहले से टेक्स्ट है उन्हें छोड़ें',
   'dialogs.ocr.submit': 'पहचानें',
   'dialogs.ocr.done': 'OCR पूर्ण: {pages} पृष्ठ संसाधित, {skipped} छोड़े गए, {words} शब्द.',
-  'dialogs.ocr.unread': '{pages} page(s) could not be read and have no text.',
+  'dialogs.ocr.unread': '{pages} पृष्ठ पढ़े नहीं जा सके और उनमें कोई टेक्स्ट नहीं है।',
   'dialogs.extractText.title': 'टेक्स्ट निकालें',
   'dialogs.extractText.submit': 'निकालें',
   'dialogs.extractText.copy': 'कॉपी करें',

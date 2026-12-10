@@ -248,7 +248,7 @@ export default {
   foldGroup: 'Groep samenvouwen',
   unfoldGroup: 'Groep uitvouwen',
   newAdjustmentLayer: 'Nieuwe aanpassingslaag',
-  layersHere: 'Layers under the pointer',
+  layersHere: 'Lagen onder de aanwijzer',
   noPixels: 'De actieve laag heeft geen pixels.',
   lockLayer: 'Laag vergrendelen',
   unlockLayer: 'Laag ontgrendelen',

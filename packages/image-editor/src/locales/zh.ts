@@ -246,7 +246,7 @@ export default {
   foldGroup: '折叠组',
   unfoldGroup: '展开组',
   newAdjustmentLayer: '新建调整图层',
-  layersHere: 'Layers under the pointer',
+  layersHere: '指针下方的图层',
   noPixels: '当前图层没有像素。',
   lockLayer: '锁定图层',
   unlockLayer: '解锁图层',

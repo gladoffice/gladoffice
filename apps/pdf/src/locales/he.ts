@@ -421,7 +421,7 @@ export default {
   'dialogs.ocr.skip': 'דלג על עמודים שכבר מכילים טקסט',
   'dialogs.ocr.submit': 'זהה',
   'dialogs.ocr.done': 'OCR הסתיים: {pages} עמודים עובדו, {skipped} דולגו, {words} מילים.',
-  'dialogs.ocr.unread': '{pages} page(s) could not be read and have no text.',
+  'dialogs.ocr.unread': 'קריאת עמודים נכשלה ({pages}), והעמודים האלה אינם מכילים טקסט.',
   'dialogs.extractText.title': 'חילוץ טקסט',
   'dialogs.extractText.submit': 'חלץ',
   'dialogs.extractText.copy': 'העתק',

@@ -247,7 +247,7 @@ export default {
   foldGroup: 'Свернуть группу',
   unfoldGroup: 'Развернуть группу',
   newAdjustmentLayer: 'Новый корректирующий слой',
-  layersHere: 'Layers under the pointer',
+  layersHere: 'Слои под указателем',
   noPixels: 'В активном слое нет пикселей.',
   lockLayer: 'Заблокировать слой',
   unlockLayer: 'Разблокировать слой',

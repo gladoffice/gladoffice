@@ -249,7 +249,7 @@ export default {
   foldGroup: 'Gruppe einklappen',
   unfoldGroup: 'Gruppe ausklappen',
   newAdjustmentLayer: 'Neue Einstellungsebene',
-  layersHere: 'Layers under the pointer',
+  layersHere: 'Ebenen unter dem Zeiger',
   noPixels: 'Die aktive Ebene enthält keine Pixel.',
   lockLayer: 'Ebene sperren',
   unlockLayer: 'Ebene entsperren',

@@ -2606,6 +2606,8 @@
   "packages/image-editor/src/late/locales|ocrArea": ["it", "id"],
   "packages/image-editor/src/late/locales|pixelEraser": ["fr", "de", "pt", "it", "nl", "cs"],
   "packages/image-editor/src/late/locales|rotateAngleField": ["fr"],
+  "packages/image-editor/src/late/locales|warpArc": ["fr"],
+  "packages/image-editor/src/late/locales|warpStyle": ["fr"],
   "packages/image-editor/src/library/locales|colorOrange": ["fr", "de"],
   "packages/image-editor/src/library/locales|kindPicture": ["fr"],
   "packages/image-editor/src/library/locales|kindTexture": ["fr"],

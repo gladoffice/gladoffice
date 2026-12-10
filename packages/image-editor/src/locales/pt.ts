@@ -249,7 +249,7 @@ export default {
   foldGroup: 'Recolher grupo',
   unfoldGroup: 'Expandir grupo',
   newAdjustmentLayer: 'Nova camada de ajuste',
-  layersHere: 'Layers under the pointer',
+  layersHere: 'Camadas sob o ponteiro',
   noPixels: 'A camada ativa não tem pixels.',
   lockLayer: 'Bloquear camada',
   unlockLayer: 'Desbloquear camada',
