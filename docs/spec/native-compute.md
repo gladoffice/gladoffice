@@ -1087,10 +1087,12 @@ three quarters of its size; at 40 it is 11% smaller and a little softer (SSIM �
 
 ### PDF rendering
 
-The desktop app draws PDF pages (the editor's pages and thumbnails, and the pages OCR reads)
-with a native PDFium; editing, annotations, forms, text selection and every operation stay on
-the page's WASM PDFium, the document of record (owner decision, 2026-12-10;
-[editors/pdf.md](editors/pdf.md), PDFium off the page thread).
+The desktop app draws the pages OCR reads with a native PDFium (owner decision, 2026-12-10).
+The editor's pages and thumbnails stay on the WASM PDFium worker
+([editors/pdf.md](editors/pdf.md), PDFium off the page thread): measured, native page drawing
+is not faster (Measured, below), so by the measurement rule above it is not used for them
+(coordinator decision, 2026-12-10). Editing, annotations, forms, text selection and every
+operation stay on the page's WASM PDFium, the document of record.
 
 - **Library:** PDFium chromium/8179, the prebuilt shared library of bblanchon/pdfium-binaries
   (PDFium BSD-3-Clause and Apache-2.0; the packaging MIT), staged at build time by
@@ -1109,7 +1111,7 @@ the page's WASM PDFium, the document of record (owner decision, 2026-12-10;
   - `native_pdf_render`: meta `{ id, page, scale, rotation?, annotations?, forms?, png? }`
     (`scale` in pixels per point, `rotation` quarter turns on top of the page's own, the
     flags default to true, true, false); answers a frame `{ width, height, format }` then
-    tight RGBA or a PNG. The size is the page renderer's `rasterSize`
+    tight RGBA (for measurement) or a PNG (OCR). The size is the page renderer's `rasterSize`
     (`round(points × scale)`, at least 1), and over the page renderer's budget of 32M pixels
     it refuses.
   - `native_pdf_close`: meta `{ id }`.
@@ -1120,20 +1122,19 @@ the page's WASM PDFium, the document of record (owner decision, 2026-12-10;
   PDFium (copying the bitmap out as RGBA, PNG encoding for OCR) runs there in parallel,
   outside the lock. Drawing pages in parallel would take one PDFium per process (worker
   processes); that is left until the numbers below ask for it.
-- **The sync point and the dirty rule** (`apps/pdf/src/app/render/pageMirror.ts`): the
-  native copy follows the PDFium worker's rule. Each time the document store installs a
-  document (open, every operation, undo, redo) the page closes the previous native copy and
-  opens one from the same `file.bytes`. A page changed in place (an edit-mode edit, which
-  moves its revision) is drawn by the WASM path until the store installs the next document;
-  OCR uses the native copy only while no page has changed in place. No bytes are re-sent on
-  an in-place edit: the store's next install re-sends them anyway.
-- **Fallback:** `renderPageBitmap` and OCR's renderer call the native path through
-  `withNativeFallback(…, 'PDF page rendering')`; on any failure that page is drawn as without
-  native (the worker, else the page thread). A copy that fails to open leaves the document on
-  the WASM path.
-- **The page's thread.** The native commands are called from the page, where pages and OCR
-  are drawn; no worker calls them, so the worker-to-page route of the ONNX work is not needed
-  here.
+- **The copy and the dirty rule** (`apps/pdf/src/app/render/nativeOcr.ts`, called from
+  `convertActions.ocr`): an OCR run opens one native copy of the store's `file.bytes`, the
+  bytes the run's own document was opened from, and closes it when the run ends. It does so
+  only while `storedBytesCurrent` (`pageMirror.ts`) holds: no page has changed in place (an
+  edit-mode edit moves that page's revision) since the store installed its document. After
+  such an edit OCR draws with the WASM worker as before until the store installs the next
+  document; no bytes are re-sent to keep a native copy current, and nothing is opened
+  natively while the user only views or edits.
+- **Fallback:** OCR's renderer calls the native path through
+  `withNativeFallback(…, 'PDF page rendering')`; on any failure that page is drawn by the
+  WASM renderer the run had already set up. A copy that fails to open leaves the run on WASM.
+- **The page's thread.** The native commands are called from the page, where OCR's renderer
+  lives; no worker calls them, so the worker-to-page route of the ONNX work is not needed.
 
 Acceptance (Rust, `src/native/pdf_render_tests.rs`, with the library staged; without it the
 drawing tests say so and pass): `raster_size_matches_the_pages_renderer`,
@@ -1142,12 +1143,14 @@ drawing tests say so and pass): `raster_size_matches_the_pages_renderer`,
 render in `tests/fixtures/matrix-page1-wasm-scale1.png`, written by
 `apps/pdf/tests/engine/native-render-reference.test.ts`: mean channel difference under 2 and
 under 1 % of pixels off by more than 64; measured 0.46 and 0.55 %, glyph-edge anti-aliasing),
-`png_and_rgba_frames_agree`, `pages_drawn_from_many_threads_match_one_thread`. Vitest
-(`apps/pdf/tests/app/native-pages.test.ts`): `in the desktop app PDF pages are drawn natively
-from a copy of the stored bytes`, `without the native renderer in caps pages are drawn in WASM
-and nothing native is called`, `a page changed in place is drawn in WASM until the store
-installs the next document`, `a native failure draws the page in WASM`, `OCR pages are drawn
-natively at the OCR scale, without annotations or forms, as PNG`.
+`a_quarter_turn_swaps_the_bitmaps_sides`, `png_and_rgba_frames_agree`,
+`pages_drawn_from_many_threads_match_one_thread`. Vitest
+(`apps/pdf/tests/app/native-pages.test.ts`): `the editor draws its pages in WASM even where
+the native renderer is offered`, `OCR pages are drawn natively from the stored bytes at the
+OCR scale, without annotations or forms, as PNG`, `a native failure draws that OCR page in
+WASM`, `without the native renderer in caps OCR keeps its WASM renderer and nothing native is
+called`, `a page changed in place leaves the stored bytes behind until the store installs the
+next document`.
 
 #### Measured (PDF rendering)
 
@@ -1189,6 +1192,6 @@ Reading:
   `Fastest` (fdeflate) against the page's `CompressionStream` deflate. Against the
   0.8 s per OCR page measured on feat/native-mc-ocr this saves about 0.1 s per page at
   150 dpi (more at OCR's 300 dpi, four times the pixels).
-- Open question for the owner (report, 2026-12-10): keep the page route on (it frees the
-  PDFium worker, no gain in speed), or switch it off until a heavier corpus (scanned pages,
-  vector maps) or per-process parallel PDFium shows a gain.
+- Decided (coordinator, 2026-12-10): the editor's page route is off; OCR keeps the native
+  path. The page route comes back only if a heavier input or per-process parallel PDFium
+  measures a gain, including the webview's IPC copy.

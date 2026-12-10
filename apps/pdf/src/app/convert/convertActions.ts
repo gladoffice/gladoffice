@@ -10,7 +10,7 @@ import {
   type ExtractImagesOptions,
 } from '@/engine/convert';
 import { getPlatform, type Platform } from '@/platform';
-import { nativeCopyFor, openDocumentWorker } from '@/app/render/pageMirror';
+import { openDocumentWorker, storedBytesCurrent } from '@/app/render/pageMirror';
 import { documentStore } from '@/app/stores/documentStore';
 import { encodeJpegInBrowser } from '@/app/document/jpegEncoder';
 import { captureCopySource } from '@/app/document/exportActions';
@@ -314,10 +314,13 @@ export const convertActions = {
         const wasm = shared?.slot
           ? workerOcrRenderer(shared.worker, shared.slot)
           : await createOcrRenderer(doc, shared?.worker);
-        // the desktop's native PDFium draws instead while its copy is the stored document
-        const stored = documentStore.getState().doc;
-        const copy = stored ? await nativeCopyFor(stored) : null;
-        const renderer = copy ? nativeOcrRenderer(copy, doc, wasm) : wasm;
+        // in the desktop app the native PDFium draws instead, from the stored bytes the op's
+        // `doc` was opened from, while no page has changed in place since
+        const stored = documentStore.getState();
+        const renderer =
+          stored.doc && stored.file && storedBytesCurrent(stored.doc)
+            ? await nativeOcrRenderer(stored.file.bytes, stored.password, doc, wasm)
+            : wasm;
         // Cancel ends every Tesseract worker mid-page (native-compute.md, Multi-core OCR)
         const cancel = new AbortController();
         uiStore.getState().setBusyCancel(() => cancel.abort(new DocumentOpCancelled()));
