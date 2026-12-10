@@ -164,6 +164,28 @@ describe('docs apply runs the assistant tools headless', () => {
   )
 
   it(
+    'cropPicture refuses a picture over 64 megapixels before decoding it',
+    async () => {
+      const dir = tempDir()
+      const docx = await docxFrom(dir, 'Intro.\n')
+      const png = Buffer.from(PNG_2X2.split(',')[1]!, 'base64')
+      expect((await apply(dir, docx, [{ op: 'insertPicture', url: PNG_2X2 }])).code).toBe(0)
+      // the same picture with a 16,000 x 16,000 header: its data would not decode
+      const files = unzipSync(new Uint8Array(readFileSync(docx)))
+      const media = Object.keys(files).find((name) => /^word\/media\/./.test(name))!
+      expect(Buffer.from(files[media]!).equals(png)).toBe(true)
+      const huge = Buffer.from(png)
+      huge.writeUInt32BE(16_000, 16)
+      huge.writeUInt32BE(16_000, 20)
+      const url = `data:image/png;base64,${huge.toString('base64')}`
+      expect((await apply(dir, docx, [{ op: 'replacePicture', blockIndex: 1, url }])).code).toBe(0)
+      const r = await apply(dir, docx, [{ op: 'cropPicture', blockIndex: 1, right: 0.5 }])
+      expect(r.stdout + r.stderr).toContain('over 64 megapixels')
+    },
+    T,
+  )
+
+  it(
     "cropPicture cuts a GIF's first frame into a PNG",
     async () => {
       const dir = tempDir()

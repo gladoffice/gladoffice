@@ -129,13 +129,16 @@ repeatHeaderRows?}`, `splitTable {row}` and `setTableCellFormat`'s `textDirectio
   JPEG at quality 92 and writes the rest as PNG, as the canvas does; PNG and GIF are cut
   in plain JavaScript, a JPEG through the local Chrome, Chromium or Edge `image apply`
   also uses (without one, only that op is rejected). A PNG keeps its `gAMA` gamma, so a
-  colour-managed viewer shows the kept pixels as before. Acceptance
+  colour-managed viewer shows the kept pixels as before. The whole picture is decoded, so
+  one over 64 megapixels (256 MB of pixels, a 16,000 px scan is 977 MB) is refused from its
+  header before decoding, and the editor's Crop dialog crops it. Acceptance
   (`packages/cli/tests/docx-headless-tools.test.ts`):
   `findText lists matches and writes nothing back`,
   `insertBreak and setDesign write a page break, the page color and the theme`,
   `replacePicture swaps the bytes of a picture and keeps its width`,
   `cropPicture cuts the picture as the Crop dialog does and keeps its width`,
   `cropPicture keeps a PNG's gamma`,
+  `cropPicture refuses a picture over 64 megapixels before decoding it`,
   `cropPicture cuts a GIF's first frame into a PNG`,
   `cropPicture cuts a JPEG through the browser and keeps it a JPEG`.
 - Paragraph format (setParagraphFormat, 2026-12-07): the Paragraph dialog and the
