@@ -2,15 +2,15 @@
 // A picture larger than the editor's largest side, scaled down as it opens (docs/spec/
 // image-editor.md, Formats; the app and the CLI). Loaded only with the formats that need it
 // (TIFF, TGA, layered files) and the CLI, so the resampler stays out of the editor's first open.
-import { MAX_SIDE } from '../doc'
+import { fitScale } from '../doc'
 import type { Pixels } from '../pixels'
 import type { TextSource } from '../text/commit'
 import { resizePixels } from './resize'
 import { scaleSource } from './scale-sources'
 
-/** `p` scaled down to at most MAX_SIDE on the longer side */
+/** `p` scaled down to the editor's limits */
 export function fitToEditor(p: Pixels): Pixels {
-  const k = Math.min(1, MAX_SIDE / Math.max(p.width, p.height, 1))
+  const k = fitScale(p.width, p.height)
   if (k === 1) return p
   // to exactly the rounded size: no transparent margin when rounding changes the aspect
   return resizePixels(
@@ -20,7 +20,7 @@ export function fitToEditor(p: Pixels): Pixels {
   )
 }
 
-/** a layered file's layers (masks and texts) scaled down together to at most MAX_SIDE, and its new size */
+/** a layered file's layers (masks and texts) scaled down together to the editor's limits, and its new size */
 export function fitLayersToEditor<
   L extends { pixels: Pixels; mask?: { pixels: Pixels }; text?: TextSource },
 >(
@@ -28,7 +28,7 @@ export function fitLayersToEditor<
   height: number,
   layers: readonly L[],
 ): { width: number; height: number; layers: L[] } {
-  const k = Math.min(1, MAX_SIDE / Math.max(width, height, 1))
+  const k = fitScale(width, height)
   const w = Math.max(1, Math.round(width * k))
   const h = Math.max(1, Math.round(height * k))
   const fit = (p: Pixels) => (k < 1 && p.width ? resizePixels(p, w, h) : p)
