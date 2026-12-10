@@ -104,6 +104,11 @@ function supplementalTexts(pkg, revision, supplements, directory) {
   })
 }
 
+/** GladOffice's own path crates: covered by the distribution's root licence (as
+ * tools/gen-web-notices.mjs `WASM_WRAPPERS`). The spreadsheet engine runs natively
+ * (docs/spec/native-compute.md, Sheets). */
+const OWN_CRATES = ['xlsx-sidecar']
+
 export function collectNativeInventory({
   metadata,
   target,
@@ -116,7 +121,7 @@ export function collectNativeInventory({
     throw new Error(`A concrete Linux target triple is required: ${target}`)
   const components = []
   for (const pkg of nativePackages(metadata)) {
-    if (pkg.id === metadata.resolve.root) continue
+    if (pkg.id === metadata.resolve.root || OWN_CRATES.includes(pkg.name)) continue
     const directory = dirname(pkg.manifest_path)
     const vcsPath = join(directory, '.cargo_vcs_info.json')
     const revision = existsSync(vcsPath) ? (readJson(vcsPath).git?.sha1 ?? null) : null
