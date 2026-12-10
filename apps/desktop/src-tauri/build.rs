@@ -63,6 +63,9 @@ pub const COMMANDS: &[&str] = &[
     "openh264_licence",
     "native_caps",
     "native_echo",
+    "native_onnx_load",
+    "native_onnx_run",
+    "native_onnx_release",
 ];
 
 /// The content origin's pages (docs/spec/architecture.md, Outside content), built by the web

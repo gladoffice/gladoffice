@@ -71,6 +71,9 @@
     "allow-openh264-finish",
     "allow-openh264-licence",
     "allow-native-caps",
-    "allow-native-echo"
+    "allow-native-echo",
+    "allow-native-onnx-load",
+    "allow-native-onnx-run",
+    "allow-native-onnx-release"
   ]
 }

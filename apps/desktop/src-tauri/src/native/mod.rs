@@ -4,6 +4,8 @@
 use serde_json::{json, Value};
 use tauri::ipc::{Request, Response};
 
+pub mod onnx;
+
 /// Rises only on an incompatible change of the probe's shape (native-compute.md).
 pub const CAPS_VERSION: u32 = 1;
 
@@ -13,7 +15,7 @@ pub const META_HEADER: &str = "x-native-meta";
 fn caps() -> Value {
     json!({
         "version": CAPS_VERSION,
-        "onnx": Value::Null,
+        "onnx": onnx::caps(),
         "sheets": false,
         "libreoffice": Value::Null,
     })
@@ -83,7 +85,8 @@ mod tests {
     fn caps_has_the_contracts_shape_with_no_feature_yet() {
         let caps = caps();
         assert_eq!(caps["version"], 1);
-        assert!(caps["onnx"].is_null());
+        // null without a runtime; with one (ORT_DYLIB_PATH), its providers
+        assert!(caps["onnx"].is_null() || caps["onnx"]["providers"][0].is_string());
         assert_eq!(caps["sheets"], false);
         assert!(caps["libreoffice"].is_null());
     }

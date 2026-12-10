@@ -46,6 +46,10 @@ tauri-plugin-updater = { version = "2", default-features = false, features = ["r
 # No `attributes` feature: files are committed as their raw bytes and no filter program a
 # repository configures is ever run (docs/spec/git-folder.md, Saving in a git folder).
 gix = { version = "=0.90.0", default-features = false, features = ["sha1", "index"] }
+# Native AI inference (docs/spec/native-compute.md, ONNX Runtime; owner, 2026-12-10): opens
+# the ONNX Runtime library shipped beside the app (load-dynamic), never downloads or links
+# one. rc.13 is the newest release that builds on the crate's rust-version (rc.14 needs 1.92).
+ort = { version = "=2.0.0-rc.13", default-features = false, features = ["std", "load-dynamic", "api-27", "cuda", "directml", "coreml"] }
 
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"
