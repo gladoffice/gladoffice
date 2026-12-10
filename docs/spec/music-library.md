@@ -492,6 +492,24 @@ only at the upbeats (owner, 2026-12-03)`.
   cello's on every half bar, except the bars the record lists as muted and the final
   cadence (its D2 is printed an octave below the cello).
 
+### Verification
+
+Coordinator, 2026-12-11. Every classical meta (`classical/<id>.json`) says how its notes were
+verified, `verification`, one of:
+
+- `cross-checked`: two independent encodings, or two prints, agree;
+- `curated`: one encoding from a curated CC0 corpus (OpenScore, Hauptstimme) alone;
+- `settled`: a near-agreeing pair whose differing bars were resolved by a majority of
+  independent encodings or by two agreeing readings of a print (Cross-checked bulk import);
+- `single-source`: one encoding, or one print.
+
+The import refuses a meta without it, and the Duet imports use the same field. The 233 pieces
+before the bulk import were given it from their source notes and records: `curated` for an
+OpenScore or Hauptstimme encoding, `cross-checked` where the record shows an agreeing second
+encoding or print, else `single-source` (Happy Birthday: `single-source`, one print). Nothing
+else in those pieces changes. Acceptance (`tests/classical.test.ts`): `every classical piece
+says how its notes were verified`.
+
 ### Cross-checked bulk import
 
 Owner decisions, 2026-12-11 (all "as recommended"): the classical collection grows to about
@@ -516,8 +534,31 @@ from a job file outside the repository (`--jobs <file>`, default
   ornaments, tremolos, pedal, arpeggios, slurs, techniques, dynamics). A pitch doubled at the
   same time and length by two parts counts once. The two agree when every note, by pitch,
   onset and duration in beats, is in both; the differing bars are listed otherwise. A piece
-  whose primary agrees with no other encoding is **held** (listed with the bars), never
-  guessed or merged from both.
+  whose primary agrees with no other encoding goes to the tiers below; it is never guessed or
+  merged from both.
+- **Verification tiers (owner decision, 2026-12-11, 01:30).** Strict agreement was rare (6 of
+  the first 221 rows: independent amateur encodings differ in real notes), so a piece is
+  taken in one of four tiers, recorded as `verification` in `classical/<id>.json`
+  (Verification, below):
+  1. `cross-checked`: the primary agrees with a second independent encoding (above).
+  2. `curated`: a single encoding from a curated CC0 corpus (OpenScore Lieder, OpenScore
+     String Quartets, Hauptstimme) counts as verified alone.
+  3. `settled`: a PDMX pair sharing at least 95 % of their notes (`crossCheck`'s `shared`).
+     Only the differing bars are settled, each by a third independent encoding that agrees
+     with one of the two in that bar (the majority), or else by reading those bars in a
+     public-domain print: two independent readings by agents with no access to each other
+     must agree, else the piece is held. Each settled bar is a `corrected` deviation (schema 3)
+     whose `what` names the bar, what the primary wrote and what now plays, and whose
+     `explained` names the evidence (the agreeing encodings, or the print with its page and
+     both readings) and "owner decision 2026-12-11". The print is downloaded politely (one
+     request at a time, a site's bot checks never bypassed). A bar that cannot be settled holds
+     the piece.
+  4. `single-source`: a PDMX encoding with no usable second encoding, taken only after the
+     title and instrumentation check (below) passes; the pieces of this tier are listed apart
+     in `reports/classical-bulk.md` for the owner.
+- **Nested repeats** (coordinator, 2026-12-11): a source with a forward repeat inside an open
+  one is held until the importer supports nesting (the import reports it:
+  music/interchange.md, MusicXML).
 - **Which encoding.** Among the encodings that agree, the primary is the one whose
   instrumentation is the original work's (the solo piano of a piano piece, the voice and piano
   of a song, the string quartet of a quartet), then the one with more views. A pair of two
