@@ -74,7 +74,12 @@ after the release it follows and before the next one (`1.0.0-alpha.1` <
 7. **Desktop release**: `desktop-release.yml` (started by the tag) builds the Linux and
    Windows packages once, smoke-tests them and attaches them to the GitHub Release, then
    `latest.json` and the apt repository; upload that to `apt.gladoffice.com`
-   ([deploy-cloudflare.md](deploy-cloudflare.md), step 9).
+   ([deploy-cloudflare.md](deploy-cloudflare.md), step 9). **Before the app packages are
+   published**, with the web release deployed: `node tools/check-app-models.mjs <the app
+build's dist>` must say every model piece is on gladoffice.com (the apps download Colorize's
+   and Smart Denoise's models from `models/<sha>/`; [spec/desktop.md](spec/desktop.md), What
+   the app carries). A web deploy whose model changed drops the old `models/<sha>/`: copy the
+   old folder into the deploy while an app release that names it is supported.
    **Once, before the first public release** (and again only when `tools/aac-wasm/build.mjs`
    pins another archive): publish the AAC encoder's source, which NOTICE offers (the
    Fraunhofer licence asks it of every binary we hand out; tools/aac-wasm/README.md). The

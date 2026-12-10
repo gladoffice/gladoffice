@@ -8,11 +8,11 @@
  * the service worker keeps once used (docs/spec/architecture.md, Heavy files on use).
  */
 import { filesInApp } from '@gladoffice/heavy-files/in-app'
-import { downloadedInApp, modelFolderOf, ortFolder } from './folder'
-import { requestFile, type CancelRequest, type CutReply, type WorkerRequest } from './protocol'
+import { APP_DOWNLOADS, modelFolder, modelsSite, ortFolder } from './folder'
+import type { CancelRequest, CutReply, WorkerRequest } from './protocol'
 
 /** whether model `file` is already on this device as part of the app (no first-use download) */
-export const modelInApp = (file: string): boolean => filesInApp() && !downloadedInApp(file)
+export const modelInApp = (file: string): boolean => filesInApp() && !APP_DOWNLOADS.includes(file)
 
 /** a reply that ends a request */
 type Final = Extract<CutReply, { type: 'mask' | 'upscaled' | 'colorized' | 'merged' }>
@@ -21,7 +21,7 @@ type Progress = Extract<CutReply, { type: 'progress' | 'tiles' }>
 /** a request as a client writes it; the channel adds the id and the folders */
 type Outgoing = WorkerRequest extends infer R
   ? R extends WorkerRequest
-    ? Omit<R, 'id' | 'folder' | 'ort'>
+    ? Omit<R, 'id' | 'folder' | 'ort' | 'site'>
     : never
   : never
 
@@ -102,8 +102,9 @@ export function ask(
     const message = {
       ...request,
       id,
-      folder: modelFolderOf(requestFile(request)),
+      folder: modelFolder(),
       ort: ortFolder(),
+      site: modelsSite(),
     } as WorkerRequest
     // the pixels are copied (the caller keeps its own) and the copy moves; Colorize's input
     // was made for this request and moves as it is

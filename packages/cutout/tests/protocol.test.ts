@@ -122,12 +122,16 @@ describe('cut-out worker protocol', () => {
     expect(open).toHaveBeenCalledTimes(2)
   })
 
-  it('a colorize cancelled while its model loads does not run', async () => {
+  it('a colorize cancelled while its model loads does not run, and releases its session', async () => {
     const replies: CutReply[] = []
     const run = vi.fn(async () => new Float32Array(2 * COLORIZE_SIZE ** 2))
+    const release = vi.fn(async () => {})
     let loaded = () => {}
     const handle = cutoutHandler(
-      () => new Promise<Runtime>((resolve) => (loaded = () => resolve({ backend: 'stub', run }))),
+      () =>
+        new Promise<Runtime>(
+          (resolve) => (loaded = () => resolve({ backend: 'stub', run, release })),
+        ),
       (reply) => replies.push(reply),
     )
     const done = handle(colorizeRequest(1))
@@ -136,6 +140,7 @@ describe('cut-out worker protocol', () => {
     loaded()
     await done
     expect(run).not.toHaveBeenCalled()
+    await vi.waitFor(() => expect(release).toHaveBeenCalledTimes(1))
   })
 
   it('the worker merges the colour at the strength and answers the RGBA', async () => {

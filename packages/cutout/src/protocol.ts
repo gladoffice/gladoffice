@@ -37,6 +37,8 @@ export interface CutRequest {
   folder: string
   /** absolute URL of the onnxruntime-web runtime's folder (`@gladoffice/heavy-files/ort`) */
   ort: string
+  /** absolute URL the models downloaded on their own are at (`modelsSite`, src/folder.ts) */
+  site?: string
   width: number
   height: number
   data: Uint8ClampedArray
@@ -57,7 +59,7 @@ export interface UpscaleRequest extends Omit<CutRequest, 'type'> {
  * Colorize: the model's input, made on the page (`colorizeInput`, 3 × 512 × 512), so the layer
  * is not copied here; one pass answers the picture's a*b*
  */
-export interface ColorizeRequest extends Pick<CutRequest, 'id' | 'folder' | 'ort'> {
+export interface ColorizeRequest extends Pick<CutRequest, 'id' | 'folder' | 'ort' | 'site'> {
   type: 'colorize'
   input: Float32Array
 }
@@ -118,7 +120,7 @@ export interface Runtime {
 }
 
 type OpenRuntime = (
-  folders: { folder: string; ort: string },
+  folders: { folder: string; ort: string; site?: string },
   progress: (loaded: number, total: number) => void,
   model: string,
 ) => Promise<Runtime>
@@ -212,18 +214,18 @@ export function cutoutHandler(
       let runtime = models.get(file)
       if (!runtime) {
         runtime = open(
-          { folder: request.folder, ort: request.ort },
+          { folder: request.folder, ort: request.ort, ...(request.site && { site: request.site }) },
           (loaded, total) => post({ type: 'progress', id, loaded, total }),
           file,
         )
         models.set(file, runtime)
       }
       const model = await runtime
-      // a long download: the page may have given up meanwhile
-      if (cancelled.has(id)) throw new DOMException('cancelled', 'AbortError')
       if (request.type === 'colorize') {
         const start = performance.now()
         try {
+          // a long download: the page may have given up meanwhile
+          if (cancelled.has(id)) throw new DOMException('cancelled', 'AbortError')
           const output = await model.run(request.input, COLORIZE_SIZE, COLORIZE_SIZE)
           const ab = Float32Array.from(output)
           const ms = performance.now() - start
@@ -234,6 +236,7 @@ export function cutoutHandler(
         }
         return
       }
+      if (cancelled.has(id)) throw new DOMException('cancelled', 'AbortError')
       const { width, height, data } = request
       const pixels: Pixels = { width, height, data }
       if (request.type === 'upscale') {

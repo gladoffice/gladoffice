@@ -5,9 +5,14 @@
 // when packages/tts/files/ is empty, and then speech reports "not available").
 import { existsSync, readdirSync } from 'node:fs'
 import { join, relative, resolve } from 'node:path'
-import { heavyDevFiles, heavyFolder, ortFolder } from '../../../packages/heavy-files/files'
 import {
-  APP_DOWNLOADS,
+  heavyDevFiles,
+  heavyFolder,
+  modelFiles,
+  ortFolder,
+} from '../../../packages/heavy-files/files'
+import { DOWNLOADS_FILE } from '../../../packages/heavy-files/src/download'
+import {
   COLORIZE_MODEL_FILE,
   DENOISE_MODEL_FILE,
   INPAINT_MODEL_FILE,
@@ -47,24 +52,27 @@ if (!denoiseShipped)
     `${DENOISE_MODEL_FILE} is missing (the denoise pack: bun run assets:fetch); building without the image editor's Smart Denoise.`,
   )
 
-export const cutoutFiles = heavyFolder('cutout', () => ({
-  [MODEL_FILE]: resolve(repoRoot, 'packages/cutout/assets', MODEL_FILE),
-  // Smart Upscale & Enhance's model (docs/spec/image-editor.md), in git beside U²-Net
-  [UPSCALE_MODEL_FILE]: resolve(repoRoot, 'packages/cutout/assets', UPSCALE_MODEL_FILE),
-  ...(aiFillShipped ? { [INPAINT_MODEL_FILE]: inpaintModel } : {}),
+/**
+ * Colorize's and Smart Denoise's models (APP_DOWNLOADS), each at `models/<its SHA-256>/`, which
+ * every deploy serves while the model is unchanged and the desktop and mobile apps, which do not
+ * carry them, download from our site (docs/spec/desktop.md, What the app carries); their pieces'
+ * sizes and SHA-256 are in the models' folder (`downloads.json`)
+ */
+export const modelDownloads = modelFiles(() => ({
   ...(colorizeShipped ? { [COLORIZE_MODEL_FILE]: colorizeModel } : {}),
   ...(denoiseShipped ? { [DENOISE_MODEL_FILE]: denoiseModel } : {}),
 }))
 
-/**
- * what the desktop and mobile apps' build (GLADOFFICE_MODELS_URL, apps/desktop/scripts/
- * app-web.mjs) leaves out of `cutout/<hash>/`: Colorize's and Smart Denoise's models, which the
- * app downloads from our site's folder of the same name (docs/spec/desktop.md, What the app
- * carries). The folder keeps its name and list, so it is the site's.
- */
-export const appLeavesOut: readonly string[] = process.env.GLADOFFICE_MODELS_URL
-  ? APP_DOWNLOADS
-  : []
+export const cutoutFiles = heavyFolder(
+  'cutout',
+  () => ({
+    [MODEL_FILE]: resolve(repoRoot, 'packages/cutout/assets', MODEL_FILE),
+    // Smart Upscale & Enhance's model (docs/spec/image-editor.md), in git beside U²-Net
+    [UPSCALE_MODEL_FILE]: resolve(repoRoot, 'packages/cutout/assets', UPSCALE_MODEL_FILE),
+    ...(aiFillShipped ? { [INPAINT_MODEL_FILE]: inpaintModel } : {}),
+  }),
+  { extra: () => ({ [DOWNLOADS_FILE]: modelDownloads.json() }) },
+)
 
 export const ortFiles = ortFolder
 
@@ -89,4 +97,5 @@ function speechSources(): Record<string, string> {
 export const speechFiles = heavyFolder('tts', speechSources, { gzip: true })
 
 /** the dev server answers each folder's files from their sources */
-export const heavyFilesDev = () => heavyDevFiles([cutoutFiles, ortFiles, speechFiles])
+export const heavyFilesDev = () =>
+  heavyDevFiles([cutoutFiles, ortFiles, speechFiles, modelDownloads.dev])

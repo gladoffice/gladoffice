@@ -2057,13 +2057,13 @@ colour, black and white to colour, old photo, and the Chinese words for "add col
   (`packages/cutout/tools/convert-ddcolor.py`, pinned URLs and SHA-256; never a community ONNX
   file) to ONNX with fp16 weights and float32 input, output and arithmetic:
   `ddcolor-tiny_fp16.onnx`, 135.5 MB (about 124 MB as it travels compressed). It is the
-  `colorize` release pack (`packages/cutout/colorize/`, optional until published), served from
-  the models' folder (`cutout/<hash>/`) in pieces of at most 20 MiB, on the shared
+  `colorize` release pack (`packages/cutout/colorize/`, optional until published), served at a
+  URL of its content (`models/<sha>/`) in pieces of at most 20 MiB, on the shared
   onnxruntime-web, in the models worker with the cut-out and the upscaler
   (`@gladoffice/cutout`, `./colorize`). Not bundled and not in `offline-plan.json`: the web app
-  and the desktop and mobile apps download it from our own origin on first use (the web's
-  service worker keeps it; the apps, which have none, keep it in the webview's HTTP cache, and
-  their build leaves it out: desktop.md, What the app carries) (owner decision D4, 2026-12-10:
+  and the desktop and mobile apps download it from our own origin on first use, check each
+  piece against the build's list and keep it in Cache Storage (desktop.md, What the app
+  carries) (owner decision D4, 2026-12-10:
   page-download on desktop too, so the desktop
   installer stays as it is). A build without the pack hides the row (`GLADOFFICE_COLORIZE=off`,
   as the AI fill).
@@ -2148,8 +2148,8 @@ Chinese).
   (`packages/cutout/tools/convert-nafnet.py`, pinned SHA-256; never a community ONNX file) to
   ONNX with fp16 weights and float32 input, output and arithmetic: `nafnet-sidd-w32_fp16.onnx`,
   58.8 MB (about 54 MB as it travels compressed). It is the `denoise` release pack
-  (`packages/cutout/denoise/`, optional until published), served from the models' folder
-  (`cutout/<hash>/`) in pieces of at most 20 MiB on the shared onnxruntime-web, in the models
+  (`packages/cutout/denoise/`, optional until published), served at a URL of its content
+  (`models/<sha>/`, as Colorize's) in pieces of at most 20 MiB on the shared onnxruntime-web, in the models
   worker with the cut-out and the upscaler (`@gladoffice/cutout`). Not in `offline-plan.json`.
   A build without the pack hides the row (`GLADOFFICE_DENOISE=off`, as the AI fill). The
   desktop and mobile apps do not carry it: they download it from our own site on first use,

@@ -58,25 +58,37 @@ it('the model counts as stored in the desktop app, which carries it, and in a br
 })
 
 it('in the apps Colorize and Smart Denoise download their model from our site; the rest is in the app', async () => {
-  vi.stubGlobal('caches', { match: vi.fn(async () => undefined) })
+  let cached = false
+  vi.stubGlobal('caches', { match: vi.fn(async () => (cached ? {} : undefined)) })
   vi.stubEnv('GLADOFFICE_MODELS_URL', 'https://gladoffice.com/')
   vi.stubEnv('GLADOFFICE_CUTOUT', 'cutout/abc/')
   vi.doMock('@gladoffice/heavy-files/in-app', () => ({ filesInApp: () => true }))
   const folder = await import('../src/folder')
+  // the list is the app's own, never the site's
+  const list = {
+    [folder.COLORIZE_MODEL_FILE]: [{ url: 'models/aa/c.0.onnx', size: 1, sha256: '' }],
+    [folder.DENOISE_MODEL_FILE]: [{ url: 'models/bb/d.onnx', size: 1, sha256: '' }],
+  }
+  const fetched: string[] = []
+  vi.stubGlobal('fetch', async (url: string) => {
+    fetched.push(url)
+    return new Response(JSON.stringify(list), { headers: { 'content-type': 'application/json' } })
+  })
   const { modelInApp } = await import('../src/channel')
   expect(modelInApp(folder.MODEL_FILE)).toBe(true)
   expect(modelInApp(folder.UPSCALE_MODEL_FILE)).toBe(true)
   expect(modelInApp(folder.COLORIZE_MODEL_FILE)).toBe(false)
   expect(modelInApp(folder.DENOISE_MODEL_FILE)).toBe(false)
-  expect(folder.modelFolderOf(folder.COLORIZE_MODEL_FILE)).toBe(
-    'https://gladoffice.com/cutout/abc/',
-  )
-  expect(folder.modelFolderOf(folder.MODEL_FILE)).toBe(folder.modelFolder())
+  expect(folder.modelsSite()).toBe('https://gladoffice.com/')
   const { firstUseMegabytes } = await import('../src/upscale-client')
   // the model alone: the runtime is in the app
   expect(await firstUseMegabytes('colorize')).toBe(124)
   expect(await firstUseMegabytes('denoise')).toBe(53.6)
   expect(await firstUseMegabytes('upscale')).toBe(0)
+  expect(fetched.every((url) => url === folder.modelFolder() + 'downloads.json')).toBe(true)
+  // once the worker kept its pieces, nothing
+  cached = true
+  expect(await firstUseMegabytes('colorize')).toBe(0)
   vi.doUnmock('@gladoffice/heavy-files/in-app')
   vi.unstubAllEnvs()
 })

@@ -29,8 +29,12 @@
 /pdf/tessdata/*
   ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable
-# The desktop and mobile apps download the models they do not carry (docs/spec/desktop.md).
 /cutout/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+# The models downloaded on their own, at URLs of their content; the desktop and mobile apps
+# download them from here (docs/spec/desktop.md, What the app carries).
+/models/*
   ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable
   Access-Control-Allow-Origin: *

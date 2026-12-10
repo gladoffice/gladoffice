@@ -26,7 +26,7 @@ The app embeds the web build (`dist/`, Tauri's `frontendDist`) made by
 | The office converter (LibreOffice, `convert/`: Writer, Calc, Impress)                                                          | in the app; the build takes it from `GLADOFFICE_CONVERT_DIR`                  |
 | OCR language data, all 21 languages (`pdf/tessdata/`)                                                                          | in the app                                                                    |
 | Remove Background's model and the image editor's AI fill model, MI-GAN, and Smart Upscale & Enhance's, Real-ESRGAN (`cutout/`) | in the app (AI fill only when the `inpaint` pack was there at build)          |
-| The image editor's Colorize model (DDColor tiny, 135 MB) and Smart Denoise model (NAFNet, 59 MB)                               | on first use, from `gladoffice.com/cutout/<hash>/`, as on the web             |
+| The image editor's Colorize model (DDColor tiny, 135 MB) and Smart Denoise model (NAFNet, 59 MB)                               | on first use, from `gladoffice.com/models/<sha>/`, checked, then kept         |
 | Speech's model, its twelve voices and the G2P data (`tts/`)                                                                    | in the app (when the `tts` pack was there at build)                           |
 | The onnxruntime-web runtime shared by those models and speech (`ort/`)                                                         | in the app                                                                    |
 | Templates, their pictures, the image library                                                                                   | on use, from `tmpl0`, `img0`, `img1` and `img2.gladoffice.com`, as on the web |
@@ -40,25 +40,32 @@ The app embeds the web build (`dist/`, Tauri's `frontendDist`) made by
   launch would need a second copy of the web build's loading and caching code for one
   saving in the installer. Measured sizes are in [Sizes](#sizes).
 - **Two models on first use** (owner decision D4, 2026-12-10, for Colorize; Smart Denoise
-  follows it): the app build (`GLADOFFICE_MODELS_URL`, `https://gladoffice.com/` unless the
-  environment names another) writes the `cutout/<hash>/` folder without Colorize's and Smart
-  Denoise's files (`APP_DOWNLOADS` in `@gladoffice/cutout/folder`; `write(outDir, leaveOut)` in
-  `@gladoffice/heavy-files/files`). The folder keeps its name and `files.json`, so the page
-  loads those two from the site's folder of the same name, which the web build of the same
-  commit serves; `/cutout/*` there answers with `Access-Control-Allow-Origin: *` and
-  `Cross-Origin-Resource-Policy: cross-origin` for the isolated app page, and the CSP's
-  `connect-src` names the site. The check whether a model is on the device is per file
-  (`modelInApp` in `@gladoffice/cutout`): for these two the dialog shows the first-use note
-  (the model alone; the runtime is in the app) and the download progress. With no service
-  worker the webview's HTTP cache keeps them (immutable), and the page cannot ask that cache, so
-  the note shows at each first use of a session. A release must deploy the web build before
-  the apps reach users, or those two fail with the offline line until it does. Acceptance:
-  `the apps download the models they do not carry from our own site`
-  (`apps/desktop/scripts/app-web.test.mjs`), `an app build leaves out the files it downloads;
-the folder keeps its name and list` (`packages/heavy-files/tests/files.test.ts`), `in the
+  follows it; review, 2026-12-10). Each of the two (`APP_DOWNLOADS` in
+  `@gladoffice/cutout/folder`) lives at a URL of its own content, `models/<SHA-256 of the
+file, 16 hex>/`, in pieces of at most 20 MiB (`modelFiles` in
+  `@gladoffice/heavy-files/files`); every web deploy writes it there, so the URL holds while the
+  model is unchanged. The build's `cutout/<hash>/downloads.json` lists each piece's URL, size and
+  SHA-256; the app carries that list (never the pieces: the app build,
+  `GLADOFFICE_MODELS_URL`, `https://gladoffice.com/` unless the environment names another,
+  writes no `models/`) and never reads a list from the site. The models worker fetches each
+  piece from the site (`/models/*` answers with `Access-Control-Allow-Origin: *` and
+  `Cross-Origin-Resource-Policy: cross-origin` for the isolated app page; the CSP's
+  `connect-src` names the site), checks its size and SHA-256 before use (a mismatch fails with
+  the failed line) and keeps it in Cache Storage (`gladoffice-models`), so the next session
+  reads it from there and the first-use note, which checks that cache, shows only until then.
+  The web app takes the same route from its own origin. The check whether a model is on the
+  device is per file (`modelInApp` in `@gladoffice/cutout`): for these two the dialog shows the
+  first-use note (the model alone; the runtime is in the app) and the download progress. The
+  release checks that the site answers every URL an app build lists (`tools/check-app-models.mjs`,
+  RELEASE.md, Desktop release). Acceptance: `the apps download the models they do not carry
+from our own site` (`apps/desktop/scripts/app-web.test.mjs`), `a model downloaded on its own
+sits at a URL of its content, each piece with its size and SHA-256`
+  (`packages/heavy-files/tests/files.test.ts`), `a verified download checks each piece and keeps
+it in Cache Storage for the next time` (`packages/heavy-files/tests/download.test.ts`), `in the
 apps Colorize and Smart Denoise download their model from our site; the rest is in the app`
   (`packages/cutout/tests/client.test.ts`), `the desktop and mobile apps may fetch the models
-they do not carry` (`apps/web/tests/static-headers.test.ts`).
+they do not carry` (`apps/web/tests/static-headers.test.ts`), `the release check finds every
+model piece the site does not answer at its size` (`tools/tests/check-app-models.test.mjs`).
 - **The sites.** `app-web.mjs` sets `GLADOFFICE_TEMPLATES_URL`, `GLADOFFICE_IMAGES_URL`
   (`img0`, `img1`, then `img2`, as the deploy) and `GLADOFFICE_FONTS_URL` (`font0`, then
   `font1`) to our own sites unless

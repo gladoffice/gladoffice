@@ -5,7 +5,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { gunzipSync } from 'node:zlib'
 import { afterAll, describe, expect, it } from 'vitest'
-import { heavyFolder, ortFolder } from '../files'
+import { createHash } from 'node:crypto'
+import { heavyFolder, modelFiles, ortFolder } from '../files'
 
 const dir = mkdtempSync(join(tmpdir(), 'heavy-files-'))
 afterAll(() => rmSync(dir, { recursive: true, force: true }))
@@ -27,19 +28,37 @@ describe('heavy file folders', () => {
     )
   })
 
-  it('an app build leaves out the files it downloads; the folder keeps its name and list', () => {
-    const small = join(dir, 'small.onnx')
+  it('a model downloaded on its own sits at a URL of its content, each piece with its size and SHA-256', () => {
     const large = join(dir, 'large.onnx')
-    writeFileSync(small, 'small')
-    writeFileSync(large, new Uint8Array(21 * 1024 * 1024))
-    const folder = heavyFolder('cutout', () => ({ 'small.onnx': small, 'large.onnx': large }))
-    const name = folder.folder()
-    const out = join(dir, 'app')
-    // the list, the small model; never the large one's two pieces
-    expect(folder.write(out, ['large.onnx'])).toBe(2)
-    expect(folder.folder()).toBe(name)
-    expect(readdirSync(join(out, name)).sort()).toEqual(['files.json', 'small.onnx'])
-    expect(readFileSync(join(out, name, 'files.json'), 'utf8')).toContain('large.onnx')
+    const bytes = new Uint8Array(21 * 1024 * 1024).fill(7)
+    writeFileSync(large, bytes)
+    const models = modelFiles(() => ({ 'large.onnx': large }))
+    const sha = createHash('sha256').update(bytes).digest('hex')
+    const list = models.list()['large.onnx']!
+    expect(list.map((p) => p.url)).toEqual([
+      `models/${sha.slice(0, 16)}/large.0.onnx`,
+      `models/${sha.slice(0, 16)}/large.1.onnx`,
+    ])
+    expect(list.map((p) => p.size)).toEqual([20 * 1024 * 1024, 1024 * 1024])
+    expect(list[1]!.sha256).toBe(
+      createHash('sha256')
+        .update(bytes.subarray(20 * 1024 * 1024))
+        .digest('hex'),
+    )
+    const out = join(dir, 'site')
+    expect(models.write(out)).toBe(2)
+    expect(readdirSync(join(out, 'models', sha.slice(0, 16))).sort()).toEqual([
+      'large.0.onnx',
+      'large.1.onnx',
+    ])
+    // the list goes into a folder of the build, which it names by its content too
+    const folder = heavyFolder('cutout', () => ({}), {
+      extra: () => ({ 'downloads.json': models.json() }),
+    })
+    expect(folder.folder()).toMatch(/^cutout\/[0-9a-f]{12}\/$/)
+    expect(JSON.parse(new TextDecoder().decode(folder.served().get('downloads.json')))).toEqual(
+      models.list(),
+    )
   })
 
   it('a folder with nothing to serve is empty and writes nothing', () => {

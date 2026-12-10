@@ -1013,7 +1013,11 @@ when the page finished loading before the call`). The desktop app registers none
       seven pieces, from the `colorize` release pack, `packages/cutout/colorize/`; left out,
       with a warning, when the pack is missing; image-editor.md, Colorize; added 2026-12-10),
       read only by onnxruntime, as data. Each model downloads only when its own tool first
-      needs it; all run on the one runtime of `ort/<hash>/`.
+      needs it; all run on the one runtime of `ort/<hash>/`. The last two are not in the
+      folder itself but at URLs of their own content, `models/<sha>/`, which the folder's
+      `downloads.json` lists with each piece's size and SHA-256; the models worker checks each
+      piece and keeps it in its own cache, `gladoffice-models`, which the desktop and mobile
+      apps also use (desktop.md, What the app carries).
     - `tts/<hash>/` (gzipped): speech's model, voices and G2P data (docs/spec/tts.md, 6);
       absent when the build has none (`packages/tts/files/` empty), and speech then
       reports `missing`.

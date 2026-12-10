@@ -34,25 +34,16 @@ export const modelFolder = (): string =>
   new URL(import.meta.env.GLADOFFICE_CUTOUT || 'cutout/dev/', document.baseURI).href
 
 /**
- * The models the desktop and mobile apps do not carry (owner decision D4, 2026-12-10;
- * docs/spec/desktop.md, What the app carries): an app build (`GLADOFFICE_MODELS_URL`, our own
- * site) leaves them out of its folder, and the page downloads them from the site's folder of
- * the same name, as the web app does.
+ * The models downloaded on their own, on the web and in the desktop and mobile apps, which do
+ * not carry them (owner decision D4, 2026-12-10; docs/spec/desktop.md, What the app carries):
+ * each at a URL of its content (`models/<sha>/`), listed with each piece's size and SHA-256 in
+ * the build's own models' folder (`downloads.json`)
  */
 export const APP_DOWNLOADS: readonly string[] = [COLORIZE_MODEL_FILE, DENOISE_MODEL_FILE]
 
-/** whether this is an app build that does not carry `file` */
-export const downloadedInApp = (file: string): boolean =>
-  !!import.meta.env.GLADOFFICE_MODELS_URL && APP_DOWNLOADS.includes(file)
-
-/** the folder `file` loads from: our site's for a model the app does not carry */
-export const modelFolderOf = (file: string): string =>
-  downloadedInApp(file)
-    ? new URL(
-        import.meta.env.GLADOFFICE_CUTOUT || 'cutout/dev/',
-        import.meta.env.GLADOFFICE_MODELS_URL,
-      ).href
-    : modelFolder()
+/** where those models are: our own site in the apps (`GLADOFFICE_MODELS_URL`), else this origin */
+export const modelsSite = (): string =>
+  new URL(import.meta.env.GLADOFFICE_MODELS_URL || './', document.baseURI).href
 
 export const ortFolder = (): string =>
   new URL(import.meta.env.GLADOFFICE_ORT || 'ort/dev/', document.baseURI).href

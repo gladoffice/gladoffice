@@ -6,12 +6,18 @@
  * downloaded on first use and kept by the service worker (docs/spec/architecture.md, Heavy
  * files on use).
  */
-import { LIST_FILE, pieceUrls, type FileSizes } from '@gladoffice/heavy-files'
+import {
+  DOWNLOADS_FILE,
+  LIST_FILE,
+  pieceUrls,
+  type FileSizes,
+  type Piece,
+} from '@gladoffice/heavy-files'
 import { filesInApp } from '@gladoffice/heavy-files/in-app'
 import { hasGpu, RUNTIMES } from '@gladoffice/heavy-files/ort'
 import { ask, modelInApp } from './channel'
 import type { Pixels } from './colour'
-import { COLORIZE_MODEL_FILE, modelFolderOf, ortFolder } from './folder'
+import { APP_DOWNLOADS, COLORIZE_MODEL_FILE, modelFolder, modelsSite, ortFolder } from './folder'
 import { stringsFor, text, uiLang, type Key } from './i18n'
 import { formatDuration, TILE_MODELS, type Scale, type TileModelName } from './upscale-tiles'
 
@@ -95,6 +101,18 @@ async function storedFile(folder: string, name: string): Promise<boolean> {
   return (await stored(folder + name)) || stored(folder + name.replace(/(\.[^.]+)$/, '.0$1'))
 }
 
+/** whether the worker kept every piece of a model downloaded on its own (the build's list) */
+async function storedDownload(name: string): Promise<boolean> {
+  try {
+    const response = await fetch(modelFolder() + DOWNLOADS_FILE)
+    const pieces = ((await response.json()) as Record<string, Piece[]>)[name] ?? []
+    for (const { url } of pieces) if (!(await stored(new URL(url, modelsSite()).href))) return false
+    return pieces.length > 0
+  } catch {
+    return false
+  }
+}
+
 /** each model's MB as it travels compressed */
 const MODEL_MB: Record<TileModelName | 'colorize', number> = {
   upscale: 2.4,
@@ -117,7 +135,9 @@ export async function firstUseMegabytes(
   const file = model === 'colorize' ? COLORIZE_MODEL_FILE : TILE_MODELS[model].file
   if (modelInApp(file)) return 0
   const gpu = await hasGpu()
-  const stored = await storedFile(modelFolderOf(file), file)
+  const stored = APP_DOWNLOADS.includes(file)
+    ? await storedDownload(file)
+    : await storedFile(modelFolder(), file)
   // the apps carry the runtime even when they download the model
   const runtime =
     filesInApp() || (await storedFile(ortFolder(), RUNTIMES[gpu ? 'webgpu' : 'wasm'].binary))

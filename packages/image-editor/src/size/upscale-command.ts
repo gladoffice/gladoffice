@@ -86,6 +86,8 @@ async function ask(
  * of that moment
  */
 export async function smartPicture(ed: EditorState, layer: Layer, kind: SmartKind) {
+  // a job started while this command waited in the queue (two rows chosen in the load window)
+  if (ed.smartRunning) return ed.smartRunning()
   const { doc } = ed
   if (!doc.layers.includes(layer) || layer.kind || doc.lockedLayer(layer)) return
   const code = ed.code
