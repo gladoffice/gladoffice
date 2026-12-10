@@ -30,10 +30,16 @@ const open: OpenSpeech = async ({ folder, ort }, progress, signal) => {
   const data = G2P_FILES
   const load = (name: string, onBytes: (count: number) => void) =>
     loadFile(folder, name, sizes, onBytes, fetching)
+  // a failed native open is followed by a WebAssembly one, which counts its bytes again:
+  // the bar holds its place until that open passes it
+  let shown = 0
   const openOn = async (backend: Backend) => {
     const total = downloadBytes(sizes, [MODEL_FILE, ...data]) + runtimeBytes(runtime, backend)
     let loaded = 0
-    const onBytes = (count: number) => progress((loaded += count), Math.max(total, loaded))
+    const onBytes = (count: number) => {
+      shown = Math.max(shown, (loaded += count))
+      progress(shown, Math.max(total, shown))
+    }
     const [model, onnx, files] = await Promise.all([
       load(MODEL_FILE, onBytes),
       openOrt(runtime, backend, onBytes, fetching),

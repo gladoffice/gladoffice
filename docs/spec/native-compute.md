@@ -304,7 +304,9 @@ code; only the runtime they open changes. `@gladoffice/heavy-files/ort` has a th
   WebAssembly only). A native run that fails moves the cut-out and the upscaler to the
   previous path (WebGPU on a real adapter, else WebAssembly); only WebGPU's own failure turns
   WebGPU off for the worker. The AI fill runs that fill on the previous path; speech
-  reports it and its next request opens the model again on WebAssembly.
+  reports it and its next request opens the model again on WebAssembly. Speech's download
+  bar never moves back: after a failed native open it holds its place until the WebAssembly
+  open passes it.
 - **Workers reach the app through the page.** The models run in Web Workers, where Tauri's
   IPC is not available (it is the main frame's). Each page module that starts a model worker
   calls `serveNativeOnnx(worker)` (`@gladoffice/heavy-files/native-page`, one line), which
