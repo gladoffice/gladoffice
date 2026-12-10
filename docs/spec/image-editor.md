@@ -1946,7 +1946,8 @@ the user can fine-tune it in that adjustment's dialog.
   them; Preview follows), and three eyedroppers beside the Channel choice, **Set black point**,
   **Set gray point** and **Set white point** (`data-pe-auto`, `data-pe-pick="black|grey|white"`):
   pressed, the next click on the canvas samples that pixel of what the dialog reads (the layer,
-  or for an adjustment layer the picture below it, without it and what lies over it) and sets each
+  or for an adjustment layer the picture below it, without it and what lies over it, its groups
+  kept; a transparent pixel is ignored) and sets each
   colour channel's levels so that the pixel becomes black (each channel's black input at the
   pixel's value), white (each channel's white input at it) or a neutral grey of its own luma
   (each channel's gamma). The canvas cursor is a crosshair while a pick is armed; pressing the
