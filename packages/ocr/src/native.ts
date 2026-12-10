@@ -10,7 +10,7 @@ import {
 import type { OcrBlocks, OcrProgress, OcrWorker } from './index'
 
 /** `pdf/tessdata/<hash>` from the language files' URL, as the app's assets name the folder. */
-export function tessdataFolder(langPath: string): string {
+function tessdataFolder(langPath: string): string {
   return new URL(langPath, 'http://app/').pathname.replace(/^\/+|\/+$/g, '')
 }
 
