@@ -157,8 +157,10 @@ app's own embedded assets and unpacked once into the app's cache folder under th
 (`TessBaseAPIInit5`, the file read by Rust), so any cache folder name works; several
 languages are read by Tesseract itself from the folder (it loads a second language from files
 only), through its narrow `fopen`: on Windows, when the cache folder's name is not ASCII (a
-user name in Chinese), the files are copied once to `%ProgramData%\GladOffice\tessdata\<hash>`
-and read there; if that fails too, tesseract.js reads the page.
+user name in Chinese), the folder is reached by its 8.3 short name (`GetShortPathNameW`). The
+files are never copied to a shared folder such as `%ProgramData%`: another local user could
+put a crafted file there, and Tesseract's parser trusts its files. Without a short name (8.3
+names turned off on that drive) tesseract.js reads the page.
 
 Commands:
 
@@ -167,7 +169,8 @@ Commands:
 "pdf/tessdata/<hash>", "psm"?: 6, "dpi"?: 300 }` (`width` and `height` for raw pixels only).
   Answers UTF-8 JSON `{ "blocks": [{ "paragraphs": [{ "lines": [{ "words": [{ "text",
 "bbox": { "x0", "y0", "x1", "y1" }, "confidence" }] }] }] }] }`. PSM defaults to 6 (single
-  block), Tesseract's API default and so tesseract.js's; without `dpi` Tesseract estimates
+  block), Tesseract's API default and so tesseract.js's; a `psm` outside 0 to 13 is refused
+  (Tesseract does not check it); without `dpi` Tesseract estimates
   the resolution, as it does for tesseract.js with a canvas PNG. With a numeric `"job"` in
   the meta, the page's progress comes as the event `native-ocr-progress` `{ "job",
 "progress": 0-100 }` (Tesseract's progress monitor, steps of 5 or more, then 100), which
