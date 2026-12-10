@@ -2069,10 +2069,11 @@ Chinese).
   differs from one pass by 1.7 levels on average and the step across a tile border is within a
   level of the picture's own (2026-12-10). Fully transparent pixels take their nearest visible
   colour first; the result keeps the layer's alpha.
-- **Filter menu:** a last group, **Smart**, after the filters, with **Smart Denoise…**
-  (`data-pe-command-smartDenoise`); the existing rows stay as they are. Disabled while the editor
-  is busy; a group or adjustment layer as the active layer does nothing, a locked layer refuses
-  with the lock's notice (as Smart Upscale & Enhance).
+- **Filter menu:** a last group, Smart, after the filters and parted from them by a separator
+  (the menu bar has no group headings), with **Smart Denoise…**
+  (`data-pe-command-smartDenoise`; Search commands id `image.filter.smartDenoise`); the existing
+  rows stay as they are. Disabled while the editor is busy; a group or adjustment layer as the
+  active layer does nothing, a locked layer does nothing (as Smart Upscale & Enhance).
 - **The dialog** is Smart Upscale & Enhance's, generalised (`UpscaleDialog.svelte`, `kind`
   `denoise`; `openDenoise` in `@gladoffice/cutout/upscale-dialog`): the same frame, before/after
   preview, first-use note ("Downloads about 55 MB, once": the model and the runtime not yet
@@ -2103,15 +2104,20 @@ Acceptance:
 
 - (`packages/cutout/tests/upscale-tiles.test.ts`) `a denoise tile is padded to a multiple of 16
 and only its own part is kept`, `the tile runner runs a scale-1 model tile by tile with the
-picture's alpha`
-- (`packages/cutout/tests/protocol.test.ts`) `the worker runs the denoise model by its own file`
+picture's alpha`, `the worker runs the denoise model by its own file`
+- (`packages/cutout/tests/client.test.ts`) `Smart Denoise's first-use note counts its own model,
+and its job words are its own`
 - (`packages/cutout/tests/upscale-dialog.test.ts`) `Smart Denoise's dialog previews, mixes Keep
 grain and applies with its value`
+- (`packages/cutout/tests/denoise-model.test.ts`, the real model in Node when the pack is
+  fetched, skipped otherwise) `smart denoise lowers the noise of a noisy picture and tiles join
+without seams` (PSNR +6 dB on σ ≈ 25; tiled vs whole under 2 levels on average)
 - (`packages/image-editor/tests/denoise.test.ts`) `keep grain mixes the layer back and the
-selection keeps the rest`, `the Filter menu ends with the Smart group`, `smart denoise is one
-undo step, or a new layer when the layer changed`
-- (`packages/image-editor/tests/agent-ops.test.ts`) `smartDenoise is an image_apply op that
-needs its model`
+selection keeps the rest`, `the Filter menu ends with the Smart group`, `a build without the
+denoise pack has no Smart Denoise row`, `smart denoise is one undo step, or a new layer when
+the layer changed`
+- (`packages/image-editor/tests/agent.test.ts`) `smartDenoise is an image_apply op that needs
+its model`
 - (`packages/cli/tests`) `the command line runs smartDenoise with the installed model and refuses
 it without`
 
