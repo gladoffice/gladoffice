@@ -171,3 +171,32 @@ Acceptance criteria:
 WASM and never asks the app`, `an app without a native AVIF encoder encodes with WASM`,
   `the desktop app encodes natively: the RGBA bytes raw, the settings as metadata`,
   `a native failure falls back to WASM`.
+
+### Measured (2026-12-10)
+
+20 photos (the style site's photo pictures, scaled and cropped to 1200 × 900, raw RGBA),
+quality 60 (the Image editor's AVIF start), three runs each, one picture at a time and
+four at once (Batch convert's lanes on this machine). Native: the `bench_photos` test
+(`-- --ignored`, release profile with rav1e at `opt-level = 3`, without LTO). WASM: the
+same jSquash build the app uses, in Node worker threads (V8, as Chromium; the desktop
+webview's engine may be slower). The native numbers leave out the IPC copy of 4.3 MB per
+picture (IPC throughput above). Other agents kept the load average at 55–79 on 20 cores
+(noted per run). Seconds for the 20 photos:
+
+| Encoder                 | One at a time, 3 runs (load)     | Four at once, 3 runs (load)     |
+| ----------------------- | -------------------------------- | ------------------------------- |
+| WASM (libaom, 1 thread) | 98.3 (61), 117.9 (66), 78.5 (63) | 36.5 (55), 46.0 (63), 45.3 (79) |
+| Native (rav1e, rayon)   | 20.7 (66), 15.5 (64), 14.3 (59)  | 9.7 (55), 12.4 (56), 12.7 (59)  |
+| Speed-up (medians)      | 6.3×                             | 3.7×                            |
+
+Files and fidelity (all decode with dav1d through ffmpeg; SSIM and PSNR over RGB against
+the original pixels, means of the 20):
+
+| Quality | WASM: bytes, SSIM, PSNR     | Native: bytes, SSIM, PSNR   |
+| ------- | --------------------------- | --------------------------- |
+| 60      | 1,470,913, 0.9667, 38.63 dB | 1,427,656, 0.9651, 38.53 dB |
+| 80      | 2,520,133, 0.9810, 41.53 dB | 2,585,643, 0.9830, 42.34 dB |
+
+At the same quantizer index (before the 24-step offset) native files were 37% larger at 60
+(2,008,149 bytes, SSIM 0.9765) and 33% at 80; at equal size (interpolated between
+the measured settings) SSIM differed by less than 0.002, so rav1e's 4:4:4 costs no fidelity per byte, only size per setting.
