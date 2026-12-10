@@ -252,8 +252,12 @@ export const videoNotice = (
 export async function exportNotice(
   out: { notes: string[]; simplified: string[]; skipped: string[]; ext: string },
   container: 'mp4' | 'webm',
-  ask: () => Promise<MediaHelp | null> = async () =>
-    (await import('@gladoffice/platform/desktop-media')).linuxMediaHelp(),
+  // the video is already encoded: a help chunk that fails to load (offline after a deploy)
+  // only drops the help
+  ask: () => Promise<MediaHelp | null> = () =>
+    import('@gladoffice/platform/desktop-media')
+      .then((media) => media.linuxMediaHelp())
+      .catch(() => null),
 ): Promise<{ text: string; help: MediaHelp | null }> {
   const help = noticeHelp(out.notes, asksMediaHelp(out.notes) ? await ask() : null)
   return {

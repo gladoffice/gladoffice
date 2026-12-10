@@ -55,3 +55,12 @@ it('a notice with a key is not shown again while one with that key is', async ()
   notify('Reload to continue', false, reload, { key: 'new-release' })
   expect(notices.map((n) => noticeText(n.message))).toEqual(['Saved', 'Reload to continue'])
 })
+
+it('a thrown undefined is an error notice; a notice without an error is not', async () => {
+  vi.stubGlobal('$state', (value: unknown) => value)
+  vi.resetModules()
+  const { notices, notify } = await import('../src/lib/notices.svelte')
+  notify('Saved')
+  notify('Could not save', undefined)
+  expect(notices.map((shown) => shown.error)).toEqual([false, true])
+})

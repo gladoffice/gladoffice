@@ -36,14 +36,15 @@ export function dismiss(id: number): void {
  */
 export function notify(
   message: NoticeText,
-  error: unknown = false,
+  error?: unknown,
   action?: NoticeAction | NoticeAction[],
   options: { stay?: boolean; key?: string } = {},
 ): void {
   if (options.key && notices.some((shown) => shown.key === options.key)) return
   const id = ++nextId
   const actions = action ? [action].flat() : []
-  const failed = error !== false && error !== undefined
+  // a thrown `undefined` is an error too: the count of arguments tells it from none
+  const failed = arguments.length > 1 && error !== false
   const report = failed && !isInputError(error)
   notices.push({ id, message, error: failed, report, actions, key: options.key })
   if (!failed && !actions.length && !options.stay) setTimeout(() => dismiss(id), 7000)

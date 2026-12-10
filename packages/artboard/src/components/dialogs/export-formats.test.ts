@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // The notice after a video export (docs/spec/video.md, 4; docs/spec/desktop.md, Linux media).
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import {
   asksMediaHelp,
   exportNotice,
@@ -153,5 +153,12 @@ describe('exportNotice', () => {
       text: 'Exported. This browser cannot write MP4, so the video was saved as WebM.',
       help: null,
     })
+  })
+  it('a help chunk that fails to load leaves the exported video with its notice', async () => {
+    vi.doMock('@gladoffice/platform/desktop-media', () => {
+      throw new Error('offline')
+    })
+    expect((await exportNotice(out(['fallback', 'no-h264']), 'mp4')).help).toBeNull()
+    vi.doUnmock('@gladoffice/platform/desktop-media')
   })
 })
