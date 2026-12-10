@@ -1872,6 +1872,25 @@ types on a path given as points from an offset`, `a text on
 a path reopens on its path from a PSD`, `a damaged GladOffice record in a PSD's XMP opens the
 texts as point text`, `Enter commits a text on a path`, `Enter in point text is the box's own new
 line`.
+- **Paragraph text** (Beta proposal P9, owner, 2026-11-26; Photoshop's paragraph type): a
+  drag with the Text tool (farther than 4 screen px) draws a frame, and the text typed in it
+  wraps at the frame's width; a click still starts point text. The frame is
+  `TextSpec.frame = {width, height}` in px from the text's place (`x`, `y`), each at least
+  one character of the size. Lines break at spaces, and anywhere inside a word longer than
+  the width and between CJK characters (the browser's `overflow-wrap: anywhere` in the live
+  box; `layoutLines` the same when drawing, so box and drawing break alike); Enter still
+  starts a new paragraph. Lines whose bottom falls below the frame are not drawn, as in
+  Photoshop (the live box shows them, faded past its bottom edge, so nothing typed is
+  lost). Vertical paragraph text wraps at the frame's height into more columns. Runs,
+  effects, Move, free transform and editing again work as for point text (`textAt` keeps
+  `frame`); the live box opens at the frame's size. Changing the frame after it is drawn,
+  by dragging its edges, is a later step (until then: edit, select all, cut, and drag a new
+  frame). PSD: a paragraph text is written as Photoshop's box text (`shapeType: 'box'`,
+  `boxBounds` the frame) and a box text is read back with its frame, so it wraps in both
+  programs. The AI's `text` op takes `width` and `height` (both or neither) for paragraph
+  text. Acceptance: `a dragged Text frame wraps the text at its width`, `lines below a
+paragraph frame are not drawn`, `PSD round trip keeps a paragraph text's frame`, `the text
+op makes paragraph text with width and height`.
 
 ### More adjustments and filters
 
