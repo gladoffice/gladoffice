@@ -29,12 +29,15 @@ function start(): Lane {
     worker: new Worker(new URL('./formats.worker.ts', import.meta.url), { type: 'module' }),
     jobs: new Set(),
   }
-  lane.worker.onmessage = (event: MessageEvent<{ id: number; reply?: FormatReply; error?: string }>) => {
+  lane.worker.onmessage = (
+    event: MessageEvent<{ id: number; reply?: FormatReply; error?: string }>,
+  ) => {
     const { id } = event.data
     const done = waiting.get(id)
     waiting.delete(id)
     lane.jobs.delete(id)
-    if (lane.jobs.size === 0 && lane !== lanes[0]) lane.idle = setTimeout(() => close(lane), IDLE_MS)
+    if (lane.jobs.size === 0 && lane !== lanes[0])
+      lane.idle = setTimeout(() => close(lane), IDLE_MS)
     if (event.data.reply) done?.resolve(event.data.reply)
     else done?.reject(new Error(event.data.error ?? 'the picture format failed'))
   }
@@ -58,7 +61,10 @@ function pick(): Lane {
 }
 
 /** `transfer`: buffers (and a bitmap) the request hands over instead of copying */
-export function runFormat<T extends FormatReply>(request: FormatRequest, transfer: Transferable[] = []): Promise<T> {
+export function runFormat<T extends FormatReply>(
+  request: FormatRequest,
+  transfer: Transferable[] = [],
+): Promise<T> {
   const lane = pick()
   clearTimeout(lane.idle)
   const id = next++

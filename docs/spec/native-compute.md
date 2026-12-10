@@ -16,8 +16,8 @@ path, so the desktop app gets it too; no native code.
   result has no entry for the items that never started.
 - `batchLimit(cores?, memoryGb?)`: how many files at once: half the cores
   (`navigator.hardwareConcurrency`), at least 1 and at most 4, and at most half the memory in
-  GB where the browser reports it (`navigator.deviceMemory`, Chromium, at most 8). This
-  machine (20 cores, 8 reported) gets 4. A 24-megapixel picture holds about 100 MB of pixels
+  GB where the browser reports it (`navigator.deviceMemory`, Chromium only; a rounded value,
+  so a 2 GB phone gets 1). This machine (20 cores, 32 reported) gets 4. A 24-megapixel picture holds about 100 MB of pixels
   a copy, so four at once stay well within a tab's memory.
 - The build's compressed sizes (`apps/web/config/compressed-sizes.ts`) use the same
   `mapLimited`; the copy there is deleted.
@@ -59,15 +59,15 @@ path, so the desktop app gets it too; no native code.
 
 - Unit (`packages/platform/tests/map-limited.test.ts`): `results come in the input order`,
   `no more than the limit run at once`, `a throw stops new starts`, `an aborted signal starts
-  nothing more`, `the batch limit is half the cores, at most 4, and fits the memory`.
+nothing more`, `the batch limit is half the cores, at most 4, and fits the memory`.
 - Unit (`packages/image-editor/tests/batch.test.ts`): `pictures convert in parallel up to the
-  limit and come back in input order`, `one unreadable picture does not stop the others`,
+limit and come back in input order`, `one unreadable picture does not stop the others`,
   `Cancel stops after the current file` (no file starts after Cancel).
 - Unit (`apps/web/tests/convert-runner.test.ts`): `pictures convert in parallel while hidden
-  editors stay one at a time`, `results and skipped files keep the input order in a parallel
-  run`, and the existing tests (one host at a time, Cancel, progress).
+editors stay one at a time`, `results and skipped files keep the input order in a parallel
+run`, and the existing tests (one host at a time, Cancel, progress).
 - Unit (`packages/image-editor/tests/format-pool.test.ts`): `format requests spread over
-  several workers up to the limit`, `a crashed worker rejects only its own requests`.
+several workers up to the limit`, `a crashed worker rejects only its own requests`.
 - E2E (later, Chromium): `e2e/web/batch-convert.spec.ts`, `e2e/web/image-batch.spec.ts`.
 
 ### Measured

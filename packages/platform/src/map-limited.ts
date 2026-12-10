@@ -30,13 +30,11 @@ export async function mapLimited<T, R>(
   return results
 }
 
-const navigatorInfo = globalThis.navigator as
-  | (Navigator & { deviceMemory?: number })
-  | undefined
+const navigatorInfo = globalThis.navigator as (Navigator & { deviceMemory?: number }) | undefined
 
 /**
  * how many files a batch processes at once: half the cores, 1 to 4, and at most half the
- * memory in GB where the browser tells it (Chromium's `deviceMemory`, which stops at 8)
+ * memory in GB where the browser tells it (Chromium's `deviceMemory`, a rounded value)
  */
 export function batchLimit(
   cores = navigatorInfo?.hardwareConcurrency ?? 1,

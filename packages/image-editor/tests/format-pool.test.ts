@@ -36,7 +36,11 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-const encode = { op: 'encode-avif', pixels: { width: 1, height: 1, data: new Uint8ClampedArray(4) }, quality: 50 } as const
+const encode = {
+  op: 'encode-avif',
+  pixels: { width: 1, height: 1, data: new Uint8ClampedArray(4) },
+  quality: 50,
+} as const
 
 it('format requests spread over several workers up to the limit', async () => {
   const { runFormat } = await import('../src/formats/run')
