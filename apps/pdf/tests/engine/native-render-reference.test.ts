@@ -39,6 +39,8 @@ describe.skipIf(!bench)('native render bench, WASM side', () => {
           if (png) await encodeRgbaAsPng({ rgba: bmp.data, width: bmp.width, height: bmp.height });
         }
         times.push((performance.now() - start) / 1000);
+        // each run parses its pages again, as the native renderer does
+        doc.releaseAllPages();
       }
       times.sort((a, b) => a - b);
       console.log(
