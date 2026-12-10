@@ -210,18 +210,18 @@ struct Idle {
     owed: usize,
 }
 
-fn idle() -> &'static Mutex<HashMap<Key, Idle>> {
+/// Locked; a map a panic left poisoned is still whole (each change is one step), so it is
+/// used as it stands (native-compute.md, A panic is an error).
+fn idle() -> std::sync::MutexGuard<'static, HashMap<Key, Idle>> {
     static IDLE: OnceLock<Mutex<HashMap<Key, Idle>>> = OnceLock::new();
     IDLE.get_or_init(Default::default)
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
 }
 
 fn engine(api: &Api, datapath: &Path, langs: &str) -> Result<Engine, String> {
     let key = (datapath.to_path_buf(), langs.to_string());
-    let waiting = idle()
-        .lock()
-        .unwrap()
-        .get_mut(&key)
-        .and_then(|i| i.engines.pop());
+    let waiting = idle().get_mut(&key).and_then(|i| i.engines.pop());
     if let Some(engine) = waiting {
         return Ok(engine);
     }
@@ -304,7 +304,7 @@ fn short_path(dir: &Path) -> Result<PathBuf, String> {
 
 /// Keeps an engine for the next page; answers it when it is to end instead.
 fn put_back(datapath: &Path, langs: &str, engine: Engine) -> Option<Engine> {
-    let mut idle = idle().lock().unwrap();
+    let mut idle = idle();
     let set = idle
         .entry((datapath.to_path_buf(), langs.to_string()))
         .or_default();
@@ -321,7 +321,7 @@ fn put_back(datapath: &Path, langs: &str, engine: Engine) -> Option<Engine> {
 
 /// Ends one engine of the set: an idle one now, else the next one back.
 fn release(datapath: PathBuf, langs: String) -> Option<Engine> {
-    let mut idle = idle().lock().unwrap();
+    let mut idle = idle();
     let set = idle.entry((datapath, langs)).or_default();
     let engine = set.engines.pop();
     if engine.is_none() {
@@ -696,8 +696,7 @@ pub async fn native_ocr_release(request: Request<'_>) -> Result<(), String> {
     let meta = super::request_meta(&request)?;
     let langs = langs_of(&meta)?;
     let datapath = cache_dir()?.join(tessdata_folder(&meta)?);
-    let engine = release(datapath, langs);
-    super::blocking(move || drop(engine)).await
+    super::blocking(move || drop(release(datapath, langs))).await
 }
 
 #[cfg(test)]

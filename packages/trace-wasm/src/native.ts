@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // The desktop app's native tracer (docs/spec/native-compute.md, Trace image): the same shapes
-// and labels as the WebAssembly's (outlines may differ by a few nodes), fitted on several cores. A worker cannot reach the app, so the worker asks
-// the page (client.ts) and the page runs `native_trace_run`.
+// and labels as the WebAssembly's (outlines may differ by a few nodes), fitted on several
+// cores. A worker cannot reach the app, so the worker asks the page (client.ts) and the page
+// runs `native_trace_run`.
 import { invokeNative, withNativeFallback } from '@gladoffice/platform/native-compute'
 import type { TraceText } from './wasm'
 

@@ -192,9 +192,14 @@ struct Sessions {
     open: Vec<Open>,
 }
 
-fn sessions() -> &'static Mutex<Sessions> {
+/// Locked; a map a panic left poisoned is still whole (each change is one Vec step), so it is
+/// used as it stands (native-compute.md, A panic is an error).
+fn sessions() -> std::sync::MutexGuard<'static, Sessions> {
     static SESSIONS: OnceLock<Mutex<Sessions>> = OnceLock::new();
-    SESSIONS.get_or_init(Default::default)
+    SESSIONS
+        .get_or_init(Default::default)
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
 }
 
 impl Sessions {
@@ -316,10 +321,7 @@ fn load(model: &[u8], meta: &LoadMeta) -> Result<Value, String> {
         .iter()
         .map(|o| outlet(o.name(), o.dtype()))
         .collect();
-    let id = sessions()
-        .lock()
-        .map_err(|e| e.to_string())?
-        .insert(session);
+    let id = sessions().insert(session);
     Ok(json!({ "session": id, "provider": provider, "inputs": inputs, "outputs": outputs }))
 }
 
@@ -425,8 +427,6 @@ fn write_tensor(value: &DynValue, out: &mut Vec<u8>) -> Result<(&'static str, Ve
 
 fn run(meta: &RunMeta, body: &[u8]) -> Result<Vec<u8>, String> {
     let session = sessions()
-        .lock()
-        .map_err(|e| e.to_string())?
         .take(meta.session)
         .ok_or("The session is not open.")?;
     let inputs = meta
@@ -434,7 +434,12 @@ fn run(meta: &RunMeta, body: &[u8]) -> Result<Vec<u8>, String> {
         .iter()
         .map(|t| Ok((t.name.clone(), tensor(t, body)?)))
         .collect::<Result<Vec<_>, String>>()?;
-    let mut session = session.lock().map_err(|e| e.to_string())?;
+    // a panic mid-run leaves its session in an unknown state: it is closed, and the page
+    // loads the model again on this answer
+    let Ok(mut session) = session.lock() else {
+        sessions().release(meta.session);
+        return Err("The session is not open.".into());
+    };
     let names: Vec<String> = match &meta.outputs {
         Some(names) => names.clone(),
         None => session
@@ -505,7 +510,7 @@ fn release(meta: &Value) -> Result<(), String> {
         .as_u64()
         .and_then(|id| u32::try_from(id).ok())
         .ok_or("The request names no session.")?;
-    sessions().lock().map_err(|e| e.to_string())?.release(id);
+    sessions().release(id);
     Ok(())
 }
 

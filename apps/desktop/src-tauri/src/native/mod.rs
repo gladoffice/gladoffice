@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Native compute in the desktop app (docs/spec/native-compute.md): the capability probe,
 // the binary frame and the IPC echo. Each feature is a module of its own beside this one.
+use std::cell::Cell;
+use std::sync::atomic::{AtomicUsize, Ordering};
+
 use serde_json::{json, Value};
 use tauri::ipc::{Request, Response};
 
@@ -115,6 +118,34 @@ pub async fn native_caps() -> Result<Value, String> {
     blocking(caps).await
 }
 
+thread_local! {
+    /// On while this thread runs a native command's work inside `blocking`.
+    static IN_NATIVE: Cell<bool> = const { Cell::new(false) };
+}
+/// Native commands running now, for the helper threads their work starts (the tracer's,
+/// rav1e's), which have no name.
+static NATIVE_JOBS: AtomicUsize = AtomicUsize::new(0);
+
+/// Whether `blocking` catches a panic on this thread: its own, or a nameless helper thread
+/// while a native command runs. The app's other threads are named (main, tokio's workers).
+fn caught_here() -> bool {
+    IN_NATIVE.with(Cell::get)
+        || (std::thread::current().name().is_none() && NATIVE_JOBS.load(Ordering::SeqCst) > 0)
+}
+
+/// The release build unwinds for the native commands only: a panic anywhere else ends the app
+/// as before, rather than leave a command's promise unanswered and its locks poisoned
+/// (native-compute.md, A panic is an error).
+pub fn abort_outside_native_commands() {
+    let report = std::panic::take_hook();
+    std::panic::set_hook(Box::new(move |info| {
+        report(info);
+        if !caught_here() {
+            std::process::abort();
+        }
+    }));
+}
+
 /// Every native command's work, off the main thread. A panic in it answers an error, which
 /// the page treats as any native failure and falls back to its WASM path, instead of closing
 /// the app with every open document; the release build unwinds for this (native-compute.md,
@@ -123,7 +154,12 @@ pub async fn blocking<T: Send + 'static>(
     work: impl FnOnce() -> T + Send + 'static,
 ) -> Result<T, String> {
     tauri::async_runtime::spawn_blocking(move || {
-        std::panic::catch_unwind(std::panic::AssertUnwindSafe(work))
+        IN_NATIVE.with(|on| on.set(true));
+        NATIVE_JOBS.fetch_add(1, Ordering::SeqCst);
+        let answer = std::panic::catch_unwind(std::panic::AssertUnwindSafe(work));
+        NATIVE_JOBS.fetch_sub(1, Ordering::SeqCst);
+        IN_NATIVE.with(|on| on.set(false));
+        answer
     })
     .await
     .map_err(|e| e.to_string())?
@@ -231,6 +267,53 @@ mod tests {
         let release = manifest.split("[profile.release]").nth(1).unwrap();
         let release = release.split("\n[").next().unwrap();
         assert!(release.contains("panic = \"unwind\""), "{release}");
+    }
+
+    #[test]
+    fn a_panic_is_caught_only_inside_a_native_command() {
+        // test threads are named, as the app's main thread and tokio's workers are
+        assert!(!caught_here());
+        let inside = tauri::async_runtime::block_on(blocking(|| {
+            let helper = std::thread::spawn(caught_here).join().unwrap();
+            (caught_here(), helper)
+        }));
+        assert_eq!(inside, Ok((true, true)));
+        assert!(!caught_here());
+    }
+
+    /// Every command's work goes through `blocking`; `native_echo` has none, and the mobile
+    /// stubs only answer an error.
+    #[test]
+    fn every_native_command_works_through_blocking() {
+        let folder = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src/native");
+        let mut commands = 0;
+        for entry in std::fs::read_dir(folder).unwrap() {
+            let path = entry.unwrap().path();
+            let source = std::fs::read_to_string(&path).unwrap();
+            for (at, _) in source.match_indices("#[tauri::command]") {
+                let indent = source[..at].rsplit('\n').next().unwrap();
+                if !indent.trim().is_empty() {
+                    continue; // this test's own text
+                }
+                let rest = &source[at..];
+                let body = &rest[..rest.find(&format!("\n{indent}}}\n")).unwrap()];
+                let name = format!("{}: {}", path.display(), body.lines().nth(1).unwrap());
+                commands += 1;
+                if body.contains("async fn native_echo(") {
+                    continue;
+                }
+                if body.contains("async fn") {
+                    assert!(body.contains("blocking("), "{name} does not use blocking");
+                } else {
+                    assert_eq!(body.lines().count(), 3, "{name}: a stub only answers Err");
+                    assert!(
+                        body.lines().nth(2).unwrap().trim().starts_with("Err("),
+                        "{name}"
+                    );
+                }
+            }
+        }
+        assert!(commands > 20, "{commands} commands found");
     }
 
     #[test]

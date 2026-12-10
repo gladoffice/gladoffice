@@ -111,8 +111,13 @@ next call runs normally; a WASM path that panics only traps its worker, and nati
 must not do worse by closing the app with every open document. The desktop crate's release
 profile therefore unwinds (`panic = "unwind"`;
 `a_panicking_command_answers_an_error_and_the_next_call_works`,
-`the_release_build_unwinds_so_a_panic_can_be_caught`). Measured on Linux x64 (2026-12-10)
-with the same sources and an empty web build: the release binary grows from 20,348,576 to
+`the_release_build_unwinds_so_a_panic_can_be_caught`). A panic hook keeps every other panic
+as it was, ending the app: only a panic on a thread running a native command's work, or on
+a nameless helper thread that work started, is left to unwind
+(`a_panic_is_caught_only_inside_a_native_command`); `every_native_command_works_through_blocking`
+checks the commands. Locks a panic may leave poisoned are used as they stand, except an
+ONNX session's, which is closed so the page loads its model again. Measured on Linux x64
+(2026-12-10) with the same sources and an empty web build: the release binary grows from 20,348,576 to
 22,954,016 bytes (+2.6 MB, 12.8% of the code); the shipped binary, which embeds the web
 build (291 MB on 2026-12-09), grows by under 1%. Not covered: a panic inside a C library's
 callback into Rust (Tesseract's progress callback) still aborts, as Rust does at an
@@ -436,8 +441,8 @@ remembered, so a late call (a fire-and-forget `release`) never starts one again,
 `release` never starts a process. An idle engine is not ended: its open workbooks would be
 lost, as an idle worker's are not. When the child dies mid-call the answer is `fatal`
 (`The spreadsheet engine stopped`) and the editor reopens its file; the client's next call
-starts a fresh child. Inside the child a panic is still caught where it unwinds (tests and
-development builds) and dropped with the engine.
+starts a fresh child. Inside the child a panic is caught (the release build unwinds; A
+panic is an error) and the engine is dropped with it.
 
 **Caps part.** `sheets` is true in every desktop build; the mobile app answers false.
 
@@ -1013,8 +1018,8 @@ its encoder (libjxl) is a C++ build with CMake, not a simple dependency.
   `{ "width", "height", "format": "avif", "quality" }`. Answer: the AVIF file's bytes. A
   size that does not match the bytes, an empty picture, a side over 16,384 or more than
   64 Mpx, a quality that is not a number or another format is an error (the page then
-  encodes with WASM); a quality outside 0–100 is clamped. The release build aborts on a
-  panic, so every input is checked before rav1e sees it, and the tests encode 1 × 1, thin,
+  encodes with WASM); a quality outside 0–100 is clamped. Every input is checked before
+  rav1e sees it, so nothing untested reaches it, and the tests encode 1 × 1, thin,
   odd-sized and partly or fully transparent pictures at every quality. Quality 100 is the
   web encoder's finest setting, not lossless; the app's 100 matches its size and SSIM
   (Calibration).

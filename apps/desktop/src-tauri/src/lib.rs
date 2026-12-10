@@ -547,6 +547,7 @@ pub fn serve_sheets_engine() -> bool {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    native::abort_outside_native_commands();
     #[cfg(target_os = "linux")]
     linux_webview::set_webview_env();
     // a name that is not UTF-8 would make the single-instance hand-over panic: start again

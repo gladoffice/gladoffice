@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // The native spreadsheet engine in a child process (docs/spec/native-compute.md, Sheets,
 // Panic safety): the app binary run again with `--sheets-engine`, one process per page
-// client, speaking the command's frames over stdin and stdout. The release build aborts on
-// a panic; in the child that ends only the one engine, which answers `fatal` as a trapped
-// WASM worker does, and the next call starts a fresh process.
+// client, speaking the command's frames over stdin and stdout. A panic or a crash in the
+// child ends only the one engine, which answers `fatal` as a trapped WASM worker does, and
+// the next call starts a fresh process.
 use serde_json::{json, Value};
 use std::collections::{HashMap, HashSet};
 use std::io::{self, BufReader, Read, Write};

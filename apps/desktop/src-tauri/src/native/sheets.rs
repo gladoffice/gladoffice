@@ -17,7 +17,7 @@ use xlsx_sidecar::{
 };
 
 /// Offered in every desktop build: the engine runs in a child process
-/// (`sheets_process`), so a panic, which aborts in release, ends only that engine.
+/// (`sheets_process`), so a panic or a crash in it ends only that engine.
 pub fn caps() -> Value {
     Value::Bool(true)
 }
