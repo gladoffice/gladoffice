@@ -300,6 +300,43 @@ fn an_unknown_command_or_a_broken_frame_is_an_ordinary_error() {
 }
 
 #[test]
+fn recalculation_formats_text_as_the_editor_does() {
+    let bytes = repo("packages/xlsx-wasm/tests/fixture.xlsx");
+    let file = json!({ "$bytes": [0, bytes.len()] });
+    let opened = request(
+        "text",
+        "open",
+        json!([file, "a.xlsx", "en", null, false]),
+        None,
+        &bytes,
+    );
+    let session = opened.meta["result"]["sessionId"].clone();
+    let sheet = opened.meta["result"]["sheets"][0]["name"].clone();
+    // IronCalc alone answers #VALUE! and "  /1" here (sheets_text.rs)
+    let edits = json!([
+        { "sheet": sheet, "row": 50, "column": 0, "input": "=TEXT(45000.75,\"£#,##0.00\")" },
+        { "sheet": sheet, "row": 50, "column": 1, "input": "=TEXT(0.5,\"# ?/?\")" },
+    ]);
+    let range = json!({ "startRow": 50, "endRow": 50, "startColumn": 0, "endColumn": 1 });
+    let reads = json!([{ "sheet": sheet, "range": range }]);
+    let answer = request(
+        "text",
+        "recalcCells",
+        json!([session, edits, reads]),
+        None,
+        &[],
+    );
+    let shown: Vec<&str> = answer.meta["result"]["cells"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|cell| cell["formatted"].as_str().unwrap())
+        .collect();
+    assert_eq!(shown, ["£45,000.75", " 1/2"]);
+    request("text", "dispose", json!([]), None, &[]);
+}
+
+#[test]
 fn a_sheets_tables_come_by_name() {
     let bytes = repo("fixtures/sheets/17-tables.xlsx");
     let file = json!({ "$bytes": [0, bytes.len()] });

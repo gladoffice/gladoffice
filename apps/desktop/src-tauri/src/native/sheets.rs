@@ -29,6 +29,8 @@ struct Engine {
     sessions: WorkbookSessions,
     recalc: RecalcCache,
     archives: HashMap<u64, Arc<[u8]>>,
+    /// the sessions in the 1904 date system, for TEXT (as the Sheets worker keeps them)
+    date1904: std::collections::HashSet<String>,
 }
 
 /// The engines by the page's id for its client (a random UUID: several windows share
@@ -320,7 +322,12 @@ fn dispatch(
                     args.flag(4),
                 )
                 .map_err(fail)?;
-            tables_in_order(to_json(&opened)?)
+            let opened = tables_in_order(to_json(&opened)?);
+            if opened["date1904"] == true {
+                let session = opened["sessionId"].as_str().unwrap_or_default();
+                engine.date1904.insert(session.to_string());
+            }
+            opened
         }
         "openCsv" => {
             let csv = args.archive(engine, 0)?;
@@ -388,6 +395,8 @@ fn dispatch(
             let session = args.str(0)?;
             let edits: Vec<RecalcEdit> = args.json(1)?;
             let reads: Vec<RecalcRead> = args.json(2)?;
+            // TEXT as the editor formats it (sheets_text.rs), as the Sheets worker installs
+            super::sheets_text::install(engine.date1904.contains(session));
             let Engine {
                 sessions, recalc, ..
             } = engine;
@@ -401,6 +410,7 @@ fn dispatch(
         "close" => {
             let session = args.str(0)?;
             engine.recalc.purge(session);
+            engine.date1904.remove(session);
             engine.sessions.close(session).map_err(fail)?;
             Value::Null
         }

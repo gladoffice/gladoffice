@@ -50,6 +50,8 @@ gix = { version = "=0.90.0", default-features = false, features = ["sha1", "inde
 # source as the WASM build (packages/xlsx-wasm), so no new third-party crate. The mobile app
 # keeps the WASM engine.
 xlsx-sidecar = { path = "../../sheets/native/xlsx-engine" }
+# its formula engine, for TEXT's formatter (src/native/sheets_text.rs); already in the graph
+ironcalc_base = "0.7.1"
 
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"

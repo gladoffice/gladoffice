@@ -8,6 +8,8 @@ use tauri::ipc::{Request, Response};
 pub mod sheets;
 #[cfg(desktop)]
 pub mod sheets_process;
+#[cfg(desktop)]
+pub mod sheets_text;
 /// The mobile app keeps the WASM engine (native-compute.md, Sheets).
 #[cfg(mobile)]
 pub mod sheets {
