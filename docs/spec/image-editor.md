@@ -3449,8 +3449,8 @@ refused before UTIF.js reads it: directory loops, huge counts, huge sizes` (secu
   review 2026-11-13).
 - **AVIF out** with jSquash's encoder (Apache-2.0; libavif and libaom, BSD-2-Clause), its
   single-threaded WebAssembly build.
-- TIFF, PSD, GIF out and AVIF out run in one worker (`src/formats/formats.worker.ts`),
-  started on the first such file and loading each format on its first use: a large picture
+- TIFF, PSD, GIF out and AVIF out run in the format worker (`src/formats/formats.worker.ts`;
+  a pool of up to four for a batch, native-compute.md, Multi-core batch), started on the first such file and loading each format on its first use: a large picture
   does not stop the page, and the libraries never share a chunk with an editor that uses
   them too (UTIF.js in Docs), so no editor's first open grows.
 - **HEIC in** (iPhone photos): libheif and its HEVC decoder libde265 are LGPL-3.0, and the

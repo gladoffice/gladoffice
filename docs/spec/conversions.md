@@ -282,8 +282,8 @@ the same `convertPictures` with the same options.
   (when the format has one), and resize: none, percent, or fit within width × height
   (never enlarges).
 - Each file decodes through the editor's `decode`, resizes and encodes through the same
-  encoders (the format worker); files are processed one at a time with a progress line
-  ("3 of 12") and Cancel. A file that cannot be read is listed with its reason and
+  encoders (the format workers); up to four files are processed at once (native-compute.md,
+  Multi-core batch) with a progress line ("3 of 12", the files started) and Cancel. A file that cannot be read is listed with its reason and
   skipped.
 - Output: one ZIP (`fflate`) named `images.zip`, handed to the shell's export (it picks
   the destination); a single file is exported as itself.
@@ -760,10 +760,11 @@ Docs`, `allTargetExtensions lists each extension once`.
     values or its defaults, asking nothing (agent-rpc.md, No editor dialog on an AI save).
     A Docs, Sheets or Slides PDF keeps each document's own page size (that editor's
     Export PDF); there is no page-size option for them.
-- **Convert** runs the files one at a time. The progress line says "{current} of {total}"
-  with the file's name; each file's progress paints before that file is read
-  (`nextPaint`; shell.md, Long actions). **Cancel** finishes the current file and exports
-  nothing. A file that cannot be read or converted is listed after the run with its reason
+- **Convert** runs pictures up to four at once and every file that opens in an editor one at
+  a time (native-compute.md, Multi-core batch). The progress line says "{current} of {total}"
+  (the files started) with the name of the file that started last; each file's progress paints before that file is read
+  (`nextPaint`; shell.md, Long actions). **Cancel** starts no other file, disposes a running
+  hidden editor, lets running pictures finish and exports nothing. A file that cannot be read or converted is listed after the run with its reason
   (the editor's own message in the UI language, or "This file could not be opened",
   "{format} is not offered for this file", "The conversion took too long") and skipped.
 - **Output**: one ZIP `converted.zip` (fflate; already-compressed outputs stored, others
@@ -825,7 +826,8 @@ settings })` → `{ files, skipped, notes, canceled }`, each job a `File` and it
   `convertOfficeToPdf`). The result is the same bytes as that editor's manual Save As or
   Export with the same values.
 - After each file the host is disposed and removed (`dispose`, then the frame or container
-  is removed) before the next file starts; only one host exists at a time. A file gets 3
+  is removed) before the next file starts; only one host exists at a time (pictures run
+  beside it, native-compute.md, Multi-core batch). A file gets 3
   minutes to open and 2 minutes without progress to convert; then it is skipped with "The
   conversion took too long".
 - Headless fixes this needs (each in its editor's spec): Sheets' Save As CSV, TSV and JSON
