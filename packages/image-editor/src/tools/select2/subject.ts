@@ -9,7 +9,7 @@
 import { isPlatformCancellation } from '@gladoffice/platform'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { untilAborted, wholePercents } from '@gladoffice/platform/worker-task'
-import { scaleMask } from '../../agent/cut-out'
+import { scaleMask } from '../../mask-scale'
 import { fitInto, type Pixels } from '../../pixels'
 import type { ToolContext } from '../context'
 
