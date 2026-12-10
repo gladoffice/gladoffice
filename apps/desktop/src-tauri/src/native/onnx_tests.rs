@@ -146,7 +146,7 @@ fn an_identity_model_returns_its_input() {
     assert!(out["ms"].as_f64().unwrap() >= 0.0);
     assert_eq!(bytes, body);
     // the tests share the app's sessions: each keeps at most one open
-    native_onnx_release(meta.session).unwrap();
+    release(&json!({ "session": meta.session })).unwrap();
 
     // int64 round trips too, little-endian
     let answer = load(&model("Identity", &["x"], "y", INT64, &[Some(2)]), &cpu()).unwrap();
@@ -211,8 +211,11 @@ fn a_run_on_a_released_session_is_an_error() {
     }
     let answer = load(&model("Identity", &["x"], "y", FLOAT, &[Some(1)]), &cpu()).unwrap();
     let id = session_of(&answer);
-    native_onnx_release(id).unwrap();
-    native_onnx_release(id).unwrap();
+    // the page's x-native-meta, as the command reads it
+    release(&json!({ "session": id })).unwrap();
+    release(&json!({ "session": id })).unwrap();
+    assert!(release(&json!({})).is_err(), "no session named");
+    assert!(release(&json!({ "session": -1 })).is_err());
     let meta = RunMeta {
         session: id,
         inputs: vec![input("x", "float32", &[1], 0, 4)],
@@ -255,6 +258,23 @@ fn the_caps_list_gpus_first_and_cpu_always_last() {
     // a provider the runtime has but whose own library does not load is not listed
     #[cfg(not(windows))]
     assert!(!directml_present());
+}
+
+#[test]
+fn a_load_tries_the_callers_providers_in_the_callers_order() {
+    let available = ["cuda", "directml", "cpu"];
+    let ask = |list: &[&str]| list.iter().map(|p| p.to_string()).collect::<Vec<_>>();
+    assert_eq!(provider_order(&available, None), available);
+    assert_eq!(
+        provider_order(&available, Some(&ask(&["cpu", "cuda"]))),
+        ["cpu", "cuda"]
+    );
+    // one the runtime lacks, or asked twice, is tried once or not at all
+    assert_eq!(
+        provider_order(&available, Some(&ask(&["coreml", "cuda", "cuda"]))),
+        ["cuda"]
+    );
+    assert!(provider_order(&available, Some(&[])).is_empty());
 }
 
 #[test]
@@ -399,7 +419,7 @@ fn measure() {
                  then median {:.1} ms (min {:.1}, max {:.1})",
                 times[1], times[0], times[2]
             );
-            native_onnx_release(session_of(&answer)).unwrap();
+            release(&answer).unwrap();
         }
     }
 }

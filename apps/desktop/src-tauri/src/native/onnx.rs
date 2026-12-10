@@ -57,7 +57,12 @@ fn providers() -> Option<&'static [&'static str]> {
             search_beside(&path);
             // ort checks the library's API version and refuses an older one
             let builder = ort::init_from(&path).ok()?;
-            builder.with_name("gladoffice").commit();
+            // ONNX Runtime's Windows build logs telemetry events Windows may send to
+            // Microsoft (its docs/Privacy.md); the app sends nothing anywhere
+            builder
+                .with_name("gladoffice")
+                .with_telemetry(false)
+                .commit();
             let has = |ep: &dyn ExecutionProvider| ep.is_available().unwrap_or(false);
             Some(provider_list(
                 has(&ep::CUDA::default()) && cuda_runtime_present(),
@@ -248,17 +253,26 @@ fn outlet(name: &str, ty: &ValueType) -> Value {
     }
 }
 
+/// The providers a load tries: the caller's, in the caller's order, that the runtime has.
+fn provider_order(available: &[&'static str], wanted: Option<&[String]>) -> Vec<&'static str> {
+    match wanted {
+        Some(wanted) => wanted
+            .iter()
+            .filter_map(|w| available.iter().copied().find(|p| p == w))
+            .fold(Vec::new(), |mut order, p| {
+                if !order.contains(&p) {
+                    order.push(p);
+                }
+                order
+            }),
+        None => available.to_vec(),
+    }
+}
+
 /// Opens a session on the first provider of `order` that takes the model.
 fn open(model: &[u8], meta: &LoadMeta) -> Result<(Session, &'static str), String> {
     let available = providers().ok_or("ONNX Runtime is not available.")?;
-    let order: Vec<&'static str> = match &meta.providers {
-        Some(wanted) => available
-            .iter()
-            .copied()
-            .filter(|p| wanted.iter().any(|w| w == p))
-            .collect(),
-        None => available.to_vec(),
-    };
+    let order = provider_order(available, meta.providers.as_deref());
     let mut last = String::from("No provider was asked for.");
     for provider in order {
         let attempt = (|| {
@@ -452,7 +466,7 @@ fn run(meta: &RunMeta, body: &[u8]) -> Result<Vec<u8>, String> {
 pub async fn native_onnx_load(
     app: tauri::AppHandle,
     request: Request<'_>,
-) -> Result<Value, String> {
+) -> Result<Response, String> {
     let meta: LoadMeta = match super::request_meta(&request)? {
         Value::Null => LoadMeta::default(),
         meta => serde_json::from_value(meta).map_err(|e| e.to_string())?,
@@ -476,6 +490,7 @@ pub async fn native_onnx_load(
     })
     .await
     .map_err(|e| e.to_string())?
+    .map(|answer| Response::new(answer.to_string().into_bytes()))
 }
 
 #[tauri::command]
@@ -492,11 +507,18 @@ pub async fn native_onnx_run(request: Request<'_>) -> Result<Response, String> {
 }
 
 #[tauri::command]
-pub fn native_onnx_release(session: u32) -> Result<(), String> {
-    sessions()
-        .lock()
-        .map_err(|e| e.to_string())?
-        .release(session);
+pub fn native_onnx_release(request: Request<'_>) -> Result<Response, String> {
+    release(&super::request_meta(&request)?)?;
+    Ok(Response::new(Vec::new()))
+}
+
+/// Closes the session `{ "session": n }` names; one that is not open is no error.
+fn release(meta: &Value) -> Result<(), String> {
+    let id = meta["session"]
+        .as_u64()
+        .and_then(|id| u32::try_from(id).ok())
+        .ok_or("The request names no session.")?;
+    sessions().lock().map_err(|e| e.to_string())?.release(id);
     Ok(())
 }
 

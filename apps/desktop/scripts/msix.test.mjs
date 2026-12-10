@@ -161,6 +161,16 @@ test('the Store layout holds the app, its logos and the manifest', (t) => {
     'StoreLogo.png',
   ])
   assert.equal(readFileSync(join(layout, 'gladoffice.exe'), 'utf8'), 'MZ')
+  // with ONNX Runtime beside the executable, the layout carries it and its notices
+  mkdirSync(join(root, 'onnxruntime'))
+  for (const name of ['onnxruntime.dll', 'LICENSE'])
+    writeFileSync(join(root, 'onnxruntime', name), name)
+  const withRuntime = join(root, 'layout-ort')
+  msixLayout(exe, withRuntime, { config, store })
+  assert.deepEqual(readdirSync(join(withRuntime, 'onnxruntime')).sort(), [
+    'LICENSE',
+    'onnxruntime.dll',
+  ])
   const written = readFileSync(join(layout, 'AppxManifest.xml'), 'utf8')
   assert.equal(written, manifest)
   // every file the manifest names is in the layout

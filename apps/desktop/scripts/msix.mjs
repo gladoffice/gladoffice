@@ -9,13 +9,14 @@
 import { execFileSync } from 'node:child_process'
 import {
   copyFileSync,
+  cpSync,
   existsSync,
   mkdirSync,
   readFileSync,
   readdirSync,
   writeFileSync,
 } from 'node:fs'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8')
@@ -131,6 +132,10 @@ export function msixLayout(
   const manifest = appxManifest(config, store)
   mkdirSync(join(dir, 'Assets'), { recursive: true })
   copyFileSync(exe, join(dir, `${config.mainBinaryName}.exe`))
+  // ONNX Runtime, which the build copies beside the executable (tauri.windows.conf.json;
+  // docs/spec/native-compute.md, Packaging)
+  const onnxruntime = join(dirname(exe), 'onnxruntime')
+  if (existsSync(onnxruntime)) cpSync(onnxruntime, join(dir, 'onnxruntime'), { recursive: true })
   for (const logo of LOGOS)
     copyFileSync(
       fileURLToPath(new URL(`../src-tauri/icons/${logo}`, import.meta.url)),

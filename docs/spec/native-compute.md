@@ -152,10 +152,11 @@ has no WebGPU, so on Linux the page's only other path is WebAssembly.
   the app's cache folder, relative to it; a path that leaves it is refused.
 - `x-native-meta`: `{ "path"?: string, "threads"?: number, "providers"?: string[] }`.
   `threads` is the intra-op thread count (default: ONNX Runtime's, the physical cores);
-  `providers` is the order to try, from the caps list (default: the caps list's order). The
-  first provider that opens the model wins; one that fails to register or to open the model
-  is skipped, so the answer names the one that runs.
-- Answer (JSON), with `provider` one of `cuda`, `directml`, `coreml`, `cpu` and a dynamic
+  `providers` is the order to try, the caller's order, keeping those the caps list has
+  (default: the caps list's order). The first provider that opens the model wins; one that
+  fails to register or to open the model is skipped, so the answer names the one that runs.
+- Answer: bytes, the UTF-8 JSON below (every command answers bytes, which `invokeNative`
+  reads), with `provider` one of `cuda`, `directml`, `coreml`, `cpu` and a dynamic
   dimension as `-1`:
 
   ```text
@@ -185,8 +186,12 @@ has no WebGPU, so on Linux the page's only other path is WebAssembly.
   or that runs past the body, is refused.
 - The run is `spawn_blocking`; two runs of one session wait for each other.
 
-`native_onnx_release` takes `{ "session": number }` (JSON arguments) and closes it.
-Closing a session that is not open is not an error.
+`native_onnx_release` closes the session its `x-native-meta` names, `{ "session": number }`
+(an empty body), and answers empty bytes. Closing a session that is not open is not an
+error; metadata that names no session is.
+
+ONNX Runtime's telemetry is turned off when it opens (its Windows build logs events that
+Windows may send to Microsoft).
 
 #### Packaging
 
@@ -197,8 +202,10 @@ into `<folder>` (`apps/desktop/src-tauri/target/onnxruntime/`); the release work
 it before the bundle. Linux ships them at `/usr/lib/gladoffice/onnxruntime/` in the deb
 and the AppImage (`tauri.linux.conf.json`, `files`), macOS in
 `Contents/Resources/onnxruntime/` (`tauri.macos.conf.json`), Windows in `onnxruntime/`
-beside the executable (`tauri.windows.conf.json`, `resources`; `build.rs` creates the
-folder empty for a development build, which then has no native inference).
+beside the executable (`tauri.windows.conf.json`, `resources`), and the Microsoft Store
+layout copies that folder too (`scripts/msix.mjs`). `build.rs` creates the folder empty
+for every desktop build, so a build or bundle without staging (development, the release
+suite) still works and the app then has no native inference.
 
 - Linux, macOS, Windows arm64: Microsoft's GitHub release, the CPU build.
 - Windows x64: Microsoft's NuGet package `Microsoft.ML.OnnxRuntime.DirectML` 1.24.4 (MIT;
@@ -223,6 +230,7 @@ Acceptance criteria (Rust, `native::onnx::tests`):
 - `a tensor whose length does not match its dims is refused`
 - `a cache path outside the cache folder is refused`
 - `the caps list gpus first and cpu always last`
+- `a load tries the callers providers in the callers order`
 - `the upscale model matches the WASM reference` (the real Real-ESRGAN model on a small
   picture, against values recorded from onnxruntime-web)
 
