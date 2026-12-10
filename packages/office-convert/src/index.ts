@@ -134,7 +134,10 @@ type Env = { base?: string; isolated?: boolean; runner?: Runner; native?: Native
 /** The installed LibreOffice when the desktop app found one; null on the web and on phones. */
 async function nativeConverter(env: Env): Promise<NativeConverter | null> {
   if (env.native !== undefined) return env.native
-  const { invokeNative, nativeCaps } = await nativeCompute()
+  // a bridge chunk that cannot load (offline after a deploy) leaves the WebAssembly path
+  const bridge = await nativeCompute().catch(() => null)
+  if (!bridge) return null
+  const { invokeNative, nativeCaps } = bridge
   return (await nativeCaps())?.libreoffice
     ? { convert: (bytes, job) => invokeNative('native_libreoffice_convert', bytes, job) }
     : null

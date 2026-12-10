@@ -21,7 +21,10 @@ export async function endSheetsEngines(
   const ended = [...ids]
   ids.clear()
   if (!ended.length) return
-  const { encodeCall, invokeNative } = await import('./native-compute')
+  // callers do not wait (`void`): a bridge that cannot load ends nothing, quietly
+  const bridge = await import('./native-compute').catch(() => null)
+  if (!bridge) return
+  const { encodeCall, invokeNative } = bridge
   const send = call ?? ((frame: Uint8Array) => invokeNative('native_sheets_call', frame))
   await Promise.all(
     ended.map((engine) =>
