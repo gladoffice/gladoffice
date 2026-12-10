@@ -68,10 +68,17 @@ const EMPTY_SDT =
 
 /**
  * `edit` applied to the run holding the picture `rId` (the one the editor opened), or to the
- * whole paragraph without one: the picture edits take the paragraph's first picture, which in
- * a paragraph with a photo and a VML stamp need not be it.
+ * whole paragraph without one, its hidden drawings left out: the picture edits take the
+ * paragraph's first picture, which in a paragraph with a photo and a VML stamp need not be it.
  */
 export function onPicture(xml: string, rId: string | undefined, edit: (xml: string) => string) {
+  if (!rId) {
+    const hidden = xml.includes('hidden="') ? topLevelDrawings(xml).filter(isHiddenDrawing) : []
+    if (!hidden.length) return edit(xml)
+    // private-use marks, which no part's XML holds
+    const masked = hidden.reduce((out, drawing, i) => out.replace(drawing, `${i}`), xml)
+    return edit(masked).replace(/(\d+)/g, (_, i: string) => hidden[Number(i)]!)
+  }
   // the reader opens only VML pictures by id (parse.ts), so a DrawingML picture reusing the
   // relationship is never the one opened
   const named = new RegExp(`<v:imagedata\\b[^>]*\\br:id\\s*=\\s*["']${rId}["']`)
@@ -80,8 +87,8 @@ export function onPicture(xml: string, rId: string | undefined, edit: (xml: stri
   let seen = xml.replace(/<mc:Fallback\b[\s\S]*?<\/mc:Fallback>/g, (f) => ' '.repeat(f.length))
   for (const drawing of seen.includes('hidden="') ? topLevelDrawings(seen) : [])
     if (isHiddenDrawing(drawing)) seen = seen.replace(drawing, ' '.repeat(drawing.length))
-  const hit = rId ? seen.search(named) : -1
-  const at = !rId || hit >= 0 ? hit : xml.search(named)
+  const hit = seen.search(named)
+  const at = hit >= 0 ? hit : xml.search(named)
   const [start, end] = at < 0 ? [-1, -1] : outerRunAt(xml, at)
   if (end < 0) return edit(xml)
   // a run with several pictures: only the one holding `rId` (its fallback inside it)

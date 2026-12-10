@@ -32,7 +32,10 @@ the replacement and the resize go to the run of the picture the editor opened (t
 the picture, never a run inside a text box the same run holds. A neighbour's fallback that names the same
 image relationship does not make it the picture opened, and neither does a DrawingML picture
 before it that reuses that relationship: the opened picture is the VML picture the reader
-opened (its first `v:imagedata` outside fallbacks and hidden drawings). Each replacement is one undoable operation.
+opened (its first `v:imagedata` outside fallbacks and hidden drawings). A DrawingML picture
+the reader opened (no `imageRId`) is the first one shown, so a hidden drawing before it sits
+out the edit (`replace-image-vml.test.ts › a DrawingML photo after a hidden one is the one
+replaced`). Each replacement is one undoable operation.
 
 Cancel, Escape, unmount and stale data invalidate pending loads, preview frames and
 deferred processing. Cancellation remains available during processing, and a
