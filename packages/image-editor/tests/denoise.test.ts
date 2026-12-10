@@ -92,9 +92,12 @@ describe('Smart Denoise', () => {
     await clickMenu($, 'filter')
     const panel = $('[data-pe-menu="filter"]')!
     const rows = [...panel.children]
-    expect(rows.at(-1)!.hasAttribute('data-pe-command-smartDenoise')).toBe(true)
-    expect(rows.at(-1)!.textContent).toContain('Smart Denoise…')
-    expect(rows.at(-2)!.getAttribute('role')).toBe('separator')
+    // Smart Denoise…, then Colorize… (docs/spec/image-editor.md, Colorize)
+    expect(rows.at(-2)!.hasAttribute('data-pe-command-smartDenoise')).toBe(true)
+    expect(rows.at(-2)!.textContent).toContain('Smart Denoise…')
+    expect(rows.at(-1)!.hasAttribute('data-pe-command-colorize')).toBe(true)
+    expect(rows.at(-1)!.textContent).toContain('Colorize…')
+    expect(rows.at(-3)!.getAttribute('role')).toBe('separator')
     expect(rows[0]!.hasAttribute('data-pe-command-blurry')).toBe(true)
   })
 

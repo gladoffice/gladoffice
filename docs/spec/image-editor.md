@@ -2073,14 +2073,20 @@ colour, black and white to colour, old photo, and the Chinese words for "add col
   detail is never touched and nothing is tiled. A colour outside sRGB is pulled toward grey
   until it fits (never clipped, which would change its lightness), so the luma stays within one
   level. Fully transparent pixels count with the colour they hold.
-- **Filter menu:** in the last group, **Smart** (shared with Smart Denoise), **Colorize…**
+- **Filter menu:** in the last group, **Smart**, after Smart Denoise…, **Colorize…**
   (`data-pe-command-colorize`). Disabled while the editor is busy; a group or adjustment layer
   as the active layer does nothing, a locked layer refuses with the lock's notice (as Smart
   Upscale & Enhance); disabled with the tooltip "The layer already has colour." when the layer
-  has colour (Auto Enhance's test: mean chroma of the samples 3 or more).
-- **The dialog** is Smart Upscale & Enhance's frame (its first-use note, download progress,
-  failure lines and Try again, keys and focus), with one control, **Colour strength** 0–150 %
-  (100), and a before/after preview of the whole layer scaled to fit. Unlike the tiled models,
+  has colour: a mean chroma (max − min of a pixel's channels) of 3 or more, Auto Enhance's
+  black-and-white line, read from at most 65,536 evenly spread visible pixels
+  (`src/adjust/chroma.ts`, small so the menu needs no Auto Enhance code). Choosing the row
+  while its dialog loads joins it.
+- **The dialog** is Smart Upscale & Enhance's (`UpscaleDialog.svelte`, `kind` `colorize`;
+  `openColorize` in `@gladoffice/cutout/upscale-dialog`, resolving with `{ strength, ab }`): its
+  frame, first-use note, download progress, failure lines and Try again, keys and focus, with
+  one control, **Colour strength** 0–150 % (100, `data-colorize-strength`), and a before/after
+  preview of the whole layer scaled to at most 384 px on its long side (nearest neighbour),
+  and no estimate line (nothing is left to run after Apply). Unlike the tiled models,
   the preview is the job: the model runs once, on the whole layer, when the dialog opens, and
   the slider only mixes its answer again on the page (`mergeChroma`), so moving it never reruns
   the model. **Apply** applies at once at full resolution, inside the selection taken when the
@@ -2106,6 +2112,13 @@ keeps the luma within one level (needs the colorize pack)`
 and answers its a*b*`
 - (`packages/image-editor/tests/colorize.test.ts`) `the colorize op colours the layer inside the
 selection in one undo step`, `the colorize op needs its model`
+- (`packages/cutout/tests/upscale-dialog.test.ts`) `Colorize's dialog runs the model once on the
+whole layer and mixes the strength`
+- (`packages/image-editor/tests/colorize-menu.test.ts`) `Filter › Colorize… colours the layer
+inside the selection in one undo step`, `Cancel changes nothing`, `colorize is disabled on a
+colour layer`, `a build without the colorize pack has no Colorize row`
+- (`packages/image-editor/tests/denoise.test.ts`) `the Filter menu ends with the Smart group`
+  (Smart Denoise…, then Colorize…)
 - E2E (Chromium): `colorize is disabled on a colour layer`
 
 #### Smart Denoise (owner decisions, 2026-12-10; Beta)

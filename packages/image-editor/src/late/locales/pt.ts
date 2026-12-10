@@ -64,6 +64,8 @@ export default {
     'A camada foi alterada, bloqueada ou excluída durante a ampliação e o aprimoramento inteligentes. O resultado está em uma nova camada.',
   upscaling: 'Ampliando…',
   colorize: 'Colorize',
+  colorizing: 'Colorizing…',
+  colorizeHasColour: 'The layer already has colour.',
   pixelArtOn: 'Modo de arte em pixels ativado',
   pixelGrid: 'Grade de pixels',
   pixelEraser: 'Pixel',

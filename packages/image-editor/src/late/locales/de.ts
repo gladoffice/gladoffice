@@ -64,6 +64,8 @@ export default {
     'Während der Ausführung von „Intelligent vergrößern und verbessern“ wurde die Ebene geändert, gesperrt oder gelöscht. Das Ergebnis liegt daher auf einer neuen Ebene.',
   upscaling: 'Wird vergrößert…',
   colorize: 'Colorize',
+  colorizing: 'Colorizing…',
+  colorizeHasColour: 'The layer already has colour.',
   pixelArtOn: 'Pixelgrafikmodus aktiviert',
   pixelGrid: 'Pixelraster',
   pixelEraser: 'Pixel',

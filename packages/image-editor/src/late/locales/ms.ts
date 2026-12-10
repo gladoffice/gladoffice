@@ -64,6 +64,8 @@ export default {
     'Lapisan berubah, dikunci atau dipadam ketika Pembesaran dan penambahbaikan pintar dijalankan. Hasilnya diletakkan pada lapisan baharu.',
   upscaling: 'Membesarkan…',
   colorize: 'Colorize',
+  colorizing: 'Colorizing…',
+  colorizeHasColour: 'The layer already has colour.',
   pixelArtOn: 'Mod seni piksel aktif',
   pixelGrid: 'Grid piksel',
   pixelEraser: 'Piksel',

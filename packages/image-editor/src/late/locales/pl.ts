@@ -63,6 +63,8 @@ export default {
     'Podczas inteligentnego powiększania i ulepszania warstwę zmieniono, zablokowano lub usunięto. Wynik umieszczono na nowej warstwie.',
   upscaling: 'Powiększanie…',
   colorize: 'Colorize',
+  colorizing: 'Colorizing…',
+  colorizeHasColour: 'The layer already has colour.',
   pixelArtOn: 'Tryb pixel art włączony',
   pixelGrid: 'Siatka pikseli',
   pixelEraser: 'Piksel',

@@ -61,6 +61,8 @@ export default {
     'เลเยอร์มีการเปลี่ยนแปลง ถูกล็อก หรือถูกลบระหว่างที่ใช้การขยายและปรับปรุงภาพอัจฉริยะ จึงนำผลลัพธ์ไปไว้ในเลเยอร์ใหม่',
   upscaling: 'กำลังขยาย…',
   colorize: 'Colorize',
+  colorizing: 'Colorizing…',
+  colorizeHasColour: 'The layer already has colour.',
   pixelArtOn: 'เปิดโหมดพิกเซลอาร์ตแล้ว',
   pixelGrid: 'ตารางพิกเซล',
   pixelEraser: 'พิกเซล',

@@ -12,8 +12,16 @@ import { lateText } from '../late/strings.svelte'
 import { rotateAngleRow } from '../rotate/row'
 import type { CommandDef } from '../tools/context'
 import { formatCombo } from '../keys'
-import { denoiseShipped } from '@gladoffice/cutout/folder'
-import { contentAwareFill, copyPixels, pasteFromMenu, smartCommand, smartUpscale } from './actions'
+import { colorizeShipped, denoiseShipped } from '@gladoffice/cutout/folder'
+import { hasColour } from '../adjust/chroma'
+import {
+  colorize,
+  contentAwareFill,
+  copyPixels,
+  pasteFromMenu,
+  smartCommand,
+  smartUpscale,
+} from './actions'
 import { fitCanvas, removeBackground, turnImage } from './long-actions'
 import { redo, settle, undo } from './commands'
 import { runCommand } from './context'
@@ -134,8 +142,8 @@ const commandRow = (ed: EditorState, command: CommandDef): Row => {
  * The Filter menu's last group, the models on the device (docs/spec/image-editor.md, Smart
  * Denoise); a row whose model the build does not ship is left out
  */
-const smartFilters = (ed: EditorState): Section =>
-  denoiseShipped()
+const smartFilters = (ed: EditorState): Section => [
+  ...(denoiseShipped()
     ? [
         {
           id: 'smartDenoise',
@@ -145,7 +153,23 @@ const smartFilters = (ed: EditorState): Section =>
           mark: 'data-pe-command-smartDenoise',
         },
       ]
-    : []
+    : []),
+  ...(colorizeShipped() ? [colorizeRow(ed)] : []),
+]
+
+/** Colorize… (docs/spec/image-editor.md, Colorize): for a black and white pixel layer */
+function colorizeRow(ed: EditorState): Row {
+  const layer = ed.doc.layers[ed.doc.active]
+  const coloured = !!layer && !layer.kind && hasColour(layer.pixels)
+  return {
+    id: 'colorize',
+    label: `${lateText(ed.code, 'colorize')}…`,
+    run: () => void colorize(ed),
+    disabled: ed.busy || coloured,
+    mark: 'data-pe-command-colorize',
+    ...(coloured ? { title: lateText(ed.code, 'colorizeHasColour') } : {}),
+  }
+}
 
 /** the packs' commands for a menu, one section for each pack */
 const packSections = (ed: EditorState, id: BarMenu): Section[] =>

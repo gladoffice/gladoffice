@@ -70,7 +70,7 @@ import {
 import { validateOp } from './validate-op'
 import { retouchOp } from './retouch'
 import { AUTO_OP_NAMES, autoOp } from './auto'
-import { meanChroma } from '../adjust/auto'
+import { meanChroma } from '../adjust/chroma'
 import { STROKE_OP_NAMES, strokeOp } from './strokes'
 import { pixelOp } from './pixel'
 import { LAYER_EXTRA_OP_NAMES, layerExtraOp, shapeLabel } from './layer-extras'
@@ -149,7 +149,7 @@ function hasNeed(env: ApplyEnv, def: OpDef): boolean {
         ? !!env.colorize
         : def.op === 'smartDenoise'
           ? !!env.denoise
-        : !!env.subject
+          : !!env.subject
   if (need === 'vision') return !!env.readsPictures && !!env.subject
   if (need === 'ocr') return !!env.ocr
   return !!env.text

@@ -63,6 +63,8 @@ export default {
     'Во время умного увеличения и улучшения слой был изменён, заблокирован или удалён, поэтому результат помещён на новый слой.',
   upscaling: 'Увеличение…',
   colorize: 'Colorize',
+  colorizing: 'Colorizing…',
+  colorizeHasColour: 'The layer already has colour.',
   pixelArtOn: 'Режим пиксель-арта включён',
   pixelGrid: 'Пиксельная сетка',
   pixelEraser: 'Пиксель',

@@ -62,6 +62,8 @@ export default {
     '스마트 확대 및 보정을 실행하는 동안 레이어가 변경되거나 잠기거나 삭제되어 결과를 새 레이어에 넣었습니다.',
   upscaling: '확대 중…',
   colorize: 'Colorize',
+  colorizing: 'Colorizing…',
+  colorizeHasColour: 'The layer already has colour.',
   pixelArtOn: '픽셀 아트 모드 켜짐',
   pixelGrid: '픽셀 격자',
   pixelEraser: '픽셀',

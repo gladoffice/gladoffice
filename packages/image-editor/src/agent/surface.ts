@@ -153,8 +153,7 @@ export function createPictureAgentSurface(
       denoise: (picture: Pixels) => agentDenoise(picture, run.signal),
     }),
     ...(colorizeShipped() && {
-      colorize: (picture: Pixels, strength: number) =>
-        agentColorize(picture, strength, run.signal),
+      colorize: (picture: Pixels, strength: number) => agentColorize(picture, strength, run.signal),
     }),
     // Auto Enhance in the filter worker, stopped with the run, loaded on use
     filter: async (name, values, src) => {

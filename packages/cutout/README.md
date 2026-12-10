@@ -32,6 +32,8 @@ through its own undoable change; this package changes no document. The image edi
   Enhance's dialog with its preview and estimate; resolves with `{ scale, estimateMs }` on
   Apply (the editor runs the job), or `null`. `openDenoise({ pixels, lang, target?, signal? })`,
   the same dialog for Smart Denoise; resolves with `{ keepGrain, estimateMs }`, or `null`.
+  `openColorize({ pixels, lang, target?, signal? })`, the same dialog for Colorize; resolves
+  with `{ strength, ab }` (the model's one run), or `null`.
 - `./colorize`: `colorizeAb(pixels, { onDownload?, signal? })` runs Colorize's model (DDColor
   tiny) once and resolves with its a*b* at 512 × 512 and `ms`; `mergeChroma(pixels, ab,
 strength)` gives the coloured picture (the picture's own lightness and alpha), so a strength

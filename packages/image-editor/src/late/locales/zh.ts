@@ -58,6 +58,8 @@ export default {
   upscaleAsNewLayer: '运行“智能放大与增强”时，图层已更改、锁定或删除，因此结果已放在新图层中。',
   upscaling: '正在放大…',
   colorize: 'Colorize',
+  colorizing: 'Colorizing…',
+  colorizeHasColour: 'The layer already has colour.',
   pixelArtOn: '像素画模式已开启',
   pixelGrid: '像素网格',
   pixelEraser: '像素',

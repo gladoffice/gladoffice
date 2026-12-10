@@ -4,7 +4,9 @@
  * Denoise): an editor opens it with a layer's pixels and gets back the choice and the job's
  * estimated time on this device, or null when the person closes or cancels it; the editor then
  * runs the job (`./upscale`) in the background and applies its result through its own undoable
- * change. The dialog, its strings, the worker and the model all load on use.
+ * change. Colorize (docs/spec/image-editor.md, Colorize) uses the same dialog; its one run of the
+ * model is the preview, and the editor applies its answer at once. The dialog, its strings, the
+ * worker and the model all load on use.
  */
 import type { Pixels } from './colour'
 
@@ -39,9 +41,16 @@ export interface DenoiseResult {
   estimateMs: number
 }
 
+export interface ColorizeResult {
+  /** the colour strength, 0–150 % */
+  strength: number
+  /** the model's a*b* for the layer (`mergeChroma` in `./colorize` applies it) */
+  ab: Float32Array
+}
+
 async function openDialog<T>(
   options: DialogOptions,
-  props: { kind: 'upscale' | 'denoise'; maxSide?: number },
+  props: { kind: 'upscale' | 'denoise' | 'colorize'; maxSide?: number },
 ): Promise<T | null> {
   if (options.signal?.aborted) return null
   const [{ mount, unmount }, { default: Dialog }] = await Promise.all([
@@ -79,4 +88,12 @@ export function openUpscale(options: UpscaleOptions): Promise<UpscaleResult | nu
 /** Open Smart Denoise; resolves with the result on Apply, null on Close, Cancel or abort. */
 export function openDenoise(options: DialogOptions): Promise<DenoiseResult | null> {
   return openDialog(options, { kind: 'denoise' })
+}
+
+/**
+ * Open Colorize: the model runs once, on the whole layer, as the dialog opens; resolves with the
+ * strength and the model's answer on Apply (the editor applies it at once), null otherwise.
+ */
+export function openColorize(options: DialogOptions): Promise<ColorizeResult | null> {
+  return openDialog(options, { kind: 'colorize' })
 }

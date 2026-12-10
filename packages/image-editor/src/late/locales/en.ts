@@ -74,6 +74,9 @@ export const en = {
   upscaling: 'Upscaling…',
   // Filter › Smart: the Colorize row and its undo step (a model on the device, no AI provider)
   colorize: 'Colorize',
+  // the notice while its dialog loads, and the row's tooltip when it is disabled
+  colorizing: 'Colorizing…',
+  colorizeHasColour: 'The layer already has colour.',
   // Filter › Smart Denoise…: its row, its undo step and the new layer's name, and its notices
   smartDenoise: 'Smart Denoise',
   denoiseAsNewLayer:

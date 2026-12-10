@@ -318,14 +318,6 @@ function colourOf(s: Uint8Array) {
   return { a, b, chroma: n ? chroma / n : 0, grey }
 }
 
-/**
- * the layer's mean chroma (max − min of a pixel's channels) over the samples, as Auto Enhance
- * measures it: under 3 is black and white (Colorize's row is for those)
- */
-export function meanChroma(p: Pixels, mask?: Mask): number {
-  return Math.round(colourOf(samples(p, mask)).chroma * 10) / 10
-}
-
 /** the standard deviation of luma over the samples */
 function lumaDeviation(s: Uint8Array, mean: number): number {
   let sq = 0

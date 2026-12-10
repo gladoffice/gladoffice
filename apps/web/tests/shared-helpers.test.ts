@@ -414,6 +414,7 @@ describe('Smart Upscale & Enhance', () => {
     for (const file of [
       'image-editor/src/size/upscale-command.ts',
       'image-editor/src/size/upscale.ts',
+      'image-editor/src/size/colorize-command.ts',
       'cutout/src/upscale-dialog.ts',
       'cutout/src/upscale-client.ts',
       'cutout/src/upscale-tiles.ts',

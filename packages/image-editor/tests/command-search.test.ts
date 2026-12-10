@@ -99,6 +99,7 @@ const DIRECT = [
   'image.edit.redo',
   'image.edit.undo',
   'image.filter.addNoise',
+  'image.filter.colorize',
   'image.filter.emboss',
   'image.filter.findEdges',
   'image.filter.gaussianBlur',
