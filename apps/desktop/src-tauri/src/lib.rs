@@ -660,9 +660,12 @@ pub fn run() {
             openh264::openh264_finish,
             openh264::openh264_licence,
             native::native_caps,
-            native::native_echo
+            native::native_echo,
+            native::ocr::native_ocr_recognize,
+            native::ocr::native_ocr_release
         ])
         .setup(|app| {
+            native::ocr::init(app.handle());
             // the app's own settings (local agents, granted paths) are never a document
             let own = [app.path().app_config_dir(), app.path().app_data_dir()];
             app.state::<Grants>().protect(own.into_iter().flatten().collect());

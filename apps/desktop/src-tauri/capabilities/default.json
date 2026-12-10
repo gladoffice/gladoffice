@@ -71,6 +71,8 @@
     "allow-openh264-finish",
     "allow-openh264-licence",
     "allow-native-caps",
-    "allow-native-echo"
+    "allow-native-echo",
+    "allow-native-ocr-recognize",
+    "allow-native-ocr-release"
   ]
 }
