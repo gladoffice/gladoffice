@@ -1,0 +1,114 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+# Native compute in the desktop app
+
+The desktop app (`apps/desktop`, Tauri 2; [desktop.md](desktop.md)) runs heavy work in
+native code where native is measurably faster: AI inference (ONNX Runtime), the sheets
+engine and the office conversions through an installed LibreOffice. The web build and the
+mobile app keep their WASM paths unchanged (owner decision, 2026-12-10, pulling forward the
+Beta item "Native compute in the desktop app", TODO.md). This page is the shared frame;
+each feature adds its own section below, appending only.
+
+## Why and the fallback rule
+
+- **Native is an accelerator, never a requirement.** Every native path has a WASM path that
+  gives the same result (within the feature's stated tolerance). The page calls the native
+  path through `withNativeFallback(native, wasm, label)`: on any rejection (the command is
+  missing in an older app, the native library failed to load, the input was refused, the
+  call threw) the WASM path runs instead, and a warning is written to the console once per
+  label. The user sees no dialog and no notice; the result is the same, only slower.
+- **A feature uses native only when the probe says so.** `nativeCaps()` answers what the
+  app offers; a feature whose part is `null` or `false` never calls its native commands.
+- **No new runtime requests.** Native code reads only what the app bundles or what is
+  installed on the user's system (an ONNX Runtime provider, LibreOffice); it never
+  downloads anything ([AGENTS.md](../../AGENTS.md), No third-party requests at runtime).
+- **New third-party libraries** need the owner's OK and an entry in `NOTICE` and
+  [desktop-native-notices.md](desktop-native-notices.md). Allowed for this work (owner,
+  2026-12-10): `ort` with the ONNX Runtime shared library, DirectML on Windows, and an
+  installed LibreOffice (found, not bundled). CUDA is never bundled.
+
+## Capability probe
+
+`native_caps` (`apps/desktop/src-tauri/src/native/mod.rs`) answers JSON:
+
+```text
+{
+  "version": 1,
+  "onnx": { "providers": ["cpu", "cuda", "directml", "coreml"] } | null,
+  "sheets": true | false,
+  "libreoffice": { "path": "/usr/bin/soffice", "version": "25.8.2" } | null
+}
+```
+
+- `version` rises only on an incompatible change of this shape; the page treats an
+  unknown higher version as no native compute.
+- Each feature module contributes its part through one function
+  `pub fn caps() -> serde_json::Value`; until a feature module exists, the bridge answers
+  `null` (or `false` for `sheets`) for it.
+- On the page, `nativeCaps()` (`@gladoffice/platform/native-compute`) answers `null` in a
+  browser, in the mobile app, when the probe fails (an app too old to have the command)
+  and when the opt-out is set. It asks the app once per page and keeps the answer.
+
+## IPC: bytes never go through JSON
+
+Tauri's JSON IPC turns a byte array into an array of numbers, several times larger and far
+slower. Large buffers therefore travel raw:
+
+- **Request:** the command takes `request: tauri::ipc::Request<'_>`; the bytes are the
+  raw body (`InvokeBody::Raw`, read with `crate::body_bytes`, which also accepts the
+  Android JSON array) and the metadata is JSON in the `x-native-meta` header,
+  percent-encoded (`encodeURIComponent`), as `write_file` and `fetch_send` do.
+- **Response:** `tauri::ipc::Response::new(bytes)`, which the page receives as an
+  `ArrayBuffer`. When the command must return metadata too it returns a **frame**:
+
+  | bytes   | content                                    |
+  | ------- | ------------------------------------------ |
+  | 0–3     | `n`, the JSON's length, unsigned 32-bit LE |
+  | 4–4+n   | the metadata, UTF-8 JSON                   |
+  | 4+n–end | the payload bytes                          |
+
+  `native::encode_frame(meta, bytes)` writes it in Rust; `decodeFrame(bytes)` on the page
+  reads it without copying the payload (a view of the same buffer). A frame whose length
+  runs past its end, or whose JSON does not parse, is an error, which the fallback turns
+  into the WASM path.
+
+- **Commands** are named `native_<feature>_<verb>` (e.g. `native_onnx_run`), one line each
+  in `lib.rs`'s `generate_handler!`, in `build.rs`'s `COMMANDS` and in
+  `capabilities/default.json` (`allow-native-<feature>-<verb>`). The mobile capability
+  grants none of them.
+- **Heavy work never blocks the IPC thread:** a command that computes is `async` and runs
+  its work in `tauri::async_runtime::spawn_blocking`.
+
+## Opt-out
+
+Every native path will be switchable off in Settings (Beta UI). Until then the
+localStorage key `gladoffice.native.off`, set to `"1"`, makes `nativeCaps()` answer `null`
+for the rest of the page's life (read when the page first asks), so every feature runs its
+WASM path. It exists for A/B measurement and as the user's escape hatch.
+
+## Measurement rule
+
+A native path ships only with numbers. Each feature measures native against WASM on the
+reference machine (20 cores, RTX 3050 Ti, Linux): the same input, three runs each, the
+machine's load average noted, and writes median and spread into its section below. A
+native path that is not faster for the typical input is not used for it.
+
+### IPC throughput (the bridge)
+
+`native_echo` returns its raw body unchanged; it exists to measure the round trip of 1, 16
+and 64 MB in the real app's webview. The webview cannot run headless here (no window may
+be opened on the development machine), so the round trip is measured at the first desktop
+build that runs on a test machine; until then only the Rust side is measured.
+
+Rust side (`cargo test --release --lib native::tests::frame_throughput -- --nocapture`,
+2026-12-10, load average noted in the run): see the numbers recorded in
+[Measured](#measured).
+
+#### Measured
+
+To be filled by the bridge with the numbers of its run.
+
+## Features
+
+Each feature appends its section here: what runs natively, its commands, its caps part,
+its fallback and its numbers.
