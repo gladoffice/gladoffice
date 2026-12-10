@@ -122,10 +122,11 @@ installed, DirectML on Windows, Core ML on macOS, else on the CPU with all cores
 has no WebGPU, so on Linux the page's only other path is WebAssembly.
 
 - **Library.** `ort` (Rust binding, MIT OR Apache-2.0) with its `load-dynamic` feature opens
-  Microsoft's ONNX Runtime shared library (MIT), pinned to **1.28.3** and shipped beside the
+  Microsoft's ONNX Runtime shared library (MIT), pinned to **1.28.3** (Windows x64:
+  **1.24.4**, the newest DirectML build; so `ort` asks for API 24) and shipped beside the
   app; it is never downloaded at runtime. `apps/desktop/scripts/onnxruntime.mjs` fetches
-  Microsoft's GitHub release for the build's target at build time and checks its SHA-256
-  (pins in the script). The app looks for it, in order: `ORT_DYLIB_PATH` (development and
+  Microsoft's release for the build's target at build time and checks its SHA-256 (pins in
+  the script). The app looks for it, in order: `ORT_DYLIB_PATH` (development and
   tests), then the app's `onnxruntime/` folder (beside the executable on Windows,
   `../lib/gladoffice/onnxruntime/` on Linux, `../Resources/onnxruntime/` on macOS). No
   library, or one that fails to open: `onnx` is `null` in the probe and the page stays on
@@ -134,8 +135,11 @@ has no WebGPU, so on Linux the page's only other path is WebAssembly.
   part lists the providers that may work, in the order a load tries them:
   `{ "providers": ["cuda"?, "directml"?, "coreml"?, "cpu"] }`, `cpu` always last. `cuda`
   is listed when the loaded ONNX Runtime has the CUDA provider and (on Linux) the system
-  opens NVIDIA's `libcudart.so.13` and `libcublas.so.13`; DirectML and Core ML when the
-  runtime has them.
+  opens NVIDIA's `libcudart.so.13` and `libcublas.so.13`; `directml` when the runtime has
+  the DirectML provider and `DirectML.dll` loads (the app's own copy if shipped, else
+  Windows' own); `coreml` when the runtime has it. A DirectML session runs without memory
+  patterns and sequentially, as that provider requires. On Windows the runtime's folder is
+  added to the DLL search path before it opens, so its own imports load from beside it.
 - **Sessions.** At most **4** open sessions; opening a fifth closes the least recently used.
   A run on a closed session is an error (`The session is not open.`), on which the page
   loads the model again or falls back.
@@ -175,8 +179,9 @@ has no WebGPU, so on Linux the page's only other path is WebAssembly.
   (`ms`: the run's own time, without IPC); the payload is the output tensors' bytes in the
   same form as the input.
 - `dtype` is onnxruntime-web's name: `float32`, `int64`, `int32`, `uint8`, `int8`, `bool`.
-  Any other type is an error and the page falls back (the shipped fp16 models take and
-  give float32). A tensor whose `length` is not its dims' product times the type's size,
+  Any other type is an error and the page falls back. No float16: none of the shipped
+  models takes or gives it (checked 2026-12-10: U²-Net small and Real-ESRGAN take and give
+  float32, MI-GAN uint8, Kokoro int64 and float32; their fp16 is inside). A tensor whose `length` is not its dims' product times the type's size,
   or that runs past the body, is refused.
 - The run is `spawn_blocking`; two runs of one session wait for each other.
 
@@ -185,17 +190,29 @@ Closing a session that is not open is not an error.
 
 #### Packaging
 
-`node apps/desktop/scripts/onnxruntime.mjs stage <target triple> <folder> [--cuda]`
+`node apps/desktop/scripts/onnxruntime.mjs stage <target triple> <folder> [--cuda] [--directml-redist]`
 downloads Microsoft's release for the target (pinned version and SHA-256), checks it, and
 copies only the runtime's shared libraries, its `LICENSE` and its `ThirdPartyNotices.txt`
-into `<folder>` (`apps/desktop/src-tauri/target/onnxruntime/`). Linux ships them at
-`/usr/lib/gladoffice/onnxruntime/` in the deb and the AppImage (`tauri.linux.conf.json`,
-`files`), macOS in `Contents/Resources/onnxruntime/` (`tauri.macos.conf.json`), Windows
-beside the executable (`tauri.windows.conf.json`). `--cuda` (Linux x64 and Windows x64)
-takes the CUDA 13 build instead, whose CUDA provider library adds about 280 MB; the
-default ships the CPU build (owner decision pending). Windows DirectML needs Microsoft's
-DirectML build of ONNX Runtime, published on NuGet, not on GitHub; until that is decided,
-Windows ships the CPU build and its caps list no `directml`.
+into `<folder>` (`apps/desktop/src-tauri/target/onnxruntime/`); the release workflow runs
+it before the bundle. Linux ships them at `/usr/lib/gladoffice/onnxruntime/` in the deb
+and the AppImage (`tauri.linux.conf.json`, `files`), macOS in
+`Contents/Resources/onnxruntime/` (`tauri.macos.conf.json`), Windows in `onnxruntime/`
+beside the executable (`tauri.windows.conf.json`, `resources`; `build.rs` creates the
+folder empty for a development build, which then has no native inference).
+
+- Linux, macOS, Windows arm64: Microsoft's GitHub release, the CPU build.
+- Windows x64: Microsoft's NuGet package `Microsoft.ML.OnnxRuntime.DirectML` 1.24.4 (MIT;
+  ONNX Runtime with its DirectML provider), unpacked by the script's own zip reader.
+- `--cuda` (Linux x64 and Windows x64) takes the CUDA 13 build instead, whose CUDA provider
+  library adds about 280 MB. Not in the bundles (coordinator, 2026-12-10; the size is the
+  owner's question).
+- `--directml-redist` (Windows x64) adds `DirectML.dll` from Microsoft's NuGet package
+  `Microsoft.AI.DirectML` 1.15.4, with its licence as `DirectML-LICENSE.txt`. Not in the
+  bundles: that DLL is under Microsoft's DirectML licence terms, not MIT (they allow
+  redistribution inside an application, forbid reverse engineering, and say the software
+  may send usage data to Microsoft), so it needs the owner's decision. Without it the
+  DirectML provider uses Windows' own `DirectML.dll`; where that one is too old for ONNX
+  Runtime the provider fails to register and the session opens on the CPU.
 
 Acceptance criteria (Rust, `native::onnx::tests`):
 
@@ -205,6 +222,7 @@ Acceptance criteria (Rust, `native::onnx::tests`):
 - `a run on a released session is an error`
 - `a tensor whose length does not match its dims is refused`
 - `a cache path outside the cache folder is refused`
+- `the caps list gpus first and cpu always last`
 - `the upscale model matches the WASM reference` (the real Real-ESRGAN model on a small
   picture, against values recorded from onnxruntime-web)
 

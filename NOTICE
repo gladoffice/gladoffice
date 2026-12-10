@@ -241,11 +241,13 @@ licenses/THIRD-PARTY-NOTICES.txt.
 Desktop AI inference
 
 The desktop app (apps/desktop) runs the same models natively with ONNX Runtime 1.28.3
-(https://github.com/microsoft/onnxruntime, MIT, Copyright (c) Microsoft Corporation), its
-official release shared library shipped unmodified beside the app with its LICENSE and
-ThirdPartyNotices.txt, through the Rust binding ort 2.0.0-rc.13 (https://github.com/pykeio/ort,
-MIT OR Apache-2.0, Copyright (c) 2023-2026 pyke.io and (c) 2020 Nicolas Bigaouette). NVIDIA's CUDA libraries are not
-shipped; the app uses them only when they are installed on the user's system. ort is
+(https://github.com/microsoft/onnxruntime, MIT, Copyright (c) Microsoft Corporation; on
+Windows x64 its DirectML build 1.24.4 from the NuGet package
+Microsoft.ML.OnnxRuntime.DirectML, also MIT), Microsoft's official shared library shipped
+unmodified beside the app with its LICENSE and ThirdPartyNotices.txt, through the Rust
+binding ort 2.0.0-rc.13 (https://github.com/pykeio/ort, MIT OR Apache-2.0, Copyright (c)
+2023-2026 pyke.io and (c) 2020 Nicolas Bigaouette). NVIDIA's CUDA libraries and
+DirectML.dll are not shipped; the app uses them only when they are on the user's system. ort is
 listed with its full licences in the desktop's native notices
 (docs/spec/desktop-native-notices.md).
 

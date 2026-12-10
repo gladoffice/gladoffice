@@ -53,23 +53,32 @@ fn providers() -> Option<&'static [&'static str]> {
     PROVIDERS
         .get_or_init(|| {
             let path = library_path()?;
+            #[cfg(windows)]
+            search_beside(&path);
             // ort checks the library's API version and refuses an older one
             let builder = ort::init_from(&path).ok()?;
             builder.with_name("gladoffice").commit();
-            let mut found = Vec::new();
-            if ep::CUDA::default().is_available().unwrap_or(false) && cuda_runtime_present() {
-                found.push("cuda");
-            }
-            if ep::DirectML::default().is_available().unwrap_or(false) {
-                found.push("directml");
-            }
-            if ep::CoreML::default().is_available().unwrap_or(false) {
-                found.push("coreml");
-            }
-            found.push("cpu");
-            Some(found)
+            let has = |ep: &dyn ExecutionProvider| ep.is_available().unwrap_or(false);
+            Some(provider_list(
+                has(&ep::CUDA::default()) && cuda_runtime_present(),
+                has(&ep::DirectML::default()) && directml_present(),
+                has(&ep::CoreML::default()),
+            ))
         })
         .as_deref()
+}
+
+/// The caps list: the runtime's providers whose own libraries open, GPUs first, CPU last.
+fn provider_list(cuda: bool, directml: bool, coreml: bool) -> Vec<&'static str> {
+    [
+        ("cuda", cuda),
+        ("directml", directml),
+        ("coreml", coreml),
+        ("cpu", true),
+    ]
+    .into_iter()
+    .filter_map(|(name, present)| present.then_some(name))
+    .collect()
 }
 
 /// NVIDIA's own libraries, which the app never ships: ONNX Runtime's CUDA provider is
@@ -93,6 +102,41 @@ fn cuda_runtime_present() -> bool {
 #[cfg(not(target_os = "linux"))]
 fn cuda_runtime_present() -> bool {
     true
+}
+
+/// DirectML.dll, beside the runtime or Windows' own: ONNX Runtime's DirectML build lists
+/// the provider even where the DLL does not load.
+#[cfg(windows)]
+fn directml_present() -> bool {
+    use windows::core::w;
+    use windows::Win32::Foundation::FreeLibrary;
+    use windows::Win32::System::LibraryLoader::LoadLibraryW;
+    // SAFETY: a constant name; the module is freed at once
+    unsafe {
+        match LoadLibraryW(w!("DirectML.dll")) {
+            Ok(module) => {
+                let _ = FreeLibrary(module);
+                true
+            }
+            Err(_) => false,
+        }
+    }
+}
+
+/// Windows looks for a DLL's own imports (DirectML.dll, the providers) beside the
+/// executable, not beside the DLL that ort opens by its full path.
+#[cfg(windows)]
+fn search_beside(library: &Path) {
+    if let Some(folder) = library.parent() {
+        let folder = windows::core::HSTRING::from(folder.as_os_str());
+        // SAFETY: a NUL-terminated path the call copies
+        let _ = unsafe { windows::Win32::System::LibraryLoader::SetDllDirectoryW(&folder) };
+    }
+}
+
+#[cfg(not(windows))]
+fn directml_present() -> bool {
+    false
 }
 
 /// The probe's `onnx` part (native-compute.md, Capability probe).
@@ -222,6 +266,13 @@ fn open(model: &[u8], meta: &LoadMeta) -> Result<(Session, &'static str), String
             if let Some(threads) = meta.threads {
                 builder = builder
                     .with_intra_threads(threads)
+                    .map_err(|e| e.to_string())?;
+            }
+            if provider == "directml" {
+                // ONNX Runtime's DirectML provider supports neither (its documentation)
+                builder = builder
+                    .with_memory_pattern(false)
+                    .and_then(|b| b.with_parallel_execution(false))
                     .map_err(|e| e.to_string())?;
             }
             if let Some(ep) = dispatch(provider) {

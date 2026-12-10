@@ -109,6 +109,12 @@ fn embed_usercontent() {
 
 fn main() {
     embed_usercontent();
+    // tauri.windows.conf.json's resource must exist for any Windows build; the release
+    // workflow stages ONNX Runtime into it (scripts/onnxruntime.mjs), a development build
+    // leaves it empty and the app then has no native inference (native-compute.md)
+    if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows") {
+        std::fs::create_dir_all("target/onnxruntime").expect("the ONNX Runtime folder");
+    }
     tauri_build::try_build(
         tauri_build::Attributes::new()
             .app_manifest(tauri_build::AppManifest::new().commands(COMMANDS)),

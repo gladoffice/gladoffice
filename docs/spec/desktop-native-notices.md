@@ -83,8 +83,17 @@ Native AI inference ([native-compute.md](native-compute.md), ONNX Runtime; owner
 Acceptance criteria (`apps/desktop/scripts/onnxruntime.test.mjs`):
 
 - `each desktop target stages a pinned ONNX Runtime release from Microsoft`
+- `Windows x64 stages ONNX Runtime with DirectML from NuGet and DirectML.dll only on request`
 - `the CUDA build adds only ONNX Runtime CUDA provider, never NVIDIA libraries`
+- `a download whose hash differs is refused`
+- `a NuGet package and a release tarball unpack into the staged folder`
 - `the bundles ship the staged folder where the app looks for it`
+
+Windows x64 ships ONNX Runtime's DirectML build (NuGet `Microsoft.ML.OnnxRuntime.DirectML`
+1.24.4, MIT) with its `LICENSE` and `ThirdPartyNotices.txt`. `DirectML.dll` itself
+(`Microsoft.AI.DirectML`) is under Microsoft's DirectML licence terms, not MIT, and is
+staged only with `--directml-redist`, never by the release workflow, until the owner
+decides; when it is, its licence travels beside it as `DirectML-LICENSE.txt`.
 
 The standalone generation is not native compile, package, installation or GUI
 acceptance. Windows/macOS native attribution remains a separate platform gate.

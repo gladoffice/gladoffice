@@ -245,6 +245,19 @@ fn a_tensor_whose_length_does_not_match_its_dims_is_refused() {
 }
 
 #[test]
+fn the_caps_list_gpus_first_and_cpu_always_last() {
+    assert_eq!(provider_list(false, false, false), ["cpu"]);
+    assert_eq!(provider_list(false, true, false), ["directml", "cpu"]);
+    assert_eq!(
+        provider_list(true, true, true),
+        ["cuda", "directml", "coreml", "cpu"]
+    );
+    // a provider the runtime has but whose own library does not load is not listed
+    #[cfg(not(windows))]
+    assert!(!directml_present());
+}
+
+#[test]
 fn a_cache_path_outside_the_cache_folder_is_refused() {
     let root = std::env::temp_dir().join(format!("gladoffice-onnx-cache-{}", std::process::id()));
     let cache = root.join("cache");

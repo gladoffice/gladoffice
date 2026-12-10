@@ -49,7 +49,8 @@ gix = { version = "=0.90.0", default-features = false, features = ["sha1", "inde
 # Native AI inference (docs/spec/native-compute.md, ONNX Runtime; owner, 2026-12-10): opens
 # the ONNX Runtime library shipped beside the app (load-dynamic), never downloads or links
 # one. rc.13 is the newest release that builds on the crate's rust-version (rc.14 needs 1.92).
-ort = { version = "=2.0.0-rc.13", default-features = false, features = ["std", "load-dynamic", "api-27", "cuda", "directml", "coreml"] }
+# API 24: Microsoft's DirectML build of ONNX Runtime stops at 1.24 (Windows x64).
+ort = { version = "=2.0.0-rc.13", default-features = false, features = ["std", "load-dynamic", "api-24", "cuda", "directml", "coreml"] }
 
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"
@@ -72,8 +73,9 @@ keyring = { version = "3", features = ["apple-native"] }
 keyring = { version = "3", features = ["windows-native"] }
 webview2-com = "0.39"
 windows-core = "0.62"
-# ReplaceFileW for atomic saves that keep the replaced file's ACL (src/atomic_save.rs)
-windows = { version = "0.62", features = ["Win32_Foundation", "Win32_Storage_FileSystem", "Win32_Globalization"] }
+# ReplaceFileW for atomic saves that keep the replaced file's ACL (src/atomic_save.rs);
+# LibraryLoader for ONNX Runtime's DLL folder and the DirectML check (src/native/onnx.rs)
+windows = { version = "0.62", features = ["Win32_Foundation", "Win32_Storage_FileSystem", "Win32_Globalization", "Win32_System_LibraryLoader"] }
 
 # Android: reqwest's certificate checks ask the system through the JVM, which
 # rustls-platform-verifier must be given once (src/mobile.rs).
