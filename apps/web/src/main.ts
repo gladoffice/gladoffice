@@ -135,7 +135,10 @@ applyDocumentLanguage(language)
 followMotionLevel()
 // the top bar is the title bar of the desktop app and the installed app (shell.md, Header)
 startTitleBar()
-mount(App, { target: document.querySelector('#app')! })
+const appRoot = document.querySelector('#app')!
+// the HTML's own first paint, replaced in the same task (shell.md, Home › Heading first)
+appRoot.replaceChildren()
+mount(App, { target: appRoot })
 startWorkspace()
 shellUp()
 // after the first paint, in one chunk: the app's rule for middle, Ctrl and ⌘ clicks (shell.md,

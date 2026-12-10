@@ -89,6 +89,26 @@ input {
   height: 100dvh;
   min-height: 360px;
 }
+/* Home's heading from the HTML, on phones only, where the theme script allows it (shell.md,
+   Home › Heading first); a wider Home has the Open button beside it, which this lacks */
+.first-paint {
+  display: none;
+}
+@media (max-width: 650px) {
+  :root[data-first-paint] .first-paint {
+    display: contents;
+  }
+}
+.first-paint-panels {
+  flex: 1;
+  min-height: 0;
+}
+/* Home takes its scrollbar's room off the end gutter (--home-scrollbar), which nothing
+   measures here: no scrollbar and no room for one gives the same column */
+.first-paint .home-panel {
+  overflow: hidden;
+  scrollbar-gutter: auto;
+}
 /* A tab is shaped like a browser's (docs/spec/shell.md, Header › Tabs › Look): rounded top
    corners and, at its foot, curves outward into the bar's bottom line. The shape is drawn by
    two properties, so its sides and the foot curves (::before and ::after, which mirror

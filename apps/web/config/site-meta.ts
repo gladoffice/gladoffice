@@ -24,7 +24,14 @@ import { GLADAUDIO_MINOR, GLADAUDIO_SCHEMA } from '../../../packages/audio-core/
 import { gladaudioSchema } from '../../../packages/audio-core/src/project-schema'
 import { METADATA_JSON_SCHEMA } from '../../../packages/gladformat/src/metadata'
 import { sitePagePath } from '../src/site-links'
-import { headTags, hreflang, OG_IMAGE, SITE_PAGES, siteLangs } from './site-pages'
+import {
+  headTags,
+  hreflang,
+  lowPriorityScripts,
+  OG_IMAGE,
+  SITE_PAGES,
+  siteLangs,
+} from './site-pages'
 import { sitemapIndexXml } from './sitemap-index'
 import { escapeMarkup } from '../../../packages/platform/src/escape'
 
@@ -196,7 +203,10 @@ export function siteMetaFiles(siteUrl: string): Record<string, string> {
   }
 }
 
-/** Adds the JSON-LD to the home page, emits the files, and serves them in dev. */
+/**
+ * Adds the JSON-LD to the home page, lowers its scripts' priority (site-pages.ts), emits the
+ * files, and serves them in dev.
+ */
 export function siteMeta(options: { siteUrl: string }): Plugin {
   return {
     name: 'gladoffice-site-meta',
@@ -204,9 +214,11 @@ export function siteMeta(options: { siteUrl: string }): Plugin {
       order: 'post',
       handler(html, context) {
         if (!/(^|\/)index\.html$/.test(context.path)) return html
-        return html.replace(
-          '</head>',
-          `${appHeadTags(options.siteUrl, html)}\n${jsonLdScript(options.siteUrl)}\n</head>`,
+        return lowPriorityScripts(
+          html.replace(
+            '</head>',
+            `${appHeadTags(options.siteUrl, html)}\n${jsonLdScript(options.siteUrl)}\n</head>`,
+          ),
         )
       },
     },

@@ -1103,8 +1103,21 @@ window` (`e2e/web/layout.spec.ts`).
   `--home-scrollbar`), so the column is as wide as with no scrollbar and the create rows
   keep the sums of Balanced create rows (6 + 5 at 1366 px, 2026-11-27). A new link
   (`/#/new/<type>`) opens its tab only after that first frame.
-  Mounted on its own (the unit tests), Home draws everything at once. Acceptance: `Home
-draws its heading first and the rest after the first paint`, `Home takes its scrollbar's
+  Mounted on its own (the unit tests), Home draws everything at once.
+  On a phone (650 px wide or less) the page's HTML already holds an empty top bar and Home's
+  English heading and note (2026-12-10, mobile LCP; docs/perf.md, Heading in the HTML), so
+  they paint after the HTML and CSS, before the app's JavaScript has loaded; the app's script
+  and its preloads load at low priority so the stylesheets come first. The page's inline
+  theme script shows them only when the app will start in English on Home with its heading
+  shown: no `?lang=`, an empty address or a new link (`#/new/…`), the heading not hidden in
+  Settings, and the stored language English or, with none stored, a first browser language
+  that is English. The app's first mount replaces them in the same task, at the same place,
+  so nothing flashes or moves; any other case, a wider window or a refused script shows
+  nothing until the app mounts, as before. Acceptance: `the page's HTML shows Home's English
+heading only when the app starts in English on Home` (`apps/web/tests/site-pages.test.ts`),
+  `on a phone Home's heading paints from the HTML before the app's script, where the app
+draws it` (`e2e/web/startup-performance.spec.ts`), `Home draws its heading first and the rest
+after the first paint`, `Home takes its scrollbar's
 room off the inline-end gutter, so the create rows keep their sums`
   (`apps/web/tests/components/home.test.ts`), `Home create cards wrap into two balanced rows
 of up to seven (6 + 5 for eleven), never a lonely card` (`e2e/web/home-layout.spec.ts`).

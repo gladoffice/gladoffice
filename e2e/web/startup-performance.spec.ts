@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { expect, test } from '@playwright/test'
 import { editor, fallbackFileApis } from './helpers'
+import { en as enStrings } from '../../apps/web/src/i18n/en'
 
 test('an editor first open leaves the Home template strip unloaded until Home is opened', async ({
   page,
@@ -98,6 +99,35 @@ test('a new song on a phone opens without layout shifts', async ({ page }) => {
     () => (window as unknown as { musicShifts: number[] }).musicShifts,
   )
   expect(shifts.reduce((sum, value) => sum + value, 0)).toBeLessThan(0.005)
+})
+
+test.describe('Home heading in the HTML', () => {
+  // the app's script stays refused for as long as the test refuses it
+  test.use({ serviceWorkers: 'block', locale: 'en-US' })
+
+  test("on a phone Home's heading paints from the HTML before the app's script, where the app draws it", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 412, height: 823 })
+    const scripts = /\.js(\?|$)/
+    await page.route(scripts, (route) => route.abort())
+    await page.goto('/')
+    const heading = page.locator('h1')
+    await expect(heading).toHaveText(enStrings.slogan)
+    const fromHtml = await heading.boundingBox()
+    await page.unroute(scripts)
+    await page.reload()
+    await expect(page.locator('#home-panel h1')).toHaveText(enStrings.slogan)
+    await expect(page.locator('.first-paint')).toHaveCount(0)
+    // once Home has measured its scrollbar's room (--home-scrollbar), which a phone's overlay
+    // scrollbar does not take
+    await expect.poll(() => page.locator('#home-panel h1').boundingBox()).toEqual(fromHtml)
+    // in another language the HTML's English heading never shows
+    await page.evaluate(() => localStorage.setItem('gladoffice.ui.language', 'de'))
+    await page.route(scripts, (route) => route.abort())
+    await page.goto('/')
+    await expect(page.locator('.first-paint h1')).toBeHidden()
+  })
 })
 
 test('Home draws visible previews and loads the last card when scrolled into view', async ({

@@ -210,3 +210,58 @@ mostly the initial JavaScript and CSS on the preset's network (about 200 KB gzip
 first paint). Runs whose LCP stayed over 2.5 s had a slow first paint in the observed trace
 (the preview server and the mount task slowed by load: initial requests ending at 0.6–1 s
 instead of 0.2 s). The release measurement on an idle machine is still to be done.
+
+## Heading in the HTML (perf/lcp-static-heading, 2026-12-10)
+
+On build b38u, idle (load about 2), every page's mobile LCP was 3.11–3.21 s: the LCP element
+is Home's heading, and the page painted nothing until the 28 initial scripts (about 200 KB
+before the first paint) had loaded and mounted the app. Lighthouse's simulated LCP counts every
+request that ended before the observed paint, and the scripts' High priority made them count as
+render-blocking.
+
+Fix (shell.md, Home › Heading first): on a phone the HTML holds an empty top bar and Home's
+English heading and note, shown by the inline theme script only when the app will start in
+English on Home with its heading; the app's first mount replaces them at the same place. The
+app's module script and its preloads load with `fetchpriority="low"`, so the stylesheets come
+first.
+
+Measured on the built preview (`vite preview` on 4183, `lighthouse-pages.mjs --presets mobile
+--runs 3 --lcp`, the tool from docs/release-prep), medians of three runs, load 1.4–3:
+
+| Variant                         | home | docs | music |
+| ------------------------------- | ---- | ---- | ----- |
+| before                          | 3.14 | 3.16 | 3.21  |
+| heading in the HTML only        | 2.56 | 2.59 | 2.72  |
+| low-priority scripts only       | 3.13 | 3.17 | 3.27  |
+| heading in the HTML + low prio. | 2.45 | 2.31 | 2.43  |
+
+Then every page, A/B at the same load: the final build's `index.html` without the change (A)
+and with it (B), page by page, load 1.9–3.7 (`../tmp/lcp-static/ab.sh`):
+
+| Page   | Mobile LCP A → B (s) | B's three runs   | CLS A → B     | Score A → B |
+| ------ | -------------------- | ---------------- | ------------- | ----------- |
+| home   | 3.13 → 2.42          | 2.42, 2.11, 2.56 | 0.001 → 0.001 | 88 → 92     |
+| docs   | 3.17 → **2.76**      | 2.59, 2.90, 2.76 | 0.011 → 0.011 | 75 → 81     |
+| sheets | 3.14 → 2.30          | 2.41, 2.26, 2.30 | 0.008 → 0.008 | 62 → 70     |
+| slides | 3.17 → 2.44          | 2.44, 2.77, 2.26 | 0.008 → 0.008 | 85 → 89     |
+| design | 3.16 → **2.75**      | 2.96, 2.75, 2.26 | 0.018 → 0.018 | 84 → 90     |
+| web    | 3.17 → 2.16          | 2.16, 2.01, 2.45 | 0.007 → 0.007 | 83 → 93     |
+| movie  | 3.20 → 2.28          | 2.27, 2.88, 2.28 | 0.020 → 0.020 | 85 → 90     |
+| pdf    | 3.17 → 2.30          | 2.30, 2.27, 2.57 | 0.005 → 0.005 | 84 → 91     |
+| image  | 3.13 → 2.41          | 2.41, 2.41, 2.11 | 0.016 → 0.016 | 87 → 96     |
+| svg    | 3.13 → 2.41          | 2.87, 2.11, 2.41 | 0.014 → 0.014 | 88 → 96     |
+| code   | 3.14 → 2.11          | 2.11, 2.00, 2.26 | 0.005 → 0.005 | 86 → 96     |
+| music  | 3.15 → 2.26          | 2.72, 2.26, 2.26 | 0.006 → 0.006 | 87 → 94     |
+| audio  | 3.16 → **2.57**      | 2.30, 2.72, 2.57 | 0.006 → 0.006 | 88 → 96     |
+
+Simulated FCP falls from 2.85 s to 1.06 s with both. The LCP left is a race in the observed
+trace: in runs where the scripts finish before the heading paints (about 30 ms after the last
+stylesheet, on an unthrottled local server) Lighthouse still counts their bytes, and LCP is
+about 2.7–2.9 s; where they finish after it, about 2.1–2.3 s. Across the 39 runs of all 13
+pages, LCP followed the script bytes finished before the paint (100 KB → 1.83 s, 150 KB →
+about 2.3 s, 210 KB → about 2.9 s).
+
+Tried and not taken: starting the app's scripts only after the first paint (the inline script
+adds them from a `<template>`) gives 1.07–1.23 s on every run even at load 24, but makes the
+app's start depend on the inline script and its CSP hash, delays the scripts by a round trip
+on a slow network, and reports a CSP issue in Best practices (96); an owner decision.
