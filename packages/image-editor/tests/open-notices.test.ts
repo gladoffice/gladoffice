@@ -17,7 +17,7 @@ afterEach(() => {
 
 /**
  * the browser's decoder as a stub: every file is an image of `width` × `height`; a canvas
- * larger than `canvasArea` has no 2D context
+ * larger than `canvasArea` gives a context that draws nothing, as Chromium's does
  */
 function stubDecoder(width: number, height: number, canvasArea = Infinity) {
   // the File menu's popovers, which jsdom lacks
@@ -31,13 +31,17 @@ function stubDecoder(width: number, height: number, canvasArea = Infinity) {
         public height: number,
       ) {}
       getContext() {
-        if (this.width * this.height > canvasArea) return null
+        const live = this.width * this.height <= canvasArea
+        let filled = false
         return {
           drawImage() {},
           putImageData() {},
-          fillRect() {},
+          clearRect() {},
+          fillRect() {
+            filled = live
+          },
           getImageData: (_x: number, _y: number, w: number, h: number) => ({
-            data: new Uint8ClampedArray(w * h * 4),
+            data: new Uint8ClampedArray(w * h * 4).fill(filled ? 255 : 0),
           }),
         }
       }

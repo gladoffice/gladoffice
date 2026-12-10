@@ -11,6 +11,14 @@ export function drawnPixels(source: CanvasImageSource, width: number, height: nu
   const canvas = new OffscreenCanvas(width, height)
   const ctx = canvas.getContext('2d', { willReadFrequently: true })
   if (!ctx) throw new RangeError(`no 2D canvas of ${width} × ${height} here`)
+  // over the browser's limit Chromium and WebKit still give a context, which draws nothing;
+  // up to 4096 px every engine draws, and that is what the opening falls back to
+  if (Math.max(width, height) > 4096) {
+    ctx.fillRect(0, 0, 1, 1)
+    if (ctx.getImageData(0, 0, 1, 1).data[3] !== 255)
+      throw new RangeError(`no 2D canvas of ${width} × ${height} here`)
+    ctx.clearRect(0, 0, 1, 1)
+  }
   ctx.drawImage(source, 0, 0, width, height)
   return { width, height, data: ctx.getImageData(0, 0, width, height).data }
 }
