@@ -643,6 +643,10 @@ editor's Recognize text reads one picture with its own worker and is not part of
 - **A failing page:** a page whose recognition or drawing throws is left without text, its
   worker is ended and replaced for the next page, and the run goes on; the run's result
   counts it in `pagesFailed`. When no page was read, the run throws the first page's error.
+  A page that could not be drawn fails alone and keeps its worker. A worker whose thread
+  dies (a Web Worker's `error`, a Node thread's `error` or `exit`) fails the page it was
+  reading, since tesseract.js never settles that job, and the run goes on with a fresh
+  worker; a kept worker that died while idle is replaced before the next run uses it.
   A worker that cannot start (language data missing) fails the whole run. Workers are made
   with an `errorHandler`, because tesseract.js otherwise rethrows a failed job inside its
   worker's message handler: in the Office conversion's worker that uncaught error ended the
@@ -696,8 +700,11 @@ Acceptance: `the pool delivers results in page order whatever order the pages fi
 the first one is ready`, `after a run the pool keeps one warm worker and ends the others`, `a failing page is reported
 and the others are kept`, `cancelling the pool ends every worker and rejects at once`,
 `the pool size follows cores, memory, page size and the cap`, `a starting worker reports its
-language download` (`packages/ocr/tests/pool.test.ts`), `a failed recognition never throws
-outside its own promise` (`packages/ocr/tests/worker-options.test.ts`);
+language download`, `a page error that is not the worker’s keeps the worker`, `a worker that
+dies fails its page, and the run goes on with a fresh worker`
+(`packages/ocr/tests/pool.test.ts`), `a failed recognition never throws outside its own
+promise`, `a worker that dies says so, in Node and in a browser`
+(`packages/ocr/tests/worker-options.test.ts`);
 `OCR recognises pages on several workers and adds the text in page order`, `OCR keeps the
 other pages when one page fails`, `cancelling OCR ends every worker`, `OCR draws the next
 pages while the workers read, at most one per worker waiting`, `OCR without a memory figure

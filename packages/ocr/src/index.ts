@@ -7,7 +7,8 @@
  */
 import { createWorker, OEM, type Worker } from 'tesseract.js'
 
-export type { Worker as OcrWorker } from 'tesseract.js'
+/** A tesseract.js worker that also says when its thread died. */
+export type OcrWorker = Worker & { died: Promise<Error> }
 export * from './pool'
 
 export interface OcrWord {
@@ -44,7 +45,7 @@ export async function createOcrWorker(
   langs: string[],
   assets: OcrAssets = {},
   onProgress?: (p: OcrProgress) => void,
-): Promise<Worker> {
+): Promise<OcrWorker> {
   if (!assets.langPath) throw new Error('OCR language data path is not configured')
   const options: Record<string, unknown> = {
     gzip: true,
@@ -58,7 +59,27 @@ export async function createOcrWorker(
   if (assets.workerPath) options.workerPath = assets.workerPath
   if (assets.corePath) options.corePath = assets.corePath
   if (assets.cacheMethod) options.cacheMethod = assets.cacheMethod
-  return createWorker(langs, OEM.LSTM_ONLY, options)
+  const worker = await createWorker(langs, OEM.LSTM_ONLY, options)
+  return Object.assign(worker, { died: deathOf((worker as { worker?: unknown }).worker) })
+}
+
+/**
+ * tesseract.js rejects only a starting worker's promise when its thread crashes; the jobs
+ * of a running one then never settle, so the pool races them against this.
+ */
+function deathOf(thread: unknown): Promise<Error> {
+  return new Promise((resolve) => {
+    const node = thread as { once?(event: string, on: (value: unknown) => void): void }
+    if (typeof node?.once === 'function') {
+      node.once('error', (error) => resolve(error as Error))
+      node.once('exit', (code) => resolve(new Error(`OCR worker exited (${String(code)})`)))
+      return
+    }
+    const web = thread as EventTarget | undefined
+    web?.addEventListener?.('error', (event) =>
+      resolve(new Error((event as ErrorEvent).message || 'OCR worker crashed')),
+    )
+  })
 }
 
 function imageInput(png: Uint8Array): Blob | Buffer {

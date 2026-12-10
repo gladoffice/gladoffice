@@ -230,6 +230,8 @@ it('OCR keeps the other pages when one page fails', async () => {
     workers: 2,
   });
   expect(result).toMatchObject({ pagesProcessed: 4, pagesFailed: 1, words: 4 });
+  // a page that could not be drawn is no fault of its worker: no worker is replaced
+  expect(tesseract.created).toBe(2);
   expect(extractPageText(doc, 2).trim()).toBe('');
   for (const page of [0, 1, 3, 4]) expect(extractPageText(doc, page)).toContain(`Page${page}`);
   doc.dispose();
