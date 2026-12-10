@@ -29,6 +29,7 @@ import { fileNameFor } from '../../doc-name'
 import { scheduleIdle, whenInputRests } from '../../idle'
 import { isViewer, tileKind } from '../../file-kind'
 import { messageForError } from '../error-message'
+import { isInputError } from '@gladoffice/platform/error-report'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { notify } from '../notices.svelte'
 import { refreshRecent } from './recent'
@@ -273,7 +274,13 @@ export async function exportForTab(tab: Tab, requestId: string, file: OfficeFile
     const saved = await exportFromEditor(file)
     tab.send({ type: 'exported', requestId, outcome: saved ? 'saved' : 'canceled' })
   } catch (error) {
-    tab.send({ type: 'exported', requestId, outcome: 'failed', message: messageForError(error) })
+    tab.send({
+      type: 'exported',
+      requestId,
+      outcome: 'failed',
+      message: messageForError(error),
+      ...(isInputError(error) ? { input: true as const } : {}),
+    })
   }
 }
 
@@ -640,7 +647,7 @@ export async function saveTab(
     return true
   } catch (error) {
     if (!isPlatformCancellation(error))
-      notify(() => t('saveFailed', { name: tab.title, error: messageForError(error) }), true)
+      notify(() => t('saveFailed', { name: tab.title, error: messageForError(error) }), error)
     return false
   } finally {
     releaseVersions?.()

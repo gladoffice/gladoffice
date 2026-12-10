@@ -141,6 +141,19 @@ it('an error notice offers Report on GitHub; a status notice does not', async ()
   expect(clipboard[0]).toContain('Editor: shell')
 })
 
+it("an error notice about the user's own input offers no report", async () => {
+  component = mount(Notices, { target: document.body })
+  const { PlatformError } = await import('@gladoffice/platform')
+  const named = new PlatformError('Choose a file name ending in .webm.', 'wrong-extension', 'x')
+  notify(() => 'Could not save: choose a file name ending in .webm.', named)
+  notify(() => 'Could not save: disk full', new Error('disk full'))
+  flushSync()
+  const [input, unexpected] = document.querySelectorAll<HTMLElement>('.notice')
+  expect(input!.getAttribute('role')).toBe('alert')
+  expect(within(input!).queryByRole('button', { name: 'copyErrorDetails' })).toBeNull()
+  expect(within(unexpected!).getByRole('button', { name: 'copyErrorDetails' })).toBeTruthy()
+})
+
 it('the report notice links to the prefilled issue page in a new tab', async () => {
   component = mount(Notices, { target: document.body })
   const { errorDetailsCopied } = await import('../../src/lib/bug-report')

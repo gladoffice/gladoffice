@@ -401,7 +401,14 @@ folder of that name, such a start is left to the system rather than one level to
 `last-folder.json` is readable by its user only (Unix mode 0600 from its creation).
 When none of them exists the dialog is left to the system. A dialog that is cancelled
 changes nothing, the app creates no folder for this (no `GladOffice` folder in Documents),
-and the folder picker (`pick_folder`) is unchanged. The page's path is only a hint for
+and the folder picker (`pick_folder`) starts this way only when the page names a document:
+Version history › Keep history in a folder… passes the document's path (a file's, or a
+document folder's) as `currentPath`, so the dialog starts in the folder that holds the
+document ([git-folder.md](git-folder.md), Turning it on; the path counts when it, or the
+folder holding it, was granted: a document folder saved into a picked folder), else in the last folder,
+Documents or home, and a folder picked there does not become the last folder; without a path
+(a document folder's Save As) the start is left to the system as before (desktop trial
+build, 2026-12-09). The page's path is only a hint for
 where the dialog starts: it grants nothing, and a relative one is ignored. The web app
 and the mobile app are unchanged (a browser chooses its own start folder and takes no
 `currentPath`; the mobile app has no native dialog). **Clear all data** deletes
@@ -425,8 +432,11 @@ native dialog to start in that file's folder`, `a copy's Save As starts in its s
 file's folder`, `a new document's Save As and an export send no current path`, `the open
 dialog sends no current path`. Shell: `a copy’s Save As asks the dialog to start beside the
 tab’s own file` (`apps/web/tests/workspace-save-as.test.ts`). Native, also:
-`only_a_plain_suggested_name_reaches_the_dialog`
-(`start_folder.rs`), `holds_matches_an_exact_grant_or_a_granted_folder_itself`
+`only_a_plain_suggested_name_reaches_the_dialog`,
+`a_document_folder_starts_in_the_folder_that_holds_it`
+(`start_folder.rs`), `the folder dialog starts where the document is`
+(`packages/platform/tests/tauri-git.test.ts`), `keeping history asks the folder dialog to
+start at the document` (`apps/web/tests/workspace-git-folder.test.ts`), `holds_matches_an_exact_grant_or_a_granted_folder_itself`
 (`granted_paths.rs`).
 
 ## Window frame

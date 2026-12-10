@@ -12,7 +12,7 @@
   let { copyError }: { copyError?: ToastReport } = $props()
   let toast = $state.raw<ToastData | null>(null)
   // docs/spec/quality.md, Bug reports: an error toast offers Copy error details
-  const reportable = $derived(toast?.kind === 'error' && !!copyError?.can())
+  const reportable = $derived(toast?.kind === 'error' && !!copyError?.can(toast.error))
   let visible = $state(false)
   let pill = $state<HTMLElement>()
   let hideTimer = 0,
@@ -52,7 +52,7 @@
         ? 5000
         : next.kind === 'success'
           ? 2000
-          : next.kind === 'error' && copyError?.can()
+          : next.kind === 'error' && copyError?.can(next.error)
             ? 8000
             : 4000)
     hideTimer = window.setTimeout(hide, shownMs)

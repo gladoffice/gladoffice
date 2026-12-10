@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { MessageChannel } from 'node:worker_threads'
 import { expect, it, vi } from 'vitest'
+import { isInputError } from '@gladoffice/platform/error-report'
 import { createEditorFileBridge } from '../src/editor-file-bridge'
 
 const file = {
@@ -78,6 +79,22 @@ it('live export acknowledgements retain success cancellation and failure semanti
   expect(await saved).toBe(true)
   expect(await canceled).toBe(false)
   await failure
+  expect(isInputError(await failed.catch((error: unknown) => error))).toBe(false)
+})
+it("an export refused for its file name reaches the frame as the user's input", async () => {
+  const send = vi.fn()
+  const bridge = createEditorFileBridge({ kind: 'slides', send })
+  const refused = bridge.exportFile(file).catch((error: unknown) => error)
+  bridge.receive({
+    type: 'exported',
+    requestId: send.mock.calls[0][0].requestId,
+    outcome: 'failed',
+    message: 'Choose a file name ending in .webm.',
+    input: true,
+  })
+  const error = await refused
+  expect((error as Error).message).toBe('Choose a file name ending in .webm.')
+  expect(isInputError(error)).toBe(true)
 })
 it('an AI output opens in the background, a user copy in front', () => {
   const send = vi.fn()

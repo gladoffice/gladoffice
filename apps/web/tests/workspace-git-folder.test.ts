@@ -2,6 +2,7 @@
 // @vitest-environment jsdom
 // Git folders through the shell's real save, restore and stop (docs/spec/git-folder.md).
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { isInputError } from '@gladoffice/platform/error-report'
 import type {
   EditorCapture,
   EditorContext,
@@ -210,6 +211,18 @@ it('turning history on commits the document on disk as it is and writes nothing'
   f.git.enable.mockRejectedValueOnce(new Error('The repository filters files.'))
   expect(await shell.enableGitFolder(tab)).toBe(false)
   expect(f.notify.mock.calls.at(-1)![0]()).toBe('The repository filters files.')
+})
+
+it('keeping history asks the folder dialog to start at the document', async () => {
+  f.folders.clear()
+  const tab = await mounted()
+  expect(await shell.enableGitFolder(tab)).toBe(false)
+  expect(f.git.pickFolder).toHaveBeenCalledWith('/work/report')
+  // a folder that does not hold the document is the user's pick: told, not reported
+  f.git.pickFolder.mockImplementation(async () => '/elsewhere')
+  f.git.enable.mockRejectedValueOnce(new Error('/elsewhere does not hold /work/report.'))
+  expect(await shell.enableGitFolder(tab)).toBe(false)
+  expect(isInputError(f.notify.mock.calls.at(-1)![1])).toBe(true)
 })
 
 it('a save outside a git folder keeps a local version as before', async () => {

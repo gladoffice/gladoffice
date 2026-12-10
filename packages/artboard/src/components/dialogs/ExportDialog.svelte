@@ -82,7 +82,7 @@
   /** why the last export failed, shown in the dialog until the next try */
   let failure = $state<string | null>(null)
   /** what the failure's Report on GitHub reports (docs/spec/quality.md, Bug reports) */
-  let failureError: unknown
+  let failureError = $state.raw<unknown>()
   let kind = $state<DocKind>(resolveKind(editor.doc))
   let htmlFormat = $state<'folder' | 'single' | null>(null)
   const htmlChoice = $derived(htmlFormat ?? htmlOutputFor(kind))
@@ -706,6 +706,7 @@
       {exporting}
       {progress}
       {failure}
+      {failureError}
       copyImage={canCopyImage && (format === 'png' || format === 'jpeg')}
       onExport={handleExport}
       onCancel={() => videoAbort?.abort()}

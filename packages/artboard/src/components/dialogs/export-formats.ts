@@ -240,5 +240,6 @@ export const videoNotice = (
             credit: OPENH264_CREDIT,
           }),
     )
-  return lines.length ? t('Exported. {notes}', { notes: lines.join(' ') }) : t('Exported')
+  // a line each: some notes end in names or in Cisco's credit, with no full stop of their own
+  return lines.length ? t('Exported. {notes}', { notes: lines.join('\n') }) : t('Exported')
 }

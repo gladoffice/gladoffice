@@ -110,7 +110,7 @@ export async function saveLinked(tab: Tab): Promise<boolean> {
     return true
   } catch (error) {
     if (!isPlatformCancellation(error))
-      notify(() => t('saveFailed', { name: tab.title, error: messageForError(error) }), true)
+      notify(() => t('saveFailed', { name: tab.title, error: messageForError(error) }), error)
     return false
   } finally {
     tab.saving = false

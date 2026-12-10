@@ -219,6 +219,8 @@
 .notice > span {
   min-width: 0;
   overflow-wrap: anywhere;
+  /* an editor's notes arrive one per line (the video export notice) */
+  white-space: pre-line;
 }
 .connection {
   font-size: 12px;

@@ -11,6 +11,7 @@ import {
   errorDetails,
   browserAndSystem,
   formatErrorReport,
+  isInputError,
   issueUrl,
   lastUncaughtError,
   recordUncaughtError,
@@ -18,6 +19,7 @@ import {
   setReportFileNames,
   watchUncaughtErrors,
 } from '../src/error-report'
+import { PlatformError } from '../src/errors'
 
 describe('error reports', () => {
   it('an error report names version, browser, editor and error, and no document content', () => {
@@ -158,6 +160,27 @@ describe('editor errors and uncaught errors', () => {
     expect(handler).toHaveBeenNthCalledWith(2, { message: 'Plain message' })
     setEditorErrorHandler(undefined)
   })
+
+  it("a refusal about the user's own input offers no report", () => {
+    setEditorErrorHandler(vi.fn())
+    const named = new PlatformError('Choose a file name ending in .webm.', 'wrong-extension', 'x')
+    expect(isInputError(named)).toBe(true)
+    // the shell's export rewords it in the UI language, the cause still says what it was
+    expect(isInputError(new Error('Wählen Sie .webm', { cause: named }))).toBe(true)
+    // the frame's error, from the shell's `exported` answer
+    expect(isInputError(Object.assign(new Error('Choose…'), { input: true }))).toBe(true)
+    expect(canCopyEditorError(named)).toBe(false)
+    for (const unexpected of [
+      new PlatformError('Write failed: disk full', 'io-error', 'x'),
+      new Error('Export failed'),
+      'Plain message',
+      undefined,
+    ]) {
+      expect(isInputError(unexpected)).toBe(false)
+      expect(canCopyEditorError(unexpected)).toBe(true)
+    }
+    setEditorErrorHandler(undefined)
+  })
 })
 
 const CHROME_WINDOWS =
@@ -253,7 +276,13 @@ describe('the GitHub issue page', () => {
     expect(body).not.toContain('\uFFFD')
     // the stack is cut before the message: a short message survives a huge stack
     const short = issueParts(
-      issueUrl({ version: '1', userAgent: 'UA', message: 'Short', stack: huge('s'), fileNames: [] }),
+      issueUrl({
+        version: '1',
+        userAgent: 'UA',
+        message: 'Short',
+        stack: huge('s'),
+        fileNames: [],
+      }),
     ).body
     expect(short).toContain('Short')
     expect(short).toContain('at s0 (x.js:0:1)')
@@ -265,7 +294,8 @@ describe('the GitHub issue page', () => {
       version: '1',
       userAgent: 'UA',
       editor: 'docs',
-      message: 'Could not open Quarterly plan.docx; “Budget 2027.xlsx” and photo.heic failed; notes too',
+      message:
+        'Could not open Quarterly plan.docx; “Budget 2027.xlsx” and photo.heic failed; notes too',
       stack: [
         'Error: Could not open Quarterly plan.docx',
         '    at load (blob:https://gladoffice.com/2b9c-41d7)',

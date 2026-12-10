@@ -793,6 +793,8 @@
     flex: 1 1 160px;
     min-width: 0;
     padding-block: 4px;
+    /* an editor's notes arrive one per line (the video export notice) */
+    white-space: pre-line;
   }
   .convert-count {
     padding-inline-end: 8px;

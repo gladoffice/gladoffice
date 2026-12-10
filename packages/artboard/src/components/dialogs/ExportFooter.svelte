@@ -9,6 +9,7 @@
     exporting,
     progress,
     failure,
+    failureError,
     copyImage,
     onExport,
     onCancel,
@@ -21,6 +22,8 @@
     progress: string | null
     /** why the last export failed */
     failure: string | null
+    /** what was thrown: a refusal of the user's own input offers no report */
+    failureError: unknown
     /** whether Copy this page as an image is offered */
     copyImage: boolean
     onExport: () => void
@@ -35,7 +38,7 @@
 {#if failure}
   <p role="alert" class="failure">
     {failure}
-    {#if canCopyEditorError()}
+    {#if canCopyEditorError(failureError)}
       <button
         type="button"
         class="report"
