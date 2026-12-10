@@ -224,19 +224,6 @@ eighths and the kick plays beats 1 and 3, at the same level. It loops: bar 1 sta
 groove and bar 32 is the turnaround (Bb7sus4 to Bb7, the bass walking Bb, C, D back to Eb),
 with no ending, ritardando or fade. Its name and description come with the next translation
 batch.
-**Video scores (owner decision, 2026-11-25).** A piece whose meta says `"collection":
-"video-score"` is a video score (Collections, Video scores): the soundtracks composed for the
-video templates, ids `video-score-001`, … . It still names an ordinary `style` (an existing
-style id) and enters through the same `--add` with the same gate, author and normalising; the
-gate refuses any other `collection` value (`unknown collection <value>`). Its near-duplicate
-check (step 3) runs against the library's pieces of its style, the main library's and the
-shard's alike, and its name must be free across both. `writeIndex` writes it into the shard
-(Served files, `video/`), never into the main catalogue; its file is in `pieces/` as every
-piece's. A full import keeps the shard: its pieces whose ids the source's jobs do not have stay
-with their files, entries and descriptions, their names reserved before the duplicate-name
-step, so a source piece with such a name is the one renamed; a source job that has a shard id
-imports it again. The classical step, the tags, track names and translations read and write
-the library through `readIndex`/`writeIndex`, which join and split the shard, so each keeps it.
 
 **Looping inspirational bed (owner request, 2026-12-10).** One new piece by Fable 5.2 for
 brand and story videos, a website's about page and closing slides: `inspirational-f2`
