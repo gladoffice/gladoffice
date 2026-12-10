@@ -6,7 +6,7 @@ import { fireEvent, waitFor } from '@testing-library/svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { PictureDoc } from '../src/doc'
 import { text2 } from '../src/packs/text2'
-import { commitText, editText, type TextSpec } from '../src/text/commit'
+import { commitText, editText, textAt, type TextSpec } from '../src/text/commit'
 import type { ToolContext } from '../src/tools/context'
 import { mountEditor, press, solid, stubBrowser } from './harness'
 import { pick } from './pick'
@@ -115,6 +115,83 @@ describe('text pack', () => {
     } as never)
   })
   afterEach(() => vi.restoreAllMocks())
+
+  it('a text on a path is drawn a character at a time along it, and moves with Move', async () => {
+    const doc = new PictureDoc(40, 60, solid(40, 60, [255, 255, 255, 255]))
+    const anchor = (x: number, y: number) => ({ x, y, in: null, out: null, smooth: false })
+    const onPath = {
+      ...spec('ABC', {}),
+      path: {
+        path: { closed: false, anchors: [anchor(0, 10), anchor(5, 10), anchor(5, 50)] },
+        offset: 0,
+      },
+    }
+    await commitText(context(doc), onPath)
+    const fills = log.filter((c) => c.op === 'fill')
+    // 5 px advances (10 px × 0.5 a character): A along the top, B and C turned down the side
+    expect(fills.map((c) => c.text)).toEqual(['A', 'B', 'C'])
+    expect(fills[0]!.at).toEqual([0, 10])
+    expect(fills[0]!.axis).toEqual([1, 0])
+    expect(fills[1]!.at[0]).toBeCloseTo(5)
+    expect(fills[1]!.at[1]).toBeCloseTo(10)
+    expect(fills[1]!.axis[0]).toBeCloseTo(0)
+    expect(fills[1]!.axis[1]).toBeCloseTo(1)
+    expect(fills[2]!.at[1]).toBeCloseTo(15)
+    // its source keeps the path; a move carries the path with the text
+    const layer = doc.layers[1]!
+    expect(layer.text!.spec.path!.path.anchors[1]).toMatchObject({ x: 5, y: 10 })
+    // lettering moved by (2, 3): its box was drawn at (-2, -3), its pixels now cover from (0, 0)
+    const movedLayer = { ...layer, pixels: solid(4, 4, [0, 0, 0, 255]) }
+    movedLayer.text = { ...layer.text!, box: [-2, -3, 2, 1] }
+    const now = textAt(movedLayer)
+    expect([now.x, now.y]).toEqual([32, 5])
+    expect(now.path!.path.anchors.map((a) => [a.x, a.y])).toEqual([
+      [2, 13],
+      [7, 13],
+      [7, 53],
+    ])
+    expect(now.path!.offset).toBe(0)
+  })
+
+  it('vertical paragraph text wraps at the frame height into columns from the right', async () => {
+    const doc = new PictureDoc(40, 60, solid(40, 60, [255, 255, 255, 255]))
+    // two 10 px characters a column (25 px high); two 12.5 px columns fit in 25 px, the third not
+    await commitText(context(doc), {
+      ...spec('漢字漢字漢', { vertical: true }),
+      frame: { width: 25, height: 25 },
+    })
+    const fills = log.filter((c) => c.op === 'fill')
+    expect(fills.map((c) => c.text)).toEqual(['漢', '字', '漢', '字'])
+    expect(fills.map((c) => c.at[0])).toEqual([23.75, 23.75, 11.25, 11.25])
+    expect(fills.map((c) => c.at[1])).toEqual([7, 17, 7, 17])
+  })
+
+  it('a vertical paragraph frame narrower than a column still draws its first column', async () => {
+    const doc = new PictureDoc(40, 60, solid(40, 60, [255, 255, 255, 255]))
+    await commitText(context(doc), {
+      ...spec('漢字', { vertical: true }),
+      frame: { width: 5, height: 25 },
+    })
+    expect(log.filter((c) => c.op === 'fill').map((c) => c.text)).toEqual(['漢', '字'])
+  })
+
+  it('lines below a paragraph frame are not drawn', async () => {
+    const doc = new PictureDoc(40, 60, solid(40, 60, [255, 255, 255, 255]))
+    // 5 px a character: "aa ", "bb ", "cc" in a 15 px frame; 12.5 px lines, two fit in 26 px
+    await commitText(context(doc), { ...spec('aa bb cc', {}), frame: { width: 15, height: 26 } })
+    const fills = log.filter((c) => c.op === 'fill')
+    expect(fills.map((c) => c.text)).toEqual(['aa ', 'bb '])
+    expect(fills.map((c) => c.at[0])).toEqual([30, 30])
+    expect(fills[1]!.at[1]).toBeCloseTo(fills[0]!.at[1] + 12.5)
+    expect(doc.layers[1]!.text!.spec.frame).toEqual({ width: 15, height: 26 })
+    // with effects too (the effects drawing lays out its own lines)
+    log.length = 0
+    await commitText(context(doc), {
+      ...spec('aa bb cc', { strokeWidth: 2 }),
+      frame: { width: 15, height: 26 },
+    })
+    expect(log.filter((c) => c.op === 'fill').map((c) => c.text)).toEqual(['aa ', 'bb '])
+  })
 
   it('vertical text runs top to bottom in columns from the right', async () => {
     const doc = new PictureDoc(40, 60, solid(40, 60, [255, 255, 255, 255]))
@@ -242,6 +319,7 @@ describe('text options', () => {
       buttons: 1,
       pointerId: 1,
     })
+    await fireEvent.pointerUp(canvas, { clientX: 190, clientY: 140, button: 0, pointerId: 1 })
     await waitFor(() => expect($('[data-pe-text]')).not.toBeNull())
     const style = $('[data-pe-text]')!.getAttribute('style')!
     expect(style).toContain('writing-mode: vertical-rl')

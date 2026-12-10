@@ -247,6 +247,7 @@ export default {
   foldGroup: 'Sbalit skupinu',
   unfoldGroup: 'Rozbalit skupinu',
   newAdjustmentLayer: 'Nová korekční vrstva',
+  layersHere: 'Layers under the pointer',
   noPixels: 'Aktivní vrstva neobsahuje žádné pixely.',
   lockLayer: 'Zamknout vrstvu',
   unlockLayer: 'Odemknout vrstvu',

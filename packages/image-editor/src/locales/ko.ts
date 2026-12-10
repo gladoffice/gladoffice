@@ -246,6 +246,7 @@ export default {
   foldGroup: '그룹 접기',
   unfoldGroup: '그룹 펼치기',
   newAdjustmentLayer: '새 조정 레이어',
+  layersHere: 'Layers under the pointer',
   noPixels: '활성 레이어에 픽셀이 없습니다.',
   lockLayer: '레이어 잠금',
   unlockLayer: '레이어 잠금 해제',

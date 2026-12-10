@@ -13361,6 +13361,36 @@
           "stroke": {
             "type": "string"
           },
+          "strokeAlign": {
+            "enum": [
+              "inside",
+              "center",
+              "outside"
+            ]
+          },
+          "strokeCap": {
+            "enum": [
+              "butt",
+              "round",
+              "square"
+            ]
+          },
+          "strokeDash": {
+            "items": {
+              "maximum": 100,
+              "minimum": 0,
+              "type": "number"
+            },
+            "maxItems": 8,
+            "type": "array"
+          },
+          "strokeJoin": {
+            "enum": [
+              "miter",
+              "round",
+              "bevel"
+            ]
+          },
           "strokeWidth": {
             "maximum": 100,
             "minimum": 1,
@@ -13414,6 +13444,50 @@
           },
           "vertical": {
             "type": "boolean"
+          },
+          "warp": {
+            "properties": {
+              "bend": {
+                "maximum": 100,
+                "minimum": -100,
+                "type": "number"
+              },
+              "distortH": {
+                "maximum": 100,
+                "minimum": -100,
+                "type": "number"
+              },
+              "distortV": {
+                "maximum": 100,
+                "minimum": -100,
+                "type": "number"
+              },
+              "style": {
+                "enum": [
+                  "none",
+                  "arc",
+                  "arcLower",
+                  "arcUpper",
+                  "arch",
+                  "bulge",
+                  "shellLower",
+                  "shellUpper",
+                  "flag",
+                  "wave",
+                  "fish",
+                  "rise",
+                  "fisheye",
+                  "inflate",
+                  "squeeze",
+                  "twist"
+                ],
+                "required": true
+              },
+              "vertical": {
+                "type": "boolean"
+              }
+            },
+            "type": "object"
           },
           "x": {
             "type": "number",
@@ -15382,8 +15456,33 @@
           "font": {
             "type": "string"
           },
+          "height": {
+            "maximum": 100000,
+            "minimum": 1,
+            "type": "number",
+            "unit": "px"
+          },
           "italic": {
             "type": "boolean"
+          },
+          "path": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            },
+            "maxItems": 500,
+            "minItems": 2,
+            "type": "array"
+          },
+          "pathOffset": {
+            "maximum": 100000,
+            "minimum": 0,
+            "type": "number",
+            "unit": "px"
           },
           "shadow": {
             "type": "boolean"
@@ -15412,6 +15511,56 @@
           },
           "vertical": {
             "type": "boolean"
+          },
+          "warp": {
+            "properties": {
+              "bend": {
+                "maximum": 100,
+                "minimum": -100,
+                "type": "number"
+              },
+              "distortH": {
+                "maximum": 100,
+                "minimum": -100,
+                "type": "number"
+              },
+              "distortV": {
+                "maximum": 100,
+                "minimum": -100,
+                "type": "number"
+              },
+              "style": {
+                "enum": [
+                  "none",
+                  "arc",
+                  "arcLower",
+                  "arcUpper",
+                  "arch",
+                  "bulge",
+                  "shellLower",
+                  "shellUpper",
+                  "flag",
+                  "wave",
+                  "fish",
+                  "rise",
+                  "fisheye",
+                  "inflate",
+                  "squeeze",
+                  "twist"
+                ],
+                "required": true
+              },
+              "vertical": {
+                "type": "boolean"
+              }
+            },
+            "type": "object"
+          },
+          "width": {
+            "maximum": 100000,
+            "minimum": 1,
+            "type": "number",
+            "unit": "px"
           },
           "x": {
             "required": true,

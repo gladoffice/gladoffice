@@ -5,7 +5,8 @@
 // are columns from the right, the characters of East Asian scripts stand upright one under
 // the other, other runs (Latin letters, digits) lie on their side, turned a quarter clockwise.
 import type { TextSpec } from './commit'
-import { canvasMeasure, cssFont, layoutLines, LINE, splitLines, underline } from './layout'
+import { canvasMeasure, cssFont, drawnLines, LINE, splitLines, underline } from './layout'
+import { alongPath } from './on-path'
 import { baseStyle, type Run, type RunStyle } from './runs'
 import type { TextExtra } from './extra'
 
@@ -49,10 +50,34 @@ function layout(
   paint: Paint,
 ): void {
   const fallback = baseStyle(spec)
+  if (spec.path) {
+    // one line, a character at a time along the path, turned to it; no underline
+    c.textAlign = 'left'
+    c.textBaseline = 'alphabetic'
+    const chars = splitLines(runs, fallback)
+      .flatMap((line) => line.pieces)
+      .flatMap((p) =>
+        [...p.text].map((text) => ({ text, style: { ...p.style, underline: false } })),
+      )
+    const advances = chars.map(({ text, style }) => {
+      c.font = cssFont(style)
+      return c.measureText(text).width
+    })
+    for (const { index, x, y, angle } of alongPath(spec.path.path, spec.path.offset, advances)) {
+      const { text, style } = chars[index]!
+      c.save()
+      c.translate(x, y)
+      c.rotate(angle)
+      c.font = cssFont(style)
+      paint(text, 0, 0, style, advances[index]!, 'line')
+      c.restore()
+    }
+    return
+  }
   if (!vertical) {
     c.textAlign = 'left'
     c.textBaseline = 'alphabetic'
-    for (const line of layoutLines(runs, spec.x, spec.y, canvasMeasure(c), fallback))
+    for (const line of drawnLines(runs, spec.x, spec.y, canvasMeasure(c), fallback, spec.frame))
       for (const p of line.pieces) {
         c.font = cssFont(p.style)
         paint(p.text, p.x, p.baseline, p.style, p.width, 'line')
@@ -60,27 +85,45 @@ function layout(
     return
   }
   c.textBaseline = 'middle'
+  // a vertical paragraph text: columns wrap at the frame's height, and the ones past its left
+  // edge are not drawn (Tools › Text: Paragraph text)
+  const frame = spec.frame
+  const bottom = frame ? spec.y + frame.height : Infinity
+  const leftmost = frame ? spec.x - frame.width - 0.5 : -Infinity
   let right = spec.x
+  let columns = 0
   for (const { pieces, style } of splitLines(runs, fallback)) {
     const width = Math.max(style.size, ...pieces.map((p) => p.style.size)) * LINE
-    const cx = right - width / 2
-    right -= width
-    let y = spec.y
+    let cx = 0
+    let y = 0
+    const column = () => {
+      columns++
+      cx = right - width / 2
+      right -= width
+      y = spec.y
+    }
+    column()
     for (const piece of pieces) {
       c.font = cssFont(piece.style)
       for (const seg of segments(piece.text)) {
-        if (seg.upright) {
-          c.textAlign = 'center'
-          paint(seg.text, cx, y + piece.style.size / 2, piece.style, piece.style.size, 'upright')
-          y += piece.style.size
-        } else {
-          const along = c.measureText(seg.text).width
-          c.save()
-          c.translate(cx, y)
-          c.rotate(Math.PI / 2)
-          c.textAlign = 'left'
-          paint(seg.text, 0, 0, piece.style, along, 'sideways')
-          c.restore()
+        // sideways runs break between words in a frame
+        const units = seg.upright || !frame ? [seg.text] : (seg.text.match(/\S+\s*|\s+/g) ?? [])
+        for (const unit of units) {
+          const along = seg.upright ? piece.style.size : c.measureText(unit).width
+          if (y + along > bottom + 0.5 && y > spec.y) column()
+          // the first column always: a frame narrower than one still shows its text
+          if (right < leftmost && columns > 1) return
+          if (seg.upright) {
+            c.textAlign = 'center'
+            paint(unit, cx, y + piece.style.size / 2, piece.style, along, 'upright')
+          } else {
+            c.save()
+            c.translate(cx, y)
+            c.rotate(Math.PI / 2)
+            c.textAlign = 'left'
+            paint(unit, 0, 0, piece.style, along, 'sideways')
+            c.restore()
+          }
           y += along
         }
       }

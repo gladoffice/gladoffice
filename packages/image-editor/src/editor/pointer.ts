@@ -13,15 +13,30 @@ import { capturePaintTarget, refusesLocked } from './lock'
 import { closePopups } from './popups'
 import { endPress, insideSelection, select, setSelection } from './select'
 import type { EditorState } from './state.svelte'
-import { commitText, textClick } from './text.svelte'
+import { commitText, textClick, textFrame } from './text.svelte'
 import { editing, finishPending, selectLayer } from './commands'
 import {
   cancelTransform,
   commitTransform,
   layerAt,
+  layersAt,
   renderTransform,
   startTransform,
 } from './transform'
+
+/**
+ * a right-click with the Move tool: the layers that show under the pointer, the topmost
+ * first, as a menu to pick the active one from (Tools › Move, Photoshop's); none, no menu
+ */
+export function onContextMenu(ed: EditorState, e: MouseEvent) {
+  e.preventDefault()
+  if (ed.tool !== 'move' || ed.moving || ed.mode || !ed.canvas) return
+  const layers = layersAt(ed.doc, ...toPicture(ed.view, ...local(ed, e)))
+  if (!layers.length) return
+  ed.flyout = null
+  ed.barMenu = null
+  ed.menu = { id: 'layers', x: e.clientX, y: e.clientY, layers }
+}
 
 function fingers(ed: EditorState): Fingers {
   const [[ax, ay], [bx, by]] = [...ed.touches.values()] as [[number, number], [number, number]]
@@ -44,6 +59,7 @@ export function dropGesture(ed: EditorState) {
   }
   ed.grab = null
   ed.marquee = null
+  ed.textPress = null
   ed.lasso = null
   ed.patchDrag = null
   ed.pan = null
@@ -53,7 +69,15 @@ export function dropGesture(ed: EditorState) {
 /** a press on the canvas is held (a stroke, a drag, a tool's own press) */
 export const held = (ed: EditorState) =>
   ed.pressing ||
-  !!(ed.stroke || ed.pointerTool || ed.grab || ed.marquee || ed.lasso || ed.patchDrag)
+  !!(
+    ed.stroke ||
+    ed.pointerTool ||
+    ed.grab ||
+    ed.marquee ||
+    ed.textPress ||
+    ed.lasso ||
+    ed.patchDrag
+  )
 
 export interface CommandOptions {
   ready?: Promise<unknown>
@@ -300,7 +324,8 @@ export function onPointerDown(ed: EditorState, e: PointerEvent) {
     // keep the focus from moving to the canvas, which would close the new text box; the box
     // opens in its turn, so following commands can find and apply it
     e.preventDefault()
-    return void ed.enqueue(() => textClick(ed, px, py), { press: false, finish: false })
+    ed.textPress = { from: [px, py], to: [px, py] }
+    return
   }
   if (tool === 'move') {
     if (ed.moving?.framed) {
@@ -380,6 +405,10 @@ export function onPointerMove(ed: EditorState, e: PointerEvent) {
     }
     recomposite(ed, stroke.stroke.box)
     return
+  }
+  if (ed.textPress) {
+    ed.textPress.to = [px, py]
+    return draw(ed)
   }
   if (marquee) {
     marquee.to = [px, py]
@@ -486,6 +515,17 @@ async function release(ed: EditorState, e: PointerEvent) {
       renderTransform(ed)
       commitTransform(ed)
     } else cancelTransform(ed)
+  }
+  if (ed.textPress) {
+    const { from, to } = ed.textPress
+    ed.textPress = null
+    draw(ed)
+    // farther than 4 screen px: a paragraph frame; else a click
+    const dragged = Math.hypot(to[0] - from[0], to[1] - from[1]) * ed.view.zoom > 4
+    void ed.enqueue(() => (dragged ? textFrame(ed, from, to) : textClick(ed, ...from)), {
+      press: false,
+      finish: false,
+    })
   }
   if (ed.marquee) {
     const m = ed.marquee

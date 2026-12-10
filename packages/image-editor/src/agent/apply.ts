@@ -76,6 +76,7 @@ import { LAYER_EXTRA_OP_NAMES, layerExtraOp, shapeLabel } from './layer-extras'
 import { LAYER_TOOL_OP_NAMES, layerToolOp } from './layer-tools'
 import { frameOp } from './frames'
 import { layerStyleOp } from './layer-style'
+import { warpOf } from './fields'
 import { INFO_OP, setPictureInfo } from './info'
 import { NEW_IMAGE_OP, newImage } from './new-image'
 import { RECOGNIZE_TEXT_OP, recognizeText, type OcrRead } from './ocr'
@@ -817,7 +818,25 @@ async function other(
     }
     case 'text': {
       const color = (raw.color as string | undefined) ?? 'foreground'
+      if ((raw.width === undefined) !== (raw.height === undefined))
+        throw fail('paragraph text takes both width and height, or neither', def)
+      const frame =
+        raw.width === undefined
+          ? undefined
+          : { width: raw.width as number, height: raw.height as number }
+      const warp = warpOf(raw.warp)
+      const line = raw.path as [number, number][] | undefined
+      const path = line && {
+        path: {
+          closed: false,
+          anchors: line.map(([x, y]) => ({ x, y, in: null, out: null, smooth: false })),
+        },
+        offset: (raw.pathOffset as number | undefined) ?? 0,
+      }
       await env.text!(doc, {
+        ...(path ? { path } : {}),
+        ...(frame ? { frame } : {}),
+        ...(warp ? { warp } : {}),
         x: raw.x as number,
         y: raw.y as number,
         value: raw.text as string,
@@ -828,7 +847,23 @@ async function other(
         underline: raw.underline === true,
         color: colorOf(env, color),
         box: textBoxOf(
-          fieldsOf(raw, 'text', 'x', 'y', 'size', 'color', 'font', 'bold', 'italic', 'underline'),
+          fieldsOf(
+            raw,
+            'text',
+            'x',
+            'y',
+            'size',
+            'color',
+            'font',
+            'bold',
+            'italic',
+            'underline',
+            'path',
+            'pathOffset',
+            'width',
+            'height',
+            'warp',
+          ),
         ),
       })
       return `text layer #${doc.active}`

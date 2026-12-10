@@ -16,6 +16,8 @@ import type { Smoother, Stroke } from '../paint'
 import type { Layer } from '../pixels'
 import { bounds, type SelectMode } from '../selection'
 import type { Affine } from '../text/affine'
+import type { OnPath } from '../text/commit'
+import type { TextWarp } from '../text/warp'
 import type { TextBox } from '../text/commit'
 import type { TextEditing } from '../text/editing.svelte'
 import type { Run, RunStyle } from '../text/runs'
@@ -63,7 +65,7 @@ type LayersPanelComponent = Component<{
   onSelect: (index: number, target: 'pixels' | 'mask') => void
 }>
 /** the menus opened at an anchor (the menus beside File are the shared menu bar's: `barMenu`) */
-type MenuId = 'adjustment'
+type MenuId = 'adjustment' | 'layers'
 
 export class EditorState {
   readonly host: Host
@@ -164,6 +166,8 @@ export class EditorState {
   pointer: [number, number] | null = null
   /** Rectangle select's drag, in picture pixels */
   marquee: { mode: SelectMode; from: Point; to: Point } | null = null
+  /** a Text press: a click starts point text, a drag a paragraph frame (Tools › Text: Paragraph text) */
+  textPress: { from: Point; to: Point } | null = null
   /** the outline Lasso, Patch and Content-aware fill are drawing */
   lasso: { mode: SelectMode; points: Point[]; target?: () => Layer | undefined } | null = null
   /** Patch's drag from the selection to its source, and the offset so far */
@@ -262,6 +266,12 @@ export class EditorState {
     runs: Run[]
     base: RunStyle
     transform?: Affine
+    /** a text on a path: the box edits it as a line above the path's start */
+    path?: OnPath
+    /** a paragraph text's frame, px */
+    frame?: { width: number; height: number }
+    /** Warp Text: kept while the box shows the text unwarped */
+    warp?: TextWarp
   } | null>(null)
   /** the open box's model (src/text/editing.svelte.ts), set by the box while it is open */
   textEdit = $state.raw<TextEditing | null>(null)
@@ -342,7 +352,8 @@ export class EditorState {
 
   // ---- the rail's flyouts and the options bar's menus ----
   flyout = $state.raw<{ group: RailGroup; x: number; y: number } | null>(null)
-  menu = $state.raw<{ id: MenuId; x: number; y: number } | null>(null)
+  /** `layers`: the indices Move's right-click lists (onContextMenu) */
+  menu = $state.raw<{ id: MenuId; x: number; y: number; layers?: number[] } | null>(null)
   /** the open menu of the menu bar beside File (HeadMenus.svelte), bound to the shared MenuBar */
   barMenu = $state<string | null>(null)
   popup = $state<HTMLDivElement>()

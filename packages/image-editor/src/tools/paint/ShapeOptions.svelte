@@ -4,9 +4,10 @@
      fields show its values and change it (docs/spec/image-editor.md, Layer model › Shape layers). -->
 <script lang="ts">
   import ColorDropdown from '@gladoffice/ui/svelte/ColorDropdown.svelte'
+  import Select from '@gladoffice/ui/svelte/Select.svelte'
   import UnitField from '@gladoffice/ui/svelte/UnitField.svelte'
   import { lateText } from '../../late/strings.svelte'
-  import { KINDS } from '../../shape/model'
+  import { KINDS, type StrokeAlign, type StrokeCap, type StrokeJoin } from '../../shape/model'
   import type { ToolOptionsProps } from '../context'
   import type { ShapeHandler, ShapeState } from '../shapes.svelte'
 
@@ -28,6 +29,19 @@
   const width = $derived(
     g?.kind === 'line' || g?.kind === 'arrow' ? g.width : (shape?.stroke?.width ?? s.width),
   )
+  const align = $derived(shape ? (shape.stroke?.align ?? 'inside') : s.strokeAlign)
+  const uid = $props.id()
+  const cap = $derived(shape ? (shape.stroke?.cap ?? 'round') : s.strokeCap)
+  const join = $derived(shape ? (shape.stroke?.join ?? 'round') : s.strokeJoin)
+  const dash = $derived(shape ? (shape.stroke?.dash ?? null) : s.strokeDash)
+  /** the dash presets in stroke widths, Photoshop's dashed line and a dotted one (round caps on zero-length dashes) */
+  const DASHES: Record<'solid' | 'dashed' | 'dotted', number[] | null> = {
+    solid: null,
+    dashed: [4, 2],
+    dotted: [0, 2],
+  }
+  const dashName = $derived(!dash?.length ? 'solid' : dash.join() === '0,2' ? 'dotted' : 'dashed')
+  const late = (key: Parameters<typeof lateText>[1]) => lateText(ctx.lang ?? 'en', key)
   const radius = $derived(g?.kind === 'rounded' ? g.radius : s.radius)
   const sides = $derived(g?.kind === 'polygon' ? g.sides : s.sides)
   const points = $derived(g?.kind === 'star' ? g.points : s.points)
@@ -104,6 +118,60 @@
     >{ctx.t('width')}
     {@render px('width', width, 1, 100, { 'data-pe-shape-width': '' })}</label
   >
+{/if}
+{#if !line && stroke && kind !== 'path'}
+  <!-- Photoshop's stroke Align: inside, centred on or outside the edge -->
+  <span class="pe-shape-align" data-pe-shape-align>
+    <span id="{uid}-align">{ctx.t('strokePosition')}</span>
+    <Select
+      bind:value={() => align, (v) => tool.set({ strokeAlign: v as StrokeAlign })}
+      labelledby="{uid}-align"
+      options={[
+        { value: 'inside', label: ctx.t('strokeInside') },
+        { value: 'center', label: ctx.t('strokeCenter') },
+        { value: 'outside', label: ctx.t('strokeOutside') },
+      ]}
+    />
+  </span>
+{/if}
+{#if !line && stroke}
+  <!-- Photoshop's stroke options: Caps, Corners and Dashes -->
+  <span class="pe-shape-look" data-pe-shape-caps>
+    <span id="{uid}-caps">{late('strokeCaps')}</span>
+    <Select
+      bind:value={() => cap, (v) => tool.set({ strokeCap: v as StrokeCap })}
+      labelledby="{uid}-caps"
+      options={[
+        { value: 'butt', label: late('capButt') },
+        { value: 'round', label: late('capRound') },
+        { value: 'square', label: late('capSquare') },
+      ]}
+    />
+  </span>
+  <span class="pe-shape-look" data-pe-shape-corners>
+    <span id="{uid}-corners">{late('strokeCorners')}</span>
+    <Select
+      bind:value={() => join, (v) => tool.set({ strokeJoin: v as StrokeJoin })}
+      labelledby="{uid}-corners"
+      options={[
+        { value: 'miter', label: late('joinMiter') },
+        { value: 'round', label: late('joinRound') },
+        { value: 'bevel', label: late('joinBevel') },
+      ]}
+    />
+  </span>
+  <span class="pe-shape-look" data-pe-shape-dashes>
+    <span id="{uid}-dashes">{late('strokeDashes')}</span>
+    <Select
+      bind:value={() => dashName, (v) => tool.set({ strokeDash: DASHES[v as keyof typeof DASHES] })}
+      labelledby="{uid}-dashes"
+      options={[
+        { value: 'solid', label: late('dashSolid') },
+        { value: 'dashed', label: late('dashDashed') },
+        { value: 'dotted', label: late('dashDotted') },
+      ]}
+    />
+  </span>
 {/if}
 {#if kind === 'rounded'}
   <label

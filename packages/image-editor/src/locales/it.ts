@@ -247,6 +247,7 @@ export default {
   foldGroup: 'Comprimi gruppo',
   unfoldGroup: 'Espandi gruppo',
   newAdjustmentLayer: 'Nuovo livello di regolazione',
+  layersHere: 'Layers under the pointer',
   noPixels: 'Il livello attivo non contiene pixel.',
   lockLayer: 'Blocca livello',
   unlockLayer: 'Sblocca livello',

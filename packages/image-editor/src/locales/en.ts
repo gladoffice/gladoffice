@@ -250,6 +250,7 @@ export const en = {
   foldGroup: 'Collapse group',
   unfoldGroup: 'Expand group',
   newAdjustmentLayer: 'New adjustment layer',
+  layersHere: 'Layers under the pointer',
   noPixels: 'The active layer has no pixels.',
   lockLayer: 'Lock layer',
   unlockLayer: 'Unlock layer',

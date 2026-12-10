@@ -92,6 +92,20 @@
     })
   }
   const pressed = (on: boolean | undefined) => (on === undefined ? 'mixed' : on)
+  /** Warp Text on the active text layer: its dialog, previewed live; OK is one redraw step (Tools › Text: Warp Text) */
+  async function warpText() {
+    const target = layer
+    if (!target?.text) return
+    const [{ default: dialog }, { WarpPreview }] = await Promise.all([
+      import('./WarpText.svelte'),
+      import('./warp-preview.svelte'),
+    ])
+    if (!target.text) return
+    ed.ctx.dialog(dialog, {
+      start: target.text.spec.warp ?? null,
+      session: new WarpPreview(ed.ctx, target),
+    })
+  }
 </script>
 
 <FontButton
@@ -135,6 +149,12 @@
     data-pe-text-color=""
   />
 </span>
+<!-- a text on a path is drawn unwarped (Tools › Text: Warp Text) -->
+{#if layer && !layer.text?.spec.path}
+  <button type="button" class="pe-text-button" onclick={() => void warpText()} data-pe-warp-text
+    >{lateText(ed.code, 'warpText')}…</button
+  >
+{/if}
 
 <style>
   .pe-text-toggles {

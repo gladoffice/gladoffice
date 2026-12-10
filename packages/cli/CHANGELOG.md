@@ -35,6 +35,11 @@
 ### Added
 
 - Image `autoTone`, `autoColor` and `autoEnhance` (`image apply`, MCP `image_apply`): the Auto Tone, Auto Color and Auto Enhance adjustments; `autoEnhance` with `analyse` reports the findings and planned values without changing the picture (docs/spec/image-editor.md, Auto adjustments).
+- Image `editShape` takes `strokeAlign` (`inside`, `center` or `outside`): where a closed shape's stroke lies against its edge.
+- Image `editShape` takes `strokeCap` (`butt`, `round`, `square`), `strokeJoin` (`miter`, `round`, `bevel`) and `strokeDash` (dash and gap lengths in stroke widths; `[]` is solid).
+- Image `text` takes `path` (`[x, y]` points) and `pathOffset`: the text runs along the path as one line (type on a path).
+- Image `text` takes `width` and `height` (both or neither): paragraph text that wraps at the width; lines below the height are not drawn.
+- Image `text` and `editText` take `warp` (`style`: Photoshop's warp styles or `none`, `bend`, `distortH`, `distortV`, `vertical`): Warp Text.
 - Image `editText` (and `text`) take `italic` and `underline`; `editText` also takes the Text options `vertical`, `strokeWidth`, `strokeColor` and `shadow` (live Image tab).
 - Design `removeBackground` on an SVG picture: the local browser draws it first, as the app does.
 - `convert --to txt` from Word warns `formatting_dropped` when only paragraph formatting (a style, alignment, indents, spacing) is lost.

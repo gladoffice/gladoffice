@@ -12,6 +12,7 @@ import { bounds } from '../selection'
 import type { ToolFactory, ToolHandler } from '../tools/context'
 import type { Box, Point } from '../transform'
 import MeshOptions from './MeshOptions.svelte'
+import { rasterMesh } from './raster'
 
 export const GRIDS = [2, 3, 4, 6] as const
 
@@ -129,66 +130,21 @@ function render(
   data.set(from.rest)
   scratch.fill(0)
   const moved = mask ? new Uint8Array(width * height) : null
-  // the box's own coordinates of a fine vertex (pixel centres at whole numbers)
-  const su = (i: number) => (bw * i) / s - 0.5
-  const sv = (j: number) => (bh * j) / s - 0.5
   let dx0 = width
   let dy0 = height
   let dx1 = 0
   let dy1 = 0
-  const triangle = (
-    a: number,
-    b: number,
-    c: number,
-    ua: number,
-    va: number,
-    ub: number,
-    vb: number,
-    uc: number,
-    vc: number,
-  ) => {
-    const ax = xs[a]!,
-      ay = ys[a]!,
-      bx = xs[b]!,
-      by = ys[b]!,
-      cx = xs[c]!,
-      cy = ys[c]!
-    const det = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy)
-    if (Math.abs(det) < 1e-9) return
-    const x0 = Math.max(0, Math.floor(Math.min(ax, bx, cx)))
-    const y0 = Math.max(0, Math.floor(Math.min(ay, by, cy)))
-    const x1 = Math.min(width, Math.ceil(Math.max(ax, bx, cx)) + 1)
-    const y1 = Math.min(height, Math.ceil(Math.max(ay, by, cy)) + 1)
-    for (let y = y0; y < y1; y++)
-      for (let x = x0; x < x1; x++) {
-        const px = x + 0.5
-        const py = y + 0.5
-        const l1 = ((by - cy) * (px - cx) + (cx - bx) * (py - cy)) / det
-        const l2 = ((cy - ay) * (px - cx) + (ax - cx) * (py - cy)) / det
-        const l3 = 1 - l1 - l2
-        if (l1 < -1e-6 || l2 < -1e-6 || l3 < -1e-6) continue
-        const u = Math.min(bw - 1, Math.max(0, l1 * ua + l2 * ub + l3 * uc))
-        const v = Math.min(bh - 1, Math.max(0, l1 * va + l2 * vb + l3 * vc))
-        const q = y * width + x
-        // sample() reuses its result: the mask first
-        if (moved) moved[q] = sample(mask!, u, v)[3]!
-        const c = sample(lifted, u, v)
-        scratch.set(c, q * 4)
-        dx0 = Math.min(dx0, x)
-        dy0 = Math.min(dy0, y)
-        dx1 = Math.max(dx1, x + 1)
-        dy1 = Math.max(dy1, y + 1)
-      }
-  }
-  for (let j = 0; j < s; j++)
-    for (let i = 0; i < s; i++) {
-      const a = j * (s + 1) + i
-      const b = a + 1
-      const c = a + s + 2
-      const d = a + s + 1
-      triangle(a, b, c, su(i), sv(j), su(i + 1), sv(j), su(i + 1), sv(j + 1))
-      triangle(a, c, d, su(i), sv(j), su(i + 1), sv(j + 1), su(i), sv(j + 1))
-    }
+  rasterMesh(width, height, s, xs, ys, bw, bh, (x, y, u, v) => {
+    const q = y * width + x
+    // sample() reuses its result: the mask first
+    if (moved) moved[q] = sample(mask!, u, v)[3]!
+    const c = sample(lifted, u, v)
+    scratch.set(c, q * 4)
+    dx0 = Math.min(dx0, x)
+    dy0 = Math.min(dy0, y)
+    dx1 = Math.max(dx1, x + 1)
+    dy1 = Math.max(dy1, y + 1)
+  })
   // the warped pixels over what the layer keeps
   for (let y = dy0; y < dy1; y++)
     for (let x = dx0; x < dx1; x++) {

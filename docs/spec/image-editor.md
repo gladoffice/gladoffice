@@ -493,6 +493,14 @@ active layer`, `with a selection the active layer's pixels move`, `auto-select p
 layer by its lettering's box`, `auto-select picks a shape layer by its drawn pixels`; E2E
   (`e2e/web/image-editor-owner-1123.spec.ts`): `the Move tool picks the layer under the
 pointer and drags it in one press`.
+  **Right-click: the layers here** (Beta proposal P4, owner, 2026-11-26; Photoshop's): a
+  right-click on the canvas with Move (no drag or mode under way) opens a menu at the pointer
+  listing every layer that shows there, the topmost first, found as Auto-select finds one
+  (`layersAt`), the active one checked; a row makes that layer active. Where no layer shows,
+  no menu; other tools keep the canvas's right-click doing nothing. Menu mark
+  `data-pe-menu="layers"`, rows `data-pe-layer-pick`; its name `layersHere` ("Layers under the
+  pointer"). Acceptance (`tests/move-autoselect.test.ts`): `a right-click with Move lists the
+layers under the pointer and a row makes one active`.
   **Layer bounds** (owner, 2026-11-24; Photoshop's and Photopea's layer bounds): without a
   selection the Move tool works on the box round the active layer's content (its pixels
   that are not wholly transparent, `contentBox`: a text's lettering, a shape's drawn fill and
@@ -1667,8 +1675,9 @@ thumbnails, the history's tiles, export and the AI see its pixels unchanged.
   of a shape layer is a shape layer.
 - **PSD:** a shape layer is written as a Photoshop vector shape layer: `vectorFill` (its
   fill's solid colour, or the stroke's when it has no fill), `vectorStroke` (`fillEnabled`,
-  `strokeEnabled`, `lineWidth` in pixels, the stroke colour, `lineAlignment` inside for a
-  shape whose subpaths are all closed, centre otherwise), `vectorMask` (its Bézier
+  `strokeEnabled`, `lineWidth` in pixels, the stroke colour, `lineAlignment` the stroke's
+  Align for a shape whose subpaths are all closed, centre otherwise; read back as the
+  stroke's Align on a closed shape), `vectorMask` (its Bézier
   subpaths in pixels, non-zero) and, for a rectangle, rounded rectangle and ellipse,
   `vectorOrigination` (Photoshop's live shape: its type, box and corner radii), with its
   drawn pixels as the layer's image so every reader shows it. Reading a PSD layer with a
@@ -1679,6 +1688,26 @@ thumbnails, the history's tiles, export and the AI see its pixels unchanged.
   none. Gradient or pattern fills, an inverted vector mask or one that starts with all
   pixels are read as pixels only, as before. A PSD larger than 4096 px, scaled down as it
   opens, opens its shape layers as pixels. Other formats save the visible result.
+- **Stroke Align** (Beta proposal P6, owner, 2026-11-26; Photoshop's stroke options'
+  Align): a closed shape's stroke lies inside its edge (the default), centred on it or
+  outside it (`ShapeSource.stroke.align`, absent for inside); an open path's stroke stays
+  centred. The options bar shows Position (the Layer style stroke's own strings: Inside,
+  Center, Outside; `data-pe-shape-align`) after Width while a stroke is on, for every shape
+  tool but Line and Arrow and for a path shape layer none; a change redraws the active shape
+  layer in the Edit shape step. The AI's `editShape` takes `strokeAlign`. Acceptance: `a closed shape's stroke lies inside,
+centred on or outside its edge as Align says`.
+- **Stroke Caps, Corners and Dashes** (Beta proposal P6, the rest): `stroke.cap` (butt,
+  round, square: how an open path and each dash ends), `stroke.join` (miter, round, bevel:
+  how the stroke turns a corner; a miter longer than 4 stroke widths becomes a bevel, as in
+  Photoshop and SVG) and `stroke.dash` (dash and gap lengths in stroke widths, as Photoshop's
+  dash set). Round, round and solid, what shapes drew before, are the defaults and are not
+  written. The options bar shows Caps, Corners and Dashes (Solid, Dashed `[4, 2]`, Dotted
+  `[0, 2]`: zero-length dashes with round caps; `data-pe-shape-caps`, `-corners`,
+  `-dashes`) while a stroke is on, for every shape tool but Line and Arrow; a change redraws
+  the active shape layer in the Edit shape step. PSD writes `lineCapType`, `lineJoinType`
+  and `lineDashSet` (round and solid when unset) and reads them back. The AI's `editShape`
+  takes `strokeCap`, `strokeJoin` and `strokeDash` (`[]` is solid). Acceptance: `a
+stroke's caps, corners and dashes draw as Photoshop's`.
 - **Budgets:** the model, the shape layer operations and the PSD mapping load with the
   shape tools, the Pen's Make shape, a document that has a shape layer, or the PSD worker;
   the first open gains only the hooks: `begin`'s drop, the Move tool's call into the shape
@@ -1815,6 +1844,117 @@ style dialog show on the canvas and undo in one step`
 - **Runs in vertical text** (2026-11-23): each piece is drawn in its run's font, size and
   colour; a column is as wide as 1.25 times the largest size in it, the columns placed
   from the right one after the other, and an underline runs down the left of its piece.
+- **Type on a path** (Beta proposal P8, owner, 2026-11-26; Photoshop's text on a path):
+  with the Text tool, a click within 4 screen px of the active work path (Paths panel) or of
+  a path shape layer's outline starts a text that runs along that path; anywhere else Text
+  starts a point text as before. The text keeps a copy of the path
+  (`TextSpec.path = {path: PenPath, offset}`, `offset` the px along the path where the text
+  starts, the click's foot on it), so editing or deleting the source path later leaves the
+  text as it is. It is one line: Enter commits it (Ctrl/⌘+Enter as in point text; not while an input
+  method is composing), and a paste's line breaks become spaces; each character is
+  placed by its advance along the flattened path, its baseline on the path and turned to
+  the path's direction at the character's middle; characters past the path's end are not
+  drawn (Photoshop hides them too), and on a closed path the text wraps once round. Runs,
+  colour, stroke and shadow draw as for point text; vertical orientation and underline are
+  ignored on a path. Editing reopens the same live box above the path's start (the
+  characters edit as a line there and are laid on the path when committed), and Move moves
+  the text with its path (`textAt` translates `path` with the lettering and keeps `offset`);
+  a free transform draws the text and its path through the text's transform. PSD: the text is written as
+  pixels with its text record as point text, and each text's path (moved with its lettering) is kept
+  in a GladOffice element of the file's XMP (`gladoffice:texts`, URI-encoded JSON by layer
+  id: `{ path?, frame? }`), so the text reopens on its path here; a missing or damaged record opens the texts as
+  point text. Photoshop's own text-on-path record lives in the type engine data, which
+  ag-psd reads (`textPath`) but cannot write, so Photoshop sees point text; reading
+  Photoshop's path texts is a later step. The AI's `text` op takes
+  `path` (`[x, y]` points, a polyline) and `pathOffset`. Acceptance: `characters on a path
+follow its direction and stop at its end`, `a click on the work path with Text starts text
+on the path`, `a text on a path is drawn a character at a time along it, and moves with Move`, `the text op
+types on a path given as points from an offset`, `a text on
+a path reopens on its path from a PSD`, `a damaged GladOffice record in a PSD's XMP opens the
+texts as point text`, `Enter commits a text on a path`, `Enter in point text is the box's own new
+line`.
+- **Paragraph text** (Beta proposal P9, owner, 2026-11-26; Photoshop's paragraph type): a
+  drag with the Text tool (farther than 4 screen px) draws a frame, and the text typed in it
+  wraps at the frame's width; a click still starts point text. The Text tool decides on
+  release (a dashed frame shows while dragging), so its box opens when the press ends. The
+  frame is
+  `TextSpec.frame = {width, height}` in px from the text's place (`x`, `y`), each at least
+  one character of the size. Lines break at spaces, and anywhere inside a word longer than
+  the width and between CJK characters (the browser's `overflow-wrap: anywhere` in the live
+  box; `layoutLines` the same when drawing, so box and drawing break alike); Enter still
+  starts a new paragraph. Lines whose bottom falls below the frame are not drawn, as in
+  Photoshop (the live box shows them past its bottom edge, so nothing typed is lost). Vertical paragraph text wraps at the frame's height into more columns, from the right:
+  its place (`x`) is the frame's right edge and the frame runs left from it (a drag's right
+  side), its width handles sit on the left edge (Left widens it), sideways Latin runs break
+  between words, and columns past the frame's left edge are not drawn (the first column always is). A vertical
+  frame is at least a column wide and a character deep (`frameMin`; a horizontal one a character
+  wide and a line deep), for a drag and for the handles. Acceptance: `a vertical paragraph frame
+narrower than a column still draws its first column`, `a narrow vertical drag makes a frame at
+least a column wide`. A vertical paragraph
+  text is saved to PSD as point text with its frame in the GladOffice XMP record (`gladoffice:texts`,
+  below), so it reopens here as a paragraph; Photoshop shows the pixels as drawn and re-flows
+  the text into one column when it is edited there (Photoshop's vertical box text is a later step).
+  Acceptance: `PSD round trip keeps a vertical paragraph text's columns`. Runs,
+  effects, Move, free transform and editing again work as for point text (`textAt` keeps
+  `frame`); the live box opens at the frame's size. While the box is open (a new
+  paragraph text, or one opened again), handles on its right edge, bottom edge and corner
+  (`data-pe-text-handle` e, s, se) resize the frame by dragging, at least a character of the
+  size each way; the box keeps the focus, and the new frame is drawn when the text is
+  committed. The handles are in the Tab order after the box (named Width, Height, and both);
+  on a focused handle the arrow keys resize the frame by 1 px (10 with Shift), the right edge
+  with Left and Right, the bottom with Up and Down, the corner with all four, and the box
+  stays open while the focus is on a handle. A transformed paragraph text shows no handles (its frame changes with Free
+  transform). PSD: a paragraph text is written as Photoshop's box text (`shapeType: 'box'`,
+  `boxBounds` the frame) and a box text is read back with its frame, so it wraps in both
+  programs. The AI's `text` op takes `width` and `height` (both or neither) for paragraph
+  text. Acceptance: `a dragged Text frame wraps the text at its width`, `lines below a
+paragraph frame are not drawn`, `PSD round trip keeps a paragraph text's frame`, `the text
+op makes paragraph text with width and height`, `a dragged Text frame opens a box at its width,
+and the text keeps the frame`, `a paragraph box's handles resize its frame, and a reopened
+text shows them`, `a paragraph box's handles resize its frame with the arrow keys and keep the box
+open`, `vertical paragraph text wraps at the frame height into columns from the right`, `a
+vertical paragraph frame runs left from its right edge, its width handles on the left`. Built so far (branch feat/beta-image-move-proposals): wrapping
+  and the frame's height in the drawing (`drawnLines`), vertical text too; the Text tool's drag, the live box at
+  the frame's size and its handles; the AI's
+  `width` and `height`; PSD box text (`boxBounds` `[0, 0, width, height]` from the
+  transform's origin at the frame's top-left; to be checked in Photoshop).
+- **Warp Text** (Beta proposal P7, owner, 2026-11-26; Photoshop's Warp Text): a Text
+  options button (Warp text…, `data-pe-warp-text`, shown while a text layer that is not on a path is active and no box
+  is open: it acts on the layer) opens a small dialog, previewed live on the canvas as the filter dialogs are
+  (Preview box, Reset; the layer keeps its pixels until OK, which redraws the text as its own
+  `textStyle` step, never joined to a restyle just before and none when the warp is unchanged;
+  Cancel leaves it as it was; `WarpPreview` over the adjustments' `Session`: the unwarped
+  lettering and its box are drawn once, the warp runs in the frame, at most once a frame, into
+  the session's reused picture, and nothing shows once the dialog is closed) with Photoshop's styles (None, Arc, Arc Lower, Arc Upper, Arch, Bulge, Shell
+  Lower, Shell Upper, Flag, Wave, Fish, Rise, Fisheye, Inflate, Squeeze, Twist), Horizontal
+  or Vertical, Bend and Horizontal and Vertical Distortion (−100 to 100 %, Photoshop's
+  ranges and defaults: Bend 50, the distortions 0). The text stays editable: the warp is
+  `TextSpec.warp = {style, bend, h, v, vertical?}`, and the lettering is drawn as before and
+  then mapped through the style's envelope over the lettering's box, sampled bilinearly
+  with the Mesh warp's sampler (one envelope function a style, `src/text/warp.ts`, each a
+  map from the unit box to the warped one; the distortions add Photoshop's perspective in
+  x and y). The live box shows the text unwarped while it is open, the warped lettering
+  hidden, as Photoshop does. A paragraph text, a text on a path and a vertical text warp
+  the same way over their lettering (Photoshop allows warp on point and paragraph text; on
+  a path the style is ignored, as Photoshop disables it). Move, Free transform and runs work
+  as before; the warp is applied to the drawn lettering after the text's transform, over its
+  box on the picture (`warpPixels`). PSD: written and read as
+  ag-psd `warp` (`style`, `value` the bend, `perspective` and `perspectiveOther` the
+  distortions, `rotate` horizontal or vertical), so Photoshop shows the same text warped,
+  and our envelopes are compared with Photoshop's renders by hand (to be checked). A Photoshop
+  warp we do not draw (Custom, Cylinder) opens unwarped and is kept as read (`TextSource.psdWarp`)
+  and written back while the text is not redrawn; a redraw here drops it, as the drawing has none. The
+  AI's `text` and `editText` take `warp {style, bend?, distortH?, distortV?, vertical?}`
+  (`vertical`: the Vertical choice); `style: "none"` removes it. Acceptance: `each warp style moves the
+lettering as its envelope says`, `a warped text reopens unwarped in its box and is warped
+again on commit`, `PSD round trip keeps a text's warp`, `PSD round trip keeps a Photoshop warp we do not draw
+while the text is not redrawn`, `the text op warps text, and editText changes or removes
+the warp`, `the Text options' Warp text dialog warps the active text layer, and None takes it off`,
+  `a warped text is drawn through its warp and keeps it when edited`, `Warp text previews live on
+the canvas and changes the layer only on OK`, `the warp preview warps once a frame however many
+values come in`, `a warp preview that is ready after Cancel shows nothing`, `Warp text OK is its own
+step, and none when the warp is unchanged`, `Warp text is not offered on a text on a path`. The envelopes are our own
+  approximations of Photoshop's; matching its renders is to be checked by hand.
 
 ### More adjustments and filters
 
@@ -3237,8 +3377,8 @@ radius?, sides?, points?, lineWidth?}` (group `paint`): a new **shape layer** ab
     vertically, `flipH`/`flipV` of the free transform's corners): the selection's pixels, or
     the layer's content in its box, mirrored in place, one step Flip horizontal or Flip
     vertical; the selection follows its pixels. `flip` still mirrors the whole picture.
-  - `editShape {layer?, fill?, noFill?, stroke?, noStroke?, strokeWidth?, lineWidth?, radius?,
-sides?, points?}` (group `paint`; the options bar's Edit shape, `changedShape` and
+  - `editShape {layer?, fill?, noFill?, stroke?, noStroke?, strokeWidth?, strokeAlign?,
+strokeCap?, strokeJoin?, strokeDash?, lineWidth?, radius?, sides?, points?}` (`strokeAlign`: inside, center or outside; `strokeCap`, `strokeJoin`, `strokeDash` in stroke widths; none for lines) (group `paint`; the options bar's Edit shape, `changedShape` and
     `setShape`): changes an existing shape layer, one step Edit shape. `radius` is for a
     rounded rectangle, `sides` a polygon, `points` a star, `lineWidth` a line or an arrow, which
     take no stroke; a field for another kind, a colour given with its removal, no field, a

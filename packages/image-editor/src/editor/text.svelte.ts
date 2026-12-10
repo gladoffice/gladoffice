@@ -1,12 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
 // The image editor's text box (docs/spec/image-editor.md, Code layout).
 import { recomposite } from './canvas'
+import type { Point } from '../transform'
 import type { EditorState } from './state.svelte'
 
 const open = () => import('../text/open')
 /** a click with the Text tool: the text layer under it opens again, else a new box (src/text/open.ts) */
 export async function textClick(ed: EditorState, px: number, py: number) {
   await (await open()).textClick(ed, px, py)
+}
+/** a drag with the Text tool: a new paragraph text in the frame from `from` to `to` (src/text/open.ts) */
+export async function textFrame(ed: EditorState, from: Point, to: Point) {
+  await (await open()).textFrame(ed, from, to)
 }
 /** closes the text box without a change; a text layer being edited shows again */
 export function dropText(ed: EditorState, inCommand = false) {

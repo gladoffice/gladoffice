@@ -9,11 +9,14 @@ import type { Step, TileEdit } from '../history'
 import type { Layer, Pixels } from '../pixels'
 import { shapeMoves, withShape, type PictureDoc } from '../doc'
 import type { ToolContext } from '../tools/context'
+import type { PenPath } from '../tools/pen/path'
 import { contentBox } from '../transform'
 import { affineOf, compose, isMove, translate, type Affine } from './affine'
 import { drawText } from './draw'
 import { hasEffects, textExtra } from './extra'
-import { aboveBaseline, canvasMeasure, cssFont, layoutLines, underline } from './layout'
+import { movedPath } from './on-path'
+import { sameWarp, warpPixels, type TextWarp } from './warp'
+import { aboveBaseline, canvasMeasure, cssFont, drawnLines, underline } from './layout'
 import { baseStyle, largest, runsOf, type Run } from './runs'
 
 // the editor's Text tool reads a text layer's runs through the commit's module
@@ -31,6 +34,11 @@ export interface TextSource {
    * (a free transform's scale, turn or flip); absent: none (Text stays editable)
    */
   transform?: Affine
+  /**
+   * a Photoshop warp we do not draw (Custom, Cylinder), as read from a PSD: written back while
+   * the text is not redrawn, so a plain round trip keeps it (a redraw makes a new source)
+   */
+  psdWarp?: unknown
 }
 
 /** the Text tool's extra settings, set by a pack's Text options (`OptionsDef` for 'text') */
@@ -60,6 +68,17 @@ export interface TextSpec {
    */
   runs?: Run[]
   box: TextBox
+  /** a text on a path: one line laid along a copy of the path from `offset` px (Tools › Text: type on a path) */
+  path?: OnPath
+  /** a paragraph text's frame from (x, y), px: lines wrap at its width and stop at its height (Tools › Text: Paragraph text) */
+  frame?: { width: number; height: number }
+  /** Warp Text: the lettering drawn through a warp style's envelope (Tools › Text: Warp Text) */
+  warp?: TextWarp
+}
+
+export interface OnPath {
+  path: PenPath
+  offset: number
 }
 
 /**
@@ -83,6 +102,12 @@ async function render(doc: PictureDoc, style: TextSpec | (() => TextSpec), trans
   return { spec, pixels: draw(doc, spec, transform) }
 }
 
+/** a text layer's lettering as it stands, drawn without its warp (Warp Text's preview) */
+export async function unwarped(doc: PictureDoc, layer: Layer): Promise<Pixels> {
+  const { warp: _, ...spec } = textAt(layer)
+  return (await render(doc, spec, transformOf(layer))).pixels
+}
+
 /** Redraw an existing text from its loaded face inside the transform's tile edit. */
 function draw(doc: PictureDoc, spec: TextSpec, transform?: Affine): Pixels {
   const extra = textExtra(spec.box.extra)
@@ -94,11 +119,18 @@ function draw(doc: PictureDoc, spec: TextSpec, transform?: Affine): Pixels {
   // the text's transform: everything below is drawn through it, antialiased
   if (transform) c2d.setTransform(...transform)
   c2d.font = cssFont(spec)
-  if (hasEffects(extra)) {
+  if (hasEffects(extra) || spec.path) {
     drawText(c2d, spec, runs, extra)
   } else {
     c2d.textBaseline = 'alphabetic'
-    for (const line of layoutLines(runs, spec.x, spec.y, canvasMeasure(c2d), baseStyle(spec)))
+    for (const line of drawnLines(
+      runs,
+      spec.x,
+      spec.y,
+      canvasMeasure(c2d),
+      baseStyle(spec),
+      spec.frame,
+    ))
       for (const p of line.pieces) {
         c2d.font = cssFont(p.style)
         c2d.fillStyle = p.style.color
@@ -114,7 +146,9 @@ function draw(doc: PictureDoc, spec: TextSpec, transform?: Affine): Pixels {
     height: doc.height,
     data: c2d.getImageData(0, 0, doc.width, doc.height).data,
   }
-  return pixels
+  // Warp Text: the drawn lettering through its envelope (none on a path, as Photoshop)
+  const box = spec.warp && !spec.path && contentBox(pixels)
+  return box ? warpPixels(pixels, box, spec.warp!) : pixels
 }
 
 /** an opened text's fonts loaded, so a transform redraws it in its own face (image-editor.md, Busy) */
@@ -197,6 +231,7 @@ export function textAt(layer: Layer): TextSpec {
     x: spec.x + dx,
     y: spec.y + dy,
     ...(spec.runs ? { runs: runsOf(spec) } : {}),
+    ...(spec.path ? { path: movedPath(spec.path, dx, dy) } : {}),
     box: { extra: { ...spec.box.extra }, css: spec.box.css },
   }
 }
@@ -225,6 +260,20 @@ let restyled: { time: number; step: Step | null; layer: Layer | null } = {
   step: null,
   layer: null,
 }
+/** Warp Text's OK: the text redrawn with `warp` (none: unwarped) as its own step, none when it is unchanged */
+export async function rewarpText(
+  doc: PictureDoc,
+  layer: Layer,
+  warp: TextWarp | null,
+): Promise<void> {
+  const { warp: was, ...at } = textAt(layer)
+  if (sameWarp(was ?? null, warp)) return
+  const transform = transformOf(layer)
+  const { pixels, spec } = await render(doc, warp ? { ...at, warp } : at, transform)
+  if (!layer.text || !doc.layers.includes(layer)) return
+  redraw(doc, layer, spec, transform, pixels, 'textStyle')
+}
+
 /** Redraw after the font is ready. Adjacent size inputs can still change the size until then. */
 export async function restyleText(
   ctx: ToolContext,

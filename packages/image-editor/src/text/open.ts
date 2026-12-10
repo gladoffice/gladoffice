@@ -5,16 +5,48 @@
 import { recomposite } from '../editor/canvas'
 import type { EditorState } from '../editor/state.svelte'
 import type { Layer } from '../pixels'
+import type { PenHandler } from '../tools/pen'
+import type { Point } from '../transform'
+import { frameMin } from './layout'
+import { pathAt } from './on-path'
 
 /** a new, empty box in the defaults of the next text (the options bar, the foreground colour) */
-function startText(ed: EditorState, px: number, py: number) {
-  const base = { font: ed.font, size: ed.fontSize, bold: ed.bold, italic: ed.italic, underline: ed.underline, color: ed.colors.foreground }
-  ed.text = { x: px, y: py, value: '', runs: [], base }
+function startText(
+  ed: EditorState,
+  px: number,
+  py: number,
+  frame?: { width: number; height: number },
+) {
+  const base = {
+    font: ed.font,
+    size: ed.fontSize,
+    bold: ed.bold,
+    italic: ed.italic,
+    underline: ed.underline,
+    color: ed.colors.foreground,
+  }
+  const work = (ed.handlers.get('pen') as PenHandler | undefined)?.state.path ?? null
+  const path = frame ? null : pathAt(work, ed.doc.layers, px, py, 4 / ed.view.zoom)
+  // on a path the box opens as a line above where the text starts
+  ed.text = path
+    ? { x: px, y: py - ed.fontSize * 1.25, value: '', runs: [], base, path }
+    : { x: px, y: py, value: '', runs: [], base, ...(frame ? { frame } : {}) }
   // what the box's blur and the options bar ask while it is open
   void import('../editor/text-box')
   // the commit's module is ready by the time the text is committed
   void import('./commit')
   requestAnimationFrame(() => ed.textArea?.focus())
+}
+
+/** a drag with the Text tool: a new box in the frame it drew, at least a character of the size each way */
+export function textFrame(ed: EditorState, from: Point, to: Point) {
+  // vertical text's place is its right edge: its columns run from the right
+  const vertical = ed.textBox.extra.vertical === true
+  const least = frameMin(ed.fontSize, vertical)
+  const width = Math.max(least.width, Math.abs(to[0] - from[0]))
+  const height = Math.max(least.height, Math.abs(to[1] - from[1]))
+  const x = vertical ? Math.max(from[0], to[0]) : Math.min(from[0], to[0])
+  startText(ed, x, Math.min(from[1], to[1]), { width, height })
 }
 
 /** a click with the Text tool: the text layer under it opens again, else a new box */
@@ -23,9 +55,22 @@ export async function textClick(ed: EditorState, px: number, py: number) {
 }
 
 /** the box's text (snapshots taken as it closed) into a new layer, or into the layer it was opened on */
-export async function commitBox(ed: EditorState, current: NonNullable<EditorState['text']>, box: EditorState['textBox'], layer: Layer | null) {
+export async function commitBox(
+  ed: EditorState,
+  current: NonNullable<EditorState['text']>,
+  box: EditorState['textBox'],
+  layer: Layer | null,
+) {
   const commit = await import('./commit')
-  const spec = { x: current.x, y: current.y, ...commit.fromRuns(current.runs, current.base), box }
+  const spec = {
+    x: current.x,
+    y: current.y,
+    ...commit.fromRuns(current.runs, current.base),
+    box,
+    ...(current.path ? { path: current.path } : {}),
+    ...(current.frame ? { frame: current.frame } : {}),
+    ...(current.warp ? { warp: current.warp } : {}),
+  }
   if (layer) await commit.editText(ed.ctx, layer, spec)
   else await commit.commitText(ed.ctx, spec)
 }
@@ -60,7 +105,17 @@ async function reopenText(ed: EditorState, px: number, py: number): Promise<bool
   ed.textLayer = hit
   // a transformed text's box opens transformed, where its lettering is
   const transform = transformOf(hit)
-  ed.text = { x: at.x, y: at.y, value: at.value, runs, base: baseStyle(at), ...(transform ? { transform } : {}) }
+  ed.text = {
+    x: at.x,
+    y: at.y,
+    value: at.value,
+    runs,
+    base: baseStyle(at),
+    ...(transform ? { transform } : {}),
+    ...(at.path ? { path: at.path } : {}),
+    ...(at.frame ? { frame: at.frame } : {}),
+    ...(at.warp ? { warp: at.warp } : {}),
+  }
   requestAnimationFrame(() => ed.textArea?.focus())
   return true
 }

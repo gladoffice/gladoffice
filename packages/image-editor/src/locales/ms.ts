@@ -247,6 +247,7 @@ export default {
   foldGroup: 'Runtuhkan kumpulan',
   unfoldGroup: 'Kembangkan kumpulan',
   newAdjustmentLayer: 'Lapisan pelarasan baharu',
+  layersHere: 'Layers under the pointer',
   noPixels: 'Lapisan aktif tidak mempunyai piksel.',
   lockLayer: 'Kunci lapisan',
   unlockLayer: 'Buka kunci lapisan',
