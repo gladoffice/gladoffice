@@ -65,6 +65,7 @@ export async function commitBox(
     box,
     ...(current.path ? { path: current.path } : {}),
     ...(current.frame ? { frame: current.frame } : {}),
+    ...(current.warp ? { warp: current.warp } : {}),
   }
   if (layer) await commit.editText(ed.ctx, layer, spec)
   else await commit.commitText(ed.ctx, spec)
@@ -109,6 +110,7 @@ async function reopenText(ed: EditorState, px: number, py: number): Promise<bool
     ...(transform ? { transform } : {}),
     ...(at.path ? { path: at.path } : {}),
     ...(at.frame ? { frame: at.frame } : {}),
+    ...(at.warp ? { warp: at.warp } : {}),
   }
   requestAnimationFrame(() => ed.textArea?.focus())
   return true

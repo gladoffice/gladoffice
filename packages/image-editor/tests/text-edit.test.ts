@@ -93,6 +93,25 @@ describe('text layers', () => {
     expect(doc.history.steps.length).toBe(count)
   })
 
+  it('a warped text is drawn through its warp and keeps it when edited', async () => {
+    const doc = new PictureDoc(40, 30, solid(40, 30, [255, 255, 255, 255]))
+    await commitText(context(doc), { ...spec('Hello', 4, 10), size: 6 })
+    const flat = textBoxOf(doc.layers[1]!)
+    const warp = { style: 'arc' as const, bend: 100, h: 0, v: 0 }
+    await commitText(context(doc), { ...spec('Hello', 4, 10), size: 6, warp })
+    const layer = doc.layers[2]!
+    const arched = textBoxOf(layer)
+    // Arc: the middle lifted by half the lettering's height, its ends where they were
+    expect(arched[1]).toBeLessThan(flat[1])
+    expect([arched[0], arched[2]]).toEqual([flat[0], flat[2]])
+    expect(layer.text!.spec.warp).toEqual(warp)
+    // editing keeps the warp (the box shows the text unwarped; the commit warps it again)
+    expect(textAt(layer).warp).toEqual(warp)
+    await editText(context(doc), layer, { ...textAt(layer), value: 'Hellos' })
+    expect(layer.text!.spec.warp).toEqual(warp)
+    expect(textBoxOf(layer)[1]).toBeLessThan(flat[1])
+  })
+
   it('a moved text reopens where it is now', async () => {
     const doc = new PictureDoc(40, 30, solid(40, 30, [255, 255, 255, 255]))
     await commitText(context(doc), spec('Hi'))

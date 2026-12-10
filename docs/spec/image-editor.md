@@ -1915,7 +1915,8 @@ text shows them`. Built so far (branch feat/beta-image-move-proposals): wrapping
   hidden, as Photoshop does. A paragraph text, a text on a path and a vertical text warp
   the same way over their lettering (Photoshop allows warp on point and paragraph text; on
   a path the style is ignored, as Photoshop disables it). Move, Free transform and runs work
-  as before; the warp is applied before the text's transform. PSD: written and read as
+  as before; the warp is applied to the drawn lettering after the text's transform, over its
+  box on the picture (`warpPixels`). PSD: written and read as
   ag-psd `warp` (`style`, `value` the bend, `perspective` and `perspectiveOther` the
   distortions, `rotate` horizontal or vertical), so Photoshop shows the same text warped,
   and our envelopes are compared with Photoshop's renders by hand (to be checked). The

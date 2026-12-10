@@ -17,6 +17,7 @@ import type { Layer } from '../pixels'
 import { bounds, type SelectMode } from '../selection'
 import type { Affine } from '../text/affine'
 import type { OnPath } from '../text/commit'
+import type { TextWarp } from '../text/warp'
 import type { TextBox } from '../text/commit'
 import type { TextEditing } from '../text/editing.svelte'
 import type { Run, RunStyle } from '../text/runs'
@@ -266,6 +267,8 @@ export class EditorState {
     path?: OnPath
     /** a paragraph text's frame, px */
     frame?: { width: number; height: number }
+    /** Warp Text: kept while the box shows the text unwarped */
+    warp?: TextWarp
   } | null>(null)
   /** the open box's model (src/text/editing.svelte.ts), set by the box while it is open */
   textEdit = $state.raw<TextEditing | null>(null)

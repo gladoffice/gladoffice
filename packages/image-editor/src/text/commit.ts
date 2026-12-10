@@ -15,6 +15,7 @@ import { affineOf, compose, isMove, translate, type Affine } from './affine'
 import { drawText } from './draw'
 import { hasEffects, textExtra } from './extra'
 import { movedPath } from './on-path'
+import { warpPixels, type TextWarp } from './warp'
 import { aboveBaseline, canvasMeasure, cssFont, drawnLines, underline } from './layout'
 import { baseStyle, largest, runsOf, type Run } from './runs'
 
@@ -66,6 +67,8 @@ export interface TextSpec {
   path?: OnPath
   /** a paragraph text's frame from (x, y), px: lines wrap at its width and stop at its height (Tools › Text: Paragraph text) */
   frame?: { width: number; height: number }
+  /** Warp Text: the lettering drawn through a warp style's envelope (Tools › Text: Warp Text) */
+  warp?: TextWarp
 }
 
 export interface OnPath {
@@ -132,7 +135,9 @@ function draw(doc: PictureDoc, spec: TextSpec, transform?: Affine): Pixels {
     height: doc.height,
     data: c2d.getImageData(0, 0, doc.width, doc.height).data,
   }
-  return pixels
+  // Warp Text: the drawn lettering through its envelope (none on a path, as Photoshop)
+  const box = spec.warp && !spec.path && contentBox(pixels)
+  return box ? warpPixels(pixels, box, spec.warp!) : pixels
 }
 
 /** an opened text's fonts loaded, so a transform redraws it in its own face (image-editor.md, Busy) */
