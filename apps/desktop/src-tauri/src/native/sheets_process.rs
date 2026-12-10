@@ -5,12 +5,18 @@
 // a panic; in the child that ends only the one engine, which answers `fatal` as a trapped
 // WASM worker does, and the next call starts a fresh process.
 use serde_json::{json, Value};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::io::{self, BufReader, Read, Write};
 use std::process::{Child, ChildStdin, ChildStdout, Command, Stdio};
 use std::sync::{Arc, LazyLock, Mutex};
 
 pub const FLAG: &str = "--sheets-engine";
+
+/// Started as the engine: `args_os`, as an argument that is not UTF-8 (a file name) must
+/// reach the app's own UTF-8 relaunch, not panic here (launch_files.rs, utf8_relaunch).
+pub fn is_engine_launch(args: impl IntoIterator<Item = std::ffi::OsString>) -> bool {
+    args.into_iter().nth(1).is_some_and(|arg| arg == FLAG)
+}
 /// Written first by the child: what comes before it on stdout is not the protocol's.
 const READY: &[u8] = b"GLADSHEETS1\n";
 
@@ -88,59 +94,84 @@ fn write_message(output: &mut impl Write, bytes: &[u8]) -> io::Result<()> {
     output.flush()
 }
 
-struct Engine {
-    process: Child,
+/// The pipes to a running engine process.
+struct Pipes {
     input: ChildStdin,
     output: BufReader<ChildStdout>,
 }
-impl Engine {
-    fn start() -> io::Result<Self> {
+
+/// One client's engine: the pipes, locked for a call's whole exchange, and the process,
+/// locked only to start or kill it, so that `dispose` and a page load can kill a busy engine
+/// (its call then reads the end of the pipe and answers fatal).
+#[derive(Default)]
+struct Slot {
+    pipes: Mutex<Option<Pipes>>,
+    process: Mutex<Option<Child>>,
+}
+impl Slot {
+    fn start(&self) -> io::Result<Pipes> {
         let (program, args, env) = child_command()?;
         let mut process = Command::new(program)
             .args(args)
             .envs(env)
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
-            .stderr(Stdio::inherit())
+            // never a pipe nobody drains (IronCalc `dbg!`s to it)
+            .stderr(Stdio::null())
             .spawn()?;
-        let input = process
-            .stdin
-            .take()
-            .ok_or_else(|| io::Error::other("no stdin"))?;
-        let mut output = BufReader::new(
-            process
-                .stdout
-                .take()
-                .ok_or_else(|| io::Error::other("no stdout"))?,
-        );
+        let input = process.stdin.take();
+        let output = process.stdout.take();
+        *self.process.lock().unwrap_or_else(|e| e.into_inner()) = Some(process);
+        let input = input.ok_or_else(|| io::Error::other("no stdin"))?;
+        let mut output = BufReader::new(output.ok_or_else(|| io::Error::other("no stdout"))?);
         let mut seen = Vec::new();
         let mut byte = [0u8];
         while !seen.ends_with(READY) {
+            // the test harness writes its own lines first
+            if seen.len() > 4096 {
+                return Err(io::Error::other("not the spreadsheet engine"));
+            }
             output.read_exact(&mut byte)?;
             seen.push(byte[0]);
         }
-        Ok(Self {
-            process,
-            input,
-            output,
-        })
+        Ok(Pipes { input, output })
     }
-    fn exchange(&mut self, frame: &[u8]) -> io::Result<Vec<u8>> {
-        write_message(&mut self.input, frame)?;
-        read_message(&mut self.output)?
-            .ok_or_else(|| io::Error::other("The spreadsheet engine stopped"))
+    fn kill(&self) {
+        let process = self
+            .process
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .take();
+        if let Some(mut process) = process {
+            let _ = process.kill();
+            let _ = process.wait();
+        }
     }
 }
-impl Drop for Engine {
+impl Drop for Slot {
     fn drop(&mut self) {
-        let _ = self.process.kill();
-        let _ = self.process.wait();
+        self.kill();
     }
+}
+
+fn exchange(pipes: &mut Pipes, frame: &[u8]) -> io::Result<Vec<u8>> {
+    write_message(&mut pipes.input, frame)?;
+    read_message(&mut pipes.output)?.ok_or_else(|| io::ErrorKind::UnexpectedEof.into())
 }
 
 #[cfg(not(test))]
 fn child_command() -> io::Result<(std::path::PathBuf, Vec<String>, Vec<(String, String)>)> {
-    Ok((std::env::current_exe()?, vec![FLAG.into()], Vec::new()))
+    Ok((own_binary()?, vec![FLAG.into()], Vec::new()))
+}
+
+/// This very binary: on Linux through /proc, which still runs it after a package upgrade has
+/// replaced or removed the file, so a page never talks to another version's engine.
+fn own_binary() -> io::Result<std::path::PathBuf> {
+    if cfg!(target_os = "linux") {
+        Ok("/proc/self/exe".into())
+    } else {
+        std::env::current_exe()
+    }
 }
 /// In tests the test binary is the child: it runs `tests::child_engine`, which serves.
 #[cfg(test)]
@@ -152,35 +183,48 @@ fn child_command() -> io::Result<(std::path::PathBuf, Vec<String>, Vec<(String, 
         "--test-threads=1",
     ];
     Ok((
-        std::env::current_exe()?,
+        own_binary()?,
         args.map(String::from).to_vec(),
         vec![(tests::CHILD_ENV.into(), "1".into())],
     ))
 }
 
-/// Each page client's engine process, started on its first call, by its webview's label and
-/// the client's id (`page_loading` ends a page's).
-static ENGINES: LazyLock<Mutex<HashMap<String, Arc<Mutex<Option<Engine>>>>>> =
-    LazyLock::new(Default::default);
+/// Each page client's engine, started on its first call, by its webview's label and the
+/// client's id (`page_loading` ends a page's); and the ids that were ended, so that a call
+/// racing their `dispose` (a fire-and-forget release) never starts one nobody will end.
+#[derive(Default)]
+struct Engines {
+    engines: HashMap<String, Arc<Slot>>,
+    ended: HashSet<String>,
+}
+static ENGINES: LazyLock<Mutex<Engines>> = LazyLock::new(Default::default);
 
 fn answer(meta: Value) -> Result<Vec<u8>, String> {
     super::encode_frame(&meta, &[])
+}
+
+fn stopped() -> Result<Vec<u8>, String> {
+    answer(json!({ "ok": false, "message": "The spreadsheet engine stopped", "fatal": true }))
+}
+
+fn end(keys: impl Fn(&str) -> bool) {
+    let gone: Vec<Arc<Slot>> = {
+        let mut all = ENGINES.lock().unwrap_or_else(|e| e.into_inner());
+        let keys: Vec<String> = all.engines.keys().filter(|k| keys(k)).cloned().collect();
+        all.ended.extend(keys.iter().cloned());
+        keys.iter()
+            .filter_map(|key| all.engines.remove(key))
+            .collect()
+    };
+    // a busy call holds its slot: killing the process ends that call too
+    gone.iter().for_each(|slot| slot.kill());
 }
 
 /// A page (re)loads in the webview `page`: the engines its last load started end, as its
 /// workers did.
 pub fn page_loading(page: &str) {
     let prefix = format!("{page}\n");
-    let gone: Vec<_> = {
-        let mut engines = ENGINES.lock().unwrap_or_else(|e| e.into_inner());
-        let keys: Vec<String> = engines
-            .keys()
-            .filter(|k| k.starts_with(&prefix))
-            .cloned()
-            .collect();
-        keys.iter().filter_map(|key| engines.remove(key)).collect()
-    };
-    drop(gone);
+    end(|key| key.starts_with(&prefix));
 }
 
 /// `sheets::call`, run in the engine process of the client in the webview `page`.
@@ -190,44 +234,50 @@ pub fn call(page: &str, frame: &[u8]) -> Result<Vec<u8>, String> {
         "{page}\n{}",
         meta["engine"].as_str().ok_or("The call names no engine.")?
     );
+    let done = answer(json!({ "ok": true, "result": null }));
     if meta["command"] == "dispose" {
-        let gone = ENGINES
-            .lock()
-            .unwrap_or_else(|e| e.into_inner())
-            .remove(&engine);
-        drop(gone);
-        return answer(json!({ "ok": true, "result": null }));
-    }
-    let slot = Arc::clone(
         ENGINES
             .lock()
             .unwrap_or_else(|e| e.into_inner())
-            .entry(engine)
-            .or_default(),
-    );
-    let mut slot = slot.lock().unwrap_or_else(|e| e.into_inner());
-    if slot.is_none() {
-        *slot = Some(
-            Engine::start().map_err(|e| format!("The spreadsheet engine did not start: {e}"))?,
-        );
+            .ended
+            .insert(engine.clone());
+        end(|key| key == engine);
+        return done;
     }
-    let Some(process) = slot.as_mut() else {
-        unreachable!()
+    let slot = {
+        let mut all = ENGINES.lock().unwrap_or_else(|e| e.into_inner());
+        let release = meta["command"] == "release";
+        if all.ended.contains(&engine) {
+            return if release { done } else { stopped() };
+        }
+        if release && !all.engines.contains_key(&engine) {
+            // nothing held where no engine runs
+            return done;
+        }
+        Arc::clone(all.engines.entry(engine).or_default())
     };
-    let Ok(reply) = process.exchange(frame) else {
-        // a crash or a panic's abort: this engine's sessions are gone, as a trapped worker's
-        *slot = None;
-        return answer(
-            json!({ "ok": false, "message": "The spreadsheet engine stopped", "fatal": true }),
-        );
+    let mut pipes = slot.pipes.lock().unwrap_or_else(|e| e.into_inner());
+    if pipes.is_none() {
+        match slot.start() {
+            Ok(started) => *pipes = Some(started),
+            Err(e) => {
+                slot.kill();
+                return Err(format!("The spreadsheet engine did not start: {e}"));
+            }
+        }
+    }
+    let reply = exchange(pipes.as_mut().expect("started above"), frame);
+    let reply = reply
+        .ok()
+        .filter(|reply| super::decode_frame(reply).is_ok());
+    let Some(reply) = reply else {
+        // a crash, a panic's abort, a kill, or a reply that is not the protocol: this
+        // engine's sessions are gone, as a trapped worker's, and the next call starts afresh
+        *pipes = None;
+        slot.kill();
+        return stopped();
     };
-    let Ok((meta, _)) = super::decode_frame(&reply) else {
-        // not the protocol any more: the child cannot be trusted with another call
-        *slot = None;
-        return answer(
-            json!({ "ok": false, "message": "The spreadsheet engine stopped", "fatal": true }),
-        );
-    };
+    let (meta, _) = super::decode_frame(&reply)?;
     match meta.get("error").and_then(Value::as_str) {
         Some(message) => Err(message.to_string()),
         None => Ok(reply),
@@ -348,14 +398,10 @@ pub(super) mod tests {
         };
         assert_eq!(open("crash")["ok"], true);
         assert_eq!(open("bystander")["ok"], true);
-        let slot = Arc::clone(&ENGINES.lock().unwrap()["test\ncrash"]);
-        slot.lock()
-            .unwrap()
-            .as_mut()
-            .unwrap()
-            .process
-            .kill()
-            .unwrap();
+        let slot = Arc::clone(&ENGINES.lock().unwrap().engines["test\ncrash"]);
+        // killed from outside, as a crash: the slot still thinks it runs
+        let process = slot.process.lock().unwrap().as_mut().unwrap().kill();
+        process.unwrap();
         let lost = request("crash", "prewarm", json!([]), &[]);
         assert_eq!(
             (lost["ok"].clone(), lost["fatal"].clone()),
@@ -368,6 +414,47 @@ pub(super) mod tests {
     }
 
     #[test]
+    fn dispose_ends_a_busy_engine_at_once() {
+        request("busy", "prewarm", json!([]), &[]);
+        let busy = std::thread::spawn(|| request("busy", "testBusy", json!([]), &[]));
+        std::thread::sleep(std::time::Duration::from_millis(300));
+        let start = std::time::Instant::now();
+        request("busy", "dispose", json!([]), &[]);
+        let answer = busy.join().unwrap();
+        assert!(
+            start.elapsed().as_secs() < 5,
+            "the busy call ended with its process"
+        );
+        assert_eq!(answer["fatal"], true);
+    }
+
+    #[test]
+    fn a_disposed_engine_never_starts_again() {
+        request("gone", "prewarm", json!([]), &[]);
+        request("gone", "dispose", json!([]), &[]);
+        assert_eq!(request("gone", "release", json!([1]), &[])["ok"], true);
+        assert_eq!(request("gone", "prewarm", json!([]), &[])["fatal"], true);
+        assert!(!ENGINES.lock().unwrap().engines.contains_key("test\ngone"));
+        // a release alone never starts one either
+        assert_eq!(request("never", "release", json!([1]), &[])["ok"], true);
+        assert!(!ENGINES.lock().unwrap().engines.contains_key("test\nnever"));
+    }
+
+    #[test]
+    fn a_launch_with_a_name_that_is_not_utf8_is_not_the_engine_and_does_not_panic() {
+        #[cfg(unix)]
+        let odd: std::ffi::OsString =
+            std::os::unix::ffi::OsStringExt::from_vec(b"r\xffport.xlsx".to_vec());
+        #[cfg(windows)]
+        let odd: std::ffi::OsString =
+            std::os::windows::ffi::OsStringExt::from_wide(&[0x72, 0xD800, 0x78]);
+        let app = std::ffi::OsString::from("gladoffice");
+        assert!(!is_engine_launch([odd.clone(), odd.clone()]));
+        assert!(!is_engine_launch([app.clone(), odd]));
+        assert!(is_engine_launch([app, FLAG.into()]));
+    }
+
+    #[test]
     fn a_reloaded_page_ends_its_engines_only() {
         let start = |page: &str, engine: &str| {
             let meta = json!({ "engine": engine, "command": "prewarm", "args": [] });
@@ -376,10 +463,10 @@ pub(super) mod tests {
         start("reloaded", "x");
         start("other", "x");
         page_loading("reloaded");
-        let engines = ENGINES.lock().unwrap();
-        assert!(!engines.contains_key("reloaded\nx"));
-        assert!(engines.contains_key("other\nx"));
-        drop(engines);
+        let all = ENGINES.lock().unwrap();
+        assert!(!all.engines.contains_key("reloaded\nx"));
+        assert!(all.engines.contains_key("other\nx"));
+        drop(all);
         page_loading("other");
     }
 

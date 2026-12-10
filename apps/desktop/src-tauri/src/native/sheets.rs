@@ -308,6 +308,12 @@ fn dispatch(
     let fail = |e: xlsx_sidecar::SidecarError| e.to_string();
     Ok(match command {
         "prewarm" => Value::Null,
+        // a call that keeps its engine busy (sheets_process tests)
+        #[cfg(test)]
+        "testBusy" => {
+            std::thread::sleep(std::time::Duration::from_secs(30));
+            Value::Null
+        }
         "release" => {
             for handle in args.values.iter().filter_map(Value::as_u64) {
                 engine.archives.remove(&handle);

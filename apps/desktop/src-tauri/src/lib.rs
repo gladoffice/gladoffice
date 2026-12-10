@@ -534,7 +534,7 @@ pub fn window_state_flags() -> tauri_plugin_window_state::StateFlags {
 /// (docs/spec/native-compute.md, Sheets): true once it has served, and the app must not start.
 #[cfg(desktop)]
 pub fn serve_sheets_engine() -> bool {
-    if std::env::args().nth(1).as_deref() != Some(native::sheets_process::FLAG) {
+    if !native::sheets_process::is_engine_launch(std::env::args_os()) {
         return false;
     }
     let served = native::sheets_process::protocol_output()
