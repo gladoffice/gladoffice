@@ -11,6 +11,7 @@ import {
   recognizeBestOrientation,
   type OcrAssets,
   type OcrPass,
+  type OcrRaster,
   type OcrWorker,
 } from '@gladoffice/ocr';
 import { addInvisibleText } from './textLayer';
@@ -93,21 +94,41 @@ export async function ocrPages(
   const pool = ocrPool(langs, opts.assets, keep);
   let firstError: unknown;
   let renderer: OcrRenderer | undefined;
+  // a cancelled or failed run draws nothing more ahead
+  let running = true;
   try {
     renderer = opts.renderer ?? (await createOcrRenderer(doc));
     const render = renderer;
+    const size = opts.workers ?? ocrPoolSize(todo.length);
+    // upright drawings made ahead (native-compute.md, Multi-core OCR: Drawing ahead)
+    const drawn = new Map<number, Promise<OcrRaster>>();
+    const draw = (index: number) => {
+      let raster = drawn.get(index);
+      if (!raster) {
+        raster = render.render(todo[index]!, dpi, 0);
+        raster.catch(() => {});
+        drawn.set(index, raster);
+      }
+      return raster;
+    };
     await pool.run<OcrPass>({
       count: todo.length,
-      size: opts.workers ?? ocrPoolSize(todo.length),
+      size,
       signal: opts.signal,
       beforeTask: opts.beforePage,
       onProgress: (index, p) => report(todo[index]!, p.status, p.progress),
-      task: (worker, index) =>
-        recognizeBestOrientation(
+      task(worker, index) {
+        const upright = draw(index);
+        drawn.delete(index);
+        // after its own page, so the drawing queue keeps page order
+        const ahead = index + size;
+        if (ahead < todo.length) void upright.finally(() => running && draw(ahead)).catch(() => {});
+        return recognizeBestOrientation(
           worker,
-          (rotation) => render.render(todo[index]!, dpi, rotation),
+          (rotation) => (rotation ? render.render(todo[index]!, dpi, rotation) : upright),
           opts.detectOrientation ?? true,
-        ),
+        );
+      },
       async deliver(index, outcome) {
         const page = todo[index]!;
         if ('error' in outcome) {
@@ -138,6 +159,7 @@ export async function ocrPages(
     if (kept?.pool === pool) kept = null;
     throw error;
   } finally {
+    running = false;
     if (renderer !== opts.renderer) renderer?.dispose();
   }
   if (!result.pagesProcessed && result.pagesFailed) {

@@ -67,10 +67,24 @@ it('the pool uses at most its size and one worker for one page', async () => {
   await pool.run({ count: 10, size: 4, task, deliver() {} })
   expect(most).toBe(4)
   expect(made.length).toBe(4)
-  // the warm workers serve the next run
+  pool.dispose()
+  await later(0)
+  expect(made.every((w) => w.terminated)).toBe(true)
+})
+
+it('after a run the pool keeps one warm worker and ends the others', async () => {
+  const { made, create } = fakes()
+  const pool = new OcrPool(create, 1000)
+  const task = () => later(2)
   await pool.run({ count: 8, size: 4, task, deliver() {} })
-  expect(made.length).toBe(4)
-  expect(made.some((w) => w.terminated)).toBe(false)
+  await later(0)
+  expect(made.map((w) => w.terminated)).toEqual([false, true, true, true])
+  expect(pool.workers).toBe(1)
+  // the warm one serves the next run, which starts only what it lacks
+  await pool.run({ count: 8, size: 3, task, deliver() {} })
+  await later(0)
+  expect(made.length).toBe(6)
+  expect(made.filter((w) => !w.terminated).map((w) => w.id)).toEqual([0])
   pool.dispose()
   await later(0)
   expect(made.every((w) => w.terminated)).toBe(true)
@@ -129,9 +143,10 @@ it('a failing page is reported and the others are kept', async () => {
     3,
     4,
   ])
-  // the worker that threw is replaced, not reused
-  expect(made.filter((w) => w.terminated).length).toBe(1)
+  // the worker that threw is replaced, not reused; then one of the two left stays warm
+  await later(0)
   expect(made.length).toBe(3)
+  expect(made.filter((w) => w.terminated).length).toBe(2)
   pool.dispose()
 })
 

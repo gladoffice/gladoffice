@@ -171,6 +171,8 @@ export class OcrPool<W extends PoolWorker> {
       this.running = false
     }
     if (this.keepMs === null) return this.dispose()
+    // one warm worker waits for the next run; the others' memory goes back at once
+    for (const slot of this.slots.splice(1)) OcrPool.end(slot)
     this.timer = setTimeout(() => {
       this.dispose()
       this.onIdleEnd()

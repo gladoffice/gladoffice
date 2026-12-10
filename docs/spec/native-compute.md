@@ -14,13 +14,19 @@ editor's Recognize text reads one picture with its own worker and is not part of
   set. A run hands out its pages to at most `ocrPoolSize(pages)` workers, each taking the
   next page when it finishes one; workers are started only as a run needs them, so a
   single-page run starts one. The others start once the first has loaded its language data,
-  so a first use downloads it once (then it is in the browser's cache), not once per worker. The PDF editor keeps the pool between runs, as it kept its one
-  worker (editors/pdf.md, OCR: 2 minutes idle, dropped after a failed or cancelled run and
-  when another language set is used).
+  so a first use downloads it once (then it is in the browser's cache), not once per worker.
+  The PDF editor keeps one warm worker between runs, as before (editors/pdf.md, OCR: 2
+  minutes idle, dropped after a failed or cancelled run and when another language set is
+  used): when a run ends well the pool ends all its workers but the first at once, so four
+  workers' 660 MB do not wait idle; the next run starts only the workers it lacks.
+- **Drawing ahead:** a page is drawn (rendered and encoded as PNG) before a worker is free
+  to read it: when a worker takes page i, page i + size is asked for, so the one drawing
+  thread works while the workers read, and at most `size` drawn pages (about 1 MB of PNG
+  each) wait. Only the upright drawing is made ahead; the turned ones that orientation
+  detection needs are drawn when asked.
 - **How many workers:** min(pages, cores − 1, 4, memory budget). Cores are
-  `navigator.hardwareConcurrency` (Node: `os.availableParallelism()`); the memory budget is
-  a quarter of `navigator.deviceMemory` (Node: total memory; 4 GB when the browser does not
-  say, as Firefox and Safari do not) divided by `OCR_WORKER_MB`, the measured size of one
+  `navigator.hardwareConcurrency` (Node has it too); the memory budget is a quarter of
+  `navigator.deviceMemory` (4 GB when it is not given, as in Firefox, Safari and Node) divided by `OCR_WORKER_MB`, the measured size of one
   worker reading a 300 dpi A4 page. Four is the cap because the pages are drawn by one
   PDFium worker and the gain flattens above it (measurements below).
 - **Order:** pages are read in any order but delivered in page order: page k's text layer is
@@ -58,9 +64,9 @@ drawing becomes the limit. Memory: one worker holds 44 MB after loading `fra` an
 
 Acceptance: `the pool delivers results in page order whatever order the pages finish`,
 `the pool uses at most its size and one worker for one page`, `the other workers start once
-the first one is ready`, `a failing page is reported
+the first one is ready`, `after a run the pool keeps one warm worker and ends the others`, `a failing page is reported
 and the others are kept`, `cancelling the pool ends every worker and rejects at once`,
 `the pool size follows cores, memory and the cap` (`packages/ocr/tests/pool.test.ts`);
 `OCR recognises pages on several workers and adds the text in page order`, `OCR keeps the
-other pages when one page fails`, `cancelling OCR ends every worker`
-(`apps/pdf/tests/engine/ocr-warm.test.ts`).
+other pages when one page fails`, `cancelling OCR ends every worker`, `OCR draws the next
+pages while the workers read, at most one per worker waiting` (`apps/pdf/tests/engine/ocr-warm.test.ts`).

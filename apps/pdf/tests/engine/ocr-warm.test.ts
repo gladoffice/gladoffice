@@ -9,7 +9,12 @@ import { extractPageText } from '@/engine/pdfium/text';
 import type { OcrRenderer } from '@/engine/ocr/rasterClient';
 import { makeFixture } from './helpers/fixtures';
 
-const tesseract = vi.hoisted(() => ({ created: 0, terminated: 0 }));
+const tesseract = vi.hoisted(() => ({
+  created: 0,
+  terminated: 0,
+  readMs: 0,
+  log: [] as string[],
+}));
 vi.mock('@gladoffice/ocr', async (load) => ({
   ...(await load<typeof import('@gladoffice/ocr')>()),
   async createOcrWorker() {
@@ -26,6 +31,11 @@ vi.mock('@gladoffice/ocr', async (load) => ({
     render: (rotation: 0) => Promise<{ width: number; height: number; label?: string }>,
   ) {
     const { width, height, label = 'Scan' } = await render(0);
+    if (tesseract.readMs) {
+      tesseract.log.push(`read ${label}`);
+      await new Promise((done) => setTimeout(done, tesseract.readMs));
+      tesseract.log.push(`read ${label} done`);
+    }
     return {
       width,
       height,
@@ -48,7 +58,7 @@ vi.mock('@/engine/ocr/rasterClient', async (load) => {
 
 afterEach(() => {
   vi.useRealTimers();
-  Object.assign(tesseract, { created: 0, terminated: 0 });
+  Object.assign(tesseract, { created: 0, terminated: 0, readMs: 0, log: [] });
   rasterClient.created = 0;
 });
 
@@ -106,24 +116,16 @@ async function blankPages(count: number): Promise<PdfDocument> {
 }
 
 /** pages that take longer the earlier they are, each labelled with its number */
-function labelledRenderer(fail?: number, hang = false): OcrRenderer & { most: number } {
-  let busy = 0;
-  const r = {
-    most: 0,
+function labelledRenderer(fail?: number, hang = false): OcrRenderer {
+  return {
     async render(page: number) {
-      r.most = Math.max(r.most, ++busy);
-      try {
-        if (hang) await new Promise(() => {});
-        await new Promise((done) => setTimeout(done, (8 - page) * 4));
-        if (page === fail) throw new Error('unreadable page');
-        return { png: new Uint8Array(), width: 595, height: 842, label: `Page${page}` };
-      } finally {
-        busy--;
-      }
+      if (hang) await new Promise(() => {});
+      await new Promise((done) => setTimeout(done, (8 - page) * 4));
+      if (page === fail) throw new Error('unreadable page');
+      return { png: new Uint8Array(), width: 595, height: 842, label: `Page${page}` };
     },
     dispose() {},
   };
-  return r;
 }
 
 it('OCR recognises pages on several workers and adds the text in page order', async () => {
@@ -140,7 +142,6 @@ it('OCR recognises pages on several workers and adds the text in page order', as
     },
   });
   expect(result).toMatchObject({ pagesProcessed: 6, pagesFailed: 0, words: 6 });
-  expect(renderer.most).toBe(3);
   expect(tesseract.created).toBe(3);
   // page n of count: pages done in page order, counted one by one
   expect(finished).toEqual([0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6]);
@@ -153,6 +154,41 @@ it('OCR recognises pages on several workers and adds the text in page order', as
   await ocrPages(one, [0], { assets: { langPath: '/x' }, renderer: labelledRenderer() });
   expect(tesseract.created).toBe(1);
   one.dispose();
+});
+
+it('OCR draws the next pages while the workers read, at most one per worker waiting', async () => {
+  const { ocrPages } = await import('@/engine/ocr');
+  const doc = await blankPages(8);
+  tesseract.readMs = 20;
+  const renderer: OcrRenderer = {
+    async render(page) {
+      await new Promise((done) => setTimeout(done, 1));
+      tesseract.log.push(`draw Page${page}`);
+      return { png: new Uint8Array(), width: 595, height: 842, label: `Page${page}` };
+    },
+    dispose() {},
+  };
+  const result = await ocrPages(doc, [0, 1, 2, 3, 4, 5, 6, 7], {
+    assets: { langPath: '/x' },
+    renderer,
+    workers: 2,
+  });
+  expect(result.pagesProcessed).toBe(8);
+  const log = tesseract.log;
+  // pages 2 and 3 are drawn while pages 0 and 1 are read
+  expect(log.indexOf('draw Page2')).toBeLessThan(log.indexOf('read Page0 done'));
+  expect(log.indexOf('draw Page3')).toBeLessThan(log.indexOf('read Page1 done'));
+  // every page drawn once, and never more than two drawn pages waiting for a worker
+  expect(log.filter((e) => e.startsWith('draw')).sort()).toEqual(
+    [0, 1, 2, 3, 4, 5, 6, 7].map((p) => `draw Page${p}`),
+  );
+  let waiting = 0;
+  for (const e of log) {
+    if (e.startsWith('draw')) waiting++;
+    else if (!e.endsWith('done')) waiting--;
+    expect(waiting).toBeLessThanOrEqual(2);
+  }
+  doc.dispose();
 });
 
 it('OCR keeps the other pages when one page fails', async () => {

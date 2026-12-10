@@ -46,7 +46,8 @@ language download in a browser, never in the desktop app`
   thread. Pages are recognised in parallel ([native-compute.md](../native-compute.md),
   Multi-core OCR), on the web and in the desktop app alike: a run of n pages uses
   min(n, cores − 1, 4, what the device's memory allows) Tesseract workers, so a single page
-  uses one; the kept set is those workers, under the same rules. The text layer is added
+  uses one; after a run one of them is kept warm under the same rules and the others end
+  at once. The text layer is added
   in page order, the progress still reads page n of count (count of pages done), a page
   that fails to read is left without text while the others keep theirs (the run fails only
   when no page was read), and Cancel (the busy overlay's, or the AI run's stop) ends every
