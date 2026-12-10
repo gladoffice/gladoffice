@@ -22,7 +22,9 @@ vi.mock('@gladoffice/cutout/upscale-dialog', () => ({
 /** the worker's merge, held until `release()` when `hold` */
 const merge = vi.hoisted(() => ({ hold: false, release: () => {}, runs: 0 }))
 vi.mock('@gladoffice/cutout/colorize', async () => {
-  const { mergeChroma } = await import('../../cutout/src/colorize')
+  const { mergeChroma } = await vi.importActual<typeof import('@gladoffice/cutout/colorize')>(
+    '@gladoffice/cutout/colorize',
+  )
   return {
     colorizeMerge: async (p: never, ab: Float32Array, strength: number) => {
       merge.runs++

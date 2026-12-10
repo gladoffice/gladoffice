@@ -920,6 +920,26 @@
       "status": "covered"
     },
     {
+      "id": "command.blurBackground",
+      "label": "blurBackground",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/packs/filters.ts",
+      "tests": [
+        "packages/image-editor/tests/photo-fixes.test.ts › blur background finds the subject, previews, applies as one undo step and stays inside the selection"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "command.removeScratches",
+      "label": "removeScratches",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/packs/filters.ts",
+      "tests": [
+        "packages/image-editor/tests/photo-fixes.test.ts › remove scratches and dust raises the PSNR of a damaged picture and leaves a clean one nearly as it was"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "command.pixelate",
       "label": "pixelate",
       "surface": "menu",
@@ -3636,6 +3656,26 @@
       "defined": "packages/image-editor/src/agent/catalog.ts",
       "tests": [
         "packages/image-editor/tests/agent.test.ts › upscale doubles the picture through the agent and rejects a result above the largest side"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.smartDenoise",
+      "label": "smartDenoise",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent.test.ts › smartDenoise is an image_apply op that needs its model"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.colorize",
+      "label": "colorize",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/colorize.test.ts › the colorize op colours the layer inside the selection in one undo step"
       ],
       "status": "covered"
     },

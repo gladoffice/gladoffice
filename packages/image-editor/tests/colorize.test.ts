@@ -9,7 +9,9 @@ import { at, solid } from './harness'
 /** the colorize model the agent's op loads (`agentColorize`), mocked: warm colour everywhere */
 const model = vi.hoisted(() => ({ signal: undefined as AbortSignal | undefined }))
 vi.mock('@gladoffice/cutout/colorize', async () => {
-  const { COLORIZE_SIZE, mergeChroma } = await import('../../cutout/src/colorize')
+  const { COLORIZE_SIZE, mergeChroma } = await vi.importActual<
+    typeof import('@gladoffice/cutout/colorize')
+  >('@gladoffice/cutout/colorize')
   return {
     // the worker's merge, without the worker
     colorizeMerge: async (p: never, ab: Float32Array, strength: number) =>
