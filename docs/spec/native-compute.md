@@ -221,4 +221,8 @@ Memory (`ocr_memory` in `ocr.rs`, `fra`, resident size against before the first 
 glibc's allocator, so later engines partly reuse freed pages): 1 engine +15 MB loaded and
 +38 MB after a 300 dpi page; 2 engines +33 MB, 3 +60 MB, 4 +64 MB after each has read a page.
 About 15 to 20 MB an engine, against about 160 MB a tesseract.js worker (Multi-core OCR):
-four native engines hold about a tenth of four workers' memory.
+four native engines hold about a tenth of four workers' memory. The page pool plans with
+`nativeOcrWorkerMb` (20 MB plus 3 MB a megapixel) when `nativeWorkerMbFor(langs)` says the
+worker is native, else with tesseract.js's `ocrWorkerMb`. Leptonica's messages are off
+(`setMsgSeverity(L_SEVERITY_NONE)` when the library exports it, else its warnings are
+compiled out), so a new engine writes nothing to the app's error output.

@@ -110,6 +110,15 @@ impl Api {
         }
         let version: unsafe extern "C" fn() -> *const c_char = sym!("TessVersion");
         let version = CStr::from_ptr(version()).to_string_lossy().into_owned();
+        // Leptonica's messages off (L_SEVERITY_NONE): each new engine logs that its debug
+        // font is missing (no TIFF codec). Found in our Linux and macOS build and beside a
+        // system Tesseract; our Windows DLL does not export it.
+        {
+            type SetSeverity = unsafe extern "C" fn(c_int) -> c_int;
+            if let Ok(set) = lib.get::<SetSeverity>(b"setMsgSeverity\0") {
+                set(6);
+            }
+        }
         Ok(Api {
             version,
             bundled,

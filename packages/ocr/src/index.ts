@@ -8,6 +8,8 @@
 import { createWorker, OEM, type Worker } from 'tesseract.js'
 import { nativeOcrFor, nativeOcrWorker } from './native'
 
+export { nativeOcrWorkerMb, nativeWorkerMbFor } from './native'
+
 /** tesseract.js's worker, or the desktop app's own Tesseract behind the same calls. */
 export type OcrWorker = Pick<Worker, 'recognize' | 'terminate'>
 

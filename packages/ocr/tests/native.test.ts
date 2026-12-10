@@ -24,7 +24,16 @@ vi.mock('@gladoffice/platform/native-compute', () => ({
 }))
 vi.mock('tesseract.js', () => ({ createWorker: tesseract.createWorker, OEM: { LSTM_ONLY: 1 } }))
 
-const { createOcrWorker, recognizeImage } = await import('../src/index')
+const { createOcrWorker, recognizeImage, nativeWorkerMbFor } = await import('../src/index')
+
+it('the pool plans with the native memory figure when the worker is native', async () => {
+  platform.caps = caps(['eng'])
+  const native = await nativeWorkerMbFor(['eng'])
+  expect(native?.(8.7)).toBeCloseTo(46.1)
+  expect(await nativeWorkerMbFor(['eng', 'jpn'])).toBeNull()
+  platform.caps = null
+  expect(await nativeWorkerMbFor(['eng'])).toBeNull()
+})
 
 const assets = { langPath: 'http://tauri.localhost/pdf/tessdata/abc123/' }
 const blocks = {

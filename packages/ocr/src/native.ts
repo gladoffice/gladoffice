@@ -20,6 +20,24 @@ export async function nativeOcrFor(langs: readonly string[]): Promise<boolean> {
   return !!ocr && langs.length > 0 && langs.every((lang) => ocr.langs.includes(lang))
 }
 
+/**
+ * One native engine's memory reading a page of `megapixels`, measured (native-compute.md,
+ * OCR): about 20 MB with its language data, about 3 MB a megapixel for the page it holds.
+ */
+export function nativeOcrWorkerMb(megapixels: number): number {
+  return 20 + 3 * megapixels
+}
+
+/**
+ * The per-worker memory the page pool plans with for `langs`: the native figure when the
+ * desktop app reads them, null for tesseract.js's own (`ocrWorkerMb` of Multi-core OCR).
+ */
+export async function nativeWorkerMbFor(
+  langs: readonly string[],
+): Promise<((megapixels: number) => number) | null> {
+  return (await nativeOcrFor(langs)) ? nativeOcrWorkerMb : null
+}
+
 async function bytesOf(image: unknown): Promise<Uint8Array> {
   if (image instanceof Uint8Array) return image
   if (image instanceof Blob) return new Uint8Array(await image.arrayBuffer())
