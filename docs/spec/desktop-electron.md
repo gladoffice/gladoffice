@@ -546,6 +546,7 @@ parallel with step 1.
 | 9    | Deletion: the Tauri project, WebKitGTK workarounds, `fonts.rs`, `usercontent.rs`, OpenH264 per answer 1, the Linux media notices and their strings                       | −3,000 or more | 4           |
 | 10   | E2E `electron` project and desktop specs (full on Linux; a smoke on Windows and macOS: Tests), CI workflow                                                               | +700           | 8           |
 | 11   | Specs (the pages this one replaces), TODO, READMEs, the AGENTS.md line the owner approves                                                                                | docs           | 3           |
+| 12   | Spelling in the documents editor as upstream had it (owner decision 8), then Linux dictionaries from our own domain                                                     | +400           | 6           |
 
 About 59 agent hours in total, plus the owner's steps (Apple account, SignPath). The Alpha update ships after step 10 passes on Linux and Windows;
 macOS follows its signing.
@@ -659,3 +660,12 @@ Research pages (`docs/research/beta-plans/cloud-storage.md` 146, 267; `speech-to
    the editors); Windows and macOS run a short smoke plus OS-integration checks. The web's
    full E2E stays on Linux in three browsers, with a real-Safari smoke on macOS and a Chrome
    or Edge smoke on Windows (Tests).
+8. Spelling, in the Alpha update, after the migration is merged: the desktop documents editor
+   gets back upstream's spelling (the page's own red lines over the whole document, headers,
+   footers and text boxes included; suggestions, Add to dictionary and the language choice in
+   its own menu; checked through Electron's spellchecker). Windows and macOS use the system's
+   checker. On Linux Chromium downloads Hunspell dictionaries from Google, so
+   `setSpellCheckerDictionaryDownloadURL` points at our own domain, serving the `.bdic` files
+   of Chromium's `hunspell_dictionaries` with each language's licence in NOTICE and on the
+   Licences & credits page; until they are hosted, Linux sets no spelling language and sends
+   no request. The web app keeps the browser's own spelling (no page API for it).
