@@ -6,7 +6,7 @@
  */
 import { imageOpCatalogBody, imageOps, needText, type Need } from '@gladoffice/image-editor/agent'
 import { APP_RUNTIME } from '../op-errors'
-import { cutoutModelDir, pictureLibrary } from '../resources'
+import { cutoutModelDir, denoiseModelDir, pictureLibrary } from '../resources'
 import {
   FIELD_NOTATION,
   groupExamples,
@@ -24,7 +24,7 @@ const cached = new Map<boolean, OpCatalog>()
 const SUBJECT_OPS = new Set(['selectSubject', 'removeBackground'])
 
 const PICTURE_GUIDE =
-  '`removeBackground` runs the cut-out model here, on this machine. `recognizeText` (OCR), `upscale` and `colorize` run in the app: with the picture open in a GladOffice Image tab, connect with `live_connect` and use `live_tab_execute` with `image_apply`.'
+  '`removeBackground` runs the cut-out model here, on this machine, and `smartDenoise` the denoise model when it is installed (slow: minutes for a photo). `recognizeText` (OCR), `upscale` and `colorize` run in the app: with the picture open in a GladOffice Image tab, connect with `live_connect` and use `live_tab_execute` with `image_apply`.'
 
 /** why the frames ops do not run here (`gladoffice image apply` refuses them with it) */
 const FRAMES_REFUSED =
@@ -46,15 +46,17 @@ function catalogFor(pictures: boolean): OpCatalog {
     const all = imageOpCatalogBody()
     const needs = new Map(imageOps().flatMap((d) => (d.needs ? [[d.op, d.needs] as const] : [])))
     const cutout = cutoutModelDir() !== null
+    const denoise = denoiseModelDir() !== null
     // the frames ops and the ops that need the app are the app's: the command line opens and
-    // saves no animation and runs no upscale or colorize model, text drawing or text recognition; the
-    // cut-out model runs here too
+    // saves no animation and runs no upscale or colorize model, text drawing or text recognition;
+    // the cut-out model runs here too, and the denoise model when it is installed
     const body = {
       ...all,
       ops: all.ops.map((e): OpEntry => {
         if (e.group === 'frames') return { ...e, available: false, reason: FRAMES_REFUSED }
         const need = needs.get(e.op)
-        if (!need || (cutout && SUBJECT_OPS.has(e.op))) return e
+        if (!need || (cutout && SUBJECT_OPS.has(e.op)) || (denoise && e.op === 'smartDenoise'))
+          return e
         return { ...e, available: false, reason: need === 'ocr' ? APP_RUNTIME : needRefused(need) }
       }),
     }

@@ -18,17 +18,20 @@ through its own undoable change; this package changes no document. The image edi
 - `./mask`: `resample`, `modelInput`, `subjectMask`, `feather` (pure plane work, no model;
   `@gladoffice/living-photo` resamples with it).
 - `./subject`: `findSubject`, `isStored` (the worker client of the one-click cut-out).
-- `./node`: `nodeSubject(dir)`, the same cut-out in Node for the command line: the worker's
-  steps on onnxruntime-web's WebAssembly build, the model read from `dir` (nothing fetched).
+- `./node`: `nodeSubject(dir)`, the same cut-out in Node for the command line, and
+  `nodeDenoise(dir)`, Smart Denoise there: the worker's steps on onnxruntime-web's WebAssembly
+  build, the model read from `dir` (nothing fetched).
 - `./upscale`: `upscale(pixels, scale, { onDownload?, onTiles?, signal? })` resolves with
   the RGBA picture `scale` (1, 2 or 4) times larger with the picture's own alpha, and `ms`,
   the model's time for the whole picture without a fresh session's warm-up; aborting stops its
-  tiles. `firstUseMegabytes()`, `isDownloadError`,
-  `jobTexts(code)` (the editor's words while the job runs in the background), `upscaleSize`,
-  `fitsMaxSide`, `workPixels`, `formatDuration`.
+  tiles. `denoise(pixels, options)`: the same for Smart Denoise at the picture's size.
+  `firstUseMegabytes(model?)`, `isDownloadError`, `jobTexts(code, model?)` (the editor's words
+  while the job runs in the background), `upscaleSize`, `fitsMaxSide`, `workPixels`,
+  `formatDuration`.
 - `./upscale-dialog`: `openUpscale({ pixels, lang, maxSide, target?, signal? })`, Smart Upscale &
   Enhance's dialog with its preview and estimate; resolves with `{ scale, estimateMs }` on
-  Apply (the editor runs the job), or `null`.
+  Apply (the editor runs the job), or `null`. `openDenoise({ pixels, lang, target?, signal? })`,
+  the same dialog for Smart Denoise; resolves with `{ keepGrain, estimateMs }`, or `null`.
 - `./colorize`: `colorizeAb(pixels, { onDownload?, signal? })` runs Colorize's model (DDColor
   tiny) once and resolves with its a*b* at 512 × 512 and `ms`; `mergeChroma(pixels, ab,
 strength)` gives the coloured picture (the picture's own lightness and alpha), so a strength
@@ -45,15 +48,19 @@ strength)` gives the coloured picture (the picture's own lightness and alpha), s
   one runtime, a long upscale that lets short requests run between its tiles, a `cancel` that
   stops an upscale's tiles, the GPU's fallback to WebAssembly, the worker ended after two
   minutes with no request), its messages; `src/client.ts` and `src/upscale-client.ts` ask it.
-- `src/upscale-tiles.ts`: Smart Upscale & Enhance's tiles (256 px with a 34 px margin, the model's
-  receptive field, so tiled equals whole), the colours under transparency filled first, the
-  area filter for 2× and Keep size, the picture's alpha at the new size, and the estimate.
+- `src/upscale-tiles.ts`: the tiles of every tiled model (`TILE_MODELS`): Smart Upscale &
+  Enhance's (256 px with a 34 px margin, the model's receptive field, so tiled equals whole) and
+  Smart Denoise's (32 px margin, each tile padded to a multiple of 16), the colours under
+  transparency filled first, the area filter for 2× and Keep size, the picture's alpha at the
+  new size, and the estimate.
 - `src/i18n.ts`, `src/locales/`: strings (English bundled). `tests/`: unit tests.
 - `assets/`: `u2netp_fp16.onnx`, `realesr-general-x4v3_fp16.onnx` and their licences;
   `tools/convert-upscale.py`: how the Real-ESRGAN model was converted (provenance; the build
   does not run it); `assets/inpaint/`: the licence of the image editor's AI fill model
   (MI-GAN 512, fp16), whose file is the `inpaint` release pack in `inpaint/` (not in git;
-  `bun run assets:fetch`); `assets/colorize/`: the licence of the Colorize model (DDColor tiny,
+  `bun run assets:fetch`); `assets/denoise/`: the licence of Smart Denoise's model
+  (NAFNet-SIDD-width32, fp16), the `denoise` release pack in `denoise/`, converted by
+  `tools/convert-nafnet.py` (provenance); `assets/colorize/`: the licence of the Colorize model (DDColor tiny,
   fp16 weights), whose file is the `colorize` release pack in `colorize/`, and
   `tools/convert-ddcolor.py`, how it was converted (needs python3 with torch, onnx and numpy).
   `src/colorize.ts`: its input and the merge of its colour with the picture's own lightness.
@@ -68,7 +75,7 @@ strength)` gives the coloured picture (the picture's own lightness and alpha), s
 - `bun run --filter @gladoffice/cutout test` and `bun run --filter @gladoffice/cutout typecheck`
 
 `tests/upscale-model.test.ts` runs the real upscale model in onnxruntime-web's WebAssembly
-build under Node.
+build under Node; `tests/denoise-model.test.ts` the denoise model, when its pack is fetched.
 
 E2E: `e2e/web/remove-background.spec.ts`, `e2e/web/image-editor-upscale.spec.ts`. Note: the
 root `test:all` and `typecheck:all` do not run this package; `test` and `typecheck` at the

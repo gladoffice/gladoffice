@@ -4,12 +4,35 @@
 // The result carries the layer's own alpha (the worker samples it at the new size). With 2× or
 // 4× the canvas grows: every other pixel layer and mask is resized as Image size resizes it and
 // the layer becomes the result, its buffer taken as it is (no copy). Keep size: the layer takes
-// the result's pixels. A shape or text layer is rasterized in the same undo step.
+// the result's pixels. A shape or text layer is rasterized in the same undo step. Smart Denoise
+// (docs/spec/image-editor.md, Smart Denoise) puts its result in the same way at Keep size, once
+// mixed by Keep grain and the selection (`denoiseMix`).
+import { masked } from '../adjust/maths'
 import type { PictureDoc } from '../doc'
 import type { Key } from '../i18n'
 import { fitInto, type Layer, type Pixels } from '../pixels'
 import { dropSource } from '../shape/drop-source'
 import { resizePixels, resizeUniform } from './resize'
+
+/**
+ * The denoiser's `result` (in place, returned) moved back toward `before` by Keep grain
+ * (`keepGrain` %) and kept to `selection` (weighted by its mask; null: everywhere), alpha
+ * included, as a filter keeps to the selection
+ */
+export function denoiseMix(
+  before: Pixels,
+  result: Pixels,
+  keepGrain: number,
+  selection: Uint8Array | null,
+): Pixels {
+  const share = 1 - Math.min(100, Math.max(0, keepGrain)) / 100
+  if (share === 1 && !selection) return result
+  const count = before.width * before.height
+  const weight = new Uint8Array(count)
+  for (let p = 0; p < count; p++) weight[p] = Math.round((selection ? selection[p]! : 255) * share)
+  masked(before, result, weight)
+  return result
+}
 
 export type UpscaleScale = 1 | 2 | 4
 

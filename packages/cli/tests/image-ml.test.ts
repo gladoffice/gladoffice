@@ -1,14 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 // The models on the command line (docs/spec/image-editor.md, AI → CLI and MCP;
 // docs/spec/pdf-agent.md, Command line and MCP): image apply's and design apply's
-// removeBackground run the cut-out model in this process; Recognize text and the PDF editor's OCR and image cut-out
+// removeBackground run the cut-out model in this process, and image apply's smartDenoise the
+// denoise model when it is installed; Recognize text and the PDF editor's OCR and image cut-out
 // are refused with where they run instead, the live connection.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { PDFDocument } from 'pdf-lib'
 import { PNG } from 'pngjs'
 import { describe, expect, it } from 'vitest'
-import { cutoutModelDir } from '../src/resources'
+import { cutoutModelDir, denoiseModelDir } from '../src/resources'
 import { readGladFile, run, tempDir } from './helpers'
 
 const env = { ...process.env, GLADOFFICE_AUDIT_LOG: 'off' }
@@ -144,6 +145,43 @@ describe('models on the command line', () => {
     })
     expect(readFileSync(path).equals(before)).toBe(true)
   })
+
+  it('the command line runs smartDenoise with the installed model and refuses it without', async () => {
+    const dir = tempDir()
+    // a mid grey with a fixed pseudo-random noise of about σ 25
+    const p = new PNG({ width: 48, height: 32 })
+    let seed = 3
+    for (let i = 0; i < p.data.length; i += 4) {
+      seed = (seed * 1103515245 + 12345) & 0x7fffffff
+      const v = 128 + Math.round(((seed / 0x7fffffff) * 2 - 1) * 43)
+      p.data.set([v, v, v, 255], i)
+    }
+    const path = join(dir, 'noisy.png')
+    writeFileSync(path, PNG.sync.write(p))
+    const out = join(dir, 'clean.png')
+    const ops = opsFile(dir, [{ op: 'smartDenoise' }])
+    const r = await cli(['image', 'apply', path, '--ops', ops, '--out', out], dir)
+    if (!denoiseModelDir()) {
+      // the denoise pack is not here (it is not in git): refused with where it runs
+      expect(r.code).toBe(4)
+      expect(JSON.parse(r.stdout || r.stderr).detail.failures[0]).toMatchObject({
+        op: 'smartDenoise',
+        code: 'unavailable',
+        run_in: 'live_tab_execute',
+      })
+      return
+    }
+    expect(r.code, r.stdout + r.stderr).toBe(0)
+    expect(JSON.parse(r.stdout).detail.records[0]).toBe('#0 denoised')
+    const spread = (file: string) => {
+      const d = PNG.sync.read(readFileSync(file)).data
+      let sum = 0
+      for (let i = 0; i < d.length; i += 4) sum += (d[i]! - 128) ** 2
+      return Math.sqrt(sum / (d.length / 4))
+    }
+    // about 25 levels of noise before, about 9 after (2026-12-10)
+    expect(spread(out)).toBeLessThan(spread(path) / 2)
+  }, 300_000)
 
   it('pdf apply refuses pdf_ocr and pdf_image_cutout and names the live connection', async () => {
     const dir = tempDir()

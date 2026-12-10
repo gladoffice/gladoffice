@@ -74,6 +74,11 @@ export const en = {
   upscaling: 'Upscaling…',
   // Filter › Smart: the Colorize row and its undo step (a model on the device, no AI provider)
   colorize: 'Colorize',
+  // Filter › Smart Denoise…: its row, its undo step and the new layer's name, and its notices
+  smartDenoise: 'Smart Denoise',
+  denoiseAsNewLayer:
+    'The layer changed, was locked or was deleted while Smart Denoise ran, so the result is a new layer.',
+  denoising: 'Denoising…',
   pixelArtOn: 'Pixel art mode on',
   pixelGrid: 'Pixel grid',
   pixelEraser: 'Pixel',

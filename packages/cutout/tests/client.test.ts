@@ -71,6 +71,19 @@ it("Smart Upscale & Enhance's first-use note counts only what is not stored yet"
   expect(await firstUseMegabytes()).toBe(0)
 })
 
+it("Smart Denoise's first-use note counts its own model, and its job words are its own", async () => {
+  let cached: (url: string) => boolean = () => false
+  vi.stubGlobal('caches', { match: vi.fn(async (url: string) => (cached(url) ? {} : undefined)) })
+  const { firstUseMegabytes, jobTexts } = await import('../src/upscale-client')
+  expect(await firstUseMegabytes('denoise')).toBe(56.2)
+  cached = (url) => url.endsWith('.wasm') || url.endsWith('realesr-general-x4v3_fp16.onnx')
+  expect(await firstUseMegabytes('denoise')).toBe(53.6)
+  const texts = await jobTexts('en', 'denoise')
+  expect(texts.progress(3, 40)).toBe('Denoising… 3 of 40')
+  expect(texts.closeStops).toMatch(/^Smart Denoise is still running/)
+  expect(texts.failed(new Error('no WebGL'))).toBe('Smart Denoise does not work on this device.')
+})
+
 it("the first-use note counts the runtime of the backend that will run (WebGPU's is larger)", async () => {
   const { RUNTIMES } = await import('@gladoffice/heavy-files/ort')
   let cached: (url: string) => boolean = (url) => url.endsWith(RUNTIMES.wasm.binary)

@@ -18,11 +18,17 @@ export const UPSCALE_MODEL_FILE = 'realesr-general-x4v3_fp16.onnx'
 /** the image editor's Colorize model in the models' folder: DDColor tiny (ImageNet), fp16 weights, float32 I/O (docs/spec/image-editor.md, Colorize) */
 export const COLORIZE_MODEL_FILE = 'ddcolor-tiny_fp16.onnx'
 
+/** the image editor's Smart Denoise model in the models' folder: NAFNet-SIDD-width32, fp16 (docs/spec/image-editor.md) */
+export const DENOISE_MODEL_FILE = 'nafnet-sidd-w32_fp16.onnx'
+
 /** whether the build ships the AI fill model ('off' without the inpaint pack; on elsewhere, tests included) */
 export const aiFillShipped = (): boolean => import.meta.env.GLADOFFICE_AI_FILL !== 'off'
 
 /** whether the build ships the Colorize model ('off' without the colorize pack; on elsewhere, tests included) */
 export const colorizeShipped = (): boolean => import.meta.env.GLADOFFICE_COLORIZE !== 'off'
+
+/** whether the build ships the Smart Denoise model ('off' without the denoise pack; on elsewhere, tests included) */
+export const denoiseShipped = (): boolean => import.meta.env.GLADOFFICE_DENOISE !== 'off'
 
 export const modelFolder = (): string =>
   new URL(import.meta.env.GLADOFFICE_CUTOUT || 'cutout/dev/', document.baseURI).href

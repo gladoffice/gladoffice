@@ -2108,6 +2108,85 @@ and answers its a*b*`
 selection in one undo step`, `the colorize op needs its model`
 - E2E (Chromium): `colorize is disabled on a colour layer`
 
+#### Smart Denoise (owner decisions, 2026-12-10; Beta)
+
+Plan: `docs/research/beta-plans/photo-ai.md` (all its recommendations approved). A model on the
+device, so, like Smart Upscale & Enhance, no AI mark and no "AI" in its name; Search commands
+also finds it by its aliases (AI denoise, noise reduction, remove noise, grain and the same in
+Chinese).
+
+- **Model:** NAFNet-SIDD-width32 only (Apache-2.0 code, SIDD training data Apache-2.0; SCUNet is not used),
+  29.2 M parameters, converted by us from upstream's checkpoint
+  (`packages/cutout/tools/convert-nafnet.py`, pinned SHA-256; never a community ONNX file) to
+  ONNX with fp16 weights and float32 input, output and arithmetic: `nafnet-sidd-w32_fp16.onnx`,
+  58.8 MB (about 54 MB as it travels compressed). It is the `denoise` release pack
+  (`packages/cutout/denoise/`, optional until published), served from the models' folder
+  (`cutout/<hash>/`) in pieces of at most 20 MiB on the shared onnxruntime-web, in the models
+  worker with the cut-out and the upscaler (`@gladoffice/cutout`). Not in `offline-plan.json`.
+  A build without the pack hides the row (`GLADOFFICE_DENOISE=off`, as the AI fill). The
+  desktop app carries it (`filesInApp`, no download note); its GPU path waits for the native
+  bridge (native-compute.md), until then it runs the web path.
+- **Tiles** (`upscale-tiles.ts`, shared with Smart Upscale & Enhance: one tile runner for every
+  tiled model, each model a row of `TILE_MODELS`: its file, its output factor, its margin and
+  the multiple its input sides must be): 256 px tiles with a 32 px margin of real neighbours,
+  each tile's input padded by repeating its edge pixels to a multiple of 16 (the network's four
+  halvings), only the tile's own part kept. The network's channel attention averages the whole
+  tile, so tiled is not exactly whole: on a 768 × 512 photo with σ 25 noise the tiled result
+  differs from one pass by 1.7 levels on average and the step across a tile border is within a
+  level of the picture's own (2026-12-10). Fully transparent pixels take their nearest visible
+  colour first; the result keeps the layer's alpha.
+- **Filter menu:** a last group, Smart, after the filters and parted from them by a separator
+  (the menu bar has no group headings), with **Smart Denoise…**
+  (`data-pe-command-smartDenoise`; Search commands id `image.filter.smartDenoise`); the existing
+  rows stay as they are. Disabled while the editor is busy; a group or adjustment layer as the
+  active layer does nothing, a locked layer does nothing (as Smart Upscale & Enhance).
+- **The dialog** is Smart Upscale & Enhance's, generalised (`UpscaleDialog.svelte`, `kind`
+  `denoise`; `openDenoise` in `@gladoffice/cutout/upscale-dialog`): the same frame, before/after
+  preview, first-use note ("Downloads about 55 MB, once": the model and the runtime not yet
+  stored), download progress, failure lines and Try again, estimate, keys and focus. Its control
+  is **Keep grain** 0–100 % (0), a page-side mix of the layer with the model's output (moving it
+  never reruns the model); the preview is a 192 px crop at the layer's centre, run with a real
+  tile's margin, shown at 1:1 (half before, half after) and mixed live. Help line: "Removes
+  noise from photos taken in low light or at high ISO. Fine detail may soften; Keep grain
+  brings some back." Apply resolves with `{ keepGrain, estimateMs }`.
+- **The job** is Smart Upscale & Enhance's background job (`upscale-command.ts`, `kind`
+  `denoise`): the notice's progress ("Denoising… 3 of 40, about 2 min left"), its Cancel, the
+  tab's close question ("Smart Denoise is still running. Closing the tab stops it, and the
+  picture is not changed."), choosing the row again joins it (one job per kind; Smart Upscale &
+  Enhance and Smart Denoise may run at once, their tiles queued in the one worker), the result
+  waits for a quiet editor, a changed, locked or deleted layer or a changed canvas gets it as a
+  new layer named "Smart Denoise" with the notice "The layer changed, was locked or was deleted
+  while Smart Denoise ran, so the result is a new layer.". Unlike Upscale it is a filter: the
+  result is mixed by Keep grain and kept to the selection taken when the row was chosen
+  (weighted by its mask, `masked`), alpha included; one undo step, "Smart Denoise".
+- **Op** `smartDenoise {layer?, keepGrain? 0–100}` (image_apply, picture group, `needs:
+'model'`): the same model, tiles, mix and selection, applied in the batch at once. The file
+  CLI and MCP run it in Node on onnxruntime-web's WebAssembly build (`nodeDenoise(dir)`,
+  `@gladoffice/cutout/node`) when the model is installed (`dist/cutout/` beside the bundle, or
+  the checkout's `packages/cutout/denoise/`); without it the op is refused with where it runs
+  (live tab). It is slow there (minutes for a photo).
+
+Acceptance:
+
+- (`packages/cutout/tests/upscale-tiles.test.ts`) `a denoise tile is padded to a multiple of 16
+and only its own part is kept`, `the tile runner runs a scale-1 model tile by tile with the
+picture's alpha`, `the worker runs the denoise model by its own file`
+- (`packages/cutout/tests/client.test.ts`) `Smart Denoise's first-use note counts its own model,
+and its job words are its own`
+- (`packages/cutout/tests/upscale-dialog.test.ts`) `Smart Denoise's dialog previews, mixes Keep
+grain and applies with its value`
+- (`packages/cutout/tests/denoise-model.test.ts`, the real model in Node when the pack is
+  fetched, skipped otherwise) `smart denoise lowers the noise of a noisy picture and tiles join
+without seams` (PSNR +6 dB on σ ≈ 25; tiled vs whole under 2 levels on average)
+- (`packages/image-editor/tests/denoise.test.ts`) `keep grain mixes the layer back and the
+selection keeps the rest`, `the Filter menu ends with the Smart group`, `a build without the
+denoise pack has no Smart Denoise row`, `smart denoise is one undo step, or a new layer when
+the layer changed`
+- (`packages/image-editor/tests/agent.test.ts`) `smartDenoise is an image_apply op that needs
+its model`
+- (`packages/cli/tests`) `the command line runs smartDenoise with the installed model and refuses
+it without`
+
 ### Formats
 
 Owner decision, 2026-11-11. Each is a module of its own under `src/formats/`, loaded when
@@ -3113,7 +3192,8 @@ it imports a small loader (`src/agent/open.ts`) whose chunk lists them for prelo
   - **picture:** remove background; upscale (`upscale {scale: 1 | 2 | 4, layer?}`, the same
     model and steps as Smart Upscale & Enhance; 1 is Enhance (keep size); a result above 4096 px
     a side is rejected with that reason; like the cut-out it needs its model, which runs in
-    the app, so the CLI rejects it with that reason); insert a library picture as a layer (a name from the
+    the app, so the CLI rejects it with that reason); Smart Denoise (`smartDenoise {keepGrain?,
+layer?}`, Smart Denoise above; the CLI runs it when the denoise model is installed); insert a library picture as a layer (a name from the
     existing `picture_search`), or in the app a picture the user attached to the message
     (`insertPicture {name: "attachment:<index>"}`, owner-approved 2026-11-30): a PNG, JPEG
     or WebP checked by its bytes, decoded by the editor's own codec and added as a new

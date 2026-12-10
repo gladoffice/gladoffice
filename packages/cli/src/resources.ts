@@ -6,7 +6,7 @@ import { createRequire } from 'node:module'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { brotliDecompressSync } from 'node:zlib'
-import { MODEL_FILE } from '@gladoffice/cutout/folder'
+import { DENOISE_MODEL_FILE, MODEL_FILE } from '@gladoffice/cutout/folder'
 
 /**
  * Two layouts. The published package: the chunks in `dist/` (entry `dist/gladoffice.mjs`)
@@ -307,6 +307,20 @@ export function cutoutModelDir(): string | null {
   const file = firstExisting([
     join(scriptDir(), 'cutout', MODEL_FILE),
     root ? join(root, 'packages', 'cutout', 'assets', MODEL_FILE) : null,
+  ])
+  return file && dirname(file)
+}
+
+/**
+ * Smart Denoise's model's folder (docs/spec/image-editor.md, Smart Denoise): `dist/cutout/`
+ * beside the bundle when a package carries it, or the checkout's `packages/cutout/denoise`
+ * (the `denoise` pack); null without it
+ */
+export function denoiseModelDir(): string | null {
+  const root = workspaceRoot()
+  const file = firstExisting([
+    join(scriptDir(), 'cutout', DENOISE_MODEL_FILE),
+    root ? join(root, 'packages', 'cutout', 'denoise', DENOISE_MODEL_FILE) : null,
   ])
   return file && dirname(file)
 }

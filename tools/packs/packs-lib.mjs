@@ -64,6 +64,8 @@ const FOLDERS = {
   inpaint: 'packages/cutout/inpaint/',
   // the image editor's Colorize model (docs/spec/image-editor.md, Colorize)
   colorize: 'packages/cutout/colorize/',
+  // the image editor's Smart Denoise model (docs/spec/image-editor.md, Smart Denoise)
+  denoise: 'packages/cutout/denoise/',
   // the video templates' posters and hover clips (docs/spec/architecture.md, Templates,
   // Motion previews)
   motion: 'packages/templates/assets/motion/',

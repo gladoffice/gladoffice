@@ -924,6 +924,30 @@ node_block_list=<every Cast node>)`, so inputs, outputs and the pipeline's own c
 - Served from `cutout/<hash>/` in pieces of at most 20 MiB, on the shared onnxruntime-web of
   `ort/<hash>/`; downloaded only on the first Colorize (docs/spec/image-editor.md, Colorize).
 
+## Smart Denoise model (the `denoise` pack, packages/cutout/denoise; licence in packages/cutout/assets/denoise)
+
+- `nafnet-sidd-w32_fp16.onnx` (58,803,940 bytes, sha256
+  `f32751e30ab11bf9f2a53521c76a5ee8fdfd299909c91f65df161190647072a9`): NAFNet-SIDD-width32 by
+  Megvii Research (https://github.com/megvii-research/NAFNet; code MIT, "Copyright (c) 2022
+  megvii-model", with BasicSR's Apache-2.0 notice, `LICENSE-NAFNet`; the weights carry no
+  separate licence), from the checkpoint the upstream README links (Google Drive id
+  `1lsByk21Xw-6aW7epCwOQxvm6HYCQZPHZ`, `NAFNet-SIDD-width32.pth`, 116,861,841 bytes, sha256
+  `89c70e808d1783b6c07911306e106aaf0d4f7f3da8c61078b99ff7f8929a26f4`; 29,159,715 parameters).
+  Modified by GladOffice: converted to ONNX (opset 17, torch 2.13) by
+  `packages/cutout/tools/convert-nafnet.py` (2026-12-10), the network written out from
+  upstream's `NAFNet_arch.py` without its padding step (the page pads each tile to a multiple
+  of 16), the weights stored as float16 and cast to float32 for the computation; input `input`
+  and output `output` stay float32 (RGB 0..1, height and width multiples of 16). On a 512 × 512
+  photo with Gaussian noise (σ 25) it raises PSNR from 20.4 to 26.3 dB, and its output differs
+  from the float32 export's by 89.6 dB PSNR (onnxruntime 1.28 on the CPU, 2026-12-10).
+- Training data: SIDD (Smartphone Image Denoising Dataset, https://abdokamel.github.io/sidd/):
+  "The dataset and the associated code repositories are under the Apache-2.0 License."
+- `LICENSE-NAFNet`: the NAFNet repository's `LICENSE`, unmodified.
+- Kept out of git in the `denoise` release pack (tools/packs; restored by `bun run assets:fetch`).
+- Served as it is from `cutout/<hash>/` in pieces of at most 20 MiB; the runtime is the shared
+  onnxruntime-web of `ort/<hash>/` (@gladoffice/heavy-files). Downloaded only on the first use
+  of Filter › Smart Denoise… (docs/spec/image-editor.md, Smart Denoise).
+
 ## Office test corpora
 
 `fixtures/docs` (32 .docx), `fixtures/sheets` (30 .xlsx) and `fixtures/slides` (12 .pptx)

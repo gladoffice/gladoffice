@@ -99,6 +99,8 @@ export interface ApplyEnv {
   upscale?(picture: Pixels, scale: UpscaleScale): Promise<Pixels>
   /** the colorize model: `picture` coloured at `strength` (0–1.5), its lightness and alpha kept */
   colorize?(picture: Pixels, strength: number): Promise<Pixels>
+  /** Smart Denoise's model: `picture` at its size with its own alpha */
+  denoise?(picture: Pixels): Promise<Pixels>
   /** draws a text into a new layer named after it (one step) */
   text?(doc: PictureDoc, spec: TextSpec): Promise<void>
   /** the text recognizer (recognizeText) */
@@ -145,6 +147,8 @@ function hasNeed(env: ApplyEnv, def: OpDef): boolean {
       ? !!env.upscale
       : def.op === 'colorize'
         ? !!env.colorize
+        : def.op === 'smartDenoise'
+          ? !!env.denoise
         : !!env.subject
   if (need === 'vision') return !!env.readsPictures && !!env.subject
   if (need === 'ocr') return !!env.ocr
@@ -177,6 +181,7 @@ function labelOf(def: OpDef, raw: Raw, env: ApplyEnv): Key {
     const key = def.op === 'colorize' ? 'colorize' : raw.scale === 1 ? 'enhance' : 'upscale'
     return (env.late?.(key) ?? late[key]) as Key
   }
+  if (def.op === 'smartDenoise') return (env.late?.('smartDenoise') ?? late.smartDenoise) as Key
   if (def.op === 'editMask' && raw.fill === undefined && !raw.invert && raw.enabled !== undefined)
     return raw.enabled ? 'enableMask' : 'disableMask'
   if (def.op === 'deleteMask' && raw.apply) return 'applyMask'
@@ -892,6 +897,18 @@ async function other(
       if (!box) throw fail('the selection is empty: nothing changed', def)
       doc.edit(labelOf(def, raw, env), (p) => p.data.set(dst.data), layer, [...box])
       return `#${doc.active} colorized: mean chroma ${before} → ${meanChroma(dst, mask)}`
+    }
+    case 'smartDenoise': {
+      pick(doc, def, raw)
+      needPixels(doc, def)
+      const layer = doc.layers[doc.active]!
+      const keepGrain = (raw.keepGrain as number | undefined) ?? 0
+      const result = await env.denoise!(layer.pixels)
+      // the same mix and step as the Filter menu's, from the menu command's chunk
+      const { denoiseMix, upscaleSteps } = await import('../size/upscale')
+      denoiseMix(layer.pixels, result, keepGrain, doc.selection)
+      upscaleSteps(doc, layer, 1, result, labelOf(def, raw, env))
+      return `#${doc.active} denoised${doc.selection ? ' inside the selection' : ''}${keepGrain ? `, ${keepGrain}% grain kept` : ''}`
     }
     case 'insertPicture': {
       // an attached picture that cannot be used says why (its reader's message)

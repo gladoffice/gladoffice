@@ -12741,6 +12741,61 @@
         },
         "group": "layer"
       },
+      "autoColor": {
+        "fields": {
+          "layer": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "group": "adjust"
+      },
+      "autoEnhance": {
+        "fields": {
+          "analyse": {
+            "type": "boolean"
+          },
+          "layer": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "steps": {
+            "properties": {
+              "color": {
+                "maximum": 100,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "noise": {
+                "maximum": 100,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "sharpen": {
+                "maximum": 100,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "tone": {
+                "maximum": 100,
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "type": "object"
+          }
+        },
+        "group": "adjust"
+      },
+      "autoTone": {
+        "fields": {
+          "layer": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "group": "adjust"
+      },
       "blackAndWhite": {
         "fields": {
           "asLayer": {
@@ -15225,6 +15280,22 @@
           }
         },
         "group": "paint"
+      },
+      "smartDenoise": {
+        "fields": {
+          "keepGrain": {
+            "maximum": 100,
+            "minimum": 0,
+            "type": "number",
+            "unit": "%"
+          },
+          "layer": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "group": "picture",
+        "needs": "app"
       },
       "smudge": {
         "fields": {

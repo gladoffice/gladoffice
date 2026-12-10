@@ -276,6 +276,7 @@ describe('fetching', () => {
       'tts',
       'inpaint',
       'colorize',
+      'denoise',
       'motion',
     ])
     const clone = tree({})
@@ -381,6 +382,7 @@ describe('fetching', () => {
       'tts',
       'inpaint',
       'colorize',
+      'denoise',
       'motion',
     ])
     assert.throws(() => groupsOption('pictures'), /--only takes img or fonts/)

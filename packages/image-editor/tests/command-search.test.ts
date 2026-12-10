@@ -108,6 +108,7 @@ const DIRECT = [
   'image.filter.motionBlur',
   'image.filter.pixelate',
   'image.filter.reduceNoise',
+  'image.filter.smartDenoise',
   'image.filter.unsharpMask',
   'image.image.autoColor',
   'image.image.autoEnhance',

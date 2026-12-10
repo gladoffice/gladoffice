@@ -93,4 +93,8 @@ export default {
   autoFine: 'Looks fine',
   autoEnhanceNote:
     'Each step uses the matching adjustment; open it from Image › Adjustments to fine-tune.',
+  smartDenoise: 'Smart Denoise',
+  denoiseAsNewLayer:
+    'The layer changed, was locked or was deleted while Smart Denoise ran, so the result is a new layer.',
+  denoising: 'Denoising…',
 } satisfies Record<keyof typeof en, string>

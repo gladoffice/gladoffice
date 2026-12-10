@@ -11,12 +11,24 @@
  */
 import { COLORIZE_SIZE, colorizeInput } from './colorize'
 import type { Pixels } from './colour'
-import { COLORIZE_MODEL_FILE, MODEL_FILE, UPSCALE_MODEL_FILE } from './folder'
+import { COLORIZE_MODEL_FILE, MODEL_FILE } from './folder'
 import { MODEL_SIZE, modelInput, subjectMask } from './mask'
-import { tilePlan, upscaleTiles, type Scale } from './upscale-tiles'
+import {
+  tilePlan,
+  TILE_MODELS,
+  upscaleTiles,
+  type Scale,
+  type TileModelName,
+} from './upscale-tiles'
 
 /** the models, in the versioned folder (docs/spec/architecture.md, Heavy files on use) */
-export { COLORIZE_MODEL_FILE, INPAINT_MODEL_FILE, MODEL_FILE, UPSCALE_MODEL_FILE } from './folder'
+export {
+  COLORIZE_MODEL_FILE,
+  DENOISE_MODEL_FILE,
+  INPAINT_MODEL_FILE,
+  MODEL_FILE,
+  UPSCALE_MODEL_FILE,
+} from './folder'
 
 export interface CutRequest {
   type: 'cut'
@@ -30,9 +42,14 @@ export interface CutRequest {
   data: Uint8ClampedArray
 }
 
-/** Smart Upscale & Enhance: the same picture fields, and the result's scale (1 is Keep size) */
+/**
+ * A tiled model's job (Smart Upscale & Enhance, Smart Denoise): the same picture fields, the
+ * model (the upscaler when left out) and the result's scale (1 is Keep size; the denoiser's
+ * only one)
+ */
 export interface UpscaleRequest extends Omit<CutRequest, 'type'> {
   type: 'upscale'
+  model?: TileModelName
   scale: Scale
 }
 
@@ -163,7 +180,7 @@ export function cutoutHandler(
     const { id, width, height, data } = request
     const file =
       request.type === 'upscale'
-        ? UPSCALE_MODEL_FILE
+        ? TILE_MODELS[request.model ?? 'upscale'].file
         : request.type === 'colorize'
           ? COLORIZE_MODEL_FILE
           : MODEL_FILE
@@ -186,6 +203,7 @@ export function cutoutHandler(
           pixels,
           request.scale,
           {
+            ...(request.model && { model: request.model }),
             onTiles: (done, total) => post({ type: 'tiles', id, done, total }),
             stop: () => cancelled.has(id),
             between,
