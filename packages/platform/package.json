@@ -66,6 +66,7 @@
     "./playback": "./src/playback.ts",
     "./yield-to-main": "./src/yield-to-main.ts",
     "./worker-task": "./src/worker-task.ts",
+    "./map-limited": "./src/map-limited.ts",
     "./trusted-types": "./src/trusted-types.ts",
     "./trusted-types-default": "./src/trusted-types-default.ts",
     "./storage": "./src/storage.ts",

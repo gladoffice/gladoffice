@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * Batch images (docs/spec/conversions.md, 4): several picture files converted, resized
- * and compressed one at a time, then packed into one ZIP. The codecs are passed in (the
+ * and compressed, several at once, then packed into one ZIP. The codecs are passed in (the
  * editor's own, from `../convert`, in the app), so this runs without a canvas in tests.
  */
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
+import { batchLimit, mapLimited } from '@gladoffice/platform/map-limited'
 import {
   decode,
   encodeAs,
@@ -127,10 +128,12 @@ interface BatchOptions {
   resize: Resize
   /** whether this browser writes a format ("keep" falls back to PNG); all by default */
   writes?: ((format: PictureFormat) => boolean) | undefined
-  /** Cancel: the batch stops after the current file */
+  /** Cancel: no file starts after it; the running ones finish */
   signal?: AbortSignal | undefined
-  /** the file being converted (from 1) of how many */
+  /** the files started (from 1) of how many */
   progress?: ((current: number, total: number) => void) | undefined
+  /** how many files at once; `batchLimit()` by default */
+  concurrency?: number | undefined
   /** why a file was skipped, for the list; the error's message by default */
   reason?: ((error: unknown) => string) | undefined
 }
@@ -149,48 +152,61 @@ interface BatchResult {
 
 const message = (error: unknown) => (error instanceof Error ? error.message : String(error))
 
-/** converts `files` one at a time; a file that cannot be read or written is skipped with its reason */
+/**
+ * converts `files`, up to `concurrency` at once (docs/spec/native-compute.md, Multi-core
+ * batch); a file that cannot be read or written is skipped with its reason
+ */
 export async function convertPictures(
   files: readonly File[],
   options: BatchOptions,
   codec: BatchCodec,
 ): Promise<BatchResult> {
-  const result: BatchResult = { files: [], skipped: [], canceled: false }
-  const taken = new Set<string>()
   const writes = options.writes ?? (() => true)
-  for (const [i, file] of files.entries()) {
-    if (options.signal?.aborted) {
-      result.canceled = true
-      break
-    }
-    // the file's progress paints before it is decoded (docs/spec/conversions.md, 4)
-    if (options.progress) {
-      options.progress(i + 1, files.length)
-      await nextPaint()
-    }
-    try {
-      const { pixels, type } = await codec.decode(file)
-      const own = ownFormat(file.name, type)
-      const format = options.target !== 'keep' ? options.target : own && writes(own) ? own : 'png'
-      const size = plannedSize(pixels.width, pixels.height, options.resize)
-      const sized =
-        size.width === pixels.width && size.height === pixels.height
-          ? pixels
-          : codec.resize(pixels, size.width, size.height)
-      const blob = await codec.encode(
-        sized,
-        format,
-        hasQuality(format) ? options.quality : undefined,
-      )
+  let started = 0
+  const outcomes = await mapLimited(
+    files,
+    options.concurrency ?? batchLimit(),
+    async (file): Promise<{ format: PictureFormat; bytes: Uint8Array } | { reason: string }> => {
+      // the file's progress paints before it is decoded (docs/spec/conversions.md, 4)
+      if (options.progress) {
+        options.progress(++started, files.length)
+        await nextPaint()
+      }
+      try {
+        const { pixels, type } = await codec.decode(file)
+        const own = ownFormat(file.name, type)
+        const format = options.target !== 'keep' ? options.target : own && writes(own) ? own : 'png'
+        const size = plannedSize(pixels.width, pixels.height, options.resize)
+        const sized =
+          size.width === pixels.width && size.height === pixels.height
+            ? pixels
+            : codec.resize(pixels, size.width, size.height)
+        const blob = await codec.encode(
+          sized,
+          format,
+          hasQuality(format) ? options.quality : undefined,
+        )
+        return { format, bytes: new Uint8Array(await blob.arrayBuffer()) }
+      } catch (error) {
+        return { reason: (options.reason ?? message)(error) }
+      }
+    },
+    options.signal,
+  )
+  const result: BatchResult = { files: [], skipped: [], canceled: !!options.signal?.aborted }
+  // names in the files' order, so a parallel run names them as a serial one would
+  const taken = new Set<string>()
+  files.forEach((file, i) => {
+    const outcome = outcomes[i]
+    if (!outcome) return
+    if ('reason' in outcome) result.skipped.push({ name: file.name, reason: outcome.reason })
+    else
       result.files.push({
-        name: outputName(file.name, format, taken),
-        bytes: new Uint8Array(await blob.arrayBuffer()),
-        mimeType: PICTURE_FORMATS[format],
+        name: outputName(file.name, outcome.format, taken),
+        bytes: outcome.bytes,
+        mimeType: PICTURE_FORMATS[outcome.format],
       })
-    } catch (error) {
-      result.skipped.push({ name: file.name, reason: (options.reason ?? message)(error) })
-    }
-  }
+  })
   return result
 }
 

@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * Batch convert's runner (docs/spec/conversions.md 10.3): files one at a time, each through
+ * Batch convert's runner (docs/spec/conversions.md 10.3): pictures several at once, the other
+ * files one at a time (docs/spec/native-compute.md, Multi-core batch), each through
  * the same code as a manual open and Save As or Export. Pictures go to the picture batch,
  * pictures → PDF to the PDF editor's Images → PDF, everything else opens in its own editor
  * in a hidden host. Loaded with the Batch convert page.
  */
 import type { EditorCapture, OfficeFile } from '@gladoffice/platform'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
+import { batchLimit, mapLimited } from '@gladoffice/platform/map-limited'
 import { openH264On } from '@gladoffice/platform/desktop-openh264'
 import type { BatchFile, BatchTarget, Resize } from '@gladoffice/image-editor/batch'
 import { HiddenEditorError, openHidden, type HiddenEditor } from '../hidden-editor'
@@ -65,10 +67,12 @@ interface ConvertResult {
 }
 
 interface ConvertOptions {
-  /** Cancel: the runner stops after the current file */
+  /** Cancel: no file starts after it, a running hidden editor is disposed at once */
   signal?: AbortSignal
-  /** the file being converted (from 1) of how many, painted before it is read */
+  /** the files started (from 1) of how many and the last one's name, painted before it is read */
   progress?: (current: number, total: number, name: string) => void
+  /** how many pictures at once; `batchLimit()` by default */
+  concurrency?: number
   /** the running file's export progress (pages or frames), when the export reports it */
   fileProgress?: (done: number, total?: number) => void
   settings?: ConvertSettings
@@ -87,26 +91,21 @@ export async function convertFiles(
   options: ConvertOptions = {},
 ): Promise<ConvertResult> {
   const { signal, settings = {} } = options
-  const result: ConvertResult = { files: [], skipped: [], notes: [], canceled: false }
   const batch = await import('@gladoffice/image-editor/batch')
-  const taken = new Set<string>()
-  for (const [i, job] of jobs.entries()) {
-    if (signal?.aborted) break
+  let started = 0
+  const one = async (job: ConvertJob): Promise<Outcome | undefined> => {
     // the file's progress paints before it is read (shell.md, Long actions)
     if (options.progress) {
-      options.progress(i + 1, jobs.length, job.file.name)
+      options.progress(++started, jobs.length, job.file.name)
       await nextPaint()
     }
     const { choice } = job
-    if (!choice || choice.target.via === 'ui') {
-      result.skipped.push({
-        name: job.file.name,
+    if (!choice || choice.target.via === 'ui')
+      return {
         reason: choice
           ? t('convertReasonNotOffered', { format: choice.target.ext.toUpperCase() })
           : t('convertReasonCannot'),
-      })
-      continue
-    }
+      }
     // a video in a browser without WebCodecs' encoder: skipped before its editor opens,
     // unless it is an MP4 the desktop app's OpenH264 writes: an editor's export (slides,
     // design, SVG), never a video file's Save As, whose viewer uses the browser's encoders
@@ -115,36 +114,64 @@ export async function convertFiles(
       choice.target.needs === 'video-encoder' &&
       typeof VideoEncoder === 'undefined' &&
       !(choice.target.ext === 'mp4' && choice.target.via === 'export' && (await openH264On()))
-    ) {
-      result.skipped.push({ name: job.file.name, reason: t('convertReasonNoVideo') })
-      continue
-    }
+    )
+      return { reason: t('convertReasonNoVideo') }
     try {
-      const out = await convertOne(job.file, choice, settings, options, batch)
-      // a video is named by what was written: an MP4 the browser wrote as WebM is a .webm
-      const ext = VIDEO_EXTS[out.mimeType.split(';')[0]!] ?? choice.target.ext
-      // several pages as pictures, or a folder, come as a zip: `deck-jpg.zip`;
-      // a target whose own file is a zip (a dotLottie) keeps its name
-      const zipped = out.mimeType === 'application/zip' && !ZIP_TARGETS.has(ext)
-      result.files.push({
-        name: zipped
-          ? batch.uniqueName(`${stemOf(job.file.name)}-${ext}`, 'zip', taken)
-          : batch.uniqueName(stemOf(job.file.name), ext, taken),
-        bytes: out.bytes,
-        mimeType: out.mimeType,
-        ...(out.notes?.length ? { notes: out.notes } : {}),
-      })
+      return { out: await convertOne(job.file, choice, settings, options, batch), choice }
     } catch (error) {
       // Cancel aborted the running file: nothing to report, nothing is exported
-      if (signal?.aborted) break
-      result.skipped.push({ name: job.file.name, reason: reasonFor(error, choice) })
+      return signal?.aborted ? undefined : { reason: reasonFor(error, choice) }
     }
   }
+  // pictures leave the page's thread and run several at once; a hidden editor (DOM, one host
+  // at a time) and pictures → PDF (PDFium's one instance on the page) run one at a time in a
+  // lane beside them (docs/spec/native-compute.md, Multi-core batch)
+  const outcomes: (Outcome | undefined)[] = []
+  const lane = async (onPage: boolean, limit: number) => {
+    const picked = [...jobs.keys()].filter((i) => onPage === needsPage(jobs[i]!))
+    const done = await mapLimited(picked, limit, (i) => one(jobs[i]!), signal)
+    picked.forEach((i, k) => (outcomes[i] = done[k]))
+  }
+  await Promise.all([lane(true, 1), lane(false, options.concurrency ?? batchLimit())])
+
+  const result: ConvertResult = { files: [], skipped: [], notes: [], canceled: false }
+  // names in the files' order, so a parallel run names them as a serial one would
+  const taken = new Set<string>()
+  jobs.forEach((job, i) => {
+    const outcome = outcomes[i]
+    if (!outcome) return
+    if (!('out' in outcome)) {
+      result.skipped.push({ name: job.file.name, reason: outcome.reason })
+      return
+    }
+    const { out, choice } = outcome
+    // a video is named by what was written: an MP4 the browser wrote as WebM is a .webm
+    const ext = VIDEO_EXTS[out.mimeType.split(';')[0]!] ?? choice.target.ext
+    // several pages as pictures, or a folder, come as a zip: `deck-jpg.zip`;
+    // a target whose own file is a zip (a dotLottie) keeps its name
+    const zipped = out.mimeType === 'application/zip' && !ZIP_TARGETS.has(ext)
+    result.files.push({
+      name: zipped
+        ? batch.uniqueName(`${stemOf(job.file.name)}-${ext}`, 'zip', taken)
+        : batch.uniqueName(stemOf(job.file.name), ext, taken),
+      bytes: out.bytes,
+      mimeType: out.mimeType,
+      ...(out.notes?.length ? { notes: out.notes } : {}),
+    })
+  })
   // a Cancel during the last file exports nothing either
   result.canceled = !!signal?.aborted
   result.notes = noteList(result.files)
   return result
 }
+
+type Outcome =
+  | { out: { bytes: Uint8Array; mimeType: string; notes?: string[] }; choice: ConversionChoice }
+  | { reason: string }
+
+/** whether a file's conversion needs the page: all but pictures and files skipped at once */
+const needsPage = ({ choice }: ConvertJob): boolean =>
+  !!choice && choice.target.via !== 'ui' && choice.target.via !== 'picture-batch'
 
 /** The files' notes in the order first given, each text once with its count (conversions.md 10.3). */
 export function noteList(files: readonly ConvertedFile[]): ConvertNote[] {

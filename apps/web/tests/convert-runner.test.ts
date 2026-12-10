@@ -598,3 +598,77 @@ it('Cancel during a long export disposes the host at once and exports nothing', 
   expect(events).toContain('disposed')
   expect(openHidden).toHaveBeenCalledTimes(1)
 })
+
+/** the picture batch answering after `ms`, its one file named by the target */
+function slowPictures(ms: (name: string) => number, running: { now: number; most: number }) {
+  convertPictures.mockImplementation(async (files: File[], options: { target: string }) => {
+    const name = files[0]!.name
+    events.push(`picture ${name}`)
+    running.most = Math.max(running.most, ++running.now)
+    await new Promise((done) => setTimeout(done, ms(name)))
+    running.now--
+    if (name.startsWith('bad'))
+      return { files: [], skipped: [{ name, reason: 'unreadable' }], canceled: false }
+    return {
+      files: [{ name: 'ignored', bytes: new Uint8Array([1]), mimeType: `image/${options.target}` }],
+      skipped: [],
+      canceled: false,
+    }
+  })
+}
+const toWebp = { kind: 'image' as const, target: target({ id: 'webp', via: 'picture-batch' }) }
+
+it('pictures convert in parallel while hidden editors stay one at a time', async () => {
+  const running = { now: 0, most: 0 }
+  slowPictures(() => 15, running)
+  const jobs = [
+    job('a.docx', docsPdf),
+    job('p1.png', toWebp),
+    job('p2.png', toWebp),
+    job('b.docx', docsPdf),
+    job('p3.png', toWebp),
+  ]
+  const progress = vi.fn()
+  const result = await convertFiles(jobs, { progress, concurrency: 2 })
+  expect(running.most).toBe(2)
+  // the hosts never overlap
+  const hostEvents = events.filter((event) => /^(open|removed) /.test(event))
+  expect(hostEvents).toEqual(['open a.docx', 'removed a.docx', 'open b.docx', 'removed b.docx'])
+  // a picture runs beside the first host
+  expect(events.indexOf('picture p1.png')).toBeLessThan(events.indexOf('removed a.docx'))
+  // progress counts the files started: it only grows and ends at the total
+  expect(progress.mock.calls.map(([current]) => current)).toEqual([1, 2, 3, 4, 5])
+  expect(result.files.map((file) => file.name)).toEqual([
+    'a.pdf',
+    'p1.webp',
+    'p2.webp',
+    'b.pdf',
+    'p3.webp',
+  ])
+})
+
+it('results and skipped files keep the input order in a parallel run', async () => {
+  const running = { now: 0, most: 0 }
+  // the first pictures take longest, so they finish last
+  slowPictures((name) => 40 - Number(name.replace(/\D/g, '')) * 5, running)
+  const jobs = [
+    job('x1.png', toWebp),
+    job('bad2.png', toWebp),
+    job('x3.png', toWebp),
+    job('data.bin'),
+    job('x5.png', toWebp),
+    job('x5.jpg', toWebp),
+  ]
+  const result = await convertFiles(jobs, { concurrency: 4 })
+  expect(running.most).toBeGreaterThan(1)
+  expect(result.files.map((file) => file.name)).toEqual([
+    'x1.webp',
+    'x3.webp',
+    'x5.webp',
+    'x5-2.webp',
+  ])
+  expect(result.skipped).toEqual([
+    { name: 'bad2.png', reason: 'unreadable' },
+    { name: 'data.bin', reason: 'Cannot be converted' },
+  ])
+})
