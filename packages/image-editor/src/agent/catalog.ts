@@ -9,6 +9,7 @@
 import { ADJUSTMENTS, type AdjustmentDef } from '../adjust/registry'
 import { MAX_DELAY, MAX_PLAYS, MIN_DELAY } from '../animation/frames'
 import type { FilterDef } from '../filters/def'
+import blurBackground from '../filters/blur-background'
 import type { Key } from '../i18n'
 import { BLEND_MODES } from '../pixels'
 import {
@@ -95,7 +96,7 @@ const GROUP_SUMMARY: Record<Group, string> = {
   retouch:
     'one stroke along points: spot heal, healing brush, clone stamp, dodge, burn, blur and sharpen brushes; content-aware fill of the selection (remove an object)',
   picture:
-    'remove background, upscale or enhance, insert a picture as a layer, recognize text (OCR)',
+    'remove or blur the background, upscale or enhance, insert a picture as a layer, recognize text (OCR)',
   frames:
     'an animation (GIF, APNG, WebP): its Frames group, the frames numbered from 1 in play order; make, delay, reorder, add, delete, loop, flatten',
   document:
@@ -331,6 +332,8 @@ const found = import.meta.glob<{ default: FilterDef }>(
     '!../filters/*.worker.ts',
     // Auto Enhance's map: its op is autoEnhance (agent/auto.ts), with an analysis
     '!../filters/auto-enhance.ts',
+    // Blur Background's: its op is blurBackground of the picture group (it needs the cut-out model)
+    '!../filters/blur-background.ts',
   ],
   { eager: true },
 )
@@ -352,18 +355,21 @@ const FILTER_EXAMPLES: Record<string, string[]> = {
 
 function filterOp(def: FilterDef): OpDef {
   const fields: Record<string, Field> = {}
-  for (const f of def.fields)
+  // a preview-only box (Show the mask) is the dialog's, not the op's
+  const own = def.fields.filter((f) => !(f.kind === 'check' && f.preview))
+  for (const f of own)
     fields[f.key] =
       f.kind === 'range'
         ? hinted(num(f.min, f.max, f.px ? 'px' : undefined), `${def.name}.${f.key}`)
         : f.kind === 'choice'
           ? { type: 'enum', values: f.options }
           : { type: 'boolean' }
+  const defaults = Object.fromEntries(own.map((f) => [f.key, def.defaults()[f.key]]))
   return {
     op: def.name,
     group: 'filter',
     name: def.name,
-    note: `defaults ${JSON.stringify(def.defaults())}; on the active layer inside the selection`,
+    note: `defaults ${JSON.stringify(defaults)}; on the active layer inside the selection`,
     fields: { ...fields, layer: LAYER },
     ...(FILTER_EXAMPLES[def.name] ? { examples: FILTER_EXAMPLES[def.name] } : {}),
   }
@@ -711,6 +717,14 @@ const OTHER: OpDef[] = [
     note: 'the cut-out model makes the background of the layer transparent (its colours are kept, alpha 0); the result says how much is now transparent, and the op is rejected when nothing changed',
     fields: { layer: LAYER },
     needs: 'model',
+  },
+  {
+    // the Filter menu's row, but the cut-out model's op: its fields are the filter's
+    ...filterOp(blurBackground),
+    group: 'picture',
+    note: 'Blur Background (also known as portrait mode, bokeh, background blur, 背景虚化): the cut-out model finds the subject of the layer and a lens blur of radius blur softens the rest; feather softens the edge between them; blurSubject blurs the subject instead. Defaults blur 20, feather 4. Inside the selection; rejected when the model finds no subject',
+    needs: 'model',
+    fieldAliases: { invert: 'blurSubject' },
   },
   {
     op: 'upscale',

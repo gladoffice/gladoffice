@@ -135,8 +135,11 @@ describe('picture agent ops', () => {
       expect(body.ops.find((e) => e.op === def.id)?.group).toBe('adjust')
       expect(guide('adjust')).toContain(`${def.id}:`)
     }
-    // the Filter menu's commands are the filters the catalogue finds
-    expect(FILTERS.map((f) => f.name).sort()).toEqual(filters.commands.map((c) => c.id).sort())
+    // the Filter menu's commands are the filters the catalogue finds, and Blur Background,
+    // the cut-out model's op of the picture group
+    expect([...FILTERS.map((f) => f.name), 'blurBackground'].sort()).toEqual(
+      filters.commands.map((c) => c.id).sort(),
+    )
     for (const def of FILTERS) {
       expect(body.ops.find((e) => e.op === def.name)?.group).toBe('filter')
       expect(guide('filter')).toContain(`${def.name}:`)

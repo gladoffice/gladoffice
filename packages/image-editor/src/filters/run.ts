@@ -26,9 +26,18 @@ export async function filtered(
   signal?.throwIfAborted()
   if (inWorker(def)) {
     const copy: Pixels = { width: src.width, height: src.height, data: src.data.slice() }
-    const request: FilterRequest = { name: def.file!, values, src: copy }
+    // the data is copied, not transferred: the dialog's next preview sends it again
+    const request: FilterRequest = {
+      name: def.file!,
+      values,
+      src: copy,
+      ...(def.data ? { data: def.data } : {}),
+    }
     try {
-      const worker = new Worker(new URL('./filter.worker.ts', import.meta.url), { type: 'module', name: 'picture-filter' })
+      const worker = new Worker(new URL('./filter.worker.ts', import.meta.url), {
+        type: 'module',
+        name: 'picture-filter',
+      })
       const { pixels } = await runWorkerTask<{ pixels: Pixels }>(worker, request, {
         transfer: [copy.data.buffer],
         ...(signal ? { signal } : {}),
@@ -42,6 +51,6 @@ export async function filtered(
     }
   }
   const dst = blank(src.width, src.height)
-  def.render(values)(src, dst, progress)
+  def.render(values, def.data)(src, dst, progress)
   return dst
 }
