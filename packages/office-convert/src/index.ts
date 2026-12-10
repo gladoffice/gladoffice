@@ -16,7 +16,8 @@
  */
 
 import { frameRunner } from './frame'
-import { invokeNative, nativeCaps, withNativeFallback } from '@gladoffice/platform/native-compute'
+// on use: the shell's first load carries this module (the 150 KB initial JavaScript)
+const nativeCompute = () => import('@gladoffice/platform/native-compute')
 
 export type ConvertFormat = WritableFormat | OpenOnlyFormat
 /** The formats the converter reads and writes. */
@@ -133,6 +134,7 @@ type Env = { base?: string; isolated?: boolean; runner?: Runner; native?: Native
 /** The installed LibreOffice when the desktop app found one; null on the web and on phones. */
 async function nativeConverter(env: Env): Promise<NativeConverter | null> {
   if (env.native !== undefined) return env.native
+  const { invokeNative, nativeCaps } = await nativeCompute()
   return (await nativeCaps())?.libreoffice
     ? { convert: (bytes, job) => invokeNative('native_libreoffice_convert', bytes, job) }
     : null
@@ -229,6 +231,7 @@ export async function convert(
   if (options.signal?.aborted) throw cancelled()
   // `canConvert` held, so `to` is a format the converter writes
   const job = { from, to: to as WritableFormat, filter: FILTERS[to as WritableFormat] }
+  const { withNativeFallback } = await nativeCompute()
   const result = await withNativeFallback(
     async () => {
       options.onProgress?.('convert')

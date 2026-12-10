@@ -82,6 +82,30 @@ export function decodeFrame(frame: Uint8Array): { meta: unknown; bytes: Uint8Arr
   return { meta, bytes: frame.subarray(end) }
 }
 
+const isBytes = (value: unknown): value is Uint8Array => ArrayBuffer.isView(value)
+
+/** A call as the native frame: its JSON with byte arrays as `{$bytes: [offset, length]}`. */
+export function encodeCall(meta: object): Uint8Array {
+  const blobs: Uint8Array[] = []
+  let offset = 0
+  const json = JSON.stringify(meta, (_key, value: unknown) => {
+    if (!isBytes(value)) return value
+    blobs.push(value)
+    offset += value.byteLength
+    return { $bytes: [offset - value.byteLength, value.byteLength] }
+  })
+  const head = new TextEncoder().encode(json)
+  const out = new Uint8Array(4 + head.byteLength + offset)
+  new DataView(out.buffer).setUint32(0, head.byteLength, true)
+  out.set(head, 4)
+  let at = 4 + head.byteLength
+  for (const blob of blobs) {
+    out.set(blob, at)
+    at += blob.byteLength
+  }
+  return out
+}
+
 const warned = new Set<string>()
 
 /** Runs `native`; on any failure warns once per label and runs `wasm` instead. */

@@ -4,8 +4,14 @@
 // commands go to `native_sheets_call`, a host's own tasks and anything native cannot do go
 // to the WASM worker, which starts only then. Tauri's IPC is not reachable from a worker,
 // so the choice is made here on the page rather than in the worker's loop (host.ts).
-import { decodeFrame, invokeNative, nativeCaps, withNativeFallback } from './native-compute'
-import { encodeCall, pageSheetsEngines } from './native-sheets-engines'
+import {
+  decodeFrame,
+  encodeCall,
+  invokeNative,
+  nativeCaps,
+  withNativeFallback,
+} from './native-compute'
+import { pageSheetsEngines } from './native-sheets-engines'
 
 /** The worker protocol's shapes this needs (packages/xlsx-wasm/src/protocol.ts). */
 interface Request {

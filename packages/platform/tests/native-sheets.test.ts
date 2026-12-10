@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { decodeFrame } from '../src/native-compute'
+import { decodeFrame, encodeCall } from '../src/native-compute'
 import { decodeAnswer, nativeSheetsWorker } from '../src/native-sheets'
-import { encodeCall, endSheetsEngines, pageSheetsEngines } from '../src/native-sheets-engines'
+import { endSheetsEngines, pageSheetsEngines } from '../src/native-sheets-engines'
 
 interface Call {
   engine: string
