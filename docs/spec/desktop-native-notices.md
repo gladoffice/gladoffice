@@ -72,6 +72,15 @@ Native PDF page rendering ([native-compute.md](native-compute.md), PDF rendering
   into the locked Linux graph (itertools, either, maybe-owned, utf16string, vecmath,
   piston-float; console_log and console_error_panic_hook are WASM-only and not built for
   the desktop): Cargo crates, listed by the generator above with their own licence files.
+  Licence note: pdfium-render's crate (and its repository at the published revision
+  723d9cee72697f0863d6b0c28ecf53a9000013d9) carries only `LICENSE.md`, which names MIT OR
+  Apache-2.0 and points to `LICENSE-APACHE` and `LICENSE-APACHE` files it does not ship, and
+  states no copyright line. The generator takes `LICENSE.md` as found; the copyright holder
+  (Alastair Carey, the crate's author) is named in `NOTICE`. No licence text is written for
+  it here, since the rules above forbid a guessed copyright. Before a release, the notice
+  review decides between asking upstream to ship the two files and a reviewed supplement
+  from an upstream source (`native-notices/provenance.json`); until then this entry is a
+  known gap in the native notices.
 - **PDFium chromium/8179**, the prebuilt shared library of bblanchon/pdfium-binaries: not a
   crate, staged by `apps/desktop/scripts/pdfium.mjs` (pinned SHA-256) into
   `/usr/lib/gladoffice/pdfium/` (macOS `Resources/pdfium`, Windows `pdfium\` beside the
