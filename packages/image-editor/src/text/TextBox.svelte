@@ -20,6 +20,47 @@
   let el = $state<HTMLDivElement>()
   let composing = false
 
+  type Which = 'e' | 's' | 'se'
+  /** a paragraph frame's handles in screen px: its right edge's middle, its bottom's, its corner (none on a transformed text) */
+  const handles = $derived.by(() => {
+    const t = ed.text
+    if (!t?.frame || t.transform) return []
+    const { zoom, x, y } = ed.view
+    const [left, top] = [x + t.x * zoom, y + t.y * zoom]
+    const [w, h] = [t.frame.width * zoom, t.frame.height * zoom]
+    return [
+      { which: 'e' as const, left: left + w, top: top + h / 2, cursor: 'ew-resize' },
+      { which: 's' as const, left: left + w / 2, top: top + h, cursor: 'ns-resize' },
+      { which: 'se' as const, left: left + w, top: top + h, cursor: 'nwse-resize' },
+    ]
+  })
+  let resizing: { which: Which; x: number; y: number; width: number; height: number } | null = null
+  function grabHandle(e: PointerEvent, which: Which) {
+    const frame = ed.text?.frame
+    if (!frame) return
+    // the box keeps the focus, so the drag does not commit the text
+    e.preventDefault()
+    ;(e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId)
+    resizing = { which, x: e.clientX, y: e.clientY, ...frame }
+  }
+  function moveHandle(e: PointerEvent) {
+    const t = ed.text
+    if (!resizing || !t?.frame) return
+    const { zoom } = ed.view
+    const size = editing.endStyle().size
+    // at least a character of the size each way, as a dragged frame
+    t.frame = {
+      width:
+        resizing.which === 's'
+          ? resizing.width
+          : Math.max(size, resizing.width + (e.clientX - resizing.x) / zoom),
+      height:
+        resizing.which === 'e'
+          ? resizing.height
+          : Math.max(size * LINE, resizing.height + (e.clientY - resizing.y) / zoom),
+    }
+  }
+
   /** the box's place and the minimum size of an empty box */
   const style = $derived.by(() => {
     const t = ed.text
@@ -222,6 +263,19 @@
   }}
   onblur={(e) => void import('../editor/text-box').then((box) => box.textBlur(ed, e))}
 ></div>
+{#each handles as h (h.which)}
+  <!-- a paragraph frame's edge or corner: dragged, it resizes the frame (Tools › Text: Paragraph text) -->
+  <div
+    class="pe-text-handle"
+    role="presentation"
+    data-pe-text-handle={h.which}
+    style="left:{h.left}px;top:{h.top}px;cursor:{h.cursor}"
+    onpointerdown={(e) => grabHandle(e, h.which)}
+    onpointermove={moveHandle}
+    onpointerup={() => (resizing = null)}
+    onpointercancel={() => (resizing = null)}
+  ></div>
+{/each}
 
 <style>
   .pe-text {
@@ -237,5 +291,14 @@
     line-height: 1.25;
     white-space: pre;
     cursor: text;
+  }
+  .pe-text-handle {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    margin: -4px 0 0 -4px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    touch-action: none;
   }
 </style>

@@ -171,6 +171,37 @@ describe('the text box', () => {
     expect(frame.width / frame.height).toBeCloseTo(100 / 60)
   })
 
+  it("a paragraph box's handles resize its frame, and a reopened text shows them", async () => {
+    const { $, doc } = mountEditor()
+    await press('t')
+    await waitFor(() => expect($('[data-pe-font]')).not.toBeNull(), { timeout: 5000 })
+    await textPress($('[data-pe-canvas]')!, [290, 200])
+    const area = await waitFor(() => $<HTMLElement>('[data-pe-text]')!)
+    // a point text has none; the frame has its right edge, bottom edge and corner
+    const handle = (which: string) => $<HTMLElement>(`[data-pe-text-handle="${which}"]`)!
+    expect(['e', 's', 'se'].map((w) => !!handle(w))).toEqual([true, true, true])
+    // the corner dragged 20 px left and 40 px down: 80 × 100
+    const at = (x: number, y: number) => ({ clientX: x, clientY: y, pointerId: 2, button: 0 })
+    const down = await fireEvent.pointerDown(handle('se'), { ...at(290, 200), buttons: 1 })
+    expect(down).toBe(false)
+    await fireEvent.pointerMove(handle('se'), { ...at(270, 240), buttons: 1 })
+    await fireEvent.pointerUp(handle('se'), at(270, 240))
+    expect(area.style.width).toBe('80px')
+    expect(area.style.height).toBe('100px')
+    // the right edge changes the width only
+    await fireEvent.pointerDown(handle('e'), { ...at(270, 170), buttons: 1 })
+    await fireEvent.pointerMove(handle('e'), { ...at(300, 120), buttons: 1 })
+    await fireEvent.pointerUp(handle('e'), at(300, 120))
+    expect([area.style.width, area.style.height]).toEqual(['110px', '100px'])
+    area.textContent = 'Hello there'
+    area.focus()
+    await fireEvent.input(area)
+    await fireEvent.keyDown(area, { key: 'Enter', ctrlKey: true })
+    await waitFor(() => expect(doc.layers).toHaveLength(2))
+    const frame = doc.layers[1]!.text!.spec.frame!
+    expect(frame.width / frame.height).toBeCloseTo(110 / 100)
+  })
+
   it('Enter commits a text on a path', async () => {
     // a path shape over the whole picture, a row every 2 px, so the click falls on it
     const doc = new PictureDoc(40, 30, solid(40, 30, [255, 255, 255, 255]))

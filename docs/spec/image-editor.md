@@ -1874,7 +1874,9 @@ texts as point text`, `Enter commits a text on a path`, `Enter in point text is 
 line`.
 - **Paragraph text** (Beta proposal P9, owner, 2026-11-26; Photoshop's paragraph type): a
   drag with the Text tool (farther than 4 screen px) draws a frame, and the text typed in it
-  wraps at the frame's width; a click still starts point text. The frame is
+  wraps at the frame's width; a click still starts point text. The Text tool decides on
+  release (a dashed frame shows while dragging), so its box opens when the press ends. The
+  frame is
   `TextSpec.frame = {width, height}` in px from the text's place (`x`, `y`), each at least
   one character of the size. Lines break at spaces, and anywhere inside a word longer than
   the width and between CJK characters (the browser's `overflow-wrap: anywhere` in the live
@@ -1883,15 +1885,21 @@ line`.
   Photoshop (the live box shows them, faded past its bottom edge, so nothing typed is
   lost). Vertical paragraph text wraps at the frame's height into more columns. Runs,
   effects, Move, free transform and editing again work as for point text (`textAt` keeps
-  `frame`); the live box opens at the frame's size. Changing the frame after it is drawn,
-  by dragging its edges, is a later step (until then: edit, select all, cut, and drag a new
-  frame). PSD: a paragraph text is written as Photoshop's box text (`shapeType: 'box'`,
+  `frame`); the live box opens at the frame's size. While the box is open (a new
+  paragraph text, or one opened again), handles on its right edge, bottom edge and corner
+  (`data-pe-text-handle` e, s, se) resize the frame by dragging, at least a character of the
+  size each way; the box keeps the focus, and the new frame is drawn when the text is
+  committed. A transformed paragraph text shows no handles (its frame changes with Free
+  transform). PSD: a paragraph text is written as Photoshop's box text (`shapeType: 'box'`,
   `boxBounds` the frame) and a box text is read back with its frame, so it wraps in both
   programs. The AI's `text` op takes `width` and `height` (both or neither) for paragraph
   text. Acceptance: `a dragged Text frame wraps the text at its width`, `lines below a
 paragraph frame are not drawn`, `PSD round trip keeps a paragraph text's frame`, `the text
-op makes paragraph text with width and height`. Built so far (branch feat/beta-image-move-proposals): wrapping
-  and the frame's height in the drawing (`drawnLines`), horizontal text only; the AI's
+op makes paragraph text with width and height`, `a dragged Text frame opens a box at its width,
+and the text keeps the frame`, `a paragraph box's handles resize its frame, and a reopened
+text shows them`. Built so far (branch feat/beta-image-move-proposals): wrapping
+  and the frame's height in the drawing (`drawnLines`), horizontal text only; the Text tool's drag, the live box at
+  the frame's size and its handles; the AI's
   `width` and `height`; PSD box text (`boxBounds` `[0, 0, width, height]` from the
   transform's origin at the frame's top-left; to be checked in Photoshop).
 
