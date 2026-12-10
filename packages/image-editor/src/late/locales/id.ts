@@ -73,4 +73,22 @@ export default {
   contentFillToolHint: 'Gambar garis mengelilingi objek untuk menghapusnya',
   contentAwareFillTip: 'Isi area terpilih dengan konten dari sekitarnya',
   selectAreaFirst: 'Pilih area terlebih dahulu',
+  // English until translated
+  autoButton: 'Auto',
+  setBlackPoint: 'Set black point',
+  setGrayPoint: 'Set gray point',
+  setWhitePoint: 'Set white point',
+  pickNeutral: 'Pick a neutral color',
+  autoTooDark: 'Too dark',
+  autoTooBright: 'Too bright',
+  autoLowContrast: 'Low contrast',
+  autoWarmCast: 'Warm cast',
+  autoCoolCast: 'Cool cast',
+  autoGreenCast: 'Green cast',
+  autoMagentaCast: 'Magenta cast',
+  autoNoise: 'Visible noise',
+  autoSoft: 'Slightly soft',
+  autoFine: 'Looks fine',
+  autoEnhanceNote:
+    'Each step uses the matching adjustment; open it from Image › Adjustments to fine-tune.',
 } satisfies Record<keyof typeof en, string>

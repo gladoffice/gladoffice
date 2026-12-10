@@ -5,6 +5,7 @@
 import type { Key } from '../i18n'
 import { blank, fitInto, type Layer, type Pixels } from '../pixels'
 import type { CommandSurface, ToolContext } from '../tools/context'
+import { analyse, autoColor, autoTone } from './auto'
 import { bounds, masked, type Render } from './maths'
 import {
   adjustmentDef,
@@ -182,6 +183,45 @@ class LayerSession implements AdjustSession {
   cancel(): void {
     this.session.cancel()
   }
+}
+
+/** the active pixel layer an auto adjustment acts on, or undefined (a locked one says so) */
+function autoTarget(ctx: ToolContext, surface: CommandSurface) {
+  const layer = surface.target()
+  if (!layer || ctx.doc.lockedLayer(layer)) return
+  if (layer.kind || !layer.pixels.width) return void ctx.notice(ctx.t('noPixels'))
+  return layer
+}
+
+/** Image › Auto Tone or Auto Color: Levels from the layer's pixels, at once, one undo step */
+export function autoLevels(
+  ctx: ToolContext,
+  kind: 'autoTone' | 'autoColor',
+  surface: CommandSurface = ctx.doc.captureSurface(),
+): void {
+  const layer = autoTarget(ctx, surface)
+  if (!layer) return
+  const channels = (kind === 'autoTone' ? autoTone : autoColor)(layer.pixels, surface.selection)
+  new Session(ctx, kind, surface).ok(renderOf(adjustmentDef('levels')!, { channels }))
+}
+
+/** Image › Auto Enhance…: the layer analysed, its dialog run through the filter dialog's session */
+export async function openAutoEnhance(
+  ctx: ToolContext,
+  surface: CommandSurface = ctx.doc.captureSurface(),
+): Promise<void> {
+  const layer = autoTarget(ctx, surface)
+  if (!layer) return
+  const [{ filterSession, loadFilter }, { default: Dialog }] = await Promise.all([
+    import('../filters/filter'),
+    import('./AutoEnhance.svelte'),
+  ])
+  const def = await loadFilter('auto-enhance')
+  ctx.dialog(Dialog, {
+    def,
+    plan: analyse(layer.pixels, surface.selection),
+    session: filterSession(ctx, def, surface),
+  })
 }
 
 /** an Image menu adjustment: its dialog on the active layer, or at once when it has none */

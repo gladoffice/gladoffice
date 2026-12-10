@@ -224,8 +224,11 @@ export class EditorState {
   dismissDialog(request = this.dialog) {
     if (!request || this.dialog !== request) return
     this.dialog = null
+    this.pointPick = null
     request.replaced?.()
   }
+  /** the open dialog's armed eyedropper: the next canvas press goes to it (ToolContext.pickPoint) */
+  pointPick: ((x: number, y: number) => void) | null = null
   /** the dialog sits in the middle of the canvas (a save's questions) instead of beside it */
   dialogCentred = $state(false)
   /** the dialog is its own modal `<dialog>` (DialogOptions.modal) */

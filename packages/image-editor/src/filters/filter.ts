@@ -163,6 +163,13 @@ class FilterSession implements AdjustSession {
   }
 }
 
+/** the filter dialog's session, for a dialog of its own (Auto Enhance) */
+export const filterSession = (
+  ctx: ToolContext,
+  def: FilterDef,
+  surface: CommandSurface,
+): AdjustSession => new FilterSession(ctx, def, surface)
+
 /** opens the filter's dialog beside the canvas */
 export function openFilter(
   ctx: ToolContext,

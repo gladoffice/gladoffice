@@ -410,14 +410,18 @@ export class PictureDoc {
    * every refusal of an edit asks here.
    */
   lockedLayer(layer: Layer | undefined = this.layer): boolean {
+    if (!this.isLocked(layer)) return false
+    this.onLocked()
+    return true
+  }
+  /** `lockedLayer` without saying it: a menu row's disabled state (Auto adjustments) */
+  isLocked(layer: Layer | undefined = this.layer): boolean {
     let at = layer && this.layers.find((l) => l === layer || l.mask === layer)
     while (at && !at.locked) {
       const parent = at.parent
       at = parent === undefined ? undefined : this.layers.find((l) => l.id === parent)
     }
-    if (!at) return false
-    this.onLocked()
-    return true
+    return !!at
   }
 
   /**

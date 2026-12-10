@@ -451,4 +451,8 @@ export default {
   makeShape: 'יצירת צורה',
   documentInfo: 'פרטי המסמך',
   pngTextDamaged: 'התמונה לא נשמרה: הטקסט או המבנה של קובץ ה-PNG פגומים ({chunk}).',
+  // English until translated
+  autoTone: 'Auto Tone',
+  autoColor: 'Auto Color',
+  autoEnhance: 'Auto Enhance',
 } satisfies Record<keyof typeof en, string>

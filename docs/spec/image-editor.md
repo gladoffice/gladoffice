@@ -881,7 +881,7 @@ options bar is a slider field`.
   Layer (Rasterize layer only, owner 2026-11-23; the Layers panel's other commands could join
   it later), Filter (each pack's filters).
   **The Image menu has submenus** (owner decision, 2026-11-21; Photoshop's Image menu):
-  **Adjustments ▸** | Image size…, Smart Upscale & Enhance…, Canvas size…, Fit canvas to content | **Image rotation ▸**
+  **Adjustments ▸** | Auto Tone, Auto Color, Auto Enhance… (Auto adjustments) | Image size…, Smart Upscale & Enhance…, Canvas size…, Fit canvas to content | **Image rotation ▸**
   | Remove background…, Recognize text (OCR)… | Insert from image library… (what other
   packs add to the Image menu, after the owner's list). Adjustments holds every adjustment
   in Photoshop's order and groups: Brightness/Contrast…, Levels…, Curves… | Hue/Saturation…,
@@ -1913,6 +1913,99 @@ Acceptance (`packages/image-editor/tests/filters2.test.ts`):
 - `find edges makes flat areas white and edges dark`
 - `the further filters are Filter menu rows and image_apply ops; find edges acts at once`
 - E2E (`e2e/web/image-editor-filters.spec.ts`): `motion blur previews, applies and undoes`
+
+#### Auto adjustments (owner decision, 2026-12-10; Alpha)
+
+The automatic layer over the existing adjustments and filters, in Photoshop's conventions:
+classical image statistics only, no model and no network. The analysis is
+`src/adjust/auto.ts`, a pure module of the pixels that the editor, the AI's ops and the
+command line share; every result is a set of values for an existing adjustment or filter, so
+the user can fine-tune it in that adjustment's dialog.
+
+- **Image menu**, a group right after Adjustments ▸: **Auto Tone** (Ctrl/⌘+Shift+L), **Auto
+  Color** (Ctrl/⌘+Shift+B), **Auto Enhance…** (rows `data-pe-command-autoTone`,
+  `-autoColor`, `-autoEnhance`). The two keys were free in the editor's key table and the
+  shell. Auto Tone and Auto Color act at once on the active pixel layer, inside the
+  selection when there is one (the analysis reads the selected pixels), as one undo step named
+  after them; their result is a Levels change. The three rows are disabled, with the tooltip
+  "The active layer has no pixels." or "The layer is locked.", on a group, an adjustment, a
+  text or a shape layer and on a locked layer.
+- **Auto Tone:** Levels on the RGB channel only (no colour shift): black and white input points
+  at the 0.1 % and 99.9 % points of the three channels' joint histogram, and a gamma that moves
+  the stretched mean luma towards mid grey, kept within 0.7–1.6. A flat picture (the two points
+  closer than 8 levels) is left as it is.
+- **Auto Color:** the colour cast neutralised, then Auto Tone's contrast. The cast is
+  estimated as shades of grey (a power mean, p = 4) of each channel over the mid-tones (luma
+  10–90 %) in linear light (gamma 2.2); each channel's gain brings its mean to the luma of the
+  three (Rec. 709 weights), clamped to 0.6–1.6 in linear light. The gains are Levels' per-channel
+  white input (gain above 1) or output white (below 1); Auto Tone's points are then measured on
+  the corrected picture and set on the RGB channel.
+- **Levels dialog:** an **Auto** button (the fields take Auto Tone's values; the user can change
+  them; Preview follows), and three eyedroppers beside the Channel choice, **Set black point**,
+  **Set gray point** and **Set white point** (`data-pe-auto`, `data-pe-pick="black|grey|white"`):
+  pressed, the next click on the canvas samples that pixel of what the dialog reads (the layer,
+  or the visible picture under an adjustment layer: the histogram's source) and sets each
+  colour channel's levels so that the pixel becomes black (each channel's black input at the
+  pixel's value), white (each channel's white input at it) or a neutral grey of its own luma
+  (each channel's gamma). The canvas cursor is a crosshair while a pick is armed; pressing the
+  button again disarms it, and closing the dialog drops it.
+- **Temperature/Tint dialog:** an **Auto** button (the cast estimated as for Auto Color, as
+  Temperature and Tint) and one eyedropper **Pick a neutral color** (`data-pe-pick="neutral"`)
+  that sets Temperature and Tint so the clicked pixel turns neutral. Both are hooks of the
+  adjustment's definition (`auto`, `picks`), which the shared slider dialog and Levels draw
+  with one row (`AutoRow.svelte`), so adjustment layers of Levels and Temperature/Tint get them
+  in the same dialog.
+- **Auto Enhance…** (dialog): the active layer is analysed (tone and colour on a copy of at most
+  about one megapixel, taken every n-th pixel; noise and softness on a full-resolution crop of
+  at most 1024 × 1024 from its middle):
+  - exposure: the joint histogram's 0.1 % and 99.9 % points and the mean luma ("Too dark" below
+    a mean of 90, "Too bright" above 170, "Low contrast" when the points span less than 180
+    levels);
+  - colour cast: CIELAB a\* and b\* of the mid-tones' mean colour ("Warm cast", "Cool cast",
+    "Green cast", "Magenta cast" when its chroma is above 4; the larger of a\* and b\* names it);
+  - noise: the median absolute response of Immerkaer's Laplacian difference kernel on luma
+    (σ ≈ median / (0.6745 · 6), robust to edges); "Visible noise" above σ = 2.5;
+  - softness: the variance of the 4-neighbour Laplacian of luma less the noise's share
+    (20 σ²); "Slightly soft" below 120 where the picture has detail (luma deviation above 12);
+  - black and white: mean chroma (largest minus smallest channel) below 3; then the colour
+    step is left out.
+
+  It lists the steps in this order, each a row with a checkbox, its name, a one-line finding and
+  a Strength slider (0–100 %, 100 by default): Reduce noise → Levels (tone) → Temperature/Tint
+  (cast) → Unsharp mask. A step that is not needed is listed unchecked with "Looks fine".
+  Under the rows: "Each step uses the matching adjustment; open it from Image › Adjustments to
+  fine-tune." Preview, Reset, Cancel and OK are the adjustment dialogs' (`Buttons.svelte`).
+  The checked steps run, with their strength applied, as one pixel map
+  (`src/filters/auto-enhance.ts`: Reduce noise's and Unsharp mask's own maps and Levels' and
+  Temperature/Tint's own tables), through the filter dialog's session: the preview and OK run in
+  the filter worker (Off the page), OK is one undo step "Auto Enhance". Strength scales Reduce
+  noise's strength, Levels' points and gamma towards neutral, Temperature and Tint, and Unsharp
+  mask's amount.
+
+- **AI and command line** (One core, thin shells): `autoTone` and `autoColor` (adjust group;
+  `layer`), and `autoEnhance` (adjust group; `analyse: true` returns the findings and the
+  planned values without changing anything; `steps` sets a step's strength 0–100, 0 leaves it
+  out, an omitted step keeps the suggestion: 100 when needed, else 0). They are `image_apply`
+  ops in the app, the CLI and MCP alike.
+
+Acceptance (`packages/image-editor/tests/auto-adjust.test.ts`):
+
+- `auto tone stretches a dark low-contrast picture with the same points for every channel`
+- `auto tone leaves a flat picture as it is`
+- `auto color neutralises a warm cast within two levels`
+- `the noise estimate finds noise on a noisy flat picture and none on a clean one`
+- `softness is found on a blurred picture and not on a sharp one`
+- `a black and white picture skips the colour step`
+- `the gray point pick turns the picked pixel neutral; black and white picks set the channel points`
+- `the neutral pick sets temperature and tint that neutralise the pixel`
+- `auto tone and auto color are Image menu rows with their keys, one undo step each, disabled on a layer without pixels`
+- `the Levels dialog's Auto fills the fields and its eyedroppers take a canvas pick`
+- `the temperature and tint dialog's Auto fills the sliders`
+- `the Auto Enhance dialog lists the steps in order with findings and applies the checked ones as one step`
+- `autoTone, autoColor and autoEnhance are image_apply ops; analyse changes nothing`
+- E2E, to build later (`e2e/web/image-editor-auto.spec.ts`): `auto tone from the Image menu
+applies and undoes`, `levels eyedropper sets the gray point from a canvas click`, `auto
+enhance previews, applies the checked steps and undoes`
 
 ### Formats
 

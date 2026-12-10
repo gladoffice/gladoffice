@@ -5,6 +5,7 @@
      It also shows a choice of part with that part's sliders (`parts`: an output channel or a
      colour range), colour pickers (`colors`) and on/off boxes (`toggles`). -->
 <script lang="ts">
+  import AutoRow from './AutoRow.svelte'
   import Buttons from './Buttons.svelte'
   import ColorDropdown from '@gladoffice/ui/svelte/ColorDropdown.svelte'
   import Select from '@gladoffice/ui/svelte/Select.svelte'
@@ -42,6 +43,9 @@
   ok={() => (ok(), close())}
   cancel={() => (cancel(), close())}
 >
+  {#if def.auto || def.picks}
+    <AutoRow {ctx} {def} bind:values />
+  {/if}
   {#if def.parts}
     <div class="pe-adjust-slider pe-field">
       <span id="{uid}-part">{ctx.t(def.parts.label)}</span>

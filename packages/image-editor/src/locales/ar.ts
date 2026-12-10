@@ -452,4 +452,8 @@ export default {
   makeShape: 'إنشاء شكل',
   documentInfo: 'معلومات المستند',
   pngTextDamaged: 'لم تُحفظ الصورة بسبب تلف النص أو بنية ملف PNG ({chunk}).',
+  // English until translated
+  autoTone: 'Auto Tone',
+  autoColor: 'Auto Color',
+  autoEnhance: 'Auto Enhance',
 } satisfies Record<keyof typeof en, string>

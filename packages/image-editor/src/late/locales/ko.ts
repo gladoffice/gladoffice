@@ -72,4 +72,22 @@ export default {
   contentFillToolHint: '제거할 물체의 둘레를 그리세요',
   contentAwareFillTip: '주변 영역의 내용으로 선택 영역 채우기',
   selectAreaFirst: '먼저 영역을 선택하세요',
+  // English until translated
+  autoButton: 'Auto',
+  setBlackPoint: 'Set black point',
+  setGrayPoint: 'Set gray point',
+  setWhitePoint: 'Set white point',
+  pickNeutral: 'Pick a neutral color',
+  autoTooDark: 'Too dark',
+  autoTooBright: 'Too bright',
+  autoLowContrast: 'Low contrast',
+  autoWarmCast: 'Warm cast',
+  autoCoolCast: 'Cool cast',
+  autoGreenCast: 'Green cast',
+  autoMagentaCast: 'Magenta cast',
+  autoNoise: 'Visible noise',
+  autoSoft: 'Slightly soft',
+  autoFine: 'Looks fine',
+  autoEnhanceNote:
+    'Each step uses the matching adjustment; open it from Image › Adjustments to fine-tune.',
 } satisfies Record<keyof typeof en, string>
