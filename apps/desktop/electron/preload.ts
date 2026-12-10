@@ -6,8 +6,13 @@ import { contextBridge, ipcRenderer, webUtils } from 'electron'
 contextBridge.exposeInMainWorld(
   'gladofficeDesktop',
   Object.freeze({
-    invoke: (command: string, args?: unknown): Promise<unknown> =>
-      ipcRenderer.invoke('gladoffice:invoke', command, args),
+    // a refusal rejects with its own text, as Tauri's invoke did (IPC calls, Answers)
+    async invoke(command: string, args?: unknown, body?: Uint8Array): Promise<unknown> {
+      const answer = (await ipcRenderer.invoke('gladoffice:invoke', command, args, body)) as
+        { ok: unknown } | { error: string }
+      if ('error' in answer) throw answer.error
+      return answer.ok
+    },
     on(event: string, listener: (payload: unknown) => void): () => void {
       const forward = (_: unknown, name: unknown, payload: unknown) => {
         if (name === event) listener(payload)
@@ -15,7 +20,11 @@ contextBridge.exposeInMainWorld(
       ipcRenderer.on('gladoffice:event', forward)
       return () => void ipcRenderer.off('gladoffice:event', forward)
     },
-    // a dropped File's path; '' for a File the page built itself
-    pathOf: (file: File): string => webUtils.getPathForFile(file),
+    // a dropped File's path, granted first; '' for a File the page built itself
+    pathOf(file: File): string {
+      const path = webUtils.getPathForFile(file)
+      if (path) ipcRenderer.send('gladoffice:dropped', path)
+      return path
+    },
   }),
 )

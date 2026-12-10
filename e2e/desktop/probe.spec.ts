@@ -124,7 +124,7 @@ test('the page has no ipcRenderer, require or process', async () => {
     launched.page.evaluate(() =>
       (
         window as unknown as { gladofficeDesktop: { invoke(c: string): Promise<unknown> } }
-      ).gladofficeDesktop.invoke('read_file'),
+      ).gladofficeDesktop.invoke('no_such_command'),
     ),
   ).rejects.toThrow(/Unknown command/)
 })

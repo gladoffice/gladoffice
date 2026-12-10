@@ -1,0 +1,157 @@
+// SPDX-License-Identifier: Apache-2.0
+// Every command the page may call and the shape of its arguments (docs/spec/desktop-electron.md,
+// IPC calls). Validators check types and bounds only; paths are never resolved here, as the
+// addon checks each one against the grants.
+
+type Check = (value: unknown, name: string) => unknown
+
+function refuse(name: string): never {
+  throw new Error(`Refused: ${name} is not valid.`)
+}
+
+const PATH = 32_768
+
+const text =
+  (max: number): Check =>
+  (value, name) =>
+    typeof value === 'string' && value.length <= max ? value : refuse(name)
+
+const whole =
+  (max: number): Check =>
+  (value, name) =>
+    Number.isSafeInteger(value) && (value as number) >= 0 && (value as number) <= max
+      ? value
+      : refuse(name)
+
+const flag: Check = (value, name) => (typeof value === 'boolean' ? value : refuse(name))
+
+const oneOf =
+  (...values: string[]): Check =>
+  (value, name) =>
+    values.includes(value as string) ? value : refuse(name)
+
+// napi takes null for an absent Option
+const optional =
+  (check: Check): Check =>
+  (value, name) =>
+    value === undefined || value === null ? null : check(value, name)
+
+const list =
+  (check: Check, max: number): Check =>
+  (value, name) =>
+    Array.isArray(value) && value.length <= max
+      ? value.map((item, at) => check(item, `${name}[${at}]`))
+      : refuse(name)
+
+function isPlain(value: unknown): value is Record<string, unknown> {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return false
+  const proto = Object.getPrototypeOf(value)
+  return proto === Object.prototype || proto === null
+}
+
+/** An object with exactly these keys (absent optional ones allowed), checked in this order. */
+function fields(shape: Record<string, Check>, value: unknown, name: string): unknown[] {
+  const given = value === undefined ? {} : value
+  if (!isPlain(given)) refuse(name)
+  for (const key of Object.keys(given)) if (!Object.hasOwn(shape, key)) refuse(`${name}.${key}`)
+  return Object.entries(shape).map(([key, check]) => check(given[key], `${name}.${key}`))
+}
+
+const record =
+  (shape: Record<string, Check>): Check =>
+  (value, name) => {
+    const checked = fields(shape, value, name)
+    return Object.fromEntries(Object.keys(shape).map((key, at) => [key, checked[at]]))
+  }
+
+const path = text(PATH)
+const id = text(128)
+const filters = list(record({ name: text(256), extensions: list(text(64), 256) }), 64)
+
+export interface Command {
+  /** the named arguments, in the order the addon's function takes them */
+  readonly args?: Record<string, Check>
+  /** takes bytes as the call's body, the addon's last argument */
+  readonly body?: boolean
+  /** only the shell's own frame may call it (ai.md, Keys stay in the shell) */
+  readonly top?: boolean
+  /** served by the main process, not by the addon function of that name */
+  readonly electron?: boolean
+}
+
+const shell = { top: true } as const
+
+export const COMMANDS: Readonly<Record<string, Command>> = {
+  // open and save, grants
+  pick_open_files: { electron: true, args: { multiple: optional(flag), filters } },
+  pick_save_file: {
+    electron: true,
+    args: { suggestedName: optional(text(1024)), currentPath: optional(path), filters },
+  },
+  read_file: { args: { path, max: optional(whole(Number.MAX_SAFE_INTEGER)) } },
+  write_file: { args: { path }, body: true },
+  file_size: { args: { path } },
+  read_file_range: {
+    args: { path, offset: whole(Number.MAX_SAFE_INTEGER), length: whole(2 ** 31 - 1) },
+  },
+  get_launch_files: {},
+  // package folders
+  pick_folder: { electron: true, args: { currentPath: optional(path) } },
+  list_dir: { args: { path, limit: optional(whole(2 ** 32 - 1)) } },
+  make_dir: { args: { path } },
+  remove_path: {
+    args: { path, kind: optional(oneOf('file', 'directory')), root: optional(path) },
+  },
+  // git folders
+  git_folders: {},
+  git_folder_enable: { args: { folder: path, document: path } },
+  git_folder_disable: { args: { path } },
+  git_folder_of: { args: { path } },
+  git_changes: { args: { path }, body: true },
+  git_commit: { args: { path, message: text(65_536) }, body: true },
+  git_log: { args: { path } },
+  git_read: { args: { path, version: text(256), entries: optional(list(path, 100_000)) } },
+  git_compare: { args: { path, version: text(256) } },
+  git_set_note: { args: { path, version: text(256), note: text(65_536) } },
+  // close guard and window
+  close_guard_arm: { electron: true },
+  close_window_now: { electron: true },
+  window_minimize: { electron: true },
+  window_toggle_maximize: { electron: true },
+  window_close: { electron: true },
+  window_is_maximized: { electron: true },
+  // keychain (the core keeps only its own entry names and bounds the secret again)
+  keychain_get: { ...shell, args: { name: text(128) } },
+  keychain_set: { ...shell, args: { name: text(128), secret: text(4096) } },
+  keychain_delete: { ...shell, args: { name: text(128) } },
+  // fetch (the core checks the URL's scheme and every header again)
+  fetch_send: {
+    args: {
+      request: record({
+        id,
+        url: text(16_384),
+        method: optional(oneOf('GET', 'POST')),
+        headers: list(list(text(65_536), 2), 256),
+      }),
+    },
+    body: true,
+  },
+  fetch_read: { args: { id } },
+  fetch_cancel: { args: { id } },
+  // updates and storage, region
+  updates_get: {},
+  updates_set_mode: { args: { mode: oneOf('auto', 'notify', 'off') } },
+  app_storage: {},
+  clear_web_cache: { electron: true },
+  clear_app_data: { ...shell, electron: true },
+  system_region: {},
+}
+
+/** The addon's arguments for a call, or a refusal. */
+export function checkCall(command: string, args: unknown, body: unknown): unknown[] {
+  const known = Object.hasOwn(COMMANDS, command) ? COMMANDS[command] : undefined
+  if (!known) throw new Error(`Unknown command: ${command.slice(0, 64)}`)
+  const checked = fields(known.args ?? {}, args, 'arguments')
+  if (!known.body) return body === undefined ? checked : refuse('body')
+  return body instanceof Uint8Array ? [...checked, body] : refuse('body')
+}
