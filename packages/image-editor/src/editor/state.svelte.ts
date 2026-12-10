@@ -16,6 +16,7 @@ import type { Smoother, Stroke } from '../paint'
 import type { Layer } from '../pixels'
 import { bounds, type SelectMode } from '../selection'
 import type { Affine } from '../text/affine'
+import type { OnPath } from '../text/commit'
 import type { TextBox } from '../text/commit'
 import type { TextEditing } from '../text/editing.svelte'
 import type { Run, RunStyle } from '../text/runs'
@@ -259,6 +260,8 @@ export class EditorState {
     runs: Run[]
     base: RunStyle
     transform?: Affine
+    /** a text on a path: the box edits it as a line above the path's start */
+    path?: OnPath
   } | null>(null)
   /** the open box's model (src/text/editing.svelte.ts), set by the box while it is open */
   textEdit = $state.raw<TextEditing | null>(null)

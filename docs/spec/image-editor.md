@@ -1861,8 +1861,8 @@ style dialog show on the canvas and undo in one step`
   pixels with its text record as point text, and `TextSpec.path` is kept in the layer's
   GladOffice data so the text reopens on its path here; Photoshop's own text-on-path record
   (ag-psd `textPath`) is read and written in a later step. Built so far (branch
-  feat/beta-image-move-proposals): the drawing, Move and the AI; the Text tool's click and the PSD data are not
-  built yet. The AI's `text` op takes
+  feat/beta-image-move-proposals): the drawing, Move, the AI and the Text tool's click (`pathAt`); the PSD data is
+  not built yet. The AI's `text` op takes
   `path` (`[x, y]` points, a polyline) and `pathOffset`. Acceptance: `characters on a path
 follow its direction and stop at its end`, `a click on the work path with Text starts text
 on the path`, `a text on a path is drawn a character at a time along it, and moves with Move`, `the text op

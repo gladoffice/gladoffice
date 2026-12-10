@@ -5,11 +5,25 @@
 import { recomposite } from '../editor/canvas'
 import type { EditorState } from '../editor/state.svelte'
 import type { Layer } from '../pixels'
+import type { PenHandler } from '../tools/pen'
+import { pathAt } from './on-path'
 
 /** a new, empty box in the defaults of the next text (the options bar, the foreground colour) */
 function startText(ed: EditorState, px: number, py: number) {
-  const base = { font: ed.font, size: ed.fontSize, bold: ed.bold, italic: ed.italic, underline: ed.underline, color: ed.colors.foreground }
-  ed.text = { x: px, y: py, value: '', runs: [], base }
+  const base = {
+    font: ed.font,
+    size: ed.fontSize,
+    bold: ed.bold,
+    italic: ed.italic,
+    underline: ed.underline,
+    color: ed.colors.foreground,
+  }
+  const work = (ed.handlers.get('pen') as PenHandler | undefined)?.state.path ?? null
+  const path = pathAt(work, ed.doc.layers, px, py, 4 / ed.view.zoom)
+  // on a path the box opens as a line above where the text starts
+  ed.text = path
+    ? { x: px, y: py - ed.fontSize * 1.25, value: '', runs: [], base, path }
+    : { x: px, y: py, value: '', runs: [], base }
   // what the box's blur and the options bar ask while it is open
   void import('../editor/text-box')
   // the commit's module is ready by the time the text is committed
@@ -23,9 +37,20 @@ export async function textClick(ed: EditorState, px: number, py: number) {
 }
 
 /** the box's text (snapshots taken as it closed) into a new layer, or into the layer it was opened on */
-export async function commitBox(ed: EditorState, current: NonNullable<EditorState['text']>, box: EditorState['textBox'], layer: Layer | null) {
+export async function commitBox(
+  ed: EditorState,
+  current: NonNullable<EditorState['text']>,
+  box: EditorState['textBox'],
+  layer: Layer | null,
+) {
   const commit = await import('./commit')
-  const spec = { x: current.x, y: current.y, ...commit.fromRuns(current.runs, current.base), box }
+  const spec = {
+    x: current.x,
+    y: current.y,
+    ...commit.fromRuns(current.runs, current.base),
+    box,
+    ...(current.path ? { path: current.path } : {}),
+  }
   if (layer) await commit.editText(ed.ctx, layer, spec)
   else await commit.commitText(ed.ctx, spec)
 }
@@ -60,7 +85,15 @@ async function reopenText(ed: EditorState, px: number, py: number): Promise<bool
   ed.textLayer = hit
   // a transformed text's box opens transformed, where its lettering is
   const transform = transformOf(hit)
-  ed.text = { x: at.x, y: at.y, value: at.value, runs, base: baseStyle(at), ...(transform ? { transform } : {}) }
+  ed.text = {
+    x: at.x,
+    y: at.y,
+    value: at.value,
+    runs,
+    base: baseStyle(at),
+    ...(transform ? { transform } : {}),
+    ...(at.path ? { path: at.path } : {}),
+  }
   requestAnimationFrame(() => ed.textArea?.focus())
   return true
 }

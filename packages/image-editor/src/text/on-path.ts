@@ -1,5 +1,54 @@
 // SPDX-License-Identifier: Apache-2.0
+import type { Layer } from '../pixels'
 import { flattenPath, type PenPath } from '../tools/pen/path'
+import type { OnPath } from './commit'
+
+/** how far along `path` the point nearest (x, y) lies, when it is within `reach` px; else null */
+export function footOn(path: PenPath, x: number, y: number, reach: number): number | null {
+  const points = flattenPath(path)
+  if (path.closed && points.length) points.push(points[0]!)
+  let best: { d: number; along: number } | null = null
+  let along = 0
+  for (let i = 0; i + 1 < points.length; i++) {
+    const [ax, ay] = points[i]!
+    const [bx, by] = points[i + 1]!
+    const len = Math.hypot(bx - ax, by - ay)
+    const t = len
+      ? Math.min(1, Math.max(0, ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / len ** 2))
+      : 0
+    const d = Math.hypot(x - ax - t * (bx - ax), y - ay - t * (by - ay))
+    if (d <= reach && (!best || d < best.d)) best = { d, along: along + t * len }
+    along += len
+  }
+  return best && best.along
+}
+
+/**
+ * the path a Text click at (x, y) types on: the work path, else the topmost visible path
+ * shape layer's outline within `reach` px; a copy (the text keeps it), the click's foot its offset
+ */
+export function pathAt(
+  workPath: PenPath | null,
+  layers: readonly Layer[],
+  x: number,
+  y: number,
+  reach: number,
+): OnPath | null {
+  const candidates = [
+    ...(workPath ? [workPath] : []),
+    ...[...layers]
+      .reverse()
+      .flatMap((l) =>
+        l.visible && l.shape?.geometry.kind === 'path' ? l.shape.geometry.paths : [],
+      ),
+  ]
+  for (const path of candidates) {
+    if (path.anchors.length < 2) continue
+    const offset = footOn(path, x, y, reach)
+    if (offset !== null) return { path: JSON.parse(JSON.stringify(path)) as PenPath, offset }
+  }
+  return null
+}
 
 /** a character laid on a path: its baseline's left end and its turn (radians) */
 export interface Placed {
