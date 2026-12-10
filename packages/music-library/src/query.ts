@@ -4,6 +4,7 @@
  * search and filters, with names, descriptions and labels in the interface language, over
  * the main files and the shards'.
  */
+import { modelOf } from '@gladoffice/platform/author-model'
 import { withSearchTags, type LibraryPiece } from './catalog'
 import { loadComposerNames } from './load-composers'
 import { filterPieces, resolveStyles, type Selection } from './facets'
@@ -21,7 +22,7 @@ export interface LibraryQuery {
   style?: string[]
   /** `classical`: the Classical masterpieces; `video-score`: the Video scores */
   collection?: string[]
-  /** `not-ai` for human composers, or model names from catalogue authors. */
+  /** `not-ai` for human composers, or models of catalogue authors (an effort is dropped). */
   author?: string[]
   mood?: string[]
   use?: string[]
@@ -101,7 +102,7 @@ export async function queryLibrary(
   const selection: Selection = {
     ...(request.style?.length ? { style: resolveStyles(catalog, request.style) } : {}),
     ...(request.collection ? { collection: request.collection } : {}),
-    ...(request.author ? { author: request.author } : {}),
+    ...(request.author ? { author: request.author.map(modelOf) } : {}),
     ...(moods.length ? { mood: moods } : {}),
     ...(request.use ? { use: request.use } : {}),
     ...(tags.length ? { tag: tags } : {}),

@@ -94,6 +94,13 @@ Inspirational and Presentation underscore; Genres › Upbeat pop; Games › Dung
 Romance, Space shooter and Town and tavern. Their labels are English in every language until
 translated. `light-electronic-f1` was renamed "Glass Lift", as `house-02` is "Glass Elevator".
 
+**One more Fable piece (owner request, 2026-12-10).** `kids-f3` "Slippers on the Stairs"
+(author "Claude Fable 5.2 medium", job `fable-one-1210`) fills a gap, replacing nothing: the
+Children's style had two pieces, both fast and in 4/4. It is a gentle 6/8 clarinet tune with
+celesta echoes, a flute middle section, ukulele, harp and pizzicato bass, F major, 92 BPM,
+70.4 s, balanced to the library level before the import. Its name and description come with
+the next translation batch.
+
 **M1 (owner approval, 2026-11-19).** The 1,100 pieces of the first three generator authors
 ("GPT 6 Astra high", "GPT 6 Astra xhigh", "GPT 6.1 Sol xhigh") were composed again by GPT-6.2
 Astra at max effort (author "GPT 6.2 Astra max", 86 styles, jobs `m1-B01-max` to `m1-B11-max`)
@@ -151,6 +158,18 @@ piece replace `corporate-01` was reverted.
 Opus**: Opus 5.5 is only slightly better than GPT 6.2 Astra max. A weak Astra piece may be
 composed again with Opus, **one at a time, when it is found**.
 
+**All-purpose corporate loop (owner request, 2026-12-10).** One new piece by Fable 5.2 for
+slides, product and explainer videos and a website's background: `corporate-f2` "Clear Runway"
+(author "Claude Fable 5.2 medium", job `corporate-fable-two`): G major, 108 BPM, 40 bars
+(88.9 s), a muted guitar arpeggio, Rhodes chords, round bass, a light kick with low claps on
+two and four, a closed hat and an airy pad; a soft pluck and a shaker join for the eight bars
+of the B section, the only lift; moods `confident`, `light`, `steady`; uses slides, video,
+product-demo, background and ad; tags `business` and `technology`. Unlike the style's other
+pieces it loops: bar 1 starts in the groove and bar 40 is the turnaround (Dsus4 to D, the bass
+walking D, E, F# back to G), with no ending, ritardando or fade. The job was added from a
+source folder whose `styles.json` holds only this style's definition. Its name and description
+come with the next translation batch.
+
 **Kites of Glass remake (owner decision, 2026-11-25).** The owner found the Tidewater album
 story's music unpleasant; GPT 6.2 Astra at max effort (local Codex) composed `light-electronic-06`
 "Kites of Glass" again at its tempo, key and length. After listening, the owner kept the old
@@ -159,6 +178,126 @@ Water" (author "GPT 6.2 Astra max", job `astra-kites`), an electric-piano melody
 plucks, pad, a round bass and a soft kit, Db major, 112 BPM, 55.7 s, with the old piece's
 moods, uses and tags. Its stored mix carries the gate's common gain (−0.67 dB), so it sits at
 the library level; its name and description come with the next translation batch.
+
+**Slide-deck underscore (owner request, 2026-12-10).** One new piece by Fable 5.2 made to sit
+under a talk or a self-running deck: `presentation-underscore-f2` "Speaker Notes" (author
+"Claude Fable 5.2 medium", job `presentation-underscore-fable-two`), the style's first piece
+without drums and its slowest: E major, 84 BPM, 32 bars (91.4 s), electric piano, a two-bar
+nylon guitar figure, finger bass, far-back strings and a few vibraphone notes; moods `calm`,
+`steady`, `focused`; uses slides, background, study and video; tags `business`, `tutorial`. It
+loops: bar 1 starts in the groove and bar 32 is the turnaround (B7sus4 back to E), with no
+ending, ritardando or fade. The style is not in the generator's style files, so the job was
+added from a source folder whose `styles.json` holds the style's definition. Its name and
+description come with the next translation batch.
+
+**Business-deck underscore (owner request, 2026-12-10).** One new piece by Fable 5.2 for
+business updates, product decks and pitches: `presentation-underscore-f3` "Next Quarter"
+(author "Claude Fable 5.2 medium", job `presentation-underscore-fable-three`): D major, 100 BPM,
+32 bars (76.8 s), a muted marimba ostinato over a pedal D, felt piano chords, finger bass,
+far-back strings and a soft shaker, with no kick or snare and no tune; moods `hopeful`,
+`steady`, `focused`; uses slides, background and video; tag `business`. It loops: bar 1 starts
+in the groove and bar 32 is the turnaround (A7sus4, the bass walking A, B, C# back to D), with
+no ending, ritardando or fade. The style is not in the generator's style files, so the job was
+added from a source folder whose `styles.json` holds the style's definition. Its name and
+description come with the next translation batch.
+
+**Slide-deck underscore for serious topics (owner request, 2026-12-10).** One new piece by
+Fable 5.2 for research, teaching and reflective talks: `presentation-underscore-f4` "Open
+Question" (author "Claude Fable 5.2 medium", job `presentation-underscore-fable-four`), the
+style's slowest piece, without drums or a tune: between A minor and C major, 72 BPM, 24 bars
+(80 s), a soft low-brightness piano in sparse broken chords, a warm pad, a low cello drone
+and a rare celesta note; moods `calm`, `focused`, `reflective`; uses slides, background and
+study; tags `tutorial`, `documentary`. It loops: bar 1 starts in the texture and bar 24
+(Gsus4) turns back to the Am9 of bar 1, with no ending, ritardando or fade. The style is not
+in the generator's style files, so the job was added from a source folder whose `styles.json`
+holds the style's definition. Its name and description come with the next translation batch.
+
+**Light electronic loop (owner request, 2026-12-10).** One new piece by Fable 5.2 for a
+website's background, product videos, social clips and slides: `light-electronic-f2` "Soft
+Launch" (author "Claude Fable 5.2 medium", job `light-electronic-fable-two`): Eb major, a key
+the style lacked, 96 BPM, 32 bars (80 s), pad chords that swell in on every quarter like a
+side-chained pad, a plucked ostinato in sixteenths grouped 3+3+2 over a pedal Bb, a warm sub
+bass, a soft kick, a light snap, an offbeat hat, a shaker and a few glass bell notes, with no
+tune; moods `light`, `dreamy`, `steady`; uses background, video, product-demo, social-media
+and slides; tag `technology`. In B the pad holds instead of pulsing, the pluck thins to even
+eighths and the kick plays beats 1 and 3, at the same level. It loops: bar 1 starts in the
+groove and bar 32 is the turnaround (Bb7sus4 to Bb7, the bass walking Bb, C, D back to Eb),
+with no ending, ritardando or fade. Its name and description come with the next translation
+batch.
+
+**Looping inspirational bed (owner request, 2026-12-10).** One new piece by Fable 5.2 for
+brand and story videos, a website's about page and closing slides: `inspirational-f2`
+"Where We Started" (author "Claude Fable 5.2 medium", job `inspirational-fable-two`): G major,
+a key the style lacked, 88 BPM, 40 bars (109.1 s), felt piano broken chords, a soft pad and
+bass, then picked acoustic guitar, warm low strings, a small piano motif and a light kick
+and low tom, with no snare, cymbal or riser; moods `warm`, `hopeful`, `gentle`; uses video,
+intro, outro, slides, background and ad; tags `inspiring`, `business`, `documentary`. It is
+the style's first looping piece: the layers rise through the middle sixteen bars and step
+back down over the last eight, bars 39 and 40 have bar 1's texture (piano, pad, bass), and
+bar 40 is the turnaround (D7sus4, the bass walking D, E, F# back to G), with no ending,
+ritardando or fade. The style is not in the generator's style files, so the job was added
+from a source folder whose `styles.json` holds the style's definition. Its name and
+description come with the next translation batch.
+
+**Antigravity Neon additions (owner request, 2026-12-10).** Two original pieces by author
+"Antigravity Neon xhigh" (job `antigravity-neon`, imported from a private source folder whose
+`styles.json` holds `warm-acoustic` and `upbeat-pop`) fill two catalogue gaps: `warm-acoustic-n1`
+"Kettle on Low" (`warm-acoustic`, Bb major, 92 BPM, 4/4, 32 bars, 83.5 s, looping, form A A' B A'',
+fingerpicked steel guitar bed, quiet nylon guitar answering figure, soft piano chords, finger bass,
+two cajon voices and shaker with no kick/snare kit, plus a calm low-mid flute two-bar motif that
+rests in B; starts in the full groove on bar 1 with an `Eb/F` turnaround on bar 32 looping directly
+back to bar 1 without intro, pickup, ritardando, fade or silence at the seam, with moods `warm`,
+`relaxed`, `hopeful`, uses `background`, `video`, `vlog`, `slides`, `podcast`, `product-demo` and
+tags `morning`, `travel`, `nature`, `tutorial`) and `upbeat-pop-n1` "Yellow Bike Bell"
+(`upbeat-pop`, D major, 120 BPM, 4/4, 17 bars, 34.0 s, non-looping, glockenspiel hook doubled an
+octave lower by clean guitar, offbeat electric piano chords, finger bass, kick, snare, hi-hat,
+handclaps on 2 and 4 and a tambourine lift; hook from beat 1 with bars 1–8 cadencing on `D6` for a
+16 s cut, bars 9–10 dropping drums to claps and bass, bars 11–16 returning fuller with tambourine
+and bar 17 ending on a single staccato tutti hit with nothing ringing past the bar, with moods
+`happy`, `bright`, `lively`, uses `social-media`, `ad`, `product-demo`, `intro`, `video`, `vlog`
+and tags `technology`, `fashion`, `summer`, `party`). Both stored mixes carry `render.ts`'s common
+gain (+3.992 dB and −0.193 dB) to sit at the library level (−16.5 dBFS RMS); their names and
+descriptions come with the next translation batch.
+
+**Antigravity Carbon loops (owner request, 2026-12-10).** Two original loops enter beside the
+library's pieces through `--add` from job `antigravity-carbon` (author "Antigravity Carbon
+high"), imported from a private source folder whose `styles.json` holds the `documentary` and
+`cinematic` style definitions, balanced to the library level under the compressed master:
+`documentary-c1` "Trace Elements" (A minor, 72 BPM, 4/4, 24 bars, 80.0 s; eighth-note muted
+marimba ostinato, slow cello line, clarinet replies in B, harp colour, far-back string pad,
+double bass on roots, soft toms and shaker; moods `curious`, `reflective`, `steady`; uses
+`video`, `podcast`, `background`, `slides`, `study`; tags `documentary`, `nature`,
+`technology`, looping across an `E7sus4` turnaround in bar 24 back to bar 1's `Am9`) and
+`cinematic-c1` "Wide Morning Air" (Eb major, 66 BPM, 4/4, 16 bars, 58.2 s; spacious felt piano
+motif, harp arpeggio shimmer, wide string pad and pad, cello, double bass, and a slow French
+horn line in B; moods `hopeful`, `dreamy`, `calm`; uses `background`, `video`, `intro`, `ad`,
+`product-demo`, `slides`; tags `inspiring`, `technology`, `nature`, looping across an `Ab/Bb`
+suspended turnaround in bar 16 back to bar 1's `Ebadd9`). Their names and descriptions come
+with the next translation batch.
+
+**Quiet Margin (owner request, 2026-12-10).** `solo-keys-n2` "Quiet Margin" (author "Antigravity
+Neon medium", job `antigravity-neon2`), a gentle acoustic-piano bed loop in D minor, 4/4, 72 BPM,
+16 bars (53.3 s), scored for two acoustic piano tracks (a steady left-hand broken-fifth and
+open-tenth pulse and a sparse right-hand figure) with a distant cello line in section B only, no
+drums and no separate bass track. Its A B form loops seamlessly with bar 1 already in motion and an
+A7sus4 turnaround in bar 16 returning to Dm9 without a fade, ritardando or pedal wash; moods are
+`gentle`, `calm` and `reflective`, uses `study`, `slides`, `podcast`, `background` and `video`, and
+tags `tutorial`, `sleep` and `winter`. The job came through `--add` from a source folder whose
+`styles.json` holds `solo-keys`, balanced to the library level; its name and description come with
+the next translation batch.
+
+**Jazz lounge loop (owner request, 2026-12-10).** `jazz-lounge-c2` "Bistro Banquette" (author
+"Antigravity Carbon medium", job `antigravity-carbon2`), a quiet cafe-jazz bed loop in
+`jazz-lounge`: A minor, 88 BPM, 4/4, 16 bars (43.6 s), scored for a two-bar vibraphone motif,
+syncopated electric-piano comping, two-feel and walking pizzicato double bass, and soft brushes.
+Bar 1 opens in the full groove and bar 16 turns back through `Bm7b5` and `E7b9` to `Am9` for a
+clean loop seam; moods are `cool`, `relaxed` and `cozy`, uses `podcast`, `vlog`, `background`,
+`study`, `video` and `slides`, and tags `city`, `food` and `night`. The job enters via `--add`
+from a private source folder whose `styles.json` holds `jazz-lounge`, balanced to the library
+level; its name and description come with the next translation batch. After the owner's listen
+(2026-12-10) the mix was brightened (a brighter vibraphone, the vibraphone a little louder and
+the bass a little quieter; notes, harmony, form and loop seam unchanged), which lifted the
+1-4 kHz band share from -36.6 dB to -22.7 dB.
 
 **Video scores (owner decision, 2026-11-25).** A piece whose meta says `"collection":
 "video-score"` is a video score (Collections, Video scores): the soundtracks composed for the
@@ -401,23 +540,23 @@ remain visible in LTR and RTL. The full path is also available in the style tool
 Computed at import into the catalogue, or from catalogue fields with the same functions
 the browser uses:
 
-| Facet            | Values                                                                                                                  |
-| ---------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| style            | the style id (the five classical periods plus original styles)                                                          |
-| group            | `classical`, `background`, `other`, `game`, `world` (from the style)                                                    |
-| author           | `not-ai` for human composers (classical imports); otherwise the catalogue author's model name, discovered from the data |
-| region           | the style's region as a slug (`east-asia`, `europe`, …), world and game styles only                                     |
-| place            | countries and cultures of a style (`src/places.ts`), for world styles and a few others                                  |
-| mood             | the meta's moods through the mood vocabulary (Moods): old words become their mood, words of a tag that tag              |
-| use              | the meta's uses as slugs; `social` → `social-media`, `product` and `demo` → `product-demo`, `work` → `study`            |
-| instrument       | the presets of the score's tracks; `kick`, `snare` and `hat` are one value, `drums`                                     |
-| loop             | the meta's `loopable`                                                                                                   |
-| tempo            | `slow` below 80 BPM, `medium` 80–119, `fast` from 120                                                                   |
-| length           | `short` below 30 s, `medium` 30–60 s, `long` over 60 s up to 3 min, `extended` over 3 min                               |
-| key, mode, meter | from the score: "C minor", `minor`, "4/4"                                                                               |
-| bpm              | the main tempo: the BPM (a whole number) that holds for the most beats of the form                                      |
-| seconds          | the form's length through the tempo map (bar tempos, ramps, mid-bar changes, fermatas; no reverb tail), to 0.1 s        |
-| collection       | `classical` for the Classical masterpieces, `video-score` for the Video scores, else none                               |
+| Facet            | Values                                                                                                                      |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| style            | the style id (the five classical periods plus original styles)                                                              |
+| group            | `classical`, `background`, `other`, `game`, `world` (from the style)                                                        |
+| author           | `not-ai` for human composers (classical imports); otherwise the catalogue author's model without its effort (Author filter) |
+| region           | the style's region as a slug (`east-asia`, `europe`, …), world and game styles only                                         |
+| place            | countries and cultures of a style (`src/places.ts`), for world styles and a few others                                      |
+| mood             | the meta's moods through the mood vocabulary (Moods): old words become their mood, words of a tag that tag                  |
+| use              | the meta's uses as slugs; `social` → `social-media`, `product` and `demo` → `product-demo`, `work` → `study`                |
+| instrument       | the presets of the score's tracks; `kick`, `snare` and `hat` are one value, `drums`                                         |
+| loop             | the meta's `loopable`                                                                                                       |
+| tempo            | `slow` below 80 BPM, `medium` 80–119, `fast` from 120                                                                       |
+| length           | `short` below 30 s, `medium` 30–60 s, `long` over 60 s up to 3 min, `extended` over 3 min                                   |
+| key, mode, meter | from the score: "C minor", `minor`, "4/4"                                                                                   |
+| bpm              | the main tempo: the BPM (a whole number) that holds for the most beats of the form                                          |
+| seconds          | the form's length through the tempo map (bar tempos, ramps, mid-bar changes, fermatas; no reverb tail), to 0.1 s            |
+| collection       | `classical` for the Classical masterpieces, `video-score` for the Video scores, else none                                   |
 
 **Places.** Searches like "Chinese", "Japanese", "Korean", "Irish" or "Brazilian" must find
 music (owner). Every world style names its places, each with a name and the word for its
@@ -536,6 +675,18 @@ of its own, loaded on first open; nothing of it is in the initial shell.
   filters: Mood, Use, Games, Instrument, Country and Author buttons, each opening a list of chips with
   counts (multi-select), and inline chips for Tempo (slow, medium, fast), Length (four
   bands) and Loops. Chosen values show as chips with ✕, and **Clear filters**.
+- **Author filter (owner request, 2026-12-10).** The Author list names each model once, without
+  its effort: "Claude Fable 5.2 medium" and "Claude Fable 5.2 high" are one entry,
+  "Claude Fable 5.2", counted over both, and choosing it shows every piece of that model at any
+  effort (`modelOf`, `@gladoffice/platform/author-model`, the template gallery's rule; the
+  efforts are `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, `max` and `unknown`, each part
+  of a two-model author losing its own). Each piece still stores its author with the effort, and
+  the Author column and the piece's details show it so; the column's link opens the model's
+  filter. An address or an agent search (`music_library_search`'s `author`) that names an
+  author with its effort reads as its model, so old links keep their filter. Acceptance:
+  `the author facet groups a model's efforts into one value`, `an address naming an author with
+its effort keeps the model's filter`, `an agent search by an author with or without its effort
+finds every effort's pieces`.
 - **Sort:** a single-choice dropdown using the filter buttons and popover style, with
   Default, Popularity, Name, Composer / author, Length and Tempo. A new viewer starts
   on Popularity, so All music opens with the best-known pieces first (owner, 2026-10-26).

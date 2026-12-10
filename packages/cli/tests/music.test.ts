@@ -753,6 +753,18 @@ describe('music command', () => {
     })
   })
 
+  it('music search --author finds every effort of a model', async () => {
+    const dir = tempDir()
+    const efforts = async (author: string) => {
+      const r = await cli(['music', 'search', '--author', author, '--limit', '200'], dir)
+      expect(r.code, r.stdout).toBe(0)
+      return new Set(r.json().detail.pieces.map((p: { author: string }) => p.author))
+    }
+    const all = await efforts('Claude Opus 5.5')
+    expect(all).toEqual(new Set(['Claude Opus 5.5 medium', 'Claude Opus 5.5 xhigh']))
+    expect(await efforts('Claude Opus 5.5 xhigh')).toEqual(all)
+  })
+
   it('music search with no match lists the values the other filters allow', async () => {
     const dir = tempDir()
     const r = await cli(['music', 'search', '--place', 'ireland', '--mood', 'no-such-mood'], dir)

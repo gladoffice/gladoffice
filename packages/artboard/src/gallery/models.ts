@@ -2,18 +2,11 @@
 // The gallery's model filter (docs/spec/shell.md, Home › Templates › Gallery filters;
 // docs/spec/author-names.md): the authors ("Made with") of the templates, any of them, each
 // model once, or split by effort.
+import { modelOf } from '@gladoffice/platform/author-model'
 import type { TemplateMeta } from '../types'
 import type { LookChoice } from './looks'
 
-/** the reasoning efforts an author may end with (packages/templates AUTHORING.md) */
-const EFFORT = / (minimal|low|medium|high|xhigh|max|unknown)$/
-
-/** The model of an author: the author without its effort, each part of a two-model one. */
-export const modelOf = (author: string): string =>
-  author
-    .split(' + ')
-    .map((part) => part.replace(EFFORT, ''))
-    .join(' + ')
+export { modelOf }
 
 /** An author that names an effort: one the effort button lists apart. */
 export const hasEffort = (author: string): boolean => modelOf(author) !== author

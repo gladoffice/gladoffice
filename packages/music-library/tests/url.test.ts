@@ -66,4 +66,14 @@ describe('library view parameters', () => {
     expect(decodeLibraryView('style=world', known).style).toBe('world')
     expect(decodeLibraryView('style=europe', known).style).toBe('europe')
   })
+
+  it("an address naming an author with its effort keeps the model's filter", () => {
+    const known = libraryValues(catalog)
+    expect(known.author.has('Claude Opus 5.5')).toBe(true)
+    expect(known.author.has('Claude Opus 5.5 xhigh')).toBe(false)
+    expect(
+      decodeLibraryView('author=Claude+Opus+5.5+xhigh,Claude+Opus+5.5+medium', known).author,
+    ).toEqual(['Claude Opus 5.5'])
+    expect(decodeLibraryView('author=Claude+Opus+5.5', known).author).toEqual(['Claude Opus 5.5'])
+  })
 })
