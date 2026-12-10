@@ -232,6 +232,12 @@ pub fn start_compute(folders: Folders, emit: Emit) {
     install(folders, emit, None);
 }
 
+/// The compute process's side of `page_loading`: the sheets engines run here.
+#[napi]
+pub fn compute_page_loading() {
+    sheets_process::page_loading("main");
+}
+
 /// The main window's page began loading: what belonged to the page before ends with it.
 #[napi]
 pub fn page_loading() -> Result<()> {

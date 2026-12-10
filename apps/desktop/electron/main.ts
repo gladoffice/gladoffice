@@ -1,8 +1,19 @@
 // SPDX-License-Identifier: Apache-2.0
 // The desktop app's main process (docs/spec/desktop-electron.md): the window, the app's two
 // schemes, the window commands and the rules that keep the page to its own origin.
-import { join } from 'node:path'
-import { BrowserWindow, app, ipcMain, protocol, session, shell } from 'electron'
+import { delimiter, join } from 'node:path'
+import {
+  BrowserWindow,
+  MessageChannelMain,
+  app,
+  ipcMain,
+  protocol,
+  session,
+  shell,
+  utilityProcess,
+} from 'electron'
+import type { ComputeStart } from './compute'
+import { ComputeHost } from './compute-host'
 import { APP_HOST, desktopCsp, serveApp, serveContent } from './serve'
 
 /** the apps' CSP with our own sites, made at build time (electron/build.mjs) */
@@ -41,6 +52,43 @@ const folders = app.isPackaged
       app: process.env.GLADOFFICE_DIST ?? join(repo, 'dist'),
       content: process.env.GLADOFFICE_CONTENT_DIST ?? join(repo, 'dist-usercontent'),
     }
+
+const ADDON_FILE = {
+  linux: 'libgladoffice_desktop_node.so',
+  darwin: 'libgladoffice_desktop_node.dylib',
+  win32: 'gladoffice_desktop_node.dll',
+}[process.platform as 'linux' | 'darwin' | 'win32']
+const ENGINE_FILE = process.platform === 'win32' ? 'gladoffice-engine.exe' : 'gladoffice-engine'
+// a development run takes the addon and the engine from Cargo's debug build
+const native = app.isPackaged
+  ? process.resourcesPath
+  : join(process.env.CARGO_TARGET_DIR ?? join(repo, 'apps/desktop/native/target'), 'debug')
+
+function computeStart(): ComputeStart {
+  const userData = app.getPath('userData')
+  return {
+    addon: (!app.isPackaged && process.env.GLADOFFICE_ADDON) || join(native, ADDON_FILE),
+    folders: {
+      config: userData,
+      data: userData,
+      cache: join(userData, 'native-cache'),
+      web: folders.app,
+      engine: join(native, ENGINE_FILE),
+      // where onnxruntime/ and the other bundled libraries are
+      resources: app.isPackaged
+        ? [process.resourcesPath]
+        : (process.env.GLADOFFICE_NATIVE_RESOURCES ?? '').split(delimiter).filter(Boolean),
+    },
+  }
+}
+
+const compute = new ComputeHost(
+  () =>
+    utilityProcess.fork(join(__dirname, 'compute.cjs'), [JSON.stringify(computeStart())], {
+      serviceName: 'GladOffice native compute',
+    }),
+  () => new MessageChannelMain(),
+)
 
 const PERMISSIONS = new Set(['clipboard-sanitized-write', 'fullscreen', 'local-fonts', 'media'])
 
@@ -92,6 +140,9 @@ function createWindow(): void {
   current.on('closed', () => {
     window = null
   })
+  current.webContents.on('did-start-navigation', ({ isMainFrame, isSameDocument }) => {
+    if (isMainFrame && !isSameDocument) compute.pageLoading()
+  })
   void current.loadURL(`${APP_ORIGIN}/`)
 }
 
@@ -121,12 +172,29 @@ function guard(): void {
   })
 }
 
+/** The main window when it sent `event` from the app's origin, else null. */
+function appWindowOf(
+  event: Electron.IpcMainEvent | Electron.IpcMainInvokeEvent,
+): BrowserWindow | null {
+  const sent = event.sender === window?.webContents && event.senderFrame?.origin === APP_ORIGIN
+  return sent ? window : null
+}
+
+ipcMain.on('gladoffice:compute-port', (event, request: unknown) => {
+  if (!appWindowOf(event) || typeof request !== 'string') return
+  try {
+    event.sender.postMessage('gladoffice:compute-port', { request }, [compute.port()])
+  } catch (error) {
+    event.sender.send('gladoffice:compute-port', { request, error: String(error) })
+  }
+})
+
 ipcMain.handle('gladoffice:invoke', (event, command: unknown) => {
-  if (!window || event.sender !== window.webContents || event.senderFrame?.origin !== APP_ORIGIN)
-    throw new Error('Refused: not the app window')
+  const sender = appWindowOf(event)
+  if (!sender) throw new Error('Refused: not the app window')
   if (typeof command !== 'string' || !Object.hasOwn(WINDOW_COMMANDS, command))
     throw new Error(`Unknown command: ${String(command)}`)
-  return WINDOW_COMMANDS[command]!(window)
+  return WINDOW_COMMANDS[command]!(sender)
 })
 
 if (!app.requestSingleInstanceLock()) {
@@ -138,6 +206,7 @@ if (!app.requestSingleInstanceLock()) {
     window.focus()
   })
   app.on('window-all-closed', () => app.quit())
+  app.on('will-quit', () => compute.stop())
   void app.whenReady().then(() => {
     protocol.handle('app', (request) => serveApp(folders.app, CSP, request))
     protocol.handle('gladoffice-content', (request) => serveContent(folders.content, request))
