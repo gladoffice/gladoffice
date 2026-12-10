@@ -211,6 +211,93 @@ first paint). Runs whose LCP stayed over 2.5 s had a slow first paint in the obs
 (the preview server and the mount task slowed by load: initial requests ending at 0.6–1 s
 instead of 0.2 s). The release measurement on an idle machine is still to be done.
 
+## Idle-machine check, integration build b38u (2026-12-09/10)
+
+Build b38u (int/b38, e664d0f617), served by `vite preview`; 1-minute load 0.8–3.1 throughout, one
+measurement at a time, headless Chromium (Lighthouse: headless Chrome 158). No third-party
+requests. Raw output: `../tmp/perf-b38u/`.
+
+### First template search in All
+
+`node tools/measure-template-search.mjs <url> --runs 3`, query "birthday", 48 cards. The build has
+the 32 `search/<category>.idx` files (3.0 MB gzip in all), and a first search in All fetches
+exactly those 32 (no `.cjk`, no combined file). Targets: first results < 1.5 s, all < 3 s.
+
+| Setting                    | Load (1 min) | First results (s), 3 runs | All results (s), 3 runs | Median first / all (s) | Longest task (ms) |
+| -------------------------- | ------------ | ------------------------- | ----------------------- | ---------------------- | ----------------- |
+| No throttling              | 1.9–2.2      | 0.44 / 0.46 / 0.47        | 0.45 / 0.47 / 0.49      | 0.46 / 0.47            | 0–60              |
+| `--cpu-throttle 4`         | 2.1–3.1      | 1.68 / 1.96 / 2.04        | 1.71 / 2.00 / 2.07      | 1.96 / 2.00            | 177–260           |
+| `--network fast-4g`, 1 run | 2.8–3.1      | 4.63                      | 4.65                    | 4.63 / 4.65            | 50                |
+
+Unthrottled, both targets hold (0.46 s, against 7–9 s on 2026-12-02 under load 28). With the 4×
+CPU slowdown all results stay under 3 s but the first results miss 1.5 s: the time is main-thread
+work, joining the parts and filling the tree. On Fast 4G the search is network-bound: 3.0 MB of
+`.idx` at about 1 MB/s is about 3 s of transfer, and the main thread is nearly idle.
+
+perf/search-first-throttle (merged into int/b38 on 2026-12-10; design.md, Templates › search
+index › On a slow CPU) shortened the join. The coordinator's idle A/B on this build with
+`--cpu-throttle 4` gave a median of 1,524/1,562 ms for the first results on b38u against
+1,509/1,521 ms with the branch, longest task about 150 → 115 ms. The same build measured 1.5–2.0
+s in the two sets of runs, so the 4× figure sits at the 1.5 s target, not clearly under it.
+
+### Lighthouse LCP
+
+`tools/release-lcp-check.mjs --url <preview> --max-load 5` (docs/release-prep), Lighthouse 13.5.0,
+mobile and desktop presets, median of three runs, fresh browser per run, load 1.7–2.2.
+Accessibility, best practices and SEO at least 96 on every page.
+
+| Page   | Mobile LCP (s) | Mobile TBT (ms) | CLS (mobile) | Mobile score | Desktop LCP (s) | Desktop score |
+| ------ | -------------- | --------------- | ------------ | ------------ | --------------- | ------------- |
+| home   | 3.13           | 102             | 0.001        | 88           | 1.46            | 95            |
+| docs   | 3.15           | 441             | 0.011        | 77           | 0.72            | 99            |
+| sheets | 3.13           | 1440            | 0.008        | 62           | 0.69            | 95            |
+| slides | 3.14           | 176             | 0.008        | 86           | 0.74            | 99            |
+| design | 3.16           | 155             | 0.018        | 87           | 0.75            | 99            |
+| web    | 3.16           | 184             | 0.007        | 86           | 0.76            | 99            |
+| movie  | 3.21           | 216             | 0.020        | 85           | 0.75            | 99            |
+| pdf    | 3.15           | 164             | 0.005        | 86           | 0.70            | 100           |
+| image  | 3.12           | 92              | 0.016        | 88           | 0.68            | 100           |
+| svg    | 3.13           | 87              | 0.014        | 88           | 0.68            | 100           |
+| code   | 3.11           | 103             | 0.005        | 88           | 0.68            | 100           |
+| music  | 3.14           | 114             | 0.006        | 88           | 0.69            | 100           |
+| audio  | 3.13           | 75              | 0.006        | 88           | 0.69            | 100           |
+
+Every page misses the 2.5 s mobile target by the same 0.6–0.7 s, from one cause. TBT is 4–120×
+lower than in batch37's loaded run, so machine load is not the cause. The mobile preset simulates
+the network (150 ms RTT, 1.6 Mbit/s, 4× CPU): the observed LCP is 0.21 s, the simulated one 3.12
+s. The LCP element on every page is Home's heading (`section#home-panel h1`); the simulated LCP
+is the FCP (2.84 s) plus a 0.2–0.3 s render delay, TTFB about 0. Home's `index.html` has an empty
+`#app`: nothing paints until `home-*.js` and its 27 modulepreloaded chunks (28 files, 174 KB gzip
+as the preview serves them, 153 KB Brotli on the hosting) and four render-blocking style sheets
+(23 KB) are fetched and the app has mounted. Brotli on the hosting saves only about 12 % of those
+bytes. Fixed in the next section. Separate from LCP: Sheets' mobile TBT 1.44 s (score 62) and
+Docs' 0.44 s (77) are the editors' own start-up work.
+
+### Main-thread time of large file operations
+
+`../tmp/main-thread-2b/ui-cost.mjs` (wall, main-thread task time, long tasks, longest task) and
+`../tmp/b39/int/wall-time.mjs` (wall only) through the app's UI on the built preview, fresh browser
+profile per run, 2 runs each, the files of 2026-11-29: the 10.7 MB 7-slide deck as .pptx and as
+.glad, the 19.8 MB Rec2017_006 .docx. The .glad write, which neither script covers, by
+`../tmp/perf-b38u/scripts/glad-save.mjs`, the same method: File › Save of the opened .glad deck to
+the download. Load 0.9–2.0.
+
+| Operation           | Wall (ui-cost) (s) | Wall (wall-time) (s) | Main-thread time (ms) | Long tasks sum (ms) | Longest (ms) |
+| ------------------- | ------------------ | -------------------- | --------------------- | ------------------- | ------------ |
+| .pptx open, 10.7 MB | 1.13 / 0.99        | 1.17 / 1.22          | 703 / 535             | 237 / 94            | 128 / 94     |
+| .glad open, 10.7 MB | 0.51 / 0.48        | 1.00 / 1.17          | 385 / 355             | 60 / 58             | 60 / 58      |
+| .glad write (Save)  | 0.30 / 0.32        | —                    | 87 / 86               | 0 / 0               | 0 / 0        |
+| .docx save, 19.8 MB | 2.40 / 2.40        | 2.79 / 2.72          | 385 / 632             | 83 / 329            | 83 / 252     |
+
+wall-time.mjs starts the clock without ui-cost's 1.5 s settle after the start page, so its open
+times include more of the editor's own boot. On 2026-11-29 at load 12–15 (perf/main-thread-2b) the
+.pptx open took 3.49 / 2.90 s wall and 1.91 / 1.54 s on the main thread, the .glad open 1.86 /
+2.16 s wall, the .docx save 10.5 s wall. The longest task in these four operations is 252 ms.
+
+`tools/measure-main-thread-ops.mjs` (the page-versus-worker split) needs the development server
+and could not be run on this snapshot: its first `import()` of `glad-package.ts` gets a 504
+"Outdated Optimize Dep" for `fflate` on every attempt, also after a restart of the server.
+
 ## Heading in the HTML (perf/lcp-static-heading, 2026-12-10)
 
 On build b38u, idle (load about 2), every page's mobile LCP was 3.11–3.21 s: the LCP element
