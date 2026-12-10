@@ -220,7 +220,7 @@ Real-ESRGAN and MI-GAN.
 Naming follows Smart Upscale & Enhance and Smart fill (owner, 2026-12-02): a model that runs on
 the device needs no AI provider, so it is **Smart …** (or a plain verb), with no AI mark and no
 "AI" in the name; Search commands finds it by aliases ("AI denoise", "noise reduction",
-"colorize", "deblur", "降噪", "上色", "去划痕") and each op note lists them.
+"colorize", "deblur", and the same words in each UI language) and each op note lists them.
 
 ### 4.1 Menus
 
