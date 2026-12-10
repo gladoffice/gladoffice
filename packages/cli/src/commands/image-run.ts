@@ -240,6 +240,11 @@ async function apply(
   const refusedOps = new Map(
     (await imageOpCatalog()).ops.filter((e) => e.available === false).map((e) => [e.op, e.reason!]),
   )
+  if (!denoise)
+    refusedOps.set(
+      'smartDenoise',
+      'needs the denoise model, which is not installed here (the denoise release pack); offered through the live connection',
+    )
   const APP_ONLY =
     'run this op in a GladOffice Image tab (live_connect, then live_tab_execute with image_apply), or leave it out of the batch'
   // the ops change the picture in place: every run after the first starts from the file again
