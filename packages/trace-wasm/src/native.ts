@@ -12,7 +12,7 @@ export interface NativeTraceMeta {
   params: number[]
 }
 
-export type AskNative = (labels: Uint32Array, meta: NativeTraceMeta) => Promise<Uint8Array>
+type AskNative = (labels: Uint32Array, meta: NativeTraceMeta) => Promise<Uint8Array>
 
 /**
  * the native tracer's text, the WebAssembly's on any failure. Stacked only: a cut-out trace
