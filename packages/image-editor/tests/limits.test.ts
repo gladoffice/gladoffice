@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // The editor's largest picture by engine (docs/spec/image-editor.md, Document).
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { editorLimits, fitScale } from '../src/doc'
 
 describe('editor limits', () => {
@@ -15,5 +15,27 @@ describe('editor limits', () => {
     expect(fitScale(8000, 6000, chromium)).toBe(1)
     expect(8192 * 8192 * fitScale(8192, 8192, chromium) ** 2).toBeCloseTo(50_000_000, -3)
     expect(fitScale(9000, 7000, editorLimits({}))).toBeCloseTo(4096 / 9000, 6)
+  })
+})
+
+describe('in a Chromium engine', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    vi.resetModules()
+  })
+
+  it("the agent's size ops take the editor's largest side", async () => {
+    vi.stubGlobal('navigator', { userAgentData: { brands: [{ brand: 'Chromium' }] } })
+    vi.resetModules()
+    const { imageOps } = await import('../src/agent/catalog')
+    const ops = new Map(imageOps().map((d) => [d.op, d.fields]))
+    for (const [op, fields] of [
+      ['imageSize', ['width', 'height']],
+      ['canvasSize', ['width', 'height']],
+      ['move', ['dx', 'dy']],
+      ['newImage', ['width', 'height']],
+    ] as const)
+      for (const name of fields)
+        expect(ops.get(op)?.[name], `${op}.${name}`).toMatchObject({ max: 8192 })
   })
 })
