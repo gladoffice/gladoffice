@@ -3448,7 +3448,8 @@ mirrored as its irot and imir say, once`.
 refused before UTIF.js reads it: directory loops, huge counts, huge sizes` (security
   review 2026-11-13).
 - **AVIF out** with jSquash's encoder (Apache-2.0; libavif and libaom, BSD-2-Clause), its
-  single-threaded WebAssembly build.
+  single-threaded WebAssembly build. The desktop app encodes it natively on all cores, with
+  the WebAssembly encoder as its fallback (native-compute.md, Image encoding).
 - TIFF, PSD, GIF out and AVIF out run in one worker (`src/formats/formats.worker.ts`),
   started on the first such file and loading each format on its first use: a large picture
   does not stop the page, and the libraries never share a chunk with an editor that uses

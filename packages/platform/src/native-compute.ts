@@ -10,6 +10,8 @@ export interface NativeCaps {
   onnx: { providers: string[] } | null
   sheets: boolean
   libreoffice: { path: string; version: string } | null
+  /** formats the app encodes natively ("avif"); absent in an app before it */
+  imageEncode?: string[]
 }
 
 /** Set to "1", every feature runs its WASM path (native-compute.md, Opt-out). */

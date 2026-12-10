@@ -728,6 +728,15 @@ jobs:
       - name: Tauri system libraries
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf gstreamer1.0-plugins-base gstreamer1.0-plugins-good
+      # rav1e's x86-64 assembly (docs/spec/native-compute.md, Image encoding)
+      - name: NASM
+        shell: bash
+        run: |
+          case "$RUNNER_OS" in
+            Linux) sudo apt-get install -y nasm ;;
+            Windows) choco install nasm -y --no-progress && echo 'C:\Program Files\NASM' >> "$GITHUB_PATH" ;;
+            macOS) brew install nasm ;;
+          esac
       - name: Setup with every pack
         uses: ./.github/actions/web-setup
         with:

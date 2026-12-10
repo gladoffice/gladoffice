@@ -4,6 +4,8 @@
 use serde_json::{json, Value};
 use tauri::ipc::{Request, Response};
 
+pub mod image_encode;
+
 /// Rises only on an incompatible change of the probe's shape (native-compute.md).
 pub const CAPS_VERSION: u32 = 1;
 
@@ -16,6 +18,7 @@ fn caps() -> Value {
         "onnx": Value::Null,
         "sheets": false,
         "libreoffice": Value::Null,
+        "imageEncode": image_encode::caps(),
     })
 }
 
@@ -90,6 +93,7 @@ mod tests {
         assert!(caps["onnx"].is_null());
         assert_eq!(caps["sheets"], false);
         assert!(caps["libreoffice"].is_null());
+        assert_eq!(caps["imageEncode"], json!(["avif"]));
     }
 
     #[test]

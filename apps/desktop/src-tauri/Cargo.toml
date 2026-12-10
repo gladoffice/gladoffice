@@ -46,6 +46,9 @@ tauri-plugin-updater = { version = "2", default-features = false, features = ["r
 # No `attributes` feature: files are committed as their raw bytes and no filter program a
 # repository configures is ever run (docs/spec/git-folder.md, Saving in a git folder).
 gix = { version = "=0.90.0", default-features = false, features = ["sha1", "index"] }
+# AVIF out (docs/spec/native-compute.md, Image encoding; owner decision, 2026-12-10): rav1e on
+# all cores. Its x86-64 assembly needs `nasm` at build time.
+ravif = { version = "0.13", default-features = false, features = ["asm", "threading"] }
 
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"
@@ -84,3 +87,7 @@ lto = true
 opt-level = "s"
 panic = "abort"
 strip = true
+
+# the AV1 encoder optimized for speed, not size as the rest of the app
+[profile.release.package.rav1e]
+opt-level = 3

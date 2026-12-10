@@ -65,3 +65,14 @@ Additional acceptance criteria:
 
 The standalone generation is not native compile, package, installation or GUI
 acceptance. Windows/macOS native attribution remains a separate platform gate.
+
+## AVIF encoding (ravif and rav1e)
+
+Native AVIF encoding ([native-compute.md](native-compute.md), Image encoding; owner,
+2026-12-10) adds Cargo crates only: **ravif 0.13.0** (BSD-3-Clause), **rav1e 0.8.1**
+(BSD-2-Clause, with the Alliance for Open Media Patent License 1.0 in its `PATENTS` file)
+and their dependencies (avif-serialize, v_frame, av1-grain, av-scenechange, rayon, rgb,
+imgref and others; MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause or CC0-1.0). They are in
+the locked Linux graph, so the generator above lists each with its own licence files; no
+supplement is needed. `nasm-rs` and `built` run at build time only, and NASM, the assembler
+rav1e's build calls, is a build tool and is not shipped.
