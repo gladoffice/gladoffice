@@ -19,7 +19,7 @@ export type { FilterDef, FilterValues } from './def'
 export { loadFilter } from './load'
 
 /** false (and a notice) when the active layer has no pixels: a group or an adjustment layer */
-function hasPixels(ctx: ToolContext, layer: Layer = ctx.doc.layer): boolean {
+export function hasPixels(ctx: ToolContext, layer: Layer = ctx.doc.layer): boolean {
   // a locked layer refuses, and says so (Layer model › Lock)
   if (ctx.doc.lockedLayer(layer)) return false
   if (layer.pixels.width) return true

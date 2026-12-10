@@ -1,0 +1,191 @@
+// SPDX-License-Identifier: Apache-2.0
+// @vitest-environment jsdom
+// Blur Background and Remove Scratches & Dust (docs/spec/image-editor.md, Blur Background and
+// Remove Scratches & Dust). The cut-out model is a stub; the pictures are drawn here.
+import { fireEvent, waitFor } from '@testing-library/svelte'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { applyImageOps, imageOpCatalogBody } from '../src/agent'
+import { PictureDoc } from '../src/doc'
+import { filters } from '../src/packs/filters'
+import { blurBackgroundFilter, lensBlur } from '../src/photo/blur-background'
+import { blank, type Pixels } from '../src/pixels'
+import { at, boxMask, clickMenu, mountEditor, press, solid, stubBrowser } from './harness'
+
+const model = {
+  sent: [] as Pixels[],
+  answer: (p: Pixels): Uint8ClampedArray => new Uint8ClampedArray(p.width * p.height),
+}
+vi.mock('@gladoffice/cutout/subject', () => ({
+  findSubject: async (p: Pixels) => {
+    model.sent.push(p)
+    return model.answer(p)
+  },
+}))
+
+beforeEach(stubBrowser)
+afterEach(() => {
+  document.body.innerHTML = ''
+  vi.restoreAllMocks()
+  model.sent = []
+})
+
+const W = 60
+const H = 40
+const SUBJECT = [20, 10, 40, 30]
+
+/** one-pixel black and white columns: fine detail that a blur turns grey */
+function stripes(w = W, h = H): Pixels {
+  const p = solid(w, h, [255, 255, 255, 255])
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x += 2) p.data.set([0, 0, 0, 255], (y * w + x) * 4)
+  return p
+}
+
+/** the stripes with a red square, the subject */
+function redSubject(): Pixels {
+  const p = stripes()
+  const [x0, y0, x1, y1] = SUBJECT as [number, number, number, number]
+  for (let y = y0; y < y1; y++)
+    for (let x = x0; x < x1; x++) p.data.set([220, 20, 20, 255], (y * W + x) * 4)
+  return p
+}
+
+const subjectMask = () => boxMask(W, H, SUBJECT)
+
+function blurred(src: Pixels, values: Record<string, unknown>): Pixels {
+  const def = blurBackgroundFilter({ width: W, height: H, data: subjectMask() })
+  const out = blank(src.width, src.height)
+  def.render({ ...def.defaults(), ...values } as never)(src, out)
+  return out
+}
+
+/** the Filter menu's command ids, in order (lower case: HTML attribute names are) */
+const filterRows = ($: (selector: string) => Element | null) =>
+  [...$('[data-pe-menu="filter"]')!.querySelectorAll('*')].flatMap((row) =>
+    [...row.attributes].flatMap((a) =>
+      a.name.startsWith('data-pe-command-') ? [a.name.slice(16)] : [],
+    ),
+  )
+
+/** how far a pixel is from grey: a stripe left unblurred is far, a blurred one near */
+const contrast = (p: Pixels, x: number, y: number) =>
+  Math.abs(at(p, x, y)[0]! - at(p, x + 1, y)[0]!)
+
+describe('Blur Background', () => {
+  it('lens blur spreads a bright point into a flat disc of its radius', () => {
+    const p = solid(41, 41, [0, 0, 0, 255])
+    p.data.set([255, 255, 255, 255], (20 * 41 + 20) * 4)
+    const rgb = lensBlur(p, 6)
+    const value = (x: number, y: number) => rgb[(y * 41 + x) * 3]!
+    // flat inside the disc, nothing outside it
+    expect(value(20, 20)).toBeGreaterThan(20)
+    expect(value(25, 20)).toBeCloseTo(value(20, 20), 3)
+    expect(value(20, 16)).toBeCloseTo(value(20, 20), 3)
+    expect(value(27, 20)).toBe(0)
+    expect(value(25, 25)).toBe(0)
+    // a large blur runs on a reduced copy and still reaches about its radius
+    const wide = lensBlur(p, 16)
+    const far = (x: number, y: number) => wide[(y * 41 + x) * 3]!
+    expect(far(32, 20)).toBeGreaterThan(0)
+    expect(far(40, 40)).toBe(0)
+  })
+
+  it('blur background blurs the background, keeps the subject and bleeds no subject colour into it', () => {
+    const src = redSubject()
+    const out = blurred(src, { blur: 6, feather: 0 })
+    expect(at(out, 30, 20)).toEqual([220, 20, 20, 255])
+    expect(at(out, 20, 10)).toEqual([220, 20, 20, 255])
+    expect(contrast(src, 6, 20)).toBe(255)
+    expect(contrast(out, 6, 20)).toBeLessThan(40)
+    // right beside the subject the background is grey, not red
+    const [r, g, b, a] = at(out, 18, 20)
+    expect(Math.abs(r! - g!)).toBeLessThan(3)
+    expect(Math.abs(g! - b!)).toBeLessThan(3)
+    expect(a).toBe(255)
+  })
+
+  it('blur the subject instead blurs the subject and keeps the background', () => {
+    const src = stripes()
+    const out = blurred(src, { blur: 6, feather: 0, blurSubject: true })
+    expect(at(out, 6, 20)).toEqual(at(src, 6, 20))
+    expect(at(out, 7, 20)).toEqual(at(src, 7, 20))
+    expect(contrast(out, 30, 20)).toBeLessThan(40)
+    // feather softens the edge: a background pixel next to the subject mixes in some blur
+    const soft = blurred(src, { blur: 6, feather: 8, blurSubject: true })
+    expect(contrast(soft, 18, 20)).toBeLessThan(255)
+  })
+
+  it('blur background finds the subject, previews, applies as one undo step and stays inside the selection', async () => {
+    model.answer = () => Uint8ClampedArray.from(subjectMask())
+    const { $, doc, edit } = mountEditor({
+      doc: new PictureDoc(W, H, redSubject()),
+      packs: [filters],
+    })
+    // only the left half selected
+    await edit(() => (doc.selection = boxMask(W, H, [0, 0, 30, H])))
+    await clickMenu($, 'filter')
+    expect(filterRows($).indexOf('blurbackground')).toBe(filterRows($).indexOf('gaussianblur') + 1)
+    expect($('[data-pe-command-blurBackground]')!.textContent).toContain('Blur Background…')
+    await fireEvent.click($('[data-pe-command-blurBackground]')!)
+    await waitFor(() => expect($('[data-pe-dialog] [data-pe-filter-field="blur"]')).not.toBeNull())
+    // the model saw the layer's own pixels
+    expect([model.sent[0]!.width, model.sent[0]!.height]).toEqual([W, H])
+    expect($('[data-pe-dialog] [data-pe-filter-field="blurSubject"]')).not.toBeNull()
+    expect(doc.history.steps).toHaveLength(0)
+    await fireEvent.click($('[data-pe-dialog] [data-pe-adjust-ok]')!)
+    await waitFor(() => expect(doc.history.steps.map((s) => s.label)).toEqual(['blurBackground']))
+    const p = doc.layer.pixels
+    expect(contrast(p, 6, 20)).toBeLessThan(40)
+    // outside the selection the stripes stay
+    expect(contrast(p, 50, 20)).toBe(255)
+    expect(at(p, 25, 20)).toEqual([220, 20, 20, 255])
+    await edit(() => doc.undo())
+    expect(contrast(doc.layer.pixels, 6, 20)).toBe(255)
+  })
+
+  it('without a subject no dialog opens and nothing changes', async () => {
+    model.answer = (p) => new Uint8ClampedArray(p.width * p.height)
+    const { $, doc } = mountEditor({ doc: new PictureDoc(W, H, stripes()), packs: [filters] })
+    await clickMenu($, 'filter')
+    await fireEvent.click($('[data-pe-command-blurBackground]')!)
+    await waitFor(() => expect(model.sent).toHaveLength(1))
+    await waitFor(() =>
+      expect(document.body.textContent).toContain('The subject could not be found.'),
+    )
+    expect($('[data-pe-dialog]')).toBeNull()
+    expect(doc.history.steps).toHaveLength(0)
+    await press('Escape')
+  })
+
+  it('blurBackground is an op of the cut-out model and is rejected without a subject', async () => {
+    const entry = imageOpCatalogBody().ops.find((e) => e.op === 'blurBackground')!
+    expect(entry.group).toBe('picture')
+    expect(entry.note).toMatch(/needs its model/)
+    expect(Object.keys(entry.schema!.properties!)).toEqual(
+      expect.arrayContaining(['blur', 'feather', 'blurSubject', 'layer']),
+    )
+    const subject = async () => subjectMask()
+    const doc = new PictureDoc(W, H, redSubject())
+    // without the model (a command line without it)
+    expect(await applyImageOps(doc, [{ op: 'blurBackground' }])).toMatchObject({
+      failure: { error: /needs its model/ },
+    })
+    const done = await applyImageOps(doc, [{ op: 'blurBackground', blur: 6, feather: 0 }], {
+      subject,
+    })
+    expect(done).toMatchObject({ summary: ['background blurred in #0'] })
+    expect(contrast(doc.layer.pixels, 6, 20)).toBeLessThan(40)
+    expect(at(doc.layer.pixels, 30, 20)).toEqual([220, 20, 20, 255])
+    // the alias invert stands for blurSubject
+    const other = new PictureDoc(W, H, stripes())
+    const inverted = await applyImageOps(other, [{ op: 'blurBackground', invert: true }], {
+      subject,
+    })
+    expect(inverted).toMatchObject({ summary: ['subject blurred in #0'] })
+    expect(contrast(other.layer.pixels, 6, 20)).toBe(255)
+    const none = await applyImageOps(other, [{ op: 'blurBackground' }], {
+      subject: async (p) => new Uint8Array(p.width * p.height),
+    })
+    expect(none).toMatchObject({ failure: { error: /found no subject/ } })
+  })
+})

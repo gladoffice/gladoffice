@@ -1914,6 +1914,67 @@ Acceptance (`packages/image-editor/tests/filters2.test.ts`):
 - `the further filters are Filter menu rows and image_apply ops; find edges acts at once`
 - E2E (`e2e/web/image-editor-filters.spec.ts`): `motion blur previews, applies and undoes`
 
+#### Blur Background and Remove Scratches & Dust (owner decision, 2026-12-10; Beta)
+
+Two photo fixes of the Beta plan (`docs/research/beta-plans/photo-ai.md`, rows 2 and 3) that
+need no new model: Blur Background uses the shipped cut-out model, Remove Scratches & Dust is
+classical image analysis plus the existing Content-aware fill. Both are Filter menu rows
+beside their classical twins, dialogs with Preview, OK as one undo step on the active layer
+inside the selection, and `image_apply` ops.
+
+- **Blur Background…** (`data-pe-command-blurBackground`, right after Gaussian blur): the
+  cut-out model (Select subject's worker, notice and download share; its Cancel and Escape
+  stop it, nothing changes) finds the subject on the active layer's pixels, at most 2048 px a
+  side; without a subject the notice says "The subject could not be found." and no dialog
+  opens. The dialog then has **Blur** 0–100 px (20), **Feather** 0–20 px (4) and **Blur the
+  subject instead** (off). The background is blurred with a lens blur: a flat disc of radius
+  Blur, averaged in linear light (gamma 2.2) so a highlight spreads into a bright disc, over
+  the background's pixels only, so the subject's colours do not bleed into a halo round it
+  (the subject's pixels with Blur the subject instead); alpha is kept. A blur over 8 px runs
+  on a copy reduced by a whole factor (the disc at most 8 px there) and is scaled back
+  bilinearly. The mask, scaled to the layer and softened by a Gaussian of σ Feather / 2,
+  mixes the layer's own pixel (the subject) with the blurred one. The mask stays on the page,
+  so preview and OK run there (the preview on the zoom's copy, as the filters'), not in the
+  filter worker. `src/photo/blur-background.ts` (the pixel maths, shared with the ops) and
+  `src/photo/blur-background-command.ts` (the row).
+- **Remove Scratches & Dust…** (`data-pe-command-removeScratches`, right after Reduce noise),
+  a filter (`src/filters/remove-scratches.ts`, the detector `src/photo/scratches.ts`) run in
+  the filter worker. Fields: **Remove** Dust · Scratches · Dust and scratches (the last by
+  default), **Sensitivity** 0–100 (50), **Max size** 1–20 px (6: a scratch's width, a speck's
+  diameter), **Show the mask** (off). The detector works on luma: the white and black
+  top-hats (the luma minus its opening, its closing minus the luma) with a square of side
+  Max size + 2 (separable running minimum and maximum); pixels above a threshold that falls
+  with Sensitivity and rises with the picture's noise (Immerkaer's σ, as Auto Enhance) are
+  the seeds, grown to the connected pixels above half of it. Each 8-connected part is judged
+  by its second moments: a speck is compact (axes ratio below 3) with a long axis of at most
+  1.5 × Max size + 1; a scratch is thin (short axis at most Max size), long (long axis at
+  least max(12, 4 × Max size)) and elongated (ratio at least 4). Anything else is the
+  picture's detail and stays. The kept parts, grown by 1 px, are filled by the Content-aware
+  fill (PatchMatch, `inpaint`), each group of parts within its own box (parts closer than the
+  fill's margin, 2 × Max size + 16 px, share one), in the same worker. Show the mask changes
+  only the preview: the found pixels are drawn red instead of filled; OK, Repeat filter and
+  the op treat it as off (a filter field marked `preview`). The Smart fill model is not used
+  here (it would need its own worker).
+- **Ops:** `blurBackground {blur?, feather?, blurSubject?, layer?}` (alias `invert` →
+  `blurSubject`), group picture, needs the cut-out model, rejected when the model finds no
+  subject; it runs on the command line with the cut-out model as `removeBackground` does.
+  `removeScratches {defects?, sensitivity?, maxSize?, layer?}` is a filter op (from the
+  filter registry; Show the mask is not a field) and runs everywhere, the command line too.
+
+Acceptance (`packages/image-editor/tests/photo-fixes.test.ts`):
+
+- `lens blur spreads a bright point into a flat disc of its radius`
+- `blur background blurs the background, keeps the subject and bleeds no subject colour into it`
+- `blur the subject instead blurs the subject and keeps the background`
+- `blur background finds the subject, previews, applies as one undo step and stays inside the selection`
+- `blurBackground is an op of the cut-out model and is rejected without a subject`
+- `the detector finds at least 90 % of scripted scratch and dust pixels with at most 1 % false positives on the clean picture`
+- `remove scratches and dust raises the PSNR of a damaged picture and leaves a clean one nearly as it was`
+- `show the mask paints the found pixels red in the preview only`
+- `the new rows follow Gaussian blur and Reduce noise; removeScratches is a filter op without showMask`
+- CLI (`packages/cli/tests/image-photo-fixes.test.ts`): `image apply removes scratches from a file`,
+  `image apply blurs the background with the cut-out model`
+
 #### Auto adjustments (owner decision, 2026-12-10; Alpha)
 
 The automatic layer over the existing adjustments and filters, in Photoshop's conventions:
