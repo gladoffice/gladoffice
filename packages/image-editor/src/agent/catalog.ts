@@ -11,6 +11,7 @@ import { MAX_DELAY, MAX_PLAYS, MIN_DELAY } from '../animation/frames'
 import type { FilterDef } from '../filters/def'
 import blurBackground from '../filters/blur-background'
 import type { Key } from '../i18n'
+import { MAX_SIDE } from '../doc'
 import { BLEND_MODES } from '../pixels'
 import {
   signatureOf,
@@ -393,10 +394,10 @@ const OTHER: OpDef[] = [
     op: 'imageSize',
     group: 'size',
     name: 'imageSize',
-    note: 'resamples every layer; one of width or height keeps the proportions; at most 4096 px a side',
+    note: `resamples every layer; one of width or height keeps the proportions; at most ${MAX_SIDE} px a side`,
     fields: {
-      width: int(1, 4096, 'px; default: from height, keeping the proportions'),
-      height: int(1, 4096, 'px; default: from width, keeping the proportions'),
+      width: int(1, MAX_SIDE, 'px; default: from height, keeping the proportions'),
+      height: int(1, MAX_SIDE, 'px; default: from width, keeping the proportions'),
       percent: num(1, 1000, 'percent of the current size, both sides'),
       resample: RESAMPLE,
     },
@@ -408,8 +409,8 @@ const OTHER: OpDef[] = [
     name: 'canvasSize',
     note: 'cuts or extends the canvas about an anchor, nothing scaled; the new area is transparent, or fill colours it on the bottom pixel layer',
     fields: {
-      width: int(1, 4096, 'px; default the current width'),
-      height: int(1, 4096, 'px; default the current height'),
+      width: int(1, MAX_SIDE, 'px; default the current width'),
+      height: int(1, MAX_SIDE, 'px; default the current height'),
       anchor: {
         type: 'enum',
         values: ANCHORS,
@@ -548,8 +549,8 @@ const OTHER: OpDef[] = [
     name: 'move',
     note: "moves the selection's pixels, or the whole layer, by dx and dy (the Move tool); what leaves the picture is cut off; moveLayer changes the stacking order instead",
     fields: {
-      dx: num(-4096, 4096, 'px to the right (negative: left); default 0'),
-      dy: num(-4096, 4096, 'px down (negative: up); default 0'),
+      dx: num(-MAX_SIDE, MAX_SIDE, 'px to the right (negative: left); default 0'),
+      dy: num(-MAX_SIDE, MAX_SIDE, 'px down (negative: up); default 0'),
       layer: LAYER,
     },
     examples: ['{"op":"move","dx":120,"dy":-40}'],
@@ -734,7 +735,7 @@ const OTHER: OpDef[] = [
     group: 'picture',
     // the step is named by a late string ("Smart Upscale", "Smart Enhance"; apply.ts, labelOf)
     name: 'imageSize',
-    note: 'Smart Upscale & Enhance (also known as AI upscale, AI enhance, upscale, enhance, super resolution, sharpen, HD, 放大, 变清晰, 高清, 超分辨率, 去马赛克): the upscale model (Real-ESRGAN) makes the layer 2 or 4 times larger and sharper, the canvas growing with it and every other layer resized; scale 1 enhances it at the same size (sharper, blocks and JPEG noise cleaned). It does not recover detail that is not in the picture. A result above 4096 px a side is rejected',
+    note: `Smart Upscale & Enhance (also known as AI upscale, AI enhance, upscale, enhance, super resolution, sharpen, HD, 放大, 变清晰, 高清, 超分辨率, 去马赛克): the upscale model (Real-ESRGAN) makes the layer 2 or 4 times larger and sharper, the canvas growing with it and every other layer resized; scale 1 enhances it at the same size (sharper, blocks and JPEG noise cleaned). It does not recover detail that is not in the picture. A result above ${MAX_SIDE} px a side is rejected`,
     fields: {
       scale: {
         type: 'number',

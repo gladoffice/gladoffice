@@ -106,7 +106,10 @@ export const MEDIA_TOOLS: ToolSpec[] = [
         required: true,
       },
       'dry-run',
-      { key: 'out', description: 'png jpg webp gif tif psd tga bmp' },
+      {
+        key: 'out',
+        description: 'png jpg webp gif tif psd tga bmp; required for a picture over 4096 px',
+      },
       { key: 'quality', kind: 'number', description: 'jpg webp 1-100' },
       { key: 'lossless', kind: 'boolean', description: 'webp' },
       { key: 'colors', kind: 'number', description: 'png 0|2-256, gif' },

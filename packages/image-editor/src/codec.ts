@@ -3,7 +3,7 @@
 // codecs; TIFF, PSD, animated GIF in and out and AVIF out in a worker started the first time
 // such a file opens or saves; HEIC on the page (it needs the browser's video decoder).
 import { sniffMagic } from '@gladoffice/platform/magic'
-import { MAX_SIDE } from './doc'
+import { fitScale } from './doc'
 import { canvasEncode, drawnPixels } from './formats/canvas-codec'
 import type { SaveOptions } from './formats/save-options'
 import type { LayeredReply } from './formats/formats.worker'
@@ -69,9 +69,9 @@ export interface Decoded {
   info?: ImageInfo
 }
 
-/** the file's own size, when `width` × `height` is larger than MAX_SIDE */
+/** the file's own size, when `width` × `height` is larger than the editor's limits */
 const scaledFrom = (width: number, height: number): Pick<Decoded, 'scaled'> =>
-  Math.max(width, height) > MAX_SIDE ? { scaled: { width, height } } : {}
+  fitScale(width, height) < 1 ? { scaled: { width, height } } : {}
 
 /** whether a PNG has no IEND chunk, or a JPEG no end-of-image marker, anywhere: it was cut short */
 function truncated(bytes: Uint8Array): boolean {
@@ -362,17 +362,26 @@ async function decodeFile(src: Blob, all: Uint8Array, options: DecodeOptions): P
       turn = heic.orientation
     }
   }
-  const k = Math.min(1, MAX_SIDE / Math.max(source.width, source.height, 1))
+  const k = fitScale(source.width, source.height)
   const width = Math.max(1, Math.round(source.width * k))
   const height = Math.max(1, Math.round(source.height * k))
   // read before close(): a closed ImageBitmap is 0 × 0
   // the file's own size upright: EXIF orientations 5–8 swap the sides
   const [fileW, fileH] = turn >= 5 ? [source.height, source.width] : [source.width, source.height]
+  const pixels = await drawn(source, width, height).catch(async (error: unknown) => {
+    // a canvas this browser cannot give at a Chromium engine's larger size: the size every
+    // engine holds (image-editor.md, Document)
+    if (Math.max(width, height) <= 4096) throw error
+    const again = await createImageBitmap(blob)
+    const s = 4096 / Math.max(again.width, again.height)
+    return drawn(again, Math.round(again.width * s), Math.round(again.height * s))
+  })
   const notes = {
-    ...scaledFrom(fileW, fileH),
+    ...(Math.max(pixels.width, pixels.height) < Math.max(fileW, fileH)
+      ? { scaled: { width: fileW, height: fileH } }
+      : {}),
     ...(truncated(all) ? { truncated: true as const } : {}),
   }
-  const pixels = await drawn(source, width, height)
   if (extra === 'raw')
     return {
       pixels: (await import('./formats/orient')).orient(pixels, turn),

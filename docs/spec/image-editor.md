@@ -73,7 +73,7 @@ hint and no way to choose its size.
   decisions, 2026-12-03, which replaced the card's Paste button, while Edit › Paste stays;
   without the shell there is no Image library button; it is a link, `<a href>` to that
   address with `plainClick`, from `EditorContext.libraryHref`) and the new picture's size:
-  **Width** and **Height** (1–4096 px), a **Size** list of presets
+  **Width** and **Height** (1 px to the editor's largest side, Document), a **Size** list of presets
   (1200 × 800, 1920 × 1080, 1080 × 1080, 1080 × 1920, 800 × 600) that fills them, and
   **Background** (White or Transparent), with **Start drawing**. Start drawing makes the
   blank picture that size and background and hides the card; it is the creation of the
@@ -93,7 +93,7 @@ hint and no way to choose its size.
   hide the canvas behind it; on the card the size is there for whoever wants it and costs
   nothing to whoever starts drawing.
 - **Canvas size…** (Image menu, after Image size…; Ctrl/⌘+Alt+C, as Photoshop): width and
-  height in pixels (1–4096) and an **Anchor**, a 3 × 3 grid of buttons (the centre by
+  height in pixels (1 to the editor's largest side) and an **Anchor**, a 3 × 3 grid of buttons (the centre by
   default) that says where the old picture stays. OK changes the canvas without scaling
   anything: every pixel layer is cut or extended about the anchor, the new area
   transparent; every layer mask is cut or extended the same way, its new area white (the
@@ -118,15 +118,40 @@ every layer and mask about the anchor in one undo step`. E2E (`e2e/web/image-edi
   and opacity (0–100 %). Opening a file makes one layer; **Add picture as layer** adds
   another, centred and scaled down to fit. The layer list adds, duplicates, deletes,
   reorders, hides and merges down; one layer is active and the tools change it.
-- Pictures larger than 4096 px on the longer side are scaled down when they open. The Image
-  tab says so once in its notice, with both sizes, and the tab counts as unsaved from the
-  start (as a converted file does), so a Save writes the smaller image only as a change the
-  tab shows (usability review, 2026-11-13). The command line and MCP (`image read|apply`)
+- Pictures larger than the editor's largest size are scaled down when they open. That size
+  (`editorLimits` and `fitScale`, `src/doc.ts`) depends on the engine (owner decision,
+  2026-12-10; acceptance:
+  `a Chromium engine edits 8192 px a side and 50 MP; phones, WebKit, Firefox and the command line 4096 px`):
+  - In a Chromium engine on a computer (Chrome, Edge, Windows desktop WebView2; told by
+    `navigator.userAgentData`, whose `mobile` keeps Android phones at 4096 px for their
+    memory), it is 8192 px on the longer side and at most 50 MP. A 48 MP picture took about
+    1.2 GB and painted at 60 fps there.
+  - Everywhere else (WebKit: Safari, all iOS browsers, the macOS and Linux desktop apps;
+    Firefox; the command line), it is 4096 px. Playwright's WebKit took 6.5 GB and about 1.3 s
+    a brush frame on the same 48 MP picture (../tmp/image-size-limit/RESULT.md).
+  - A decode whose canvas the browser cannot give at that size opens at 4096 px instead
+    (no 2D context, or one that draws nothing, as Chromium and WebKit give over their limits;
+    a 1-px probe tells), with the same notice and Save As (acceptance:
+    `a decode canvas the browser cannot give opens at 4096 px, says so and asks where to save`).
+  - Larger pictures wait for the tiled canvas (Beta).
+
+  The Image tab says so once in its notice, with both sizes, and the tab counts as unsaved
+  from the start (as a converted file does). Its first Save asks where to save (Save As, the
+  shell's `save-as-first`), so a Save never writes the smaller image over the file it came from
+  unasked, on the web or in the desktop app (owner decision, 2026-12-10; acceptance:
+  `a picture scaled down on opening asks where its first Save goes`). A linked tab (Linked tab,
+  below) is the exception: its picture is part of the host document, and Save writes the smaller
+  picture back into it as before (acceptance:
+  `a scaled-down picture in a linked tab still saves back into its host`). The command line's
+  `image apply` on such a picture writes only to an `--out` file: without one it refuses, and
+  the input keeps its size (acceptance: `image apply never writes a scaled-down picture over its input`).
+  The command line and MCP (`image read|apply`)
   open such a picture the same way, by the same code (`fitToEditor` and
   `fitLayersToEditor`, `src/size/fit-editor.ts`, loaded only for a format or file that needs it, so the
   resampler stays out of the editor's first open), with a `scaled_down` warning naming both sizes,
   instead of refusing it (acceptance: `image read and apply scale a picture over 4096 px
 down as the app does`; test depth, 2026-11-19).
+
 - A file the browser cannot decode as an image fails with the editor's own message ("This
   image cannot be opened here.", in the UI language), not the browser's English; a PNG
   without its IEND chunk or a JPEG without its end marker opens as far as it decodes and
@@ -2455,7 +2480,7 @@ such a file is first opened or saved; the first bytes decide, not the name.
   colour-mapped, uncompressed and run-length encoded, either row order, in; 32-bit (24-bit
   without transparency) run-length encoded out. Save and Save As offer it.
 - **A page of a PDF** in: the repository's existing PDF renderer draws the chosen page as
-  the picture (150 dpi, at most 4096 px on the longer side). A PDF with more than one page
+  the picture (150 dpi, at most the editor's largest side). A PDF with more than one page
   asks for the page first (a small dialog with the page number and its thumbnail). The
   renderer is the one the PDF editor loads, in its own chunks, never in the image editor's.
 - **Camera RAW** (DNG, CR2, CR3, NEF, ARW, ORF, RW2, RAF) in, by the embedded JPEG preview
@@ -2689,8 +2714,8 @@ one chunk on use; the worker side stays out`.
     preview runs as soon as the dialog opens (downloading on first use, as Remove background
     does) and is what Apply commits: the crop runs with the 34 px margin of real neighbours a
     tile of the job has (its own part kept), and with the layer's own alpha. A choice whose
-    result would be above the editor's largest side (`MAX_SIDE`, 4096 px) is disabled with
-    the reason ("Too large: at most 4096 px a side"). **Cancel**, **Close**, Escape and a click
+    result would be above the editor's largest side (`MAX_SIDE`: 4096 px, 8192 in a Chromium
+    engine) is disabled with the reason ("Too large: at most 4096 px a side", with that number). **Cancel**, **Close**, Escape and a click
     outside close it and change nothing (in another editor's Edit image modal too: Escape closes
     this dialog only, and the modal is left as it was); nothing runs yet but the preview. A failed download
     says so ("The model could not be downloaded. Check the connection and try again.") with
@@ -3456,7 +3481,7 @@ it imports a small loader (`src/agent/open.ts`) whose chunk lists them for prelo
     an existing text layer and editable **shape layers** of every kind of the shape tools
     (Layer extras and shape layers, below);
   - **picture:** remove background; upscale (`upscale {scale: 1 | 2 | 4, layer?}`, the same
-    model and steps as Smart Upscale & Enhance; 1 is Enhance (keep size); a result above 4096 px
+    model and steps as Smart Upscale & Enhance; 1 is Enhance (keep size); a result above `MAX_SIDE`
     a side is rejected with that reason; like the cut-out it needs its model, which runs in
     the app, so the CLI rejects it with that reason); Smart Denoise (`smartDenoise {keepGrain?,
 layer?}`, Smart Denoise above; the CLI runs it when the denoise model is installed); insert a library picture as a layer (a name from the
@@ -3482,7 +3507,7 @@ library picture and a picture file as layers`). Remove
   - **retouch**: spot healing, healing brush, clone stamp, dodge or burn, blur or
     sharpen brush as strokes along a list of points (Retouch ops, below), and
     **content-aware fill** of the selection (Strokes and outlines, below);
-  - **document:** `newImage {width, height (1-4096 px), background? (#rrggbb, default
+  - **document:** `newImage {width, height (1 px to MAX_SIDE), background? (#rrggbb, default
 white), transparent?}`, the start card's Start drawing: a blank picture of one layer,
     only as the first op of a batch and on a picture without history that was not opened
     from a file (a new image); otherwise it is rejected. It is an undo step of the batch, so a rejected batch keeps

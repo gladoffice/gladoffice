@@ -194,7 +194,7 @@ async function apply(
     return { doc: new PictureDoc(1, 1, blank(1, 1)), format: wanted!, bytes: new Uint8Array() }
   }
   const source = creating ? new Uint8Array() : readInput(path)
-  const { doc, format } = await load()
+  const { doc, format, scaled } = await load()
   if (!wanted && format === 'avif')
     throw new CliError(
       EXIT.usage,
@@ -338,6 +338,14 @@ async function apply(
     flags.colors === undefined &&
     ran.length > 0 &&
     ran.every((op) => [INFO_OP, 'pickColor'].includes((op as { op?: string } | null)?.op ?? ''))
+  // the smaller picture never goes over the larger file (image-editor.md, Document)
+  if (scaled && out === undefined && !infoOnly)
+    throw new CliError(
+      EXIT.usage,
+      `${basename(path)} opened scaled down: give --out, so the file keeps its size`,
+      undefined,
+      { reason: 'invalid_argument', suggestion: 'add --out <file>' },
+    )
   await writeChecked(
     output,
     infoOnly
