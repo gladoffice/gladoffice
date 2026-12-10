@@ -200,3 +200,19 @@ the original pixels, means of the 20):
 At the same quantizer index (before the 24-step offset) native files were 37% larger at 60
 (2,008,149 bytes, SSIM 0.9765) and 33% at 80; at equal size (interpolated between
 the measured settings) SSIM differed by less than 0.002, so rav1e's 4:4:4 costs no fidelity per byte, only size per setting.
+
+4:2:0 was tried as well (rav1e directly with avif-serialize, libavif's BT.601 full-range
+conversion, chroma averaged over 2 × 2, libaom's index unchanged) and not kept: rav1e's
+files stay larger than libaom's at the same index even in 4:2:0, so it would need an offset
+too, and 4:4:4 plus 24 follows the web encoder's size curve more closely. Bytes, SSIM, PSNR:
+
+| Quality | WASM (libaom 4:2:0)         | Native 4:4:4, index + 24    | Native 4:2:0, same index    |
+| ------- | --------------------------- | --------------------------- | --------------------------- |
+| 40      | 639,600, 0.9289, 34.46 dB   | 570,154, 0.9134, 33.57 dB   | 852,623, 0.9411, 35.61 dB   |
+| 60      | 1,470,913, 0.9667, 38.63 dB | 1,427,656, 0.9651, 38.53 dB | 1,903,894, 0.9739, 39.72 dB |
+| 80      | 2,520,133, 0.9810, 41.53 dB | 2,585,643, 0.9830, 42.34 dB | 3,137,265, 0.9852, 42.37 dB |
+| 95      | 5,469,490, 0.9916, 44.93 dB | 4,206,888, 0.9912, 45.78 dB | 6,476,976, 0.9929, 45.22 dB |
+
+Sizes against the web encoder's: 4:4:4 plus 24 is −11%, −3%, +3% and −23%; 4:2:0 at the
+same index +33%, +29%, +24% and +18%. At 95 the native file has the web encoder's SSIM at
+three quarters of its size; at 40 it is 11% smaller and a little softer (SSIM −0.015).
