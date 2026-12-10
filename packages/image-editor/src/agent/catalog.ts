@@ -678,6 +678,15 @@ const OTHER: OpDef[] = [
       color: COLOR('default foreground'),
       font: { type: 'string', maxLength: 100, description: 'a font family, default sans-serif' },
       ...TEXT_LOOK,
+      path: {
+        type: 'array',
+        items: POINT,
+        minItems: 2,
+        maxItems: 500,
+        description:
+          'type on a path: [x, y] points of a polyline the text runs along as one line, its baseline on it; characters past its end are not drawn',
+      },
+      pathOffset: num(0, 100000, 'px along `path` where the text starts, default 0'),
     },
     needs: 'browser',
   },

@@ -806,7 +806,16 @@ async function other(
     }
     case 'text': {
       const color = (raw.color as string | undefined) ?? 'foreground'
+      const line = raw.path as [number, number][] | undefined
+      const path = line && {
+        path: {
+          closed: false,
+          anchors: line.map(([x, y]) => ({ x, y, in: null, out: null, smooth: false })),
+        },
+        offset: (raw.pathOffset as number | undefined) ?? 0,
+      }
       await env.text!(doc, {
+        ...(path ? { path } : {}),
         x: raw.x as number,
         y: raw.y as number,
         value: raw.text as string,
@@ -817,7 +826,20 @@ async function other(
         underline: raw.underline === true,
         color: colorOf(env, color),
         box: textBoxOf(
-          fieldsOf(raw, 'text', 'x', 'y', 'size', 'color', 'font', 'bold', 'italic', 'underline'),
+          fieldsOf(
+            raw,
+            'text',
+            'x',
+            'y',
+            'size',
+            'color',
+            'font',
+            'bold',
+            'italic',
+            'underline',
+            'path',
+            'pathOffset',
+          ),
         ),
       })
       return `text layer #${doc.active}`

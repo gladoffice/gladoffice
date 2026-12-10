@@ -15360,6 +15360,25 @@
           "italic": {
             "type": "boolean"
           },
+          "path": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            },
+            "maxItems": 500,
+            "minItems": 2,
+            "type": "array"
+          },
+          "pathOffset": {
+            "maximum": 100000,
+            "minimum": 0,
+            "type": "number",
+            "unit": "px"
+          },
           "shadow": {
             "type": "boolean"
           },

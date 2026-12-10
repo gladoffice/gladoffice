@@ -8,7 +8,7 @@ import { applyImageOps, imageOpCatalogBody, type ApplyEnv } from '../src/agent'
 import { createPictureAgentSurface } from '../src/agent/surface'
 import { PictureDoc } from '../src/doc'
 import { drawShape, type ShapeSource } from '../src/shape/model'
-import { baseStyle, commitText } from '../src/text/commit'
+import { baseStyle, commitText, type TextSpec } from '../src/text/commit'
 import { opGroupTopics, readGuide } from '@gladoffice/platform/op-catalog'
 import { at, boxes, boxMask, solid } from './harness'
 
@@ -404,6 +404,25 @@ describe('shape layers', () => {
 })
 
 describe('the guide', () => {
+  it('the text op types on a path given as points from an offset', async () => {
+    const doc = new PictureDoc(60, 30, solid(60, 30, [255, 255, 255, 255]))
+    const specs: TextSpec[] = []
+    const env: ApplyEnv = { text: async (_, spec) => void specs.push(spec) }
+    const path = [
+      [2, 20],
+      [50, 20],
+    ]
+    await ok(doc, [{ op: 'text', text: 'Hi', x: 2, y: 2, path, pathOffset: 5 }], env)
+    expect(specs[0]!.path).toEqual({
+      path: {
+        closed: false,
+        anchors: path.map(([x, y]) => ({ x, y, in: null, out: null, smooth: false })),
+      },
+      offset: 5,
+    })
+    expect(specs[0]!.box.extra).toEqual({})
+  })
+
   it('the guide lists the layer extras and shapeLayer', () => {
     const body = imageOpCatalogBody()
     const group = (name: string) => body.groups.find((g) => g.name === name)!.ops
