@@ -34,6 +34,7 @@
 
 ### Added
 
+- Image `autoTone`, `autoColor` and `autoEnhance` (`image apply`, MCP `image_apply`): the Auto Tone, Auto Color and Auto Enhance adjustments; `autoEnhance` with `analyse` reports the findings and planned values without changing the picture (docs/spec/image-editor.md, Auto adjustments).
 - Image `editText` (and `text`) take `italic` and `underline`; `editText` also takes the Text options `vertical`, `strokeWidth`, `strokeColor` and `shadow` (live Image tab).
 - Design `removeBackground` on an SVG picture: the local browser draws it first, as the app does.
 - `convert --to txt` from Word warns `formatting_dropped` when only paragraph formatting (a style, alignment, indents, spacing) is lost.

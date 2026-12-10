@@ -131,7 +131,8 @@ const EAGER_GLOB =
 export function expandEagerGlobs(source, dir) {
   const imports = []
   const code = source.replace(EAGER_GLOB, (_call, list) => {
-    const patterns = [...list.matchAll(/'([^']+)'/g)].map((m) => m[1])
+    // a comment in the list may hold an apostrophe
+    const patterns = [...list.replace(/\/\/.*$/gm, '').matchAll(/'([^']+)'/g)].map((m) => m[1])
     const skip = new Set(patterns.filter((p) => p.startsWith('!')).map((p) => p.slice(1)))
     const files = patterns
       .filter((p) => !p.startsWith('!'))
