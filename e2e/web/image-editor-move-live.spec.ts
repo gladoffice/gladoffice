@@ -3,6 +3,7 @@
 // real browser the moved pixels show at the pointer before the release, and the release
 // leaves them there.
 import { expect, test, type Locator } from '@playwright/test'
+import { pickColor } from './color-field'
 import { editor, fallbackFileApis } from './helpers'
 
 test.setTimeout(120_000)
@@ -37,9 +38,9 @@ test('a Move drag shows the pixels at the pointer before the release', async ({ 
   await page.mouse.down()
   await page.mouse.move(...at(0.6, 0.6), { steps: 8 })
   await page.mouse.up()
-  const input = root.locator('[data-pe-foreground]')
-  await input.fill('#ff0000')
-  await input.evaluate((node) => (node as HTMLInputElement).blur())
+  // the foreground is the shared colour field, never a native colour input (shell.md, Colours
+  // are the shared picker; no browser dialogs)
+  await pickColor(root.locator('[data-pe-foreground]'), '#ff0000')
   await page.keyboard.press('Alt+Backspace')
   await page.keyboard.press('Control+d')
   await expect.poll(() => colourAt(canvas, 0.5, 0.5)).toEqual([255, 0, 0])

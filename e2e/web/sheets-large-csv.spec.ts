@@ -59,7 +59,13 @@ test('a 40 MB CSV edits saves and reopens within its time budget', async ({
   const zip = await JSZip.loadAsync(saved.bytes)
   const sst = await zip.file('xl/sharedStrings.xml')!.async('string')
   expect(sst).toContain('Australia')
+  // the xlsx is a copy: the tab keeps its own CSV, unsaved, so Close asks (shell.md, A
+  // workbook keeps its sheets: "a copy, unless the workbook has no file of its own yet")
   await closeActive(page)
+  await page.getByRole('button', { name: 'Discard changes', exact: true }).click()
+  await expect(
+    page.getByRole('button', { name: 'Open or drop a file', exact: false }),
+  ).toBeVisible()
   const reopened = await openSheet(page, saved.path)
   await expect.poll(() => cell(reopened, 'A1'), { timeout: READ_MS }).toBe('large sheet edit')
   await expect.poll(() => cell(reopened, 'B1'), { timeout: READ_MS }).toBe(16777471)
