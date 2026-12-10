@@ -4,6 +4,8 @@ import { afterEach, expect, it, vi } from 'vitest';
 import './helpers/pdfium';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { rasterizePage } from '@/engine/pdfium/redact';
+import { insertBlankPages } from '@/engine/pdfium/pages';
+import { extractPageText } from '@/engine/pdfium/text';
 import type { OcrRenderer } from '@/engine/ocr/rasterClient';
 import { makeFixture } from './helpers/fixtures';
 
@@ -18,17 +20,17 @@ vi.mock('@gladoffice/ocr', async (load) => ({
       },
     };
   },
-  // a page "recognizes" one word filling its top left quarter
+  // a page "recognizes" one word filling its top left quarter: the raster's label, or Scan
   async recognizeBestOrientation(
     _worker: unknown,
-    render: (rotation: 0) => Promise<{ width: number; height: number }>,
+    render: (rotation: 0) => Promise<{ width: number; height: number; label?: string }>,
   ) {
-    const { width, height } = await render(0);
+    const { width, height, label = 'Scan' } = await render(0);
     return {
       width,
       height,
       rotation: 0,
-      words: [{ text: 'Scan', confidence: 90, x0: 0, y0: 0, x1: width / 2, y1: height / 4 }],
+      words: [{ text: label, confidence: 90, x0: 0, y0: 0, x1: width / 2, y1: height / 4 }],
     };
   },
 }));
@@ -94,5 +96,107 @@ it("OCR renders through the caller's renderer when given one", async () => {
   // the caller owns its renderer; a run without keepWorker ends its Tesseract worker
   expect(renderer.dispose).not.toHaveBeenCalled();
   expect(tesseract.terminated).toBe(1);
+  doc.dispose();
+});
+
+async function blankPages(count: number): Promise<PdfDocument> {
+  const doc = await PdfDocument.open(await makeFixture('blank'));
+  insertBlankPages(doc, 1, count - 1, { width: 595, height: 842 });
+  return doc;
+}
+
+/** pages that take longer the earlier they are, each labelled with its number */
+function labelledRenderer(fail?: number, hang = false): OcrRenderer & { most: number } {
+  let busy = 0;
+  const r = {
+    most: 0,
+    async render(page: number) {
+      r.most = Math.max(r.most, ++busy);
+      try {
+        if (hang) await new Promise(() => {});
+        await new Promise((done) => setTimeout(done, (8 - page) * 4));
+        if (page === fail) throw new Error('unreadable page');
+        return { png: new Uint8Array(), width: 595, height: 842, label: `Page${page}` };
+      } finally {
+        busy--;
+      }
+    },
+    dispose() {},
+  };
+  return r;
+}
+
+it('OCR recognises pages on several workers and adds the text in page order', async () => {
+  const { ocrPages } = await import('@/engine/ocr');
+  const doc = await blankPages(6);
+  const renderer = labelledRenderer();
+  const finished: number[] = [];
+  const result = await ocrPages(doc, [0, 1, 2, 3, 4, 5], {
+    assets: { langPath: '/x' },
+    renderer,
+    workers: 3,
+    onProgress: (p) => {
+      if (p.status === 'page done') finished.push(p.page, p.done);
+    },
+  });
+  expect(result).toMatchObject({ pagesProcessed: 6, pagesFailed: 0, words: 6 });
+  expect(renderer.most).toBe(3);
+  expect(tesseract.created).toBe(3);
+  // page n of count: pages done in page order, counted one by one
+  expect(finished).toEqual([0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6]);
+  for (let page = 0; page < 6; page++) expect(extractPageText(doc, page)).toContain(`Page${page}`);
+  doc.dispose();
+
+  // a single page uses one worker
+  tesseract.created = 0;
+  const one = await blankPages(1);
+  await ocrPages(one, [0], { assets: { langPath: '/x' }, renderer: labelledRenderer() });
+  expect(tesseract.created).toBe(1);
+  one.dispose();
+});
+
+it('OCR keeps the other pages when one page fails', async () => {
+  const { ocrPages } = await import('@/engine/ocr');
+  const doc = await blankPages(5);
+  const result = await ocrPages(doc, [0, 1, 2, 3, 4], {
+    assets: { langPath: '/x' },
+    renderer: labelledRenderer(2),
+    workers: 2,
+  });
+  expect(result).toMatchObject({ pagesProcessed: 4, pagesFailed: 1, words: 4 });
+  expect(extractPageText(doc, 2).trim()).toBe('');
+  for (const page of [0, 1, 3, 4]) expect(extractPageText(doc, page)).toContain(`Page${page}`);
+  doc.dispose();
+
+  // no page read: the run fails with the page's error
+  const single = await blankPages(1);
+  await expect(
+    ocrPages(single, [0], { assets: { langPath: '/x' }, renderer: labelledRenderer(0) }),
+  ).rejects.toThrow('unreadable page');
+  single.dispose();
+});
+
+it('cancelling OCR ends every worker', async () => {
+  const { ocrPages } = await import('@/engine/ocr');
+  const doc = await blankPages(6);
+  const controller = new AbortController();
+  const run = ocrPages(doc, [0, 1, 2, 3, 4, 5], {
+    assets: { langPath: '/x' },
+    renderer: labelledRenderer(undefined, true),
+    workers: 3,
+    keepWorker: true,
+    signal: controller.signal,
+  });
+  await vi.waitFor(() => expect(tesseract.created).toBe(3));
+  controller.abort(new Error('cancelled'));
+  await expect(run).rejects.toThrow('cancelled');
+  await vi.waitFor(() => expect(tesseract.terminated).toBe(3));
+  // the next run starts afresh
+  await ocrPages(doc, [0], {
+    assets: { langPath: '/x' },
+    renderer: labelledRenderer(),
+    keepWorker: true,
+  });
+  expect(tesseract.created).toBe(4);
   doc.dispose();
 });

@@ -23,6 +23,7 @@ import { errorMessage } from '@/app/error-message';
 import { uiStore } from '@/app/stores/uiStore';
 import { lang, t } from '@/app/i18n.svelte';
 import type { OfficeConversionOptions, OfficeTarget } from '@/engine/convert/office';
+import type { OcrResult } from '@/engine/ocr';
 
 const ZIP_FILTER = { name: 'ZIP', extensions: ['zip'] };
 
@@ -275,8 +276,8 @@ export const convertActions = {
     dpi?: number;
     guard?: DocumentOpGuard;
     onPage?: (done: number, total: number) => void;
-  }): Promise<{ pagesProcessed: number; pagesSkipped: number; words: number } | null> {
-    let result: { pagesProcessed: number; pagesSkipped: number; words: number } | null = null;
+  }): Promise<OcrResult | null> {
+    let result: OcrResult | null = null;
     // Loaded on first use, with tesseract.js.
     const [{ ocrPages, createOcrRenderer, workerOcrRenderer }, { browserOcrAssets }] =
       await Promise.all([import('@/engine/ocr'), import('@gladoffice/ocr/browser-assets')]);
@@ -291,9 +292,13 @@ export const convertActions = {
         const renderer = shared?.slot
           ? workerOcrRenderer(shared.worker, shared.slot)
           : await createOcrRenderer(doc, shared?.worker);
+        // Cancel ends every Tesseract worker mid-page (native-compute.md, Multi-core OCR)
+        const cancel = new AbortController();
+        uiStore.getState().setBusyCancel(() => cancel.abort(new DocumentOpCancelled()));
         try {
           result = await ocrPages(doc, opts.pages, {
             renderer,
+            signal: cancel.signal,
             keepWorker: true,
             langs: opts.langs,
             dpi: opts.dpi ?? 300,
@@ -311,6 +316,7 @@ export const convertActions = {
             },
           });
         } finally {
+          uiStore.getState().setBusyCancel(null);
           renderer.dispose();
         }
         // every page already had text: no history entry for an unchanged document

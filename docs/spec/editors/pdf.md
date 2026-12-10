@@ -39,12 +39,20 @@ language download in a browser, never in the desktop app`
   (rendering a page, the invisible text layer). OCR in the editor reuses warm workers
   (worker audit P5): pages are rendered and encoded in the editor's PDFium worker (PDFium
   off the page thread, below), in its copy of the open document when the page thread holds
-  no change that copy lacks, else in a copy made for the run in that same worker; and one
-  Tesseract worker per language set is kept between runs and stopped after 2 minutes idle,
+  no change that copy lacks, else in a copy made for the run in that same worker; and the
+  Tesseract workers of one language set are kept between runs and stopped after 2 minutes idle,
   after a failed run, or when another language set is used. Each run used to start a new
   PDFium worker and a new Tesseract worker and to serialize the whole document on the page
-  thread. Acceptance: `OCR keeps one Tesseract worker between runs and lets it go when
-idle`, `OCR renders through the caller's renderer when given one`
+  thread. Pages are recognised in parallel ([native-compute.md](../native-compute.md),
+  Multi-core OCR), on the web and in the desktop app alike: a run of n pages uses
+  min(n, cores − 1, 4, what the device's memory allows) Tesseract workers, so a single page
+  uses one; the kept set is those workers, under the same rules. The text layer is added
+  in page order, the progress still reads page n of count (count of pages done), a page
+  that fails to read is left without text while the others keep theirs (the run fails only
+  when no page was read), and Cancel (the busy overlay's, or the AI run's stop) ends every
+  worker at once. Acceptance: `OCR keeps one Tesseract worker between runs and lets it go when
+idle`, `OCR recognises pages on several workers and adds the text in page order`,
+  `OCR keeps the other pages when one page fails`, `cancelling OCR ends every worker`, `OCR renders through the caller's renderer when given one`
   (`tests/engine/ocr-warm.test.ts`), `PDF OCR renders in the worker's copy of the open
 document` (`tests/app/page-mirror.test.ts`).
 - **OCR language** (owner, 2026-11-20): the OCR dialog starts in the language last chosen

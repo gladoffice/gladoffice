@@ -8,6 +8,7 @@
 import { createWorker, OEM, type Worker } from 'tesseract.js'
 
 export type { Worker as OcrWorker } from 'tesseract.js'
+export * from './pool'
 
 export interface OcrWord {
   text: string
@@ -48,7 +49,8 @@ export async function createOcrWorker(
   const options: Record<string, unknown> = {
     gzip: true,
     langPath: assets.langPath,
-    logger: (msg: { status: string; progress: number }) => onProgress?.({ status: msg.status, progress: msg.progress }),
+    logger: (msg: { status: string; progress: number }) =>
+      onProgress?.({ status: msg.status, progress: msg.progress }),
   }
   if (assets.workerPath) options.workerPath = assets.workerPath
   if (assets.corePath) options.corePath = assets.corePath
@@ -57,7 +59,8 @@ export async function createOcrWorker(
 }
 
 function imageInput(png: Uint8Array): Blob | Buffer {
-  if (typeof process === 'undefined' || !process.versions?.node) return new Blob([png as BlobPart], { type: 'image/png' })
+  if (typeof process === 'undefined' || !process.versions?.node)
+    return new Blob([png as BlobPart], { type: 'image/png' })
   return Buffer.from(png.buffer, png.byteOffset, png.byteLength)
 }
 
@@ -69,7 +72,9 @@ interface Bbox {
 }
 /** the part of tesseract.js's result this module reads */
 export interface OcrBlocks {
-  blocks?: { paragraphs: { lines: { words: { text: string; bbox: Bbox; confidence: number }[] }[] }[] }[] | null
+  blocks?:
+    | { paragraphs: { lines: { words: { text: string; bbox: Bbox; confidence: number }[] }[] }[] }[]
+    | null
 }
 
 /** the words of a recognition result, each with its block and line */
@@ -91,7 +96,11 @@ export function wordsOf(data: OcrBlocks): OcrWord[] {
 
 /** Recognise a PNG image and return its words. */
 export async function recognizeImage(worker: Worker, png: Uint8Array): Promise<OcrWord[]> {
-  const { data } = await worker.recognize(imageInput(png) as never, {}, { blocks: true, text: false })
+  const { data } = await worker.recognize(
+    imageInput(png) as never,
+    {},
+    { blocks: true, text: false },
+  )
   return wordsOf(data as OcrBlocks)
 }
 

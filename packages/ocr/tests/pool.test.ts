@@ -1,0 +1,183 @@
+// SPDX-License-Identifier: Apache-2.0
+// docs/spec/native-compute.md, Multi-core OCR
+import { afterEach, expect, it, vi } from 'vitest'
+import { OCR_MAX_WORKERS, OCR_WORKER_MB, OcrPool, ocrPoolSize, type PageOutcome } from '../src/pool'
+
+interface Fake {
+  id: number
+  terminated: boolean
+  terminate(): Promise<void>
+}
+
+function fakes() {
+  const made: Fake[] = []
+  const create = vi.fn(async () => {
+    const w: Fake = {
+      id: made.length,
+      terminated: false,
+      async terminate() {
+        w.terminated = true
+      },
+    }
+    made.push(w)
+    return w
+  })
+  return { made, create }
+}
+
+const later = (ms: number) => new Promise((r) => setTimeout(r, ms))
+
+afterEach(() => vi.useRealTimers())
+
+it('the pool delivers results in page order whatever order the pages finish', async () => {
+  const { create } = fakes()
+  const pool = new OcrPool(create, null)
+  const finished: number[] = []
+  const delivered: [number, PageOutcome<string>][] = []
+  // later pages finish first
+  await pool.run({
+    count: 6,
+    size: 3,
+    async task(_w, i) {
+      await later((6 - i) * 5)
+      finished.push(i)
+      return `page ${i}`
+    },
+    async deliver(i, outcome) {
+      await later(1)
+      delivered.push([i, outcome])
+    },
+  })
+  expect(finished).not.toEqual([0, 1, 2, 3, 4, 5])
+  expect(delivered).toEqual([0, 1, 2, 3, 4, 5].map((i) => [i, { value: `page ${i}` }]))
+})
+
+it('the pool uses at most its size and one worker for one page', async () => {
+  const { made, create } = fakes()
+  const pool = new OcrPool(create, 1000)
+  let busy = 0
+  let most = 0
+  const task = async () => {
+    most = Math.max(most, ++busy)
+    await later(5)
+    busy--
+  }
+  await pool.run({ count: 1, size: 4, task, deliver() {} })
+  expect(made.length).toBe(1)
+  await pool.run({ count: 10, size: 4, task, deliver() {} })
+  expect(most).toBe(4)
+  expect(made.length).toBe(4)
+  // the warm workers serve the next run
+  await pool.run({ count: 8, size: 4, task, deliver() {} })
+  expect(made.length).toBe(4)
+  expect(made.some((w) => w.terminated)).toBe(false)
+  pool.dispose()
+  await later(0)
+  expect(made.every((w) => w.terminated)).toBe(true)
+})
+
+it('a pool kept idle ends its workers after keepMs', async () => {
+  vi.useFakeTimers()
+  const { made, create } = fakes()
+  const idle = vi.fn()
+  const pool = new OcrPool(create, 120_000, idle)
+  const run = pool.run({ count: 3, size: 2, task: async () => 1, deliver() {} })
+  await vi.runAllTimersAsync().catch(() => {})
+  await run
+  await vi.advanceTimersByTimeAsync(120_000)
+  expect(made.every((w) => w.terminated)).toBe(true)
+  expect(idle).toHaveBeenCalledOnce()
+})
+
+it('a failing page is reported and the others are kept', async () => {
+  const { made, create } = fakes()
+  const pool = new OcrPool(create, 1000)
+  const delivered: PageOutcome<number>[] = []
+  await pool.run({
+    count: 5,
+    size: 2,
+    async task(_w, i) {
+      await later(2)
+      if (i === 2) throw new Error('bad page')
+      return i
+    },
+    deliver(_i, outcome) {
+      delivered.push(outcome)
+    },
+  })
+  expect(delivered.map((o) => ('value' in o ? o.value : (o.error as Error).message))).toEqual([
+    0,
+    1,
+    'bad page',
+    3,
+    4,
+  ])
+  // the worker that threw is replaced, not reused
+  expect(made.filter((w) => w.terminated).length).toBe(1)
+  expect(made.length).toBe(3)
+  pool.dispose()
+})
+
+it('a worker that cannot start fails the run', async () => {
+  const pool = new OcrPool(() => Promise.reject(new Error('no language data')), 1000)
+  await expect(pool.run({ count: 3, size: 2, task: async () => 1, deliver() {} })).rejects.toThrow(
+    'no language data',
+  )
+})
+
+it('cancelling the pool ends every worker and rejects at once', async () => {
+  const { made, create } = fakes()
+  const pool = new OcrPool(create, 1000)
+  const controller = new AbortController()
+  const delivered: number[] = []
+  let started = 0
+  const run = pool.run({
+    count: 8,
+    size: 3,
+    signal: controller.signal,
+    async task(_w, i) {
+      started++
+      // a page that never finishes on its own: only ending the worker stops it
+      await new Promise(() => {})
+      return i
+    },
+    deliver(i) {
+      delivered.push(i)
+    },
+  })
+  await later(5)
+  expect(started).toBe(3)
+  controller.abort(new Error('cancelled'))
+  await expect(run).rejects.toThrow('cancelled')
+  expect(made.length).toBe(3)
+  expect(made.every((w) => w.terminated)).toBe(true)
+  expect(pool.workers).toBe(0)
+  expect(delivered).toEqual([])
+
+  // beforeTask throwing (the AI run's stop) cancels the same way
+  let calls = 0
+  const stopped = pool.run({
+    count: 8,
+    size: 2,
+    beforeTask() {
+      if (++calls > 3) throw new Error('stop')
+    },
+    task: () => later(2).then(() => 1),
+    deliver() {},
+  })
+  await expect(stopped).rejects.toThrow('stop')
+  expect(made.slice(3).every((w) => w.terminated)).toBe(true)
+})
+
+it('the pool size follows cores, memory and the cap', () => {
+  expect(ocrPoolSize(1, { cores: 20, memoryGb: 8 })).toBe(1)
+  expect(ocrPoolSize(12, { cores: 20, memoryGb: 8 })).toBe(OCR_MAX_WORKERS)
+  expect(ocrPoolSize(12, { cores: 3, memoryGb: 8 })).toBe(2)
+  expect(ocrPoolSize(12, { cores: 1, memoryGb: 8 })).toBe(1)
+  // a quarter of the memory, one worker's size each
+  expect(ocrPoolSize(12, { cores: 20, memoryGb: 1 })).toBe(
+    Math.max(1, Math.floor(256 / OCR_WORKER_MB)),
+  )
+  // unknown machine: two cores and 4 GB assumed
+  expect(ocrPoolSize(12, {})).toBe(1)
+})
