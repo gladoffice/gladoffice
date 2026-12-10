@@ -34,6 +34,28 @@ editor's Recognize text reads one picture with its own worker and is not part of
   or its `AbortSignal` (the busy overlay's Cancel) ends every worker of the pool at once,
   mid-page, and the run rejects at once; tesseract.js has no other way to stop a page.
 
+Measured 2026-12-10 on this machine (20 cores, Node 24, `ocrPages` as the Office conversion
+calls it: pages drawn at 300 dpi on the calling thread, recognised in `worker_threads`), a
+12-page French report from the Word corpus turned into a scan (each page rasterised at
+200 dpi), `fra`, orientation detection off, niced through the shared heavy-job lanes while
+other agents kept the load at 20 to 60, so wall times are noisy and CPU time is the steady
+figure. Script: `../tmp/native-mc-ocr/zz-ocr-bench.test.ts`.
+
+| Workers | Wall, 3 runs (load)                    | CPU time           | Words |
+| ------- | -------------------------------------- | ------------------ | ----- |
+| 1       | 101.1 s (22), 98.9 s (52), 71.1 s (30) | 73.7, 60.3, 61.7 s | 3,757 |
+| 4       | 53.1 s (44), 22.2 s (38), 19.7 s (31)  | 74.3, 60.2, 57.3 s | 3,757 |
+
+The same CPU time and the same words: the pool adds no work and changes no result; at
+similar load four workers finish 3.6× sooner (71.1 → 19.7 s). Recognition alone (8 reads of
+one page, one worker against four): 46.7 → 19.9 s and 65.6 → 17.3 s at load 50 to 74, CPU
+35 to 38 s either way. One page costs about 0.5 s to draw and 0.3 s to encode as PNG, both
+on the single drawing thread, against about 4.5 s of recognition, so above four workers the
+drawing becomes the limit. Memory: one worker holds 44 MB after loading `fra` and about
+160 MB after reading a 300 dpi page (WebAssembly memory does not shrink), four about
+660 MB; hence `OCR_WORKER_MB = 160`. Left: the same in headless Chromium on a built preview
+(the PDFium worker draws there), on a quiet machine.
+
 Acceptance: `the pool delivers results in page order whatever order the pages finish`,
 `the pool uses at most its size and one worker for one page`, `the other workers start once
 the first one is ready`, `a failing page is reported
