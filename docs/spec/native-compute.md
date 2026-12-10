@@ -112,3 +112,90 @@ To be filled by the bridge with the numbers of its run.
 
 Each feature appends its section here: what runs natively, its commands, its caps part,
 its fallback and its numbers.
+
+### LibreOffice
+
+The desktop app converts the legacy and open office formats (doc, rtf, odt, ppt, odp,
+xls, ods and back; Pages, Numbers, Keynote, Visio and Publisher open-only) through the
+**LibreOffice installed on the user's system** instead of the WebAssembly converter
+(owner decision, 2026-12-05). LibreOffice is found, never bundled or downloaded (bundling
+is a later decision); the web build and the mobile app keep the WebAssembly converter
+([architecture.md](architecture.md), The converter).
+
+- **Finding it** (`apps/desktop/src-tauri/src/native/libreoffice.rs`, `find`): the first
+  `soffice` (or `libreoffice`; `soffice.com`, `soffice.exe` on Windows) on `PATH`, then the
+  usual install places: `/usr/bin/soffice`, `/usr/lib/libreoffice/program/soffice`,
+  `/usr/lib64/…`, `/opt/libreoffice/program/soffice`, `/usr/local/bin/soffice`;
+  `/Applications/LibreOffice.app/Contents/MacOS/soffice`;
+  `C:\Program Files\LibreOffice\program\soffice.com` (then `.exe`, then `Program Files (x86)`).
+  Flatpak and Snap builds are not used: their sandboxes see neither our temporary folder
+  nor our profile. `soffice --version` (20 s at most) gives the version; a LibreOffice
+  that does not answer one is treated as absent. Looked for once per run of the app.
+- **Caps part:** `libreoffice::caps()` answers `{ "path", "version" }` or `null`.
+- **Command** `native_libreoffice_convert`: the document is the raw body, the metadata
+  `{ from, to, filter? }` (the converter's own `FILTERS` name). `from` and `to` must be
+  among the converter's formats and the filter a plain name (letters, digits, space,
+  `._-()`; no `:`, so no filter options); anything else is refused. Answers the converted
+  bytes; an error when LibreOffice wrote no file.
+- **How it runs:** one headless `soffice --convert-to <to>:<filter> --outdir` per call, in
+  `spawn_blocking`, in a folder of our own (`$XDG_RUNTIME_DIR/gladoffice-libreoffice` on
+  Linux, where `/tmp` is shared by every user; the user's temporary folder elsewhere;
+  created `0700`). The job's input and output folder is removed when the call ends,
+  however it ends.
+- **Profiles:** never the user's own. Each call takes an idle profile from a pool or makes
+  a new slot (`profile-<n>`), so concurrent calls never share one; a warm profile saves
+  about 0.2 s a call (Measured). Every profile is seeded before its first start with
+  `MacroSecurityLevel` 3, `DisableMacrosExecution` true and `BlockUntrustedRefererLinks`
+  true: **document macros never run**. A stale `.lock` from a killed run is removed before
+  a new slot starts.
+- **Timeout:** 180 s. Past it the whole process group is killed (the `soffice` launcher
+  starts `soffice.bin` as its child; on Windows `taskkill /T`), the profile is deleted
+  (it may be half written) and the call fails.
+- **Page side** (`packages/office-convert`, `convert` and `available`): when
+  `nativeCaps().libreoffice` is set, `convert` calls the command through
+  `withNativeFallback(native, wasm, 'LibreOffice')`, so any native failure runs the
+  WebAssembly converter instead; `available` answers true for every pair the converter
+  knows. A conversion cancelled while LibreOffice runs is not answered (the process runs
+  to its end; its result is dropped).
+- **Notices:** an installed LibreOffice is not distributed with the app, so it needs no
+  entry in `NOTICE` or [desktop-native-notices.md](desktop-native-notices.md) until it is
+  bundled.
+
+Acceptance criteria: native (`cargo test --lib native::libreoffice`):
+`reads_the_version_soffice_prints`,
+`only_the_converters_formats_and_plain_filter_names_reach_soffice`,
+`a_profile_path_becomes_a_file_url`, `caps_answers_the_installed_libreoffice_or_null`,
+`converts_legacy_and_open_formats_to_ooxml`, `writes_legacy_formats_too`,
+`profiles_never_run_document_macros`,
+`a_document_libreoffice_cannot_read_never_answers_empty_bytes`,
+`concurrent_conversions_each_get_their_own_profile`,
+`a_conversion_past_its_time_is_killed_and_cleaned_up` (the conversions skip without an
+installed LibreOffice); Vitest (`packages/office-convert/tests/native.test.ts`): `uses the
+installed LibreOffice when the app has one, with the target filter`, `falls back to the
+WebAssembly converter when the native conversion fails`, `keeps the WebAssembly converter
+where the app has no LibreOffice, and on the web`, `offers conversions the installed
+LibreOffice can do even without the WebAssembly modules`, `a cancelled conversion is not
+answered, even when LibreOffice finished`.
+
+#### Measured (LibreOffice)
+
+2026-12-10, LibreOffice 26.2.5.2, load average about 22 (other agents' builds running).
+Native: `cargo test --lib native::libreoffice::tests::measure -- --ignored --nocapture`
+(debug build; the time is almost all LibreOffice's), four calls per file, the first with a
+new profile.
+
+| File (fixture)                      | Native, new profile | Native, warm (3 runs) | WebAssembly (recorded)       |
+| ----------------------------------- | ------------------- | --------------------- | ---------------------------- |
+| `legacy-sample.doc` → docx (10 KB)  | 643 ms              | 402, 361, 482 ms      | 1.3–2.5 s start + conversion |
+| `matrix.xls` → xlsx (6 KB)          | 502 ms              | 321, 382, 361 ms      | about 1.6 s from cold        |
+| `legacy-sample.ppt` → pptx (451 KB) | 563 ms              | 362, 382, 382 ms      | 1.3–2.5 s start + conversion |
+
+The WebAssembly converter runs only in a browser page (a threaded module in a hidden
+frame); there is no Node path to time it in the same harness, so its column is the
+numbers recorded in `tools/lo-wasm/README.md` (Measurements, Chromium, a fresh page per
+file, module already downloaded). Against the first file of a family, native is about
+2–4× faster even before the module's first-use download (about 26 MB brotli) is counted.
+A later file in the same page skips WebAssembly's start (load 0.25–1.7 s plus save
+0.05–0.6 s recorded), so for small files a warm WebAssembly module can be as quick as a
+warm native call (about 0.35 s, mostly LibreOffice's own start); a same-harness
+comparison of warm runs needs the desktop app on a test machine and is still to do.

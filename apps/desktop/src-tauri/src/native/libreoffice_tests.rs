@@ -3,16 +3,26 @@
 use super::*;
 
 fn fixture(path: &str) -> Vec<u8> {
-    std::fs::read(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..").join(path)).unwrap()
+    std::fs::read(
+        Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../..")
+            .join(path),
+    )
+    .unwrap()
 }
 
 fn meta(from: &str, to: &str, filter: Option<&str>) -> Meta {
-    Meta { from: from.into(), to: to.into(), filter: filter.map(str::to_string) }
+    Meta {
+        from: from.into(),
+        to: to.into(),
+        filter: filter.map(str::to_string),
+    }
 }
 
 /// A pool in a folder of its own, so test runs never share profiles with the app.
 fn test_pool(name: &str) -> (Pool, PathBuf) {
-    let base = std::env::temp_dir().join(format!("gladoffice-lo-test-{}-{name}", std::process::id()));
+    let base =
+        std::env::temp_dir().join(format!("gladoffice-lo-test-{}-{name}", std::process::id()));
     let _ = std::fs::remove_dir_all(&base);
     (Pool::new(base.clone()), base)
 }
@@ -27,21 +37,36 @@ fn soffice() -> Option<PathBuf> {
 
 /// The zip's names are stored uncompressed, so a part's path shows in the bytes.
 fn is_ooxml_with(bytes: &[u8], part: &str) -> bool {
-    bytes.starts_with(b"PK\x03\x04") && bytes.windows(part.len()).any(|window| window == part.as_bytes())
+    bytes.starts_with(b"PK\x03\x04")
+        && bytes
+            .windows(part.len())
+            .any(|window| window == part.as_bytes())
 }
 
 #[test]
 fn reads_the_version_soffice_prints() {
-    assert_eq!(parse_version("LibreOffice 26.2.5.2 620(Build:2)\n").as_deref(), Some("26.2.5.2"));
-    assert_eq!(parse_version("LibreOffice 7.6.4.1 60(Build:1)").as_deref(), Some("7.6.4.1"));
-    assert_eq!(parse_version("Warning: x\nLibreOffice 24.8.0.3 abc").as_deref(), Some("24.8.0.3"));
+    assert_eq!(
+        parse_version("LibreOffice 26.2.5.2 620(Build:2)\n").as_deref(),
+        Some("26.2.5.2")
+    );
+    assert_eq!(
+        parse_version("LibreOffice 7.6.4.1 60(Build:1)").as_deref(),
+        Some("7.6.4.1")
+    );
+    assert_eq!(
+        parse_version("Warning: x\nLibreOffice 24.8.0.3 abc").as_deref(),
+        Some("24.8.0.3")
+    );
     assert_eq!(parse_version("LibreOfficeDev"), None);
     assert_eq!(parse_version(""), None);
 }
 
 #[test]
 fn only_the_converters_formats_and_plain_filter_names_reach_soffice() {
-    assert_eq!(target(&meta("doc", "docx", Some("MS Word 2007 XML"))).unwrap(), "docx:MS Word 2007 XML");
+    assert_eq!(
+        target(&meta("doc", "docx", Some("MS Word 2007 XML"))).unwrap(),
+        "docx:MS Word 2007 XML"
+    );
     assert_eq!(target(&meta("xls", "xlsx", None)).unwrap(), "xlsx");
     assert!(target(&meta("exe", "docx", None)).is_err());
     assert!(target(&meta("doc", "pdf", None)).is_err());
@@ -63,7 +88,13 @@ fn caps_answers_the_installed_libreoffice_or_null() {
     match installed() {
         Some(found) => {
             assert_eq!(caps["path"], found.path.to_string_lossy().as_ref());
-            assert!(caps["version"].as_str().unwrap().chars().next().unwrap().is_ascii_digit());
+            assert!(caps["version"]
+                .as_str()
+                .unwrap()
+                .chars()
+                .next()
+                .unwrap()
+                .is_ascii_digit());
         }
         None => assert!(caps.is_null()),
     }
@@ -74,8 +105,20 @@ fn converts_legacy_and_open_formats_to_ooxml() {
     let Some(soffice) = soffice() else { return };
     let (pool, base) = test_pool("formats");
     let cases = [
-        ("packages/file-parse/tests/fixtures/legacy-sample.doc", "doc", "docx", "MS Word 2007 XML", "word/document.xml"),
-        ("e2e/fixtures/conversion-matrix/matrix.xls", "xls", "xlsx", "Calc MS Excel 2007 XML", "xl/workbook.xml"),
+        (
+            "packages/file-parse/tests/fixtures/legacy-sample.doc",
+            "doc",
+            "docx",
+            "MS Word 2007 XML",
+            "word/document.xml",
+        ),
+        (
+            "e2e/fixtures/conversion-matrix/matrix.xls",
+            "xls",
+            "xlsx",
+            "Calc MS Excel 2007 XML",
+            "xl/workbook.xml",
+        ),
         (
             "packages/file-parse/tests/fixtures/legacy-sample.ppt",
             "ppt",
@@ -83,16 +126,37 @@ fn converts_legacy_and_open_formats_to_ooxml() {
             "Impress MS PowerPoint 2007 XML",
             "ppt/presentation.xml",
         ),
-        ("e2e/fixtures/conversion-matrix/office/images.odt", "odt", "docx", "MS Word 2007 XML", "word/document.xml"),
-        ("fixtures/generated/legacy-workbook.ods", "ods", "xlsx", "Calc MS Excel 2007 XML", "xl/workbook.xml"),
+        (
+            "e2e/fixtures/conversion-matrix/office/images.odt",
+            "odt",
+            "docx",
+            "MS Word 2007 XML",
+            "word/document.xml",
+        ),
+        (
+            "fixtures/generated/legacy-workbook.ods",
+            "ods",
+            "xlsx",
+            "Calc MS Excel 2007 XML",
+            "xl/workbook.xml",
+        ),
     ];
     for (path, from, to, filter, part) in cases {
-        let out = pool.convert(&soffice, &fixture(path), &meta(from, to, Some(filter)), TIMEOUT).unwrap();
+        let out = pool
+            .convert(
+                &soffice,
+                &fixture(path),
+                &meta(from, to, Some(filter)),
+                TIMEOUT,
+            )
+            .unwrap();
         assert!(is_ooxml_with(&out, part), "{path} → {to}");
     }
     // the jobs' files are gone; only the reusable profile stays
-    let left: Vec<String> =
-        std::fs::read_dir(&base).unwrap().map(|e| e.unwrap().file_name().to_string_lossy().into_owned()).collect();
+    let left: Vec<String> = std::fs::read_dir(&base)
+        .unwrap()
+        .map(|e| e.unwrap().file_name().to_string_lossy().into_owned())
+        .collect();
     assert_eq!(left, ["profile-0"]);
     let _ = std::fs::remove_dir_all(&base);
 }
@@ -102,9 +166,21 @@ fn writes_legacy_formats_too() {
     let Some(soffice) = soffice() else { return };
     let (pool, base) = test_pool("legacy-out");
     let xlsx = pool
-        .convert(&soffice, &fixture("e2e/fixtures/conversion-matrix/matrix.xls"), &meta("xls", "xlsx", None), TIMEOUT)
+        .convert(
+            &soffice,
+            &fixture("e2e/fixtures/conversion-matrix/matrix.xls"),
+            &meta("xls", "xlsx", None),
+            TIMEOUT,
+        )
         .unwrap();
-    let xls = pool.convert(&soffice, &xlsx, &meta("xlsx", "xls", Some("MS Excel 97")), TIMEOUT).unwrap();
+    let xls = pool
+        .convert(
+            &soffice,
+            &xlsx,
+            &meta("xlsx", "xls", Some("MS Excel 97")),
+            TIMEOUT,
+        )
+        .unwrap();
     // an OLE2 compound file
     assert!(xls.starts_with(&[0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1]));
     let _ = std::fs::remove_dir_all(&base);
@@ -114,27 +190,44 @@ fn writes_legacy_formats_too() {
 fn profiles_never_run_document_macros() {
     let Some(soffice) = soffice() else { return };
     let (pool, base) = test_pool("macros");
-    pool.convert(&soffice, &fixture("packages/file-parse/tests/fixtures/legacy-sample.doc"), &meta("doc", "odt", None), TIMEOUT)
-        .unwrap();
+    pool.convert(
+        &soffice,
+        &fixture("packages/file-parse/tests/fixtures/legacy-sample.doc"),
+        &meta("doc", "odt", None),
+        TIMEOUT,
+    )
+    .unwrap();
     // LibreOffice rewrites the settings file on exit; ours must survive it
-    let settings = std::fs::read_to_string(base.join("profile-0/user/registrymodifications.xcu")).unwrap();
-    for (name, value) in
-        [("DisableMacrosExecution", "true"), ("MacroSecurityLevel", "3"), ("BlockUntrustedRefererLinks", "true")]
-    {
-        let item = settings.lines().find(|line| line.contains(&format!("\"{name}\""))).unwrap_or_else(|| panic!("{name}"));
+    let settings =
+        std::fs::read_to_string(base.join("profile-0/user/registrymodifications.xcu")).unwrap();
+    for (name, value) in [
+        ("DisableMacrosExecution", "true"),
+        ("MacroSecurityLevel", "3"),
+        ("BlockUntrustedRefererLinks", "true"),
+    ] {
+        let item = settings
+            .lines()
+            .find(|line| line.contains(&format!("\"{name}\"")))
+            .unwrap_or_else(|| panic!("{name}"));
         assert!(item.contains(&format!("<value>{value}</value>")), "{item}");
     }
     let _ = std::fs::remove_dir_all(&base);
 }
 
 #[test]
-fn a_document_libreoffice_cannot_read_is_an_error() {
+fn a_document_libreoffice_cannot_read_never_answers_empty_bytes() {
     let Some(soffice) = soffice() else { return };
     let (pool, base) = test_pool("garbage");
-    let error = pool.convert(&soffice, b"not a spreadsheet at all", &meta("xls", "xlsx", None), TIMEOUT);
-    // LibreOffice may read stray bytes as text; it must never answer with nothing
-    if let Ok(bytes) = &error {
-        assert!(bytes.starts_with(b"PK"));
+    let answer = pool.convert(
+        &soffice,
+        b"not a spreadsheet at all",
+        &meta("xls", "xlsx", None),
+        TIMEOUT,
+    );
+    // LibreOffice may read stray bytes as text; otherwise it writes no file, which is an error
+    match answer {
+        Ok(bytes) => assert!(bytes.starts_with(b"PK")),
+        Err(error) => assert!(error.contains("could not convert"), "{error}"),
     }
     let _ = std::fs::remove_dir_all(&base);
 }
@@ -146,14 +239,58 @@ fn concurrent_conversions_each_get_their_own_profile() {
     let doc = fixture("packages/file-parse/tests/fixtures/legacy-sample.doc");
     std::thread::scope(|scope| {
         let runs: Vec<_> = (0..3)
-            .map(|_| scope.spawn(|| pool.convert(&soffice, &doc, &meta("doc", "docx", None), TIMEOUT)))
+            .map(|_| {
+                scope.spawn(|| pool.convert(&soffice, &doc, &meta("doc", "docx", None), TIMEOUT))
+            })
             .collect();
         for run in runs {
-            assert!(is_ooxml_with(&run.join().unwrap().unwrap(), "word/document.xml"));
+            assert!(is_ooxml_with(
+                &run.join().unwrap().unwrap(),
+                "word/document.xml"
+            ));
         }
     });
     assert_eq!(pool.idle.lock().unwrap().len(), 3);
     let _ = std::fs::remove_dir_all(&base);
+}
+
+/// The numbers in docs/spec/native-compute.md (LibreOffice):
+/// `cargo test --lib native::libreoffice::tests::measure -- --ignored --nocapture`.
+#[test]
+#[ignore]
+fn measure() {
+    let Some(soffice) = soffice() else { return };
+    let cases = [
+        (
+            "packages/file-parse/tests/fixtures/legacy-sample.doc",
+            "doc",
+            "docx",
+        ),
+        ("e2e/fixtures/conversion-matrix/matrix.xls", "xls", "xlsx"),
+        (
+            "packages/file-parse/tests/fixtures/legacy-sample.ppt",
+            "ppt",
+            "pptx",
+        ),
+    ];
+    for (path, from, to) in cases {
+        let bytes = fixture(path);
+        let (pool, base) = test_pool(&format!("measure-{from}"));
+        let mut times = Vec::new();
+        for _ in 0..4 {
+            let start = Instant::now();
+            pool.convert(&soffice, &bytes, &meta(from, to, None), TIMEOUT)
+                .unwrap();
+            times.push(start.elapsed().as_millis());
+        }
+        // the first run makes the profile; the other three reuse it
+        println!(
+            "{path} {from}→{to}: new profile {} ms, warm {:?} ms",
+            times[0],
+            &times[1..]
+        );
+        let _ = std::fs::remove_dir_all(&base);
+    }
 }
 
 #[cfg(target_os = "linux")]
@@ -170,7 +307,14 @@ fn a_conversion_past_its_time_is_killed_and_cleaned_up() {
     let Some(soffice) = soffice() else { return };
     let (pool, base) = test_pool("timeout");
     let doc = fixture("packages/file-parse/tests/fixtures/legacy-sample.doc");
-    let error = pool.convert(&soffice, &doc, &meta("doc", "docx", None), Duration::from_millis(300)).unwrap_err();
+    let error = pool
+        .convert(
+            &soffice,
+            &doc,
+            &meta("doc", "docx", None),
+            Duration::from_millis(300),
+        )
+        .unwrap_err();
     assert!(error.contains("did not finish"), "{error}");
     #[cfg(target_os = "linux")]
     {
@@ -182,7 +326,9 @@ fn a_conversion_past_its_time_is_killed_and_cleaned_up() {
     assert_eq!(std::fs::read_dir(&base).unwrap().count(), 0);
     assert!(pool.idle.lock().unwrap().is_empty());
     // the next call starts a fresh profile and works
-    let out = pool.convert(&soffice, &doc, &meta("doc", "docx", None), TIMEOUT).unwrap();
+    let out = pool
+        .convert(&soffice, &doc, &meta("doc", "docx", None), TIMEOUT)
+        .unwrap();
     assert!(is_ooxml_with(&out, "word/document.xml"));
     let _ = std::fs::remove_dir_all(&base);
 }

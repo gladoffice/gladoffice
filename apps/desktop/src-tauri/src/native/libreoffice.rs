@@ -76,19 +76,28 @@ pub fn parse_version(output: &str) -> Option<String> {
 
 fn probe(path: &Path) -> Option<Installed> {
     let mut command = Command::new(path);
-    command.arg("--version").stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::null());
+    command
+        .arg("--version")
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null());
     hide_window(&mut command);
     own_group(&mut command);
     let child = command.spawn().ok()?;
     let output = wait_output(child, Duration::from_secs(20))?;
     let version = parse_version(&String::from_utf8_lossy(&output))?;
-    Some(Installed { path: path.to_path_buf(), version })
+    Some(Installed {
+        path: path.to_path_buf(),
+        version,
+    })
 }
 
 /// The installed LibreOffice, looked for once per run of the app.
 pub fn installed() -> Option<&'static Installed> {
     static FOUND: OnceLock<Option<Installed>> = OnceLock::new();
-    FOUND.get_or_init(|| find().and_then(|path| probe(&path))).as_ref()
+    FOUND
+        .get_or_init(|| find().and_then(|path| probe(&path)))
+        .as_ref()
 }
 
 /// This feature's part of `native_caps`.
@@ -96,16 +105,20 @@ pub fn installed() -> Option<&'static Installed> {
 #[cfg_attr(not(test), allow(dead_code))]
 pub fn caps() -> serde_json::Value {
     match installed() {
-        Some(found) => serde_json::json!({ "path": found.path.to_string_lossy(), "version": found.version }),
+        Some(found) => {
+            serde_json::json!({ "path": found.path.to_string_lossy(), "version": found.version })
+        }
         None => serde_json::Value::Null,
     }
 }
 
 const READS: &[&str] = &[
-    "doc", "docx", "odt", "rtf", "ppt", "pptx", "odp", "xls", "xlsx", "ods", "pages", "numbers", "key", "vsdx", "vsd",
-    "pub",
+    "doc", "docx", "odt", "rtf", "ppt", "pptx", "odp", "xls", "xlsx", "ods", "pages", "numbers",
+    "key", "vsdx", "vsd", "pub",
 ];
-const WRITES: &[&str] = &["doc", "docx", "odt", "rtf", "ppt", "pptx", "odp", "xls", "xlsx", "ods"];
+const WRITES: &[&str] = &[
+    "doc", "docx", "odt", "rtf", "ppt", "pptx", "odp", "xls", "xlsx", "ods",
+];
 
 /// `to[:filter]` for `--convert-to`. A filter name may not carry a `:` (that would add
 /// filter options) and the formats are a fixed list, so the page cannot steer soffice
@@ -116,7 +129,11 @@ pub fn target(meta: &Meta) -> Result<String, String> {
     }
     match meta.filter.as_deref() {
         None | Some("") => Ok(meta.to.clone()),
-        Some(filter) if filter.chars().all(|c| c.is_ascii_alphanumeric() || " ._-()".contains(c)) => {
+        Some(filter)
+            if filter
+                .chars()
+                .all(|c| c.is_ascii_alphanumeric() || " ._-()".contains(c)) =>
+        {
             Ok(format!("{}:{filter}", meta.to))
         }
         Some(_) => Err("The conversion filter is not valid.".into()),
@@ -163,7 +180,9 @@ fn file_url(path: &Path) -> String {
     let encoded: String = text
         .bytes()
         .map(|b| match b {
-            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'/' | b'-' | b'_' | b'.' | b'~' | b':' => (b as char).to_string(),
+            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'/' | b'-' | b'_' | b'.' | b'~' | b':' => {
+                (b as char).to_string()
+            }
             _ => format!("%{b:02X}"),
         })
         .collect();
@@ -176,7 +195,11 @@ fn file_url(path: &Path) -> String {
 
 impl Pool {
     pub fn new(base: PathBuf) -> Self {
-        Pool { base, idle: Mutex::new(Vec::new()), next: AtomicUsize::new(0) }
+        Pool {
+            base,
+            idle: Mutex::new(Vec::new()),
+            next: AtomicUsize::new(0),
+        }
     }
 
     /// A profile no other call uses now: an idle one, or a new slot. Slots keep their names
@@ -185,7 +208,10 @@ impl Pool {
         if let Some(profile) = self.idle.lock().unwrap().pop() {
             return Ok(profile);
         }
-        let profile = self.base.join(format!("profile-{}", self.next.fetch_add(1, Ordering::Relaxed)));
+        let profile = self.base.join(format!(
+            "profile-{}",
+            self.next.fetch_add(1, Ordering::Relaxed)
+        ));
         // a lock left by a LibreOffice that was killed would stop the next start
         let _ = std::fs::remove_file(profile.join(".lock"));
         let settings = profile.join("user");
@@ -197,10 +223,20 @@ impl Pool {
         Ok(profile)
     }
 
-    pub fn convert(&self, soffice: &Path, bytes: &[u8], meta: &Meta, timeout: Duration) -> Result<Vec<u8>, String> {
+    pub fn convert(
+        &self,
+        soffice: &Path,
+        bytes: &[u8],
+        meta: &Meta,
+        timeout: Duration,
+    ) -> Result<Vec<u8>, String> {
         let to = target(meta)?;
         static JOBS: AtomicUsize = AtomicUsize::new(0);
-        let job = self.base.join(format!("job-{}-{}", std::process::id(), JOBS.fetch_add(1, Ordering::Relaxed)));
+        let job = self.base.join(format!(
+            "job-{}-{}",
+            std::process::id(),
+            JOBS.fetch_add(1, Ordering::Relaxed)
+        ));
         let _ = std::fs::remove_dir_all(&job);
         let _removed = Removed(job.clone());
         let out = job.join("out");
@@ -209,12 +245,21 @@ impl Pool {
         std::fs::File::create(&input)
             .and_then(|mut file| file.write_all(bytes))
             .map_err(|e| format!("The document could not be handed to LibreOffice: {e}"))?;
-        let profile = self.take_profile().map_err(|e| format!("The LibreOffice profile could not be made: {e}"))?;
+        let profile = self
+            .take_profile()
+            .map_err(|e| format!("The LibreOffice profile could not be made: {e}"))?;
 
         let mut command = Command::new(soffice);
         command
             .arg(format!("-env:UserInstallation={}", file_url(&profile)))
-            .args(["--headless", "--invisible", "--nologo", "--norestore", "--nodefault", "--nolockcheck"])
+            .args([
+                "--headless",
+                "--invisible",
+                "--nologo",
+                "--norestore",
+                "--nodefault",
+                "--nolockcheck",
+            ])
             .arg("--convert-to")
             .arg(&to)
             .arg("--outdir")
@@ -225,11 +270,16 @@ impl Pool {
             .stderr(Stdio::null());
         hide_window(&mut command);
         own_group(&mut command);
-        let child = command.spawn().map_err(|e| format!("LibreOffice could not be started: {e}"))?;
+        let child = command
+            .spawn()
+            .map_err(|e| format!("LibreOffice could not be started: {e}"))?;
         if wait_output(child, timeout).is_none() {
             // the profile may be half written; a new slot replaces it
             let _ = std::fs::remove_dir_all(&profile);
-            return Err(format!("LibreOffice did not finish within {} s.", timeout.as_secs()));
+            return Err(format!(
+                "LibreOffice did not finish within {} s.",
+                timeout.as_secs()
+            ));
         }
         self.idle.lock().unwrap().push(profile);
         std::fs::read(out.join(format!("document.{}", meta.to)))
@@ -269,7 +319,11 @@ fn wait_output(mut child: Child, timeout: Duration) -> Option<Vec<u8>> {
             }
         }
     }
-    Some(reader.map(|r| r.join().unwrap_or_default()).unwrap_or_default())
+    Some(
+        reader
+            .map(|r| r.join().unwrap_or_default())
+            .unwrap_or_default(),
+    )
 }
 
 // soffice is a launcher that starts soffice.bin as its child: killing only the launcher
@@ -290,7 +344,10 @@ fn kill_tree(child: &mut Child) {
 #[cfg(windows)]
 fn kill_tree(child: &mut Child) {
     let mut taskkill = Command::new("taskkill");
-    taskkill.args(["/T", "/F", "/PID", &child.id().to_string()]).stdout(Stdio::null()).stderr(Stdio::null());
+    taskkill
+        .args(["/T", "/F", "/PID", &child.id().to_string()])
+        .stdout(Stdio::null())
+        .stderr(Stdio::null());
     hide_window(&mut taskkill);
     let _ = taskkill.status();
     let _ = child.kill();
@@ -319,9 +376,15 @@ pub async fn native_libreoffice_convert(request: Request<'_>) -> Result<Response
         .get("x-native-meta")
         .and_then(|value| value.to_str().ok())
         .ok_or("The conversion request has no metadata.")?;
-    let meta: Meta = serde_json::from_str(&crate::percent_decode(header)?).map_err(|e| e.to_string())?;
-    let bytes = crate::body_bytes(request.body()).ok_or("The conversion request has no document.")?.into_owned();
-    let soffice = installed().ok_or("LibreOffice is not installed.")?.path.clone();
+    let meta: Meta =
+        serde_json::from_str(&crate::percent_decode(header)?).map_err(|e| e.to_string())?;
+    let bytes = crate::body_bytes(request.body())
+        .ok_or("The conversion request has no document.")?
+        .into_owned();
+    let soffice = installed()
+        .ok_or("LibreOffice is not installed.")?
+        .path
+        .clone();
     tauri::async_runtime::spawn_blocking(move || pool().convert(&soffice, &bytes, &meta, TIMEOUT))
         .await
         .map_err(|e| e.to_string())?

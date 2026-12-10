@@ -16,6 +16,10 @@ One export, `.` (`src/index.ts`):
   `resetConverter`, `FILTERS`, the `ConvertFormat` types.
 - `available`, `canConvert`, `moduleFor`, `isOpenOnly`: what the build can do (`convert/manifest.json`).
 - `ConverterUnavailableError` (`not-deployed`, `not-isolated`): shown as a message, not a failure.
+- In the desktop app with an installed LibreOffice, `convert` runs it natively and falls back
+  to the WebAssembly modules on any failure (`NativeConverter`; docs/spec/native-compute.md,
+  LibreOffice). `src/native-compute-shim.ts` is temporary, replaced by
+  `@gladoffice/platform/native-compute` when that merges.
 
 ## Layout
 
