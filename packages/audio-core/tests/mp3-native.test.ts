@@ -4,7 +4,7 @@
 // mp3.rs reads the same fixture). UPDATE_FIXTURES=1 rewrites it after a change of the encoder.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { encodeAudio, nativeMp3 } from '../src/encoders/encode'
+import { NATIVE_MP3_FRAMES, encodeAudio, nativeMp3 } from '../src/encoders/encode'
 
 const wasm = readFileSync(new URL('../src/encoders/rusty_mp3.wasm', import.meta.url))
 
@@ -36,5 +36,11 @@ describe('native MP3', () => {
 
   it('a rate MP3 has not is left to the Worker, which resamples off the page', async () => {
     expect(await nativeMp3(tone(4), 22050)).toBeNull()
+  })
+
+  it('a sound past 1 GiB of stereo samples (about 46 minutes at 48 kHz) stays in the Worker', async () => {
+    const long = (frames: number) => [{ length: frames } as Float32Array]
+    expect(await nativeMp3(long(NATIVE_MP3_FRAMES + 1), 48000)).toBeNull()
+    expect(NATIVE_MP3_FRAMES * 8).toBe(1 << 30)
   })
 })

@@ -75,32 +75,43 @@ fn threads() -> usize {
     std::thread::available_parallelism().map_or(1, |n| n.get().min(MAX_THREADS))
 }
 
-/// The tracer's text for a checked request (`trace` in packages/trace-wasm/rust/src/lib.rs).
-fn run(bytes: &[u8], meta: &Meta) -> Result<Vec<u8>, String> {
+/// The checked request's labels.
+fn checked(bytes: &[u8], meta: &Meta) -> Result<Vec<u32>, String> {
     check_params(&meta.params)?;
-    let labels = labels_of(bytes, meta)?;
-    let text = gladoffice_trace_wasm::trace_parallel(
-        &labels,
+    labels_of(bytes, meta)
+}
+
+/// The tracer's text for checked labels (`trace` in packages/trace-wasm/rust/src/lib.rs).
+fn trace(labels: &[u32], meta: &Meta) -> Vec<u8> {
+    gladoffice_trace_wasm::trace_parallel(
+        labels,
         meta.width,
         meta.height,
         meta.layers,
         &meta.params,
         threads(),
-    );
-    Ok(text.into_bytes())
+    )
+    .into_bytes()
+}
+
+#[cfg(test)]
+fn run(bytes: &[u8], meta: &Meta) -> Result<Vec<u8>, String> {
+    Ok(trace(&checked(bytes, meta)?, meta))
 }
 
 #[tauri::command]
 pub async fn native_trace_run(request: Request<'_>) -> Result<Response, String> {
     let meta: Meta = serde_json::from_value(super::request_meta(&request)?)
         .map_err(|e| format!("The trace request is not valid: {e}"))?;
-    let bytes = crate::body_bytes(request.body())
-        .ok_or("The request has no body.")?
-        .into_owned();
-    tauri::async_runtime::spawn_blocking(move || run(&bytes, &meta))
+    // checked and decoded from the borrowed body here, so no owned copy of the body is made
+    let labels = checked(
+        &crate::body_bytes(request.body()).ok_or("The request has no body.")?,
+        &meta,
+    )?;
+    tauri::async_runtime::spawn_blocking(move || trace(&labels, &meta))
         .await
-        .map_err(|e| e.to_string())?
         .map(Response::new)
+        .map_err(|e| e.to_string())
 }
 
 #[cfg(test)]

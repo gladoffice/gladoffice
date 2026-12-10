@@ -240,12 +240,19 @@ Worker ([audio.md](audio.md), Formats). The desktop app compiles the same wrappe
   into parts would change the bytes. One call is one thread.
 - **Checked input** (the release build aborts on a panic): a rate of 32, 44.1 or 48 kHz
   (the page resamples others first), a bitrate of 0 or 32–320 kbit/s, a body of whole
-  stereo samples (a multiple of 8 bytes), not empty and at most 4 GiB. Anything else is an
-  error, so the Worker encodes (`a_bad_request_is_refused_before_the_encoder`).
+  stereo samples (a multiple of 8 bytes), not empty and at most 1 GiB (about 46 minutes at
+  48 kHz). Anything else is an error, so the Worker encodes
+  (`a_bad_request_is_refused_before_the_encoder`).
+- **Memory:** the app decodes the samples from the request's own body (no owned copy) and
+  the encoder sanitizes them in place and streams them frame by frame, so the app holds the
+  body and one copy of the samples, at most 2 GiB; the page holds its channels and their
+  interleaved copy. Past 1 GiB the page does not ask (`nativeMp3` answers null) and the
+  Worker, which takes the channels over, encodes. The trace command decodes its labels the
+  same way.
 - **The page's side:** audio-core's `nativeMp3(channels, rate, kbps)` (no app reached: it
   only builds the call, with `encodeAudio`'s stereo, rate and bitrate) answers the command,
   the samples and the metadata, or null at a rate MP3 has not, whose resampling stays in the
-  Worker, off the page. The editors run it on the page when `nativeCaps()` has `mp3`
+  Worker, off the page, and past 1 GiB of samples (`NATIVE_MP3_FRAMES`). The editors run it on the page when `nativeCaps()` has `mp3`
   (`apps/audio/src/encode/save.ts`, `apps/music/src/audio-encode.ts`) through
   `withNativeFallback` (label `mp3`); their Worker is the fallback. The native call cannot be
   stopped: a Cancel meanwhile is honoured when it returns.

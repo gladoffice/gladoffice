@@ -12,8 +12,10 @@ pub fn caps() -> Value {
 
 /// The rates the page encodes MP3 at (audio-core's MP3_RATES); others are resampled first.
 const RATES: [u32; 3] = [32_000, 44_100, 48_000];
-/// About 3 hours of 48 kHz stereo; a longer sound goes to the WebAssembly encoder.
-const MAX_BYTES: usize = 4 << 30;
+/// About 46 minutes of 48 kHz stereo (audio-core's NATIVE_MP3_FRAMES): the body and its
+/// samples are both held while encoding, so a longer sound goes to the Worker, whose peak is
+/// no higher than before.
+const MAX_BYTES: usize = 1 << 30;
 
 #[derive(Deserialize)]
 struct Meta {
@@ -22,9 +24,9 @@ struct Meta {
     kbps: u32,
 }
 
-/// The MP3 file of interleaved stereo f32 little-endian `bytes`, every input checked first:
+/// The interleaved stereo samples of f32 little-endian `bytes`, every input checked first:
 /// the release build aborts on a panic, so nothing untested reaches the encoder.
-fn encode(bytes: &[u8], meta: &Meta) -> Result<Vec<u8>, String> {
+fn samples(bytes: &[u8], meta: &Meta) -> Result<Vec<f32>, String> {
     if !RATES.contains(&meta.rate) {
         return Err(format!("{} Hz is not encoded natively.", meta.rate));
     }
@@ -34,22 +36,34 @@ fn encode(bytes: &[u8], meta: &Meta) -> Result<Vec<u8>, String> {
     if bytes.is_empty() || !bytes.len().is_multiple_of(8) || bytes.len() > MAX_BYTES {
         return Err("The sound is not stereo float samples of a size encoded natively.".into());
     }
-    let pcm: Vec<f32> = bytes
+    Ok(bytes
         .chunks_exact(4)
         .map(|b| f32::from_le_bytes([b[0], b[1], b[2], b[3]]))
-        .collect();
-    gladoffice_mp3_wasm::encode(&pcm, meta.rate, meta.kbps)
+        .collect())
+}
+
+/// The MP3 file of checked samples; the encoder sanitizes them in place, with no copy.
+fn encode_samples(pcm: Vec<f32>, meta: &Meta) -> Result<Vec<u8>, String> {
+    gladoffice_mp3_wasm::encode_owned(pcm, meta.rate, meta.kbps)
         .map_err(|e| format!("MP3 encoding failed: {e:?}"))
+}
+
+#[cfg(test)]
+fn encode(bytes: &[u8], meta: &Meta) -> Result<Vec<u8>, String> {
+    encode_samples(samples(bytes, meta)?, meta)
 }
 
 #[tauri::command]
 pub async fn native_mp3_encode(request: Request<'_>) -> Result<Response, String> {
     let meta: Meta = serde_json::from_value(super::request_meta(&request)?)
         .map_err(|e| format!("The MP3 settings are not valid: {e}"))?;
-    let bytes = crate::body_bytes(request.body())
-        .ok_or("The request has no body.")?
-        .into_owned();
-    tauri::async_runtime::spawn_blocking(move || encode(&bytes, &meta))
+    // decoded from the borrowed body here (a copy-speed pass), so the encode thread holds the
+    // samples alone and no owned copy of the body is made
+    let pcm = samples(
+        &crate::body_bytes(request.body()).ok_or("The request has no body.")?,
+        &meta,
+    )?;
+    tauri::async_runtime::spawn_blocking(move || encode_samples(pcm, &meta))
         .await
         .map_err(|e| e.to_string())?
         .map(Response::new)
@@ -127,6 +141,11 @@ mod tests {
             assert!(encode(&pcm, &meta(44_100, kbps)).is_err(), "{kbps} kbit/s");
         }
         assert!(encode(&[], &meta(44_100, 0)).is_err(), "empty");
+        // never written, so the pages are not touched: refused on its length
+        assert!(
+            encode(&vec![0; MAX_BYTES + 8], &meta(44_100, 0)).is_err(),
+            "past 1 GiB"
+        );
         assert!(
             encode(&pcm[..pcm.len() - 4], &meta(44_100, 0)).is_err(),
             "half a frame"
