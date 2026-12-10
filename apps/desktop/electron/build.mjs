@@ -1,0 +1,24 @@
+// SPDX-License-Identifier: Apache-2.0
+// Bundles the main process and the preload into electron/out/ (docs/spec/desktop-electron.md,
+// Process model). A sandboxed preload cannot load modules, so each is one CommonJS file.
+import { fileURLToPath } from 'node:url'
+import { build } from 'esbuild'
+import { BASE_CSP, appSites, siteCsp } from '../scripts/app-web.mjs'
+
+const here = fileURLToPath(new URL('.', import.meta.url))
+const shared = {
+  bundle: true,
+  platform: 'node',
+  format: 'cjs',
+  target: 'node22',
+  external: ['electron'],
+  logLevel: 'warning',
+}
+await build({
+  ...shared,
+  entryPoints: [`${here}main.ts`],
+  outfile: `${here}out/main.cjs`,
+  // the sites the build names, as the web build gets them (scripts/app-web.mjs)
+  define: { __GLADOFFICE_CSP__: JSON.stringify(siteCsp(BASE_CSP, appSites(process.env))) },
+})
+await build({ ...shared, entryPoints: [`${here}preload.ts`], outfile: `${here}out/preload.cjs` })

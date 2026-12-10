@@ -137,6 +137,9 @@
     "apps/desktop": {
       "name": "@gladoffice/desktop",
       "version": "1.0.0-alpha.1",
+      "dependencies": {
+        "@gladoffice/web": "*",
+      },
       "devDependencies": {
         "@tauri-apps/cli": "^2.9.0",
         "electron": "45.7.0",

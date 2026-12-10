@@ -19,7 +19,11 @@ import { createHash } from 'node:crypto'
 import { readFileSync, statSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { resolve, sep } from 'node:path'
-import { contentType, headersForPath, staticHeadersFile } from '../apps/web/config/static-headers.ts'
+import {
+  contentType,
+  headersForPath,
+  staticHeadersFile,
+} from '../apps/web/config/static-headers.ts'
 
 const pages = process.argv.includes('--pages')
 const [directory = 'dist-tmpl', port = '4175'] = process.argv
