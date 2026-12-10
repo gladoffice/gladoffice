@@ -143,6 +143,27 @@ describe('docs apply runs the assistant tools headless', () => {
   )
 
   it(
+    "cropPicture keeps a PNG's gamma",
+    async () => {
+      const dir = tempDir()
+      const docx = await docxFrom(dir, 'Intro.\n')
+      // pngjs reads and writes gAMA as `gamma`, which its typings leave out
+      const png: PNG & { gamma?: number } = new PNG({ width: 4, height: 2 })
+      png.data.fill(128)
+      png.gamma = 1
+      const url = `data:image/png;base64,${PNG.sync.write(png).toString('base64')}`
+      expect((await apply(dir, docx, [{ op: 'insertPicture', url, width: '200px' }])).code).toBe(0)
+      const r = await apply(dir, docx, [{ op: 'cropPicture', blockIndex: 1, right: 0.5 }])
+      expect(r.code, r.stdout).toBe(0)
+      const files = unzipSync(new Uint8Array(readFileSync(docx)))
+      const media = Object.keys(files).filter((name) => /^word\/media\/./.test(name))
+      const kept: PNG & { gamma?: number } = PNG.sync.read(Buffer.from(files[media[0]!]!))
+      expect([kept.width, kept.gamma]).toEqual([2, 1])
+    },
+    T,
+  )
+
+  it(
     "cropPicture cuts a GIF's first frame into a PNG",
     async () => {
       const dir = tempDir()
