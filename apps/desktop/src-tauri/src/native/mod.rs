@@ -25,9 +25,9 @@ pub fn native_caps() -> Value {
 }
 
 /// Returns its raw body unchanged: the IPC round trip measured in the real webview
-/// (native-compute.md, IPC throughput).
+/// (native-compute.md, IPC throughput). Async, so a 64 MB copy stays off the main thread.
 #[tauri::command]
-pub fn native_echo(request: Request<'_>) -> Result<Response, String> {
+pub async fn native_echo(request: Request<'_>) -> Result<Response, String> {
     let bytes = crate::body_bytes(request.body()).ok_or("The request has no body.")?;
     Ok(Response::new(bytes.into_owned()))
 }
@@ -41,6 +41,10 @@ pub fn request_meta(request: &Request<'_>) -> Result<Value, String> {
     let encoded = header
         .to_str()
         .map_err(|_| "The request's metadata is not text.")?;
+    meta_from_header(encoded)
+}
+
+fn meta_from_header(encoded: &str) -> Result<Value, String> {
     let text = crate::percent_decode(encoded)?;
     serde_json::from_str(&text).map_err(|e| format!("The request's metadata is not JSON: {e}"))
 }
@@ -101,6 +105,17 @@ mod tests {
         let (back, bytes) = decode_frame(&frame).unwrap();
         assert_eq!(back, meta);
         assert_eq!(bytes, payload.as_slice());
+    }
+
+    #[test]
+    fn the_metadata_header_reads_what_the_page_encodes() {
+        // encodeURIComponent(JSON.stringify({ name: 'ü %', shape: [1, 3] }))
+        let header = "%7B%22name%22%3A%22%C3%BC%20%25%22%2C%22shape%22%3A%5B1%2C3%5D%7D";
+        assert_eq!(
+            meta_from_header(header).unwrap(),
+            json!({ "name": "ü %", "shape": [1, 3] })
+        );
+        assert!(meta_from_header("%7B").is_err());
     }
 
     #[test]
