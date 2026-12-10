@@ -275,16 +275,11 @@ horn line in B; moods `hopeful`, `dreamy`, `calm`; uses `background`, `video`, `
 suspended turnaround in bar 16 back to bar 1's `Ebadd9`). Their names and descriptions come
 with the next translation batch.
 
-**Quiet Margin (owner request, 2026-12-10).** `solo-keys-n2` "Quiet Margin" (author "Antigravity
-Neon medium", job `antigravity-neon2`), a gentle acoustic-piano bed loop in D minor, 4/4, 72 BPM,
-16 bars (53.3 s), scored for two acoustic piano tracks (a steady left-hand broken-fifth and
-open-tenth pulse and a sparse right-hand figure) with a distant cello line in section B only, no
-drums and no separate bass track. Its A B form loops seamlessly with bar 1 already in motion and an
-A7sus4 turnaround in bar 16 returning to Dm9 without a fade, ritardando or pedal wash; moods are
-`gentle`, `calm` and `reflective`, uses `study`, `slides`, `podcast`, `background` and `video`, and
-tags `tutorial`, `sleep` and `winter`. The job came through `--add` from a source folder whose
-`styles.json` holds `solo-keys`, balanced to the library level; its name and description come with
-the next translation batch.
+**No Antigravity Neon below xhigh (owner decision, 2026-12-10).** Pieces composed by Antigravity
+Neon at medium or high effort are not kept: `solo-keys-n2` "Quiet Margin" (Neon medium, job
+`antigravity-neon2`) was deleted with its file, entry and search text, and its author left the
+authors list; `chillout-n4` "Slate Transit" (Neon high, job `antigravity-neon4`) was never added.
+Neon xhigh and Antigravity Carbon pieces stay.
 
 **Jazz lounge loop (owner request, 2026-12-10).** `jazz-lounge-c2` "Bistro Banquette" (author
 "Antigravity Carbon medium", job `antigravity-carbon2`), a quiet cafe-jazz bed loop in
