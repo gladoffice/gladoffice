@@ -147,11 +147,12 @@ describe('the page serves a worker its native calls', () => {
     await vi.waitFor(() => expect(posted).toEqual([{ type: NATIVE_HELLO, port: null }]))
   })
 
-  it('in the desktop app, hands the worker a port to the ONNX commands only', async () => {
+  /** the page in a desktop app whose ONNX Runtime has `providers` */
+  async function inApp(providers: string[]) {
     vi.resetModules()
     const invoke = vi.fn(async (cmd: string, _args?: unknown, _options?: unknown) =>
       cmd === 'native_caps'
-        ? { version: 1, onnx: { providers: ['cpu'] }, sheets: false, libreoffice: null }
+        ? { version: 1, onnx: { providers }, sheets: false, libreoffice: null }
         : new Uint8Array([5, 6]).buffer,
     )
     ;(globalThis as { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__ = { invoke }
@@ -159,7 +160,16 @@ describe('the page serves a worker its native calls', () => {
     const posted: { type: string; port: MessagePort | null }[] = []
     serve({ postMessage: (message: never) => void posted.push(message) } as unknown as Worker)
     await vi.waitFor(() => expect(posted).toHaveLength(1))
-    const port = posted[0]!.port!
+    return { invoke, port: posted[0]!.port }
+  }
+
+  it('in the desktop app with only the CPU, says there is none', async () => {
+    expect((await inApp(['cpu'])).port).toBeNull()
+  })
+
+  it('in the desktop app, hands the worker a port to the ONNX commands only', async () => {
+    const { invoke, port: given } = await inApp(['cuda', 'cpu'])
+    const port = given!
     const call = (id: number, cmd: string) =>
       new Promise<{ id: number; bytes?: Uint8Array; error?: string }>((resolve) => {
         port.onmessage = ({ data }) => resolve(data)

@@ -8,12 +8,15 @@
 import { invokeNative, nativeCaps } from '@gladoffice/platform/native-compute'
 import { NATIVE_HELLO } from './native-onnx'
 
+const GPU_PROVIDERS = new Set(['cuda', 'directml', 'coreml'])
+
 type Call = { id: number; cmd: string; bytes: Uint8Array; meta: unknown }
 
 export function serveNativeOnnx(worker: Worker): void {
   const none = () => worker.postMessage({ type: NATIVE_HELLO, port: null })
   nativeCaps().then((caps) => {
-    if (!caps?.onnx) return none()
+    // native on the CPU measured about WebAssembly's speed on these models: a GPU or nothing
+    if (!caps?.onnx?.providers.some((provider) => GPU_PROVIDERS.has(provider))) return none()
     const { port1, port2 } = new MessageChannel()
     port1.onmessage = async ({ data: { id, cmd, bytes, meta } }: MessageEvent<Call>) => {
       try {

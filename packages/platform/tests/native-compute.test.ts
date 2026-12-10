@@ -107,6 +107,12 @@ describe('native compute bridge (docs/spec/native-compute.md)', () => {
     expect(JSON.parse(decodeURIComponent(header))).toEqual(meta)
   })
 
+  it('invokeNative answers a JSON answer as its UTF-8 bytes', async () => {
+    inApp(async () => ({ session: 2, inputs: [] }))
+    const answer = await (await load()).invokeNative('native_onnx_load', new Uint8Array(1), {})
+    expect(JSON.parse(new TextDecoder().decode(answer))).toEqual({ session: 2, inputs: [] })
+  })
+
   it('invokeNative sends no header without metadata', async () => {
     inApp(async () => new ArrayBuffer(0))
     await (await load()).invokeNative('native_echo', new Uint8Array(1))

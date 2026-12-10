@@ -20,7 +20,7 @@ const ARRAYS = {
   int8: Int8Array,
   bool: Uint8Array,
 } as const
-export type NativeType = keyof typeof ARRAYS
+type NativeType = keyof typeof ARRAYS
 type NativeData = InstanceType<(typeof ARRAYS)[NativeType]>
 
 export class NativeTensor {
@@ -42,7 +42,7 @@ interface TensorMeta {
 }
 
 /** the feeds as `native_onnx_run`'s body (the tensors' bytes, one after another) and metadata */
-export function encodeFeeds(
+function encodeFeeds(
   session: number,
   feeds: Record<string, NativeTensor>,
 ): { bytes: Uint8Array; meta: { session: number; inputs: TensorMeta[] } } {
@@ -59,7 +59,7 @@ export function encodeFeeds(
 }
 
 /** `native_onnx_run`'s frame as tensors by name */
-export function decodeOutputs(frame: Uint8Array): Record<string, NativeTensor> {
+function decodeOutputs(frame: Uint8Array): Record<string, NativeTensor> {
   const { meta, bytes } = decodeFrame(frame)
   const outputs: Record<string, NativeTensor> = {}
   for (const { name, dtype, dims, offset, length } of (meta as { outputs: TensorMeta[] }).outputs) {

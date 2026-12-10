@@ -304,22 +304,31 @@ code; only the runtime they open changes. `@gladoffice/heavy-files/ort` has a th
   IPC is not available (it is the main frame's). Each page module that starts a model worker
   calls `serveNativeOnnx(worker)` (`@gladoffice/heavy-files/native-page`, one line), which
   posts the worker one hello (`gladoffice-native-onnx`): a `MessagePort` when
-  `nativeCaps().onnx` is set, else none. The worker's calls go through that port to
+  `nativeCaps().onnx` lists a GPU provider (`cuda`, `directml` or `coreml`), else none: on
+  the CPU native measured about WebAssembly's speed on these models (Measured, above), so a
+  CPU-only app keeps the web paths. The worker's calls go through that port to
   `invokeNative` on the page, which passes only `native_onnx_*` commands; the answer's
   buffer is transferred back. The worker listens for the hello before its own handler and
   stops it there, so the request handlers never see it; a worker that hears no hello within
   3 s counts as having no native runtime. Moving the models' sessions to the page was the
   alternative; it would split each model's code in two, where the port is one line per page.
-- **Answers as bytes.** `invokeNative` returns bytes, so the page reads `native_onnx_load`'s
-  JSON answer from the response's bytes (UTF-8), and sends `native_onnx_release`'s
-  `{ "session" }` in `x-native-meta` with an empty body, as every other call.
+- **Answers as bytes.** `invokeNative` returns bytes; a command that answers JSON (as
+  `native_onnx_load` does, which Tauri parses) comes back as that JSON's UTF-8, which the
+  page parses. `native_onnx_release` is sent as every other call: `{ "session" }` in
+  `x-native-meta` and an empty body. A release that fails is ignored; the app's four-session
+  cap closes the least recently used. Sessions stay open while their worker lives: across
+  tiles, cut-outs and fills, and for speech until the page goes.
+- **float16.** No model here feeds or reads float16 tensors (the fp16 models take and give
+  float32); one that did would fall back, never be converted.
 
 Acceptance criteria (Vitest, `packages/heavy-files/tests/native-onnx.test.ts`):
 `opens a model, names its inputs and outputs, and releases it`, `round-trips float32, int64
 and uint8 tensors through a frame`, `refuses float16 before the call, and a tensor cut
 short`, `falls back to onnxruntime-web when the native runtime fails, and warns once`,
 `never tries native without it, and runs native alone when it works`, `says there is none in
-a browser`, `in the desktop app, hands the worker a port to the ONNX commands only`;
+a browser`, `in the desktop app with only the CPU, says there is none`, `in the desktop app,
+hands the worker a port to the ONNX commands only`; (`packages/platform/tests/native-compute.test.ts`)
+`invokeNative answers a JSON answer as its UTF-8 bytes`;
 (`packages/cutout/tests/upscale-tiles.test.ts`) `the native runtime goes first and moves to
 WebAssembly when it cannot open or run`. E2E in the desktop app (at the first desktop build
 on a test machine; no window here): Remove Background, Smart Upscale, the AI fill and Read
