@@ -15,7 +15,8 @@
     "test:electron": "vitest run",
     "typecheck": "node ../../tools/tsgo.mjs --noEmit",
     "electron:build": "node electron/build.mjs",
-    "electron:start": "node electron/build.mjs && electron electron/out/main.cjs"
+    "electron:addon": "node electron/addon-build.mjs",
+    "electron:start": "node electron/build.mjs && node electron/addon-build.mjs && electron electron/out/main.cjs"
   },
   "dependencies": {
     "@gladoffice/web": "*"

@@ -161,7 +161,12 @@ window's own page may call, only listed commands, only on granted paths.
   asar. A development run (`bun run --filter @gladoffice/desktop electron:start`, not
   packaged): the repository's `dist/` and `dist-usercontent/`, or the folders named by
   `GLADOFFICE_DIST` and `GLADOFFICE_CONTENT_DIST`. In any run, `GLADOFFICE_USER_DATA` names
-  the `userData` folder (the tests' temporary one).
+  the `userData` folder (the tests' temporary one). The addon and `gladoffice-engine` of a
+  development run are this checkout's copies in `apps/desktop/electron/out/`, made by
+  `electron:addon` (cargo's build, then a copy), or the addon `GLADOFFICE_ADDON` names;
+  never the files in cargo's target folder, which worktrees share and whichever branch built
+  last owns (2026-12-10: an addon without `fileDropped` ended the main process on a drop).
+  The main process refuses at start an addon that lacks one of its own steps.
 - **Headers.** Every `app://` response carries the web build's `_headers` policy as the
   desktop variant: the CSP (`BASE_CSP` with our sites, as `siteCsp` makes it today, `ipc:` and
   `http://ipc.localhost` removed, `frame-ancestors 'self'` added), `Cross-Origin-Opener-Policy:
@@ -568,7 +573,7 @@ parallel with step 1.
 | 9    | Deletion: the Tauri project, WebKitGTK workarounds, `fonts.rs`, `usercontent.rs`, OpenH264 per answer 1, the Linux media notices and their strings                       | −3,000 or more | 4           |
 | 10   | E2E `electron` project and desktop specs (full on Linux; a smoke on Windows and macOS: Tests), CI workflow                                                               | +700           | 8           |
 | 11   | Specs (the pages this one replaces), TODO, READMEs, the AGENTS.md line the owner approves                                                                                | docs           | 3           |
-| 12   | Spelling in the documents editor as upstream had it (owner decision 8), then Linux dictionaries from our own domain                                                     | +400           | 6           |
+| 12   | Spelling in the documents editor as upstream had it (owner decision 8), then Linux dictionaries from our own domain                                                      | +400           | 6           |
 
 About 59 agent hours in total, plus the owner's steps (Apple account, SignPath). The Alpha update ships after step 10 passes on Linux and Windows;
 macOS follows its signing.
@@ -576,7 +581,7 @@ macOS follows its signing.
 ### Step 1 probe (2026-12-10)
 
 `e2e/desktop/probe.spec.ts` (`bunx playwright test -c e2e/desktop/playwright.config.ts`,
-after `bun run --filter @gladoffice/desktop electron:build`). It asserts what the design
+after `bun run --filter @gladoffice/desktop electron:build` and `electron:addon`). It asserts what the design
 relies on and records the rest in `GLADOFFICE_PROBE_OUT`; `GLADOFFICE_PROBE_PHOTO` and
 `GLADOFFICE_PROBE_CLIP` add a local picture and clip (without them it makes a 6 MP picture
 itself and plays the repository's H.264/AAC fixture). On Linux it runs with no display

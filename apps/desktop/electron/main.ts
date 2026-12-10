@@ -261,7 +261,13 @@ function serveCommands(native: Addon): void {
   ipcMain.on('gladoffice:dropped', (event, path: unknown) => {
     const from = caller(event)
     if (!from.mainWindow || !from.top || from.origin !== APP_ORIGIN) return
-    if (typeof path === 'string' && path.length <= 32_768) native.fileDropped(path)
+    if (typeof path !== 'string' || path.length > 32_768) return
+    // a throw in an ipcMain.on listener ends the main process with every open document
+    try {
+      native.fileDropped(path)
+    } catch (error) {
+      console.error('GladOffice could not grant a dropped file', error)
+    }
   })
 }
 
