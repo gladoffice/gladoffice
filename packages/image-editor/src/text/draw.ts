@@ -6,6 +6,7 @@
 // the other, other runs (Latin letters, digits) lie on their side, turned a quarter clockwise.
 import type { TextSpec } from './commit'
 import { canvasMeasure, cssFont, layoutLines, LINE, splitLines, underline } from './layout'
+import { alongPath } from './on-path'
 import { baseStyle, type Run, type RunStyle } from './runs'
 import type { TextExtra } from './extra'
 
@@ -49,6 +50,30 @@ function layout(
   paint: Paint,
 ): void {
   const fallback = baseStyle(spec)
+  if (spec.path) {
+    // one line, a character at a time along the path, turned to it; no underline
+    c.textAlign = 'left'
+    c.textBaseline = 'alphabetic'
+    const chars = splitLines(runs, fallback)
+      .flatMap((line) => line.pieces)
+      .flatMap((p) =>
+        [...p.text].map((text) => ({ text, style: { ...p.style, underline: false } })),
+      )
+    const advances = chars.map(({ text, style }) => {
+      c.font = cssFont(style)
+      return c.measureText(text).width
+    })
+    for (const { index, x, y, angle } of alongPath(spec.path.path, spec.path.offset, advances)) {
+      const { text, style } = chars[index]!
+      c.save()
+      c.translate(x, y)
+      c.rotate(angle)
+      c.font = cssFont(style)
+      paint(text, 0, 0, style, advances[index]!, 'line')
+      c.restore()
+    }
+    return
+  }
   if (!vertical) {
     c.textAlign = 'left'
     c.textBaseline = 'alphabetic'

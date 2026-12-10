@@ -1856,14 +1856,17 @@ style dialog show on the canvas and undo in one step`
   colour, stroke and shadow draw as for point text; vertical orientation and underline are
   ignored on a path. Editing reopens the same live box above the path's start (the
   characters edit as a line there and are laid on the path when committed), and Move moves
-  the text with its path (`shapeMoves.text` translates `path` and keeps `offset`). A free
-  transform maps the path's anchors and keeps the text on it. PSD: the text is written as
+  the text with its path (`textAt` translates `path` with the lettering and keeps `offset`);
+  a free transform draws the text and its path through the text's transform. PSD: the text is written as
   pixels with its text record as point text, and `TextSpec.path` is kept in the layer's
   GladOffice data so the text reopens on its path here; Photoshop's own text-on-path record
-  (ag-psd `textPath`) is read and written in a later step. The AI's `text` op takes
+  (ag-psd `textPath`) is read and written in a later step. Built so far (branch
+  feat/beta-image-move-proposals): the drawing and Move; the Text tool's click, the AI and
+  the PSD data are not built yet. The AI's `text` op takes
   `path` (`[x, y]` points, a polyline) and `pathOffset`. Acceptance: `characters on a path
 follow its direction and stop at its end`, `a click on the work path with Text starts text
-on the path`, `a text on a path moves with Move and reopens on its path`.
+on the path`, `a text on a path is drawn a character at a time along it, and moves with Move`, `a text on
+a path reopens on its path from a PSD`.
 
 ### More adjustments and filters
 

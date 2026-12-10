@@ -9,6 +9,7 @@ import type { Step, TileEdit } from '../history'
 import type { Layer, Pixels } from '../pixels'
 import { shapeMoves, withShape, type PictureDoc } from '../doc'
 import type { ToolContext } from '../tools/context'
+import type { PenPath } from '../tools/pen/path'
 import { contentBox } from '../transform'
 import { affineOf, compose, isMove, translate, type Affine } from './affine'
 import { drawText } from './draw'
@@ -60,6 +61,13 @@ export interface TextSpec {
    */
   runs?: Run[]
   box: TextBox
+  /** a text on a path: one line laid along a copy of the path from `offset` px (Tools › Text: type on a path) */
+  path?: OnPath
+}
+
+export interface OnPath {
+  path: PenPath
+  offset: number
 }
 
 /**
@@ -94,7 +102,7 @@ function draw(doc: PictureDoc, spec: TextSpec, transform?: Affine): Pixels {
   // the text's transform: everything below is drawn through it, antialiased
   if (transform) c2d.setTransform(...transform)
   c2d.font = cssFont(spec)
-  if (hasEffects(extra)) {
+  if (hasEffects(extra) || spec.path) {
     drawText(c2d, spec, runs, extra)
   } else {
     c2d.textBaseline = 'alphabetic'
@@ -197,7 +205,25 @@ export function textAt(layer: Layer): TextSpec {
     x: spec.x + dx,
     y: spec.y + dy,
     ...(spec.runs ? { runs: runsOf(spec) } : {}),
+    ...(spec.path ? { path: movedPath(spec.path, dx, dy) } : {}),
     box: { extra: { ...spec.box.extra }, css: spec.box.css },
+  }
+}
+
+const movedPath = ({ path, offset }: OnPath, dx: number, dy: number): OnPath => {
+  const by = (p: [number, number] | null): [number, number] | null => p && [p[0] + dx, p[1] + dy]
+  return {
+    path: {
+      closed: path.closed,
+      anchors: path.anchors.map((a) => ({
+        ...a,
+        x: a.x + dx,
+        y: a.y + dy,
+        in: by(a.in),
+        out: by(a.out),
+      })),
+    },
+    offset,
   }
 }
 
