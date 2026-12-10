@@ -3,7 +3,7 @@
  * The models' worker: the one-click cut-out (docs/spec/editors.md, Remove Background; U²-Net
  * small) and Smart Upscale & Enhance (docs/spec/image-editor.md; Real-ESRGAN general x4v3), fp16
  * weights in one onnxruntime-web, on WebGPU when the device has a real adapter, else
- * WebAssembly. The models come from our own origin's versioned folder and the runtime from the
+ * WebAssembly; the desktop app's native ONNX Runtime first (docs/spec/native-compute.md). The models come from our own origin's versioned folder and the runtime from the
  * build's one runtime folder (docs/spec/architecture.md, Heavy files on use), opened once for
  * both models; a model file is data, read only by onnxruntime.
  */
@@ -12,6 +12,7 @@ import {
   openOrt,
   readOrt,
   hasGpu,
+  hasNative,
   runtimeBytes,
   type Backend,
   type OrtFolder,
@@ -90,6 +91,7 @@ async function open(
       return openWith(backend, folder, sizes, runtime, model, progress)
     },
     await (gpu ??= hasGpu()),
+    await hasNative(),
   )
 }
 

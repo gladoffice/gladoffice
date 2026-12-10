@@ -4,6 +4,9 @@
 // aborted request stops the model at once.
 import { afterEach, expect, it, vi } from 'vitest'
 
+// the stand-in workers count the messages they get; the native runtime's hello is not one
+vi.mock('@gladoffice/heavy-files/native-page', () => ({ serveNativeOnnx: () => {} }))
+
 afterEach(() => {
   vi.unstubAllGlobals()
   vi.resetModules()

@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
 // Smart Upscale & Enhance's tiles and its page side (docs/spec/image-editor.md, Smart Upscale & Enhance).
+import type { Backend } from '@gladoffice/heavy-files/ort'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+
+// the stand-in workers count the messages they get; the native runtime's hello is not one
+vi.mock('@gladoffice/heavy-files/native-page', () => ({ serveNativeOnnx: () => {} }))
 import { cutoutHandler, withFallback, type CutReply, type Runtime } from '../src/protocol'
 import {
   fitsMaxSide,
@@ -226,7 +230,7 @@ describe('Smart Upscale & Enhance tiles', () => {
 
   it('a GPU that fails a tile moves the model to WebAssembly', async () => {
     const released: string[] = []
-    const open = vi.fn(async (backend: 'webgpu' | 'wasm') => ({
+    const open = vi.fn(async (backend: Backend) => ({
       backend,
       async run() {
         if (backend === 'webgpu') throw new Error('out of GPU memory')
@@ -240,11 +244,35 @@ describe('Smart Upscale & Enhance tiles', () => {
     expect(runtime.backend).toBe('wasm')
     expect(released).toEqual(['webgpu'])
     // a GPU that cannot open the model: WebAssembly at once
-    const failing = vi.fn(async (backend: 'webgpu' | 'wasm') => {
+    const failing = vi.fn(async (backend: Backend) => {
       if (backend === 'webgpu') throw new Error('no adapter')
       return { backend, run: async () => [2], release: async () => {} }
     })
     expect((await withFallback(failing, true)).backend).toBe('wasm')
+  })
+
+  it('the native runtime goes first and moves to WebAssembly when it cannot open or run', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const released: string[] = []
+    const open = vi.fn(async (backend: Backend) => ({
+      backend,
+      async run() {
+        if (backend === 'native') throw new Error('native run failed')
+        return [3]
+      },
+      release: async () => void released.push(backend),
+    }))
+    const runtime = await withFallback(open, true, true)
+    expect(runtime.backend).toBe('native')
+    expect(await runtime.run(new Float32Array(3), 1, 1)).toEqual([3])
+    expect(runtime.backend).toBe('wasm')
+    expect(released).toEqual(['native'])
+    const failing = vi.fn(async (backend: Backend) => {
+      if (backend === 'native') throw new Error('no native runtime')
+      return { backend, run: async () => [4], release: async () => {} }
+    })
+    expect((await withFallback(failing, false, true)).backend).toBe('wasm')
+    expect(failing.mock.calls.map(([backend]) => backend)).toEqual(['native', 'wasm'])
   })
 
   it('a cut-out asked while an upscale runs answers between its tiles', async () => {

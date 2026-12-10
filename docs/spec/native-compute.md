@@ -276,3 +276,52 @@ magnitude holds; CUDA, mostly on the GPU, is the least affected.
 - Not measured yet: DirectML (Windows) and Core ML (macOS), which need those machines, and
   the IPC cost in the real webview (see IPC throughput): a 324×324 tile is 1.3 MB in and
   20 MB out.
+
+#### The page's side
+
+The four models (Remove Background, Smart Upscale & Enhance, the AI fill, speech) keep their
+code; only the runtime they open changes. `@gladoffice/heavy-files/ort` has a third backend,
+`native`, beside `webgpu` and `wasm`:
+
+- **One adapter.** `openOrt(folder, 'native', …)` downloads nothing and answers the subset of
+  onnxruntime-web the models use (`packages/heavy-files/src/native-onnx.ts`):
+  `InferenceSession.create(model)` (`native_onnx_load` with the model's bytes; no options: the
+  providers and threads are the app's defaults), a session's `inputNames`, `outputNames`,
+  `run(feeds)` (`native_onnx_run`, the feeds' bytes one after another, `offset` and `length`
+  in the metadata, the answer's frame decoded into tensors by name) and `release()`
+  (`native_onnx_release`), and `new Tensor(type, data, dims)` for `float32`, `int64`,
+  `int32`, `uint8`, `int8` and `bool`. A tensor of another type (`float16`) is refused before
+  any call, so the model falls back. An output is copied out of the frame, since a typed
+  array needs its element's alignment.
+- **Native first.** `withBackend` (the AI fill and speech) and Remove Background's
+  `withFallback` (the cut-out and the upscaler) try `native` first when the page offers it,
+  through `nativeFirst`, which is `withNativeFallback(…, 'ONNX Runtime')`: a native load that
+  fails runs the model's previous path (WebGPU on a real adapter, else WebAssembly; speech
+  WebAssembly only). A native run that fails moves the model to WebAssembly as a failed GPU
+  run does (the cut-out and the upscaler), or runs that fill on the previous path (the AI
+  fill); speech reports it.
+- **Workers reach the app through the page.** The models run in Web Workers, where Tauri's
+  IPC is not available (it is the main frame's). Each page module that starts a model worker
+  calls `serveNativeOnnx(worker)` (`@gladoffice/heavy-files/native-page`, one line), which
+  posts the worker one hello (`gladoffice-native-onnx`): a `MessagePort` when
+  `nativeCaps().onnx` is set, else none. The worker's calls go through that port to
+  `invokeNative` on the page, which passes only `native_onnx_*` commands; the answer's
+  buffer is transferred back. The worker listens for the hello before its own handler and
+  stops it there, so the request handlers never see it; a worker that hears no hello within
+  3 s counts as having no native runtime. Moving the models' sessions to the page was the
+  alternative; it would split each model's code in two, where the port is one line per page.
+- **Answers as bytes.** `invokeNative` returns bytes, so the page reads `native_onnx_load`'s
+  JSON answer from the response's bytes (UTF-8), and sends `native_onnx_release`'s
+  `{ "session" }` in `x-native-meta` with an empty body, as every other call.
+
+Acceptance criteria (Vitest, `packages/heavy-files/tests/native-onnx.test.ts`):
+`opens a model, names its inputs and outputs, and releases it`, `round-trips float32, int64
+and uint8 tensors through a frame`, `refuses float16 before the call, and a tensor cut
+short`, `falls back to onnxruntime-web when the native runtime fails, and warns once`,
+`never tries native without it, and runs native alone when it works`, `says there is none in
+a browser`, `in the desktop app, hands the worker a port to the ONNX commands only`;
+(`packages/cutout/tests/upscale-tiles.test.ts`) `the native runtime goes first and moves to
+WebAssembly when it cannot open or run`. E2E in the desktop app (at the first desktop build
+on a test machine; no window here): Remove Background, Smart Upscale, the AI fill and Read
+aloud each give their result with `onnx` in the probe, and again with
+`gladoffice.native.off` set to `"1"`.

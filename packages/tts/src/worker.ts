@@ -1,13 +1,20 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * The speech worker (docs/spec/tts.md, 2 and 6): Kokoro v1.1-zh (q8) in onnxruntime-web's
- * WebAssembly build (the proof of concept found WebGPU no faster for this model), with the
+ * WebAssembly build (the proof of concept found WebGPU no faster for this model; the desktop app's native ONNX Runtime first,
+ * docs/spec/native-compute.md), with the
  * model, voices and G2P data from the build's speech folder (`tts/<hash>/`, gzipped pieces)
  * and the runtime from the one runtime folder (`ort/<hash>/`). Everything is downloaded once,
  * counted for the progress bar, and kept by the service worker.
  */
 import { downloadBytes, forgetStored, loadFile, readList } from '@gladoffice/heavy-files'
-import { openOrt, readOrt, runtimeBytes } from '@gladoffice/heavy-files/ort'
+import {
+  openOrt,
+  readOrt,
+  runtimeBytes,
+  withBackend,
+  type Backend,
+} from '@gladoffice/heavy-files/ort'
 import type { OpenedSpeech } from './engine'
 import { G2P_FILES, loadG2P } from './g2p/load'
 import { MODEL_FILE, ortModel, voiceFile } from './model'
@@ -18,23 +25,28 @@ const open: OpenSpeech = async ({ folder, ort }, progress, signal) => {
   const fetching = { signal }
   const [sizes, runtime] = await Promise.all([readList(folder, fetching), readOrt(ort, fetching)])
   const data = G2P_FILES
-  const total = downloadBytes(sizes, [MODEL_FILE, ...data]) + runtimeBytes(runtime, 'wasm')
-  let loaded = 0
-  const onBytes = (count: number) => progress((loaded += count), Math.max(total, loaded))
-  const load = (name: string) => loadFile(folder, name, sizes, onBytes, fetching)
-  const [model, onnx, files] = await Promise.all([
-    load(MODEL_FILE),
-    openOrt(runtime, 'wasm', onBytes, fetching),
-    Promise.all(data.map(async (name) => [name, await load(name)] as const)),
-  ])
-  const byName = new Map(files)
-  const session = await onnx.InferenceSession.create(model, {
-    executionProviders: ['wasm'],
-    graphOptimizationLevel: 'all',
-  })
+  const load = (name: string, onBytes: (count: number) => void) =>
+    loadFile(folder, name, sizes, onBytes, fetching)
+  const openOn = async (backend: Backend) => {
+    const total = downloadBytes(sizes, [MODEL_FILE, ...data]) + runtimeBytes(runtime, backend)
+    let loaded = 0
+    const onBytes = (count: number) => progress((loaded += count), Math.max(total, loaded))
+    const [model, onnx, files] = await Promise.all([
+      load(MODEL_FILE, onBytes),
+      openOrt(runtime, backend, onBytes, fetching),
+      Promise.all(data.map(async (name) => [name, await load(name, onBytes)] as const)),
+    ])
+    const session = await onnx.InferenceSession.create(model, {
+      executionProviders: [backend],
+      graphOptimizationLevel: 'all',
+    })
+    return { model: ortModel(onnx, session), byName: new Map(files) }
+  }
+  // the proof of concept found WebGPU no faster for this model, so it is never tried
+  const { model, byName } = await withBackend(openOn, async () => false)
   const voices = new Map<string, Promise<Float32Array>>()
   const speech: OpenedSpeech = {
-    model: ortModel(onnx, session),
+    model,
     g2p: await loadG2P(async (name) => {
       const bytes = byName.get(name)
       if (!bytes) throw new Error(`The speech files have no ${name}`)

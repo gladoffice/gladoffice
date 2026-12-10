@@ -1,0 +1,175 @@
+// SPDX-License-Identifier: Apache-2.0
+// docs/spec/native-compute.md, ONNX Runtime, The page's side: the desktop app's native ONNX
+// Runtime behind the subset of onnxruntime-web the models use, its tensors as raw bytes and
+// frames, and onnxruntime-web on any native failure. A stand-in plays the Rust side.
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { nativeFirst, runtimeBytes, withBackend } from '../src/ort'
+import {
+  NativeSession,
+  NativeTensor,
+  nativeOrt,
+  NATIVE_HELLO,
+  type NativeInvoke,
+} from '../src/native-onnx'
+import { serveNativeOnnx } from '../src/native-page'
+
+type Meta = { name: string; dtype: string; dims: number[]; offset: number; length: number }
+
+const json = (value: unknown) => new TextEncoder().encode(JSON.stringify(value))
+
+function frame(meta: unknown, bytes: Uint8Array = new Uint8Array(0)): Uint8Array {
+  const head = json(meta)
+  const out = new Uint8Array(4 + head.length + bytes.length)
+  new DataView(out.buffer).setUint32(0, head.length, true)
+  out.set(head, 4)
+  out.set(bytes, 4 + head.length)
+  return out
+}
+
+const loaded = (outputs: string[]) =>
+  json({
+    session: 7,
+    provider: 'cpu',
+    inputs: [{ name: 'a', dtype: 'float32', dims: [-1] }],
+    outputs: outputs.map((name) => ({ name, dtype: 'float32', dims: [-1] })),
+  })
+
+/** the Rust side's stand-in: a model whose outputs are its inputs, renamed `out_<name>` */
+function echoRuntime() {
+  const calls: { cmd: string; meta: unknown }[] = []
+  const invoke: NativeInvoke = async (cmd, bytes, meta) => {
+    calls.push({ cmd, meta })
+    if (cmd === 'native_onnx_load') return loaded(['out_a'])
+    if (cmd === 'native_onnx_run') {
+      const { inputs } = meta as { inputs: Meta[] }
+      return frame(
+        { outputs: inputs.map((input) => ({ ...input, name: `out_${input.name}` })), ms: 1 },
+        bytes,
+      )
+    }
+    return new Uint8Array(0)
+  }
+  return { invoke, calls }
+}
+
+afterEach(() => {
+  vi.restoreAllMocks()
+  delete (globalThis as { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__
+})
+
+describe('native ONNX session', () => {
+  it('opens a model, names its inputs and outputs, and releases it', async () => {
+    const { invoke, calls } = echoRuntime()
+    const session = await nativeOrt(invoke).InferenceSession.create(new Uint8Array([1, 2]))
+    expect(session.inputNames).toEqual(['a'])
+    expect(session.outputNames).toEqual(['out_a'])
+    await session.release()
+    expect(calls.map(({ cmd }) => cmd)).toEqual(['native_onnx_load', 'native_onnx_release'])
+    expect(calls[1]!.meta).toEqual({ session: 7 })
+  })
+
+  it('round-trips float32, int64 and uint8 tensors through a frame', async () => {
+    const { invoke, calls } = echoRuntime()
+    const session = await NativeSession.create(invoke, new Uint8Array(1))
+    // a view at an odd offset: the bytes sent are the view's, not its buffer's
+    const odd = new Uint8Array([9, 1, 2, 3]).subarray(1)
+    const out = await session.run({
+      u8: new NativeTensor('uint8', odd, [1, 3]),
+      f32: new NativeTensor('float32', Float32Array.from([1.5, -2]), [1, 2]),
+      i64: new NativeTensor('int64', BigInt64Array.from([3n, -4n]), [2]),
+    })
+    expect(Array.from(out.out_f32!.data as Float32Array)).toEqual([1.5, -2])
+    expect(out.out_f32!.dims).toEqual([1, 2])
+    expect(Array.from(out.out_i64!.data as BigInt64Array)).toEqual([3n, -4n])
+    expect(Array.from(out.out_u8!.data as Uint8Array)).toEqual([1, 2, 3])
+    const { session: id, inputs } = calls[1]!.meta as { session: number; inputs: Meta[] }
+    expect(id).toBe(7)
+    expect(inputs.map(({ dtype, offset, length }) => [dtype, offset, length])).toEqual([
+      ['uint8', 0, 3],
+      ['float32', 3, 8],
+      ['int64', 11, 16],
+    ])
+  })
+
+  it('refuses float16 before the call, and a tensor cut short', async () => {
+    expect(() => new NativeTensor('float16' as never, new Uint16Array(1) as never)).toThrow(
+      /float16/,
+    )
+    const short: NativeInvoke = async (cmd) =>
+      cmd === 'native_onnx_load'
+        ? loaded(['y'])
+        : frame(
+            { outputs: [{ name: 'y', dtype: 'float32', dims: [4], offset: 0, length: 16 }] },
+            new Uint8Array(8),
+          )
+    const session = await NativeSession.create(short, new Uint8Array(1))
+    await expect(session.run({})).rejects.toThrow(/cut short/)
+  })
+})
+
+describe('the native runtime first', () => {
+  it('falls back to onnxruntime-web when the native runtime fails, and warns once', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const tried: string[] = []
+    const run = async (backend: string) => {
+      tried.push(backend)
+      if (backend === 'native') throw new Error('no session')
+      return backend
+    }
+    const noGpu = async () => false
+    const native = async () => true
+    expect(await withBackend(run, noGpu, native)).toBe('wasm')
+    expect(await withBackend(run, noGpu, native)).toBe('wasm')
+    expect(tried).toEqual(['native', 'wasm', 'native', 'wasm'])
+    expect(warn).toHaveBeenCalledTimes(1)
+  })
+
+  it('never tries native without it, and runs native alone when it works', async () => {
+    const tried: string[] = []
+    const run = async (backend: string) => (tried.push(backend), backend)
+    expect(await withBackend(run, async () => false)).toBe('wasm')
+    expect(
+      await nativeFirst(
+        true,
+        async () => 'native',
+        async () => 'web',
+      ),
+    ).toBe('native')
+    expect(tried).toEqual(['wasm'])
+    expect(runtimeBytes({ folder: '', sizes: {} }, 'native')).toBe(0)
+  })
+})
+
+describe('the page serves a worker its native calls', () => {
+  it('says there is none in a browser', async () => {
+    const posted: unknown[] = []
+    serveNativeOnnx({ postMessage: (message: unknown) => void posted.push(message) } as Worker)
+    await vi.waitFor(() => expect(posted).toEqual([{ type: NATIVE_HELLO, port: null }]))
+  })
+
+  it('in the desktop app, hands the worker a port to the ONNX commands only', async () => {
+    vi.resetModules()
+    const invoke = vi.fn(async (cmd: string, _args?: unknown, _options?: unknown) =>
+      cmd === 'native_caps'
+        ? { version: 1, onnx: { providers: ['cpu'] }, sheets: false, libreoffice: null }
+        : new Uint8Array([5, 6]).buffer,
+    )
+    ;(globalThis as { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__ = { invoke }
+    const { serveNativeOnnx: serve } = await import('../src/native-page')
+    const posted: { type: string; port: MessagePort | null }[] = []
+    serve({ postMessage: (message: never) => void posted.push(message) } as unknown as Worker)
+    await vi.waitFor(() => expect(posted).toHaveLength(1))
+    const port = posted[0]!.port!
+    const call = (id: number, cmd: string) =>
+      new Promise<{ id: number; bytes?: Uint8Array; error?: string }>((resolve) => {
+        port.onmessage = ({ data }) => resolve(data)
+        port.postMessage({ id, cmd, bytes: new Uint8Array([1]), meta: { session: 3 } })
+      })
+    expect(await call(1, 'native_onnx_run')).toEqual({ id: 1, bytes: new Uint8Array([5, 6]) })
+    expect(invoke).toHaveBeenLastCalledWith('native_onnx_run', new Uint8Array([1]), {
+      headers: { 'x-native-meta': encodeURIComponent('{"session":3}') },
+    })
+    expect((await call(2, 'native_sheets_load')).error).toMatch(/not an ONNX command/)
+    port.close()
+  })
+})

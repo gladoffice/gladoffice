@@ -8,7 +8,8 @@
   "exports": {
     ".": "./src/download.ts",
     "./ort": "./src/ort.ts",
-    "./in-app": "./src/in-app.ts"
+    "./in-app": "./src/in-app.ts",
+    "./native-page": "./src/native-page.ts"
   },
   "scripts": {
     "typecheck": "node ../../tools/tsgo.mjs --noEmit",

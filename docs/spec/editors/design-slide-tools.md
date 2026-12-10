@@ -104,7 +104,9 @@ started`, `closing the editor closes an open Remove background dialog`).
 - **One-click remove** starts by itself when the dialog opens: U²-Net small (`u2netp`,
   fp16 weights, 2.4 MB) finds the subject and everything else becomes transparent. It
   runs in a Web Worker with onnxruntime-web (1.31.1), on WebGPU when the device has a
-  hardware adapter, else WebAssembly (also when WebGPU fails). The model and the runtime
+  hardware adapter, else WebAssembly (also when WebGPU fails); in the desktop app its native
+  ONNX Runtime first, with the same fallbacks (native-compute.md, ONNX Runtime, The page's
+  side). The model and the runtime
   download on first use from our own origin (architecture.md, Heavy files on use); the
   first time the dialog says "Downloads about 5 MB, once" (7 MB once the worker reports the
   WebGPU runtime, which is bigger) with a progress bar, then "Finding the subject…". Offline after
