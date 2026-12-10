@@ -4,6 +4,8 @@
 use serde_json::{json, Value};
 use tauri::ipc::{Request, Response};
 
+pub mod pdf_render;
+
 /// Rises only on an incompatible change of the probe's shape (native-compute.md).
 pub const CAPS_VERSION: u32 = 1;
 
@@ -16,6 +18,7 @@ fn caps() -> Value {
         "onnx": Value::Null,
         "sheets": false,
         "libreoffice": Value::Null,
+        "pdfRender": pdf_render::caps(),
     })
 }
 

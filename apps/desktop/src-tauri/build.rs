@@ -63,6 +63,9 @@ pub const COMMANDS: &[&str] = &[
     "openh264_licence",
     "native_caps",
     "native_echo",
+    "native_pdf_open",
+    "native_pdf_render",
+    "native_pdf_close",
 ];
 
 /// The content origin's pages (docs/spec/architecture.md, Outside content), built by the web
@@ -106,6 +109,13 @@ fn embed_usercontent() {
 
 fn main() {
     embed_usercontent();
+    // the bundles' PDFium folder must exist for any build; the release workflow stages the
+    // library into it (scripts/pdfium.mjs), other builds leave it empty and the app then
+    // draws PDF pages in the page's WASM PDFium (native-compute.md, PDF rendering)
+    let os = std::env::var("CARGO_CFG_TARGET_OS").unwrap_or_default();
+    if matches!(os.as_str(), "windows" | "linux" | "macos") {
+        std::fs::create_dir_all("target/pdfium").expect("the PDFium folder");
+    }
     tauri_build::try_build(
         tauri_build::Attributes::new()
             .app_manifest(tauri_build::AppManifest::new().commands(COMMANDS)),

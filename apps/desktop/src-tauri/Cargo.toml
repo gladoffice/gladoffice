@@ -47,6 +47,13 @@ tauri-plugin-updater = { version = "2", default-features = false, features = ["r
 # repository configures is ever run (docs/spec/git-folder.md, Saving in a git folder).
 gix = { version = "=0.90.0", default-features = false, features = ["sha1", "index"] }
 
+# Native PDF page rendering (docs/spec/native-compute.md, PDF rendering; owner decision,
+# 2026-12-10): PDFium as a shared library staged by scripts/pdfium.mjs and opened at run
+# time, the build pinned there being pdfium-render's newest API. No image crate: png is
+# already in the graph through Tauri's icons.
+pdfium-render = { version = "=0.9.7", default-features = false, features = ["pdfium_8179", "thread_safe"] }
+png = "0.18"
+
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"
 

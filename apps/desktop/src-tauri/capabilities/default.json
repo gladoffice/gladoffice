@@ -71,6 +71,9 @@
     "allow-openh264-finish",
     "allow-openh264-licence",
     "allow-native-caps",
-    "allow-native-echo"
+    "allow-native-echo",
+    "allow-native-pdf-open",
+    "allow-native-pdf-render",
+    "allow-native-pdf-close"
   ]
 }

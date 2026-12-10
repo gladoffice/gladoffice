@@ -660,7 +660,10 @@ pub fn run() {
             openh264::openh264_finish,
             openh264::openh264_licence,
             native::native_caps,
-            native::native_echo
+            native::native_echo,
+            native::pdf_render::native_pdf_open,
+            native::pdf_render::native_pdf_render,
+            native::pdf_render::native_pdf_close
         ])
         .setup(|app| {
             // the app's own settings (local agents, granted paths) are never a document
