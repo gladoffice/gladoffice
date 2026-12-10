@@ -53,7 +53,9 @@ export function decodeFrame(frame: Uint8Array): { meta: unknown; bytes: Uint8Arr
   const length = new DataView(frame.buffer, frame.byteOffset, 4).getUint32(0, true)
   const end = 4 + length
   if (end > frame.byteLength) throw new Error('The native frame’s metadata runs past its end.')
-  const meta: unknown = JSON.parse(new TextDecoder().decode(frame.subarray(4, end)))
+  // fatal, as Rust's reader: broken UTF-8 is an error, so the fallback runs
+  const text = new TextDecoder('utf-8', { fatal: true }).decode(frame.subarray(4, end))
+  const meta: unknown = JSON.parse(text)
   return { meta, bytes: frame.subarray(end) }
 }
 
