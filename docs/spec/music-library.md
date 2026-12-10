@@ -94,6 +94,13 @@ Inspirational and Presentation underscore; Genres › Upbeat pop; Games › Dung
 Romance, Space shooter and Town and tavern. Their labels are English in every language until
 translated. `light-electronic-f1` was renamed "Glass Lift", as `house-02` is "Glass Elevator".
 
+**One more Fable piece (owner request, 2026-12-10).** `kids-f3` "Slippers on the Stairs"
+(author "Claude Fable 5.2 medium", job `fable-one-1210`) fills a gap, replacing nothing: the
+Children's style had two pieces, both fast and in 4/4. It is a gentle 6/8 clarinet tune with
+celesta echoes, a flute middle section, ukulele, harp and pizzicato bass, F major, 92 BPM,
+70.4 s, balanced to the library level before the import. Its name and description come with
+the next translation batch.
+
 **M1 (owner approval, 2026-11-19).** The 1,100 pieces of the first three generator authors
 ("GPT 6 Astra high", "GPT 6 Astra xhigh", "GPT 6.1 Sol xhigh") were composed again by GPT-6.2
 Astra at max effort (author "GPT 6.2 Astra max", 86 styles, jobs `m1-B01-max` to `m1-B11-max`)
