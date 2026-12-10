@@ -1858,16 +1858,18 @@ style dialog show on the canvas and undo in one step`
   characters edit as a line there and are laid on the path when committed), and Move moves
   the text with its path (`textAt` translates `path` with the lettering and keeps `offset`);
   a free transform draws the text and its path through the text's transform. PSD: the text is written as
-  pixels with its text record as point text, and `TextSpec.path` is kept in the layer's
-  GladOffice data so the text reopens on its path here; Photoshop's own text-on-path record
-  (ag-psd `textPath`) is read and written in a later step. Built so far (branch
-  feat/beta-image-move-proposals): the drawing, Move, the AI and the Text tool's click (`pathAt`); the PSD data is
-  not built yet. The AI's `text` op takes
+  pixels with its text record as point text, and each text's path (moved with its lettering) is kept
+  in a GladOffice element of the file's XMP (`gladoffice:textPaths`, URI-encoded JSON by layer
+  id), so the text reopens on its path here; a missing or damaged record opens the texts as
+  point text. Photoshop's own text-on-path record lives in the type engine data, which
+  ag-psd reads (`textPath`) but cannot write, so Photoshop sees point text; reading
+  Photoshop's path texts is a later step. The AI's `text` op takes
   `path` (`[x, y]` points, a polyline) and `pathOffset`. Acceptance: `characters on a path
 follow its direction and stop at its end`, `a click on the work path with Text starts text
 on the path`, `a text on a path is drawn a character at a time along it, and moves with Move`, `the text op
 types on a path given as points from an offset`, `a text on
-a path reopens on its path from a PSD`.
+a path reopens on its path from a PSD`, `a damaged GladOffice record in a PSD's XMP opens the
+texts as point text`.
 
 ### More adjustments and filters
 

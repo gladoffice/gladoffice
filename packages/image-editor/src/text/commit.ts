@@ -14,6 +14,7 @@ import { contentBox } from '../transform'
 import { affineOf, compose, isMove, translate, type Affine } from './affine'
 import { drawText } from './draw'
 import { hasEffects, textExtra } from './extra'
+import { movedPath } from './on-path'
 import { aboveBaseline, canvasMeasure, cssFont, layoutLines, underline } from './layout'
 import { baseStyle, largest, runsOf, type Run } from './runs'
 
@@ -207,23 +208,6 @@ export function textAt(layer: Layer): TextSpec {
     ...(spec.runs ? { runs: runsOf(spec) } : {}),
     ...(spec.path ? { path: movedPath(spec.path, dx, dy) } : {}),
     box: { extra: { ...spec.box.extra }, css: spec.box.css },
-  }
-}
-
-const movedPath = ({ path, offset }: OnPath, dx: number, dy: number): OnPath => {
-  const by = (p: [number, number] | null): [number, number] | null => p && [p[0] + dx, p[1] + dy]
-  return {
-    path: {
-      closed: path.closed,
-      anchors: path.anchors.map((a) => ({
-        ...a,
-        x: a.x + dx,
-        y: a.y + dy,
-        in: by(a.in),
-        out: by(a.out),
-      })),
-    },
-    offset,
   }
 }
 

@@ -5,7 +5,8 @@
 // source with its runs. Runs in the format worker with psd.ts.
 import type { LayerTextData, TextStyle } from 'ag-psd'
 import type { Pixels } from '../pixels'
-import type { TextSource } from '../text/commit'
+import type { OnPath, TextSource } from '../text/commit'
+import { movedPath, onPathOf } from '../text/on-path'
 import { textExtra, VERTICAL_CSS } from '../text/extra'
 import { LINE, splitLines } from '../text/layout'
 import { baseStyle, fromRuns, normalize, runsOf, type Run, type RunStyle } from '../text/runs'
@@ -87,6 +88,45 @@ export function textToPsd(source: TextSource, pixels: Pixels): LayerTextData {
     style: styleOf(base),
     styleRuns: runs.map((r) => ({ length: r.text.length, style: styleOf(r.style) })),
   }
+}
+
+/** a text on a path's path where its lettering in `pixels` is now, for the file's XMP record */
+export function textPathToPsd(source: TextSource, pixels: Pixels): OnPath | undefined {
+  if (!source.spec.path) return undefined
+  const now = contentBox(pixels) ?? source.box
+  return movedPath(source.spec.path, now[0] - source.box[0], now[1] - source.box[1])
+}
+
+// Photoshop's own text-on-path record lives in the engine data, which ag-psd reads but does
+// not write, so the paths go in a GladOffice element of the file's XMP, by layer id
+const TAG = 'gladoffice:textPaths'
+
+/** the XMP packet that holds the text paths (layer id → path), URI-encoded JSON so no markup needs escaping */
+export function textPathsXmp(paths: Map<number, OnPath>): string {
+  const json = encodeURIComponent(JSON.stringify(Object.fromEntries(paths)))
+  return (
+    '<?xpacket begin="﻿" id="W5M0MpCehiHzreSzNTczkc9d"?>' +
+    '<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">' +
+    `<rdf:Description rdf:about="" xmlns:gladoffice="https://gladoffice.com/ns/image/1.0/"><${TAG}>${json}</${TAG}>` +
+    '</rdf:Description></rdf:RDF></x:xmpmeta><?xpacket end="w"?>'
+  )
+}
+
+/** the text paths in a file's XMP; a missing or damaged record gives none */
+export function textPathsFromXmp(xmp: string | undefined): Map<number, OnPath> {
+  const out = new Map<number, OnPath>()
+  const body = xmp && new RegExp(`<${TAG}>([^<]*)</${TAG}>`).exec(xmp)?.[1]
+  if (!body) return out
+  try {
+    const all = JSON.parse(decodeURIComponent(body)) as Record<string, unknown>
+    for (const [id, v] of Object.entries(all)) {
+      const path = onPathOf(v)
+      if (path) out.set(Number(id), path)
+    }
+  } catch {
+    // a damaged record: the texts open as point text
+  }
+  return out
 }
 
 /** a font name's family, and the bold or italic its PostScript style suffix says */

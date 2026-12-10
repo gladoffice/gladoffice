@@ -4,41 +4,73 @@
 import { describe, expect, it } from 'vitest'
 import type { LayerData } from '../src/codec'
 import { decodePsd, encodePsd } from '../src/formats/psd'
-import { familyOf, textFromPsd } from '../src/formats/psd-text'
+import { familyOf, textFromPsd, textPathsFromXmp } from '../src/formats/psd-text'
 import type { Affine } from '../src/text/affine'
 import type { TextSource } from '../src/text/commit'
 import { runsOf, type RunStyle } from '../src/text/runs'
 import { solid } from './harness'
 
-const A: RunStyle = { font: 'Noto Sans', size: 20, bold: false, italic: false, underline: false, color: '#112233' }
+const A: RunStyle = {
+  font: 'Noto Sans',
+  size: 20,
+  bold: false,
+  italic: false,
+  underline: false,
+  color: '#112233',
+}
 
 describe('PSD type layers', () => {
   it('PSD round trip of runs keeps the runs and the pixels', () => {
     const pixels = solid(40, 30, [0, 0, 0, 0])
     // the lettering's pixels: a block where the text was drawn
-    for (let y = 6; y < 20; y++) for (let x = 4; x < 30; x++) pixels.data.set([17, 34, 51, 255], (y * 40 + x) * 4)
+    for (let y = 6; y < 20; y++)
+      for (let x = 4; x < 30; x++) pixels.data.set([17, 34, 51, 255], (y * 40 + x) * 4)
     const runs = [
       { text: 'one ', style: A },
       { text: 'two', style: { ...A, size: 28, bold: true, color: '#ff0000' } },
       { text: '\nthree', style: { ...A, italic: true, underline: true } },
     ]
     const source: TextSource = {
-      spec: { x: 4, y: 5, value: 'one two\nthree', ...A, runs, box: { extra: { vertical: false, strokeWidth: 2, strokeColor: '#00ff00' }, css: '' } },
+      spec: {
+        x: 4,
+        y: 5,
+        value: 'one two\nthree',
+        ...A,
+        runs,
+        box: { extra: { vertical: false, strokeWidth: 2, strokeColor: '#00ff00' }, css: '' },
+      },
       box: [4, 6, 30, 20],
     }
     const layers: LayerData[] = [
-      { name: 'Background', visible: true, opacity: 1, pixels: solid(40, 30, [255, 255, 255, 255]) },
+      {
+        name: 'Background',
+        visible: true,
+        opacity: 1,
+        pixels: solid(40, 30, [255, 255, 255, 255]),
+      },
       { name: 'one two', visible: true, opacity: 1, pixels, text: source },
     ]
     const back = decodePsd(encodePsd(layers, 40, 30, solid(40, 30, [255, 255, 255, 255])))
     const text = back.layers[1]!.text!
     expect(text).toBeDefined()
     expect(runsOf(text.spec)).toEqual(runs)
-    expect(text.spec).toMatchObject({ x: 4, y: 5, value: 'one two\nthree', font: 'Noto Sans', size: 20 })
-    expect(text.spec.box.extra).toMatchObject({ vertical: false, strokeWidth: 2, strokeColor: '#00ff00' })
+    expect(text.spec).toMatchObject({
+      x: 4,
+      y: 5,
+      value: 'one two\nthree',
+      font: 'Noto Sans',
+      size: 20,
+    })
+    expect(text.spec.box.extra).toMatchObject({
+      vertical: false,
+      strokeWidth: 2,
+      strokeColor: '#00ff00',
+    })
     expect(text.box).toEqual([4, 6, 30, 20])
     // the pixels as drawn
-    expect([...back.layers[1]!.pixels.data.subarray((10 * 40 + 10) * 4, (10 * 40 + 10) * 4 + 4)]).toEqual([17, 34, 51, 255])
+    expect([
+      ...back.layers[1]!.pixels.data.subarray((10 * 40 + 10) * 4, (10 * 40 + 10) * 4 + 4),
+    ]).toEqual([17, 34, 51, 255])
     expect(back.layers[1]!.pixels.data[3]).toBe(0)
   })
 
@@ -51,7 +83,8 @@ describe('PSD type layers', () => {
 
   it("PSD round trip keeps a text's transform", () => {
     const pixels = solid(40, 30, [0, 0, 0, 0])
-    for (let y = 6; y < 20; y++) for (let x = 4; x < 30; x++) pixels.data.set([17, 34, 51, 255], (y * 40 + x) * 4)
+    for (let y = 6; y < 20; y++)
+      for (let x = 4; x < 30; x++) pixels.data.set([17, 34, 51, 255], (y * 40 + x) * 4)
     // turned a quarter clockwise and flipped, about a point of its own
     const transform: Affine = [0, 1, 1, 0, 3, -2]
     const source: TextSource = {
@@ -60,34 +93,108 @@ describe('PSD type layers', () => {
       transform,
     }
     const layers: LayerData[] = [
-      { name: 'Background', visible: true, opacity: 1, pixels: solid(40, 30, [255, 255, 255, 255]) },
+      {
+        name: 'Background',
+        visible: true,
+        opacity: 1,
+        pixels: solid(40, 30, [255, 255, 255, 255]),
+      },
       { name: 'Hi', visible: true, opacity: 1, pixels, text: source },
     ]
-    const back = decodePsd(encodePsd(layers, 40, 30, solid(40, 30, [255, 255, 255, 255]))).layers[1]!.text!
+    const back = decodePsd(encodePsd(layers, 40, 30, solid(40, 30, [255, 255, 255, 255])))
+      .layers[1]!.text!
     expect(back.spec).toMatchObject({ value: 'Hi', size: 20 })
     expect(back.transform!.slice(0, 4)).toEqual([0, 1, 1, 0])
     // drawn where it was: its anchor lands on the same picture point
     expect(anchorOf(back)).toEqual(anchorOf(source))
     // a text without a transform keeps none
-    const plain = decodePsd(encodePsd([layers[0]!, { ...layers[1]!, text: { ...source, transform: undefined } }], 40, 30, solid(40, 30, [255, 255, 255, 255])))
+    const plain = decodePsd(
+      encodePsd(
+        [layers[0]!, { ...layers[1]!, text: { ...source, transform: undefined } }],
+        40,
+        30,
+        solid(40, 30, [255, 255, 255, 255]),
+      ),
+    )
     expect(plain.layers[1]!.text!.transform).toBeUndefined()
+  })
+
+  it('a text on a path reopens on its path from a PSD', () => {
+    const pixels = solid(40, 30, [0, 0, 0, 0])
+    // drawn with its box at (4, 6), its lettering since moved 2 px right
+    for (let y = 6; y < 20; y++)
+      for (let x = 6; x < 32; x++) pixels.data.set([17, 34, 51, 255], (y * 40 + x) * 4)
+    const a = (x: number, y: number) => ({ x, y, in: null, out: null, smooth: false })
+    const path = {
+      path: {
+        closed: false,
+        anchors: [a(4, 20), { ...a(30, 20), in: [20, 10] as [number, number] }],
+      },
+      offset: 3,
+    }
+    const source: TextSource = {
+      spec: { x: 4, y: 5, value: 'Hi', ...A, box: { extra: {}, css: '' }, path },
+      box: [4, 6, 30, 20],
+    }
+    const plain: TextSource = {
+      spec: { x: 4, y: 5, value: 'Ho', ...A, box: { extra: {}, css: '' } },
+      box: [4, 6, 30, 20],
+    }
+    const layers: LayerData[] = [
+      { name: 'Hi', visible: true, opacity: 1, pixels, text: source },
+      { name: 'Ho', visible: true, opacity: 1, pixels: solid(40, 30, [0, 0, 0, 255]), text: plain },
+    ]
+    const back = decodePsd(encodePsd(layers, 40, 30, solid(40, 30, [255, 255, 255, 255])))
+    // the path where the lettering is now: moved with it, its offset kept
+    expect(back.layers[0]!.text!.spec.path).toEqual({
+      path: { closed: false, anchors: [a(6, 20), { ...a(32, 20), in: [22, 10] }] },
+      offset: 3,
+    })
+    expect(back.layers[1]!.text!.spec.path).toBeUndefined()
+  })
+
+  it("a damaged GladOffice record in a PSD's XMP opens the texts as point text", () => {
+    expect(textPathsFromXmp('<gladoffice:textPaths>%7B%22oops</gladoffice:textPaths>')).toEqual(
+      new Map(),
+    )
+    expect(textPathsFromXmp(undefined)).toEqual(new Map())
+    const bad = encodeURIComponent(
+      JSON.stringify({ 1: { path: { closed: false, anchors: 'no' }, offset: 1 } }),
+    )
+    expect(textPathsFromXmp(`<gladoffice:textPaths>${bad}</gladoffice:textPaths>`)).toEqual(
+      new Map(),
+    )
   })
 
   it("a Photoshop type layer's turn becomes its text's transform", () => {
     // 10 pt scaled twice and turned a quarter clockwise, its anchor at (50, 60)
-    const text = textFromPsd({ text: 'Hi', transform: [0, 2, -2, 0, 50, 60], style: { fontSize: 10 } }, solid(80, 80, [0, 0, 0, 0]))!
+    const text = textFromPsd(
+      { text: 'Hi', transform: [0, 2, -2, 0, 50, 60], style: { fontSize: 10 } },
+      solid(80, 80, [0, 0, 0, 0]),
+    )!
     expect(text.spec.size).toBe(20)
-    expect(text.transform!.map((v) => Math.round(v * 1000) / 1000 + 0)).toEqual([0, 1, -1, 0, 110, 10])
+    expect(text.transform!.map((v) => Math.round(v * 1000) / 1000 + 0)).toEqual([
+      0, 1, -1, 0, 110, 10,
+    ])
     expect(anchorOf(text)).toEqual([50, 60])
     // a plain scale stays in the sizes, without a transform
-    expect(textFromPsd({ text: 'Hi', transform: [2, 0, 0, 2, 50, 60], style: { fontSize: 10 } }, solid(80, 80, [0, 0, 0, 0]))!.transform).toBeUndefined()
+    expect(
+      textFromPsd(
+        { text: 'Hi', transform: [2, 0, 0, 2, 50, 60], style: { fontSize: 10 } },
+        solid(80, 80, [0, 0, 0, 0]),
+      )!.transform,
+    ).toBeUndefined()
   })
 
   it('a Photoshop font name gives its family and style', () => {
     expect(familyOf('ArialMT')).toEqual({ family: 'Arial', bold: false, italic: false })
     expect(familyOf('Arial-BoldItalicMT')).toEqual({ family: 'Arial', bold: true, italic: true })
     expect(familyOf('TimesNewRomanPSMT').family).toBe('Times New Roman')
-    expect(familyOf('SourceHanSansCN-Regular')).toEqual({ family: 'Source Han Sans CN', bold: false, italic: false })
+    expect(familyOf('SourceHanSansCN-Regular')).toEqual({
+      family: 'Source Han Sans CN',
+      bold: false,
+      italic: false,
+    })
     expect(familyOf('MyriadPro-Bold')).toEqual({ family: 'Myriad Pro', bold: true, italic: false })
     // a family name stays as it is
     expect(familyOf('Noto Sans').family).toBe('Noto Sans')
