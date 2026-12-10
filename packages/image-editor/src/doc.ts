@@ -26,13 +26,17 @@ export interface SavePoint {
 
 /**
  * the largest picture the editor edits here (docs/spec/image-editor.md, Document): only a
- * Chromium engine names its brands; WebKit, Firefox and Node (the command line) do not
+ * Chromium engine names its brands; WebKit, Firefox and Node (the command line) do not. A
+ * phone keeps 4096 px for its memory (Android Chrome as iOS)
  */
-export function editorLimits(nav?: { userAgentData?: { brands?: readonly { brand: string }[] } }): {
+export function editorLimits(nav?: {
+  userAgentData?: { brands?: readonly { brand: string }[]; mobile?: boolean }
+}): {
   side: number
   area: number
 } {
-  return nav?.userAgentData?.brands?.some((b) => b.brand === 'Chromium')
+  const ua = nav?.userAgentData
+  return ua?.brands?.some((b) => b.brand === 'Chromium') && !ua.mobile
     ? { side: 8192, area: 50_000_000 }
     : { side: 4096, area: 4096 * 4096 }
 }

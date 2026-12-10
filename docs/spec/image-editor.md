@@ -121,10 +121,11 @@ every layer and mask about the anchor in one undo step`. E2E (`e2e/web/image-edi
 - Pictures larger than the editor's largest size are scaled down when they open. That size
   (`editorLimits` and `fitScale`, `src/doc.ts`) depends on the engine (owner decision,
   2026-12-10; acceptance:
-  `a Chromium engine edits 8192 px a side and 50 MP; WebKit, Firefox and the command line 4096 px`):
-  - In a Chromium engine (Chrome, Edge, Windows desktop WebView2, Android Chrome; told by
-    `navigator.userAgentData`), it is 8192 px on the longer side and at most 50 MP. A
-    48 MP picture took about 1.2 GB and painted at 60 fps there.
+  `a Chromium engine edits 8192 px a side and 50 MP; phones, WebKit, Firefox and the command line 4096 px`):
+  - In a Chromium engine on a computer (Chrome, Edge, Windows desktop WebView2; told by
+    `navigator.userAgentData`, whose `mobile` keeps Android phones at 4096 px for their
+    memory), it is 8192 px on the longer side and at most 50 MP. A 48 MP picture took about
+    1.2 GB and painted at 60 fps there.
   - Everywhere else (WebKit: Safari, all iOS browsers, the macOS and Linux desktop apps;
     Firefox; the command line), it is 4096 px. Playwright's WebKit took 6.5 GB and about 1.3 s
     a brush frame on the same 48 MP picture (../tmp/image-size-limit/RESULT.md).
