@@ -18,7 +18,12 @@ const wait = (ms: number) => new Promise((done) => setTimeout(done, ms))
 
 function context(cwd: string) {
   const logs: string[] = []
-  const ctx: CommandContext = { cwd, env: process.env, log: (line) => logs.push(line), warn: () => {} }
+  const ctx: CommandContext = {
+    cwd,
+    env: process.env,
+    log: (line) => logs.push(line),
+    warn: () => {},
+  }
   return { ctx, logs }
 }
 
@@ -85,7 +90,8 @@ describe('the batch convert on several cores', () => {
     const { port1, port2 } = new MessageChannel()
     const convert: ConvertFile = async (file, to, out, _args, ctx) => {
       ctx.log(`converting ${file}`)
-      if (file === 'bad') throw new CliError(EXIT.usage, 'no route', { supported: [] }, { reason: 'unsupported' })
+      if (file === 'bad')
+        throw new CliError(EXIT.usage, 'no route', { supported: [] }, { reason: 'unsupported' })
       if (file === 'odd') throw new Error('broken')
       return { output: out!, detail: { to } }
     }
@@ -140,7 +146,8 @@ describe('the batch convert on several cores', () => {
         if (replies.length === 2) done()
       }),
     )
-    for (const id of [1, 2]) port1.postMessage({ id, file: 'f', to: 'png', out, args: parseArgs([]) })
+    for (const id of [1, 2])
+      port1.postMessage({ id, file: 'f', to: 'png', out, args: parseArgs([]) })
     await all
     port1.close()
     expect(replies).toEqual(

@@ -212,25 +212,30 @@ async function batch(
   })
   const jobs = planned.flatMap((job) => ('to' in job ? [job] : []))
   let started = 0
-  const outcomes = await runner.run(jobs, async ({ input, to, out }) => {
-    ctx.log(`${++started} of ${jobs.length}: ${basename(input)}`)
-    try {
-      const file = resolveInput(input, ctx, 'any', flagString(args, 'password'))
-      return { done: await runner.convert(file, to!, out!, args, ctx) }
-    } catch (error) {
-      return {
-        failure:
-          error instanceof CliError
-            ? error
-            : // a file made with a newer GladOffice keeps its own code (result.ts)
-              (newerFormatError(error) ??
-              new CliError(
-                EXIT.conversion,
-                error instanceof Error ? error.message : String(error),
-              )),
+  type Outcome = { done: Awaited<ReturnType<ConvertFile>> } | { failure: CliError }
+  const outcomes = await runner.run(
+    jobs,
+    async ({ input, to, out }): Promise<Outcome> => {
+      ctx.log(`${++started} of ${jobs.length}: ${basename(input)}`)
+      try {
+        const file = resolveInput(input, ctx, 'any', flagString(args, 'password'))
+        return { done: await runner.convert(file, to!, out!, args, ctx) }
+      } catch (error) {
+        return {
+          failure:
+            error instanceof CliError
+              ? error
+              : // a file made with a newer GladOffice keeps its own code (result.ts)
+                (newerFormatError(error) ??
+                new CliError(
+                  EXIT.conversion,
+                  error instanceof Error ? error.message : String(error),
+                )),
+        }
       }
-    }
-  }, (job) => jobWeight(job.input, job.to!))
+    },
+    (job) => jobWeight(job.input, job.to!),
+  )
 
   // reported in input order, whatever order the files finished in
   const converted: { input: string; output: string }[] = []

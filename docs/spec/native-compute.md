@@ -96,13 +96,13 @@ run`, and the existing tests (one host at a time, Cancel, progress).
 several workers up to the limit`, `a crashed worker rejects only its own requests`;
   (`batch.test.ts`) `a picture over the bytes budget converts alone`; (`map-limited.test.ts`)
   `the weights in flight stay within the budget and a heavier item runs alone`, `a limit that
-  is not a number runs one at a time`.
+is not a number runs one at a time`.
 - Unit (`packages/cli/tests/convert-pool.test.ts`): `the report keeps the input order when
 files finish in another order`, `a worker's answer and error reach the batch as the file's
 result`, `two files that run at once never overwrite one output, and the written files are
 reported`, `a picture or a Word PDF weighs at least half the bytes budget: two browsers at
 once`, `the worker pool runs up to its size at once and a crashed worker fails only its file`
-(a worker that exits fails its file too, and its files reach the command's list); `packages/cli/tests/convert-batch.test.ts` unchanged.
+  (a worker that exits fails its file too, and its files reach the command's list); `packages/cli/tests/convert-batch.test.ts` unchanged.
 - E2E (later, Chromium): `e2e/web/batch-convert.spec.ts`, `e2e/web/image-batch.spec.ts`,
   `e2e/web/batch-convert-dialog-exports.spec.ts`.
 
@@ -122,3 +122,19 @@ agents kept its load at 25–58 (the load average at each run's start is noted).
 Documents through hidden editors are unchanged (one at a time). The dev server misplaces the
 AVIF encoder's WebAssembly (its optimized dependencies), so the measuring script served that
 file from `node_modules`; a built preview serves it itself.
+
+The CLI's batch convert, built (`node packages/cli/bin/gladoffice convert … --out <dir>`),
+`GLADOFFICE_CONVERT_JOBS=1` (one at a time, as before) and the pool (4 here) alternating;
+seconds, the load average at each run's start in brackets. 20 PNG photos of 1200 × 900 with
+noise to WebP (the browser's codec, a headless Chromium per file); 10 documents: 4 DOCX → PDF
+(a Chromium per file), 3 XLSX → CSV, 3 Markdown → DOCX. The `--json` reports of both are the
+same but for the folder name.
+
+| Batch        | One at a time                                           | Pool, before the two-browser cap | Pool, two browsers at most |
+| ------------ | ------------------------------------------------------- | -------------------------------- | -------------------------- |
+| 20 pictures  | 81.9 (66), 57.6 (68), 105.7 (59), 82.0 (90), 104.9 (84) | 36.0 (62), 27.8 (51), 26.8 (78)  | 48.8 (77), 39.0 (88)       |
+| 10 documents | 21.1 (62), 23.1 (61), 22.8 (61), 29.8 (50), 31.2 (85)   | 11.1 (58), 12.8 (60), 17.2 (65)  | 26.5 (72), 21.6 (90)       |
+
+The pool is kept for every route: it helped both batches, also with the browsers capped at two
+(the review's memory limit, B-P2a), at a load of 50–90 from other agents; with fewer
+browsers at once the documents gain least, as their time is the browsers'.
