@@ -64,6 +64,7 @@ import { askConfirm } from './lib/dialogs.svelte'
 import { version } from './brand'
 import { registerServiceWorker, takeNewestWorker } from './service-worker'
 import {
+  servesBuild,
   sessionStore,
   STALE_BUILD_EVENT,
   staleChunkHandler,
@@ -235,14 +236,12 @@ const onStaleChunk = staleChunkHandler({
   dirty: hasUnsavedWork,
   online: () => navigator.onLine,
   // past the service worker (it leaves a URL with a query to the network) and any cache
-  reachable: () =>
-    fetch(new URL(`sw.js?reachable=${Date.now()}`, document.baseURI), {
-      method: 'HEAD',
-      cache: 'no-store',
-    }).then(
-      () => true,
-      () => false,
-    ),
+  release: () =>
+    fetch(new URL(`./?release=${Date.now()}`, document.baseURI), { cache: 'no-store' })
+      .then((answer) =>
+        answer.ok ? answer.text().then((html) => !servesBuild(html, import.meta.url)) : undefined,
+      )
+      .catch(() => undefined),
   reload: reloadForNewRelease,
   offer: () =>
     notify(

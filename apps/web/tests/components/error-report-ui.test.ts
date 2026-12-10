@@ -75,6 +75,22 @@ it('a known browser limit shows the plain heading and no Try again or bug report
   expect(panel.queryByRole('link', { name: 'githubIssues' })).toBeNull()
 })
 
+it("an editor whose code failed to load shows the connection text and copies the browser's error", async () => {
+  const tab = new Tab('t8', 'image', 'photo.jpg', undefined, false)
+  tab.failure = true
+  tab.failureMessage = 'Importing a module script failed.'
+  workspace.active = tab.id
+  component = mount(EditorPanel, { target: document.body, props: { tab } })
+  flushSync()
+  const panel = within(document.body)
+  expect(panel.getByText('editorLoadFailed')).toBeTruthy()
+  expect(panel.queryByText(/Importing a module script failed/)).toBeNull()
+  await fireEvent.click(panel.getByRole('button', { name: 'copyErrorDetails' }))
+  await vi.waitFor(() => expect(clipboard).toHaveLength(1))
+  expect(clipboard[0]).toContain('Error: Importing a module script failed.')
+  expect(clipboard[0]).toContain('Editor: image')
+})
+
 it("the failure panel opens the issue page and copies a report with the editor's stack", async () => {
   const tab = new Tab('t1', 'sheets', 'Q3 forecast.xlsx', undefined, false)
   tab.failure = 'The workbook Q3 forecast could not be read.'

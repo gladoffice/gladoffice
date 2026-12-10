@@ -609,6 +609,7 @@ function armLoading(tab: Tab): void {
     tab.failure = true
     tab.failureLimit = false
     tab.failureStack = undefined
+    tab.failureMessage = undefined
   }, 15_000)
 }
 let pageDownloads: PerformanceObserver | undefined
