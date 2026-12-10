@@ -11,7 +11,6 @@ use std::sync::{Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
 use serde::Deserialize;
-use tauri::ipc::{Request, Response};
 
 /// Long enough for a large workbook; a hung LibreOffice must not hold a file open forever.
 const TIMEOUT: Duration = Duration::from_secs(180);
@@ -367,22 +366,22 @@ fn hide_window(_command: &mut Command) {}
 
 /// The document is the raw body; `{from, to, filter?}` is the `x-native-meta` header.
 /// Answers the converted document's bytes.
-#[tauri::command]
-pub async fn native_libreoffice_convert(request: Request<'_>) -> Result<Response, String> {
-    let meta = match super::request_meta(&request)? {
+pub async fn native_libreoffice_convert(
+    meta: serde_json::Value,
+    body: Option<&[u8]>,
+) -> Result<Vec<u8>, String> {
+    let meta = match meta {
         serde_json::Value::Null => return Err("The conversion request has no metadata.".into()),
         meta => serde_json::from_value::<Meta>(meta).map_err(|e| e.to_string())?,
     };
-    let bytes = crate::body_bytes(request.body())
+    let bytes = body
         .ok_or("The conversion request has no document.")?
-        .into_owned();
+        .to_vec();
     let soffice = installed()
         .ok_or("LibreOffice is not installed.")?
         .path
         .clone();
-    super::blocking(move || pool().convert(&soffice, &bytes, &meta, TIMEOUT))
-        .await?
-        .map(Response::new)
+    super::blocking(move || pool().convert(&soffice, &bytes, &meta, TIMEOUT)).await?
 }
 
 #[cfg(test)]

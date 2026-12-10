@@ -3,7 +3,7 @@
 // without it the tests that draw say so and pass, as the app then has no native renderer.
 use super::*;
 
-const MATRIX: &str = "../../../e2e/fixtures/conversion-matrix/matrix.pdf";
+const MATRIX: &str = "../../../../e2e/fixtures/conversion-matrix/matrix.pdf";
 /// The page's WASM PDFium drew this (apps/pdf/tests/engine/native-render-reference.test.ts).
 const MATRIX_WASM_PAGE1: &str = "tests/fixtures/matrix-page1-wasm-scale1.png";
 

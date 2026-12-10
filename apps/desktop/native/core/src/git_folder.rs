@@ -3,11 +3,9 @@
 //! small interface the app needs from git (`GitStore`) and the commands. The git library is
 //! behind the trait, in `git_gix.rs`; nothing here knows which one it is.
 use std::path::{Path, PathBuf};
-use std::sync::Mutex;
+use std::sync::{Arc, Mutex};
 
 use serde::Serialize;
-use tauri::ipc::Response;
-use tauri::{Manager, State};
 
 use crate::{granted_paths, write_atomically, Grants};
 
@@ -207,41 +205,33 @@ fn document_granted(grants: &Grants, path: &str) -> Result<(), String> {
     Ok(())
 }
 
-#[tauri::command]
-pub fn git_folders(git: State<'_, GitFolders>) -> Vec<String> {
+
+pub fn git_folders(git: &GitFolders) -> Vec<String> {
     git.folders()
 }
 
 /// Turn history on for `folder`, picked with the folder dialog, which must hold `document`.
-#[tauri::command]
 pub async fn git_folder_enable(
-    app: tauri::AppHandle,
-    grants: State<'_, Grants>,
+    git: &Arc<GitFolders>,
+    grants: &Grants,
     folder: String,
     document: String,
 ) -> Result<String, String> {
     grants.check_folder(&folder)?;
-    document_granted(&grants, &document)?;
-    with_git(&app, move |git| git.enable(&folder, &document)).await
+    document_granted(grants, &document)?;
+    with_git(git, move |git| git.enable(&folder, &document)).await
 }
 
 /// Stop keeping history for the folder that holds `path` (the repository stays).
-#[tauri::command]
-pub fn git_folder_disable(
-    grants: State<'_, Grants>,
-    git: State<'_, GitFolders>,
-    path: String,
-) -> Result<Option<String>, String> {
-    document_granted(&grants, &path)?;
+pub fn git_folder_disable(grants: &Grants, git: &GitFolders, path: String) -> Result<Option<String>, String> {
+    document_granted(grants, &path)?;
     git.disable(&path)
 }
 
 /// The folder turned on that holds `path`, or None.
-#[tauri::command]
-pub fn git_folder_of(git: State<'_, GitFolders>, path: String) -> Option<String> {
+pub fn git_folder_of(git: &GitFolders, path: String) -> Option<String> {
     git.folder_of(&path)
 }
-
 /// The files a save produced, framed as `git_read` frames them (`u32` name length, name,
 /// `u32` size, bytes, little-endian).
 fn unframe(mut bytes: &[u8]) -> Result<Files, String> {
@@ -270,20 +260,13 @@ fn unframe(mut bytes: &[u8]) -> Result<Files, String> {
     Ok(files)
 }
 
-/// A request header, percent-encoded by the page.
-fn header(request: &tauri::ipc::Request<'_>, name: &str) -> Result<String, String> {
-    let value = request.headers().get(name).and_then(|value| value.to_str().ok()).ok_or("The request is incomplete.")?;
-    crate::percent_decode(value)
-}
-
-/// A save's files, decoded from the request's framed body as it is (one copy of the files,
-/// moved to the blocking pool after); None when the body is empty.
-fn files_of(request: &tauri::ipc::Request<'_>) -> Result<Option<Files>, String> {
-    let body = crate::body_bytes(request.body()).unwrap_or_default();
+/// A save's files, decoded from the framed body as it is (one copy of the files, moved to
+/// the blocking pool after); None when the body is empty.
+fn files_of(body: &[u8]) -> Result<Option<Files>, String> {
     if body.is_empty() {
         Ok(None)
     } else {
-        unframe(&body).map(Some)
+        unframe(body).map(Some)
     }
 }
 
@@ -303,106 +286,98 @@ pub(crate) async fn in_turn<P: Send + 'static, T: Send + 'static>(
 ) -> Result<T, String> {
     let _turn = serial.lock().await;
     let input = take();
-    tauri::async_runtime::spawn_blocking(move || work(input))
+    crate::rt::spawn_blocking(move || work(input))
         .await
         .map_err(|_| "The history folder could not be used.".to_string())?
 }
 
 /// `work` given the app's history folders and what `take` copied, in turn (`in_turn`).
 async fn with_git_taking<P: Send + 'static, T: Send + 'static>(
-    app: &tauri::AppHandle,
+    git: &Arc<GitFolders>,
     take: impl FnOnce() -> P,
     work: impl FnOnce(&GitFolders, P) -> Result<T, String> + Send + 'static,
 ) -> Result<T, String> {
-    let git = app.state::<GitFolders>();
-    let app = app.clone();
-    in_turn(&git.serial, take, move |input| work(&app.state::<GitFolders>(), input)).await
+    let shared = git.clone();
+    in_turn(&git.serial, take, move |input| work(&shared, input)).await
 }
 
 /// `work` given the app's history folders, in turn (`in_turn`).
 async fn with_git<T: Send + 'static>(
-    app: &tauri::AppHandle,
+    git: &Arc<GitFolders>,
     work: impl FnOnce(&GitFolders) -> Result<T, String> + Send + 'static,
 ) -> Result<T, String> {
-    with_git_taking(app, || (), move |git, ()| work(git)).await
+    with_git_taking(git, || (), move |git, ()| work(git)).await
 }
 
-/// What a save's files (the body) change against the last version; the path is a header.
-#[tauri::command]
+/// What a save's files (the framed body) change against the last version.
 pub async fn git_changes(
-    app: tauri::AppHandle,
-    grants: State<'_, Grants>,
-    request: tauri::ipc::Request<'_>,
+    git: &Arc<GitFolders>,
+    grants: &Grants,
+    path: String,
+    body: &[u8],
 ) -> Result<Vec<String>, String> {
-    let path = header(&request, "path")?;
-    document_granted(&grants, &path)?;
+    document_granted(grants, &path)?;
     with_git_taking(
-        &app,
-        || files_of(&request),
+        git,
+        || files_of(body),
         move |git, files| git.store().changes(&git.document(&path)?, &files?.unwrap_or_default()),
     )
     .await
 }
 
 /// Commit the document: the bytes its save produced (the body, framed), or what is on disk
-/// (an empty body: turning on); the path and message are percent-encoded headers.
-#[tauri::command]
+/// (an empty body: turning on).
 pub async fn git_commit(
-    app: tauri::AppHandle,
-    grants: State<'_, Grants>,
-    request: tauri::ipc::Request<'_>,
+    git: &Arc<GitFolders>,
+    grants: &Grants,
+    path: String,
+    message: String,
+    body: &[u8],
 ) -> Result<Option<String>, String> {
-    let (path, message) = (header(&request, "path")?, header(&request, "message")?);
-    document_granted(&grants, &path)?;
+    document_granted(grants, &path)?;
     with_git_taking(
-        &app,
-        || files_of(&request),
+        git,
+        || files_of(body),
         move |git, files| git.store().commit(&git.document(&path)?, &message, files?.as_ref()),
     )
     .await
 }
 
-#[tauri::command]
-pub async fn git_log(app: tauri::AppHandle, grants: State<'_, Grants>, path: String) -> Result<Vec<Version>, String> {
-    document_granted(&grants, &path)?;
-    with_git(&app, move |git| git.store().log(&git.document(&path)?, LOG_LIMIT)).await
+pub async fn git_log(git: &Arc<GitFolders>, grants: &Grants, path: String) -> Result<Vec<Version>, String> {
+    document_granted(grants, &path)?;
+    with_git(git, move |git| git.store().log(&git.document(&path)?, LOG_LIMIT)).await
 }
 
-#[tauri::command]
 pub async fn git_read(
-    app: tauri::AppHandle,
-    grants: State<'_, Grants>,
+    git: &Arc<GitFolders>,
+    grants: &Grants,
     path: String,
     version: String,
     entries: Option<Vec<String>>,
-) -> Result<Response, String> {
-    document_granted(&grants, &path)?;
-    let bytes =
-        with_git(&app, move |git| git.store().read(&git.document(&path)?, &version, entries.as_deref())).await?;
-    Ok(Response::new(bytes))
+) -> Result<Vec<u8>, String> {
+    document_granted(grants, &path)?;
+    with_git(git, move |git| git.store().read(&git.document(&path)?, &version, entries.as_deref())).await
 }
 
-#[tauri::command]
 pub async fn git_compare(
-    app: tauri::AppHandle,
-    grants: State<'_, Grants>,
+    git: &Arc<GitFolders>,
+    grants: &Grants,
     path: String,
     version: String,
 ) -> Result<Comparison, String> {
-    document_granted(&grants, &path)?;
-    with_git(&app, move |git| git.store().compare(&git.document(&path)?, &version)).await
+    document_granted(grants, &path)?;
+    with_git(git, move |git| git.store().compare(&git.document(&path)?, &version)).await
 }
 
-#[tauri::command]
 pub async fn git_set_note(
-    app: tauri::AppHandle,
-    grants: State<'_, Grants>,
+    git: &Arc<GitFolders>,
+    grants: &Grants,
     path: String,
     version: String,
     note: String,
 ) -> Result<(), String> {
-    document_granted(&grants, &path)?;
-    with_git(&app, move |git| git.store().set_note(&git.document(&path)?, &version, note.trim())).await
+    document_granted(grants, &path)?;
+    with_git(git, move |git| git.store().set_note(&git.document(&path)?, &version, note.trim())).await
 }
 
 #[cfg(test)]

@@ -5,7 +5,6 @@ use std::cell::Cell;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use serde_json::{json, Value};
-use tauri::ipc::{Request, Response};
 
 #[cfg(desktop)]
 pub mod image_encode;
@@ -26,8 +25,7 @@ pub mod trace;
 /// The mobile app keeps the WASM engine (native-compute.md, Sheets).
 #[cfg(mobile)]
 pub mod sheets {
-    #[tauri::command]
-    pub fn native_sheets_call() -> Result<tauri::ipc::Response, String> {
+    pub async fn native_sheets_call(_: String, _: Option<&[u8]>) -> Result<Vec<u8>, String> {
         Err("The native spreadsheet engine is desktop-only.".into())
     }
     pub fn caps() -> serde_json::Value {
@@ -38,18 +36,15 @@ pub mod sheets {
 /// ONNX Runtime).
 #[cfg(mobile)]
 pub mod onnx {
-    use tauri::ipc::Response;
+    use serde_json::Value;
     const DESKTOP_ONLY: &str = "Native AI inference is desktop-only.";
-    #[tauri::command]
-    pub fn native_onnx_load() -> Result<Response, String> {
+    pub async fn native_onnx_load(_: Value, _: Option<&[u8]>) -> Result<Vec<u8>, String> {
         Err(DESKTOP_ONLY.into())
     }
-    #[tauri::command]
-    pub fn native_onnx_run() -> Result<Response, String> {
+    pub async fn native_onnx_run(_: Value, _: Option<&[u8]>) -> Result<Vec<u8>, String> {
         Err(DESKTOP_ONLY.into())
     }
-    #[tauri::command]
-    pub fn native_onnx_release() -> Result<Response, String> {
+    pub async fn native_onnx_release(_: Value, _: Option<&[u8]>) -> Result<Vec<u8>, String> {
         Err(DESKTOP_ONLY.into())
     }
     pub fn caps() -> serde_json::Value {
@@ -60,8 +55,7 @@ pub mod onnx {
 /// Image encoding).
 #[cfg(mobile)]
 pub mod image_encode {
-    #[tauri::command]
-    pub fn native_image_encode() -> Result<tauri::ipc::Response, String> {
+    pub async fn native_image_encode(_: serde_json::Value, _: Option<&[u8]>) -> Result<Vec<u8>, String> {
         Err("Native image encoding is desktop-only.".into())
     }
     pub fn caps() -> serde_json::Value {
@@ -72,18 +66,15 @@ pub mod image_encode {
 /// (native-compute.md, PDF rendering).
 #[cfg(mobile)]
 pub mod pdf_render {
-    use tauri::ipc::Response;
+    use serde_json::Value;
     const DESKTOP_ONLY: &str = "Native PDF rendering is desktop-only.";
-    #[tauri::command]
-    pub fn native_pdf_open() -> Result<Response, String> {
+    pub async fn native_pdf_open(_: Value, _: Option<&[u8]>) -> Result<Vec<u8>, String> {
         Err(DESKTOP_ONLY.into())
     }
-    #[tauri::command]
-    pub fn native_pdf_render() -> Result<Response, String> {
+    pub async fn native_pdf_render(_: Value, _: Option<&[u8]>) -> Result<Vec<u8>, String> {
         Err(DESKTOP_ONLY.into())
     }
-    #[tauri::command]
-    pub fn native_pdf_close() -> Result<bool, String> {
+    pub async fn native_pdf_close(_: Value, _: Option<&[u8]>) -> Result<bool, String> {
         Err(DESKTOP_ONLY.into())
     }
     pub fn caps() -> serde_json::Value {
@@ -94,10 +85,7 @@ pub mod pdf_render {
 /// Rises only on an incompatible change of the probe's shape (native-compute.md).
 pub const CAPS_VERSION: u32 = 1;
 
-/// The page's metadata header of a native command (percent-encoded JSON).
-pub const META_HEADER: &str = "x-native-meta";
-
-fn caps() -> Value {
+pub fn caps() -> Value {
     json!({
         "version": CAPS_VERSION,
         "onnx": onnx::caps(),
@@ -113,7 +101,6 @@ fn caps() -> Value {
 
 /// Async and off the main thread: the first probe opens ONNX Runtime and, on Linux, NVIDIA's
 /// libraries, which can take a second on a cold disk (a sync command runs on the UI thread).
-#[tauri::command]
 pub async fn native_caps() -> Result<Value, String> {
     blocking(caps).await
 }
@@ -153,7 +140,7 @@ pub fn abort_outside_native_commands() {
 pub async fn blocking<T: Send + 'static>(
     work: impl FnOnce() -> T + Send + 'static,
 ) -> Result<T, String> {
-    tauri::async_runtime::spawn_blocking(move || {
+    crate::rt::spawn_blocking(move || {
         IN_NATIVE.with(|on| on.set(true));
         NATIVE_JOBS.fetch_add(1, Ordering::SeqCst);
         let answer = std::panic::catch_unwind(std::panic::AssertUnwindSafe(work));
@@ -177,31 +164,11 @@ pub async fn blocking<T: Send + 'static>(
 
 /// Returns its raw body unchanged: the IPC round trip measured in the real webview
 /// (native-compute.md, IPC throughput). Async, so a 64 MB copy stays off the main thread.
-#[tauri::command]
-pub async fn native_echo(request: Request<'_>) -> Result<Response, String> {
-    let bytes = crate::body_bytes(request.body()).ok_or("The request has no body.")?;
-    Ok(Response::new(bytes.into_owned()))
-}
-
-/// The metadata JSON of a request, from its `x-native-meta` header; `Null` without one.
-#[allow(dead_code)] // the feature modules' commands read it
-pub fn request_meta(request: &Request<'_>) -> Result<Value, String> {
-    let Some(header) = request.headers().get(META_HEADER) else {
-        return Ok(Value::Null);
-    };
-    let encoded = header
-        .to_str()
-        .map_err(|_| "The request's metadata is not text.")?;
-    meta_from_header(encoded)
-}
-
-fn meta_from_header(encoded: &str) -> Result<Value, String> {
-    let text = crate::percent_decode(encoded)?;
-    serde_json::from_str(&text).map_err(|e| format!("The request's metadata is not JSON: {e}"))
+pub async fn native_echo(_meta: Value, body: Option<&[u8]>) -> Result<Vec<u8>, String> {
+    Ok(body.ok_or("The request has no body.")?.to_vec())
 }
 
 /// A frame: the JSON's length (u32, little-endian), the JSON, then the bytes.
-#[allow(dead_code)] // the feature modules' commands answer with it
 pub fn encode_frame(meta: &Value, bytes: &[u8]) -> Result<Vec<u8>, String> {
     let json = serde_json::to_vec(meta).map_err(|e| e.to_string())?;
     let len = u32::try_from(json.len()).map_err(|_| "The metadata is too large.")?;
@@ -251,19 +218,20 @@ mod tests {
 
     #[test]
     fn a_panicking_command_answers_an_error_and_the_next_call_works() {
-        let failed = tauri::async_runtime::block_on(blocking(|| -> u32 {
+        let failed = crate::rt::block_on(blocking(|| -> u32 {
             panic!("a deliberate test panic")
         }));
         assert_eq!(
             failed,
             Err("The native code stopped on an internal error. a deliberate test panic".into())
         );
-        assert_eq!(tauri::async_runtime::block_on(blocking(|| 7)), Ok(7));
+        assert_eq!(crate::rt::block_on(blocking(|| 7)), Ok(7));
     }
 
     #[test]
     fn the_release_build_unwinds_so_a_panic_can_be_caught() {
-        let manifest = include_str!("../../Cargo.toml");
+        // the workspace's, which sets the profile of the addon and the engine
+        let manifest = include_str!("../../../Cargo.toml");
         let release = manifest.split("[profile.release]").nth(1).unwrap();
         let release = release.split("\n[").next().unwrap();
         assert!(release.contains("panic = \"unwind\""), "{release}");
@@ -273,7 +241,7 @@ mod tests {
     fn a_panic_is_caught_only_inside_a_native_command() {
         // test threads are named, as the app's main thread and tokio's workers are
         assert!(!caught_here());
-        let inside = tauri::async_runtime::block_on(blocking(|| {
+        let inside = crate::rt::block_on(blocking(|| {
             let helper = std::thread::spawn(caught_here).join().unwrap();
             (caught_here(), helper)
         }));
@@ -290,24 +258,24 @@ mod tests {
         for entry in std::fs::read_dir(folder).unwrap() {
             let path = entry.unwrap().path();
             let source = std::fs::read_to_string(&path).unwrap();
-            for (at, _) in source.match_indices("#[tauri::command]") {
+            for (at, _) in source.match_indices("pub async fn native_") {
                 let indent = source[..at].rsplit('\n').next().unwrap();
                 if !indent.trim().is_empty() {
                     continue; // this test's own text
                 }
                 let rest = &source[at..];
                 let body = &rest[..rest.find(&format!("\n{indent}}}\n")).unwrap()];
-                let name = format!("{}: {}", path.display(), body.lines().nth(1).unwrap());
+                let name = format!("{}: {}", path.display(), body.lines().next().unwrap());
                 commands += 1;
                 if body.contains("async fn native_echo(") {
                     continue;
                 }
-                if body.contains("async fn") {
+                if indent.is_empty() {
                     assert!(body.contains("blocking("), "{name} does not use blocking");
                 } else {
-                    assert_eq!(body.lines().count(), 3, "{name}: a stub only answers Err");
+                    assert_eq!(body.lines().count(), 2, "{name}: a mobile stub only answers Err");
                     assert!(
-                        body.lines().nth(2).unwrap().trim().starts_with("Err("),
+                        body.lines().nth(1).unwrap().trim().starts_with("Err("),
                         "{name}"
                     );
                 }
@@ -329,17 +297,6 @@ mod tests {
         let (back, bytes) = decode_frame(&frame).unwrap();
         assert_eq!(back, meta);
         assert_eq!(bytes, payload.as_slice());
-    }
-
-    #[test]
-    fn the_metadata_header_reads_what_the_page_encodes() {
-        // encodeURIComponent(JSON.stringify({ name: 'ü %', shape: [1, 3] }))
-        let header = "%7B%22name%22%3A%22%C3%BC%20%25%22%2C%22shape%22%3A%5B1%2C3%5D%7D";
-        assert_eq!(
-            meta_from_header(header).unwrap(),
-            json!({ "name": "ü %", "shape": [1, 3] })
-        );
-        assert!(meta_from_header("%7B").is_err());
     }
 
     #[test]

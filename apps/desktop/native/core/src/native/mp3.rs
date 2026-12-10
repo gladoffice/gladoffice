@@ -3,7 +3,6 @@
 // wrapper (tools/mp3-wasm, rusty_mp3) compiled natively: the same file, byte for byte on Linux.
 use serde::Deserialize;
 use serde_json::Value;
-use tauri::ipc::{Request, Response};
 
 /// What `native_caps` lists under `mp3`.
 pub fn caps() -> Value {
@@ -53,19 +52,13 @@ fn encode(bytes: &[u8], meta: &Meta) -> Result<Vec<u8>, String> {
     encode_samples(samples(bytes, meta)?, meta)
 }
 
-#[tauri::command]
-pub async fn native_mp3_encode(request: Request<'_>) -> Result<Response, String> {
-    let meta: Meta = serde_json::from_value(super::request_meta(&request)?)
+pub async fn native_mp3_encode(meta: Value, body: Option<&[u8]>) -> Result<Vec<u8>, String> {
+    let meta: Meta = serde_json::from_value(meta)
         .map_err(|e| format!("The MP3 settings are not valid: {e}"))?;
     // decoded from the borrowed body here (a copy-speed pass), so the encode thread holds the
     // samples alone and no owned copy of the body is made
-    let pcm = samples(
-        &crate::body_bytes(request.body()).ok_or("The request has no body.")?,
-        &meta,
-    )?;
-    super::blocking(move || encode_samples(pcm, &meta))
-        .await?
-        .map(Response::new)
+    let pcm = samples(body.ok_or("The request has no body.")?, &meta)?;
+    super::blocking(move || encode_samples(pcm, &meta)).await?
 }
 
 #[cfg(test)]
@@ -94,7 +87,7 @@ mod tests {
     fn the_native_file_is_the_web_builds_byte_for_byte() {
         let file = encode(&tone(44_100), &meta(44_100, 128)).unwrap();
         let fixture =
-            include_bytes!("../../../../../packages/audio-core/tests/fixtures/tone-1s-128.mp3");
+            include_bytes!("../../../../../../packages/audio-core/tests/fixtures/tone-1s-128.mp3");
         assert_eq!(file.len(), fixture.len(), "the same frames");
         assert_eq!(file[..4], fixture[..4], "the same frame header");
         assert_eq!(file[36..40], fixture[36..40], "the Info tag");

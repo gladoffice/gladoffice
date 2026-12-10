@@ -7,9 +7,7 @@ use std::io::Write;
 use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
-use tauri::{AppHandle, Manager, Runtime};
-
-use crate::Grants;
+use crate::{Grants, Host};
 
 const FILE: &str = "last-folder.json";
 
@@ -122,16 +120,16 @@ fn delete(file: &Path) -> Result<(), String> {
     }
 }
 
-fn file<R: Runtime>(app: &AppHandle<R>) -> Option<PathBuf> {
-    app.path().app_config_dir().ok().map(|dir| dir.join(FILE))
+fn file(app: &dyn Host) -> Option<PathBuf> {
+    app.config_dir().map(|dir| dir.join(FILE))
 }
 
 /// Where the dialog about to open starts. `current` is the path of the file a Save As
 /// started from, from the page: it only picks a folder and grants nothing, and it is looked
 /// at only when it is a local absolute path the user already opened or saved with the app
 /// (an exact granted path, compared as text). `name` is the suggested file name.
-pub fn start_in<R: Runtime>(
-    app: &AppHandle<R>,
+pub fn start_in(
+    app: &dyn Host,
     grants: &Grants,
     current: Option<&str>,
     name: Option<&str>,
@@ -143,7 +141,7 @@ pub fn start_in<R: Runtime>(
 /// Where the folder dialog for Keep history in a folder… starts: beside `document`. Its path
 /// is looked at as `start_in`'s, and also when only the folder holding it was granted (a
 /// document folder saved into a folder the user picked, whose own path is no exact grant).
-pub fn start_beside<R: Runtime>(app: &AppHandle<R>, grants: &Grants, document: &str) -> Option<PathBuf> {
+pub fn start_beside(app: &dyn Host, grants: &Grants, document: &str) -> Option<PathBuf> {
     let current = document_hint(document, cfg!(windows), |path| grants.holds(path)).then_some(document);
     start_from(app, current, None)
 }
@@ -155,20 +153,14 @@ fn document_hint(document: &str, windows: bool, holds: impl Fn(&str) -> bool) ->
         && (holds(document) || Path::new(document).parent().and_then(Path::to_str).is_some_and(&holds))
 }
 
-fn start_from<R: Runtime>(app: &AppHandle<R>, current: Option<&str>, name: Option<&str>) -> Option<PathBuf> {
-    let path = app.path();
+fn start_from(app: &dyn Host, current: Option<&str>, name: Option<&str>) -> Option<PathBuf> {
     let last = file(app).and_then(|file| read(&file));
-    let folder = choose(
-        current.map(Path::new),
-        last.as_deref(),
-        || path.document_dir().ok(),
-        || path.home_dir().ok(),
-    )?;
+    let folder = choose(current.map(Path::new), last.as_deref(), || app.documents_dir(), || app.home_dir())?;
     clear_of_name(folder, name, cfg!(target_os = "macos"))
 }
 
 /// A dialog picked `picked`: the next one starts in its folder.
-pub fn remember<R: Runtime>(app: &AppHandle<R>, picked: &str) {
+pub fn remember(app: &dyn Host, picked: &str) {
     if let (Some(file), Some(folder)) = (file(app), Path::new(picked).parent()) {
         write(&file, folder);
     }
@@ -176,8 +168,8 @@ pub fn remember<R: Runtime>(app: &AppHandle<R>, picked: &str) {
 
 /// Clear all data (docs/spec/desktop.md, Updates and storage): a note that cannot be deleted
 /// is reported, never left behind silently.
-pub fn forget<R: Runtime>(app: &AppHandle<R>) -> Result<(), String> {
-    let dir = app.path().app_config_dir().map_err(|error| error.to_string())?;
+pub fn forget(app: &dyn Host) -> Result<(), String> {
+    let dir = app.config_dir().ok_or("GladOffice has no folder for its settings.")?;
     delete(&dir.join(FILE))
 }
 

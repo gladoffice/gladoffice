@@ -3,7 +3,6 @@
 //! (docs/spec/shell.md). The webview's languages follow the display language, which
 //! may differ (English Windows with German formats).
 
-#[tauri::command]
 pub fn system_region() -> Option<String> {
     os_locale().filter(|locale| !locale.is_empty())
 }

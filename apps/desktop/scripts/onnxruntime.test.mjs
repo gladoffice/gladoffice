@@ -86,7 +86,7 @@ test('the staged names are the ones the app opens', () => {
   )
   assert.ok(staged(plan('aarch64-apple-darwin')).includes('libonnxruntime.dylib'))
   assert.ok(staged(plan('x86_64-pc-windows-msvc')).includes('onnxruntime.dll'))
-  const rust = readFileSync(new URL('../src-tauri/src/native/onnx.rs', import.meta.url), 'utf8')
+  const rust = readFileSync(new URL('../native/core/src/native/onnx.rs', import.meta.url), 'utf8')
   for (const name of ['libonnxruntime.so.1', 'libonnxruntime.dylib', 'onnxruntime.dll'])
     assert.ok(rust.includes(`"${name}"`), name)
 })

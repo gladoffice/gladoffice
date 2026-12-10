@@ -5,7 +5,7 @@ use crate::native::{decode_frame, encode_frame};
 const GOLDEN: &str = include_str!("sheets_golden.json");
 
 fn repo(path: &str) -> Vec<u8> {
-    let root = concat!(env!("CARGO_MANIFEST_DIR"), "/../../../");
+    let root = concat!(env!("CARGO_MANIFEST_DIR"), "/../../../../");
     std::fs::read(format!("{root}{path}")).unwrap_or_else(|e| panic!("{path}: {e}"))
 }
 

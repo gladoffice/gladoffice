@@ -11,7 +11,7 @@
     "icons": "node scripts/icons.mjs",
     "sheets:golden": "bun scripts/sheets-native-golden.mjs",
     "sheets:bench": "node scripts/sheets-native-bench.mjs",
-    "test": "cargo test --manifest-path src-tauri/Cargo.toml"
+    "test": "cargo test --manifest-path native/Cargo.toml --workspace && cargo test --manifest-path src-tauri/Cargo.toml"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.9.0"

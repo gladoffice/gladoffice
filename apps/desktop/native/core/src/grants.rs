@@ -20,7 +20,7 @@ pub struct Grants {
 
 impl Grants {
     /// Adopt the list saved by an earlier run, keeping anything granted meanwhile.
-    pub(crate) fn load(&self, file: Option<PathBuf>) {
+    pub fn load(&self, file: Option<PathBuf>) {
         let mut entries = file
             .as_ref()
             .and_then(|file| std::fs::read(file).ok())
@@ -33,7 +33,7 @@ impl Grants {
     }
 
     /// The app's own folders, refused whatever is granted.
-    pub(crate) fn protect(&self, dirs: Vec<PathBuf>) {
+    pub fn protect(&self, dirs: Vec<PathBuf>) {
         *self.private.lock().unwrap() = dirs;
     }
 
@@ -47,12 +47,12 @@ impl Grants {
         self.private.lock().unwrap().iter().any(|own| granted_paths::inside(&own.to_string_lossy(), &folder))
     }
 
-    pub(crate) fn grant(&self, paths: &[String]) {
+    pub fn grant(&self, paths: &[String]) {
         self.grant_all(paths.iter().map(String::as_str), []);
     }
 
     /// A package folder the user picked (package_folders.rs): what is inside it is granted.
-    pub(crate) fn grant_folder(&self, path: &str) {
+    pub fn grant_folder(&self, path: &str) {
         self.grant_all([], [path]);
     }
 

@@ -14,7 +14,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 /// The shared list of built-in agents: id, name, program, arguments.
-const LIST: &str = include_str!("../../../../packages/bridge-protocol/src/local-agents.json");
+const LIST: &str = include_str!("../../../../../packages/bridge-protocol/src/local-agents.json");
 /// The custom agent's id; its program is the user's command line.
 pub const CUSTOM: &str = "custom";
 /// The longest custom command line (`MAX_CUSTOM_COMMAND`).

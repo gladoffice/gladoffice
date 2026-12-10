@@ -4,12 +4,12 @@
 //! settings the user set (local_agents.rs), never from the page. It finds the program on
 //! the user's PATH (user_path.rs), runs it without a shell and moves its JSON-RPC lines.
 //! It parses ACP only to pin the fields that name programs and folders (`mcpServers`,
-//! `cwd`) to its own values (`send`). Each message for the page goes on the agent's Tauri channel as the
-//! JSON text of an `agent_line` or `agent_exit` message. The mobile app has no agent host:
-//! its commands answer that.
+//! `cwd`) to its own values (`send`). Each message for the page goes to the agent's sink (the
+//! shell's channel) as the JSON text of an `agent_line` or `agent_exit` message. The mobile
+//! app has no agent host: its commands answer that.
 
 #[cfg(desktop)]
-pub use host::Agents;
+pub use host::{Agents, Found, Sink, Started};
 
 #[cfg(desktop)]
 mod host {
@@ -44,7 +44,7 @@ mod host {
     /// `AGENT_PANEL_CLIENT`: the client name the page welcomes for the panel's agent.
     pub const PANEL_CLIENT: &str = "GladOffice AI panel";
 
-    /// Where an agent's messages go (its Tauri channel; a collector in tests).
+    /// Where an agent's messages go (the shell's channel; a collector in tests).
     pub type Sink = Arc<dyn Fn(String) + Send + Sync>;
 
     struct Running {
@@ -535,7 +535,7 @@ mod host {
 
         fn fake_agent() -> String {
             Path::new(env!("CARGO_MANIFEST_DIR"))
-                .join("../../../e2e/fixtures/acp/fake-acp-agent.mjs")
+                .join("../../../../e2e/fixtures/acp/fake-acp-agent.mjs")
                 .to_string_lossy()
                 .into_owned()
         }
@@ -862,34 +862,28 @@ mod host {
 /// The ticked agents and their paths, while local agents are on (docs/spec/ai-acp.md).
 /// Async: the first call may wait for the user's login shell PATH.
 #[cfg(desktop)]
-#[tauri::command]
-pub async fn agent_probe(agents: tauri::State<'_, std::sync::Arc<Agents>>) -> Result<host::Found, String> {
-    let agents = agents.inner().clone();
-    tauri::async_runtime::spawn_blocking(move || agents.probe()).await.map_err(|e| e.to_string())
+pub async fn agent_probe(agents: &std::sync::Arc<Agents>) -> Result<host::Found, String> {
+    let agents = agents.clone();
+    crate::rt::spawn_blocking(move || agents.probe()).await.map_err(|e| e.to_string())
 }
 
-/// Starts the ticked agent `entry` without a shell; its lines and its end come on `channel`.
+/// Starts the ticked agent `entry` without a shell; its lines and its end go to `sink`.
 #[cfg(desktop)]
-#[tauri::command]
 pub async fn agent_start(
-    agents: tauri::State<'_, std::sync::Arc<Agents>>,
+    agents: &std::sync::Arc<Agents>,
     entry: String,
-    channel: tauri::ipc::Channel<String>,
+    sink: host::Sink,
 ) -> Result<host::Started, String> {
     // the settings first: a refused start runs nothing, not even the login shell
     let admitted = agents.admit(&entry)?;
-    let sink: host::Sink = std::sync::Arc::new(move |text| {
-        let _ = channel.send(text);
-    });
-    let agents = agents.inner().clone();
+    let agents = agents.clone();
     // finding the program may wait for the user's PATH: off the async threads
-    tauri::async_runtime::spawn_blocking(move || agents.launch(admitted, sink)).await.map_err(|e| e.to_string())?
+    crate::rt::spawn_blocking(move || agents.launch(admitted, sink)).await.map_err(|e| e.to_string())?
 }
 
 /// The local agent settings, for the AI settings (docs/spec/ai-acp.md, Where the settings live).
 #[cfg(desktop)]
-#[tauri::command]
-pub fn agent_settings_get(agents: tauri::State<'_, std::sync::Arc<Agents>>) -> crate::local_agents::Settings {
+pub fn agent_settings_get(agents: &Agents) -> crate::local_agents::Settings {
     agents.settings.get()
 }
 
@@ -899,20 +893,18 @@ pub fn agent_settings_get(agents: tauri::State<'_, std::sync::Arc<Agents>>) -> c
 /// (agent_confirm.rs), shown in `language` (the page's interface language, used for nothing
 /// else); a cancel answers `cancelled` and changes nothing.
 #[cfg(desktop)]
-#[tauri::command]
 pub async fn agent_settings_set(
-    app: tauri::AppHandle,
-    window: tauri::Window,
-    agents: tauri::State<'_, std::sync::Arc<Agents>>,
+    agents: &std::sync::Arc<Agents>,
+    shell: std::sync::Arc<dyn crate::Host>,
     settings: serde_json::Value,
     language: Option<String>,
 ) -> Result<crate::local_agents::Settings, String> {
-    let agents = agents.inner().clone();
+    let agents = agents.clone();
     // the dialog blocks: off the main thread and the async workers
-    tauri::async_runtime::spawn_blocking(move || {
+    crate::rt::spawn_blocking(move || {
         let saved = agents
             .settings
-            .set(&settings, |allowed| crate::agent_confirm::ask(&app, &window, language.as_deref(), allowed))?;
+            .set(&settings, |allowed| crate::agent_confirm::ask(&*shell, language.as_deref(), allowed))?;
         agents.stop_all();
         Ok(saved)
     })
@@ -921,52 +913,11 @@ pub async fn agent_settings_set(
 }
 
 #[cfg(desktop)]
-#[tauri::command]
-pub fn agent_send(agents: tauri::State<'_, std::sync::Arc<Agents>>, agent: String, line: String) {
+pub fn agent_send(agents: &Agents, agent: String, line: String) {
     agents.send(&agent, line);
 }
 
 #[cfg(desktop)]
-#[tauri::command]
-pub fn agent_stop(agents: tauri::State<'_, std::sync::Arc<Agents>>, agent: String) {
+pub fn agent_stop(agents: &Agents, agent: String) {
     agents.stop(&agent);
-}
-
-#[cfg(mobile)]
-const NO_AGENT_HOST: &str = "The mobile app has no agent host.";
-
-#[cfg(mobile)]
-#[tauri::command]
-pub fn agent_probe() -> Result<(), String> {
-    Err(NO_AGENT_HOST.into())
-}
-
-#[cfg(mobile)]
-#[tauri::command]
-pub fn agent_start() -> Result<(), String> {
-    Err(NO_AGENT_HOST.into())
-}
-
-#[cfg(mobile)]
-#[tauri::command]
-pub fn agent_send() -> Result<(), String> {
-    Err(NO_AGENT_HOST.into())
-}
-
-#[cfg(mobile)]
-#[tauri::command]
-pub fn agent_stop() -> Result<(), String> {
-    Err(NO_AGENT_HOST.into())
-}
-
-#[cfg(mobile)]
-#[tauri::command]
-pub fn agent_settings_get() -> Result<(), String> {
-    Err(NO_AGENT_HOST.into())
-}
-
-#[cfg(mobile)]
-#[tauri::command]
-pub fn agent_settings_set() -> Result<(), String> {
-    Err(NO_AGENT_HOST.into())
 }

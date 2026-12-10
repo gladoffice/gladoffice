@@ -13,7 +13,6 @@ use ort::session::Session;
 use ort::value::{DynValue, Tensor, TensorElementType, ValueType};
 use serde::Deserialize;
 use serde_json::{json, Value};
-use tauri::ipc::{Request, Response};
 
 /// Sessions kept open at once; the least recently used one closes first (each holds its
 /// model's weights, on the GPU too).
@@ -29,24 +28,17 @@ const LIBRARY: &str = "onnxruntime.dll";
 #[cfg(not(any(target_os = "linux", target_os = "macos", windows)))]
 const LIBRARY: &str = "";
 
-/// Where the app's resources are, relative to its executable (Tauri's resource folder:
-/// beside it on Windows, the package's lib folder on Linux, Resources in a macOS bundle).
+/// In the app's resources (`Host::resources`).
 fn library_path() -> Option<PathBuf> {
     // development and tests only: a release build opens nothing its environment names
     #[cfg(any(debug_assertions, test))]
     if let Some(path) = std::env::var_os("ORT_DYLIB_PATH") {
         return Some(PathBuf::from(path));
     }
-    let exe = std::env::current_exe().ok()?;
-    let dir = exe.parent()?;
-    [
-        dir.join("onnxruntime"),
-        dir.join("../lib/gladoffice/onnxruntime"),
-        dir.join("../Resources/onnxruntime"),
-    ]
-    .into_iter()
-    .map(|folder| folder.join(LIBRARY))
-    .find(|path| path.is_file())
+    crate::host::resource_folders()
+        .into_iter()
+        .map(|folder| folder.join("onnxruntime").join(LIBRARY))
+        .find(|path| path.is_file())
 }
 
 /// The providers the opened runtime may use, in the order a load tries them; `None` when
@@ -467,13 +459,12 @@ fn run(meta: &RunMeta, body: &[u8]) -> Result<Vec<u8>, String> {
     super::encode_frame(&json!({ "outputs": outputs, "ms": ms }), &bytes)
 }
 
-#[tauri::command]
-pub async fn native_onnx_load(request: Request<'_>) -> Result<Response, String> {
-    let meta: LoadMeta = match super::request_meta(&request)? {
+pub async fn native_onnx_load(meta: Value, body: Option<&[u8]>) -> Result<Vec<u8>, String> {
+    let meta: LoadMeta = match meta {
         Value::Null => LoadMeta::default(),
         meta => serde_json::from_value(meta).map_err(|e| e.to_string())?,
     };
-    let body = crate::body_bytes(request.body()).map(|b| b.into_owned());
+    let body = body.map(<[u8]>::to_vec);
     super::blocking(move || {
         let model = body
             .filter(|b| !b.is_empty())
@@ -481,27 +472,19 @@ pub async fn native_onnx_load(request: Request<'_>) -> Result<Response, String> 
         load(&model, &meta)
     })
     .await?
-    .map(|answer| Response::new(answer.to_string().into_bytes()))
+    .map(|answer| answer.to_string().into_bytes())
 }
 
-#[tauri::command]
-pub async fn native_onnx_run(request: Request<'_>) -> Result<Response, String> {
-    let meta: RunMeta =
-        serde_json::from_value(super::request_meta(&request)?).map_err(|e| e.to_string())?;
-    let body = crate::body_bytes(request.body())
-        .map(|b| b.into_owned())
-        .unwrap_or_default();
-    super::blocking(move || run(&meta, &body))
-        .await?
-        .map(Response::new)
+pub async fn native_onnx_run(meta: Value, body: Option<&[u8]>) -> Result<Vec<u8>, String> {
+    let meta: RunMeta = serde_json::from_value(meta).map_err(|e| e.to_string())?;
+    let body = body.map(<[u8]>::to_vec).unwrap_or_default();
+    super::blocking(move || run(&meta, &body)).await?
 }
 
 /// Async: dropping a GPU session frees the provider's handles, kept off the UI thread.
-#[tauri::command]
-pub async fn native_onnx_release(request: Request<'_>) -> Result<Response, String> {
-    let meta = super::request_meta(&request)?;
+pub async fn native_onnx_release(meta: Value, _body: Option<&[u8]>) -> Result<Vec<u8>, String> {
     super::blocking(move || release(&meta)).await??;
-    Ok(Response::new(Vec::new()))
+    Ok(Vec::new())
 }
 
 /// Closes the session `{ "session": n }` names; one that is not open is no error.

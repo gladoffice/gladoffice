@@ -100,7 +100,7 @@ describe('desktop files', () => {
     const internals = (globalThis as unknown as { __TAURI_INTERNALS__: { invoke: Invoke } })
       .__TAURI_INTERNALS__
     const invoke = internals.invoke
-    // the native refusal (src-tauri/src/atomic_save.rs, Windows): a stable token, then the text
+    // the native refusal (native/core/src/atomic_save.rs, Windows): a stable token, then the text
     internals.invoke = async (command, args, options) => {
       if (command === 'write_file')
         throw "permissions-not-kept: This file's permissions can't be kept — save under another name. (Access is denied.)"

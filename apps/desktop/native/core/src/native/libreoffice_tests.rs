@@ -5,7 +5,7 @@ use super::*;
 fn fixture(path: &str) -> Vec<u8> {
     std::fs::read(
         Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../..")
+            .join("../../../..")
             .join(path),
     )
     .unwrap()

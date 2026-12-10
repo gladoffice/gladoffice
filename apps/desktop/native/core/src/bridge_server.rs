@@ -88,7 +88,7 @@ impl Bridge {
             .lock()
             .unwrap()
             .connect(&session, Box::new(ChannelSink(sender)));
-        let writing = tauri::async_runtime::spawn(async move {
+        let writing = crate::rt::spawn(async move {
             while let Some(out) = outgoing.recv().await {
                 let Out::Line(mut line) = out else { break };
                 line.push('\n');
@@ -158,7 +158,7 @@ pub async fn listen(bridge: Arc<Bridge>, dir: PathBuf) -> std::io::Result<()> {
         #[cfg(unix)]
         {
             let (stream, _) = listener.accept().await?;
-            tauri::async_runtime::spawn(bridge.clone().serve(session, stream));
+            crate::rt::spawn(bridge.clone().serve(session, stream));
         }
         #[cfg(windows)]
         {
@@ -169,7 +169,7 @@ pub async fn listen(bridge: Arc<Bridge>, dir: PathBuf) -> std::io::Result<()> {
                     .reject_remote_clients(true)
                     .create(&address)?,
             );
-            tauri::async_runtime::spawn(bridge.clone().serve(session, connected));
+            crate::rt::spawn(bridge.clone().serve(session, connected));
         }
     }
 }
@@ -204,7 +204,7 @@ mod tests {
                 notified.fetch_add(1, Ordering::SeqCst);
             }
         });
-        tauri::async_runtime::spawn(listen(bridge.clone(), dir.clone()));
+        crate::rt::spawn(listen(bridge.clone(), dir.clone()));
         let pid = std::process::id();
         let manifest = dir.join(format!("desktop-{pid}.json"));
         wait_for(|| manifest.exists()).await;

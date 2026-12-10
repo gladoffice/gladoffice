@@ -212,8 +212,19 @@ fn exchange(pipes: &mut Pipes, frame: &[u8]) -> io::Result<Vec<u8>> {
 /// The engine child's program, arguments and environment.
 type ChildCommand = (std::path::PathBuf, Vec<String>, Vec<(String, String)>);
 
+/// The `gladoffice-engine` binary, when the shell is not a Rust binary that can run itself
+/// again as the engine (the Node addon; desktop-electron.md, Process model).
+static ENGINE_BINARY: std::sync::OnceLock<std::path::PathBuf> = std::sync::OnceLock::new();
+
+pub fn use_engine_binary(path: std::path::PathBuf) {
+    let _ = ENGINE_BINARY.set(path);
+}
+
 #[cfg(not(test))]
 fn child_command() -> io::Result<ChildCommand> {
+    if let Some(binary) = ENGINE_BINARY.get() {
+        return Ok((binary.clone(), Vec::new(), Vec::new()));
+    }
     Ok((own_binary()?, vec![FLAG.into()], Vec::new()))
 }
 
@@ -365,7 +376,7 @@ pub(super) mod tests {
     }
 
     fn repo(path: &str) -> Vec<u8> {
-        std::fs::read(format!("{}/../../../{path}", env!("CARGO_MANIFEST_DIR"))).unwrap()
+        std::fs::read(format!("{}/../../../../{path}", env!("CARGO_MANIFEST_DIR"))).unwrap()
     }
 
     fn request(engine: &str, command: &str, args: Value, payload: &[u8]) -> Value {

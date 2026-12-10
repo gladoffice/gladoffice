@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The WebAssembly tracer's text for a scene drawn in integers, kept in tests/fixtures/: the
-// desktop app's native tracer is checked against the same files (apps/desktop/src-tauri/src/
-// native/trace.rs, the_native_trace_matches_the_web_builds). UPDATE_FIXTURES=1 rewrites them
+// desktop app's native tracer is checked against the same files (apps/desktop/native/core/
+// src/native/trace.rs, the_native_trace_matches_the_web_builds). UPDATE_FIXTURES=1 rewrites them
 // after a change of the tracer.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'

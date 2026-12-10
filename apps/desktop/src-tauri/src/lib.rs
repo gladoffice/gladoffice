@@ -1,72 +1,48 @@
 // SPDX-License-Identifier: Apache-2.0
-// The desktop app hosts the same static build as gladoffice.com. Native code only
-// reads and writes the files the user picked or opened from the system, serves the
-// bridge endpoint for outside AI clients, keeps remembered AI settings in the system
-// keychain, sends the in-app AI's requests, updates the app and measures and clears its
-// storage, and starts the AI panel's local agent (agents.rs); every editor runs in the
-// webview.
+// The desktop app hosts the same static build as gladoffice.com. This crate is the Tauri
+// shell around the native logic of gladoffice-desktop-core (apps/desktop/native/core): it
+// registers the commands, draws the native dialogs, keeps the window and serves the content
+// origin; the core reads and writes the files the user picked or opened from the system,
+// serves the bridge endpoint, keeps remembered AI settings in the system keychain, sends the
+// in-app AI's requests, starts the AI panel's local agent and runs native compute. Every
+// editor runs in the webview.
 // The mobile app (docs/spec/mobile.md) is the same crate and page: it registers the same
 // commands, but those that need a file dialog or the bridge endpoint answer that the app
 // has none, and the page does not call them there. Likewise the Android app's document
 // picker commands answer on the desktop and on iOS that they have none.
 use std::borrow::Cow;
-use std::path::Path;
-use std::sync::{Arc, Mutex};
+use std::path::{Path, PathBuf};
+use std::sync::Arc;
 
 use serde::{Deserialize, Serialize};
 use tauri::ipc::{InvokeBody, Request, Response};
 use tauri::webview::PageLoadEvent;
-use tauri::{Manager, State};
-#[cfg(desktop)]
-use tauri::{AppHandle, Emitter};
+use tauri::{AppHandle, Emitter, Manager, State};
 #[cfg(desktop)]
 use tauri_plugin_dialog::{DialogExt, FilePath};
 
 #[cfg(desktop)]
-mod agent_confirm;
-mod agents;
-#[cfg(desktop)]
-mod local_agents;
-// where the open and save dialogs start (docs/spec/desktop.md, Dialog start folder)
-#[cfg(desktop)]
-mod start_folder;
-#[cfg(desktop)]
-mod user_path;
-mod atomic_save;
-pub use atomic_save::write_atomically;
+pub use gladoffice_desktop_core::{bridge_server, git_gix, local_agents, start_folder};
+pub use gladoffice_desktop_core::{
+    agents, fetch, git_folder, grant_opened, keychain, launch_files, native, openable_files, openable_paths,
+    package_folders, write_atomically, GrantedPaths, Grants, Keychain, LaunchFiles, LaunchQueue, Opened,
+};
 
-mod launch_files;
-pub use launch_files::{openable_files, openable_paths, LaunchQueue, Opened};
-
+// the commands that call the core
+mod commands;
+mod native_commands;
 mod close_guard;
-mod granted_paths;
-mod grants;
-pub use grants::Grants;
-mod package_folders;
-// git folders (docs/spec/git-folder.md): the interface, and gitoxide behind it on the desktop
-mod git_folder;
 #[cfg(desktop)]
-mod git_gix;
-pub use granted_paths::GrantedPaths;
-
-#[cfg(desktop)]
-mod bridge;
-#[cfg(desktop)]
-mod bridge_server;
+mod confirm_dialog;
 // used by the Android app only, and by the tests
 #[cfg_attr(not(target_os = "android"), allow(dead_code))]
 mod documents;
-mod fetch;
 // device font bytes (docs/spec/font-embedding.md, 8. Device font bytes)
 mod fonts;
-mod keychain;
 // the Linux webview's environment and distribution (docs/spec/desktop.md, Linux media)
 pub mod linux_webview;
-// native compute (docs/spec/native-compute.md)
-mod native;
 mod openh264; // OpenH264 from Cisco, opt-in, Linux (docs/spec/desktop.md)
 mod storage;
-mod system_region;
 mod usercontent;
 pub mod updates;
 #[cfg(mobile)]
@@ -75,21 +51,44 @@ mod mobile;
 use bridge_server::Bridge;
 use fetch::{Fetches, Head};
 
-/// Where remembered AI settings live: the system keychain, or on Android the Keystore
-/// through the app's plugin (mobile.rs).
+/// The core's view of this shell: the app's folders, the embedded web build, events and the
+/// native confirmation.
 #[derive(Clone)]
-pub struct Keychain(Arc<dyn keychain::Backend>);
+pub struct TauriHost(AppHandle);
 
-/// Files handed to the app before the page was ready to receive them.
-#[derive(Default)]
-pub struct LaunchFiles(pub Mutex<LaunchQueue>);
-
-
-/// Files are granted one by one, document folders with what they hold; the list is saved
-/// once for the whole batch.
-fn grant_opened(grants: &Grants, opened: &[Opened]) {
-    let paths = |folder: bool| opened.iter().filter(move |item| item.folder == folder).map(|item| item.path.as_str());
-    grants.grant_all(paths(false), paths(true));
+impl gladoffice_desktop_core::Host for TauriHost {
+    fn config_dir(&self) -> Option<PathBuf> {
+        self.0.path().app_config_dir().ok()
+    }
+    fn data_dir(&self) -> Option<PathBuf> {
+        self.0.path().app_data_dir().ok()
+    }
+    fn cache_dir(&self) -> Option<PathBuf> {
+        self.0.path().app_cache_dir().ok()
+    }
+    fn documents_dir(&self) -> Option<PathBuf> {
+        self.0.path().document_dir().ok()
+    }
+    fn home_dir(&self) -> Option<PathBuf> {
+        self.0.path().home_dir().ok()
+    }
+    fn asset(&self, path: &str) -> Option<Vec<u8>> {
+        self.0.asset_resolver().get(path.to_string()).map(|asset| asset.bytes)
+    }
+    fn asset_paths(&self) -> Vec<String> {
+        self.0.asset_resolver().iter().map(|(path, _)| path.to_string()).collect()
+    }
+    fn emit(&self, event: &str, payload: serde_json::Value) {
+        let _ = self.0.emit(event, payload);
+    }
+    fn confirm(&self, text: &gladoffice_desktop_core::host::Confirmation) -> bool {
+        #[cfg(desktop)]
+        let allowed = self.0.get_webview_window("main").is_some_and(|window| confirm_dialog::ask(&self.0, &window, text));
+        // the mobile app has no local agents
+        #[cfg(mobile)]
+        let allowed = { let _ = text; false };
+        allowed
+    }
 }
 
 #[cfg(desktop)]
@@ -129,7 +128,7 @@ fn file_dialog(
     suggested_name: Option<&str>,
 ) -> tauri_plugin_dialog::FileDialogBuilder<tauri::Wry> {
     let mut dialog = app.dialog().file();
-    if let Some(folder) = start_folder::start_in(app, grants, current_path, suggested_name) {
+    if let Some(folder) = start_folder::start_in(&TauriHost(app.clone()), grants, current_path, suggested_name) {
         dialog = dialog.set_directory(folder);
     }
     for filter in filters {
@@ -168,7 +167,7 @@ async fn pick_open_files(
     let paths: Vec<String> = picked.into_iter().filter_map(chosen).collect();
     grants.grant(&paths);
     if let Some(first) = paths.first() {
-        start_folder::remember(&app, first);
+        start_folder::remember(&TauriHost(app), first);
     }
     Ok(paths)
 }
@@ -194,7 +193,7 @@ async fn pick_save_file(
     let path = dialog.blocking_save_file().and_then(chosen);
     if let Some(path) = &path {
         grants.grant(std::slice::from_ref(path));
-        start_folder::remember(&app, path);
+        start_folder::remember(&TauriHost(app), path);
     }
     Ok(path)
 }
@@ -232,8 +231,7 @@ pub fn body_bytes(body: &InvokeBody) -> Option<Cow<'_, [u8]>> {
 
 #[tauri::command]
 fn read_file(grants: State<'_, Grants>, path: String, max: Option<u64>) -> Result<Response, String> {
-    grants.check(&path)?;
-    package_folders::read_at_most(Path::new(&path), max).map(Response::new)
+    package_folders::read_file(&grants, path, max).map(Response::new)
 }
 
 /// The bytes are the request body; the percent-encoded path is a header.
@@ -245,9 +243,8 @@ fn write_file(grants: State<'_, Grants>, request: Request<'_>) -> Result<(), Str
         .and_then(|value| value.to_str().ok())
         .ok_or("The save request has no path.")?;
     let path = percent_decode(encoded)?;
-    grants.check(&path)?;
     let bytes = body_bytes(request.body()).ok_or("The save request has no file contents.")?;
-    write_atomically(Path::new(&path), &bytes)
+    package_folders::write_file(&grants, path, &bytes)
 }
 
 /// Saving in the Android app (docs/spec/mobile.md, Saving): the system's document picker
@@ -548,6 +545,8 @@ pub fn serve_sheets_engine() -> bool {
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     native::abort_outside_native_commands();
+    // one runtime for Tauri and the core, as when the core's code was Tauri's (rt.rs)
+    tauri::async_runtime::set(gladoffice_desktop_core::rt::handle().clone());
     #[cfg(target_os = "linux")]
     linux_webview::set_webview_env();
     // a name that is not UTF-8 would make the single-instance hand-over panic: start again
@@ -623,25 +622,25 @@ pub fn run() {
             get_launch_files,
             pick_open_files,
             pick_save_file,
-            package_folders::pick_folder,
-            package_folders::list_dir,
-            package_folders::make_dir,
-            package_folders::remove_path,
-            git_folder::git_folders,
-            git_folder::git_folder_enable,
-            git_folder::git_folder_disable,
-            git_folder::git_folder_of,
-            git_folder::git_changes,
-            git_folder::git_commit,
-            git_folder::git_log,
-            git_folder::git_read,
-            git_folder::git_compare,
-            git_folder::git_set_note,
+            commands::pick_folder,
+            commands::list_dir,
+            commands::make_dir,
+            commands::remove_path,
+            commands::git_folders,
+            commands::git_folder_enable,
+            commands::git_folder_disable,
+            commands::git_folder_of,
+            commands::git_changes,
+            commands::git_commit,
+            commands::git_log,
+            commands::git_read,
+            commands::git_compare,
+            commands::git_set_note,
             close_guard::close_guard_arm,
             close_guard::close_window_now,
             read_file,
-            package_folders::file_size,
-            package_folders::read_file_range,
+            commands::file_size,
+            commands::read_file_range,
             write_file,
             pick_save_document,
             write_document,
@@ -661,13 +660,13 @@ pub fn run() {
             app_storage,
             clear_web_cache,
             clear_app_data,
-            system_region::system_region,
-            agents::agent_probe,
-            agents::agent_start,
-            agents::agent_send,
-            agents::agent_stop,
-            agents::agent_settings_get,
-            agents::agent_settings_set,
+            commands::system_region,
+            commands::agents::agent_probe,
+            commands::agents::agent_start,
+            commands::agents::agent_send,
+            commands::agents::agent_stop,
+            commands::agents::agent_settings_get,
+            commands::agents::agent_settings_set,
             fonts::font_file,
             linux_webview::linux_distro,
             openh264::openh264_status,
@@ -678,24 +677,27 @@ pub fn run() {
             openh264::openh264_encode,
             openh264::openh264_finish,
             openh264::openh264_licence,
-            native::native_caps,
-            native::native_echo,
-            native::onnx::native_onnx_load,
-            native::onnx::native_onnx_run,
-            native::onnx::native_onnx_release,
-            native::sheets::native_sheets_call,
-            native::libreoffice::native_libreoffice_convert,
-            native::ocr::native_ocr_recognize,
-            native::ocr::native_ocr_release,
-            native::image_encode::native_image_encode,
-            native::pdf_render::native_pdf_open,
-            native::pdf_render::native_pdf_render,
-            native::pdf_render::native_pdf_close,
-            native::trace::native_trace_run,
-            native::mp3::native_mp3_encode
+            native_commands::native_caps,
+            native_commands::native_echo,
+            native_commands::native_onnx_load,
+            native_commands::native_onnx_run,
+            native_commands::native_onnx_release,
+            native_commands::native_sheets_call,
+            native_commands::native_libreoffice_convert,
+            native_commands::native_ocr_recognize,
+            native_commands::native_ocr_release,
+            native_commands::native_image_encode,
+            native_commands::native_pdf_open,
+            native_commands::native_pdf_render,
+            native_commands::native_pdf_close,
+            native_commands::native_trace_run,
+            native_commands::native_mp3_encode
         ])
         .setup(|app| {
-            native::ocr::init(app.handle());
+            // the core's view of the app: OCR's data and progress, dialogs' folders
+            let shell = TauriHost(app.handle().clone());
+            gladoffice_desktop_core::host::install(Arc::new(shell.clone()));
+            app.manage(shell);
             // the app's own settings (local agents, granted paths) are never a document
             let own = [app.path().app_config_dir(), app.path().app_data_dir()];
             app.state::<Grants>().protect(own.into_iter().flatten().collect());
@@ -707,7 +709,7 @@ pub fn run() {
             let store: Box<dyn git_folder::GitStore> = Box::new(git_gix::Gix);
             #[cfg(mobile)]
             let store: Box<dyn git_folder::GitStore> = Box::new(git_folder::Unavailable);
-            app.manage(git_folder::GitFolders::new(list, store));
+            app.manage(Arc::new(git_folder::GitFolders::new(list, store)));
             let cwd = std::env::current_dir().unwrap_or_default();
             let files = openable_paths(std::env::args_os(), &cwd);
             grant_opened(&app.state::<Grants>(), &files);
@@ -781,83 +783,6 @@ pub fn run() {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn grants_are_saved_and_restored_so_in_place_save_survives_a_restart() {
-        let dir = std::env::temp_dir().join(format!("gladoffice-grants-file-{}", std::process::id()));
-        std::fs::create_dir_all(&dir).unwrap();
-        let document = dir.join("report.docx");
-        std::fs::write(&document, b"x").unwrap();
-        let document = document.to_string_lossy().into_owned();
-        let list = dir.join("data").join("granted-paths.json");
-        let before = Grants::default();
-        before.load(Some(list.clone()));
-        assert!(before.check(&document).is_err());
-        before.grant(std::slice::from_ref(&document));
-        assert!(before.check(&document).is_ok());
-        let after = Grants::default();
-        after.load(Some(list));
-        assert!(after.check(&document).is_ok());
-        assert!(after.check(&dir.join("other.docx").to_string_lossy()).is_err());
-        let _ = std::fs::remove_dir_all(&dir);
-    }
-
-    #[test]
-    fn files_opened_together_save_the_granted_list_once() {
-        let dir = std::env::temp_dir().join(format!("gladoffice-grants-batch-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&dir);
-        std::fs::create_dir_all(dir.join("Report.gladdoc")).unwrap();
-        let mut opened: Vec<Opened> = (0..20)
-            .map(|index| {
-                let path = dir.join(format!("{index}.docx"));
-                std::fs::write(&path, b"x").unwrap();
-                Opened { path: path.to_string_lossy().into_owned(), folder: false }
-            })
-            .collect();
-        opened.push(Opened { path: dir.join("Report.gladdoc").to_string_lossy().into_owned(), folder: true });
-        let grants = Grants::default();
-        grants.load(Some(dir.join("data").join("granted-paths.json")));
-        grant_opened(&grants, &opened);
-        assert_eq!(grants.saves.load(std::sync::atomic::Ordering::Relaxed), 1);
-        assert!(opened.iter().all(|item| grants.check(&item.path).is_ok()));
-        let _ = std::fs::remove_dir_all(&dir);
-    }
-
-    #[test]
-    fn the_local_agent_settings_file_is_never_granted_as_a_document() {
-        let dir = std::env::temp_dir().join(format!("gladoffice-grants-private-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&dir);
-        let config = dir.join("config");
-        std::fs::create_dir_all(&config).unwrap();
-        let settings = config.join("local-agents.json");
-        std::fs::write(&settings, b"{}").unwrap();
-        let settings = settings.to_string_lossy().into_owned();
-        let document = dir.join("report.docx");
-        std::fs::write(&document, b"x").unwrap();
-        let document = document.to_string_lossy().into_owned();
-        let list = dir.join("data").join("granted-paths.json");
-        // a list saved by an earlier run that holds it
-        std::fs::create_dir_all(list.parent().unwrap()).unwrap();
-        std::fs::write(&list, serde_json::to_vec(&[&settings]).unwrap()).unwrap();
-        let grants = Grants::default();
-        grants.protect(vec![config.clone(), list.parent().unwrap().to_path_buf()]);
-        grants.load(Some(list.clone()));
-        assert!(grants.check(&settings).is_err(), "granted by an earlier run");
-        // a dialog, a launch argument or an OS open event
-        grants.grant(&[settings.clone(), document.clone(), list.to_string_lossy().into_owned()]);
-        assert!(grants.check(&settings).is_err());
-        assert!(grants.check(&list.to_string_lossy()).is_err(), "the granted paths themselves");
-        assert!(grants.check(&document).is_ok());
-        #[cfg(unix)]
-        {
-            let alias = dir.join("agents.json");
-            std::os::unix::fs::symlink(&settings, &alias).unwrap();
-            let alias = alias.to_string_lossy().into_owned();
-            grants.grant(std::slice::from_ref(&alias));
-            assert!(grants.check(&alias).is_err(), "through a link");
-        }
-        let _ = std::fs::remove_dir_all(&dir);
-    }
 
     #[test]
     fn every_app_command_is_allowed_only_for_the_main_windows_own_content() {

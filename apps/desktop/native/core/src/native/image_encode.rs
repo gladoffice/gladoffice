@@ -3,7 +3,6 @@
 // through ravif, on all cores, where the web build runs libaom's single-threaded WASM.
 use serde::Deserialize;
 use serde_json::{json, Value};
-use tauri::ipc::{Request, Response};
 
 /// What `native_caps` lists under `imageEncode`.
 pub fn caps() -> Value {
@@ -132,19 +131,14 @@ fn encode_avif_at(rgba: &[u8], width: usize, height: usize, index: f32) -> Resul
     Ok(encoded.avif_file)
 }
 
-#[tauri::command]
-pub async fn native_image_encode(request: Request<'_>) -> Result<Response, String> {
-    let meta: Meta = serde_json::from_value(super::request_meta(&request)?)
+pub async fn native_image_encode(meta: Value, body: Option<&[u8]>) -> Result<Vec<u8>, String> {
+    let meta: Meta = serde_json::from_value(meta)
         .map_err(|e| format!("The encoding settings are not valid: {e}"))?;
     if meta.format != "avif" {
         return Err(format!("No native {} encoder.", meta.format));
     }
-    let bytes = crate::body_bytes(request.body())
-        .ok_or("The request has no body.")?
-        .into_owned();
-    super::blocking(move || encode_avif(&bytes, meta.width, meta.height, meta.quality))
-        .await?
-        .map(Response::new)
+    let bytes = body.ok_or("The request has no body.")?.to_vec();
+    super::blocking(move || encode_avif(&bytes, meta.width, meta.height, meta.quality)).await?
 }
 
 #[cfg(test)]

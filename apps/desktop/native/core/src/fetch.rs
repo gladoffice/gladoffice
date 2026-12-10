@@ -114,6 +114,11 @@ pub struct Fetches {
 }
 
 const CANCELLED: &str = "The request was canceled.";
+
+/// Android's certificate checks need the JVM handed over once, before the first request; the
+/// mobile shell sets how (its mobile.rs).
+#[cfg(target_os = "android")]
+pub static CERTIFICATE_CHECKS: OnceLock<fn() -> Result<(), String>> = OnceLock::new();
 const UNREACHABLE: &str = "The provider could not be reached.";
 
 impl Fetches {
@@ -122,7 +127,9 @@ impl Fetches {
             return Ok(client);
         }
         #[cfg(target_os = "android")]
-        crate::mobile::certificate_checks()?;
+        if let Some(prepare) = CERTIFICATE_CHECKS.get() {
+            prepare()?;
+        }
         let client = reqwest::Client::builder()
             .redirect(reqwest::redirect::Policy::none())
             .connect_timeout(Duration::from_secs(30))

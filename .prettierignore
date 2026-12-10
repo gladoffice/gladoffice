@@ -9,8 +9,8 @@ coverage/
 # Generated artifacts and dependency-managed metadata.
 apps/*/build/
 # the WASM engine's answers, one line (apps/desktop/scripts/sheets-native-golden.mjs)
-apps/desktop/src-tauri/src/native/sheets_golden.json
-apps/desktop/src-tauri/src/native/sheets_text_cases.json
+apps/desktop/native/core/src/native/sheets_golden.json
+apps/desktop/native/core/src/native/sheets_text_cases.json
 
 # Local-only acceptance drivers are intentionally outside CI.
 scripts/drivers/driver.*.mjs

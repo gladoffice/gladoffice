@@ -4,7 +4,6 @@
 // on several cores.
 use serde::Deserialize;
 use serde_json::Value;
-use tauri::ipc::{Request, Response};
 
 /// What `native_caps` lists under `trace`.
 pub fn caps() -> Value {
@@ -101,18 +100,12 @@ fn run(bytes: &[u8], meta: &Meta) -> Result<Vec<u8>, String> {
     Ok(trace(&checked(bytes, meta)?, meta))
 }
 
-#[tauri::command]
-pub async fn native_trace_run(request: Request<'_>) -> Result<Response, String> {
-    let meta: Meta = serde_json::from_value(super::request_meta(&request)?)
+pub async fn native_trace_run(meta: Value, body: Option<&[u8]>) -> Result<Vec<u8>, String> {
+    let meta: Meta = serde_json::from_value(meta)
         .map_err(|e| format!("The trace request is not valid: {e}"))?;
     // checked and decoded from the borrowed body here, so no owned copy of the body is made
-    let labels = checked(
-        &crate::body_bytes(request.body()).ok_or("The request has no body.")?,
-        &meta,
-    )?;
-    super::blocking(move || trace(&labels, &meta))
-        .await
-        .map(Response::new)
+    let labels = checked(body.ok_or("The request has no body.")?, &meta)?;
+    super::blocking(move || trace(&labels, &meta)).await
 }
 
 #[cfg(test)]
@@ -212,11 +205,11 @@ mod tests {
         for (params, fixture) in [
             (
                 STACKED,
-                include_str!("../../../../../packages/trace-wasm/tests/fixtures/scene-stacked.txt"),
+                include_str!("../../../../../../packages/trace-wasm/tests/fixtures/scene-stacked.txt"),
             ),
             (
                 CUTOUT,
-                include_str!("../../../../../packages/trace-wasm/tests/fixtures/scene-cutout.txt"),
+                include_str!("../../../../../../packages/trace-wasm/tests/fixtures/scene-cutout.txt"),
             ),
         ] {
             let native =

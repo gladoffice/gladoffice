@@ -8,7 +8,6 @@ use serde_json::{json, Map, Value};
 use std::collections::HashMap;
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::sync::{Arc, LazyLock, Mutex};
-use tauri::ipc::{Request, Response};
 use xlsx_sidecar::{
     browser,
     csv_import::CsvRegion,
@@ -50,18 +49,9 @@ struct Call {
 /// The request's frame (`native::decode_frame`): the call as JSON, then the byte arrays it
 /// names as `{"$bytes": [offset, length]}`. The call rides in the body, not the metadata
 /// header: a recalculation's complete edit set can run to megabytes.
-#[tauri::command]
-pub async fn native_sheets_call(
-    webview: tauri::Webview,
-    request: Request<'_>,
-) -> Result<Response, String> {
-    let body = crate::body_bytes(request.body())
-        .ok_or("The request has no body.")?
-        .into_owned();
-    let page = webview.label().to_string();
-    super::blocking(move || super::sheets_process::call(&page, &body))
-        .await?
-        .map(Response::new)
+pub async fn native_sheets_call(page: String, body: Option<&[u8]>) -> Result<Vec<u8>, String> {
+    let body = body.ok_or("The request has no body.")?.to_vec();
+    super::blocking(move || super::sheets_process::call(&page, &body)).await?
 }
 
 /// Answers a frame with a frame: `{ ok: true, result, texts?, rich? }` or

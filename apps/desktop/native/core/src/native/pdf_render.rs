@@ -10,7 +10,6 @@ use std::sync::{Mutex, OnceLock};
 use pdfium_render::prelude::*;
 use serde::Deserialize;
 use serde_json::{json, Value};
-use tauri::ipc::{Request, Response};
 
 /// The pinned build (`scripts/pdfium.mjs`), answered in caps.
 const PDFIUM_BUILD: &str = "8179";
@@ -32,24 +31,21 @@ const LIBRARY: &str = "pdfium.dll";
 #[cfg(not(any(target_os = "linux", target_os = "macos", windows)))]
 const LIBRARY: &str = "";
 
-/// Where the app's resources are, relative to its executable (as onnx.rs: beside it on
-/// Windows, the package's lib folder on Linux, Resources in a macOS bundle).
+/// In the app's resources (as onnx.rs).
 fn library_path() -> Option<PathBuf> {
     if let Some(path) = std::env::var_os("GLADOFFICE_PDFIUM_PATH") {
         return Some(PathBuf::from(path));
     }
-    let exe = std::env::current_exe().ok()?;
-    let dir = exe.parent()?;
-    [
-        #[cfg(test)]
-        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("target/pdfium"),
-        dir.join("pdfium"),
-        dir.join("../lib/gladoffice/pdfium"),
-        dir.join("../Resources/pdfium"),
-    ]
-    .into_iter()
-    .map(|folder| folder.join(LIBRARY))
-    .find(|path| path.is_file())
+    // where scripts/pdfium.mjs stages it for the tests
+    #[cfg(test)]
+    let staged = [PathBuf::from(concat!(env!("CARGO_MANIFEST_DIR"), "/../../src-tauri/target"))];
+    #[cfg(not(test))]
+    let staged: [PathBuf; 0] = [];
+    staged
+        .into_iter()
+        .chain(crate::host::resource_folders())
+        .map(|folder| folder.join("pdfium").join(LIBRARY))
+        .find(|path| path.is_file())
 }
 
 /// PDFium keeps process-wide state (fonts, caches) and is not thread-safe even across
@@ -259,30 +255,23 @@ fn render_frame(meta: &RenderMeta) -> Result<Vec<u8>, String> {
 
 /// Body: the PDF's bytes; meta: `{ password? }`. Answers UTF-8 JSON
 /// `{ id, pageCount, pages: [[width, height] in points] }`.
-#[tauri::command]
-pub async fn native_pdf_open(request: Request<'_>) -> Result<Response, String> {
-    let bytes = crate::body_bytes(request.body())
-        .ok_or("The request has no body.")?
-        .into_owned();
-    let meta = super::request_meta(&request)?;
+pub async fn native_pdf_open(meta: Value, body: Option<&[u8]>) -> Result<Vec<u8>, String> {
+    let bytes = body.ok_or("The request has no body.")?.to_vec();
     let password = meta["password"].as_str().map(str::to_owned);
     let answer = super::blocking(move || open(bytes, password.as_deref())).await??;
-    Ok(Response::new(answer.to_string().into_bytes()))
+    Ok(answer.to_string().into_bytes())
 }
 
 /// Meta: `{ id, page, scale, rotation?, annotations?, forms?, png? }`; answers a frame.
-#[tauri::command]
-pub async fn native_pdf_render(request: Request<'_>) -> Result<Response, String> {
-    let meta: RenderMeta = serde_json::from_value(super::request_meta(&request)?)
+pub async fn native_pdf_render(meta: Value, _body: Option<&[u8]>) -> Result<Vec<u8>, String> {
+    let meta: RenderMeta = serde_json::from_value(meta)
         .map_err(|e| format!("The render request is not valid: {e}"))?;
-    let frame = super::blocking(move || render_frame(&meta)).await??;
-    Ok(Response::new(frame))
+    super::blocking(move || render_frame(&meta)).await?
 }
 
 /// Meta: `{ id }`; answers whether it was open (it may have been closed as the oldest).
-#[tauri::command]
-pub async fn native_pdf_close(request: Request<'_>) -> Result<bool, String> {
-    let id = super::request_meta(&request)?["id"]
+pub async fn native_pdf_close(meta: Value, _body: Option<&[u8]>) -> Result<bool, String> {
+    let id = meta["id"]
         .as_u64()
         .and_then(|id| u32::try_from(id).ok())
         .ok_or("The close request has no document id.")?;

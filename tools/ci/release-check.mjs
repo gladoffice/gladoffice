@@ -41,7 +41,7 @@ const SEMVER = /^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?$/
 
 /**
  * Semantic-version precedence (semver.org, 11), as the desktop updater compares (the Rust
- * `semver` crate in tauri-plugin-updater and apps/desktop/src-tauri/src/updates.rs): below
+ * `semver` crate in tauri-plugin-updater and apps/desktop/native/core/src/updates.rs): below
  * zero when `a` is older than `b`. 1.0.0-alpha.1 < 1.0.0-alpha.2 < 1.0.0-alpha.10 <
  * 1.0.0-beta.1 < 1.0.0. Throws on a version that is not semver.
  */

@@ -281,7 +281,7 @@ fn a_load_tries_the_callers_providers_in_the_callers_order() {
 fn upscale_model() -> Vec<u8> {
     std::fs::read(concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/../../../packages/cutout/assets/realesr-general-x4v3_fp16.onnx"
+        "/../../../../packages/cutout/assets/realesr-general-x4v3_fp16.onnx"
     ))
     .unwrap()
 }
@@ -334,7 +334,7 @@ fn the_upscale_model_matches_the_wasm_reference() {
 fn denoise_model() -> Option<Vec<u8>> {
     let path = concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/../../../packages/cutout/denoise/nafnet-sidd-w32_fp16.onnx"
+        "/../../../../packages/cutout/denoise/nafnet-sidd-w32_fp16.onnx"
     );
     let bytes = std::fs::read(path).ok();
     if bytes.is_none() {
@@ -450,7 +450,7 @@ fn measure() {
     assert!(runtime());
     let cutout = std::fs::read(concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/../../../packages/cutout/assets/u2netp_fp16.onnx"
+        "/../../../../packages/cutout/assets/u2netp_fp16.onnx"
     ))
     .unwrap();
     let cases: [(&str, Vec<u8>, &str, [i64; 4]); 3] = [

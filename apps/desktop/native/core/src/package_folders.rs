@@ -1,14 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
-//! Package folders in the desktop app (docs/spec/gladdoc.md, Folder form): the folder
-//! dialog, which grants the folder it returns, and the listing, folder making and removal
-//! a package save needs, and a granted file's size and a range of its bytes (so a large file is
-//! checked before it is read whole). Reading and writing whole files go through `read_file`
-//! and `write_file`; every command here is confined to granted paths as they are.
+//! Files and package folders in the desktop app (docs/spec/gladdoc.md, Folder form): reading
+//! and writing whole files, the listing, folder making and removal a package save needs, and
+//! a granted file's size and a range of its bytes (so a large file is checked before it is
+//! read whole). The shell's folder dialog grants the folder it returns; every command here is
+//! confined to granted paths as they are.
 use std::path::Path;
 
 use serde::Serialize;
-use tauri::ipc::Response;
-use tauri::State;
 
 use crate::Grants;
 
@@ -21,47 +19,9 @@ pub struct Entry {
     size: Option<u64>,
 }
 
-/// The folder dialog runs here, not in the webview, so Rust records the folder picked.
-#[cfg(desktop)]
-#[tauri::command]
-pub async fn pick_folder(
-    app: tauri::AppHandle,
-    window: tauri::Window,
-    grants: State<'_, Grants>,
-    // the document Keep history in a folder… is for: only where the dialog starts, never a
-    // grant (docs/spec/desktop.md, Dialog start folder)
-    current_path: Option<String>,
-) -> Result<Option<String>, String> {
-    use tauri_plugin_dialog::DialogExt;
-    let mut dialog = app.dialog().file();
-    // without a document the start stays the system's, as for a document folder's Save As
-    if let Some(folder) = current_path
-        .as_deref()
-        .and_then(|current| crate::start_folder::start_beside(&app, &grants, current))
-    {
-        dialog = dialog.set_directory(folder);
-    }
-    #[cfg(any(windows, target_os = "macos"))]
-    let dialog = dialog.set_parent(&window);
-    #[cfg(not(any(windows, target_os = "macos")))]
-    let _ = &window;
-    let path = dialog.blocking_pick_folder().and_then(crate::chosen);
-    if let Some(path) = &path {
-        grants.grant_folder(path);
-    }
-    Ok(path)
-}
-
-#[cfg(mobile)]
-#[tauri::command]
-pub fn pick_folder() -> Result<Option<String>, String> {
-    Err("The mobile app has no folder dialog.".into())
-}
-
 /// The entries of a folder inside a granted one, by name: files, folders and `other`. A package
 /// folder is listed with a `limit`; the folder picked for Save As, the user's own, without.
-#[tauri::command]
-pub fn list_dir(grants: State<'_, Grants>, path: String, limit: Option<usize>) -> Result<Vec<Entry>, String> {
+pub fn list_dir(grants: &Grants, path: String, limit: Option<usize>) -> Result<Vec<Entry>, String> {
     grants.check_folder(&path)?;
     entries_of(&path, limit)
 }
@@ -98,8 +58,7 @@ fn entries_of(path: &str, limit: Option<usize>) -> Result<Vec<Entry>, String> {
 
 /// A granted file's size in bytes, so the page can check it before reading the file; None
 /// when there is no file there yet.
-#[tauri::command]
-pub fn file_size(grants: State<'_, Grants>, path: String) -> Result<Option<u64>, String> {
+pub fn file_size(grants: &Grants, path: String) -> Result<Option<u64>, String> {
     grants.check(&path)?;
     measure(&path)
 }
@@ -114,10 +73,21 @@ fn measure(path: &str) -> Result<Option<u64>, String> {
 }
 
 /// Part of a granted file, as raw bytes: `length` bytes from `offset`, cut at the file's end.
-#[tauri::command]
-pub fn read_file_range(grants: State<'_, Grants>, path: String, offset: u64, length: u64) -> Result<Response, String> {
+pub fn read_file_range(grants: &Grants, path: String, offset: u64, length: u64) -> Result<Vec<u8>, String> {
     grants.check(&path)?;
-    read_range(&path, offset, length).map(Response::new)
+    read_range(&path, offset, length)
+}
+
+/// A granted file, whole or refused past `max` bytes.
+pub fn read_file(grants: &Grants, path: String, max: Option<u64>) -> Result<Vec<u8>, String> {
+    grants.check(&path)?;
+    read_at_most(Path::new(&path), max)
+}
+
+/// A granted file replaced atomically (docs/spec/desktop-atomic-save.md).
+pub fn write_file(grants: &Grants, path: String, bytes: &[u8]) -> Result<(), String> {
+    grants.check(&path)?;
+    crate::write_atomically(Path::new(&path), bytes)
 }
 
 /// Opened without waiting (a pipe put where a file was never blocks) and read only when it is
@@ -144,8 +114,7 @@ fn read_range(path: &str, offset: u64, length: u64) -> Result<Vec<u8>, String> {
 }
 
 /// A folder inside a granted one, made when it is missing.
-#[tauri::command]
-pub fn make_dir(grants: State<'_, Grants>, path: String) -> Result<(), String> {
+pub fn make_dir(grants: &Grants, path: String) -> Result<(), String> {
     grants.check_folder(&path)?;
     std::fs::create_dir_all(&path).map_err(|error| format!("Cannot make {path}: {error}"))
 }
@@ -153,13 +122,7 @@ pub fn make_dir(grants: State<'_, Grants>, path: String) -> Result<(), String> {
 /// A file, or an empty folder, inside a granted folder; never the folder itself. Never
 /// recursive: a folder that is not empty (something came into it after the save listed it)
 /// is left as it is, without an error (docs/spec/gladdoc.md, Ownership).
-#[tauri::command]
-pub fn remove_path(
-    grants: State<'_, Grants>,
-    path: String,
-    kind: Option<String>,
-    root: Option<String>,
-) -> Result<(), String> {
+pub fn remove_path(grants: &Grants, path: String, kind: Option<String>, root: Option<String>) -> Result<(), String> {
     grants.check_folder(&path)?;
     if grants.is_granted_folder(&path) {
         return Err("A granted folder is not removed.".into());

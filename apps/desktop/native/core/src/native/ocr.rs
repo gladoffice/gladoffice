@@ -8,8 +8,6 @@ use std::sync::{Mutex, OnceLock};
 
 use libloading::Library;
 use serde_json::{json, Value};
-use tauri::ipc::{Request, Response};
-use tauri::{AppHandle, Emitter, Manager};
 
 /// The file `scripts/tesseract.mjs` builds, in the app's `tesseract` resource folder.
 #[cfg(target_os = "linux")]
@@ -153,18 +151,12 @@ impl Api {
     }
 }
 
-/// Where the app's resources are, relative to its executable (as ONNX Runtime's).
+/// In the app's resources (as ONNX Runtime's).
 fn bundled_path() -> Option<PathBuf> {
-    let exe = std::env::current_exe().ok()?;
-    let dir = exe.parent()?;
-    [
-        dir.join("tesseract"),
-        dir.join("../lib/gladoffice/tesseract"),
-        dir.join("../Resources/tesseract"),
-    ]
-    .into_iter()
-    .map(|folder| folder.join(BUNDLED))
-    .find(|path| path.is_file())
+    crate::host::resource_folders()
+        .into_iter()
+        .map(|folder| folder.join("tesseract").join(BUNDLED))
+        .find(|path| path.is_file())
 }
 
 fn api() -> Option<&'static Api> {
@@ -590,26 +582,18 @@ fn ensure_data(
     Ok(dir)
 }
 
-fn app() -> Option<&'static AppHandle> {
-    APP.get()
-}
-static APP: OnceLock<AppHandle> = OnceLock::new();
-
-/// Gives the module the app, for its assets and cache folder (lib.rs, setup).
-pub fn init(app: &AppHandle) {
-    let _ = APP.set(app.clone());
+/// The shell, for the web build's language data, the cache folder and progress events.
+fn host() -> Option<&'static std::sync::Arc<dyn crate::Host>> {
+    crate::host::get()
 }
 
 fn asset_bytes(path: &str) -> Option<Vec<u8>> {
-    app()?
-        .asset_resolver()
-        .get(path.to_string())
-        .map(|a| a.bytes)
+    host()?.asset(path)
 }
 
 fn cache_dir() -> Result<PathBuf, String> {
-    let app = app().ok_or("The app is not ready.")?;
-    let dir = app.path().app_cache_dir().map_err(|e| e.to_string())?;
+    let host = host().ok_or("The app is not ready.")?;
+    let dir = host.cache_dir().ok_or("The app has no cache folder.")?;
     Ok(dir.join("tessdata"))
 }
 
@@ -630,12 +614,8 @@ fn langs_in<'a>(paths: impl Iterator<Item = &'a str>) -> Vec<String> {
 /// The caps part (native-compute.md, OCR): `null` without a library or language data.
 pub fn caps() -> Value {
     let Some(api) = api() else { return Value::Null };
-    let Some(app) = app() else { return Value::Null };
-    let paths: Vec<String> = app
-        .asset_resolver()
-        .iter()
-        .map(|(p, _)| p.to_string())
-        .collect();
+    let Some(host) = host() else { return Value::Null };
+    let paths = host.asset_paths();
     let langs = langs_in(paths.iter().map(String::as_str));
     if langs.is_empty() {
         return Value::Null; // a development build serves no embedded assets
@@ -667,33 +647,25 @@ fn recognize(
     result
 }
 
-#[tauri::command]
-pub async fn native_ocr_recognize(request: Request<'_>) -> Result<Response, String> {
-    let meta = super::request_meta(&request)?;
-    let bytes = crate::body_bytes(request.body())
-        .ok_or("The request has no body.")?
-        .into_owned();
+pub async fn native_ocr_recognize(meta: Value, body: Option<&[u8]>) -> Result<Vec<u8>, String> {
+    let bytes = body.ok_or("The request has no body.")?.to_vec();
     super::blocking(move || {
         let langs = langs_of(&meta)?;
         let datapath = ensure_data(&cache_dir()?, &tessdata_folder(&meta)?, &langs, asset_bytes)?;
         // the page's progress as the `native-ocr-progress` event, named by the page's `job`
         let job = meta["job"].clone();
         let report = |progress: u32| {
-            if let (Some(app), false) = (app(), job.is_null()) {
-                let _ = app.emit(PROGRESS_EVENT, json!({ "job": job, "progress": progress }));
+            if let (Some(host), false) = (host(), job.is_null()) {
+                host.emit(PROGRESS_EVENT, json!({ "job": job, "progress": progress }));
             }
         };
         let result = recognize(bytes, &meta, &datapath, &report)?;
-        serde_json::to_vec(&result)
-            .map(Response::new)
-            .map_err(|e| e.to_string())
+        serde_json::to_vec(&result).map_err(|e| e.to_string())
     })
     .await?
 }
 
-#[tauri::command]
-pub async fn native_ocr_release(request: Request<'_>) -> Result<(), String> {
-    let meta = super::request_meta(&request)?;
+pub async fn native_ocr_release(meta: Value, _body: Option<&[u8]>) -> Result<(), String> {
     let langs = langs_of(&meta)?;
     let datapath = cache_dir()?.join(tessdata_folder(&meta)?);
     super::blocking(move || drop(release(datapath, langs))).await
@@ -703,7 +675,7 @@ pub async fn native_ocr_release(request: Request<'_>) -> Result<(), String> {
 mod tests {
     use super::*;
 
-    const ROOT: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../..");
+    const ROOT: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../../..");
 
     fn eng_asset(path: &str) -> Option<Vec<u8>> {
         let name = path.rsplit('/').next()?;
