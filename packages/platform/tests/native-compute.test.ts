@@ -136,6 +136,7 @@ describe('native compute bridge (docs/spec/native-compute.md)', () => {
     expect(() => decodeFrame(new Uint8Array([1, 0, 0]))).toThrow()
     expect(() => decodeFrame(new Uint8Array([9, 0, 0, 0, 123]))).toThrow()
     expect(() => decodeFrame(new Uint8Array([1, 0, 0, 0, 123]))).toThrow()
+    expect(() => decodeFrame(new Uint8Array([3, 0, 0, 0, 0x22, 0xff, 0x22]))).toThrow()
   })
 
   it('withNativeFallback runs native, and the WASM path on any failure, warning once per label', async () => {

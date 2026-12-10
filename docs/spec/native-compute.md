@@ -57,7 +57,8 @@ slower. Large buffers therefore travel raw:
 - **Request:** the command takes `request: tauri::ipc::Request<'_>`; the bytes are the
   raw body (`InvokeBody::Raw`, read with `crate::body_bytes`, which also accepts the
   Android JSON array) and the metadata is JSON in the `x-native-meta` header,
-  percent-encoded (`encodeURIComponent`), as `write_file` and `fetch_send` do.
+  percent-encoded (`encodeURIComponent`), as `write_file` and `fetch_send` do;
+  `native::request_meta(&request)` reads it (`Null` without the header).
 - **Response:** `tauri::ipc::Response::new(bytes)`, which the page receives as an
   `ArrayBuffer`. When the command must return metadata too it returns a **frame**:
 
@@ -76,6 +77,10 @@ slower. Large buffers therefore travel raw:
   in `lib.rs`'s `generate_handler!`, in `build.rs`'s `COMMANDS` and in
   `capabilities/default.json` (`allow-native-<feature>-<verb>`). The mobile capability
   grants none of them.
+- **Known limit:** when Tauri's custom IPC protocol fails on a page, Tauri falls back to
+  `postMessage` for the rest of that page and sends a byte array as JSON numbers, as it
+  does for `write_file`. Raw bodies then cost several times their size; this is Tauri's
+  behaviour for every raw command and is not detected here.
 - **Heavy work never blocks the IPC thread:** a command that computes is `async` and runs
   its work in `tauri::async_runtime::spawn_blocking`.
 
@@ -100,13 +105,21 @@ and 64 MB in the real app's webview. The webview cannot run headless here (no wi
 be opened on the development machine), so the round trip is measured at the first desktop
 build that runs on a test machine; until then only the Rust side is measured.
 
-Rust side (`cargo test --release --lib native::tests::frame_throughput -- --nocapture`,
-2026-12-10, load average noted in the run): see the numbers recorded in
-[Measured](#measured).
+Rust side: `cargo test --lib native::tests::frame_throughput -- --ignored --nocapture`
+(encode a frame with a small JSON head, decode it; median of 3 runs; the test profile,
+unoptimized, so a release build is no slower). 2026-12-10, load average 23.7 on 20 cores:
 
-#### Measured
+| payload | median   | throughput |
+| ------- | -------- | ---------- |
+| 1 MB    | 0.55 ms  | 1,808 MB/s |
+| 16 MB   | 10.18 ms | 1,572 MB/s |
+| 64 MB   | 45.49 ms | 1,407 MB/s |
 
-To be filled by the bridge with the numbers of its run.
+The frame costs one copy of the payload, about 10 ms per 16 MB on a loaded machine. The
+webview's own IPC copy is the number still to measure: in the app's developer console,
+`await invokeNative('native_echo', new Uint8Array(16 << 20))` (from
+`@gladoffice/platform/native-compute`) timed three times per size, or the same through
+`__TAURI_INTERNALS__.invoke('native_echo', bytes)`.
 
 ## Features
 
