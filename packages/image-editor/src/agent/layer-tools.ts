@@ -85,7 +85,7 @@ export const LAYER_TOOL_OPS: OpDef[] = [
       },
       strokeDash: {
         type: 'array',
-        items: { type: 'number', min: 0, max: 100 },
+        items: num(0, 100, 'a multiple of the stroke width'),
         maxItems: 8,
         description: 'dash and gap lengths in stroke widths, e.g. [2, 1]; [] is solid',
       },

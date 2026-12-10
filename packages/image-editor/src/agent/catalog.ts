@@ -241,6 +241,7 @@ const HINTS: Record<string, Partial<Field>> = {
   },
   'reduceNoise.preserveDetails': { description: 'percent' },
   'unsharpMask.amount': { description: 'percent' },
+  'removeScratches.sensitivity': { description: 'percent: higher finds fainter marks' },
   'unsharpMask.threshold': { description: `${LEVEL}: the least difference sharpened` },
 }
 
