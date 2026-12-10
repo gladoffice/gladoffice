@@ -307,6 +307,19 @@ the compressed master. Moods are `light`, `warm` and `focused`; uses are `study`
 job came through `--add antigravity-neon3` from a source folder whose `styles.json` holds the
 `lofi` style, and its name and description come with the next translation batch.
 
+**Five Astra pieces composed again by Neon xhigh (owner decision, 2026-12-10).** Five of the
+weakest "GPT 6.2 Astra max" pieces, chosen without listening from a structure scan ranked within
+each style (copied bars, static harmony, melody variety and range, repeated notes, chord likeness
+to the style's other pieces) and the gate metrics, were composed again by Antigravity Neon xhigh
+(author "Antigravity Neon xhigh", one job each, `antigravity-neon-x-<id>`) and replace them
+through `--add` under the same id: `thai-southeast-asian-09` "Apricot Window Afterglow",
+`korean-traditional-05` "Apricot at Dawn", `thai-southeast-asian-03` "Rain on Silk Refrain",
+`klezmer-03` "Apricot Lamplight" and `samba-07` "Courtyard Pendulum". Each keeps its id, name,
+style, moods, uses, tags, tempo, key, meter and form shape (bar count, length within 5 %, intro
+and ending, no loop); the notes are new. None of the five is used by a template or a video plan.
+A description that no longer fits was rewritten, and its translations come with the next
+translation batch; the names stay.
+
 **Video scores (owner decision, 2026-11-25).** A piece whose meta says `"collection":
 "video-score"` is a video score (Collections, Video scores): the soundtracks composed for the
 video templates, ids `video-score-001`, … . It still names an ordinary `style` (an existing
