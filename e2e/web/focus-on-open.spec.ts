@@ -173,27 +173,42 @@ for (const { kind, file } of viewerFiles) {
 // A file dropped on Home: no pointer press, no key before the editor takes the focus, which a
 // browser then shows as keyboard focus unless the shell hands it over without a ring. The editors
 // and viewers mounted in the page.
-const droppedFiles: { kind: Kind; name: string; path?: string; bytes?: Buffer; skip?: boolean }[] =
-  [
-    { kind: 'audio', name: 'tone.wav' },
-    { kind: 'music', name: 'matrix.mid', path: `${fixtures}/matrix.mid` },
-    { kind: 'svg', name: 'drawing.svg', skip: !featureSvg },
-    { kind: 'ebook', name: 'matrix.epub', path: `${fixtures}/matrix.epub` },
-    { kind: 'ebook', name: 'comic.cbz' },
-    { kind: 'hex', name: 'mystery.xyz', bytes: hexBytes },
-    { kind: 'cad', name: 'matrix.dxf', path: `${fixtures}/matrix.dxf` },
-    { kind: 'model', name: 'cube.glb', skip: !feature3d },
-  ]
+const droppedFiles: {
+  kind: Kind
+  name: string
+  path?: string
+  bytes?: Buffer
+  skip?: boolean
+  report?: boolean
+}[] = [
+  { kind: 'audio', name: 'tone.wav' },
+  { kind: 'music', name: 'matrix.mid', path: `${fixtures}/matrix.mid`, report: true },
+  { kind: 'svg', name: 'drawing.svg', skip: !featureSvg },
+  { kind: 'ebook', name: 'matrix.epub', path: `${fixtures}/matrix.epub` },
+  { kind: 'ebook', name: 'comic.cbz' },
+  { kind: 'hex', name: 'mystery.xyz', bytes: hexBytes },
+  { kind: 'cad', name: 'matrix.dxf', path: `${fixtures}/matrix.dxf` },
+  { kind: 'model', name: 'cube.glb', skip: !feature3d },
+]
 
-for (const { kind, name, path, bytes, skip } of droppedFiles) {
+for (const { kind, name, path, bytes, skip, report } of droppedFiles) {
   test(`${name} dropped opens without a focus ring and Tab shows one`, async ({ page }) => {
     test.skip(!!skip, 'behind a feature switch')
     await page.goto('./')
-    await expect(page.getByRole('button', { name: 'Open or drop a file', exact: false })).toBeVisible()
+    await expect(
+      page.getByRole('button', { name: 'Open or drop a file', exact: false }),
+    ).toBeVisible()
     const data = bytes ?? readFileSync(path ?? `${fixtures}/viewers/${name}`)
     await dropFile(page, name, data, '')
     await editor(page, kind)
     await expectNoRingOnOpen(page)
+    // a MIDI import's Conversion report is the shell's modal dialog (shell.md, no browser
+    // dialogs; music/interchange.md): Enter answers it, then Tab reaches the editor
+    if (report) {
+      await expect(page.locator('#confirm-dialog')).toBeVisible()
+      await page.keyboard.press('Enter')
+      await expect(page.locator('#confirm-dialog')).toBeHidden()
+    }
     await expectFocusShownAfterTab(page, kind)
   })
 }

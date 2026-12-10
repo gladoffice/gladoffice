@@ -76,10 +76,14 @@ test('a design saved as a folder in Chromium holds mimetype, kind, document.json
       mimetype: 'application/vnd.gladoffice.design+zip',
       page: expect.stringContaining(PICTURE),
     })
-  // the folder document comes back from Recent files
+  // the folder document comes back from Recent files: the folder form is written under its own
+  // id, so the dropped file keeps its entry too, and the folder, last opened, comes first
+  // (shell.md, Save As: "the source keeps its Recent entry and the written file gets its own")
   await closeActive(page)
   await page.getByRole('button', { name: 'GladOffice home' }).click()
-  await page.locator('.recent-file', { hasText: 'photo.glad' }).click()
+  const recent = page.locator('.recent-file', { hasText: 'photo.glad' })
+  await expect(recent).toHaveCount(2)
+  await recent.first().click()
   const again = await editor(page, 'design')
   await expect(page.locator('.tab[aria-selected="true"]')).toContainText(/photo/i)
   // an edit in a fresh session: the picture deleted (the shell's own package formats say what
@@ -113,7 +117,8 @@ test('a design saved as a folder in Chromium holds mimetype, kind, document.json
   // reopened, the edit is there
   await closeActive(page)
   await page.getByRole('button', { name: 'GladOffice home' }).click()
-  await page.locator('.recent-file', { hasText: 'photo.glad' }).click()
+  await expect(recent).toHaveCount(2)
+  await recent.first().click()
   const third = await editor(page, 'design')
   await expect(third.locator('.artboard-viewport .artboard-page-shell').first()).toBeVisible()
   await expect(third.locator(`[data-el-id="${PICTURE}"]`)).toHaveCount(0)

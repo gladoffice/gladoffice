@@ -13,13 +13,15 @@ for (const kind of ['slides', 'design'] as const)
     const viewport = root.locator('.artboard-viewport')
     const canvas = viewport.locator('[data-artboard-page]').first()
     await expect(canvas).toBeVisible()
-    // nothing selected, so no selection frame lies over the page; the empty page's hint is
-    // the interface's, drawn over the page in its colours, so it is hidden for the comparison
+    // nothing selected, so no selection frame lies over the page; the empty page's hint and
+    // the empty deck's Choose a template pill are the interface's, drawn over the page in its
+    // colours (presentation.md, Choose a template), so they are hidden for the comparison
     await viewport.focus()
     await page.keyboard.press('Escape')
     await canvas.evaluate((el) => {
       const style = el.ownerDocument.createElement('style')
-      style.textContent = '.artboard-empty-hint { visibility: hidden !important; }'
+      style.textContent =
+        '.artboard-empty-hint, .choose-template { visibility: hidden !important; }'
       el.ownerDocument.head.append(style)
     })
 

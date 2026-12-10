@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The 3D switch off (docs/spec/scene3d.md, Feature switch; architecture.md, Feature switches):
 // no Home card, New entry, route, Insert entry or Open with leads to the 3D editor, and a
-// model file still opens in the 3D model viewer.
+// model file still opens in the 3D model viewer. Slides keeps the 3D model element.
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { expect, test } from '@playwright/test'
@@ -42,15 +42,14 @@ test('the 3D new links fall back to Home like an unknown type', async ({ page })
   }
 })
 
-test('Slides, Design and Docs offer no 3D model to insert', async ({ page }) => {
-  // Slides and Design: the Elements panel has no 3D models section (scene3d-embed.md)
-  // a PowerPoint deck, as slides-model3d.spec.ts opens one
+test('Design and Docs offer no 3D model to insert, Slides still does', async ({ page }) => {
+  // Slides keeps Insert › 3D model without the switch, Design has no 3D models section
+  // (scene3d.md, Feature switch; scene3d-embed.md, Without the 3D switch)
   await page.goto('/new/pptx')
   const slides = await editor(page, 'slides')
   await slides.getByRole('button', { name: 'Elements', exact: true }).first().click()
-  await expect(slides.getByText('Lines', { exact: true }).first()).toBeVisible()
-  await expect(slides.locator('[data-insert-model3d], [data-model3d-input]')).toHaveCount(0)
-  await expect(slides.getByText('3D models', { exact: true })).toHaveCount(0)
+  await expect(slides.locator('[data-insert-model3d]')).toBeVisible()
+  await expect(slides.locator('[data-insert-model3d-library]')).toBeVisible()
 
   await page.getByRole('button', { name: 'GladOffice home' }).click()
   await page.locator('.create-card.design').click()
