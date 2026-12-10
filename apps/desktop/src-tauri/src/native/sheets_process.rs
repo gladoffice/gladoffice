@@ -116,7 +116,8 @@ fn child_command() -> io::Result<(std::path::PathBuf, Vec<String>, Vec<(String, 
     ))
 }
 
-/// Each page client's engine process, started on its first call.
+/// Each page client's engine process, started on its first call, by its webview's label and
+/// the client's id (`page_loading` ends a page's).
 static ENGINES: LazyLock<Mutex<HashMap<String, Arc<Mutex<Option<Engine>>>>>> =
     LazyLock::new(Default::default);
 
@@ -124,13 +125,29 @@ fn answer(meta: Value) -> Result<Vec<u8>, String> {
     super::encode_frame(&meta, &[])
 }
 
-/// `sheets::call`, run in the client's engine process.
-pub fn call(frame: &[u8]) -> Result<Vec<u8>, String> {
+/// A page (re)loads in the webview `page`: the engines its last load started end, as its
+/// workers did.
+pub fn page_loading(page: &str) {
+    let prefix = format!("{page}\n");
+    let gone: Vec<_> = {
+        let mut engines = ENGINES.lock().unwrap_or_else(|e| e.into_inner());
+        let keys: Vec<String> = engines
+            .keys()
+            .filter(|k| k.starts_with(&prefix))
+            .cloned()
+            .collect();
+        keys.iter().filter_map(|key| engines.remove(key)).collect()
+    };
+    drop(gone);
+}
+
+/// `sheets::call`, run in the engine process of the client in the webview `page`.
+pub fn call(page: &str, frame: &[u8]) -> Result<Vec<u8>, String> {
     let (meta, _) = super::decode_frame(frame)?;
-    let engine = meta["engine"]
-        .as_str()
-        .ok_or("The call names no engine.")?
-        .to_string();
+    let engine = format!(
+        "{page}\n{}",
+        meta["engine"].as_str().ok_or("The call names no engine.")?
+    );
     if meta["command"] == "dispose" {
         let gone = ENGINES
             .lock()
@@ -191,7 +208,7 @@ pub(super) mod tests {
 
     fn request(engine: &str, command: &str, args: Value, payload: &[u8]) -> Value {
         let meta = json!({ "engine": engine, "command": command, "args": args });
-        let frame = call(&encode_frame(&meta, payload).unwrap()).unwrap();
+        let frame = call("test", &encode_frame(&meta, payload).unwrap()).unwrap();
         decode_frame(&frame).unwrap().0
     }
 
@@ -225,14 +242,17 @@ pub(super) mod tests {
             other["ok"], false,
             "another client's process has no such session"
         );
-        assert!(call(&[1]).is_err(), "a broken frame is the caller's error");
+        assert!(
+            call("test", &[1]).is_err(),
+            "a broken frame is the caller's error"
+        );
         let broken = encode_frame(
             &json!({ "engine": "process a", "command": "x", "args": [{ "$bytes": [0, 9] }] }),
             &[],
         )
         .unwrap();
         assert_eq!(
-            decode_frame(&call(&broken).unwrap()).unwrap().0["fatal"],
+            decode_frame(&call("test", &broken).unwrap()).unwrap().0["fatal"],
             false
         );
         request("process a", "dispose", json!([]), &[]);
@@ -253,7 +273,7 @@ pub(super) mod tests {
         };
         assert_eq!(open("crash")["ok"], true);
         assert_eq!(open("bystander")["ok"], true);
-        let slot = Arc::clone(&ENGINES.lock().unwrap()["crash"]);
+        let slot = Arc::clone(&ENGINES.lock().unwrap()["test\ncrash"]);
         slot.lock()
             .unwrap()
             .as_mut()
@@ -272,6 +292,22 @@ pub(super) mod tests {
         request("bystander", "dispose", json!([]), &[]);
     }
 
+    #[test]
+    fn a_reloaded_page_ends_its_engines_only() {
+        let start = |page: &str, engine: &str| {
+            let meta = json!({ "engine": engine, "command": "prewarm", "args": [] });
+            call(page, &encode_frame(&meta, &[]).unwrap()).unwrap();
+        };
+        start("reloaded", "x");
+        start("other", "x");
+        page_loading("reloaded");
+        let engines = ENGINES.lock().unwrap();
+        assert!(!engines.contains_key("reloaded\nx"));
+        assert!(engines.contains_key("other\nx"));
+        drop(engines);
+        page_loading("other");
+    }
+
     /// The pipe's cost on top of `sheets::tests::bench`. Run with `SHEETS_BENCH=<file.xlsx>
     /// cargo test --release --lib native::sheets_process::tests::bench -- --ignored --nocapture`.
     #[test]
@@ -285,7 +321,7 @@ pub(super) mod tests {
             request(&engine, "prewarm", json!([]), &[]);
             let start = std::time::Instant::now();
             let meta = json!({ "engine": engine, "command": "open", "args": [file, "b.xlsx", "en", null, false] });
-            let frame = call(&encode_frame(&meta, &bytes).unwrap()).unwrap();
+            let frame = call("test", &encode_frame(&meta, &bytes).unwrap()).unwrap();
             let child = start.elapsed();
             assert_eq!(decode_frame(&frame).unwrap().0["ok"], true);
             let start = std::time::Instant::now();

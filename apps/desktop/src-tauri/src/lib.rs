@@ -597,6 +597,9 @@ pub fn run() {
             // A reloaded page drains the queue again; it must not replay delivered files.
             if payload.event() == PageLoadEvent::Started {
                 webview.state::<LaunchFiles>().0.lock().unwrap().page_loading();
+                // the page's spreadsheet engines end with it, as its workers do
+                #[cfg(desktop)]
+                native::sheets_process::page_loading(webview.label());
                 // the outside clients' sessions and the page's requests end with the page
                 if webview.label() == "main" {
                     #[cfg(desktop)]

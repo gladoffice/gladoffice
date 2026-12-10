@@ -51,11 +51,15 @@ struct Call {
 /// names as `{"$bytes": [offset, length]}`. The call rides in the body, not the metadata
 /// header: a recalculation's complete edit set can run to megabytes.
 #[tauri::command]
-pub async fn native_sheets_call(request: Request<'_>) -> Result<Response, String> {
+pub async fn native_sheets_call(
+    webview: tauri::Webview,
+    request: Request<'_>,
+) -> Result<Response, String> {
     let body = crate::body_bytes(request.body())
         .ok_or("The request has no body.")?
         .into_owned();
-    tauri::async_runtime::spawn_blocking(move || super::sheets_process::call(&body))
+    let page = webview.label().to_string();
+    tauri::async_runtime::spawn_blocking(move || super::sheets_process::call(&page, &body))
         .await
         .map_err(|e| e.to_string())?
         .map(Response::new)
