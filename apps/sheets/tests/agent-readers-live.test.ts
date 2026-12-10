@@ -111,7 +111,7 @@ it('read_formats reads back a double underline and distributed alignment', async
   })
 })
 
-it('read_sheet_features reports live filters protection rules notes names and freeze on the requested sheet', async () => {
+it('read_sheet_features reports live filters protection rules with their messages notes names and freeze on the requested sheet', async () => {
   const f = fixture()
   f.sheet('total')
     .getRange('A1:C4')
@@ -135,7 +135,15 @@ it('read_sheet_features reports live filters protection rules notes names and fr
         op: 'set_data_validation',
         sheetId: 'total',
         range: 'B2:B4',
-        validation: { kind: 'list', values: ['West', 'East'] },
+        validation: {
+          kind: 'list',
+          values: ['West', 'East'],
+          inputTitle: 'Region',
+          inputMessage: 'Pick one',
+          errorStyle: 'warning',
+          errorTitle: 'Unknown',
+          errorMessage: 'Not a region',
+        },
       },
       { op: 'set_note', sheetId: 'total', address: 'C2', text: 'Provisional\nfigure' },
       { op: 'set_freeze', sheetId: 'total', rows: 1, columns: 1 },
@@ -153,7 +161,7 @@ it('read_sheet_features reports live filters protection rules notes names and fr
     'C2:C4: type="highlightCell" subType="number" operator="greaterThan" value=15',
     'Data validation: 1 rule(s)',
     // the file's comma list, as a reopened file's rule reads (sheets-agent.md, Data validation)
-    'B2:B4: list West,East',
+    'B2:B4: list West,East; input "Region": "Pick one"; alert warning "Unknown": "Not a region"',
     'Defined names: SalesData = Total!$C$2:$C$4',
     'Notes: 1:',
     'C2: Provisional figure',

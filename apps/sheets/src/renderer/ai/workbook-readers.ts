@@ -180,7 +180,7 @@ export function readSheetFeatures(ctx: WorkbookReadContext, sheetIdInput?: strin
         const parts = [rule.type, rule.operator, rule.formula1, rule.formula2].filter(
           (part) => part !== undefined && part !== '',
         )
-        lines.push(`- ${ranges}: ${parts.join(' ')}`)
+        lines.push(`- ${ranges}: ${[parts.join(' '), ...dvMessages(rule)].join('; ')}`)
       }
     }
   } catch {
@@ -247,6 +247,41 @@ export function readSheetFeatures(ctx: WorkbookReadContext, sheetIdInput?: strin
     }
   }
   return lines.join('\n')
+}
+
+// Univer's DataValidationErrorStyle numbers, as data-validation.ts writes them
+const DV_ERROR_STYLES = ['information', 'stop', 'warning']
+
+function dvMessages(rule: {
+  showInputMessage?: boolean
+  promptTitle?: string
+  prompt?: string
+  showErrorMessage?: boolean
+  errorStyle?: number
+  errorTitle?: string
+  error?: string
+}): string[] {
+  const titled = (head: string, title?: string, text?: string): string =>
+    [
+      head,
+      title === undefined ? '' : ` ${JSON.stringify(title)}`,
+      text === undefined ? '' : `: ${JSON.stringify(text)}`,
+    ].join('')
+  const out: string[] = []
+  if (rule.showInputMessage && (rule.promptTitle || rule.prompt))
+    out.push(titled('input', rule.promptTitle || undefined, rule.prompt || undefined))
+  if (
+    rule.showErrorMessage !== false &&
+    (rule.errorTitle || rule.error || (rule.errorStyle ?? 1) !== 1)
+  )
+    out.push(
+      titled(
+        `alert ${DV_ERROR_STYLES[rule.errorStyle ?? 1] ?? 'stop'}`,
+        rule.errorTitle || undefined,
+        rule.error || undefined,
+      ),
+    )
+  return out
 }
 
 /// Explicit formatting only: cells whose merged style resolves to all

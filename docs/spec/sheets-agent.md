@@ -506,9 +506,10 @@ older kinds stay valid.
   op, refuses them as the dock does. A file's rule is installed with the OOXML defaults
   Excel leaves out (`toUniverDvRule`): no operator is `between` and no error style is Stop,
   so a reopened rule refuses what Excel refuses; a rule with `showErrorMessage="0"` lets
-  any entry in, as in Excel, so it is never Stop. Left (TODO): the panel's dates in a
-  1904-dated workbook, `showDropdown: false` in the grid, and the options in
-  `read_sheet_features`.
+  any entry in, as in Excel, so it is never Stop. `read_sheet_features` lists a rule's input
+  message and, when it is not a plain Stop, its error alert
+  (`input "Title": "Message"`, `alert warning "Title": "Message"`). Left (TODO): the panel's dates in a 1904-dated
+  workbook and `showDropdown: false` in the grid.
 
 Acceptance (test names):
 
@@ -522,6 +523,8 @@ operators, text length, input message and error alert`, `writes a data-validatio
 null removes it from grid and save with undo`.
 - `apps/sheets/tests/univer-data-validation.test.ts › a reopened %s rule takes the defaults
 the file leaves out`.
+- `apps/sheets/tests/agent-readers-live.test.ts › read_sheet_features reports live filters
+protection rules with their messages notes names and freeze on the requested sheet`.
 
 ### Filter by condition
 
