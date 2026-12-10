@@ -15,7 +15,7 @@ import type { Pixels } from './colour'
 import { DENOISE_MODEL_FILE, UPSCALE_MODEL_FILE } from './folder'
 
 /** a tiled model: its file, its output's factor, the margin its tiles run with, and the multiple its input sides must be */
-export interface TileModel {
+interface TileModel {
   file: string
   native: 1 | 4
   margin: number

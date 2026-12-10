@@ -4,8 +4,15 @@
 // and `bun run api:snapshot` takes it in once the CHANGELOG says so (tools/api-diff.mjs).
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
 import { buildContract } from './api-contract'
+
+// the contract is the published package's, which carries no denoise model: a checkout with the
+// denoise pack would otherwise list smartDenoise as runnable here
+vi.mock('../src/resources', async (original) => ({
+  ...(await original<typeof import('../src/resources')>()),
+  denoiseModelDir: () => null,
+}))
 
 const FILE = join(import.meta.dirname, '..', 'api', 'contract.json')
 

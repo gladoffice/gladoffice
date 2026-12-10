@@ -3126,7 +3126,8 @@ it imports a small loader (`src/agent/open.ts`) whose chunk lists them for prelo
   - **picture:** remove background; upscale (`upscale {scale: 1 | 2 | 4, layer?}`, the same
     model and steps as Smart Upscale & Enhance; 1 is Enhance (keep size); a result above 4096 px
     a side is rejected with that reason; like the cut-out it needs its model, which runs in
-    the app, so the CLI rejects it with that reason); insert a library picture as a layer (a name from the
+    the app, so the CLI rejects it with that reason); Smart Denoise (`smartDenoise {keepGrain?,
+layer?}`, Smart Denoise above; the CLI runs it when the denoise model is installed); insert a library picture as a layer (a name from the
     existing `picture_search`), or in the app a picture the user attached to the message
     (`insertPicture {name: "attachment:<index>"}`, owner-approved 2026-11-30): a PNG, JPEG
     or WebP checked by its bytes, decoded by the editor's own codec and added as a new

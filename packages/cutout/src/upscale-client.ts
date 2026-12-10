@@ -16,7 +16,6 @@ import { stringsFor, text, uiLang, type Key } from './i18n'
 import { formatDuration, TILE_MODELS, type Scale, type TileModelName } from './upscale-tiles'
 
 export { fitsMaxSide, formatDuration, upscaleSize, workPixels } from './upscale-tiles'
-export type { TileModelName } from './upscale-tiles'
 
 export interface UpscaleOptions {
   /** bytes of the model and runtime downloaded on first use */
