@@ -798,5 +798,10 @@ Research pages (`docs/research/beta-plans/cloud-storage.md` 146, 267; `speech-to
    native CPU (WebKitGTK had no WebGPU, so the Tauri app had no such step); and each native
    image encoder whose format Chromium encodes itself (WebP, JPEG, PNG) is measured against
    `convertToBlob` and deleted in step 9 when it is not clearly faster (AVIF stays native).
+   Measured 2026-12-10 (`../tmp/electron/encoders-vs-chromium.md`): the only native one is the
+   OCR pages' PNG in `native_pdf_render`, 87 ms a 300 dpi page against Chromium's 126 ms (under
+   1 % of a page's OCR, files 2.2× larger), so step 9 deletes it and the native OCR render
+   route it justified, and the page encodes OCR pages with `convertToBlob` instead of
+   `encodeRgbaAsPng` (212 ms), on the web too.
 10. The shell-frame-only commands (`keychain_*`, `agent_*`, `bridge_*`, `clear_app_data`; IPC
     calls) are confirmed: an editor frame never calls them, as AI keys stay in the shell (ai.md).
