@@ -145,20 +145,38 @@ describe('native sheets engine (docs/spec/native-compute.md, Sheets)', () => {
     expect(new Set(link.calls.map((call) => call.engine)).size).toBe(1)
   })
 
-  it('a failed native open falls back to WASM, and that session stays there', async () => {
+  it('a native open that cannot run falls back to WASM, and that session stays there', async () => {
     const wasm = fakeWorker()
     vi.spyOn(console, 'warn').mockImplementation(() => {})
-    const link = nativeLink((call) =>
-      call.command === 'open'
-        ? frame({ ok: false, message: 'refused', fatal: false })
-        : ok({ native: call.command }),
-    )
+    const link = nativeLink((call) => {
+      if (call.command === 'open') throw new Error('The spreadsheet engine did not start')
+      return ok({ native: call.command })
+    })
     const worker = nativeSheetsWorker(() => wasm as unknown as Worker, link)
     const { next } = client(worker)
     const bytes = new Uint8Array([7])
     worker.postMessage({ id: 1, command: 'open', args: [{ held: 1, bytes }] })
     expect((await next(1)).result).toEqual({ wasm: 'open' })
     expect(wasm.posted[0]!.args[0]).toEqual({ held: 1, bytes })
+  })
+
+  it('a file the native engine refuses is answered once, not opened again in WASM', async () => {
+    const wasm = fakeWorker()
+    const link = nativeLink((call) =>
+      call.command === 'open'
+        ? frame({ ok: false, message: 'not a workbook', fatal: false })
+        : ok({ native: call.command }),
+    )
+    let started = 0
+    const worker = nativeSheetsWorker(() => (started++, wasm as unknown as Worker), link)
+    const { next } = client(worker)
+    worker.postMessage({ id: 1, command: 'open', args: [{ held: 1, bytes: new Uint8Array([7]) }] })
+    expect(await next(1)).toMatchObject({ id: 1, ok: false, fatal: false })
+    expect(started).toBe(0)
+    // and its archive was not taken as held: the next call sends the bytes again
+    worker.postMessage({ id: 2, command: 'archiveManifest', args: [{ held: 1 }] })
+    await next(2)
+    expect(link.calls[1]!.args[0]).toMatchObject({ held: 1, bytes: { $bytes: [0, 1] } })
   })
 
   it('a host task runs in the worker, with a held archive the worker has not seen', async () => {

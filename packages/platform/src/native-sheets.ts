@@ -196,10 +196,9 @@ class NativeSheetsWorker extends EventTarget {
       return { held: value.held, bytes: this.archives.get(value.held) }
     })
     const answer = await this.callNative(request.command, args, request.keep)
-    if (answer.fatal) return answer
-    for (const value of request.args) if (isRef(value)) this.inNative.add(value.held)
-    // an ordinary error of a stateless command: the WASM path answers it as it would
-    if (!answer.ok && !SESSION.has(request.command)) throw new Error(answer.message)
+    // held natively only once a call has surely stored them; an engine error (a damaged
+    // file) is the answer the same engine gives in WASM, so it is not tried there again
+    if (answer.ok) for (const value of request.args) if (isRef(value)) this.inNative.add(value.held)
     return answer
   }
 
