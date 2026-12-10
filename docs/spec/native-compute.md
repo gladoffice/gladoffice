@@ -151,19 +151,29 @@ has no WebGPU, so on Linux the page's only other path is WebAssembly.
   `providers` is the order to try, from the caps list (default: the caps list's order). The
   first provider that opens the model wins; one that fails to register or to open the model
   is skipped, so the answer names the one that runs.
-- Answer (JSON): `{ "session": number, "provider": "cuda" | "directml" | "coreml" | "cpu",
-"inputs": [{ "name", "dtype", "dims" }], "outputs": [{ "name", "dtype", "dims" }] }`;
-  a dynamic dimension is `-1`.
+- Answer (JSON), with `provider` one of `cuda`, `directml`, `coreml`, `cpu` and a dynamic
+  dimension as `-1`:
+
+  ```text
+  { "session": number, "provider": string,
+    "inputs": [{ "name", "dtype", "dims" }], "outputs": [{ "name", "dtype", "dims" }] }
+  ```
 
 `native_onnx_run` runs a session once.
 
 - Body: the input tensors' bytes, each little-endian and row-major, one after another.
-- `x-native-meta`: `{ "session": number, "inputs": [{ "name", "dtype", "dims", "offset",
-"length" }], "outputs"?: string[] }`: `offset` and `length` in bytes within the body;
-  `outputs` defaults to every output of the model, in the model's order.
-- Answer: a frame. Metadata `{ "outputs": [{ "name", "dtype", "dims", "offset", "length" }],
-"ms": number }` (`ms`: the run's own time, without IPC); the payload is the output
-  tensors' bytes in the same form as the input.
+- `x-native-meta`, with `offset` and `length` in bytes within the body, and `outputs`
+  (default: every output of the model, in the model's order):
+
+  ```text
+  { "session": number, "outputs"?: string[],
+    "inputs": [{ "name", "dtype", "dims", "offset", "length" }] }
+  ```
+
+- Answer: a frame whose metadata is
+  `{ "outputs": [{ "name", "dtype", "dims", "offset", "length" }], "ms": number }`
+  (`ms`: the run's own time, without IPC); the payload is the output tensors' bytes in the
+  same form as the input.
 - `dtype` is onnxruntime-web's name: `float32`, `int64`, `int32`, `uint8`, `int8`, `bool`.
   Any other type is an error and the page falls back (the shipped fp16 models take and
   give float32). A tensor whose `length` is not its dims' product times the type's size,
