@@ -7,12 +7,13 @@ import { existsSync, readdirSync } from 'node:fs'
 import { join, relative, resolve } from 'node:path'
 import { heavyDevFiles, heavyFolder, ortFolder } from '../../../packages/heavy-files/files'
 import {
+  APP_DOWNLOADS,
   COLORIZE_MODEL_FILE,
   DENOISE_MODEL_FILE,
   INPAINT_MODEL_FILE,
   MODEL_FILE,
   UPSCALE_MODEL_FILE,
-} from '../../../packages/cutout/src/protocol'
+} from '../../../packages/cutout/src/folder'
 import { repoRoot } from './build-env'
 
 /**
@@ -54,6 +55,16 @@ export const cutoutFiles = heavyFolder('cutout', () => ({
   ...(colorizeShipped ? { [COLORIZE_MODEL_FILE]: colorizeModel } : {}),
   ...(denoiseShipped ? { [DENOISE_MODEL_FILE]: denoiseModel } : {}),
 }))
+
+/**
+ * what the desktop and mobile apps' build (GLADOFFICE_MODELS_URL, apps/desktop/scripts/
+ * app-web.mjs) leaves out of `cutout/<hash>/`: Colorize's and Smart Denoise's models, which the
+ * app downloads from our site's folder of the same name (docs/spec/desktop.md, What the app
+ * carries). The folder keeps its name and list, so it is the site's.
+ */
+export const appLeavesOut: readonly string[] = process.env.GLADOFFICE_MODELS_URL
+  ? APP_DOWNLOADS
+  : []
 
 export const ortFiles = ortFolder
 

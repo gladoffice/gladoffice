@@ -28,8 +28,12 @@ export interface HeavyFolder {
   folder(): string
   /** every served file by its name in the folder, pieces and the list included */
   served(): Map<string, Uint8Array>
-  /** writes the files into `<outDir>/<folder>`; returns how many */
-  write(outDir: string): number
+  /**
+   * writes the files into `<outDir>/<folder>`, but for the pieces of `leaveOut` (the files an
+   * app build downloads from our site's folder of the same name, which the list still names);
+   * returns how many
+   */
+  write(outDir: string, leaveOut?: readonly string[]): number
 }
 
 /** a folder of `sources()` (each served name and its file on disk) */
@@ -73,10 +77,15 @@ export function heavyFolder(
       files.set(LIST_FILE, new TextEncoder().encode(JSON.stringify(sizes)))
       return files
     },
-    write(outDir) {
+    write(outDir, leaveOut = []) {
       if (!self.folder()) return 0
+      const sizes = JSON.parse(new TextDecoder().decode(self.served().get(LIST_FILE))) as FileSizes
+      const left = new Set(
+        leaveOut.flatMap((source) => pieceUrls('', gzip ? `${source}.gz` : source, sizes)),
+      )
       let count = 0
       for (const [name, bytes] of self.served()) {
+        if (left.has(name)) continue
         const target = join(outDir, self.folder(), name)
         mkdirSync(dirname(target), { recursive: true })
         writeFileSync(target, bytes)

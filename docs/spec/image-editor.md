@@ -2061,8 +2061,10 @@ colour, black and white to colour, old photo, and the Chinese words for "add col
   the models' folder (`cutout/<hash>/`) in pieces of at most 20 MiB, on the shared
   onnxruntime-web, in the models worker with the cut-out and the upscaler
   (`@gladoffice/cutout`, `./colorize`). Not bundled and not in `offline-plan.json`: the web app
-  and the desktop app both download it once from our own origin on first use and the service
-  worker keeps it (owner decision, 2026-12-10: page-download on desktop too, so the desktop
+  and the desktop and mobile apps download it from our own origin on first use (the web's
+  service worker keeps it; the apps, which have none, keep it in the webview's HTTP cache, and
+  their build leaves it out: desktop.md, What the app carries) (owner decision D4, 2026-12-10:
+  page-download on desktop too, so the desktop
   installer stays as it is). A build without the pack hides the row (`GLADOFFICE_COLORIZE=off`,
   as the AI fill).
 - **One pass, the picture's own lightness** (`src/colorize.ts`): the model sees the layer
@@ -2151,8 +2153,10 @@ Chinese).
   (`cutout/<hash>/`) in pieces of at most 20 MiB on the shared onnxruntime-web, in the models
   worker with the cut-out and the upscaler (`@gladoffice/cutout`). Not in `offline-plan.json`.
   A build without the pack hides the row (`GLADOFFICE_DENOISE=off`, as the AI fill). The
-  desktop app carries it (`filesInApp`, no download note); its GPU path waits for the native
-  bridge (native-compute.md), until then it runs the web path.
+  desktop and mobile apps do not carry it: they download it from our own site on first use,
+  as Colorize's (desktop.md, What the app carries; the first-use note and progress show,
+  `modelInApp`); its GPU path waits for the native bridge (native-compute.md), until then it
+  runs the web path.
 - **Tiles** (`upscale-tiles.ts`, shared with Smart Upscale & Enhance: one tile runner for every
   tiled model, each model a row of `TILE_MODELS`: its file, its output factor, its margin and
   the multiple its input sides must be): 256 px tiles with a 32 px margin of real neighbours,

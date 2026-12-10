@@ -169,6 +169,11 @@ export default defineConfig(({ command }) => ({
     'import.meta.env.GLADOFFICE_CUTOUT': JSON.stringify(cutoutFiles.folder()),
     'import.meta.env.GLADOFFICE_ORT': JSON.stringify(ortFiles.folder()),
     'import.meta.env.GLADOFFICE_TTS': JSON.stringify(speechFiles.folder()),
+    // our own site in the desktop and mobile apps' build (apps/desktop/scripts/app-web.mjs):
+    // the models they do not carry load from its folder (@gladoffice/cutout/folder, APP_DOWNLOADS)
+    'import.meta.env.GLADOFFICE_MODELS_URL': JSON.stringify(
+      process.env.GLADOFFICE_MODELS_URL ?? '',
+    ),
     // 'off' when the build has no AI fill model (the inpaint pack): the AI option stays hidden
     'import.meta.env.GLADOFFICE_AI_FILL': JSON.stringify(aiFillShipped ? 'on' : 'off'),
     // 'off' when the build has no Colorize model (the colorize pack): the row stays hidden

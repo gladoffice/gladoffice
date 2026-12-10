@@ -26,6 +26,7 @@ The app embeds the web build (`dist/`, Tauri's `frontendDist`) made by
 | The office converter (LibreOffice, `convert/`: Writer, Calc, Impress)                                                          | in the app; the build takes it from `GLADOFFICE_CONVERT_DIR`                  |
 | OCR language data, all 21 languages (`pdf/tessdata/`)                                                                          | in the app                                                                    |
 | Remove Background's model and the image editor's AI fill model, MI-GAN, and Smart Upscale & Enhance's, Real-ESRGAN (`cutout/`) | in the app (AI fill only when the `inpaint` pack was there at build)          |
+| The image editor's Colorize model (DDColor tiny, 135 MB) and Smart Denoise model (NAFNet, 59 MB)                               | on first use, from `gladoffice.com/cutout/<hash>/`, as on the web             |
 | Speech's model, its twelve voices and the G2P data (`tts/`)                                                                    | in the app (when the `tts` pack was there at build)                           |
 | The onnxruntime-web runtime shared by those models and speech (`ort/`)                                                         | in the app                                                                    |
 | Templates, their pictures, the image library                                                                                   | on use, from `tmpl0`, `img0`, `img1` and `img2.gladoffice.com`, as on the web |
@@ -38,6 +39,26 @@ The app embeds the web build (`dist/`, Tauri's `frontendDist`) made by
   embedded build and do not compress further in an installer; downloading them on first
   launch would need a second copy of the web build's loading and caching code for one
   saving in the installer. Measured sizes are in [Sizes](#sizes).
+- **Two models on first use** (owner decision D4, 2026-12-10, for Colorize; Smart Denoise
+  follows it): the app build (`GLADOFFICE_MODELS_URL`, `https://gladoffice.com/` unless the
+  environment names another) writes the `cutout/<hash>/` folder without Colorize's and Smart
+  Denoise's files (`APP_DOWNLOADS` in `@gladoffice/cutout/folder`; `write(outDir, leaveOut)` in
+  `@gladoffice/heavy-files/files`). The folder keeps its name and `files.json`, so the page
+  loads those two from the site's folder of the same name, which the web build of the same
+  commit serves; `/cutout/*` there answers with `Access-Control-Allow-Origin: *` and
+  `Cross-Origin-Resource-Policy: cross-origin` for the isolated app page, and the CSP's
+  `connect-src` names the site. The check whether a model is on the device is per file
+  (`modelInApp` in `@gladoffice/cutout`): for these two the dialog shows the first-use note
+  (the model alone; the runtime is in the app) and the download progress. With no service
+  worker the webview's HTTP cache keeps them (immutable), and the page cannot ask that cache, so
+  the note shows at each first use of a session. A release must deploy the web build before
+  the apps reach users, or those two fail with the offline line until it does. Acceptance:
+  `the apps download the models they do not carry from our own site`
+  (`apps/desktop/scripts/app-web.test.mjs`), `an app build leaves out the files it downloads;
+the folder keeps its name and list` (`packages/heavy-files/tests/files.test.ts`), `in the
+apps Colorize and Smart Denoise download their model from our site; the rest is in the app`
+  (`packages/cutout/tests/client.test.ts`), `the desktop and mobile apps may fetch the models
+they do not carry` (`apps/web/tests/static-headers.test.ts`).
 - **The sites.** `app-web.mjs` sets `GLADOFFICE_TEMPLATES_URL`, `GLADOFFICE_IMAGES_URL`
   (`img0`, `img1`, then `img2`, as the deploy) and `GLADOFFICE_FONTS_URL` (`font0`, then
   `font1`) to our own sites unless
@@ -840,6 +861,8 @@ smaller; downloading them on first launch was rejected (What the app carries).
 Speech (`tts/`, about 49 MB gzipped as served) and the AI fill model (14 MB) came after this
 measurement and add about 63 MB to the embedded build when their packs are present; not
 measured in a package yet. Smart Upscale & Enhance's model (2.4 MB, in git) came after it too.
+Colorize's (135 MB) and Smart Denoise's (59 MB) models are not in the app (What the app
+carries), so they add nothing.
 
 ## OpenH264 from Cisco
 

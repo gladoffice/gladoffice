@@ -1,8 +1,9 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { untrack } from 'svelte'
-  import { filesInApp } from '@gladoffice/heavy-files/in-app'
+  import { modelInApp } from './channel'
   import type { Pixels } from './colour'
+  import { COLORIZE_MODEL_FILE } from './folder'
   import { en, stringsFor, text, uiLang, type Key, type Strings } from './i18n'
   import {
     denoise,
@@ -336,10 +337,15 @@
   const percent = $derived(
     download ? Math.min(100, Math.floor((download.loaded / Math.max(download.total, 1)) * 100)) : 0,
   )
-  /** the desktop app reads the files from disk, which is no download (as Remove background) */
+  /**
+   * the apps read the model they carry from disk, which is no download (as Remove background);
+   * Colorize's and Smart Denoise's they download (docs/spec/desktop.md, What the app carries)
+   */
+  const inApp = modelInApp(
+    colouring ? COLORIZE_MODEL_FILE : TILE_MODELS[denoising ? 'denoise' : 'upscale'].file,
+  )
   const downloading = $derived(
-    !filesInApp() &&
-      (download ? download.loaded < download.total : phase === 'preview' && firstUse > 0),
+    !inApp && (download ? download.loaded < download.total : phase === 'preview' && firstUse > 0),
   )
 </script>
 
@@ -448,7 +454,7 @@
           </p>
         {/if}
       {:else}
-        {#if firstUse > 0 && !filesInApp()}
+        {#if firstUse > 0 && !inApp}
           <p class="upscale-note" data-upscale-first-use>{t('firstUse', { size: firstUseSize })}</p>
         {/if}
         {#if downloading}

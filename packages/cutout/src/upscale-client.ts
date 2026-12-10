@@ -9,9 +9,9 @@
 import { LIST_FILE, pieceUrls, type FileSizes } from '@gladoffice/heavy-files'
 import { filesInApp } from '@gladoffice/heavy-files/in-app'
 import { hasGpu, RUNTIMES } from '@gladoffice/heavy-files/ort'
-import { ask } from './channel'
+import { ask, modelInApp } from './channel'
 import type { Pixels } from './colour'
-import { COLORIZE_MODEL_FILE, modelFolder, ortFolder } from './folder'
+import { COLORIZE_MODEL_FILE, modelFolderOf, ortFolder } from './folder'
 import { stringsFor, text, uiLang, type Key } from './i18n'
 import { formatDuration, TILE_MODELS, type Scale, type TileModelName } from './upscale-tiles'
 
@@ -103,20 +103,24 @@ const MODEL_MB: Record<TileModelName | 'colorize', number> = {
 }
 
 /**
- * About how many MB the first use of `model` downloads, as files travel compressed: none in the
- * desktop app or once stored; else what is not stored of the model (about 2.4 for the
- * upscaler, 53.6 for the denoiser, 124 for Colorize's, whose pieces are stored together) and the
- * runtime of the backend that will run it (about 2.6 for WebAssembly, 5.2 for WebGPU; Remove
- * background, the AI fill or speech may have fetched it).
+ * About how many MB the first use of `model` downloads, as files travel compressed: none for a
+ * model the desktop or mobile app carries, or once stored; else what is not stored of the model
+ * (about 2.4 for the upscaler, 53.6 for the denoiser, 124 for Colorize's, whose pieces are
+ * stored together) and, outside the apps, the runtime of the backend that will run it (about
+ * 2.6 for WebAssembly, 5.2 for WebGPU; Remove background, the AI fill or speech may have
+ * fetched it). The apps have no service worker: their HTTP cache keeps a downloaded model,
+ * which the page cannot ask, so there the note shows each time.
  */
 export async function firstUseMegabytes(
   model: TileModelName | 'colorize' = 'upscale',
 ): Promise<number> {
-  if (filesInApp()) return 0
-  const gpu = await hasGpu()
   const file = model === 'colorize' ? COLORIZE_MODEL_FILE : TILE_MODELS[model].file
-  const stored = await storedFile(modelFolder(), file)
-  const runtime = await storedFile(ortFolder(), RUNTIMES[gpu ? 'webgpu' : 'wasm'].binary)
+  if (modelInApp(file)) return 0
+  const gpu = await hasGpu()
+  const stored = await storedFile(modelFolderOf(file), file)
+  // the apps carry the runtime even when they download the model
+  const runtime =
+    filesInApp() || (await storedFile(ortFolder(), RUNTIMES[gpu ? 'webgpu' : 'wasm'].binary))
   return Math.round(((stored ? 0 : MODEL_MB[model]) + (runtime ? 0 : gpu ? 5.2 : 2.6)) * 10) / 10
 }
 

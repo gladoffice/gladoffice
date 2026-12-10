@@ -25,6 +25,7 @@ test('the apps load templates, pictures and fonts from our own sites', () => {
     images:
       'https://img0.gladoffice.com/,https://img1.gladoffice.com/,https://img2.gladoffice.com/',
     fonts: 'https://font0.gladoffice.com/,https://font1.gladoffice.com/',
+    models: 'https://gladoffice.com/',
   })
   for (const desktop of [false, true]) {
     const env = appBuildEnv({ PATH: '/bin', ...NO_CONVERTER }, { desktop })
@@ -47,13 +48,32 @@ test('the apps load templates, pictures and fonts from our own sites', () => {
     assert.match(url, /^https:\/\/[a-z]+\d+\.gladoffice\.com\/$/)
 })
 
+test('the apps download the models they do not carry from our own site', () => {
+  // Colorize and Smart Denoise (docs/spec/desktop.md, What the app carries; D4)
+  for (const desktop of [false, true])
+    assert.equal(
+      appBuildEnv(NO_CONVERTER, { desktop }).GLADOFFICE_MODELS_URL,
+      'https://gladoffice.com/',
+    )
+  assert.equal(
+    appBuildEnv({ ...NO_CONVERTER, GLADOFFICE_MODELS_URL: 'http://127.0.0.1:4174/' })
+      .GLADOFFICE_MODELS_URL,
+    'http://127.0.0.1:4174/',
+  )
+  assert.deepEqual(appSites({}).models, 'https://gladoffice.com/')
+})
+
 test('a local run may name other sites and gets a CSP for them', () => {
   const env = {
     GLADOFFICE_TEMPLATES_URL: 'http://127.0.0.1:4175/',
     GLADOFFICE_IMAGES_URL: 'http://127.0.0.1:4177/,http://127.0.0.1:4178/',
     GLADOFFICE_FONTS_URL: 'http://127.0.0.1:4176/',
+    GLADOFFICE_MODELS_URL: 'http://127.0.0.1:4174/',
   }
   assert.deepEqual(appBuildEnv(env), env)
+  assert.ok(
+    directives(siteCsp(BASE_CSP, appSites(env)))['connect-src'].includes('http://127.0.0.1:4174'),
+  )
   const csp = directives(siteCsp(BASE_CSP, appSites(env)))
   assert.ok(csp['img-src'].includes('http://127.0.0.1:4177'))
   assert.ok(csp['img-src'].includes('http://127.0.0.1:4178'))
@@ -147,6 +167,7 @@ test('the desktop and mobile apps build with the sites and allow only them in th
     'https://img2.gladoffice.com',
     'https://font0.gladoffice.com',
     'https://font1.gladoffice.com',
+    'https://gladoffice.com',
   ])
 })
 

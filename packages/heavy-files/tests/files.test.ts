@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // docs/spec/architecture.md, Heavy files on use: a content-named folder of pieces.
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { gunzipSync } from 'node:zlib'
@@ -25,6 +25,21 @@ describe('heavy file folders', () => {
     expect(readFileSync(join(out, folder.folder(), 'files.json'), 'utf8')).toContain(
       'model.onnx.gz',
     )
+  })
+
+  it('an app build leaves out the files it downloads; the folder keeps its name and list', () => {
+    const small = join(dir, 'small.onnx')
+    const large = join(dir, 'large.onnx')
+    writeFileSync(small, 'small')
+    writeFileSync(large, new Uint8Array(21 * 1024 * 1024))
+    const folder = heavyFolder('cutout', () => ({ 'small.onnx': small, 'large.onnx': large }))
+    const name = folder.folder()
+    const out = join(dir, 'app')
+    // the list, the small model; never the large one's two pieces
+    expect(folder.write(out, ['large.onnx'])).toBe(2)
+    expect(folder.folder()).toBe(name)
+    expect(readdirSync(join(out, name)).sort()).toEqual(['files.json', 'small.onnx'])
+    expect(readFileSync(join(out, name, 'files.json'), 'utf8')).toContain('large.onnx')
   })
 
   it('a folder with nothing to serve is empty and writes nothing', () => {

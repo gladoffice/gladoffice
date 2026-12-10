@@ -77,6 +77,12 @@ export interface CancelRequest {
 
 export type WorkerRequest = CutRequest | UpscaleRequest | ColorizeRequest | MergeRequest
 
+/** the model file a request runs (a merge runs none: the cut-out's folder serves) */
+export function requestFile(request: { type: WorkerRequest['type']; model?: TileModelName }) {
+  if (request.type === 'upscale') return TILE_MODELS[request.model ?? 'upscale'].file
+  return request.type === 'colorize' ? COLORIZE_MODEL_FILE : MODEL_FILE
+}
+
 /** every reply of the worker */
 export type CutReply =
   | { type: 'progress'; id: number; loaded: number; total: number }
@@ -200,12 +206,7 @@ export function cutoutHandler(
       }
       return
     }
-    const file =
-      request.type === 'upscale'
-        ? TILE_MODELS[request.model ?? 'upscale'].file
-        : request.type === 'colorize'
-          ? COLORIZE_MODEL_FILE
-          : MODEL_FILE
+    const file = requestFile(request)
     try {
       if (cancelled.has(id)) throw new DOMException('cancelled', 'AbortError')
       let runtime = models.get(file)

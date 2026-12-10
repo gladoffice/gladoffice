@@ -7,8 +7,12 @@
  * runtime in the build's one runtime folder (`ort/<hash>/`, `@gladoffice/heavy-files`), which
  * the service worker keeps once used (docs/spec/architecture.md, Heavy files on use).
  */
-import { modelFolder, ortFolder } from './folder'
-import type { CancelRequest, CutReply, WorkerRequest } from './protocol'
+import { filesInApp } from '@gladoffice/heavy-files/in-app'
+import { downloadedInApp, modelFolderOf, ortFolder } from './folder'
+import { requestFile, type CancelRequest, type CutReply, type WorkerRequest } from './protocol'
+
+/** whether model `file` is already on this device as part of the app (no first-use download) */
+export const modelInApp = (file: string): boolean => filesInApp() && !downloadedInApp(file)
 
 /** a reply that ends a request */
 type Final = Extract<CutReply, { type: 'mask' | 'upscaled' | 'colorized' | 'merged' }>
@@ -95,7 +99,12 @@ export function ask(
       reject: settle(reject),
       ...(progress && { progress }),
     })
-    const message = { ...request, id, folder: modelFolder(), ort: ortFolder() } as WorkerRequest
+    const message = {
+      ...request,
+      id,
+      folder: modelFolderOf(requestFile(request)),
+      ort: ortFolder(),
+    } as WorkerRequest
     // the pixels are copied (the caller keeps its own) and the copy moves; Colorize's input
     // was made for this request and moves as it is
     const transfer: Transferable[] = []

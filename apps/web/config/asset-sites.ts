@@ -20,7 +20,7 @@ import { allowFontSite, writeFontFiles, writeFontSites } from './font-site'
 import { allowPictureSite, writePictureSites } from './picture-site'
 import { writeStylepickData } from './stylepick-data'
 import { writeConverterFiles } from './convert-files'
-import { cutoutFiles, ortFiles, speechFiles } from './heavy-files'
+import { appLeavesOut, cutoutFiles, ortFiles, speechFiles } from './heavy-files'
 import {
   fontSiteDirs,
   fontsUrls,
@@ -127,8 +127,11 @@ export function writeLastFiles(): void {
   // Remove Background's model, the onnxruntime-web runtime and speech's files, loaded on
   // first use: written last for the same reasons (config/heavy-files.ts; docs/spec/
   // architecture.md, Heavy files on use). Speech's are absent when packages/tts/files/ is.
+  // The desktop and mobile apps' build leaves out the models they download from our site.
   for (const files of [cutoutFiles, ortFiles, speechFiles])
-    console.log(`Heavy files: ${files.write(outDir)} in ${files.folder() || `no ${files.path}/`}`)
+    console.log(
+      `Heavy files: ${files.write(outDir, files === cutoutFiles ? appLeavesOut : [])} in ${files.folder() || `no ${files.path}/`}`,
+    )
   // The office-format converter (tools/lo-wasm/package.mjs output), when given: written
   // last, in packed pieces under the host's file limit (config/convert-files.ts), so
   // it is not precached, not hashed into the build version and not measured (hundreds
