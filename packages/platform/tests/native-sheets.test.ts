@@ -44,12 +44,15 @@ function nativeLink(answer: (call: Call, payload: Uint8Array) => Uint8Array, ava
 /** A WASM worker stand-in that answers every request with `{ wasm: command }`. */
 function fakeWorker() {
   const posted: Array<{ id: number; command: string; args: unknown[] }> = []
+  const transfers: unknown[] = []
   const target = new EventTarget()
   const worker = Object.assign(target, {
     posted,
+    transfers,
     terminate: vi.fn(),
-    postMessage(request: { id: number; command: string; args: unknown[] }) {
+    postMessage(request: { id: number; command: string; args: unknown[] }, transfer?: unknown) {
       posted.push(request)
+      transfers.push(transfer)
       if (request.command === 'release') return
       const result =
         request.command === 'openText'
@@ -114,8 +117,13 @@ describe('native sheets engine (docs/spec/native-compute.md, Sheets)', () => {
     const link = nativeLink(() => ok(null), false)
     const worker = nativeSheetsWorker(() => wasm as unknown as Worker, link)
     const { next } = client(worker)
-    worker.postMessage({ id: 1, command: 'open', args: [{ held: 1, bytes: new Uint8Array([1]) }] })
+    const request = { id: 1, command: 'open', args: [{ held: 1, bytes: new Uint8Array([1]) }] }
+    const transfer = [request.args[0]!.bytes.buffer]
+    worker.postMessage(request, transfer)
     expect(await next(1)).toEqual({ id: 1, ok: true, result: { wasm: 'open' } })
+    // the request and the caller's transfers reach the worker as they are
+    expect(wasm.posted[0]).toBe(request)
+    expect(wasm.transfers[0]).toBe(transfer)
     expect(link.call).not.toHaveBeenCalled()
   })
 
@@ -189,6 +197,7 @@ describe('native sheets engine (docs/spec/native-compute.md, Sheets)', () => {
     expect([...((await next(1)).result as Uint8Array)]).toEqual([5])
     expect(link.calls[0]!.keep).toBe(9)
     worker.postMessage({ id: 2, command: 'release', args: [9] })
+    await vi.waitFor(() => expect(link.calls).toHaveLength(2))
     worker.terminate()
     await vi.waitFor(() =>
       expect(link.calls.map((call) => call.command)).toEqual(['saveArchive', 'release', 'dispose']),

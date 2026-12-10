@@ -147,18 +147,17 @@ class NativeSheetsWorker extends EventTarget {
     this.link = link
   }
 
-  postMessage(request: Request): void {
-    if (request.command === 'release') {
-      const handles = request.args as number[]
-      for (const handle of handles) this.archives.delete(handle)
-      const native = handles.filter((handle) => this.inNative.delete(handle))
-      const worker = handles.filter((handle) => this.inWorker.delete(handle))
-      if (native.length) void this.callNative('release', native).catch(() => {})
-      if (worker.length) this.worker?.postMessage({ ...request, args: worker })
-      return
-    }
+  postMessage(request: Request, transfer: Transferable[] = []): void {
     // in order, as the worker would take them
-    this.queue = this.queue.then(() => this.handle(request))
+    this.queue = this.queue.then(() => this.handle(request, transfer))
+  }
+
+  private release(handles: number[]): void {
+    for (const handle of handles) this.archives.delete(handle)
+    const native = handles.filter((handle) => this.inNative.delete(handle))
+    const worker = handles.filter((handle) => this.inWorker.delete(handle))
+    if (native.length) void this.callNative('release', native).catch(() => {})
+    if (worker.length) this.worker?.postMessage({ id: 0, command: 'release', args: worker })
   }
 
   terminate(): void {
@@ -170,12 +169,21 @@ class NativeSheetsWorker extends EventTarget {
     })
   }
 
-  private async handle(request: Request): Promise<void> {
+  private async handle(request: Request, transfer: Transferable[]): Promise<void> {
     if (this.terminated) return
     const native = await (this.native ??= this.link.available().catch(() => false))
+    if (!native) {
+      // the worker as it is: its own held archives, the caller's transfers
+      if (request.command !== 'release' || this.worker)
+        this.ensureWorker().postMessage(request, transfer)
+      return
+    }
+    if (request.command === 'release') {
+      this.release(request.args as number[])
+      return
+    }
     const session = SESSION.has(request.command) ? request.args[0] : undefined
     if (
-      !native ||
       !ENGINE.has(request.command) ||
       (typeof session === 'string' && this.workerSessions.has(session))
     ) {
