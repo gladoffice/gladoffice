@@ -9,7 +9,7 @@ import { Readable } from 'node:stream'
 import { contentType } from '@gladoffice/web/config/static-headers'
 
 export const APP_HOST = 'gladoffice'
-export const CONTENT_HOST = 'localhost'
+const CONTENT_HOST = 'localhost'
 
 // on every response, workers and their chunks too: a module worker of an isolated page
 // fails to start when its script or any module it imports lacks them
