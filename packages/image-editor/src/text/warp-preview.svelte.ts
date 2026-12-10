@@ -6,14 +6,17 @@
 import { Session } from '../adjust/session.svelte'
 import type { Layer, Pixels } from '../pixels'
 import type { ToolContext } from '../tools/context'
-import { contentBox } from '../transform'
-import { warpPixels, type TextWarp } from './warp'
+import { contentBox, type Box } from '../transform'
+import { warpInto, type TextWarp } from './warp'
 
 export class WarpPreview {
   private session: Session
-  /** the lettering without its warp, drawn once as the dialog opens */
-  private base: Pixels | null = null
+  /** the lettering without its warp and its box, drawn once as the dialog opens */
+  private base: { pixels: Pixels; box: Box | null } | null = null
   private latest: TextWarp | null | undefined
+  /** where the last preview drew in the session's reused picture: cleared before the next */
+  private drawn: Box | null = null
+  private closed = false
   readonly ready: Promise<void>
 
   constructor(
@@ -28,7 +31,7 @@ export class WarpPreview {
     this.ready = import('./commit')
       .then((m) => m.unwarped(ctx.doc, layer))
       .then((pixels) => {
-        this.base = pixels
+        this.base = { pixels, box: contentBox(pixels) }
         if (this.latest !== undefined) this.show(this.latest)
       })
   }
@@ -38,29 +41,40 @@ export class WarpPreview {
   set preview(on: boolean) {
     this.session.preview = on
   }
-  /** the text with this warp (none: unwarped) on the canvas */
+  /** the text with this warp (none: unwarped) on the canvas; the warp itself runs in the frame */
   show(warp: TextWarp | null): void {
     this.latest = warp
     const base = this.base
-    if (!base) return
-    const box = contentBox(base)
-    const shown = warp && box ? warpPixels(base, box, warp) : base
-    this.session.show((_, dst) => dst.data.set(shown.data))
+    if (!base || this.closed) return
+    this.session.show((_, dst) => {
+      if (!warp || !base.box) {
+        dst.data.set(base.pixels.data)
+        this.drawn = [0, 0, dst.width, dst.height]
+        return
+      }
+      if (this.drawn) clear(dst, this.drawn)
+      this.drawn = warpInto(base.pixels, base.box, warp, dst)
+    })
   }
-  /** OK: the text redrawn with the warp, one step */
+  /** OK: the text redrawn with the warp as its own step (none when the warp is unchanged) */
   async ok(warp: TextWarp | null): Promise<void> {
-    this.session.cancel()
+    this.close()
     const { layer, ctx } = this
     await ctx.enqueue(async () => {
       if (!layer.text || !ctx.doc.layers.includes(layer)) return
-      const { textAt, restyleText } = await import('./commit')
-      await restyleText(ctx, layer, () => {
-        const { warp: _, ...at } = textAt(layer)
-        return warp ? { ...at, warp } : at
-      })
+      const { rewarpText } = await import('./commit')
+      await rewarpText(ctx.doc, layer, warp)
     })
   }
   cancel(): void {
+    this.close()
+  }
+  private close(): void {
+    this.closed = true
     this.session.cancel()
   }
+}
+
+function clear(p: Pixels, [x0, y0, x1, y1]: Box): void {
+  for (let y = y0; y < y1; y++) p.data.fill(0, (y * p.width + x0) * 4, (y * p.width + x1) * 4)
 }

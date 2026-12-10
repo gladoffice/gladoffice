@@ -15,7 +15,7 @@ import { affineOf, compose, isMove, translate, type Affine } from './affine'
 import { drawText } from './draw'
 import { hasEffects, textExtra } from './extra'
 import { movedPath } from './on-path'
-import { warpPixels, type TextWarp } from './warp'
+import { sameWarp, warpPixels, type TextWarp } from './warp'
 import { aboveBaseline, canvasMeasure, cssFont, drawnLines, underline } from './layout'
 import { baseStyle, largest, runsOf, type Run } from './runs'
 
@@ -255,6 +255,20 @@ let restyled: { time: number; step: Step | null; layer: Layer | null } = {
   step: null,
   layer: null,
 }
+/** Warp Text's OK: the text redrawn with `warp` (none: unwarped) as its own step, none when it is unchanged */
+export async function rewarpText(
+  doc: PictureDoc,
+  layer: Layer,
+  warp: TextWarp | null,
+): Promise<void> {
+  const { warp: was, ...at } = textAt(layer)
+  if (sameWarp(was ?? null, warp)) return
+  const transform = transformOf(layer)
+  const { pixels, spec } = await render(doc, warp ? { ...at, warp } : at, transform)
+  if (!layer.text || !doc.layers.includes(layer)) return
+  redraw(doc, layer, spec, transform, pixels, 'textStyle')
+}
+
 /** Redraw after the font is ready. Adjacent size inputs can still change the size until then. */
 export async function restyleText(
   ctx: ToolContext,

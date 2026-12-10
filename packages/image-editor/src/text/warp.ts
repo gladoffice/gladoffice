@@ -98,12 +98,28 @@ export function warpPoint(w: TextWarp, u: number, v: number): [number, number] {
 /** the fine mesh's patches a side: enough for the curves to look smooth */
 const FINE = 24
 
+export const sameWarp = (a: TextWarp | null, b: TextWarp | null): boolean =>
+  a === b ||
+  (!!a &&
+    !!b &&
+    a.style === b.style &&
+    a.bend === b.bend &&
+    a.h === b.h &&
+    a.v === b.v &&
+    !!a.vertical === !!b.vertical)
+
 /** `pixels` with the lettering in `box` drawn through the warp; a picture of the same size */
 export function warpPixels(pixels: Pixels, box: Box, w: TextWarp): Pixels {
+  const out = blank(pixels.width, pixels.height)
+  warpInto(pixels, box, w, out)
+  return out
+}
+
+/** the lettering in `box` drawn through the warp onto `out` (clear where it lands); the box it may have drawn in */
+export function warpInto(pixels: Pixels, box: Box, w: TextWarp, out: Pixels): Box | null {
   const [x0, y0, x1, y1] = box
   const [bw, bh] = [x1 - x0, y1 - y0]
-  const out = blank(pixels.width, pixels.height)
-  if (bw <= 0 || bh <= 0) return out
+  if (bw <= 0 || bh <= 0) return null
   const lifted = blank(bw, bh)
   for (let y = 0; y < bh; y++)
     lifted.data.set(
@@ -122,5 +138,11 @@ export function warpPixels(pixels: Pixels, box: Box, w: TextWarp): Pixels {
   rasterMesh(out.width, out.height, FINE, xs, ys, bw, bh, (x, y, u, v) =>
     out.data.set(sample(lifted, u, v), (y * out.width + x) * 4),
   )
-  return out
+  const clip = (v: number, max: number) => Math.max(0, Math.min(max, v))
+  return [
+    clip(Math.floor(Math.min(...xs)), out.width),
+    clip(Math.floor(Math.min(...ys)), out.height),
+    clip(Math.ceil(Math.max(...xs)) + 1, out.width),
+    clip(Math.ceil(Math.max(...ys)) + 1, out.height),
+  ]
 }
