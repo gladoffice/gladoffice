@@ -45,12 +45,28 @@ export async function mapLimited(items, limit, run, { signal, weigh, budget = BA
   return results
 }
 
+// The one rule for how many workers or files run at once, for every pool (batches here,
+// OCR's pages in @gladoffice/ocr): the cores they may use, the memory they may take, a cap.
+export function workerCount({
+  cores,
+  memoryGb,
+  jobMb,
+  coreShare = 1,
+  spareCores = 0,
+  memoryShare = 1,
+  max = 4,
+  unknownMemory = 2,
+  jobs = Infinity,
+}) {
+  const byCores = Math.floor((Math.max(1, cores || 1) - spareCores) * coreShare)
+  // Firefox and Safari tell no memory: a phone among them must not get four
+  const byMemory = memoryGb ? Math.floor((memoryGb * 1024 * memoryShare) / jobMb) : unknownMemory
+  return Math.max(1, Math.min(jobs, byCores, byMemory, max))
+}
+
 export function batchLimit(
   cores = globalThis.navigator?.hardwareConcurrency ?? 1,
   memoryGb = globalThis.navigator?.deviceMemory,
 ) {
-  const byCores = Math.min(4, Math.floor(cores / 2))
-  // Firefox and Safari tell no memory: a phone among them must not get four
-  const byMemory = memoryGb ? Math.floor(memoryGb / 2) : 2
-  return Math.max(1, Math.min(byCores, byMemory))
+  return workerCount({ cores, memoryGb, coreShare: 1 / 2, jobMb: 2048 })
 }

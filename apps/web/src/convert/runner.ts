@@ -93,10 +93,21 @@ export async function convertFiles(
   const { signal, settings = {} } = options
   const batch = await import('@gladoffice/image-editor/batch')
   let started = 0
+  // the document converting in the page lane: the line keeps its name while pictures start
+  // beside it, as its export's percent goes on under that name
+  let onPage: string | undefined
   const one = async (job: ConvertJob): Promise<Outcome | undefined> => {
+    if (needsPage(job)) onPage = job.file.name
+    try {
+      return await convert(job)
+    } finally {
+      if (onPage === job.file.name && needsPage(job)) onPage = undefined
+    }
+  }
+  const convert = async (job: ConvertJob): Promise<Outcome | undefined> => {
     // the file's progress paints before it is read (shell.md, Long actions)
     if (options.progress) {
-      options.progress(++started, jobs.length, job.file.name)
+      options.progress(++started, jobs.length, onPage ?? job.file.name)
       await nextPaint()
     }
     const { choice } = job
