@@ -34,6 +34,7 @@
 
 ### Added
 
+- `music search --author <model>` (MCP `music_library_search.author`) finds a model's library pieces at every effort, as the Music library's Author filter does (docs/spec/music-library.md, Author).
 - Image `autoTone`, `autoColor` and `autoEnhance` (`image apply`, MCP `image_apply`): the Auto Tone, Auto Color and Auto Enhance adjustments; `autoEnhance` with `analyse` reports the findings and planned values without changing the picture (docs/spec/image-editor.md, Auto adjustments).
 - Image `editText` (and `text`) take `italic` and `underline`; `editText` also takes the Text options `vertical`, `strokeWidth`, `strokeColor` and `shadow` (live Image tab).
 - Design `removeBackground` on an SVG picture: the local browser draws it first, as the app does.
