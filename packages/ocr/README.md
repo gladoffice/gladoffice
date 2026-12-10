@@ -26,6 +26,10 @@ The language codes, their names and the remembered OCR language are in
 - `bun run --filter @gladoffice/ocr test` and `bun run --filter @gladoffice/ocr typecheck`
   (stubs only; the real recognition is tested by `apps/pdf/tests/engine/ocr.test.ts`).
 
+In the desktop app `createOcrWorker` answers a worker on the app's own Tesseract when its
+caps list every language (`src/native.ts`), with the same `recognize` and `terminate`; a page
+that fails there is read by tesseract.js ([native-compute.md](../../docs/spec/native-compute.md), OCR).
+
 ## Rules
 
 - No third-party requests: every file comes from our own origin.

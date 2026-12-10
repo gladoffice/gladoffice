@@ -37,7 +37,8 @@ batch) need no native code and run in every build.
   "version": 1,
   "onnx": { "providers": ["cpu", "cuda", "directml", "coreml"] } | null,
   "sheets": true | false,
-  "libreoffice": { "path": "/usr/bin/soffice", "version": "25.8.2" } | null
+  "libreoffice": { "path": "/usr/bin/soffice", "version": "25.8.2" } | null,
+  "ocr": { "version": "5.5.1", "library": "bundled" | "system", "langs": ["eng"] } | null
 }
 ```
 
@@ -710,6 +711,85 @@ other pages when one page fails`, `cancelling OCR ends every worker`, `OCR draws
 pages while the workers read, at most one per worker waiting`, `OCR without a memory figure
 reads on two workers and draws nothing after Cancel` (`apps/pdf/tests/engine/ocr-warm.test.ts`);
 `the OCR dialog names the pages that could not be read` (`apps/pdf/tests/app/pdf-agent-ocr.test.ts`).
+
+### OCR (Tesseract)
+
+What runs natively: the page recognition of `@gladoffice/ocr` (the PDF editor's OCR and the
+image editor's Recognize text) runs Tesseract 5 in the app's own process instead of
+tesseract.js. Everything around it stays in the page: rendering, the best-orientation passes,
+the page pool (Multi-core OCR) and the text layer. A native worker replaces only the
+per-page `recognize` call inside that pool; its answer has tesseract.js's block, paragraph,
+line and word shape, so `wordsOf` reads both alike.
+
+The library (owner, 2026-12-10; Tesseract Apache-2.0, Leptonica BSD-2-Clause):
+
+- `apps/desktop/scripts/tesseract.mjs build <folder>` builds Leptonica 1.85.0 and Tesseract
+  5.5.1 from their pinned source tarballs (SHA-256) with CMake into one shared library with
+  Leptonica linked in: `libtesseract.so.5` (Linux), `libtesseract.5.dylib` (macOS),
+  `tesseract.dll` (Windows). Minimal features: no image codecs (the app hands over decoded
+  pixels), no curl, no archive, no OpenCL, no OpenMP (the page pool is the parallelism), no
+  training tools. The release workflow runs it before the bundle; the bundles ship the folder
+  as they ship ONNX Runtime's (`/usr/lib/gladoffice/tesseract`, `Resources/tesseract`,
+  `tesseract\` beside the exe).
+- The app opens it at run time (`libloading`, Tesseract's C API). Without the bundled copy it
+  tries an installed Tesseract 5 (`libtesseract.so.5`; Homebrew's `libtesseract.5.dylib`;
+  `libtesseract-5.dll` on the DLL path), so an unpackaged build has the same code path.
+  `GLADOFFICE_TESSERACT_LIB` names the file directly (tests, measurement).
+
+Language data: the same `tessdata_fast` files the web app serves
+(`pdf/tessdata/<hash>/<lang>.traineddata.gz`, apps/pdf/vite.gladoffice.ts), read from the
+app's own embedded assets and unpacked once into the app's cache folder under the same
+`<hash>`. Never a download.
+
+Commands:
+
+- `native_ocr_recognize`: raw body = the page image; `x-native-meta`
+  `{ "format": "png" | "rgba" | "grey", "width", "height", "langs": ["eng"], "tessdata":
+"pdf/tessdata/<hash>", "psm"?: 6, "dpi"?: 300 }` (`width` and `height` for raw pixels only).
+  Answers UTF-8 JSON `{ "blocks": [{ "paragraphs": [{ "lines": [{ "words": [{ "text",
+"bbox": { "x0", "y0", "x1", "y1" }, "confidence" }] }] }] }] }`. PSM defaults to 6 (single
+  block), Tesseract's API default and so tesseract.js's; without `dpi` Tesseract estimates
+  the resolution, as it does for tesseract.js with a canvas PNG.
+- `native_ocr_release`: meta `{ "langs", "tessdata" }`; ends one idle engine of that
+  language set (the page pool ending one worker).
+
+Engines: one Tesseract instance per worker of the page pool, kept idle per language set
+after a page and reused, so a pool of four reads four pages at once on four instances; each
+call runs on a blocking thread.
+
+Caps part: `"ocr": { "version": "5.5.1", "library": "bundled" | "system", "langs": [...] }`,
+or `null` when no library opens; `langs` are the language files in the app's assets.
+`createOcrWorker` takes the native path when the caps list every language asked for; a page
+that fails natively (library, data, decode) is read by tesseract.js instead, on a worker
+created on first need (`withNativeFallback`, label `ocr`).
+
+Acceptance criteria:
+
+- Rust (`src/native/ocr.rs`): `recognize_reads_a_rendered_english_line`,
+  `a_raw_grey_image_reads_like_its_png`, `meta_without_langs_is_an_error`,
+  `language_data_unpacks_once_into_the_cache`, `asset_paths_list_the_languages`,
+  `a_release_during_a_page_ends_that_engine_when_it_comes_back` (a worker ended while its page
+  is read: that engine ends when the page is done, never stays idle for good).
+- Vitest (`packages/ocr/tests/native.test.ts`): `uses native when caps list every language`,
+  `stays on tesseract.js when there are no caps or a language is missing`,
+  `falls back to tesseract.js when a native page fails`,
+  `terminate releases one native engine`.
+
+Measured 2026-12-10 on this machine (20 cores), the 12-page French report of Multi-core OCR
+drawn at 300 dpi in grey (`pdftoppm -r 300 -gray`), `fra`, PSM 6, the same PNG files on both
+sides, engines or workers loaded before timing, other agents keeping the load at 30 to 60.
+Native: the library built by `tesseract.mjs` (Linux x64), `ocr_throughput` in `ocr.rs`
+(PNG decode included). tesseract.js 7: Node `worker_threads`, the app's SIMD LSTM core.
+
+| Engines | Native, 3 runs (load)                 | tesseract.js, 3 runs (load)           | Words        |
+| ------- | ------------------------------------- | ------------------------------------- | ------------ |
+| 1       | 40.7 s (49), 26.3 s (49), 22.6 s (41) | 83.1 s (57), 81.1 s (53), 92.3 s (59) | 3,862; 3,860 |
+| 4       | 9.2 s (32), 11.3 s (31), 30.6 s (35)  | 19.9 s (60), 16.9 s (53), 34.3 s (47) | 3,862        |
+
+At similar load one native engine reads the 12 pages about 3× sooner (81 → 26 s) and four
+about 2× (17 → 9 to 11 s); the words agree to 2 in 3,860. The load makes single runs noisy
+(30.6 s); a quiet-machine run and the webview round trip (PNG through the raw-body IPC,
+about 1 MB a page) are left. Memory per engine is not yet measured.
 
 ### Multi-core batch (owner, 2026-12-05; pulled forward 2026-12-10)
 

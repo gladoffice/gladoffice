@@ -68,6 +68,8 @@ pub const COMMANDS: &[&str] = &[
     "native_onnx_release",
     "native_sheets_call",
     "native_libreoffice_convert",
+    "native_ocr_recognize",
+    "native_ocr_release",
 ];
 
 /// The content origin's pages (docs/spec/architecture.md, Outside content), built by the web
@@ -111,12 +113,15 @@ fn embed_usercontent() {
 
 fn main() {
     embed_usercontent();
-    // the desktop bundles' ONNX Runtime folder must exist for any build and bundle; the
-    // release workflow stages the runtime into it (scripts/onnxruntime.mjs), other builds
-    // leave it empty and the app then has no native inference (native-compute.md)
+    // the desktop bundles' ONNX Runtime and Tesseract folders must exist for any build and
+    // bundle (Windows reads its resources at build time); the release workflow fills them
+    // (scripts/onnxruntime.mjs, scripts/tesseract.mjs), other builds leave them empty and the
+    // app then has no native inference and uses an installed Tesseract or tesseract.js
+    // (native-compute.md)
     let os = std::env::var("CARGO_CFG_TARGET_OS").unwrap_or_default();
     if matches!(os.as_str(), "windows" | "linux" | "macos") {
         std::fs::create_dir_all("target/onnxruntime").expect("the ONNX Runtime folder");
+        std::fs::create_dir_all("target/tesseract").expect("the Tesseract folder");
     }
     tauri_build::try_build(
         tauri_build::Attributes::new()

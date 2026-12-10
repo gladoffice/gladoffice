@@ -25,6 +25,11 @@ semver = "1"
 # agent host (docs/spec/ai-acp.md)
 tokio = { version = "1", features = ["net", "io-util", "sync", "rt", "macros", "time", "process"] }
 reqwest = { version = "0.13", default-features = false, features = ["rustls", "http2", "system-proxy"] }
+# native OCR (docs/spec/native-compute.md, OCR): Tesseract opened at run time, the page's PNG
+# decoded and the app's gzipped language data unpacked; png and flate2 are already in the lock
+libloading = "0.9"
+png = "0.18"
+flate2 = "1"
 
 # The desktop only (docs/spec/mobile.md): native file dialogs, one instance, the window's
 # size and place, updates (docs/spec/desktop.md, Updates). The mobile app uses the page's

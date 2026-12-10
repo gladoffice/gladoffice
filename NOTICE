@@ -251,6 +251,17 @@ DirectML.dll are not shipped; the app uses them only when they are on the user's
 listed with its full licences in the desktop's native notices
 (docs/spec/desktop-native-notices.md).
 
+Desktop text recognition
+
+The desktop app (apps/desktop) recognises text natively with Tesseract 5.5.1
+(https://github.com/tesseract-ocr/tesseract, Apache-2.0, Copyright the Tesseract OCR
+authors), which contains Leptonica 1.85.0 (http://www.leptonica.org/, BSD-2-Clause,
+Copyright (C) 2001-2020 Leptonica), both built from their unmodified release sources by
+apps/desktop/scripts/tesseract.mjs into one library shipped beside the app with both
+licences (tesseract-LICENSE, leptonica-LICENSE). Without it the app may use a Tesseract
+5 already installed on the user's system. The language data are the same tessdata_fast files
+the web app serves (Apache-2.0).
+
 Optional LibreOffice converter
 
 The optional WebAssembly converter uses LibreOffice under the Mozilla Public

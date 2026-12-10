@@ -114,6 +114,13 @@ jobs:
         shell: bash
         run: |
           node apps/desktop/scripts/onnxruntime.mjs stage "$(rustc -vV | sed -n 's/^host: //p')" apps/desktop/src-tauri/target/onnxruntime
+      # Tesseract for the desktop's native OCR (docs/spec/native-compute.md, OCR), built from
+      # pinned sources with the runner's CMake and compiler; the bundle configs take it from
+      # target/tesseract
+      - name: Tesseract
+        shell: bash
+        run: |
+          node apps/desktop/scripts/tesseract.mjs build "$(rustc -vV | sed -n 's/^host: //p')" apps/desktop/src-tauri/target/tesseract
       - name: Desktop bundle
         working-directory: apps/desktop
         shell: bash

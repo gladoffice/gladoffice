@@ -10,6 +10,8 @@ export interface NativeCaps {
   onnx: { providers: string[] } | null
   sheets: boolean
   libreoffice: { path: string; version: string } | null
+  /** Absent from an app older than native OCR. */
+  ocr?: { version: string; library: 'bundled' | 'system'; langs: string[] } | null
 }
 
 /** Set to "1", every feature runs its WASM path (native-compute.md, Opt-out). */

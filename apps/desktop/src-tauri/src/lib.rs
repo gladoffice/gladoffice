@@ -683,9 +683,12 @@ pub fn run() {
             native::onnx::native_onnx_run,
             native::onnx::native_onnx_release,
             native::sheets::native_sheets_call,
-            native::libreoffice::native_libreoffice_convert
+            native::libreoffice::native_libreoffice_convert,
+            native::ocr::native_ocr_recognize,
+            native::ocr::native_ocr_release
         ])
         .setup(|app| {
+            native::ocr::init(app.handle());
             // the app's own settings (local agents, granted paths) are never a document
             let own = [app.path().app_config_dir(), app.path().app_data_dir()];
             app.state::<Grants>().protect(own.into_iter().flatten().collect());

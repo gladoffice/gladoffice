@@ -85,6 +85,8 @@ test('desktop preflight requires the custom MIME and existing license directory 
     '/usr/share/gladoffice/gladoffice.gpg': '../apt/gladoffice.gpg',
     // ONNX Runtime, staged by scripts/onnxruntime.mjs (docs/spec/native-compute.md)
     '/usr/lib/gladoffice/onnxruntime': './target/onnxruntime',
+    // Tesseract, built by scripts/tesseract.mjs (docs/spec/native-compute.md, OCR)
+    '/usr/lib/gladoffice/tesseract': './target/tesseract',
   })
   const config = structuredClone(sources.config)
   config.bundle.linux.deb.files = {}

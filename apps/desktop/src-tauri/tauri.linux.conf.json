@@ -8,13 +8,15 @@
       "deb": {
         "files": {
           "/usr/share/doc/gladoffice/native-licenses": "./target/native-notices",
-          "/usr/lib/gladoffice/onnxruntime": "./target/onnxruntime"
+          "/usr/lib/gladoffice/onnxruntime": "./target/onnxruntime",
+          "/usr/lib/gladoffice/tesseract": "./target/tesseract"
         }
       },
       "appimage": {
         "files": {
           "/usr/share/doc/gladoffice/native-licenses": "./target/native-notices",
-          "/usr/lib/gladoffice/onnxruntime": "./target/onnxruntime"
+          "/usr/lib/gladoffice/onnxruntime": "./target/onnxruntime",
+          "/usr/lib/gladoffice/tesseract": "./target/tesseract"
         }
       }
     }

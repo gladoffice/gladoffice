@@ -6,9 +6,13 @@
  * module, so callers import it on first use only.
  */
 import { createWorker, OEM, type Worker } from 'tesseract.js'
+import { nativeOcrFor, nativeOcrWorker } from './native'
 
-/** A tesseract.js worker that also says when its thread died. */
-export type OcrWorker = Worker & { died: Promise<Error> }
+/**
+ * tesseract.js's worker, or the desktop app's own Tesseract behind the same calls; a
+ * tesseract.js worker also says when its thread died.
+ */
+export type OcrWorker = Pick<Worker, 'recognize' | 'terminate'> & { died?: Promise<Error> }
 export * from './pool'
 
 export interface OcrWord {
@@ -41,12 +45,24 @@ export interface OcrAssets {
   cacheMethod?: string
 }
 
+/** The desktop app's Tesseract when it has the languages (native-compute.md, OCR), else tesseract.js. */
 export async function createOcrWorker(
   langs: string[],
   assets: OcrAssets = {},
   onProgress?: (p: OcrProgress) => void,
 ): Promise<OcrWorker> {
-  if (!assets.langPath) throw new Error('OCR language data path is not configured')
+  const { langPath } = assets
+  if (!langPath) throw new Error('OCR language data path is not configured')
+  if (await nativeOcrFor(langs))
+    return nativeOcrWorker(langs, langPath, () => createWasmWorker(langs, assets, onProgress))
+  return createWasmWorker(langs, assets, onProgress)
+}
+
+async function createWasmWorker(
+  langs: string[],
+  assets: OcrAssets,
+  onProgress?: (p: OcrProgress) => void,
+): Promise<OcrWorker> {
   const options: Record<string, unknown> = {
     gzip: true,
     langPath: assets.langPath,
@@ -119,7 +135,7 @@ export function wordsOf(data: OcrBlocks): OcrWord[] {
 }
 
 /** Recognise a PNG image and return its words. */
-export async function recognizeImage(worker: Worker, png: Uint8Array): Promise<OcrWord[]> {
+export async function recognizeImage(worker: OcrWorker, png: Uint8Array): Promise<OcrWord[]> {
   const { data } = await worker.recognize(
     imageInput(png) as never,
     {},
@@ -165,7 +181,7 @@ export async function recognizeBestOrientation(
   const read = async (rotation: OcrRotation): Promise<OcrPass> => {
     beforePass?.()
     const raster = await render(rotation)
-    const words = await recognizeImage(worker as Worker, raster.png)
+    const words = await recognizeImage(worker as OcrWorker, raster.png)
     return { ...raster, rotation, words, score: passScore(words) }
   }
   let best = await read(0)

@@ -3,7 +3,8 @@
   "bundle": {
     "macOS": {
       "files": {
-        "Resources/onnxruntime": "./target/onnxruntime"
+        "Resources/onnxruntime": "./target/onnxruntime",
+        "Resources/tesseract": "./target/tesseract"
       }
     }
   },
