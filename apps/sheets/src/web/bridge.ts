@@ -6,6 +6,7 @@ import {
   type EditorSaveOptions,
   type OfficeFile,
 } from '@gladoffice/platform'
+import { nativeSheetsWorker } from '@gladoffice/platform/native-sheets'
 import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
 import { loadValueFonts } from './lazy-fonts'
 import { loadRangeFonts } from './range-fonts'
@@ -183,12 +184,16 @@ export async function createSheetsBridge(
   const sessions = new Map<string, Session>()
   const snapshotSessions = new Set<string>()
   const client = new XlsxWorkerClient({
-    // the engine with Sheets' own tasks (engine-tasks.ts)
+    // the engine with Sheets' own tasks (engine-tasks.ts); natively in the desktop app
+    // (native-compute.md, Sheets)
     workerFactory: () =>
-      new Worker(new URL('./engine.worker.ts', import.meta.url), {
-        type: 'module',
-        name: 'gladoffice-xlsx',
-      }),
+      nativeSheetsWorker(
+        () =>
+          new Worker(new URL('./engine.worker.ts', import.meta.url), {
+            type: 'module',
+            name: 'gladoffice-xlsx',
+          }),
+      ),
     onFatalError: () => {
       for (const id of snapshotSessions) sessions.delete(id)
       snapshotSessions.clear()

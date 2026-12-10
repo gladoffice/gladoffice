@@ -66,6 +66,7 @@ pub const COMMANDS: &[&str] = &[
     "native_onnx_load",
     "native_onnx_run",
     "native_onnx_release",
+    "native_sheets_call",
 ];
 
 /// The content origin's pages (docs/spec/architecture.md, Outside content), built by the web

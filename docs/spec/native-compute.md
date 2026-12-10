@@ -356,3 +356,133 @@ the web path when it cannot open or run`. E2E in the desktop app (at the first d
 on a test machine; no window here): Remove Background, Smart Upscale, the AI fill and Read
 aloud each give their result with `onnx` in the probe, and again with
 `gladoffice.native.off` set to `"1"`.
+
+### Sheets
+
+**What runs natively.** The spreadsheet engine: the same Rust source as the WASM build
+(`apps/sheets/native/xlsx-engine`, with IronCalc patched to `packages/xlsx-wasm/vendor` as
+the WASM build does), a path dependency of the desktop crate, so no new third-party crate and
+no engine edit. The mobile app keeps the WASM engine. Native gains: no 4 GB WASM memory
+ceiling, no WASM bounds checks, and the session's archive is shared with the engine instead
+of copied into WASM memory. IronCalc evaluates on one thread, so a recalculation is not
+multithreaded; two workbooks (two clients) do run at once.
+
+**Command.** `native_sheets_call` answers the engine worker's protocol
+(`packages/xlsx-wasm/src/protocol.ts`, `host.ts`) with the same results:
+
+- The request is a frame in the body, not in the metadata header (a recalculation's
+  complete edit set can run to megabytes): `{ engine, command, args, keep? }`, where every
+  byte array in `args` is `{ "$bytes": [offset, length] }` into the frame's payload, and a
+  held archive is `{ held, bytes? }` as the worker gets it.
+- The answer is a frame: `{ ok: true, result, texts?, rich? }` or
+  `{ ok: false, message, fatal }`, byte arrays again as `$bytes`. A range's long texts (256
+  characters or more) and rich runs that many cells share are sent once, as `{ "$text": i }`
+  and `{ "$rich": i }` into `texts` and `rich` (host.ts boxes them for the same reason).
+- `engine` is the page client's random id: each client has its own sessions, recalculation
+  models and held archives, as each worker does; `dispose` (the client's `terminate`) drops
+  them. Every call runs in `spawn_blocking`; each engine has its own lock.
+- An engine error is an ordinary `{ ok: false }`.
+
+**Its own process.** Each page client's engine runs in a child process, so that a crash or
+a panic (the release profile keeps `panic = "abort"`) loses that engine only, as a WASM trap
+loses its worker, never the app with every open document. The child is the app binary
+started with `--sheets-engine` (`native/sheets_process.rs`; `main.rs` serves it before
+Tauri starts, so it opens no window): no second binary to sign and ship. It reads the
+command's frames from stdin and writes the answers to stdout, each with a u64 length first,
+after a `GLADSHEETS1` line that says it is ready. It starts on the client's first call; it
+ends on `dispose`, when the page that started it reloads (engines are keyed by the webview's
+label and the client's id), and with the app (its stdin closes). An idle engine is not
+ended: its open workbooks would be lost, as an idle worker's are not. When the child dies
+mid-call the answer is `fatal` (`The spreadsheet engine stopped`) and the editor reopens its
+file; the client's next call starts a fresh child. Inside the child a panic is still caught
+where it unwinds (tests and development builds) and dropped with the engine.
+
+**Caps part.** `sheets` is true in every desktop build; the mobile app answers false.
+
+**Page side.** `nativeSheetsWorker(wasm)` (`@gladoffice/platform/native-sheets`) is the
+engine worker for `XlsxWorkerClient`'s `workerFactory` (Sheets' editor, the AI attachment
+reader). Tauri's IPC is not reachable from a worker, so the choice is made on the page, not
+in the worker's loop. It asks `nativeCaps()` on the first request; without `sheets` every
+request goes to `wasm()` unchanged. With it the engine's commands run natively, and the WASM
+worker starts only for a host's own tasks (Sheets' save plan, repair, CSV decode), which run
+there with the archives they name. `open` and the stateless archive commands fall back to
+the worker through `withNativeFallback`; a session opened in the worker (after a fallback, or
+by a task's `openText`) is read there from then on. A failed call on a native session has
+nowhere else to go and is fatal.
+
+**TEXT().** Sheets formats TEXT() in recalculation with its own formatter (`set_text_format`,
+the JS `textFunction` its worker installs per session date system; spreadsheet.md, TEXT).
+The native engine has no JS to call, so before each recalculation it installs
+`native/sheets_text.rs` with the session's date system: IronCalc's own number formatter
+(`ironcalc_base::formatter`, already in the graph) for number codes, with the editor's
+answers where the two part (text sections and `@`, `General`, bare `£ ¥ €`, the sign of a
+one-section negative, `E+00`, fractions as numfmt's `dec2frac`), and dates, times and
+elapsed times (both date systems, `[h]`, `.000`) rendered there. `sheets_text_cases.json`,
+written from `textFunction` by the golden script (the editor's 35 cases and 24 common codes
+on 11 values in both date systems, 816 cases), holds both to the same answers:
+`native::sheets_text::tests` asserts the set of codes that still part.
+
+**Known differences.**
+
+- TEXT: 721 of the 816 cases agree. A date or time code on a negative serial or one past
+  9999-12-31 (86 cases) answers the number natively, where numfmt writes dates Excel never
+  shows (`0:00` for -1, `-24:00` for an elapsed -1, a year past 9999). Nine of the editor's
+  corpus codes with literals between the digits of an exponent or a fraction (`|#|e-|#|`,
+  `|#\:#/#|` and the like) answer #VALUE! natively. The test's list of parting codes only
+  shrinks.
+- A sheet's `tables` come in hash-map order in the engine: fixed in WASM (no random hash
+  seed there), random natively. The native command sorts them by name, so the order is
+  stable; WASM's order is the hash order, so the two can still list the same tables in
+  another order (the golden test compares tables as a set).
+
+**Tests.** `apps/desktop/scripts/sheets-native-golden.mjs` runs the protocol's requests
+(open; readRange and readFormulaCells per sheet; two recalculations; archiveManifest,
+readEntries, scanEntries, a clean saveArchive; close) on the 31 sheet fixtures through the
+WASM build, with the editor's TEXT formatter installed, and writes
+`src/native/sheets_golden.json` and `src/native/sheets_text_cases.json` (run it with Bun: it
+imports sheets-core's TypeScript); `cargo test --lib native::sheets`
+replays them natively and compares every answer (byte results by hash). Rerun the script
+after an engine change. `native::sheets_process::tests` run the engine in a child (the test
+binary itself), kill it mid-session (fatal for that client only, a fresh child after) and
+reload a page (its engines end, another page's stay). Vitest: `packages/platform/tests/native-sheets.test.ts` (the choice,
+the fallback, tasks in the worker, held and kept archives, dispose).
+
+#### Measured (Sheets)
+
+The engine alone, without the webview's IPC (not measurable here, see IPC throughput):
+native through `call()` as the command runs it (`native::sheets::tests::bench`, release
+profile at opt-level 3 without LTO; the shipped `s` profile measured 2,700 ms open and
+11,700 ms first recalculation at load 64), WASM through the same engine methods in Node
+(`apps/desktop/scripts/sheets-native-bench.mjs`, the generated speed build). Open the
+workbook; first recalculation with one edit (imports the IronCalc model, evaluates, reads
+A1:J20); next recalculation with another edit. Three runs each on a fresh engine,
+2026-12-10, 20 cores.
+
+`fixtures/corpus/xlsx/5def81e6d17a-test-performance.xlsx` (18.7 MB, 1.48 million cells,
+formulas), load average 20 to 22:
+
+| run | native open | WASM open | native first recalc | WASM first recalc | native next | WASM next |
+| --- | ----------- | --------- | ------------------- | ----------------- | ----------- | --------- |
+| 1   | 1,099 ms    | 2,363 ms  | 4,692 ms            | 7,552 ms          | 1,583 ms    | 2,306 ms  |
+| 2   | 1,107 ms    | 1,670 ms  | 5,153 ms            | 6,220 ms          | 2,066 ms    | 2,199 ms  |
+| 3   | 1,028 ms    | 1,710 ms  | 4,851 ms            | 5,899 ms          | 1,679 ms    | 2,310 ms  |
+
+Medians: open 1.10 s against 1.71 s (1.6×), first recalculation 4.85 s against 6.22 s
+(1.3×), next recalculation 1.68 s against 2.31 s (1.4×). The same file at load 49 to 51 gave
+open 1.74 s against 2.66 s but first recalculation 8.21 s against 7.33 s: under heavy load
+the gain shrinks to the noise. Peak memory: native 1.41 GB, WASM (Node) 0.90 GB.
+
+`fixtures/corpus/xlsx/d146d8e69740-ts24individual_occupation-transition-matrix-2011-to-2024.xls.xlsx`
+(10.6 MB, 2.9 million cells), load average 23 to 36: native open 1,468 / 1,482 / 1,560 ms
+against WASM 2,362 / 2,446 / 2,286 ms (1.6×); first recalculation 3,715 / 3,712 / 3,098 ms
+against 3,596 / 4,381 / 4,063 ms (1.1×); next 539 / 412 / 341 ms against 389 / 603 / 416 ms
+(the same).
+
+The child process's pipe on top (`native::sheets_process::tests::bench`, the same profile,
+18.7 MB workbook, load average 31 to 37): open through the child 972 / 973 / 956 ms against
+1,122 / 920 / 923 ms in process, about 40 ms (5 %) for writing the workbook to the child and
+reading the answer back.
+
+Reading: native opens large workbooks about 1.6 times faster and recalculates 1.1 to 1.4
+times faster; IronCalc is single-threaded, so recalculation gains come only from native code,
+not from cores. The other gain is room: past WASM's 4 GB a workbook opens only natively.

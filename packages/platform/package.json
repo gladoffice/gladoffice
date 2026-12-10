@@ -19,6 +19,7 @@
     "./desktop-media": "./src/desktop-media.ts",
     "./desktop-openh264": "./src/desktop-openh264.ts",
     "./native-compute": "./src/native-compute.ts",
+    "./native-sheets": "./src/native-sheets.ts",
     "./op-catalog": "./src/op-catalog.ts",
     "./library-insert": "./src/library-insert.ts",
     "./agent-surface": "./src/agent-surface.ts",

@@ -5,6 +5,23 @@ use serde_json::{json, Value};
 use tauri::ipc::{Request, Response};
 
 pub mod onnx;
+#[cfg(desktop)]
+pub mod sheets;
+#[cfg(desktop)]
+pub mod sheets_process;
+#[cfg(desktop)]
+pub mod sheets_text;
+/// The mobile app keeps the WASM engine (native-compute.md, Sheets).
+#[cfg(mobile)]
+pub mod sheets {
+    #[tauri::command]
+    pub fn native_sheets_call() -> Result<tauri::ipc::Response, String> {
+        Err("The native spreadsheet engine is desktop-only.".into())
+    }
+    pub fn caps() -> serde_json::Value {
+        false.into()
+    }
+}
 
 /// Rises only on an incompatible change of the probe's shape (native-compute.md).
 pub const CAPS_VERSION: u32 = 1;
@@ -16,7 +33,7 @@ fn caps() -> Value {
     json!({
         "version": CAPS_VERSION,
         "onnx": onnx::caps(),
-        "sheets": false,
+        "sheets": sheets::caps(),
         "libreoffice": Value::Null,
     })
 }
@@ -95,7 +112,7 @@ mod tests {
         assert_eq!(caps["version"], 1);
         // null without a runtime; with one (ORT_DYLIB_PATH), its providers
         assert!(caps["onnx"].is_null() || caps["onnx"]["providers"][0].is_string());
-        assert_eq!(caps["sheets"], false);
+        assert_eq!(caps["sheets"], sheets::caps());
         assert!(caps["libreoffice"].is_null());
     }
 

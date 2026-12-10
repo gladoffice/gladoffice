@@ -1,6 +1,17 @@
 {
   "schemaVersion": 1,
   "packages": {
+    "bitcode_derive@0.6.9": {
+      "revision": "f41da053c08178189aaee8c62f4c6e738add6eda",
+      "license": "MIT OR Apache-2.0",
+      "texts": [
+        {
+          "file": "licenses/bitcode-0.6.9-LICENSE-MIT",
+          "sha256": "d3419a82898ce3b9b1360f8d3e646e32fc7609619cbe3d8428197d7d059f7aa5",
+          "source": "https://raw.githubusercontent.com/SoftbearStudios/bitcode/f41da053c08178189aaee8c62f4c6e738add6eda/LICENSE-MIT"
+        }
+      ]
+    },
     "alloc-stdlib@0.3.0": {
       "revision": "0a81fd6928ea3b33c8cd484aa4575d50ffb98012",
       "license": "BSD-3-Clause",

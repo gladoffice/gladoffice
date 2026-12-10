@@ -530,6 +530,21 @@ pub fn window_state_flags() -> tauri_plugin_window_state::StateFlags {
     StateFlags::all() - StateFlags::DECORATIONS
 }
 
+/// Run as the spreadsheet engine's child process when started with its flag
+/// (docs/spec/native-compute.md, Sheets): true once it has served, and the app must not start.
+#[cfg(desktop)]
+pub fn serve_sheets_engine() -> bool {
+    if !native::sheets_process::is_engine_launch(std::env::args_os()) {
+        return false;
+    }
+    let served = native::sheets_process::protocol_output()
+        .and_then(|output| native::sheets_process::serve(std::io::stdin().lock(), output));
+    if let Err(error) = served {
+        eprintln!("spreadsheet engine: {error}");
+    }
+    true
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     #[cfg(target_os = "linux")]
@@ -584,6 +599,9 @@ pub fn run() {
             // A reloaded page drains the queue again; it must not replay delivered files.
             if payload.event() == PageLoadEvent::Started {
                 webview.state::<LaunchFiles>().0.lock().unwrap().page_loading();
+                // the page's spreadsheet engines end with it, as its workers do
+                #[cfg(desktop)]
+                native::sheets_process::page_loading(webview.label());
                 // the outside clients' sessions and the page's requests end with the page
                 if webview.label() == "main" {
                     #[cfg(desktop)]
@@ -663,7 +681,8 @@ pub fn run() {
             native::native_echo,
             native::onnx::native_onnx_load,
             native::onnx::native_onnx_run,
-            native::onnx::native_onnx_release
+            native::onnx::native_onnx_release,
+            native::sheets::native_sheets_call
         ])
         .setup(|app| {
             // the app's own settings (local agents, granted paths) are never a document
