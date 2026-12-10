@@ -173,8 +173,10 @@ no new third-party code.
   95–100% of the outlines are byte-identical and the rest differ in a few nodes. The test
   scene `packages/trace-wasm/tests/fixtures/scene-*.txt` is the WebAssembly's text
   (`native-fixture.test.ts` checks it stays so); `the_native_trace_matches_the_web_builds`
-  holds the native text to it: the same shapes and labels, 90% of the outlines identical,
-  the rest's on-curve points within 2 px of the same box.
+  holds the native text to it: the same shapes and labels, the on-curve points of every
+  differing outline within 2 px of the same box, and on Linux 90% of the outlines
+  identical (measured with glibc only; the Windows and macOS maths libraries may round
+  elsewhere, so there the share is not checked).
 - **Release profile:** the tracer's crates (`gladoffice-trace-wasm`, `vtracer`,
   `visioncortex`, `flo_curves`) build at `opt-level = 3`, the rest of the app at `"s"`;
   at `"s"` the tracer was up to 1.7 times slower.
@@ -226,12 +228,14 @@ Worker ([audio.md](audio.md), Formats). The desktop app compiles the same wrappe
   little-endian. `x-native-meta`: `{ "rate", "kbps" }` (`kbps` 0 = 192). Answer: the MP3
   file.
 - **Caps:** `"mp3": true`.
-- **Same result, byte for byte:** the encoder calls maths functions (`sin`, `cos`, `powf`,
-  `log10`), whose last bit can differ natively, yet every file tested came out the
-  WebAssembly's, so the test holds it there
-  (`the_native_file_is_the_web_builds_byte_for_byte` against
-  `packages/audio-core/tests/fixtures/tone-1s-128.mp3`, which `mp3-native.test.ts` keeps the
-  WebAssembly's file; the 5-minute track below was identical too).
+- **Same result:** byte for byte on Linux; elsewhere the same frames. The encoder calls
+  maths functions (`sin`, `cos`, `powf`, `log10`), whose last bit can differ natively; with
+  glibc every file tested came out the WebAssembly's (the 5-minute track below too), and
+  `the_native_file_is_the_web_builds_byte_for_byte` holds it there against
+  `packages/audio-core/tests/fixtures/tone-1s-128.mp3` (`mp3-native.test.ts` keeps that the
+  WebAssembly's file). The MSVC and Apple libraries were never measured, so on Windows and
+  macOS the test checks the length (a constant bitrate makes it independent of the sound),
+  the frame header and the Info tag.
 - **One core:** MP3 frames share the bit reservoir, so a file is one serial encode; a split
   into parts would change the bytes. One call is one thread.
 - **Checked input** (the release build aborts on a panic): a rate of 32, 44.1 or 48 kHz

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Native MP3 encoding (docs/spec/native-compute.md, MP3 encoding): the web build's own encoder
-// wrapper (tools/mp3-wasm, rusty_mp3) compiled natively, byte for byte the same file.
+// wrapper (tools/mp3-wasm, rusty_mp3) compiled natively: the same file, byte for byte on Linux.
 use serde::Deserialize;
 use serde_json::Value;
 use tauri::ipc::{Request, Response};
@@ -60,7 +60,7 @@ mod tests {
     use super::*;
 
     /// Interleaved stereo with values exact in f32 (k / 1024), so the page's test draws the
-    /// same samples: packages/audio-core/tests/mp3-native-fixture.test.ts.
+    /// same samples: packages/audio-core/tests/mp3-native.test.ts.
     fn tone(frames: usize) -> Vec<u8> {
         (0..frames * 2)
             .flat_map(|i| ((((i * 37) % 2001) as f32 - 1000.0) / 1024.0).to_le_bytes())
@@ -72,15 +72,22 @@ mod tests {
     }
 
     /// The fixture is the web build's encoder (packages/audio-core/src/encoders/rusty_mp3.wasm)
-    /// on this tone, written by packages/audio-core/tests/mp3-native-fixture.test.ts: the same
-    /// crate in integer and IEEE float arithmetic gives the same bytes on both targets.
+    /// on this tone, written by packages/audio-core/tests/mp3-native.test.ts. The encoder
+    /// calls sin, cos, powf and log10, which come from the system's maths library natively:
+    /// with glibc the file is the same byte for byte; the MSVC and Apple libraries were never
+    /// measured, so there only the frames must match (a constant bitrate makes the length
+    /// independent of the sound).
     #[test]
     fn the_native_file_is_the_web_builds_byte_for_byte() {
         let file = encode(&tone(44_100), &meta(44_100, 128)).unwrap();
         let fixture =
             include_bytes!("../../../../../packages/audio-core/tests/fixtures/tone-1s-128.mp3");
-        assert_eq!(file.len(), fixture.len());
-        assert!(file == fixture.as_slice(), "the same bytes");
+        assert_eq!(file.len(), fixture.len(), "the same frames");
+        assert_eq!(file[..4], fixture[..4], "the same frame header");
+        assert_eq!(file[36..40], fixture[36..40], "the Info tag");
+        if cfg!(target_os = "linux") {
+            assert!(file == fixture.as_slice(), "the same bytes");
+        }
     }
 
     #[test]
