@@ -119,6 +119,14 @@ editor's indexed PNG use it. The APNG writer keeps its own small copy because it
 fflate, and so does the PDF editor's PNG: it is in that editor's first open and uses
 CompressionStream.
 
+## Batches on several cores
+
+`./map-limited`: `mapLimited(items, limit, run, signal?)` runs at most `limit` at once and
+gives the results in the items' order; `batchLimit()` is how many files a batch processes at
+once (half the cores, 1 to 4, within the memory). Batch convert, Batch images, the picture
+format workers and the build's compressed sizes use it (docs/spec/native-compute.md,
+Multi-core batch). Pure, no DOM. Tests: `tests/map-limited.test.ts`.
+
 ## Search in any language
 
 `./search-lexicon`: the shell provides the template search lexicon once
