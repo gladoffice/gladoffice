@@ -30,7 +30,7 @@ export const imageCommand: CommandDef = {
       name: 'out',
       value: 'path',
       description:
-        'apply: write here (.png .jpg .webp .gif .tif .psd .tga .bmp) instead of in place',
+        'apply: write here (.png .jpg .webp .gif .tif .psd .tga .bmp) instead of in place; required for a picture scaled down on opening (over 4096 px)',
     },
     ...IMAGE_SAVE_OPTIONS,
     { name: 'force', description: 'overwrite an existing output file' },
