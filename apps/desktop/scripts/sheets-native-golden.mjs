@@ -135,10 +135,16 @@ const codes = [
     ...['@', '"x"@', '# ?/?', '# ??/??', '?/?', '0 ?/8'],
     ...['[h]:mm', '[h]:mm:ss', '[mm]:ss', '[s]', 'h:mm', 'h:mm AM/PM', 'hh:mm:ss', 'mm:ss.0'],
     ...['yyyy-mm-dd', 'dd/mm/yyyy', 'm/d/yy', 'mmm d, yyyy', 'mmmm yyyy', 'dddd', 'ddd d mmm'],
-    ...['yyyy-mm-dd hh:mm', 'd-mmm-yy', 'mmmmm', 'yy', 'e'],
+    ...['yyyy-mm-dd hh:mm', 'd-mmm-yy', 'mmmmm', 'yy', 'e', 'h:mm a/p'],
+    // as Excel's Format Cells writes them
+    ...['m/d/yyyy;@', 'yyyy/m/d;@', '[$-409]h:mm AM/PM;@'],
   ],
 ]
-const values = [0, 1, -1, 0.5, 1234.5678, -1234.5678, 45000.75, 0.0123, 1e9, 3.14159]
+const values = [
+  ...[0, 1, -1, 0.5, 1234.5678, -1234.5678, 45000.75, 0.0123, 1e9, 3.14159],
+  // General's 10 significant digits and its exponent form
+  ...[1 / 3, 0.1 + 0.2, 1e20, 1e-10, 1.23456789012e17, 123456789012345680],
+]
 const textCases = editorCases.map(({ code, value }) => ({ code, value, date1904: false }))
 for (const code of codes)
   for (const value of [...values, 'abc'])

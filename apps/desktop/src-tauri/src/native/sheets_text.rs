@@ -26,7 +26,11 @@ pub fn text(value: Result<f64, &str>, code: &str, date1904: bool) -> Option<Stri
     {
         return Some(general(number));
     }
-    if sections.len() == 1 && is_date_code(&sections[0]) {
+    // a date code with a text section after it, as Excel's Format Cells writes them
+    // (`m/d/yyyy;@`): its numbers take the date
+    let dated = sections.len() == 1
+        || sections.len() == 2 && sections[1].contains('@') && !has_digit_placeholder(&sections[1]);
+    if dated && is_date_code(&sections[0]) {
         // an elapsed time shows a negative with its sign
         if number < 0.0 && is_elapsed_code(&sections[0]) {
             return date_text(-number, &sections[0], date1904).map(|text| format!("-{text}"));
@@ -165,13 +169,101 @@ fn text_section(sections: &[String], text: &str) -> String {
     out
 }
 
-/// A number as General shows it in TEXT: its shortest form.
+/// A number as General shows it, as numfmt writes it (general.js) and Excel shows it: up to
+/// 11 characters, 10 significant digits, else the exponent form with 6.
 fn general(number: f64) -> String {
-    if number == number.trunc() && number.abs() < 1e15 {
-        format!("{}", number as i64)
-    } else {
-        format!("{number}")
+    let sign = if number < 0.0 { "-" } else { "" };
+    let v = number.abs();
+    // numfmt's integer test is JS's `value | 0`
+    if v == v.trunc() && v <= f64::from(i32::MAX) {
+        return format!("{sign}{v}");
     }
+    let mut exp = v.log10().floor() as i32;
+    let mut n = v * 10f64.powi(-exp);
+    if n == 10.0 {
+        n = 1.0;
+        exp += 1;
+    }
+    let (total, frac) = digits(v);
+    let exponent_form = || {
+        let m = if n == 1.0 { 1.0 } else { js_round(n, 5) };
+        let sign = if exp < 0 { '-' } else { '+' };
+        format!("{m}E{sign}{:02}", exp.abs())
+    };
+    let fixed = |decimals: usize| format!("{:.*}", decimals, js_round(v, 9));
+    let shown = if (-4..=-1).contains(&exp) {
+        // toPrecision(10 + exp): nine decimals here
+        trim_zeros(format!("{v:.9}"))
+    } else if exp == 10 {
+        let text = format!("{v:.10}");
+        text[..12].trim_end_matches('.').to_string()
+    } else if exp.abs() <= 9 {
+        if total <= 11 {
+            fixed(frac)
+        } else if exp == 9 {
+            format!("{}", v.floor())
+        } else if exp >= 0 {
+            format!("{}", js_round(v, 9 - exp))
+        } else {
+            exponent_form()
+        }
+    } else if total >= 12 {
+        exponent_form()
+    } else {
+        fixed(frac)
+    };
+    format!("{sign}{shown}")
+}
+
+fn trim_zeros(text: String) -> String {
+    if text.contains('.') {
+        text.trim_end_matches('0').trim_end_matches('.').to_string()
+    } else {
+        text
+    }
+}
+
+/// numfmt's `round`: JS `Math.round` on the scaled value, symmetric about zero.
+fn js_round(number: f64, places: i32) -> f64 {
+    if places == 0 {
+        return (number + 0.5).floor();
+    }
+    let p = 10f64.powi(places);
+    (number * p + 0.5).floor() / p
+}
+
+/// numfmt's `numdec` for a positive number: the characters it needs and its decimals, of
+/// at most 15 significant digits.
+fn digits(v: f64) -> (usize, usize) {
+    if v == 0.0 {
+        return (1, 0);
+    }
+    let int_size = (v.log10() + 1.0).floor() as i32;
+    let mut period = 0;
+    let mut frac = 0;
+    if v.floor() != v {
+        period = 1;
+        let scaled = format!("{}", js_round(v * 10f64.powi(-int_size), 15));
+        let mut f = scaled.len() as i32;
+        let mut leading = true;
+        for c in scaled.chars() {
+            if c == '.' {
+                f -= 1;
+                break;
+            } else if c == '0' && leading {
+                f -= 1;
+            } else {
+                leading = false;
+            }
+        }
+        frac = f - int_size;
+        if frac < 0 {
+            frac = 0;
+            period = 0;
+        }
+    }
+    let total = int_size.max(1) + period + frac;
+    (total as usize, frac as usize)
 }
 
 /// Non-ASCII symbols outside quotes (`£`, `¥`, `€`) quoted, as IronCalc's parser refuses them
@@ -359,13 +451,13 @@ enum Token {
     Second(usize),
     Fraction(usize),
     Elapsed(char, usize),
-    AmPm(bool),
+    AmPm(bool, bool),
 }
 
 /// A date or time code rendered as numfmt does, for serials from 0 to 9999-12-31; None for
 /// a negative serial (left to the number).
 fn date_text(value: f64, section: &str, date1904: bool) -> Option<String> {
-    if value < 0.0 || value >= LAST_SERIAL && !is_elapsed_code(section) {
+    if !(0.0..LAST_SERIAL).contains(&value) {
         return None;
     }
     // the tokens, with literals between them
@@ -404,12 +496,12 @@ fn date_text(value: f64, section: &str, date1904: bool) -> Option<String> {
                     })
                     .collect();
                 if upper_rest.starts_with("AM/PM") {
-                    tokens.push(Ok(Token::AmPm(true)));
+                    tokens.push(Ok(Token::AmPm(true, false)));
                     index += 5;
                     continue;
                 }
                 if upper_rest.starts_with("A/P") {
-                    tokens.push(Ok(Token::AmPm(false)));
+                    tokens.push(Ok(Token::AmPm(false, c.is_ascii_lowercase())));
                     index += 3;
                     continue;
                 }
@@ -497,7 +589,7 @@ fn date_text(value: f64, section: &str, date1904: bool) -> Option<String> {
     );
     let (year, month, day) = civil(days as i64, date1904);
     let weekday = (days as i64 + if date1904 { 5 } else { 6 }) % 7;
-    let twelve = tokens.iter().any(|t| matches!(t, Ok(Token::AmPm(_))));
+    let twelve = tokens.iter().any(|t| matches!(t, Ok(Token::AmPm(..))));
     let _ = has_date;
     let mut out = String::new();
     for token in &tokens {
@@ -554,12 +646,20 @@ fn date_text(value: f64, section: &str, date1904: bool) -> Option<String> {
                 };
                 out.push_str(&format!("{shown:0n$}", n = *n));
             }
-            Ok(Token::AmPm(full)) => out.push_str(match (hour < 12, full) {
-                (true, true) => "AM",
-                (false, true) => "PM",
-                (true, false) => "A",
-                (false, false) => "P",
-            }),
+            Ok(Token::AmPm(full, lower)) => {
+                let shown = match (hour < 12, full) {
+                    (true, true) => "AM",
+                    (false, true) => "PM",
+                    (true, false) => "A",
+                    (false, false) => "P",
+                };
+                // `a/p` keeps the code's case, `am/pm` does not (numfmt)
+                out.push_str(&if *lower && !full {
+                    shown.to_ascii_lowercase()
+                } else {
+                    shown.into()
+                });
+            }
         }
     }
     Some(out)
@@ -647,6 +747,7 @@ mod tests {
         let mut differ = Vec::new();
         let mut parting = std::collections::BTreeSet::new();
         let mut out_of_range = 0;
+        let mut past_15_digits = 0;
         for case in &cases {
             let code = case["code"].as_str().unwrap();
             let value = match &case["value"] {
@@ -664,6 +765,12 @@ mod tests {
                 out_of_range += 1;
                 continue;
             }
+            // digits past a double's 15 significant ones under a digit code: numfmt shows
+            // float noise (…011,999,980.00), Excel zeros, IronCalc the double's digits
+            if value.is_ok_and(|v| v.abs() >= 1e15) && !code.eq_ignore_ascii_case("general") {
+                past_15_digits += 1;
+                continue;
+            }
             parting.insert(code);
             differ.push(format!(
                 "{code:?} {} 1904={date1904}: native {native:?} editor {}",
@@ -674,8 +781,9 @@ mod tests {
             eprintln!("{line}");
         }
         eprintln!(
-            "{} of {} agree; {out_of_range} out-of-range dates and {} corpus cases part",
-            cases.len() - differ.len() - out_of_range,
+            "{} of {} agree; {out_of_range} out-of-range dates, {past_15_digits} numbers past \
+             15 digits and {} corpus cases part",
+            cases.len() - differ.len() - out_of_range - past_15_digits,
             cases.len(),
             differ.len()
         );
