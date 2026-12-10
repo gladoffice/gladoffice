@@ -7,7 +7,14 @@ import { shapeMoves, withShape, type PictureDoc } from '../doc'
 import type { Step } from '../history'
 import type { Key } from '../i18n'
 import type { Layer } from '../pixels'
-import { drawShape, mapShape, type ShapeSource, type StrokeAlign } from './model'
+import {
+  drawShape,
+  mapShape,
+  type ShapeSource,
+  type StrokeAlign,
+  type StrokeCap,
+  type StrokeJoin,
+} from './model'
 
 /** the shape tools' options (tools/shapes.svelte.ts) */
 export interface ShapeState {
@@ -21,6 +28,10 @@ export interface ShapeState {
   width: number
   /** where a closed shape's stroke lies against its edge */
   strokeAlign: StrokeAlign
+  /** the stroke's caps and corners, and its dashes in stroke widths (null: solid) */
+  strokeCap: StrokeCap
+  strokeJoin: StrokeJoin
+  strokeDash: number[] | null
   /** the rounded rectangle's corner radius */
   radius: number
   /** the polygon's sides, 3–12 */
@@ -29,12 +40,34 @@ export interface ShapeState {
   points: number
 }
 
-/** a stroke from the options (inside the edge, the default, is not written) */
-export const strokeOf = (s: ShapeState): NonNullable<ShapeSource['stroke']> => ({
-  color: s.strokeColor,
-  width: s.width,
-  ...(s.strokeAlign === 'inside' ? {} : { align: s.strokeAlign }),
+type Stroke = NonNullable<ShapeSource['stroke']>
+
+/** `stroke` with its look from the options; the defaults (inside, round, solid) are not written */
+function styled(
+  stroke: Stroke,
+  s: Pick<ShapeState, 'strokeAlign' | 'strokeCap' | 'strokeJoin' | 'strokeDash'>,
+): Stroke {
+  const { align: _a, cap: _c, join: _j, dash: _d, ...rest } = stroke
+  return {
+    ...rest,
+    ...(s.strokeAlign === 'inside' ? {} : { align: s.strokeAlign }),
+    ...(s.strokeCap === 'round' ? {} : { cap: s.strokeCap }),
+    ...(s.strokeJoin === 'round' ? {} : { join: s.strokeJoin }),
+    ...(s.strokeDash?.length ? { dash: s.strokeDash } : {}),
+  }
+}
+
+/** the look of `stroke` as options */
+const lookOf = (stroke: Stroke) => ({
+  strokeAlign: stroke.align ?? 'inside',
+  strokeCap: stroke.cap ?? 'round',
+  strokeJoin: stroke.join ?? 'round',
+  strokeDash: stroke.dash ?? null,
 })
+
+/** a stroke from the options */
+export const strokeOf = (s: ShapeState): Stroke =>
+  styled({ color: s.strokeColor, width: s.width }, s)
 
 /** `src` with the options' change applied (the options bar's Edit shape, and the agent's editShape) */
 export function changedShape(
@@ -53,10 +86,14 @@ export function changedShape(
       ? { ...stroke, color: c.strokeColor }
       : strokeOf({ ...s, strokeColor: c.strokeColor })
   if (c.stroke !== undefined) stroke = c.stroke ? (stroke ?? strokeOf(s)) : null
-  if (c.strokeAlign !== undefined && stroke) {
-    const { align: _, ...rest } = stroke
-    stroke = c.strokeAlign === 'inside' ? rest : { ...rest, align: c.strokeAlign }
-  }
+  const look = { strokeAlign: c.strokeAlign, strokeCap: c.strokeCap, strokeJoin: c.strokeJoin }
+  const changed = Object.fromEntries(Object.entries(look).filter(([, v]) => v !== undefined))
+  if (stroke && (Object.keys(changed).length || c.strokeDash !== undefined))
+    stroke = styled(stroke, {
+      ...lookOf(stroke),
+      ...changed,
+      ...(c.strokeDash !== undefined ? { strokeDash: c.strokeDash } : {}),
+    })
   if (c.width !== undefined) {
     if (g.kind === 'line' || g.kind === 'arrow') geometry = { ...g, width: c.width }
     else if (stroke) stroke = { ...stroke, width: c.width }

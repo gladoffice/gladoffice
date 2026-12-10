@@ -47,7 +47,7 @@ describe('shape layers in PSD', () => {
           ],
         },
         fill: null,
-        stroke: { color: '#808080', width: 2 },
+        stroke: { color: '#808080', width: 2, cap: 'square', join: 'bevel', dash: [3, 1] },
       },
     ]
     const layers = shapes.map((s, i) => layer(s, `Shape ${i + 1}`))
@@ -70,6 +70,9 @@ describe('shape layers in PSD', () => {
     })
     expect(path!.vectorMask!.paths[0]).toMatchObject({ open: true })
     expect(path!.vectorStroke?.lineAlignment).toBe('center')
+    expect(path!.vectorStroke).toMatchObject({ lineCapType: 'square', lineJoinType: 'bevel' })
+    expect(path!.vectorStroke?.lineDashSet?.map((v) => v.value)).toEqual([3, 1])
+    expect(rounded!.vectorStroke).toMatchObject({ lineCapType: 'round', lineJoinType: 'round' })
     expect(path!.vectorOrigination).toBeUndefined()
     // read back: the same sources and pixels
     const back = decodePsd(bytes)

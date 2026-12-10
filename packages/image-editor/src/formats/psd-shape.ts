@@ -41,8 +41,10 @@ export function shapeToPsd(src: ShapeSource): Partial<PsdLayer> {
       fillEnabled: !!src.fill,
       lineWidth: px(src.stroke?.width ?? 1),
       lineAlignment: closedShape(g) ? (src.stroke?.align ?? 'inside') : 'center',
-      lineCapType: 'butt',
-      lineJoinType: 'miter',
+      // what we draw: round unless the stroke says otherwise
+      lineCapType: src.stroke?.cap ?? 'round',
+      lineJoinType: src.stroke?.join ?? 'round',
+      lineDashSet: (src.stroke?.dash ?? []).map((value) => ({ units: 'None' as const, value })),
       opacity: 1,
       content: { type: 'color', color: toColor(src.stroke?.color ?? '#000000') },
     },
@@ -159,11 +161,22 @@ export function shapeFromPsd(
   // Photoshop's Align on a closed shape; inside, the default, is not written (an open path's is centred)
   const align = stroke?.lineAlignment
   const aligned = closedShape(geometry) && (align === 'center' || align === 'outside')
+  // caps, corners and dashes as the file says; round and solid are not written
+  const cap = stroke?.lineCapType
+  const join = stroke?.lineJoinType
+  const dash = (stroke?.lineDashSet ?? []).map((v) => v.value)
   data.shape = {
     geometry,
     fill,
     stroke: lined
-      ? { color: lined, width: round(stroke?.lineWidth?.value ?? 1), ...(aligned ? { align } : {}) }
+      ? {
+          color: lined,
+          width: round(stroke?.lineWidth?.value ?? 1),
+          ...(aligned ? { align } : {}),
+          ...(cap && cap !== 'round' ? { cap } : {}),
+          ...(join && join !== 'round' ? { join } : {}),
+          ...(dash.some((v) => v > 0) ? { dash } : {}),
+        }
       : null,
   }
   if (!data.pixels.width) data.pixels = drawShape(data.shape, width, height)

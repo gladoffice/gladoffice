@@ -194,6 +194,44 @@ describe('shape layers', () => {
     expect(at(doc.layer.pixels, 15, 10)[3]).toBe(0)
   })
 
+  it("a stroke's caps, corners and dashes draw as Photoshop's", () => {
+    const anchor = (x: number, y: number) => ({ x, y, in: null, out: null, smooth: false })
+    const path = (stroke: NonNullable<ShapeSource['stroke']>, ...pts: [number, number][]) =>
+      drawShape(
+        {
+          geometry: {
+            kind: 'path',
+            paths: [{ closed: false, anchors: pts.map(([x, y]) => anchor(x, y)) }],
+          },
+          fill: null,
+          stroke,
+        },
+        40,
+        30,
+      )
+    const line = (more: Partial<NonNullable<ShapeSource['stroke']>>) =>
+      path({ color: '#0000ff', width: 4, ...more }, [10, 15], [30, 15])
+    // caps: round (the default) and square reach 2 px past the end, butt none
+    expect(at(line({}), 8, 15)[3]).toBeGreaterThan(200)
+    expect(at(line({ cap: 'square' }), 8, 15)[3]).toBe(255)
+    expect(at(line({ cap: 'butt' }), 8, 15)[3]).toBe(0)
+    expect(at(line({ cap: 'butt' }), 10, 15)[3]).toBe(255)
+    // dashes of 2 widths and gaps of 2: on 10–18, off 18–26, on from 26
+    const dashed = line({ cap: 'butt', dash: [2, 2] })
+    expect(at(dashed, 14, 15)[3]).toBe(255)
+    expect(at(dashed, 21, 15)[3]).toBe(0)
+    expect(at(dashed, 27, 15)[3]).toBe(255)
+    // corners: the outer corner of an L, 2.5 px out on both sides, is in a miter only
+    const corner = (join: 'miter' | 'round' | 'bevel') =>
+      path({ color: '#0000ff', width: 6, cap: 'butt', join }, [10, 10], [30, 10], [30, 25])
+    expect(at(corner('miter'), 32, 7)[3]).toBe(255)
+    expect(at(corner('round'), 32, 7)[3]).toBe(0)
+    expect(at(corner('bevel'), 32, 7)[3]).toBe(0)
+    // the bevel's triangle and the round corner cover the pixels nearer the corner
+    expect(at(corner('bevel'), 31, 8)[3]).toBeGreaterThan(0)
+    expect(at(corner('round'), 31, 8)[3]).toBe(255)
+  })
+
   it("a closed shape's stroke lies inside, centred on or outside its edge as Align says", () => {
     const at4 = (align?: 'inside' | 'center' | 'outside') =>
       drawShape(

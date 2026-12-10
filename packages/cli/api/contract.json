@@ -13313,6 +13313,29 @@
               "outside"
             ]
           },
+          "strokeCap": {
+            "enum": [
+              "butt",
+              "round",
+              "square"
+            ]
+          },
+          "strokeDash": {
+            "items": {
+              "maximum": 100,
+              "minimum": 0,
+              "type": "number"
+            },
+            "maxItems": 8,
+            "type": "array"
+          },
+          "strokeJoin": {
+            "enum": [
+              "miter",
+              "round",
+              "bevel"
+            ]
+          },
           "strokeWidth": {
             "maximum": 100,
             "minimum": 1,

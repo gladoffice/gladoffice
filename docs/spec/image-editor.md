@@ -1693,9 +1693,20 @@ thumbnails, the history's tiles, export and the AI see its pixels unchanged.
   centred. The options bar shows Position (the Layer style stroke's own strings: Inside,
   Center, Outside; `data-pe-shape-align`) after Width while a stroke is on, for every shape
   tool but Line and Arrow and for a path shape layer none; a change redraws the active shape
-  layer in the Edit shape step. The AI's `editShape` takes `strokeAlign`. Dashes, caps and
-  joins, the rest of P6, are not built yet. Acceptance: `a closed shape's stroke lies inside,
+  layer in the Edit shape step. The AI's `editShape` takes `strokeAlign`. Acceptance: `a closed shape's stroke lies inside,
 centred on or outside its edge as Align says`.
+- **Stroke Caps, Corners and Dashes** (Beta proposal P6, the rest): `stroke.cap` (butt,
+  round, square: how an open path and each dash ends), `stroke.join` (miter, round, bevel:
+  how the stroke turns a corner; a miter longer than 4 stroke widths becomes a bevel, as in
+  Photoshop and SVG) and `stroke.dash` (dash and gap lengths in stroke widths, as Photoshop's
+  dash set). Round, round and solid, what shapes drew before, are the defaults and are not
+  written. The options bar shows Caps, Corners and Dashes (Solid, Dashed `[4, 2]`, Dotted
+  `[0, 2]`: zero-length dashes with round caps; `data-pe-shape-caps`, `-corners`,
+  `-dashes`) while a stroke is on, for every shape tool but Line and Arrow; a change redraws
+  the active shape layer in the Edit shape step. PSD writes `lineCapType`, `lineJoinType`
+  and `lineDashSet` (round and solid when unset) and reads them back. The AI's `editShape`
+  takes `strokeCap`, `strokeJoin` and `strokeDash` (`[]` is solid). Acceptance: `a
+stroke's caps, corners and dashes draw as Photoshop's`.
 - **Budgets:** the model, the shape layer operations and the PSD mapping load with the
   shape tools, the Pen's Make shape, a document that has a shape layer, or the PSD worker;
   the first open gains only the hooks: `begin`'s drop, the Move tool's call into the shape
@@ -3124,7 +3135,7 @@ radius?, sides?, points?, lineWidth?}` (group `paint`): a new **shape layer** ab
     the layer's content in its box, mirrored in place, one step Flip horizontal or Flip
     vertical; the selection follows its pixels. `flip` still mirrors the whole picture.
   - `editShape {layer?, fill?, noFill?, stroke?, noStroke?, strokeWidth?, strokeAlign?,
-lineWidth?, radius?, sides?, points?}` (`strokeAlign`: inside, center or outside, not for lines) (group `paint`; the options bar's Edit shape, `changedShape` and
+strokeCap?, strokeJoin?, strokeDash?, lineWidth?, radius?, sides?, points?}` (`strokeAlign`: inside, center or outside; `strokeCap`, `strokeJoin`, `strokeDash` in stroke widths; none for lines) (group `paint`; the options bar's Edit shape, `changedShape` and
     `setShape`): changes an existing shape layer, one step Edit shape. `radius` is for a
     rounded rectangle, `sides` a polygon, `points` a star, `lineWidth` a line or an arrow, which
     take no stroke; a field for another kind, a colour given with its removal, no field, a
