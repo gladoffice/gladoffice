@@ -63,5 +63,30 @@ Additional acceptance criteria:
 - `deb inspection rejects extra native notice payload`
 - `deb inspection rejects symlinked native notice payload`
 
+## Tesseract and Leptonica
+
+Native OCR ([native-compute.md](native-compute.md), OCR; owner, 2026-12-10) adds:
+
+- **libloading 0.9** (ISC), **png 0.18** and **flate2 1** (MIT OR Apache-2.0): Cargo crates
+  in the locked Linux graph (png and flate2 were already there through Tauri), so the
+  generator above lists them with their own licence files like every other crate.
+- **Tesseract 5.5.1** (Apache-2.0) with **Leptonica 1.85.0** (BSD-2-Clause) linked in: not
+  crates but one shared library built from the pinned, unmodified release sources by
+  `apps/desktop/scripts/tesseract.mjs` into `/usr/lib/gladoffice/tesseract/` (macOS
+  `Resources/tesseract`, Windows `tesseract\` beside the exe), together with Tesseract's
+  `LICENSE` as `tesseract-LICENSE` and Leptonica's `leptonica-license.txt` as
+  `leptonica-LICENSE`; those two files are their notice in every package. The only build
+  change is a compile flag that silences Leptonica's warnings; no source is patched.
+- An installed system Tesseract, used only when the app carries none, is the user's own and
+  is not redistributed.
+
+Acceptance criteria (`apps/desktop/scripts/tesseract.test.mjs`):
+
+- `Tesseract and Leptonica come from pinned source tarballs`
+- `the build leaves out codecs, network, OpenMP, OpenCL and training tools`
+- `each platform stages the file name the app opens`
+- `a download whose hash differs is refused`
+- `the bundles ship the built folder where the app looks for it`
+
 The standalone generation is not native compile, package, installation or GUI
 acceptance. Windows/macOS native attribution remains a separate platform gate.
