@@ -26,7 +26,7 @@ import { INFO_OP_DEF } from './info'
 import { NEW_IMAGE_OP_DEF } from './new-image'
 import { PIXEL_OPS, RESAMPLE } from './pixel'
 import { RECOGNIZE_TEXT_OP_DEF } from './ocr'
-import { COORD, int, LAYER, num, POINT, req, TEXT_LOOK } from './fields'
+import { COORD, int, LAYER, num, POINT, req, TEXT_LOOK, WARP } from './fields'
 
 /** a field's type (a small JSON schema the validator, the guide and the tools share) */
 type FieldType =
@@ -687,6 +687,7 @@ const OTHER: OpDef[] = [
           'type on a path: [x, y] points of a polyline the text runs along as one line, its baseline on it; characters past its end are not drawn',
       },
       pathOffset: num(0, 100000, 'px along `path` where the text starts, default 0'),
+      warp: WARP,
       width: num(
         1,
         100000,

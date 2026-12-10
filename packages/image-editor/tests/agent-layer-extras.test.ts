@@ -436,6 +436,44 @@ describe('the guide', () => {
     })
   })
 
+  it('the text op warps text, and editText changes or removes the warp', async () => {
+    const doc = new PictureDoc(60, 30, solid(60, 30, [255, 255, 255, 255]))
+    const specs: TextSpec[] = []
+    const env: ApplyEnv = { text: async (_, spec) => void specs.push(spec) }
+    await ok(
+      doc,
+      [{ op: 'text', text: 'Hi', x: 2, y: 2, warp: { style: 'arc', distortV: 10 } }],
+      env,
+    )
+    expect(specs[0]!.warp).toEqual({ style: 'arc', bend: 50, h: 0, v: 10 })
+    expect(specs[0]!.box.extra).toEqual({})
+    // a text layer: editText sets, keeps and removes its warp
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function (
+      this: HTMLCanvasElement,
+    ) {
+      return boxes(this) as unknown as CanvasRenderingContext2D
+    } as never)
+    await commitText({ doc }, { ...specs[0]!, x: 2, y: 2 })
+    const layer = doc.layers.at(-1)!
+    await ok(
+      doc,
+      [
+        {
+          op: 'editText',
+          layer: doc.layers.length - 1,
+          warp: { style: 'flag', bend: -20, vertical: true },
+        },
+      ],
+      env,
+    )
+    expect(layer.text!.spec.warp).toEqual({ style: 'flag', bend: -20, h: 0, v: 0, vertical: true })
+    await ok(doc, [{ op: 'editText', layer: doc.layers.length - 1, size: 12 }], env)
+    expect(layer.text!.spec.warp).toMatchObject({ style: 'flag' })
+    await ok(doc, [{ op: 'editText', layer: doc.layers.length - 1, warp: { style: 'none' } }], env)
+    expect(layer.text!.spec.warp).toBeUndefined()
+    vi.restoreAllMocks()
+  })
+
   it('the guide lists the layer extras and shapeLayer', () => {
     const body = imageOpCatalogBody()
     const group = (name: string) => body.groups.find((g) => g.name === name)!.ops

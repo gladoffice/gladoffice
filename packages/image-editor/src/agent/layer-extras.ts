@@ -14,7 +14,7 @@ import { textBoxOf } from '../text/extra'
 import { applyStyle, type StylePatch } from '../text/runs'
 import type { OpError, OpFailure } from '@gladoffice/platform/op-catalog'
 import type { Field, OpDef } from './catalog'
-import { COORD, int, LAYER, num, POINT, TEXT_LOOK } from './fields'
+import { COORD, int, LAYER, num, POINT, TEXT_LOOK, WARP, warpOf } from './fields'
 
 const COLOR = (description: string): Field => ({ type: 'color', named: true, description })
 
@@ -58,6 +58,7 @@ export const LAYER_EXTRA_OPS: OpDef[] = [
       color: COLOR('the text colour'),
       font: { type: 'string', maxLength: 100, description: 'a font family' },
       ...TEXT_LOOK,
+      warp: WARP,
     },
     needs: 'browser',
   },
@@ -154,7 +155,8 @@ async function editTextOp(doc: PictureDoc, raw: Raw, h: ExtraHelpers): Promise<s
   if (!edits.length) throw h.fail('give text, x, y or a style field')
   h.needUnlocked()
   const { editText, textAt } = await import('../text/commit')
-  const { runs, ...now } = textAt(layer)
+  const { runs, warp: was, ...now } = textAt(layer)
+  const warp = raw.warp === undefined ? was : warpOf(raw.warp)
   const value = (raw.text as string | undefined) ?? now.value
   if (!value.trim()) throw h.fail('the text is empty: deleteLayer removes a text layer')
   const style: StylePatch = {
@@ -179,6 +181,7 @@ async function editTextOp(doc: PictureDoc, raw: Raw, h: ExtraHelpers): Promise<s
     x: (raw.x as number | undefined) ?? now.x,
     y: (raw.y as number | undefined) ?? now.y,
     ...(raw.text === undefined && runs ? { runs: applyStyle(runs, 0, value.length, style) } : {}),
+    ...(warp ? { warp } : {}),
   })
   return `text layer #${i} redrawn`
 }

@@ -75,6 +75,7 @@ import { LAYER_EXTRA_OP_NAMES, layerExtraOp, shapeLabel } from './layer-extras'
 import { LAYER_TOOL_OP_NAMES, layerToolOp } from './layer-tools'
 import { frameOp } from './frames'
 import { layerStyleOp } from './layer-style'
+import { warpOf } from './fields'
 import { INFO_OP, setPictureInfo } from './info'
 import { NEW_IMAGE_OP, newImage } from './new-image'
 import { RECOGNIZE_TEXT_OP, recognizeText, type OcrRead } from './ocr'
@@ -812,6 +813,7 @@ async function other(
         raw.width === undefined
           ? undefined
           : { width: raw.width as number, height: raw.height as number }
+      const warp = warpOf(raw.warp)
       const line = raw.path as [number, number][] | undefined
       const path = line && {
         path: {
@@ -823,6 +825,7 @@ async function other(
       await env.text!(doc, {
         ...(path ? { path } : {}),
         ...(frame ? { frame } : {}),
+        ...(warp ? { warp } : {}),
         x: raw.x as number,
         y: raw.y as number,
         value: raw.text as string,
@@ -848,6 +851,7 @@ async function other(
             'pathOffset',
             'width',
             'height',
+            'warp',
           ),
         ),
       })

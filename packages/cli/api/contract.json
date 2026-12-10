@@ -13390,6 +13390,50 @@
           "vertical": {
             "type": "boolean"
           },
+          "warp": {
+            "properties": {
+              "bend": {
+                "maximum": 100,
+                "minimum": -100,
+                "type": "number"
+              },
+              "distortH": {
+                "maximum": 100,
+                "minimum": -100,
+                "type": "number"
+              },
+              "distortV": {
+                "maximum": 100,
+                "minimum": -100,
+                "type": "number"
+              },
+              "style": {
+                "enum": [
+                  "none",
+                  "arc",
+                  "arcLower",
+                  "arcUpper",
+                  "arch",
+                  "bulge",
+                  "shellLower",
+                  "shellUpper",
+                  "flag",
+                  "wave",
+                  "fish",
+                  "rise",
+                  "fisheye",
+                  "inflate",
+                  "squeeze",
+                  "twist"
+                ],
+                "required": true
+              },
+              "vertical": {
+                "type": "boolean"
+              }
+            },
+            "type": "object"
+          },
           "x": {
             "type": "number",
             "unit": "px"
@@ -15412,6 +15456,50 @@
           },
           "vertical": {
             "type": "boolean"
+          },
+          "warp": {
+            "properties": {
+              "bend": {
+                "maximum": 100,
+                "minimum": -100,
+                "type": "number"
+              },
+              "distortH": {
+                "maximum": 100,
+                "minimum": -100,
+                "type": "number"
+              },
+              "distortV": {
+                "maximum": 100,
+                "minimum": -100,
+                "type": "number"
+              },
+              "style": {
+                "enum": [
+                  "none",
+                  "arc",
+                  "arcLower",
+                  "arcUpper",
+                  "arch",
+                  "bulge",
+                  "shellLower",
+                  "shellUpper",
+                  "flag",
+                  "wave",
+                  "fish",
+                  "rise",
+                  "fisheye",
+                  "inflate",
+                  "squeeze",
+                  "twist"
+                ],
+                "required": true
+              },
+              "vertical": {
+                "type": "boolean"
+              }
+            },
+            "type": "object"
           },
           "width": {
             "maximum": 100000,
