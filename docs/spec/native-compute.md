@@ -37,7 +37,8 @@ each feature adds its own section below, appending only.
   "onnx": { "providers": ["cpu", "cuda", "directml", "coreml"] } | null,
   "sheets": true | false,
   "libreoffice": { "path": "/usr/bin/soffice", "version": "25.8.2" } | null,
-  "trace": true
+  "trace": true,
+  "mp3": true
 }
 ```
 
@@ -208,3 +209,51 @@ step: the whole trace in the worker (pre-pass, palette, regions, then the core) 
 earlier the same day at load 25–45), so native saves the core's share and the JavaScript
 steps are unchanged. The map costs two copies on its way (worker → page, page → app):
 about 12 MB for the photo, 45 MB for the cartoon (IPC throughput, above).
+
+### MP3 encoding
+
+Audio's Save As MP3 and Music's MP3 export (with the videos' background music, which uses
+Music's export) encode with the rusty_mp3 wrapper of `tools/mp3-wasm` as WebAssembly in a
+Worker ([audio.md](audio.md), Formats). The desktop app compiles the same wrapper natively
+(`gladoffice-mp3-wasm`'s `encode`, rusty_mp3 =1.0.5 pinned; no new third-party code).
+
+- **Command:** `native_mp3_encode`. Raw body: the stereo samples interleaved, `f32`
+  little-endian. `x-native-meta`: `{ "rate", "kbps" }` (`kbps` 0 = 192). Answer: the MP3
+  file.
+- **Caps:** `"mp3": true`.
+- **Same result, byte for byte:** the encoder calls maths functions (`sin`, `cos`, `powf`,
+  `log10`), whose last bit can differ natively, yet every file tested came out the
+  WebAssembly's, so the test holds it there
+  (`the_native_file_is_the_web_builds_byte_for_byte` against
+  `packages/audio-core/tests/fixtures/tone-1s-128.mp3`, which `mp3-native.test.ts` keeps the
+  WebAssembly's file; the 5-minute track below was identical too).
+- **One core:** MP3 frames share the bit reservoir, so a file is one serial encode; a split
+  into parts would change the bytes. One call is one thread.
+- **Checked input** (the release build aborts on a panic): a rate of 32, 44.1 or 48 kHz
+  (the page resamples others first), a bitrate of 0 or 32–320 kbit/s, a body of whole
+  stereo samples (a multiple of 8 bytes), not empty and at most 4 GiB. Anything else is an
+  error, so the Worker encodes (`a_bad_request_is_refused_before_the_encoder`).
+- **The page's side:** audio-core's `nativeMp3(channels, rate, kbps)` (no app reached: it
+  only builds the call, with `encodeAudio`'s stereo, rate and bitrate) answers the command,
+  the samples and the metadata, or null at a rate MP3 has not, whose resampling stays in the
+  Worker, off the page. The editors run it on the page when `nativeCaps()` has `mp3`
+  (`apps/audio/src/encode/save.ts`, `apps/music/src/audio-encode.ts`) through
+  `withNativeFallback` (label `mp3`); their Worker is the fallback. The native call cannot be
+  stopped: a Cancel meanwhile is honoured when it returns.
+- **Release profile:** `rusty_mp3` builds at `opt-level = 3`; at `"s"` the 5-minute track
+  took 13.1 s against 7.7 s (median of 3 at load 33).
+
+#### Measured (MP3 encoding, 2026-12-10)
+
+A 5-minute stereo track at 44.1 kHz (two tones and noise, 106 MB of samples), 192 kbit/s,
+7,190,862 bytes from every encoder; the encode alone, median of 3 runs:
+
+| encoder                    | median    | runs             | load  |
+| -------------------------- | --------- | ---------------- | ----- |
+| WebAssembly, Node 24 (V8)  | 20,757 ms | 17,811–33,008 ms | 21–36 |
+| WebAssembly, Bun 1.4 (JSC) | 16,776 ms | 16,452–17,312 ms | 25–36 |
+| native, release profile    | 6,288 ms  | 5,490–6,582 ms   | 21–24 |
+
+Native is 2.7 times faster than JSC and 3.3 times faster than V8 (earlier the same day, at
+load 33: 7.7 s native against 20.4 s in V8), so MP3 runs natively. The samples' trip to the app costs
+one copy of 106 MB (about 70 ms, IPC throughput above), small beside the encode.

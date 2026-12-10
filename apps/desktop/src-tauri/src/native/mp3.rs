@@ -1,0 +1,152 @@
+// SPDX-License-Identifier: Apache-2.0
+// Native MP3 encoding (docs/spec/native-compute.md, MP3 encoding): the web build's own encoder
+// wrapper (tools/mp3-wasm, rusty_mp3) compiled natively, byte for byte the same file.
+use serde::Deserialize;
+use serde_json::Value;
+use tauri::ipc::{Request, Response};
+
+/// What `native_caps` lists under `mp3`.
+pub fn caps() -> Value {
+    true.into()
+}
+
+/// The rates the page encodes MP3 at (audio-core's MP3_RATES); others are resampled first.
+const RATES: [u32; 3] = [32_000, 44_100, 48_000];
+/// About 3 hours of 48 kHz stereo; a longer sound goes to the WebAssembly encoder.
+const MAX_BYTES: usize = 4 << 30;
+
+#[derive(Deserialize)]
+struct Meta {
+    rate: u32,
+    /// 0 = the encoder's default (192)
+    kbps: u32,
+}
+
+/// The MP3 file of interleaved stereo f32 little-endian `bytes`, every input checked first:
+/// the release build aborts on a panic, so nothing untested reaches the encoder.
+fn encode(bytes: &[u8], meta: &Meta) -> Result<Vec<u8>, String> {
+    if !RATES.contains(&meta.rate) {
+        return Err(format!("{} Hz is not encoded natively.", meta.rate));
+    }
+    if meta.kbps != 0 && !(32..=320).contains(&meta.kbps) {
+        return Err(format!("{} kbit/s is not encoded natively.", meta.kbps));
+    }
+    if bytes.is_empty() || bytes.len() % 8 != 0 || bytes.len() > MAX_BYTES {
+        return Err("The sound is not stereo float samples of a size encoded natively.".into());
+    }
+    let pcm: Vec<f32> = bytes
+        .chunks_exact(4)
+        .map(|b| f32::from_le_bytes([b[0], b[1], b[2], b[3]]))
+        .collect();
+    gladoffice_mp3_wasm::encode(&pcm, meta.rate, meta.kbps)
+        .map_err(|e| format!("MP3 encoding failed: {e:?}"))
+}
+
+#[tauri::command]
+pub async fn native_mp3_encode(request: Request<'_>) -> Result<Response, String> {
+    let meta: Meta = serde_json::from_value(super::request_meta(&request)?)
+        .map_err(|e| format!("The MP3 settings are not valid: {e}"))?;
+    let bytes = crate::body_bytes(request.body())
+        .ok_or("The request has no body.")?
+        .into_owned();
+    tauri::async_runtime::spawn_blocking(move || encode(&bytes, &meta))
+        .await
+        .map_err(|e| e.to_string())?
+        .map(Response::new)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Interleaved stereo with values exact in f32 (k / 1024), so the page's test draws the
+    /// same samples: packages/audio-core/tests/mp3-native-fixture.test.ts.
+    fn tone(frames: usize) -> Vec<u8> {
+        (0..frames * 2)
+            .flat_map(|i| ((((i * 37) % 2001) as f32 - 1000.0) / 1024.0).to_le_bytes())
+            .collect()
+    }
+
+    fn meta(rate: u32, kbps: u32) -> Meta {
+        Meta { rate, kbps }
+    }
+
+    /// The fixture is the web build's encoder (packages/audio-core/src/encoders/rusty_mp3.wasm)
+    /// on this tone, written by packages/audio-core/tests/mp3-native-fixture.test.ts: the same
+    /// crate in integer and IEEE float arithmetic gives the same bytes on both targets.
+    #[test]
+    fn the_native_file_is_the_web_builds_byte_for_byte() {
+        let file = encode(&tone(44_100), &meta(44_100, 128)).unwrap();
+        let fixture =
+            include_bytes!("../../../../../packages/audio-core/tests/fixtures/tone-1s-128.mp3");
+        assert_eq!(file.len(), fixture.len());
+        assert!(file == fixture.as_slice(), "the same bytes");
+    }
+
+    #[test]
+    fn every_rate_and_bitrate_the_page_sends_encodes() {
+        for rate in RATES {
+            for kbps in [0, 32, 96, 128, 192, 256, 320] {
+                let file = encode(&tone(rate as usize / 10), &meta(rate, kbps)).unwrap();
+                assert_eq!(&file[36..40], b"Info", "{rate} Hz {kbps} kbit/s");
+            }
+        }
+        // one stereo sample, silence, and values past full scale or not numbers
+        encode(&tone(1), &meta(48_000, 0)).unwrap();
+        encode(&[0; 8 * 4_000], &meta(44_100, 0)).unwrap();
+        let wild: Vec<u8> = [
+            f32::NAN,
+            f32::INFINITY,
+            f32::NEG_INFINITY,
+            1e30,
+            -7.0,
+            f32::MIN_POSITIVE,
+        ]
+        .iter()
+        .cycle()
+        .take(2 * 3_000)
+        .flat_map(|v| v.to_le_bytes())
+        .collect();
+        encode(&wild, &meta(32_000, 320)).unwrap();
+    }
+
+    #[test]
+    fn a_bad_request_is_refused_before_the_encoder() {
+        let pcm = tone(2_000);
+        for rate in [0, 8_000, 22_050, 96_000, u32::MAX] {
+            assert!(encode(&pcm, &meta(rate, 0)).is_err(), "{rate} Hz");
+        }
+        for kbps in [1, 31, 321, u32::MAX] {
+            assert!(encode(&pcm, &meta(44_100, kbps)).is_err(), "{kbps} kbit/s");
+        }
+        assert!(encode(&[], &meta(44_100, 0)).is_err(), "empty");
+        assert!(
+            encode(&pcm[..pcm.len() - 4], &meta(44_100, 0)).is_err(),
+            "half a frame"
+        );
+        assert!(
+            encode(&pcm[..3], &meta(44_100, 0)).is_err(),
+            "not whole samples"
+        );
+    }
+
+    /// A 5-minute stereo track at 44.1 kHz and 192 kbit/s, against the numbers in
+    /// native-compute.md. Run with `-- --ignored --nocapture` in a release-like profile.
+    #[test]
+    #[ignore]
+    fn mp3_bench() {
+        let pcm = tone(44_100 * 300);
+        let mut times: Vec<f64> = (0..3)
+            .map(|_| {
+                let start = std::time::Instant::now();
+                encode(&pcm, &meta(44_100, 192)).unwrap();
+                start.elapsed().as_secs_f64() * 1e3
+            })
+            .collect();
+        times.sort_by(f64::total_cmp);
+        println!(
+            "5 min stereo: median {:.0} ms ({:.0}–{:.0})",
+            times[1], times[0], times[2]
+        );
+    }
+}

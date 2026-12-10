@@ -2240,6 +2240,7 @@ version = "1.0.0-alpha.1"
 dependencies = [
  "getrandom 0.3.4",
  "gix",
+ "gladoffice-mp3-wasm",
  "gladoffice-trace-wasm",
  "jni 0.22.4",
  "keyring",
@@ -2263,6 +2264,13 @@ dependencies = [
  "webview2-com",
  "windows",
  "windows-core",
+]
+
+[[package]]
+name = "gladoffice-mp3-wasm"
+version = "0.1.0"
+dependencies = [
+ "rusty_mp3",
 ]
 
 [[package]]
@@ -4405,6 +4413,12 @@ name = "rustversion"
 version = "1.0.23"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "cf54715a573b99ac80df0bc206da022bcd442c974952c7b9720069370852e21f"
+
+[[package]]
+name = "rusty_mp3"
+version = "1.0.5"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "eda7c6c82285d2bc3f1e6aded40ca6f7572fe9eec77f18fb10efc1d03aed3877"
 
 [[package]]
 name = "same-file"

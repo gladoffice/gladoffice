@@ -49,6 +49,9 @@ gix = { version = "=0.90.0", default-features = false, features = ["sha1", "inde
 # Trace image natively (docs/spec/native-compute.md, Trace image): the web build's own tracer
 # crate, vendored vtracer and its locked crates; nothing new.
 gladoffice-trace-wasm = { path = "../../../packages/trace-wasm/rust" }
+# MP3 natively (native-compute.md, MP3 encoding): the web build's own encoder wrapper and its
+# pinned rusty_mp3; nothing new.
+gladoffice-mp3-wasm = { path = "../../../tools/mp3-wasm" }
 
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"
@@ -97,4 +100,7 @@ opt-level = 3
 [profile.release.package.visioncortex]
 opt-level = 3
 [profile.release.package.flo_curves]
+opt-level = 3
+# the MP3 encoder too: at "s" it encodes 1.7 times slower (native-compute.md, MP3 encoding)
+[profile.release.package.rusty_mp3]
 opt-level = 3

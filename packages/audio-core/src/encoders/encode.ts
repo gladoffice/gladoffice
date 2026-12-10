@@ -22,6 +22,18 @@ export function stereo(channels: Channels, rate: number, rates: number[]): Stere
   return { left, right, sampleRate: to }
 }
 
+/**
+ * The desktop app's native MP3 call for what `encodeAudio` encodes as MP3 (the same stereo,
+ * rate and bitrate): the editors run it with `invokeNative` and `withNativeFallback`
+ * (docs/spec/native-compute.md, MP3 encoding). Null at a rate MP3 has not: resampling a long
+ * sound would hold the page, so the editor's Worker encodes it.
+ */
+export async function nativeMp3(channels: Channels, rate: number, kbps?: number) {
+  if (!MP3_RATES.includes(rate)) return null
+  const { nativeMp3Call } = await import('./mp3')
+  return nativeMp3Call(stereo(channels, rate, MP3_RATES), kbps)
+}
+
 export async function encodeAudio(
   channels: Channels,
   rate: number,

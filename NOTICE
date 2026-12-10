@@ -392,7 +392,8 @@ The MP3 encoder uses rusty_mp3 1.0.5 (Apache License 2.0), unmodified, from
 https://github.com/Remade-With-Rust/remade_ffmpeg_rs. GladOffice's Apache-2.0 wrapper
 only sanitizes PCM; upstream flushes the tail and writes gapless metadata. The
 LAME-style tag describes the metadata format; LAME is not included. Full
-dependency and Rust runtime licenses are in licenses/THIRD-PARTY-NOTICES.txt.
+dependency and Rust runtime licenses are in licenses/THIRD-PARTY-NOTICES.txt. The desktop
+app links the same wrapper and crate natively.
 
 AAC encoder (fdk-aac-free)
 

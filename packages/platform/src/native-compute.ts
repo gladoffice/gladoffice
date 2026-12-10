@@ -12,6 +12,8 @@ export interface NativeCaps {
   libreoffice: { path: string; version: string } | null
   /** Trace image's curve tracer (native-compute.md, Trace image) */
   trace?: boolean
+  /** the MP3 encoder (native-compute.md, MP3 encoding) */
+  mp3?: boolean
 }
 
 /** Set to "1", every feature runs its WASM path (native-compute.md, Opt-out). */

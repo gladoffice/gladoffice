@@ -4,6 +4,7 @@
 use serde_json::{json, Value};
 use tauri::ipc::{Request, Response};
 
+pub mod mp3;
 pub mod trace;
 
 /// Rises only on an incompatible change of the probe's shape (native-compute.md).
@@ -19,6 +20,7 @@ fn caps() -> Value {
         "sheets": false,
         "libreoffice": Value::Null,
         "trace": trace::caps(),
+        "mp3": mp3::caps(),
     })
 }
 
@@ -94,6 +96,7 @@ mod tests {
         assert_eq!(caps["sheets"], false);
         assert!(caps["libreoffice"].is_null());
         assert_eq!(caps["trace"], trace::caps());
+        assert_eq!(caps["mp3"], mp3::caps());
     }
 
     #[test]

@@ -72,6 +72,7 @@
     "allow-openh264-licence",
     "allow-native-caps",
     "allow-native-echo",
-    "allow-native-trace-run"
+    "allow-native-trace-run",
+    "allow-native-mp3-encode"
   ]
 }

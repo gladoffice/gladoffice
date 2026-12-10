@@ -661,7 +661,8 @@ pub fn run() {
             openh264::openh264_licence,
             native::native_caps,
             native::native_echo,
-            native::trace::native_trace_run
+            native::trace::native_trace_run,
+            native::mp3::native_mp3_encode
         ])
         .setup(|app| {
             // the app's own settings (local agents, granted paths) are never a document
