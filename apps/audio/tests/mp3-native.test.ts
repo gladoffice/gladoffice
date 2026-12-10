@@ -66,11 +66,12 @@ it('the browser, another format and a rate MP3 has not keep the Worker', async (
   expect(workers).toHaveLength(3)
 })
 
-it('a Cancel during the native encode still cancels the save', async () => {
+it('a Cancel during the native encode ends the save at once, without the Worker', async () => {
   const cancel = new AbortController()
-  invokeNative.mockImplementation(async () => {
-    cancel.abort()
-    return new Uint8Array([1])
-  })
-  await expect(encode('mp3', sound(), 44100, { signal: cancel.signal })).rejects.toThrow()
+  invokeNative.mockReturnValue(new Promise(() => {}))
+  const saving = encode('mp3', sound(), 44100, { signal: cancel.signal })
+  await vi.waitFor(() => expect(invokeNative).toHaveBeenCalled())
+  cancel.abort()
+  await expect(saving).rejects.toThrow()
+  expect(workers).toHaveLength(0)
 })

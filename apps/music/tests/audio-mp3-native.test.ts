@@ -53,6 +53,16 @@ it('Music’s MP3 export encodes natively in the desktop app at 192 kbit/s', asy
   expect(meta).toEqual({ rate: 44100, kbps: 192 })
 })
 
+it('a Cancel during the native encode ends the export at once, without the Worker', async () => {
+  const cancel = new AbortController()
+  invokeNative.mockReturnValue(new Promise(() => {}))
+  const exporting = encodeAudio(song(), 'mp3', { signal: cancel.signal })
+  await vi.waitFor(() => expect(invokeNative).toHaveBeenCalled())
+  cancel.abort()
+  await expect(exporting).rejects.toThrow()
+  expect(workers).toHaveLength(0)
+})
+
 it('a failed native encode, the browser and other formats use the Worker', async () => {
   invokeNative.mockRejectedValue(new Error('refused'))
   expect(await encodeAudio(song(), 'mp3')).toEqual(new Uint8Array([7]))

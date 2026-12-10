@@ -255,7 +255,9 @@ Worker ([audio.md](audio.md), Formats). The desktop app compiles the same wrappe
   Worker, off the page, and past 1 GiB of samples (`NATIVE_MP3_FRAMES`). The editors run it on the page when `nativeCaps()` has `mp3`
   (`apps/audio/src/encode/save.ts`, `apps/music/src/audio-encode.ts`) through
   `withNativeFallback` (label `mp3`); their Worker is the fallback. The native call cannot be
-  stopped: a Cancel meanwhile is honoured when it returns.
+  stopped, so a Cancel ends the save or export at once (`untilAborted`) and the encode
+  finishes in the background, its file dropped. Neither path reports progress for MP3 (the
+  Worker's encoder has no progress either).
 - **Release profile:** `rusty_mp3` builds at `opt-level = 3`; at `"s"` the 5-minute track
   took 13.1 s against 7.7 s (median of 3 at load 33).
 
