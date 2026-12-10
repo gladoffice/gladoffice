@@ -7,7 +7,7 @@ import { shapeMoves, withShape, type PictureDoc } from '../doc'
 import type { Step } from '../history'
 import type { Key } from '../i18n'
 import type { Layer } from '../pixels'
-import { drawShape, mapShape, type ShapeSource } from './model'
+import { drawShape, mapShape, type ShapeSource, type StrokeAlign } from './model'
 
 /** the shape tools' options (tools/shapes.svelte.ts) */
 export interface ShapeState {
@@ -19,6 +19,8 @@ export interface ShapeState {
   strokeColor: string
   /** the stroke's width, or the line's and the arrow's, 1–100 px */
   width: number
+  /** where a closed shape's stroke lies against its edge */
+  strokeAlign: StrokeAlign
   /** the rounded rectangle's corner radius */
   radius: number
   /** the polygon's sides, 3–12 */
@@ -26,6 +28,13 @@ export interface ShapeState {
   /** the star's points, 3–12 */
   points: number
 }
+
+/** a stroke from the options (inside the edge, the default, is not written) */
+export const strokeOf = (s: ShapeState): NonNullable<ShapeSource['stroke']> => ({
+  color: s.strokeColor,
+  width: s.width,
+  ...(s.strokeAlign === 'inside' ? {} : { align: s.strokeAlign }),
+})
 
 /** `src` with the options' change applied (the options bar's Edit shape, and the agent's editShape) */
 export function changedShape(
@@ -39,9 +48,15 @@ export function changedShape(
   let geometry = g
   if (c.fillColor) fill = c.fillColor
   if (c.fill !== undefined) fill = c.fill ? (fill ?? s.fillColor ?? foreground) : null
-  if (c.strokeColor) stroke = { width: stroke?.width ?? s.width, color: c.strokeColor }
-  if (c.stroke !== undefined)
-    stroke = c.stroke ? (stroke ?? { color: s.strokeColor, width: s.width }) : null
+  if (c.strokeColor)
+    stroke = stroke
+      ? { ...stroke, color: c.strokeColor }
+      : strokeOf({ ...s, strokeColor: c.strokeColor })
+  if (c.stroke !== undefined) stroke = c.stroke ? (stroke ?? strokeOf(s)) : null
+  if (c.strokeAlign !== undefined && stroke) {
+    const { align: _, ...rest } = stroke
+    stroke = c.strokeAlign === 'inside' ? rest : { ...rest, align: c.strokeAlign }
+  }
   if (c.width !== undefined) {
     if (g.kind === 'line' || g.kind === 'arrow') geometry = { ...g, width: c.width }
     else if (stroke) stroke = { ...stroke, width: c.width }

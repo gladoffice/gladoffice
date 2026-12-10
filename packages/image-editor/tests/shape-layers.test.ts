@@ -194,6 +194,36 @@ describe('shape layers', () => {
     expect(at(doc.layer.pixels, 15, 10)[3]).toBe(0)
   })
 
+  it("a closed shape's stroke lies inside, centred on or outside its edge as Align says", () => {
+    const at4 = (align?: 'inside' | 'center' | 'outside') =>
+      drawShape(
+        {
+          ...rect([10, 5, 20, 15], '#ff0000'),
+          fill: null,
+          stroke: { color: '#0000ff', width: 4, ...(align ? { align } : {}) },
+        },
+        40,
+        30,
+      )
+    // the edge at x = 10: inside covers 10–14, centred 8–12, outside 6–10
+    expect(at(at4(), 12, 10)).toEqual(BLUE)
+    expect(at(at4(), 8, 10)[3]).toBe(0)
+    expect(at(at4('center'), 9, 10)).toEqual(BLUE)
+    expect(at(at4('center'), 11, 10)).toEqual(BLUE)
+    expect(at(at4('center'), 13, 10)[3]).toBe(0)
+    expect(at(at4('outside'), 7, 10)).toEqual(BLUE)
+    expect(at(at4('outside'), 11, 10)[3]).toBe(0)
+    // the options bar changes it on the active shape layer, in one step
+    const doc = withShape()
+    const tool = shape('shapeRect')(context(doc)) as ShapeHandler
+    tool.set({ stroke: true })
+    tool.set({ strokeAlign: 'outside' })
+    expect(doc.layer.shape!.stroke).toEqual({ color: '#000000', width: 4, align: 'outside' })
+    expect(at(doc.layer.pixels, 8, 10)[3]).toBe(255)
+    tool.set({ strokeAlign: 'inside' })
+    expect(doc.layer.shape!.stroke).toEqual({ color: '#000000', width: 4 })
+  })
+
   it('moving a shape layer moves its geometry', async () => {
     const doc = withShape()
     const { $, edit } = mountEditor({ doc })

@@ -14,6 +14,7 @@ import type { Layer } from '../pixels'
 import { alphaMask, bounds } from '../selection'
 import { dropSource } from '../shape/drop-source'
 import { changedShape, setShape, type ShapeState } from '../shape/layer'
+import type { StrokeAlign } from '../shape/model'
 import { fitCanvas } from '../size/fit'
 import { ALIGNS, alignOffset, type Align } from '../align-offset'
 import {
@@ -67,6 +68,11 @@ export const LAYER_TOOL_OPS: OpDef[] = [
       stroke: COLOR('a stroke inside the edge'),
       noStroke: { type: 'boolean', description: 'true removes the stroke' },
       strokeWidth: WIDTH('the stroke width'),
+      strokeAlign: {
+        type: 'enum',
+        values: ['inside', 'center', 'outside'],
+        description: 'where the stroke lies against the edge (default inside)',
+      },
       lineWidth: WIDTH('the line or arrow width'),
       radius: num(0, 1000, 'corner radius, px'),
       sides: int(3, 12, 'polygon side count'),
@@ -166,13 +172,14 @@ const ONLY_FOR: Record<string, string[]> = {
   points: ['star'],
   lineWidth: ['line', 'arrow'],
 }
-const NOT_FOR_LINES = ['stroke', 'noStroke', 'strokeWidth']
+const NOT_FOR_LINES = ['stroke', 'noStroke', 'strokeWidth', 'strokeAlign']
 const SHAPE_DEFAULTS: ShapeState = {
   fill: true,
   fillColor: null,
   stroke: false,
   strokeColor: '#000000',
   width: 4,
+  strokeAlign: 'inside',
   radius: 16,
   sides: 5,
   points: 5,
@@ -201,6 +208,7 @@ function editShapeOp(doc: PictureDoc, raw: Raw, h: ExtraHelpers): string {
     ...(raw.stroke === undefined ? {} : { strokeColor: h.color(raw.stroke as string) }),
     ...(raw.noStroke ? { stroke: false } : {}),
     ...(width === undefined ? {} : { width }),
+    ...(raw.strokeAlign === undefined ? {} : { strokeAlign: raw.strokeAlign as StrokeAlign }),
     ...(raw.radius === undefined ? {} : { radius: raw.radius as number }),
     ...(raw.sides === undefined ? {} : { sides: raw.sides as number }),
     ...(raw.points === undefined ? {} : { points: raw.points as number }),

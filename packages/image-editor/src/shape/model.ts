@@ -25,9 +25,15 @@ export interface ShapeSource {
   geometry: ShapeGeometry
   /** `#rrggbb`, or null for none */
   fill: string | null
-  /** inside a closed edge, centred on an open path; null for none (no dash) */
-  stroke: { color: string; width: number } | null
+  /**
+   * on a closed edge inside it, centred on it or outside it (`align`, inside when absent);
+   * centred on an open path; null for none (no dash)
+   */
+  stroke: { color: string; width: number; align?: StrokeAlign } | null
 }
+
+/** where a closed shape's stroke lies against its edge (Photoshop's Align) */
+export type StrokeAlign = 'inside' | 'center' | 'outside'
 
 /** the shape tools' kinds as geometry kinds */
 export const KINDS = {
@@ -51,13 +57,25 @@ interface ShapeSettings {
 }
 
 const clampCount = (n: number) => Math.min(12, Math.max(3, Math.round(n)))
-const spanOf = (a: Point, b: Point): Box => [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])]
+const spanOf = (a: Point, b: Point): Box => [
+  Math.min(a[0], b[0]),
+  Math.min(a[1], b[1]),
+  Math.max(a[0], b[0]),
+  Math.max(a[1], b[1]),
+]
 
 /** the geometry of a drag from a to b with a shape tool; null when too small */
-export function dragGeometry(kind: ShapeKind, s: ShapeSettings, a: Point, b: Point): ShapeGeometry | null {
+export function dragGeometry(
+  kind: ShapeKind,
+  s: ShapeSettings,
+  a: Point,
+  b: Point,
+): ShapeGeometry | null {
   const k = KINDS[kind]
   if (k === 'line' || k === 'arrow')
-    return Math.hypot(b[0] - a[0], b[1] - a[1]) < 0.5 ? null : { kind: k, from: a, to: b, width: Math.max(1, s.width) }
+    return Math.hypot(b[0] - a[0], b[1] - a[1]) < 0.5
+      ? null
+      : { kind: k, from: a, to: b, width: Math.max(1, s.width) }
   const box = spanOf(a, b)
   if (box[2] - box[0] < 0.5 || box[3] - box[1] < 0.5) return null
   if (k === 'rounded') return { kind: k, box, radius: Math.max(0, s.radius) }
@@ -95,11 +113,25 @@ export function outlines(g: ShapeGeometry): Outline[] {
       a[1] + (dy * along + dx * across) / len,
     ]
     const hw = g.width / 2
-    if (g.kind === 'line') return [{ points: [at(0, -hw), at(len, -hw), at(len, hw), at(0, hw)], closed: true }]
+    if (g.kind === 'line')
+      return [{ points: [at(0, -hw), at(len, -hw), at(len, hw), at(0, hw)], closed: true }]
     // the head: three widths long and three wide, at the end
     const base = Math.max(0, len - 3 * g.width)
     const head = 1.5 * g.width
-    return [{ points: [at(0, -hw), at(base, -hw), at(base, -head), at(len, 0), at(base, head), at(base, hw), at(0, hw)], closed: true }]
+    return [
+      {
+        points: [
+          at(0, -hw),
+          at(base, -hw),
+          at(base, -head),
+          at(len, 0),
+          at(base, head),
+          at(base, hw),
+          at(0, hw),
+        ],
+        closed: true,
+      },
+    ]
   }
   const [x0, y0, x1, y1] = g.box
   const w = x1 - x0
@@ -124,7 +156,12 @@ export function outlines(g: ShapeGeometry): Outline[] {
   // a unit shape, stretched so that its box is the shape's
   const unit: Point[] =
     g.kind === 'rect'
-      ? [[0, 0], [1, 0], [1, 1], [0, 1]]
+      ? [
+          [0, 0],
+          [1, 0],
+          [1, 1],
+          [0, 1],
+        ]
       : g.kind === 'ellipse'
         ? regular(Math.min(512, Math.max(24, 4 * Math.ceil((w + h) / 2))), false)
         : regular(clampCount(g.kind === 'star' ? g.points : g.sides), g.kind === 'star')
@@ -132,14 +169,25 @@ export function outlines(g: ShapeGeometry): Outline[] {
   const ys = unit.map((q) => q[1])
   const [ux, uy] = [Math.min(...xs), Math.min(...ys)]
   const [uw, uh] = [Math.max(...xs) - ux, Math.max(...ys) - uy]
-  return [{ points: unit.map(([x, y]): Point => [x0 + ((x - ux) / uw) * w, y0 + ((y - uy) / uh) * h]), closed: true }]
+  return [
+    {
+      points: unit.map(([x, y]): Point => [x0 + ((x - ux) / uw) * w, y0 + ((y - uy) / uh) * h]),
+      closed: true,
+    },
+  ]
 }
 
 /**
  * The coverage (0–255 a pixel) of the band within `reach` of an outline's edges: a closed
  * outline's band of that width inside its edge, an open one's centred band (reach: half its width).
  */
-function band(width: number, height: number, outline: Outline, reach: number): Uint8Array {
+function band(
+  width: number,
+  height: number,
+  outline: Outline,
+  reach: number,
+  align: StrokeAlign = 'inside',
+): Uint8Array {
   const { points, closed } = outline
   const out = new Uint8Array(width * height)
   const segments = closed ? points.length : points.length - 1
@@ -149,7 +197,15 @@ function band(width: number, height: number, outline: Outline, reach: number): U
     const dx = bx - ax
     const dy = by - ay
     const len2 = dx * dx + dy * dy || 1
-    const [x0, y0, x1, y1] = boxOf([[ax, ay], [bx, by]], reach + 1, width, height) as Box
+    const [x0, y0, x1, y1] = boxOf(
+      [
+        [ax, ay],
+        [bx, by],
+      ],
+      reach + 1,
+      width,
+      height,
+    ) as Box
     for (let y = y0; y < y1; y++)
       for (let x = x0; x < x1; x++) {
         // the distance from the pixel's centre to the edge
@@ -159,9 +215,10 @@ function band(width: number, height: number, outline: Outline, reach: number): U
         out[q] = Math.max(out[q]!, Math.round(Math.min(1, Math.max(0, reach - d + 0.5)) * 255))
       }
   }
-  if (closed) {
+  if (closed && align !== 'center') {
     const inside = lassoMask(width, height, points)
-    for (let q = 0; q < out.length; q++) out[q] = Math.min(out[q]!, inside[q]!)
+    for (let q = 0; q < out.length; q++)
+      out[q] = Math.min(out[q]!, align === 'inside' ? inside[q]! : 255 - inside[q]!)
   }
   return out
 }
@@ -179,10 +236,25 @@ export function drawShape(src: ShapeSource, width: number, height: number): Pixe
   const lines = outlines(src.geometry).filter((o) => o.points.length >= 2)
   const size = width * height
   if (src.fill)
-    fillSelected(out, union(lines.filter((o) => o.points.length >= 3).map((o) => lassoMask(width, height, o.points)), size), hexRgb(src.fill))
+    fillSelected(
+      out,
+      union(
+        lines.filter((o) => o.points.length >= 3).map((o) => lassoMask(width, height, o.points)),
+        size,
+      ),
+      hexRgb(src.fill),
+    )
   if (src.stroke && src.stroke.width > 0) {
-    const w = src.stroke.width
-    fillSelected(out, union(lines.map((o) => band(width, height, o, o.closed ? w : w / 2)), size), hexRgb(src.stroke.color))
+    const { width: w, align = 'inside' } = src.stroke
+    const reach = (o: Outline) => (o.closed && align !== 'center' ? w : w / 2)
+    fillSelected(
+      out,
+      union(
+        lines.map((o) => band(width, height, o, reach(o), align)),
+        size,
+      ),
+      hexRgb(src.stroke.color),
+    )
   }
   return out
 }
@@ -197,13 +269,21 @@ export function shapePaths(g: ShapeGeometry): PenPath[] {
   if (g.kind === 'path') return g.paths
   if (g.kind === 'rect') {
     const [x0, y0, x1, y1] = g.box
-    return [{ anchors: [corner(x0, y0), corner(x1, y0), corner(x1, y1), corner(x0, y1)], closed: true }]
+    return [
+      { anchors: [corner(x0, y0), corner(x1, y0), corner(x1, y1), corner(x0, y1)], closed: true },
+    ]
   }
   if (g.kind === 'ellipse') {
     const [x0, y0, x1, y1] = g.box
     const [cx, cy, rx, ry] = [(x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) / 2, (y1 - y0) / 2]
     const [kx, ky] = [rx * KAPPA, ry * KAPPA]
-    const smooth = (x: number, y: number, inn: Point, out: Point): Anchor => ({ x, y, in: inn, out, smooth: true })
+    const smooth = (x: number, y: number, inn: Point, out: Point): Anchor => ({
+      x,
+      y,
+      in: inn,
+      out,
+      smooth: true,
+    })
     return [
       {
         anchors: [
@@ -221,7 +301,13 @@ export function shapePaths(g: ShapeGeometry): PenPath[] {
     const r = Math.min(Math.max(0, g.radius), (x1 - x0) / 2, (y1 - y0) / 2)
     if (!r) return shapePaths({ kind: 'rect', box: g.box })
     const k = r * KAPPA
-    const a = (x: number, y: number, inn: Point | null, out: Point | null): Anchor => ({ x, y, in: inn, out, smooth: false })
+    const a = (x: number, y: number, inn: Point | null, out: Point | null): Anchor => ({
+      x,
+      y,
+      in: inn,
+      out,
+      smooth: false,
+    })
     return [
       {
         anchors: [
@@ -243,7 +329,8 @@ export function shapePaths(g: ShapeGeometry): PenPath[] {
 }
 
 /** whether every subpath is closed (a stroke inside the edge) */
-export const closedShape = (g: ShapeGeometry): boolean => g.kind !== 'path' || g.paths.every((p) => p.closed)
+export const closedShape = (g: ShapeGeometry): boolean =>
+  g.kind !== 'path' || g.paths.every((p) => p.closed)
 
 const near = (a: number, b: number) => Math.abs(a - b) < 1e-6
 
@@ -264,7 +351,8 @@ export function mapShape(src: ShapeSource, box: Box, quad: Quad): ShapeSource {
   const mapped = (geometry: ShapeGeometry): ShapeSource => ({ ...src, geometry })
   if (axis && g.kind !== 'path') {
     if (g.kind === 'line' || g.kind === 'arrow') {
-      if (near(Math.abs(kx), Math.abs(ky))) return mapped({ ...g, from: f(g.from), to: f(g.to), width: g.width * Math.abs(kx) })
+      if (near(Math.abs(kx), Math.abs(ky)))
+        return mapped({ ...g, from: f(g.from), to: f(g.to), width: g.width * Math.abs(kx) })
     } else if ((g.kind !== 'polygon' && g.kind !== 'star') || (kx > 0 && ky > 0))
       return mapped({ ...g, box: spanOf(f([g.box[0], g.box[1]]), f([g.box[2], g.box[3]])) })
   }

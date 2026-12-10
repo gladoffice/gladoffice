@@ -1674,8 +1674,9 @@ thumbnails, the history's tiles, export and the AI see its pixels unchanged.
   of a shape layer is a shape layer.
 - **PSD:** a shape layer is written as a Photoshop vector shape layer: `vectorFill` (its
   fill's solid colour, or the stroke's when it has no fill), `vectorStroke` (`fillEnabled`,
-  `strokeEnabled`, `lineWidth` in pixels, the stroke colour, `lineAlignment` inside for a
-  shape whose subpaths are all closed, centre otherwise), `vectorMask` (its Bézier
+  `strokeEnabled`, `lineWidth` in pixels, the stroke colour, `lineAlignment` the stroke's
+  Align for a shape whose subpaths are all closed, centre otherwise; read back as the
+  stroke's Align on a closed shape), `vectorMask` (its Bézier
   subpaths in pixels, non-zero) and, for a rectangle, rounded rectangle and ellipse,
   `vectorOrigination` (Photoshop's live shape: its type, box and corner radii), with its
   drawn pixels as the layer's image so every reader shows it. Reading a PSD layer with a
@@ -1686,6 +1687,15 @@ thumbnails, the history's tiles, export and the AI see its pixels unchanged.
   none. Gradient or pattern fills, an inverted vector mask or one that starts with all
   pixels are read as pixels only, as before. A PSD larger than 4096 px, scaled down as it
   opens, opens its shape layers as pixels. Other formats save the visible result.
+- **Stroke Align** (Beta proposal P6, owner, 2026-11-26; Photoshop's stroke options'
+  Align): a closed shape's stroke lies inside its edge (the default), centred on it or
+  outside it (`ShapeSource.stroke.align`, absent for inside); an open path's stroke stays
+  centred. The options bar shows Position (the Layer style stroke's own strings: Inside,
+  Center, Outside; `data-pe-shape-align`) after Width while a stroke is on, for every shape
+  tool but Line and Arrow and for a path shape layer none; a change redraws the active shape
+  layer in the Edit shape step. The AI's `editShape` takes `strokeAlign`. Dashes, caps and
+  joins, the rest of P6, are not built yet. Acceptance: `a closed shape's stroke lies inside,
+centred on or outside its edge as Align says`.
 - **Budgets:** the model, the shape layer operations and the PSD mapping load with the
   shape tools, the Pen's Make shape, a document that has a shape layer, or the PSD worker;
   the first open gains only the hooks: `begin`'s drop, the Move tool's call into the shape
@@ -3113,8 +3123,8 @@ radius?, sides?, points?, lineWidth?}` (group `paint`): a new **shape layer** ab
     vertically, `flipH`/`flipV` of the free transform's corners): the selection's pixels, or
     the layer's content in its box, mirrored in place, one step Flip horizontal or Flip
     vertical; the selection follows its pixels. `flip` still mirrors the whole picture.
-  - `editShape {layer?, fill?, noFill?, stroke?, noStroke?, strokeWidth?, lineWidth?, radius?,
-sides?, points?}` (group `paint`; the options bar's Edit shape, `changedShape` and
+  - `editShape {layer?, fill?, noFill?, stroke?, noStroke?, strokeWidth?, strokeAlign?,
+lineWidth?, radius?, sides?, points?}` (`strokeAlign`: inside, center or outside, not for lines) (group `paint`; the options bar's Edit shape, `changedShape` and
     `setShape`): changes an existing shape layer, one step Edit shape. `radius` is for a
     rounded rectangle, `sides` a polygon, `points` a star, `lineWidth` a line or an arrow, which
     take no stroke; a field for another kind, a colour given with its removal, no field, a
