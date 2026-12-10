@@ -280,7 +280,7 @@ function labAb(r: number, g: number, b: number): [number, number] {
 
 /**
  * The cast: `grey`, the mean of the near-grey mid-tones' colour and the near-grey highlights'
- * colour (when at least 0.5 % of the samples are highlights) in linear light, as a* and b*;
+ * colour (each when at least 0.5 % of the samples) in linear light, as a* and b*;
  * and the mean chroma (largest minus smallest channel)
  */
 function colourOf(s: Uint8Array) {
@@ -308,7 +308,8 @@ function colourOf(s: Uint8Array) {
     if (luma(r, g, b) > 190) at(high)
   }
   const n = s.length / 3
-  const both = [mid, high].filter((m, i) => m[3]! > (i ? 0.005 * n : 0))
+  // a few stray brownish pixels in a saturated picture are no evidence of a cast
+  const both = [mid, high].filter((m) => m[3]! > 0.005 * n)
   // the two groups' mean colours, averaged
   const grey = [0, 1, 2].map((c) =>
     both.length ? both.reduce((sum, m) => sum + m[c]! / m[3]!, 0) / both.length : 1,
@@ -358,7 +359,10 @@ export function analyse(p: Pixels, mask?: Mask): Plan {
   const tt = grey
     ? { temperature: 0, tint: 0 }
     : temperatureTintOf(
-        castRgb.map((v) => (y / Math.max(v, 1e-6)) ** (1 / GAMMA)) as unknown as Rgb,
+        // Auto Color's 0.6–1.6 gain limit, so a toned picture is softened, not stripped
+        castRgb.map(
+          (v) => within(y / Math.max(v, 1e-6), 0.6, 1.6) ** (1 / GAMMA),
+        ) as unknown as Rgb,
       )
   const { sigma, laplace } = noiseAndDetail(p)
   const sharpness = laplace - 20 * sigma * sigma

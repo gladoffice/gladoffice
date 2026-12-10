@@ -151,7 +151,12 @@ export function createPictureAgentSurface(
         import('../filters/load'),
         import('../filters/run'),
       ])
-      return filtered(await loadFilter(name), values, src, run.signal)
+      // each new tenth keeps the call alive past the RPC's deadline (agent-rpc.md, Long calls)
+      let tenth = -1
+      return filtered(await loadFilter(name), values, src, run.signal, (share) => {
+        const done = Math.floor(share * 10)
+        if (done !== tenth) run.progress({ done: (tenth = done), total: 10 })
+      })
     },
     text: async (doc: PictureDoc, spec: TextSpec) => {
       // a Stop between recognizeText's lines: the batch fails and rolls back

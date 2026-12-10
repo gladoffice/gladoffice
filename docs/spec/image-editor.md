@@ -1968,11 +1968,12 @@ the user can fine-tune it in that adjustment's dialog.
     points span less than 180 levels);
   - colour cast: what should be grey shows a cast, so only near-grey pixels count (largest minus
     smallest channel at most half the largest): the mean, in linear light, of the near-grey
-    mid-tones' colour and the near-grey highlights' colour (luma above 190, when at least 0.5 %
-    of the samples), as CIELAB a\* and b\* ("Warm cast", "Cool cast", "Green cast", "Magenta
-    cast" when its chroma is above 20; the larger of a\* and b\* names it). Its Temperature and
-    Tint are the ones that make that colour neutral (the dialog's Auto and Image › Auto Color
-    keep shades of grey over all mid-tones, as above);
+    mid-tones' colour and the near-grey highlights' colour (luma above 190; each group only when
+    it holds at least 0.5 % of the samples), as CIELAB a\* and b\* ("Warm cast", "Cool cast",
+    "Green cast", "Magenta cast" when its chroma is above 20; the larger of a\* and b\* names
+    it). Its Temperature and Tint are the ones that make that colour neutral, with Auto Color's
+    0.6–1.6 gain limit, so a sepia-toned picture is softened, not stripped (the dialog's Auto
+    and Image › Auto Color keep shades of grey over all mid-tones, as above);
   - noise: the median absolute response of Immerkaer's Laplacian difference kernel on luma
     (σ ≈ median / (0.6745 · 6), robust to edges); "Visible noise" above σ = 5 (fine texture,
     stone, denim or pencil, measures up to σ ≈ 5 with no noise);
@@ -2001,7 +2002,7 @@ the user can fine-tune it in that adjustment's dialog.
   and soft (Gaussian blur, radius 2.5). With the thresholds above: originals 33 of 40 "Looks
   fine" (the other 7 a warm or cool cast, all warm-lit or strongly coloured scenes: a cinema,
   lamp light, yellow paper, a carved gourd, a night sky); dark 39 "Too dark"; flat 40 "Low
-  contrast"; bright 28 "Too bright" and 3 "Low contrast"; warm 30 a cast; noisy 40 "Visible
+  contrast"; bright 28 "Too bright" and 3 "Low contrast"; warm 29 a cast; noisy 40 "Visible
   noise"; soft 31 "Slightly soft" (the rest smooth subjects with little detail to lose). Cool
   copies are found 2 times in 40: a blue shift of that size measures less than a warm scene's
   own colour, and Image › Auto Color still corrects it. A cast threshold of 15 finds 36 warm and
@@ -2034,7 +2035,9 @@ Acceptance (`packages/image-editor/tests/auto-adjust.test.ts`):
 - `the temperature and tint dialog's Auto fills the sliders`
 - `the Auto Enhance dialog lists the steps in order with findings and applies the checked ones as one step`
 - `autoTone, autoColor and autoEnhance are image_apply ops; analyse changes nothing`
-- E2E, to build later (`e2e/web/image-editor-auto.spec.ts`): `auto tone from the Image menu
+- `the app's autoEnhance runs through the filter worker's hook`
+- `a night scene with its highlights and a product on white with its shadows look fine; a sepia cast is limited`
+- E2E (`e2e/web/image-editor-auto.spec.ts`): `auto tone from the Image menu
 applies and undoes`, `levels eyedropper sets the gray point from a canvas click`, `auto
 enhance previews, applies the checked steps and undoes`
 

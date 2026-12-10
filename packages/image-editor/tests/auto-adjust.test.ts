@@ -393,6 +393,25 @@ describe('auto adjustments', () => {
     expect(doc.active).toBe(0)
   })
 
+  it('a night scene with its highlights and a product on white with its shadows look fine; a sepia cast is limited', () => {
+    const tone = (p: Pixels) => analyse(p).steps.find((s) => s.id === 'tone')!.finding
+    // dark sky with a row of lit windows
+    const night = picture(200, 100, (x, y) =>
+      y < 5 ? [255, 255, 255] : [20 + (x % 40), 20 + (x % 40), 30 + (x % 40)],
+    )
+    expect(tone(night)).not.toBe('autoTooDark')
+    // a dark object on a white backdrop
+    const product = picture(200, 100, (x) => (x < 30 ? [10 + x, 10 + x, 10 + x] : [250, 250, 250]))
+    expect(tone(product)).not.toBe('autoTooBright')
+    const sepia = picture(200, 100, (x) => {
+      const v = 0.6 + x / 500
+      return [200 * v, 150 * v, 100 * v].map(Math.round)
+    })
+    const plan = analyse(sepia)
+    expect(plan.steps.find((s) => s.id === 'color')!.finding).toBe('autoWarmCast')
+    expect(Math.abs(plan.temperature)).toBeLessThan(100)
+  })
+
   it("the app's autoEnhance runs through the filter worker's hook", async () => {
     const dark = picture(32, 32, (x, y) => [20 + x + y, 20 + x + y, 30 + x + y])
     const doc = new PictureDoc(32, 32, dark)
