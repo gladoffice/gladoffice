@@ -985,7 +985,13 @@ its encoder (libjxl) is a C++ build with CMake, not a simple dependency.
 - **Command:** `native_image_encode` (`src/native/image_encode.rs`). Raw body: the
   picture's RGBA, 8 bits a channel, unassociated alpha, row by row. Metadata:
   `{ "width", "height", "format": "avif", "quality" }`. Answer: the AVIF file's bytes. A
-  size that does not match the bytes, an empty picture or another format is an error.
+  size that does not match the bytes, an empty picture, a side over 16,384 or more than
+  64 Mpx, a quality that is not a number or another format is an error (the page then
+  encodes with WASM); a quality outside 0–100 is clamped. The release build aborts on a
+  panic, so every input is checked before rav1e sees it, and the tests encode 1 × 1, thin,
+  odd-sized and partly or fully transparent pictures at every quality. Quality 100 is the
+  web encoder's finest setting, not lossless; the app's 100 matches its size and SSIM
+  (Calibration).
 - **Caps part:** `"imageEncode": ["avif"]`; an app before this answers no `imageEncode`,
   which the page reads as none.
 - **The same setting gives the same file.** `quality` is the web encoder's 0–100 scale
@@ -1018,7 +1024,8 @@ Acceptance criteria:
 - Rust (`cargo test --lib native::image_encode`): `an_opaque_picture_encodes_as_avif`,
   `a_transparent_picture_keeps_an_alpha_plane`, `higher_quality_is_larger`,
   `wrong_sizes_are_refused`, `the_quality_scale_follows_libavifs_quantizer`,
-  `a_higher_quality_never_gets_a_coarser_index`.
+  `a_higher_quality_never_gets_a_coarser_index`, `tiny_odd_and_thin_pictures_encode`,
+  `every_quality_encodes`, `mixed_alpha_keeps_an_alpha_plane`.
 - Vitest (`packages/image-editor/tests/avif-native.test.ts`): `the browser encodes with
 WASM and never asks the app`, `an app without a native AVIF encoder encodes with WASM`,
   `the desktop app encodes natively: the RGBA bytes raw, the settings as metadata`,
