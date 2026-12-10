@@ -108,8 +108,15 @@ export async function openVideo(file: OfficeFile, context: EditorContext): Promi
           onProgress,
           closing.signal,
         )
+        // Opus sound gets the Linux desktop app's install advice (docs/spec/desktop.md)
+        const told = notices.some((n) => n.key === 'opusSound')
+          ? (await import('./plan')).withInstallAdvice(
+              notices,
+              await (await import('@gladoffice/platform/desktop-media')).linuxMediaHelp(),
+            )
+          : notices
         // no sound, scaled down: the shell shows these once the file is written
-        return { bytes, notices: notices.map((n) => text(ui.strings, ui.lang, n.key, n.params)) }
+        return { bytes, notices: told.map((n) => text(ui.strings, ui.lang, n.key, n.params)) }
       } catch (error) {
         throw new Error(text(ui.strings, ui.lang, 'saveFailed'), { cause: error })
       }

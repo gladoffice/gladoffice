@@ -31,4 +31,8 @@ export default {
   // English until translated
   opusSound:
     'เสียงใช้ Opus เพราะเบราว์เซอร์นี้เข้ารหัส AAC ไม่ได้ เครื่องเล่นและแอปบางตัวจึงอาจเล่นเสียงไม่ได้',
+  installAdvice:
+    'หากต้องการเพิ่มการรองรับ MP4 (H.264 และ AAC) ให้เรียกใช้ {command} ในเทอร์มินัล แล้วเริ่ม GladOffice ใหม่',
+  installAdviceGeneric:
+    'หากต้องการเพิ่มการรองรับ MP4 (H.264 และ AAC) ให้ติดตั้งชุดปลั๊กอิน GStreamer Bad ของลินุกซ์ดิสทริบิวชันที่ใช้อยู่ แล้วเริ่ม GladOffice ใหม่',
 } satisfies Record<keyof typeof en, string>

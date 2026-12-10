@@ -8,6 +8,7 @@
  * 1920 × 1080; sound the browser cannot encode is dropped. Both are said after saving.
  */
 import { aacWritable } from '@gladoffice/audio-core/encoders/aac-choice'
+import type { MediaHelp } from '@gladoffice/platform/desktop-media'
 
 export type Container = 'mp4' | 'webm'
 type TargetVideo = 'avc' | 'vp9' | 'vp8'
@@ -178,7 +179,10 @@ export async function planAudio(
   return own ? { codec: own } : null
 }
 
-type Notice = { key: 'scaledDown' | 'noSound' | 'opusSound'; params: Record<string, string> }
+type Notice = {
+  key: 'scaledDown' | 'noSound' | 'opusSound' | 'installAdvice' | 'installAdviceGeneric'
+  params: Record<string, string>
+}
 
 /** an MP4 whose sound is Opus says so (docs/spec/video.md, 4, MP4 sound is AAC) */
 const OPUS: Notice = { key: 'opusSound', params: {} }
@@ -211,6 +215,22 @@ export function saveNotices(
       : []),
     ...(outcome.soundDropped ? [{ key: 'noSound' as const, params: { format } }] : []),
     ...(container === 'mp4' && outcome.opus && !outcome.soundDropped ? [OPUS] : []),
+  ]
+}
+
+/**
+ * the Linux desktop app's install advice after the Opus-sound notice, as the Export dialog
+ * decides it (docs/spec/desktop.md, Linux media): only where the advice brings AAC, and
+ * never in an AppImage, which loads no system plugins
+ */
+export function withInstallAdvice(notices: Notice[], help: MediaHelp | null): Notice[] {
+  if (!help?.aac || help.appimage || !notices.some((n) => n.key === 'opusSound')) return notices
+  const { command } = help
+  return [
+    ...notices,
+    command
+      ? { key: 'installAdvice', params: { command } }
+      : { key: 'installAdviceGeneric', params: {} },
   ]
 }
 
