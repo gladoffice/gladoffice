@@ -160,6 +160,26 @@ plucks, pad, a round bass and a soft kit, Db major, 112 BPM, 55.7 s, with the ol
 moods, uses and tags. Its stored mix carries the gate's common gain (−0.67 dB), so it sits at
 the library level; its name and description come with the next translation batch.
 
+**Antigravity Neon additions (owner request, 2026-12-10).** Two original pieces by author
+"Antigravity Neon xhigh" (job `antigravity-neon`, imported from a private source folder whose
+`styles.json` holds `warm-acoustic` and `upbeat-pop`) fill two catalogue gaps: `warm-acoustic-n1`
+"Kettle on Low" (`warm-acoustic`, Bb major, 92 BPM, 4/4, 32 bars, 83.5 s, looping, form A A' B A'',
+fingerpicked steel guitar bed, quiet nylon guitar answering figure, soft piano chords, finger bass,
+two cajon voices and shaker with no kick/snare kit, plus a calm low-mid flute two-bar motif that
+rests in B; starts in the full groove on bar 1 with an `Eb/F` turnaround on bar 32 looping directly
+back to bar 1 without intro, pickup, ritardando, fade or silence at the seam, with moods `warm`,
+`relaxed`, `hopeful`, uses `background`, `video`, `vlog`, `slides`, `podcast`, `product-demo` and
+tags `morning`, `travel`, `nature`, `tutorial`) and `upbeat-pop-n1` "Yellow Bike Bell"
+(`upbeat-pop`, D major, 120 BPM, 4/4, 17 bars, 34.0 s, non-looping, glockenspiel hook doubled an
+octave lower by clean guitar, offbeat electric piano chords, finger bass, kick, snare, hi-hat,
+handclaps on 2 and 4 and a tambourine lift; hook from beat 1 with bars 1–8 cadencing on `D6` for a
+16 s cut, bars 9–10 dropping drums to claps and bass, bars 11–16 returning fuller with tambourine
+and bar 17 ending on a single staccato tutti hit with nothing ringing past the bar, with moods
+`happy`, `bright`, `lively`, uses `social-media`, `ad`, `product-demo`, `intro`, `video`, `vlog`
+and tags `technology`, `fashion`, `summer`, `party`). Both stored mixes carry `render.ts`'s common
+gain (+3.992 dB and −0.193 dB) to sit at the library level (−16.5 dBFS RMS); their names and
+descriptions come with the next translation batch.
+
 **Video scores (owner decision, 2026-11-25).** A piece whose meta says `"collection":
 "video-score"` is a video score (Collections, Video scores): the soundtracks composed for the
 video templates, ids `video-score-001`, … . It still names an ordinary `style` (an existing
