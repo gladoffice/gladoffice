@@ -2,9 +2,10 @@
 // The desktop app's main process (docs/spec/desktop-electron.md): the window, the app's two
 // schemes, the IPC gate in front of the addon, the system dialogs, the close guard, the
 // window's state, launches and the rules that keep the page to its own origin.
-import { join } from 'node:path'
+import { delimiter, join } from 'node:path'
 import {
   BrowserWindow,
+  Menu,
   MessageChannelMain,
   app,
   dialog,
@@ -13,15 +14,19 @@ import {
   screen,
   session,
   shell,
+  utilityProcess,
   type IpcMainEvent,
   type IpcMainInvokeEvent,
 } from 'electron'
 import { loadAddon, nativeFiles, type Addon } from './addon'
+import type { ComputeStart } from './compute'
+import { ComputeHost } from './compute-host'
 import { CloseGuard, FALLBACK_MS } from './close-guard'
 import { confirmAgents, dialogCommands } from './dialogs'
 import { answer, makeGate, type Caller } from './gate'
 import { debuggingSwitch, launchArgv } from './launch'
 import { APP_HOST, desktopCsp, serveApp, serveContent } from './serve'
+import { ExternalLinks, isAppUrl, mayLeave, ownOrigins, permissionAllowed } from './policy'
 import { placeOn, readWindowState, writeWindowState } from './window-state'
 
 /** the apps' CSP with our own sites, made at build time (electron/build.mjs) */
@@ -67,7 +72,33 @@ const folders = app.isPackaged
       content: process.env.GLADOFFICE_CONTENT_DIST ?? join(repo, 'dist-usercontent'),
     }
 
-const PERMISSIONS = new Set(['clipboard-sanitized-write', 'fullscreen', 'local-fonts', 'media'])
+// the addon's native_* functions run in their own process (The compute process)
+function computeStart(): ComputeStart {
+  const files = nativeFiles(app.isPackaged, process.resourcesPath, desktop)
+  const userData = app.getPath('userData')
+  return {
+    addon: files.addon,
+    folders: {
+      config: userData,
+      data: userData,
+      cache: join(userData, 'native-cache'),
+      web: folders.app,
+      engine: files.engine,
+      // where onnxruntime/ and the other bundled libraries are
+      resources: app.isPackaged
+        ? [process.resourcesPath]
+        : (process.env.GLADOFFICE_NATIVE_RESOURCES ?? '').split(delimiter).filter(Boolean),
+    },
+  }
+}
+
+const compute = new ComputeHost(
+  () =>
+    utilityProcess.fork(join(__dirname, 'compute.cjs'), [JSON.stringify(computeStart())], {
+      serviceName: 'GladOffice native compute',
+    }),
+  () => new MessageChannelMain(),
+)
 
 let window: BrowserWindow | null = null
 let addon: Addon | undefined
@@ -84,15 +115,6 @@ function mainWindow(): BrowserWindow {
 }
 
 const windowState = () => join(app.getPath('userData'), 'window-state.json')
-
-function isAppUrl(url: string): boolean {
-  try {
-    const { protocol, host } = new URL(url)
-    return protocol === 'app:' && host === APP_HOST
-  } catch {
-    return false
-  }
-}
 
 function caller(event: IpcMainEvent | IpcMainInvokeEvent): Caller {
   const frame = event.senderFrame
@@ -122,8 +144,8 @@ function createWindow(): void {
       nodeIntegration: false,
       nodeIntegrationInSubFrames: false,
       webSecurity: true,
-      // Chromium would download its dictionaries from Google (no third-party requests)
-      spellcheck: false,
+      // the system's checker on Windows and macOS; on Linux protect() sets no dictionary
+      spellcheck: true,
     },
   })
   const current = window
@@ -154,11 +176,33 @@ function createWindow(): void {
     if (!details.isMainFrame || details.isSameDocument) return
     guard.pageLoading()
     addon?.pageLoading()
+    compute.pageLoading()
   })
   void current.loadURL(`${APP_ORIGIN}/`)
 }
 
 function protect(): void {
+  const ses = session.defaultSession
+  // Windows and macOS check spelling with the system's own checker. On Linux Chromium fetches
+  // Hunspell dictionaries, from Google unless told otherwise, even with `spellcheck: false`
+  // (seen 2026-12-10): they would come from our own site, which hosts none yet, so no
+  // language is set and nothing is fetched (spelling on Linux is open, desktop-electron.md)
+  if (process.platform === 'linux') {
+    ses.setSpellCheckerDictionaryDownloadURL('https://font0.gladoffice.com/dict/')
+    ses.setSpellCheckerLanguages([])
+  }
+  // the guard behind every rule: whatever Chromium or the page asks for, only our own sites,
+  // and an embed's own site after Preview, are reached (AGENTS.md, No third-party requests)
+  const own = ownOrigins(CSP)
+  const refused = new Set<string>()
+  ses.webRequest.onBeforeRequest((details, callback) => {
+    const leaves = mayLeave(own, { ...details, frameOrigin: details.frame?.origin })
+    if (!leaves && !refused.has(new URL(details.url).host)) {
+      refused.add(new URL(details.url).host)
+      console.warn(`Refused a request to ${new URL(details.url).host} (no third-party requests)`)
+    }
+    callback({ cancel: !leaves })
+  })
   app.on('web-contents-created', (_, contents) => {
     contents.on('will-navigate', (event, url) => {
       if (!isAppUrl(url)) event.preventDefault()
@@ -167,20 +211,23 @@ function protect(): void {
       if (!isAppUrl(url)) event.preventDefault()
     })
     contents.on('will-attach-webview', (event) => event.preventDefault())
+    const links = new ExternalLinks()
+    contents.on('input-event', (_, input) => {
+      if (/^(mouseDown|rawKeyDown|keyDown|gestureTap|touchStart)$/.test(input.type))
+        links.input(Date.now())
+    })
     contents.setWindowOpenHandler(({ url }) => {
-      if (url.startsWith('https:')) void shell.openExternal(url)
+      if (links.mayOpen(url, Date.now()))
+        shell.openExternal(url).catch((error: unknown) => console.warn(`Not opened: ${url}`, error))
       return { action: 'deny' }
     })
   })
-  const allowed = (origin: string, permission: string) =>
-    origin.replace(/\/$/, '') === APP_ORIGIN && PERMISSIONS.has(permission)
-  session.defaultSession.setPermissionCheckHandler((_, permission, origin) =>
-    allowed(origin, permission),
+  ses.setPermissionCheckHandler((_, permission, origin, details) =>
+    permissionAllowed(permission, origin, details.mediaType ? [details.mediaType] : []),
   )
-  session.defaultSession.setPermissionRequestHandler((_, permission, callback, details) => {
-    // the microphone only (hum to score, recording), never the camera
+  ses.setPermissionRequestHandler((_, permission, callback, details) => {
     const media = 'mediaTypes' in details ? (details.mediaTypes ?? []) : []
-    callback(allowed(details.requestingUrl, permission) && media.every((type) => type === 'audio'))
+    callback(permissionAllowed(permission, details.requestingUrl, media))
   })
 }
 
@@ -248,19 +295,24 @@ function serveCommands(native: Addon): void {
   ipcMain.on('gladoffice:dropped', (event, path: unknown) => {
     const from = caller(event)
     if (!from.mainWindow || !from.top || from.origin !== APP_ORIGIN) return
-    if (typeof path === 'string' && path.length <= 32_768) native.fileDropped(path)
+    if (typeof path !== 'string' || path.length > 32_768) return
+    // a throw in an ipcMain.on listener ends the main process with every open document
+    try {
+      native.fileDropped(path)
+    } catch (error) {
+      console.error('GladOffice could not grant a dropped file', error)
+    }
   })
-  // Until the compute process (migration step 5) serves the port, every native call fails
-  // and the page takes its WASM path.
-  ipcMain.on('gladoffice:compute-port', (event, nonce: unknown) => {
+  // editor frames ask through the top window's preload, so only the top frame asks here
+  ipcMain.on('gladoffice:compute-port', (event, request: unknown) => {
     const from = caller(event)
-    if (!from.mainWindow || from.origin !== APP_ORIGIN || typeof nonce !== 'string') return
-    const { port1, port2 } = new MessageChannelMain()
-    port1.on('message', ({ data }) =>
-      port1.postMessage({ id: (data as { id?: unknown }).id, error: 'no native compute yet' }),
-    )
-    port1.start()
-    event.sender.postMessage('gladoffice:compute-port', nonce, [port2])
+    if (!from.mainWindow || !from.top || from.origin !== APP_ORIGIN) return
+    if (typeof request !== 'string') return
+    try {
+      event.sender.postMessage('gladoffice:compute-port', { request }, [compute.port()])
+    } catch (error) {
+      event.sender.send('gladoffice:compute-port', { request, error: String(error) })
+    }
   })
 }
 
@@ -279,11 +331,23 @@ if (!app.requestSingleInstanceLock()) {
     else earlyFiles.push(path)
   })
   app.on('window-all-closed', () => app.quit())
-  app.on('will-quit', () => addon?.shutdown())
+  app.on('will-quit', () => {
+    compute.stop()
+    addon?.shutdown()
+  })
   void app.whenReady().then(() => {
     protocol.handle('app', (request) => serveApp(folders.app, CSP, request))
     protocol.handle('gladoffice-content', (request) => serveContent(folders.content, request))
     protect()
+    // the page has its own menus and shortcuts: Electron's default menu would add Reload and
+    // DevTools (kept in a development run). macOS keeps the app and Edit menus, which its
+    // copy and paste shortcuts need.
+    if (app.isPackaged)
+      Menu.setApplicationMenu(
+        process.platform === 'darwin'
+          ? Menu.buildFromTemplate([{ role: 'appMenu' }, { role: 'editMenu' }])
+          : null,
+      )
     addon = startAddon()
     serveCommands(addon)
     // queued until the page asks (get_launch_files)

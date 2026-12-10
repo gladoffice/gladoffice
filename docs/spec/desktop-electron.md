@@ -23,9 +23,9 @@ keeps its behaviour and its spec.
 | Process        | Runs                                                                         | Holds                                                                                                                                                                                                                                               |
 | -------------- | ---------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Main (Node)    | `apps/desktop/electron/main.ts`, bundled to one file                         | the window, the `app://` and `gladoffice-content://` protocols, the IPC gate, the addon's app functions (files, grants, git, keychain, fetch, agents, bridge, updates, storage), native dialogs, single instance, window state, the close guard     |
-| Preload        | `preload.ts`, `contextIsolation: true`, `sandbox: true`, no Node integration | one frozen object, `window.gladofficeDesktop`, through `contextBridge`: `invoke(command, args, body?)`, `on(event, listener)`, `pathOf(file)`, `computePort(nonce)`; never `ipcRenderer` itself                                                     |
+| Preload        | `preload.ts`, `contextIsolation: true`, `sandbox: true`, no Node integration | one frozen object, `window.gladofficeDesktop`, through `contextBridge`: `invoke(command, args, body?)`, `on(event, listener)`, `pathOf(file)`, `computePort(request)`; never `ipcRenderer` itself                                                   |
 | Renderer       | the web build, as on the web                                                 | the shell and editors; `@gladoffice/platform` picks the desktop transport when `gladofficeDesktop` exists in its own or the top window                                                                                                              |
-| Native compute | one `utilityProcess` (`compute.ts`), started on the first `native_*` call    | the addon's `native_*` functions (ONNX Runtime, OCR, PDFium, AVIF, trace, MP3, LibreOffice, the sheets bridge). The page talks to it over a `MessagePort` the main process hands over; bytes are transferred, never copied through the main process |
+| Native compute | one `utilityProcess` (`compute.ts`), started on the first `native_*` call    | the addon's `native_*` functions (ONNX Runtime, OCR, PDFium, AVIF, trace, MP3, LibreOffice, the sheets bridge). The page talks to it over a `MessagePort` the main process hands over; bytes are cloned once, never copied through the main process |
 | Sheets engine  | `gladoffice-engine`, a small Rust binary from the same crate                 | the spreadsheet engine's process, as `sheets_process.rs` runs it today (the Electron binary cannot re-run itself as the engine, as the Tauri binary did)                                                                                            |
 
 - **Why a utility process for compute.** A C library (Tesseract, PDFium, ONNX Runtime, an
@@ -39,8 +39,10 @@ keeps its behaviour and its spec.
   process's event loop never waits on it. The bridge endpoint and the agent host keep their
   Tokio code unchanged.
 - **One window.** The app keeps one main window (`main`); editors stay frames inside it. No
-  `window.open`: `setWindowOpenHandler` denies every request and hands an `https:` URL to
-  `shell.openExternal` (the external-link rule in AGENTS.md).
+  `window.open`: `setWindowOpenHandler` denies every request and hands an `http:` or `https:`
+  URL to `shell.openExternal` (the external-link rule in AGENTS.md), one per click or key
+  press within a second of it: Electron has no popup blocker, and a script in a previewed
+  embed could otherwise open tabs without end.
 
 ## Rust layout
 
@@ -78,7 +80,7 @@ Until step 9 deletes it, the Tauri crate builds on the core and keeps what only 
 
 The addon's exports that are no command are the main process's own steps, in camelCase:
 `start(folders, version, package, webCache, emit, confirm)` once in the main process,
-`startCompute(folders, emit)` in the compute process, `pageLoading()`, `shutdown()`,
+`startCompute(folders, emit)` and `computePageLoading()` in the compute process, `pageLoading()`, `shutdown()`,
 `launchArgs(argv, cwd)` and `launchFiles(paths)` (granted, then answered or queued),
 `dialogStart`, `folderDialogStart`, `plainName`, `filesPicked` and `folderPicked` around
 Electron's dialogs. The addon installs no abort-on-panic hook, as that would end Electron's
@@ -121,28 +123,84 @@ function unchanged behind napi; "Electron" means an Electron API replaces a Taur
 ## Native compute and the bytes frame
 
 - `invokeNative(command, bytes, meta)` keeps its signature. On Electron it posts
-  `{ id, command, meta, bytes }` on the compute port with a copy of `bytes` in the transfer
-  list (the caller's bytes stay whole for the WASM path if the call fails); the answer
-  `{ id, result }` or `{ id, error }` comes back the same way (`native_caps` answers its JSON
-  as `result`, the other commands bytes). No JSON for the bytes, no copy through the main
-  process, and no `x-native-meta` header: `meta` is a plain object in the message.
-- **How the port arrives.** `contextBridge` cannot hand a `MessagePort` over, so
-  `computePort(nonce)` asks the main process for one and the preload posts it to its window
-  as `{ computePort: nonce }` with the port in the transfer list; the page (or an editor
-  frame, listening on the top window) takes the message carrying its own nonce. One port per
-  page, opened on the first native call. Until step 5 starts the compute process, the main
-  process answers every call on the port with an error, so each feature takes its WASM path.
+  `{ id, command, meta, bytes }` on the compute port, with an empty transfer list (The
+  compute process, Calls: a transferred buffer arrives as nothing); the answer `{ id, bytes }` or `{ id, error }` comes back the same way. No JSON for the bytes,
+  no copy through the main process, and no `x-native-meta` header: `meta` is a plain object
+  in the message.
 - The Rust side keeps `request_meta` and `encode_frame`: the addon's dispatcher hands each
   `native_*` function `(meta, &[u8])` and gets bytes back, a frame when the command returns
   metadata. `decodeFrame` on the page is unchanged, as are the frame's tests.
 - Progress (`native-ocr-progress` and the like) is posted on the same port as
   `{ event, payload }`; `onNativeEvent` keeps its signature.
-- An editor frame gets its port from the top window's `gladofficeDesktop.computePort()`, as it
+- An editor frame gets its port from the top window's `gladofficeDesktop.computePort(request)`, as it
   reaches the Tauri internals today. A frame of the content origin cannot: it is another
   origin and the top window refuses it.
 - `native_caps` answers the same shape, so the probe, the opt-out key and every feature's
   fallback are unchanged. The Tauri limit "a failed IPC protocol falls back to postMessage
   with JSON numbers" goes away.
+
+### The compute process (step 5)
+
+`electron/compute-host.ts` in the main process, `electron/compute.ts` in the utility process.
+
+- **Port handoff.** `gladofficeDesktop.computePort(request)` asks the main process, which
+  checks the sender as the IPC gate does (the main window, the app origin), starts the
+  compute process if none runs, makes a `MessageChannelMain`, posts one end to the compute
+  process and the other to the preload. `contextBridge` cannot carry a `MessagePort` (it
+  arrives as an empty object; measured on Electron 45), so the preload hands the port to the
+  page with `window.postMessage({ gladofficeComputePort: request }, location.origin, [port])`
+  and the promise resolves once it is posted. `request` is the caller's own string, so a
+  page and its frames asking at once each take their own port from the top window's
+  `message` events. Each call of `computePort` gives a new port; a page keeps the one it got.
+- **Calls.** On the port: `{ id, command, meta?, bytes? }` (`bytes` an `ArrayBuffer` or a
+  view of one). **The page never puts a buffer in the transfer list:** Electron's
+  `MessagePortMain` does not take Blink's transferred array buffers, and the whole message
+  then arrives as `null`, so the call is never answered (measured on Electron 45.7; a
+  message without transfers arrives whole). Structured clone copies the bytes once into the
+  message, as a transfer across processes would; the copy the page keeps is the only
+  difference, and the page drops it when it stops holding the view. The compute process runs only `native_*` functions the addon exports (never
+  `native_test_panic`); anything else answers `{ id, error }`. An answer is `{ id, bytes }`
+  (an `ArrayBuffer` of exactly the answer's bytes) when the addon answers bytes, and
+  `{ id, value }` otherwise (`native_caps`'s object, `native_pdf_close`'s boolean,
+  `native_ocr_release`'s nothing). Bytes cross the process boundary once each way, from
+  the page to the compute process and back; the main process never sees them.
+- **Caps.** `native_caps` travels unchanged as a value. Its `onnx.providers` already tells
+  a native GPU (`cuda`, `directml`, `coreml`) apart from the native CPU (`cpu`, always last),
+  so the page can later try WebGPU before the native CPU (owner decision 9, after step 10's
+  GPU measurements) with no change to the probe or the port.
+- **Cancel.** `{ cancel: id }` answers that call `{ id, error: "Cancelled." }` at once; its
+  native work runs to its end (no native command can be stopped midway) and its answer is
+  dropped, so a large result is never sent to a page that stopped waiting.
+- **Progress.** The addon's `emit` in the compute process posts `{ event, payload }` on every
+  open port (OCR's `native-ocr-progress` names its page's `job`, so other pages ignore it).
+- **Crash.** When the compute process ends without being asked (a crash in a C library, an
+  out-of-memory kill), every port to it closes and the page's port fires `close` (Chromium
+  123 and later): the page rejects its calls in flight, which `withNativeFallback` turns into
+  the WASM path, and asks for a new port on its next call; that request starts a new
+  process. The main process counts the ends: after the third, `computePort` refuses for
+  the rest of the session, so the next probe answers `null` and every feature stays on WASM.
+- **Page reload.** When the main window starts loading a new page, the main process posts
+  `{ type: "page-loading" }` to the compute process, which ends that page's sheets engines
+  (`computePageLoading()`, the addon's `sheets_process::page_loading("main")`), as the Tauri
+  shell did on its page-load event.
+- **Quitting** ends the compute process with the app; that end is no crash.
+
+Acceptance (Vitest, `electron/compute.test.ts`, fakes for the process and the ports):
+`the compute process starts on the first port and each request gets its own port`,
+`a crash fails nothing in the main process, and the next port starts a new process`,
+`after three crashes no port is given`, `quitting is no crash`,
+`a page reload is passed on to the compute process`,
+`a call answers its bytes as an ArrayBuffer of exactly their length`,
+`an answer that is not bytes travels as a value`,
+`an unknown command, a test command and a malformed call are refused`,
+`a rejected native call answers its error`,
+`a cancelled call answers at once and its late answer is dropped`,
+`progress goes to every open port and stops at a closed one`,
+`a port that closes mid-call gets no answer`,
+`a page reload ends its sheets engines`. In Electron (`e2e/desktop/compute.spec.ts`):
+`the page gets a compute port, echoes bytes and reads the caps`,
+`a call whose buffer is transferred is lost, so the page never transfers`,
+`a crashed compute process closes the port and the next port works`.
 
 ## Page transport
 
@@ -158,6 +216,12 @@ connect policy). The page-facing API keeps its behaviour for every editor:
   callers compare it unchanged.
 - `listen(event, listener)` hands the listener the payload (`close-requested`,
   `update-status`, `bridge-mail`, `open-files`, `window-maximized`).
+- Native calls on Electron go through one function in `native-compute.ts` (`onPort`), so a
+  later path for large bytes changes only it. The page asks for its port on the first native
+  call with a request string of its own and takes the window message
+  `{ gladofficeComputePort: request }` (from the top window in an editor frame); it never
+  transfers a buffer. A port that closes (the compute process ended) rejects the calls in
+  flight, and the next call asks for a new port.
 - Window buttons: `windowCommand('minimize' | 'toggle_maximize' | 'close' | 'is_maximized')`
   calls `window_<name>` on Electron. The page knows it runs in the desktop app
   (`platform.app === 'desktop'`), so it registers no service worker and draws its own window
@@ -184,8 +248,9 @@ Acceptance (`packages/platform/tests/desktop-transport.test.ts`, a fake `gladoff
 `Electron: a command goes with its arguments and raw body, and a refusal is the app's own
 reason`, `Electron: an event's listener gets its payload`, `Electron: window buttons call the
 window commands`, `Electron: an editor frame reaches the app through the top window`,
-`Electron: native calls go on the compute port, with a copy of the bytes, and progress comes
-on it`, `Electron: an agent's messages come in order, those before agent_start's answer
+`Electron: native calls go on the compute port without a transfer, and progress comes on
+it`, `Electron: a closed compute port rejects the calls in flight and the next call opens a
+new one`, `Electron: an agent's messages come in order, those before agent_start's answer
 included, and no other agent's`, `Tauri: a raw body sends each argument in a header`. Probe
 (`e2e/desktop/probe.spec.ts`): `the page knows it is the desktop app: no service worker, its
 own window buttons, a command and an event through the platform`.
@@ -200,20 +265,29 @@ window's own page may call, only listed commands, only on granted paths.
   `standard`, `secure`, `supportFetchAPI`, `corsEnabled`, `stream` and `codeCache`;
   `gladoffice-content` with `standard`, `secure`, `supportFetchAPI` and `stream`, never
   `bypassCSP`. The `app` handler serves files from the packaged `dist/` (inside the asar)
-  and refuses any path outside it (normalised, no `..`, no symlink out), answering 404.
+  and refuses any path outside it (normalised, no `..`, no symlink out, also for the file
+  finally read: a folder's `index.html` or the app page), answering 404.
   The content origin is `gladoffice-content://localhost`, the address `content-frame.ts`
   already uses for the app; it serves only the page files named in `dist-usercontent/`'s
-  `desktop-headers.json`, each with its own headers, and 404 for anything else. The content
+  `desktop-headers.json`, each with its own headers plus `frame-ancestors app://gladoffice`
+  (the file, shared with the mobile app, names no ancestors), and 404 for anything else. A
+  header file that cannot be read is read again on the next request. The content
   pages accept `app://gladoffice` as an app origin (`DESKTOP_APP_ORIGINS`).
 - **Where the files come from.** Packaged: `dist/` and `dist-usercontent/` inside the app's
   asar. A development run (`bun run --filter @gladoffice/desktop electron:start`, not
   packaged): the repository's `dist/` and `dist-usercontent/`, or the folders named by
   `GLADOFFICE_DIST` and `GLADOFFICE_CONTENT_DIST`. In any run, `GLADOFFICE_USER_DATA` names
-  the `userData` folder (the tests' temporary one).
+  the `userData` folder (the tests' temporary one). The addon and `gladoffice-engine` of a
+  development run are this checkout's copies in `apps/desktop/electron/out/`, made by
+  `electron:addon` (cargo's build, then a copy), or the addon `GLADOFFICE_ADDON` names;
+  never the files in cargo's target folder, which worktrees share and whichever branch built
+  last owns (2026-12-10: an addon without `fileDropped` ended the main process on a drop).
+  The main process refuses at start an addon that lacks one of its own steps.
 - **Headers.** Every `app://` response carries the web build's `_headers` policy as the
   desktop variant: the CSP (`BASE_CSP` with our sites, as `siteCsp` makes it today, `ipc:` and
-  `http://ipc.localhost` removed), `Cross-Origin-Opener-Policy: same-origin`,
-  `Cross-Origin-Embedder-Policy: require-corp` and `Cross-Origin-Resource-Policy: same-origin`.
+  `http://ipc.localhost` removed, `frame-ancestors 'self'` added), `Cross-Origin-Opener-Policy:
+same-origin`, `Cross-Origin-Embedder-Policy: require-corp`, `Cross-Origin-Resource-Policy:
+same-origin`, `Referrer-Policy: no-referrer` and the web's `Permissions-Policy`.
   The page is then cross-origin isolated: `SharedArrayBuffer` and module workers work as on
   the web, and the JavaScriptCore switch (`JSC_useSharedArrayBuffer`) and the converter's
   `sharedMemory` path without isolation go. Acceptance includes `crossOriginIsolated === true`
@@ -227,6 +301,9 @@ window's own page may call, only listed commands, only on granted paths.
 - **Preload.** `sandbox: true`, `contextIsolation: true`, `nodeIntegration: false`,
   `nodeIntegrationInSubFrames: false`, `webSecurity: true`. The exposed object holds functions
   only; nothing returns `ipcRenderer`, an `IpcRendererEvent` or a Node object.
+- **Menu.** A packaged app has no application menu (the page has its own menus and shortcuts;
+  Electron's default adds Reload and DevTools); macOS keeps the app and Edit menus, which its
+  copy and paste shortcuts need. A development run keeps Electron's default menu.
 - **Navigation.** `will-navigate`, `will-redirect` and `will-attach-webview` refuse anything
   but the app's origin; `setWindowOpenHandler` denies (external links as above). The content
   origin's frames keep their sandbox without `allow-same-origin`
@@ -234,10 +311,22 @@ window's own page may call, only listed commands, only on granted paths.
 - **Permissions.** `setPermissionRequestHandler` and `setPermissionCheckHandler` allow only
   the app's origin and only `clipboard-sanitized-write`, `fullscreen`, `local-fonts` and
   `media` (microphone, for hum to score and recording); everything else is denied.
-- **No runtime requests of Electron's own.** The spellchecker's dictionary download is off
-  (`setSpellCheckerDictionaryDownloadURL` to our own site, or the spellchecker off until it
-  has one); no crash reporter upload; no remote debugging port in a release. The only
+- **No runtime requests of Electron's own.** Spelling: Windows and macOS use the system's
+  checker (no download). On Linux Chromium fetches Hunspell dictionaries, from Google by
+  default and even with the window's `spellcheck: false` (seen 2026-12-10): the download URL
+  points at our own font site (`https://font0.gladoffice.com/dict/`) and no language is set,
+  so nothing is fetched. **Open item, owner to decide:** spelling on Linux from our own hosted
+  dictionaries. No crash reporter upload; no remote debugging port in a release. The only
   outgoing requests stay those of [desktop-network.md](desktop-network.md) and AGENTS.md.
+- **The guard behind them.** A session `webRequest` filter cancels, and logs once per host,
+  any http(s) or WebSocket request to a site that is not our own (the https origins the CSP
+  names), from Chromium itself, the app page or its workers. Only a frame of another origin
+  may reach its own site: an embed the user added, which the page frames only after Preview
+  (CSP `frame-src https:`), and what that frame loads. The in-app AI's requests go through the
+  addon, not Chromium; electron-updater uses Chromium's network, so step 7 adds GitHub's
+  release hosts to the guard's list. Acceptance (`e2e/desktop/no-third-party.spec.ts`): `the app
+idle on Home for 15 s makes no request to a third party` (from Chromium's net log, refused
+  requests included), `a request to a third party from the main process is refused`.
 - **Fuses** (`@electron/fuses`, set at packaging): `RunAsNode` off,
   `EnableNodeOptionsEnvironmentVariable` off, `EnableNodeCliInspectArguments` off,
   `EnableEmbeddedAsarIntegrityValidation` on, `OnlyLoadAppFromAsar` on,
@@ -428,8 +517,19 @@ After Home shows on the first start of an AppImage, NSIS or macOS install, the a
 - The first choice is preselected. **OK** saves the choice (`updates.json`, `answered: true`).
 - Closing the dialog any other way (Escape, the close button, closing the app) leaves the
   question unanswered: no request, and the question shows again at the next start.
-- The three choices are the existing setting's (`install`, `ask`, `off`); the Updates & storage
-  dialog keeps them unchanged, and choosing there also counts as an answer.
+- The three choices are the existing setting's (`auto`, `notify`, `off`); the Updates & storage
+  dialog keeps them unchanged, and choosing there (or importing settings that hold it) also
+  counts as an answer: once answered, the question no longer shows, in this run either.
+- Every package that checks by itself asks: the AppImage, NSIS, macOS, a `.deb` without our
+  apt source, an `.rpm` and a build of unknown kind. A `.deb` with our apt source and the Store
+  package never ask (they never check).
+- "After Home shows" means Home is the view in front: when a launch file opens first, the
+  question waits until Home is in front. It shows at most once a run.
+- The page reads `answered` from `updates_get` (beside `mode` and `package`); `updates_set_mode`
+  saves the mode and `answered: true`. The page reaches the app only through
+  `apps/web/src/lib/desktop-updates.ts` over the platform's `appCommand` and `onUpdateStatus`,
+  so the transport (step 3) changes nothing in the dialogs, and the page tests fake those two.
+  Both dialogs load on use, never with the first paint.
 
 ### Ask me
 
@@ -448,7 +548,15 @@ dialog, `UpdateReadyPrompt.svelte`):
 - **Later** skips this version (`skipped: "<version>"`): no prompt again until a newer one.
 - **Don't ask again** ticked, with either button: that button's action, and the setting
   becomes **Don't check**; a line in the dialog's place says "Updates are off. You can turn
-  them back on in Download & storage › Updates."
+  them back on in Download & storage › Updates." and an **OK** button closes it.
+- The prompt takes the place of the notice for a check the app ran by itself that finds a
+  version this package installs (`available` with action `offer`). A `.deb` without our apt
+  source or an `.rpm` (action `download`) keeps the notice with **Download**; a check by the
+  button in Updates & storage answers in that dialog, as before.
+- **Later** sends `updates_skip` with the version; the app keeps it (`skipped`) and its own
+  checks never report that version again. Closing the prompt any other way (Escape, the close
+  button) neither installs nor skips: the next check asks again.
+- **What's new** links `https://github.com/gladoffice/gladoffice/releases/tag/v{version}`.
 
 New strings (the two dialogs, the "Updates are off" line) go to the next Dot package; English
 ships first.
@@ -492,6 +600,88 @@ Built with electron-builder, at build time only (owner decision, 2026-12-10). Th
 - Licence notices: Electron's `LICENSE` and `LICENSES.chromium.html` ship in every package
   and the Licences page links them; `native-notices.mjs` covers the addon's crates on all
   three systems (closing the Windows gap in TODO).
+
+### Building the packages (step 8)
+
+`node apps/desktop/scripts/package.mjs --out <dir> --linux deb,rpm,AppImage` (or `--win`,
+`--mac`, each on its own system) builds the main process and preload, stages the app and
+hands electron-builder the configuration below; `--dist` and `--content` name the web build
+(the app build of `scripts/app-web.mjs --desktop`) and `dist-usercontent/`,
+`--cargo-target` the folder whose `release/` holds the addon and the engine (`cargo build
+--release` of `native/`), `--libraries` the staged `onnxruntime/`, `tesseract/` and `pdfium/`
+(`scripts/{onnxruntime,tesseract,pdfium}.mjs`; a missing one fails unless
+`--without-libraries`).
+
+- **One configuration.** `electron-builder.json` holds what Tauri's configuration held
+  (identifier, names, copyright, icons from `src-tauri/icons` until step 9 moves them,
+  descriptions, the association list with its `contentTypes`, the exported types as
+  `mac.extendInfo`) plus the fuses, `electronLanguages` (the 21 languages, in Chromium's
+  names) and the asset names. `package.mjs` adds the paths and the version and turns the
+  association list into each system's form: Windows and the Store get it as it is; macOS
+  gets the four package formats as document types naming their two exported types
+  (`LSItemContentTypes`) and the rest by extension; Linux gets the MIME types for its desktop
+  file (`Exec=… %F`) and installs `gladoffice.xml`, never electron-builder's own MIME file,
+  which would redefine every associated type (`application/pdf` and the rest).
+- **Layout.** `app.asar` holds `package.json` (`main: out/main.cjs`, `desktopName:
+gladoffice.desktop`, so Electron's `WM_CLASS` matches the desktop file), `out/main.cjs`,
+  `out/preload.cjs`, `dist/` and `dist-usercontent/`; the addon is
+  `native/gladoffice-desktop-node.node`, unpacked to `app.asar.unpacked/native/`. Beside the
+  asar in `resources/` (`process.resourcesPath`, the folder the main process hands the addon
+  as `resources` and `engine`): `gladoffice-engine` (`.exe` on Windows), `onnxruntime/`,
+  `tesseract/`, `pdfium/` and `licenses/` (`LICENSE.electron.txt`, `LICENSES.chromium.html`,
+  `THIRD-PARTY-NATIVE-NOTICES.txt`, `native-inventory.json`). The `.deb` and `.rpm` also
+  install the web build's notices in `/usr/share/doc/gladoffice/licenses`, the native ones in
+  `…/native-licenses`, the apt key in `/usr/share/gladoffice/gladoffice.gpg` and the MIME
+  definitions in `/usr/share/mime/packages/gladoffice.xml`, the paths `verify-deb.mjs` reads.
+- **The `.deb`.** electron-builder's own maintainer scripts (the `/usr/bin/gladoffice`
+  link, the sandbox helper's mode, the MIME and desktop databases, the AppArmor profile)
+  stay; `deb-apt-source.mjs` puts the debconf question, the config script and the apt
+  source step first in the same `postinst` and `postrm` (ours first, as sourcing
+  `confmodule` may restart the script; `db_stop` before the package's own steps print). It
+  depends on electron-builder's libraries and `debconf (>= 0.5) | debconf-2.0`, and
+  recommends nothing (no GStreamer).
+- **Windows associations.** electron-builder's `APP_ASSOCIATE` keeps no earlier default, so
+  `windows/file-associations.nsh` keeps it itself: `customInit` saves it as
+  `<class>_backup`, `customInstall` puts it back and adds the Open with entry, and
+  `customUnInstall` restores and cleans up, except when the old version's uninstaller runs
+  for an update (`--updated`), which leaves them to the new install.
+- **Update feeds.** With `publish` set to this repository's GitHub releases, a build writes
+  `latest-linux.yml` (AppImage), `latest.yml` (NSIS) and `latest-mac.yml` (the `.zip`
+  electron-updater installs on macOS) naming the versionless assets. The release workflow
+  signs each update package with minisign (`<asset>.minisig`); `release-assets.mjs` collects
+  the assets, their `.minisig` and the feeds, and refuses a feed naming a file that is not an
+  asset. The `.rpm` (`GladOffice-linux-x86_64.rpm`) and the `.dmg`
+  (`GladOffice-macos-<arch>.dmg`) are built but not in `release-assets.json` until the
+  Install dialog links them (an owner decision).
+- **Store package.** `msix.mjs <win-unpacked> <layout>` copies the whole unpacked app into
+  the layout beside `Assets/` and `AppxManifest.xml`; `Executable="gladoffice.exe"`.
+- **Where each is built.** Linux packages build on Linux (the `.rpm` needs `rpmbuild`);
+  the Windows and macOS configurations are written and checked here but built only in CI
+  (step 10, with the release workflows, which still run Tauri until then).
+- **Sizes.** `node apps/desktop/scripts/sizes.mjs <out>` measures the unpacked app and the
+  packages against Sizes and memory's budgets and fails over one; `package.mjs` runs it.
+- **First local build (2026-12-10, Linux x64, Electron 45.7.0).** A stand-in web build was used:
+  the step-1 dist without `templates/` and `fonts/`, plus the converter (365 MB; `app.asar`
+  467 MB). Measured: Electron runtime 269.2 MiB unpacked (the `electron` binary alone 235 MB;
+  over the 110 MB budget), addon + engine 16.8 MiB, `.deb` 405.2 MiB, AppImage 464.6 MiB (both
+  over budget). The runtime budget was set before Electron 45 was measured; the owner decides
+  the new budgets. `.rpm`, NSIS and macOS sizes come from CI.
+- **The .deb's feed entry.** The `.deb` is rebuilt after electron-builder wrote
+  `latest-linux.yml` (its debconf question), so `package.mjs` writes its new hash and size
+  into the feed.
+
+Acceptance (`node --test apps/desktop/scripts/*.test.mjs`): `the configuration is one
+electron-builder accepts`, `the fuses turn off running as Node and load the app only from its
+checked asar`, `Electron's locales are the 21 interface languages`, `the addon is unpacked
+from the asar and the engine and libraries are resources`, `the packages are named as the
+release assets, with no version`, `each system gets its form of the one association list`,
+`the association list is the Tauri app’s, and the shell opens every extension in it`, `the
+Linux packages install the MIME definitions, the apt key and the notices`, `the update feed
+names the .deb as rebuilt with its debconf question`, `an Electron .deb
+keeps its own maintainer steps after the debconf part`, `an update keeps the earlier default
+through the old version’s uninstaller`, `a build copies its packages, their signatures and
+the update feeds`, `a feed naming another file, or no package at all, fails`, `the sizes
+script measures Electron, the addon and engine, and each package against its budget`.
 
 ## What gets deleted
 
@@ -541,7 +731,8 @@ Sizes table updated):
 - **Unit (Vitest).** `packages/platform`'s Tauri tests become desktop transport tests with a
   fake `gladofficeDesktop`; `electron/` gets tests for the gate (unknown command, wrong frame,
   bad arguments refused), the protocol handler (no path outside `dist/`, headers present),
-  window state and the close guard.
+  window state and the close guard. They run in `bun run test:all`
+  (`bun run --filter @gladoffice/desktop test:electron`) and first in the desktop's `test`.
 - **E2E (Playwright's `_electron`), Linux only** (owner decision, 2026-12-10). A project
   `electron` in `e2e/desktop/` launches the packaged app with a temporary `userData` folder,
   headless under Xvfb, on Linux CI. The desktop is Chromium, so the web Chromium E2E already
@@ -599,6 +790,7 @@ parallel with step 1.
 | 9    | Deletion: the Tauri project, WebKitGTK workarounds, `fonts.rs`, `usercontent.rs`, OpenH264 per answer 1, the Linux media notices and their strings                       | −3,000 or more | 4           |
 | 10   | E2E `electron` project and desktop specs (full on Linux; a smoke on Windows and macOS: Tests), CI workflow                                                               | +700           | 8           |
 | 11   | Specs (the pages this one replaces), TODO, READMEs, the AGENTS.md line the owner approves                                                                                | docs           | 3           |
+| 12   | Spelling in the documents editor as upstream had it (owner decision 8), then Linux dictionaries from our own domain                                                      | +400           | 6           |
 
 About 59 agent hours in total, plus the owner's steps (Apple account, SignPath). The Alpha update ships after step 10 passes on Linux and Windows;
 macOS follows its signing.
@@ -606,7 +798,7 @@ macOS follows its signing.
 ### Step 1 probe (2026-12-10)
 
 `e2e/desktop/probe.spec.ts` (`bunx playwright test -c e2e/desktop/playwright.config.ts`,
-after `bun run --filter @gladoffice/desktop electron:build`). It asserts what the design
+after `bun run --filter @gladoffice/desktop electron:build` and `electron:addon`). It asserts what the design
 relies on and records the rest in `GLADOFFICE_PROBE_OUT`; `GLADOFFICE_PROBE_PHOTO` and
 `GLADOFFICE_PROBE_CLIP` add a local picture and clip (without them it makes a 6 MP picture
 itself and plays the repository's H.264/AAC fixture). On Linux it runs with no display
@@ -712,3 +904,25 @@ Research pages (`docs/research/beta-plans/cloud-storage.md` 146, 267; `speech-to
    the editors); Windows and macOS run a short smoke plus OS-integration checks. The web's
    full E2E stays on Linux in three browsers, with a real-Safari smoke on macOS and a Chrome
    or Edge smoke on Windows (Tests).
+8. Spelling, in the Alpha update, after the migration is merged: the desktop documents editor
+   gets back upstream's spelling (the page's own red lines over the whole document, headers,
+   footers and text boxes included; suggestions, Add to dictionary and the language choice in
+   its own menu; checked through Electron's spellchecker). Windows and macOS use the system's
+   checker. On Linux Chromium downloads Hunspell dictionaries from Google, so
+   `setSpellCheckerDictionaryDownloadURL` points at our own domain, serving the `.bdic` files
+   of Chromium's `hunspell_dictionaries` with each language's licence in NOTICE and on the
+   Licences & credits page; until they are hosted, Linux sets no spelling language and sends
+   no request. The web app keeps the browser's own spelling (no page API for it).
+9. Native compute carries over unchanged (steps 2 and 5). Two follow-ups: AI inference tries
+   the native GPU, then the page's WebGPU, then native CPU, adopted only once step 10 has
+   measured on a machine with a real GPU and display (AMD or Intel included) that WebGPU beats
+   native CPU (WebKitGTK had no WebGPU, so the Tauri app had no such step); and each native
+   image encoder whose format Chromium encodes itself (WebP, JPEG, PNG) is measured against
+   `convertToBlob` and deleted in step 9 when it is not clearly faster (AVIF stays native).
+   Measured 2026-12-10 (`../tmp/electron/encoders-vs-chromium.md`): the only native one is the
+   OCR pages' PNG in `native_pdf_render`, 87 ms a 300 dpi page against Chromium's 126 ms (under
+   1 % of a page's OCR, files 2.2× larger), so step 9 deletes it and the native OCR render
+   route it justified, and the page encodes OCR pages with `convertToBlob` instead of
+   `encodeRgbaAsPng` (212 ms), on the web too.
+10. The shell-frame-only commands (`keychain_*`, `agent_*`, `bridge_*`, `clear_app_data`; IPC
+    calls) are confirmed: an editor frame never calls them, as AI keys stay in the shell (ai.md).

@@ -18,6 +18,9 @@ const ISOLATION = {
   'Cross-Origin-Embedder-Policy': 'require-corp',
   'Cross-Origin-Resource-Policy': 'same-origin',
   'X-Content-Type-Options': 'nosniff',
+  // as the web build's _headers
+  'Referrer-Policy': 'no-referrer',
+  'Permissions-Policy': 'camera=(), microphone=(self), geolocation=(), payment=()',
 }
 
 // Tauri's IPC and its Windows address of the content scheme mean nothing in Electron
@@ -27,18 +30,21 @@ const TAURI_SOURCES = new Set([
   'http://gladoffice-content.localhost',
 ])
 
-/** The apps' CSP (`siteCsp(BASE_CSP, …)`, scripts/app-web.mjs) without Tauri's sources. */
+/**
+ * The apps' CSP (`siteCsp(BASE_CSP, …)`, scripts/app-web.mjs) without Tauri's sources, framed
+ * by the app only, as the web build's _headers says.
+ */
 export function desktopCsp(csp: string): string {
-  return csp
-    .split(';')
-    .map((part) =>
-      part
-        .trim()
-        .split(/\s+/)
-        .filter((source) => !TAURI_SOURCES.has(source))
-        .join(' '),
-    )
-    .join('; ')
+  const parts = csp.split(';').map((part) =>
+    part
+      .trim()
+      .split(/\s+/)
+      .filter((source) => !TAURI_SOURCES.has(source))
+      .join(' '),
+  )
+  if (!parts.some((part) => part.startsWith('frame-ancestors')))
+    parts.push("frame-ancestors 'self'")
+  return parts.join('; ')
 }
 
 /** `csp` with the hash of each inline script in `html`, as Tauri added them to its pages */
@@ -53,15 +59,20 @@ function withInlineScripts(csp: string, html: string): string {
   )
 }
 
-/** The real path of `path` under `root`, or null when it leaves it (dot segments, a symlink). */
+/** `path` under `root`, or null when it leaves it (dot segments, a symlink). */
 async function inside(root: string, path: string): Promise<string | null> {
   const file = resolve(root, `.${path}`)
   if (file !== root && !file.startsWith(root + sep)) return null
+  return (await linkedOut(root, file)) ? null : file
+}
+
+/** Whether `file`, a path under `root`, is a link (or under one) to a place outside it. */
+async function linkedOut(root: string, file: string): Promise<boolean> {
   try {
     const [real, realRoot] = await Promise.all([realpath(file), realpath(root)])
-    return real === realRoot || real.startsWith(realRoot + sep) ? real : null
+    return real !== realRoot && !real.startsWith(realRoot + sep)
   } catch {
-    return file
+    return false
   }
 }
 
@@ -110,7 +121,8 @@ export async function serveApp(root: string, csp: string, request: Request): Pro
     file = join(root, 'index.html')
     info = await stat(file).catch(() => null)
   }
-  if (!info?.isFile()) return notFound(headers)
+  // a folder's index or the app page may itself be a link out
+  if (!info?.isFile() || (await linkedOut(root, file))) return notFound(headers)
   headers['Content-Type'] = contentType(file)
   if (file.endsWith('.html')) {
     const html = await readFile(file, 'utf8')
@@ -130,25 +142,35 @@ export async function serveApp(root: string, csp: string, request: Request): Pro
   return new Response(body, { status: range ? 206 : 200, headers })
 }
 
-const pageHeaders = new Map<string, Promise<Record<string, Record<string, string>>>>()
+const pageHeaders = new Map<string, Record<string, Record<string, string>>>()
+
+/** `desktop-headers.json`, kept once read; a missing one is read again next time (a rebuild) */
+async function headersOf(root: string): Promise<Record<string, Record<string, string>>> {
+  const known = pageHeaders.get(root)
+  if (known) return known
+  try {
+    const read = JSON.parse(await readFile(join(root, 'desktop-headers.json'), 'utf8'))
+    pageHeaders.set(root, read)
+    return read
+  } catch {
+    return {}
+  }
+}
 
 /**
  * A request to `gladoffice-content://localhost/…`: only the pages `desktop-headers.json`
- * names, each with its own policy and sandbox (apps/web/config/usercontent.ts).
+ * names, each with its own policy and sandbox (apps/web/config/usercontent.ts), and framed
+ * by the app only (the file, shared with the mobile app, names no ancestors).
  */
 export async function serveContent(root: string, request: Request): Promise<Response> {
   const url = new URL(request.url)
   const name = url.pathname.replace(/^\//, '')
-  if (!pageHeaders.has(root))
-    pageHeaders.set(
-      root,
-      readFile(join(root, 'desktop-headers.json'), 'utf8').then(
-        (text) => JSON.parse(text) as Record<string, Record<string, string>>,
-        () => ({}),
-      ),
-    )
-  const pages = await pageHeaders.get(root)!
+  const pages = await headersOf(root)
   if (url.host !== CONTENT_HOST || !Object.hasOwn(pages, name) || name.includes('/'))
     return notFound({})
-  return new Response(await readFile(join(root, name)), { status: 200, headers: pages[name] })
+  const headers = { ...pages[name] }
+  const policy = headers['Content-Security-Policy']
+  if (policy && !policy.includes('frame-ancestors'))
+    headers['Content-Security-Policy'] = `${policy}; frame-ancestors app://${APP_HOST}`
+  return new Response(await readFile(join(root, name)), { status: 200, headers })
 }

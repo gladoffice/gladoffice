@@ -10,6 +10,8 @@ const listeners = new Map<string, Set<Listener>>()
 let answer: (command: string, args: unknown) => unknown = () => null
 let computePorts = 0
 let windowEvents: EventTarget
+const transfers: unknown[] = []
+let lastPort: MessagePort | undefined
 
 const emit = (event: string, payload: unknown) =>
   listeners.get(event)?.forEach((listener) => listener(payload))
@@ -31,12 +33,18 @@ function fakeElectron(serve?: (message: Record<string, unknown>, port: MessagePo
       listeners.get(event)!.add(listener)
       return () => void listeners.get(event)!.delete(listener)
     },
-    computePort(nonce: string) {
+    async computePort(request: string) {
       computePorts++
       const { port1, port2 } = new MessageChannel()
       port1.onmessage = ({ data }) => serve?.(data as Record<string, unknown>, port1)
+      const post = port2.postMessage.bind(port2) as (message: unknown, transfer?: unknown) => void
+      port2.postMessage = ((message: unknown, transfer?: unknown) => {
+        transfers.push(transfer)
+        post(message, transfer)
+      }) as typeof port2.postMessage
+      lastPort = port1
       windowEvents.dispatchEvent(
-        new MessageEvent('message', { data: { computePort: nonce }, ports: [port2] }),
+        new MessageEvent('message', { data: { gladofficeComputePort: request }, ports: [port2] }),
       )
     },
   }
@@ -57,6 +65,9 @@ afterEach(() => {
   listeners.clear()
   answer = () => null
   computePorts = 0
+  transfers.length = 0
+  lastPort?.close()
+  lastPort = undefined
 })
 
 const inElectron = (serve?: Parameters<typeof fakeElectron>[0]) =>
@@ -113,14 +124,14 @@ describe('desktop transport (docs/spec/desktop-electron.md, Page transport)', ()
     expect(calls).toEqual([{ command: 'fetch_cancel', args: { id: 'x' } }])
   })
 
-  it('Electron: native calls go on the compute port, with a copy of the bytes, and progress comes on it', async () => {
+  it('Electron: native calls go on the compute port without a transfer, and progress comes on it', async () => {
     inElectron((message, port) => {
       if (message.command === 'native_caps')
-        return port.postMessage({ id: message.id, result: { version: 1, onnx: null } })
+        return port.postMessage({ id: message.id, value: { version: 1, onnx: null } })
       port.postMessage({ event: 'native-ocr-progress', payload: 0.5 })
       if (message.command === 'native_ocr_recognize') {
         const bytes = message.bytes as Uint8Array
-        return port.postMessage({ id: message.id, result: bytes.map((byte) => byte * 2) })
+        return port.postMessage({ id: message.id, bytes: bytes.map((byte) => byte * 2).buffer })
       }
       port.postMessage({ id: message.id, error: 'no such engine' })
     })
@@ -137,7 +148,26 @@ describe('desktop transport (docs/spec/desktop-electron.md, Page transport)', ()
     expect(progress).toEqual([0.5])
     await expect(invokeNative('native_trace_run', bytes)).rejects.toBe('no such engine')
     expect(computePorts).toBe(1)
+    expect(transfers.every((transfer) => transfer === undefined)).toBe(true)
     expect(calls).toEqual([])
+  })
+
+  it('Electron: a closed compute port rejects the calls in flight and the next call opens a new one', async () => {
+    let first = true
+    inElectron((message, port) => {
+      // the first process ends mid-call; the next one answers
+      if (first) {
+        first = false
+        return port.close()
+      }
+      port.postMessage({ id: message.id, bytes: new Uint8Array([9]).buffer })
+    })
+    const { invokeNative } = await import('../src/native-compute')
+    await expect(invokeNative('native_trace_run', new Uint8Array([1]))).rejects.toBe(
+      'The compute process ended.',
+    )
+    expect([...(await invokeNative('native_trace_run', new Uint8Array([1])))]).toEqual([9])
+    expect(computePorts).toBe(2)
   })
 
   it('Electron: an agent’s messages come in order, those before agent_start’s answer included, and no other agent’s', async () => {

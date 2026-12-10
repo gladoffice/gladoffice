@@ -14,6 +14,8 @@ if [ "$1" = configure ]; then
   if [ -e /usr/share/debconf/confmodule ]; then
     . /usr/share/debconf/confmodule
     db_get gladoffice/add-repository || RET=true
+    # debconf owns stdout until it stops; the package's own steps after ours print
+    db_stop || true
   fi
   if [ "$RET" = true ]; then
     # the key follows each release, so a new signing key reaches every install

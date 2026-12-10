@@ -19,6 +19,8 @@ export interface UpdateInfo {
   mode: UpdateMode
   package: UpdatePackage
   aptSource: boolean
+  /** the first-run question was answered (docs/spec/desktop-electron.md, First run) */
+  answered: boolean
   status: UpdateStatus
 }
 
@@ -73,19 +75,35 @@ export function updateNotice(status: UpdateStatus): UpdateLine | undefined {
 
 export const updateInfo = () => appCommand<UpdateInfo>('updates_get')
 export const checkForUpdates = () => appCommand<UpdateStatus>('updates_check')
+/** also answers the first-run question, wherever the mode is chosen */
 export const setUpdateMode = (mode: UpdateMode) => appCommand('updates_set_mode', { mode })
 export const runUpdateCommand = (command: 'updates_install' | 'updates_open_download') =>
   appCommand<UpdateStatus | undefined>(command)
+export const skipUpdate = (version: string) => appCommand('updates_skip', { version })
+
+/** a `.deb` with our apt source and the Store's package never check, so never ask */
+export const asksFirstRun = (info: Pick<UpdateInfo, 'answered' | 'package' | 'aptSource'>) =>
+  !info.answered && info.package !== 'store' && !(info.package === 'deb' && info.aptSource)
 
 /** The status the app reports, for the dialog while it is open. */
 let watcher: ((status: UpdateStatus) => void) | undefined
 export const watchUpdates = (listener: typeof watcher) => (watcher = listener)
 
-/** Listen for the app's own checks; `show` puts up the notice. */
-export function listenForUpdates(show: (line: UpdateLine) => void): Promise<void> {
+/**
+ * Listen for the app's own checks: a version this package installs goes to `ask` (Ask me,
+ * docs/spec/desktop-electron.md); anything else worth telling, `show` puts up as a notice.
+ */
+export function listenForUpdates(
+  show: (line: UpdateLine) => void,
+  ask: (version: string) => void,
+): Promise<void> {
   return onUpdateStatus((payload) => {
     const status = payload as UpdateStatus
     watcher?.(status)
+    if (status.state === 'available' && status.action === 'offer') {
+      ask(status.version)
+      return
+    }
     const line = updateNotice(status)
     if (line) show(line)
   })

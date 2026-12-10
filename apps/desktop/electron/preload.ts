@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // The page's one way to the main process (docs/spec/desktop-electron.md, Preload): functions
 // only, so no ipcRenderer, event or Node object ever reaches the page.
-import { contextBridge, ipcRenderer, webUtils } from 'electron'
+import { type IpcRendererEvent, contextBridge, ipcRenderer, webUtils } from 'electron'
+
+const COMPUTE_PORT = 'gladoffice:compute-port'
 
 contextBridge.exposeInMainWorld(
   'gladofficeDesktop',
@@ -26,12 +28,20 @@ contextBridge.exposeInMainWorld(
       if (path) ipcRenderer.send('gladoffice:dropped', path)
       return path
     },
-    computePort: (nonce: string): void => ipcRenderer.send('gladoffice:compute-port', nonce),
+    // contextBridge turns a MessagePort into an empty object, so the port reaches the page as
+    // a window message (desktop-electron.md, The compute process)
+    async computePort(request: string): Promise<void> {
+      const port = await new Promise<MessagePort>((resolve, reject) => {
+        const handler = (event: IpcRendererEvent, answer: { request: string; error?: string }) => {
+          if (answer.request !== request) return
+          ipcRenderer.off(COMPUTE_PORT, handler)
+          if (event.ports[0]) resolve(event.ports[0])
+          else reject(new Error(answer.error ?? 'No compute port.'))
+        }
+        ipcRenderer.on(COMPUTE_PORT, handler)
+        ipcRenderer.send(COMPUTE_PORT, request)
+      })
+      window.postMessage({ gladofficeComputePort: request }, location.origin, [port])
+    },
   }),
-)
-
-// contextBridge cannot pass a MessagePort: it reaches the page as a window message, marked
-// with the nonce of the page that asked (docs/spec/desktop-electron.md, How the port arrives)
-ipcRenderer.on('gladoffice:compute-port', (event, nonce: unknown) =>
-  window.postMessage({ computePort: nonce }, location.origin, [...event.ports]),
 )

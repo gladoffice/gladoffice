@@ -600,6 +600,16 @@ export default {
     'Đã cài đặt từ gói .deb: trình cập nhật phần mềm của hệ thống sẽ cài đặt các phiên bản mới.',
   appUpdatesDebManual:
     'Đã cài đặt từ gói .deb: GladOffice sẽ báo cho bạn khi có phiên bản mới và cung cấp liên kết tải xuống.',
+  updateSettingTitle: 'How should GladOffice update?',
+  updateSettingMode_auto: 'Check and install automatically (recommended)',
+  updateSettingMode_notify: 'Ask me when there is a new version',
+  updateSettingLater: 'You can change this later in Download & storage › Updates.',
+  updateReadyTitle: 'GladOffice {version} is ready to update.',
+  updateReadyWhatsNew: "What's new",
+  updateReadyStopAsking: "Don't ask again",
+  updateReadyNow: 'Update now',
+  updateReadyLater: 'Later',
+  updateReadyOff: 'Updates are off. You can turn them back on in Download & storage › Updates.',
   appUpdatesStore: 'Ứng dụng tự động cập nhật qua Microsoft Store',
   appStorageClearCached: 'Xóa mẫu, phông chữ, hình ảnh và nhạc đã lưu trong bộ nhớ đệm',
   appStorageClearCachedWithSize:

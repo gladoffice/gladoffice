@@ -591,6 +591,16 @@ export default {
   appUpdatesDebApt: 'مثبّت من حزمة ‎.deb‎: يثبّت مُحدِّث البرامج في نظامك الإصدارات الجديدة.',
   appUpdatesDebManual:
     'مثبّت من حزمة ‎.deb‎: يخبرك GladOffice بوجود إصدار جديد ويوفّر رابط تنزيله.',
+  updateSettingTitle: 'How should GladOffice update?',
+  updateSettingMode_auto: 'Check and install automatically (recommended)',
+  updateSettingMode_notify: 'Ask me when there is a new version',
+  updateSettingLater: 'You can change this later in Download & storage › Updates.',
+  updateReadyTitle: 'GladOffice {version} is ready to update.',
+  updateReadyWhatsNew: "What's new",
+  updateReadyStopAsking: "Don't ask again",
+  updateReadyNow: 'Update now',
+  updateReadyLater: 'Later',
+  updateReadyOff: 'Updates are off. You can turn them back on in Download & storage › Updates.',
   appUpdatesStore: 'يتولى Microsoft Store تحديث التطبيق تلقائيًا',
   appStorageClearCached: 'مسح القوالب والخطوط والصور والموسيقى المخزّنة مؤقتًا',
   appStorageClearCachedWithSize:

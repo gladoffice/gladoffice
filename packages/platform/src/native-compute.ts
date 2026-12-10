@@ -38,38 +38,53 @@ const META_HEADER = 'x-native-meta'
 
 let probe: Promise<NativeCaps | null> | undefined
 
-// Electron: the compute port (docs/spec/desktop-electron.md, Native compute and the bytes frame)
+// Electron: the compute port (docs/spec/desktop-electron.md, The compute process)
 type PortMessage =
-  { id: number; result?: unknown; error?: unknown } | { event: string; payload: unknown }
+  | { id: number; bytes?: ArrayBuffer; value?: unknown; error?: unknown }
+  | { event: string; payload: unknown }
 let port: Promise<MessagePort> | undefined
 let lastCall = 0
 const calls = new Map<number, { resolve(value: unknown): void; reject(error: unknown): void }>()
 const progress = new Map<string, Set<(payload: unknown) => void>>()
 
 function computePort(app: ElectronDesktop): Promise<MessagePort> {
-  return (port ??= new Promise((resolve) => {
+  const opening = (port ??= new Promise<MessagePort>((resolve, reject) => {
     // the preload posts it to the window holding the app (the top one for an editor frame)
     const target = appIpc()!.window as unknown as Window
-    const nonce = crypto.randomUUID()
+    const request = crypto.randomUUID()
     const take = (event: MessageEvent) => {
-      if ((event.data as { computePort?: unknown } | null)?.computePort !== nonce) return
+      const data = event.data as { gladofficeComputePort?: unknown } | null
+      if (data?.gladofficeComputePort !== request || !event.ports[0]) return
       target.removeEventListener('message', take)
-      const opened = event.ports[0]!
+      const opened = event.ports[0]
       opened.onmessage = ({ data }: MessageEvent<PortMessage>) => {
         if ('event' in data)
           return progress.get(data.event)?.forEach((heard) => heard(data.payload))
         const call = calls.get(data.id)
         calls.delete(data.id)
         if ('error' in data) call?.reject(data.error)
-        else call?.resolve(data.result)
+        else call?.resolve('bytes' in data ? data.bytes : data.value)
       }
+      // the compute process ended: its calls fail to the WASM path, the next call asks anew
+      opened.addEventListener('close', () => {
+        if (port === opening) port = undefined
+        for (const call of calls.values()) call.reject('The compute process ended.')
+        calls.clear()
+      })
       resolve(opened)
     }
     target.addEventListener('message', take)
-    app.computePort(nonce)
+    app.computePort(request).catch((error: unknown) => {
+      target.removeEventListener('message', take)
+      if (port === opening) port = undefined
+      reject(error)
+    })
   }))
+  return opening
 }
 
+/** The one way a native call reaches the compute process, so a later path for large bytes
+ * changes only this. No buffer is transferred: Electron 45 then delivers the message as null. */
 async function onPort(
   app: ElectronDesktop,
   command: string,
@@ -78,11 +93,9 @@ async function onPort(
 ): Promise<unknown> {
   const opened = await computePort(app)
   const id = ++lastCall
-  // a copy is transferred: the caller's bytes stay whole for the WASM path
-  const copy = bytes?.slice()
   return new Promise((resolve, reject) => {
     calls.set(id, { resolve, reject })
-    opened.postMessage({ id, command, meta, bytes: copy }, copy ? [copy.buffer] : [])
+    opened.postMessage({ id, command, meta, bytes })
   })
 }
 

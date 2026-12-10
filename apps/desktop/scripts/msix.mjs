@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // The Microsoft Store package's layout (docs/spec/desktop.md, Microsoft Store package
-// (MSIX)): the app, its logos and an AppxManifest.xml made from tauri.conf.json and
-// store.json. The Windows SDK's makeappx packs the folder into the MSIX the Store signs.
+// (MSIX)): the Electron app electron-builder unpacked (win-unpacked), its logos and an
+// AppxManifest.xml made from electron-builder.json and store.json
+// (docs/spec/desktop-electron.md, Packaging and signing). The Windows SDK's makeappx packs the
+// folder into the MSIX the Store signs.
 //
-//   node scripts/msix.mjs <gladoffice.exe> <layout dir> [<out dir>]
+//   node scripts/msix.mjs <win-unpacked dir> <layout dir> [<out dir>]
 //
 // With <out dir> (Windows only) it also packs <out dir>/<store.json asset>.
 import { execFileSync } from 'node:child_process'
@@ -16,7 +18,7 @@ import {
   readdirSync,
   writeFileSync,
 } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8')
@@ -72,11 +74,23 @@ const escape = (text) =>
     .replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;')
 
-/** AppxManifest.xml for the app described by `config` (tauri.conf.json) and `store`. */
+/** The app as the manifest describes it: electron-builder.json and the package's version. */
+export function appConfig() {
+  const builder = JSON.parse(read('../electron-builder.json'))
+  return {
+    productName: builder.productName,
+    executableName: builder.executableName,
+    description: builder.linux.synopsis,
+    fileAssociations: builder.fileAssociations,
+    version: JSON.parse(read('../package.json')).version,
+  }
+}
+
+/** AppxManifest.xml for the app described by `config` (appConfig) and `store`. */
 export function appxManifest(config, store) {
   const identity = storeIdentity(store)
-  const { productName, mainBinaryName, bundle } = config
-  const associations = bundle.fileAssociations.map(
+  const { productName, executableName, description } = config
+  const associations = config.fileAssociations.map(
     ({ ext, name, mimeType }) => `        <uap:Extension Category="windows.fileTypeAssociation">
           <uap:FileTypeAssociation Name="${escape(ext[0])}">
             <uap:DisplayName>${escape(name)}</uap:DisplayName>
@@ -106,8 +120,8 @@ ${ext.map((one) => `              <uap:FileType ContentType="${escape(mimeType.t
 ${store.languages.map((language) => `    <Resource Language="${escape(language)}"/>`).join('\n')}
   </Resources>
   <Applications>
-    <Application Id="GladOffice" Executable="${escape(mainBinaryName)}.exe" EntryPoint="Windows.FullTrustApplication">
-      <uap:VisualElements DisplayName="${escape(productName)}" Description="${escape(bundle.shortDescription)}" BackgroundColor="transparent" Square150x150Logo="Assets\\Square150x150Logo.png" Square44x44Logo="Assets\\Square44x44Logo.png"/>
+    <Application Id="GladOffice" Executable="${escape(executableName)}.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements DisplayName="${escape(productName)}" Description="${escape(description)}" BackgroundColor="transparent" Square150x150Logo="Assets\\Square150x150Logo.png" Square44x44Logo="Assets\\Square44x44Logo.png"/>
       <Extensions>
 ${associations.join('\n')}
       </Extensions>
@@ -120,24 +134,23 @@ ${associations.join('\n')}
 `
 }
 
-/** Writes the package layout for `exe` into `dir`. */
+/**
+ * Writes the package layout for the unpacked app `app` into `dir`: the whole app, as the
+ * NSIS installer installs it (the executable, Electron's files, resources/ with app.asar, the
+ * addon, the engine and the native libraries).
+ */
 export function msixLayout(
-  exe,
+  app,
   dir,
-  {
-    config = JSON.parse(read('../src-tauri/tauri.conf.json')),
-    store = JSON.parse(read('../store.json')),
-  } = {},
+  { config = appConfig(), store = JSON.parse(read('../store.json')) } = {},
 ) {
   const manifest = appxManifest(config, store)
+  if (!existsSync(join(app, `${config.executableName}.exe`)))
+    throw new Error(
+      `${app} has no ${config.executableName}.exe: give electron-builder's win-unpacked`,
+    )
+  cpSync(app, dir, { recursive: true })
   mkdirSync(join(dir, 'Assets'), { recursive: true })
-  copyFileSync(exe, join(dir, `${config.mainBinaryName}.exe`))
-  // the native libraries the build copies beside the executable (tauri.windows.conf.json;
-  // docs/spec/native-compute.md: ONNX Runtime, OCR, PDF rendering)
-  for (const folder of ['onnxruntime', 'tesseract', 'pdfium']) {
-    const from = join(dirname(exe), folder)
-    if (existsSync(from)) cpSync(from, join(dir, folder), { recursive: true })
-  }
   for (const logo of LOGOS)
     copyFileSync(
       fileURLToPath(new URL(`../src-tauri/icons/${logo}`, import.meta.url)),
@@ -166,15 +179,13 @@ export function makeappxPath(kits) {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const [exe, dir, out] = process.argv.slice(2)
-  if (!exe || !dir) {
-    console.error('Usage: node scripts/msix.mjs <gladoffice.exe> <layout dir> [<out dir>]')
+  const [app, dir, out] = process.argv.slice(2)
+  if (!app || !dir) {
+    console.error('Usage: node scripts/msix.mjs <win-unpacked dir> <layout dir> [<out dir>]')
     process.exit(2)
   }
-  const identity = msixLayout(exe, dir)
-  console.log(
-    `${dir}: ${identity.name} ${msixVersion(JSON.parse(read('../src-tauri/tauri.conf.json')).version)}`,
-  )
+  const identity = msixLayout(app, dir)
+  console.log(`${dir}: ${identity.name} ${msixVersion(appConfig().version)}`)
   if (identity.check)
     console.log(
       '::warning::apps/desktop/store.json has no Store identity: this MSIX is a check package and Partner Center refuses it (docs/spec/desktop.md, Owner steps for the Microsoft Store)',

@@ -46,7 +46,8 @@ interface TauriInternals {
 export interface ElectronDesktop {
   invoke(command: string, args?: unknown, body?: Uint8Array): Promise<unknown>
   on(event: string, listener: (payload: unknown) => void): () => void
-  computePort(nonce: string): void
+  /** posts `{ gladofficeComputePort: request }` with a port to the window holding the app */
+  computePort(request: string): Promise<void>
 }
 
 export const electron = () => appIpc()?.window.gladofficeDesktop as ElectronDesktop | undefined
@@ -135,6 +136,7 @@ export async function onWindowCloseRequested(prepare: () => Promise<unknown>): P
 export type AppCommand =
   | 'updates_get'
   | 'updates_set_mode'
+  | 'updates_skip'
   | 'updates_check'
   | 'updates_install'
   | 'updates_open_download'

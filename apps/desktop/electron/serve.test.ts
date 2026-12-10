@@ -22,9 +22,14 @@ writeFileSync(join(dist, 'pdf', 'index.html'), '<!doctype html><p>pdf</p>')
 writeFileSync(join(dist, 'assets', 'home.js'), 'export {}')
 writeFileSync(join(dist, 'assets', 'worker.mjs'), 'export {}')
 writeFileSync(join(dist, 'assets', 'engine.wasm'), new Uint8Array([0, 97, 115, 109]))
-writeFileSync(join(dist, 'clip.mp4'), new Uint8Array(Array.from({ length: 100 }, (_, i) => i)))
+writeFileSync(join(dist, 'clip.mp4'), new Uint8Array([0]))
+writeFileSync(join(dist, 'range.bin'), new Uint8Array(Array.from({ length: 100 }, (_, i) => i)))
 writeFileSync(join(base, 'secret.txt'), 'secret')
 symlinkSync(join(base, 'secret.txt'), join(dist, 'out.txt'))
+// a folder inside whose index is a link to a page outside
+mkdirSync(join(dist, 'sub'))
+writeFileSync(join(base, 'outside.html'), '<p>outside</p>')
+symlinkSync(join(base, 'outside.html'), join(dist, 'sub', 'index.html'))
 writeFileSync(join(content, 'show.abc.html'), '<p>show</p>')
 writeFileSync(
   join(content, 'desktop-headers.json'),
@@ -49,6 +54,10 @@ describe('the app scheme', () => {
       expect(response.headers.get('Cross-Origin-Resource-Policy'), path).toBe('same-origin')
       expect(response.headers.get('Content-Security-Policy'), path).toContain("default-src 'self'")
       expect(response.headers.get('X-Content-Type-Options'), path).toBe('nosniff')
+      expect(response.headers.get('Referrer-Policy'), path).toBe('no-referrer')
+      expect(response.headers.get('Permissions-Policy'), path).toBe(
+        'camera=(), microphone=(self), geolocation=(), payment=()',
+      )
     }
   })
 
@@ -85,31 +94,35 @@ describe('the app scheme', () => {
     expect((await app('/assets/home.js')).headers.get('Content-Security-Policy')).toBe(CSP)
   })
 
-  it('no path outside dist: dot segments, encoded ones, a symlink out, another host', async () => {
-    for (const path of ['/../secret.txt', '/%2e%2e/secret.txt', '/assets/..%2f..%2fsecret.txt'])
-      expect((await app(path)).status, path).not.toBe(200)
+  it('no path outside dist: encoded dot segments, a symlink out, a linked index, another host', async () => {
+    // encoded slashes survive the URL parser, so these reach the path check itself: without
+    // it each would read base/secret.txt
+    for (const path of ['/..%2fsecret.txt', '/%2e%2e%2fsecret.txt', '/assets/..%2f..%2fsecret.txt'])
+      expect((await app(path)).status, path).toBe(404)
     expect((await app('/out.txt')).status).toBe(404)
+    for (const path of ['/sub/', '/sub', '/sub/index.html'])
+      expect((await app(path)).status, path).toBe(404)
     const other = await serveApp(dist, CSP, new Request('app://other/index.html'))
     expect(other.status).toBe(404)
   })
 
   it('answers a byte range with 206, and an unsatisfiable one with 416', async () => {
-    const part = await app('/clip.mp4', { headers: { Range: 'bytes=10-19' } })
+    const part = await app('/range.bin', { headers: { Range: 'bytes=10-19' } })
     expect(part.status).toBe(206)
     expect(part.headers.get('Content-Range')).toBe('bytes 10-19/100')
     expect(part.headers.get('Content-Length')).toBe('10')
     expect([...new Uint8Array(await part.arrayBuffer())]).toEqual([
       10, 11, 12, 13, 14, 15, 16, 17, 18, 19,
     ])
-    const tail = await app('/clip.mp4', { headers: { Range: 'bytes=-5' } })
+    const tail = await app('/range.bin', { headers: { Range: 'bytes=-5' } })
     expect([...new Uint8Array(await tail.arrayBuffer())]).toEqual([95, 96, 97, 98, 99])
-    const open = await app('/clip.mp4', { headers: { Range: 'bytes=98-' } })
+    const open = await app('/range.bin', { headers: { Range: 'bytes=98-' } })
     expect(open.headers.get('Content-Range')).toBe('bytes 98-99/100')
-    const whole = await app('/clip.mp4')
+    const whole = await app('/range.bin')
     expect(whole.status).toBe(200)
     expect(whole.headers.get('Accept-Ranges')).toBe('bytes')
     expect((await whole.arrayBuffer()).byteLength).toBe(100)
-    const beyond = await app('/clip.mp4', { headers: { Range: 'bytes=100-' } })
+    const beyond = await app('/range.bin', { headers: { Range: 'bytes=100-' } })
     expect(beyond.status).toBe(416)
     expect(beyond.headers.get('Content-Range')).toBe('bytes */100')
   })
@@ -132,6 +145,22 @@ describe('the content scheme', () => {
     )
     expect(other.status).toBe(404)
   })
+
+  it('a page may be framed by the app only', async () => {
+    const policy = (await page('/show.abc.html')).headers.get('Content-Security-Policy')!
+    expect(policy).toContain('frame-ancestors app://gladoffice')
+  })
+
+  it('a missing header file is read again on the next request', async () => {
+    const later = join(base, 'later')
+    mkdirSync(later)
+    const show = () =>
+      serveContent(later, new Request('gladoffice-content://localhost/show.abc.html'))
+    expect((await show()).status).toBe(404)
+    writeFileSync(join(later, 'show.abc.html'), '<p>show</p>')
+    writeFileSync(join(later, 'desktop-headers.json'), JSON.stringify({ 'show.abc.html': {} }))
+    expect((await show()).status).toBe(200)
+  })
 })
 
 describe('the desktop CSP', () => {
@@ -139,6 +168,8 @@ describe('the desktop CSP', () => {
     const csp = desktopCsp(
       "connect-src 'self' ipc: http://ipc.localhost blob:; frame-src 'self' blob: https: gladoffice-content: http://gladoffice-content.localhost",
     )
-    expect(csp).toBe("connect-src 'self' blob:; frame-src 'self' blob: https: gladoffice-content:")
+    expect(csp).toBe(
+      "connect-src 'self' blob:; frame-src 'self' blob: https: gladoffice-content:; frame-ancestors 'self'",
+    )
   })
 })

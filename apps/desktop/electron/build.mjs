@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Bundles the main process and the preload into electron/out/ (docs/spec/desktop-electron.md,
+// Bundles the main process, the preload and the compute process into electron/out/ (docs/spec/desktop-electron.md,
 // Process model). A sandboxed preload cannot load modules, so each is one CommonJS file.
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
@@ -28,3 +28,4 @@ await build({
   },
 })
 await build({ ...shared, entryPoints: [`${here}preload.ts`], outfile: `${here}out/preload.cjs` })
+await build({ ...shared, entryPoints: [`${here}compute.ts`], outfile: `${here}out/compute.cjs` })

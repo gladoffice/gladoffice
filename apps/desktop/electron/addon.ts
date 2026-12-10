@@ -50,30 +50,50 @@ export interface Addon {
   [command: string]: unknown
 }
 
-const LIBRARY: Record<string, string> = {
-  linux: 'libgladoffice_desktop_node.so',
-  darwin: 'libgladoffice_desktop_node.dylib',
-  win32: 'gladoffice_desktop_node.dll',
-}
 const ENGINE = process.platform === 'win32' ? 'gladoffice-engine.exe' : 'gladoffice-engine'
 
-/** The addon and the engine binary: beside the packaged app, or cargo's debug build. */
+/**
+ * The addon and the engine binary: beside the packaged app, or this checkout's copies
+ * (`electron:addon`), never a shared cargo target's, which another branch may have built.
+ */
 export function nativeFiles(packaged: boolean, resources: string, desktop: string) {
-  if (packaged)
-    return {
-      addon: join(resources, 'gladoffice-desktop-node.node'),
-      engine: join(resources, ENGINE),
-    }
-  const target = process.env.CARGO_TARGET_DIR ?? join(desktop, 'native', 'target')
+  const folder = packaged ? resources : join(desktop, 'electron', 'out')
   return {
-    addon: process.env.GLADOFFICE_ADDON ?? join(target, 'debug', LIBRARY[process.platform] ?? ''),
-    engine: join(target, 'debug', ENGINE),
+    addon:
+      (!packaged && process.env.GLADOFFICE_ADDON) || join(folder, 'gladoffice-desktop-node.node'),
+    engine: join(folder, ENGINE),
   }
 }
 
+/** The main process's own steps, which it calls outside the gate's checks. */
+const STEPS = [
+  'start',
+  'pageLoading',
+  'shutdown',
+  'launchArgs',
+  'launchFiles',
+  'fileDropped',
+  'dialogStart',
+  'plainName',
+  'folderDialogStart',
+  'filesPicked',
+  'folderPicked',
+] as const
+
+export function missingSteps(exports: Record<string, unknown>): string[] {
+  return STEPS.filter((name) => typeof exports[name] !== 'function')
+}
+
 export function loadAddon(file: string): Addon {
-  const module = { exports: {} }
+  const module = { exports: {} as Record<string, unknown> }
   // dlopen, as require() takes only a `.node` name and the bundle has no require of its own
   process.dlopen(module, file)
+  // an addon from another build fails here, at start, and not as a crash on first use
+  const missing = missingSteps(module.exports)
+  if (missing.length)
+    throw new Error(
+      `The desktop addon ${file} is from another build: it lacks ${missing.join(', ')}. ` +
+        'Run `bun run --filter @gladoffice/desktop electron:addon`.',
+    )
   return module.exports as Addon
 }
