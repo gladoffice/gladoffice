@@ -6,7 +6,7 @@
  */
 import { imageOpCatalogBody, imageOps, needText, type Need } from '@gladoffice/image-editor/agent'
 import { APP_RUNTIME } from '../op-errors'
-import { cutoutModelDir, denoiseModelDir, pictureLibrary } from '../resources'
+import { cutoutModelDir, pictureLibrary } from '../resources'
 import {
   FIELD_NOTATION,
   groupExamples,
@@ -46,17 +46,16 @@ function catalogFor(pictures: boolean): OpCatalog {
     const all = imageOpCatalogBody()
     const needs = new Map(imageOps().flatMap((d) => (d.needs ? [[d.op, d.needs] as const] : [])))
     const cutout = cutoutModelDir() !== null
-    const denoise = denoiseModelDir() !== null
     // the frames ops and the ops that need the app are the app's: the command line opens and
     // saves no animation and runs no upscale model, text drawing or text recognition; the
-    // cut-out model runs here too, and the denoise model when it is installed
+    // cut-out model runs here too. smartDenoise is listed on every machine (its release pack
+    // may be missing here): image-run.ts refuses it when it runs without the model
     const body = {
       ...all,
       ops: all.ops.map((e): OpEntry => {
         if (e.group === 'frames') return { ...e, available: false, reason: FRAMES_REFUSED }
         const need = needs.get(e.op)
-        if (!need || (cutout && SUBJECT_OPS.has(e.op)) || (denoise && e.op === 'smartDenoise'))
-          return e
+        if (!need || (cutout && SUBJECT_OPS.has(e.op)) || e.op === 'smartDenoise') return e
         return { ...e, available: false, reason: need === 'ocr' ? APP_RUNTIME : needRefused(need) }
       }),
     }

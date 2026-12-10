@@ -15294,8 +15294,7 @@
             "type": "integer"
           }
         },
-        "group": "picture",
-        "needs": "app"
+        "group": "picture"
       },
       "smudge": {
         "fields": {
