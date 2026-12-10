@@ -330,6 +330,118 @@ fn the_upscale_model_matches_the_wasm_reference() {
     assert!((sum - 1_378.676_5).abs() < 1.0, "sum {sum}");
 }
 
+/// Smart Denoise's model, from the `denoise` release pack (not in git): None without it.
+fn denoise_model() -> Option<Vec<u8>> {
+    let path = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../../packages/cutout/denoise/nafnet-sidd-w32_fp16.onnx"
+    );
+    let bytes = std::fs::read(path).ok();
+    if bytes.is_none() {
+        eprintln!("{path} is missing (the denoise pack): the denoise model test is skipped");
+    }
+    bytes
+}
+
+#[test]
+fn the_denoise_model_matches_the_wasm_reference() {
+    if !runtime() {
+        return;
+    }
+    let Some(model) = denoise_model() else {
+        return;
+    };
+    let answer = load(&model, &cpu()).unwrap();
+    // float32 in and out over IPC: the fp16 weights stay inside the model
+    assert_eq!(answer["inputs"][0]["dtype"], "float32");
+    assert_eq!(answer["outputs"][0]["dtype"], "float32");
+    let body = f32_bytes(&upscale_input(16, 16));
+    let meta = RunMeta {
+        session: session_of(&answer),
+        inputs: vec![input("input", "float32", &[1, 3, 16, 16], 0, body.len())],
+        outputs: None,
+    };
+    let (out, bytes) = run_frame(&meta, &body).unwrap();
+    assert_eq!(out["outputs"][0]["dims"], json!([1, 3, 16, 16]));
+    let values: Vec<f32> = bytes
+        .chunks_exact(4)
+        .map(|c| f32::from_le_bytes(c.try_into().unwrap()))
+        .collect();
+    // onnxruntime-web's WebAssembly build on the same input (recorded 2026-12-10)
+    let reference = [
+        (0, 0.576_570_63),
+        (1, 0.607_124_5),
+        (100, 0.619_938_25),
+        (383, 0.520_952_1),
+        (500, 0.560_757_76),
+        (767, 0.605_128_5),
+    ];
+    for (index, want) in reference {
+        assert!(
+            (values[index] - want).abs() < 2e-3,
+            "{index}: {} vs {want}",
+            values[index]
+        );
+    }
+    let sum: f64 = values.iter().map(|&v| v as f64).sum();
+    assert!((sum - 449.857).abs() < 0.5, "sum {sum}");
+    release(&answer).unwrap();
+}
+
+/// A 12 MP photo (4000×3000) through the tile runner's plan on each provider
+/// (native-compute.md, Tiled models): Smart Denoise's 192 tiles of 320×320 (256 px, a 32 px
+/// margin) and Enhance's 12 tiles of 324×324 (the upscaler on the 1000×750 picture it works
+/// on); three runs after a warm-up run of one tile.
+/// `cargo test --release --lib native::onnx::tests::measure_tiles -- --ignored --nocapture`
+#[test]
+#[ignore]
+fn measure_tiles() {
+    assert!(runtime());
+    let denoise = denoise_model().expect("the denoise pack");
+    let cases: [(&str, Vec<u8>, [i64; 4], usize); 2] = [
+        ("denoise 12 MP", denoise, [1, 3, 320, 320], 192),
+        ("enhance 12 MP", upscale_model(), [1, 3, 324, 324], 12),
+    ];
+    for provider in providers().unwrap() {
+        if provider.to_string() == "cpu" {
+            continue;
+        }
+        for (label, bytes, dims, tiles) in &cases {
+            let meta = LoadMeta {
+                providers: Some(vec![provider.to_string()]),
+                ..Default::default()
+            };
+            let answer = load(bytes, &meta).unwrap();
+            let size = dims.iter().product::<i64>() as usize;
+            let body = f32_bytes(&upscale_input(1, size / 3));
+            let name = answer["inputs"][0]["name"].as_str().unwrap().to_string();
+            let run_meta = RunMeta {
+                session: session_of(&answer),
+                inputs: vec![input(&name, "float32", dims, 0, body.len())],
+                outputs: None,
+            };
+            let start = Instant::now();
+            run(&run_meta, &body).unwrap();
+            let first = start.elapsed().as_secs_f64() * 1e3;
+            let mut times = Vec::new();
+            for _ in 0..3 {
+                let start = Instant::now();
+                for _ in 0..*tiles {
+                    run(&run_meta, &body).unwrap();
+                }
+                times.push(start.elapsed().as_secs_f64());
+            }
+            times.sort_by(f64::total_cmp);
+            println!(
+                "{provider} {label} ({tiles} tiles): first tile {first:.0} ms, \
+                 then median {:.1} s (min {:.1}, max {:.1})",
+                times[1], times[0], times[2]
+            );
+            release(&answer).unwrap();
+        }
+    }
+}
+
 /// CPU against CUDA on the real models, three runs each (native-compute.md, ONNX Runtime, Measured).
 /// `cargo test --release --lib native::onnx::tests::measure -- --ignored --nocapture`
 #[test]

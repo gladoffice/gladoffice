@@ -1225,3 +1225,23 @@ Reading:
 - Decided (coordinator, 2026-12-10): the editor's page route is off; OCR keeps the native
   path. The page route comes back only if a heavier input or per-process parallel PDFium
   measures a gain, including the webview's IPC copy.
+
+### Tiled models (Smart Upscale and Smart Denoise)
+
+The image editor's tiled models (docs/spec/image-editor.md, Smart Upscale & Enhance and Smart
+Denoise) share one tile runner and one worker (`packages/cutout`, `TILE_MODELS`), so Smart
+Denoise's NAFNet takes the same native path as the upscaler (ONNX Runtime, The page's side):
+the worker's `withFallback` opens the model on `native` first when the app's caps list a GPU
+provider, and a native open or run that fails moves the job, from the tile it failed on, to
+WebGPU (with a real adapter) or WebAssembly. A CPU-only app keeps the web path. Both models take
+and give float32 tensors (their fp16 weights are inside the graph), so their tiles cross the IPC
+as float32; a denoise tile is 320×320 at most (256 px, a 32 px margin, padded to a multiple of
+16), 1.2 MB each way.
+
+Acceptance criteria: (Vitest, `packages/cutout/tests/upscale-tiles.test.ts`) `a denoise job runs
+on the native runtime first with float32 tiles and finishes on the web path when native fails`;
+(Rust, `native::onnx::tests`) `the denoise model matches the wasm reference` (the real model
+from the `denoise` pack on a 16×16 picture, against values recorded from onnxruntime-web;
+skipped without the pack).
+
+#### Measured (tiled models)

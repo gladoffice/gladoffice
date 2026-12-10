@@ -536,4 +536,58 @@ describe('Smart Denoise tiles', () => {
     expect(open.mock.calls[0]![2]).toBe('nafnet-sidd-w32_fp16.onnx')
     expect(replies.at(-1)).toMatchObject({ type: 'upscaled', id: 3, width: 20, height: 10 })
   })
+
+  it('a denoise job runs on the native runtime first with float32 tiles and finishes on the web path when native fails', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const calls: { backend: Backend; input: Float32Array; h: number; w: number }[] = []
+    const fake = (fail: (backend: Backend, run: number) => boolean) => {
+      let runs = 0
+      return vi.fn(async (backend: Backend) => ({
+        backend,
+        async run(input: Float32Array, h: number, w = h) {
+          calls.push({ backend, input, h, w })
+          if (fail(backend, runs++)) throw new Error(`${backend} run failed`)
+          return input.map((v) => 1 - v)
+        },
+        release: async () => {},
+      }))
+    }
+    const job = async (openBackend: ReturnType<typeof fake>) => {
+      const replies: CutReply[] = []
+      const handle = cutoutHandler(
+        () => withFallback(openBackend, false, true),
+        (reply) => replies.push(reply),
+      )
+      const data = new Uint8ClampedArray(300 * 20 * 4)
+      for (let i = 0; i < data.length; i++) data[i] = (i * 13) & 255
+      await handle({
+        type: 'upscale',
+        model: 'denoise',
+        id: 1,
+        folder: 'f/',
+        ort: 'o/',
+        width: 300,
+        height: 20,
+        data,
+        scale: 1,
+      })
+      return replies.at(-1) as Extract<CutReply, { type: 'upscaled' }>
+    }
+    // the app's GPU runs every tile, as float32 padded to the network's multiple of 16
+    const native = await job(fake(() => false))
+    expect(native).toMatchObject({ type: 'upscaled', backend: 'native', width: 300, height: 20 })
+    expect(calls.every((c) => c.backend === 'native' && c.input instanceof Float32Array)).toBe(true)
+    expect(calls.every((c) => c.h % 16 === 0 && c.w % 16 === 0)).toBe(true)
+    const tiles = calls.length
+    expect(tiles).toBe(2)
+    // a native run that fails on the second tile moves the rest of the job to WebAssembly,
+    // and the picture is the same
+    calls.length = 0
+    const moved = fake((backend, run) => backend === 'native' && run === 1)
+    const fallback = await job(moved)
+    expect(moved.mock.calls.map(([backend]) => backend)).toEqual(['native', 'wasm'])
+    expect(calls.map((c) => c.backend)).toEqual(['native', 'native', 'wasm'])
+    expect(fallback.backend).toBe('wasm')
+    expect([...fallback.data]).toEqual([...native.data])
+  })
 })
