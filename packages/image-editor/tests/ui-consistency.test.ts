@@ -150,9 +150,9 @@ describe('UI consistency', () => {
   })
 
   it("popup rows are the shared menu's rows: 29 px, 7px 10px, radius 5", () => {
-    // the flyout and the New adjustment layer menu are shared menus (menu-bar.css), which
-    // the editor's blanket button rule leaves alone
-    expect(popups.match(/class="gladoffice-menu pe-popup"/g)).toHaveLength(2)
+    // the flyout, Move's right-click layers menu and the New adjustment layer menu are shared
+    // menus (menu-bar.css), which the editor's blanket button rule leaves alone
+    expect(popups.match(/class="gladoffice-menu pe-popup"/g)).toHaveLength(3)
     expect(style(editor)).not.toMatch(/\.pe-popup[^{]*\{/)
   })
 
