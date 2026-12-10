@@ -98,6 +98,15 @@ test('native notices retain original license and copyright bytes and determinist
   assert.equal(normal.texts.find(({ file }) => file === 'COPYRIGHT').text, copyright)
   assert.equal(normal.texts.find(({ file }) => file === 'COPYRIGHT').sha256, sha256(copyright))
 })
+test('a Windows-1252 legal text (rav1e’s PATENTS) is kept with its quotes, not refused', (t) => {
+  const { root, options } = fixture(t)
+  const bytes = Buffer.from([0x93, 0x41, 0x94, 0x0a])
+  writeFileSync(join(root, 'normal', 'PATENTS'), bytes)
+  const normal = collectNativeInventory(options).components.find(({ name }) => name === 'normal')
+  const patents = normal.texts.find(({ file }) => file === 'PATENTS')
+  assert.equal(patents.text, '“A”\n')
+  assert.equal(patents.sha256, sha256(bytes))
+})
 test('native notices fail closed when a full license text is unavailable', (t) => {
   const { root, options } = fixture(t)
   writeFileSync(join(root, 'normal', 'LICENSE'), 'MIT')
