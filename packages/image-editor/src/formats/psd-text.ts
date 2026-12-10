@@ -107,20 +107,33 @@ export function textToPsd(source: TextSource, pixels: Pixels): LayerTextData {
   }
 }
 
-/** a text on a path's path where its lettering in `pixels` is now, for the file's XMP record */
-export function textPathToPsd(source: TextSource, pixels: Pixels): OnPath | undefined {
-  if (!source.spec.path) return undefined
+/** what a PSD's type layer cannot hold of a text, kept in the file's XMP: a path, a vertical paragraph frame */
+export interface TextRecord {
+  path?: OnPath
+  frame?: Frame
+}
+type Frame = { width: number; height: number }
+
+/** a text's GladOffice record, its path moved with its lettering in `pixels`; none when the type layer holds it all */
+export function textRecordToPsd(source: TextSource, pixels: Pixels): TextRecord | undefined {
+  const { path, frame, box } = source.spec
+  // Photoshop's box text is horizontal only in ag-psd's writer: a vertical frame goes here
+  const vertical = frame && textExtra(box.extra).vertical ? frame : undefined
+  if (!path && !vertical) return undefined
   const now = contentBox(pixels) ?? source.box
-  return movedPath(source.spec.path, now[0] - source.box[0], now[1] - source.box[1])
+  return {
+    ...(path ? { path: movedPath(path, now[0] - source.box[0], now[1] - source.box[1]) } : {}),
+    ...(vertical ? { frame: { width: vertical.width, height: vertical.height } } : {}),
+  }
 }
 
 // Photoshop's own text-on-path record lives in the engine data, which ag-psd reads but does
-// not write, so the paths go in a GladOffice element of the file's XMP, by layer id
-const TAG = 'gladoffice:textPaths'
+// not write, so these go in a GladOffice element of the file's XMP, by layer id
+const TAG = 'gladoffice:texts'
 
-/** the XMP packet that holds the text paths (layer id → path), URI-encoded JSON so no markup needs escaping */
-export function textPathsXmp(paths: Map<number, OnPath>): string {
-  const json = encodeURIComponent(JSON.stringify(Object.fromEntries(paths)))
+/** the XMP packet that holds the text records (layer id → record), URI-encoded JSON so no markup needs escaping */
+export function textsXmp(records: Map<number, TextRecord>): string {
+  const json = encodeURIComponent(JSON.stringify(Object.fromEntries(records)))
   return (
     '<?xpacket begin="﻿" id="W5M0MpCehiHzreSzNTczkc9d"?>' +
     '<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">' +
@@ -129,16 +142,28 @@ export function textPathsXmp(paths: Map<number, OnPath>): string {
   )
 }
 
-/** the text paths in a file's XMP; a missing or damaged record gives none */
-export function textPathsFromXmp(xmp: string | undefined): Map<number, OnPath> {
-  const out = new Map<number, OnPath>()
+const frameOf = (v: unknown): Frame | undefined => {
+  const f = v as Partial<Frame> | null
+  return f && [f.width, f.height].every((n) => typeof n === 'number' && Number.isFinite(n) && n > 0)
+    ? { width: f.width!, height: f.height! }
+    : undefined
+}
+
+/** the text records in a file's XMP; a missing or damaged one gives none */
+export function textsFromXmp(xmp: string | undefined): Map<number, TextRecord> {
+  const out = new Map<number, TextRecord>()
   const body = xmp && new RegExp(`<${TAG}>([^<]*)</${TAG}>`).exec(xmp)?.[1]
   if (!body) return out
   try {
-    const all = JSON.parse(decodeURIComponent(body)) as Record<string, unknown>
+    const all = JSON.parse(decodeURIComponent(body)) as Record<
+      string,
+      { path?: unknown; frame?: unknown } | null
+    >
     for (const [id, v] of Object.entries(all)) {
-      const path = onPathOf(v)
-      if (path) out.set(Number(id), path)
+      const path = onPathOf(v?.path)
+      const frame = frameOf(v?.frame)
+      if (path || frame)
+        out.set(Number(id), { ...(path ? { path } : {}), ...(frame ? { frame } : {}) })
     }
   } catch {
     // a damaged record: the texts open as point text
@@ -185,7 +210,11 @@ export function familyOf(name: string): { family: string; bold: boolean; italic:
 }
 
 /** ag-psd's type-layer data as a text source, the layer's pixels as drawn */
-export function textFromPsd(data: LayerTextData, pixels: Pixels): TextSource | undefined {
+export function textFromPsd(
+  data: LayerTextData,
+  pixels: Pixels,
+  record: TextRecord = {},
+): TextSource | undefined {
   // eslint-disable-next-line no-control-regex -- Photoshop uses U+0003 for a line break
   const value = data.text.replace(/\r\n?|\u0003/g, '\n').replace(/\n$/, '')
   if (!value.trim()) return undefined
@@ -236,7 +265,9 @@ export function textFromPsd(data: LayerTextData, pixels: Pixels): TextSource | u
     bounds[3]! > bounds[1]!
   const frame = framed
     ? { width: (bounds[2]! - bounds[0]!) * scale, height: (bounds[3]! - bounds[1]!) * scale }
-    : undefined
+    : vertical && record.frame
+      ? { width: record.frame.width * scale, height: record.frame.height * scale }
+      : undefined
   const x = framed ? t[4]! + bounds[0]! * scale : vertical ? t[4]! + (size * LINE) / 2 : t[4]!
   const y = framed ? t[5]! + bounds[1]! * scale : vertical ? t[5]! : t[5]! - ANCHOR * size
   const strokeRun = [data.style, ...(data.styleRuns ?? []).map((r) => r.style)].find(
@@ -253,6 +284,7 @@ export function textFromPsd(data: LayerTextData, pixels: Pixels): TextSource | u
     ...fromRuns(list, base),
     box: { extra, css: vertical ? VERTICAL_CSS : '' },
     ...(frame ? { frame } : {}),
+    ...(record.path ? { path: record.path } : {}),
     ...warpFrom(data.warp),
   }
   const box: [number, number, number, number] = contentBox(pixels) ?? [

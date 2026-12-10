@@ -5,7 +5,7 @@ import { readPsd } from 'ag-psd'
 import { describe, expect, it } from 'vitest'
 import type { LayerData } from '../src/codec'
 import { decodePsd, encodePsd } from '../src/formats/psd'
-import { familyOf, textFromPsd, textPathsFromXmp } from '../src/formats/psd-text'
+import { familyOf, textFromPsd, textsFromXmp } from '../src/formats/psd-text'
 import type { Affine } from '../src/text/affine'
 import type { TextSource } from '../src/text/commit'
 import { runsOf, type RunStyle } from '../src/text/runs'
@@ -183,6 +183,35 @@ describe('PSD type layers', () => {
     expect(back).toMatchObject({ x: 4, y: 5, frame: { width: 26, height: 20 } })
   })
 
+  it("PSD round trip keeps a vertical paragraph text's columns", () => {
+    const pixels = solid(60, 60, [0, 0, 0, 0])
+    for (let y = 5; y < 50; y++)
+      for (let x = 10; x < 50; x++) pixels.data.set([17, 34, 51, 255], (y * 60 + x) * 4)
+    const source: TextSource = {
+      spec: {
+        x: 50,
+        y: 5,
+        value: '漢字漢字漢字',
+        ...A,
+        box: { extra: { vertical: true }, css: '' },
+        frame: { width: 40, height: 45 },
+      },
+      box: [10, 5, 50, 50],
+    }
+    const bytes = encodePsd(
+      [{ name: 'V', visible: true, opacity: 1, pixels, text: source }],
+      60,
+      60,
+      solid(60, 60, [255, 255, 255, 255]),
+    )
+    // Photoshop sees point text; the frame is in the GladOffice record, so the columns come back here
+    const psd = readPsd(bytes, { skipCompositeImageData: true, skipThumbnail: true })
+    expect(psd.children![0]!.text!.shapeType).not.toBe('box')
+    const back = decodePsd(bytes).layers[0]!.text!.spec
+    expect(back).toMatchObject({ x: 50, y: 5, frame: { width: 40, height: 45 } })
+    expect(back.box.extra.vertical).toBe(true)
+  })
+
   it("PSD round trip keeps a text's warp", () => {
     const pixels = solid(40, 30, [0, 0, 0, 0])
     for (let y = 6; y < 20; y++)
@@ -213,16 +242,12 @@ describe('PSD type layers', () => {
   })
 
   it("a damaged GladOffice record in a PSD's XMP opens the texts as point text", () => {
-    expect(textPathsFromXmp('<gladoffice:textPaths>%7B%22oops</gladoffice:textPaths>')).toEqual(
-      new Map(),
-    )
-    expect(textPathsFromXmp(undefined)).toEqual(new Map())
+    expect(textsFromXmp('<gladoffice:texts>%7B%22oops</gladoffice:texts>')).toEqual(new Map())
+    expect(textsFromXmp(undefined)).toEqual(new Map())
     const bad = encodeURIComponent(
       JSON.stringify({ 1: { path: { closed: false, anchors: 'no' }, offset: 1 } }),
     )
-    expect(textPathsFromXmp(`<gladoffice:textPaths>${bad}</gladoffice:textPaths>`)).toEqual(
-      new Map(),
-    )
+    expect(textsFromXmp(`<gladoffice:texts>${bad}</gladoffice:texts>`)).toEqual(new Map())
   })
 
   it("a Photoshop type layer's turn becomes its text's transform", () => {

@@ -1860,8 +1860,8 @@ style dialog show on the canvas and undo in one step`
   the text with its path (`textAt` translates `path` with the lettering and keeps `offset`);
   a free transform draws the text and its path through the text's transform. PSD: the text is written as
   pixels with its text record as point text, and each text's path (moved with its lettering) is kept
-  in a GladOffice element of the file's XMP (`gladoffice:textPaths`, URI-encoded JSON by layer
-  id), so the text reopens on its path here; a missing or damaged record opens the texts as
+  in a GladOffice element of the file's XMP (`gladoffice:texts`, URI-encoded JSON by layer
+  id: `{ path?, frame? }`), so the text reopens on its path here; a missing or damaged record opens the texts as
   point text. Photoshop's own text-on-path record lives in the type engine data, which
   ag-psd reads (`textPath`) but cannot write, so Photoshop sees point text; reading
   Photoshop's path texts is a later step. The AI's `text` op takes
@@ -1886,8 +1886,10 @@ line`.
   its place (`x`) is the frame's right edge and the frame runs left from it (a drag's right
   side), its width handles sit on the left edge (Left widens it), sideways Latin runs break
   between words, and columns past the frame's left edge are not drawn. A vertical paragraph
-  text is saved to PSD as point text (its columns as drawn; Photoshop's vertical box text is
-  a later step). Runs,
+  text is saved to PSD as point text with its frame in the GladOffice XMP record (`gladoffice:texts`,
+  below), so it reopens here as a paragraph; Photoshop shows the pixels as drawn and re-flows
+  the text into one column when it is edited there (Photoshop's vertical box text is a later step).
+  Acceptance: `PSD round trip keeps a vertical paragraph text's columns`. Runs,
   effects, Move, free transform and editing again work as for point text (`textAt` keeps
   `frame`); the live box opens at the frame's size. While the box is open (a new
   paragraph text, or one opened again), handles on its right edge, bottom edge and corner
