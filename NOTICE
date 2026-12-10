@@ -238,6 +238,17 @@ GladOffice's owner accepted those terms. It runs with the same onnxruntime-web a
 Background, served from our own origin on first use, and is listed with its full licence in
 licenses/THIRD-PARTY-NOTICES.txt.
 
+Desktop AI inference
+
+The desktop app (apps/desktop) runs the same models natively with ONNX Runtime 1.28.3
+(https://github.com/microsoft/onnxruntime, MIT, Copyright (c) Microsoft Corporation), its
+official release shared library shipped unmodified beside the app with its LICENSE and
+ThirdPartyNotices.txt, through the Rust binding ort 2.0.0-rc.13 (https://github.com/pykeio/ort,
+MIT OR Apache-2.0, Copyright (c) 2023-2026 pyke.io and (c) 2020 Nicolas Bigaouette). NVIDIA's CUDA libraries are not
+shipped; the app uses them only when they are installed on the user's system. ort is
+listed with its full licences in the desktop's native notices
+(docs/spec/desktop-native-notices.md).
+
 Optional LibreOffice converter
 
 The optional WebAssembly converter uses LibreOffice under the Mozilla Public

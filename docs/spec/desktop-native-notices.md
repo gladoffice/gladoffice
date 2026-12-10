@@ -63,5 +63,28 @@ Additional acceptance criteria:
 - `deb inspection rejects extra native notice payload`
 - `deb inspection rejects symlinked native notice payload`
 
+## ONNX Runtime and ort
+
+Native AI inference ([native-compute.md](native-compute.md), ONNX Runtime; owner,
+2026-12-10) adds two components:
+
+- **ort 2.0.0-rc.13** and **ort-sys 2.0.0-rc.13** (MIT OR Apache-2.0, pyke.io and
+  Nicolas Bigaouette), with libloading: Cargo crates in the locked Linux graph, so the
+  generator above lists them with their own licence files like every other crate. Their
+  crate archives carry LICENSE-MIT and LICENSE-APACHE; no supplement is needed.
+- **ONNX Runtime 1.28.3** (Microsoft, MIT): not a crate but Microsoft's official release
+  shared library, staged by `apps/desktop/scripts/onnxruntime.mjs` (pinned SHA-256) into
+  `/usr/lib/gladoffice/onnxruntime/` together with the release's own `LICENSE` and
+  `ThirdPartyNotices.txt`, unchanged; those two files are its notice in every package
+  (Linux, macOS, Windows). NVIDIA's CUDA libraries are never shipped; the optional CUDA
+  build (`--cuda`) adds only ONNX Runtime's own CUDA provider library, covered by the same
+  two files.
+
+Acceptance criteria (`apps/desktop/scripts/onnxruntime.test.mjs`):
+
+- `each desktop target stages a pinned ONNX Runtime release from Microsoft`
+- `the CUDA build adds only ONNX Runtime CUDA provider, never NVIDIA libraries`
+- `the bundles ship the staged folder where the app looks for it`
+
 The standalone generation is not native compile, package, installation or GUI
 acceptance. Windows/macOS native attribution remains a separate platform gate.
