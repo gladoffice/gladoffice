@@ -10,10 +10,11 @@ needs no native code: tesseract.js already runs each recogniser in its own Web W
 `worker_threads` thread in Node), so several workers read several pages at once. The image
 editor's Recognize text reads one picture with its own worker and is not part of this.
 
-- **The pool** (`OcrPool`, `@gladoffice/ocr/pool`): the Tesseract workers of one language
+- **The pool** (`OcrPool` in `@gladoffice/ocr`, `packages/ocr/src/pool.ts`): the Tesseract workers of one language
   set. A run hands out its pages to at most `ocrPoolSize(pages)` workers, each taking the
   next page when it finishes one; workers are started only as a run needs them, so a
-  single-page run starts one. The PDF editor keeps the pool between runs, as it kept its one
+  single-page run starts one. The others start once the first has loaded its language data,
+  so a first use downloads it once (then it is in the browser's cache), not once per worker. The PDF editor keeps the pool between runs, as it kept its one
   worker (editors/pdf.md, OCR: 2 minutes idle, dropped after a failed or cancelled run and
   when another language set is used).
 - **How many workers:** min(pages, cores − 1, 4, memory budget). Cores are
@@ -34,7 +35,8 @@ editor's Recognize text reads one picture with its own worker and is not part of
   mid-page, and the run rejects at once; tesseract.js has no other way to stop a page.
 
 Acceptance: `the pool delivers results in page order whatever order the pages finish`,
-`the pool uses at most its size and one worker for one page`, `a failing page is reported
+`the pool uses at most its size and one worker for one page`, `the other workers start once
+the first one is ready`, `a failing page is reported
 and the others are kept`, `cancelling the pool ends every worker and rejects at once`,
 `the pool size follows cores, memory and the cap` (`packages/ocr/tests/pool.test.ts`);
 `OCR recognises pages on several workers and adds the text in page order`, `OCR keeps the

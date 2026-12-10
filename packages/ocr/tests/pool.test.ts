@@ -76,6 +76,23 @@ it('the pool uses at most its size and one worker for one page', async () => {
   expect(made.every((w) => w.terminated)).toBe(true)
 })
 
+it('the other workers start once the first one is ready', async () => {
+  let ready!: () => void
+  const first = new Promise<void>((r) => (ready = r))
+  const started: number[] = []
+  const pool = new OcrPool(async () => {
+    started.push(started.length)
+    if (started.length === 1) await first
+    return { terminate: async () => {} }
+  }, null)
+  const run = pool.run({ count: 4, size: 3, task: async () => 1, deliver() {} })
+  await later(5)
+  expect(started).toEqual([0])
+  ready()
+  await run
+  expect(started).toEqual([0, 1, 2])
+})
+
 it('a pool kept idle ends its workers after keepMs', async () => {
   vi.useFakeTimers()
   const { made, create } = fakes()

@@ -3,7 +3,7 @@
 import type { OcrProgress } from './index'
 
 /** One worker reading a 300 dpi A4 page, measured (native-compute.md, Multi-core OCR). */
-export const OCR_WORKER_MB = 120
+export const OCR_WORKER_MB = 160
 /** More workers gain little: one PDFium worker draws every page. */
 export const OCR_MAX_WORKERS = 4
 
@@ -70,13 +70,16 @@ export class OcrPool<W extends PoolWorker> {
 
   private slot(index: number): Slot<W> {
     let slot = this.slots[index]
-    if (!slot) this.slots[index] = slot = this.fresh()
+    // the others start once the first has its language data, which is then in the
+    // browser's cache: one download, not one per worker
+    if (!slot) this.slots[index] = slot = this.fresh(index ? this.slots[0]?.worker : undefined)
     return slot
   }
 
-  private fresh(): Slot<W> {
+  private fresh(after?: Promise<W>): Slot<W> {
     const slot: Slot<W> = { worker: null!, report: null }
-    slot.worker = this.create((p) => slot.report?.(p))
+    const create = () => this.create((p) => slot.report?.(p))
+    slot.worker = after ? after.then(create, create) : create()
     slot.worker.catch(() => {})
     return slot
   }
