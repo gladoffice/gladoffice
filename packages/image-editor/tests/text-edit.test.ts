@@ -20,6 +20,7 @@ import { flipH, rotate, scale, transformPixels, type Quad } from '../src/transfo
 import type { ToolContext } from '../src/tools/context'
 import { railWells, wellColor } from './color-field'
 import { boxes, found, mountEditor, press, solid, stubBrowser } from './harness'
+import { pick } from './pick'
 
 const spec = (value: string, x = 2, y = 2): TextSpec => ({
   x,
@@ -280,6 +281,27 @@ describe('the Text tool on a text layer', () => {
     // the box opens on release: a drag would draw a paragraph frame
     await fireEvent.pointerUp(canvas, at)
   }
+
+  it("the Text options' Warp text dialog warps the active text layer, and None takes it off", async () => {
+    const { $, layer, doc } = withText()
+    await press('t')
+    await fireEvent.click(await found($, '[data-pe-warp-text]', 10_000))
+    await found($, '[data-pe-warp-text-dialog]', 10_000)
+    pick($('[data-pe-warp-style]'), 'arc')
+    await waitFor(() => expect($('[data-pe-warp-bend]')).not.toBeNull())
+    await fireEvent.click($('[data-pe-warp-ok]')!)
+    await waitFor(() =>
+      expect(layer.text!.spec.warp).toEqual({ style: 'arc', bend: 50, h: 0, v: 0 }),
+    )
+    expect(doc.history.steps.at(-1)!.label).toBe('textStyle')
+    // opened again: it shows the warp; None removes it
+    await fireEvent.click($('[data-pe-warp-text]')!)
+    await found($, '[data-pe-warp-text-dialog]', 10_000)
+    expect(($('[data-pe-warp-style]') as HTMLButtonElement).value).toBe('arc')
+    pick($('[data-pe-warp-style]'), 'none')
+    await fireEvent.click($('[data-pe-warp-ok]')!)
+    await waitFor(() => expect(layer.text!.spec.warp).toBeUndefined())
+  })
 
   it('a click with the Text tool on a text layer reopens its text and settings', async () => {
     const { $, layer } = withText()
