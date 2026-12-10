@@ -638,7 +638,12 @@ the same code.
   the sections still sharing it, and its pictures (an old watermark) do not come back in the
   copy. Until saved, those sections show the old part unchanged, and the copy shows the
   pictures of the part it copies (`a section linked to the previous one and unlinked again
-saves into a new part: no old watermark comes back, no shared part is overwritten`,
+saves into a new part: no old watermark comes back, no shared part is overwritten`, for
+  headers, footers and the first and even pages). Linked again before saving, the section
+  saves no new part and loses its reference (`a section linked, unlinked and linked again
+saves no new part and drops its reference`). Link to Previous off on a section that
+  already has its own part does nothing, as in Word (`Link to Previous off on a section that
+already has its own part changes nothing`; all three in
   `packages/docs-core/tests/hf-relink.test.ts`). The app's strip
   editor and `set_header_footer` commit through one function (`hf-sections.ts`, `hfCommit`).
   Sections whose references name one
