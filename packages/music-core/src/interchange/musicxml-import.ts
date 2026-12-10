@@ -314,6 +314,7 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
     /** a trill whose wavy line is open, by staff: where its note ends */
     const openWavy = new Map<string, { measure: number; end: number; tied: boolean }>()
     let activeEnding: number[] | undefined
+    let repeatOpen = false
     for (let mi = 0; mi < bars.length; mi++) {
       const measure = part.measures[mi],
         bar = bars[mi]!
@@ -581,10 +582,14 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
           const repeat = child(node, 'repeat')
           if (repeat?.attrs.direction === 'forward') {
             const target = node.attrs.location === 'left' ? bar : bars[mi + 1]
+            // the model's repeats do not nest: the inner start would silently replace the outer
+            if (repeatOpen) r('approximated', 'nested forward repeat; the outer repeat is lost')
+            repeatOpen = true
             if (target) setField(target, 'repeatStart', true, r)
             else r('dropped', 'forward repeat after final bar')
           }
           if (repeat?.attrs.direction === 'backward') {
+            repeatOpen = false
             const times = Number(repeat.attrs.times ?? 2)
             const clamped = Math.max(2, Math.min(16, Math.round(times)))
             if (!Number.isFinite(times)) throw new Error('MusicXML: invalid repeat count')

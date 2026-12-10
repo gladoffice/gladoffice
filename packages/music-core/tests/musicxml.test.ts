@@ -74,6 +74,21 @@ describe('MusicXML', () => {
     )
   })
 
+  it('music MusicXML reports a nested forward repeat', async () => {
+    const bar = (n: number, barline = '') =>
+      `<measure number="${n}">${n === 1 ? attrs : ''}${barline}<note><pitch><step>C</step><octave>4</octave></pitch><duration>48</duration><type>whole</type></note></measure>`
+    const forward = '<barline location="left"><repeat direction="forward"/></barline>'
+    const backward = '<barline location="right"><repeat direction="backward"/></barline>'
+    const what = (body: string) =>
+      importMusicXml(score(body)).then((r) => r.report.map((n) => n.what))
+    expect(await what(bar(1, forward) + bar(2, forward) + bar(3, backward))).toContain(
+      'nested forward repeat; the outer repeat is lost',
+    )
+    expect(
+      await what(bar(1, forward) + bar(2, backward) + bar(3, forward) + bar(4, backward)),
+    ).not.toContain('nested forward repeat; the outer repeat is lost')
+  })
+
   it("MusicXML writes and reads each track's clef", async () => {
     // a written clef: every part's first measure carries it, set or chosen
     const doc = newScore('Clefs')

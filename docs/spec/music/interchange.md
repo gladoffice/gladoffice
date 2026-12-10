@@ -486,7 +486,10 @@ ornament moved to the sounding note`. A voice other than 1 that held such a
   from its chord's first note goes into `chordVel`. Plain rit./accel. with one following
   bar-start tempo becomes a ramp; ambiguous text/positions are reported.
 - Repeats, ending spans, navigation, pedal, wedges and articulations retain their
-  schema 2 meaning. Harmony rounds to whole beats of the local meter (reported).
+  schema 2 meaning. Repeats do not nest: a forward repeat while another is open (before its
+  backward repeat, per part) is reported as `nested forward repeat; the outer repeat is lost`
+  (2026-12-11; `music MusicXML reports a nested forward repeat`), never explained by rule.
+  Harmony rounds to whole beats of the local meter (reported).
   Unsupported harmony details and other semantic elements are reported.
 - Slurs keep their numbers (`slur`). Ornaments: trill-mark, turn, delayed-turn,
   inverted-turn, delayed-inverted-turn, mordent and inverted-mordent become `orn`;
