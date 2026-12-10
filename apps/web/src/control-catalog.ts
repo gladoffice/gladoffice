@@ -219,7 +219,7 @@ export const TOOLS: ToolSpec[] = [
         ['classical'],
       ),
       author: words(
-        'not-ai for human composers, or exact model names from piece authors (GPT 6.1 Sol xhigh…).',
+        'not-ai for human composers, or models from piece authors (GPT 6.2 Astra, Claude Fable 5.2…); a model finds its pieces at every effort.',
       ),
       mood: words('Moods: warm, calm, playful, nostalgic, epic, tense…'),
       use: words(

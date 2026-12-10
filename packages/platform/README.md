@@ -46,6 +46,10 @@ from what it reads of it calls `EditorContext.onNewerFormat`.
 that grows (a role, an effect, an instrument) when it does not know the value
 (docs/format/README.md, Names from a growing list): `.glad` and `.gladmusic` use it.
 
+`./author-model` (`modelOf`) is an author without its effort (`Claude Fable 5.2 medium` →
+`Claude Fable 5.2`): the template gallery's Made with filter and the music library's Author
+filter list each model once (docs/spec/author-names.md).
+
 `./file-stem` (`firstSaveStem`) makes a still-untitled document's first page title into
 the name its first save suggests and its exports take: the shell and the artboard both use it
 (docs/spec/shell.md, First save suggests the first page's title).

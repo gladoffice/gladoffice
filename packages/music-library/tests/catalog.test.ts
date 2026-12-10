@@ -55,6 +55,21 @@ describe('library files', () => {
     expect(found.pieces[0]!.styleName).toBe('Baroque (c. 1600–1750)')
     const human = await queryLibrary(files, 'en', { author: ['not-ai'], query: 'Pachelbel' })
     expect(human.pieces.map((piece) => piece.id)).toEqual(['classical-pachelbel-canon'])
+    // an agent search by an author with or without its effort finds every effort's pieces
+    const authorOf = new Map([
+      ...expected.map((piece) => [piece.id, catalog.authors[piece.author]!] as const),
+      ...shards.flatMap((shard) =>
+        shard.catalog.pieces.map(
+          (piece) => [piece.id, shard.catalog.authors[piece.author]!] as const,
+        ),
+      ),
+    ])
+    const opus = [...authorOf].filter(([, author]) => author.startsWith('Claude Opus 5.5 '))
+    expect(new Set(opus.map(([, author]) => author)).size).toBeGreaterThan(1)
+    for (const author of ['Claude Opus 5.5', 'Claude Opus 5.5 xhigh']) {
+      const byModel = await queryLibrary(files, 'en', { author: [author], limit: all.length })
+      expect(byModel.pieces.map((piece) => [piece.id, piece.author]).sort()).toEqual(opus.sort())
+    }
     const filtered = await queryLibrary(files, 'en', { style: ['other'], limit: all.length })
     expect(filtered.pieces.map((piece) => piece.id)).toEqual(
       all

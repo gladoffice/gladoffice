@@ -148,14 +148,14 @@ describe('facets', () => {
       ],
     }
     expect(Object.fromEntries(facetCounts(data, {}, 'author'))).toEqual({
-      'New Model xhigh': 1,
+      'New Model': 1,
       'not-ai': 2,
       'Another Model': 1,
     })
-    const selected = { author: ['not-ai', 'New Model xhigh'], mood: ['calm'] }
+    const selected = { author: ['not-ai', 'New Model'], mood: ['calm'] }
     expect(ids(filterPieces(data, selected))).toEqual(['a', 'b'])
     expect(Object.fromEntries(facetCounts(data, selected, 'author'))).toEqual({
-      'New Model xhigh': 1,
+      'New Model': 1,
       'not-ai': 1,
     })
     expect(ids(filterPieces(data, selected, data.pieces.slice(1)))).toEqual(['b'])
@@ -163,6 +163,20 @@ describe('facets', () => {
       'Another Model': 1,
       'not-ai': 1,
     })
+  })
+
+  it("the author facet groups a model's efforts into one value", () => {
+    const data: LibraryCatalog = {
+      ...catalog,
+      authors: ['Claude Fable 5.2 medium', 'Claude Fable 5.2 high', 'Antigravity Neon xhigh'],
+      pieces: [piece('a', { author: 0 }), piece('b', { author: 1 }), piece('c', { author: 2 })],
+    }
+    expect(Object.fromEntries(facetCounts(data, {}, 'author'))).toEqual({
+      'Claude Fable 5.2': 2,
+      'Antigravity Neon': 1,
+    })
+    expect(ids(filterPieces(data, { author: ['Claude Fable 5.2'] }))).toEqual(['a', 'b'])
+    expect(ids(filterPieces(data, { author: ['Antigravity Neon'] }))).toEqual(['c'])
   })
 
   it('every world style names its places', () => {

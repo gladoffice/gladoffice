@@ -3,6 +3,7 @@
   // The music library's list of pieces: a row per piece with ▶, its facts and Open
   // (MusicLibrary.svelte).
   import type { Params } from '@gladoffice/i18n'
+  import { modelOf } from '@gladoffice/platform/author-model'
   import type { LibraryCatalog, LibraryPiece, LibraryStyle } from './catalog'
   import { formatLength, type Facet } from './facets'
   import { composerName, type ComposerNames } from './composers'
@@ -159,9 +160,9 @@
           {:else}
             <a
               class="ml-col-author"
-              href={href(valueView('author', author))}
+              href={href(valueView('author', modelOf(author)))}
               title={author}
-              onclick={(event) => follow(event, valueView('author', author))}>{author}</a
+              onclick={(event) => follow(event, valueView('author', modelOf(author)))}>{author}</a
             >
           {/if}
           <button

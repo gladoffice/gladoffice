@@ -3,6 +3,7 @@
  * The library view's address parameters (docs/spec/music-library.md, Links): one view, one
  * `#/music-lib?<parameters>` address. Pure: the view and the shell both use it.
  */
+import { modelOf } from '@gladoffice/platform/author-model'
 import type { LibraryCatalog } from './catalog'
 import { LENGTH_BANDS, TEMPO_BANDS, styleMap, valuesOf } from './facets'
 import { MOOD_TAGS, canonicalMood } from './moods'
@@ -129,7 +130,8 @@ export function decodeLibraryView(params: string, known?: LibraryValues): Librar
           'tag',
           words.flatMap((word) => MOOD_TAGS[word] ?? []),
         )
-      } else add(name as ListFacet, words)
+      } else if (name === 'author') add('author', words.map(modelOf))
+      else add(name as ListFacet, words)
     }
   }
   return view

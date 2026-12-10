@@ -666,12 +666,12 @@ async function search(
   const request = {
     ...(query ? { query } : {}),
     ...Object.fromEntries(
-      (['style', 'mood', 'use', 'tag', 'instrument', 'place', 'tempo', 'length'] as const).flatMap(
-        (name) => {
-          const values = list(args, name)
-          return values ? [[name, values]] : []
-        },
-      ),
+      (
+        ['style', 'mood', 'use', 'tag', 'instrument', 'place', 'author', 'tempo', 'length'] as const
+      ).flatMap((name) => {
+        const values = list(args, name)
+        return values ? [[name, values]] : []
+      }),
     ),
     ...(flagBool(args, 'loop') ? { loop: true } : {}),
     ...(limit ? { limit } : {}),

@@ -3,7 +3,7 @@
 // docs/spec/author-names.md).
 import { describe, expect, it } from 'vitest'
 import type { TemplateMeta } from '../types'
-import { authorChoices, chosenForEffort, modelOf, withAuthors } from './models'
+import { authorChoices, chosenForEffort, withAuthors } from './models'
 
 const meta = (id: string, author?: string) =>
   ({
@@ -26,15 +26,6 @@ const index = [
 ]
 
 describe('the model filter', () => {
-  it('a model is its author without the effort', () => {
-    expect(modelOf('Claude Fable 5.2 medium')).toBe('Claude Fable 5.2')
-    expect(modelOf('GPT 6.1 Sol xhigh')).toBe('GPT 6.1 Sol')
-    expect(modelOf('Claude Fable 5.2 high + Claude Opus 5.5 high')).toBe(
-      'Claude Fable 5.2 + Claude Opus 5.5',
-    )
-    expect(modelOf('Dot')).toBe('Dot')
-  })
-
   it('the model filter keeps templates by any chosen author; none chosen keeps every template', () => {
     expect(withAuthors(index, [])).toBe(index)
     expect(withAuthors(index, ['GPT 6 Astra xhigh']).map((m) => m.id)).toEqual(['b', 'c'])

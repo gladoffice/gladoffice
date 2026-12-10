@@ -527,23 +527,23 @@ remain visible in LTR and RTL. The full path is also available in the style tool
 Computed at import into the catalogue, or from catalogue fields with the same functions
 the browser uses:
 
-| Facet            | Values                                                                                                                  |
-| ---------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| style            | the style id (the five classical periods plus original styles)                                                          |
-| group            | `classical`, `background`, `other`, `game`, `world` (from the style)                                                    |
-| author           | `not-ai` for human composers (classical imports); otherwise the catalogue author's model name, discovered from the data |
-| region           | the style's region as a slug (`east-asia`, `europe`, …), world and game styles only                                     |
-| place            | countries and cultures of a style (`src/places.ts`), for world styles and a few others                                  |
-| mood             | the meta's moods through the mood vocabulary (Moods): old words become their mood, words of a tag that tag              |
-| use              | the meta's uses as slugs; `social` → `social-media`, `product` and `demo` → `product-demo`, `work` → `study`            |
-| instrument       | the presets of the score's tracks; `kick`, `snare` and `hat` are one value, `drums`                                     |
-| loop             | the meta's `loopable`                                                                                                   |
-| tempo            | `slow` below 80 BPM, `medium` 80–119, `fast` from 120                                                                   |
-| length           | `short` below 30 s, `medium` 30–60 s, `long` over 60 s up to 3 min, `extended` over 3 min                               |
-| key, mode, meter | from the score: "C minor", `minor`, "4/4"                                                                               |
-| bpm              | the main tempo: the BPM (a whole number) that holds for the most beats of the form                                      |
-| seconds          | the form's length through the tempo map (bar tempos, ramps, mid-bar changes, fermatas; no reverb tail), to 0.1 s        |
-| collection       | `classical` for the Classical masterpieces, `video-score` for the Video scores, else none                               |
+| Facet            | Values                                                                                                                      |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| style            | the style id (the five classical periods plus original styles)                                                              |
+| group            | `classical`, `background`, `other`, `game`, `world` (from the style)                                                        |
+| author           | `not-ai` for human composers (classical imports); otherwise the catalogue author's model without its effort (Author filter) |
+| region           | the style's region as a slug (`east-asia`, `europe`, …), world and game styles only                                         |
+| place            | countries and cultures of a style (`src/places.ts`), for world styles and a few others                                      |
+| mood             | the meta's moods through the mood vocabulary (Moods): old words become their mood, words of a tag that tag                  |
+| use              | the meta's uses as slugs; `social` → `social-media`, `product` and `demo` → `product-demo`, `work` → `study`                |
+| instrument       | the presets of the score's tracks; `kick`, `snare` and `hat` are one value, `drums`                                         |
+| loop             | the meta's `loopable`                                                                                                       |
+| tempo            | `slow` below 80 BPM, `medium` 80–119, `fast` from 120                                                                       |
+| length           | `short` below 30 s, `medium` 30–60 s, `long` over 60 s up to 3 min, `extended` over 3 min                                   |
+| key, mode, meter | from the score: "C minor", `minor`, "4/4"                                                                                   |
+| bpm              | the main tempo: the BPM (a whole number) that holds for the most beats of the form                                          |
+| seconds          | the form's length through the tempo map (bar tempos, ramps, mid-bar changes, fermatas; no reverb tail), to 0.1 s            |
+| collection       | `classical` for the Classical masterpieces, `video-score` for the Video scores, else none                                   |
 
 **Places.** Searches like "Chinese", "Japanese", "Korean", "Irish" or "Brazilian" must find
 music (owner). Every world style names its places, each with a name and the word for its
@@ -662,6 +662,18 @@ of its own, loaded on first open; nothing of it is in the initial shell.
   filters: Mood, Use, Games, Instrument, Country and Author buttons, each opening a list of chips with
   counts (multi-select), and inline chips for Tempo (slow, medium, fast), Length (four
   bands) and Loops. Chosen values show as chips with ✕, and **Clear filters**.
+- **Author filter (owner request, 2026-12-10).** The Author list names each model once, without
+  its effort: "Claude Fable 5.2 medium" and "Claude Fable 5.2 high" are one entry,
+  "Claude Fable 5.2", counted over both, and choosing it shows every piece of that model at any
+  effort (`modelOf`, `@gladoffice/platform/author-model`, the template gallery's rule; the
+  efforts are `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, `max` and `unknown`, each part
+  of a two-model author losing its own). Each piece still stores its author with the effort, and
+  the Author column and the piece's details show it so; the column's link opens the model's
+  filter. An address or an agent search (`music_library_search`'s `author`) that names an
+  author with its effort reads as its model, so old links keep their filter. Acceptance:
+  `the author facet groups a model's efforts into one value`, `an address naming an author with
+its effort keeps the model's filter`, `an agent search by an author with or without its effort
+finds every effort's pieces`.
 - **Sort:** a single-choice dropdown using the filter buttons and popover style, with
   Default, Popularity, Name, Composer / author, Length and Tempo. A new viewer starts
   on Popularity, so All music opens with the best-known pieces first (owner, 2026-10-26).

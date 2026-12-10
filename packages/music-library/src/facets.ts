@@ -4,6 +4,7 @@
  * functions compute the bands at import and in the browser. Filters combine with AND
  * across facets and OR within one.
  */
+import { modelOf } from '@gladoffice/platform/author-model'
 import type { LibraryCatalog, LibraryPiece, LibraryStyle } from './catalog'
 import { pieceTags } from './tags'
 
@@ -73,7 +74,8 @@ export function valuesOf(
     case 'collection':
       return piece.collection ? [piece.collection] : []
     case 'author':
-      return [piece.collection === 'classical' ? 'not-ai' : authors[piece.author]!]
+      // one value per model, whatever effort it ran at (Author filter)
+      return [piece.collection === 'classical' ? 'not-ai' : modelOf(authors[piece.author]!)]
   }
 }
 

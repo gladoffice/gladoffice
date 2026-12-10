@@ -6,6 +6,7 @@ import { join } from 'node:path'
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/svelte'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { composersText, freeLicenseOf, parseMusicFile } from '@gladoffice/music-core'
+import { modelOf } from '@gladoffice/platform/author-model'
 import MusicLibrary from '../src/MusicLibrary.svelte'
 import type { LibraryCatalog, LibrarySearchData } from '../src/catalog'
 import { LibraryFiles } from '../src/files'
@@ -391,13 +392,18 @@ describe('library view', () => {
     const view = await mount()
     await fireEvent.click(button('Author'))
     const choices = () => [...document.querySelectorAll<HTMLButtonElement>('.ml-popover .ml-chip')]
-    const models = [
-      ...new Set(
-        catalog.pieces.filter((p) => !p.collection).map((p) => catalog.authors[p.author]!),
-      ),
-    ]
-    for (const model of models)
-      expect(choices().some((b) => b.textContent?.startsWith(model))).toBe(true)
+    const authors = new Set(
+      catalog.pieces.filter((p) => !p.collection).map((p) => catalog.authors[p.author]!),
+    )
+    const models = [...new Set([...authors].map(modelOf))]
+    expect(models.length).toBeLessThan(authors.size)
+    // one chip per model, its effort left out (Author filter)
+    expect(
+      choices()
+        .map((b) => b.textContent!.replace(/ [\d,]+$/, ''))
+        .filter((text) => text !== 'Not AI')
+        .sort(),
+    ).toEqual([...models].sort())
     expect(choices().some((b) => b.textContent?.includes('Johann Pachelbel'))).toBe(false)
     await fireEvent.click(button(/^Not AI \d+$/))
     await waitFor(() => expect(rows()).toHaveLength(60))
@@ -420,7 +426,7 @@ describe('library view', () => {
     await fireEvent.click(choices().find((b) => b.textContent?.startsWith(model))!)
     await waitFor(() =>
       expect(
-        rows().every((row) => row.querySelector('.ml-col-author')!.textContent === model),
+        rows().every((row) => modelOf(row.querySelector('.ml-col-author')!.textContent!) === model),
       ).toBe(true),
     )
     await view.rerender({ lang: 'zh' })
@@ -641,9 +647,11 @@ describe('library links (docs/spec/music-library.md, Links)', () => {
     expect(moods.map((a) => a.getAttribute('href'))).toEqual(
       piece.moods.slice(0, 3).map((mood) => `#/music-lib?mood=${mood}&sort=name`),
     )
+    // the column shows the author with its effort and links to its model's filter
     const author = row.querySelector<HTMLAnchorElement>('a.ml-col-author')!
+    expect(author.textContent).toBe(catalog.authors[piece.author])
     expect(author.getAttribute('href')).toBe(
-      `#/music-lib?author=${encodeURIComponent(catalog.authors[piece.author]!).replace(/%20/g, '+')}&sort=name`,
+      `#/music-lib?author=${encodeURIComponent(modelOf(catalog.authors[piece.author]!)).replace(/%20/g, '+')}&sort=name`,
     )
     // a composer is not a filter value
     await fireEvent.input(search(), { target: { value: 'Pachelbel' } })
