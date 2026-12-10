@@ -8,7 +8,9 @@ engine, the office conversions through an installed LibreOffice, text recognitio
 (Tesseract), AVIF encoding (rav1e through ravif), drawing OCR's PDF pages (PDFium), Trace
 image's curve tracer and MP3 encoding (the web build's own Rust crates). The web build and
 the mobile app keep their WASM paths unchanged (owner decision, 2026-12-10, pulling forward the
-Beta item "Native compute in the desktop app", TODO.md). This page is the shared frame;
+Beta item "Native compute in the desktop app", TODO.md). It ships in Alpha: the earlier rule
+that Alpha keeps every heavy engine as WASM no longer holds for the desktop app (owner
+decision, 2026-12-10). This page is the shared frame;
 each feature adds its own section below, appending only. The multi-core sections (OCR,
 batch) need no native code and run in every build.
 

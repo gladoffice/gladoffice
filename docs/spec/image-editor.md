@@ -493,7 +493,7 @@ active layer`, `with a selection the active layer's pixels move`, `auto-select p
 layer by its lettering's box`, `auto-select picks a shape layer by its drawn pixels`; E2E
   (`e2e/web/image-editor-owner-1123.spec.ts`): `the Move tool picks the layer under the
 pointer and drags it in one press`.
-  **Right-click: the layers here** (Beta proposal P4, owner, 2026-11-26; Photoshop's): a
+  **Right-click: the layers here** (Beta proposal P4, owner, 2026-11-26; in Alpha, owner decision 2026-12-10; Photoshop's): a
   right-click on the canvas with Move (no drag or mode under way) opens a menu at the pointer
   listing every layer that shows there, the topmost first, found as Auto-select finds one
   (`layersAt`), the active one checked; a row makes that layer active. Where no layer shows,
@@ -1688,7 +1688,7 @@ thumbnails, the history's tiles, export and the AI see its pixels unchanged.
   none. Gradient or pattern fills, an inverted vector mask or one that starts with all
   pixels are read as pixels only, as before. A PSD larger than 4096 px, scaled down as it
   opens, opens its shape layers as pixels. Other formats save the visible result.
-- **Stroke Align** (Beta proposal P6, owner, 2026-11-26; Photoshop's stroke options'
+- **Stroke Align** (Beta proposal P6, owner, 2026-11-26; in Alpha, owner decision 2026-12-10; Photoshop's stroke options'
   Align): a closed shape's stroke lies inside its edge (the default), centred on it or
   outside it (`ShapeSource.stroke.align`, absent for inside); an open path's stroke stays
   centred. The options bar shows Position (the Layer style stroke's own strings: Inside,
@@ -1844,7 +1844,7 @@ style dialog show on the canvas and undo in one step`
 - **Runs in vertical text** (2026-11-23): each piece is drawn in its run's font, size and
   colour; a column is as wide as 1.25 times the largest size in it, the columns placed
   from the right one after the other, and an underline runs down the left of its piece.
-- **Type on a path** (Beta proposal P8, owner, 2026-11-26; Photoshop's text on a path):
+- **Type on a path** (Beta proposal P8, owner, 2026-11-26; in Alpha, owner decision 2026-12-10; Photoshop's text on a path):
   with the Text tool, a click within 4 screen px of the active work path (Paths panel) or of
   a path shape layer's outline starts a text that runs along that path; anywhere else Text
   starts a point text as before. The text keeps a copy of the path
@@ -1873,7 +1873,7 @@ types on a path given as points from an offset`, `a text on
 a path reopens on its path from a PSD`, `a damaged GladOffice record in a PSD's XMP opens the
 texts as point text`, `Enter commits a text on a path`, `Enter in point text is the box's own new
 line`.
-- **Paragraph text** (Beta proposal P9, owner, 2026-11-26; Photoshop's paragraph type): a
+- **Paragraph text** (Beta proposal P9, owner, 2026-11-26; in Alpha, owner decision 2026-12-10; Photoshop's paragraph type): a
   drag with the Text tool (farther than 4 screen px) draws a frame, and the text typed in it
   wraps at the frame's width; a click still starts point text. The Text tool decides on
   release (a dashed frame shows while dragging), so its box opens when the press ends. The
@@ -1918,7 +1918,7 @@ vertical paragraph frame runs left from its right edge, its width handles on the
   the frame's size and its handles; the AI's
   `width` and `height`; PSD box text (`boxBounds` `[0, 0, width, height]` from the
   transform's origin at the frame's top-left; to be checked in Photoshop).
-- **Warp Text** (Beta proposal P7, owner, 2026-11-26; Photoshop's Warp Text): a Text
+- **Warp Text** (Beta proposal P7, owner, 2026-11-26; in Alpha, owner decision 2026-12-10; Photoshop's Warp Text): a Text
   options button (Warp text…, `data-pe-warp-text`, shown while a text layer that is not on a path is active and no box
   is open: it acts on the layer) opens a small dialog, previewed live on the canvas as the filter dialogs are
   (Preview box, Reset; the layer keeps its pixels until OK, which redraws the text as its own
@@ -2055,7 +2055,7 @@ Acceptance (`packages/image-editor/tests/filters2.test.ts`):
 - `the further filters are Filter menu rows and image_apply ops; find edges acts at once`
 - E2E (`e2e/web/image-editor-filters.spec.ts`): `motion blur previews, applies and undoes`
 
-#### Blur Background and Remove Scratches & Dust (owner decision, 2026-12-10; Beta)
+#### Blur Background and Remove Scratches & Dust (owner decision, 2026-12-10; Alpha, moved from Beta the same day)
 
 Two photo fixes of the Beta plan (`docs/research/beta-plans/photo-ai.md`, rows 2 and 3) that
 need no new model: Blur Background uses the shipped cut-out model, Remove Scratches & Dust is
@@ -2360,7 +2360,7 @@ colour layer`, `a build without the colorize pack has no Colorize row`
   (Smart Denoise…, then Colorize…)
 - E2E (Chromium): `colorize is disabled on a colour layer`
 
-#### Smart Denoise (owner decisions, 2026-12-10; Beta)
+#### Smart Denoise (owner decisions, 2026-12-10; Alpha, moved from Beta the same day)
 
 Plan: `docs/research/beta-plans/photo-ai.md` (all its recommendations approved). A model on the
 device, so, like Smart Upscale & Enhance, no AI mark and no "AI" in its name; Search commands
