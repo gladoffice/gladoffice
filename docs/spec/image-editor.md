@@ -1940,11 +1940,14 @@ vertical paragraph frame runs left from its right edge, its width handles on the
   box on the picture (`warpPixels`). PSD: written and read as
   ag-psd `warp` (`style`, `value` the bend, `perspective` and `perspectiveOther` the
   distortions, `rotate` horizontal or vertical), so Photoshop shows the same text warped,
-  and our envelopes are compared with Photoshop's renders by hand (to be checked). The
+  and our envelopes are compared with Photoshop's renders by hand (to be checked). A Photoshop
+  warp we do not draw (Custom, Cylinder) opens unwarped and is kept as read (`TextSource.psdWarp`)
+  and written back while the text is not redrawn; a redraw here drops it, as the drawing has none. The
   AI's `text` and `editText` take `warp {style, bend?, distortH?, distortV?, vertical?}`
   (`vertical`: the Vertical choice); `style: "none"` removes it. Acceptance: `each warp style moves the
 lettering as its envelope says`, `a warped text reopens unwarped in its box and is warped
-again on commit`, `PSD round trip keeps a text's warp`, `the text op warps text, and editText changes or removes
+again on commit`, `PSD round trip keeps a text's warp`, `PSD round trip keeps a Photoshop warp we do not draw
+while the text is not redrawn`, `the text op warps text, and editText changes or removes
 the warp`, `the Text options' Warp text dialog warps the active text layer, and None takes it off`,
   `a warped text is drawn through its warp and keeps it when edited`, `Warp text previews live on
 the canvas and changes the layer only on OK`, `the warp preview warps once a frame however many

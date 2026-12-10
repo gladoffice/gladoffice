@@ -103,7 +103,9 @@ export function textToPsd(source: TextSource, pixels: Pixels): LayerTextData {
             rotate: spec.warp.vertical ? ('vertical' as const) : ('horizontal' as const),
           },
         }
-      : {}),
+      : source.psdWarp
+        ? { warp: source.psdWarp as NonNullable<LayerTextData['warp']> }
+        : {}),
   }
 }
 
@@ -293,9 +295,11 @@ export function textFromPsd(
     Math.round(x) + 1,
     Math.round(y) + 1,
   ]
-  if (!turned) return { spec, box }
+  const foreign =
+    data.warp && data.warp.style !== 'none' && !spec.warp ? { psdWarp: data.warp } : {}
+  if (!turned) return { spec, box, ...foreign }
   const [px, py] = [t[4]!, t[5]!]
   rest[4] = px - rest[0] * px - rest[2] * py
   rest[5] = py - rest[1] * px - rest[3] * py
-  return { spec, box, transform: rest }
+  return { spec, box, transform: rest, ...foreign }
 }

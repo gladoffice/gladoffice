@@ -34,6 +34,11 @@ export interface TextSource {
    * (a free transform's scale, turn or flip); absent: none (Text stays editable)
    */
   transform?: Affine
+  /**
+   * a Photoshop warp we do not draw (Custom, Cylinder), as read from a PSD: written back while
+   * the text is not redrawn, so a plain round trip keeps it (a redraw makes a new source)
+   */
+  psdWarp?: unknown
 }
 
 /** the Text tool's extra settings, set by a pack's Text options (`OptionsDef` for 'text') */

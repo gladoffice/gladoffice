@@ -241,6 +241,26 @@ describe('PSD type layers', () => {
     expect(textFromPsd(data, pixels)!.spec.warp).toBeUndefined()
   })
 
+  it('PSD round trip keeps a Photoshop warp we do not draw while the text is not redrawn', () => {
+    const pixels = solid(40, 30, [0, 0, 0, 0])
+    for (let y = 6; y < 20; y++)
+      for (let x = 4; x < 30; x++) pixels.data.set([17, 34, 51, 255], (y * 40 + x) * 4)
+    const cylinder = { style: 'cylinder' as const, value: 20, perspective: 0, perspectiveOther: 0 }
+    const text = textFromPsd(
+      { text: 'Hi', transform: [1, 0, 0, 1, 4, 20], style: { fontSize: 20 }, warp: cylinder },
+      pixels,
+    )!
+    expect(text.spec.warp).toBeUndefined()
+    const bytes = encodePsd(
+      [{ name: 'Hi', visible: true, opacity: 1, pixels, text }],
+      40,
+      30,
+      solid(40, 30, [255, 255, 255, 255]),
+    )
+    const psd = readPsd(bytes, { skipCompositeImageData: true, skipThumbnail: true })
+    expect(psd.children![0]!.text!.warp).toMatchObject({ style: 'cylinder', value: 20 })
+  })
+
   it("a damaged GladOffice record in a PSD's XMP opens the texts as point text", () => {
     expect(textsFromXmp('<gladoffice:texts>%7B%22oops</gladoffice:texts>')).toEqual(new Map())
     expect(textsFromXmp(undefined)).toEqual(new Map())
