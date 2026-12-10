@@ -5,6 +5,7 @@
 // to the WASM worker, which starts only then. Tauri's IPC is not reachable from a worker,
 // so the choice is made here on the page rather than in the worker's loop (host.ts).
 import { decodeFrame, invokeNative, nativeCaps, withNativeFallback } from './native-compute'
+import { encodeCall, pageSheetsEngines } from './native-sheets-engines'
 
 /** The worker protocol's shapes this needs (packages/xlsx-wasm/src/protocol.ts). */
 interface Request {
@@ -52,28 +53,6 @@ const appLink: NativeSheetsLink = {
 const isBytes = (value: unknown): value is Uint8Array => ArrayBuffer.isView(value)
 const isRef = (value: unknown): value is Ref =>
   typeof value === 'object' && value !== null && typeof (value as Ref).held === 'number'
-
-/** A call as the native frame: its JSON with byte arrays as `{$bytes: [offset, length]}`. */
-export function encodeCall(meta: object): Uint8Array {
-  const blobs: Uint8Array[] = []
-  let offset = 0
-  const json = JSON.stringify(meta, (_key, value: unknown) => {
-    if (!isBytes(value)) return value
-    blobs.push(value)
-    offset += value.byteLength
-    return { $bytes: [offset - value.byteLength, value.byteLength] }
-  })
-  const head = new TextEncoder().encode(json)
-  const out = new Uint8Array(4 + head.byteLength + offset)
-  new DataView(out.buffer).setUint32(0, head.byteLength, true)
-  out.set(head, 4)
-  let at = 4 + head.byteLength
-  for (const blob of blobs) {
-    out.set(blob, at)
-    at += blob.byteLength
-  }
-  return out
-}
 
 interface Answer {
   ok: boolean
@@ -149,7 +128,13 @@ class NativeSheetsWorker extends EventTarget {
 
   postMessage(request: Request, transfer: Transferable[] = []): void {
     // in order, as the worker would take them
-    this.queue = this.queue.then(() => this.handle(request, transfer))
+    this.queue = this.queue
+      .then(() => this.handle(request, transfer))
+      // one request's failure (a worker that cannot start, a message that cannot be cloned)
+      // answers that request, never the ones after it
+      .catch((error: unknown) =>
+        this.emit({ id: request.id, ok: false, message: String(error), fatal: false }),
+      )
   }
 
   private release(handles: number[]): void {
@@ -165,7 +150,9 @@ class NativeSheetsWorker extends EventTarget {
     this.worker?.terminate()
     this.worker = undefined
     void this.native?.then(async (on) => {
-      if (on) await this.callNative('dispose', []).catch(() => {})
+      if (!on) return
+      pageSheetsEngines().delete(this.engine)
+      await this.callNative('dispose', []).catch(() => {})
     })
   }
 
@@ -218,6 +205,8 @@ class NativeSheetsWorker extends EventTarget {
 
   private async callNative(command: string, args: unknown[], keep?: number): Promise<Answer> {
     const meta = { engine: this.engine, command, args, ...(keep === undefined ? {} : { keep }) }
+    // known to whoever outlives this page, should it go without `terminate`
+    if (command !== 'dispose') pageSheetsEngines().add(this.engine)
     return decodeAnswer(await this.link.call(encodeCall(meta)))
   }
 

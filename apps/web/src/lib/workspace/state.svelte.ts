@@ -192,6 +192,8 @@ export class Tab {
   seedIsRecovery = false
   frame?: HTMLIFrameElement
   channel?: MessagePort
+  /** the native spreadsheet engines its frame started, ended when the frame goes (native-compute.md, Sheets) */
+  sheetsEngines?: Set<string>
   autosaveTimer?: number
   loadingTimer?: number
   lastAutosaveError?: string
