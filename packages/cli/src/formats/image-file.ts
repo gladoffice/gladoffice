@@ -77,6 +77,8 @@ interface LoadedPicture {
   format: PictureFormat
   /** the file as read, once: an Info-only save and a PNG's kept text come from these bytes */
   bytes: Uint8Array
+  /** opened scaled down to the editor's largest side */
+  scaled?: true
 }
 
 /** the picture at `path` as the editor's document: its layers (PSD) or one layer */
@@ -173,7 +175,7 @@ export async function loadPicture(
   )
   // masks, blend modes, groups and adjustment layers composite (and merge) through the layer model, as in the app
   if (doc.advanced) (await import('@gladoffice/image-editor/layers/model')).install(doc)
-  return { doc, format, bytes }
+  return { doc, format, bytes, ...(pixels.width !== width ? { scaled: true as const } : {}) }
 }
 
 /** the app's save options as flags (src/formats/save-options.ts) */

@@ -50,9 +50,13 @@ function contextFor(name: string, bytes: Uint8Array, mimeType: string) {
     lang: 'en',
     onDirty: vi.fn(),
     onTitle: vi.fn(),
+    onSaveAsFirst: vi.fn(),
     exportFile: async () => {},
     file: { id: 'f', name, bytes, mimeType, lastModified: 1 },
-  } as unknown as EditorContext & { onDirty: ReturnType<typeof vi.fn> }
+  } as unknown as EditorContext & {
+    onDirty: ReturnType<typeof vi.fn>
+    onSaveAsFirst: ReturnType<typeof vi.fn>
+  }
 }
 
 const JPEG = new Uint8Array([
@@ -81,6 +85,15 @@ describe('opening notices', () => {
     handle.dispose()
   })
 
+  it('a picture scaled down on opening asks where its first Save goes', async () => {
+    stubBrowser()
+    stubDecoder(9000, 7000)
+    const context = contextFor('huge.jpg', JPEG, 'image/jpeg')
+    const handle = await mountEditor(document.createElement('div'), context)
+    expect(context.onSaveAsFirst).toHaveBeenCalledTimes(1)
+    handle.dispose()
+  })
+
   it('an image within 4096 px opens as it is, saved and silent', async () => {
     stubBrowser()
     stubDecoder(4000, 3000)
@@ -92,6 +105,7 @@ describe('opening notices', () => {
     expect(context.onDirty).not.toHaveBeenCalledWith(true)
     expect(container.querySelector('.pe-notice')?.textContent ?? '').toBe('')
     expect((await handle.save()).bytes).toBe(context.file!.bytes)
+    expect(context.onSaveAsFirst).not.toHaveBeenCalled()
     handle.dispose()
   })
 

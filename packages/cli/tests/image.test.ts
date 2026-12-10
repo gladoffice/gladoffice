@@ -105,6 +105,21 @@ describe('image command', () => {
     expect(JSON.parse(layered.stdout).detail).toMatchObject({ width: 4096, height: 20, layers: 2 })
   })
 
+  it('image apply never writes a scaled-down picture over its input', async () => {
+    const dir = tempDir()
+    const wide = new PNG({ width: 5000, height: 4 })
+    wide.data.fill(255)
+    const input = join(dir, 'wide.png')
+    writeFileSync(input, PNG.sync.write(wide))
+    const before = readFileSync(input)
+    const ops = join(dir, 'ops.json')
+    writeFileSync(ops, JSON.stringify([{ op: 'flip', direction: 'horizontal' }]))
+    const r = await cli(['image', 'apply', input, '--ops', ops], dir)
+    expect(r.code, r.stdout + r.stderr).not.toBe(0)
+    expect(r.stdout + r.stderr).toMatch(/--out/)
+    expect(readFileSync(input).equals(before)).toBe(true)
+  })
+
   it('image read prints the layers of a PSD', async () => {
     const dir = tempDir()
     const r = await run(['image', 'read', psd(dir)], { cwd: dir, env })
@@ -459,12 +474,15 @@ describe('image command', () => {
       writeFileSync(path, encodePsd(layers, width, 30, paper))
       return path
     }
-    const apply = async (path: string, list: object[]) => {
+    const apply = async (path: string, list: object[], out?: string) => {
       const ops = join(dir, 'ops.json')
       writeFileSync(ops, JSON.stringify(list))
-      const r = await cli(['image', 'apply', path, '--ops', ops], dir)
+      const r = await cli(
+        ['image', 'apply', path, '--ops', ops, ...(out ? ['--out', out] : [])],
+        dir,
+      )
       expect(r.code, r.stdout + r.stderr).toBe(0)
-      return decodePsd(new Uint8Array(readFileSync(path))).layers
+      return decodePsd(new Uint8Array(readFileSync(out ? join(dir, out) : path))).layers
     }
     const path = textPsd('text.psd', 40, 4)
     const back = await apply(path, [{ op: 'setLayer', layer: 0, opacity: 50 }])
@@ -473,10 +491,12 @@ describe('image command', () => {
     // a moved text is saved where its lettering went
     const moved = await apply(path, [{ op: 'move', layer: 1, dx: 6 }])
     expect(moved[1]!.text?.spec).toMatchObject({ value: 'one two', x: 10 })
-    // a PSD scaled down as it opens scales its texts with it
-    const wide = await apply(textPsd('wide.psd', 8192, 6000), [
-      { op: 'setLayer', layer: 0, opacity: 50 },
-    ])
+    // a PSD scaled down as it opens scales its texts with it (written beside it, never over it)
+    const wide = await apply(
+      textPsd('wide.psd', 8192, 6000),
+      [{ op: 'setLayer', layer: 0, opacity: 50 }],
+      'wide-small.psd',
+    )
     expect(wide[0]!.pixels.width).toBe(4096)
     expect(wide[1]!.text!.spec.size).toBe(10)
     expect(wide[1]!.text!.spec.x).toBeCloseTo(3000, -1)

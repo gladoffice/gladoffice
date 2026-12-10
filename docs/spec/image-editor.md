@@ -118,10 +118,14 @@ every layer and mask about the anchor in one undo step`. E2E (`e2e/web/image-edi
   and opacity (0–100 %). Opening a file makes one layer; **Add picture as layer** adds
   another, centred and scaled down to fit. The layer list adds, duplicates, deletes,
   reorders, hides and merges down; one layer is active and the tools change it.
-- Pictures larger than 4096 px on the longer side are scaled down when they open. The Image
-  tab says so once in its notice, with both sizes, and the tab counts as unsaved from the
-  start (as a converted file does), so a Save writes the smaller image only as a change the
-  tab shows (usability review, 2026-11-13). The command line and MCP (`image read|apply`)
+- Pictures larger than 4096 px on the longer side are scaled down when they open. The Image tab says so once in its notice, with both sizes, and the tab counts as unsaved
+  from the start (as a converted file does). Its first Save asks where to save (Save As, the
+  shell's `save-as-first`), so a Save never writes the smaller image over the file it came from
+  unasked, on the web or in the desktop app (owner decision, 2026-12-10; acceptance:
+  `a picture scaled down on opening asks where its first Save goes`). The command line's
+  `image apply` on such a picture writes only to an `--out` file: without one it refuses, and
+  the input keeps its size (acceptance: `image apply never writes a scaled-down picture over its input`).
+  The command line and MCP (`image read|apply`)
   open such a picture the same way, by the same code (`fitToEditor` and
   `fitLayersToEditor`, `src/size/fit-editor.ts`, loaded only for a format or file that needs it, so the
   resampler stays out of the editor's first open), with a `scaled_down` warning naming both sizes,
