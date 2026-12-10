@@ -32,6 +32,14 @@ export function nativeOcrWorker(
 ): OcrWorker {
   const meta = { langs, tessdata: tessdataFolder(langPath) }
   let wasm: Promise<OcrWorker> | undefined
+  const fallback = () => {
+    const made = (wasm ??= wasmWorker())
+    // one that could not start is tried again on the next page
+    made.catch(() => {
+      if (wasm === made) wasm = undefined
+    })
+    return made
+  }
   const worker = {
     async recognize(image: unknown, options?: unknown, output?: unknown) {
       return withNativeFallback(
@@ -43,12 +51,7 @@ export function nativeOcrWorker(
           const data = JSON.parse(new TextDecoder().decode(answer)) as OcrBlocks
           return { data }
         },
-        async () =>
-          (await (wasm ??= wasmWorker())).recognize(
-            image as never,
-            options as never,
-            output as never,
-          ),
+        async () => (await fallback()).recognize(image as never, options as never, output as never),
         'ocr',
       )
     },

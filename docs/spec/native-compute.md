@@ -181,8 +181,26 @@ Acceptance criteria:
 
 - Rust (`src/native/ocr.rs`): `recognize_reads_a_rendered_english_line`,
   `a_raw_grey_image_reads_like_its_png`, `meta_without_langs_is_an_error`,
-  `language_data_unpacks_once_into_the_cache`, `asset_paths_list_the_languages`.
+  `language_data_unpacks_once_into_the_cache`, `asset_paths_list_the_languages`,
+  `a_release_during_a_page_ends_that_engine_when_it_comes_back` (a worker ended while its page
+  is read: that engine ends when the page is done, never stays idle for good).
 - Vitest (`packages/ocr/tests/native.test.ts`): `uses native when caps list every language`,
   `stays on tesseract.js when there are no caps or a language is missing`,
   `falls back to tesseract.js when a native page fails`,
   `terminate releases one native engine`.
+
+Measured 2026-12-10 on this machine (20 cores), the 12-page French report of Multi-core OCR
+drawn at 300 dpi in grey (`pdftoppm -r 300 -gray`), `fra`, PSM 6, the same PNG files on both
+sides, engines or workers loaded before timing, other agents keeping the load at 30 to 60.
+Native: the library built by `tesseract.mjs` (Linux x64), `ocr_throughput` in `ocr.rs`
+(PNG decode included). tesseract.js 7: Node `worker_threads`, the app's SIMD LSTM core.
+
+| Engines | Native, 3 runs (load)                 | tesseract.js, 3 runs (load)           | Words        |
+| ------- | ------------------------------------- | ------------------------------------- | ------------ |
+| 1       | 40.7 s (49), 26.3 s (49), 22.6 s (41) | 83.1 s (57), 81.1 s (53), 92.3 s (59) | 3,862; 3,860 |
+| 4       | 9.2 s (32), 11.3 s (31), 30.6 s (35)  | 19.9 s (60), 16.9 s (53), 34.3 s (47) | 3,862        |
+
+At similar load one native engine reads the 12 pages about 3× sooner (81 → 26 s) and four
+about 2× (17 → 9 to 11 s); the words agree to 2 in 3,860. The load makes single runs noisy
+(30.6 s); a quiet-machine run and the webview round trip (PNG through the raw-body IPC,
+about 1 MB a page) are left. Memory per engine is not yet measured.

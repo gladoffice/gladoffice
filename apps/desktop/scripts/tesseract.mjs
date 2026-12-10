@@ -102,7 +102,7 @@ export function builtLibrary(target, prefix) {
   const [dir, pattern] = target.includes('windows')
     ? ['bin', /^tesseract\d*\.dll$/]
     : target.includes('apple')
-      ? ['lib', /^libtesseract\.5\.dylib$/]
+      ? ['lib', /^libtesseract\.5\.\d+\.\d+\.dylib$/]
       : ['lib', /^libtesseract\.so\.5\.\d+\.\d+$/]
   const found = readdirSync(join(prefix, dir)).filter((name) => pattern.test(name))
   if (found.length !== 1)

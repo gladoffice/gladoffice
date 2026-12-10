@@ -108,6 +108,13 @@ fn embed_usercontent() {
 
 fn main() {
     embed_usercontent();
+    // the bundles' Tesseract folder must exist for any build (Windows reads its resources at
+    // build time); the release workflow builds the library into it (scripts/tesseract.mjs),
+    // other builds leave it empty and then use an installed Tesseract or tesseract.js
+    let os = std::env::var("CARGO_CFG_TARGET_OS").unwrap_or_default();
+    if matches!(os.as_str(), "windows" | "linux" | "macos") {
+        std::fs::create_dir_all("target/tesseract").expect("the Tesseract folder");
+    }
     tauri_build::try_build(
         tauri_build::Attributes::new()
             .app_manifest(tauri_build::AppManifest::new().commands(COMMANDS)),

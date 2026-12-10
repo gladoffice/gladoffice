@@ -160,14 +160,27 @@ impl Drop for Engine {
 
 type Key = (PathBuf, String);
 
-fn idle() -> &'static Mutex<HashMap<Key, Vec<Engine>>> {
-    static IDLE: OnceLock<Mutex<HashMap<Key, Vec<Engine>>>> = OnceLock::new();
+/// The engines of one language set waiting for a page, and the releases that found none
+/// idle (a worker ended while its page was still being read): the next ones back end.
+#[derive(Default)]
+struct Idle {
+    engines: Vec<Engine>,
+    owed: usize,
+}
+
+fn idle() -> &'static Mutex<HashMap<Key, Idle>> {
+    static IDLE: OnceLock<Mutex<HashMap<Key, Idle>>> = OnceLock::new();
     IDLE.get_or_init(Default::default)
 }
 
 fn engine(api: &Api, datapath: &Path, langs: &str) -> Result<Engine, String> {
     let key = (datapath.to_path_buf(), langs.to_string());
-    if let Some(engine) = idle().lock().unwrap().get_mut(&key).and_then(Vec::pop) {
+    let waiting = idle()
+        .lock()
+        .unwrap()
+        .get_mut(&key)
+        .and_then(|i| i.engines.pop());
+    if let Some(engine) = waiting {
         return Ok(engine);
     }
     let path = CString::new(datapath.to_string_lossy().as_bytes()).map_err(|e| e.to_string())?;
@@ -181,14 +194,32 @@ fn engine(api: &Api, datapath: &Path, langs: &str) -> Result<Engine, String> {
     Ok(engine)
 }
 
-fn put_back(datapath: &Path, langs: &str, engine: Engine) {
+/// Keeps an engine for the next page; answers it when it is to end instead.
+fn put_back(datapath: &Path, langs: &str, engine: Engine) -> Option<Engine> {
     let mut idle = idle().lock().unwrap();
-    let list = idle
+    let set = idle
         .entry((datapath.to_path_buf(), langs.to_string()))
         .or_default();
-    if list.len() < MAX_IDLE {
-        list.push(engine);
+    if set.owed > 0 {
+        set.owed -= 1;
+        return Some(engine);
     }
+    if set.engines.len() >= MAX_IDLE {
+        return Some(engine);
+    }
+    set.engines.push(engine);
+    None
+}
+
+/// Ends one engine of the set: an idle one now, else the next one back.
+fn release(datapath: PathBuf, langs: String) -> Option<Engine> {
+    let mut idle = idle().lock().unwrap();
+    let set = idle.entry((datapath, langs)).or_default();
+    let engine = set.engines.pop();
+    if engine.is_none() {
+        set.owed += 1;
+    }
+    engine
 }
 
 /// Decoded pixels for Tesseract: 1 (grey), 3 or 4 bytes a pixel.
@@ -476,7 +507,8 @@ fn recognize(bytes: Vec<u8>, meta: &Value, datapath: &Path) -> Result<Value, Str
     let engine = engine(api, datapath, &langs)?;
     let result = read(api, &engine, &page, psm, dpi);
     if result.is_ok() {
-        put_back(datapath, &langs, engine);
+        // an engine that is to end ends here, outside the idle list's lock
+        drop(put_back(datapath, &langs, engine));
     }
     result
 }
@@ -504,11 +536,7 @@ pub async fn native_ocr_release(request: Request<'_>) -> Result<(), String> {
     let meta = super::request_meta(&request)?;
     let langs = langs_of(&meta)?;
     let datapath = cache_dir()?.join(tessdata_folder(&meta)?);
-    let engine = idle()
-        .lock()
-        .unwrap()
-        .get_mut(&(datapath, langs))
-        .and_then(Vec::pop);
+    let engine = release(datapath, langs);
     tauri::async_runtime::spawn_blocking(move || drop(engine))
         .await
         .map_err(|e| e.to_string())
@@ -635,6 +663,17 @@ mod tests {
         );
         assert!(ensure_data(&cache, "pdf/tessdata/x", "xyz", asset).is_err());
         std::fs::remove_dir_all(&cache).unwrap();
+    }
+
+    #[test]
+    fn a_release_during_a_page_ends_that_engine_when_it_comes_back() {
+        let dir = PathBuf::from("/release-test");
+        let lang = "eng".to_string();
+        // TessBaseAPIDelete(nullptr) deletes nothing
+        assert!(release(dir.clone(), lang.clone()).is_none());
+        assert!(put_back(&dir, &lang, Engine(std::ptr::null_mut())).is_some());
+        assert!(put_back(&dir, &lang, Engine(std::ptr::null_mut())).is_none());
+        assert!(release(dir.clone(), lang.clone()).is_some());
     }
 
     #[test]
