@@ -270,7 +270,14 @@ describe('fetching', () => {
       'fonts-1-01.tar',
       'models-1-01.tar',
     ])
-    assert.deepEqual(OPTIONAL_GROUPS, ['models', 'svg-library', 'tts', 'inpaint', 'motion'])
+    assert.deepEqual(OPTIONAL_GROUPS, [
+      'models',
+      'svg-library',
+      'tts',
+      'inpaint',
+      'denoise',
+      'motion',
+    ])
     const clone = tree({})
     writeLock(clone, lock)
     // the models pack is missing at the source: pictures and fonts come, models wait
@@ -373,6 +380,7 @@ describe('fetching', () => {
       'svg-library',
       'tts',
       'inpaint',
+      'denoise',
       'motion',
     ])
     assert.throws(() => groupsOption('pictures'), /--only takes img or fonts/)

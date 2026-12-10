@@ -238,6 +238,16 @@ GladOffice's owner accepted those terms. It runs with the same onnxruntime-web a
 Background, served from our own origin on first use, and is listed with its full licence in
 licenses/THIRD-PARTY-NOTICES.txt.
 
+Image editor Smart Denoise model
+
+The image editor's Smart Denoise runs NAFNet-SIDD-width32 by Megvii Research
+(https://github.com/megvii-research/NAFNet, MIT, Copyright (c) 2022 megvii-model, with BasicSR's
+Apache-2.0 notice) in the browser, converted by GladOffice to ONNX with fp16 weights
+(ASSET-MODIFICATIONS.md). Its licence is in packages/cutout/assets/denoise. The model was
+trained on SIDD (Smartphone Image Denoising Dataset), which its authors publish under the MIT
+License. It runs with the same onnxruntime-web as Remove Background, served from our own origin
+on first use, and is listed with its full licence in licenses/THIRD-PARTY-NOTICES.txt.
+
 Optional LibreOffice converter
 
 The optional WebAssembly converter uses LibreOffice under the Mozilla Public
