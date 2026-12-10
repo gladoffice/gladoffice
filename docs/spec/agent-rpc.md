@@ -349,12 +349,13 @@ other form reopens the tab outside a git folder, never in one`
   file or `audio` for a video), opened as `openFile`'s chosen kind, without changing the
   editor the format remembers; another editor, or a file with no choice, is `invalid`, and
   so is a recent file already open in another editor (its tab's File › Open with
-  switches it).
+  switches it), also when a concurrent `file_open` in another editor opened it first.
   The CLI's `live open --editor` and MCP `live_file_open` pass it; an empty value is
   refused (`invalid_argument`), never taken as no editor, before anything reaches the app:
   the CLI before it connects, MCP for a path and a recent file alike. Acceptance
   (`apps/web/tests/control-host.test.ts`): `the shell control opens a file with another
-editor of its Open with choices`; `packages/cli/tests/live.test.ts`: `live open and export
+editor of its Open with choices`, `two concurrent opens of one closed file in different
+editors refuse the second`; `packages/cli/tests/live.test.ts`: `live open and export
 refuse an empty editor or options`, `live_document_export refuses options that are not an
 object`, `live_file_open refuses an empty editor with a path or a recent file`.
 - **Saving** runs `saveTab`, the same flow as the Save button: a file with a known
