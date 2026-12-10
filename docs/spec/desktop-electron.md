@@ -86,12 +86,12 @@ function unchanged behind napi; "Electron" means an Electron API replaces a Taur
 | Bridge server           | `bridge_receive`, `bridge_send`, `bridge-mail`                                                                                                                                                                                                             | addon (`bridge.rs`, `bridge_server.rs`), its socket or named pipe and manifest unchanged                                                                                                                                                             |
 | Keychain                | `keychain_get`, `keychain_set`, `keychain_delete`                                                                                                                                                                                                          | addon (`keyring`: Secret Service, Keychain, Credential Manager). Not Electron's `safeStorage`, which would change where existing secrets live between platforms                                                                                      |
 | Fetch                   | `fetch_send`, `fetch_read`, `fetch_cancel`                                                                                                                                                                                                                 | addon (`fetch.rs`, reqwest with the system proxy), unchanged rules                                                                                                                                                                                   |
-| Updates                 | `updates_get`, `updates_set_mode`, `updates_check`, `updates_install`, `updates_open_download`, `update-status`                                                                                                                                            | addon, see Updates                                                                                                                                                                                                                                   |
+| Updates                 | `updates_get`, `updates_set_mode`, `updates_check`, `updates_install`, `updates_open_download`, `update-status`                                                                                                                                            | addon policy, electron-updater download, see Updates                                                                                                                                                                                                 |
 | Storage                 | `app_storage`, `clear_web_cache`, `clear_app_data`                                                                                                                                                                                                         | measuring and deleting folders: addon; the web cache and web data: Electron `session.defaultSession.clearCache()` and `clearStorageData()`; the cache folder is `<userData>/Cache`                                                                   |
 | System region           | `system_region`                                                                                                                                                                                                                                            | addon (`system_region.rs`); Electron's `app.getSystemLocale()` is kept as a cross-check in its test                                                                                                                                                  |
 | Fonts                   | `font_file` (`fonts.rs`)                                                                                                                                                                                                                                   | deleted: Chromium has Local Font Access (`queryLocalFonts`), which the web path already uses; the permission handler allows `local-fonts` for the app's own origin only                                                                              |
 | Linux distribution      | `linux_distro` (`linux_webview.rs`)                                                                                                                                                                                                                        | deleted with the GStreamer install notices it fed                                                                                                                                                                                                    |
-| OpenH264 from Cisco     | `openh264_status`, `…_enable`, `…_refresh`, `…_disable`, `…_start`, `…_encode`, `…_finish`, `…_licence`                                                                                                                                                    | depends on the codec answer (Video codecs, open question 1): kept as an addon command on all three systems, or deleted                                                                                                                               |
+| OpenH264 from Cisco     | `openh264_status`, `…_enable`, `…_refresh`, `…_disable`, `…_start`, `…_encode`, `…_finish`, `…_licence`                                                                                                                                                    | deleted if step 1 finds Electron encodes H.264 on Linux, else an addon command, Linux only (Video codecs)                                                                                                                                            |
 | Content origin          | `register_uri_scheme_protocol("gladoffice-content")`, `usercontent.rs`                                                                                                                                                                                     | Electron `protocol.handle('gladoffice-content', …)` serving `dist-usercontent/` with `desktop-headers.json`; `usercontent.rs` is deleted                                                                                                             |
 | Native compute          | `native_caps`, `native_echo`, `native_onnx_load`/`run`/`release`, `native_sheets_call`, `native_libreoffice_convert`, `native_ocr_recognize`/`release`, `native_image_encode`, `native_pdf_open`/`render`/`close`, `native_trace_run`, `native_mp3_encode` | addon in the compute process, see Native compute                                                                                                                                                                                                     |
 | Mobile                  | `mobile.rs`, `documents.rs`, `capabilities/mobile.json`, `gen/android`                                                                                                                                                                                     | not part of the desktop; see Mobile                                                                                                                                                                                                                  |
@@ -195,61 +195,127 @@ opens through the format worker`, `a missing chunk answers 404 with the scripts'
 
 ## Video codecs
 
-Electron's prebuilt binaries include Chromium's proprietary codecs: H.264 and AAC decode in
-`<video>` and WebCodecs, and H.264 encode in `VideoEncoder` (Chromium's built-in OpenH264,
-plus the system's hardware encoders where present). So MP4 export and H.264 clip import work
-the same on all three systems, without GStreamer, without the WebM fallback on Linux and
-without the Cisco download. AAC encoding follows Chromium: the system's encoder on Windows
-and macOS; Linux has none, so an MP4's sound there takes the web build's existing fallback
-(design-animation.md, Encoding). Step 1 measures what the real build offers
-(`VideoEncoder.isConfigSupported` for `avc1`, `AudioEncoder` for `mp4a`) before anything
-relies on it.
+Owner decision, 2026-12-10: the app ships **Electron's default
+build**, whose Chromium decodes H.264 and AAC in `<video>` and WebCodecs on every system, so
+an H.264 clip imports and plays everywhere, without GStreamer.
 
-**Licensing note.** Shipping a binary with H.264 and AAC codecs can need patent licences
+**Export stays as decided before** (design-animation.md, Encoding): the system's encoders
+through WebCodecs, and the bundled fdk-aac-free AAC path is kept. Whether Chromium in Electron
+encodes H.264 on Linux (its built-in OpenH264, or a hardware encoder) is measured in step 1
+(`VideoEncoder.isConfigSupported` for `avc1`, `AudioEncoder` for `mp4a`, on all three
+systems):
+
+- it can: **OpenH264 from Cisco is deleted** (the switch, its download, `src-tauri/src/openh264`,
+  `apps/desktop/openh264/`, its Licences section and strings), in step 9;
+- it cannot: the Cisco opt-in moves to the addon unchanged, Linux only, as specced in
+  desktop.md (OpenH264 from Cisco).
+
+**Licensing note.** Shipping a binary with H.264 and AAC decoders can need patent licences
 (the AVC and AAC pools), whoever compiled them; Chrome, VS Code and other Electron apps ship
-them. Cisco's OpenH264 licence covers only Cisco's own binary, not Chromium's build of
-OpenH264. The alternative is Electron's codec-free `ffmpeg` library (a separate asset of every
-Electron release, Chromium-branded) in place of the default one, with the Cisco opt-in kept
-on all three systems for H.264 encoding and no H.264 decoding. The owner decides (open
-question 1); the design works either way.
+them. Cisco's OpenH264 licence covers only Cisco's own binary, never Chromium's build of
+OpenH264.
 
 ## Updates
 
-- **Own updater, kept.** `updates.rs`'s policy (the three settings, the daily check, which
-  package does what, the once-only Windows installer, semver) stays. Only the download and
-  check move off `tauri-plugin-updater`: `reqwest` (already in the graph) downloads and
-  `minisign-verify` (already in the lock through the plugin) checks the signature against
-  the public key compiled into the addon. Same updater key, same `latest.json` shape, same
-  owner steps.
-- **Our own domain only.** `latest.json` and every package it names move from GitHub to
-  `https://dl.gladoffice.com/desktop/` (R2, the media hosting already decided); the app never
-  asks GitHub. The apt repository's `_redirects` points its pool at the same host.
-  `GLADOFFICE_UPDATE_URL` still names a local file for tests.
-- **Per package:** AppImage replaces its file; the Windows NSIS installer runs at the next
-  start (`/S` and relaunch, the electron-builder installer's own switches); `.deb` and `.rpm`
-  never update themselves (apt, and dnf once an rpm repository exists); MSIX through the
-  Store. macOS: Electron's `autoUpdater` (Squirrel.Mac) needs a Developer ID-signed app, so
-  macOS updates come with the Apple account (Packaging); until then the dialog offers
-  Download.
-- Rejected: electron-updater. It trusts HTTPS and a SHA-512 in an unsigned `latest.yml`
-  (plus Authenticode on Windows, which Alpha lacks), weaker than the minisign check users
-  would otherwise get, and it adds a runtime dependency.
+Owner decisions, 2026-12-10. The packages and `latest.json` stay on **GitHub Releases**
+(`https://github.com/gladoffice/gladoffice/releases`); GitHub is the one exception to "our own
+domain" for this request, and AGENTS.md says so.
+
+- **Which packages update in the app.** The AppImage, the Windows NSIS installer and, once
+  signed, the macOS app. A `.deb` with our apt source (apt updates it) and the Microsoft Store
+  package (the Store updates it) have **no in-app updater**: no check, no first-run question,
+  and Updates & storage says who updates them, as today. A `.deb` without our apt source and an
+  `.rpm` get a notice with **Download** (the release page in the browser).
+- **Download and install: electron-updater** with its GitHub provider, in the main process
+  (a runtime dependency; owner OK, 2026-12-10). `autoDownload` follows the setting and
+  `autoInstallOnAppQuit` is off, so nothing installs without the check below.
+- **Our own signature check.** Every update package carries a minisign signature made with
+  the updater key (a `.minisig` asset beside it, written by the release workflow, the key a
+  GitHub secret as today). After electron-updater's `update-downloaded`, the addon checks the
+  downloaded file against the public key compiled into it (`minisign-verify`, already in the
+  lock); only a valid signature leads to `quitAndInstall`. A missing or bad signature deletes
+  the download, logs it, shows the failure in the dialog and never installs. electron-updater's
+  own SHA-512 check stays as a second check.
+- **Policy kept in Rust.** `updates.rs`'s setting file, which package does what, semver and
+  the daily cadence (ten seconds after start when a day has passed, then hourly looking
+  whether one has) stay; `tauri-plugin-updater` goes. `GLADOFFICE_UPDATE_URL` names a local
+  feed for tests (electron-updater's generic provider), with the same signature check.
+- **No request before an answer.** Until the user has answered the first-run question, the
+  app makes no update request, automatic or otherwise; **Check for updates** in Updates &
+  storage counts as the user's own request and works at any time.
+
+### First run
+
+After Home shows on the first start of an AppImage, NSIS or macOS install, the app asks once
+(`UpdateSettingPrompt.svelte`, a shell dialog):
+
+> **How should GladOffice update?**
+>
+> ◉ Check and install automatically (recommended)
+> ○ Ask me when there is a new version
+> ○ Don't check
+>
+> You can change this later in Download & storage › Updates.
+>
+> [OK]
+
+- The first choice is preselected. **OK** saves the choice (`updates.json`, `answered: true`).
+- Closing the dialog any other way (Escape, the close button, closing the app) leaves the
+  question unanswered: no request, and the question shows again at the next start.
+- The three choices are the existing setting's (`install`, `ask`, `off`); the Updates & storage
+  dialog keeps them unchanged, and choosing there also counts as an answer.
+
+### Ask me
+
+With **Ask me when there is a new version**, a check that finds a version shows (a shell
+dialog, `UpdateReadyPrompt.svelte`):
+
+> **GladOffice {version} is ready to update.** [What's new]
+>
+> ☐ Don't ask again
+>
+> [Update now] [Later]
+
+- **What's new** opens the version's release page in the browser (an external link).
+- **Update now** downloads, checks the signature and installs (the app restarts; unsaved
+  changes are asked about as on any close).
+- **Later** skips this version (`skipped: "<version>"`): no prompt again until a newer one.
+- **Don't ask again** ticked, with either button: that button's action, and the setting
+  becomes **Don't check**; a line in the dialog's place says "Updates are off. You can turn
+  them back on in Download & storage › Updates."
+
+New strings (the two dialogs, the "Updates are off" line) go to the next Dot package; English
+ships first.
+
+Acceptance. Native (`cargo test`, `updates.rs`): `no_check_runs_before_the_first_run_question_is_answered`,
+`a_deb_with_our_apt_source_and_a_store_install_never_ask_nor_check`,
+`a_skipped_version_is_not_offered_again_but_a_newer_one_is`,
+`an_update_without_a_valid_signature_is_deleted_and_never_installed`,
+`checks_once_a_day_and_never_when_turned_off`, `compares_versions_as_semver`. Page
+(`apps/web/tests/components/update-prompts.test.ts`): `the first run asks how to update after
+Home shows, with automatic install preselected`, `closing the first-run question leaves it
+unanswered and it asks again at the next start`, `the first-run question is not shown for a
+.deb with our apt source or a Store install`, `Ask me shows the new version with What's new,
+Update now and Later`, `Later skips this version only`, `Don't ask again turns checks off and
+says where to turn them back on`, `the Updates and storage dialog keeps its three choices and
+answers the first-run question`. E2E (`e2e/desktop/updates.spec.ts`): `no update request
+is made before the first-run question is answered`, `an AppImage updates from a local feed
+and refuses a file with a bad signature`.
 
 ## Packaging and signing
 
-Built with electron-builder (a build-time tool only; owner OK needed as a new dev
-dependency). The app is `app.asar` plus `resources/` beside it: the addon
+Built with electron-builder, at build time only (owner decision, 2026-12-10). The app is `app.asar` plus `resources/` beside it: the addon
 (`gladoffice-desktop-node.node`, `asarUnpack`), `gladoffice-engine`, and the staged
 `onnxruntime/`, `tesseract/`, `pdfium/` folders as today. Electron's `locales/` keep only our
 21 languages. Version, identifier `com.gladoffice.app`, product name, icons, the
 `fileAssociations` list and the descriptions move from `tauri.conf.json` to
 `apps/desktop/electron-builder.json` unchanged.
 
-| System  | Packages                                          | Signing                                                                                                                               |
-| ------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| Linux   | `.deb`, `.rpm`, AppImage (x64; arm64 later)       | update packages minisign-signed; `.deb` through our signed apt repository, as today (debconf post-processing kept)                    |
-| Windows | NSIS per-user installer (x64); MSIX for the Store | as decided: unsigned NSIS for the first release, then SignPath; MSIX signed by the Store; `msix.mjs` re-pointed at the Electron build |
-| macOS   | `.dmg` (arm64, x64)                               | pending the Apple Developer account: Developer ID signing, hardened runtime with the JIT entitlement, notarization in CI              |
+| System  | Packages                                          | Signing                                                                                                                                |
+| ------- | ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Linux   | `.deb`, `.rpm`, AppImage (x64; arm64 later)       | update packages minisign-signed (`.minisig` assets); `.deb` through our signed apt repository, as today (debconf post-processing kept) |
+| Windows | NSIS per-user installer (x64); MSIX for the Store | as decided: unsigned NSIS for the first release, then SignPath; MSIX signed by the Store; `msix.mjs` re-pointed at the Electron build  |
+| macOS   | `.dmg` (arm64, x64)                               | pending the Apple Developer account: Developer ID signing, hardened runtime with the JIT entitlement, notarization in CI               |
 
 - File associations keep their two groups. On Windows the NSIS hook
   (`windows/file-associations.nsh`) is ported to electron-builder's `customInstall` /
@@ -275,17 +341,16 @@ dependency). The app is `app.asar` plus `resources/` beside it: the addon
 - `packages/platform/src/tauri.ts` becomes `desktop.ts` with the same exports renamed
   (`isTauri` → `isDesktopApp`, `tauriPickers` → `desktopPickers`, …); `tauri-agent-host.ts`
   and `tauri-git.ts` likewise. `__TAURI_INTERNALS__` disappears from the page.
-- OpenH264 from Cisco, if open question 1 keeps the built-in codecs.
+- OpenH264 from Cisco, if step 1 finds that Electron encodes H.264 on Linux (Video codecs).
 
 ## Mobile
 
-`mobile.md` makes the Android app (and later iOS) the same Tauri crate; it is not released,
-and TODO's "Mobile shell" still weighs Tauri Mobile against Capacitor. This decision is about
-the desktop: on a phone the system WebView is Chromium (Android) or WebKit (iOS) under any
-shell, so the WebKitGTK reasons do not apply. Proposed: the mobile app keeps Tauri, as
-`apps/mobile/src-tauri` with only its commands (keychain, fetch, the Android document picker),
-built on `gladoffice-desktop-core` like the addon; the desktop never builds it. Until the owner
-answers (open question 3), the mobile parts move unchanged and are not built.
+Owner decision, 2026-12-10: the mobile app (Android, later iOS; mobile.md) **stays on Tauri**,
+as `apps/mobile/src-tauri` with only its commands (keychain, fetch, the Android document
+picker), built on the shared `gladoffice-desktop-core` crate like the addon. It is **not built
+now**: the desktop never builds it and CI skips it until mobile is scheduled. On a phone the
+system WebView is Chromium (Android) or WebKit (iOS) under any shell, so the WebKitGTK reasons
+do not apply.
 
 ## Sizes and memory
 
@@ -345,14 +410,13 @@ parallel with step 1.
 | 4    | IPC gate and validators; files, grants, dialogs and start folder, package folders, git, keychain, fetch, region, storage, close guard, window state, launch files        | +900           | 8           |
 | 5    | Compute utility process, `MessagePort`, crash restart, progress events                                                                                                   | +400           | 5           |
 | 6    | Agents, bridge server, agent confirmation                                                                                                                                | +250           | 3           |
-| 7    | Updates: minisign-verify and reqwest in place of the plugin, `dl.gladoffice.com`, release scripts                                                                        | +150           | 5           |
+| 7    | Updates: electron-updater (GitHub), minisign check, first-run and Ask me dialogs, `.minisig` assets                                                                      | +150           | 5           |
 | 8    | Packaging: electron-builder config, deb/rpm/AppImage/NSIS, MSIX re-pointed, debconf, file associations hook, fuses, notices, sizes script                                | +500           | 8           |
 | 9    | Deletion: the Tauri project, WebKitGTK workarounds, `fonts.rs`, `usercontent.rs`, OpenH264 per answer 1, the Linux media notices and their strings                       | −3,000 or more | 4           |
 | 10   | E2E `electron` project, desktop specs, CI workflow on three systems                                                                                                      | +700           | 8           |
 | 11   | Specs (the pages this one replaces), TODO, READMEs, the AGENTS.md line the owner approves                                                                                | docs           | 3           |
 
-About 59 agent hours in total, plus the owner's steps (Apple account, SignPath, the
-`dl.gladoffice.com` bucket). The Alpha update ships after step 10 passes on Linux and Windows;
+About 59 agent hours in total, plus the owner's steps (Apple account, SignPath). The Alpha update ships after step 10 passes on Linux and Windows;
 macOS follows its signing.
 
 ## Lines that change elsewhere
@@ -360,35 +424,20 @@ macOS follows its signing.
 Line numbers are in `int/b38z` at `4b62f5dcb9`. They change in step 11 (or with the step
 named), not in this commit.
 
-**AGENTS.md** (owner approval needed; exact text proposed). Lines 53 to 56, today:
-
-> loads its embeds as usual (owner decision, 2026-11-03), and, in the Linux desktop app only,
-> Cisco's OpenH264 binary from ciscobinary.openh264.org after the user turns it on in
-> Settings › Video export and confirms the download (owner decisions, 2026-12-02 and
-> 2026-12-03).
-
-Proposed, if the built-in codecs are kept (open question 1, answer a):
-
-> loads its embeds as usual (owner decision, 2026-11-03), and the desktop app's update check
-> and download from our own `dl.gladoffice.com` (owner decision, 2026-12-10).
-
-Proposed, if the codec-free build and the Cisco opt-in are chosen (answer b):
-
-> loads its embeds as usual (owner decision, 2026-11-03), the desktop app's update check and
-> download from our own `dl.gladoffice.com` (owner decision, 2026-12-10), and, in the desktop
-> app, Cisco's OpenH264 binary from ciscobinary.openh264.org after the user turns it on in
-> Settings › Video export and confirms the download (owner decisions, 2026-12-02, 2026-12-03
-> and 2026-12-10).
+**AGENTS.md**: the owner approved one addition to "No third-party requests at runtime"
+(2026-12-10), committed with this page: the update check and download from the project's
+GitHub releases, in the desktop app only, as the user's update setting allows, asked for at
+first run before any check. The OpenH264 clause changes only if step 1 deletes the Cisco
+opt-in, with the owner's approval of the text then.
 
 No other AGENTS.md line names Tauri or WebKitGTK.
 
 **TODO.md**: 29 (Linux desktop media, "stay on Tauri": closed by this decision), 30 (file
 associations: electron-builder), 64 (video export on WebView2/WKWebView: one engine now), 265
 (the decision itself: link this page), 273 (Smart Denoise's native path: addon), 291 (git
-folders: addon), 376 (update owner steps: the domain), 558 (WebKitGTK `VideoEncoder` quirk:
+folders: addon), 376 (update owner steps: the `.minisig` assets), 558 (WebKitGTK `VideoEncoder` quirk:
 history only), 661 and 703 and 720 (done items: history only, unchanged), 1174 (mobile shell:
-open question 3), 1244 (Windows 11 snap layouts: Electron's `titleBarOverlay` gives them, a
-Beta choice), 1245 (consider Electron: done), 1358 (Colorize: unchanged wording about the
+Tauri, not built now), 1244 (Windows 11 snap layouts: Electron's `titleBarOverlay`, Beta), 1245 (consider Electron: done), 1358 (Colorize: unchanged wording about the
 apps). New items: one per migration step under the Alpha update.
 
 **Specs**, by file and line (`grep -n -i 'tauri\|webkitgtk'`):
@@ -397,9 +446,9 @@ apps). New items: one per migration step under the Alpha update.
 | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
 | docs/spec/desktop.md                                                                                                                                                       | 5, 19, 74, 84, 97–103, 118–154, 197, 231, 252, 264, 267, 336–374, 454–513, 543, 566, 622, 682, 708, 716, 766, 774, 781, 853, 878, 879, 966, 994, 1025–1054, 1168–1209, 1254 | shell, carried parts, Linux media (most of it deleted), window frame, updates, packages, sizes, acceptance |
 | docs/spec/native-compute.md                                                                                                                                                | 5, 38, 65–96, 157, 169, 252–256, 343, 423, 453, 561, 1164, 1323, 1450                                                                                                       | IPC section rewritten for the port; command registration; packaging paths                                  |
-| docs/spec/mobile.md                                                                                                                                                        | 5, 22, 34, 59, 103, 118, 144, 255–268, 285, 302, 313                                                                                                                        | per open question 3                                                                                        |
+| docs/spec/mobile.md                                                                                                                                                        | 5, 22, 34, 59, 103, 118, 144, 255–268, 285, 302, 313                                                                                                                        | Tauri kept, shared core crate, not built                                                                   |
 | docs/spec/desktop-verification.md                                                                                                                                          | 5, 18, 23, 33, 90–92, 103–106, 127                                                                                                                                          | Electron checks, fuses                                                                                     |
-| docs/spec/desktop-network.md                                                                                                                                               | 11, 16, 23, 24, 87, 88, 99, 108                                                                                                                                             | `connect-src` without `ipc:`; updates on our domain                                                        |
+| docs/spec/desktop-network.md                                                                                                                                               | 11, 16, 23, 24, 87, 88, 99, 108                                                                                                                                             | `connect-src` without `ipc:`; updates from GitHub Releases                                                 |
 | docs/spec/architecture.md                                                                                                                                                  | 39, 47, 1203, 1258, 1300, 2458–2486                                                                                                                                         | Desktop (phase 10): Electron, rpm built, updates                                                           |
 | docs/spec/browser-bridge.md                                                                                                                                                | 26, 151, 522, 544, 555, 569, 582, 600, 607                                                                                                                                  | event and command transport only                                                                           |
 | docs/spec/ai-acp.md                                                                                                                                                        | 143, 193, 235, 318, 322, 330, 526                                                                                                                                           | agent channel, native confirmation dialog                                                                  |
@@ -414,24 +463,18 @@ apps). New items: one per migration step under the Alpha update.
 | docs/spec/README.md, map.md                                                                                                                                                | README 8, 111, 359; map 21, 33                                                                                                                                              | the shell's name; a link to this page                                                                      |
 | docs/spec/parity/shell-design.md, parity/docs.md, parity/markdown-html.md, parity/pdf.md                                                                                   | as grep lists                                                                                                                                                               | reword where they mean the Tauri app; Safari/WebKit rows stay                                              |
 | docs/spec/ai.md 920, site-pages.md 220, editors/pdf.md 9, editors/presentation.md 564, music/interchange.md 24, docs-svelte-acceptance.md 929, docs-export-lifecycle.md 37 | one line each                                                                                                                                                               | the shell's name                                                                                           |
-| docs/testing/ci.md 202, 318, 329, 378; docs/HANDOVER.md 31, 113, 220, 234; docs/deploy-cloudflare.md 62                                                                    | as listed                                                                                                                                                                   | desktop jobs, handover state, `dl.gladoffice.com`                                                          |
+| docs/testing/ci.md 202, 318, 329, 378; docs/HANDOVER.md 31, 113, 220, 234; docs/deploy-cloudflare.md 62                                                                    | as listed                                                                                                                                                                   | desktop jobs, handover state                                                                               |
 | apps/desktop/README.md, packages/platform/README.md 91                                                                                                                     | whole page; one line                                                                                                                                                        | rewritten for Electron                                                                                     |
 
 Research pages (`docs/research/beta-plans/cloud-storage.md` 146, 267; `speech-to-text.md` 195, 199) and `docs/agent-harness/audit.md` 113 are records and stay.
 
-## Open questions for the owner
+## Owner decisions (2026-12-10)
 
-1. **Codecs.** (a) Ship Electron's default build with H.264 and AAC (MP4 everywhere, no Cisco
-   download; patent licences are the distributor's matter), or (b) the codec-free `ffmpeg`
-   with the Cisco OpenH264 opt-in on all three systems (no H.264 import)? Proposed: (a), after
-   the owner checks the licensing note.
-2. **Update host.** Move `latest.json`, the packages and the apt pool's redirect from GitHub to
-   `dl.gladoffice.com` (R2), so the app never asks a third-party domain? Proposed: yes.
-3. **Mobile.** Keep Tauri for the Android (and later iOS) app as `apps/mobile` on the shared
-   core crate, or decide mobile anew (Capacitor) when it is scheduled? Proposed: keep Tauri,
-   not built until mobile is scheduled.
-4. **Packaging tool.** electron-builder as a build-time dev dependency (deb, rpm, AppImage,
-   NSIS, dmg, notarization in one tool), with our own updater at run time? Proposed: yes.
-5. **Window buttons on Windows.** Keep our own drawn buttons (as today), or use Electron's
-   `titleBarOverlay` there to get Windows 11 snap layouts? Proposed: keep ours for the Alpha
-   update, `titleBarOverlay` as a Beta item.
+1. Codecs: Electron's default build (H.264 and AAC decoding); export as decided before; the
+   Cisco opt-in only if Electron cannot encode H.264 on Linux (Video codecs).
+2. Updates from GitHub Releases through electron-updater, with our own minisign check; no
+   in-app updater for a `.deb` with our apt source or a Store install (Updates).
+3. The first-run update question and the Ask me prompt (Updates, First run and Ask me).
+4. Mobile stays on Tauri on the shared core, not built now (Mobile).
+5. electron-builder at build time only (Packaging and signing).
+6. Windows window buttons: ours for the Alpha update, `titleBarOverlay` in Beta.
