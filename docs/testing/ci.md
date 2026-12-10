@@ -22,6 +22,34 @@ release commit to the published release, is [`docs/RELEASE.md`](../RELEASE.md). 
 The suite estimates are estimates until the first real runs: re-measure them from those
 runs and correct this table.
 
+## Test matrix by system
+
+Owner decision, 2026-12-10 (`docs/spec/desktop-electron.md` › Tests). A **smoke** is: each
+editor opens, edits, saves and exports once, plus the OS-integration items.
+
+- **Desktop (Electron).** The full desktop E2E runs on Linux only. Electron is Chromium, so
+  the web Chromium E2E already covers the UI and the editors; the `electron` project
+  (`e2e/desktop/`) adds only desktop-specific specs: file read and write, grants, atomic
+  save, system dialogs, a real file drop, updates and the first-run question, native compute
+  (GPU included), the close guard, open-with and launch files, single instance, H.264 and
+  AAC. Windows and macOS run a short smoke plus OS-integration checks in CI: start, open and
+  save, system dialogs, drop, Ctrl and ⌘ shortcuts, IME, system fonts, codecs, GPU, update,
+  install and uninstall.
+- **Web.** The full E2E runs on Linux in Chromium, Firefox and Playwright's WebKit (per
+  change Chromium only; all three before a release, as now). macOS CI runs a smoke in real
+  Safari (the only real Safari); Windows CI runs a smoke in Chrome or Edge for OS
+  integration (fonts, file pickers, Ctrl shortcuts, IME, GPU).
+
+**Changes for the Electron desktop:** the jobs described below still stand until the
+migration's step 10 (`docs/spec/desktop-electron.md` › Migration) and contradict this
+plan in four places: `other-os` runs the full E2E set on three browsers on macOS and
+Windows (full) and WebKit on macOS and Chromium on Windows (lite), where the plan has a
+smoke in real Safari and in Chrome or Edge; Playwright's WebKit on macOS is no longer the
+Safari stand-in; the `desktop` job and the `desktop-release.yml` smoke build and drive the
+Tauri app (`cargo test` and Clippy of `src-tauri`, `tauri-driver`, `WebKitWebDriver`) where
+the plan has the Linux `electron` project and the Windows and macOS smoke; the bundles come
+from electron-builder.
+
 ## Push tier
 
 `ci.yml` and `web.yml` together are the push tier; every job runs once, in parallel where it

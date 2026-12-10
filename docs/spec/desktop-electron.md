@@ -376,10 +376,17 @@ Sizes table updated):
   fake `gladofficeDesktop`; `electron/` gets tests for the gate (unknown command, wrong frame,
   bad arguments refused), the protocol handler (no path outside `dist/`, headers present),
   window state and the close guard.
-- **E2E (Playwright's `_electron`).** A project `electron` in `e2e/desktop/` launches the
-  packaged app with a temporary `userData` folder, headless under Xvfb on Linux CI, on all
-  three CI systems. Specs:
+- **E2E (Playwright's `_electron`), Linux only** (owner decision, 2026-12-10). A project
+  `electron` in `e2e/desktop/` launches the packaged app with a temporary `userData` folder,
+  headless under Xvfb, on Linux CI. The desktop is Chromium, so the web Chromium E2E already
+  covers the UI and every editor; this project adds only the desktop-specific specs and
+  repeats no editor spec: file read and write, grants, atomic save, system dialogs, a real
+  file drop, updates and the first-run question, native compute (GPU included), the close
+  guard, open-with and launch files, single instance, H.264 and AAC. Specs:
   - `the app page is cross-origin isolated and starts a module worker`
+  - `a granted folder is read and written, and a path outside every grant is refused`
+  - `Save writes atomically: a failed write leaves the old file whole`
+  - `Open and Save As use the system dialogs and start in the remembered folder`
   - `a file dropped on Home opens and Save writes it in place` (a real file: Playwright sets
     it on a file input, so the `File` carries its path; the page receives it through a `drop`
     event with that `File`, and the test checks the bytes on disk after Save)
@@ -387,11 +394,22 @@ Sizes table updated):
   - `closing with unsaved changes asks, and a pending git version is made before the window closes`
   - `a frame of the content origin cannot call the app`
   - `the page has no ipcRenderer, require or process`
+  - `a native call, GPU included, gives the WASM path's result`
   - `a native call survives a crashed compute process by running the WASM path`
   - `an MP4 export is H.264` (and AAC where the system encodes it)
   - `the updater installs a signed AppImage from a local latest.json and refuses a bad signature`
   - the existing web specs tagged `@desktop` (open, save, Save As start folder, git folder,
-    local agent with a stub agent) run in this project too.
+    local agent with a stub agent): they go through the desktop's file and agent paths, so
+    they run in this project too.
+- **Test matrix by system** (owner decision, 2026-12-10). A smoke is: each editor opens,
+  edits, saves and exports once, plus the OS-integration items.
+  - Desktop: the full desktop E2E above runs on Linux only. Windows and macOS run a short
+    smoke plus OS-integration checks in CI: start, open and save, system dialogs, drop,
+    Ctrl and ⌘ shortcuts, IME, system fonts, codecs, GPU, update, install and uninstall.
+  - Web: the full E2E runs on Linux in Chromium, Firefox and Playwright's WebKit (per change
+    Chromium only; all three before a release, as now). macOS CI runs a smoke in real Safari
+    (the only real Safari); Windows CI runs a smoke in Chrome or Edge for OS integration
+    (fonts, file pickers, Ctrl shortcuts, IME, GPU).
 - **OS-level drop.** Playwright cannot drag from the system's file manager. The release suite
   adds one manual check per release on GNOME Wayland, KDE Wayland, Windows 11 and macOS: drag a
   `.docx` from the file manager onto Home (docs/RELEASE.md checklist).
@@ -413,7 +431,7 @@ parallel with step 1.
 | 7    | Updates: electron-updater (GitHub), minisign check, first-run and Ask me dialogs, `.minisig` assets                                                                      | +150           | 5           |
 | 8    | Packaging: electron-builder config, deb/rpm/AppImage/NSIS, MSIX re-pointed, debconf, file associations hook, fuses, notices, sizes script                                | +500           | 8           |
 | 9    | Deletion: the Tauri project, WebKitGTK workarounds, `fonts.rs`, `usercontent.rs`, OpenH264 per answer 1, the Linux media notices and their strings                       | −3,000 or more | 4           |
-| 10   | E2E `electron` project, desktop specs, CI workflow on three systems                                                                                                      | +700           | 8           |
+| 10   | E2E `electron` project and desktop specs (full on Linux; a smoke on Windows and macOS: Tests), CI workflow                                                               | +700           | 8           |
 | 11   | Specs (the pages this one replaces), TODO, READMEs, the AGENTS.md line the owner approves                                                                                | docs           | 3           |
 
 About 59 agent hours in total, plus the owner's steps (Apple account, SignPath). The Alpha update ships after step 10 passes on Linux and Windows;
@@ -478,3 +496,7 @@ Research pages (`docs/research/beta-plans/cloud-storage.md` 146, 267; `speech-to
 4. Mobile stays on Tauri on the shared core, not built now (Mobile).
 5. electron-builder at build time only (Packaging and signing).
 6. Windows window buttons: ours for the Alpha update, `titleBarOverlay` in Beta.
+7. Tests: the full desktop E2E runs on Linux only (the web Chromium E2E covers the UI and
+   the editors); Windows and macOS run a short smoke plus OS-integration checks. The web's
+   full E2E stays on Linux in three browsers, with a real-Safari smoke on macOS and a Chrome
+   or Edge smoke on Windows (Tests).
