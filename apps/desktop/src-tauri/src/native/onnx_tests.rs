@@ -403,7 +403,7 @@ fn measure_tiles() {
         ("enhance 12 MP", upscale_model(), [1, 3, 324, 324], 12),
     ];
     for provider in providers().unwrap() {
-        if provider.to_string() == "cpu" {
+        if *provider == "cpu" {
             continue;
         }
         for (label, bytes, dims, tiles) in &cases {

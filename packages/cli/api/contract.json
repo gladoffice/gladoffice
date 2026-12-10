@@ -12844,6 +12844,33 @@
         },
         "group": "adjust"
       },
+      "blurBackground": {
+        "field_aliases": {
+          "invert": "blurSubject"
+        },
+        "fields": {
+          "blur": {
+            "maximum": 100,
+            "minimum": 0,
+            "type": "number",
+            "unit": "px"
+          },
+          "blurSubject": {
+            "type": "boolean"
+          },
+          "feather": {
+            "maximum": 20,
+            "minimum": 0,
+            "type": "number",
+            "unit": "px"
+          },
+          "layer": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "group": "picture"
+      },
       "brightnessContrast": {
         "fields": {
           "asLayer": {
@@ -14578,6 +14605,33 @@
           }
         },
         "group": "picture"
+      },
+      "removeScratches": {
+        "fields": {
+          "defects": {
+            "enum": [
+              "dust",
+              "scratches",
+              "dustAndScratches"
+            ]
+          },
+          "layer": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "maxSize": {
+            "maximum": 20,
+            "minimum": 1,
+            "type": "number",
+            "unit": "px"
+          },
+          "sensitivity": {
+            "maximum": 100,
+            "minimum": 0,
+            "type": "number"
+          }
+        },
+        "group": "filter"
       },
       "renameLayer": {
         "fields": {
