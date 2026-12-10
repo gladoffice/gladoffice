@@ -97,6 +97,12 @@ async function render(doc: PictureDoc, style: TextSpec | (() => TextSpec), trans
   return { spec, pixels: draw(doc, spec, transform) }
 }
 
+/** a text layer's lettering as it stands, drawn without its warp (Warp Text's preview) */
+export async function unwarped(doc: PictureDoc, layer: Layer): Promise<Pixels> {
+  const { warp: _, ...spec } = textAt(layer)
+  return (await render(doc, spec, transformOf(layer))).pixels
+}
+
 /** Redraw an existing text from its loaded face inside the transform's tile edit. */
 function draw(doc: PictureDoc, spec: TextSpec, transform?: Affine): Pixels {
   const extra = textExtra(spec.box.extra)

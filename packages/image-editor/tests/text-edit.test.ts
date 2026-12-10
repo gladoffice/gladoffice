@@ -21,6 +21,7 @@ import type { ToolContext } from '../src/tools/context'
 import { railWells, wellColor } from './color-field'
 import { boxes, found, mountEditor, press, solid, stubBrowser } from './harness'
 import { pick } from './pick'
+import { WarpPreview } from '../src/text/warp-preview.svelte'
 
 const spec = (value: string, x = 2, y = 2): TextSpec => ({
   x,
@@ -92,6 +93,40 @@ describe('text layers', () => {
     const count = doc.history.steps.length
     await editText(context(doc), layer, { ...textAt(layer), value: '  ' })
     expect(doc.history.steps.length).toBe(count)
+  })
+
+  it('Warp text previews live on the canvas and changes the layer only on OK', async () => {
+    const doc = new PictureDoc(40, 30, solid(40, 30, [255, 255, 255, 255]))
+    await commitText(context(doc), { ...spec('Hello', 4, 10), size: 6 })
+    const layer = doc.layers[1]!
+    const before = new Uint8ClampedArray(layer.pixels.data)
+    const steps = doc.history.steps.length
+    // what the canvas is drawn from: the layer's pixels while the composite runs
+    const shown: Uint8ClampedArray[] = []
+    const ctx = {
+      ...context(doc),
+      view: { zoom: 1, x: 0, y: 0 },
+      enqueue: async (f: () => unknown) => f(),
+      recomposite: () => shown.push(new Uint8ClampedArray(layer.pixels.data)),
+    } as unknown as ToolContext
+    vi.stubGlobal('requestAnimationFrame', (f: () => void) => (f(), 1))
+    const preview = new WarpPreview(ctx, layer)
+    await preview.ready
+    preview.show({ style: 'arc', bend: 100, h: 0, v: 0 })
+    await waitFor(() => expect(shown.length).toBeGreaterThan(0))
+    const top = (data: Uint8ClampedArray) => {
+      for (let y = 0; y < 30; y++)
+        for (let x = 0; x < 40; x++) if (data[(y * 40 + x) * 4 + 3]) return y
+      return 30
+    }
+    // the canvas shows the arc; the layer and the history are as they were
+    expect(top(shown.at(-1)!)).toBeLessThan(top(before))
+    expect([...layer.pixels.data]).toEqual([...before])
+    expect(doc.history.steps).toHaveLength(steps)
+    await preview.ok({ style: 'arc', bend: 100, h: 0, v: 0 })
+    expect(layer.text!.spec.warp).toMatchObject({ style: 'arc' })
+    expect(top(layer.pixels.data)).toBeLessThan(top(before))
+    vi.unstubAllGlobals()
   })
 
   it('a warped text is drawn through its warp and keeps it when edited', async () => {

@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Warp Text (docs/spec/image-editor.md, Tools › Text: Warp Text): Photoshop's dialog, its
      styles, Horizontal or Vertical, Bend and the two Distortions. OK hands the warp (null:
-     None) to `apply`. Loaded when the Text options' Warp text button is first pressed. -->
+     None) to the session, which previews it live as the filter dialogs do. Loaded when the Text options' Warp text button is first pressed. -->
 <script lang="ts">
   import Select from '@gladoffice/ui/svelte/Select.svelte'
   import SliderField from '@gladoffice/ui/svelte/SliderField.svelte'
@@ -9,13 +9,14 @@
   import { lateText, type LateKey } from '../late/strings.svelte'
   import type { DialogProps } from '../tools/context'
   import { WARP_STYLES, type TextWarp, type WarpStyle } from './warp'
+  import type { WarpPreview } from './warp-preview.svelte'
 
   let {
     ctx,
     close,
     start,
-    apply,
-  }: DialogProps & { start: TextWarp | null; apply: (warp: TextWarp | null) => void } = $props()
+    session,
+  }: DialogProps & { start: TextWarp | null; session: WarpPreview } = $props()
   const uid = $props.id()
   const rt = (key: LateKey) => lateText(ctx.lang ?? 'en', key)
   const name = (s: WarpStyle) => rt(`warp${s[0]!.toUpperCase()}${s.slice(1)}` as LateKey)
@@ -32,10 +33,28 @@
   // svelte-ignore state_referenced_locally
   let v = $state(start?.v ?? 0)
 
-  export function ok() {
-    apply(style === 'none' ? null : { style, bend, h, v, ...(vertical ? { vertical } : {}) })
+  const warp = (): TextWarp | null =>
+    style === 'none' ? null : { style, bend, h, v, ...(vertical ? { vertical } : {}) }
+  // svelte-ignore state_referenced_locally
+  let preview = $state(session.preview)
+  $effect(() => {
+    session.preview = preview
+    session.show(warp())
+  })
+  function reset() {
+    style = 'none'
+    vertical = false
+    bend = 50
+    h = 0
+    v = 0
   }
-  export function cancel() {}
+
+  export function ok() {
+    void session.ok(warp())
+  }
+  export function cancel() {
+    session.cancel()
+  }
 
   function onkeydown(e: KeyboardEvent) {
     if (!(e.target as Element).closest('input') || (e.key !== 'Enter' && e.key !== 'Escape')) return
@@ -105,7 +124,12 @@
       fieldClass="pe-number"
     />
   {/if}
-  <div class="gladoffice-dialog-actions">
+  <div class="gladoffice-dialog-actions pe-warp-actions">
+    <label
+      ><input type="checkbox" bind:checked={preview} data-pe-warp-preview />
+      {ctx.t('preview')}</label
+    >
+    <button type="button" onclick={reset}>{ctx.t('reset')}</button>
     <button type="button" onclick={() => (cancel(), close())}>{ctx.t('cancel')}</button>
     <button
       type="button"
@@ -121,5 +145,12 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
+  }
+  /* Preview stays at the start of the actions' row, as in the adjustment dialogs */
+  .pe-warp-actions {
+    align-items: center;
+  }
+  .pe-warp-actions label {
+    margin-inline-end: auto;
   }
 </style>

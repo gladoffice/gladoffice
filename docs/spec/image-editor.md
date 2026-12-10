@@ -1907,7 +1907,9 @@ open`. Built so far (branch feat/beta-image-move-proposals): wrapping
   transform's origin at the frame's top-left; to be checked in Photoshop).
 - **Warp Text** (Beta proposal P7, owner, 2026-11-26; Photoshop's Warp Text): a Text
   options button (Warp text…, `data-pe-warp-text`, shown while a text layer is active and no box
-  is open: it acts on the layer, one `textStyle` step) opens a small dialog (OK applies) with Photoshop's styles (None, Arc, Arc Lower, Arc Upper, Arch, Bulge, Shell
+  is open: it acts on the layer, one `textStyle` step) opens a small dialog, previewed live on the canvas as the filter dialogs are
+  (Preview box, Reset; the layer keeps its pixels until OK, which redraws the text as one
+  step; Cancel leaves it as it was; `WarpPreview` over the adjustments' `Session`) with Photoshop's styles (None, Arc, Arc Lower, Arc Upper, Arch, Bulge, Shell
   Lower, Shell Upper, Flag, Wave, Fish, Rise, Fisheye, Inflate, Squeeze, Twist), Horizontal
   or Vertical, Bend and Horizontal and Vertical Distortion (−100 to 100 %, Photoshop's
   ranges and defaults: Bend 50, the distortions 0). The text stays editable: the warp is
@@ -1929,7 +1931,8 @@ open`. Built so far (branch feat/beta-image-move-proposals): wrapping
 lettering as its envelope says`, `a warped text reopens unwarped in its box and is warped
 again on commit`, `PSD round trip keeps a text's warp`, `the text op warps text, and editText changes or removes
 the warp`, `the Text options' Warp text dialog warps the active text layer, and None takes it off`,
-  `a warped text is drawn through its warp and keeps it when edited`. The envelopes are our own
+  `a warped text is drawn through its warp and keeps it when edited`, `Warp text previews live on
+the canvas and changes the layer only on OK`. The envelopes are our own
   approximations of Photoshop's; matching its renders is to be checked by hand.
 
 ### More adjustments and filters

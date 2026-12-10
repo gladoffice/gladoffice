@@ -22,8 +22,6 @@
     type StylePatch,
   } from './runs'
 
-  import type { TextWarp } from './warp'
-
   let { ed }: { ed: EditorState } = $props()
 
   /** the active text layer the options restyle when no box is open */
@@ -94,22 +92,18 @@
     })
   }
   const pressed = (on: boolean | undefined) => (on === undefined ? 'mixed' : on)
-  /** Warp Text on the active text layer: its dialog, then one redraw step (Tools › Text: Warp Text) */
+  /** Warp Text on the active text layer: its dialog, previewed live; OK is one redraw step (Tools › Text: Warp Text) */
   async function warpText() {
     const target = layer
     if (!target?.text) return
-    const { default: dialog } = await import('./WarpText.svelte')
+    const [{ default: dialog }, { WarpPreview }] = await Promise.all([
+      import('./WarpText.svelte'),
+      import('./warp-preview.svelte'),
+    ])
+    if (!target.text) return
     ed.ctx.dialog(dialog, {
       start: target.text.spec.warp ?? null,
-      apply: (warp: TextWarp | null) =>
-        void ed.enqueue(async () => {
-          if (!target.text || !ed.doc.layers.includes(target)) return
-          const { textAt, restyleText } = await import('./commit')
-          await restyleText(ed.ctx, target, () => {
-            const { warp: _, ...at } = textAt(target)
-            return warp ? { ...at, warp } : at
-          })
-        }),
+      session: new WarpPreview(ed.ctx, target),
     })
   }
 </script>
