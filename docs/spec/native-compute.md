@@ -188,9 +188,76 @@ cost above: the port, not the frame, is the bridge's cost. Upscale tile (324×32
 First run in each process 1.0–1.2 s (cuDNN picks its kernels), session load 0.8–2.5 s. The
 port adds about 0.2–0.4 s per tile, matching the 20 MB echo; the tile is still 15–80× faster
 than WASM's 9.6–106.6 s (ONNX Runtime, Measured). The model's own time, 590 ms, is 2.5× the
-234 ms the Tauri-era `native::onnx::tests::measure` gave for the same tile and provider; the
-input values differ (a ramp here, the test's pattern there) and the GPU was shared, so it is
-to be measured again on a quiet machine before it is read as a cost of the compute process.
+234 ms the Tauri-era `native::onnx::tests::measure` gave for the same tile and provider: that
+is the GPU's state, not the process (next section).
+
+#### Other bytes paths, measured (step 5b)
+
+Could another way between the page and native code reach the Tauri-era 1.4–1.8 GB/s? That
+figure is the Rust frame's own copy in a test binary (above); Tauri's webview round trip was
+never measured, so it is no target a page-to-process path can be held to. The same single
+copy inside the Electron page runs at a similar speed (100 MB `slice()`: 64–116 ms).
+
+Bench: a headless Electron 45.7 app (`--ozone-platform=headless`, no window, no network
+port) with the release addon, `nice -n 10`, 2026-12-10, **load average 14–18** (the machine's
+quietest that evening; other agents' builds still ran). Each path takes each size six times
+in turn with the others, the first dropped; the table gives the median of the five, from two
+launches. A round trip carries the payload to native code and back, checked on arrival.
+
+| path (page → … → page)                                                      | 1 MB         | 20 MB    | 100 MB       |
+| --------------------------------------------------------------------------- | ------------ | -------- | ------------ |
+| (a) port to the compute process, addon `native_echo` (step 5's path)        | 6.6, 12.8 ms | 156, 168 | 769, 1,032   |
+| (a) the same, echoed in JavaScript (no addon)                               | 5.4, 9.3     | 123, 147 | 616, 791     |
+| (a) port to the main process, echoed in JavaScript                          | 6.2, 10.2    | 129, 157 | 629, 755     |
+| (b) `fetch` POST to `protocol.handle` in the main process, addon            | 14.7, 21.7   | 260, 335 | 1,463, 1,846 |
+| (b) the same, echoed in JavaScript                                          | 10.9, 19.8   | 239, 283 | 1,189, 1,630 |
+| (b) `fetch` to the deprecated `registerBufferProtocol`, addon               | 8.9, 15.3    | 183, 235 | 989, 1,243   |
+| (c) `fetch` to the main process, forwarded on a port to the compute process | 18.5, 27.9   | 368, 523 | 2,778, 2,651 |
+| (d) `ipcRenderer.invoke` to the main process, addon                         | 8.1, 13.0    | 181, 191 | 999, 1,008   |
+| one way only: port to the compute process, a 1-byte answer                  | 5.5          | 78       | 428          |
+| inside the page: `structuredClone` (no process crossed)                     | 1.9          | 30       | 178          |
+| plain Node, addon `native_echo` alone (napi in, Rust copy, napi out)        | 2.4          | 38       | 167          |
+
+A third launch with this branch's own release addon (load 11–12) kept the order: 100 MB
+round trips of 652 ms through the port, 684 ms by `invoke`, 794 ms by
+`registerBufferProtocol`, 1,178 ms by `protocol.handle` and 1,621 ms forwarded; its 20 MB
+step ran into a burst of other jobs (an in-page clone of 20 MB took 97 ms) and is left out.
+
+- **No path beats the port.** A protocol handler costs 1.5–2.5× the port: Electron feeds the
+  request body and the `Response` through JavaScript streams in the main process.
+  Forwarding from the main process to the compute process (c) adds a second crossing and
+  costs 3–3.5×. `invoke` ties with the port but lands in the main process.
+- **The port's cost is copying memory, not messaging.** One way equals about 2.5 in-page
+  structured clones, a round trip about five; on this machine, with its memory bandwidth
+  shared with the other jobs, one copy of 100 MB takes 65–190 ms. The addon's own copy in
+  `native_echo` is 10–25% of the round trip.
+- **A transfer would save at most the page's own copy**, and Electron loses the message
+  (desktop-electron.md, Calls); nothing on our side changes that.
+- **So the design stays:** the port to the compute process, no transfer. Bytes paths get
+  faster by moving fewer bytes: an answer in the smallest type its caller uses (the upscale
+  tile's 20 MB of float32 is 5 MB as 8-bit RGBA), not by another channel.
+- **Security and crashes point the same way.** A `protocol.handle` callback gets no sender
+  frame, only the request's `Origin`, so it could not apply the IPC gate's frame check, and
+  native work in the main process would let a C library's crash end the app (desktop-electron.md,
+  Process model). With (b) slower anyway, there is no trade-off left to make.
+
+CUDA upscale tile again, the same evening, the same tile and session settings, three runs
+after a first:
+
+| where                                                | model (`ms`)  | round trip |
+| ---------------------------------------------------- | ------------- | ---------- |
+| (a) port to the compute process                      | 584–589 ms    | 819–826 ms |
+| (b) `fetch` to the main process, addon there         | 584–590       | 817–998    |
+| (c) `fetch` to the main process, then the port       | 579–587       | 816–892    |
+| plain Node, the addon alone (`call` = the napi call) | 584–597       | 625–742    |
+| `native::onnx::tests::measure`, Rust alone           | run() 829–886 | –          |
+
+The model takes 580–597 ms in every process, and the Rust test that gave 234 ms earlier now
+takes 853 ms for the whole `run()` (its cut-out 96 ms against 35 ms). Sampled during the run
+(`nvidia-smi`), the GPU held P5 at 1.5–1.7 GHz and about 20 W, 66–71 °C, with the reasons
+"software power cap" and "software thermal slowdown" (`0x24`): with the CPU loaded by other
+jobs, the laptop gives its GPU less power. The 2.5× is the GPU's state, not the compute
+process; the port adds 230–240 ms per tile, the 1.3 MB in and the 20 MB answer.
 
 ## Features
 
