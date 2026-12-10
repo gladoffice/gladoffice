@@ -202,7 +202,7 @@ const choiceOf = (key: string) =>
  * The app applies the saved theme before its module loads, and on a phone paints Home's
  * English heading from the HTML when the app will start with it (shell.md, Home › Heading first).
  */
-export function withAppTheme(html: string): string {
+export function withAppTheme(html: string, firstPaint = true): string {
   return html
     .replace(
       '<!-- GladOffice theme script -->',
@@ -216,9 +216,10 @@ if (english && !/[?&]lang=/i.test(location.search) && (!location.hash || locatio
   document.documentElement.dataset.firstPaint = ''
 })()`),
     )
-    .replace(
-      '<!-- GladOffice first paint -->',
-      `<div class="first-paint"><div class="shell-bar"></div><div class="first-paint-panels"><section class="home-panel"><div class="home-heading"><div><h1>${escapeMarkup(shellEn.slogan)}</h1><p class="subtitle">${escapeMarkup(shellEn.sloganNote)}</p></div></div></section></div></div>`,
+    .replace('<!-- GladOffice first paint -->', () =>
+      firstPaint
+        ? `<div class="first-paint"><div class="shell-bar"></div><div class="first-paint-panels"><section class="home-panel"><div class="home-heading"><div><h1>${escapeMarkup(shellEn.slogan)}</h1><p class="subtitle">${escapeMarkup(shellEn.sloganNote)}</p></div></div></section></div></div>`
+        : '',
     )
 }
 
@@ -983,7 +984,8 @@ export function sitePages(options: SiteOptions): Plugin {
     name: 'gladoffice-site-pages',
     transformIndexHtml: {
       order: 'pre',
-      handler: withAppTheme,
+      // the dev server's CSS arrives with the script, too late to hide the HTML's heading
+      handler: (html, { server }) => withAppTheme(html, !server),
     },
     configureServer(server) {
       server.middlewares.use(async (request, response, next) => {

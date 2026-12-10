@@ -608,6 +608,10 @@ describe('site pages', () => {
     expect(shown('#/convert')).toBe(false)
     expect(shown('', { 'gladoffice.home.heading': 'hidden' })).toBe(false)
     expect(shown('', { 'gladoffice-home-heading': 'hidden' })).toBe(false)
+    // the dev server, whose CSS comes with the script, gets no HTML heading
+    expect(withAppTheme(readFileSync(resolve('index.html'), 'utf8'), false)).not.toContain(
+      'first-paint"',
+    )
     // the stylesheets load before the app's script and its preloads
     expect(
       lowPriorityScripts(
