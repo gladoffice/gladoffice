@@ -128,12 +128,17 @@ repeatHeaderRows?}`, `splitTable {row}` and `setTableCellFormat`'s `textDirectio
   cuts the same whole pixels (`cropBox`, `editor/image-actions.ts`), keeps a JPEG a
   JPEG at quality 92 and writes the rest as PNG, as the canvas does; PNG and GIF are cut
   in plain JavaScript, a JPEG through the local Chrome, Chromium or Edge `image apply`
-  also uses (without one, only that op is rejected). Acceptance
+  also uses (without one, only that op is rejected). A PNG keeps its `gAMA` gamma, so a
+  colour-managed viewer shows the kept pixels as before. The whole picture is decoded, so
+  one over 64 megapixels (256 MB of pixels, a 16,000 px scan is 977 MB) is refused from its
+  header before decoding, and the editor's Crop dialog crops it. Acceptance
   (`packages/cli/tests/docx-headless-tools.test.ts`):
   `findText lists matches and writes nothing back`,
   `insertBreak and setDesign write a page break, the page color and the theme`,
   `replacePicture swaps the bytes of a picture and keeps its width`,
   `cropPicture cuts the picture as the Crop dialog does and keeps its width`,
+  `cropPicture keeps a PNG's gamma`,
+  `cropPicture refuses a picture over 64 megapixels before decoding it`,
   `cropPicture cuts a GIF's first frame into a PNG`,
   `cropPicture cuts a JPEG through the browser and keeps it a JPEG`.
 - Paragraph format (setParagraphFormat, 2026-12-07): the Paragraph dialog and the
@@ -258,10 +263,12 @@ reopen?}` with `reopen: true` its Reopen, through the host's comments store
   `editor/cover-pages.ts`), at the start of the document and replacing an earlier gallery
   cover, as the gallery does (`setCoverPageTr`, shared with it); `title`, `subtitle` and
   `author` replace the preset's placeholder text where it has that line. `preset: null` is
-  Remove Current Cover Page; without a gallery cover it is refused. Acceptance
-  (`packages/docs-core/tests/cover-page-op.test.ts`):
+  Remove Current Cover Page; without a gallery cover it is refused. The ops guide sends a
+  cover request to `setCoverPage`, never to plain paragraphs and a page break, which it
+  could not remove. Acceptance (`packages/docs-core/tests/cover-page-op.test.ts`):
   `setCoverPage inserts a gallery cover with the given texts, replaces it and removes it`,
-  `setCoverPage refuses an unknown preset and a removal without a cover`;
+  `setCoverPage refuses an unknown preset and a removal without a cover`,
+  `the Docs guide's cover advice goes through setCoverPage, never plain paragraphs`;
   (`packages/cli/tests/docx-dialog-ops.test.ts`):
   `docs apply setCoverPage writes a gallery cover and removes it`.
 
@@ -633,8 +640,14 @@ the same code.
   text edits merge into that copy (`HeaderFooter.sourcePart`, the saver's
   `copiedPart`). Unlinking a section that inherits from an unsaved copy copies the part that
   copy came from, even when the copy's section had a part of its own before. A pending copy
-  no longer shares its section's original part with the sections that still reference it
-  (saving such a copy into a part of its own is open: L239 in TODO.md). The app's strip
+  no longer shares its section's original part with the sections that still reference it:
+  until the save they show that part's own text and pictures and the copy shows its
+  source's pictures, and the save writes the copy into a new part and swaps the section's
+  reference to it, so the old part, its watermark and the sections sharing it stay as
+  they were (tests: "a copy unlinked again goes to a new part and leaves the part another
+  section shares" in `hf-unlink-copy.test.ts`, "before the save a relinked copy shows its
+  source's pictures and not on the section sharing its old part" in
+  `apps/docs/tests/hf-sections.test.ts`). The app's strip
   editor and `set_header_footer` commit through one function (`hf-sections.ts`, `hfCommit`).
   Sections whose references name one
   part share it: the newest edit is the one written. `off: true` with `view` `first` or

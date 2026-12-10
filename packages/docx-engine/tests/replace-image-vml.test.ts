@@ -294,6 +294,33 @@ describe('a replaced picture leaves no old bytes in its VML', () => {
     expect(seen[0]).not.toContain('id="logo"')
   })
 
+  it('a DrawingML photo after a hidden one is the one replaced', async () => {
+    const hidden = drawing().replace('name="Picture 1"/>', 'name="Picture 1" hidden="1"/>')
+    const visible = drawing().replace('id="1" name="Picture 1"', 'id="2" name="Picture 2"')
+    const opened = await parseDocx(
+      await buildDocx({
+        bodyXml: `<w:p><w:r>${hidden}</w:r><w:r>${visible}</w:r></w:p>`,
+        withImage: true,
+        docRootExtraAttrs: NS,
+      }),
+    )
+    const block = opened.blocks.find((b) => b.type === 'image')!
+    expect(block.imageRId).toBeUndefined()
+    const saved = await saveDocx(opened, [
+      {
+        kind: 'xml',
+        xml: block.originalXml!,
+        replaceImage: { base64: NEW_PNG, mime: 'image/png' },
+      },
+    ])
+    const xml = await (await JSZip.loadAsync(saved)).file('word/document.xml')!.async('string')
+    const blips = [...xml.matchAll(/<wp:docPr id="(\d)"[\s\S]*?<a:blip r:embed="([^"]+)"/g)]
+    expect(blips.map((m) => [m[1], m[2] === 'rId10'])).toEqual([
+      ['1', true],
+      ['2', false],
+    ])
+  })
+
   it('a picture whose run holds a text box with runs of its own is edited in that run', () => {
     const textBox =
       '<w:pict><v:shape id="tb" style="width:100pt;height:50pt"><v:textbox><w:txbxContent>' +
@@ -312,6 +339,31 @@ describe('a replaced picture leaves no old bytes in its VML', () => {
         paragraph.replace('width:60pt;height:40pt', 'width:60pt;height:60pt'),
       )
     }
+  })
+
+  it("a resized picture's VML fallback takes the new size", async () => {
+    const r = await replacedPicture(withFallback(drawing(), vmlPict()), (xml) =>
+      patchImageParagraphXml(xml, { widthPx: 80, heightPx: 80 }),
+    )
+    expect(r.xml).toContain('<wp:extent cx="762000" cy="762000"/>')
+    expect(r.xml).toContain('style="width:60pt;height:60pt"')
+  })
+
+  it('a VML-only picture in a v:rect opens at its box and is resized there', async () => {
+    const rect = vmlPict().replace(/v:shape\b/g, 'v:rect')
+    const opened = await parseDocx(
+      await buildDocx({
+        bodyXml: `<w:p><w:r>${rect}</w:r></w:p>`,
+        withImage: true,
+        docRootExtraAttrs: NS,
+      }),
+    )
+    const block = opened.blocks.find((b) => b.type === 'image')!
+    expect([block.imageWidthPx, block.imageHeightPx]).toEqual([80, 53])
+    const r = await replacedPicture(`<w:r>${rect}</w:r>`, (xml) =>
+      patchImageParagraphXml(xml, { widthPx: 80, heightPx: 80 }),
+    )
+    expect(r.xml).toContain('<v:rect id="p1" type="#_x0000_t75" style="width:60pt;height:60pt">')
   })
 
   it('a resized VML-only picture reopens at its new size', async () => {

@@ -76,6 +76,96 @@ async function letterheadWithWatermark(): Promise<Uint8Array> {
   return zip.generateAsync({ type: 'uint8array' })
 }
 
+/**
+ * The letterhead document with sections B and C sharing their own `header2.xml` (`rId21`, the
+ * line "Shared" under a picture watermark), as when B was relinked and then unlinked.
+ */
+async function sharedSecondHeader(): Promise<Uint8Array> {
+  const zip = await JSZip.loadAsync(await letterheadWithWatermark())
+  const own = '<w:headerReference w:type="default" r:id="rId21"/>'
+  const doc = await zip.file('word/document.xml')!.async('string')
+  zip.file(
+    'word/document.xml',
+    doc
+      .replace('<w:sectPr></w:sectPr>', `<w:sectPr>${own}</w:sectPr>`)
+      .replace(/<w:sectPr>(<w:pgSz)/, `<w:sectPr>${own}$1`),
+  )
+  const header = await zip.file('word/header1.xml')!.async('string')
+  zip.file(
+    'word/header2.xml',
+    header.replace(
+      /(<\/w:p>)[\s\S]*<\/w:hdr>$/,
+      '$1<w:p><w:r><w:t>Shared</w:t></w:r></w:p></w:hdr>',
+    ),
+  )
+  zip.file(
+    'word/_rels/header2.xml.rels',
+    (await zip.file('word/_rels/header1.xml.rels')!.async('string')).replace(
+      /<Relationship Id="rId1"[^>]*\/>/,
+      '',
+    ),
+  )
+  // the letterhead itself without the watermark, so only header2 has one
+  const plain = await JSZip.loadAsync(await buildLetterheadSectionsDocx())
+  for (const name of ['word/header1.xml', 'word/_rels/header1.xml.rels'])
+    zip.file(name, await plain.file(name)!.async('string'))
+  const rels = await zip.file('word/_rels/document.xml.rels')!.async('string')
+  zip.file(
+    'word/_rels/document.xml.rels',
+    rels.replace(
+      '</Relationships>',
+      '<Relationship Id="rId21" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header2.xml"/></Relationships>',
+    ),
+  )
+  const types = await zip.file('[Content_Types].xml')!.async('string')
+  zip.file(
+    '[Content_Types].xml',
+    types.replace(
+      '</Types>',
+      '<Override PartName="/word/header2.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/></Types>',
+    ),
+  )
+  return zip.generateAsync({ type: 'uint8array' })
+}
+
+it('a copy unlinked again goes to a new part and leaves the part another section shares', async () => {
+  const bytes = await sharedSecondHeader()
+  for (const unlinked of ['B', 'C'] as const) {
+    const parsed = await parseDocx(bytes)
+    const sections = readSections(parsed)
+    expect(sections.map((s) => s.headerRefs.default)).toEqual(['rId20', 'rId21', 'rId21'])
+    const part = parsed.hfParts!.rId20!
+    const copy: HeaderFooter = { text: part.text, sourcePart: 'rId20', paras: part.paras }
+    // B through sectionHf, C (the last section) through the trailing options
+    // the trailing sectPr is written by the save itself, as the editor's blocks leave it out
+    const saved = await saveDocx(
+      parsed,
+      parsed.blocks
+        .filter((b) => !b.hidden)
+        .map((b) => ({ kind: 'original' as const, docxIndex: b.docxIndex! })),
+      unlinked === 'B'
+        ? { sectionHf: [{ lastBlockIndex: sections[1]!.lastBlockIndex, kind: 'header', hf: copy }] }
+        : { header: copy },
+    )
+    const zip = await JSZip.loadAsync(saved)
+    const reparsed = await parseDocx(saved)
+    const refs = readSections(reparsed).map((s) => s.headerRefs.default!)
+    const [mine, other] = unlinked === 'B' ? [refs[1]!, refs[2]!] : [refs[2]!, refs[1]!]
+    expect(refs[0], unlinked).toBe('rId20')
+    expect(other, unlinked).toBe('rId21')
+    expect(mine, unlinked).not.toMatch(/^rId2[01]$/)
+    // the copy has the letterhead and not the shared part's watermark; the shared part is as it was
+    expect(reparsed.hfParts![mine]!.text, unlinked).toContain('Letterhead')
+    expect(
+      reparsed.hfParts![mine]!.images?.some((i) => i.watermark),
+      unlinked,
+    ).toBeFalsy()
+    expect(await zip.file('word/header2.xml')!.async('string'), unlinked).toBe(
+      await (await JSZip.loadAsync(bytes)).file('word/header2.xml')!.async('string'),
+    )
+  }
+})
+
 it('a section unlinked from a header with a picture watermark keeps, drops or replaces it in its copy only', async () => {
   const bytes = await letterheadWithWatermark()
   const image = { base64: TINY_PNG_BASE64, mime: 'image/png' as const, widthPx: 96, heightPx: 48 }

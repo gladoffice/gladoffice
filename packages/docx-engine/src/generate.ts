@@ -68,10 +68,17 @@ const EMPTY_SDT =
 
 /**
  * `edit` applied to the run holding the picture `rId` (the one the editor opened), or to the
- * whole paragraph without one: the picture edits take the paragraph's first picture, which in
- * a paragraph with a photo and a VML stamp need not be it.
+ * whole paragraph without one, its hidden drawings left out: the picture edits take the
+ * paragraph's first picture, which in a paragraph with a photo and a VML stamp need not be it.
  */
 export function onPicture(xml: string, rId: string | undefined, edit: (xml: string) => string) {
+  if (!rId) {
+    const hidden = xml.includes('hidden="') ? topLevelDrawings(xml).filter(isHiddenDrawing) : []
+    if (!hidden.length) return edit(xml)
+    // private-use marks, which no part's XML holds
+    const masked = hidden.reduce((out, drawing, i) => out.replace(drawing, `${i}`), xml)
+    return edit(masked).replace(/(\d+)/g, (_, i: string) => hidden[Number(i)]!)
+  }
   // the reader opens only VML pictures by id (parse.ts), so a DrawingML picture reusing the
   // relationship is never the one opened
   const named = new RegExp(`<v:imagedata\\b[^>]*\\br:id\\s*=\\s*["']${rId}["']`)
@@ -80,8 +87,8 @@ export function onPicture(xml: string, rId: string | undefined, edit: (xml: stri
   let seen = xml.replace(/<mc:Fallback\b[\s\S]*?<\/mc:Fallback>/g, (f) => ' '.repeat(f.length))
   for (const drawing of seen.includes('hidden="') ? topLevelDrawings(seen) : [])
     if (isHiddenDrawing(drawing)) seen = seen.replace(drawing, ' '.repeat(drawing.length))
-  const hit = rId ? seen.search(named) : -1
-  const at = !rId || hit >= 0 ? hit : xml.search(named)
+  const hit = seen.search(named)
+  const at = hit >= 0 ? hit : xml.search(named)
   const [start, end] = at < 0 ? [-1, -1] : outerRunAt(xml, at)
   if (end < 0) return edit(xml)
   // a run with several pictures: only the one holding `rId` (its fallback inside it)
@@ -108,6 +115,42 @@ function outerRunAt(xml: string, at: number): [number, number] {
     } else if (!m[1] && depth++ === 0) start = m.index
   }
   return [-1, -1]
+}
+
+/**
+ * A VML picture keeps its size in its shape's style: a VML-only picture's, or the mc:Fallback
+ * beside the drawing whose wp:extent was resized (older Word draws that one), never another
+ * picture's VML in the same paragraph.
+ */
+function resizeVmlPicture(xml: string, widthPx: number, heightPx: number): string {
+  let [from, to] = [0, xml.length]
+  const extent = xml.search(/<wp:extent\b/)
+  if (extent >= 0) {
+    const choiceEnd = xml.indexOf('</mc:Choice>', extent)
+    const fallback =
+      choiceEnd < 0 || xml.slice(extent, choiceEnd).includes('</w:r>')
+        ? null
+        : /^<\/mc:Choice>\s*<mc:Fallback\b[^>]*>/.exec(xml.slice(choiceEnd))
+    if (!fallback) return xml
+    from = choiceEnd + fallback[0].length
+    to = xml.indexOf('</mc:Fallback>', from)
+    if (to < 0) return xml
+  }
+  const pt = (px: number) => `${Math.round(px * 75) / 100}pt`
+  // the v:shape (or v:rect) holding the picture's v:imagedata
+  const range = xml.slice(from, to)
+  const data = range.search(/<v:imagedata\b/)
+  const shape = [
+    ...range
+      .slice(0, data < 0 ? range.length : data)
+      .matchAll(/(<v:(?:shape|rect)\b[^>]*\bstyle=")([^"]*)/g),
+  ].at(-1)
+  if (!shape) return xml
+  const at = from + shape.index + shape[1].length
+  const style = shape[2]
+    .replace(/(^|;)\s*width:[^;]*/, `$1width:${pt(widthPx)}`)
+    .replace(/(^|;)\s*height:[^;]*/, `$1height:${pt(heightPx)}`)
+  return xml.slice(0, at) + style + xml.slice(at + shape[2].length)
 }
 
 /**
@@ -145,16 +188,7 @@ export function patchImageParagraphXml(xml: string, patch: ImagePatch): string {
         tag.replace(/cx="\d+"/, `cx="${cx}"`).replace(/cy="\d+"/, `cy="${cy}"`)
       out = out.replace(/<wp:extent[^>]*\/?>/, resize)
       out = out.replace(/<a:ext[^>]*\/>/, resize)
-      // a VML-only picture keeps its size in its shape's style
-      const pt = (px: number) => `${Math.round(px * 75) / 100}pt`
-      if (!/<wp:extent\b/.test(out))
-        out = out.replace(
-          /(<v:shape\b[^>]*\bstyle=")([^"]*)/,
-          (_whole, head, style: string) =>
-            `${head}${style
-              .replace(/(^|;)\s*width:[^;]*/, `$1width:${pt(patch.widthPx!)}`)
-              .replace(/(^|;)\s*height:[^;]*/, `$1height:${pt(patch.heightPx!)}`)}`,
-        )
+      out = resizeVmlPicture(out, patch.widthPx, patch.heightPx)
     }
   }
   // Word lays the drawing out against the unrotated wp:extent plus

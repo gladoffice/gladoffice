@@ -7,6 +7,7 @@
  * WorkbookReadContext closing over its refs.
  */
 import type { IRange } from '@univerjs/core'
+import { DV_ERROR_STYLES } from '@gladoffice/sheets-core/data-validation'
 import { columnLabel, parseAddress } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { MAX_PATCH_ENTRY_BYTES } from '../../shared/desktop-api'
 import type { InMemoryWorkbookAdapter } from '@gladoffice/xlsx-gateway/domain/in-memory-workbook'
@@ -180,7 +181,7 @@ export function readSheetFeatures(ctx: WorkbookReadContext, sheetIdInput?: strin
         const parts = [rule.type, rule.operator, rule.formula1, rule.formula2].filter(
           (part) => part !== undefined && part !== '',
         )
-        lines.push(`- ${ranges}: ${parts.join(' ')}`)
+        lines.push(`- ${ranges}: ${[parts.join(' '), ...dvMessages(rule)].join('; ')}`)
       }
     }
   } catch {
@@ -247,6 +248,36 @@ export function readSheetFeatures(ctx: WorkbookReadContext, sheetIdInput?: strin
     }
   }
   return lines.join('\n')
+}
+
+export function dvMessages(rule: {
+  showInputMessage?: boolean
+  promptTitle?: string
+  prompt?: string
+  showErrorMessage?: boolean
+  errorStyle?: number
+  errorTitle?: string
+  error?: string
+}): string[] {
+  const titled = (head: string, title?: string, text?: string): string =>
+    [
+      head,
+      title === undefined ? '' : ` ${JSON.stringify(title)}`,
+      text === undefined ? '' : `: ${JSON.stringify(text)}`,
+    ].join('')
+  const out: string[] = []
+  if (rule.showInputMessage && (rule.promptTitle || rule.prompt))
+    out.push(titled('input', rule.promptTitle || undefined, rule.prompt || undefined))
+  // a file rule with its alert off keeps its texts and lets every entry in, as in Excel
+  if (rule.showErrorMessage && (rule.errorTitle || rule.error || (rule.errorStyle ?? 1) !== 1))
+    out.push(
+      titled(
+        `alert ${Object.entries(DV_ERROR_STYLES).find(([, n]) => n === (rule.errorStyle ?? 1))?.[0] ?? 'stop'}`,
+        rule.errorTitle || undefined,
+        rule.error || undefined,
+      ),
+    )
+  return out
 }
 
 /// Explicit formatting only: cells whose merged style resolves to all

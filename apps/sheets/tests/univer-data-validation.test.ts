@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { DataValidationRenderMode } from '@univerjs/core'
+import { SheetDataValidationModel } from '@univerjs/sheets-data-validation'
+import { IEditorBridgeService } from '@univerjs/sheets-ui'
+import { IDialogService } from '@univerjs/ui'
 import { describe, expect, it, vi } from 'vitest'
 
 import {
@@ -10,7 +13,10 @@ import {
   openActiveDataValidationDropdown,
   shouldShowDataValidationDropdown,
 } from '../src/renderer/data-validation-dropdown'
-import { stripInvalidDataMarker } from '../src/renderer/data-validation-marker'
+import {
+  installStopAlertTitle,
+  stripInvalidDataMarker,
+} from '../src/renderer/data-validation-marker'
 import { resolveDvListSource, toUniverDvRule } from '../src/renderer/univer-sync'
 
 const listRule = {
@@ -423,5 +429,48 @@ describe('active-cell data-validation chrome', () => {
     expect(harness.eventDisposes.get('selection-changed')).toHaveBeenCalledTimes(1)
     expect(harness.eventDisposes.get('active-sheet-changed')).toHaveBeenCalledTimes(1)
     expect(harness.eventDisposes.get('command-executed')).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('Stop alert title', () => {
+  function harness(rule: Record<string, unknown> | undefined) {
+    const shown: unknown[] = []
+    const dialog = { open: (options: unknown) => (shown.push(options), { dispose() {} }) }
+    const services = new Map<unknown, unknown>([
+      [IDialogService, dialog],
+      [
+        IEditorBridgeService,
+        { getEditLocation: () => ({ unitId: 'b', sheetId: 's', row: 2, column: 1 }) },
+      ],
+      [SheetDataValidationModel, { getRuleByLocation: () => rule }],
+    ])
+    const runtime = { univer: { __getInjector: () => ({ get: (t: unknown) => services.get(t) }) } }
+    return { installed: installStopAlertTitle(runtime as never), dialog, shown }
+  }
+  const reject = {
+    id: 'reject-input-dialog',
+    title: { title: 'Univer' },
+    children: { title: 'No' },
+  }
+
+  it("titles Univer's rejection dialog with the rule's error title", () => {
+    const h = harness({ showErrorMessage: true, errorTitle: 'Unknown region' })
+    h.dialog.open(reject)
+    h.dialog.open({ id: 'other', title: { title: 'Other' } })
+    expect(h.shown).toEqual([
+      { ...reject, title: { title: 'Unknown region' } },
+      { id: 'other', title: { title: 'Other' } },
+    ])
+    h.installed.dispose()
+    h.dialog.open(reject)
+    expect(h.shown[2]).toEqual(reject)
+  })
+
+  it("keeps Univer's title when the rule has no error title to show", () => {
+    for (const rule of [undefined, { showErrorMessage: false, errorTitle: 'Hidden' }, {}]) {
+      const h = harness(rule)
+      h.dialog.open(reject)
+      expect(h.shown).toEqual([reject])
+    }
   })
 })
