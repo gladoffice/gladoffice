@@ -725,7 +725,7 @@ describe('mcp image tools', () => {
     })
     expect(rejected.isError).toBe(true)
     expect(rejected.text).toMatch(
-      /upscale: needs its model \(the cut-out, upscale or denoise model\)/,
+      /upscale: needs its model \(the cut-out, upscale, denoise or colorize model\)/,
     )
     expect(rejected.text).toContain('live_connect')
     expect(readFileSync(path).equals(before)).toBe(true)

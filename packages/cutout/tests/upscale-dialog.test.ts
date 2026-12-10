@@ -21,6 +21,12 @@ const client = vi.hoisted(() => ({
   isDownloadError: (error: unknown) => String(error).includes('Cannot load'),
 }))
 vi.mock('../src/upscale-client', () => client)
+/** Colorize's model: warm everywhere (a* = b* = 30); the merge is the real one */
+const colorizeAb = vi.hoisted(() => vi.fn())
+vi.mock('../src/colorize-client', async () => ({
+  colorizeAb,
+  mergeChroma: (await import('../src/colorize')).mergeChroma,
+}))
 
 import UpscaleDialog from '../src/UpscaleDialog.svelte'
 import { alphaAt } from '../src/upscale-tiles'
@@ -251,4 +257,43 @@ it("Smart Denoise's dialog previews, mixes Keep grain and applies with its value
   expect(client.denoise).toHaveBeenCalledTimes(1)
   await fireEvent.click($('[data-upscale-apply]')!)
   expect(onDone).toHaveBeenCalledWith({ keepGrain: 50, estimateMs: 300 * 200 })
+})
+
+it("Colorize's dialog runs the model once on the whole layer and mixes the strength", async () => {
+  const ab = new Float32Array(2 * 512 * 512).fill(30)
+  colorizeAb.mockResolvedValue({ ab, ms: 5 })
+  const drawn: { data: Uint8ClampedArray; width: number }[] = []
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
+    putImageData(image: { data: Uint8ClampedArray; width: number }) {
+      drawn.push(image)
+    },
+  } as never)
+  const onDone = vi.fn()
+  const pixels = { width: 800, height: 400, data: new Uint8ClampedArray(800 * 400 * 4).fill(128) }
+  render(UpscaleDialog, { pixels, lang: () => 'en', kind: 'colorize', onDone })
+  flushSync()
+  await settle()
+  const $ = (s: string) => document.body.querySelector<HTMLElement>(s)
+  expect($('h2')!.textContent).toBe('Colorize')
+  // the whole layer goes to the model; the preview is the layer at 384 px on its long side
+  expect(colorizeAb.mock.calls[0]![0]).toBe(pixels)
+  let last = drawn.at(-1)!
+  expect(last.width).toBe(384)
+  const chroma = (i: number) =>
+    Math.max(last.data[i]!, last.data[i + 1]!, last.data[i + 2]!) -
+    Math.min(last.data[i]!, last.data[i + 1]!, last.data[i + 2]!)
+  // before half grey, after half coloured
+  expect(chroma(0)).toBe(0)
+  expect(chroma(383 * 4)).toBeGreaterThan(20)
+  expect($('[data-upscale-estimate]')).toBeNull()
+  // strength 0 gives grey again, without running the model again
+  const field = $('[data-colorize-strength]') as HTMLInputElement
+  await fireEvent.input(field, { target: { value: '0' } })
+  await fireEvent.keyDown(field, { key: 'Enter' })
+  flushSync()
+  last = drawn.at(-1)!
+  expect(chroma(383 * 4)).toBeLessThanOrEqual(1)
+  expect(colorizeAb).toHaveBeenCalledTimes(1)
+  await fireEvent.click($('[data-upscale-apply]')!)
+  expect(onDone).toHaveBeenCalledWith({ strength: 0, ab })
 })

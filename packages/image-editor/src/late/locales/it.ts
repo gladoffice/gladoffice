@@ -62,6 +62,9 @@ export default {
   upscaleAsNewLayer:
     'Il livello è stato modificato, bloccato o eliminato durante l’ingrandimento e il miglioramento intelligenti. Il risultato si trova in un nuovo livello.',
   upscaling: 'Ingrandimento…',
+  colorize: 'Colorize',
+  colorizing: 'Colorizing…',
+  colorizeHasColour: 'The layer already has colour.',
   pixelArtOn: 'Modalità pixel art attiva',
   pixelGrid: 'Griglia dei pixel',
   pixelEraser: 'Pixel',

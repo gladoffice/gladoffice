@@ -62,6 +62,9 @@ export default {
   upscaleAsNewLayer:
     'تغيّرت الطبقة أو قُفلت أو حُذفت أثناء التكبير والتحسين الذكيين، لذا ظهرت النتيجة في طبقة جديدة.',
   upscaling: 'جارٍ التكبير…',
+  colorize: 'Colorize',
+  colorizing: 'Colorizing…',
+  colorizeHasColour: 'The layer already has colour.',
   pixelArtOn: 'وضع فن البكسل مفعّل',
   pixelGrid: 'شبكة البكسلات',
   pixelEraser: 'بكسل',

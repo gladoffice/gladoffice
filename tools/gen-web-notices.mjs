@@ -421,6 +421,13 @@ export function generateWebNotices({
       'MI-GAN by Picsart AI Research, its ONNX pipeline converted to fp16 weights by GladOffice (ASSET-MODIFICATIONS.md). Trained on Places2, offered for academic research and education purposes.',
     )
     add(
+      'Model: DDColor tiny, fp16 (image editor Colorize)',
+      'Apache-2.0 (code and weights)',
+      'https://github.com/piddnad/DDColor',
+      textsAt(join(assets, 'colorize')),
+      'DDColor by Xiaoyang Kang et al., converted to ONNX with fp16 weights by GladOffice (ASSET-MODIFICATIONS.md). Trained on ImageNet, whose terms allow non-commercial research and educational use.',
+    )
+    add(
       'Model: NAFNet-SIDD-width32, fp16 (image editor Smart Denoise)',
       'MIT (code); Apache-2.0 (BasicSR parts)',
       'https://github.com/megvii-research/NAFNet',

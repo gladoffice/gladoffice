@@ -2265,6 +2265,101 @@ Acceptance (`packages/image-editor/tests/auto-adjust.test.ts`):
 applies and undoes`, `levels eyedropper sets the gray point from a canvas click`, `auto
 enhance previews, applies the checked steps and undoes`
 
+#### Colorize (owner decisions, 2026-12-10; Beta)
+
+Plan: `docs/research/beta-plans/photo-ai.md` (all its recommendations approved). Colours a black
+and white photo. A model on the device, so, like Smart Upscale & Enhance, no AI mark and no "AI"
+in its name; Search commands also finds it by its aliases (AI colorize, colourise, colorise, add
+colour, black and white to colour, old photo, and the Chinese words for "add colour" and
+"colour a black and white photo").
+
+- **Model:** DDColor tiny (`ddcolor_paper_tiny`; code and weights Apache-2.0; trained on
+  ImageNet, whose non-commercial research terms the owner accepted on 2026-12-10, as DIV2K and
+  Places2; disclosed on /licenses, in NOTICE and in ASSET-MODIFICATIONS.md), 55.0 M parameters,
+  converted by us from upstream's weights and code at pinned revisions
+  (`packages/cutout/tools/convert-ddcolor.py`, pinned URLs and SHA-256; never a community ONNX
+  file) to ONNX with fp16 weights and float32 input, output and arithmetic:
+  `ddcolor-tiny_fp16.onnx`, 135.5 MB (about 124 MB as it travels compressed). It is the
+  `colorize` release pack (`packages/cutout/colorize/`, optional until published), served at a
+  URL of its content (`models/<sha>/`) in pieces of at most 20 MiB, on the shared
+  onnxruntime-web, in the models worker with the cut-out and the upscaler
+  (`@gladoffice/cutout`, `./colorize`). Not bundled and not in `offline-plan.json`: the web app
+  and the desktop and mobile apps download it from our own origin on first use, check each
+  piece against the build's list and keep it in Cache Storage (desktop.md, What the app
+  carries) (owner decision D4, 2026-12-10:
+  page-download on desktop too, so the desktop
+  installer stays as it is). A build without the pack hides the row (`GLADOFFICE_COLORIZE=off`,
+  as the AI fill). Colorize ships in Beta (owner decision, 2026-12-10): until then a build uses
+  the pack only when the environment sets `GLADOFFICE_COLORIZE=on`.
+- **One pass, the picture's own lightness** (`src/colorize.ts`): the model sees the layer
+  shrunk to 512 × 512 (each model pixel the mean of the layer pixels it covers) as grey of its
+  own CIE L* (upstream's pre-processing: L* with a* = b* = 0, back to sRGB, 0–1), and answers
+  a* and b* at 512 × 512. Each layer pixel keeps its own L* and alpha, and takes the answer's
+  a*b* sampled bilinearly at its place and scaled by the colour strength, so full-resolution
+  detail is never touched and nothing is tiled. A colour outside sRGB is pulled toward grey
+  until it fits (never clipped, which would change its lightness), so the luma stays within one
+  level. Fully transparent pixels count with the colour they hold.
+- **Where it runs:** the page makes the 512 × 512 input (`colorizeInput`) and sends only that
+  to the models worker, which releases the model's session right after its one run (it runs once
+  a dialog; its weights need not wait for the worker's idle end). The full-resolution merge runs
+  in the same worker (`colorizeMerge`; a 24 MP layer would stall the page for seconds) while the
+  notice says "Colorizing…" and the editor is held; it reads two tables per pixel (L* of linear
+  Y, sRGB of linear light, 4,096 steps, interpolated) instead of a cube root and three powers.
+  The dialog's preview mixes the same merge on the page, on its small copy. A Colorize cancelled
+  while its model downloads does not run once the download ends.
+- **Filter menu:** in the last group, **Smart**, after Smart Denoise…, **Colorize…**
+  (`data-pe-command-colorize`). Disabled while the editor is busy; a group or adjustment layer
+  or a locked layer as the active layer does nothing (as Smart Upscale & Enhance); disabled with the tooltip "The layer already has colour." when the layer
+  has colour: a mean chroma (max − min of a pixel's channels) of 3 or more, Auto Enhance's
+  black-and-white line, read from at most 65,536 evenly spread visible pixels
+  (`src/adjust/chroma.ts`, small so the menu needs no Auto Enhance code). Choosing the row
+  while its dialog loads joins it.
+- **The dialog** is Smart Upscale & Enhance's (`UpscaleDialog.svelte`, `kind` `colorize`;
+  `openColorize` in `@gladoffice/cutout/upscale-dialog`, resolving with `{ strength, ab }`): its
+  frame, first-use note, download progress, failure lines and Try again, keys and focus, with
+  one control, **Colour strength** 0–150 % (100, `data-colorize-strength`), and a before/after
+  preview of the whole layer scaled to at most 384 px on its long side (nearest neighbour),
+  and no estimate line (nothing is left to run after Apply). Unlike the tiled models,
+  the preview is the job: the model runs once, on the whole layer, when the dialog opens, and
+  the slider only mixes its answer again on the page (`mergeChroma`), so moving it never reruns
+  the model. **Apply** applies at full resolution as soon as the worker's merge is back, inside the selection taken when the
+  row was chosen (weighted by its mask, `masked`), alpha kept, in one undo step, "Colorize";
+  there is no background job. Help line: "Colours a black and white photo. The colours are a
+  guess; a lower strength gives softer colours." First-use note: "Downloads about 130 MB,
+  once" (the model and the runtime not yet stored).
+- **Op** `colorize {layer?, strength? 0–150, default 100}` (image_apply, picture group,
+  `needs: 'model'`): the same model, merge and selection, applied in the batch at once; one
+  undo step. A layer that already has colour is not refused (an agent may tint a toned print);
+  the result says how much colour it added. The file CLI and MCP refuse it with where it runs
+  (live tab; a gap in `packages/cli/tests/headless-parity.json` with the owner's decision, D7:
+  "needs the colorize model (130 MB), which runs in the GladOffice app", as `upscale`).
+
+Acceptance:
+
+- (`packages/cutout/tests/colorize.test.ts`) `the model input is the picture as grey, 3 × 512 ×
+512`, `colorize keeps the luma within one level`, `colorize gives colour, scaled by strength,
+and keeps alpha`, `the colour is sampled where the pixel is`
+- (`packages/cutout/tests/colorize-model.test.ts`, with the pack) `colorize gives colour and
+keeps the luma within one level (needs the colorize pack)`
+- (`packages/cutout/tests/protocol.test.ts`) `the worker runs the colorize model by its own file
+and answers its a*b*`, `colorize takes only the 512 input and releases its session after the
+run`, `a colorize cancelled while its model loads does not run`, `the worker merges the colour
+at the strength and answers the RGBA`
+- (`packages/cutout/tests/colorize.test.ts`) `colorize keeps the exact luma within one level,
+also far out of gamut`, `colorize reads tables per pixel, not cube roots`
+- (`packages/image-editor/tests/colorize-menu.test.ts`) `Apply merges in the worker with the
+Colorizing notice, the editor held`
+- (`packages/image-editor/tests/colorize.test.ts`) `the colorize op colours the layer inside the
+selection in one undo step`, `the colorize op needs its model`
+- (`packages/cutout/tests/upscale-dialog.test.ts`) `Colorize's dialog runs the model once on the
+whole layer and mixes the strength`
+- (`packages/image-editor/tests/colorize-menu.test.ts`) `Filter › Colorize… colours the layer
+inside the selection in one undo step`, `Cancel changes nothing`, `colorize is disabled on a
+colour layer`, `a build without the colorize pack has no Colorize row`
+- (`packages/image-editor/tests/denoise.test.ts`) `the Filter menu ends with the Smart group`
+  (Smart Denoise…, then Colorize…)
+- E2E (Chromium): `colorize is disabled on a colour layer`
+
 #### Smart Denoise (owner decisions, 2026-12-10; Beta)
 
 Plan: `docs/research/beta-plans/photo-ai.md` (all its recommendations approved). A model on the
@@ -2277,12 +2372,14 @@ Chinese).
   (`packages/cutout/tools/convert-nafnet.py`, pinned SHA-256; never a community ONNX file) to
   ONNX with fp16 weights and float32 input, output and arithmetic: `nafnet-sidd-w32_fp16.onnx`,
   58.8 MB (about 54 MB as it travels compressed). It is the `denoise` release pack
-  (`packages/cutout/denoise/`, optional until published), served from the models' folder
-  (`cutout/<hash>/`) in pieces of at most 20 MiB on the shared onnxruntime-web, in the models
+  (`packages/cutout/denoise/`, optional until published), served at a URL of its content
+  (`models/<sha>/`, as Colorize's) in pieces of at most 20 MiB on the shared onnxruntime-web, in the models
   worker with the cut-out and the upscaler (`@gladoffice/cutout`). Not in `offline-plan.json`.
   A build without the pack hides the row (`GLADOFFICE_DENOISE=off`, as the AI fill). The
-  desktop app carries it (`filesInApp`, no download note); its GPU path waits for the native
-  bridge (native-compute.md), until then it runs the web path.
+  desktop and mobile apps do not carry it: they download it from our own site on first use,
+  as Colorize's (desktop.md, What the app carries; the first-use note and progress show,
+  `modelInApp`); its GPU path waits for the native bridge (native-compute.md), until then it
+  runs the web path.
 - **Tiles** (`upscale-tiles.ts`, shared with Smart Upscale & Enhance: one tile runner for every
   tiled model, each model a row of `TILE_MODELS`: its file, its output factor, its margin and
   the multiple its input sides must be): 256 px tiles with a 32 px margin of real neighbours,
@@ -2309,8 +2406,11 @@ Chinese).
 - **The job** is Smart Upscale & Enhance's background job (`upscale-command.ts`, `kind`
   `denoise`): the notice's progress ("Denoising… 3 of 40, about 2 min left"), its Cancel, the
   tab's close question ("Smart Denoise is still running. Closing the tab stops it, and the
-  picture is not changed."), choosing the row again joins it (one job per kind; Smart Upscale &
-  Enhance and Smart Denoise may run at once, their tiles queued in the one worker), the result
+  picture is not changed."), choosing the row again joins it. **One tiled job at a time**
+  (review, 2026-12-10: the notice has one line and one Cancel): while Smart Denoise or Smart
+  Upscale & Enhance runs, choosing either row shows the running job's notice and Cancel and
+  opens no dialog; the close question ends when that job ends, whatever dialog is open. The
+  result
   waits for a quiet editor, a changed, locked or deleted layer or a changed canvas gets it as a
   new layer named "Smart Denoise" with the notice "The layer changed, was locked or was deleted
   while Smart Denoise ran, so the result is a new layer.". Unlike Upscale it is a filter: the
@@ -2338,7 +2438,9 @@ without seams` (PSNR +6 dB on σ ≈ 25; tiled vs whole under 2 levels on averag
 - (`packages/image-editor/tests/denoise.test.ts`) `keep grain mixes the layer back and the
 selection keeps the rest`, `the Filter menu ends with the Smart group`, `a build without the
 denoise pack has no Smart Denoise row`, `smart denoise is one undo step, or a new layer when
-the layer changed`
+the layer changed`, `one tiled job at a time: the other row shows the running job and its
+Cancel`, `smart jobs: the close question ends with the last running job, not with an open
+dialog`
 - (`packages/image-editor/tests/agent.test.ts`) `smartDenoise is an image_apply op that needs
 its model`
 - (`packages/cli/tests`) `the command line runs smartDenoise with the installed model and refuses

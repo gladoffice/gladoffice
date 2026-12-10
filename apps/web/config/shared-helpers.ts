@@ -417,10 +417,12 @@ export const lexiconExpand =
  * its command, the step that puts the result into the picture, the dialog with its page-side
  * client and tile maths, as ONE chunk, `upscale`, loaded when the Image menu's or the Crop
  * flyout's row is chosen or the AI's `upscale` op runs; in no first open. Left to Rollup they
- * were six chunks of 0.3 to 3 KB, each a request on first use (AGENTS.md pitfall 9).
+ * were six chunks of 0.3 to 3 KB, each a request on first use (AGENTS.md pitfall 9). Colorize's
+ * command, client and merge (docs/spec/image-editor.md, Colorize) join it: a few KB, the same
+ * dialog and model worker.
  */
 export const upscaleParts =
-  /\/packages\/(?:image-editor\/src\/size\/upscale(?:-command)?\.ts|cutout\/src\/(?:upscale-(?:dialog|client|tiles)\.ts|UpscaleDialog\.svelte))(?:\?|$)/
+  /\/packages\/(?:image-editor\/src\/size\/(?:upscale(?:-command)?|colorize-command)\.ts|cutout\/src\/(?:upscale-(?:dialog|client|tiles)\.ts|colorize(?:-client)?\.ts|UpscaleDialog\.svelte))(?:\?|$)/
 
 /**
  * The image editor's long actions with the small parts several on-use parts share and its

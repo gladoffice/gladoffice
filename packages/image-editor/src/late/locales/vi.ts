@@ -63,6 +63,9 @@ export default {
   upscaleAsNewLayer:
     'Lớp đã bị thay đổi, khóa hoặc xóa trong khi chạy Phóng to và cải thiện ảnh thông minh. Kết quả được đặt trên một lớp mới.',
   upscaling: 'Đang phóng to…',
+  colorize: 'Colorize',
+  colorizing: 'Colorizing…',
+  colorizeHasColour: 'The layer already has colour.',
   pixelArtOn: 'Đã bật chế độ đồ họa pixel',
   pixelGrid: 'Lưới điểm ảnh',
   pixelEraser: 'Điểm ảnh',

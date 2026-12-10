@@ -74,7 +74,10 @@ site), our own domains, and keeps what it loaded for offline use:
   runtime, speech; architecture.md, Heavy files on use), and the sites-only service worker
   does not keep them, so the page reads them from the app. As on the desktop
   (desktop.md, Web-only features), `filesInApp()` (`@gladoffice/heavy-files/in-app`) is
-  true here: no dialog announces a first-use download or shows download progress.
+  true here: no dialog announces a first-use download or shows download progress. The
+  exceptions are the image editor's Colorize and Smart Denoise models, which the apps do not
+  carry and download from our own site as the desktop app does (desktop.md, What the app
+  carries; `modelInApp` in `@gladoffice/cutout`).
   Acceptance: `the heavy files are in the app in the desktop and mobile apps, not in a
 browser` (`packages/heavy-files/tests/in-app.test.ts`).
 - **CSP.** The mobile configurations inherit the desktop's CSP: the apps' base CSP with

@@ -61,6 +61,9 @@ export default {
   upscaleAsNewLayer:
     'במהלך ההגדלה והשיפור החכמים השכבה השתנתה, ננעלה או נמחקה, ולכן התוצאה מופיעה בשכבה חדשה.',
   upscaling: 'מגדיל…',
+  colorize: 'Colorize',
+  colorizing: 'Colorizing…',
+  colorizeHasColour: 'The layer already has colour.',
   pixelArtOn: 'מצב פיקסל ארט מופעל',
   pixelGrid: 'רשת פיקסלים',
   pixelEraser: 'פיקסל',

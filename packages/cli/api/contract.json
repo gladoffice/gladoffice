@@ -13161,6 +13161,21 @@
         },
         "group": "adjust"
       },
+      "colorize": {
+        "fields": {
+          "layer": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "strength": {
+            "maximum": 150,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "group": "picture",
+        "needs": "app"
+      },
       "contentAwareFill": {
         "fields": {
           "expand": {

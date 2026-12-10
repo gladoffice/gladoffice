@@ -1,4 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
+# The network classes below are from NAFNet's basicsr/models/archs/NAFNet_arch.py, MIT,
+# Copyright (c) 2022 megvii-model (packages/cutout/assets/denoise/LICENSE-NAFNet).
 # Provenance of the denoise pack's nafnet-sidd-w32_fp16.onnx (ASSET-MODIFICATIONS.md); not run by
 # the build. Downloads upstream's NAFNet-SIDD-width32 checkpoint (pinned SHA-256), rebuilds the
 # network from upstream's Apache-2.0 code (basicsr/models/archs/NAFNet_arch.py, written out here so no
@@ -68,7 +70,7 @@ class Block(nn.Module):
 
 
 class NAFNet(nn.Module):
-    """Input height and width must be multiples of 16; the page pads (src/denoise-tiles.ts)."""
+    """Input height and width must be multiples of 16; the page pads (src/upscale-tiles.ts)."""
 
     def __init__(self):
         super().__init__()

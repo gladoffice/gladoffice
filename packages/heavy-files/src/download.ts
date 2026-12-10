@@ -10,6 +10,16 @@
 
 /** the folder's list of files */
 export const LIST_FILE = 'files.json'
+/** the list of a build's models downloaded on their own, in its models' folder (files.ts, modelFiles) */
+export const DOWNLOADS_FILE = 'downloads.json'
+/** a piece of such a model: its URL from the site's root, its size and its SHA-256 (hex) */
+export interface Piece {
+  url: string
+  size: number
+  sha256: string
+}
+/** the Cache Storage the worker keeps verified pieces in (no service worker in the apps) */
+export const MODELS_CACHE = 'gladoffice-models'
 /** each served file's pieces, their sizes in bytes */
 export type FileSizes = Record<string, number[]>
 
@@ -68,6 +78,38 @@ export async function download(
         onBytes(value.length)
       }
       return unpack ? gunzip(join(chunks)) : join(chunks)
+    }),
+  )
+  return join(parts)
+}
+
+/**
+ * A model's pieces from `site`, each checked against the size and SHA-256 its build named
+ * (`pieces`) before use; a checked piece is kept in `store`, where the next use, and the first-use
+ * note, find it. A piece that does not match fails and is not kept.
+ */
+export async function loadVerified(
+  pieces: readonly Piece[],
+  site: string,
+  store: Pick<Cache, 'match' | 'put'> | undefined,
+  onBytes: (count: number) => void,
+  fetching?: Fetching,
+): Promise<Uint8Array> {
+  const parts = await Promise.all(
+    pieces.map(async ({ url, size, sha256 }) => {
+      const at = new URL(url, site).href
+      const kept = await store?.match(at)
+      const bytes = kept
+        ? new Uint8Array(await kept.arrayBuffer())
+        : await download([at], onBytes, fetching)
+      const digest = new Uint8Array(
+        await crypto.subtle.digest('SHA-256', bytes as Uint8Array<ArrayBuffer>),
+      )
+      const hex = [...digest].map((b) => b.toString(16).padStart(2, '0')).join('')
+      if (bytes.length !== size || hex !== sha256) throw new Error(`${at} does not match its build`)
+      if (kept) onBytes(size)
+      else await store?.put(at, new Response(bytes as Uint8Array<ArrayBuffer>))
+      return bytes
     }),
   )
   return join(parts)

@@ -63,6 +63,9 @@ export default {
   upscaleAsNewLayer:
     'स्मार्ट अपस्केल और सुधार के दौरान लेयर बदल गई, लॉक हो गई या हटा दी गई। नतीजा इसलिए नई लेयर पर है।',
   upscaling: 'बड़ा किया जा रहा है…',
+  colorize: 'Colorize',
+  colorizing: 'Colorizing…',
+  colorizeHasColour: 'The layer already has colour.',
   pixelArtOn: 'पिक्सेल आर्ट मोड चालू है',
   pixelGrid: 'पिक्सेल ग्रिड',
   pixelEraser: 'पिक्सेल',

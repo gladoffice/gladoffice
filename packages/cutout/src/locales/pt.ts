@@ -50,4 +50,9 @@ export default {
   denoiseFailed: 'Smart Denoise does not work on this device.',
   denoiseCloseStops:
     'Smart Denoise is still running. Closing the tab stops it, and the picture is not changed.',
+  colorizeTitle: 'Colorize',
+  colorizeStrength: 'Colour strength',
+  colorizeHelp:
+    'Colours a black and white photo. The colours are a guess; a lower strength gives softer colours.',
+  colorizeFailed: 'Colorize does not work on this device.',
 } satisfies Record<keyof typeof en, string>

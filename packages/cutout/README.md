@@ -32,6 +32,14 @@ through its own undoable change; this package changes no document. The image edi
   Enhance's dialog with its preview and estimate; resolves with `{ scale, estimateMs }` on
   Apply (the editor runs the job), or `null`. `openDenoise({ pixels, lang, target?, signal? })`,
   the same dialog for Smart Denoise; resolves with `{ keepGrain, estimateMs }`, or `null`.
+  `openColorize({ pixels, lang, target?, signal? })`, the same dialog for Colorize; resolves
+  with `{ strength, ab }` (the model's one run), or `null`.
+- `./colorize`: `colorizeAb(pixels, { onDownload?, signal? })` runs Colorize's model (DDColor
+  tiny) once on the picture's 512 × 512 grey (made on the page) and resolves with its a*b* at
+  512 × 512 and `ms`; `colorizeMerge(pixels, ab, strength, signal?)` gives the coloured picture
+  (the picture's own lightness and alpha) from the models worker, and `mergeChroma` the same on
+  the page for a small preview, so a strength change never reruns the model
+  (docs/spec/image-editor.md, Colorize).
 - The models are served from the build's `cutout/<hash>/` folder and onnxruntime-web from the
   shared `ort/<hash>/` folder, both through `@gladoffice/heavy-files`
   (`apps/web/config/heavy-files.ts` declares them).
@@ -56,7 +64,11 @@ through its own undoable change; this package changes no document. The image edi
   (MI-GAN 512, fp16), whose file is the `inpaint` release pack in `inpaint/` (not in git;
   `bun run assets:fetch`); `assets/denoise/`: the licence of Smart Denoise's model
   (NAFNet-SIDD-width32, fp16), the `denoise` release pack in `denoise/`, converted by
-  `tools/convert-nafnet.py` (provenance). All recorded in `ASSET-MODIFICATIONS.md`.
+  `tools/convert-nafnet.py` (provenance); `assets/colorize/`: the licence of the Colorize model (DDColor tiny,
+  fp16 weights), whose file is the `colorize` release pack in `colorize/`, and
+  `tools/convert-ddcolor.py`, how it was converted (needs python3 with torch, onnx and numpy).
+  `src/colorize.ts`: its input and the merge of its colour with the picture's own lightness.
+  All recorded in `ASSET-MODIFICATIONS.md`.
 - `@gladoffice/cutout/folder`: the page's URLs of the models' folder (`cutout/<hash>/`) and the
   runtime's (`ort/<hash>/`), and the models' names, shared by Remove Background, Smart Upscale &
   Enhance and the image editor's AI fill (all open onnxruntime through

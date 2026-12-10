@@ -63,6 +63,9 @@ export default {
   upscaleAsNewLayer:
     'Le calque a été modifié, verrouillé ou supprimé pendant l’opération « Agrandissement et amélioration intelligents ». Le résultat a donc été placé sur un nouveau calque.',
   upscaling: 'Agrandissement…',
+  colorize: 'Colorize',
+  colorizing: 'Colorizing…',
+  colorizeHasColour: 'The layer already has colour.',
   pixelArtOn: 'Mode pixel art activé',
   pixelGrid: 'Grille de pixels',
   pixelEraser: 'Pixel',

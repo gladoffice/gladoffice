@@ -139,8 +139,13 @@ export class EditorState {
   noticeClose = $state('')
   /** Pixel art (src/pixel/): the mode as the editor shows it, the grid, and the tools' pixel options */
   pixel = $state({ on: false, grid: true, antiAlias: true, snap: false, eraser: false })
-  /** each tiled model's running job or opening dialog: choosing its row again shows it (size/upscale-command.ts) */
+  /** each tiled model's loading or open dialog: choosing its row again joins it (editor/actions.ts) */
   smartJobs: Record<SmartKind, (() => void) | null> = { upscale: null, denoise: null }
+  /**
+   * the one background job running, either kind (the notice has one line and one Cancel):
+   * shows its notice again; choosing either row meanwhile shows it (size/upscale-command.ts)
+   */
+  smartRunning: (() => void) | null = null
   /** aborted when the editor closes: a dialog it opened (Remove background) closes with it */
   readonly lifetime = new AbortController()
   /** the running long job's Cancel (the notice's Cancel and Escape), while it can be stopped */

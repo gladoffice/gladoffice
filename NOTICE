@@ -281,6 +281,15 @@ LLVM libc), through the Rust binding pdfium-render 0.9.7
 (https://github.com/ajrcarey/pdfium-render, MIT OR Apache-2.0, Copyright (c) Alastair Carey).
 pdfium-render is listed with its full licences in the desktop's native notices
 (docs/spec/desktop-native-notices.md).
+Image editor Colorize model
+
+The image editor's Colorize runs DDColor tiny by Xiaoyang Kang et al.
+(https://github.com/piddnad/DDColor, Apache-2.0, code and weights) in the browser, converted
+by GladOffice to ONNX with fp16 weights (ASSET-MODIFICATIONS.md). Its licence is in
+packages/cutout/assets/colorize. The model was trained on ImageNet, whose terms allow
+non-commercial research and educational use; GladOffice's owner accepted those terms. It runs
+with the same onnxruntime-web as Remove Background, served from our own origin on first use,
+and is listed with its full licence in licenses/THIRD-PARTY-NOTICES.txt.
 
 Image editor Smart Denoise model
 

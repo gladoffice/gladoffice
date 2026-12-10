@@ -59,7 +59,7 @@ function placeFile(ed: EditorState, file: File) {
 
 /** Smart Upscale & Enhance… or Smart Denoise…: its dialog, then its job in the background */
 export async function smartCommand(ed: EditorState, kind: SmartKind) {
-  const shown = ed.smartJobs[kind]
+  const shown = ed.smartRunning ?? ed.smartJobs[kind]
   if (shown) return shown()
   const layer = ed.doc.layers[ed.doc.active]
   if (!layer || layer.kind) return
@@ -76,6 +76,23 @@ export async function smartCommand(ed: EditorState, kind: SmartKind) {
   }
 }
 export const smartUpscale = (ed: EditorState) => smartCommand(ed, 'upscale')
+
+/** the editors whose Colorize dialog is loading or open: a second click joins it */
+const colorizing = new WeakSet<EditorState>()
+/** Filter › Colorize…: its dialog, applied at once on Apply (docs/spec/image-editor.md, Colorize) */
+export async function colorize(ed: EditorState) {
+  const layer = ed.doc.layers[ed.doc.active]
+  if (!layer || layer.kind || colorizing.has(ed)) return
+  colorizing.add(ed)
+  try {
+    await ed.enqueue(
+      () => import('../size/colorize-command').then((m) => m.colorizePicture(ed, layer)),
+      { finish: true },
+    )
+  } finally {
+    colorizing.delete(ed)
+  }
+}
 export const newLayer = (ed: EditorState) =>
   ed.enqueue(() =>
     ed.doc.addLayer(

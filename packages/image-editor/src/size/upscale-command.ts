@@ -86,6 +86,8 @@ async function ask(
  * of that moment
  */
 export async function smartPicture(ed: EditorState, layer: Layer, kind: SmartKind) {
+  // a job started while this command waited in the queue (two rows chosen in the load window)
+  if (ed.smartRunning) return ed.smartRunning()
   const { doc } = ed
   if (!doc.layers.includes(layer) || layer.kind || doc.lockedLayer(layer)) return
   const code = ed.code
@@ -127,10 +129,10 @@ async function runInBackground(
   selection: Uint8Array | null,
 ) {
   const code = ed.code
-  // the row joins the job from now on
-  ed.smartJobs[kind] = () => {}
+  // either row joins the job from now on: one job at a time, as the notice has one Cancel
+  ed.smartRunning = () => {}
   const texts = await jobTexts(code, kind).catch(() => null)
-  if (!texts || ed.lifetime.signal.aborted) return void (ed.smartJobs[kind] = null)
+  if (!texts || ed.lifetime.signal.aborted) return void (ed.smartRunning = null)
   const control = Object.assign(new AbortController(), { keep: true as const }) satisfies JobControl
   const closed = () => control.abort()
   ed.lifetime.signal.addEventListener('abort', closed, { once: true })
@@ -148,7 +150,7 @@ async function runInBackground(
       ? texts.progress(done, tiles, Math.max(0, left))
       : lateText(code, WORDS[kind].loading)
   }
-  ed.smartJobs[kind] = show
+  ed.smartRunning = show
   ed.host.onBusy?.(texts.closeStops)
   show()
   try {
@@ -203,9 +205,9 @@ async function runInBackground(
     }
   } finally {
     ed.lifetime.signal.removeEventListener('abort', closed)
-    ed.smartJobs[kind] = null
-    // the other kind's job may still run: the tab keeps asking for it
-    if (!Object.values(ed.smartJobs).some(Boolean)) ed.host.onBusy?.(null)
+    // the one job ended, whatever dialog is open: the tab no longer asks
+    ed.smartRunning = null
+    ed.host.onBusy?.(null)
     if (ed.longJob === control) {
       ed.longJob = null
       ed.notice = ''

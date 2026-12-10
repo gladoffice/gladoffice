@@ -1,6 +1,6 @@
 {
   "about": "headless-parity.test.ts (docs/spec/agent-editors.md, Headless parity): same = in-app name → the headless tool or op doing the same job, or 'n/a: <why>' when the job has no meaning on a file; gaps = not headless yet, with the reason (Alpha: closed in this release; Beta; owner decision; switched off; no op in the app), and whether the live connection (live_tab_execute) still offers it; appGaps = headless ops the in-app assistant lacks; notOffered = <coverage area>:<command id> (<prefix>* for a group) of a UI command an AI surface does not offer, with the reason. Every list only shrinks: remove a closed gap and lower max with it; a new gap needs the owner's reason. Audit ids (AB1, P3…) are ../tmp/cli-parity/REPORT.md's.",
-  "max": 85,
+  "max": 86,
   "same": {
     "docs:get_document_context": "docs_read",
     "docs:read_blocks": "docs_read",
@@ -71,6 +71,7 @@
     "image:selectDescription": "Beta: needs a model that reads pictures (IM1)",
     "image:recognizeText": "needs the app's browser runtime; offered through the live connection",
     "image:upscale": "Beta: needs the upscale model, whose pack is not in the CLI (IM1)",
+    "image:colorize": "owner decision (photo-ai.md, D7, 2026-12-10): needs the colorize model (130 MB), which runs in the GladOffice app; offered through the live connection",
     "image:text": "Beta: needs the browser's text drawing (IM3)",
     "image:editText": "Beta: needs the browser's text drawing (IM3)",
     "image:makeAnimation": "owner decision: the command line opens and saves no animation (image-editor.md; IM4)",

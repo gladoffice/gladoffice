@@ -275,6 +275,7 @@ describe('fetching', () => {
       'svg-library',
       'tts',
       'inpaint',
+      'colorize',
       'denoise',
       'motion',
     ])
@@ -380,6 +381,7 @@ describe('fetching', () => {
       'svg-library',
       'tts',
       'inpaint',
+      'colorize',
       'denoise',
       'motion',
     ])

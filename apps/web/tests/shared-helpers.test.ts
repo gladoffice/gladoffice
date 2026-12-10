@@ -414,9 +414,12 @@ describe('Smart Upscale & Enhance', () => {
     for (const file of [
       'image-editor/src/size/upscale-command.ts',
       'image-editor/src/size/upscale.ts',
+      'image-editor/src/size/colorize-command.ts',
       'cutout/src/upscale-dialog.ts',
       'cutout/src/upscale-client.ts',
       'cutout/src/upscale-tiles.ts',
+      'cutout/src/colorize.ts',
+      'cutout/src/colorize-client.ts',
       'cutout/src/UpscaleDialog.svelte',
       'cutout/src/UpscaleDialog.svelte?svelte&type=style&lang.css',
     ])

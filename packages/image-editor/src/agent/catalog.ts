@@ -60,7 +60,7 @@ const GROUPS = [
 export type Group = (typeof GROUPS)[number]
 
 /**
- * What an op needs beyond the picture's pixels: its model (cut-out, upscale or denoise, in the app's browser),
+ * What an op needs beyond the picture's pixels: its model (cut-out, upscale, denoise or colorize, in the app's browser),
  * a model that reads pictures, the browser's text drawing, or the text recognizer (OCR).
  */
 export type Need = 'model' | 'vision' | 'browser' | 'ocr'
@@ -96,7 +96,7 @@ const GROUP_SUMMARY: Record<Group, string> = {
   retouch:
     'one stroke along points: spot heal, healing brush, clone stamp, dodge, burn, blur and sharpen brushes; content-aware fill of the selection (remove an object)',
   picture:
-    'remove or blur the background, upscale or enhance, smart denoise, insert a picture as a layer, recognize text (OCR)',
+    'remove or blur the background, upscale or enhance, smart denoise, colorize a black and white photo, insert a picture as a layer, recognize text (OCR)',
   frames:
     'an animation (GIF, APNG, WebP): its Frames group, the frames numbered from 1 in play order; make, delay, reorder, add, delete, loop, flatten',
   document:
@@ -745,6 +745,18 @@ const OTHER: OpDef[] = [
     needs: 'model',
   },
   {
+    op: 'colorize',
+    group: 'picture',
+    // the step is named by a late string ("Colorize"; apply.ts, labelOf)
+    name: 'imageSize',
+    note: 'Colorize (also known as AI colorize, colourise, add colour, black and white to colour, old photo, 上色, 黑白照片上色, 老照片上色): the colorize model (DDColor) colours a black and white layer, inside the selection when there is one; the layer keeps its own lightness, detail and alpha, the colours are a guess. The result gives the mean chroma before and after (under 3 is black and white)',
+    fields: {
+      strength: int(0, 150, 'colour strength, percent; default 100'),
+      layer: LAYER,
+    },
+    needs: 'model',
+  },
+  {
     op: 'smartDenoise',
     group: 'picture',
     // the step is named by a late string ("Smart Denoise"; apply.ts, labelOf)
@@ -920,7 +932,7 @@ function opSchema(def: OpDef): JsonSchema {
 
 const NEEDS: Record<Need, string> = {
   model:
-    'needs its model (the cut-out, upscale or denoise model), which runs in the GladOffice app',
+    'needs its model (the cut-out, upscale, denoise or colorize model), which runs in the GladOffice app',
   vision: 'needs a model that reads pictures',
   browser: "needs the browser's text drawing (the GladOffice app)",
   ocr: 'needs the text recognizer and its language files, which run in the GladOffice app',

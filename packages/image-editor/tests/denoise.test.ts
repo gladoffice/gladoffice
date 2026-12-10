@@ -9,11 +9,15 @@ import { blank, type Pixels } from '../src/pixels'
 import type { Pack } from '../src/tools/context'
 import { at, boxMask, clickMenu, found, mountEditor, stubBrowser } from './harness'
 
-const dialog = vi.hoisted(() => ({ keepGrain: 0, opened: 0 }))
+const dialog = vi.hoisted(() => ({ keepGrain: 0, opened: 0, upscaleOpened: 0 }))
 vi.mock('@gladoffice/cutout/upscale-dialog', () => ({
   openDenoise: async () => {
     dialog.opened++
     return { keepGrain: dialog.keepGrain, estimateMs: 60_000 }
+  },
+  openUpscale: async () => {
+    dialog.upscaleOpened++
+    return null
   },
 }))
 
@@ -40,6 +44,7 @@ beforeEach(() => {
   stubBrowser()
   dialog.keepGrain = 0
   dialog.opened = 0
+  dialog.upscaleOpened = 0
   model.hold = false
   model.runs = 0
 })
@@ -92,9 +97,12 @@ describe('Smart Denoise', () => {
     await clickMenu($, 'filter')
     const panel = $('[data-pe-menu="filter"]')!
     const rows = [...panel.children]
-    expect(rows.at(-1)!.hasAttribute('data-pe-command-smartDenoise')).toBe(true)
-    expect(rows.at(-1)!.textContent).toContain('Smart Denoise…')
-    expect(rows.at(-2)!.getAttribute('role')).toBe('separator')
+    // Smart Denoise…, then Colorize… (docs/spec/image-editor.md, Colorize)
+    expect(rows.at(-2)!.hasAttribute('data-pe-command-smartDenoise')).toBe(true)
+    expect(rows.at(-2)!.textContent).toContain('Smart Denoise…')
+    expect(rows.at(-1)!.hasAttribute('data-pe-command-colorize')).toBe(true)
+    expect(rows.at(-1)!.textContent).toContain('Colorize…')
+    expect(rows.at(-3)!.getAttribute('role')).toBe('separator')
     expect(rows[0]!.hasAttribute('data-pe-command-blurry')).toBe(true)
   })
 
@@ -103,6 +111,42 @@ describe('Smart Denoise', () => {
     const { $ } = mountEditor({ packs: [filters] })
     await clickMenu($, 'filter')
     expect($('[data-pe-command-smartDenoise]')).toBeNull()
+  })
+
+  it('one tiled job at a time: the other row shows the running job and its Cancel', async () => {
+    model.hold = true
+    const busy: (string | null)[] = []
+    const { $ } = mountEditor({
+      doc: picture(),
+      packs: [filters],
+      onBusy: (message) => busy.push(message),
+    })
+    await denoiseFromMenu($)
+    await waitFor(() => expect(model.runs).toBe(1), slow)
+    await waitFor(() => expect($('.pe-notice')!.textContent).toBe('denoise 0 of 1'))
+    // the notice is cleared, then Smart Upscale & Enhance… is chosen: no second job
+    await clickMenu($, 'image')
+    await fireEvent.click(await found($, '[data-pe-command-upscale]'))
+    await waitFor(() => expect($('.pe-notice')!.textContent).toBe('denoise 0 of 1'))
+    expect(dialog.upscaleOpened).toBe(0)
+    expect($('[data-pe-long-cancel]')).not.toBeNull()
+    expect(busy).toEqual(['Smart Denoise is still running.'])
+  })
+
+  it('smart jobs: the close question ends with the last running job, not with an open dialog', async () => {
+    model.hold = true
+    const busy: (string | null)[] = []
+    const doc = picture()
+    const { $ } = mountEditor({ doc, packs: [filters], onBusy: (message) => busy.push(message) })
+    await denoiseFromMenu($)
+    await waitFor(() => expect(model.runs).toBe(1), slow)
+    model.release()
+    await waitFor(() => expect(doc.history.steps).toHaveLength(1), slow)
+    // the job ended: Smart Upscale & Enhance's dialog opens and is cancelled
+    await clickMenu($, 'image')
+    await fireEvent.click(await found($, '[data-pe-command-upscale]'))
+    await waitFor(() => expect(dialog.upscaleOpened).toBe(1))
+    expect(busy).toEqual(['Smart Denoise is still running.', null])
   })
 
   it('smart denoise is one undo step, or a new layer when the layer changed', async () => {
