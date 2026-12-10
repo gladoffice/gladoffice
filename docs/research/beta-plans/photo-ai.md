@@ -9,13 +9,13 @@ downloaded or run; speeds are derived from the measured upscaler numbers in
 
 **Ship in Beta, ranked by user value ÷ cost**
 
-| # | Feature (menu row) | Model | New download (web) | Web | Desktop | Licence state |
-|---|---|---|---|---|---|---|
-| 1 | **Smart Denoise…** (Filter › Smart) | NAFNet-SIDD w32 (MIT code, SIDD data MIT) **or** SCUNet real (Apache-2.0; data DIV2K/Flickr2K/WED) — bake-off decides | ≈ 35–40 MB | WebGPU good; WASM slow (estimate shown) | GPU via native ONNX | NAFNet clean; SCUNet needs WED ruling (D1) |
-| 2 | **Blur Background…** (Filter › Blur) | none new: the shipped U²-Net small cut-out + a lens blur | 0 (shared with Remove background) | yes | yes | done (already shipped) |
-| 3 | **Remove Scratches & Dust…** (Filter › Noise) | none: classical detector + existing Content-aware / Smart fill | 0 | yes | yes | none |
-| 4 | **Colorize…** (Filter › Smart) | DDColor tiny (code + weights Apache-2.0; data ImageNet) | ≈ 130 MB | WebGPU seconds; WASM one pass ≈ 15–60 s | GPU | ImageNet ruling (D2), size ruling (D4) |
-| 5 | **Smart Deblur…** (Filter › Smart), conditional | NAFNet-GoPro w32 (MIT; data GoPro CC BY 4.0) | ≈ 35–60 MB | WebGPU; WASM slow | GPU | GoPro CC-BY ruling (D3); motion only |
+| #   | Feature (menu row)                              | Model                                                                                                                 | New download (web)                | Web                                     | Desktop             | Licence state                              |
+| --- | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | --------------------------------- | --------------------------------------- | ------------------- | ------------------------------------------ |
+| 1   | **Smart Denoise…** (Filter › Smart)             | NAFNet-SIDD w32 (MIT code, SIDD data MIT) **or** SCUNet real (Apache-2.0; data DIV2K/Flickr2K/WED) — bake-off decides | ≈ 35–40 MB                        | WebGPU good; WASM slow (estimate shown) | GPU via native ONNX | NAFNet clean; SCUNet needs WED ruling (D1) |
+| 2   | **Blur Background…** (Filter › Blur)            | none new: the shipped U²-Net small cut-out + a lens blur                                                              | 0 (shared with Remove background) | yes                                     | yes                 | done (already shipped)                     |
+| 3   | **Remove Scratches & Dust…** (Filter › Noise)   | none: classical detector + existing Content-aware / Smart fill                                                        | 0                                 | yes                                     | yes                 | none                                       |
+| 4   | **Colorize…** (Filter › Smart)                  | DDColor tiny (code + weights Apache-2.0; data ImageNet)                                                               | ≈ 130 MB                          | WebGPU seconds; WASM one pass ≈ 15–60 s | GPU                 | ImageNet ruling (D2), size ruling (D4)     |
+| 5   | **Smart Deblur…** (Filter › Smart), conditional | NAFNet-GoPro w32 (MIT; data GoPro CC BY 4.0)                                                                          | ≈ 35–60 MB                        | WebGPU; WASM slow                       | GPU                 | GoPro CC-BY ruling (D3); motion only       |
 
 **Not in Beta:** face restoration (GFPGAN, RestoreFormer++, CodeFormer: FFHQ is CC BY-NC-SA 4.0,
 GFPGAN's LICENSE carries NVIDIA NC and DFDNet CC BY-NC-SA parts; owner already refused FFHQ for
@@ -89,17 +89,17 @@ measured Real-ESRGAN x4v3 (≈ 1.2 M MACs per input pixel, est.).
 
 ### 2.1 Denoise
 
-| Model | Code / weights | Training data | Size | Cost | Notes |
-|---|---|---|---|---|---|
-| **NAFNet-SIDD w32** | MIT (weights: no separate statement; Google Drive) | SIDD (MIT) | params to measure (w32 ≈ 16 GMACs at 256² per paper) | ≈ 0.25 M MAC/px: ~4× cheaper than Real-ESRGAN per pixel | Pure conv + simple gate: best WebGPU/WASM fit. PSNR SIDD 39.97. SIDD is phone-sensor noise; generalisation to JPEG'd noise to test |
-| **SCUNet color real PSNR** | Apache-2.0 (weights in KAIR release, no separate statement) | Gaussian models: WED (non-commercial research), DIV2K (academic research), Flickr2K (no licence); real model: synthetic pairs, source set not named | 17.9 M; fp32 ONNX 77 MB measured (Heliosoph export), fp16 ≈ 37 MB | 67 GFLOPs at 256² ≈ 1 M MAC/px (≈ Real-ESRGAN) | Best blind real-world denoiser of the permissive set; Swin blocks: WebGPU slower than conv; H, W multiples of 64 after padding |
-| Restormer real denoise | MIT | SIDD | 26 M, fp32 ≈ 105 MB | heavy (transposed attention) | desktop-only class; no ONNX found |
-| DRUNet color | MIT | BSD400, WED, DIV2K, Flickr2K | 32.6 M, fp32 131 MB measured | 143 GFLOPs at 256² | needs a noise level; too big |
-| FFDNet | MIT | (unverified) | ≈ 0.85 M, 3.4 MB | tiny | needs a noise level map (Auto Enhance's σ can supply it); weak on real noise |
-| CGNet (2024) | MIT | SIDD | ckpt on Drive | — | only SIDD checkpoint released; no clear win over NAFNet |
-| MambaIR v2 | Apache-2.0 | — | — | — | selective-scan kernels: ONNX/WASM export unlikely |
-| PromptIR | Academic Public License (no commercial) | — | — | — | **unusable** |
-| AnyIR, MoCE-IR | no licence | — | — | — | **unusable** |
+| Model                      | Code / weights                                              | Training data                                                                                                                                       | Size                                                              | Cost                                                    | Notes                                                                                                                              |
+| -------------------------- | ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- | ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| **NAFNet-SIDD w32**        | MIT (weights: no separate statement; Google Drive)          | SIDD (MIT)                                                                                                                                          | params to measure (w32 ≈ 16 GMACs at 256² per paper)              | ≈ 0.25 M MAC/px: ~4× cheaper than Real-ESRGAN per pixel | Pure conv + simple gate: best WebGPU/WASM fit. PSNR SIDD 39.97. SIDD is phone-sensor noise; generalisation to JPEG'd noise to test |
+| **SCUNet color real PSNR** | Apache-2.0 (weights in KAIR release, no separate statement) | Gaussian models: WED (non-commercial research), DIV2K (academic research), Flickr2K (no licence); real model: synthetic pairs, source set not named | 17.9 M; fp32 ONNX 77 MB measured (Heliosoph export), fp16 ≈ 37 MB | 67 GFLOPs at 256² ≈ 1 M MAC/px (≈ Real-ESRGAN)          | Best blind real-world denoiser of the permissive set; Swin blocks: WebGPU slower than conv; H, W multiples of 64 after padding     |
+| Restormer real denoise     | MIT                                                         | SIDD                                                                                                                                                | 26 M, fp32 ≈ 105 MB                                               | heavy (transposed attention)                            | desktop-only class; no ONNX found                                                                                                  |
+| DRUNet color               | MIT                                                         | BSD400, WED, DIV2K, Flickr2K                                                                                                                        | 32.6 M, fp32 131 MB measured                                      | 143 GFLOPs at 256²                                      | needs a noise level; too big                                                                                                       |
+| FFDNet                     | MIT                                                         | (unverified)                                                                                                                                        | ≈ 0.85 M, 3.4 MB                                                  | tiny                                                    | needs a noise level map (Auto Enhance's σ can supply it); weak on real noise                                                       |
+| CGNet (2024)               | MIT                                                         | SIDD                                                                                                                                                | ckpt on Drive                                                     | —                                                       | only SIDD checkpoint released; no clear win over NAFNet                                                                            |
+| MambaIR v2                 | Apache-2.0                                                  | —                                                                                                                                                   | —                                                                 | —                                                       | selective-scan kernels: ONNX/WASM export unlikely                                                                                  |
+| PromptIR                   | Academic Public License (no commercial)                     | —                                                                                                                                                   | —                                                                 | —                                                       | **unusable**                                                                                                                       |
+| AnyIR, MoCE-IR             | no licence                                                  | —                                                                                                                                                   | —                                                                 | —                                                       | **unusable**                                                                                                                       |
 
 **Recommendation:** Phase 0 bake-off of NAFNet-SIDD w32 vs SCUNet real on 12 real noisy photos
 (phone night shots, high-ISO camera JPEGs) + synthetic σ 10/25/50. Ship NAFNet unless SCUNet is
@@ -108,12 +108,12 @@ blotches) **and** the owner accepts WED (D1). One model only.
 
 ### 2.2 Deblur / sharpen
 
-| Model | Licence | Data | Size | Notes |
-|---|---|---|---|---|
-| **NAFNet-GoPro w32** | MIT | GoPro_Large CC BY 4.0 | to measure (enc [1,1,1,28]) | motion blur only, PSNR GoPro 32.87; real hand-shake differs from GoPro synthetic averaging |
-| Restormer motion / defocus | MIT | GoPro (CC BY 4.0) / DPDD (terms not found) | 26 M, 105 MB fp32 | heavy; defocus data unclear |
-| opencv_zoo NAFNet (REDS w64, 2025-05) | MIT | REDS (terms not checked) | 91.7 MB ONNX | deblur on video frames; unverified content |
-| DarkIR (CVPR 2025) | code MIT, **weights CC BY 4.0** | LOLBlur, LOL… | 3.3 M (m), 13 M (l) | joint low-light+deblur; weights themselves CC BY: conflicts with "no CC-BY assets" |
+| Model                                 | Licence                         | Data                                       | Size                        | Notes                                                                                      |
+| ------------------------------------- | ------------------------------- | ------------------------------------------ | --------------------------- | ------------------------------------------------------------------------------------------ |
+| **NAFNet-GoPro w32**                  | MIT                             | GoPro_Large CC BY 4.0                      | to measure (enc [1,1,1,28]) | motion blur only, PSNR GoPro 32.87; real hand-shake differs from GoPro synthetic averaging |
+| Restormer motion / defocus            | MIT                             | GoPro (CC BY 4.0) / DPDD (terms not found) | 26 M, 105 MB fp32           | heavy; defocus data unclear                                                                |
+| opencv_zoo NAFNet (REDS w64, 2025-05) | MIT                             | REDS (terms not checked)                   | 91.7 MB ONNX                | deblur on video frames; unverified content                                                 |
+| DarkIR (CVPR 2025)                    | code MIT, **weights CC BY 4.0** | LOLBlur, LOL…                              | 3.3 M (m), 13 M (l)         | joint low-light+deblur; weights themselves CC BY: conflicts with "no CC-BY assets"         |
 
 Classical sharpening (Unsharp mask, High pass) already exists. Deblur is **P3, conditional on D3**.
 
@@ -122,23 +122,23 @@ Classical sharpening (Unsharp mask, High pass) already exists. Deblur is **P3, c
 Anchor (measured, native-compute.md, loaded machine): Real-ESRGAN tile 324² (105 k px):
 CUDA 0.23 s, WASM 10–60 s. 1024 × 768 upscale on WASM ≈ 5 min (image-editor.md).
 
-| Job | CUDA (RTX 3050 Ti) | WebGPU (est.) | WASM (est.) |
-|---|---|---|---|
-| Denoise 12 MP, SCUNet (≈ Real-ESRGAN per px) | ≈ 30 s | 2–5 min | 40–80 min: offer, but the estimate makes it clear |
-| Denoise 12 MP, NAFNet w32 (~¼ the MACs) | ≈ 10 s | 30 s–2 min | 10–20 min |
-| Colorize, one 512² pass, DDColor tiny | < 0.5 s | 1–3 s | 15–60 s |
-| Deblur 12 MP, NAFNet w32 GoPro | ≈ 15 s | 1–2 min | 15–30 min |
+| Job                                          | CUDA (RTX 3050 Ti) | WebGPU (est.) | WASM (est.)                                       |
+| -------------------------------------------- | ------------------ | ------------- | ------------------------------------------------- |
+| Denoise 12 MP, SCUNet (≈ Real-ESRGAN per px) | ≈ 30 s             | 2–5 min       | 40–80 min: offer, but the estimate makes it clear |
+| Denoise 12 MP, NAFNet w32 (~¼ the MACs)      | ≈ 10 s             | 30 s–2 min    | 10–20 min                                         |
+| Colorize, one 512² pass, DDColor tiny        | < 0.5 s            | 1–3 s         | 15–60 s                                           |
+| Deblur 12 MP, NAFNet w32 GoPro               | ≈ 15 s             | 1–2 min       | 15–30 min                                         |
 
 This is the main argument for NAFNet on the web: denoise is useful on full-size phone photos.
 
 ### 2.4 Colorize
 
-| Model | Licence | Data | Size | Notes |
-|---|---|---|---|---|
+| Model                         | Licence                                                                                                 | Data                                               | Size                                                                                             | Notes                                                                                       |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------- |
 | **DDColor tiny (paper_tiny)** | code Apache-2.0; weights Apache-2.0 (HF tag, piddnad/ddcolor_paper_tiny); repo active (push 2026-01-17) | ImageNet (non-commercial research/education terms) | 55 M; fp32 ≈ 220 MB, fp16 ≈ 130 MB (community export edgetools/ddcolor, fixed 512², float32 I/O) | best quality of the permissive set; official `scripts/export_onnx.py`; we convert ourselves |
-| DDColor L / artistic | as above | ImageNet; artistic adds private data | 912 MB | too large; artistic: avoid |
-| Zhang ECCV16 / SIGGRAPH17 | BSD-2 code; weights no statement | ImageNet | ≈ 65 MB fp16 | muted colours; fallback only |
-| DeOldify | MIT code + weights (README); archived 2024-10 | ImageNet | ≈ 243 MB community ONNX | older, bigger, no gain |
+| DDColor L / artistic          | as above                                                                                                | ImageNet; artistic adds private data               | 912 MB                                                                                           | too large; artistic: avoid                                                                  |
+| Zhang ECCV16 / SIGGRAPH17     | BSD-2 code; weights no statement                                                                        | ImageNet                                           | ≈ 65 MB fp16                                                                                     | muted colours; fallback only                                                                |
+| DeOldify                      | MIT code + weights (README); archived 2024-10                                                           | ImageNet                                           | ≈ 243 MB community ONNX                                                                          | older, bigger, no gain                                                                      |
 
 Model input is L at 512² (greyscale of the picture); output ab at 512². We upsample ab bilinearly
 to the layer and keep the layer's own L (Lab), so full-resolution detail is untouched and there are
@@ -189,26 +189,26 @@ not licences.
 
 ## 3. Licence register (sources, checked 2026-12-10)
 
-| Item | Term | Source |
-|---|---|---|
-| NAFNet | MIT (+ BasicSR Apache text); weights no separate licence | raw.githubusercontent.com/megvii-research/NAFNet/main/LICENSE |
-| SIDD | MIT | abdokamel.github.io/sidd |
-| SCUNet | Apache-2.0; weights KAIR release v1.0 | raw.githubusercontent.com/cszn/SCUNet/main/LICENSE; arxiv 2203.13278 |
-| WED | "only for non-commercial research and educational purposes" | kedema.org/project/exploration |
-| DIV2K | "academic research purpose only" (accepted 2026-11-18 for Real-ESRGAN) | data.vision.ee.ethz.ch/cvl/DIV2K |
-| DDColor | Apache-2.0 code; HF weights Apache-2.0 | github.com/piddnad/DDColor; huggingface.co/piddnad/ddcolor_paper_tiny |
-| ImageNet | non-commercial research / educational use (terms page unreachable today: confirm) | image-net.org/download |
-| GoPro_Large | CC BY 4.0 | seungjunnah.github.io/Datasets/gopro |
-| FFHQ | dataset CC BY-NC-SA 4.0; images CC BY 2.0 / BY-NC 2.0 / PDM / CC0 / USGov | github.com/NVlabs/ffhq-dataset |
-| GFPGAN | Apache-2.0 except third-party (NVIDIA NC, DFDNet CC BY-NC-SA) | raw.githubusercontent.com/TencentARC/GFPGAN/master/LICENSE |
-| WIDER FACE | CC BY-NC-ND | shuoyang1213.me/WIDERFACE; HF CUHK-CSE/wider_face |
-| FiveK | Adobe research licence, own research only | data.csail.mit.edu/graphics/fivek |
-| LOL | no licence text | daooshee.github.io/BMVC2018website |
-| DarkIR | code MIT, weights CC BY 4.0 | github.com/cidautai/DarkIR; huggingface.co/Cidaut/DarkIR |
-| Depth Anything V2 | Small Apache-2.0; Base/Large CC BY-NC 4.0 | github.com/DepthAnything/Depth-Anything-V2 |
-| Depth Pro | Apple ML research licence (research only) | huggingface.co/apple/DepthPro |
-| Old Photos (Microsoft) | MIT + "academic research use only"; archived | github.com/microsoft/Bringing-Old-Photos-Back-to-Life |
-| PromptIR | Academic Public License, no commercial | github.com/va1shn9v/PromptIR |
+| Item                   | Term                                                                              | Source                                                                |
+| ---------------------- | --------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| NAFNet                 | MIT (+ BasicSR Apache text); weights no separate licence                          | raw.githubusercontent.com/megvii-research/NAFNet/main/LICENSE         |
+| SIDD                   | MIT                                                                               | abdokamel.github.io/sidd                                              |
+| SCUNet                 | Apache-2.0; weights KAIR release v1.0                                             | raw.githubusercontent.com/cszn/SCUNet/main/LICENSE; arxiv 2203.13278  |
+| WED                    | "only for non-commercial research and educational purposes"                       | kedema.org/project/exploration                                        |
+| DIV2K                  | "academic research purpose only" (accepted 2026-11-18 for Real-ESRGAN)            | data.vision.ee.ethz.ch/cvl/DIV2K                                      |
+| DDColor                | Apache-2.0 code; HF weights Apache-2.0                                            | github.com/piddnad/DDColor; huggingface.co/piddnad/ddcolor_paper_tiny |
+| ImageNet               | non-commercial research / educational use (terms page unreachable today: confirm) | image-net.org/download                                                |
+| GoPro_Large            | CC BY 4.0                                                                         | seungjunnah.github.io/Datasets/gopro                                  |
+| FFHQ                   | dataset CC BY-NC-SA 4.0; images CC BY 2.0 / BY-NC 2.0 / PDM / CC0 / USGov         | github.com/NVlabs/ffhq-dataset                                        |
+| GFPGAN                 | Apache-2.0 except third-party (NVIDIA NC, DFDNet CC BY-NC-SA)                     | raw.githubusercontent.com/TencentARC/GFPGAN/master/LICENSE            |
+| WIDER FACE             | CC BY-NC-ND                                                                       | shuoyang1213.me/WIDERFACE; HF CUHK-CSE/wider_face                     |
+| FiveK                  | Adobe research licence, own research only                                         | data.csail.mit.edu/graphics/fivek                                     |
+| LOL                    | no licence text                                                                   | daooshee.github.io/BMVC2018website                                    |
+| DarkIR                 | code MIT, weights CC BY 4.0                                                       | github.com/cidautai/DarkIR; huggingface.co/Cidaut/DarkIR              |
+| Depth Anything V2      | Small Apache-2.0; Base/Large CC BY-NC 4.0                                         | github.com/DepthAnything/Depth-Anything-V2                            |
+| Depth Pro              | Apple ML research licence (research only)                                         | huggingface.co/apple/DepthPro                                         |
+| Old Photos (Microsoft) | MIT + "academic research use only"; archived                                      | github.com/microsoft/Bringing-Old-Photos-Back-to-Life                 |
+| PromptIR               | Academic Public License, no commercial                                            | github.com/va1shn9v/PromptIR                                          |
 
 Rule: convert every model ourselves from upstream weights (provenance script beside
 `convert-upscale.py`); never mirror community ONNX files (most carry no licence of their own).
@@ -275,23 +275,23 @@ Generalise `UpscaleDialog.svelte` into a shared Smart dialog (same package, same
   its value) and keep the layer's alpha.
 - The slider is a page-side mix with the model's output; moving it never reruns the model.
 
-| Dialog | Controls | Behaviour |
-|---|---|---|
-| Smart Denoise | Keep grain 0–100 % (0) | tiled (tile 256–512 + margin, `upscale-tiles.ts` at scale 1) |
-| Colorize | Colour strength 0–150 % (100) | one 512² pass on the layer's luma; ab upsampled, L kept; strength scales ab |
-| Smart Deblur | Amount 0–100 % (100) | tiled as Denoise; help line "Fixes motion blur from a shaky hand; it does not refocus." |
-| Blur Background | Blur 0–100 px (20), Edge feather 0–20 px (4), Blur the subject instead ☐ | U²-Net mask (as Select subject) + disc lens blur with highlight boost; preview on the scaled copy as the filters do; runs in the cut-out worker + filter worker |
-| Remove Scratches & Dust | Dust · Scratches · Both chips; Sensitivity 0–100; Max size 1–20 px; Show mask ☐ | detector in the filter worker; mask as red overlay; fill by PatchMatch (or Smart fill if present); Apply one step |
+| Dialog                  | Controls                                                                        | Behaviour                                                                                                                                                       |
+| ----------------------- | ------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Smart Denoise           | Keep grain 0–100 % (0)                                                          | tiled (tile 256–512 + margin, `upscale-tiles.ts` at scale 1)                                                                                                    |
+| Colorize                | Colour strength 0–150 % (100)                                                   | one 512² pass on the layer's luma; ab upsampled, L kept; strength scales ab                                                                                     |
+| Smart Deblur            | Amount 0–100 % (100)                                                            | tiled as Denoise; help line "Fixes motion blur from a shaky hand; it does not refocus."                                                                         |
+| Blur Background         | Blur 0–100 px (20), Edge feather 0–20 px (4), Blur the subject instead ☐        | U²-Net mask (as Select subject) + disc lens blur with highlight boost; preview on the scaled copy as the filters do; runs in the cut-out worker + filter worker |
+| Remove Scratches & Dust | Dust · Scratches · Both chips; Sensitivity 0–100; Max size 1–20 px; Show mask ☐ | detector in the filter worker; mask as red overlay; fill by PatchMatch (or Smart fill if present); Apply one step                                               |
 
 ## 5. Web vs desktop, sizes, fetch
 
-| Feature | File (shipped) | Web | Desktop |
-|---|---|---|---|
-| Smart Denoise | fp16 ≈ 35–40 MB (to measure) | WebGPU; WASM allowed with estimate | GPU provider, else web path; carried in the app |
-| Blur Background | none (U²-Net small, shipped) | yes | yes |
-| Remove Scratches & Dust | none | yes | yes |
-| Colorize | fp16 ≈ 130 MB, 7 pieces | WebGPU; WASM one pass | GPU; carry or page-download (D4) |
-| Smart Deblur | fp16 ≈ 35–60 MB | WebGPU; WASM slow | GPU |
+| Feature                 | File (shipped)               | Web                                | Desktop                                         |
+| ----------------------- | ---------------------------- | ---------------------------------- | ----------------------------------------------- |
+| Smart Denoise           | fp16 ≈ 35–40 MB (to measure) | WebGPU; WASM allowed with estimate | GPU provider, else web path; carried in the app |
+| Blur Background         | none (U²-Net small, shipped) | yes                                | yes                                             |
+| Remove Scratches & Dust | none                         | yes                                | yes                                             |
+| Colorize                | fp16 ≈ 130 MB, 7 pieces      | WebGPU; WASM one pass              | GPU; carry or page-download (D4)                |
+| Smart Deblur            | fp16 ≈ 35–60 MB              | WebGPU; WASM slow                  | GPU                                             |
 
 - Each model is a **release pack** (as `inpaint`): not in git, `bun run assets:fetch`, build copies
   it into the models' versioned folder (`cutout/<hash>/`), ≤ 20 MiB gzipped pieces, downloaded by
@@ -310,14 +310,14 @@ Generalise `UpscaleDialog.svelte` into a shared Smart dialog (same package, same
 
 ## 6. Agent, CLI, MCP (parity)
 
-| Op | Fields | App | File CLI / MCP |
-|---|---|---|---|
-| `smartDenoise` | `layer?`, `keepGrain` 0–100 | model worker | proposed: Node WASM like `cutout/node` when the pack is installed (slow; prints the estimate); else live tab |
-| `blurBackground` | `layer?`, `blur` px, `feather` px, `invert` | cut-out + filter worker | runs (cut-out already runs in Node) |
-| `removeScratches` | `layer?`, `kind: dust\|scratches\|both`, `sensitivity`, `maxSize` | filter worker | runs (pure code + PatchMatch) |
-| `colorize` | `layer?`, `strength` 0–150 | model worker | live tab; allowlist reason "needs its model (130 MB), which runs in the GladOffice app" |
-| `smartDeblur` | `layer?`, `amount` | model worker | live tab; allowlist as `upscale` |
-| `autoEnhance` (existing) | `analyse: true` also returns `suggest: ['smartDenoise' \| 'colorize']` | — | — |
+| Op                       | Fields                                                                 | App                     | File CLI / MCP                                                                                               |
+| ------------------------ | ---------------------------------------------------------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `smartDenoise`           | `layer?`, `keepGrain` 0–100                                            | model worker            | proposed: Node WASM like `cutout/node` when the pack is installed (slow; prints the estimate); else live tab |
+| `blurBackground`         | `layer?`, `blur` px, `feather` px, `invert`                            | cut-out + filter worker | runs (cut-out already runs in Node)                                                                          |
+| `removeScratches`        | `layer?`, `kind: dust\|scratches\|both`, `sensitivity`, `maxSize`      | filter worker           | runs (pure code + PatchMatch)                                                                                |
+| `colorize`               | `layer?`, `strength` 0–150                                             | model worker            | live tab; allowlist reason "needs its model (130 MB), which runs in the GladOffice app"                      |
+| `smartDeblur`            | `layer?`, `amount`                                                     | model worker            | live tab; allowlist as `upscale`                                                                             |
+| `autoEnhance` (existing) | `analyse: true` also returns `suggest: ['smartDenoise' \| 'colorize']` | —                       | —                                                                                                            |
 
 All are `image_apply` ops in `packages/image-editor/src/agent/catalog.ts`; model ones carry
 `needs: 'model'` and the `NEEDS.model` text becomes "needs its model, which runs in the GladOffice
@@ -328,9 +328,10 @@ them. Same change as each feature (One core, thin shells).
 
 **Fixtures** (CC0/own only): 12 photos from the picture library's `photo` medium (seeded, as
 Auto Enhance's tuning) + scripted degradations: Gaussian/Poisson noise σ 10/25/50, ISO-like luma
-+ chroma noise then JPEG q 80, motion kernels (5 lengths × 4 angles), greyscale copies, synthetic
-scratches/dust (random thin bright/dark curves, blobs). Real ones from the owner: 4 phone night
-shots, 4 scanned old prints (own photos) in `fixtures-local/photo-ai/`; small crops in git.
+
+- chroma noise then JPEG q 80, motion kernels (5 lengths × 4 angles), greyscale copies, synthetic
+  scratches/dust (random thin bright/dark curves, blobs). Real ones from the owner: 4 phone night
+  shots, 4 scanned old prints (own photos) in `fixtures-local/photo-ai/`; small crops in git.
 
 **Unit (no model):** tile maths at scale 1 with each model's margin and padding multiple (8 or
 64); Keep grain / Amount mix; Lab merge keeps luma within 1 level; selection masking; scratch
@@ -360,16 +361,16 @@ background and undoes`; `a failed model download says so and Try again works` (s
 
 ## 8. Owner decisions
 
-| # | Question | Recommendation |
-|---|---|---|
-| D1 | Smart Denoise: accept SCUNet's training data (WED non-commercial, DIV2K, Flickr2K no licence) if it wins the bake-off, or NAFNet-SIDD (SIDD MIT) only? | Bake-off first; prefer NAFNet unless SCUNet is clearly better on real photos |
-| D2 | DDColor's ImageNet training data (non-commercial research terms), same class as DIV2K (2026-11-18) and Places2 (2026-11-20) | Accept, disclose on /licenses |
-| D3 | Smart Deblur: GoPro_Large is CC BY 4.0 training data; the weights are not the images, but the "no CC-BY assets" rule may cover it | Accept with attribution on /licenses, or drop Deblur (classical sharpen stays) |
-| D4 | Colorize's 130 MB: web first-use download OK? Desktop: carry (+130 MB) or page-download from our domain? | Web OK with the note; desktop page-download |
-| D5 | No face restoration and no YuNet in Beta (FFHQ BY-NC-SA, WIDER FACE BY-NC-ND) | Confirm |
-| D6 | New rows in the Filter menu (Smart group + twins) rather than the Image menu | Filter |
-| D7 | File CLI runs Smart Denoise in Node WASM (slow) vs allowlist | Run it (parity), allowlist Colorize/Deblur |
-| D8 | Blur Background with U²-Net small only; MODNet (13 MB) or Depth Anything V2 Small (50 MB) later if edges disappoint | U²-Net now |
+| #   | Question                                                                                                                                               | Recommendation                                                                 |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------ |
+| D1  | Smart Denoise: accept SCUNet's training data (WED non-commercial, DIV2K, Flickr2K no licence) if it wins the bake-off, or NAFNet-SIDD (SIDD MIT) only? | Bake-off first; prefer NAFNet unless SCUNet is clearly better on real photos   |
+| D2  | DDColor's ImageNet training data (non-commercial research terms), same class as DIV2K (2026-11-18) and Places2 (2026-11-20)                            | Accept, disclose on /licenses                                                  |
+| D3  | Smart Deblur: GoPro_Large is CC BY 4.0 training data; the weights are not the images, but the "no CC-BY assets" rule may cover it                      | Accept with attribution on /licenses, or drop Deblur (classical sharpen stays) |
+| D4  | Colorize's 130 MB: web first-use download OK? Desktop: carry (+130 MB) or page-download from our domain?                                               | Web OK with the note; desktop page-download                                    |
+| D5  | No face restoration and no YuNet in Beta (FFHQ BY-NC-SA, WIDER FACE BY-NC-ND)                                                                          | Confirm                                                                        |
+| D6  | New rows in the Filter menu (Smart group + twins) rather than the Image menu                                                                           | Filter                                                                         |
+| D7  | File CLI runs Smart Denoise in Node WASM (slow) vs allowlist                                                                                           | Run it (parity), allowlist Colorize/Deblur                                     |
+| D8  | Blur Background with U²-Net small only; MODNet (13 MB) or Depth Anything V2 Small (50 MB) later if edges disappoint                                    | U²-Net now                                                                     |
 
 ## 9. Order of work
 
@@ -380,5 +381,5 @@ background and undoes`; `a failed model download says so and Try again works` (s
    in parallel worktrees.
 4. Colorize after D2/D4 (≈ 0.5–1 day).
 5. Smart Deblur after D3 (≈ 0.5 day).
-Each: spec section in `docs/spec/image-editor.md` first, failing tests, then code; one Codex/Sonnet
-review per the review economy.
+   Each: spec section in `docs/spec/image-editor.md` first, failing tests, then code; one Codex/Sonnet
+   review per the review economy.

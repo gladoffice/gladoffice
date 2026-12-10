@@ -83,9 +83,9 @@ Google project; a 5 MiB web upload limit if browsers cannot resume uploads.
   - every Drive API call: listing Recent from Drive (only when the user opens that list),
     download on open, metadata check and upload on Save;
   - re-sign-in after the token expires (a popup needs a user gesture anyway).
-  Not allowed: refreshing on a timer, checking for remote changes in the background,
-  writing on autosave, prefetching Google scripts, showing Drive thumbnails on Home
-  before the user opens the Drive list.
+    Not allowed: refreshing on a timer, checking for remote changes in the background,
+    writing on autosave, prefetching Google scripts, showing Drive thumbnails on Home
+    before the user opens the Drive list.
 - **architecture.md, Outside content.** File bytes from Drive are opened like a local
   file (same parsers, same 128 MiB and package checks). No Google markup or script
   enters an app page: the Picker and sign-in live on `drive.gladoffice.com`, a page of
@@ -114,7 +114,7 @@ Google project; a 5 MiB web upload limit if browsers cannot resume uploads.
 
 ### Web (static site)
 
-- **Client:** one OAuth client of type *Web application*, authorised JavaScript origin
+- **Client:** one OAuth client of type _Web application_, authorised JavaScript origin
   and redirect `https://drive.gladoffice.com`. Self-hosted builds set
   `GLADOFFICE_GOOGLE_CLIENT_ID` (and `GLADOFFICE_DRIVE_HELPER_URL`); without them the
   feature is hidden, like an unconfigured AI provider.
@@ -125,7 +125,7 @@ Google project; a 5 MiB web upload limit if browsers cannot resume uploads.
   `include_granted_scopes=false`, `login_hint` of the connected account. On success it
   navigates to `https://<app>/cloud-return.html#…` with token, expiry, account and nonce;
   the return page (our code, hashed script) posts them on `BroadcastChannel
-  ('gladoffice-cloud')`, clears its own address and closes. The shell accepts only a
+('gladoffice-cloud')`, clears its own address and closes. The shell accepts only a
   message with its pending nonce, once.
 - **Why not code + PKCE on the web:** Google's token endpoint wants the client secret for
   a Web application client, PKCE or not, and a secret in a static page is public. A
@@ -145,7 +145,7 @@ Google project; a 5 MiB web upload limit if browsers cannot resume uploads.
 
 ### Desktop (Tauri)
 
-- A *Desktop app* client (its "secret" is not secret by Google's own definition and may
+- A _Desktop app_ client (its "secret" is not secret by Google's own definition and may
   ship in the binary), PKCE S256, redirect `http://127.0.0.1:<random port>/` served by a
   one-shot Rust listener (accepts one request, checks `state`, 5-minute timeout, answers a
   plain "You can close this tab" page). The system browser does the sign-in, so the
@@ -198,7 +198,7 @@ Google project; a 5 MiB web upload limit if browsers cannot resume uploads.
 
 - **Open from Google Drive** → helper Picker (multi-select allowed, as Open) → ids →
   worker: `files.get(fields=id,name,mimeType,size,md5Checksum,headRevisionId,
-  modifiedTime,parents,capabilities/canEdit)` → `alt=media` download with progress (or
+modifiedTime,parents,capabilities/canEdit)` → `alt=media` download with progress (or
   `export` for Google formats) → the shell's normal open path. A file without
   `canEdit` opens with `saveAsFirst` (read-only in Drive: Save asks where).
 - **Save (own Drive target):** capture → worker: `files.get(headRevisionId,…)` →
@@ -253,7 +253,7 @@ Google project; a 5 MiB web upload limit if browsers cannot resume uploads.
 
 - New package `packages/cloud-storage` (core, no UI, no browser globals beyond `fetch`
   injected): `CloudProvider { pickOpen, pickFolder (via the host), read, metadata,
-  write(fileId, bytes, expectedRevision), create(parent, name, bytes), revoke }`, the
+write(fileId, bytes, expectedRevision), create(parent, name, bytes), revoke }`, the
   resumable uploader, the conflict check, the Drive provider. Fetch and token are
   injected, so the worker, Rust-backed desktop fetch and tests share it.
 - `packages/platform`: a `CloudFileHandle` that satisfies the shell's file record
@@ -282,6 +282,7 @@ open|save` reusing `packages/cloud-storage` with the Desktop client and a loopba
 ## 8. Test plan (mocked API; no test touches Google)
 
 Unit (`packages/cloud-storage`, Vitest, injected fetch):
+
 - `a Drive save sends the bytes and stores the new head revision`
 - `a save whose remote revision changed asks before writing`
 - `a resumable upload continues from the offset Drive reports after a dropped chunk`
@@ -290,7 +291,7 @@ Unit (`packages/cloud-storage`, Vitest, injected fetch):
 - `an expired token asks for sign-in once and then finishes the action`
 - `a Google Docs file opens through export and saves as a copy`
 - `a trashed file is reported as gone, never overwritten`
-Shell (`apps/web/tests`):
+  Shell (`apps/web/tests`):
 - `a Drive tab is saved only after Drive confirms the write`
 - `an edit made while a Drive save writes keeps the tab unsaved`
 - `a failed Drive save keeps the tab unsaved and offers a local copy`
@@ -300,18 +301,18 @@ Shell (`apps/web/tests`):
   startup, Home, open, autosave and recovery: no Google host)
 - `Disconnect revokes the token and forgets the Drive records`
 - `the Drive controls are hidden when the build has no client id`
-Headers/CSP: `only the Drive worker may connect to googleapis` (static-headers test),
-`the helper site's policy names only Google's sign-in and Picker hosts`.
-E2E (Chromium first, then Firefox/WebKit): a fake Google on a local port (fake
-`accounts` authorise page that redirects with a token, fake Drive v3 with revisions,
-resumable sessions and fault injection, fake picker page), selected only by test-build
-variables `GLADOFFICE_GOOGLE_AUTH_URL` / `GLADOFFICE_GOOGLE_API_URL`:
-`open from Drive, edit, Ctrl+S writes back`, `a conflict offers a copy`, `offline save
+  Headers/CSP: `only the Drive worker may connect to googleapis` (static-headers test),
+  `the helper site's policy names only Google's sign-in and Picker hosts`.
+  E2E (Chromium first, then Firefox/WebKit): a fake Google on a local port (fake
+  `accounts` authorise page that redirects with a token, fake Drive v3 with revisions,
+  resumable sessions and fault injection, fake picker page), selected only by test-build
+  variables `GLADOFFICE_GOOGLE_AUTH_URL` / `GLADOFFICE_GOOGLE_API_URL`:
+  `open from Drive, edit, Ctrl+S writes back`, `a conflict offers a copy`, `offline save
 keeps changes and Try again succeeds`, `an upload of 60 MB resumes after a cut`.
-Desktop (Rust): `loopback_accepts_one_request_with_matching_state`,
-`loopback_times_out_and_frees_the_port`, `refresh_token_stays_in_the_keychain`.
-Manual before release (owner, real Google test account): sign-in, Picker, open DOCX/XLSX/
-PPTX/native Google Doc, save, conflict from a second browser, revoke from Google account.
+  Desktop (Rust): `loopback_accepts_one_request_with_matching_state`,
+  `loopback_times_out_and_frees_the_port`, `refresh_token_stays_in_the_keychain`.
+  Manual before release (owner, real Google test account): sign-in, Picker, open DOCX/XLSX/
+  PPTX/native Google Doc, save, conflict from a second browser, revoke from Google account.
 
 ## 9. Later providers
 
