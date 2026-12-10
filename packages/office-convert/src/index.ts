@@ -15,8 +15,8 @@
  * `ConverterUnavailableError`, which callers show as a message, not a failure.
  */
 
-import { frameRunner } from './frame'
-// on use: the shell's first load carries this module (the 150 KB initial JavaScript)
+import { pageRunner } from './frame'
+// on use, as the desktop app alone has the bridge
 const nativeCompute = () => import('@gladoffice/platform/native-compute')
 
 export type ConvertFormat = WritableFormat | OpenOnlyFormat
@@ -144,13 +144,7 @@ const cancelled = () => new DOMException('The conversion was cancelled.', 'Abort
 
 let manifest: Promise<Manifest | null> | null = null
 
-// The shell imports this module before opening editor iframes. Its runner owns
-// the frames, listeners and idle timers, which survive closing an editor tab.
-const page =
-  typeof window === 'undefined'
-    ? undefined
-    : (window.top! as Window & { __gladofficeConverterRunner?: Runner })
-const defaultRunner = page && (page.__gladofficeConverterRunner ??= frameRunner())
+const defaultRunner = pageRunner()
 
 /** The deployed modules, read once per page; a request that failed is made again next time. */
 async function deployed(base: string): Promise<Manifest | null> {

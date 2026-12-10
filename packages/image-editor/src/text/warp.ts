@@ -86,7 +86,8 @@ function envelope(style: WarpStyle, b: number, u: number, v: number): [number, n
 /** where (u, v) goes with the whole warp: the style's envelope, then the two distortions' perspective */
 export function warpPoint(w: TextWarp, u: number, v: number): [number, number] {
   const b = Math.max(-1, Math.min(1, w.bend / 100))
-  let [x, y] = w.vertical ? envelope(w.style, b, v, u).reverse() : envelope(w.style, b, u, v)
+  let [x, y] = envelope(w.style, b, w.vertical ? v : u, w.vertical ? u : v)
+  if (w.vertical) [x, y] = [y, x]
   const h = Math.max(-1, Math.min(1, w.h / 100))
   const d = Math.max(-1, Math.min(1, w.v / 100))
   // Horizontal Distortion grows one side taller, Vertical one end wider

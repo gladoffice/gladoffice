@@ -6,7 +6,8 @@
   "type": "module",
   "description": "Legacy and OpenDocument office formats to and from OOXML in the browser, through LibreOffice built for WebAssembly, loaded only when used",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./frame": "./src/frame.ts"
   },
   "scripts": {
     "typecheck": "node ../../tools/tsgo.mjs --noEmit",

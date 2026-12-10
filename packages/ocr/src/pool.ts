@@ -17,8 +17,8 @@ export function ocrWorkerMb(megapixels: number): number {
 }
 
 export interface OcrMachine {
-  cores?: number
-  memoryGb?: number
+  cores?: number | undefined
+  memoryGb?: number | undefined
 }
 
 function thisMachine(): OcrMachine {

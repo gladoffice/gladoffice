@@ -43,6 +43,17 @@ interface Instance {
   stop(): void
 }
 
+/**
+ * The top-level page's one runner. The shell calls this before it opens editor iframes, so
+ * the runner owns the frames, listeners and idle timers, which survive closing an editor tab;
+ * the shell imports only this module, which keeps the rest out of its first load.
+ */
+export function pageRunner(): Runner | undefined {
+  if (typeof window === 'undefined') return undefined
+  const page = window.top! as Window & { __gladofficeConverterRunner?: Runner }
+  return (page.__gladofficeConverterRunner ??= frameRunner())
+}
+
 export function frameRunner(deps: { createFrame?: (src: string) => ConverterFrame } = {}): Runner {
   const createFrame = deps.createFrame ?? iframe
   const instances = new Map<string, Instance>()
