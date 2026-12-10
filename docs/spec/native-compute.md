@@ -207,12 +207,15 @@ its pages as the native one does). PNG is the OCR form (render + encode).
 | credit_rep_202611.pdf (4,059 pages, 53 MB) | 38–43 | 1.47 s (1.42–1.55) | 1.34 s (0.89–1.36)    | 1.92 s (1.13–2.19)     | 7.74 s (6.70–8.95) | 7.88 s (6.70–8.12)   | 1.91 s (1.89–2.06)    |
 
 Native PNG above is the png crate's `Fast` level. The shipped level is `Fastest` (OCR reads
-the PNG at once on the same machine, so file size does not matter), measured after it, ISO
-file, load 45–68:
+the PNG at once on the same machine, so file size does not matter), measured after it:
 
-| native, PNG `Fastest` | 1 thread           | 4 threads          |
-| --------------------- | ------------------ | ------------------ |
-| ISO-IEC-29500-1.pdf   | 1.70 s (1.44–1.82) | 1.24 s (1.03–1.31) |
+| native, PNG `Fastest` | load   | 1 thread           | 4 threads          |
+| --------------------- | ------ | ------------------ | ------------------ |
+| ISO-IEC-29500-1.pdf   | 45–68  | 1.70 s (1.44–1.82) | 1.24 s (1.03–1.31) |
+| credit_rep_202611.pdf | 45–134 | 5.88 s (5.57–7.28) | 4.77 s (4.25–5.32) |
+
+The second row ran while the load average climbed to 134 on 20 cores and is not a clean
+number; it is to be measured again on a quiet machine.
 
 Reading:
 
@@ -221,9 +224,10 @@ Reading:
   gain only the copy-out. Before the webview's IPC copy of about 8 MB per page is even
   counted, the native page path does not meet the measurement rule for the editor's pages
   and thumbnails on these inputs.
-- **OCR's pages are about 4× faster natively** (render + PNG: 1.70 s against WASM's 7.22 s
-  for 50 pages, one at a time as OCR asks for them), almost all from the encoder: the png
-  crate's `Fastest` (fdeflate) against the page's `CompressionStream` deflate. Against the
+- **OCR's pages are faster natively**, about 4× on the cleanly measured file (render + PNG:
+  1.70 s against WASM's 7.22 s for 50 pages, one at a time as OCR asks for them; 1.3× on the
+  second file under a load of up to 134), almost all from the encoder: the png crate's
+  `Fastest` (fdeflate) against the page's `CompressionStream` deflate. Against the
   0.8 s per OCR page measured on feat/native-mc-ocr this saves about 0.1 s per page at
   150 dpi (more at OCR's 300 dpi, four times the pixels).
 - Open question for the owner (report, 2026-12-10): keep the page route on (it frees the
