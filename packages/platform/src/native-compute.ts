@@ -10,6 +10,8 @@ export interface NativeCaps {
   onnx: { providers: string[] } | null
   sheets: boolean
   libreoffice: { path: string; version: string } | null
+  /** The PDFium build that draws PDF pages; absent in an app older than it. */
+  pdfRender?: { pdfium: string } | null
 }
 
 /** Set to "1", every feature runs its WASM path (native-compute.md, Opt-out). */

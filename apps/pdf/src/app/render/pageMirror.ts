@@ -12,7 +12,12 @@
  *
  * The worker starts once the document has opened and the page is idle; until then, and
  * wherever there is no worker, pages are drawn on the page thread as before.
+ *
+ * In the desktop app the native PDFium draws instead, from its own copy of the same bytes,
+ * opened at the same sync point and trusted for the same pages (docs/spec/native-compute.md,
+ * PDF rendering); any native failure draws that page as above.
  */
+import { withNativeFallback } from '@gladoffice/platform/native-compute';
 import { documentStore } from '@/app/stores/documentStore';
 import type { PdfDocument } from '@/engine/pdfium/document';
 import { pdfiumSource } from '@/engine/pdfium/module';
@@ -20,6 +25,7 @@ import { renderPage, type RenderedBitmap } from '@/engine/pdfium/render';
 import { searchPage, type SearchHit } from '@/engine/pdfium/textsel';
 import type { SearchOptions } from '@/engine/pdfium/mirror';
 import type { PdfiumWorker } from '@/engine/pdfium/worker-client';
+import { closeNativeCopy, openNativeCopy, renderNativePage, type NativeCopy } from './nativePages';
 
 /** the worker's slot holding the copy of the open document */
 const VIEW = 'view';
@@ -35,6 +41,16 @@ let failed = false;
 /** pages changed in place since the copy was opened; 'all' when the page list moved */
 let stale: Set<number> | 'all' = new Set();
 let revisions: readonly number[] = [];
+/** the native PDFium's copy of `mirrored`; resolves null where there is none */
+let native: Promise<NativeCopy | null> = Promise.resolve(null);
+
+function reopenNative(state: ReturnType<typeof documentStore.getState>): void {
+  void native.then((copy) => copy && closeNativeCopy(copy));
+  native =
+    state.doc && state.file
+      ? openNativeCopy(state.file.bytes, state.password)
+      : Promise.resolve(null);
+}
 
 function openCopy(): void {
   const { doc, file, password } = documentStore.getState();
@@ -105,6 +121,7 @@ function follow(state: ReturnType<typeof documentStore.getState>): void {
     failed = false;
     stale = new Set();
     revisions = state.pageRevisions;
+    reopenNative(state);
     if (!state.doc) {
       // nothing open: let the worker and its PDFium go
       starting?.();
@@ -128,19 +145,39 @@ function follow(state: ReturnType<typeof documentStore.getState>): void {
 documentStore.subscribe((state) => follow(state));
 follow(documentStore.getState());
 
-/** The worker, when its copy is `doc` as the store holds it for `page` (every page if none). */
-function workerFor(doc: PdfDocument, page?: number): PdfiumWorker | null {
-  if (!worker?.alive || failed || doc !== mirrored) return null;
-  if (stale === 'all' || (page === undefined ? stale.size > 0 : stale.has(page))) return null;
-  return worker;
+/** Whether copies of the stored bytes show `doc` as the store holds it for `page` (every page if none). */
+function copiesCurrent(doc: PdfDocument, page?: number): boolean {
+  if (doc !== mirrored) return false;
+  return !(stale === 'all' || (page === undefined ? stale.size > 0 : stale.has(page)));
 }
 
-/** Draw a page of the open document: in the worker when it can, else here. */
+/** The worker, when its copy is `doc` as the store holds it for `page` (every page if none). */
+function workerFor(doc: PdfDocument, page?: number): PdfiumWorker | null {
+  return worker?.alive && !failed && copiesCurrent(doc, page) ? worker : null;
+}
+
+/** The native copy, when it is `doc` as the store holds it (every page); else null. */
+export async function nativeCopyFor(doc: PdfDocument): Promise<NativeCopy | null> {
+  return copiesCurrent(doc) ? native : null;
+}
+
+/** Draw a page of the open document: natively, else in the worker when it can, else here. */
 export async function renderPageBitmap(
   doc: PdfDocument,
   page: number,
   scale: number,
 ): Promise<RenderedBitmap> {
+  const copy = copiesCurrent(doc, page) ? await native : null;
+  if (copy && copiesCurrent(doc, page))
+    return withNativeFallback(
+      () => renderNativePage(copy, page, scale),
+      () => renderInWasm(doc, page, scale),
+      'PDF page rendering',
+    );
+  return renderInWasm(doc, page, scale);
+}
+
+async function renderInWasm(doc: PdfDocument, page: number, scale: number) {
   const own = workerFor(doc, page);
   if (own) {
     try {

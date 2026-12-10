@@ -10,7 +10,8 @@ import {
   type ExtractImagesOptions,
 } from '@/engine/convert';
 import { getPlatform, type Platform } from '@/platform';
-import { openDocumentWorker } from '@/app/render/pageMirror';
+import { nativeCopyFor, openDocumentWorker } from '@/app/render/pageMirror';
+import { documentStore } from '@/app/stores/documentStore';
 import { encodeJpegInBrowser } from '@/app/document/jpegEncoder';
 import { captureCopySource } from '@/app/document/exportActions';
 import {
@@ -278,8 +279,15 @@ export const convertActions = {
   }): Promise<{ pagesProcessed: number; pagesSkipped: number; words: number } | null> {
     let result: { pagesProcessed: number; pagesSkipped: number; words: number } | null = null;
     // Loaded on first use, with tesseract.js.
-    const [{ ocrPages, createOcrRenderer, workerOcrRenderer }, { browserOcrAssets }] =
-      await Promise.all([import('@/engine/ocr'), import('@gladoffice/ocr/browser-assets')]);
+    const [
+      { ocrPages, createOcrRenderer, workerOcrRenderer },
+      { browserOcrAssets },
+      { nativeOcrRenderer },
+    ] = await Promise.all([
+      import('@/engine/ocr'),
+      import('@gladoffice/ocr/browser-assets'),
+      import('@/app/render/nativeOcr'),
+    ]);
     let reported = -1;
     let nothing = false;
     const ok = await runDocumentOp(
@@ -288,9 +296,13 @@ export const convertActions = {
         // the warm PDFium worker renders: its copy of the open document when that is the
         // document as stored (OCR only adds invisible text, after each page is drawn)
         const shared = await openDocumentWorker();
-        const renderer = shared?.slot
+        const wasm = shared?.slot
           ? workerOcrRenderer(shared.worker, shared.slot)
           : await createOcrRenderer(doc, shared?.worker);
+        // the desktop's native PDFium draws instead while its copy is the stored document
+        const stored = documentStore.getState().doc;
+        const copy = stored ? await nativeCopyFor(stored) : null;
+        const renderer = copy ? nativeOcrRenderer(copy, doc, wasm) : wasm;
         try {
           result = await ocrPages(doc, opts.pages, {
             renderer,
