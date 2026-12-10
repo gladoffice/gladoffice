@@ -112,7 +112,8 @@ jobs:
       # which the Linux and Windows bundle configs take from target/onnxruntime
       - name: ONNX Runtime
         shell: bash
-        run: node apps/desktop/scripts/onnxruntime.mjs stage "$(rustc -vV | sed -n 's/^host: //p')" apps/desktop/src-tauri/target/onnxruntime
+        run: |
+          node apps/desktop/scripts/onnxruntime.mjs stage "$(rustc -vV | sed -n 's/^host: //p')" apps/desktop/src-tauri/target/onnxruntime
       - name: Desktop bundle
         working-directory: apps/desktop
         shell: bash
