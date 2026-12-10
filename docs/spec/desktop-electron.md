@@ -669,3 +669,9 @@ Research pages (`docs/research/beta-plans/cloud-storage.md` 146, 267; `speech-to
    of Chromium's `hunspell_dictionaries` with each language's licence in NOTICE and on the
    Licences & credits page; until they are hosted, Linux sets no spelling language and sends
    no request. The web app keeps the browser's own spelling (no page API for it).
+9. Native compute carries over unchanged (steps 2 and 5). Two follow-ups: AI inference tries
+   the native GPU, then the page's WebGPU, then native CPU, adopted only once step 10 has
+   measured on a machine with a real GPU and display (AMD or Intel included) that WebGPU beats
+   native CPU (WebKitGTK had no WebGPU, so the Tauri app had no such step); and each native
+   image encoder whose format Chromium encodes itself (WebP, JPEG, PNG) is measured against
+   `convertToBlob` and deleted in step 9 when it is not clearly faster (AVIF stays native).
