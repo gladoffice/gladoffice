@@ -160,6 +160,22 @@ plucks, pad, a round bass and a soft kit, Db major, 112 BPM, 55.7 s, with the ol
 moods, uses and tags. Its stored mix carries the gate's common gain (−0.67 dB), so it sits at
 the library level; its name and description come with the next translation batch.
 
+**Antigravity Carbon loops (owner request, 2026-12-10).** Two original loops enter beside the
+library's pieces through `--add` from job `antigravity-carbon` (author "Antigravity Carbon
+high"), imported from a private source folder whose `styles.json` holds the `documentary` and
+`cinematic` style definitions, balanced to the library level under the compressed master:
+`documentary-c1` "Trace Elements" (A minor, 72 BPM, 4/4, 24 bars, 80.0 s; eighth-note muted
+marimba ostinato, slow cello line, clarinet replies in B, harp colour, far-back string pad,
+double bass on roots, soft toms and shaker; moods `curious`, `reflective`, `steady`; uses
+`video`, `podcast`, `background`, `slides`, `study`; tags `documentary`, `nature`,
+`technology`, looping across an `E7sus4` turnaround in bar 24 back to bar 1's `Am9`) and
+`cinematic-c1` "Wide Morning Air" (Eb major, 66 BPM, 4/4, 16 bars, 58.2 s; spacious felt piano
+motif, harp arpeggio shimmer, wide string pad and pad, cello, double bass, and a slow French
+horn line in B; moods `hopeful`, `dreamy`, `calm`; uses `background`, `video`, `intro`, `ad`,
+`product-demo`, `slides`; tags `inspiring`, `technology`, `nature`, looping across an `Ab/Bb`
+suspended turnaround in bar 16 back to bar 1's `Ebadd9`). Their names and descriptions come
+with the next translation batch.
+
 **Video scores (owner decision, 2026-11-25).** A piece whose meta says `"collection":
 "video-score"` is a video score (Collections, Video scores): the soundtracks composed for the
 video templates, ids `video-score-001`, … . It still names an ordinary `style` (an existing
