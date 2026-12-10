@@ -1885,7 +1885,11 @@ line`.
   Photoshop (the live box shows them past its bottom edge, so nothing typed is lost). Vertical paragraph text wraps at the frame's height into more columns, from the right:
   its place (`x`) is the frame's right edge and the frame runs left from it (a drag's right
   side), its width handles sit on the left edge (Left widens it), sideways Latin runs break
-  between words, and columns past the frame's left edge are not drawn. A vertical paragraph
+  between words, and columns past the frame's left edge are not drawn (the first column always is). A vertical
+  frame is at least a column wide and a character deep (`frameMin`; a horizontal one a character
+  wide and a line deep), for a drag and for the handles. Acceptance: `a vertical paragraph frame
+narrower than a column still draws its first column`, `a narrow vertical drag makes a frame at
+least a column wide`. A vertical paragraph
   text is saved to PSD as point text with its frame in the GladOffice XMP record (`gladoffice:texts`,
   below), so it reopens here as a paragraph; Photoshop shows the pixels as drawn and re-flows
   the text into one column when it is edited there (Photoshop's vertical box text is a later step).

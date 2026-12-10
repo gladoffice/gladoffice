@@ -166,6 +166,15 @@ describe('text pack', () => {
     expect(fills.map((c) => c.at[1])).toEqual([7, 17, 7, 17])
   })
 
+  it('a vertical paragraph frame narrower than a column still draws its first column', async () => {
+    const doc = new PictureDoc(40, 60, solid(40, 60, [255, 255, 255, 255]))
+    await commitText(context(doc), {
+      ...spec('漢字', { vertical: true }),
+      frame: { width: 5, height: 25 },
+    })
+    expect(log.filter((c) => c.op === 'fill').map((c) => c.text)).toEqual(['漢', '字'])
+  })
+
   it('lines below a paragraph frame are not drawn', async () => {
     const doc = new PictureDoc(40, 60, solid(40, 60, [255, 255, 255, 255]))
     // 5 px a character: "aa ", "bb ", "cc" in a 15 px frame; 12.5 px lines, two fit in 26 px

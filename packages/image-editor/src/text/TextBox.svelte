@@ -9,7 +9,7 @@
   import type { EditorState } from '../editor/state.svelte'
   import { commitText, dropText } from '../editor/text.svelte'
   import { TextEditing } from './editing.svelte'
-  import { cssFont, LINE } from './layout'
+  import { cssFont, frameMin, LINE } from './layout'
   import { diffAt, type RunStyle } from './runs'
 
   let { ed }: { ed: EditorState } = $props()
@@ -79,27 +79,26 @@
     const dy = which === 'e' ? 0 : e.key === 'ArrowDown' ? step : e.key === 'ArrowUp' ? -step : 0
     if (!t?.frame || (!dx && !dy)) return
     e.preventDefault()
-    const size = editing.endStyle().size
+    const least = frameMin(editing.endStyle().size, grows() < 0)
     t.frame = {
-      width: Math.max(size, t.frame.width + dx),
-      height: Math.max(size * LINE, t.frame.height + dy),
+      width: Math.max(least.width, t.frame.width + dx),
+      height: Math.max(least.height, t.frame.height + dy),
     }
   }
   function moveHandle(e: PointerEvent) {
     const t = ed.text
     if (!resizing || !t?.frame) return
     const { zoom } = ed.view
-    const size = editing.endStyle().size
-    // at least a character of the size each way, as a dragged frame
+    const least = frameMin(editing.endStyle().size, grows() < 0)
     t.frame = {
       width:
         resizing.which === 's'
           ? resizing.width
-          : Math.max(size, resizing.width + (grows() * (e.clientX - resizing.x)) / zoom),
+          : Math.max(least.width, resizing.width + (grows() * (e.clientX - resizing.x)) / zoom),
       height:
         resizing.which === 'e'
           ? resizing.height
-          : Math.max(size * LINE, resizing.height + (e.clientY - resizing.y) / zoom),
+          : Math.max(least.height, resizing.height + (e.clientY - resizing.y) / zoom),
     }
   }
 

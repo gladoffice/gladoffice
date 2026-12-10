@@ -91,11 +91,13 @@ function layout(
   const bottom = frame ? spec.y + frame.height : Infinity
   const leftmost = frame ? spec.x - frame.width - 0.5 : -Infinity
   let right = spec.x
+  let columns = 0
   for (const { pieces, style } of splitLines(runs, fallback)) {
     const width = Math.max(style.size, ...pieces.map((p) => p.style.size)) * LINE
     let cx = 0
     let y = 0
     const column = () => {
+      columns++
       cx = right - width / 2
       right -= width
       y = spec.y
@@ -109,7 +111,8 @@ function layout(
         for (const unit of units) {
           const along = seg.upright ? piece.style.size : c.measureText(unit).width
           if (y + along > bottom + 0.5 && y > spec.y) column()
-          if (right < leftmost) return
+          // the first column always: a frame narrower than one still shows its text
+          if (right < leftmost && columns > 1) return
           if (seg.upright) {
             c.textAlign = 'center'
             paint(unit, cx, y + piece.style.size / 2, piece.style, along, 'upright')

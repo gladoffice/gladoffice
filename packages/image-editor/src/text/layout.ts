@@ -10,6 +10,10 @@ import type { Run, RunStyle } from './runs'
 /** the line height of the text box (its spans' CSS `line-height`) */
 export const LINE = 1.25
 
+/** a paragraph frame's least size: a character across its lines, a line (or column) deep */
+export const frameMin = (size: number, vertical: boolean) =>
+  vertical ? { width: size * LINE, height: size } : { width: size, height: size * LINE }
+
 export interface Metrics {
   width: number
   ascent: number

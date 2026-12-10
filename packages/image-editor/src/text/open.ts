@@ -7,7 +7,7 @@ import type { EditorState } from '../editor/state.svelte'
 import type { Layer } from '../pixels'
 import type { PenHandler } from '../tools/pen'
 import type { Point } from '../transform'
-import { LINE } from './layout'
+import { frameMin } from './layout'
 import { pathAt } from './on-path'
 
 /** a new, empty box in the defaults of the next text (the options bar, the foreground colour) */
@@ -40,10 +40,11 @@ function startText(
 
 /** a drag with the Text tool: a new box in the frame it drew, at least a character of the size each way */
 export function textFrame(ed: EditorState, from: Point, to: Point) {
-  const width = Math.max(ed.fontSize, Math.abs(to[0] - from[0]))
-  const height = Math.max(ed.fontSize * LINE, Math.abs(to[1] - from[1]))
   // vertical text's place is its right edge: its columns run from the right
   const vertical = ed.textBox.extra.vertical === true
+  const least = frameMin(ed.fontSize, vertical)
+  const width = Math.max(least.width, Math.abs(to[0] - from[0]))
+  const height = Math.max(least.height, Math.abs(to[1] - from[1]))
   const x = vertical ? Math.max(from[0], to[0]) : Math.min(from[0], to[0])
   startText(ed, x, Math.min(from[1], to[1]), { width, height })
 }

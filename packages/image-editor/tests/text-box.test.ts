@@ -230,6 +230,20 @@ describe('the text box', () => {
     expect(spec.frame!.width).toBeGreaterThan(0)
   })
 
+  it('a narrow vertical drag makes a frame at least a column wide', async () => {
+    const { $ } = mountEditor({ packs: [text2] })
+    await press('t')
+    await waitFor(() => expect($('[data-pe-text-orientation]')).not.toBeNull(), { timeout: 5000 })
+    pick($('[data-pe-text-orientation]'), 'vertical')
+    await textPress($('[data-pe-canvas]')!, [191, 290])
+    const area = await waitFor(() => $<HTMLElement>('[data-pe-text]')!)
+    // a column of the 48 px size is 60 px wide
+    expect(area.style.width).toBe('60px')
+    const handle = $<HTMLElement>('[data-pe-text-handle="e"]')!
+    await fireEvent.keyDown(handle, { key: 'ArrowRight', shiftKey: true })
+    expect(area.style.width).toBe('60px')
+  })
+
   it("a paragraph box's handles resize its frame with the arrow keys and keep the box open", async () => {
     const { $, doc } = mountEditor()
     await press('t')
