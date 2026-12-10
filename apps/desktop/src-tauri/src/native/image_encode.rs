@@ -87,21 +87,39 @@ pub fn encode_avif(
     height: usize,
     quality: f32,
 ) -> Result<Vec<u8>, String> {
+    if !quality.is_finite() {
+        return Err("The quality is not a number.".into());
+    }
     encode_avif_at(rgba, width, height, native_index(quality))
 }
 
+/// The largest side and area encoded natively; a larger picture goes to the WASM encoder.
+/// The release build aborts on a panic, so nothing outside what is tested reaches rav1e.
+const MAX_SIDE: usize = 16_384;
+const MAX_PIXELS: usize = 64 << 20;
+
 fn encode_avif_at(rgba: &[u8], width: usize, height: usize, index: f32) -> Result<Vec<u8>, String> {
     use ravif::{BitDepth, Encoder, Img, RGBA8};
-    let pixels = width
-        .checked_mul(height)
-        .filter(|&n| n > 0 && n.checked_mul(4) == Some(rgba.len()))
-        .ok_or("The pixels do not match the picture's size.")?;
+    if width == 0 || height == 0 || width > MAX_SIDE || height > MAX_SIDE {
+        return Err(format!(
+            "A {width} × {height} picture is not encoded natively."
+        ));
+    }
+    let pixels = width * height;
+    if pixels > MAX_PIXELS {
+        return Err(format!(
+            "A {width} × {height} picture is not encoded natively."
+        ));
+    }
+    if rgba.len() != pixels * 4 {
+        return Err("The pixels do not match the picture's size.".into());
+    }
     let rgba: Vec<RGBA8> = rgba
         .chunks_exact(4)
         .map(|p| RGBA8::new(p[0], p[1], p[2], p[3]))
         .collect();
-    debug_assert_eq!(rgba.len(), pixels);
-    let quality = ravif_quality(index);
+    // ravif asserts 1..=100, so the index is clamped before it is turned into its quality
+    let quality = ravif_quality(index.clamp(0.0, 255.0));
     // speed 6 and 8 bits as the web encoder; rayon's global pool (a thread per core) is
     // shared by the pictures a batch encodes at once
     let encoded = Encoder::new()
@@ -199,6 +217,59 @@ mod tests {
     fn wrong_sizes_are_refused() {
         assert!(encode_avif(&[0; 16], 3, 1, 60.0).is_err());
         assert!(encode_avif(&[], 0, 0, 60.0).is_err());
+        assert!(encode_avif(&[0; 4], 1, 0, 60.0).is_err());
+        assert!(
+            encode_avif(&[0; 4], usize::MAX, 2, 60.0).is_err(),
+            "overflow"
+        );
+        // refused before a byte is read: the sizes alone are too large
+        assert!(encode_avif(&[], MAX_SIDE + 1, 1, 60.0).is_err());
+        assert!(encode_avif(&[], 1, MAX_SIDE + 1, 60.0).is_err());
+        assert!(
+            encode_avif(&[], 8193, 8193, 60.0).is_err(),
+            "over MAX_PIXELS"
+        );
+        assert!(encode_avif(&picture(2, 2, 255), 2, 2, f32::NAN).is_err());
+        assert!(encode_avif(&picture(2, 2, 255), 2, 2, f32::INFINITY).is_err());
+    }
+
+    #[test]
+    fn tiny_odd_and_thin_pictures_encode() {
+        for (w, h) in [
+            (1, 1),
+            (1, 7),
+            (7, 1),
+            (3, 5),
+            (2, 2),
+            (1, 300),
+            (300, 1),
+            (129, 65),
+        ] {
+            for alpha in [255, 0, 1, 128] {
+                let file = encode_avif(&picture(w, h, alpha), w, h, 60.0)
+                    .unwrap_or_else(|e| panic!("{w}×{h} alpha {alpha}: {e}"));
+                assert_eq!(&file[4..12], b"ftypavif", "{w}×{h} alpha {alpha}");
+            }
+        }
+    }
+
+    #[test]
+    fn every_quality_encodes() {
+        let p = picture(17, 9, 200);
+        for q in [-5.0, 0.0, 0.5, 1.0, 20.0, 99.9, 100.0, 250.0] {
+            assert!(encode_avif(&p, 17, 9, q).is_ok(), "quality {q}");
+        }
+    }
+
+    #[test]
+    fn mixed_alpha_keeps_an_alpha_plane() {
+        // one transparent pixel in an opaque picture, and a picture fully transparent
+        let mut p = picture(8, 8, 255);
+        p[3] = 0;
+        let file = encode_avif(&p, 8, 8, 60.0).unwrap();
+        assert!(file.windows(4).any(|w| w == b"auxC"));
+        let file = encode_avif(&picture(8, 8, 0), 8, 8, 60.0).unwrap();
+        assert!(file.windows(4).any(|w| w == b"auxC"));
     }
 
     #[test]
