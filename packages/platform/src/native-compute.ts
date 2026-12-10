@@ -2,7 +2,7 @@
 // Native compute in the desktop app (docs/spec/native-compute.md): native code where it is
 // faster, the WASM path on any native failure. A browser and the mobile app never get here.
 import { readLocalPref } from './local-pref'
-import { invoke, isTauri, isTauriFrame, isTauriMobile } from './tauri'
+import { internals, invoke, isTauri, isTauriFrame, isTauriMobile } from './tauri'
 
 /** What `native_caps` answers (apps/desktop/src-tauri/src/native/mod.rs). */
 export interface NativeCaps {
@@ -49,6 +49,17 @@ export async function invokeNative(
   // every native command answers bytes; an editor frame's ArrayBuffer comes from the top
   // window's realm, so no `instanceof` here
   return new Uint8Array(await invoke<ArrayBuffer>(command, bytes, headers))
+}
+
+/** Listens to an event a native command emits while it runs (a page's progress). */
+export async function onNativeEvent(
+  event: string,
+  listener: (payload: unknown) => void,
+): Promise<void> {
+  const handler = internals()!.transformCallback((e) =>
+    listener((e as { payload: unknown }).payload),
+  )
+  await invoke('plugin:event|listen', { event, target: { kind: 'Any' }, handler })
 }
 
 /** A frame: the JSON's length (u32, little-endian), the JSON, then the payload (a view). */

@@ -305,3 +305,10 @@ it('the pool size follows cores, memory, page size and the cap', () => {
   // unknown cores: two assumed, so one worker
   expect(ocrPoolSize(12, a4, {})).toBe(1)
 })
+
+it('native engines plan with their own memory and are not held to two where it is unknown', () => {
+  const native = (megapixels: number) => 20 + 3 * megapixels
+  expect(ocrPoolSize(12, 8.7, { cores: 20, memoryGb: 1 }, native)).toBe(OCR_MAX_WORKERS)
+  expect(ocrPoolSize(12, 8.7, { cores: 20, memoryGb: 1 })).toBe(1)
+  expect(ocrPoolSize(12, 8.7, { cores: 20 }, native)).toBe(OCR_MAX_WORKERS)
+})

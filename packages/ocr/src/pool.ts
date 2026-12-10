@@ -33,6 +33,7 @@ export function ocrPoolSize(
   pages: number,
   megapixels = 8.7,
   machine: OcrMachine = thisMachine(),
+  workerMb: (megapixels: number) => number = ocrWorkerMb,
 ): number {
   return workerCount({
     jobs: pages,
@@ -40,9 +41,11 @@ export function ocrPoolSize(
     spareCores: 1,
     memoryGb: machine.memoryGb,
     memoryShare: 1 / 4,
-    jobMb: ocrWorkerMb(megapixels),
+    jobMb: workerMb(megapixels),
     max: OCR_MAX_WORKERS,
-    unknownMemory: OCR_UNKNOWN_MEMORY_WORKERS,
+    // the desktop webviews may not tell the memory either, but native engines are small
+    // (native-compute.md, OCR: Memory)
+    unknownMemory: workerMb === ocrWorkerMb ? OCR_UNKNOWN_MEMORY_WORKERS : OCR_MAX_WORKERS,
   })
 }
 

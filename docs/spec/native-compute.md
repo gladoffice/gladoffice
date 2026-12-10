@@ -740,7 +740,12 @@ The library (owner, 2026-12-10; Tesseract Apache-2.0, Leptonica BSD-2-Clause):
 Language data: the same `tessdata_fast` files the web app serves
 (`pdf/tessdata/<hash>/<lang>.traineddata.gz`, apps/pdf/vite.gladoffice.ts), read from the
 app's own embedded assets and unpacked once into the app's cache folder under the same
-`<hash>`. Never a download.
+`<hash>`. Never a download. One language is handed to Tesseract from memory
+(`TessBaseAPIInit5`, the file read by Rust), so any cache folder name works; several
+languages are read by Tesseract itself from the folder (it loads a second language from files
+only), through its narrow `fopen`: on Windows, when the cache folder's name is not ASCII (a
+user name in Chinese), the files are copied once to `%ProgramData%\GladOffice\tessdata\<hash>`
+and read there; if that fails too, tesseract.js reads the page.
 
 Commands:
 
@@ -750,7 +755,11 @@ Commands:
   Answers UTF-8 JSON `{ "blocks": [{ "paragraphs": [{ "lines": [{ "words": [{ "text",
 "bbox": { "x0", "y0", "x1", "y1" }, "confidence" }] }] }] }] }`. PSM defaults to 6 (single
   block), Tesseract's API default and so tesseract.js's; without `dpi` Tesseract estimates
-  the resolution, as it does for tesseract.js with a canvas PNG.
+  the resolution, as it does for tesseract.js with a canvas PNG. With a numeric `"job"` in
+  the meta, the page's progress comes as the event `native-ocr-progress` `{ "job",
+"progress": 0-100 }` (Tesseract's progress monitor, steps of 5 or more, then 100), which
+  the native worker hands on as tesseract.js's `recognizing text` progress
+  (`onNativeEvent` in `@gladoffice/platform/native-compute`).
 - `native_ocr_release`: meta `{ "langs", "tessdata" }`; ends one idle engine of that
   language set (the page pool ending one worker).
 
@@ -770,11 +779,14 @@ Acceptance criteria:
   `a_raw_grey_image_reads_like_its_png`, `meta_without_langs_is_an_error`,
   `language_data_unpacks_once_into_the_cache`, `asset_paths_list_the_languages`,
   `a_release_during_a_page_ends_that_engine_when_it_comes_back` (a worker ended while its page
-  is read: that engine ends when the page is done, never stays idle for good).
+  is read: that engine ends when the page is done, never stays idle for good),
+  `a_page_reports_its_progress_and_two_languages_read_from_files`; the test cache folder's
+  name is not ASCII (two Chinese characters), so every recognition test loads from memory
+  under such a name.
 - Vitest (`packages/ocr/tests/native.test.ts`): `uses native when caps list every language`,
   `stays on tesseract.js when there are no caps or a language is missing`,
   `falls back to tesseract.js when a native page fails`,
-  `terminate releases one native engine`.
+  `terminate releases one native engine`, `a native page reports its progress as tesseract.js does`.
 
 Measured 2026-12-10 on this machine (20 cores), the 12-page French report of Multi-core OCR
 drawn at 300 dpi in grey (`pdftoppm -r 300 -gray`), `fra`, PSM 6, the same PNG files on both
@@ -790,7 +802,19 @@ Native: the library built by `tesseract.mjs` (Linux x64), `ocr_throughput` in `o
 At similar load one native engine reads the 12 pages about 3× sooner (81 → 26 s) and four
 about 2× (17 → 9 to 11 s); the words agree to 2 in 3,860. The load makes single runs noisy
 (30.6 s); a quiet-machine run and the webview round trip (PNG through the raw-body IPC,
-about 1 MB a page) are left. Memory per engine is not yet measured.
+about 1 MB a page) are left.
+
+Memory (`ocr_memory` in `ocr.rs`, `fra`, resident size against before the first engine,
+glibc's allocator, so later engines partly reuse freed pages): 1 engine +15 MB loaded and
++38 MB after a 300 dpi page; 2 engines +33 MB, 3 +60 MB, 4 +64 MB after each has read a page.
+About 15 to 20 MB an engine, against about 160 MB a tesseract.js worker (Multi-core OCR):
+four native engines hold about a tenth of four workers' memory. The page pool plans with
+`nativeOcrWorkerMb` (20 MB plus 3 MB a megapixel) when `nativeWorkerMbFor(langs)` says the
+worker is native, else with tesseract.js's `ocrWorkerMb`; where the webview does not tell the
+memory, native engines may still run four (`native engines plan with their own memory and are
+not held to two where it is unknown`, `packages/ocr/tests/pool.test.ts`). Leptonica's messages are off
+(`setMsgSeverity(L_SEVERITY_NONE)` when the library exports it, else its warnings are
+compiled out), so a new engine writes nothing to the app's error output.
 
 ### Multi-core batch (owner, 2026-12-05; pulled forward 2026-12-10)
 

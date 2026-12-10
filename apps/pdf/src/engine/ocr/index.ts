@@ -6,6 +6,7 @@ import { ensureFallbackFontBytes } from '../pdfium/objects';
 import { createOcrRenderer, type OcrRenderer } from './rasterClient';
 import {
   createOcrWorker,
+  nativeWorkerMbFor,
   ocrPoolSize,
   OcrPool,
   recognizeBestOrientation,
@@ -102,7 +103,9 @@ export async function ocrPages(
   try {
     renderer = opts.renderer ?? (await createOcrRenderer(doc));
     const render = renderer;
-    const size = opts.workers ?? ocrPoolSize(todo.length, largestDrawing(doc, todo, dpi));
+    const workerMb = (await nativeWorkerMbFor(langs)) ?? undefined;
+    const size =
+      opts.workers ?? ocrPoolSize(todo.length, largestDrawing(doc, todo, dpi), undefined, workerMb);
     // upright drawings made ahead (native-compute.md, Multi-core OCR: Drawing ahead)
     const drawn = new Map<number, Promise<OcrRaster>>();
     const drawErrors = new WeakSet<object>();

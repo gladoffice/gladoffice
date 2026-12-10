@@ -9,7 +9,7 @@ use std::sync::{Mutex, OnceLock};
 use libloading::Library;
 use serde_json::{json, Value};
 use tauri::ipc::{Request, Response};
-use tauri::{AppHandle, Manager};
+use tauri::{AppHandle, Emitter, Manager};
 
 /// The file `scripts/tesseract.mjs` builds, in the app's `tesseract` resource folder.
 #[cfg(target_os = "linux")]
@@ -43,8 +43,12 @@ const OEM_LSTM_ONLY: c_int = 1;
 const PSM_SINGLE_BLOCK: c_int = 6;
 /// Idle engines kept per language set; the page pool runs at most four workers.
 const MAX_IDLE: usize = 4;
+/// `{ job, progress }` while a page is read (native-compute.md, OCR).
+const PROGRESS_EVENT: &str = "native-ocr-progress";
 
 type Handle = *mut c_void;
+/// Tesseract's `TessProgressFunc`: the monitor and the box of the word just read.
+type ProgressFunc = unsafe extern "C" fn(Handle, c_int, c_int, c_int, c_int) -> bool;
 
 struct Api {
     version: String,
@@ -52,6 +56,26 @@ struct Api {
     create: unsafe extern "C" fn() -> Handle,
     delete: unsafe extern "C" fn(Handle),
     init2: unsafe extern "C" fn(Handle, *const c_char, *const c_char, c_int) -> c_int,
+    #[allow(clippy::type_complexity)]
+    init5: unsafe extern "C" fn(
+        Handle,
+        *const c_char,
+        c_int,
+        *const c_char,
+        c_int,
+        *mut *mut c_char,
+        c_int,
+        *mut *mut c_char,
+        *mut *mut c_char,
+        usize,
+        c_int,
+    ) -> c_int,
+    monitor_create: unsafe extern "C" fn() -> Handle,
+    monitor_delete: unsafe extern "C" fn(Handle),
+    monitor_set_this: unsafe extern "C" fn(Handle, *mut c_void),
+    monitor_get_this: unsafe extern "C" fn(Handle) -> *mut c_void,
+    monitor_set_progress_func: unsafe extern "C" fn(Handle, ProgressFunc),
+    monitor_progress: unsafe extern "C" fn(Handle) -> c_int,
     set_psm: unsafe extern "C" fn(Handle, c_int),
     set_image: unsafe extern "C" fn(Handle, *const u8, c_int, c_int, c_int, c_int),
     set_resolution: unsafe extern "C" fn(Handle, c_int),
@@ -86,12 +110,28 @@ impl Api {
         }
         let version: unsafe extern "C" fn() -> *const c_char = sym!("TessVersion");
         let version = CStr::from_ptr(version()).to_string_lossy().into_owned();
+        // Leptonica's messages off (L_SEVERITY_NONE): each new engine logs that its debug
+        // font is missing (no TIFF codec). Found in our Linux and macOS build and beside a
+        // system Tesseract; our Windows DLL does not export it.
+        {
+            type SetSeverity = unsafe extern "C" fn(c_int) -> c_int;
+            if let Ok(set) = lib.get::<SetSeverity>(b"setMsgSeverity\0") {
+                set(6);
+            }
+        }
         Ok(Api {
             version,
             bundled,
             create: sym!("TessBaseAPICreate"),
             delete: sym!("TessBaseAPIDelete"),
             init2: sym!("TessBaseAPIInit2"),
+            init5: sym!("TessBaseAPIInit5"),
+            monitor_create: sym!("TessMonitorCreate"),
+            monitor_delete: sym!("TessMonitorDelete"),
+            monitor_set_this: sym!("TessMonitorSetCancelThis"),
+            monitor_get_this: sym!("TessMonitorGetCancelThis"),
+            monitor_set_progress_func: sym!("TessMonitorSetProgressFunc"),
+            monitor_progress: sym!("TessMonitorGetProgress"),
             set_psm: sym!("TessBaseAPISetPageSegMode"),
             set_image: sym!("TessBaseAPISetImage"),
             set_resolution: sym!("TessBaseAPISetSourceResolution"),
@@ -183,15 +223,70 @@ fn engine(api: &Api, datapath: &Path, langs: &str) -> Result<Engine, String> {
     if let Some(engine) = waiting {
         return Ok(engine);
     }
-    let path = CString::new(datapath.to_string_lossy().as_bytes()).map_err(|e| e.to_string())?;
     let lang = CString::new(langs).map_err(|e| e.to_string())?;
     let engine = Engine(unsafe { (api.create)() });
-    if unsafe { (api.init2)(engine.0, path.as_ptr(), lang.as_ptr(), OEM_LSTM_ONLY) } != 0 {
+    let status = if langs.contains('+') {
+        // Tesseract reads a second language from files only, by a narrow path
+        let dir = narrow_path(datapath)?;
+        let path = CString::new(dir.to_string_lossy().as_bytes()).map_err(|e| e.to_string())?;
+        unsafe { (api.init2)(engine.0, path.as_ptr(), lang.as_ptr(), OEM_LSTM_ONLY) }
+    } else {
+        // from memory: Rust reads the file, so any folder name works (a Windows user name
+        // in Chinese is not in the ANSI code page Tesseract's fopen would use)
+        let data = std::fs::read(datapath.join(format!("{langs}.traineddata")))
+            .map_err(|e| format!("The language data for {langs} cannot be read: {e}"))?;
+        let size = c_int::try_from(data.len()).map_err(|_| "The language data is too large.")?;
+        let null = std::ptr::null_mut();
+        unsafe {
+            (api.init5)(
+                engine.0,
+                data.as_ptr().cast(),
+                size,
+                lang.as_ptr(),
+                OEM_LSTM_ONLY,
+                null,
+                0,
+                null,
+                null,
+                0,
+                0,
+            )
+        }
+    };
+    if status != 0 {
         return Err(format!(
             "Tesseract could not load the language data for {langs}."
         ));
     }
     Ok(engine)
+}
+
+/// A folder Tesseract's narrow `fopen` can open: on Windows a cache under a user name
+/// outside the ANSI code page is copied once under %ProgramData% (shared, public data).
+fn narrow_path(dir: &Path) -> Result<PathBuf, String> {
+    if !cfg!(windows) || dir.to_str().is_some_and(str::is_ascii) {
+        return Ok(dir.to_path_buf());
+    }
+    let base = std::env::var_os("ProgramData").ok_or("No ProgramData folder.")?;
+    let name = dir.file_name().ok_or("No language data folder.")?;
+    let target = PathBuf::from(base)
+        .join("GladOffice")
+        .join("tessdata")
+        .join(name);
+    if !target.to_str().is_some_and(str::is_ascii) {
+        return Err("No folder Tesseract can read.".into());
+    }
+    std::fs::create_dir_all(&target).map_err(|e| e.to_string())?;
+    for entry in std::fs::read_dir(dir).map_err(|e| e.to_string())? {
+        let from = entry.map_err(|e| e.to_string())?.path();
+        let file = target.join(from.file_name().unwrap_or_default());
+        if from.extension().is_some_and(|e| e == "traineddata") && !file.is_file() {
+            let part = file.with_extension(format!("{}.part", std::process::id()));
+            std::fs::copy(&from, &part).map_err(|e| e.to_string())?;
+            std::fs::rename(&part, &file).map_err(|e| e.to_string())?;
+        }
+    }
+    Ok(target)
 }
 
 /// Keeps an engine for the next page; answers it when it is to end instead.
@@ -312,8 +407,14 @@ fn read(
     page: &Pixels,
     psm: c_int,
     dpi: Option<c_int>,
+    report: &dyn Fn(u32),
 ) -> Result<Value, String> {
     let h = engine.0;
+    let progress = Progress {
+        report,
+        // the first word reports 0
+        last: std::cell::Cell::new(-5),
+    };
     let as_int = |v: u32| c_int::try_from(v).map_err(|_| "The image is too large.".to_string());
     let (w, ht, ch) = (
         as_int(page.width)?,
@@ -326,7 +427,14 @@ fn read(
         if let Some(dpi) = dpi {
             (api.set_resolution)(h, dpi);
         }
-        let ok = (api.recognize)(h, std::ptr::null_mut()) == 0;
+        let monitor = (api.monitor_create)();
+        (api.monitor_set_this)(monitor, std::ptr::from_ref(&progress) as *mut c_void);
+        (api.monitor_set_progress_func)(monitor, on_progress);
+        let ok = (api.recognize)(h, monitor) == 0;
+        (api.monitor_delete)(monitor);
+        if ok {
+            report(100);
+        }
         let blocks = if ok { collect(api, h) } else { Vec::new() };
         (api.clear)(h);
         if !ok {
@@ -334,6 +442,25 @@ fn read(
         }
         Ok(json!({ "blocks": blocks }))
     }
+}
+
+/// A page's progress, 0 to 100, reported in steps of at least 5.
+struct Progress<'a> {
+    report: &'a dyn Fn(u32),
+    last: std::cell::Cell<i32>,
+}
+
+/// Called by Tesseract after each word on the reading thread, `cancel_this` being the
+/// `Progress` of `read`, alive for the whole `Recognize` call.
+unsafe extern "C" fn on_progress(monitor: Handle, _: c_int, _: c_int, _: c_int, _: c_int) -> bool {
+    let Some(api) = api() else { return false };
+    let progress = &*((api.monitor_get_this)(monitor) as *const Progress);
+    let done = (api.monitor_progress)(monitor);
+    if done >= progress.last.get() + 5 {
+        progress.last.set(done);
+        (progress.report)(done.clamp(0, 100) as u32);
+    }
+    false
 }
 
 unsafe fn collect(api: &Api, h: Handle) -> Vec<Value> {
@@ -495,7 +622,12 @@ pub fn caps() -> Value {
     })
 }
 
-fn recognize(bytes: Vec<u8>, meta: &Value, datapath: &Path) -> Result<Value, String> {
+fn recognize(
+    bytes: Vec<u8>,
+    meta: &Value,
+    datapath: &Path,
+    report: &dyn Fn(u32),
+) -> Result<Value, String> {
     let api = api().ok_or("No Tesseract library.")?;
     let langs = langs_of(meta)?;
     let page = pixels(bytes, meta)?;
@@ -505,7 +637,7 @@ fn recognize(bytes: Vec<u8>, meta: &Value, datapath: &Path) -> Result<Value, Str
         .unwrap_or(PSM_SINGLE_BLOCK);
     let dpi = meta["dpi"].as_i64().and_then(|v| c_int::try_from(v).ok());
     let engine = engine(api, datapath, &langs)?;
-    let result = read(api, &engine, &page, psm, dpi);
+    let result = read(api, &engine, &page, psm, dpi, report);
     if result.is_ok() {
         // an engine that is to end ends here, outside the idle list's lock
         drop(put_back(datapath, &langs, engine));
@@ -522,7 +654,14 @@ pub async fn native_ocr_recognize(request: Request<'_>) -> Result<Response, Stri
     tauri::async_runtime::spawn_blocking(move || {
         let langs = langs_of(&meta)?;
         let datapath = ensure_data(&cache_dir()?, &tessdata_folder(&meta)?, &langs, asset_bytes)?;
-        let result = recognize(bytes, &meta, &datapath)?;
+        // the page's progress as the `native-ocr-progress` event, named by the page's `job`
+        let job = meta["job"].clone();
+        let report = |progress: u32| {
+            if let (Some(app), false) = (app(), job.is_null()) {
+                let _ = app.emit(PROGRESS_EVENT, json!({ "job": job, "progress": progress }));
+            }
+        };
+        let result = recognize(bytes, &meta, &datapath, &report)?;
         serde_json::to_vec(&result)
             .map(Response::new)
             .map_err(|e| e.to_string())
@@ -559,9 +698,29 @@ mod tests {
             eprintln!("no Tesseract 5 library (GLADOFFICE_TESSERACT_LIB): skipped");
             return None;
         }
+        // a folder name outside ASCII, as a cache under a Chinese user name
         let cache =
-            std::env::temp_dir().join(format!("gladoffice-ocr-test-{}", std::process::id()));
+            std::env::temp_dir().join(format!("gladoffice-ocr-测试-{}", std::process::id()));
         Some(ensure_data(&cache, "pdf/tessdata/test", langs, eng_asset).unwrap())
+    }
+
+    fn recognize(bytes: Vec<u8>, meta: &Value, datapath: &Path) -> Result<Value, String> {
+        super::recognize(bytes, meta, datapath, &|_| {})
+    }
+
+    #[test]
+    fn a_page_reports_its_progress_and_two_languages_read_from_files() {
+        let Some(data) = ready_with("eng+fra") else {
+            return;
+        };
+        let steps = std::cell::RefCell::new(Vec::new());
+        let meta = json!({ "langs": ["eng"] });
+        super::recognize(fixture(), &meta, &data, &|p| steps.borrow_mut().push(p)).unwrap();
+        let steps = steps.into_inner();
+        assert!(!steps.is_empty(), "no progress");
+        assert!(steps.windows(2).all(|w| w[0] < w[1]) && *steps.last().unwrap() <= 100);
+        let two = recognize(fixture(), &json!({ "langs": ["eng", "fra"] }), &data).unwrap();
+        assert_eq!(words(&two).len(), 9);
     }
 
     fn ready() -> Option<PathBuf> {
@@ -736,6 +895,56 @@ mod tests {
                     load.split(' ').next().unwrap_or("?")
                 );
             }
+        }
+    }
+
+    /// Resident memory of 1 to 4 engines in GLADOFFICE_OCR_LANG, loaded and after reading the
+    /// first page of GLADOFFICE_OCR_PAGES (native-compute.md, OCR). Linux only (/proc).
+    /// Run alone with `-- --ignored --nocapture`.
+    #[test]
+    #[ignore]
+    fn ocr_memory() {
+        let lang = std::env::var("GLADOFFICE_OCR_LANG").unwrap_or("eng".into());
+        let Some(data) = ready_with(&lang) else {
+            return;
+        };
+        let rss = || {
+            let status = std::fs::read_to_string("/proc/self/status").unwrap();
+            let line = status.lines().find(|l| l.starts_with("VmRSS:")).unwrap();
+            line.split_whitespace()
+                .nth(1)
+                .unwrap()
+                .parse::<u64>()
+                .unwrap()
+                / 1024
+        };
+        let dir = std::env::var("GLADOFFICE_OCR_PAGES").expect("GLADOFFICE_OCR_PAGES");
+        let mut files: Vec<_> = std::fs::read_dir(dir)
+            .unwrap()
+            .map(|e| e.unwrap().path())
+            .collect();
+        files.sort();
+        let page = pixels(std::fs::read(&files[0]).unwrap(), &json!({})).unwrap();
+        let api = api().unwrap();
+        let base = rss();
+        let mut engines = Vec::new();
+        for n in 1..=4 {
+            engines.push(engine(api, &data, &lang).unwrap());
+            let loaded = rss();
+            read(
+                api,
+                engines.last().unwrap(),
+                &page,
+                PSM_SINGLE_BLOCK,
+                None,
+                &|_| {},
+            )
+            .unwrap();
+            println!(
+                "{n} engines: +{} MB loaded, +{} MB after a page",
+                loaded - base,
+                rss() - base
+            );
         }
     }
 }

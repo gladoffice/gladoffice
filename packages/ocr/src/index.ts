@@ -8,6 +8,8 @@
 import { createWorker, OEM, type Worker } from 'tesseract.js'
 import { nativeOcrFor, nativeOcrWorker } from './native'
 
+export { nativeOcrWorkerMb, nativeWorkerMbFor } from './native'
+
 /**
  * tesseract.js's worker, or the desktop app's own Tesseract behind the same calls; a
  * tesseract.js worker also says when its thread died.
@@ -54,7 +56,12 @@ export async function createOcrWorker(
   const { langPath } = assets
   if (!langPath) throw new Error('OCR language data path is not configured')
   if (await nativeOcrFor(langs))
-    return nativeOcrWorker(langs, langPath, () => createWasmWorker(langs, assets, onProgress))
+    return nativeOcrWorker(
+      langs,
+      langPath,
+      () => createWasmWorker(langs, assets, onProgress),
+      onProgress,
+    )
   return createWasmWorker(langs, assets, onProgress)
 }
 
