@@ -53,16 +53,14 @@ const MODULES = {
 }
 
 const browser = await chromium.launch()
-const page = await browser.newPage()
-await page.route('**/__measure/*', (route) => {
-  const name = decodeURIComponent(new URL(route.request().url()).pathname.split('/').pop() ?? '')
-  const path = Object.values(files).find((file) => file && basename(file) === name)
-  if (!path) return route.fulfill({ status: 404 })
-  return route.fulfill({ body: readFileSync(path), contentType: 'application/octet-stream' })
-})
+let page
 // every module once, untimed: the development server may optimise new dependencies on the
-// first import and reload, which fails the imports of that page
+// first import and reload, which fails the imports of that page (a 504 "Outdated Optimize
+// Dep", seen for `fflate`); each attempt gets a browser context of its own so that no module
+// cached under the old dependency hash is imported again
 for (let attempt = 1; ; attempt++) {
+  const context = await browser.newContext()
+  page = await context.newPage()
   await page.goto(new URL('/licenses', url).href, { waitUntil: 'load' })
   const failed = await page.evaluate(async (M) => {
     for (const path of Object.values(M))
@@ -74,9 +72,17 @@ for (let attempt = 1; ; attempt++) {
     return null
   }, MODULES)
   if (!failed) break
+  console.error(`import attempt ${attempt} failed: ${failed}`)
   if (attempt === 5) throw new Error(failed)
-  await page.waitForTimeout(10_000)
+  await context.close()
+  await new Promise((done) => setTimeout(done, 10_000))
 }
+await page.route('**/__measure/*', (route) => {
+  const name = decodeURIComponent(new URL(route.request().url()).pathname.split('/').pop() ?? '')
+  const path = Object.values(files).find((file) => file && basename(file) === name)
+  if (!path) return route.fulfill({ status: 404 })
+  return route.fulfill({ body: readFileSync(path), contentType: 'application/octet-stream' })
+})
 await page.goto(new URL('/licenses', url).href, { waitUntil: 'load' })
 await page.waitForTimeout(3000)
 
