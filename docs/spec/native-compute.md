@@ -1404,3 +1404,46 @@ A 5-minute stereo track at 44.1 kHz (two tones and noise, 106 MB of samples), 19
 Native is 2.7 times faster than JSC and 3.3 times faster than V8 (earlier the same day, at
 load 33: 7.7 s native against 20.4 s in V8), so MP3 runs natively. The samples' trip to the app costs
 one copy of 106 MB (about 70 ms, IPC throughput above), small beside the encode.
+### Tiled models (Smart Upscale and Smart Denoise)
+
+The image editor's tiled models (docs/spec/image-editor.md, Smart Upscale & Enhance and Smart
+Denoise) share one tile runner and one worker (`packages/cutout`, `TILE_MODELS`), so Smart
+Denoise's NAFNet takes the same native path as the upscaler (ONNX Runtime, The page's side):
+the worker's `withFallback` opens the model on `native` first when the app's caps list a GPU
+provider, and a native open or run that fails moves the job, from the tile it failed on, to
+WebGPU (with a real adapter) or WebAssembly. A CPU-only app keeps the web path. Both models take
+and give float32 tensors (their fp16 weights are inside the graph), so their tiles cross the IPC
+as float32; a denoise tile is 320×320 at most (256 px, a 32 px margin, padded to a multiple of
+16), 1.2 MB each way.
+
+Acceptance criteria: (Vitest, `packages/cutout/tests/upscale-tiles.test.ts`) `a denoise job runs
+on the native runtime first with float32 tiles and finishes on the web path when native fails`;
+(Rust, `native::onnx::tests`) `the denoise model matches the wasm reference` (the real model
+from the `denoise` pack on a 16×16 picture, against values recorded from onnxruntime-web;
+skipped without the pack).
+
+#### Measured (tiled models)
+
+2026-12-10, the machine of ONNX Runtime's Measured (i7-12700H, RTX 3050 Ti Laptop, Linux). A
+12 MP photo (4000×3000) through the tile runner's plan: Smart Denoise is 192 tiles of 320×320;
+Enhance (keep size) runs the upscaler on the 1000×750 picture it works on, 12 tiles of 324×324.
+Native: `native::onnx::tests::measure_tiles` (CUDA 13 build of ONNX Runtime 1.28.3, as above),
+the model's run time without IPC, median of three whole jobs after a warm-up tile, load average
+20–30. WASM: onnxruntime-web 1.31.1's WebAssembly build in Node 24 (default threads), median of
+three runs of two tiles each, scaled to the job's tiles (every tile has the same size), load
+average 25–51, so its numbers are noisy.
+
+| 12 MP photo                   | CUDA                      | WASM                             |
+| ----------------------------- | ------------------------- | -------------------------------- |
+| Smart Denoise (192 tiles)     | 49 s (34–50), 0.26 s/tile | about 19 min (18–29), 6.0 s/tile |
+| Enhance, keep size (12 tiles) | 5.4 s (5.2–5.6)           | about 5.3 min (4.5–5.5)          |
+
+- **CUDA is about 23× (denoise) and 60× (enhance) faster than WebAssembly** for a whole photo:
+  Smart Denoise on a 12 MP photo goes from about 20 minutes to under a minute. The first tile
+  of a fresh session pays cuDNN's kernel choice (1.6 s for NAFNet, 0.5 s for the upscaler).
+- **IPC** adds 1.2 MB each way for a denoise tile (320×320 float32), small against a 260 ms run
+  (IPC throughput, above).
+- **WebGPU not measured**: headless Chromium on this machine gets no WebGPU adapter (with and
+  without Vulkan), and the Linux desktop's WebKitGTK has no WebGPU, so on Linux the desktop's
+  only alternative to native is WebAssembly. WebGPU against DirectML (Windows) and Core ML
+  (macOS) needs those machines.

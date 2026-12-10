@@ -59,6 +59,9 @@ interface Host {
   front: FrontSignal | undefined
 }
 
+/** the tiled models' commands (Smart Upscale & Enhance, Smart Denoise) */
+export type SmartKind = 'upscale' | 'denoise'
+
 export type DialogComponent = Component<DialogProps & Record<string, unknown>, DialogExports>
 type LayersPanelComponent = Component<{
   ctx: ToolContext
@@ -136,7 +139,8 @@ export class EditorState {
   noticeClose = $state('')
   /** Pixel art (src/pixel/): the mode as the editor shows it, the grid, and the tools' pixel options */
   pixel = $state({ on: false, grid: true, antiAlias: true, snap: false, eraser: false })
-  showUpscale: (() => void) | null = null
+  /** each tiled model's running job or opening dialog: choosing its row again shows it (size/upscale-command.ts) */
+  smartJobs: Record<SmartKind, (() => void) | null> = { upscale: null, denoise: null }
   /** aborted when the editor closes: a dialog it opened (Remove background) closes with it */
   readonly lifetime = new AbortController()
   /** the running long job's Cancel (the notice's Cancel and Escape), while it can be stopped */

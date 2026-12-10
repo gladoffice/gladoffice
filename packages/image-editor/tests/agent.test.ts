@@ -163,7 +163,14 @@ describe('picture agent ops', () => {
       'document',
     ])
     // the ops that need a browser or a model say so
-    for (const op of ['selectSubject', 'selectDescription', 'removeBackground', 'upscale', 'text'])
+    for (const op of [
+      'selectSubject',
+      'selectDescription',
+      'removeBackground',
+      'upscale',
+      'smartDenoise',
+      'text',
+    ])
       expect(body.ops.find((e) => e.op === op)?.note).toMatch(/needs/)
   })
 
@@ -295,7 +302,7 @@ describe('picture agent ops', () => {
     expect(readImage(doc, 'selection')).toMatch(/box \[0, 0, 10, 10\]/)
     // the other model ops are rejected where no model runs (the command line)
     expect(await applyImageOps(doc, [{ op: 'selectSubject' }])).toMatchObject({
-      failure: { error: /needs its model \(the cut-out or the upscale model\)/ },
+      failure: { error: /needs its model \(the cut-out, upscale or denoise model\)/ },
     })
   })
 
@@ -579,6 +586,36 @@ describe('transparency and masks through the agent', () => {
     await ok(doc, [{ op: 'upscale', scale: 1 }], env)
     expect([doc.width, doc.height]).toEqual([320, 240])
     expect(doc.history.steps.at(-1)!.label).toBe('Smart Enhance')
+  })
+
+  it('smartDenoise is an image_apply op that needs its model', async () => {
+    const doc = picture()
+    const before = at(doc.layers[0]!.pixels, 0, 0)
+    // a denoise model that turns every colour black and keeps the alpha
+    const env: ApplyEnv = {
+      denoise: async (p) => {
+        const out = { ...p, data: new Uint8ClampedArray(p.data) }
+        for (let i = 0; i < out.data.length; i += 4) out.data.fill(0, i, i + 3)
+        return out
+      },
+    }
+    expect(await applyImageOps(doc, [{ op: 'smartDenoise' }])).toMatchObject({
+      failure: { op: 'smartDenoise', error: /needs its model/ },
+    })
+    // inside the selection only, half the layer's grain kept
+    doc.selection = new Uint8Array(40 * 30)
+    doc.selection[0] = 255
+    const done = await ok(doc, [{ op: 'smartDenoise', keepGrain: 50 }], env)
+    expect(done.summary[0]).toMatch(/denoised inside the selection, 50% grain kept/)
+    expect(at(doc.layers[0]!.pixels, 0, 0)).toEqual([
+      ...before.slice(0, 3).map((v) => Math.round(v * (127 / 255))),
+      before[3],
+    ])
+    expect(at(doc.layers[0]!.pixels, 1, 0)).toEqual(before)
+    expect(doc.history.steps.map((s) => `${s.prefix}: ${s.label}`)).toEqual(['AI: Smart Denoise'])
+    expect(await applyImageOps(doc, [{ op: 'smartDenoise', keepGrain: 101 }], env)).toMatchObject({
+      failure: { op: 'smartDenoise', error: /keepGrain/ },
+    })
   })
 
   it("upscale's scale is 1, 2 or 4 in the schema, and 3 is refused before the batch runs", async () => {

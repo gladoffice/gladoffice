@@ -57,6 +57,7 @@ import { gladofficePdf, pdfResolve, tessdataFolder } from '../pdf/vite.gladoffic
 import {
   aiFillShipped,
   cutoutFiles,
+  denoiseShipped,
   heavyFilesDev,
   ortFiles,
   speechFiles,
@@ -169,6 +170,8 @@ export default defineConfig(({ command }) => ({
     'import.meta.env.GLADOFFICE_TTS': JSON.stringify(speechFiles.folder()),
     // 'off' when the build has no AI fill model (the inpaint pack): the AI option stays hidden
     'import.meta.env.GLADOFFICE_AI_FILL': JSON.stringify(aiFillShipped ? 'on' : 'off'),
+    // 'off' when the build has no Smart Denoise model (the denoise pack): its row stays hidden
+    'import.meta.env.GLADOFFICE_DENOISE': JSON.stringify(denoiseShipped ? 'on' : 'off'),
     'import.meta.env.GLADOFFICE_SITE_LANGS': JSON.stringify(siteLangs()),
     // the SVG asset library's size, for Home's SVG Vector count (svg-editor.md, SVG assets)
     'import.meta.env.GLADOFFICE_SVG_LIBRARY_COUNT': JSON.stringify(svgLibraryCount(svgLibrary)),

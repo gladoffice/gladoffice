@@ -124,4 +124,8 @@ export default {
   warpBend: 'Bend',
   warpDistortH: 'Horizontal Distortion',
   warpDistortV: 'Vertical Distortion',
+  smartDenoise: 'Smart Denoise',
+  denoiseAsNewLayer:
+    'The layer changed, was locked or was deleted while Smart Denoise ran, so the result is a new layer.',
+  denoising: 'Denoising…',
 } satisfies Record<keyof typeof en, string>

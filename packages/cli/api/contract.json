@@ -15355,6 +15355,21 @@
         },
         "group": "paint"
       },
+      "smartDenoise": {
+        "fields": {
+          "keepGrain": {
+            "maximum": 100,
+            "minimum": 0,
+            "type": "number",
+            "unit": "%"
+          },
+          "layer": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "group": "picture"
+      },
       "smudge": {
         "fields": {
           "hardness": {

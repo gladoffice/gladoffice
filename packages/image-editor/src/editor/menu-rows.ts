@@ -12,7 +12,8 @@ import { lateText } from '../late/strings.svelte'
 import { rotateAngleRow } from '../rotate/row'
 import type { CommandDef } from '../tools/context'
 import { formatCombo } from '../keys'
-import { contentAwareFill, copyPixels, pasteFromMenu, smartUpscale } from './actions'
+import { denoiseShipped } from '@gladoffice/cutout/folder'
+import { contentAwareFill, copyPixels, pasteFromMenu, smartCommand, smartUpscale } from './actions'
 import { fitCanvas, removeBackground, turnImage } from './long-actions'
 import { redo, settle, undo } from './commands'
 import { runCommand } from './context'
@@ -129,6 +130,23 @@ const commandRow = (ed: EditorState, command: CommandDef): Row => {
     ...(why ? { title: ed.t(why) } : {}),
   }
 }
+/**
+ * The Filter menu's last group, the models on the device (docs/spec/image-editor.md, Smart
+ * Denoise); a row whose model the build does not ship is left out
+ */
+const smartFilters = (ed: EditorState): Section =>
+  denoiseShipped()
+    ? [
+        {
+          id: 'smartDenoise',
+          label: `${lateText(ed.code, 'smartDenoise')}…`,
+          run: () => void smartCommand(ed, 'denoise'),
+          disabled: ed.busy,
+          mark: 'data-pe-command-smartDenoise',
+        },
+      ]
+    : []
+
 /** the packs' commands for a menu, one section for each pack */
 const packSections = (ed: EditorState, id: BarMenu): Section[] =>
   ed.added.map((pack) => pack.commands.filter((c) => c.menu === id).map((c) => commandRow(ed, c)))
@@ -319,7 +337,9 @@ function sections(ed: EditorState, id: BarMenu, canUndo: boolean, canRedo: boole
             )
           : id === 'layer'
             ? [[rasterizeRow(ed)]]
-            : packSections(ed, id)
+            : id === 'filter'
+              ? [...packSections(ed, id), smartFilters(ed)]
+              : packSections(ed, id)
   return all.filter((section) => section.length)
 }
 

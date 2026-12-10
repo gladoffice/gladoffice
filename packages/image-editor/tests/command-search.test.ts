@@ -110,6 +110,7 @@ const DIRECT = [
   'image.filter.pixelate',
   'image.filter.reduceNoise',
   'image.filter.removeScratches',
+  'image.filter.smartDenoise',
   'image.filter.unsharpMask',
   'image.image.autoColor',
   'image.image.autoEnhance',
