@@ -318,6 +318,60 @@ mod tests {
         }
     }
 
+    /// The release build aborts on a panic, so a tracer bug on some map would close the app
+    /// where the WebAssembly's would only trap its worker. Test builds unwind and check integer
+    /// overflow: hundreds of odd maps (noise, one-pixel regions, a label in several pieces,
+    /// unused labels, no-region holes, whole-frame layers, 1 × N and N × 1) in both modes on
+    /// 1, 2 and 8 threads must trace without a panic, and alike on every thread count.
+    #[test]
+    fn odd_label_maps_trace_without_a_panic() {
+        let mut seed = 0x9E37_79B9_7F4A_7C15u64;
+        let mut next = move |n: u64| {
+            seed ^= seed << 13;
+            seed ^= seed >> 7;
+            seed ^= seed << 17;
+            seed % n
+        };
+        for case in 0..240 {
+            let (w, h) = match case % 6 {
+                0 => (1, 1 + next(60) as usize),
+                1 => (1 + next(60) as usize, 1),
+                _ => (1 + next(40) as usize, 1 + next(40) as usize),
+            };
+            let kinds = 1 + next(9) as u32;
+            let layers = kinds as usize + next(3) as usize;
+            let labels: Vec<u32> = (0..w * h)
+                .map(|p| match case % 4 {
+                    // noise: every pixel its own pick
+                    0 => next(u64::from(kinds)) as u32,
+                    // stripes and checks: one label in many pieces
+                    1 => ((p % w) / (1 + case % 3) + (p / w) / 2) as u32 % kinds,
+                    // a frame-filling layer with holes and one-pixel islands
+                    2 if next(7) == 0 => {
+                        if next(2) == 0 {
+                            gladoffice_trace_wasm::NONE
+                        } else {
+                            next(u64::from(kinds)) as u32
+                        }
+                    }
+                    2 => 0,
+                    _ => (p * kinds as usize / (w * h)) as u32,
+                })
+                .collect();
+            for params in [STACKED, CUTOUT] {
+                run(&le(&labels), &meta(w, h, layers, params))
+                    .unwrap_or_else(|e| panic!("case {case}: {e}"));
+                let one = gladoffice_trace_wasm::trace(&labels, w, h, layers, &params);
+                for threads in [1, 2, 8] {
+                    let text = gladoffice_trace_wasm::trace_parallel(
+                        &labels, w, h, layers, &params, threads,
+                    );
+                    assert_eq!(text, one, "case {case}, {threads} threads");
+                }
+            }
+        }
+    }
+
     /// A 12 MP photo's label map (2,048 × 1,536 after the dialog's High quality), traced
     /// natively against the numbers in native-compute.md. Run with `TRACE_BENCH=<dir>` holding
     /// `<name>.labels` and `<name>.json` dumped by the page's pipeline, and

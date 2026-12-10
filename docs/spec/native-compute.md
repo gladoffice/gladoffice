@@ -154,7 +154,12 @@ no new third-party code.
   64 Mpx, the body exactly `width × height × 4` bytes, at most 2²⁴ layers and every label
   below `layers` or the no-region mark, each parameter finite and in range (cut-out 0 or 1,
   angles 0–180, lengths 0–1,000, iterations 0–100, decimals 0–8). Anything else is an
-  error, so the WebAssembly runs (`a_bad_request_is_refused_before_the_tracer`).
+  error, so the WebAssembly runs (`a_bad_request_is_refused_before_the_tracer`). A panic
+  inside the tracer cannot be caught in the release build (`catch_unwind` needs unwinding),
+  so it would close the app where the WebAssembly only traps its worker; test builds unwind
+  and check overflow, and `odd_label_maps_trace_without_a_panic` traces hundreds of odd maps
+  (noise, one-pixel regions, a label in pieces, unused labels, holes, 1 × N, N × 1) in both
+  modes on 1, 2 and 8 threads.
 - **The page's side:** a worker cannot reach the app, so `TraceClient` (the page) asks
   `nativeCaps()` before its first request and, when `trace` is there, tells the worker; the
   worker then sends each stacked trace's map to the page (`native-trace`), the page runs the
