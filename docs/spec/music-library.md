@@ -160,6 +160,17 @@ plucks, pad, a round bass and a soft kit, Db major, 112 BPM, 55.7 s, with the ol
 moods, uses and tags. Its stored mix carries the gate's common gain (−0.67 dB), so it sits at
 the library level; its name and description come with the next translation batch.
 
+**Quiet Margin (owner request, 2026-12-10).** `solo-keys-n2` "Quiet Margin" (author "Antigravity
+Neon medium", job `antigravity-neon2`), a gentle acoustic-piano bed loop in D minor, 4/4, 72 BPM,
+16 bars (53.3 s), scored for two acoustic piano tracks (a steady left-hand broken-fifth and
+open-tenth pulse and a sparse right-hand figure) with a distant cello line in section B only, no
+drums and no separate bass track. Its A B form loops seamlessly with bar 1 already in motion and an
+A7sus4 turnaround in bar 16 returning to Dm9 without a fade, ritardando or pedal wash; moods are
+`gentle`, `calm` and `reflective`, uses `study`, `slides`, `podcast`, `background` and `video`, and
+tags `tutorial`, `sleep` and `winter`. The job came through `--add` from a source folder whose
+`styles.json` holds `solo-keys`, balanced to the library level; its name and description come with
+the next translation batch.
+
 **Video scores (owner decision, 2026-11-25).** A piece whose meta says `"collection":
 "video-score"` is a video score (Collections, Video scores): the soundtracks composed for the
 video templates, ids `video-score-001`, … . It still names an ordinary `style` (an existing
