@@ -137,7 +137,14 @@ function resizeVmlPicture(xml: string, widthPx: number, heightPx: number): strin
     if (to < 0) return xml
   }
   const pt = (px: number) => `${Math.round(px * 75) / 100}pt`
-  const shape = /(<v:shape\b[^>]*\bstyle=")([^"]*)/.exec(xml.slice(from, to))
+  // the v:shape (or v:rect) holding the picture's v:imagedata
+  const range = xml.slice(from, to)
+  const data = range.search(/<v:imagedata\b/)
+  const shape = [
+    ...range
+      .slice(0, data < 0 ? range.length : data)
+      .matchAll(/(<v:(?:shape|rect)\b[^>]*\bstyle=")([^"]*)/g),
+  ].at(-1)
   if (!shape) return xml
   const at = from + shape.index + shape[1].length
   const style = shape[2]

@@ -349,6 +349,23 @@ describe('a replaced picture leaves no old bytes in its VML', () => {
     expect(r.xml).toContain('style="width:60pt;height:60pt"')
   })
 
+  it('a VML-only picture in a v:rect opens at its box and is resized there', async () => {
+    const rect = vmlPict().replace(/v:shape\b/g, 'v:rect')
+    const opened = await parseDocx(
+      await buildDocx({
+        bodyXml: `<w:p><w:r>${rect}</w:r></w:p>`,
+        withImage: true,
+        docRootExtraAttrs: NS,
+      }),
+    )
+    const block = opened.blocks.find((b) => b.type === 'image')!
+    expect([block.imageWidthPx, block.imageHeightPx]).toEqual([80, 53])
+    const r = await replacedPicture(`<w:r>${rect}</w:r>`, (xml) =>
+      patchImageParagraphXml(xml, { widthPx: 80, heightPx: 80 }),
+    )
+    expect(r.xml).toContain('<v:rect id="p1" type="#_x0000_t75" style="width:60pt;height:60pt">')
+  })
+
   it('a resized VML-only picture reopens at its new size', async () => {
     const r = await replacedPicture(`<w:r>${vmlPict()}</w:r>`, (xml) =>
       patchImageParagraphXml(xml, { widthPx: 80, heightPx: 80 }),

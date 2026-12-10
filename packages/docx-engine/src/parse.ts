@@ -6031,7 +6031,7 @@ async function hfImages(zip: JSZip, partPath: string, partXml: string): Promise<
       out.push(image)
       continue
     }
-    const style = tagAttr(frag, 'v:shape', 'style') ?? ''
+    const style = vmlPictureStyle(frag)
     const size = vmlPictureSize(frag, style)
     const dataUrl = await mediaDataUrl(zip, rels, rId, partPath, metafileSideCap(size))
     if (!dataUrl) continue
@@ -7799,7 +7799,7 @@ function imageMeta(xml: string): ImageMeta {
  * behind-text z-index, and margin-relative centering.
  */
 function vmlImageMeta(xml: string): ImageMeta {
-  const style = tagAttr(xml, 'v:shape', 'style') ?? ''
+  const style = vmlPictureStyle(xml)
   const meta: ImageMeta = vmlPictureSize(xml, style)
   const jc = /<w:jc w:val="([^"]+)"/.exec(xml)?.[1]
   if (jc === 'center') meta.imageAlign = 'center'
@@ -7839,7 +7839,20 @@ function drawingPictureSize(xml: string): PictureSize {
   }
 }
 
-function vmlPictureSize(xml: string, style = tagAttr(xml, 'v:shape', 'style') ?? ''): PictureSize {
+/** the style of the VML element holding the picture: a v:shape, or a v:rect some writers use */
+function vmlPictureStyle(xml: string): string {
+  const data = xml.search(VML_PICT_RID_RE)
+  const holder = [...xml.slice(0, data < 0 ? 0 : data).matchAll(/<v:(?:shape|rect)\b[^>]*>/g)].at(
+    -1,
+  )?.[0]
+  return (
+    (holder && tagAttr(holder, 'v:(?:shape|rect)', 'style')) ??
+    tagAttr(xml, 'v:shape', 'style') ??
+    ''
+  )
+}
+
+function vmlPictureSize(xml: string, style = vmlPictureStyle(xml)): PictureSize {
   const wTw = Number(tagAttr(xml, 'w:object', 'w:dxaOrig'))
   const hTw = Number(tagAttr(xml, 'w:object', 'w:dyaOrig'))
   const w = vmlStyleDimPx(style, 'width') ?? (wTw > 0 ? Math.round(wTw / 15) : undefined)

@@ -27,7 +27,9 @@ the old OOXML crop/fill window. A picture's VML (the mc:Fallback beside its draw
 VML-only w:pict) is re-pointed at the new bytes and loses its VML crop too, so a saved
 crop leaves none of the cut-away pixels in the file. A new size goes into that VML's shape
 style too, so older Word draws the fallback at the drawing's size (`replace-image-vml.test.ts
-› a resized picture's VML fallback takes the new size`). In a paragraph with several pictures,
+› a resized picture's VML fallback takes the new size`). A VML picture in a `v:rect` (some
+writers' choice over `v:shape`) opens at that box's size and is resized there (`a VML-only
+picture in a v:rect opens at its box and is resized there`). In a paragraph with several pictures,
 the replacement and the resize go to the run of the picture the editor opened (the block's
 `imageRId`), never to a neighbour; when one run holds several pictures, only that picture
 (its drawing with its fallback, or its `w:pict`). That run is the paragraph-level run around
