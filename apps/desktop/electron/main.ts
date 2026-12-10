@@ -17,7 +17,7 @@ import {
 } from 'electron'
 import { loadAddon, nativeFiles, type Addon } from './addon'
 import { CloseGuard, FALLBACK_MS } from './close-guard'
-import { dialogCommands } from './dialogs'
+import { confirmAgents, dialogCommands } from './dialogs'
 import { answer, makeGate, type Caller } from './gate'
 import { debuggingSwitch, launchArgv } from './launch'
 import { APP_HOST, desktopCsp, serveApp, serveContent } from './serve'
@@ -207,7 +207,7 @@ function startAddon(): Addon {
     'other',
     join(userData, 'Cache'),
     ({ event, payload }) => send(event, payload),
-    async () => false,
+    (text) => confirmAgents(dialog, window, text),
   )
   return loaded
 }

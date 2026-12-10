@@ -64,6 +64,20 @@ const record =
     return Object.fromEntries(Object.keys(shape).map((key, at) => [key, checked[at]]))
   }
 
+/** Any JSON object up to `max` characters as JSON: the core reads its fields itself. */
+const json =
+  (max: number): Check =>
+  (value, name) => {
+    if (!isPlain(value)) refuse(name)
+    let length = Infinity
+    try {
+      length = JSON.stringify(value).length
+    } catch {
+      refuse(name)
+    }
+    return length <= max ? value : refuse(name)
+  }
+
 const path = text(PATH)
 const id = text(128)
 const filters = list(record({ name: text(256), extensions: list(text(64), 256) }), 64)
@@ -145,6 +159,19 @@ export const COMMANDS: Readonly<Record<string, Command>> = {
   clear_web_cache: { electron: true },
   clear_app_data: { ...shell, electron: true },
   system_region: {},
+  // bridge server
+  bridge_receive: { ...shell },
+  bridge_send: { ...shell, body: true },
+  // local agents (the core admits only an agent the user's settings tick)
+  agent_probe: { ...shell },
+  agent_start: { ...shell, args: { entry: text(256) } },
+  agent_send: { ...shell, args: { agent: id, line: text(64 * 1024 * 1024) } },
+  agent_stop: { ...shell, args: { agent: id } },
+  agent_settings_get: { ...shell },
+  agent_settings_set: {
+    ...shell,
+    args: { settings: json(1024 * 1024), language: optional(text(35)) },
+  },
 }
 
 /** The addon's arguments for a call, or a refusal. */

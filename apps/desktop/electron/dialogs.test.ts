@@ -2,7 +2,7 @@
 import { join } from 'node:path'
 import type { BrowserWindow } from 'electron'
 import { describe, expect, it, vi } from 'vitest'
-import { dialogCommands } from './dialogs'
+import { confirmAgents, dialogCommands } from './dialogs'
 
 const window = {} as BrowserWindow
 
@@ -81,5 +81,34 @@ describe('the system dialogs', () => {
     await commands.pick_folder(null)
     expect(addon.folderDialogStart).toHaveBeenCalledTimes(1)
     expect(dialog.showOpenDialog.mock.calls[1]![1]).toMatchObject({ defaultPath: undefined })
+  })
+})
+
+describe("the agents' confirmation", () => {
+  const text = { title: 'Local agents', message: 'Allow?', allow: 'Allow', cancel: 'Cancel' }
+
+  it('only Allow says yes, and Cancel is the default and the Escape answer', async () => {
+    for (const [response, allowed] of [
+      [0, true],
+      [1, false],
+    ] as const) {
+      const dialog = { showMessageBox: vi.fn(async () => ({ response, checkboxChecked: false })) }
+      expect(await confirmAgents(dialog, window, text)).toBe(allowed)
+      expect(dialog.showMessageBox).toHaveBeenCalledWith(
+        window,
+        expect.objectContaining({
+          buttons: ['Allow', 'Cancel'],
+          defaultId: 1,
+          cancelId: 1,
+          message: 'Allow?',
+        }),
+      )
+    }
+  })
+
+  it('asks even with no window open', async () => {
+    const dialog = { showMessageBox: vi.fn(async () => ({ response: 1, checkboxChecked: false })) }
+    expect(await confirmAgents(dialog, null, text)).toBe(false)
+    expect(dialog.showMessageBox).toHaveBeenCalledTimes(1)
   })
 })

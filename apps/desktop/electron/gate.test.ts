@@ -51,6 +51,10 @@ describe('the IPC gate', () => {
       /shell's alone/,
     )
     await expect(call(editor, 'clear_app_data')).rejects.toThrow(/shell's alone/)
+    for (const command of ['agent_probe', 'agent_settings_get', 'bridge_receive'])
+      await expect(call(editor, command), command).rejects.toThrow(/shell's alone/)
+    await expect(call(editor, 'agent_start', { entry: 'claude' })).rejects.toThrow(/shell's alone/)
+    await expect(call(editor, 'bridge_send', {}, new Uint8Array())).rejects.toThrow(/shell's alone/)
     await expect(call(top, 'keychain_get', { name: 'ai-configuration' })).resolves.toEqual([
       'keychain_get',
       'ai-configuration',
@@ -110,6 +114,16 @@ describe('the IPC gate', () => {
       ['fetch_send', { request: { id: 'a', url: 'https://x', headers: [], extra: 1 } }],
       ['system_region', { anything: true }],
       ['window_close', { force: true }],
+      ['agent_start', { entry: 'claude', channel: 1 }],
+      ['agent_start', { entry: 'e'.repeat(257) }],
+      ['agent_send', { agent: 'a', line: 1 }],
+      ['agent_send', { agent: 'a'.repeat(129), line: '{}' }],
+      ['agent_stop', {}],
+      ['agent_settings_set', { settings: '{"run":"sh"}', language: 'en' }],
+      ['agent_settings_set', { settings: ['run'], language: 'en' }],
+      ['agent_settings_set', { settings: { run: 'x'.repeat(1024 * 1024) }, language: 'en' }],
+      ['agent_settings_set', { settings: {}, language: 'e'.repeat(36) }],
+      ['bridge_receive', { take: 1 }],
     ] as const
     for (const [command, args] of refused) {
       const body = command === 'fetch_send' ? new Uint8Array() : undefined
@@ -159,9 +173,7 @@ function addonCommands(): string[] {
 it("the commands are the addon's exports and Electron's own", () => {
   const exported = addonCommands()
   const served = exported.filter((name) => !name.startsWith('native_'))
-  // the agents and the bridge come with step 6
-  const later = /^(agent_|bridge_)/
-  for (const name of served) if (!later.test(name)) expect(COMMANDS, name).toHaveProperty(name)
+  for (const name of served) expect(COMMANDS, name).toHaveProperty(name)
   for (const [name, command] of Object.entries(COMMANDS))
     if (!command.electron) expect(exported, name).toContain(name)
 })
