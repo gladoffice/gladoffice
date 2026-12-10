@@ -537,7 +537,9 @@ pub fn serve_sheets_engine() -> bool {
     if std::env::args().nth(1).as_deref() != Some(native::sheets_process::FLAG) {
         return false;
     }
-    if let Err(error) = native::sheets_process::serve(std::io::stdin().lock(), std::io::stdout().lock()) {
+    let served = native::sheets_process::protocol_output()
+        .and_then(|output| native::sheets_process::serve(std::io::stdin().lock(), output));
+    if let Err(error) = served {
         eprintln!("spreadsheet engine: {error}");
     }
     true

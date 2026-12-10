@@ -28,15 +28,57 @@ pub fn serve(mut input: impl Read, mut output: impl Write) -> io::Result<()> {
     Ok(())
 }
 
+/// The child's protocol channel: a copy of its stdout, whose fd 1 (or standard output handle)
+/// then points at stderr, so that what the engine prints (IronCalc's importer `println!`s
+/// what it does not know) cannot reach the frames.
+pub fn protocol_output() -> io::Result<std::fs::File> {
+    io::stdout().flush()?;
+    #[cfg(unix)]
+    {
+        use std::os::fd::AsFd;
+        let protocol = io::stdout().as_fd().try_clone_to_owned()?;
+        // SAFETY: plain descriptor calls on the process's own standard descriptors
+        if unsafe { libc::dup2(libc::STDERR_FILENO, libc::STDOUT_FILENO) } < 0 {
+            return Err(io::Error::last_os_error());
+        }
+        Ok(protocol.into())
+    }
+    #[cfg(windows)]
+    {
+        use std::os::windows::io::AsHandle;
+        use windows::Win32::System::Console::{
+            GetStdHandle, SetStdHandle, STD_ERROR_HANDLE, STD_OUTPUT_HANDLE,
+        };
+        let protocol = io::stdout().as_handle().try_clone_to_owned()?;
+        // SAFETY: swaps the process's standard output handle for its standard error handle;
+        // Rust's stdout looks the handle up on every write
+        unsafe {
+            let error = GetStdHandle(STD_ERROR_HANDLE).map_err(io::Error::other)?;
+            SetStdHandle(STD_OUTPUT_HANDLE, error).map_err(io::Error::other)?;
+        }
+        Ok(protocol.into())
+    }
+}
+
+/// Larger than any frame the app sends or answers: a longer length is not a frame.
+const MAX_FRAME: u64 = 1 << 34;
+
 fn read_message(input: &mut impl Read) -> io::Result<Option<Vec<u8>>> {
     let mut length = [0u8; 8];
     match input.read_exact(&mut length) {
         Err(e) if e.kind() == io::ErrorKind::UnexpectedEof => return Ok(None),
         other => other?,
     }
-    let length = usize::try_from(u64::from_le_bytes(length)).map_err(io::Error::other)?;
-    let mut bytes = vec![0; length];
-    input.read_exact(&mut bytes)?;
+    let length = u64::from_le_bytes(length);
+    if length > MAX_FRAME {
+        return Err(io::Error::other("not a frame"));
+    }
+    // grown as the bytes come, never allocated from the length alone
+    let mut bytes = Vec::new();
+    input.take(length).read_to_end(&mut bytes)?;
+    if bytes.len() as u64 != length {
+        return Err(io::ErrorKind::UnexpectedEof.into());
+    }
     Ok(Some(bytes))
 }
 
@@ -179,7 +221,13 @@ pub fn call(page: &str, frame: &[u8]) -> Result<Vec<u8>, String> {
             json!({ "ok": false, "message": "The spreadsheet engine stopped", "fatal": true }),
         );
     };
-    let (meta, _) = super::decode_frame(&reply)?;
+    let Ok((meta, _)) = super::decode_frame(&reply) else {
+        // not the protocol any more: the child cannot be trusted with another call
+        *slot = None;
+        return answer(
+            json!({ "ok": false, "message": "The spreadsheet engine stopped", "fatal": true }),
+        );
+    };
     match meta.get("error").and_then(Value::as_str) {
         Some(message) => Err(message.to_string()),
         None => Ok(reply),
@@ -197,7 +245,7 @@ pub(super) mod tests {
     #[test]
     fn child_engine() {
         if std::env::var_os(CHILD_ENV).is_some() {
-            serve(io::stdin().lock(), io::stdout().lock()).unwrap();
+            serve(io::stdin().lock(), protocol_output().unwrap()).unwrap();
             std::process::exit(0);
         }
     }
@@ -257,6 +305,33 @@ pub(super) mod tests {
         );
         request("process a", "dispose", json!([]), &[]);
         request("process b", "dispose", json!([]), &[]);
+    }
+
+    #[test]
+    fn what_the_engine_prints_does_not_reach_the_protocol() {
+        // IronCalc's importer prints "Unexpected feature" for this file's vertAlign font
+        let bytes = repo("fixtures/sheets/02-fonts-fills-borders.xlsx");
+        let file = json!({ "$bytes": [0, bytes.len()] });
+        let opened = request(
+            "printing",
+            "open",
+            json!([file, "a.xlsx", "en", null, false]),
+            &bytes,
+        );
+        let session = opened["result"]["sessionId"].clone();
+        let sheet = opened["result"]["sheets"][0]["name"].clone();
+        let edits = json!([{ "sheet": sheet, "row": 40, "column": 0, "input": "=1+1" }]);
+        let range = json!({ "startRow": 40, "endRow": 40, "startColumn": 0, "endColumn": 0 });
+        let reads = json!([{ "sheet": sheet, "range": range }]);
+        let recalc = request(
+            "printing",
+            "recalcCells",
+            json!([session, edits, reads]),
+            &[],
+        );
+        assert_eq!(recalc["ok"], true, "{recalc}");
+        assert_eq!(recalc["result"]["cells"][0]["formatted"], "2");
+        request("printing", "dispose", json!([]), &[]);
     }
 
     #[test]
