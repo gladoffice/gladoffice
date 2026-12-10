@@ -233,6 +233,19 @@ Reading:
   `Fastest` (fdeflate) against the page's `CompressionStream` deflate. Against the
   0.8 s per OCR page measured on feat/native-mc-ocr this saves about 0.1 s per page at
   150 dpi (more at OCR's 300 dpi, four times the pixels).
+- **Heavier pages** (the corpus has no true scan or map PDF; the nearest, read-only from
+  fixtures-local): `Rec2017_011.pdf` (58 pages, an image on nearly every page, JPEG) and
+  `10x10000.pdf` (193 pages of a dense ruled grid, vector only). 50 pages at 150 dpi,
+  native with PNG at `Fastest`; the native runs had the higher load:
+
+  | file        | load native / WASM | WASM RGBA | native RGBA, 1 / 4 threads | WASM PNG | native PNG, 1 / 4 threads |
+  | ----------- | ------------------ | --------- | -------------------------- | -------- | ------------------------- |
+  | Rec2017_011 | 107 / 29           | 2.11 s    | 3.82 s / 3.21 s            | 8.62 s   | 3.67 s / 3.00 s           |
+  | 10x10000    | 73 / 34            | 1.11 s    | 1.34 s / 1.12 s            | 7.17 s   | 1.66 s / 1.11 s           |
+
+  The page route does not win here either (0.55× and 0.83×, partly the load gap); OCR's
+  pages win again, 2.3× and 4.3×.
+
 - Decided (coordinator, 2026-12-10): the editor's page route is off; OCR keeps the native
   path. The page route comes back only if a heavier input or per-process parallel PDFium
   measures a gain, including the webview's IPC copy.
