@@ -13,6 +13,7 @@ import { mismatchedWords, nameTracksByInstrument } from '../scripts/instrument-n
 import { generatedPieces, renameInFile } from '../scripts/track-names'
 
 const PACKAGE = join(import.meta.dirname, '..')
+const REPLACED_BY = new Set(['GPT 6.2 Astra max', 'Antigravity Neon xhigh'])
 
 const score = (tracks: [string, InstrumentPreset][]): MusicDoc => {
   const doc = newScore()
@@ -127,9 +128,9 @@ describe('track names after re-orchestration', () => {
     expect(byPiece.size).toBe(665)
     for (const [id, renamed] of byPiece) {
       const text = readFileSync(join(PACKAGE, 'library', 'pieces', `${id}.gladmusic`), 'utf8')
-      // M1 (2026-11-19) replaced these pieces with new ones written at their final instruments:
-      // the record describes the pieces they replaced
-      if (composersText(parseMusicFile(text).meta) === 'GPT 6.2 Astra max') continue
+      // M1 (2026-11-19) and the Neon xhigh replacements (2026-12-10) replaced these pieces with
+      // new ones written at their final instruments: the record describes the pieces they replaced
+      if (REPLACED_BY.has(composersText(parseMusicFile(text).meta))) continue
       const old = renameInFile(
         text,
         renamed.map(([, , track, from, to, preset]) => ({
