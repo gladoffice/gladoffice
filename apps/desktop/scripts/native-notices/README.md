@@ -2,7 +2,7 @@
 
 # Version-bound native license supplements
 
-The locked Linux Cargo graph currently selects nine published crates whose crate
+The locked Linux Cargo graph currently selects fourteen published crates whose crate
 archives omit a full conventional license file. `provenance.json` binds each
 supplement to its exact crate version, published Git revision, declared license
 expression and original text SHA-256. The generator verifies all four before using
@@ -36,6 +36,9 @@ received; do not insert a GladOffice Apache-2.0 header into third-party license 
   repository's 0.8.1 archive carries (also in the graph, through vtracer), copied from the
   cached 0.8.1 archive, with its repository-root URL at 0.8.1's revision. Both declare
   Apache-2.0; 0.8.1 is listed too, since every version of a supplemented name needs one.
+- profiling 1.0.18 and profiling-procmacros 1.0.18 (through rav1e, the native AVIF encoder;
+  native-compute.md): upstream repository-root MIT and Apache texts at their shared published
+  revision, fetched from the official aclysma repository.
 - selectors 0.38.0: its published `lib.rs` explicitly applies MPL 2.0 and names
   Mozilla's license URL. The full unchanged text comes from Mozilla's official
   plaintext license. The crate's exact published revision is still required.
