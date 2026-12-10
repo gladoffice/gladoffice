@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
-import { batchLimit, mapLimited } from '../src/map-limited.mjs'
+import { batchLimit, mapLimited, workerCount } from '../src/map-limited.mjs'
 
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms))
 
@@ -92,6 +92,26 @@ describe('mapLimited', () => {
     // the heavy item ran with nothing beside it
     expect(alone).toEqual([3])
   })
+})
+
+it("one worker count serves every pool: OCR's pages keep a core and a quarter of the memory", () => {
+  // OCR (packages/ocr ocrPoolSize): cores − 1, a quarter of the memory at 160 MB a worker
+  const ocr = (pages: number, cores: number | undefined, memoryGb: number | undefined) =>
+    workerCount({
+      jobs: pages,
+      cores: cores || 2,
+      spareCores: 1,
+      memoryGb,
+      memoryShare: 1 / 4,
+      jobMb: 160,
+    })
+  expect(ocr(10, 20, 8)).toBe(4)
+  expect(ocr(10, 4, 8)).toBe(3)
+  expect(ocr(2, 20, 8)).toBe(2)
+  expect(ocr(10, 20, 2)).toBe(3)
+  expect(ocr(10, 20, undefined)).toBe(2)
+  expect(ocr(10, undefined, 8)).toBe(1)
+  expect(ocr(10, 1, 8)).toBe(1)
 })
 
 it('the batch limit is half the cores, at most 4, and fits the memory', () => {

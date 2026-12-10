@@ -762,7 +762,7 @@ Docs`, `allTargetExtensions lists each extension once`.
     Export PDF); there is no page-size option for them.
 - **Convert** runs pictures up to four at once and every file that opens in an editor one at
   a time (native-compute.md, Multi-core batch). The progress line says "{current} of {total}"
-  (the files started) with the name of the file that started last; each file's progress paints before that file is read
+  (the files started) with the name of the document converting in a hidden editor while one does, else of the file that started last; each file's progress paints before that file is read
   (`nextPaint`; shell.md, Long actions). **Cancel** starts no other file, disposes a running
   hidden editor, lets running pictures finish and exports nothing. A file that cannot be read or converted is listed after the run with its reason
   (the editor's own message in the UI language, or "This file could not be opened",

@@ -638,6 +638,8 @@ it('pictures convert in parallel while hidden editors stay one at a time', async
   expect(events.indexOf('picture p1.png')).toBeLessThan(events.indexOf('removed a.docx'))
   // progress counts the files started: it only grows and ends at the total
   expect(progress.mock.calls.map(([current]) => current)).toEqual([1, 2, 3, 4, 5])
+  // a picture that starts while a document converts keeps the document's name on the line
+  expect(progress.mock.calls[1]).toEqual([2, 5, 'a.docx'])
   expect(result.files.map((file) => file.name)).toEqual([
     'a.pdf',
     'p1.webp',

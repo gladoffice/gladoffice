@@ -25,6 +25,13 @@ path, so the desktop app gets it too; no native code.
   so a 2 GB phone gets 1); where it is unknown (Firefox, Safari, so possibly a phone) at most 2.
   This machine (20 cores, 32 reported) gets 4. A flat 24-megapixel picture holds about 100 MB
   of pixels a copy; larger inputs are held back by the bytes budget above.
+- **Pool sizes**: `workerCount({ cores, memoryGb, jobMb, coreShare, spareCores, memoryShare,
+max, unknownMemory, jobs })` is the one rule every pool uses: the cores it may use, the
+  memory it may take at `jobMb` a job, the cap (4) and 2 where the memory is unknown.
+  `batchLimit` is `workerCount` with half the cores and 2 GB a file; OCR's `ocrPoolSize`
+  (Multi-core OCR) switches to it at the merge with a core kept, a quarter of the memory and
+  its measured MB a worker (`map-limited.test.ts` pins both). Pools do not see each other:
+  OCR in one tab and a batch in another each size themselves.
 - The build's compressed sizes (`apps/web/config/compressed-sizes.ts`) use the same
   `mapLimited`; the copy there is deleted.
 
@@ -73,7 +80,9 @@ path, so the desktop app gets it too; no native code.
 ### Progress, Cancel, errors
 
 - Progress "{current} of {total}" counts the files started, so it only grows and ends at the
-  total; the name is the file that started last. Each start still paints before that file is
+  total; the name is the document converting in a hidden editor while one does (its export's
+  percent stays under its name as pictures start beside it), else the file that started last
+  (review B-P3b). Each start still paints before that file is
   read (`nextPaint`; shell.md, Long actions).
 - Cancel: no file starts after it; a running hidden editor is disposed at once (as before),
   running pictures finish, and nothing is exported.

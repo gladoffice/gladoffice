@@ -24,6 +24,33 @@ export function mapLimited<T, R>(
   options?: MapLimitedOptions<T>,
 ): Promise<R[]>
 
+export interface WorkerCountOptions {
+  /** the machine's cores (`hardwareConcurrency`, `availableParallelism()`) */
+  cores?: number | undefined
+  /** its memory in GB, where known (`deviceMemory`, Node's free memory) */
+  memoryGb?: number | undefined
+  /** one job's or worker's memory in MB */
+  jobMb: number
+  /** the share of the cores the pool may use (1/2: half) */
+  coreShare?: number
+  /** cores kept for the page (OCR keeps 1) */
+  spareCores?: number
+  /** the share of the memory the pool may take */
+  memoryShare?: number
+  /** at most this many (4) */
+  max?: number
+  /** how many when the memory is unknown (2) */
+  unknownMemory?: number
+  /** never more than the jobs there are */
+  jobs?: number
+}
+
+/**
+ * how many workers or files run at once, for every pool (native-compute.md, Pool sizes): the
+ * cores they may use, the memory they may take and the cap; at least 1
+ */
+export function workerCount(options: WorkerCountOptions): number
+
 /**
  * how many files a batch processes at once: half the cores, 1 to 4, and at most half the
  * memory in GB where it is known (Chromium's `deviceMemory`, a rounded value; Node's free
