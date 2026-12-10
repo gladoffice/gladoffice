@@ -29,9 +29,27 @@
     const [left, top] = [x + t.x * zoom, y + t.y * zoom]
     const [w, h] = [t.frame.width * zoom, t.frame.height * zoom]
     return [
-      { which: 'e' as const, left: left + w, top: top + h / 2, cursor: 'ew-resize' },
-      { which: 's' as const, left: left + w / 2, top: top + h, cursor: 'ns-resize' },
-      { which: 'se' as const, left: left + w, top: top + h, cursor: 'nwse-resize' },
+      {
+        which: 'e' as const,
+        left: left + w,
+        top: top + h / 2,
+        cursor: 'ew-resize',
+        label: widthLabel,
+      },
+      {
+        which: 's' as const,
+        left: left + w / 2,
+        top: top + h,
+        cursor: 'ns-resize',
+        label: heightLabel,
+      },
+      {
+        which: 'se' as const,
+        left: left + w,
+        top: top + h,
+        cursor: 'nwse-resize',
+        label: `${widthLabel}, ${heightLabel}`,
+      },
     ]
   })
   let resizing: { which: Which; x: number; y: number; width: number; height: number } | null = null
@@ -42,6 +60,22 @@
     e.preventDefault()
     ;(e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId)
     resizing = { which, x: e.clientX, y: e.clientY, ...frame }
+  }
+  const widthLabel = $derived(ed.t('width'))
+  const heightLabel = $derived(ed.t('height'))
+  /** the arrow keys on a focused handle: 1 px a press, 10 with Shift, each edge its own way */
+  function keyHandle(e: KeyboardEvent, which: Which) {
+    const t = ed.text
+    const step = e.shiftKey ? 10 : 1
+    const dx = which === 's' ? 0 : e.key === 'ArrowRight' ? step : e.key === 'ArrowLeft' ? -step : 0
+    const dy = which === 'e' ? 0 : e.key === 'ArrowDown' ? step : e.key === 'ArrowUp' ? -step : 0
+    if (!t?.frame || (!dx && !dy)) return
+    e.preventDefault()
+    const size = editing.endStyle().size
+    t.frame = {
+      width: Math.max(size, t.frame.width + dx),
+      height: Math.max(size * LINE, t.frame.height + dy),
+    }
   }
   function moveHandle(e: PointerEvent) {
     const t = ed.text
@@ -267,9 +301,13 @@
   <!-- a paragraph frame's edge or corner: dragged, it resizes the frame (Tools › Text: Paragraph text) -->
   <div
     class="pe-text-handle"
-    role="presentation"
+    role="button"
+    tabindex="0"
+    aria-label={h.label}
     data-pe-text-handle={h.which}
     style="left:{h.left}px;top:{h.top}px;cursor:{h.cursor}"
+    onkeydown={(e) => keyHandle(e, h.which)}
+    onblur={(e) => void import('../editor/text-box').then((box) => box.optionsFocusOut(ed, e))}
     onpointerdown={(e) => grabHandle(e, h.which)}
     onpointermove={moveHandle}
     onpointerup={() => (resizing = null)}

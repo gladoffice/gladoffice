@@ -202,6 +202,34 @@ describe('the text box', () => {
     expect(frame.width / frame.height).toBeCloseTo(110 / 100)
   })
 
+  it("a paragraph box's handles resize its frame with the arrow keys and keep the box open", async () => {
+    const { $, doc } = mountEditor()
+    await press('t')
+    await waitFor(() => expect($('[data-pe-font]')).not.toBeNull(), { timeout: 5000 })
+    await textPress($('[data-pe-canvas]')!, [290, 200])
+    const area = await waitFor(() => $<HTMLElement>('[data-pe-text]')!)
+    const handle = (which: string) => $<HTMLElement>(`[data-pe-text-handle="${which}"]`)!
+    const size = () => [parseFloat(area.style.width), parseFloat(area.style.height)]
+    const [w, h] = size()
+    // focusable, named, and the box stays open when the focus moves to one
+    expect(handle('se').tabIndex).toBe(0)
+    expect(handle('se').getAttribute('aria-label')).toBeTruthy()
+    await fireEvent.blur(area, { relatedTarget: handle('se') })
+    expect($('[data-pe-text]')).not.toBeNull()
+    // Shift+arrows: 10 px a press; the right edge takes Left and Right only
+    await fireEvent.keyDown(handle('se'), { key: 'ArrowRight', shiftKey: true })
+    await fireEvent.keyDown(handle('se'), { key: 'ArrowDown' })
+    const [w2, h2] = size()
+    expect(w2).toBeGreaterThan(w!)
+    expect(h2).toBeGreaterThan(h!)
+    expect((w2! - w!) / (h2! - h!)).toBeCloseTo(10)
+    await fireEvent.keyDown(handle('e'), { key: 'ArrowDown' })
+    expect(size()).toEqual([w2, h2])
+    await fireEvent.keyDown(handle('e'), { key: 'ArrowLeft', shiftKey: true })
+    expect(size()).toEqual([w, h2])
+    expect(doc.layers).toHaveLength(1)
+  })
+
   it('Enter commits a text on a path', async () => {
     // a path shape over the whole picture, a row every 2 px, so the click falls on it
     const doc = new PictureDoc(40, 30, solid(40, 30, [255, 255, 255, 255]))

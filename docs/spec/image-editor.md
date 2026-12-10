@@ -1888,7 +1888,10 @@ line`.
   paragraph text, or one opened again), handles on its right edge, bottom edge and corner
   (`data-pe-text-handle` e, s, se) resize the frame by dragging, at least a character of the
   size each way; the box keeps the focus, and the new frame is drawn when the text is
-  committed. A transformed paragraph text shows no handles (its frame changes with Free
+  committed. The handles are in the Tab order after the box (named Width, Height, and both);
+  on a focused handle the arrow keys resize the frame by 1 px (10 with Shift), the right edge
+  with Left and Right, the bottom with Up and Down, the corner with all four, and the box
+  stays open while the focus is on a handle. A transformed paragraph text shows no handles (its frame changes with Free
   transform). PSD: a paragraph text is written as Photoshop's box text (`shapeType: 'box'`,
   `boxBounds` the frame) and a box text is read back with its frame, so it wraps in both
   programs. The AI's `text` op takes `width` and `height` (both or neither) for paragraph
@@ -1896,7 +1899,8 @@ line`.
 paragraph frame are not drawn`, `PSD round trip keeps a paragraph text's frame`, `the text
 op makes paragraph text with width and height`, `a dragged Text frame opens a box at its width,
 and the text keeps the frame`, `a paragraph box's handles resize its frame, and a reopened
-text shows them`. Built so far (branch feat/beta-image-move-proposals): wrapping
+text shows them`, `a paragraph box's handles resize its frame with the arrow keys and keep the box
+open`. Built so far (branch feat/beta-image-move-proposals): wrapping
   and the frame's height in the drawing (`drawnLines`), horizontal text only; the Text tool's drag, the live box at
   the frame's size and its handles; the AI's
   `width` and `height`; PSD box text (`boxBounds` `[0, 0, width, height]` from the
