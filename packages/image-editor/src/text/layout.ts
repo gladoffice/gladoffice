@@ -85,6 +85,54 @@ export function splitLines(
   }))
 }
 
+type Split = ReturnType<typeof splitLines>[number]
+
+/** where a line may break: after a word and its spaces, around each CJK character */
+const CJK =
+  '\\p{Script=Han}\\p{Script=Hiragana}\\p{Script=Katakana}\\p{Script=Hangul}\\u3000-\\u303f\\uff00-\\uffef'
+const UNITS = new RegExp(`[${CJK}]\\s*|[^\\s${CJK}]+\\s*|\\s+`, 'gu')
+
+/**
+ * a paragraph's line wrapped at `width` as the live box's `overflow-wrap: anywhere` wraps it:
+ * greedily at the break points, trailing spaces hanging past the edge, a unit wider than the
+ * width broken between characters
+ */
+function wrap(line: Split, width: number, measure: Measure): Split[] {
+  if (!line.pieces.length) return [line]
+  const out: Split['pieces'][] = [[]]
+  let used = 0
+  const put = (text: string, style: RunStyle) => {
+    const row = out.at(-1)!
+    const last = row.at(-1)
+    if (last && last.style === style) last.text += text
+    else row.push({ text, style })
+  }
+  const fits = (text: string, style: RunStyle) =>
+    used + measure(text.trimEnd(), style).width <= width
+  for (const { text, style } of line.pieces)
+    for (const unit of text.match(UNITS) ?? []) {
+      if (!fits(unit, style) && used > 0) {
+        out.push([])
+        used = 0
+      }
+      if (fits(unit, style)) {
+        put(unit, style)
+        used += measure(unit, style).width
+        continue
+      }
+      // longer than a whole line: character by character
+      for (const ch of unit) {
+        if (!fits(ch, style) && used > 0) {
+          out.push([])
+          used = 0
+        }
+        put(ch, style)
+        used += measure(ch, style).width
+      }
+    }
+  return out.map((pieces) => ({ pieces, style: pieces[0]?.style ?? line.style }))
+}
+
 /** the lines laid out from the box's top-left corner (x, y) */
 export function layoutLines(
   runs: readonly Run[],
@@ -92,9 +140,13 @@ export function layoutLines(
   y: number,
   measure: Measure,
   fallback: RunStyle,
+  /** a paragraph text's frame width: lines wrap at it */
+  width?: number,
 ): Line[] {
   let top = y
-  return splitLines(runs, fallback).map(({ pieces, style }) => {
+  const split = splitLines(runs, fallback)
+  const lines = width === undefined ? split : split.flatMap((l) => wrap(l, width, measure))
+  return lines.map(({ pieces, style }) => {
     const measured = (pieces.length ? pieces : [{ text: '', style }]).map((p) => ({
       ...p,
       m: measure(p.text, p.style),
@@ -119,6 +171,19 @@ export function layoutLines(
     top = line.bottom
     return line
   })
+}
+
+/** the lines a text draws: wrapped at its paragraph frame's width, none whose bottom falls below the frame (as Photoshop) */
+export function drawnLines(
+  runs: readonly Run[],
+  x: number,
+  y: number,
+  measure: Measure,
+  fallback: RunStyle,
+  frame?: { width: number; height: number },
+): Line[] {
+  const lines = layoutLines(runs, x, y, measure, fallback, frame?.width)
+  return frame ? lines.filter((l) => l.bottom <= y + frame.height + 0.5) : lines
 }
 
 /** an underline's thickness and its top below the baseline, as Chromium draws the box's (measured: a tenth of the size thick, its top a twentieth of the size under the baseline) */

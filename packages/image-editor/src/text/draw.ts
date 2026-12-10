@@ -5,7 +5,7 @@
 // are columns from the right, the characters of East Asian scripts stand upright one under
 // the other, other runs (Latin letters, digits) lie on their side, turned a quarter clockwise.
 import type { TextSpec } from './commit'
-import { canvasMeasure, cssFont, layoutLines, LINE, splitLines, underline } from './layout'
+import { canvasMeasure, cssFont, drawnLines, LINE, splitLines, underline } from './layout'
 import { alongPath } from './on-path'
 import { baseStyle, type Run, type RunStyle } from './runs'
 import type { TextExtra } from './extra'
@@ -77,7 +77,7 @@ function layout(
   if (!vertical) {
     c.textAlign = 'left'
     c.textBaseline = 'alphabetic'
-    for (const line of layoutLines(runs, spec.x, spec.y, canvasMeasure(c), fallback))
+    for (const line of drawnLines(runs, spec.x, spec.y, canvasMeasure(c), fallback, spec.frame))
       for (const p of line.pieces) {
         c.font = cssFont(p.style)
         paint(p.text, p.x, p.baseline, p.style, p.width, 'line')

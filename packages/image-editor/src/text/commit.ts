@@ -15,7 +15,7 @@ import { affineOf, compose, isMove, translate, type Affine } from './affine'
 import { drawText } from './draw'
 import { hasEffects, textExtra } from './extra'
 import { movedPath } from './on-path'
-import { aboveBaseline, canvasMeasure, cssFont, layoutLines, underline } from './layout'
+import { aboveBaseline, canvasMeasure, cssFont, drawnLines, underline } from './layout'
 import { baseStyle, largest, runsOf, type Run } from './runs'
 
 // the editor's Text tool reads a text layer's runs through the commit's module
@@ -64,6 +64,8 @@ export interface TextSpec {
   box: TextBox
   /** a text on a path: one line laid along a copy of the path from `offset` px (Tools › Text: type on a path) */
   path?: OnPath
+  /** a paragraph text's frame from (x, y), px: lines wrap at its width and stop at its height (Tools › Text: Paragraph text) */
+  frame?: { width: number; height: number }
 }
 
 export interface OnPath {
@@ -107,7 +109,14 @@ function draw(doc: PictureDoc, spec: TextSpec, transform?: Affine): Pixels {
     drawText(c2d, spec, runs, extra)
   } else {
     c2d.textBaseline = 'alphabetic'
-    for (const line of layoutLines(runs, spec.x, spec.y, canvasMeasure(c2d), baseStyle(spec)))
+    for (const line of drawnLines(
+      runs,
+      spec.x,
+      spec.y,
+      canvasMeasure(c2d),
+      baseStyle(spec),
+      spec.frame,
+    ))
       for (const p of line.pieces) {
         c2d.font = cssFont(p.style)
         c2d.fillStyle = p.style.color

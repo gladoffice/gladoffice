@@ -153,6 +153,24 @@ describe('text pack', () => {
     expect(now.path!.offset).toBe(0)
   })
 
+  it('lines below a paragraph frame are not drawn', async () => {
+    const doc = new PictureDoc(40, 60, solid(40, 60, [255, 255, 255, 255]))
+    // 5 px a character: "aa ", "bb ", "cc" in a 15 px frame; 12.5 px lines, two fit in 26 px
+    await commitText(context(doc), { ...spec('aa bb cc', {}), frame: { width: 15, height: 26 } })
+    const fills = log.filter((c) => c.op === 'fill')
+    expect(fills.map((c) => c.text)).toEqual(['aa ', 'bb '])
+    expect(fills.map((c) => c.at[0])).toEqual([30, 30])
+    expect(fills[1]!.at[1]).toBeCloseTo(fills[0]!.at[1] + 12.5)
+    expect(doc.layers[1]!.text!.spec.frame).toEqual({ width: 15, height: 26 })
+    // with effects too (the effects drawing lays out its own lines)
+    log.length = 0
+    await commitText(context(doc), {
+      ...spec('aa bb cc', { strokeWidth: 2 }),
+      frame: { width: 15, height: 26 },
+    })
+    expect(log.filter((c) => c.op === 'fill').map((c) => c.text)).toEqual(['aa ', 'bb '])
+  })
+
   it('vertical text runs top to bottom in columns from the right', async () => {
     const doc = new PictureDoc(40, 60, solid(40, 60, [255, 255, 255, 255]))
     await commitText(context(doc), spec('AB\n漢字', { vertical: true }))
