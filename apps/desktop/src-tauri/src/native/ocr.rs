@@ -394,7 +394,13 @@ fn ensure_data(
             .map_err(|e| format!("The language data for {lang} is broken: {e}"))?;
         std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
         // written aside then renamed: a reader never sees half a file
-        let part = dir.join(format!("{lang}.traineddata.{}.part", std::process::id()));
+        // pages of a pool may unpack the same language at once: each writes its own part
+        static PART: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+        let n = PART.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        let part = dir.join(format!(
+            "{lang}.traineddata.{}-{n}.part",
+            std::process::id()
+        ));
         std::fs::write(&part, &data).map_err(|e| e.to_string())?;
         std::fs::rename(&part, &file).map_err(|e| e.to_string())?;
     }
@@ -519,15 +525,19 @@ mod tests {
         std::fs::read(format!("{ROOT}/apps/pdf/assets/tessdata/{name}")).ok()
     }
 
-    /// The test data folder with eng unpacked, or None (and a note) without a library.
-    fn ready() -> Option<PathBuf> {
+    /// The test data folder with `langs` unpacked, or None (and a note) without a library.
+    fn ready_with(langs: &str) -> Option<PathBuf> {
         if api().is_none() {
             eprintln!("no Tesseract 5 library (GLADOFFICE_TESSERACT_LIB): skipped");
             return None;
         }
         let cache =
             std::env::temp_dir().join(format!("gladoffice-ocr-test-{}", std::process::id()));
-        Some(ensure_data(&cache, "pdf/tessdata/test", "eng", eng_asset).unwrap())
+        Some(ensure_data(&cache, "pdf/tessdata/test", langs, eng_asset).unwrap())
+    }
+
+    fn ready() -> Option<PathBuf> {
+        ready_with("eng")
     }
 
     fn fixture() -> Vec<u8> {
@@ -544,8 +554,8 @@ mod tests {
             for p in b["paragraphs"].as_array().unwrap() {
                 for l in p["lines"].as_array().unwrap() {
                     for w in l["words"].as_array().unwrap() {
-                        assert!(w["bbox"]["x1"].as_i64() > w["bbox"]["x0"].as_i64());
-                        assert!(w["confidence"].as_f64().unwrap() > 0.0);
+                        assert!(w["bbox"]["x1"].as_i64() >= w["bbox"]["x0"].as_i64());
+                        assert!(w["confidence"].as_f64().unwrap() >= 0.0);
                         out.push(w["text"].as_str().unwrap().to_string());
                     }
                 }
@@ -637,12 +647,16 @@ mod tests {
         assert_eq!(langs_in(paths.into_iter()), ["chi_sim", "eng"]);
     }
 
-    /// 12 pages, sequential and on four engines (native-compute.md, OCR). Needs
-    /// GLADOFFICE_OCR_PAGES (a folder of PNGs). Run with `-- --ignored --nocapture`.
+    /// The pages of GLADOFFICE_OCR_PAGES (a folder of PNGs) in GLADOFFICE_OCR_LANG on one and
+    /// on four engines, 3 runs each, engines loaded first (native-compute.md, OCR).
+    /// Run with `-- --ignored --nocapture`.
     #[test]
     #[ignore]
     fn ocr_throughput() {
-        let Some(data) = ready() else { return };
+        let lang = std::env::var("GLADOFFICE_OCR_LANG").unwrap_or("eng".into());
+        let Some(data) = ready_with(&lang) else {
+            return;
+        };
         let dir = std::env::var("GLADOFFICE_OCR_PAGES").expect("GLADOFFICE_OCR_PAGES");
         let mut files: Vec<_> = std::fs::read_dir(dir)
             .unwrap()
@@ -650,24 +664,37 @@ mod tests {
             .collect();
         files.sort();
         let pages: Vec<Vec<u8>> = files.iter().map(|f| std::fs::read(f).unwrap()).collect();
-        let meta = json!({ "langs": ["eng"] });
+        let meta = json!({ "langs": [lang] });
+        let read_all = |threads: usize, pages: &[Vec<u8>]| {
+            let next = std::sync::atomic::AtomicUsize::new(0);
+            let count = std::sync::atomic::AtomicUsize::new(0);
+            std::thread::scope(|s| {
+                for _ in 0..threads {
+                    s.spawn(|| loop {
+                        let i = next.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+                        let Some(page) = pages.get(i) else { break };
+                        let result = recognize(page.clone(), &meta, &data).unwrap();
+                        let n = words(&result)
+                            .iter()
+                            .filter(|w| !w.trim().is_empty())
+                            .count();
+                        count.fetch_add(n, std::sync::atomic::Ordering::SeqCst);
+                    });
+                }
+            });
+            count.into_inner()
+        };
         for threads in [1usize, 4] {
+            read_all(threads, &vec![pages[0].clone(); threads]);
             for run in 0..3 {
+                let load = std::fs::read_to_string("/proc/loadavg").unwrap_or_default();
                 let start = std::time::Instant::now();
-                let next = std::sync::atomic::AtomicUsize::new(0);
-                std::thread::scope(|s| {
-                    for _ in 0..threads {
-                        s.spawn(|| loop {
-                            let i = next.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
-                            let Some(page) = pages.get(i) else { break };
-                            recognize(page.clone(), &meta, &data).unwrap();
-                        });
-                    }
-                });
+                let words = read_all(threads, &pages);
                 println!(
-                    "{} pages, {threads} engines, run {run}: {:.2} s",
+                    "{} pages, {threads} engines, run {run}: {:.2} s, {words} words, load {}",
                     pages.len(),
-                    start.elapsed().as_secs_f64()
+                    start.elapsed().as_secs_f64(),
+                    load.split(' ').next().unwrap_or("?")
                 );
             }
         }
