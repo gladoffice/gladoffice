@@ -79,6 +79,9 @@
     "allow-native-libreoffice-convert",
     "allow-native-ocr-recognize",
     "allow-native-ocr-release",
-    "allow-native-image-encode"
+    "allow-native-image-encode",
+    "allow-native-pdf-open",
+    "allow-native-pdf-render",
+    "allow-native-pdf-close"
   ]
 }

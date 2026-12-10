@@ -14,6 +14,8 @@ export interface NativeCaps {
   ocr?: { version: string; library: 'bundled' | 'system'; langs: string[] } | null
   /** formats the app encodes natively ("avif"); absent in an app before it */
   imageEncode?: string[]
+  /** The PDFium build that draws PDF pages; absent in an app older than it. */
+  pdfRender?: { pdfium: string } | null
 }
 
 /** Set to "1", every feature runs its WASM path (native-compute.md, Opt-out). */

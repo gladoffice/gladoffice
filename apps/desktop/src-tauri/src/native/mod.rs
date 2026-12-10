@@ -4,10 +4,14 @@
 use serde_json::{json, Value};
 use tauri::ipc::{Request, Response};
 
+#[cfg(desktop)]
 pub mod image_encode;
 pub mod libreoffice;
 pub mod ocr;
+#[cfg(desktop)]
 pub mod onnx;
+#[cfg(desktop)]
+pub mod pdf_render;
 #[cfg(desktop)]
 pub mod sheets;
 #[cfg(desktop)]
@@ -25,6 +29,62 @@ pub mod sheets {
         false.into()
     }
 }
+/// The mobile app keeps onnxruntime-web: `ort` is a desktop dependency (native-compute.md,
+/// ONNX Runtime).
+#[cfg(mobile)]
+pub mod onnx {
+    use tauri::ipc::Response;
+    const DESKTOP_ONLY: &str = "Native AI inference is desktop-only.";
+    #[tauri::command]
+    pub fn native_onnx_load() -> Result<Response, String> {
+        Err(DESKTOP_ONLY.into())
+    }
+    #[tauri::command]
+    pub fn native_onnx_run() -> Result<Response, String> {
+        Err(DESKTOP_ONLY.into())
+    }
+    #[tauri::command]
+    pub fn native_onnx_release() -> Result<Response, String> {
+        Err(DESKTOP_ONLY.into())
+    }
+    pub fn caps() -> serde_json::Value {
+        serde_json::Value::Null
+    }
+}
+/// The mobile app keeps the WASM encoder: `ravif` is a desktop dependency (native-compute.md,
+/// Image encoding).
+#[cfg(mobile)]
+pub mod image_encode {
+    #[tauri::command]
+    pub fn native_image_encode() -> Result<tauri::ipc::Response, String> {
+        Err("Native image encoding is desktop-only.".into())
+    }
+    pub fn caps() -> serde_json::Value {
+        serde_json::json!([])
+    }
+}
+/// The mobile app keeps the page's PDFium: `pdfium-render` is a desktop dependency
+/// (native-compute.md, PDF rendering).
+#[cfg(mobile)]
+pub mod pdf_render {
+    use tauri::ipc::Response;
+    const DESKTOP_ONLY: &str = "Native PDF rendering is desktop-only.";
+    #[tauri::command]
+    pub fn native_pdf_open() -> Result<Response, String> {
+        Err(DESKTOP_ONLY.into())
+    }
+    #[tauri::command]
+    pub fn native_pdf_render() -> Result<Response, String> {
+        Err(DESKTOP_ONLY.into())
+    }
+    #[tauri::command]
+    pub fn native_pdf_close() -> Result<bool, String> {
+        Err(DESKTOP_ONLY.into())
+    }
+    pub fn caps() -> serde_json::Value {
+        serde_json::Value::Null
+    }
+}
 
 /// Rises only on an incompatible change of the probe's shape (native-compute.md).
 pub const CAPS_VERSION: u32 = 1;
@@ -40,6 +100,7 @@ fn caps() -> Value {
         "libreoffice": libreoffice::caps(),
         "ocr": ocr::caps(),
         "imageEncode": image_encode::caps(),
+        "pdfRender": pdf_render::caps(),
     })
 }
 
@@ -121,6 +182,7 @@ mod tests {
         assert_eq!(caps["libreoffice"], libreoffice::caps());
         assert_eq!(caps["ocr"], ocr::caps());
         assert_eq!(caps["imageEncode"], json!(["avif"]));
+        assert_eq!(caps["pdfRender"], pdf_render::caps());
     }
 
     #[test]

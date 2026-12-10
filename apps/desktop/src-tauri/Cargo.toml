@@ -66,6 +66,12 @@ ironcalc_base = "0.7.1"
 # all cores. Its x86-64 assembly needs `nasm` at build time.
 ravif = { version = "0.13", default-features = false, features = ["asm", "threading"] }
 
+# Native PDF page rendering (docs/spec/native-compute.md, PDF rendering; owner decision,
+# 2026-12-10): PDFium as a shared library staged by scripts/pdfium.mjs and opened at run
+# time, the build pinned there being pdfium-render's newest API. No image crate: png (above,
+# for every target) is already in the graph through Tauri's icons.
+pdfium-render = { version = "=0.9.7", default-features = false, features = ["pdfium_8179", "thread_safe"] }
+
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"
 

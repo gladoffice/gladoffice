@@ -4,7 +4,9 @@
 
 The desktop app (`apps/desktop`, Tauri 2; [desktop.md](desktop.md)) runs heavy work in
 native code where native is measurably faster: AI inference (ONNX Runtime), the sheets
-engine and the office conversions through an installed LibreOffice. The web build and the
+engine, the office conversions through an installed LibreOffice, text recognition
+(Tesseract), AVIF encoding (rav1e through ravif) and PDF page drawing (PDFium). The web
+build and the
 mobile app keep their WASM paths unchanged (owner decision, 2026-12-10, pulling forward the
 Beta item "Native compute in the desktop app", TODO.md). This page is the shared frame;
 each feature adds its own section below, appending only. The multi-core sections (OCR,
@@ -39,7 +41,8 @@ batch) need no native code and run in every build.
   "sheets": true | false,
   "libreoffice": { "path": "/usr/bin/soffice", "version": "25.8.2" } | null,
   "ocr": { "version": "5.5.1", "library": "bundled" | "system", "langs": ["eng"] } | null,
-  "imageEncode": ["avif"]
+  "imageEncode": ["avif"],
+  "pdfRender": { "pdfium": "chromium/8179" } | null
 }
 ```
 
@@ -1081,3 +1084,111 @@ too, and 4:4:4 plus 24 follows the web encoder's size curve more closely. Bytes,
 Sizes against the web encoder's: 4:4:4 plus 24 is −11%, −3%, +3% and −23%; 4:2:0 at the
 same index +33%, +29%, +24% and +18%. At 95 the native file has the web encoder's SSIM at
 three quarters of its size; at 40 it is 11% smaller and a little softer (SSIM −0.015).
+
+### PDF rendering
+
+The desktop app draws PDF pages (the editor's pages and thumbnails, and the pages OCR reads)
+with a native PDFium; editing, annotations, forms, text selection and every operation stay on
+the page's WASM PDFium, the document of record (owner decision, 2026-12-10;
+[editors/pdf.md](editors/pdf.md), PDFium off the page thread).
+
+- **Library:** PDFium chromium/8179, the prebuilt shared library of bblanchon/pdfium-binaries
+  (PDFium BSD-3-Clause and Apache-2.0; the packaging MIT), staged at build time by
+  `apps/desktop/scripts/pdfium.mjs` (pinned SHA-256 per target) into the bundles'
+  `pdfium` folder and opened at run time through `pdfium-render` 0.9.7 (MIT OR Apache-2.0,
+  dynamic loading). The build is pdfium-render's newest API (`pdfium_8179`); the two move
+  together. Never downloaded at run time. A build without the staged library has no native
+  renderer (`pdfRender: null`). `GLADOFFICE_PDFIUM_PATH` names another library (tests,
+  measurement).
+- **Caps part:** `"pdfRender": { "pdfium": "8179" } | null`, null when the library is missing
+  or fails to open.
+- **Commands** (`src/native/pdf_render.rs`):
+  - `native_pdf_open`: raw body the PDF's bytes, meta `{ password? }`; answers UTF-8 JSON
+    `{ id, pageCount, pages: [[width, height], …] }` (points). Eight documents stay open at
+    most; the oldest closes first.
+  - `native_pdf_render`: meta `{ id, page, scale, rotation?, annotations?, forms?, png? }`
+    (`scale` in pixels per point, `rotation` quarter turns on top of the page's own, the
+    flags default to true, true, false); answers a frame `{ width, height, format }` then
+    tight RGBA or a PNG. The size is the page renderer's `rasterSize`
+    (`round(points × scale)`, at least 1), and over the page renderer's budget of 32M pixels
+    it refuses.
+  - `native_pdf_close`: meta `{ id }`.
+- **Threads.** PDFium keeps process-wide state (font caches, the page-object caches) and is
+  not thread-safe even across documents, and pdfium-render binds one library per process. A
+  lock per document would therefore not be safe; every PDFium call runs under one process-wide
+  lock. Each request runs in Tauri's blocking pool (`spawn_blocking`), and the work outside
+  PDFium (copying the bitmap out as RGBA, PNG encoding for OCR) runs there in parallel,
+  outside the lock. Drawing pages in parallel would take one PDFium per process (worker
+  processes); that is left until the numbers below ask for it.
+- **The sync point and the dirty rule** (`apps/pdf/src/app/render/pageMirror.ts`): the
+  native copy follows the PDFium worker's rule. Each time the document store installs a
+  document (open, every operation, undo, redo) the page closes the previous native copy and
+  opens one from the same `file.bytes`. A page changed in place (an edit-mode edit, which
+  moves its revision) is drawn by the WASM path until the store installs the next document;
+  OCR uses the native copy only while no page has changed in place. No bytes are re-sent on
+  an in-place edit: the store's next install re-sends them anyway.
+- **Fallback:** `renderPageBitmap` and OCR's renderer call the native path through
+  `withNativeFallback(…, 'PDF page rendering')`; on any failure that page is drawn as without
+  native (the worker, else the page thread). A copy that fails to open leaves the document on
+  the WASM path.
+- **The page's thread.** The native commands are called from the page, where pages and OCR
+  are drawn; no worker calls them, so the worker-to-page route of the ONNX work is not needed
+  here.
+
+Acceptance (Rust, `src/native/pdf_render_tests.rs`, with the library staged; without it the
+drawing tests say so and pass): `raster_size_matches_the_pages_renderer`,
+`opens_answers_page_sizes_and_closes`, `refuses_what_it_cannot_draw`,
+`draws_page_one_as_the_wasm_renderer_does` (matrix.pdf page 1 at scale 1 against the WASM
+render in `tests/fixtures/matrix-page1-wasm-scale1.png`, written by
+`apps/pdf/tests/engine/native-render-reference.test.ts`: mean channel difference under 2 and
+under 1 % of pixels off by more than 64; measured 0.46 and 0.55 %, glyph-edge anti-aliasing),
+`png_and_rgba_frames_agree`, `pages_drawn_from_many_threads_match_one_thread`. Vitest
+(`apps/pdf/tests/app/native-pages.test.ts`): `in the desktop app PDF pages are drawn natively
+from a copy of the stored bytes`, `without the native renderer in caps pages are drawn in WASM
+and nothing native is called`, `a page changed in place is drawn in WASM until the store
+installs the next document`, `a native failure draws the page in WASM`, `OCR pages are drawn
+natively at the OCR scale, without annotations or forms, as PNG`.
+
+#### Measured (PDF rendering)
+
+50 pages at 150 dpi (scale 150/72, 1275 × 1650 for A4), three runs each, median (min–max),
+2026-12-10 on the reference machine under other agents' load (load average noted per file).
+Native: `GLADOFFICE_PDF_BENCH=<file> cargo test --release --lib
+native::pdf_render::tests::bench -- --ignored --nocapture` (Rust side only: no webview IPC).
+WASM: `GLADOFFICE_PDF_BENCH=<file> bunx vitest run tests/engine/native-render-reference.test.ts
+--silent=false --reporter=verbose` in `apps/pdf` (Node, the same `renderPage` and
+`encodeRgbaAsPng` as the editor and OCR; pages released after each run, so every run parses
+its pages as the native one does). PNG is the OCR form (render + encode).
+
+| file (pages are text and tables)           | load  | WASM RGBA          | native RGBA, 1 thread | native RGBA, 4 threads | WASM PNG           | native PNG, 1 thread | native PNG, 4 threads |
+| ------------------------------------------ | ----- | ------------------ | --------------------- | ---------------------- | ------------------ | -------------------- | --------------------- |
+| ISO-IEC-29500-1.pdf (5,032 pages, 32 MB)   | 29–57 | 0.84 s (0.78–1.18) | 1.25 s (1.25–1.38)    | 0.94 s (0.86–0.96)     | 7.22 s (7.18–7.83) | 7.06 s (6.42–7.34)   | 2.67 s (2.33–3.61)    |
+| credit_rep_202611.pdf (4,059 pages, 53 MB) | 38–43 | 1.47 s (1.42–1.55) | 1.34 s (0.89–1.36)    | 1.92 s (1.13–2.19)     | 7.74 s (6.70–8.95) | 7.88 s (6.70–8.12)   | 1.91 s (1.89–2.06)    |
+
+Native PNG above is the png crate's `Fast` level. The shipped level is `Fastest` (OCR reads
+the PNG at once on the same machine, so file size does not matter), measured after it:
+
+| native, PNG `Fastest` | load   | 1 thread           | 4 threads          |
+| --------------------- | ------ | ------------------ | ------------------ |
+| ISO-IEC-29500-1.pdf   | 45–68  | 1.70 s (1.44–1.82) | 1.24 s (1.03–1.31) |
+| credit_rep_202611.pdf | 45–134 | 5.88 s (5.57–7.28) | 4.77 s (4.25–5.32) |
+
+The second row ran while the load average climbed to 134 on 20 cores and is not a clean
+number; it is to be measured again on a quiet machine.
+
+Reading:
+
+- **Drawing one page is not faster natively.** Under the one lock the native PDFium draws
+  these pages at about WASM's speed (0.5× to 1.1× across runs at this load); four threads
+  gain only the copy-out. Before the webview's IPC copy of about 8 MB per page is even
+  counted, the native page path does not meet the measurement rule for the editor's pages
+  and thumbnails on these inputs.
+- **OCR's pages are faster natively**, about 4× on the cleanly measured file (render + PNG:
+  1.70 s against WASM's 7.22 s for 50 pages, one at a time as OCR asks for them; 1.3× on the
+  second file under a load of up to 134), almost all from the encoder: the png crate's
+  `Fastest` (fdeflate) against the page's `CompressionStream` deflate. Against the
+  0.8 s per OCR page measured on feat/native-mc-ocr this saves about 0.1 s per page at
+  150 dpi (more at OCR's 300 dpi, four times the pixels).
+- Open question for the owner (report, 2026-12-10): keep the page route on (it frees the
+  PDFium worker, no gain in speed), or switch it off until a heavier corpus (scanned pages,
+  vector maps) or per-process parallel PDFium shows a gain.

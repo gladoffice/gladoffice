@@ -686,7 +686,10 @@ pub fn run() {
             native::libreoffice::native_libreoffice_convert,
             native::ocr::native_ocr_recognize,
             native::ocr::native_ocr_release,
-            native::image_encode::native_image_encode
+            native::image_encode::native_image_encode,
+            native::pdf_render::native_pdf_open,
+            native::pdf_render::native_pdf_render,
+            native::pdf_render::native_pdf_close
         ])
         .setup(|app| {
             native::ocr::init(app.handle());

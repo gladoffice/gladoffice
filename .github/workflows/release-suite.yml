@@ -742,7 +742,7 @@ jobs:
         with:
           packs: all
       - name: Desktop verification script tests
-        run: node --test apps/desktop/scripts/preflight.test.mjs apps/desktop/scripts/verify-deb.test.mjs apps/desktop/scripts/native-notices.test.mjs apps/desktop/scripts/ci.test.mjs apps/desktop/scripts/app-web.test.mjs apps/desktop/scripts/release-assets.test.mjs apps/desktop/scripts/msix.test.mjs apps/desktop/scripts/release-workflow.test.mjs apps/desktop/scripts/apt.test.mjs apps/desktop/scripts/window-frame.test.mjs apps/desktop/scripts/file-associations.test.mjs apps/desktop/scripts/appimage-gst.test.mjs
+        run: node --test apps/desktop/scripts/preflight.test.mjs apps/desktop/scripts/verify-deb.test.mjs apps/desktop/scripts/native-notices.test.mjs apps/desktop/scripts/ci.test.mjs apps/desktop/scripts/app-web.test.mjs apps/desktop/scripts/release-assets.test.mjs apps/desktop/scripts/msix.test.mjs apps/desktop/scripts/release-workflow.test.mjs apps/desktop/scripts/apt.test.mjs apps/desktop/scripts/window-frame.test.mjs apps/desktop/scripts/file-associations.test.mjs apps/desktop/scripts/appimage-gst.test.mjs apps/desktop/scripts/pdfium.test.mjs apps/desktop/scripts/onnxruntime.test.mjs apps/desktop/scripts/tesseract.test.mjs
       # Native prerequisite probes currently cover Linux only. macOS/Windows
       # readiness is established by their own Cargo tests and bundle build below.
       - name: Linux desktop preflight
@@ -766,6 +766,20 @@ jobs:
         run: |
           rustup component add clippy
           cargo clippy --locked --manifest-path apps/desktop/src-tauri/Cargo.toml --all-targets -- -D warnings
+      # the native libraries the bundles ship, staged as desktop-release.yml does
+      # (docs/spec/native-compute.md: ONNX Runtime, OCR, PDF rendering)
+      - name: ONNX Runtime
+        shell: bash
+        run: |
+          node apps/desktop/scripts/onnxruntime.mjs stage "$(rustc -vV | sed -n 's/^host: //p')" apps/desktop/src-tauri/target/onnxruntime
+      - name: Tesseract
+        shell: bash
+        run: |
+          node apps/desktop/scripts/tesseract.mjs build "$(rustc -vV | sed -n 's/^host: //p')" apps/desktop/src-tauri/target/tesseract
+      - name: PDFium
+        shell: bash
+        run: |
+          node apps/desktop/scripts/pdfium.mjs stage "$(rustc -vV | sed -n 's/^host: //p')" apps/desktop/src-tauri/target/pdfium
       - name: Desktop bundle
         working-directory: apps/desktop
         env:

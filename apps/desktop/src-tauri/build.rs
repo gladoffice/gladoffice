@@ -71,6 +71,9 @@ pub const COMMANDS: &[&str] = &[
     "native_ocr_recognize",
     "native_ocr_release",
     "native_image_encode",
+    "native_pdf_open",
+    "native_pdf_render",
+    "native_pdf_close",
 ];
 
 /// The content origin's pages (docs/spec/architecture.md, Outside content), built by the web
@@ -114,15 +117,16 @@ fn embed_usercontent() {
 
 fn main() {
     embed_usercontent();
-    // the desktop bundles' ONNX Runtime and Tesseract folders must exist for any build and
-    // bundle (Windows reads its resources at build time); the release workflow fills them
-    // (scripts/onnxruntime.mjs, scripts/tesseract.mjs), other builds leave them empty and the
-    // app then has no native inference and uses an installed Tesseract or tesseract.js
+    // the desktop bundles' ONNX Runtime, Tesseract and PDFium folders must exist for any build
+    // and bundle (Windows reads its resources at build time); the release workflow fills them
+    // (scripts/onnxruntime.mjs, scripts/tesseract.mjs, scripts/pdfium.mjs), other builds leave
+    // them empty and the app then uses its web paths, or an installed Tesseract
     // (native-compute.md)
     let os = std::env::var("CARGO_CFG_TARGET_OS").unwrap_or_default();
     if matches!(os.as_str(), "windows" | "linux" | "macos") {
         std::fs::create_dir_all("target/onnxruntime").expect("the ONNX Runtime folder");
         std::fs::create_dir_all("target/tesseract").expect("the Tesseract folder");
+        std::fs::create_dir_all("target/pdfium").expect("the PDFium folder");
     }
     tauri_build::try_build(
         tauri_build::Attributes::new()

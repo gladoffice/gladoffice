@@ -268,6 +268,20 @@ licences (tesseract-LICENSE, leptonica-LICENSE). Without it the app may use a Te
 5 already installed on the user's system. The language data are the same tessdata_fast files
 the web app serves (Apache-2.0).
 
+Desktop PDF page rendering
+
+The desktop app (apps/desktop) draws PDF pages natively with PDFium chromium/8179
+(https://pdfium.googlesource.com/pdfium, BSD-3-Clause and Apache License 2.0, Copyright 2014
+The PDFium Authors), in the prebuilt shared library of pdfium-binaries
+(https://github.com/bblanchon/pdfium-binaries, packaging under MIT, Copyright 2014-2025 Benoit
+Blanchon), shipped unmodified beside the app with the package's LICENSE and the licences of
+PDFium and of the code built into it (FreeType, HarfBuzz, ICU, libjpeg-turbo, OpenJPEG, libpng,
+zlib, Little CMS, Anti-Grain Geometry 2.3, Abseil, Highway, simdutf, fast_float, dragonbox,
+LLVM libc), through the Rust binding pdfium-render 0.9.7
+(https://github.com/ajrcarey/pdfium-render, MIT OR Apache-2.0, Copyright (c) Alastair Carey).
+pdfium-render is listed with its full licences in the desktop's native notices
+(docs/spec/desktop-native-notices.md).
+
 Optional LibreOffice converter
 
 The optional WebAssembly converter uses LibreOffice under the Mozilla Public

@@ -3,7 +3,8 @@
   "bundle": {
     "resources": {
       "target/onnxruntime/": "onnxruntime/",
-      "target/tesseract/": "tesseract/"
+      "target/tesseract/": "tesseract/",
+      "target/pdfium/": "pdfium/"
     }
   }
 }

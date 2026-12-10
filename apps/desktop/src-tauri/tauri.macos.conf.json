@@ -4,7 +4,8 @@
     "macOS": {
       "files": {
         "Resources/onnxruntime": "./target/onnxruntime",
-        "Resources/tesseract": "./target/tesseract"
+        "Resources/tesseract": "./target/tesseract",
+        "Resources/pdfium": "./target/pdfium"
       }
     }
   },
