@@ -80,6 +80,7 @@
       "paragraphs": [
         "La carpeta del sitio es un ZIP con `index.html`, las demás páginas, CSS y JavaScript compartidos, tokens de diseño y las fuentes e imágenes usadas. Los enlaces entre archivos son relativos, así que el sitio funciona tras extraerlo. Un README describe las páginas para un desarrollador o agente de IA.",
         "El archivo HTML único incluye todos los estilos, scripts, fuentes e imágenes. Cada página pasa a ser una sección y los enlaces entre páginas se convierten en enlaces dentro del archivo.",
+        "La opción **Proyecto Astro** (en Para desarrolladores) exporta el mismo sitio web como proyecto Astro: un archivo `.astro` por página, un archivo JSON por página para editar sus textos, el CSS en `src/styles/` y las imágenes, fuentes y scripts en `public/`. Ejecuten `npm install` y `npm run dev` para trabajar en el proyecto, y `npm run build` para generar un sitio estático.",
         "Una página exportada se dimensiona con CSS desde el primer renderizado, así que no salta al ejecutarse un script. Las páginas con diseño automático se redistribuyen; las demás se escalan a la ventana. Marca **Diseño exacto** para exportar cada página píxel por píxel."
       ]
     }

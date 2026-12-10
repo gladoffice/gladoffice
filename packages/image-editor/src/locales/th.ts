@@ -452,7 +452,7 @@ export default {
   documentInfo: 'ข้อมูลเอกสาร',
   pngTextDamaged: 'ไม่ได้บันทึกรูปภาพ เพราะข้อความหรือโครงสร้าง PNG เสียหาย ({chunk})',
   // English until translated
-  autoTone: 'Auto Tone',
-  autoColor: 'Auto Color',
-  autoEnhance: 'Auto Enhance',
+  autoTone: 'ปรับโทนอัตโนมัติ',
+  autoColor: 'ปรับสีอัตโนมัติ',
+  autoEnhance: 'ปรับปรุงภาพอัตโนมัติ…',
 } satisfies Record<keyof typeof en, string>

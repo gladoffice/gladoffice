@@ -455,7 +455,7 @@ export default {
   pngTextDamaged:
     'L’image n’a pas été enregistrée : le texte ou la structure du PNG est endommagé ({chunk}).',
   // English until translated
-  autoTone: 'Auto Tone',
-  autoColor: 'Auto Color',
-  autoEnhance: 'Auto Enhance',
+  autoTone: 'Tonalité automatique',
+  autoColor: 'Couleur automatique',
+  autoEnhance: 'Amélioration automatique…',
 } satisfies Record<keyof typeof en, string>

@@ -455,7 +455,7 @@ export default {
   pngTextDamaged:
     'Изображение не сохранено: текстовые данные или структура PNG повреждены ({chunk}).',
   // English until translated
-  autoTone: 'Auto Tone',
-  autoColor: 'Auto Color',
-  autoEnhance: 'Auto Enhance',
+  autoTone: 'Автотон',
+  autoColor: 'Автокоррекция цвета',
+  autoEnhance: 'Автоулучшение…',
 } satisfies Record<keyof typeof en, string>

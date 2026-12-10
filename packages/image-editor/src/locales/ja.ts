@@ -454,7 +454,7 @@ export default {
   pngTextDamaged:
     'PNGのテキストまたは構造が破損しているため、画像を保存しませんでした（{chunk}）。',
   // English until translated
-  autoTone: 'Auto Tone',
-  autoColor: 'Auto Color',
-  autoEnhance: 'Auto Enhance',
+  autoTone: '自動階調補正',
+  autoColor: '自動カラー補正',
+  autoEnhance: '自動補正…',
 } satisfies Record<keyof typeof en, string>

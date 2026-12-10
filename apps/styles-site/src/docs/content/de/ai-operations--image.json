@@ -104,5 +104,8 @@
   "a1bf6af62053c5a6": "Fügt die Bilddatei (Pfad) als neue Ebene ein, bei Bedarf verkleinert und zentriert",
   "f50ccc2ab1aab296": "Hintergrund entfernen › Nach Farbe, ohne Modell: Ebenenpixel mit ähnlicher Farbe werden transparent, entweder nur vom Bildrand aus erreichbare (fromEdges, Standard) oder alle. Die Schnittkante wird weich ausgeblendet. Abgelehnt, wenn kein Pixel eine ähnliche Farbe hat",
   "e48f764f45d13d00": "Text erkennen (OCR): Liest den Text aus dem sichtbaren Bild oder bei vorhandener Auswahl aus deren Rechteck. Ausgabe zeilenweise, mit Leerzeilen zwischen Blöcken. addLayers fügt jede Zeile zusätzlich an ihrer Position als Textebene ein. Dauert einige Sekunden und benötigt die Texterkennung mit ihren Sprachdateien, die in der GladOffice-App läuft",
-  "4f8fe39e8231c4ca": "Leeres Bild dieser Größe: erste Operation eines Stapels für ein neues Bild ohne Verlauf (image apply: noch nicht vorhandene Datei)"
+  "4f8fe39e8231c4ca": "Leeres Bild dieser Größe: erste Operation eines Stapels für ein neues Bild ohne Verlauf (image apply: noch nicht vorhandene Datei)",
+  "c073d2331fe82abe": "Bild › Auto-Tonwertkorrektur: Passt die Tonwerte anhand des Ebenenhistogramms an (an beiden Enden je 0.1 % beschnitten, gleiche Punkte für alle Kanäle, Gammakorrektur in Richtung Mittelgrau); nur innerhalb der Auswahl, ohne Farbverschiebung",
+  "9c598aa4dc6896d9": "Bild › Auto-Farbkorrektur: Neutralisiert den Farbstich über die aus den Mitteltönen ermittelte Verstärkung jedes Kanals und korrigiert dann den Kontrast wie bei der Auto-Tonwertkorrektur; nur innerhalb der Auswahl",
+  "2fcc876b193f8675": "Bild › Automatisch verbessern: Misst Belichtung, Farbstich, Bildrauschen und Unschärfe und wendet die nötigen Anpassungen in einem Schritt in dieser Reihenfolge an: Rauschen reduzieren → Tonwertkorrektur → Temperatur/Farbton → Unscharf maskieren. analyse gibt die Befunde und die vorgesehenen Werte zurück, ohne etwas zu ändern"
 }

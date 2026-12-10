@@ -455,7 +455,7 @@ export default {
   documentInfo: 'दस्तावेज़ की जानकारी',
   pngTextDamaged: 'तस्वीर सहेजी नहीं गई: उसके PNG टेक्स्ट या संरचना में खराबी है ({chunk})।',
   // English until translated
-  autoTone: 'Auto Tone',
-  autoColor: 'Auto Color',
-  autoEnhance: 'Auto Enhance',
+  autoTone: 'ऑटो टोन',
+  autoColor: 'ऑटो कलर',
+  autoEnhance: 'ऑटो सुधार…',
 } satisfies Record<keyof typeof en, string>

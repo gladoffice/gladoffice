@@ -80,6 +80,7 @@
       "paragraphs": [
         "Folder laman web ialah ZIP dengan `index.html`, halaman lain, CSS dan JavaScript dikongsi, token reka bentuk serta fon dan imej yang digunakan halaman. Pautan antara fail adalah relatif, jadi laman berfungsi selepas diekstrak. README menerangkan halaman untuk pembangun atau ejen AI.",
         "Fail HTML tunggal membawa setiap gaya, skrip, fon dan imej dalam satu fail. Setiap halaman menjadi seksyen, dan pautan antara halaman menjadi pautan dalam fail.",
+        "Pilihan **Projek Astro** (di bawah Untuk pembangun) mengeksport laman web yang sama sebagai projek Astro: setiap halaman mempunyai satu fail `.astro`, teks setiap halaman boleh disunting dalam fail JSON, CSS berada dalam `src/styles/`, manakala gambar, fon dan skrip berada dalam `public/`. Jalankan `npm install` dan `npm run dev` untuk membangunkan laman itu, atau `npm run build` untuk membina laman statik.",
         "Saiz halaman dieksport ditentukan oleh CSS sejak paparan pertama, jadi ia tidak melompat apabila skrip berjalan. Halaman dengan tataletak automatik mengalir semula; halaman tanpanya diskalakan mengikut tetingkap. Tandakan **Susun atur tepat** untuk mengeksport setiap halaman piksel demi piksel."
       ]
     }
