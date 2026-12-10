@@ -83,6 +83,8 @@ test('desktop preflight requires the custom MIME and existing license directory 
     '/usr/share/doc/gladoffice/native-licenses': './target/native-notices',
     // the apt repository's key, which the postinst installs (docs/spec/desktop.md, Apt repository)
     '/usr/share/gladoffice/gladoffice.gpg': '../apt/gladoffice.gpg',
+    // Tesseract, built by scripts/tesseract.mjs (docs/spec/native-compute.md, OCR)
+    '/usr/lib/gladoffice/tesseract': './target/tesseract',
   })
   const config = structuredClone(sources.config)
   config.bundle.linux.deb.files = {}
