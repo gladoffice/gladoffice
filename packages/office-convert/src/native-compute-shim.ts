@@ -57,9 +57,11 @@ export async function invokeNative(
 ): Promise<Uint8Array> {
   const tauri = app()
   if (!tauri) throw new Error('No desktop app.')
-  const headers =
-    meta === undefined ? undefined : { 'x-native-meta': encodeURIComponent(JSON.stringify(meta)) }
-  const answer = await tauri.__TAURI_INTERNALS__!.invoke<ArrayBuffer>(cmd, bytes, { headers })
+  const options =
+    meta === undefined
+      ? undefined
+      : { headers: { 'x-native-meta': encodeURIComponent(JSON.stringify(meta)) } }
+  const answer = await tauri.__TAURI_INTERNALS__!.invoke<ArrayBuffer>(cmd, bytes, options)
   return new Uint8Array(answer)
 }
 
