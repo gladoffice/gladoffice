@@ -6,8 +6,10 @@
  * module, so callers import it on first use only.
  */
 import { createWorker, OEM, type Worker } from 'tesseract.js'
+import { nativeOcrFor, nativeOcrWorker } from './native'
 
-export type { Worker as OcrWorker } from 'tesseract.js'
+/** tesseract.js's worker, or the desktop app's own Tesseract behind the same calls. */
+export type OcrWorker = Pick<Worker, 'recognize' | 'terminate'>
 
 export interface OcrWord {
   text: string
@@ -39,16 +41,29 @@ export interface OcrAssets {
   cacheMethod?: string
 }
 
+/** The desktop app's Tesseract when it has the languages (native-compute.md, OCR), else tesseract.js. */
 export async function createOcrWorker(
   langs: string[],
   assets: OcrAssets = {},
   onProgress?: (p: OcrProgress) => void,
+): Promise<OcrWorker> {
+  const { langPath } = assets
+  if (!langPath) throw new Error('OCR language data path is not configured')
+  if (await nativeOcrFor(langs))
+    return nativeOcrWorker(langs, langPath, () => createWasmWorker(langs, assets, onProgress))
+  return createWasmWorker(langs, assets, onProgress)
+}
+
+async function createWasmWorker(
+  langs: string[],
+  assets: OcrAssets,
+  onProgress?: (p: OcrProgress) => void,
 ): Promise<Worker> {
-  if (!assets.langPath) throw new Error('OCR language data path is not configured')
   const options: Record<string, unknown> = {
     gzip: true,
     langPath: assets.langPath,
-    logger: (msg: { status: string; progress: number }) => onProgress?.({ status: msg.status, progress: msg.progress }),
+    logger: (msg: { status: string; progress: number }) =>
+      onProgress?.({ status: msg.status, progress: msg.progress }),
   }
   if (assets.workerPath) options.workerPath = assets.workerPath
   if (assets.corePath) options.corePath = assets.corePath
@@ -57,7 +72,8 @@ export async function createOcrWorker(
 }
 
 function imageInput(png: Uint8Array): Blob | Buffer {
-  if (typeof process === 'undefined' || !process.versions?.node) return new Blob([png as BlobPart], { type: 'image/png' })
+  if (typeof process === 'undefined' || !process.versions?.node)
+    return new Blob([png as BlobPart], { type: 'image/png' })
   return Buffer.from(png.buffer, png.byteOffset, png.byteLength)
 }
 
@@ -69,7 +85,9 @@ interface Bbox {
 }
 /** the part of tesseract.js's result this module reads */
 export interface OcrBlocks {
-  blocks?: { paragraphs: { lines: { words: { text: string; bbox: Bbox; confidence: number }[] }[] }[] }[] | null
+  blocks?:
+    | { paragraphs: { lines: { words: { text: string; bbox: Bbox; confidence: number }[] }[] }[] }[]
+    | null
 }
 
 /** the words of a recognition result, each with its block and line */
@@ -90,8 +108,12 @@ export function wordsOf(data: OcrBlocks): OcrWord[] {
 }
 
 /** Recognise a PNG image and return its words. */
-export async function recognizeImage(worker: Worker, png: Uint8Array): Promise<OcrWord[]> {
-  const { data } = await worker.recognize(imageInput(png) as never, {}, { blocks: true, text: false })
+export async function recognizeImage(worker: OcrWorker, png: Uint8Array): Promise<OcrWord[]> {
+  const { data } = await worker.recognize(
+    imageInput(png) as never,
+    {},
+    { blocks: true, text: false },
+  )
   return wordsOf(data as OcrBlocks)
 }
 
@@ -132,7 +154,7 @@ export async function recognizeBestOrientation(
   const read = async (rotation: OcrRotation): Promise<OcrPass> => {
     beforePass?.()
     const raster = await render(rotation)
-    const words = await recognizeImage(worker as Worker, raster.png)
+    const words = await recognizeImage(worker as OcrWorker, raster.png)
     return { ...raster, rotation, words, score: passScore(words) }
   }
   let best = await read(0)

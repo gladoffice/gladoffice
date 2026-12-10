@@ -1099,6 +1099,7 @@
       "name": "@gladoffice/ocr",
       "version": "0.1.0",
       "dependencies": {
+        "@gladoffice/platform": "*",
         "tesseract.js": "^7.0.0",
         "tesseract.js-core": "^7.0.0",
       },
