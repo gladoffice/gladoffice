@@ -9,6 +9,7 @@
  */
 import { downloadBytes, forgetStored, loadFile, readList } from '@gladoffice/heavy-files'
 import {
+  hasNative,
   openOrt,
   readOrt,
   runtimeBytes,
@@ -20,6 +21,8 @@ import { G2P_FILES, loadG2P } from './g2p/load'
 import { MODEL_FILE, ortModel, voiceFile } from './model'
 import { SPEECH_CACHE, speechHandler, type OpenSpeech, type TtsRequest } from './protocol'
 import { readVoice } from './synth'
+
+let nativeFailed = false
 
 const open: OpenSpeech = async ({ folder, ort }, progress, signal) => {
   const fetching = { signal }
@@ -40,10 +43,23 @@ const open: OpenSpeech = async ({ folder, ort }, progress, signal) => {
       executionProviders: [backend],
       graphOptimizationLevel: 'all',
     })
+    if (backend === 'native') {
+      // a native run that fails sends this worker's next open to WebAssembly
+      const run = session.run.bind(session)
+      session.run = ((...args: Parameters<typeof run>) =>
+        run(...args).catch((error: unknown) => {
+          nativeFailed = true
+          throw error
+        })) as typeof session.run
+    }
     return { model: ortModel(onnx, session), byName: new Map(files) }
   }
   // the proof of concept found WebGPU no faster for this model, so it is never tried
-  const { model, byName } = await withBackend(openOn, async () => false)
+  const { model, byName } = await withBackend(
+    openOn,
+    async () => false,
+    async () => !nativeFailed && (await hasNative()),
+  )
   const voices = new Map<string, Promise<Float32Array>>()
   const speech: OpenedSpeech = {
     model,

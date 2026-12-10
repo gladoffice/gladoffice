@@ -29,7 +29,7 @@ function frame(meta: unknown, bytes: Uint8Array = new Uint8Array(0)): Uint8Array
 const loaded = (outputs: string[]) =>
   json({
     session: 7,
-    provider: 'cpu',
+    provider: 'cuda',
     inputs: [{ name: 'a', dtype: 'float32', dims: [-1] }],
     outputs: outputs.map((name) => ({ name, dtype: 'float32', dims: [-1] })),
   })
@@ -54,6 +54,7 @@ function echoRuntime() {
 
 afterEach(() => {
   vi.restoreAllMocks()
+  vi.unstubAllGlobals()
   delete (globalThis as { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__
 })
 
@@ -105,6 +106,51 @@ describe('native ONNX session', () => {
     const session = await NativeSession.create(short, new Uint8Array(1))
     await expect(session.run({})).rejects.toThrow(/cut short/)
   })
+
+  it('asks for a GPU provider only, and refuses and releases a CPU session', async () => {
+    const { invoke, calls } = echoRuntime()
+    await NativeSession.create(invoke, new Uint8Array(1))
+    expect(calls[0]!.meta).toEqual({ providers: ['cuda', 'directml', 'coreml'] })
+    const cpu: NativeInvoke = async (cmd, bytes, meta) =>
+      cmd === 'native_onnx_load'
+        ? json({ session: 9, provider: 'cpu', inputs: [], outputs: [] })
+        : invoke(cmd, bytes, meta)
+    calls.length = 0
+    await expect(NativeSession.create(cpu, new Uint8Array(1))).rejects.toThrow(/CPU/)
+    expect(calls).toEqual([{ cmd: 'native_onnx_release', meta: { session: 9 } }])
+  })
+
+  it('opens the model again, once, when the app closed its session', async () => {
+    const { invoke, calls } = echoRuntime()
+    let closed = true
+    const evicting: NativeInvoke = async (cmd, bytes, meta) => {
+      if (cmd === 'native_onnx_run' && closed) {
+        closed = false
+        throw new Error('The session is not open.')
+      }
+      return invoke(cmd, bytes, meta)
+    }
+    const model = new Uint8Array([4, 2])
+    const session = await NativeSession.create(evicting, model)
+    const feed = { a: new NativeTensor('float32', Float32Array.from([1]), [1]) }
+    expect(Object.keys(await session.run(feed))).toEqual(['out_a'])
+    expect(calls.map(({ cmd }) => cmd)).toEqual([
+      'native_onnx_load',
+      'native_onnx_load',
+      'native_onnx_run',
+    ])
+    // any other failure, or a second closed session in a row, is the caller's
+    const failing: NativeInvoke = async (cmd, bytes, meta) =>
+      cmd === 'native_onnx_run'
+        ? Promise.reject(new Error('CUDA out of memory'))
+        : invoke(cmd, bytes, meta)
+    await expect((await NativeSession.create(failing, model)).run(feed)).rejects.toThrow(/memory/)
+    const gone: NativeInvoke = async (cmd, bytes, meta) =>
+      cmd === 'native_onnx_run'
+        ? Promise.reject(new Error('The session is not open.'))
+        : invoke(cmd, bytes, meta)
+    await expect((await NativeSession.create(gone, model)).run(feed)).rejects.toThrow(/not open/)
+  })
 })
 
 describe('the native runtime first', () => {
@@ -150,18 +196,63 @@ describe('the page serves a worker its native calls', () => {
   /** the page in a desktop app whose ONNX Runtime has `providers` */
   async function inApp(providers: string[]) {
     vi.resetModules()
+    let session = 0
     const invoke = vi.fn(async (cmd: string, _args?: unknown, _options?: unknown) =>
       cmd === 'native_caps'
         ? { version: 1, onnx: { providers }, sheets: false, libreoffice: null }
-        : new Uint8Array([5, 6]).buffer,
+        : cmd === 'native_onnx_load'
+          ? json({ session: ++session, provider: 'cuda', inputs: [], outputs: [] }).buffer
+          : new Uint8Array([5, 6]).buffer,
     )
     ;(globalThis as { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__ = { invoke }
     const { serveNativeOnnx: serve } = await import('../src/native-page')
     const posted: { type: string; port: MessagePort | null }[] = []
-    serve({ postMessage: (message: never) => void posted.push(message) } as unknown as Worker)
+    const terminated = vi.fn()
+    const worker = {
+      postMessage: (message: never) => void posted.push(message),
+      terminate: terminated,
+    } as unknown as Worker
+    serve(worker)
     await vi.waitFor(() => expect(posted).toHaveLength(1))
-    return { invoke, port: posted[0]!.port }
+    return { invoke, port: posted[0]!.port, worker, terminated }
   }
+
+  /** a worker's call through its port */
+  const callOn = (port: MessagePort, id: number, cmd: string, meta: unknown = { session: 3 }) =>
+    new Promise<{ id: number; bytes?: Uint8Array; error?: string }>((resolve) => {
+      port.onmessage = ({ data }) => resolve(data)
+      port.postMessage({ id, cmd, bytes: new Uint8Array([1]), meta })
+    })
+
+  it('releases the sessions a worker left open when it is terminated or the page goes', async () => {
+    // the page's window, whose pagehide the page listens to (Node's globalThis has none)
+    const page = new EventTarget()
+    vi.stubGlobal('addEventListener', page.addEventListener.bind(page))
+    vi.stubGlobal('removeEventListener', page.removeEventListener.bind(page))
+    const { invoke, port, worker, terminated } = await inApp(['cuda', 'cpu'])
+    for (const id of [1, 2, 3]) await callOn(port!, id, 'native_onnx_load', {})
+    await callOn(port!, 4, 'native_onnx_release', { session: 2 })
+    const released = () =>
+      invoke.mock.calls
+        .filter(([cmd]) => cmd === 'native_onnx_release')
+        .map(([, , options]) =>
+          JSON.parse(
+            decodeURIComponent(
+              (options as { headers: Record<string, string> }).headers['x-native-meta']!,
+            ),
+          ),
+        )
+    expect(released()).toEqual([{ session: 2 }])
+    page.dispatchEvent(new Event('pagehide'))
+    await vi.waitFor(() =>
+      expect(released()).toEqual([{ session: 2 }, { session: 1 }, { session: 3 }]),
+    )
+    await callOn(port!, 5, 'native_onnx_load', {})
+    worker.terminate()
+    expect(terminated).toHaveBeenCalledOnce()
+    await vi.waitFor(() => expect(released().at(-1)).toEqual({ session: 4 }))
+    port!.close()
+  })
 
   it('in the desktop app with only the CPU, says there is none', async () => {
     expect((await inApp(['cpu'])).port).toBeNull()

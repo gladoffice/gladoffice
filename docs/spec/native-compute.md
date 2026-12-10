@@ -285,8 +285,10 @@ code; only the runtime they open changes. `@gladoffice/heavy-files/ort` has a th
 
 - **One adapter.** `openOrt(folder, 'native', …)` downloads nothing and answers the subset of
   onnxruntime-web the models use (`packages/heavy-files/src/native-onnx.ts`):
-  `InferenceSession.create(model)` (`native_onnx_load` with the model's bytes; no options: the
-  providers and threads are the app's defaults), a session's `inputNames`, `outputNames`,
+  `InferenceSession.create(model)` (`native_onnx_load` with the model's bytes and
+  `{ "providers": ["cuda", "directml", "coreml"] }`: a GPU or nothing, since native on the
+  CPU is no faster than WebAssembly and slower than WebGPU; an answer whose `provider` is
+  `cpu` is released and refused, so the model takes its web path), a session's `inputNames`, `outputNames`,
   `run(feeds)` (`native_onnx_run`, the feeds' bytes one after another, `offset` and `length`
   in the metadata, the answer's frame decoded into tensors by name) and `release()`
   (`native_onnx_release`), and `new Tensor(type, data, dims)` for `float32`, `int64`,
@@ -317,9 +319,16 @@ code; only the runtime they open changes. `@gladoffice/heavy-files/ort` has a th
   `native_onnx_load`'s bytes are its JSON's UTF-8, which the page parses. The answer's
   `ArrayBuffer` is built in the top window, so in an editor frame it is from another realm:
   `invokeNative` never tests it with `instanceof`. `native_onnx_release` is sent as every other call: `{ "session" }` in
-  `x-native-meta` and an empty body. A release that fails is ignored; the app's four-session
-  cap closes the least recently used. Sessions stay open while their worker lives: across
-  tiles, cut-outs and fills, and for speech until the page goes.
+  `x-native-meta` and an empty body. A release that fails is ignored.
+- **Sessions follow their worker.** Sessions stay open while their worker lives: across
+  tiles, cut-outs and fills, and for speech until the page goes. A worker cannot release on
+  its way out (it is terminated), so the page does: `serveNativeOnnx` keeps the ids its
+  worker's loads answered, and releases those still open when the worker is terminated
+  (`worker.terminate`, as the AI fill does after a minute) and on `pagehide`. The app's
+  four-session cap may still close a live session; a run that answers
+  `The session is not open.` opens the model again (the session keeps its bytes) and runs
+  once more. Speech opens its model again after any failed run, and a failed native run
+  sends that worker to WebAssembly.
 - **float16.** No model here feeds or reads float16 tensors (the fp16 models take and give
   float32); one that did would fall back, never be converted.
 
@@ -329,7 +338,11 @@ and uint8 tensors through a frame`, `refuses float16 before the call, and a tens
 short`, `falls back to onnxruntime-web when the native runtime fails, and warns once`,
 `never tries native without it, and runs native alone when it works`, `says there is none in
 a browser`, `in the desktop app with only the CPU, says there is none`, `in the desktop app,
-hands the worker a port to the ONNX commands only`; (`packages/platform/tests/native-compute.test.ts`)
+hands the worker a port to the ONNX commands only`, `asks for a GPU provider only, and refuses
+and releases a CPU session`, `opens the model again, once, when the app closed its session`,
+`releases the sessions a worker left open when it is terminated or the page goes`;
+(`packages/tts/tests/protocol.test.ts`) `a model that fails to run is opened again for the
+next request`; (`packages/platform/tests/native-compute.test.ts`)
 `invokeNative reads an ArrayBuffer from another realm (an editor frame asks the top window)`;
 (`packages/cutout/tests/upscale-tiles.test.ts`) `the native runtime goes first and moves to
 the web path when it cannot open or run`. E2E in the desktop app (at the first desktop build

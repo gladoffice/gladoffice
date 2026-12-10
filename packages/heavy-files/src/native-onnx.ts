@@ -74,29 +74,59 @@ function decodeOutputs(frame: Uint8Array): Record<string, NativeTensor> {
 
 interface Loaded {
   session: number
+  provider: string
   inputs: { name: string }[]
   outputs: { name: string }[]
+}
+
+// native on the CPU measured about WebAssembly's speed, and WebGPU (where there is one) beats
+// it: a load asks for a GPU provider only, so a GPU that cannot open the model leaves it to
+// the web path (native-compute.md, The page's side)
+const GPU_ONLY = { providers: ['cuda', 'directml', 'coreml'] }
+// Rust's answer for a session it closed (its four-session cap)
+const NOT_OPEN = 'The session is not open.'
+
+async function load(invoke: NativeInvoke, model: Uint8Array): Promise<Loaded> {
+  const answer = await invoke('native_onnx_load', model, GPU_ONLY)
+  const loaded = JSON.parse(new TextDecoder().decode(answer)) as Loaded
+  if (loaded.provider === 'cpu') {
+    await invoke('native_onnx_release', new Uint8Array(0), { session: loaded.session }).catch(
+      () => {},
+    )
+    throw new Error('The native runtime opened the model on the CPU only')
+  }
+  return loaded
 }
 
 export class NativeSession {
   private constructor(
     private readonly invoke: NativeInvoke,
-    private readonly id: number,
+    // kept to open the model again when the app closed its session
+    private readonly model: Uint8Array,
+    private id: number,
     readonly inputNames: readonly string[],
     readonly outputNames: readonly string[],
   ) {}
 
   static async create(invoke: NativeInvoke, model: Uint8Array): Promise<NativeSession> {
-    // the answer is JSON, as the bytes invokeNative carries
-    const answer = await invoke('native_onnx_load', model, {})
-    const { session, inputs, outputs } = JSON.parse(new TextDecoder().decode(answer)) as Loaded
+    const { session, inputs, outputs } = await load(invoke, model)
     const names = (list: { name: string }[]) => list.map(({ name }) => name)
-    return new NativeSession(invoke, session, names(inputs), names(outputs))
+    return new NativeSession(invoke, model, session, names(inputs), names(outputs))
   }
 
   async run(feeds: Record<string, NativeTensor>): Promise<Record<string, NativeTensor>> {
-    const { bytes, meta } = encodeFeeds(this.id, feeds)
-    return decodeOutputs(await this.invoke('native_onnx_run', bytes, meta))
+    const once = () => {
+      const { bytes, meta } = encodeFeeds(this.id, feeds)
+      return this.invoke('native_onnx_run', bytes, meta)
+    }
+    try {
+      return decodeOutputs(await once())
+    } catch (error) {
+      if (!String(error).includes(NOT_OPEN)) throw error
+      // the app closed it for a newer one: open the model again, once
+      this.id = (await load(this.invoke, this.model)).session
+      return decodeOutputs(await once())
+    }
   }
 
   async release(): Promise<void> {
