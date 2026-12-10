@@ -313,7 +313,9 @@ code; only the runtime they open changes. `@gladoffice/heavy-files/ort` has a th
   the CPU native measured about WebAssembly's speed on these models (Measured, above), so a
   CPU-only app keeps the web paths. The worker's calls go through that port to
   `invokeNative` on the page, which passes only `native_onnx_*` commands; the answer's
-  buffer is transferred back. The worker listens for the hello before its own handler and
+  buffer is transferred back. A run's tensors move to the page without a copy (their body is
+  the worker's own); a model's bytes are copied, as the session keeps them to open the model
+  again and the caller's web path opens them when native fails. The worker listens for the hello before its own handler and
   stops it there, so the request handlers never see it; a worker that hears no hello within
   3 s counts as having no native runtime. Moving the models' sessions to the page was the
   alternative; it would split each model's code in two, where the port is one line per page.
@@ -342,7 +344,8 @@ short`, `falls back to onnxruntime-web when the native runtime fails, and warns 
 a browser`, `in the desktop app with only the CPU, says there is none`, `in the desktop app,
 hands the worker a port to the ONNX commands only`, `asks for a GPU provider only, and refuses
 and releases a CPU session`, `opens the model again, once, when the app closed its session`,
-`releases the sessions a worker left open when it is terminated or the page goes`;
+`releases the sessions a worker left open when it is terminated or the page goes`, `hands
+its tiles to the page without a copy and keeps its model`;
 (`packages/tts/tests/protocol.test.ts`) `a model that fails to run is opened again for the
 next request`; (`packages/platform/tests/native-compute.test.ts`)
 `invokeNative reads an ArrayBuffer from another realm (an editor frame asks the top window)`;

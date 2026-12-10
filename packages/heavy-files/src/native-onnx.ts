@@ -188,8 +188,11 @@ export const invokeViaPage: NativeInvoke = async (cmd, bytes, meta) => {
     }
   }
   const id = nextCall++
+  // a run's body is encodeFeeds' own copy, so it moves; a model's bytes are copied, as the
+  // session keeps them to load again and the caller's web fallback opens them
+  const transfer = cmd === 'native_onnx_run' ? [bytes.buffer as ArrayBuffer] : []
   return new Promise((resolve, reject) => {
     waiting.set(id, { resolve, reject })
-    to.postMessage({ id, cmd, bytes, meta })
+    to.postMessage({ id, cmd, bytes, meta }, transfer)
   })
 }

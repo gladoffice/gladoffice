@@ -274,3 +274,38 @@ describe('the page serves a worker its native calls', () => {
     port.close()
   })
 })
+
+describe('a worker calls the page', () => {
+  it('hands its tiles to the page without a copy and keeps its model', async () => {
+    vi.resetModules()
+    vi.stubGlobal('WorkerGlobalScope', { [Symbol.hasInstance]: () => true })
+    let hello: (event: unknown) => void = () => {}
+    vi.stubGlobal('addEventListener', (_type: string, listener: (event: unknown) => void) => {
+      hello = listener
+    })
+    const { NativeSession: Session, invokeViaPage } = await import('../src/native-onnx')
+    const { invoke } = echoRuntime()
+    const sent: { cmd: string; transfer: unknown[] }[] = []
+    const port = {
+      onmessage: null as ((event: { data: unknown }) => void) | null,
+      postMessage(
+        call: { id: number; cmd: string; bytes: Uint8Array; meta: unknown },
+        transfer = [],
+      ) {
+        sent.push({ cmd: call.cmd, transfer })
+        void invoke(call.cmd, call.bytes, call.meta).then((bytes) =>
+          port.onmessage?.({ data: { id: call.id, bytes } }),
+        )
+      },
+    }
+    hello({ data: { type: NATIVE_HELLO, port }, stopImmediatePropagation() {} })
+    const model = new Uint8Array([1, 2, 3])
+    const session = await Session.create(invokeViaPage, model)
+    await session.run({ a: new NativeTensor('float32', new Float32Array([1, 2])) })
+    expect(sent.map(({ cmd, transfer }) => [cmd, transfer.length])).toEqual([
+      ['native_onnx_load', 0],
+      ['native_onnx_run', 1],
+    ])
+    expect(model.byteLength).toBe(3)
+  })
+})
