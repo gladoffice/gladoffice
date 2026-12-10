@@ -167,6 +167,17 @@ plucks, pad, a round bass and a soft kit, Db major, 112 BPM, 55.7 s, with the ol
 moods, uses and tags. Its stored mix carries the gate's common gain (−0.67 dB), so it sits at
 the library level; its name and description come with the next translation batch.
 
+**Slide-deck underscore (owner request, 2026-12-10).** One new piece by Fable 5.2 made to sit
+under a talk or a self-running deck: `presentation-underscore-f2` "Speaker Notes" (author
+"Claude Fable 5.2 medium", job `presentation-underscore-fable-two`), the style's first piece
+without drums and its slowest: E major, 84 BPM, 32 bars (91.4 s), electric piano, a two-bar
+nylon guitar figure, finger bass, far-back strings and a few vibraphone notes; moods `calm`,
+`steady`, `focused`; uses slides, background, study and video; tags `business`, `tutorial`. It
+loops: bar 1 starts in the groove and bar 32 is the turnaround (B7sus4 back to E), with no
+ending, ritardando or fade. The style is not in the generator's style files, so the job was
+added from a source folder whose `styles.json` holds the style's definition. Its name and
+description come with the next translation batch.
+
 **Video scores (owner decision, 2026-11-25).** A piece whose meta says `"collection":
 "video-score"` is a video score (Collections, Video scores): the soundtracks composed for the
 video templates, ids `video-score-001`, … . It still names an ordinary `style` (an existing
