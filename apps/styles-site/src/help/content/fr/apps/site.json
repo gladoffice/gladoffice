@@ -80,6 +80,7 @@
       "paragraphs": [
         "Le dossier du site est un ZIP avec `index.html`, les autres pages, CSS et JavaScript partagés, variables de design, polices et images utilisées. Les liens entre fichiers sont relatifs : le site fonctionne après extraction. Un README décrit les pages pour un développeur ou un agent IA.",
         "Le fichier HTML unique contient tous les styles, scripts, polices et images. Chaque page devient une section, et les liens entre pages des liens internes au fichier.",
+        "L’option **Projet Astro** (sous Pour les développeurs) exporte le même site sous forme de projet Astro : un fichier `.astro` par page, un fichier JSON par page pour en modifier les textes, le CSS dans `src/styles/` et les images, polices et scripts dans `public/`. Exécutez `npm install` puis `npm run dev` pour travailler sur le projet, et `npm run build` pour générer un site statique.",
         "Une page exportée est dimensionnée par CSS dès le premier affichage : elle ne saute pas à l’exécution d’un script. Les pages en mise en page automatique se réorganisent ; les autres s’adaptent à la fenêtre par mise à l’échelle. Cochez **Disposition exacte** pour une exportation pixel pour pixel."
       ]
     }

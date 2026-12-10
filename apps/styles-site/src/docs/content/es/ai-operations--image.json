@@ -104,5 +104,8 @@
   "a1bf6af62053c5a6": "Añade un archivo de imagen (ruta) como capa nueva, reducida para que quepa y centrada",
   "f50ccc2ab1aab296": "Quitar fondo › Por color, sin modelo: vuelve transparentes los píxeles de la capa próximos al color, ya sea los conectados con los bordes de la imagen (fromEdges, por defecto) o todos. Suaviza el borde del recorte. Se rechaza si ningún píxel se aproxima al color",
   "e48f764f45d13d00": "Reconocer texto (OCR): lee el texto de la imagen tal como se muestra, dentro del rectángulo de selección si existe. Lo devuelve línea por línea, con una línea vacía entre bloques; addLayers añade además cada línea como capa de texto en su posición. Tarda unos segundos y requiere el reconocedor y sus archivos de idioma, que funcionan en la aplicación GladOffice",
-  "4f8fe39e8231c4ca": "Imagen en blanco de este tamaño: primera operación de un lote sobre una imagen nueva sin historial (image apply: archivo que aún no existe)"
+  "4f8fe39e8231c4ca": "Imagen en blanco de este tamaño: primera operación de un lote sobre una imagen nueva sin historial (image apply: archivo que aún no existe)",
+  "c073d2331fe82abe": "Imagen › Tono automático: ajusta los niveles a partir del histograma de la capa (recorta el 0.1 % en cada extremo, usa los mismos puntos en todos los canales y ajusta la gamma hacia el gris medio), sin alterar los colores y solo dentro de la selección",
+  "9c598aa4dc6896d9": "Imagen › Color automático: neutraliza la dominante de color ajustando la ganancia de cada canal según los tonos medios, y luego ajusta el contraste como lo hace Tono automático; solo dentro de la selección",
+  "2fcc876b193f8675": "Imagen › Mejora automática: mide la exposición, la dominante de color, el ruido y la falta de nitidez; luego aplica en un solo paso los ajustes necesarios en este orden: Reducir ruido → Niveles → Temperatura/matiz → Máscara de enfoque. analyse devuelve los resultados y los valores previstos sin modificar nada"
 }

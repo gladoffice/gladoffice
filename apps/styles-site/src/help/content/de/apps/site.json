@@ -80,6 +80,7 @@
       "paragraphs": [
         "Der Website-Ordner ist ein ZIP mit `index.html`, weiteren Seiten, gemeinsamem CSS und JavaScript, Design-Tokens sowie den verwendeten Schriften und Bildern. Links zwischen Dateien sind relativ, sodass die Website nach dem Entpacken funktioniert. Eine README beschreibt die Seiten für Entwickler oder KI-Agenten.",
         "Die einzelne HTML-Datei enthält alle Stile, Skripte, Schriften und Bilder in einer Datei. Jede Seite wird zu einem Abschnitt, und Links zwischen Seiten werden zu Links innerhalb der Datei.",
+        "Die Option **Astro-Projekt** (unter Für Entwickler) exportiert dieselbe Website als Astro-Projekt: Für jede Seite gibt es eine Datei mit der Endung `.astro` und eine JSON-Datei zum Bearbeiten der Texte; das CSS liegt in `src/styles/`, Bilder, Schriften und Skripte in `public/`. Führen Sie `npm install` und `npm run dev` aus, um am Projekt zu arbeiten, und `npm run build`, um eine statische Website zu erstellen.",
         "Eine exportierte Seite wird ab der ersten Darstellung durch CSS dimensioniert und springt daher nicht beim Ausführen eines Skripts. Seiten mit automatischem Layout ordnen sich neu an; andere skalieren zum Fenster. Markieren Sie **Exaktes Layout**, um jede Seite pixelgenau zu exportieren."
       ]
     }

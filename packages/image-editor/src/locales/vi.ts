@@ -452,7 +452,7 @@ export default {
   documentInfo: 'Thông tin tài liệu',
   pngTextDamaged: 'Chưa lưu ảnh vì siêu dữ liệu văn bản hoặc cấu trúc tệp PNG bị hỏng ({chunk}).',
   // English until translated
-  autoTone: 'Auto Tone',
-  autoColor: 'Auto Color',
-  autoEnhance: 'Auto Enhance',
+  autoTone: 'Tự động chỉnh tông màu',
+  autoColor: 'Tự động chỉnh màu',
+  autoEnhance: 'Tự động cải thiện ảnh…',
 } satisfies Record<keyof typeof en, string>

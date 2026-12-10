@@ -2169,7 +2169,7 @@ export default {
   // OpenH264 from Cisco (English until translated; {credit} is never translated)
   'Encoded with {credit}': 'Được mã hóa bằng {credit}',
   'Turn on “{credit}” in Settings › Video export to write MP4.':
-    'Turn on “{credit}” in Settings › Video export to write MP4.',
+    'Bật “{credit}” trong Cài đặt › Xuất video để lưu dưới dạng MP4.',
   'Or turn on “{credit}” in Settings › Video export to write MP4.':
     'Hoặc bật “{credit}” trong Cài đặt › Xuất video để lưu dưới dạng MP4.',
   'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.':

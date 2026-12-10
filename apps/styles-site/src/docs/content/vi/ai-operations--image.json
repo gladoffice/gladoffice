@@ -104,5 +104,8 @@
   "a1bf6af62053c5a6": "đưa tệp ảnh (theo đường dẫn) vào dưới dạng lớp mới, thu nhỏ cho vừa và căn giữa",
   "f50ccc2ab1aab296": "Xóa nền › Theo màu, không dùng mô hình: biến điểm ảnh của lớp gần với màu đã chọn thành trong suốt, chỉ các điểm nối tới mép ảnh (fromEdges, mặc định) hoặc tất cả; làm mềm biên cắt. Từ chối nếu không có điểm ảnh nào gần màu đó",
   "e48f764f45d13d00": "Nhận dạng văn bản (OCR): đọc chữ trên ảnh như đang hiển thị, trong hộp vùng chọn nếu có, rồi trả về kết quả (mỗi dòng chữ một dòng, dòng trống giữa các khối); addLayers còn thêm mỗi dòng vào đúng vị trí dưới dạng lớp văn bản. Mất vài giây; cần bộ nhận dạng văn bản và các tệp ngôn ngữ chạy trong ứng dụng GladOffice",
-  "4f8fe39e8231c4ca": "ảnh trống ở kích thước này: thao tác đầu tiên của lô, trên ảnh mới chưa có lịch sử (image apply: tệp chưa tồn tại)"
+  "4f8fe39e8231c4ca": "ảnh trống ở kích thước này: thao tác đầu tiên của lô, trên ảnh mới chưa có lịch sử (image apply: tệp chưa tồn tại)",
+  "c073d2331fe82abe": "Ảnh › Tự động chỉnh tông màu: chỉnh mức theo biểu đồ phân bố của lớp (cắt 0.1 % ở mỗi đầu, dùng cùng các điểm cho mọi kênh và chỉnh gamma về màu xám trung tính ở giữa dải sáng); không làm lệch màu, chỉ áp dụng trong vùng chọn",
+  "9c598aa4dc6896d9": "Ảnh › Tự động chỉnh màu: khử ám màu (xác định hệ số khuếch đại cho từng kênh dựa trên tông trung gian), rồi chỉnh độ tương phản như lệnh Tự động chỉnh tông màu; chỉ áp dụng trong vùng chọn",
+  "2fcc876b193f8675": "Ảnh › Tự động cải thiện ảnh: đo độ phơi sáng, độ ám màu, độ nhiễu và mức độ thiếu nét, rồi áp dụng các điều chỉnh cần thiết theo thứ tự Giảm nhiễu → Mức → Nhiệt độ màu/Sắc độ → Mặt nạ làm nét trong một bước. Với tùy chọn analyse, lệnh trả về kết quả phân tích và các giá trị dự kiến mà không thay đổi gì"
 }

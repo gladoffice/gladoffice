@@ -80,6 +80,7 @@
       "paragraphs": [
         "Složka webu je ZIP s `index.html`, dalšími stránkami, společným CSS a JavaScript, tokeny návrhu a písmy a obrázky použitými ve stránkách. Odkazy mezi soubory jsou relativní, takže web po rozbalení funguje. README popisuje stránky vývojáři nebo agentovi AI.",
         "Jediný soubor HTML obsahuje všechny styly, skripty, písma i obrázky. Každá stránka se stane oddílem a odkazy mezi stránkami odkazy uvnitř souboru.",
+        "Volba **Projekt Astro** (ve skupině Pro vývojáře) uloží tentýž web jako projekt Astro: každá stránka má svůj soubor `.astro` a texty k úpravám v souboru JSON, styly CSS jsou v `src/styles/` a obrázky, písma a skripty v `public/`. Pro práci na projektu spusťte `npm install` a `npm run dev`, pro sestavení statického webu spusťte `npm run build`.",
         "Exportovaná stránka má velikost určenou CSS od prvního vykreslení, takže při spuštění skriptu nikdy neposkočí. Stránky s automatickým rozložením se přeskupují; ostatní mění měřítko podle okna. Zaškrtněte **Přesné rozvržení**, aby se každá stránka exportovala pixel po pixelu."
       ]
     }

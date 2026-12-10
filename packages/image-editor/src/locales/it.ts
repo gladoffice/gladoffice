@@ -456,7 +456,7 @@ export default {
   pngTextDamaged:
     'L’immagine non è stata salvata: il PNG contiene testo o dati strutturali danneggiati ({chunk}).',
   // English until translated
-  autoTone: 'Auto Tone',
-  autoColor: 'Auto Color',
-  autoEnhance: 'Auto Enhance',
+  autoTone: 'Tono automatico',
+  autoColor: 'Colore automatico',
+  autoEnhance: 'Miglioramento automatico…',
 } satisfies Record<keyof typeof en, string>

@@ -80,6 +80,7 @@
       "paragraphs": [
         "Folder witryny to ZIP z `index.html`, pozostałymi stronami, wspólnym CSS i JavaScript, tokenami projektu oraz czcionkami i obrazami stron. Linki między plikami są względne, więc witryna działa po wypakowaniu. README opisuje strony programiście lub agentowi AI.",
         "Pojedynczy HTML mieści wszystkie style, skrypty, czcionki i obrazy w jednym pliku. Każda strona staje się sekcją, a linki między stronami linkami wewnątrz pliku.",
+        "Opcja **Projekt Astro** (w grupie Dla programistów) zapisuje tę samą witrynę jako projekt Astro: każda strona ma swój plik `.astro` i teksty do edycji w pliku JSON, style CSS są w `src/styles/`, a obrazy, czcionki i skrypty w `public/`. Aby pracować nad projektem, uruchom `npm install` i `npm run dev`, a aby zbudować witrynę statyczną, uruchom `npm run build`.",
         "Eksportowana strona ma rozmiary CSS od pierwszego rysowania, więc nie przeskakuje przy uruchomieniu skryptu. Strony z układem automatycznym dopasowują się; pozostałe skalują do okna. Zaznacz **Dokładny układ**, aby eksportować każdą stronę piksel w piksel."
       ]
     }

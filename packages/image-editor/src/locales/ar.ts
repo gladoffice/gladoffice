@@ -453,7 +453,7 @@ export default {
   documentInfo: 'معلومات المستند',
   pngTextDamaged: 'لم تُحفظ الصورة بسبب تلف النص أو بنية ملف PNG ({chunk}).',
   // English until translated
-  autoTone: 'Auto Tone',
-  autoColor: 'Auto Color',
-  autoEnhance: 'Auto Enhance',
+  autoTone: 'ضبط الدرجات تلقائيا',
+  autoColor: 'ضبط الألوان تلقائيا',
+  autoEnhance: 'تحسين تلقائي…',
 } satisfies Record<keyof typeof en, string>

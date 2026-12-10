@@ -452,7 +452,7 @@ export default {
   documentInfo: 'פרטי המסמך',
   pngTextDamaged: 'התמונה לא נשמרה: הטקסט או המבנה של קובץ ה-PNG פגומים ({chunk}).',
   // English until translated
-  autoTone: 'Auto Tone',
-  autoColor: 'Auto Color',
-  autoEnhance: 'Auto Enhance',
+  autoTone: 'איזון בהירות אוטומטי',
+  autoColor: 'איזון צבע אוטומטי',
+  autoEnhance: 'שיפור אוטומטי…',
 } satisfies Record<keyof typeof en, string>

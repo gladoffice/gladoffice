@@ -454,7 +454,7 @@ export default {
   pngTextDamaged:
     'Gambar tidak disimpan karena data teks dalam PNG atau struktur filenya rusak ({chunk}).',
   // English until translated
-  autoTone: 'Auto Tone',
-  autoColor: 'Auto Color',
-  autoEnhance: 'Auto Enhance',
+  autoTone: 'Atur tonalitas otomatis',
+  autoColor: 'Atur warna otomatis',
+  autoEnhance: 'Sempurnakan secara otomatis…',
 } satisfies Record<keyof typeof en, string>
