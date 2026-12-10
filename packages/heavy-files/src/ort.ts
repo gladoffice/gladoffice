@@ -10,19 +10,13 @@ import type * as Ort from 'onnxruntime-web'
 import { downloadBytes, loadFile, readList, type Fetching, type FileSizes } from './download'
 import { withNativeFallback } from '@gladoffice/platform/native-compute'
 import { hasNative, invokeViaPage, nativeOrt } from './native-onnx'
+import { RUNTIMES } from './runtimes'
 
 export { hasNative } from './native-onnx'
+export { glueOf, RUNTIMES } from './runtimes'
 
-/** each backend's runtime: its script and the WebAssembly binary it loads */
-export const RUNTIMES = {
-  webgpu: { script: 'ort.webgpu.min.mjs', binary: 'ort-wasm-simd-threaded.asyncify.wasm' },
-  wasm: { script: 'ort.wasm.min.mjs', binary: 'ort-wasm-simd-threaded.wasm' },
-} as const
 /** `native` downloads nothing: the desktop app carries its runtime */
 export type Backend = keyof typeof RUNTIMES | 'native'
-
-/** the script's WebAssembly glue, beside it in the folder */
-export const glueOf = (binary: string) => binary.replace(/\.wasm$/, '.mjs')
 
 /** a hardware WebGPU adapter; a software fallback is slower than WebAssembly */
 export async function hasGpu(): Promise<boolean> {

@@ -15,7 +15,7 @@ import { dirname, join } from 'node:path'
 import { gzipSync } from 'node:zlib'
 import type { Plugin } from 'vite'
 import { LIST_FILE, pieceUrls, type FileSizes, type Piece } from './src/download'
-import { glueOf, RUNTIMES } from './src/ort'
+import { glueOf, RUNTIMES } from './src/runtimes'
 
 const PIECE_BYTES = 20 * 1024 * 1024
 /** unpacked bytes per gzipped piece: packed, it stays far under 20 MiB */
