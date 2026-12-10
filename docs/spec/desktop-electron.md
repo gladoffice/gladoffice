@@ -126,6 +126,15 @@ window's own page may call, only listed commands, only on granted paths.
   `gladoffice-content` with `standard`, `secure`, `supportFetchAPI` and `stream`, never
   `bypassCSP`. The `app` handler serves files from the packaged `dist/` (inside the asar)
   and refuses any path outside it (normalised, no `..`, no symlink out), answering 404.
+  The content origin is `gladoffice-content://localhost`, the address `content-frame.ts`
+  already uses for the app; it serves only the page files named in `dist-usercontent/`'s
+  `desktop-headers.json`, each with its own headers, and 404 for anything else. The content
+  pages accept `app://gladoffice` as an app origin (`DESKTOP_APP_ORIGINS`).
+- **Where the files come from.** Packaged: `dist/` and `dist-usercontent/` inside the app's
+  asar. A development run (`bun run --filter @gladoffice/desktop electron:start`, not
+  packaged): the repository's `dist/` and `dist-usercontent/`, or the folders named by
+  `GLADOFFICE_DIST` and `GLADOFFICE_CONTENT_DIST`. In any run, `GLADOFFICE_USER_DATA` names
+  the `userData` folder (the tests' temporary one).
 - **Headers.** Every `app://` response carries the web build's `_headers` policy as the
   desktop variant: the CSP (`BASE_CSP` with our sites, as `siteCsp` makes it today, `ipc:` and
   `http://ipc.localhost` removed), `Cross-Origin-Opener-Policy: same-origin`,
@@ -175,8 +184,16 @@ lazy chunks, workers and WASM load as they do from the web host:
   compatible `Cross-Origin-Embedder-Policy` and `Cross-Origin-Resource-Policy` on its own
   script and on every module it imports, or it fails to start.
 - **Types by extension, as the web host.** `text/javascript` for `.js` and `.mjs`,
-  `application/wasm` for `.wasm` (streaming compile needs it), `text/css`, and the rest as in
-  `apps/web/config/static-headers.ts`; a module script with another type is refused.
+  `application/wasm` for `.wasm` (streaming compile needs it), `text/css`, and the rest from
+  one table, `contentType` in `apps/web/config/static-headers.ts`, which the local static
+  server (`tools/serve-static.mjs`) uses too; an extension it does not list is
+  `application/octet-stream`. A module script with another type is refused.
+- **Inline scripts by hash.** An HTML response's CSP adds the `sha256-` hash of each inline
+  `<script>` in that file (the theme script in `index.html`), as Tauri did for its pages; no
+  `'unsafe-inline'`.
+- **Paths as the web host.** `/` and a folder answer its `index.html`; a path without an
+  extension that names nothing answers `index.html` (the single-page fallback); a host other
+  than `gladoffice` is a 404. `_redirects` is not read: the app opens its routes by hash.
 - **A missing file is a 404, never the app page.** As the deploy's `not_found_handling`, so a
   missing chunk fails as a load error and never as HTML parsed as script.
 - **The app page answers with a query.** `app://gladoffice/?release=…` serves `index.html`

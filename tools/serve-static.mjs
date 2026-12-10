@@ -18,8 +18,8 @@
 import { createHash } from 'node:crypto'
 import { readFileSync, statSync } from 'node:fs'
 import { createServer } from 'node:http'
-import { extname, resolve, sep } from 'node:path'
-import { headersForPath, staticHeadersFile } from '../apps/web/config/static-headers.ts'
+import { resolve, sep } from 'node:path'
+import { contentType, headersForPath, staticHeadersFile } from '../apps/web/config/static-headers.ts'
 
 const pages = process.argv.includes('--pages')
 const [directory = 'dist-tmpl', port = '4175'] = process.argv
@@ -27,22 +27,6 @@ const [directory = 'dist-tmpl', port = '4175'] = process.argv
   .filter((a) => a !== '--pages')
 const root = resolve(directory)
 const rules = staticHeadersFile(resolve(root, '_headers'))
-const types = {
-  '.json': 'application/json',
-  '.webp': 'image/webp',
-  '.png': 'image/png',
-  '.jpg': 'image/jpeg',
-  '.svg': 'image/svg+xml',
-  '.woff2': 'font/woff2',
-  '.txt': 'text/plain; charset=utf-8',
-  '.html': 'text/html; charset=utf-8',
-  '.css': 'text/css; charset=utf-8',
-  '.js': 'text/javascript; charset=utf-8',
-  // module workers and scripts are refused under any other type (the pdf.js worker,
-  // onnxruntime); the host serves both as JavaScript and WebAssembly
-  '.mjs': 'text/javascript; charset=utf-8',
-  '.wasm': 'application/wasm',
-}
 const isFile = (path) => statSync(path, { throwIfNoEntry: false })?.isFile() ?? false
 
 /** the `_redirects` rules: [from, to, status], `*` in `from` and `:splat` in `to` */
@@ -103,7 +87,7 @@ const server = createServer((request, response) => {
   }
   const etag = `"${createHash('sha1').update(body).digest('hex')}"`
   response.setHeader('ETag', etag)
-  response.setHeader('Content-Type', types[extname(file)] ?? 'application/octet-stream')
+  response.setHeader('Content-Type', contentType(file))
   response.setHeader('Content-Length', body.length)
   if (request.headers['if-none-match'] === etag) response.writeHead(304).end()
   else response.writeHead(found.status).end(request.method === 'HEAD' ? undefined : body)

@@ -104,6 +104,8 @@ describe('the content site', () => {
     }
     expect(run(APP)).toEqual(['<p>x</p>'])
     expect(run('tauri://localhost')).toEqual(['<p>x</p>'])
+    expect(run('app://gladoffice')).toEqual(['<p>x</p>'])
+    expect(run('app://other')).toEqual([])
     expect(run('https://attacker.example')).toEqual([])
     expect(run('null')).toEqual([])
     // a local app ten ports down, on the same host, and no other port
