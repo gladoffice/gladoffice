@@ -141,7 +141,8 @@ no new third-party code.
   (`u32::MAX` = no region). `x-native-meta`: `{ "width", "height", "layers", "params" }`,
   `params` the WebAssembly's seven numbers (cut-out 0/1, corner threshold °, length
   threshold px, splice threshold °, simplify tolerance px, max iterations, decimals).
-  Answer: the tracer's text, UTF-8, exactly as the WebAssembly writes it.
+  Answer: the tracer's text, UTF-8, in the WebAssembly's format: the same shapes and labels;
+  outlines may differ by a few nodes (Same result, below).
 - **Caps:** `"trace": true`.
 - **Several cores:** a stacked trace fits each layer alone, so `trace_parallel` makes each
   layer's mask and fits it on up to 8 threads (a shared counter hands out layers one at a
@@ -164,8 +165,15 @@ no new third-party code.
   `nativeCaps()` before its first request and, when `trace` is there, tells the worker; the
   worker then sends each stacked trace's map to the page (`native-trace`), the page runs the
   command and answers with the text or the error (`native-reply`), and `nativeFirst` runs
-  the WebAssembly on any failure (`withNativeFallback`, label `trace`). Cut-out traces and
-  the browser keep the WebAssembly. `tracePicture` and `Core.trace` are asynchronous for it.
+  the WebAssembly on any failure (`withNativeFallback`, label `trace`); after one failure the
+  worker's later traces go straight to the WebAssembly, without another copy of the map.
+  Cut-out traces and the browser keep the WebAssembly. `tracePicture` and `Core.trace` are
+  asynchronous for it. A Cancel ends the worker and drops the native answer, but the native
+  trace cannot be stopped and finishes in the background (about a second at most on the
+  largest maps). A request's transfer list is handed over after the client's first
+  `nativeCaps()` answer, a tick later than before; no caller changes a buffer it transfers.
+- **Layers:** at most one a pixel (each is a region of at least one pixel), so a malformed
+  request cannot make the tracer size a table past the map.
 - **Same result:** the native and the WebAssembly tracer are the same code, but their f64
   maths functions (`atan2`, `sin`, `powi`) come from the system's library natively and from
   Rust's own in WebAssembly, so a corner can fall on the other side of a threshold. The
