@@ -5,6 +5,7 @@
 import { fireEvent, waitFor } from '@testing-library/svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { applyImageOps, imageOpCatalogBody } from '../src/agent'
+import { subject } from '../src/agent/cut-out'
 import { PictureDoc } from '../src/doc'
 import { filters } from '../src/packs/filters'
 import removeScratches from '../src/filters/remove-scratches'
@@ -121,6 +122,27 @@ describe('Blur Background', () => {
     expect(contrast(soft, 18, 20)).toBeLessThan(255)
   })
 
+  it('the cut-out mask of a picture larger than the model covers the whole picture', async () => {
+    // the model sees 2048 × 16: its subject the left quarter
+    const find = async (p: Pixels) =>
+      Uint8ClampedArray.from({ length: p.width * p.height }, (_, q) =>
+        q % p.width < p.width / 4 ? 255 : 0,
+      )
+    const mask = await subject(solid(4096, 32, [9, 9, 9, 255]), find)
+    expect(mask[16 * 4096 + 10]).toBe(255)
+    expect(mask[16 * 4096 + 2000]).toBe(0)
+  })
+
+  it('blur background spreads no subject colour into the background without feather', () => {
+    const p = solid(W, H, [0, 0, 0, 255])
+    const [x0, y0, x1, y1] = SUBJECT as [number, number, number, number]
+    for (let y = y0; y < y1; y++)
+      for (let x = x0; x < x1; x++) p.data.set([255, 255, 255, 255], (y * W + x) * 4)
+    const out = blurred(p, { blur: 6, feather: 0 })
+    expect(at(out, x0 - 1, 20)[0]).toBeLessThanOrEqual(1)
+    expect(at(out, x0, 20)[0]).toBe(255)
+  })
+
   it('blur background runs in the filter worker with the mask as its data', async () => {
     let sent: FilterRequest | undefined
     class StubWorker {
@@ -171,6 +193,23 @@ describe('Blur Background', () => {
     expect(contrast(p, 50, 20)).toBe(255)
     expect(at(p, 25, 20)).toEqual([220, 20, 20, 255])
     await edit(() => doc.undo())
+    expect(contrast(doc.layer.pixels, 6, 20)).toBe(255)
+  })
+
+  it('Repeat Filter finds the subject again: the mask is the layer it acts on', async () => {
+    model.answer = () => Uint8ClampedArray.from(subjectMask())
+    const { $, doc, edit } = mountEditor({ doc: new PictureDoc(W, H, stripes()), packs: [filters] })
+    await clickMenu($, 'filter')
+    await fireEvent.click($('[data-pe-command-blurBackground]')!)
+    await waitFor(() => expect($('[data-pe-dialog] [data-pe-adjust-ok]')).not.toBeNull())
+    await fireEvent.click($('[data-pe-dialog] [data-pe-adjust-ok]')!)
+    await waitFor(() => expect(doc.history.steps).toHaveLength(1))
+    await edit(() => doc.undo())
+    // the subject is now the left third
+    model.answer = () => Uint8ClampedArray.from(boxMask(W, H, [0, 0, 20, H]))
+    await press('f', { ctrlKey: true, altKey: true })
+    await waitFor(() => expect(contrast(doc.layer.pixels, 50, 20)).toBeLessThan(40))
+    expect(model.sent).toHaveLength(2)
     expect(contrast(doc.layer.pixels, 6, 20)).toBe(255)
   })
 

@@ -82,7 +82,7 @@ export function applyFilter(ctx: ToolContext, def: FilterDef, values: FilterValu
 
 function remember(ctx: ToolContext, def: FilterDef, values: FilterValues): void {
   const kept = { ...values }
-  ctx.setLastFilter?.((c) => applyFilter(c, def, kept))
+  ctx.setLastFilter?.((c) => (def.repeat ? def.repeat(c, kept) : applyFilter(c, def, kept)))
 }
 
 /** the dialog's side: Preview, OK and Cancel over the session */

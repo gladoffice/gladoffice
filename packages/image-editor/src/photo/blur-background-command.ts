@@ -5,7 +5,8 @@
 // mask. Cancelled or without a subject, nothing changes and no dialog opens.
 import { isPlatformCancellation } from '@gladoffice/platform'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
-import { hasPixels, openFilter } from '../filters/filter'
+import type { FilterDef, FilterValues } from '../filters/def'
+import { applyFilter, hasPixels, openFilter } from '../filters/filter'
 import type { CommandSurface, ToolContext } from '../tools/context'
 import { subjectMask } from '../tools/select2/subject'
 import { blurBackgroundFilter } from '../filters/blur-background'
@@ -32,13 +33,25 @@ async function findSubject(ctx: ToolContext, surface: CommandSurface): Promise<U
   }
 }
 
+/** the filter for the subject found on `surface`'s layer, or null */
+async function forSubject(ctx: ToolContext, surface: CommandSurface): Promise<FilterDef | null> {
+  const mask = await findSubject(ctx, surface)
+  const layer = surface.target()
+  if (!mask || !layer) return null
+  const { width, height } = layer.pixels
+  return { ...blurBackgroundFilter({ width, height, data: mask }), repeat }
+}
+
+/** Repeat Filter: the subject of the layer it acts on now, then the dialog's values */
+async function repeat(ctx: ToolContext, values: FilterValues): Promise<void> {
+  const def = await forSubject(ctx, ctx.doc.captureSurface())
+  if (def) await applyFilter(ctx, def, values)
+}
+
 export async function blurBackground(
   ctx: ToolContext,
   surface = ctx.doc.captureSurface(),
 ): Promise<void> {
-  const mask = await findSubject(ctx, surface)
-  const layer = surface.target()
-  if (!mask || !layer) return
-  const { width, height } = layer.pixels
-  openFilter(ctx, blurBackgroundFilter({ width, height, data: mask }), surface)
+  const def = await forSubject(ctx, surface)
+  if (def) openFilter(ctx, def, surface)
 }

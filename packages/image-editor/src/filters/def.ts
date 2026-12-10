@@ -4,6 +4,7 @@
 // the command line read the filters without the editor's UI. `filter.ts` adds the dialog.
 import type { Key } from '../i18n'
 import type { Render } from '../adjust/maths'
+import type { ToolContext } from '../tools/context'
 
 /** a filter's values: numbers for sliders, an option's key for a choice, flags for boxes */
 export type FilterValues = Record<string, number | string | boolean>
@@ -50,6 +51,8 @@ export interface FilterDef {
   file?: string
   /** goes with the pixels wherever it runs, the filter worker too */
   data?: FilterData
+  /** Repeat Filter's run when `data` belongs to one layer and must be found again */
+  repeat?(ctx: ToolContext, values: FilterValues): Promise<void>
 }
 
 /** types a filter's definition */

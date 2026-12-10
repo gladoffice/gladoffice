@@ -12,8 +12,11 @@ const MAX_DISC = 8
 const GAMMA = 2.2
 /** 0–255 to linear light, so a highlight spreads into a bright disc as through a lens */
 const LINEAR = Float32Array.from({ length: 256 }, (_, v) => (v / 255) ** GAMMA)
-/** keeps a region with no weighted pixel at all (all subject) from dividing by nothing */
-const FLOOR = 1e-3
+/**
+ * keeps a region with no weighted pixel at all (all subject) from dividing by nothing; small
+ * enough that the subject's pixels add no visible halo where any background is near
+ */
+const FLOOR = 1e-6
 
 /**
  * `src`'s colours blurred by a flat disc of `radius` px, in linear light, each pixel counted
@@ -26,7 +29,7 @@ export function lensBlur(src: Pixels, radius: number, weight?: Float32Array): Fl
   const w = Math.ceil(W / n)
   const h = Math.ceil(H / n)
   // the reduced copy: each cell the weighted sum of its n × n pixels (the disc divides by the weights)
-  const planes = [0, 1, 2, 3].map(() => new Float64Array(w * h))
+  const planes: Float32Array[] = [0, 1, 2, 3].map(() => new Float32Array(w * h))
   for (let y = 0; y < H; y++)
     for (let x = 0; x < W; x++) {
       const q = y * W + x
@@ -40,35 +43,30 @@ export function lensBlur(src: Pixels, radius: number, weight?: Float32Array): Fl
   const half = Int32Array.from({ length: 2 * R + 1 }, (_, i) =>
     Math.floor(Math.sqrt(Math.max(0, r * r - (i - R) ** 2))),
   )
-  // the disc as rows of a running sum: each row of the disc one subtraction
-  const disc = (plane: Float64Array): Float64Array => {
-    const sums = new Float64Array(h * (w + 1))
-    for (let y = 0; y < h; y++) {
-      let s = 0
-      for (let x = 0; x < w; x++) sums[y * (w + 1) + x + 1] = s += plane[y * w + x]!
-    }
-    const out = new Float64Array(w * h)
-    for (let y = 0; y < h; y++)
+  // the disc as rows of a running sum, each source row adding its stretch to the rows it
+  // reaches; the sum is 64-bit, so a stretch of floor-weighted subject pixels beside bright
+  // background is not lost to rounding (one row at a time keeps the memory to the planes)
+  const sums = new Float64Array(w + 1)
+  const disc = (plane: Float32Array): Float32Array => {
+    const out = new Float32Array(w * h)
+    for (let sy = 0; sy < h; sy++) {
+      for (let x = 0; x < w; x++) sums[x + 1] = sums[x]! + plane[sy * w + x]!
       for (let dy = -R; dy <= R; dy++) {
-        const sy = y + dy
-        if (sy < 0 || sy >= h) continue
+        const y = sy - dy
+        if (y < 0 || y >= h) continue
         const hw = half[dy + R]!
-        const row = sy * (w + 1)
         for (let x = 0; x < w; x++)
-          out[y * w + x]! += sums[row + Math.min(w, x + hw + 1)]! - sums[row + Math.max(0, x - hw)]!
+          out[y * w + x]! += sums[Math.min(w, x + hw + 1)]! - sums[Math.max(0, x - hw)]!
       }
+    }
     return out
   }
-  const [rs, gs, bs, ws] = planes.map(disc) as [
-    Float64Array,
-    Float64Array,
-    Float64Array,
-    Float64Array,
-  ]
+  for (let c = 0; c < 4; c++) planes[c] = disc(planes[c]!)
+  const [rs, gs, bs, ws] = planes as [Float32Array, Float32Array, Float32Array, Float32Array]
   const small = new Float32Array(w * h * 3)
   for (let q = 0; q < w * h; q++) {
     const total = ws[q]!
-    if (!total) continue
+    if (!(total > 0)) continue
     small[q * 3] = 255 * (rs[q]! / total) ** (1 / GAMMA)
     small[q * 3 + 1] = 255 * (gs[q]! / total) ** (1 / GAMMA)
     small[q * 3 + 2] = 255 * (bs[q]! / total) ** (1 / GAMMA)

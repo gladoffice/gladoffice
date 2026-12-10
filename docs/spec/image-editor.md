@@ -1936,7 +1936,9 @@ inside the selection, and `image_apply` ops.
   mixes the layer's own pixel (the subject) with the blurred one. The mask is the filter's
   data (`FilterDef.data`, a 0–255 plane): it goes with the pixels to the filter worker (copied,
   each preview sends it again), so the preview (on the zoom's copy, the mask scaled to it) and
-  OK run there as the other filters'. `src/filters/blur-background.ts` (the filter),
+  OK run there as the other filters'. Repeat Filter finds the subject again on the layer it
+  acts on (the mask is that layer's, not the dialog's), then applies the kept values.
+  `src/filters/blur-background.ts` (the filter),
   `src/photo/blur-background.ts` (the pixel maths, shared with the op) and
   `src/photo/blur-background-command.ts` (the row).
 - **Remove Scratches & Dust…** (`data-pe-command-removeScratches`, right after Reduce noise),
@@ -1960,7 +1962,9 @@ inside the selection, and `image_apply` ops.
   fill (PatchMatch, `inpaint`), each group of parts within its own box (parts closer than the
   fill's margin, 2 × Max size + 16 px, share one), in the same worker. Show the mask changes
   only the preview: the found pixels are drawn red instead of filled; OK, Repeat filter and
-  the op treat it as off (a filter field marked `preview`). The Smart fill model is not used
+  the op treat it as off (a filter field marked `preview`). Like every filter's preview it
+  runs on the zoom's copy, so a mark thinner than a screen pixel may show only at a closer
+  zoom; OK finds it at full size. The Smart fill model is not used
   here (it would need its own worker).
 - **Ops:** `blurBackground {blur?, feather?, blurSubject?, layer?}` (alias `invert` →
   `blurSubject`), group picture, needs the cut-out model, rejected when the model finds no
@@ -1978,6 +1982,9 @@ drawn in code with scripted damage, `tests/damaged-photo.ts`):
 - `blur background blurs the background, keeps the subject and bleeds no subject colour into it`
 - `blur the subject instead blurs the subject and keeps the background`
 - `blur background runs in the filter worker with the mask as its data`
+- `blur background spreads no subject colour into the background without feather`
+- `the cut-out mask of a picture larger than the model covers the whole picture`
+- `Repeat Filter finds the subject again: the mask is the layer it acts on`
 - `blur background finds the subject, previews, applies as one undo step and stays inside the selection`
 - `without a subject no dialog opens and nothing changes`
 - `blurBackground is an op of the cut-out model and is rejected without a subject`
