@@ -1882,7 +1882,12 @@ line`.
   the width and between CJK characters (the browser's `overflow-wrap: anywhere` in the live
   box; `layoutLines` the same when drawing, so box and drawing break alike); Enter still
   starts a new paragraph. Lines whose bottom falls below the frame are not drawn, as in
-  Photoshop (the live box shows them past its bottom edge, so nothing typed is lost). Vertical paragraph text wraps at the frame's height into more columns. Runs,
+  Photoshop (the live box shows them past its bottom edge, so nothing typed is lost). Vertical paragraph text wraps at the frame's height into more columns, from the right:
+  its place (`x`) is the frame's right edge and the frame runs left from it (a drag's right
+  side), its width handles sit on the left edge (Left widens it), sideways Latin runs break
+  between words, and columns past the frame's left edge are not drawn. A vertical paragraph
+  text is saved to PSD as point text (its columns as drawn; Photoshop's vertical box text is
+  a later step). Runs,
   effects, Move, free transform and editing again work as for point text (`textAt` keeps
   `frame`); the live box opens at the frame's size. While the box is open (a new
   paragraph text, or one opened again), handles on its right edge, bottom edge and corner
@@ -1900,8 +1905,9 @@ paragraph frame are not drawn`, `PSD round trip keeps a paragraph text's frame`,
 op makes paragraph text with width and height`, `a dragged Text frame opens a box at its width,
 and the text keeps the frame`, `a paragraph box's handles resize its frame, and a reopened
 text shows them`, `a paragraph box's handles resize its frame with the arrow keys and keep the box
-open`. Built so far (branch feat/beta-image-move-proposals): wrapping
-  and the frame's height in the drawing (`drawnLines`), horizontal text only; the Text tool's drag, the live box at
+open`, `vertical paragraph text wraps at the frame height into columns from the right`, `a
+vertical paragraph frame runs left from its right edge, its width handles on the left`. Built so far (branch feat/beta-image-move-proposals): wrapping
+  and the frame's height in the drawing (`drawnLines`), vertical text too; the Text tool's drag, the live box at
   the frame's size and its handles; the AI's
   `width` and `height`; PSD box text (`boxBounds` `[0, 0, width, height]` from the
   transform's origin at the frame's top-left; to be checked in Photoshop).

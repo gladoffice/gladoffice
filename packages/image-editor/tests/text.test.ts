@@ -153,6 +153,19 @@ describe('text pack', () => {
     expect(now.path!.offset).toBe(0)
   })
 
+  it('vertical paragraph text wraps at the frame height into columns from the right', async () => {
+    const doc = new PictureDoc(40, 60, solid(40, 60, [255, 255, 255, 255]))
+    // two 10 px characters a column (25 px high); two 12.5 px columns fit in 25 px, the third not
+    await commitText(context(doc), {
+      ...spec('漢字漢字漢', { vertical: true }),
+      frame: { width: 25, height: 25 },
+    })
+    const fills = log.filter((c) => c.op === 'fill')
+    expect(fills.map((c) => c.text)).toEqual(['漢', '字', '漢', '字'])
+    expect(fills.map((c) => c.at[0])).toEqual([23.75, 23.75, 11.25, 11.25])
+    expect(fills.map((c) => c.at[1])).toEqual([7, 17, 7, 17])
+  })
+
   it('lines below a paragraph frame are not drawn', async () => {
     const doc = new PictureDoc(40, 60, solid(40, 60, [255, 255, 255, 255]))
     // 5 px a character: "aa ", "bb ", "cc" in a 15 px frame; 12.5 px lines, two fit in 26 px

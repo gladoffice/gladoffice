@@ -42,7 +42,10 @@ function startText(
 export function textFrame(ed: EditorState, from: Point, to: Point) {
   const width = Math.max(ed.fontSize, Math.abs(to[0] - from[0]))
   const height = Math.max(ed.fontSize * LINE, Math.abs(to[1] - from[1]))
-  startText(ed, Math.min(from[0], to[0]), Math.min(from[1], to[1]), { width, height })
+  // vertical text's place is its right edge: its columns run from the right
+  const vertical = ed.textBox.extra.vertical === true
+  const x = vertical ? Math.max(from[0], to[0]) : Math.min(from[0], to[0])
+  startText(ed, x, Math.min(from[1], to[1]), { width, height })
 }
 
 /** a click with the Text tool: the text layer under it opens again, else a new box */

@@ -6,7 +6,9 @@ import { fireEvent, waitFor } from '@testing-library/svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { PictureDoc } from '../src/doc'
 import { cssBaseline } from '../src/text/commit'
+import { text2 } from '../src/packs/text2'
 import { mountEditor, press, solid, stubBrowser } from './harness'
+import { pick } from './pick'
 
 beforeEach(stubBrowser)
 afterEach(() => {
@@ -200,6 +202,32 @@ describe('the text box', () => {
     await waitFor(() => expect(doc.layers).toHaveLength(2))
     const frame = doc.layers[1]!.text!.spec.frame!
     expect(frame.width / frame.height).toBeCloseTo(110 / 100)
+  })
+
+  it('a vertical paragraph frame runs left from its right edge, its width handles on the left', async () => {
+    const { $, doc } = mountEditor({ packs: [text2] })
+    await press('t')
+    await waitFor(() => expect($('[data-pe-text-orientation]')).not.toBeNull(), { timeout: 5000 })
+    pick($('[data-pe-text-orientation]'), 'vertical')
+    await textPress($('[data-pe-canvas]')!, [290, 200])
+    const area = await waitFor(() => $<HTMLElement>('[data-pe-text]')!)
+    // the box's place is the frame's right edge (vertical-rl, drawn from the right)
+    const right = parseFloat(area.style.left)
+    expect(area.style.width).toBe('100px')
+    const handle = (which: string) => $<HTMLElement>(`[data-pe-text-handle="${which}"]`)!
+    expect(parseFloat(handle('e').style.left)).toBeCloseTo(right - 100)
+    expect(parseFloat(handle('se').style.left)).toBeCloseTo(right - 100)
+    // Left widens it (to the left), Right narrows it
+    await fireEvent.keyDown(handle('e'), { key: 'ArrowLeft', shiftKey: true })
+    expect(parseFloat(area.style.width)).toBeGreaterThan(100)
+    area.textContent = '漢字'
+    area.focus()
+    await fireEvent.input(area)
+    await fireEvent.keyDown(area, { key: 'Enter', ctrlKey: true })
+    await waitFor(() => expect(doc.layers).toHaveLength(2))
+    const spec = doc.layers[1]!.text!.spec
+    expect(spec.box.extra.vertical).toBe(true)
+    expect(spec.frame!.width).toBeGreaterThan(0)
   })
 
   it("a paragraph box's handles resize its frame with the arrow keys and keep the box open", async () => {

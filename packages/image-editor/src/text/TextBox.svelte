@@ -21,17 +21,21 @@
   let composing = false
 
   type Which = 'e' | 's' | 'se'
-  /** a paragraph frame's handles in screen px: its right edge's middle, its bottom's, its corner (none on a transformed text) */
+  /** a paragraph frame's handles in screen px: its width edge's middle, its bottom's, their corner (none on a transformed text) */
   const handles = $derived.by(() => {
     const t = ed.text
     if (!t?.frame || t.transform) return []
     const { zoom, x, y } = ed.view
-    const [left, top] = [x + t.x * zoom, y + t.y * zoom]
     const [w, h] = [t.frame.width * zoom, t.frame.height * zoom]
+    // a vertical frame grows to the left of its place (its columns run from the right), so
+    // its width handles are on its left edge
+    const vertical = ed.textBox.extra.vertical === true
+    const [left, top] = [x + t.x * zoom - (vertical ? w : 0), y + t.y * zoom]
+    const side = vertical ? left : left + w
     return [
       {
         which: 'e' as const,
-        left: left + w,
+        left: side,
         top: top + h / 2,
         cursor: 'ew-resize',
         label: widthLabel,
@@ -45,9 +49,9 @@
       },
       {
         which: 'se' as const,
-        left: left + w,
+        left: side,
         top: top + h,
-        cursor: 'nwse-resize',
+        cursor: vertical ? 'nesw-resize' : 'nwse-resize',
         label: `${widthLabel}, ${heightLabel}`,
       },
     ]
@@ -61,13 +65,17 @@
     ;(e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId)
     resizing = { which, x: e.clientX, y: e.clientY, ...frame }
   }
+  /** which way the width handle widens the frame: right, or left for vertical text */
+  const grows = () => (ed.textBox.extra.vertical === true ? -1 : 1)
   const widthLabel = $derived(ed.t('width'))
   const heightLabel = $derived(ed.t('height'))
   /** the arrow keys on a focused handle: 1 px a press, 10 with Shift, each edge its own way */
   function keyHandle(e: KeyboardEvent, which: Which) {
     const t = ed.text
     const step = e.shiftKey ? 10 : 1
-    const dx = which === 's' ? 0 : e.key === 'ArrowRight' ? step : e.key === 'ArrowLeft' ? -step : 0
+    const dx =
+      grows() *
+      (which === 's' ? 0 : e.key === 'ArrowRight' ? step : e.key === 'ArrowLeft' ? -step : 0)
     const dy = which === 'e' ? 0 : e.key === 'ArrowDown' ? step : e.key === 'ArrowUp' ? -step : 0
     if (!t?.frame || (!dx && !dy)) return
     e.preventDefault()
@@ -87,7 +95,7 @@
       width:
         resizing.which === 's'
           ? resizing.width
-          : Math.max(size, resizing.width + (e.clientX - resizing.x) / zoom),
+          : Math.max(size, resizing.width + (grows() * (e.clientX - resizing.x)) / zoom),
       height:
         resizing.which === 'e'
           ? resizing.height

@@ -85,27 +85,42 @@ function layout(
     return
   }
   c.textBaseline = 'middle'
+  // a vertical paragraph text: columns wrap at the frame's height, and the ones past its left
+  // edge are not drawn (Tools › Text: Paragraph text)
+  const frame = spec.frame
+  const bottom = frame ? spec.y + frame.height : Infinity
+  const leftmost = frame ? spec.x - frame.width - 0.5 : -Infinity
   let right = spec.x
   for (const { pieces, style } of splitLines(runs, fallback)) {
     const width = Math.max(style.size, ...pieces.map((p) => p.style.size)) * LINE
-    const cx = right - width / 2
-    right -= width
-    let y = spec.y
+    let cx = 0
+    let y = 0
+    const column = () => {
+      cx = right - width / 2
+      right -= width
+      y = spec.y
+    }
+    column()
     for (const piece of pieces) {
       c.font = cssFont(piece.style)
       for (const seg of segments(piece.text)) {
-        if (seg.upright) {
-          c.textAlign = 'center'
-          paint(seg.text, cx, y + piece.style.size / 2, piece.style, piece.style.size, 'upright')
-          y += piece.style.size
-        } else {
-          const along = c.measureText(seg.text).width
-          c.save()
-          c.translate(cx, y)
-          c.rotate(Math.PI / 2)
-          c.textAlign = 'left'
-          paint(seg.text, 0, 0, piece.style, along, 'sideways')
-          c.restore()
+        // sideways runs break between words in a frame
+        const units = seg.upright || !frame ? [seg.text] : (seg.text.match(/\S+\s*|\s+/g) ?? [])
+        for (const unit of units) {
+          const along = seg.upright ? piece.style.size : c.measureText(unit).width
+          if (y + along > bottom + 0.5 && y > spec.y) column()
+          if (right < leftmost) return
+          if (seg.upright) {
+            c.textAlign = 'center'
+            paint(unit, cx, y + piece.style.size / 2, piece.style, along, 'upright')
+          } else {
+            c.save()
+            c.translate(cx, y)
+            c.rotate(Math.PI / 2)
+            c.textAlign = 'left'
+            paint(unit, 0, 0, piece.style, along, 'sideways')
+            c.restore()
+          }
           y += along
         }
       }
