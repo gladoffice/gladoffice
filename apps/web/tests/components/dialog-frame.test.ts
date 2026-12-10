@@ -210,6 +210,20 @@ it("a question without a title, like the browser's confirm, opens on its primary
   dialogs.confirm?.answer(false)
 })
 
+it("an editor's message focuses its OK without a focus ring", () => {
+  const target = document.body.appendChild(document.createElement('div'))
+  component = mount(Dialogs, { target })
+  const primary = target.querySelector<HTMLButtonElement>(
+    '#confirm-dialog .gladoffice-dialog-primary',
+  )!
+  const focus = vi.spyOn(primary, 'focus')
+  void askConfirm({ title: 'Conversion report', message: 'M', confirm: 'OK', alone: true })
+  flushSync()
+  expect(document.activeElement).toBe(primary)
+  expect(focus).toHaveBeenCalledWith({ focusVisible: false })
+  dialogs.confirm?.answer(false)
+})
+
 it('shell: the shell dialog CSS carries no rule that fights the frame', () => {
   const dialog = src('dialog.css')
   const shell = rules(dialog, '.shell-dialog')

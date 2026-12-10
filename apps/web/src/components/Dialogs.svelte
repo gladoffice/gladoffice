@@ -22,11 +22,13 @@
   $effect(() => void showModalWhen(closeDialog, dialogs.close, { cancel: 'cancel' }))
   $effect(() => void showModalWhen(saveDialog, dialogs.saveReady))
   // an untitled question stands for the browser's confirm, and a message with one button for
-  // its alert: OK takes Enter, also when it replaces a question the dialog still shows
+  // its alert: OK takes Enter, also when it replaces a question the dialog still shows. A
+  // script's focus is not keyboard focus (shell.md, Focus): after a dropped file a browser
+  // would ring it; Tab shows the ring as usual
   $effect(() => {
     showModalWhen(confirmDialog, dialogs.confirm, { cancel: 'cancel' })
     if (dialogs.confirm && (!dialogs.confirm.title || dialogs.confirm.alone))
-      confirmPrimary?.focus()
+      confirmPrimary?.focus({ focusVisible: false } as FocusOptions)
     // Chrome and Firefox let the keyboard into a scroller by themselves; WebKitGTK does not,
     // so a message that overflows (Music's Conversion report) takes a tab stop of its own
     const message = confirmMessage

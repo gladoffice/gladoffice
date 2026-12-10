@@ -3976,8 +3976,12 @@ WebKit, so the PDF editor's page stage, which keeps the browser's own ring, show
 the whole document on open (2026-11-17). The editor still holds the focus, so its shortcuts
 work at once, and a focus the user moves with Tab shows its ring as before; the Audio editor,
 whose whole editor takes the keys, showed none and now draws an inset ring in its accent.
+The shell's confirm dialog focuses the OK of an editor's message or an untitled question the
+same way, with `focusVisible: false`: a dropped MIDI file's Conversion report showed a ring on
+OK (2026-12-10); Enter still answers it and Tab shows the ring.
 Acceptance: `a focus handed over shows no focus ring` and `a focus handed over to an editor in
-the page shows no focus ring` (`apps/web/tests/focus-guard.test.ts`);
+the page shows no focus ring` (`apps/web/tests/focus-guard.test.ts`), `an editor's message
+focuses its OK without a focus ring` (`apps/web/tests/components/dialog-frame.test.ts`);
 E2E `e2e/web/focus-on-open.spec.ts`: `<card> opens without a focus ring and Tab shows one`
 over Home's create cards, the Other viewers page and Batch convert, `<kind> opens a file
 without a focus ring and Tab shows one` over the viewers, `<file> dropped opens without a focus
