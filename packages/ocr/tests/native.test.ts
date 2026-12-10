@@ -4,12 +4,16 @@ import { beforeEach, expect, it, vi } from 'vitest'
 const platform = vi.hoisted(() => ({
   caps: null as unknown,
   invokeNative: vi.fn(),
+  events: new Map<string, (payload: unknown) => void>(),
 }))
 const tesseract = vi.hoisted(() => ({ createWorker: vi.fn() }))
 
 vi.mock('@gladoffice/platform/native-compute', () => ({
   nativeCaps: async () => platform.caps,
   invokeNative: platform.invokeNative,
+  onNativeEvent: async (event: string, listener: (payload: unknown) => void) => {
+    platform.events.set(event, listener)
+  },
   withNativeFallback: async <T>(native: () => Promise<T>, wasm: () => Promise<T>) => {
     try {
       return await native()
@@ -83,7 +87,29 @@ it('uses native when caps list every language', async () => {
   const [command, bytes, meta] = platform.invokeNative.mock.calls[0]!
   expect(command).toBe('native_ocr_recognize')
   expect(Array.from(bytes as Uint8Array)).toEqual([137, 80, 78, 71])
-  expect(meta).toEqual({ langs: ['eng', 'deu'], tessdata: 'pdf/tessdata/abc123', format: 'png' })
+  expect(meta).toMatchObject({
+    langs: ['eng', 'deu'],
+    tessdata: 'pdf/tessdata/abc123',
+    format: 'png',
+  })
+})
+
+it('a native page reports its progress as tesseract.js does', async () => {
+  platform.caps = caps(['eng'])
+  const seen: unknown[] = []
+  platform.invokeNative.mockImplementation(async (_command, _bytes, meta: { job: number }) => {
+    const progress = platform.events.get('native-ocr-progress')!
+    progress({ job: meta.job, progress: 40 })
+    progress({ job: meta.job + 1000, progress: 90 }) // another page's
+    progress({ job: meta.job, progress: 100 })
+    return encode(blocks)
+  })
+  const worker = await createOcrWorker(['eng'], assets, (p) => seen.push(p))
+  await recognizeImage(worker, new Uint8Array([1]))
+  expect(seen).toEqual([
+    { status: 'recognizing text', progress: 0.4 },
+    { status: 'recognizing text', progress: 1 },
+  ])
 })
 
 it('stays on tesseract.js when there are no caps or a language is missing', async () => {

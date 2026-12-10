@@ -50,7 +50,12 @@ export async function createOcrWorker(
   const { langPath } = assets
   if (!langPath) throw new Error('OCR language data path is not configured')
   if (await nativeOcrFor(langs))
-    return nativeOcrWorker(langs, langPath, () => createWasmWorker(langs, assets, onProgress))
+    return nativeOcrWorker(
+      langs,
+      langPath,
+      () => createWasmWorker(langs, assets, onProgress),
+      onProgress,
+    )
   return createWasmWorker(langs, assets, onProgress)
 }
 
