@@ -149,10 +149,13 @@ window's own page may call, only listed commands, only on granted paths.
   `standard`, `secure`, `supportFetchAPI`, `corsEnabled`, `stream` and `codeCache`;
   `gladoffice-content` with `standard`, `secure`, `supportFetchAPI` and `stream`, never
   `bypassCSP`. The `app` handler serves files from the packaged `dist/` (inside the asar)
-  and refuses any path outside it (normalised, no `..`, no symlink out), answering 404.
+  and refuses any path outside it (normalised, no `..`, no symlink out, also for the file
+  finally read: a folder's `index.html` or the app page), answering 404.
   The content origin is `gladoffice-content://localhost`, the address `content-frame.ts`
   already uses for the app; it serves only the page files named in `dist-usercontent/`'s
-  `desktop-headers.json`, each with its own headers, and 404 for anything else. The content
+  `desktop-headers.json`, each with its own headers plus `frame-ancestors app://gladoffice`
+  (the file, shared with the mobile app, names no ancestors), and 404 for anything else. A
+  header file that cannot be read is read again on the next request. The content
   pages accept `app://gladoffice` as an app origin (`DESKTOP_APP_ORIGINS`).
 - **Where the files come from.** Packaged: `dist/` and `dist-usercontent/` inside the app's
   asar. A development run (`bun run --filter @gladoffice/desktop electron:start`, not
@@ -161,8 +164,9 @@ window's own page may call, only listed commands, only on granted paths.
   the `userData` folder (the tests' temporary one).
 - **Headers.** Every `app://` response carries the web build's `_headers` policy as the
   desktop variant: the CSP (`BASE_CSP` with our sites, as `siteCsp` makes it today, `ipc:` and
-  `http://ipc.localhost` removed), `Cross-Origin-Opener-Policy: same-origin`,
-  `Cross-Origin-Embedder-Policy: require-corp` and `Cross-Origin-Resource-Policy: same-origin`.
+  `http://ipc.localhost` removed, `frame-ancestors 'self'` added), `Cross-Origin-Opener-Policy:
+same-origin`, `Cross-Origin-Embedder-Policy: require-corp`, `Cross-Origin-Resource-Policy:
+same-origin`, `Referrer-Policy: no-referrer` and the web's `Permissions-Policy`.
   The page is then cross-origin isolated: `SharedArrayBuffer` and module workers work as on
   the web, and the JavaScriptCore switch (`JSC_useSharedArrayBuffer`) and the converter's
   `sharedMemory` path without isolation go. Acceptance includes `crossOriginIsolated === true`
@@ -176,6 +180,9 @@ window's own page may call, only listed commands, only on granted paths.
 - **Preload.** `sandbox: true`, `contextIsolation: true`, `nodeIntegration: false`,
   `nodeIntegrationInSubFrames: false`, `webSecurity: true`. The exposed object holds functions
   only; nothing returns `ipcRenderer`, an `IpcRendererEvent` or a Node object.
+- **Menu.** A packaged app has no application menu (the page has its own menus and shortcuts;
+  Electron's default adds Reload and DevTools); macOS keeps the app and Edit menus, which its
+  copy and paste shortcuts need. A development run keeps Electron's default menu.
 - **Navigation.** `will-navigate`, `will-redirect` and `will-attach-webview` refuse anything
   but the app's origin; `setWindowOpenHandler` denies (external links as above). The content
   origin's frames keep their sandbox without `allow-same-origin`
@@ -502,7 +509,8 @@ Sizes table updated):
 - **Unit (Vitest).** `packages/platform`'s Tauri tests become desktop transport tests with a
   fake `gladofficeDesktop`; `electron/` gets tests for the gate (unknown command, wrong frame,
   bad arguments refused), the protocol handler (no path outside `dist/`, headers present),
-  window state and the close guard.
+  window state and the close guard. They run in `bun run test:all`
+  (`bun run --filter @gladoffice/desktop test:electron`) and first in the desktop's `test`.
 - **E2E (Playwright's `_electron`), Linux only** (owner decision, 2026-12-10). A project
   `electron` in `e2e/desktop/` launches the packaged app with a temporary `userData` folder,
   headless under Xvfb, on Linux CI. The desktop is Chromium, so the web Chromium E2E already

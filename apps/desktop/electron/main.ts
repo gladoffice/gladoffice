@@ -5,6 +5,7 @@
 import { join } from 'node:path'
 import {
   BrowserWindow,
+  Menu,
   app,
   dialog,
   ipcMain,
@@ -284,6 +285,15 @@ if (!app.requestSingleInstanceLock()) {
     protocol.handle('app', (request) => serveApp(folders.app, CSP, request))
     protocol.handle('gladoffice-content', (request) => serveContent(folders.content, request))
     protect()
+    // the page has its own menus and shortcuts: Electron's default menu would add Reload and
+    // DevTools (kept in a development run). macOS keeps the app and Edit menus, which its
+    // copy and paste shortcuts need.
+    if (app.isPackaged)
+      Menu.setApplicationMenu(
+        process.platform === 'darwin'
+          ? Menu.buildFromTemplate([{ role: 'appMenu' }, { role: 'editMenu' }])
+          : null,
+      )
     addon = startAddon()
     serveCommands(addon)
     // queued until the page asks (get_launch_files)
