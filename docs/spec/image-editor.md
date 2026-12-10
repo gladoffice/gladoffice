@@ -2085,8 +2085,7 @@ colour, black and white to colour, old photo, and the Chinese words for "add col
   while its model downloads does not run once the download ends.
 - **Filter menu:** in the last group, **Smart**, after Smart Denoise…, **Colorize…**
   (`data-pe-command-colorize`). Disabled while the editor is busy; a group or adjustment layer
-  as the active layer does nothing, a locked layer refuses with the lock's notice (as Smart
-  Upscale & Enhance); disabled with the tooltip "The layer already has colour." when the layer
+  or a locked layer as the active layer does nothing (as Smart Upscale & Enhance); disabled with the tooltip "The layer already has colour." when the layer
   has colour: a mean chroma (max − min of a pixel's channels) of 3 or more, Auto Enhance's
   black-and-white line, read from at most 65,536 evenly spread visible pixels
   (`src/adjust/chroma.ts`, small so the menu needs no Auto Enhance code). Choosing the row

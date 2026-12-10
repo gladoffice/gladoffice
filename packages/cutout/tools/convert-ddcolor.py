@@ -35,8 +35,8 @@ CONFIG = dict(encoder_name='convnext-t', decoder_name='MultiScaleColorDecoder', 
 NAME = 'ddcolor-tiny'
 
 
-def fetch(url, path):
-    if not os.path.exists(path):
+def fetch(url, path, fresh=False):
+    if fresh or not os.path.exists(path):
         os.makedirs(os.path.dirname(path), exist_ok=True)
         urllib.request.urlretrieve(url, path)
     return path
@@ -45,8 +45,9 @@ def fetch(url, path):
 def network(workdir):
     """upstream's DDColor class, its modules laid out as their own package so its imports resolve"""
     src = os.path.join(workdir, f'ddcolor-{COMMIT[:12]}')
+    # fetched again on every run: the commit pins only what is downloaded, and these files run
     for name in FILES:
-        fetch(SOURCE + name, os.path.join(src, name))
+        fetch(SOURCE + name, os.path.join(src, name), fresh=True)
     for package in ('basicsr', 'basicsr/archs', HELPERS):
         open(os.path.join(src, package, '__init__.py'), 'a').close()
     sys.path.insert(0, src)
