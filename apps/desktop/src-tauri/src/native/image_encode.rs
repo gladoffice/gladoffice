@@ -19,24 +19,56 @@ struct Meta {
     quality: f32,
 }
 
-/// rav1e writes 4:4:4 chroma where libaom writes 4:2:0: at the same AV1 quantizer index its
-/// files are about 35% larger. 24 steps coarser gives files of the web encoder's size with
-/// the same SSIM and PSNR, measured at 60 and 80 (native-compute.md, Image encoding).
-const INDEX_STEP_FOR_444: f32 = 24.0;
+/// rav1e writes 4:4:4 chroma where libaom writes 4:2:0, so at the same AV1 quantizer index
+/// its files are larger. These many index steps coarser, by the web encoder's quality, give
+/// files within 5% of the web encoder's size, calibrated on 20 photos (native-compute.md,
+/// Image encoding). Between two points the steps follow libaom's index in a straight line,
+/// so a higher quality never gets a coarser index.
+const INDEX_STEPS: [(f32, f32); 7] = [
+    (20.0, 13.0),
+    (40.0, 16.0),
+    (60.0, 22.0),
+    (80.0, 26.0),
+    (90.0, 16.0),
+    (95.0, 10.0),
+    (100.0, 4.0),
+];
 
-/// libavif's quality as ravif's. libavif turns `quality` into libaom's 0–63 quantizer, which
-/// libaom maps to the AV1 quantizer index `4 × q` (249 and 255 at the top); ravif maps its own
-/// 1–100 scale to the index by three straight pieces, inverted here.
-fn ravif_quality(libavif_quality: f32) -> f32 {
+/// libaom's AV1 quantizer index for libavif's `quality`: libavif's 0–63 quantizer
+/// `⌊((100 − q) × 63 + 50) / 100⌋`, which libaom maps to `4 × n` (249 and 255 at the top).
+fn aom_index(libavif_quality: f32) -> f32 {
     let q = libavif_quality.clamp(0.0, 100.0);
-    let aom = ((100.0 - q) * 63.0 + 50.0) / 100.0;
-    let aom = aom.floor();
-    let index = match aom as u32 {
+    match (((100.0 - q) * 63.0 + 50.0) / 100.0).floor() as u32 {
         63 => 255.0,
         62 => 249.0,
         n => 4.0 * n as f32,
-    };
-    let t = (index + INDEX_STEP_FOR_444).min(255.0) / 255.0;
+    }
+}
+
+fn index_steps(quality: f32) -> f32 {
+    let index = aom_index(quality);
+    let points = INDEX_STEPS.map(|(q, steps)| (aom_index(q), steps));
+    if index >= points[0].0 {
+        return points[0].1;
+    }
+    points
+        .windows(2)
+        .find(|w| index >= w[1].0)
+        .map_or(points[points.len() - 1].1, |w| {
+            let ((i0, s0), (i1, s1)) = (w[0], w[1]);
+            s0 + (s1 - s0) * (i0 - index) / (i0 - i1)
+        })
+}
+
+/// The index the app encodes at for the web encoder's `quality`.
+fn native_index(quality: f32) -> f32 {
+    (aom_index(quality) + index_steps(quality)).clamp(0.0, 255.0)
+}
+
+/// ravif's 1–100 quality for an AV1 quantizer index: ravif's own mapping (three straight
+/// pieces) inverted.
+fn ravif_quality(index: f32) -> f32 {
+    let t = index / 255.0;
     let quality = if t <= 0.18 * 2.6 {
         1.0 - t / 2.6
     } else if t < 0.75 {
@@ -55,6 +87,10 @@ pub fn encode_avif(
     height: usize,
     quality: f32,
 ) -> Result<Vec<u8>, String> {
+    encode_avif_at(rgba, width, height, native_index(quality))
+}
+
+fn encode_avif_at(rgba: &[u8], width: usize, height: usize, index: f32) -> Result<Vec<u8>, String> {
     use ravif::{BitDepth, Encoder, Img, RGBA8};
     let pixels = width
         .checked_mul(height)
@@ -65,7 +101,7 @@ pub fn encode_avif(
         .map(|p| RGBA8::new(p[0], p[1], p[2], p[3]))
         .collect();
     debug_assert_eq!(rgba.len(), pixels);
-    let quality = ravif_quality(quality);
+    let quality = ravif_quality(index);
     // speed 6 and 8 bits as the web encoder; rayon's global pool (a thread per core) is
     // shared by the pictures a batch encodes at once
     let encoded = Encoder::new()
@@ -167,7 +203,7 @@ mod tests {
 
     #[test]
     fn the_quality_scale_follows_libavifs_quantizer() {
-        // libavif 60 → libaom 25 → index 100; ravif's index of the answer is 24 coarser
+        // ravif's own quality → index mapping, which ravif_quality inverts
         let index = |q: f32| {
             let q = q / 100.0;
             let x = if q >= 0.82 {
@@ -179,16 +215,36 @@ mod tests {
             };
             (x * 255.0).round() as u32
         };
-        for (libavif, aom_index) in [
-            (100.0, 0),
-            (80.0, 52),
-            (60.0, 100),
-            (30.0, 176),
-            (10.0, 228),
-            (0.0, 255),
+        // libavif 60 → libaom 25 → index 100
+        for (libavif, aom) in [
+            (100.0, 0.0),
+            (80.0, 52.0),
+            (60.0, 100.0),
+            (10.0, 228.0),
+            (0.0, 255.0),
         ] {
-            let expected = (aom_index + 24).min(252); // ravif's coarsest index at quality 1
-            assert_eq!(index(ravif_quality(libavif)), expected, "libavif {libavif}");
+            assert_eq!(aom_index(libavif), aom, "libavif {libavif}");
+        }
+        for target in [0u32, 24, 76, 124, 200, 252] {
+            assert_eq!(index(ravif_quality(target as f32)), target);
+        }
+        // the calibrated points exactly, their ends held, straight lines between
+        for (q, steps) in INDEX_STEPS {
+            assert_eq!(index_steps(q), steps, "quality {q}");
+        }
+        assert_eq!(index_steps(0.0), INDEX_STEPS[0].1);
+        // libavif 70 → libaom index 76, halfway between 60's 100 and 80's 52
+        assert!((index_steps(70.0) - (22.0 + 26.0) / 2.0).abs() < 1e-4);
+    }
+
+    #[test]
+    fn a_higher_quality_never_gets_a_coarser_index() {
+        let mut previous = (f32::INFINITY, 0.0);
+        for tenth in 0..=1000 {
+            let q = tenth as f32 / 10.0;
+            let (index, ravif) = (native_index(q), ravif_quality(native_index(q)));
+            assert!(index <= previous.0 && ravif >= previous.1, "quality {q}");
+            previous = (index, ravif);
         }
     }
 
@@ -214,7 +270,11 @@ mod tests {
             for (file, photo) in files.iter().zip(&photos) {
                 let name = file.with_extension("avif");
                 let path = std::path::Path::new(&out).join(name.file_name().unwrap());
-                std::fs::write(path, encode_avif(photo, w, h, q).unwrap()).unwrap();
+                // `$AVIF_BENCH_STEPS` in place of the table, for calibrating it
+                let index = std::env::var("AVIF_BENCH_STEPS").map_or(native_index(q), |s| {
+                    (aom_index(q) + s.parse::<f32>().unwrap()).clamp(0.0, 255.0)
+                });
+                std::fs::write(path, encode_avif_at(photo, w, h, index).unwrap()).unwrap();
             }
             return;
         }

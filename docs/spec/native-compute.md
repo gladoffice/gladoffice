@@ -144,9 +144,12 @@ its encoder (libjxl) is a C++ build with CMake, not a simple dependency.
   (libavif's): libavif turns it into libaom's 0–63 quantizer, `⌊((100 − q) × 63 + 50) / 100⌋`,
   which libaom maps to AV1's quantizer index (`4 × n`, 249 and 255 at the top). rav1e
   writes 4:4:4 chroma where libaom writes 4:2:0, so at the same index its files are about
-  35% larger and finer. The app therefore uses that index plus 24 (at most 255) and picks
-  the ravif quality whose own mapping gives it: a picture saved at 60 or 80 in the app and
-  in the browser then has about the same size and the same SSIM and PSNR (Measured below).
+  35% larger and finer. The app therefore encodes a calibrated number of index steps
+  coarser (`INDEX_STEPS`: 13 at quality 20, 16 at 40, 22 at 60, 26 at 80, 16 at 90, 10 at
+  95, 4 at 100; straight lines between the points along libaom's index, the end values
+  held outside them) and picks the ravif quality whose own mapping gives that index. A
+  picture saved at any calibrated quality then has the web encoder's size within 5%
+  (Calibration below); a higher quality never gets a coarser index.
   Speed 6 and 8-bit output, as the web encoder's defaults. An opaque picture gets no alpha
   plane (ravif, as libavif); the alpha plane uses the same quality, as the web encoder's
   `qualityAlpha: -1`.
@@ -166,7 +169,8 @@ Acceptance criteria:
 
 - Rust (`cargo test --lib native::image_encode`): `an_opaque_picture_encodes_as_avif`,
   `a_transparent_picture_keeps_an_alpha_plane`, `higher_quality_is_larger`,
-  `wrong_sizes_are_refused`, `the_quality_scale_follows_libavifs_quantizer`.
+  `wrong_sizes_are_refused`, `the_quality_scale_follows_libavifs_quantizer`,
+  `a_higher_quality_never_gets_a_coarser_index`.
 - Vitest (`packages/image-editor/tests/avif-native.test.ts`): `the browser encodes with
 WASM and never asks the app`, `an app without a native AVIF encoder encodes with WASM`,
   `the desktop app encodes natively: the RGBA bytes raw, the settings as metadata`,
@@ -189,15 +193,34 @@ picture (IPC throughput above). Other agents kept the load average at 55–79 on
 | Native (rav1e, rayon)   | 20.7 (66), 15.5 (64), 14.3 (59)  | 9.7 (55), 12.4 (56), 12.7 (59)  |
 | Speed-up (medians)      | 6.3×                             | 3.7×                            |
 
-Files and fidelity (all decode with dav1d through ffmpeg; SSIM and PSNR over RGB against
-the original pixels, means of the 20):
+(The times were taken with a fixed offset of 24 steps, before the calibration below, which
+uses 22 at quality 60: about 3% larger files, the same work.)
 
-| Quality | WASM: bytes, SSIM, PSNR     | Native: bytes, SSIM, PSNR   |
-| ------- | --------------------------- | --------------------------- |
-| 60      | 1,470,913, 0.9667, 38.63 dB | 1,427,656, 0.9651, 38.53 dB |
-| 80      | 2,520,133, 0.9810, 41.53 dB | 2,585,643, 0.9830, 42.34 dB |
+#### Calibration
 
-At the same quantizer index (before the 24-step offset) native files were 37% larger at 60
+The same 20 photos at each calibrated quality; every file decodes with dav1d through
+ffmpeg; SSIM and PSNR over RGB against the original pixels, means of the 20. The steps were
+searched with `AVIF_BENCH_STEPS` in `bench_photos` (`AVIF_BENCH_OUT`, `AVIF_BENCH_Q`):
+
+| Quality | Steps | WASM: bytes, SSIM, PSNR     | Native: bytes, SSIM, PSNR    | Size  | SSIM    |
+| ------- | ----- | --------------------------- | ---------------------------- | ----- | ------- |
+| 20      | 13    | 250,625, 0.8610, 30.68 dB   | 254,994, 0.8445, 30.25 dB    | +1.7% | −0.0165 |
+| 40      | 16    | 639,600, 0.9289, 34.46 dB   | 664,574, 0.9239, 34.29 dB    | +3.9% | −0.0050 |
+| 60      | 22    | 1,470,913, 0.9667, 38.63 dB | 1,472,422, 0.9663, 38.72 dB  | +0.1% | −0.0004 |
+| 80      | 26    | 2,520,133, 0.9810, 41.53 dB | 2,532,574, 0.9825, 42.19 dB  | +0.5% | +0.0015 |
+| 90      | 16    | 4,011,786, 0.9883, 43.78 dB | 3,944,634, 0.9903, 45.33 dB  | −1.7% | +0.0020 |
+| 95      | 10    | 5,469,490, 0.9916, 44.93 dB | 5,498,055, 0.9939, 47.54 dB  | +0.5% | +0.0023 |
+| 100     | 4     | 9,967,305, 0.9956, 46.40 dB | 10,078,498, 0.9972, 50.86 dB | +1.1% | +0.0016 |
+
+From 60 up the native file matches the web encoder's size and is as fine or finer. At 20
+and 40 both aims cannot be met at once: rav1e loses more SSIM than libaom at coarse
+indexes. The table keeps the size (the setting means the same file size); the SSIM within
+0.003 would need 8 steps at 20 (287,021 bytes, +14.5%, SSIM −0.0045) and 12 at 40 (714,630
+bytes, +11.7%, SSIM −0.0002). Other measured points: 20 at 16 steps (−4.6%, −0.0229), 40 at
+15 (+5.6%, −0.0039), 60 at 24 (−2.9%, −0.0016), 90 at 24 (−11.9%), 95 at 8 (+5.2%) and 14
+(−7.4%), 100 at 0 (+17.3%) and 8 (−15.4%).
+
+At the same quantizer index (no steps) native files were 37% larger at 60
 (2,008,149 bytes, SSIM 0.9765) and 33% at 80; at equal size (interpolated between
 the measured settings) SSIM differed by less than 0.002, so rav1e's 4:4:4 costs no fidelity per byte, only size per setting.
 
