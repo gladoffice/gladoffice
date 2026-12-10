@@ -1843,6 +1843,27 @@ style dialog show on the canvas and undo in one step`
 - **Runs in vertical text** (2026-11-23): each piece is drawn in its run's font, size and
   colour; a column is as wide as 1.25 times the largest size in it, the columns placed
   from the right one after the other, and an underline runs down the left of its piece.
+- **Type on a path** (Beta proposal P8, owner, 2026-11-26; Photoshop's text on a path):
+  with the Text tool, a click within 4 screen px of the active work path (Paths panel) or of
+  a path shape layer's outline starts a text that runs along that path; anywhere else Text
+  starts a point text as before. The text keeps a copy of the path
+  (`TextSpec.path = {path: PenPath, offset}`, `offset` the px along the path where the text
+  starts, the click's foot on it), so editing or deleting the source path later leaves the
+  text as it is. It is one line (Enter commits it); each character is
+  placed by its advance along the flattened path, its baseline on the path and turned to
+  the path's direction at the character's middle; characters past the path's end are not
+  drawn (Photoshop hides them too), and on a closed path the text wraps once round. Runs,
+  colour, stroke and shadow draw as for point text; vertical orientation and underline are
+  ignored on a path. Editing reopens the same live box above the path's start (the
+  characters edit as a line there and are laid on the path when committed), and Move moves
+  the text with its path (`shapeMoves.text` translates `path` and keeps `offset`). A free
+  transform maps the path's anchors and keeps the text on it. PSD: the text is written as
+  pixels with its text record as point text, and `TextSpec.path` is kept in the layer's
+  GladOffice data so the text reopens on its path here; Photoshop's own text-on-path record
+  (ag-psd `textPath`) is read and written in a later step. The AI's `text` op takes
+  `path` (`[x, y]` points, a polyline) and `pathOffset`. Acceptance: `characters on a path
+follow its direction and stop at its end`, `a click on the work path with Text starts text
+on the path`, `a text on a path moves with Move and reopens on its path`.
 
 ### More adjustments and filters
 
