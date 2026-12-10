@@ -34,6 +34,7 @@ export {
   appCommand,
   desktopBridgeChannel,
   isTauri,
+  isTauriFrame,
   onDesktopOpen,
   onUpdateStatus,
   onWindowCloseRequested,

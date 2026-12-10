@@ -4,8 +4,17 @@
 // when their shape is a speck's or a scratch's, then filled by the Content-aware fill.
 import { luma } from '../adjust/maths'
 import { noiseSigma } from '../adjust/auto'
-import { inpaint } from '../patchmatch'
+import type { inpaint as Inpaint } from '../patchmatch'
 import type { Pixels } from '../pixels'
+
+// Set only where the fill may run (the filter worker, the command line, tests): the patch
+// fill never ships in a page chunk (tools/check-web-build/pictures.mjs).
+let inpaint: typeof Inpaint = () => {
+  throw new Error('Remove Scratches & Dust runs in the filter worker')
+}
+
+/** gives the fill its patch search: the Content-aware fill's `inpaint` */
+export const usePatchFill = (fill: typeof Inpaint): void => void (inpaint = fill)
 
 export type Defects = 'dust' | 'scratches' | 'dustAndScratches'
 

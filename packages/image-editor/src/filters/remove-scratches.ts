@@ -10,6 +10,7 @@ const DEFECTS: readonly Defects[] = ['dust', 'scratches', 'dustAndScratches']
 
 export default defineFilter({
   name: 'removeScratches',
+  patchFill: true,
   defaults: () => ({
     defects: 'dustAndScratches' as string,
     sensitivity: 50,

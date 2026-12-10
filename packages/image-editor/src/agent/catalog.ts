@@ -338,8 +338,10 @@ const found = import.meta.glob<{ default: FilterDef }>(
   { eager: true },
 )
 /** every filter of the Filter menu (each `src/filters/<name>.ts` whose default export is a filter) */
-export const FILTERS: readonly FilterDef[] = Object.values(found)
-  .map((m) => m.default)
+export const FILTERS: readonly FilterDef[] = Object.entries(found)
+  .map(
+    ([path, m]) => m.default && Object.assign(m.default, { file: /([\w-]+)\.ts$/.exec(path)![1] }),
+  )
   .filter((def) => typeof def?.render === 'function')
 
 /** examples by op: the adjustments and filters come from the registries */

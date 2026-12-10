@@ -394,14 +394,13 @@ async function run(
       const filter = FILTERS.find((f) => f.name === def.op)!
       pick(doc, def, raw)
       needPixels(doc, def)
-      renderOn(
-        doc,
-        filter.name,
-        filter.render({
-          ...filter.defaults(),
-          ...(fieldsOf(raw, 'layer') as Record<string, number>),
-        }),
-      )
+      const values = { ...filter.defaults(), ...(fieldsOf(raw, 'layer') as Record<string, number>) }
+      if (filter.patchFill) {
+        // the patch fill runs in the filter worker, or in this thread where there is none
+        const { filtered } = await import('../filters/run')
+        const out = await filtered(filter, values, doc.layer.pixels)
+        renderOn(doc, filter.name, (_src, dst) => dst.data.set(out.data))
+      } else renderOn(doc, filter.name, filter.render(values))
       return `${def.op} on ${at()}`
     }
     case 'frames':

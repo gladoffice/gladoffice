@@ -22,6 +22,13 @@ export async function runFilter(
   progress?: (share: number) => void,
 ): Promise<Pixels> {
   const def = await loadFilter(request.name)
+  if (def.patchFill) {
+    const [{ usePatchFill }, { inpaint }] = await Promise.all([
+      import('../photo/scratches'),
+      import('../patchmatch'),
+    ])
+    usePatchFill(inpaint)
+  }
   const dst = blank(request.src.width, request.src.height)
   def.render(request.values, request.data)(request.src, dst, progress)
   return dst

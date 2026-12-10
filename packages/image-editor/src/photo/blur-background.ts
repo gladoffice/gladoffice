@@ -4,8 +4,7 @@
 // filter (`src/filters/blur-background.ts`) carries the mask as its data into the filter worker.
 import { blurValues } from '../filters/blur'
 import type { FilterData } from '../filters/def'
-import type { Pixels } from '../pixels'
-import { scaleMask } from '../selection'
+import { scaleMask, type Pixels } from '../pixels'
 
 /** the disc's largest radius at the size it is blurred at: a larger blur runs on a reduced copy */
 const MAX_DISC = 8

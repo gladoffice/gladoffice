@@ -53,6 +53,8 @@ export interface FilterDef {
   data?: FilterData
   /** Repeat Filter's run when `data` belongs to one layer and must be found again */
   repeat?(ctx: ToolContext, values: FilterValues): Promise<void>
+  /** it fills with the patch search, which the filter worker gives it (photo/scratches.ts) */
+  patchFill?: true
 }
 
 /** types a filter's definition */
@@ -61,6 +63,7 @@ export function defineFilter<V extends FilterValues>(def: {
   defaults(): V
   fields: readonly Field[]
   render(values: V, data?: FilterData): Render
+  patchFill?: true
 }): FilterDef {
   return def as unknown as FilterDef
 }

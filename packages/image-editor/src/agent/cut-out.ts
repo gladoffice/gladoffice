@@ -5,8 +5,7 @@
  * editor's `removeBackground` op: docs/spec/agent-editors.md, Comments, generated pictures,
  * paragraphs and table sizes).
  */
-import { fitInto, type Pixels } from '../pixels'
-import { scaleMask } from '../selection'
+import { fitInto, scaleMask, type Pixels } from '../pixels'
 
 /** the longest side the cut-out model is given, as Select subject does */
 const MODEL_SIDE = 2048

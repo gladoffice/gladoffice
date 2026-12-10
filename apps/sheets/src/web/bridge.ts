@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 import {
   EditorNotReadyError,
+  isTauri,
+  isTauriFrame,
   type EditorCapture,
   type EditorContext,
   type EditorSaveOptions,
   type OfficeFile,
 } from '@gladoffice/platform'
-import { nativeSheetsWorker } from '@gladoffice/platform/native-sheets'
 import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
 import { loadValueFonts } from './lazy-fonts'
 import { loadRangeFonts } from './range-fonts'
@@ -183,17 +184,20 @@ export async function createSheetsBridge(
   }
   const sessions = new Map<string, Session>()
   const snapshotSessions = new Set<string>()
+  // natively in the desktop app (native-compute.md, Sheets); loaded only in the app, so the
+  // web's first open does not carry it
+  const nativeWorker =
+    isTauri() || isTauriFrame()
+      ? (await import('@gladoffice/platform/native-sheets')).nativeSheetsWorker
+      : undefined
+  const engineWorker = () =>
+    new Worker(new URL('./engine.worker.ts', import.meta.url), {
+      type: 'module',
+      name: 'gladoffice-xlsx',
+    })
   const client = new XlsxWorkerClient({
-    // the engine with Sheets' own tasks (engine-tasks.ts); natively in the desktop app
-    // (native-compute.md, Sheets)
-    workerFactory: () =>
-      nativeSheetsWorker(
-        () =>
-          new Worker(new URL('./engine.worker.ts', import.meta.url), {
-            type: 'module',
-            name: 'gladoffice-xlsx',
-          }),
-      ),
+    // the engine with Sheets' own tasks (engine-tasks.ts)
+    workerFactory: () => (nativeWorker ? nativeWorker(engineWorker) : engineWorker()),
     onFatalError: () => {
       for (const id of snapshotSessions) sessions.delete(id)
       snapshotSessions.clear()
