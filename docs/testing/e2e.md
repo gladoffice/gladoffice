@@ -105,6 +105,25 @@ to run a tier locally, is in [`ci.md`](ci.md).
   by hand, not in CI: `node tools/sheets-fidelity/run.mjs --sample 500 --seed 1 --out s500`
   ([`README`](../../tools/sheets-fidelity/README.md)).
 
+## Copy prompt with a real AI tool
+
+`e2e/web/ai-copy-prompt-harness.spec.ts` checks the copy-prompt provider end to end
+([ai-copy-prompt.md](../spec/ai-copy-prompt.md)): headless Chromium with the development
+extension and the checkout's `gladoffice bridge-host` (an endpoint folder of its own, never
+the user's), Slides' Check spelling on a misspelt heading, the copied prompt run by
+`claude -p` with only `gladoffice mcp` (`--strict-mcp-config`, `--setting-sources ""`, no
+session saved), the page's Allow pressed, the heading fixed, and Undo bringing the typo back.
+It calls a paid model, so CI skips it; run it by hand on Linux or macOS with Claude Code
+signed in (about 40 s; `GLADOFFICE_HARNESS_MODEL` picks another model than `sonnet`,
+`GLADOFFICE_HARNESS_RESULT` writes the prompt, the reply and the text before and after to a
+JSON file):
+
+```bash
+GLADOFFICE_HARNESS_CHECK=1 GLADOFFICE_TEST_URL=http://127.0.0.1:4174 \
+  bunx playwright test -c e2e/web/playwright.config.ts --project=chromium --workers=1 \
+  ai-copy-prompt-harness
+```
+
 ## Firefox under Playwright
 
 - Playwright's Firefox keeps WebAssembly at its baseline compiler (its debugger is attached;

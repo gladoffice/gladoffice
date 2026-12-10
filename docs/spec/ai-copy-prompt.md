@@ -197,3 +197,9 @@ E2E (`e2e/web/ai-copy-prompt.spec.ts`, Chromium):
 - `copy prompt: an AI action copies the prompt and the dialog closes itself`
 - `copy prompt: touching the dialog stops its countdown`
 - `copy prompt: translate slide copies a prompt for the chosen language`
+
+By hand, with a real AI tool (`e2e/web/ai-copy-prompt-harness.spec.ts`, Chromium, Linux or
+macOS; it calls a paid model, so CI skips it: [e2e.md](../testing/e2e.md), Copy prompt with a
+real AI tool):
+
+- `copy prompt: Claude Code runs the copied Check spelling prompt on the open deck`
