@@ -168,7 +168,10 @@ Bar 1 opens in the full groove and bar 16 turns back through `Bm7b5` and `E7b9` 
 clean loop seam; moods are `cool`, `relaxed` and `cozy`, uses `podcast`, `vlog`, `background`,
 `study`, `video` and `slides`, and tags `city`, `food` and `night`. The job enters via `--add`
 from a private source folder whose `styles.json` holds `jazz-lounge`, balanced to the library
-level; its name and description come with the next translation batch.
+level; its name and description come with the next translation batch. After the owner's listen
+(2026-12-10) the mix was brightened (a brighter vibraphone, the vibraphone a little louder and
+the bass a little quieter; notes, harmony, form and loop seam unchanged), which lifted the
+1-4 kHz band share from -36.6 dB to -22.7 dB.
 
 **Video scores (owner decision, 2026-11-25).** A piece whose meta says `"collection":
 "video-score"` is a video score (Collections, Video scores): the soundtracks composed for the
