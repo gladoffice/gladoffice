@@ -1891,7 +1891,8 @@ line`.
   text. Acceptance: `a dragged Text frame wraps the text at its width`, `lines below a
 paragraph frame are not drawn`, `PSD round trip keeps a paragraph text's frame`, `the text
 op makes paragraph text with width and height`. Built so far (branch feat/beta-image-move-proposals): wrapping
-  and the frame's height in the drawing (`drawnLines`), horizontal text only.
+  and the frame's height in the drawing (`drawnLines`), horizontal text only; the AI's
+  `width` and `height`.
 
 ### More adjustments and filters
 

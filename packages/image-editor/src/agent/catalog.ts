@@ -687,6 +687,16 @@ const OTHER: OpDef[] = [
           'type on a path: [x, y] points of a polyline the text runs along as one line, its baseline on it; characters past its end are not drawn',
       },
       pathOffset: num(0, 100000, 'px along `path` where the text starts, default 0'),
+      width: num(
+        1,
+        100000,
+        'paragraph text: the frame width in px the lines wrap at (with height)',
+      ),
+      height: num(
+        1,
+        100000,
+        'paragraph text: the frame height in px; lines below it are not drawn',
+      ),
     },
     needs: 'browser',
   },

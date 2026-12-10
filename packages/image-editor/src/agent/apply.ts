@@ -806,6 +806,12 @@ async function other(
     }
     case 'text': {
       const color = (raw.color as string | undefined) ?? 'foreground'
+      if ((raw.width === undefined) !== (raw.height === undefined))
+        throw fail('paragraph text takes both width and height, or neither', def)
+      const frame =
+        raw.width === undefined
+          ? undefined
+          : { width: raw.width as number, height: raw.height as number }
       const line = raw.path as [number, number][] | undefined
       const path = line && {
         path: {
@@ -816,6 +822,7 @@ async function other(
       }
       await env.text!(doc, {
         ...(path ? { path } : {}),
+        ...(frame ? { frame } : {}),
         x: raw.x as number,
         y: raw.y as number,
         value: raw.text as string,
@@ -839,6 +846,8 @@ async function other(
             'underline',
             'path',
             'pathOffset',
+            'width',
+            'height',
           ),
         ),
       })

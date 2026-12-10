@@ -15357,6 +15357,12 @@
           "font": {
             "type": "string"
           },
+          "height": {
+            "maximum": 100000,
+            "minimum": 1,
+            "type": "number",
+            "unit": "px"
+          },
           "italic": {
             "type": "boolean"
           },
@@ -15406,6 +15412,12 @@
           },
           "vertical": {
             "type": "boolean"
+          },
+          "width": {
+            "maximum": 100000,
+            "minimum": 1,
+            "type": "number",
+            "unit": "px"
           },
           "x": {
             "required": true,

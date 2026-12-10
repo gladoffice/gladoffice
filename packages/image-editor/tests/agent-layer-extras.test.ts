@@ -423,6 +423,19 @@ describe('the guide', () => {
     expect(specs[0]!.box.extra).toEqual({})
   })
 
+  it('the text op makes paragraph text with width and height', async () => {
+    const doc = new PictureDoc(60, 30, solid(60, 30, [255, 255, 255, 255]))
+    const specs: TextSpec[] = []
+    const env: ApplyEnv = { text: async (_, spec) => void specs.push(spec) }
+    await ok(doc, [{ op: 'text', text: 'Hi there', x: 2, y: 2, width: 30, height: 20 }], env)
+    expect(specs[0]!.frame).toEqual({ width: 30, height: 20 })
+    expect(specs[0]!.box.extra).toEqual({})
+    const one = await applyImageOps(doc, [{ op: 'text', text: 'Hi', x: 2, y: 2, width: 30 }], env)
+    expect(one).toMatchObject({
+      failure: { error: expect.stringMatching(/both width and height/) },
+    })
+  })
+
   it('the guide lists the layer extras and shapeLayer', () => {
     const body = imageOpCatalogBody()
     const group = (name: string) => body.groups.find((g) => g.name === name)!.ops

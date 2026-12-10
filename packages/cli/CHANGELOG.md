@@ -37,6 +37,7 @@
 - Image `editShape` takes `strokeAlign` (`inside`, `center` or `outside`): where a closed shape's stroke lies against its edge.
 - Image `editShape` takes `strokeCap` (`butt`, `round`, `square`), `strokeJoin` (`miter`, `round`, `bevel`) and `strokeDash` (dash and gap lengths in stroke widths; `[]` is solid).
 - Image `text` takes `path` (`[x, y]` points) and `pathOffset`: the text runs along the path as one line (type on a path).
+- Image `text` takes `width` and `height` (both or neither): paragraph text that wraps at the width; lines below the height are not drawn.
 - Image `editText` (and `text`) take `italic` and `underline`; `editText` also takes the Text options `vertical`, `strokeWidth`, `strokeColor` and `shadow` (live Image tab).
 - Design `removeBackground` on an SVG picture: the local browser draws it first, as the app does.
 - `convert --to txt` from Word warns `formatting_dropped` when only paragraph formatting (a style, alignment, indents, spacing) is lost.
