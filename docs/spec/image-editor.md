@@ -3273,6 +3273,8 @@ with a permissive licence); load everything on use.
   `src/formats/save-options.ts` and its asking into `src/formats/ask-options.ts` (in the card's
   own chunk, which now loads beside the options' on a Save As that may ask), and the frame strip's and Batch convert's close icon (X) into
   `vendor/lucide/late-icons.ts`.
+- The next feature added to the image editor first moves other code out to a later tier to make
+  room: neither budget below is raised for it (owner decision, 2026-12-10, with the last raise).
 - The whole editor with every module loaded may reach 289 KiB Brotli (272 KiB until the Beta
   photo and Move batch moved into Alpha, owner decision 2026-12-10, all of it on use; 264 KiB until the
   owner-mandated Alpha Auto adjustments, 2026-12-10, whose code loads on use but counts here; 260 KiB until the
