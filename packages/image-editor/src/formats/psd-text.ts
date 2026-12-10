@@ -7,6 +7,7 @@ import type { LayerTextData, TextStyle } from 'ag-psd'
 import type { Pixels } from '../pixels'
 import type { OnPath, TextSource } from '../text/commit'
 import { movedPath, onPathOf } from '../text/on-path'
+import { WARP_STYLES, type TextWarp } from '../text/warp'
 import { textExtra, VERTICAL_CSS } from '../text/extra'
 import { LINE, splitLines } from '../text/layout'
 import { baseStyle, fromRuns, normalize, runsOf, type Run, type RunStyle } from '../text/runs'
@@ -92,6 +93,17 @@ export function textToPsd(source: TextSource, pixels: Pixels): LayerTextData {
     style: styleOf(base),
     styleRuns: runs.map((r) => ({ length: r.text.length, style: styleOf(r.style) })),
     ...(frame ? { shapeType: 'box' as const, boxBounds: [0, 0, frame.width, frame.height] } : {}),
+    ...(spec.warp && !spec.path
+      ? {
+          warp: {
+            style: spec.warp.style,
+            value: spec.warp.bend,
+            perspective: spec.warp.h,
+            perspectiveOther: spec.warp.v,
+            rotate: spec.warp.vertical ? ('vertical' as const) : ('horizontal' as const),
+          },
+        }
+      : {}),
   }
 }
 
@@ -132,6 +144,23 @@ export function textPathsFromXmp(xmp: string | undefined): Map<number, OnPath> {
     // a damaged record: the texts open as point text
   }
   return out
+}
+
+/** a type layer's warp as a text's, when it is one of the styles we draw (the rest, Custom and Cylinder, open unwarped) */
+function warpFrom(w: LayerTextData['warp']): { warp?: TextWarp } {
+  const style = WARP_STYLES.find((s) => s === w?.style)
+  if (!style || !w) return {}
+  const pct = (v: number | undefined) =>
+    Number.isFinite(v) ? Math.max(-100, Math.min(100, v!)) : 0
+  return {
+    warp: {
+      style,
+      bend: pct(w.value),
+      h: pct(w.perspective),
+      v: pct(w.perspectiveOther),
+      ...(w.rotate === 'vertical' ? { vertical: true } : {}),
+    },
+  }
 }
 
 /** a font name's family, and the bold or italic its PostScript style suffix says */
@@ -224,6 +253,7 @@ export function textFromPsd(data: LayerTextData, pixels: Pixels): TextSource | u
     ...fromRuns(list, base),
     box: { extra, css: vertical ? VERTICAL_CSS : '' },
     ...(frame ? { frame } : {}),
+    ...warpFrom(data.warp),
   }
   const box: [number, number, number, number] = contentBox(pixels) ?? [
     Math.round(x),

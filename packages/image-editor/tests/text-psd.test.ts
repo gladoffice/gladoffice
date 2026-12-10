@@ -183,6 +183,35 @@ describe('PSD type layers', () => {
     expect(back).toMatchObject({ x: 4, y: 5, frame: { width: 26, height: 20 } })
   })
 
+  it("PSD round trip keeps a text's warp", () => {
+    const pixels = solid(40, 30, [0, 0, 0, 0])
+    for (let y = 6; y < 20; y++)
+      for (let x = 4; x < 30; x++) pixels.data.set([17, 34, 51, 255], (y * 40 + x) * 4)
+    const warp = { style: 'flag' as const, bend: -30, h: 20, v: -10, vertical: true }
+    const source: TextSource = {
+      spec: { x: 4, y: 5, value: 'Hi', ...A, box: { extra: {}, css: '' }, warp },
+      box: [4, 6, 30, 20],
+    }
+    const bytes = encodePsd(
+      [{ name: 'Hi', visible: true, opacity: 1, pixels, text: source }],
+      40,
+      30,
+      solid(40, 30, [255, 255, 255, 255]),
+    )
+    const psd = readPsd(bytes, { skipCompositeImageData: true, skipThumbnail: true })
+    expect(psd.children![0]!.text!.warp).toMatchObject({
+      style: 'flag',
+      value: -30,
+      perspective: 20,
+      perspectiveOther: -10,
+      rotate: 'vertical',
+    })
+    expect(decodePsd(bytes).layers[0]!.text!.spec.warp).toEqual(warp)
+    // a style we do not draw opens unwarped
+    const data = { ...psd.children![0]!.text!, warp: { style: 'cylinder' as const, value: 20 } }
+    expect(textFromPsd(data, pixels)!.spec.warp).toBeUndefined()
+  })
+
   it("a damaged GladOffice record in a PSD's XMP opens the texts as point text", () => {
     expect(textPathsFromXmp('<gladoffice:textPaths>%7B%22oops</gladoffice:textPaths>')).toEqual(
       new Map(),
