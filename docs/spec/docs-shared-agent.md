@@ -633,8 +633,18 @@ the same code.
   text edits merge into that copy (`HeaderFooter.sourcePart`, the saver's
   `copiedPart`). Unlinking a section that inherits from an unsaved copy copies the part that
   copy came from, even when the copy's section had a part of its own before. A pending copy
-  no longer shares its section's original part with the sections that still reference it
-  (saving such a copy into a part of its own is open: L239 in TODO.md). The app's strip
+  is saved into a new part, and its section's reference is swapped to it, even when the
+  section referenced a part before (linked, then unlinked): that old part keeps its bytes for
+  the sections still sharing it, and its pictures (an old watermark) do not come back in the
+  copy. Until saved, those sections show the old part unchanged, and the copy shows the
+  pictures of the part it copies (`a section linked to the previous one and unlinked again
+saves into a new part: no old watermark comes back, no shared part is overwritten`, for
+  headers, footers and the first and even pages). Linked again before saving, the section
+  saves no new part and loses its reference (`a section linked, unlinked and linked again
+saves no new part and drops its reference`). Link to Previous off on a section that
+  already has its own part does nothing, as in Word (`Link to Previous off on a section that
+already has its own part changes nothing`; all three in
+  `packages/docs-core/tests/hf-relink.test.ts`). The app's strip
   editor and `set_header_footer` commit through one function (`hf-sections.ts`, `hfCommit`).
   Sections whose references name one
   part share it: the newest edit is the one written. `off: true` with `view` `first` or

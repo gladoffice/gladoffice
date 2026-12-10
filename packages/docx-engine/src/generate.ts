@@ -80,7 +80,9 @@ export function onPicture(xml: string, rId: string | undefined, edit: (xml: stri
   let seen = xml.replace(/<mc:Fallback\b[\s\S]*?<\/mc:Fallback>/g, (f) => ' '.repeat(f.length))
   for (const drawing of seen.includes('hidden="') ? topLevelDrawings(seen) : [])
     if (isHiddenDrawing(drawing)) seen = seen.replace(drawing, ' '.repeat(drawing.length))
-  const hit = rId ? seen.search(named) : -1
+  // without an id the reader opened the first `a:blip` it draws (parse.ts, extractImage): when
+  // a hidden or fallback picture comes first, the paragraph's first picture is not it
+  const hit = rId ? seen.search(named) : seen === xml ? -1 : seen.search(/<a:blip\b/)
   const at = !rId || hit >= 0 ? hit : xml.search(named)
   const [start, end] = at < 0 ? [-1, -1] : outerRunAt(xml, at)
   if (end < 0) return edit(xml)

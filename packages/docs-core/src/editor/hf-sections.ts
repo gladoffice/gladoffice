@@ -12,7 +12,8 @@
  *   - nothing pending → the parsed reference decides
  * A section with no own part inherits the nearest earlier section's (Word).
  * Sections referencing the same parsed part show one another's pending edit,
- * since the save rewrites that shared part. No section is special-cased.
+ * since the save rewrites that shared part; a copy (`sourcePart`) is saved into a new
+ * part of its own, so it is shared with no one. No section is special-cased.
  */
 import {
   readSections,
@@ -148,7 +149,7 @@ function pendingForRef(
     if (refOf(sec, kind, variant) !== rId) continue
     if (state.links[linkKey(sec.lastBlockIndex, kind, variant)]) continue
     const edited = state.edits[editKey(sec.lastBlockIndex, kind, variant)]
-    if (edited) return edited
+    if (edited && edited.sourcePart === undefined) return edited
   }
   return undefined
 }
@@ -216,9 +217,10 @@ export function ownHf(
       ? docImages(state.parsed, kind, variant)
       : undefined
   const own = sec ? state.edits[editKey(sec.lastBlockIndex, kind, variant)] : undefined
-  // a copy made by Link to Previous off shows the pictures of the part it copies
-  if (own)
-    return { value: own, images: rId ? images : (parts?.[own.sourcePart ?? '']?.images ?? images) }
+  // a copy made by Link to Previous off is saved into a new part started from the part it
+  // copies, so it shows that part's pictures, never those of its section's old part
+  if (own?.sourcePart !== undefined) return { value: own, images: parts?.[own.sourcePart]?.images }
+  if (own) return { value: own, images }
   if (rId) {
     const shared = pendingForRef(state, kind, variant, rId)
     return { value: shared ?? hfFromPart(parts?.[rId]), images }
@@ -313,6 +315,8 @@ export function withHfLink(
     const { [key]: _dropped, ...edits } = state.edits
     return { edits, links: { ...state.links, [key]: true } }
   }
+  // already unlinked: Word does nothing, and a copy would split a part shared with others
+  if (ownHf(state, si, kind, variant)) return { edits: state.edits, links: state.links }
   const { value, owner } = resolveHf(state, si, kind, variant)
   // an unsaved copy names the part it came from; the owner's own reference may be the part
   // it was relinked away from
