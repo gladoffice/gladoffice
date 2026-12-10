@@ -68,6 +68,22 @@ editors stay one at a time`, `results and skipped files keep the input order in 
 run`, and the existing tests (one host at a time, Cancel, progress).
 - Unit (`packages/image-editor/tests/format-pool.test.ts`): `format requests spread over
 several workers up to the limit`, `a crashed worker rejects only its own requests`.
-- E2E (later, Chromium): `e2e/web/batch-convert.spec.ts`, `e2e/web/image-batch.spec.ts`.
+- E2E (later, Chromium): `e2e/web/batch-convert.spec.ts`, `e2e/web/image-batch.spec.ts`,
+  `e2e/web/batch-convert-dialog-exports.spec.ts`.
 
-### Measured
+### Measured (2026-12-10)
+
+Batch convert's runner (`convertFiles`) in headless Chromium against the dev server, 20 PNG
+photos of 1200 × 900 with noise, serial (`concurrency: 1`, as before) and parallel (the
+default, 4 here) alternating so both see the same load; this machine has 20 cores, and other
+agents kept its load at 25–58 (the load average at each run's start is noted). Milliseconds:
+
+| Target                       | Serial, 3 runs (load)                 | Parallel, 3 runs (load)               | Speed-up |
+| ---------------------------- | ------------------------------------- | ------------------------------------- | -------- |
+| AVIF (format workers)        | 97,761 (38), 62,663 (58), 71,217 (30) | 32,501 (53), 18,060 (34), 16,224 (30) | 3.0–4.4× |
+| JPEG (the browser's encoder) | 1,621 (29), 1,462 (28), 1,551 (28)    | 976 (29), 890 (28), 1,131 (28)        | 1.4–1.6× |
+| TIFF (format workers)        | 2,037 (27), 1,641 (27), 1,780 (25)    | 1,129 (27), 722 (25), 823 (25)        | 1.8–2.3× |
+
+Documents through hidden editors are unchanged (one at a time). The dev server misplaces the
+AVIF encoder's WebAssembly (its optimized dependencies), so the measuring script served that
+file from `node_modules`; a built preview serves it itself.
