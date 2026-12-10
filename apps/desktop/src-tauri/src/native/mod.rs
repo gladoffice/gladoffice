@@ -1,0 +1,151 @@
+// SPDX-License-Identifier: Apache-2.0
+// Native compute in the desktop app (docs/spec/native-compute.md): the capability probe,
+// the binary frame and the IPC echo. Each feature is a module of its own beside this one.
+use serde_json::{json, Value};
+use tauri::ipc::{Request, Response};
+
+/// Rises only on an incompatible change of the probe's shape (native-compute.md).
+pub const CAPS_VERSION: u32 = 1;
+
+/// The page's metadata header of a native command (percent-encoded JSON).
+pub const META_HEADER: &str = "x-native-meta";
+
+fn caps() -> Value {
+    json!({
+        "version": CAPS_VERSION,
+        "onnx": Value::Null,
+        "sheets": false,
+        "libreoffice": Value::Null,
+    })
+}
+
+#[tauri::command]
+pub fn native_caps() -> Value {
+    caps()
+}
+
+/// Returns its raw body unchanged: the IPC round trip measured in the real webview
+/// (native-compute.md, IPC throughput).
+#[tauri::command]
+pub fn native_echo(request: Request<'_>) -> Result<Response, String> {
+    let bytes = crate::body_bytes(request.body()).ok_or("The request has no body.")?;
+    Ok(Response::new(bytes.into_owned()))
+}
+
+/// The metadata JSON of a request, from its `x-native-meta` header; `Null` without one.
+#[allow(dead_code)] // the feature modules' commands read it
+pub fn request_meta(request: &Request<'_>) -> Result<Value, String> {
+    let Some(header) = request.headers().get(META_HEADER) else {
+        return Ok(Value::Null);
+    };
+    let encoded = header
+        .to_str()
+        .map_err(|_| "The request's metadata is not text.")?;
+    let text = crate::percent_decode(encoded)?;
+    serde_json::from_str(&text).map_err(|e| format!("The request's metadata is not JSON: {e}"))
+}
+
+/// A frame: the JSON's length (u32, little-endian), the JSON, then the bytes.
+#[allow(dead_code)] // the feature modules' commands answer with it
+pub fn encode_frame(meta: &Value, bytes: &[u8]) -> Result<Vec<u8>, String> {
+    let json = serde_json::to_vec(meta).map_err(|e| e.to_string())?;
+    let len = u32::try_from(json.len()).map_err(|_| "The metadata is too large.")?;
+    let mut out = Vec::with_capacity(4 + json.len() + bytes.len());
+    out.extend_from_slice(&len.to_le_bytes());
+    out.extend_from_slice(&json);
+    out.extend_from_slice(bytes);
+    Ok(out)
+}
+
+/// Reads a frame back; the payload borrows from `frame`.
+#[allow(dead_code)]
+pub fn decode_frame(frame: &[u8]) -> Result<(Value, &[u8]), String> {
+    let head: [u8; 4] = frame
+        .get(..4)
+        .and_then(|h| h.try_into().ok())
+        .ok_or("The frame is too short.")?;
+    let end = 4usize
+        .checked_add(u32::from_le_bytes(head) as usize)
+        .ok_or("The frame is too short.")?;
+    let json = frame
+        .get(4..end)
+        .ok_or("The frame's metadata runs past its end.")?;
+    let meta = serde_json::from_slice(json)
+        .map_err(|e| format!("The frame's metadata is not JSON: {e}"))?;
+    Ok((meta, &frame[end..]))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn caps_has_the_contracts_shape_with_no_feature_yet() {
+        let caps = caps();
+        assert_eq!(caps["version"], 1);
+        assert!(caps["onnx"].is_null());
+        assert_eq!(caps["sheets"], false);
+        assert!(caps["libreoffice"].is_null());
+    }
+
+    #[test]
+    fn a_frame_round_trips() {
+        let meta = json!({ "shape": [1, 3, 224, 224], "name": "ü" });
+        let payload: Vec<u8> = (0..=255).collect();
+        let frame = encode_frame(&meta, &payload).unwrap();
+        let json_len = u32::from_le_bytes(frame[..4].try_into().unwrap()) as usize;
+        assert_eq!(
+            &frame[4..4 + json_len],
+            serde_json::to_vec(&meta).unwrap().as_slice()
+        );
+        let (back, bytes) = decode_frame(&frame).unwrap();
+        assert_eq!(back, meta);
+        assert_eq!(bytes, payload.as_slice());
+    }
+
+    #[test]
+    fn an_empty_payload_round_trips() {
+        let frame = encode_frame(&Value::Null, &[]).unwrap();
+        assert_eq!(frame, b"\x04\x00\x00\x00null");
+        let (meta, bytes) = decode_frame(&frame).unwrap();
+        assert!(meta.is_null() && bytes.is_empty());
+    }
+
+    #[test]
+    fn a_broken_frame_is_an_error() {
+        assert!(decode_frame(&[]).is_err());
+        assert!(decode_frame(&[1, 0, 0]).is_err());
+        assert!(
+            decode_frame(&[9, 0, 0, 0, b'{']).is_err(),
+            "length past the end"
+        );
+        assert!(decode_frame(&[0xff, 0xff, 0xff, 0xff]).is_err());
+        assert!(decode_frame(b"\x01\x00\x00\x00{").is_err(), "not JSON");
+    }
+
+    /// Rust's side of the IPC cost: building and reading frames of 1, 16 and 64 MB
+    /// (native-compute.md, IPC throughput). Run with `-- --ignored --nocapture`.
+    #[test]
+    #[ignore]
+    fn frame_throughput() {
+        let meta = json!({ "shape": [1, 3, 1024, 1024], "dtype": "float32" });
+        for mb in [1usize, 16, 64] {
+            let payload = vec![7u8; mb << 20];
+            let mut times = Vec::new();
+            for _ in 0..3 {
+                let start = std::time::Instant::now();
+                let frame = encode_frame(&meta, &payload).unwrap();
+                let (_, bytes) = decode_frame(&frame).unwrap();
+                assert_eq!(bytes.len(), payload.len());
+                times.push(start.elapsed().as_secs_f64());
+            }
+            times.sort_by(f64::total_cmp);
+            let median = times[1];
+            println!(
+                "frame {mb} MB: median {:.2} ms, {:.0} MB/s",
+                median * 1e3,
+                mb as f64 / median
+            );
+        }
+    }
+}
