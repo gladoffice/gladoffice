@@ -164,6 +164,35 @@ window's own page may call, only listed commands, only on granted paths.
   cannot forge it: a `File` it builds itself has no path, and the preload is the only way to
   the IPC.
 
+## Loading code under the app scheme
+
+Lessons from the Linux webview (2026-12-10: the image editor's format worker failed under
+`tauri://`, and the failure was taken for a new release). The `app` handler answers so that
+lazy chunks, workers and WASM load as they do from the web host:
+
+- **Every response, not only the page.** The headers above go on scripts, worker scripts,
+  their lazy chunks, WASM and media too: a module worker started by an isolated page needs a
+  compatible `Cross-Origin-Embedder-Policy` and `Cross-Origin-Resource-Policy` on its own
+  script and on every module it imports, or it fails to start.
+- **Types by extension, as the web host.** `text/javascript` for `.js` and `.mjs`,
+  `application/wasm` for `.wasm` (streaming compile needs it), `text/css`, and the rest as in
+  `apps/web/config/static-headers.ts`; a module script with another type is refused.
+- **A missing file is a 404, never the app page.** As the deploy's `not_found_handling`, so a
+  missing chunk fails as a load error and never as HTML parsed as script.
+- **The app page answers with a query.** `app://gladoffice/?release=…` serves `index.html`
+  (the query ignored): the shell asks it whether a failed chunk belongs to another build
+  (architecture.md, A release removes the previous release's lazy chunks). In a packaged app
+  the build never changes under a running window, so a failed chunk there is always the
+  editor's own failure and never shows "A new version is available".
+- **Ranges.** `stream` and `Range` requests answered with 206 for clips and sound, which seek.
+- **No service worker** (it would need `allowServiceWorkers`, and the app has nothing to cache
+  offline); `registerServiceWorker` keeps returning for the desktop.
+- **CSP keeps** `worker-src 'self' blob:` and `script-src 'self' 'wasm-unsafe-eval' blob:`:
+  workers built from a `blob:` URL (the office converter's, the models worker) and WASM.
+- Acceptance in the probe spec (Tests, below), beside the module worker: `a picture over 4 MP
+opens through the format worker`, `a missing chunk answers 404 with the scripts' headers`,
+  `a failed editor chunk shows the failure panel, not the new-version notice`.
+
 ## Video codecs
 
 Electron's prebuilt binaries include Chromium's proprietary codecs: H.264 and AAC decode in
