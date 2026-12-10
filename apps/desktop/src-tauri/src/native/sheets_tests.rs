@@ -300,6 +300,27 @@ fn an_unknown_command_or_a_broken_frame_is_an_ordinary_error() {
 }
 
 #[test]
+fn a_sheets_tables_come_by_name() {
+    let bytes = repo("fixtures/sheets/17-tables.xlsx");
+    let file = json!({ "$bytes": [0, bytes.len()] });
+    let opened = request(
+        "tables",
+        "open",
+        json!([file, "t.xlsx", "en", null, false]),
+        None,
+        &bytes,
+    );
+    let names: Vec<&str> = opened.meta["result"]["sheets"][1]["tables"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|table| table["name"].as_str().unwrap())
+        .collect();
+    assert_eq!(names, ["NoHeader", "StaffTbl", "Unstyled"]);
+    request("tables", "dispose", json!([]), None, &[]);
+}
+
+#[test]
 fn a_long_text_many_cells_share_crosses_once() {
     let text: Arc<str> = Arc::from("x".repeat(SHARED_TEXT));
     let cell = |column| CellRecord {
@@ -318,7 +339,7 @@ fn a_long_text_many_cells_share_crosses_once() {
 }
 
 #[test]
-fn native_sheets_are_offered_where_a_panic_unwinds() {
+fn native_sheets_are_offered_in_every_desktop_build() {
     assert_eq!(caps(), Value::Bool(true));
 }
 

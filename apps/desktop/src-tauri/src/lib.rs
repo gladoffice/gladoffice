@@ -530,6 +530,19 @@ pub fn window_state_flags() -> tauri_plugin_window_state::StateFlags {
     StateFlags::all() - StateFlags::DECORATIONS
 }
 
+/// Run as the spreadsheet engine's child process when started with its flag
+/// (docs/spec/native-compute.md, Sheets): true once it has served, and the app must not start.
+#[cfg(desktop)]
+pub fn serve_sheets_engine() -> bool {
+    if std::env::args().nth(1).as_deref() != Some(native::sheets_process::FLAG) {
+        return false;
+    }
+    if let Err(error) = native::sheets_process::serve(std::io::stdin().lock(), std::io::stdout().lock()) {
+        eprintln!("spreadsheet engine: {error}");
+    }
+    true
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     #[cfg(target_os = "linux")]

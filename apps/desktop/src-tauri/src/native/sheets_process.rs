@@ -1,0 +1,311 @@
+// SPDX-License-Identifier: Apache-2.0
+// The native spreadsheet engine in a child process (docs/spec/native-compute.md, Sheets,
+// Panic safety): the app binary run again with `--sheets-engine`, one process per page
+// client, speaking the command's frames over stdin and stdout. The release build aborts on
+// a panic; in the child that ends only the one engine, which answers `fatal` as a trapped
+// WASM worker does, and the next call starts a fresh process.
+use serde_json::{json, Value};
+use std::collections::HashMap;
+use std::io::{self, BufReader, Read, Write};
+use std::process::{Child, ChildStdin, ChildStdout, Command, Stdio};
+use std::sync::{Arc, LazyLock, Mutex};
+
+pub const FLAG: &str = "--sheets-engine";
+/// Written first by the child: what comes before it on stdout is not the protocol's.
+const READY: &[u8] = b"GLADSHEETS1\n";
+
+/// The child's side: each message is a little-endian u64 length and that many bytes, a
+/// frame in, a frame out (an `{ "error" }` frame when the request itself was broken),
+/// until stdin closes with the app.
+pub fn serve(mut input: impl Read, mut output: impl Write) -> io::Result<()> {
+    output.write_all(READY)?;
+    output.flush()?;
+    while let Some(frame) = read_message(&mut input)? {
+        let answer = super::sheets::call(&frame)
+            .or_else(|message| super::encode_frame(&json!({ "error": message }), &[]));
+        write_message(&mut output, &answer.map_err(io::Error::other)?)?;
+    }
+    Ok(())
+}
+
+fn read_message(input: &mut impl Read) -> io::Result<Option<Vec<u8>>> {
+    let mut length = [0u8; 8];
+    match input.read_exact(&mut length) {
+        Err(e) if e.kind() == io::ErrorKind::UnexpectedEof => return Ok(None),
+        other => other?,
+    }
+    let length = usize::try_from(u64::from_le_bytes(length)).map_err(io::Error::other)?;
+    let mut bytes = vec![0; length];
+    input.read_exact(&mut bytes)?;
+    Ok(Some(bytes))
+}
+
+fn write_message(output: &mut impl Write, bytes: &[u8]) -> io::Result<()> {
+    output.write_all(&(bytes.len() as u64).to_le_bytes())?;
+    output.write_all(bytes)?;
+    output.flush()
+}
+
+struct Engine {
+    process: Child,
+    input: ChildStdin,
+    output: BufReader<ChildStdout>,
+}
+impl Engine {
+    fn start() -> io::Result<Self> {
+        let (program, args, env) = child_command()?;
+        let mut process = Command::new(program)
+            .args(args)
+            .envs(env)
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::inherit())
+            .spawn()?;
+        let input = process
+            .stdin
+            .take()
+            .ok_or_else(|| io::Error::other("no stdin"))?;
+        let mut output = BufReader::new(
+            process
+                .stdout
+                .take()
+                .ok_or_else(|| io::Error::other("no stdout"))?,
+        );
+        let mut seen = Vec::new();
+        let mut byte = [0u8];
+        while !seen.ends_with(READY) {
+            output.read_exact(&mut byte)?;
+            seen.push(byte[0]);
+        }
+        Ok(Self {
+            process,
+            input,
+            output,
+        })
+    }
+    fn exchange(&mut self, frame: &[u8]) -> io::Result<Vec<u8>> {
+        write_message(&mut self.input, frame)?;
+        read_message(&mut self.output)?
+            .ok_or_else(|| io::Error::other("The spreadsheet engine stopped"))
+    }
+}
+impl Drop for Engine {
+    fn drop(&mut self) {
+        let _ = self.process.kill();
+        let _ = self.process.wait();
+    }
+}
+
+#[cfg(not(test))]
+fn child_command() -> io::Result<(std::path::PathBuf, Vec<String>, Vec<(String, String)>)> {
+    Ok((std::env::current_exe()?, vec![FLAG.into()], Vec::new()))
+}
+/// In tests the test binary is the child: it runs `tests::child_engine`, which serves.
+#[cfg(test)]
+fn child_command() -> io::Result<(std::path::PathBuf, Vec<String>, Vec<(String, String)>)> {
+    let args = [
+        "--exact",
+        "native::sheets_process::tests::child_engine",
+        "--nocapture",
+        "--test-threads=1",
+    ];
+    Ok((
+        std::env::current_exe()?,
+        args.map(String::from).to_vec(),
+        vec![(tests::CHILD_ENV.into(), "1".into())],
+    ))
+}
+
+/// Each page client's engine process, started on its first call.
+static ENGINES: LazyLock<Mutex<HashMap<String, Arc<Mutex<Option<Engine>>>>>> =
+    LazyLock::new(Default::default);
+
+fn answer(meta: Value) -> Result<Vec<u8>, String> {
+    super::encode_frame(&meta, &[])
+}
+
+/// `sheets::call`, run in the client's engine process.
+pub fn call(frame: &[u8]) -> Result<Vec<u8>, String> {
+    let (meta, _) = super::decode_frame(frame)?;
+    let engine = meta["engine"]
+        .as_str()
+        .ok_or("The call names no engine.")?
+        .to_string();
+    if meta["command"] == "dispose" {
+        let gone = ENGINES
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .remove(&engine);
+        drop(gone);
+        return answer(json!({ "ok": true, "result": null }));
+    }
+    let slot = Arc::clone(
+        ENGINES
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .entry(engine)
+            .or_default(),
+    );
+    let mut slot = slot.lock().unwrap_or_else(|e| e.into_inner());
+    if slot.is_none() {
+        *slot = Some(
+            Engine::start().map_err(|e| format!("The spreadsheet engine did not start: {e}"))?,
+        );
+    }
+    let Some(process) = slot.as_mut() else {
+        unreachable!()
+    };
+    let Ok(reply) = process.exchange(frame) else {
+        // a crash or a panic's abort: this engine's sessions are gone, as a trapped worker's
+        *slot = None;
+        return answer(
+            json!({ "ok": false, "message": "The spreadsheet engine stopped", "fatal": true }),
+        );
+    };
+    let (meta, _) = super::decode_frame(&reply)?;
+    match meta.get("error").and_then(Value::as_str) {
+        Some(message) => Err(message.to_string()),
+        None => Ok(reply),
+    }
+}
+
+#[cfg(test)]
+pub(super) mod tests {
+    use super::*;
+    use crate::native::{decode_frame, encode_frame};
+
+    pub const CHILD_ENV: &str = "GLADOFFICE_SHEETS_ENGINE_CHILD";
+
+    /// Not a test of its own: the child process of the tests below.
+    #[test]
+    fn child_engine() {
+        if std::env::var_os(CHILD_ENV).is_some() {
+            serve(io::stdin().lock(), io::stdout().lock()).unwrap();
+            std::process::exit(0);
+        }
+    }
+
+    fn repo(path: &str) -> Vec<u8> {
+        std::fs::read(format!("{}/../../../{path}", env!("CARGO_MANIFEST_DIR"))).unwrap()
+    }
+
+    fn request(engine: &str, command: &str, args: Value, payload: &[u8]) -> Value {
+        let meta = json!({ "engine": engine, "command": command, "args": args });
+        let frame = call(&encode_frame(&meta, payload).unwrap()).unwrap();
+        decode_frame(&frame).unwrap().0
+    }
+
+    #[test]
+    fn the_engine_answers_from_its_own_process() {
+        let bytes = repo("packages/xlsx-wasm/tests/fixture.xlsx");
+        let file = json!({ "$bytes": [0, bytes.len()] });
+        let opened = request(
+            "process a",
+            "open",
+            json!([file, "a.xlsx", "en", null, false]),
+            &bytes,
+        );
+        assert_eq!(opened["ok"], true, "{opened}");
+        let session = opened["result"]["sessionId"].clone();
+        let sheet = opened["result"]["sheets"][0]["id"].clone();
+        let read = request(
+            "process a",
+            "readFormulaCells",
+            json!([session, sheet]),
+            &[],
+        );
+        assert_eq!(read["ok"], true, "{read}");
+        let other = request(
+            "process b",
+            "readFormulaCells",
+            json!([session, sheet]),
+            &[],
+        );
+        assert_eq!(
+            other["ok"], false,
+            "another client's process has no such session"
+        );
+        assert!(call(&[1]).is_err(), "a broken frame is the caller's error");
+        let broken = encode_frame(
+            &json!({ "engine": "process a", "command": "x", "args": [{ "$bytes": [0, 9] }] }),
+            &[],
+        )
+        .unwrap();
+        assert_eq!(
+            decode_frame(&call(&broken).unwrap()).unwrap().0["fatal"],
+            false
+        );
+        request("process a", "dispose", json!([]), &[]);
+        request("process b", "dispose", json!([]), &[]);
+    }
+
+    #[test]
+    fn a_crashed_engine_is_fatal_for_its_client_only_and_the_next_call_starts_afresh() {
+        let bytes = repo("packages/xlsx-wasm/tests/fixture.xlsx");
+        let file = json!({ "$bytes": [0, bytes.len()] });
+        let open = |engine: &str| {
+            request(
+                engine,
+                "open",
+                json!([file, "a.xlsx", "en", null, false]),
+                &bytes,
+            )
+        };
+        assert_eq!(open("crash")["ok"], true);
+        assert_eq!(open("bystander")["ok"], true);
+        let slot = Arc::clone(&ENGINES.lock().unwrap()["crash"]);
+        slot.lock()
+            .unwrap()
+            .as_mut()
+            .unwrap()
+            .process
+            .kill()
+            .unwrap();
+        let lost = request("crash", "prewarm", json!([]), &[]);
+        assert_eq!(
+            (lost["ok"].clone(), lost["fatal"].clone()),
+            (json!(false), json!(true))
+        );
+        assert_eq!(request("bystander", "prewarm", json!([]), &[])["ok"], true);
+        assert_eq!(open("crash")["ok"], true, "a fresh process");
+        request("crash", "dispose", json!([]), &[]);
+        request("bystander", "dispose", json!([]), &[]);
+    }
+
+    /// The pipe's cost on top of `sheets::tests::bench`. Run with `SHEETS_BENCH=<file.xlsx>
+    /// cargo test --release --lib native::sheets_process::tests::bench -- --ignored --nocapture`.
+    #[test]
+    #[ignore]
+    fn bench() {
+        let path = std::env::var("SHEETS_BENCH").expect("SHEETS_BENCH names a workbook");
+        let bytes = std::fs::read(path).unwrap();
+        let file = json!({ "$bytes": [0, bytes.len()] });
+        for run in 1..=3 {
+            let engine = format!("bench {run}");
+            request(&engine, "prewarm", json!([]), &[]);
+            let start = std::time::Instant::now();
+            let meta = json!({ "engine": engine, "command": "open", "args": [file, "b.xlsx", "en", null, false] });
+            let frame = call(&encode_frame(&meta, &bytes).unwrap()).unwrap();
+            let child = start.elapsed();
+            assert_eq!(decode_frame(&frame).unwrap().0["ok"], true);
+            let start = std::time::Instant::now();
+            let meta = json!({ "engine": format!("in {run}"), "command": "open", "args": [file, "b.xlsx", "en", null, false] });
+            super::super::sheets::call(&encode_frame(&meta, &bytes).unwrap()).unwrap();
+            let in_process = start.elapsed();
+            println!(
+                "run {run}: open in a child {:.0} ms, in process {:.0} ms",
+                child.as_secs_f64() * 1e3,
+                in_process.as_secs_f64() * 1e3
+            );
+            request(&engine, "dispose", json!([]), &[]);
+            super::super::sheets::call(
+                &encode_frame(
+                    &json!({ "engine": format!("in {run}"), "command": "dispose" }),
+                    &[],
+                )
+                .unwrap(),
+            )
+            .unwrap();
+        }
+    }
+}

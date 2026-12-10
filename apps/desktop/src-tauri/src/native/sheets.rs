@@ -16,10 +16,10 @@ use xlsx_sidecar::{
     CellRange, CellRecord, CellValue, RichRun, WorkbookSessions,
 };
 
-/// Offered only where a panic unwinds: with `panic = "abort"` an engine panic would close
-/// the app, where the WASM path loses only its worker (native-compute.md, Sheets).
+/// Offered in every desktop build: the engine runs in a child process
+/// (`sheets_process`), so a panic, which aborts in release, ends only that engine.
 pub fn caps() -> Value {
-    Value::Bool(cfg!(panic = "unwind"))
+    Value::Bool(true)
 }
 
 /// One page's engine, as one worker holds it: its sessions, the recalculation models and
@@ -53,7 +53,7 @@ pub async fn native_sheets_call(request: Request<'_>) -> Result<Response, String
     let body = crate::body_bytes(request.body())
         .ok_or("The request has no body.")?
         .into_owned();
-    tauri::async_runtime::spawn_blocking(move || call(&body))
+    tauri::async_runtime::spawn_blocking(move || super::sheets_process::call(&body))
         .await
         .map_err(|e| e.to_string())?
         .map(Response::new)
@@ -194,6 +194,18 @@ impl Args<'_> {
     }
 }
 
+/// A sheet's tables by name. The engine lists them in its relationship map's hash order:
+/// random per process natively (fixed in WASM, where the hash has no random seed, but no
+/// more meaningful there). Table names are unique in a workbook.
+fn tables_in_order(mut metadata: Value) -> Value {
+    for sheet in metadata["sheets"].as_array_mut().into_iter().flatten() {
+        if let Some(tables) = sheet["tables"].as_array_mut() {
+            tables.sort_by(|a, b| a["name"].as_str().cmp(&b["name"].as_str()));
+        }
+    }
+    metadata
+}
+
 fn to_json(value: &impl serde::Serialize) -> Result<Value, String> {
     serde_json::to_value(value).map_err(|e| e.to_string())
 }
@@ -308,7 +320,7 @@ fn dispatch(
                     args.flag(4),
                 )
                 .map_err(fail)?;
-            to_json(&opened)?
+            tables_in_order(to_json(&opened)?)
         }
         "openCsv" => {
             let csv = args.archive(engine, 0)?;
@@ -330,7 +342,10 @@ fn dispatch(
                 )
                 .map_err(fail)?;
             let mut result = Map::new();
-            result.insert("metadata".into(), to_json(&opened.metadata)?);
+            result.insert(
+                "metadata".into(),
+                tables_in_order(to_json(&opened.metadata)?),
+            );
             result.insert("bytes".into(), out.bytes(&opened.bytes));
             result.insert("truncatedRows".into(), json!(opened.truncated_rows as f64));
             result.insert("truncatedColumns".into(), json!(opened.truncated_columns));
