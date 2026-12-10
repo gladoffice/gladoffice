@@ -680,7 +680,8 @@ editor's Recognize text reads one picture with its own worker and is not part of
   dies (a Web Worker's `error`, a Node thread's `error` or `exit`) fails the page it was
   reading, since tesseract.js never settles that job, and the run goes on with a fresh
   worker; a kept worker that died while idle is replaced before the next run uses it.
-  A worker that cannot start (language data missing) fails the whole run. Workers are made
+  A worker that cannot start (language data missing) fails the whole run: tesseract.js tells
+  only the `errorHandler` and never settles its start, so the handler fails it. Workers are made
   with an `errorHandler`, because tesseract.js otherwise rethrows a failed job inside its
   worker's message handler: in the Office conversion's worker that uncaught error ended the
   whole conversion. The OCR dialog's closing message names the unread pages
@@ -736,8 +737,8 @@ and the others are kept`, `cancelling the pool ends every worker and rejects at 
 language download`, `a page error that is not the worker’s keeps the worker`, `a worker that
 dies fails its page, and the run goes on with a fresh worker`
 (`packages/ocr/tests/pool.test.ts`), `a failed recognition never throws outside its own
-promise`, `a worker that dies says so, in Node and in a browser`
-(`packages/ocr/tests/worker-options.test.ts`);
+promise`, `a worker that dies says so, in Node and in a browser`, `a worker whose language
+data cannot load fails to start` (`packages/ocr/tests/worker-options.test.ts`);
 `OCR recognises pages on several workers and adds the text in page order`, `OCR keeps the
 other pages when one page fails`, `cancelling OCR ends every worker`, `OCR draws the next
 pages while the workers read, at most one per worker waiting`, `OCR without a memory figure

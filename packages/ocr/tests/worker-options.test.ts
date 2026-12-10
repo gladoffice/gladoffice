@@ -6,11 +6,13 @@ import { expect, it, vi } from 'vitest'
 const tesseract = vi.hoisted(() => ({
   options: [] as Record<string, unknown>[],
   raw: null as unknown,
+  start: null as ((options: Record<string, unknown>) => Promise<unknown>) | null,
 }))
 vi.mock('tesseract.js', () => ({
   OEM: { LSTM_ONLY: 1 },
   createWorker: async (_langs: string[], _oem: number, options: Record<string, unknown>) => {
     tesseract.options.push(options)
+    if (tesseract.start) return tesseract.start(options)
     return { worker: tesseract.raw }
   },
 }))
@@ -37,4 +39,18 @@ it('a worker that dies says so, in Node and in a browser', async () => {
   const inBrowser = await createOcrWorker(['eng'], { langPath: '/x' })
   web.dispatchEvent(Object.assign(new Event('error'), { message: 'out of memory' }))
   expect((await inBrowser.died!).message).toContain('out of memory')
+})
+
+it('a worker whose language data cannot load fails to start', async () => {
+  const { createOcrWorker } = await import('../src/index')
+  // tesseract.js swallows a failed start and never settles createWorker; it tells only the handler
+  tesseract.start = (options) => {
+    ;(options.errorHandler as (e: unknown) => void)('failed loading language data')
+    return new Promise(() => {})
+  }
+  try {
+    await expect(createOcrWorker(['eng'], { langPath: '/x' })).rejects.toThrow('language data')
+  } finally {
+    tesseract.start = null
+  }
 })

@@ -70,19 +70,23 @@ async function createWasmWorker(
   assets: OcrAssets,
   onProgress?: (p: OcrProgress) => void,
 ): Promise<OcrWorker> {
+  let failStart: (reason: Error) => void = () => {}
+  const startFailed = new Promise<never>((_, reject) => (failStart = reject))
   const options: Record<string, unknown> = {
     gzip: true,
     langPath: assets.langPath,
     // tesseract.js rethrows a failed job inside its worker's message handler unless given
-    // one; the job's own promise already rejects, so a failing page stays that page's error
-    errorHandler: () => {},
+    // one; the job's own promise already rejects, so a failing page stays that page's error.
+    // A failed start (language data missing) reaches only this handler: createWorker then
+    // never settles.
+    errorHandler: (data: unknown) => failStart(new Error(String(data))),
     logger: (msg: { status: string; progress: number }) =>
       onProgress?.({ status: msg.status, progress: msg.progress }),
   }
   if (assets.workerPath) options.workerPath = assets.workerPath
   if (assets.corePath) options.corePath = assets.corePath
   if (assets.cacheMethod) options.cacheMethod = assets.cacheMethod
-  const worker = await createWorker(langs, OEM.LSTM_ONLY, options)
+  const worker = await Promise.race([createWorker(langs, OEM.LSTM_ONLY, options), startFailed])
   return Object.assign(worker, { died: deathOf((worker as { worker?: unknown }).worker) })
 }
 
