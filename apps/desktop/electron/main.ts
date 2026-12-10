@@ -25,6 +25,8 @@ import { placeOn, readWindowState, writeWindowState } from './window-state'
 
 /** the apps' CSP with our own sites, made at build time (electron/build.mjs) */
 declare const __GLADOFFICE_CSP__: string
+/** apps/desktop/package.json's version, made at build time */
+declare const __GLADOFFICE_VERSION__: string
 
 const APP_ORIGIN = `app://${APP_HOST}`
 const CSP = desktopCsp(__GLADOFFICE_CSP__)
@@ -202,7 +204,7 @@ function startAddon(): Addon {
       web: folders.app,
       engine: files.engine,
     },
-    app.getVersion(),
+    __GLADOFFICE_VERSION__,
     // packaging (step 8) names the package; a development run updates nothing
     'other',
     join(userData, 'Cache'),
