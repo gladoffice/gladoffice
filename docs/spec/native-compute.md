@@ -168,9 +168,12 @@ alone, and takes any unreadable reply as the engine's death.
 
 It starts on the client's first call. It ends on `dispose`, when the editor frame that
 started it is removed (the frame lists its engines, `pageSheetsEngines`, and the shell ends
-that list when the tab closes or the frame reloads: a removed frame runs no `terminate`),
-when the page that started it reloads (engines are keyed by the webview's label and the
-client's id), and with the app (`RunEvent::Exit`, or its stdin closes). Ending kills the
+that list when the tab closes, the frame reloads or a hidden editor frame is released: a
+removed frame runs no `terminate`), when the page that started it reloads (engines are keyed
+by the webview's label and the client's id), and with the app (`RunEvent::Exit`, or its
+stdin closes; on Windows every engine is in a kill-on-close job, so it ends with the app
+however the app ends). An engine that dies between calls is collected on the next call to
+any engine, not left a zombie, and its client's next call answers fatal. Ending kills the
 process even mid-call, so a timed-out recalculation does not run on; ended ids are
 remembered, so a late call (a fire-and-forget `release`) never starts one again, and a
 `release` never starts a process. An idle engine is not ended: its open workbooks would be
@@ -188,7 +191,9 @@ in the worker's loop. It asks `nativeCaps()` on the first request; without `shee
 request goes to `wasm()` unchanged. With it the engine's commands run natively, and the WASM
 worker starts only for a host's own tasks (Sheets' save plan, repair, CSV decode), which run
 there with the archives they name. `open` and the stateless archive commands fall back to
-the worker through `withNativeFallback`; a session opened in the worker (after a fallback, or
+the worker through `withNativeFallback` when the native call cannot run (no engine process);
+the engine's own error (a damaged file) is the answer, as the same engine would give it in
+WASM, so a file is never opened twice. A session opened in the worker (after a fallback, or
 by a task's `openText`) is read there from then on. A failed call on a native session has
 nowhere else to go and is fatal.
 
@@ -217,6 +222,8 @@ the set of codes that still part.
   corpus codes with literals between the digits of an exponent or a fraction (`|#|e-|#|`,
   `|#\:#/#|` and the like) answer #VALUE! natively. The test's list of parting codes only
   shrinks.
+- A number that is not finite (only a crafted file's `<v>NaN</v>` makes one) comes as `null`
+  natively, where the WASM build keeps `NaN`: JSON has no NaN, and both show an empty cell.
 - A sheet's `tables` come in hash-map order in the engine: fixed in WASM (no random hash
   seed there), random natively. The native command sorts them by name, so the order is
   stable; WASM's order is the hash order, so the two can still list the same tables in
