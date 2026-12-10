@@ -15,8 +15,11 @@ afterEach(() => {
   document.body.innerHTML = ''
 })
 
-/** the browser's decoder as a stub: every file is an image of `width` × `height` */
-function stubDecoder(width: number, height: number) {
+/**
+ * the browser's decoder as a stub: every file is an image of `width` × `height`; a canvas
+ * larger than `canvasArea` has no 2D context
+ */
+function stubDecoder(width: number, height: number, canvasArea = Infinity) {
   // the File menu's popovers, which jsdom lacks
   Object.assign(HTMLElement.prototype, { showPopover() {}, hidePopover() {}, togglePopover() {} })
   vi.stubGlobal('createImageBitmap', async () => ({ width, height, close() {} }))
@@ -28,6 +31,7 @@ function stubDecoder(width: number, height: number) {
         public height: number,
       ) {}
       getContext() {
+        if (this.width * this.height > canvasArea) return null
         return {
           drawImage() {},
           putImageData() {},
@@ -175,6 +179,28 @@ describe('opening notices', () => {
     await new Promise((resolve) => setTimeout(resolve, 20))
     // a picture this small opens in Pixel art mode, which says so; nothing says damaged
     expect(container.querySelector('.pe-notice')?.textContent ?? '').not.toMatch(/damaged/)
+    handle.dispose()
+  })
+})
+
+// last: it loads the editor's modules again, as a Chromium engine's limits are read on load
+describe('opening in a Chromium engine', () => {
+  it('a decode canvas the browser cannot give opens at 4096 px, says so and asks where to save', async () => {
+    vi.stubGlobal('navigator', { ...navigator, userAgentData: { brands: [{ brand: 'Chromium' }] } })
+    vi.resetModules()
+    const { mountEditor: mount } = await import('../src/shell.svelte')
+    stubBrowser()
+    stubDecoder(6000, 4000, 4096 * 4096)
+    const container = document.createElement('div')
+    document.body.append(container)
+    const context = contextFor('big.jpg', JPEG, 'image/jpeg')
+    const handle = await mount(container, context)
+    await vi.waitFor(() =>
+      expect(container.querySelector('.pe-notice')?.textContent).toMatch(
+        /6000 × 4000.*4096 × 2731/,
+      ),
+    )
+    expect(context.onSaveAsFirst).toHaveBeenCalledTimes(1)
     handle.dispose()
   })
 })

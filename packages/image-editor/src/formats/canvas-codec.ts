@@ -9,7 +9,8 @@ import type { Pixels } from '../pixels'
 /** `source` drawn at `width` × `height` and read back as pixels */
 export function drawnPixels(source: CanvasImageSource, width: number, height: number): Pixels {
   const canvas = new OffscreenCanvas(width, height)
-  const ctx = canvas.getContext('2d', { willReadFrequently: true })!
+  const ctx = canvas.getContext('2d', { willReadFrequently: true })
+  if (!ctx) throw new RangeError(`no 2D canvas of ${width} × ${height} here`)
   ctx.drawImage(source, 0, 0, width, height)
   return { width, height, data: ctx.getImageData(0, 0, width, height).data }
 }

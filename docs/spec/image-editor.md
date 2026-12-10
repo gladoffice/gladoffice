@@ -128,6 +128,9 @@ every layer and mask about the anchor in one undo step`. E2E (`e2e/web/image-edi
   - Everywhere else (WebKit: Safari, all iOS browsers, the macOS and Linux desktop apps;
     Firefox; the command line), it is 4096 px. Playwright's WebKit took 6.5 GB and about 1.3 s
     a brush frame on the same 48 MP picture (../tmp/image-size-limit/RESULT.md).
+  - A decode whose canvas the browser cannot give at that size (no 2D context) opens at
+    4096 px instead, with the same notice and Save As (acceptance:
+    `a decode canvas the browser cannot give opens at 4096 px, says so and asks where to save`).
   - Larger pictures wait for the tiled canvas (Beta).
 
   The Image tab says so once in its notice, with both sizes, and the tab counts as unsaved

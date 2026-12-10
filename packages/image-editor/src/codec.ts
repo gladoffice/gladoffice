@@ -368,11 +368,20 @@ async function decodeFile(src: Blob, all: Uint8Array, options: DecodeOptions): P
   // read before close(): a closed ImageBitmap is 0 × 0
   // the file's own size upright: EXIF orientations 5–8 swap the sides
   const [fileW, fileH] = turn >= 5 ? [source.height, source.width] : [source.width, source.height]
+  const pixels = await drawn(source, width, height).catch(async (error: unknown) => {
+    // a canvas this browser cannot give at a Chromium engine's larger size: the size every
+    // engine holds (image-editor.md, Document)
+    if (Math.max(width, height) <= 4096) throw error
+    const again = await createImageBitmap(blob)
+    const s = 4096 / Math.max(again.width, again.height)
+    return drawn(again, Math.round(again.width * s), Math.round(again.height * s))
+  })
   const notes = {
-    ...scaledFrom(fileW, fileH),
+    ...(Math.max(pixels.width, pixels.height) < Math.max(fileW, fileH)
+      ? { scaled: { width: fileW, height: fileH } }
+      : {}),
     ...(truncated(all) ? { truncated: true as const } : {}),
   }
-  const pixels = await drawn(source, width, height)
   if (extra === 'raw')
     return {
       pixels: (await import('./formats/orient')).orient(pixels, turn),
