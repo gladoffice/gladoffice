@@ -100,6 +100,7 @@ const ADJUSTMENTS: readonly (readonly string[])[] = [
   ['desaturate'],
 ]
 const SIZES = ['imageSize', 'canvasSize']
+const AUTO = ['autoTone', 'autoColor', 'autoEnhance']
 
 /**
  * Content-aware fill of the selection, at once (Select and Edit menus; docs/spec/image-editor.md,
@@ -115,14 +116,19 @@ const fillRow = (ed: EditorState, mark: string): Row => ({
   mark,
 })
 
-const commandRow = (ed: EditorState, command: CommandDef): Row => ({
-  id: command.id,
-  label: command.dialog ? `${ed.t(command.name)}…` : ed.t(command.name),
-  keys: command.shortcut?.[0] ? formatCombo(command.shortcut[0], IS_MAC, ed.code) : '',
-  run: () => runCommand(ed, command),
-  disabled: ed.commandsOff.has(command.id),
-  mark: `data-pe-command-${command.id}`,
-})
+const commandRow = (ed: EditorState, command: CommandDef): Row => {
+  const off = ed.commandsOff.has(command.id)
+  const why = off ? command.disabledTip?.(ed.ctx) : undefined
+  return {
+    id: command.id,
+    label: command.dialog ? `${ed.t(command.name)}…` : ed.t(command.name),
+    keys: command.shortcut?.[0] ? formatCombo(command.shortcut[0], IS_MAC, ed.code) : '',
+    run: () => runCommand(ed, command),
+    disabled: off,
+    mark: `data-pe-command-${command.id}`,
+    ...(why ? { title: ed.t(why) } : {}),
+  }
+}
 /** the packs' commands for a menu, one section for each pack */
 const packSections = (ed: EditorState, id: BarMenu): Section[] =>
   ed.added.map((pack) => pack.commands.filter((c) => c.menu === id).map((c) => commandRow(ed, c)))
@@ -138,7 +144,9 @@ function imageSections(ed: EditorState, rotation: Section[], tools: Section): Se
   const adjustments = ADJUSTMENTS.map((group) => group.flatMap((id) => byId.get(id) ?? [])).filter(
     (group) => group.length,
   )
-  const taken = new Set([...ADJUSTMENTS.flat(), ...SIZES])
+  // Auto Tone, Auto Color, Auto Enhance… after Adjustments, as in Photoshop (Auto adjustments)
+  const auto = AUTO.flatMap((id) => byId.get(id) ?? [])
+  const taken = new Set([...ADJUSTMENTS.flat(), ...SIZES, ...AUTO])
   const fit: Row = {
     id: 'fit-canvas',
     label: ed.t('fitCanvas'),
@@ -159,6 +167,7 @@ function imageSections(ed: EditorState, rotation: Section[], tools: Section): Se
     groups.length ? [{ id, label: lateText(ed.code, key), sub: groups, mark: `data-pe-${id}` }] : []
   return [
     sub('adjustments', 'adjustments', adjustments),
+    auto,
     [...sizes.slice(0, 1), upscale, ...sizes.slice(1), fit],
     sub('image-rotation', 'imageRotation', rotation),
     tools,

@@ -1035,6 +1035,39 @@
       "status": "covered"
     },
     {
+      "id": "command.autoTone",
+      "label": "autoTone",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/packs/adjust.ts",
+      "tests": [
+        "packages/image-editor/tests/auto-adjust.test.ts › auto tone stretches a dark low-contrast picture with the same points for every channel",
+        "packages/image-editor/tests/auto-adjust.test.ts › auto tone and auto color are Image menu rows with their keys, one undo step each, disabled on a layer without pixels"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "command.autoColor",
+      "label": "autoColor",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/packs/adjust.ts",
+      "tests": [
+        "packages/image-editor/tests/auto-adjust.test.ts › auto color neutralises a warm cast within two levels",
+        "packages/image-editor/tests/auto-adjust.test.ts › auto tone and auto color are Image menu rows with their keys, one undo step each, disabled on a layer without pixels"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "command.autoEnhance",
+      "label": "autoEnhance",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/packs/adjust.ts",
+      "tests": [
+        "packages/image-editor/tests/auto-adjust.test.ts › the Auto Enhance dialog lists the steps in order with findings and applies the checked ones as one step",
+        "packages/image-editor/tests/auto-adjust.test.ts › the noise estimate finds noise on a noisy flat picture and none on a clean one"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "command.hslRanges",
       "label": "hslRanges",
       "surface": "menu",

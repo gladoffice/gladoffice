@@ -71,4 +71,22 @@ export default {
   contentFillToolHint: 'วาดล้อมรอบวัตถุเพื่อลบออก',
   contentAwareFillTip: 'เติมพื้นที่ที่เลือกด้วยเนื้อหาจากพื้นที่รอบข้าง',
   selectAreaFirst: 'เลือกบริเวณก่อน',
+  // English until translated
+  autoButton: 'Auto',
+  setBlackPoint: 'Set black point',
+  setGrayPoint: 'Set gray point',
+  setWhitePoint: 'Set white point',
+  pickNeutral: 'Pick a neutral color',
+  autoTooDark: 'Too dark',
+  autoTooBright: 'Too bright',
+  autoLowContrast: 'Low contrast',
+  autoWarmCast: 'Warm cast',
+  autoCoolCast: 'Cool cast',
+  autoGreenCast: 'Green cast',
+  autoMagentaCast: 'Magenta cast',
+  autoNoise: 'Visible noise',
+  autoSoft: 'Slightly soft',
+  autoFine: 'Looks fine',
+  autoEnhanceNote:
+    'Each step uses the matching adjustment; open it from Image › Adjustments to fine-tune.',
 } satisfies Record<keyof typeof en, string>

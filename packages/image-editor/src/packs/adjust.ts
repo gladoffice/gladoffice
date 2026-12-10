@@ -3,6 +3,7 @@
 // (docs/spec/image-editor.md, Adjustments, More adjustments and History panel). The adjustments' definitions
 // (`src/adjust/registry.ts`), dialogs and maths load when one is first used.
 import HistoryPanel from '../HistoryPanelLazy.svelte'
+import type { PictureDoc } from '../doc'
 import type { CommandDef, Pack, CommandSurface, ToolContext } from '../tools/context'
 
 /** runs the adjustment `id` of the registry on the active layer: its dialog, or at once */
@@ -11,7 +12,62 @@ const runAdjustment =
   async (ctx: ToolContext, surface?: CommandSurface): Promise<void> =>
     (await import('../adjust/session.svelte')).openAdjustment(ctx, id, surface)
 
+/**
+ * why the auto adjustments cannot run on the active layer (the disabled row's tooltip, a
+ * dictionary key), or null: they need an unlocked layer of plain pixels
+ */
+function autoRefusal(doc: PictureDoc): 'noPixels' | 'layerLocked' | null {
+  const layer = doc.layers[doc.active]
+  // a mask as the paint target is no picture to analyse
+  if (
+    !layer ||
+    layer.kind ||
+    layer.shape ||
+    layer.text ||
+    !layer.pixels.width ||
+    doc.target === 'mask'
+  )
+    return 'noPixels'
+  return doc.isLocked(layer) ? 'layerLocked' : null
+}
+const autoOnly = {
+  enabled: (ctx: ToolContext) => !autoRefusal(ctx.doc),
+  disabledTip: (ctx: ToolContext) => autoRefusal(ctx.doc),
+}
+
+/** Image › Auto Tone and Auto Color, at once (docs/spec/image-editor.md, Auto adjustments) */
+const runAuto =
+  (kind: 'autoTone' | 'autoColor') =>
+  async (ctx: ToolContext, surface?: CommandSurface): Promise<void> =>
+    (await import('../adjust/session.svelte')).autoLevels(ctx, kind, surface)
+
 const commands: CommandDef[] = [
+  // Photoshop's keys for them (docs/spec/image-editor.md, Auto adjustments)
+  {
+    id: 'autoTone',
+    name: 'autoTone',
+    menu: 'image',
+    shortcut: ['Mod+Shift+L'],
+    ...autoOnly,
+    run: runAuto('autoTone'),
+  },
+  {
+    id: 'autoColor',
+    name: 'autoColor',
+    menu: 'image',
+    shortcut: ['Mod+Shift+B'],
+    ...autoOnly,
+    run: runAuto('autoColor'),
+  },
+  {
+    id: 'autoEnhance',
+    name: 'autoEnhance',
+    menu: 'image',
+    dialog: true,
+    ...autoOnly,
+    run: async (ctx, surface) =>
+      (await import('../adjust/session.svelte')).openAutoEnhance(ctx, surface),
+  },
   {
     id: 'brightnessContrast',
     name: 'brightnessContrast',

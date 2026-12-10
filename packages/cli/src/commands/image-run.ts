@@ -301,11 +301,15 @@ async function apply(
       detail,
       ...warned,
     })
-  // a batch of only pickColor reads: the file stays as it is (an animated GIF keeps its frames)
+  // a batch of only reads (pickColor, autoEnhance's analyse): the file stays as it is (an
+  // animated GIF keeps its frames)
   if (
     out === undefined &&
     ran.length &&
-    ran.every((op) => (op as { op?: unknown }).op === 'pickColor')
+    ran.every((op) => {
+      const o = op as { op?: unknown; analyse?: unknown }
+      return o.op === 'pickColor' || (o.op === 'autoEnhance' && o.analyse === true)
+    })
   )
     return done({ summary: `read with ${applied} op(s), nothing written`, detail, ...warned })
   const output = resolveOutput(out, ctx, {

@@ -451,4 +451,8 @@ export default {
   makeShape: '创建形状',
   documentInfo: '文档信息',
   pngTextDamaged: '图片未保存：PNG文本或文件结构已损坏（{chunk}）。',
+  // English until translated
+  autoTone: 'Auto Tone',
+  autoColor: 'Auto Color',
+  autoEnhance: 'Auto Enhance',
 } satisfies Record<keyof typeof en, string>

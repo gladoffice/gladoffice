@@ -17,6 +17,7 @@ import {
   type OpCatalogBody,
   type OpEntry,
 } from '@gladoffice/platform/op-catalog'
+import { AUTO_OPS } from './auto'
 import { RETOUCH_OPS } from './retouch'
 import { STROKE_OPS } from './strokes'
 import { LAYER_EXTRA_OPS } from './layer-extras'
@@ -328,6 +329,8 @@ const found = import.meta.glob<{ default: FilterDef }>(
     '!../filters/load.ts',
     '!../filters/run.ts',
     '!../filters/*.worker.ts',
+    // Auto Enhance's map: its op is autoEnhance (agent/auto.ts), with an analysis
+    '!../filters/auto-enhance.ts',
   ],
   { eager: true },
 )
@@ -780,6 +783,7 @@ let ops: OpDef[] | undefined
 export function imageOps(): OpDef[] {
   ops ??= [
     ...ADJUSTMENTS.map(adjustOp),
+    ...AUTO_OPS,
     ...FILTERS.map(filterOp),
     ...OTHER,
     LAYER_STYLE_OP,

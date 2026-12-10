@@ -69,6 +69,7 @@ import {
 } from './catalog'
 import { validateOp } from './validate-op'
 import { retouchOp } from './retouch'
+import { AUTO_OP_NAMES, autoOp } from './auto'
 import { STROKE_OP_NAMES, strokeOp } from './strokes'
 import { pixelOp } from './pixel'
 import { LAYER_EXTRA_OP_NAMES, layerExtraOp, shapeLabel } from './layer-extras'
@@ -79,6 +80,7 @@ import { INFO_OP, setPictureInfo } from './info'
 import { NEW_IMAGE_OP, newImage } from './new-image'
 import { RECOGNIZE_TEXT_OP, recognizeText, type OcrRead } from './ocr'
 import type { Fill } from '../patch'
+import type { FilterValues } from '../filters/def'
 
 /** what the ops that need more than pixels get from where they run */
 export interface ApplyEnv {
@@ -106,6 +108,8 @@ export interface ApplyEnv {
   library?(name: string): Promise<{ pixels: Pixels; title: string } | null>
   /** the content-aware fill in this thread (spot healing where there is no Worker: `inProcessFill`) */
   fill?: Fill
+  /** the filter `src/filters/<name>.ts` on `src`, in the filter worker (the page runs it without one) */
+  filter?(name: string, values: FilterValues, src: Pixels): Promise<Pixels>
   /** why an op of this need cannot run here (the catalogue's reason without it) */
   unavailable?(need: Need): string
 }
@@ -297,6 +301,13 @@ async function run(
   const name = (key: Key) => env.name?.(key) ?? en[key]
   const at = () => `#${doc.active}`
   if (def.op === INFO_OP) return setPictureInfo(doc, raw)
+  if (AUTO_OP_NAMES.has(def.op))
+    return autoOp(doc, def, raw, {
+      pick: () => pick(doc, def, raw),
+      needPixels: (editing) => needPixels(doc, def, editing),
+      renderOn: (label, render) => renderOn(doc, label, render),
+      ...(env.filter ? { filter: env.filter } : {}),
+    })
   if (def.op === NEW_IMAGE_OP) return newImage(doc, raw)
   if (def.op === RECOGNIZE_TEXT_OP) return recognizeText(doc, raw, env, (m) => fail(m, def))
   const tool = LAYER_TOOL_OP_NAMES.has(def.op)

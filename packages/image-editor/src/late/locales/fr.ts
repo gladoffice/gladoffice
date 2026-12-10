@@ -74,4 +74,22 @@ export default {
   contentFillToolHint: 'Tracez le contour de l’objet à supprimer',
   contentAwareFillTip: 'Remplir la sélection à partir des pixels environnants',
   selectAreaFirst: 'Sélectionnez d’abord une zone',
+  // English until translated
+  autoButton: 'Auto',
+  setBlackPoint: 'Set black point',
+  setGrayPoint: 'Set gray point',
+  setWhitePoint: 'Set white point',
+  pickNeutral: 'Pick a neutral color',
+  autoTooDark: 'Too dark',
+  autoTooBright: 'Too bright',
+  autoLowContrast: 'Low contrast',
+  autoWarmCast: 'Warm cast',
+  autoCoolCast: 'Cool cast',
+  autoGreenCast: 'Green cast',
+  autoMagentaCast: 'Magenta cast',
+  autoNoise: 'Visible noise',
+  autoSoft: 'Slightly soft',
+  autoFine: 'Looks fine',
+  autoEnhanceNote:
+    'Each step uses the matching adjustment; open it from Image › Adjustments to fine-tune.',
 } satisfies Record<keyof typeof en, string>

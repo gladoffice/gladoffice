@@ -83,4 +83,22 @@ export const en = {
   contentFillToolHint: 'Draw around the object to remove it',
   contentAwareFillTip: 'Fill the selection from the area around it',
   selectAreaFirst: 'Select an area first',
+  // the Levels and Temperature/Tint dialogs' Auto and eyedroppers, Auto Enhance's findings (Auto adjustments)
+  autoButton: 'Auto',
+  setBlackPoint: 'Set black point',
+  setGrayPoint: 'Set gray point',
+  setWhitePoint: 'Set white point',
+  pickNeutral: 'Pick a neutral color',
+  autoTooDark: 'Too dark',
+  autoTooBright: 'Too bright',
+  autoLowContrast: 'Low contrast',
+  autoWarmCast: 'Warm cast',
+  autoCoolCast: 'Cool cast',
+  autoGreenCast: 'Green cast',
+  autoMagentaCast: 'Magenta cast',
+  autoNoise: 'Visible noise',
+  autoSoft: 'Slightly soft',
+  autoFine: 'Looks fine',
+  autoEnhanceNote:
+    'Each step uses the matching adjustment; open it from Image › Adjustments to fine-tune.',
 }

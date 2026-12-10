@@ -6,6 +6,8 @@
 // with the first adjustment or adjustment layer (never in the editor's first open).
 import type { Component } from 'svelte'
 import type { Key } from '../i18n'
+import type { LateKey } from '../late/strings.svelte'
+import type { Rgb } from './auto'
 import type { Pixels } from '../pixels'
 import type { DialogExports, DialogProps, ToolContext } from '../tools/context'
 import { tables, type Render } from './maths'
@@ -67,6 +69,10 @@ export interface AdjustmentDef<V extends Values = Values> {
   colors?: readonly { key: string; label: Key }[]
   /** … a choice of part (`values[option]`, an object), each part with the same sliders */
   parts?: { label: Key; options: readonly Key[]; sliders: readonly Slider[] }
+  /** its dialog's Auto button (`AutoRow.svelte`): the values for `src`, inside `mask` when there is one */
+  auto?(values: V, src: Pixels, mask: Uint8Array | null): V
+  /** its dialog's eyedroppers: each sets the values from a clicked pixel's colour */
+  picks?: readonly { id: string; label: LateKey; set(values: V, rgb: Rgb): V }[]
   /** the PSD adjustment layer it is (ag-psd's `adjustment`); without it a PSD keeps its result as pixels */
   psd?: {
     type: string
