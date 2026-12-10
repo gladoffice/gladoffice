@@ -697,3 +697,5 @@ Research pages (`docs/research/beta-plans/cloud-storage.md` 146, 267; `speech-to
    native CPU (WebKitGTK had no WebGPU, so the Tauri app had no such step); and each native
    image encoder whose format Chromium encodes itself (WebP, JPEG, PNG) is measured against
    `convertToBlob` and deleted in step 9 when it is not clearly faster (AVIF stays native).
+10. The shell-frame-only commands (`keychain_*`, `agent_*`, `bridge_*`, `clear_app_data`; IPC
+    calls) are confirmed: an editor frame never calls them, as AI keys stay in the shell (ai.md).
