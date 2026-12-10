@@ -11,7 +11,7 @@ use std::sync::{Arc, Mutex, OnceLock};
 use std::time::Duration;
 
 use reqwest::header::{HeaderMap, HeaderName, HeaderValue};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use tokio::sync::watch;
 
 /// Requests open at once; a page that leaks more is refused.
@@ -115,6 +115,17 @@ pub struct Fetches {
 
 const CANCELLED: &str = "The request was canceled.";
 
+/// A request as the page describes it (docs/spec/desktop-network.md); its body travels apart.
+#[derive(Deserialize)]
+pub struct FetchRequest {
+    id: String,
+    url: String,
+    /// POST (the default) or GET
+    #[serde(default)]
+    method: Option<String>,
+    headers: Vec<(String, String)>,
+}
+
 /// Android's certificate checks need the JVM handed over once, before the first request; the
 /// mobile shell sets how (its mobile.rs).
 #[cfg(target_os = "android")]
@@ -156,6 +167,12 @@ impl Fetches {
         body: Vec<u8>,
     ) -> Result<Head, String> {
         self.send(id, "POST", url, headers, body).await
+    }
+
+    /// `send` for the page's description of a request; POST unless it says GET.
+    pub async fn send_request(&self, head: FetchRequest, body: Vec<u8>) -> Result<Head, String> {
+        let method = head.method.as_deref().unwrap_or("POST");
+        self.send(&head.id, method, &head.url, &head.headers, body).await
     }
 
     /// Send the request and answer its status and headers; the body follows through `read`.

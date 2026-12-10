@@ -14,7 +14,7 @@ use std::borrow::Cow;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use serde::{Deserialize, Serialize};
+use serde::Deserialize;
 use tauri::ipc::{InvokeBody, Request, Response};
 use tauri::webview::PageLoadEvent;
 use tauri::{AppHandle, Emitter, Manager, State};
@@ -318,53 +318,25 @@ fn bridge_send() -> Result<(), String> {
     Err(NO_BRIDGE.into())
 }
 
-async fn in_keychain<T: Send + 'static>(
-    keychain: &State<'_, Keychain>,
-    use_it: impl FnOnce(&dyn keychain::Backend) -> Result<T, String> + Send + 'static,
-) -> Result<T, String> {
-    let keychain = keychain.inner().clone();
-    tauri::async_runtime::spawn_blocking(move || use_it(&*keychain.0))
-        .await
-        .map_err(|_| "The system keychain could not be used.".to_string())?
-}
-
 #[tauri::command]
 async fn keychain_get(keychain: State<'_, Keychain>, name: String) -> Result<Option<String>, String> {
-    in_keychain(&keychain, move |backend| keychain::get(backend, &name)).await
+    gladoffice_desktop_core::keychain_get(&keychain, name).await
 }
 
 #[tauri::command]
 async fn keychain_set(keychain: State<'_, Keychain>, name: String, secret: String) -> Result<(), String> {
-    in_keychain(&keychain, move |backend| keychain::set(backend, &name, &secret)).await
+    gladoffice_desktop_core::keychain_set(&keychain, name, secret).await
 }
 
 #[tauri::command]
 async fn keychain_delete(keychain: State<'_, Keychain>, name: String) -> Result<(), String> {
-    in_keychain(&keychain, move |backend| keychain::delete(backend, &name)).await
-}
-
-/// Updates and storage (docs/spec/desktop.md): what the dialog shows.
-#[derive(Serialize)]
-#[serde(rename_all = "camelCase")]
-struct UpdateInfo {
-    version: String,
-    mode: updates::Mode,
-    package: updates::Package,
-    /// The `.deb`'s postinst added our apt repository.
-    apt_source: bool,
-    status: updates::Status,
+    gladoffice_desktop_core::keychain_delete(&keychain, name).await
 }
 
 #[cfg(desktop)]
 #[tauri::command]
-fn updates_get(app: AppHandle, updates: State<'_, updates::Updates>) -> UpdateInfo {
-    UpdateInfo {
-        version: app.package_info().version.to_string(),
-        mode: updates.settings.lock().unwrap().mode,
-        package: updates::package(),
-        apt_source: Path::new(updates::APT_SOURCE).exists(),
-        status: updates.status.lock().unwrap().clone(),
-    }
+fn updates_get(app: AppHandle, updates: State<'_, updates::Updates>) -> updates::UpdateInfo {
+    updates.info(app.package_info().version.to_string(), updates::package())
 }
 
 #[cfg(desktop)]
@@ -418,7 +390,7 @@ const NO_UPDATES: &str = "The mobile app updates through its store.";
 
 #[cfg(mobile)]
 #[tauri::command]
-fn updates_get() -> Result<UpdateInfo, String> {
+fn updates_get() -> Result<updates::UpdateInfo, String> {
     Err(NO_UPDATES.into())
 }
 
@@ -464,16 +436,6 @@ fn clear_app_data() -> Result<(), String> {
     Err(NO_UPDATES.into())
 }
 
-#[derive(Deserialize)]
-struct FetchRequest {
-    id: String,
-    url: String,
-    /// POST (the default) or GET
-    #[serde(default)]
-    method: Option<String>,
-    headers: Vec<(String, String)>,
-}
-
 /// A request for the webview (docs/spec/desktop-network.md): the body is the raw invoke
 /// body, the rest a percent-encoded JSON header; the response body follows through
 /// `fetch_read`.
@@ -484,11 +446,10 @@ async fn fetch_send(fetches: State<'_, Fetches>, request: Request<'_>) -> Result
         .get("request")
         .and_then(|value| value.to_str().ok())
         .ok_or("The request has no description.")?;
-    let head: FetchRequest =
+    let head: fetch::FetchRequest =
         serde_json::from_str(&percent_decode(head)?).map_err(|_| "The request is not valid.".to_string())?;
     let body = body_bytes(request.body()).ok_or("The request has no body.")?.into_owned();
-    let method = head.method.as_deref().unwrap_or("POST");
-    fetches.send(&head.id, method, &head.url, &head.headers, body).await
+    fetches.send_request(head, body).await
 }
 
 #[tauri::command]
@@ -723,6 +684,7 @@ pub fn run() {
                     return Err("GladOffice has no folder for its settings.".into());
                 };
                 app.manage(updates::Updates::new(config.join("updates.json"), cache.join("updates")));
+                app.manage(updates::Found::default());
                 updates::install_pending(app.handle());
                 if updates::checks_by_itself(updates::package())
                     || std::env::var_os(updates::ENDPOINT_VARIABLE).is_some()

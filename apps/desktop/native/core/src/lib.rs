@@ -54,6 +54,29 @@ pub mod updates;
 #[derive(Clone)]
 pub struct Keychain(pub Arc<dyn keychain::Backend>);
 
+/// Off the async threads: the system keychain may wait for the user to unlock it.
+async fn in_keychain<T: Send + 'static>(
+    keychain: &Keychain,
+    use_it: impl FnOnce(&dyn keychain::Backend) -> Result<T, String> + Send + 'static,
+) -> Result<T, String> {
+    let keychain = keychain.clone();
+    rt::spawn_blocking(move || use_it(&*keychain.0))
+        .await
+        .map_err(|_| "The system keychain could not be used.".to_string())?
+}
+
+pub async fn keychain_get(keychain: &Keychain, name: String) -> Result<Option<String>, String> {
+    in_keychain(keychain, move |backend| keychain::get(backend, &name)).await
+}
+
+pub async fn keychain_set(keychain: &Keychain, name: String, secret: String) -> Result<(), String> {
+    in_keychain(keychain, move |backend| keychain::set(backend, &name, &secret)).await
+}
+
+pub async fn keychain_delete(keychain: &Keychain, name: String) -> Result<(), String> {
+    in_keychain(keychain, move |backend| keychain::delete(backend, &name)).await
+}
+
 /// Files handed to the app before the page was ready to receive them.
 #[derive(Default)]
 pub struct LaunchFiles(pub Mutex<LaunchQueue>);

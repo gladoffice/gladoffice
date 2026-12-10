@@ -23,7 +23,7 @@ const read = (path) => readFileSync(join(root, path), 'utf8')
 /**
  * Each file that holds the release's version, with how to read it: the shell's About page
  * (root package.json through apps/web/config/build-version.ts), the web and CLI packages,
- * and the desktop app (its Tauri config, crate, lockfile entry and package).
+ * and the desktop app (its Tauri config, crates, lockfile entries and package).
  */
 const VERSION_FILES = {
   'package.json': (text) => JSON.parse(text).version,
@@ -34,6 +34,12 @@ const VERSION_FILES = {
     /^\[package\][^[]*?^version\s*=\s*"([^"]+)"/m.exec(text)?.[1],
   'apps/desktop/src-tauri/Cargo.lock': (text) =>
     /^name = "gladoffice-desktop"\nversion = "([^"]+)"/m.exec(text)?.[1],
+  'apps/desktop/native/core/Cargo.toml': (text) =>
+    /^\[package\][^[]*?^version\s*=\s*"([^"]+)"/m.exec(text)?.[1],
+  'apps/desktop/native/node/Cargo.toml': (text) =>
+    /^\[package\][^[]*?^version\s*=\s*"([^"]+)"/m.exec(text)?.[1],
+  'apps/desktop/native/Cargo.lock': (text) =>
+    /^name = "gladoffice-desktop-core"\nversion = "([^"]+)"/m.exec(text)?.[1],
   'apps/desktop/package.json': (text) => JSON.parse(text).version,
 }
 

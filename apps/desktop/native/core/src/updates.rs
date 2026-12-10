@@ -68,7 +68,7 @@ impl Settings {
 }
 
 /// How this copy of the app was installed.
-#[derive(Serialize, Clone, Copy, PartialEq, Eq, Debug)]
+#[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq, Debug)]
 #[serde(rename_all = "kebab-case")]
 pub enum Package {
     Appimage,
@@ -184,6 +184,18 @@ pub fn now() -> u64 {
     std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0)
 }
 
+/// Updates and storage (docs/spec/desktop.md): what the dialog shows.
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct UpdateInfo {
+    version: String,
+    mode: Mode,
+    package: Package,
+    /// The `.deb`'s postinst added our apt repository.
+    apt_source: bool,
+    status: Status,
+}
+
 /// The update state of the running app.
 pub struct Updates {
     file: PathBuf,
@@ -203,6 +215,17 @@ impl Updates {
             folder,
             status: Mutex::new(Status::Idle),
             busy: tokio::sync::Mutex::new(()),
+        }
+    }
+
+    /// What Updates and storage shows.
+    pub fn info(&self, version: String, package: Package) -> UpdateInfo {
+        UpdateInfo {
+            version,
+            mode: self.settings.lock().unwrap().mode,
+            package,
+            apt_source: Path::new(APT_SOURCE).exists(),
+            status: self.status.lock().unwrap().clone(),
         }
     }
 

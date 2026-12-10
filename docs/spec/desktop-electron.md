@@ -63,6 +63,28 @@ The Tauri crate splits in two; the files move with `git mv` so their history and
 The command names stay as they are (`read_file`, `native_onnx_run`, …), so the page's calls,
 `build.rs`'s list and the acceptance names stay one list.
 
+Until step 9 deletes it, the Tauri crate builds on the core and keeps what only Tauri needs:
+`close_guard.rs`, `fonts.rs`, `documents.rs`, `openh264/`, the rfd confirmation
+(`confirm_dialog.rs`) and thin `commands.rs` / `native_commands.rs` wrappers. In the core:
+
+- `Host` also answers `documents_dir`, `home_dir` (dialog start folders), `asset(path)` and
+  `asset_paths()` (OCR's language data from the web build) and `confirm(text)`: the agents'
+  confirmation is shown by the shell, its words chosen by the core in the page's language
+  (`agent_settings_set`'s argument), so `Host` needs no window language.
+- One Tokio runtime (`rt.rs`) runs every async command and blocking job; the Tauri shell hands
+  it to `tauri::async_runtime`.
+- `updates.rs` keeps the policy (mode, package, status, what a release offers); checking,
+  downloading and installing are the shell's (Updates).
+
+The addon's exports that are no command are the main process's own steps, in camelCase:
+`start(folders, version, package, webCache, emit, confirm)` once in the main process,
+`startCompute(folders, emit)` in the compute process, `pageLoading()`, `shutdown()`,
+`launchArgs(argv, cwd)` and `launchFiles(paths)` (granted, then answered or queued),
+`dialogStart`, `folderDialogStart`, `plainName`, `filesPicked` and `folderPicked` around
+Electron's dialogs. The addon installs no abort-on-panic hook, as that would end Electron's
+main process: a panic in native compute is an error through `native::blocking`, checked by
+`native/node/addon.test.mjs` (a panicking native call answers an error through napi).
+
 ## Commands
 
 Every current command, what serves it on Electron and what changes. "Addon" means the Rust

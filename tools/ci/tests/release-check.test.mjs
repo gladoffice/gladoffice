@@ -46,6 +46,9 @@ const VERSION_FILES = [
   'apps/desktop/src-tauri/tauri.conf.json',
   'apps/desktop/src-tauri/Cargo.toml',
   'apps/desktop/src-tauri/Cargo.lock',
+  'apps/desktop/native/core/Cargo.toml',
+  'apps/desktop/native/node/Cargo.toml',
+  'apps/desktop/native/Cargo.lock',
   'apps/desktop/package.json',
 ]
 
