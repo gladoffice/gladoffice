@@ -36,9 +36,9 @@ test.beforeAll(async () => {
 })
 
 test.afterAll(async () => {
-  await launched?.close()
   if (process.env.GLADOFFICE_PROBE_OUT)
     await writeFile(process.env.GLADOFFICE_PROBE_OUT, `${JSON.stringify(results, null, 2)}\n`)
+  await launched?.close()
 })
 
 /** a file input on the page holding `path`, as the user picked it: its File carries the path */
@@ -314,6 +314,8 @@ test('probe: WebCodecs encoders, WebGPU and local fonts', async () => {
     }
     return { videoEncoder: video, audioEncoder: audio, decode }
   })
+  // what the GPU process offers: hardware video encoding, WebGPU on hardware or software
+  results.gpuFeatureStatus = await launched.app.evaluate(({ app }) => app.getGPUFeatureStatus())
   results.webgpu = await page.evaluate(async () => {
     const gpu = (
       navigator as { gpu?: { requestAdapter(): Promise<{ info?: Record<string, string> } | null> } }

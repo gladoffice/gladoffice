@@ -436,6 +436,52 @@ parallel with step 1.
 About 59 agent hours in total, plus the owner's steps (Apple account, SignPath). The Alpha update ships after step 10 passes on Linux and Windows;
 macOS follows its signing.
 
+### Step 1 probe (2026-12-10)
+
+`e2e/desktop/probe.spec.ts` (`bunx playwright test -c e2e/desktop/playwright.config.ts`,
+after `bun run --filter @gladoffice/desktop electron:build`). It asserts what the design
+relies on and records the rest in `GLADOFFICE_PROBE_OUT`; `GLADOFFICE_PROBE_PHOTO` and
+`GLADOFFICE_PROBE_CLIP` add a local picture and clip (without them it makes a 6 MP picture
+itself and plays the repository's H.264/AAC fixture). On Linux it runs with no display
+(`--ozone-platform=headless`, ANGLE's SwiftShader) unless `GLADOFFICE_E2E_DISPLAY` names one.
+
+First run: Electron 45.7.0 (Chromium 156.0.8078.129), Linux x64, headless, on a web build
+of `int/b38z`:
+
+| Check                                                    | Result                                                                                                                       |
+| -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `crossOriginIsolated`, `SharedArrayBuffer`               | true, true (origin `app://gladoffice`)                                                                                       |
+| Module worker from `app://`                              | the format worker and its imports load and answer                                                                            |
+| Missing chunk; `/?release=`                              | 404 with COEP; the app page                                                                                                  |
+| Page globals                                             | no `require`, `process`, `ipcRenderer`; `gladofficeDesktop` has `invoke`, `on`, `pathOf`; an unknown command is refused      |
+| Content page in a sandboxed frame                        | `gladoffice-content://localhost/show.….html` loads and says it is ready                                                      |
+| 6000 × 4000 JPEG in the image editor                     | opens (scaled to 4096 × 2731) through `formats.worker` in about 1.5 s, no page error                                         |
+| H.264 + AAC playback                                     | the fixture (H.264 + AAC) and a 1080p30 H.264 clip play from a picked file; a template clip plays over `app://` (Range: 206) |
+| H.264 / AAC decoding                                     | `VideoDecoder` `avc1`, `AudioDecoder` `mp4a.40.2`, `decodeAudioData` of AAC: yes; `canPlayType`: "probably"                  |
+| `VideoEncoder` `avc1` 1080p30 (Baseline, Main, High 4.0) | supported and encodes, with `no-preference` and `prefer-software`; `prefer-hardware`: no (`video_encode: disabled_software`) |
+| `AudioEncoder` `mp4a.40.2`                               | **not supported** (Opus is)                                                                                                  |
+| WebGPU                                                   | no adapter (`webgpu: unavailable_software`): not measurable without a display; step 10 measures it under Xvfb and on Windows |
+| `queryLocalFonts()` after a click                        | 630 faces, 252 families                                                                                                      |
+| Drop path                                                | a picked file's `File`, dropped through a `DataTransfer`, gives its absolute path through `pathOf`; a built `File` gives ''  |
+| Real drag from the file manager                          | not possible without a display: stays the manual release check (Tests, OS-level drop)                                        |
+
+What it decides:
+
+- **OpenH264 from Cisco goes** in step 9: Chromium in Electron encodes H.264 on Linux itself
+  (its software encoder), so the opt-in download has nothing left to do (Video codecs). The
+  AGENTS.md OpenH264 clause changes then, with the owner's approval of the text.
+- **AAC export keeps the bundled fdk-aac-free path** on Linux, as decided: Chromium has no
+  AAC encoder there.
+- **`fonts.rs` goes**: Local Font Access answers in the app once the permission handler
+  allows `local-fonts`.
+- Until step 3 tells the page it runs in the desktop app, it tries to register its service
+  worker, which `app://` refuses with a notice (the probe removes the API first), and draws no
+  window buttons on the frameless window.
+- Playwright's Electron launcher adds `--no-sandbox`: the E2E project checks the page's
+  isolation, not Chromium's OS sandbox, which only a packaged run (step 8) shows.
+- Bun does not run Electron's install script in this repository: after `bun install`,
+  `node node_modules/electron/install.js` downloads the binary (CI does the same in step 10).
+
 ## Lines that change elsewhere
 
 Line numbers are in `int/b38z` at `4b62f5dcb9`. They change in step 11 (or with the step

@@ -46,7 +46,11 @@ export async function launchApp(): Promise<Launched> {
     app,
     page,
     async close() {
-      await app.close()
+      // a document with changes keeps the window open (beforeunload), which app.close()
+      // waits on for ever: the main process exits instead
+      const exited = new Promise((done) => app.process().once('exit', done))
+      await app.evaluate(({ app: main }) => void setTimeout(() => main.exit(0), 0))
+      await exited
       await rm(userData, { recursive: true, force: true })
     },
   }
