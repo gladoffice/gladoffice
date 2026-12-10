@@ -285,7 +285,8 @@ fn open(model: &[u8], meta: &LoadMeta) -> Result<(Session, &'static str), String
                 // ONNX Runtime's DirectML provider supports neither (its documentation)
                 builder = builder
                     .with_memory_pattern(false)
-                    .and_then(|b| b.with_parallel_execution(false))
+                    .map_err(|e| e.to_string())?
+                    .with_parallel_execution(false)
                     .map_err(|e| e.to_string())?;
             }
             if let Some(ep) = dispatch(provider) {

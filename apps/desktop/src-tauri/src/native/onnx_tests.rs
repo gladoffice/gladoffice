@@ -327,10 +327,10 @@ fn the_upscale_model_matches_the_wasm_reference() {
         );
     }
     let sum: f64 = values.iter().map(|&v| v as f64).sum();
-    assert!((sum - 1378.676_5).abs() < 1.0, "sum {sum}");
+    assert!((sum - 1_378.676_5).abs() < 1.0, "sum {sum}");
 }
 
-/// CPU against CUDA on the real models, three runs each (native-compute.md, Measured).
+/// CPU against CUDA on the real models, three runs each (native-compute.md, ONNX Runtime, Measured).
 /// `cargo test --release --lib native::onnx::tests::measure -- --ignored --nocapture`
 #[test]
 #[ignore]

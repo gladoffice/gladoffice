@@ -209,8 +209,11 @@ fn exchange(pipes: &mut Pipes, frame: &[u8]) -> io::Result<Vec<u8>> {
     read_message(&mut pipes.output)?.ok_or_else(|| io::ErrorKind::UnexpectedEof.into())
 }
 
+/// The engine child's program, arguments and environment.
+type ChildCommand = (std::path::PathBuf, Vec<String>, Vec<(String, String)>);
+
 #[cfg(not(test))]
-fn child_command() -> io::Result<(std::path::PathBuf, Vec<String>, Vec<(String, String)>)> {
+fn child_command() -> io::Result<ChildCommand> {
     Ok((own_binary()?, vec![FLAG.into()], Vec::new()))
 }
 
@@ -225,7 +228,7 @@ fn own_binary() -> io::Result<std::path::PathBuf> {
 }
 /// In tests the test binary is the child: it runs `tests::child_engine`, which serves.
 #[cfg(test)]
-fn child_command() -> io::Result<(std::path::PathBuf, Vec<String>, Vec<(String, String)>)> {
+fn child_command() -> io::Result<ChildCommand> {
     let args = [
         "--exact",
         "native::sheets_process::tests::child_engine",
