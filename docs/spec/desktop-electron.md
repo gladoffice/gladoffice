@@ -873,3 +873,8 @@ Research pages (`docs/research/beta-plans/cloud-storage.md` 146, 267; `speech-to
    `encodeRgbaAsPng` (212 ms), on the web too.
 10. The shell-frame-only commands (`keychain_*`, `agent_*`, `bridge_*`, `clear_app_data`; IPC
     calls) are confirmed: an editor frame never calls them, as AI keys stay in the shell (ai.md).
+11. Packages: the Alpha update ships the `.dmg`, `.deb`, AppImage and the Windows installer, and
+    the Install dialog and `release-assets.json` link the `.dmg`. The `.rpm` waits for Beta, with
+    a Fedora container install smoke in CI first (AppImage serves Fedora until then). Size
+    budgets are set from the first real `--desktop` package build at step 10 (measured size
+    plus 5 %), not from step 8's stand-in build.
