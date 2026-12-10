@@ -2533,25 +2533,13 @@ dependencies = [
 name = "gladoffice-desktop"
 version = "1.0.0-alpha.1"
 dependencies = [
- "flate2",
- "getrandom 0.3.4",
- "gix",
- "gladoffice-mp3-wasm",
- "gladoffice-trace-wasm",
- "ironcalc_base",
+ "gladoffice-desktop-core",
  "jni 0.22.4",
- "keyring",
  "libc",
- "libloading 0.9.1",
  "ndk-context",
- "ort",
- "pdfium-render",
- "png 0.18.1",
- "ravif",
  "reqwest",
  "rfd",
  "rustls-platform-verifier",
- "semver",
  "serde",
  "serde_json",
  "sha2",
@@ -2564,8 +2552,32 @@ dependencies = [
  "tokio",
  "webkit2gtk",
  "webview2-com",
- "windows",
  "windows-core",
+]
+
+[[package]]
+name = "gladoffice-desktop-core"
+version = "1.0.0-alpha.1"
+dependencies = [
+ "flate2",
+ "getrandom 0.3.4",
+ "gix",
+ "gladoffice-mp3-wasm",
+ "gladoffice-trace-wasm",
+ "ironcalc_base",
+ "keyring",
+ "libc",
+ "libloading 0.9.1",
+ "ort",
+ "pdfium-render",
+ "png 0.18.1",
+ "ravif",
+ "reqwest",
+ "semver",
+ "serde",
+ "serde_json",
+ "tokio",
+ "windows",
  "xlsx-sidecar",
 ]
 

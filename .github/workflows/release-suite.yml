@@ -761,10 +761,15 @@ jobs:
         with:
           targets: wasm32-unknown-unknown,aarch64-apple-darwin,x86_64-apple-darwin
       - name: Native desktop tests
-        run: cargo test --locked --manifest-path apps/desktop/src-tauri/Cargo.toml
+        run: |
+          cargo test --locked --manifest-path apps/desktop/native/Cargo.toml --workspace
+          cargo build --locked --manifest-path apps/desktop/native/Cargo.toml -p gladoffice-desktop-node
+          node --test apps/desktop/native/node/addon.test.mjs
+          cargo test --locked --manifest-path apps/desktop/src-tauri/Cargo.toml
       - name: Lint native desktop code
         run: |
           rustup component add clippy
+          cargo clippy --locked --manifest-path apps/desktop/native/Cargo.toml --workspace --all-targets -- -D warnings
           cargo clippy --locked --manifest-path apps/desktop/src-tauri/Cargo.toml --all-targets -- -D warnings
       # the native libraries the bundles ship, staged as desktop-release.yml does
       # (docs/spec/native-compute.md: ONNX Runtime, OCR, PDF rendering)

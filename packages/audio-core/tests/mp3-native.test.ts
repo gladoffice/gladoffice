@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The desktop app's native MP3 encoder (docs/spec/native-compute.md, MP3 encoding): its call,
-// and the WebAssembly's file it must equal byte for byte (apps/desktop/src-tauri/src/native/
-// mp3.rs reads the same fixture). UPDATE_FIXTURES=1 rewrites it after a change of the encoder.
+// and the WebAssembly's file it must equal byte for byte (apps/desktop/native/core/src/
+// native/mp3.rs reads the same fixture). UPDATE_FIXTURES=1 rewrites it after a change of the encoder.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { NATIVE_MP3_FRAMES, encodeAudio, nativeMp3 } from '../src/encoders/encode'

@@ -41,9 +41,14 @@ test('desktop CI runs script regressions and full locked native tests before bun
     assert.ok(scripts.includes(`apps/desktop/scripts/${file}`))
   assert.match(scripts, /run: node --test /)
   const native = step('Native desktop tests')
+  // the core and the addon (native/), then the Tauri shell until it is deleted
   assert.match(
     native,
-    /run: cargo test --locked --manifest-path apps\/desktop\/src-tauri\/Cargo.toml\s*$/,
+    /^\s*cargo test --locked --manifest-path apps\/desktop\/native\/Cargo.toml --workspace\s*$/m,
+  )
+  assert.match(
+    native,
+    /^\s*cargo test --locked --manifest-path apps\/desktop\/src-tauri\/Cargo.toml\s*$/m,
   )
   assert.ok(position('./.github/actions/web-setup') < position('node --test '))
   assert.ok(position('node --test ') < position('cargo test --locked'))
@@ -55,6 +60,10 @@ test('desktop CI runs script regressions and full locked native tests before bun
 test('desktop CI rejects native Clippy warnings on all targets before bundling', () => {
   const clippy = step('Lint native desktop code')
   assert.match(clippy, /^\s*rustup component add clippy\s*$/m)
+  assert.match(
+    clippy,
+    /^\s*cargo clippy --locked --manifest-path apps\/desktop\/native\/Cargo.toml --workspace --all-targets -- -D warnings\s*$/m,
+  )
   assert.match(
     clippy,
     /^\s*cargo clippy --locked --manifest-path apps\/desktop\/src-tauri\/Cargo.toml --all-targets -- -D warnings\s*$/m,

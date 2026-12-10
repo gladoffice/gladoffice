@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The WASM engine's answers that the native engine must match (docs/spec/native-compute.md,
 // Sheets): runs the worker protocol's requests on the sheet fixtures through the WASM build
-// and writes them, with their results, to src-tauri/src/native/sheets_golden.json, which
+// and writes them, with their results, to native/core/src/native/sheets_golden.json, which
 // `cargo test --lib native::sheets` replays natively. Recalculation formats TEXT as the
 // Sheets worker does (the editor's formatter, apps/sheets/src/web/engine.worker.ts). It also
 // writes sheets_text_cases.json: TEXT by that formatter over a table of codes and values,
@@ -118,7 +118,7 @@ for (const file of fixtures) {
   run('close', ['$session'])
   out.push({ file, steps })
 }
-const target = path.join(root, 'apps/desktop/src-tauri/src/native/sheets_golden.json')
+const target = path.join(root, 'apps/desktop/native/core/src/native/sheets_golden.json')
 writeFileSync(target, `${JSON.stringify(out)}\n`)
 console.log(`${out.length} workbooks, ${(JSON.stringify(out).length / 1024).toFixed(0)} KiB`)
 
@@ -155,7 +155,7 @@ for (const code of codes)
 for (const textCase of textCases)
   textCase.expected = textFunction(textCase.value, textCase.code, textCase.date1904)
 writeFileSync(
-  path.join(root, 'apps/desktop/src-tauri/src/native/sheets_text_cases.json'),
+  path.join(root, 'apps/desktop/native/core/src/native/sheets_text_cases.json'),
   `${JSON.stringify(textCases)}\n`,
 )
 console.log(`${textCases.length} TEXT cases`)

@@ -4,7 +4,7 @@
 import { readLocalPref } from './local-pref'
 import { internals, invoke, isTauri, isTauriFrame, isTauriMobile } from './tauri'
 
-/** What `native_caps` answers (apps/desktop/src-tauri/src/native/mod.rs). */
+/** What `native_caps` answers (apps/desktop/native/core/src/native/mod.rs). */
 export interface NativeCaps {
   version: 1
   onnx: { providers: string[] } | null

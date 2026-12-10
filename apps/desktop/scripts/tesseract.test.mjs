@@ -59,7 +59,7 @@ test('each platform stages the file name the app opens', () => {
   assert.equal(libraryName('x86_64-unknown-linux-gnu'), 'libtesseract.so.5')
   assert.equal(libraryName('aarch64-apple-darwin'), 'libtesseract.5.dylib')
   assert.equal(libraryName('x86_64-pc-windows-msvc'), 'tesseract.dll')
-  const rust = readFileSync(new URL('../src-tauri/src/native/ocr.rs', import.meta.url), 'utf8')
+  const rust = readFileSync(new URL('../native/core/src/native/ocr.rs', import.meta.url), 'utf8')
   for (const name of ['libtesseract.so.5', 'libtesseract.5.dylib', 'tesseract.dll'])
     assert.ok(rust.includes(`const BUNDLED: &str = "${name}";`), name)
   assert.throws(() => libraryName('wasm32-unknown-unknown'))

@@ -26,6 +26,7 @@ pub fn init() -> TauriPlugin<Wry> {
             #[cfg(target_os = "android")]
             {
                 use tauri::Manager;
+                let _ = crate::fetch::CERTIFICATE_CHECKS.set(android::certificate_checks);
                 let plugin = _api.register_android_plugin("com.gladoffice.app", "KeychainPlugin")?;
                 _app.manage(crate::Keychain(std::sync::Arc::new(android::DeviceKeychain(plugin))));
                 let documents = _api.register_android_plugin("com.gladoffice.app", "DocumentPlugin")?;
@@ -35,9 +36,6 @@ pub fn init() -> TauriPlugin<Wry> {
         })
         .build()
 }
-
-#[cfg(target_os = "android")]
-pub use android::certificate_checks;
 
 #[cfg(target_os = "android")]
 mod android {

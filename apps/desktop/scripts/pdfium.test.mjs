@@ -33,11 +33,11 @@ test('each desktop target stages a pinned PDFium build from pdfium-binaries', ()
 
 test('the staged library names are the ones the app opens, at the API pdfium-render binds', () => {
   const rust = readFileSync(
-    new URL('../src-tauri/src/native/pdf_render.rs', import.meta.url),
+    new URL('../native/core/src/native/pdf_render.rs', import.meta.url),
     'utf8',
   )
   for (const target of TARGETS) assert.ok(rust.includes(`"${library(target)[1]}"`), target)
-  const cargo = readFileSync(new URL('../src-tauri/Cargo.toml', import.meta.url), 'utf8')
+  const cargo = readFileSync(new URL('../native/core/Cargo.toml', import.meta.url), 'utf8')
   assert.ok(cargo.includes(`"pdfium_${BUILD}"`))
   assert.ok(rust.includes(`PDFIUM_BUILD: &str = "${BUILD}"`))
 })

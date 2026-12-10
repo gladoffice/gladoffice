@@ -54,7 +54,7 @@ describe('timestamp servers over http', () => {
 
   it("the desktop app's request check lists the same servers", () => {
     const rust = readFileSync(
-      resolve(__dirname, '../../../desktop/src-tauri/src/fetch.rs'),
+      resolve(__dirname, '../../../desktop/native/core/src/fetch.rs'),
       'utf8',
     );
     const list = /HTTP_TIMESTAMP_SERVERS: \[&str; \d+\] = \[([\s\S]*?)\];/.exec(rust)?.[1] ?? '';

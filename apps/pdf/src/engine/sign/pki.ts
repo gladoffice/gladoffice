@@ -126,7 +126,7 @@ export async function verifyTimestamp(
  * The well-known timestamp servers the desktop app may reach over http (owner decision,
  * 2026-11-13; docs/spec/architecture.md, Connections narrowed at startup): exact addresses,
  * the same list as the desktop app's request check (`HTTP_TIMESTAMP_SERVERS` in
- * apps/desktop/src-tauri/src/fetch.rs; a test compares them). A web page keeps https only.
+ * apps/desktop/native/core/src/fetch.rs; a test compares them). A web page keeps https only.
  */
 export const DESKTOP_HTTP_TIMESTAMP_SERVERS: readonly string[] = [
   'http://timestamp.digicert.com/',

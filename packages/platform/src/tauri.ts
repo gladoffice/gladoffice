@@ -9,7 +9,7 @@
 import { mimeTypeForName } from './browser'
 import { PlatformError, UnsupportedCapabilityError } from './errors'
 
-/** How the native save starts a refusal (apps/desktop/src-tauri/src/atomic_save.rs,
+/** How the native save starts a refusal (apps/desktop/native/core/src/atomic_save.rs,
  * `PERMISSIONS_NOT_KEPT`, `FILE_IN_USE`), by the platform error code it is shown as. */
 const SAVE_REFUSALS = [
   ['permissions-not-kept:', 'permissions-not-kept'],
