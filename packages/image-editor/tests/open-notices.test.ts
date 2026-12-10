@@ -102,6 +102,15 @@ describe('opening notices', () => {
     handle.dispose()
   })
 
+  it('a scaled-down picture in a linked tab still saves back into its host', async () => {
+    stubBrowser()
+    stubDecoder(9000, 7000)
+    const context = { ...contextFor('huge.jpg', JPEG, 'image/jpeg'), linked: true }
+    const handle = await mountEditor(document.createElement('div'), context)
+    expect(context.onSaveAsFirst).not.toHaveBeenCalled()
+    handle.dispose()
+  })
+
   it('an image within 4096 px opens as it is, saved and silent', async () => {
     stubBrowser()
     stubDecoder(4000, 3000)

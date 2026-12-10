@@ -138,7 +138,10 @@ every layer and mask about the anchor in one undo step`. E2E (`e2e/web/image-edi
   from the start (as a converted file does). Its first Save asks where to save (Save As, the
   shell's `save-as-first`), so a Save never writes the smaller image over the file it came from
   unasked, on the web or in the desktop app (owner decision, 2026-12-10; acceptance:
-  `a picture scaled down on opening asks where its first Save goes`). The command line's
+  `a picture scaled down on opening asks where its first Save goes`). A linked tab (Linked tab,
+  below) is the exception: its picture is part of the host document, and Save writes the smaller
+  picture back into it as before (acceptance:
+  `a scaled-down picture in a linked tab still saves back into its host`). The command line's
   `image apply` on such a picture writes only to an `--out` file: without one it refuses, and
   the input keeps its size (acceptance: `image apply never writes a scaled-down picture over its input`).
   The command line and MCP (`image read|apply`)
