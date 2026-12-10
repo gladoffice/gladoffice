@@ -52,7 +52,9 @@ fn labels_of(bytes: &[u8], meta: &Meta) -> Result<Vec<u32>, String> {
     if w == 0 || h == 0 || w > MAX_SIDE || h > MAX_SIDE || w * h > MAX_PIXELS {
         return Err(format!("A {w} × {h} label map is not traced natively."));
     }
-    if meta.layers > MAX_LAYERS {
+    // the tracer sizes a table by `layers` before it reads a pixel; the page's layers are its
+    // regions (regionsOf), each at least one pixel
+    if meta.layers > MAX_LAYERS || meta.layers > w * h {
         return Err("Too many regions to trace natively.".into());
     }
     if bytes.len() != w * h * 4 {
@@ -310,6 +312,10 @@ mod tests {
         );
         assert!(run(&bytes, &meta(40, 30, MAX_LAYERS + 1, STACKED)).is_err());
         assert!(
+            run(&le(&[0]), &meta(1, 1, MAX_LAYERS, STACKED)).is_err(),
+            "more layers than pixels"
+        );
+        assert!(
             run(&[], &meta(MAX_SIDE + 1, 1, 1, STACKED)).is_err(),
             "too wide"
         );
@@ -350,8 +356,9 @@ mod tests {
                 1 => (1 + next(60) as usize, 1),
                 _ => (1 + next(40) as usize, 1 + next(40) as usize),
             };
-            let kinds = 1 + next(9) as u32;
-            let layers = kinds as usize + next(3) as usize;
+            // never more layers than pixels, as labels_of asks
+            let kinds = 1 + next(9.min(w * h) as u64) as u32;
+            let layers = (kinds as usize + next(3) as usize).min(w * h);
             let labels: Vec<u32> = (0..w * h)
                 .map(|p| match case % 4 {
                     // noise: every pixel its own pick
