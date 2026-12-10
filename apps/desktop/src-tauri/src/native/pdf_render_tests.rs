@@ -45,12 +45,14 @@ fn raster_size_matches_the_pages_renderer() {
 }
 
 #[test]
-fn bgra_rows_with_padding_become_tight_rgba() {
+fn rows_with_padding_become_tight() {
     let raw = vec![1, 2, 3, 4, 9, 9, 5, 6, 7, 8, 9, 9];
+    assert_eq!(tight_rows(raw, 1, 2).unwrap(), vec![1, 2, 3, 4, 5, 6, 7, 8]);
     assert_eq!(
-        bgra_to_rgba(raw, 1, 2).unwrap(),
-        vec![3, 2, 1, 4, 7, 6, 5, 8]
+        tight_rows(vec![1, 2, 3, 4], 1, 1).unwrap(),
+        vec![1, 2, 3, 4]
     );
+    assert!(tight_rows(vec![1, 2, 3], 1, 1).is_err());
 }
 
 #[test]

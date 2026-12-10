@@ -192,7 +192,9 @@ fn render(meta: &RenderMeta) -> Result<Rendered, String> {
         .set_fixed_size(width, height)
         .rotate(rotation, false)
         .render_annotations(meta.annotations)
-        .render_form_data(meta.forms);
+        .render_form_data(meta.forms)
+        // PDFium writes RGBA itself, as render.ts asks it to (FPDF_REVERSE_BYTE_ORDER)
+        .set_reverse_byte_order(true);
     let bitmap = page
         .render_with_config(&config)
         .map_err(|e| format!("The page did not draw: {e}"))?;
@@ -203,22 +205,24 @@ fn render(meta: &RenderMeta) -> Result<Rendered, String> {
     Ok(Rendered {
         width,
         height,
-        rgba: bgra_to_rgba(raw, width as usize, height as usize)?,
+        rgba: tight_rows(raw, width as usize, height as usize)?,
     })
 }
 
-/// PDFium's BGRA rows (each `stride` bytes) as tight RGBA, outside the lock.
-fn bgra_to_rgba(raw: Vec<u8>, width: usize, height: usize) -> Result<Vec<u8>, String> {
+/// PDFium's RGBA rows (each `stride` bytes) as tight RGBA, outside the lock; usually the
+/// rows are already tight and the buffer is answered as it is.
+fn tight_rows(raw: Vec<u8>, width: usize, height: usize) -> Result<Vec<u8>, String> {
     let row = width * 4;
     let stride = raw.len() / height.max(1);
     if stride < row {
         return Err("The bitmap is smaller than its size.".into());
     }
+    if stride == row {
+        return Ok(raw);
+    }
     let mut out = Vec::with_capacity(row * height);
     for line in raw.chunks_exact(stride).take(height) {
-        for px in line[..row].chunks_exact(4) {
-            out.extend_from_slice(&[px[2], px[1], px[0], px[3]]);
-        }
+        out.extend_from_slice(&line[..row]);
     }
     Ok(out)
 }
