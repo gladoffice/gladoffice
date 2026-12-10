@@ -53,7 +53,9 @@ pptx-ops,xlsx-gateway,xlsx-wasm,pdf2docx,html2docx,file-parse,font-metrics,zip-g
   loads its embeds as usual (owner decision, 2026-11-03), and, in the Linux desktop app only,
   Cisco's OpenH264 binary from ciscobinary.openh264.org after the user turns it on in
   Settings › Video export and confirms the download (owner decisions, 2026-12-02 and
-  2026-12-03).
+  2026-12-03), and, in the desktop app only, the update check and download from the
+  project's GitHub releases, as the user's update setting allows; the first run asks for that
+  setting before any check (owner decision, 2026-12-10).
 - **Outside content never runs on the app's origin.** Never insert outside HTML or SVG
   markup into an app page: parse it into our own model and render from data, or sanitise it
   with an allowlist and show it in a sandboxed frame without `allow-same-origin`
