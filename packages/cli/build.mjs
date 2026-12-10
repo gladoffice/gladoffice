@@ -315,6 +315,11 @@ export function esbuildOptions() {
       // the feature switches (docs/spec/architecture.md, Feature switches)
       ...FEATURE_DEFINES,
       'import.meta.env': '__cliImportMetaEnv',
+      // Colorize ships in Beta: off unless set to on, as in the web build (colorizeShipped in
+      // @gladoffice/cutout/folder; docs/spec/image-editor.md, Colorize)
+      'import.meta.env.GLADOFFICE_COLORIZE': JSON.stringify(
+        process.env.GLADOFFICE_COLORIZE === 'on' ? 'on' : 'off',
+      ),
       __GLADOFFICE_VERSION__: JSON.stringify(version),
     },
     banner: { js: CHUNK_BANNER },

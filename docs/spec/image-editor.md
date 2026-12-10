@@ -2358,6 +2358,16 @@ colour, black and white to colour, old photo, and the Chinese words for "add col
   the result says how much colour it added. The file CLI and MCP refuse it with where it runs
   (live tab; a gap in `packages/cli/tests/headless-parity.json` with the owner's decision, D7:
   "needs the colorize model (130 MB), which runs in the GladOffice app", as `upscale`).
+- **The switch reaches the agents.** The op follows the same switch as the menu row: the one
+  `colorizeShipped()` of `@gladoffice/cutout/folder`, read by the shared catalogue
+  (`imageOps`, `imageOpCatalogBody` and `needText` take `withColorize`, defaulting to it). The
+  CLI build defines `GLADOFFICE_COLORIZE` as the web build does: off unless the environment
+  sets it to `on` (`packages/cli/build.mjs`). Off, the in-app assistant, the CLI and the MCP
+  server name Colorize nowhere (op lists, the picture group's summary, `guide image`, guide
+  search, `image apply --help` and the MCP tool list, whose text names no op that a switch
+  hides) and refuse `colorize` as any unknown op (`unknown_op`); on, it is listed and refused
+  with where it runs, as above. Vitest sees no value, so the parity guard runs with it on and
+  its gap entry stays.
 
 Acceptance:
 
@@ -2383,6 +2393,12 @@ inside the selection in one undo step`, `Cancel changes nothing`, `colorize is d
 colour layer`, `a build without the colorize pack has no Colorize row`
 - (`packages/image-editor/tests/denoise.test.ts`) `the Filter menu ends with the Smart group`
   (Smart Denoise…, then Colorize…)
+- (`packages/cli/tests/image-colorize-switch.test.ts`) `the CLI build has colorize off unless
+GLADOFFICE_COLORIZE is on, as in the Alpha build`, `off: the guide and help name no colorize,
+and image apply refuses it as an unknown op`, `on: the guide lists colorize and image apply
+refuses it with where it runs`, `off: no tool, schema or guide names colorize, and image_apply
+refuses it as an unknown op`, `on: the guide lists colorize and image_apply refuses it with
+where it runs`
 - E2E (Chromium): `colorize is disabled on a colour layer`
 
 #### Smart Denoise (owner decisions, 2026-12-10; Alpha, moved from Beta the same day)

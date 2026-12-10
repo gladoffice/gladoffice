@@ -30,6 +30,7 @@ import { NEW_IMAGE_OP_DEF } from './new-image'
 import { PIXEL_OPS, RESAMPLE } from './pixel'
 import { RECOGNIZE_TEXT_OP_DEF } from './ocr'
 import { COORD, int, LAYER, num, POINT, req, TEXT_LOOK, WARP } from './fields'
+import { colorizeShipped } from '@gladoffice/cutout/folder'
 
 /** a field's type (a small JSON schema the validator, the guide and the tools share) */
 type FieldType =
@@ -82,6 +83,8 @@ export interface OpDef {
   check?(raw: Record<string, unknown>): string | null
 }
 
+const COLORIZE_SUMMARY = 'colorize a black and white photo, '
+
 const GROUP_SUMMARY: Record<Group, string> = {
   adjust: 'apply an adjustment to pixels, add an adjustment layer, or edit its settings',
   filter: 'the Filter menu: blur, sharpen, noise, pixelate',
@@ -96,8 +99,7 @@ const GROUP_SUMMARY: Record<Group, string> = {
     'pixel art, exact pixels without anti-aliasing: the Pixel art mode, pencil strokes, set pixels from a list or from rows with a palette, the paint bucket',
   retouch:
     'one stroke along points: spot heal, healing brush, clone stamp, dodge, burn, blur and sharpen brushes; content-aware fill of the selection (remove an object)',
-  picture:
-    'remove or blur the background, upscale or enhance, smart denoise, colorize a black and white photo, insert a picture as a layer, recognize text (OCR)',
+  picture: `remove or blur the background, upscale or enhance, smart denoise, ${COLORIZE_SUMMARY}insert a picture as a layer, recognize text (OCR)`,
   frames:
     'an animation (GIF, APNG, WebP): its Frames group, the frames numbered from 1 in play order; make, delay, reorder, add, delete, loop, flatten',
   document:
@@ -840,10 +842,15 @@ const OTHER: OpDef[] = [
   },
 ]
 
-let ops: OpDef[] | undefined
-/** every op, in group order */
-export function imageOps(): OpDef[] {
-  ops ??= [
+const ops = new Map<boolean, OpDef[]>()
+/**
+ * every op, in group order; Colorize only when the build ships it (docs/spec/image-editor.md,
+ * Colorize), so a build without it names it nowhere and refuses it as an unknown op
+ */
+export function imageOps(withColorize = colorizeShipped()): OpDef[] {
+  let list = ops.get(withColorize)
+  if (list) return list
+  list = [
     ...ADJUSTMENTS.map(adjustOp),
     ...AUTO_OPS,
     ...FILTERS.map(filterOp),
@@ -857,8 +864,11 @@ export function imageOps(): OpDef[] {
     NEW_IMAGE_OP_DEF,
     ...PIXEL_OPS,
     RECOGNIZE_TEXT_OP_DEF,
-  ].sort((a, b) => GROUPS.indexOf(a.group) - GROUPS.indexOf(b.group))
-  return ops
+  ]
+    .filter((d) => withColorize || d.op !== 'colorize')
+    .sort((a, b) => GROUPS.indexOf(a.group) - GROUPS.indexOf(b.group))
+  ops.set(withColorize, list)
+  return list
 }
 
 // ── schemas ─────────────────────────────────────────────────────────
@@ -941,23 +951,30 @@ const NEEDS: Record<Need, string> = {
   browser: "needs the browser's text drawing (the GladOffice app)",
   ocr: 'needs the text recognizer and its language files, which run in the GladOffice app',
 }
-export const needText = (need: Need): string => NEEDS[need]
+export const needText = (need: Need, withColorize = colorizeShipped()): string =>
+  withColorize ? NEEDS[need] : NEEDS[need].replace('denoise or colorize', 'or denoise')
 
-let body: OpCatalogBody | undefined
+const bodies = new Map<boolean, OpCatalogBody>()
 /** the catalogue as the guide and the CLI read it */
-export function imageOpCatalogBody(): OpCatalogBody {
-  body ??= {
+export function imageOpCatalogBody(withColorize = colorizeShipped()): OpCatalogBody {
+  let body = bodies.get(withColorize)
+  if (body) return body
+  body = {
     domain: 'image',
     groups: GROUPS.map((name) => ({
       name,
-      summary: GROUP_SUMMARY[name],
-      ops: imageOps()
+      summary: withColorize
+        ? GROUP_SUMMARY[name]
+        : GROUP_SUMMARY[name].replace(COLORIZE_SUMMARY, ''),
+      ops: imageOps(withColorize)
         .filter((d) => d.group === name)
         .map((d) => d.op),
     })),
-    ops: imageOps().map((def): OpEntry => {
+    ops: imageOps(withColorize).map((def): OpEntry => {
       const schema = opSchema(def)
-      const note = [def.note, def.needs ? NEEDS[def.needs] : ''].filter(Boolean).join('; ')
+      const note = [def.note, def.needs ? needText(def.needs, withColorize) : '']
+        .filter(Boolean)
+        .join('; ')
       return {
         op: def.op,
         group: def.group,
@@ -969,6 +986,7 @@ export function imageOpCatalogBody(): OpCatalogBody {
       }
     }),
   }
+  bodies.set(withColorize, body)
   return body
 }
 

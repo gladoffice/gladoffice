@@ -4,6 +4,7 @@
  * schema (docs/spec/image-editor.md, AI → Guide): the same definitions the editor's
  * validator uses (packages/image-editor/src/agent/catalog.ts).
  */
+import { colorizeShipped } from '@gladoffice/cutout/folder'
 import { imageOpCatalogBody, imageOps, needText, type Need } from '@gladoffice/image-editor/agent'
 import { APP_RUNTIME } from '../op-errors'
 import { cutoutModelDir, pictureLibrary } from '../resources'
@@ -18,21 +19,26 @@ import {
   type OpEntry,
 } from '../op-catalog'
 
-const cached = new Map<boolean, OpCatalog>()
+const cached = new Map<string, OpCatalog>()
 
 /** the ops the cut-out model runs here when this install has it (`@gladoffice/cutout/node`) */
 const SUBJECT_OPS = new Set(['selectSubject', 'removeBackground', 'blurBackground'])
 
-const PICTURE_GUIDE =
-  '`removeBackground` and `blurBackground` run the cut-out model here, on this machine, and `smartDenoise` the denoise model when it is installed (slow: minutes for a photo). `recognizeText` (OCR), `upscale` and `colorize` run in the app: with the picture open in a GladOffice Image tab, connect with `live_connect` and use `live_tab_execute` with `image_apply`.'
+// Colorize is named only when the build ships it (docs/spec/image-editor.md, Colorize)
+const pictureGuide = (colorize: boolean) =>
+  '`removeBackground` and `blurBackground` run the cut-out model here, on this machine, and `smartDenoise` the denoise model when it is installed (slow: minutes for a photo). ' +
+  (colorize
+    ? '`recognizeText` (OCR), `upscale` and `colorize`'
+    : '`recognizeText` (OCR) and `upscale`') +
+  ' run in the app: with the picture open in a GladOffice Image tab, connect with `live_connect` and use `live_tab_execute` with `image_apply`.'
 
 /** why the frames ops do not run here (`gladoffice image apply` refuses them with it) */
 const FRAMES_REFUSED =
   'the command line opens and saves no animation (GIF, APNG or WebP frames); with the animation open in a GladOffice Image tab, connect it with live_connect and run the op there with live_tab_execute (tool image_apply)'
 
 /** why an op that needs the app's browser, a model or the image library does not run here */
-const needRefused = (need: Need) =>
-  `${needText(need)}; with the picture open in a GladOffice Image tab, connect it with live_connect and run the op there with live_tab_execute (tool image_apply)`
+const needRefused = (need: Need, colorize: boolean) =>
+  `${needText(need, colorize)}; with the picture open in a GladOffice Image tab, connect it with live_connect and run the op there with live_tab_execute (tool image_apply)`
 
 const INSERT_FILE_ONLY = 'a picture file (its path) as a new layer, scaled down to fit and centred'
 
@@ -40,11 +46,14 @@ const INSERT_FILE_ONLY = 'a picture file (its path) as a new layer, scaled down 
  * The catalogue; without the image library (`pictures` false) insertPicture names no library
  * picture (docs/spec/ai.md, Without the image library).
  */
-function catalogFor(pictures: boolean): OpCatalog {
-  let catalog = cached.get(pictures)
+function catalogFor(pictures: boolean, colorize = colorizeShipped()): OpCatalog {
+  const key = `${pictures}:${colorize}`
+  let catalog = cached.get(key)
   if (!catalog) {
-    const all = imageOpCatalogBody()
-    const needs = new Map(imageOps().flatMap((d) => (d.needs ? [[d.op, d.needs] as const] : [])))
+    const all = imageOpCatalogBody(colorize)
+    const needs = new Map(
+      imageOps(colorize).flatMap((d) => (d.needs ? [[d.op, d.needs] as const] : [])),
+    )
     const cutout = cutoutModelDir() !== null
     // the frames ops and the ops that need the app are the app's: the command line opens and
     // saves no animation and runs no upscale or colorize model, text drawing or text recognition;
@@ -56,7 +65,11 @@ function catalogFor(pictures: boolean): OpCatalog {
         if (e.group === 'frames') return { ...e, available: false, reason: FRAMES_REFUSED }
         const need = needs.get(e.op)
         if (!need || (cutout && SUBJECT_OPS.has(e.op)) || e.op === 'smartDenoise') return e
-        return { ...e, available: false, reason: need === 'ocr' ? APP_RUNTIME : needRefused(need) }
+        return {
+          ...e,
+          available: false,
+          reason: need === 'ocr' ? APP_RUNTIME : needRefused(need, colorize),
+        }
       }),
     }
     // insertPicture takes a picture file's path here, and a library picture's id only with the library
@@ -70,7 +83,7 @@ function catalogFor(pictures: boolean): OpCatalog {
             ),
           },
     )
-    cached.set(pictures, catalog)
+    cached.set(key, catalog)
   }
   return catalog
 }
@@ -90,7 +103,8 @@ const INTRO = [
  * name only. `pictures`: whether the image library is here (`catalogFor`).
  */
 export function imageGuideText(group?: string, pictures = pictureLibrary() !== null): string {
-  const catalog = catalogFor(pictures)
+  const colorize = colorizeShipped()
+  const catalog = catalogFor(pictures, colorize)
   const typed = {
     ...catalog,
     ops: catalog.ops.map((e) =>
@@ -102,11 +116,11 @@ export function imageGuideText(group?: string, pictures = pictureLibrary() !== n
     lines.push('Groups (`gladoffice guide image <group>` prints one with its fields):')
     for (const g of catalog.groups)
       lines.push(
-        `  ${g.name}: ${g.summary ?? ''} (${g.ops.join(', ')})${g.name === 'picture' ? ` ${PICTURE_GUIDE}` : ''}`,
+        `  ${g.name}: ${g.summary ?? ''} (${g.ops.join(', ')})${g.name === 'picture' ? ` ${pictureGuide(colorize)}` : ''}`,
       )
     return lines.join('\n')
   }
-  if (group === 'picture') lines.push(PICTURE_GUIDE, '')
+  if (group === 'picture') lines.push(pictureGuide(colorize), '')
   for (const line of renderGroups(typed, group)) {
     lines.push(line)
     // the ranges and choices of each field under its op (an op of the app only: its fields too,
