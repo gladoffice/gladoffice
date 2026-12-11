@@ -81,6 +81,25 @@ describe('default paste mode setting', () => {
     localStorage.setItem('gladoffice.docs.pasteFromOtherApps', 'banana')
     expect(defaultPasteMode()).toBe('source')
   })
+
+  it('blocked localStorage reads keep-source and a choice lasts for the visit', () => {
+    const original = Object.getOwnPropertyDescriptor(globalThis, 'localStorage')!
+    Object.defineProperty(globalThis, 'localStorage', {
+      configurable: true,
+      get() {
+        throw new DOMException('The operation is insecure.', 'SecurityError')
+      },
+    })
+    try {
+      expect(defaultPasteMode()).toBe('source')
+      setDefaultPasteMode('merge')
+      expect(defaultPasteMode()).toBe('merge')
+    } finally {
+      Object.defineProperty(globalThis, 'localStorage', original)
+    }
+    // storage back: what it holds counts again
+    expect(defaultPasteMode()).toBe('source')
+  })
 })
 
 describe('per-paste handshake', () => {

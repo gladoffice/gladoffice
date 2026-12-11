@@ -63,8 +63,10 @@ describe('pane sizes', () => {
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
       throw new Error('blocked')
     })
-    expect(() => writeSize(RAIL, 'deck', 300)).not.toThrow()
     expect(readSize(RAIL, 'deck')).toBe(RAIL.default)
+    expect(() => writeSize(RAIL, 'deck', 300)).not.toThrow()
+    // the size the storage refused lasts for the visit
+    expect(readSize(RAIL, 'deck')).toBe(300)
     expect(readSize(NOTES, 'deck')).toBe(NOTES.default)
   })
 

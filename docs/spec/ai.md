@@ -263,8 +263,9 @@ shell` (`packages/ai-web/tests/browser/vault.spec.ts`).
 bridge begins is marked as an outside AI’s, so the editor never asks the user’s provider`,
       `control.test.ts`; `a run an outside AI began never asks the user’s provider`,
       `surface-templates.test.ts`).
-    - Approvals of outside clients are never remembered beyond the page load
-      (browser-bridge.md, Approval), and the MCP server never connects again by itself.
+    - Approvals of outside clients are never remembered beyond the page load, a page
+      restored from the back/forward cache included (browser-bridge.md, Approval), and the
+      MCP server never connects again by itself.
       Tests: `the AI in use is one saved value, and storage that cannot be read means none`,
       `another window's choice takes effect when this window comes back, and ends the outside
 sessions`, `Copy prompt saved in another window keeps this window's outside client when it

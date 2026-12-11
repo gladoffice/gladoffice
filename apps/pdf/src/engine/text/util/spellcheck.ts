@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
+import { readLocalPref, writeLocalPref } from '@gladoffice/platform/local-pref';
 
 // The browser's own spell-check engine does the checking; this module only
 // owns the preference (on/off + dictionary language) that drives it.
@@ -47,24 +48,8 @@ const STORAGE_KEY = 'gladoffice.pdf.spellcheck';
 // re-implementing BCP-47, which the browser validates anyway.
 const TAG_PATTERN = /^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$/;
 
-function storage(): Storage | null {
-  try {
-    if (typeof window === 'undefined') return null;
-    return window.localStorage ?? null;
-  } catch {
-    /* localStorage may be absent or throw on access (blocked cookies) */
-    return null;
-  }
-}
-
 function readStored(): SpellcheckPreference | null {
-  let raw: string | null = null;
-  try {
-    raw = storage()?.getItem(STORAGE_KEY) ?? null;
-  } catch {
-    /* quota / privacy modes can throw on read */
-    return null;
-  }
+  const raw = readLocalPref(STORAGE_KEY);
   if (!raw) return null;
   try {
     const parsed: unknown = JSON.parse(raw);
@@ -88,11 +73,7 @@ function readStored(): SpellcheckPreference | null {
 }
 
 function writeStored(pref: SpellcheckPreference): void {
-  try {
-    storage()?.setItem(STORAGE_KEY, JSON.stringify(pref));
-  } catch {
-    /* best-effort: the in-memory value still applies for this session */
-  }
+  writeLocalPref(STORAGE_KEY, JSON.stringify(pref));
 }
 
 /** Module singleton so both React roots observe one preference. */

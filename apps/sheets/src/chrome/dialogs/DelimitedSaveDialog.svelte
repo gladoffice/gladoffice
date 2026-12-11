@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { onDestroy } from 'svelte'
+  import { writeLocalPref } from '@gladoffice/platform/local-pref'
   import { getChrome } from '../context'
   import { DELIMITED_SAVE_NO_WARNING } from '../delimited-save'
   import type { ChromeDialog } from '../types'
@@ -13,7 +14,7 @@
   let remember = $state(false)
 
   function choose(choice: 'keep' | 'xlsx') {
-    if (choice === 'keep' && remember) localStorage.setItem(DELIMITED_SAVE_NO_WARNING, '1')
+    if (choice === 'keep' && remember) writeLocalPref(DELIMITED_SAVE_NO_WARNING, '1')
     dialog.resolve(choice)
     chrome.closeDialog()
   }

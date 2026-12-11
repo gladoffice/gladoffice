@@ -364,13 +364,16 @@ function listAt(git, commit) {
 /**
  * The list to compare with: the one at the merge base with the base CI computed
  * (`NATIVE_CONTROLS_BASE`), or by hand with `next` (on `next` itself the parent commit). Never the list in HEAD or a guess
- * from history: with no merge base the check cannot run and says so.
+ * from history: with no merge base the check cannot run and says so. check-storage-access.mjs
+ * reads its own allowlist through `readList`.
  * @param {(...args: string[]) => string} git
- * @returns {{ state: 'list', commit: string, files: Record<string, Record<string, number>> }
+ * @param {Record<string, string | undefined>} env
+ * @param {(commit: string) => any} [readList]
+ * @returns {{ state: 'list', commit: string, files: any }
  *   | { state: 'introduced', commit: string } | { state: 'unresolved', reason: string }
  *   | { state: 'first' }}
  */
-export function resolveBase(git, env) {
+export function resolveBase(git, env, readList = (commit) => listAt(git, commit)) {
   // CI names the base it computed (the PR's first parent, the push's previous commit); by
   // hand, the merge base with `next`
   // the repository's first push has no earlier commit: nothing can have grown
@@ -384,7 +387,7 @@ export function resolveBase(git, env) {
     } catch {
       continue
     }
-    const files = listAt(git, at)
+    const files = readList(at)
     return files ? { state: 'list', commit: at, files } : { state: 'introduced', commit: at }
   }
   return {

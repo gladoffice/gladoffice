@@ -317,6 +317,12 @@ describe('page bridge', () => {
     const second = setup()
     second.transport.deliver(hello('s3', 'Claude Code'))
     await vi.waitFor(() => expect(second.user.questions).toHaveLength(1))
+    second.user.questions[0]!.answer(true)
+    await vi.waitFor(() => expect(second.to('s3')).toEqual([welcome('s3')]))
+    // pagehide, then a back/forward-cache restore of the same page: asked again
+    second.bridge.close()
+    second.transport.deliver(hello('s4', 'Claude Code'))
+    await vi.waitFor(() => expect(second.user.questions).toHaveLength(2))
   })
 
   it("page bridge refuses outside clients while this app's AI is in use, and allowing one chooses the outside AI", async () => {

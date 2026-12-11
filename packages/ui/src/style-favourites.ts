@@ -2,8 +2,9 @@
 // The viewer's favourite styles, one list for the app's style picker and the style site, which
 // share an origin in production (docs/spec/editors.md, Favourites shared with the style site;
 // docs/spec/styles-site.md, Favourites): a JSON array of style ids, newest first, in
-// localStorage. Every access is in try/catch: a private window or blocked site data only
-// forgets them.
+// localStorage through local-pref: a private window or blocked site data keeps them for the
+// visit only.
+import { localPrefs } from '@gladoffice/platform/local-pref'
 
 export const STYLE_FAVOURITES_KEY = 'gladoffice.styles.favourites'
 /** the same-page event a write sends, so every control on the page follows at once */
@@ -11,19 +12,10 @@ const CHANGED = STYLE_FAVOURITES_KEY
 
 type StorageLike = Pick<Storage, 'getItem' | 'setItem'>
 
-/** this page's localStorage, or none when it is blocked */
-function local(): StorageLike | undefined {
-  try {
-    return globalThis.localStorage ?? undefined
-  } catch {
-    return undefined
-  }
-}
-
 const isId = (value: unknown): value is string => typeof value === 'string' && value.length > 0
 
 /** the stored favourites; a broken entry or a blocked storage reads as none */
-export function readStyleFavourites(store: StorageLike | undefined = local()): string[] {
+export function readStyleFavourites(store: StorageLike | undefined = localPrefs): string[] {
   try {
     const raw = store?.getItem(STYLE_FAVOURITES_KEY)
     const parsed: unknown = raw ? JSON.parse(raw) : []
@@ -41,7 +33,7 @@ export const toggledFavourites = (list: readonly string[], id: string): string[]
 export function writeStyleFavourites(
   ids: readonly string[],
   {
-    store = local(),
+    store = localPrefs,
     target = globalThis as unknown as EventTarget | undefined,
   }: { store?: StorageLike | undefined; target?: EventTarget | undefined } = {},
 ): void {
@@ -61,7 +53,7 @@ export function onStyleFavourites(
   listener: (ids: string[]) => void,
   {
     target = globalThis as unknown as EventTarget | undefined,
-    store = local(),
+    store = localPrefs,
   }: { target?: EventTarget | undefined; store?: StorageLike | undefined } = {},
 ): () => void {
   if (!target?.addEventListener) return () => {}
