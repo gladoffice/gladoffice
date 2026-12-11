@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest'
 import {
   exportAbc,
   exportMusicXml,
+  importMusicXml,
   newScore,
   parseMusicFile,
   serializeText,
@@ -829,11 +830,14 @@ describe('music command', () => {
     const own = await open([scored.id, '--out', 'piece.gladmusic'], dir)
     expect(own.code, own.stdout).toBe(0)
     expect(parseMusicFile(readFileSync(join(dir, 'piece.gladmusic'))).meta.title).toBe(scored.name)
-    // a piece the pack has no score of
+    // a piece the pack has no score of: exported from the piece, as the library view does
     const none = await open([plain.id, '--out', 'none.mxl'], dir)
-    expect(none.json().code).toBe('no_score')
-    expect(none.json().suggestion).toContain('.gladmusic')
-    expect(existsSync(join(dir, 'none.mxl'))).toBe(false)
+    expect(none.code, none.stdout).toBe(0)
+    expect(none.json().summary).toContain('exported as MusicXML')
+    const back = await importMusicXml(new Uint8Array(readFileSync(join(dir, 'none.mxl'))))
+    expect(back.doc.tracks.length).toBe(
+      parseMusicFile(readFileSync(join(library, 'pieces', `${plain.id}.gladmusic`))).tracks.length,
+    )
   })
 
   it('guide music says how to bring in a song from a local music model', async () => {

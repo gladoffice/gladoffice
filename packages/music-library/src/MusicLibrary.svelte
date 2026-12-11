@@ -540,14 +540,14 @@
     }
   }
 
-  /** Download: the library file, or the piece's score from the MusicXML pack */
+  /** Download: the library file, or the piece as MusicXML (the pack's score, else exported) */
   async function download(piece: LibraryPiece, format: 'gladmusic' | 'mxl'): Promise<void> {
     message = null
     const name = nameOf(piece)
     try {
       const bytes =
         format === 'mxl'
-          ? await files.score(piece.id)
+          ? await files.musicXml(piece, lang)
           : new TextEncoder().encode(await files.piece(piece.id, lang))
       await onDownload?.({ name: `${name}.${format}`, bytes })
     } catch (error) {

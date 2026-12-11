@@ -269,7 +269,7 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     command: 'music',
     verb: 'open',
     description:
-      'Copy a music library piece into a new .gladmusic file, or with an .mxl out its MusicXML score where the library has one (code no_score otherwise).',
+      'Copy a music library piece into a new .gladmusic file, or with an .mxl out as MusicXML: its verified source score where the library has one, else exported from the piece.',
     positionals: [{ key: 'id', description: 'a piece id from music_library_search' }],
     options: [
       { key: 'out', description: 'output .gladmusic path', required: true },

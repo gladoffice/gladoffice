@@ -665,11 +665,12 @@ its library piece`, `tests/classical-scores.test.ts`).
   MusicXML of its OMR or transcription stage with its corrections applied, else the same
   export. `reports/classical-scores.md` counts each route and lists the exported ones.
 
-**Download** (owner decision, 2026-12-11; the MusicXML row only for a piece with a pack file,
-coordinator, 2026-12-11). Every piece's row has a **Download** button (`ml-download`) that
-opens a menu of at most two formats: **GladOffice music (.gladmusic)**, the library file (with
-the interface language's words, as Open), and **MusicXML (.mxl)**, the pack's file, only where
-the catalogue marks one (`score: 1`); no MusicXML is generated in the browser. The menu is the
+**Download** (owner decision, 2026-12-11: both formats on every piece). Every piece's row has a
+**Download** button (`ml-download`) that opens a menu of exactly two formats: **GladOffice music
+(.gladmusic)**, the library file (with the interface language's words, as Open), and **MusicXML
+(.mxl)**: the pack's verified source where the catalogue marks one (`score: 1`), else the
+piece exported in the browser by the music editor's MusicXML exporter (the same core as `music
+convert`) and compressed; `LibraryFiles.musicXml` is the one place that chooses. The menu is the
 shared menu button of `@gladoffice/ui` (`svelte/MenuButton.svelte`, the `.gladoffice-menu`
 rows): Enter, Space or ↓ opens it with its first row focused, ↑ and ↓ (Home, End) move, Escape
 closes it and returns the focus to the button without closing the library, a press outside
@@ -679,9 +680,10 @@ a download); its name is the piece's shown name. The Classical masterpieces cate
 of its periods) shows one more link, **All classical scores (MusicXML, .zip)**, to the whole
 pack, `scores/gladoffice-classical-musicxml.zip`, once a piece has a score. The CLI writes
 either format: `music open <id> --out <file>` writes `.gladmusic`, or with an `.mxl` path the
-pack's file (a piece without one is a usage error, `no_score`, that suggests `.gladmusic`);
-MCP `music_library_open` the same. Acceptance (`tests/view.test.ts`): `a piece downloads
-as .gladmusic or as its MusicXML score from the row's menu`, `Classical masterpieces links the
+piece as MusicXML, chosen as the menu does; MCP `music_library_open` the same. Acceptance
+(`tests/view.test.ts`): `a piece downloads as .gladmusic or as its MusicXML score from the row's
+menu`, `a piece without a packed score downloads as MusicXML exported from the piece`,
+`Classical masterpieces links the
 whole MusicXML pack`; (`tests/catalog.test.ts`) `a piece's MusicXML score is read from the
 library's scores folder`; (`packages/ui/tests/menu-button.test.ts`) `the menu button opens
 with the keyboard, moves through its rows and gives the focus back on Escape`; (`packages/cli/tests/music-library.test.ts`) `music open writes the

@@ -143,6 +143,18 @@ export class LibraryFiles {
     return new Uint8Array(await response.arrayBuffer())
   }
   /**
+   * A piece as MusicXML (`.mxl`; Download): the pack's verified source where the catalogue
+   * marks `score: 1`, else the music editor's MusicXML export of the piece.
+   */
+  async musicXml(piece: Pick<LibraryPiece, 'id' | 'score'>, lang?: string): Promise<Uint8Array> {
+    if (piece.score) return this.score(piece.id)
+    const [text, { exportMusicXml, mxlFile, parseMusicFile }] = await Promise.all([
+      this.piece(piece.id, lang),
+      import('@gladoffice/music-core'),
+    ])
+    return mxlFile(exportMusicXml(parseMusicFile(text)).text)
+  }
+  /**
    * The one lookup of a piece id (Served files, Lookup by id): its entry and the catalogue
    * it is in, the main one first, the shards' only when the id is not there.
    */

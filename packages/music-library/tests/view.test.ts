@@ -5,7 +5,12 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/svelte'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { composersText, freeLicenseOf, parseMusicFile } from '@gladoffice/music-core'
+import {
+  composersText,
+  freeLicenseOf,
+  importMusicXml,
+  parseMusicFile,
+} from '@gladoffice/music-core'
 import { modelOf } from '@gladoffice/platform/author-model'
 import MusicLibrary from '../src/MusicLibrary.svelte'
 import type { LibraryCatalog } from '../src/catalog'
@@ -539,10 +544,8 @@ describe('library view', () => {
     const own = onDownload.mock.calls[1]![0] as { name: string; bytes: Uint8Array }
     expect(own.name).toBe('Für Elise, WoO 59.gladmusic')
     expect(parseMusicFile(new TextDecoder().decode(own.bytes)).meta.title).toBe('Für Elise, WoO 59')
-    // a piece without a score in the pack offers its library file only
-    await fireEvent.click(rows()[1]!.querySelector<HTMLButtonElement>('.ml-download')!)
-    expect(menuRows()).toEqual(['GladOffice music (.gladmusic)'])
     // a failed download says so in the library
+    await fireEvent.click(menu)
     onDownload.mockRejectedValueOnce(new Error('disk full'))
     await fireEvent.click(document.querySelectorAll<HTMLElement>('[role="menuitem"]')[0]!)
     await waitFor(() =>
@@ -551,6 +554,24 @@ describe('library view', () => {
       ),
     )
   })
+
+  it('a piece without a packed score downloads as MusicXML exported from the piece', async () => {
+    const { onDownload, fetched } = await mountScored()
+    const second = rows()[1]!
+    const name = second.querySelector('.ml-name-text')!.textContent!
+    await fireEvent.click(second.querySelector<HTMLButtonElement>('.ml-download')!)
+    expect(menuRows()).toEqual(['GladOffice music (.gladmusic)', 'MusicXML (.mxl)'])
+    await fireEvent.click(document.querySelectorAll<HTMLElement>('[role="menuitem"]')[1]!)
+    await waitFor(() => expect(onDownload).toHaveBeenCalledOnce())
+    const file = onDownload.mock.calls[0]![0] as { name: string; bytes: Uint8Array }
+    expect(file.name).toBe(`${name}.mxl`)
+    expect(fetched.some((path) => path.startsWith('scores/'))).toBe(false)
+    // the music editor's export of the piece: the same notes when read back
+    const piece = catalog.pieces.find((p) => p.name === name)!
+    const back = await importMusicXml(file.bytes)
+    const original = parseMusicFile(readFileSync(join(root, 'pieces', `${piece.id}.gladmusic`)))
+    expect(back.doc.tracks.length).toBe(original.tracks.length)
+  }, 60_000)
 
   it('Classical masterpieces links the whole MusicXML pack', async () => {
     await mountScored()

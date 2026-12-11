@@ -12,7 +12,7 @@ import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { zipSync, strToU8 } from 'fflate'
-import { musicXmlText, type MusicDoc } from '@gladoffice/music-core'
+import { musicXmlText, mxlFile, type MusicDoc } from '@gladoffice/music-core'
 import { escapeMarkup as x } from '@gladoffice/platform/escape'
 import { CLASSICAL_LICENSE } from './classical-batches'
 import { PACKAGE } from './names'
@@ -28,13 +28,8 @@ export interface ScoreIdentity {
 }
 
 export const PACK_ZIP = 'gladoffice-classical-musicxml.zip'
-const ROOT = 'score.musicxml'
 // fixed times keep a rebuilt pack byte for byte the same
 const MTIME = new Date('2026-12-11T00:00:00Z')
-
-const CONTAINER = `<?xml version="1.0" encoding="UTF-8"?>
-<container><rootfiles><rootfile full-path="${ROOT}" media-type="application/vnd.recordare.musicxml+xml"/></rootfiles></container>
-`
 
 /** The source MusicXML (plain or `.mxl`) as a pack file with the piece's identification. */
 export async function scoreFile(input: Uint8Array, identity: ScoreIdentity): Promise<Uint8Array> {
@@ -61,10 +56,7 @@ export async function scoreFile(input: Uint8Array, identity: ScoreIdentity): Pro
     `</identification>`
   const score =
     text.slice(0, open.index + open[0].length) + identification + kept + text.slice(partList)
-  return zipSync(
-    { 'META-INF/container.xml': strToU8(CONTAINER), [ROOT]: strToU8(score) },
-    { mtime: MTIME, level: 9 },
-  )
+  return mxlFile(score, { mtime: MTIME })
 }
 
 /** Whether two scores hold the same notes in every bar of every track. */

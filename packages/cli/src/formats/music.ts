@@ -753,20 +753,15 @@ export async function libraryPiece(
 }
 
 /**
- * A library piece's score from the MusicXML pack (`.mxl`; music-library.md, Download): only
- * for a piece the catalogue marks `score: 1`.
+ * A library piece as MusicXML (`.mxl`; music-library.md, Download): the pack's score where the
+ * catalogue marks `score: 1`, else exported from the piece, as the library view does.
  */
 export async function libraryScore(
   env: NodeJS.ProcessEnv,
-  id: string,
   entry: LibraryPiece,
+  lang?: string,
 ): Promise<Uint8Array> {
-  if (!entry.score)
-    throw new CliError(EXIT.usage, `the library piece ${id} has no MusicXML score`, undefined, {
-      reason: 'no_score',
-      suggestion: 'write it as .gladmusic (--out <name>.gladmusic)',
-    })
-  return (await libraryFiles(env)).files.score(id)
+  return (await libraryFiles(env)).files.musicXml(entry, lang)
 }
 
 // ── interchange ────────────────────────────────────────────────────────

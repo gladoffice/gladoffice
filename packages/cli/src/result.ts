@@ -38,7 +38,6 @@ export const EXIT_CODES = {
   op_rejected: EXIT.usage,
   unresolved_placeholder: EXIT.usage,
   target_not_found: EXIT.usage,
-  no_score: EXIT.usage,
   out_of_range: EXIT.usage,
   sheet_not_found: EXIT.usage,
   unsupported: EXIT.usage,

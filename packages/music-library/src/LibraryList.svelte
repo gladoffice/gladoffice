@@ -188,15 +188,11 @@
                   command: 'music-library.download.gladmusic',
                   run: () => void download(piece, 'gladmusic'),
                 },
-                ...(piece.score
-                  ? [
-                      {
-                        label: t('downloadMusicXml'),
-                        command: 'music-library.download.mxl',
-                        run: () => void download(piece, 'mxl'),
-                      },
-                    ]
-                  : []),
+                {
+                  label: t('downloadMusicXml'),
+                  command: 'music-library.download.mxl',
+                  run: () => void download(piece, 'mxl'),
+                },
               ]}
             />
           {/if}
