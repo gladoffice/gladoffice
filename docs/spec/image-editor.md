@@ -4034,7 +4034,7 @@ Acceptance (`apps/web/tests/linked-tabs.test.ts`, hosts' tests, E2E
   ops that make pixels transparent keep their colours under alpha 0 while editing (a brush on
   the mask can bring them back), but no written file carries them: every flattened picture
   the app, Batch convert or the CLI writes clears the colour of each fully transparent pixel
-  to 0 first (`withoutHiddenColour`, src/pixels.ts; codec.ts `encode` and `encodeLayers`, and
+  to 0 first (`withoutHiddenColour`, packages/cutout/src/colour.ts; codec.ts `encode` and `encodeLayers`, and
   the CLI's `encodePicture`), so a cut-out's background cannot be recovered from the file. A
   PSD's own layers are the working copy and keep them; its flattened composite does not.
   The PDF editor's Images → PDF (Add files, Batch convert's pictures → PDF) clears them too

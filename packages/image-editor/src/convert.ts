@@ -6,7 +6,8 @@
  * No editor UI is imported; each heavy format loads on its first use, as in the editor.
  */
 import { canvasWrites, encodeLayers, icoBytes, type SaveType } from './codec'
-import { withoutHiddenColour, type Pixels } from './pixels'
+import { withoutHiddenColour } from '@gladoffice/cutout/colour'
+import type { Pixels } from './pixels'
 
 export {
   decode,

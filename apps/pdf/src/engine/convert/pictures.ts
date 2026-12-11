@@ -4,7 +4,7 @@
  * TIFF, HEIC/HEIF and PSD go through the image editor's decoder, loaded only when such
  * a file comes; every other picture takes the browser's own path.
  */
-import { withoutHiddenColour } from '@gladoffice/image-editor/pixels';
+import { withoutHiddenColour } from '@gladoffice/cutout/colour';
 import type { ImageInput } from './imagesToPdf';
 
 /** A decoded picture, as the image editor's `decode` gives its pixels. */
