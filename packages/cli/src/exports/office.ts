@@ -17,6 +17,8 @@ import {
   type PageFiles,
 } from '../formats/diagrams'
 import { woff2ToSfntWith } from '@gladoffice/fonts/woff2'
+import { PDF_MARKUP, type PdfMarkup } from '@gladoffice/platform/export-settings'
+import { flagString } from '../args'
 import { loadFontkit } from '@gladoffice/pdf-text/faces'
 import { runPageExport } from '../formats/headless-export'
 import { hostedFontsDir, officePageFiles } from '../resources'
@@ -63,7 +65,11 @@ export interface OfficePdf {
 export async function officePdf(
   path: string,
   ctx: PathContext,
-  opts: { onProgress?: (done: number, total: number) => void } = {},
+  opts: {
+    onProgress?: (done: number, total: number) => void
+    /** a .docx's comments and revisions (docs-pdf-export.md, Markup) */
+    markup?: PdfMarkup
+  } = {},
   find: () => string | null = () => findBrowser(ctx.env),
 ): Promise<OfficePdf> {
   const ext = extname(path).slice(1).toLowerCase()
@@ -83,7 +89,7 @@ export async function officePdf(
     executable,
     kind,
     input,
-    `gladofficeOfficePdf(${JSON.stringify({ name: basename(path), waitMs: OPEN_WAIT_MS })})`,
+    `gladofficeOfficePdf(${JSON.stringify({ name: basename(path), waitMs: OPEN_WAIT_MS, ...(opts.markup ? { markup: opts.markup } : {}) })})`,
     editor,
     ctx,
     { ...(opts.onProgress ? { onProgress: opts.onProgress } : {}), stallMs: OPEN_WAIT_MS },
@@ -201,8 +207,19 @@ export async function produce(call: ExportCall): Promise<Produced> {
     throw new CliError(EXIT.usage, `cannot export .${call.from} to .${call.to}`, undefined, {
       reason: 'unsupported',
     })
+  const markup = flagString(call.args, 'markup') ?? 'all'
+  if (
+    !PDF_MARKUP.includes(markup as PdfMarkup) ||
+    (call.from !== 'docx' && call.args.flags.markup !== undefined)
+  )
+    throw new CliError(EXIT.usage, `--markup ${markup}: a .docx takes all or none`, undefined, {
+      reason: 'invalid_argument',
+      suggestion:
+        '--markup all (comments and revisions shown, the default) or none (the final text)',
+    })
   const made = await officePdf(call.input, call.ctx, {
     onProgress: (done, total) => call.ctx.log(`page ${done}/${total}`),
+    ...(call.from === 'docx' ? { markup: markup as PdfMarkup } : {}),
   })
   for (const warning of noteWarnings(made.notes)) call.ctx.warn(warning)
   return {

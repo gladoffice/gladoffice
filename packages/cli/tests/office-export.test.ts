@@ -7,6 +7,8 @@ import { join } from 'node:path'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
 import JSZip from 'jszip'
+import { PDFDict, PDFDocument, PDFName, PDFRawStream } from 'pdf-lib'
+import { PNG } from 'pngjs'
 import { describe, expect, it } from 'vitest'
 import { defaultRegistry } from '../src/cli'
 import { findBrowser } from '../src/formats/diagrams'
@@ -57,6 +59,191 @@ async function readPdf(path: string) {
     pages_read: { page: number; width_pt: number; height_pt: number; text: string }[]
   }
   return { pageCount: detail.pages, pages: detail.pages_read }
+}
+
+const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main'
+const REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
+const calibri = '<w:rFonts w:ascii="Calibri" w:hAnsi="Calibri"/>'
+const wordRun = (text: string, props = '') =>
+  `<w:r><w:rPr>${calibri}${props}</w:rPr><w:t xml:space="preserve">${text}</w:t></w:r>`
+const cell = (text: string, header: boolean) =>
+  `<w:tc><w:tcPr><w:tcW w:w="4500" w:type="dxa"/>${header ? '<w:shd w:val="clear" w:color="auto" w:fill="1F4E79"/>' : ''}</w:tcPr>` +
+  `<w:p>${wordRun(text, header ? '<w:b/><w:color w:val="FFFFFF"/>' : '')}</w:p></w:tc>`
+const border = (side: string) => `<w:${side} w:val="single" w:sz="4" w:space="0" w:color="9DC3E6"/>`
+
+/**
+ * A Word file with a paragraph that wraps over several lines, a commented paragraph, a
+ * table with a filled header row after it, and a tracked deletion and insertion.
+ */
+async function writeMarkedDocx(path: string): Promise<void> {
+  const intro =
+    'Revenue, costs and margins improved in every season of the year, and the table below shows the figures in thousands of euros for each season, with the margin of every location the network runs along the coast.'
+  const body =
+    // a dozen lines: drawn in a wider face they take a line more
+    `<w:p>${wordRun(`${intro} `.repeat(4))}</w:p>` +
+    `<w:p><w:commentRangeStart w:id="1"/>${wordRun('Commented paragraph about the figures.')}<w:commentRangeEnd w:id="1"/>` +
+    `<w:r><w:commentReference w:id="1"/></w:r></w:p>` +
+    `<w:tbl><w:tblPr><w:tblW w:w="9000" w:type="dxa"/><w:tblBorders>${['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map(border).join('')}</w:tblBorders></w:tblPr>` +
+    `<w:tblGrid><w:gridCol w:w="4500"/><w:gridCol w:w="4500"/></w:tblGrid>` +
+    `<w:tr>${cell('Quarter', true)}${cell('Revenue', true)}</w:tr>` +
+    `<w:tr>${cell('Q1', false)}${cell('1,120', false)}</w:tr></w:tbl>` +
+    `<w:p>${wordRun('Plain words stay unchanged, ')}` +
+    `<w:del w:id="2" w:author="Ann" w:date="2026-12-01T00:00:00Z"><w:r><w:rPr>${calibri}</w:rPr><w:delText xml:space="preserve">removed text </w:delText></w:r></w:del>` +
+    `<w:ins w:id="3" w:author="Ann" w:date="2026-12-01T00:00:00Z">${wordRun('added text ')}</w:ins>` +
+    `${wordRun('before the ending.')}</w:p>`
+  const zip = new JSZip()
+  zip.file(
+    '[Content_Types].xml',
+    '<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+      '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>' +
+      '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>' +
+      '<Override PartName="/word/comments.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.comments+xml"/></Types>',
+  )
+  zip.file(
+    '_rels/.rels',
+    `<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${REL}/officeDocument" Target="word/document.xml"/></Relationships>`,
+  )
+  zip.file(
+    'word/_rels/document.xml.rels',
+    `<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${REL}/comments" Target="comments.xml"/></Relationships>`,
+  )
+  zip.file(
+    'word/comments.xml',
+    `<?xml version="1.0" encoding="UTF-8"?><w:comments xmlns:w="${W}"><w:comment w:id="1" w:author="Ann" w:date="2026-12-01T00:00:00Z" w:initials="A"><w:p>${wordRun('Check these figures')}</w:p></w:comment></w:comments>`,
+  )
+  zip.file(
+    'word/document.xml',
+    `<?xml version="1.0" encoding="UTF-8"?><w:document xmlns:w="${W}" xmlns:r="${REL}"><w:body>${body}` +
+      '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>',
+  )
+  writeFileSync(path, await zip.generateAsync({ type: 'uint8array' }))
+}
+
+/** A box on the first page in points from its top left. */
+interface Box {
+  left: number
+  top: number
+  right: number
+  bottom: number
+  middle: number
+  size: number
+}
+
+interface MarkedPdf {
+  text: string
+  pages: { width: number; height: number }[]
+  /** where the first page draws `text` as PDF text */
+  word(text: string): Box
+  /** the pixels of the first page's picture (everything but its text) in `box` that are not paper */
+  ink(box: Pick<Box, 'left' | 'top' | 'right' | 'bottom'>): number
+  /** the vertical run of picture pixels through (x, y) that pass `test`, in points */
+  run(x: number, y: number, test: (rgb: number[]) => boolean): { top: number; bottom: number }
+}
+
+const WORDS = [
+  'Quarter',
+  'Q1',
+  'removed',
+  'added',
+  'Plain',
+  'unchanged',
+  'ending',
+  'paragraph',
+  'Check',
+]
+const markedPdfs = new Map<string, Promise<MarkedPdf>>()
+
+/** The marked Word file's PDF from `convert` (with `--markup` when given), read back. */
+function markedPdf(markup?: 'none'): Promise<MarkedPdf> {
+  const key = markup ?? ''
+  let made = markedPdfs.get(key)
+  if (!made) markedPdfs.set(key, (made = makeMarkedPdf(markup)))
+  return made
+}
+
+async function makeMarkedPdf(markup?: 'none'): Promise<MarkedPdf> {
+  const dir = tempDir()
+  const docx = join(dir, 'marked.docx')
+  await writeMarkedDocx(docx)
+  const out = join(dir, 'marked.pdf')
+  const r = await run([
+    'convert',
+    docx,
+    '--to',
+    'pdf',
+    '--out',
+    out,
+    ...(markup ? ['--markup', markup] : []),
+    '--json',
+  ])
+  expect(r.code, r.stdout + r.stderr).toBe(0)
+  const read = await readPdf(out)
+  const height = read.pages[0]!.height_pt
+  const boxes = new Map<string, Box>()
+  for (const word of WORDS) {
+    const found = await run(['pdf', 'read', out, '--page', '1', '--find', word, '--json'])
+    const rect = (
+      found.json().detail.matches as { rects: Record<string, number>[] }[] | undefined
+    )?.[0]?.rects[0]
+    if (rect) {
+      const top = height - rect.top!
+      const bottom = height - rect.bottom!
+      boxes.set(word, {
+        left: rect.left!,
+        right: rect.right!,
+        top,
+        bottom,
+        middle: (top + bottom) / 2,
+        size: bottom - top,
+      })
+    }
+  }
+  // the page picture alone, without the text drawn over it
+  const pdf = await PDFDocument.load(readFileSync(out))
+  const xobjects = pdf.getPage(0).node.Resources()!.lookup(PDFName.of('XObject'), PDFDict)
+  const jpeg = [...xobjects.entries()]
+    .map(([, ref]) => pdf.context.lookup(ref))
+    .find((stream) => stream instanceof PDFRawStream) as PDFRawStream
+  writeFileSync(join(dir, 'picture.jpg'), jpeg.contents)
+  const converted = await run([
+    'convert',
+    join(dir, 'picture.jpg'),
+    '--to',
+    'png',
+    '--out',
+    join(dir, 'picture.png'),
+  ])
+  expect(converted.code, converted.stderr).toBe(0)
+  const png = PNG.sync.read(readFileSync(join(dir, 'picture.png')))
+  const scale = png.width / read.pages[0]!.width_pt
+  const pixel = (x: number, y: number) => {
+    const at = (y * png.width + x) * 4
+    return [png.data[at]!, png.data[at + 1]!, png.data[at + 2]!]
+  }
+  return {
+    text: read.pages.map((page) => page.text).join('\n'),
+    pages: read.pages.map((page) => ({ width: page.width_pt, height: page.height_pt })),
+    word(text) {
+      const box = boxes.get(text)
+      expect(box, `${text} is drawn on page 1`).toBeDefined()
+      return box!
+    },
+    ink(box) {
+      let count = 0
+      for (let y = Math.ceil(box.top * scale); y < Math.floor(box.bottom * scale); y++)
+        for (let x = Math.ceil(box.left * scale); x < Math.floor(box.right * scale); x++)
+          if (Math.min(...pixel(x, y)) < 170) count++
+      return count
+    },
+    run(x, y, test) {
+      const px = Math.round(x * scale)
+      let top = Math.round(y * scale)
+      let bottom = top
+      while (top > 0 && test(pixel(px, top - 1))) top--
+      while (bottom < png.height - 1 && test(pixel(px, bottom + 1))) bottom++
+      return { top: top / scale, bottom: (bottom + 1) / scale }
+    },
+  }
 }
 
 describe('Word and Excel to PDF', () => {
@@ -185,6 +372,65 @@ describe('Word and Excel to PDF', () => {
     expect(refusal.detail).toMatchObject({ needs: 'browser' })
     expect(refusal.suggestion).toContain('CHROME_PATH')
   })
+
+  it.skipIf(!browser)(
+    "a table's header fill lies behind its header text",
+    async () => {
+      const pdf = await markedPdf()
+      // the paragraph above wraps over several lines: a face the page lacks moved the table
+      const quarter = pdf.word('Quarter')
+      const fill = pdf.run(quarter.left - 3, quarter.middle, (p) => p[2] > 90 && p[0] < 60)
+      expect(fill.top).toBeLessThanOrEqual(quarter.top)
+      expect(fill.bottom).toBeGreaterThanOrEqual(quarter.bottom)
+      // the table after the commented paragraph: its rule lies below the header text
+      const q1 = pdf.word('Q1')
+      expect(q1.top).toBeGreaterThan(fill.bottom - 1)
+      expect(pdf.ink(q1)).toBe(0)
+    },
+    SLOW,
+  )
+
+  it.skipIf(!browser)(
+    'revision and comment marks fall on the changed words',
+    async () => {
+      const pdf = await markedPdf()
+      const under = (box: Box) => pdf.ink({ ...box, top: box.middle, bottom: box.bottom + 3 })
+      // the picture under the text holds only the marks: a line under the inserted and the
+      // commented words, nothing over the words nobody changed
+      expect(under(pdf.word('added'))).toBeGreaterThan(0)
+      expect(under(pdf.word('paragraph'))).toBeGreaterThan(0)
+      for (const word of ['Plain', 'unchanged', 'ending'])
+        expect(pdf.ink(pdf.word(word)), word).toBe(0)
+      // All Markup prints the deletion and the comment as balloons level with their lines
+      const plain = pdf.word('Plain')
+      const removed = pdf.word('removed')
+      expect(removed.left).toBeGreaterThan(pdf.word('ending').right)
+      expect(Math.abs(removed.middle - plain.middle)).toBeLessThan(plain.size)
+      expect(Math.abs(pdf.word('Check').middle - pdf.word('paragraph').middle)).toBeLessThan(
+        plain.size,
+      )
+    },
+    SLOW,
+  )
+
+  it.skipIf(!browser)(
+    'convert --markup none writes the final text without the comment pane',
+    async () => {
+      const marked = await markedPdf()
+      const plain = await markedPdf('none')
+      const page = (pdf: MarkedPdf) => pdf.pages[0]!
+      // the comment pane widens the laid-out page, which the paper then scales down
+      expect(marked.word('Plain').size).toBeLessThan(plain.word('Plain').size - 1)
+      expect(marked.text).toContain('removed')
+      expect(marked.text).toContain('Check these figures')
+      expect(plain.text).not.toContain('removed')
+      expect(plain.text).toContain('added')
+      expect(plain.text).not.toContain('Check these figures')
+      expect(page(plain).width).toBeCloseTo(page(marked).width, 0)
+      expect(plain.ink(plain.word('added'))).toBe(0)
+    },
+    SLOW,
+  )
 
   // build-26 coordinator decision: a workbook saved without formula values (Formula results
   // in the saved file) still prints its results; the file on disk keeps none

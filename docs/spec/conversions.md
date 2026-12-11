@@ -1491,6 +1491,9 @@ pages (`print-pages.ts`). Nothing is re-implemented in the CLI.
   the light theme, at 1280 × 900 px (`viewport`), with a platform that writes nothing (no
   settings, recovery copy or file); an alert the editor shows comes back as an
   `editor_notice` warning.
+- A `.docx` takes `--markup all|none` (MCP `markup`; default `all`, Review › All Markup:
+  comments and deletions as balloons, insertions marked; `none`, No Markup: the final text
+  without the comment pane; docs-pdf-export.md, Markup).
 - The editor's progress (pages) is the export's progress. `detail` gives `pages`,
   `pageSizes` (distinct sizes in points, rounded) and `via: "browser"`.
 - An editor that cannot open the file or export it answers `conversion_failed` with the

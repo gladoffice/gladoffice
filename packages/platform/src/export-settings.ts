@@ -9,6 +9,13 @@
 /** which group of options a batchable dialog export takes (`ConversionTarget.options`) */
 export type ExportOptionGroup = 'video' | 'gif' | 'images' | 'epub' | 'pdf'
 
+/**
+ * A document PDF's markup (docs-pdf-export.md, Markup): `all`, comments in the margin and
+ * revisions marked; `none`, the final text without comments
+ */
+export const PDF_MARKUP = ['all', 'none'] as const
+export type PdfMarkup = (typeof PDF_MARKUP)[number]
+
 /** a video's encoder quality, the media library's presets */
 export type VideoQuality = 'medium' | 'high' | 'very-high'
 
@@ -29,6 +36,8 @@ export interface ExportSettings {
   toc?: boolean
   /** a document's PDF: bookmarks (the PDF's outline) from the headings */
   bookmarks?: boolean
+  /** a document's PDF: its comments and revisions for this export; absent, as the editor shows them */
+  markup?: PdfMarkup
   /** sound: MP3 or Ogg Opus kbit/s, one of the Save As dialog's rates (an agent's export) */
   bitrate?: number
   /** a design's pages: a range such as `1-3, 5` (1-based); absent, every page */

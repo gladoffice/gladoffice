@@ -394,6 +394,21 @@ describe('Docs PDF pages', () => {
     }
   })
 
+  // docs/spec/docs-pdf-export.md, Markup: the copy shows what the preview shows
+  it("the PDF copy holder carries the app's markup view", () => {
+    const app = document.body.appendChild(document.createElement('div'))
+    app.className = 'app read-mode rev-display-none'
+    const preview = app.appendChild(document.createElement('div'))
+    preview.className = 'pagination-preview'
+    const holder = createHolder(preview)
+    try {
+      expect([...holder.classList]).toEqual(['docs-pdf-copy', 'rev-display-none'])
+    } finally {
+      holder.remove()
+      app.remove()
+    }
+  })
+
   // docs/spec/docs-pdf-export.md, Pages: a pruned copy whose spacer lays out a pixel
   // short (rounding, margins the computed style does not show) once fell back to the
   // whole document on that page, a picture of thousands of elements

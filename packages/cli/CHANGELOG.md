@@ -36,6 +36,7 @@
 
 ### Added
 
+- `convert x.docx --to pdf --markup all|none` (MCP `convert.markup`): `none` writes the final text, with deletions left out and no comment pane; `all`, the default, keeps the comments in the margin and the revisions marked (docs/spec/docs-pdf-export.md, Markup). Word to PDF now lays its text out in the metric-compatible faces the PDF draws: table fills, borders and revision marks no longer sit above their text.
 - Music `setExpression` takes `soundLevel`, a heard level that is not printed, and `paste` keeps a note's `soundLevel` and its `extra` (MusicXML elements the model does not hold, kept as written); `setBar`'s `ramp` takes `at`, so a rit. or accel. can start mid-bar (docs/spec/music/interchange.md, MusicXML).
 - `music search --author <model>` (MCP `music_library_search.author`) finds a model's library pieces at every effort, as the Music library's Author filter does (docs/spec/music-library.md, Author).
 - Docs pictures in a line of text and floating pictures anchored in a text paragraph take the picture ops: `setImageProperties` with `nodeType: "image"` reaches them, `cropPicture` and `replacePicture` take `pictureIndex` (from 0) for a picture in the text block at `blockIndex`, and `docs read` gives such a block's `pictures` count. Only the edited attributes of the picture's drawing change (docs/spec/docs-picture-tab-ui.md).

@@ -165,6 +165,7 @@
         "height": "value",
         "html-format": "value",
         "lossless": "switch",
+        "markup": "value",
         "max-bytes": "value",
         "no-accompaniment": "switch",
         "no-captions": "switch",
@@ -187,7 +188,7 @@
         "transparent": "switch",
         "width": "value"
       },
-      "usage": "convert <file|glob>... --to <format>|<category>=<format> [--out <path|folder>] [--force] [--embed-fonts all|<family>,…] [--password <pw>] [--sheet <name>] [--scale 1|2|3] [--html-format folder|single] [--exact] [--pages <range>] [--transparent] [--seconds-per-page <s>] [--text embed|outline|names][--time <ms>] [--width <px>] [--height <px>] [--background #rrggbb|none] [--max-bytes <n>] [--fps <n>] [--resolution <px|page>] [--quality <q>] [--no-sound] [--no-captions] [--srt] [--lossless] [--colors <n>] [--dither] [--bits 16|24] [--bitrate kbps] [--start s] [--end s] [--no-accompaniment]"
+      "usage": "convert <file|glob>... --to <format>|<category>=<format> [--out <path|folder>] [--force] [--embed-fonts all|<family>,…] [--password <pw>] [--sheet <name>] [--markup all|none] [--scale 1|2|3] [--html-format folder|single] [--exact] [--pages <range>] [--transparent] [--seconds-per-page <s>] [--text embed|outline|names][--time <ms>] [--width <px>] [--height <px>] [--background #rrggbb|none] [--max-bytes <n>] [--fps <n>] [--resolution <px|page>] [--quality <q>] [--no-sound] [--no-captions] [--srt] [--lossless] [--colors <n>] [--dither] [--bits 16|24] [--bitrate kbps] [--start s] [--end s] [--no-accompaniment]"
     },
     "create": {
       "options": {
@@ -302,6 +303,7 @@
         "height": "value",
         "html-format": "value",
         "lossless": "switch",
+        "markup": "value",
         "max-bytes": "value",
         "no-accompaniment": "switch",
         "no-captions": "switch",
@@ -31451,6 +31453,13 @@
           "enum": [
             "folder",
             "single"
+          ],
+          "type": "string"
+        },
+        "markup": {
+          "enum": [
+            "all",
+            "none"
           ],
           "type": "string"
         },

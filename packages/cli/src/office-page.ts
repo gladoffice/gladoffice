@@ -6,6 +6,7 @@
 // the PDF goes back through the headless export's chunks (design-page-export.ts).
 import type { EditorContext, EditorHandle } from '@gladoffice/platform'
 import { AgentSurfaceError } from '@gladoffice/platform/agent-surface'
+import type { PdfMarkup } from '@gladoffice/platform/export-settings'
 import { quietPlatform } from '@gladoffice/platform/quiet-platform'
 import { exportProgress, keepExport, startExport } from './design-page-export'
 
@@ -16,6 +17,8 @@ interface OfficePdfArgs {
   name: string
   /** how long to keep asking an editor that is still opening the file (ms) */
   waitMs: number
+  /** a document's comments and revisions in the PDF (docs-pdf-export.md, Markup) */
+  markup?: PdfMarkup
 }
 
 /** the editor's answer: the PDF's size (kept for the chunks) and what it said on the way */
@@ -61,6 +64,7 @@ async function officePdf(mount: Mount, args: OfficePdfArgs): Promise<OfficePdfMa
     try {
       const file = await handle.exportAs('pdf', {
         onProgress: ({ done, total }) => exportProgress(done ?? 0, total ?? 0),
+        ...(args.markup ? { settings: { markup: args.markup } } : {}),
       })
       return { bytes: keepExport(file.bytes), notes }
     } catch (error) {

@@ -9,11 +9,15 @@
 // first use (src/resources.ts).
 import { build } from 'esbuild'
 import { existsSync, readFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import { basename, dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { noNode, rawText, svelte } from './design-page.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
+const require = createRequire(import.meta.url)
+/** the metric-compatible faces Docs and Sheets draw (@gladoffice/ui/fonts/office.css) */
+const UI_FONTS = dirname(require.resolve('@gladoffice/ui/fonts/Carlito-Regular.woff2'))
 
 /** each editor's mount, as the app's editor runtime loads it (apps/web/src/editor-runtime.ts) */
 const OFFICE_EDITORS = {
@@ -112,6 +116,32 @@ const UNSHIPPED_WORKER =
 const officeEntry = (kind) => `office-page-${kind}.js`
 
 function bundle(entry, files, format) {
+  /**
+   * Files a stylesheet names stay as named, except the metric-compatible faces the page
+   * ships, which load from /asset/. A <style> resolves `./Carlito-Regular.woff2` against
+   * the page's address: the face failed, the editor laid its text out in the system's sans
+   * and the page picture, drawn in Carlito, no longer matched it (fills and borders a line
+   * above their text).
+   */
+  const pageFonts = {
+    name: 'page-fonts',
+    setup(b) {
+      b.onResolve({ filter: /\.(woff2?|ttf|png|svg|jpg|webp)$/ }, (args) => {
+        let path
+        try {
+          path = args.path.startsWith('.')
+            ? join(args.resolveDir, args.path)
+            : require.resolve(args.path, { paths: [args.resolveDir] })
+        } catch {
+          return { path: args.path, external: true }
+        }
+        // a metric face: the PDF embeds its TrueType sibling, so the page ships it anyway
+        const metric = dirname(path) === UI_FONTS && existsSync(path.replace(/\.woff2$/, '.ttf'))
+        return { path: metric ? serve(path) : args.path, external: true }
+      })
+    },
+  }
+
   /** stylesheets as <style> elements, their @imports bundled; `?inline` as text */
   const css = {
     name: 'css',
@@ -126,9 +156,7 @@ function bundle(entry, files, format) {
             logLevel: 'error',
             outfile: 'page.css',
             conditions: ['style', 'browser'],
-            // fonts and pictures a stylesheet names: the editors declare the faces they draw
-            // with in script, and the PDF reads them from there
-            external: ['*.woff2', '*.woff', '*.ttf', '*.png', '*.svg', '*.jpg', '*.webp'],
+            plugins: [pageFonts],
           })
         ).outputFiles.find((f) => f.path.endsWith('.css')).text
       b.onResolve({ filter: /\?inline$/ }, async (args) => {

@@ -409,7 +409,7 @@ small module to the PDF export, which loads only when the user exports).
 - **On by default.** File › Export PDF and the preview's Export PDF always write them. The
   option lives where the PDF export's options already are: the `pdf` group of
   `@gladoffice/platform/export-settings` (`bookmarks`, start on), which `exportAs('pdf',
-  { settings })` (the AI's and the workspace control's export) and Batch convert's
+{ settings })` (the AI's and the workspace control's export) and Batch convert's
   Settings (conversions.md 10.7: "Bookmarks from headings") take. Export Pages as Images
   draws no outline.
 - **Headless docx → PDF:** the CLI's Word → PDF (`packages/cli/src/exports/office.ts` with
@@ -417,6 +417,41 @@ small module to the PDF export, which loads only when the user exports).
   Chromium or Edge, and its `exportAs('pdf')` makes the bytes) goes through this exporter
   (`renderSheets`), so it writes bookmarks too.
 - Acceptance (`apps/docs/tests/docs-pdf-outline.test.ts`): `the outline nests the headings
-  by level and points at where each starts`, `a document without headings gets no
-  outline`; E2E `e2e/web/docs-pdf-outline.spec.ts` (`Export PDF writes bookmarks from the
-  headings`).
+by level and points at where each starts`, `a document without headings gets no
+outline`; E2E `e2e/web/docs-pdf-outline.spec.ts` (`Export PDF writes bookmarks from the
+headings`).
+
+## Markup (trial fix, 2026-12-11)
+
+A PDF shows the markup the editor shows: Print and File › Export PDF follow Review's markup
+view, as Word prints its view. Review › No Markup prints the final text: deletions left
+out, insertions as plain text, and no comment balloons or markup strip (until 2026-12-11 No
+Markup still printed the comments).
+
+- `exportAs('pdf', { settings: { markup } })` (`ExportSettings.markup`,
+  `@gladoffice/platform/export-settings`) asks for a view for one export: `all` (All Markup:
+  comments in the margin, every revision marked) or `none` (No Markup). The editor closes a
+  preview laid out in another view, switches the view, exports and puts the view back;
+  without `markup` the export keeps the view the editor shows. It is not one of the `pdf`
+  group's Batch convert settings.
+- The CLI's `convert --to pdf` of a `.docx` takes `--markup all|none` (MCP `convert`:
+  `markup`). The default is `all`, so a PDF made for review hides nothing: in the editor
+  that is Review › All Markup, then Print or Export PDF (in Print Layout the comments and
+  deletions print as balloons in the markup strip, insertions underlined in the text, as
+  Word prints All Markup). A document with tracked changes opens in Simple Markup, as in
+  Word, so the CLI's default shows more than an editor that has just opened the file.
+  `none` is Review › No Markup: the final text without the comment pane.
+- The CLI's page loads the metric-compatible faces (Carlito, Caladea, Liberation) that the
+  editors' stylesheets name from `/asset/`, as it loads the page's modules. Until 2026-12-11
+  a stylesheet asked for `./Carlito-Regular.woff2` at the page's own address, the face
+  failed, the editor laid its text out in the system's sans, and the page picture, drawn in
+  Carlito, no longer matched the text drawn over it: table fills and borders sat half a row
+  to a row above their text, and revision marks and comment highlights landed on the wrong
+  words (trial of 2026-12-11).
+- Acceptance (`packages/cli/tests/office-page.test.ts`): `office pages' stylesheets load the
+faces the page ships from the CLI`; (`packages/cli/tests/office-export.test.ts`, each
+  skips without a local browser): `a table's header fill lies behind its header text`,
+  `revision and comment marks fall on the changed words`, `convert --markup none writes the
+final text without the comment pane`; (`apps/docs/tests/docs-pdf-export.test.ts`): `the
+PDF copy holder carries the app's markup view` (the copy hangs outside the app, whose
+  class names the view: a No Markup or Simple Markup export showed its deletions again).
