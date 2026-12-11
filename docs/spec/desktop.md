@@ -89,9 +89,7 @@ model piece the site does not answer at its size` (`tools/tests/check-app-models
 - **No service worker.** The desktop page registers none (`registerServiceWorker` returns
   for `app === 'desktop'`; the app scheme would need `allowServiceWorkers`, and every app
   file is on disk). A template, picture or font is then kept only in Chromium's HTTP cache
-  (`<userData>/Cache`), so the first use of each needs the network; documents that use only
-  system fonts and no library pictures work fully offline. A disk cache in the app's data
-  directory is a Beta follow-up (TODO.md).
+  (`<userData>/Cache`) until [Offline mode](#offline-mode) keeps it on disk.
 - **The converter needs `SharedArrayBuffer`.** Every `app://` response carries
   `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy:
 require-corp`, as `_headers` does on the web; the picture, template and font sites
@@ -105,6 +103,58 @@ require-corp`, as `_headers` does on the web; the picture, template and font sit
   the converter by accident. On the build machine the package is
   `../convert-release-2026-11-13/convert`; CI downloads it from the release asset pinned
   in `apps/desktop/converter.json` ([Release workflow](#release-workflow)).
+
+## Offline mode
+
+The desktop app can work with no network at all (owner decision, 2026-12-11, Alpha): every
+file the app takes from our sites (`tmpl0`, `img0`–`img2`, `font0`, `font1` and
+`gladoffice.com/models/`) is checked against a list pinned in the app and kept on disk.
+
+- **The pinned list.** The desktop build (`node scripts/app-web.mjs --desktop`) writes
+  `dist/desktop-offline.json` from the sites it built beside `dist` (`dist-tmpl`, `dist-img*`,
+  `dist-font*`, each with the URL it is deployed at) and the models' `downloads.json`: every
+  served file's URL with its size and SHA-256 (`offlineList`, `apps/desktop/scripts/offline-list.mjs`).
+  The list travels inside the app and is never read from a site. The asset packs are not the
+  unit: the picture sites serve exactly their packs' files, but the font site adds each
+  family's `font.css` and `.zip` and the template site serves built templates, translations
+  and style data that no pack holds.
+- **Kept on use, always.** In the main process the request guard sends every request for a
+  pinned URL to the app's third scheme, `gladoffice-offline://<host>/<path>` (`offlineUrl`); its
+  handler answers from `<userData>/offline/<sha256>` when the file is there, otherwise downloads
+  it, checks its size and SHA-256 (a mismatch is discarded and fails the request), keeps it and
+  answers. Answers carry the file's content type, `Access-Control-Allow-Origin: *`,
+  `Cross-Origin-Resource-Policy: cross-origin` and byte ranges, as the sites do. The desktop CSP
+  allows `gladoffice-offline:` wherever it names our sites. A URL the list does not name goes to
+  the network as before. The editors' code does not change.
+- **Download for offline use**, in Settings (desktop only), two choices with their sizes from the
+  list: **Essentials** (everything but full-size pictures: templates, translations, style data,
+  the SVG library, music, search, 3D models, motion, fonts, the two on-use models and picture
+  thumbnails; speech is in the app) and **Everything** (Essentials and every full-size picture).
+  Download shows progress and can be paused; downloading again resumes, as each kept file is
+  skipped. Before it starts the app checks the free disk space against what is missing. Files go
+  one by one from the sites, six at a time, through a session of their own that reaches only the
+  list's sites. A file that does not match its pin is discarded and the count is shown.
+  **Remove offline copy** deletes the kept files (the switch stays); **Clear all data**
+  ([Updates and storage](#updates-and-storage)) deletes them and turns the switch off.
+- **Work fully offline (no network)**, a switch beside them, kept in
+  `<userData>/offline/settings.json`: no request leaves the app (the guard cancels every http(s)
+  and ws request that is not answered from disk), update checks included. A full-size picture
+  that is not on disk is answered with its thumbnail when that is kept, scaled up by the page as
+  any picture; otherwise the request fails and the editor shows its usual missing picture.
+- **A new version** pins a new list: files whose SHA-256 no longer appears are deleted at start
+  (`staleFiles`), and the next download takes only what is missing.
+- **Agents.** The desktop app has no agent connector yet ([Agent connector](#agent-connector),
+  Beta), and offline mode is no editor op, so there is nothing for the CLI or MCP to offer; the
+  connector exposes the offline status read-only when it comes.
+
+Acceptance: (`apps/desktop/electron/offline.test.ts`) `a pinned URL maps to its file by content
+and an unpinned one goes to the network`, `a tampered file is discarded and never kept`,
+`Essentials leaves out only full-size pictures`, `a download skips kept files and stops when
+paused`, `files no longer pinned are stale`, `without network a missing picture is answered
+with its kept thumbnail`; (`apps/desktop/scripts/offline-list.test.mjs`) `the offline list pins
+every served file of the sites and the models with size and SHA-256`; end to end
+(`e2e/desktop/offline.spec.ts`) `after a download a font, a template picture and an SVG load
+with the network switched off`.
 
 ## Video and sound
 

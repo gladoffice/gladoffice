@@ -172,4 +172,10 @@ describe('the desktop CSP', () => {
       "connect-src 'self' blob:; frame-src 'self' blob: https: gladoffice-content:; frame-ancestors 'self'",
     )
   })
+
+  it('the desktop CSP lets our sites answer from disk wherever it names them', () => {
+    expect(desktopCsp("img-src 'self' https://img0.gladoffice.com; frame-src https:")).toBe(
+      "img-src 'self' https://img0.gladoffice.com gladoffice-offline:; frame-src https:; frame-ancestors 'self'",
+    )
+  })
 })

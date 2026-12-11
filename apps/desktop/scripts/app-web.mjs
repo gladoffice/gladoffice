@@ -12,7 +12,7 @@
 //   node scripts/app-web.mjs --config   print the mobile app's Tauri config with the CSP for
 //                                       the sites the environment names (local runs)
 import { spawnSync } from 'node:child_process'
-import { existsSync } from 'node:fs'
+import { existsSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -131,5 +131,12 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     })
     if (result.error) throw result.error
     process.exitCode = result.status ?? 1
+    if (desktop && result.status === 0) {
+      // imported here: offline-list.mjs imports this module
+      const { OFFLINE_LIST, offlineList } = await import('./offline-list.mjs')
+      const dist = join(repo, 'dist')
+      const list = offlineList({ dist, sites: appSites(process.env) })
+      writeFileSync(join(dist, OFFLINE_LIST), JSON.stringify(list))
+    }
   }
 }

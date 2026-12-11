@@ -164,6 +164,12 @@ export const COMMANDS: Readonly<Record<string, Command>> = {
   app_storage: {},
   clear_web_cache: { electron: true },
   clear_app_data: { ...shell, electron: true },
+  // offline mode (electron/offline.ts; desktop.md, Offline mode)
+  offline_status: { electron: true },
+  offline_download: { ...shell, electron: true, args: { tier: oneOf('essentials', 'everything') } },
+  offline_pause: { ...shell, electron: true },
+  offline_remove: { ...shell, electron: true },
+  offline_set_no_network: { ...shell, electron: true, args: { on: flag } },
   system_region: {},
   // spelling in the documents editor (desktop-electron.md, Spelling in the documents editor)
   spell_languages: { electron: true },

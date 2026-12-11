@@ -42,4 +42,18 @@ export default {
   settingsRegion: '지역',
   settingsDefaultPaper: '기본 용지 크기(문서)',
   settingsDefaultPaperRegion: '지역 기본값',
+  settingsOffline: 'Offline use',
+  settingsOfflineNote:
+    'Templates, pictures and fonts you use are kept on this computer. Download the rest to work without a network.',
+  settingsOfflineEssentials: 'Essentials: everything but full-size pictures',
+  settingsOfflineEverything: 'Everything',
+  settingsOfflineSize: '{kept} of {size} on this computer',
+  settingsOfflineDownload: 'Download',
+  settingsOfflinePause: 'Pause',
+  settingsOfflineProgress: 'Downloading {received} of {missing}',
+  settingsOfflineFailed: '{n} files did not match their check and were discarded.',
+  settingsOfflineStopped: 'The download stopped: {reason}',
+  settingsOfflineRemove: 'Remove offline copy',
+  settingsOfflineNoNetwork: 'Work fully offline (no network)',
+  settingsOfflineNoNetworkNote: 'Nothing is downloaded, update checks included.',
 } satisfies Record<keyof typeof en, string>
