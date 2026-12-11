@@ -44,10 +44,43 @@ export function scene(seed = 7): Pixels {
 }
 
 /**
- * `p` with scripted damage: thin curved scratches and round specks, light on dark and dark on
- * light, and the masks of where each kind is
+ * a night sky (dark blue, a little lighter near the horizon, sensor noise) over a black tree
+ * line, with 200 stars 1–3 px across of many brightnesses, and the mask of the stars' pixels
  */
-export function damage(p: Pixels, seed = 11) {
+export function starField(seed = 5) {
+  const next = random(seed)
+  const noise = () => 2 * Math.sqrt(-2 * Math.log(next() || 1e-9)) * Math.cos(2 * Math.PI * next())
+  const glow = new Float32Array(PW * PH)
+  const stars = new Uint8Array(PW * PH)
+  const horizon = (x: number) => PH * 0.85 - 6 * Math.abs(Math.sin(x / 11))
+  for (let s = 0; s < 200; s++) {
+    const [cx, cy] = [next() * PW, next() * horizon(0)]
+    const peak = 50 + next() * 200
+    const sigma = 0.35 + next() * 0.45
+    for (let y = Math.floor(cy) - 2; y <= Math.floor(cy) + 2; y++)
+      for (let x = Math.floor(cx) - 2; x <= Math.floor(cx) + 2; x++) {
+        if (x < 0 || y < 0 || x >= PW || y >= horizon(x)) continue
+        const v = peak * Math.exp(-((x + 0.5 - cx) ** 2 + (y + 0.5 - cy) ** 2) / (2 * sigma ** 2))
+        glow[y * PW + x] = Math.max(glow[y * PW + x]!, v)
+        if (v >= 20) stars[y * PW + x] = 1
+      }
+  }
+  const p = blank(PW, PH)
+  for (let y = 0; y < PH; y++)
+    for (let x = 0; x < PW; x++) {
+      const t = y / PH
+      const sky = y < horizon(x) ? [8 + 20 * t, 12 + 25 * t, 30 + 30 * t] : [6, 8, 6]
+      const g = glow[y * PW + x]!
+      p.data.set([...sky.map((v) => v + g + noise()), 255], (y * PW + x) * 4)
+    }
+  return { sky: p, stars }
+}
+
+/**
+ * `p` with scripted damage: thin curved scratches and `specks` round specks, light on dark and
+ * dark on light, and the masks of where each kind is
+ */
+export function damage(p: Pixels, seed = 11, specks = 15) {
   const next = random(seed)
   const damaged = { ...p, data: p.data.slice() }
   const scratches = new Uint8Array(PW * PH)
@@ -74,7 +107,7 @@ export function damage(p: Pixels, seed = 11) {
       for (let d = 0; d < width; d++) mark(x + d, y, scratches)
     }
   }
-  for (let s = 0; s < 15; s++) {
+  for (let s = 0; s < specks; s++) {
     const [x, y] = [5 + next() * 150, 5 + next() * 110]
     const r = 1 + next() * 1.5
     for (let dy = -3; dy <= 3; dy++)

@@ -2125,7 +2125,11 @@ language until their translation.
   judged by the diagonal of its box: a speck's is at most 1.5 × Max size + 1; a scratch's at
   least max(12, 4 × Max size) with a mean width (its pixels over that diagonal) of at most
   Max size, which holds however it curves or crosses another. Anything else is the picture's
-  detail and stays; a speck lying on a scratch goes with the scratch. The kept parts, grown
+  detail and stays; a speck lying on a scratch goes with the scratch. Specks that crowd are
+  the picture's own texture (a star field, sparkle on water): a speck with at least 6 other
+  specks of its kind (light or dark) whose centres lie within 5 × Max size of its own stays.
+  Dust is sparse, so a scan that dust has covered that densely keeps it (measured: twice the
+  fixture's dust is still found at 87–98 %). The kept parts, grown
   by 1 px, are filled by the Content-aware
   fill (PatchMatch, `inpaint`), each group of parts within its own box (parts closer than the
   fill's margin, 2 × Max size + 16 px, share one), in the same worker. Show the mask changes
@@ -2157,6 +2161,8 @@ drawn in code with scripted damage, `tests/damaged-photo.ts`):
 - `without a subject no dialog opens and nothing changes`
 - `blurBackground is an op of the cut-out model and is rejected without a subject`
 - `the detector finds at least 90 % of scripted scratch and dust pixels with at most 1 % false positives on the clean picture`
+- `the detector leaves a star field alone`: a night sky of 200 stars 1–3 px across, at most
+  1 % of the star pixels found, and scratches drawn over it still found at 90 % or more
 - `remove scratches and dust raises the PSNR of a damaged picture and leaves a clean one nearly as it was`
   (measured: 23.0 dB damaged, 27.8 dB repaired; the test asks for 4 dB more)
 - `show the mask paints the found pixels red in the preview only`

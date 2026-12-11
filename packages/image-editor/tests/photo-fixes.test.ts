@@ -15,7 +15,7 @@ import { filtered } from '../src/filters/run'
 import { lensBlur } from '../src/photo/blur-background'
 import { findDefects } from '../src/photo/scratches'
 import { blank, type Pixels } from '../src/pixels'
-import { damage, PH, psnr, PW, scene, share } from './damaged-photo'
+import { damage, PH, psnr, PW, scene, share, starField } from './damaged-photo'
 import { at, boxMask, clickMenu, mountEditor, press, solid, stubBrowser } from './harness'
 
 const model = {
@@ -292,6 +292,22 @@ describe('Remove Scratches & Dust', () => {
     // a lower sensitivity finds less
     const strict = findDefects(damaged, { ...OPTIONS, sensitivity: 0 })
     expect(strict.reduce((s, v) => s + v, 0)).toBeLessThanOrEqual(found.reduce((s, v) => s + v, 0))
+  })
+
+  it('the detector leaves a star field alone', () => {
+    const { sky, stars } = starField()
+    expect(share(findDefects(sky, OPTIONS), stars)).toBeLessThanOrEqual(0.01)
+    const { damaged: scratched, scratches: drawn } = damage(sky, 11, 0)
+    const found = findDefects(scratched, OPTIONS)
+    expect(share(found, drawn)).toBeGreaterThanOrEqual(0.9)
+    // a star a scratch crosses goes with the scratch: only the stars clear of them count
+    const clear = stars.map((v, q) => {
+      const [x, y] = [q % PW, Math.floor(q / PW)]
+      for (let dy = -3; dy <= 3; dy++)
+        for (let dx = -3; dx <= 3; dx++) if (drawn[(y + dy) * PW + x + dx]) return 0
+      return v
+    })
+    expect(share(found, clear)).toBeLessThanOrEqual(0.01)
   })
 
   it('remove scratches and dust raises the PSNR of a damaged picture and leaves a clean one nearly as it was', () => {

@@ -96,7 +96,8 @@ function grow(mask: Uint8Array, w: number, h: number, r: number): Uint8Array {
  * The pixels of `src` that are dust or scratches (1) by the options: the luma's white and
  * black top-hats with a square of side maxSize + 2, seeds above a threshold that falls with
  * the sensitivity and rises with the noise, grown to their neighbours above half of it, each
- * 8-connected part kept by its shape, the kept parts grown by 1 px.
+ * 8-connected part kept by its shape unless it is a speck in a crowd of specks, the kept
+ * parts grown by 1 px.
  */
 export function findDefects(src: Pixels, options: DefectOptions): Uint8Array {
   const { width: w, height: h, data } = src
@@ -110,13 +111,37 @@ export function findDefects(src: Pixels, options: DefectOptions): Uint8Array {
   const high = 6 + 0.5 * (100 - options.sensitivity) + 3 * noiseSigma(src)
   const speckSide = 1.5 * size + 1
   const scratchLong = Math.max(12, 4 * size)
-  const keep = (count: number, across: number) => {
-    const speck = across <= speckSide
-    // a scratch's mean width (its pixels over its length) stays thin however it curves or crosses another
-    const scratch = across >= scratchLong && count / across <= size
-    return (speck && options.defects !== 'scratches') || (scratch && options.defects !== 'dust')
-  }
+  // a scratch's mean width (its pixels over its length) stays thin however it curves or crosses another
+  const isScratch = (count: number, across: number) =>
+    across >= scratchLong && count / across <= size
+  const shaped = (count: number, across: number) => across <= speckSide || isScratch(count, across)
+  // specks that crowd are the picture's own texture (a star field, sparkle on water); dust is sparse
+  const crowd = 5 * size
   const mask = new Uint8Array(n)
+  const mark = (parts: Part[]) => {
+    const cells = new Map<string, Part[]>()
+    const cell = (x: number, y: number) => `${Math.floor(x / crowd)},${Math.floor(y / crowd)}`
+    for (const p of parts) {
+      if (p.across > speckSide) continue
+      const key = cell(p.x, p.y)
+      const list = cells.get(key)
+      if (list) list.push(p)
+      else cells.set(key, [p])
+    }
+    const sparse = (s: Part) => {
+      let near = 0
+      for (let dy = -crowd; dy <= crowd; dy += crowd)
+        for (let dx = -crowd; dx <= crowd; dx += crowd)
+          for (const o of cells.get(cell(s.x + dx, s.y + dy)) ?? [])
+            if (o !== s && Math.hypot(o.x - s.x, o.y - s.y) <= crowd) near++
+      return near < 6
+    }
+    for (const p of parts) {
+      const scratch = isScratch(p.part.length, p.across)
+      const speck = p.across <= speckSide && options.defects !== 'scratches' && sparse(p)
+      if (speck || (scratch && options.defects !== 'dust')) for (const q of p.part) mask[q] = 1
+    }
+  }
   // light and dark marks apart: the strip of background between a dark scratch and a dark
   // edge close to it is a light mark, and must not join the scratch into one wide part
   const light = opened
@@ -134,8 +159,8 @@ export function findDefects(src: Pixels, options: DefectOptions): Uint8Array {
     light[q] = Math.min(light[q]!, y[q]! - m)
     dark[q] = Math.min(dark[q]!, m - y[q]!)
   }
-  keepParts(light, w, h, high, keep, mask)
-  keepParts(dark, w, h, high, keep, mask)
+  mark(keepParts(light, w, h, high, shaped))
+  mark(keepParts(dark, w, h, high, shaped))
   return grow(mask, w, h, 1)
 }
 
@@ -161,10 +186,18 @@ function medianAround(
   return v
 }
 
+/** an 8-connected part: its pixels, the diagonal of its box and the box's centre */
+interface Part {
+  part: number[]
+  across: number
+  x: number
+  y: number
+}
+
 /**
- * Sets in `mask` each 8-connected part of the pixels whose `response` is at least half of
- * `high` that holds a seed of at least `high` and that `keep` accepts by its pixel count and
- * the diagonal of its box.
+ * Each 8-connected part of the pixels whose `response` is at least half of `high` that holds
+ * a seed of at least `high` and that `keep` accepts by its pixel count and the diagonal of its
+ * box.
  */
 function keepParts(
   response: Float32Array,
@@ -172,18 +205,17 @@ function keepParts(
   h: number,
   high: number,
   keep: (count: number, across: number) => boolean,
-  mask: Uint8Array,
-): void {
+): Part[] {
   const low = high / 2
   const seen = new Uint8Array(w * h)
   const stack = new Int32Array(w * h)
-  const part: number[] = []
+  const parts: Part[] = []
   for (let start = 0; start < w * h; start++) {
     if (seen[start] || response[start]! < low) continue
     let top = 0
     stack[top++] = start
     seen[start] = 1
-    part.length = 0
+    const part: number[] = []
     let seed = false
     let [x0, y0, x1, y1] = [w, h, 0, 0]
     while (top) {
@@ -207,8 +239,11 @@ function keepParts(
           stack[top++] = m
         }
     }
-    if (seed && keep(part.length, Math.hypot(x1 - x0, y1 - y0))) for (const q of part) mask[q] = 1
+    const across = Math.hypot(x1 - x0, y1 - y0)
+    if (seed && keep(part.length, across))
+      parts.push({ part, across, x: (x0 + x1) / 2, y: (y0 + y1) / 2 })
   }
+  return parts
 }
 
 /** how far apart two marks may be and still share one fill (and that fill's margin) */
