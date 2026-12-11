@@ -5,7 +5,9 @@
 // source with its runs. Runs in the format worker with psd.ts.
 import type { LayerTextData, TextStyle } from 'ag-psd'
 import type { Pixels } from '../pixels'
-import type { TextSource } from '../text/commit'
+import type { OnPath, TextSource } from '../text/commit'
+import { movedPath, onPathOf } from '../text/on-path'
+import { WARP_STYLES, type TextWarp } from '../text/warp'
 import { textExtra, VERTICAL_CSS } from '../text/extra'
 import { LINE, splitLines } from '../text/layout'
 import { baseStyle, fromRuns, normalize, runsOf, type Run, type RunStyle } from '../text/runs'
@@ -68,9 +70,13 @@ export function textToPsd(source: TextSource, pixels: Pixels): LayerTextData {
     fillColor: rgb(s.color),
     ...stroke,
   })
-  const anchor: [number, number] = extra.vertical
-    ? [spec.x - (size * LINE) / 2, spec.y]
-    : [spec.x, spec.y + ANCHOR * size]
+  // Photoshop's box text measures its frame from the transform's origin, the frame's top-left
+  const frame = !extra.vertical && spec.frame
+  const anchor: [number, number] = frame
+    ? [spec.x, spec.y]
+    : extra.vertical
+      ? [spec.x - (size * LINE) / 2, spec.y]
+      : [spec.x, spec.y + ANCHOR * size]
   // a transformed text: its whole transform, the anchor mapped through it
   const [a, b, c, d, e, f] = source.transform ?? [1, 0, 0, 1, 0, 0]
   return {
@@ -86,6 +92,101 @@ export function textToPsd(source: TextSource, pixels: Pixels): LayerTextData {
     orientation: extra.vertical ? 'vertical' : 'horizontal',
     style: styleOf(base),
     styleRuns: runs.map((r) => ({ length: r.text.length, style: styleOf(r.style) })),
+    ...(frame ? { shapeType: 'box' as const, boxBounds: [0, 0, frame.width, frame.height] } : {}),
+    ...(spec.warp && !spec.path
+      ? {
+          warp: {
+            style: spec.warp.style,
+            value: spec.warp.bend,
+            perspective: spec.warp.h,
+            perspectiveOther: spec.warp.v,
+            rotate: spec.warp.vertical ? ('vertical' as const) : ('horizontal' as const),
+          },
+        }
+      : source.psdWarp
+        ? { warp: source.psdWarp as NonNullable<LayerTextData['warp']> }
+        : {}),
+  }
+}
+
+/** what a PSD's type layer cannot hold of a text, kept in the file's XMP: a path, a vertical paragraph frame */
+export interface TextRecord {
+  path?: OnPath
+  frame?: Frame
+}
+type Frame = { width: number; height: number }
+
+/** a text's GladOffice record, its path moved with its lettering in `pixels`; none when the type layer holds it all */
+export function textRecordToPsd(source: TextSource, pixels: Pixels): TextRecord | undefined {
+  const { path, frame, box } = source.spec
+  // Photoshop's box text is horizontal only in ag-psd's writer: a vertical frame goes here
+  const vertical = frame && textExtra(box.extra).vertical ? frame : undefined
+  if (!path && !vertical) return undefined
+  const now = contentBox(pixels) ?? source.box
+  return {
+    ...(path ? { path: movedPath(path, now[0] - source.box[0], now[1] - source.box[1]) } : {}),
+    ...(vertical ? { frame: { width: vertical.width, height: vertical.height } } : {}),
+  }
+}
+
+// Photoshop's own text-on-path record lives in the engine data, which ag-psd reads but does
+// not write, so these go in a GladOffice element of the file's XMP, by layer id
+const TAG = 'gladoffice:texts'
+
+/** the XMP packet that holds the text records (layer id → record), URI-encoded JSON so no markup needs escaping */
+export function textsXmp(records: Map<number, TextRecord>): string {
+  const json = encodeURIComponent(JSON.stringify(Object.fromEntries(records)))
+  return (
+    '<?xpacket begin="﻿" id="W5M0MpCehiHzreSzNTczkc9d"?>' +
+    '<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">' +
+    `<rdf:Description rdf:about="" xmlns:gladoffice="https://gladoffice.com/ns/image/1.0/"><${TAG}>${json}</${TAG}>` +
+    '</rdf:Description></rdf:RDF></x:xmpmeta><?xpacket end="w"?>'
+  )
+}
+
+const frameOf = (v: unknown): Frame | undefined => {
+  const f = v as Partial<Frame> | null
+  return f && [f.width, f.height].every((n) => typeof n === 'number' && Number.isFinite(n) && n > 0)
+    ? { width: f.width!, height: f.height! }
+    : undefined
+}
+
+/** the text records in a file's XMP; a missing or damaged one gives none */
+export function textsFromXmp(xmp: string | undefined): Map<number, TextRecord> {
+  const out = new Map<number, TextRecord>()
+  const body = xmp && new RegExp(`<${TAG}>([^<]*)</${TAG}>`).exec(xmp)?.[1]
+  if (!body) return out
+  try {
+    const all = JSON.parse(decodeURIComponent(body)) as Record<
+      string,
+      { path?: unknown; frame?: unknown } | null
+    >
+    for (const [id, v] of Object.entries(all)) {
+      const path = onPathOf(v?.path)
+      const frame = frameOf(v?.frame)
+      if (path || frame)
+        out.set(Number(id), { ...(path ? { path } : {}), ...(frame ? { frame } : {}) })
+    }
+  } catch {
+    // a damaged record: the texts open as point text
+  }
+  return out
+}
+
+/** a type layer's warp as a text's, when it is one of the styles we draw (the rest, Custom and Cylinder, open unwarped) */
+function warpFrom(w: LayerTextData['warp']): { warp?: TextWarp } {
+  const style = WARP_STYLES.find((s) => s === w?.style)
+  if (!style || !w) return {}
+  const pct = (v: number | undefined) =>
+    Number.isFinite(v) ? Math.max(-100, Math.min(100, v!)) : 0
+  return {
+    warp: {
+      style,
+      bend: pct(w.value),
+      h: pct(w.perspective),
+      v: pct(w.perspectiveOther),
+      ...(w.rotate === 'vertical' ? { vertical: true } : {}),
+    },
   }
 }
 
@@ -111,7 +212,11 @@ export function familyOf(name: string): { family: string; bold: boolean; italic:
 }
 
 /** ag-psd's type-layer data as a text source, the layer's pixels as drawn */
-export function textFromPsd(data: LayerTextData, pixels: Pixels): TextSource | undefined {
+export function textFromPsd(
+  data: LayerTextData,
+  pixels: Pixels,
+  record: TextRecord = {},
+): TextSource | undefined {
   // eslint-disable-next-line no-control-regex -- Photoshop uses U+0003 for a line break
   const value = data.text.replace(/\r\n?|\u0003/g, '\n').replace(/\n$/, '')
   if (!value.trim()) return undefined
@@ -153,8 +258,20 @@ export function textFromPsd(data: LayerTextData, pixels: Pixels): TextSource | u
   const list = normalize(runs)
   const vertical = data.orientation === 'vertical'
   const size = firstSize(list, base)
-  const x = vertical ? t[4]! + (size * LINE) / 2 : t[4]!
-  const y = vertical ? t[5]! : t[5]! - ANCHOR * size
+  // a box text's frame, from the transform's origin; its points scale with the transform as the sizes do
+  const bounds = data.shapeType === 'box' && !vertical ? data.boxBounds : undefined
+  const framed =
+    bounds?.length === 4 &&
+    bounds.every(Number.isFinite) &&
+    bounds[2]! > bounds[0]! &&
+    bounds[3]! > bounds[1]!
+  const frame = framed
+    ? { width: (bounds[2]! - bounds[0]!) * scale, height: (bounds[3]! - bounds[1]!) * scale }
+    : vertical && record.frame
+      ? { width: record.frame.width * scale, height: record.frame.height * scale }
+      : undefined
+  const x = framed ? t[4]! + bounds[0]! * scale : vertical ? t[4]! + (size * LINE) / 2 : t[4]!
+  const y = framed ? t[5]! + bounds[1]! * scale : vertical ? t[5]! : t[5]! - ANCHOR * size
   const strokeRun = [data.style, ...(data.styleRuns ?? []).map((r) => r.style)].find(
     (s) => s?.strokeFlag && s.outlineWidth,
   )
@@ -163,16 +280,26 @@ export function textFromPsd(data: LayerTextData, pixels: Pixels): TextSource | u
     extra.strokeWidth = strokeRun.outlineWidth
     extra.strokeColor = hex(strokeRun.strokeColor) ?? '#ffffff'
   }
-  const spec = { x, y, ...fromRuns(list, base), box: { extra, css: vertical ? VERTICAL_CSS : '' } }
+  const spec = {
+    x,
+    y,
+    ...fromRuns(list, base),
+    box: { extra, css: vertical ? VERTICAL_CSS : '' },
+    ...(frame ? { frame } : {}),
+    ...(record.path ? { path: record.path } : {}),
+    ...warpFrom(data.warp),
+  }
   const box: [number, number, number, number] = contentBox(pixels) ?? [
     Math.round(x),
     Math.round(y),
     Math.round(x) + 1,
     Math.round(y) + 1,
   ]
-  if (!turned) return { spec, box }
+  const foreign =
+    data.warp && data.warp.style !== 'none' && !spec.warp ? { psdWarp: data.warp } : {}
+  if (!turned) return { spec, box, ...foreign }
   const [px, py] = [t[4]!, t[5]!]
   rest[4] = px - rest[0] * px - rest[2] * py
   rest[5] = py - rest[1] * px - rest[3] * py
-  return { spec, box, transform: rest }
+  return { spec, box, transform: rest, ...foreign }
 }

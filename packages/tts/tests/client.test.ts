@@ -2,6 +2,9 @@
 // @vitest-environment jsdom
 // docs/spec/tts.md, 6 and 11: the page's side of speech, on a fake worker.
 import { afterEach, describe, expect, it, vi } from 'vitest'
+
+// the stand-in workers count the messages they get; the native runtime's hello is not one
+vi.mock('@gladoffice/heavy-files/native-page', () => ({ serveNativeOnnx: () => {} }))
 import type { TtsReply, TtsRequest } from '../src/protocol'
 
 afterEach(() => {

@@ -1006,8 +1006,18 @@ when the page finished loading before the call`). The desktop app registers none
       2026-11-20) and the image editor's Smart Upscale & Enhance model (Real-ESRGAN general
       x4v3, `realesr-general-x4v3_fp16.onnx`, 2.4 MB, in git beside U²-Net in
       `packages/cutout/assets/`; image-editor.md, Smart Upscale & Enhance; added 2026-12-02),
-      read only by onnxruntime, as data. Each model downloads only when its own
-      tool first needs it; all three run on the one runtime of `ort/<hash>/`.
+      its Smart Denoise model (NAFNet-SIDD-width32, `nafnet-sidd-w32_fp16.onnx`, 58.8 MB
+      in three pieces, from the `denoise` release pack, `packages/cutout/denoise/`; left out,
+      with a warning, when the pack is missing; image-editor.md, Smart Denoise; added
+      2026-12-10) and its Colorize model (DDColor tiny, `ddcolor-tiny_fp16.onnx`, 135.5 MB in
+      seven pieces, from the `colorize` release pack, `packages/cutout/colorize/`; left out,
+      with a warning, when the pack is missing; image-editor.md, Colorize; added 2026-12-10),
+      read only by onnxruntime, as data. Each model downloads only when its own tool first
+      needs it; all run on the one runtime of `ort/<hash>/`. The last two are not in the
+      folder itself but at URLs of their own content, `models/<sha>/`, which the folder's
+      `downloads.json` lists with each piece's size and SHA-256; the models worker checks each
+      piece and keeps it in its own cache, `gladoffice-models`, which the desktop and mobile
+      apps also use (desktop.md, What the app carries).
     - `tts/<hash>/` (gzipped): speech's model, voices and G2P data (docs/spec/tts.md, 6);
       absent when the build has none (`packages/tts/files/` empty), and speech then
       reports `missing`.
@@ -1065,10 +1075,16 @@ release`). Nor does a decorative part's failed load (the AI mark, ai.md): its lo
     build never reloads twice in a tab's session, so a chunk that is really missing
     never loops. Offline, nothing reloads (the editor shows its own error), and neither
     does it when the host cannot be reached although the browser says it is online: the
-    shell first asks the host for `sw.js?reachable=…` (past the worker, which leaves a
-    URL with a query to the network) and treats a failed request as a lost connection,
-    not a release (quality.md, Bad networks; `a failed chunk while the host cannot be
-reached neither reloads nor offers a reload`).
+    shell first asks the host for its app page, `./?release=…` (past the worker, which
+    leaves a URL with a query to the network), and treats a failed request as a lost
+    connection, not a release (quality.md, Bad networks; `a failed chunk while the host
+cannot be reached neither reloads nor offers a reload`). Only a page that no longer loads
+    this page's entry script is a new release: when the host still serves this build, the
+    failure is the editor's own (a chunk or worker that failed to load or run in this
+    browser, as a module worker did in Linux's webview, 2026-12-10), so nothing reloads and
+    no "new version" notice shows; the editor's failure panel is the only report (`a failed
+chunk of the build the host still serves is no new release`, `the host serves this build
+while its page loads this page's entry script`).
     (`apps/web/src/stale-build.ts`; `apps/web/tests/stale-build.test.ts`:
     `a failed chunk reloads once per build and session`, `unsaved work or a reload
 already used shows the notice instead`, `offline nothing reloads and nothing is
@@ -1094,7 +1110,8 @@ page in place of a missing chunk, and stores nothing`). The production preview
   - Acceptance (`e2e/web/stale-chunk.spec.ts`, a release simulated by a server in the
     test that renames a chunk): `a chunk gone after a release reloads the page once and
 Present then works`, `with unsaved changes a gone chunk shows the reload notice and
-does not reload`, `a chunk that stays missing reloads once, then shows the notice`.
+does not reload`, `a chunk missing from the build the host still serves neither reloads
+nor offers a reload`.
 - **Host limits** (Hosting, above): each static-assets Worker's folder (`dist`, `dist-styles`,
   `dist-help`, `dist-docs`) at most 99,000 files on its own (a Worker allows 100,000 a version);
   each template site, picture site, the font site and

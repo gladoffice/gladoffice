@@ -16,7 +16,7 @@ import { commitText } from './text.svelte'
 import { captureSelection } from './commands'
 import { capturePaintTarget } from './lock'
 import { bounds, clearSelected } from '../selection'
-import type { EditorState } from './state.svelte'
+import type { EditorState, SmartKind } from './state.svelte'
 
 /**
  * Content-aware fill of the selection, or of the Content-aware fill tool's `outline` (null: an
@@ -57,20 +57,40 @@ function placeFile(ed: EditorState, file: File) {
   return ed.enqueue(() => import('./long-actions').then((m) => m.dropPicture(ed, file, signal)))
 }
 
-export async function smartUpscale(ed: EditorState) {
-  if (ed.showUpscale) return ed.showUpscale()
+/** Smart Upscale & Enhance… or Smart Denoise…: its dialog, then its job in the background */
+export async function smartCommand(ed: EditorState, kind: SmartKind) {
+  const shown = ed.smartRunning ?? ed.smartJobs[kind]
+  if (shown) return shown()
   const layer = ed.doc.layers[ed.doc.active]
   if (!layer || layer.kind) return
   // Repeated clicks while the first request waits or opens join that request.
   const opening = () => {}
-  ed.showUpscale = opening
+  ed.smartJobs[kind] = opening
   try {
     await ed.enqueue(
-      () => import('../size/upscale-command').then((m) => m.upscalePicture(ed, layer)),
+      () => import('../size/upscale-command').then((m) => m.smartPicture(ed, layer, kind)),
       { finish: true },
     )
   } finally {
-    if (ed.showUpscale === opening) ed.showUpscale = null
+    if (ed.smartJobs[kind] === opening) ed.smartJobs[kind] = null
+  }
+}
+export const smartUpscale = (ed: EditorState) => smartCommand(ed, 'upscale')
+
+/** the editors whose Colorize dialog is loading or open: a second click joins it */
+const colorizing = new WeakSet<EditorState>()
+/** Filter › Colorize…: its dialog, applied at once on Apply (docs/spec/image-editor.md, Colorize) */
+export async function colorize(ed: EditorState) {
+  const layer = ed.doc.layers[ed.doc.active]
+  if (!layer || layer.kind || colorizing.has(ed)) return
+  colorizing.add(ed)
+  try {
+    await ed.enqueue(
+      () => import('../size/colorize-command').then((m) => m.colorizePicture(ed, layer)),
+      { finish: true },
+    )
+  } finally {
+    colorizing.delete(ed)
   }
 }
 export const newLayer = (ed: EditorState) =>

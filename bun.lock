@@ -1101,6 +1101,7 @@
       "name": "@gladoffice/ocr",
       "version": "0.1.0",
       "dependencies": {
+        "@gladoffice/platform": "*",
         "tesseract.js": "^7.0.0",
         "tesseract.js-core": "^7.0.0",
       },
@@ -1114,6 +1115,9 @@
     "packages/office-convert": {
       "name": "@gladoffice/office-convert",
       "version": "0.1.0",
+      "dependencies": {
+        "@gladoffice/platform": "*",
+      },
       "devDependencies": {
         "typescript": "~6.0.3",
         "vitest": "^4.1.12",
@@ -1348,6 +1352,7 @@
       "version": "0.1.0",
       "dependencies": {
         "@gladoffice/cutout": "*",
+        "@gladoffice/platform": "*",
         "@gladoffice/ui": "*",
       },
       "devDependencies": {

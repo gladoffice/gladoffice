@@ -248,6 +248,7 @@ export default {
   foldGroup: 'Groep samenvouwen',
   unfoldGroup: 'Groep uitvouwen',
   newAdjustmentLayer: 'Nieuwe aanpassingslaag',
+  layersHere: 'Lagen onder de aanwijzer',
   noPixels: 'De actieve laag heeft geen pixels.',
   lockLayer: 'Laag vergrendelen',
   unlockLayer: 'Laag ontgrendelen',
@@ -456,7 +457,17 @@ export default {
   pngTextDamaged:
     'De afbeelding is niet opgeslagen: de tekst of de structuur van het PNG-bestand is beschadigd ({chunk}).',
   // English until translated
-  autoTone: 'Auto Tone',
-  autoColor: 'Auto Color',
-  autoEnhance: 'Auto Enhance',
+  autoTone: 'Automatische tooncorrectie',
+  autoColor: 'Automatische kleurcorrectie',
+  autoEnhance: 'Automatisch verbeteren…',
+  blurBackground: 'Blur Background',
+  blurSubject: 'Blur the subject instead',
+  removeScratches: 'Remove Scratches & Dust',
+  defects: 'Remove',
+  dust: 'Dust',
+  scratches: 'Scratches',
+  dustAndScratches: 'Dust and scratches',
+  sensitivity: 'Sensitivity',
+  maxSize: 'Max size',
+  showMask: 'Show the mask',
 } satisfies Record<keyof typeof en, string>

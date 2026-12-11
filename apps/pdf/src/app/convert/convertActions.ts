@@ -10,7 +10,8 @@ import {
   type ExtractImagesOptions,
 } from '@/engine/convert';
 import { getPlatform, type Platform } from '@/platform';
-import { openDocumentWorker } from '@/app/render/pageMirror';
+import { openDocumentWorker, storedBytesCurrent } from '@/app/render/pageMirror';
+import { documentStore } from '@/app/stores/documentStore';
 import { encodeJpegInBrowser } from '@/app/document/jpegEncoder';
 import { captureCopySource } from '@/app/document/exportActions';
 import {
@@ -23,6 +24,7 @@ import { errorMessage } from '@/app/error-message';
 import { uiStore } from '@/app/stores/uiStore';
 import { lang, t } from '@/app/i18n.svelte';
 import type { OfficeConversionOptions, OfficeTarget } from '@/engine/convert/office';
+import type { OcrResult } from '@/engine/ocr';
 
 const ZIP_FILTER = { name: 'ZIP', extensions: ['zip'] };
 
@@ -93,6 +95,20 @@ async function withCancellableBusy<T>(
       },
     });
   });
+}
+
+/** The OCR dialog's closing toast: pages that could not be read are named, not hidden. */
+export function ocrDoneToast(result: OcrResult): { text: string; kind: 'success' | 'info' } {
+  const done = t('dialogs.ocr.done', {
+    pages: result.pagesProcessed,
+    skipped: result.pagesSkipped,
+    words: result.words,
+  });
+  if (!result.pagesFailed) return { text: done, kind: 'success' };
+  return {
+    text: `${done} ${t('dialogs.ocr.unread', { pages: result.pagesFailed })}`,
+    kind: 'info',
+  };
 }
 
 export const convertActions = {
@@ -275,11 +291,18 @@ export const convertActions = {
     dpi?: number;
     guard?: DocumentOpGuard;
     onPage?: (done: number, total: number) => void;
-  }): Promise<{ pagesProcessed: number; pagesSkipped: number; words: number } | null> {
-    let result: { pagesProcessed: number; pagesSkipped: number; words: number } | null = null;
+  }): Promise<OcrResult | null> {
+    let result: OcrResult | null = null;
     // Loaded on first use, with tesseract.js.
-    const [{ ocrPages, createOcrRenderer, workerOcrRenderer }, { browserOcrAssets }] =
-      await Promise.all([import('@/engine/ocr'), import('@gladoffice/ocr/browser-assets')]);
+    const [
+      { ocrPages, createOcrRenderer, workerOcrRenderer },
+      { browserOcrAssets },
+      { nativeOcrRenderer },
+    ] = await Promise.all([
+      import('@/engine/ocr'),
+      import('@gladoffice/ocr/browser-assets'),
+      import('@/app/render/nativeOcr'),
+    ]);
     let reported = -1;
     let nothing = false;
     const ok = await runDocumentOp(
@@ -288,12 +311,23 @@ export const convertActions = {
         // the warm PDFium worker renders: its copy of the open document when that is the
         // document as stored (OCR only adds invisible text, after each page is drawn)
         const shared = await openDocumentWorker();
-        const renderer = shared?.slot
+        const wasm = shared?.slot
           ? workerOcrRenderer(shared.worker, shared.slot)
           : await createOcrRenderer(doc, shared?.worker);
+        // in the desktop app the native PDFium draws instead, from the stored bytes the op's
+        // `doc` was opened from, while no page has changed in place since
+        const stored = documentStore.getState();
+        const renderer =
+          stored.doc && stored.file && storedBytesCurrent(stored.doc)
+            ? await nativeOcrRenderer(stored.file.bytes, stored.password, doc, wasm)
+            : wasm;
+        // Cancel ends every Tesseract worker mid-page (native-compute.md, Multi-core OCR)
+        const cancel = new AbortController();
+        uiStore.getState().setBusyCancel(() => cancel.abort(new DocumentOpCancelled()));
         try {
           result = await ocrPages(doc, opts.pages, {
             renderer,
+            signal: cancel.signal,
             keepWorker: true,
             langs: opts.langs,
             dpi: opts.dpi ?? 300,
@@ -311,6 +345,7 @@ export const convertActions = {
             },
           });
         } finally {
+          uiStore.getState().setBusyCancel(null);
           renderer.dispose();
         }
         // every page already had text: no history entry for an unchanged document

@@ -80,7 +80,7 @@
   "1a79ebffad11ac7d": "pinta um retângulo ou uma elipse preenchida nos pixels da camada, nunca na máscara; shapeLayer cria uma forma editável de qualquer tipo em vez disso",
   "0cb1e86fa605d5e7": "edita o texto, a origem ou o estilo de uma camada de texto existente. O novo texto usa o estilo base com os campos informados. Ao editar apenas o estilo, os demais campos de estilo de cada trecho são mantidos. Requer a renderização de texto do navegador (o aplicativo GladOffice)",
   "a6b6c47091d96aef": "cria uma camada de forma editável acima da camada ativa, como nas ferramentas de forma: uma caixa (x, y, width, height) para rectangle, roundedRectangle, ellipse, polygon e star; from e to para line e arrow (a ponta fica em to)",
-  "30bbd48112c9e8d6": "adiciona como nova camada uma imagem da biblioteca (pelo nome de picture_search) ou, no aplicativo, uma imagem que o usuário anexou (nome \"attachment:<index>\"), reduzida para caber e centralizada; requer a biblioteca de imagens do GladOffice (o aplicativo)",
+  "fa559854ed6b3053": "adiciona uma imagem da biblioteca (pelo nome de picture_search) como nova camada; na linha de comando, aceita também um arquivo de imagem (pelo caminho) e, no aplicativo, uma imagem que o usuário anexou (nome \"attachment:<index>\"). Em todos os casos, reduz a imagem para caber e a centraliza",
   "09868e621faa9da3": "arte em pixels, com pixels exatos e sem suavização de bordas: modo de arte em pixels, traços de lápis, definição de pixels por lista ou linhas com paleta e balde de tinta",
   "8c5b03e03dd27785": "remover o fundo, ampliar ou aprimorar, inserir uma imagem como camada e reconhecer texto (OCR)",
   "4039ae21f6e84b5d": "nova imagem em branco (newImage); informações da imagem (título, autores, descrição, licença e fonte), gravadas em um PNG",
@@ -104,5 +104,8 @@
   "a1bf6af62053c5a6": "arquivo de imagem (caminho) como nova camada, reduzido para caber e centralizado",
   "f50ccc2ab1aab296": "Remover fundo › Por cor, sem modelo: torna transparentes os pixels da camada próximos da cor, alcançáveis a partir das bordas da imagem (fromEdges, padrão) ou todos; suaviza a borda do recorte. A operação é recusada se nenhum pixel estiver próximo da cor",
   "e48f764f45d13d00": "Reconhecer texto (OCR): lê o texto da imagem como exibida, dentro do retângulo da seleção quando houver uma, e o retorna no resultado (uma linha por linha de texto, com linha vazia entre blocos). addLayers também adiciona cada linha como camada de texto na posição original. Leva alguns segundos e requer o reconhecedor e os arquivos do idioma, usados no aplicativo GladOffice",
-  "4f8fe39e8231c4ca": "imagem em branco destas dimensões: primeira operação de um lote, em uma imagem nova sem histórico (image apply: arquivo que ainda não existe)"
+  "4f8fe39e8231c4ca": "imagem em branco destas dimensões: primeira operação de um lote, em uma imagem nova sem histórico (image apply: arquivo que ainda não existe)",
+  "c073d2331fe82abe": "Imagem › Tom automático: ajusta os níveis pelo histograma da camada (corta 0.1 % em cada extremo, usa os mesmos pontos em todos os canais e ajusta o valor de gama em direção ao cinza médio); não altera as cores e só afeta a seleção",
+  "9c598aa4dc6896d9": "Imagem › Cor automática: neutraliza a dominante de cor com o ganho de cada canal calculado a partir dos tons médios e depois aplica o contraste de Tom automático, apenas na seleção",
+  "2fcc876b193f8675": "Imagem › Aprimoramento automático: mede a exposição, a dominante de cor, o ruído e a falta de nitidez e aplica, conforme necessário, Reduzir ruído → Níveis → Temperatura/Matiz → Máscara de nitidez em uma única etapa. analyse retorna o diagnóstico e os valores previstos sem alterar nada"
 }

@@ -431,6 +431,7 @@ export default {
   'dialogs.ocr.submit': 'Kenali',
   'dialogs.ocr.done':
     'OCR selesai: {pages} halaman diproses, {skipped} dilangkau, {words} perkataan.',
+  'dialogs.ocr.unread': '{pages} halaman tidak dapat dibaca dan tidak mengandungi teks.',
   'dialogs.extractText.title': 'Ekstrak teks',
   'dialogs.extractText.submit': 'Ekstrak',
   'dialogs.extractText.copy': 'Salin',
@@ -917,10 +918,9 @@ export default {
   'aiSteps.fieldsList': 'Medan borang dibaca',
   'aiSteps.notesList': 'Komen dibaca',
   'aiSteps.imagesList': 'Imej dibaca',
-  // English until Dot translates them (TODO.md, PDF dock step summaries)
-  'aiSteps.attachmentAddNamed': 'Attached the file {text}',
-  'aiSteps.attachmentNotSaved': 'Did not save the attached file {text}',
-  'aiSteps.imagesNotSaved': 'Saved no images',
+  'aiSteps.attachmentAddNamed': 'Fail {text} dilampirkan',
+  'aiSteps.attachmentNotSaved': 'Lampiran {text} tidak disimpan',
+  'aiSteps.imagesNotSaved': 'Tiada imej disimpan',
   'aiSteps.bookmarksList': 'Penanda halaman dibaca',
   'aiSteps.navigate': 'Pergi ke {pages}',
   'aiSteps.rotate': 'Diputar: {pages}',

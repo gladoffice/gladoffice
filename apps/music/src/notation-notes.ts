@@ -154,13 +154,14 @@ export function staveNotes(
       : new StaveNote(options)
     for (let d = 0; d < (fullRest ? 0 : (event.dur.dots ?? 0)); d++)
       Dot.buildAndAttach([note], { all: true })
+    // VexFlow's own codes: only they may sit in a staff space; a raw glyph goes above the staff.
     const arts = {
-      staccato: '\ue4a2',
-      accent: '\ue4a0',
-      tenuto: '\ue4a4',
-      fermata: '\ue4c0',
-      staccatissimo: '\ue4a6',
-      marcato: '\ue4ac',
+      staccato: 'a.',
+      accent: 'a>',
+      tenuto: 'a-',
+      fermata: 'a@a',
+      staccatissimo: 'av',
+      marcato: 'a^',
     }
     for (const art of event.art ?? [])
       note.addModifier(new Articulation(arts[art]).setPosition(Modifier.Position.ABOVE), 0)
@@ -206,6 +207,99 @@ export type Placed = {
   barTicks: number
   /** the bar has several voices on this staff: stems follow the voice */
   multi: boolean
+}
+
+/**
+ * A Bravura rest's ink below and above its key line, in staff spaces, measured from the
+ * drawn glyphs (VexFlow draws a whole rest under its line, a half rest on it).
+ */
+export const REST_INK: Record<string, [below: number, above: number]> = {
+  w: [0.5, 0],
+  h: [0, 0.6],
+  q: [1.5, 1.5],
+  '8': [1, 0.75],
+  '16': [2, 0.75],
+  '32': [2, 1.75],
+  '64': [3, 1.75],
+}
+/** free room between a moved rest and the nearest notehead, in staff spaces */
+const REST_CLEARANCE = 0.25
+
+/**
+ * Rests on a staff of several voices (docs/spec/music/editor.md, Schema 2 notation): an
+ * up-stem voice's rest moves up and a down-stem voice's down, by whole staff spaces (at
+ * least one), until its whole glyph clears the noteheads of the other voices sounding in
+ * its span and the rests already placed of the voices stemmed its way. Higher voices go
+ * first, so voice 1 ends outermost above and voice 2 below. VexFlow's own shift moves a
+ * rest one space, and only past a note starting with it. A rest of the opposite direction
+ * is no obstacle: two voices resting together keep VexFlow's shared rest.
+ */
+function placeVoiceRests(placed: Placed[]) {
+  const sounding = placed.filter((p) => !p.event.grace && !p.note.isRest())
+  const rests = placed
+    .filter((p) => p.note.isRest() && REST_INK[p.note.getDuration()])
+    .sort((a, b) => b.voice - a.voice)
+  const done: Placed[] = []
+  for (const rest of rests) {
+    const ink = REST_INK[rest.note.getDuration()]!
+    const up = rest.voice % 2 === 1
+    const during = (p: Placed) =>
+      p.voice !== rest.voice && p.start < rest.start + rest.ticks && rest.start < p.start + p.ticks
+    const spans = [
+      ...sounding
+        .filter(during)
+        .flatMap((p) => p.note.getKeyProps().map((k) => [k.line - 0.5, k.line + 0.5])),
+      ...done
+        .filter((p) => during(p) && p.voice % 2 === rest.voice % 2)
+        .map((p) => {
+          const [below, above] = REST_INK[p.note.getDuration()]!
+          return [p.note.getKeyLine(0) - below, p.note.getKeyLine(0) + above]
+        }),
+    ]
+    done.push(rest)
+    if (!spans.length) continue
+    const line = rest.note.getKeyLine(0)
+    const needed = up
+      ? Math.max(...spans.map((s) => s[1]!)) + REST_CLEARANCE - (line - ink[0])
+      : line + ink[1] - (Math.min(...spans.map((s) => s[0]!)) - REST_CLEARANCE)
+    const to = up ? line + Math.max(1, Math.ceil(needed)) : line - Math.max(1, Math.ceil(needed))
+    rest.note.setKeyLine(0, to)
+    restLines.set(rest.note, to)
+  }
+}
+const restLines = new WeakMap<StaveNote, number>()
+/** VexFlow's formatter takes a third voice for the lowest and shifts its rests again. */
+export function keepRestLines(placed: Placed[]) {
+  for (const { note } of placed) {
+    const line = restLines.get(note)
+    if (line !== undefined && note.getKeyLine(0) !== line) note.setKeyLine(0, line)
+  }
+}
+
+const HEAD_SIDE = new Set(['a.', 'av', 'a>', 'a-'])
+/**
+ * Staccato, staccatissimo, accent and tenuto sit on the notehead's side away from the stem,
+ * in the next free staff space (VexFlow's own placement), or at the stem's end where the
+ * staff has several voices (the head side is the other voice's room); fermata and marcato
+ * stay above. Run once the stems are settled (voices, beams) and before formatting, which
+ * stacks the marks by side.
+ */
+function faceArticulations(placed: Placed[], multi: boolean) {
+  for (const { note } of placed)
+    for (const mark of note.getModifiersByType(Articulation.CATEGORY) as Articulation[]) {
+      if (!HEAD_SIDE.has(mark.type)) continue
+      const below = (note.getStemDirection() === 1) !== multi
+      mark.setPosition(below ? Modifier.Position.BELOW : Modifier.Position.ABOVE)
+      // reset() picks the glyph for the side (accent and tenuto differ below); it is protected
+      ;(mark as unknown as { reset(): void }).reset()
+    }
+}
+
+/** A staff's voices once their stems are settled, before formatting. */
+export function settleVoices(voices: { placed: Placed[] }[], multi: boolean) {
+  const placed = voices.flatMap((v) => v.placed)
+  if (multi) placeVoiceRests(placed)
+  faceArticulations(placed, multi)
 }
 
 export const near = (p: Placed, x0: number, x1: number) => {

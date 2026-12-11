@@ -56,7 +56,13 @@ function readText(path, file, source) {
   if (!lstatSync(path).isFile())
     throw new Error(`Legal text must be a regular file, not a symlink: ${path}`)
   const bytes = readFileSync(path)
-  const text = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes)
+  let text
+  try {
+    text = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes)
+  } catch {
+    // an older text saved as Windows-1252 (rav1e 0.8.1's PATENTS, the AOMedia patent licence)
+    text = new TextDecoder('windows-1252').decode(bytes)
+  }
   if (!text.trim()) throw new Error(`Empty legal text: ${path}`)
   return { file, text, sha256: hash(bytes), bytes: bytes.length, ...(source ? { source } : {}) }
 }
@@ -104,6 +110,15 @@ function supplementalTexts(pkg, revision, supplements, directory) {
   })
 }
 
+/**
+ * GladOffice's own path crates (the spreadsheet engine, the web build's tracer and MP3
+ * wrapper the app also links natively; docs/spec/native-compute.md) are covered by the
+ * distribution's root licence, as tools/gen-web-notices.mjs `WASM_WRAPPERS`; a vendored
+ * crate (vtracer) has no `gladoffice-` name and keeps its notice.
+ */
+const ownCrate = (pkg) =>
+  pkg.source == null && (pkg.name === 'xlsx-sidecar' || pkg.name.startsWith('gladoffice-'))
+
 export function collectNativeInventory({
   metadata,
   target,
@@ -116,7 +131,7 @@ export function collectNativeInventory({
     throw new Error(`A concrete Linux target triple is required: ${target}`)
   const components = []
   for (const pkg of nativePackages(metadata)) {
-    if (pkg.id === metadata.resolve.root) continue
+    if (pkg.id === metadata.resolve.root || ownCrate(pkg)) continue
     const directory = dirname(pkg.manifest_path)
     const vcsPath = join(directory, '.cargo_vcs_info.json')
     const revision = existsSync(vcsPath) ? (readJson(vcsPath).git?.sha1 ?? null) : null

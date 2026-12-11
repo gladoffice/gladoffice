@@ -6,6 +6,13 @@ import { PNG } from 'pngjs'
 import type { Pixels } from '@gladoffice/image-editor/pixels'
 import type { OpenDocument } from './docx'
 import type { ApplyOptions } from './docx-apply'
+import { imageSize } from './image-size'
+
+// the whole picture is decoded (docs-shared-agent.md, cropPicture): 256 MB of pixels at most
+const MAX_CROP_PIXELS = 64_000_000
+
+// pngjs reads and writes a PNG's gAMA as `gamma`, which its typings leave out
+type Gamma<T> = T & { gamma?: number }
 
 export async function cropPicture(
   doc: OpenDocument,
@@ -23,6 +30,11 @@ export async function cropPicture(
   if (!source) return { error: `the image of block ${op.blockIndex} cannot be cropped here` }
   const [, type, base64] = source as unknown as [string, 'png' | 'jpeg' | 'gif', string]
   const bytes = new Uint8Array(Buffer.from(base64, 'base64'))
+  const header = imageSize(bytes)
+  if (header && header.width * header.height > MAX_CROP_PIXELS)
+    return {
+      error: `the picture of block ${op.blockIndex} is over 64 megapixels (${header.width}x${header.height}); crop it in the editor`,
+    }
   const browser =
     type === 'jpeg'
       ? (await import('./image-browser')).pictureBrowser(opts.ctx?.env ?? process.env)
@@ -34,7 +46,9 @@ export async function cropPicture(
     const { sx, sy, sw, sh } = imageActions.cropBox(resolved.crop, pixels.width, pixels.height)
     // the canvas's size: a box rounded past the edge keeps its transparent column or row
     const [width, height] = [sw, sh]
-    const kept = new PNG({ width, height })
+    const kept: Gamma<PNG> = new PNG({ width, height })
+    // pngjs hands the samples back as stored, not gamma-corrected as a canvas draws them
+    if (pixels.gamma) kept.gamma = pixels.gamma
     const inside = Math.min(sw, pixels.width - sx) * 4
     for (let y = 0; y < Math.min(sh, pixels.height - sy); y++) {
       const from = ((sy + y) * pixels.width + sx) * 4
@@ -73,11 +87,12 @@ async function decode(
   type: 'png' | 'jpeg' | 'gif',
   bytes: Uint8Array,
   browser: { decode(bytes: Uint8Array, what: string): Promise<Pixels> } | undefined,
-): Promise<Pixels> {
+): Promise<Gamma<Pixels>> {
   if (browser) return browser.decode(bytes, 'the JPEG picture')
   if (type === 'png') {
-    const png = PNG.sync.read(Buffer.from(bytes))
-    return { width: png.width, height: png.height, data: new Uint8ClampedArray(png.data) }
+    const png: Gamma<PNG> = PNG.sync.read(Buffer.from(bytes))
+    const data = new Uint8ClampedArray(png.data.buffer, png.data.byteOffset, png.data.length)
+    return { width: png.width, height: png.height, data, gamma: png.gamma }
   }
   // the canvas draws an animation's first frame
   const first = (await import('@gladoffice/image-editor/formats/gif-frames')).firstGifFrame(bytes)

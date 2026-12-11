@@ -95,7 +95,7 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     command: 'image',
     verb: 'apply',
     description:
-      'Edit an image with a batch of ops, listed in guide("image"): read guide("image", <group>) for their fields first. The cut-out model runs here; text, OCR, upscale and animation ops are refused. ops [] with out converts.',
+      'Edit an image with a batch of ops, listed in guide("image"): read guide("image", <group>) for their fields first. The cut-out model runs here, and smartDenoise when the denoise model is installed; text, OCR, upscale, colorize and animation ops are refused. ops [] with out converts.',
     positionals: [{ key: 'file', description: 'path of the image' }],
     options: [
       {
@@ -106,7 +106,10 @@ export const MEDIA_TOOLS: ToolSpec[] = [
         required: true,
       },
       'dry-run',
-      { key: 'out', description: 'png jpg webp gif tif psd tga bmp' },
+      {
+        key: 'out',
+        description: 'png jpg webp gif tif psd tga bmp; required for a picture over 4096 px',
+      },
       { key: 'quality', kind: 'number', description: 'jpg webp 1-100' },
       { key: 'lossless', kind: 'boolean', description: 'webp' },
       { key: 'colors', kind: 'number', description: 'png 0|2-256, gif' },

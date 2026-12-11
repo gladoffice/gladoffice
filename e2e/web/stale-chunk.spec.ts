@@ -221,16 +221,21 @@ test('with unsaved changes a gone chunk shows the reload notice and does not rel
   await expect(frame.locator('[data-web-present="site"]')).toBeVisible()
 })
 
-test('a chunk that stays missing reloads once, then shows the notice', async ({ page }) => {
+test('a chunk missing from the build the host still serves neither reloads nor offers a reload', async ({
+  page,
+}) => {
+  // the host's page still loads this page's entry script: no release, so a reload would
+  // only bring the same failure back
   const loads = reloads(page)
   await controlledShell(page)
   await present(page, { kind: 'missing' })
-  await expect.poll(() => loads.count).toBe(1)
-  await presentAfterReload(page)
-  await expect(notice(page)).toBeVisible()
-  // give a second reload time to happen, if it would
-  await page.waitForTimeout(2000)
-  expect(loads.count).toBe(1)
+  // give the reload or the notice time to happen, if it would
+  await page.waitForTimeout(3000)
+  expect(loads.count).toBe(0)
+  await expect(notice(page)).toHaveCount(0)
+  expect(
+    await page.evaluate(() => sessionStorage.getItem('gladoffice-stale-build-reload')),
+  ).toBeNull()
 })
 
 test('a lazy chunk that throws while it runs neither reloads nor offers a reload', async ({

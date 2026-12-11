@@ -82,8 +82,9 @@ test('Batch convert turns a DOCX, an XLSX, a PNG and an MP3 into one ZIP and rep
 
   const download = page.waitForEvent('download', { timeout: 280_000 })
   await page.locator('[data-convert-run]').click()
-  // progress shows at once, with the file's name
-  await expect(page.locator('[data-convert-progress]')).toContainText(/1 of 4/)
+  // progress shows at once, with the file's name; it counts the files started, and the
+  // picture starts beside the first document (native-compute.md, Multi-core batch)
+  await expect(page.locator('[data-convert-progress]')).toContainText(/[1-4] of 4/)
   const file = await download
   expect(file.suggestedFilename()).toBe('converted.zip')
   const entries = unzipSync(new Uint8Array(readFileSync((await file.path())!)))

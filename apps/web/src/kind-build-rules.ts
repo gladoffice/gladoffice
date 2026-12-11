@@ -175,8 +175,8 @@ export const imageOnUse: AfterOpenRule[] = [
   },
   {
     module:
-      /\/packages\/image-editor\/src\/(?:size\/fit-editor|text\/commit|layers\/(?:psd|composite)|formats\/(?:png-info|save-options|ask-options))\.ts$/,
-    why: "a layered picture's fit to the editor's size, its text layers' fonts, a PSD's adjustment layers and their flattening (codec.ts, layered), a PNG's text Info, and Save As' options card, so a PSD or a PNG opens and a JPEG, WebP or AVIF saves for the first time offline",
+      /\/packages\/image-editor\/src\/(?:size\/fit-editor|text\/commit|layers\/(?:psd|composite)|formats\/(?:png-info|save-options|ask-options|avif-native))\.ts$/,
+    why: "a layered picture's fit to the editor's size, its text layers' fonts, a PSD's adjustment layers and their flattening (codec.ts, layered), a PNG's text Info, Save As' options card and AVIF's page side (the desktop's native encoder or the formats Worker's), so a PSD or a PNG opens and a JPEG, WebP or AVIF saves for the first time offline",
   },
   colorField,
 ]

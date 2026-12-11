@@ -158,6 +158,8 @@ describe('frame additions', () => {
       buttons: 1,
       pointerId: 1,
     })
+    // a click: the box opens on release (a drag would draw a paragraph frame)
+    await fireEvent.pointerUp(canvas, { clientX: 190, clientY: 140, button: 0, pointerId: 1 })
     await waitFor(() => expect($<HTMLElement>('[data-pe-text]')).not.toBeNull())
     const box = $<HTMLElement>('[data-pe-text]')!
     expect(box.getAttribute('style')).toContain('writing-mode: vertical-rl')

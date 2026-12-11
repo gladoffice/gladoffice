@@ -6,6 +6,7 @@
 
 ### Breaking
 
+- `image apply` on a picture over 4096 px (opened scaled down) needs `--out`: without it the command refuses (`invalid_argument`, exit 1) and the input keeps its size; it used to write the smaller picture over the input.
 - `create --type xlsx --from x.csv --decimal` takes `convert`'s `auto|point|comma` (was `,` or `.`), and the engine reads the numbers as `convert` does.
 - `sheet apply`, `sheet write`, `create` and `convert` to xlsx never write a formula result the local engine computed: a batch that changes values, formulas, rows, columns, sheets, names, tables, pivots, filters or links leaves every formula of the workbook without its stored result and sets `fullCalcOnLoad`; a batch of styles or metadata only keeps every stored result (`cached_values` is then true). The warnings `stored_value_kept` and `stale_kept_value` are no longer given (their codes stay listed until API 2), writes no longer give `array_formulas_not_recomputed` (reads still do), and the new warnings are `manual_calculation` and `formula_values_kept` (a part the writer could not read).
 - A value option given without its value (`--page` last, or followed by another option) is a usage error (`missing_argument`, "--page needs a value"), raised before the command runs; it was read as not given. `--embed-fonts` alone still means `all`.
@@ -34,7 +35,15 @@
 
 ### Added
 
+- `music search --author <model>` (MCP `music_library_search.author`) finds a model's library pieces at every effort, as the Music library's Author filter does (docs/spec/music-library.md, Author).
 - Image `autoTone`, `autoColor` and `autoEnhance` (`image apply`, MCP `image_apply`): the Auto Tone, Auto Color and Auto Enhance adjustments; `autoEnhance` with `analyse` reports the findings and planned values without changing the picture (docs/spec/image-editor.md, Auto adjustments).
+- Image `editShape` takes `strokeAlign` (`inside`, `center` or `outside`): where a closed shape's stroke lies against its edge.
+- Image `editShape` takes `strokeCap` (`butt`, `round`, `square`), `strokeJoin` (`miter`, `round`, `bevel`) and `strokeDash` (dash and gap lengths in stroke widths; `[]` is solid).
+- Image `text` takes `path` (`[x, y]` points) and `pathOffset`: the text runs along the path as one line (type on a path).
+- Image `text` takes `width` and `height` (both or neither): paragraph text that wraps at the width; lines below the height are not drawn.
+- Image `text` and `editText` take `warp` (`style`: Photoshop's warp styles or `none`, `bend`, `distortH`, `distortV`, `vertical`): Warp Text.
+- Image `smartDenoise {keepGrain?, layer?}` (the Image editor's Filter › Smart Denoise…: the NAFNet denoise model, inside the selection, `keepGrain` 0–100 % of the layer mixed back). `image apply` runs it in the CLI's own process when the denoise model is installed (a checkout with the `denoise` pack; slow on the CPU, minutes for a photo); the published package carries no model and refuses it with `unavailable` and `run_in: "live_tab_execute"`, where the open app runs it.
+- Image `colorize {strength?, layer?}` (the Image editor's Filter › Colorize…: the DDColor tiny model colours a black and white layer, inside the selection, `strength` 0–150 %). It runs only in the open app: `image apply` refuses it with `unavailable` and `run_in: "live_tab_execute"`.
 - Image `editText` (and `text`) take `italic` and `underline`; `editText` also takes the Text options `vertical`, `strokeWidth`, `strokeColor` and `shadow` (live Image tab).
 - Design `removeBackground` on an SVG picture: the local browser draws it first, as the app does.
 - `convert --to txt` from Word warns `formatting_dropped` when only paragraph formatting (a style, alignment, indents, spacing) is lost.

@@ -247,6 +247,7 @@ export default {
   foldGroup: 'Contraer grupo',
   unfoldGroup: 'Expandir grupo',
   newAdjustmentLayer: 'Nueva capa de ajuste',
+  layersHere: 'Capas bajo el puntero',
   noPixels: 'La capa activa no tiene píxeles.',
   lockLayer: 'Bloquear capa',
   unlockLayer: 'Desbloquear capa',
@@ -455,7 +456,17 @@ export default {
   pngTextDamaged:
     'No se guardó la imagen: el texto o la estructura del PNG están dañados ({chunk}).',
   // English until translated
-  autoTone: 'Auto Tone',
-  autoColor: 'Auto Color',
-  autoEnhance: 'Auto Enhance',
+  autoTone: 'Tono automático',
+  autoColor: 'Color automático',
+  autoEnhance: 'Mejora automática…',
+  blurBackground: 'Blur Background',
+  blurSubject: 'Blur the subject instead',
+  removeScratches: 'Remove Scratches & Dust',
+  defects: 'Remove',
+  dust: 'Dust',
+  scratches: 'Scratches',
+  dustAndScratches: 'Dust and scratches',
+  sensitivity: 'Sensitivity',
+  maxSize: 'Max size',
+  showMask: 'Show the mask',
 } satisfies Record<keyof typeof en, string>

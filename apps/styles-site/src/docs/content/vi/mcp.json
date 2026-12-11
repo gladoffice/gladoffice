@@ -390,5 +390,16 @@
   "c849aa28147aa81e": "dấu phân cách trường trong .csv (mặc định: auto, nhận diện như Sheets)",
   "7ebf60402b25acaf": "Bản vá unified diff từ tệp văn bản cũ đến tệp mới (ba dòng ngữ cảnh), theo dạng applyDiff của text_apply chấp nhận.",
   "de065165cc8a6724": "đường dẫn đến tệp văn bản mới hơn",
-  "236c1d35bf3459ac": "đường dẫn đến tệp văn bản cũ hơn"
+  "236c1d35bf3459ac": "đường dẫn đến tệp văn bản cũ hơn",
+  "190341692f0c7c1c": "Chèn tài nguyên SVG vào tệp .svg (một nhóm hình, căn giữa; dùng detail.id với svg_apply) hoặc tệp .glad (chèn ảnh SVG vào phần tử ảnh theo id; nếu không chỉ định thì căn giữa trang, tham số width tính bằng px).",
+  "472d790bfdc43d6d": "từ svg_asset_search",
+  "12efec8479f0ef02": ".svg hoặc .glad",
+  "ccf2ea03efc5b99b": "phần tử ảnh trong .glad",
+  "d81a543644b87190": "assets, insert-asset: ngôn ngữ của người đọc (en, fr, zh, zh-TW, ja…) dùng cho tên và thẻ (mặc định là en)",
+  "570d4bb64bb0cdf7": ".glad, đánh số từ 0",
+  "8ba3780c8d3f0978": ".glad, px",
+  "8aac97f2b94f1c30": "Tìm tài nguyên SVG của GladOffice (biểu tượng, hình minh họa, nhân vật) bằng từ khóa ở bất kỳ ngôn ngữ nào; nếu chỉ định phong cách hoặc danh mục thì chỉ tìm trong phong cách hoặc danh mục đó. Kết quả gồm id, name, tags, style, category, aspect và path (.svg) hoặc bundle (JSON, chứa SVG ở assets[id]). Sau đó dùng svg_asset_insert. Với hình người, ưu tiên humaaans, open-peeps, kenney-toon và kenney-shape.",
+  "849676f17941602b": "chỉ danh mục này (people, animals, objects, vehicles, buildings, nature, symbols, tiles)",
+  "e89b73df95e40e7c": "bất kỳ ngôn ngữ nào",
+  "c74f2f65cbe6e1a1": "chỉ phong cách này (flat-cut, mono-line, rounded-cartoon, shaded-game, isometric, hand-drawn, humaaans, open-peeps, kenney-toon, kenney-shape, pixel)"
 }

@@ -2142,7 +2142,7 @@ export default {
   // OpenH264 from Cisco (English until translated; {credit} is never translated)
   'Encoded with {credit}': 'تم الترميز باستخدام {credit}',
   'Turn on “{credit}” in Settings › Video export to write MP4.':
-    'Turn on “{credit}” in Settings › Video export to write MP4.',
+    'فعّل «{credit}» في الإعدادات › تصدير الفيديو للحفظ بتنسيق MP4.',
   'Or turn on “{credit}” in Settings › Video export to write MP4.':
     'يمكنك أيضًا تفعيل «{credit}» في الإعدادات › تصدير الفيديو للحفظ بتنسيق MP4.',
   'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.':

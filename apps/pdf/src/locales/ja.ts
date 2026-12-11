@@ -429,6 +429,7 @@ export default {
   'dialogs.ocr.submit': '認識',
   'dialogs.ocr.done':
     'OCRが完了しました: {pages}ページを処理、{skipped}ページをスキップ、{words}語。',
+  'dialogs.ocr.unread': '{pages}ページで読み取りができなかったため、テキストがありません。',
   'dialogs.extractText.title': 'テキストを抽出',
   'dialogs.extractText.submit': '抽出',
   'dialogs.extractText.copy': 'コピー',
@@ -916,10 +917,9 @@ export default {
   'aiSteps.fieldsList': 'フォームフィールドを読み取り',
   'aiSteps.notesList': 'コメントを読み取り',
   'aiSteps.imagesList': '画像を読み取り',
-  // English until Dot translates them (TODO.md, PDF dock step summaries)
-  'aiSteps.attachmentAddNamed': 'Attached the file {text}',
-  'aiSteps.attachmentNotSaved': 'Did not save the attached file {text}',
-  'aiSteps.imagesNotSaved': 'Saved no images',
+  'aiSteps.attachmentAddNamed': 'ファイル{text}を添付',
+  'aiSteps.attachmentNotSaved': '添付ファイル{text}は保存しませんでした',
+  'aiSteps.imagesNotSaved': '保存した画像はありません',
   'aiSteps.bookmarksList': 'しおりを読み取り',
   'aiSteps.navigate': '{pages}に移動',
   'aiSteps.rotate': '{pages}を回転',

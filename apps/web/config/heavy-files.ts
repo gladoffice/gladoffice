@@ -5,12 +5,20 @@
 // when packages/tts/files/ is empty, and then speech reports "not available").
 import { existsSync, readdirSync } from 'node:fs'
 import { join, relative, resolve } from 'node:path'
-import { heavyDevFiles, heavyFolder, ortFolder } from '../../../packages/heavy-files/files'
 import {
+  heavyDevFiles,
+  heavyFolder,
+  modelFiles,
+  ortFolder,
+} from '../../../packages/heavy-files/files'
+import { DOWNLOADS_FILE } from '../../../packages/heavy-files/src/download'
+import {
+  COLORIZE_MODEL_FILE,
+  DENOISE_MODEL_FILE,
   INPAINT_MODEL_FILE,
   MODEL_FILE,
   UPSCALE_MODEL_FILE,
-} from '../../../packages/cutout/src/protocol'
+} from '../../../packages/cutout/src/folder'
 import { repoRoot } from './build-env'
 
 /**
@@ -25,12 +33,47 @@ if (!aiFillShipped)
     `${INPAINT_MODEL_FILE} is missing (the inpaint pack: bun run assets:fetch); building without the image editor's AI fill.`,
   )
 
-export const cutoutFiles = heavyFolder('cutout', () => ({
-  [MODEL_FILE]: resolve(repoRoot, 'packages/cutout/assets', MODEL_FILE),
-  // Smart Upscale & Enhance's model (docs/spec/image-editor.md), in git beside U²-Net
-  [UPSCALE_MODEL_FILE]: resolve(repoRoot, 'packages/cutout/assets', UPSCALE_MODEL_FILE),
-  ...(aiFillShipped ? { [INPAINT_MODEL_FILE]: inpaintModel } : {}),
+/**
+ * the image editor's Colorize model (docs/spec/image-editor.md, Colorize), from the `colorize`
+ * pack (optional until published): a build without it warns and the row stays hidden. Colorize
+ * ships in Beta (owner decision, 2026-12-10): only a build with GLADOFFICE_COLORIZE=on uses the pack
+ */
+const colorizeModel = resolve(repoRoot, 'packages/cutout/colorize', COLORIZE_MODEL_FILE)
+export const colorizeShipped = process.env.GLADOFFICE_COLORIZE === 'on' && existsSync(colorizeModel)
+if (process.env.GLADOFFICE_COLORIZE === 'on' && !colorizeShipped)
+  console.warn(
+    `${COLORIZE_MODEL_FILE} is missing (the colorize pack: bun run assets:fetch); building without the image editor's Colorize.`,
+  )
+
+/** Smart Denoise's model (docs/spec/image-editor.md, Smart Denoise), the `denoise` pack, as the AI fill's */
+const denoiseModel = resolve(repoRoot, 'packages/cutout/denoise', DENOISE_MODEL_FILE)
+export const denoiseShipped = existsSync(denoiseModel)
+if (!denoiseShipped)
+  console.warn(
+    `${DENOISE_MODEL_FILE} is missing (the denoise pack: bun run assets:fetch); building without the image editor's Smart Denoise.`,
+  )
+
+/**
+ * Colorize's and Smart Denoise's models (APP_DOWNLOADS), each at `models/<its SHA-256>/`, which
+ * every deploy serves while the model is unchanged and the desktop and mobile apps, which do not
+ * carry them, download from our site (docs/spec/desktop.md, What the app carries); their pieces'
+ * sizes and SHA-256 are in the models' folder (`downloads.json`)
+ */
+export const modelDownloads = modelFiles(() => ({
+  ...(colorizeShipped ? { [COLORIZE_MODEL_FILE]: colorizeModel } : {}),
+  ...(denoiseShipped ? { [DENOISE_MODEL_FILE]: denoiseModel } : {}),
 }))
+
+export const cutoutFiles = heavyFolder(
+  'cutout',
+  () => ({
+    [MODEL_FILE]: resolve(repoRoot, 'packages/cutout/assets', MODEL_FILE),
+    // Smart Upscale & Enhance's model (docs/spec/image-editor.md), in git beside U²-Net
+    [UPSCALE_MODEL_FILE]: resolve(repoRoot, 'packages/cutout/assets', UPSCALE_MODEL_FILE),
+    ...(aiFillShipped ? { [INPAINT_MODEL_FILE]: inpaintModel } : {}),
+  }),
+  { extra: () => ({ [DOWNLOADS_FILE]: modelDownloads.json() }) },
+)
 
 export const ortFiles = ortFolder
 
@@ -55,4 +98,5 @@ function speechSources(): Record<string, string> {
 export const speechFiles = heavyFolder('tts', speechSources, { gzip: true })
 
 /** the dev server answers each folder's files from their sources */
-export const heavyFilesDev = () => heavyDevFiles([cutoutFiles, ortFiles, speechFiles])
+export const heavyFilesDev = () =>
+  heavyDevFiles([cutoutFiles, ortFiles, speechFiles, modelDownloads.dev])

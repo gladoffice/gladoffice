@@ -15,8 +15,11 @@ afterEach(() => {
   document.body.innerHTML = ''
 })
 
-/** the browser's decoder as a stub: every file is an image of `width` × `height` */
-function stubDecoder(width: number, height: number) {
+/**
+ * the browser's decoder as a stub: every file is an image of `width` × `height`; a canvas
+ * larger than `canvasArea` gives a context that draws nothing, as Chromium's does
+ */
+function stubDecoder(width: number, height: number, canvasArea = Infinity) {
   // the File menu's popovers, which jsdom lacks
   Object.assign(HTMLElement.prototype, { showPopover() {}, hidePopover() {}, togglePopover() {} })
   vi.stubGlobal('createImageBitmap', async () => ({ width, height, close() {} }))
@@ -28,12 +31,17 @@ function stubDecoder(width: number, height: number) {
         public height: number,
       ) {}
       getContext() {
+        const live = this.width * this.height <= canvasArea
+        let filled = false
         return {
           drawImage() {},
           putImageData() {},
-          fillRect() {},
+          clearRect() {},
+          fillRect() {
+            filled = live
+          },
           getImageData: (_x: number, _y: number, w: number, h: number) => ({
-            data: new Uint8ClampedArray(w * h * 4),
+            data: new Uint8ClampedArray(w * h * 4).fill(filled ? 255 : 0),
           }),
         }
       }
@@ -50,9 +58,13 @@ function contextFor(name: string, bytes: Uint8Array, mimeType: string) {
     lang: 'en',
     onDirty: vi.fn(),
     onTitle: vi.fn(),
+    onSaveAsFirst: vi.fn(),
     exportFile: async () => {},
     file: { id: 'f', name, bytes, mimeType, lastModified: 1 },
-  } as unknown as EditorContext & { onDirty: ReturnType<typeof vi.fn> }
+  } as unknown as EditorContext & {
+    onDirty: ReturnType<typeof vi.fn>
+    onSaveAsFirst: ReturnType<typeof vi.fn>
+  }
 }
 
 const JPEG = new Uint8Array([
@@ -81,6 +93,24 @@ describe('opening notices', () => {
     handle.dispose()
   })
 
+  it('a picture scaled down on opening asks where its first Save goes', async () => {
+    stubBrowser()
+    stubDecoder(9000, 7000)
+    const context = contextFor('huge.jpg', JPEG, 'image/jpeg')
+    const handle = await mountEditor(document.createElement('div'), context)
+    expect(context.onSaveAsFirst).toHaveBeenCalledTimes(1)
+    handle.dispose()
+  })
+
+  it('a scaled-down picture in a linked tab still saves back into its host', async () => {
+    stubBrowser()
+    stubDecoder(9000, 7000)
+    const context = { ...contextFor('huge.jpg', JPEG, 'image/jpeg'), linked: true }
+    const handle = await mountEditor(document.createElement('div'), context)
+    expect(context.onSaveAsFirst).not.toHaveBeenCalled()
+    handle.dispose()
+  })
+
   it('an image within 4096 px opens as it is, saved and silent', async () => {
     stubBrowser()
     stubDecoder(4000, 3000)
@@ -92,6 +122,7 @@ describe('opening notices', () => {
     expect(context.onDirty).not.toHaveBeenCalledWith(true)
     expect(container.querySelector('.pe-notice')?.textContent ?? '').toBe('')
     expect((await handle.save()).bytes).toBe(context.file!.bytes)
+    expect(context.onSaveAsFirst).not.toHaveBeenCalled()
     handle.dispose()
   })
 
@@ -161,6 +192,28 @@ describe('opening notices', () => {
     await new Promise((resolve) => setTimeout(resolve, 20))
     // a picture this small opens in Pixel art mode, which says so; nothing says damaged
     expect(container.querySelector('.pe-notice')?.textContent ?? '').not.toMatch(/damaged/)
+    handle.dispose()
+  })
+})
+
+// last: it loads the editor's modules again, as a Chromium engine's limits are read on load
+describe('opening in a Chromium engine', () => {
+  it('a decode canvas the browser cannot give opens at 4096 px, says so and asks where to save', async () => {
+    vi.stubGlobal('navigator', { ...navigator, userAgentData: { brands: [{ brand: 'Chromium' }] } })
+    vi.resetModules()
+    const { mountEditor: mount } = await import('../src/shell.svelte')
+    stubBrowser()
+    stubDecoder(6000, 4000, 4096 * 4096)
+    const container = document.createElement('div')
+    document.body.append(container)
+    const context = contextFor('big.jpg', JPEG, 'image/jpeg')
+    const handle = await mount(container, context)
+    await vi.waitFor(() =>
+      expect(container.querySelector('.pe-notice')?.textContent).toMatch(
+        /6000 × 4000.*4096 × 2731/,
+      ),
+    )
+    expect(context.onSaveAsFirst).toHaveBeenCalledTimes(1)
     handle.dispose()
   })
 })

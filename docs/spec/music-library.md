@@ -293,9 +293,13 @@ clean loop seam; moods are `cool`, `relaxed` and `cozy`, uses `podcast`, `vlog`,
 `study`, `video` and `slides`, and tags `city`, `food` and `night`. The job enters via `--add`
 from a private source folder whose `styles.json` holds `jazz-lounge`, balanced to the library
 level; its name and description come with the next translation batch. After the owner's listen
-(2026-12-10) the mix was brightened (a brighter vibraphone, the vibraphone a little louder and
-the bass a little quieter; notes, harmony, form and loop seam unchanged), which lifted the
-1-4 kHz band share from -36.6 dB to -22.7 dB.
+(2026-12-10) the mix was brightened, then pulled back to a middle setting (a brighter and
+slightly louder vibraphone; the electric-piano voicings an octave higher with a somewhat brighter
+tine and harmonic setting; the brushes a little louder): the notes' pitch classes, harmony,
+form, tempo, length and loop seam are unchanged, and the 1-4 kHz band (ffmpeg
+`highpass=f=1000,lowpass=f=4000`, left channel, at -16.5 dBFS total) went from -33.1 dB to
+-29.1 dB and the band above 4 kHz from -38.3 dB to -36.2 dB, against -26.8, -28.8 and -31.5 dB
+(1-4 kHz) for `jazz-lounge-17`, `-f1` and `-01`.
 
 **Bright lo-fi loop (owner request, 2026-12-10).** Added beside the existing `lofi` pieces:
 `lofi-n3` "Open Notebook" (author "Gemini 4 Neon xhigh", job `antigravity-neon3`), in G major,

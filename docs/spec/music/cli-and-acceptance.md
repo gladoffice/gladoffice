@@ -412,6 +412,8 @@ Decided by the owner, not built yet:
 - `musicxml silences a notehead-less placeholder and gives its turn to the sounding note`
 - `musicxml keeps a measure that ends early in every part short`
 - `musicxml completes cross-staff tuplets with rests`
+- `musicxml keeps a triplet whose third note is marked as a new start`
+- `musicxml closes adjacent quarter-and-eighth triplets written without a normal type`
 - `musicxml keeps arpeggios, staccatissimo, marcato and chord-member velocities`
 - `musicxml applies the pedal to every staff at its exact time and merges stop-start into change`
 - `musicxml keeps the level when a level and an accent dynamic meet`
@@ -453,6 +455,8 @@ Decided by the owner, not built yet:
 - `music notation leaves a dangling grace to the check warning`
 - `music notation draws a chord on one stem with per-key accidentals`
 - `music notation aligns voices with opposite stems across staves`
+- `music notation moves a rest of one voice clear of the other voice notes, by whole staff spaces`
+- `music notation draws imported staccato dots by the notehead, away from the stem, in a space`
 - `music notation draws key and time changes and sizes bars by length`
 - `music notation draws a narrower pickup without a new time signature`
 - `music notation draws voltas and repeat barlines`

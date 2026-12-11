@@ -24,7 +24,33 @@ export interface SavePoint {
   readonly revision: number
 }
 
-export const MAX_SIDE = 4096
+/**
+ * the largest picture the editor edits here (docs/spec/image-editor.md, Document): only a
+ * Chromium engine names its brands; WebKit, Firefox and Node (the command line) do not. A
+ * phone keeps 4096 px for its memory (Android Chrome as iOS)
+ */
+export function editorLimits(nav?: {
+  userAgentData?: { brands?: readonly { brand: string }[]; mobile?: boolean }
+}): {
+  side: number
+  area: number
+} {
+  const ua = nav?.userAgentData
+  return ua?.brands?.some((b) => b.brand === 'Chromium') && !ua.mobile
+    ? { side: 8192, area: 50_000_000 }
+    : { side: 4096, area: 4096 * 4096 }
+}
+
+const LIMITS = editorLimits(globalThis.navigator as Parameters<typeof editorLimits>[0])
+export const MAX_SIDE = LIMITS.side
+
+/** the scale, at most 1, that brings a `width` × `height` picture within `limits` */
+export const fitScale = (width: number, height: number, limits = LIMITS): number =>
+  Math.min(
+    1,
+    limits.side / Math.max(width, height, 1),
+    Math.sqrt(limits.area / Math.max(width * height, 1)),
+  )
 
 let nextId = 1
 

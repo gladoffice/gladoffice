@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { Field } from './catalog'
+import { WARP_STYLES, type TextWarp } from '../text/warp'
 
 export const num = (min?: number, max?: number, description?: string, integer = false): Field => ({
   type: 'number',
@@ -37,4 +38,37 @@ export const TEXT_LOOK: Record<string, Field> = {
   strokeWidth: num(0, 50, 'px'),
   strokeColor: { type: 'color' },
   shadow: { type: 'boolean' },
+}
+
+/** Warp Text, as the Text options' Warp text dialog sets it (Tools › Text: Warp Text) */
+export const WARP: Field = {
+  type: 'object',
+  description: 'Warp Text: Photoshop\'s warp styles; style "none" removes the warp',
+  fields: {
+    style: { type: 'enum', values: ['none', ...WARP_STYLES], required: true },
+    bend: num(-100, 100, '%, default 50'),
+    distortH: num(-100, 100, 'Horizontal Distortion %, default 0'),
+    distortV: num(-100, 100, 'Vertical Distortion %, default 0'),
+    vertical: { type: 'boolean', description: "Photoshop's Vertical: the warp runs down the text" },
+  },
+}
+
+/** a `warp` field's warp: none for style "none", undefined when not given */
+export function warpOf(raw: unknown): TextWarp | null | undefined {
+  if (raw === undefined) return undefined
+  const w = raw as {
+    style: string
+    bend?: number
+    distortH?: number
+    distortV?: number
+    vertical?: boolean
+  }
+  if (w.style === 'none') return null
+  return {
+    style: w.style as TextWarp['style'],
+    bend: w.bend ?? 50,
+    h: w.distortH ?? 0,
+    v: w.distortV ?? 0,
+    ...(w.vertical ? { vertical: true } : {}),
+  }
 }

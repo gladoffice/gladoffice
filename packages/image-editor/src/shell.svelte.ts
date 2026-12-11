@@ -287,6 +287,9 @@ export async function mountEditor(
   if (agent) void loadStrings(context.lang)
   context.onTitle(name)
   if (converted) tell()
+  // the smaller picture never goes over the larger file unasked; a linked tab's picture is part
+  // of its host's document, which takes it back as before (image-editor.md, Document)
+  if (decoded?.scaled && !context.linked) context.onSaveAsFirst?.()
   // a camera RAW opened as its preview, an image scaled down and a file cut short: said once
   // (docs/spec/image-editor.md, Document and Formats)
   const notes: [Key, Params?][] = []

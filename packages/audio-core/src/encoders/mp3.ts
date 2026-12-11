@@ -15,6 +15,28 @@ type Mp3Codec = WebAssembly.Exports & {
 /** the constant bitrate when none is chosen, kbit/s */
 const MP3_KBPS = 192
 
+/** left and right sample by sample, as the encoder takes them */
+function interleave({ left, right }: StereoBuffer, into: Float32Array): Float32Array {
+  for (let i = 0; i < left.length; i++) {
+    into[i * 2] = left[i]!
+    into[i * 2 + 1] = right[i]!
+  }
+  return into
+}
+
+/**
+ * The desktop app's native encoder's call (docs/spec/native-compute.md, MP3 encoding): the
+ * same wrapper compiled natively, so the file is the WebAssembly's byte for byte. The editors
+ * pass it to `invokeNative` with `withNativeFallback`; this package reaches no app.
+ */
+export function nativeMp3Call(
+  buffer: StereoBuffer,
+  kbps = MP3_KBPS,
+): [command: string, pcm: Uint8Array, meta: { rate: number; kbps: number }] {
+  const pcm = interleave(buffer, new Float32Array(buffer.left.length * 2))
+  return ['native_mp3_encode', new Uint8Array(pcm.buffer), { rate: buffer.sampleRate, kbps }]
+}
+
 /**
  * `wasm`: the encoder's bytes where there is no fetch of a module URL (the CLI reads its
  * file); `kbps`: the constant bitrate (Audio's Save As choice, docs/spec/audio.md, Formats)
@@ -35,11 +57,7 @@ export async function encodeMp3(
   const pcm = codec.alloc_pcm(count)
   let output = 0
   try {
-    const samples = new Float32Array(codec.memory.buffer, pcm, count)
-    for (let i = 0; i < buffer.left.length; i++) {
-      samples[i * 2] = buffer.left[i]!
-      samples[i * 2 + 1] = buffer.right[i]!
-    }
+    interleave(buffer, new Float32Array(codec.memory.buffer, pcm, count))
     output = codec.encode_mp3(pcm, count, buffer.sampleRate, kbps)
     if (!output) throw new Error('MP3 encoding failed. Try WAV export instead.')
     return new Uint8Array(codec.memory.buffer, codec.mp3_ptr(output), codec.mp3_len(output)).slice()

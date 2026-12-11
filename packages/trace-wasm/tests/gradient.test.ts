@@ -234,7 +234,7 @@ it('Automatic traces a gently shaded background as one gradient, under its text'
   const picture = { width, height, data }
   const settings = autoSettings(picture)
   expect(settings.gradients).toBe(true)
-  const result = tracePicture(await testCore(), picture, settings)
+  const result = await tracePicture(await testCore(), picture, settings)
   expect(result.shapes[0]!.gradient?.type).toBe('linear')
   expect(mae(rasterize(result, width, height), picture)).toBeLessThan(1.5)
 })

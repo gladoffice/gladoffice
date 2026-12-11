@@ -7,12 +7,18 @@
     "linux": {
       "deb": {
         "files": {
-          "/usr/share/doc/gladoffice/native-licenses": "./target/native-notices"
+          "/usr/share/doc/gladoffice/native-licenses": "./target/native-notices",
+          "/usr/lib/gladoffice/onnxruntime": "./target/onnxruntime",
+          "/usr/lib/gladoffice/tesseract": "./target/tesseract",
+          "/usr/lib/gladoffice/pdfium": "./target/pdfium"
         }
       },
       "appimage": {
         "files": {
-          "/usr/share/doc/gladoffice/native-licenses": "./target/native-notices"
+          "/usr/share/doc/gladoffice/native-licenses": "./target/native-notices",
+          "/usr/lib/gladoffice/onnxruntime": "./target/onnxruntime",
+          "/usr/lib/gladoffice/tesseract": "./target/tesseract",
+          "/usr/lib/gladoffice/pdfium": "./target/pdfium"
         }
       }
     }

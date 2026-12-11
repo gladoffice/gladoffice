@@ -4,7 +4,7 @@
 // session (on the active layer or its mask, inside the selection, weighted by the mask); OK
 // is one undo step named after the filter and Ctrl/⌘+Alt+F repeats it with the same values.
 // The preview and OK run the pixel map in the filter worker (Off the page, `./run.ts`).
-import type { FilterDef, FilterValues } from './def'
+import { applied, type FilterDef, type FilterValues } from './def'
 import { isPlatformCancellation } from '@gladoffice/platform'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import type { Layer } from '../pixels'
@@ -19,7 +19,7 @@ export type { FilterDef, FilterValues } from './def'
 export { loadFilter } from './load'
 
 /** false (and a notice) when the active layer has no pixels: a group or an adjustment layer */
-function hasPixels(ctx: ToolContext, layer: Layer = ctx.doc.layer): boolean {
+export function hasPixels(ctx: ToolContext, layer: Layer = ctx.doc.layer): boolean {
   // a locked layer refuses, and says so (Layer model › Lock)
   if (ctx.doc.lockedLayer(layer)) return false
   if (layer.pixels.width) return true
@@ -35,11 +35,12 @@ function hasPixels(ctx: ToolContext, layer: Layer = ctx.doc.layer): boolean {
 async function runOnLayer(
   ctx: ToolContext,
   def: FilterDef,
-  values: FilterValues,
+  shown: FilterValues,
   session: Session,
 ): Promise<void> {
   const layer = session.surface.target()
   if (!layer || !hasPixels(ctx, layer)) return
+  const values = applied(def, shown)
   ctx.hold('filter')
   const signal = ctx.cancellable()
   const say = (share: number) =>
@@ -81,7 +82,7 @@ export function applyFilter(ctx: ToolContext, def: FilterDef, values: FilterValu
 
 function remember(ctx: ToolContext, def: FilterDef, values: FilterValues): void {
   const kept = { ...values }
-  ctx.setLastFilter?.((c) => applyFilter(c, def, kept))
+  ctx.setLastFilter?.((c) => (def.repeat ? def.repeat(c, kept) : applyFilter(c, def, kept)))
 }
 
 /** the dialog's side: Preview, OK and Cancel over the session */
@@ -117,8 +118,8 @@ class FilterSession implements AdjustSession {
     }
     if (!inWorker(this.def)) {
       // a large image previews on a copy at the zoom: its pixel distances scale with it
-      return this.session.show(this.def.render(values), (k) =>
-        this.def.render(this.scaled(values, k)),
+      return this.session.show(this.def.render(values, this.def.data), (k) =>
+        this.def.render(this.scaled(values, k), this.def.data),
       )
     }
     // latest wins: one run at a time, then the newest values

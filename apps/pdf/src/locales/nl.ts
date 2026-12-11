@@ -431,6 +431,7 @@ export default {
   'dialogs.ocr.submit': 'Herkennen',
   'dialogs.ocr.done':
     "OCR voltooid: {pages} pagina('s) verwerkt, {skipped} overgeslagen, {words} woorden.",
+  'dialogs.ocr.unread': '{pages} pagina(’s) konden niet worden gelezen en bevatten geen tekst.',
   'dialogs.extractText.title': 'Tekst extraheren',
   'dialogs.extractText.submit': 'Extraheren',
   'dialogs.extractText.copy': 'Kopiëren',
@@ -926,10 +927,9 @@ export default {
   'aiSteps.fieldsList': 'Formuliervelden gelezen',
   'aiSteps.notesList': 'Opmerkingen gelezen',
   'aiSteps.imagesList': 'Afbeeldingen gelezen',
-  // English until Dot translates them (TODO.md, PDF dock step summaries)
-  'aiSteps.attachmentAddNamed': 'Attached the file {text}',
-  'aiSteps.attachmentNotSaved': 'Did not save the attached file {text}',
-  'aiSteps.imagesNotSaved': 'Saved no images',
+  'aiSteps.attachmentAddNamed': 'Bestand bijgevoegd: {text}',
+  'aiSteps.attachmentNotSaved': 'Bijlage niet opgeslagen: {text}',
+  'aiSteps.imagesNotSaved': 'Geen afbeeldingen opgeslagen',
   'aiSteps.bookmarksList': 'Bladwijzers gelezen',
   'aiSteps.navigate': 'Gegaan naar {pages}',
   'aiSteps.rotate': 'Gedraaid: {pages}',

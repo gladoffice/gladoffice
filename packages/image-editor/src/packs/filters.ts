@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The filters pack (package J): the Filter menu's Gaussian blur, Unsharp mask, Add noise,
-// Reduce noise, Pixelate and the further filters (Motion blur, High pass, Median, Emboss, Find edges) (docs/spec/image-editor.md, More adjustments and filters).
+// Reduce noise, Pixelate and the further filters (Motion blur, High pass, Median, Emboss, Find edges) (docs/spec/image-editor.md, More adjustments and filters),
+// and the photo fixes beside their twins (Blur Background, Remove Scratches & Dust).
 // Each filter, and the dialog they share, loads when its menu row is first chosen;
 // Ctrl/⌘+Alt+F (the editor's key) repeats the last one applied.
 import type { CommandDef, CommandSurface, Pack, ToolContext } from '../tools/context'
@@ -30,6 +31,15 @@ const commands: CommandDef[] = [
     dialog: true,
     run: runFilter('gaussian-blur'),
   },
+  // it finds the subject before its dialog opens
+  {
+    id: 'blurBackground',
+    name: 'blurBackground',
+    menu: 'filter',
+    dialog: true,
+    run: async (ctx, surface) =>
+      (await import('../photo/blur-background-command')).blurBackground(ctx, surface),
+  },
   {
     id: 'unsharpMask',
     name: 'unsharpMask',
@@ -44,6 +54,13 @@ const commands: CommandDef[] = [
     menu: 'filter',
     dialog: true,
     run: runFilter('reduce-noise'),
+  },
+  {
+    id: 'removeScratches',
+    name: 'removeScratches',
+    menu: 'filter',
+    dialog: true,
+    run: runFilter('remove-scratches'),
   },
   { id: 'pixelate', name: 'pixelate', menu: 'filter', dialog: true, run: runFilter('pixelate') },
   // Further filters (docs/spec/image-editor.md, More adjustments and filters → Further filters)

@@ -250,6 +250,7 @@ export const en = {
   foldGroup: 'Collapse group',
   unfoldGroup: 'Expand group',
   newAdjustmentLayer: 'New adjustment layer',
+  layersHere: 'Layers under the pointer',
   noPixels: 'The active layer has no pixels.',
   lockLayer: 'Lock layer',
   unlockLayer: 'Unlock layer',
@@ -487,4 +488,18 @@ export const en = {
   autoTone: 'Auto Tone',
   autoColor: 'Auto Color',
   autoEnhance: 'Auto Enhance',
+  // Filter › Blur Background… and Remove Scratches & Dust…, their fields and history steps
+  blurBackground: 'Blur Background',
+  blurSubject: 'Blur the subject instead',
+  removeScratches: 'Remove Scratches & Dust',
+  // the choice of what Remove Scratches & Dust looks for: Dust, Scratches, Dust and scratches
+  defects: 'Remove',
+  dust: 'Dust',
+  scratches: 'Scratches',
+  dustAndScratches: 'Dust and scratches',
+  sensitivity: 'Sensitivity',
+  // the largest scratch width or speck diameter it removes
+  maxSize: 'Max size',
+  // the preview draws the found pixels red instead of filling them
+  showMask: 'Show the mask',
 }

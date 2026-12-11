@@ -80,6 +80,7 @@
       "paragraphs": [
         "La cartella sito web è uno ZIP con `index.html`, le altre pagine, CSS e JavaScript condivisi, token di design e i caratteri e le immagini usati. I link tra file sono relativi, così il sito funziona dopo l'estrazione. Un README descrive le pagine per uno sviluppatore o un agente AI.",
         "Il file HTML singolo contiene ogni stile, script, carattere e immagine in un solo file. Ogni pagina diventa una sezione e i link tra pagine diventano link interni al file.",
+        "L’opzione **Progetto Astro** (in Per sviluppatori) esporta lo stesso sito come progetto Astro: una pagina `.astro` per ogni pagina del sito, i testi di ciascuna pagina in un file JSON modificabile, il CSS in `src/styles/` e immagini, caratteri e script in `public/`. Esegui `npm install` e `npm run dev` per lavorare al progetto e `npm run build` per generare un sito statico.",
         "Una pagina esportata è dimensionata con CSS fin dalla prima visualizzazione, quindi non salta quando parte uno script. Le pagine con layout automatico si ridispongono; le altre si ridimensionano alla finestra. Seleziona **Layout esatto** per esportare ogni pagina pixel per pixel."
       ]
     }

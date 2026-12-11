@@ -69,6 +69,21 @@
     "allow-openh264-start",
     "allow-openh264-encode",
     "allow-openh264-finish",
-    "allow-openh264-licence"
+    "allow-openh264-licence",
+    "allow-native-caps",
+    "allow-native-echo",
+    "allow-native-onnx-load",
+    "allow-native-onnx-run",
+    "allow-native-onnx-release",
+    "allow-native-sheets-call",
+    "allow-native-libreoffice-convert",
+    "allow-native-ocr-recognize",
+    "allow-native-ocr-release",
+    "allow-native-image-encode",
+    "allow-native-pdf-open",
+    "allow-native-pdf-render",
+    "allow-native-pdf-close",
+    "allow-native-trace-run",
+    "allow-native-mp3-encode"
   ]
 }

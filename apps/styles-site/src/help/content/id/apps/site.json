@@ -80,6 +80,7 @@
       "paragraphs": [
         "Folder situs berupa ZIP berisi `index.html`, halaman lain, CSS dan JavaScript bersama, token desain, serta font dan gambar yang digunakan halaman. Tautan antarberkas bersifat relatif, sehingga situs berfungsi setelah diekstrak. README menjelaskan halaman kepada pengembang atau agen AI.",
         "Berkas HTML tunggal memuat semua gaya, skrip, font, dan gambar dalam satu berkas. Setiap halaman menjadi bagian, dan tautan antarhalaman menjadi tautan di dalam berkas.",
+        "Opsi **Proyek Astro** (di bagian Untuk developer) mengekspor situs yang sama sebagai proyek Astro: tiap halaman memiliki satu berkas `.astro`, teks tiap halaman tersimpan dalam berkas JSON yang bisa diedit, CSS berada di `src/styles/`, sedangkan gambar, font, dan skrip berada di `public/`. Jalankan `npm install` dan `npm run dev` untuk mengembangkan situs, atau `npm run build` untuk membuat situs statis.",
         "Ukuran halaman hasil ekspor diatur dengan CSS sejak penggambaran pertama, sehingga tidak melompat saat skrip berjalan. Halaman dengan tata letak otomatis mengalir ulang; yang tanpa itu diskalakan mengikuti jendela. Centang **Tata letak persis** untuk mengekspor setiap halaman piksel demi piksel."
       ]
     }

@@ -7,7 +7,7 @@
  *   node tools/packs/packs.mjs fetch [--replace] [--from <url|dir>] [--cache <dir>] [--group <g,...>] [--only <g>] [--copy]
  *       Fetches the files packs.json pins that are not on disk: the template
  *       pictures, the hosted fonts and the model library's files (only the named
- *       groups with --group: img, fonts, models, svg-library, tts, inpaint, motion; --only names one). A pack of an optional group
+ *       groups with --group: img, fonts, models, svg-library, tts, inpaint, colorize, denoise, motion; --only names one). A pack of an optional group
  *       (optional.mjs) that cannot be obtained is not published yet: one line says
  *       so and the fetch goes on. --replace also replaces files whose bytes differ from their pin (after
  *       pulling a regenerated file; local edits are lost). --from (or

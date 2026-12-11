@@ -18,6 +18,8 @@ import {
   InterceptCellContentPriority,
   SheetInterceptorService,
 } from '@univerjs/sheets'
+import { IEditorBridgeService } from '@univerjs/sheets-ui'
+import { IDialogService } from '@univerjs/ui'
 
 import type { UniverRuntime } from './univer-state'
 
@@ -56,4 +58,34 @@ export function installInvalidDataMarkerSuppression(runtime: UniverRuntime): {
       return next(stripInvalidDataMarker(cell))
     },
   })
+}
+
+// Univer titles its Stop dialog with its own locale string and drops the rule's errorTitle,
+// which Excel shows (sheets-agent.md, Data validation). Both of Univer's callers, the cell
+// editor and the date picker, reject while the cell is in edit, so its location names the
+// rule.
+const REJECT_DIALOG_ID = 'reject-input-dialog'
+
+export function installStopAlertTitle(runtime: UniverRuntime): { dispose(): void } {
+  const injector = runtime.univer.__getInjector()
+  const dialog = injector.get(IDialogService)
+  const open = dialog.open
+  dialog.open = function (options) {
+    if (options.id === REJECT_DIALOG_ID) {
+      const at = injector.get(IEditorBridgeService).getEditLocation()
+      const rule = at
+        ? injector
+            .get(SheetDataValidationModel)
+            .getRuleByLocation(at.unitId, at.sheetId, at.row, at.column)
+        : undefined
+      if (rule?.showErrorMessage && rule.errorTitle)
+        options = { ...options, title: { title: rule.errorTitle } }
+    }
+    return open.call(this, options)
+  }
+  return {
+    dispose() {
+      dialog.open = open
+    },
+  }
 }

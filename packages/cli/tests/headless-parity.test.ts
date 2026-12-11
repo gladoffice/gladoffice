@@ -70,6 +70,9 @@ const OWNER_ADDED = [
   'convert:model:glb',
   'convert:scene3d:glb',
   'image:recognizeText',
+  // Colorize's 130 MB model runs in the app (docs/research/beta-plans/photo-ai.md, D7; owner
+  // decisions 2026-12-10)
+  'image:colorize',
 ]
 
 /** owner decisions that added UI commands to notOffered, with how many keys each added; a new entry's reason ends with one */

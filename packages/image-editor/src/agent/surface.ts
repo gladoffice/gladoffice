@@ -32,7 +32,10 @@ import type { PictureDoc } from '../doc'
 import { en, type Key } from '../i18n'
 import { lateTexts } from '../late/strings.svelte'
 import { subject } from './cut-out'
-import { agentUpscale } from './upscale'
+import { agentDenoise, agentUpscale } from './upscale'
+import { agentColorize } from './colorize'
+import { colorizeShipped, denoiseShipped } from '@gladoffice/cutout/folder'
+import type { Pixels } from '../pixels'
 import type { Step } from '../history'
 import type { TextSpec } from '../text/commit'
 import { applyImageOps, type ApplyEnv } from './apply'
@@ -145,6 +148,13 @@ export function createPictureAgentSurface(
     subject,
     // Smart Upscale & Enhance's model (docs/spec/image-editor.md), loaded on use
     upscale: (picture, scale) => agentUpscale(picture, scale, run.signal),
+    // Smart Denoise's and Colorize's models, when the build ships them (docs/spec/image-editor.md)
+    ...(denoiseShipped() && {
+      denoise: (picture: Pixels) => agentDenoise(picture, run.signal),
+    }),
+    ...(colorizeShipped() && {
+      colorize: (picture: Pixels, strength: number) => agentColorize(picture, strength, run.signal),
+    }),
     // Auto Enhance in the filter worker, stopped with the run, loaded on use
     filter: async (name, values, src) => {
       const [{ loadFilter }, { filtered }] = await Promise.all([

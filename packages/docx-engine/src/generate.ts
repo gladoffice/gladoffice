@@ -80,7 +80,9 @@ export function onPicture(xml: string, rId: string | undefined, edit: (xml: stri
   let seen = xml.replace(/<mc:Fallback\b[\s\S]*?<\/mc:Fallback>/g, (f) => ' '.repeat(f.length))
   for (const drawing of seen.includes('hidden="') ? topLevelDrawings(seen) : [])
     if (isHiddenDrawing(drawing)) seen = seen.replace(drawing, ' '.repeat(drawing.length))
-  const hit = rId ? seen.search(named) : -1
+  // without an id the reader opened the first `a:blip` it draws (parse.ts, extractImage): when
+  // a hidden or fallback picture comes first, the paragraph's first picture is not it
+  const hit = rId ? seen.search(named) : seen === xml ? -1 : seen.search(/<a:blip\b/)
   const at = !rId || hit >= 0 ? hit : xml.search(named)
   const [start, end] = at < 0 ? [-1, -1] : outerRunAt(xml, at)
   if (end < 0) return edit(xml)
@@ -108,6 +110,42 @@ function outerRunAt(xml: string, at: number): [number, number] {
     } else if (!m[1] && depth++ === 0) start = m.index
   }
   return [-1, -1]
+}
+
+/**
+ * A VML picture keeps its size in its shape's style: a VML-only picture's, or the mc:Fallback
+ * beside the drawing whose wp:extent was resized (older Word draws that one), never another
+ * picture's VML in the same paragraph.
+ */
+function resizeVmlPicture(xml: string, widthPx: number, heightPx: number): string {
+  let [from, to] = [0, xml.length]
+  const extent = xml.search(/<wp:extent\b/)
+  if (extent >= 0) {
+    const choiceEnd = xml.indexOf('</mc:Choice>', extent)
+    const fallback =
+      choiceEnd < 0 || xml.slice(extent, choiceEnd).includes('</w:r>')
+        ? null
+        : /^<\/mc:Choice>\s*<mc:Fallback\b[^>]*>/.exec(xml.slice(choiceEnd))
+    if (!fallback) return xml
+    from = choiceEnd + fallback[0].length
+    to = xml.indexOf('</mc:Fallback>', from)
+    if (to < 0) return xml
+  }
+  const pt = (px: number) => `${Math.round(px * 75) / 100}pt`
+  // the v:shape (or v:rect) holding the picture's v:imagedata
+  const range = xml.slice(from, to)
+  const data = range.search(/<v:imagedata\b/)
+  const shape = [
+    ...range
+      .slice(0, data < 0 ? range.length : data)
+      .matchAll(/(<v:(?:shape|rect)\b[^>]*\bstyle=")([^"]*)/g),
+  ].at(-1)
+  if (!shape) return xml
+  const at = from + shape.index + shape[1].length
+  const style = shape[2]
+    .replace(/(^|;)\s*width:[^;]*/, `$1width:${pt(widthPx)}`)
+    .replace(/(^|;)\s*height:[^;]*/, `$1height:${pt(heightPx)}`)
+  return xml.slice(0, at) + style + xml.slice(at + shape[2].length)
 }
 
 /**
@@ -145,16 +183,7 @@ export function patchImageParagraphXml(xml: string, patch: ImagePatch): string {
         tag.replace(/cx="\d+"/, `cx="${cx}"`).replace(/cy="\d+"/, `cy="${cy}"`)
       out = out.replace(/<wp:extent[^>]*\/?>/, resize)
       out = out.replace(/<a:ext[^>]*\/>/, resize)
-      // a VML-only picture keeps its size in its shape's style
-      const pt = (px: number) => `${Math.round(px * 75) / 100}pt`
-      if (!/<wp:extent\b/.test(out))
-        out = out.replace(
-          /(<v:shape\b[^>]*\bstyle=")([^"]*)/,
-          (_whole, head, style: string) =>
-            `${head}${style
-              .replace(/(^|;)\s*width:[^;]*/, `$1width:${pt(patch.widthPx!)}`)
-              .replace(/(^|;)\s*height:[^;]*/, `$1height:${pt(patch.heightPx!)}`)}`,
-        )
+      out = resizeVmlPicture(out, patch.widthPx, patch.heightPx)
     }
   }
   // Word lays the drawing out against the unrotated wp:extent plus

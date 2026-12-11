@@ -292,6 +292,24 @@ describe('Link to Previous', () => {
     expect(second.edits['20:header']).toMatchObject({ text: 'two', sourcePart: 'rH1' })
   })
 
+  it("before the save a relinked copy shows its source's pictures and not on the section sharing its old part", () => {
+    // sections 2 and 3 share rH2 with its stamp; section 2 is relinked and unlinked
+    const s = threeSections()
+    s.sections[1] = section(20, { default: 'rH2' })
+    s.sections[2] = section(30, { default: 'rH2' })
+    s.parsed!.hfParts!.rH2 = { ...part('shared'), images: [{ dataUrl: 'stamp' }] }
+    const linked = apply(s, withHfLink(s, 1, 'header', 'default', true))
+    const unlinked = apply(linked, withHfLink(linked, 1, 'header', 'default', false))
+    expect(resolveHf(unlinked, 1, 'header', 'default')).toMatchObject({
+      value: { text: 'first section' },
+      images: [{ dataUrl: 'logo' }],
+    })
+    expect(resolveHf(unlinked, 2, 'header', 'default')).toMatchObject({
+      value: { text: 'shared' },
+      images: [{ dataUrl: 'stamp' }],
+    })
+  })
+
   it('a commit whose owner moved backwards under the open editor is refused', () => {
     const s = threeSections()
     const before = resolveHf(s, 2, 'header', 'default').owner

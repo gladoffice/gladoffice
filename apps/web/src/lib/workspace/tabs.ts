@@ -8,6 +8,7 @@ import {
   platform,
 } from '@gladoffice/platform'
 import { FEATURE_SVG } from '@gladoffice/platform/features'
+import { endSheetsEngines } from '@gladoffice/platform/native-sheets-engines'
 import {
   NEW_DECK,
   editorChoiceFor,
@@ -153,6 +154,8 @@ function finalizeRemovedTab(tab: Tab): void {
   clearTimeout(tab.loadingTimer)
   safely(() => tab.send({ type: 'dispose' }))
   safely(() => tab.channel?.close())
+  // the frame is gone before its `dispose` runs: its native spreadsheet engines end here
+  if (tab.sheetsEngines?.size) void endSheetsEngines(tab.sheetsEngines)
   // library items its editor never answered, or took during the close, open as new files
   // (libraries.md, 3)
   const pending = [...tab.libraryPending.values(), ...tab.libraryTakenWhileClosing]
@@ -606,6 +609,7 @@ function armLoading(tab: Tab): void {
     tab.failure = true
     tab.failureLimit = false
     tab.failureStack = undefined
+    tab.failureMessage = undefined
   }, 15_000)
 }
 let pageDownloads: PerformanceObserver | undefined

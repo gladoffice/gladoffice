@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-native-onnx-load"
+description = "Enables the native_onnx_load command without any pre-configured scope."
+commands.allow = ["native_onnx_load"]
+
+[[permission]]
+identifier = "deny-native-onnx-load"
+description = "Denies the native_onnx_load command without any pre-configured scope."
+commands.deny = ["native_onnx_load"]

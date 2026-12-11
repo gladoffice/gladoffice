@@ -36,6 +36,9 @@
           "text": "Word dan PowerPoint mengunduh beberapa font, seperti Lora, dari layanan font cloud Microsoft dan menggunakan salinan itu sebagai ganti font yang disematkan. Biasanya font tersebut sama. Tanpa unduhan itu, keduanya menampilkan teks dengan font pengganti."
         },
         {
+          "text": "Jika dokumen yang menyematkan font untuk tulisan Tionghoa, Jepang, atau Korea disimpan kembali di Microsoft Word, sebagian teks tebal dalam bahasa tersebut mungkin ditampilkan dengan font sistem. Ini merupakan keterbatasan Word. Untuk berjaga-jaga, pertahankan salinan yang disimpan oleh GladOffice."
+        },
+        {
           "text": "**Bagian dari tiap font yang disematkan** menyediakan pilihan **Seluruh font**, **Bagian yang dipakai**, dan **Karakter yang dipakai**. Pilihan bawaan, Karakter yang dipakai, menghasilkan file terkecil."
         },
         {

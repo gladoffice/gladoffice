@@ -1000,6 +1000,55 @@ describe('MusicXML import fidelity (schema 4)', () => {
     await roundTrip(doc)
   })
 
+  it('musicxml keeps a triplet whose third note is marked as a new start', async () => {
+    // Cádiz bar 56 as transcribed: the triplet's marks read start, stop, start
+    const n = (step: string, alter: number, d: number, type: string, more = '') =>
+      `<note><pitch><step>${step}</step>${alter ? `<alter>${alter}</alter>` : ''}<octave>4</octave></pitch><duration>${d}</duration><voice>1</voice><type>${type}</type>${more}</note>`
+    const third = (mark: string) =>
+      `<time-modification><actual-notes>3</actual-notes><normal-notes>2</normal-notes></time-modification><notations><tuplet type="${mark}"/></notations>`
+    const xml = score(
+      `<measure number="56"><attributes><divisions>12</divisions><time><beats>3</beats><beat-type>4</beat-type></time></attributes>` +
+        n('E', 0, 6, 'eighth') +
+        n('D', 1, 2, '16th', third('start')) +
+        n('E', 0, 2, '16th', third('stop')) +
+        n('D', 1, 2, '16th', third('start')) +
+        n('A', 0, 6, 'eighth') +
+        n('A', 0, 6, 'eighth') +
+        n('G', 1, 12, 'quarter') +
+        '</measure>',
+    )
+    const { doc, report } = await importMusicXml(xml)
+    expect(report.filter((r) => /tuplet|dropped|gap|overlap/.test(r.what))).toEqual([])
+    const events = track(doc, 0)
+    expect(events.map((e) => e.pitch)).toEqual([64, 63, 64, 63, 69, 69, 68])
+    expect(events[1]!.tuplet).toEqual({ n: 3, m: 2, unit: 16 })
+    full(doc)
+  })
+
+  it('musicxml closes adjacent quarter-and-eighth triplets written without a normal type', async () => {
+    const n = (step: string, d: number, type: string, mark: string) =>
+      `<note><pitch><step>${step}</step><octave>4</octave></pitch><duration>${d}</duration><voice>1</voice><type>${type}</type><time-modification><actual-notes>3</actual-notes><normal-notes>2</normal-notes></time-modification><notations><tuplet type="${mark}"/></notations></note>`
+    const xml = score(
+      `<measure number="1"><attributes><divisions>12</divisions><time><beats>2</beats><beat-type>4</beat-type></time></attributes>` +
+        n('C', 8, 'quarter', 'start') +
+        n('D', 4, 'eighth', 'stop') +
+        n('E', 8, 'quarter', 'start') +
+        n('F', 4, 'eighth', 'stop') +
+        '</measure>',
+    )
+    const { doc, report } = await importMusicXml(xml)
+    expect(report.filter((r) => /tuplet|dropped|gap|overlap/.test(r.what))).toEqual([])
+    const events = track(doc, 0)
+    const eighths = { n: 3, m: 2, unit: 8 }
+    expect(events.map((e) => [e.pitch, e.tuplet])).toEqual([
+      [60, eighths],
+      [62, undefined],
+      [64, eighths],
+      [65, undefined],
+    ])
+    full(doc)
+  })
+
   it('musicxml keeps arpeggios, staccatissimo, marcato and chord-member velocities', async () => {
     const arp = '<notations><arpeggiate/></notations>'
     const xml = score(

@@ -56,7 +56,10 @@
       <ErrorReport
         error={() => ({
           editor: tab.kind,
-          message: tab.failure === true ? t('editorLoadFailed') : (tab.failure ?? ''),
+          message:
+            tab.failure === true
+              ? (tab.failureMessage ?? t('editorLoadFailed'))
+              : (tab.failure ?? ''),
           stack: tab.failureStack,
         })}
       />

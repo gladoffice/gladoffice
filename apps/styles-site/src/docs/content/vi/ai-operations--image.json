@@ -80,7 +80,7 @@
   "1a79ebffad11ac7d": "vẽ hình chữ nhật hoặc hình elip có tô màu lên điểm ảnh của lớp, không vẽ lên mặt nạ; dùng shapeLayer để tạo hình bất kỳ có thể chỉnh sửa",
   "0cb1e86fa605d5e7": "chỉnh sửa văn bản, điểm gốc hoặc kiểu của một lớp văn bản hiện có. Văn bản mới dùng kiểu cơ sở kết hợp với các trường được chỉ định. Nếu chỉ sửa kiểu, các trường kiểu khác của từng đoạn văn bản giữ nguyên; cần chức năng vẽ chữ của trình duyệt (ứng dụng GladOffice)",
   "a6b6c47091d96aef": "tạo lớp hình dạng có thể chỉnh sửa phía trên lớp đang hoạt động, như công cụ hình dạng: hộp (x, y, width, height) cho hình chữ nhật, roundedRectangle, elip, đa giác và ngôi sao; from và to cho đường thẳng và mũi tên (đầu mũi tên ở to)",
-  "30bbd48112c9e8d6": "thêm ảnh thư viện (tên từ picture_search) hoặc ảnh người dùng đính kèm trong ứng dụng (tên \"attachment:<index>\") dưới dạng lớp mới, thu nhỏ cho vừa và căn giữa; cần thư viện ảnh GladOffice (ứng dụng)",
+  "fa559854ed6b3053": "thêm ảnh thư viện (tên từ picture_search) dưới dạng lớp mới, thu nhỏ cho vừa và căn giữa; trên dòng lệnh cũng có thể dùng tệp ảnh (đường dẫn đến tệp), còn trong ứng dụng cũng có thể dùng ảnh người dùng đính kèm (tên \"attachment:<index>\")",
   "09868e621faa9da3": "đồ họa pixel với từng điểm ảnh chính xác, không khử răng cưa: chế độ Đồ họa pixel, nét bút chì, đặt điểm ảnh theo danh sách hoặc các hàng có bảng màu, công cụ thùng sơn",
   "8c5b03e03dd27785": "xóa nền, tăng độ phân giải hoặc nâng chất lượng, chèn ảnh dưới dạng lớp, nhận dạng văn bản (OCR)",
   "4039ae21f6e84b5d": "ảnh trống mới (newImage); Thông tin của ảnh (tiêu đề, tác giả, mô tả, giấy phép, nguồn), lưu trong PNG",
@@ -104,5 +104,8 @@
   "a1bf6af62053c5a6": "đưa tệp ảnh (theo đường dẫn) vào dưới dạng lớp mới, thu nhỏ cho vừa và căn giữa",
   "f50ccc2ab1aab296": "Xóa nền › Theo màu, không dùng mô hình: biến điểm ảnh của lớp gần với màu đã chọn thành trong suốt, chỉ các điểm nối tới mép ảnh (fromEdges, mặc định) hoặc tất cả; làm mềm biên cắt. Từ chối nếu không có điểm ảnh nào gần màu đó",
   "e48f764f45d13d00": "Nhận dạng văn bản (OCR): đọc chữ trên ảnh như đang hiển thị, trong hộp vùng chọn nếu có, rồi trả về kết quả (mỗi dòng chữ một dòng, dòng trống giữa các khối); addLayers còn thêm mỗi dòng vào đúng vị trí dưới dạng lớp văn bản. Mất vài giây; cần bộ nhận dạng văn bản và các tệp ngôn ngữ chạy trong ứng dụng GladOffice",
-  "4f8fe39e8231c4ca": "ảnh trống ở kích thước này: thao tác đầu tiên của lô, trên ảnh mới chưa có lịch sử (image apply: tệp chưa tồn tại)"
+  "4f8fe39e8231c4ca": "ảnh trống ở kích thước này: thao tác đầu tiên của lô, trên ảnh mới chưa có lịch sử (image apply: tệp chưa tồn tại)",
+  "c073d2331fe82abe": "Ảnh › Tự động chỉnh tông màu: chỉnh mức theo biểu đồ phân bố của lớp (cắt 0.1 % ở mỗi đầu, dùng cùng các điểm cho mọi kênh và chỉnh gamma về màu xám trung tính ở giữa dải sáng); không làm lệch màu, chỉ áp dụng trong vùng chọn",
+  "9c598aa4dc6896d9": "Ảnh › Tự động chỉnh màu: khử ám màu (xác định hệ số khuếch đại cho từng kênh dựa trên tông trung gian), rồi chỉnh độ tương phản như lệnh Tự động chỉnh tông màu; chỉ áp dụng trong vùng chọn",
+  "2fcc876b193f8675": "Ảnh › Tự động cải thiện ảnh: đo độ phơi sáng, độ ám màu, độ nhiễu và mức độ thiếu nét, rồi áp dụng các điều chỉnh cần thiết theo thứ tự Giảm nhiễu → Mức → Nhiệt độ màu/Sắc độ → Mặt nạ làm nét trong một bước. Với tùy chọn analyse, lệnh trả về kết quả phân tích và các giá trị dự kiến mà không thay đổi gì"
 }

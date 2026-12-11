@@ -431,6 +431,8 @@ export default {
   'dialogs.ocr.submit': 'Reconocer',
   'dialogs.ocr.done':
     'OCR finalizado: {pages} página(s) procesada(s), {skipped} omitida(s), {words} palabras.',
+  'dialogs.ocr.unread':
+    'No se pudo leer el contenido de {pages} página(s), que no contienen texto.',
   'dialogs.extractText.title': 'Extraer texto',
   'dialogs.extractText.submit': 'Extraer',
   'dialogs.extractText.copy': 'Copiar',
@@ -918,10 +920,9 @@ export default {
   'aiSteps.fieldsList': 'Campos de formulario leídos',
   'aiSteps.notesList': 'Comentarios leídos',
   'aiSteps.imagesList': 'Imágenes leídas',
-  // English until Dot translates them (TODO.md, PDF dock step summaries)
-  'aiSteps.attachmentAddNamed': 'Attached the file {text}',
-  'aiSteps.attachmentNotSaved': 'Did not save the attached file {text}',
-  'aiSteps.imagesNotSaved': 'Saved no images',
+  'aiSteps.attachmentAddNamed': 'Archivo {text} adjuntado',
+  'aiSteps.attachmentNotSaved': 'Adjunto {text} no guardado',
+  'aiSteps.imagesNotSaved': 'No se guardó ninguna imagen',
   'aiSteps.bookmarksList': 'Marcadores leídos',
   'aiSteps.navigate': 'Mostrado: {pages}',
   'aiSteps.rotate': 'Girado: {pages}',

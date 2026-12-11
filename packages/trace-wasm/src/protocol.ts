@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Messages between the Trace image client and its worker.
+import type { NativeTraceMeta } from './native'
 import type { TraceSettings } from './settings'
 import type { ImageKind, Rgba, TraceResult } from './types'
 
@@ -25,3 +26,18 @@ export type Response =
   | { type: 'traced'; result: TraceResult; ms: number }
   | { type: 'tuned'; settings: TraceSettings }
   | { type: 'error'; message: string }
+
+/**
+ * The desktop app's native tracer (native.ts): the page turns it on before the first request,
+ * the worker asks the page for each trace, the page answers with the text's bytes or why not.
+ */
+export type NativeOn = { type: 'native' }
+export type NativeCall = {
+  type: 'native-trace'
+  call: number
+  labels: Uint32Array
+  meta: NativeTraceMeta
+}
+export type NativeReply = { type: 'native-reply'; call: number } & (
+  { text: Uint8Array } | { error: string }
+)

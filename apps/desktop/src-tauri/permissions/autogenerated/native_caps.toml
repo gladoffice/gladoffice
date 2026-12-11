@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-native-caps"
+description = "Enables the native_caps command without any pre-configured scope."
+commands.allow = ["native_caps"]
+
+[[permission]]
+identifier = "deny-native-caps"
+description = "Denies the native_caps command without any pre-configured scope."
+commands.deny = ["native_caps"]

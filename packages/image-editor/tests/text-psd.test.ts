@@ -1,44 +1,77 @@
 // SPDX-License-Identifier: Apache-2.0
 // A text layer as a Photoshop type layer (docs/spec/image-editor.md, Tools › Text stays
 // editable: Saving and Opening).
+import { readPsd } from 'ag-psd'
 import { describe, expect, it } from 'vitest'
 import type { LayerData } from '../src/codec'
 import { decodePsd, encodePsd } from '../src/formats/psd'
-import { familyOf, textFromPsd } from '../src/formats/psd-text'
+import { familyOf, textFromPsd, textsFromXmp } from '../src/formats/psd-text'
 import type { Affine } from '../src/text/affine'
 import type { TextSource } from '../src/text/commit'
 import { runsOf, type RunStyle } from '../src/text/runs'
 import { solid } from './harness'
 
-const A: RunStyle = { font: 'Noto Sans', size: 20, bold: false, italic: false, underline: false, color: '#112233' }
+const A: RunStyle = {
+  font: 'Noto Sans',
+  size: 20,
+  bold: false,
+  italic: false,
+  underline: false,
+  color: '#112233',
+}
 
 describe('PSD type layers', () => {
   it('PSD round trip of runs keeps the runs and the pixels', () => {
     const pixels = solid(40, 30, [0, 0, 0, 0])
     // the lettering's pixels: a block where the text was drawn
-    for (let y = 6; y < 20; y++) for (let x = 4; x < 30; x++) pixels.data.set([17, 34, 51, 255], (y * 40 + x) * 4)
+    for (let y = 6; y < 20; y++)
+      for (let x = 4; x < 30; x++) pixels.data.set([17, 34, 51, 255], (y * 40 + x) * 4)
     const runs = [
       { text: 'one ', style: A },
       { text: 'two', style: { ...A, size: 28, bold: true, color: '#ff0000' } },
       { text: '\nthree', style: { ...A, italic: true, underline: true } },
     ]
     const source: TextSource = {
-      spec: { x: 4, y: 5, value: 'one two\nthree', ...A, runs, box: { extra: { vertical: false, strokeWidth: 2, strokeColor: '#00ff00' }, css: '' } },
+      spec: {
+        x: 4,
+        y: 5,
+        value: 'one two\nthree',
+        ...A,
+        runs,
+        box: { extra: { vertical: false, strokeWidth: 2, strokeColor: '#00ff00' }, css: '' },
+      },
       box: [4, 6, 30, 20],
     }
     const layers: LayerData[] = [
-      { name: 'Background', visible: true, opacity: 1, pixels: solid(40, 30, [255, 255, 255, 255]) },
+      {
+        name: 'Background',
+        visible: true,
+        opacity: 1,
+        pixels: solid(40, 30, [255, 255, 255, 255]),
+      },
       { name: 'one two', visible: true, opacity: 1, pixels, text: source },
     ]
     const back = decodePsd(encodePsd(layers, 40, 30, solid(40, 30, [255, 255, 255, 255])))
     const text = back.layers[1]!.text!
     expect(text).toBeDefined()
     expect(runsOf(text.spec)).toEqual(runs)
-    expect(text.spec).toMatchObject({ x: 4, y: 5, value: 'one two\nthree', font: 'Noto Sans', size: 20 })
-    expect(text.spec.box.extra).toMatchObject({ vertical: false, strokeWidth: 2, strokeColor: '#00ff00' })
+    expect(text.spec).toMatchObject({
+      x: 4,
+      y: 5,
+      value: 'one two\nthree',
+      font: 'Noto Sans',
+      size: 20,
+    })
+    expect(text.spec.box.extra).toMatchObject({
+      vertical: false,
+      strokeWidth: 2,
+      strokeColor: '#00ff00',
+    })
     expect(text.box).toEqual([4, 6, 30, 20])
     // the pixels as drawn
-    expect([...back.layers[1]!.pixels.data.subarray((10 * 40 + 10) * 4, (10 * 40 + 10) * 4 + 4)]).toEqual([17, 34, 51, 255])
+    expect([
+      ...back.layers[1]!.pixels.data.subarray((10 * 40 + 10) * 4, (10 * 40 + 10) * 4 + 4),
+    ]).toEqual([17, 34, 51, 255])
     expect(back.layers[1]!.pixels.data[3]).toBe(0)
   })
 
@@ -51,7 +84,8 @@ describe('PSD type layers', () => {
 
   it("PSD round trip keeps a text's transform", () => {
     const pixels = solid(40, 30, [0, 0, 0, 0])
-    for (let y = 6; y < 20; y++) for (let x = 4; x < 30; x++) pixels.data.set([17, 34, 51, 255], (y * 40 + x) * 4)
+    for (let y = 6; y < 20; y++)
+      for (let x = 4; x < 30; x++) pixels.data.set([17, 34, 51, 255], (y * 40 + x) * 4)
     // turned a quarter clockwise and flipped, about a point of its own
     const transform: Affine = [0, 1, 1, 0, 3, -2]
     const source: TextSource = {
@@ -60,34 +94,211 @@ describe('PSD type layers', () => {
       transform,
     }
     const layers: LayerData[] = [
-      { name: 'Background', visible: true, opacity: 1, pixels: solid(40, 30, [255, 255, 255, 255]) },
+      {
+        name: 'Background',
+        visible: true,
+        opacity: 1,
+        pixels: solid(40, 30, [255, 255, 255, 255]),
+      },
       { name: 'Hi', visible: true, opacity: 1, pixels, text: source },
     ]
-    const back = decodePsd(encodePsd(layers, 40, 30, solid(40, 30, [255, 255, 255, 255]))).layers[1]!.text!
+    const back = decodePsd(encodePsd(layers, 40, 30, solid(40, 30, [255, 255, 255, 255])))
+      .layers[1]!.text!
     expect(back.spec).toMatchObject({ value: 'Hi', size: 20 })
     expect(back.transform!.slice(0, 4)).toEqual([0, 1, 1, 0])
     // drawn where it was: its anchor lands on the same picture point
     expect(anchorOf(back)).toEqual(anchorOf(source))
     // a text without a transform keeps none
-    const plain = decodePsd(encodePsd([layers[0]!, { ...layers[1]!, text: { ...source, transform: undefined } }], 40, 30, solid(40, 30, [255, 255, 255, 255])))
+    const plain = decodePsd(
+      encodePsd(
+        [layers[0]!, { ...layers[1]!, text: { ...source, transform: undefined } }],
+        40,
+        30,
+        solid(40, 30, [255, 255, 255, 255]),
+      ),
+    )
     expect(plain.layers[1]!.text!.transform).toBeUndefined()
+  })
+
+  it('a text on a path reopens on its path from a PSD', () => {
+    const pixels = solid(40, 30, [0, 0, 0, 0])
+    // drawn with its box at (4, 6), its lettering since moved 2 px right
+    for (let y = 6; y < 20; y++)
+      for (let x = 6; x < 32; x++) pixels.data.set([17, 34, 51, 255], (y * 40 + x) * 4)
+    const a = (x: number, y: number) => ({ x, y, in: null, out: null, smooth: false })
+    const path = {
+      path: {
+        closed: false,
+        anchors: [a(4, 20), { ...a(30, 20), in: [20, 10] as [number, number] }],
+      },
+      offset: 3,
+    }
+    const source: TextSource = {
+      spec: { x: 4, y: 5, value: 'Hi', ...A, box: { extra: {}, css: '' }, path },
+      box: [4, 6, 30, 20],
+    }
+    const plain: TextSource = {
+      spec: { x: 4, y: 5, value: 'Ho', ...A, box: { extra: {}, css: '' } },
+      box: [4, 6, 30, 20],
+    }
+    const layers: LayerData[] = [
+      { name: 'Hi', visible: true, opacity: 1, pixels, text: source },
+      { name: 'Ho', visible: true, opacity: 1, pixels: solid(40, 30, [0, 0, 0, 255]), text: plain },
+    ]
+    const back = decodePsd(encodePsd(layers, 40, 30, solid(40, 30, [255, 255, 255, 255])))
+    // the path where the lettering is now: moved with it, its offset kept
+    expect(back.layers[0]!.text!.spec.path).toEqual({
+      path: { closed: false, anchors: [a(6, 20), { ...a(32, 20), in: [22, 10] }] },
+      offset: 3,
+    })
+    expect(back.layers[1]!.text!.spec.path).toBeUndefined()
+  })
+
+  it("PSD round trip keeps a paragraph text's frame", () => {
+    const pixels = solid(40, 30, [0, 0, 0, 0])
+    for (let y = 6; y < 20; y++)
+      for (let x = 4; x < 30; x++) pixels.data.set([17, 34, 51, 255], (y * 40 + x) * 4)
+    const source: TextSource = {
+      spec: {
+        x: 4,
+        y: 5,
+        value: 'Hi there',
+        ...A,
+        box: { extra: {}, css: '' },
+        frame: { width: 26, height: 20 },
+      },
+      box: [4, 6, 30, 20],
+    }
+    const bytes = encodePsd(
+      [{ name: 'Hi', visible: true, opacity: 1, pixels, text: source }],
+      40,
+      30,
+      solid(40, 30, [255, 255, 255, 255]),
+    )
+    // Photoshop's box text: the frame from the transform's origin, the box's top-left
+    const psd = readPsd(bytes, { skipCompositeImageData: true, skipThumbnail: true })
+    expect(psd.children![0]!.text).toMatchObject({ shapeType: 'box', boxBounds: [0, 0, 26, 20] })
+    expect(psd.children![0]!.text!.transform!.slice(4)).toEqual([4, 5])
+    const back = decodePsd(bytes).layers[0]!.text!.spec
+    expect(back).toMatchObject({ x: 4, y: 5, frame: { width: 26, height: 20 } })
+  })
+
+  it("PSD round trip keeps a vertical paragraph text's columns", () => {
+    const pixels = solid(60, 60, [0, 0, 0, 0])
+    for (let y = 5; y < 50; y++)
+      for (let x = 10; x < 50; x++) pixels.data.set([17, 34, 51, 255], (y * 60 + x) * 4)
+    const source: TextSource = {
+      spec: {
+        x: 50,
+        y: 5,
+        value: '漢字漢字漢字',
+        ...A,
+        box: { extra: { vertical: true }, css: '' },
+        frame: { width: 40, height: 45 },
+      },
+      box: [10, 5, 50, 50],
+    }
+    const bytes = encodePsd(
+      [{ name: 'V', visible: true, opacity: 1, pixels, text: source }],
+      60,
+      60,
+      solid(60, 60, [255, 255, 255, 255]),
+    )
+    // Photoshop sees point text; the frame is in the GladOffice record, so the columns come back here
+    const psd = readPsd(bytes, { skipCompositeImageData: true, skipThumbnail: true })
+    expect(psd.children![0]!.text!.shapeType).not.toBe('box')
+    const back = decodePsd(bytes).layers[0]!.text!.spec
+    expect(back).toMatchObject({ x: 50, y: 5, frame: { width: 40, height: 45 } })
+    expect(back.box.extra.vertical).toBe(true)
+  })
+
+  it("PSD round trip keeps a text's warp", () => {
+    const pixels = solid(40, 30, [0, 0, 0, 0])
+    for (let y = 6; y < 20; y++)
+      for (let x = 4; x < 30; x++) pixels.data.set([17, 34, 51, 255], (y * 40 + x) * 4)
+    const warp = { style: 'flag' as const, bend: -30, h: 20, v: -10, vertical: true }
+    const source: TextSource = {
+      spec: { x: 4, y: 5, value: 'Hi', ...A, box: { extra: {}, css: '' }, warp },
+      box: [4, 6, 30, 20],
+    }
+    const bytes = encodePsd(
+      [{ name: 'Hi', visible: true, opacity: 1, pixels, text: source }],
+      40,
+      30,
+      solid(40, 30, [255, 255, 255, 255]),
+    )
+    const psd = readPsd(bytes, { skipCompositeImageData: true, skipThumbnail: true })
+    expect(psd.children![0]!.text!.warp).toMatchObject({
+      style: 'flag',
+      value: -30,
+      perspective: 20,
+      perspectiveOther: -10,
+      rotate: 'vertical',
+    })
+    expect(decodePsd(bytes).layers[0]!.text!.spec.warp).toEqual(warp)
+    // a style we do not draw opens unwarped
+    const data = { ...psd.children![0]!.text!, warp: { style: 'cylinder' as const, value: 20 } }
+    expect(textFromPsd(data, pixels)!.spec.warp).toBeUndefined()
+  })
+
+  it('PSD round trip keeps a Photoshop warp we do not draw while the text is not redrawn', () => {
+    const pixels = solid(40, 30, [0, 0, 0, 0])
+    for (let y = 6; y < 20; y++)
+      for (let x = 4; x < 30; x++) pixels.data.set([17, 34, 51, 255], (y * 40 + x) * 4)
+    const cylinder = { style: 'cylinder' as const, value: 20, perspective: 0, perspectiveOther: 0 }
+    const text = textFromPsd(
+      { text: 'Hi', transform: [1, 0, 0, 1, 4, 20], style: { fontSize: 20 }, warp: cylinder },
+      pixels,
+    )!
+    expect(text.spec.warp).toBeUndefined()
+    const bytes = encodePsd(
+      [{ name: 'Hi', visible: true, opacity: 1, pixels, text }],
+      40,
+      30,
+      solid(40, 30, [255, 255, 255, 255]),
+    )
+    const psd = readPsd(bytes, { skipCompositeImageData: true, skipThumbnail: true })
+    expect(psd.children![0]!.text!.warp).toMatchObject({ style: 'cylinder', value: 20 })
+  })
+
+  it("a damaged GladOffice record in a PSD's XMP opens the texts as point text", () => {
+    expect(textsFromXmp('<gladoffice:texts>%7B%22oops</gladoffice:texts>')).toEqual(new Map())
+    expect(textsFromXmp(undefined)).toEqual(new Map())
+    const bad = encodeURIComponent(
+      JSON.stringify({ 1: { path: { closed: false, anchors: 'no' }, offset: 1 } }),
+    )
+    expect(textsFromXmp(`<gladoffice:texts>${bad}</gladoffice:texts>`)).toEqual(new Map())
   })
 
   it("a Photoshop type layer's turn becomes its text's transform", () => {
     // 10 pt scaled twice and turned a quarter clockwise, its anchor at (50, 60)
-    const text = textFromPsd({ text: 'Hi', transform: [0, 2, -2, 0, 50, 60], style: { fontSize: 10 } }, solid(80, 80, [0, 0, 0, 0]))!
+    const text = textFromPsd(
+      { text: 'Hi', transform: [0, 2, -2, 0, 50, 60], style: { fontSize: 10 } },
+      solid(80, 80, [0, 0, 0, 0]),
+    )!
     expect(text.spec.size).toBe(20)
-    expect(text.transform!.map((v) => Math.round(v * 1000) / 1000 + 0)).toEqual([0, 1, -1, 0, 110, 10])
+    expect(text.transform!.map((v) => Math.round(v * 1000) / 1000 + 0)).toEqual([
+      0, 1, -1, 0, 110, 10,
+    ])
     expect(anchorOf(text)).toEqual([50, 60])
     // a plain scale stays in the sizes, without a transform
-    expect(textFromPsd({ text: 'Hi', transform: [2, 0, 0, 2, 50, 60], style: { fontSize: 10 } }, solid(80, 80, [0, 0, 0, 0]))!.transform).toBeUndefined()
+    expect(
+      textFromPsd(
+        { text: 'Hi', transform: [2, 0, 0, 2, 50, 60], style: { fontSize: 10 } },
+        solid(80, 80, [0, 0, 0, 0]),
+      )!.transform,
+    ).toBeUndefined()
   })
 
   it('a Photoshop font name gives its family and style', () => {
     expect(familyOf('ArialMT')).toEqual({ family: 'Arial', bold: false, italic: false })
     expect(familyOf('Arial-BoldItalicMT')).toEqual({ family: 'Arial', bold: true, italic: true })
     expect(familyOf('TimesNewRomanPSMT').family).toBe('Times New Roman')
-    expect(familyOf('SourceHanSansCN-Regular')).toEqual({ family: 'Source Han Sans CN', bold: false, italic: false })
+    expect(familyOf('SourceHanSansCN-Regular')).toEqual({
+      family: 'Source Han Sans CN',
+      bold: false,
+      italic: false,
+    })
     expect(familyOf('MyriadPro-Bold')).toEqual({ family: 'Myriad Pro', bold: true, italic: false })
     // a family name stays as it is
     expect(familyOf('Noto Sans').family).toBe('Noto Sans')

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Batch images (docs/spec/conversions.md, 4): plan the size, convert one file at a time
+// Batch images (docs/spec/conversions.md, 4): plan the size, convert several files at once
 // through injected codecs, name the outputs, skip what cannot be read, honour Cancel and
 // pack one ZIP (stored, the pictures are compressed already).
 import { unzipSync } from 'fflate'
@@ -174,6 +174,58 @@ describe('batch pictures', () => {
     expect((await batchOutput(result.files))!.name).toBe('ok.jpg')
   })
 
+  it('pictures convert in parallel up to the limit and come back in input order', async () => {
+    let running = 0
+    let most = 0
+    const codec = fakeCodec()
+    const decode = codec.decode.getMockImplementation()!
+    codec.decode.mockImplementation(async (f: File) => {
+      most = Math.max(most, ++running)
+      // the first files take longest, so they finish last
+      await new Promise((done) => setTimeout(done, 40 - Number(f.name.split('.')[0]) * 5))
+      running--
+      return decode(f)
+    })
+    const names = ['1.png', '2.png', '3.png', '4.png', '5.png', '6.png']
+    const progress: number[] = []
+    const result = await convertPictures(
+      names.map((n) => file(n, n === '3.png' ? 'garbage' : '4x4')),
+      {
+        target: 'jpeg',
+        resize: { mode: 'none' },
+        concurrency: 3,
+        progress: (n) => progress.push(n),
+      },
+      codec,
+    )
+    expect(most).toBe(3)
+    expect(progress).toEqual([1, 2, 3, 4, 5, 6])
+    // one unreadable picture does not stop the others
+    expect(result.skipped).toEqual([{ name: '3.png', reason: 'not a picture' }])
+    expect(result.files.map((f) => f.name)).toEqual(['1.jpg', '2.jpg', '4.jpg', '5.jpg', '6.jpg'])
+  })
+
+  it('a picture over the bytes budget converts alone', async () => {
+    let running = 0
+    const beside: Record<string, number> = {}
+    const codec = fakeCodec()
+    codec.decode.mockImplementation(async (f: File) => {
+      beside[f.name] = ++running
+      await new Promise((done) => setTimeout(done, 10))
+      running--
+      return { pixels: { width: 1, height: 1, data: new Uint8ClampedArray(4) }, type: 'image/png' }
+    })
+    const big = new File([new Uint8Array(65 * 2 ** 20)], 'big.psd')
+    await convertPictures(
+      [file('1.png', '1x1'), big, file('2.png', '1x1'), file('3.png', '1x1')],
+      { target: 'png', resize: { mode: 'none' }, concurrency: 4 },
+      codec,
+    )
+    // the layered PSD waits until nothing runs, and nothing starts beside it
+    expect(beside['big.psd']).toBe(1)
+    expect(beside['2.png']).toBe(1)
+  })
+
   it('Cancel stops after the current file', async () => {
     const cancel = new AbortController()
     const codec = fakeCodec((name) => {
@@ -188,10 +240,11 @@ describe('batch pictures', () => {
         resize: { mode: 'none' },
         signal: cancel.signal,
         progress: (n) => progress.push(n),
+        concurrency: 2,
       },
       codec,
     )
-    // the second file still finishes; nothing after it starts
+    // the running files still finish; nothing after them starts
     expect(result.canceled).toBe(true)
     expect(result.files.map((f) => f.name)).toEqual(['1.png', '2.png'])
     expect(codec.decode).toHaveBeenCalledTimes(2)

@@ -12,7 +12,16 @@
 // Alpha Auto adjustments (owner, 2026-12-10). Their code already loads on use (AutoRow, AutoEnhance
 // and auto-enhance chunks, adjust/auto.ts in the registry chunk, agent/auto.ts in the assistant
 // surface), but this total counts lazy chunks too. The next image editor feature fits inside it.
-export const IMAGE_EDITOR_BROTLI = 272 * 1024
+// owner-approved, 2026-12-10 (272 → 289 KiB; measured 288.4 KiB on int/b38z): the owner moved the
+// Image Move proposals (Warp Text, paragraph and path text, shape layers, the Move tool's layer
+// list), Blur Background, Remove Scratches & Dust and Smart Denoise from Beta into Alpha the same
+// day (owner decision, 2026-12-10). The one raise for that batch, made after moving code out:
+// Remove Scratches' patch fill runs only in the filter worker, scaleMask is a module of its own,
+// Colorize (Beta) is left out of the build; what is left all loads on use (WarpText, warp,
+// on-path, remove-scratches, blur-background, the assistant surface's new ops). The owner's rule
+// with it: the next feature added to the image editor first moves other code out to make room;
+// this budget and the first-open cap below are not raised again
+export const IMAGE_EDITOR_BROTLI = 289 * 1024
 /**
  * docs/spec/image-editor.md (Full image editor, Budgets): the image editor's first open
  * (`editor-preload.json` → `opening.image`), Brotli: its size at the end of the tools series
@@ -48,7 +57,11 @@ export const IMAGE_EDITOR_BROTLI = 272 * 1024
 // coordinator, 2026-12-10 (99,300 → 100,000 B; measured 99,942 B): the Auto adjustments menu
 // rows, their disabled tooltip and the dialog eyedropper wiring, which the Image menu needs at
 // once; the adjustments themselves load on use
-export const PICTURE_FIRST_OPEN_BROTLI = 100_000
+// owner-approved, 2026-12-10 (100,000 → 100,700 B; measured 100,619 B on int/b38z), in the same raise
+// as the whole editor's: what the moved Beta batch needs on the open screen, the Text tool's
+// press that tells a paragraph frame from a click, the Move tool's right-click layer list, the
+// tiled models' shared job state and the Filter menu's two new rows and their words
+export const PICTURE_FIRST_OPEN_BROTLI = 100_700
 const PICTURE_PATCH_BROTLI = 20 * 1024
 const pictureModule = /packages\/image-editor\/src\//
 const patchModule = /packages\/image-editor\/src\/patch(?:match|\.worker)\.ts/

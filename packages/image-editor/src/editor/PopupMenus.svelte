@@ -4,7 +4,7 @@
   import { menuAt } from '@gladoffice/ui/menu-position'
   import Icon from '../Icon.svelte'
   import { lateText } from '../late/strings.svelte'
-  import { captureSelection, choose, layersModel } from './commands'
+  import { captureSelection, choose, layersModel, selectLayer } from './commands'
   import { smartUpscale } from './actions'
   import { closePopups } from './popups'
   import type { EditorState } from './state.svelte'
@@ -85,6 +85,38 @@
         {ed.t('toolNext')}
       {/if}
     </div>
+  </div>
+{/if}
+{#if ed.menu?.id === 'layers'}
+  <!-- Move's right-click: the layers under the pointer, the topmost first (Tools › Move) -->
+  <div
+    class="gladoffice-menu pe-popup"
+    role="menu"
+    aria-label={ed.t('layersHere')}
+    {@attach menuAt({ x: ed.menu.x, y: ed.menu.y })}
+    bind:this={ed.popup}
+    data-pe-menu="layers"
+  >
+    {#each ed.menu.layers ?? [] as i (i)}
+      {@const layer = ed.doc.layers[i]}
+      {#if layer}
+        <button
+          type="button"
+          role="menuitemradio"
+          aria-checked={i === ed.doc.active}
+          onclick={() => {
+            closePopups(ed)
+            if (ed.doc.layers[i] === layer) selectLayer(ed, i)
+          }}
+          data-pe-layer-pick={i}
+          ><span class="gladoffice-menu-label"
+            ><span class="gladoffice-menu-check" aria-hidden="true"
+              >{i === ed.doc.active ? '✓' : ''}</span
+            >{layer.name}</span
+          ></button
+        >
+      {/if}
+    {/each}
   </div>
 {/if}
 {#if ed.menu?.id === 'adjustment'}

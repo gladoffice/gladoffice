@@ -6,7 +6,9 @@
  * the owner uploads its pack (docs/spec/scene3d.md, Model library), the SVG asset library
  * until its first pack is published (docs/spec/svg-asset-library.md, 14), and the speech files
  * until their pack is published (docs/spec/tts.md, 6), and the image editor's AI fill model
- * until its pack is published (docs/spec/image-editor.md, Content-aware fill, AI mode), and the
+ * until its pack is published (docs/spec/image-editor.md, Content-aware fill, AI mode), and its
+ * Colorize model until its pack is published (docs/spec/image-editor.md, Colorize), and its
+ * Smart Denoise model until its pack is published (docs/spec/image-editor.md, Smart Denoise), and the
  * video templates' motion previews until their first pack is published (docs/spec/
  * architecture.md, Templates, Motion previews), and the classical MusicXML scores until their
  * first pack is published (docs/spec/music-library.md, MusicXML pack); then remove its folder.
@@ -16,6 +18,8 @@ export const OPTIONAL_FOLDERS = [
   'apps/svg/library/',
   'packages/tts/files/',
   'packages/cutout/inpaint/',
+  'packages/cutout/colorize/',
+  'packages/cutout/denoise/',
   'packages/templates/assets/motion/',
   'packages/music-library/library/scores/',
 ]

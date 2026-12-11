@@ -2,11 +2,18 @@
 // The staff as VexFlow draws it (docs/spec/music.md, Editor). jsdom has no canvas, so
 // text metrics come from a stub; line positions do not depend on them.
 import { beforeAll, describe, expect, it } from 'vitest'
-import { newScore, parseKey, parseMusicFile, serializeText, type NoteEvent } from '@gladoffice/music-core'
+import {
+  newScore,
+  parseKey,
+  parseMusicFile,
+  serializeText,
+  type NoteEvent,
+} from '@gladoffice/music-core'
 import sample from '../../../fixtures/music/morning-light.gladmusic?raw'
 import { MARGIN } from '../src/layout'
 import { layoutScore } from '../src/full-score'
 import { drawSystem, staveNotes, type SystemSpec } from '../src/notation'
+import { REST_INK } from '../src/notation-notes'
 import { fromNote } from '../src/staff-events'
 
 beforeAll(() => {
@@ -141,6 +148,79 @@ describe('music notation', () => {
     const centre = box.x + box.w / 2
     const notesX = bars[0]!.notesX
     expect(centre).toBeGreaterThan(notesX + 60)
+  })
+
+  it('moves a rest of one voice clear of the other voice notes, by whole staff spaces', () => {
+    const ink: Record<number, [number, number]> = {
+      1: REST_INK.w,
+      4: REST_INK.q,
+      8: REST_INK['8'],
+    }
+    const drawn = (events: NoteEvent[], timeSig: [number, number] = [4, 4]) => {
+      const { bars } = draw({ ...system(events), timeSig })
+      const staff = bars[0]!.staves[0]!
+      return { staff, space: (staff.bottom - staff.top) / 4, mid: (staff.top + staff.bottom) / 2 }
+    }
+    const clear = (events: NoteEvent[], timeSig?: [number, number]) => {
+      const { staff, space, mid } = drawn(events, timeSig)
+      const rests = staff.events.filter((e) => e.rest)
+      for (const rest of rests) {
+        const own = events.find((e) => e.pitch === null && (e.voice ?? 1) === rest.voice)!
+        const [below, above] = ink[own.dur.base]!
+        const heads = staff.events
+          .filter((e) => !e.rest && e.voice !== rest.voice)
+          .filter((e) => e.start < rest.start + rest.ticks && rest.start < e.start + e.ticks)
+          .flatMap((e) => e.heads)
+        const y = rest.heads[0]!
+        // screen y grows downwards: voice 1 rests sit above, voice 2 rests below
+        if (rest.voice % 2) expect(y + below * space).toBeLessThan(Math.min(...heads) - space / 2)
+        else expect(y - above * space).toBeGreaterThan(Math.max(...heads) + space / 2)
+        const home = rest.ticks >= 192 ? mid - space : mid
+        const spaces = Math.abs(y - home) / space
+        expect(spaces).toBeCloseTo(Math.round(spaces), 5)
+        expect(spaces).toBeGreaterThan(0.99)
+      }
+      return rests.length
+    }
+    // Sweet Dreams bar 24: the inner voice's eighth rests under B4 and A4
+    expect(
+      clear(
+        [
+          n(71, 4, { tie: true }),
+          n(71, 8, { dur: { base: 8, dots: 1 } }),
+          n(69, 16),
+          n(69, 4),
+          ...[64, 61, 62].flatMap((pitch) => [
+            n(null, 8, { voice: 2 }),
+            n(pitch, 8, { voice: 2, chord: [pitch + 3] }),
+          ]),
+        ],
+        [3, 4],
+      ),
+    ).toBe(3)
+    expect(clear([n(null, 4), n(84, 4), n(83, 2), n(81, 1, { voice: 2 })])).toBe(1)
+    expect(clear([n(62, 4), n(60, 4), n(64, 2), n(null, 1, { voice: 2 })])).toBe(1)
+    // a lower voice's quarter rest under C4 (a ledger line), D4 and F5
+    for (const pitch of [60, 62, 77])
+      expect(
+        clear([
+          n(pitch, 4),
+          n(pitch, 4),
+          n(pitch, 2),
+          n(null, 4, { voice: 2 }),
+          n(55, 4, { voice: 2 }),
+          n(55, 2, { voice: 2 }),
+        ]),
+      ).toBe(1)
+    const v3 = [n(null, 4, { voice: 3 }), n(69, 4, { voice: 3 }), n(69, 2, { voice: 3 })]
+    // three voices: voice 3's rest clears voice 2's G4, voice 1's clears both, outermost
+    expect(clear([n(null, 4), n(72, 4), n(72, 2), n(67, 1, { voice: 2 }), ...v3])).toBe(2)
+    // voices 1 and 3 resting with no other voice sounding: voice 1's above voice 3's
+    const { staff: s13, space } = drawn([n(null, 4), n(72, 4), n(72, 2), ...v3])
+    const [r1, r3] = [1, 3].map((v) => s13.events.find((e) => e.rest && e.voice === v)!.heads[0]!)
+    expect(r3! - r1!).toBeGreaterThanOrEqual((REST_INK.q[0] + REST_INK.q[1]) * space)
+    const { staff, mid } = drawn([n(72, 4), n(null, 4), n(72, 2)])
+    expect(staff.events[1]!.heads[0]).toBeCloseTo(mid, 5)
   })
 
   it('anchors a tie at the noteheads it joins, on the side away from the stems', () => {

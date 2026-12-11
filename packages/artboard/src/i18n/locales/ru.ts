@@ -2185,7 +2185,7 @@ export default {
   // OpenH264 from Cisco (English until translated; {credit} is never translated)
   'Encoded with {credit}': 'Закодировано с помощью {credit}',
   'Turn on “{credit}” in Settings › Video export to write MP4.':
-    'Turn on “{credit}” in Settings › Video export to write MP4.',
+    'Чтобы сохранить видео в формате MP4, включите «{credit}» в меню «Настройки › Экспорт видео».',
   'Or turn on “{credit}” in Settings › Video export to write MP4.':
     'Или включите «{credit}» в меню «Настройки › Экспорт видео» для сохранения в MP4.',
   'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.':

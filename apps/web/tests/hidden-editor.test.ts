@@ -8,7 +8,14 @@ import {
   type EditorHandle,
   type OfficeFile,
 } from '@gladoffice/platform'
+import { pageSheetsEngines } from '@gladoffice/platform/native-sheets-engines'
 import { openHidden } from '../src/hidden-editor'
+
+const ended = vi.hoisted(() => [] as string[][])
+vi.mock('@gladoffice/platform/native-sheets-engines', async (original) => ({
+  ...(await original<object>()),
+  endSheetsEngines: vi.fn(async (ids: Set<string>) => void ended.push([...ids])),
+}))
 
 // the runtime's channel is the platform's; node's ports behave like the browser's here
 vi.stubGlobal('MessageChannel', MessageChannel)
@@ -213,6 +220,33 @@ it('an island kind mounts in a hidden frame and talks only to its caller', async
   // gone when dispose settles
   expect(document.querySelector('iframe')).toBeNull()
   await vi.waitFor(() => expect(received.some((message) => message.type === 'dispose')).toBe(true))
+})
+
+it("a hidden frame's native spreadsheet engines end with it", async () => {
+  ended.length = 0
+  const opening = openHidden(source('Data.xlsx'), 'sheets', { lang: 'en', retryMs: 5 })
+  const frame = await vi.waitFor(() => {
+    const found = document.querySelector('iframe')
+    if (!found) throw new Error('no frame yet')
+    return found
+  })
+  const post = vi.fn()
+  Object.defineProperty(frame.contentWindow!, 'postMessage', { value: post, configurable: true })
+  window.dispatchEvent(
+    new MessageEvent('message', {
+      origin: location.origin,
+      source: frame.contentWindow,
+      data: { type: 'ready' },
+    }),
+  )
+  await vi.waitFor(() => expect(post).toHaveBeenCalled())
+  const port = (post.mock.calls[0]![2] as MessagePort[])[0]!
+  // the editor starts an engine, then never gets to dispose it
+  pageSheetsEngines(frame.contentWindow!).add('engine-h')
+  port.postMessage({ type: 'mounted' })
+  const editor = await opening
+  await editor.dispose()
+  expect(ended).toEqual([['engine-h']])
 })
 
 it('a save that stops reporting progress times out and an abort rejects at once', async () => {

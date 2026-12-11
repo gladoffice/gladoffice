@@ -132,14 +132,20 @@ function paint(ed: EditorState) {
     ctx.restore()
   }
   // the rectangle or outline being drawn
-  const shape = marquee ? marqueeQuad(ed, marquee) : lasso?.points
+  const frame = ed.textPress && [
+    ed.textPress.from,
+    [ed.textPress.to[0], ed.textPress.from[1]] as Point,
+    ed.textPress.to,
+    [ed.textPress.from[0], ed.textPress.to[1]] as Point,
+  ]
+  const shape = marquee ? marqueeQuad(ed, marquee) : (frame ?? lasso?.points)
   if (shape && shape.length > 1) {
     ctx.save()
     ctx.beginPath()
     shape.forEach(([px, py], i) =>
       i ? ctx.lineTo(x + px * zoom, y + py * zoom) : ctx.moveTo(x + px * zoom, y + py * zoom),
     )
-    if (marquee) ctx.closePath()
+    if (marquee || frame) ctx.closePath()
     ctx.lineWidth = 1
     ctx.strokeStyle = '#000'
     ctx.setLineDash([4, 4])

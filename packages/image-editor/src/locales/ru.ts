@@ -247,6 +247,7 @@ export default {
   foldGroup: 'Свернуть группу',
   unfoldGroup: 'Развернуть группу',
   newAdjustmentLayer: 'Новый корректирующий слой',
+  layersHere: 'Слои под указателем',
   noPixels: 'В активном слое нет пикселей.',
   lockLayer: 'Заблокировать слой',
   unlockLayer: 'Разблокировать слой',
@@ -455,7 +456,17 @@ export default {
   pngTextDamaged:
     'Изображение не сохранено: текстовые данные или структура PNG повреждены ({chunk}).',
   // English until translated
-  autoTone: 'Auto Tone',
-  autoColor: 'Auto Color',
-  autoEnhance: 'Auto Enhance',
+  autoTone: 'Автотон',
+  autoColor: 'Автокоррекция цвета',
+  autoEnhance: 'Автоулучшение…',
+  blurBackground: 'Blur Background',
+  blurSubject: 'Blur the subject instead',
+  removeScratches: 'Remove Scratches & Dust',
+  defects: 'Remove',
+  dust: 'Dust',
+  scratches: 'Scratches',
+  dustAndScratches: 'Dust and scratches',
+  sensitivity: 'Sensitivity',
+  maxSize: 'Max size',
+  showMask: 'Show the mask',
 } satisfies Record<keyof typeof en, string>

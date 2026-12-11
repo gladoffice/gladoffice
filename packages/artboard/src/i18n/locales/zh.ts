@@ -2116,7 +2116,7 @@ export default {
   // OpenH264 from Cisco (English until translated; {credit} is never translated)
   'Encoded with {credit}': '使用{credit}编码',
   'Turn on “{credit}” in Settings › Video export to write MP4.':
-    'Turn on “{credit}” in Settings › Video export to write MP4.',
+    '在“设置›视频导出”中启用“{credit}”即可导出MP4。',
   'Or turn on “{credit}” in Settings › Video export to write MP4.':
     '也可在“设置›视频导出”中启用“{credit}”以导出MP4。',
   'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.':

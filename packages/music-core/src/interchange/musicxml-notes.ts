@@ -542,6 +542,7 @@ interface TupletGroup {
   /** the raw index after the group */
   end: number
   padded: boolean
+  unit: Tuplet['unit']
 }
 const onGrid = (ticks: number) => close(ticks, Math.round(ticks / 3) * 3)
 /**
@@ -558,13 +559,27 @@ function tupletGroup(
   length: number,
 ): TupletGroup | undefined {
   const t = raw[i]!.ratio!
-  const writtenLength = (t.n * 192) / t.unit
-  const span = (writtenLength * t.m) / t.n
+  const spanOf = (unit: number) => (192 * t.m) / unit
+  let unit = t.unit
+  let span = spanOf(unit)
   if (!(t.n >= 2 && t.n <= 32 && t.m >= 1 && t.m <= 32 && t.n !== t.m)) return undefined
   const members: RawNote[] = []
   let end = i
   let last: RawNote | undefined
   let groupStart = raw[i]!.begin ? raw[i]!.start : undefined
+  const begun = groupStart
+  // A group begun at a marked start closes at a marked start or stop only where its notes
+  // fill a whole span of one of their values: without <normal-type> each note's value is
+  // its own (a quarter and an eighth under 3:2 make one span of eighths). A mark before
+  // that is a slip of the source (Cádiz: a triplet marked start, stop, start).
+  const closes = (to: number) => {
+    if (begun === undefined) return true
+    const whole = members.find((m) => m.ratio && Math.abs(to - begun - spanOf(m.ratio.unit)) < 1e-6)
+    if (!whole) return false
+    unit = whole.ratio!.unit
+    span = spanOf(unit)
+    return true
+  }
   while (end < raw.length) {
     const c = raw[end]!
     if (c.event.grace) {
@@ -573,12 +588,13 @@ function tupletGroup(
       continue
     }
     if (!c.ratio || c.ratio.n !== t.n || c.ratio.m !== t.m || c.nested) break
-    if (last && (c.begin || c.start < last.start + last.ticks - 1e-6)) break
+    if (last && c.start < last.start + last.ticks - 1e-6) break
+    if (last && c.begin && closes(last.start + last.ticks)) break
     if (groupStart !== undefined && c.start + c.ticks > groupStart + span + 1e-6) break
     members.push(c)
     last = c
     end++
-    if (c.stop) break
+    if (c.stop && closes(c.start + c.ticks)) break
   }
   if (!last) return undefined
   // graces after the group's last note belong to the next group
@@ -621,7 +637,7 @@ function tupletGroup(
     at = m.start + m.ticks
   }
   if (!rest(groupStart + span)) return undefined
-  return { start: groupStart, length: span, events, end, padded }
+  return { start: groupStart, length: span, events, end, padded, unit }
 }
 
 export function normalizeVoice(
@@ -647,7 +663,7 @@ export function normalizeVoice(
         }
         let first = true
         for (const e of group.events) {
-          push(first && !e.grace ? { ...e, tuplet: r.ratio } : e)
+          push(first && !e.grace ? { ...e, tuplet: { ...r.ratio, unit: group.unit } } : e)
           if (!e.grace) first = false
         }
         if (group.padded) report('approximated', 'voice gap filled with rests')

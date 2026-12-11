@@ -390,5 +390,16 @@
   "c849aa28147aa81e": "فاصل الحقول في .csv (الافتراضي: auto، يُكتشف كما في Sheets)",
   "7ebf60402b25acaf": "فرق موحّد يبيّن التغيير من ملف نصي أقدم إلى آخر أحدث (ثلاثة أسطر للسياق)، بالصيغة المقبولة في applyDiff من text_apply.",
   "de065165cc8a6724": "مسار الملف النصي الأحدث",
-  "236c1d35bf3459ac": "مسار الملف النصي الأقدم"
+  "236c1d35bf3459ac": "مسار الملف النصي الأقدم",
+  "190341692f0c7c1c": "يُدرج أصل SVG في ملف .svg على هيئة مجموعة أشكال واحدة في الوسط (يُستخدم detail.id مع svg_apply)، أو في ملف .glad كصورة SVG في عنصر الصورة المحدد بالمعرّف id. وإذا لم يُحدَّد العنصر، توضع الصورة في وسط الصفحة، ويُحدَّد عرضها بالمعامل width بوحدة px.",
+  "472d790bfdc43d6d": "من svg_asset_search",
+  "12efec8479f0ef02": ".svg أو .glad",
+  "ccf2ea03efc5b99b": "عنصر صورة في ملف .glad",
+  "d81a543644b87190": "assets، insert-asset: لغة القارئ (en، fr، zh، zh-TW، ja…) للأسماء والوسوم (الافتراضية en)",
+  "570d4bb64bb0cdf7": ".glad، يبدأ الترقيم من 0",
+  "8ba3780c8d3f0978": ".glad, px",
+  "8aac97f2b94f1c30": "يبحث عن أصول SVG في GladOffice (أيقونات ورسوم توضيحية وشخصيات) بكلمات من أي لغة. يقتصر البحث على نمط أو فئة إذا حُدّد أحدهما. تتضمن كل نتيجة id وname وtags وstyle وcategory وaspect، ومعها path (.svg) أو bundle (بصيغة JSON، وملف SVG في assets[id]). بعد ذلك يُستخدم svg_asset_insert. للشخصيات البشرية، تُعطى الأولوية لـ humaaans وopen-peeps وkenney-toon وkenney-shape.",
+  "849676f17941602b": "هذه الفئة فقط (people، animals، objects، vehicles، buildings، nature، symbols، tiles)",
+  "e89b73df95e40e7c": "بأي لغة",
+  "c74f2f65cbe6e1a1": "هذا النمط فقط (flat-cut، mono-line، rounded-cartoon، shaded-game، isometric، hand-drawn، humaaans، open-peeps، kenney-toon، kenney-shape، pixel)"
 }

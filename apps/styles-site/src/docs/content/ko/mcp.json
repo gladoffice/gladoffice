@@ -390,5 +390,16 @@
   "c849aa28147aa81e": ".csv의 필드 구분 기호(기본값: auto, Sheets와 같은 방식으로 감지)",
   "7ebf60402b25acaf": "이전 텍스트 파일에서 새 파일로의 통합 diff입니다(앞뒤 문맥 3줄). text_apply의 applyDiff에 전달할 수 있습니다.",
   "de065165cc8a6724": "새 텍스트 파일 경로",
-  "236c1d35bf3459ac": "이전 텍스트 파일 경로"
+  "236c1d35bf3459ac": "이전 텍스트 파일 경로",
+  "190341692f0c7c1c": "SVG 소재를 .svg 또는 .glad 파일에 삽입합니다. .svg에서는 여러 도형을 한 그룹으로 묶어 가운데에 놓습니다. svg_apply에는 detail.id를 사용합니다. .glad에서는 id로 지정한 이미지 요소에 SVG 이미지를 삽입하고, 지정하지 않으면 페이지 가운데에 놓습니다. 너비는 width로 지정하며 단위는 px입니다.",
+  "472d790bfdc43d6d": "svg_asset_search에서 가져온 값",
+  "12efec8479f0ef02": ".svg 또는 .glad",
+  "ccf2ea03efc5b99b": ".glad 이미지 요소",
+  "d81a543644b87190": "assets, insert-asset: 이름과 태그를 표시할 때 사용할 독자의 언어(en, fr, zh, zh-TW, ja 등, 기본값 en)",
+  "570d4bb64bb0cdf7": ".glad 페이지 번호(0부터 시작)",
+  "8ba3780c8d3f0978": ".glad, px",
+  "8aac97f2b94f1c30": "어떤 언어의 검색어로든 GladOffice SVG 소재(아이콘, 일러스트, 캐릭터)를 찾습니다. 스타일이나 카테고리를 지정해 범위를 좁힐 수 있습니다. 검색 결과에는 id, name, tags, style, category, aspect와 함께 path(.svg) 또는 bundle(JSON 형식으로 assets[id]에 SVG 포함)이 들어 있습니다. 그런 다음 svg_asset_insert로 삽입합니다. 인물 검색에서는 humaaans, open-peeps, kenney-toon, kenney-shape가 우선입니다.",
+  "849676f17941602b": "이 카테고리만(people, animals, objects, vehicles, buildings, nature, symbols, tiles)",
+  "e89b73df95e40e7c": "언어 제한 없음",
+  "c74f2f65cbe6e1a1": "이 스타일만(flat-cut, mono-line, rounded-cartoon, shaded-game, isometric, hand-drawn, humaaans, open-peeps, kenney-toon, kenney-shape, pixel)"
 }

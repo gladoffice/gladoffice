@@ -80,6 +80,7 @@
       "paragraphs": [
         "Thư mục website là ZIP gồm `index.html`, các trang khác, CSS và JavaScript dùng chung, token thiết kế, cùng phông và ảnh mà các trang dùng. Liên kết giữa tệp là tương đối nên website hoạt động sau khi giải nén. README mô tả các trang cho nhà phát triển hoặc tác nhân AI.",
         "Tệp HTML đơn chứa mọi kiểu, mã lệnh, phông và ảnh trong một tệp. Mỗi trang trở thành một phần, liên kết giữa trang trở thành liên kết trong tệp.",
+        "Tùy chọn **Dự án Astro** (trong nhóm Dành cho lập trình viên) xuất chính trang web đó thành một dự án Astro: mỗi trang có một tệp `.astro`, văn bản của từng trang nằm trong một tệp JSON để chỉnh sửa, CSS nằm trong `src/styles/`, còn ảnh, phông chữ và tập lệnh nằm trong `public/`. Chạy `npm install` và `npm run dev` để tiếp tục phát triển, hoặc `npm run build` để tạo trang web tĩnh.",
         "Trang xuất được định kích thước bằng CSS ngay từ lần vẽ đầu nên không nhảy khi mã lệnh chạy. Trang có bố cục tự động dàn lại; trang không có thì co giãn theo cửa sổ. Chọn **Giữ nguyên bố cục** để xuất từng trang đúng từng pixel."
       ]
     }

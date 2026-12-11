@@ -247,6 +247,7 @@ export default {
   foldGroup: 'Ciutkan grup',
   unfoldGroup: 'Luaskan grup',
   newAdjustmentLayer: 'Lapisan penyesuaian baru',
+  layersHere: 'Lapisan di bawah penunjuk',
   noPixels: 'Lapisan aktif tidak memiliki piksel.',
   lockLayer: 'Kunci lapisan',
   unlockLayer: 'Buka kunci lapisan',
@@ -454,7 +455,17 @@ export default {
   pngTextDamaged:
     'Gambar tidak disimpan karena data teks dalam PNG atau struktur filenya rusak ({chunk}).',
   // English until translated
-  autoTone: 'Auto Tone',
-  autoColor: 'Auto Color',
-  autoEnhance: 'Auto Enhance',
+  autoTone: 'Atur tonalitas otomatis',
+  autoColor: 'Atur warna otomatis',
+  autoEnhance: 'Sempurnakan secara otomatis…',
+  blurBackground: 'Blur Background',
+  blurSubject: 'Blur the subject instead',
+  removeScratches: 'Remove Scratches & Dust',
+  defects: 'Remove',
+  dust: 'Dust',
+  scratches: 'Scratches',
+  dustAndScratches: 'Dust and scratches',
+  sensitivity: 'Sensitivity',
+  maxSize: 'Max size',
+  showMask: 'Show the mask',
 } satisfies Record<keyof typeof en, string>

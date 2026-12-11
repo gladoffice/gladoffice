@@ -86,6 +86,9 @@ export function speechHandler(
             post({ type: 'chunk', id, chunk }, [chunk.audio.buffer as ArrayBuffer])
         post({ type: 'done', id })
       } catch (error) {
+        // a model that failed to run is opened again for the next request (the desktop app's
+        // native runtime then gives way to WebAssembly, native-compute.md)
+        if (!signal.aborted) opened = null
         post({
           type: 'error',
           id,

@@ -2163,7 +2163,7 @@ export default {
   // OpenH264 from Cisco (English until translated; {credit} is never translated)
   'Encoded with {credit}': '{credit}でエンコード',
   'Turn on “{credit}” in Settings › Video export to write MP4.':
-    'Turn on “{credit}” in Settings › Video export to write MP4.',
+    'MP4で書き出すには、「設定」›「動画の書き出し」で「{credit}」を有効にしてください。',
   'Or turn on “{credit}” in Settings › Video export to write MP4.':
     'または「設定」›「動画の書き出し」で「{credit}」を有効にすると、MP4で書き出せます。',
   'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.':

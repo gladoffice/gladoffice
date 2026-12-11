@@ -24,9 +24,24 @@ export function layerAt(
   y: number,
   boxOf = (l: Layer) => contentBox(l.pixels),
 ): number {
+  return layersAt(doc, x, y, boxOf, true)[0] ?? -1
+}
+
+/**
+ * every layer that shows at (x, y), the topmost first, as `layerAt` finds one (Move's
+ * right-click list, Tools › Move); `first`: stop at the topmost
+ */
+export function layersAt(
+  doc: PictureDoc,
+  x: number,
+  y: number,
+  boxOf = (l: Layer) => contentBox(l.pixels),
+  first = false,
+): number[] {
+  const found: number[] = []
   const px = Math.floor(x)
   const py = Math.floor(y)
-  if (px < 0 || py < 0 || px >= doc.width || py >= doc.height) return -1
+  if (px < 0 || py < 0 || px >= doc.width || py >= doc.height) return found
   const p = py * doc.width + px
   const byId = new Map(doc.layers.map((l) => [l.id, l]))
   for (let i = doc.layers.length - 1; i >= 0; i--) {
@@ -45,9 +60,11 @@ export function layerAt(
       up = up.parent === undefined ? undefined : byId.get(up.parent)
     )
       alpha = up.visible ? alpha * up.opacity : 0
-    if (alpha * 255 >= 8) return i
+    if (alpha * 255 < 8) continue
+    found.push(i)
+    if (first) break
   }
-  return -1
+  return found
 }
 
 /**

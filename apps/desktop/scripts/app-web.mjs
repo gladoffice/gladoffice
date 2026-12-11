@@ -20,6 +20,9 @@ export const OWN_SITES = Object.freeze({
   templates: 'https://tmpl0.gladoffice.com/',
   images: 'https://img0.gladoffice.com/,https://img1.gladoffice.com/,https://img2.gladoffice.com/',
   fonts: 'https://font0.gladoffice.com/,https://font1.gladoffice.com/',
+  // the web app's own site: the models the apps do not carry, Colorize's and Smart Denoise's,
+  // load from its `cutout/<hash>/` (owner decision D4, 2026-12-10; docs/spec/desktop.md)
+  models: 'https://gladoffice.com/',
 })
 
 /**
@@ -33,6 +36,7 @@ const VARIABLES = {
   templates: 'GLADOFFICE_TEMPLATES_URL',
   images: 'GLADOFFICE_IMAGES_URL',
   fonts: 'GLADOFFICE_FONTS_URL',
+  models: 'GLADOFFICE_MODELS_URL',
 }
 
 /** Our own sites, or the ones the environment names (a local run); an empty variable means none. */
@@ -43,7 +47,12 @@ export function appSites(env) {
       .split(',')
       .map((url) => url.trim())
       .filter(Boolean)
-  return { templates: pick('templates'), images: list('images'), fonts: list('fonts') }
+  return {
+    templates: pick('templates'),
+    images: list('images'),
+    fonts: list('fonts'),
+    models: pick('models'),
+  }
 }
 
 /**
@@ -55,7 +64,9 @@ export function appSites(env) {
 export function appBuildEnv(env, { desktop = false } = {}) {
   // the apps ship their build: never one without the template pictures (docs/spec/architecture.md, Sparse worktrees)
   if (env.GLADOFFICE_SPARSE_BUILD)
-    throw new Error('The apps are never built sparse: unset GLADOFFICE_SPARSE_BUILD and build in a full checkout.')
+    throw new Error(
+      'The apps are never built sparse: unset GLADOFFICE_SPARSE_BUILD and build in a full checkout.',
+    )
   const result = { ...env }
   for (const [key, name] of Object.entries(VARIABLES)) result[name] ??= OWN_SITES[key]
   if (desktop) {
@@ -75,7 +86,7 @@ const origin = (url) => new URL(url).origin
 
 /**
  * The CSP with the sites added: the picture sites (or, without one, the template site) to
- * `img-src`, the font sites to `font-src`, all of them to `connect-src`.
+ * `img-src`, the font sites to `font-src`, all of them and the models' site to `connect-src`.
  */
 export function siteCsp(csp, sites) {
   const pictures = (sites.images.length ? sites.images : [sites.templates]).map(origin)
@@ -83,7 +94,12 @@ export function siteCsp(csp, sites) {
     'img-src': pictures,
     'font-src': sites.fonts.map(origin),
     'connect-src': [
-      ...new Set([origin(sites.templates), ...sites.images.map(origin), ...sites.fonts.map(origin)]),
+      ...new Set([
+        origin(sites.templates),
+        ...sites.images.map(origin),
+        ...sites.fonts.map(origin),
+        ...(sites.models ? [origin(sites.models)] : []),
+      ]),
     ],
   }
   const parts = csp.split(';').map((part) => part.trim())

@@ -278,7 +278,9 @@ closes the dialog with null`.
   `files.json`. Notes and licences in `packages/tts/files/` are not served; they go to the
   third-party notices (`tools/gen-web-notices.mjs`, which needs a full licence text there
   when the model is present). The runtime is the shared `ort/<hash>/` (WebAssembly only for
-  speech: the POC found WebGPU no faster for this model). First use downloads the model, the
+  speech: the POC found WebGPU no faster for this model); in the desktop app the native ONNX
+  Runtime first, WebAssembly when it cannot open the model (native-compute.md, ONNX Runtime,
+  The page's side). First use downloads the model, the
   G2P data and the runtime (progress counted on the compressed bytes); each voice is its own
   file (`voices/<id>.bin.gz`, about 0.5 MB) fetched when that voice is first used and kept
   like the other speech files; `availability()` counts one voice in the first-use size. Cancel during the first download aborts every request and deletes what

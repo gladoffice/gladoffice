@@ -80,6 +80,7 @@
       "paragraphs": [
         "De websitemap is een ZIP met `index.html`, de andere pagina's, gedeelde CSS en JavaScript, ontwerptokens en de gebruikte lettertypen en afbeeldingen. Koppelingen tussen bestanden zijn relatief, zodat de site werkt na uitpakken. Een README beschrijft de pagina's voor een ontwikkelaar of AI-agent.",
         "Het afzonderlijke HTML-bestand bevat alle stijlen, scripts, lettertypen en afbeeldingen in één bestand. Elke pagina wordt een sectie; koppelingen tussen pagina's worden interne koppelingen.",
+        "Met **Astro-project** (onder Voor ontwikkelaars) exporteer je dezelfde website als Astro-project: voor elke pagina is er een `.astro`-pagina met de bijbehorende teksten in een bewerkbaar JSON-bestand, de CSS staat in `src/styles/` en de afbeeldingen, lettertypen en scripts staan in `public/`. Voer `npm install` en `npm run dev` uit om aan het project te werken en `npm run build` om een statische site te bouwen.",
         "Een geëxporteerde pagina krijgt vanaf de eerste weergave afmetingen via CSS, zodat deze nooit verspringt wanneer een script draait. Pagina's met automatische indeling herschikken zich; pagina's zonder schalen mee met het venster. Vink **Exacte indeling** aan om elke pagina pixel voor pixel te exporteren."
       ]
     }

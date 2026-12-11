@@ -246,6 +246,7 @@ export default {
   foldGroup: 'グループを折りたたむ',
   unfoldGroup: 'グループを展開',
   newAdjustmentLayer: '新規調整レイヤー',
+  layersHere: 'ポインターの下のレイヤー',
   noPixels: 'アクティブなレイヤーにピクセルがありません。',
   lockLayer: 'レイヤーをロック',
   unlockLayer: 'レイヤーのロックを解除',
@@ -454,7 +455,17 @@ export default {
   pngTextDamaged:
     'PNGのテキストまたは構造が破損しているため、画像を保存しませんでした（{chunk}）。',
   // English until translated
-  autoTone: 'Auto Tone',
-  autoColor: 'Auto Color',
-  autoEnhance: 'Auto Enhance',
+  autoTone: '自動階調補正',
+  autoColor: '自動カラー補正',
+  autoEnhance: '自動補正…',
+  blurBackground: 'Blur Background',
+  blurSubject: 'Blur the subject instead',
+  removeScratches: 'Remove Scratches & Dust',
+  defects: 'Remove',
+  dust: 'Dust',
+  scratches: 'Scratches',
+  dustAndScratches: 'Dust and scratches',
+  sensitivity: 'Sensitivity',
+  maxSize: 'Max size',
+  showMask: 'Show the mask',
 } satisfies Record<keyof typeof en, string>

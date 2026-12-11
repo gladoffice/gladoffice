@@ -7,17 +7,22 @@
  * runtime in the build's one runtime folder (`ort/<hash>/`, `@gladoffice/heavy-files`), which
  * the service worker keeps once used (docs/spec/architecture.md, Heavy files on use).
  */
-import { modelFolder, ortFolder } from './folder'
+import { filesInApp } from '@gladoffice/heavy-files/in-app'
+import { serveNativeOnnx } from '@gladoffice/heavy-files/native-page'
+import { APP_DOWNLOADS, modelFolder, modelsSite, ortFolder } from './folder'
 import type { CancelRequest, CutReply, WorkerRequest } from './protocol'
 
+/** whether model `file` is already on this device as part of the app (no first-use download) */
+export const modelInApp = (file: string): boolean => filesInApp() && !APP_DOWNLOADS.includes(file)
+
 /** a reply that ends a request */
-type Final = Extract<CutReply, { type: 'mask' | 'upscaled' }>
+type Final = Extract<CutReply, { type: 'mask' | 'upscaled' | 'colorized' | 'merged' }>
 /** a reply on the way: download progress or tiles done */
 type Progress = Extract<CutReply, { type: 'progress' | 'tiles' }>
 /** a request as a client writes it; the channel adds the id and the folders */
 type Outgoing = WorkerRequest extends infer R
   ? R extends WorkerRequest
-    ? Omit<R, 'id' | 'folder' | 'ort'>
+    ? Omit<R, 'id' | 'folder' | 'ort' | 'site'>
     : never
   : never
 
@@ -40,6 +45,7 @@ const waiting = new Map<
 function start(): Worker {
   if (worker) return worker
   worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module', name: 'cutout' })
+  serveNativeOnnx(worker)
   worker.onmessage = (event: MessageEvent<CutReply>) => {
     const reply = event.data
     const job = waiting.get(reply.id)
@@ -100,8 +106,15 @@ export function ask(
       id,
       folder: modelFolder(),
       ort: ortFolder(),
-      data: new Uint8ClampedArray(request.data),
+      site: modelsSite(),
     } as WorkerRequest
-    start().postMessage(message, [message.data.buffer])
+    // the pixels are copied (the caller keeps its own) and the copy moves; Colorize's input
+    // was made for this request and moves as it is
+    const transfer: Transferable[] = []
+    if ('data' in message) {
+      message.data = new Uint8ClampedArray(message.data)
+      transfer.push(message.data.buffer)
+    } else transfer.push(message.input.buffer)
+    start().postMessage(message, transfer)
   })
 }

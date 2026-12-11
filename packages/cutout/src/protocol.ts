@@ -9,13 +9,21 @@
  * request (src/channel.ts). The page cancels an upscale it no longer wants (`cancel`): the
  * tiles stop, and a request queued behind it runs at once.
  */
+import { nativeFirst, type Backend } from '@gladoffice/heavy-files/ort'
+import { COLORIZE_SIZE, mergeChroma } from './colorize'
 import type { Pixels } from './colour'
-import { MODEL_FILE, UPSCALE_MODEL_FILE } from './folder'
+import { COLORIZE_MODEL_FILE, MODEL_FILE } from './folder'
 import { MODEL_SIZE, modelInput, subjectMask } from './mask'
-import { tilePlan, upscaleTiles, type Scale } from './upscale-tiles'
+import {
+  tilePlan,
+  TILE_MODELS,
+  upscaleTiles,
+  type Scale,
+  type TileModelName,
+} from './upscale-tiles'
 
 /** the models, in the versioned folder (docs/spec/architecture.md, Heavy files on use) */
-export { INPAINT_MODEL_FILE, MODEL_FILE, UPSCALE_MODEL_FILE } from './folder'
+export { COLORIZE_MODEL_FILE, DENOISE_MODEL_FILE, UPSCALE_MODEL_FILE } from './folder'
 
 export interface CutRequest {
   type: 'cut'
@@ -24,15 +32,38 @@ export interface CutRequest {
   folder: string
   /** absolute URL of the onnxruntime-web runtime's folder (`@gladoffice/heavy-files/ort`) */
   ort: string
+  /** absolute URL the models downloaded on their own are at (`modelsSite`, src/folder.ts) */
+  site?: string
   width: number
   height: number
   data: Uint8ClampedArray
 }
 
-/** Smart Upscale & Enhance: the same picture fields, and the result's scale (1 is Keep size) */
+/**
+ * A tiled model's job (Smart Upscale & Enhance, Smart Denoise): the same picture fields, the
+ * model (the upscaler when left out) and the result's scale (1 is Keep size; the denoiser's
+ * only one)
+ */
 export interface UpscaleRequest extends Omit<CutRequest, 'type'> {
   type: 'upscale'
+  model?: TileModelName
   scale: Scale
+}
+
+/**
+ * Colorize: the model's input, made on the page (`colorizeInput`, 3 × 512 × 512), so the layer
+ * is not copied here; one pass answers the picture's a*b*
+ */
+export interface ColorizeRequest extends Pick<CutRequest, 'id' | 'folder' | 'ort' | 'site'> {
+  type: 'colorize'
+  input: Float32Array
+}
+
+/** Colorize's Apply: the picture's fields and the model's a*b* at `strength`; answers the RGBA */
+export interface MergeRequest extends Omit<CutRequest, 'type'> {
+  type: 'merge'
+  ab: Float32Array
+  strength: number
 }
 
 /** the page no longer wants request `id` */
@@ -41,7 +72,13 @@ export interface CancelRequest {
   id: number
 }
 
-export type WorkerRequest = CutRequest | UpscaleRequest
+export type WorkerRequest = CutRequest | UpscaleRequest | ColorizeRequest | MergeRequest
+
+/** the model file a request runs (a merge runs none: the cut-out's folder serves) */
+function requestFile(request: { type: WorkerRequest['type']; model?: TileModelName }) {
+  if (request.type === 'upscale') return TILE_MODELS[request.model ?? 'upscale'].file
+  return request.type === 'colorize' ? COLORIZE_MODEL_FILE : MODEL_FILE
+}
 
 /** every reply of the worker */
 export type CutReply =
@@ -58,6 +95,15 @@ export type CutReply =
       /** the time the model ran, for the estimate of a larger job */
       ms: number
     }
+  | {
+      type: 'colorized'
+      id: number
+      /** 2 × 512 × 512: a* then b* (src/colorize.ts) */
+      ab: Float32Array
+      backend: string
+      ms: number
+    }
+  | { type: 'merged'; id: number; data: Uint8ClampedArray }
   | { type: 'error'; id: number; message: string }
 
 /** an opened model: input tensor (1 × 3 × height × width) in, the first output out */
@@ -69,37 +115,53 @@ export interface Runtime {
 }
 
 type OpenRuntime = (
-  folders: { folder: string; ort: string },
+  folders: { folder: string; ort: string; site?: string },
   progress: (loaded: number, total: number) => void,
   model: string,
 ) => Promise<Runtime>
 
-type Backend = 'webgpu' | 'wasm'
-
 /**
- * A model's runtime on WebGPU (`gpu`) or WebAssembly that moves to WebAssembly when the GPU
- * cannot open the model or fails to run a tile (a tile larger than the preview's can run out
- * of GPU memory): the GPU session is released and the tile runs again on WebAssembly.
+ * A model's runtime on the desktop app's native ONNX Runtime (`native`), WebGPU (`gpu`) or
+ * WebAssembly. When one cannot open the model or fails to run a tile (a tile larger than the
+ * preview's can run out of GPU memory), the session is released and the next path runs it:
+ * native → WebGPU (with a real adapter) → WebAssembly. `gpuFailed` hears only WebGPU's own
+ * failures, so a native failure never turns WebGPU off.
  */
 export async function withFallback(
   open: (backend: Backend) => Promise<Runtime & { release(): Promise<void> }>,
   gpu: boolean,
+  native = false,
+  gpuFailed: () => void = () => {},
 ): Promise<Runtime & { release(): Promise<void> }> {
-  let current = gpu ? await open('webgpu').catch(() => open('wasm')) : await open('wasm')
+  const noGpu = () => {
+    gpu = false
+    gpuFailed()
+  }
+  const web = () =>
+    gpu
+      ? open('webgpu').catch(() => {
+          noGpu()
+          return open('wasm')
+        })
+      : open('wasm')
+  let current = await nativeFirst(native, () => open('native'), web)
+  const run: Runtime['run'] = async (input, height, width) => {
+    try {
+      return await current.run(input, height, width)
+    } catch (error) {
+      const failed = current.backend
+      if (failed === 'wasm') throw error
+      await current.release().catch(() => {})
+      if (failed === 'webgpu') noGpu()
+      current = await web()
+      return run(input, height, width)
+    }
+  }
   return {
     get backend() {
       return current.backend
     },
-    async run(input, height, width) {
-      try {
-        return await current.run(input, height, width)
-      } catch (error) {
-        if (current.backend !== 'webgpu') throw error
-        await current.release().catch(() => {})
-        current = await open('wasm')
-        return current.run(input, height, width)
-      }
-    },
+    run,
     release: () => current.release(),
   }
 }
@@ -146,20 +208,47 @@ export function cutoutHandler(
   }
 
   async function handle(request: WorkerRequest, between: () => Promise<void>) {
-    const { id, width, height, data } = request
-    const file = request.type === 'upscale' ? UPSCALE_MODEL_FILE : MODEL_FILE
+    const { id } = request
+    if (request.type === 'merge') {
+      // no model: the page's main thread would stall seconds on a large layer
+      try {
+        const data = mergeChroma(request, request.ab, request.strength)
+        post({ type: 'merged', id, data }, [data.buffer])
+      } catch (error) {
+        post({ type: 'error', id, message: error instanceof Error ? error.message : String(error) })
+      }
+      return
+    }
+    const file = requestFile(request)
     try {
       if (cancelled.has(id)) throw new DOMException('cancelled', 'AbortError')
       let runtime = models.get(file)
       if (!runtime) {
         runtime = open(
-          { folder: request.folder, ort: request.ort },
+          { folder: request.folder, ort: request.ort, ...(request.site && { site: request.site }) },
           (loaded, total) => post({ type: 'progress', id, loaded, total }),
           file,
         )
         models.set(file, runtime)
       }
       const model = await runtime
+      if (request.type === 'colorize') {
+        const start = performance.now()
+        try {
+          // a long download: the page may have given up meanwhile
+          if (cancelled.has(id)) throw new DOMException('cancelled', 'AbortError')
+          const output = await model.run(request.input, COLORIZE_SIZE, COLORIZE_SIZE)
+          const ab = Float32Array.from(output)
+          const ms = performance.now() - start
+          post({ type: 'colorized', id, ab, backend: model.backend, ms }, [ab.buffer])
+        } finally {
+          // it runs once a dialog: its weights (about 220 MB) need not wait for the idle end
+          forget(file)
+        }
+        return
+      }
+      if (cancelled.has(id)) throw new DOMException('cancelled', 'AbortError')
+      const { width, height, data } = request
       const pixels: Pixels = { width, height, data }
       if (request.type === 'upscale') {
         const result = await upscaleTiles(
@@ -167,6 +256,7 @@ export function cutoutHandler(
           pixels,
           request.scale,
           {
+            ...(request.model && { model: request.model }),
             onTiles: (done, total) => post({ type: 'tiles', id, done, total }),
             stop: () => cancelled.has(id),
             between,
@@ -196,7 +286,10 @@ export function cutoutHandler(
       return Promise.resolve()
     }
     const request = message
-    const isShort = request.type === 'cut' || tilePlan(request.width, request.height).length === 1
+    // a colorize is one pass, which cannot yield anyway, and its dialog waits for it; a merge
+    // is Colorize's Apply, which the editor waits for
+    const isShort =
+      request.type !== 'upscale' || tilePlan(request.width, request.height).length === 1
     return new Promise<void>((resolve) => {
       const job = () => handle(request, isShort ? async () => {} : runShort).then(resolve)
       ;(isShort ? short : long).push(job)

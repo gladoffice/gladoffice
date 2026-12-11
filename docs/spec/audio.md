@@ -65,7 +65,8 @@ hover they take the accent hover colour, never the plain buttons' hover grey. Ti
   Audio, 24-bit (.flac)", as it does for WAV: owner decision #39, 2026-11-14; test
   `Audio's 24-bit FLAC has its own label beside the 24-bit WAV`,
   `apps/web/tests/components/save-format-labels.test.ts`), MP3 (`mp3`: the rusty_mp3 WASM, Apache-2.0, loaded on Save
-  As MP3; never an LGPL one), M4A/AAC (`m4a`: the browser's WebCodecs `AudioEncoder`, else
+  As MP3; never an LGPL one; in the desktop app the same encoder natively, native-compute.md,
+  MP3 encoding), M4A/AAC (`m4a`: the browser's WebCodecs `AudioEncoder`, else
   the bundled AAC-LC encoder, video.md 4 › The bundled AAC encoder, so it is listed wherever
   WebAssembly runs; our own small MP4 writer either way, its edit list hiding the encoder's
   priming) and OGG/Opus (`ogg`) where the browser encodes it (WebCodecs with the Ogg

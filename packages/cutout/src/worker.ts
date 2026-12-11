@@ -3,15 +3,27 @@
  * The models' worker: the one-click cut-out (docs/spec/editors.md, Remove Background; U²-Net
  * small) and Smart Upscale & Enhance (docs/spec/image-editor.md; Real-ESRGAN general x4v3), fp16
  * weights in one onnxruntime-web, on WebGPU when the device has a real adapter, else
- * WebAssembly. The models come from our own origin's versioned folder and the runtime from the
- * build's one runtime folder (docs/spec/architecture.md, Heavy files on use), opened once for
- * both models; a model file is data, read only by onnxruntime.
+ * WebAssembly; the desktop app's native ONNX Runtime first (docs/spec/native-compute.md). The
+ * models come from our own origin's versioned folder and the runtime from the build's one
+ * runtime folder (docs/spec/architecture.md, Heavy files on use), opened once for both models;
+ * a model file is data, read only by onnxruntime.
  */
-import { downloadBytes, loadFile, readList, type FileSizes } from '@gladoffice/heavy-files'
+import {
+  download,
+  downloadBytes,
+  DOWNLOADS_FILE,
+  loadFile,
+  loadVerified,
+  MODELS_CACHE,
+  readList,
+  type Piece,
+} from '@gladoffice/heavy-files'
+import { APP_DOWNLOADS } from './folder'
 import {
   openOrt,
   readOrt,
   hasGpu,
+  hasNative,
   runtimeBytes,
   type Backend,
   type OrtFolder,
@@ -43,21 +55,24 @@ function runtimeFor(
   return opening
 }
 
+/** a model's bytes and how many it downloads at most */
+interface ModelSource {
+  bytes: number
+  load(onBytes: (count: number) => void): Promise<Uint8Array>
+}
+
 async function openWith(
   backend: Backend,
-  folder: string,
-  sizes: FileSizes,
+  source: ModelSource,
   runtime: OrtFolder,
-  model: string,
   progress: (loaded: number, total: number) => void,
 ): Promise<Runtime & { release(): Promise<void> }> {
   // hosts compress the files on the way; the counts are the files' own bytes
-  const total =
-    downloadBytes(sizes, [model]) + (runtimes.has(backend) ? 0 : runtimeBytes(runtime, backend))
+  const total = source.bytes + (runtimes.has(backend) ? 0 : runtimeBytes(runtime, backend))
   let loaded = 0
   const onBytes = (count: number) => progress((loaded += count), Math.max(total, loaded))
   const [file, ort] = await Promise.all([
-    loadFile(folder, model, sizes, onBytes),
+    source.load(onBytes),
     runtimeFor(backend, runtime, onBytes),
   ])
   const session = await ort.InferenceSession.create(file, {
@@ -78,23 +93,47 @@ async function openWith(
 /** whether to try the GPU: a real adapter, until the GPU once failed to run a model here */
 let gpu: Promise<boolean> | undefined
 
+/**
+ * where `model` comes from: the build's folder, or, for a model downloaded on its own, our
+ * site's URL of its content, each piece checked against the build's own list and kept
+ * (docs/spec/desktop.md, What the app carries)
+ */
+async function sourceOf(folder: string, site: string, model: string): Promise<ModelSource> {
+  if (APP_DOWNLOADS.includes(model)) {
+    const bytes = await download([folder + DOWNLOADS_FILE], () => {})
+    const pieces = (JSON.parse(new TextDecoder().decode(bytes)) as Record<string, Piece[]>)[model]
+    if (!pieces) throw new Error(`Cannot load ${model}: the build does not list it`)
+    const store = await globalThis.caches?.open(MODELS_CACHE).catch(() => undefined)
+    return {
+      bytes: pieces.reduce((n, p) => n + p.size, 0),
+      load: (onBytes) => loadVerified(pieces, site, store, onBytes),
+    }
+  }
+  const sizes = await readList(folder)
+  return {
+    bytes: downloadBytes(sizes, [model]),
+    load: (onBytes) => loadFile(folder, model, sizes, onBytes),
+  }
+}
+
 async function open(
-  { folder, ort }: { folder: string; ort: string },
+  { folder, ort, site = folder }: { folder: string; ort: string; site?: string },
   progress: (loaded: number, total: number) => void,
   model: string,
 ) {
-  const [sizes, runtime] = await Promise.all([readList(folder), readOrt(ort)])
+  const [source, runtime] = await Promise.all([sourceOf(folder, site, model), readOrt(ort)])
   return withFallback(
-    (backend) => {
-      if (backend === 'wasm') gpu = Promise.resolve(false)
-      return openWith(backend, folder, sizes, runtime, model, progress)
-    },
+    (backend) => openWith(backend, source, runtime, progress),
     await (gpu ??= hasGpu()),
+    await hasNative(),
+    () => (gpu = Promise.resolve(false)),
   )
 }
 
 const handle = cutoutHandler(open, (reply, transfer) => self.postMessage(reply, { transfer }))
 self.onmessage = (event: MessageEvent<WorkerRequest | CancelRequest>) => {
   const type = event.data?.type
-  if (type === 'cut' || type === 'upscale' || type === 'cancel') void handle(event.data)
+  // a merge too: Colorize's Apply waits for it
+  if (type && ['cut', 'upscale', 'colorize', 'merge', 'cancel'].includes(type))
+    void handle(event.data)
 }

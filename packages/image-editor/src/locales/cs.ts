@@ -247,6 +247,7 @@ export default {
   foldGroup: 'Sbalit skupinu',
   unfoldGroup: 'Rozbalit skupinu',
   newAdjustmentLayer: 'Nová korekční vrstva',
+  layersHere: 'Vrstvy pod ukazatelem',
   noPixels: 'Aktivní vrstva neobsahuje žádné pixely.',
   lockLayer: 'Zamknout vrstvu',
   unlockLayer: 'Odemknout vrstvu',
@@ -454,7 +455,17 @@ export default {
   pngTextDamaged:
     'Obrázek nebyl uložen, protože text nebo struktura souboru PNG jsou poškozené ({chunk}).',
   // English until translated
-  autoTone: 'Auto Tone',
-  autoColor: 'Auto Color',
-  autoEnhance: 'Auto Enhance',
+  autoTone: 'Automatická úprava tónů',
+  autoColor: 'Automatická úprava barev',
+  autoEnhance: 'Automatické vylepšení…',
+  blurBackground: 'Blur Background',
+  blurSubject: 'Blur the subject instead',
+  removeScratches: 'Remove Scratches & Dust',
+  defects: 'Remove',
+  dust: 'Dust',
+  scratches: 'Scratches',
+  dustAndScratches: 'Dust and scratches',
+  sensitivity: 'Sensitivity',
+  maxSize: 'Max size',
+  showMask: 'Show the mask',
 } satisfies Record<keyof typeof en, string>

@@ -132,6 +132,24 @@ describe('layer tools', () => {
     })
     expect(layer.pixels.data).toEqual(drawShape(layer.shape!, 40, 30).data)
     expect(doc.history.steps.at(-1)).toMatchObject({ prefix: 'AI', label: 'editShape' })
+    await ok(doc, [{ op: 'editShape', strokeAlign: 'center' }])
+    expect(layer.shape!.stroke).toEqual({ color: '#000000', width: 3, align: 'center' })
+    await ok(doc, [{ op: 'editShape', strokeCap: 'butt', strokeJoin: 'miter', strokeDash: [2, 1] }])
+    expect(layer.shape!.stroke).toEqual({
+      color: '#000000',
+      width: 3,
+      align: 'center',
+      cap: 'butt',
+      join: 'miter',
+      dash: [2, 1],
+    })
+    await ok(doc, [{ op: 'editShape', strokeDash: [], strokeJoin: 'round' }])
+    expect(layer.shape!.stroke).toEqual({
+      color: '#000000',
+      width: 3,
+      align: 'center',
+      cap: 'butt',
+    })
     await ok(doc, [{ op: 'editShape', noStroke: true }])
     expect(layer.shape!.stroke).toBeNull()
     doc.undo()

@@ -4,6 +4,7 @@
 // the command line read the filters without the editor's UI. `filter.ts` adds the dialog.
 import type { Key } from '../i18n'
 import type { Render } from '../adjust/maths'
+import type { ToolContext } from '../tools/context'
 
 /** a filter's values: numbers for sliders, an option's key for a choice, flags for boxes */
 export type FilterValues = Record<string, number | string | boolean>
@@ -21,7 +22,22 @@ export type Field =
       unit?: '°' | '%'
     }
   | { key: Key; kind: 'choice'; options: readonly Key[] }
-  | { key: Key; kind: 'check' }
+  /** `preview`: it changes the preview only (Show the mask): OK, Repeat filter and the op run it off */
+  | { key: Key; kind: 'check'; preview?: true }
+
+/** `values` as OK, Repeat filter and the op apply them: every preview-only box off */
+export function applied(def: Pick<FilterDef, 'fields'>, values: FilterValues): FilterValues {
+  const out = { ...values }
+  for (const f of def.fields) if (f.kind === 'check' && f.preview) out[f.key] = false
+  return out
+}
+
+/** what a filter is made for beyond its values, a 0–255 plane (Blur Background's subject mask) */
+export interface FilterData {
+  width: number
+  height: number
+  data: Uint8Array
+}
 
 export interface FilterDef {
   /** its name, a dictionary key: the menu row and the undo step */
@@ -29,10 +45,16 @@ export interface FilterDef {
   defaults(): FilterValues
   /** the dialog's fields, in order */
   fields: readonly Field[]
-  /** the filter with these values: reads `src`, writes `dst` of the same size */
-  render(values: FilterValues): Render
+  /** the filter with these values (and its `data`): reads `src`, writes `dst` of the same size */
+  render(values: FilterValues, data?: FilterData): Render
   /** its module's name (`src/filters/<file>.ts`), set when `loadFilter` loads it: the filter worker loads it by this name */
   file?: string
+  /** goes with the pixels wherever it runs, the filter worker too */
+  data?: FilterData
+  /** Repeat Filter's run when `data` belongs to one layer and must be found again */
+  repeat?(ctx: ToolContext, values: FilterValues): Promise<void>
+  /** it fills with the patch search, which the filter worker gives it (photo/scratches.ts) */
+  patchFill?: true
 }
 
 /** types a filter's definition */
@@ -40,7 +62,8 @@ export function defineFilter<V extends FilterValues>(def: {
   name: Key
   defaults(): V
   fields: readonly Field[]
-  render(values: V): Render
+  render(values: V, data?: FilterData): Render
+  patchFill?: true
 }): FilterDef {
   return def as unknown as FilterDef
 }
