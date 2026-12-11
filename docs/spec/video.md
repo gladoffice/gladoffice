@@ -1662,7 +1662,7 @@ initial JS or another kind's first open.
   shown, only names.
 - **Ops**, each an undoable operation through the same store operations as the user's
   own edits (one undo step per op batch, as the other design ops):
-  - scenes: `addScene`, `removeScene`, `moveScene` (the existing page ops), and
+  - scenes: `addPage`, `removePage`, `moveSlide` (the existing page ops), and
     `setSceneLength` (page, ms);
   - elements: the existing design ops add, move, restyle and remove elements;
     `setElementTime` (element, start, end) trims and moves an element on the timeline;
