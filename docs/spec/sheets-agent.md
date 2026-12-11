@@ -499,7 +499,9 @@ older kinds stay valid.
   too: Univer refuses a wrong entry only when it is set; its grid shows no Warning or
   Information alert, which the file keeps for Excel. Its Stop dialog takes the rule's
   `errorTitle` when the rule shows its error message (`installStopAlertTitle`), as Excel's
-  does, else Univer's own title. A date is written as its serial
+  does, else Univer's own title. Univer's dialog service is lazy, so the injector gives a
+  proxy that caches the methods it hands out: the patch is defined on that proxy, as an
+  assignment would never reach Univer's callers. A date is written as its serial
   number in the workbook's date system: the op's model (`dvRuleModel(rule, date1904)`) gives
   the grid and the save that serial in a 1904-dated workbook (1,462 less), so Excel and the
   grid check the date asked. The Data Validation panel keeps Univer's 1900 reading of a
@@ -534,8 +536,8 @@ protection rules with their messages notes names and freeze on the requested she
 - `packages/cli/tests/xlsx-gateway-ops.test.ts › sheet read lists each data-validation rule
 with its input message and error alert`.
 - `e2e/web/sheets-data-validation.spec.ts › a refused entry's Stop dialog carries the rule's
-error title` (Univer's `reject-input-dialog` id and `getEditLocation()`, which the unit test
-  stubs).
+error title` (Univer's `reject-input-dialog` id, the editor's location and the lazy dialog
+  service, which the unit test stubs).
 
 ### Filter by condition
 

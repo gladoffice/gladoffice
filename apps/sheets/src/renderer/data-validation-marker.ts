@@ -70,7 +70,7 @@ export function installStopAlertTitle(runtime: UniverRuntime): { dispose(): void
   const injector = runtime.univer.__getInjector()
   const dialog = injector.get(IDialogService)
   const open = dialog.open
-  dialog.open = function (options) {
+  const titled: typeof open = (options) => {
     if (options.id === REJECT_DIALOG_ID) {
       const at = injector.get(IEditorBridgeService).getEditLocation()
       const rule = at
@@ -81,11 +81,17 @@ export function installStopAlertTitle(runtime: UniverRuntime): { dispose(): void
       if (rule?.showErrorMessage && rule.errorTitle)
         options = { ...options, title: { title: rule.errorTitle } }
     }
-    return open.call(this, options)
+    return open(options)
   }
+  // IDialogService is lazy: the injector hands out redi's proxy, whose get returns the bound
+  // method it cached on its own target and whose set writes past that cache to the service,
+  // so an assignment never reaches Univer's callers; the patch is defined on the proxy itself
+  const define = (value: typeof open) =>
+    Object.defineProperty(dialog, 'open', { value, configurable: true, writable: true })
+  define(titled)
   return {
     dispose() {
-      dialog.open = open
+      define(open)
     },
   }
 }
