@@ -63,7 +63,7 @@ afterEach(() => {
 
 describe('colorize follows the app switch in the CLI', () => {
   it('the CLI build has colorize off unless GLADOFFICE_COLORIZE is on, as in the Alpha build', () => {
-    const value = () => esbuildOptions().define['import.meta.env.GLADOFFICE_COLORIZE']
+    const value = () => esbuildOptions().define?.['import.meta.env.GLADOFFICE_COLORIZE']
     vi.stubEnv('GLADOFFICE_COLORIZE', '')
     expect(value()).toBe('"off"')
     vi.stubEnv('GLADOFFICE_COLORIZE', 'on')
