@@ -212,6 +212,32 @@ it.each([
   ])
 })
 
+it("open_check finds a tab still restoring by its saved session's path", async () => {
+  await platform.settings.set('shell.session', {
+    tabs: [{ id: 'report-tab', kind: 'docs', fileId: 'report', title: 'Report.docx', dirty: true }],
+    active: 'report-tab',
+  })
+  vi.spyOn(platform.files, 'path').mockImplementation((id) =>
+    id === 'report' ? '/home/u/Report.docx' : undefined,
+  )
+  let resume!: () => void
+  const waiting = new Promise<void>((resolve) => (resume = resolve))
+  const getFile = platform.files.get.bind(platform.files)
+  const read = vi.spyOn(platform.files, 'get').mockImplementation(async (id) => {
+    await waiting
+    return getFile(id)
+  })
+  const { openTabPaths } = await import('../src/lib/workspace/state.svelte')
+  const restoring = workspace.restoreSession('report-tab')
+  await vi.waitFor(() => expect(read).toHaveBeenCalledWith('report'))
+  expect(workspace.workspace.tabs).toEqual([])
+  const report = { tabId: 'report-tab', title: 'Report.docx', path: '/home/u/Report.docx' }
+  expect(openTabPaths()).toEqual([{ ...report, dirty: true }])
+  resume()
+  await restoring
+  expect(openTabPaths()).toEqual([expect.objectContaining(report)])
+})
+
 it('session recovery follows the startup route or saved active tab without navigation', async () => {
   await storage.write([
     {

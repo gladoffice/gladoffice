@@ -39,8 +39,7 @@ async function startPageBridge(transport: BridgeTransport): Promise<PageBridge> 
   const [
     { createPageBridge, panelRuns },
     { CONTROL_VERSION },
-    { ai, workspace },
-    { platform },
+    { ai, openTabPaths },
     { aiInUse, chooseAi, onAppChosen },
   ] = await Promise.all([
     import('../page-bridge'),
@@ -48,7 +47,6 @@ async function startPageBridge(transport: BridgeTransport): Promise<PageBridge> 
     // its part, not the workspace barrel (music-library.svelte.ts, `openLibraryPiece`); static,
     // it pulled the version into a chunk every first open loads
     import('./workspace/state.svelte'),
-    import('@gladoffice/platform'),
     import('./ai-in-use.svelte'),
   ])
   const bridge: PageBridge = createPageBridge({
@@ -64,12 +62,7 @@ async function startPageBridge(transport: BridgeTransport): Promise<PageBridge> 
       if (!ai.prompt) chooseAi('outside')
     },
     panelRuns,
-    // the real path each tab knows: an outside tool's, or the desktop app's file handle
-    tabPaths: () =>
-      workspace.tabs.map((tab) => {
-        const path = tab.agentPath ?? (tab.file ? platform.files.path?.(tab.file.id) : undefined)
-        return { tabId: tab.id, title: tab.title, dirty: tab.dirty, ...(path ? { path } : {}) }
-      }),
+    tabPaths: openTabPaths,
     caselessPaths: /Win|Mac/i.test(navigator.platform || navigator.userAgent),
     onClients(names, finishing) {
       bridges.set(bridge, { names, finishing })

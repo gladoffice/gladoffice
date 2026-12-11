@@ -349,7 +349,9 @@ dirty }] }`. An endpoint that does not answer in time counts as not having the f
   (the desktop's pickers and launch files canonicalize them; `live open` and `live save`
   send them). The page compares exactly, ignoring case on Windows and macOS.
 - **Who answers.** The page answers `open_check` itself from its tabs (the page bridge
-  answers it before any welcome; it reads nothing but the tabs' paths). The extension
+  answers it before any welcome; it reads nothing but the tabs' paths). While the app
+  restores the last session, a saved tab not yet back counts as open with the path its
+  file's stored handle gives, so a restart never answers "not open" for it. The extension
   background sends it to every GladOffice tab and answers with the open ones once all
   have answered or after 500 ms; the desktop endpoint passes it to its page like other
   client messages. `bridge-host` and the desktop endpoint accept `open_check` from
@@ -680,6 +682,8 @@ Open files (`packages/cli/tests/open-files.test.ts` with a fake endpoint;
 - `paths are compared by their real path, ignoring case on Windows and macOS`
 - `bridge protocol accepts open_check and open_status`
 - `page bridge answers open_check without a welcome and reveals only that path`
+- `open_check finds a tab still restoring by its saved session's path`
+  (`apps/web/tests/workspace-recovery.test.ts`)
 - `live open and live save give the tab its real path`
 - `extension asks every GladOffice tab and answers with the open ones`
 - `bridge host and the desktop endpoint accept open_check from socket clients`

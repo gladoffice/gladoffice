@@ -393,6 +393,42 @@ export const findTab = (id: string) => workspace.tabs.find((tab) => tab.id === i
 export const activeTab = () => findTab(workspace.active)
 export const hasUnsavedWork = () => workspace.tabs.some((tab) => tab.dirty)
 
+/** the saved session's tabs while `restoreSession` runs */
+let restoringTabs: SessionTab[] = []
+
+/**
+ * The open tabs with the real path each knows, to answer `open_check`; a saved tab still
+ * restoring counts as open (docs/spec/agent-connector.md, Open files).
+ */
+export function openTabPaths(): { tabId: string; title: string; dirty: boolean; path?: string }[] {
+  const entry = (tabId: string, title: string, dirty: boolean, path: string | undefined) => ({
+    tabId,
+    title,
+    dirty,
+    ...(path ? { path } : {}),
+  })
+  return [
+    ...workspace.tabs.map((tab) =>
+      entry(
+        tab.id,
+        tab.title,
+        tab.dirty,
+        tab.agentPath ?? (tab.file ? platform.files.path?.(tab.file.id) : undefined),
+      ),
+    ),
+    ...restoringTabs
+      .filter((saved) => !findTab(saved.id))
+      .map((saved) =>
+        entry(
+          saved.id,
+          saved.title,
+          saved.dirty,
+          platform.files.path?.(saved.ownId ?? saved.fileId),
+        ),
+      ),
+  ]
+}
+
 /**
  * Move a tab to another place in the strip (docs/spec/shell.md, Tabs › Reordering). Only
  * the strip and the session follow; the panels keep `panelOrder`, so no editor reloads.
@@ -644,6 +680,14 @@ export async function restoreSession(startupRoute: string): Promise<void> {
       tabs: [],
       active: 'home',
     })
+    // their handles again, so `path` knows each file (a git folder's history, `open_check`)
+    // before its tab is back
+    await Promise.all(
+      session.tabs.map((saved) =>
+        platform.files.recall?.(saved.ownId ?? saved.fileId).catch(() => undefined),
+      ),
+    )
+    restoringTabs = session.tabs
     // Even a warm cached document must not start an editor or WASM request
     // before the home page has painted.
     await new Promise<void>((resolve) =>
@@ -659,8 +703,6 @@ export async function restoreSession(startupRoute: string): Promise<void> {
       const recovery = await platform.autosave.get(saved.fileId)
       const file = recovery ?? original
       if (!file) continue
-      // its handle again, so its path (a git folder's history) is known before a save
-      await platform.files.recall?.(ownId).catch(() => undefined)
       // a document that was never saved is unsaved work only if the session says so
       const dirty = saved.dirty || (!!original && hasRecoveryChanges(original, recovery))
       const tab = restoredTab(saved.kind, original, recovery, { ...saved, dirty })
@@ -687,6 +729,7 @@ export async function restoreSession(startupRoute: string): Promise<void> {
     notify(() => t('restoreTabsFailed', { error: messageForError(error) }), true)
   } finally {
     restoreFinished = true
+    restoringTabs = []
     scheduleSession()
   }
 }
