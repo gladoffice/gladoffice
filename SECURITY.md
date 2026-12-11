@@ -3,23 +3,39 @@
 # Security policy and boundaries
 
 This describes the current source, not a security certification or a completed
-release audit. GladOffice is a local-first static web/PWA application, with a Tauri 2
-wrapper for desktop. It does not use an Electron main process, signed-in GladOffice
-account, or GladOffice AI proxy. See [the handover](docs/HANDOVER.md) for verification
-that remains open.
+release audit. GladOffice is a local-first static web/PWA application with a desktop app.
+The desktop app is moving from Tauri to Electron (owner decision, 2026-12-10); no Tauri
+desktop package ships, and the first release is the web app only. There is no signed-in GladOffice account
+and no GladOffice AI proxy. See [the handover](docs/HANDOVER.md) for verification that
+remains open.
 
 ## Reporting a vulnerability
 
-This checkout does not establish a verified private reporting address or an
-operational hosted security-reporting channel. Maintainers must publish and
-verify one before a public release. The former removed-service link was not a
-working reporting destination; no response-time commitment is made here.
+Report privately through GitHub's **Report a vulnerability** button on the repository's
+Security tab:
+<https://github.com/gladoffice/gladoffice/security/advisories/new>. Do not open a public
+issue for a vulnerability. No response-time commitment is made here.
 
-Do not publish credentials, private documents, or working exploit details in a
-public issue. Use an existing trusted private contact with a maintainer to agree
-on a reporting destination. A useful report includes the commit/build version,
-operating system and browser/webview, affected entry point, reproduction steps,
-and a minimal synthetic file when possible. Remove personal data and keys.
+Do not publish credentials, private documents, or working exploit details anywhere public.
+A useful report includes the commit/build version, operating system and browser (or the
+desktop app's version), affected entry point, reproduction steps, and a minimal synthetic
+file when possible. Remove personal data and keys.
+
+## Supply chain
+
+- No page of the app or its sites loads script, style, font or WebAssembly from another
+  company's servers; the CSP in `apps/web/public/_headers` enforces it (`script-src 'self'`
+  plus pinned hashes).
+- Every web release is built by GitHub Actions from a tag, with a SHA-256 manifest of every
+  deployed file and a GitHub build attestation; `node tools/release-manifest.mjs --check
+https://gladoffice.com/` compares the live site with it ([docs/RELEASE.md](docs/RELEASE.md)).
+- Dependencies are installed from lockfiles with integrity hashes and without install
+  scripts, in CI and locally; a new third-party npm dependency needs a reviewed allowlist
+  entry; the deploy tool (wrangler) has its own lockfile; actions are pinned by commit; an
+  OSV scan reports known advisories weekly ([docs/testing/ci.md](docs/testing/ci.md),
+  Supply chain).
+- Desktop updates install only when signed with our key, whose public half is built into
+  the app.
 
 ## Local files, storage and offline use
 
@@ -49,8 +65,7 @@ validation do not turn same-origin code into an isolated principal.
 
 `apps/web/public/_headers` supplies the static-host CSP and other response
 headers. The deployment must actually serve these headers; merely copying the
-HTML is insufficient. The Tauri CSP is separately configured in
-`apps/desktop/src-tauri/tauri.conf.json`. The web policy permits HTTPS
+HTML is insufficient. The desktop app configures its own CSP. The web policy permits HTTPS
 connections broadly and HTTP localhost/127.0.0.1 endpoints; it is not an
 allowlist of the single configured AI provider. The desktop policy permits no
 outside host at all: its few outgoing requests are sent by the app
@@ -118,15 +133,15 @@ omits browser credentials, rejects redirects and bounds the response
 Opening external links also leaves the application. The source therefore must
 not be described as having an unconditional ban on all non-AI external traffic.
 
-## Tauri desktop boundary
+## Desktop app boundary
 
-The desktop app embeds the static frontend and uses custom Rust commands
-(`apps/desktop/src-tauri/src/lib.rs`). Every one of them is listed in `build.rs`,
-so Tauri checks it against the capabilities: the only capability file allows them,
-with core and window-state functionality, to the main window's own content; the
-webview has no direct dialog permission.
-This is a Tauri/webview application; Electron renderer flags and BrowserWindow
-watchdogs are not its security model.
+The desktop app embeds the static frontend and reaches the system only through a fixed
+list of the app's own commands, implemented in Rust and allowed only to the main window's
+own content; the page has no direct dialog, file or network permission. In the Electron
+app the page runs with context isolation, the renderer sandbox and no Node integration, and
+reaches those commands through one preload object; Electron's fuses turn off running as
+Node and load the app only from its integrity-checked archive. The current source still
+holds the Tauri shell (`apps/desktop/src-tauri/`), which no release ships.
 
 The native open and save dialogs run inside the app's own commands, which record
 the paths the user chose. Launch arguments and OS open events are recorded the
