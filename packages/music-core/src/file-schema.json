@@ -114,7 +114,7 @@
                 "additionalProperties": false,
                 "properties": {
                   "kind": {
-                    "enum": ["dropped", "approximated", "repaired", "differs", "corrected"]
+                    "enum": ["dropped", "approximated", "kept", "repaired", "differs", "corrected"]
                   },
                   "part": {
                     "type": "string",

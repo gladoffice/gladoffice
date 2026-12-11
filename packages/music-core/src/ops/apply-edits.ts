@@ -27,6 +27,8 @@ import {
   nudgePitch,
   chordParts,
   setChordParts,
+  movePitches,
+  movePitchExtra,
   paste,
 } from './helpers'
 
@@ -86,15 +88,12 @@ export function applyEditOp(
             }
             part.pitch = to
             setChordParts(event, parts[0]!, parts.slice(1))
+            movePitchExtra(event, (p) => (p === from ? to : p))
             list.save()
             moved++
             continue
           }
-          event.pitch = move(event.pitch)
-          if (event.chord) event.chord = event.chord.map(move)
-          if (Array.isArray(event.tie)) event.tie = event.tie.map(move)
-          if (event.orn?.upper !== undefined) event.orn.upper = move(event.orn.upper)
-          if (event.orn?.lower !== undefined) event.orn.lower = move(event.orn.lower)
+          movePitches(event, move)
           list.save()
           moved++
         }
@@ -221,11 +220,7 @@ export function applyEditOp(
           for (const track of tracks)
             for (const event of bar.notes[track.id] ?? []) {
               if (event.pitch === null) continue
-              event.pitch = move(event.pitch)
-              if (event.chord) event.chord = event.chord.map(move)
-              if (Array.isArray(event.tie)) event.tie = event.tie.map(move)
-              if (event.orn?.upper !== undefined) event.orn.upper = move(event.orn.upper)
-              if (event.orn?.lower !== undefined) event.orn.lower = move(event.orn.lower)
+              movePitches(event, move)
               moved++
             }
           // chords are spelled in the bar's new key

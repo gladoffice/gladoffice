@@ -630,3 +630,53 @@ refuses to leave out characters no font draws, unless told to`.
   roll it. `blend` on a rest, a grace note, a single pitch or with `chordVel` is a parse
   error. MusicXML and MIDI have no such sound setting: MusicXML export reports it as
   dropped; MIDI writes the pitches as notes.
+
+### Kept MusicXML elements
+
+Owner decision, 2026-12-11: a score keeps, as written, every MusicXML notation element the
+model does not hold, even though the editor and the player ignore it, so that a MusicXML
+import exported again gives it back (interchange.md, MusicXML › Kept elements). Both fields
+are optional and additive (format 2.1, before Alpha): a score without them is unchanged.
+
+```ts
+interface NoteEvent {
+  /** MusicXML elements of this note the model does not hold, as written */
+  extra?: { xml: string; pitch?: number }[]
+}
+interface Bar {
+  /** MusicXML elements of this bar the model does not hold, as written: per track, at a tick */
+  extra?: { track: string; at: number; xml: string }[]
+}
+```
+
+- **One element each.** `xml` is one well-formed MusicXML element (at most 4,000
+  characters); its root says what it is and where an export writes it. A note entry's root
+  is a child of `<notations>` (`technical`, `articulations`, `ornaments`, `dynamics`,
+  `glissando`, `slide`, `non-arpeggiate`, `other-notation`, …) or one of the note's own
+  `cue`, `lyric`, `play`, `listen`. A note entry of a chord's other pitch names that pitch
+  in `pitch`. A bar entry's root is a child of `<measure>`: `direction`, `attributes`,
+  `barline`, `sound`, `figured-bass`, `grouping`, `link`, `bookmark`, `listening`; it
+  belongs to the notes track `track` at `at` ticks from the bar's start (a whole number;
+  past the bar's end it is written at the end). Its place is the model's own: the fragment
+  holds no `<offset>` and no `<staff>` (the track is the staff, `at` the time), and a
+  direction's `<voice>` is its voice in the score.
+- **Edits.** A note entry belongs to its event: it moves with it, and goes when the event
+  is deleted or made a rest. Changing a pitch keeps it: a chord pitch's entry follows that
+  pitch when it moves (moveNotes, transpose, transposePiece) and goes when that pitch is
+  removed from the chord (deleteNote with `pitch`); an entry whose `pitch` the event no
+  longer has is written on the chord's first note. A bar entry belongs to its bar and
+  track: it moves, is copied and goes with the bar, goes when its track is deleted, and is
+  copied with the track by duplicateTrack. Clearing a bar's notes keeps its bar entries.
+  Tests: `music kept MusicXML: a note's entry goes with its note and stays when its pitch
+changes`, `music kept MusicXML: a bar's entry goes with its bar and its track`.
+- **Never shown or played.** No render, playback, check or editor control reads an entry,
+  and none writes one other than as above; the MusicXML import writes them and the MusicXML
+  export reads them. The file's notation is one notation everywhere, so `music read` prints
+  an event's `xml=` marks and setBarNotes takes them back as written (a bar rewritten
+  without them drops them). MIDI, ABC and audio do not carry them.
+- **Data only** (architecture.md, Outside content). A fragment is never parsed into a page
+  or drawn as markup. The file reader checks its length and the counts (at most 16 per
+  event, 256 per bar) and that a bar entry's track is a track of the score; the MusicXML
+  export writes only an entry that parses as one element with an allowed root for its
+  level and no DTD or entity, and reports any other as dropped (`kept MusicXML element not
+written: <root>`), so a crafted file fails safely.

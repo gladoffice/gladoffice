@@ -18,11 +18,38 @@ import {
   type Tuplet,
   type VoiceNo,
 } from '../model'
-import { child, children, descendants, number, value, type Xml } from './musicxml-xml'
+import { child, children, descendants, number, value, xmlText, type Xml } from './musicxml-xml'
+import { MAX_KEPT_ON_NOTE, MAX_KEPT_XML } from '../file'
 import { readDynamics } from './musicxml-directions'
 import { UNKNOWN_LYRIC_LANG } from '../lyric-versions'
 
-export type Report = (kind: 'dropped' | 'approximated', what: string) => void
+export type Report = (kind: 'dropped' | 'approximated' | 'kept', what: string) => void
+/**
+ * An element the model does not hold, with the elements around it inside the note or
+ * measure child it is in (outermost first), and what to report for it.
+ */
+export interface Lost {
+  path: Xml[]
+  what: string[]
+}
+type Lose = (path: Xml[], ...what: string[]) => void
+/** The lost element in its containers, each with its attributes and only that branch. */
+export const nest = (path: Xml[]): Xml =>
+  path.length === 1 ? path[0]! : { ...path[0]!, children: [nest(path.slice(1))] }
+/** Whether one more kept element fits (score-model.md, Kept MusicXML elements). */
+export const fits = (xml: string, held: number, most: number) =>
+  xml.length <= MAX_KEPT_XML && held < most
+/** Keeps the note's lost elements on its event in source order, each reported kept or dropped. */
+function keepLost(lost: Lost[], node: Xml, event: NoteEvent, report: Report): void {
+  const order = node.children.flatMap((c) => (c.name === 'notations' ? c.children : [c]))
+  const at = (l: Lost) => order.indexOf(l.path[0]!)
+  for (const { path, what } of lost.sort((a, b) => at(a) - at(b))) {
+    const xml = xmlText(nest(path))
+    const kept = fits(xml, event.extra?.length ?? 0, MAX_KEPT_ON_NOTE)
+    if (kept) (event.extra ??= []).push({ xml })
+    for (const w of what) report(kept ? 'kept' : 'dropped', w)
+  }
+}
 export const TYPES = ['whole', 'half', 'quarter', 'eighth', '16th', '32nd', '64th']
 const typeBase = (name: string) => DURATION_BASES[TYPES.indexOf(name)]
 export interface RawNote {
@@ -104,7 +131,14 @@ export function readNote(
         : 'note without pitch replaced by rest',
     )
   }
-  if (child(node, 'cue')) report('approximated', 'cue note retained as an ordinary note')
+  /** what the model does not hold, kept on the event at the end (Kept MusicXML elements) */
+  const lost: Lost[] = []
+  const lose: Lose = (path, ...what) => lost.push({ path, what })
+  const cue = child(node, 'cue')
+  if (cue) {
+    report('approximated', 'cue note retained as an ordinary note')
+    lose([cue])
+  }
   for (const attr of ['attack', 'release', 'end-dynamics', 'pizzicato'])
     if (node.attrs[attr] !== undefined) report('dropped', `note ${attr}`)
   const base = typeBase(value(node, 'type'))
@@ -155,7 +189,8 @@ export function readNote(
   )
   if (tie && !grace && midi !== null) event.tie = true
   const notations = child(node, 'notations')
-  const notated = readDynamics(child(notations, 'dynamics'), report)
+  const marked = child(notations, 'dynamics')
+  const notated = readDynamics(marked, report, (mark, ...what) => lose([marked!, mark], ...what))
   if (notated.dyn) event.dyn = notated.dyn
   if (notated.words.length) event.words = notated.words
   const slurs = children(notations, 'slur')
@@ -176,11 +211,11 @@ export function readNote(
       const type = ORNAMENT_NAMES[mark.name]
       if (type) {
         if (event.orn) {
-          report('dropped', `second ornament ${mark.name}`)
+          lose([ornaments, mark], `second ornament ${mark.name}`)
           continue
         }
         if (midi === null || grace) {
-          report('dropped', mark.name)
+          lose([ornaments, mark], mark.name)
           continue
         }
         const needs = ornamentNeeds(type)
@@ -222,7 +257,7 @@ export function readNote(
         const count = Number(value(mark) || 3)
         const marks = Math.max(1, Math.min(4, Math.round(count))) as 1 | 2 | 3 | 4
         if (count !== marks) report('approximated', `tremolo of ${count} marks as ${marks}`)
-        if (midi === null || grace) report('dropped', 'tremolo')
+        if (midi === null || grace) lose([ornaments, mark], 'tremolo')
         else if (type === 'stop') tremStop = true
         else if (type === 'single' || type === 'unmeasured' || type === 'start')
           event.trem = {
@@ -230,8 +265,8 @@ export function readNote(
             ...(type === 'start' ? { pair: true as const } : {}),
             ...(type === 'unmeasured' ? { unmeasured: true as const } : {}),
           }
-        else report('dropped', `tremolo ${type}`)
-      } else if (mark.name !== 'accidental-mark') report('dropped', mark.name)
+        else lose([ornaments, mark], `tremolo ${type}`)
+      } else if (mark.name !== 'accidental-mark') lose([ornaments, mark], mark.name)
     }
     if (line) {
       if (event.orn?.type === 'trill') event.orn.line = true
@@ -239,12 +274,15 @@ export function readNote(
     }
   }
   const arts: NonNullable<NoteEvent['art']> = []
-  for (const a of child(notations, 'articulations')?.children ?? []) {
-    // the strong accent (^) is marcato (docs/spec/music.md, Schema 4)
-    const art = a.name === 'strong-accent' ? 'marcato' : a.name
-    if ((ARTICULATIONS as readonly string[]).includes(art)) arts.push(art as (typeof arts)[number])
-    else report('dropped', a.name)
-  }
+  // an export writes the kept articulations as a second element (Kept MusicXML elements)
+  for (const articulations of children(notations, 'articulations'))
+    for (const a of articulations.children) {
+      // the strong accent (^) is marcato (docs/spec/music.md, Schema 4)
+      const art = a.name === 'strong-accent' ? 'marcato' : a.name
+      if ((ARTICULATIONS as readonly string[]).includes(art))
+        arts.push(art as (typeof arts)[number])
+      else lose([articulations, a], a.name)
+    }
   if (child(notations, 'fermata')) arts.push('fermata')
   if (arts.length) event.art = [...new Set(arts)]
   for (const n of notations?.children ?? []) {
@@ -258,9 +296,7 @@ export function readNote(
       event.arp = n.attrs.direction === 'down' ? 'down' : 'up'
       continue
     }
-    if (n.name === 'technical') {
-      for (const mark of n.children) report('dropped', mark.name)
-    } else report('dropped', n.name)
+    lose([n], ...(n.name === 'technical' ? n.children.map((m) => m.name) : [n.name]))
   }
   // a two-note tremolo's 2:1 time modification is the tremolo's, not a tuplet
   if ((event.trem?.pair || tremStop) && ratio?.n === 2 && ratio.m === 1 && dur.base <= 32) {
@@ -272,7 +308,7 @@ export function readNote(
       'approximated',
       'two-note tremolo without a 2:1 time modification drawn at its sounding value',
     )
-  const lyric = readLyrics(node, midi !== null && !grace, report)
+  const lyric = readLyrics(node, midi !== null && !grace, report, lose)
   if (lyric) event.lyric = lyric
   for (const n of node.children)
     if (
@@ -302,7 +338,8 @@ export function readNote(
         'level',
       ].includes(n.name)
     )
-      report('dropped', `note ${n.name}`)
+      lose([n], `note ${n.name}`)
+  keepLost(lost, node, event, report)
   const dynamics = node.attrs.dynamics
   if (dynamics !== undefined) {
     const vel = Number(dynamics) / 100
@@ -375,23 +412,23 @@ export function silencePlaceholders(voices: Map<number, RawNote[]>, report: Repo
  * A note's `<lyric>` elements as syllables (docs/spec/music.md, MusicXML › Lyrics): verse,
  * syllabic, text joined over elisions, and a starting extend.
  */
-function readLyrics(node: Xml, pitched: boolean, report: Report): Lyric[] | undefined {
+function readLyrics(node: Xml, pitched: boolean, report: Report, lose: Lose): Lyric[] | undefined {
   const lyrics = children(node, 'lyric')
   if (!lyrics.length) return undefined
   if (!pitched) {
-    report('dropped', 'lyric on a rest or grace note')
+    for (const l of lyrics) lose([l], 'lyric on a rest or grace note')
     return undefined
   }
   const out: Lyric[] = []
   lyrics.forEach((l, i) => {
     const n = Number(l.attrs.number)
     const verse = Number.isInteger(n) && n >= 1 ? n : i + 1
-    if (verse > LYRIC_VERSES) return report('dropped', `lyric verse above ${LYRIC_VERSES}`)
+    if (verse > LYRIC_VERSES) return lose([l], `lyric verse above ${LYRIC_VERSES}`)
     // the language is the version for now; finishImportedLyrics makes the versions
     // (format-ops.md, Lyric versions)
     const version = l.attrs['xml:lang'] ?? child(l, 'text')?.attrs['xml:lang'] ?? UNKNOWN_LYRIC_LANG
     if (out.some((x) => x.version === version && (x.verse ?? 1) === verse))
-      return report('dropped', 'second lyric of a verse')
+      return lose([l], 'second lyric of a verse')
     let text = ''
     for (const c of l.children) {
       if (c.name === 'text') text += c.text
@@ -399,7 +436,7 @@ function readLyrics(node: Xml, pitched: boolean, report: Report): Lyric[] | unde
     }
     text = text.trim()
     const extend = child(l, 'extend')
-    if (!text) return report('dropped', extend ? 'lyric extend stop' : 'lyric without text')
+    if (!text) return lose([l], extend ? 'lyric extend stop' : 'lyric without text')
     if (text.length > 40) {
       text = text.slice(0, 40)
       report('approximated', 'lyric text cut to 40 characters')
@@ -449,6 +486,10 @@ export function appendChord(previous: RawNote | undefined, note: RawNote, report
       )
     )
       previous.event.lyric = [...(previous.event.lyric ?? []), l]
+  // a member's kept elements stay on its pitch (Kept MusicXML elements)
+  for (const { xml } of note.event.extra ?? [])
+    if (fits(xml, previous.event.extra?.length ?? 0, MAX_KEPT_ON_NOTE))
+      (previous.event.extra ??= []).push({ xml, pitch: note.event.pitch })
   previous.tied.push(...note.tied)
   // a tie on every pitch is `true`, on some of them the list of those pitches
   if (previous.tied.length === pitches.length + 1) previous.event.tie = true
@@ -477,6 +518,7 @@ export function fragments(event: NoteEvent, ticks: number): NoteEvent[] {
       delete e.words
       delete e.rehearsal
       delete e.lyric
+      delete e.extra
       if (e.slur?.start) {
         // the slur starts on the first fragment and ends on the last
         e.slur = e.slur.end ? { end: e.slur.end } : undefined

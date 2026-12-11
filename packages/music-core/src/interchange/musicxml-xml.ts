@@ -3,6 +3,7 @@
 import { XMLParser, XMLValidator } from 'fast-xml-parser'
 import { unzipSync } from 'fflate'
 import { decodeText } from '@gladoffice/platform/text'
+import { escapeMarkup } from '@gladoffice/platform/escape'
 
 export interface Xml {
   name: string
@@ -24,6 +25,18 @@ export const number = (node: Xml | undefined, name: string, fallback = 0): numbe
 }
 export const descendants = (node: Xml, name: string): Xml[] =>
   node.children.flatMap((c) => [...(c.name === name ? [c] : []), ...descendants(c, name)])
+
+/**
+ * An element as XML text, for a kept element (score-model.md, Kept MusicXML elements):
+ * whitespace between child elements is left out, a leaf's text is kept as written.
+ */
+export function xmlText(node: Xml): string {
+  const attrs = Object.entries(node.attrs)
+    .map(([k, v]) => ` ${k}="${escapeMarkup(v)}"`)
+    .join('')
+  const inner = node.children.length ? node.children.map(xmlText).join('') : escapeMarkup(node.text)
+  return inner ? `<${node.name}${attrs}>${inner}</${node.name}>` : `<${node.name}${attrs}/>`
+}
 
 function validXmlCodepoint(n: number): boolean {
   return (
@@ -60,6 +73,9 @@ export function readXml(text: string): Xml {
     attributeNamePrefix: '',
     parseTagValue: false,
     trimValues: false,
+    // character references (&#39;, as every export writes an apostrophe) are their characters;
+    // other named entities were refused above
+    htmlEntities: true,
     ignoreDeclaration: true,
     ignorePiTags: true,
   }).parse(text) as Ordered[]
