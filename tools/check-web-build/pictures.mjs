@@ -21,7 +21,11 @@
 // on-path, remove-scratches, blur-background, the assistant surface's new ops). The owner's rule
 // with it: the next feature added to the image editor first moves other code out to make room;
 // this budget and the first-open cap below are not raised again
-export const IMAGE_EDITOR_BROTLI = 289 * 1024
+// owner-approved, 2026-12-11 (289 KiB → +200 B; measured 289.2 KiB on int/b40-stage): Remove
+// Scratches & Dust's edge rule (+122 B), the longer removeBackground note in the assistant
+// catalog (+54 B) and the lazy loader of inert-except that took it out of the first open (+143
+// B net), all after the pixels.ts colour helper moved out to @gladoffice/cutout
+export const IMAGE_EDITOR_BROTLI = 289 * 1024 + 200
 /**
  * docs/spec/image-editor.md (Full image editor, Budgets): the image editor's first open
  * (`editor-preload.json` → `opening.image`), Brotli: its size at the end of the tools series

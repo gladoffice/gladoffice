@@ -3342,7 +3342,9 @@ with a permissive licence); load everything on use.
   `vendor/lucide/late-icons.ts`.
 - The next feature added to the image editor first moves other code out to a later tier to make
   room: neither budget below is raised for it (owner decision, 2026-12-10, with the last raise).
-- The whole editor with every module loaded may reach 289 KiB Brotli (272 KiB until the Beta
+- The whole editor with every module loaded may reach 289 KiB + 200 B Brotli (289 KiB until
+  Remove Scratches & Dust's edge rule, a longer assistant catalog note and the lazy inert-except
+  loader, owner-approved 2026-12-11; 272 KiB until the Beta
   photo and Move batch moved into Alpha, owner decision 2026-12-10, all of it on use; 264 KiB until the
   owner-mandated Alpha Auto adjustments, 2026-12-10, whose code loads on use but counts here; 260 KiB until the
   owner-mandated AI parity and OCR for AI, 2026-12-07; the agent code loads only when the
