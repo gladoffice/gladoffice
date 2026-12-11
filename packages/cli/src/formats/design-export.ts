@@ -8,6 +8,7 @@
  * no ffmpeg. The captions can also go beside it as an .srt (the app's SRT writer).
  */
 import { basename, dirname, extname, join } from 'node:path'
+import type { ArtboardDocument, CanvasElement } from '@gladoffice/artboard/types'
 import { captionsFile } from '@gladoffice/artboard/video/subtitles'
 import {
   EXPORT_OPTIONS,
@@ -54,6 +55,26 @@ interface Made {
   video: string | null
   audio: string | null
   captions: boolean
+}
+
+const moves = (el: CanvasElement): boolean =>
+  !!el.animation ||
+  !!el.animations?.length ||
+  el.type === 'media' ||
+  (el.type === 'group' && el.children.some(moves))
+
+/**
+ * whether a design plays as more than a still picture: a video, a fly-through, a camera move,
+ * an animated or playing element, or more than one page (their transitions and order); a
+ * still one exports `--to webp` as a still WebP (docs/spec/conversions.md, Headless exports)
+ */
+export function designMoves(doc: ArtboardDocument): boolean {
+  return (
+    doc.kind === 'video' ||
+    !!doc.flyThrough ||
+    doc.pages.length > 1 ||
+    doc.pages.some((p) => !!p.camera || p.elements.some(moves))
+  )
 }
 
 const usage = (message: string, suggestion: string) =>
@@ -124,7 +145,6 @@ export async function convertMotion(
     'gladofficeExportMotion',
     opts,
     {
-      onProgress: (done, total) => ctx.log(`frame ${done}/${total}`),
       pages: flagString(args, 'pages'),
       motion: true,
     },

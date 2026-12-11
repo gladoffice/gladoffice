@@ -9,6 +9,7 @@
  */
 import { basename } from 'node:path'
 import { unzipSync } from 'fflate'
+import { PNG } from 'pngjs'
 import { exportsToSlides } from '@gladoffice/artboard/export/formats'
 import { writeGlad } from '@gladoffice/artboard/export/glad-package'
 import { resolveKind } from '@gladoffice/artboard/export/html/kind'
@@ -20,21 +21,29 @@ import { CliError, EXIT } from '../result'
 import { missingFontWarning, type FontReport } from '../formats/design-fonts'
 import { designToHyperFrames, openDesign, openPresentation } from '../formats/design-render'
 import { headlessExport } from '../formats/headless-export'
-import { convertMotion, MOTION_FORMATS, type MotionFormat } from '../formats/design-export'
+import {
+  convertMotion,
+  designMoves,
+  MOTION_FORMATS,
+  type MotionFormat,
+} from '../formats/design-export'
+import { pictureBrowser } from '../formats/image-browser'
+import { qualityStart, savedAs, saveFlags } from '../formats/image-file'
 import type { ExportCall, Produced } from './types'
 import { PICTURE_ONLY_SLIDES } from './design-routes'
 import { jpegQuality, scale, writePagePictures } from './page-pictures'
 
 /** which of this area's options each target reads */
 const OPTIONS: Record<string, readonly string[]> = {
-  scale: ['pdf', 'png', 'jpg', 'zip'],
-  quality: ['jpg', 'mp4', 'webm'],
+  // webp: a still design's (stillWebp)
+  scale: ['pdf', 'png', 'jpg', 'zip', 'webp'],
+  quality: ['jpg', 'mp4', 'webm', 'webp'],
   'html-format': ['html'],
   exact: ['html'],
   fps: MOTION_FORMATS,
   resolution: MOTION_FORMATS,
   'seconds-per-page': MOTION_FORMATS,
-  transparent: ['png'],
+  transparent: ['png', 'webp'],
   // the formats whose dialog offers Current page or All pages
   pages: ['pdf', 'png', 'jpg', 'svg', 'docx', ...MOTION_FORMATS],
 }
@@ -58,6 +67,7 @@ export async function produce(call: ExportCall): Promise<Produced> {
       })
   if (to === 'pdf') return pdf(call)
   if (to === 'png' || to === 'jpg') return pictures(call)
+  if (to === 'webp' && !designMoves(await openDesign(input))) return stillWebp(call)
   if (to === 'pptx') return pptx(call)
   if (to === 'html') return html(call)
   if (to === 'svg') return svg(call)
@@ -146,6 +156,47 @@ async function pictures({ input, to, output, args, ctx }: ExportCall): Promise<P
       ...(quality !== undefined ? { quality } : {}),
       fonts,
     },
+  }
+}
+
+/**
+ * a design that does not move as a still WebP: the page's PNG as `--to png` draws it, written
+ * as WebP by the image editor's encoders (lossy in the local browser, `--lossless` ours)
+ */
+async function stillWebp(call: ExportCall): Promise<Produced> {
+  const { input, output, args, ctx } = call
+  const flags = saveFlags(args, 'webp')
+  const { bytes, made, fonts } = await headlessExport<{ bytes: number; pages: number }>(
+    input,
+    ctx,
+    'gladofficeExportPictures',
+    { format: 'png', scale: scale(args), quality: 100, clear: flagBool(args, 'transparent') },
+    pages(args),
+  )
+  warnFonts(ctx, fonts)
+  const [png] = Object.values(unzipSync(bytes))
+  const read = PNG.sync.read(Buffer.from(png!))
+  const p = { width: read.width, height: read.height, data: new Uint8ClampedArray(read.data) }
+  const browser = pictureBrowser(ctx.env)
+  try {
+    const webp = flags.lossless
+      ? (await import('@gladoffice/image-editor/formats/webp-lossless')).webpLossless(p)
+      : await browser.encode(p, 'image/webp', flags.quality ?? (await qualityStart()))
+    const written = await writePagePictures(input, output, 'webp', [webp], args, ctx)
+    return {
+      output: written.output,
+      detail: {
+        ...savedAs('webp', flags, await qualityStart()),
+        animated: false,
+        pages: made.pages,
+        width: p.width,
+        height: p.height,
+        scale: scale(args),
+        fonts,
+      },
+    }
+  } finally {
+    await browser.close()
   }
 }
 

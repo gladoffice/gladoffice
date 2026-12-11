@@ -215,6 +215,8 @@ export function assets(hosted = hostedFonts) {
     // unmodified; its licence travels with it, the source offer is in NOTICE)
     [join(repo, 'packages/audio-core/src/encoders/fdk_aac.wasm'), 'fdk_aac.wasm'],
     [join(repo, 'tools/aac-wasm/LICENSE-FDK-AAC.txt'), 'fdk_aac-LICENSE.txt'],
+    // the image editor's AVIF encoder, for image apply and convert --to avif (src/resources.ts)
+    [join(repo, 'node_modules/@jsquash/avif/codec/enc/avif_enc.wasm'), 'avif_enc.wasm'],
     // the music font the score export draws as paths (SIL OFL 1.1), with its licence
     [bravura('bravura.woff2'), 'bravura.woff2'],
     [bravura('LICENSE.txt'), 'bravura-LICENSE.txt'],

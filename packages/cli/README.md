@@ -189,6 +189,7 @@ gladoffice convert novel.epub --to azw3                     # and md/docx→epub
 gladoffice render scan.pdf --out shots/ [--page 3] [--scale 2] [--grid [--cols 4] [--tile 320]]   # PDF pages (PDFium)
 gladoffice render deck.pptx --out shots/ [--page 0]   # slides or .glad pages (0-based, as slides read), drawn in a local Chrome
 gladoffice convert report.docx --to pdf     # and xlsx→pdf: the editor's Export PDF in a local Chrome
+gladoffice convert scan.png --to pdf [--dpi 300] [--page-size fit|a4|letter]   # a page the picture's size at its own dpi (else 96), or fitted on paper
 gladoffice render report.docx --out shots/ # Word or Excel pages, through that PDF
 gladoffice render scan.pdf --out shots/ --rulers [--ruler-grid]   # coordinate rulers in points for an AI
 gladoffice render clip.glad --out shots/ --time 2500   # one frame of a video at 2.5 s, its motion sampled
@@ -533,9 +534,10 @@ There is one tool per command verb, named `<command>_<verb>` (`docs_read`, `docs
 the deck tools and `live_status` / `live_connect`; each parameter comes from the command's
 own option list. Ops, cell lists, specs and Markdown are passed inline. The apply tools
 name no op (`guide <domain>` lists them by group) and the model reads a group's fields
-with the `guide` tool before its first op, so the tool list stays small: 62 tools and about
-71 KB with every library, 58 tools and about 67 KB in the npm package, which carries no
-template, picture or music library (measured 2026-11-19, before `live_connect`). Without a
+with the `guide` tool before its first op, so the tool list stays small: 71 tools and about
+87 KB with every library, 65 tools and about 79 KB in the npm package, which carries no
+template, picture, music or SVG asset library (measured 2026-12-11; `tests/readme-mcp-size.test.ts`
+fails when these numbers go stale). Without a
 library its tools (`design_templates`, `design_pictures`, `music_library_search`,
 `music_library_open`) are not listed and the server's instructions say so (without the
 SVG asset library, `svg_asset_search` and `svg_asset_insert` are not listed either);

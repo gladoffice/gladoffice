@@ -18,7 +18,7 @@ export const PDF_EXPORTS: ExportArea = {
   },
   notes: [
     "md,markdown,html,htm,txt → pdf (the PDF editor's HTML layout on A4, in a local Chrome)",
-    `${PICTURES.join(',')} → pdf (the PDF editor's Images → PDF: one page the size of the picture, a JPEG's own bytes; WebP and BMP need a local Chrome)`,
+    `${PICTURES.join(',')} → pdf (the PDF editor's Images → PDF: one page the size of the picture at its own dpi, else 96 (--dpi n), or fitted on --page-size a4|letter; a JPEG's own bytes; WebP and BMP need a local Chrome)`,
     "pdf → png, jpg (a file per page, <stem>-NN.<ext> for several; --scale 1|2|3 × 72 dpi, default 2; jpg --quality, default 92, in a local Chrome), zip (every page as a 150 dpi PNG), txt (the text, pages split by a form feed): the PDF editor's Convert tab; --password",
   ],
   load: () => import('./pdf'),

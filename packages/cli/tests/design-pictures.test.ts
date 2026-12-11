@@ -63,6 +63,17 @@ describe.skipIf(!pictureLibrary())('design pictures', () => {
   )
 
   it(
+    '--type photo lists only pictures it marks as photos',
+    async () => {
+      const r = await pictures('woman', 'portrait', '--type', 'photo', '--limit', '8')
+      const hits: Hit[] = r.json.detail.pictures
+      expect(hits.length).toBeGreaterThan(0)
+      expect(hits.map((h) => h.kind)).toEqual(hits.map(() => 'photo'))
+    },
+    T,
+  )
+
+  it(
     'design pictures matches keywords and tags, also through the lexicon of another language',
     async () => {
       const records = JSON.parse(readFileSync(pictureLibrary()!.records, 'utf8'))

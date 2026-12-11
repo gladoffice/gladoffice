@@ -720,7 +720,7 @@ const OTHER: OpDef[] = [
     op: 'removeBackground',
     group: 'picture',
     name: 'removeBackground',
-    note: 'the cut-out model makes the background of the layer transparent (its colours are kept, alpha 0); the result says how much is now transparent, and the op is rejected when nothing changed',
+    note: 'the cut-out model makes the background of the layer transparent (alpha 0; its colours are kept while editing, and a saved file holds none there); the result says how much is now transparent, and the op is rejected when nothing changed',
     fields: { layer: LAYER },
     needs: 'model',
   },
