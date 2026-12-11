@@ -34,6 +34,10 @@ the saved document bytes and does not change the selected picture.
 The browser fixture includes complete inline picture metadata and rectangular
 geometry with `pic:spPr/a:xfrm`; the minimal parser fixture alone cannot represent
 rotation or mirror transforms. Save/reopen assertions retain those transforms.
+Rotating a picture, or resizing a rotated one, rewrites `wp:effectExtent` side by side:
+the room the turn needs is added to the padding Word wrote for the picture's own
+effects (a shadow or glow, often on one side only), found by taking the room the old
+turn needed off each side.
 A picture that text wraps around (square, tight or through) paints above the
 paragraphs beside it, which are positioned for the leading shift, so a click on the
 picture selects it after reopening as before.
@@ -106,5 +110,6 @@ Acceptance tests:
 - `Svelte Picture Format translates all 21 languages without losing focused drafts`
 - `picture attribute updates share the captured target guard and isolate undo`
 - `Docs Picture Format saves rotation flip alignment wrap and exact sizes`
+- `rotating a picture keeps Word's asymmetric effect padding per side`
 - `a picture text wraps around stays above the following paragraphs, so a click selects it`
 - `Docs Picture Format resets intrinsic size and preserves picture dialog launchers`
