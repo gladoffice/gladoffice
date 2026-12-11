@@ -1,0 +1,72 @@
+# SPDX-License-Identifier: Apache-2.0
+# Known vulnerabilities in our locked dependencies (docs/testing/ci.md, Supply chain): every
+# week and by hand, OSV-Scanner reads every tracked bun.lock and Cargo.lock and reports what
+# the OSV database knows about the locked versions, as the job summary and a JSON artifact.
+# It only reports: a finding never fails the run and nothing waits on it (owner decision,
+# 2026-12-11); only a scanner that cannot run fails it, so a broken scan is not mistaken for a
+# clean one. The scanner is a pinned release binary, checked against its SHA-256 before it
+# runs; to update it, change both lines below from the release's osv-scanner_SHA256SUMS.
+name: Advisories
+
+on:
+  schedule:
+    - cron: '17 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: advisories
+  cancel-in-progress: true
+
+jobs:
+  osv:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      OSV_SCANNER_VERSION: v2.7.1
+      OSV_SCANNER_SHA256: fb7dab19a8bd9bbe5c3189f09d4b7ee1820c9553a23bac202648a56efd2f6ee8
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: OSV-Scanner, pinned by version and checksum
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL -o "$RUNNER_TEMP/osv-scanner" \
+            "https://github.com/google/osv-scanner/releases/download/$OSV_SCANNER_VERSION/osv-scanner_linux_amd64"
+          echo "$OSV_SCANNER_SHA256  $RUNNER_TEMP/osv-scanner" | sha256sum -c -
+          chmod +x "$RUNNER_TEMP/osv-scanner"
+      # exit 1 means findings (reported, not a failure); 127 and 128 mean the scan did not run
+      - name: Scan every lockfile
+        shell: bash
+        run: |
+          set -uo pipefail
+          lockfiles=()
+          while IFS= read -r file; do lockfiles+=(-L "$file"); done \
+            < <(git ls-files '*bun.lock' '*Cargo.lock')
+          "$RUNNER_TEMP/osv-scanner" scan source "${lockfiles[@]}" --format json --output-file osv-results.json
+          status=$?
+          if [ "$status" -gt 1 ]; then
+            echo "::error::OSV-Scanner did not run (exit $status)"
+            exit 1
+          fi
+          {
+            echo "## Known vulnerabilities in the lockfiles"
+            echo
+            "$RUNNER_TEMP/osv-scanner" scan source "${lockfiles[@]}" --format markdown || true
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$status" = 1 ]; then
+            echo "::warning::OSV-Scanner found known vulnerabilities: see the job summary"
+          fi
+      - name: Keep the results
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: osv-results
+          path: osv-results.json
+          retention-days: 90
+          if-no-files-found: ignore

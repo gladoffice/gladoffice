@@ -341,3 +341,30 @@ test('every action is pinned by commit', () => {
       if (!action.startsWith('./'))
         assert.match(action, /^[\w./-]+@[0-9a-f]{40} # \S/, `${file}: ${action}`)
 })
+
+test('every workflow reads only by default; a job asks for more where it writes', () => {
+  for (const name of readdirSync(join(ROOT, '.github/workflows')))
+    assert.match(
+      read(`.github/workflows/${name}`),
+      /^permissions:\n {2}contents: read\n(?!\s{2}\S)/m,
+      name,
+    )
+})
+
+test('the advisory scan only reports, with a scanner pinned by version and checksum', () => {
+  const scan = read('.github/workflows/advisories.yml')
+  assert.match(scan, /^on:\n {2}schedule:\n {4}- cron: '[^']+'\n {2}workflow_dispatch:\n\n/m)
+  assert.match(scan, /OSV_SCANNER_VERSION: v\d+\.\d+\.\d+\n/)
+  assert.match(scan, /OSV_SCANNER_SHA256: [0-9a-f]{64}\n/)
+  assert.match(scan, /sha256sum -c -/)
+  // a finding (exit 1) is a warning; only a scan that did not run fails
+  assert.match(scan, /if \[ "\$status" -gt 1 \]; then/)
+  assert.doesNotMatch(scan, /secrets\.|: write/)
+  // Dependabot: GitHub Actions only, security updates only
+  const dependabot = read('.github/dependabot.yml')
+  assert.deepEqual(
+    [...dependabot.matchAll(/package-ecosystem: (\S+)/g)].map((match) => match[1]),
+    ['github-actions'],
+  )
+  assert.match(dependabot, /open-pull-requests-limit: 0/)
+})
