@@ -37,9 +37,9 @@ export interface OcrProgress {
 }
 
 export interface OcrAssets {
-  /** URL of tesseract.js's worker.min.js (browser only). */
+  /** URL of tesseract.js's worker.min.js on our own origin; required outside Node. */
   workerPath?: string
-  /** URL of the tesseract-core*.wasm.js build (browser only). */
+  /** URL of the tesseract-core*.wasm.js build on our own origin; required outside Node. */
   corePath?: string
   /** Directory (URL or path) holding `<lang>.traineddata.gz` for every language below. */
   langPath?: string
@@ -70,6 +70,12 @@ async function createWasmWorker(
   assets: OcrAssets,
   onProgress?: (p: OcrProgress) => void,
 ): Promise<OcrWorker> {
+  // Outside Node, tesseract.js fetches a worker or core left out from jsdelivr: a third-party
+  // request at runtime (AGENTS.md); they come from our own origin or OCR does not start.
+  const node = (globalThis as { process?: { versions?: { node?: string } } }).process?.versions
+    ?.node
+  if (!node && (!assets.workerPath || !assets.corePath))
+    throw new Error('OCR worker and core must come from the page origin')
   let failStart: (reason: Error) => void = () => {}
   const startFailed = new Promise<never>((_, reject) => (failStart = reject))
   const options: Record<string, unknown> = {

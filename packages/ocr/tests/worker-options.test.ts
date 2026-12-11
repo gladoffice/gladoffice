@@ -54,3 +54,27 @@ it('a worker whose language data cannot load fails to start', async () => {
     tesseract.start = null
   }
 })
+
+it('outside Node, OCR starts only with its worker and core from our own origin, never a CDN', async () => {
+  const { createOcrWorker } = await import('../src/index')
+  vi.stubGlobal('process', undefined)
+  try {
+    const before = tesseract.options.length
+    await expect(createOcrWorker(['eng'], { langPath: '/x' })).rejects.toThrow('page origin')
+    await expect(
+      createOcrWorker(['eng'], { langPath: '/x', workerPath: '/worker.min.js' }),
+    ).rejects.toThrow('page origin')
+    expect(tesseract.options.length).toBe(before)
+    await createOcrWorker(['eng'], {
+      langPath: '/x',
+      workerPath: '/assets/worker.min.js',
+      corePath: '/assets/tesseract-core-simd-lstm.wasm.js',
+    })
+    expect(tesseract.options.at(-1)).toMatchObject({
+      workerPath: '/assets/worker.min.js',
+      corePath: '/assets/tesseract-core-simd-lstm.wasm.js',
+    })
+  } finally {
+    vi.unstubAllGlobals()
+  }
+})

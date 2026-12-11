@@ -32,7 +32,9 @@ that fails there is read by tesseract.js ([native-compute.md](../../docs/spec/na
 
 ## Rules
 
-- No third-party requests: every file comes from our own origin.
+- No third-party requests: every file comes from our own origin. Outside Node,
+  `createOcrWorker` refuses to start without `workerPath` and `corePath`, which tesseract.js
+  would otherwise fetch from jsdelivr (`tests/worker-options.test.ts`).
 - Import it lazily (`import('@gladoffice/ocr')`): tesseract.js is not in any first open.
 
 Spec: [docs/spec/editors/pdf.md](../../docs/spec/editors/pdf.md) (OCR),
