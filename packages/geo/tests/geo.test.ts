@@ -129,6 +129,20 @@ describe('lookup', () => {
     expect(findCountry(COUNTRIES, 'Narnia')).toBeUndefined()
   })
 
+  it('the land of no country is drawn but never found', () => {
+    const [france, nobody] = decodeCountries({
+      v: 1,
+      q: 100,
+      source: 'test',
+      countries: [{ id: 'FRA', a2: 'FR', name: 'France', names: [], label: [2, 47], rings: [] }],
+      land: [ring([77, 35], [78, 35], [78, 36], [77, 35])],
+    })
+    expect(france!.id).toBe('FRA')
+    expect(nobody).toMatchObject({ id: '', name: '' })
+    expect(nobody!.rings[0]).toHaveLength(4)
+    expect(findCountry([france!, nobody!], '')).toBeUndefined()
+  })
+
   it('decodes rings from their deltas', () => {
     expect(COUNTRIES[0]!.rings[0]![2]).toEqual([8, 51])
   })

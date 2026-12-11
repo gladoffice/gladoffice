@@ -51,24 +51,63 @@ const ringsOf = (geometry, tolerance) => {
 
 const code = (value) => (typeof value === 'string' && value !== '-99' ? value : '')
 
-const countries = read('ne_50m_admin_0_countries').map(({ properties: p, geometry }) => {
-  const name = p.NAME
-  const names = [
-    ...new Set([p.NAME_LONG, p.FORMAL_EN, p.ADMIN, p.NAME_EN, p.ABBREV, p.NAME_ALT]),
-  ].filter((n) => typeof n === 'string' && n && n !== name)
-  return {
-    id: p.ADM0_A3,
+// The globe's rule for disputed areas (ASSET-MODIFICATIONS.md, Globe places; owner-approved):
+// Somaliland and Northern Cyprus are parts of Somalia and Cyprus, Siachen is land of no
+// country, and the display names are the globe's neutral short ones, Natural Earth's kept
+// as search names.
+const MERGED = { SOL: 'SOM', CYN: 'CYP' }
+const NO_COUNTRY = new Set(['KAS'])
+const owner = (id) => MERGED[id] ?? id
+const GLOBE = join(
+  dirname(fileURLToPath(import.meta.url)),
+  '../../artboard/src/fly-through/space/places.ts',
+)
+const globe = [
+  ...readFileSync(GLOBE, 'utf8').matchAll(
+    /\{ name: (['"])(.+?)\1, type: 'region'(?:, aliases: \[(.*?)\])?/g,
+  ),
+].map((m) => ({
+  name: m[2],
+  aliases: [...(m[3] ?? '').matchAll(/(['"])(.+?)\1/g)].map((a) => a[2]),
+}))
+
+const land = []
+const byId = new Map()
+// the merged parts after the countries they join
+const admin0 = read('ne_50m_admin_0_countries').sort(
+  (a, b) => Number(a.properties.ADM0_A3 in MERGED) - Number(b.properties.ADM0_A3 in MERGED),
+)
+for (const { properties: p, geometry } of admin0) {
+  const rings = ringsOf(geometry, 0.01)
+  if (NO_COUNTRY.has(p.ADM0_A3)) {
+    land.push(...rings)
+    continue
+  }
+  const into = byId.get(owner(p.ADM0_A3))
+  if (into) {
+    into.rings.push(...rings)
+    continue
+  }
+  const own = [p.NAME, p.NAME_LONG, p.FORMAL_EN, p.ADMIN, p.NAME_EN, p.ABBREV, p.NAME_ALT]
+  const neutral = globe.find((g) => own.includes(g.name) || g.aliases.some((a) => own.includes(a)))
+  const name = neutral?.name ?? p.NAME
+  const names = [...new Set([...own, ...(neutral?.aliases ?? [])])].filter(
+    (n) => typeof n === 'string' && n && n !== name,
+  )
+  byId.set(owner(p.ADM0_A3), {
+    id: owner(p.ADM0_A3),
     a2: code(p.ISO_A2) || code(p.ISO_A2_EH),
     name,
     names,
     label: [Math.round(p.LABEL_X * Q) / Q, Math.round(p.LABEL_Y * Q) / Q],
-    rings: ringsOf(geometry, 0.01),
-  }
-})
+    rings,
+  })
+}
+const countries = [...byId.values()]
 
 const regions = read('ne_10m_admin_1_states_provinces')
   .map(({ properties: p, geometry }) => ({
-    c: p.adm0_a3,
+    c: owner(p.adm0_a3),
     name: p.name_en || p.name,
     rings: geometry ? ringsOf(geometry, 0.03) : [],
   }))
@@ -78,7 +117,7 @@ const places = read('ne_10m_populated_places_simple')
   .map(({ properties: p }) => [
     p.name,
     p.nameascii && p.nameascii !== p.name ? p.nameascii : 0,
-    p.adm0_a3,
+    owner(p.adm0_a3),
     Math.round(p.latitude * Q),
     Math.round(p.longitude * Q),
     p.pop_max,
@@ -92,6 +131,6 @@ const write = (name, data) => {
   writeFileUnshared(join(out, name), text)
   console.log(`${name}: ${(text.length / 1024).toFixed(0)} KiB`)
 }
-write('countries.json', { source: source('1:50m admin 0 countries'), countries })
+write('countries.json', { source: source('1:50m admin 0 countries'), countries, land })
 write('admin1.json', { source: source('1:10m admin 1 states and provinces'), regions })
 write('places.json', { source: source('1:10m populated places simple'), places })

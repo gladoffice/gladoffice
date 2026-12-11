@@ -65,6 +65,7 @@
     { value: 'world', label: t('World') },
     ...(regionValue === 'box' ? [{ value: 'box', label: t('Custom area') }] : []),
     ...(geo?.countries ?? [])
+      .filter((c) => c.id)
       .map((c) => ({ value: c.id, label: c.name }))
       .sort((a, b) => a.label.localeCompare(b.label)),
   ])

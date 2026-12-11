@@ -14,10 +14,14 @@ place names, an interactive (slippy) map.
   GeoJSON of `nvkelso/natural-earth-vector` (the version is written in the files): countries
   (admin 0, 1:50m), states and provinces (admin 1, 1:10m) and populated places (1:10m,
   simple). OpenStreetMap is never used (ODbL is share-alike), nor map tiles.
-  Natural Earth draws borders as they are controlled on the ground (its default point of
-  view) and names some disputed areas as countries; whether to use one of its other points of
-  view, or to merge or rename such areas as the globe's place list does (ASSET-MODIFICATIONS.md,
-  Globe places), is an open owner question.
+  Borders are Natural Earth's default point of view, with the globe's rule for disputed
+  areas (ASSET-MODIFICATIONS.md, Globe places; owner-approved, coordinator 2026-12-11):
+  Somaliland and Northern Cyprus are not countries of their own, their outlines are parts of
+  Somalia and Cyprus; Siachen and the other disputed zones are no country (their land is
+  drawn, never named, highlighted or found); Taiwan and Kosovo stay as Natural Earth draws
+  them. Display names are the globe's neutral short ones ("Mainland China", "DR Congo",
+  "Côte d'Ivoire", "Czechia", "Timor-Leste", "United States" …; the tool reads them from
+  `fly-through/space/places.ts`), Natural Earth's own names kept as search names.
 - **Files** (`packages/geo/files/`, written by `node packages/geo/tools/build-data.mjs
 --from <folder of the GeoJSON files>`, no third-party code): `countries.json`,
   `admin1.json`, `places.json`. Our own compact JSON, version `v: 1`: coordinates are
@@ -27,7 +31,7 @@ place names, an interactive (slippy) map.
   - `countries.json`: `{ v, q, source, countries: [{ id, a2, name, names, label, rings }] }`;
     `id` is Natural Earth's `ADM0_A3` (its ISO A3 is `-99` for some countries), `a2` the ISO
     A2 (or `""`), `names` the other English names it gives (long, formal, admin, abbrev),
-    `label` its label point `[lon, lat]`.
+    `label` its label point `[lon, lat]`; `land`: the rings of land of no country.
   - `admin1.json`: `{ v, q, source, regions: [{ c, name, rings }] }`, `c` the country id.
   - `places.json`: `{ v, q, source, places: [[name, ascii, country, lat, lon, pop]] }`,
     most populous first; `ascii` is `0` when it equals the name.

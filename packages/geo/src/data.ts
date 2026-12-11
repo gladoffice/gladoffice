@@ -16,6 +16,8 @@ export interface CountriesFile extends Packed {
     label: LonLat
     rings: number[][]
   }[]
+  /** land of no country (Siachen), drawn as land, never looked up */
+  land?: number[][]
 }
 export interface RegionsFile extends Packed {
   regions: { c: string; name: string; rings: number[][] }[]
@@ -70,9 +72,13 @@ function checked<T extends Packed>(file: T): T {
   return file
 }
 
+/** the countries, then the land of no country as one without an id or a name */
 export function decodeCountries(file: CountriesFile): GeoCountry[] {
-  const { q, countries } = checked(file)
-  return countries.map((c) => ({ ...c, rings: rings(c.rings, q) }))
+  const { q, countries, land } = checked(file)
+  const out = countries.map((c) => ({ ...c, rings: rings(c.rings, q) }))
+  if (land?.length)
+    out.push({ id: '', a2: '', name: '', names: [], label: [0, 0], rings: rings(land, q) })
+  return out
 }
 
 export function decodeRegions(file: RegionsFile): GeoRegion[] {
@@ -108,7 +114,7 @@ export function findCountry(countries: GeoCountry[], query: string): GeoCountry 
   if (!key) return undefined
   return countries.find(
     (c) =>
-      normalizeName(c.id) === key ||
+      (c.id !== '' && normalizeName(c.id) === key) ||
       (c.a2 && normalizeName(c.a2) === key) ||
       [c.name, ...c.names].some((name) => normalizeName(name) === key),
   )
