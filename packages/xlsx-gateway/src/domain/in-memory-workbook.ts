@@ -829,6 +829,7 @@ function applyLayoutOp(snapshot: WorkbookSnapshot, op: LayoutOperation): void {
         title: op.title,
         anchorCell: op.anchorCell,
         values: gridFromRange(sheet, op.dataRange),
+        columnWidthPx: (column) => sheet.colWidths?.[columnLabel(column)] ?? 64,
       })
       replaceSheet(snapshot, { ...sheet, visuals: [...(sheet.visuals ?? []), visual] })
     } catch (error: unknown) {

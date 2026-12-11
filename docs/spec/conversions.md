@@ -1560,7 +1560,15 @@ kept chart adds`). The legend keeps its swatches and the gap between entries in 
   copies the legend's layout rules with the chart (`print-visuals.ts`), and its text reads
   `Planned Actual`, not `PlannedActual`. Tests (`apps/sheets/tests/print-pages.test.ts`):
   `a page break moves before a chart that fits on one page`, `a chart larger than a page is
-still cut`.
+still cut`. A new chart (`addChart`, the in-app agent's too) is 448 px wide (seven default
+  columns) whatever the widths of the columns under it, as Excel's new chart has one size
+  (second trial, 2026-12-11): it spanned seven columns, 770 px over 110 px columns, wider
+  than a portrait page, so the rule above could not keep it whole. Test
+  (`packages/xlsx-gateway/tests/chart-visual-size.test.ts`): `a new chart is as wide over wide
+columns as over default ones`. The printed range covers a visual up to the last column
+  it draws on: an anchor that ends where a column starts names that column, which holds
+  nothing of it, and counted it printed as a blank page across (the budget's last page). Test
+  (`apps/sheets/tests/print-pages.test.ts`): `columns with nothing to print make no page`.
 - `render report.docx` and `render book.xlsx` make that PDF in memory and rasterize its
   pages with PDFium as for a PDF (agent-editors.md, Render); `render report.docx` takes
   `--markup all|none` (MCP `markup`) as `convert` does.

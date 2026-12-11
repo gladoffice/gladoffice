@@ -23,11 +23,11 @@ impl<'a> Model<'a> {
                     return s;
                 }
             };
-            if row_num < 1.0 {
+            if row_num < 0.0 {
                 return CalcResult::Error {
                     error: Error::VALUE,
                     origin: cell,
-                    message: "Argument must be >= 1".to_string(),
+                    message: "Argument must be >= 0".to_string(),
                 };
             }
             col_num = match self.get_number(&args[2], cell) {
@@ -36,11 +36,11 @@ impl<'a> Model<'a> {
                     return s;
                 }
             };
-            if col_num < 1.0 {
+            if col_num < 0.0 {
                 return CalcResult::Error {
                     error: Error::VALUE,
                     origin: cell,
-                    message: "Argument must be >= 1".to_string(),
+                    message: "Argument must be >= 0".to_string(),
                 };
             }
         } else if args.len() == 2 {
@@ -50,18 +50,23 @@ impl<'a> Model<'a> {
                     return s;
                 }
             };
-            if row_num < 1.0 {
+            if row_num < 0.0 {
                 return CalcResult::Error {
                     error: Error::VALUE,
                     origin: cell,
-                    message: "Argument must be >= 1".to_string(),
+                    message: "Argument must be >= 0".to_string(),
                 };
             }
             col_num = -1.0;
         } else {
             return CalcResult::new_args_number_error(cell);
         }
-        match self.evaluate_node_in_context(&args[0], cell) {
+        // GladOffice: an array argument, and a 0 row or column (gladoffice/index_array.rs)
+        match self.index_source(&args[0], cell) {
+            CalcResult::Array(rows) => self.index_array(&rows, row_num, col_num, cell),
+            CalcResult::Range { left, right } if row_num < 1.0 || col_num.abs() < f64::EPSILON => {
+                self.index_range_part(left, right, row_num, col_num, cell)
+            }
             CalcResult::Range { left, right } => {
                 let row;
                 let column;
@@ -284,6 +289,7 @@ impl<'a> Model<'a> {
                     }
                 }
             }
+            CalcResult::Array(rows) => self.match_array(&target, &rows, match_type, cell),
             error @ CalcResult::Error { .. } => error,
             _ => CalcResult::Error {
                 error: Error::NA,
