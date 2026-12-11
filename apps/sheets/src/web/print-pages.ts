@@ -19,7 +19,7 @@ import carlitoItalic from '@gladoffice/ui/fonts/Carlito-Italic.woff2?url'
 import carlito from '@gladoffice/ui/fonts/Carlito-Regular.woff2?url'
 import type { WorkbookExportPdfRequest } from '../shared/desktop-api'
 import { paperInches } from '../renderer/print-html'
-import { pageStarts } from '../renderer/print-scale'
+import { keepVisualsWhole, pageStarts, type Span } from '../renderer/print-scale'
 
 type PrintRequest = WorkbookExportPdfRequest
 
@@ -123,30 +123,50 @@ interface ColumnBand {
 function columnBands(
   table: HTMLTableElement,
   widthPx: number,
+  spans: readonly Span[] = [],
 ): { headPx: number; bands: ColumnBand[] } {
   const cols = Array.from(table.querySelectorAll(':scope > colgroup > col'))
-  const px = (col: Element) =>
-    Number(/width:\s*([\d.]+)pt/.exec(col.getAttribute('style') ?? '')?.[1] ?? 0) *
-    (PX_PER_INCH / POINTS_PER_INCH)
   const headPx = cols
     .filter((col) => col.classList.contains('hd'))
-    .reduce((sum, col) => sum + px(col), 0)
+    .reduce((sum, col) => sum + stylePx(col, 'width'), 0)
+  const widths = cols
+    .filter((col) => !col.classList.contains('hd'))
+    .map((col) => stylePx(col, 'width'))
+  const edges: number[] = []
+  let edge = headPx
+  for (const w of widths) {
+    edges.push(edge)
+    edge += w
+  }
   const available = widthPx - headPx
   const bands: ColumnBand[] = []
-  let left = headPx
+  let first = 0
   let width = 0
-  for (const col of cols) {
-    if (col.classList.contains('hd')) continue
-    const w = px(col)
+  widths.forEach((w, index) => {
     if (width > 0 && width + w > available + 0.5) {
-      bands.push({ left, width })
-      left += width
-      width = 0
+      const at = keepVisualsWhole(edges, index, first, spans, available)
+      bands.push({ left: edges[first]!, width: edges[at]! - edges[first]! })
+      first = at
+      width = edges[index]! - edges[at]!
     }
     width += w
-  }
-  bands.push({ left, width })
+  })
+  bands.push({ left: edges[first] ?? headPx, width })
   return { headPx, bands }
+}
+
+/** A length of an element's inline style in pt (print-html.ts writes pt), as px. */
+function stylePx(element: Element, property: string): number {
+  const match = new RegExp(`(?:^|;)\\s*${property}:\\s*([\\d.]+)pt`).exec(
+    element.getAttribute('style') ?? '',
+  )
+  return Number(match?.[1] ?? 0) * (PX_PER_INCH / POINTS_PER_INCH)
+}
+
+/** Where a floating visual sits across the area. */
+function acrossSpan(visual: HTMLElement): Span {
+  const start = stylePx(visual, 'left')
+  return { start, end: start + stylePx(visual, 'width') }
 }
 
 /** One print area cut into the contents of its pages: down, then over. */
@@ -167,9 +187,13 @@ function areaPages(
   const tableOpen = tableStyle ? `<table style="${tableStyle}"` : '<table'
   const head = metrics.headPx
   const rowTop = (index: number) => metrics.rows[index]?.top ?? head
+  const rowEdges = metrics.rows.map((row) => row.top)
+  const downSpans = metrics.visuals.map((box) => ({ start: box.top, end: box.top + box.height }))
   const starts = pageStarts(
     { repeatedHeightPt: head, rowHeightsPt: metrics.rows.map((row) => row.height) },
     capacityPx,
+    (index, pageStart) =>
+      keepVisualsWhole(rowEdges, index, pageStart, downSpans, capacityPx - head),
   )
   const down = starts.map((start, page) => {
     const end = starts[page + 1] ?? rows.length
@@ -207,7 +231,7 @@ function areaPages(
       `</div>`
     return { content, height }
   })
-  const { headPx, bands } = columnBands(table, widthPx)
+  const { headPx, bands } = columnBands(table, widthPx, visuals.map(acrossSpan))
   if (bands.length === 1) return down.map((page) => page.content)
   // Each page across shows the row headings, then its own columns beside them: two
   // windows onto the same layout, so nothing is drawn under anything else.

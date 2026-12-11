@@ -48,6 +48,24 @@ describe('collectPrintCss', () => {
     expect(css).not.toContain('.elsewhere')
     expect(css).not.toContain('var(')
   })
+
+  it('the chart legend keeps its layout rules after a selector list with :where(a, b)', () => {
+    mount(
+      `:where(button, [role="button"]):not(:disabled) { cursor: pointer; }
+       .chart-legend span { display: flex; gap: 5px; }
+       .chart-legend i { width: 9px; height: 9px; }`,
+      `<div data-print-visual="v1"><div class="chart-legend"><span><i></i>Planned</span><span><i></i>Actual</span><button>x</button></div></div>`,
+    )
+    const css = collectPrintCss(document, [document.querySelector('[data-print-visual="v1"]')!])
+    expect(css).toContain(':where(button, [role="button"]):not(:disabled) {')
+    const sheet = new CSSStyleSheet()
+    sheet.replaceSync(css)
+    expect(Array.from(sheet.cssRules, (rule) => (rule as CSSStyleRule).selectorText)).toEqual([
+      ':where(button, [role="button"]):not(:disabled)',
+      '.chart-legend span',
+      '.chart-legend i',
+    ])
+  })
 })
 
 describe('snapshotPrintVisuals', () => {

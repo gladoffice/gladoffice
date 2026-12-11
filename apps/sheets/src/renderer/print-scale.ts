@@ -71,17 +71,53 @@ export function countPages(areas: readonly PrintAreaHeights[], capacityPt: numbe
 /// The body row each page of one area starts with (the first is always 0),
 /// under the rule countPages counts by. Any unit works as long as the
 /// heights and the capacity share it.
-export function pageStarts(area: PrintAreaHeights, capacityPt: number): number[] {
+/// `keep` may move a break to an earlier row (keepVisualsWhole); the rows it moves start the next page.
+export function pageStarts(
+  area: PrintAreaHeights,
+  capacityPt: number,
+  keep?: (index: number, pageStart: number) => number,
+): number[] {
   const starts = [0]
   let used = area.repeatedHeightPt
   area.rowHeightsPt.forEach((row, index) => {
     if (used + row > capacityPt && used > area.repeatedHeightPt) {
-      starts.push(index)
+      const at = keep?.(index, starts.at(-1)!) ?? index
+      starts.push(at)
       used = area.repeatedHeightPt
+      for (let moved = at; moved < index; moved += 1) used += area.rowHeightsPt[moved]!
     }
     used += row
   })
   return starts
+}
+
+/// A run of a page's length (px from the area's edge): a floating chart or picture.
+export interface Span {
+  readonly start: number
+  readonly end: number
+}
+
+/// The item a new page starts with (`at`; `edges` are the items' starts), moved back to the
+/// first item of a visual the break would cut when that visual fits on a page, as long as
+/// the page before keeps an item (conversions.md, Charts on the page).
+export function keepVisualsWhole(
+  edges: readonly number[],
+  at: number,
+  pageStart: number,
+  spans: readonly Span[],
+  capacity: number,
+): number {
+  const cut = edges[at]
+  if (cut === undefined) return at
+  let moved = at
+  for (const span of spans) {
+    if (!(span.start < cut - 0.5 && span.end > cut + 0.5) || span.end - span.start > capacity)
+      continue
+    let first = at
+    while (first > pageStart && edges[first]! > span.start + 0.5) first -= 1
+    if (first > pageStart) moved = Math.min(moved, first)
+  }
+  return moved
 }
 
 function sumHeights(heights: readonly number[]): number {

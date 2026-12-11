@@ -36,6 +36,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
       { key: 'folder', kind: 'boolean', description: 'gladdoc, gladsheet: the folder form' },
       'password',
       'sheet',
+      { key: 'formatted', kind: 'boolean', description: 'xlsx→csv/tsv: shown text, not values' },
       { key: 'region', description: 'xlsx→csv, csv→xlsx: XX, e.g. DE (US)' },
       {
         key: 'delimiter',

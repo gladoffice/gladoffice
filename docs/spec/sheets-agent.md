@@ -429,6 +429,20 @@ editChart sees a series added earlier in the batch`, `a formula set in the same 
 refused as a series value, never written as 0`, `a formula error is refused as a series value,
 never written as 0`.
 
+**addChart over formulas (trial, 2026-12-11).** `create` and `sheet apply` store no formula
+result (spreadsheet.md, Formula results in the saved file), so a chart over a summary built
+from formulas saw empty cells and was refused ("needs at least one numeric column"). The CLI
+now gives every formula cell of the range without a result the engine's result, read from the
+file on disk with the batch's earlier cell edits applied (`chartOverFormulas`,
+`packages/cli/src/formats/xlsx-dsl-expand.ts`), before the data check and the chart's cache.
+A batch that moves rows, columns or sheets before the chart, a workbook with array formulas
+and a formula error in the range are refused, naming the cells, never plotted as 0. The cells
+themselves keep no stored result: the coordinator decision of 2026-12-05 stands (no engine
+value in a cell's `<v>`), only the chart's own cache holds the numbers, which Excel refreshes
+on open. Tests (`packages/cli/tests/xlsx-chart-formulas.test.ts`): `addChart plots formulas
+saved without a result with the engine values`, `addChart over formulas set earlier in the
+same batch plots their results`.
+
 ### A file's own tables, shapes and visuals
 
 Ships in Alpha (CLI/MCP parity SH2, 2026-12-06). `sheet apply` edits the Excel tables, shapes

@@ -16,12 +16,18 @@ interface OfficePdfArgs {
   name: string
   /** how long to keep asking an editor that is still opening the file (ms) */
   waitMs: number
+  /** a workbook's sheets to print, in order, one PDF each; absent, the active sheet */
+  sheets?: string[]
 }
 
 /** the editor's answer: the PDF's size (kept for the chunks) and what it said on the way */
 interface OfficePdfMade {
   bytes: number
   notes: string[]
+  /** with `sheets`: the size of each sheet's PDF, which follow each other in the bytes */
+  parts?: number[]
+  /** with `sheets`: the sheets those PDFs show, in order */
+  printed?: string[]
 }
 
 /** The editor's size in the app's hidden host (shell.md, Office files to PDF). */
@@ -53,23 +59,57 @@ async function officePdf(mount: Mount, args: OfficePdfArgs): Promise<OfficePdfMa
     },
     exportFile: async () => true,
   } as EditorContext)
-  if (!handle.exportAs) throw new Error('this editor has no PDF export')
+  const exportAs = handle.exportAs?.bind(handle)
+  if (!exportAs) throw new Error('this editor has no PDF export')
   const deadline = Date.now() + args.waitMs
-  let busy = 0
-  for (;;) {
-    if (openFailed) throw new Error(openFailed)
-    try {
-      const file = await handle.exportAs('pdf', {
-        onProgress: ({ done, total }) => exportProgress(done ?? 0, total ?? 0),
-      })
-      return { bytes: keepExport(file.bytes), notes }
-    } catch (error) {
-      // still opening: ask again, as the app's hidden editor does (shell.md, Office files to PDF)
-      const code = error instanceof AgentSurfaceError ? error.code : undefined
-      const again = code === 'stale' || (code === 'busy' && ++busy < BUSY_LIMIT)
-      if (!again || Date.now() > deadline) throw error
-      await new Promise((resolve) => setTimeout(resolve, RETRY_MS))
+  const pdf = async (sheet?: string): Promise<Uint8Array> => {
+    let busy = 0
+    for (;;) {
+      if (openFailed) throw new Error(openFailed)
+      try {
+        const file = await exportAs('pdf', {
+          onProgress: ({ done, total }) => exportProgress(done ?? 0, total ?? 0),
+          ...(sheet === undefined ? {} : { settings: { sheet } }),
+        })
+        notes.push(...(file.notices ?? []))
+        return file.bytes
+      } catch (error) {
+        // still opening: ask again, as the app's hidden editor does (shell.md, Office files to PDF)
+        const code = error instanceof AgentSurfaceError ? error.code : undefined
+        const again = code === 'stale' || (code === 'busy' && ++busy < BUSY_LIMIT)
+        if (!again || Date.now() > deadline) throw error
+        await new Promise((resolve) => setTimeout(resolve, RETRY_MS))
+      }
     }
+  }
+  if (!args.sheets) return { bytes: keepExport(await pdf()), notes }
+  const parts: Uint8Array[] = []
+  const printed: string[] = []
+  for (const sheet of args.sheets) {
+    try {
+      parts.push(await pdf(sheet))
+      printed.push(sheet)
+    } catch (error) {
+      // of several sheets, one the editor cannot lay out (an empty one, one it does not
+      // have) is left out with a note, as Excel skips an empty sheet; one sheet alone fails
+      const invalid = error instanceof AgentSurfaceError && error.code === 'invalid'
+      if (!invalid || args.sheets.length === 1) throw error
+      notes.push(`The sheet "${sheet}" is not in the PDF: ${error.message}`)
+    }
+  }
+  if (!parts.length)
+    throw new Error(`no sheet of the workbook could be laid out as pages (${notes.join(' ')})`)
+  const joined = new Uint8Array(parts.reduce((sum, part) => sum + part.length, 0))
+  let at = 0
+  for (const part of parts) {
+    joined.set(part, at)
+    at += part.length
+  }
+  return {
+    bytes: keepExport(joined),
+    notes,
+    parts: parts.map((part) => part.length),
+    printed,
   }
 }
 
