@@ -33,7 +33,7 @@ const SKIP = '[spellcheck="false"]:not(.ProseMirror), [aria-hidden="true"]'
 
 function app(): SpellingApp | undefined {
   const ipc = appIpc()
-  const desktop = ipc?.shell === 'electron' ? (ipc.window.gladofficeDesktop as SpellingApp) : null
+  const desktop = ipc?.window.gladofficeDesktop as SpellingApp | undefined
   return typeof desktop?.spelling === 'function' ? desktop : undefined
 }
 
