@@ -32,6 +32,7 @@ export {
   type ConvertPicture,
   type PixelSize,
 } from './pictures'
+export { jpegOrientation } from './hidden-data/jpeg'
 export { dropMacros, templateAsDocument } from './macros'
 export { hasMacros } from './has-macros'
 

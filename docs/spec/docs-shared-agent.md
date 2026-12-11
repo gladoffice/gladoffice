@@ -197,8 +197,12 @@ repeatHeaderRows?}`, `splitTable {row}` and `setTableCellFormat`'s `textDirectio
     (`w:lvl/w:pStyle`, for the given levels only) and that style gets the list
     (`w:numPr`, through `defineStyle`'s store), so every heading in that style is numbered,
     later ones too. A definition a style links to is saved even when no list item uses it.
+    There is one such list per set of heading styles: when a list is already linked to the
+    Heading 1 style (the file's own heading numbering, or an earlier `defineList headings`),
+    its levels are rewritten instead of a second list being made.
     Acceptance (`packages/cli/tests/docx-heading-numbering.test.ts`):
     `defineList headings numbers Heading 1-3 through a multilevel list linked to the styles`,
+    `defineList headings twice, in one batch or on a file already numbered, keeps one list`,
     `defineList refuses headings with a target`.
   - `editListLevel {target, level?, format?, text?, start?, indentLeft?, hanging?}`: Adjust
     List Indents and Define on an existing list: one level (default: the first targeted

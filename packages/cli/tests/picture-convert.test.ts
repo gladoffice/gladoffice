@@ -150,7 +150,7 @@ describe('WebP pictures in the Office files the CLI writes', () => {
   /** the one picture of a new Word file after an insertPicture of `picture` at 1in (96 px) */
   async function insertedPicture(picture: Uint8Array): Promise<Uint8Array> {
     const dir = tempDir()
-    const file = 'picture.png'
+    const file = isJpeg(picture) ? 'picture.jpg' : 'picture.png'
     writeFileSync(join(dir, file), picture)
     writeFileSync(join(dir, 'doc.md'), '# Hi\n')
     const doc = join(dir, 'doc.docx')
@@ -168,15 +168,58 @@ describe('WebP pictures in the Office files the CLI writes', () => {
     return zip.file(media[0]!)!.async('uint8array')
   }
 
+  /** a JPEG of the PNG, drawn by the local browser, with an Exif orientation when given */
+  async function jpegOf(png: Uint8Array, orientation?: number): Promise<Uint8Array> {
+    const converter = pictureConverter()
+    try {
+      const jpeg = (await converter.convert(png, 'image/png', 'jpg'))!
+      if (!orientation) return jpeg
+      // prettier-ignore
+      const exif = [
+        0xff, 0xe1, 0, 34, 0x45, 0x78, 0x69, 0x66, 0, 0, 0x4d, 0x4d, 0, 0x2a, 0, 0, 0, 8,
+        0, 1, 0x01, 0x12, 0, 3, 0, 0, 0, 1, 0, orientation, 0, 0, 0, 0, 0, 0,
+      ]
+      return Uint8Array.from([0xff, 0xd8, ...exif, ...jpeg.subarray(2)])
+    } finally {
+      await converter.close()
+    }
+  }
+
+  /** two flat colours, as line art or a screenshot has */
+  const lineArt = (width: number, height: number) => {
+    const png = new PNG({ width, height })
+    for (let i = 0; i < png.data.length; i += 4) {
+      const ink = (i / 4) % width < width / 2
+      png.data[i] = png.data[i + 1] = png.data[i + 2] = ink ? 20 : 250
+      png.data[i + 3] = 255
+    }
+    return PNG.sync.write(png)
+  }
+
   it.skipIf(!findBrowser())(
     'docs insertPicture draws a large picture at twice its displayed size, a JPEG when opaque and a PNG when transparent',
     async () => {
-      const opaque = await insertedPicture(pngOf(800, 400, false))
+      const opaque = await insertedPicture(await jpegOf(pngOf(800, 400, false)))
       expect(isJpeg(opaque)).toBe(true)
       expect(imageSize(opaque)).toMatchObject({ width: 192, height: 96 })
       const clear = await insertedPicture(pngOf(800, 400, true))
       expect(isPng(clear)).toBe(true)
       expect(imageSize(clear)).toMatchObject({ width: 192, height: 96 })
+      // line art stays a PNG: a JPEG of it is not clearly smaller
+      const art = await insertedPicture(lineArt(800, 400))
+      expect(isPng(art)).toBe(true)
+      expect(imageSize(art)).toMatchObject({ width: 192, height: 96 })
+    },
+    180_000,
+  )
+
+  it.skipIf(!findBrowser())(
+    'docs insertPicture turns an Exif-rotated JPEG upright and keeps its shape',
+    async () => {
+      // stored 800 x 400, orientation 6: it shows 400 wide and 800 high
+      const turned = await insertedPicture(await jpegOf(pngOf(800, 400, false), 6))
+      expect(isJpeg(turned)).toBe(true)
+      expect(imageSize(turned)).toMatchObject({ width: 192, height: 384 })
     },
     120_000,
   )

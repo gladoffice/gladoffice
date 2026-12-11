@@ -96,9 +96,15 @@ export function browserConvertPicture(): ConvertPicture | null {
             break
           }
       }
-      const blob = await canvas.convertToBlob(
+      let blob = await canvas.convertToBlob(
         jpeg ? { type: 'image/jpeg', quality: fit ? 0.85 : 0.92 } : { type: 'image/png' },
       )
+      // a PNG stays a PNG unless the JPEG is at most half its size: line art and screenshots
+      // (few colours) are small as PNG and blur as JPEG
+      if (jpeg && fit && mime === 'image/png') {
+        const png = await canvas.convertToBlob({ type: 'image/png' })
+        if (png.size <= blob.size * 2) blob = png
+      }
       return new Uint8Array(await blob.arrayBuffer())
     } catch {
       return null

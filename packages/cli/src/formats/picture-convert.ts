@@ -81,7 +81,13 @@ export async function officePictureBytes(
   const isAvif =
     bytes.length > 12 && /^avi[fs]$/.test(Buffer.from(bytes.subarray(8, 12)).toString('latin1'))
   if (!isWebp && !isAvif && !fit) return bytes
-  const mime = isWebp ? 'image/webp' : isAvif ? 'image/avif' : 'image/png'
+  const mime = isWebp
+    ? 'image/webp'
+    : isAvif
+      ? 'image/avif'
+      : bytes[0] === 0xff
+        ? 'image/jpeg'
+        : 'image/png'
   return converter.convert(bytes, mime, pictureFormat(bytes), fit)
 }
 

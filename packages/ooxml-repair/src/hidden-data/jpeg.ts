@@ -106,6 +106,13 @@ export function jpegMetadata(b: Uint8Array): JpegMetadata | null {
   return { kinds: order.filter((k) => kinds.has(k)), orientation }
 }
 
+/** The Exif orientation (1-8) of a JPEG; 1 when it has none */
+export function jpegOrientation(b: Uint8Array): number {
+  for (const s of segments(b)?.list ?? [])
+    if (kindOf(b, s) === 'Exif') return readExif(b, s).orientation ?? 1
+  return 1
+}
+
 /** A minimal big-endian Exif segment holding only the orientation. */
 function orientationExif(orientation: number): Uint8Array {
   // prettier-ignore

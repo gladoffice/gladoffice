@@ -44,6 +44,8 @@ interface AiListAccess {
   restart(numId: string, ilvl: number, value: number): string | null
   /** one level of the definition behind numId rewritten: every list sharing it changes */
   editLevel(numId: string, ilvl: number, patch: Partial<CustomNumberingLevel>): boolean
+  /** the list a level of which is linked to this paragraph style (w:lvl/w:pStyle) */
+  linkedTo(styleId: string): string | undefined
 }
 
 export function pendingListAccess(port: PendingNumberingPort): AiListAccess {
@@ -82,6 +84,11 @@ export function pendingListAccess(port: PendingNumberingPort): AiListAccess {
         : fallbackLevel(ilvl)
       port.set(withLevelEdit(port.get(), source, ilvl, { ...base, ...patch }))
       return true
+    },
+    linkedTo(styleId) {
+      for (const [numId, d] of pendingNumberingDefs(parsed(), port.get()))
+        if (Object.values(d.levels).some((l) => l?.pStyle === styleId)) return numId
+      return undefined
     },
   }
 }
@@ -213,7 +220,11 @@ function runHeadingNumbering(op: Op, env: RunEnv): OpResult {
     known.find((s) => s.type === 'paragraph' && s.headingLevel === level)?.styleId
   const ids = specs.map((_, i) => styleOf(i + 1) ?? `Heading${i + 1}`)
   const levels = definedLevels(specs).map((l, i) => (ids[i] ? { ...l, pStyle: ids[i] } : l))
-  const numId = lists.create(levels)
+  // one list per set of heading styles: numbering that is already there (a Word file's, or an
+  // earlier defineList's) is rewritten, not doubled
+  const existing = lists.linkedTo(ids[0]!)
+  if (existing) ids.forEach((_, ilvl) => lists.editLevel(existing, ilvl, levels[ilvl]!))
+  const numId = existing ?? lists.create(levels)
   for (const [ilvl, styleId] of ids.entries()) {
     const error = styles.upsert({
       styleId,

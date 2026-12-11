@@ -594,7 +594,10 @@ read is read by fflate`.
     size, as a PNG when a pixel is transparent and otherwise as a JPEG of quality 0.85
     (trial 2026-12-11: library WebP pictures went into the Word file 3 to 4 times larger
     and at full size); a smaller one keeps its bytes, and so do a GIF (it may move) and a
-    picture no decoder can draw.
+    picture no decoder can draw. An opaque PNG stays a PNG unless the JPEG is at most half
+    its size (line art and screenshots blur as JPEG). A JPEG with an Exif orientation is
+    drawn upright (the turn baked in, since not every reader of the Word file applies it),
+    sized by its turned sides.
     PDF exports already embed only JPEG page pictures and decoded
     bitmaps (Docs, Design, Sheets, the PDF editor's Insert image); exported websites
     keep WebP, which every browser shows. Acceptance
@@ -607,7 +610,7 @@ more than twice its displayed size`; CLI
 saves it as PNG or JPEG`, `a WebP picture goes into a Word file and a workbook as PNG
 or JPEG`, `docs insertPicture draws a large picture at twice its displayed size, a JPEG when
 opaque and a PNG when transparent`, `docs insertPicture keeps a picture no larger than twice
-its displayed size`; Docs (`apps/docs/tests/insert-image-session.test.ts`): `a WebP picture goes
+its displayed size`, `docs insertPicture turns an Exif-rotated JPEG upright and keeps its shape`; Docs (`apps/docs/tests/insert-image-session.test.ts`): `a WebP picture goes
 into the document as a JPEG or PNG, ready for the Word file`.
 - **Not repaired** (no real file needed it yet): attribute values and enums, required
   attributes, charts and themes.

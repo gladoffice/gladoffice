@@ -59,6 +59,35 @@ it('defineList headings numbers Heading 1-3 through a multilevel list linked to 
   }
 })
 
+/** the abstract lists linked to Heading 1, and the numbering part */
+async function headingLists(doc: string): Promise<{ count: number; numbering: string }> {
+  const zip = await JSZip.loadAsync(readFileSync(doc))
+  const numbering = await zip.file('word/numbering.xml')!.async('string')
+  const count = [...numbering.matchAll(/<w:abstractNum\b[\s\S]*?<\/w:abstractNum>/g)].filter((m) =>
+    m[0].includes('<w:pStyle w:val="Heading1"/>'),
+  ).length
+  return { count, numbering }
+}
+
+it('defineList headings twice, in one batch or on a file already numbered, keeps one list', async () => {
+  const doc = await created()
+  const again = LEVELS.map((l, i) => (i === 0 ? { ...l, text: 'Part %1' } : l))
+  const r = await apply(doc, [
+    { op: 'defineList', headings: true, levels: LEVELS },
+    { op: 'defineList', headings: true, levels: again },
+  ])
+  expect(r.code, r.stdout + r.stderr).toBe(0)
+  expect((await headingLists(doc)).count).toBe(1)
+  // the saved file now numbers its headings; numbering them again rewrites that list
+  const third = LEVELS.map((l, i) => (i === 0 ? { ...l, text: 'Chapter %1' } : l))
+  const r2 = await apply(doc, [{ op: 'defineList', headings: true, levels: third }])
+  expect(r2.code, r2.stdout + r2.stderr).toBe(0)
+  const { count, numbering } = await headingLists(doc)
+  expect(count).toBe(1)
+  expect(numbering).toContain('<w:lvlText w:val="Chapter %1"/>')
+  expect(numbering).not.toContain('<w:lvlText w:val="Part %1"/>')
+})
+
 it('defineList refuses headings with a target', async () => {
   const doc = await created()
   const r = await apply(doc, [

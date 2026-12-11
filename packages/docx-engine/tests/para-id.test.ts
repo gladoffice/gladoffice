@@ -117,6 +117,21 @@ describe('w14:paraId', () => {
     for (const id of after) expect(before).not.toContain(id)
   })
 
+  it('a save gives every copy of a duplicated id after the first a new one', async () => {
+    const body = BODY + para('1A2B3C4D', 'copy') + para('1A2B3C4D', 'another copy')
+    const parsed = await parseDocx(await buildDocx({ bodyXml: body, docRootExtraAttrs: W14 }))
+    const saved = await saveDocx(parsed, [
+      { kind: 'original', docxIndex: 0 },
+      edited('second, edited', 1),
+      { kind: 'original', docxIndex: 2 },
+      { kind: 'original', docxIndex: 3 },
+    ])
+    const ids = await paraIds(saved)
+    expect(ids.slice(0, 2)).toEqual(['1A2B3C4D', '2B3C4D5E'])
+    expect(new Set(ids).size).toBe(4)
+    expect(ids.every(isWordId)).toBe(true)
+  })
+
   it('a part without w14 gets it declared and the edited paragraph keeps its id', async () => {
     const parsed = await parseDocx(await buildDocx({ bodyXml: BODY }))
     const saved = await saveDocx(parsed, [
