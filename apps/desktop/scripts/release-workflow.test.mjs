@@ -74,19 +74,23 @@ test('a release signs each package its feeds name with minisign before the feeds
     if (!key.startsWith('$')) assert.match(name, /^GladOffice-/)
   assert.match(updates, /needs: package/)
   // the updater key (a minisign key, as Tauri wrote it) only from secrets
-  assert.match(updates, /UPDATER_KEY: \$\{\{ secrets\.TAURI_SIGNING_PRIVATE_KEY \}\}/)
+  assert.match(updates, /TAURI_SIGNING_PRIVATE_KEY: \$\{\{ secrets\.TAURI_SIGNING_PRIVATE_KEY \}\}/)
   assert.match(
     updates,
-    /UPDATER_KEY_PASSWORD: \$\{\{ secrets\.TAURI_SIGNING_PRIVATE_KEY_PASSWORD \}\}/,
+    /TAURI_SIGNING_PRIVATE_KEY_PASSWORD: \$\{\{ secrets\.TAURI_SIGNING_PRIVATE_KEY_PASSWORD \}\}/,
   )
+  // signed as the app checks (the release's version in the trusted comment), with the key
+  // the app trusts, and checked by minisign itself against the app's public key
+  assert.match(updates, /node apps\/desktop\/scripts\/release-assets\.mjs --sign release-assets/)
   assert.match(updates, /apt-get install -y minisign/)
-  assert.match(updates, /sed -n 's\/\^ \*- url: \/\/p' release-assets\/latest\*\.yml/)
+  assert.match(updates, /for signature in release-assets\/\*\.minisig; do/)
   assert.match(
     updates,
-    /minisign -S -s "\$key" -m "release-assets\/\$file" -x "release-assets\/\$file\.minisig"/,
+    /minisign -V -P "\$\(node apps\/desktop\/scripts\/release-assets\.mjs --app-key\)" -m "\$\{signature%\.minisig\}" -x "\$signature"/,
   )
-  assert.match(updates, /minisign -V -p /)
-  before(updates, 'minisign -S', 'release-check.mjs "$GITHUB_REF_NAME" --feeds release-assets')
+  assert.doesNotMatch(updates, /minisign -S/)
+  before(updates, '--sign release-assets', 'minisign -V')
+  before(updates, 'minisign -V', 'release-check.mjs "$GITHUB_REF_NAME" --feeds release-assets')
   before(
     updates,
     'release-check.mjs "$GITHUB_REF_NAME" --feeds release-assets',

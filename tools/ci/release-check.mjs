@@ -11,6 +11,7 @@
  * .minisig files and the latest*.yml feeds. Prints one PASS or FAIL line per problem set;
  * exits 1 on any.
  */
+import { createHash } from 'node:crypto'
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -24,17 +25,13 @@ const read = (path) => readFileSync(join(root, path), 'utf8')
 /**
  * Each file that holds the release's version, with how to read it: the shell's About page
  * (root package.json through apps/web/config/build-version.ts), the web and CLI packages,
- * and the desktop app (its Tauri config, crates, lockfile entries and package).
+ * and the desktop app (its crates, lockfile entry and package, whose version electron-builder
+ * gives the packages).
  */
 const VERSION_FILES = {
   'package.json': (text) => JSON.parse(text).version,
   'apps/web/package.json': (text) => JSON.parse(text).version,
   'packages/cli/package.json': (text) => JSON.parse(text).version,
-  'apps/desktop/src-tauri/tauri.conf.json': (text) => JSON.parse(text).version,
-  'apps/desktop/src-tauri/Cargo.toml': (text) =>
-    /^\[package\][^[]*?^version\s*=\s*"([^"]+)"/m.exec(text)?.[1],
-  'apps/desktop/src-tauri/Cargo.lock': (text) =>
-    /^name = "gladoffice-desktop"\nversion = "([^"]+)"/m.exec(text)?.[1],
   'apps/desktop/native/core/Cargo.toml': (text) =>
     /^\[package\][^[]*?^version\s*=\s*"([^"]+)"/m.exec(text)?.[1],
   'apps/desktop/native/node/Cargo.toml': (text) =>
@@ -72,22 +69,6 @@ export function compareVersions(a, b) {
 }
 
 /**
- * The Windows installers' version rules: NSIS takes any semver (the bundler writes
- * `major.minor.patch.0` into VIProductVersion and drops the pre-release), but an MSI needs a
- * numeric `major.minor.patch[.build]`, so a pre-release builds an MSI only with a numeric
- * `bundle.windows.wix.version`. Empty when nothing is wrong.
- */
-export function windowsInstallerProblems(config) {
-  const version = config.version
-  const targets = config.bundle?.targets
-  const msi = targets === 'all' || (Array.isArray(targets) && targets.includes('msi'))
-  if (!msi || /^\d+\.\d+\.\d+$/.test(version)) return []
-  const wix = config.bundle?.windows?.wix?.version
-  if (wix && /^\d{1,3}\.\d{1,3}\.\d{1,5}(\.\d{1,5})?$/.test(wix)) return []
-  return [`the MSI target needs a numeric bundle.windows.wix.version (e.g. 1.0.0.1) for ${version}`]
-}
-
-/**
  * What is wrong with releasing `tag` from this checkout's versions; empty when nothing.
  * `previous` is the newest release already published (its tag), which the updater must see
  * as older. `readFile` reads a repository path (tests pass their own).
@@ -103,9 +84,6 @@ export function versionProblems(tag, { previous, readFile = read } = {}) {
     const found = versionOf(readFile(file))
     if (found !== version) problems.push(`${file} says ${found}, the tag ${version}`)
   }
-  problems.push(
-    ...windowsInstallerProblems(JSON.parse(readFile('apps/desktop/src-tauri/tauri.conf.json'))),
-  )
   // the Microsoft Store's four-part version (docs/spec/desktop.md, Microsoft Store package)
   try {
     msixVersion(version)
@@ -127,19 +105,30 @@ export function versionProblems(tag, { previous, readFile = read } = {}) {
   return problems
 }
 
+/** The feeds each Alpha release carries: Linux (the AppImage) and Windows (NSIS). */
+const REQUIRED_FEEDS = ['latest-linux.yml', 'latest.yml']
+
 /**
  * What is wrong with electron-updater's feeds (`{ 'latest.yml': text, … }`) for `tag`; `has(file)`
- * says whether the assets folder holds a file. Each package a feed names must be a release asset
- * with its minisign signature beside it (docs/spec/desktop-electron.md, Updates). Empty when nothing.
+ * says whether the assets folder holds a file, `digest(file)` its SHA-512 in base64. Each
+ * package a feed names must be a release asset with the feed's sha512, and each the app installs
+ * itself its minisign signature beside it (docs/spec/desktop-electron.md, Updates). Empty when
+ * nothing.
  */
-export function feedProblems(feeds, tag, has) {
+export function feedProblems(feeds, tag, has, digest) {
   const version = tag.replace(/^v/, '')
-  const assets = Object.entries(JSON.parse(read('apps/desktop/release-assets.json')))
-    .filter(([key]) => !key.startsWith('$'))
+  const listed = Object.entries(JSON.parse(read('apps/desktop/release-assets.json'))).filter(
+    ([key]) => !key.startsWith('$'),
+  )
+  const assets = listed.map(([, name]) => name)
+  const installed = listed
+    .filter(([key]) => ['linux-appimage', 'windows-setup'].includes(key))
     .map(([, name]) => name)
   const entries = Object.entries(feeds)
   if (!entries.length) return ['no update feed (latest*.yml)']
-  const problems = []
+  const problems = REQUIRED_FEEDS.filter((feed) => !(feed in feeds)).map(
+    (feed) => `no ${feed}: that system's apps would not hear of the release`,
+  )
   for (const [feed, text] of entries) {
     const found = /^version: (\S+)$/m.exec(text)?.[1]
     if (found !== version) problems.push(`${feed}: version ${found}, not ${version}`)
@@ -151,8 +140,13 @@ export function feedProblems(feeds, tag, has) {
     for (const file of named) {
       if (!assets.includes(file)) problems.push(`${feed}: ${file} is not a release asset`)
       else if (!has(file)) problems.push(`${feed}: ${file} is missing`)
-      else if (!has(`${file}.minisig`)) problems.push(`${feed}: ${file} has no .minisig`)
+      else if (installed.includes(file) && !has(`${file}.minisig`))
+        problems.push(`${feed}: ${file} has no .minisig`)
     }
+    if (digest)
+      for (const [, file, sha512] of text.matchAll(/(?:url|path): (\S+)\n\s*sha512: (\S+)/g))
+        if (assets.includes(file) && has(file) && digest(file) !== sha512)
+          problems.push(`${feed}: ${file}: sha512 ${sha512} is not the file's`)
   }
   return problems
 }
@@ -183,7 +177,11 @@ function main() {
         .filter((name) => /^latest(?:-linux|-mac)?\.yml$/.test(name))
         .map((name) => [name, readFileSync(join(dir, name), 'utf8')]),
     )
-    const problems = feedProblems(feeds, tag, (file) => files.has(file))
+    const digest = (file) =>
+      createHash('sha512')
+        .update(readFileSync(join(dir, file)))
+        .digest('base64')
+    const problems = feedProblems(feeds, tag, (file) => files.has(file), digest)
     ok = report(`the update feeds in ${dir} are valid`, problems) && ok
   }
   return ok ? 0 : 1

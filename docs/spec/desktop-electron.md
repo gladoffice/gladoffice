@@ -675,7 +675,8 @@ hands electron-builder the configuration below; `--dist` and `--content` name th
 (`scripts/{onnxruntime,tesseract,pdfium}.mjs`; a missing one fails unless
 `--without-libraries`). The packages are the system's own architecture unless `--arch x64`
 or `--arch arm64` names one, with the addon and libraries built for it (`--cargo-target
-native/target/<triple>`): CI builds the macOS x64 package on an arm64 runner.
+native/target/<triple>`). CI builds no macOS x64 package: ONNX Runtime publishes no Intel
+macOS build to stage, so Intel Macs wait for Beta's macOS decision (review, 2026-12-11).
 
 - **One configuration.** `electron-builder.json` holds what Tauri's configuration held
   (identifier, names, copyright, icons from `src-tauri/icons` until step 9 moves them,

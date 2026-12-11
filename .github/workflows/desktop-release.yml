@@ -218,29 +218,26 @@ jobs:
           path: release-assets
           merge-multiple: true
       # The updater key is the minisign key Tauri's updater used (its secrets keep their
-      # names; the value is the key file in base64): each package a feed names gets
-      # <asset>.minisig, checked against the key's public half before anything goes up.
+      # names; the value is the key file in base64). release-assets.mjs signs each update
+      # package with the release's version in the trusted comment, as the app checks, and
+      # refuses a key whose public half is not the one the app is built with; minisign then
+      # checks each package a feed names against that public key before anything goes up.
       - name: Update signatures and feeds
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-          UPDATER_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
-          UPDATER_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         run: |
           set -euo pipefail
-          if [ -z "$UPDATER_KEY" ]; then
+          if [ -z "$TAURI_SIGNING_PRIVATE_KEY" ]; then
             echo "No updater key: set TAURI_SIGNING_PRIVATE_KEY to publish the update feeds"
             exit 0
           fi
+          node apps/desktop/scripts/release-assets.mjs --sign release-assets
           sudo apt-get update && sudo apt-get install -y minisign
-          key="$RUNNER_TEMP/updater.key"
-          ( umask 077 && printf '%s' "$UPDATER_KEY" | base64 -d > "$key" )
-          # the key's public half, to check each signature as the app will
-          printf '%s\n' "$UPDATER_KEY_PASSWORD" | minisign -R -s "$key" -p "$RUNNER_TEMP/updater.pub"
-          for file in $(sed -n 's/^ *- url: //p' release-assets/latest*.yml | sort -u); do
-            printf '%s\n' "$UPDATER_KEY_PASSWORD" |
-              minisign -S -s "$key" -m "release-assets/$file" -x "release-assets/$file.minisig"
-            minisign -V -p "$RUNNER_TEMP/updater.pub" -m "release-assets/$file" -x "release-assets/$file.minisig"
+          for signature in release-assets/*.minisig; do
+            minisign -V -P "$(node apps/desktop/scripts/release-assets.mjs --app-key)" -m "${signature%.minisig}" -x "$signature"
           done
           node tools/ci/release-check.mjs "$GITHUB_REF_NAME" --feeds release-assets
           gh release upload "$GITHUB_REF_NAME" release-assets/*.minisig --clobber

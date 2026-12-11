@@ -703,8 +703,9 @@ jobs:
 
   # the desktop packages for each system, built with electron-builder as desktop-release.yml
   # builds the released ones (docs/spec/desktop-electron.md, Packaging and signing): Linux
-  # .deb and AppImage, Windows NSIS and the Store's MSIX, macOS .dmg and .zip for each
-  # architecture (a check build: unsigned, released in Beta). Then the desktop's tests
+  # .deb and AppImage, Windows NSIS and the Store's MSIX, macOS .dmg and .zip for Apple
+  # silicon (a check build: unsigned, released in Beta; ONNX Runtime publishes no Intel macOS
+  # build, so Intel Macs wait for Beta's macOS decision). Then the desktop's tests
   # (docs/spec/desktop-electron.md, Tests): the `electron` E2E project on Linux under Xvfb,
   # a smoke with the OS checks on Windows and macOS, and the installer's install and
   # uninstall on Windows.
@@ -723,9 +724,6 @@ jobs:
           - os: macos-latest
             target: aarch64-apple-darwin
             package: --mac --arch arm64
-          - os: macos-latest
-            target: x86_64-apple-darwin
-            package: --mac --arch x64
     runs-on: ${{ matrix.os }}
     timeout-minutes: 120
     env:

@@ -25,19 +25,20 @@ const position = (text) => {
   return result
 }
 
-test('desktop CI builds each system with electron-builder, macOS for both architectures', () => {
+test('desktop CI builds each system with electron-builder, macOS on Apple silicon', () => {
   const matrix = desktop.split(/^ {4}runs-on:/m)[0]
   for (const [os, target, args] of [
     ['ubuntu-22.04', 'x86_64-unknown-linux-gnu', '--linux deb,AppImage'],
     ['windows-latest', 'x86_64-pc-windows-msvc', '--win'],
     ['macos-latest', 'aarch64-apple-darwin', '--mac --arch arm64'],
-    ['macos-latest', 'x86_64-apple-darwin', '--mac --arch x64'],
   ])
     assert.ok(
       matrix.includes(`- os: ${os}\n            target: ${target}\n            package: ${args}\n`),
       `${os} ${target}`,
     )
-  assert.equal((matrix.match(/- os:/g) ?? []).length, 4)
+  // ONNX Runtime publishes no Intel macOS build to stage (onnxruntime.mjs): Intel Macs wait
+  // for Beta's macOS decision
+  assert.equal((matrix.match(/- os:/g) ?? []).length, 3)
   // the .rpm and the Flatpak are Beta (owner decision, 2026-12-11)
   assert.doesNotMatch(desktop, /rpm|flatpak|tauri|webkit2gtk|gstreamer/i)
   // macOS builds unsigned until the Apple Developer account

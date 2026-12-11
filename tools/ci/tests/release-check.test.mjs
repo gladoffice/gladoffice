@@ -5,16 +5,11 @@ import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import {
-  compareVersions,
-  feedProblems,
-  versionProblems,
-  windowsInstallerProblems,
-} from '../release-check.mjs'
+import { compareVersions, feedProblems, versionProblems } from '../release-check.mjs'
 import { compareDebianVersions, debianVersion } from '../../../apps/desktop/scripts/deb-version.mjs'
 
 const read = (path) => readFileSync(new URL(`../../../${path}`, import.meta.url), 'utf8')
-const version = JSON.parse(read('apps/desktop/src-tauri/tauri.conf.json')).version
+const version = JSON.parse(read('apps/desktop/package.json')).version
 const assets = JSON.parse(read('apps/desktop/release-assets.json'))
 const tag = `v${version}`
 // electron-updater's feeds as electron-builder writes them, after the release workflow signed
@@ -30,9 +25,6 @@ const VERSION_FILES = [
   'package.json',
   'apps/web/package.json',
   'packages/cli/package.json',
-  'apps/desktop/src-tauri/tauri.conf.json',
-  'apps/desktop/src-tauri/Cargo.toml',
-  'apps/desktop/src-tauri/Cargo.lock',
   'apps/desktop/native/core/Cargo.toml',
   'apps/desktop/native/node/Cargo.toml',
   'apps/desktop/native/Cargo.lock',
@@ -121,27 +113,6 @@ test('a version the Store package cannot carry is refused before anything is bui
   assert.match(versionProblems('v0.9.0', { readFile: at('0.9.0') }).join(), /Store version/)
 })
 
-test('NSIS takes a pre-release; an MSI needs a numeric wix version', () => {
-  const config = (targets, wix) => ({
-    version: '1.0.0-alpha.1',
-    bundle: { targets, ...(wix && { windows: { wix: { version: wix } } }) },
-  })
-  assert.deepEqual(windowsInstallerProblems(config(['deb', 'appimage', 'nsis'])), [])
-  assert.deepEqual(windowsInstallerProblems({ version: '1.0.0', bundle: { targets: ['msi'] } }), [])
-  assert.match(
-    windowsInstallerProblems(config(['msi']))[0],
-    /numeric bundle\.windows\.wix\.version/,
-  )
-  assert.match(windowsInstallerProblems(config('all'))[0], /wix/)
-  assert.deepEqual(windowsInstallerProblems(config(['msi'], '1.0.0.1')), [])
-  assert.equal(windowsInstallerProblems(config(['msi'], '1.0.0-alpha.1')).length, 1)
-  // the repository's own config builds NSIS only
-  assert.deepEqual(
-    windowsInstallerProblems(JSON.parse(read('apps/desktop/src-tauri/tauri.conf.json'))),
-    [],
-  )
-})
-
 test('valid update feeds name the tag version and each signed asset of that release', () => {
   assert.deepEqual(feedProblems(feeds(), tag, has), [])
 })
@@ -163,6 +134,8 @@ test('update feed problems are each reported', () => {
       /other\.deb is not a release asset/,
     ],
     [(f) => delete f['latest.yml'] && delete f['latest-linux.yml'], /no update feed/],
+    // the Windows build wrote none: Windows apps would never hear of the release
+    [(f) => delete f['latest.yml'], /no latest\.yml/],
   ]
   for (const [change, problem] of cases) {
     const f = feeds()
@@ -182,6 +155,23 @@ test('update feed problems are each reported', () => {
   )
   assert.ok(
     feedProblems(feeds(), tag, without(assets['linux-appimage'])).some((p) => /is missing/.test(p)),
+  )
+  // the .deb is apt's or a download, never installed by the app: it needs no signature
+  assert.deepEqual(feedProblems(feeds(), tag, without(`${assets['linux-deb']}.minisig`)), [])
+})
+
+test("a feed's sha512 is the asset's own, or the updater refuses the download", () => {
+  const digests = { [assets['linux-appimage']]: 'abc==', [assets['linux-deb']]: 'def==' }
+  digests[assets['windows-setup']] = 'ghi=='
+  assert.deepEqual(
+    feedProblems(feeds(), tag, has, (file) => digests[file]),
+    [],
+  )
+  digests[assets['linux-appimage']] = 'stale=='
+  const problems = feedProblems(feeds(), tag, has, (file) => digests[file])
+  assert.ok(
+    problems.some((p) => p.includes(`${assets['linux-appimage']}: sha512 abc== is not the file's`)),
+    problems.join('; '),
   )
 })
 

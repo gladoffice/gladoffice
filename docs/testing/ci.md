@@ -233,8 +233,8 @@ record new visual-diff baselines after an intended change:
   entry's target, `package.mjs --out .cache/desktop-out <system> --cargo-target … --libraries
 .cache/desktop-libraries`): Linux `.deb` (with its debconf question, then inspected by
   `verify-deb.mjs`) and AppImage, Windows NSIS and the Store's MSIX (registered in developer
-  mode, then removed), macOS `.dmg` and `.zip` for each architecture (`--arch`; unsigned, a
-  build-only check until Beta). `release-assets.mjs` collects the Linux and Windows assets
+  mode, then removed), macOS `.dmg` and `.zip` for Apple silicon (`--arch arm64`; unsigned, a
+  build-only check until Beta; ONNX Runtime publishes no Intel macOS build). `release-assets.mjs` collects the Linux and Windows assets
   and refuses a feed naming anything else. Then the development build
   (`electron:build`, `electron:addon`) runs the `electron` E2E project on Linux under Xvfb
   (`GLADOFFICE_E2E_DISPLAY` set to Xvfb's display), and on Windows and macOS the smoke and
@@ -243,7 +243,7 @@ record new visual-diff baselines after an intended change:
   written); on Windows the NSIS installer is installed silently and uninstalled. A packaged
   app quits on Playwright's debugging switches, so the specs drive the development build.
   Acceptance in `apps/desktop/scripts/ci.test.mjs`: `desktop CI builds each system with
-electron-builder, macOS for both architectures`, `desktop CI runs the electron E2E project
+electron-builder, macOS on Apple silicon`, `desktop CI runs the electron E2E project
 on Linux under Xvfb and the smoke elsewhere`, `desktop CI rejects native Clippy warnings on
 all targets before packaging`.
 - `notify`: when any job fails, opens the issue "Release suite (full) failing" (label

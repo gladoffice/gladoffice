@@ -5,8 +5,10 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import {
+  APP_PUBLIC_KEY,
   RELEASE_ASSETS,
   minisign,
+  signRelease,
   publicKeyOf,
   readSecretKey,
   releaseCopies,
@@ -87,6 +89,21 @@ test('the update packages are signed with the updater key as minisign signs', (t
     readFileSync(join(root, 'GladOffice-linux-x86_64.AppImage.minisig'), 'utf8'),
     /^untrusted comment: .*\nRUTJzzdV8yY\/J[^\n]+\ntrusted comment: timestamp:\d+\tfile:GladOffice-linux-x86_64\.AppImage\tversion:1\.1\.0\thashed\n/,
   )
+})
+
+test('a release is signed only with the key whose public half the app carries', (t) => {
+  // native/core/src/updates.rs's PUBLIC_KEY, as minisign writes a public key
+  assert.match(APP_PUBLIC_KEY, /^RW[A-Za-z0-9+/]{54}$/)
+  const root = bundles(t, ['GladOffice-linux-x86_64.AppImage'])
+  const secret = Buffer.from(TEST_KEY).toString('base64')
+  // another valid key in the secret: installed apps would refuse every update
+  assert.throws(
+    () => signRelease(root, secret, 'test-password', '1.1.0'),
+    /not the key the app trusts/,
+  )
+  assert.deepEqual(signRelease(root, secret, 'test-password', '1.1.0', TEST_PUBLIC_KEY), [
+    'GladOffice-linux-x86_64.AppImage.minisig',
+  ])
 })
 
 test('a feed naming another file, or no package at all, fails', (t) => {

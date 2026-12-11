@@ -1,13 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 // Collects one build's release assets (docs/spec/desktop.md, Release assets;
 // docs/spec/desktop-electron.md, Updates): the packages electron-builder wrote under the names
-// in release-assets.json (its artifactName), electron-updater's feeds, which must name only
-// those assets, and, with the updater key in the environment, a `.minisig` for each package
-// the app installs itself. The names carry no version, so .../releases/latest/download/<name>
-// never changes.
+// in release-assets.json (its artifactName) and electron-updater's feeds, which must name only
+// those assets; then, in the release's `updates` job, a `.minisig` for each package the app
+// installs itself. The names carry no version, so .../releases/latest/download/<name> never
+// changes.
 //
+//   node scripts/release-assets.mjs <electron-builder output dir> <out dir>
 //   TAURI_SIGNING_PRIVATE_KEY=… TAURI_SIGNING_PRIVATE_KEY_PASSWORD=… \
-//     node scripts/release-assets.mjs <electron-builder output dir> <out dir>
+//     node scripts/release-assets.mjs --sign <out dir>
 import {
   copyFileSync,
   existsSync,
@@ -135,6 +136,22 @@ export function minisign(bytes, name, version, { keyId, privateKey }, now = new 
   ].join('\n')
 }
 
+/** The updater key's public half the app is built with (native/core/src/updates.rs). */
+export const APP_PUBLIC_KEY = /pub const PUBLIC_KEY: &str = "([^"]+)"/.exec(
+  readFileSync(new URL('../native/core/src/updates.rs', import.meta.url), 'utf8'),
+)?.[1]
+
+/**
+ * Signs a release's update packages in `dir` with the key in `secret`, refusing one that is
+ * not the key `trusted` names: installed apps would refuse every update it signed.
+ */
+export function signRelease(dir, secret, password, version, trusted = APP_PUBLIC_KEY) {
+  const key = readSecretKey(secret, password)
+  if (publicKeyOf(key) !== trusted)
+    throw new Error(`The updater key is not the key the app trusts (${trusted})`)
+  return signUpdates(dir, version, key)
+}
+
 /** Writes `<package>.minisig` beside each update package in `dir`; answers their names. */
 export function signUpdates(dir, version, key) {
   const signed = []
@@ -148,23 +165,28 @@ export function signUpdates(dir, version, key) {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const [dir, outDir] = process.argv.slice(2)
-  if (!dir || !outDir) {
-    console.error('Usage: node scripts/release-assets.mjs <electron-builder output dir> <out dir>')
-    process.exit(2)
-  }
-  mkdirSync(outDir, { recursive: true })
-  for (const [from, to] of releaseCopies(dir, outDir)) {
-    copyFileSync(from, to)
-    console.log(`${from} -> ${to}`)
-  }
-  // a pull request's build has no key and stays unsigned
-  const secret = process.env.TAURI_SIGNING_PRIVATE_KEY
-  if (secret) {
-    const key = readSecretKey(secret, process.env.TAURI_SIGNING_PRIVATE_KEY_PASSWORD ?? '')
+  const [first, second] = process.argv.slice(2)
+  if (first === '--app-key') console.log(APP_PUBLIC_KEY)
+  else if (first === '--sign' && second) {
     const { version } = JSON.parse(
       readFileSync(new URL('../package.json', import.meta.url), 'utf8'),
     )
-    for (const name of signUpdates(outDir, version, key)) console.log(`signed: ${name}`)
-  } else console.log('No updater key: the update packages are not signed.')
+    const secret = process.env.TAURI_SIGNING_PRIVATE_KEY ?? ''
+    const password = process.env.TAURI_SIGNING_PRIVATE_KEY_PASSWORD ?? ''
+    for (const name of signRelease(second, secret, password, version))
+      console.log(`signed: ${name}`)
+  } else if (first && second) {
+    mkdirSync(second, { recursive: true })
+    for (const [from, to] of releaseCopies(first, second)) {
+      copyFileSync(from, to)
+      console.log(`${from} -> ${to}`)
+    }
+  } else {
+    console.error(
+      'Usage: node scripts/release-assets.mjs <electron-builder output dir> <out dir>\n' +
+        '       node scripts/release-assets.mjs --sign <assets dir>   (the updater key in TAURI_SIGNING_PRIVATE_KEY[_PASSWORD])\n' +
+        '       node scripts/release-assets.mjs --app-key',
+    )
+    process.exit(2)
+  }
 }
