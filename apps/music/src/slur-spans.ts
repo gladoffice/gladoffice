@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /** Which notes the score's slurs join, and each system's share of them (editor.md, Bar context). */
+import { presetGroup, type InstrumentPreset } from '@gladoffice/music-core'
 import { timeStaff, type StaffEvent } from './staff-events'
 
 /** An event of the score: its staff, its bar (in the score, or in a system) and its index there. */
@@ -17,10 +18,43 @@ export interface SlurSpan {
 }
 type Loose = SlurEnd & { n: number }
 
+const HANDS = /^(.*?)\s*(right|left) hand$/i
+const STAVES = /^(.*) ([12])$/
+const CROSS_BARS = 4
+
+/**
+ * Each staff's part for cross-staff slurs: the model has no part, so a grand staff is two
+ * neighbouring tracks of one preset named as one instrument's hands ("Right hand", "Primo
+ * left hand", the library's names) or, for a keyboard, its two staves ("Piano 1", "Piano
+ * 2", as a MusicXML import names them). Every other staff is a part of its own.
+ */
+export function grandStaffParts(
+  tracks: ({ name: string; instrument: { preset: InstrumentPreset } } | undefined)[],
+): (string | undefined)[] {
+  const parts: (string | undefined)[] = tracks.map((t, k) => (t ? String(k) : undefined))
+  tracks.forEach((low, k) => {
+    const high = tracks[k - 1]
+    if (!high || !low || high.instrument.preset !== low.instrument.preset) return
+    // [instrument, staff] of each name, lower-cased
+    const split = (re: RegExp, name: string) =>
+      re
+        .exec(name)
+        ?.slice(1)
+        .map((s) => s.toLowerCase()) ?? ['', '']
+    const pair = (re: RegExp, first: string, second: string) => {
+      const [a, b] = [split(re, high.name), split(re, low.name)]
+      return a[1] === first && b[1] === second && a[0] === b[0]
+    }
+    const keys = presetGroup(low.instrument.preset) === 'keys'
+    if (pair(HANDS, 'right', 'left') || (keys && pair(STAVES, '1', '2'))) parts[k] = parts[k - 1]
+  })
+  return parts
+}
+
 /**
  * Slurs pair per staff in written order, ends before starts (score-model.md, Slurs); a start
- * left over then takes the next free end of its number on a neighbouring staff of the same
- * part (`parts`), as a MusicXML cross-staff slur arrives. Starts and ends still alone are
+ * left over then takes the next free end of its number, at most four bars on, on the other
+ * staff of its part (`parts`, grandStaffParts), as a MusicXML cross-staff slur arrives. Starts and ends still alone are
  * not drawn.
  */
 export function pairSlurs(
@@ -55,10 +89,14 @@ export function pairSlurs(
   const onset = (at: SlurEnd) => {
     const events = bars[at.bar]!.events[at.staff]!
     const e = events[at.event]!
-    return timeStaff(events, e.voice ?? 1).find((t) => t.event === e)?.start ?? 0
+    // an event not found never compares as later
+    return timeStaff(events, e.voice ?? 1).find((t) => t.event === e)?.start ?? NaN
   }
+  // The library's cross-staff slurs span at most four bar lines; a farther end is a stray
+  // one, whose slur would run over whole pages.
   const after = (end: SlurEnd, start: SlurEnd) =>
-    end.bar > start.bar || (end.bar === start.bar && onset(end) >= onset(start))
+    end.bar - start.bar <= CROSS_BARS &&
+    (end.bar > start.bar || (end.bar === start.bar && onset(end) >= onset(start)))
   for (const start of starts) {
     const part = parts[start.staff]
     const i = ends.findIndex(

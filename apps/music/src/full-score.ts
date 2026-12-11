@@ -24,6 +24,7 @@ import {
   type LaidSystem,
 } from './layout'
 import type { StaffSpec } from './notation'
+import { grandStaffParts } from './slur-spans'
 import { kitKey, type Clef, type StaffEvent } from './staff-events'
 
 interface FullStaff {
@@ -313,9 +314,8 @@ export function layoutScore(
     ...(s.id.endsWith(':low') ? { grandLower: true } : {}),
     ...(s.kind !== 'notes' ? { light: true } : {}),
   }))
-  // one instrument's neighbouring tracks are taken as one part (a piano's two hands)
-  const parts = staves.map((s) =>
-    s.kind === 'notes' ? doc.tracks.find((t) => t.id === s.track)?.instrument.preset : undefined,
+  const parts = grandStaffParts(
+    staves.map((s) => (s.kind === 'notes' ? doc.tracks.find((t) => t.id === s.track) : undefined)),
   )
   return flowSystems(flow, specs, width, fillLast, parts)
 }

@@ -153,31 +153,81 @@ describe('music schema 3 notation', () => {
     views(score([bar(notes), bar([n(67, 1)])]), (r) => expect(count(r)).toBe(1))
     // deleting the note that ends a slur leaves its start alone, and nothing is drawn
     views(score([bar(notes.slice(0, 3)), bar([n(67, 1)])]), (r) => expect(count(r)).toBe(0))
+    // a number started again while open restarts there: the first start is left alone
+    const restarted = score([
+      bar([
+        n(60, 4, { slur: { start: [1] } }),
+        n(62, 4),
+        n(64, 4, { slur: { start: [1] } }),
+        n(65, 4, { slur: { end: [1] } }),
+      ]),
+    ])
+    views(restarted, ({ systems }) =>
+      expect(systems[0]!.spec.slurs).toEqual([
+        { from: { staff: 0, bar: 0, event: 2 }, to: { staff: 0, bar: 0, event: 3 } },
+      ]),
+    )
   })
 
   it("music notation draws a slur from one hand's staff to the other's", () => {
     type Preset = 'piano' | 'violin'
-    const piano = (doc: ReturnType<typeof score>, ids: string[], preset: Preset = 'piano') => {
+    const piano = (
+      doc: ReturnType<typeof score>,
+      names = ['Right hand', 'Left hand'],
+      preset: Preset = 'piano',
+    ) => {
       const melody = doc.tracks.find((t) => t.id === 'melody')!
-      for (const id of ids)
-        doc.tracks.push({
-          ...structuredClone(melody),
-          id,
-          name: id,
-          instrument: { ...structuredClone(melody.instrument), preset },
-        })
+      doc.tracks.push({
+        ...structuredClone(melody),
+        id: 'left',
+        name: names[1]!,
+        instrument: { ...structuredClone(melody.instrument), preset },
+      })
+      melody.name = names[0]!
       melody.instrument.preset = 'piano'
     }
-    const twoHands = (lower: NoteEvent[], preset?: Preset) => {
+    const twoHands = (lower: NoteEvent[], preset?: Preset, names?: string[]) => {
       const doc = score([
         { notes: { melody: [n(72, 2, { slur: { start: [1] } }), n(74, 2)], left: lower } },
         { notes: { melody: [n(76, 1)], left: [n(48, 1)] } },
       ])
-      piano(doc, ['left'], preset)
+      piano(doc, names, preset)
       return doc
     }
+    const crossing = [n(43, 2), n(41, 2, { slur: { end: [1] } })]
+    // a MusicXML import's names for a keyboard's two staves pair too
+    expect(
+      render(twoHands(crossing, 'piano', ['Piano 1', 'Piano 2'])).systems[0]!.spec.slurs,
+    ).toHaveLength(1)
+    // two pianos, or two violins, of one preset are two parts: a loose end stays apart
+    for (const [names, preset] of [
+      [['Piano I', 'Piano II'], 'piano'],
+      [['Violin 1', 'Violin 2'], 'violin'],
+      [['Left hand', 'Right hand'], 'piano'],
+    ] as const)
+      expect(render(twoHands(crossing, preset, [...names])).systems[0]!.spec.slurs).toBeUndefined()
+    // an end earlier than the start is not its partner
+    const backwards = score([
+      { notes: { melody: [n(72, 1)], left: [n(41, 1, { slur: { end: [1] } })] } },
+      { notes: { melody: [n(74, 1, { slur: { start: [1] } })], left: [n(43, 1)] } },
+    ])
+    piano(backwards)
+    expect(render(backwards).systems[0]!.spec.slurs).toBeUndefined()
+    // nor is an end more than four bars on
+    const far = (gap: number) => {
+      const doc = score([
+        { notes: { melody: [n(72, 1, { slur: { start: [1] } })], left: [n(43, 1)] } },
+        ...Array.from({ length: gap - 1 }, () => ({
+          notes: { melody: [n(74, 1)], left: [n(43, 1)] },
+        })),
+        { notes: { melody: [n(74, 1)], left: [n(41, 1, { slur: { end: [1] } })] } },
+      ])
+      piano(doc)
+      return render(doc).systems.flatMap((s) => s.spec.slurs ?? []).length
+    }
+    expect([far(4), far(5)]).toEqual([1, 0])
     // the start's note in the right hand, its end in the left hand's second half note
-    const doc = twoHands([n(43, 2), n(41, 2, { slur: { end: [1] } })])
+    const doc = twoHands(crossing)
     const { systems, results } = render(doc)
     expect(systems[0]!.spec.slurs).toEqual([
       { from: { staff: 0, bar: 0, event: 0 }, to: { staff: 1, bar: 0, event: 1 } },
@@ -189,15 +239,13 @@ describe('music schema 3 notation', () => {
     expect(curve!.y0).toBeGreaterThan(top! - 30)
     expect(curve!.x1).toBeGreaterThan(curve!.x0 + 40)
     // another instrument's staff never takes it
-    expect(
-      slurPaths(render(twoHands([n(43, 2), n(41, 2, { slur: { end: [1] } })], 'violin')).target),
-    ).toEqual([])
+    expect(slurPaths(render(twoHands(crossing, 'violin')).target)).toEqual([])
     // a system break splits it: the right hand's half runs to the edge, the left's from it
     const broken = score([
       { notes: { melody: [n(72, 1, { slur: { start: [1] } })], left: [n(43, 1)] } },
       { notes: { melody: [n(74, 1)], left: [n(41, 1, { slur: { end: [1] } })] } },
     ])
-    piano(broken, ['left'])
+    piano(broken)
     const split = render(broken, false, 230)
     expect(split.results).toHaveLength(2)
     expect(split.systems.map((s) => s.spec.slurs)).toEqual([
