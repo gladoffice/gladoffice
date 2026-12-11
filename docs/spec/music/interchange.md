@@ -564,7 +564,8 @@ concert key`). Nested repeats import as they are (score-model.md, Repeats; owner
   two-note tremolo without its second note in its voice and bar (`two-note tremolo without its
 second note`) and expression words past eight at one note (`expression words beyond 8 at one
 note`; 2026-12-11, `music MusicXML drops what the file cannot hold instead of failing its own
-schema`).
+schema`), and a tempo after a pickup bar's last note, past the pickup's end (`tempo change
+after the bar end`).
   Harmony rounds to whole beats of the local meter (reported).
   Unsupported harmony details and other semantic elements are reported.
 - Slurs keep their numbers (`slur`). Ornaments: trill-mark, turn, delayed-turn,

@@ -544,8 +544,8 @@ from a job file outside the repository (`--jobs <file>`, default
   CC0 or Public Domain with no licence conflict, and the composer and any arranger or editor
   died in 1955 or earlier and the work was first published in 1930 or earlier (US rule;
   music/interchange.md, Which pieces). OpenScore Lieder and Hauptstimme (OpenScore orchestral
-  movements, scores CC0) are accepted as before. Mutopia LilyPond files are not used here (no
-  converter on the import machine).
+  movements, scores CC0) are accepted as before. Mutopia LilyPond files came later, through
+  python-ly (More sources, below).
 - **Cross-check.** Each piece is imported from one encoding, the _primary_, and compared with
   a second, independent encoding of the same movement (not a copy: another MuseScore score, or
   another source). `crossCheck` (`scripts/cross-check.ts`) compares the written notes as they
@@ -626,6 +626,58 @@ the parts, marks and repeats are written`, `cross-check lists the bars where two
 differ`, `bulk import takes a piece only when its primary agrees with a second encoding and
 passes the gate`, `every classical score file imports to the notes of its library piece` (every
 bulk piece has one).
+
+### More sources
+
+Owner decision, 2026-12-11 (afternoon): the collection takes, through the same gate, title and
+instrumentation check and verification tiers, five more sources beyond the survey's top 3,000
+(the count and the tiers: `tmp/classical-all/COUNT.md`, outside the repository):
+
+1. **PDMX tail, tiers A and B** (a canon composer, or a known composer with a work that shows
+   interest), every cluster, not a sample; tiers C and D (obscure composers and works, mostly
+   gospel songs and fiddle tunes) are not taken. A cluster with two agreeing encodings is
+   `cross-checked`, else `single-source`.
+2. **OpenScore Lieder**, every song whose composer died in 1955 or earlier and whose work is not
+   undated by a composer who died 1931–1955: `curated`.
+3. **OpenScore String Quartets**, cut into movements (Movements, below): `curated`.
+4. **Hauptstimme** (OpenScore orchestral movements): `curated`.
+5. **Mutopia**, Public Domain entries only (no arranger or editor alive or unknown), converted
+   from LilyPond with python-ly (`ly musicxml`), a conversion tool run on the import machine and
+   never shipped or depended on: `single-source` (one encoding), the record naming the `.ly`
+   source URL and the converter's version. The encoding's corpus is `mutopia`, its licence
+   `public-domain`.
+
+The same rules as the bulk batches apply: not a library piece, not a Duet MS3 target; a
+Renaissance work (composer died before 1630) and a work first published after 1930 are out.
+A source that passes the gate for an MS3 target, or for a piece Duet or we already transcribed
+by reading a print, is **not** imported: it is listed for the coordinator, as a reason for Duet to
+skip the target or as a second encoding to cross-check the transcription; so is an encoding that
+would be a second, independent encoding of a library piece now `single-source`. Names are English;
+tier A and curated pieces get a description, the others a name only (an empty description).
+Batches continue the bulk numbering (`bulk7`, …), so `classical-bulk.ts --all` re-imports them.
+
+**Movements.** A whole-work MusicXML (an OpenScore quartet holds every movement in one file) is
+taken as one piece per movement, id `<work>-<n>` (`classical-mozart-quartet-k387-2`). A movement
+starts at bar 1 and at every bar whose preceding bar ends with a final barline (light-heavy)
+and which either restarts the bar numbering (0 or 1, as MuseScore writes after a section break)
+or writes a movement number ("II.", "III Andante"); a final barline inside a movement (a minuet
+before its trio, a da capo's Fine) does neither. The job's `cut` names the movement's bars; the
+cut gives its first bar what was in force before it (divisions, key, time, staves, clefs,
+transposition and the tempo), so the movement reads and plays as inside the work, and the
+pack file is that cut, its `encoding-description` saying which bars it holds
+(`scripts/movements.ts`).
+
+**Song texts.** A song keeps its words only when its poet is known to have died in 1955 or
+earlier (Wikidata, the namesake of the song's era); a song whose poet died later, cannot be
+found, has no death date, or is anonymous or traditional (a text that may be a recent
+translation) is taken without its words: the job's `withoutWords` names why, the source's
+`<lyric>` elements are left out before the import, so neither the library piece nor its pack
+file has them, and the record and the pack's `encoding-description` say so.
+
+Acceptance (`tests/movements.test.ts`): `a whole-work file is cut into its movements where a
+final barline is followed by a new numbering or a movement number`, `a cut movement keeps the
+key, time, clef and tempo in force before it`, `bulk import takes one movement of a whole-work
+file and leaves out the words when asked`.
 
 ### MusicXML pack
 

@@ -118,6 +118,16 @@ describe('MusicXML', () => {
     )
     expect(many.report.map((n) => n.what)).toContain('expression words beyond 8 at one note')
     expect(many.doc.sections[0]!.bars[0]!.notes.track1![0]!.words).toHaveLength(8)
+    // a tempo restated after a pickup's last note lies past the pickup's end
+    const metronome =
+      '<direction><direction-type><words>Langsam</words></direction-type><sound tempo="60"/></direction>'
+    const pickup = await importMusicXml(
+      score(
+        `<measure number="0" implicit="yes">${attrs}${metronome}${note()}${metronome}</measure><measure number="1">${note()}${note()}${note()}${note()}</measure>`,
+      ),
+    )
+    expect(pickup.report.map((n) => n.what)).toContain('tempo change after the bar end')
+    expect(pickup.doc.sections[0]!.bars[0]!.tempoAt).toBeUndefined()
   })
 
   it('music MusicXML imports nested repeats', async () => {

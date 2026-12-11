@@ -719,6 +719,10 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
     if (!p.declared)
       p.report('approximated', `overfull measure lengthened to ${p.ticks} ticks to keep its notes`)
   }
+  for (const [i, p] of partials)
+    if (p.ticks < barTicks(sectionContexts(doc, doc.sections[0]!)[i]!.timeSig))
+      bars[i]!.partial = p.ticks
+  // after the partial bars' lengths: a tempo after a pickup's last note lies past its end
   for (const [i, list] of tempoAt) {
     const sorted = list.sort((a, b) => a.at - b.at)
     const length = sectionContexts(doc, doc.sections[0]!)[i]!.ticks
@@ -726,9 +730,6 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
     if (kept.length < sorted.length) sorted[0]!.report('dropped', 'tempo change after the bar end')
     if (kept.length) bars[i]!.tempoAt = kept.map((t) => ({ at: t.at, bpm: t.bpm }))
   }
-  for (const [i, p] of partials)
-    if (p.ticks < barTicks(sectionContexts(doc, doc.sections[0]!)[i]!.timeSig))
-      bars[i]!.partial = p.ticks
   const contexts = sectionContexts(doc, doc.sections[0]!)
   // a rit. or accel. where the tempo changes at once: the change plays, the word is shown;
   // a word at a bar's end (after a pickup's last note) stands at the next bar's start
