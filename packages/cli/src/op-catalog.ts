@@ -131,10 +131,11 @@ function numberLabel(schema: JsonSchema, description: string | undefined): strin
 
 /**
  * the unit a description names, as the compact signature shows it; inches only right after a
- * number ("0.5in"), since the word "in" is everywhere in prose ("steps in the key")
+ * number ("0.5in"), since the word "in" is everywhere in prose ("steps in the key", "0-11 in
+ * PowerPoint's order")
  */
 const UNIT =
-  /(?<![\w'’-])(px|pt|EMU|twips|%|dBFS|dB|LUFS|kHz|Hz|seconds|ms|s|degrees|°|semitones|cents|MIDI|BPM|beats|bars|em|cm|mm|metres|fraction|multiple|[01]-based)(?![\w'’])|(?<=\d ?)(in)(?![\w'’])/
+  /(?<![\w'’-])(px|pt|EMU|twips|%|dBFS|dB|LUFS|kHz|Hz|seconds|ms|s|degrees|°|semitones|cents|MIDI|BPM|beats|bars|em|cm|mm|metres|fraction|multiple|[01]-based)(?![\w'’])|(?<=\d ?)(in)(?![\w'’]|(?<=\d in)\s+[A-Za-z])/
 
 /** The unit a field's description names (`dB`, `px`, `1-based`), or undefined. */
 export function unitOf(description: string): string | undefined {

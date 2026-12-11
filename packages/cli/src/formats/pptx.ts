@@ -16,6 +16,7 @@ import {
   getSlideTransition,
   listMasterParts,
   listSlideLayouts,
+  model3dPartOf,
   openPptx,
   parseMasterPart,
   savePptx,
@@ -34,6 +35,7 @@ import {
   type Op,
   type TxnResult,
 } from '@gladoffice/pptx-ops'
+import { isModel3d } from '@gladoffice/scene3d-core/am3d'
 import { parseOpsJson } from '../ops-input'
 import { CliError, EXIT } from '../result'
 import { designMdError, designMdSlidesTheme } from './design-md'
@@ -257,6 +259,15 @@ export interface ElementSummary {
   rows?: number
   cols?: number
   style?: { id: string; name: string | null; flags: string[] }
+  /** a picture that is a clip or a 3D model's poster */
+  media?: 'video' | 'audio' | 'model3d'
+  /** a chart's data (full) */
+  chart?: {
+    kind: string
+    barDir?: 'col' | 'bar'
+    categories: string[]
+    series: { name?: string; values: (number | null)[] }[]
+  }
   children?: ElementSummary[]
 }
 
@@ -452,6 +463,24 @@ function summarizeElement(
     }
     case 'group':
       out.children = el.children.map((child) => summarizeElement(child, full, maxChars, links))
+      break
+    case 'picture': {
+      const media =
+        el.media?.kind ??
+        (model3dPartOf(el) || isModel3d(el.anchor.originalXml) ? 'model3d' : undefined)
+      if (media) out.media = media
+      break
+    }
+    case 'chart':
+      if (full) {
+        const { kind, barDir, categories, series } = el.chart
+        out.chart = {
+          kind,
+          ...(kind === 'bar' && barDir ? { barDir } : {}),
+          categories,
+          series: series.map((s) => ({ ...(s.name ? { name: s.name } : {}), values: s.values })),
+        }
+      }
       break
     case 'passthrough':
       out.kind = el.kind

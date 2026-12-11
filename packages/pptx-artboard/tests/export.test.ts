@@ -21,7 +21,7 @@ import {
   type TextElement as PptxText,
 } from '@gladoffice/pptx-engine'
 import { validatePptx, xmllintAvailable } from '../../../tools/ooxml-validate/validate-pptx.mjs'
-import { exportPptx, importPptx, type LoadImage } from '../src/index'
+import { exportLosses, exportPptx, importPptx, type LoadImage } from '../src/index'
 
 const repo = resolve(import.meta.dirname, '../../..')
 // template pictures are `asset:<file>` in the catalogue
@@ -331,6 +331,23 @@ describe('PPTX export', () => {
       c!.animation,
       { ...d!.animation, effect: 'wipe', params: { from: 'left' } },
     ])
+  })
+
+  it('approximated animation effects are not counted as elements left out', async () => {
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Losses' })
+    const shape = createShape({ width: 200, height: 100, fill: '#336699' })
+    shape.animation = { effect: 'typewriter', duration: 600, delay: 0, trigger: 'auto', order: 0 }
+    const again = createShape({ width: 200, height: 100, fill: '#336699' })
+    again.animation = { ...shape.animation }
+    doc.pages[0]!.elements.push(shape, again)
+    const second = createPage()
+    second.elements.push(createImage({ src: 'https://example.invalid/a.png' }))
+    doc.pages.push(second)
+    const { notice } = await exportPptx(doc)
+    expect(exportLosses(notice)).toEqual({
+      lost: [{ slide: 2, kind: 'picture' }],
+      effects: ['typewriter'],
+    })
   })
 
   it('PowerPoint gets at steps as a chain', async () => {

@@ -103,6 +103,7 @@ import {
 export {
   type LoadImage,
   type ExportNotice,
+  exportLosses,
   loadDataUrl,
   backgroundImage,
   background,
@@ -285,7 +286,8 @@ export async function writeElements(
             ext,
             ...(poster ? { poster } : {}),
             offset: { x: emu(el.x), y: emu(el.y), cx: emu(el.width), cy: emu(el.height) },
-            name,
+            // without a name of its own, PowerPoint's ("Video 3"), never the .glad id
+            ...(el.name ? { name: el.name } : {}),
           })
         if (!added) notice.push({ page: index, kind: 'media', element: name })
       } else if (el.type === 'model3d') {

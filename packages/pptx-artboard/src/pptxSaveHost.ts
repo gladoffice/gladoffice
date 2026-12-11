@@ -5,6 +5,7 @@
 import type { ArtboardDocument } from '@gladoffice/artboard/model'
 import type { FromSaver, Picture, ToSaver } from '@gladoffice/artboard/pptx-saver'
 import { savePptxOnto, type PptxBase } from './save'
+import { exportLosses } from './export-paint'
 
 /** the message handler of a save worker that posts its replies with `post` */
 export function saveHost(post: (message: FromSaver, transfer?: Transferable[]) => void) {
@@ -27,7 +28,9 @@ export function saveHost(post: (message: FromSaver, transfer?: Transferable[]) =
       base = { bytes: saved.bytes, source: saved.source, snapshot: doc }
       // the worker keeps its own copy: the page gets the file to write
       const bytes = saved.bytes.slice()
-      post({ kind: 'saved', id, bytes, skipped: saved.notice.length }, [bytes.buffer])
+      post({ kind: 'saved', id, bytes, skipped: exportLosses(saved.notice).lost.length }, [
+        bytes.buffer,
+      ])
     } catch (error) {
       post({ kind: 'failed', id, message: String((error as Error)?.message ?? error) })
     }

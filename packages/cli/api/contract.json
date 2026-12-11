@@ -3212,6 +3212,9 @@
         "group": "video"
       },
       "addChart": {
+        "field_aliases": {
+          "kind": "type"
+        },
         "fields": {
           "axisTitles": {
             "properties": {
@@ -3480,6 +3483,9 @@
         "group": "comments"
       },
       "addElement": {
+        "field_aliases": {
+          "element.bytes": "src"
+        },
         "fields": {
           "element": {
             "properties": {
@@ -10625,6 +10631,9 @@
         "group": "elements"
       },
       "setTransition": {
+        "field_aliases": {
+          "kind": "effect"
+        },
         "fields": {
           "advanceAfter": {
             "anyOf": [
@@ -10835,8 +10844,7 @@
           "style": {
             "maximum": 11,
             "minimum": 0,
-            "type": "integer",
-            "unit": "in"
+            "type": "integer"
           },
           "warp": {
             "anyOf": [
@@ -11010,6 +11018,9 @@
         "group": "arrange"
       },
       "updateElement": {
+        "field_aliases": {
+          "set.bytes": "src"
+        },
         "fields": {
           "id": {
             "required": true,
@@ -12962,8 +12973,7 @@
           "tolerance": {
             "maximum": 100,
             "minimum": 0,
-            "type": "integer",
-            "unit": "in"
+            "type": "integer"
           },
           "x": {
             "required": true,
@@ -25254,6 +25264,9 @@
         "group": "slide"
       },
       "addChart": {
+        "field_aliases": {
+          "type": "kind"
+        },
         "fields": {
           "barDir": {},
           "categories": {},
@@ -25316,6 +25329,10 @@
         "group": "slide"
       },
       "addMedia": {
+        "field_aliases": {
+          "path": "bytes",
+          "src": "bytes"
+        },
         "fields": {
           "bytes": {},
           "ext": {},
@@ -25915,7 +25932,11 @@
         "group": "element"
       },
       "setTransition": {
+        "field_aliases": {
+          "effect": "kind"
+        },
         "fields": {
+          "duration": {},
           "kind": {},
           "target": {}
         },
@@ -33870,6 +33891,7 @@
   "warning_codes": [
     "already_up_to_date",
     "animation_not_opened",
+    "animations_changed",
     "array_formulas_not_recomputed",
     "audio_opus",
     "audit_failed",

@@ -969,6 +969,17 @@ Details for text elements:
 
 These cases go in a short export notice, not in the import report.
 
+The notice lists what the file leaves out (an element of a kind PowerPoint has no place for,
+a clip or a 3D model that could not be written, a picture that could not be read) and, apart,
+the animation effects it plays as another one or leaves out. Only the first count as left
+out (`exportLosses` in `packages/pptx-artboard/src/export-paint.ts`, shared by the app's
+toast, the save onto a .pptx and the CLI's warning): the second leave their element in the
+file. An element without a name of its own is written under PowerPoint's default name
+(`Video 3`), never under its `.glad` id. Acceptance: `approximated animation effects are not
+counted as elements left out` (`tests/export.test.ts`), `an unnamed clip is written under
+PowerPoint's name, not its id` (`tests/media.test.ts`), `the PowerPoint warning names each
+element left out and counts no animation` (`packages/cli/tests/design-exports.test.ts`).
+
 - **Font weights** other than 400 and 700 become bold or not bold.
 - **One family per run.** The engine writes it into the latin, ea and cs slots. Fonts are
   not embedded.
@@ -1000,7 +1011,9 @@ validates`.
   a multiple of 90° on a non-square box draws differently. Shapes can pass `rawFillXml` to
   `setElementFill` to write `scaled="0"`; backgrounds cannot.
 - **Transition duration:** the engine writes no `spd`/`p14:dur` (E/generate.ts:1536).
-  Patching `slide.bodySuffix` in the new package can add `spd`.
+  Patching `slide.bodySuffix` in the new package can add `spd`. The slides op
+  `setTransition` takes `duration` (ms) and writes it as that `spd` (fast up to 600 ms, med
+  up to 875 ms, slow above), as the export does.
 - **Animation effects** `typewriter` and `count-up` (played as wipe and fade), `loop`,
   `hover` and `scroll` steps and `scroll-parallax` (left out), the page camera when it has
   more than three depth layers or moves an element touching the slide's edge (`drift`).

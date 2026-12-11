@@ -10,6 +10,7 @@ import { strFromU8, unzipSync } from 'fflate'
 import { PNG } from 'pngjs'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { defaultRegistry } from '../src/cli'
+import { pptxLossWarnings } from '../src/exports/design'
 import { findBrowser } from '../src/formats/diagrams'
 import { createContext } from '../src/mcp/run'
 import { createMcpServer } from '../src/mcp/server'
@@ -329,6 +330,21 @@ describe.skipIf(!browser)('design and deck exports (convert)', () => {
 })
 
 describe('design and deck exports without the browser', () => {
+  it('the PowerPoint warning names each element left out and counts no animation', () => {
+    const lost = [
+      { slide: 4, kind: 'embed' },
+      { slide: 6, kind: 'picture' },
+    ]
+    const [skipped, changed] = pptxLossWarnings({ lost, effects: ['text-rise', 'block-slam'] })
+    expect(skipped).toMatchObject({ code: 'elements_skipped' })
+    expect(skipped!.message).toBe(
+      '2 element(s) could not be exported to PowerPoint and were left out: slide 4 embed, slide 6 picture',
+    )
+    expect(changed).toMatchObject({ code: 'animations_changed' })
+    expect(changed!.message).toContain('text-rise, block-slam')
+    expect(pptxLossWarnings({ lost: [], effects: [] })).toEqual([])
+  })
+
   it('convert glad→pptx refuses a website', async () => {
     const site = await design('refused', 'site', '1440x900', [])
     const r = await convert([site, '--to', 'pptx'])

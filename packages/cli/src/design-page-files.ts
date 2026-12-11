@@ -66,13 +66,20 @@ async function exportPictures(
   return { bytes: await keep(out.blob), pages: count(doc, o) }
 }
 
-/** The dialog's PowerPoint: one slide size; `skipped` elements PowerPoint cannot hold. */
+/** The dialog's PowerPoint: one slide size; what the file leaves out and plays otherwise. */
 async function exportPptxFile(doc: ArtboardDocument) {
   begin()
   exportProgress(0, 1)
-  const { bytes, skipped, flyThroughLosses } = await toPptx(pptxDocument(doc))
+  const { bytes, skipped, lost, effects, flyThroughLosses } = await toPptx(pptxDocument(doc))
   exportProgress(1, 1)
-  return { bytes: keepExport(bytes), slides: doc.pages.length, skipped, flyThroughLosses }
+  return {
+    bytes: keepExport(bytes),
+    slides: doc.pages.length,
+    skipped,
+    lost,
+    effects,
+    flyThroughLosses,
+  }
 }
 
 /** The dialog's HTML: a website folder as a ZIP, or one file; the fonts it does not carry. */

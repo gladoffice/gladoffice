@@ -290,7 +290,8 @@ export function addSpecChart(opened: OpenedPptx, el: SpecChart, offset: Offset):
         op: 'addChart',
         target: { slide: 0 },
         kind: el.kind,
-        ...(el.barDir ? { barDir: el.barDir } : {}),
+        // the spec's bar is a column chart unless it says barDir "bar"; the op's lies down
+        ...(el.barDir ? { barDir: el.barDir } : el.kind === 'bar' ? { barDir: 'col' } : {}),
         categories: el.categories,
         series: el.series,
         offset,

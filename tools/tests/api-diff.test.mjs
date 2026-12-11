@@ -179,6 +179,19 @@ test("a unit dropped from an enum field needs no line; a number's unit stays bre
   ])
 })
 
+test('"in" read from a whole number\'s description needs no line; inches on a number stay', () => {
+  const field = (style, margin) =>
+    contract({
+      ops: { design: { setWordArt: { group: 'text', fields: { style, margin } } } },
+    })
+  const before = field({ type: 'integer', unit: 'in' }, { type: 'number', unit: 'in' })
+  const after = field({ type: 'integer' }, { type: 'number' })
+  assert.deepEqual(classes(before, after), [
+    'neutral removed ops.design.setWordArt.fields.style.unit',
+    'breaking removed ops.design.setWordArt.fields.margin.unit',
+  ])
+})
+
 test('reads the Unreleased section only', () => {
   assert.deepEqual(changelogLines(log(['a'], ['b', 'c']), 'Added'), ['- b', '- c'])
   assert.deepEqual(changelogLines(log([], []), 'Added'), [])

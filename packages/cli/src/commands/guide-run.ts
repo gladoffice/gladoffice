@@ -319,11 +319,18 @@ const SLIDES_ALIASES: Record<string, string[]> = {
   deleteSlide: ['removeSlide', 'removePage'],
 }
 
+/** design's field names for the same slides fields (agent-editors.md, Op aliases) */
+const SLIDES_FIELD_ALIASES: Record<string, Record<string, string>> = {
+  setTransition: { effect: 'kind' },
+  addChart: { type: 'kind' },
+  addMedia: { src: 'bytes', path: 'bytes' },
+}
+
 function slidesCatalog(docs: SlidesOpDocs): OpCatalog {
   const ops: OpEntry[] = Object.entries(docs.OP_DOCS)
     .filter(([op, d]) => (d.aiCallable !== false || FILE_OPS[op]) && !d.pending)
-    .map(([op, d]) =>
-      FILE_OPS[op]
+    .map(([op, d]) => ({
+      ...(FILE_OPS[op]
         ? { op, group: d.group, signature: FILE_OPS[op].sig, doc: FILE_OPS[op].body }
         : {
             op,
@@ -332,8 +339,9 @@ function slidesCatalog(docs: SlidesOpDocs): OpCatalog {
             doc: d.body,
             examples: d.examples,
             ...(SLIDES_ALIASES[op] ? { aliases: SLIDES_ALIASES[op] } : {}),
-          },
-    )
+          }),
+      ...(SLIDES_FIELD_ALIASES[op] ? { fieldAliases: SLIDES_FIELD_ALIASES[op] } : {}),
+    }))
   // a DESIGN.md as the theme (docs/spec/stylepick.md 8.1): the CLI turns it into applyTheme
   const themeGroup = docs.OP_DOCS.applyTheme?.group ?? docs.OP_GROUPS[0]!
   ops.push({

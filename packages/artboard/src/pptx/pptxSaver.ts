@@ -101,10 +101,10 @@ function pageSaver(base: PptxBase, loadImage: (src: string) => Promise<Picture>)
       base = { ...base, snapshot }
     },
     save: async (doc: ArtboardDocument): Promise<SavedPptx> => {
-      const { savePptxOnto } = await pptx()
+      const { savePptxOnto, exportLosses } = await pptx()
       const saved = await savePptxOnto(doc, base, { loadImage })
       base = { bytes: saved.bytes, source: saved.source, snapshot: doc }
-      return { bytes: saved.bytes, skipped: saved.notice.length }
+      return { bytes: saved.bytes, skipped: exportLosses(saved.notice).lost.length }
     },
   }
 }

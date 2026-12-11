@@ -163,13 +163,13 @@ Common mistakes
 
 ### addChart
 
-`{kind:"bar"|"barStacked"|"line"|"area"|"pie"|"doughnut"|"scatter"|"radar"|"comboBarLine",categories:[…],series:[{name,values:[…]}],offset,title?,colorScheme?:["#RRGGBB"],holeSizePct?,legend?,dataLabels?,fontSize?,color?,fontFamily?}`
+`{kind:"bar"|"column"|"barStacked"|"line"|"area"|"pie"|"doughnut"|"scatter"|"radar"|"comboBarLine",categories:[…],series:[{name,values:[…]}],offset,title?,colorScheme?:["#RRGGBB"],holeSizePct?,legend?,dataLabels?,fontSize?,color?,fontFamily?,barDir?}`
 
 Inserts a native, PowerPoint-editable chart. Use it for every data chart; never draw one from rectangles or donuts. Change it later with `setChart` (table ops).
 
 | Field       | Type                                                   | Notes                                                                                                                                                                                                     |
 | ----------- | ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| kind        | see signature                                          | `comboBarLine` draws the last series as a line on a secondary axis                                                                                                                                        |
+| kind        | see signature                                          | `bar` draws horizontal bars and `column` vertical columns, as PowerPoint names them; `comboBarLine` draws the last series as a line on a secondary axis                                                   |
 | categories  | string[]                                               | At least one; the x-axis labels                                                                                                                                                                           |
 | series      | array of `{name, values:number[]}`                     | At least one; each `values` length should equal `categories` length                                                                                                                                       |
 | offset      | `{x, y, cx, cy}` EMU, or `"80px"` / `"1in"` strings    | On a 16:9 deck 1 px = 9525 EMU (1280 x 720 px = 12192000 x 6858000 EMU)                                                                                                                                   |
@@ -181,14 +181,14 @@ Inserts a native, PowerPoint-editable chart. Use it for every data chart; never 
 | fontSize    | number, pt                                             | Chart text (axes, legend, labels) 6..72; default 10 pt, small on a slide: 14 to 18 reads from the back of a room                                                                                          |
 | color       | `"#RRGGBB"`                                            | Chart text color; default the theme's text color (set a light one on a dark slide)                                                                                                                        |
 | fontFamily  | string                                                 | Chart text typeface; default the theme's                                                                                                                                                                  |
-| barDir      | `"bar"`                                                | Optional: horizontal bars instead of columns                                                                                                                                                              |
+| barDir      | `"bar"` / `"col"`                                      | Optional: `"col"` stands a `bar` chart's bars up as columns                                                                                                                                               |
 | dataSource  | `"user"` / `"document"` / `"search"` / `"sample"`      | Where the numbers came from; checked by apply_ops before the batch runs (not part of the op itself). `"search"` needs a web_search in this conversation; `"sample"` figures must be disclosed to the user |
 
 ```json
 {
   "op": "addChart",
   "target": { "slide": 1 },
-  "kind": "bar",
+  "kind": "column",
   "title": "Revenue by quarter",
   "categories": ["Q1", "Q2", "Q3", "Q4"],
   "series": [{ "name": "Revenue", "values": [120, 135, 150, 170] }],

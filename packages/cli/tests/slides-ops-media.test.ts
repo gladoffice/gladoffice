@@ -288,6 +288,24 @@ describe('slides ops: media and pictures', () => {
   )
 
   it(
+    'slides read --full says which pictures are clips or 3D models',
+    async () => {
+      const { file } = businessDeck()
+      const clip = join(FX, 'viewers/clip.mp4')
+      await applyOk(file, [
+        // design's word for the file: src stands for bytes
+        { op: 'addMedia', target: { slide: 4 }, kind: 'video', src: clip, offset: box },
+        { op: 'addModel3d', target: { slide: 4 }, bytes: tinyGlb(), ext: 'glb', offset: box },
+      ])
+      const pictures = (await readDeck(file)).pages[4].elements.filter(
+        (e: { type: string }) => e.type === 'picture',
+      )
+      expect(pictures.map((e: { media?: string }) => e.media)).toEqual(['video', 'model3d'])
+    },
+    T,
+  )
+
+  it(
     'setImageFill puts a picture into a shape, replacePicture swaps the bytes of a picture',
     async () => {
       const { file } = businessDeck()

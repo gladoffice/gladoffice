@@ -547,8 +547,9 @@ Fixed before the Alpha freeze (API review, 2026-11-19); `packages/cli/src/mcp/to
   "Atomic" is gone with the batch modes: a batch is strict by default, or best-effort.
 - **Dry runs.** Besides every `*_apply`, the in-place writers `slides_replace`,
   `design_apply_template` and `design_write` take `dry_run` (CLI `--dry-run`): the same
-  checks and report, `summary` starting "dry run:", `detail.dry_run: true`, no
-  `output_path`, nothing written.
+  checks and report, `summary` starting "dry run:" and saying what it would do ("would
+  write 16 slide(s)", never "wrote"), `detail.dry_run: true`, no `output_path`, nothing
+  written. `design write`'s hint names slides for a deck and pages for anything else.
 - **Over HTTP** (`gladoffice mcp --http`): every tool whose `out` is required on stdio
   gets one in the session's scratch folder when the client leaves it out, with the
   extension the tool writes (`merge` keeps the template's name, `music_render` and
@@ -778,6 +779,12 @@ The first aliases (API review, 2026-11-19):
 | image  | `setLayer.visible`                                                                           | `hidden` (inverted)                                         |
 | design | `setMediaClip.muted`                                                                         | `mute`                                                      |
 | audio  | `gain.db`                                                                                    | `gainDb`                                                    |
+| slides | `setTransition.kind`, `addChart.kind`, `addMedia.bytes`                                      | design's `effect`, `type`; `src` and `path`                 |
+| design | `setTransition.effect`, `addChart.type`, `addElement.element.src`, `updateElement.set.src`   | the slides words `kind`, `kind`; `bytes`                    |
+
+A design box (`x`, `y`, `width`, `height` in page px) and a slides `offset` (`{x, y, cx, cy}`
+in EMU) are not aliases of each other: the units differ, so a renamed field would land at the
+wrong size (trial, 2026-12-11).
 
 Unknown fields: every domain refuses an op field it does not take, with the failure
 `code: "unknown_field"`, `field` (the first unknown one, with its path for a nested field) and
@@ -808,6 +815,7 @@ Acceptance (`packages/platform/tests/op-alias.test.ts`, `packages/cli/tests/batc
 - `sheet apply runs set_cell and reports setCell as its canonical name`
 - `docs nodeType heading, paragraph and listItem target the editor's blocks`
 - `slides and design accept each other's delete and remove words`
+- `slides and design accept each other's transition, chart and video field names`
 - `the in-app <editor> apply accepts the same aliases` (design, music, svg, audio, image,
   text, docs, sheets)
 - `a unit is never read from a word in a description`
@@ -1783,6 +1791,16 @@ ids differed from the ids `slides read` shows. Decisions (agent Alpha pack, 2026
   and `fontFamily` (a deck on a dark ground needs light chart text). The engine writes the text
   size, colour and typeface as the chart space's `c:txPr` (`ChartStyleOptions`
   `defaultTextPt`, `defaultTextColor`, `fontFamily`), and a `setChart` rebuild keeps them.
+- **Bars and columns** (trial, 2026-12-11). `addChart` `kind: "bar"` is PowerPoint's and
+  the design chart's bar chart: horizontal bars. `kind: "column"` draws vertical columns, and
+  `barDir: "col"` keeps a `bar` upright. The page spec's `bar` stays columns (it passes
+  `barDir: "col"` unless it says `"bar"`). Acceptance (`packages/cli/tests/slides-ops-tables.test.ts`):
+  `addChart kind bar draws horizontal bars and column vertical ones`.
+- **`slides read --full`** gives a chart's data (`chart: {kind, barDir?, categories,
+series: [{name, values}]}`), and a picture that is a clip or a 3D model says so
+  (`media: "video" | "audio" | "model3d"`). Acceptance: `slides read --full gives chart
+data` (same file), `slides read --full says which pictures are clips or 3D models`
+  (`packages/cli/tests/slides-ops-media.test.ts`).
 - **`setChart`** is a documented op of the table group with a validated patch: `kind`,
   `barDir`, `categories`, `series`, `title`, `colorScheme`, `legend`, `dataLabels`,
   `fontSize`, `color`, `fontFamily`, `gridlines`, `catAxisTitle`, `valAxisTitle`, `gapWidthPct`, `holeSizePct`,

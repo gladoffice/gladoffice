@@ -260,9 +260,12 @@ register({
   },
   apply(op, ctx): OpRecord {
     const { index } = resolveSlide(ctx, op)
+    // PowerPoint's and the design chart's "bar" lies on its side; "column" stands up
+    const barDir =
+      op.kind === 'column' ? 'col' : op.kind === 'bar' && op.barDir !== 'col' ? 'bar' : op.barDir
     const r = addChart(ctx.opened, index, {
-      kind: op.kind as NewChartKind,
-      ...(op.barDir ? { barDir: op.barDir as 'bar' } : {}),
+      kind: (op.kind === 'column' ? 'bar' : op.kind) as NewChartKind,
+      ...(barDir ? { barDir: barDir as 'col' | 'bar' } : {}),
       ...(typeof op.title === 'string' && op.title ? { title: op.title } : {}),
       categories: op.categories as string[],
       series: op.series as NewChartOptions['series'],

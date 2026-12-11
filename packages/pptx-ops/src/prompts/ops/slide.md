@@ -186,13 +186,14 @@ Hides or shows the page in the slide show (it stays in the deck).
 
 ### setTransition
 
-`{kind:"none"|"fade"|"push"|"wipe"|…}`
+`{kind:"none"|"fade"|"push"|"wipe"|…,duration?}`
 
 Slide transition. Accepted kinds: `none`, `morph`, `fade`, `push`, `wipe`,
-`split`, `circle`, `cover`, `pull`, `dissolve`, `zoom`, `random`.
+`split`, `circle`, `cover`, `pull`, `dissolve`, `zoom`, `random`. `duration` (ms) becomes
+PowerPoint's speed: fast up to 600, medium up to 875, slow above.
 
 ```json
-{ "op": "setTransition", "target": { "slide": 0 }, "kind": "fade" }
+{ "op": "setTransition", "target": { "slide": 0 }, "kind": "fade", "duration": 1000 }
 ```
 
 Common mistakes

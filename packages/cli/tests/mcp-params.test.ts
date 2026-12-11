@@ -170,7 +170,8 @@ describe('mcp tool parameters', () => {
     ])
     expect(r.code, r.stdout).toBe(0)
     expect(r.json().detail.dry_run).toBe(true)
-    expect(r.json().summary).toMatch(/^dry run: /)
+    expect(r.json().summary).toMatch(/^dry run: would write \d+ slide\(s\) to site\.glad\b/)
+    expect(r.json().summary).not.toMatch(/\bwrote\b/)
     expect(readFileSync(file)).toEqual(before)
   })
 

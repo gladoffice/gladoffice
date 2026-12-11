@@ -77,6 +77,18 @@ describe('pptx video and audio import and export as media', () => {
     expect(a!.animation).toMatchObject({ effect: 'play', trigger: 'auto' })
   })
 
+  it("an unnamed clip is written under PowerPoint's name, not its id", async () => {
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Media' })
+    const video = createMedia({
+      kind: 'video',
+      src: `data:video/mp4;base64,${toBase64(clip)}`,
+      mimeType: 'video/mp4',
+    })
+    doc.pages[0]!.elements.push(video)
+    const { bytes } = await exportPptx(doc)
+    const [pic] = (await openPptx(bytes)).deck.slides[0]!.elements
+    expect(pic!.name).toMatch(/^Video \d+$/)
+  })
   it('a poster that fails to load or is not a bitmap is left out and the clip still saves', async () => {
     const doc = createDocument({ width: 1920, height: 1080, name: 'Media' })
     const failing = createMedia({

@@ -64,7 +64,7 @@ export const DESIGN_OP_EXAMPLES: Partial<Record<string, string[]>> = {
 
 /**
  * Other names agents use for design ops and fields (docs/spec/agent-editors.md, Op aliases):
- * the slides words for removing, and the other editors' `mute`.
+ * the slides words for removing and for the same fields, and the other editors' `mute`.
  */
 const DESIGN_ALIASES: Partial<
   Record<string, { aliases?: string[]; fieldAliases?: Record<string, string> }>
@@ -72,6 +72,10 @@ const DESIGN_ALIASES: Partial<
   removeElement: { aliases: ['deleteElement'] },
   removePage: { aliases: ['deleteSlide', 'deletePage', 'removeSlide'] },
   setMediaClip: { fieldAliases: { mute: 'muted' } },
+  setTransition: { fieldAliases: { kind: 'effect' } },
+  addChart: { fieldAliases: { kind: 'type' } },
+  addElement: { fieldAliases: { 'element.bytes': 'src' } },
+  updateElement: { fieldAliases: { 'set.bytes': 'src' } },
 }
 
 /** What a design op's catalogue entry carries besides its schema: examples and aliases. */

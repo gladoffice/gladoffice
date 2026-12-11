@@ -4,6 +4,7 @@
 // 3x3 table (Region | Q3 | YoY).
 import { describe, expect, it } from 'vitest'
 import type { ChartElement, TableElement } from '@gladoffice/pptx-engine'
+import { run } from './helpers'
 import { applyOk, applyOps, businessDeck, model, named, part, readDeck } from './slides-ops-helpers'
 
 const T = 60_000
@@ -184,6 +185,45 @@ describe('slides chart ops: legend, labels, text and durable ids', () => {
       expect(bad.stdout).toContain('pt')
       const legend = await applyOps(file, [{ ...addChart, legend: 'b' }])
       expect(legend.stdout).toContain('none, bottom, top, right, left')
+    },
+    T,
+  )
+
+  it(
+    'addChart kind bar draws horizontal bars and column vertical ones',
+    async () => {
+      const { file } = businessDeck()
+      await applyOk(file, [addChart])
+      expect((await chartOf(file)).chart).toMatchObject({ kind: 'bar', barDir: 'bar' })
+      const columns = businessDeck().file
+      await applyOk(columns, [{ ...addChart, kind: 'column' }])
+      expect((await chartOf(columns)).chart).toMatchObject({ kind: 'bar', barDir: 'col' })
+      const upright = businessDeck().file
+      await applyOk(upright, [{ ...addChart, barDir: 'col' }])
+      expect((await chartOf(upright)).chart.barDir).toBe('col')
+    },
+    T,
+  )
+
+  it(
+    'slides read --full gives chart data',
+    async () => {
+      const { file } = businessDeck()
+      await applyOk(file, [addChart])
+      const chart = (await readDeck(file)).pages[4].elements.find(
+        (e: { type: string }) => e.type === 'chart',
+      )
+      expect(chart.chart).toEqual({
+        kind: 'bar',
+        barDir: 'bar',
+        categories: ['Q1', 'Q2', 'Q3'],
+        series: [{ name: 'Installs', values: [40, 85, 150] }],
+      })
+      const brief = await run(['slides', 'read', file, '--json'])
+      const short = brief
+        .json()
+        .detail.pages[4].elements.find((e: { type: string }) => e.type === 'chart')
+      expect(short.chart).toBeUndefined()
     },
     T,
   )
