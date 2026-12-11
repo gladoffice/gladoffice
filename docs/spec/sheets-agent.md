@@ -515,22 +515,27 @@ older kinds stay valid.
   (`input "Title": "Message"`, `alert warning "Title": "Message"`); `sheet read` (CLI and MCP)
   lists a file's rules in the same words in `features.dataValidations`, from one formatter
   (`dvRuleSummary`) over the rule a reopened file installs (`fileDvRuleModel`, which
-  `toUniverDvRule` wraps). Left (TODO): the panel's dates in a 1904-dated
+  `toUniverDvRule` wraps). The save writes a checkbox as the list `"1,0"`, and the file has
+  no other mark, so `sheet read` reads such a list as the dropdown Excel shows, while the
+  editor reopens it as a checkbox that keeps the rule's messages. A table column a list
+  names (`tblStaff[NAME]`) reads as written headless; the editor reads it as its cells
+  (TODO). Left (TODO): the panel's dates in a 1904-dated
   workbook and `showDropdown: false` in the grid.
 
 Acceptance (test names):
 
 - `packages/sheets-core/tests/data-validation.test.ts › maps every kind of the Data
 Validation dialog to the Univer rule the save writes`, `carries ignore blank, the input
-message and the error alert`, `gives a 1904-dated workbook's dates in its own system`.
+message and the error alert`, `gives a 1904-dated workbook's dates in its own system`, `fileDvRuleModel › reads a literal list
+"1,0" as the dropdown the file holds, with its messages`.
 - `packages/cli/tests/xlsx-gateway-ops.test.ts › writes the Data Validation dialog:
 operators, text length, input message and error alert`, `writes a data-validation date in a
 1904-dated workbook's own system`.
 - `apps/sheets/tests/editor-ops-data.test.ts › set_data_validation installs textLength and
 null removes it from grid and save with undo`.
 - `apps/sheets/tests/univer-data-validation.test.ts › a reopened %s rule takes the defaults
-the file leaves out`, `Stop alert title › titles Univer's rejection dialog with the rule's
-error title`.
+the file leaves out`, `reopens the checkbox the save wrote as the list "1,0", with its input
+message`, `Stop alert title › titles Univer's rejection dialog with the rule's error title`.
 - `apps/sheets/tests/agent-readers-live.test.ts › read_sheet_features reports live filters
 protection rules with their messages notes names and freeze on the requested sheet`.
 - `packages/cli/tests/xlsx-gateway-ops.test.ts › sheet read lists each data-validation rule

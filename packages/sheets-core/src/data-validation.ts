@@ -136,8 +136,6 @@ export function fileDvRuleModel(
   const formula2 = rule.formulas[1]
   if (type === 'list' && formula1 !== undefined) {
     const literal = formula1.trim()
-    // the insert-checkbox degrade writes list "1,0" (xlsx-dv.ts)
-    if (literal === '"1,0"') return { type: 'checkbox', ranges, allowBlank: rule.allowBlank }
     formula1 =
       literal.startsWith('"') && literal.endsWith('"')
         ? trimListItems(literal.slice(1, -1))
@@ -199,7 +197,6 @@ interface DvModelRead {
   error?: string
 }
 
-/** read_sheet_features' and `sheet read`'s words for a rule: `list a,b; input "T": "M"`. */
 export function dvRuleSummary(rule: DvModelRead): string {
   const parts = [rule.type, rule.operator, rule.formula1, rule.formula2].filter(
     (part) => part !== undefined && part !== '',

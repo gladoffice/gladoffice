@@ -39,6 +39,28 @@ describe('toUniverDvRule', () => {
     })
   })
 
+  it('reopens the checkbox the save wrote as the list "1,0", with its input message', () => {
+    const rule = toUniverDvRule(
+      {
+        ...listRule,
+        formulas: ['"1,0"'],
+        showInputMessage: true,
+        promptTitle: 'Done',
+        prompt: 'Tick when done',
+      },
+      'file-dv-sheet-1-0',
+    )
+    expect(rule).toMatchObject({
+      type: 'checkbox',
+      showInputMessage: true,
+      promptTitle: 'Done',
+      prompt: 'Tick when done',
+    })
+    expect(rule).not.toHaveProperty('formula1')
+    expect(rule).not.toHaveProperty('showDropDown')
+    expect(rule).not.toHaveProperty('renderMode')
+  })
+
   it('preserves an OOXML request to suppress the dropdown', () => {
     expect(
       toUniverDvRule({ ...listRule, suppressDropdown: true }, 'file-dv-sheet-1-0'),

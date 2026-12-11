@@ -87,6 +87,12 @@ export function toUniverDvRule(
 ): Record<string, unknown> | null {
   const model = fileDvRuleModel(rule, (source) => resolveDvListSource(source, file))
   if (!model) return null
+  // the save writes Univer's checkbox as this list (xlsx-dv.ts), which Excel keeps as a
+  // dropdown; the file has no other mark, so the editor shows every such list as a checkbox
+  if (model.type === 'list' && rule.formulas[0]?.trim() === '"1,0"') {
+    const { formula1: _items, showDropDown: _dropdown, ...rest } = model
+    return { uid, ...rest, type: 'checkbox' }
+  }
   return {
     uid,
     ...model,
