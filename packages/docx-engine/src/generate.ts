@@ -67,9 +67,9 @@ const EMPTY_SDT =
   /<w:sdt(?:\s[^>]*)?>\s*<w:sdtPr\b(?:(?!<\/w:sdtPr>)[\s\S])*<\/w:sdtPr>\s*(?:<w:sdtEndPr\s*\/>|<w:sdtEndPr>(?:(?!<\/w:sdtEndPr>)[\s\S])*<\/w:sdtEndPr>)?\s*<w:sdtContent>\s*<\/w:sdtContent>\s*<\/w:sdt>/
 
 /**
- * `edit` applied to the run holding the picture `rId` (the one the editor opened), or to the
- * whole paragraph without one: the picture edits take the paragraph's first picture, which in
- * a paragraph with a photo and a VML stamp need not be it.
+ * `edit` applied to the run holding the picture `rId` (the one the editor opened). Without an
+ * id: to the run of the first picture the reader draws when a hidden drawing or a fallback
+ * comes before it, else to the whole paragraph, whose first picture is then the one opened.
  */
 export function onPicture(xml: string, rId: string | undefined, edit: (xml: string) => string) {
   // the reader opens only VML pictures by id (parse.ts), so a DrawingML picture reusing the
