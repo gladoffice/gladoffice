@@ -331,7 +331,9 @@ function deliver(opened: unknown): void {
 function serveCommands(native: Addon, updating: Updates): void {
   const electron = {
     ...dialogCommands(dialog, native, mainWindow),
-    ...spellCommands(session.defaultSession, process.platform),
+    ...spellCommands(session.defaultSession, process.platform, () =>
+      send('spelling-changed', null),
+    ),
     close_guard_arm: () => guard.arm(),
     // the page is asking about unsaved changes, for as long as the user takes
     close_guard_answered: () => {

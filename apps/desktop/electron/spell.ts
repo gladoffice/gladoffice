@@ -12,7 +12,12 @@ type SpellSession = Pick<
   | 'setSpellCheckerDictionaryDownloadURL'
 >
 
-export function spellCommands(session: SpellSession, platform: NodeJS.Platform) {
+/** `changed`: every open tab keeps its own answers, so each is told to check again */
+export function spellCommands(
+  session: SpellSession,
+  platform: NodeJS.Platform,
+  changed: () => void = () => {},
+) {
   // Chromium downloads Hunspell dictionaries from Google on Linux, and on Windows for a
   // language the system has no proofing for, even with `spellcheck: false` (seen 2026-12-10):
   // they come from our own site, which hosts none yet
@@ -35,11 +40,14 @@ export function spellCommands(session: SpellSession, platform: NodeJS.Platform) 
         ? []
         : wanted.filter((code) => session.availableSpellCheckerLanguages.includes(code))
       if (kept.length) session.setSpellCheckerLanguages(kept)
+      changed()
       return languages()
     },
     spell_add_word(word: string): boolean {
       const trimmed = word.trim()
-      return !!trimmed && session.addWordToSpellCheckerDictionary(trimmed)
+      const added = !!trimmed && session.addWordToSpellCheckerDictionary(trimmed)
+      if (added) changed()
+      return added
     },
   }
 }

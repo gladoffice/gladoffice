@@ -34,6 +34,16 @@ describe('spelling in the documents editor', () => {
     }
   })
 
+  it('a word added or a language set tells every open tab to check again', () => {
+    const changed = vi.fn()
+    const commands = spellCommands(fakeSession(), 'win32', changed)
+    commands.spell_add_word('  ')
+    expect(changed).not.toHaveBeenCalled()
+    commands.spell_add_word('Gladoffice')
+    commands.spell_set_languages(['en-GB'])
+    expect(changed).toHaveBeenCalledTimes(2)
+  })
+
   it('macOS offers no language menu, as its checker picks the language itself', () => {
     const commands = spellCommands(fakeSession(), 'darwin')
     expect(commands.spell_languages()).toEqual({ active: [], available: [] })

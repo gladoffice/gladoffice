@@ -9,6 +9,7 @@ import { appIpc } from '@gladoffice/platform/desktop-window'
 interface SpellingApp {
   spelling(word: string): string[] | null
   invoke(command: string, args?: unknown): Promise<unknown>
+  on?(event: string, listener: () => void): () => void
 }
 
 interface SpellLanguages {
@@ -40,6 +41,7 @@ function app(): SpellingApp | undefined {
 const verdicts = new Map<string, string[] | null>()
 /** the pages whose lines are drawn, redrawn when the dictionary or the languages change */
 const redraws = new Set<() => void>()
+let stopHearing: (() => void) | undefined
 let languages: SpellLanguages | null = null
 
 function verdict(word: string): string[] | null {
@@ -186,6 +188,8 @@ export function startSpellMarks(root: HTMLElement): () => void {
   view.addEventListener('resize', later)
   root.ownerDocument.addEventListener('selectionchange', later)
   redraws.add(later)
+  // a word added or a language set in another tab: this tab's answers are stale too
+  if (redraws.size === 1) stopHearing = app()?.on?.('spelling-changed', respell)
   void hearLanguages()
   draw()
   return () => {
@@ -195,6 +199,10 @@ export function startSpellMarks(root: HTMLElement): () => void {
     view.removeEventListener('resize', later)
     root.ownerDocument.removeEventListener('selectionchange', later)
     redraws.delete(later)
+    if (!redraws.size) {
+      stopHearing?.()
+      stopHearing = undefined
+    }
     highlights.delete(SPELL_HIGHLIGHT)
   }
 }

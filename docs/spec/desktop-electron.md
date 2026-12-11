@@ -489,7 +489,9 @@ menu; there is no page API for more).
 Acceptance: `electron/spell.test.ts` (`Linux offers no spelling language and sets none`,
 `Hunspell dictionaries come from our own site only, on Windows as on Linux`, `macOS offers
 no language menu, as its checker picks the language itself`, `only available spelling
-languages are set`, `Add to Dictionary adds the trimmed word`),
+languages are set`, `Add to Dictionary adds the trimmed word`, `a word added or a language
+set tells every open tab to check again`: the main process sends `spelling-changed`, and each
+tab clears its cached answers and draws again),
 `apps/docs/tests/desktop-spelling.test.ts` (`misspelled words in body, header and text box
 text get the spelling highlight`, `the word at the caret is not marked while it is typed`,
 `only blocks near the window are read`, `no spelling marks without the desktop checker`, `a suggestion replaces the word as one
