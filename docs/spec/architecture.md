@@ -2028,6 +2028,11 @@ the picture site`, `a picture's name gives its picture site`).
   - The video templates' motion previews (`packages/templates/assets/motion/`: posters and
     clips; Templates, Motion previews, above) are a packed folder, group `motion`, optional
     until its first pack is published.
+  - The classical MusicXML scores (`packages/music-library/library/scores/`: a `.mxl` per
+    piece and the whole pack's zip; music-library.md, MusicXML pack) are a packed folder,
+    group `music-scores`, optional until its first pack is published. The build copies them
+    with the rest of the music library, so `check-web-build` finds them in the library's
+    `scores/` folder (`dist-music/scores/` or the template files' `music/scores/`).
   - Stay in git: the editor-bundled fonts (`apps/docs/src/renderer/fonts/`,
     `apps/pdf/assets/fonts/`, `packages/ui/src/fonts/` (the metric-compatible Office faces and the two
     sub-kilobyte brand wordmark subsets, shell.md, Brand wordmark),
