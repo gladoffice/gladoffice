@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-tchaikovsky-dostoino-est-op41",
+  "name": "It Is Truly Meet (Dostoino yest) — Liturgy of St John Chrysostom, Op. 41",
+  "popularity": 15,
+  "verification": "single-source",
+  "work": "Liturgy of St John Chrysostom, Op. 41: Dostoino yest (It is truly meet)",
+  "composer": "Pyotr Ilyich Tchaikovsky",
+  "description": "A radiant Orthodox hymn for unaccompanied mixed choir with divided basses, in rich, sustained harmony. Good for worship, choir practice or calm listening.",
+  "sourceNote": "Liturgy of St John Chrysostom, Op. 41: Dostoino yest (It is truly meet). Sopran, Alt, Tenor, Bass. From PDMX v9 / MuseScore 2317291; Dostoino est (Tsjaikovski) SATBB; archive mxl/4/49/QmeVNch62f47az5iZK4qrF3t8EfBGPv8GiZhvgtsjZ525J.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/tchaikovsky-dostoino-est-op41.gladmusic"
+}

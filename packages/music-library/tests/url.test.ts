@@ -1,14 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // The library's view parameters (docs/spec/music-library.md, Links).
-import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import type { LibraryCatalog } from '../src/catalog'
+import { servedCatalog } from './served'
 import { DEFAULT_VIEW, decodeLibraryView, encodeLibraryView, libraryValues } from '../src/url'
 
-const catalog = JSON.parse(
-  readFileSync(join(import.meta.dirname, '..', 'library', 'catalog.json'), 'utf8'),
-) as LibraryCatalog
+const catalog = servedCatalog()
 
 describe('library view parameters', () => {
   it('the view parameters round-trip through the address', () => {

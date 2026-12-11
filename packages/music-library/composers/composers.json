@@ -9,11 +9,60 @@
       "died": "1856-05-03"
     },
     {
+      "id": "albeniz",
+      "name": "Isaac Albéniz",
+      "short": "Albéniz",
+      "born": "1860-05-29",
+      "died": "1909-05-18"
+    },
+    {
+      "id": "alessandro-scarlatti",
+      "name": "Alessandro Scarlatti",
+      "short": "A. Scarlatti",
+      "born": "1660-05-02",
+      "died": "1725-10-22"
+    },
+    {
+      "id": "alkan",
+      "name": "Charles-Valentin Alkan",
+      "short": "Alkan",
+      "born": "1813-11-30",
+      "died": "1888-03-29"
+    },
+    {
+      "id": "andersen",
+      "name": "Joachim Andersen",
+      "short": "Andersen",
+      "born": "1847-04-29",
+      "died": "1909-05-07"
+    },
+    {
+      "id": "araujo",
+      "name": "Juan de Araujo",
+      "short": "Araujo",
+      "born": "1646-01-01",
+      "died": "1712-01-01"
+    },
+    {
+      "id": "arriaga",
+      "name": "Juan Crisóstomo de Arriaga",
+      "short": "Arriaga",
+      "born": "1806-01-27",
+      "died": "1826-01-17"
+    },
+    {
       "id": "bach",
       "name": "Johann Sebastian Bach",
       "short": "J. S. Bach",
       "born": "1685-03-21",
       "died": "1750-07-28"
+    },
+    {
+      "id": "barsanti",
+      "name": "Francesco Barsanti",
+      "short": "Barsanti",
+      "born": "1690-01-01",
+      "died": "1772-01-01"
     },
     {
       "id": "beethoven",
@@ -23,13 +72,30 @@
       "died": "1827-03-26"
     },
     {
+      "id": "bellando",
+      "name": "Domenico Bellando",
+      "short": "Bellando",
+      "born": "1878-09-06",
+      "died": "1922-04-07"
+    },
+    {
       "id": "bizet",
       "name": "Georges Bizet",
       "short": "Bizet",
       "born": "1838-10-25",
       "died": "1875-06-03"
     },
-    { "id": "borodin", "name": "Alexander Borodin", "short": "Borodin", "died": "1887-02-27" },
+    {
+      "id": "borodin",
+      "name": "Alexander Borodin",
+      "short": "Borodin",
+      "died": "1887-02-27"
+    },
+    {
+      "id": "bortniansky",
+      "name": "Dmitry Bortniansky",
+      "short": "Bortniansky"
+    },
     {
       "id": "brahms",
       "name": "Johannes Brahms",
@@ -38,10 +104,45 @@
       "died": "1897-04-03"
     },
     {
+      "id": "bruckner",
+      "name": "Anton Bruckner",
+      "short": "Bruckner",
+      "born": "1824-09-04",
+      "died": "1896-10-11"
+    },
+    {
       "id": "burgmuller",
       "name": "Friedrich Burgmüller",
       "short": "Burgmüller",
       "died": "1874-02-13"
+    },
+    {
+      "id": "buxtehude",
+      "name": "Dietrich Buxtehude",
+      "short": "Buxtehude",
+      "born": "1637-01-01",
+      "died": "1707-05-09"
+    },
+    {
+      "id": "carcassi",
+      "name": "Matteo Carcassi",
+      "short": "Carcassi",
+      "born": "1796-04-08",
+      "died": "1853-01-16"
+    },
+    {
+      "id": "carl-philipp-emanuel-bach",
+      "name": "Carl Philipp Emanuel Bach",
+      "short": "C. P. E. Bach",
+      "born": "1714-03-08",
+      "died": "1788-12-14"
+    },
+    {
+      "id": "cervantes",
+      "name": "Ignacio Cervantes",
+      "short": "Cervantes",
+      "born": "1847-07-31",
+      "died": "1905-04-29"
     },
     {
       "id": "chopin",
@@ -50,8 +151,46 @@
       "born": "1810-03-01",
       "died": "1849-10-17"
     },
-    { "id": "clementi", "name": "Muzio Clementi", "short": "Clementi", "died": "1832-03-10" },
-    { "id": "czerny", "name": "Carl Czerny", "short": "Czerny", "died": "1857-07-15" },
+    {
+      "id": "cimarosa",
+      "name": "Domenico Cimarosa",
+      "short": "Cimarosa",
+      "born": "1749-12-17",
+      "died": "1801-01-11"
+    },
+    {
+      "id": "clementi",
+      "name": "Muzio Clementi",
+      "short": "Clementi",
+      "died": "1832-03-10"
+    },
+    {
+      "id": "cohan",
+      "name": "George M. Cohan",
+      "short": "Cohan",
+      "born": "1878-07-03",
+      "died": "1942-11-05"
+    },
+    {
+      "id": "concone",
+      "name": "Giuseppe Concone",
+      "short": "Concone",
+      "born": "1801-09-12",
+      "died": "1861-06-06"
+    },
+    {
+      "id": "converse",
+      "name": "Charles Crozat Converse",
+      "short": "Converse",
+      "born": "1832-10-07",
+      "died": "1918-10-18"
+    },
+    {
+      "id": "czerny",
+      "name": "Carl Czerny",
+      "short": "Czerny",
+      "died": "1857-07-15"
+    },
     {
       "id": "debussy",
       "name": "Claude Debussy",
@@ -67,13 +206,32 @@
       "died": "1891-01-16"
     },
     {
+      "id": "diabelli",
+      "name": "Anton Diabelli",
+      "short": "Diabelli",
+      "born": "1781-09-06",
+      "died": "1858-04-08"
+    },
+    {
+      "id": "duparc",
+      "name": "Henri Duparc",
+      "short": "Duparc",
+      "born": "1848-01-21",
+      "died": "1933-02-12"
+    },
+    {
       "id": "dvorak",
       "name": "Antonín Dvořák",
       "short": "Dvořák",
       "born": "1841-09-08",
       "died": "1904-05-01"
     },
-    { "id": "dykes", "name": "John Bacchus Dykes", "short": "Dykes", "died": "1876-01-22" },
+    {
+      "id": "dykes",
+      "name": "John Bacchus Dykes",
+      "short": "Dykes",
+      "died": "1876-01-22"
+    },
     {
       "id": "elgar",
       "name": "Edward Elgar",
@@ -81,7 +239,26 @@
       "born": "1857-06-02",
       "died": "1934-02-23"
     },
-    { "id": "elvey", "name": "George Job Elvey", "short": "Elvey", "died": "1893-12-09" },
+    {
+      "id": "elvey",
+      "name": "George Job Elvey",
+      "short": "Elvey",
+      "died": "1893-12-09"
+    },
+    {
+      "id": "ernst",
+      "name": "Heinrich Wilhelm Ernst",
+      "short": "Ernst",
+      "born": "1812-06-08",
+      "died": "1865-10-08"
+    },
+    {
+      "id": "farrenc",
+      "name": "Louise Farrenc",
+      "short": "Farrenc",
+      "born": "1804-05-31",
+      "died": "1875-09-15"
+    },
     {
       "id": "faure",
       "name": "Gabriel Fauré",
@@ -89,13 +266,39 @@
       "born": "1845-05-12",
       "died": "1924-11-04"
     },
-    { "id": "glinka", "name": "Mikhail Glinka", "short": "Glinka", "died": "1857-02-15" },
+    {
+      "id": "field",
+      "name": "John Field",
+      "short": "Field",
+      "born": "1782-07-26",
+      "died": "1837-01-23"
+    },
+    {
+      "id": "frescobaldi",
+      "name": "Girolamo Frescobaldi",
+      "short": "Frescobaldi",
+      "born": "1583-09-15",
+      "died": "1643-03-01"
+    },
+    {
+      "id": "glinka",
+      "name": "Mikhail Glinka",
+      "short": "Glinka",
+      "died": "1857-02-15"
+    },
     {
       "id": "gounod",
       "name": "Charles Gounod",
       "short": "Gounod",
       "born": "1818-06-17",
       "died": "1893-10-18"
+    },
+    {
+      "id": "granados",
+      "name": "Enrique Granados",
+      "short": "Granados",
+      "born": "1867-07-27",
+      "died": "1916-03-24"
     },
     {
       "id": "grieg",
@@ -119,6 +322,13 @@
       "died": "1759-04-14"
     },
     {
+      "id": "hastings",
+      "name": "Thomas Hastings",
+      "short": "Hastings",
+      "born": "1784-10-15",
+      "died": "1872-05-15"
+    },
+    {
       "id": "haydn",
       "name": "Joseph Haydn",
       "short": "Haydn",
@@ -140,6 +350,20 @@
       "died": "1934-05-25"
     },
     {
+      "id": "humfrey",
+      "name": "Pelham Humfrey",
+      "short": "Humfrey",
+      "born": "1647-01-01",
+      "died": "1674-07-14"
+    },
+    {
+      "id": "hunter",
+      "name": "Charles Hunter",
+      "short": "Hunter",
+      "born": "1876-05-16",
+      "died": "1906-01-23"
+    },
+    {
       "id": "johnson",
       "name": "Charles L. Johnson",
       "short": "C. L. Johnson",
@@ -152,13 +376,58 @@
       "born": "1868",
       "died": "1917-04-01"
     },
-    { "id": "knapp", "name": "Phoebe Knapp", "short": "Knapp", "died": "1908-07-10" },
-    { "id": "kuhlau", "name": "Friedrich Kuhlau", "short": "Kuhlau", "died": "1832-03-12" },
+    {
+      "id": "knapp",
+      "name": "Phoebe Knapp",
+      "short": "Knapp",
+      "died": "1908-07-10"
+    },
+    {
+      "id": "kreutzer",
+      "name": "Rodolphe Kreutzer",
+      "short": "Kreutzer",
+      "born": "1766-11-16",
+      "died": "1831-01-06"
+    },
+    {
+      "id": "kuffner",
+      "name": "Joseph Küffner",
+      "short": "Küffner",
+      "born": "1777-03-31",
+      "died": "1856-09-09"
+    },
+    {
+      "id": "kuhlau",
+      "name": "Friedrich Kuhlau",
+      "short": "Kuhlau",
+      "died": "1832-03-12"
+    },
+    {
+      "id": "legnani",
+      "name": "Luigi Legnani",
+      "short": "Legnani",
+      "born": "1790-11-07",
+      "died": "1877-08-05"
+    },
+    {
+      "id": "leopold-mozart",
+      "name": "Leopold Mozart",
+      "short": "L. Mozart",
+      "born": "1719-11-14",
+      "died": "1787-05-28"
+    },
     {
       "id": "liliuokalani",
       "name": "Queen Liliʻuokalani",
       "short": "Liliʻuokalani",
       "died": "1917-11-11"
+    },
+    {
+      "id": "lindblad",
+      "name": "Otto Lindblad",
+      "short": "Lindblad",
+      "born": "1809-03-31",
+      "died": "1864-01-26"
     },
     {
       "id": "liszt",
@@ -167,7 +436,26 @@
       "born": "1811-10-22",
       "died": "1886-07-31"
     },
-    { "id": "macdowell", "name": "Edward MacDowell", "short": "MacDowell", "died": "1908-01-23" },
+    {
+      "id": "lyapunov",
+      "name": "Sergei Lyapunov",
+      "short": "Lyapunov",
+      "born": "1859-11-30",
+      "died": "1924-11-08"
+    },
+    {
+      "id": "macdowell",
+      "name": "Edward MacDowell",
+      "short": "MacDowell",
+      "died": "1908-01-23"
+    },
+    {
+      "id": "mahler",
+      "name": "Gustav Mahler",
+      "short": "Mahler",
+      "born": "1860-07-07",
+      "died": "1911-05-18"
+    },
     {
       "id": "mason",
       "name": "Lowell Mason",
@@ -182,7 +470,26 @@
       "born": "1809-02-03",
       "died": "1847-11-04"
     },
-    { "id": "monk", "name": "William Henry Monk", "short": "Monk", "died": "1889" },
+    {
+      "id": "mills",
+      "name": "Kerry Mills",
+      "short": "Mills",
+      "born": "1869-02-01",
+      "died": "1948-12-05"
+    },
+    {
+      "id": "monk",
+      "name": "William Henry Monk",
+      "short": "Monk",
+      "died": "1889"
+    },
+    {
+      "id": "monteverdi",
+      "name": "Claudio Monteverdi",
+      "short": "Monteverdi",
+      "born": "1567-05-25",
+      "died": "1643-11-29"
+    },
     {
       "id": "mozart",
       "name": "Wolfgang Amadeus Mozart",
@@ -204,14 +511,30 @@
       "born": "1819-06-20",
       "died": "1880-10-05"
     },
-    { "id": "okano", "name": "Teiichi Okano", "short": "Okano", "died": "1941-12-29" },
-    { "id": "pachelbel", "name": "Johann Pachelbel", "short": "Pachelbel" },
+    {
+      "id": "okano",
+      "name": "Teiichi Okano",
+      "short": "Okano",
+      "died": "1941-12-29"
+    },
+    {
+      "id": "pachelbel",
+      "name": "Johann Pachelbel",
+      "short": "Pachelbel"
+    },
     {
       "id": "paganini",
       "name": "Niccolò Paganini",
       "short": "Paganini",
       "born": "1782-10-27",
       "died": "1840-05-27"
+    },
+    {
+      "id": "pearsall",
+      "name": "Robert Lucas de Pearsall",
+      "short": "Pearsall",
+      "born": "1795-03-14",
+      "died": "1856-08-05"
     },
     {
       "id": "petzold",
@@ -221,19 +544,45 @@
       "died": "1733-06-02"
     },
     {
+      "id": "pieczonka",
+      "name": "Albert Pieczonka",
+      "short": "Pieczonka",
+      "born": "1828-02-10",
+      "died": "1912-04-12"
+    },
+    {
+      "id": "prokofiev",
+      "name": "Sergei Prokofiev",
+      "short": "Prokofiev",
+      "born": "1891-04-23",
+      "died": "1953-03-05"
+    },
+    {
       "id": "puccini",
       "name": "Giacomo Puccini",
       "short": "Puccini",
       "born": "1858-12-22",
       "died": "1924-11-29"
     },
-    { "id": "purcell", "name": "Henry Purcell", "short": "Purcell", "died": "1695-11-21" },
+    {
+      "id": "purcell",
+      "name": "Henry Purcell",
+      "short": "Purcell",
+      "died": "1695-11-21"
+    },
     {
       "id": "rachmaninoff",
       "name": "Sergei Rachmaninoff",
       "short": "Rachmaninoff",
       "born": "1873-04-01",
       "died": "1943-03-28"
+    },
+    {
+      "id": "rameau",
+      "name": "Jean-Philippe Rameau",
+      "short": "Rameau",
+      "born": "1683-09-25",
+      "died": "1764-09-12"
     },
     {
       "id": "ravel",
@@ -250,12 +599,26 @@
       "died": "1908-08-29"
     },
     {
+      "id": "rieding",
+      "name": "Oskar Rieding",
+      "short": "Rieding",
+      "born": "1846-06-29",
+      "died": "1916-07-07"
+    },
+    {
       "id": "rimsky-korsakov",
       "name": "Nikolai Rimsky-Korsakov",
       "short": "Rimsky-Korsakov",
       "aliases": ["Nikolay Rimsky-Korsakov"],
       "born": "1844-03-18",
       "died": "1908-06-21"
+    },
+    {
+      "id": "rodriguez",
+      "name": "Gerardo Matos Rodríguez",
+      "short": "Matos Rodríguez",
+      "born": "1900-01-01",
+      "died": "1948-04-25"
     },
     {
       "id": "rossini",
@@ -272,11 +635,23 @@
       "died": "1921-12-16"
     },
     {
+      "id": "sanz",
+      "name": "Gaspar Sanz",
+      "short": "Sanz"
+    },
+    {
       "id": "satie",
       "name": "Erik Satie",
       "short": "Satie",
       "born": "1866-05-17",
       "died": "1925-07-01"
+    },
+    {
+      "id": "scarlatti",
+      "name": "Domenico Scarlatti",
+      "short": "D. Scarlatti",
+      "born": "1685-10-26",
+      "died": "1757-07-23"
     },
     {
       "id": "schubert",
@@ -292,9 +667,45 @@
       "born": "1810-06-08",
       "died": "1856-07-29"
     },
-    { "id": "smart", "name": "Henry Thomas Smart", "short": "Smart", "died": "1879-07-06" },
-    { "id": "smetana", "name": "Bedřich Smetana", "short": "Smetana", "died": "1884-05-12" },
-    { "id": "sousa", "name": "John Philip Sousa", "short": "Sousa", "died": "1932-03-06" },
+    {
+      "id": "scriabin",
+      "name": "Alexander Scriabin",
+      "short": "Scriabin",
+      "born": "1872-01-06",
+      "died": "1915-04-27"
+    },
+    {
+      "id": "smart",
+      "name": "Henry Thomas Smart",
+      "short": "Smart",
+      "died": "1879-07-06"
+    },
+    {
+      "id": "smetana",
+      "name": "Bedřich Smetana",
+      "short": "Smetana",
+      "died": "1884-05-12"
+    },
+    {
+      "id": "sor",
+      "name": "Fernando Sor",
+      "short": "Sor",
+      "born": "1778-02-13",
+      "died": "1839-07-10"
+    },
+    {
+      "id": "sousa",
+      "name": "John Philip Sousa",
+      "short": "Sousa",
+      "died": "1932-03-06"
+    },
+    {
+      "id": "stanley",
+      "name": "John Stanley",
+      "short": "Stanley",
+      "born": "1712-01-17",
+      "died": "1786-05-19"
+    },
     {
       "id": "strauss-i",
       "name": "Johann Strauss I",
@@ -308,7 +719,19 @@
       "short": "Strauss II",
       "died": "1899-06-03"
     },
-    { "id": "tarrega", "name": "Francisco Tárrega", "short": "Tárrega", "died": "1909-12-15" },
+    {
+      "id": "sullivan",
+      "name": "Arthur Sullivan",
+      "short": "Sullivan",
+      "born": "1842-05-13",
+      "died": "1900-11-22"
+    },
+    {
+      "id": "tarrega",
+      "name": "Francisco Tárrega",
+      "short": "Tárrega",
+      "died": "1909-12-15"
+    },
     {
       "id": "tchaikovsky",
       "name": "Pyotr Ilyich Tchaikovsky",
@@ -316,13 +739,39 @@
       "born": "1840-05-07",
       "died": "1893-11-06"
     },
-    { "id": "turpin", "name": "Tom Turpin", "short": "Turpin", "died": "1922-08-13" },
+    {
+      "id": "tosti",
+      "name": "Francesco Paolo Tosti",
+      "short": "Tosti",
+      "born": "1846-04-09",
+      "died": "1916-12-02"
+    },
+    {
+      "id": "turpin",
+      "name": "Tom Turpin",
+      "short": "Turpin",
+      "died": "1922-08-13"
+    },
+    {
+      "id": "vaccai",
+      "name": "Nicola Vaccai",
+      "short": "Vaccai",
+      "born": "1790-03-15",
+      "died": "1848-08-05"
+    },
     {
       "id": "verdi",
       "name": "Giuseppe Verdi",
       "short": "Verdi",
       "born": "1813-10-10",
       "died": "1901-01-27"
+    },
+    {
+      "id": "vivaldi",
+      "name": "Antonio Vivaldi",
+      "short": "Vivaldi",
+      "born": "1678-03-04",
+      "died": "1741-07-28"
     },
     {
       "id": "wade",
@@ -339,11 +788,37 @@
       "died": "1883-02-13"
     },
     {
+      "id": "ward",
+      "name": "Samuel A. Ward",
+      "short": "Ward",
+      "born": "1848-12-28",
+      "died": "1903-09-28"
+    },
+    {
+      "id": "weber",
+      "name": "Carl Maria von Weber",
+      "short": "Weber",
+      "born": "1786-12-18",
+      "died": "1826-06-05"
+    },
+    {
+      "id": "wesley",
+      "name": "Samuel Sebastian Wesley",
+      "short": "S. S. Wesley",
+      "born": "1810-08-14",
+      "died": "1876-04-19"
+    },
+    {
       "id": "willis",
       "name": "Richard Storrs Willis",
       "short": "Willis",
       "born": "1819-02-10",
       "died": "1900-05-10"
+    },
+    {
+      "id": "zemlinsky",
+      "name": "Alexander Zemlinsky",
+      "short": "Zemlinsky"
     }
   ]
 }

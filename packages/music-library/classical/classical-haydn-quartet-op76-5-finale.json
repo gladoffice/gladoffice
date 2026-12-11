@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-haydn-quartet-op76-5-finale",
+  "name": "String Quartet, Op. 76 No. 5, IV Finale",
+  "popularity": 18,
+  "verification": "single-source",
+  "work": "String Quartet in D major, Op. 76 No. 5, Hob. III:79, IV Finale: Presto",
+  "composer": "Joseph Haydn",
+  "description": "A witty, high-spirited finale for string quartet in D major, full of quick exchanges between the four instruments. Good for lively, cheerful scenes.",
+  "sourceNote": "String Quartet in D major, Op. 76 No. 5, Hob. III:79, IV Finale: Presto. P1, P2, P3, P4. From PDMX v9 / MuseScore 86450; Joseph Haydn - String quartet - Op. 76 no.5 in D major - Movement IV; archive mxl/9/23/QmRhPHmFEGKHTiqwXufxiBKYUMEid8NG4YpfWg91xo7d7A.mxl (CC0).",
+  "style": "classical-era",
+  "trackNames": {
+    "track1": "Violin I",
+    "track2": "Violin II",
+    "track3": "Viola",
+    "track4": "Cello"
+  },
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/haydn-quartet-op76-5-finale.gladmusic"
+}

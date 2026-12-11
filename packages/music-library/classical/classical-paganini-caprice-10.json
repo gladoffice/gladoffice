@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-paganini-caprice-10",
+  "name": "Caprice No. 10 in G minor, Op. 1",
+  "popularity": 14,
+  "verification": "single-source",
+  "work": "24 Caprices for Solo Violin, Op. 1, No. 10 in G minor",
+  "composer": "Niccolò Paganini",
+  "description": "A sprightly caprice for solo violin in G minor, full of crisp dotted rhythms and up-bow staccato. Good for playful, spirited moments.",
+  "sourceNote": "24 Caprices for Solo Violin, Op. 1, No. 10 in G minor. Violin. From PDMX v9 / MuseScore 5433376; Solo Violin Caprice No. 10 in G Minor - N. Paganini Op. 1 No. 10; archive mxl/16/23/QmYhcQxE58tNzTHc8uF7frPaAWBhyn3sL2vPZZffJ4yDG1.mxl (CC0).",
+  "style": "romantic",
+  "key": "G minor",
+  "moods": ["flowing", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk3/paganini-caprice-10.gladmusic"
+}

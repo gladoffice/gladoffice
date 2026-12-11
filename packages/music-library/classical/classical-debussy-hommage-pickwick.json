@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-debussy-hommage-pickwick",
+  "name": "Hommage à S. Pickwick Esq. P.P.M.P.C. — Préludes II, IX",
+  "popularity": 16,
+  "verification": "single-source",
+  "work": "Préludes, Book II, No. 9: Hommage à S. Pickwick Esq. P.P.M.P.C.",
+  "composer": "Claude Debussy",
+  "description": "A humorous piano prelude on three staves, a pompous anthem-like theme undercut by whimsical asides. Good for playful or tongue-in-cheek scenes.",
+  "sourceNote": "Préludes, Book II, No. 9: Hommage à S. Pickwick Esq. P.P.M.P.C.. Grand Piano 1, Grand Piano 2, Grand Piano 3. From PDMX v9 / MuseScore 6182418; Debussy Prelude Book 2 No 9 Hommage a S. Pickwick Esq. P. P. M. P. C; archive mxl/6/30/QmNLuPGuwutRoDQLhW4hNpBkhowszHBsYbLhf8SzaZFL4G.mxl (CC0).",
+  "style": "early-20th-century",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk5/debussy-hommage-pickwick.gladmusic"
+}

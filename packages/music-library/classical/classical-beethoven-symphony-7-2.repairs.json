@@ -64,9 +64,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 100 is outside clarinet's range 50-94",
+        "message": "pitch 100 is outside clarinet's range 49-94",
         "value": 100,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 1,
@@ -77,9 +77,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 100 is outside clarinet's range 50-94",
+        "message": "pitch 100 is outside clarinet's range 49-94",
         "value": 100,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 2,
@@ -90,9 +90,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 100 is outside clarinet's range 50-94",
+        "message": "pitch 100 is outside clarinet's range 49-94",
         "value": 100,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 3,
@@ -103,9 +103,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 100 is outside clarinet's range 50-94",
+        "message": "pitch 100 is outside clarinet's range 49-94",
         "value": 100,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 1,
@@ -116,9 +116,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 100 is outside clarinet's range 50-94",
+        "message": "pitch 100 is outside clarinet's range 49-94",
         "value": 100,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 2,
@@ -142,9 +142,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 100 is outside clarinet's range 50-94",
+        "message": "pitch 100 is outside clarinet's range 49-94",
         "value": 100,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 1,
@@ -155,9 +155,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 100 is outside clarinet's range 50-94",
+        "message": "pitch 100 is outside clarinet's range 49-94",
         "value": 100,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 2,
@@ -168,9 +168,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 100 is outside clarinet's range 50-94",
+        "message": "pitch 100 is outside clarinet's range 49-94",
         "value": 100,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 3,
@@ -194,9 +194,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 100 is outside clarinet's range 50-94",
+        "message": "pitch 100 is outside clarinet's range 49-94",
         "value": 100,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 1,
@@ -207,9 +207,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 100 is outside clarinet's range 50-94",
+        "message": "pitch 100 is outside clarinet's range 49-94",
         "value": 100,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 2,
@@ -220,9 +220,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 100 is outside clarinet's range 50-94",
+        "message": "pitch 100 is outside clarinet's range 49-94",
         "value": 100,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 1,
@@ -233,9 +233,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 100 is outside clarinet's range 50-94",
+        "message": "pitch 100 is outside clarinet's range 49-94",
         "value": 100,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 2,
@@ -246,9 +246,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 102 is outside clarinet's range 50-94",
+        "message": "pitch 102 is outside clarinet's range 49-94",
         "value": 102,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 3,
@@ -272,9 +272,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 103 is outside clarinet's range 50-94",
+        "message": "pitch 103 is outside clarinet's range 49-94",
         "value": 103,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 1,
@@ -285,9 +285,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 103 is outside clarinet's range 50-94",
+        "message": "pitch 103 is outside clarinet's range 49-94",
         "value": 103,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 2,
@@ -337,9 +337,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 103 is outside clarinet's range 50-94",
+        "message": "pitch 103 is outside clarinet's range 49-94",
         "value": 103,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 1,
@@ -350,9 +350,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 103 is outside clarinet's range 50-94",
+        "message": "pitch 103 is outside clarinet's range 49-94",
         "value": 103,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 2,
@@ -363,9 +363,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 103 is outside clarinet's range 50-94",
+        "message": "pitch 103 is outside clarinet's range 49-94",
         "value": 103,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 3,
@@ -415,9 +415,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 103 is outside clarinet's range 50-94",
+        "message": "pitch 103 is outside clarinet's range 49-94",
         "value": 103,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 1,
@@ -506,9 +506,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 95 is outside clarinet's range 50-94",
+        "message": "pitch 95 is outside clarinet's range 49-94",
         "value": 95,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 1,
@@ -519,9 +519,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 95 is outside clarinet's range 50-94",
+        "message": "pitch 95 is outside clarinet's range 49-94",
         "value": 95,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 2,
@@ -779,9 +779,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 95 is outside clarinet's range 50-94",
+        "message": "pitch 95 is outside clarinet's range 49-94",
         "value": 95,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 1,
@@ -792,9 +792,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 95 is outside clarinet's range 50-94",
+        "message": "pitch 95 is outside clarinet's range 49-94",
         "value": 95,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 2,
@@ -1000,38 +1000,12 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 49 is outside clarinet's range 50-94",
-        "value": 49,
-        "min": 50,
-        "max": 94,
-        "preset": "clarinet",
-        "note": 2,
-        "track": "midi-5-4",
-        "section": "score",
-        "bar": 105
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 47 is outside clarinet's range 50-94",
+        "message": "pitch 47 is outside clarinet's range 49-94",
         "value": 47,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 1,
-        "track": "midi-5-4",
-        "section": "score",
-        "bar": 106
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 49 is outside clarinet's range 50-94",
-        "value": 49,
-        "min": 50,
-        "max": 94,
-        "preset": "clarinet",
-        "note": 2,
         "track": "midi-5-4",
         "section": "score",
         "bar": 106
@@ -1156,20 +1130,6 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 49 is outside clarinet's range 50-94",
-        "value": 49,
-        "min": 50,
-        "max": 94,
-        "preset": "clarinet",
-        "note": 2,
-        "track": "midi-5-4",
-        "section": "score",
-        "bar": 127,
-        "voice": 2
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
         "message": "pitch 78 is outside frenchHorn's range 34-77",
         "value": 78,
         "min": 34,
@@ -1179,19 +1139,6 @@
         "track": "midi-6-5",
         "section": "score",
         "bar": 128
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 49 is outside clarinet's range 50-94",
-        "value": 49,
-        "min": 50,
-        "max": 94,
-        "preset": "clarinet",
-        "note": 1,
-        "track": "midi-5-4",
-        "section": "score",
-        "bar": 129
       },
       {
         "severity": "warning",
@@ -1703,22 +1650,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 49 is outside clarinet's range 50-94",
-        "value": 49,
-        "min": 50,
-        "max": 94,
-        "preset": "clarinet",
-        "note": 2,
-        "track": "midi-5-4",
-        "section": "score",
-        "bar": 228
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 47 is outside clarinet's range 50-94",
+        "message": "pitch 47 is outside clarinet's range 49-94",
         "value": 47,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 1,
@@ -1729,22 +1663,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 49 is outside clarinet's range 50-94",
-        "value": 49,
-        "min": 50,
-        "max": 94,
-        "preset": "clarinet",
-        "note": 2,
-        "track": "midi-5-4",
-        "section": "score",
-        "bar": 229
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 45 is outside clarinet's range 50-94",
+        "message": "pitch 45 is outside clarinet's range 49-94",
         "value": 45,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 1,
@@ -1755,9 +1676,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 45 is outside clarinet's range 50-94",
+        "message": "pitch 45 is outside clarinet's range 49-94",
         "value": 45,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 2,
@@ -1768,9 +1689,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 45 is outside clarinet's range 50-94",
+        "message": "pitch 45 is outside clarinet's range 49-94",
         "value": 45,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 3,
@@ -1781,9 +1702,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 45 is outside clarinet's range 50-94",
+        "message": "pitch 45 is outside clarinet's range 49-94",
         "value": 45,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 1,
@@ -1794,9 +1715,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 45 is outside clarinet's range 50-94",
+        "message": "pitch 45 is outside clarinet's range 49-94",
         "value": 45,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 2,
@@ -1807,9 +1728,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 45 is outside clarinet's range 50-94",
+        "message": "pitch 45 is outside clarinet's range 49-94",
         "value": 45,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 1,
@@ -1820,9 +1741,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 45 is outside clarinet's range 50-94",
+        "message": "pitch 45 is outside clarinet's range 49-94",
         "value": 45,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 2,
@@ -1833,9 +1754,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 45 is outside clarinet's range 50-94",
+        "message": "pitch 45 is outside clarinet's range 49-94",
         "value": 45,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 3,
@@ -1846,9 +1767,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 45 is outside clarinet's range 50-94",
+        "message": "pitch 45 is outside clarinet's range 49-94",
         "value": 45,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 1,
@@ -1859,9 +1780,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 45 is outside clarinet's range 50-94",
+        "message": "pitch 45 is outside clarinet's range 49-94",
         "value": 45,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 2,
@@ -2040,75 +1961,176 @@
       }
     ],
     "deviations": [
-      { "kind": "approximated", "part": "one", "what": "GM Flute mapped to flute" },
-      { "kind": "approximated", "part": "one", "measure": 151, "what": "end moved by 5.75 ticks" },
+      {
+        "kind": "approximated",
+        "part": "one",
+        "what": "GM Flute mapped to flute"
+      },
+      {
+        "kind": "approximated",
+        "part": "one",
+        "measure": 151,
+        "what": "end moved by 5.75 ticks"
+      },
       {
         "kind": "approximated",
         "part": "one",
         "measure": 151,
         "what": "onset moved by 3.125 ticks"
       },
-      { "kind": "approximated", "part": "one", "measure": 151, "what": "end moved by 3.125 ticks" },
-      { "kind": "approximated", "part": "one", "measure": 155, "what": "end moved by 3.125 ticks" },
+      {
+        "kind": "approximated",
+        "part": "one",
+        "measure": 151,
+        "what": "end moved by 3.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "one",
+        "measure": 155,
+        "what": "end moved by 3.125 ticks"
+      },
       {
         "kind": "approximated",
         "part": "one",
         "measure": 155,
         "what": "onset moved by 1.75 ticks"
       },
-      { "kind": "approximated", "part": "one", "measure": 155, "what": "end moved by 5.75 ticks" },
-      { "kind": "approximated", "part": "one", "measure": 163, "what": "end moved by 3.125 ticks" },
+      {
+        "kind": "approximated",
+        "part": "one",
+        "measure": 155,
+        "what": "end moved by 5.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "one",
+        "measure": 163,
+        "what": "end moved by 3.125 ticks"
+      },
       {
         "kind": "approximated",
         "part": "one",
         "measure": 163,
         "what": "onset moved by 1.75 ticks"
       },
-      { "kind": "approximated", "part": "one", "measure": 163, "what": "end moved by 5.75 ticks" },
-      { "kind": "approximated", "part": "one", "measure": 171, "what": "end moved by 3.125 ticks" },
+      {
+        "kind": "approximated",
+        "part": "one",
+        "measure": 163,
+        "what": "end moved by 5.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "one",
+        "measure": 171,
+        "what": "end moved by 3.125 ticks"
+      },
       {
         "kind": "approximated",
         "part": "one",
         "measure": 171,
         "what": "onset moved by 1.75 ticks"
       },
-      { "kind": "approximated", "part": "one", "measure": 171, "what": "end moved by 5.75 ticks" },
-      { "kind": "approximated", "part": "two", "what": "GM Oboe mapped to clarinet" },
-      { "kind": "approximated", "part": "two", "measure": 151, "what": "end moved by 5.75 ticks" },
+      {
+        "kind": "approximated",
+        "part": "one",
+        "measure": 171,
+        "what": "end moved by 5.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "two",
+        "what": "GM Oboe mapped to clarinet"
+      },
+      {
+        "kind": "approximated",
+        "part": "two",
+        "measure": 151,
+        "what": "end moved by 5.75 ticks"
+      },
       {
         "kind": "approximated",
         "part": "two",
         "measure": 151,
         "what": "onset moved by 3.125 ticks"
       },
-      { "kind": "approximated", "part": "two", "measure": 151, "what": "end moved by 3.125 ticks" },
-      { "kind": "approximated", "part": "two", "measure": 155, "what": "end moved by 3.125 ticks" },
+      {
+        "kind": "approximated",
+        "part": "two",
+        "measure": 151,
+        "what": "end moved by 3.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "two",
+        "measure": 155,
+        "what": "end moved by 3.125 ticks"
+      },
       {
         "kind": "approximated",
         "part": "two",
         "measure": 155,
         "what": "onset moved by 1.75 ticks"
       },
-      { "kind": "approximated", "part": "two", "measure": 155, "what": "end moved by 5.75 ticks" },
-      { "kind": "approximated", "part": "two", "measure": 163, "what": "end moved by 3.125 ticks" },
+      {
+        "kind": "approximated",
+        "part": "two",
+        "measure": 155,
+        "what": "end moved by 5.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "two",
+        "measure": 163,
+        "what": "end moved by 3.125 ticks"
+      },
       {
         "kind": "approximated",
         "part": "two",
         "measure": 163,
         "what": "onset moved by 1.75 ticks"
       },
-      { "kind": "approximated", "part": "two", "measure": 163, "what": "end moved by 5.75 ticks" },
-      { "kind": "approximated", "part": "two", "measure": 171, "what": "end moved by 3.125 ticks" },
+      {
+        "kind": "approximated",
+        "part": "two",
+        "measure": 163,
+        "what": "end moved by 5.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "two",
+        "measure": 171,
+        "what": "end moved by 3.125 ticks"
+      },
       {
         "kind": "approximated",
         "part": "two",
         "measure": 171,
         "what": "onset moved by 1.75 ticks"
       },
-      { "kind": "approximated", "part": "two", "measure": 171, "what": "end moved by 5.75 ticks" },
-      { "kind": "approximated", "part": "three", "what": "GM Clarinet mapped to clarinet" },
-      { "kind": "approximated", "part": "four", "what": "GM Bassoon mapped to clarinet" },
-      { "kind": "approximated", "part": "four", "measure": 151, "what": "end moved by 5.75 ticks" },
+      {
+        "kind": "approximated",
+        "part": "two",
+        "measure": 171,
+        "what": "end moved by 5.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "three",
+        "what": "GM Clarinet mapped to clarinet"
+      },
+      {
+        "kind": "approximated",
+        "part": "four",
+        "what": "GM Bassoon mapped to clarinet"
+      },
+      {
+        "kind": "approximated",
+        "part": "four",
+        "measure": 151,
+        "what": "end moved by 5.75 ticks"
+      },
       {
         "kind": "approximated",
         "part": "four",
@@ -2133,7 +2155,12 @@
         "measure": 155,
         "what": "onset moved by 1.75 ticks"
       },
-      { "kind": "approximated", "part": "four", "measure": 155, "what": "end moved by 5.75 ticks" },
+      {
+        "kind": "approximated",
+        "part": "four",
+        "measure": 155,
+        "what": "end moved by 5.75 ticks"
+      },
       {
         "kind": "approximated",
         "part": "four",
@@ -2146,7 +2173,12 @@
         "measure": 163,
         "what": "onset moved by 1.75 ticks"
       },
-      { "kind": "approximated", "part": "four", "measure": 163, "what": "end moved by 5.75 ticks" },
+      {
+        "kind": "approximated",
+        "part": "four",
+        "measure": 163,
+        "what": "end moved by 5.75 ticks"
+      },
       {
         "kind": "approximated",
         "part": "four",
@@ -2159,12 +2191,38 @@
         "measure": 171,
         "what": "onset moved by 1.75 ticks"
       },
-      { "kind": "approximated", "part": "four", "measure": 171, "what": "end moved by 5.75 ticks" },
-      { "kind": "approximated", "part": "five", "what": "GM English Horn mapped to frenchHorn" },
-      { "kind": "approximated", "part": "six", "what": "GM English Horn mapped to frenchHorn" },
-      { "kind": "approximated", "part": "seven", "what": "GM Timpani mapped to timpani" },
-      { "kind": "approximated", "part": "eight", "what": "GM Violin mapped to violin" },
-      { "kind": "approximated", "part": "eight", "measure": 76, "what": "end moved by 5.75 ticks" },
+      {
+        "kind": "approximated",
+        "part": "four",
+        "measure": 171,
+        "what": "end moved by 5.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "five",
+        "what": "GM English Horn mapped to frenchHorn"
+      },
+      {
+        "kind": "approximated",
+        "part": "six",
+        "what": "GM English Horn mapped to frenchHorn"
+      },
+      {
+        "kind": "approximated",
+        "part": "seven",
+        "what": "GM Timpani mapped to timpani"
+      },
+      {
+        "kind": "approximated",
+        "part": "eight",
+        "what": "GM Violin mapped to violin"
+      },
+      {
+        "kind": "approximated",
+        "part": "eight",
+        "measure": 76,
+        "what": "end moved by 5.75 ticks"
+      },
       {
         "kind": "approximated",
         "part": "eight",
@@ -2189,7 +2247,12 @@
         "measure": 80,
         "what": "onset moved by 1.75 ticks"
       },
-      { "kind": "approximated", "part": "eight", "measure": 80, "what": "end moved by 5.75 ticks" },
+      {
+        "kind": "approximated",
+        "part": "eight",
+        "measure": 80,
+        "what": "end moved by 5.75 ticks"
+      },
       {
         "kind": "approximated",
         "part": "eight",
@@ -2202,7 +2265,12 @@
         "measure": 88,
         "what": "onset moved by 1.75 ticks"
       },
-      { "kind": "approximated", "part": "eight", "measure": 88, "what": "end moved by 5.75 ticks" },
+      {
+        "kind": "approximated",
+        "part": "eight",
+        "measure": 88,
+        "what": "end moved by 5.75 ticks"
+      },
       {
         "kind": "approximated",
         "part": "eight",
@@ -2215,14 +2283,24 @@
         "measure": 96,
         "what": "onset moved by 1.75 ticks"
       },
-      { "kind": "approximated", "part": "eight", "measure": 96, "what": "end moved by 5.75 ticks" },
+      {
+        "kind": "approximated",
+        "part": "eight",
+        "measure": 96,
+        "what": "end moved by 5.75 ticks"
+      },
       {
         "kind": "approximated",
         "part": "eight",
         "measure": 98,
         "what": "onset moved by 1.75 ticks"
       },
-      { "kind": "approximated", "part": "eight", "measure": 98, "what": "end moved by 5.75 ticks" },
+      {
+        "kind": "approximated",
+        "part": "eight",
+        "measure": 98,
+        "what": "end moved by 5.75 ticks"
+      },
       {
         "kind": "approximated",
         "part": "eight",
@@ -2235,47 +2313,101 @@
         "measure": 98,
         "what": "end moved by 3.125 ticks"
       },
-      { "kind": "approximated", "part": "eight", "measure": 147, "what": "end moved by 4 ticks" },
-      { "kind": "approximated", "part": "nine", "what": "GM Violin mapped to violin" },
-      { "kind": "approximated", "part": "nine", "measure": 52, "what": "end moved by 5.75 ticks" },
+      {
+        "kind": "approximated",
+        "part": "eight",
+        "measure": 147,
+        "what": "end moved by 4 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "nine",
+        "what": "GM Violin mapped to violin"
+      },
+      {
+        "kind": "approximated",
+        "part": "nine",
+        "measure": 52,
+        "what": "end moved by 5.75 ticks"
+      },
       {
         "kind": "approximated",
         "part": "nine",
         "measure": 52,
         "what": "onset moved by 3.125 ticks"
       },
-      { "kind": "approximated", "part": "nine", "measure": 52, "what": "end moved by 3.125 ticks" },
-      { "kind": "approximated", "part": "nine", "measure": 56, "what": "end moved by 3.125 ticks" },
+      {
+        "kind": "approximated",
+        "part": "nine",
+        "measure": 52,
+        "what": "end moved by 3.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "nine",
+        "measure": 56,
+        "what": "end moved by 3.125 ticks"
+      },
       {
         "kind": "approximated",
         "part": "nine",
         "measure": 56,
         "what": "onset moved by 1.75 ticks"
       },
-      { "kind": "approximated", "part": "nine", "measure": 56, "what": "end moved by 5.75 ticks" },
-      { "kind": "approximated", "part": "nine", "measure": 64, "what": "end moved by 3.125 ticks" },
+      {
+        "kind": "approximated",
+        "part": "nine",
+        "measure": 56,
+        "what": "end moved by 5.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "nine",
+        "measure": 64,
+        "what": "end moved by 3.125 ticks"
+      },
       {
         "kind": "approximated",
         "part": "nine",
         "measure": 64,
         "what": "onset moved by 1.75 ticks"
       },
-      { "kind": "approximated", "part": "nine", "measure": 64, "what": "end moved by 5.75 ticks" },
-      { "kind": "approximated", "part": "nine", "measure": 72, "what": "end moved by 3.125 ticks" },
+      {
+        "kind": "approximated",
+        "part": "nine",
+        "measure": 64,
+        "what": "end moved by 5.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "nine",
+        "measure": 72,
+        "what": "end moved by 3.125 ticks"
+      },
       {
         "kind": "approximated",
         "part": "nine",
         "measure": 72,
         "what": "onset moved by 1.75 ticks"
       },
-      { "kind": "approximated", "part": "nine", "measure": 72, "what": "end moved by 5.75 ticks" },
+      {
+        "kind": "approximated",
+        "part": "nine",
+        "measure": 72,
+        "what": "end moved by 5.75 ticks"
+      },
       {
         "kind": "approximated",
         "part": "nine",
         "measure": 100,
         "what": "onset moved by 1.75 ticks"
       },
-      { "kind": "approximated", "part": "nine", "measure": 100, "what": "end moved by 5.75 ticks" },
+      {
+        "kind": "approximated",
+        "part": "nine",
+        "measure": 100,
+        "what": "end moved by 5.75 ticks"
+      },
       {
         "kind": "approximated",
         "part": "nine",
@@ -2288,26 +2420,94 @@
         "measure": 100,
         "what": "end moved by 3.125 ticks"
       },
-      { "kind": "approximated", "part": "nine", "measure": 147, "what": "end moved by 4 ticks" },
-      { "kind": "approximated", "part": "ten", "what": "GM Viola mapped to viola" },
-      { "kind": "approximated", "part": "ten", "measure": 28, "what": "end moved by 5.75 ticks" },
+      {
+        "kind": "approximated",
+        "part": "nine",
+        "measure": 147,
+        "what": "end moved by 4 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "ten",
+        "what": "GM Viola mapped to viola"
+      },
+      {
+        "kind": "approximated",
+        "part": "ten",
+        "measure": 28,
+        "what": "end moved by 5.75 ticks"
+      },
       {
         "kind": "approximated",
         "part": "ten",
         "measure": 28,
         "what": "onset moved by 3.125 ticks"
       },
-      { "kind": "approximated", "part": "ten", "measure": 28, "what": "end moved by 3.125 ticks" },
-      { "kind": "approximated", "part": "ten", "measure": 32, "what": "end moved by 3.125 ticks" },
-      { "kind": "approximated", "part": "ten", "measure": 32, "what": "onset moved by 1.75 ticks" },
-      { "kind": "approximated", "part": "ten", "measure": 32, "what": "end moved by 5.75 ticks" },
-      { "kind": "approximated", "part": "ten", "measure": 40, "what": "end moved by 3.125 ticks" },
-      { "kind": "approximated", "part": "ten", "measure": 40, "what": "onset moved by 1.75 ticks" },
-      { "kind": "approximated", "part": "ten", "measure": 40, "what": "end moved by 5.75 ticks" },
-      { "kind": "approximated", "part": "ten", "measure": 48, "what": "end moved by 3.125 ticks" },
-      { "kind": "approximated", "part": "ten", "measure": 48, "what": "onset moved by 1.75 ticks" },
-      { "kind": "approximated", "part": "ten", "measure": 48, "what": "end moved by 5.75 ticks" },
-      { "kind": "approximated", "part": "eleven", "what": "GM Cello mapped to cello" },
+      {
+        "kind": "approximated",
+        "part": "ten",
+        "measure": 28,
+        "what": "end moved by 3.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "ten",
+        "measure": 32,
+        "what": "end moved by 3.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "ten",
+        "measure": 32,
+        "what": "onset moved by 1.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "ten",
+        "measure": 32,
+        "what": "end moved by 5.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "ten",
+        "measure": 40,
+        "what": "end moved by 3.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "ten",
+        "measure": 40,
+        "what": "onset moved by 1.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "ten",
+        "measure": 40,
+        "what": "end moved by 5.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "ten",
+        "measure": 48,
+        "what": "end moved by 3.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "ten",
+        "measure": 48,
+        "what": "onset moved by 1.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "ten",
+        "measure": 48,
+        "what": "end moved by 5.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "eleven",
+        "what": "GM Cello mapped to cello"
+      },
       {
         "kind": "approximated",
         "part": "eleven",
@@ -2380,24 +2580,31 @@
         "measure": 48,
         "what": "end moved by 5.75 ticks"
       },
-      { "kind": "approximated", "part": "twelve", "what": "GM Contrabass mapped to doubleBass" },
+      {
+        "kind": "approximated",
+        "part": "twelve",
+        "what": "GM Contrabass mapped to doubleBass"
+      },
       {
         "kind": "dropped",
         "part": "Track 0",
         "measure": 1,
-        "what": "MIDI meta event 0x1 is not represented"
+        "what": "MIDI meta event 0x1 is not represented",
+        "explained": "harmless by rule: a MIDI meta event with no sound (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
         "part": "one",
         "measure": 1,
-        "what": "MIDI meta event 0x4 is not represented"
+        "what": "MIDI meta event 0x4 is not represented",
+        "explained": "harmless by rule: a MIDI meta event with no sound (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
         "part": "two",
         "measure": 1,
-        "what": "MIDI meta event 0x4 is not represented"
+        "what": "MIDI meta event 0x4 is not represented",
+        "explained": "harmless by rule: a MIDI meta event with no sound (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
@@ -2409,7 +2616,8 @@
         "kind": "dropped",
         "part": "three",
         "measure": 1,
-        "what": "MIDI meta event 0x4 is not represented"
+        "what": "MIDI meta event 0x4 is not represented",
+        "explained": "harmless by rule: a MIDI meta event with no sound (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
@@ -2421,7 +2629,8 @@
         "kind": "dropped",
         "part": "four",
         "measure": 1,
-        "what": "MIDI meta event 0x4 is not represented"
+        "what": "MIDI meta event 0x4 is not represented",
+        "explained": "harmless by rule: a MIDI meta event with no sound (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
@@ -2433,7 +2642,8 @@
         "kind": "dropped",
         "part": "five",
         "measure": 1,
-        "what": "MIDI meta event 0x4 is not represented"
+        "what": "MIDI meta event 0x4 is not represented",
+        "explained": "harmless by rule: a MIDI meta event with no sound (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
@@ -2445,43 +2655,50 @@
         "kind": "dropped",
         "part": "six",
         "measure": 1,
-        "what": "MIDI meta event 0x4 is not represented"
+        "what": "MIDI meta event 0x4 is not represented",
+        "explained": "harmless by rule: a MIDI meta event with no sound (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
         "part": "seven",
         "measure": 1,
-        "what": "MIDI meta event 0x4 is not represented"
+        "what": "MIDI meta event 0x4 is not represented",
+        "explained": "harmless by rule: a MIDI meta event with no sound (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
         "part": "eight",
         "measure": 1,
-        "what": "MIDI meta event 0x4 is not represented"
+        "what": "MIDI meta event 0x4 is not represented",
+        "explained": "harmless by rule: a MIDI meta event with no sound (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
         "part": "nine",
         "measure": 1,
-        "what": "MIDI meta event 0x4 is not represented"
+        "what": "MIDI meta event 0x4 is not represented",
+        "explained": "harmless by rule: a MIDI meta event with no sound (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
         "part": "ten",
         "measure": 1,
-        "what": "MIDI meta event 0x4 is not represented"
+        "what": "MIDI meta event 0x4 is not represented",
+        "explained": "harmless by rule: a MIDI meta event with no sound (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
         "part": "eleven",
         "measure": 1,
-        "what": "MIDI meta event 0x4 is not represented"
+        "what": "MIDI meta event 0x4 is not represented",
+        "explained": "harmless by rule: a MIDI meta event with no sound (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
         "part": "twelve",
         "measure": 1,
-        "what": "MIDI meta event 0x4 is not represented"
+        "what": "MIDI meta event 0x4 is not represented",
+        "explained": "harmless by rule: a MIDI meta event with no sound (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
@@ -2530,66 +2747,6 @@
         "part": "seven",
         "measure": 75,
         "what": "controllers other than sustain CC64 dropped"
-      },
-      {
-        "kind": "approximated",
-        "part": "three",
-        "measure": 1,
-        "what": "multiple tempo changes in one bar; last change used"
-      },
-      {
-        "kind": "approximated",
-        "part": "four",
-        "measure": 1,
-        "what": "multiple tempo changes in one bar; last change used"
-      },
-      {
-        "kind": "approximated",
-        "part": "five",
-        "measure": 1,
-        "what": "multiple tempo changes in one bar; last change used"
-      },
-      {
-        "kind": "approximated",
-        "part": "six",
-        "measure": 1,
-        "what": "multiple tempo changes in one bar; last change used"
-      },
-      {
-        "kind": "approximated",
-        "part": "seven",
-        "measure": 1,
-        "what": "multiple tempo changes in one bar; last change used"
-      },
-      {
-        "kind": "approximated",
-        "part": "eight",
-        "measure": 1,
-        "what": "multiple tempo changes in one bar; last change used"
-      },
-      {
-        "kind": "approximated",
-        "part": "nine",
-        "measure": 1,
-        "what": "multiple tempo changes in one bar; last change used"
-      },
-      {
-        "kind": "approximated",
-        "part": "ten",
-        "measure": 1,
-        "what": "multiple tempo changes in one bar; last change used"
-      },
-      {
-        "kind": "approximated",
-        "part": "eleven",
-        "measure": 1,
-        "what": "multiple tempo changes in one bar; last change used"
-      },
-      {
-        "kind": "approximated",
-        "part": "twelve",
-        "measure": 1,
-        "what": "multiple tempo changes in one bar; last change used"
       },
       {
         "kind": "approximated",
@@ -2767,7 +2924,11 @@
       "from": "Symphony No.7, Op.92 — II Allegretto · NEEDS REVIEW",
       "to": "Symphony No. 7, Op. 92, II Allegretto"
     },
-    { "field": "composer", "from": null, "to": "Ludwig van Beethoven" },
+    {
+      "field": "composer",
+      "from": null,
+      "to": "Ludwig van Beethoven"
+    },
     {
       "track": "midi-2-1",
       "from": "one",

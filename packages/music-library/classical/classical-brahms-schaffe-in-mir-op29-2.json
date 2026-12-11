@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-schaffe-in-mir-op29-2",
+  "name": "Schaffe in mir, Gott, ein rein Herz, Op. 29 No. 2, I",
+  "popularity": 20,
+  "verification": "cross-checked",
+  "work": "Schaffe in mir, Gott, ein rein Herz, Op. 29 No. 2, I Schaffe in mir, Gott",
+  "composer": "Johannes Brahms",
+  "description": "A solemn motet section for unaccompanied five-part choir, its voices moving in strict canon. Good for reflective moments or choral study.",
+  "sourceNote": "Schaffe in mir, Gott, ein rein Herz, Op. 29 No. 2, I Schaffe in mir, Gott. Soprano, Alto, Tenor, Bass I, Bass II. From PDMX v9 / MuseScore 5714176; Brahms Schaffe in mir Gott; archive mxl/2/2/Qmc3v1FaNtZg63H4ux9avT3V5mfgBi8gPNJBz2xNvNJCFG.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk4/brahms-schaffe-in-mir-op29-2.gladmusic"
+}

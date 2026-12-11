@@ -49,18 +49,24 @@
     "status": "pending",
     "scoreIssues": [],
     "deviations": [
-      { "kind": "approximated", "part": "Track 2", "what": "GM Cello mapped to cello" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "what": "GM Cello mapped to cello"
+      },
       {
         "kind": "dropped",
         "part": "Suite No. 3 in C Major",
         "measure": 1,
-        "what": "MIDI meta event 0x1 is not represented"
+        "what": "MIDI meta event 0x1 is not represented",
+        "explained": "harmless by rule: a MIDI meta event with no sound (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
         "part": "Track 2",
         "measure": 1,
-        "what": "MIDI meta event 0x4 is not represented"
+        "what": "MIDI meta event 0x4 is not represented",
+        "explained": "harmless by rule: a MIDI meta event with no sound (owner-delegated rule, 2026-10-24)"
       }
     ]
   },
@@ -70,6 +76,10 @@
       "from": "Cello Suite No.3, BWV 1009 — I Prelude · NEEDS REVIEW",
       "to": "Cello Suite No. 3, BWV 1009, I Prelude"
     },
-    { "field": "composer", "from": null, "to": "Johann Sebastian Bach" }
+    {
+      "field": "composer",
+      "from": null,
+      "to": "Johann Sebastian Bach"
+    }
   ]
 }

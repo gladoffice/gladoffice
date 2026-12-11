@@ -49,14 +49,28 @@
     "status": "pending",
     "scoreIssues": [],
     "deviations": [
-      { "kind": "approximated", "part": "one", "what": "GM Acoustic Grand Piano mapped to piano" },
-      { "kind": "approximated", "part": "two", "what": "GM Acoustic Grand Piano mapped to piano" },
-      { "kind": "approximated", "part": "two", "measure": 23, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "one",
+        "what": "GM Acoustic Grand Piano mapped to piano"
+      },
+      {
+        "kind": "approximated",
+        "part": "two",
+        "what": "GM Acoustic Grand Piano mapped to piano"
+      },
+      {
+        "kind": "approximated",
+        "part": "two",
+        "measure": 23,
+        "what": "end moved by 4 ticks"
+      },
       {
         "kind": "dropped",
         "part": "Track 0",
         "measure": 1,
-        "what": "MIDI meta event 0x1 is not represented"
+        "what": "MIDI meta event 0x1 is not represented",
+        "explained": "harmless by rule: a MIDI meta event with no sound (owner-delegated rule, 2026-10-24)"
       }
     ]
   },
@@ -66,6 +80,10 @@
       "from": "Well-Tempered Clavier I — Prelude in D minor, BWV 851 · NEEDS REVIEW",
       "to": "Prelude in D minor — The Well-Tempered Clavier I, BWV 851"
     },
-    { "field": "composer", "from": null, "to": "Johann Sebastian Bach" }
+    {
+      "field": "composer",
+      "from": null,
+      "to": "Johann Sebastian Bach"
+    }
   ]
 }

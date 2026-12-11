@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-english-suite-3-gigue",
+  "name": "English Suite No. 3 in G minor, BWV 808, VI Gigue",
+  "popularity": 18,
+  "verification": "single-source",
+  "work": "English Suite No. 3 in G minor, BWV 808, VI Gigue",
+  "composer": "Johann Sebastian Bach",
+  "description": "A driving keyboard gigue for harpsichord in G minor, a fugal dance whose subject turns upside down in the second half. Good for study and energetic scenes.",
+  "sourceNote": "English Suite No. 3 in G minor, BWV 808, VI Gigue. Harpsichord 1, Harpsichord 2. From PDMX v9 / MuseScore 130386; BWV 808 English Suite III Gigue; archive mxl/12/38/QmUqRBYbPDjezDT9apBdZSSk1gE1tpK8Cyh4H4NZsiZxMt.mxl (CC0).",
+  "style": "baroque",
+  "key": "G minor",
+  "moods": ["energetic", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk2/bach-english-suite-3-gigue.gladmusic"
+}

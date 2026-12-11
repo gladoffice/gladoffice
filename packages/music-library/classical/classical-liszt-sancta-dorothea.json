@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-liszt-sancta-dorothea",
+  "name": "Sancta Dorothea, S. 187",
+  "popularity": 7,
+  "verification": "single-source",
+  "work": "Sancta Dorothea, S. 187",
+  "composer": "Franz Liszt",
+  "description": "A quiet, devotional piano piece with soft, hymn-like chords and gentle harmonies. Suits calm, reflective moments.",
+  "sourceNote": "Sancta Dorothea, S. 187. Piano 1, Piano 2. From PDMX v9 / MuseScore 6062281; Liszt - Sancta Dorothea. S.187. {Professional production score.}; archive mxl/3/40/Qmdrqq3q3cKGVLBQAJiUY1xjxQenkwUKpKs4GAHhGKu7oi.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk4/liszt-sancta-dorothea.gladmusic"
+}

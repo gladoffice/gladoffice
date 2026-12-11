@@ -61,619 +61,722 @@
         "kind": "approximated",
         "part": "Orgel",
         "measure": 1,
-        "what": "note velocity clamped to 0–1"
+        "what": "note velocity clamped to 0–1",
+        "explained": "harmless by rule: a velocity limited to its range (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 2,
-        "what": "note velocity clamped to 0–1"
+        "what": "note velocity clamped to 0–1",
+        "explained": "harmless by rule: a velocity limited to its range (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 3,
-        "what": "note velocity clamped to 0–1"
+        "what": "note velocity clamped to 0–1",
+        "explained": "harmless by rule: a velocity limited to its range (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 4,
-        "what": "note velocity clamped to 0–1"
+        "what": "note velocity clamped to 0–1",
+        "explained": "harmless by rule: a velocity limited to its range (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 5,
-        "what": "note velocity clamped to 0–1"
+        "what": "note velocity clamped to 0–1",
+        "explained": "harmless by rule: a velocity limited to its range (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 6,
-        "what": "note velocity clamped to 0–1"
+        "what": "note velocity clamped to 0–1",
+        "explained": "harmless by rule: a velocity limited to its range (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 7,
-        "what": "note velocity clamped to 0–1"
+        "what": "note velocity clamped to 0–1",
+        "explained": "harmless by rule: a velocity limited to its range (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 21,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 21,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 25,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 25,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 27,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 27,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 29,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 29,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 31,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 31,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 32,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 34,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 34,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 35,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 35,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 38,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 38,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 39,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 39,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 63,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 63,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 66,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 66,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 67,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 67,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 68,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 68,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 69,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 69,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 71,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 71,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 80,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 88,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 88,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 89,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 89,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 91,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 91,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 93,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 93,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 95,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 95,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 98,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 98,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 99,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 99,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 105,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 106,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 106,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 110,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 110,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 113,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 113,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 114,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 114,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 115,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 115,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 116,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 116,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 117,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 117,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 118,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 118,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 126,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 126,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 127,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 128,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 136,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 137,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 137,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 141,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 144,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 146,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 152,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 152,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 158,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 158,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 160,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 160,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 168,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 179,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 179,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 180,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 180,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 184,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 184,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 185,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 185,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 186,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 186,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 191,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 191,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 250,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 250,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 253,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 253,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       }
     ]
   },

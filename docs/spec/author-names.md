@@ -21,14 +21,18 @@ a Claude model is named there (owner decision, 2026-11-30).
 - Other makers keep their own forms (`GPT 6.2 Astra xhigh`, `Kimi K3 max`, a composer's name).
   A person named Claude (`Claude Debussy`) is not a model: only a name with a family word, or
   `Claude` alone, is checked.
+- An author names the model, never the tool it ran in (owner decision, 2026-12-10): Gemini
+  models run in the Antigravity CLI are `Gemini 4 Neon xhigh`, `Gemini 4 Carbon medium`,
+  `Gemini 4 Hydrogen xhigh`, never `Antigravity …` (`toolNameProblem`).
 
 ## Where it is enforced
 
-- `tools/author-names.mjs` holds the rule (`claudeNameProblem`).
+- `tools/author-names.mjs` holds the rules (`claudeNameProblem`, `toolNameProblem`).
 - `bun run check:author-names` (`tools/check-author-names.mjs`) reads every template, the
   picture manifest, the music library's pieces and catalogues, the SVG library index and
   bundles (when fetched), the SVG samples and the 3D scenes, and fails on a Claude name that
-  breaks the form.
+  breaks the form or a name of a tool instead of its model. The music library import refuses
+  a tool's name too.
 - The template validator (`packages/templates/scripts/validate-core.mjs`, `authorProblem`),
   the music library import (`authorName`) and the SVG asset import refuse such a name when
   they write it; the sound effects and instruments are checked by music-core's tests.
@@ -53,7 +57,8 @@ author filter.
 
 - `tools/tests/check-author-names.test.mjs`: `a Claude name needs the family, the version
 and the effort`, `a two-model name is checked part by part`, `other makers and people
-named Claude pass`, `every library in the repository passes`.
+named Claude pass`, `a model run in a coding tool is named by the model, not the tool`,
+  `every library in the repository passes`.
 - `packages/artboard/src/gallery/models.test.ts`: `a model is its author without the
 effort`, `lists each model once with the count summed over its efforts`, `the effort
 button lists the full authors`, `a chosen model keeps every effort of it`, `turning the

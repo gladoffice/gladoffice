@@ -3,6 +3,7 @@
   "id": "classical-schubert-erlkonig",
   "name": "Erlkönig, D. 328",
   "popularity": 70,
+  "verification": "curated",
   "work": "Erlkönig, D.328",
   "composer": "Franz Schubert",
   "description": "A clarinet carries the melody over piano in this fast G minor song arrangement. Its urgent pace gives a trailer or animated scene a sense of momentum.",
@@ -11,6 +12,7 @@
   "moods": ["energetic", "reflective"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top200/schubert-erlkonig.gladmusic",
-  "key": "G minor"
+  "from": "reimport-a/schubert-erlkonig.gladmusic",
+  "key": "G minor",
+  "lyrics": ["de"]
 }

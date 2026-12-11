@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-valse-noble-d969-9",
+  "name": "Valses nobles, D. 969, No. 9",
+  "popularity": 12,
+  "verification": "single-source",
+  "work": "12 Valses nobles, D. 969, No. 9",
+  "composer": "Franz Schubert",
+  "description": "A short, graceful waltz for piano with a lilting three-beat swing. Good for light background or easy piano study.",
+  "sourceNote": "12 Valses nobles, D. 969, No. 9. Piano 1, Piano 2. From PDMX v9 / MuseScore 2941086; Vals nº 9 D. 969; archive mxl/7/35/QmPonJGxaesb13WhENtmiUTNRYWsBc17UoVt4tfJpiKgP6.mxl (public-domain).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk2/schubert-valse-noble-d969-9.gladmusic"
+}

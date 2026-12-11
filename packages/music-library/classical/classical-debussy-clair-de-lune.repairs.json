@@ -87,7 +87,8 @@
         "kind": "dropped",
         "part": "control track",
         "measure": 1,
-        "what": "MIDI meta event 0x1 is not represented"
+        "what": "MIDI meta event 0x1 is not represented",
+        "explained": "harmless by rule: a MIDI meta event with no sound (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
@@ -109,6 +110,10 @@
       "from": "Suite bergamasque — III Clair de lune · NEEDS REVIEW",
       "to": "Clair de lune — Suite bergamasque, III"
     },
-    { "field": "composer", "from": null, "to": "Claude Debussy" }
+    {
+      "field": "composer",
+      "from": null,
+      "to": "Claude Debussy"
+    }
   ]
 }

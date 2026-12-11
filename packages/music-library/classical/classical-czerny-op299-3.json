@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-czerny-op299-3",
+  "name": "The School of Velocity, Op. 299 No. 3",
+  "popularity": 18,
+  "verification": "single-source",
+  "work": "The School of Velocity, Op. 299, No. 3",
+  "composer": "Carl Czerny",
+  "description": "A bright, fast piano study built on running passages for nimble fingers. Good for practice or an energetic background.",
+  "sourceNote": "The School of Velocity, Op. 299, No. 3. Piano 1, Piano 2. From PDMX v9 / MuseScore 55817; Czerny - School Of Velocity - Op. 299 No. 3; archive mxl/5/34/QmfNvPgreRuWGZmdcDxV1rUFJeg8pdzp2Z17EPijMMTfDH.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk2/czerny-op299-3.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-paganini-caprice-12",
+  "name": "Caprice No. 12 in A-flat major, Op. 1",
+  "popularity": 12,
+  "verification": "single-source",
+  "work": "24 Caprices for Solo Violin, Op. 1, No. 12 in A-flat major",
+  "composer": "Niccolò Paganini",
+  "description": "A smooth, rippling caprice for solo violin in A-flat major, a melody held over constant string crossings. Good for graceful or shimmering moments.",
+  "sourceNote": "24 Caprices for Solo Violin, Op. 1, No. 12 in A-flat major. Violin. From PDMX v9 / MuseScore 5458520; Solo Violin Caprice No. 12 in A-Flat Major - N. Paganini Op. 1 No. 12; archive mxl/2/55/QmcYFsKKYfBisZaDoEdPf7Zveo5m18mgdoRwLt81BKuaZc.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk3/paganini-caprice-12.gladmusic"
+}

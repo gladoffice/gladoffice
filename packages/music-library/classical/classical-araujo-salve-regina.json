@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-araujo-salve-regina",
+  "name": "Salve Regina",
+  "popularity": 8,
+  "verification": "single-source",
+  "work": "Salve Regina for double choir and continuo",
+  "composer": "Juan de Araujo",
+  "description": "A Marian antiphon for two choirs and organ continuo, the choirs answering each other in rich harmony. Good for sacred or solemn moments.",
+  "sourceNote": "Salve Regina for double choir and continuo. S I, S II, A, T, S, B, Continuo. From PDMX v9 / MuseScore 2113591; Salve Regina (Juan de Araujo); archive mxl/7/12/QmPBtFJoW49ZEBFZcSoCrHXMEhUKGjRnoHdjCLX31fK5Mi.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk3/araujo-salve-regina.gladmusic"
+}

@@ -65,6 +65,9 @@ function text(value: string, bare = BARE.test(value)): string {
   return bare ? value : `{${value.replace(/[\\}]/g, (c) => `\\${c}`)}}`
 }
 
+/** A kept MusicXML element as text: braced when it holds a `|`, which setBarNotes reads as a bar line. */
+const keptText = (xml: string) => text(xml, BARE.test(xml) && !xml.includes('|'))
+
 const NATURAL: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }
 const ALTER: Record<string, number> = { '': 0, '#': 1, '##': 2, b: -1, bb: -2 }
 const PITCH = /^([A-G])(##|#|bb|b)?(-?\d+)$/
@@ -193,8 +196,11 @@ function writeEvent(e: NoteEvent, names: string[]): string {
   if (e.arp) marks.push(`arp=${e.arp}`)
   if (e.chordVel) marks.push(`chordVel=${e.chordVel.map(num).join(',')}`)
   if (e.pedalAt) marks.push(`pedalAt=${e.pedalAt.map((p) => `${num(p.at)}:${p.pedal}`).join(',')}`)
+  if (e.soundLevel !== undefined) marks.push(`soundLevel=${num(e.soundLevel)}`)
   for (const lyric of e.lyric ?? []) marks.push(lyricText(lyric))
   if (e.blend) marks.push('blend')
+  for (const x of e.extra ?? [])
+    marks.push(`xml${x.pitch === undefined ? '' : `[${name(x.pitch)}]`}=${keptText(x.xml)}`)
   return marks.length ? `${out};${marks.join(';')}` : out
 }
 
@@ -320,6 +326,12 @@ function readMark(e: NoteEvent, mark: string): void {
     ;(e.lyric ??= []).push(readLyric(lyric[1]!, lyric[2] ?? '', value))
     return
   }
+  const xml = /^xml(?:\[([^\]]+)\])?$/.exec(name)
+  if (xml) {
+    const kept = { xml: readText(value) }
+    ;(e.extra ??= []).push(xml[1] === undefined ? kept : { ...kept, pitch: readPitch(xml[1]) })
+    return
+  }
   switch (name) {
     case 'hairpin':
       e.hairpin = oneOf(value, ['cresc', 'dim', 'end'] as const, 'a hairpin')
@@ -363,6 +375,9 @@ function readMark(e: NoteEvent, mark: string): void {
           pedal: oneOf(pedal ?? '', ['down', 'up', 'change'] as const, 'a pedal mark'),
         }
       })
+      return
+    case 'soundLevel':
+      e.soundLevel = readNumber(value)
       return
   }
   if (!lenient) fail(`"${name}" is not a mark`)
@@ -426,7 +441,10 @@ export function writeBar(b: Bar): string {
   if (b.timeSig) out.push(`timeSig=${b.timeSig[0]}/${b.timeSig[1]}`)
   if (b.partial !== undefined) out.push(`partial=${num(b.partial)}`)
   if (b.tempo !== undefined) out.push(`tempo=${num(b.tempo)}`)
-  if (b.ramp) out.push(`ramp=${num(b.ramp.bpm)}:${num(b.ramp.bars)}`)
+  if (b.ramp)
+    out.push(
+      `ramp=${num(b.ramp.bpm)}:${num(b.ramp.bars)}${b.ramp.at === undefined ? '' : `:${num(b.ramp.at)}`}`,
+    )
   if (b.tempoAt) out.push(`tempoAt=${b.tempoAt.map((t) => `${num(t.at)}:${num(t.bpm)}`).join(',')}`)
   if (b.segno) out.push('segno')
   if (b.coda) out.push('coda')
@@ -437,8 +455,16 @@ export function writeBar(b: Bar): string {
   if (b.fine) out.push('fine')
   if (b.toCoda) out.push('toCoda')
   if (b.jump) out.push(`jump=${b.jump}`)
+  for (const x of b.extra ?? []) out.push(`xml[${x.track}]@${x.at}=${keptText(x.xml)}`)
   return out.join(' ')
 }
+const KEPT_BAR_XML = /^xml\[([^\]]+)\]@([^=]*)=([\s\S]*)$/
+
+/** Whether a bar or note keeps a MusicXML element (2.1: Kept MusicXML elements). */
+export const keepsXml = (doc: MusicDoc) =>
+  doc.sections.some((s) =>
+    s.bars.some((b) => b.extra || Object.values(b.notes).some((es) => es.some((e) => e.extra))),
+  )
 
 type BarMarks = Omit<Bar, 'notes' | 'patterns'>
 
@@ -448,6 +474,12 @@ export function readBar(line: string): BarMarks {
   for (const token of split(line, ' ')) {
     if ((BAR_FLAGS as readonly string[]).includes(token)) {
       bar[token as (typeof BAR_FLAGS)[number]] = true
+      continue
+    }
+    const kept = KEPT_BAR_XML.exec(token)
+    if (kept) {
+      const at = readInt(kept[2]!)
+      ;(bar.extra ??= []).push({ track: kept[1]!, at, xml: readText(kept[3]!) })
       continue
     }
     const mark = /^(key|timeSig|partial|tempo|ramp|tempoAt|ending|repeatEnd|jump)=(.*)$/.exec(token)
@@ -485,8 +517,9 @@ export function readBar(line: string): BarMarks {
         bar.tempo = readNumber(value)
         break
       case 'ramp': {
-        const [bpm, bars] = value.split(':')
+        const [bpm, bars, at] = value.split(':')
         bar.ramp = { bpm: readNumber(bpm!), bars: readNumber(bars ?? '') }
+        if (at !== undefined) bar.ramp.at = readNumber(at)
         break
       }
       case 'tempoAt':
@@ -696,7 +729,7 @@ function envelope(doc: MusicDoc): Record<string, unknown> {
     format: 'gladmusic',
     schema: FILE_SCHEMA,
     // the lowest version that holds the song: 2.1 for kept sounds, else 2.0 (format-ops.md, Versions)
-    ...(doc.lyrics || doc.reference || doc.tracks.some((t) => t.instrument.voice)
+    ...(doc.lyrics || doc.reference || doc.tracks.some((t) => t.instrument.voice) || keepsXml(doc)
       ? { minor: VOICE_MINOR }
       : {}),
     synth: doc.synth ?? SYNTH_VERSION,

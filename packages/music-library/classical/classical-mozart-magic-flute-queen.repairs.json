@@ -90,9 +90,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 89 is outside choir's range 48-84",
+        "message": "pitch 89 is outside choir's range 40-84",
         "value": 89,
-        "min": 48,
+        "min": 40,
         "max": 84,
         "preset": "choir",
         "note": 5,
@@ -103,9 +103,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 86 is outside choir's range 48-84",
+        "message": "pitch 86 is outside choir's range 40-84",
         "value": 86,
-        "min": 48,
+        "min": 40,
         "max": 84,
         "preset": "choir",
         "note": 7,
@@ -116,9 +116,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 89 is outside choir's range 48-84",
+        "message": "pitch 89 is outside choir's range 40-84",
         "value": 89,
-        "min": 48,
+        "min": 40,
         "max": 84,
         "preset": "choir",
         "note": 5,
@@ -129,9 +129,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 86 is outside choir's range 48-84",
+        "message": "pitch 86 is outside choir's range 40-84",
         "value": 86,
-        "min": 48,
+        "min": 40,
         "max": 84,
         "preset": "choir",
         "note": 7,
@@ -142,9 +142,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 89 is outside choir's range 48-84",
+        "message": "pitch 89 is outside choir's range 40-84",
         "value": 89,
-        "min": 48,
+        "min": 40,
         "max": 84,
         "preset": "choir",
         "note": 5,
@@ -155,9 +155,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 86 is outside choir's range 48-84",
+        "message": "pitch 86 is outside choir's range 40-84",
         "value": 86,
-        "min": 48,
+        "min": 40,
         "max": 84,
         "preset": "choir",
         "note": 7,
@@ -168,9 +168,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 89 is outside choir's range 48-84",
+        "message": "pitch 89 is outside choir's range 40-84",
         "value": 89,
-        "min": 48,
+        "min": 40,
         "max": 84,
         "preset": "choir",
         "note": 5,
@@ -181,9 +181,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 86 is outside choir's range 48-84",
+        "message": "pitch 86 is outside choir's range 40-84",
         "value": 86,
-        "min": 48,
+        "min": 40,
         "max": 84,
         "preset": "choir",
         "note": 7,
@@ -207,9 +207,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 48 is outside clarinet's range 50-94",
+        "message": "pitch 48 is outside clarinet's range 49-94",
         "value": 48,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 4,
@@ -220,9 +220,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 48 is outside clarinet's range 50-94",
+        "message": "pitch 48 is outside clarinet's range 49-94",
         "value": 48,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 5,
@@ -233,9 +233,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 48 is outside clarinet's range 50-94",
+        "message": "pitch 48 is outside clarinet's range 49-94",
         "value": 48,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 6,
@@ -324,9 +324,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 48 is outside clarinet's range 50-94",
+        "message": "pitch 48 is outside clarinet's range 49-94",
         "value": 48,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 3,
@@ -350,9 +350,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 48 is outside clarinet's range 50-94",
+        "message": "pitch 48 is outside clarinet's range 49-94",
         "value": 48,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 3,
@@ -402,9 +402,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 46 is outside clarinet's range 50-94",
+        "message": "pitch 46 is outside clarinet's range 49-94",
         "value": 46,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 3,
@@ -415,9 +415,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 48 is outside clarinet's range 50-94",
+        "message": "pitch 48 is outside clarinet's range 49-94",
         "value": 48,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 4,
@@ -467,9 +467,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 41 is outside clarinet's range 50-94",
+        "message": "pitch 41 is outside clarinet's range 49-94",
         "value": 41,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 1,
@@ -532,9 +532,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 86 is outside choir's range 48-84",
+        "message": "pitch 86 is outside choir's range 40-84",
         "value": 86,
-        "min": 48,
+        "min": 40,
         "max": 84,
         "preset": "choir",
         "note": 5,
@@ -545,9 +545,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 86 is outside choir's range 48-84",
+        "message": "pitch 86 is outside choir's range 40-84",
         "value": 86,
-        "min": 48,
+        "min": 40,
         "max": 84,
         "preset": "choir",
         "note": 5,
@@ -558,9 +558,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 86 is outside choir's range 48-84",
+        "message": "pitch 86 is outside choir's range 40-84",
         "value": 86,
-        "min": 48,
+        "min": 40,
         "max": 84,
         "preset": "choir",
         "note": 5,
@@ -571,9 +571,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 86 is outside choir's range 48-84",
+        "message": "pitch 86 is outside choir's range 40-84",
         "value": 86,
-        "min": 48,
+        "min": 40,
         "max": 84,
         "preset": "choir",
         "note": 7,
@@ -791,69 +791,31 @@
       }
     ],
     "deviations": [
-      { "kind": "approximated", "part": "flauti:", "what": "GM Flute mapped to flute" },
+      {
+        "kind": "approximated",
+        "part": "flauti:",
+        "what": "GM Flute mapped to flute"
+      },
       {
         "kind": "approximated",
         "part": "flauti:",
         "measure": 82,
         "what": "chord velocities differ; highest velocity used for the stem"
       },
-      { "kind": "approximated", "part": "oboi:", "what": "GM Oboe mapped to clarinet" },
-      { "kind": "approximated", "part": "fagotti:", "what": "GM Bassoon mapped to clarinet" },
-      { "kind": "approximated", "part": "violino1:", "what": "GM Violin mapped to violin" },
       {
         "kind": "approximated",
-        "part": "violino1:",
-        "measure": 21,
-        "what": "end moved by 3.875 ticks"
+        "part": "oboi:",
+        "what": "GM Oboe mapped to clarinet"
+      },
+      {
+        "kind": "approximated",
+        "part": "fagotti:",
+        "what": "GM Bassoon mapped to clarinet"
       },
       {
         "kind": "approximated",
         "part": "violino1:",
-        "measure": 21,
-        "what": "onset moved by 3.875 ticks"
-      },
-      {
-        "kind": "approximated",
-        "part": "violino1:",
-        "measure": 21,
-        "what": "end moved by 2.875 ticks"
-      },
-      {
-        "kind": "approximated",
-        "part": "violino1:",
-        "measure": 21,
-        "what": "collapsed note duration extended to one grid step"
-      },
-      {
-        "kind": "approximated",
-        "part": "violino1:",
-        "measure": 21,
-        "what": "onset moved by 2.75 ticks"
-      },
-      {
-        "kind": "approximated",
-        "part": "violino1:",
-        "measure": 21,
-        "what": "end moved by 9.5 ticks"
-      },
-      {
-        "kind": "approximated",
-        "part": "violino1:",
-        "measure": 21,
-        "what": "collapsed note duration extended to one grid step"
-      },
-      {
-        "kind": "approximated",
-        "part": "violino1:",
-        "measure": 21,
-        "what": "onset moved by 1.375 ticks"
-      },
-      {
-        "kind": "approximated",
-        "part": "violino1:",
-        "measure": 21,
-        "what": "end moved by 8.125 ticks"
+        "what": "GM Violin mapped to violin"
       },
       {
         "kind": "approximated",
@@ -912,55 +874,55 @@
       {
         "kind": "approximated",
         "part": "violino1:",
-        "measure": 23,
+        "measure": 21,
         "what": "end moved by 3.875 ticks"
       },
       {
         "kind": "approximated",
         "part": "violino1:",
-        "measure": 23,
+        "measure": 21,
         "what": "onset moved by 3.875 ticks"
       },
       {
         "kind": "approximated",
         "part": "violino1:",
-        "measure": 23,
+        "measure": 21,
         "what": "end moved by 2.875 ticks"
       },
       {
         "kind": "approximated",
         "part": "violino1:",
-        "measure": 23,
+        "measure": 21,
         "what": "collapsed note duration extended to one grid step"
       },
       {
         "kind": "approximated",
         "part": "violino1:",
-        "measure": 23,
+        "measure": 21,
         "what": "onset moved by 2.75 ticks"
       },
       {
         "kind": "approximated",
         "part": "violino1:",
-        "measure": 23,
+        "measure": 21,
         "what": "end moved by 9.5 ticks"
       },
       {
         "kind": "approximated",
         "part": "violino1:",
-        "measure": 23,
+        "measure": 21,
         "what": "collapsed note duration extended to one grid step"
       },
       {
         "kind": "approximated",
         "part": "violino1:",
-        "measure": 23,
+        "measure": 21,
         "what": "onset moved by 1.375 ticks"
       },
       {
         "kind": "approximated",
         "part": "violino1:",
-        "measure": 23,
+        "measure": 21,
         "what": "end moved by 8.125 ticks"
       },
       {
@@ -1017,13 +979,75 @@
         "measure": 23,
         "what": "end moved by 8.125 ticks"
       },
-      { "kind": "approximated", "part": "violino2:", "what": "GM Violin mapped to violin" },
+      {
+        "kind": "approximated",
+        "part": "violino1:",
+        "measure": 23,
+        "what": "end moved by 3.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "violino1:",
+        "measure": 23,
+        "what": "onset moved by 3.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "violino1:",
+        "measure": 23,
+        "what": "end moved by 2.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "violino1:",
+        "measure": 23,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "violino1:",
+        "measure": 23,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "violino1:",
+        "measure": 23,
+        "what": "end moved by 9.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "violino1:",
+        "measure": 23,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "violino1:",
+        "measure": 23,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "violino1:",
+        "measure": 23,
+        "what": "end moved by 8.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "violino2:",
+        "what": "GM Violin mapped to violin"
+      },
       {
         "kind": "approximated",
         "part": "Track 7",
         "what": "GM Acoustic Grand Piano mapped to piano"
       },
-      { "kind": "approximated", "part": "violoncello:", "what": "GM Cello mapped to cello" },
+      {
+        "kind": "approximated",
+        "part": "violoncello:",
+        "what": "GM Cello mapped to cello"
+      },
       {
         "kind": "approximated",
         "part": "violoncello:",
@@ -1243,8 +1267,16 @@
         "part": "corni:shared",
         "what": "GM French Horn mapped to frenchHorn"
       },
-      { "kind": "approximated", "part": "trombe:shared", "what": "GM Trumpet mapped to trumpet" },
-      { "kind": "approximated", "part": "timpani:", "what": "GM Timpani mapped to timpani" },
+      {
+        "kind": "approximated",
+        "part": "trombe:shared",
+        "what": "GM Trumpet mapped to trumpet"
+      },
+      {
+        "kind": "approximated",
+        "part": "timpani:",
+        "what": "GM Timpani mapped to timpani"
+      },
       {
         "kind": "dropped",
         "part": "control track",
@@ -1397,7 +1429,11 @@
       "from": "Die Zauberflöte, K.620 — Der Hölle Rache · NEEDS REVIEW",
       "to": "Queen of the Night Aria — The Magic Flute, K. 620"
     },
-    { "field": "composer", "from": null, "to": "Wolfgang Amadeus Mozart" },
+    {
+      "field": "composer",
+      "from": null,
+      "to": "Wolfgang Amadeus Mozart"
+    },
     {
       "field": "key",
       "from": "F major",

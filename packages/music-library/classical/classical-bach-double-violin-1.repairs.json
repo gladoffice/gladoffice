@@ -57,15 +57,31 @@
     "status": "pending",
     "scoreIssues": [],
     "deviations": [
-      { "kind": "approximated", "part": "Track 2", "what": "GM Violin mapped to violin" },
-      { "kind": "approximated", "part": ":SoloViolinII", "what": "GM Violin mapped to violin" },
-      { "kind": "approximated", "part": "Track 4", "what": "GM Harpsichord mapped to harpsichord" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "what": "GM Violin mapped to violin"
+      },
+      {
+        "kind": "approximated",
+        "part": ":SoloViolinII",
+        "what": "GM Violin mapped to violin"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 4",
+        "what": "GM Harpsichord mapped to harpsichord"
+      },
       {
         "kind": "approximated",
         "part": ":ViolinII",
         "what": "GM Harpsichord mapped to harpsichord"
       },
-      { "kind": "approximated", "part": ":Viola", "what": "GM Harpsichord mapped to harpsichord" },
+      {
+        "kind": "approximated",
+        "part": ":Viola",
+        "what": "GM Harpsichord mapped to harpsichord"
+      },
       {
         "kind": "approximated",
         "part": ":Continuo",
@@ -75,43 +91,50 @@
         "kind": "dropped",
         "part": "control track",
         "measure": 1,
-        "what": "MIDI meta event 0x1 is not represented"
+        "what": "MIDI meta event 0x1 is not represented",
+        "explained": "harmless by rule: a MIDI meta event with no sound (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
         "part": "Track 2",
         "measure": 1,
-        "what": "MIDI meta event 0x4 is not represented"
+        "what": "MIDI meta event 0x4 is not represented",
+        "explained": "harmless by rule: a MIDI meta event with no sound (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
         "part": ":SoloViolinII",
         "measure": 1,
-        "what": "MIDI meta event 0x4 is not represented"
+        "what": "MIDI meta event 0x4 is not represented",
+        "explained": "harmless by rule: a MIDI meta event with no sound (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
         "part": "Track 4",
         "measure": 1,
-        "what": "MIDI meta event 0x4 is not represented"
+        "what": "MIDI meta event 0x4 is not represented",
+        "explained": "harmless by rule: a MIDI meta event with no sound (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
         "part": ":ViolinII",
         "measure": 1,
-        "what": "MIDI meta event 0x4 is not represented"
+        "what": "MIDI meta event 0x4 is not represented",
+        "explained": "harmless by rule: a MIDI meta event with no sound (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
         "part": ":Viola",
         "measure": 1,
-        "what": "MIDI meta event 0x4 is not represented"
+        "what": "MIDI meta event 0x4 is not represented",
+        "explained": "harmless by rule: a MIDI meta event with no sound (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
         "part": ":Continuo",
         "measure": 1,
-        "what": "MIDI meta event 0x4 is not represented"
+        "what": "MIDI meta event 0x4 is not represented",
+        "explained": "harmless by rule: a MIDI meta event with no sound (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
@@ -145,7 +168,11 @@
       "from": "Concerto for 2 Violins, BWV 1043 — I Vivace · NEEDS REVIEW",
       "to": "Double Violin Concerto, BWV 1043, I Vivace"
     },
-    { "field": "composer", "from": null, "to": "Johann Sebastian Bach" },
+    {
+      "field": "composer",
+      "from": null,
+      "to": "Johann Sebastian Bach"
+    },
     {
       "track": "midi-4-3",
       "from": "Harpsichord",

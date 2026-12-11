@@ -10,7 +10,8 @@
  * Colorize model until its pack is published (docs/spec/image-editor.md, Colorize), and its
  * Smart Denoise model until its pack is published (docs/spec/image-editor.md, Smart Denoise), and the
  * video templates' motion previews until their first pack is published (docs/spec/
- * architecture.md, Templates, Motion previews); then remove its folder.
+ * architecture.md, Templates, Motion previews), and the classical MusicXML scores until their
+ * first pack is published (docs/spec/music-library.md, MusicXML pack); then remove its folder.
  */
 export const OPTIONAL_FOLDERS = [
   'packages/model-library/files/',
@@ -20,6 +21,7 @@ export const OPTIONAL_FOLDERS = [
   'packages/cutout/colorize/',
   'packages/cutout/denoise/',
   'packages/templates/assets/motion/',
+  'packages/music-library/library/scores/',
 ]
 
 /** Whether a repository-relative path is in an optional packed folder. */

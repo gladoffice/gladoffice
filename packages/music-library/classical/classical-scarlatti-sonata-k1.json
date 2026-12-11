@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-scarlatti-sonata-k1",
+  "name": "Sonata in D minor, K. 1",
+  "popularity": 18,
+  "verification": "single-source",
+  "work": "Keyboard Sonata in D minor, K. 1",
+  "composer": "Domenico Scarlatti",
+  "description": "A nimble keyboard sonata for piano in D minor, full of crisp repeated figures and hand crossings. Good for a lively, focused background.",
+  "sourceNote": "Keyboard Sonata in D minor, K. 1. Piano 1, Piano 2. From PDMX v9 / MuseScore 6219638; Sonata in D minor K.1; archive mxl/4/0/Qme1oJsp3c9L8EQAy3fQeB1gUCV6WJPuZ8GxpTP9iE1p2T.mxl (CC0).",
+  "style": "baroque",
+  "key": "D minor",
+  "moods": ["flowing", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk2/scarlatti-sonata-k1.gladmusic"
+}

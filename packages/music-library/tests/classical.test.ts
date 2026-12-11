@@ -17,19 +17,26 @@ import {
   checkScore,
   composersText,
   durationTicks,
+  musicXmlText,
   parseMusicFile,
   type MusicDoc,
 } from '@gladoffice/music-core'
 import { readEvents, writeEvents } from '@gladoffice/music-core/file-text'
-import { classicalStyleId, pieceFile, type LibraryCatalog } from '../src/catalog'
+import { classicalStyleId, pieceFile } from '../src/catalog'
+import { servedCatalog, servedSearch } from './served'
 import { readIndex, writeIndex } from '../scripts/library-files'
 import { labelled } from '../scripts/tags'
+import { scoreFile } from '../scripts/classical-scores'
 import {
+  AI_TRANSCRIBED,
   addClassical,
+  aiPrint,
   classicalMetas,
   classicalProblems,
   classicalStyles,
+  checkVerification,
   renameTracks,
+  VERIFICATIONS,
 } from '../scripts/classical'
 import { selectReadyEncodings } from '../scripts/classical-batches'
 import { partNames } from '../scripts/part-names'
@@ -97,7 +104,7 @@ describe('classical pieces', () => {
   })
 
   it('the two ready encoding batches ship 231 scores with work, period and source credits', () => {
-    const metas = classicalMetas().filter((meta) => meta.work)
+    const metas = classicalMetas().filter((meta) => meta.work && !/^bulk\d/.test(meta.from))
     expect(metas).toHaveLength(231)
     const batches = { top200: 0, top500: 0 }
     for (const meta of metas) {
@@ -417,9 +424,7 @@ describe('classical pieces', () => {
   })
 
   it('classical pieces are in the catalogue with their composer as author', () => {
-    const catalog = JSON.parse(
-      readFileSync(join(PACKAGE, 'library', 'catalog.json'), 'utf8'),
-    ) as LibraryCatalog
+    const catalog = servedCatalog()
     const metas = classicalMetas()
     expect(metas.map((meta) => meta.id)).toContain(ID)
     for (const meta of metas) {
@@ -468,12 +473,11 @@ describe('classical pieces', () => {
     } finally {
       rmSync(dir, { recursive: true, force: true })
     }
-  })
+    // it re-adds a piece to a copy of the whole library: slow with ~640 classical pieces
+  }, 300_000)
 
   it("a classical description is the listener's, with the source note kept beside it", () => {
-    const { descriptions } = JSON.parse(
-      readFileSync(join(PACKAGE, 'library', 'search.json'), 'utf8'),
-    ) as { descriptions: Record<string, string> }
+    const { descriptions } = servedSearch()
     const archive = /PDMX|MuseScore|Mutopia|OpenScore|measure ordinals|\(CC0\)|public-domain\)/
     for (const meta of classicalMetas()) {
       expect(meta.sourceNote?.trim(), meta.id).toBeTruthy()
@@ -483,10 +487,61 @@ describe('classical pieces', () => {
     }
   })
 
+  it('every classical piece says how its notes were verified', () => {
+    for (const meta of classicalMetas()) expect(VERIFICATIONS, meta.id).toContain(meta.verification)
+    const [meta] = classicalMetas().filter((m) => m.id === ID)
+    expect(() => checkVerification({ ...meta!, verification: undefined! })).toThrow(/verification/)
+  })
+
+  it('an AI-transcribed piece names one print in its meta and record, and only in tier 1 or 2', () => {
+    const [meta] = classicalMetas().filter((m) => m.id === ID)
+    const print = 'Christmas Carols New and Old, Novello, Ewer and Co., pp. 164-165'
+    const ai = { ...meta!, aiTranscribedFrom: print, verification: 'single-source' as const }
+    expect(aiPrint(meta!, {})).toBeUndefined()
+    expect(aiPrint(ai, { aiTranscription: { print, tier: 2 } })).toBe(print)
+    expect(() => aiPrint(ai, {})).toThrow(/same AI-read print/)
+    expect(() => aiPrint(meta!, { aiTranscription: { print, tier: 1 } })).toThrow(/same/)
+    expect(() => aiPrint(ai, { aiTranscription: { print: 'another', tier: 1 } })).toThrow(/same/)
+    expect(() => aiPrint(ai, { aiTranscription: { print, tier: 3 } })).toThrow(/tier 1 or 2/)
+    expect(() =>
+      aiPrint({ ...ai, verification: 'curated' }, { aiTranscription: { print, tier: 1 } }),
+    ).toThrow(/cross-checked or single-source/)
+    for (const m of classicalMetas().filter((m) => m.aiTranscribedFrom)) {
+      const own = JSON.parse(
+        readFileSync(join(PACKAGE, 'classical', `${m.id}.repairs.json`), 'utf8'),
+      )
+      expect(aiPrint(m, own), m.id).toBe(m.aiTranscribedFrom)
+      const piece = parseMusicFile(readFileSync(join(PACKAGE, 'library', pieceFile(m.id))))
+      expect(piece.meta.description, m.id).toBe(`${AI_TRANSCRIBED}: ${m.aiTranscribedFrom}.`)
+      const entry = servedCatalog().pieces.find((p) => p.id === m.id)
+      expect(entry?.aiTranscribedFrom, m.id).toBe(m.aiTranscribedFrom)
+    }
+  })
+
+  it("an AI-transcribed piece's MusicXML score file says it was transcribed by AI from its print", async () => {
+    const xml = `<?xml version="1.0"?><score-partwise version="4.0"><part-list><score-part id="P1"><part-name>Voice</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>1</divisions><time><beats>4</beats><beat-type>4</beat-type></time></attributes><note><pitch><step>C</step><octave>4</octave></pitch><duration>4</duration><type>whole</type></note></measure></part></score-partwise>`
+    const identity = {
+      title: 'I Saw Three Ships',
+      composer: 'John Stainer',
+      rights: 'Public domain composition.',
+      date: '2026-12-11',
+      description: 'Changes: the identification only.',
+    }
+    const plain = await musicXmlText(await scoreFile(new TextEncoder().encode(xml), identity))
+    expect(plain).not.toContain(AI_TRANSCRIBED)
+    const ai = await musicXmlText(
+      await scoreFile(new TextEncoder().encode(xml), {
+        ...identity,
+        aiTranscribedFrom: 'Novello, 1888',
+      }),
+    )
+    expect(ai).toContain(
+      `<encoding-description>${AI_TRANSCRIBED}: Novello, 1888. Changes: the identification only.</encoding-description>`,
+    )
+  })
+
   it('classical key corrections are listed in the record and change no notes', () => {
-    const catalog = JSON.parse(
-      readFileSync(join(PACKAGE, 'library', 'catalog.json'), 'utf8'),
-    ) as LibraryCatalog
+    const catalog = servedCatalog()
     const keyOf = (id: string) => catalog.pieces.find((p) => p.id === id)!.key
     expect(keyOf('classical-beethoven-moonlight-1')).toBe('C# minor')
     expect(keyOf('classical-beethoven-moonlight-3')).toBe('C# minor')

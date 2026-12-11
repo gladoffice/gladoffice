@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-invention-5",
+  "name": "Invention No. 5 in E-flat major, BWV 776",
+  "popularity": 22,
+  "verification": "single-source",
+  "work": "Invention No. 5 in E-flat major, BWV 776",
+  "composer": "Johann Sebastian Bach",
+  "description": "A two-part invention for piano in E-flat major, a broad melody against a busy running counter-voice. Good for study or a steady, focused background.",
+  "sourceNote": "Invention No. 5 in E-flat major, BWV 776. Flügel 1, Flügel 2. From PDMX v9 / MuseScore 5959406; J. S. Bach - Invention No. 5 in Eb-Major BWV 776 (real audio); archive mxl/2/21/QmcgPrR41ikm5Ci6ABVf4r58KCVov3VKepGZTgAnGRCoPD.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/bach-invention-5.gladmusic"
+}

@@ -3,6 +3,7 @@
   "id": "classical-bach-prelude-cello-2",
   "name": "Cello Suite No. 2, BWV 1008, I Prelude",
   "popularity": 38,
+  "verification": "single-source",
   "work": "Cello Suite No.2, BWV 1008 — Prelude",
   "composer": "Johann Sebastian Bach",
   "description": "A lone cello opens this D minor suite with a slow prelude in triple time. Its reflective character suits the closing moments of a video.",
@@ -11,6 +12,6 @@
   "moods": ["calm", "reflective"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top500/bach-prelude-cello-2.gladmusic",
+  "from": "reimport-a/bach-prelude-cello-2.gladmusic",
   "key": "D minor"
 }

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schumann-soldiers-march",
+  "name": "Soldiers' March — Album for the Young, Op. 68 No. 2",
+  "popularity": 45,
+  "verification": "single-source",
+  "work": "Album for the Young, Op. 68 No. 2, Soldatenmarsch",
+  "composer": "Robert Schumann",
+  "description": "A short, crisp piano march in G major with dotted rhythms and firm chords. Good for study, a cheerful parade or a light background.",
+  "sourceNote": "Album for the Young, Op. 68 No. 2. Piano. From PDMX v9 / MuseScore 5860733; Schumann - Album for the Young Op. 68 No. 2 Soldiers Marching; archive mxl/10/23/QmShZjqEGhJ7ehVM5mcPQhHUwT9jRioyVeBKSp8TXw1NQN.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk6/schumann-soldiers-march.gladmusic"
+}

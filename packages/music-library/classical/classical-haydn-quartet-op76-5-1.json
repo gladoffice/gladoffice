@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-haydn-quartet-op76-5-1",
+  "name": "String Quartet, Op. 76 No. 5, I Allegretto",
+  "popularity": 22,
+  "verification": "single-source",
+  "work": "String Quartet in D major, Op. 76 No. 5, I Allegretto",
+  "composer": "Joseph Haydn",
+  "description": "A graceful opening movement for string quartet in D major, a gentle siciliano-like theme turning brisk and lively. Good for elegant receptions or study.",
+  "sourceNote": "String Quartet in D major, Op. 76 No. 5, I Allegretto. P1, P2, P3, P4. From PDMX v9 / MuseScore 86443; Joseph Haydn - String quartet - Op. 76 no.5 in D major - Movement I; archive mxl/2/39/QmcQDD6PV2KCFJBaUVjoTFQekazbwYCWs494TnWEFAhVrY.mxl (CC0).",
+  "style": "classical-era",
+  "trackNames": {
+    "track1": "Violin I",
+    "track2": "Violin II",
+    "track3": "Viola",
+    "track4": "Cello"
+  },
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/haydn-quartet-op76-5-1.gladmusic"
+}

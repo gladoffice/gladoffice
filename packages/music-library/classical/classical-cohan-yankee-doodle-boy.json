@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-cohan-yankee-doodle-boy",
+  "name": "The Yankee Doodle Boy",
+  "popularity": 65,
+  "verification": "single-source",
+  "work": "The Yankee Doodle Boy (Yankee Doodle Dandy)",
+  "composer": "George M. Cohan",
+  "description": "A jaunty patriotic song for voice and piano, brash and cheerful. Good for parades, holiday celebrations and vintage stage scenes.",
+  "sourceNote": "The Yankee Doodle Boy (Yankee Doodle Dandy). Voice, Piano 1, Piano 2. From PDMX v9 / MuseScore 5379880; The Yankee Doodle Boy; archive mxl/10/27/QmSJxtnA1zosgZP4kWep6iiNPkZEmsKZNJnsZ9m5pmawj6.mxl (CC0).",
+  "style": "early-20th-century",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/cohan-yankee-doodle-boy.gladmusic"
+}

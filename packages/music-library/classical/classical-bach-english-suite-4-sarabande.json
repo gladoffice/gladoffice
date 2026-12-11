@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-english-suite-4-sarabande",
+  "name": "English Suite No. 4, BWV 809, IV Sarabande",
+  "popularity": 11,
+  "verification": "single-source",
+  "work": "English Suite No. 4 in F major, BWV 809, IV Sarabande",
+  "composer": "Johann Sebastian Bach",
+  "description": "A slow, stately sarabande for harpsichord with richly ornamented lines. Calm and dignified, good for reflection or a quiet background.",
+  "sourceNote": "English Suite No. 4 in F major, BWV 809, IV Sarabande. Harpsichord 1, Harpsichord 2. From PDMX v9 / MuseScore 130390; BWV 809 English Suite IV Sarabande; archive mxl/6/26/QmNjdQfSgExXEgbFNPFze8jDWhc2PePv8ozYUrgGveYcpC.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk4/bach-english-suite-4-sarabande.gladmusic"
+}

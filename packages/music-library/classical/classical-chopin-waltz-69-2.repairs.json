@@ -91,7 +91,11 @@
       "from": "Waltz in B minor, Op.69 No.2 · NEEDS REVIEW",
       "to": "Waltz in B minor, Op. 69 No. 2"
     },
-    { "field": "composer", "from": "Frédéric François Chopin", "to": "Frédéric Chopin" },
+    {
+      "field": "composer",
+      "from": "Frédéric François Chopin",
+      "to": "Frédéric Chopin"
+    },
     {
       "field": "key",
       "from": "D major",

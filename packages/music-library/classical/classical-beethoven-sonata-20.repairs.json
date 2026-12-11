@@ -57,45 +57,154 @@
     "status": "pending",
     "scoreIssues": [],
     "deviations": [
-      { "kind": "approximated", "part": "up", "what": "GM Acoustic Grand Piano mapped to piano" },
-      { "kind": "approximated", "part": "up", "measure": 4, "what": "end moved by 3.125 ticks" },
-      { "kind": "approximated", "part": "up", "measure": 4, "what": "onset moved by 1.75 ticks" },
-      { "kind": "approximated", "part": "up", "measure": 8, "what": "end moved by 3.125 ticks" },
-      { "kind": "approximated", "part": "up", "measure": 8, "what": "onset moved by 1.75 ticks" },
-      { "kind": "approximated", "part": "up", "measure": 35, "what": "onset moved by 3.125 ticks" },
-      { "kind": "approximated", "part": "up", "measure": 35, "what": "end moved by 0.875 ticks" },
-      { "kind": "approximated", "part": "up", "measure": 39, "what": "onset moved by 3.125 ticks" },
-      { "kind": "approximated", "part": "up", "measure": 39, "what": "end moved by 0.875 ticks" },
-      { "kind": "approximated", "part": "up", "measure": 42, "what": "onset moved by 3.125 ticks" },
-      { "kind": "approximated", "part": "up", "measure": 42, "what": "end moved by 3.125 ticks" },
-      { "kind": "approximated", "part": "up", "measure": 55, "what": "onset moved by 1.75 ticks" },
-      { "kind": "approximated", "part": "up", "measure": 55, "what": "end moved by 5.75 ticks" },
-      { "kind": "approximated", "part": "up", "measure": 55, "what": "onset moved by 3.125 ticks" },
-      { "kind": "approximated", "part": "up", "measure": 55, "what": "end moved by 3.125 ticks" },
-      { "kind": "approximated", "part": "up", "measure": 70, "what": "end moved by 3.125 ticks" },
-      { "kind": "approximated", "part": "up", "measure": 70, "what": "onset moved by 1.75 ticks" },
-      { "kind": "approximated", "part": "up", "measure": 74, "what": "onset moved by 3.125 ticks" },
-      { "kind": "approximated", "part": "up", "measure": 74, "what": "end moved by 0.875 ticks" },
+      {
+        "kind": "approximated",
+        "part": "up",
+        "what": "GM Acoustic Grand Piano mapped to piano"
+      },
+      {
+        "kind": "approximated",
+        "part": "up",
+        "measure": 4,
+        "what": "end moved by 3.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "up",
+        "measure": 4,
+        "what": "onset moved by 1.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "up",
+        "measure": 8,
+        "what": "end moved by 3.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "up",
+        "measure": 8,
+        "what": "onset moved by 1.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "up",
+        "measure": 35,
+        "what": "onset moved by 3.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "up",
+        "measure": 35,
+        "what": "end moved by 0.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "up",
+        "measure": 39,
+        "what": "onset moved by 3.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "up",
+        "measure": 39,
+        "what": "end moved by 0.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "up",
+        "measure": 42,
+        "what": "onset moved by 3.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "up",
+        "measure": 42,
+        "what": "end moved by 3.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "up",
+        "measure": 55,
+        "what": "onset moved by 1.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "up",
+        "measure": 55,
+        "what": "end moved by 5.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "up",
+        "measure": 55,
+        "what": "onset moved by 3.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "up",
+        "measure": 55,
+        "what": "end moved by 3.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "up",
+        "measure": 70,
+        "what": "end moved by 3.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "up",
+        "measure": 70,
+        "what": "onset moved by 1.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "up",
+        "measure": 74,
+        "what": "onset moved by 3.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "up",
+        "measure": 74,
+        "what": "end moved by 0.875 ticks"
+      },
       {
         "kind": "approximated",
         "part": "up",
         "measure": 102,
         "what": "onset moved by 3.125 ticks"
       },
-      { "kind": "approximated", "part": "up", "measure": 102, "what": "end moved by 0.875 ticks" },
+      {
+        "kind": "approximated",
+        "part": "up",
+        "measure": 102,
+        "what": "end moved by 0.875 ticks"
+      },
       {
         "kind": "approximated",
         "part": "up",
         "measure": 106,
         "what": "onset moved by 3.125 ticks"
       },
-      { "kind": "approximated", "part": "up", "measure": 106, "what": "end moved by 0.875 ticks" },
-      { "kind": "approximated", "part": "down", "what": "GM Acoustic Grand Piano mapped to piano" },
+      {
+        "kind": "approximated",
+        "part": "up",
+        "measure": 106,
+        "what": "end moved by 0.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "down",
+        "what": "GM Acoustic Grand Piano mapped to piano"
+      },
       {
         "kind": "dropped",
         "part": "Track 0",
         "measure": 1,
-        "what": "MIDI meta event 0x1 is not represented"
+        "what": "MIDI meta event 0x1 is not represented",
+        "explained": "harmless by rule: a MIDI meta event with no sound (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
@@ -117,6 +226,10 @@
       "from": "Piano Sonata No.20, Op.49 No.2 — I Allegro ma non troppo · NEEDS REVIEW",
       "to": "Piano Sonata No. 20, Op. 49 No. 2, I Allegro ma non troppo"
     },
-    { "field": "composer", "from": null, "to": "Ludwig van Beethoven" }
+    {
+      "field": "composer",
+      "from": null,
+      "to": "Ludwig van Beethoven"
+    }
   ]
 }

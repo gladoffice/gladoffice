@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-stanley-voluntary-op6-5",
+  "name": "Voluntary, Op. 6 No. 5",
+  "popularity": 22,
+  "verification": "single-source",
+  "work": "Ten Voluntaries, Op. 6, No. 5",
+  "composer": "John Stanley",
+  "description": "An organ voluntary in contrasting slow and quick sections, stately and bright. Festive and ceremonial, suits services or processions.",
+  "sourceNote": "Ten Voluntaries, Op. 6, No. 5. Organ 1, Organ 2. From PDMX v9 / MuseScore 1814311; Voluntary V from Opus 6; archive mxl/1/30/QmbLzLqATtJaZXMUYdZFbWSqzRnwedmwX6W77FtLnAexSN.mxl (public-domain).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk4/stanley-voluntary-op6-5.gladmusic"
+}

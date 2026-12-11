@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-barsanti-lord-aboynes-welcome",
+  "name": "Lord Aboyne's Welcome (Cumbernauld House)",
+  "popularity": 10,
+  "verification": "single-source",
+  "work": "Lord Aboyne's Welcome, or Cumbernauld House — A Collection of Old Scots Tunes",
+  "composer": "Francesco Barsanti",
+  "description": "A tender Scots air set for violin with a bass line on cello, simple and songlike. Good for calm, wistful or pastoral moments.",
+  "sourceNote": "Lord Aboyne's Welcome, or Cumbernauld House — A Collection of Old Scots Tunes. Treble Viol, Viola da gamba. From PDMX v9 / MuseScore 1847866; Lord Aboyne's Welcome or Cumbernauld House; archive mxl/7/23/QmPhouUR7vKRmDS2A37cFLJRjXeUNmJneefLWwxHEmRBX8.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk3/barsanti-lord-aboynes-welcome.gladmusic"
+}

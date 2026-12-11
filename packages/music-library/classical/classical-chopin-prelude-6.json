@@ -3,6 +3,7 @@
   "id": "classical-chopin-prelude-6",
   "name": "Prelude in B minor, Op. 28 No. 6",
   "popularity": 34,
+  "verification": "single-source",
   "work": "Prelude in B minor, Op.28 No.6",
   "composer": "Frédéric Chopin",
   "description": "Three slow beats to the bar give this B minor piano prelude a gentle sway. It fits a pensive game scene or a quiet stretch of study.",
@@ -11,5 +12,5 @@
   "moods": ["calm", "reflective"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top500/chopin-prelude-6.gladmusic"
+  "from": "reimport-a/chopin-prelude-6.gladmusic"
 }

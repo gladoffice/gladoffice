@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-french-suite-1-menuet",
+  "name": "French Suite No. 1, BWV 812, Menuet",
+  "popularity": 20,
+  "verification": "single-source",
+  "work": "French Suite No. 1 in D minor, BWV 812, Menuet",
+  "composer": "Johann Sebastian Bach",
+  "description": "A poised minuet for piano in D minor, quiet and dignified in two clear voices. Good for study or a thoughtful background.",
+  "sourceNote": "French Suite No. 1 in D minor, BWV 812, Menuet. Piano 1, Piano 2. From PDMX v9 / MuseScore 6208745; Bach Johann Sebastian - Französische Suite Nr 1 4-Menuet; archive mxl/10/11/QmSbH1kKP65XUXsESMUb4tRchgZXuoykYUsPED13SuAS5y.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk2/bach-french-suite-1-menuet.gladmusic"
+}

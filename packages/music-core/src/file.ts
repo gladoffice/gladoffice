@@ -12,7 +12,7 @@ import {
   lyricVersionsProblem,
   type LyricVersions,
 } from './lyric-versions'
-import { BAR_KEY, MusicFileError, readMusicFileText, writeMusicText } from './file-text'
+import { BAR_KEY, MusicFileError, keepsXml, readMusicFileText, writeMusicText } from './file-text'
 import { FILE_MINOR, FILE_SCHEMA, VOICE_MINOR } from './file-version'
 import { readMusicMeta } from './file-meta'
 import { sectionMixFields } from './section-mix'
@@ -59,12 +59,13 @@ export function barMisfit(
   bar: Bar,
   ticks: number,
   beats: number,
-): { tempoAt: number; late: boolean } | { chord: number } | null {
+): { tempoAt: number; late: boolean } | { chord: number } | { ramp: number } | null {
   const tempos = bar.tempoAt ?? []
   for (let i = 0; i < tempos.length; i++) {
     const late = tempos[i]!.at >= ticks
     if (late || (i > 0 && tempos[i]!.at <= tempos[i - 1]!.at)) return { tempoAt: i, late }
   }
+  if ((bar.ramp?.at ?? 0) >= ticks) return { ramp: bar.ramp!.at! }
   const chord = bar.chords?.find((c) => c.beat > beats)
   return chord ? { chord: chord.beat } : null
 }
@@ -123,6 +124,11 @@ const writtenAlter = z.union([
   z.literal(1),
   z.literal(2),
 ])
+/** A kept MusicXML element is data, never markup here (score-model.md, Kept MusicXML elements). */
+export const MAX_KEPT_XML = 4000
+export const MAX_KEPT_ON_NOTE = 16
+export const MAX_KEPT_IN_BAR = 256
+const keptXml = z.string().min(1).max(MAX_KEPT_XML)
 export const ornamentSchema = z.strictObject({
   type: z.enum(ORNAMENTS),
   upper: midi.optional(),
@@ -146,6 +152,12 @@ export const lyricSchema = z.strictObject({
 export const rampSchema = z.strictObject({
   bpm: bpmSchema,
   bars: z.number().int().min(1).max(512).describe('bars'),
+  at: z
+    .number()
+    .int()
+    .min(1)
+    .optional()
+    .describe('ticks from the bar start (192 a whole) where it starts; none: the bar start'),
 })
 
 export const noteEventSchema = z.strictObject({
@@ -187,6 +199,17 @@ export const noteEventSchema = z.strictObject({
     .max(LYRIC_VERSES * MAX_LYRIC_VERSIONS)
     .optional(),
   blend: z.literal(true).optional(),
+  soundLevel: z
+    .number()
+    .min(0)
+    .max(1.3)
+    .optional()
+    .describe('a dynamic level heard and not drawn: pp 0.25, p 0.4, mf 0.7, f 0.85, ff 1'),
+  extra: z
+    .array(z.strictObject({ xml: keptXml, pitch: midi.optional() }))
+    .min(1)
+    .max(MAX_KEPT_ON_NOTE)
+    .optional(),
 })
 
 export const patternSchema = z.discriminatedUnion('role', [
@@ -263,6 +286,21 @@ const barSchema = z.strictObject({
   fine: z.literal(true).optional(),
   toCoda: z.literal(true).optional(),
   coda: z.literal(true).optional(),
+  extra: z
+    .array(
+      z.strictObject({
+        track: z.string(),
+        at: z
+          .number()
+          .int()
+          .min(0)
+          .max(16 * 192),
+        xml: keptXml,
+      }),
+    )
+    .min(1)
+    .max(MAX_KEPT_IN_BAR)
+    .optional(),
 })
 
 /** Any JSON object, kept verbatim and never looked into (format-ops.md, File format). */
@@ -447,6 +485,11 @@ export function readMusicFile(input: Uint8Array | string): {
             `${field} needs "minor": ${VOICE_MINOR} (version 2.${VOICE_MINOR})`,
             field,
           )
+      if (minor < VOICE_MINOR && keepsXml(doc))
+        throw new MusicFileError(
+          `a kept MusicXML element needs "minor": ${VOICE_MINOR} (version 2.${VOICE_MINOR})`,
+          '',
+        )
       if (keepsVoices(doc)) {
         // kept sounds are 2.1: a 2.0 file with them is not one a 2.0 reader would open
         if (minor < VOICE_MINOR)
@@ -682,6 +725,8 @@ export function validateReferences(doc: MusicDoc): void {
           "tempoAt positions increase and lie inside the bar's ticks",
           `${barAt}.tempoAt[${misfit.tempoAt}]`,
         )
+      if (misfit && 'ramp' in misfit)
+        throw new MusicFileError("ramp.at lies inside the bar's ticks", `${barAt}.ramp.at`)
       if (misfit)
         throw new MusicFileError(
           `beat ${misfit.chord} is past the bar's ${beats} beats`,
@@ -693,6 +738,10 @@ export function validateReferences(doc: MusicDoc): void {
           throw new MusicFileError(`"${trackId}" is not a notes track`, `${barAt}.notes.${trackId}`)
         validateBarEvents(events, `${barAt}.notes.${trackId}`, versions)
       }
+      bar.extra?.forEach(({ track }, i) => {
+        if (tracks.get(track)?.kind !== 'notes')
+          throw new MusicFileError(`"${track}" is not a notes track`, `${barAt}.extra[${i}].track`)
+      })
     })
   })
   for (const [index, ref] of doc.form.entries())

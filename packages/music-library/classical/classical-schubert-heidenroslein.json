@@ -3,6 +3,7 @@
   "id": "classical-schubert-heidenroslein",
   "name": "Heidenröslein, D. 257",
   "popularity": 63,
+  "verification": "curated",
   "work": "Heidenröslein, D.257",
   "composer": "Franz Schubert",
   "description": "A short G major song for choir and piano, with a gentle two-beat pulse. Its bright, unhurried character suits a slideshow or a quiet video scene.",
@@ -11,5 +12,6 @@
   "moods": ["calm", "bright"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top200/schubert-heidenroslein.gladmusic"
+  "from": "reimport-a/schubert-heidenroslein.gladmusic",
+  "lyrics": ["de"]
 }

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-french-suite-4-menuet",
+  "name": "French Suite No. 4, BWV 815, Menuet",
+  "popularity": 18,
+  "verification": "single-source",
+  "work": "French Suite No. 4 in E-flat major, BWV 815, Menuet",
+  "composer": "Johann Sebastian Bach",
+  "description": "A short, graceful keyboard minuet for harpsichord in E-flat major. Good for beginners and gentle background.",
+  "sourceNote": "French Suite No. 4 in E-flat major, BWV 815, Menuet. Harpsichord 1, Harpsichord 2. From PDMX v9 / MuseScore 130188; BWV 815 French Suite IV Menuet; archive mxl/9/50/QmRwpbz6xJ6wcYyUaQnvP3hv1RRXxNjJVi2wVXoWmbXYo6.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk2/bach-french-suite-4-menuet.gladmusic"
+}

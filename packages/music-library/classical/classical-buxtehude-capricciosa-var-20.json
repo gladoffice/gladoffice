@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-buxtehude-capricciosa-var-20",
+  "name": "La Capricciosa, BuxWV 250, Variation 20",
+  "popularity": 8,
+  "verification": "single-source",
+  "work": "Aria La Capricciosa, BuxWV 250, Variation 20",
+  "composer": "Dietrich Buxtehude",
+  "description": "A brief harpsichord variation on a lively dance tune, full of quick figuration. Good for a short, sparkling interlude.",
+  "sourceNote": "Aria La Capricciosa, BuxWV 250, Variation 20. Harpsichord 1, Harpsichord 2. From PDMX v9 / MuseScore 5820731; Buxtehude - Var.XX: La Capricciosa. {Professional production score.}; archive mxl/9/18/QmREVBNHKhUsQAZLEvqf7Yeiq3WSB6eTMBBbNEzW1pGyxP.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk2/buxtehude-capricciosa-var-20.gladmusic"
+}

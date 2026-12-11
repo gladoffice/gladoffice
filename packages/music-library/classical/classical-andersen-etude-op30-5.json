@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-andersen-etude-op30-5",
+  "name": "Étude in D major, Op. 30 No. 5",
+  "popularity": 6,
+  "verification": "single-source",
+  "work": "24 Études for Flute, Op. 30 No. 5 in D major",
+  "composer": "Joachim Andersen",
+  "description": "A technical study for solo flute in D major, built on flowing passagework across the range. Suits flute practice or bright background.",
+  "sourceNote": "24 Études for Flute, Op. 30 No. 5 in D major. Flûte. From PDMX v9 / MuseScore 6180199; Joachim Andersen Etudes op. 30/5 in D; archive mxl/0/0/Qma1v5iEQ8CujWc1AKJfSePiEfzfpSb9mw7Pkroe6fqGP5.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/andersen-etude-op30-5.gladmusic"
+}

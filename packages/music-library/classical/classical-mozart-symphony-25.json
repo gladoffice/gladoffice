@@ -3,6 +3,7 @@
   "id": "classical-mozart-symphony-25",
   "name": "Symphony No. 25, K. 183, I Allegro con brio",
   "popularity": 73,
+  "verification": "single-source",
   "work": "Symphony No.25, K.183 — I Allegro con brio",
   "composer": "Wolfgang Amadeus Mozart",
   "description": "Clarinet, horn and strings give this symphony's opening movement a dark G minor color. The spirited Allegro gives a game intro or trailer a sense of urgency.",
@@ -20,5 +21,5 @@
     "midi-7-7": "Viola",
     "midi-8-8": "Cello and bass"
   },
-  "from": "top500/mozart-symphony-25.gladmusic"
+  "from": "reimport-a/mozart-symphony-25.gladmusic"
 }

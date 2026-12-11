@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-beethoven-sonata-30-iii",
+  "name": "Piano Sonata No. 30, Op. 109, III Gesangvoll, mit innigster Empfindung",
+  "popularity": 30,
+  "verification": "single-source",
+  "work": "Piano Sonata No. 30 in E major, Op. 109, III Gesangvoll, mit innigster Empfindung (theme and variations)",
+  "composer": "Ludwig van Beethoven",
+  "description": "A theme and variations for solo piano, opening with a serene hymn-like melody that grows through richly varied textures. Suited to reflective, attentive listening.",
+  "sourceNote": "Piano Sonata No. 30 in E major, Op. 109, III Gesangvoll, mit innigster Empfindung (theme and variations). Piano 1, Piano 2. From PDMX v9 / MuseScore 5928171; Beethoven - Sonata 30 Mvt.3. Op.109. {Professional production score.}; archive mxl/1/1/Qmb2qR4rkTmjeZBrZhSNWucfZzwmkFE7LZR53uwNwXzCA3.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk5/beethoven-sonata-30-iii.gladmusic"
+}

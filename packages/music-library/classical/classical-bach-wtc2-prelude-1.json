@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-wtc2-prelude-1",
+  "name": "Prelude in C major — The Well-Tempered Clavier II, BWV 870",
+  "popularity": 22,
+  "verification": "single-source",
+  "work": "Prelude and Fugue in C major, BWV 870, Prelude",
+  "composer": "Johann Sebastian Bach",
+  "description": "A stately harpsichord prelude in C major over a sustained bass, its voices unfolding in rich, calm counterpoint. Good for study or a steady background.",
+  "sourceNote": "Prelude and Fugue in C major, BWV 870, Prelude. Harp 1, Harp 2. From PDMX v9 / MuseScore 130940; BWV 870 The Well-Tempered Clavier Part II Praeludium I; archive mxl/3/56/QmdzeJmoabrPFEEbD4YWnWTs2gh57JehjvRMrtRsWroTh4.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/bach-wtc2-prelude-1.gladmusic"
+}

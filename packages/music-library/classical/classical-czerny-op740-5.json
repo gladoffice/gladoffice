@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-czerny-op740-5",
+  "name": "The Art of Finger Dexterity, Op. 740 No. 5",
+  "popularity": 12,
+  "verification": "single-source",
+  "work": "The Art of Finger Dexterity, Op. 740, No. 5",
+  "composer": "Carl Czerny",
+  "description": "A brisk piano study built on rapid running passages for finger independence. Good for practice and energetic background.",
+  "sourceNote": "The Art of Finger Dexterity, Op. 740, No. 5. Piano 1, Piano 2. From PDMX v9 / MuseScore 5982385; Czerny - The Art Of Finger Dexterity (Op. 740) - No. 5; archive mxl/12/40/QmUru5MPjtQhqocYpmQfwH4Pi6x2kM4MNxaHGPx8LNhAgq.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk2/czerny-op740-5.gladmusic"
+}

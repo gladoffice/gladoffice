@@ -3,6 +3,7 @@
   "id": "classical-joplin-maple-leaf",
   "name": "Maple Leaf Rag",
   "popularity": 84,
+  "verification": "single-source",
   "work": "Maple Leaf Rag",
   "composer": "Scott Joplin",
   "description": "A brisk rag for solo piano in A-flat major. Its bright two-beat bounce can carry a fast-moving animation or give a game scene a lift.",
@@ -11,5 +12,5 @@
   "moods": ["energetic", "bright"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top200/joplin-maple-leaf.gladmusic"
+  "from": "reimport-a/joplin-maple-leaf.gladmusic"
 }

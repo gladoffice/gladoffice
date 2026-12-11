@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-ballade-op10-2",
+  "name": "Ballade in D major, Op. 10 No. 2",
+  "popularity": 26,
+  "verification": "single-source",
+  "work": "Four Ballades, Op. 10, No. 2 in D major",
+  "composer": "Johannes Brahms",
+  "description": "A lyrical piano ballade in D major, gentle at first, with a restless, stormier middle. Thoughtful and warm, suits reflective or story-like scenes.",
+  "sourceNote": "Four Ballades, Op. 10, No. 2 in D major. Grand Piano 1, Grand Piano 2. From PDMX v9 / MuseScore 6349938; Brahms - Ballade Op 10 No 2; archive mxl/17/51/QmZWQbVD4e5eM8Vf9LRos1TmF8HFbg7QfTWm8EhjZTjD9n.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk4/brahms-ballade-op10-2.gladmusic"
+}

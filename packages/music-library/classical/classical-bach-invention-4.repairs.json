@@ -64,7 +64,16 @@
       "from": "Invention No.4 in D minor, BWV 775 · NEEDS REVIEW",
       "to": "Invention No. 4 in D minor, BWV 775"
     },
-    { "field": "composer", "from": null, "to": "Johann Sebastian Bach" },
-    { "field": "key", "from": "F major", "to": "D minor", "why": "Invention No. 4 is in D minor" }
+    {
+      "field": "composer",
+      "from": null,
+      "to": "Johann Sebastian Bach"
+    },
+    {
+      "field": "key",
+      "from": "F major",
+      "to": "D minor",
+      "why": "Invention No. 4 is in D minor"
+    }
   ]
 }

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-pearsall-lay-a-garland",
+  "name": "Lay a Garland",
+  "popularity": 22,
+  "verification": "single-source",
+  "work": "Lay a Garland, motet for eight-part choir",
+  "composer": "Robert Lucas de Pearsall",
+  "description": "A slow, unaccompanied motet for eight-part choir, rich and mournful in its close harmonies. Good for solemn or reflective moments.",
+  "sourceNote": "Lay a Garland, motet for eight-part choir. Sopran 1, Sopran 2, Alt 1, Alt 2, Tenor 1, Tenor 2, Bass 1, Bass 2. From PDMX v9 / MuseScore 5097304; Lay a garland; archive mxl/10/21/QmSgJs6kspXH9TcVsfCxyAES98uMaf8eEzC8LJvXYmfsBX.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk3/pearsall-lay-a-garland.gladmusic"
+}

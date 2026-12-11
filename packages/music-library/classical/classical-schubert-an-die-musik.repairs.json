@@ -55,11 +55,35 @@
     "status": "pending",
     "scoreIssues": [],
     "deviations": [
-      { "kind": "approximated", "part": "\\new", "what": "GM Clarinet mapped to clarinet" },
-      { "kind": "approximated", "part": "\\new", "measure": 4, "what": "end moved by 2.5 ticks" },
-      { "kind": "approximated", "part": "\\new", "measure": 4, "what": "onset moved by 2.5 ticks" },
-      { "kind": "approximated", "part": "\\new", "measure": 4, "what": "end moved by 0.125 ticks" },
-      { "kind": "approximated", "part": "\\new", "measure": 13, "what": "end moved by 2.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "\\new",
+        "what": "GM Clarinet mapped to clarinet"
+      },
+      {
+        "kind": "approximated",
+        "part": "\\new",
+        "measure": 4,
+        "what": "end moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "\\new",
+        "measure": 4,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "\\new",
+        "measure": 4,
+        "what": "end moved by 0.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "\\new",
+        "measure": 13,
+        "what": "end moved by 2.5 ticks"
+      },
       {
         "kind": "approximated",
         "part": "\\new",
@@ -90,7 +114,12 @@
         "measure": 16,
         "what": "end moved by 0.125 ticks"
       },
-      { "kind": "approximated", "part": "\\new", "measure": 24, "what": "end moved by 2.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "\\new",
+        "measure": 24,
+        "what": "end moved by 2.5 ticks"
+      },
       {
         "kind": "approximated",
         "part": "\\new",
@@ -103,7 +132,12 @@
         "measure": 24,
         "what": "end moved by 0.125 ticks"
       },
-      { "kind": "approximated", "part": "\\new", "measure": 33, "what": "end moved by 2.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "\\new",
+        "measure": 33,
+        "what": "end moved by 2.5 ticks"
+      },
       {
         "kind": "approximated",
         "part": "\\new",
@@ -134,19 +168,29 @@
         "measure": 36,
         "what": "end moved by 0.125 ticks"
       },
-      { "kind": "approximated", "part": "up", "what": "GM Acoustic Grand Piano mapped to piano" },
-      { "kind": "approximated", "part": "down", "what": "GM Acoustic Grand Piano mapped to piano" },
+      {
+        "kind": "approximated",
+        "part": "up",
+        "what": "GM Acoustic Grand Piano mapped to piano"
+      },
+      {
+        "kind": "approximated",
+        "part": "down",
+        "what": "GM Acoustic Grand Piano mapped to piano"
+      },
       {
         "kind": "dropped",
         "part": "control track",
         "measure": 1,
-        "what": "MIDI meta event 0x1 is not represented"
+        "what": "MIDI meta event 0x1 is not represented",
+        "explained": "harmless by rule: a MIDI meta event with no sound (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
         "part": "\\new",
         "measure": 1,
-        "what": "MIDI meta event 0x4 is not represented"
+        "what": "MIDI meta event 0x4 is not represented",
+        "explained": "harmless by rule: a MIDI meta event with no sound (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
@@ -158,7 +202,8 @@
         "kind": "dropped",
         "part": "up",
         "measure": 1,
-        "what": "MIDI meta event 0x4 is not represented"
+        "what": "MIDI meta event 0x4 is not represented",
+        "explained": "harmless by rule: a MIDI meta event with no sound (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
@@ -170,7 +215,8 @@
         "kind": "dropped",
         "part": "down",
         "measure": 1,
-        "what": "MIDI meta event 0x4 is not represented"
+        "what": "MIDI meta event 0x4 is not represented",
+        "explained": "harmless by rule: a MIDI meta event with no sound (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
@@ -186,7 +232,11 @@
       "from": "An die Musik, D.547 · NEEDS REVIEW",
       "to": "An die Musik, D. 547"
     },
-    { "field": "composer", "from": null, "to": "Franz Schubert" },
+    {
+      "field": "composer",
+      "from": null,
+      "to": "Franz Schubert"
+    },
     {
       "field": "key",
       "from": "C major",

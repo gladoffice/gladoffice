@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-ich-ruf-zu-dir-bwv639",
+  "name": "Ich ruf zu dir, Herr Jesu Christ, BWV 639",
+  "popularity": 45,
+  "verification": "single-source",
+  "work": "Chorale prelude Ich ruf zu dir, Herr Jesu Christ, BWV 639",
+  "composer": "Johann Sebastian Bach",
+  "description": "A short chorale prelude for organ, an ornamented melody over flowing inner voices and a steady pedal bass. Calm and prayerful; good for reflection.",
+  "sourceNote": "Chorale prelude Ich ruf zu dir, Herr Jesu Christ, BWV 639. Pipe Organ 1, Pipe Organ 2, Pipe Organ 3. From PDMX v9 / MuseScore 6304139; J. S. Bach - Ich ruf zu dir Herr Jesu Christ. BWV 639; archive mxl/3/41/QmdRFvVndRk2vEUif22HPU2VV8xNqdaszEt6xsVvfbprqj.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/bach-ich-ruf-zu-dir-bwv639.gladmusic"
+}

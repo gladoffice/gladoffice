@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-partita-3-gigue",
+  "name": "Partita No. 3, BWV 827, VII Gigue",
+  "popularity": 10,
+  "verification": "single-source",
+  "work": "Partita No. 3 in A minor, BWV 827, VII Gigue",
+  "composer": "Johann Sebastian Bach",
+  "description": "A spirited keyboard gigue for harpsichord in A minor, its leaping subject treated in lively imitation. Good for energetic study or upbeat background.",
+  "sourceNote": "Partita No. 3 in A minor, BWV 827, VII Gigue. Harp 1, Harp 2. From PDMX v9 / MuseScore 130604; BWV 827 Partita III Gigue; archive mxl/2/20/QmcFzQUMxoSHN3bPaaKQ7JS2XcQo7DvZ8sMDcW8NerQe8g.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/bach-partita-3-gigue.gladmusic"
+}

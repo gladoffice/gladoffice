@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-wtc2-prelude-9",
+  "name": "Prelude in E major — The Well-Tempered Clavier II, BWV 878",
+  "popularity": 13,
+  "verification": "single-source",
+  "work": "Prelude and Fugue in E major, BWV 878, Prelude",
+  "composer": "Johann Sebastian Bach",
+  "description": "A warm, flowing harpsichord prelude in E major in two repeated halves, gentle and pastoral in mood. Good for study or a peaceful background.",
+  "sourceNote": "Prelude and Fugue in E major, BWV 878, Prelude. Harp 1, Harp 2. From PDMX v9 / MuseScore 131065; BWV 878 The Well-Tempered Clavier Part II Praeludium IX; archive mxl/2/12/QmcBjF9Q8N3dQUwRPF2k9FqRmkV8AHwzgN5uYkHFA3TePs.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/bach-wtc2-prelude-9.gladmusic"
+}

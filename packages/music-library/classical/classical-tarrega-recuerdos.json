@@ -3,6 +3,7 @@
   "id": "classical-tarrega-recuerdos",
   "name": "Recuerdos de la Alhambra",
   "popularity": 72,
+  "verification": "single-source",
   "work": "Recuerdos de la Alhambra",
   "composer": "Francisco Tárrega",
   "description": "Solo nylon-string guitar sets a reflective mood in A minor. The gentle sway of triple time makes this piece a quiet backdrop for study or a podcast.",
@@ -11,6 +12,6 @@
   "moods": ["calm", "reflective"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top500/tarrega-recuerdos.gladmusic",
+  "from": "reimport-a/tarrega-recuerdos.gladmusic",
   "key": "A minor"
 }

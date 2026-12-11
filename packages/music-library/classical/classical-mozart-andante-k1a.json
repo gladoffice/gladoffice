@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mozart-andante-k1a",
+  "name": "Andante in C major, K. 1a",
+  "popularity": 25,
+  "verification": "single-source",
+  "work": "Andante in C major, K. 1a",
+  "composer": "Wolfgang Amadeus Mozart",
+  "description": "A tiny, simple piano piece in C major with a gentle, childlike melody. Good for beginners or a light interlude.",
+  "sourceNote": "Andante in C major, K. 1a. Piano 1, Piano 2. From PDMX v9 / MuseScore 5847348; W. A. Mozart Andante in C Major K1a.; archive mxl/7/51/QmPW5kiDM4MteJEvBfcYg9rW2GE2EUFMX8mm828QD3x8dy.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk2/mozart-andante-k1a.gladmusic"
+}

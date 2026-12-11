@@ -77,9 +77,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 43 is outside clarinet's range 50-94",
+        "message": "pitch 43 is outside clarinet's range 49-94",
         "value": 43,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 1,
@@ -90,67 +90,15 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 43 is outside clarinet's range 50-94",
+        "message": "pitch 43 is outside clarinet's range 49-94",
         "value": 43,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 2,
         "track": "track5",
         "section": "score",
         "bar": 7
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 49 is outside clarinet's range 50-94",
-        "value": 49,
-        "min": 50,
-        "max": 94,
-        "preset": "clarinet",
-        "note": 2,
-        "track": "track5",
-        "section": "score",
-        "bar": 12
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 49 is outside clarinet's range 50-94",
-        "value": 49,
-        "min": 50,
-        "max": 94,
-        "preset": "clarinet",
-        "note": 3,
-        "track": "track5",
-        "section": "score",
-        "bar": 12
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 49 is outside clarinet's range 50-94",
-        "value": 49,
-        "min": 50,
-        "max": 94,
-        "preset": "clarinet",
-        "note": 2,
-        "track": "track5",
-        "section": "score",
-        "bar": 14
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 49 is outside clarinet's range 50-94",
-        "value": 49,
-        "min": 50,
-        "max": 94,
-        "preset": "clarinet",
-        "note": 3,
-        "track": "track5",
-        "section": "score",
-        "bar": 14
       },
       {
         "severity": "warning",
@@ -519,9 +467,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 47 is outside clarinet's range 50-94",
+        "message": "pitch 47 is outside clarinet's range 49-94",
         "value": 47,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 1,
@@ -571,9 +519,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 47 is outside clarinet's range 50-94",
+        "message": "pitch 47 is outside clarinet's range 49-94",
         "value": 47,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 1,
@@ -584,9 +532,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 47 is outside clarinet's range 50-94",
+        "message": "pitch 47 is outside clarinet's range 49-94",
         "value": 47,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 2,
@@ -658,19 +606,6 @@
         "track": "track12",
         "section": "score",
         "bar": 55
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 49 is outside clarinet's range 50-94",
-        "value": 49,
-        "min": 50,
-        "max": 94,
-        "preset": "clarinet",
-        "note": 1,
-        "track": "track5",
-        "section": "score",
-        "bar": 61
       },
       {
         "severity": "warning",
@@ -1117,9 +1052,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 47 is outside clarinet's range 50-94",
+        "message": "pitch 47 is outside clarinet's range 49-94",
         "value": 47,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 1,
@@ -1169,9 +1104,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 47 is outside clarinet's range 50-94",
+        "message": "pitch 47 is outside clarinet's range 49-94",
         "value": 47,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 1,
@@ -1182,9 +1117,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 47 is outside clarinet's range 50-94",
+        "message": "pitch 47 is outside clarinet's range 49-94",
         "value": 47,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 2,
@@ -1285,15 +1220,30 @@
       }
     ],
     "deviations": [
-      { "kind": "dropped", "part": "Flute", "measure": 22, "what": "breath-mark" },
-      { "kind": "dropped", "part": "Oboe", "measure": 22, "what": "breath-mark" },
+      {
+        "kind": "dropped",
+        "part": "Flute",
+        "measure": 22,
+        "what": "breath-mark"
+      },
+      {
+        "kind": "dropped",
+        "part": "Oboe",
+        "measure": 22,
+        "what": "breath-mark"
+      },
       {
         "kind": "approximated",
         "part": "A Clarinet",
         "measure": 1,
         "what": "transposing instrument converted to sounding MIDI pitches"
       },
-      { "kind": "dropped", "part": "A Clarinet", "measure": 22, "what": "breath-mark" },
+      {
+        "kind": "dropped",
+        "part": "A Clarinet",
+        "measure": 22,
+        "what": "breath-mark"
+      },
       {
         "kind": "approximated",
         "part": "D Horn",
@@ -1336,62 +1286,222 @@
         "measure": 105,
         "what": "sound dynamics 66.67 disagrees with pp"
       },
-      { "kind": "dropped", "part": "E Horn", "measure": 105, "what": "breath-mark" },
-      { "kind": "dropped", "part": "Lakmé", "measure": 4, "what": "lyrics" },
-      { "kind": "dropped", "part": "Lakmé", "measure": 5, "what": "lyrics" },
-      { "kind": "dropped", "part": "Lakmé", "measure": 6, "what": "lyrics" },
-      { "kind": "dropped", "part": "Lakmé", "measure": 7, "what": "lyrics" },
-      { "kind": "dropped", "part": "Lakmé", "measure": 8, "what": "lyrics" },
-      { "kind": "dropped", "part": "Lakmé", "measure": 9, "what": "lyrics" },
-      { "kind": "dropped", "part": "Lakmé", "measure": 10, "what": "lyrics" },
+      {
+        "kind": "dropped",
+        "part": "E Horn",
+        "measure": 105,
+        "what": "breath-mark"
+      },
+      {
+        "kind": "dropped",
+        "part": "Lakmé",
+        "measure": 4,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Lakmé",
+        "measure": 5,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Lakmé",
+        "measure": 6,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Lakmé",
+        "measure": 7,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Lakmé",
+        "measure": 8,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Lakmé",
+        "measure": 9,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Lakmé",
+        "measure": 10,
+        "what": "lyrics"
+      },
       {
         "kind": "dropped",
         "part": "Lakmé",
         "measure": 23,
         "what": "sound dynamics 72.22 disagrees with p"
       },
-      { "kind": "dropped", "part": "Lakmé", "measure": 23, "what": "lyrics" },
-      { "kind": "dropped", "part": "Lakmé", "measure": 24, "what": "lyrics" },
-      { "kind": "dropped", "part": "Lakmé", "measure": 25, "what": "lyrics" },
-      { "kind": "dropped", "part": "Lakmé", "measure": 26, "what": "lyrics" },
-      { "kind": "dropped", "part": "Lakmé", "measure": 27, "what": "lyrics" },
-      { "kind": "dropped", "part": "Lakmé", "measure": 28, "what": "lyrics" },
-      { "kind": "dropped", "part": "Lakmé", "measure": 29, "what": "lyrics" },
-      { "kind": "dropped", "part": "Lakmé", "measure": 30, "what": "lyrics" },
-      { "kind": "dropped", "part": "Lakmé", "measure": 31, "what": "lyrics" },
+      {
+        "kind": "dropped",
+        "part": "Lakmé",
+        "measure": 23,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Lakmé",
+        "measure": 24,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Lakmé",
+        "measure": 25,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Lakmé",
+        "measure": 26,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Lakmé",
+        "measure": 27,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Lakmé",
+        "measure": 28,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Lakmé",
+        "measure": 29,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Lakmé",
+        "measure": 30,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Lakmé",
+        "measure": 31,
+        "what": "lyrics"
+      },
       {
         "kind": "dropped",
         "part": "Lakmé",
         "measure": 32,
         "what": "sound dynamics 72.22 disagrees with p"
       },
-      { "kind": "dropped", "part": "Lakmé", "measure": 32, "what": "lyrics" },
-      { "kind": "dropped", "part": "Lakmé", "measure": 33, "what": "lyrics" },
-      { "kind": "dropped", "part": "Lakmé", "measure": 34, "what": "lyrics" },
-      { "kind": "dropped", "part": "Lakmé", "measure": 35, "what": "lyrics" },
-      { "kind": "dropped", "part": "Lakmé", "measure": 36, "what": "lyrics" },
+      {
+        "kind": "dropped",
+        "part": "Lakmé",
+        "measure": 32,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Lakmé",
+        "measure": 33,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Lakmé",
+        "measure": 34,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Lakmé",
+        "measure": 35,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Lakmé",
+        "measure": 36,
+        "what": "lyrics"
+      },
       {
         "kind": "dropped",
         "part": "Lakmé",
         "measure": 37,
         "what": "sound dynamics 72.22 disagrees with p"
       },
-      { "kind": "dropped", "part": "Lakmé", "measure": 37, "what": "lyrics" },
-      { "kind": "dropped", "part": "Lakmé", "measure": 38, "what": "lyrics" },
-      { "kind": "dropped", "part": "Lakmé", "measure": 39, "what": "lyrics" },
-      { "kind": "dropped", "part": "Lakmé", "measure": 40, "what": "lyrics" },
-      { "kind": "dropped", "part": "Lakmé", "measure": 41, "what": "lyrics" },
-      { "kind": "dropped", "part": "Lakmé", "measure": 42, "what": "lyrics" },
-      { "kind": "dropped", "part": "Lakmé", "measure": 42, "what": "breath-mark" },
+      {
+        "kind": "dropped",
+        "part": "Lakmé",
+        "measure": 37,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Lakmé",
+        "measure": 38,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Lakmé",
+        "measure": 39,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Lakmé",
+        "measure": 40,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Lakmé",
+        "measure": 41,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Lakmé",
+        "measure": 42,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Lakmé",
+        "measure": 42,
+        "what": "breath-mark"
+      },
       {
         "kind": "dropped",
         "part": "Lakmé",
         "measure": 43,
         "what": "sound dynamics 55.56 disagrees with pp"
       },
-      { "kind": "dropped", "part": "Lakmé", "measure": 43, "what": "lyrics" },
-      { "kind": "dropped", "part": "Lakmé", "measure": 44, "what": "lyrics" },
-      { "kind": "dropped", "part": "Lakmé", "measure": 45, "what": "lyrics" },
+      {
+        "kind": "dropped",
+        "part": "Lakmé",
+        "measure": 43,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Lakmé",
+        "measure": 44,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Lakmé",
+        "measure": 45,
+        "what": "lyrics"
+      },
       {
         "kind": "dropped",
         "part": "Lakmé",
@@ -1404,76 +1514,276 @@
         "measure": 46,
         "what": "sound dynamics 55.56 disagrees with pp"
       },
-      { "kind": "dropped", "part": "Lakmé", "measure": 46, "what": "lyrics" },
-      { "kind": "dropped", "part": "Lakmé", "measure": 47, "what": "lyrics" },
-      { "kind": "dropped", "part": "Lakmé", "measure": 48, "what": "lyrics" },
+      {
+        "kind": "dropped",
+        "part": "Lakmé",
+        "measure": 46,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Lakmé",
+        "measure": 47,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Lakmé",
+        "measure": 48,
+        "what": "lyrics"
+      },
       {
         "kind": "dropped",
         "part": "Lakmé",
         "measure": 49,
         "what": "sound dynamics 72.22 disagrees with p"
       },
-      { "kind": "dropped", "part": "Lakmé", "measure": 49, "what": "lyrics" },
-      { "kind": "dropped", "part": "Lakmé", "measure": 50, "what": "lyrics" },
-      { "kind": "dropped", "part": "Lakmé", "measure": 51, "what": "lyrics" },
-      { "kind": "dropped", "part": "Lakmé", "measure": 52, "what": "lyrics" },
-      { "kind": "dropped", "part": "Lakmé", "measure": 53, "what": "lyrics" },
-      { "kind": "dropped", "part": "Lakmé", "measure": 54, "what": "lyrics" },
-      { "kind": "dropped", "part": "Lakmé", "measure": 55, "what": "lyrics" },
-      { "kind": "dropped", "part": "Lakmé", "measure": 56, "what": "lyrics" },
-      { "kind": "dropped", "part": "Lakmé", "measure": 57, "what": "lyrics" },
-      { "kind": "dropped", "part": "Lakmé", "measure": 65, "what": "lyrics" },
-      { "kind": "dropped", "part": "Lakmé", "measure": 66, "what": "lyrics" },
-      { "kind": "dropped", "part": "Lakmé", "measure": 67, "what": "lyrics" },
-      { "kind": "dropped", "part": "Lakmé", "measure": 68, "what": "lyrics" },
-      { "kind": "dropped", "part": "Lakmé", "measure": 69, "what": "lyrics" },
+      {
+        "kind": "dropped",
+        "part": "Lakmé",
+        "measure": 49,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Lakmé",
+        "measure": 50,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Lakmé",
+        "measure": 51,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Lakmé",
+        "measure": 52,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Lakmé",
+        "measure": 53,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Lakmé",
+        "measure": 54,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Lakmé",
+        "measure": 55,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Lakmé",
+        "measure": 56,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Lakmé",
+        "measure": 57,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Lakmé",
+        "measure": 65,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Lakmé",
+        "measure": 66,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Lakmé",
+        "measure": 67,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Lakmé",
+        "measure": 68,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Lakmé",
+        "measure": 69,
+        "what": "lyrics"
+      },
       {
         "kind": "dropped",
         "part": "Lakmé",
         "measure": 69,
         "what": "sound dynamics 72.22 disagrees with p"
       },
-      { "kind": "dropped", "part": "Lakmé", "measure": 70, "what": "lyrics" },
-      { "kind": "dropped", "part": "Lakmé", "measure": 71, "what": "lyrics" },
-      { "kind": "dropped", "part": "Lakmé", "measure": 72, "what": "lyrics" },
-      { "kind": "dropped", "part": "Lakmé", "measure": 73, "what": "lyrics" },
-      { "kind": "dropped", "part": "Lakmé", "measure": 74, "what": "lyrics" },
-      { "kind": "dropped", "part": "Lakmé", "measure": 75, "what": "lyrics" },
-      { "kind": "dropped", "part": "Lakmé", "measure": 76, "what": "lyrics" },
-      { "kind": "dropped", "part": "Lakmé", "measure": 77, "what": "lyrics" },
+      {
+        "kind": "dropped",
+        "part": "Lakmé",
+        "measure": 70,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Lakmé",
+        "measure": 71,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Lakmé",
+        "measure": 72,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Lakmé",
+        "measure": 73,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Lakmé",
+        "measure": 74,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Lakmé",
+        "measure": 75,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Lakmé",
+        "measure": 76,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Lakmé",
+        "measure": 77,
+        "what": "lyrics"
+      },
       {
         "kind": "dropped",
         "part": "Lakmé",
         "measure": 78,
         "what": "sound dynamics 72.22 disagrees with p"
       },
-      { "kind": "dropped", "part": "Lakmé", "measure": 78, "what": "lyrics" },
-      { "kind": "dropped", "part": "Lakmé", "measure": 79, "what": "lyrics" },
-      { "kind": "dropped", "part": "Lakmé", "measure": 80, "what": "lyrics" },
-      { "kind": "dropped", "part": "Lakmé", "measure": 81, "what": "lyrics" },
-      { "kind": "dropped", "part": "Lakmé", "measure": 82, "what": "lyrics" },
+      {
+        "kind": "dropped",
+        "part": "Lakmé",
+        "measure": 78,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Lakmé",
+        "measure": 79,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Lakmé",
+        "measure": 80,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Lakmé",
+        "measure": 81,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Lakmé",
+        "measure": 82,
+        "what": "lyrics"
+      },
       {
         "kind": "dropped",
         "part": "Lakmé",
         "measure": 83,
         "what": "sound dynamics 72.22 disagrees with p"
       },
-      { "kind": "dropped", "part": "Lakmé", "measure": 83, "what": "lyrics" },
-      { "kind": "dropped", "part": "Lakmé", "measure": 84, "what": "lyrics" },
-      { "kind": "dropped", "part": "Lakmé", "measure": 85, "what": "lyrics" },
-      { "kind": "dropped", "part": "Lakmé", "measure": 86, "what": "lyrics" },
-      { "kind": "dropped", "part": "Lakmé", "measure": 87, "what": "lyrics" },
-      { "kind": "dropped", "part": "Lakmé", "measure": 88, "what": "lyrics" },
-      { "kind": "dropped", "part": "Lakmé", "measure": 88, "what": "breath-mark" },
+      {
+        "kind": "dropped",
+        "part": "Lakmé",
+        "measure": 83,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Lakmé",
+        "measure": 84,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Lakmé",
+        "measure": 85,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Lakmé",
+        "measure": 86,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Lakmé",
+        "measure": 87,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Lakmé",
+        "measure": 88,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Lakmé",
+        "measure": 88,
+        "what": "breath-mark"
+      },
       {
         "kind": "dropped",
         "part": "Lakmé",
         "measure": 89,
         "what": "sound dynamics 55.56 disagrees with pp"
       },
-      { "kind": "dropped", "part": "Lakmé", "measure": 89, "what": "lyrics" },
-      { "kind": "dropped", "part": "Lakmé", "measure": 90, "what": "lyrics" },
-      { "kind": "dropped", "part": "Lakmé", "measure": 91, "what": "lyrics" },
+      {
+        "kind": "dropped",
+        "part": "Lakmé",
+        "measure": 89,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Lakmé",
+        "measure": 90,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Lakmé",
+        "measure": 91,
+        "what": "lyrics"
+      },
       {
         "kind": "dropped",
         "part": "Lakmé",
@@ -1486,81 +1796,276 @@
         "measure": 92,
         "what": "sound dynamics 55.56 disagrees with pp"
       },
-      { "kind": "dropped", "part": "Lakmé", "measure": 92, "what": "lyrics" },
-      { "kind": "dropped", "part": "Lakmé", "measure": 93, "what": "lyrics" },
-      { "kind": "dropped", "part": "Lakmé", "measure": 94, "what": "lyrics" },
+      {
+        "kind": "dropped",
+        "part": "Lakmé",
+        "measure": 92,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Lakmé",
+        "measure": 93,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Lakmé",
+        "measure": 94,
+        "what": "lyrics"
+      },
       {
         "kind": "dropped",
         "part": "Lakmé",
         "measure": 106,
         "what": "sound dynamics 72.22 disagrees with p"
       },
-      { "kind": "dropped", "part": "Lakmé", "measure": 106, "what": "lyrics" },
-      { "kind": "dropped", "part": "Lakmé", "measure": 107, "what": "lyrics" },
-      { "kind": "dropped", "part": "Lakmé", "measure": 108, "what": "lyrics" },
+      {
+        "kind": "dropped",
+        "part": "Lakmé",
+        "measure": 106,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Lakmé",
+        "measure": 107,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Lakmé",
+        "measure": 108,
+        "what": "lyrics"
+      },
       {
         "kind": "dropped",
         "part": "Lakmé",
         "measure": 109,
         "what": "sound dynamics 72.22 disagrees with p"
       },
-      { "kind": "dropped", "part": "Mallika", "measure": 11, "what": "lyrics" },
-      { "kind": "dropped", "part": "Mallika", "measure": 12, "what": "lyrics" },
-      { "kind": "dropped", "part": "Mallika", "measure": 13, "what": "lyrics" },
-      { "kind": "dropped", "part": "Mallika", "measure": 14, "what": "lyrics" },
-      { "kind": "dropped", "part": "Mallika", "measure": 15, "what": "lyrics" },
-      { "kind": "dropped", "part": "Mallika", "measure": 16, "what": "lyrics" },
-      { "kind": "dropped", "part": "Mallika", "measure": 17, "what": "lyrics" },
-      { "kind": "dropped", "part": "Mallika", "measure": 18, "what": "lyrics" },
-      { "kind": "dropped", "part": "Mallika", "measure": 19, "what": "lyrics" },
+      {
+        "kind": "dropped",
+        "part": "Mallika",
+        "measure": 11,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Mallika",
+        "measure": 12,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Mallika",
+        "measure": 13,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Mallika",
+        "measure": 14,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Mallika",
+        "measure": 15,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Mallika",
+        "measure": 16,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Mallika",
+        "measure": 17,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Mallika",
+        "measure": 18,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Mallika",
+        "measure": 19,
+        "what": "lyrics"
+      },
       {
         "kind": "dropped",
         "part": "Mallika",
         "measure": 23,
         "what": "sound dynamics 72.22 disagrees with p"
       },
-      { "kind": "dropped", "part": "Mallika", "measure": 23, "what": "lyrics" },
-      { "kind": "dropped", "part": "Mallika", "measure": 24, "what": "lyrics" },
-      { "kind": "dropped", "part": "Mallika", "measure": 25, "what": "lyrics" },
-      { "kind": "dropped", "part": "Mallika", "measure": 26, "what": "lyrics" },
-      { "kind": "dropped", "part": "Mallika", "measure": 27, "what": "lyrics" },
-      { "kind": "dropped", "part": "Mallika", "measure": 28, "what": "lyrics" },
-      { "kind": "dropped", "part": "Mallika", "measure": 29, "what": "lyrics" },
-      { "kind": "dropped", "part": "Mallika", "measure": 30, "what": "lyrics" },
-      { "kind": "dropped", "part": "Mallika", "measure": 31, "what": "lyrics" },
+      {
+        "kind": "dropped",
+        "part": "Mallika",
+        "measure": 23,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Mallika",
+        "measure": 24,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Mallika",
+        "measure": 25,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Mallika",
+        "measure": 26,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Mallika",
+        "measure": 27,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Mallika",
+        "measure": 28,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Mallika",
+        "measure": 29,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Mallika",
+        "measure": 30,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Mallika",
+        "measure": 31,
+        "what": "lyrics"
+      },
       {
         "kind": "dropped",
         "part": "Mallika",
         "measure": 32,
         "what": "sound dynamics 72.22 disagrees with p"
       },
-      { "kind": "dropped", "part": "Mallika", "measure": 32, "what": "lyrics" },
-      { "kind": "dropped", "part": "Mallika", "measure": 33, "what": "lyrics" },
-      { "kind": "dropped", "part": "Mallika", "measure": 34, "what": "lyrics" },
-      { "kind": "dropped", "part": "Mallika", "measure": 35, "what": "lyrics" },
-      { "kind": "dropped", "part": "Mallika", "measure": 36, "what": "lyrics" },
+      {
+        "kind": "dropped",
+        "part": "Mallika",
+        "measure": 32,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Mallika",
+        "measure": 33,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Mallika",
+        "measure": 34,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Mallika",
+        "measure": 35,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Mallika",
+        "measure": 36,
+        "what": "lyrics"
+      },
       {
         "kind": "dropped",
         "part": "Mallika",
         "measure": 37,
         "what": "sound dynamics 72.22 disagrees with p"
       },
-      { "kind": "dropped", "part": "Mallika", "measure": 37, "what": "lyrics" },
-      { "kind": "dropped", "part": "Mallika", "measure": 38, "what": "lyrics" },
-      { "kind": "dropped", "part": "Mallika", "measure": 39, "what": "lyrics" },
-      { "kind": "dropped", "part": "Mallika", "measure": 40, "what": "lyrics" },
-      { "kind": "dropped", "part": "Mallika", "measure": 41, "what": "lyrics" },
-      { "kind": "dropped", "part": "Mallika", "measure": 42, "what": "lyrics" },
-      { "kind": "dropped", "part": "Mallika", "measure": 42, "what": "breath-mark" },
+      {
+        "kind": "dropped",
+        "part": "Mallika",
+        "measure": 37,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Mallika",
+        "measure": 38,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Mallika",
+        "measure": 39,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Mallika",
+        "measure": 40,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Mallika",
+        "measure": 41,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Mallika",
+        "measure": 42,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Mallika",
+        "measure": 42,
+        "what": "breath-mark"
+      },
       {
         "kind": "dropped",
         "part": "Mallika",
         "measure": 43,
         "what": "sound dynamics 55.56 disagrees with pp"
       },
-      { "kind": "dropped", "part": "Mallika", "measure": 43, "what": "lyrics" },
-      { "kind": "dropped", "part": "Mallika", "measure": 44, "what": "lyrics" },
-      { "kind": "dropped", "part": "Mallika", "measure": 45, "what": "lyrics" },
+      {
+        "kind": "dropped",
+        "part": "Mallika",
+        "measure": 43,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Mallika",
+        "measure": 44,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Mallika",
+        "measure": 45,
+        "what": "lyrics"
+      },
       {
         "kind": "dropped",
         "part": "Mallika",
@@ -1573,66 +2078,246 @@
         "measure": 46,
         "what": "sound dynamics 55.56 disagrees with pp"
       },
-      { "kind": "dropped", "part": "Mallika", "measure": 46, "what": "lyrics" },
-      { "kind": "dropped", "part": "Mallika", "measure": 47, "what": "lyrics" },
-      { "kind": "dropped", "part": "Mallika", "measure": 48, "what": "lyrics" },
-      { "kind": "dropped", "part": "Mallika", "measure": 57, "what": "lyrics" },
-      { "kind": "dropped", "part": "Mallika", "measure": 58, "what": "lyrics" },
-      { "kind": "dropped", "part": "Mallika", "measure": 59, "what": "lyrics" },
-      { "kind": "dropped", "part": "Mallika", "measure": 60, "what": "lyrics" },
-      { "kind": "dropped", "part": "Mallika", "measure": 61, "what": "lyrics" },
-      { "kind": "dropped", "part": "Mallika", "measure": 62, "what": "lyrics" },
-      { "kind": "dropped", "part": "Mallika", "measure": 63, "what": "lyrics" },
-      { "kind": "dropped", "part": "Mallika", "measure": 64, "what": "lyrics" },
-      { "kind": "dropped", "part": "Mallika", "measure": 65, "what": "lyrics" },
+      {
+        "kind": "dropped",
+        "part": "Mallika",
+        "measure": 46,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Mallika",
+        "measure": 47,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Mallika",
+        "measure": 48,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Mallika",
+        "measure": 57,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Mallika",
+        "measure": 58,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Mallika",
+        "measure": 59,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Mallika",
+        "measure": 60,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Mallika",
+        "measure": 61,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Mallika",
+        "measure": 62,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Mallika",
+        "measure": 63,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Mallika",
+        "measure": 64,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Mallika",
+        "measure": 65,
+        "what": "lyrics"
+      },
       {
         "kind": "dropped",
         "part": "Mallika",
         "measure": 69,
         "what": "sound dynamics 72.22 disagrees with p"
       },
-      { "kind": "dropped", "part": "Mallika", "measure": 69, "what": "lyrics" },
-      { "kind": "dropped", "part": "Mallika", "measure": 70, "what": "lyrics" },
-      { "kind": "dropped", "part": "Mallika", "measure": 71, "what": "lyrics" },
-      { "kind": "dropped", "part": "Mallika", "measure": 72, "what": "lyrics" },
-      { "kind": "dropped", "part": "Mallika", "measure": 73, "what": "lyrics" },
-      { "kind": "dropped", "part": "Mallika", "measure": 74, "what": "lyrics" },
-      { "kind": "dropped", "part": "Mallika", "measure": 75, "what": "lyrics" },
-      { "kind": "dropped", "part": "Mallika", "measure": 76, "what": "lyrics" },
-      { "kind": "dropped", "part": "Mallika", "measure": 77, "what": "lyrics" },
+      {
+        "kind": "dropped",
+        "part": "Mallika",
+        "measure": 69,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Mallika",
+        "measure": 70,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Mallika",
+        "measure": 71,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Mallika",
+        "measure": 72,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Mallika",
+        "measure": 73,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Mallika",
+        "measure": 74,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Mallika",
+        "measure": 75,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Mallika",
+        "measure": 76,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Mallika",
+        "measure": 77,
+        "what": "lyrics"
+      },
       {
         "kind": "dropped",
         "part": "Mallika",
         "measure": 78,
         "what": "sound dynamics 72.22 disagrees with p"
       },
-      { "kind": "dropped", "part": "Mallika", "measure": 78, "what": "lyrics" },
-      { "kind": "dropped", "part": "Mallika", "measure": 79, "what": "lyrics" },
-      { "kind": "dropped", "part": "Mallika", "measure": 80, "what": "lyrics" },
-      { "kind": "dropped", "part": "Mallika", "measure": 81, "what": "lyrics" },
-      { "kind": "dropped", "part": "Mallika", "measure": 82, "what": "lyrics" },
+      {
+        "kind": "dropped",
+        "part": "Mallika",
+        "measure": 78,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Mallika",
+        "measure": 79,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Mallika",
+        "measure": 80,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Mallika",
+        "measure": 81,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Mallika",
+        "measure": 82,
+        "what": "lyrics"
+      },
       {
         "kind": "dropped",
         "part": "Mallika",
         "measure": 83,
         "what": "sound dynamics 72.22 disagrees with p"
       },
-      { "kind": "dropped", "part": "Mallika", "measure": 83, "what": "lyrics" },
-      { "kind": "dropped", "part": "Mallika", "measure": 84, "what": "lyrics" },
-      { "kind": "dropped", "part": "Mallika", "measure": 85, "what": "lyrics" },
-      { "kind": "dropped", "part": "Mallika", "measure": 86, "what": "lyrics" },
-      { "kind": "dropped", "part": "Mallika", "measure": 87, "what": "lyrics" },
-      { "kind": "dropped", "part": "Mallika", "measure": 88, "what": "lyrics" },
-      { "kind": "dropped", "part": "Mallika", "measure": 88, "what": "breath-mark" },
+      {
+        "kind": "dropped",
+        "part": "Mallika",
+        "measure": 83,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Mallika",
+        "measure": 84,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Mallika",
+        "measure": 85,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Mallika",
+        "measure": 86,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Mallika",
+        "measure": 87,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Mallika",
+        "measure": 88,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Mallika",
+        "measure": 88,
+        "what": "breath-mark"
+      },
       {
         "kind": "dropped",
         "part": "Mallika",
         "measure": 89,
         "what": "sound dynamics 55.56 disagrees with pp"
       },
-      { "kind": "dropped", "part": "Mallika", "measure": 89, "what": "lyrics" },
-      { "kind": "dropped", "part": "Mallika", "measure": 90, "what": "lyrics" },
-      { "kind": "dropped", "part": "Mallika", "measure": 91, "what": "lyrics" },
+      {
+        "kind": "dropped",
+        "part": "Mallika",
+        "measure": 89,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Mallika",
+        "measure": 90,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Mallika",
+        "measure": 91,
+        "what": "lyrics"
+      },
       {
         "kind": "dropped",
         "part": "Mallika",
@@ -1645,28 +2330,78 @@
         "measure": 92,
         "what": "sound dynamics 55.56 disagrees with pp"
       },
-      { "kind": "dropped", "part": "Mallika", "measure": 92, "what": "lyrics" },
-      { "kind": "dropped", "part": "Mallika", "measure": 93, "what": "lyrics" },
-      { "kind": "dropped", "part": "Mallika", "measure": 94, "what": "lyrics" },
+      {
+        "kind": "dropped",
+        "part": "Mallika",
+        "measure": 92,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Mallika",
+        "measure": 93,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Mallika",
+        "measure": 94,
+        "what": "lyrics"
+      },
       {
         "kind": "dropped",
         "part": "Mallika",
         "measure": 106,
         "what": "sound dynamics 72.22 disagrees with p"
       },
-      { "kind": "dropped", "part": "Mallika", "measure": 106, "what": "lyrics" },
-      { "kind": "dropped", "part": "Mallika", "measure": 107, "what": "lyrics" },
-      { "kind": "dropped", "part": "Mallika", "measure": 108, "what": "lyrics" },
+      {
+        "kind": "dropped",
+        "part": "Mallika",
+        "measure": 106,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Mallika",
+        "measure": 107,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Mallika",
+        "measure": 108,
+        "what": "lyrics"
+      },
       {
         "kind": "dropped",
         "part": "Mallika",
         "measure": 109,
         "what": "sound dynamics 72.22 disagrees with p"
       },
-      { "kind": "dropped", "part": "Violoncello", "measure": 46, "what": "arpeggiate" },
-      { "kind": "dropped", "part": "Violoncello", "measure": 92, "what": "arpeggiate" },
-      { "kind": "dropped", "part": "Violoncellos", "measure": 46, "what": "arpeggiate" },
-      { "kind": "dropped", "part": "Violoncellos", "measure": 92, "what": "arpeggiate" },
+      {
+        "kind": "dropped",
+        "part": "Violoncello",
+        "measure": 46,
+        "what": "arpeggiate"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violoncello",
+        "measure": 92,
+        "what": "arpeggiate"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violoncellos",
+        "measure": 46,
+        "what": "arpeggiate"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violoncellos",
+        "measure": 92,
+        "what": "arpeggiate"
+      },
       {
         "kind": "approximated",
         "part": "Contrabasses",
@@ -1790,6 +2525,10 @@
     ]
   },
   "presentation": [
-    { "field": "title", "from": "Lakmé — Flower Duet · NEEDS REVIEW", "to": "Flower Duet — Lakmé" }
+    {
+      "field": "title",
+      "from": "Lakmé — Flower Duet · NEEDS REVIEW",
+      "to": "Flower Duet — Lakmé"
+    }
   ]
 }

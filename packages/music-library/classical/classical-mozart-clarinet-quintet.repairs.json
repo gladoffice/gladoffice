@@ -55,36 +55,13 @@
     "ownerDecision": "2026-10-26",
     "batch": "top500",
     "status": "pending",
-    "scoreIssues": [
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 49 is outside clarinet's range 50-94",
-        "value": 49,
-        "min": 50,
-        "max": 94,
-        "preset": "clarinet",
-        "note": 2,
-        "track": "midi-2-2",
-        "section": "score",
-        "bar": 107
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 49 is outside clarinet's range 50-94",
-        "value": 49,
-        "min": 50,
-        "max": 94,
-        "preset": "clarinet",
-        "note": 8,
-        "track": "midi-2-2",
-        "section": "score",
-        "bar": 108
-      }
-    ],
+    "scoreIssues": [],
     "deviations": [
-      { "kind": "approximated", "part": "clarinet", "what": "GM Clarinet mapped to clarinet" },
+      {
+        "kind": "approximated",
+        "part": "clarinet",
+        "what": "GM Clarinet mapped to clarinet"
+      },
       {
         "kind": "approximated",
         "part": "clarinet",
@@ -259,7 +236,11 @@
         "measure": 143,
         "what": "end moved by 8.125 ticks"
       },
-      { "kind": "approximated", "part": "violinI", "what": "GM Violin mapped to violin" },
+      {
+        "kind": "approximated",
+        "part": "violinI",
+        "what": "GM Violin mapped to violin"
+      },
       {
         "kind": "approximated",
         "part": "violinI",
@@ -386,7 +367,12 @@
         "measure": 78,
         "what": "end moved by 0.125 ticks"
       },
-      { "kind": "approximated", "part": "violinI", "measure": 92, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "violinI",
+        "measure": 92,
+        "what": "end moved by 6 ticks"
+      },
       {
         "kind": "approximated",
         "part": "violinI",
@@ -399,7 +385,12 @@
         "measure": 92,
         "what": "onset moved by 6 ticks"
       },
-      { "kind": "approximated", "part": "violinI", "measure": 92, "what": "end moved by 12 ticks" },
+      {
+        "kind": "approximated",
+        "part": "violinI",
+        "measure": 92,
+        "what": "end moved by 12 ticks"
+      },
       {
         "kind": "approximated",
         "part": "violinI",
@@ -478,9 +469,21 @@
         "measure": 142,
         "what": "end moved by 12.125 ticks"
       },
-      { "kind": "approximated", "part": "violinII", "what": "GM Violin mapped to violin" },
-      { "kind": "approximated", "part": "viola", "what": "GM Viola mapped to viola" },
-      { "kind": "approximated", "part": "cello", "what": "GM Cello mapped to cello" },
+      {
+        "kind": "approximated",
+        "part": "violinII",
+        "what": "GM Violin mapped to violin"
+      },
+      {
+        "kind": "approximated",
+        "part": "viola",
+        "what": "GM Viola mapped to viola"
+      },
+      {
+        "kind": "approximated",
+        "part": "cello",
+        "what": "GM Cello mapped to cello"
+      },
       {
         "kind": "approximated",
         "part": "cello",
@@ -533,19 +536,22 @@
         "kind": "dropped",
         "part": "control track",
         "measure": 1,
-        "what": "MIDI meta event 0x1 is not represented"
+        "what": "MIDI meta event 0x1 is not represented",
+        "explained": "harmless by rule: a MIDI meta event with no sound (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
         "part": "clarinet",
         "measure": 1,
-        "what": "MIDI meta event 0x4 is not represented"
+        "what": "MIDI meta event 0x4 is not represented",
+        "explained": "harmless by rule: a MIDI meta event with no sound (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
         "part": "violinI",
         "measure": 1,
-        "what": "MIDI meta event 0x4 is not represented"
+        "what": "MIDI meta event 0x4 is not represented",
+        "explained": "harmless by rule: a MIDI meta event with no sound (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
@@ -557,7 +563,8 @@
         "kind": "dropped",
         "part": "violinII",
         "measure": 1,
-        "what": "MIDI meta event 0x4 is not represented"
+        "what": "MIDI meta event 0x4 is not represented",
+        "explained": "harmless by rule: a MIDI meta event with no sound (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
@@ -569,7 +576,8 @@
         "kind": "dropped",
         "part": "viola",
         "measure": 1,
-        "what": "MIDI meta event 0x4 is not represented"
+        "what": "MIDI meta event 0x4 is not represented",
+        "explained": "harmless by rule: a MIDI meta event with no sound (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
@@ -581,7 +589,8 @@
         "kind": "dropped",
         "part": "cello",
         "measure": 1,
-        "what": "MIDI meta event 0x4 is not represented"
+        "what": "MIDI meta event 0x4 is not represented",
+        "explained": "harmless by rule: a MIDI meta event with no sound (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
@@ -603,6 +612,10 @@
       "from": "Clarinet Quintet, K.581 — I Allegro · NEEDS REVIEW",
       "to": "Clarinet Quintet, K. 581, I Allegro"
     },
-    { "field": "composer", "from": null, "to": "Wolfgang Amadeus Mozart" }
+    {
+      "field": "composer",
+      "from": null,
+      "to": "Wolfgang Amadeus Mozart"
+    }
   ]
 }

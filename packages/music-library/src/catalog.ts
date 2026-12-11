@@ -12,8 +12,17 @@ export type StyleGroup = (typeof STYLE_GROUPS)[number]
  */
 export const COLLECTIONS = ['classical', 'video-score'] as const
 export type Collection = (typeof COLLECTIONS)[number]
-/** The collections served in a shard of their own, each its folder below `library/`. */
+/**
+ * The collections served in a shard of their own and listed under their own entry, each its
+ * folder below `library/` (Video scores).
+ */
 export const SHARDS: Partial<Record<Collection, string>> = { 'video-score': 'video/' }
+/**
+ * Collections served in a shard of their own but listed with the main pieces, so their shard
+ * loads with the main catalogue (Served files, Classical shard): the main catalogue alone
+ * would outgrow its budget.
+ */
+export const LISTED_SHARDS: Partial<Record<Collection, string>> = { classical: 'classical/' }
 
 /** A shard the main catalogue names (Served files, `video/`). */
 export interface LibraryShardRef {
@@ -71,6 +80,10 @@ export interface LibraryPiece {
   collection?: Collection
   /** Worldwide public familiarity, 0–100; absent means 0 (generated originals). */
   popularity?: number
+  /** 1: the MusicXML pack has the piece's source score, `scores/<id>.mxl` (MusicXML pack) */
+  score?: 1
+  /** the public-domain print an AI read the notes from (AI-transcribed pieces) */
+  aiTranscribedFrom?: string
 }
 
 export interface LibraryCatalog {
@@ -114,6 +127,27 @@ export function withSearchTags(
 /** A piece of a collection served in a shard. */
 export const isShardPiece = (piece: Pick<LibraryPiece, 'collection'>): boolean =>
   !!piece.collection && piece.collection in SHARDS
+
+/** A shard the main catalogue names whose pieces are listed with the main ones. */
+export const isListedShard = (shard: Pick<LibraryShardRef, 'collection'>): boolean =>
+  shard.collection in LISTED_SHARDS
+
+/**
+ * The served main catalogue joined with its listed shards' (`LISTED_SHARDS`): what the view
+ * and every reader take as the main catalogue, naming only the other shards.
+ */
+export function withListedShards(
+  served: LibraryCatalog,
+  listed: readonly Pick<LibraryCatalog, 'authors' | 'nameLangs' | 'pieces'>[],
+): LibraryCatalog {
+  if (!listed.length) return served
+  const { shards: _, pieces, ...rest } = withShards(served, listed)
+  // the Default order lists the classical pieces first (Library view, Sort)
+  const own = served.pieces.length
+  const joined = { ...rest, pieces: [...pieces.slice(own), ...pieces.slice(0, own)] }
+  const others = (served.shards ?? []).filter((shard) => !isListedShard(shard))
+  return others.length ? { ...joined, shards: others } : joined
+}
 
 /** The main catalogue joined with its shards' (each shard's authors added after its own). */
 export function withShards(
@@ -160,6 +194,10 @@ export type LibraryTerms = Record<string, string[]>
 export const NAME_LANGS = ['fr', 'zh', 'zh-TW', 'es', 'ja', 'ko'] as const
 
 export const pieceFile = (id: string) => `pieces/${id}.gladmusic`
+/** a piece's score in the MusicXML pack, served beside the pieces (MusicXML pack) */
+export const scoreFile = (id: string) => `scores/${id}.mxl`
+/** the whole MusicXML pack (MusicXML pack, Download) */
+export const SCORES_ZIP = 'scores/gladoffice-classical-musicxml.zip'
 
 export const styleLabelKey = (style: LibraryStyle) => `style_${style.labelId ?? style.id}`
 

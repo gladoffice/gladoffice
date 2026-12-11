@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-french-suite-2-sarabande",
+  "name": "French Suite No. 2, BWV 813, III Sarabande",
+  "popularity": 18,
+  "verification": "single-source",
+  "work": "French Suite No. 2 in C minor, BWV 813, III Sarabande",
+  "composer": "Johann Sebastian Bach",
+  "description": "A slow, expressive sarabande for harpsichord in C minor, its melody richly ornamented. Good for quiet, melancholy scenes.",
+  "sourceNote": "French Suite No. 2 in C minor, BWV 813, III Sarabande. Harpsichord 1, Harpsichord 2. From PDMX v9 / MuseScore 130152; BWV 813 French Suite II Sarabande; archive mxl/1/16/QmbDH4jCDNk455ETi2HRbc4G7GKsUjCjh8u8ZrfGCaCZz9.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk2/bach-french-suite-2-sarabande.gladmusic"
+}

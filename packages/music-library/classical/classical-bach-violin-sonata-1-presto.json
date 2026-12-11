@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-violin-sonata-1-presto",
+  "name": "Violin Sonata No. 1, BWV 1001, IV Presto",
+  "popularity": 42,
+  "verification": "single-source",
+  "work": "Sonata for Solo Violin No. 1 in G minor, BWV 1001, IV Presto",
+  "composer": "Johann Sebastian Bach",
+  "description": "A restless perpetual-motion finale for solo violin in G minor, racing in unbroken running notes. Good for energetic study or dramatic scenes.",
+  "sourceNote": "Sonata for Solo Violin No. 1 in G minor, BWV 1001, IV Presto. Violin. From PDMX v9 / MuseScore 4363; Bach - Sonata No. 1 in G minor - BWV 1001 - Presto; archive mxl/13/17/QmVeuZsNXjWEss38sppcPTy2bC2WZzBiKC3G7hFVpMcRvM.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/bach-violin-sonata-1-presto.gladmusic"
+}

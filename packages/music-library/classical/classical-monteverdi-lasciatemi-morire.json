@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-monteverdi-lasciatemi-morire",
+  "name": "Lasciatemi morire — Lamento d'Arianna (a 5)",
+  "popularity": 40,
+  "verification": "single-source",
+  "work": "Lamento d'Arianna, I Lasciatemi morire, five-voice madrigal (Sixth Book of Madrigals)",
+  "composer": "Claudio Monteverdi",
+  "description": "A grieving five-voice madrigal for unaccompanied choir, its anguished harmonies rising and falling. Good for solemn, reflective moods.",
+  "sourceNote": "Lamento d'Arianna, I Lasciatemi morire, five-voice madrigal (Sixth Book of Madrigals). Soprano, Alto, Tenor, Bass. From PDMX v9 / MuseScore 38203; Lasciatemi morire!; archive mxl/1/42/QmbsQ3Fkr3J8u9ibYbPRJkvM3pH8xWk18Uyppgh9UhQiWC.mxl (public-domain).",
+  "style": "baroque",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk2/monteverdi-lasciatemi-morire.gladmusic"
+}

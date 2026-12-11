@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-faure-roses-d-ispahan",
+  "name": "Les roses d'Ispahan, Op. 39 No. 4",
+  "popularity": 32,
+  "verification": "single-source",
+  "work": "Les roses d'Ispahan, Op. 39 No. 4",
+  "composer": "Gabriel Fauré",
+  "description": "An art song for voice and piano with a fragrant, flowing melody over a gently rippling accompaniment. Suited to calm, romantic listening.",
+  "sourceNote": "Les roses d'Ispahan, Op. 39 No. 4. Voice, Piano 1, Piano 2. From PDMX v9 / MuseScore 5688019; Faure- Les Roses d'Ispahan; archive mxl/10/28/QmSk1x26y998SHBfegJbeCFfVS2zEqpRCXCLdn38V7E1uv.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk5/faure-roses-d-ispahan.gladmusic"
+}

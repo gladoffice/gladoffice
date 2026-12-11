@@ -3,6 +3,7 @@
   "id": "classical-schumann-melodie",
   "name": "Melody — Album for the Young, Op. 68, I",
   "popularity": 35,
+  "verification": "single-source",
   "work": "Album für die Jugend, Op.68 — I Melodie",
   "composer": "Robert Schumann",
   "description": "A flowing C major piano melody opens Schumann's Album for the Young. Just under a minute long, it makes a bright introduction to a slideshow or children's video.",
@@ -11,5 +12,5 @@
   "moods": ["flowing", "bright"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top500/schumann-melodie.gladmusic"
+  "from": "reimport-a/schumann-melodie.gladmusic"
 }

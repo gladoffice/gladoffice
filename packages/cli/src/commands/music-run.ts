@@ -7,6 +7,7 @@ import { checkResult } from '../check'
 import {
   applyMusicOps,
   libraryPiece,
+  libraryScore,
   MUSIC_CHECKS,
   musicIssueDrafts,
   musicSummary,
@@ -754,11 +755,17 @@ async function open(
     force: flagBool(args, 'force'),
     fresh: true,
   })
-  const { text, doc } = await libraryPiece(ctx.env, id, flagString(args, 'lang'))
-  await writeChecked(output, text)
+  const { text, doc, entry } = await libraryPiece(ctx.env, id, flagString(args, 'lang'))
+  // an .mxl path: the piece as MusicXML, the pack's score or an export (music-library.md, Download)
+  const score = extname(output).toLowerCase() === '.mxl'
+  await writeChecked(
+    output,
+    score ? await libraryScore(ctx.env, entry, flagString(args, 'lang')) : text,
+  )
   const s = musicSummary(doc)
+  const what = !score ? '' : entry.score ? ' (its MusicXML score)' : ' (exported as MusicXML)'
   return {
-    summary: `copied the library piece ${id} to ${basename(output)} ("${s.title}", ${s.bpm} BPM, ${s.key}, ${s.bars} bar(s))`,
+    summary: `copied the library piece ${id} to ${basename(output)}${what} ("${s.title}", ${s.bpm} BPM, ${s.key}, ${s.bars} bar(s))`,
     outputPath: output,
     detail: { id, ...s, hint: 'run `gladoffice music read` for its sections and tracks' },
   }

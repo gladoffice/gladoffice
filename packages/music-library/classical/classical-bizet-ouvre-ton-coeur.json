@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bizet-ouvre-ton-coeur",
+  "name": "Ouvre ton cœur",
+  "popularity": 30,
+  "verification": "single-source",
+  "work": "Ouvre ton cœur, song for voice and piano",
+  "composer": "Georges Bizet",
+  "description": "A lively Spanish-flavoured serenade for voice and piano with a dancing bolero rhythm. Bright and flirtatious, good for recitals or festive scenes.",
+  "sourceNote": "Ouvre ton cœur, song for voice and piano. Voix, Piano 1, Piano 2. From PDMX v9 / MuseScore 6028464; Ouvre ton coeur - Georges Bizet; archive mxl/10/35/QmSo29G1TqAcUKjhcRubQX7fABbaPGoxHyW9CZF4WkzzSy.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk4/bizet-ouvre-ton-coeur.gladmusic"
+}

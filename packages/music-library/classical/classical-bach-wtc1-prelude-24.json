@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-wtc1-prelude-24",
+  "name": "Prelude in B minor — The Well-Tempered Clavier I, BWV 869",
+  "popularity": 16,
+  "verification": "single-source",
+  "work": "Prelude in B minor, The Well-Tempered Clavier Book I, BWV 869",
+  "composer": "Johann Sebastian Bach",
+  "description": "A calm keyboard prelude for harpsichord in B minor, two upper voices in trio-sonata style over a walking bass. Suits quiet, reflective listening.",
+  "sourceNote": "Prelude in B minor, The Well-Tempered Clavier Book I, BWV 869. Harp 1, Harp 2. From PDMX v9 / MuseScore 130887; BWV 869 The Well-Tempered Clavier Part I Praeludium XXIV; archive mxl/3/26/QmdjP7eCbZfJeZvuoBM5utBaiKycsK8vgaX4LUrUKdWnJW.mxl (CC0).",
+  "style": "baroque",
+  "key": "B minor",
+  "moods": ["flowing", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/bach-wtc1-prelude-24.gladmusic"
+}

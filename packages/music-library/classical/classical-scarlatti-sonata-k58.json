@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-scarlatti-sonata-k58",
+  "name": "Fugue in C minor, K. 58",
+  "popularity": 8,
+  "verification": "single-source",
+  "work": "Keyboard Sonata (Fugue) in C minor, K. 58",
+  "composer": "Domenico Scarlatti",
+  "description": "A sober keyboard fugue for piano in C minor, its subject passed steadily between the voices. Good for study or focused work.",
+  "sourceNote": "Keyboard Sonata (Fugue) in C minor, K. 58. Grand Piano 1, Grand Piano 2. From PDMX v9 / MuseScore 6119720; Scarlatti - Fugue (Sonata) in C minor K58 L158; archive mxl/6/53/QmNXZReS2E3f4ovgszGgDDYFZUCf38ptsLRh2hHdCxAing.mxl (CC0).",
+  "style": "baroque",
+  "key": "C minor",
+  "moods": ["flowing", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk3/scarlatti-sonata-k58.gladmusic"
+}

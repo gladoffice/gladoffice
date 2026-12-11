@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-purcell-come-away-fellow-sailors",
+  "name": "Come Away, Fellow Sailors — Dido and Aeneas, Z. 626",
+  "popularity": 28,
+  "verification": "single-source",
+  "work": "Dido and Aeneas, Z. 626, Act III, Come away, fellow sailors",
+  "composer": "Henry Purcell",
+  "description": "A jaunty sailors' song and chorus for four-part choir with strings and harpsichord continuo. Bright and bustling, suits departures or harbour scenes.",
+  "sourceNote": "Dido and Aeneas, Z. 626, Act III, Come away, fellow sailors. Vl 1, Vl 2, Bratsj, S, A, T, B, Vcl, Cembalo, Harpsichord 1, Cembalo, Harpsichord 2. From PDMX v9 / MuseScore 4320526; DA2017 29 Chorus Come away fellow sailors; archive mxl/3/22/QmdGrmeF8WyF8sNQDzPp3Ft9G113L7fzC5xwec4v2jvco2.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk4/purcell-come-away-fellow-sailors.gladmusic"
+}

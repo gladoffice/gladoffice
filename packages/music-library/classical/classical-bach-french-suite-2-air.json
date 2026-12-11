@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-french-suite-2-air",
+  "name": "French Suite No. 2, BWV 813, IV Air",
+  "popularity": 15,
+  "verification": "single-source",
+  "work": "French Suite No. 2 in C minor, BWV 813, IV Air",
+  "composer": "Johann Sebastian Bach",
+  "description": "A brisk little air for harpsichord in C minor, running lines over a walking bass. Good for short, lively moments.",
+  "sourceNote": "French Suite No. 2 in C minor, BWV 813, IV Air. Harpsichord 1, Harpsichord 2. From PDMX v9 / MuseScore 130154; BWV 813 French Suite II Air; archive mxl/0/28/QmakF6MjsMahvq9SSUrKH1ugDyCo4B8mQJnoEJ6L66tshW.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk2/bach-french-suite-2-air.gladmusic"
+}

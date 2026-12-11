@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-intermezzo-op116-4",
+  "name": "Intermezzo in E major, Op. 116 No. 4",
+  "popularity": 22,
+  "verification": "single-source",
+  "work": "Fantasien, Op. 116, No. 4: Intermezzo in E major",
+  "composer": "Johannes Brahms",
+  "description": "A tender, hushed intermezzo for piano in E major, with soft chords and intimate melody. Suits quiet reflection.",
+  "sourceNote": "Fantasien, Op. 116, No. 4: Intermezzo in E major. Piano 1, Piano 2. From PDMX v9 / MuseScore 4793044; Intermezzo (E Major) Op. 116 No. 4; archive mxl/8/36/QmQp4aYX7v68aZyxMwiVqw8fCAsAkweQoRi8rKQB1c92X8.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk5/brahms-intermezzo-op116-4.gladmusic"
+}

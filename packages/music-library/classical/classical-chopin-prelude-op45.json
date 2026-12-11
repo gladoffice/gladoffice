@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-chopin-prelude-op45",
+  "name": "Prelude in C-sharp minor, Op. 45",
+  "popularity": 30,
+  "verification": "single-source",
+  "work": "Prelude in C-sharp minor, Op. 45",
+  "composer": "Frédéric Chopin",
+  "description": "A dreamy, wandering piano prelude with rippling arpeggios and shifting harmonies. Suits quiet listening or a reflective background.",
+  "sourceNote": "Prelude in C-sharp minor, Op. 45. Piano 1, Piano 2. From PDMX v9 / MuseScore 5826248; Chopin Prélude No. 25 in C Minor Opus 45; archive mxl/5/34/QmfNseniSwST8r2CM6MKccHfJ4BB5rEu1MiZdmrP9kh2q2.mxl (CC0).",
+  "style": "romantic",
+  "key": "C# minor",
+  "moods": ["flowing", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk3/chopin-prelude-op45.gladmusic"
+}

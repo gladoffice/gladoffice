@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schumann-paganini-study-op3-4",
+  "name": "Study after Paganini, Op. 3 No. 4",
+  "popularity": 6,
+  "verification": "single-source",
+  "work": "Studies after Caprices by Paganini, Op. 3 No. 4 (after Caprice No. 13)",
+  "composer": "Robert Schumann",
+  "description": "A playful piano study built on a violin caprice, its paired notes laughing and sliding in turn. Good for study or a lively, quirky background.",
+  "sourceNote": "Studies after Caprices by Paganini, Op. 3 No. 4 (after Caprice No. 13). Piano 1, Piano 2. From PDMX v9 / MuseScore 5617426; Étude after Paganini's 13th Caprice - R. Schumann Op. 3 No. 4; archive mxl/7/16/QmPD5rMExVSS4yXW1K2ApHfntHQmejNNpK2fxsax2A24Vg.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk4/schumann-paganini-study-op3-4.gladmusic"
+}

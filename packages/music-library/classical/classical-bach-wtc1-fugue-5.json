@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-wtc1-fugue-5",
+  "name": "Fugue in D major — The Well-Tempered Clavier I, BWV 850",
+  "popularity": 13,
+  "verification": "single-source",
+  "work": "Fugue in D major, The Well-Tempered Clavier Book I, BWV 850",
+  "composer": "Johann Sebastian Bach",
+  "description": "A short, majestic four-voice fugue for harpsichord in D major, its subject in crisp dotted rhythms like a French overture. Good for study or festive focus.",
+  "sourceNote": "Fugue in D major, The Well-Tempered Clavier Book I, BWV 850. Harp 1, Harp 2. From PDMX v9 / MuseScore 130838; BWV 850 The Well-Tempered Clavier Part I Fuga V; archive mxl/11/22/QmTGoMZ9peP8oqwWCQ7NRrYJJw2rTiD1KY2dm4Ej8iEeNE.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/bach-wtc1-fugue-5.gladmusic"
+}

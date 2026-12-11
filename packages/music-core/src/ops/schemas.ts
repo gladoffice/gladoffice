@@ -21,6 +21,7 @@ import {
   wordsSchema,
   rehearsalSchema,
   referenceFields,
+  noteEventSchema,
 } from '../file'
 import {
   ARTICULATIONS,
@@ -361,6 +362,9 @@ export const OP_SCHEMAS = {
         .optional()
         .describe('expression text (dolce, espressivo, marcato…): replaces the list; [] clears'),
       rehearsal: rehearsalSchema.nullable().optional().describe('a rehearsal mark; null removes'),
+      soundLevel: noteEventSchema.shape.soundLevel
+        .nullable()
+        .describe('a level heard and not drawn, 0 to 1.3 (p 0.4, f 0.85); null removes'),
     })
     .describe("An event's dynamic, hairpin, pedal, articulations and other marks"),
   setChord: z

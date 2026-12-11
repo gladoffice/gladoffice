@@ -3,6 +3,7 @@
   "id": "classical-smart-angels-realms",
   "name": "Angels from the Realms of Glory (REGENT SQUARE)",
   "popularity": 46,
+  "verification": "single-source",
   "work": "Angels from the Realms of Glory (REGENT SQUARE)",
   "composer": "Henry Thomas Smart",
   "description": "A solo piano setting of the Regent Square hymn tune in B-flat major. Its slow, steady pulse makes a calm, bright accompaniment for an event or slideshow.",
@@ -15,5 +16,5 @@
     "midi-2-2": "Soprano and alto",
     "midi-3-3": "Tenor and bass"
   },
-  "from": "top500/smart-angels-realms.gladmusic"
+  "from": "reimport-a/smart-angels-realms.gladmusic"
 }

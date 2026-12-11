@@ -3,6 +3,7 @@
   "id": "classical-chopin-prelude-20",
   "name": "Prelude in C minor, Op. 28 No. 20",
   "popularity": 64,
+  "verification": "single-source",
   "work": "Prelude in C minor, Op.28 No.20",
   "composer": "Frédéric Chopin",
   "description": "At just 40 beats a minute, this short piano prelude in C minor has a spacious, reflective feel that suits a quiet video ending.",
@@ -11,6 +12,6 @@
   "moods": ["calm", "reflective"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top500/chopin-prelude-20.gladmusic",
+  "from": "reimport-a/chopin-prelude-20.gladmusic",
   "key": "C minor"
 }

@@ -3,6 +3,7 @@
   "id": "classical-clementi-sonatina-36-1",
   "name": "Sonatina in C major, Op. 36 No. 1, I",
   "popularity": 51,
+  "verification": "single-source",
   "work": "Sonatina in C major, Op.36 No.1 — I",
   "composer": "Muzio Clementi",
   "description": "A bright Allegro opens this C major piano sonatina. Its quick two-beat pulse is a lively match for a children's animation or game.",
@@ -11,5 +12,5 @@
   "moods": ["energetic", "bright"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top500/clementi-sonatina-36-1.gladmusic"
+  "from": "reimport-a/clementi-sonatina-36-1.gladmusic"
 }

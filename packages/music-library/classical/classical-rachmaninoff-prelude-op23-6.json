@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-rachmaninoff-prelude-op23-6",
+  "name": "Prelude in E-flat major, Op. 23 No. 6",
+  "popularity": 38,
+  "verification": "single-source",
+  "work": "Prelude in E-flat major, Op. 23 No. 6",
+  "composer": "Sergei Rachmaninoff",
+  "description": "A tender, lyrical piano prelude in E-flat major, a warm melody floating over rippling inner figures. Suits quiet, romantic or reflective moments.",
+  "sourceNote": "Prelude in E-flat major, Op. 23 No. 6. Piano 1, Piano 2. From PDMX v9 / MuseScore 4005246; Prelude (S.Rachmaninoff Op.23.No.6); archive mxl/15/44/QmXtUQAFGfQCjfRm66saNjyP2dSsngafuRY2vU4njZM7ZP.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/rachmaninoff-prelude-op23-6.gladmusic"
+}

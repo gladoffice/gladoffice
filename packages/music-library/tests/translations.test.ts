@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // Translated names and descriptions (docs/spec/music-library.md, Translations).
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import { nameHash, namesFiles, PACKAGE, sourceHash } from '../scripts/names'
+import { nameHash, namesFiles, sourceHash } from '../scripts/names'
 import { entryProblems } from '../scripts/translations'
 import { AWAITING_TRANSLATORS } from './awaiting-translators'
+import { servedCatalog, servedNames, servedSearch } from './served'
 
 let root: string | undefined
 afterEach(() => root && rmSync(root, { recursive: true, force: true }))
@@ -104,25 +105,26 @@ describe('translations', () => {
   })
 
   it('every classical piece has current names and descriptions in all six served languages', () => {
-    const catalog = JSON.parse(readFileSync(join(PACKAGE, 'library/catalog.json'), 'utf8'))
-    const { descriptions } = JSON.parse(readFileSync(join(PACKAGE, 'library/search.json'), 'utf8'))
+    const catalog = servedCatalog()
+    const { descriptions } = servedSearch()
     const awaiting: readonly string[] = AWAITING_TRANSLATORS.pieces
     const all = catalog.pieces.filter(
       (piece: { collection?: string }) => piece.collection === 'classical',
     ) as { id: string; name: string }[]
-    expect(all).toHaveLength(233)
+    // every piece after the last translation batch is a bulk import awaiting the translators
+    expect(all).toHaveLength(233 + awaiting.length)
     for (const id of awaiting) expect(all.map((piece) => piece.id)).toContain(id)
     const classical = all.filter((piece) => !awaiting.includes(piece.id))
     const english = new Map(
       classical.map((piece) => [
         piece.id,
-        { name: piece.name, description: descriptions[piece.id] },
+        { name: piece.name, description: descriptions[piece.id]! },
       ]),
     )
     const current = namesFiles(english)
     for (const lang of ['zh', 'zh-TW', 'fr', 'es', 'ja', 'ko']) {
       const names = current.get(lang)!.pieces
-      const served = JSON.parse(readFileSync(join(PACKAGE, `library/i18n/${lang}.json`), 'utf8'))
+      const served = servedNames(lang)
       expect(Object.keys(names), lang).toHaveLength(classical.length)
       for (const id of awaiting) expect(served.pieces[id], `${lang}: ${id}`).toBeUndefined()
       for (const { id } of classical) {

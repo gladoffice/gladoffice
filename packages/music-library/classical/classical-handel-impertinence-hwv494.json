@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-handel-impertinence-hwv494",
+  "name": "Impertinence, HWV 494",
+  "popularity": 18,
+  "verification": "single-source",
+  "work": "Impertinence, HWV 494, for keyboard",
+  "composer": "George Frideric Handel",
+  "description": "A short, cheeky keyboard bourrée in G minor, quick and crisp. Good for playful or brisk moments.",
+  "sourceNote": "Impertinence, HWV 494, for keyboard. Clave 1, Clave 2. From PDMX v9 / MuseScore 103943; Impertinence HWV 494 - Haendel; archive mxl/2/35/Qmcoy66kBYb1u3xpnPyzD4xidHGTXQcXFk6aTvzXMQX6xS.mxl (public-domain).",
+  "style": "baroque",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk5/handel-impertinence-hwv494.gladmusic"
+}

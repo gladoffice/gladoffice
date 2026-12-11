@@ -9,9 +9,12 @@ import { describe, expect, it } from 'vitest'
 import { arrange } from '../src/arrange'
 import { importMidi } from '../src/interchange/midi'
 import { importMusicXml } from '../src/interchange/musicxml'
+import { restoreInstrument } from '../src/interchange/musicxml-restore'
 import {
   HARMLESS,
+  HARMLESS_MARKS_RULE,
   HARMLESS_RULE,
+  PLAYBACK_RULE,
   explainHarmless,
   harmlessEntry,
   type ImportResult,
@@ -44,6 +47,31 @@ const sounding = (doc: MusicDoc) =>
       t.events.flatMap((e) => e.pitches.map((p) => [p, +e.start.toFixed(9), +e.dur.toFixed(9)])),
     )
     .sort((a, b) => a[1]! - b[1]! || a[0]! - b[0]!)
+
+const four = q('C') + q('D') + q('E') + q('F')
+const words = (text: string, extra = '') =>
+  `<direction><direction-type><words>${text}</words></direction-type>${extra}</direction>`
+/** Two parts of one measure each, as `xml` writes one. */
+const twoParts = (a: string, b: string) =>
+  xml(a)
+    .replace(
+      '</part></score-partwise>',
+      `</part><part id="P2"><measure number="1"><attributes><divisions>12</divisions><key><fifths>0</fifths></key><time><beats>4</beats><beat-type>4</beat-type></time></attributes>${b}</measure></part></score-partwise>`,
+    )
+    .replace(
+      '</part-list>',
+      '<score-part id="P2"><part-name>Part 2</part-name></score-part></part-list>',
+    )
+const technical = (marks: string) => `<notations><technical>${marks}</technical></notations>`
+/** A pair whose first source writes each of `notations` on a note of its own. */
+const marked = (id: string, notations: string[]) => ({
+  [id]: async (): Promise<[ImportResult, ImportResult]> => [
+    await importMusicXml(
+      xml(['C', 'D', 'E', 'F'].map((step, i) => q(step, notations[i % notations.length])).join('')),
+    ),
+    await importMusicXml(xml(q('C') + q('D') + q('E') + q('F'))),
+  ],
+})
 
 /** For each allowlisted kind: a source that produces it, and the same without its feature. */
 const PAIRS: Record<string, () => Promise<[ImportResult, ImportResult]>> = {
@@ -121,6 +149,90 @@ const PAIRS: Record<string, () => Promise<[ImportResult, ImportResult]>> = {
     ),
     await importMusicXml(xml(dynamic('f') + q('C') + q('D') + q('E') + q('F'))),
   ],
+  ...marked('bowing', [technical('<up-bow/>'), technical('<down-bow/>')]),
+  ...marked('breath', [
+    '<notations><articulations><breath-mark/></articulations></notations>',
+    '<notations><articulations><caesura/></articulations></notations>',
+  ]),
+  ...marked('string-fingering', [technical('<string>2</string><fret>3</fret><pluck>p</pluck>')]),
+  ...marked('non-arpeggiate', ['<notations><non-arpeggiate type="bottom"/></notations>']),
+  'instrument-restored': async () => {
+    const on = (name: string, program: number) =>
+      xml(q('C') + q('E') + q('G') + q('C', '', '', 5)).replace(
+        '<part-name>Part</part-name>',
+        `<part-name>${name}</part-name><score-instrument id="P1-I1"><instrument-name>${name}</instrument-name></score-instrument><midi-instrument id="P1-I1"><midi-program>${program}</midi-program></midi-instrument>`,
+      )
+    const restored = restoreInstrument(on('Harp', 47), 'P1', 'harpsichord')
+    const withIt = await importMusicXml(restored.text)
+    expect(withIt.doc.tracks[0]!.instrument.preset).toBe('harpsichord')
+    return [
+      { ...withIt, report: [...withIt.report, restored.note] },
+      await importMusicXml(on('Harpsichord', 7)),
+    ]
+  },
+  'colliding-marks': async () => [
+    await importMusicXml(xml(dynamic('p') + dynamic('f') + four)),
+    await importMusicXml(xml(dynamic('f') + four)),
+  ],
+  'level-and-accent': async () => [
+    await importMusicXml(xml(dynamic('p') + dynamic('sf') + four)),
+    await importMusicXml(xml(dynamic('p') + four)),
+  ],
+  'conflicting-tempo': async () => [
+    await importMusicXml(
+      twoParts(
+        words('A', '<sound tempo="100"/>') + four,
+        words('B', '<sound tempo="120"/>') + four,
+      ),
+    ),
+    await importMusicXml(twoParts(words('A', '<sound tempo="100"/>') + four, words('B') + four)),
+  ],
+  'second-ramp': async () => [
+    await importMusicXml(xml(words('rit.') + q('C') + words('accel.') + q('D') + q('E') + q('F'))),
+    await importMusicXml(xml(words('rit.') + q('C') + q('D') + q('E') + q('F'))),
+  ],
+  'metronome-relation': async () => [
+    await importMusicXml(
+      xml(
+        '<direction><direction-type><metronome><beat-unit>quarter</beat-unit><beat-unit>half</beat-unit></metronome></direction-type></direction>' +
+          four,
+      ),
+    ),
+    await importMusicXml(xml(four)),
+  ],
+  'barline-fermata': async () => [
+    await importMusicXml(xml(four + '<barline location="right"><fermata/></barline>')),
+    await importMusicXml(xml(four)),
+  ],
+  'direction-after-end': async () => [
+    await importMusicXml(xml(four + dynamic('p'))),
+    await importMusicXml(xml(four)),
+  ],
+  'figured-bass': async () => [
+    await importMusicXml(
+      xml(
+        '<figured-bass><figure><figure-number>6</figure-number></figure></figured-bass>' +
+          q('C') +
+          q('D') +
+          q('E') +
+          q('F'),
+      ),
+    ),
+    await importMusicXml(xml(q('C') + q('D') + q('E') + q('F'))),
+  ],
+  bracket: async () => [
+    await importMusicXml(
+      xml(
+        '<direction><direction-type><bracket type="start" line-end="down"/></direction-type></direction>' +
+          q('C') +
+          q('D') +
+          '<direction><direction-type><bracket type="stop" line-end="down"/></direction-type></direction>' +
+          q('E') +
+          q('F'),
+      ),
+    ),
+    await importMusicXml(xml(q('C') + q('D') + q('E') + q('F'))),
+  ],
   'direction-moved': async () => [
     // a dynamic and words half-way through a note, moved to the next note
     await importMusicXml(
@@ -171,8 +283,16 @@ describe('harmless deviations', () => {
         part: 'P',
         what: 'ornament accidental moved to nearest following voice event',
       },
-      { kind: 'dropped', part: 'P', what: 'sound dynamics without a written dynamic' },
+      { kind: 'approximated', part: 'P', what: 'rit./accel. in a bar that already has one' },
       { kind: 'dropped', part: 'P', what: 'fingering', explained: 'checked by a person' },
+      { kind: 'dropped', part: 'P', measure: 2, what: 'caesura' },
+      { kind: 'dropped', part: 'P', what: 'detached-legato' },
+      // a written duration the importer changed can be a wrong note: never by rule
+      {
+        kind: 'approximated',
+        part: 'P',
+        what: 'overfull measure lengthened to 240 ticks to keep its notes',
+      },
     ]
     const explained = explainHarmless(report)
     expect(explained.map((n) => n.explained)).toEqual([
@@ -181,8 +301,11 @@ describe('harmless deviations', () => {
       undefined,
       undefined,
       undefined,
-      undefined,
+      `harmless by rule: a second rit. or accel. in one bar: the bar's first plays (${PLAYBACK_RULE})`,
       'checked by a person',
+      `harmless by rule: a breath mark or caesura takes no written time (${HARMLESS_MARKS_RULE})`,
+      undefined,
+      undefined,
     ])
   })
 })

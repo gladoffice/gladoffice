@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-czerny-op740-2",
+  "name": "The Art of Finger Dexterity, Op. 740 No. 2",
+  "popularity": 20,
+  "verification": "single-source",
+  "work": "The Art of Finger Dexterity, Op. 740, No. 2",
+  "composer": "Carl Czerny",
+  "description": "A brisk virtuoso piano study built on fast, even running figures. Good for practice, study or an energetic background.",
+  "sourceNote": "The Art of Finger Dexterity, Op. 740, No. 2. Piano 1, Piano 2. From PDMX v9 / MuseScore 5982375; Czerny - The Art Of Finger Dexterity (Op. 740) - No. 2; archive mxl/2/55/QmcYhUL8E5YezzQY3861WQa3fZtTQqEBQVMLNMn6mKYs5G.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/czerny-op740-2.gladmusic"
+}

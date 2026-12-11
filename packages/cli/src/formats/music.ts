@@ -752,4 +752,16 @@ export async function libraryPiece(
   return { text, doc: parseMusic(text, `library piece ${id}`), entry: found.piece }
 }
 
+/**
+ * A library piece as MusicXML (`.mxl`; music-library.md, Download): the pack's score where the
+ * catalogue marks `score: 1`, else exported from the piece, as the library view does.
+ */
+export async function libraryScore(
+  env: NodeJS.ProcessEnv,
+  entry: LibraryPiece,
+  lang?: string,
+): Promise<Uint8Array> {
+  return (await libraryFiles(env)).files.musicXml(entry, lang)
+}
+
 // ── interchange ────────────────────────────────────────────────────────

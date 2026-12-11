@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-wtc2-fugue-21",
+  "name": "Fugue in B-flat major — The Well-Tempered Clavier II, BWV 890",
+  "popularity": 9,
+  "verification": "single-source",
+  "work": "Fugue in B-flat major, The Well-Tempered Clavier Book II, BWV 890",
+  "composer": "Johann Sebastian Bach",
+  "description": "A graceful three-voice fugue for harpsichord in B-flat major, its flowing subject moving easily between the voices. Good for study or light focus.",
+  "sourceNote": "Fugue in B-flat major, The Well-Tempered Clavier Book II, BWV 890. Harp 1, Harp 2. From PDMX v9 / MuseScore 131091; BWV 890 The Well-Tempered Clavier Part II Fuga XXI; archive mxl/17/48/QmZvewKVjih7ySoPSqqMMkNTKSUEFfPfUj6KXikaHGGFNn.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/bach-wtc2-fugue-21.gladmusic"
+}

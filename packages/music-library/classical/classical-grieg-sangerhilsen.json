@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-grieg-sangerhilsen",
+  "name": "Sangerhilsen (Singers' Greeting)",
+  "popularity": 8,
+  "verification": "single-source",
+  "work": "Sangerhilsen, for male choir",
+  "composer": "Edvard Grieg",
+  "description": "A festive greeting song for four-part male choir, sturdy and warm-hearted. Good for celebrations or choral study.",
+  "sourceNote": "Sangerhilsen, for male choir. Tenor, Bass. From PDMX v9 / MuseScore 3888651; Sangerhilsen (Grieg); archive mxl/9/48/QmRv2ave6noKHiVVLTw7zpZArYGGc7w29STJzhGbGaQhCB.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk3/grieg-sangerhilsen.gladmusic"
+}

@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-chopin-mazurka-op30-4",
+  "name": "Mazurka in C-sharp minor, Op. 30 No. 4",
+  "popularity": 25,
+  "verification": "single-source",
+  "work": "Mazurka in C-sharp minor, Op. 30 No. 4",
+  "composer": "Frédéric Chopin",
+  "description": "A melancholy mazurka for solo piano, a dance rhythm with sliding chromatic harmonies. Good for wistful moods, reflection and evening listening.",
+  "sourceNote": "Mazurka in C-sharp minor, Op. 30 No. 4. Piano 1, Piano 2. From PDMX v9 / MuseScore 6206596; F. Chopin - Mazurka in C Minor Op. 30: No. 4; archive mxl/17/24/QmZHsbKJkzKvFKmcW2BMk1TRGwuU1VpRJvgT9LebzTr63M.mxl (CC0).",
+  "style": "romantic",
+  "key": "C# minor",
+  "moods": ["flowing", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/chopin-mazurka-op30-4.gladmusic"
+}

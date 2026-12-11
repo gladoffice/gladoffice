@@ -3,6 +3,7 @@
   "id": "classical-mendelssohn-venetian-gondola",
   "name": "Venetian Gondola Song — Songs without Words, Op. 19b No. 6",
   "popularity": 43,
+  "verification": "single-source",
   "work": "Songs without Words, Op.19b — No.6 Venetian Gondola Song",
   "composer": "Felix Mendelssohn",
   "description": "This wordless gondola song for solo piano rocks gently in 6/8. Its reflective G minor lilt suits a quiet stretch of video or a study session.",
@@ -11,6 +12,6 @@
   "moods": ["flowing", "reflective"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top500/mendelssohn-venetian-gondola.gladmusic",
+  "from": "reimport-a/mendelssohn-venetian-gondola.gladmusic",
   "key": "G minor"
 }

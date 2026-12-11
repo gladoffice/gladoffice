@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-haydn-string-quartet-op76-5-iii",
+  "name": "String Quartet, Op. 76 No. 5, III Menuetto",
+  "popularity": 16,
+  "verification": "single-source",
+  "work": "String Quartet in D major, Op. 76 No. 5, III Menuetto",
+  "composer": "Joseph Haydn",
+  "description": "A cheerful minuet and trio for string quartet, crisp dance rhythms shared by two violins, viola and cello. Good for gatherings or light listening.",
+  "sourceNote": "String Quartet in D major, Op. 76 No. 5, III Menuetto. P1, P2, P3, P4. From PDMX v9 / MuseScore 86448; Joseph Haydn - String quartet - Op. 76 no.5 in D major - Movement III; archive mxl/5/16/QmfDdhSTBRt8qgNhg5FRHXivkxUwaaV88kQNJ9UdeZnVUo.mxl (CC0).",
+  "style": "classical-era",
+  "trackNames": {
+    "track1": "Violin I",
+    "track2": "Violin II",
+    "track3": "Viola",
+    "track4": "Cello"
+  },
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/haydn-string-quartet-op76-5-iii.gladmusic"
+}

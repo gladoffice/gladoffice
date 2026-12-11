@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-coffee-cantata-recitative",
+  "name": "Coffee Cantata, BWV 211, I Recitative",
+  "popularity": 20,
+  "verification": "single-source",
+  "work": "Schweigt stille, plaudert nicht (Coffee Cantata), BWV 211, I Recitative",
+  "composer": "Johann Sebastian Bach",
+  "description": "A brief opening recitative for tenor with cello and harpsichord continuo, a speech-like call for quiet. Good as a short vocal introduction.",
+  "sourceNote": "Schweigt stille, plaudert nicht (Coffee Cantata), BWV 211, I Recitative. Tenore, Violoncello, Cembalo 1, Cembalo 2. From PDMX v9 / MuseScore 6253437; J.S. Bach - Cantata BWV 211 Coffee - I. Recitativ (Tenore); archive mxl/9/17/QmRej1BBnEdwQyuudUbGYUd437fabGubpfj9q9eqHuY3bx.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/bach-coffee-cantata-recitative.gladmusic"
+}

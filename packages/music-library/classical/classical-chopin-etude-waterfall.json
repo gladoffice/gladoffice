@@ -3,6 +3,7 @@
   "id": "classical-chopin-etude-waterfall",
   "name": "Waterfall Étude — Op. 10 No. 1",
   "popularity": 46,
+  "verification": "single-source",
   "work": "Étude in C major, Op.10 No.1 (Waterfall)",
   "composer": "Frédéric Chopin",
   "description": "A bright C major étude for solo piano races along at 176 beats per minute, bringing energy to fast-moving animation or gameplay.",
@@ -11,5 +12,5 @@
   "moods": ["energetic", "bright"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top500/chopin-etude-waterfall.gladmusic"
+  "from": "reimport-a/chopin-etude-waterfall.gladmusic"
 }

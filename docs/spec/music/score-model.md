@@ -48,7 +48,7 @@ interface Bar {
   timeSig?: [number, number]
   partial?: number // ticks this bar lasts instead: a pickup, or the bar completing one
   tempo?: number // BPM
-  ramp?: { bpm: number; bars: number } // rit. or accel.: reach bpm over this many bars
+  ramp?: { bpm: number; bars: number; at?: number } // rit. or accel.: reach bpm over this many bars (at: Played tempo and loudness)
   // schema 2: repeats
   repeatStart?: true
   repeatEnd?: number // how many times the passage plays (2: once repeated)
@@ -188,7 +188,7 @@ format), so a group's name says nothing about how a score is written.
   the next change **in the same section**; every section starts from `global`, so each
   bar's key and length are known from its section alone and stay the same in every
   pass of the form. `ramp: {bpm, bars}` changes the tempo gradually from the bar's
-  start (after its `tempo`, if any) to `bpm` over `bars` bars (cut at the section's
+  start (after its `tempo`, if any; from its `at`, Played tempo and loudness) to `bpm` over `bars` bars (cut at the section's
   end), linear in beats, and holds `bpm` after it. Chord beats count in the bar's own
   time signature.
 - **Dynamics.** `dyn` sets the track's level from this event on, in play order across
@@ -207,16 +207,39 @@ format), so a group's name says nothing about how a score is written.
   pedal is down (strictly after it went down) sounds until the pedal lifts; a pedal
   never lifted lifts at the end.
 - **Repeats** inside a section: `repeatStart` on a bar, `repeatEnd: times` on the bar
-  that ends the passage (a repeat end with no start goes back to the section's first
-  bar, or to the bar after the previous repeat end), and `ending: [passes]` on the bars
-  of a volta (a bar is skipped on passes it does not list). The arranger writes them
-  out: `|: 1 2 [3 e1 :|] [4 e2]` plays 1 2 3 1 2 4. Repeats do not nest. After the
-  last pass of a repeat, the pass count stays until a bar with no `ending` is played.
+  that ends the passage, and `ending: [passes]` on the bars of a volta (a bar is skipped
+  on passes it does not list). The arranger writes them out (`playOrder`, the one unfold
+  every player, export and view uses): `|: 1 2 [3 e1 :|] [4 e2]` plays 1 2 3 1 2 4.
+  Repeats nest (owner, 2026-12-11), with the same fields: a `repeatStart` opens a repeat,
+  a `repeatEnd` closes the innermost open one, so `|: 1 |: 2 :| 3 :|` plays 1 2 2 3 1 2
+  2 3. Each pass of an outer repeat takes its inner repeats again, from their first
+  pass. A repeat end with no open start goes back to the section's first bar, or to the
+  bar after the previous outermost repeat end and its voltas. A bar's pass is that of
+  the innermost open repeat (1 outside every repeat), and so are its voltas.
+- **Where a repeat ends.** A repeat ends when its end bar is played on its last pass
+  (`repeatEnd` reached). A repeat with voltas also ends at the first bar after its volta
+  group: a bar with no `ending`, a bar whose `ending` lists pass 1 after one that does
+  not (the next group), or a bar that starts a repeat. Until then every `repeatEnd` in
+  the group is that repeat's own: it goes back while the pass is below its count and
+  plays on otherwise, so `|: 1 [2 e1 :|] [3 e2 :|] [4 e3] 5` with counts 2 and 3 plays
+  1 2 1 3 1 4 5, and a stray `:|` on the last volta (`|: 1 [2 e1 :|] [3 e2 :|] 4`)
+  plays 1 2 1 3 4. A volta bar that also starts the next repeat ends the volta group's
+  repeat and plays as its last volta on that pass (Mendelssohn's Wedding March, bar 18);
+  its ending is not a volta of the repeat it opens, so that repeat plays it on every pass.
+  So an outer volta right after a closed inner repeat follows the outer repeat:
+  `|: 1 |: 2 :| [3 e1 :|] [4 e2 :|] 5` plays 1 2 2 3 1 2 2 4 5. One bar holds one start
+  and one end, so two repeats cannot start (or end) on the same bar.
 - **D.C., D.S., Fine and Coda** inside a section: `jump: 'dc' | 'ds'` on a bar goes, at
   its end and once (after the bar's own repeat), back to the section's first bar or to
-  the bar with `segno`. From there repeats are not taken and voltas play only their
-  last ending; play stops after a bar with `fine`, or goes on at the next bar with
-  `coda` after a bar with `toCoda`.
+  the bar with `segno`. From there no repeat is taken, outer or inner (common practice:
+  repeats are not played again after a D.C. or D.S. unless marked, and the model has no
+  such mark), and voltas play only their last ending; play stops after a bar with
+  `fine`, or goes on at the next bar with `coda` after a bar with `toCoda`.
+- Tests:
+  - `music arrange expands repeats and voltas`
+  - `music arrange follows D.C. al Fine and D.S. al Coda`
+  - `music arrange unfolds nested repeats`
+  - `music arrange gives a volta group with more than one repeat end to its own repeat`
 
 ### Schema 3: performance marks
 
@@ -397,6 +420,58 @@ kit staff (all of a track's notes on one line). No schema change is needed for i
 such a staff writes the preset's own General MIDI key (`drumKeyForPreset`; kick 36, snare
 38, hi-hat 42; 38 for a drum with no key), never a treble-clef pitch.
 
+#### Played tempo and loudness
+
+Owner decision, 2026-12-11: imported classical pieces play their tempo changes and
+loudness as written, not approximated. Mid-bar tempos (`tempoAt`) and hairpins were
+already in the model; two optional fields complete it, so every older file opens and plays
+as before.
+
+```ts
+interface Bar {
+  ramp?: { bpm: number; bars: number; at?: number } // at: the ramp starts at this tick of the bar
+}
+interface NoteEvent {
+  soundLevel?: number // 0-1.3: a dynamic level that is heard and not printed
+}
+```
+
+- **A ramp may start inside its bar.** `ramp.at` (`0 < at <` the bar's ticks, a whole
+  number) starts the rit. or accel. at that tick; before it the bar plays at the tempo
+  before. The ramp still ends at the end of its `bars`-th bar (counting its own), so
+  `bars: 1` ramps over the rest of the bar. Inside one bar, changes apply in time order:
+  a `tempoAt` before `at` sets the tempo the ramp starts from, one after it ends the
+  ramp, as before. A ramp starts from the tempo playing at its start, also when another
+  ramp is still running there (it replaces that one).
+- **Ramps follow the play order.** A ramp runs, and its target holds, only through the
+  bars played after it in a row. Where playback jumps (a repeat, a volta, D.C. or D.S., a
+  section of the form), it goes on at the tempo the section's marks give before that bar in
+  written order, leaving out the bars of other endings: a rit. in a first ending never
+  slows the second.
+- **Default amount.** The model stores a ramp's target, so it plays the same everywhere.
+  Where a source writes rit., rall. or accel. without a tempo to reach, the importer
+  stores the default amount: rit. and rall. reach 0.75 × the tempo last written before
+  them (a tempo mark, a restored tempo or a target, never a default an earlier ramp
+  reached, so rit. after rit. does not compound), accel. 1.33 ×, rounded to a whole BPM
+  and kept inside the tempo range (Interchange, MusicXML).
+- **Sound-only dynamics.** `soundLevel` sets the track's dynamic level from this event
+  on, as a level dynamic (`dyn`) with that velocity scale does: it holds until the next
+  mark, a running hairpin ends at it with this level as its target, and a hairpin may
+  start at it. It is never drawn. An event with a `dyn` ignores it. The importer writes it
+  for MusicXML's `<sound dynamics>` where no dynamic is written (Interchange, MusicXML).
+- **Editing.** The editor has no control for either field: they come from imports, the
+  score draws a ramp's rit. or accel. from its `at`, and agents, the CLI and MCP set them
+  with `setBar {ramp: {bpm, bars, at}}` and `setExpression {soundLevel}` (format-ops.md, Op
+  catalog). The file text writes them as `ramp=BPM:BARS:AT` and `soundLevel=0.55`.
+
+Tests (`packages/music-core/tests/played-tempo.test.ts`): `music plays a rit. over N bars
+as a linear tempo ramp`, `music plays a ramp that starts mid-bar from its tick`, `music
+plays a mid-bar tempo change at its tick`, `music plays a ramp only on the bars that follow
+it in play order`, `music plays a sound-only dynamic at its level`,
+`music file round-trips ramp at and soundLevel`, `music refuses a ramp at outside its
+bar`, `music ops setBar and setExpression set ramp at and soundLevel`, `music score draws a
+mid-bar ramp from its tick`.
+
 #### Master compression
 
 Owner, 2026-10-24: the Canon's opening, a lone cello, sat about 11 dB below the body of
@@ -557,3 +632,58 @@ refuses to leave out characters no font draws, unless told to`.
   roll it. `blend` on a rest, a grace note, a single pitch or with `chordVel` is a parse
   error. MusicXML and MIDI have no such sound setting: MusicXML export reports it as
   dropped; MIDI writes the pitches as notes.
+
+### Kept MusicXML elements
+
+Owner decision, 2026-12-11: a score keeps, as written, every MusicXML notation element the
+model does not hold, even though the editor and the player ignore it, so that a MusicXML
+import exported again gives it back (interchange.md, MusicXML › Kept elements). Both fields
+are optional and additive (format 2.1, before Alpha): a score without them is unchanged.
+
+```ts
+interface NoteEvent {
+  /** MusicXML elements of this note the model does not hold, as written */
+  extra?: { xml: string; pitch?: number }[]
+}
+interface Bar {
+  /** MusicXML elements of this bar the model does not hold, as written: per track, at a tick */
+  extra?: { track: string; at: number; xml: string }[]
+}
+```
+
+- **One element each.** `xml` is one well-formed MusicXML element (at most 4,000
+  characters); its root says what it is and where an export writes it. A note entry's root
+  is a child of `<notations>` (`technical`, `articulations`, `ornaments`, `dynamics`,
+  `glissando`, `slide`, `non-arpeggiate`, `other-notation`, …) or one of the note's own
+  `cue`, `lyric`, `play`, `listen`. A note entry of a chord's other pitch names that pitch
+  in `pitch`. A bar entry's root is a child of `<measure>`: `direction`, `attributes`,
+  `barline`, `sound`, `figured-bass`, `grouping`, `link`, `bookmark`, `listening`; it
+  belongs to the notes track `track` at `at` ticks from the bar's start (a whole number;
+  past the bar's end it is written at the end). Its place is the model's own: the fragment
+  holds no `<offset>` and no `<staff>` (the track is the staff, `at` the time), and a
+  direction's `<voice>` is its voice in the score.
+- **Edits.** A note entry belongs to its event: it moves with it, and goes when the event
+  is deleted or made a rest (deleteNote, setNote with no pitch); a note split into tied
+  pieces (stretchRhythm) keeps it on the first piece. Changing a pitch keeps it: a chord pitch's entry follows that
+  pitch when it moves (moveNotes, transpose, transposePiece) and goes when that pitch is
+  removed from the chord (deleteNote with `pitch`); an entry whose `pitch` the event no
+  longer has is written on the chord's first note. A bar entry belongs to its bar and
+  track: it moves, is copied and goes with the bar, goes when its track is deleted, and is
+  copied with the track by duplicateTrack (as many as the bar's cap leaves room for, so the
+  score still saves). Clearing a bar's notes keeps its bar entries; stretchRhythm drops the
+  bar entries of the bars it rewrites (their ticks are in the old bars). Tests: `music kept
+MusicXML: a note's entry goes with its note and stays when its pitch changes`, `music
+kept MusicXML: a bar's entry goes with its bar and its track`, `music kept MusicXML: a
+note made a rest, or a stretched bar, drops what it kept`.
+- **Never shown or played.** No render, playback, check or editor control reads an entry,
+  and none writes one other than as above; the MusicXML import writes them and the MusicXML
+  export reads them. The file's notation is one notation everywhere, so `music read` prints
+  an event's `xml=` marks and setBarNotes takes them back as written (a bar rewritten
+  without them drops them). MIDI, ABC and audio do not carry them.
+- **Data only** (architecture.md, Outside content). A fragment is never parsed into a page
+  or drawn as markup. The file reader checks its length and the counts (at most 16 per
+  event, 256 per bar) and that a bar entry's track is a track of the score; the MusicXML
+  export writes only an entry that parses as one element with an allowed root for its
+  level and no declaration, DOCTYPE, entity, comment or CDATA, and reports any other as
+  dropped (`kept MusicXML element not written: <root>`), so a crafted file fails safely.
+  Kept text that holds `|` is braced in the file, since setBarNotes reads `|` as a bar line.

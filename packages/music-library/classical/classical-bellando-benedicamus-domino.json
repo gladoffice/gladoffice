@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bellando-benedicamus-domino",
+  "name": "Benedicamus Domino — 6 Composizioni",
+  "popularity": 4,
+  "verification": "single-source",
+  "work": "Benedicamus Domino, from 6 Composizioni for organ",
+  "composer": "Domenico Bellando",
+  "description": "A festive organ piece on three staves, bright and ceremonial in character. Good for church services or a closing voluntary.",
+  "sourceNote": "Benedicamus Domino, from 6 Composizioni for organ. Organ 1, Organ 2, Organ 3. From PDMX v9 / MuseScore 776231; Benedicamus Domino! - Domenico Bellando - da 6 Composizioni; archive mxl/10/39/QmSQC8MEzBkacyP6rT2mNBsEC1KrVS5U9QLJByingB5Hwy.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk4/bellando-benedicamus-domino.gladmusic"
+}

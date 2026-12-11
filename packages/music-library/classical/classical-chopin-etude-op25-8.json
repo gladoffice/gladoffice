@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-chopin-etude-op25-8",
+  "name": "Étude in D-flat major, Op. 25 No. 8",
+  "popularity": 15,
+  "verification": "single-source",
+  "work": "Étude in D-flat major, Op. 25 No. 8",
+  "composer": "Frédéric Chopin",
+  "description": "A short, shimmering concert étude for solo piano built on flowing chains of sixths. Good for advanced study or bright, focused listening.",
+  "sourceNote": "Étude in D-flat major, Op. 25 No. 8. 鋼琴 1, 鋼琴 2. From PDMX v9 / MuseScore 6049668; Frédéric Chopin: Étude in D-flat major Op.25 No.8 Sixths; archive mxl/17/19/QmZff9fTcDAENh43naGPWS3mKEXGMWprjpmkvmrmiqU8ED.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk5/chopin-etude-op25-8.gladmusic"
+}

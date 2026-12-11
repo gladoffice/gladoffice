@@ -3,6 +3,7 @@
   "id": "classical-rimsky-capriccio",
   "name": "Capriccio espagnol, Op. 34, I Alborada",
   "popularity": 48,
+  "verification": "single-source",
   "work": "Capriccio espagnol, Op.34 — I Alborada",
   "composer": "Nikolai Rimsky-Korsakov",
   "description": "Woodwinds, brass, strings and percussion bring a bright orchestral sound to the opening alborada. Its brisk 2/4 rhythm gives an event or animation a lively start.",
@@ -11,5 +12,5 @@
   "moods": ["energetic", "bright"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top500/rimsky-capriccio.gladmusic"
+  "from": "reimport-a/rimsky-capriccio.gladmusic"
 }

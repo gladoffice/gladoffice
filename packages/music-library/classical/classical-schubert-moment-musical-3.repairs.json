@@ -51,35 +51,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 46 is outside choir's range 48-84",
-        "value": 46,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 1,
-        "track": "midi-3-3",
-        "section": "score",
-        "bar": 8
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 41 is outside choir's range 48-84",
-        "value": 41,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 3,
-        "track": "midi-3-3",
-        "section": "score",
-        "bar": 8
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 36 is outside choir's range 48-84",
+        "message": "pitch 36 is outside choir's range 40-84",
         "value": 36,
-        "min": 48,
+        "min": 40,
         "max": 84,
         "preset": "choir",
         "note": 1,
@@ -90,9 +64,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 36 is outside choir's range 48-84",
+        "message": "pitch 36 is outside choir's range 40-84",
         "value": 36,
-        "min": 48,
+        "min": 40,
         "max": 84,
         "preset": "choir",
         "note": 3,
@@ -103,61 +77,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 41 is outside choir's range 48-84",
-        "value": 41,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 1,
-        "track": "midi-3-3",
-        "section": "score",
-        "bar": 10
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 41 is outside choir's range 48-84",
-        "value": 41,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 3,
-        "track": "midi-3-3",
-        "section": "score",
-        "bar": 10
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 46 is outside choir's range 48-84",
-        "value": 46,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 1,
-        "track": "midi-3-3",
-        "section": "score",
-        "bar": 16
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 41 is outside choir's range 48-84",
-        "value": 41,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 3,
-        "track": "midi-3-3",
-        "section": "score",
-        "bar": 16
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 36 is outside choir's range 48-84",
+        "message": "pitch 36 is outside choir's range 40-84",
         "value": 36,
-        "min": 48,
+        "min": 40,
         "max": 84,
         "preset": "choir",
         "note": 1,
@@ -168,9 +90,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 36 is outside choir's range 48-84",
+        "message": "pitch 36 is outside choir's range 40-84",
         "value": 36,
-        "min": 48,
+        "min": 40,
         "max": 84,
         "preset": "choir",
         "note": 3,
@@ -181,74 +103,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 41 is outside choir's range 48-84",
-        "value": 41,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 1,
-        "track": "midi-3-3",
-        "section": "score",
-        "bar": 18
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 41 is outside choir's range 48-84",
-        "value": 41,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 3,
-        "track": "midi-3-3",
-        "section": "score",
-        "bar": 18
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 44 is outside choir's range 48-84",
-        "value": 44,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 1,
-        "track": "midi-3-3",
-        "section": "score",
-        "bar": 39
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 45 is outside choir's range 48-84",
-        "value": 45,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 3,
-        "track": "midi-3-3",
-        "section": "score",
-        "bar": 39
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 46 is outside choir's range 48-84",
-        "value": 46,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 1,
-        "track": "midi-3-3",
-        "section": "score",
-        "bar": 40
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 37 is outside choir's range 48-84",
+        "message": "pitch 37 is outside choir's range 40-84",
         "value": 37,
-        "min": 48,
+        "min": 40,
         "max": 84,
         "preset": "choir",
         "note": 3,
@@ -259,9 +116,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 39 is outside choir's range 48-84",
+        "message": "pitch 39 is outside choir's range 40-84",
         "value": 39,
-        "min": 48,
+        "min": 40,
         "max": 84,
         "preset": "choir",
         "note": 1,
@@ -272,9 +129,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 39 is outside choir's range 48-84",
+        "message": "pitch 39 is outside choir's range 40-84",
         "value": 39,
-        "min": 48,
+        "min": 40,
         "max": 84,
         "preset": "choir",
         "note": 3,
@@ -285,74 +142,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 44 is outside choir's range 48-84",
-        "value": 44,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 1,
-        "track": "midi-3-3",
-        "section": "score",
-        "bar": 42
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 44 is outside choir's range 48-84",
-        "value": 44,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 3,
-        "track": "midi-3-3",
-        "section": "score",
-        "bar": 42
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 44 is outside choir's range 48-84",
-        "value": 44,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 1,
-        "track": "midi-3-3",
-        "section": "score",
-        "bar": 47
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 45 is outside choir's range 48-84",
-        "value": 45,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 3,
-        "track": "midi-3-3",
-        "section": "score",
-        "bar": 47
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 46 is outside choir's range 48-84",
-        "value": 46,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 1,
-        "track": "midi-3-3",
-        "section": "score",
-        "bar": 48
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 37 is outside choir's range 48-84",
+        "message": "pitch 37 is outside choir's range 40-84",
         "value": 37,
-        "min": 48,
+        "min": 40,
         "max": 84,
         "preset": "choir",
         "note": 3,
@@ -363,9 +155,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 39 is outside choir's range 48-84",
+        "message": "pitch 39 is outside choir's range 40-84",
         "value": 39,
-        "min": 48,
+        "min": 40,
         "max": 84,
         "preset": "choir",
         "note": 1,
@@ -376,431 +168,15 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 39 is outside choir's range 48-84",
+        "message": "pitch 39 is outside choir's range 40-84",
         "value": 39,
-        "min": 48,
+        "min": 40,
         "max": 84,
         "preset": "choir",
         "note": 3,
         "track": "midi-3-3",
         "section": "score",
         "bar": 49
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 44 is outside choir's range 48-84",
-        "value": 44,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 1,
-        "track": "midi-3-3",
-        "section": "score",
-        "bar": 50
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 44 is outside choir's range 48-84",
-        "value": 44,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 3,
-        "track": "midi-3-3",
-        "section": "score",
-        "bar": 50
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 46 is outside choir's range 48-84",
-        "value": 46,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 1,
-        "track": "midi-3-3",
-        "section": "score",
-        "bar": 56
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 46 is outside choir's range 48-84",
-        "value": 46,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 1,
-        "track": "midi-3-3",
-        "section": "score",
-        "bar": 59
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 46 is outside choir's range 48-84",
-        "value": 46,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 3,
-        "track": "midi-3-3",
-        "section": "score",
-        "bar": 59
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 47 is outside choir's range 48-84",
-        "value": 47,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 1,
-        "track": "midi-3-3",
-        "section": "score",
-        "bar": 60
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 47 is outside choir's range 48-84",
-        "value": 47,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 3,
-        "track": "midi-3-3",
-        "section": "score",
-        "bar": 60
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 46 is outside choir's range 48-84",
-        "value": 46,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 1,
-        "track": "midi-3-3",
-        "section": "score",
-        "bar": 63
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 46 is outside choir's range 48-84",
-        "value": 46,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 3,
-        "track": "midi-3-3",
-        "section": "score",
-        "bar": 63
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 47 is outside choir's range 48-84",
-        "value": 47,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 1,
-        "track": "midi-3-3",
-        "section": "score",
-        "bar": 64
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 47 is outside choir's range 48-84",
-        "value": 47,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 3,
-        "track": "midi-3-3",
-        "section": "score",
-        "bar": 64
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 41 is outside choir's range 48-84",
-        "value": 41,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 1,
-        "track": "midi-3-3",
-        "section": "score",
-        "bar": 68
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 41 is outside choir's range 48-84",
-        "value": 41,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 3,
-        "track": "midi-3-3",
-        "section": "score",
-        "bar": 68
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 41 is outside choir's range 48-84",
-        "value": 41,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 1,
-        "track": "midi-3-3",
-        "section": "score",
-        "bar": 69
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 41 is outside choir's range 48-84",
-        "value": 41,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 3,
-        "track": "midi-3-3",
-        "section": "score",
-        "bar": 69
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 41 is outside choir's range 48-84",
-        "value": 41,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 1,
-        "track": "midi-3-3",
-        "section": "score",
-        "bar": 70
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 41 is outside choir's range 48-84",
-        "value": 41,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 3,
-        "track": "midi-3-3",
-        "section": "score",
-        "bar": 70
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 41 is outside choir's range 48-84",
-        "value": 41,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 1,
-        "track": "midi-3-3",
-        "section": "score",
-        "bar": 71
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 41 is outside choir's range 48-84",
-        "value": 41,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 3,
-        "track": "midi-3-3",
-        "section": "score",
-        "bar": 71
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 41 is outside choir's range 48-84",
-        "value": 41,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 1,
-        "track": "midi-3-3",
-        "section": "score",
-        "bar": 72
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 41 is outside choir's range 48-84",
-        "value": 41,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 3,
-        "track": "midi-3-3",
-        "section": "score",
-        "bar": 72
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 41 is outside choir's range 48-84",
-        "value": 41,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 1,
-        "track": "midi-3-3",
-        "section": "score",
-        "bar": 73
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 41 is outside choir's range 48-84",
-        "value": 41,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 3,
-        "track": "midi-3-3",
-        "section": "score",
-        "bar": 73
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 41 is outside choir's range 48-84",
-        "value": 41,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 1,
-        "track": "midi-3-3",
-        "section": "score",
-        "bar": 74
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 41 is outside choir's range 48-84",
-        "value": 41,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 3,
-        "track": "midi-3-3",
-        "section": "score",
-        "bar": 74
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 41 is outside choir's range 48-84",
-        "value": 41,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 1,
-        "track": "midi-3-3",
-        "section": "score",
-        "bar": 75
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 41 is outside choir's range 48-84",
-        "value": 41,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 3,
-        "track": "midi-3-3",
-        "section": "score",
-        "bar": 75
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 41 is outside choir's range 48-84",
-        "value": 41,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 1,
-        "track": "midi-3-3",
-        "section": "score",
-        "bar": 76
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 41 is outside choir's range 48-84",
-        "value": 41,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 3,
-        "track": "midi-3-3",
-        "section": "score",
-        "bar": 76
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 41 is outside choir's range 48-84",
-        "value": 41,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 1,
-        "track": "midi-3-3",
-        "section": "score",
-        "bar": 77
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 41 is outside choir's range 48-84",
-        "value": 41,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 3,
-        "track": "midi-3-3",
-        "section": "score",
-        "bar": 77
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 41 is outside choir's range 48-84",
-        "value": 41,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 1,
-        "track": "midi-3-3",
-        "section": "score",
-        "bar": 78
       }
     ],
     "deviations": [
@@ -827,7 +203,12 @@
         "measure": 2,
         "what": "end moved by 12.125 ticks"
       },
-      { "kind": "approximated", "part": "treble", "measure": 3, "what": "end moved by 2.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "treble",
+        "measure": 3,
+        "what": "end moved by 2.5 ticks"
+      },
       {
         "kind": "approximated",
         "part": "treble",
@@ -858,8 +239,18 @@
         "measure": 3,
         "what": "end moved by 8.125 ticks"
       },
-      { "kind": "approximated", "part": "treble", "measure": 4, "what": "end moved by 2.5 ticks" },
-      { "kind": "approximated", "part": "treble", "measure": 4, "what": "end moved by 2.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "treble",
+        "measure": 4,
+        "what": "end moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "treble",
+        "measure": 4,
+        "what": "end moved by 2.5 ticks"
+      },
       {
         "kind": "approximated",
         "part": "treble",
@@ -890,8 +281,18 @@
         "measure": 4,
         "what": "end moved by 12.125 ticks"
       },
-      { "kind": "approximated", "part": "treble", "measure": 4, "what": "end moved by 2.75 ticks" },
-      { "kind": "approximated", "part": "treble", "measure": 4, "what": "end moved by 2.75 ticks" },
+      {
+        "kind": "approximated",
+        "part": "treble",
+        "measure": 4,
+        "what": "end moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "treble",
+        "measure": 4,
+        "what": "end moved by 2.75 ticks"
+      },
       {
         "kind": "approximated",
         "part": "treble",
@@ -910,8 +311,18 @@
         "measure": 4,
         "what": "end moved by 12.125 ticks"
       },
-      { "kind": "approximated", "part": "treble", "measure": 5, "what": "end moved by 2.75 ticks" },
-      { "kind": "approximated", "part": "treble", "measure": 5, "what": "end moved by 2.75 ticks" },
+      {
+        "kind": "approximated",
+        "part": "treble",
+        "measure": 5,
+        "what": "end moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "treble",
+        "measure": 5,
+        "what": "end moved by 2.75 ticks"
+      },
       {
         "kind": "approximated",
         "part": "treble",
@@ -930,8 +341,18 @@
         "measure": 5,
         "what": "end moved by 12.125 ticks"
       },
-      { "kind": "approximated", "part": "treble", "measure": 6, "what": "end moved by 2.75 ticks" },
-      { "kind": "approximated", "part": "treble", "measure": 6, "what": "end moved by 2.75 ticks" },
+      {
+        "kind": "approximated",
+        "part": "treble",
+        "measure": 6,
+        "what": "end moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "treble",
+        "measure": 6,
+        "what": "end moved by 2.75 ticks"
+      },
       {
         "kind": "approximated",
         "part": "treble",
@@ -1004,7 +425,12 @@
         "measure": 10,
         "what": "end moved by 12.125 ticks"
       },
-      { "kind": "approximated", "part": "treble", "measure": 11, "what": "end moved by 2.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "treble",
+        "measure": 11,
+        "what": "end moved by 2.5 ticks"
+      },
       {
         "kind": "approximated",
         "part": "treble",
@@ -1035,8 +461,18 @@
         "measure": 11,
         "what": "end moved by 8.125 ticks"
       },
-      { "kind": "approximated", "part": "treble", "measure": 12, "what": "end moved by 2.5 ticks" },
-      { "kind": "approximated", "part": "treble", "measure": 12, "what": "end moved by 2.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "treble",
+        "measure": 12,
+        "what": "end moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "treble",
+        "measure": 12,
+        "what": "end moved by 2.5 ticks"
+      },
       {
         "kind": "approximated",
         "part": "treble",
@@ -1433,7 +869,12 @@
         "measure": 50,
         "what": "end moved by 12.125 ticks"
       },
-      { "kind": "approximated", "part": "treble", "measure": 51, "what": "end moved by 2.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "treble",
+        "measure": 51,
+        "what": "end moved by 2.5 ticks"
+      },
       {
         "kind": "approximated",
         "part": "treble",
@@ -1464,8 +905,18 @@
         "measure": 51,
         "what": "end moved by 8.125 ticks"
       },
-      { "kind": "approximated", "part": "treble", "measure": 52, "what": "end moved by 2.5 ticks" },
-      { "kind": "approximated", "part": "treble", "measure": 52, "what": "end moved by 2.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "treble",
+        "measure": 52,
+        "what": "end moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "treble",
+        "measure": 52,
+        "what": "end moved by 2.5 ticks"
+      },
       {
         "kind": "approximated",
         "part": "treble",
@@ -1808,12 +1259,17 @@
         "measure": 74,
         "what": "end moved by 12.125 ticks"
       },
-      { "kind": "approximated", "part": "bass", "what": "GM Acoustic Grand Piano mapped to piano" },
+      {
+        "kind": "approximated",
+        "part": "bass",
+        "what": "GM Acoustic Grand Piano mapped to piano"
+      },
       {
         "kind": "dropped",
         "part": "control track",
         "measure": 1,
-        "what": "MIDI meta event 0x1 is not represented"
+        "what": "MIDI meta event 0x1 is not represented",
+        "explained": "harmless by rule: a MIDI meta event with no sound (owner-delegated rule, 2026-10-24)"
       }
     ]
   },
@@ -1823,7 +1279,11 @@
       "from": "Moments musicaux, D.780 — No.3 · NEEDS REVIEW",
       "to": "Moment musical No. 3, D. 780"
     },
-    { "field": "composer", "from": null, "to": "Franz Schubert" },
+    {
+      "field": "composer",
+      "from": null,
+      "to": "Franz Schubert"
+    },
     {
       "field": "key",
       "from": "Ab major",

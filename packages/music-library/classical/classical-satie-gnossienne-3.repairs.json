@@ -51,8 +51,21 @@
     "deviations": []
   },
   "presentation": [
-    { "field": "title", "from": "Gnossienne No.3 · NEEDS REVIEW", "to": "Gnossienne No. 3" },
-    { "field": "composer", "from": null, "to": "Erik Satie" },
-    { "field": "key", "from": "C major", "to": "A minor", "why": "Gnossienne No. 3 is in A minor" }
+    {
+      "field": "title",
+      "from": "Gnossienne No.3 · NEEDS REVIEW",
+      "to": "Gnossienne No. 3"
+    },
+    {
+      "field": "composer",
+      "from": null,
+      "to": "Erik Satie"
+    },
+    {
+      "field": "key",
+      "from": "C major",
+      "to": "A minor",
+      "why": "Gnossienne No. 3 is in A minor"
+    }
   ]
 }

@@ -73,6 +73,11 @@ export function measureRanges(measures: readonly number[]): string {
 /** The decision behind the harmless-deviation rule (docs/spec/music.md, Classical imports). */
 export const HARMLESS_RULE = 'owner-delegated rule, 2026-10-24'
 
+/** The decision that added the marks of the bulk classical import to the list. */
+export const HARMLESS_MARKS_RULE = 'owner decision, 2026-12-11'
+/** The decision that accepts exact notes whose playback marks are approximated. */
+export const PLAYBACK_RULE = 'owner decision, 2026-12-11: notes exact, playback marks approximated'
+
 /**
  * Deviation kinds that cannot change any sounding pitch, onset or duration, so they may
  * be marked explained automatically. Every entry needs a with/without source pair in
@@ -83,6 +88,8 @@ export const HARMLESS: readonly {
   kind: InterchangeNote['kind']
   what: RegExp
   reason: string
+  /** the decision that listed it, when not the first rule's */
+  rule?: string
 }[] = [
   {
     id: 'velocity-clamped',
@@ -127,12 +134,116 @@ export const HARMLESS: readonly {
     what: /^direction moved to nearest following voice event$/,
     reason: 'the placement of a dynamic, hairpin, words, rehearsal mark or octave line',
   },
+  {
+    id: 'bowing',
+    kind: 'dropped',
+    what: /^(?:up|down)-bow$/,
+    reason: 'a bowing mark is not sound',
+    rule: HARMLESS_MARKS_RULE,
+  },
+  {
+    id: 'breath',
+    kind: 'dropped',
+    what: /^(?:breath-mark|caesura)$/,
+    reason: 'a breath mark or caesura takes no written time',
+    rule: HARMLESS_MARKS_RULE,
+  },
+  {
+    id: 'string-fingering',
+    kind: 'dropped',
+    what: /^(?:string|fret|pluck)$/,
+    reason: 'a string, fret or plucking-finger number is fingering, not sound',
+    rule: HARMLESS_MARKS_RULE,
+  },
+  {
+    id: 'figured-bass',
+    kind: 'dropped',
+    what: /^figured-bass$/,
+    reason: 'figured bass is text over notes the score writes out',
+    rule: HARMLESS_MARKS_RULE,
+  },
+  {
+    id: 'bracket',
+    kind: 'dropped',
+    what: /^bracket$/,
+    reason: 'a bracket line is not sound',
+    rule: HARMLESS_MARKS_RULE,
+  },
+  {
+    id: 'instrument-restored',
+    kind: 'approximated',
+    what: /^instrument restored to the original: [^→]+ → (?:harpsichord|piano|organ)$/,
+    reason: 'a keyboard work plays on its keyboard again; its notes are as written',
+    rule: HARMLESS_MARKS_RULE,
+  },
+  // playback marks approximated, every note exact (owner decision, 2026-12-11): they change how
+  // loud or how fast a passage plays, never which note sounds, when in the bar or for how long
+  {
+    id: 'colliding-marks',
+    kind: 'approximated',
+    what: /^(?:colliding (?:dyn|hairpin|hairpinText); last mark used|simultaneous dyn marks; last used)$/,
+    reason: 'two dynamics or hairpins at one note: the last plays',
+    rule: PLAYBACK_RULE,
+  },
+  {
+    id: 'level-and-accent',
+    kind: 'approximated',
+    what: /^level and accent dynamic at one event; level kept$/,
+    reason: 'a level and an accent dynamic at one note: the level plays',
+    rule: PLAYBACK_RULE,
+  },
+  {
+    id: 'conflicting-tempo',
+    kind: 'approximated',
+    what: /^conflicting tempo; first part's value used$/,
+    reason: "parts give different tempos at one place: the first part's plays",
+    rule: PLAYBACK_RULE,
+  },
+  {
+    id: 'second-ramp',
+    kind: 'approximated',
+    what: /^rit\.\/accel\. in a bar that already has one$/,
+    reason: "a second rit. or accel. in one bar: the bar's first plays",
+    rule: PLAYBACK_RULE,
+  },
+  {
+    id: 'metronome-relation',
+    kind: 'dropped',
+    what: /^unsupported metronome relation$/,
+    reason: 'a metric modulation mark plays at the tempo before it',
+    rule: PLAYBACK_RULE,
+  },
+  {
+    id: 'barline-fermata',
+    kind: 'dropped',
+    what: /^barline fermata$/,
+    reason: 'a fermata on a barline does not hold the bar',
+    rule: PLAYBACK_RULE,
+  },
+  {
+    id: 'direction-after-end',
+    kind: 'dropped',
+    what: /^direction after final voice event$/,
+    reason: 'a mark after the last note has nothing to play',
+    rule: PLAYBACK_RULE,
+  },
+  {
+    id: 'non-arpeggiate',
+    kind: 'dropped',
+    what: /^non-arpeggiate$/,
+    reason: 'a non-arpeggiate bracket asks for the chord as written',
+    rule: HARMLESS_MARKS_RULE,
+  },
 ]
 
-/** The allowlist entry a deviation matches, if any (a `[measure …]` label aside). */
+/**
+ * The allowlist entry a deviation matches, if any (a `[measure …]` label aside); an entry
+ * for a dropped element matches it kept too (interchange.md, MusicXML › Kept elements).
+ */
 export function harmlessEntry(note: InterchangeNote): (typeof HARMLESS)[number] | undefined {
   const what = note.what.replace(/^\[measure [^\]]*\] /, '')
-  return HARMLESS.find((h) => h.kind === note.kind && h.what.test(what))
+  const kind = note.kind === 'kept' ? 'dropped' : note.kind
+  return HARMLESS.find((h) => h.kind === kind && h.what.test(what))
 }
 
 /**
@@ -143,6 +254,9 @@ export function explainHarmless(report: InterchangeNote[]): InterchangeNote[] {
   return report.map((note) => {
     const entry = harmlessEntry(note)
     if (!entry || note.explained !== undefined) return note
-    return { ...note, explained: `harmless by rule: ${entry.reason} (${HARMLESS_RULE})` }
+    return {
+      ...note,
+      explained: `harmless by rule: ${entry.reason} (${entry.rule ?? HARMLESS_RULE})`,
+    }
   })
 }

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-macdowell-deserted-farm",
+  "name": "A Deserted Farm — Woodland Sketches, Op. 51, VIII",
+  "popularity": 14,
+  "verification": "single-source",
+  "work": "Woodland Sketches, Op. 51, No. 8 A Deserted Farm",
+  "composer": "Edward MacDowell",
+  "description": "A short, wistful character piece for piano with hushed chords and a lonely, hymn-like melody. Good for nostalgic or quiet reflective moments.",
+  "sourceNote": "Woodland Sketches, Op. 51, No. 8 A Deserted Farm. Piano 1, Piano 2. From PDMX v9 / MuseScore 881876; 8. A Deserted Farm; archive mxl/11/2/QmT3YEG82ZM6UWkegJoE13JqkfWSerL15CNrLxPM2feMJQ.mxl (public-domain).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk4/macdowell-deserted-farm.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-brandenburg-4-iii",
+  "name": "Brandenburg Concerto No. 4, BWV 1049, III Presto",
+  "popularity": 38,
+  "verification": "curated",
+  "work": "Brandenburg Concerto No. 4 in G major, BWV 1049, III Presto",
+  "composer": "Johann Sebastian Bach",
+  "description": "A brilliant fugal finale for solo violin and two flutes with strings and harpsichord continuo, full of rushing violin passages. Good for energetic listening or a festive background.",
+  "sourceNote": "Brandenburg Concerto No. 4 in G major, BWV 1049, III Presto. Principal Violin, Flute 1, Flute 2, Violin 1, Violin 2, Viola, Violoncello, Violone, Continuo. From OpenScore Orchestra / Hauptstimme; Bach_BWV.1049_3.mxl; CC0 score layer only, textual annotation layers excluded (CC0).",
+  "style": "baroque",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/bach-brandenburg-4-iii.gladmusic"
+}

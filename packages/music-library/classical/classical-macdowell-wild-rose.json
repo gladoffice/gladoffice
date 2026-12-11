@@ -3,6 +3,7 @@
   "id": "classical-macdowell-wild-rose",
   "name": "To a Wild Rose — Woodland Sketches, Op. 51, I",
   "popularity": 55,
+  "verification": "single-source",
   "work": "Woodland Sketches, Op.51 — I To a Wild Rose",
   "composer": "Edward MacDowell",
   "description": "A short piano sketch in A major opens MacDowell's Woodland Sketches. Its gentle two-beat flow makes a bright backdrop for meditation or a slideshow.",
@@ -11,5 +12,5 @@
   "moods": ["flowing", "bright"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top500/macdowell-wild-rose.gladmusic"
+  "from": "reimport-a/macdowell-wild-rose.gladmusic"
 }

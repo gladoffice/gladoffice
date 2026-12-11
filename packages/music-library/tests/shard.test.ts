@@ -11,10 +11,13 @@ import type { LibraryCatalog, LibraryPiece } from '../src/catalog'
 import { LibraryFiles } from '../src/files'
 import { queryLibrary } from '../src/query'
 import { FakePlayer } from './fake-player.svelte'
+import { servedCatalog } from './served'
 
 const root = join(import.meta.dirname, '..', 'library')
 const read = (path: string) => readFileSync(join(root, path), 'utf8')
 const main = JSON.parse(read('catalog.json')) as LibraryCatalog
+/** the main catalogue as the view takes it, its listed shard joined in (Classical shard) */
+const listed = servedCatalog().pieces.length
 const source = main.pieces.find((piece) => piece.id === 'cinematic-01')!
 const video = (id: string, name: string): LibraryPiece => ({
   ...source,
@@ -26,7 +29,10 @@ const video = (id: string, name: string): LibraryPiece => ({
 const shardFiles: Record<string, unknown> = {
   'catalog.json': {
     ...main,
-    shards: [{ collection: 'video-score', path: 'video/', pieces: 2 }],
+    shards: [
+      ...(main.shards ?? []).filter((shard) => shard.collection !== 'video-score'),
+      { collection: 'video-score', path: 'video/', pieces: 2 },
+    ],
   },
   'video/catalog.json': {
     license: main.license,
@@ -81,7 +87,7 @@ describe('video scores shard', () => {
     expect(await files.find('video-score-999')).toBeUndefined()
     // the joined files: every piece, the shard's descriptions, tags and names
     const all = await files.catalog({ shards: true })
-    expect(all.pieces).toHaveLength(main.pieces.length + 2)
+    expect(all.pieces).toHaveLength(listed + 2)
     expect(all.styles).toEqual(main.styles)
     const search = await files.search({ shards: true })
     expect(search.descriptions['video-score-002']).toBe('Credits roll.')
@@ -91,7 +97,7 @@ describe('video scores shard', () => {
     expect(names?.pieces['video-score-001']?.[0]).toBe('Ouverture Zéphyrine')
     expect(names?.pieces['lofi-01']).toBeTruthy()
     // the main files alone stay as they are
-    expect((await files.catalog()).pieces).toHaveLength(main.pieces.length)
+    expect((await files.catalog()).pieces).toHaveLength(listed)
     expect(await files.piece('video-score-001')).toBe(read(`pieces/${source.id}.gladmusic`))
   })
 
@@ -161,7 +167,7 @@ describe('video scores in the view', () => {
     await waitFor(() => expect(rows()).toHaveLength(2))
     await fireEvent.click(entry('All music'))
     await waitFor(() => expect(rows()).toHaveLength(60))
-    expect(count('All music')).toBe(main.pieces.length.toLocaleString('en'))
+    expect(count('All music')).toBe(listed.toLocaleString('en'))
     expect(count('Cinematic')).toBe(
       String(main.pieces.filter((piece) => piece.style === 'cinematic').length),
     )

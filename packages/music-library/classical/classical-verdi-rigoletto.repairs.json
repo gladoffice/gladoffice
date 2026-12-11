@@ -51,9 +51,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 47 is outside clarinet's range 50-94",
+        "message": "pitch 47 is outside clarinet's range 49-94",
         "value": 47,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 1,
@@ -103,9 +103,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 47 is outside clarinet's range 50-94",
+        "message": "pitch 47 is outside clarinet's range 49-94",
         "value": 47,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 1,
@@ -156,9 +156,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 42 is outside clarinet's range 50-94",
+        "message": "pitch 42 is outside clarinet's range 49-94",
         "value": 42,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 1,
@@ -209,9 +209,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 42 is outside clarinet's range 50-94",
+        "message": "pitch 42 is outside clarinet's range 49-94",
         "value": 42,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 1,
@@ -249,9 +249,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 42 is outside clarinet's range 50-94",
+        "message": "pitch 42 is outside clarinet's range 49-94",
         "value": 42,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 1,
@@ -289,9 +289,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 42 is outside clarinet's range 50-94",
+        "message": "pitch 42 is outside clarinet's range 49-94",
         "value": 42,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 1,
@@ -316,9 +316,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 42 is outside clarinet's range 50-94",
+        "message": "pitch 42 is outside clarinet's range 49-94",
         "value": 42,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 1,
@@ -343,9 +343,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 42 is outside clarinet's range 50-94",
+        "message": "pitch 42 is outside clarinet's range 49-94",
         "value": 42,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 1,
@@ -422,9 +422,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 42 is outside clarinet's range 50-94",
+        "message": "pitch 42 is outside clarinet's range 49-94",
         "value": 42,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 1,
@@ -435,9 +435,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 42 is outside clarinet's range 50-94",
+        "message": "pitch 42 is outside clarinet's range 49-94",
         "value": 42,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 1,
@@ -487,9 +487,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 42 is outside clarinet's range 50-94",
+        "message": "pitch 42 is outside clarinet's range 49-94",
         "value": 42,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 1,
@@ -500,9 +500,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 39 is outside clarinet's range 50-94",
+        "message": "pitch 39 is outside clarinet's range 49-94",
         "value": 39,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 1,
@@ -513,9 +513,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 47 is outside clarinet's range 50-94",
+        "message": "pitch 47 is outside clarinet's range 49-94",
         "value": 47,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 2,
@@ -565,9 +565,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 47 is outside clarinet's range 50-94",
+        "message": "pitch 47 is outside clarinet's range 49-94",
         "value": 47,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 1,
@@ -618,9 +618,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 42 is outside clarinet's range 50-94",
+        "message": "pitch 42 is outside clarinet's range 49-94",
         "value": 42,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 1,
@@ -671,9 +671,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 42 is outside clarinet's range 50-94",
+        "message": "pitch 42 is outside clarinet's range 49-94",
         "value": 42,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 1,
@@ -711,9 +711,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 42 is outside clarinet's range 50-94",
+        "message": "pitch 42 is outside clarinet's range 49-94",
         "value": 42,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 1,
@@ -751,9 +751,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 42 is outside clarinet's range 50-94",
+        "message": "pitch 42 is outside clarinet's range 49-94",
         "value": 42,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 1,
@@ -778,9 +778,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 42 is outside clarinet's range 50-94",
+        "message": "pitch 42 is outside clarinet's range 49-94",
         "value": 42,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 1,
@@ -805,9 +805,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 42 is outside clarinet's range 50-94",
+        "message": "pitch 42 is outside clarinet's range 49-94",
         "value": 42,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 1,
@@ -884,9 +884,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 42 is outside clarinet's range 50-94",
+        "message": "pitch 42 is outside clarinet's range 49-94",
         "value": 42,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 1,
@@ -897,9 +897,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 42 is outside clarinet's range 50-94",
+        "message": "pitch 42 is outside clarinet's range 49-94",
         "value": 42,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 1,
@@ -949,9 +949,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 42 is outside clarinet's range 50-94",
+        "message": "pitch 42 is outside clarinet's range 49-94",
         "value": 42,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 1,
@@ -962,9 +962,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 39 is outside clarinet's range 50-94",
+        "message": "pitch 39 is outside clarinet's range 49-94",
         "value": 39,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 1,
@@ -975,9 +975,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 47 is outside clarinet's range 50-94",
+        "message": "pitch 47 is outside clarinet's range 49-94",
         "value": 47,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 2,
@@ -987,11 +987,36 @@
       }
     ],
     "deviations": [
-      { "kind": "approximated", "part": "Flute", "measure": 2, "what": "strong-accent as accent" },
-      { "kind": "approximated", "part": "Flute", "measure": 4, "what": "strong-accent as accent" },
-      { "kind": "approximated", "part": "Flute", "measure": 45, "what": "strong-accent as accent" },
-      { "kind": "approximated", "part": "Flute", "measure": 47, "what": "strong-accent as accent" },
-      { "kind": "dropped", "part": "Flute", "measure": 89, "what": "breath-mark" },
+      {
+        "kind": "approximated",
+        "part": "Flute",
+        "measure": 2,
+        "what": "strong-accent as accent"
+      },
+      {
+        "kind": "approximated",
+        "part": "Flute",
+        "measure": 4,
+        "what": "strong-accent as accent"
+      },
+      {
+        "kind": "approximated",
+        "part": "Flute",
+        "measure": 45,
+        "what": "strong-accent as accent"
+      },
+      {
+        "kind": "approximated",
+        "part": "Flute",
+        "measure": 47,
+        "what": "strong-accent as accent"
+      },
+      {
+        "kind": "dropped",
+        "part": "Flute",
+        "measure": 89,
+        "what": "breath-mark"
+      },
       {
         "kind": "approximated",
         "part": "Piccolo",
@@ -1022,12 +1047,42 @@
         "measure": 47,
         "what": "strong-accent as accent"
       },
-      { "kind": "dropped", "part": "Piccolo", "measure": 89, "what": "breath-mark" },
-      { "kind": "approximated", "part": "Oboe", "measure": 2, "what": "strong-accent as accent" },
-      { "kind": "approximated", "part": "Oboe", "measure": 4, "what": "strong-accent as accent" },
-      { "kind": "approximated", "part": "Oboe", "measure": 45, "what": "strong-accent as accent" },
-      { "kind": "approximated", "part": "Oboe", "measure": 47, "what": "strong-accent as accent" },
-      { "kind": "dropped", "part": "Oboe", "measure": 89, "what": "breath-mark" },
+      {
+        "kind": "dropped",
+        "part": "Piccolo",
+        "measure": 89,
+        "what": "breath-mark"
+      },
+      {
+        "kind": "approximated",
+        "part": "Oboe",
+        "measure": 2,
+        "what": "strong-accent as accent"
+      },
+      {
+        "kind": "approximated",
+        "part": "Oboe",
+        "measure": 4,
+        "what": "strong-accent as accent"
+      },
+      {
+        "kind": "approximated",
+        "part": "Oboe",
+        "measure": 45,
+        "what": "strong-accent as accent"
+      },
+      {
+        "kind": "approximated",
+        "part": "Oboe",
+        "measure": 47,
+        "what": "strong-accent as accent"
+      },
+      {
+        "kind": "dropped",
+        "part": "Oboe",
+        "measure": 89,
+        "what": "breath-mark"
+      },
       {
         "kind": "approximated",
         "part": "C Clarinet",
@@ -1052,7 +1107,12 @@
         "measure": 47,
         "what": "strong-accent as accent"
       },
-      { "kind": "dropped", "part": "C Clarinet", "measure": 89, "what": "breath-mark" },
+      {
+        "kind": "dropped",
+        "part": "C Clarinet",
+        "measure": 89,
+        "what": "breath-mark"
+      },
       {
         "kind": "approximated",
         "part": "Bassoon",
@@ -1077,107 +1137,432 @@
         "measure": 47,
         "what": "strong-accent as accent"
       },
-      { "kind": "dropped", "part": "Bassoon", "measure": 89, "what": "breath-mark" },
+      {
+        "kind": "dropped",
+        "part": "Bassoon",
+        "measure": 89,
+        "what": "breath-mark"
+      },
       {
         "kind": "approximated",
         "part": "E Horn 1",
         "measure": 1,
         "what": "transposing instrument converted to sounding MIDI pitches"
       },
-      { "kind": "dropped", "part": "E Horn 1", "measure": 89, "what": "breath-mark" },
+      {
+        "kind": "dropped",
+        "part": "E Horn 1",
+        "measure": 89,
+        "what": "breath-mark"
+      },
       {
         "kind": "approximated",
         "part": "E Horn 2",
         "measure": 1,
         "what": "transposing instrument converted to sounding MIDI pitches"
       },
-      { "kind": "dropped", "part": "E Horn 2", "measure": 89, "what": "breath-mark" },
+      {
+        "kind": "dropped",
+        "part": "E Horn 2",
+        "measure": 89,
+        "what": "breath-mark"
+      },
       {
         "kind": "approximated",
         "part": "E Trumpet",
         "measure": 1,
         "what": "transposing instrument converted to sounding MIDI pitches"
       },
-      { "kind": "dropped", "part": "E Trumpet", "measure": 89, "what": "breath-mark" },
-      { "kind": "dropped", "part": "Trombone", "measure": 89, "what": "breath-mark" },
-      { "kind": "dropped", "part": "Cimbasso", "measure": 89, "what": "breath-mark" },
-      { "kind": "dropped", "part": "Duca di Mantua", "measure": 11, "what": "lyrics" },
-      { "kind": "dropped", "part": "Duca di Mantua", "measure": 12, "what": "lyrics" },
-      { "kind": "dropped", "part": "Duca di Mantua", "measure": 13, "what": "lyrics" },
-      { "kind": "dropped", "part": "Duca di Mantua", "measure": 14, "what": "lyrics" },
-      { "kind": "dropped", "part": "Duca di Mantua", "measure": 15, "what": "lyrics" },
-      { "kind": "dropped", "part": "Duca di Mantua", "measure": 16, "what": "lyrics" },
-      { "kind": "dropped", "part": "Duca di Mantua", "measure": 17, "what": "lyrics" },
-      { "kind": "dropped", "part": "Duca di Mantua", "measure": 18, "what": "lyrics" },
-      { "kind": "dropped", "part": "Duca di Mantua", "measure": 19, "what": "lyrics" },
-      { "kind": "dropped", "part": "Duca di Mantua", "measure": 20, "what": "lyrics" },
-      { "kind": "dropped", "part": "Duca di Mantua", "measure": 21, "what": "lyrics" },
-      { "kind": "dropped", "part": "Duca di Mantua", "measure": 22, "what": "lyrics" },
-      { "kind": "dropped", "part": "Duca di Mantua", "measure": 23, "what": "lyrics" },
-      { "kind": "dropped", "part": "Duca di Mantua", "measure": 24, "what": "lyrics" },
-      { "kind": "dropped", "part": "Duca di Mantua", "measure": 25, "what": "lyrics" },
-      { "kind": "dropped", "part": "Duca di Mantua", "measure": 26, "what": "lyrics" },
-      { "kind": "dropped", "part": "Duca di Mantua", "measure": 27, "what": "lyrics" },
-      { "kind": "dropped", "part": "Duca di Mantua", "measure": 28, "what": "lyrics" },
-      { "kind": "dropped", "part": "Duca di Mantua", "measure": 29, "what": "lyrics" },
-      { "kind": "dropped", "part": "Duca di Mantua", "measure": 30, "what": "lyrics" },
-      { "kind": "dropped", "part": "Duca di Mantua", "measure": 31, "what": "lyrics" },
-      { "kind": "dropped", "part": "Duca di Mantua", "measure": 32, "what": "lyrics" },
+      {
+        "kind": "dropped",
+        "part": "E Trumpet",
+        "measure": 89,
+        "what": "breath-mark"
+      },
+      {
+        "kind": "dropped",
+        "part": "Trombone",
+        "measure": 89,
+        "what": "breath-mark"
+      },
+      {
+        "kind": "dropped",
+        "part": "Cimbasso",
+        "measure": 89,
+        "what": "breath-mark"
+      },
+      {
+        "kind": "dropped",
+        "part": "Duca di Mantua",
+        "measure": 11,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Duca di Mantua",
+        "measure": 12,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Duca di Mantua",
+        "measure": 13,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Duca di Mantua",
+        "measure": 14,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Duca di Mantua",
+        "measure": 15,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Duca di Mantua",
+        "measure": 16,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Duca di Mantua",
+        "measure": 17,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Duca di Mantua",
+        "measure": 18,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Duca di Mantua",
+        "measure": 19,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Duca di Mantua",
+        "measure": 20,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Duca di Mantua",
+        "measure": 21,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Duca di Mantua",
+        "measure": 22,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Duca di Mantua",
+        "measure": 23,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Duca di Mantua",
+        "measure": 24,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Duca di Mantua",
+        "measure": 25,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Duca di Mantua",
+        "measure": 26,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Duca di Mantua",
+        "measure": 27,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Duca di Mantua",
+        "measure": 28,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Duca di Mantua",
+        "measure": 29,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Duca di Mantua",
+        "measure": 30,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Duca di Mantua",
+        "measure": 31,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Duca di Mantua",
+        "measure": 32,
+        "what": "lyrics"
+      },
       {
         "kind": "dropped",
         "part": "Duca di Mantua",
         "measure": 33,
         "what": "sound dynamics 72.22 disagrees with pp"
       },
-      { "kind": "dropped", "part": "Duca di Mantua", "measure": 33, "what": "lyrics" },
-      { "kind": "dropped", "part": "Duca di Mantua", "measure": 34, "what": "lyrics" },
-      { "kind": "dropped", "part": "Duca di Mantua", "measure": 37, "what": "lyrics" },
-      { "kind": "dropped", "part": "Duca di Mantua", "measure": 38, "what": "lyrics" },
-      { "kind": "dropped", "part": "Duca di Mantua", "measure": 39, "what": "lyrics" },
-      { "kind": "dropped", "part": "Duca di Mantua", "measure": 43, "what": "lyrics" },
-      { "kind": "dropped", "part": "Duca di Mantua", "measure": 44, "what": "lyrics" },
-      { "kind": "dropped", "part": "Duca di Mantua", "measure": 54, "what": "lyrics" },
-      { "kind": "dropped", "part": "Duca di Mantua", "measure": 55, "what": "lyrics" },
-      { "kind": "dropped", "part": "Duca di Mantua", "measure": 56, "what": "lyrics" },
-      { "kind": "dropped", "part": "Duca di Mantua", "measure": 57, "what": "lyrics" },
-      { "kind": "dropped", "part": "Duca di Mantua", "measure": 58, "what": "lyrics" },
-      { "kind": "dropped", "part": "Duca di Mantua", "measure": 59, "what": "lyrics" },
-      { "kind": "dropped", "part": "Duca di Mantua", "measure": 60, "what": "lyrics" },
-      { "kind": "dropped", "part": "Duca di Mantua", "measure": 61, "what": "lyrics" },
-      { "kind": "dropped", "part": "Duca di Mantua", "measure": 62, "what": "lyrics" },
-      { "kind": "dropped", "part": "Duca di Mantua", "measure": 63, "what": "lyrics" },
-      { "kind": "dropped", "part": "Duca di Mantua", "measure": 64, "what": "lyrics" },
-      { "kind": "dropped", "part": "Duca di Mantua", "measure": 65, "what": "lyrics" },
+      {
+        "kind": "dropped",
+        "part": "Duca di Mantua",
+        "measure": 33,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Duca di Mantua",
+        "measure": 34,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Duca di Mantua",
+        "measure": 37,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Duca di Mantua",
+        "measure": 38,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Duca di Mantua",
+        "measure": 39,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Duca di Mantua",
+        "measure": 43,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Duca di Mantua",
+        "measure": 44,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Duca di Mantua",
+        "measure": 54,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Duca di Mantua",
+        "measure": 55,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Duca di Mantua",
+        "measure": 56,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Duca di Mantua",
+        "measure": 57,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Duca di Mantua",
+        "measure": 58,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Duca di Mantua",
+        "measure": 59,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Duca di Mantua",
+        "measure": 60,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Duca di Mantua",
+        "measure": 61,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Duca di Mantua",
+        "measure": 62,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Duca di Mantua",
+        "measure": 63,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Duca di Mantua",
+        "measure": 64,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Duca di Mantua",
+        "measure": 65,
+        "what": "lyrics"
+      },
       {
         "kind": "dropped",
         "part": "Duca di Mantua",
         "measure": 66,
         "what": "sound dynamics 72.22 disagrees with pp"
       },
-      { "kind": "dropped", "part": "Duca di Mantua", "measure": 66, "what": "lyrics" },
-      { "kind": "dropped", "part": "Duca di Mantua", "measure": 67, "what": "lyrics" },
-      { "kind": "dropped", "part": "Duca di Mantua", "measure": 68, "what": "lyrics" },
-      { "kind": "dropped", "part": "Duca di Mantua", "measure": 69, "what": "lyrics" },
-      { "kind": "dropped", "part": "Duca di Mantua", "measure": 70, "what": "lyrics" },
-      { "kind": "dropped", "part": "Duca di Mantua", "measure": 71, "what": "lyrics" },
-      { "kind": "dropped", "part": "Duca di Mantua", "measure": 72, "what": "lyrics" },
-      { "kind": "dropped", "part": "Duca di Mantua", "measure": 73, "what": "lyrics" },
-      { "kind": "dropped", "part": "Duca di Mantua", "measure": 74, "what": "lyrics" },
-      { "kind": "dropped", "part": "Duca di Mantua", "measure": 75, "what": "lyrics" },
+      {
+        "kind": "dropped",
+        "part": "Duca di Mantua",
+        "measure": 66,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Duca di Mantua",
+        "measure": 67,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Duca di Mantua",
+        "measure": 68,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Duca di Mantua",
+        "measure": 69,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Duca di Mantua",
+        "measure": 70,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Duca di Mantua",
+        "measure": 71,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Duca di Mantua",
+        "measure": 72,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Duca di Mantua",
+        "measure": 73,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Duca di Mantua",
+        "measure": 74,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Duca di Mantua",
+        "measure": 75,
+        "what": "lyrics"
+      },
       {
         "kind": "dropped",
         "part": "Duca di Mantua",
         "measure": 76,
         "what": "sound dynamics 72.22 disagrees with pp"
       },
-      { "kind": "dropped", "part": "Duca di Mantua", "measure": 76, "what": "lyrics" },
-      { "kind": "dropped", "part": "Duca di Mantua", "measure": 77, "what": "lyrics" },
-      { "kind": "dropped", "part": "Duca di Mantua", "measure": 80, "what": "lyrics" },
-      { "kind": "dropped", "part": "Duca di Mantua", "measure": 81, "what": "lyrics" },
-      { "kind": "dropped", "part": "Duca di Mantua", "measure": 84, "what": "lyrics" },
-      { "kind": "dropped", "part": "Duca di Mantua", "measure": 88, "what": "breath-mark" },
-      { "kind": "dropped", "part": "Duca di Mantua", "measure": 88, "what": "lyrics" },
-      { "kind": "dropped", "part": "Duca di Mantua", "measure": 89, "what": "lyrics" },
+      {
+        "kind": "dropped",
+        "part": "Duca di Mantua",
+        "measure": 76,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Duca di Mantua",
+        "measure": 77,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Duca di Mantua",
+        "measure": 80,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Duca di Mantua",
+        "measure": 81,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Duca di Mantua",
+        "measure": 84,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Duca di Mantua",
+        "measure": 88,
+        "what": "breath-mark"
+      },
+      {
+        "kind": "dropped",
+        "part": "Duca di Mantua",
+        "measure": 88,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Duca di Mantua",
+        "measure": 89,
+        "what": "lyrics"
+      },
       {
         "kind": "approximated",
         "part": "Violin 1",

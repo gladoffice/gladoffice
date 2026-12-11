@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-french-suite-6-courante",
+  "name": "French Suite No. 6, BWV 817, II Courante",
+  "popularity": 14,
+  "verification": "single-source",
+  "work": "French Suite No. 6 in E major, BWV 817, II Courante",
+  "composer": "Johann Sebastian Bach",
+  "description": "A fast, sparkling courante for harpsichord in E major, its running notes flowing between the hands. Good for bright background or keyboard study.",
+  "sourceNote": "French Suite No. 6 in E major, BWV 817, II Courante. Harpsichord 1, Harpsichord 2. From PDMX v9 / MuseScore 130209; BWV 817 French Suite VI Courante; archive mxl/16/40/QmYrRgBbVvH3jL5KmU57d3WBnR7aByEQV2sQKZDJBn7EQ4.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk3/bach-french-suite-6-courante.gladmusic"
+}

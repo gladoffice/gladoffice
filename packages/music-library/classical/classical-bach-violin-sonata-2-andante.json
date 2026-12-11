@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-violin-sonata-2-andante",
+  "name": "Violin Sonata No. 2, BWV 1003, III Andante",
+  "popularity": 32,
+  "verification": "single-source",
+  "work": "Sonata for Solo Violin No. 2 in A minor, BWV 1003, III Andante",
+  "composer": "Johann Sebastian Bach",
+  "description": "A serene slow movement for solo violin, a singing melody over a steadily pulsing accompaniment on the same instrument. Suits calm, reflective moments.",
+  "sourceNote": "Sonata for Solo Violin No. 2 in A minor, BWV 1003, III Andante. Violin. From PDMX v9 / MuseScore 126845; Bach Violin Sonata 2 in Am: Andante (BWV1003).; archive mxl/7/11/QmPbsNBkmnQyEYbRS8E5paTRD7C3VdDYk81MchQr76ju3Y.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/bach-violin-sonata-2-andante.gladmusic"
+}

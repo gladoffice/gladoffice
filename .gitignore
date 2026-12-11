@@ -93,6 +93,8 @@ packages/templates/.render/
 /packages/cutout/denoise/
 # the video templates' posters and hover clips, packed the same way (architecture.md, Motion previews)
 /packages/templates/assets/motion/
+# the classical MusicXML scores, packed the same way (music-library.md, MusicXML pack)
+/packages/music-library/library/scores/
 
 # Traditional Chinese dictionaries, generated from the zh ones by tools/zh-tw.mjs
 # (docs/spec/i18n.md → Traditional Chinese)

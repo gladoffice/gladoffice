@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mozart-church-sonata-k336",
+  "name": "Church Sonata No. 17 in C major, K. 336",
+  "popularity": 18,
+  "verification": "single-source",
+  "work": "Church Sonata No. 17 in C major, K. 336 (336d)",
+  "composer": "Wolfgang Amadeus Mozart",
+  "description": "A bright one-movement church sonata for solo organ with two violins and bass, like a small concerto. Festive and sunny, suits ceremonies or uplifting scenes.",
+  "sourceNote": "Church Sonata No. 17 in C major, K. 336 (336d). Violin I, Violin II, Organ 1, Organ 2, Contrabass. From PDMX v9 / MuseScore 5002362; Wolfgang Amadeus Mozart - Church Sonata in C major KV 336 / 336d; archive mxl/4/8/Qme9hsaTZPJXaMCyoo5gvKXCu8jssMa9tNE73M2Xf8qU19.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk4/mozart-church-sonata-k336.gladmusic"
+}

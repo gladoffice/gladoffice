@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-partita-1-allemande",
+  "name": "Partita No. 1, BWV 825, II Allemande",
+  "popularity": 18,
+  "verification": "single-source",
+  "work": "Partita No. 1 in B-flat major, BWV 825, II Allemande",
+  "composer": "Johann Sebastian Bach",
+  "description": "A graceful keyboard allemande for harpsichord in B-flat major with smooth, continuous running figures. Good for study or a focused background.",
+  "sourceNote": "Partita No. 1 in B-flat major, BWV 825, II Allemande. Harpsichord 1, Harpsichord 2. From PDMX v9 / MuseScore 130549; BWV 825 Partita I Allemande; archive mxl/12/4/QmU5cPKxdng15tUo5q9f7wEwcZ7Nh5NWsWdzVZSVHmsbKv.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk2/bach-partita-1-allemande.gladmusic"
+}

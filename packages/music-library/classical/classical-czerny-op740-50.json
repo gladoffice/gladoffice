@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-czerny-op740-50",
+  "name": "The Art of Finger Dexterity, Op. 740 No. 50",
+  "popularity": 12,
+  "verification": "single-source",
+  "work": "The Art of Finger Dexterity, Op. 740 No. 50",
+  "composer": "Carl Czerny",
+  "description": "A demanding virtuoso study for piano, driving runs and figuration in G minor. Good for technique practice or a restless, energetic background.",
+  "sourceNote": "The Art of Finger Dexterity, Op. 740 No. 50. Piano 1, Piano 2. From PDMX v9 / MuseScore 6028645; Czerny: Etude in G minor Op. 740 no. 50; archive mxl/10/0/QmS1FmNRJdaZjyCpjGZvnWr8GxSZeosRjnq11Tk6Eoh7eA.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk2/czerny-op740-50.gladmusic"
+}

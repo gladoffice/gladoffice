@@ -3,6 +3,7 @@
   "id": "classical-dykes-eternal-father",
   "name": "Eternal Father, Strong to Save (MELITA)",
   "popularity": 58,
+  "verification": "single-source",
   "work": "Eternal Father, Strong to Save (MELITA)",
   "composer": "John Bacchus Dykes",
   "description": "This piano version of the hymn tune Melita moves at one beat per second in C major. Its calm, steady pulse makes a gentle close to a video.",
@@ -15,5 +16,5 @@
     "midi-2-2": "Soprano and alto",
     "midi-3-3": "Tenor and bass"
   },
-  "from": "top500/dykes-eternal-father.gladmusic"
+  "from": "reimport-a/dykes-eternal-father.gladmusic"
 }

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-erschienen-bwv629",
+  "name": "Erschienen ist der herrliche Tag, BWV 629",
+  "popularity": 12,
+  "verification": "single-source",
+  "work": "Chorale prelude Erschienen ist der herrliche Tag, BWV 629 (Orgelbüchlein)",
+  "composer": "Johann Sebastian Bach",
+  "description": "A short, jubilant organ chorale prelude with the hymn tune in strict canon over the pedal. Suits Easter services or festive moments.",
+  "sourceNote": "Chorale prelude Erschienen ist der herrliche Tag, BWV 629 (Orgelbüchlein). Organ 1, Organ 2, Organ 3. From PDMX v9 / MuseScore 186150; Erschienen ist der herrliche Tag - BWV 629; archive mxl/8/47/QmQUu6ivgxZ2nH9STwnVexXAZmzqDKmKVit9jGYi9Le7wt.mxl (public-domain).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk3/bach-erschienen-bwv629.gladmusic"
+}

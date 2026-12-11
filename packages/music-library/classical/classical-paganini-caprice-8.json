@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-paganini-caprice-8",
+  "name": "Caprice No. 8 in E-flat major, Op. 1",
+  "popularity": 12,
+  "verification": "single-source",
+  "work": "24 Caprices for Solo Violin, Op. 1, No. 8 in E-flat major",
+  "composer": "Niccolò Paganini",
+  "description": "A solo violin caprice built on sustained double stops, a smooth melody over a held line. Good for study or a poised, lyrical moment.",
+  "sourceNote": "24 Caprices for Solo Violin, Op. 1, No. 8 in E-flat major. Violin. From PDMX v9 / MuseScore 5407620; Solo Violin Caprice No. 8 in E-Flat Major - N. Paganini Op. 1 No. 8; archive mxl/16/10/QmYAJ9BBE5zgiLZgJi3TD32aPwTd3P9G6poMr6ZcVKnRpr.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk3/paganini-caprice-8.gladmusic"
+}

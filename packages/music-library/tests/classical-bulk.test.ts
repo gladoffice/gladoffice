@@ -1,0 +1,214 @@
+// SPDX-License-Identifier: Apache-2.0
+// The cross-checked bulk import (docs/spec/music-library.md, Cross-checked bulk import).
+import { mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { describe, expect, it } from 'vitest'
+import { importMusicXml, parseMusicFile } from '@gladoffice/music-core'
+import { crossCheck } from '../scripts/cross-check'
+import {
+  importBulk,
+  titledMinorKey,
+  type BulkEncoding,
+  type BulkJob,
+} from '../scripts/classical-bulk'
+import { sameNotes } from '../scripts/classical-scores'
+
+const PACKAGE = join(import.meta.dirname, '..')
+
+/** A score of the given parts, each a list of bars of `<note>` bodies (divisions 1, 4/4). */
+const score = (parts: string[][], extra = '') =>
+  `<?xml version="1.0"?><score-partwise version="4.0"><part-list>${parts
+    .map((_, i) => `<score-part id="P${i + 1}"><part-name>Part ${i + 1}</part-name></score-part>`)
+    .join('')}</part-list>${parts
+    .map(
+      (bars, i) =>
+        `<part id="P${i + 1}">${bars
+          .map(
+            (body, b) =>
+              `<measure number="${b + 1}">${b === 0 ? `<attributes><divisions>1</divisions><key><fifths>0</fifths></key><time><beats>4</beats><beat-type>4</beat-type></time></attributes>${extra}` : ''}${body}</measure>`,
+          )
+          .join('')}</part>`,
+    )
+    .join('')}</score-partwise>`
+const n = (step: string, beats = 1, octave = 4, mark = '') =>
+  `<note><pitch><step>${step}</step><octave>${octave}</octave></pitch><duration>${beats}</duration><type>${beats === 4 ? 'whole' : beats === 2 ? 'half' : 'quarter'}</type>${mark}</note>`
+const doc = async (xml: string) => (await importMusicXml(xml)).doc
+
+const melody = [n('C') + n('D') + n('E') + n('F'), n('G', 2) + n('E', 2), n('C', 4)]
+const bass = [n('C', 4, 3), n('G', 4, 2), n('C', 4, 3)]
+
+describe('cross-checked bulk import', () => {
+  it('cross-check agrees on the same notes however the parts, marks and repeats are written', async () => {
+    const two = await doc(score([melody, bass]))
+    // one staff with both voices, a staccato and an accent, the same notes
+    const one = await doc(
+      score([
+        [
+          n('C', 1, 4, '<notations><articulations><staccato/></articulations></notations>') +
+            n('D') +
+            n('E') +
+            n('F') +
+            '<backup><duration>4</duration></backup>' +
+            n('C', 4, 3).replace('</note>', '<voice>2</voice></note>'),
+          n('G', 2, 4, '<notations><articulations><accent/></articulations></notations>') +
+            n('E', 2) +
+            '<backup><duration>4</duration></backup>' +
+            n('G', 4, 2).replace('</note>', '<voice>2</voice></note>'),
+          n('C', 4) +
+            '<backup><duration>4</duration></backup>' +
+            n('C', 4, 3).replace('</note>', '<voice>2</voice></note>'),
+        ],
+      ]),
+    )
+    expect(crossCheck(two, one)).toMatchObject({ agree: true, bars: [], shared: 1 })
+    // a repeat sign against the passage written out twice
+    const repeated = await doc(
+      score([
+        [
+          '<barline location="left"><repeat direction="forward"/></barline>' + melody[0]!,
+          melody[1]! + '<barline location="right"><repeat direction="backward"/></barline>',
+        ],
+      ]),
+    )
+    const written = await doc(score([[melody[0]!, melody[1]!, melody[0]!, melody[1]!]]))
+    expect(crossCheck(repeated, written).agree).toBe(true)
+  })
+
+  it('cross-check lists the bars where two encodings differ', async () => {
+    const a = await doc(score([melody]))
+    const b = await doc(score([[melody[0]!, n('G', 2) + n('F', 2), melody[2]!]]))
+    const check = crossCheck(a, b)
+    expect(check.agree).toBe(false)
+    expect(check.bars).toEqual([2])
+    expect(check.shared).toBeCloseTo(6 / 7)
+  })
+
+  it('bulk import takes a piece only when its primary agrees with a second encoding and passes the gate', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'bulk-'))
+    const file = (name: string, xml: string) => {
+      writeFileSync(join(dir, name), xml)
+      return join(dir, name)
+    }
+    const encoding = (name: string, xml: string): BulkEncoding => ({
+      file: file(name, xml),
+      corpus: 'pdmx',
+      url: `https://musescore.com/score/${name}`,
+      license: 'CC0',
+      edition: `PDMX v9 / MuseScore ${name}`,
+    })
+    const job = (id: string, primary: BulkEncoding, checks: BulkEncoding[]): BulkJob => ({
+      id,
+      name: id,
+      popularity: 10,
+      verification: 'cross-checked',
+      work: 'Study',
+      composer: 'Johann Sebastian Bach',
+      composerDied: 1750,
+      published: 1850,
+      publication: 'dated 1850',
+      description: 'A study.',
+      sourceNote: 'A study.',
+      style: 'baroque',
+      primary,
+      checks,
+    })
+    const root = join(dir, 'pkg')
+    const result = await importBulk(
+      [
+        job('classical-a', encoding('1', score([melody])), [encoding('2', score([melody]))]),
+        job('classical-b', encoding('3', score([melody])), [
+          encoding('4', score([[melody[0]!, n('G', 2) + n('F', 2), melody[2]!]])),
+        ]),
+        job(
+          'classical-c',
+          encoding(
+            '5',
+            score(
+              [melody],
+              '<figured-bass><figure><figure-number>6</figure-number></figure></figured-bass>',
+            ),
+          ),
+          [encoding('6', score([melody]))],
+        ),
+        job(
+          'classical-d',
+          encoding(
+            '7',
+            score([
+              [
+                melody[0]!,
+                n(
+                  'G',
+                  1,
+                  4,
+                  '<notations><articulations><detached-legato/></articulations></notations>',
+                ) +
+                  n('G') +
+                  n('E', 2),
+                melody[2]!,
+              ],
+            ]),
+          ),
+          [encoding('8', score([[melody[0]!, n('G') + n('G') + n('E', 2), melody[2]!]]))],
+        ),
+      ],
+      join(dir, 'source'),
+      root,
+      '2026-12-11',
+    )
+    expect(result.taken).toEqual(['classical-a', 'classical-c'])
+    expect(result.held.map((h) => h.id)).toEqual(['classical-b', 'classical-d'])
+    expect(result.held[0]!.why).toMatch(/bars 2/)
+    expect(result.held[1]!.why).toMatch(/unexplained: detached-legato/)
+    expect(readdirSync(join(root, 'classical')).sort()).toEqual([
+      'classical-a.json',
+      'classical-a.repairs.json',
+      'classical-c.json',
+      'classical-c.repairs.json',
+    ])
+    const meta = JSON.parse(readFileSync(join(root, 'classical', 'classical-a.json'), 'utf8'))
+    expect(meta).toMatchObject({ verification: 'cross-checked', from: 'bulk1/a.gladmusic' })
+  })
+
+  it('a title in the minor key of a signature without its mode names the key when the bass ends on its tonic', async () => {
+    const inA = [n('A', 4, 2), n('E', 4, 2), n('A', 4, 2)]
+    const aMinor = await doc(score([melody, inA]))
+    expect(titledMinorKey('Prelude in A minor', aMinor)).toBe('A minor')
+    expect(titledMinorKey('Prelude in A-flat minor', aMinor)).toBeNull()
+    expect(titledMinorKey('Prelude in D minor', aMinor)).toBeNull()
+    expect(titledMinorKey('Prelude', aMinor)).toBeNull()
+    // the relative major's piece, or a movement of a minor work that ends in it, keeps its key
+    expect(titledMinorKey('Prelude in A minor', await doc(score([melody, bass])))).toBeNull()
+    const fSharp = n('F', 4, 2).replace('</step>', '</step><alter>1</alter>')
+    const sharps = await doc(
+      score([melody, [fSharp, fSharp, fSharp]]).replaceAll('<fifths>0', '<fifths>3'),
+    )
+    expect(titledMinorKey('Prelude in F-sharp minor', sharps)).toBe('F# minor')
+  })
+
+  it('every classical score file imports to the notes of its library piece', async () => {
+    const scores = join(PACKAGE, 'library', 'scores')
+    const index = JSON.parse(readFileSync(join(PACKAGE, 'classical', 'scores.json'), 'utf8'))
+    // every bulk piece has one (it is made from it)
+    for (const file of readdirSync(join(PACKAGE, 'classical'))) {
+      if (!file.endsWith('.json') || file.endsWith('.repairs.json') || file === 'scores.json')
+        continue
+      const meta = JSON.parse(readFileSync(join(PACKAGE, 'classical', file), 'utf8'))
+      if (/^bulk\d/.test(meta.from)) expect(index.scores[meta.id], meta.id).toBeDefined()
+    }
+    for (const id of Object.keys(index.scores)) {
+      let pack: Uint8Array
+      try {
+        pack = new Uint8Array(readFileSync(join(scores, `${id}.mxl`)))
+      } catch {
+        continue // the packed scores are not fetched in this checkout
+      }
+      const piece = parseMusicFile(
+        readFileSync(join(PACKAGE, 'library', 'pieces', `${id}.gladmusic`)),
+      )
+      expect(sameNotes((await importMusicXml(pack)).doc, piece), id).toBe(true)
+    }
+    // each of about 600 score files is imported once
+  }, 900_000)
+})

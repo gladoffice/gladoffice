@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-beethoven-der-kuss-op128",
+  "name": "Der Kuss, Op. 128",
+  "popularity": 14,
+  "verification": "single-source",
+  "work": "Der Kuss, ariette for voice and piano, Op. 128",
+  "composer": "Ludwig van Beethoven",
+  "description": "A playful, teasing song for voice and piano, light and witty with a sparkling accompaniment. Good for cheerful, light-hearted moments.",
+  "sourceNote": "Der Kuss, ariette for voice and piano, Op. 128. Voice, Piano 1, Piano 2. From PDMX v9 / MuseScore 3751716; Der Kuss - Beethoven (Accompaniment); archive mxl/13/13/QmVc7WuN1DMHHbZ4xbjwh4ULhkztRoe2ofYvWNy4EzALQf.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk4/beethoven-der-kuss-op128.gladmusic"
+}

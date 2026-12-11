@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-french-suite-6-bourree",
+  "name": "French Suite No. 6, BWV 817, Bourrée",
+  "popularity": 18,
+  "verification": "single-source",
+  "work": "French Suite No. 6 in E major, BWV 817, Bourrée",
+  "composer": "Johann Sebastian Bach",
+  "description": "A lively keyboard bourrée in E major, light and bright with crisp two-voice writing. Good for practice or an upbeat background.",
+  "sourceNote": "French Suite No. 6 in E major, BWV 817, Bourrée. Harpsichord 1, Harpsichord 2. From PDMX v9 / MuseScore 130214; BWV 817 French Suite VI Bourree; archive mxl/2/39/QmcQCVLUMMWbfsWEKN1YN3rn7rfX5PD2QPyrAL4TnZMZP8.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk3/bach-french-suite-6-bourree.gladmusic"
+}

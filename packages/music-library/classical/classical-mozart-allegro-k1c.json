@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mozart-allegro-k1c",
+  "name": "Allegro in F, K. 1c",
+  "popularity": 25,
+  "verification": "single-source",
+  "work": "Allegro in F major, K. 1c",
+  "composer": "Wolfgang Amadeus Mozart",
+  "description": "A tiny, cheerful keyboard allegro for piano in F major, with simple phrases and clear harmony. Ideal for beginners or a short bright interlude.",
+  "sourceNote": "Allegro in F major, K. 1c. Piano 1, Piano 2. From PDMX v9 / MuseScore 5847362; W. A. Mozart Allegro in F Major K1c.; archive mxl/3/45/QmdTZbbMT8VGXoYtr8S8LCfqDpmCd6go7ydUsMVVTCjP6K.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/mozart-allegro-k1c.gladmusic"
+}

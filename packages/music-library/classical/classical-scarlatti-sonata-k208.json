@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-scarlatti-sonata-k208",
+  "name": "Sonata in A major, K. 208",
+  "popularity": 30,
+  "verification": "single-source",
+  "work": "Keyboard Sonata in A major, K. 208",
+  "composer": "Domenico Scarlatti",
+  "description": "A tender, songlike keyboard sonata for piano in A major, slow and gently ornamented. Good for calm, intimate scenes.",
+  "sourceNote": "Keyboard Sonata in A major, K. 208. Piano 1, Piano 2. From PDMX v9 / MuseScore 5894834; Scarlatti Sonata K 208; archive mxl/5/24/QmfHNutajk9fmswXvaLL9yAgQwjL4Wk5Jt9W1zzetBJrdH.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk2/scarlatti-sonata-k208.gladmusic"
+}

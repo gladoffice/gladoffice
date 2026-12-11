@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-gute-nacht",
+  "name": "Gute Nacht — Winterreise, D. 911, I",
+  "popularity": 45,
+  "verification": "single-source",
+  "work": "Winterreise, D. 911, No. 1 Gute Nacht",
+  "composer": "Franz Schubert",
+  "description": "A sombre song for voice and piano over a steady walking pulse, by turns weary and tender. Good for melancholy, wintry moods.",
+  "sourceNote": "Winterreise, D. 911, No. 1 Gute Nacht. Voice, Piano 1, Piano 2. From PDMX v9 / MuseScore 1015651; Gute Nacht; archive mxl/2/36/QmcpVGjgkDN62oDeSKSY3FCdK733BaSUCg4rjV5U1t5Mo6.mxl (public-domain).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk2/schubert-gute-nacht.gladmusic"
+}

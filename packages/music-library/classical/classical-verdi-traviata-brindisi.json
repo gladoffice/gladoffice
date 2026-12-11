@@ -3,6 +3,7 @@
   "id": "classical-verdi-traviata-brindisi",
   "name": "Brindisi — La traviata, Libiamo ne' lieti calici",
   "popularity": 88,
+  "verification": "single-source",
   "work": "La traviata — Libiamo ne' lieti calici — piano transcription (N. Toledo, 1857–1869)",
   "composer": "Giuseppe Verdi",
   "description": "The drinking song from La traviata has a gentle sway in this B-flat major piano transcription. Its bright triple pulse suits a reception or an event video.",
@@ -11,5 +12,5 @@
   "moods": ["calm", "bright"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top200/verdi-traviata-brindisi.gladmusic"
+  "from": "reimport-a/verdi-traviata-brindisi.gladmusic"
 }

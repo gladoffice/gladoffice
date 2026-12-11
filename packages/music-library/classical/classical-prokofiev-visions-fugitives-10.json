@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-prokofiev-visions-fugitives-10",
+  "name": "Ridicolosamente — Visions fugitives, Op. 22, X",
+  "popularity": 14,
+  "verification": "single-source",
+  "work": "Visions fugitives, Op. 22, No. 10 Ridicolosamente",
+  "composer": "Sergei Prokofiev",
+  "description": "A tiny, mocking piano miniature with a clumsy, tongue-in-cheek march rhythm. Good for quirky or comic moments.",
+  "sourceNote": "Visions fugitives, Op. 22, No. 10 Ridicolosamente. Piano 1, Piano 2. From PDMX v9 / MuseScore 5339988; Ridicolosamente; archive mxl/1/46/QmbugpTc8Mn4LijK68jAwSsJr966ZNuHdQQJcgsa77DR3W.mxl (CC0).",
+  "style": "early-20th-century",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk3/prokofiev-visions-fugitives-10.gladmusic"
+}

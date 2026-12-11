@@ -57,54 +57,68 @@
     "status": "pending",
     "scoreIssues": [],
     "deviations": [
-      { "kind": "dropped", "part": "Orgel", "measure": 14, "what": "bracket" },
       {
-        "kind": "approximated",
+        "kind": "kept",
         "part": "Orgel",
-        "measure": 37,
-        "what": "voice gap filled with rests"
+        "measure": 14,
+        "what": "bracket",
+        "explained": "harmless by rule: a bracket line is not sound (owner decision, 2026-12-11)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 37,
-        "what": "underfull voice padded with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "approximated",
+        "part": "Orgel",
+        "measure": 37,
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 38,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 38,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 55,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 55,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 59,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Orgel",
         "measure": 59,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       }
     ]
   },
@@ -114,7 +128,16 @@
       "from": "Fugue in G minor, BWV 578 (Little Fugue) · NEEDS REVIEW",
       "to": "Little Fugue — Fugue in G minor, BWV 578"
     },
-    { "field": "composer", "from": null, "to": "Johann Sebastian Bach" },
-    { "field": "key", "from": "Bb major", "to": "G minor", "why": "the Little Fugue is in G minor" }
+    {
+      "field": "composer",
+      "from": null,
+      "to": "Johann Sebastian Bach"
+    },
+    {
+      "field": "key",
+      "from": "Bb major",
+      "to": "G minor",
+      "why": "the Little Fugue is in G minor"
+    }
   ]
 }

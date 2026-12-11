@@ -1,0 +1,20 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-fughetta-bwv961",
+  "name": "Fughetta in C minor, BWV 961",
+  "popularity": 14,
+  "verification": "single-source",
+  "work": "Fughetta in C minor, BWV 961",
+  "composer": "Johann Sebastian Bach",
+  "description": "A short, earnest fughetta for piano in C minor, its subject passed between two hands in strict counterpoint. Good for study or a focused background.",
+  "sourceNote": "Fughetta in C minor, BWV 961. P1, P2. From PDMX v9 / MuseScore 4575288; Johann Sebastian Bach - Fughetta; archive mxl/1/6/Qmb7Q1qtEU2Zdp2A4tPkFjWEoi38K2oxATptdaMss9THWy.mxl (public-domain).",
+  "style": "baroque",
+  "trackNames": {
+    "track1": "Right hand",
+    "track2": "Left hand"
+  },
+  "moods": ["flowing", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk4/bach-fughetta-bwv961.gladmusic"
+}

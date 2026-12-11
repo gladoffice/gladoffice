@@ -3,6 +3,7 @@
   "id": "classical-bach-cello-suite-3",
   "name": "Cello Suite No. 3, BWV 1009, I Prelude",
   "popularity": 43,
+  "verification": "single-source",
   "work": "Cello Suite No.3, BWV 1009 — I Prelude",
   "composer": "Johann Sebastian Bach",
   "description": "A brisk solo cello prelude opens this C major suite. Its lively three-beat pulse makes an energetic start to a game or video.",
@@ -11,5 +12,5 @@
   "moods": ["energetic", "bright"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top200/bach-cello-suite-3.gladmusic"
+  "from": "reimport-a/bach-cello-suite-3.gladmusic"
 }

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-grieg-four-psalms-4",
+  "name": "I Himmelen — Four Psalms, Op. 74, IV",
+  "popularity": 20,
+  "verification": "single-source",
+  "work": "Four Psalms, Op. 74, No. 4 I Himmelen",
+  "composer": "Edvard Grieg",
+  "description": "A radiant hymn for baritone solo and unaccompanied mixed choir, the soloist answered by warm choral harmony. Good for serene, spiritual moods.",
+  "sourceNote": "Four Psalms, Op. 74, No. 4 I Himmelen. Baryton solo, Sopran, Alt, Tenor, Bass. From PDMX v9 / MuseScore 2410086; 4. I Himmelen fra Fire salmer op. 74 Edvard Grieg; archive mxl/16/19/QmYfAhc93QggcX7HtZswP7Yy3HzBmCx6R8n1bpbxmCbAjE.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk2/grieg-four-psalms-4.gladmusic"
+}

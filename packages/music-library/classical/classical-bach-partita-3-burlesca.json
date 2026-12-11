@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-partita-3-burlesca",
+  "name": "Partita No. 3, BWV 827, V Burlesca",
+  "popularity": 12,
+  "verification": "single-source",
+  "work": "Partita No. 3 in A minor, BWV 827, V Burlesca",
+  "composer": "Johann Sebastian Bach",
+  "description": "A playful, jesting harpsichord movement in A minor with crisp rhythms and sudden turns. Good for study or a light-hearted background.",
+  "sourceNote": "Partita No. 3 in A minor, BWV 827, V Burlesca. Harp 1, Harp 2. From PDMX v9 / MuseScore 130601; BWV 827 Partita III Burlesca; archive mxl/17/35/QmZotQq6jk1fST4vTs3QrXXs7TtpiY5VN8mYrieX6c3CkW.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/bach-partita-3-burlesca.gladmusic"
+}

@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-intermezzo-op116-2",
+  "name": "Intermezzo in A minor, Op. 116 No. 2",
+  "popularity": 20,
+  "verification": "single-source",
+  "work": "Fantasien, Op. 116, No. 2: Intermezzo in A minor",
+  "composer": "Johannes Brahms",
+  "description": "A wistful intermezzo for piano in A minor, a quiet lament framing a gently flowing middle. Suits introspective moments.",
+  "sourceNote": "Fantasien, Op. 116, No. 2: Intermezzo in A minor. Piano 1, Piano 2. From PDMX v9 / MuseScore 6367778; Intermezzo Op. 116 No. 2 (Johannes Brahms); archive mxl/12/21/QmUgYFhqprnmF5QujhEqcA8zPnePUdujuJV8CwvD4c95MB.mxl (CC0).",
+  "style": "romantic",
+  "key": "A minor",
+  "moods": ["calm", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk5/brahms-intermezzo-op116-2.gladmusic"
+}

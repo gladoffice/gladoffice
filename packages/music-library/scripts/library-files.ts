@@ -4,13 +4,13 @@
  * catalogue, the search data and the names files of the current translations, the main
  * library's and each shard's (`video/`). The import and `translations.ts apply` both end here.
  */
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { brotliCompressSync, constants } from 'node:zlib'
 import {
   COLLECTIONS,
+  LISTED_SHARDS,
   SHARDS,
-  isShardPiece,
   type Collection,
   type LibraryCatalog,
   type LibraryPiece,
@@ -138,6 +138,18 @@ function writeFolder(
   return sizes
 }
 
+/** `classical/scores.json`: the MusicXML pack's files, per piece id (MusicXML pack) */
+export interface ScoresIndex {
+  license: string
+  scores: Record<string, { bytes: number; sha256: string; route: 'source' | 'cluster' | 'export' }>
+}
+
+/** The ids of the pieces the MusicXML pack has a score of; none before the pack is made. */
+export function scoreIds(file = join(PACKAGE, 'classical', 'scores.json')): Set<string> {
+  if (!existsSync(file)) return new Set()
+  return new Set(Object.keys((JSON.parse(readFileSync(file, 'utf8')) as ScoresIndex).scores))
+}
+
 /**
  * `catalog.json`, `search.json`, `i18n/<lang>.json` and `terms/<lang>.json` under `library`
  * for the pieces of `catalog` (its `nameLangs` replaced by the languages written); the
@@ -147,12 +159,16 @@ export function writeIndex(
   catalog: Omit<LibraryCatalog, 'nameLangs' | 'license' | 'version' | 'shards'>,
   descriptions: Record<string, string>,
   library = join(PACKAGE, 'library'),
+  scores = scoreIds(),
 ): IndexSizes {
   const styleOrder = new Map(catalog.styles.map((style, i) => [style.id, i]))
   const category = (piece: LibraryPiece) =>
     piece.collection ? COLLECTIONS.indexOf(piece.collection) : COLLECTIONS.length
   const pieces = catalog.pieces
     .map(withTags)
+    .map(({ score: _, ...piece }): LibraryPiece =>
+      scores.has(piece.id) ? { ...piece, score: 1 } : piece,
+    )
     .sort(
       (a, b) =>
         category(a) - category(b) ||
@@ -163,7 +179,8 @@ export function writeIndex(
     .map((piece) => ({ piece, author: catalog.authors[piece.author]! }))
   const shards: LibraryShardRef[] = []
   const shardSizes: IndexSizes['shards'] = []
-  for (const [collection, path] of Object.entries(SHARDS) as [Collection, string][]) {
+  const served = { ...LISTED_SHARDS, ...SHARDS }
+  for (const [collection, path] of Object.entries(served) as [Collection, string][]) {
     const own = pieces.filter(({ piece }) => piece.collection === collection)
     rmSync(join(library, path), { recursive: true, force: true })
     if (!own.length) continue
@@ -171,7 +188,7 @@ export function writeIndex(
     shards.push(ref)
     shardSizes.push({ ...ref, ...writeFolder(join(library, path), own, [], descriptions) })
   }
-  const main = pieces.filter(({ piece }) => !isShardPiece(piece))
+  const main = pieces.filter(({ piece }) => !piece.collection || !(piece.collection in served))
   const sizes = writeFolder(library, main, catalog.styles, descriptions, shards)
   writeTerms(library)
   return { ...sizes, shards: shardSizes }

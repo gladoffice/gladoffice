@@ -400,7 +400,8 @@
         "kind": "dropped",
         "part": "control track",
         "measure": 1,
-        "what": "MIDI meta event 0x1 is not represented"
+        "what": "MIDI meta event 0x1 is not represented",
+        "explained": "harmless by rule: a MIDI meta event with no sound (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
@@ -418,7 +419,8 @@
         "kind": "dropped",
         "part": "Track 3",
         "measure": 9,
-        "what": "MIDI meta event 0x5 is not represented"
+        "what": "MIDI meta event 0x5 is not represented",
+        "explained": "harmless by rule: a MIDI meta event with no sound (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
@@ -458,6 +460,10 @@
       "from": "Gypsy Songs, Op.55 — IV Songs My Mother Taught Me · NEEDS REVIEW",
       "to": "Songs My Mother Taught Me — Gypsy Songs, Op. 55, IV"
     },
-    { "field": "composer", "from": null, "to": "Antonín Dvořák" }
+    {
+      "field": "composer",
+      "from": null,
+      "to": "Antonín Dvořák"
+    }
   ]
 }

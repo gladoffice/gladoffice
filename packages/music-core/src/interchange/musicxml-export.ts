@@ -27,7 +27,9 @@ import { lostMetadata, type InterchangeNote } from './report'
 import { escapeMarkup as x } from '@gladoffice/platform/escape'
 import { fragments, TYPES } from './musicxml-notes'
 import { identificationXml } from './musicxml-meta'
-import { MAJOR_KEYS, MINOR_KEYS } from './musicxml-directions'
+import { MAJOR_KEYS, MINOR_KEYS, soundDynamics } from './musicxml-directions'
+import { RESTORE_WORDS, writtenTempo } from './musicxml-tempo'
+import { child, readXml } from './musicxml-xml'
 import { midiOf, parseKey, spell, type KeyInfo } from '../theory'
 
 /** A track's clef as MusicXML writes it (docs/spec/music.md, Tracks › Clef). */
@@ -172,6 +174,57 @@ function harmonyXml(symbol: string): string {
   const alter = (s: string) => [...s].reduce((n, c) => n + (c === '#' ? 1 : -1), 0)
   return `<harmony><root><root-step>${match[1]}</root-step>${match[2] ? tag('root-alter', alter(match[2])) : ''}</root><kind text="${x(match[3]!)}">other</kind>${match[4] ? `<bass><bass-step>${match[4]}</bass-step>${match[5] ? tag('bass-alter', alter(match[5])) : ''}</bass>` : ''}</harmony>`
 }
+/** The roots a kept element may have, on a note and in a bar (score-model.md, Kept MusicXML elements). */
+const NOTE_ROOTS = ['cue', 'lyric', 'play', 'listen']
+const NOTATION_ROOTS = [
+  'technical',
+  'articulations',
+  'ornaments',
+  'dynamics',
+  'glissando',
+  'slide',
+  'non-arpeggiate',
+  'arpeggiate',
+  'accidental-mark',
+  'other-notation',
+  'footnote',
+  'level',
+]
+const BAR_ROOTS = [
+  'direction',
+  'attributes',
+  'barline',
+  'sound',
+  'figured-bass',
+  'grouping',
+  'link',
+  'bookmark',
+  'listening',
+]
+/**
+ * The kept elements an export may write: one well-formed element (no DTD, no entity) of a
+ * root its level allows, never a divisions change; any other is reported, not written.
+ */
+function writable<T extends { xml: string }>(
+  list: readonly T[],
+  roots: readonly string[],
+  report: InterchangeNote[],
+): (T & { root: string })[] {
+  return list.flatMap((x) => {
+    let root: string
+    try {
+      // a declaration, DOCTYPE, comment or CDATA belongs to a document, never inside one
+      if (/<[?!]/.test(x.xml)) throw new Error('not an element')
+      const node = readXml(x.xml)
+      root = node.name === 'attributes' && child(node, 'divisions') ? 'divisions' : node.name
+    } catch {
+      root = 'not well-formed'
+    }
+    if (roots.includes(root)) return [{ ...x, root }]
+    report.push({ kind: 'dropped', what: `kept MusicXML element not written: ${root}` })
+    return []
+  })
+}
 /** How a hairpin `end` is written: after a text crescendo with dashes, as their stop. */
 type EndKind = 'dashes' | 'wedge'
 function eventDirections(
@@ -179,14 +232,17 @@ function eventDirections(
   voice: number,
   end: EndKind | undefined,
   units: (ticks: number) => number,
+  tempo: () => number,
 ): string {
   let out = ''
   const v = tag('voice', voice)
   if (e.rehearsal !== undefined) out += direction(tag('rehearsal', x(e.rehearsal)), v)
+  // "a tempo" or "Tempo I" with the tempo playing there, so a reader keeps that tempo
+  // instead of restoring it again where its words stand (interchange.md, MusicXML)
   if (e.words?.length)
     out += direction(
       e.words.map((w) => tag('words', x(w))).join('</direction-type><direction-type>'),
-      v,
+      v + (e.words.some((w) => RESTORE_WORDS.test(w)) ? sound(`tempo="${tempo()}"`) : ''),
     )
   if (e.tech)
     out += direction(
@@ -205,6 +261,8 @@ function eventDirections(
       `<dynamics>${e.dyn === 'fzp' ? '<other-dynamics>fzp</other-dynamics>' : `<${e.dyn}/>`}</dynamics>`,
       v,
     )
+  if (e.soundLevel !== undefined && !e.dyn)
+    out += direction('<words></words>', v + sound(`dynamics="${soundDynamics(e.soundLevel)}"`))
   if (e.hairpin === 'end' && end === 'dashes')
     out += direction('<dashes type="stop" number="1"/>', v)
   else if (e.hairpin === 'end') out += direction('<wedge type="stop"/>', v)
@@ -274,17 +332,25 @@ function ornamentsXml(e: NoteEvent, key: KeyInfo, report: InterchangeNote[]): st
   }
   return out
 }
-function barDirections(bar: Bar, bpm: number, rampFrom: number): string {
+function barDirections(
+  bar: Bar,
+  bpm: number,
+  rampFrom: number,
+  units: (ticks: number) => number,
+): string {
   let out = ''
   if (bpm)
     out += direction(
       `<metronome><beat-unit>quarter</beat-unit><per-minute>${bpm}</per-minute></metronome>`,
       sound(`tempo="${bpm}"`),
     )
-  if (bar.ramp)
+  if (bar.ramp) {
+    const at = bar.ramp.at
     out += direction(
-      `<words>${bar.ramp.bpm < rampFrom ? 'rit.' : 'accel.'}</words></direction-type><direction-type><other-direction>gladoffice:ramp:${bar.ramp.bpm}:${bar.ramp.bars}</other-direction>`,
+      `<words>${bar.ramp.bpm < rampFrom ? 'rit.' : 'accel.'}</words></direction-type><direction-type><other-direction>gladoffice:ramp:${bar.ramp.bpm}:${bar.ramp.bars}${at === undefined ? '' : `:${at}`}</other-direction>`,
+      at === undefined ? '' : tag('offset', units(at)),
     )
+  }
   if (bar.segno) out += direction('<segno/>', sound('segno="segno"'))
   if (bar.coda) out += direction('<coda/>', sound('coda="coda"'))
   if (bar.jump)
@@ -342,7 +408,11 @@ export function exportScore(doc: MusicDoc): { text: string; report: InterchangeN
           for (const mark of e.event.pedalAt ?? [])
             divisions = lcm(divisions, denominator(mark.at / 48))
         }
+      for (const x of bar.extra ?? [])
+        if (x.track === track.id)
+          divisions = lcm(divisions, denominator(Math.min(x.at, ticks) / 48))
       for (const t of bar.tempoAt ?? []) divisions = lcm(divisions, denominator(t.at / 48))
+      if (bar.ramp?.at) divisions = lcm(divisions, denominator(bar.ramp.at / 48))
     }
     const units = (ticks: number) => Math.round((ticks * divisions) / 48)
     // how each hairpin end is written, from the hairpin before it in time
@@ -379,6 +449,7 @@ export function exportScore(doc: MusicDoc): { text: string; report: InterchangeN
           bar,
           bi === 0 ? doc.global.bpm : (bar.tempo ?? 0),
           bars.slice(0, bi + 1).reduce((bpm, b) => b.bar.tempo ?? bpm, doc.global.bpm),
+          units,
         )
         for (const t of bar.tempoAt ?? [])
           content += `<direction><direction-type><metronome><beat-unit>quarter</beat-unit><per-minute>${t.bpm}</per-minute></metronome></direction-type>${tag('offset', units(t.at))}${sound(`tempo="${t.bpm}"`)}</direction>`
@@ -392,6 +463,25 @@ export function exportScore(doc: MusicDoc): { text: string; report: InterchangeN
             `${tag('offset', units(((chord.beat - 1) * 192) / timeSig[1]))}</harmony>`,
           )
         }
+        // the bar's kept elements, each at its tick, before the score's own marks there so
+        // those still win a collision when the export is read again
+        const kept = writable(
+          (bar.extra ?? []).filter((k) => k.track === track.id).sort((a, b) => a.at - b.at),
+          BAR_ROOTS,
+          report,
+        )
+        let next = 0
+        const flush = (cursor: number) => {
+          let out = ''
+          for (; next < kept.length && Math.min(kept[next]!.at, ticks) <= cursor; next++) {
+            const back = Math.min(cursor, ticks) - Math.min(kept[next]!.at, ticks)
+            const move = tag('duration', units(back))
+            out += back
+              ? `<backup>${move}</backup>${kept[next]!.xml}<forward>${move}</forward>`
+              : kept[next]!.xml
+          }
+          return out
+        }
         const events = barEvents(doc, bar, track.id, ticks)
         const voices = voicesIn(events)
         for (const [vi, voice] of voices.entries()) {
@@ -404,10 +494,27 @@ export function exportScore(doc: MusicDoc): { text: string; report: InterchangeN
             const next = ve.slice(ei + 1).find((n) => !n.grace)
             if (next) pairs.add(e).add(next)
           })
-          timed.forEach(({ event: e, ticks: duration }, ei) => {
-            content += eventDirections(e, voice, ends.get(e), units)
+          timed.forEach(({ event: e, ticks: duration, start }, ei) => {
+            // after the grace notes at that time: a direction before them would go to them
+            if (!vi && !e.grace) content += flush(start)
+            content += eventDirections(e, voice, ends.get(e), units, () =>
+              writtenTempo(
+                bars.map((b) => b.bar),
+                doc.global.bpm,
+                bi,
+                start,
+              ),
+            )
             const group = tupletGroupAt(ve, ei)
             const pitches = eventPitches(e)
+            const keptOnNote = writable(e.extra ?? [], [...NOTE_ROOTS, ...NOTATION_ROOTS], report)
+            // a chord pitch's own entry, else the first note's (score-model.md, Kept MusicXML elements)
+            const keptOn = (pi: number, roots: string[]) =>
+              keptOnNote
+                .filter((k) => roots.includes(k.root))
+                .filter((k) => Math.max(0, pitches.indexOf(k.pitch ?? -1)) === pi)
+                .map((k) => k.xml)
+                .join('')
             const incoming =
               ei > 0
                 ? ve[ei - 1]
@@ -446,6 +553,7 @@ export function exportScore(doc: MusicDoc): { text: string; report: InterchangeN
               content += `<note${vel !== undefined ? ` dynamics="${vel * 100}"` : ''}>`
               if (e.grace)
                 content += `<grace slash="${e.grace === 'acciaccatura' ? 'yes' : 'no'}"/>`
+              content += keptOn(pi, ['cue'])
               if (pi) content += '<chord/>'
               content += pitch === null ? '<rest/>' : pitchXml(pitch, spelling)
               if (!e.grace) content += tag('duration', units(duration))
@@ -469,7 +577,8 @@ export function exportScore(doc: MusicDoc): { text: string; report: InterchangeN
                 ...(starts ? ['<tied type="start"/>'] : []),
                 ...(pi ? [] : notations),
                 ...(e.arp ? [`<arpeggiate${e.arp === 'down' ? ' direction="down"' : ''}/>`] : []),
-              ]
+                keptOn(pi, NOTATION_ROOTS),
+              ].filter(Boolean)
               if (own.length) content += tag('notations', own.join(''))
               if (!pi)
                 for (const l of e.lyric ?? []) {
@@ -477,10 +586,11 @@ export function exportScore(doc: MusicDoc): { text: string; report: InterchangeN
                   if (l.version !== doc.lyrics?.default) continue
                   content += `<lyric number="${l.verse ?? 1}"><syllabic>${l.syllabic ?? 'single'}</syllabic><text${lyricLang ? ` xml:lang="${lyricLang}"` : ''}>${x(l.text)}</text>${l.extend ? '<extend/>' : ''}</lyric>`
                 }
-              content += '</note>'
+              content += keptOn(pi, ['lyric', 'play', 'listen']) + '</note>'
             }
           })
         }
+        content += flush(Infinity)
         if (bar.repeatEnd || bar.ending)
           content += `<barline location="right">${bar.ending ? `<ending number="${bar.ending.join(', ')}" type="discontinue"/>` : ''}${bar.repeatEnd ? `<repeat direction="backward" times="${bar.repeatEnd}"/>` : ''}</barline>`
         return `<measure number="${bi + 1}"${bar.partial !== undefined ? ' implicit="yes"' : ''}>${content}</measure>`
@@ -491,6 +601,9 @@ export function exportScore(doc: MusicDoc): { text: string; report: InterchangeN
       body: `<part id="${id}">\n${measures}\n</part>`,
     }
   })
-  const text = `<?xml version="1.0" encoding="utf-8"?>\n<!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 4.0 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">\n<score-partwise version="4.0"><work><work-title>${x(doc.meta.title)}</work-title></work>${identificationXml(doc.meta)}<part-list>${parts.map((p) => p.definition).join('')}</part-list>\n${parts.map((p) => p.body).join('\n')}\n</score-partwise>\n`
+  const body = parts.map((p) => p.body).join('\n')
+  // a kept link or bookmark names its target in XLink, whose prefix must be declared
+  const xlink = / xlink:/.test(body) ? ' xmlns:xlink="http://www.w3.org/1999/xlink"' : ''
+  const text = `<?xml version="1.0" encoding="utf-8"?>\n<!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 4.0 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">\n<score-partwise version="4.0"${xlink}><work><work-title>${x(doc.meta.title)}</work-title></work>${identificationXml(doc.meta)}<part-list>${parts.map((p) => p.definition).join('')}</part-list>\n${body}\n</score-partwise>\n`
   return { text, report }
 }

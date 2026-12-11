@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-english-suite-6-double",
+  "name": "English Suite No. 6, BWV 811, IV Sarabande double",
+  "popularity": 10,
+  "verification": "single-source",
+  "work": "English Suite No. 6 in D minor, BWV 811, IV Sarabande, Double",
+  "composer": "Johann Sebastian Bach",
+  "description": "An ornamented variation of a slow sarabande for harpsichord in D minor, grave and richly decorated. Suits reflection or study.",
+  "sourceNote": "English Suite No. 6 in D minor, BWV 811, IV Sarabande, Double. Harpsichord 1, Harpsichord 2. From PDMX v9 / MuseScore 130424; BWV 811 English Suite VI Double; archive mxl/12/0/QmU1tNfanBc2FK24qSCk9SPSxTrnLarJCNpPMG4vk7bKpc.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk3/bach-english-suite-6-double.gladmusic"
+}

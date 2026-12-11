@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-musical-offering-ricercar-a-6",
+  "name": "Ricercar a 6 — The Musical Offering, BWV 1079",
+  "popularity": 25,
+  "verification": "single-source",
+  "work": "Ricercar a 6, The Musical Offering, BWV 1079",
+  "composer": "Johann Sebastian Bach",
+  "description": "A vast six-voice keyboard fugue for harpsichord, grave and intricate, built on a chromatic royal theme. Suits deep, focused listening.",
+  "sourceNote": "Ricercar a 6, The Musical Offering, BWV 1079. Harp 1, Harp 2. From PDMX v9 / MuseScore 226881; BWV 1079 Musical Offering Ricercare a 6 voci; archive mxl/14/49/QmWVkpFSryNzRrEAuoBqGkx6UnvJpaJDJJuvgdnKYgUdVT.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/bach-musical-offering-ricercar-a-6.gladmusic"
+}

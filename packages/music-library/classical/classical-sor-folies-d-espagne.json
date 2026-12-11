@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-sor-folies-d-espagne",
+  "name": "Folies d'Espagne, Op. 15a",
+  "popularity": 20,
+  "verification": "single-source",
+  "work": "Variations on Folies d'Espagne, Op. 15a",
+  "composer": "Fernando Sor",
+  "description": "A set of variations for classical guitar on the stately Folia theme, from grave to brilliant. Good for a warm, Spanish-tinged mood.",
+  "sourceNote": "Variations on Folies d'Espagne, Op. 15a. Classical Guitar. From PDMX v9 / MuseScore 5319761; Les Folies d'Espagne - F. Sor Op. 15a; archive mxl/17/3/QmZ4eG6x3QLEgEawTdnnG5HQbxz292J5hqm77YDKfAau46.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk2/sor-folies-d-espagne.gladmusic"
+}

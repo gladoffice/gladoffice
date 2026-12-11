@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-french-suite-2-courante",
+  "name": "French Suite No. 2, BWV 813, II Courante",
+  "popularity": 15,
+  "verification": "single-source",
+  "work": "French Suite No. 2 in C minor, BWV 813, II Courante",
+  "composer": "Johann Sebastian Bach",
+  "description": "A lively keyboard courante for harpsichord in C minor with running lines over a firm bass. Good for study and period scenes.",
+  "sourceNote": "French Suite No. 2 in C minor, BWV 813, II Courante. Harpsichord 1, Harpsichord 2. From PDMX v9 / MuseScore 130149; BWV 813 French Suite II Courante; archive mxl/11/4/QmT5YgM6BLbDAipTLd6bTZMZvW52PbXVFX4kmkxjAEcv31.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk2/bach-french-suite-2-courante.gladmusic"
+}

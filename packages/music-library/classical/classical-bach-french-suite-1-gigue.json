@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-french-suite-1-gigue",
+  "name": "French Suite No. 1, BWV 812, V Gigue",
+  "popularity": 12,
+  "verification": "single-source",
+  "work": "French Suite No. 1 in D minor, BWV 812, V Gigue",
+  "composer": "Johann Sebastian Bach",
+  "description": "A stern, dotted gigue for harpsichord in D minor, its voices entering one after another in a fugal texture. Good for focused study or a serious background.",
+  "sourceNote": "French Suite No. 1 in D minor, BWV 812, V Gigue. Harpsichord 1, Harpsichord 2. From PDMX v9 / MuseScore 130147; BWV 812 French Suite I Gigue; archive mxl/17/11/QmZbcGeCP6LY1CqgSdbqUcKNUM9baddCcVwFqo2vK4Ebw9.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk3/bach-french-suite-1-gigue.gladmusic"
+}

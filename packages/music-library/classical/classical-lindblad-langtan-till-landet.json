@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-lindblad-langtan-till-landet",
+  "name": "Längtan till landet (Vintern rasat)",
+  "popularity": 35,
+  "verification": "single-source",
+  "work": "Längtan till landet, for male choir",
+  "composer": "Otto Lindblad",
+  "description": "A short spring song for unaccompanied male choir, simple and warm in its harmonies. Good for seasonal or nostalgic moments.",
+  "sourceNote": "Längtan till landet, for male choir. Tenor, Baryton, Bass. From PDMX v9 / MuseScore 4871264; Längtan till landet; archive mxl/9/25/QmRifPD1C96FzYYoNFsmr7msbbbbJ3ASJjD1idHzPyoKVW.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk5/lindblad-langtan-till-landet.gladmusic"
+}

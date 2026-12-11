@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-field-nocturne-11",
+  "name": "Nocturne No. 11 in E-flat major",
+  "popularity": 10,
+  "verification": "single-source",
+  "work": "Nocturne No. 11 in E-flat major",
+  "composer": "John Field",
+  "description": "A lyrical nocturne for piano in E-flat major, a gentle singing line over flowing accompaniment. Suits calm evenings and relaxation.",
+  "sourceNote": "Nocturne No. 11 in E-flat major. Piano 1, Piano 2. From PDMX v9 / MuseScore 5899996; John Field Nocturne No. 11; archive mxl/10/9/QmSaKShg5Vo42TB5nrUdMC6ZVcWgwx8cnANzLYnSNnD6H7.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk5/field-nocturne-11.gladmusic"
+}

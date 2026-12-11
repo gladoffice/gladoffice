@@ -58,8 +58,16 @@
     "deviations": []
   },
   "presentation": [
-    { "field": "title", "from": "Momiji 紅葉 · NEEDS REVIEW", "to": "Momiji (Autumn Leaves)" },
-    { "field": "composer", "from": null, "to": "Teiichi Okano" },
+    {
+      "field": "title",
+      "from": "Momiji 紅葉 · NEEDS REVIEW",
+      "to": "Momiji (Autumn Leaves)"
+    },
+    {
+      "field": "composer",
+      "from": null,
+      "to": "Teiichi Okano"
+    },
     {
       "track": "track1",
       "from": "P1",

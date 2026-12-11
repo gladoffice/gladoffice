@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mozart-minuet-k1f",
+  "name": "Minuet in C major, K. 1f",
+  "popularity": 22,
+  "verification": "single-source",
+  "work": "Minuet in C major, K. 1f",
+  "composer": "Wolfgang Amadeus Mozart",
+  "description": "A tiny, cheerful keyboard minuet for piano in C major with a simple tune over a light bass. Good for beginners and gentle background.",
+  "sourceNote": "Minuet in C major, K. 1f. Piano 1, Piano 2. From PDMX v9 / MuseScore 5930179; W. A. Mozart Minuet in C Major K1f.; archive mxl/11/16/QmTDBFbPLYF24o8ihUjDJ5XUYpstJj2VexoBQovTLXXNsS.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk2/mozart-minuet-k1f.gladmusic"
+}

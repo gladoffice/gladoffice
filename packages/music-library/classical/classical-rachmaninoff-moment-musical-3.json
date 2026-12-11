@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-rachmaninoff-moment-musical-3",
+  "name": "Moment musical No. 3 in B minor, Op. 16",
+  "popularity": 25,
+  "verification": "single-source",
+  "work": "Moments musicaux, Op. 16, No. 3 in B minor",
+  "composer": "Sergei Rachmaninoff",
+  "description": "A sombre, funereal piano piece in B minor with heavy chords and a mournful melody. Fits grave, dramatic or elegiac scenes.",
+  "sourceNote": "Moments musicaux, Op. 16, No. 3 in B minor. Grand Piano 1, Grand Piano 2. From PDMX v9 / MuseScore 6261344; Rachmaninoff - Moment Musical No 3 in B Minor; archive mxl/16/35/QmYowyRmD2jiFvRNr6SaNrLLyxY8vX1eRmPs22RLMZExsp.mxl (CC0).",
+  "style": "romantic",
+  "key": "B minor",
+  "moods": ["calm", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/rachmaninoff-moment-musical-3.gladmusic"
+}

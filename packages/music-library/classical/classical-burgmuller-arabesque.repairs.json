@@ -57,10 +57,34 @@
     "status": "pending",
     "scoreIssues": [],
     "deviations": [
-      { "kind": "dropped", "part": "Piano", "measure": 16, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 17, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 18, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 19, "what": "fingering" },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 16,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 17,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 18,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 19,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
       {
         "kind": "dropped",
         "part": "Piano",

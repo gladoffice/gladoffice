@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mozart-minuet-k5",
+  "name": "Minuet in F major, K. 5",
+  "popularity": 30,
+  "verification": "single-source",
+  "work": "Minuet in F major, K. 5",
+  "composer": "Wolfgang Amadeus Mozart",
+  "description": "A tiny, graceful keyboard minuet for piano in F major, simple and charming. Good for beginners or a light, polite background.",
+  "sourceNote": "Minuet in F major, K. 5. Piano 1, Piano 2. From PDMX v9 / MuseScore 5931431; W. A. Mozart Minuet in F Major K5.; archive mxl/12/19/QmUfTS6K5Js8oBzGHXSD3f8QqxKq2q7yJH5zxG5FzhiHEe.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk2/mozart-minuet-k5.gladmusic"
+}

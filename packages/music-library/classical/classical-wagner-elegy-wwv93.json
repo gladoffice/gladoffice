@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-wagner-elegy-wwv93",
+  "name": "Elegy in A-flat major, WWV 93",
+  "popularity": 8,
+  "verification": "single-source",
+  "work": "Elegy for piano in A-flat major, WWV 93",
+  "composer": "Richard Wagner",
+  "description": "A very short, hushed elegy for piano in A-flat, its slow chromatic harmonies full of longing. Suits quiet, sorrowful or intimate moments.",
+  "sourceNote": "Elegy for piano in A-flat major, WWV 93. Piano 1, Piano 2. From PDMX v9 / MuseScore 5081079; Wagner - Elegy for Piano in Ab Major. WWV 93. {Professional production score.}; archive mxl/11/1/QmT22xHvYCqpqyk3bvT6wzYDMeVVThNSKimbdm99aq6pRd.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk4/wagner-elegy-wwv93.gladmusic"
+}

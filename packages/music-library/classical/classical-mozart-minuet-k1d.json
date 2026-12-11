@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mozart-minuet-k1d",
+  "name": "Minuet in F major, K. 1d",
+  "popularity": 30,
+  "verification": "single-source",
+  "work": "Minuet in F major, K. 1d",
+  "composer": "Wolfgang Amadeus Mozart",
+  "description": "A short, graceful keyboard minuet for harpsichord in F major, plain and elegant. Good for beginners and light background.",
+  "sourceNote": "Minuet in F major, K. 1d. Harpsichord 1, Harpsichord 2. From PDMX v9 / MuseScore 2860376; Minuet in F Major - K. 1d; archive mxl/0/42/QmasPtFbyGJg7zEXbaJYeCc7KpNXx18S55g2czpox3KoH7.mxl (public-domain).",
+  "style": "classical-era",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk2/mozart-minuet-k1d.gladmusic"
+}

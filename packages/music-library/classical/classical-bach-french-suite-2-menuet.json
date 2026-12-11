@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-french-suite-2-menuet",
+  "name": "French Suite No. 2, BWV 813, V Menuet",
+  "popularity": 22,
+  "verification": "single-source",
+  "work": "French Suite No. 2 in C minor, BWV 813, V Menuet",
+  "composer": "Johann Sebastian Bach",
+  "description": "A neat minuet for harpsichord in C minor, restrained and elegant. Good for study or a poised, quiet background.",
+  "sourceNote": "French Suite No. 2 in C minor, BWV 813, V Menuet. Harpsichord 1, Harpsichord 2. From PDMX v9 / MuseScore 130157; BWV 813 French Suite II Menuet; archive mxl/11/52/QmTxNVTx3JYUibeUtU9jHk4N1Xh9rZqRVz4yX7tnwJHeZB.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk2/bach-french-suite-2-menuet.gladmusic"
+}

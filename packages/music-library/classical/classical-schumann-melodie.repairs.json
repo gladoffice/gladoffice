@@ -53,23 +53,119 @@
     "status": "pending",
     "scoreIssues": [],
     "deviations": [
-      { "kind": "dropped", "part": "Piano", "measure": 1, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 2, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 3, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 4, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 5, "what": "soft-accent" },
-      { "kind": "dropped", "part": "Piano", "measure": 5, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 6, "what": "soft-accent" },
-      { "kind": "dropped", "part": "Piano", "measure": 6, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 7, "what": "soft-accent" },
-      { "kind": "dropped", "part": "Piano", "measure": 7, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 8, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 9, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 11, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 12, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 13, "what": "soft-accent" },
-      { "kind": "dropped", "part": "Piano", "measure": 14, "what": "soft-accent" },
-      { "kind": "dropped", "part": "Piano", "measure": 15, "what": "soft-accent" }
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 1,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 2,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 3,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 4,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 5,
+        "what": "soft-accent"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 5,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 6,
+        "what": "soft-accent"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 6,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 7,
+        "what": "soft-accent"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 7,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 8,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 9,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 11,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 12,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 13,
+        "what": "soft-accent"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 14,
+        "what": "soft-accent"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 15,
+        "what": "soft-accent"
+      }
     ]
   },
   "presentation": [
@@ -78,6 +174,10 @@
       "from": "Album für die Jugend, Op.68 — I Melodie · NEEDS REVIEW",
       "to": "Melody — Album for the Young, Op. 68, I"
     },
-    { "field": "composer", "from": "R. Schumann, Op. 68, No. 1", "to": "Robert Schumann" }
+    {
+      "field": "composer",
+      "from": "R. Schumann, Op. 68, No. 1",
+      "to": "Robert Schumann"
+    }
   ]
 }

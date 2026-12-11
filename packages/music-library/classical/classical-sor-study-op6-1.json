@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-sor-study-op6-1",
+  "name": "Twelve Studies, Op. 6, No. 1",
+  "popularity": 15,
+  "verification": "single-source",
+  "work": "Twelve Studies for Guitar, Op. 6, No. 1, Allegro moderato",
+  "composer": "Fernando Sor",
+  "description": "A guitar study in a moderate tempo, clear melody over flowing arpeggios. Good for practice or a gentle background.",
+  "sourceNote": "Twelve Studies for Guitar, Op. 6, No. 1, Allegro moderato. Klassieke gitaar, Nylon Guitar. From PDMX v9 / MuseScore 4912342; Fernando Sor - Opus 6.01 - Allegro Moderato; archive mxl/1/51/QmbW1fqPrYqCk7MkgbtMehN3iNGMtUmFcmJq3oTcUhvr4y.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk3/sor-study-op6-1.gladmusic"
+}

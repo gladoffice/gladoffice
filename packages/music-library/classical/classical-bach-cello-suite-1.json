@@ -3,6 +3,7 @@
   "id": "classical-bach-cello-suite-1",
   "name": "Cello Suite No. 1, BWV 1007, I Prelude",
   "popularity": 95,
+  "verification": "single-source",
   "work": "Cello Suite No.1, BWV 1007 — I Prelude",
   "composer": "Johann Sebastian Bach",
   "description": "A flowing G major prelude for solo cello opens the suite at a moderate pace. Its bright tone sits comfortably behind a slideshow or study session.",
@@ -11,5 +12,5 @@
   "moods": ["flowing", "bright"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top200/bach-cello-suite-1.gladmusic"
+  "from": "reimport-a/bach-cello-suite-1.gladmusic"
 }

@@ -191,6 +191,21 @@ export interface NoteEvent {
   lyric?: Lyric[]
   /** the chord's pitches sound as one voice of the instrument, as an auto pad's chord does */
   blend?: true
+  /** a dynamic level heard and not drawn (Played tempo and loudness) */
+  soundLevel?: number
+  /** 2.1: MusicXML elements of the note the model does not hold, as written (Kept MusicXML elements) */
+  extra?: KeptNoteXml[]
+}
+/** A kept MusicXML element of a note; `pitch`: on that pitch of the chord, not the first. */
+export interface KeptNoteXml {
+  xml: string
+  pitch?: number
+}
+/** A kept MusicXML element of a bar: in notes track `track`, `at` ticks from the bar's start. */
+export interface KeptBarXml {
+  track: string
+  at: number
+  xml: string
 }
 /** Where a syllable sits in its word; a whole word has none (docs/spec/music.md, Lyrics). */
 export type Syllabic = 'begin' | 'middle' | 'end'
@@ -248,6 +263,8 @@ export type TimeSig = [number, number]
 export interface TempoRamp {
   bpm: number
   bars: number
+  /** the tick of its bar where it starts (Played tempo and loudness); 0 when omitted */
+  at?: number
 }
 export interface Bar {
   chords?: ChordSlot[]
@@ -278,6 +295,8 @@ export interface Bar {
   /** after a jump: go on at the coda after this bar */
   toCoda?: true
   coda?: true
+  /** 2.1: MusicXML elements of the bar the model does not hold, as written (Kept MusicXML elements) */
+  extra?: KeptBarXml[]
 }
 export interface Section {
   id: string
@@ -350,7 +369,8 @@ export interface Global {
 /** One place where an import had to drop or approximate something (docs/spec/music.md, Interchange). */
 export interface Deviation {
   /** `repaired`, `differs` and `corrected`: schema 3 (Classical and public-domain imports) */
-  kind: 'dropped' | 'approximated' | 'repaired' | 'differs' | 'corrected'
+  /** `kept`: in the file as written, not shown or played (Kept MusicXML elements) */
+  kind: 'dropped' | 'approximated' | 'kept' | 'repaired' | 'differs' | 'corrected'
   /** the source part (import) or track (export), by name or id */
   part?: string
   /** 1-based measure number as the source writes it */

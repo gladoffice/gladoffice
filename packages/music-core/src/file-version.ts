@@ -8,7 +8,8 @@ export const FILE_SCHEMA = 2
 export const FILE_MINOR = 1
 /**
  * The minor version that added kept instrument sounds (`instrument.engine`, `.voice`) and
- * lyric versions (`lyrics`), and the reference recording's description (`reference`): the writer
+ * lyric versions (`lyrics`), the reference recording's description (`reference`) and kept
+ * MusicXML elements (`extra`): the writer
  * writes it only for a song that has one of them, so other files
  * stay 2.0.
  */

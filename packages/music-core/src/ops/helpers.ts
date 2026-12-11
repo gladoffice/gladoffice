@@ -273,8 +273,30 @@ export function toRest(event: NoteEvent): void {
     'orn',
     'trem',
     'arp',
+    'extra',
   ] as const)
     delete event[key]
+}
+
+/**
+ * Every pitch of the event moved by `move`: its chord, ties, ornament auxiliaries and the
+ * pitches its kept MusicXML elements stand on (score-model.md, Kept MusicXML elements).
+ */
+export function movePitches(event: NoteEvent, move: (pitch: number) => number): void {
+  if (event.pitch === null) return
+  event.pitch = move(event.pitch)
+  if (event.chord) event.chord = event.chord.map(move)
+  if (Array.isArray(event.tie)) event.tie = event.tie.map(move)
+  if (event.orn?.upper !== undefined) event.orn.upper = move(event.orn.upper)
+  if (event.orn?.lower !== undefined) event.orn.lower = move(event.orn.lower)
+  movePitchExtra(event, move)
+}
+/** The kept elements on one pitch, or on any pitch `move` moves, follow it. */
+export function movePitchExtra(event: NoteEvent, move: (pitch: number) => number): void {
+  if (event.extra)
+    event.extra = event.extra.map((x) =>
+      x.pitch === undefined ? x : { ...x, pitch: move(x.pitch) },
+    )
 }
 
 export function setLyric(event: NoteEvent, lyric: NoteEvent['lyric']): void {
@@ -493,6 +515,11 @@ export function refillChanged(doc: MusicDoc, before: Map<Bar, BarContext>): void
           `${where}: the chord on beat ${misfit.chord} lies past the bar's ${context.timeSig[0]} beats`,
           'op_rejected',
         )
+      if ('ramp' in misfit)
+        throw new OpError(
+          `${where}: a ramp on ${beatName(misfit.ramp, context.timeSig)} lies past the bar's end (${beatCount(context.ticks, context.timeSig)})`,
+          'op_rejected',
+        )
       const at = bar.tempoAt![misfit.tempoAt]!.at
       throw new OpError(
         misfit.late
@@ -509,6 +536,11 @@ function refill(where: string, bar: Bar, context: BarContext): void {
   if (late)
     throw new OpError(
       `${where}: the tempo change on ${beatName(late.at, context.timeSig)} would lie past the bar's new length of ${beatCount(context.ticks, context.timeSig)}; move or remove it first`,
+      'op_rejected',
+    )
+  if ((bar.ramp?.at ?? 0) >= context.ticks)
+    throw new OpError(
+      `${where}: the ramp on ${beatName(bar.ramp!.at!, context.timeSig)} would lie past the bar's new length of ${beatCount(context.ticks, context.timeSig)}; move or remove it first`,
       'op_rejected',
     )
   for (const [trackId, events] of Object.entries(bar.notes))

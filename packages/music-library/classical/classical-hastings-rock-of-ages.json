@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-hastings-rock-of-ages",
+  "name": "Rock of Ages (TOPLADY)",
+  "popularity": 45,
+  "verification": "single-source",
+  "work": "Rock of Ages, Cleft for Me, hymn tune TOPLADY",
+  "composer": "Thomas Hastings",
+  "description": "A short hymn in a four-part keyboard setting for piano, calm and steady. Good for quiet reflection or a congregational sing-along.",
+  "sourceNote": "Rock of Ages, Cleft for Me, hymn tune TOPLADY. Piano 1, Piano 2. From PDMX v9 / MuseScore 23275; Rock of ages cleft for me; archive mxl/14/7/QmW8wywozM6GmjiBePAtWdyzPkA1bnX5sMg22TavXxs54q.mxl (CC0).",
+  "style": "folk-traditional",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk3/hastings-rock-of-ages.gladmusic"
+}

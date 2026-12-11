@@ -53,24 +53,33 @@
     "status": "pending",
     "scoreIssues": [],
     "deviations": [
-      { "kind": "dropped", "part": "Piano", "measure": 4, "what": "breath-mark" },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 4,
+        "what": "breath-mark",
+        "explained": "harmless by rule: a breath mark or caesura takes no written time (owner decision, 2026-12-11)"
+      },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 11,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 14,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 18,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
@@ -82,13 +91,15 @@
         "kind": "approximated",
         "part": "Piano",
         "measure": 24,
-        "what": "direction moved to nearest following voice event"
+        "what": "direction moved to nearest following voice event",
+        "explained": "harmless by rule: the placement of a dynamic, hairpin, words, rehearsal mark or octave line (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 25,
-        "what": "direction moved to nearest following voice event"
+        "what": "direction moved to nearest following voice event",
+        "explained": "harmless by rule: the placement of a dynamic, hairpin, words, rehearsal mark or octave line (owner-delegated rule, 2026-10-24)"
       }
     ]
   },
@@ -98,6 +109,10 @@
       "from": "Children's Corner — V The Little Shepherd · NEEDS REVIEW",
       "to": "The Little Shepherd — Children's Corner, V"
     },
-    { "field": "composer", "from": null, "to": "Claude Debussy" }
+    {
+      "field": "composer",
+      "from": null,
+      "to": "Claude Debussy"
+    }
   ]
 }

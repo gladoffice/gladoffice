@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-french-suite-4-allemande",
+  "name": "French Suite No. 4, BWV 815, I Allemande",
+  "popularity": 14,
+  "verification": "single-source",
+  "work": "French Suite No. 4 in E-flat major, BWV 815, I Allemande",
+  "composer": "Johann Sebastian Bach",
+  "description": "A smooth, flowing harpsichord allemande in E-flat major in two repeated halves, its lines gently intertwined. Good for study or a relaxed background.",
+  "sourceNote": "French Suite No. 4 in E-flat major, BWV 815, I Allemande. Harp 1, Harp 2. From PDMX v9 / MuseScore 130183; BWV 815 French Suite IV Alemande; archive mxl/7/24/QmPHXDFvzSkvC7owncPeicnJC5X9LLdhUHZV1NekQferX3.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/bach-french-suite-4-allemande.gladmusic"
+}

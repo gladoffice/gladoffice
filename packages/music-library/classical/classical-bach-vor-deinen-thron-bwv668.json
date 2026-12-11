@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-vor-deinen-thron-bwv668",
+  "name": "Vor deinen Thron tret ich hiermit, BWV 668",
+  "popularity": 20,
+  "verification": "single-source",
+  "work": "Chorale prelude Vor deinen Thron tret ich hiermit, BWV 668",
+  "composer": "Johann Sebastian Bach",
+  "description": "A serene organ chorale prelude played on piano, the hymn melody unfolding through slow, interlocking fugal entries. Suits quiet reflection.",
+  "sourceNote": "Chorale prelude Vor deinen Thron tret ich hiermit, BWV 668. Piano 1, Piano 2. From PDMX v9 / MuseScore 5915385; BWV 668 - Before your throne I now appear - J.S.Bach; archive mxl/7/7/QmP8phMh3WHH4ABFL7QwcMcFBt1m94ZX8AtFdNKqXNp6CV.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk4/bach-vor-deinen-thron-bwv668.gladmusic"
+}

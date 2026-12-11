@@ -3,6 +3,7 @@
   "id": "classical-mozart-eine-kleine-2",
   "name": "Eine kleine Nachtmusik, K. 525, II Romanze",
   "popularity": 60,
+  "verification": "single-source",
   "work": "Eine kleine Nachtmusik, K.525 — II Romanze",
   "composer": "Wolfgang Amadeus Mozart",
   "description": "A gentle romance for violins, viola and cello moves at an easy pace in C major. It brings a little warmth to a slideshow or provides quiet background music for study.",
@@ -11,5 +12,5 @@
   "moods": ["calm", "bright"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top200/mozart-eine-kleine-2.gladmusic"
+  "from": "reimport-a/mozart-eine-kleine-2.gladmusic"
 }

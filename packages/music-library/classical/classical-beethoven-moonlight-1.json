@@ -3,6 +3,7 @@
   "id": "classical-beethoven-moonlight-1",
   "name": "Moonlight Sonata — Piano Sonata No. 14, Op. 27 No. 2, I",
   "popularity": 96,
+  "verification": "single-source",
   "work": "Piano Sonata No.14 Moonlight, Op.27 No.2 — I",
   "composer": "Ludwig van Beethoven",
   "description": "The opening movement of this C-sharp minor piano sonata takes its time. Its slow pulse and contemplative mood leave room for study or a quiet ending to a video.",
@@ -11,6 +12,6 @@
   "moods": ["calm", "reflective"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top200/beethoven-moonlight-1.gladmusic",
+  "from": "reimport-a/beethoven-moonlight-1.gladmusic",
   "key": "C# minor"
 }

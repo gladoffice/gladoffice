@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-english-suite-1-gigue",
+  "name": "English Suite No. 1, BWV 806, Gigue",
+  "popularity": 12,
+  "verification": "single-source",
+  "work": "English Suite No. 1 in A major, BWV 806, Gigue",
+  "composer": "Johann Sebastian Bach",
+  "description": "A buoyant gigue for harpsichord in A major, its lively voices chasing each other in imitation. Good for cheerful background or keyboard study.",
+  "sourceNote": "English Suite No. 1 in A major, BWV 806, Gigue. Harpsichord 1, Harpsichord 2. From PDMX v9 / MuseScore 130367; BWV 806 English Suite I Gigue; archive mxl/17/29/QmZK3uNDXiPhyKR8if2mh12cyWvTXMpyXNn5dGphX9qi4D.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk3/bach-english-suite-1-gigue.gladmusic"
+}

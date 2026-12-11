@@ -3,6 +3,7 @@
   "id": "classical-mozart-clarinet-quintet",
   "name": "Clarinet Quintet, K. 581, I Allegro",
   "popularity": 61,
+  "verification": "single-source",
   "work": "Clarinet Quintet, K.581 — I Allegro",
   "composer": "Wolfgang Amadeus Mozart",
   "description": "Clarinet joins two violins, viola and cello for the opening Allegro of this quintet. Its brisk pace and bright A major sound bring energy to a game or gathering.",
@@ -11,5 +12,5 @@
   "moods": ["energetic", "bright"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top500/mozart-clarinet-quintet.gladmusic"
+  "from": "reimport-a/mozart-clarinet-quintet.gladmusic"
 }

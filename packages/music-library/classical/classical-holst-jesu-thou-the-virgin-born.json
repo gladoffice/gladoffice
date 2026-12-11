@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-holst-jesu-thou-the-virgin-born",
+  "name": "Jesu, Thou the Virgin-Born",
+  "popularity": 10,
+  "verification": "single-source",
+  "work": "Jesu, Thou the Virgin-Born, H. 82, carol for solo and choir",
+  "composer": "Gustav Holst",
+  "description": "A gentle Christmas carol for solo voice and four-part choir, simple and tender. Good for seasonal services or a quiet holiday mood.",
+  "sourceNote": "Jesu, Thou the Virgin-Born, H. 82, carol for solo and choir. Solo, Sopran, Alt, Tenor, Bass. From PDMX v9 / MuseScore 2621611; Jesu thou the Virgin Born; archive mxl/15/28/QmXkVzE6kYh66TpJdJEQNeUjeD6bEMvgs5pTmeSqa5KWko.mxl (CC0).",
+  "style": "folk-traditional",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk3/holst-jesu-thou-the-virgin-born.gladmusic"
+}

@@ -3,6 +3,7 @@
   "id": "classical-beethoven-pathetique-1",
   "name": "Pathétique Sonata — Piano Sonata No. 8, Op. 13, I",
   "popularity": 70,
+  "verification": "single-source",
   "work": "Piano Sonata No.8 Pathétique, Op.13 — I",
   "composer": "Ludwig van Beethoven",
   "description": "This C minor sonata opens with a movement for solo piano that pairs a dark mood with a strong sense of forward motion. It suits a dramatic trailer or game scene.",
@@ -11,5 +12,5 @@
   "moods": ["energetic", "reflective"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top200/beethoven-pathetique-1.gladmusic"
+  "from": "reimport-a/beethoven-pathetique-1.gladmusic"
 }

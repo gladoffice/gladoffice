@@ -167,7 +167,8 @@ Owner policy (2026-10-24), binding on every agent and contributor:
   owner delegated the decision to the coordinator, who decided yes). A deviation whose
   kind cannot change any sounding pitch, onset or duration may be marked explained
   automatically. Only the kinds on this allowlist qualify, matched on the report's
-  `what` (a leading `[measure …]` label aside); `explainHarmless(report)` in
+  `what` (a leading `[measure …]` label aside; an entry listed as dropped also matches the
+  same element reported `kept`, 2026-12-11: Kept elements); `explainHarmless(report)` in
   `packages/music-core/src/interchange/report.ts` holds the same list and sets
   `explained` to `harmless by rule: <reason> (owner-delegated rule, 2026-10-24)`:
   - `note velocity clamped to 0–1`: a velocity limited to the range;
@@ -187,6 +188,41 @@ Owner policy (2026-10-24), binding on every agent and contributor:
     hairpins, words, rehearsal marks and octave lines (a moved pedal mark, technique
     mark or ornament accidental is reported as `pedal mark moved …`, `technique mark
 moved …` or `ornament accidental moved …` and is not on the list).
+
+  Added by owner decision, 2026-12-11 (no blanket exception: only marks the importer drops
+  that take no written time and change no written note; `explained` names this decision
+  instead of the 2026-10-24 rule):
+  - `up-bow`, `down-bow`: bowings;
+  - `breath-mark`, `caesura`: a breath or a break that takes no written time;
+  - `string`, `fret`, `pluck`: string, fret and plucking-finger numbers, fingering of
+    another kind;
+  - `figured-bass`: the figures over a continuo whose notes the score writes out;
+  - `bracket`: a bracket line over notes;
+  - `non-arpeggiate`: the bracket that asks for a chord as written;
+  - `instrument restored to the original: <from> → harpsichord|piano|organ` (coordinator,
+    2026-12-11, within the owner's rule): a work the composer wrote for keyboard that an
+    encoding put on another instrument's staves (the Well-Tempered Clavier on two harp staves)
+    plays on its keyboard again, harpsichord for Bach and earlier, piano from the classical era
+    on. `restoreInstrument` (`interchange/musicxml-restore.ts`) changes the part's instrument
+    in the MusicXML itself (so the pack file carries it) and reports this; no note changes.
+
+  **Playback marks approximated, notes exact** (owner decision, 2026-12-11, after the bulk
+  import held them): marks that change how loud or how fast a passage plays, never which note
+  sounds, at which beat or for how many beats, are explained by rule too, with `explained`
+  naming `owner decision, 2026-12-11: notes exact, playback marks approximated`. Each stays
+  recorded in the deviations, and the MusicXML pack keeps the source's marks:
+  - `colliding dyn|hairpin|hairpinText; last mark used`, `simultaneous dyn marks; last used`;
+  - `level and accent dynamic at one event; level kept`;
+  - `conflicting tempo; first part's value used`;
+  - `rit./accel. in a bar that already has one`;
+  - `unsupported metronome relation`;
+  - `barline fermata`;
+  - `direction after final voice event`.
+
+  Still not on the list, because they can be wrong notes: `detached-legato` and other
+  articulations the model lacks, and every duration, onset, key or repeat approximation
+  (`duration … disagrees with written value`, `overfull measure lengthened`, `event timing
+rounded or clipped`, `two forward repeats on one bar; one is lost`, …).
 
   Every other kind still needs a person, or the same-print double-reading rule for an
   OMR misreading (Correcting an OMR misreading, above). A test (`music import explains only harmless
@@ -383,7 +419,9 @@ the audio with the song metadata` (`packages/cli/tests/music-meta.test.ts`).
 The converter is deterministic: notes come exclusively from machine-readable scores.
 Real-score fixtures are never edited. Partwise 3.x/4.0, timewise and MXL are read
 without DOM APIs or network requests; zip-gate checks compressed inputs before
-inflation. Internal DTD declarations and nonstandard XML entities are refused.
+inflation. Internal DTD declarations and nonstandard XML entities are refused; character
+references (`&#39;`, `&#x41;`) are read as their characters (2026-12-11: an exported
+"Oboe d'amore" came back as `d&#39;amore`).
 
 - Parts retain order; multiple staves become tracks named `<part> <staff>`. Voices
   are numbered per staff and per measure: a source voice keeps the number it had in
@@ -460,7 +498,8 @@ ornament moved to the sounding note`. A voice other than 1 that held such a
   collapse whitespace.
 - Directions attach to the event of their voice (voice 1 unless they name one) at
   their time, else to an event of any voice of the staff that starts at that time,
-  else to the voice's next event (reported: `direction moved …`, or `pedal mark moved …`
+  else to the voice's next event, or to the staff's next onset in another voice when the
+  voice has none left in the bar (reported: `direction moved …`, or `pedal mark moved …`
   / `technique mark moved …` / `ornament accidental moved …` for those marks). Directions between grace notes follow
   source order. Collisions and missing following events are reported. The sustain
   pedal belongs to the instrument: a pedal mark applies to every staff of its part,
@@ -479,14 +518,61 @@ ornament moved to the sounding note`. A voice other than 1 that held such a
   playback hint: it is compared with the written dynamic of its direction and reported
   only when they disagree (its velocity, `dynamics × 0.9`, is not strictly between the
   nominal velocities of the neighbouring levels, ppp 16 pp 33 p 49 mp 64 mf 80 f 96
-  ff 112 fff 126, or for an accent not above mf's), or when it stands without one.
+  ff 112 fff 126, or for an accent not above mf's); without one it is a `soundLevel`
+  (below).
   Staccatissimo is kept; strong-accent and marcato become `marcato` (schema 4).
   Arpeggiate becomes `arp` (`up`, or `down` from its direction) on the chord's event;
   non-arpeggiate is reported. The `dynamics` attribute of a chord member that differs
-  from its chord's first note goes into `chordVel`. Plain rit./accel. with one following
-  bar-start tempo becomes a ramp; ambiguous text/positions are reported.
+  from its chord's first note goes into `chordVel`.
+- **Played tempo and loudness** (owner decision, 2026-12-11; score-model.md, Played tempo
+  and loudness). Words rit., ritard., ritardando, rall., rallentando, accel. and
+  accelerando become a ramp at their exact place (`ramp.at` when inside the bar), unless a
+  tempo changes at that same place (then the change plays and the word is shown). The
+  ramp runs to the next of: a tempo change, an "a tempo" or "Tempo I" (below), the next
+  rit. or accel., the stop of the dashes written with it; it ends at the last bar line at
+  or before that place (at least its own bar), or at the score's end when none follows.
+  Its target is the tempo change that ends it, when that change goes the ramp's way;
+  otherwise the default amount (rit. and rall. 0.75 ×, accel. 1.33 ×, a whole BPM) of the
+  tempo last written, leaving out the defaults of earlier ramps (Puccini's Crisantemi writes
+  rit. after rit. with no "a tempo": compounded, they fell to 2 BPM); "a tempo" restores
+  that tempo too. A default outside the tempo range (20–300) stops at its limit, reported
+  (`rit./accel. default amount limited to the tempo range`). A
+  second ramp starting in a bar that has one is reported (`rit./accel. in a bar that
+already has one`). Words "a tempo" and "Tempo I" / "Tempo primo" with no tempo change
+  at their place set one: the tempo before the ramp that "a tempo" follows (none: the word
+  is only shown), and the opening tempo for "Tempo I"; the word is shown as well. Written
+  with a `<sound tempo>`, they set that tempo, and only where it is not already playing; at
+  one place a restored tempo comes before a ramp, so an accel. there starts from it. A
+  rit. or accel. after a bar's last note (a pickup's end) counts as standing at the next
+  bar's start, also for the tempo change there.
+- `<sound dynamics>` with no written dynamic in its direction (or outside a direction) is a
+  dynamic that is heard and not printed: `soundLevel` on the event at its place, the
+  velocity `dynamics × 0.9` mapped onto the level table through the nominal velocities
+  above (49 is p's 0.4, 96 f's 0.85, linear between; below 8 down to 0, above 127 kept at
+  ffff's 1.3), rounded to three decimals. `<sound dynamics>` is the instrument's
+  playback, so it reaches every staff of its part: a staff of the part that writes no
+  dynamic or hairpin anywhere in the score takes each `<sound dynamics>` of the part's other
+  staves as its own `soundLevel` at the same time: the written level dynamic's level when
+  the direction writes one (so both hands play alike), the sound's level when it writes
+  none, nothing when it writes an accent (sf: the level after it is unchanged). So a
+  piano's left hand follows the dynamics written once between the staves. On a percussion
+  staff a `soundLevel` reaches every instrument, as a dynamic does.
 - Repeats, ending spans, navigation, pedal, wedges and articulations retain their
-  schema 2 meaning. Harmony rounds to whole beats of the local meter (reported).
+  schema 2 meaning. A transposing part's key signature is a written one: the importer reads
+  the part's `transpose` first and stores the concert key (a B♭ clarinet's D major is C
+  major), so parts that agree in sound raise no `conflicting key` (2026-12-11; pitches are
+  stored sounding as before; `music MusicXML takes a transposing part’s written key as its
+concert key`). Nested repeats import as they are (score-model.md, Repeats; owner,
+  2026-12-11; `music MusicXML imports nested repeats`). The shapes the model still
+  cannot hold are reported: a second forward repeat on a bar that already starts one
+  (`two forward repeats on one bar; one is lost`) and a second backward repeat on a bar
+  that already ends one (`two backward repeats on one bar; one is lost`). What the file
+  cannot hold is dropped and reported, never written out to fail the file's own check: a
+  two-note tremolo without its second note in its voice and bar (`two-note tremolo without its
+second note`) and expression words past eight at one note (`expression words beyond 8 at one
+note`; 2026-12-11, `music MusicXML drops what the file cannot hold instead of failing its own
+schema`).
+  Harmony rounds to whole beats of the local meter (reported).
   Unsupported harmony details and other semantic elements are reported.
 - Slurs keep their numbers (`slur`). Ornaments: trill-mark, turn, delayed-turn,
   inverted-turn, delayed-inverted-turn, mordent and inverted-mordent become `orn`;
@@ -513,7 +599,55 @@ ornament moved to the sounding note`. A voice other than 1 that held such a
   and the first is the default. Export writes the default version alone, each syllable back
   as `<lyric number="…">` with `<syllabic>`, `<text xml:lang="…">` (the version's language,
   none for `und`) and `<extend/>` on the chord's first note, after its notations.
-- Dropped fingering, glissando and other ornaments
+- **Kept elements** (owner decision, 2026-12-11; score-model.md, Kept MusicXML elements).
+  An element the model does not hold is kept as written in `extra` instead of dropped, and
+  the report says `kept` (a deviation kind of its own: the file has it, the editor does not
+  show or play it) with the same `what` as before. Kept on the note (`NoteEvent.extra`;
+  on a chord's other pitch with `pitch`): fingering, bowings and every other `technical`
+  mark; articulations the model lacks (`breath-mark`, `caesura`, `detached-legato`, …);
+  ornaments it lacks, a second ornament and an ornament or tremolo on a rest or grace note;
+  dynamics it does not read; `glissando`,
+  `slide`, `non-arpeggiate`, `accidental-mark` and other notations; the `cue` flag (the note
+  itself still plays, reported `approximated` as before); lyrics it drops (on a rest or
+  grace note, a second lyric of a verse, a verse above 8, an extend stop); `play` and
+  `listen`. Kept in the bar (`Bar.extra`, on the track of the element's staff, at its time):
+  direction types the model lacks (`bracket`, `other-direction`, `image`, `harp-pedals`, …,
+  wedge, pedal and octave-shift types it does not read, a metronome relation), with the
+  direction's attributes; the mark that loses a collision between two directions on one
+  event (`colliding …; last mark used`, the accent of `level and accent dynamic at one
+event; level kept`) and a mark after the final voice event or on a missing staff, as the
+  direction that wrote it; `<sound>` attributes and children it does not read, as a
+  `<sound>` of their own; `attributes` children other than divisions, key, time, staves,
+  transpose and instruments: a staff's later clefs, `staff-details`, `measure-style`
+  (multiple rests too), `part-symbol`, `directive`, …, with `number` dropped (it names the
+  staff, and so the track); `barline` children other than repeat, ending, segno and coda
+  (`bar-style`, `fermata`, `wavy-line`, …); and every other `<measure>` child the importer
+  does not read (`figured-bass` without its `<duration>`, which counts the source's
+  divisions: the figure then lasts its note; `grouping`, `link`, `bookmark`, `listening`).
+  Clefs, bar styles and `staff-details` are kept without a report, as their being ignored
+  was. Not kept (reported as before), because the model holds their meaning another way or
+  writing them back would change what the next import reads: `divisions`, `transpose`
+  (pitches are stored sounding), a key or time the score does not take where a part writes
+  it (`conflicting key`, `mid-bar key moved …`: written back it would undo a later
+  transposition), the first clef of a staff, a part's second tempo, `<sound dynamics>` and
+  rit./accel. words (the model plays them: Played tempo and loudness), the loser of two
+  marks inside one `<direction>` or one `<dynamics>` (`simultaneous … marks; last used`:
+  written back alone it would win), harmony details (the chord symbol is kept), a
+  wavy-line that starts on no trill, differing articulations of chord members, and
+  attributes of elements (`attack`, grace timing); layout (`print`, `defaults`, credits,
+  stems, beams, positions of the model's own marks) is presentation, as before.
+  Export writes each entry back at its place: a note entry in the note's `<notations>`
+  (`cue` first in the note, `lyric`, `play`, `listen` last), a bar entry into the track's
+  part at `at` (with `<backup>` and `<forward>` when no event starts there), after any
+  grace notes at that time (before them it would go to a grace note on re-import) and
+  before the model's own marks there, so the model's mark still wins a collision. Entries
+  at one tick keep their source order (a bracket that stops where the next starts stays
+  before it). An entry's tick takes part in the divisions; the `xlink` namespace is
+  declared on the root when a kept element uses it. Import → export → import keeps every
+  entry, so the round trip stays deep-equal (`musicxml keeps the elements it does not
+model and writes them back`; `musicxml round-trips kept marks at grace notes, at one tick,
+and beside modelled dynamics`).
+- Dropped and kept fingering, glissando and other ornaments
   produce one report per source part, measure and feature kind. Reports retain
   numeric source measure labels including zero; nonnumeric labels appear in text.
 - Pure presentation is ignored without reports: page/system layout and breaks,
@@ -538,8 +672,25 @@ ornament moved to the sounding note`. A voice other than 1 that held such a
   Bar-end directions attach to the next bar's event at the same absolute time.
   Dotted values and all supported tuplet ratios retain their written spelling.
   Tempo ramps use a standard `other-direction` with text
-  `gladoffice:ramp:<bpm>:<bars>` beside a visible tempo-change word; MusicXML has no
-  standard field for an exact linear ramp over a number of bars.
+  `gladoffice:ramp:<bpm>:<bars>` (`…:<bars>:<at>` for a ramp that starts inside its bar,
+  the direction at that offset) beside a visible tempo-change word; MusicXML has no
+  standard field for an exact linear ramp over a number of bars. A `soundLevel` is a
+  direction with empty words and `<sound dynamics>` (the level mapped back through the
+  nominal velocities, ÷ 0.9), so it reads back as the same level. "a tempo" and "Tempo I"
+  words carry `<sound tempo>` with the tempo written at their note, so a reader that finds
+  them after a later tempo change does not restore again. Tests
+  (`packages/music-core/tests/played-tempo-musicxml.test.ts`): `music MusicXML imports a
+rit. without a target as a default ramp to the next tempo`, `music MusicXML imports a
+ramp to a tempo that goes its way as its target`, `music MusicXML starts a ramp at its
+tick inside the bar`, `music MusicXML sets the tempo before the ramp at a tempo`, `music
+MusicXML imports sound dynamics without a written dynamic as soundLevel`, `music
+MusicXML lets a staff without dynamics follow its part's sound dynamics`, `music
+MusicXML gives a staff its inherited level at the onset of any of its voices`, `music
+MusicXML round-trips a Tempo I that its words cannot stand at`, `music MusicXML takes a
+rit. at a pickup end with the next bar tempo as shown only`, `music MusicXML restores the
+tempo before an accel. on the same downbeat`, `music MusicXML takes the default amount of a
+rit. from the tempo last written`, `music MusicXML round-trips a mid-bar ramp and
+soundLevel`.
 - `--manifest sources.json` (`{"<file name>": {url, edition?, license}}`) writes
   `meta.source`, the licence and `meta.transcription` with the report as `deviations`; a file missing from it, or a licence
   other than CC0 or public domain, is an error.
@@ -822,7 +973,7 @@ a `V:<track id> name="<name>"` line per track and `K:` (our key as `D` or `Bm`).
   `!ped-up!`), slurs that ABC can nest (others are reported), ties, grace groups and
   lyrics (one `w:` line per verse after each line of a voice that has lyrics, `_`
   under held notes, `*` under skipped ones) are written.
-- Reported as lost, once per track: note velocities, chord velocities, tremolo, octave
+- Reported as lost, once per track: note velocities, chord velocities, `soundLevel`, tremolo, octave
   lines, `pedalAt`, text crescendos (written as hairpins), lyrics of voices 2–8,
   blended chords, synthesizer parameters and mix, and (once) the master and seed. Tempo
   ramps become a tempo change at the ramp's end, mid-bar tempos that fall inside a note

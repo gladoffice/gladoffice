@@ -182,6 +182,7 @@ export async function prepareBatches(source = CLASSICAL_SOURCE): Promise<Record<
       const meta: ClassicalMeta = {
         id,
         popularity: existing.get(id)?.popularity,
+        verification: existing.get(id)?.verification ?? 'single-source',
         name: existing.get(id)?.name ?? titleOf(row.work),
         work: row.work,
         composer,

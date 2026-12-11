@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-cimarosa-sonata-26",
+  "name": "Keyboard Sonata No. 26",
+  "popularity": 12,
+  "verification": "single-source",
+  "work": "Keyboard Sonata No. 26",
+  "composer": "Domenico Cimarosa",
+  "description": "A short, elegant one-movement keyboard sonata, bright and graceful. Good for light, refined backgrounds.",
+  "sourceNote": "Keyboard Sonata No. 26. Piano 1, Piano 2. From PDMX v9 / MuseScore 5970822; Domenico Cimarosa : Sonata n26; archive mxl/5/10/QmfASW3SmShrFMNWUBMya1Q5DY3kXpW4BLUJDVuXxPjgdj.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk5/cimarosa-sonata-26.gladmusic"
+}

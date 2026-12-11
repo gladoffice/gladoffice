@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mendelssohn-denn-er-hat-seinen-engeln",
+  "name": "Denn er hat seinen Engeln befohlen",
+  "popularity": 24,
+  "verification": "single-source",
+  "work": "Denn er hat seinen Engeln befohlen, motet for double choir (Psalm 91:11-12)",
+  "composer": "Felix Mendelssohn",
+  "description": "An unaccompanied motet for eight-part double choir, warm and consoling, with the two choirs answering and joining. Suited to sacred or reflective settings.",
+  "sourceNote": "Denn er hat seinen Engeln befohlen, motet for double choir (Psalm 91:11-12). S1, S2, A1, A2, T1, T2, B1, B2. From PDMX v9 / MuseScore 4138861; Denn er hat seinen Engeln befohlen; archive mxl/13/32/QmVMSEQm4fEaFAmUmDdUVivDFGMmtJqSNGGRT2etq8QQgd.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk5/mendelssohn-denn-er-hat-seinen-engeln.gladmusic"
+}

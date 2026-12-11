@@ -29,6 +29,35 @@ export interface EditableMenuOption {
 /** The menu caret (`../caret.ts`, apart so a control that only draws it loads no menu code) */
 export { CARET_SVG } from '../caret'
 
+/**
+ * A `.gladoffice-menu`'s keys (a WAI-ARIA menu): ↑, ↓, Home and End move the focus through its
+ * enabled rows, round at the ends; Escape closes it with the focus back on its button and goes
+ * no further, so a dialog around the menu stays open; Tab closes it and moves on.
+ */
+export function menuRowsKey(event: KeyboardEvent, close: (refocus: boolean) => void): void {
+  const rows = [
+    ...(event.currentTarget as HTMLElement).querySelectorAll<HTMLButtonElement>(
+      ':scope > button:not(:disabled)',
+    ),
+  ]
+  const at = rows.indexOf(document.activeElement as HTMLButtonElement)
+  const index = {
+    ArrowDown: at + 1,
+    ArrowUp: at < 0 ? -1 : at - 1,
+    Home: 0,
+    End: -1,
+  }[event.key]
+  if (event.key === 'Escape') {
+    event.preventDefault()
+    event.stopPropagation()
+    close(true)
+  } else if (event.key === 'Tab') close(false)
+  else if (index !== undefined && rows.length) {
+    event.preventDefault()
+    rows.at(index % rows.length)?.focus()
+  }
+}
+
 /** The first enabled option from `start` in direction `step`; -1 if none. */
 export function nextEnabledIndex(
   options: ReadonlyArray<{ readonly value?: string; readonly disabled?: boolean }>,

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-little-prelude-bwv943",
+  "name": "Little Prelude in C major, BWV 943",
+  "popularity": 18,
+  "verification": "single-source",
+  "work": "Little Prelude in C major, BWV 943",
+  "composer": "Johann Sebastian Bach",
+  "description": "A short keyboard prelude for harpsichord in C major, running lines over a simple bass. Good for practice or a bright, steady background.",
+  "sourceNote": "Little Prelude in C major, BWV 943. Harpsichord 1, Harpsichord 2. From PDMX v9 / MuseScore 131302; BWV 943 Little Prelude in C major; archive mxl/8/15/QmQdneXnpuFU1LeX1AhBUwYEqoD4CEsnv3NATesdzPbrMx.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk2/bach-little-prelude-bwv943.gladmusic"
+}

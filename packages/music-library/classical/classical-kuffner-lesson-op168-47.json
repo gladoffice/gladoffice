@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-kuffner-lesson-op168-47",
+  "name": "Lesson for Two Guitars, Op. 168 No. 47",
+  "popularity": 8,
+  "verification": "cross-checked",
+  "work": "60 Lessons for Two Guitars, Op. 168 No. 47",
+  "composer": "Joseph Küffner",
+  "description": "A short lesson for two classical guitars, melody and accompaniment shared between the players. Good for guitar duo practice or light background.",
+  "sourceNote": "60 Lessons for Two Guitars, Op. 168 No. 47. Classical Guitar, Guitare classique. From PDMX v9 / MuseScore 5793815; 60 Lessons for 2 Guitars Op.168/47 - Joseph Küffner (1776 - 1856); archive mxl/5/5/Qmf6ktqSKx4Vj2eTdkZocsKSFm2UevmB3Gyydo6BWcbHZb.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/kuffner-lesson-op168-47.gladmusic"
+}

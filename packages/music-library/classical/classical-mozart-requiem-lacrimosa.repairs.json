@@ -59,9 +59,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 45 is outside clarinet's range 50-94",
+        "message": "pitch 45 is outside clarinet's range 49-94",
         "value": 45,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 5,
@@ -73,9 +73,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 45 is outside clarinet's range 50-94",
+        "message": "pitch 45 is outside clarinet's range 49-94",
         "value": 45,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 3,
@@ -87,36 +87,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 45 is outside choir's range 48-84",
+        "message": "pitch 45 is outside clarinet's range 49-94",
         "value": 45,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 5,
-        "track": "track14",
-        "section": "score",
-        "bar": 3
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 45 is outside choir's range 48-84",
-        "value": 45,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 3,
-        "track": "track14",
-        "section": "score",
-        "bar": 3,
-        "voice": 2
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 45 is outside clarinet's range 50-94",
-        "value": 45,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 5,
@@ -128,9 +101,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 45 is outside clarinet's range 50-94",
+        "message": "pitch 45 is outside clarinet's range 49-94",
         "value": 45,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 3,
@@ -142,36 +115,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 45 is outside choir's range 48-84",
+        "message": "pitch 45 is outside clarinet's range 49-94",
         "value": 45,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 5,
-        "track": "track14",
-        "section": "score",
-        "bar": 4
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 45 is outside choir's range 48-84",
-        "value": 45,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 3,
-        "track": "track14",
-        "section": "score",
-        "bar": 4,
-        "voice": 2
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 45 is outside clarinet's range 50-94",
-        "value": 45,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 2,
@@ -183,9 +129,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 48 is outside clarinet's range 50-94",
+        "message": "pitch 48 is outside clarinet's range 49-94",
         "value": 48,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 4,
@@ -197,90 +143,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 45 is outside choir's range 48-84",
-        "value": 45,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 4,
-        "track": "track14",
-        "section": "score",
-        "bar": 5
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 45 is outside choir's range 48-84",
-        "value": 45,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 5,
-        "track": "track14",
-        "section": "score",
-        "bar": 5,
-        "voice": 2
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 45 is outside choir's range 48-84",
-        "value": 45,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 7,
-        "track": "track14",
-        "section": "score",
-        "bar": 6
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 43 is outside choir's range 48-84",
-        "value": 43,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 10,
-        "track": "track14",
-        "section": "score",
-        "bar": 6
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 45 is outside choir's range 48-84",
-        "value": 45,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 8,
-        "track": "track14",
-        "section": "score",
-        "bar": 6,
-        "voice": 2
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 43 is outside choir's range 48-84",
-        "value": 43,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 11,
-        "track": "track14",
-        "section": "score",
-        "bar": 6,
-        "voice": 2
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 48 is outside clarinet's range 50-94",
+        "message": "pitch 48 is outside clarinet's range 49-94",
         "value": 48,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 1,
@@ -292,9 +157,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 45 is outside clarinet's range 50-94",
+        "message": "pitch 45 is outside clarinet's range 49-94",
         "value": 45,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 4,
@@ -306,100 +171,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 74 is outside trombone's range 40-72",
-        "value": 74,
-        "min": 40,
-        "max": 72,
-        "preset": "trombone",
-        "note": 2,
-        "track": "track5",
-        "section": "score",
-        "bar": 8
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 74 is outside trombone's range 40-72",
-        "value": 74,
-        "min": 40,
-        "max": 72,
-        "preset": "trombone",
-        "note": 3,
-        "track": "track5",
-        "section": "score",
-        "bar": 8
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 73 is outside trombone's range 40-72",
-        "value": 73,
-        "min": 40,
-        "max": 72,
-        "preset": "trombone",
-        "note": 4,
-        "track": "track5",
-        "section": "score",
-        "bar": 8
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 45 is outside choir's range 48-84",
-        "value": 45,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 2,
-        "track": "track14",
-        "section": "score",
-        "bar": 9
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 45 is outside choir's range 48-84",
-        "value": 45,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 4,
-        "track": "track14",
-        "section": "score",
-        "bar": 9
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 45 is outside choir's range 48-84",
-        "value": 45,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 2,
-        "track": "track14",
-        "section": "score",
-        "bar": 10
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 45 is outside choir's range 48-84",
-        "value": 45,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 4,
-        "track": "track14",
-        "section": "score",
-        "bar": 10
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 43 is outside clarinet's range 50-94",
+        "message": "pitch 43 is outside clarinet's range 49-94",
         "value": 43,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 2,
@@ -411,9 +185,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 44 is outside clarinet's range 50-94",
+        "message": "pitch 44 is outside clarinet's range 49-94",
         "value": 44,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 3,
@@ -425,35 +199,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 43 is outside choir's range 48-84",
-        "value": 43,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 2,
-        "track": "track14",
-        "section": "score",
-        "bar": 11
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 44 is outside choir's range 48-84",
-        "value": 44,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 3,
-        "track": "track14",
-        "section": "score",
-        "bar": 11
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 45 is outside clarinet's range 50-94",
+        "message": "pitch 45 is outside clarinet's range 49-94",
         "value": 45,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 2,
@@ -465,9 +213,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 46 is outside clarinet's range 50-94",
+        "message": "pitch 46 is outside clarinet's range 49-94",
         "value": 46,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 3,
@@ -479,35 +227,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 45 is outside choir's range 48-84",
-        "value": 45,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 2,
-        "track": "track14",
-        "section": "score",
-        "bar": 12
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 46 is outside choir's range 48-84",
-        "value": 46,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 3,
-        "track": "track14",
-        "section": "score",
-        "bar": 12
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 47 is outside clarinet's range 50-94",
+        "message": "pitch 47 is outside clarinet's range 49-94",
         "value": 47,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 2,
@@ -519,9 +241,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 48 is outside clarinet's range 50-94",
+        "message": "pitch 48 is outside clarinet's range 49-94",
         "value": 48,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 3,
@@ -533,36 +255,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 47 is outside choir's range 48-84",
-        "value": 47,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 2,
-        "track": "track14",
-        "section": "score",
-        "bar": 13
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 49 is outside clarinet's range 50-94",
-        "value": 49,
-        "min": 50,
-        "max": 94,
-        "preset": "clarinet",
-        "note": 2,
-        "track": "track2",
-        "section": "score",
-        "bar": 14,
-        "voice": 2
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 48 is outside clarinet's range 50-94",
+        "message": "pitch 48 is outside clarinet's range 49-94",
         "value": 48,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 4,
@@ -574,22 +269,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 46 is outside choir's range 48-84",
-        "value": 46,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 1,
-        "track": "track14",
-        "section": "score",
-        "bar": 18
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 45 is outside clarinet's range 50-94",
+        "message": "pitch 45 is outside clarinet's range 49-94",
         "value": 45,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 2,
@@ -601,9 +283,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 46 is outside clarinet's range 50-94",
+        "message": "pitch 46 is outside clarinet's range 49-94",
         "value": 46,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 3,
@@ -615,9 +297,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 48 is outside clarinet's range 50-94",
+        "message": "pitch 48 is outside clarinet's range 49-94",
         "value": 48,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 4,
@@ -629,22 +311,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 41 is outside choir's range 48-84",
-        "value": 41,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 1,
-        "track": "track14",
-        "section": "score",
-        "bar": 19
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 46 is outside clarinet's range 50-94",
+        "message": "pitch 46 is outside clarinet's range 49-94",
         "value": 46,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 1,
@@ -656,9 +325,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 48 is outside clarinet's range 50-94",
+        "message": "pitch 48 is outside clarinet's range 49-94",
         "value": 48,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 3,
@@ -670,9 +339,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 36 is outside clarinet's range 50-94",
+        "message": "pitch 36 is outside clarinet's range 49-94",
         "value": 36,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 4,
@@ -684,9 +353,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 41 is outside clarinet's range 50-94",
+        "message": "pitch 41 is outside clarinet's range 49-94",
         "value": 41,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 1,
@@ -698,9 +367,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 45 is outside clarinet's range 50-94",
+        "message": "pitch 45 is outside clarinet's range 49-94",
         "value": 45,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 5,
@@ -712,9 +381,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 45 is outside clarinet's range 50-94",
+        "message": "pitch 45 is outside clarinet's range 49-94",
         "value": 45,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 3,
@@ -726,36 +395,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 45 is outside choir's range 48-84",
+        "message": "pitch 45 is outside clarinet's range 49-94",
         "value": 45,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 5,
-        "track": "track14",
-        "section": "score",
-        "bar": 22
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 45 is outside choir's range 48-84",
-        "value": 45,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 3,
-        "track": "track14",
-        "section": "score",
-        "bar": 22,
-        "voice": 2
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 45 is outside clarinet's range 50-94",
-        "value": 45,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 5,
@@ -767,9 +409,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 45 is outside clarinet's range 50-94",
+        "message": "pitch 45 is outside clarinet's range 49-94",
         "value": 45,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 3,
@@ -781,36 +423,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 45 is outside choir's range 48-84",
-        "value": 45,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 5,
-        "track": "track14",
-        "section": "score",
-        "bar": 23
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 45 is outside choir's range 48-84",
-        "value": 45,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 3,
-        "track": "track14",
-        "section": "score",
-        "bar": 23,
-        "voice": 2
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 48 is outside clarinet's range 50-94",
+        "message": "pitch 48 is outside clarinet's range 49-94",
         "value": 48,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 2,
@@ -822,23 +437,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 49 is outside clarinet's range 50-94",
-        "value": 49,
-        "min": 50,
-        "max": 94,
-        "preset": "clarinet",
-        "note": 3,
-        "track": "track2",
-        "section": "score",
-        "bar": 25,
-        "voice": 2
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 43 is outside clarinet's range 50-94",
+        "message": "pitch 43 is outside clarinet's range 49-94",
         "value": 43,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 1,
@@ -850,9 +451,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 44 is outside clarinet's range 50-94",
+        "message": "pitch 44 is outside clarinet's range 49-94",
         "value": 44,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 2,
@@ -864,9 +465,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 45 is outside clarinet's range 50-94",
+        "message": "pitch 45 is outside clarinet's range 49-94",
         "value": 45,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 3,
@@ -878,48 +479,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 43 is outside choir's range 48-84",
-        "value": 43,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 1,
-        "track": "track14",
-        "section": "score",
-        "bar": 26
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 44 is outside choir's range 48-84",
-        "value": 44,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 2,
-        "track": "track14",
-        "section": "score",
-        "bar": 26
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 45 is outside choir's range 48-84",
+        "message": "pitch 45 is outside clarinet's range 49-94",
         "value": 45,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 3,
-        "track": "track14",
-        "section": "score",
-        "bar": 26
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 45 is outside clarinet's range 50-94",
-        "value": 45,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 1,
@@ -927,45 +489,6 @@
         "section": "score",
         "bar": 27,
         "voice": 2
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 45 is outside choir's range 48-84",
-        "value": 45,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 1,
-        "track": "track14",
-        "section": "score",
-        "bar": 27
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 45 is outside choir's range 48-84",
-        "value": 45,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 2,
-        "track": "track14",
-        "section": "score",
-        "bar": 27
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 45 is outside choir's range 48-84",
-        "value": 45,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 3,
-        "track": "track14",
-        "section": "score",
-        "bar": 27
       }
     ],
     "deviations": [
@@ -973,9 +496,9 @@
         "kind": "approximated",
         "part": "Corni di Bassetto.",
         "measure": 1,
-        "what": "transposing instrument converted to sounding MIDI pitches"
+        "what": "transposing instrument converted to sounding MIDI pitches",
+        "explained": "harmless by rule: written pitches stored at the pitch they sound (owner-delegated rule, 2026-10-24)"
       },
-      { "kind": "dropped", "part": "Corni di Bassetto.", "measure": 5, "what": "lyrics" },
       {
         "kind": "dropped",
         "part": "Corni di Bassetto.",
@@ -988,43 +511,53 @@
         "measure": 19,
         "what": "sound dynamics without a written dynamic"
       },
-      { "kind": "dropped", "part": "Corni di Bassetto.", "measure": 30, "what": "barline fermata" },
-      { "kind": "dropped", "part": "Fagotti.", "measure": 5, "what": "lyrics" },
+      {
+        "kind": "dropped",
+        "part": "Corni di Bassetto.",
+        "measure": 30,
+        "what": "barline fermata"
+      },
       {
         "kind": "approximated",
         "part": "Trombe in D.",
         "measure": 1,
-        "what": "transposing instrument converted to sounding MIDI pitches"
+        "what": "transposing instrument converted to sounding MIDI pitches",
+        "explained": "harmless by rule: written pitches stored at the pitch they sound (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
         "part": "Timpani in D.A.",
         "measure": 21,
-        "what": "sound dynamics 140.00 disagrees with f"
+        "what": "sound dynamics 140.00 disagrees with f",
+        "explained": "harmless by rule: a playback hint that differs from the written dynamic (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
         "part": "Trombone I.",
         "measure": 5,
-        "what": "sound dynamics 17.78 disagrees with p"
+        "what": "sound dynamics 17.78 disagrees with p",
+        "explained": "harmless by rule: a playback hint that differs from the written dynamic (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
         "part": "Trombone I.",
         "measure": 8,
-        "what": "sound dynamics 71.11 disagrees with f"
+        "what": "sound dynamics 71.11 disagrees with f",
+        "explained": "harmless by rule: a playback hint that differs from the written dynamic (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
         "part": "Trombone I.",
         "measure": 9,
-        "what": "sound dynamics 17.78 disagrees with p"
+        "what": "sound dynamics 17.78 disagrees with p",
+        "explained": "harmless by rule: a playback hint that differs from the written dynamic (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
         "part": "Trombone I.",
         "measure": 11,
-        "what": "sound dynamics 54.44 disagrees with f"
+        "what": "sound dynamics 54.44 disagrees with f",
+        "explained": "harmless by rule: a playback hint that differs from the written dynamic (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
@@ -1042,25 +575,29 @@
         "kind": "dropped",
         "part": "Trombone II.",
         "measure": 5,
-        "what": "sound dynamics 17.78 disagrees with p"
+        "what": "sound dynamics 17.78 disagrees with p",
+        "explained": "harmless by rule: a playback hint that differs from the written dynamic (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
         "part": "Trombone II.",
         "measure": 8,
-        "what": "sound dynamics 71.11 disagrees with f"
+        "what": "sound dynamics 71.11 disagrees with f",
+        "explained": "harmless by rule: a playback hint that differs from the written dynamic (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
         "part": "Trombone II.",
         "measure": 9,
-        "what": "sound dynamics 17.78 disagrees with p"
+        "what": "sound dynamics 17.78 disagrees with p",
+        "explained": "harmless by rule: a playback hint that differs from the written dynamic (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
         "part": "Trombone II.",
         "measure": 11,
-        "what": "sound dynamics 54.44 disagrees with f"
+        "what": "sound dynamics 54.44 disagrees with f",
+        "explained": "harmless by rule: a playback hint that differs from the written dynamic (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
@@ -1078,31 +615,36 @@
         "kind": "dropped",
         "part": "Trombone III.",
         "measure": 5,
-        "what": "sound dynamics 17.78 disagrees with p"
+        "what": "sound dynamics 17.78 disagrees with p",
+        "explained": "harmless by rule: a playback hint that differs from the written dynamic (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
         "part": "Trombone III.",
         "measure": 8,
-        "what": "sound dynamics 71.11 disagrees with f"
+        "what": "sound dynamics 71.11 disagrees with f",
+        "explained": "harmless by rule: a playback hint that differs from the written dynamic (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
         "part": "Trombone III.",
         "measure": 9,
-        "what": "sound dynamics 17.78 disagrees with p"
+        "what": "sound dynamics 17.78 disagrees with p",
+        "explained": "harmless by rule: a playback hint that differs from the written dynamic (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
         "part": "Trombone III.",
         "measure": 11,
-        "what": "sound dynamics 54.44 disagrees with f"
+        "what": "sound dynamics 54.44 disagrees with f",
+        "explained": "harmless by rule: a playback hint that differs from the written dynamic (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
         "part": "Trombone III.",
         "measure": 15,
-        "what": "sound dynamics 17.78 disagrees with p"
+        "what": "sound dynamics 17.78 disagrees with p",
+        "explained": "harmless by rule: a playback hint that differs from the written dynamic (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
@@ -1126,19 +668,22 @@
         "kind": "dropped",
         "part": "Violino I.",
         "measure": 11,
-        "what": "sound dynamics 140.00 disagrees with f"
+        "what": "sound dynamics 140.00 disagrees with f",
+        "explained": "harmless by rule: a playback hint that differs from the written dynamic (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
         "part": "Violino I.",
         "measure": 21,
-        "what": "sound dynamics 141.11 disagrees with f"
+        "what": "sound dynamics 141.11 disagrees with f",
+        "explained": "harmless by rule: a playback hint that differs from the written dynamic (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
         "part": "Violino I.",
         "measure": 29,
-        "what": "sound dynamics 141.11 disagrees with f"
+        "what": "sound dynamics 141.11 disagrees with f",
+        "explained": "harmless by rule: a playback hint that differs from the written dynamic (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
@@ -1146,355 +691,285 @@
         "measure": 30,
         "what": "sound dynamics without a written dynamic"
       },
-      { "kind": "dropped", "part": "Viola.", "measure": 10, "what": "lyrics" },
-      { "kind": "dropped", "part": "Soprano.", "measure": 3, "what": "lyrics" },
-      { "kind": "dropped", "part": "Soprano.", "measure": 4, "what": "lyrics" },
-      { "kind": "dropped", "part": "Soprano.", "measure": 5, "what": "lyrics" },
-      { "kind": "dropped", "part": "Soprano.", "measure": 6, "what": "lyrics" },
-      { "kind": "dropped", "part": "Soprano.", "measure": 7, "what": "lyrics" },
       {
         "kind": "dropped",
         "part": "Soprano.",
         "measure": 8,
-        "what": "sound dynamics 141.11 disagrees with f"
+        "what": "sound dynamics 141.11 disagrees with f",
+        "explained": "harmless by rule: a playback hint that differs from the written dynamic (owner-delegated rule, 2026-10-24)"
       },
-      { "kind": "dropped", "part": "Soprano.", "measure": 8, "what": "lyrics" },
       {
         "kind": "dropped",
         "part": "Soprano.",
         "measure": 9,
         "what": "sound dynamics without a written dynamic"
       },
-      { "kind": "dropped", "part": "Soprano.", "measure": 9, "what": "lyrics" },
-      { "kind": "dropped", "part": "Soprano.", "measure": 10, "what": "lyrics" },
       {
         "kind": "dropped",
         "part": "Soprano.",
         "measure": 11,
-        "what": "sound dynamics 141.11 disagrees with f"
+        "what": "sound dynamics 141.11 disagrees with f",
+        "explained": "harmless by rule: a playback hint that differs from the written dynamic (owner-delegated rule, 2026-10-24)"
       },
-      { "kind": "dropped", "part": "Soprano.", "measure": 11, "what": "lyrics" },
-      { "kind": "dropped", "part": "Soprano.", "measure": 12, "what": "lyrics" },
-      { "kind": "dropped", "part": "Soprano.", "measure": 13, "what": "lyrics" },
-      { "kind": "dropped", "part": "Soprano.", "measure": 14, "what": "lyrics" },
-      { "kind": "dropped", "part": "Soprano.", "measure": 15, "what": "lyrics" },
-      { "kind": "dropped", "part": "Soprano.", "measure": 16, "what": "lyrics" },
-      { "kind": "dropped", "part": "Soprano.", "measure": 17, "what": "lyrics" },
-      { "kind": "dropped", "part": "Soprano.", "measure": 18, "what": "lyrics" },
       {
         "kind": "dropped",
         "part": "Soprano.",
         "measure": 19,
         "what": "sound dynamics without a written dynamic"
       },
-      { "kind": "dropped", "part": "Soprano.", "measure": 19, "what": "lyrics" },
       {
         "kind": "dropped",
         "part": "Soprano.",
         "measure": 22,
-        "what": "sound dynamics 141.11 disagrees with f"
+        "what": "sound dynamics 141.11 disagrees with f",
+        "explained": "harmless by rule: a playback hint that differs from the written dynamic (owner-delegated rule, 2026-10-24)"
       },
-      { "kind": "dropped", "part": "Soprano.", "measure": 22, "what": "lyrics" },
-      { "kind": "dropped", "part": "Soprano.", "measure": 23, "what": "lyrics" },
-      { "kind": "dropped", "part": "Soprano.", "measure": 24, "what": "lyrics" },
-      { "kind": "dropped", "part": "Soprano.", "measure": 25, "what": "lyrics" },
-      { "kind": "dropped", "part": "Soprano.", "measure": 26, "what": "lyrics" },
-      { "kind": "dropped", "part": "Soprano.", "measure": 27, "what": "lyrics" },
-      { "kind": "dropped", "part": "Soprano.", "measure": 28, "what": "lyrics" },
       {
         "kind": "dropped",
         "part": "Soprano.",
         "measure": 29,
-        "what": "sound dynamics 141.11 disagrees with f"
+        "what": "sound dynamics 141.11 disagrees with f",
+        "explained": "harmless by rule: a playback hint that differs from the written dynamic (owner-delegated rule, 2026-10-24)"
       },
-      { "kind": "dropped", "part": "Soprano.", "measure": 29, "what": "lyrics" },
-      { "kind": "dropped", "part": "Soprano.", "measure": 30, "what": "lyrics" },
-      { "kind": "dropped", "part": "Alto.", "measure": 3, "what": "lyrics" },
-      { "kind": "dropped", "part": "Alto.", "measure": 4, "what": "lyrics" },
-      { "kind": "dropped", "part": "Alto.", "measure": 5, "what": "lyrics" },
-      { "kind": "dropped", "part": "Alto.", "measure": 6, "what": "lyrics" },
-      { "kind": "dropped", "part": "Alto.", "measure": 7, "what": "lyrics" },
       {
         "kind": "dropped",
         "part": "Alto.",
         "measure": 8,
-        "what": "sound dynamics 141.11 disagrees with f"
+        "what": "sound dynamics 141.11 disagrees with f",
+        "explained": "harmless by rule: a playback hint that differs from the written dynamic (owner-delegated rule, 2026-10-24)"
       },
-      { "kind": "dropped", "part": "Alto.", "measure": 8, "what": "lyrics" },
       {
         "kind": "dropped",
         "part": "Alto.",
         "measure": 9,
         "what": "sound dynamics without a written dynamic"
       },
-      { "kind": "dropped", "part": "Alto.", "measure": 9, "what": "lyrics" },
-      { "kind": "dropped", "part": "Alto.", "measure": 10, "what": "lyrics" },
       {
         "kind": "dropped",
         "part": "Alto.",
         "measure": 11,
-        "what": "sound dynamics 141.11 disagrees with f"
+        "what": "sound dynamics 141.11 disagrees with f",
+        "explained": "harmless by rule: a playback hint that differs from the written dynamic (owner-delegated rule, 2026-10-24)"
       },
-      { "kind": "dropped", "part": "Alto.", "measure": 11, "what": "lyrics" },
-      { "kind": "dropped", "part": "Alto.", "measure": 12, "what": "lyrics" },
-      { "kind": "dropped", "part": "Alto.", "measure": 13, "what": "lyrics" },
-      { "kind": "dropped", "part": "Alto.", "measure": 14, "what": "lyrics" },
-      { "kind": "dropped", "part": "Alto.", "measure": 15, "what": "lyrics" },
-      { "kind": "dropped", "part": "Alto.", "measure": 16, "what": "lyrics" },
-      { "kind": "dropped", "part": "Alto.", "measure": 17, "what": "lyrics" },
-      { "kind": "dropped", "part": "Alto.", "measure": 18, "what": "lyrics" },
       {
         "kind": "dropped",
         "part": "Alto.",
         "measure": 19,
         "what": "sound dynamics without a written dynamic"
       },
-      { "kind": "dropped", "part": "Alto.", "measure": 19, "what": "lyrics" },
       {
         "kind": "dropped",
         "part": "Alto.",
         "measure": 22,
-        "what": "sound dynamics 141.11 disagrees with f"
+        "what": "sound dynamics 141.11 disagrees with f",
+        "explained": "harmless by rule: a playback hint that differs from the written dynamic (owner-delegated rule, 2026-10-24)"
       },
-      { "kind": "dropped", "part": "Alto.", "measure": 22, "what": "lyrics" },
-      { "kind": "dropped", "part": "Alto.", "measure": 23, "what": "lyrics" },
-      { "kind": "dropped", "part": "Alto.", "measure": 25, "what": "lyrics" },
-      { "kind": "dropped", "part": "Alto.", "measure": 26, "what": "lyrics" },
-      { "kind": "dropped", "part": "Alto.", "measure": 27, "what": "lyrics" },
-      { "kind": "dropped", "part": "Alto.", "measure": 28, "what": "lyrics" },
       {
         "kind": "dropped",
         "part": "Alto.",
         "measure": 29,
-        "what": "sound dynamics 141.11 disagrees with f"
+        "what": "sound dynamics 141.11 disagrees with f",
+        "explained": "harmless by rule: a playback hint that differs from the written dynamic (owner-delegated rule, 2026-10-24)"
       },
-      { "kind": "dropped", "part": "Alto.", "measure": 29, "what": "lyrics" },
-      { "kind": "dropped", "part": "Alto.", "measure": 30, "what": "lyrics" },
-      { "kind": "dropped", "part": "Tenore.", "measure": 3, "what": "lyrics" },
-      { "kind": "dropped", "part": "Tenore.", "measure": 4, "what": "lyrics" },
-      { "kind": "dropped", "part": "Tenore.", "measure": 5, "what": "lyrics" },
-      { "kind": "dropped", "part": "Tenore.", "measure": 6, "what": "lyrics" },
-      { "kind": "dropped", "part": "Tenore.", "measure": 7, "what": "lyrics" },
       {
         "kind": "dropped",
         "part": "Tenore.",
         "measure": 8,
-        "what": "sound dynamics 141.11 disagrees with f"
+        "what": "sound dynamics 141.11 disagrees with f",
+        "explained": "harmless by rule: a playback hint that differs from the written dynamic (owner-delegated rule, 2026-10-24)"
       },
-      { "kind": "dropped", "part": "Tenore.", "measure": 8, "what": "lyrics" },
       {
         "kind": "dropped",
         "part": "Tenore.",
         "measure": 9,
         "what": "sound dynamics without a written dynamic"
       },
-      { "kind": "dropped", "part": "Tenore.", "measure": 9, "what": "lyrics" },
-      { "kind": "dropped", "part": "Tenore.", "measure": 10, "what": "lyrics" },
       {
         "kind": "dropped",
         "part": "Tenore.",
         "measure": 11,
-        "what": "sound dynamics 141.11 disagrees with f"
+        "what": "sound dynamics 141.11 disagrees with f",
+        "explained": "harmless by rule: a playback hint that differs from the written dynamic (owner-delegated rule, 2026-10-24)"
       },
-      { "kind": "dropped", "part": "Tenore.", "measure": 11, "what": "lyrics" },
-      { "kind": "dropped", "part": "Tenore.", "measure": 12, "what": "lyrics" },
-      { "kind": "dropped", "part": "Tenore.", "measure": 13, "what": "lyrics" },
-      { "kind": "dropped", "part": "Tenore.", "measure": 14, "what": "lyrics" },
-      { "kind": "dropped", "part": "Tenore.", "measure": 15, "what": "lyrics" },
-      { "kind": "dropped", "part": "Tenore.", "measure": 16, "what": "lyrics" },
-      { "kind": "dropped", "part": "Tenore.", "measure": 17, "what": "lyrics" },
-      { "kind": "dropped", "part": "Tenore.", "measure": 18, "what": "lyrics" },
-      { "kind": "dropped", "part": "Tenore.", "measure": 19, "what": "lyrics" },
       {
         "kind": "dropped",
         "part": "Tenore.",
         "measure": 22,
-        "what": "sound dynamics 141.11 disagrees with f"
+        "what": "sound dynamics 141.11 disagrees with f",
+        "explained": "harmless by rule: a playback hint that differs from the written dynamic (owner-delegated rule, 2026-10-24)"
       },
-      { "kind": "dropped", "part": "Tenore.", "measure": 22, "what": "lyrics" },
-      { "kind": "dropped", "part": "Tenore.", "measure": 23, "what": "lyrics" },
-      { "kind": "dropped", "part": "Tenore.", "measure": 24, "what": "lyrics" },
-      { "kind": "dropped", "part": "Tenore.", "measure": 25, "what": "lyrics" },
-      { "kind": "dropped", "part": "Tenore.", "measure": 26, "what": "lyrics" },
-      { "kind": "dropped", "part": "Tenore.", "measure": 27, "what": "lyrics" },
-      { "kind": "dropped", "part": "Tenore.", "measure": 28, "what": "lyrics" },
       {
         "kind": "dropped",
         "part": "Tenore.",
         "measure": 29,
-        "what": "sound dynamics 141.11 disagrees with f"
+        "what": "sound dynamics 141.11 disagrees with f",
+        "explained": "harmless by rule: a playback hint that differs from the written dynamic (owner-delegated rule, 2026-10-24)"
       },
-      { "kind": "dropped", "part": "Tenore.", "measure": 29, "what": "lyrics" },
-      { "kind": "dropped", "part": "Tenore.", "measure": 30, "what": "lyrics" },
-      { "kind": "dropped", "part": "Basso.", "measure": 3, "what": "lyrics" },
-      { "kind": "dropped", "part": "Basso.", "measure": 4, "what": "lyrics" },
-      { "kind": "dropped", "part": "Basso.", "measure": 5, "what": "lyrics" },
-      { "kind": "dropped", "part": "Basso.", "measure": 6, "what": "lyrics" },
-      { "kind": "dropped", "part": "Basso.", "measure": 7, "what": "lyrics" },
       {
         "kind": "dropped",
         "part": "Basso.",
         "measure": 8,
-        "what": "sound dynamics 141.11 disagrees with f"
+        "what": "sound dynamics 141.11 disagrees with f",
+        "explained": "harmless by rule: a playback hint that differs from the written dynamic (owner-delegated rule, 2026-10-24)"
       },
-      { "kind": "dropped", "part": "Basso.", "measure": 8, "what": "lyrics" },
       {
         "kind": "dropped",
         "part": "Basso.",
         "measure": 9,
         "what": "sound dynamics without a written dynamic"
       },
-      { "kind": "dropped", "part": "Basso.", "measure": 9, "what": "lyrics" },
-      { "kind": "dropped", "part": "Basso.", "measure": 10, "what": "lyrics" },
       {
         "kind": "dropped",
         "part": "Basso.",
         "measure": 11,
-        "what": "sound dynamics 141.11 disagrees with f"
+        "what": "sound dynamics 141.11 disagrees with f",
+        "explained": "harmless by rule: a playback hint that differs from the written dynamic (owner-delegated rule, 2026-10-24)"
       },
-      { "kind": "dropped", "part": "Basso.", "measure": 11, "what": "lyrics" },
-      { "kind": "dropped", "part": "Basso.", "measure": 12, "what": "lyrics" },
-      { "kind": "dropped", "part": "Basso.", "measure": 13, "what": "lyrics" },
-      { "kind": "dropped", "part": "Basso.", "measure": 14, "what": "lyrics" },
-      { "kind": "dropped", "part": "Basso.", "measure": 15, "what": "lyrics" },
-      { "kind": "dropped", "part": "Basso.", "measure": 16, "what": "lyrics" },
-      { "kind": "dropped", "part": "Basso.", "measure": 17, "what": "lyrics" },
-      { "kind": "dropped", "part": "Basso.", "measure": 18, "what": "lyrics" },
-      { "kind": "dropped", "part": "Basso.", "measure": 19, "what": "lyrics" },
       {
         "kind": "dropped",
         "part": "Basso.",
         "measure": 22,
-        "what": "sound dynamics 141.11 disagrees with f"
+        "what": "sound dynamics 141.11 disagrees with f",
+        "explained": "harmless by rule: a playback hint that differs from the written dynamic (owner-delegated rule, 2026-10-24)"
       },
-      { "kind": "dropped", "part": "Basso.", "measure": 22, "what": "lyrics" },
-      { "kind": "dropped", "part": "Basso.", "measure": 23, "what": "lyrics" },
-      { "kind": "dropped", "part": "Basso.", "measure": 24, "what": "lyrics" },
-      { "kind": "dropped", "part": "Basso.", "measure": 25, "what": "lyrics" },
       {
         "kind": "dropped",
         "part": "Basso.",
         "measure": 26,
         "what": "sound dynamics without a written dynamic"
       },
-      { "kind": "dropped", "part": "Basso.", "measure": 26, "what": "lyrics" },
-      { "kind": "dropped", "part": "Basso.", "measure": 27, "what": "lyrics" },
-      { "kind": "dropped", "part": "Basso.", "measure": 28, "what": "lyrics" },
       {
         "kind": "dropped",
         "part": "Basso.",
         "measure": 29,
-        "what": "sound dynamics 141.11 disagrees with f"
+        "what": "sound dynamics 141.11 disagrees with f",
+        "explained": "harmless by rule: a playback hint that differs from the written dynamic (owner-delegated rule, 2026-10-24)"
       },
-      { "kind": "dropped", "part": "Basso.", "measure": 29, "what": "lyrics" },
-      { "kind": "dropped", "part": "Basso.", "measure": 30, "what": "lyrics" },
       {
         "kind": "dropped",
         "part": "Violoncello, Basso ed Organo.",
         "measure": 8,
-        "what": "figured-bass"
+        "what": "figured-bass",
+        "explained": "harmless by rule: figured bass is text over notes the score writes out (owner decision, 2026-12-11)"
       },
       {
         "kind": "dropped",
         "part": "Violoncello, Basso ed Organo.",
         "measure": 11,
-        "what": "figured-bass"
+        "what": "figured-bass",
+        "explained": "harmless by rule: figured bass is text over notes the score writes out (owner decision, 2026-12-11)"
       },
       {
         "kind": "dropped",
         "part": "Violoncello, Basso ed Organo.",
         "measure": 12,
-        "what": "figured-bass"
+        "what": "figured-bass",
+        "explained": "harmless by rule: figured bass is text over notes the score writes out (owner decision, 2026-12-11)"
       },
       {
         "kind": "dropped",
         "part": "Violoncello, Basso ed Organo.",
         "measure": 13,
-        "what": "figured-bass"
+        "what": "figured-bass",
+        "explained": "harmless by rule: figured bass is text over notes the score writes out (owner decision, 2026-12-11)"
       },
       {
         "kind": "dropped",
         "part": "Violoncello, Basso ed Organo.",
         "measure": 14,
-        "what": "figured-bass"
+        "what": "figured-bass",
+        "explained": "harmless by rule: figured bass is text over notes the score writes out (owner decision, 2026-12-11)"
       },
       {
         "kind": "dropped",
         "part": "Violoncello, Basso ed Organo.",
         "measure": 15,
-        "what": "figured-bass"
+        "what": "figured-bass",
+        "explained": "harmless by rule: figured bass is text over notes the score writes out (owner decision, 2026-12-11)"
       },
       {
         "kind": "dropped",
         "part": "Violoncello, Basso ed Organo.",
         "measure": 16,
-        "what": "figured-bass"
+        "what": "figured-bass",
+        "explained": "harmless by rule: figured bass is text over notes the score writes out (owner decision, 2026-12-11)"
       },
       {
         "kind": "dropped",
         "part": "Violoncello, Basso ed Organo.",
         "measure": 17,
-        "what": "figured-bass"
+        "what": "figured-bass",
+        "explained": "harmless by rule: figured bass is text over notes the score writes out (owner decision, 2026-12-11)"
       },
       {
         "kind": "dropped",
         "part": "Violoncello, Basso ed Organo.",
         "measure": 18,
-        "what": "figured-bass"
+        "what": "figured-bass",
+        "explained": "harmless by rule: figured bass is text over notes the score writes out (owner decision, 2026-12-11)"
       },
       {
         "kind": "dropped",
         "part": "Violoncello, Basso ed Organo.",
         "measure": 22,
-        "what": "figured-bass"
+        "what": "figured-bass",
+        "explained": "harmless by rule: figured bass is text over notes the score writes out (owner decision, 2026-12-11)"
       },
       {
         "kind": "dropped",
         "part": "Violoncello, Basso ed Organo.",
         "measure": 23,
-        "what": "figured-bass"
+        "what": "figured-bass",
+        "explained": "harmless by rule: figured bass is text over notes the score writes out (owner decision, 2026-12-11)"
       },
       {
         "kind": "dropped",
         "part": "Violoncello, Basso ed Organo.",
         "measure": 24,
-        "what": "figured-bass"
+        "what": "figured-bass",
+        "explained": "harmless by rule: figured bass is text over notes the score writes out (owner decision, 2026-12-11)"
       },
       {
         "kind": "dropped",
         "part": "Violoncello, Basso ed Organo.",
         "measure": 25,
-        "what": "figured-bass"
+        "what": "figured-bass",
+        "explained": "harmless by rule: figured bass is text over notes the score writes out (owner decision, 2026-12-11)"
       },
       {
         "kind": "dropped",
         "part": "Violoncello, Basso ed Organo.",
         "measure": 26,
-        "what": "figured-bass"
+        "what": "figured-bass",
+        "explained": "harmless by rule: figured bass is text over notes the score writes out (owner decision, 2026-12-11)"
       },
       {
         "kind": "dropped",
         "part": "Violoncello, Basso ed Organo.",
         "measure": 27,
-        "what": "figured-bass"
+        "what": "figured-bass",
+        "explained": "harmless by rule: figured bass is text over notes the score writes out (owner decision, 2026-12-11)"
       },
       {
         "kind": "dropped",
         "part": "Violoncello, Basso ed Organo.",
         "measure": 28,
-        "what": "figured-bass"
+        "what": "figured-bass",
+        "explained": "harmless by rule: figured bass is text over notes the score writes out (owner decision, 2026-12-11)"
       },
       {
         "kind": "dropped",
         "part": "Violoncello, Basso ed Organo.",
         "measure": 29,
-        "what": "figured-bass"
+        "what": "figured-bass",
+        "explained": "harmless by rule: figured bass is text over notes the score writes out (owner decision, 2026-12-11)"
       },
       {
         "kind": "dropped",
         "part": "Violoncello, Basso ed Organo.",
         "measure": 30,
-        "what": "figured-bass"
+        "what": "figured-bass",
+        "explained": "harmless by rule: figured bass is text over notes the score writes out (owner decision, 2026-12-11)"
       },
       {
         "kind": "dropped",
@@ -1506,37 +981,43 @@
         "kind": "dropped",
         "part": "Organ",
         "measure": 8,
-        "what": "sound dynamics 54.44 disagrees with f"
+        "what": "sound dynamics 54.44 disagrees with f",
+        "explained": "harmless by rule: a playback hint that differs from the written dynamic (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
         "part": "Organ",
         "measure": 11,
-        "what": "sound dynamics 54.44 disagrees with f"
+        "what": "sound dynamics 54.44 disagrees with f",
+        "explained": "harmless by rule: a playback hint that differs from the written dynamic (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
         "part": "Organ",
         "measure": 15,
-        "what": "sound dynamics 17.78 disagrees with p"
+        "what": "sound dynamics 17.78 disagrees with p",
+        "explained": "harmless by rule: a playback hint that differs from the written dynamic (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
         "part": "Organ",
         "measure": 21,
-        "what": "sound dynamics 54.44 disagrees with f"
+        "what": "sound dynamics 54.44 disagrees with f",
+        "explained": "harmless by rule: a playback hint that differs from the written dynamic (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
         "part": "Organ",
         "measure": 26,
-        "what": "sound dynamics 17.78 disagrees with p"
+        "what": "sound dynamics 17.78 disagrees with p",
+        "explained": "harmless by rule: a playback hint that differs from the written dynamic (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
         "part": "Organ",
         "measure": 29,
-        "what": "sound dynamics 54.44 disagrees with f"
+        "what": "sound dynamics 54.44 disagrees with f",
+        "explained": "harmless by rule: a playback hint that differs from the written dynamic (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
@@ -1632,481 +1113,561 @@
         "kind": "approximated",
         "part": "Corni di Bassetto.",
         "measure": 3,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Corni di Bassetto.",
         "measure": 3,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Corni di Bassetto.",
         "measure": 4,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Corni di Bassetto.",
         "measure": 4,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Corni di Bassetto.",
         "measure": 8,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Corni di Bassetto.",
         "measure": 11,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Corni di Bassetto.",
         "measure": 13,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Corni di Bassetto.",
         "measure": 14,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Corni di Bassetto.",
         "measure": 18,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Corni di Bassetto.",
         "measure": 21,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Corni di Bassetto.",
         "measure": 22,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Corni di Bassetto.",
         "measure": 22,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Corni di Bassetto.",
         "measure": 23,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Corni di Bassetto.",
         "measure": 23,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Fagotti.",
         "measure": 3,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Fagotti.",
         "measure": 3,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Fagotti.",
         "measure": 4,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Fagotti.",
         "measure": 4,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Fagotti.",
         "measure": 8,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Fagotti.",
         "measure": 11,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Fagotti.",
         "measure": 12,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Fagotti.",
         "measure": 13,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Fagotti.",
         "measure": 14,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Fagotti.",
         "measure": 18,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Fagotti.",
         "measure": 21,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Fagotti.",
         "measure": 22,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Fagotti.",
         "measure": 22,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Fagotti.",
         "measure": 23,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Fagotti.",
         "measure": 23,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Trombe in D.",
         "measure": 21,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Trombe in D.",
         "measure": 22,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Trombe in D.",
         "measure": 23,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Soprano.",
         "measure": 3,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Soprano.",
         "measure": 3,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Soprano.",
         "measure": 4,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Soprano.",
         "measure": 4,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Soprano.",
         "measure": 5,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Soprano.",
         "measure": 5,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Soprano.",
         "measure": 6,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Soprano.",
         "measure": 6,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Soprano.",
         "measure": 22,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Soprano.",
         "measure": 22,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Soprano.",
         "measure": 23,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Soprano.",
         "measure": 23,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Alto.",
         "measure": 3,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Alto.",
         "measure": 3,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Alto.",
         "measure": 4,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Alto.",
         "measure": 4,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Alto.",
         "measure": 5,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Alto.",
         "measure": 5,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Alto.",
         "measure": 6,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Alto.",
         "measure": 6,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Alto.",
         "measure": 22,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Alto.",
         "measure": 22,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Alto.",
         "measure": 23,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Alto.",
         "measure": 23,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Tenore.",
         "measure": 3,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Tenore.",
         "measure": 3,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Tenore.",
         "measure": 4,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Tenore.",
         "measure": 4,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Tenore.",
         "measure": 5,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Tenore.",
         "measure": 5,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Tenore.",
         "measure": 6,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Tenore.",
         "measure": 6,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Tenore.",
         "measure": 22,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Tenore.",
         "measure": 22,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Tenore.",
         "measure": 23,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Tenore.",
         "measure": 23,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Basso.",
         "measure": 3,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Basso.",
         "measure": 3,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Basso.",
         "measure": 4,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Basso.",
         "measure": 4,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Basso.",
         "measure": 5,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Basso.",
         "measure": 5,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Basso.",
         "measure": 6,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Basso.",
         "measure": 6,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Basso.",
         "measure": 22,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Basso.",
         "measure": 22,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Basso.",
         "measure": 23,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Basso.",
         "measure": 23,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       }
     ]
   },
@@ -2116,7 +1677,11 @@
       "from": "Requiem, K.626 — Lacrimosa (Süssmayr completion) · NEEDS REVIEW",
       "to": "Lacrimosa — Requiem, K. 626"
     },
-    { "field": "composer", "from": "Mozart", "to": "Wolfgang Amadeus Mozart" },
+    {
+      "field": "composer",
+      "from": "Mozart",
+      "to": "Wolfgang Amadeus Mozart"
+    },
     {
       "field": "key",
       "from": "C major",

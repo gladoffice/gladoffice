@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-saint-saens-christmas-oratorio-benedictus",
+  "name": "Benedictus — Christmas Oratorio, Op. 12, V Duo",
+  "popularity": 20,
+  "verification": "single-source",
+  "work": "Christmas Oratorio (Oratorio de Noël), Op. 12, No. 5 Duo: Benedictus qui venit",
+  "composer": "Camille Saint-Saëns",
+  "description": "A serene duet for soprano and baritone over flowing harp and organ, calm and devotional. Suits Christmas services, reflection or quiet background.",
+  "sourceNote": "Christmas Oratorio (Oratorio de Noël), Op. 12, No. 5 Duo: Benedictus qui venit. Soprano, Baryton, Harpe 1, Harpe 2, Orgue 1, Orgue 2. From PDMX v9 / MuseScore 6032680; SAINT-SAENS. Oratorio de Noel. 5 - Duo. Benedictus qui venit. Harpe et orgue; archive mxl/3/56/QmdzE68aL9QdR3rcqK6WBbKwnpjDY7gTWPH7TMdYhSTRkU.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk3/saint-saens-christmas-oratorio-benedictus.gladmusic"
+}

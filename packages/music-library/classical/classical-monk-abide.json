@@ -3,6 +3,7 @@
   "id": "classical-monk-abide",
   "name": "Abide with Me (EVENTIDE)",
   "popularity": 70,
+  "verification": "single-source",
   "work": "Abide with Me (EVENTIDE)",
   "composer": "William Henry Monk",
   "description": "A four-part choir carries this short hymn tune in E-flat major. Its bright, even flow makes a gentle close to an event or video.",
@@ -11,5 +12,5 @@
   "moods": ["flowing", "bright"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top500/monk-abide.gladmusic"
+  "from": "reimport-a/monk-abide.gladmusic"
 }

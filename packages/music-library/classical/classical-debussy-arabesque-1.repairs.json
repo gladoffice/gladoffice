@@ -54,29 +54,95 @@
         "part": "upper",
         "what": "GM Acoustic Grand Piano mapped to piano"
       },
-      { "kind": "approximated", "part": "upper", "measure": 1, "what": "end moved by 4 ticks" },
-      { "kind": "approximated", "part": "upper", "measure": 2, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 1,
+        "what": "end moved by 4 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 2,
+        "what": "end moved by 4 ticks"
+      },
       {
         "kind": "approximated",
         "part": "lower",
         "what": "GM Acoustic Grand Piano mapped to piano"
       },
-      { "kind": "approximated", "part": "lower", "measure": 3, "what": "end moved by 4 ticks" },
-      { "kind": "approximated", "part": "lower", "measure": 3, "what": "end moved by 4 ticks" },
-      { "kind": "approximated", "part": "lower", "measure": 4, "what": "end moved by 4 ticks" },
-      { "kind": "approximated", "part": "lower", "measure": 4, "what": "end moved by 4 ticks" },
-      { "kind": "approximated", "part": "lower", "measure": 31, "what": "end moved by 4 ticks" },
-      { "kind": "approximated", "part": "lower", "measure": 33, "what": "end moved by 4 ticks" },
-      { "kind": "approximated", "part": "lower", "measure": 73, "what": "end moved by 4 ticks" },
-      { "kind": "approximated", "part": "lower", "measure": 73, "what": "end moved by 4 ticks" },
-      { "kind": "approximated", "part": "lower", "measure": 74, "what": "end moved by 4 ticks" },
-      { "kind": "approximated", "part": "lower", "measure": 74, "what": "end moved by 4 ticks" },
-      { "kind": "approximated", "part": "lower", "measure": 95, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "lower",
+        "measure": 3,
+        "what": "end moved by 4 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "lower",
+        "measure": 3,
+        "what": "end moved by 4 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "lower",
+        "measure": 4,
+        "what": "end moved by 4 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "lower",
+        "measure": 4,
+        "what": "end moved by 4 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "lower",
+        "measure": 31,
+        "what": "end moved by 4 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "lower",
+        "measure": 33,
+        "what": "end moved by 4 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "lower",
+        "measure": 73,
+        "what": "end moved by 4 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "lower",
+        "measure": 73,
+        "what": "end moved by 4 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "lower",
+        "measure": 74,
+        "what": "end moved by 4 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "lower",
+        "measure": 74,
+        "what": "end moved by 4 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "lower",
+        "measure": 95,
+        "what": "end moved by 4 ticks"
+      },
       {
         "kind": "dropped",
         "part": "control track",
         "measure": 1,
-        "what": "MIDI meta event 0x1 is not represented"
+        "what": "MIDI meta event 0x1 is not represented",
+        "explained": "harmless by rule: a MIDI meta event with no sound (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
@@ -104,6 +170,10 @@
       "from": "Deux arabesques — No.1 · NEEDS REVIEW",
       "to": "Arabesque No. 1"
     },
-    { "field": "composer", "from": null, "to": "Claude Debussy" }
+    {
+      "field": "composer",
+      "from": null,
+      "to": "Claude Debussy"
+    }
   ]
 }

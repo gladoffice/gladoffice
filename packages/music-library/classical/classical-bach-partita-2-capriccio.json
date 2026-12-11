@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-partita-2-capriccio",
+  "name": "Partita No. 2, BWV 826, VI Capriccio",
+  "popularity": 30,
+  "verification": "single-source",
+  "work": "Partita No. 2 in C minor, BWV 826, VI Capriccio",
+  "composer": "Johann Sebastian Bach",
+  "description": "A driving two-voice keyboard finale for harpsichord in C minor, full of wide leaps and energetic counterpoint. Good for study or lively listening.",
+  "sourceNote": "Partita No. 2 in C minor, BWV 826, VI Capriccio. Harp 1, Harp 2. From PDMX v9 / MuseScore 130565; BWV 826 Partita II Capriccio; archive mxl/12/40/QmUrm1SLpUocrsbA8rmq1JYquHDGtCyqe61VRxcGy7YyXi.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/bach-partita-2-capriccio.gladmusic"
+}

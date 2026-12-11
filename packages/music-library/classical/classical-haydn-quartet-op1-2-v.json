@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-haydn-quartet-op1-2-v",
+  "name": "String Quartet in E-flat major, Op. 1 No. 2, V Finale",
+  "popularity": 8,
+  "verification": "single-source",
+  "work": "String Quartet in E-flat major, Op. 1 No. 2, V Finale: Presto",
+  "composer": "Joseph Haydn",
+  "description": "A quick, high-spirited finale for string quartet, light and playful. Good for a cheerful background or chamber listening.",
+  "sourceNote": "String Quartet in E-flat major, Op. 1 No. 2, V Finale: Presto. Violin I, Violin II, Viola, Cello. From PDMX v9 / MuseScore 6155087; Haydn String Quartet No.2 Op.1-2 Mvt.5; archive mxl/11/26/QmTjMNvY5uaMJmkBJXGndGQMuigFzkN9hCBvSscvWGBvnw.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk3/haydn-quartet-op1-2-v.gladmusic"
+}

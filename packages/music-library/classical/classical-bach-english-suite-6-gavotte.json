@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-english-suite-6-gavotte",
+  "name": "English Suite No. 6, BWV 811, V Gavotte I and II",
+  "popularity": 15,
+  "verification": "single-source",
+  "work": "English Suite No. 6 in D minor, BWV 811, V Gavotte I and II",
+  "composer": "Johann Sebastian Bach",
+  "description": "A pair of crisp gavottes for harpsichord in D minor, the second a gentle musette over a drone. Good for study or a poised background.",
+  "sourceNote": "English Suite No. 6 in D minor, BWV 811, V Gavotte I and II. Harpsichord 1, Harpsichord 2. From PDMX v9 / MuseScore 130425; BWV 811 English Suite VI Gavotte I & II; archive mxl/4/40/QmerySCCT5UpVzfoLz67SL7b4aps8guWhgmzvktjJ6xGW2.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk3/bach-english-suite-6-gavotte.gladmusic"
+}

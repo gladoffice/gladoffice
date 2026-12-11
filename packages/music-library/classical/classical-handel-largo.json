@@ -3,6 +3,7 @@
   "id": "classical-handel-largo",
   "name": "Ombra mai fu — Serse, HWV 40",
   "popularity": 80,
+  "verification": "single-source",
   "work": "Serse, HWV 40 — Ombra mai fu",
   "composer": "George Frideric Handel",
   "description": "In this F major aria from Serse, choir and strings move at an unhurried pace in triple time. It makes a calm backdrop for study or meditation.",
@@ -11,5 +12,6 @@
   "moods": ["calm", "bright"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top200/handel-largo.gladmusic"
+  "from": "reimport-a/handel-largo.gladmusic",
+  "lyrics": ["it"]
 }

@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-scarlatti-sonata-k158",
+  "name": "Sonata in C minor, K. 158",
+  "popularity": 8,
+  "verification": "single-source",
+  "work": "Keyboard Sonata in C minor, K. 158",
+  "composer": "Domenico Scarlatti",
+  "description": "A one-movement keyboard sonata for piano in C minor, restrained and gently melancholy. Good for reflective background or keyboard study.",
+  "sourceNote": "Keyboard Sonata in C minor, K. 158. Piano 1, Piano 2. From PDMX v9 / MuseScore 5909167; D. Scarlatti Sonata in C minor (K158); archive mxl/4/15/QmedyFVtcdUBDMvMzxiescY6XBmMusy7VFPmgS8iQzkvbR.mxl (CC0).",
+  "style": "baroque",
+  "key": "C minor",
+  "moods": ["calm", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk3/scarlatti-sonata-k158.gladmusic"
+}

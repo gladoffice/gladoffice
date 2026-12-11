@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-concone-50-lessons-op9-1",
+  "name": "50 Lessons for Medium Voice, Op. 9, No. 1",
+  "popularity": 15,
+  "verification": "single-source",
+  "work": "50 Lezioni for medium voice, Op. 9, No. 1",
+  "composer": "Giuseppe Concone",
+  "description": "A lyrical singing exercise for medium voice and piano, smooth and song-like. Good for vocal practice or a gentle background.",
+  "sourceNote": "50 Lezioni for medium voice, Op. 9, No. 1. Voice, Piano 1, Piano 2. From PDMX v9 / MuseScore 6024301; Concone 50 Op.9 No.1 Medium Voice; archive mxl/11/56/QmTzCDtBSNtWBAVaYvM7MVtpQQZ9WdX4RM8ht1Rwk67GA2.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk3/concone-50-lessons-op9-1.gladmusic"
+}

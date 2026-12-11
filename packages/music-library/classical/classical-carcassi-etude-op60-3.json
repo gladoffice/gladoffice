@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-carcassi-etude-op60-3",
+  "name": "Andantino in A major, Op. 60 No. 3",
+  "popularity": 26,
+  "verification": "single-source",
+  "work": "25 Melodic and Progressive Studies, Op. 60, No. 3 (Andantino in A major)",
+  "composer": "Matteo Carcassi",
+  "description": "A gentle andantino for solo classical guitar in A major, a lyrical melody over an easy accompaniment. Good for guitar study or a light background.",
+  "sourceNote": "25 Melodic and Progressive Studies, Op. 60, No. 3 (Andantino in A major). Classical Guitar 1, Classical Guitar 2. From PDMX v9 / MuseScore 815996; Andantino in A major (Op. 60 No. 3); archive mxl/11/44/QmTtiJN97SLE1m6RMjwo8t51Ki39GV1bnEq1k1puzN8uFB.mxl (public-domain).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk5/carcassi-etude-op60-3.gladmusic"
+}

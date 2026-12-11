@@ -16,7 +16,7 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { claudeNameProblem } from './author-names.mjs'
+import { claudeNameProblem, toolNameProblem } from './author-names.mjs'
 
 export const repoRoot = resolve(fileURLToPath(new URL('..', import.meta.url)))
 
@@ -48,6 +48,7 @@ export function readAuthors(root = repoRoot) {
   // a catalogue's authors list holds names, not pieces: each piece is checked by its id
   for (const rel of [
     'packages/music-library/library/catalog.json',
+    'packages/music-library/library/classical/catalog.json',
     'packages/music-library/library/video/catalog.json',
   ]) {
     if (!existsSync(join(root, rel))) continue
@@ -80,7 +81,7 @@ export function checkAll(root = repoRoot) {
   const counts = {}
   for (const { library, id, author } of readAuthors(root)) {
     counts[library] = (counts[library] ?? 0) + 1
-    const problem = claudeNameProblem(author)
+    const problem = claudeNameProblem(author) ?? toolNameProblem(author)
     if (problem) problems.push(`${library} ${id}: "${author}": ${problem}`)
   }
   return { problems: [...new Set(problems)], counts }

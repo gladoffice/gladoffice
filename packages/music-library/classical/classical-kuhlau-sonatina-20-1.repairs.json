@@ -60,6 +60,10 @@
       "from": "Sonatina in C major, Op.20 No.1 — I · NEEDS REVIEW",
       "to": "Sonatina in C major, Op. 20 No. 1, I"
     },
-    { "field": "composer", "from": "Friedrich Kuhlau\n(1786–1832)", "to": "Friedrich Kuhlau" }
+    {
+      "field": "composer",
+      "from": "Friedrich Kuhlau\n(1786–1832)",
+      "to": "Friedrich Kuhlau"
+    }
   ]
 }

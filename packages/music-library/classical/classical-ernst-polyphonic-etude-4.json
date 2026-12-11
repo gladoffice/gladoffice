@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-ernst-polyphonic-etude-4",
+  "name": "Polyphonic Étude No. 4",
+  "popularity": 5,
+  "verification": "single-source",
+  "work": "Six Polyphonic Studies (Études à plusieurs voix), No. 4",
+  "composer": "Heinrich Wilhelm Ernst",
+  "description": "A virtuoso étude for solo violin, playing several voices at once through double stops and chords. Good for violin study or a dazzling showpiece.",
+  "sourceNote": "Six Polyphonic Studies (Études à plusieurs voix), No. 4. Violin. From PDMX v9 / MuseScore 6321433; Polyphonic Étude No. 4 - H. W. Ernst; archive mxl/13/20/QmVFoujyTaLPtPcKnVVGNiP9Caq1Msjcf85uG3F28eq6cz.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk4/ernst-polyphonic-etude-4.gladmusic"
+}

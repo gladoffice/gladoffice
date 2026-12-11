@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-invention-7",
+  "name": "Two-part Invention No. 7 in E minor, BWV 778",
+  "popularity": 18,
+  "verification": "single-source",
+  "work": "Invention No. 7 in E minor, BWV 778",
+  "composer": "Johann Sebastian Bach",
+  "description": "A lyrical two-part invention for harpsichord in E minor, its voices sighing in close imitation. Good for study or a reflective background.",
+  "sourceNote": "Invention No. 7 in E minor, BWV 778. Harpsichord 1, Harpsichord 2. From PDMX v9 / MuseScore 130010; BWV 778 Invention VII; archive mxl/5/8/Qmf9swuErinXBwFVXbNsPuVyKTCmdyvC4WNaWnUBSaokks.mxl (CC0).",
+  "style": "baroque",
+  "key": "E minor",
+  "moods": ["calm", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk2/bach-invention-7.gladmusic"
+}

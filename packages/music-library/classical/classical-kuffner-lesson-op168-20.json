@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-kuffner-lesson-op168-20",
+  "name": "Lesson for Two Guitars, Op. 168 No. 20",
+  "popularity": 8,
+  "verification": "single-source",
+  "work": "Lessons for Two Guitars, Op. 168, No. 20, Andante",
+  "composer": "Joseph Küffner",
+  "description": "A gentle andante for two guitars, a simple tune over a soft accompaniment. Good for beginners' duets or calm background.",
+  "sourceNote": "Lessons for Two Guitars, Op. 168, No. 20, Andante. Gt1, Gt2. From PDMX v9 / MuseScore 4981990; Joseph Küffner - Opus 168.20 - Andante; archive mxl/5/32/QmfMXyxbWuxTX9VaYQri69NkwCrcx42RBstdheQ2A7yTuC.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk3/kuffner-lesson-op168-20.gladmusic"
+}

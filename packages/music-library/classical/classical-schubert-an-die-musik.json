@@ -3,6 +3,7 @@
   "id": "classical-schubert-an-die-musik",
   "name": "An die Musik, D. 547",
   "popularity": 51,
+  "verification": "single-source",
   "work": "An die Musik, D.547",
   "composer": "Franz Schubert",
   "description": "The clarinet takes the vocal line in this D major song, with piano accompaniment. Its bright, easy flow makes a gentle backdrop for a slideshow.",
@@ -15,5 +16,5 @@
   "trackNames": {
     "midi-2-2": "Voice"
   },
-  "from": "top500/schubert-an-die-musik.gladmusic"
+  "from": "reimport-a/schubert-an-die-musik.gladmusic"
 }

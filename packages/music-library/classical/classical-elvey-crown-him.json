@@ -3,6 +3,7 @@
   "id": "classical-elvey-crown-him",
   "name": "Crown Him with Many Crowns (DIADEMATA)",
   "popularity": 42,
+  "verification": "single-source",
   "work": "Crown Him with Many Crowns (DIADEMATA)",
   "composer": "George Job Elvey",
   "description": "The hymn tune Diademata moves briskly in this bright E-flat major piano setting. At under forty seconds, it makes a lively send-off for an event or video.",
@@ -16,5 +17,5 @@
     "midi-3-2": "Tenor and bass",
     "midi-4-3": "Chords"
   },
-  "from": "top500/elvey-crown-him.gladmusic"
+  "from": "reimport-a/elvey-crown-him.gladmusic"
 }

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-handel-eternal-source",
+  "name": "Eternal Source of Light Divine — Ode for the Birthday of Queen Anne, HWV 74, I",
+  "popularity": 40,
+  "verification": "single-source",
+  "work": "Ode for the Birthday of Queen Anne, HWV 74, No. 1 Eternal Source of Light Divine",
+  "composer": "George Frideric Handel",
+  "description": "A serene air for solo voice and trumpet with strings and harpsichord, long held notes over a gentle pulse. Good for weddings and ceremonies.",
+  "sourceNote": "Ode for the Birthday of Queen Anne, HWV 74, No. 1 Eternal Source of Light Divine. Soprano, C Trumpet, Violins, Violas, Violoncellos, Contrabasses, Harpsichord 1, Harpsichord 2. From PDMX v9 / MuseScore 5111749; Royal Wedding 2018. The Bride's Entrance. Handel: Eternal Source of Light Divine; archive mxl/6/43/QmNSjPougpAVPJZUshrQdamCaQhYn2o7LEqcqhCmwuzEXH.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk2/handel-eternal-source.gladmusic"
+}

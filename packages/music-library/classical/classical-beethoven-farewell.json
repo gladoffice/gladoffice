@@ -3,6 +3,7 @@
   "id": "classical-beethoven-farewell",
   "name": "Les adieux Sonata — Piano Sonata No. 26, Op. 81a, I",
   "popularity": 41,
+  "verification": "single-source",
   "work": "Piano Sonata No.26 Les adieux, Op.81a — I",
   "composer": "Ludwig van Beethoven",
   "description": "A quick two-beat pulse gives this sonata opening for solo piano a lively step. Its bright E-flat major sound suits a spirited game scene or a video outro.",
@@ -11,5 +12,5 @@
   "moods": ["energetic", "bright"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top500/beethoven-farewell.gladmusic"
+  "from": "reimport-a/beethoven-farewell.gladmusic"
 }

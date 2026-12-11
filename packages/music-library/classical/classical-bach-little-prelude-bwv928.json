@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-little-prelude-bwv928",
+  "name": "Little Prelude in F major, BWV 928",
+  "popularity": 25,
+  "verification": "single-source",
+  "work": "Little Prelude in F major, BWV 928",
+  "composer": "Johann Sebastian Bach",
+  "description": "A sunny little keyboard prelude for piano in F major with running figures in both hands. Good for study and light background.",
+  "sourceNote": "Little Prelude in F major, BWV 928. Piano 1, Piano 2. From PDMX v9 / MuseScore 6221264; J. S. Bach: Little Prelude in F Major BWV 928; archive mxl/16/46/QmYuu8RmRq8UNA1Tmd9wLHhhG8aNvTQ55dKMNUKTg51CcA.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk2/bach-little-prelude-bwv928.gladmusic"
+}

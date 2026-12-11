@@ -3,6 +3,7 @@
   "id": "classical-bach-brandenburg-3-1",
   "name": "Brandenburg Concerto No. 3, BWV 1048, I",
   "popularity": 73,
+  "verification": "single-source",
   "work": "Brandenburg Concerto No.3, BWV 1048 — I",
   "composer": "Johann Sebastian Bach",
   "description": "This opening concerto movement brings violin, viola, cello and double bass together in G major. Its bright two-beat pulse gives a video introduction a sense of motion.",
@@ -11,5 +12,5 @@
   "moods": ["flowing", "bright"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top200/bach-brandenburg-3-1.gladmusic"
+  "from": "reimport-a/bach-brandenburg-3-1.gladmusic"
 }

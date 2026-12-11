@@ -85,6 +85,7 @@
     "./svelte/HsvPicker.svelte": "./src/svelte/HsvPicker.svelte",
     "./svelte/Icon.svelte": "./src/svelte/Icon.svelte",
     "./svelte/LazySelect.svelte": "./src/svelte/LazySelect.svelte",
+    "./svelte/MenuButton.svelte": "./src/svelte/MenuButton.svelte",
     "./svelte/MenuSelect.svelte": "./src/svelte/MenuSelect.svelte",
     "./svelte/MoreColors.svelte": "./src/svelte/MoreColors.svelte",
     "./svelte/Select.svelte": "./src/svelte/Select.svelte",

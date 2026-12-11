@@ -35,6 +35,13 @@ function packedOutputs(dist, report) {
       hashAll: true,
     },
     {
+      folder: 'packages/music-library/library/scores/',
+      to: [
+        resolve(report.musicSite ? beside('dist-music') : resolve(templates, 'music'), 'scores'),
+      ],
+      hashAll: true,
+    },
+    {
       folder: 'packages/fonts/hosted/',
       to: fontSites.length ? fontSites : [resolve(dist, 'fonts')],
       hashAll: false,

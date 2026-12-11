@@ -356,20 +356,20 @@ byte what the writer writes for a tiny song built in the test (`envelopeSong` in
 Tokens separated by one space, in this order: the changes at the bar's start, the chord
 symbols, the marks at its end. An empty string is a bar with none.
 
-| Token                        | Model                                                  |
-| ---------------------------- | ------------------------------------------------------ |
-| `key=TEXT`                   | `key` (`key={B minor}`)                                |
-| `timeSig=3/4`                | `timeSig`                                              |
-| `partial=96`                 | `partial` (ticks, 192 a whole)                         |
-| `tempo=96`                   | `tempo` (BPM)                                          |
-| `ramp=80:4`                  | `ramp` (BPM : bars)                                    |
-| `tempoAt=96:100,144:90`      | `tempoAt` (tick : BPM, …)                              |
-| `segno` `coda` `repeatStart` | the flags                                              |
-| `ending=1,2`                 | `ending`                                               |
-| `SYMBOL` or `SYMBOL@BEAT`    | a chord at beat 1, or at `BEAT`; in their stored order |
-| `repeatEnd=2`                | `repeatEnd`                                            |
-| `fine` `toCoda`              | the flags                                              |
-| `jump=dc` `jump=ds`          | `jump`                                                 |
+| Token                        | Model                                                   |
+| ---------------------------- | ------------------------------------------------------- |
+| `key=TEXT`                   | `key` (`key={B minor}`)                                 |
+| `timeSig=3/4`                | `timeSig`                                               |
+| `partial=96`                 | `partial` (ticks, 192 a whole)                          |
+| `tempo=96`                   | `tempo` (BPM)                                           |
+| `ramp=80:4`, `ramp=80:4:96`  | `ramp` (BPM : bars, then `at` in ticks when it has one) |
+| `tempoAt=96:100,144:90`      | `tempoAt` (tick : BPM, …)                               |
+| `segno` `coda` `repeatStart` | the flags                                               |
+| `ending=1,2`                 | `ending`                                                |
+| `SYMBOL` or `SYMBOL@BEAT`    | a chord at beat 1, or at `BEAT`; in their stored order  |
+| `repeatEnd=2`                | `repeatEnd`                                             |
+| `fine` `toCoda`              | the flags                                               |
+| `jump=dc` `jump=ds`          | `jump`                                                  |
 
 A token that is none of the marks is a chord symbol; a symbol that would read as a mark
 or holds a character outside bare text is braced (`{coda}`, `{N.C. 2}@3`).
@@ -415,6 +415,7 @@ ending) is the same syntax without fraction or exponent, so it has no leading ze
 | `arp=up` `arp=down`                                                        | `arp`                                            |
 | `chordVel=0.5,0.62`                                                        | `chordVel`                                       |
 | `pedalAt=48:up,96:down`                                                    | `pedalAt` (ticks into the event : pedal, …)      |
+| `soundLevel=0.55`                                                          | `soundLevel` (score-model.md, Played tempo)      |
 | `lyric[en]=Twin-`, `lyric[en]2=-kle_`, one per version and verse, in order | `lyric` (below)                                  |
 | `blend`                                                                    | `blend`                                          |
 
@@ -584,7 +585,10 @@ repeatEnd?, ending?, segno?, jump?, fine?, toCoda?, coda?, tempoAt?}`: `null` (o
   is refused when its positions do not increase or one lies at or past the bar's end
   ("A bar 2: a tempo change on beat 11 lies past the bar's end (4 beats)"; Claude review
   r5), and when it holds more than the file's 64; an empty list removes the mid-bar
-  tempos, as `null` does (the file keeps no empty list; Codex review r6).
+  tempos, as `null` does (the file keeps no empty list; Codex review r6). A `ramp` with
+  `at` (score-model.md, Played tempo and loudness) is refused when `at` lies at or past the
+  bar's end ("A bar 2: a ramp on beat 5 lies past the bar's end (4 beats)"), and a length
+  change that would leave it there is refused as for `tempoAt`.
   Every op ends with a score that opens (coordinator, 2026-12-04, from Codex review r6):
   after each op of a batch every bar is checked as the reader checks it (`barMisfit`: its
   mid-bar tempos increase, lie inside the bar and are at most 64; its chords lie inside its
@@ -628,7 +632,7 @@ leave an unreadable score (the read-back stays a safety net)`. The read-back bef
   `chordNote(event, pitch)` is the event with that pitch only (its tie and velocity
   kept), which the editor copies as a one-note clip.
 - `setExpression {section, bar, note, dyn?, hairpin?, pedal?, art?, slur?, hairpinText?,
-trem?, orn?, tech?, ottava?, words?, rehearsal?}`: `null` removes a mark; `art` and
+trem?, orn?, tech?, ottava?, words?, rehearsal?, soundLevel?}`: `null` removes a mark; `art` and
   `words` replace the list (`[]` clears it). An `orn` without `upper`/`lower` takes the
   neighbouring notes of the bar's key (the letter above or below, with the key
   signature's accidental, or the written `accUpper`/`accLower`).
@@ -799,7 +803,8 @@ clamps them to 20-300`, `music ops setGlobal with keepTempos leaves the written 
     two-note tremolo would cross a new bar line, when a bar is fuller than its time
     signature, when a note tied over the bar line would be followed by rests (the
     padding of an underfull bar, or of a bar without a partner), when two chord symbols
-    would land on one beat, when a ramp would pass 512 bars, when a new bar line would
+    would land on one beat, when a ramp would pass 512 bars, when a ramp that starts
+    inside a bar (`ramp.at`) starts in the range, when a new bar line would
     fall off the 64th grid (an odd pickup), or when a section would pass its bar limit;
     no failure of the re-barring leaves the op as an error. The whole score is read once,
     at the end of the batch that stretched (`applyMusicOps`), so many spans cost one read
@@ -826,7 +831,8 @@ new bar`, `music ops stretchRhythm keeps both notes of a two-note tremolo in one
 stretchRhythm refuses an underfull bar whose last note is tied`, `music ops stretchRhythm
 refuses, never throws, a bar it cannot split on the grid`, `music ops stretchRhythm keeps
 a mid-bar tempo that ended a ramp mid-bar`, `music ops stretchRhythm refuses a ramp that
-would pass 512 bars`, `music ops stretchRhythm reads the whole score once at the end of its
+would pass 512 bars`, `music ops stretchRhythm refuses a ramp that starts mid-bar in the
+range`, `music ops stretchRhythm reads the whole score once at the end of its
 batch`, `music ops stretchRhythm keeps a tremolo after a tuplet that ends on the bar line`,
     `music ops stretchRhythm never pairs the bar a ramp ends in`, `music ops stretchRhythm
 refuses a chord pushed onto the next bar of the range`, `music ops stretchRhythm adds no
@@ -1034,7 +1040,11 @@ deterministic, no AI, no randomness. `harmonize` applies its first choices as on
 note?, beat?, value?, min?, max?, preset?, scope?, parameter? }`; `value`/`max` of a bar
 length are in sixteenths), for the UI and phase 2's `music_check`: bars under- or over-full, per voice, in the bar's own
 time signature (`bar-underfull`, `bar-overfull`), notes outside the instrument's range
-(`out-of-range`), unknown chord symbols (`unknown-chord`), unknown keys, also of a bar's
+(`out-of-range`: outside the preset's range, or, where the real instrument's standard range
+reaches further, outside that, so a note it flags is usually a wrong clef or octave; since
+2026-12-11, as the classical imports needed, the choir to E2, the harp C♭1–G♯7, the double
+bass and string section to C1, the trombone B♭1–F5 and the clarinet to C♯3, in `check.ts`
+alone: the presets' own ranges and sounds stay as released), unknown chord symbols (`unknown-chord`), unknown keys, also of a bar's
 key change (`unknown-key`), parameters out of range, also a bar's tempo or ramp
 (`param-range`: a warning, the value plays clamped; an error only for a value that is not a finite number), an instrument preset this version does not know (`unknown-preset`,
 warning) and a parameter its preset no longer has (`unused-param`, warning; File format,

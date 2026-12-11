@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-field-nocturne-1",
+  "name": "Nocturne No. 1 in E-flat major, H. 24",
+  "popularity": 25,
+  "verification": "single-source",
+  "work": "Nocturne No. 1 in E-flat major, H. 24 (Molto moderato)",
+  "composer": "John Field",
+  "description": "A gentle, singing nocturne for piano in E-flat major, a soft melody over rippling accompaniment. Suits quiet evenings and relaxation.",
+  "sourceNote": "Nocturne No. 1 in E-flat major, H. 24 (Molto moderato). Piano 1, Piano 2. From PDMX v9 / MuseScore 5685852; John Field - Nocturne in E flat major Molto moderato; archive mxl/12/7/QmU8dr2DMuAtB98dJy3NnMwG6Pp4FHE2Ky7j2NSDft4gs9.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk5/field-nocturne-1.gladmusic"
+}

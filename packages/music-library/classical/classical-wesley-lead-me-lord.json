@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-wesley-lead-me-lord",
+  "name": "Lead Me, Lord",
+  "popularity": 28,
+  "verification": "single-source",
+  "work": "Lead Me, Lord (from Praise the Lord, O My Soul), for choir and organ",
+  "composer": "Samuel Sebastian Wesley",
+  "description": "A short, prayerful anthem for four-part choir and organ, calm and sincere. Suits services, reflection or quiet backgrounds.",
+  "sourceNote": "Lead Me, Lord (from Praise the Lord, O My Soul), for choir and organ. Sopraan, Alt, Tenor, Bas, Organ 1, Organ 2. From PDMX v9 / MuseScore 4218171; Lead me Lord; archive mxl/11/8/QmT9WfVLtWSkhwGnMri9rG9Dxx1JxsrrkDkVbjA6uyk78W.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk5/wesley-lead-me-lord.gladmusic"
+}

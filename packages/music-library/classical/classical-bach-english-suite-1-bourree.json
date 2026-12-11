@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-english-suite-1-bourree",
+  "name": "English Suite No. 1, BWV 806, Bourrée I and II",
+  "popularity": 15,
+  "verification": "single-source",
+  "work": "English Suite No. 1 in A major, BWV 806, Bourrée I and II",
+  "composer": "Johann Sebastian Bach",
+  "description": "A pair of cheerful bourrées for harpsichord in A major, the second in a darker minor shade before the first returns. Good for bright background or study.",
+  "sourceNote": "English Suite No. 1 in A major, BWV 806, Bourrée I and II. Harpsichord 1, Harpsichord 2. From PDMX v9 / MuseScore 130366; BWV 806 English Suite I Bourree I & II; archive mxl/16/49/QmYVC82fS28RS7yoEby3BNqEXaX7tTYpi32gzn6r6TN3gJ.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk3/bach-english-suite-1-bourree.gladmusic"
+}

@@ -57,38 +57,49 @@
         "kind": "dropped",
         "part": "Piano",
         "measure": 1,
-        "what": "sound dynamics 27.78 disagrees with p"
+        "what": "sound dynamics 27.78 disagrees with p",
+        "explained": "harmless by rule: a playback hint that differs from the written dynamic (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
         "part": "Piano",
         "measure": 3,
-        "what": "sound dynamics 73.33 disagrees with sf"
+        "what": "sound dynamics 73.33 disagrees with sf",
+        "explained": "harmless by rule: a playback hint that differs from the written dynamic (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
         "part": "Piano",
         "measure": 15,
-        "what": "sound dynamics 77.78 disagrees with sf"
+        "what": "sound dynamics 77.78 disagrees with sf",
+        "explained": "harmless by rule: a playback hint that differs from the written dynamic (owner-delegated rule, 2026-10-24)"
       },
-      { "kind": "dropped", "part": "Piano", "measure": 25, "what": "detached-legato" },
+      {
+        "kind": "kept",
+        "part": "Piano",
+        "measure": 25,
+        "what": "detached-legato"
+      },
       {
         "kind": "dropped",
         "part": "Piano",
         "measure": 31,
-        "what": "sound dynamics 77.78 disagrees with sf"
+        "what": "sound dynamics 77.78 disagrees with sf",
+        "explained": "harmless by rule: a playback hint that differs from the written dynamic (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
         "part": "Piano",
         "measure": 34,
-        "what": "sound dynamics 66.67 disagrees with mf"
+        "what": "sound dynamics 66.67 disagrees with mf",
+        "explained": "harmless by rule: a playback hint that differs from the written dynamic (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 40,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       }
     ]
   },
@@ -98,7 +109,11 @@
       "from": "Songs without Words, Op.19b — No.6 Venetian Gondola Song · NEEDS REVIEW",
       "to": "Venetian Gondola Song — Songs without Words, Op. 19b No. 6"
     },
-    { "field": "composer", "from": "Felix Mendelssohn, Op. 19", "to": "Felix Mendelssohn" },
+    {
+      "field": "composer",
+      "from": "Felix Mendelssohn, Op. 19",
+      "to": "Felix Mendelssohn"
+    },
     {
       "field": "key",
       "from": "Bb major",

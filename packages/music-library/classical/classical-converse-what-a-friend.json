@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-converse-what-a-friend",
+  "name": "What a Friend We Have in Jesus (CONVERSE)",
+  "popularity": 68,
+  "verification": "single-source",
+  "work": "What a Friend We Have in Jesus (hymn tune CONVERSE)",
+  "composer": "Charles Crozat Converse",
+  "description": "A gentle, flowing hymn in a four-part organ setting, warm and comforting. Good for worship, reflection and quiet gatherings.",
+  "sourceNote": "What a Friend We Have in Jesus (hymn tune CONVERSE). Organ 1, Organ 2. From PDMX v9 / MuseScore 5668761; What a Friend We Have in Jesus; archive mxl/8/55/QmQY2rHqAwQVPC4jaYuk7DgypR4VwdXzRQRrzBXR7GSbaD.mxl (CC0).",
+  "style": "folk-traditional",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/converse-what-a-friend.gladmusic"
+}

@@ -3,6 +3,7 @@
   "id": "classical-mozart-k310",
   "name": "Piano Sonata No. 8, K. 310, I Allegro maestoso",
   "popularity": 42,
+  "verification": "single-source",
   "work": "Piano Sonata No.8, K.310 — I Allegro maestoso",
   "composer": "Wolfgang Amadeus Mozart",
   "description": "This A minor piano sonata opens with a stately Allegro. Its brisk pulse and reflective mood suit a trailer that needs momentum and a serious tone.",
@@ -11,6 +12,6 @@
   "moods": ["energetic", "reflective"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top500/mozart-k310.gladmusic",
+  "from": "reimport-a/mozart-k310.gladmusic",
   "key": "A minor"
 }

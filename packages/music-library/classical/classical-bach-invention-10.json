@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-invention-10",
+  "name": "Invention No. 10 in G major, BWV 781",
+  "popularity": 20,
+  "verification": "single-source",
+  "work": "Invention No. 10 in G major, BWV 781",
+  "composer": "Johann Sebastian Bach",
+  "description": "A buoyant two-part invention for harpsichord in G major, built on leaping arpeggios in lively imitation. Good for study or a cheerful background.",
+  "sourceNote": "Invention No. 10 in G major, BWV 781. Harpsichord 1, Harpsichord 2. From PDMX v9 / MuseScore 130015; BWV 781 Invention X; archive mxl/1/27/QmbJVLXxRPsR3h1zeTtorNkuAmpDMr5aNxkak7Cstk6ED6.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk2/bach-invention-10.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-wtc1-fugue-13",
+  "name": "Fugue in F-sharp major — The Well-Tempered Clavier I, BWV 858",
+  "popularity": 9,
+  "verification": "single-source",
+  "work": "Prelude and Fugue in F-sharp major, BWV 858, Fugue",
+  "composer": "Johann Sebastian Bach",
+  "description": "A gentle three-voice fugue for harpsichord in F-sharp major with a graceful, lilting subject. Good for study or a calm background.",
+  "sourceNote": "Prelude and Fugue in F-sharp major, BWV 858, Fugue. Harp 1, Harp 2. From PDMX v9 / MuseScore 130865; BWV 858 The Well-Tempered Clavier Part I Fuga XIII; archive mxl/7/15/QmPdDv8FkV5mqeEkvvK4kNjtpFegqvz9PakXJ2SHK9pQeH.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/bach-wtc1-fugue-13.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mozart-allegro-k3",
+  "name": "Allegro in B-flat major, K. 3",
+  "popularity": 20,
+  "verification": "single-source",
+  "work": "Allegro in B-flat major, K. 3",
+  "composer": "Wolfgang Amadeus Mozart",
+  "description": "A short, cheerful keyboard allegro for piano in B-flat major, simple and tuneful. Good for beginners' practice or a light, sunny background.",
+  "sourceNote": "Allegro in B-flat major, K. 3. Piano 1, Piano 2. From PDMX v9 / MuseScore 6191186; W.A. Mozart - Allegro in B K. 3; archive mxl/11/57/QmTZNZKbmjups1k5dXfBz5V65QP1FMRnfsSFpfyUwutStj.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk2/mozart-allegro-k3.gladmusic"
+}

@@ -3,6 +3,7 @@
   "id": "classical-grieg-butterfly",
   "name": "Butterfly — Lyric Pieces, Op. 43 No. 1",
   "popularity": 44,
+  "verification": "single-source",
   "work": "Lyric Pieces, Op.43 — No.1 Butterfly",
   "composer": "Edvard Grieg",
   "description": "Grieg's A major piano miniature flits along at a quick pace. Its bright energy suits a children's game or a short animated scene.",
@@ -11,5 +12,5 @@
   "moods": ["energetic", "bright"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top500/grieg-butterfly.gladmusic"
+  "from": "reimport-a/grieg-butterfly.gladmusic"
 }

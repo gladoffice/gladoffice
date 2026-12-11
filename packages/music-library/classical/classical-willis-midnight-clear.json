@@ -3,6 +3,7 @@
   "id": "classical-willis-midnight-clear",
   "name": "It Came upon the Midnight Clear (CAROL)",
   "popularity": 53,
+  "verification": "single-source",
   "work": "It Came upon the Midnight Clear (CAROL)",
   "composer": "Richard Storrs Willis",
   "description": "This short carol for four-part choir moves with a gentle 6/8 sway in B-flat major. Its calm, bright sound suits the close of an event or a children's video.",
@@ -15,5 +16,5 @@
     "midi-2-2": "Soprano and alto",
     "midi-3-3": "Tenor and bass"
   },
-  "from": "top200/willis-midnight-clear.gladmusic"
+  "from": "reimport-a/willis-midnight-clear.gladmusic"
 }

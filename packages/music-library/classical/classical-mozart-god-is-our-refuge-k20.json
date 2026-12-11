@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mozart-god-is-our-refuge-k20",
+  "name": "God Is Our Refuge, K. 20",
+  "popularity": 10,
+  "verification": "single-source",
+  "work": "Motet God is our Refuge and Strength, K. 20",
+  "composer": "Wolfgang Amadeus Mozart",
+  "description": "A short, earnest anthem for four-part choir in English, simple and steady. Suits services, choir study or a calm background.",
+  "sourceNote": "Motet God is our Refuge and Strength, K. 20. Soprano, Alto, Tenor, Bass. From PDMX v9 / MuseScore 173356; W.A. Mozart - God is our Refuge and Strength (KV 20); archive mxl/16/35/QmYoLiVYrBvJPMJ5PRZirhbVgcf1b5yLwy6sRbYNpBZcFu.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk3/mozart-god-is-our-refuge-k20.gladmusic"
+}

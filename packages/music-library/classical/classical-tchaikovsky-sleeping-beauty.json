@@ -3,6 +3,7 @@
   "id": "classical-tchaikovsky-sleeping-beauty",
   "name": "Sleeping Beauty Waltz — The Sleeping Beauty, Op. 66 No. 6",
   "popularity": 86,
+  "verification": "single-source",
   "work": "The Sleeping Beauty, Op.66 — No.6 Waltz — piano version (Sergei Rachmaninoff, Jurgenson 17025a, 1891)",
   "composer": "Pyotr Ilyich Tchaikovsky",
   "description": "The orchestral waltz from The Sleeping Beauty takes a swift turn on piano. Its whirling triple rhythm in B-flat major suits an animated dance or a lively event.",
@@ -17,5 +18,5 @@
     "track3": "Secondo right hand",
     "track4": "Secondo left hand"
   },
-  "from": "top200/tchaikovsky-sleeping-beauty.gladmusic"
+  "from": "reimport-a/tchaikovsky-sleeping-beauty.gladmusic"
 }

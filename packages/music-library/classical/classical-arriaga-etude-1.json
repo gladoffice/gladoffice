@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-arriaga-etude-1",
+  "name": "Étude No. 1 — Three Études or Caprices",
+  "popularity": 8,
+  "verification": "single-source",
+  "work": "Trois études ou caprices, No. 1",
+  "composer": "Juan Crisóstomo de Arriaga",
+  "description": "A spirited piano étude full of running figures and bold contrasts, by turns stormy and songful. Good for study or an energetic background.",
+  "sourceNote": "Trois études ou caprices, No. 1. Piano 1, Piano 2. From PDMX v9 / MuseScore 24697; 1st Etude 3 Etudes ou Caprices; archive mxl/7/13/QmPcT9AE6g3qv7c3jDan1pqCDhT4WSapNjNDTndqMHHRci.mxl (public-domain).",
+  "style": "classical-era",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk4/arriaga-etude-1.gladmusic"
+}

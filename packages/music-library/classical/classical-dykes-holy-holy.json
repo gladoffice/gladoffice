@@ -3,6 +3,7 @@
   "id": "classical-dykes-holy-holy",
   "name": "Holy, Holy, Holy (NICAEA)",
   "popularity": 57,
+  "verification": "single-source",
   "work": "Holy, Holy, Holy (NICAEA)",
   "composer": "John Bacchus Dykes",
   "description": "The hymn tune Nicaea is heard here on solo piano. Its slow four-beat pulse and clear D major sound make a peaceful accompaniment to slides at a service.",
@@ -15,5 +16,5 @@
     "midi-2-2": "Soprano and alto",
     "midi-3-3": "Tenor and bass"
   },
-  "from": "top500/dykes-holy-holy.gladmusic"
+  "from": "reimport-a/dykes-holy-holy.gladmusic"
 }

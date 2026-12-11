@@ -3,6 +3,7 @@
   "id": "classical-bach-invention-13",
   "name": "Invention No. 13 in A minor, BWV 784",
   "popularity": 39,
+  "verification": "single-source",
   "work": "Invention No.13 in A minor, BWV 784",
   "composer": "Johann Sebastian Bach",
   "description": "This A minor invention for solo harpsichord flows at an easy pace. Its reflective mood makes it a natural accompaniment to study or a quiet moment in a game.",
@@ -11,6 +12,6 @@
   "moods": ["flowing", "reflective"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top500/bach-invention-13.gladmusic",
+  "from": "reimport-a/bach-invention-13.gladmusic",
   "key": "A minor"
 }

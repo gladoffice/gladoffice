@@ -5,6 +5,7 @@
  * expanded form.
  */
 import { EPS, pedalLookup, pedalSpans, prefixLength } from './arrange-pedal'
+import { STEP_BEATS, secondsFor, tempoMap, type TempoSegment } from './arrange-tempo'
 import {
   BASIC_DYNAMICS,
   DYNAMIC_LEVELS,
@@ -32,6 +33,15 @@ import {
 } from './model'
 import { playedBpm } from './preset-compat'
 import { lowestAtOrAbove, parseChord, type ChordInfo } from './theory'
+
+export {
+  STEP_BEATS,
+  beatAt,
+  secondsAt,
+  secondsFor,
+  sectionTempo,
+  type TempoSegment,
+} from './arrange-tempo'
 
 export interface ArrangedEvent {
   start: number
@@ -70,12 +80,6 @@ export interface ChordSpan {
   end: number
   chord: ChordInfo | null
 }
-/** From `beat` on, each beat lasts `spb` seconds; `seconds` is the time at `beat`. */
-export interface TempoSegment {
-  beat: number
-  seconds: number
-  spb: number
-}
 export interface Arrangement {
   /** the global time signature's bar length; a bar's own is `bars[i].beats` */
   barBeats: number
@@ -88,19 +92,18 @@ export interface Arrangement {
   tempo: TempoSegment[]
 }
 
-/** a drum step: a 16th */
-export const STEP_BEATS = 0.25
-
 /**
  * The bars of a section in play order, repeats, voltas and D.C./D.S. written out
- * (docs/spec/music.md, Schema 2): the written index and the repeat pass, from 1.
+ * (docs/spec/music/score-model.md, Repeats): the written index and the pass of the
+ * innermost repeat, from 1.
  */
 export function playOrder(bars: Bar[]): { index: number; pass: number }[] {
   const out: { index: number; pass: number }[] = []
   const lastEnding = Math.max(0, ...bars.flatMap((b) => b.ending ?? []))
-  let start = 0
-  let pass = 1
-  let done = false
+  /** innermost last; `voltas`: this pass has reached the repeat's volta group */
+  const open: { start: number; pass: number; voltas: boolean }[] = []
+  /** where a repeat end with no open start goes back to */
+  let floor = 0
   let jumped = false
   /** after the D.C. or D.S.: repeats are not taken, voltas play their last ending */
   let navigated = false
@@ -117,30 +120,40 @@ export function playOrder(bars: Bar[]): { index: number; pass: number }[] {
       i = coda > i ? coda : i + 1
       continue
     }
-    if (bar.repeatStart && !jumped) {
-      start = i
-      pass = 1
-      done = false
-    }
+    const starts = bar.repeatStart && !jumped
     jumped = false
-    if (bar.ending && !bar.ending.includes(pass)) {
+    const top = open.at(-1)
+    // the bar after a repeat's volta group ends that repeat: no ending, the next group's
+    // first ending, or a repeat start
+    const nextGroup = bar.ending?.includes(1) && !bars[i - 1]?.ending?.includes(1)
+    if (top?.voltas && (!bar.ending || nextGroup || starts)) {
+      open.pop()
+      if (!open.length) floor = i
+    }
+    // a last volta that starts the next repeat plays as that volta (Wedding March, bar 18)
+    const voltaPass = starts && bar.ending && top?.voltas && !nextGroup ? top.pass : undefined
+    if (starts) open.push({ start: i, pass: 1, voltas: false })
+    else if (bar.ending && !bar.repeatStart && open.length) open.at(-1)!.voltas = true
+    const pass = voltaPass ?? open.at(-1)?.pass ?? 1
+    // back at its start, the bar's ending is not a volta of the repeat it opens
+    const back = bar.repeatStart && !starts
+    if (bar.ending && !back && !bar.ending.includes(pass)) {
       i++
       continue
     }
-    if (done && !bar.ending) {
-      pass = 1
-      done = false
-    }
     out.push({ index: i, pass })
     if (bar.repeatEnd !== undefined) {
-      if (pass < bar.repeatEnd) {
-        pass++
-        i = start
+      if (!open.length) open.push({ start: floor, pass: 1, voltas: false })
+      const ended = open.at(-1)!
+      if (ended.pass < bar.repeatEnd) {
+        ended.pass++
+        ended.voltas = false
+        i = ended.start
         jumped = true
         continue
       }
-      done = true
-      start = i + 1
+      open.pop()
+      if (!open.length) floor = i + 1
     }
     if (bar.jump) {
       navigated = true
@@ -375,14 +388,18 @@ function levels(marks: Mark[], end: number): Levels {
   }
   for (const { at, event } of marks) {
     const accent = isAccentDynamic(event.dyn)
-    if (open && (event.dyn || event.hairpin)) {
-      close(open, at, event.dyn && !accent ? DYNAMIC_LEVELS[event.dyn as 'p'] : undefined)
+    // a sound-only level plays as a level dynamic; a written one wins (Played tempo and loudness)
+    const heard = event.dyn ? undefined : event.soundLevel
+    if (open && (event.dyn || event.hairpin || heard !== undefined)) {
+      close(open, at, event.dyn && !accent ? DYNAMIC_LEVELS[event.dyn as 'p'] : heard)
       open = undefined
     }
-    if (event.dyn) {
-      const after = accent
-        ? accentLevels(event.dyn as 'sf', level).after
-        : DYNAMIC_LEVELS[event.dyn as 'p']
+    if (event.dyn || heard !== undefined) {
+      const after = !event.dyn
+        ? heard
+        : accent
+          ? accentLevels(event.dyn as 'sf', level).after
+          : DYNAMIC_LEVELS[event.dyn as 'p']
       if (after !== undefined) {
         level = after
         out.push({ at, level })
@@ -780,137 +797,6 @@ function realise(events: Pending[], tempo: TempoSegment[]): ArrangedEvent[] {
     out.push(plain)
   }
   return out.sort((a, b) => a.start - b.start)
-}
-
-// ── the tempo map ─────────────────────────────────────────────────────
-
-/** BPM at the start and end of each written bar of a section (linear between), and its mid-bar changes. */
-export function sectionTempo(
-  doc: MusicDoc,
-  section: Section,
-): [number, number, { beat: number; bpm: number }[]?][] {
-  const contexts = sectionContexts(doc, section)
-  const beats = contexts.map((c) => c.ticks / TICKS_PER_QUARTER)
-  let bpm = playedBpm(doc.global.bpm)
-  let ramp: { from: number; to: number; total: number; done: number } | null = null
-  return section.bars.map((bar, b) => {
-    const span = barSpan(bar, b)
-    if (bar.tempoAt?.length) {
-      bpm = playedBpm(bar.tempoAt.at(-1)!.bpm)
-      ramp = null
-      return [
-        span[0],
-        span[1],
-        bar.tempoAt.map((t) => ({ beat: t.at / TICKS_PER_QUARTER, bpm: playedBpm(t.bpm) })),
-      ]
-    }
-    return span
-  })
-  function barSpan(bar: Bar, b: number): [number, number] {
-    if (bar.tempo !== undefined) {
-      bpm = playedBpm(bar.tempo)
-      ramp = null
-    }
-    if (bar.ramp) {
-      const total = beats.slice(b, b + bar.ramp.bars).reduce((a, x) => a + x, 0)
-      ramp = { from: bpm, to: playedBpm(bar.ramp.bpm), total, done: 0 }
-    }
-    if (!ramp) return [bpm, bpm]
-    const r: { from: number; to: number; total: number; done: number } = ramp
-    const first = r.from + ((r.to - r.from) * r.done) / r.total
-    r.done += beats[b]!
-    const last = r.from + ((r.to - r.from) * Math.min(r.done, r.total)) / r.total
-    if (r.done >= r.total - EPS) {
-      bpm = r.to
-      ramp = null
-    }
-    return [first, last]
-  }
-}
-
-function tempoMap(
-  doc: MusicDoc,
-  bars: TimelineBar[],
-  end: number,
-  fermatas: [number, number][],
-): TempoSegment[] {
-  const bySection = new Map<Section, ReturnType<typeof sectionTempo>>()
-  const base: { beat: number; spb: number }[] = []
-  for (const t of bars) {
-    let tempo = bySection.get(t.section)
-    if (!tempo) bySection.set(t.section, (tempo = sectionTempo(doc, t.section)))
-    const [from, to, mids] = tempo[t.bar - 1]!
-    const own: { beat: number; spb: number }[] = []
-    if (Math.abs(from - to) < EPS) own.push({ beat: t.start, spb: 60 / from })
-    else
-      for (let k = 0; k * STEP_BEATS < t.beats - EPS; k++) {
-        const mid = Math.min(t.beats, (k + 0.5) * STEP_BEATS)
-        own.push({
-          beat: t.start + k * STEP_BEATS,
-          spb: 60 / (from + ((to - from) * mid) / t.beats),
-        })
-      }
-    const cut = mids?.[0] ? t.start + mids[0].beat : Infinity
-    base.push(...own.filter((b) => b.beat < cut - EPS))
-    for (const m of mids ?? [])
-      if (m.beat < t.beats - EPS) base.push({ beat: t.start + m.beat, spb: 60 / m.bpm })
-  }
-  if (!base.length) base.push({ beat: 0, spb: 60 / playedBpm(doc.global.bpm) })
-  const cuts = [
-    ...new Set([...base.map((b) => b.beat), ...fermatas.flat().filter((x) => x < end)]),
-  ].sort((a, b) => a - b)
-  const out: TempoSegment[] = []
-  let k = 0
-  for (const [i, beat] of cuts.entries()) {
-    const next = cuts[i + 1] ?? beat + 1
-    while (k + 1 < base.length && base[k + 1]!.beat <= beat + EPS) k++
-    const mid = (beat + next) / 2
-    const spb = base[k]!.spb * (fermatas.some(([a, b]) => a <= mid && mid < b) ? 2 : 1)
-    const last = out.at(-1)
-    if (last && Math.abs(last.spb - spb) < 1e-12) continue
-    out.push({
-      beat,
-      seconds: last ? last.seconds + (beat - last.beat) * last.spb : beat * spb,
-      spb,
-    })
-  }
-  return out
-}
-
-/** The index of the last segment whose `key` is at or before `value`. */
-function segmentIndex(tempo: TempoSegment[], key: 'beat' | 'seconds', value: number): number {
-  let lo = 0
-  let hi = tempo.length - 1
-  while (lo < hi) {
-    const mid = (lo + hi + 1) >> 1
-    if (tempo[mid]![key] <= value + EPS) lo = mid
-    else hi = mid - 1
-  }
-  return lo
-}
-
-/** The time in seconds at a beat of the arrangement. */
-export function secondsAt(arrangement: Pick<Arrangement, 'tempo'>, beat: number): number {
-  const s = arrangement.tempo[segmentIndex(arrangement.tempo, 'beat', beat)]!
-  return s.seconds + (beat - s.beat) * s.spb
-}
-
-/** Seconds that `beats` last from `start` (exactly `beats × spb` inside one segment). */
-export function secondsFor(
-  arrangement: Pick<Arrangement, 'tempo'>,
-  start: number,
-  beats: number,
-): number {
-  const i = segmentIndex(arrangement.tempo, 'beat', start)
-  const next = arrangement.tempo[i + 1]
-  if (!next || start + beats <= next.beat + EPS) return beats * arrangement.tempo[i]!.spb
-  return secondsAt(arrangement, start + beats) - secondsAt(arrangement, start)
-}
-
-/** The beat at a time in seconds (the inverse of `secondsAt`). */
-export function beatAt(arrangement: Pick<Arrangement, 'tempo'>, seconds: number): number {
-  const s = arrangement.tempo[segmentIndex(arrangement.tempo, 'seconds', seconds)]!
-  return s.beat + (seconds - s.seconds) / s.spb
 }
 
 // ── auto tracks ───────────────────────────────────────────────────────

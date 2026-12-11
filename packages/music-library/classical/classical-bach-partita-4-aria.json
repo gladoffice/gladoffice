@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-partita-4-aria",
+  "name": "Partita No. 4, BWV 828, IV Aria",
+  "popularity": 15,
+  "verification": "single-source",
+  "work": "Partita No. 4 in D major, BWV 828, IV Aria",
+  "composer": "Johann Sebastian Bach",
+  "description": "A lively two-voice aria for harpsichord in D major, light and good-humoured. Good for bright, busy backgrounds.",
+  "sourceNote": "Partita No. 4 in D major, BWV 828, IV Aria. Harpsichord 1, Harpsichord 2. From PDMX v9 / MuseScore 130617; BWV 828 Partita IV Aria; archive mxl/14/2/QmW3LaepNmUt9VKMdfw7f66pqHkW7QAge7QyhCLwZJ96i6.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk2/bach-partita-4-aria.gladmusic"
+}

@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-vivaldi-two-cellos-rv531-ii",
+  "name": "Concerto for Two Cellos in G minor, RV 531, II Largo",
+  "popularity": 30,
+  "verification": "single-source",
+  "work": "Concerto for Two Cellos in G minor, RV 531, II Largo",
+  "composer": "Antonio Vivaldi",
+  "description": "A slow, songful largo for two solo cellos over cello and harpsichord continuo, the soloists trading and joining phrases. Suits reflective, quiet moments.",
+  "sourceNote": "Concerto for Two Cellos in G minor, RV 531, II Largo. Violoncello 1° concertante, Violoncello 2° concertante, Violoncelli, Cembalo 1, Cembalo 2. From PDMX v9 / MuseScore 6097828; Vivaldi A. Concerto per 2 Violoncelli in Sol minore 2 Largo; archive mxl/3/45/QmdTD7kWsqzThGhD1igGSpTC8C86rrxZY1CRN7RMavzDZZ.mxl (CC0).",
+  "style": "baroque",
+  "key": "G minor",
+  "moods": ["calm", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk4/vivaldi-two-cellos-rv531-ii.gladmusic"
+}

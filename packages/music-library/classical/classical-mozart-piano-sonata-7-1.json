@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mozart-piano-sonata-7-1",
+  "name": "Piano Sonata No. 7, K. 309, I Allegro con spirito",
+  "popularity": 25,
+  "verification": "single-source",
+  "work": "Piano Sonata No. 7 in C major, K. 309, I Allegro con spirito",
+  "composer": "Wolfgang Amadeus Mozart",
+  "description": "A bright, spirited sonata movement for piano in C major, bold openings answered by graceful themes. Good for an upbeat, elegant background.",
+  "sourceNote": "Piano Sonata No. 7 in C major, K. 309, I Allegro con spirito. Piano 1, Piano 2. From PDMX v9 / MuseScore 5835054; sonate mozart n7 C M; archive mxl/16/53/QmYXmg2noErG2MJVfpi5ieyRwRp8qi8DJRiXwV9fmALqm4.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk2/mozart-piano-sonata-7-1.gladmusic"
+}

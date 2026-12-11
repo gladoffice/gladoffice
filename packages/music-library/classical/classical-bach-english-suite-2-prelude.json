@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-english-suite-2-prelude",
+  "name": "English Suite No. 2, BWV 807, I Prelude",
+  "popularity": 25,
+  "verification": "single-source",
+  "work": "English Suite No. 2 in A minor, BWV 807, I Prelude",
+  "composer": "Johann Sebastian Bach",
+  "description": "A driving, concerto-like prelude for harpsichord in A minor, with relentless running figures. Good for energetic study or a dramatic backdrop.",
+  "sourceNote": "English Suite No. 2 in A minor, BWV 807, I Prelude. Clavicembalo 1, Clavicembalo 2. From PDMX v9 / MuseScore 5671038; J.S. Bach: English Suite No.2 In A Minor BWV 807 - 1. Prelude; archive mxl/6/15/QmNdR3zY5SS9bfYGV8K8gzWGnd52nDm1K9jRPifXhsXvnC.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/bach-english-suite-2-prelude.gladmusic"
+}

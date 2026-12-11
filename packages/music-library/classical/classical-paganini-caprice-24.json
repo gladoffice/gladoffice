@@ -3,6 +3,7 @@
   "id": "classical-paganini-caprice-24",
   "name": "Caprice No. 24, Op. 1",
   "popularity": 77,
+  "verification": "single-source",
   "work": "24 Caprices, Op.1 — No.24",
   "composer": "Niccolò Paganini",
   "description": "A solo violin sets a rapid pace in this A minor caprice. Its quick two-beat pulse brings energy to a game or trailer while the minor key lends a thoughtful edge.",
@@ -11,6 +12,6 @@
   "moods": ["energetic", "reflective"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top200/paganini-caprice-24.gladmusic",
+  "from": "reimport-a/paganini-caprice-24.gladmusic",
   "key": "A minor"
 }

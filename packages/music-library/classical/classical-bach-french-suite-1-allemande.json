@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-french-suite-1-allemande",
+  "name": "French Suite No. 1, BWV 812, I Allemande",
+  "popularity": 14,
+  "verification": "single-source",
+  "work": "French Suite No. 1 in D minor, BWV 812, I Allemande",
+  "composer": "Johann Sebastian Bach",
+  "description": "A flowing, thoughtful allemande for keyboard in D minor, its lines weaving steadily. Good for study or a calm, focused background.",
+  "sourceNote": "French Suite No. 1 in D minor, BWV 812, I Allemande. Piano 1, Piano 2. From PDMX v9 / MuseScore 5858218; Bach Johann Sebastian - Französische Suite Nr 1 - 1- Allemande; archive mxl/8/30/QmQLi6zqw4BQ6NMn1t31L7VGqswdfCm7kz6nuR9RFpuaTz.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk5/bach-french-suite-1-allemande.gladmusic"
+}

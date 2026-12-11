@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-zemlinsky-quartet-1-i",
+  "name": "String Quartet No. 1, Op. 4, I",
+  "popularity": 8,
+  "verification": "single-source",
+  "work": "String Quartet No. 1 in A major, Op. 4, I",
+  "composer": "Alexander Zemlinsky",
+  "description": "An expansive opening movement for string quartet, lyrical and warmly late-romantic, with rich interplay between the four players. Suited to attentive listening.",
+  "sourceNote": "String Quartet No. 1 in A major, Op. 4, I. Violin, Viola, Cello. From PDMX v9 / MuseScore 86927; Zemlinsky - String Quartet No. 1 Op. 4 - Movement I; archive mxl/5/51/QmfWK7N52dbj9RPXRMxNLhMvFSXJvMVLgamABYpZLSyhPT.mxl (CC0).",
+  "style": "early-20th-century",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk5/zemlinsky-quartet-1-i.gladmusic"
+}

@@ -71,13 +71,22 @@
         "kind": "dropped",
         "part": "control track",
         "measure": 1,
-        "what": "MIDI meta event 0x1 is not represented"
+        "what": "MIDI meta event 0x1 is not represented",
+        "explained": "harmless by rule: a MIDI meta event with no sound (owner-delegated rule, 2026-10-24)"
       }
     ]
   },
   "presentation": [
-    { "field": "title", "from": "Blessed Assurance · NEEDS REVIEW", "to": "Blessed Assurance" },
-    { "field": "composer", "from": null, "to": "Phoebe Knapp" },
+    {
+      "field": "title",
+      "from": "Blessed Assurance · NEEDS REVIEW",
+      "to": "Blessed Assurance"
+    },
+    {
+      "field": "composer",
+      "from": null,
+      "to": "Phoebe Knapp"
+    },
     {
       "track": "midi-2-2",
       "from": "upper",

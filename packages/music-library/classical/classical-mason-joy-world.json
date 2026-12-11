@@ -3,6 +3,7 @@
   "id": "classical-mason-joy-world",
   "name": "Joy to the World (ANTIOCH)",
   "popularity": 85,
+  "verification": "single-source",
   "work": "Joy to the World (ANTIOCH, Lowell Mason 1836)",
   "composer": "Lowell Mason",
   "description": "A short setting of the Antioch tune for unaccompanied four-part choir. Its bright D major sound and calm pace suit the opening of an event or children's video.",
@@ -15,5 +16,5 @@
     "midi-2-2": "Soprano and alto",
     "midi-3-3": "Tenor and bass"
   },
-  "from": "top200/mason-joy-world.gladmusic"
+  "from": "reimport-a/mason-joy-world.gladmusic"
 }

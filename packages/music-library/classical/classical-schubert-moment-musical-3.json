@@ -3,6 +3,7 @@
   "id": "classical-schubert-moment-musical-3",
   "name": "Moment musical No. 3, D. 780",
   "popularity": 74,
+  "verification": "single-source",
   "work": "Moments musicaux, D.780 — No.3",
   "composer": "Franz Schubert",
   "description": "Piano and choir share a flowing two-beat rhythm in this F minor miniature. Its reflective mood suits a quieter passage in a vlog or game.",
@@ -11,6 +12,6 @@
   "moods": ["flowing", "reflective"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top200/schubert-moment-musical-3.gladmusic",
+  "from": "reimport-a/schubert-moment-musical-3.gladmusic",
   "key": "F minor"
 }

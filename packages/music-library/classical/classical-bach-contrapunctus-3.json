@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-contrapunctus-3",
+  "name": "Contrapunctus 3 — The Art of Fugue, BWV 1080",
+  "popularity": 18,
+  "verification": "single-source",
+  "work": "The Art of Fugue, BWV 1080, Contrapunctus 3",
+  "composer": "Johann Sebastian Bach",
+  "description": "A four-voice fugue on the inverted main theme, set in open score for keyboard, dark and chromatic. Good for study or focused listening.",
+  "sourceNote": "The Art of Fugue, BWV 1080, Contrapunctus 3. Harpsichord. From PDMX v9 / MuseScore 47112; J.S. Bach - Die Kunst Der Fuge - Contrapunctus III; archive mxl/4/43/QmeSLVMbAhNwneAEkivXuBFf7HM4eix4RDrYwmUAsMQJas.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk3/bach-contrapunctus-3.gladmusic"
+}

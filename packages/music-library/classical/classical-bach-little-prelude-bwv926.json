@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-little-prelude-bwv926",
+  "name": "Little Prelude in D minor, BWV 926",
+  "popularity": 28,
+  "verification": "single-source",
+  "work": "Little Prelude in D minor, BWV 926",
+  "composer": "Johann Sebastian Bach",
+  "description": "A driving harpsichord prelude in D minor built on broken-chord figures in three time. Good for study or a purposeful background.",
+  "sourceNote": "Little Prelude in D minor, BWV 926. Harpsichord 1, Harpsichord 2. From PDMX v9 / MuseScore 804371; BWV 926: Prelude in D minor (A = 415 Hz); archive mxl/11/12/QmTBFSJGNFm2MYRi7mzLpBHaRJkLGPt1QC3n3fvFr61gkn.mxl (CC0).",
+  "style": "baroque",
+  "key": "D minor",
+  "moods": ["energetic", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk2/bach-little-prelude-bwv926.gladmusic"
+}

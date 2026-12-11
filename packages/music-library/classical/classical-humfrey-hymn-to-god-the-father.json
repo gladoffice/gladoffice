@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-humfrey-hymn-to-god-the-father",
+  "name": "A Hymn to God the Father",
+  "popularity": 8,
+  "verification": "single-source",
+  "work": "A Hymn to God the Father, song for voice and continuo",
+  "composer": "Pelham Humfrey",
+  "description": "A sacred song for tenor and harpsichord continuo, intense and searching, with expressive chromatic turns. Good for reflective or devotional moments.",
+  "sourceNote": "A Hymn to God the Father, song for voice and continuo. Tenor, Harpsichord 1, Harpsichord 2. From PDMX v9 / MuseScore 5745720; A hymn to God the Father - Pelham Humfrey; archive mxl/11/25/QmTi3JrV6MdFqhkS8UFLg1LMBTyGfHv2NgqgTMD8qyniV1.mxl (public-domain).",
+  "style": "baroque",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk3/humfrey-hymn-to-god-the-father.gladmusic"
+}

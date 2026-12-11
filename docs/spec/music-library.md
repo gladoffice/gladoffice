@@ -239,8 +239,8 @@ ritardando or fade. The style is not in the generator's style files, so the job 
 from a source folder whose `styles.json` holds the style's definition. Its name and
 description come with the next translation batch.
 
-**Antigravity Neon additions (owner request, 2026-12-10).** Two original pieces by author
-"Antigravity Neon xhigh" (job `antigravity-neon`, imported from a private source folder whose
+**Gemini 4 Neon additions (owner request, 2026-12-10).** Two original pieces by author
+"Gemini 4 Neon xhigh" (job `antigravity-neon`, imported from a private source folder whose
 `styles.json` holds `warm-acoustic` and `upbeat-pop`) fill two catalogue gaps: `warm-acoustic-n1`
 "Kettle on Low" (`warm-acoustic`, Bb major, 92 BPM, 4/4, 32 bars, 83.5 s, looping, form A A' B A'',
 fingerpicked steel guitar bed, quiet nylon guitar answering figure, soft piano chords, finger bass,
@@ -259,8 +259,8 @@ and tags `technology`, `fashion`, `summer`, `party`). Both stored mixes carry `r
 gain (+3.992 dB and −0.193 dB) to sit at the library level (−16.5 dBFS RMS); their names and
 descriptions come with the next translation batch.
 
-**Antigravity Carbon loops (owner request, 2026-12-10).** Two original loops enter beside the
-library's pieces through `--add` from job `antigravity-carbon` (author "Antigravity Carbon
+**Gemini 4 Carbon loops (owner request, 2026-12-10).** Two original loops enter beside the
+library's pieces through `--add` from job `antigravity-carbon` (author "Gemini 4 Carbon
 high"), imported from a private source folder whose `styles.json` holds the `documentary` and
 `cinematic` style definitions, balanced to the library level under the compressed master:
 `documentary-c1` "Trace Elements" (A minor, 72 BPM, 4/4, 24 bars, 80.0 s; eighth-note muted
@@ -275,19 +275,17 @@ horn line in B; moods `hopeful`, `dreamy`, `calm`; uses `background`, `video`, `
 suspended turnaround in bar 16 back to bar 1's `Ebadd9`). Their names and descriptions come
 with the next translation batch.
 
-**Quiet Margin (owner request, 2026-12-10).** `solo-keys-n2` "Quiet Margin" (author "Antigravity
-Neon medium", job `antigravity-neon2`), a gentle acoustic-piano bed loop in D minor, 4/4, 72 BPM,
-16 bars (53.3 s), scored for two acoustic piano tracks (a steady left-hand broken-fifth and
-open-tenth pulse and a sparse right-hand figure) with a distant cello line in section B only, no
-drums and no separate bass track. Its A B form loops seamlessly with bar 1 already in motion and an
-A7sus4 turnaround in bar 16 returning to Dm9 without a fade, ritardando or pedal wash; moods are
-`gentle`, `calm` and `reflective`, uses `study`, `slides`, `podcast`, `background` and `video`, and
-tags `tutorial`, `sleep` and `winter`. The job came through `--add` from a source folder whose
-`styles.json` holds `solo-keys`, balanced to the library level; its name and description come with
-the next translation batch.
+**No Gemini 4 Neon below xhigh (owner decision, 2026-12-10).** Pieces composed by Gemini 4
+Neon at medium or high effort are not kept: `solo-keys-n2` "Quiet Margin" (Neon medium, job
+`antigravity-neon2`) was deleted with its file, entry and search text, and its author left the
+authors list; `chillout-n4` "Slate Transit" (Neon high, job `antigravity-neon4`) was never added.
+Neon xhigh and Gemini 4 Carbon pieces stay. These models ran in the Antigravity CLI; an
+author names the model, never the tool (owner decision, 2026-12-10; docs/spec/author-names.md):
+the MODEL file says `gemini-4-neon xhigh`, the import writes "Gemini 4 Neon xhigh", and the
+pieces first imported as "Antigravity …" were renamed.
 
 **Jazz lounge loop (owner request, 2026-12-10).** `jazz-lounge-c2` "Bistro Banquette" (author
-"Antigravity Carbon medium", job `antigravity-carbon2`), a quiet cafe-jazz bed loop in
+"Gemini 4 Carbon medium", job `antigravity-carbon2`), a quiet cafe-jazz bed loop in
 `jazz-lounge`: A minor, 88 BPM, 4/4, 16 bars (43.6 s), scored for a two-bar vibraphone motif,
 syncopated electric-piano comping, two-feel and walking pizzicato double bass, and soft brushes.
 Bar 1 opens in the full groove and bar 16 turns back through `Bm7b5` and `E7b9` to `Am9` for a
@@ -302,6 +300,34 @@ form, tempo, length and loop seam are unchanged, and the 1-4 kHz band (ffmpeg
 `highpass=f=1000,lowpass=f=4000`, left channel, at -16.5 dBFS total) went from -33.1 dB to
 -29.1 dB and the band above 4 kHz from -38.3 dB to -36.2 dB, against -26.8, -28.8 and -31.5 dB
 (1-4 kHz) for `jazz-lounge-17`, `-f1` and `-01`.
+
+**Bright lo-fi loop (owner request, 2026-12-10).** Added beside the existing `lofi` pieces:
+`lofi-n3` "Open Notebook" (author "Gemini 4 Neon xhigh", job `antigravity-neon3`), in G major,
+80 BPM, 4/4, 16 bars (48.0 s, form A B, loopable). The palette pairs a two-bar vibraphone motif
+(stated in the first phrase of A, resting in the second and returning in B) with electric piano
+9th, 11th and 13th chords, muted finger bass and a laid-back kit (`kickDrum`, `snareDrum` slightly
+behind beats 2 and 4, and quiet `hiHat` with ghost notes). Its loop seam runs directly from bar
+16's `D7sus4` to `D7` turnaround back into bar 1's `Gmaj9` full groove with no intro, fade,
+ritardando or barline fill; stored track gains include the common balance shift (+4.191 dB) for
+the compressed master. Moods are `light`, `warm` and `focused`; uses are `study`, `podcast`,
+`slides`, `background`, `vlog` and `video`; tags are `tutorial`, `morning` and `technology`. The
+job came through `--add antigravity-neon3` from a source folder whose `styles.json` holds the
+`lofi` style, and its name and description come with the next translation batch.
+
+**Astra pieces composed again by Neon xhigh (owner decisions, 2026-12-10).** Eight of the
+weakest "GPT 6.2 Astra max" pieces, chosen without listening from a structure scan ranked within
+each style (copied bars, static harmony, melody variety and range, repeated notes, chord likeness
+to the style's other pieces) and the gate metrics, were composed again by Gemini 4 Neon xhigh
+(author "Gemini 4 Neon xhigh", one job each, `antigravity-neon-x-<id>`) and replace them
+through `--add` under the same id: `thai-southeast-asian-09` "Apricot Window Afterglow",
+`korean-traditional-05` "Apricot at Dawn", `thai-southeast-asian-03` "Rain on Silk Refrain",
+`klezmer-03` "Apricot Lamplight" and `samba-07` "Courtyard Pendulum", then, after the owner's
+listen, `game-town-09` "The Mill Counts Twice", `jazz-lounge-13` "Lemon Windowseat" and
+`chiptune-15` "Teacup Trapdoor". Each keeps its id, name, style, moods, uses, tags, tempo, key,
+meter and form shape (bar count, length within 5 %, an intro and ending or the loop); the notes
+are new. None of the eight is used by a template or a video plan.
+A description that no longer fits was rewritten, and its translations come with the next
+translation batch; the names stay.
 
 **Video scores (owner decision, 2026-11-25).** A piece whose meta says `"collection":
 "video-score"` is a video score (Collections, Video scores): the soundtracks composed for the
@@ -384,7 +410,10 @@ record, the file `meta.transcription.record` links to. Ids start with `classical
   key when the source gives no mode (Moonlight Sonata's four sharps came out as E major),
   and a few lost the signature. `key` in the meta names the opening key ("C# minor"); the
   record's `presentation` lists it as `{ field: "key", from, to, why }` with the source's
-  name, and the script refuses a `key` the record does not list. Only the score's opening
+  name, and the script refuses a `key` the record does not list. The bulk import sets it
+  itself when the title names a minor key whose signature the score carries and the last
+  bar's bass is that key's tonic (`titledMinorKey`); a title in a minor key that fails
+  either test gets a `key` in its job only after a look at the notes. Only the score's opening
   key changes (`global.key`, the signature drawn and the catalogue's key); the notes and
   later key changes stay as encoded. The broad moods follow the corrected mode and the
   main tempo (the facet table's `bpm`).
@@ -469,6 +498,280 @@ only at the upbeats (owner, 2026-12-03)`.
   note at the start of bar 113, then rests to the end. The harpsichord's lowest note equals the
   cello's on every half bar, except the bars the record lists as muted and the final
   cadence (its D2 is printed an octave below the cello).
+
+### Re-import with the current importers (2026-12-11)
+
+The 233 pieces were re-imported from their recorded sources with the importers of 2026-12-11 and
+compared note by note (`tmp/classical-reimport`, outside the repository). Owner rule: an existing
+piece changes only when that is certain. 146 pieces whose re-import has the same notes, bars, marks
+and form as the library score, and are not one of the six with owner overrides or repairs, take the
+re-import's report, explained again by the harmless-deviation rule (and their records'
+`review.deviations` and `scoreIssues` with it), and, in 8 sung pieces, the words the importer now
+keeps, with their languages in the meta's `lyrics`. Their source score is
+`<classical source>/reimport-a/<id>.gladmusic`; tracks, mix, master, names, keys and every note stay
+as they were (a script compares each library file with the one before). Every other piece is
+unchanged: notes that differ (class B, 43, listed in `TODO.md` for the owner), marks or bar fields
+that differ (37), a changed tempo or track (A!, 5), words that are not lyrics (Ave verum's stray
+dots), and Happy Birthday (no raw source).
+
+When the check's ranges reached the instruments' standard ranges (music/format-ops.md, Check), 32
+ready-encoding records' `review.scoreIssues` were refreshed to what `checkScore` now finds: the same
+notes, range warnings gone or naming the new range; a script refused any issue at a note the record
+did not list.
+
+### Verification
+
+Coordinator, 2026-12-11. Every classical meta (`classical/<id>.json`) says how its notes were
+verified, `verification`, one of:
+
+- `cross-checked`: two independent encodings, or two prints, agree;
+- `curated`: one encoding from a curated CC0 corpus (OpenScore, Hauptstimme) alone;
+- `settled`: a near-agreeing pair whose differing bars were resolved by a majority of
+  independent encodings or by two agreeing readings of a print (Cross-checked bulk import);
+- `single-source`: one encoding, or one print.
+
+The import refuses a meta without it, and the Duet imports use the same field. The 233 pieces
+before the bulk import were given it from their source notes and records: `curated` for an
+OpenScore or Hauptstimme encoding, `cross-checked` where the record shows an agreeing second
+encoding or print, else `single-source` (Happy Birthday: `single-source`, one print). Nothing
+else in those pieces changes. Acceptance (`tests/classical.test.ts`): `every classical piece
+says how its notes were verified`.
+
+### Cross-checked bulk import
+
+Owner decisions, 2026-12-11 (all "as recommended"): the classical collection grows to about
+1,000 pieces (233 in the library, Duet's MuseScore 3 deliveries, and bulk imports). The first
+bulk batch takes up to 300 new pieces from the cross-checkable rows of the survey
+(`recommended-new.csv`: works with at least two independent encodings, ranked by fame, not
+already in the library or in Duet's list). `scripts/classical-bulk.ts` does it, repeatably,
+from a job file outside the repository (`--jobs <file>`, default
+`<classical source>/bulk1/jobs.json`):
+
+- **Sources.** PDMX (MuseScore user files, PDMX v9) is accepted when its per-score licence is
+  CC0 or Public Domain with no licence conflict, and the composer and any arranger or editor
+  died in 1955 or earlier and the work was first published in 1930 or earlier (US rule;
+  music/interchange.md, Which pieces). OpenScore Lieder and Hauptstimme (OpenScore orchestral
+  movements, scores CC0) are accepted as before. Mutopia LilyPond files are not used here (no
+  converter on the import machine).
+- **Cross-check.** Each piece is imported from one encoding, the _primary_, and compared with
+  a second, independent encoding of the same movement (not a copy: another MuseScore score, or
+  another source). `crossCheck` (`scripts/cross-check.ts`) compares the written notes as they
+  are played (every repeat and jump followed, ties joined, the first note at beat 0; marks
+  that change how a note is played but not which note is written are left out: articulations,
+  ornaments, tremolos, pedal, arpeggios, slurs, techniques, dynamics). A pitch doubled at the
+  same time and length by two parts counts once. The two agree when every note, by pitch,
+  onset and duration in beats, is in both; the differing bars are listed otherwise. A piece
+  whose primary agrees with no other encoding goes to the tiers below; it is never guessed or
+  merged from both.
+- **Verification tiers (owner decision, 2026-12-11, 01:30).** Strict agreement was rare (6 of
+  the first 221 rows: independent amateur encodings differ in real notes), so a piece is
+  taken in one of four tiers, recorded as `verification` in `classical/<id>.json`
+  (Verification, below):
+  1. `cross-checked`: the primary agrees with a second independent encoding (above).
+  2. `curated`: a single encoding from a curated CC0 corpus (OpenScore Lieder, OpenScore
+     String Quartets, Hauptstimme) counts as verified alone.
+  3. `settled`: a PDMX pair sharing at least 95 % of their notes (`crossCheck`'s `shared`).
+     Only the differing bars are settled, each by a third independent encoding that agrees
+     with one of the two in that bar (the majority), or else by reading those bars in a
+     public-domain print: two independent readings by agents with no access to each other
+     must agree, else the piece is held. Each settled bar is a `corrected` deviation (schema 3)
+     whose `what` names the bar, what the primary wrote and what now plays, and whose
+     `explained` names the evidence (the agreeing encodings, or the print with its page and
+     both readings) and "owner decision 2026-12-11". The print is downloaded politely (one
+     request at a time, a site's bot checks never bypassed). A bar that cannot be settled holds
+     the piece.
+  4. `single-source`: a PDMX encoding with no usable second encoding, taken only after the
+     title and instrumentation check (below) passes; the pieces of this tier are listed apart
+     in `reports/classical-bulk.md` for the owner.
+- **Nested repeats** (coordinator, 2026-12-11): the model and the importer support nested
+  repeats (music/score-model.md, Repeats). A source with two repeats starting or ending on
+  the same bar is held (the import reports it: music/interchange.md, MusicXML).
+- **Which encoding.** Among the encodings that agree, the primary is the one whose
+  instrumentation is the original work's (the solo piano of a piano piece, the voice and piano
+  of a song, the string quartet of a quartet), then the one with more views. A pair of two
+  reductions of an orchestral or vocal work (melody only, piano reduction, other
+  instruments) is **rejected**.
+- **Title and instrumentation check.** Every row is read by title, subtitle, composer and part
+  names against the work before import (the survey found about 20 % wrong items:
+  arrangements, a wrong composer, a performer or band named as composer, a part's
+  instrumentation that is not the work's). Anything suspicious is **rejected** with the reason.
+- **Gate.** The primary passes the Classical pieces gate (above) with no recorded exception:
+  `checkScore` with no issue and every deviation explained, by the harmless-deviation rule
+  (music/interchange.md) or not at all. Any other unexplained deviation: **held** (not
+  imported), with the kinds listed. No note is changed and no deviation explained by hand.
+  Owner decision, 2026-12-11: exact notes whose playback marks the importer approximated
+  (colliding or playback-only dynamics, conflicting tempos, rit./accel. without a target tempo
+  and the like; the list is in music/interchange.md) pass, each approximation recorded in the
+  deviations and the source's marks kept in the MusicXML pack; out-of-range notes beyond the
+  instruments' standard ranges and changed durations stay held, since they can be wrong notes.
+- **Long files.** A file that holds several movements of a whole work is skipped and listed;
+  a single movement of any length is taken.
+- **Batches.** Batch 1 (`bulk1`) is the recommended list; later batches (`bulk2`, …) take the
+  next rows of the survey's ranked list (`ranked-top3000.csv`) in fame order, skipping library
+  pieces, Duet's MuseScore 3 targets and works first published after 1930, through the same
+  gate, reviews and checks, until the collection reaches about 1,000 pieces or the list ends
+  (coordinator, 2026-12-11). Each batch keeps its decided jobs (`<classical source>/<batch>/jobs.json`),
+  so `classical-bulk.ts --all` re-imports every batch mechanically after an importer change, with no
+  new review.
+- **What it writes.** Per piece: the `.gladmusic` under `<classical source>/<batch>/`, built
+  from the piece's MusicXML pack file (MusicXML pack, below), so the pack file and the library
+  piece hold the same notes; `classical/<id>.json` (id `classical-<composer>-<work>`, the
+  meta, and a popularity estimated as for every classical piece, Popularity above, its reason in
+  `reports/popularity.md`) and
+  `classical/<id>.repairs.json` (work, composer and dates, publication evidence, the primary
+  and second encoding with licence, URL and archive path, the cross-check result, the
+  deviations with their rule). Then `classical.ts --only` adds them. `reports/classical-bulk.md`
+  lists every row of the batch: imported, held (with the differing bars or the unexplained
+  kinds) or rejected (with the reason).
+- **Names and descriptions.** English only, short and factual (Names and Descriptions above):
+  the best-known name, then one or two sentences of form, instrumentation, key and character
+  from the metadata. New pieces and composers wait for the translators
+  (`tests/awaiting-translators.ts`); `TODO.md` lists them for the next Dot package.
+
+Acceptance (`tests/classical-bulk.test.ts`): `cross-check agrees on the same notes however
+the parts, marks and repeats are written`, `cross-check lists the bars where two encodings
+differ`, `bulk import takes a piece only when its primary agrees with a second encoding and
+passes the gate`, `every classical score file imports to the notes of its library piece` (every
+bulk piece has one).
+
+### AI-transcribed pieces
+
+Owner decision, 2026-12-11. A piece whose notes an AI read from a public-domain print (Duet's MS3
+deliveries, music/interchange.md, Duet transcriptions from prints, and our own readings of the
+same kind) gets an extra check and a clear label.
+
+- **Plausibility check.** `scripts/plausibility.ts` (`bun scripts/plausibility.ts <score>…`, a
+  MusicXML, `.mxl` or `.gladmusic` score; JSON out) flags the bars a reader most likely misread,
+  by fixed rules and with no AI at run time; it never changes a note. Each reason has a weight:
+  `high` (most often a misreading) or `low` (often right in real music, a hint only).
+  - `bar-length` (high): a bar longer than its time signature, or shorter, except a pickup
+    (the first bar, the last, a bar marked `implicit`) and a bar senza misura; a short bar beside
+    a repeat sign, ending or double bar line is low.
+  - `voice-length`: a voice that does not fill its bar; high for a staff's first voice and for
+    an overfull voice, low for the other voices.
+  - `accidental-sign` (high): a written accidental that is not the note's pitch;
+    `accidental-key` (high): a note whose pitch differs from what the key and the bar's earlier
+    accidentals on that staff make it and that has no sign (not after a tie; only in a score that
+    writes a sign on at least as many notes off the key as such unsigned notes, since some
+    readers write signs only now and then); `accidental-clash` (high): the same step and octave sounding
+    with two alterations at once on one staff.
+  - `range` (high): a note outside the instrument's standard range (`checkScore`, music/format-ops.md, Check).
+  - `tie-pitch` (high): a tie whose next note in the part is not the same pitch.
+  - `octave-outlier` (high): a single note more than an octave and a half (18 semitones) from
+    both neighbours in its line, there and back; `octave-jump` (low): one such leap, not at a
+    phrase start (after a rest, a gap, a fermata, a breath mark or caesura, a double bar line).
+  - `bar-count` (high): parts with different numbers of bars; `staff-empty` (high): a staff of a
+    part with neither notes nor rests in a bar.
+  - `minor-second` (low): a note struck on a strong beat (beat 1; beat 3 of 4/4, the second
+    dotted quarter of 6/8) a minor second or ninth from a held note or the bass.
+- **Owner's plan** (2026-12-11). All AI-read pieces are processed together once Duet's round 3
+  is in. A piece for which an independent digital encoding is found is verified by comparing
+  the two bar by bar instead (Cross-checked bulk import). Of the rest, a piece with more than
+  20 uncertain items (the readers' uncertain bars plus the checker's high-weight flagged bars)
+  is dropped from Alpha. For a piece with 20 or fewer, a Sonnet subagent compares each of those
+  bars first: our bar rendered by the music editor's score export (`gladoffice music render
+--format png`) beside the same bar cropped from the print, answering same, different (what)
+  or unreadable. Only the bars it does not call same go to the owner's review page, one row a
+  bar: the print crop, our bar, a play button for our bar, Same / Different and a note, and an
+  Export button that downloads the answers as JSON; the page is static and makes no outside
+  request. Nothing is changed by this check.
+- **Alpha rule** (owner decision, 2026-12-11, after the owner found 7 of 14 bars the Sonnet
+  pass called same different from the print). Only class B is imported: a piece whose two
+  independent readings leave no uncertain note or rhythm, not one the owner rejected and not one
+  imported from a digital encoding instead. Every other AI-read piece (Sonnet-judged, or more
+  than 20 items) stays staged with its bar list; the Sonnet verdicts decide nothing.
+- **Label.** The meta (`classical/<id>.json`) names the print in `aiTranscribedFrom` (edition,
+  year, pages and scan), and the repair record holds `aiTranscription: {print, tier}` with the
+  same print and tier 1 or 2; its `verification` is `cross-checked` or `single-source`.
+  `classical.ts` refuses a piece where they disagree, and writes the label everywhere the piece
+  goes: the catalogue entry's `aiTranscribedFrom`, the library file's `meta.description`
+  ("AI transcription — two independent readings agree; public-domain print: <print>."), and the
+  MusicXML score file's
+  `encoding-description`, which begins with the same sentence (MusicXML pack). Every
+  AI-transcribed piece has a score file (`writePack` refuses otherwise), so its MusicXML download
+  is never the browser's export, which has no label. The library row shows the badge **AI
+  transcription** (`ml-ai`) beside the name, its tooltip "AI transcription — two independent
+  readings agree; public-domain print: <print>" (keys `aiTranscribedBadge`, `aiTranscribedTitle`; English until the
+  translators return them).
+
+Acceptance: (`tests/plausibility.test.ts`) `a plain score has no flagged bar`, `flags a bar whose
+length is not its time signature, but not a pickup or the bar completing it`, `flags an
+accidental that contradicts the key or the same note earlier in the bar`, `flags a tie between
+different pitches`, `flags a note an octave and a half away from both neighbours, and a lone leap
+only lightly`, `flags parts with different bar counts and a staff left empty`, `flags a note
+outside the instrument's standard range`, `flags a minor second against a held note on a strong
+beat, with low weight`, `checks a .gladmusic score through its MusicXML`;
+(`tests/classical.test.ts`) `an AI-transcribed piece names one print in its meta and record, and
+only in tier 1 or 2`, `an AI-transcribed piece's MusicXML score file says it was transcribed by
+AI from its print`; (`tests/view.test.ts`) `an AI-transcribed piece shows its label and print in
+the library`.
+
+### MusicXML pack
+
+Owner decisions, 2026-12-11. For every classical piece the library offers the score it was
+made from as compressed MusicXML (`.mxl`), the verified **source** encoding rather than an
+export of the `.gladmusic`:
+
+- **The file.** The source MusicXML, cut to the measures the piece uses, with the piece's
+  recorded repairs and corrections applied (none in a bulk piece), and its `identification`
+  rewritten: `work-title` and `movement-title` the piece's name, `creator type="composer"` the
+  composer (and arranger or editor where the record names one), `rights` "Public domain
+  composition. Encoding: <source licence>, <source URL>. Changes by GladOffice: CC0 1.0." and
+  `encoding` with `software` GladOffice, the date of the pack and `encoding-description`
+  naming the source (archive path or file) and what changed. Nothing else in the file
+  changes. `scripts/classical-scores.ts` writes `scores/<id>.mxl` and the whole pack
+  `scores/gladoffice-classical-musicxml.zip` (the `.mxl` files and a `README.txt` with the
+  licence and the list of pieces and sources) under `packages/music-library/library/`, and
+  their list, `classical/scores.json` (per piece id its bytes, SHA-256 and route), in git.
+- **Same notes.** Importing a piece's `.mxl` gives exactly the notes of its library piece:
+  every bar of every track, note for note (`every classical score file imports to the notes of
+its library piece`, `tests/classical-bulk.test.ts`; words aside, whose lyric versions are the
+  library's).
+- **Outside git.** The `.mxl` files and the zip are a packed group, `music-scores`
+  (`packages/music-library/library/scores/`; architecture.md, Large files outside git),
+  optional until its pack is published: fetched by `bun run assets:fetch` and copied by the
+  build with the rest of the library, so they are served from the library's `scores/` folder
+  (beside `pieces/`, on the template site or the library's own origin, an R2 bucket; never a
+  third-party URL), and `check-web-build` checks the copies against their pins. The catalogue
+  marks a piece that has one with `score: 1` (`writeIndex` reads `classical/scores.json`), so
+  nothing asks for a file the pack does not have. Unit tests and the CLI read the package's
+  own `library/scores/`.
+- **Existing pieces** (after the re-import comparison of 2026-12-11;
+  `classical-scores.ts --existing <classical source>`): a piece imported from MusicXML (PDMX or
+  OpenScore) uses the recorded input, already cut to its recorded measures, when it imports to
+  exactly the library piece's notes (route `source`). Every other piece (converted from
+  LilyPond or MIDI, read by OMR or by hand, carrying owner overrides or repairs, or whose
+  source the current importer reads differently) gets a MusicXML exported from its
+  `.gladmusic`, its `encoding-description` saying "generated from the playback version;
+  accidental spelling inferred" (route `export`), again only when it imports to exactly the
+  library piece's notes; a piece neither route gives exactly has no score file and is listed.
+  Words are not compared: their lyric versions are the library's. `classical/scores.json`
+  records each piece's route. The cluster route (the same work's MusicXML from the survey)
+  is not used yet.
+
+**Download** (owner decision, 2026-12-11: both formats on every piece). Every piece's row has a
+**Download** button (`ml-download`) that opens a menu of exactly two formats: **GladOffice music
+(.gladmusic)**, the library file (with the interface language's words, as Open), and **MusicXML
+(.mxl)**: the pack's verified source where the catalogue marks one (`score: 1`), else the
+piece exported in the browser by the music editor's MusicXML exporter (the same core as `music
+convert`) and compressed; `LibraryFiles.musicXml` is the one place that chooses. The menu is the
+shared menu button of `@gladoffice/ui` (`svelte/MenuButton.svelte`, the `.gladoffice-menu`
+rows): Enter, Space or ↓ opens it with its first row focused, ↑ and ↓ (Home, End) move, Escape
+closes it and returns the focus to the button without closing the library, a press outside
+or Tab closes it; its rows show the pointer cursor. The file is handed to the host
+(`onDownload`), which saves it as every export (a save picker where the browser has one, else
+a download); its name is the piece's shown name. The Classical masterpieces category (and each
+of its periods) shows one more link, **All classical scores (MusicXML, .zip)**, to the whole
+pack, `scores/gladoffice-classical-musicxml.zip`, once a piece has a score. The CLI writes
+either format: `music open <id> --out <file>` writes `.gladmusic`, or with an `.mxl` path the
+piece as MusicXML, chosen as the menu does; MCP `music_library_open` the same. Acceptance
+(`tests/view.test.ts`): `a piece downloads as .gladmusic or as its MusicXML score from the row's
+menu`, `a piece without a packed score downloads as MusicXML exported from the piece`,
+`Classical masterpieces links the
+whole MusicXML pack`; (`tests/catalog.test.ts`) `a piece's MusicXML score is read from the
+library's scores folder`; (`packages/ui/tests/menu-button.test.ts`) `the menu button opens
+with the keyboard, moves through its rows and gives the focus back on Escape`; (`packages/cli/tests/music-library.test.ts`) `music open writes the
+library piece as .gladmusic or MusicXML`.
 
 ### Composer names
 
@@ -649,6 +952,14 @@ dist-music, else beside the template files`, `apps/web/tests/template-site.test.
   loads, the main ones wait for it rather than load twice). A shard that cannot be read leaves
   the view on the main library, which still loads its search data and names. The agent
   search (and so the background music picker) reads the main files and the shard's.
+- **Classical shard (2026-12-11).** The main catalogue was at 58.5 of its 64 KiB with 1,520
+  pieces, and the classical collection grows to about 1,000 (Cross-checked bulk import), so the
+  Classical masterpieces move to a shard of their own, `classical/` (`collection: "classical"`,
+  shaped as the Video scores shard; budgets unchanged, each file alone). Because the Default
+  order lists them first, the view loads this shard together with the main catalogue when it
+  opens, and its search data and names with the main ones; nothing a reader sees changes.
+  Acceptance: `the classical pieces are served from their own shard and listed first as before`
+  (`tests/catalog.test.ts`).
 - **Lookup by id.** `LibraryFiles.find(id)` (`src/files.ts`) is the one way a piece id becomes
   its catalogue entry: the main catalogue first, the shard's only when the id is not there.
   The library view, Home's piece links, the workspace control tool, the video editor's template

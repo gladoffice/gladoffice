@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-magnificat-quia-respexit",
+  "name": "Quia respexit — Magnificat in D major, BWV 243, III",
+  "popularity": 20,
+  "verification": "single-source",
+  "work": "Magnificat in D major, BWV 243, III Quia respexit humilitatem",
+  "composer": "Johann Sebastian Bach",
+  "description": "A tender aria for soprano with oboe d'amore and organ continuo, the solo reed and voice entwined over a gentle bass. Good for quiet reflection or a calm background.",
+  "sourceNote": "Magnificat in D major, BWV 243, III Quia respexit humilitatem. Oboe d'amore I, Soprano I, Organo e Continuo. From PDMX v9 / MuseScore 1717831; Magnificat: Quia respexit humilitatem; archive mxl/4/21/Qmeghm9pHepmZLCPLwGKPnqxi3Ekz8YPo5j86CcVv6jWNP.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/bach-magnificat-quia-respexit.gladmusic"
+}

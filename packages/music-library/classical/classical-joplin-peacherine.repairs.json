@@ -57,54 +57,148 @@
     "status": "pending",
     "scoreIssues": [],
     "deviations": [
-      { "kind": "approximated", "part": "up", "what": "GM Acoustic Grand Piano mapped to piano" },
-      { "kind": "approximated", "part": "up", "measure": 59, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "up",
+        "what": "GM Acoustic Grand Piano mapped to piano"
+      },
+      {
+        "kind": "approximated",
+        "part": "up",
+        "measure": 59,
+        "what": "end moved by 6 ticks"
+      },
       {
         "kind": "approximated",
         "part": "up",
         "measure": 59,
         "what": "collapsed note duration extended to one grid step"
       },
-      { "kind": "approximated", "part": "up", "measure": 59, "what": "onset moved by 6 ticks" },
-      { "kind": "approximated", "part": "up", "measure": 59, "what": "end moved by 12 ticks" },
-      { "kind": "approximated", "part": "up", "measure": 60, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "up",
+        "measure": 59,
+        "what": "onset moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "up",
+        "measure": 59,
+        "what": "end moved by 12 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "up",
+        "measure": 60,
+        "what": "end moved by 6 ticks"
+      },
       {
         "kind": "approximated",
         "part": "up",
         "measure": 60,
         "what": "collapsed note duration extended to one grid step"
       },
-      { "kind": "approximated", "part": "up", "measure": 60, "what": "onset moved by 6 ticks" },
-      { "kind": "approximated", "part": "up", "measure": 60, "what": "end moved by 12 ticks" },
-      { "kind": "approximated", "part": "up", "measure": 62, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "up",
+        "measure": 60,
+        "what": "onset moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "up",
+        "measure": 60,
+        "what": "end moved by 12 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "up",
+        "measure": 62,
+        "what": "end moved by 6 ticks"
+      },
       {
         "kind": "approximated",
         "part": "up",
         "measure": 62,
         "what": "collapsed note duration extended to one grid step"
       },
-      { "kind": "approximated", "part": "up", "measure": 62, "what": "onset moved by 6 ticks" },
-      { "kind": "approximated", "part": "up", "measure": 62, "what": "end moved by 12 ticks" },
-      { "kind": "approximated", "part": "up", "measure": 67, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "up",
+        "measure": 62,
+        "what": "onset moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "up",
+        "measure": 62,
+        "what": "end moved by 12 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "up",
+        "measure": 67,
+        "what": "end moved by 6 ticks"
+      },
       {
         "kind": "approximated",
         "part": "up",
         "measure": 67,
         "what": "collapsed note duration extended to one grid step"
       },
-      { "kind": "approximated", "part": "up", "measure": 67, "what": "onset moved by 6 ticks" },
-      { "kind": "approximated", "part": "up", "measure": 67, "what": "end moved by 12 ticks" },
-      { "kind": "approximated", "part": "up", "measure": 70, "what": "onset moved by 2.5 ticks" },
-      { "kind": "approximated", "part": "up", "measure": 70, "what": "end moved by 0.125 ticks" },
-      { "kind": "approximated", "part": "up", "measure": 70, "what": "end moved by 2.5 ticks" },
-      { "kind": "approximated", "part": "up", "measure": 70, "what": "onset moved by 2.5 ticks" },
-      { "kind": "approximated", "part": "up", "measure": 70, "what": "end moved by 0.125 ticks" },
-      { "kind": "approximated", "part": "down", "what": "GM Acoustic Grand Piano mapped to piano" },
+      {
+        "kind": "approximated",
+        "part": "up",
+        "measure": 67,
+        "what": "onset moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "up",
+        "measure": 67,
+        "what": "end moved by 12 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "up",
+        "measure": 70,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "up",
+        "measure": 70,
+        "what": "end moved by 0.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "up",
+        "measure": 70,
+        "what": "end moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "up",
+        "measure": 70,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "up",
+        "measure": 70,
+        "what": "end moved by 0.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "down",
+        "what": "GM Acoustic Grand Piano mapped to piano"
+      },
       {
         "kind": "dropped",
         "part": "control track",
         "measure": 1,
-        "what": "MIDI meta event 0x1 is not represented"
+        "what": "MIDI meta event 0x1 is not represented",
+        "explained": "harmless by rule: a MIDI meta event with no sound (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
@@ -127,7 +221,15 @@
     ]
   },
   "presentation": [
-    { "field": "title", "from": "Peacherine Rag · NEEDS REVIEW", "to": "Peacherine Rag" },
-    { "field": "composer", "from": null, "to": "Scott Joplin" }
+    {
+      "field": "title",
+      "from": "Peacherine Rag · NEEDS REVIEW",
+      "to": "Peacherine Rag"
+    },
+    {
+      "field": "composer",
+      "from": null,
+      "to": "Scott Joplin"
+    }
   ]
 }

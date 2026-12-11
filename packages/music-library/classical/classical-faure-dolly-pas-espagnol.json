@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-faure-dolly-pas-espagnol",
+  "name": "Le Pas espagnol — Dolly Suite, Op. 56, VI",
+  "popularity": 28,
+  "verification": "single-source",
+  "work": "Dolly Suite, Op. 56, VI Le Pas espagnol",
+  "composer": "Gabriel Fauré",
+  "description": "A brilliant Spanish-style dance for piano four hands, with strumming rhythms and a swirling, festive finish. Playful and bright, good for lively scenes.",
+  "sourceNote": "Dolly Suite, Op. 56, VI Le Pas espagnol. Prima 1, Prima 2, Seconda 1, Seconda 2. From PDMX v9 / MuseScore 5904522; Fauré - Dolly Suite No. 6: Le Pas espagnol; archive mxl/10/27/QmSJ8up2e8ptvvrekLh3rmWgjiAcbYFJh8Nnzyw95pLuX6.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk4/faure-dolly-pas-espagnol.gladmusic"
+}

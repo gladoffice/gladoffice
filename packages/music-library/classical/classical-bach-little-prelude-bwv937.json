@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-little-prelude-bwv937",
+  "name": "Little Prelude in E major, BWV 937",
+  "popularity": 15,
+  "verification": "single-source",
+  "work": "Little Prelude in E major, BWV 937",
+  "composer": "Johann Sebastian Bach",
+  "description": "A bright little keyboard prelude for harpsichord in E major in two parts, lively and dance-like. Good for study or a cheerful background.",
+  "sourceNote": "Little Prelude in E major, BWV 937. Harpsichord 1, Harpsichord 2. From PDMX v9 / MuseScore 131307; BWV 937 Little Prelude in E major; archive mxl/13/32/QmVMqF2UmVTC3WD1w6MhWp2NbrHGbDurWyrPHs87xTTyL3.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk2/bach-little-prelude-bwv937.gladmusic"
+}

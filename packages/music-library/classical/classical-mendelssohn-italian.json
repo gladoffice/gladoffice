@@ -3,6 +3,7 @@
   "id": "classical-mendelssohn-italian",
   "name": "Italian Symphony — Symphony No. 4, Op. 90, I",
   "popularity": 71,
+  "verification": "single-source",
   "work": "Symphony No.4 Italian, Op.90 — I — piano version (Julius Rietz, C. F. Peters plate 6042, ca.1875)",
   "composer": "Felix Mendelssohn",
   "description": "A solo piano version of the opening Allegro vivace from Mendelssohn's Italian Symphony. Its quick 6/8 lilt and bright A major sound can carry an extended video or game sequence.",
@@ -11,5 +12,5 @@
   "moods": ["energetic", "bright"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top500/mendelssohn-italian.gladmusic"
+  "from": "reimport-a/mendelssohn-italian.gladmusic"
 }

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-partita-5-sarabande",
+  "name": "Partita No. 5, BWV 829, IV Sarabande",
+  "popularity": 12,
+  "verification": "single-source",
+  "work": "Partita No. 5 in G major, BWV 829, IV Sarabande",
+  "composer": "Johann Sebastian Bach",
+  "description": "A gentle, ornate sarabande for harpsichord in G major, unhurried and warm. Good for calm, reflective backgrounds.",
+  "sourceNote": "Partita No. 5 in G major, BWV 829, IV Sarabande. Harpsichord 1, Harpsichord 2. From PDMX v9 / MuseScore 130624; BWV 829 Partita V Sarabande; archive mxl/9/5/QmR6fLA8YhG47zfndvX3ZyyZPj2QdN1RQkVKNJ8vmXUxxv.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk2/bach-partita-5-sarabande.gladmusic"
+}

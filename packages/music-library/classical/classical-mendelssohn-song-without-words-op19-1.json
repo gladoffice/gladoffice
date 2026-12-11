@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mendelssohn-song-without-words-op19-1",
+  "name": "Sweet Remembrance — Songs without Words, Op. 19b No. 1",
+  "popularity": 40,
+  "verification": "single-source",
+  "work": "Songs without Words, Op. 19b No. 1 in E major",
+  "composer": "Felix Mendelssohn",
+  "description": "A lyrical song without words for piano, a singing melody over a flowing accompaniment. Gentle and warm; suits quiet listening or relaxed study.",
+  "sourceNote": "Songs without Words, Op. 19b No. 1 in E major. Piano 1, Piano 2. From PDMX v9 / MuseScore 4889297; Mendelssohn Songs Without Words (No. 1) Piano solo; archive mxl/4/36/QmepdEgDRkBfNLzy9QE7zjnA8ooBKWKZWHQFgErQ2XaDPb.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/mendelssohn-song-without-words-op19-1.gladmusic"
+}

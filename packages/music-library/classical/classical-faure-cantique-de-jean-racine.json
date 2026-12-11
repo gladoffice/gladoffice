@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-faure-cantique-de-jean-racine",
+  "name": "Cantique de Jean Racine, Op. 11",
+  "popularity": 55,
+  "verification": "single-source",
+  "work": "Cantique de Jean Racine, Op. 11, for mixed choir and organ",
+  "composer": "Gabriel Fauré",
+  "description": "A serene hymn for four-part choir and organ, its flowing accompaniment under long, calm vocal lines. Suits reflection, services or quiet backgrounds.",
+  "sourceNote": "Cantique de Jean Racine, Op. 11, for mixed choir and organ. S A, T B, Orgue à tuyaux 1, Orgue à tuyaux 2, Orgue à tuyaux 3. From PDMX v9 / MuseScore 5818082; Cantique de Jean Racine - Fauré; archive mxl/11/1/QmT2FHqL8twBf7rtEkG1e4PRd6bQBreDcnVLBpZNXXXSTB.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk5/faure-cantique-de-jean-racine.gladmusic"
+}

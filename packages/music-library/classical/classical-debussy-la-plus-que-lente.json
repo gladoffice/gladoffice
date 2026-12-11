@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-debussy-la-plus-que-lente",
+  "name": "La plus que lente, L. 121",
+  "popularity": 38,
+  "verification": "single-source",
+  "work": "La plus que lente, valse for piano, L. 121",
+  "composer": "Claude Debussy",
+  "description": "A languid, swaying waltz for piano that lingers and stretches its tempo. Good for wistful, intimate or café-like moods.",
+  "sourceNote": "La plus que lente, valse for piano, L. 121. Piano 1, Piano 2. From PDMX v9 / MuseScore 5663924; Debussy Claude - La plus que lente; archive mxl/1/55/QmbYCixEYiqqLRZmHY18yk2pitQ4oMjzLmuLGN8EMFPRAx.mxl (CC0).",
+  "style": "early-20th-century",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk5/debussy-la-plus-que-lente.gladmusic"
+}

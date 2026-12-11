@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bruckner-pange-lingua",
+  "name": "Pange lingua, WAB 31",
+  "popularity": 15,
+  "verification": "single-source",
+  "work": "Pange lingua, WAB 31, for unaccompanied choir",
+  "composer": "Anton Bruckner",
+  "description": "A short unaccompanied hymn for four-part choir, austere and modal with a hushed, devotional mood. Good for services or quiet reflection.",
+  "sourceNote": "Pange lingua, WAB 31, for unaccompanied choir. S, A, T, B. From PDMX v9 / MuseScore 1807361; Bruckner - Pange Lingua; archive mxl/2/9/Qmca9HauCks8ASSExJc57owmaWhCCi1fo9vuhoPvXH2GpX.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk3/bruckner-pange-lingua.gladmusic"
+}

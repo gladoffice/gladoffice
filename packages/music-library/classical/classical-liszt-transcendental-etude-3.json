@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-liszt-transcendental-etude-3",
+  "name": "Paysage — Transcendental Étude No. 3, S. 139",
+  "popularity": 14,
+  "verification": "single-source",
+  "work": "Transcendental Étude No. 3 in F major (Paysage), S. 139",
+  "composer": "Franz Liszt",
+  "description": "A calm, pastoral concert étude for solo piano with flowing melody over gently rocking accompaniment. Good for quiet listening or advanced piano study.",
+  "sourceNote": "Transcendental Étude No. 3 in F major (Paysage), S. 139. Piano 1, Piano 2. From PDMX v9 / MuseScore 2204471; Paysage from Transcendental Études; archive mxl/2/31/QmcmpFpH9ugeoR9Djq7Ndk8DcPWg1LiBg7S4cNaLS9n4ys.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk5/liszt-transcendental-etude-3.gladmusic"
+}

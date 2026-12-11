@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-vivaldi-op3-11-siciliano",
+  "name": "Concerto in D minor, Op. 3 No. 11, RV 565, Siciliano",
+  "popularity": 25,
+  "verification": "single-source",
+  "work": "L'estro armonico, Op. 3 No. 11 in D minor, RV 565, Largo e spiccato (Siciliano)",
+  "composer": "Antonio Vivaldi",
+  "description": "A gently rocking siciliano for solo violin and strings in D minor, a plaintive melody over soft chords. Good for wistful, tender moments.",
+  "sourceNote": "L'estro armonico, Op. 3 No. 11 in D minor, RV 565, Largo e spiccato (Siciliano). Violin Concertante, Violin I di Ripieno, Violin II, Viola, Violoncello Concertante, Violoncello Ultimo. From PDMX v9 / MuseScore 5003960; Siciliano from L'Estro Armonico Op. 3 No. 11; archive mxl/1/20/QmbFwTwNtgfSs84AYUr58AYouQpZgEJ91qdzCHrGC5gHfC.mxl (CC0).",
+  "style": "baroque",
+  "key": "D minor",
+  "moods": ["calm", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk3/vivaldi-op3-11-siciliano.gladmusic"
+}

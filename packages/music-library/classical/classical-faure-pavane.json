@@ -3,6 +3,7 @@
   "id": "classical-faure-pavane",
   "name": "Pavane, Op. 50",
   "popularity": 80,
+  "verification": "single-source",
   "work": "Pavane, Op.50",
   "composer": "Gabriel Fauré",
   "description": "Flute, clarinet, horn and strings share this stately orchestral dance in F-sharp minor. Its flowing pace gives a slideshow or an event a reflective mood.",
@@ -11,6 +12,6 @@
   "moods": ["flowing", "reflective"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top200/faure-pavane.gladmusic",
+  "from": "reimport-a/faure-pavane.gladmusic",
   "key": "F# minor"
 }

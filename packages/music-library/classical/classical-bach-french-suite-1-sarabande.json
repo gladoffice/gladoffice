@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-french-suite-1-sarabande",
+  "name": "French Suite No. 1, BWV 812, III Sarabande",
+  "popularity": 20,
+  "verification": "single-source",
+  "work": "French Suite No. 1 in D minor, BWV 812, III Sarabande",
+  "composer": "Johann Sebastian Bach",
+  "description": "A slow, stately harpsichord sarabande in D minor, rich and expressive. Good for quiet, reflective moments.",
+  "sourceNote": "French Suite No. 1 in D minor, BWV 812, III Sarabande. Harpsichord 1, Harpsichord 2. From PDMX v9 / MuseScore 130144; BWV 812 French Suite I Sarabande; archive mxl/17/37/QmZPCMEUZNdyCEjZYttP9nAEoAHNDasCT7okuKvnyEikRy.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk2/bach-french-suite-1-sarabande.gladmusic"
+}

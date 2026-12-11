@@ -3,6 +3,7 @@
   "id": "classical-chopin-etude-ocean",
   "name": "Ocean Étude — Op. 25 No. 12",
   "popularity": 42,
+  "verification": "single-source",
   "work": "Étude in C minor, Op.25 No.12 (Ocean)",
   "composer": "Frédéric Chopin",
   "description": "Marked Molto allegro con fuoco, this C minor piano étude moves at a fiery pace. Its darker mood gives a game trailer both urgency and a reflective edge.",
@@ -11,6 +12,6 @@
   "moods": ["energetic", "reflective"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top500/chopin-etude-ocean.gladmusic",
+  "from": "reimport-a/chopin-etude-ocean.gladmusic",
   "key": "C minor"
 }

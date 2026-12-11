@@ -82,6 +82,7 @@ export function cutToBar(events: NoteEvent[], barLength: number): NoteEvent[] {
 const ATTACK_MARKS: (keyof NoteEvent)[] = [
   'art',
   'dyn',
+  'soundLevel',
   'hairpin',
   'hairpinText',
   'pedal',
@@ -94,6 +95,7 @@ const ATTACK_MARKS: (keyof NoteEvent)[] = [
   'lyric',
   'arp',
   'trem',
+  'extra',
 ]
 
 /** Durations that write exactly `ticks`: one value when there is one, else the fill. */

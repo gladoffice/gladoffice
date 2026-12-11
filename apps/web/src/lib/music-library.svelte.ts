@@ -4,7 +4,7 @@
  * Music card, the music editor's File menu or the address `#/music-lib`. Its view is a
  * chunk of its own (`@gladoffice/music-library/view`), loaded on first open.
  */
-import type { OfficeFile } from '@gladoffice/platform'
+import { mimeTypeForName, type OfficeFile } from '@gladoffice/platform'
 import { MUSIC_LIBRARY_ROUTE, musicLibraryParams } from '../file-kind'
 import { currentLang, t } from '../i18n/runtime.svelte'
 import { splitOrigin, withOrigin } from '../libraries'
@@ -110,6 +110,27 @@ export function libraryPieceFile(name: string, text: string): OfficeFile {
     mimeType: 'application/vnd.gladoffice.music+json',
     lastModified: Date.now(),
   }
+}
+
+/**
+ * Download (music-library.md, Download): a piece's file saved as every export, a save picker
+ * where the browser has one, else a download.
+ */
+export async function downloadLibraryFile({
+  name,
+  bytes,
+}: {
+  name: string
+  bytes: Uint8Array
+}): Promise<void> {
+  const { exportFromEditor } = await import('./workspace/save')
+  await exportFromEditor({
+    id: crypto.randomUUID(),
+    name,
+    bytes,
+    mimeType: mimeTypeForName(name),
+    lastModified: Date.now(),
+  })
 }
 
 /**

@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-toccata-bwv914-fugue",
+  "name": "Toccata in E minor, BWV 914, IV Fugue",
+  "popularity": 14,
+  "verification": "single-source",
+  "work": "Toccata in E minor, BWV 914, IV Fugue",
+  "composer": "Johann Sebastian Bach",
+  "description": "A driving three-voice keyboard fugue for piano in E minor with a restless, energetic subject. Good for study or tense, purposeful scenes.",
+  "sourceNote": "Toccata in E minor, BWV 914, IV Fugue. Grand Piano 1, Grand Piano 2. From PDMX v9 / MuseScore 2698796; Fugue in E Minor BWV 914 By Johann Sebastian Bach; archive mxl/0/16/QmaDECJnBTDT8H7Zx2Zvw9QJgD7m17qsxxEkRXKKUkvGfT.mxl (public-domain).",
+  "style": "baroque",
+  "key": "E minor",
+  "moods": ["flowing", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/bach-toccata-bwv914-fugue.gladmusic"
+}

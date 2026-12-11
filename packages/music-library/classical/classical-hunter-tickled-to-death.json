@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-hunter-tickled-to-death",
+  "name": "Tickled to Death",
+  "popularity": 15,
+  "verification": "single-source",
+  "work": "Tickled to Death, ragtime two-step",
+  "composer": "Charles Hunter",
+  "description": "A jaunty piano rag with a syncopated right hand over a steady oom-pah bass. Good for upbeat, playful or vintage-flavoured moments.",
+  "sourceNote": "Tickled to Death, ragtime two-step. Piano 1, Piano 2. From PDMX v9 / MuseScore 60000; Tickled to death; archive mxl/4/57/QmeZUBQB9jvrWsUdz2ErNpKvp8ut5m8nd3RBHFESYBFxJA.mxl (CC0).",
+  "style": "early-20th-century",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk3/hunter-tickled-to-death.gladmusic"
+}

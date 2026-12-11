@@ -75,30 +75,60 @@
         "measure": 45,
         "what": "onset moved by 1.75 ticks"
       },
-      { "kind": "approximated", "part": "upper", "measure": 45, "what": "end moved by 1.75 ticks" },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 45,
+        "what": "end moved by 1.75 ticks"
+      },
       {
         "kind": "approximated",
         "part": "upper",
         "measure": 47,
         "what": "onset moved by 1.75 ticks"
       },
-      { "kind": "approximated", "part": "upper", "measure": 47, "what": "end moved by 1.75 ticks" },
-      { "kind": "approximated", "part": "upper", "measure": 48, "what": "end moved by 5.75 ticks" },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 47,
+        "what": "end moved by 1.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 48,
+        "what": "end moved by 5.75 ticks"
+      },
       {
         "kind": "approximated",
         "part": "upper",
         "measure": 61,
         "what": "onset moved by 1.75 ticks"
       },
-      { "kind": "approximated", "part": "upper", "measure": 61, "what": "end moved by 1.75 ticks" },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 61,
+        "what": "end moved by 1.75 ticks"
+      },
       {
         "kind": "approximated",
         "part": "upper",
         "measure": 63,
         "what": "onset moved by 1.75 ticks"
       },
-      { "kind": "approximated", "part": "upper", "measure": 63, "what": "end moved by 1.75 ticks" },
-      { "kind": "approximated", "part": "upper", "measure": 64, "what": "end moved by 5.75 ticks" },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 63,
+        "what": "end moved by 1.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "measure": 64,
+        "what": "end moved by 5.75 ticks"
+      },
       {
         "kind": "approximated",
         "part": "lower",
@@ -110,33 +140,54 @@
         "measure": 43,
         "what": "onset moved by 1.75 ticks"
       },
-      { "kind": "approximated", "part": "lower", "measure": 43, "what": "end moved by 5.75 ticks" },
+      {
+        "kind": "approximated",
+        "part": "lower",
+        "measure": 43,
+        "what": "end moved by 5.75 ticks"
+      },
       {
         "kind": "approximated",
         "part": "lower",
         "measure": 43,
         "what": "onset moved by 1.75 ticks"
       },
-      { "kind": "approximated", "part": "lower", "measure": 43, "what": "end moved by 1.75 ticks" },
+      {
+        "kind": "approximated",
+        "part": "lower",
+        "measure": 43,
+        "what": "end moved by 1.75 ticks"
+      },
       {
         "kind": "approximated",
         "part": "lower",
         "measure": 59,
         "what": "onset moved by 1.75 ticks"
       },
-      { "kind": "approximated", "part": "lower", "measure": 59, "what": "end moved by 5.75 ticks" },
+      {
+        "kind": "approximated",
+        "part": "lower",
+        "measure": 59,
+        "what": "end moved by 5.75 ticks"
+      },
       {
         "kind": "approximated",
         "part": "lower",
         "measure": 59,
         "what": "onset moved by 1.75 ticks"
       },
-      { "kind": "approximated", "part": "lower", "measure": 59, "what": "end moved by 1.75 ticks" },
+      {
+        "kind": "approximated",
+        "part": "lower",
+        "measure": 59,
+        "what": "end moved by 1.75 ticks"
+      },
       {
         "kind": "dropped",
         "part": "Track 0",
         "measure": 1,
-        "what": "MIDI meta event 0x1 is not represented"
+        "what": "MIDI meta event 0x1 is not represented",
+        "explained": "harmless by rule: a MIDI meta event with no sound (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
@@ -164,6 +215,10 @@
       "from": "The Liberty Bell — piano version (John Philip Sousa, The John Church Company, 1893, 1893) · NEEDS REVIEW",
       "to": "The Liberty Bell"
     },
-    { "field": "composer", "from": null, "to": "John Philip Sousa" }
+    {
+      "field": "composer",
+      "from": null,
+      "to": "John Philip Sousa"
+    }
   ]
 }

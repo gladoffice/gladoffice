@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-partita-5-praeambulum",
+  "name": "Partita No. 5, BWV 829, I Praeambulum",
+  "popularity": 22,
+  "verification": "single-source",
+  "work": "Partita No. 5 in G major, BWV 829, I Praeambulum",
+  "composer": "Johann Sebastian Bach",
+  "description": "A bright, brisk harpsichord prelude in G major full of running scales and crossing hands. Good for study or a lively background.",
+  "sourceNote": "Partita No. 5 in G major, BWV 829, I Praeambulum. Harp 1, Harp 2. From PDMX v9 / MuseScore 130621; BWV 829 Partita V Praeambulum; archive mxl/6/55/QmNYMWS2o28EdjrPrDYpRTGUaFeNUhw1AKLBhEJn2mx8xY.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/bach-partita-5-praeambulum.gladmusic"
+}

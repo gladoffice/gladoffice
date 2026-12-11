@@ -61,13 +61,15 @@
         "kind": "approximated",
         "part": "Violoncello",
         "measure": 48,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Violoncello",
         "measure": 54,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       }
     ]
   },
@@ -77,7 +79,16 @@
       "from": "Cello Suite No.2, BWV 1008 — Prelude · NEEDS REVIEW",
       "to": "Cello Suite No. 2, BWV 1008, I Prelude"
     },
-    { "field": "composer", "from": null, "to": "Johann Sebastian Bach" },
-    { "field": "key", "from": "F major", "to": "D minor", "why": "Cello Suite No. 2 is in D minor" }
+    {
+      "field": "composer",
+      "from": null,
+      "to": "Johann Sebastian Bach"
+    },
+    {
+      "field": "key",
+      "from": "F major",
+      "to": "D minor",
+      "why": "Cello Suite No. 2 is in D minor"
+    }
   ]
 }

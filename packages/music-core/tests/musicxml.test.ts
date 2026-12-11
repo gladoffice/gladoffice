@@ -16,6 +16,7 @@ import { describe, expect, it } from 'vitest'
 import { importMusicXml as importWithMix, exportMusicXml } from '../src/interchange/musicxml'
 import { children, child, number, value } from '../src/interchange/musicxml-xml'
 import { musicXmlText, readXml } from '../src/interchange/musicxml-xml'
+import { playOrder } from '../src/arrange'
 import { checkScore } from '../src/check'
 import { MAX_BARS, MAX_TRACKS, parseMusicFile } from '../src/file'
 import {
@@ -41,12 +42,17 @@ const attrs =
   '<attributes><divisions>12</divisions><key><fifths>0</fifths></key><time><beats>4</beats><beat-type>4</beat-type></time></attributes>'
 const note = (extra = '') =>
   `<note><pitch><step>C</step><octave>4</octave></pitch><duration>12</duration><type>quarter</type>${extra}</note>`
-async function roundTrip(doc: MusicDoc) {
+/**
+ * Export and import again give the score back; the second import reports only what the
+ * first did, because kept elements are written as the source wrote them (Kept elements).
+ */
+async function roundTrip(doc: MusicDoc, first: { kind: string; what: string }[] = []) {
   const exported = exportMusicXml(doc)
   expect(exported.text).toContain('<!DOCTYPE score-partwise PUBLIC')
   expect(exported.report).toEqual([])
   const again = await importMusicXml(exported.text)
-  expect(again.report).toEqual([])
+  const before = new Set(first.map((r) => `${r.kind} ${r.what}`))
+  expect(again.report.filter((r) => !before.has(`${r.kind} ${r.what}`))).toEqual([])
   expect(again.doc).toEqual(doc)
   expect((await importMusicXml(exportMusicXml(again.doc).text)).doc).toEqual(doc)
 }
@@ -71,6 +77,82 @@ describe('MusicXML', () => {
     await expect(importMusicXml(twoParts)).rejects.toThrow(/64 tracks/)
     await expect(importMusicXml(score('<measure/>'.repeat(MAX_BARS + 1)))).rejects.toThrow(
       /4096 measures/,
+    )
+  })
+
+  it('music MusicXML takes a transposing part’s written key as its concert key', async () => {
+    const two = (clarinetFifths: number) =>
+      `<?xml version="1.0"?><score-partwise version="4.0"><part-list><score-part id="P1"><part-name>Clarinet in B♭</part-name></score-part><score-part id="P2"><part-name>Piano</part-name></score-part></part-list>` +
+      `<part id="P1"><measure number="1"><attributes><divisions>1</divisions><key><fifths>${clarinetFifths}</fifths></key><time><beats>2</beats><beat-type>4</beat-type></time><transpose><diatonic>-1</diatonic><chromatic>-2</chromatic></transpose></attributes>` +
+      `<note><pitch><step>D</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note><note><pitch><step>E</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note></measure></part>` +
+      `<part id="P2"><measure number="1"><attributes><divisions>1</divisions><key><fifths>0</fifths></key><time><beats>2</beats><beat-type>4</beat-type></time></attributes>` +
+      `<note><pitch><step>C</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note><note><pitch><step>D</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note></measure></part></score-partwise>`
+    const conflict = "conflicting key; first part's value used"
+    // D major written for a B-flat clarinet is C major sounding, as the piano writes it
+    const agreeing = await importMusicXml(two(2))
+    expect(agreeing.doc.global.key).toBe('C major')
+    expect(agreeing.report.map((n) => n.what)).not.toContain(conflict)
+    const [clarinet, piano] = agreeing.doc.tracks.map((t) =>
+      agreeing.doc.sections[0]!.bars[0]!.notes[t.id]!.map((e) => e.pitch),
+    )
+    // written D and E sound a whole tone lower: the piano's C and D
+    expect(clarinet).toEqual([60, 62])
+    expect(piano).toEqual([60, 62])
+    // a written C major for that clarinet is B-flat major sounding: a real disagreement
+    expect((await importMusicXml(two(0))).report.map((n) => n.what)).toContain(conflict)
+  })
+
+  it('music MusicXML drops what the file cannot hold instead of failing its own schema', async () => {
+    const half = (step: string, extra = '') =>
+      `<note><pitch><step>${step}</step><octave>4</octave></pitch><duration>24</duration><type>half</type>${extra}</note>`
+    // a two-note tremolo whose second note is missing from its voice and bar
+    const trem = await importMusicXml(
+      score(
+        `<measure number="1">${attrs}${half('C')}${half('E', '<notations><ornaments><tremolo type="start">3</tremolo></ornaments></notations>')}</measure>`,
+      ),
+    )
+    expect(trem.report.map((n) => n.what)).toContain('two-note tremolo without its second note')
+    expect(trem.doc.sections[0]!.bars[0]!.notes.track1!.some((e) => e.trem)).toBe(false)
+    // nine expression words at one note: eight are kept
+    const words = Array.from(
+      { length: 9 },
+      (_, i) => `<direction><direction-type><words>w${i}</words></direction-type></direction>`,
+    ).join('')
+    const many = await importMusicXml(
+      score(`<measure number="1">${attrs}${words}${note()}</measure>`),
+    )
+    expect(many.report.map((n) => n.what)).toContain('expression words beyond 8 at one note')
+    expect(many.doc.sections[0]!.bars[0]!.notes.track1![0]!.words).toHaveLength(8)
+  })
+
+  it('music MusicXML imports nested repeats', async () => {
+    const bar = (n: number, barline = '') =>
+      `<measure number="${n}">${n === 1 ? attrs : ''}${barline}<note><pitch><step>C</step><octave>4</octave></pitch><duration>48</duration><type>whole</type></note></measure>`
+    const forward = '<barline location="left"><repeat direction="forward"/></barline>'
+    const backward = '<barline location="right"><repeat direction="backward"/></barline>'
+    // |: 1 |: 2 :| 3 :|
+    const read = await importMusicXml(
+      score(bar(1, forward) + bar(2, forward + backward) + bar(3, backward)),
+    )
+    expect(read.report).toEqual([])
+    const bars = read.doc.sections[0]!.bars
+    expect(bars.map((b) => [b.repeatStart, b.repeatEnd])).toEqual([
+      [true, undefined],
+      [true, 2],
+      [undefined, 2],
+    ])
+    expect(playOrder(bars).map((p) => p.index + 1)).toEqual([1, 2, 2, 3, 1, 2, 2, 3])
+    await roundTrip(read.doc)
+    // what one bar cannot hold is still reported
+    const what = (body: string) =>
+      importMusicXml(score(body)).then((r) => r.report.map((n) => n.what))
+    const rightForward = '<barline location="right"><repeat direction="forward"/></barline>'
+    const leftBackward = '<barline location="left"><repeat direction="backward"/></barline>'
+    expect(await what(bar(1, rightForward) + bar(2, forward) + bar(3, backward))).toContain(
+      'two forward repeats on one bar; one is lost',
+    )
+    expect(await what(bar(1, forward + backward) + bar(2, leftBackward))).toContain(
+      'two backward repeats on one bar; one is lost',
     )
   })
 
@@ -183,8 +265,9 @@ describe('MusicXML', () => {
       'second ornament turn',
       'second ornament mordent',
     ])
+      // kept as written since 2026-12-11 (Kept elements)
       expect(report.filter((r) => r.what === what)).toEqual([
-        { kind: 'dropped', part: 'Piano', measure: 17, what },
+        { kind: 'kept', part: 'Piano', measure: 17, what },
       ])
     for (const what of ['slur', 'trill-mark', 'tremolo', 'ppp as pp', 'arpeggiate'])
       expect(report.some((r) => r.what === what)).toBe(false)
@@ -197,7 +280,7 @@ describe('MusicXML', () => {
       trem: { marks: 3 },
     })
     full(doc)
-    await roundTrip(doc)
+    await roundTrip(doc, report)
   })
   it('musicxml fills and reports unwritable timing mechanically', async () => {
     const xml = score(
@@ -211,7 +294,7 @@ describe('MusicXML', () => {
     expect(report.some((r) => r.what.includes('off-beat harmony'))).toBe(true)
     expect(report.some((r) => r.what.includes('unpitched'))).toBe(true)
     full(doc)
-    await roundTrip(doc)
+    await roundTrip(doc, report)
   })
   it('musicxml preserves short rests, dotted values, forward gaps and bar-end directions', async () => {
     const xml = score(
@@ -248,7 +331,7 @@ describe('MusicXML', () => {
     expect(report.filter((r) => r.what.includes('hairpin'))).toEqual([])
   })
 
-  it('musicxml reports ninth voices, nested tuplets and ambiguous ramps, and keeps partial chord ties', async () => {
+  it('musicxml reports ninth voices and nested tuplets, ramps a lone rit., and keeps partial chord ties', async () => {
     const voices = [1, 2, 3, 4, 5, 6, 7, 8, 9]
       .map(
         (v) =>
@@ -265,12 +348,16 @@ describe('MusicXML', () => {
       measure: 23,
       what: 'voice 9 beyond eight voices per staff',
     })
-    expect(report.some((r) => r.measure === 23 && r.what.includes('ambiguous rit.'))).toBe(true)
+    // a rit. with nothing after it slows to 0.75 × the tempo by the score's end
+    expect(doc.sections[0]!.bars[0]!.ramp).toEqual({
+      bpm: Math.round(doc.global.bpm * 0.75),
+      bars: 3,
+    })
     expect(report.some((r) => r.what.includes('partial chord ties'))).toBe(false)
     expect(Object.values(doc.sections[0]!.bars[1]!.notes)[0]![0]!.tie).toEqual([60])
     expect(report.some((r) => r.measure === 25 && r.what.includes('nested tuplets'))).toBe(true)
     full(doc)
-    await roundTrip(doc)
+    await roundTrip(doc, report)
   })
   it('musicxml reads timewise scores and guarded MXL containers', async () => {
     const xml = score(`<measure number="1">${attrs}${note()}${note()}${note()}${note()}</measure>`)
@@ -386,7 +473,7 @@ describe('MusicXML', () => {
         .map((s) => JSON.parse(s))
       expect(lines).toContainEqual({
         file: input,
-        kind: 'dropped',
+        kind: 'kept',
         part: 'Piano',
         measure: 17,
         what: 'second ornament turn',
@@ -502,7 +589,7 @@ describe('MusicXML', () => {
         })
         trackOffset += staves
       }
-      await roundTrip(result.doc)
+      await roundTrip(result.doc, result.report)
     },
   )
 })
@@ -576,10 +663,12 @@ describe('MusicXML schema 3 marks', () => {
     expect(events(doc, 2)[1]!.words).toEqual(['dolce'])
     expect(report.map((r) => [r.measure, r.kind, r.what])).toEqual([
       [1, 'approximated', 'pppppp as pppp'],
+      // played as soundLevel, so not kept
       [3, 'dropped', 'sound dynamics 82.22 disagrees with p'],
       [3, 'approximated', 'sfzp as sfp'],
-      [3, 'dropped', 'sound dynamics without a written dynamic'],
     ])
+    // a sound with no written dynamic is a level heard and not printed: velocity 54 is p–mp
+    expect(events(doc, 2)[3]!.soundLevel).toBe(0.45)
     const again = await importMusicXml(exportMusicXml(doc).text)
     expect(events(again.doc, 1).map((e) => e.dyn)).toEqual(['sfz', 'rfz', 'fzp', 'sfpp'])
     expect(events(again.doc, 2)[1]!.words).toEqual(['dolce'])
@@ -745,6 +834,16 @@ describe('MusicXML import fidelity (schema 4)', () => {
       [null, 96, '', ''],
     ])
     full(doc)
+    // a sound-only dynamic reaches every instrument of the staff, as a written one does
+    const heard = await importMusicXml(
+      xml
+        .replace('<dynamics><f/></dynamics>', '<words/>')
+        .replace(
+          '</direction-type></direction>',
+          '</direction-type><sound dynamics="54.44"/></direction>',
+        ),
+    )
+    expect([0, 1].map((t) => track(heard.doc, t)[0]!.soundLevel)).toEqual([0.4, 0.4])
     // an unpitched instrument without a General MIDI key plays a woodblock, reported once
     const bare = await importMusicXml(
       staves(

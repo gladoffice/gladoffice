@@ -49,7 +49,11 @@
     "status": "pending",
     "scoreIssues": [],
     "deviations": [
-      { "kind": "approximated", "part": "Track 2", "what": "GM Violin mapped to violin" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "what": "GM Violin mapped to violin"
+      },
       {
         "kind": "approximated",
         "part": "Track 2",
@@ -146,14 +150,24 @@
         "measure": 81,
         "what": "end moved by 12.125 ticks"
       },
-      { "kind": "approximated", "part": "Track 2", "measure": 92, "what": "end moved by 2 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 92,
+        "what": "end moved by 2 ticks"
+      },
       {
         "kind": "approximated",
         "part": "Track 2",
         "measure": 92,
         "what": "onset moved by 2 ticks"
       },
-      { "kind": "approximated", "part": "Track 2", "measure": 92, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 92,
+        "what": "end moved by 4 ticks"
+      },
       {
         "kind": "approximated",
         "part": "Track 2",
@@ -166,14 +180,23 @@
         "measure": 92,
         "what": "onset moved by 4 ticks"
       },
-      { "kind": "approximated", "part": "Track 2", "measure": 92, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 92,
+        "what": "end moved by 6 ticks"
+      },
       {
         "kind": "approximated",
         "part": "Track 2",
         "measure": 92,
         "what": "onset moved by 2 ticks"
       },
-      { "kind": "approximated", "part": "Track 3", "what": "GM Violin mapped to violin" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "what": "GM Violin mapped to violin"
+      },
       {
         "kind": "approximated",
         "part": "Track 3",
@@ -270,14 +293,24 @@
         "measure": 81,
         "what": "end moved by 12.125 ticks"
       },
-      { "kind": "approximated", "part": "Track 3", "measure": 92, "what": "end moved by 2 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 92,
+        "what": "end moved by 2 ticks"
+      },
       {
         "kind": "approximated",
         "part": "Track 3",
         "measure": 92,
         "what": "onset moved by 2 ticks"
       },
-      { "kind": "approximated", "part": "Track 3", "measure": 92, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 92,
+        "what": "end moved by 4 ticks"
+      },
       {
         "kind": "approximated",
         "part": "Track 3",
@@ -290,50 +323,69 @@
         "measure": 92,
         "what": "onset moved by 4 ticks"
       },
-      { "kind": "approximated", "part": "Track 3", "measure": 92, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 92,
+        "what": "end moved by 6 ticks"
+      },
       {
         "kind": "approximated",
         "part": "Track 3",
         "measure": 92,
         "what": "onset moved by 2 ticks"
       },
-      { "kind": "approximated", "part": "Track 4", "what": "GM Viola mapped to viola" },
-      { "kind": "approximated", "part": "Track 5", "what": "GM Cello mapped to cello" },
+      {
+        "kind": "approximated",
+        "part": "Track 4",
+        "what": "GM Viola mapped to viola"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 5",
+        "what": "GM Cello mapped to cello"
+      },
       {
         "kind": "dropped",
         "part": "Track 1",
         "measure": 1,
-        "what": "MIDI meta event 0x1 is not represented"
+        "what": "MIDI meta event 0x1 is not represented",
+        "explained": "harmless by rule: a MIDI meta event with no sound (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
         "part": "Track 2",
         "measure": 1,
-        "what": "MIDI meta event 0x4 is not represented"
+        "what": "MIDI meta event 0x4 is not represented",
+        "explained": "harmless by rule: a MIDI meta event with no sound (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
         "part": "Track 3",
         "measure": 1,
-        "what": "MIDI meta event 0x4 is not represented"
+        "what": "MIDI meta event 0x4 is not represented",
+        "explained": "harmless by rule: a MIDI meta event with no sound (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
         "part": "Track 4",
         "measure": 1,
-        "what": "MIDI meta event 0x4 is not represented"
+        "what": "MIDI meta event 0x4 is not represented",
+        "explained": "harmless by rule: a MIDI meta event with no sound (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
         "part": "Track 5",
         "measure": 1,
-        "what": "MIDI meta event 0x4 is not represented"
+        "what": "MIDI meta event 0x4 is not represented",
+        "explained": "harmless by rule: a MIDI meta event with no sound (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
         "part": "Track 1",
         "measure": 51,
-        "what": "MIDI meta event 0x6 is not represented"
+        "what": "MIDI meta event 0x6 is not represented",
+        "explained": "harmless by rule: a MIDI meta event with no sound (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
@@ -397,6 +449,10 @@
       "from": "Eine kleine Nachtmusik, K.525 — II Romanze · NEEDS REVIEW",
       "to": "Eine kleine Nachtmusik, K. 525, II Romanze"
     },
-    { "field": "composer", "from": null, "to": "Wolfgang Amadeus Mozart" }
+    {
+      "field": "composer",
+      "from": null,
+      "to": "Wolfgang Amadeus Mozart"
+    }
   ]
 }

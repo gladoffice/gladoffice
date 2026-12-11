@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-wtc2-fugue-8",
+  "name": "Fugue in D-sharp minor — The Well-Tempered Clavier II, BWV 877",
+  "popularity": 9,
+  "verification": "single-source",
+  "work": "Prelude and Fugue in D-sharp minor, BWV 877, Fugue",
+  "composer": "Johann Sebastian Bach",
+  "description": "A calm, flowing four-voice fugue for harpsichord in D-sharp minor, its lines moving in smooth, even steps. Good for study or quiet focus.",
+  "sourceNote": "Prelude and Fugue in D-sharp minor, BWV 877, Fugue. Harp 1, Harp 2. From PDMX v9 / MuseScore 131064; BWV 877 The Well-Tempered Clavier Part II Fuga VIII; archive mxl/12/39/QmUQ7SzFLr7AVr3vagapTwT2RreU6epy8qpb1Ncpb7arN3.mxl (CC0).",
+  "style": "baroque",
+  "key": "D# minor",
+  "moods": ["flowing", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/bach-wtc2-fugue-8.gladmusic"
+}

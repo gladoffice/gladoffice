@@ -64,7 +64,16 @@
       "from": "Invention No.13 in A minor, BWV 784 · NEEDS REVIEW",
       "to": "Invention No. 13 in A minor, BWV 784"
     },
-    { "field": "composer", "from": null, "to": "Johann Sebastian Bach" },
-    { "field": "key", "from": "C major", "to": "A minor", "why": "Invention No. 13 is in A minor" }
+    {
+      "field": "composer",
+      "from": null,
+      "to": "Johann Sebastian Bach"
+    },
+    {
+      "field": "key",
+      "from": "C major",
+      "to": "A minor",
+      "why": "Invention No. 13 is in A minor"
+    }
   ]
 }

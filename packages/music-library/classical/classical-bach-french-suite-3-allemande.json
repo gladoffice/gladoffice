@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-french-suite-3-allemande",
+  "name": "French Suite No. 3, BWV 814, I Allemande",
+  "popularity": 12,
+  "verification": "single-source",
+  "work": "French Suite No. 3 in B minor, BWV 814, I Allemande",
+  "composer": "Johann Sebastian Bach",
+  "description": "A serious, flowing allemande for harpsichord in B minor, its voices interlaced. Good for focused study or a reflective background.",
+  "sourceNote": "French Suite No. 3 in B minor, BWV 814, I Allemande. Harpsichord 1, Harpsichord 2. From PDMX v9 / MuseScore 130160; BWV 814 French Suite III Allemande; archive mxl/16/10/QmYAv5TriUidV4DQsjZ7EgGCRXcmEP6gJL5Femz46KTMbu.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk2/bach-french-suite-3-allemande.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-beethoven-abschiedsgesang-woo102",
+  "name": "Abschiedsgesang, WoO 102",
+  "popularity": 6,
+  "verification": "single-source",
+  "work": "Abschiedsgesang, WoO 102, for two tenors and bass",
+  "composer": "Ludwig van Beethoven",
+  "description": "A tender farewell song for unaccompanied male trio of two tenors and bass, warm and lyrical. Suits partings, toasts or quiet ensemble singing.",
+  "sourceNote": "Abschiedsgesang, WoO 102, for two tenors and bass. T1, T2, B. From PDMX v9 / MuseScore 5913258; Abschiedsgesang; archive mxl/11/39/QmTQuxkVzqDEu9g3Gny9JBMDjwHdVKTQyoeBgFtGEX8Kwq.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk4/beethoven-abschiedsgesang-woo102.gladmusic"
+}

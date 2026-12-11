@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-christmas-oratorio-62",
+  "name": "Nun mögt ihr stolzen Feinde schrecken — Christmas Oratorio, BWV 248, No. 62",
+  "popularity": 12,
+  "verification": "single-source",
+  "work": "Christmas Oratorio, BWV 248, Part VI, No. 62 Aria: Nun mögt ihr stolzen Feinde schrecken",
+  "composer": "Johann Sebastian Bach",
+  "description": "A bold aria for tenor with two oboes d'amore, cello and harpsichord continuo, defiant and vigorous. Good for festive or triumphant scenes.",
+  "sourceNote": "Christmas Oratorio, BWV 248, Part VI, No. 62 Aria: Nun mögt ihr stolzen Feinde schrecken. Oboe d'amore I, Oboe d'amore II, Tenor Solo, Violoncello, Continuo. From PDMX v9 / MuseScore 388811; Aria: Nun mögt ihr stolzen Feinde schrecken (BWV 248 Part 6); archive mxl/10/41/QmSRc19b8cx8GaDDkMVRkqfgV3PBBVMSWSDicWQnQ9M2Jf.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/bach-christmas-oratorio-62.gladmusic"
+}

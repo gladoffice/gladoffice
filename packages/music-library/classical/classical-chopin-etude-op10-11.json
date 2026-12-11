@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-chopin-etude-op10-11",
+  "name": "Étude in E-flat major, Op. 10 No. 11",
+  "popularity": 18,
+  "verification": "single-source",
+  "work": "Étude in E-flat major, Op. 10 No. 11",
+  "composer": "Frédéric Chopin",
+  "description": "A harp-like piano étude in E-flat major, built from wide rolled chords under a lyrical melody. Suits calm, shimmering moods.",
+  "sourceNote": "Étude in E-flat major, Op. 10 No. 11. 鋼琴 1, 鋼琴 2. From PDMX v9 / MuseScore 6043049; Frédéric Chopin: Étude in E-flat major Op.10 No.11 Arpeggio; archive mxl/0/18/QmaEgZXZy9V3eyonPSnvtFCifub5J155xqkyZUU5dRnggY.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk5/chopin-etude-op10-11.gladmusic"
+}

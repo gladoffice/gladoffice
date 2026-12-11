@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-little-prelude-bwv930",
+  "name": "Little Prelude in G minor, BWV 930",
+  "popularity": 18,
+  "verification": "single-source",
+  "work": "Little Prelude in G minor, BWV 930",
+  "composer": "Johann Sebastian Bach",
+  "description": "A lilting little keyboard prelude for harpsichord in G minor in two voices, gently melancholy. Good for study and quiet background.",
+  "sourceNote": "Little Prelude in G minor, BWV 930. Harpsichord 1, Harpsichord 2. From PDMX v9 / MuseScore 131315; BWV 930 Little Prelude in G minor; archive mxl/16/36/QmYp159gyCHqsYE4LGvKgAcD76tkpKw2pedBz5kodJAeH3.mxl (CC0).",
+  "style": "baroque",
+  "key": "G minor",
+  "moods": ["energetic", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk2/bach-little-prelude-bwv930.gladmusic"
+}

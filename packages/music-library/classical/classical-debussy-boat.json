@@ -3,6 +3,7 @@
   "id": "classical-debussy-boat",
   "name": "En bateau — Petite suite, I",
   "popularity": 55,
+  "verification": "single-source",
   "work": "Petite suite — I En bateau",
   "composer": "Claude Debussy",
   "description": "Four hands share one piano in this G major suite opener. Its bright, rocking 6/8 rhythm suits a travel vlog or a sequence of slides.",
@@ -11,5 +12,5 @@
   "moods": ["flowing", "bright"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top500/debussy-boat.gladmusic"
+  "from": "reimport-a/debussy-boat.gladmusic"
 }

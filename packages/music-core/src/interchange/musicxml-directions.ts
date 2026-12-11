@@ -2,6 +2,7 @@
 /** Directions, harmony and key/time values shared by import and export. */
 import {
   DYNAMICS,
+  DYNAMIC_LEVELS,
   isAccentDynamic,
   type Bar,
   type Dynamic,
@@ -9,7 +10,8 @@ import {
   type TimeSig,
 } from '../model'
 import { child, children, descendants, number, value, type Xml } from './musicxml-xml'
-import { type Report } from './musicxml-notes'
+import { type Lost, type Report } from './musicxml-notes'
+import { RESTORE_WORDS } from './musicxml-tempo'
 
 export const MAJOR_KEYS = [
   'Cb',
@@ -45,8 +47,15 @@ export const MINOR_KEYS = [
   'D#',
   'A#',
 ]
-export function readKey(node: Xml, report: Report): string {
-  const fifths = number(node, 'fifths')
+/** The fifths a key moves when a part sounds `semitones` from where it is written. */
+export function concertShift(semitones: number): number {
+  const shift = (((Math.round(semitones) * 7) % 12) + 12) % 12
+  return shift > 6 ? shift - 12 : shift
+}
+
+/** The key a `<key>` names, moved by `shift` fifths (a transposing part's concert key). */
+export function readKey(node: Xml, report: Report, shift = 0): string {
+  const fifths = number(node, 'fifths') + shift
   const mode = value(node, 'mode') || 'major'
   if (!child(node, 'fifths')) report('approximated', 'nontraditional key replaced by C major')
   if (mode !== 'major' && mode !== 'minor') report('approximated', `${mode} key mode as major`)
@@ -84,16 +93,18 @@ function readDynamic(name: string, report: Report): Dynamic | undefined {
         ? 'sfp'
         : undefined
   if (dyn) report('approximated', `${name} as ${dyn}`)
-  else report('dropped', `dynamic ${name}`)
   return dyn
 }
 /**
  * A `<dynamics>` element: its dynamic (the last one when there are several, reported)
- * and the words written with it as other-dynamics (parentheses are presentation).
+ * and the words written with it as other-dynamics (parentheses are presentation). A
+ * dynamic it cannot read goes to `lose` (Kept MusicXML elements); the earlier of two is not
+ * kept, since written back it would take the event's dynamic on the next import.
  */
 export function readDynamics(
   node: Xml | undefined,
   report: Report,
+  lose: (mark: Xml, ...what: string[]) => void,
 ): { dyn?: Dynamic; words: string[] } {
   const out: { dyn?: Dynamic; words: string[] } = { words: [] }
   for (const mark of node?.children ?? []) {
@@ -107,7 +118,10 @@ export function readDynamics(
         continue
       }
     } else dyn = readDynamic(mark.name, report)
-    if (!dyn) continue
+    if (!dyn) {
+      lose(mark, `dynamic ${mark.name}`)
+      continue
+    }
     if (out.dyn && out.dyn !== dyn) report('approximated', 'simultaneous dyn marks; last used')
     out.dyn = dyn
   }
@@ -126,6 +140,27 @@ const NOMINAL: [string, number][] = [
   ['fff', 126],
   ['ffff', 127],
 ]
+const NOMINAL_LEVELS = NOMINAL.map(([name, v]) => [v, DYNAMIC_LEVELS[name as 'p']] as const)
+/** The level a `<sound dynamics>` plays at, through the nominal velocities (Played tempo). */
+export function soundLevel(dynamics: number): number {
+  const v = dynamics * 0.9
+  let [x0, y0] = [0, 0]
+  for (const [x1, y1] of NOMINAL_LEVELS) {
+    if (v <= x1)
+      return Math.round((y0 + ((y1 - y0) * Math.max(0, v - x0)) / (x1 - x0)) * 1000) / 1000
+    ;[x0, y0] = [x1, y1]
+  }
+  return y0
+}
+/** The `<sound dynamics>` that reads back as `level` (export). */
+export function soundDynamics(level: number): number {
+  let [x0, y0] = [0, 0]
+  for (const [x1, y1] of NOMINAL_LEVELS) {
+    if (level <= y1) return +((x0 + ((x1 - x0) * (level - y0)) / (y1 - y0)) / 0.9).toFixed(4)
+    ;[x0, y0] = [x1, y1]
+  }
+  return +(x0 / 0.9).toFixed(4)
+}
 /** Whether a `<sound dynamics>` value agrees with the written dynamic. */
 function soundAgrees(dyn: Dynamic, dynamics: number): boolean {
   const velocity = dynamics * 0.9
@@ -149,7 +184,15 @@ const ACCIDENTAL_WORDS: Record<string, number> = {
 const CRESC = /\b(?:cresc(?:endo)?|dim(?:in(?:uendo)?)?|decresc(?:endo)?)\b\.?/i
 export type DirectionMarks = Pick<
   NoteEvent,
-  'dyn' | 'hairpin' | 'pedal' | 'hairpinText' | 'tech' | 'ottava' | 'words' | 'rehearsal'
+  | 'dyn'
+  | 'hairpin'
+  | 'pedal'
+  | 'hairpinText'
+  | 'tech'
+  | 'ottava'
+  | 'words'
+  | 'rehearsal'
+  | 'soundLevel'
 > & {
   /** an accidental written as words: the ornament's (import only) */
   ornAcc?: number
@@ -161,11 +204,23 @@ export interface DirectionMark {
   report: Report
   voice: string
   skipGrace: number
+  /** the level the part's staves without dynamics take from it (`<sound dynamics>`) */
+  heard?: number
+  /** the `<direction>` and, per mark, the direction type it came from, kept if it is lost */
+  node?: Xml
+  sources?: Partial<Record<keyof DirectionMarks, Xml[]>>
 }
 export interface DirectionResult {
   marks: DirectionMark[]
+  /** what the model does not hold: a direction type's path, or a `<sound>` of its own */
+  lost: Lost[]
   tempo?: number
   ramp?: 'rit' | 'accel'
+  /** dashes start with the rit. or accel. */
+  rampDashes?: true
+  restore?: 'a tempo' | 'tempo I'
+  /** the level of its `<sound dynamics>` */
+  heard?: number
   fields: Partial<Bar>
   /** the dashes after a text crescendo stop here */
   dashesStop?: boolean
@@ -191,20 +246,43 @@ export function mergeMark<T>(key: string, before: T | undefined, next: T): T | u
   return undefined
 }
 
+/** The words one event can hold (the file's limit, eight), the rest reported dropped. */
+export function keptWords(words: string[], report: Report): string[] {
+  if (words.length <= MAX_WORDS) return words
+  report('dropped', `expression words beyond ${MAX_WORDS} at one note`)
+  return words.slice(0, MAX_WORDS)
+}
+const MAX_WORDS = 8
+
 export function readDirection(node: Xml, at: number, report: Report): DirectionResult {
-  const result: DirectionResult = { marks: [], fields: {}, staff: value(node, 'staff') || '1' }
+  const result: DirectionResult = {
+    marks: [],
+    lost: [],
+    fields: {},
+    staff: value(node, 'staff') || '1',
+  }
   const marks: DirectionMark['marks'] = {}
+  const sources: NonNullable<DirectionMark['sources']> = {}
+  let path: Xml[] = []
+  const lose = (...what: string[]) => result.lost.push({ path, what })
   const set = <K extends keyof typeof marks>(key: K, v: NonNullable<(typeof marks)[K]>) => {
     const merged = mergeMark(key, marks[key], v)
+    // the loser of a collision inside one direction is not kept: written back as a direction
+    // of its own it would collide on the next import instead (Kept elements)
     if (merged === undefined) report('approximated', `simultaneous ${key} marks; last used`)
-    marks[key] = merged ?? v
+    marks[key] =
+      key === 'words' ? (keptWords((merged ?? v) as string[], report) as typeof v) : (merged ?? v)
+    sources[key] = path
   }
-  const types = children(node, 'direction-type').flatMap((t) => t.children)
-  const dashesStart = types.some((m) => m.name === 'dashes' && m.attrs.type === 'start')
+  const types = children(node, 'direction-type').flatMap((t) => t.children.map((m) => [t, m]))
+  const dashesStart = types.some(([, m]) => m!.name === 'dashes' && m!.attrs.type === 'start')
   let rampWords: string | undefined
-  for (const mark of types) {
+  for (const [type, mark] of types as [Xml, Xml][]) {
+    path = [type, mark]
     if (mark.name === 'dynamics') {
-      const read = readDynamics(mark, report)
+      const read = readDynamics(mark, report, (m, ...what) =>
+        result.lost.push({ path: [type, mark, m], what }),
+      )
       if (read.dyn) set('dyn', read.dyn)
       if (read.words.length) set('words', read.words)
     } else if (mark.name === 'wedge') {
@@ -213,7 +291,7 @@ export function readDirection(node: Xml, at: number, report: Report): DirectionR
         report('approximated', 'niente hairpin uses the nearest supported dynamic level')
       if (t === 'crescendo' || t === 'diminuendo' || t === 'stop')
         set('hairpin', t === 'stop' ? 'end' : t === 'crescendo' ? 'cresc' : 'dim')
-      else if (t !== 'continue') report('dropped', `wedge ${t}`)
+      else if (t !== 'continue') lose(`wedge ${t}`)
     } else if (mark.name === 'pedal') {
       const t = mark.attrs.type
       if (['start', 'resume', 'sostenuto', 'stop', 'discontinue', 'change'].includes(t ?? '')) {
@@ -222,17 +300,20 @@ export function readDirection(node: Xml, at: number, report: Report): DirectionR
           t === 'stop' || t === 'discontinue' ? 'up' : t === 'change' ? 'change' : 'down',
         )
         if (t === 'sostenuto') report('approximated', 'sostenuto as sustain pedal')
-      } else if (t !== 'continue') report('dropped', `pedal ${t}`)
+      } else if (t !== 'continue') lose(`pedal ${t}`)
     } else if (mark.name === 'segno' || mark.name === 'coda') result.fields[mark.name] = true
     else if (mark.name === 'words') {
       const words = value(mark).replace(/\s+/g, ' ').trim()
       if (!words) continue
-      if (/^(rit(?:ardando)?|rall(?:entando)?)\.?$/i.test(words)) {
+      if (/^(rit(?:ard(?:ando)?)?|rall(?:entando)?)\.?$/i.test(words)) {
         result.ramp = 'rit'
         rampWords = words
       } else if (/^accel(?:erando)?\.?$/i.test(words)) {
         result.ramp = 'accel'
         rampWords = words
+      } else if (RESTORE_WORDS.test(words)) {
+        result.restore = /^a/i.test(words) ? 'a tempo' : 'tempo I'
+        set('words', [words])
       } else if (CRESC.test(words)) {
         const word = words.match(CRESC)![0]
         const kind = /^cresc/i.test(word) ? 'cresc' : 'dim'
@@ -241,10 +322,13 @@ export function readDirection(node: Xml, at: number, report: Report): DirectionR
           text: words.slice(0, 40),
           ...(dashesStart ? { dashes: true as const } : {}),
         }
+        sources.hairpinText = path
       } else if (/\bpizz(?:\.|icato\b)?/i.test(words)) set('tech', 'pizz')
       else if (/^arco\b/i.test(words)) set('tech', 'arco')
-      else if (words in ACCIDENTAL_WORDS) marks.ornAcc = ACCIDENTAL_WORDS[words]
-      else if (/D\.?\s*C\.?/i.test(words)) {
+      else if (words in ACCIDENTAL_WORDS) {
+        marks.ornAcc = ACCIDENTAL_WORDS[words]
+        sources.ornAcc = path
+      } else if (/D\.?\s*C\.?/i.test(words)) {
         result.fields.jump = 'dc'
         if (/fine/i.test(words)) report('dropped', 'al Fine text; requires a separate Fine mark')
       } else if (/D\.?\s*S\.?/i.test(words)) result.fields.jump = 'ds'
@@ -260,13 +344,14 @@ export function readDirection(node: Xml, at: number, report: Report): DirectionR
       if (t === 'stop') set('ottava', 'end')
       else if ((t === 'down' || t === 'up') && (size === 8 || size === 15))
         set('ottava', t === 'down' ? (size === 8 ? '8va' : '15ma') : size === 8 ? '8vb' : '15mb')
-      else if (t !== 'continue') report('dropped', `octave-shift ${t} ${size}`)
+      else if (t !== 'continue') lose(`octave-shift ${t} ${size}`)
     } else if (mark.name === 'dashes') {
       // dashes extend a text crescendo (or a rit.); they are drawn with it
       if (mark.attrs.type === 'stop') result.dashesStop = true
     } else if (mark.name === 'other-direction' && /^gladoffice:ramp:/.test(value(mark))) {
-      const [, , bpm, bars] = value(mark).split(':')
+      const [, , bpm, bars, at] = value(mark).split(':')
       result.fields.ramp = { bpm: Number(bpm), bars: Number(bars) }
+      if (at !== undefined) result.fields.ramp.at = Number(at)
     } else if (mark.name === 'metronome') {
       const bpm = number(mark, 'per-minute')
       const base = {
@@ -280,13 +365,23 @@ export function readDirection(node: Xml, at: number, report: Report): DirectionR
       }[value(mark, 'beat-unit')]
       if (bpm > 0 && base)
         result.tempo = ((bpm * 4) / base) * (2 - 2 ** -children(mark, 'beat-unit-dot').length)
-      else report('dropped', 'unsupported metronome relation')
-    } else report('dropped', mark.name)
+      else lose('unsupported metronome relation')
+    } else lose(mark.name)
   }
   for (const sound of [...children(node, 'sound')])
     readSound(sound, result, report, marks.dyn ?? null)
   if (result.pedal && !marks.pedal) marks.pedal = result.pedal
+  if (result.heard !== undefined && !marks.dyn) marks.soundLevel = result.heard
+  // the other staves take the written level, so both hands play alike; an accent changes none
+  const heard = marks.dyn
+    ? isAccentDynamic(marks.dyn)
+      ? undefined
+      : result.heard !== undefined
+        ? DYNAMIC_LEVELS[marks.dyn as 'p']
+        : undefined
+    : result.heard
   if (rampWords) result.rampWords = rampWords
+  if (rampWords && dashesStart) result.rampDashes = true
   if (Object.keys(marks).length)
     result.marks.push({
       at,
@@ -295,6 +390,9 @@ export function readDirection(node: Xml, at: number, report: Report): DirectionR
       skipGrace: 0,
       marks,
       report,
+      ...(heard === undefined ? {} : { heard }),
+      node,
+      sources,
     })
   if (result.fields.ramp) delete result.ramp
   return result
@@ -310,10 +408,20 @@ export function readSound(
   report: Report,
   written?: Dynamic | null,
 ): void {
+  // what it cannot read is kept as a `<sound>` of its own (Kept MusicXML elements)
+  const attrs: Record<string, string> = {}
+  const what: string[] = []
+  const lose = (key: string, v: string, text: string) => {
+    attrs[key] = v
+    what.push(text)
+  }
   for (const [key, v] of Object.entries(sound.attrs)) {
     if (key === 'dynamics') {
-      if (!written) report('dropped', 'sound dynamics without a written dynamic')
-      else if (!soundAgrees(written, Number(v)))
+      // the model plays it (`soundLevel`), so it is not kept
+      const dynamics = Number(v)
+      if (!(dynamics >= 0)) report('dropped', `sound dynamics ${v}`)
+      else result.heard = soundLevel(dynamics)
+      if (written && dynamics >= 0 && !soundAgrees(written, dynamics))
         report('dropped', `sound dynamics ${v} disagrees with ${written}`)
       continue
     }
@@ -335,9 +443,11 @@ export function readSound(
     else if (key === 'tocoda') result.fields.toCoda = true
     else if (key === 'segno') result.fields.segno = true
     else if (key === 'coda') result.fields.coda = true
-    else if (!['divisions'].includes(key)) report('dropped', `sound ${key}`)
+    else if (!['divisions'].includes(key)) lose(key, v, `sound ${key}`)
   }
-  for (const n of sound.children) if (n.name !== 'offset') report('dropped', `sound ${n.name}`)
+  const kept = sound.children.filter((n) => n.name !== 'offset')
+  what.push(...kept.map((n) => `sound ${n.name}`))
+  if (what.length) result.lost.push({ path: [{ ...sound, attrs, children: kept }], what })
 }
 
 const KINDS: Record<string, string> = {

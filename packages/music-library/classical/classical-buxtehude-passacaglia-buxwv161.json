@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-buxtehude-passacaglia-buxwv161",
+  "name": "Passacaglia in D minor, BuxWV 161",
+  "popularity": 18,
+  "verification": "single-source",
+  "work": "Passacaglia in D minor, BuxWV 161",
+  "composer": "Dietrich Buxtehude",
+  "description": "A solemn organ passacaglia on a repeating bass line, the variations above it growing in richness. Suits contemplative listening or sacred settings.",
+  "sourceNote": "Passacaglia in D minor, BuxWV 161. Organ 1, Organ 2, Organ 3. From PDMX v9 / MuseScore 5135608; Buxtehude - Passacaglia in D Minor. BuxWV 161. {Professional production score.}; archive mxl/5/51/QmfW5FCV4bZSpCW4PSaEz1JDvV3aZXeitaMEuF1Y9pmdUw.mxl (CC0).",
+  "style": "baroque",
+  "key": "D minor",
+  "moods": ["energetic", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/buxtehude-passacaglia-buxwv161.gladmusic"
+}

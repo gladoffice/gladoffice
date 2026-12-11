@@ -3,6 +3,7 @@
   "id": "classical-redner-bethlehem",
   "name": "O Little Town of Bethlehem (ST. LOUIS)",
   "popularity": 64,
+  "verification": "single-source",
   "work": "O Little Town of Bethlehem (ST. LOUIS)",
   "composer": "Lewis Redner",
   "description": "Choir alone carries this gentle carol in F major. Its slow, even pulse makes a calm accompaniment for an event or a children's slideshow.",
@@ -15,5 +16,5 @@
     "midi-2-2": "Soprano and alto",
     "midi-3-3": "Tenor and bass"
   },
-  "from": "top200/redner-bethlehem.gladmusic"
+  "from": "reimport-a/redner-bethlehem.gladmusic"
 }

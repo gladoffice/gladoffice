@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-beethoven-nei-campi-2",
+  "name": "Nei campi e nelle selve, WoO 99 (second setting)",
+  "popularity": 5,
+  "verification": "single-source",
+  "work": "Italian partsong Nei campi e nelle selve, WoO 99, second setting",
+  "composer": "Ludwig van Beethoven",
+  "description": "A pastoral unaccompanied partsong for four-part choir, light and graceful. Suits choir study or a calm background.",
+  "sourceNote": "Italian partsong Nei campi e nelle selve, WoO 99, second setting. S A, T B. From PDMX v9 / MuseScore 3582621; Nei campi e nelle selve (Zweite Komposition); archive mxl/1/29/QmbKbqPjKFS1161Ji6TaDPx3kXa8XjEDFQHxi71FLiRnL6.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk3/beethoven-nei-campi-2.gladmusic"
+}

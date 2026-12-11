@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-purcell-if-all-be-true",
+  "name": "If All Be True That I Do Think",
+  "popularity": 7,
+  "verification": "single-source",
+  "work": "If all be true that I do think, catch for three voices",
+  "composer": "Henry Purcell",
+  "description": "A short, jovial drinking catch for three unaccompanied voices, each entering in turn with the same tune. Good for informal singing or a light-hearted moment.",
+  "sourceNote": "If all be true that I do think, catch for three voices. I, II, III. From PDMX v9 / MuseScore 2083646; If all be true that I do think (Purcell) Kanon; archive mxl/12/13/QmUcYpMA93F8C586WRccZ74q5QKGfkX5p5r4nfvNFTGA9T.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk4/purcell-if-all-be-true.gladmusic"
+}

@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-buxtehude-chaconne-buxwv159",
+  "name": "Chaconne in C minor, BuxWV 159",
+  "popularity": 20,
+  "verification": "single-source",
+  "work": "Chaconne in C minor, BuxWV 159",
+  "composer": "Dietrich Buxtehude",
+  "description": "A solemn organ chaconne in C minor, a repeating bass under ever-changing variations for manuals and pedal. Good for grave, contemplative moments.",
+  "sourceNote": "Chaconne in C minor, BuxWV 159. Pipe Organ 1, Pipe Organ 2, Pipe Organ 3. From PDMX v9 / MuseScore 5699070; Buxtehude - Chaconne in C Minor. BuxWV 159. {Professional production full score.}; archive mxl/9/34/QmRN9NdQbsAnqCRWyMwHejPgyJpSdo5rYv7NXCa1BWQQ3d.mxl (CC0).",
+  "style": "baroque",
+  "key": "C minor",
+  "moods": ["flowing", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk3/buxtehude-chaconne-buxwv159.gladmusic"
+}

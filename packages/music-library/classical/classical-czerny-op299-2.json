@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-czerny-op299-2",
+  "name": "The School of Velocity, Op. 299 No. 2",
+  "popularity": 18,
+  "verification": "single-source",
+  "work": "The School of Velocity, Op. 299, No. 2",
+  "composer": "Carl Czerny",
+  "description": "A quick, even-flowing piano study of running scales and figures. Good for practice or a busy, upbeat background.",
+  "sourceNote": "The School of Velocity, Op. 299, No. 2. Piano 1, Piano 2. From PDMX v9 / MuseScore 55816; Czerny - School Of Velocity - Op. 299 No. 2; archive mxl/12/8/QmU9SDE1zj64UvBxWuhxmoRyZEJvRUykLjmMy1vFutv8va.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk2/czerny-op299-2.gladmusic"
+}

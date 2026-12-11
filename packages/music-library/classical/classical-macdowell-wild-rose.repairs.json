@@ -57,7 +57,8 @@
         "kind": "approximated",
         "part": "Piano",
         "measure": 41,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       }
     ]
   },
@@ -67,6 +68,10 @@
       "from": "Woodland Sketches, Op.51 — I To a Wild Rose · NEEDS REVIEW",
       "to": "To a Wild Rose — Woodland Sketches, Op. 51, I"
     },
-    { "field": "composer", "from": "Edward Mac Dowell (1800-1906)", "to": "Edward MacDowell" }
+    {
+      "field": "composer",
+      "from": "Edward Mac Dowell (1800-1906)",
+      "to": "Edward MacDowell"
+    }
   ]
 }

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-french-suite-3-anglaise",
+  "name": "French Suite No. 3, BWV 814, Anglaise",
+  "popularity": 18,
+  "verification": "single-source",
+  "work": "French Suite No. 3 in B minor, BWV 814, Anglaise",
+  "composer": "Johann Sebastian Bach",
+  "description": "A brisk, spirited keyboard dance for harpsichord in B minor with a bouncing rhythm. Good for study and lively period scenes.",
+  "sourceNote": "French Suite No. 3 in B minor, BWV 814, Anglaise. Harpsichord 1, Harpsichord 2. From PDMX v9 / MuseScore 130178; BWV 814 French Suite III Anglaise; archive mxl/9/55/QmRYbbJ2CznDWimv4z4TF2xeZWPVb8aDi9TXCzp4yUB7RC.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk2/bach-french-suite-3-anglaise.gladmusic"
+}

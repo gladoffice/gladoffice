@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-little-prelude-bwv933",
+  "name": "Little Prelude in C major, BWV 933",
+  "popularity": 30,
+  "verification": "single-source",
+  "work": "Little Prelude in C major, BWV 933 (Six Little Preludes, No. 1)",
+  "composer": "Johann Sebastian Bach",
+  "description": "A short, cheerful keyboard prelude for harpsichord in C major, its two voices moving in easy flowing lines. Good for study or light background.",
+  "sourceNote": "Little Prelude in C major, BWV 933 (Six Little Preludes, No. 1). Harp 1, Harp 2. From PDMX v9 / MuseScore 131303; BWV 933 Little Prelude in C major; archive mxl/1/13/QmbcajysoxUpS5rq1zJMhGPA8rZKQYZi8CXwptyvmcZiRA.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/bach-little-prelude-bwv933.gladmusic"
+}

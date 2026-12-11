@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-paganini-caprice-3",
+  "name": "Caprice No. 3 in E minor, Op. 1",
+  "popularity": 15,
+  "verification": "single-source",
+  "work": "24 Caprices for Solo Violin, Op. 1, No. 3 in E minor",
+  "composer": "Niccolò Paganini",
+  "description": "A caprice for solo violin in E minor, a brooding octave opening framing a quick, restless middle section. Good for dramatic or mysterious moments.",
+  "sourceNote": "24 Caprices for Solo Violin, Op. 1, No. 3 in E minor. Violin. From PDMX v9 / MuseScore 5353404; Solo Violin Caprice No. 3 in E Minor - N. Paganini Op. 1 No. 3; archive mxl/17/16/QmZD4NdooW8Fk8NLJ5omwqmiqjkfATce4Rs1DDbpd4snwY.mxl (CC0).",
+  "style": "romantic",
+  "key": "E minor",
+  "moods": ["energetic", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk3/paganini-caprice-3.gladmusic"
+}

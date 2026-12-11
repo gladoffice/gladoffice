@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-english-suite-4-menuet",
+  "name": "English Suite No. 4, BWV 809, V Menuet I and II",
+  "popularity": 12,
+  "verification": "single-source",
+  "work": "English Suite No. 4 in F major, BWV 809, V Menuet I and II",
+  "composer": "Johann Sebastian Bach",
+  "description": "A pair of graceful minuets for harpsichord, the first returning after the second. Poised and courtly, good for study or a calm background.",
+  "sourceNote": "English Suite No. 4 in F major, BWV 809, V Menuet I and II. Harpsichord 1, Harpsichord 2. From PDMX v9 / MuseScore 130391; BWV 809 English Suite IV Menuet I & II; archive mxl/5/29/QmfKi925xjRmwFzgctNZSCiCavrYJjTb3yiMVwYwmtM7yX.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk4/bach-english-suite-4-menuet.gladmusic"
+}

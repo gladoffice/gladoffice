@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-tosti-vorrei-morire",
+  "name": "Vorrei morire",
+  "popularity": 22,
+  "verification": "single-source",
+  "work": "Vorrei morire, song for voice and piano",
+  "composer": "Francesco Paolo Tosti",
+  "description": "A passionate Italian art song for baritone and piano, its long melody swelling over a rippling accompaniment. Good for romantic or yearning moments.",
+  "sourceNote": "Vorrei morire, song for voice and piano. Baritono, Piano 1, Piano 2. From PDMX v9 / MuseScore 4992083; Tosti - Vorrei morire; archive mxl/16/17/QmYe1DWutMqLS6xSh4wnT5pbgH1QwFBEePwSqXkiPZR2Rz.mxl (public-domain).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk3/tosti-vorrei-morire.gladmusic"
+}

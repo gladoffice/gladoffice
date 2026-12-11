@@ -3,6 +3,7 @@
   "id": "classical-kuhlau-sonatina-20-1",
   "name": "Sonatina in C major, Op. 20 No. 1, I",
   "popularity": 23,
+  "verification": "single-source",
   "work": "Sonatina in C major, Op.20 No.1 — I",
   "composer": "Friedrich Kuhlau",
   "description": "A quick Allegro opens this C major piano sonatina. Its bright tone and energetic four-beat pulse suit a children's game or a fast-moving animation.",
@@ -11,5 +12,5 @@
   "moods": ["energetic", "bright"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top500/kuhlau-sonatina-20-1.gladmusic"
+  "from": "reimport-a/kuhlau-sonatina-20-1.gladmusic"
 }

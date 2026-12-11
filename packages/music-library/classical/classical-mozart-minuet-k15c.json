@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mozart-minuet-k15c",
+  "name": "Minuet in G major, K. 15c",
+  "popularity": 12,
+  "verification": "single-source",
+  "work": "Minuet in G major, K. 15c (London Sketchbook)",
+  "composer": "Wolfgang Amadeus Mozart",
+  "description": "A short, neat minuet for keyboard in G major, simple and graceful. Good for beginners' study or light backgrounds.",
+  "sourceNote": "Minuet in G major, K. 15c (London Sketchbook). Piano 1, Piano 2. From PDMX v9 / MuseScore 6204245; W.A. Mozart - Minuet in G K. 15c; archive mxl/1/26/QmbjiXNoTmLNHq6Xw8f6kWh2TBGGGcputXwLvsDE8oc8Fa.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk5/mozart-minuet-k15c.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-invention-12",
+  "name": "Two-part Invention No. 12 in A major, BWV 783",
+  "popularity": 15,
+  "verification": "single-source",
+  "work": "Invention No. 12 in A major, BWV 783",
+  "composer": "Johann Sebastian Bach",
+  "description": "A lilting two-part invention for harpsichord in A major, its voices answering in close imitation. Good for study or a cheerful background.",
+  "sourceNote": "Invention No. 12 in A major, BWV 783. Harpsichord 1, Harpsichord 2. From PDMX v9 / MuseScore 130017; BWV 783 Invention XII; archive mxl/9/56/QmRzBSFNYCgCbnyTPT5cYrukNiRyrLeiLFugt87Ukjncx6.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk2/bach-invention-12.gladmusic"
+}

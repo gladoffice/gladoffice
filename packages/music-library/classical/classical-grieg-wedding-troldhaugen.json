@@ -3,6 +3,7 @@
   "id": "classical-grieg-wedding-troldhaugen",
   "name": "Wedding Day at Troldhaugen — Lyric Pieces, Op. 65 No. 6",
   "popularity": 56,
+  "verification": "single-source",
   "work": "Lyric Pieces, Op.65 No.6 Wedding Day at Troldhaugen",
   "composer": "Edvard Grieg",
   "description": "A lively piano piece from Grieg's Lyric Pieces, with a bright D major sound and a buoyant four-beat pulse. Its festive character suits a wedding slideshow or reception.",
@@ -11,5 +12,5 @@
   "moods": ["energetic", "bright"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top200/grieg-wedding-troldhaugen.gladmusic"
+  "from": "reimport-a/grieg-wedding-troldhaugen.gladmusic"
 }

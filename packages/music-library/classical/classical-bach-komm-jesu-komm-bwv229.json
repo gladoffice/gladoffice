@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-komm-jesu-komm-bwv229",
+  "name": "Komm, Jesu, komm, BWV 229",
+  "popularity": 25,
+  "verification": "single-source",
+  "work": "Motet Komm, Jesu, komm, BWV 229",
+  "composer": "Johann Sebastian Bach",
+  "description": "A motet for two four-part choirs, the choirs answering each other before a closing hymn-like aria. Good for choral study or contemplative listening.",
+  "sourceNote": "Motet Komm, Jesu, komm, BWV 229. Sopran, Alt, Tenor, Baß. From PDMX v9 / MuseScore 5745817; Komm Jesu komm BWV 229 - Johann Sebastian Bach; archive mxl/15/51/QmXWA8nsEPJo7uJL1uE82rutMtLEMjytyFy9mQUjeWETv6.mxl (public-domain).",
+  "style": "baroque",
+  "moods": ["calm", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk3/bach-komm-jesu-komm-bwv229.gladmusic"
+}

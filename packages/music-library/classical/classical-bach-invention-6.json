@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-invention-6",
+  "name": "Two-part Invention No. 6 in E major, BWV 777",
+  "popularity": 18,
+  "verification": "single-source",
+  "work": "Invention No. 6 in E major, BWV 777",
+  "composer": "Johann Sebastian Bach",
+  "description": "A two-part invention for harpsichord in E major, its syncopated voices trading places. Good for study or a bright, focused background.",
+  "sourceNote": "Invention No. 6 in E major, BWV 777. Harpsichord 1, Harpsichord 2. From PDMX v9 / MuseScore 130008; BWV 777 Invention VI; archive mxl/10/10/QmSAA3Cw1tSmjqaXfkRWCR4oUXNJXCPteGv1wcfaJzH7Km.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk2/bach-invention-6.gladmusic"
+}

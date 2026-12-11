@@ -3,6 +3,7 @@
   "id": "classical-beethoven-symphony-7-2",
   "name": "Symphony No. 7, Op. 92, II Allegretto",
   "popularity": 84,
+  "verification": "single-source",
   "work": "Symphony No.7, Op.92 — II Allegretto",
   "composer": "Ludwig van Beethoven",
   "description": "The orchestral Allegretto from Beethoven's Seventh Symphony moves at a steady pace in A minor. Its calm two-beat pulse suits study or the reflective closing scene of a video.",
@@ -25,5 +26,5 @@
     "midi-12-12": "Cello I",
     "midi-13-13": "Cello II and bass"
   },
-  "from": "top200/beethoven-symphony-7-2.gladmusic"
+  "from": "reimport-a/beethoven-symphony-7-2.gladmusic"
 }

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-piano-trio-2-ii",
+  "name": "Piano Trio No. 2, D. 929, Op. 100, II Andante con moto",
+  "popularity": 70,
+  "verification": "single-source",
+  "work": "Piano Trio No. 2 in E-flat major, D. 929, Op. 100, II Andante con moto",
+  "composer": "Franz Schubert",
+  "description": "A brooding slow movement for violin, cello and piano, its cello melody moving over a steady walking accompaniment. Suits film, drama and reflective listening.",
+  "sourceNote": "Piano Trio No. 2 in E-flat major, D. 929, Op. 100, II Andante con moto. violon, violoncelle, Right Hand, Left Hand. From PDMX v9 / MuseScore 185857; Franz Schubert - Piano Trio in Eb major D.926 Op. 100 mvt 2; archive mxl/6/15/QmNdFNhQL2vjvNDcxXGAP3x7Gof9exBk8HDHriEsJ64fFu.mxl (public-domain).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk2/schubert-piano-trio-2-ii.gladmusic"
+}

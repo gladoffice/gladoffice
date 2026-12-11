@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-buxtehude-capricciosa-aria",
+  "name": "La Capricciosa, BuxWV 250, Aria",
+  "popularity": 12,
+  "verification": "single-source",
+  "work": "Aria La Capricciosa, BuxWV 250, Aria (theme)",
+  "composer": "Dietrich Buxtehude",
+  "description": "The short, folk-like theme of a set of harpsichord variations, simple and good-humoured. Good for study or a light baroque background.",
+  "sourceNote": "Aria La Capricciosa, BuxWV 250, Aria (theme). Harpsichord 1, Harpsichord 2. From PDMX v9 / MuseScore 5791456; Buxtehude - Aria: La Capricciosa. BuxWV 250. {Professional production score.}; archive mxl/16/50/QmYwz6BbaMMowDvwtsmeptHFuP7hyQz2VgTiZ3NQWa5h2e.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk4/buxtehude-capricciosa-aria.gladmusic"
+}

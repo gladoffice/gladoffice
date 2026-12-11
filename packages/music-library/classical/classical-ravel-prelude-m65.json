@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-ravel-prelude-m65",
+  "name": "Prélude in A minor, M. 65",
+  "popularity": 15,
+  "verification": "single-source",
+  "work": "Prélude in A minor, M. 65",
+  "composer": "Maurice Ravel",
+  "description": "A brief, delicate prelude for piano in A minor, its soft melody floating over hazy harmonies. Good for quiet, dreamy moments.",
+  "sourceNote": "Prélude in A minor, M. 65. Piano 1, Piano 2. From PDMX v9 / MuseScore 5106853; Prelude (M.Ravel); archive mxl/12/4/QmU5R5iPDJRcbpKPJQwNhPd48XgFC1MJx6QyLmtT8fnf3T.mxl (CC0).",
+  "style": "early-20th-century",
+  "key": "A minor",
+  "moods": ["calm", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk2/ravel-prelude-m65.gladmusic"
+}

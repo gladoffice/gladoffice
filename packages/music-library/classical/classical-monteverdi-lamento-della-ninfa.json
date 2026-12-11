@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-monteverdi-lamento-della-ninfa",
+  "name": "Lamento della ninfa — Madrigals, Book VIII",
+  "popularity": 35,
+  "verification": "single-source",
+  "work": "Lamento della ninfa (Non havea Febo ancora), SV 163, Madrigals Book VIII",
+  "composer": "Claudio Monteverdi",
+  "description": "A lament for soprano with two tenors and bass over a repeating descending bass, with harp continuo. Suits drama and reflective listening.",
+  "sourceNote": "Lamento della ninfa (Non havea Febo ancora), SV 163, Madrigals Book VIII. Soprano, Ténor, Basse, Harpe 1, Harpe 2. From PDMX v9 / MuseScore 5571632; Lamento della ninfa - Monteverdi; archive mxl/14/43/QmWSaf8DQv5m8KXGFvwYRPaqMUnez51nNczYhCwy8sQoks.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk2/monteverdi-lamento-della-ninfa.gladmusic"
+}

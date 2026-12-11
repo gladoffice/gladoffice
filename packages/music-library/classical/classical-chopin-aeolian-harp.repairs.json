@@ -59,24 +59,114 @@
         "part": "down:",
         "what": "GM Acoustic Grand Piano mapped to piano"
       },
-      { "kind": "approximated", "part": "down:", "measure": 17, "what": "end moved by 4 ticks" },
-      { "kind": "approximated", "part": "down:", "measure": 17, "what": "onset moved by 4 ticks" },
-      { "kind": "approximated", "part": "down:", "measure": 22, "what": "end moved by 4 ticks" },
-      { "kind": "approximated", "part": "down:", "measure": 22, "what": "onset moved by 4 ticks" },
-      { "kind": "approximated", "part": "down:", "measure": 29, "what": "end moved by 4 ticks" },
-      { "kind": "approximated", "part": "down:", "measure": 29, "what": "onset moved by 4 ticks" },
-      { "kind": "approximated", "part": "down:", "measure": 30, "what": "end moved by 4 ticks" },
-      { "kind": "approximated", "part": "down:", "measure": 30, "what": "onset moved by 4 ticks" },
-      { "kind": "approximated", "part": "down:", "measure": 32, "what": "end moved by 4 ticks" },
-      { "kind": "approximated", "part": "down:", "measure": 32, "what": "onset moved by 4 ticks" },
-      { "kind": "approximated", "part": "down:", "measure": 33, "what": "end moved by 4 ticks" },
-      { "kind": "approximated", "part": "down:", "measure": 33, "what": "onset moved by 4 ticks" },
-      { "kind": "approximated", "part": "down:", "measure": 33, "what": "end moved by 4 ticks" },
-      { "kind": "approximated", "part": "down:", "measure": 33, "what": "onset moved by 4 ticks" },
-      { "kind": "approximated", "part": "down:", "measure": 34, "what": "end moved by 4 ticks" },
-      { "kind": "approximated", "part": "down:", "measure": 34, "what": "onset moved by 4 ticks" },
-      { "kind": "approximated", "part": "down:", "measure": 34, "what": "end moved by 4 ticks" },
-      { "kind": "approximated", "part": "down:", "measure": 34, "what": "onset moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 17,
+        "what": "end moved by 4 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 17,
+        "what": "onset moved by 4 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 22,
+        "what": "end moved by 4 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 22,
+        "what": "onset moved by 4 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 29,
+        "what": "end moved by 4 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 29,
+        "what": "onset moved by 4 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 30,
+        "what": "end moved by 4 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 30,
+        "what": "onset moved by 4 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 32,
+        "what": "end moved by 4 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 32,
+        "what": "onset moved by 4 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 33,
+        "what": "end moved by 4 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 33,
+        "what": "onset moved by 4 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 33,
+        "what": "end moved by 4 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 33,
+        "what": "onset moved by 4 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 34,
+        "what": "end moved by 4 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 34,
+        "what": "onset moved by 4 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 34,
+        "what": "end moved by 4 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 34,
+        "what": "onset moved by 4 ticks"
+      },
       {
         "kind": "approximated",
         "part": "down:",
@@ -107,7 +197,12 @@
         "measure": 48,
         "what": "onset moved by 2.875 ticks"
       },
-      { "kind": "approximated", "part": "down:", "measure": 48, "what": "end moved by 8.25 ticks" },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 48,
+        "what": "end moved by 8.25 ticks"
+      },
       {
         "kind": "approximated",
         "part": "down:",
@@ -120,7 +215,12 @@
         "measure": 48,
         "what": "onset moved by 0.125 ticks"
       },
-      { "kind": "approximated", "part": "down:", "measure": 48, "what": "end moved by 5.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 48,
+        "what": "end moved by 5.5 ticks"
+      },
       {
         "kind": "approximated",
         "part": "down:",
@@ -133,7 +233,12 @@
         "measure": 48,
         "what": "end moved by 0.125 ticks"
       },
-      { "kind": "approximated", "part": "down:", "measure": 49, "what": "end moved by 1.25 ticks" },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 49,
+        "what": "end moved by 1.25 ticks"
+      },
       {
         "kind": "approximated",
         "part": "down:",
@@ -158,7 +263,12 @@
         "measure": 49,
         "what": "onset moved by 1.25 ticks"
       },
-      { "kind": "approximated", "part": "down:", "measure": 49, "what": "end moved by 2.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 49,
+        "what": "end moved by 2.5 ticks"
+      },
       {
         "kind": "approximated",
         "part": "down:",
@@ -331,7 +441,8 @@
         "kind": "dropped",
         "part": "control track",
         "measure": 1,
-        "what": "MIDI meta event 0x1 is not represented"
+        "what": "MIDI meta event 0x1 is not represented",
+        "explained": "harmless by rule: a MIDI meta event with no sound (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
@@ -347,6 +458,10 @@
       "from": "Étude Aeolian Harp, Op.25 No.1 · NEEDS REVIEW",
       "to": "Aeolian Harp Étude — Op. 25 No. 1"
     },
-    { "field": "composer", "from": null, "to": "Frédéric Chopin" }
+    {
+      "field": "composer",
+      "from": null,
+      "to": "Frédéric Chopin"
+    }
   ]
 }

@@ -3,6 +3,7 @@
   "id": "classical-joplin-elite",
   "name": "Elite Syncopations",
   "popularity": 37,
+  "verification": "single-source",
   "work": "Elite Syncopations",
   "composer": "Scott Joplin",
   "description": "Syncopation gives this F major piano rag a light spring even at its leisurely pace. It suits a relaxed vlog or an ad that calls for cheerful background music.",
@@ -11,5 +12,5 @@
   "moods": ["calm", "bright"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top500/joplin-elite.gladmusic"
+  "from": "reimport-a/joplin-elite.gladmusic"
 }

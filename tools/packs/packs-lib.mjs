@@ -69,6 +69,8 @@ const FOLDERS = {
   // the video templates' posters and hover clips (docs/spec/architecture.md, Templates,
   // Motion previews)
   motion: 'packages/templates/assets/motion/',
+  // the classical MusicXML scores (docs/spec/music-library.md, MusicXML pack)
+  'music-scores': 'packages/music-library/library/scores/',
 }
 const GROUPS = Object.keys(FOLDERS)
 /** Groups whose pack is not published yet (optional.mjs): their files may be missing */

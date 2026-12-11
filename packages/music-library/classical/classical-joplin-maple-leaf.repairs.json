@@ -50,18 +50,28 @@
         "kind": "approximated",
         "part": "Piano",
         "measure": 1,
-        "what": "conflicting tempo; first part's value used"
+        "what": "conflicting tempo; first part's value used",
+        "explained": "harmless by rule: parts give different tempos at one place: the first part's plays (owner decision, 2026-12-11: notes exact, playback marks approximated)"
       },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 51,
-        "what": "conflicting tempo; first part's value used"
+        "what": "conflicting tempo; first part's value used",
+        "explained": "harmless by rule: parts give different tempos at one place: the first part's plays (owner decision, 2026-12-11: notes exact, playback marks approximated)"
       }
     ]
   },
   "presentation": [
-    { "field": "title", "from": "Maple Leaf Rag · NEEDS REVIEW", "to": "Maple Leaf Rag" },
-    { "field": "composer", "from": null, "to": "Scott Joplin" }
+    {
+      "field": "title",
+      "from": "Maple Leaf Rag · NEEDS REVIEW",
+      "to": "Maple Leaf Rag"
+    },
+    {
+      "field": "composer",
+      "from": null,
+      "to": "Scott Joplin"
+    }
   ]
 }

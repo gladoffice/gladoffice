@@ -3,6 +3,7 @@
   "id": "classical-chopin-aeolian-harp",
   "name": "Aeolian Harp Étude — Op. 25 No. 1",
   "popularity": 53,
+  "verification": "single-source",
   "work": "Étude Aeolian Harp, Op.25 No.1",
   "composer": "Frédéric Chopin",
   "description": "This A-flat major étude for solo piano flows at a moderate pace, bringing a bright, steady pulse to a slideshow or an animation.",
@@ -11,5 +12,5 @@
   "moods": ["flowing", "bright"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top200/chopin-aeolian-harp.gladmusic"
+  "from": "reimport-a/chopin-aeolian-harp.gladmusic"
 }

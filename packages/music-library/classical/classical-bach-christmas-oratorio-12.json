@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-christmas-oratorio-12",
+  "name": "Brich an, o schönes Morgenlicht — Christmas Oratorio, BWV 248, No. 12",
+  "popularity": 42,
+  "verification": "single-source",
+  "work": "Christmas Oratorio, BWV 248, Part II, No. 12 Chorale Brich an, o schönes Morgenlicht",
+  "composer": "Johann Sebastian Bach",
+  "description": "A radiant four-part chorale for choir, its hymn tune set in rich, warm harmony. Suits Christmas, morning or devotional moments.",
+  "sourceNote": "Christmas Oratorio, BWV 248, Part II, No. 12 Chorale Brich an, o schönes Morgenlicht. Soprano, Alto, Tenor, Bass. From PDMX v9 / MuseScore 4817681; Brich an o schönes Morgenlicht; archive mxl/15/22/QmXGDr8KTgtHeZ3BojsmtHmwZrVzwc57mXPnrJotBVEbpW.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk4/bach-christmas-oratorio-12.gladmusic"
+}

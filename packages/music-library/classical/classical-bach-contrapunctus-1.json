@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-contrapunctus-1",
+  "name": "Contrapunctus 1 — The Art of Fugue, BWV 1080",
+  "popularity": 38,
+  "verification": "single-source",
+  "work": "The Art of Fugue, BWV 1080, Contrapunctus 1",
+  "composer": "Johann Sebastian Bach",
+  "description": "A calm, grave four-voice fugue in D minor in open score on keyboard, the theme passing through every voice. Good for study or a contemplative background.",
+  "sourceNote": "The Art of Fugue, BWV 1080, Contrapunctus 1. Piano. From PDMX v9 / MuseScore 34282; Bach: Die Kunst der Fuge Contrapunctus 1 (BWV 1080); archive mxl/13/54/QmVyJBmfoYBW98ieiNNb3ouMfGXkUShhq88zkkWQWdBTUr.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/bach-contrapunctus-1.gladmusic"
+}

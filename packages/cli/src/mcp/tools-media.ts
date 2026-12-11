@@ -133,7 +133,11 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     description:
       'Create a song (.gladmusic) from the starter: chords with pad, arpeggio, bass and drums playing and an empty melody track to write with music_apply; or from ABC notation (abc). Ready-made music: music_library_search.',
     options: [
-      { key: 'out', description: 'output .gladmusic path', required: true },
+      {
+        key: 'out',
+        description: 'output .gladmusic path, or .mxl for its MusicXML score',
+        required: true,
+      },
       'title',
       { key: 'key', description: '"D major", "A minor" (default C major)' },
       { key: 'bpm', kind: 'number', description: 'tempo (default by style)' },
@@ -267,7 +271,8 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     name: 'music_library_open',
     command: 'music',
     verb: 'open',
-    description: 'Copy a music library piece into a new .gladmusic file.',
+    description:
+      'Copy a music library piece into a new .gladmusic file, or with an .mxl out as MusicXML: its verified source score where the library has one, else exported from the piece.',
     positionals: [{ key: 'id', description: 'a piece id from music_library_search' }],
     options: [
       { key: 'out', description: 'output .gladmusic path', required: true },

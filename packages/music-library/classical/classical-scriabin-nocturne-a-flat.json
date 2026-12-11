@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-scriabin-nocturne-a-flat",
+  "name": "Nocturne in A-flat major",
+  "popularity": 10,
+  "verification": "single-source",
+  "work": "Nocturne in A-flat major (without opus)",
+  "composer": "Alexander Scriabin",
+  "description": "A tender early nocturne for piano in A-flat major, a soft melody over flowing chords. Suits quiet, dreamy moods.",
+  "sourceNote": "Nocturne in A-flat major (without opus). Piano 1, Piano 2. From PDMX v9 / MuseScore 5966237; Aleksandr Scriabin : Nocturne in A-flat major; archive mxl/14/56/QmWzVDPnfFx5ahCpKojMR4hPrEwag3rMwMg3jac6e1c6NQ.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk5/scriabin-nocturne-a-flat.gladmusic"
+}

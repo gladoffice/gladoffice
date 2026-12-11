@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-scarlatti-sonata-k32",
+  "name": "Sonata in D minor, K. 32 (Aria)",
+  "popularity": 35,
+  "verification": "single-source",
+  "work": "Keyboard Sonata in D minor, K. 32 (Aria)",
+  "composer": "Domenico Scarlatti",
+  "description": "A short, plaintive keyboard sonata in aria style, played on piano, with a simple singing melody. Calm and wistful; suits quiet moments.",
+  "sourceNote": "Keyboard Sonata in D minor, K. 32 (Aria). Piano 1, Piano 2. From PDMX v9 / MuseScore 5918309; D. Scarlatti - Sonata K32 Aria; archive mxl/3/33/QmdnDDmUhttjN2XpTUJHgk5NsnTyYPFbedPP1tP14Ce31j.mxl (CC0).",
+  "style": "baroque",
+  "key": "D minor",
+  "moods": ["calm", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/scarlatti-sonata-k32.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-wtc1-fugue-11",
+  "name": "Fugue in F major — The Well-Tempered Clavier I, BWV 856",
+  "popularity": 10,
+  "verification": "single-source",
+  "work": "Fugue in F major, The Well-Tempered Clavier Book I, BWV 856",
+  "composer": "Johann Sebastian Bach",
+  "description": "A light, dancing three-voice fugue for harpsichord in F major, in a lilting triple time. Good for study or cheerful background.",
+  "sourceNote": "Fugue in F major, The Well-Tempered Clavier Book I, BWV 856. Harp 1, Harp 2. From PDMX v9 / MuseScore 130853; BWV 856 The Well-Tempered Clavier Part I Fuga XI; archive mxl/10/22/QmSG11mZid2zSyrWa3H96C5XaGHW3YiQ95jHywNSbj5wcJ.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/bach-wtc1-fugue-11.gladmusic"
+}

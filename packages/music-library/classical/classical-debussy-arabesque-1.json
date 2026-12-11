@@ -3,6 +3,7 @@
   "id": "classical-debussy-arabesque-1",
   "name": "Arabesque No. 1",
   "popularity": 85,
+  "verification": "single-source",
   "work": "Deux arabesques — No.1",
   "composer": "Claude Debussy",
   "description": "The first of Debussy's two piano arabesques moves at a lively pace in E major. Its bright energy suits an animated sequence or a slideshow.",
@@ -11,5 +12,5 @@
   "moods": ["energetic", "bright"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top200/debussy-arabesque-1.gladmusic"
+  "from": "reimport-a/debussy-arabesque-1.gladmusic"
 }

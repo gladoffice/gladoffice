@@ -49,31 +49,106 @@
     "status": "pending",
     "scoreIssues": [],
     "deviations": [
-      { "kind": "approximated", "part": "up:", "what": "GM Acoustic Grand Piano mapped to piano" },
-      { "kind": "approximated", "part": "up:", "measure": 2, "what": "onset moved by 4 ticks" },
-      { "kind": "approximated", "part": "up:", "measure": 4, "what": "onset moved by 4 ticks" },
-      { "kind": "approximated", "part": "up:", "measure": 6, "what": "onset moved by 4 ticks" },
-      { "kind": "approximated", "part": "up:", "measure": 14, "what": "onset moved by 4 ticks" },
-      { "kind": "approximated", "part": "up:", "measure": 14, "what": "onset moved by 4 ticks" },
-      { "kind": "approximated", "part": "up:", "measure": 16, "what": "onset moved by 4 ticks" },
-      { "kind": "approximated", "part": "up:", "measure": 18, "what": "onset moved by 4 ticks" },
-      { "kind": "approximated", "part": "up:", "measure": 20, "what": "onset moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "up:",
+        "what": "GM Acoustic Grand Piano mapped to piano"
+      },
+      {
+        "kind": "approximated",
+        "part": "up:",
+        "measure": 2,
+        "what": "onset moved by 4 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "up:",
+        "measure": 4,
+        "what": "onset moved by 4 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "up:",
+        "measure": 6,
+        "what": "onset moved by 4 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "up:",
+        "measure": 14,
+        "what": "onset moved by 4 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "up:",
+        "measure": 14,
+        "what": "onset moved by 4 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "up:",
+        "measure": 16,
+        "what": "onset moved by 4 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "up:",
+        "measure": 18,
+        "what": "onset moved by 4 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "up:",
+        "measure": 20,
+        "what": "onset moved by 4 ticks"
+      },
       {
         "kind": "approximated",
         "part": "down:",
         "what": "GM Acoustic Grand Piano mapped to piano"
       },
-      { "kind": "approximated", "part": "down:", "measure": 10, "what": "onset moved by 4 ticks" },
-      { "kind": "approximated", "part": "down:", "measure": 10, "what": "end moved by 4 ticks" },
-      { "kind": "approximated", "part": "down:", "measure": 12, "what": "onset moved by 4 ticks" },
-      { "kind": "approximated", "part": "down:", "measure": 12, "what": "end moved by 4 ticks" },
-      { "kind": "approximated", "part": "down:", "measure": 14, "what": "onset moved by 4 ticks" },
-      { "kind": "approximated", "part": "down:", "measure": 14, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 10,
+        "what": "onset moved by 4 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 10,
+        "what": "end moved by 4 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 12,
+        "what": "onset moved by 4 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 12,
+        "what": "end moved by 4 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 14,
+        "what": "onset moved by 4 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 14,
+        "what": "end moved by 4 ticks"
+      },
       {
         "kind": "dropped",
         "part": "Kinderscenen",
         "measure": 1,
-        "what": "MIDI meta event 0x1 is not represented"
+        "what": "MIDI meta event 0x1 is not represented",
+        "explained": "harmless by rule: a MIDI meta event with no sound (owner-delegated rule, 2026-10-24)"
       }
     ]
   },
@@ -83,6 +158,10 @@
       "from": "Kinderszenen, Op.15 — I Von fremden Ländern und Menschen · NEEDS REVIEW",
       "to": "Of Foreign Lands and Peoples — Kinderszenen, Op. 15, I"
     },
-    { "field": "composer", "from": null, "to": "Robert Schumann" }
+    {
+      "field": "composer",
+      "from": null,
+      "to": "Robert Schumann"
+    }
   ]
 }

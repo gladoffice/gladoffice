@@ -37,6 +37,7 @@
   import Icon from './Icon.svelte'
   import { menuBarStyles } from '../menu-bar-styles'
   import { onPressOutside } from '../popover-dismiss'
+  import { menuRowsKey } from './menu'
 
   let {
     groups,
@@ -104,28 +105,10 @@
   })
 
   function menuKey(event: KeyboardEvent) {
-    const rows = [
-      ...(event.currentTarget as HTMLElement).querySelectorAll<HTMLButtonElement>(
-        ':scope > button:not(:disabled)',
-      ),
-    ]
-    const at = rows.indexOf(document.activeElement as HTMLButtonElement)
-    const index = {
-      ArrowDown: at + 1,
-      ArrowUp: at < 0 ? -1 : at - 1,
-      Home: 0,
-      End: -1,
-    }[event.key]
-    if (event.key === 'Escape') {
-      event.preventDefault()
-      event.stopPropagation()
+    menuRowsKey(event, (refocus) => {
       open = false
-      moreButton?.focus()
-    } else if (event.key === 'Tab') open = false
-    else if (index !== undefined && rows.length) {
-      event.preventDefault()
-      rows.at(index % rows.length)?.focus()
-    }
+      if (refocus) moreButton?.focus()
+    })
   }
 </script>
 

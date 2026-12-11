@@ -138,3 +138,27 @@ test('pinned files are found on the font and picture sites', (t) => {
   assert.deepEqual(result.errors, [])
   assert.equal(result.checked, 5)
 })
+
+test('the classical MusicXML scores are checked in the music library they were built into', (t) => {
+  const SCORE = 'mxl bytes'
+  const scores = {
+    ...pins,
+    'packages/music-library/library/scores/classical-bach-air.mxl': pin(SCORE),
+  }
+  const root = folder(t, {
+    ...builtFiles,
+    'dist/templates/music/scores/classical-bach-air.mxl': SCORE,
+    'dist-music/scores/classical-bach-air.mxl': 'mxl bytez',
+  })
+  const dist = join(root, 'dist')
+  const beside = packedCopyErrors({ dist, report: {}, pins: scores })
+  assert.deepEqual(beside.errors, [])
+  assert.equal(beside.checked, 6)
+  // on the library's own origin (GLADOFFICE_MUSIC_URL): dist-music/scores/
+  const own = packedCopyErrors({
+    dist,
+    report: { musicSite: 'https://music.example/' },
+    pins: scores,
+  })
+  assert.match(own.errors.join('\n'), /dist-music\/scores\/classical-bach-air\.mxl/)
+})

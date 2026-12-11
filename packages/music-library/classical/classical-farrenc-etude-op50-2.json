@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-farrenc-etude-op50-2",
+  "name": "Étude in A minor, Op. 50 No. 2",
+  "popularity": 10,
+  "verification": "single-source",
+  "work": "25 Études faciles, Op. 50, No. 2 in A minor",
+  "composer": "Louise Farrenc",
+  "description": "A short piano study in A minor with a flowing, singing line over steady figuration. Good for practice or a gentle, wistful background.",
+  "sourceNote": "25 Études faciles, Op. 50, No. 2 in A minor. Piano 1, Piano 2. From PDMX v9 / MuseScore 6231265; Etude No. 2 in A minor Op. 50 (Louise Farrenc); archive mxl/15/12/QmXBTmTs5nddMCxeoQXdYD449AgBmfcHcv2oFDMNTn4Se3.mxl (CC0).",
+  "style": "romantic",
+  "key": "A minor",
+  "moods": ["flowing", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk3/farrenc-etude-op50-2.gladmusic"
+}

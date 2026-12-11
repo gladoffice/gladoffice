@@ -3,6 +3,7 @@
   "id": "classical-mozart-alla-turca-variations",
   "name": "Piano Sonata No. 11, K. 331, I Andante grazioso and variations",
   "popularity": 51,
+  "verification": "single-source",
   "work": "Piano Sonata No.11, K.331 — I Andante grazioso and variations",
   "composer": "Wolfgang Amadeus Mozart",
   "description": "A graceful piano theme in A major unfolds into six variations in this opening sonata movement. The gentle 6/8 lilt makes an unhurried backdrop for study or slides.",
@@ -15,5 +16,5 @@
     "midi-1-1": "Right hand",
     "midi-1-2": "Left hand"
   },
-  "from": "top500/mozart-alla-turca-variations.gladmusic"
+  "from": "reimport-a/mozart-alla-turca-variations.gladmusic"
 }
