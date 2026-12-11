@@ -8,6 +8,14 @@ import { GEO } from './fixtures/geo'
 import { parseGladOfficeFile, serializeDoc } from '../export/gladoffice-file'
 import { themeOf } from '../utils/theme'
 import { mixColors } from '../utils/color'
+import { buildTimeline } from '../animation/timeline-build'
+import { sampleTimeline } from '../animation/sample'
+
+const framesOf = (map: GroupElement, t: number) => {
+  const doc = createDocument({ width: 1000, height: 500 })
+  doc.pages[0]!.elements = [map]
+  return sampleTimeline(buildTimeline(doc.pages[0]!), t)
+}
 
 const all = (g: GroupElement): CanvasElement[] =>
   g.children.flatMap((c) => (c.type === 'group' && c.name === 'View' ? [c, ...c.children] : [c]))
@@ -100,6 +108,52 @@ describe('the full map', () => {
     map.map!.routes![0]!.vehicle = 'car'
     rebuildMap({}, map, GEO)
     expect(part(map, 'Vehicle: Paris → Rome').animation!.params).toBeUndefined()
+  })
+
+  it('markers, labels, arrows and vehicles keep their size on screen while the camera zooms', () => {
+    const map = trip({
+      routes: [{ from: 'Paris', to: 'Rome', vehicle: 'plane', arrow: true }],
+      camera: [{ view: 'world' }, { view: { lat: 41.9, lon: 12.5, zoom: 6 }, at: 3500 }],
+    })
+    const view = map.children[0] as GroupElement
+    const kf = JSON.parse(view.animation!.params!.kf as string) as { scale: number }[]
+    const most = Math.max(...kf.map((k) => k.scale))
+    expect(most).toBeGreaterThan(5)
+    // the end's label still waits for its marker, not for the camera's step on it
+    expect(framesOf(map, 100).get(part(map, 'Label: Rome').id)!.visible).toBe(false)
+    const names = ['Marker: Rome', 'Label: Rome', 'Arrow: Paris → Rome', 'Vehicle: Paris → Rome']
+    for (const t of [3500, 4000, 4600, 5200, 7000]) {
+      const at = framesOf(map, t)
+      const s = at.get(view.id)?.scale ?? 1
+      for (const name of names) {
+        const own = at.get(part(map, name).id)?.scale ?? 1
+        expect(s * own, `${name} at ${t}`).toBeCloseTo(1, 2)
+      }
+      // the label scales about its marker, so it stays beside it
+      const label = part(map, 'Label: Rome')
+      const marker = part(map, 'Marker: Rome')
+      const st = at.get(label.id)!
+      const [lx, ly] = [label.x + label.width / 2, label.y + label.height / 2]
+      const [mx, my] = [marker.x + marker.width / 2, marker.y + marker.height / 2]
+      const k = st.scale ?? 1
+      expect(lx + k * (mx - lx) + (st.x ?? 0)).toBeCloseTo(mx, 0)
+      expect(ly + k * (my - ly) + (st.y ?? 0)).toBeCloseTo(my, 0)
+    }
+    // strokes cannot follow: the route's width is divided by the zoom's square root
+    const route = part(map, 'Route: Paris → Rome') as ShapeElement
+    expect(route.strokeWidth).toBeCloseTo(4 / Math.sqrt(most), 1)
+    // the vehicle, which keeps its size, matches the route as drawn zoomed in
+    expect(part(map, 'Vehicle: Paris → Rome').width).toBeCloseTo(24 * Math.sqrt(most), 0)
+    // a rebuild makes the steps again, never twice
+    rebuildMap({}, map, GEO)
+    expect(part(map, 'Marker: Rome').animations).toHaveLength(1)
+  })
+
+  it('a vehicle is hidden until its route starts', () => {
+    const map = trip({ routes: [{ from: 'Paris', to: 'Rome', vehicle: 'ship', delay: 1500 }] })
+    const ship = part(map, 'Vehicle: Paris → Rome')
+    expect(framesOf(map, 100).get(ship.id)!.visible).toBe(false)
+    expect(framesOf(map, 8000).get(ship.id)!.visible).toBe(true)
   })
 
   it('a route keeps its own colour, width, dashes, arrow and timing', () => {
