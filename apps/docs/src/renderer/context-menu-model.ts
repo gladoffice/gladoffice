@@ -43,6 +43,13 @@ import { linkRangeAt, linkTarget, removeLink } from '@gladoffice/docs-core/edito
 import { fieldRangeAt, toggleFieldCodes } from '@gladoffice/docs-core/editor/field-codes'
 import { TRANSLATE_LANGS, appLangKey } from '@gladoffice/docs-core/ai/translate-langs'
 import { WRAP_OPTIONS } from './wrap-options'
+import {
+  addToDictionary,
+  replaceSpelling,
+  spellLanguages,
+  toggleSpellLanguage,
+  type SpellTarget,
+} from './desktop-spelling'
 import type { ContextMenuState, EditorContextMenuProps } from './context-menu-props'
 
 export interface ContextMenuItem {
@@ -61,6 +68,8 @@ export interface ContextMenuItem {
   edit?: boolean
   run?: () => void | Promise<unknown>
   paste?: 'default' | 'text'
+  /** acts on the editor that holds the clicked word and checks it itself (desktop spelling) */
+  spelling?: boolean
 }
 const CELL_ALIGN: Array<[CellVAlign, CellHAlign, StringKey]> = [
   ['top', 'left', 'ribbonAlignTopLeft'],
@@ -92,6 +101,46 @@ function enterFirstTableCell(editor: Editor) {
       ),
     )
   }
+}
+/** desktop-electron.md, Spelling in the documents editor */
+function spellingItems(target: SpellTarget, lang: Lang): ContextMenuItem[] {
+  const languages = spellLanguages()
+  const names = new Intl.DisplayNames([lang], { type: 'language', fallback: 'code' })
+  const suggestions = target.suggestions.map((to, at) => ({
+    id: `spellSuggestion${at}`,
+    label: to,
+    strong: true,
+    spelling: true,
+    run: () => replaceSpelling(target, to),
+  }))
+  return [
+    ...(suggestions.length
+      ? suggestions
+      : [{ id: 'spellNone', label: translate(lang, 'appSpellNoSuggestions'), disabled: true }]),
+    {
+      id: 'spellAdd',
+      label: translate(lang, 'appSpellAddToDictionary'),
+      spelling: true,
+      run: () => addToDictionary(target.word),
+    },
+    ...(languages?.available.length
+      ? [
+          {
+            id: 'spellLanguage',
+            label: translate(lang, 'appSpellLanguage'),
+            spelling: true,
+            children: languages.available.map((code) => ({
+              id: `spellLanguage-${code}`,
+              label: `${languages.active.includes(code) ? '✓ ' : ''}${names.of(code) ?? code}`,
+              checked: languages.active.includes(code),
+              spelling: true,
+              run: () => toggleSpellLanguage(code),
+            })),
+          },
+        ]
+      : []),
+    { id: 'separator-spelling', label: '', separator: true },
+  ]
 }
 /** the selected picture is an SVG picture (docs-insert-ui.md, SVG pictures) */
 function selectedSvgPicture(editor: Editor): boolean {
@@ -127,7 +176,7 @@ export function contextMenuItems(
     enterFirstTableCell(editor)
     command(editor.state, editor.view.dispatch)
   }
-  const items: ContextMenuItem[] = []
+  const items: ContextMenuItem[] = menu.spell ? spellingItems(menu.spell, lang) : []
   if (menu.imageSrc)
     items.push(
       item('viewImage', 'appViewImage', { run: () => props.onViewImage(menu.imageSrc!) }),
