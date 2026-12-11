@@ -16,9 +16,13 @@ import {
   checkScore,
   explainHarmless,
   importMusicXml,
+  musicXmlText,
   parseMusicFile,
+  restoreInstrument,
   serialize,
   type FreeLicense,
+  type InterchangeNote,
+  type Keyboard,
   type MusicDoc,
 } from '@gladoffice/music-core'
 import { CLASSICAL_SOURCE, type ClassicalMeta, type Verification } from './classical'
@@ -43,11 +47,15 @@ export interface BulkJob
   work: string
   composer: string
   composerDied: number
-  /** the year of first publication, or the latest year it is known to have been published by */
-  published: number
+  /** the year the work is dated or known published by (Wikidata), when known */
+  published?: number
+  /** the evidence for the US rule: publication by 1930 */
+  publication: string
   primary: BulkEncoding
   /** cross-checked: the agreeing encoding; settled: the near pair and the third */
   checks: BulkEncoding[]
+  /** parts a keyboard work plays on again (interchange.md, instrument restored to the original) */
+  restore?: { part: string; to: Keyboard }[]
 }
 
 const CURATED = new Set<BulkEncoding['corpus']>(['openscore-lieder', 'openscore-quartets', 'hauptstimme'])
@@ -94,7 +102,17 @@ export async function importBulk(
   const result: BulkResult = { taken: [], held: [] }
   for (const job of jobs) {
     const hold = (why: string) => result.held.push({ id: job.id, why })
-    const original = await read(job.primary)
+    // a keyboard work on another instrument's staves gets its keyboard back in the source itself
+    let text = await musicXmlText(new Uint8Array(readFileSync(job.primary.file)))
+    const restored: InterchangeNote[] = []
+    for (const { part, to } of job.restore ?? []) {
+      const r = restoreInstrument(text, part, to)
+      text = r.text
+      restored.push(r.note)
+    }
+    const sourceXml = new TextEncoder().encode(text)
+    const imported0 = await importMusicXml(sourceXml)
+    const original = { ...imported0, report: [...imported0.report, ...restored] }
     const report = explainHarmless(original.report)
     const open = report.filter((d) => !d.explained?.trim())
     if (open.length) {
@@ -116,9 +134,9 @@ export async function importBulk(
       composer: job.composer,
       rights: `Public domain composition. Encoding: ${job.primary.license === 'CC0' ? 'CC0 1.0' : 'public domain'}, ${job.primary.url}. Changes by GladOffice: CC0 1.0.`,
       date: today,
-      description: `${job.primary.edition}. Changes: the identification only.`,
+      description: `${job.primary.edition}. Changes: the identification${restored.length ? `; ${restored.map((n) => `part ${n.part}: ${n.what}`).join('; ')}` : ' only'}.`,
     }
-    const pack = await scoreFile(new Uint8Array(readFileSync(job.primary.file)), identity)
+    const pack = await scoreFile(sourceXml, identity)
     const imported = await importMusicXml(pack)
     if (!sameNotes(imported.doc, original.doc)) {
       hold('the pack file does not import to the same notes')
@@ -134,7 +152,7 @@ export async function importBulk(
         source: job.primary.url,
         transcription: {
           edition: job.primary.edition,
-          deviations: explainHarmless(imported.report),
+          deviations: explainHarmless([...imported.report, ...restored]),
           ...(job.checks.length
             ? { others: job.checks.map((c) => ({ url: c.url, edition: c.edition, license: c.license })) }
             : {}),
@@ -147,7 +165,7 @@ export async function importBulk(
     }
     write(join(root, 'scores', `${job.id}.mxl`), pack)
     write(join(source, from), serialize(doc))
-    const { primary, checks, composerDied, published, ...meta } = job
+    const { primary, checks, composerDied, published, publication, restore, ...meta } = job
     const classical: ClassicalMeta & { license: string } = {
       license: CLASSICAL_LICENSE,
       ...meta,
@@ -162,7 +180,9 @@ export async function importBulk(
       work: job.work,
       composer: job.composer,
       composerDied,
-      firstPublished: published,
+      ...(published ? { published } : {}),
+      publication,
+      ...(restore ? { restore } : {}),
       batch: 'bulk1 (owner decisions 2026-12-11)',
       verification: job.verification,
       source: primary,

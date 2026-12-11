@@ -101,6 +101,7 @@ describe('cross-checked bulk import', () => {
       composer: 'Johann Sebastian Bach',
       composerDied: 1750,
       published: 1850,
+      publication: 'dated 1850',
       description: 'A study.',
       sourceNote: 'A study.',
       style: 'baroque',
