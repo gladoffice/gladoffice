@@ -38,12 +38,16 @@ build sets `GLADOFFICE_FEATURE_3D=on`. With it off:
   and the 3D object fly-through (owner approval, 2026-11-25; fly-through.md, 3.2;
   scene3d-embed.md, Without the 3D switch).
 - The in-app agent has no 3D tools or ops but `addModel3d` (fly-through.md, 3.2), and the MCP tool list has no `model3d_*` tools
-  (76,284 bytes off, 80,765 on: about 4.4 KB of the tool-list budget freed).
-- The CLI has no `model3d` command, and `gladoffice guide` neither lists nor prints the
+  but `model3d_library_search` (76,284 bytes off, 80,765 on: about 4.4 KB of the tool-list budget freed).
+- The CLI's `model3d` command has only `search`, and `gladoffice guide` neither lists nor prints the
   `3d` guide (its usage, the domain list and `--fingerprint`), as the MCP guide hides it;
-  the SVG switch does the same for `svg` (audit, 2026-11-18). Acceptance
+  the SVG switch does the same for `svg` (audit, 2026-11-18). The library search stays
+  because `addModel3d` takes its ids as `model:<id>` in every build (video.md, 12, Outside
+  agents; 2026-12-11); its answer then names only that op. Acceptance
   (`packages/cli/tests/guide-features.test.ts`): `the CLI guide hides 3d while the 3D switch
-is off`.
+is off`, `model3d search lists library ids while the 3D switch is off`;
+  (`packages/cli/tests/mcp.test.ts`) `tool list keeps only the model library search of
+model3d_* and no 3D guide domain when off`.
 - Documents that already contain 3D elements or 3D clips open, render and export as
   before: posters, the live view in exported sites and 3D clips in exported videos. The
   element can be moved, resized, turned and deleted as before; only the controls that

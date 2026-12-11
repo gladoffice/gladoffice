@@ -4,6 +4,7 @@
 import { describe, expect, it } from 'vitest'
 import { guideCommand } from '../src/commands/guide'
 import { run } from './helpers'
+import { injectLibrary, LIBRARY_CHAIR } from './scene-helpers'
 
 describe('guide and the feature switches', () => {
   it('shows the updated paragraph index in the Docs columns recipe', async () => {
@@ -61,5 +62,17 @@ describe('guide and the feature switches', () => {
     const all = await run(['guide', '--fingerprint', '--json'])
     expect(Object.keys(all.json().detail.fingerprints)).not.toContain('3d')
     expect(Object.keys(all.json().detail.fingerprints)).toContain('svg')
+  }, 120_000)
+
+  it('model3d search lists library ids while the 3D switch is off', async () => {
+    await injectLibrary()
+    const found = await run(['model3d', 'search', 'chair', '--json'])
+    expect(found.code, found.stdout).toBe(0)
+    expect(found.json().detail.results.map((r: { id: string }) => r.id)).toContain(LIBRARY_CHAIR)
+    expect(found.json().summary).toContain('"src":"model:<id>"')
+    expect(found.json().summary).not.toContain('"kind":"model"')
+    const read = await run(['model3d', 'read', 'x.glb'])
+    expect(read.code).not.toBe(0)
+    expect(read.stderr).toContain('model3d search')
   }, 120_000)
 })

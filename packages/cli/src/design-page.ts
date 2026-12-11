@@ -21,6 +21,8 @@ import { writeComposition, zipComposition } from '@gladoffice/artboard/export/hy
 import { withLiveModelClips } from '@gladoffice/artboard/export/hyperframes/index'
 import { isPosterStale } from '@gladoffice/artboard/model3d/camera'
 import { renderPoster } from '@gladoffice/artboard/model3d/poster'
+import { movingClips } from '@gladoffice/artboard/model3d/site/clips'
+import { model3dClip, model3dReader, modelBytes } from '@gladoffice/artboard/export/video/model3d'
 import type { Model3dElement } from '@gladoffice/artboard/types'
 import { documentText } from '@gladoffice/artboard/layout/direction'
 import { documentLanguage } from '@gladoffice/templates/detect-lang'
@@ -156,6 +158,7 @@ async function renderFrame(
   await drawClips(doc, index, (el) =>
     elementShown(el, t) ? (clipState(timeline, [], el.id, t)?.seconds ?? null) : null,
   )
+  await drawModels(doc, index, t)
   // the light fields at their clocks, as the stage and the export draw them (video.md, 14)
   const fields = stageLightFields()
   fields.sync(shown!.host, page, t, 1)
@@ -388,6 +391,30 @@ async function drawClips(
       canvas.getContext('2d')!.drawImage(frame, 0, 0)
       canvas.style.cssText = `width:100%;height:100%;${mediaFrameCss(el)}`
       box!.replaceChildren(canvas)
+    }
+    reader?.close()
+  }
+}
+
+/**
+ * Each moving 3D model of page `index` at `t` ms on its clock over its poster, as the
+ * preview stage draws it (docs/spec/video.md, 12); one that cannot open keeps its poster.
+ */
+async function drawModels(doc: ArtboardDocument, index: number, t: number): Promise<void> {
+  for (const { el, clock } of movingClips(doc)[index] ?? []) {
+    const node = shown?.host.querySelector(`[data-el-id="${CSS.escape(el.id)}"]`)
+    const bytes = modelBytes(el)
+    if (!node || !bytes) continue
+    const glb = new Blob([bytes.slice()], { type: 'model/gltf-binary' })
+    const reader = await model3dReader(glb, model3dClip(el, devicePixelRatio || 1))
+    const frame = await reader?.frame(Math.max(0, t - clock) / 1000)
+    if (frame) {
+      const canvas = document.createElement('canvas')
+      canvas.width = frame.width
+      canvas.height = frame.height
+      canvas.getContext('2d')!.drawImage(frame, 0, 0)
+      canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%'
+      node.append(canvas)
     }
     reader?.close()
   }

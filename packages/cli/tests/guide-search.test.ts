@@ -106,3 +106,8 @@ it('finds the 3D model ops of a design by "3D model"', async () => {
     expect(matches, query).toContainEqual(expect.objectContaining({ op: 'addModel3d' }))
   }
 }, 300_000)
+
+it('ranks addModel3d among the first matches of "3d"', async () => {
+  const { matches } = await search('3d')
+  expect(matches.slice(0, 3).map((m: { op: string | null }) => m.op)).toContain('addModel3d')
+}, 300_000)

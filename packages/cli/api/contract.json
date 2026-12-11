@@ -427,6 +427,13 @@
       },
       "usage": "merge <template.docx|pptx|xlsx> --data <json-file|inline-json|-> --out <path> [--split] [--force] [--on-missing keep|error]"
     },
+    "model3d": {
+      "options": {
+        "category": "value",
+        "limit": "value"
+      },
+      "usage": "model3d search <query> [--category c] [--limit n]"
+    },
     "music": {
       "options": {
         "abc": "value",
@@ -33202,6 +33209,26 @@
         }
       }
     },
+    "model3d_library_search": {
+      "annotations": {
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "params": {
+        "category": {
+          "type": "string"
+        },
+        "limit": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "query": {
+          "required": true,
+          "type": "string"
+        }
+      }
+    },
     "music_apply": {
       "annotations": {
         "openWorldHint": false,
@@ -34435,7 +34462,6 @@
       "model3d_apply",
       "model3d_check",
       "model3d_create",
-      "model3d_library_search",
       "model3d_read"
     ],
     "beta_formats": [
