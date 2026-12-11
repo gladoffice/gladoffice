@@ -94,8 +94,22 @@ export async function svgAssetHits(
     queryPositions(text, lang),
   ])
   await samples.prepareSvgNames(assets)
-  const hits = samples
-    .searchSvgAssets(assets, text, positions, lang)
+  let found = samples.searchSvgAssets(assets, text, positions, lang)
+  const words = text.split(/\s+/)
+  if (!found.length && words.length > 1) {
+    // no asset has every word (video trial, 2026-12-11): those with the most of them
+    const count = new Map<SvgAsset, number>()
+    for (const word of words)
+      for (const asset of samples.searchSvgAssets(
+        assets,
+        word,
+        await queryPositions(word, lang),
+        lang,
+      ))
+        count.set(asset, (count.get(asset) ?? 0) + 1)
+    found = [...count].sort((a, b) => b[1] - a[1]).map(([asset]) => asset)
+  }
+  const hits = found
     .filter(
       (asset) =>
         (filter.style === undefined || asset.style === filter.style) &&
@@ -148,26 +162,29 @@ export function fillWithSvgPicture(el: ImageElement, { src, aspect }: SvgPicture
 }
 
 /**
- * `svg_asset_insert` without an image element: a new picture named `name`, centred on
- * `page`, `width` px wide (default 40 % of the document's width).
+ * `svg_asset_insert` without an image element: a new picture named `name` on `page`, `width`
+ * px wide (default 40 % of the document's width), its top left at `x`, `y`, else centred.
  */
 export function svgPictureElement(
   doc: Pick<ArtboardDocument, 'width' | 'height'>,
   page: Page,
   { src, aspect }: SvgPicture,
   name: string,
-  width: unknown,
+  place: { width?: unknown; x?: unknown; y?: unknown },
 ): ImageElement {
+  const { width } = place
   const asked = typeof width === 'number' && width > 0 ? width : 0
   const wide = Math.round(asked || doc.width * 0.4)
   const tall = Math.round(wide / (aspect || 1))
+  const at = (v: unknown, centred: number) =>
+    typeof v === 'number' && Number.isFinite(v) ? Math.round(v) : centred
   return createImage({
     src,
     naturalAspect: aspect,
     name,
     width: wide,
     height: tall,
-    x: Math.round((doc.width - wide) / 2),
-    y: Math.round((pageHeight(doc, page) - tall) / 2),
+    x: at(place.x, Math.round((doc.width - wide) / 2)),
+    y: at(place.y, Math.round((pageHeight(doc, page) - tall) / 2)),
   })
 }

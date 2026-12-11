@@ -997,8 +997,18 @@ duck`, multiplied in `mixWindow`) and by the preview (a second gain node per mus
   it to the target, and the limiter's ceiling drops from full scale to -1.5 dBFS so the
   true peak stays at or under -1 dBTP; a second measuring pass corrects the gain for what
   the limiter took (`export/video/audio-master.ts`, `masterMix`: the gain folded into
-  each sound's volume, the ceiling on `AudioJob.ceiling`). Off (absent), the mix is as
-  before. The preview plays without it (it is an export setting). A silent mix is left
+  each sound's volume, the ceiling on `AudioJob.ceiling`). The soft limiter alone bends a
+  hot noisy hit (a whoosh raised with the rest) into peaks between the samples well over
+  0 dBTP (the trial of 2026-12-11 measured +0.4 dBTP), so a gain envelope rides in front
+  of it: the true peak of each 5 ms of the measured mix (read with the 12 frames before the
+  block, so a peak between two blocks counts), through audio-core's lookahead
+  limiter (`limiterGains`, 100 ms release) at -2 dBTP (the rest is room for the AAC
+  encoder's overshoot), one gain a block, glided between blocks (`AudioJob.envelope`); the
+  soft limiter then only catches what is left (`a hot noise
+burst keeps the mix's true peak at most -1 dBTP`). The envelope and the -1.5 dBFS ceiling
+  hold every export's mix, with or without a loudness (`a mix without a loudness target is
+held under -1 dBTP and keeps its volumes`); without one (absent) the gain is unchanged.
+  The preview plays without it (it is an export setting). A silent mix is left
   as it is. The passes give the page back every few seconds of sound, so progress paints
   and Cancel stops them (`measuring gives the page back between seconds of sound, and stops
 on Cancel`); a Cancel pressed while the caption font loads ends the export before the
@@ -1053,19 +1063,14 @@ not fit`, `setFilm sets and resets loudness`.
   bundled AAC encoder's (`audio render`, `music render`).
   Runtimes: Chrome and Edge (Windows, macOS) and Safari encode AAC themselves; Firefox and
   Chromium builds without proprietary codecs (Playwright's Chromium on Linux, so every MP4
-  our Linux E2E writes) have no AAC encoder and use the bundled one. The desktop app (Tauri 2,
-  architecture.md → Desktop) encodes AAC on Windows (WebView2, Edge's Chromium) and macOS
-  (WKWebView); on Linux WebKitGTK encodes through GStreamer and takes AAC from `voaacenc`
-  (gstreamer1.0-plugins-bad) only: with gst-libav alone (`avenc_aac`) AAC is not encodable,
-  and WebKitGTK pulls in only plugins-base and -good, so a stock Ubuntu desktop has no AAC
-  encoder and no H.264 at all and the app writes WebM (VP9 + Opus), not an MP4 with Opus
-  (WebKitGTK 2.52.6, 2026-12-02; desktop.md, Linux media: the .deb recommends plugins-bad
-  and the Linux desktop app's notices name the install command); where it has H.264 but no
-  AAC encoder, the sound is the bundled encoder's AAC. The desktop apps carry the bundled
-  encoder's file in the app, as every file of the web build (no download). No code differs
-  per shell: the same probe decides.
+  our Linux E2E writes) have no AAC encoder and use the bundled one. The desktop app
+  (Electron, [desktop-electron.md](desktop-electron.md#video-codecs)) is Chromium on every
+  system: it encodes H.264 itself, on Linux too (its software encoder, step 1 probe,
+  2026-12-10), and has no AAC encoder on Linux, so there the sound is the bundled
+  encoder's AAC. The desktop app carries the bundled encoder's file in the app, as every
+  file of the web build (no download). No code differs per shell: the same probe decides.
   **The sound goes to the encoder one codec frame at a time** (1,024 samples for AAC, 960
-  for Opus; `soundChunks`). WebKitGTK's `AudioEncoder` stamps every packet with the
+  for Opus; `soundChunks`). WebKitGTK's `AudioEncoder` (the former Tauri app's) stamps every packet with the
   timestamp of the sample it came from, so a second of sound handed over at once gave about
   47 AAC packets with the same time: their decode times went backwards in the MP4 and
   `tools/verify-mp4.mjs` failed its full decode (the built Alpha .deb with plugins-bad,
@@ -1074,11 +1079,10 @@ not fit`, `setFilm sets and resets loudness`.
   (`encoder.test.ts`).
   Where an MP4's sound is still Opus (the rare paths above), the export notice says so (owner decision, 2026-12-02): "The
   sound is Opus because this browser cannot encode AAC; some players and apps may not play
-  it." (note `opus-sound`), with the install advice in the Linux desktop app; on every path
-  that writes an MP4: the Export dialog, Batch convert (the workspace control's `exportAs`
-  returns the dialog's notice in `notices`) and the Video viewer's Save As MP4 (its
-  WebCodecs and MediaRecorder routes, notice `opusSound`, when the file has sound; without
-  the install advice for now, desktop.md, Linux media).
+  it." (note `opus-sound`), on every path that writes an MP4: the Export dialog, Batch
+  convert (the workspace control's `exportAs` returns the dialog's notice in `notices`) and
+  the Video viewer's Save As MP4 (its WebCodecs and MediaRecorder routes, notice
+  `opusSound`, when the file has sound).
   `tools/verify-mp4.mjs` (branch
   feat/motion-guide-research) requires AAC by default and takes `--audio-codec opus` for
   files made where AAC is not encoded.
@@ -1212,11 +1216,6 @@ odd size, its edge chroma from the pixels it has`; `packages/cli/tests/video-exp
   (`apps/scene3d/tests/video-encode.test.ts`: `a 3D video as MP4 carries no export time`)
   and the Video viewer's Save As (`packages/viewer-video/tests/encode-copy.test.ts`); the
   Audio editor's own M4A writer (`encoders/mp4-mux.ts`) writes 0 there itself.
-- **OpenH264 in the Linux desktop app** (owner decision, 2026-12-02): where the WebView
-  writes no H.264 and the user turned on Settings › Video export › "OpenH264 Video Codec
-  provided by Cisco Systems, Inc.", the same I420 frames go to Cisco's OpenH264 in the app
-  (Constrained Baseline) and the MP4 keeps its sound as above; the notice names Cisco
-  ([desktop.md](desktop.md#openh264-from-cisco)).
 
 Export dialog (`components/dialogs/ExportDialog.test.ts`): `a video document opens Export on
 Video with all its scenes`, `a design still opens Export on PNG`, `Seconds per page is
@@ -1238,8 +1237,8 @@ effects exports to MP4 with an audio track of the planned length` (E2E, AAC with
 AAC encoder refused), `a video document's music clip is in the exported WebM` (E2E), `names a clip whose sound track cannot be decoded, not a clip
 without sound` (`audio-mix.test.ts`: a video clip whose container has a sound track the
 browser cannot decode is named in "Some sounds could not be read and are left out", read
-with `media/probe.ts`; 2026-12-02), `an MP4 with Opus sound says so, and the Linux desktop
-app adds the advice` (`components/dialogs/export-formats.test.ts`), `the artboard exports
+with `media/probe.ts`; 2026-12-02), `an MP4 with Opus sound says so`
+(`components/dialogs/export-formats.test.ts`), `the artboard exports
 SVG, HTML, video, GIF and a project file without its dialog` (`mount-exports.test.ts`: the
 notice comes with the file), `an MP4 whose sound stays Opus says so` and `the MediaRecorder
 route says Opus sound when it records MP4 with Opus and sound`
@@ -1662,8 +1661,13 @@ initial JS or another kind's first open.
   shown, only names.
 - **Ops**, each an undoable operation through the same store operations as the user's
   own edits (one undo step per op batch, as the other design ops):
-  - scenes: `addScene`, `removeScene`, `moveScene` (the existing page ops), and
-    `setSceneLength` (page, ms);
+  - scenes: `addPage`, `removePage`, `moveSlide` (the existing page ops), and
+    `setSceneLength` (page, ms; or instead of ms `clip`, a video or audio element on that
+    scene: the scene then ends where the clip stops playing, its start plus (source −
+    offset) / rate, and a clip with a time shows to that end; a looping clip or one of
+    unknown length is refused. Video trial, 2026-12-11: an agent cut a scene 100 ms past
+    its clip and froze it. `setSceneLength with clip ends the scene where the clip stops
+playing`, `agent/video-ops.test.ts`);
   - elements: the existing design ops add, move, restyle and remove elements;
     `setElementTime` (element, start, end) trims and moves an element on the timeline;
   - motions: the existing `addAnimation`, `setAnimation`, `removeAnimation`,
@@ -2110,7 +2114,19 @@ fps, sound}` (an in-app tool of a video document, not an op) opens the Export di
     picks where to save. Nothing is written by the AI.
   - CLI: `design create --kind video` is 16:9 unless `--blank` gives 9:16, 1:1, 4:5,
     4:3, 21:9 or WxH. `design check` adds `video_time` and `video_audio` (warnings) and
-    `video_silent` (info). `convert clip.glad --to hyperframes` (alias `--to zip`; a video composition, not the
+    `video_silent` (info). `video_loudness` (warning, video trial 2026-12-11) when the film
+    has sound (an audio clip, a motion or transition sound, an audio element) and no
+    `setFilm {loudness}`: its mix is not normalised and may peak over -1 dBTP, which
+    `verify-mp4` fails; the fix is `setFilm { loudness: -14 }` (`design check warns of a mix
+that would fail delivery until setFilm loudness is set`). A clip past its source
+    (`video_clip`) suggests `setSceneLength {clip}` first, and the motion check's end hold
+    never asks for a last scene longer than a clip shown to its end plays: it asks to land
+    the last element earlier and end the scene with the clip (`motion-check.ts`; `the end
+hold never asks for a last scene longer than its clip plays`; before, `motion_end_hold` said
+    lengthen the scene and `video_clip` then said the clip ran out). Without `--json`
+    `design read` lists each scene's transition and, under it, each element with its time,
+    its clip's trim, rate, loop and mute, and its motions (`human design read shows each
+element with its time, trim and motions, and the transitions`). `convert clip.glad --to hyperframes` (alias `--to zip`; a video composition, not the
     website, which is `--to html`) and `render --time <ms>` run in
     the local Chrome the CLI renders with: the composition is the editor's writer with
     the HTML export's markup, the GladOffice fonts inline in `index.html` as data URLs
@@ -2159,7 +2175,21 @@ opts)`, with the page side `src/design-page-export.ts`): any export the page scr
     where that cannot run either is the sound Opus, and a warning `audio_opus` says so;
     where it writes no MP4 at all the export's
     fallback writes WebM beside it (`<name>.webm`, `fallback` in `notes`, a warning).
-    Without a browser the answer is `unavailable` as for `render`. Acceptance
+    Without a browser the answer is `unavailable` as for `render`. Progress (video trial,
+    2026-12-11: a 29 s film took 444 s with nothing on stdout): the export of a video or an
+    animated picture (mp4, webm, gif, apng, webp) reports its frames as it draws them, about
+    once a second. Without `--json` that is a `frame <done>/<total>` line on stderr; with
+    `--json` it is one JSON object per line on stdout, `{"event":"progress","unit":"frame",
+"done":n,"total":N}`, before the result, which stays the last line (a program reads the
+    last line, or skips lines with `event`; agent-connector.md, Results and errors). Over MCP,
+    when the call's `_meta.progressToken` is set, each becomes a `notifications/progress`
+    (`progress` done, `total`, `message` `frame n/N`) to that client; without a token nothing
+    is sent. Rendering takes about 15 s per second of 1080p30 film on the trial's machine
+    (873 frames in 444 s under load); the time depends on the machine and the content, and
+    the README and the export guide say so. Acceptance (`packages/cli/tests/progress.test.ts`):
+    `--json prints progress events before the result, which stays the last line`, `without
+--json progress goes to stderr`, `the MCP server sends progress notifications to a client
+that asked for them`. Acceptance
     (`packages/cli/tests/video-export.test.ts`, skipped without Chrome or ffmpeg): `convert
 --to mp4 writes the video with its sound and captions, and verify-mp4 passes it`, `--srt
 writes the captions beside the MP4`, `--no-sound writes a silent MP4`;
@@ -2493,11 +2523,8 @@ fadeIn?: number; fadeOut?: number }`: ms into the source where playing starts (a
   clip (section 3, One place for sound; until 2026-11-14 the canvas made an audio element).
   A video file the browser cannot read is refused with "Could not add {name}: this browser
   cannot play its video." (in every kind and on every path: Uploads, Elements, a drop, a
-  paste, an empty frame; it would only be a grey box), and in the Linux desktop app with
-  "Could not add {name}: GladOffice cannot play its video on this computer yet." and the
-  GStreamer install advice with Copy command when its picture is H.264, else "…on this
-  computer." without advice (an AAC sound alone does not bring it; desktop.md, Linux media;
-  2026-12-02). A file that could not be
+  paste, an empty frame; it would only be a grey box); the desktop app says the same, as it
+  plays H.264 and AAC on every system. A file that could not be
   read at all says "Could not import {name}" with the error's details. A video file whose
   container has sound and no video track (an interview saved as `.mp4`) is added as an audio
   clip, not as a blank 16:9 video (`an MP4 with sound and no picture is added as audio, not
@@ -2689,9 +2716,31 @@ the video export`, `a video file path in src is embedded and fills a slot as a v
     `addElement with a video src makes a video element`, `a video file path in addElement
 is a video element with its length`, `a clip from outside is read for its length, size
 and sound`, `design check reports each clip and that its frames are not checked`.
+- **Framing a clip** (owner-approved 2026-12-11, from an outside agent's trial: a portrait
+  clip on a landscape scene). A video element takes the picture's own framing fields, the
+  same numbers with the same meaning: `fit` (`'cover'`; absent: contained), `cropScale`
+  (a zoom, at least 1), `cropX` and `cropY` (where the frame sits in its box, 0 to 1 of the
+  room left over, 0.5 centred; CSS `object-position`) and `filters` (`ImageFilters`, the
+  picture's: blur, brightness, contrast, saturate, grayscale, sepia, hue). One rule draws
+  them everywhere (`video/media-frame.ts`): CSS on the editor's and the preview's player and
+  poster, the HTML and HyperFrames exports and `render`, the same numbers on the MP4
+  export's canvas (`draw.ts`, the blur scaled to the output). The reader keeps each only
+  in range. The Remotion export keeps `fit` only. No editor control in this step.
+  - **AI.** `updateElement` on a video takes `fit` (`'cover'` or `'contain'`, which removes
+    it), `cropScale`, `cropX`, `cropY` and `filters` (only the ones named change, as on a
+    picture); `design read` shows the ones set. `addBlurredBackdrop {id, blur?, brightness?}`
+    is the vertical-video treatment in one op: a copy of the clip behind it, covering the
+    whole scene, muted, with the same time and clip, blurred (default 20 px) and dimmed
+    (brightness default 70); it returns the copy's id.
+  - Acceptance (`video/media-frame.test.ts`, `agent/video-media.test.ts`,
+    `export/video/composite.test.ts`): `a clip's fit, crop and filters become one CSS rule`,
+    `the reader keeps a video's framing only in range`, `a video's framing is a known field of
+the .glad and reads back`, `updateElement frames a video with
+fit, crop and filters`, `addBlurredBackdrop puts a muted, blurred, covering copy behind
+the clip`, `a cover clip fills its box in the video export` (its crop and blur too).
 - Not here: transitions between two clips on one scene, time-stretching that keeps the
-  pitch, reverse playback, cropping and colour correction of video (the Format panel's
-  existing picture tools apply where they already do), proxies for large files.
+  pitch, reverse playback, colour correction beyond the picture filters, proxies for large
+  files.
 
 Acceptance (`video/media-clip.test.ts`, `export/video/audio-plan.test.ts`,
 `export/video/*.test.ts`, `export/hyperframes/*.test.ts`, `agent/video-ops.test.ts`, E2E
@@ -2784,6 +2833,32 @@ its model's animation plays and its camera turns while it is shown.
   - HyperFrames' renderer loads the GLB from the zip's folder (`media/model-n.glb`, checked
     with the folder served locally and its CSS animations seeked as the runtime seeks them);
     where it cannot (or has no WebGL), the frame shows the poster, as before.
+- **Outside agents** (owner-approved 2026-12-11, from an outside agent's trial, which had to
+  base64 a GLB into its ops, got a 40 px stand-in cube from `render` and a HyperFrames zip
+  without the model). `addModel3d`'s `src` takes a model-library id as `model:<id>` (the
+  ids `model3d search` and `model3d_library_search` give; the shell reads the library's GLB
+  before the batch: the CLI from the fetched library, the app from our own origin, as a
+  template's library models) and, in the CLI, a local `.glb` path of at most 50 MB (a larger
+  one is refused, naming the limit, before it is read); anything else is refused
+  with "a 3D model is a GLB (binary glTF): give a GLB data URL, model:<id> from the model
+  library, or (CLI) a .glb file; convert .gltf, .obj or .stl to GLB first". The CLI's design
+  page draws every 3D model's poster that is missing or stale before it renders or exports
+  (as the editor draws it when it shows the element), so `render`, the PNG, PDF and HTML
+  exports and the MP4's still models show the model, never the stand-in. The CLI's
+  HyperFrames export carries the viewer and the GLB of a moving model as the app's does
+  (the composition's page has the secure origin that serves the viewer). `design read`
+  shows a 3D model's `turn`. A 3D model whose poster cannot be drawn (no WebGL) and a
+  video without a poster outside a video document are still a placeholder box there: the
+  result of `render` and of every export says so by element id (warning `stand_in`).
+  `guide search "3D model"` (or `glb`) finds the 3D model ops: the words typed always
+  count, also a digit-led word the template lexicon would trade for its concepts. Acceptance (`agent/model3d-ops.test.ts`,
+  `packages/cli/tests/design-video-model3d.test.ts`): `addModel3d refuses what is not a GLB
+and says what it takes`, `the in-app agent reads a library model before the batch`, `design
+read shows a 3D model's turn`, `addModel3d takes a
+library id and a .glb path in the CLI`, `render draws a 3D model added by the CLI, not its
+stand-in`, `render says which element it draws as a placeholder box`, `the CLI's
+HyperFrames export carries a moving 3D model's viewer and GLB`; `packages/cli/tests/guide-search.test.ts`
+  `finds the 3D model ops of a design by "3D model"`.
 - **Budgets.** Nothing of three.js or of core (`./embed` included) is in a video's first
   open (Design's first open and the timeline's chunks): `tools/check-web-build.mjs`,
   `model3dLazyErrors`. Whether a 3D model moves is asked of artboard's at-rest copy

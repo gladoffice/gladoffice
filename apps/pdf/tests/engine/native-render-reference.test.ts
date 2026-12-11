@@ -19,7 +19,7 @@ describe.skipIf(!process.env.GLADOFFICE_PDF_REFERENCE)('native render reference'
     const bmp = renderPage(doc, 0, { scale: 1 });
     const png = await encodeRgbaAsPng({ rgba: bmp.data, width: bmp.width, height: bmp.height });
     writeFileSync(
-      resolve(ROOT, 'apps/desktop/src-tauri/tests/fixtures/matrix-page1-wasm-scale1.png'),
+      resolve(ROOT, 'apps/desktop/native/core/tests/fixtures/matrix-page1-wasm-scale1.png'),
       png,
     );
     doc.dispose();

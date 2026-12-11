@@ -17,6 +17,7 @@ import {
 } from '../model3d/camera'
 import { glbBounds, glbBytes, glbJson } from '@gladoffice/scene3d-core/embed'
 import { glbLoadsOutside } from '../model3d/glad'
+import { modelRefId } from '../template-rules/model-sources.mjs'
 import {
   boxFields,
   element,
@@ -39,7 +40,11 @@ export const MODEL3D_OP_SCHEMAS = {
     .object({
       op: z.literal('addModel3d'),
       page: pageRef,
-      src: z.string().describe('the model as a GLB data URL (data:model/gltf-binary;base64,…)'),
+      src: z
+        .string()
+        .describe(
+          'the model: model:<id> from the model library (model3d search), a GLB data URL (data:model/gltf-binary;base64,…), or in the CLI a .glb file path',
+        ),
       view: z.enum(VIEWS).optional().describe('the view it is framed from (default threeQuarter)'),
       id: z.string().optional(),
       ...boxFields,
@@ -100,7 +105,9 @@ export function applyModel3dOp(doc: ArtboardDocument, op: Model3dOp): OpRecord {
       throw new OpError(`element id "${op.id}" is already used`)
     const bytes = GLB_DATA_URL.test(op.src) ? glbBytes(op.src) : null
     if (!bytes || !glbJson(bytes) || glbLoadsOutside(op.src))
-      throw new OpError('src: not a GLB; give the model as data:model/gltf-binary;base64,…')
+      throw new OpError(
+        `src: not a GLB. A 3D model is a GLB (binary glTF): give a GLB data URL (data:model/gltf-binary;base64,…), model:<id> from the model library, or (CLI) a .glb file; convert .gltf, .obj or .stl to GLB first${modelRefId(op.src) === undefined ? '' : ` (the library model "${modelRefId(op.src)}" was not found)`}`,
+      )
     const width = op.width ?? Math.round(Math.min(doc.width * 0.4, 640 * designScaleOf(doc)))
     const height = op.height ?? Math.round((width * 3) / 4)
     const el = createModel3d({

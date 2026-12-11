@@ -120,8 +120,8 @@ async function gladofficeFaces(
 
 /**
  * A device font: its file through Local Font Access, only when the user has already
- * granted it (never a prompt here), else the desktop app's native reader. A face inside a
- * collection is found by its own PostScript name.
+ * granted it (never a prompt here). A face inside a collection is found by its own
+ * PostScript name.
  */
 async function deviceFaces(
   family: string,

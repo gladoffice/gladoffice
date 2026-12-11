@@ -7,5 +7,5 @@
     "allowImportingTsExtensions": true,
     "paths": { "@/*": ["../../apps/pdf/src/*"] }
   },
-  "include": ["*.ts", "conversion-matrix/*.ts", "../sweep/*.ts", "../a11y/*.ts"]
+  "include": ["*.ts", "conversion-matrix/*.ts", "../sweep/*.ts", "../a11y/*.ts", "../desktop/*.ts"]
 }

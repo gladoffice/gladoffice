@@ -2,7 +2,8 @@
 
 # Native compute
 
-The desktop app (`apps/desktop`, Tauri 2; [desktop.md](desktop.md)) runs heavy work in
+The desktop app (`apps/desktop`, Electron; [desktop.md](desktop.md),
+[desktop-electron.md](desktop-electron.md)) runs heavy work in
 native code where native is measurably faster: AI inference (ONNX Runtime), the sheets
 engine, the office conversions through an installed LibreOffice, text recognition
 (Tesseract), AVIF encoding (rav1e through ravif), drawing OCR's PDF pages (PDFium), Trace
@@ -35,12 +36,12 @@ batch) need no native code and run in every build.
 
 ## Capability probe
 
-`native_caps` (`apps/desktop/src-tauri/src/native/mod.rs`) answers JSON:
+`native_caps` (`apps/desktop/native/core/src/native/mod.rs`) answers JSON:
 
 ```text
 {
   "version": 1,
-  "onnx": { "providers": ["cpu", "cuda", "directml", "coreml"] } | null,
+  "onnx": { "providers": ["cpu", "cuda", "directml", "coreml"], "unorm8": true } | null,
   "sheets": true | false,
   "libreoffice": { "path": "/usr/bin/soffice", "version": "25.8.2" } | null,
   "ocr": { "version": "5.5.1", "library": "bundled" | "system", "langs": ["eng"] } | null,
@@ -62,15 +63,17 @@ batch) need no native code and run in every build.
 
 ## IPC: bytes never go through JSON
 
-Tauri's JSON IPC turns a byte array into an array of numbers, several times larger and far
-slower. Large buffers therefore travel raw:
+Native calls run in the app's compute process (an Electron `utilityProcess`, `compute.ts`,
+started on the first `native_*` call; [desktop-electron.md](desktop-electron.md#the-compute-process-step-5)),
+which loads the napi-rs addon `gladoffice-desktop-node` built on `gladoffice-desktop-core`.
+The page talks to it over a `MessagePort` the main process hands over, so bytes never pass
+through JSON or the main process:
 
-- **Request:** the command takes `request: tauri::ipc::Request<'_>`; the bytes are the
-  raw body (`InvokeBody::Raw`, read with `crate::body_bytes`, which also accepts the
-  Android JSON array) and the metadata is JSON in the `x-native-meta` header,
-  percent-encoded (`encodeURIComponent`), as `write_file` and `fetch_send` do;
-  `native::request_meta(&request)` reads it (`Null` without the header).
-- **Response:** `tauri::ipc::Response::new(bytes)`, which the page receives as an
+- **Request:** `invokeNative(command, bytes, meta)` posts `{ id, command, meta, bytes }` on
+  the port with an empty transfer list (the bytes are cloned once); `meta` is a plain
+  object. The compute process calls the addon's function of that name with `(meta, bytes)`
+  (`native/node/src/native.rs`), which hands them to the core's command.
+- **Response:** `{ id, bytes }` or `{ id, error }` on the same port, the bytes an
   `ArrayBuffer`. When the command must return metadata too it returns a **frame**:
 
   | bytes   | content                                    |
@@ -84,16 +87,16 @@ slower. Large buffers therefore travel raw:
   runs past its end, or whose JSON does not parse, is an error, which the fallback turns
   into the WASM path.
 
-- **Commands** are named `native_<feature>_<verb>` (e.g. `native_onnx_run`), one line each
-  in `lib.rs`'s `generate_handler!`, in `build.rs`'s `COMMANDS` and in
-  `capabilities/default.json` (`allow-native-<feature>-<verb>`). The mobile capability
-  grants none of them.
-- **Known limit:** when Tauri's custom IPC protocol fails on a page, Tauri falls back to
-  `postMessage` for the rest of that page and sends a byte array as JSON numbers, as it
-  does for `write_file`. Raw bodies then cost several times their size; this is Tauri's
-  behaviour for every raw command and is not detected here.
-- **Heavy work never blocks the IPC thread:** a command that computes is `async` and runs
-  its work in `tauri::async_runtime::spawn_blocking` (a sync command runs on the UI thread).
+- **Commands** are named `native_<feature>_<verb>` (e.g. `native_onnx_run`), one napi
+  export each in `native/node/src/native.rs`; the compute process runs only names of that
+  form. The mobile app has none of them.
+- **Progress** (`native-ocr-progress` and the like) comes on the same port as
+  `{ event, payload }`; `onNativeEvent` keeps its signature.
+- **A crash ends only the compute process:** the calls in flight reject, the page runs the
+  WASM path, and the next native call starts a new process; after three crashes in one
+  session the probe answers `null` for the rest of it.
+- **Heavy work never blocks:** every command is an async napi function whose work runs on
+  the core's blocking pool (`native::blocking`, `rt.rs`), where a panic answers an error.
   So are `native_caps`, whose first probe opens ONNX Runtime and NVIDIA's libraries, and
   `native_onnx_release`, whose dropped GPU session frees the provider's handles.
 
@@ -153,8 +156,110 @@ unoptimized, so a release build is no slower). 2026-12-10, load average 23.7 on 
 The frame costs one copy of the payload, about 10 ms per 16 MB on a loaded machine. The
 webview's own IPC copy is the number still to measure: in the app's developer console,
 `await invokeNative('native_echo', new Uint8Array(16 << 20))` (from
-`@gladoffice/platform/native-compute`) timed three times per size, or the same through
-`__TAURI_INTERNALS__.invoke('native_echo', bytes)`.
+`@gladoffice/platform/native-compute`) timed three times per size.
+
+#### On Electron (the compute process's port)
+
+The Electron app's page reaches native code over a `MessagePort` to the compute process
+([desktop-electron.md](desktop-electron.md), The compute process), so the whole round trip
+can be measured headless: `e2e/desktop/compute.spec.ts` with `GLADOFFICE_COMPUTE_OUT` set
+(the release addon through `GLADOFFICE_ADDON`, the CUDA 13 ONNX Runtime through
+`GLADOFFICE_NATIVE_RESOURCES`, NVIDIA's libraries on `LD_LIBRARY_PATH`). 2026-12-10, Electron
+45.7, i7-12700H, RTX 3050 Ti; **beside a full Chromium E2E suite and other agents' builds,
+load average 25–30 at each start**. Three runs of the spec; in each, a size is posted four
+times and the first is dropped. A round trip moves the payload both ways (page → compute
+process → page), each crossing one structured-clone copy (no transfer: desktop-electron.md,
+Calls), plus the addon's own copy in `native_echo`.
+
+| payload | round trip, median of each run | throughput (payload / round trip) |
+| ------- | ------------------------------ | --------------------------------- |
+| 1 MB    | 7, 10, 16 ms                   | 63–140 MB/s                       |
+| 20 MB   | 162, 210, 167 ms               | 95–123 MB/s                       |
+| 100 MB  | 855, 1,145, 877 ms             | 87–117 MB/s                       |
+
+About 8–10 ms per MB there and back on this loaded machine, ten times the Rust frame's own
+cost above: the port, not the frame, is the bridge's cost. Upscale tile (324×324, 1.3 MB in,
+20 MB out) on CUDA through the port, three spec runs, three runs each after a first:
+
+| run | model (`ms` in the answer) | round trip on the page | port's share |
+| --- | -------------------------- | ---------------------- | ------------ |
+| 1   | 584–590 ms                 | 772–942 ms             | 190–350 ms   |
+| 2   | 593–596 ms                 | 850–1,032 ms           | 260–440 ms   |
+| 3   | 589–597 ms                 | 767–788 ms             | 180–190 ms   |
+
+First run in each process 1.0–1.2 s (cuDNN picks its kernels), session load 0.8–2.5 s. The
+port adds about 0.2–0.4 s per tile, matching the 20 MB echo; the tile is still 15–80× faster
+than WASM's 9.6–106.6 s (ONNX Runtime, Measured). The model's own time, 590 ms, is 2.5× the
+234 ms the Tauri-era `native::onnx::tests::measure` gave for the same tile and provider: that
+is the GPU's state, not the process (next section).
+
+#### Other bytes paths, measured (step 5b)
+
+Could another way between the page and native code reach the Tauri-era 1.4–1.8 GB/s? That
+figure is the Rust frame's own copy in a test binary (above); Tauri's webview round trip was
+never measured, so it is no target a page-to-process path can be held to. The same single
+copy inside the Electron page runs at a similar speed (100 MB `slice()`: 64–116 ms).
+
+Bench: a headless Electron 45.7 app (`--ozone-platform=headless`, no window, no network
+port) with the release addon, `nice -n 10`, 2026-12-10, **load average 14–18** (the machine's
+quietest that evening; other agents' builds still ran). Each path takes each size six times
+in turn with the others, the first dropped; the table gives the median of the five, from two
+launches. A round trip carries the payload to native code and back, checked on arrival.
+
+| path (page → … → page)                                                      | 1 MB         | 20 MB    | 100 MB       |
+| --------------------------------------------------------------------------- | ------------ | -------- | ------------ |
+| (a) port to the compute process, addon `native_echo` (step 5's path)        | 6.6, 12.8 ms | 156, 168 | 769, 1,032   |
+| (a) the same, echoed in JavaScript (no addon)                               | 5.4, 9.3     | 123, 147 | 616, 791     |
+| (a) port to the main process, echoed in JavaScript                          | 6.2, 10.2    | 129, 157 | 629, 755     |
+| (b) `fetch` POST to `protocol.handle` in the main process, addon            | 14.7, 21.7   | 260, 335 | 1,463, 1,846 |
+| (b) the same, echoed in JavaScript                                          | 10.9, 19.8   | 239, 283 | 1,189, 1,630 |
+| (b) `fetch` to the deprecated `registerBufferProtocol`, addon               | 8.9, 15.3    | 183, 235 | 989, 1,243   |
+| (c) `fetch` to the main process, forwarded on a port to the compute process | 18.5, 27.9   | 368, 523 | 2,778, 2,651 |
+| (d) `ipcRenderer.invoke` to the main process, addon                         | 8.1, 13.0    | 181, 191 | 999, 1,008   |
+| one way only: port to the compute process, a 1-byte answer                  | 5.5          | 78       | 428          |
+| inside the page: `structuredClone` (no process crossed)                     | 1.9          | 30       | 178          |
+| plain Node, addon `native_echo` alone (napi in, Rust copy, napi out)        | 2.4          | 38       | 167          |
+
+A third launch with this branch's own release addon (load 11–12) kept the order: 100 MB
+round trips of 652 ms through the port, 684 ms by `invoke`, 794 ms by
+`registerBufferProtocol`, 1,178 ms by `protocol.handle` and 1,621 ms forwarded; its 20 MB
+step ran into a burst of other jobs (an in-page clone of 20 MB took 97 ms) and is left out.
+
+- **No path beats the port.** A protocol handler costs 1.5–2.5× the port: Electron feeds the
+  request body and the `Response` through JavaScript streams in the main process.
+  Forwarding from the main process to the compute process (c) adds a second crossing and
+  costs 3–3.5×. `invoke` ties with the port but lands in the main process.
+- **The port's cost is copying memory, not messaging.** One way equals about 2.5 in-page
+  structured clones, a round trip about five; on this machine, with its memory bandwidth
+  shared with the other jobs, one copy of 100 MB takes 65–190 ms. The addon's own copy in
+  `native_echo` is 10–25% of the round trip.
+- **A transfer would save at most the page's own copy**, and Electron loses the message
+  (desktop-electron.md, Calls); nothing on our side changes that.
+- **So the design stays:** the port to the compute process, no transfer. Bytes paths get
+  faster by moving fewer bytes: an answer in the smallest type its caller uses (the upscale
+  tile's 20 MB of float32 is 5 MB as 8-bit RGBA), not by another channel.
+- **Security and crashes point the same way.** A `protocol.handle` callback gets no sender
+  frame, only the request's `Origin`, so it could not apply the IPC gate's frame check, and
+  native work in the main process would let a C library's crash end the app (desktop-electron.md,
+  Process model). With (b) slower anyway, there is no trade-off left to make.
+
+CUDA upscale tile again, the same evening, the same tile and session settings, three runs
+after a first:
+
+| where                                                | model (`ms`)  | round trip |
+| ---------------------------------------------------- | ------------- | ---------- |
+| (a) port to the compute process                      | 584–589 ms    | 819–826 ms |
+| (b) `fetch` to the main process, addon there         | 584–590       | 817–998    |
+| (c) `fetch` to the main process, then the port       | 579–587       | 816–892    |
+| plain Node, the addon alone (`call` = the napi call) | 584–597       | 625–742    |
+| `native::onnx::tests::measure`, Rust alone           | run() 829–886 | –          |
+
+The model takes 580–597 ms in every process, and the Rust test that gave 234 ms earlier now
+takes 853 ms for the whole `run()` (its cut-out 96 ms against 35 ms). Sampled during the run
+(`nvidia-smi`), the GPU held P5 at 1.5–1.7 GHz and about 20 W, 66–71 °C, with the reasons
+"software power cap" and "software thermal slowdown" (`0x24`): with the CPU loaded by other
+jobs, the laptop gives its GPU less power. The 2.5× is the GPU's state, not the compute
+process; the port adds 230–240 ms per tile, the 1.3 MB in and the 20 MB answer.
 
 ## Features
 
@@ -166,8 +271,10 @@ its fallback and its numbers.
 The models the page already runs in onnxruntime-web (Remove Background's U²-Net, Smart
 Upscale & Enhance's Real-ESRGAN, the image editor's AI fill, speech) run in the native ONNX
 Runtime in the desktop app: on the GPU through CUDA when the user has NVIDIA's runtime
-installed, DirectML on Windows, Core ML on macOS, else on the CPU with all cores. WebKitGTK
-has no WebGPU, so on Linux the page's only other path is WebAssembly.
+installed, DirectML on Windows, Core ML on macOS, else on the CPU with all cores. The page's
+other paths are WebGPU, where Chromium has an adapter, and WebAssembly; trying the page's
+WebGPU before native CPU waits for step 10's measurement on a machine with a real GPU and
+display ([desktop-electron.md](desktop-electron.md#owner-decisions-2026-12-10), decision 9).
 
 - **Library.** `ort` (Rust binding, MIT OR Apache-2.0) with its `load-dynamic` feature opens
   Microsoft's ONNX Runtime shared library (MIT), pinned to **1.28.3** (Windows x64:
@@ -228,6 +335,24 @@ has no WebGPU, so on Linux the page's only other path is WebAssembly.
   `{ "outputs": [{ "name", "dtype", "dims", "offset", "length" }], "ms": number }`
   (`ms`: the run's own time, without IPC); the payload is the output tensors' bytes in the
   same form as the input.
+- **8-bit pixels** (`unorm8`), only when the caps' `onnx` part has `"unorm8": true`: an addon
+  without it would misread such a run, so the page never sends one there. A tiled model's
+  tensors are pixels the page makes from bytes and turns back into bytes, so they cross as
+  bytes, a quarter of float32 (the upscale tile's 20 MB answer is 5 MB, its 1.3 MB input 0.3 MB):
+  - an input with `"unorm8": true` keeps `dtype` `float32` but carries one byte `b` an element
+    (`length` is the element count); the model gets `b / 255`, computed in f64 and stored as
+    f32, as the page's `Float32Array` does;
+  - `"unorm8": n` in the run's metadata (n ≥ 1) answers every output, each float32
+    `[N, C, H, W]` with H and W multiples of n, as `uint8` `[N, C, H/n, W/n]`: each n × n
+    block's values clamped to 0..1, summed in f64 row by row, then `round(sum / n² × 255)`
+    (NaN gives 0). That is the page's own arithmetic (`toUnorm8`, `writeTile`), so the
+    picture is bit-identical to the float32 answer's.
+
+  Only Smart Upscale & Enhance and Smart Denoise use it (Tiled models). Remove Background's
+  saliency map is stretched by its own minimum and maximum before it is scaled (400 KB of
+  float32), and Colorize's a\*b\* are blended at a strength (2 MB, one pass): bytes would
+  change both results, so they stay float32.
+
 - `dtype` is onnxruntime-web's name: `float32`, `int64`, `int32`, `uint8`, `int8`, `bool`.
   Any other type is an error and the page falls back. No float16: none of the shipped
   models takes or gives it (checked 2026-12-10: U²-Net small and Real-ESRGAN take and give
@@ -249,14 +374,12 @@ still log one process event on Windows before that; to be checked against ONNX R
 `node apps/desktop/scripts/onnxruntime.mjs stage <target triple> <folder> [--cuda] [--directml-redist]`
 downloads Microsoft's release for the target (pinned version and SHA-256), checks it, and
 copies only the runtime's shared libraries, its `LICENSE` and its `ThirdPartyNotices.txt`
-into `<folder>` (`apps/desktop/src-tauri/target/onnxruntime/`); the release workflow runs
-it before the bundle. Linux ships them at `/usr/lib/gladoffice/onnxruntime/` in the deb
-and the AppImage (`tauri.linux.conf.json`, `files`), macOS in
-`Contents/Resources/onnxruntime/` (`tauri.macos.conf.json`), Windows in `onnxruntime/`
-beside the executable (`tauri.windows.conf.json`, `resources`), and the Microsoft Store
-layout copies that folder too (`scripts/msix.mjs`). `build.rs` creates the folder empty
-for every desktop build, so a build or bundle without staging (development, the release
-suite) still works and the app then has no native inference.
+into `<folder>`; the release workflow runs it before packaging. `scripts/package.mjs`
+(`--libraries`) puts the folder in the app's `resources/` beside `app.asar`
+(`process.resourcesPath`, handed to the addon as its resources folder) on every system, and
+the Microsoft Store layout copies it too (`scripts/msix.mjs`)
+([desktop-electron.md](desktop-electron.md#building-the-packages-step-8)). A development run
+or a package built `--without-libraries` still works; the app then has no native inference.
 
 - Linux, macOS, Windows arm64: Microsoft's GitHub release, the CPU build.
 - Windows x64: Microsoft's NuGet package `Microsoft.ML.OnnxRuntime.DirectML` 1.24.4 (MIT;
@@ -274,6 +397,7 @@ suite) still works and the app then has no native inference.
 
 Acceptance criteria (Rust, `native::onnx::tests`):
 
+- `unorm8 inputs are bytes over 255 and outputs the pages block average`
 - `an identity model returns its input`
 - `a model with two named inputs adds them`
 - `a session over the cap closes the least recently used`
@@ -325,7 +449,8 @@ code; only the runtime they open changes. `@gladoffice/heavy-files/ort` has a th
   CPU is no faster than WebAssembly and slower than WebGPU; an answer whose `provider` is
   `cpu` is released and refused, so the model takes its web path), a session's `inputNames`, `outputNames`,
   `run(feeds)` (`native_onnx_run`, the feeds' bytes one after another, `offset` and `length`
-  in the metadata, the answer's frame decoded into tensors by name) and `release()`
+  in the metadata, the answer's frame decoded into tensors by name; `run(feeds, { unorm8 })`
+  sends its uint8 feeds as 8-bit pixels, Commands) and `release()`
   (`native_onnx_release`), and `new Tensor(type, data, dims)` for `float32`, `int64`,
   `int32`, `uint8`, `int8` and `bool`. A tensor of another type (`float16`) is refused before
   any call, so the model falls back. An output is copied out of the frame, since a typed
@@ -340,8 +465,8 @@ code; only the runtime they open changes. `@gladoffice/heavy-files/ort` has a th
   reports it and its next request opens the model again on WebAssembly. Speech's download
   bar never moves back: after a failed native open it holds its place until the WebAssembly
   open passes it.
-- **Workers reach the app through the page.** The models run in Web Workers, where Tauri's
-  IPC is not available (it is the main frame's). Each page module that starts a model worker
+- **Workers reach the app through the page.** The models run in Web Workers, where the
+  app's bridge (`gladofficeDesktop`) is not available (it is the window's). Each page module that starts a model worker
   calls `serveNativeOnnx(worker)` (`@gladoffice/heavy-files/native-page`, one line), which
   posts the worker one hello (`gladoffice-native-onnx`): a `MessagePort` when
   `nativeCaps().onnx` lists a GPU provider (`cuda`, `directml` or `coreml`), else none: on
@@ -418,12 +543,10 @@ multithreaded; two workbooks (two clients) do run at once.
 
 **Its own process.** Each page client's engine runs in a child process, so that a crash in it
 loses that engine only, as a WASM trap
-loses its worker, never the app with every open document. The child is the app binary
-started with `--sheets-engine` (`native/sheets_process.rs`; `main.rs` serves it before
-Tauri starts, so it opens no window; the flag is read with `args_os`, so a launch name that
-is not UTF-8 still reaches the app's own relaunch): no second binary to sign and ship. On
-Linux it runs `/proc/self/exe`, the same binary even after a package upgrade replaced the
-file. It reads the command's frames from stdin and writes the answers to a copy of its
+loses its worker, never the app with every open document. The child is `gladoffice-engine`,
+a small Rust binary of the core crate in the app's `resources/` (`native/sheets_process.rs`,
+`use_engine_binary`): the Electron binary cannot run itself again as the engine
+([desktop-electron.md](desktop-electron.md#process-model)). It reads the command's frames from stdin and writes the answers to a copy of its
 stdout, each with a u64 length first, after a `GLADSHEETS1` line that says it is ready;
 its fd 1 (Windows: its standard output handle) then points at stderr, which is null, so what
 the engine prints (IronCalc's importer `println!`s features it does not know) never reaches
@@ -450,7 +573,7 @@ panic is an error) and the engine is dropped with it.
 
 **Page side.** `nativeSheetsWorker(wasm)` (`@gladoffice/platform/native-sheets`) is the
 engine worker for `XlsxWorkerClient`'s `workerFactory` (Sheets' editor, the AI attachment
-reader). Tauri's IPC is not reachable from a worker, so the choice is made on the page, not
+reader). The app's bridge is not reachable from a worker, so the choice is made on the page, not
 in the worker's loop. It asks `nativeCaps()` on the first request; without `sheets` every
 request goes to `wasm()` unchanged. With it the engine's commands run natively, and the WASM
 worker starts only for a host's own tasks (Sheets' save plan, repair, CSV decode), which run
@@ -558,7 +681,7 @@ xls, ods and back; Pages, Numbers, Keynote, Visio and Publisher open-only) throu
 is a later decision); the web build and the mobile app keep the WebAssembly converter
 ([architecture.md](architecture.md), The converter).
 
-- **Finding it** (`apps/desktop/src-tauri/src/native/libreoffice.rs`, `find`): the first
+- **Finding it** (`apps/desktop/native/core/src/native/libreoffice.rs`, `find`): the first
   `soffice` (or `libreoffice`; `soffice.com`, `soffice.exe` on Windows) on `PATH`, then the
   usual install places: `/usr/bin/soffice`, `/usr/lib/libreoffice/program/soffice`,
   `/usr/lib64/…`, `/opt/libreoffice/program/soffice`, `/usr/local/bin/soffice`;
@@ -1162,7 +1285,7 @@ operation stay on the page's WASM PDFium, the document of record.
 - **Threads.** PDFium keeps process-wide state (font caches, the page-object caches) and is
   not thread-safe even across documents, and pdfium-render binds one library per process. A
   lock per document would therefore not be safe; every PDFium call runs under one process-wide
-  lock. Each request runs in Tauri's blocking pool (`spawn_blocking`), and the work outside
+  lock. Each request runs in the core's blocking pool (`spawn_blocking`), and the work outside
   PDFium (copying the bitmap out as RGBA, PNG encoding for OCR) runs there in parallel,
   outside the lock. Drawing pages in parallel would take one PDFium per process (worker
   processes); that is left until the numbers below ask for it.
@@ -1416,15 +1539,26 @@ Denoise's NAFNet takes the same native path as the upscaler (ONNX Runtime, The p
 the worker's `withFallback` opens the model on `native` first when the app's caps list a GPU
 provider, and a native open or run that fails moves the job, from the tile it failed on, to
 WebGPU (with a real adapter) or WebAssembly. A CPU-only app keeps the web path. Both models take
-and give float32 tensors (their fp16 weights are inside the graph), so their tiles cross the IPC
-as float32; a denoise tile is 320×320 at most (256 px, a 32 px margin, padded to a multiple of
-16), 1.2 MB each way.
+and give float32 tensors (their fp16 weights are inside the graph). The page makes a tile's input
+from bytes and turns its output, averaged to the result's scale, back into bytes, so where the
+caps say `unorm8` the tile crosses the IPC as 8-bit pixels (Commands): the worker hears it in the
+page's hello and gives the tile runner a `runBytes`; a runtime without it (the web paths, an older
+app) gets float32 and the runner makes the same bytes itself (`toUnorm8`). An upscale tile is then
+0.3 MB in and 5 MB out at ×4 (1.3 MB at ×2, 0.3 MB at Keep size) instead of 1.3 and 20 MB; a
+denoise tile (320×320 at most: 256 px, a 32 px margin, padded to a multiple of 16) 0.3 MB each
+way instead of 1.2 MB.
 
 Acceptance criteria: (Vitest, `packages/cutout/tests/upscale-tiles.test.ts`) `a denoise job runs
-on the native runtime first with float32 tiles and finishes on the web path when native fails`;
-(Rust, `native::onnx::tests`) `the denoise model matches the wasm reference` (the real model
-from the `denoise` pack on a 16×16 picture, against values recorded from onnxruntime-web;
-skipped without the pack).
+on the native runtime first with float32 tiles and finishes on the web path when native fails`,
+`an app that takes 8-bit tiles gets them as bytes, and the picture is the same as from float32`;
+(`packages/cutout/tests/native-unorm8.test.ts`, with the built addon and ONNX Runtime) `gives the
+page's own bytes of its float32 answer` for the upscaler at each scale and the denoiser;
+(`packages/heavy-files/tests/native-onnx.test.ts`) `a run in 8-bit pixels sends its uint8 feeds
+as unorm8 float32 inputs and asks for unorm8 outputs`, `tells the worker whether the app takes
+8-bit pixels, from its caps`, `hears from the hello whether the app takes 8-bit pixels`; (Rust,
+`native::onnx::tests`) `the denoise model matches the wasm reference` (the real model from the
+`denoise` pack on a 16×16 picture, against values recorded from onnxruntime-web; skipped
+without the pack).
 
 #### Measured (tiled models)
 
@@ -1448,6 +1582,22 @@ average 25–51, so its numbers are noisy.
 - **IPC** adds 1.2 MB each way for a denoise tile (320×320 float32), small against a 260 ms run
   (IPC throughput, above).
 - **WebGPU not measured**: headless Chromium on this machine gets no WebGPU adapter (with and
-  without Vulkan), and the Linux desktop's WebKitGTK has no WebGPU, so on Linux the desktop's
-  only alternative to native is WebAssembly. WebGPU against DirectML (Windows) and Core ML
+  without Vulkan); the desktop app's WebGPU against native is measured in step 10 under a
+  real display (desktop-electron.md, decision 9). WebGPU against DirectML (Windows) and Core ML
   (macOS) needs those machines.
+
+8-bit tiles through the Electron compute process (2026-12-10, `e2e/desktop/compute.spec.ts`,
+the release addon, CUDA; the upscale tile of On Electron above, ×4, float32 and 8-bit runs in
+turn in one session; three spec runs, three runs each after a warm-up; beside another agent's
+full Chromium E2E suite, load average 16–18):
+
+| run | float32 (21.4 MB), round trip | 8-bit (5.4 MB), round trip | model (`ms`), both |
+| --- | ----------------------------- | -------------------------- | ------------------ |
+| 1   | 733–741 ms                    | 635–677 ms                 | 585–595 ms         |
+| 2   | 725–754 ms                    | 654–674 ms                 | 584–592 ms         |
+| 3   | 1,259–1,593 ms                | 998–1,068 ms               | 588–602 ms         |
+
+The port's share (round trip less the model) falls from 141–162 ms to 50–88 ms in the quiet
+runs, about 80 ms of a tile's 0.73 s; the third run met a burst of the other suite's load and
+shows the same order. The 8-bit answers equal the page's own bytes of the float32 answers for
+the upscaler at ×4, ×2 and Keep size and for the denoiser (`native-unorm8.test.ts`, CUDA).

@@ -30,10 +30,4 @@ export const en = {
     'This browser cannot encode {format} at this video size: it was saved at {width} × {height}',
   opusSound:
     'The sound is Opus because this browser cannot encode AAC; some players and apps may not play it',
-  // the Linux desktop app's install advice: the Export dialog's sentences (artboard's
-  // dictionary), copied with their translations (docs/spec/desktop.md, Linux media)
-  installAdvice:
-    'To add MP4 (H.264 and AAC), run {command} in a terminal, then restart GladOffice.',
-  installAdviceGeneric:
-    'To add MP4 (H.264 and AAC), install your distribution’s GStreamer “bad” plugins, then restart GladOffice.',
 }

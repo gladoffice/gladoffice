@@ -51,7 +51,8 @@ import {
 import { startIdlePrefetch } from './prefetch'
 import { readOfflineMode } from './install-offer'
 import { resumesFullDownload } from './install'
-import { listenForUpdates, runUpdateCommand } from './lib/desktop-updates'
+import { runUpdateCommand } from './lib/desktop-updates'
+import { askFirstRunIfUnanswered, followUpdates } from './lib/update-prompts.svelte'
 import {
   appCommand,
   desktopBridgeChannel,
@@ -337,20 +338,28 @@ if (platform.app === 'desktop')
     ([locale, regions]) => regions.learnSystemRegion(locale),
     () => undefined,
   )
-// any close of the window waits for a git version a save is still making (git-folder.md, Saving)
-if (platform.app === 'desktop' && platform.gitFolder)
-  void onWindowCloseRequested(() =>
-    import('./git-folder/shell').then((git) => git.versionsSettled()),
-  ).catch((error: unknown) => console.error('GladOffice could not hold the window close', error))
-// the app's own update checks (docs/spec/desktop.md, Updates)
+// any close of the window asks about unsaved changes, then waits for a git version a save is
+// still making (desktop-electron.md, Unsaved changes on close; git-folder.md, Saving)
 if (platform.app === 'desktop')
-  void listenForUpdates(({ key, version, button }) =>
+  void onWindowCloseRequested(
+    async () =>
+      platform.gitFolder && import('./git-folder/shell').then((git) => git.versionsSettled()),
+    () => import('./lib/workspace/close-window').then((close) => close.closeUnsavedTabs()),
+  ).catch((error: unknown) => console.error('GladOffice could not hold the window close', error))
+// the app's own update checks (docs/spec/desktop.md, Updates), and the first-run question
+// until it is answered (docs/spec/desktop-electron.md, First run)
+if (platform.app === 'desktop') {
+  askFirstRunIfUnanswered().catch((error: unknown) =>
+    console.error('GladOffice could not read the update setting', error),
+  )
+  void followUpdates(({ key, version, button }) =>
     notify(
       () => t(key, { version: version ?? '' }),
       false,
       button && { label: () => t(button.key), run: () => void runUpdateCommand(button.command) },
     ),
   ).catch((error: unknown) => console.error('GladOffice could not follow updates', error))
+}
 ;(
   window as Window & {
     launchQueue?: { setConsumer(consumer: (params: { files: BrowserFileHandle[] }) => void): void }

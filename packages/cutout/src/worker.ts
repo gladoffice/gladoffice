@@ -24,7 +24,9 @@ import {
   readOrt,
   hasGpu,
   hasNative,
+  nativeTakesUnorm8,
   runtimeBytes,
+  type NativeRunOptions,
   type Backend,
   type OrtFolder,
 } from '@gladoffice/heavy-files/ort'
@@ -79,13 +81,23 @@ async function openWith(
     executionProviders: [backend],
     graphOptimizationLevel: 'all',
   })
+  const once = async (tensor: Ort['Tensor']['prototype'], options?: NativeRunOptions) => {
+    const output = await session.run({ [session.inputNames[0]!]: tensor }, options as never)
+    return output[session.outputNames[0]!]!.data
+  }
+  const bytes = backend === 'native' && (await nativeTakesUnorm8())
   return {
     backend,
-    async run(input, height, width = height) {
-      const tensor = new ort.Tensor('float32', input, [1, 3, height, width])
-      const output = await session.run({ [session.inputNames[0]!]: tensor })
-      return output[session.outputNames[0]!]!.data as Float32Array
-    },
+    run: async (input, height, width = height) =>
+      (await once(new ort.Tensor('float32', input, [1, 3, height, width]))) as Float32Array,
+    // the app turns pixels to and from float32 itself: a quarter of the bytes cross the IPC
+    // (native-compute.md, Commands)
+    ...(bytes && {
+      runBytes: async (input: Uint8Array, height: number, width: number, block: number) =>
+        (await once(new ort.Tensor('uint8', input, [1, 3, height, width]), {
+          unorm8: block,
+        })) as Uint8Array,
+    }),
     release: () => session.release(),
   }
 }

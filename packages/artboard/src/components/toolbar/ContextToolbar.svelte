@@ -158,6 +158,7 @@
     {/if}
     {#if single && first.type === 'group'}
       {@const kept = keepsItsGroup(first.id)}
+      {#if first.map}<LazyPart part={lazyParts.mapControls} el={first} />{/if}
       <!-- its kind, a layout frame's background, auto layout on or off (Layout frames) -->
       <FrameControls group={first} />
       <button

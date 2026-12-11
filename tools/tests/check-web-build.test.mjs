@@ -209,7 +209,7 @@ test('the package-folder code is in no first open', () => {
   )
   for (const module of [
     'packages/platform/src/package-folder.ts',
-    'packages/platform/src/tauri-folder.ts',
+    'packages/platform/src/desktop-folder.ts',
   ])
     assert.match(
       packageFolderOpeningErrors(preload, report(module)).join(),

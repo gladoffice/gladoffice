@@ -3,7 +3,15 @@
 // GIF export), as data: the layers in paint order, what moves each, which effects the
 // compositor draws from a layer's picture and which the player must show frame by frame.
 // Pure: the model, the timeline and the planned click times (layers.ts renders them).
-import type { CanvasElement, Page } from '../../types'
+import type { CanvasElement, MediaElement, Page } from '../../types'
+import { mediaCrop } from '../../video/media-frame'
+
+/** a clip's crop and filters for the frame loop (docs/spec/video.md, 11, Framing a clip) */
+function mediaFrame(el: MediaElement): Pick<LayerMeta, 'frame'> {
+  const crop = mediaCrop(el)
+  if (crop.scale === 1 && crop.x === 0.5 && crop.y === 0.5 && !el.filters) return {}
+  return { frame: { ...crop, ...(el.filters ? { filters: el.filters } : {}) } }
+}
 import type { MotionFrame } from '../../animation/frame'
 import { groupEnd, type Step, type Timeline } from '../../animation/timeline'
 import { TRANSITIONS } from '../../animation/effects/transitions'
@@ -459,6 +467,7 @@ export function splitLayers(
     ...(g[0]?.media ? { media: g[0].media } : {}),
     // a filled slot's clip covers its box (docs/spec/video.md, 11, Slots)
     ...(g[0]?.media && g[0].el.type === 'media' && g[0].el.fit ? { cover: true as const } : {}),
+    ...(g[0]?.media && g[0].el.type === 'media' ? mediaFrame(g[0].el) : {}),
     ...(g[0]?.clock !== undefined ? { clock: g[0].clock } : {}),
     ...(g[0]?.artwork ? { artwork: true as const } : {}),
     ...(g[0]?.living ? { living: true as const } : {}),

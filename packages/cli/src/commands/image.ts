@@ -5,7 +5,7 @@ import type { CommandDef } from '../registry'
 
 /** The picture formats the command line reads and writes (formats/image-file.ts). */
 const IMAGE_FORMATS =
-  'PNG, JPEG, WebP, GIF, TIFF, PSD, TGA and BMP in and out (AVIF in); JPEG, lossy WebP, BMP and AVIF need a local Chrome, Chromium or Edge'
+  'PNG, JPEG, WebP, GIF, TIFF, PSD, TGA, BMP and AVIF in and out; JPEG, lossy WebP, BMP and AVIF in and JPEG and lossy WebP out need a local Chrome, Chromium or Edge'
 
 export const imageCommand: CommandDef = {
   name: 'image',
@@ -30,7 +30,7 @@ export const imageCommand: CommandDef = {
       name: 'out',
       value: 'path',
       description:
-        'apply: write here (.png .jpg .webp .gif .tif .psd .tga .bmp) instead of in place; required for a picture scaled down on opening (over 4096 px)',
+        'apply: write here (.png .jpg .webp .gif .tif .psd .tga .bmp .avif) instead of in place; required for a picture scaled down on opening (over 4096 px)',
     },
     ...IMAGE_SAVE_OPTIONS,
     { name: 'force', description: 'overwrite an existing output file' },

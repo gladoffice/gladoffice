@@ -416,3 +416,74 @@ it('music score keeps a section name above the chord symbols and staff names', a
     )
   }
 })
+
+it('music score prints staff names in the left margin, clear of chords and notes', async () => {
+  const systems = await drawScore(doc(), true, en, 2000)
+  const lefts = new Set(systems.map((s) => s.left))
+  // one margin for every system, so they stay aligned
+  expect(lefts.size).toBe(1)
+  expect(systems[0]!.left).toBeGreaterThan(0)
+  for (const system of systems) {
+    const names = [...system.svg.querySelectorAll('.music-print-labels text[font-style="italic"]')]
+    expect(names.length).toBeGreaterThan(1)
+    for (const name of names) {
+      // right-aligned before the system's first bar, nothing of it over the staves
+      expect(name.getAttribute('text-anchor')).toBe('end')
+      expect(Number(name.getAttribute('x'))).toBeLessThanOrEqual(0)
+      expect(Number(name.getAttribute('x'))).toBeGreaterThan(-system.left)
+    }
+  }
+})
+
+it('music score keeps a volta bracket above the first staff of its own system', async () => {
+  const score = doc()
+  const section = score.sections[1]!
+  const n = section.bars.length
+  section.bars[n - 3] = { ...section.bars[n - 3]!, repeatStart: true }
+  section.bars[n - 2] = { ...section.bars[n - 2]!, ending: [1], repeatEnd: 2 }
+  section.bars[n - 1] = { ...section.bars[n - 1]!, ending: [2] }
+  const systems = await drawScore(score, false, en, 1400)
+  const marked = systems.filter((s) =>
+    [...s.svg.querySelectorAll('text')].some((t) => /^[12]\.$/.test(t.textContent ?? '')),
+  )
+  expect(marked.length).toBeGreaterThan(0)
+  for (const system of marked) {
+    // the bracket's rectangles and numbers lie inside the system as trimmed
+    for (const rect of system.svg.querySelectorAll('rect'))
+      if (rect.getAttribute('opacity') !== '0')
+        expect(Number(rect.getAttribute('y'))).toBeGreaterThanOrEqual(system.top)
+    for (const t of system.svg.querySelectorAll('text'))
+      if (/^[12]\.$/.test(t.textContent ?? ''))
+        expect(Number(t.getAttribute('y')) - 12).toBeGreaterThanOrEqual(system.top)
+  }
+})
+
+it('music score joins a piano’s two hands with a brace', () => {
+  const score = doc()
+  const [high, low] = score.tracks
+  high!.name = 'Piano RH'
+  low!.name = 'Piano LH'
+  expect(writtenSystems(score, false)[0]!.spec.staves.map((s) => s.grandLower)).toEqual([
+    undefined,
+    true,
+  ])
+  // other names: two parts, no brace
+  low!.name = 'Low melody'
+  expect(writtenSystems(score, false)[0]!.spec.staves[1]!.grandLower).toBeUndefined()
+})
+
+it('music score pages: the PDF’s pages as images, title on page 1 and a number on each', async () => {
+  const { scorePageSvgs } = await import('../src/score-export')
+  // the PDF's own layout (layOutPages): one long export only, as above
+  const pages = await scorePageSvgs(long(), options())
+  expect(pages.length).toBeGreaterThan(1)
+  pages.forEach((svg, i) => {
+    // A4 in points (de-DE)
+    expect(svg).toMatch(/^<\?xml[^>]*>\n<svg [^>]*width="595.28" height="841.89"/)
+    expect(svg.includes('>Morning Light Étude</text>')).toBe(i === 0)
+    expect(svg).toContain(`>${i + 1}</text>`)
+    expect(
+      new DOMParser().parseFromString(svg, 'image/svg+xml').querySelector('parsererror'),
+    ).toBeNull()
+  })
+})

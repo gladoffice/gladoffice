@@ -123,6 +123,8 @@ export interface RunOptions {
   env?: NodeJS.ProcessEnv
   registry?: CommandRegistry
   io?: RunIo
+  /** where progress goes instead of the output: the MCP server's notifications */
+  onProgress?: CommandContext['progress']
 }
 
 /** Runs one invocation; returns the exit code instead of exiting so tests and hosts can embed it. */
@@ -234,6 +236,11 @@ export async function runCli(argv: readonly string[], opts: RunOptions = {}): Pr
     cwd: opts.cwd ?? process.cwd(),
     env: opts.env ?? process.env,
     log: (m) => io.stderr(m),
+    progress:
+      opts.onProgress ??
+      (json
+        ? (unit, done, total) => io.stdout(JSON.stringify({ event: 'progress', unit, done, total }))
+        : (unit, done, total) => io.stderr(`${unit} ${done}/${total}`)),
     warn: (w) => warnings.push(w),
   }
   const started = Date.now()

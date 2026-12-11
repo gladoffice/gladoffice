@@ -140,7 +140,7 @@ switch and the list of programs live outside the page.
   carries a program of the user's choosing. Anything else answers `agent_exit`
   `refused` (`agent_probe` without `runs`: `agent_found` with `enabled: false`).
 - **Desktop: the app's own settings file** `local-agents.json` in the app's config
-  folder, read and written only by Rust (`src-tauri/src/local_agents.rs`). The page
+  folder, read and written only by Rust (`native/core/src/local_agents.rs`). The page
   reads it with `agent_settings_get` and changes it with `agent_settings_set`, which the
   AI settings call only on the user's click (the switch with "I understand", a tick, the
   custom command's change). `agent_probe` and `agent_start` take an agent id and resolve
@@ -176,7 +176,8 @@ switch and the list of programs live outside the page.
   command line that splits into a program), each with its command line. When the new set
   holds an agent or a command line the saved set does not (the switch turned on with
   agents ticked, a newly ticked agent, a set or changed custom command while it is
-  ticked), the app shows a blocking dialog drawn by the operating system, not by the page:
+  ticked), the app shows a blocking dialog drawn by the operating system, not by the page
+  (the main process's `dialog.showMessageBox`, asked for by the addon before it saves):
   - Title "Allow local AI agents?"; the text "GladOffice will be able to start these
     programs on this computer:", one line per agent that will be allowed, its name, a
     colon and its full command line (the built-in program and its arguments; the custom
@@ -190,7 +191,7 @@ switch and the list of programs live outside the page.
     and a change that adds nothing save at once, without a dialog.
   - The text is in the app's interface language: the page passes its language code
     (`language`), trusted only to choose the language; the strings live in the app
-    (`apps/desktop/src-tauri/locales/<lang>.json`, keys `title`, `lead`, `warning`,
+    (`apps/desktop/native/core/locales/<lang>.json`, keys `title`, `lead`, `warning`,
     `allow`, `cancel`, `customAgent`; translated like the interface strings, zh-TW
     generated), English for an unknown language or a missing key.
   - The AI settings show "Saved." after a save and "Cancelled; nothing was changed." after
@@ -232,7 +233,7 @@ panel (AcpSession) ── ACP JSON-RPC lines ── agent host ── stdio ─�
                                                   │                    │ MCP stdio
                                                   └ knows the connector └─ gladoffice mcp ─ live tools ─ endpoint ─ page
 web:     page ─[hop D]─ content script ─ extension background ─[hop C, chunked]─ bridge-host (agent host)
-desktop: page ─[Tauri IPC]─ the app (agent host, Rust)
+desktop: page ─[app IPC]─ the app (agent host, Rust in the addon)
 ```
 
 The page holds the whole ACP client. The agent host only finds commands, starts and
@@ -315,11 +316,12 @@ back by it.
   not read: the writer is cancelled, which closes stdin and drops what waits. When the desktop app quits there is no
   time for that: each agent gets SIGTERM (Windows: its tree killed) at once.
 - **Hosts.** Web: `bridge-host` (`packages/cli/src/live/agents.ts`, called from
-  `relay.ts`). Desktop: `apps/desktop/src-tauri/src/agents.rs` with the commands
+  `relay.ts`). Desktop: `apps/desktop/native/core/src/agents.rs` with the commands
   `agent_probe` → `{ enabled, found: [{ entry, path }], mcp }`,
-  `agent_start { entry, channel }` → `{ agent, cwd, mcp }` (the app picks the agent id;
+  `agent_start { entry }` → `{ agent, cwd, mcp }` (the app picks the agent id;
   `refused`, `not-found` or `failed` as the error; its `agent_line` and `agent_exit` come
-  back on the Tauri channel as the same JSON), `agent_send { agent, line }`,
+  back as the same JSON in the `agent-message` event `{ agent, index, message }`, which
+  the page puts in `index` order), `agent_send { agent, line }`,
   `agent_stop { agent }`, `agent_settings_get` → `LocalAgentSettings` and
   `agent_settings_set { settings, language }` → the settings as saved (`local_agents.rs`;
   the error `cancelled` when the user cancels the native confirmation), allowed
@@ -327,7 +329,7 @@ back by it.
   that it has none. One page, so at most four agents.
 - **The page side.** The `AgentHost` port (`@gladoffice/platform` types), chosen by
   `localAgentHost()` (`apps/web/src/agent-host-extension.ts`): in the desktop app's main
-  window `@gladoffice/platform/tauri-agent-host` over its commands (not in the platform's
+  window `@gladoffice/platform/desktop-agent-host` over its commands (not in the platform's
   main chunk, which every editor's first open loads); none in the mobile app; on the web the extension's over hop D
   (`apps/web/src/agent-host-extension.ts`, in the page bridge's chunk), present once the
   content script said `ext_ready`; a probe it does not answer in 3 s counts as no host.
@@ -523,7 +525,7 @@ Extension (`apps/extension/tests/`):
 - `options page turns agents on only after I understand and saves the ticked agents`
 - `options page saves one field over the stored settings and a stale tab never turns agents on`
 
-Desktop (`cargo test` in `apps/desktop/src-tauri`):
+Desktop (`cargo test` in `apps/desktop/native`):
 
 - `agent_programs_are_found_on_the_path_or_by_absolute_path`
 - `an_agent_runs_without_a_shell_and_relays_lines_both_ways`

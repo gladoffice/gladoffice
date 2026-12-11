@@ -4,16 +4,29 @@
   "private": true,
   "license": "Apache-2.0",
   "type": "module",
-  "description": "GladOffice desktop app: a Tauri 2 shell around the static web build",
+  "description": "GladOffice desktop app: an Electron shell around the static web build",
   "scripts": {
-    "dev": "tauri dev",
-    "build": "tauri build",
     "icons": "node scripts/icons.mjs",
     "sheets:golden": "bun scripts/sheets-native-golden.mjs",
     "sheets:bench": "node scripts/sheets-native-bench.mjs",
-    "test": "cargo test --manifest-path src-tauri/Cargo.toml"
+    "test": "vitest run && cargo test --manifest-path native/Cargo.toml --workspace && cargo build --manifest-path native/Cargo.toml -p gladoffice-desktop-node && node --test native/node/addon.test.mjs",
+    "test:electron": "vitest run",
+    "typecheck": "node ../../tools/tsgo.mjs --noEmit",
+    "electron:build": "node electron/build.mjs",
+    "electron:addon": "node electron/addon-build.mjs",
+    "electron:start": "node electron/build.mjs && node electron/addon-build.mjs && electron electron/out/main.cjs",
+    "electron:package": "node scripts/package.mjs"
+  },
+  "dependencies": {
+    "@gladoffice/heavy-files": "*",
+    "@gladoffice/web": "*",
+    "electron-updater": "6.8.11"
   },
   "devDependencies": {
-    "@tauri-apps/cli": "^2.9.0"
+    "@electron/asar": "3.4.1",
+    "@tauri-apps/cli": "^2.9.0",
+    "app-builder-lib": "26.18.0",
+    "electron": "45.7.0",
+    "electron-builder": "26.18.0"
   }
 }

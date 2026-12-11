@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 // A sheet as CSV, TSV or JSON, with charts and display text (xlsx.ts).
-import { displayText } from '@gladoffice/sheets-core/display-text'
+import { displayText, valueText } from '@gladoffice/sheets-core/display-text'
 import { csvField, regionCsvDelimiter } from '@gladoffice/sheets-core/csv-field'
 import { sheetRecordsJson } from '@gladoffice/sheets-core/json-table'
 import type { ChartSeriesVisualState } from '@gladoffice/xlsx-gateway/domain/chart-visual'
@@ -9,6 +9,7 @@ import { CliError, EXIT, type Warning } from '../result'
 import {
   readRangeIndexed,
   type OpenedWorkbook,
+  type Scalar,
   type SheetMeta,
   pickSheet,
   withOpenWorkbook,
@@ -92,7 +93,7 @@ export async function fileVisuals(path: string): Promise<Map<string, FileVisual>
  */
 export async function sheetToCsv(
   path: string,
-  opts: { sheet?: string; format?: SheetTextFormat },
+  opts: { sheet?: string; format?: SheetTextFormat; formatted?: boolean },
 ): Promise<SheetCsv> {
   const format = opts.format ?? 'csv'
   const delimiter = format === 'tsv' ? '\t' : regionCsvDelimiter()
@@ -102,6 +103,17 @@ export async function sheetToCsv(
     const meta = pickSheet(wb, opts.sheet) as SheetMeta
     const styles = wb.styles ?? []
     const date1904 = wb.date1904 === true
+    // CSV and TSV carry values unless asked for the shown text (conversions.md, Workbook to
+    // CSV values); JSON's records are typed already
+    const decimal = delimiter === ';' ? ',' : '.'
+    const cellText = (value: Scalar, numberFormat: string | undefined) =>
+      format === 'json' || opts.formatted
+        ? displayText(value, numberFormat, date1904)
+        : valueText(value, numberFormat, date1904, decimal)
+    const others =
+      opts.sheet === undefined
+        ? wb.sheets.filter((s) => s.name !== meta.name && !s.chartSheet && !s.hidden)
+        : []
     const columnStyles = new Map<number, number>()
     for (const span of meta.columnWidths ?? []) {
       if (span.styleIndex === undefined) continue
@@ -143,7 +155,7 @@ export async function sheetToCsv(
             if (c.formula) pending.push({ row: c.row, column: c.column, format })
             continue
           }
-          grid[c.row - band.startRow]![c.column] = displayText(c.value, format, date1904)
+          grid[c.row - band.startRow]![c.column] = cellText(c.value, format)
           typed[c.row - band.startRow]![c.column] = c.value
         }
         if (pending.length && !arrays.length) {
@@ -167,7 +179,7 @@ export async function sheetToCsv(
             row[cell.column] =
               cell.isError || cell.number === undefined
                 ? cell.formatted
-                : displayText(cell.number, formats.get(`${cell.row}:${cell.column}`), date1904)
+                : cellText(cell.number, formats.get(`${cell.row}:${cell.column}`))
             typed[cell.row - band.startRow]![cell.column] = cell.number ?? cell.boolean
           }
         }
@@ -192,10 +204,31 @@ export async function sheetToCsv(
       columns: meta.columnCount,
       formulas,
       ...(notEvaluated ? { not_evaluated: notEvaluated } : {}),
-      ...(arrays.length ? { warnings: [arrayFormulasWarning(arrays)] } : {}),
+      ...(arrays.length || others.length
+        ? {
+            warnings: [
+              ...(arrays.length ? [arrayFormulasWarning(arrays)] : []),
+              ...(others.length ? [otherSheetsWarning(meta.name, others, format)] : []),
+            ],
+          }
+        : {}),
       text,
     }
   })
+}
+
+/** A text file holds one sheet, as in Excel: the ones left out are named, never dropped silently. */
+function otherSheetsWarning(
+  written: string,
+  others: readonly { name: string }[],
+  format: SheetTextFormat,
+): Warning {
+  const names = others.map((s) => s.name)
+  return {
+    code: 'other_sheets_not_exported',
+    message: `only the sheet "${written}" is in the ${format.toUpperCase()}; the workbook's other sheets (${names.join(', ')}) are not`,
+    suggestion: `convert again with --sheet <name> for each: ${names.map((n) => `--sheet ${JSON.stringify(n)}`).join(', ')}`,
+  }
 }
 
 const tooLarge = (format: SheetTextFormat) =>

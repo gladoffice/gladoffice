@@ -88,6 +88,50 @@ describe('w14:paraId', () => {
     expect((await paraIds(next)).slice(0, 5)).toEqual(ids)
   })
 
+  it('a regenerated table keeps the id of its first paragraph', async () => {
+    const table =
+      '<w:tbl><w:tblGrid><w:gridCol w:w="2000"/></w:tblGrid><w:tr><w:tc>' +
+      para('3C4D5E6F', 'cell') +
+      '</w:tc></w:tr></w:tbl>'
+    const parsed = await parseDocx(
+      await buildDocx({ bodyXml: BODY + table, docRootExtraAttrs: W14 }),
+    )
+    const model = parsed.blocks.find((b) => b.docxIndex === 2)!.table!
+    const saved = await saveDocx(parsed, [
+      { kind: 'original', docxIndex: 0 },
+      { kind: 'original', docxIndex: 1 },
+      { kind: 'table', table: { ...model, fill: '1F4E79' }, docxIndex: 2 },
+    ])
+    expect(await paraIds(saved)).toEqual(['1A2B3C4D', '2B3C4D5E', '3C4D5E6F'])
+  })
+
+  it('a new paragraph never gets the id of a paragraph the save removed', async () => {
+    // first saved without ids, so the ids are the derived ones a new paragraph in the same place could get
+    const parsed = await parseDocx(await buildDocx({ bodyXml: '<w:p/><w:p/>' }))
+    const first = await saveDocx(parsed, [edited('one', 0), edited('two', 1)])
+    const before = await paraIds(first)
+    const reparsed = await parseDocx(first)
+    const saved = await saveDocx(reparsed, [edited('cover'), edited('cover two')])
+    const after = await paraIds(saved)
+    expect(after).toHaveLength(2)
+    for (const id of after) expect(before).not.toContain(id)
+  })
+
+  it('a save gives every copy of a duplicated id after the first a new one', async () => {
+    const body = BODY + para('1A2B3C4D', 'copy') + para('1A2B3C4D', 'another copy')
+    const parsed = await parseDocx(await buildDocx({ bodyXml: body, docRootExtraAttrs: W14 }))
+    const saved = await saveDocx(parsed, [
+      { kind: 'original', docxIndex: 0 },
+      edited('second, edited', 1),
+      { kind: 'original', docxIndex: 2 },
+      { kind: 'original', docxIndex: 3 },
+    ])
+    const ids = await paraIds(saved)
+    expect(ids.slice(0, 2)).toEqual(['1A2B3C4D', '2B3C4D5E'])
+    expect(new Set(ids).size).toBe(4)
+    expect(ids.every(isWordId)).toBe(true)
+  })
+
   it('a part without w14 gets it declared and the edited paragraph keeps its id', async () => {
     const parsed = await parseDocx(await buildDocx({ bodyXml: BODY }))
     const saved = await saveDocx(parsed, [

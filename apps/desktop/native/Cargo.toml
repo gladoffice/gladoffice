@@ -1,0 +1,40 @@
+# SPDX-License-Identifier: Apache-2.0
+# The desktop app's Rust code (docs/spec/desktop-electron.md, Rust layout): the core library,
+# the Node addon on top of it, and the spreadsheet engine's binary. One lock file and one
+# release profile for all three.
+[workspace]
+members = ["core", "node"]
+resolver = "2"
+
+# IronCalc as the WASM build vendors it (packages/xlsx-wasm/rust/Cargo.toml): the same
+# formula results on both paths.
+[patch.crates-io]
+ironcalc = { path = "../../../packages/xlsx-wasm/vendor/ironcalc" }
+ironcalc_base = { path = "../../../packages/xlsx-wasm/vendor/ironcalc_base" }
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+# a panic in a native command answers an error and the page falls back to WASM, instead of
+# ending the process (docs/spec/native-compute.md, A panic is an error)
+panic = "unwind"
+strip = true
+
+# the AV1 encoder optimized for speed, not size as the rest of the app
+[profile.release.package.rav1e]
+opt-level = 3
+
+# The tracer optimized for speed, not size as the rest of the app: at "s" it traces up to 1.7x
+# slower (native-compute.md, Trace image)
+[profile.release.package.gladoffice-trace-wasm]
+opt-level = 3
+[profile.release.package.vtracer]
+opt-level = 3
+[profile.release.package.visioncortex]
+opt-level = 3
+[profile.release.package.flo_curves]
+opt-level = 3
+# the MP3 encoder too: at "s" it encodes 1.7 times slower (native-compute.md, MP3 encoding)
+[profile.release.package.rusty_mp3]
+opt-level = 3

@@ -7,8 +7,11 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { BASE_CSP, OWN_SITES, appBuildEnv, appSites, siteCsp } from './app-web.mjs'
 
+// the mobile app's Tauri configuration (docs/spec/mobile.md)
 const tauri = (name) =>
-  JSON.parse(readFileSync(fileURLToPath(new URL(`../src-tauri/${name}`, import.meta.url)), 'utf8'))
+  JSON.parse(
+    readFileSync(fileURLToPath(new URL(`../../mobile/src-tauri/${name}`, import.meta.url)), 'utf8'),
+  )
 const directives = (csp) =>
   Object.fromEntries(
     csp.split(';').map((part) => {
@@ -128,16 +131,11 @@ test('the desktop build needs the converter package unless told to build without
   }
 })
 
-test('the desktop and mobile apps build with the sites and allow only them in the CSP', () => {
-  const desktop = tauri('tauri.conf.json')
-  assert.equal(desktop.build.beforeBuildCommand, 'node scripts/app-web.mjs --desktop')
-  for (const name of ['tauri.android.conf.json', 'tauri.ios.conf.json']) {
-    const config = tauri(name)
-    assert.equal(config.build.beforeBuildCommand, 'node scripts/app-web.mjs', name)
-    // the mobile apps inherit the desktop's CSP and headers
-    assert.equal(config.app, undefined, name)
-  }
-  const csp = desktop.app.security.csp
+test('the mobile app builds with the sites and allows only them in the CSP', () => {
+  const mobile = tauri('tauri.conf.json')
+  // Tauri runs it in apps/mobile; the desktop's packaging runs it with --desktop
+  assert.equal(mobile.build.beforeBuildCommand, 'node ../desktop/scripts/app-web.mjs')
+  const csp = mobile.app.security.csp
   assert.equal(csp, siteCsp(BASE_CSP, appSites({})))
   const base = directives(BASE_CSP)
   const added = Object.fromEntries(

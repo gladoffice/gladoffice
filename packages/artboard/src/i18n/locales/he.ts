@@ -2129,14 +2129,6 @@ export default {
   'An animated {format} has no sound.': 'ל-{format} מונפש אין סאונד.',
   'An animated picture from another app is shown still in the video.':
     'תמונה מונפשת מאפליקציה אחרת מוצגת בווידאו כתמונה סטטית.',
-  // OpenH264 from Cisco (English until translated; {credit} is never translated)
-  'Encoded with {credit}': 'קודד באמצעות {credit}',
-  'Turn on “{credit}” in Settings › Video export to write MP4.':
-    'כדי לשמור בפורמט MP4 יש להפעיל את ״{credit}״ בהגדרות › ייצוא וידאו.',
-  'Or turn on “{credit}” in Settings › Video export to write MP4.':
-    'אפשר גם להפעיל את ״{credit}״ בהגדרות › ייצוא וידאו כדי לשמור בפורמט MP4.',
-  'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.':
-    'לא ניתן היה להוריד או לטעון את OpenH264 של Cisco, ולכן לא נעשה בו שימוש. ראו הגדרות › ייצוא וידאו.',
   'Some sounds could not be read and are left out: {names}':
     'לא ניתן היה לקרוא חלק מהצלילים והם הושמטו: {names}',
   'Some motion is simplified in video: {effects}': 'חלק מהתנועות מפושטות בווידאו: {effects}',
@@ -3286,26 +3278,38 @@ export default {
   'Cross-hatch': 'קווקוו מוצלב',
   Roughness: 'חספוס',
   'Hand-drawn, two passes': 'מצויר ביד, בשני מעברים',
-  // ── missing codecs (English until translated)
+  // ── missing codecs: the Opus notice and the size fallback
   'The sound is Opus because this browser cannot encode AAC; some players and apps may not play it.':
     'השמע נשמר ב-Opus כי דפדפן זה אינו יכול לקודד AAC. ייתכן שחלק מהנגנים והיישומים לא ישמיעו אותו.',
   'This browser cannot write {format} at this size and frame rate, so the video was saved as {other}; a lower resolution or frame rate may give {format}.':
     'דפדפן זה אינו יכול לשמור בפורמט {format} בגודל ובקצב הפריימים האלה, ולכן הסרטון נשמר בפורמט {other}. ייתכן שהפחתת הרזולוציה או קצב הפריימים תאפשר שמירה בפורמט {format}.',
-  'GladOffice cannot write {format} on this computer yet, so the video was saved as {other}.':
-    'GladOffice עדיין לא יכול לשמור בפורמט {format} במחשב זה, ולכן הסרטון נשמר בפורמט {other}.',
-  'To add MP4 (H.264 and AAC), run {command} in a terminal, then restart GladOffice.':
-    'כדי להוסיף תמיכה ב-MP4 (H.264 ו-AAC), הריצו את {command} במסוף ואז הפעילו מחדש את GladOffice.',
-  'To add MP4 (H.264 and AAC), install your distribution’s GStreamer “bad” plugins, then restart GladOffice.':
-    'כדי להוסיף תמיכה ב-MP4 (H.264 ו-AAC), התקינו את תוספי GStreamer מקבוצת “Bad” של ההפצה שלכם ואז הפעילו מחדש את GladOffice.',
-  'To add H.264 video, run {command} in a terminal, then restart GladOffice.':
-    'כדי להוסיף תמיכה בווידאו H.264, הריצו את {command} במסוף ואז הפעילו מחדש את GladOffice.',
-  'To add H.264 video, install your distribution’s GStreamer “bad” plugins, then restart GladOffice.':
-    'כדי להוסיף תמיכה בווידאו H.264, התקינו את תוספי GStreamer מקבוצת “Bad” של ההפצה שלכם ואז הפעילו מחדש את GladOffice.',
-  'Copy command': 'העתקת הפקודה',
   'Could not add {name}: this browser cannot play its video.':
     'לא ניתן להוסיף את {name}: דפדפן זה אינו יכול להפעיל את הווידאו שבו.',
-  'Could not add {name}: GladOffice cannot play its video on this computer yet.':
-    'לא ניתן להוסיף את {name}: ב-GladOffice עדיין אי אפשר להפעיל את הווידאו שבו במחשב זה.',
-  'Could not add {name}: GladOffice cannot play its video on this computer.':
-    'לא ניתן להוסיף את {name}: ב-GladOffice אי אפשר להפעיל את הווידאו שבו במחשב זה.',
+  // ── maps (docs/spec/map-element.md, 4; translations follow separately)
+  Map: 'Map',
+  'Insert map': 'Insert map',
+  'The map data could not be loaded': 'The map data could not be loaded',
+  World: 'World',
+  'Custom area': 'Custom area',
+  Projection: 'Projection',
+  'Equal Earth': 'Equal Earth',
+  Mercator: 'Mercator',
+  Places: 'Places',
+  'City or country': 'City or country',
+  'Add a place': 'Add a place',
+  Routes: 'Routes',
+  'From|map route': 'From',
+  'To|map route': 'To',
+  'Highlighted countries': 'Highlighted countries',
+  Country: 'Country',
+  'Highlight a country': 'Highlight a country',
+  'States and provinces': 'States and provinces',
+  'Land|map colour': 'Land',
+  'Borders|map colour': 'Borders',
+  'Vehicle|map route': 'Vehicle',
+  'Plane|map vehicle': 'Plane',
+  'Rocket|map vehicle': 'Rocket',
+  'Car|map vehicle': 'Car',
+  'Ship|map vehicle': 'Ship',
+  'Zoom to a country or place': 'Zoom to a country or place',
 } satisfies Record<keyof typeof en, string>

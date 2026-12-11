@@ -72,8 +72,9 @@ after the release it follows and before the next one (`1.0.0-alpha.1` <
    commands run the release gate first, with the commit's tag, and stop when it fails.
 
 7. **Desktop release**: `desktop-release.yml` (started by the tag) builds the Linux and
-   Windows packages once, smoke-tests them and attaches them to the GitHub Release, then
-   `latest.json` and the apt repository; upload that to `apt.gladoffice.com`
+   Windows packages once, smoke-tests them and attaches them to the GitHub Release, then the
+   AppImage's and the installer's `.minisig`, electron-updater's feeds (`latest-linux.yml`,
+   `latest.yml`), `SHA256SUMS` over those final assets and the apt repository; upload that to `apt.gladoffice.com`
    ([deploy-cloudflare.md](deploy-cloudflare.md), step 9). **Before the app packages are
    published**, with the web release deployed: `node tools/check-app-models.mjs <the app
 build's dist>` must say every model piece is on gladoffice.com (the apps download Colorize's

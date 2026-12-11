@@ -379,8 +379,8 @@ function twoLevelColumnAddition(overrides: Partial<SheetPivotAddition> = {}): Sh
       { t: 'default', members: [1] },
     ],
     values: [{ fieldIndex: 3, agg: 'sum' }],
-    // 2 header rows + 2 data rows + grand-total row = 5 rows; 1 label col + 5 col lines + grand-total col = 7 cols.
-    location: { startRow: 0, startColumn: 5, endRow: 4, endColumn: 11 },
+    // caption row + 2 header rows + 2 data rows + grand-total row = 6 rows; 1 label col + 5 col lines + grand-total col = 7 cols.
+    location: { startRow: 0, startColumn: 5, endRow: 5, endColumn: 11 },
     ...overrides,
   })
 }
@@ -401,8 +401,8 @@ describe('multi-level column pivots', () => {
     )
 
     const table = plan.added.get('xl/pivotTables/pivotTable1.xml')
-    // Each column level takes one header row; the data area starts at row 2.
-    expect(table).toContain('firstDataRow="2"')
+    // The caption row, then one header row per column level; the data area starts at row 3.
+    expect(table).toContain('firstDataRow="3"')
     expect(table).toContain('<colFields count="2"><field x="1"/><field x="2"/></colFields>')
     // Both column-field levels are axisCol and carry a real items list.
     expect(table).toContain(

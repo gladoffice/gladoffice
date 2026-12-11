@@ -142,7 +142,7 @@ const NOMINAL: [string, number][] = [
 ]
 const NOMINAL_LEVELS = NOMINAL.map(([name, v]) => [v, DYNAMIC_LEVELS[name as 'p']] as const)
 /** The level a `<sound dynamics>` plays at, through the nominal velocities (Played tempo). */
-export function soundLevel(dynamics: number): number {
+function soundLevel(dynamics: number): number {
   const v = dynamics * 0.9
   let [x0, y0] = [0, 0]
   for (const [x1, y1] of NOMINAL_LEVELS) {

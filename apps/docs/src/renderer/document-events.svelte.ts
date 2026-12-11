@@ -18,6 +18,7 @@ import { hfHasPageField, hfWithoutPageMarks } from '@gladoffice/docs-core/editor
 import { rasterPictureAttrs, svgPictureAttrsFor } from '@gladoffice/docs-core/editor/image-actions'
 import { svgTextOf } from '@gladoffice/docs-core/editor/svg-picture'
 import { focusDocumentNow } from './ribbon-focus'
+import { spellTargetFrom, startSpellMarks } from './desktop-spelling'
 import { untrack } from 'svelte'
 import { installSelectionBar } from '@gladoffice/docs-core/editor/selection-bar'
 import type { DocumentState } from './document-state.svelte'
@@ -126,10 +127,15 @@ export function createDocumentEvents(
     void [st.readMode, file.isProtected, editor]
     return (e: DocumentMouseEvent) => {
       if (st.readMode || file.isProtected) return
-      if (!(e.target as HTMLElement).closest('.doc-page')) return
       // keyboard-invoked (Shift+F10 / menu key), open at the caret: Chromium reports the
       // focused element's position with button -1, other engines report no position
       const fromKeyboard = e.button === -1 || (e.clientX === 0 && e.clientY === 0)
+      // the desktop app's spelling also serves a header, footer or text box being edited
+      const spell = st.spellcheckActive
+        ? spellTargetFrom(fromKeyboard ? null : { x: e.clientX, y: e.clientY })
+        : null
+      const inBody = !!(e.target as HTMLElement).closest('.doc-page')
+      if (!inBody && !spell) return
       // A browser shows its own menu unless prevented. Shift+right-click
       // keeps it, the only place its spelling suggestions appear.
       if (e.shiftKey && !fromKeyboard) return
@@ -137,7 +143,11 @@ export function createDocumentEvents(
       let x = e.clientX
       let y = e.clientY
       let pos: number | null = null
-      if (fromKeyboard && editor) {
+      if (fromKeyboard && spell && spell.editor !== editor) {
+        const c = spell.editor.view.coordsAtPos(spell.to)
+        x = c.left
+        y = c.bottom
+      } else if (fromKeyboard && editor) {
         pos = editor.state.selection.head
         const c = editor.view.coordsAtPos(pos)
         x = c.left
@@ -145,7 +155,7 @@ export function createDocumentEvents(
       }
       let imageSrc: string | null = null
       // Word behavior: right-clicking outside the selection moves the cursor there first (menu items act on the clicked block)
-      if (editor) {
+      if (editor && inBody) {
         // Right-clicking directly on an image / floating object selects it as a
         // node (Word shows Wrap Text / Position on a plain right-click), so the
         // context menu can offer wrap + z-order without a prior left-click.
@@ -221,8 +231,15 @@ export function createDocumentEvents(
         link,
         keyboard: fromKeyboard,
         state: editor?.state,
+        spell,
       })
     }
+  })
+
+  $effect(() => {
+    if (!st.spellcheckActive || !st.doc) return
+    const page = untrack(() => options.root()?.querySelector<HTMLElement>('.page-wrap'))
+    return page ? startSpellMarks(page) : undefined
   })
 
   const startGapHfEdit = (el: HTMLElement) => {

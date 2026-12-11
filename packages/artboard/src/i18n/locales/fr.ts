@@ -2210,14 +2210,6 @@ export default {
   'An animated {format} has no sound.': 'Un {format} animé n’a pas de son.',
   'An animated picture from another app is shown still in the video.':
     'Une image animée provenant d’une autre application s’affiche en image fixe dans la vidéo.',
-  // OpenH264 from Cisco (English until translated; {credit} is never translated)
-  'Encoded with {credit}': 'Encodé avec {credit}',
-  'Turn on “{credit}” in Settings › Video export to write MP4.':
-    'Activez « {credit} » dans Paramètres › Export vidéo pour enregistrer en MP4.',
-  'Or turn on “{credit}” in Settings › Video export to write MP4.':
-    'Vous pouvez aussi activer « {credit} » dans Paramètres › Export vidéo pour enregistrer en MP4.',
-  'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.':
-    'Impossible de télécharger ou de charger OpenH264 de Cisco. Il n’a donc pas été utilisé. Consultez Paramètres › Export vidéo.',
   'Some sounds could not be read and are left out: {names}':
     'Certains sons n’ont pas pu être lus et sont ignorés : {names}',
   'Some motion is simplified in video: {effects}':
@@ -3418,26 +3410,38 @@ export default {
   'Cross-hatch': 'Hachures croisées',
   Roughness: 'Irrégularité',
   'Hand-drawn, two passes': 'À main levée, en deux passes',
-  // ── missing codecs (English until translated)
+  // ── missing codecs: the Opus notice and the size fallback
   'The sound is Opus because this browser cannot encode AAC; some players and apps may not play it.':
     'Le son est au format Opus, car ce navigateur ne peut pas encoder en AAC. Certains lecteurs et applications risquent de ne pas pouvoir le lire.',
   'This browser cannot write {format} at this size and frame rate, so the video was saved as {other}; a lower resolution or frame rate may give {format}.':
     'Ce navigateur ne peut pas écrire en {format} à cette taille et à cette fréquence d’images. La vidéo a donc été enregistrée en {other}. Une résolution ou une fréquence d’images plus faible peut permettre un enregistrement en {format}.',
-  'GladOffice cannot write {format} on this computer yet, so the video was saved as {other}.':
-    'GladOffice ne peut pas encore écrire en {format} sur cet ordinateur. La vidéo a été enregistrée en {other}.',
-  'To add MP4 (H.264 and AAC), run {command} in a terminal, then restart GladOffice.':
-    'Pour ajouter la prise en charge du MP4 (H.264 et AAC), exécutez {command} dans un terminal, puis redémarrez GladOffice.',
-  'To add MP4 (H.264 and AAC), install your distribution’s GStreamer “bad” plugins, then restart GladOffice.':
-    'Pour ajouter la prise en charge du MP4 (H.264 et AAC), installez les greffons « bad » de GStreamer fournis par votre distribution, puis redémarrez GladOffice.',
-  'To add H.264 video, run {command} in a terminal, then restart GladOffice.':
-    'Pour ajouter la prise en charge de la vidéo H.264, exécutez {command} dans un terminal, puis redémarrez GladOffice.',
-  'To add H.264 video, install your distribution’s GStreamer “bad” plugins, then restart GladOffice.':
-    'Pour ajouter la prise en charge de la vidéo H.264, installez les greffons « bad » de GStreamer fournis par votre distribution, puis redémarrez GladOffice.',
-  'Copy command': 'Copier la commande',
   'Could not add {name}: this browser cannot play its video.':
     'Impossible d’ajouter {name} : ce navigateur ne peut pas lire sa vidéo.',
-  'Could not add {name}: GladOffice cannot play its video on this computer yet.':
-    'Impossible d’ajouter {name} : GladOffice ne peut pas encore lire sa vidéo sur cet ordinateur.',
-  'Could not add {name}: GladOffice cannot play its video on this computer.':
-    'Impossible d’ajouter {name} : GladOffice ne peut pas lire sa vidéo sur cet ordinateur.',
+  // ── maps (docs/spec/map-element.md, 4; translations follow separately)
+  Map: 'Map',
+  'Insert map': 'Insert map',
+  'The map data could not be loaded': 'The map data could not be loaded',
+  World: 'World',
+  'Custom area': 'Custom area',
+  Projection: 'Projection',
+  'Equal Earth': 'Equal Earth',
+  Mercator: 'Mercator',
+  Places: 'Places',
+  'City or country': 'City or country',
+  'Add a place': 'Add a place',
+  Routes: 'Routes',
+  'From|map route': 'From',
+  'To|map route': 'To',
+  'Highlighted countries': 'Highlighted countries',
+  Country: 'Country',
+  'Highlight a country': 'Highlight a country',
+  'States and provinces': 'States and provinces',
+  'Land|map colour': 'Land',
+  'Borders|map colour': 'Borders',
+  'Vehicle|map route': 'Vehicle',
+  'Plane|map vehicle': 'Plane',
+  'Rocket|map vehicle': 'Rocket',
+  'Car|map vehicle': 'Car',
+  'Ship|map vehicle': 'Ship',
+  'Zoom to a country or place': 'Zoom to a country or place',
 } satisfies Record<keyof typeof en, string>

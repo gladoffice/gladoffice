@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
 import {
@@ -33,6 +35,14 @@ describe('buildChartPartXml', () => {
       { name: '华东', values: [120, 88.5, 96] },
       { name: '华南', values: [70, null, 110] },
     ])
+  })
+
+  it('a new chart has its data labels off, as Word writes them', () => {
+    for (const kind of ['bar', 'line', 'pie'] as const) {
+      const xml = buildChartPartXml({ ...SPEC, kind })
+      expect(xml).toContain('<c:dLbls><c:showLegendKey val="0"/><c:showVal val="0"/>')
+      expect(parseChartPartXml(xml, 'word/charts/chart1.xml')!.dataLabels).toBeUndefined()
+    }
   })
 
   it('emits axes for bar/line and none for pie', () => {

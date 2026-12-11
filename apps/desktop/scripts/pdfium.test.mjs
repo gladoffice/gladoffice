@@ -7,7 +7,7 @@ import { join } from 'node:path'
 import test from 'node:test'
 import { BUILD, library, plan, stage, stageArchive } from './pdfium.mjs'
 
-const read = (name) => JSON.parse(readFileSync(new URL(`../src-tauri/${name}`, import.meta.url)))
+import { LIBRARIES } from './package.mjs'
 const TARGETS = [
   'x86_64-unknown-linux-gnu',
   'aarch64-unknown-linux-gnu',
@@ -33,11 +33,11 @@ test('each desktop target stages a pinned PDFium build from pdfium-binaries', ()
 
 test('the staged library names are the ones the app opens, at the API pdfium-render binds', () => {
   const rust = readFileSync(
-    new URL('../src-tauri/src/native/pdf_render.rs', import.meta.url),
+    new URL('../native/core/src/native/pdf_render.rs', import.meta.url),
     'utf8',
   )
   for (const target of TARGETS) assert.ok(rust.includes(`"${library(target)[1]}"`), target)
-  const cargo = readFileSync(new URL('../src-tauri/Cargo.toml', import.meta.url), 'utf8')
+  const cargo = readFileSync(new URL('../native/core/Cargo.toml', import.meta.url), 'utf8')
   assert.ok(cargo.includes(`"pdfium_${BUILD}"`))
   assert.ok(rust.includes(`PDFIUM_BUILD: &str = "${BUILD}"`))
 })
@@ -100,20 +100,15 @@ test('the library and every licence are staged from the release archive', () => 
 })
 
 test('the bundles ship the staged folder where the app looks for it', () => {
-  const linux = read('tauri.linux.conf.json').bundle.linux
-  for (const format of ['deb', 'appimage'])
-    assert.equal(linux[format].files['/usr/lib/gladoffice/pdfium'], './target/pdfium')
-  assert.equal(
-    read('tauri.macos.conf.json').bundle.macOS.files['Resources/pdfium'],
-    './target/pdfium',
-  )
-  assert.equal(read('tauri.windows.conf.json').bundle.resources['target/pdfium/'], 'pdfium/')
+  // scripts/package.mjs copies it into the app's resources, where host::resource_folders looks
+  assert.ok(LIBRARIES.includes('pdfium'))
   const workflow = readFileSync(
     new URL('../../../.github/workflows/desktop-release.yml', import.meta.url),
     'utf8',
   )
   assert.ok(
-    workflow.indexOf('pdfium.mjs stage') < workflow.indexOf('- name: Desktop bundle'),
-    'staged before the bundle',
+    workflow.indexOf('pdfium.mjs stage') > 0 &&
+      workflow.indexOf('pdfium.mjs stage') < workflow.indexOf('- name: Desktop packages'),
+    'staged before the packages',
   )
 })

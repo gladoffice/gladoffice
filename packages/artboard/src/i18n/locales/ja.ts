@@ -2160,14 +2160,6 @@ export default {
   'An animated {format} has no sound.': 'アニメーション{format}には音声がありません。',
   'An animated picture from another app is shown still in the video.':
     '他のアプリのアニメーション画像は、ビデオ内では静止画として表示されます。',
-  // OpenH264 from Cisco (English until translated; {credit} is never translated)
-  'Encoded with {credit}': '{credit}でエンコード',
-  'Turn on “{credit}” in Settings › Video export to write MP4.':
-    'MP4で書き出すには、「設定」›「動画の書き出し」で「{credit}」を有効にしてください。',
-  'Or turn on “{credit}” in Settings › Video export to write MP4.':
-    'または「設定」›「動画の書き出し」で「{credit}」を有効にすると、MP4で書き出せます。',
-  'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.':
-    'CiscoのOpenH264をダウンロードまたは読み込みできなかったため、使用しませんでした。「設定」›「動画の書き出し」を確認してください。',
   'Some sounds could not be read and are left out: {names}':
     '読み取れなかったサウンドは省略されました：{names}',
   'Some motion is simplified in video: {effects}':
@@ -3347,26 +3339,38 @@ export default {
   'Cross-hatch': 'クロスハッチング',
   Roughness: 'ラフさ',
   'Hand-drawn, two passes': '手描き（二重線）',
-  // ── missing codecs (English until translated)
+  // ── missing codecs: the Opus notice and the size fallback
   'The sound is Opus because this browser cannot encode AAC; some players and apps may not play it.':
     'このブラウザーではAACでエンコードできないため、音声はOpus形式です。一部のプレーヤーやアプリでは再生できない場合があります。',
   'This browser cannot write {format} at this size and frame rate, so the video was saved as {other}; a lower resolution or frame rate may give {format}.':
     'このサイズとフレームレートではこのブラウザーから{format}で書き出せないため、ビデオを{other}で保存しました。解像度かフレームレートを下げると、{format}で書き出せる場合があります。',
-  'GladOffice cannot write {format} on this computer yet, so the video was saved as {other}.':
-    'このコンピューターのGladOfficeはまだ{format}で書き出せないため、ビデオを{other}で保存しました。',
-  'To add MP4 (H.264 and AAC), run {command} in a terminal, then restart GladOffice.':
-    'MP4（H.264とAAC）に対応させるには、端末で{command}を実行し、GladOfficeを再起動してください。',
-  'To add MP4 (H.264 and AAC), install your distribution’s GStreamer “bad” plugins, then restart GladOffice.':
-    'MP4（H.264とAAC）に対応させるには、お使いのディストリビューションが提供するGStreamer Badプラグインをインストールし、GladOfficeを再起動してください。',
-  'To add H.264 video, run {command} in a terminal, then restart GladOffice.':
-    'H.264ビデオに対応させるには、端末で{command}を実行し、GladOfficeを再起動してください。',
-  'To add H.264 video, install your distribution’s GStreamer “bad” plugins, then restart GladOffice.':
-    'H.264ビデオに対応させるには、お使いのディストリビューションが提供するGStreamer Badプラグインをインストールし、GladOfficeを再起動してください。',
-  'Copy command': 'コマンドをコピー',
   'Could not add {name}: this browser cannot play its video.':
     '「{name}」を追加できませんでした。このブラウザーでは、このファイルのビデオを再生できません。',
-  'Could not add {name}: GladOffice cannot play its video on this computer yet.':
-    '「{name}」を追加できませんでした。このコンピューターのGladOfficeは、このファイルのビデオの再生にまだ対応していません。',
-  'Could not add {name}: GladOffice cannot play its video on this computer.':
-    '「{name}」を追加できませんでした。このコンピューターのGladOfficeでは、このファイルのビデオを再生できません。',
+  // ── maps (docs/spec/map-element.md, 4; translations follow separately)
+  Map: 'Map',
+  'Insert map': 'Insert map',
+  'The map data could not be loaded': 'The map data could not be loaded',
+  World: 'World',
+  'Custom area': 'Custom area',
+  Projection: 'Projection',
+  'Equal Earth': 'Equal Earth',
+  Mercator: 'Mercator',
+  Places: 'Places',
+  'City or country': 'City or country',
+  'Add a place': 'Add a place',
+  Routes: 'Routes',
+  'From|map route': 'From',
+  'To|map route': 'To',
+  'Highlighted countries': 'Highlighted countries',
+  Country: 'Country',
+  'Highlight a country': 'Highlight a country',
+  'States and provinces': 'States and provinces',
+  'Land|map colour': 'Land',
+  'Borders|map colour': 'Borders',
+  'Vehicle|map route': 'Vehicle',
+  'Plane|map vehicle': 'Plane',
+  'Rocket|map vehicle': 'Rocket',
+  'Car|map vehicle': 'Car',
+  'Ship|map vehicle': 'Ship',
+  'Zoom to a country or place': 'Zoom to a country or place',
 } satisfies Record<keyof typeof en, string>

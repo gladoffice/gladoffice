@@ -7,7 +7,7 @@ Only stereo CBR is exposed. `encode_mp3` takes the bitrate in kbit/s as its four
 argument (the Audio editor's Save As choice, owner decision #34, 2026-11-14); 0, which a
 caller passing only three arguments gives, is 192 kbit/s, the Music export's rate.
 The Rust crate has no runtime or build dependencies of its own. The desktop app links it
-natively and calls `encode` (`apps/desktop/src-tauri/src/native/mp3.rs`;
+natively and calls `encode` (`apps/desktop/native/core/src/native/mp3.rs`;
 docs/spec/native-compute.md, MP3 encoding); the C-ABI functions exist only in the
 WebAssembly build.
 

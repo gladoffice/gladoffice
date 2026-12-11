@@ -389,7 +389,7 @@
           resolveHf({ ...vm.hfState, sections: secs }, si, kind, variant),
           vm.hfPhantom,
         )}
-      comments={vm.comments}
+      comments={vm.revisionDisplay === 'none' ? undefined : vm.comments}
       anchorBlocks={vm.doc.parsed.blocks}
       revisionView={vm.revisionDisplay === 'all' && vm.viewMode === 'print'
         ? vm.editor?.view

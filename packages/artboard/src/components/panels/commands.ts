@@ -167,6 +167,7 @@ export const PANEL_COMMANDS: readonly PanelCommand[] = [
     stateful: true,
   },
   { id: 'panel.elements.Insert light field', label: 'Insert light field', panel: 'elements' },
+  { id: 'panel.elements.Insert map', label: 'Insert map', panel: 'elements' },
   {
     id: 'panel.elements.Insert 3D model',
     label: 'Insert 3D model',

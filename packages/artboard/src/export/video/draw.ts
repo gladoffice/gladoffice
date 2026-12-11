@@ -27,6 +27,7 @@ import {
 } from './scene'
 import { slides } from './blur'
 import { vectorPicture } from './stroke-draw'
+import { imageFilterCss } from '../../utils/image-filters'
 
 export type Ctx2D = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D
 
@@ -207,17 +208,26 @@ function paintLayer(ctx: Ctx2D, op: DrawOp, page: DrawnPage, at: Mat, alpha: num
     // the clip's own picture, contained in its box as the show's player shows it, or
     // covering it, cut at its edges (a filled slot: docs/spec/video.md, 11, Slots)
     const { w, h, cover } = op.clipBox
-    const s = (cover ? Math.max : Math.min)(w / frame.width, h / frame.height)
+    // zoomed and placed as CSS object-position and scale place it (video/media-frame.ts)
+    const crop = meta?.frame ?? { scale: 1, x: 0.5, y: 0.5 }
+    const s = (cover ? Math.max : Math.min)(w / frame.width, h / frame.height) * crop.scale
     ctx.setTransform(...mul(at, op.clipBox.matrix))
-    if (cover) {
+    if (cover || crop.scale > 1) {
       ctx.beginPath()
       ctx.rect(0, 0, w, h)
       ctx.clip()
     }
+    // a canvas filter's blur is in output pixels, a clip's in page pixels
+    const look = meta?.frame?.filters
+    if (look) {
+      const k = page.placement.scale * scaleOf(op.clipBox.matrix)
+      const css = imageFilterCss({ ...look, blur: look.blur * k })
+      if (css) ctx.filter = ctx.filter && ctx.filter !== 'none' ? `${ctx.filter} ${css}` : css
+    }
     ctx.drawImage(
       frame,
-      (w - frame.width * s) / 2,
-      (h - frame.height * s) / 2,
+      (w - frame.width * s) * crop.x,
+      (h - frame.height * s) * crop.y,
       frame.width * s,
       frame.height * s,
     )

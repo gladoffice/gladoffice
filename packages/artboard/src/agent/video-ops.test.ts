@@ -345,6 +345,38 @@ describe('video ops', () => {
     ).toMatchObject({ failure: { error: expect.stringContaining('loop step') } })
   })
 
+  it('setSceneLength with clip ends the scene where the clip stops playing', () => {
+    const doc = video()
+    doc.pages[1]!.advanceAfter = 4600
+    const clip = {
+      ...createMedia({ kind: 'video', src: 'data:video/mp4;base64,AAAA', mimeType: 'video/mp4' }),
+      id: 'shot',
+      duration: 10_000,
+      clip: { offset: 1000, rate: 2 },
+      time: { start: 300, end: 4600 },
+    }
+    doc.pages[1]!.elements = [clip]
+    const out = applyDesignOps(doc, [{ op: 'setSceneLength', page: 1, clip: 'shot' }])
+    if ('failure' in out) throw new Error(out.failure.error)
+    // (10 000 − 1 000) / 2 after its start at 300 ms
+    expect(out.doc.pages[1]!.advanceAfter).toBe(4800)
+    expect(out.doc.pages[1]!.elements[0]!.time).toEqual({ start: 300, end: 4800 })
+    const refusals: [unknown, string][] = [
+      [{ op: 'setSceneLength', page: 1 }, 'length or clip'],
+      [{ op: 'setSceneLength', page: 1, length: 3000, clip: 'shot' }, 'length or clip'],
+      [{ op: 'setSceneLength', page: 0, clip: 'shot' }, 'not on this scene'],
+      [{ op: 'setSceneLength', page: 0, clip: 'title' }, 'no video or audio'],
+    ]
+    for (const [op, error] of refusals)
+      expect(applyDesignOps(doc, [op]), JSON.stringify(op)).toMatchObject({
+        failure: { error: expect.stringContaining(error) },
+      })
+    clip.loop = true
+    expect(applyDesignOps(doc, [{ op: 'setSceneLength', page: 1, clip: 'shot' }])).toMatchObject({
+      failure: { error: expect.stringContaining('loops') },
+    })
+  })
+
   it('setElementTime over the whole scene removes the time; other kinds refuse the video ops', () => {
     const result = applyDesignOps(video(), [{ op: 'setElementTime', id: 'title' }])
     if ('failure' in result) throw new Error(result.failure.error)

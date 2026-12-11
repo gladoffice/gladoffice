@@ -1,10 +1,24 @@
 // SPDX-License-Identifier: Apache-2.0
-// A video's sound and caption records (types.ts re-exports them): audio clips and captions.
+// A video's sound and caption records (types.ts re-exports them): audio clips, captions and
+// a media element's clip settings.
 
 import type { SfxId } from '@gladoffice/music-core/sfx-ids'
 import type { AudioSynth } from '@gladoffice/music-core/sfx-synth-shape'
 
 export type { AudioSynth, SynthRecipe } from '@gladoffice/music-core/sfx-synth-shape'
+
+/** how a video document plays a media element (docs/spec/video.md, 11) */
+export interface MediaClip {
+  /** ms into the source where playing starts (absent: 0) */
+  offset?: number
+  /** the playback rate, 0.25 to 4 (absent: 1) */
+  rate?: number
+  /** no sound */
+  muted?: true
+  /** sound fades, ms */
+  fadeIn?: number
+  fadeOut?: number
+}
 
 /** a sound on a video's audio lanes, on the video's clock (docs/spec/video.md, Audio tracks) */
 export interface AudioClip {

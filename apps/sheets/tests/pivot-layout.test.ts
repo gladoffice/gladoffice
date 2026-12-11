@@ -91,6 +91,7 @@ describe('buildPivotLayout', () => {
       values: [{ field: 'amount', agg: 'sum' }],
     })
     expect(columns.matrix).toEqual([
+      ['Sum of amount', 'product', null, null],
       ['region', 'A', 'B', 'Grand Total'],
       ['North', 10, 5, 15],
       ['South', null, 20, 20],
@@ -99,6 +100,7 @@ describe('buildPivotLayout', () => {
     ])
     expect(columns.definition.columnFieldIndex).toBe(1)
     expect(columns.definition.columnItems).toEqual(['A', 'B'])
+    expect(columns.headerRows).toBe(2)
     expect(columns.numberFormats).toEqual([])
 
     const nested = buildPivotLayout(

@@ -195,7 +195,7 @@ namespace prefix (such as `w16du:dateUtc`) is kept as it is.
 | `grid` | the table's column widths in twips, comma separated (`-`: none) |
 | `w span vm` | a cell's width in twips, its column span, its vertical merge (`restart`, or `cont` for a continued cell) |
 | `x` | the rest of the properties (`w:pPr`, `w:tblPr`, the row's properties, `w:tcPr`) as verbatim XML in `raw/<x>.xml` |
-| `xid` | the integer id a note separator keeps |
+| `xid` | the integer id a note separator keeps; on a comment, the integer id it keeps when no other comment has it |
 | `author date initials type` | the comment's or note's own attributes |
 | `done parent` | the comment is resolved; the id of the comment it answers |
 
@@ -263,7 +263,8 @@ their place:
   list instance. A new list gets a random symbol, so two branches that each create a list
   never share one;
 - a **comment id**, derived from the comment's author and time; a **note id**, from its
-  text. The note separators keep their integer ids (`xid`);
+  text. The note separators keep their integer ids (`xid`), and so does a comment whose
+  `xid` no other comment has;
 - bookmarks by name, relationships by their short type and target (`@image:media/….png`,
   `@hyperlink!https://…`), media by hash.
 

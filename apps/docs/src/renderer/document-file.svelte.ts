@@ -278,6 +278,8 @@ export function createDocumentFile(
         setReadMode: st.setReadMode,
         setLargeDocSpellOff,
         setShowPagePreview,
+        revisionDisplay: panels.revisionDisplay,
+        setRevisionDisplay,
         section: st.section,
         sectionDirty: st.sectionDirty,
         sections: st.sections,

@@ -12,7 +12,7 @@ import { withNativeFallback } from '@gladoffice/platform/native-compute'
 import { hasNative, invokeViaPage, nativeOrt } from './native-onnx'
 import { RUNTIMES } from './runtimes'
 
-export { hasNative } from './native-onnx'
+export { hasNative, nativeTakesUnorm8, type NativeRunOptions } from './native-onnx'
 export { glueOf, RUNTIMES } from './runtimes'
 
 /** `native` downloads nothing: the desktop app carries its runtime */

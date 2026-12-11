@@ -78,6 +78,7 @@ const config: KnipConfig = {
         'tools/**/tests/*.test.mjs',
         'e2e/web/**/*.spec.ts',
         'e2e/styles-site/*.{spec,config}.ts',
+        'e2e/desktop/*.{spec,config}.ts',
         // the UI sweep (docs/testing/ui-sweep.md): its config names the teardown as a string
         'e2e/sweep/{sweep.spec,playwright.config,teardown}.ts',
         // the accessibility scan, a manual release check (docs/spec/accessibility.md)
@@ -114,8 +115,11 @@ const config: KnipConfig = {
       ],
     },
     'apps/desktop': {
-      // the launch smoke test is run by hand against a built app (docs/spec/desktop.md)
-      entry: ['scripts/smoke.mjs'],
+      // the Electron bundles' entries, bundled by electron/build.mjs
+      entry: ['electron/{main,preload,compute}.ts'],
+      // run as `bunx tauri`: `tauri icon` in scripts/icons.mjs, and the mobile app's build
+      // (apps/mobile/src-tauri, docs/spec/mobile.md, Building)
+      ignoreDependencies: ['@tauri-apps/cli'],
     },
     'apps/docs': {
       // Mounted by the web shell through import.meta.glob (apps/web/src/editor-runtime.ts).

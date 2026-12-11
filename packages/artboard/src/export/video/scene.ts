@@ -9,6 +9,7 @@ import { transitionFrame, transitionOrigin } from '../../animation/transition-fr
 import type { Step, Timeline } from '../../animation/timeline'
 import type { MaskPlan } from '../../animation/pieces'
 import type { BlendMode } from '../../animation/clip-shape'
+import type { ImageFilters } from '../../types'
 import { videoAt, type VideoPlan } from './plan'
 import { layerTint } from './tint'
 import { slidesOf } from '../../fly-through/slides'
@@ -97,6 +98,8 @@ export interface LayerMeta {
   media?: string
   /** the clip covers its box, cut at its edges (`MediaElement.fit`); else contained */
   cover?: true
+  /** a video clip's crop and filters (`video/media-frame.ts`), when it has any */
+  frame?: { scale: number; x: number; y: number; filters?: ImageFilters }
   /** a 3D clip (docs/spec/video.md, 12) or an artwork: ms into the page its clock starts */
   clock?: number
   /** an animated SVG editor picture: its frames are drawn on the page (svg-editor.md) */

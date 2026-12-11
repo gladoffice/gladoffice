@@ -13,7 +13,7 @@ const dir = mkdtempSync(join(tmpdir(), 'gladoffice-icon-'))
 const png = join(dir, 'icon.png')
 try {
   execFileSync('resvg', ['-w', '1024', '-h', '1024', resolve(app, 'scripts/app-icon.svg'), png])
-  execFileSync('bunx', ['tauri', 'icon', png, '-o', 'src-tauri/icons'], {
+  execFileSync('bunx', ['tauri', 'icon', png, '-o', 'icons'], {
     cwd: app,
     stdio: 'inherit',
   })

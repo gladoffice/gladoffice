@@ -128,7 +128,10 @@ export function pruneUnreferencedNumbering(
     node.content?.forEach(walk)
   }
   walk(doc)
-  const newDefs = pending.newDefs.filter((d) => used.has(d.numId))
+  // a definition linked to a style (heading numbering) is used through that style
+  const newDefs = pending.newDefs.filter(
+    (d) => used.has(d.numId) || d.levels?.some((l) => l.pStyle),
+  )
   const picIds = new Set<number>()
   for (const d of newDefs)
     for (const l of d.levels ?? []) if (l.picBulletId !== undefined) picIds.add(l.picBulletId)

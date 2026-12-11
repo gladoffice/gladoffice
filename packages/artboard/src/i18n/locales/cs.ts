@@ -2177,14 +2177,6 @@ export default {
   'An animated {format} has no sound.': 'Animovaný {format} nemá zvuk.',
   'An animated picture from another app is shown still in the video.':
     'Animovaný obrázek z jiné aplikace se ve videu zobrazí jako nehybný.',
-  // OpenH264 from Cisco (English until translated; {credit} is never translated)
-  'Encoded with {credit}': 'Zakódováno pomocí {credit}',
-  'Turn on “{credit}” in Settings › Video export to write MP4.':
-    'Chcete-li video uložit ve formátu MP4, zapněte v části Nastavení › Export videa volbu „{credit}“.',
-  'Or turn on “{credit}” in Settings › Video export to write MP4.':
-    'Nebo v části Nastavení › Export videa zapněte „{credit}“ pro zápis MP4.',
-  'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.':
-    'OpenH264 od společnosti Cisco se nepodařilo stáhnout nebo načíst, a proto nebyl použit. Viz Nastavení › Export videa.',
   'Some sounds could not be read and are left out: {names}':
     'Některé zvuky nešlo načíst a byly vynechány: {names}',
   'Some motion is simplified in video: {effects}':
@@ -3359,26 +3351,38 @@ export default {
   'Cross-hatch': 'Křížové šrafování',
   Roughness: 'Nepravidelnost tahů',
   'Hand-drawn, two passes': 'Ručně kreslená, dvojitá čára',
-  // ── missing codecs (English until translated)
+  // ── missing codecs: the Opus notice and the size fallback
   'The sound is Opus because this browser cannot encode AAC; some players and apps may not play it.':
     'Zvuk je ve formátu Opus, protože tento prohlížeč neumí kódovat do AAC. Některé přehrávače a aplikace ho nemusí přehrát.',
   'This browser cannot write {format} at this size and frame rate, so the video was saved as {other}; a lower resolution or frame rate may give {format}.':
     'Při tomto rozlišení a snímkové frekvenci prohlížeč neumí zapisovat ve formátu {format}, proto se video uložilo jako {other}. S nižším rozlišením nebo snímkovou frekvencí může být formát {format} dostupný.',
-  'GladOffice cannot write {format} on this computer yet, so the video was saved as {other}.':
-    'GladOffice na tomto počítači zatím neumí zapisovat ve formátu {format}, proto se video uložilo jako {other}.',
-  'To add MP4 (H.264 and AAC), run {command} in a terminal, then restart GladOffice.':
-    'Podporu MP4 (H.264 a AAC) přidáte spuštěním příkazu {command} v terminálu. Poté restartujte GladOffice.',
-  'To add MP4 (H.264 and AAC), install your distribution’s GStreamer “bad” plugins, then restart GladOffice.':
-    'Chcete-li přidat podporu MP4 (H.264 a AAC), nainstalujte z vaší distribuce zásuvné moduly GStreamer ze sady „bad“ a poté restartujte GladOffice.',
-  'To add H.264 video, run {command} in a terminal, then restart GladOffice.':
-    'Podporu videa H.264 přidáte spuštěním příkazu {command} v terminálu. Poté restartujte GladOffice.',
-  'To add H.264 video, install your distribution’s GStreamer “bad” plugins, then restart GladOffice.':
-    'Chcete-li přidat podporu videa H.264, nainstalujte z vaší distribuce zásuvné moduly GStreamer ze sady „bad“ a poté restartujte GladOffice.',
-  'Copy command': 'Zkopírovat příkaz',
   'Could not add {name}: this browser cannot play its video.':
     '„{name}“ nelze přidat: tento prohlížeč neumí přehrát video v tomto souboru.',
-  'Could not add {name}: GladOffice cannot play its video on this computer yet.':
-    '„{name}“ nelze přidat: GladOffice na tomto počítači zatím neumí přehrát video v tomto souboru.',
-  'Could not add {name}: GladOffice cannot play its video on this computer.':
-    '„{name}“ nelze přidat: GladOffice na tomto počítači neumí přehrát video v tomto souboru.',
+  // ── maps (docs/spec/map-element.md, 4; translations follow separately)
+  Map: 'Map',
+  'Insert map': 'Insert map',
+  'The map data could not be loaded': 'The map data could not be loaded',
+  World: 'World',
+  'Custom area': 'Custom area',
+  Projection: 'Projection',
+  'Equal Earth': 'Equal Earth',
+  Mercator: 'Mercator',
+  Places: 'Places',
+  'City or country': 'City or country',
+  'Add a place': 'Add a place',
+  Routes: 'Routes',
+  'From|map route': 'From',
+  'To|map route': 'To',
+  'Highlighted countries': 'Highlighted countries',
+  Country: 'Country',
+  'Highlight a country': 'Highlight a country',
+  'States and provinces': 'States and provinces',
+  'Land|map colour': 'Land',
+  'Borders|map colour': 'Borders',
+  'Vehicle|map route': 'Vehicle',
+  'Plane|map vehicle': 'Plane',
+  'Rocket|map vehicle': 'Rocket',
+  'Car|map vehicle': 'Car',
+  'Ship|map vehicle': 'Ship',
+  'Zoom to a country or place': 'Zoom to a country or place',
 } satisfies Record<keyof typeof en, string>

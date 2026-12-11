@@ -14,7 +14,9 @@ import type { AiNotesAccess, NoteKind } from '@gladoffice/docs-core/ai/note-ops'
 import type { AiCommentsAccess, AiHeaderFooterAccess } from '@gladoffice/docs-core/ai/tools'
 import type { HfStore } from '@gladoffice/docs-core/ai/hf-access'
 import type { AiHfState } from '@gladoffice/docs-core/ai/protocol'
+import { jpegOrientation, pictureFit } from '@gladoffice/ooxml-repair'
 import { readImageSource } from './image-source'
+import { officePicture } from './picture-convert'
 import { imageSize } from './image-size'
 import { UNSUPPORTED_IMAGE, type Modules, type OpenDocument } from './docx'
 import { hfState } from './docx-sections'
@@ -442,36 +444,58 @@ export async function insertImage(
   if (!opts.ctx) return { error: 'image sources need a path context' }
   const source = await readImageSource(url, opts.ctx, opts.baseDir)
   if (!source) return { error: `image not found or not downloadable: ${url}` }
-  const size = imageSize(source.bytes)
-  if (!size || !source.mime || !IMAGE_MIMES.has(source.mime)) {
+  const stored = imageSize(source.bytes)
+  if (!stored || !source.mime || !IMAGE_MIMES.has(source.mime)) {
     return { error: UNSUPPORTED_IMAGE }
   }
+  // a phone JPEG turned by its Exif orientation shows turned (5-8: sides swapped); the redraw
+  // below bakes the turn in, since not every reader of the Word file applies it
+  const orientation = stored.mime === 'image/jpeg' ? jpegOrientation(source.bytes) : 1
+  const size = orientation >= 5 ? { ...stored, width: stored.height, height: stored.width } : stored
   const at = doc.mods.floating.insertPosition(doc.editor, op.afterBlockIndex)
   if ('error' in at) return { error: at.error }
-  const base64 = Buffer.from(source.bytes).toString('base64')
-  const mime = source.mime as 'image/png' | 'image/jpeg' | 'image/gif'
   let float: FloatSpec | undefined
   if (picture && op.float !== undefined) {
     const r = doc.mods.floating.resolveFloat(op.float)
     if ('error' in r) return { error: r.error }
     float = r.float
   }
-  const built = doc.mods.floating.pictureNode({
-    base64,
-    mime,
-    naturalWidth: size.width,
-    naturalHeight: size.height,
-    label: picture ? 'Picture' : 'Image',
-    ...(picture
-      ? {
-          width: op.width,
-          height: op.height,
-          float,
-          ...(typeof op.altText === 'string' ? { altText: op.altText } : {}),
-        }
-      : { width: `${Math.min(size.width, Number(op.maxWidthPx) || 480)}px` }),
-  })
+  const build = (
+    bytes: Uint8Array,
+    natural: typeof size,
+    sized?: { width: string; height: string },
+  ) =>
+    doc.mods.floating.pictureNode({
+      base64: Buffer.from(bytes).toString('base64'),
+      mime: natural.mime,
+      naturalWidth: natural.width,
+      naturalHeight: natural.height,
+      label: picture ? 'Picture' : 'Image',
+      ...(picture
+        ? {
+            width: op.width,
+            height: op.height,
+            float,
+            ...(typeof op.altText === 'string' ? { altText: op.altText } : {}),
+          }
+        : { width: `${Math.min(natural.width, Number(op.maxWidthPx) || 480)}px` }),
+      ...sized,
+    })
+  let built = build(source.bytes, size)
   if ('error' in built) return { error: built.error }
+  // a picture far larger than it shows is drawn again at twice its size (architecture.md,
+  // Office compatibility on save, pictures); a GIF may move, so it stays
+  const fit =
+    size.mime !== 'image/gif' &&
+    (pictureFit(size, { width: built.widthPx, height: built.heightPx }) ??
+      (orientation > 1 ? size : null))
+  const fitted = fit && (await officePicture(source.original, fit))
+  const fittedSize = fitted && imageSize(fitted)
+  if (fittedSize && (fittedSize.width < size.width || orientation > 1)) {
+    const shown = { width: `${built.widthPx}px`, height: `${built.heightPx}px` }
+    built = build(fitted, fittedSize, shown)
+    if ('error' in built) return { error: built.error }
+  }
   doc.editor.chain().insertContentAt(at.pos, built.node).run()
   doc.mods.tools.markDocSeen(doc.editor)
   return {

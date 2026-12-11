@@ -2255,43 +2255,19 @@ export const en = {
   'An animated {format} has no sound.': 'An animated {format} has no sound.',
   'An animated picture from another app is shown still in the video.':
     'An animated picture from another app is shown still in the video.',
-  // OpenH264 from Cisco in the Linux desktop app ({credit} is Cisco's text, never translated)
-  'Encoded with {credit}': 'Encoded with {credit}',
-  'Or turn on “{credit}” in Settings › Video export to write MP4.':
-    'Or turn on “{credit}” in Settings › Video export to write MP4.',
-  // the AppImage, where no install advice comes before it
-  'Turn on “{credit}” in Settings › Video export to write MP4.':
-    'Turn on “{credit}” in Settings › Video export to write MP4.',
-  'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.':
-    'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.',
   'Living photos are shown still: this browser cannot draw them (no WebGL).':
     'Living photos are shown still: this browser cannot draw them (no WebGL).',
   'Some sounds could not be read and are left out: {names}':
     'Some sounds could not be read and are left out: {names}',
   'Some motion is simplified in video: {effects}': 'Some motion is simplified in video: {effects}',
   'Exported. {notes}': 'Exported. {notes}',
-  // ── missing codecs: the Opus notice and the Linux desktop app's install advice (desktop.md, Linux media)
+  // ── missing codecs: the Opus notice and the size fallback
   'The sound is Opus because this browser cannot encode AAC; some players and apps may not play it.':
     'The sound is Opus because this browser cannot encode AAC; some players and apps may not play it.',
   'This browser cannot write {format} at this size and frame rate, so the video was saved as {other}; a lower resolution or frame rate may give {format}.':
     'This browser cannot write {format} at this size and frame rate, so the video was saved as {other}; a lower resolution or frame rate may give {format}.',
-  'GladOffice cannot write {format} on this computer yet, so the video was saved as {other}.':
-    'GladOffice cannot write {format} on this computer yet, so the video was saved as {other}.',
-  'To add MP4 (H.264 and AAC), run {command} in a terminal, then restart GladOffice.':
-    'To add MP4 (H.264 and AAC), run {command} in a terminal, then restart GladOffice.',
-  'To add MP4 (H.264 and AAC), install your distribution’s GStreamer “bad” plugins, then restart GladOffice.':
-    'To add MP4 (H.264 and AAC), install your distribution’s GStreamer “bad” plugins, then restart GladOffice.',
-  'To add H.264 video, run {command} in a terminal, then restart GladOffice.':
-    'To add H.264 video, run {command} in a terminal, then restart GladOffice.',
-  'To add H.264 video, install your distribution’s GStreamer “bad” plugins, then restart GladOffice.':
-    'To add H.264 video, install your distribution’s GStreamer “bad” plugins, then restart GladOffice.',
-  'Copy command': 'Copy command',
   'Could not add {name}: this browser cannot play its video.':
     'Could not add {name}: this browser cannot play its video.',
-  'Could not add {name}: GladOffice cannot play its video on this computer yet.':
-    'Could not add {name}: GladOffice cannot play its video on this computer yet.',
-  'Could not add {name}: GladOffice cannot play its video on this computer.':
-    'Could not add {name}: GladOffice cannot play its video on this computer.',
   'This browser cannot export video. Use a recent Chrome, Edge, Firefox or Safari.':
     'This browser cannot export video. Use a recent Chrome, Edge, Firefox or Safari.',
   // ── animate panel: batch 3, gallery and batch 4 effects
@@ -3416,6 +3392,33 @@ export const en = {
   'Cross-hatch': 'Cross-hatch',
   Roughness: 'Roughness',
   'Hand-drawn, two passes': 'Hand-drawn, two passes',
+  // ── maps (docs/spec/map-element.md, 4; translations follow separately)
+  Map: 'Map',
+  'Insert map': 'Insert map',
+  'The map data could not be loaded': 'The map data could not be loaded',
+  World: 'World',
+  'Custom area': 'Custom area',
+  Projection: 'Projection',
+  'Equal Earth': 'Equal Earth',
+  Mercator: 'Mercator',
+  Places: 'Places',
+  'City or country': 'City or country',
+  'Add a place': 'Add a place',
+  Routes: 'Routes',
+  'From|map route': 'From|map route',
+  'To|map route': 'To|map route',
+  'Highlighted countries': 'Highlighted countries',
+  Country: 'Country',
+  'Highlight a country': 'Highlight a country',
+  'States and provinces': 'States and provinces',
+  'Land|map colour': 'Land|map colour',
+  'Borders|map colour': 'Borders|map colour',
+  'Vehicle|map route': 'Vehicle|map route',
+  'Plane|map vehicle': 'Plane|map vehicle',
+  'Rocket|map vehicle': 'Rocket|map vehicle',
+  'Car|map vehicle': 'Car|map vehicle',
+  'Ship|map vehicle': 'Ship|map vehicle',
+  'Zoom to a country or place': 'Zoom to a country or place',
 }
 
 export type MessageKey = keyof typeof en

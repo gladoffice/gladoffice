@@ -3,15 +3,16 @@
 // carries; docs/spec/mobile.md, Templates, pictures and fonts): the templates, their
 // pictures and the fonts load from our own sites, as on gladoffice.com, instead of being
 // packed into the app. The desktop app also carries the office converter, which the build
-// takes from GLADOFFICE_CONVERT_DIR. `tauri.conf.json` runs this with `--desktop` as its
-// beforeBuildCommand, `tauri.android.conf.json` and `tauri.ios.conf.json` without.
+// takes from GLADOFFICE_CONVERT_DIR. The desktop's packaging runs this with `--desktop`; the
+// mobile app's `tauri.conf.json` (apps/mobile/src-tauri) runs it without, as its
+// beforeBuildCommand.
 //
 //   node scripts/app-web.mjs            build dist/ for the mobile app
 //   node scripts/app-web.mjs --desktop  build dist/ for the desktop app (with the converter)
-//   node scripts/app-web.mjs --config   print the Tauri config with the CSP for the
-//                                       sites the environment names (local runs)
+//   node scripts/app-web.mjs --config   print the mobile app's Tauri config with the CSP for
+//                                       the sites the environment names (local runs)
 import { spawnSync } from 'node:child_process'
-import { existsSync } from 'node:fs'
+import { existsSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -130,5 +131,12 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     })
     if (result.error) throw result.error
     process.exitCode = result.status ?? 1
+    if (desktop && result.status === 0) {
+      // imported here: offline-list.mjs imports this module
+      const { OFFLINE_LIST, offlineList } = await import('./offline-list.mjs')
+      const dist = join(repo, 'dist')
+      const list = offlineList({ dist, sites: appSites(process.env) })
+      writeFileSync(join(dist, OFFLINE_LIST), JSON.stringify(list))
+    }
   }
 }

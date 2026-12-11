@@ -661,8 +661,23 @@ paragraph id (`w14:paraId`), and the docs ops take it as a target.
   with `w14` in `mc:Ignorable`) when it did not. An edited paragraph keeps its id
   ([gladdoc.md](gladdoc.md#engine)); a new block gets a new one on that save, so the next
   `docs read` lists it.
+- **Ids kept and never reused** (trial 2026-12-11). A regenerated table keeps the id of
+  its first paragraph, so a table op leaves the table's id as it was. A save never gives a
+  new paragraph the id of a paragraph the opened file had (one the save removed, such as
+  the blocks a cover page replaced): an agent may still hold it. An id two paragraphs
+  share (from the file, or a copied raw block) stays with the first; a save gives every
+  later copy a new one.
+- **Ids where an index is taken.** In `docs apply` (CLI and MCP) every op field
+  `blockIndex` also comes as `blockId` and every `afterBlockIndex` as `afterBlockId`
+  (`addComment`, `insertFootnote`, `insertChart`, `insertPicture` and the rest), resolved
+  to the index the block has when the op runs; an unknown id is `target_not_found`.
+- **Read.** A picture block in `docs read` carries `picture: {widthPx, heightPx, wrap,
+alt?}` (`wrap` in insertPicture's names, `inline` when it is in line with the text).
 - **Guide.** `guide docs` and the `docs_apply` description name the `id` target and say
-  to prefer it to an index across reads.
+  to prefer it to an index across reads. `guide docs` also says how to make tracked
+  changes (`--track --author`, MCP `track` and `author`) and that headings are numbered
+  with `defineList headings`; `guide docs track-changes` covers making, accepting and
+  rejecting tracked changes and comments, and `guide search "track changes"` finds it first.
 
 Acceptance:
 
@@ -676,6 +691,29 @@ Acceptance:
   (`packages/docx-engine/tests/para-id.test.ts`)
 - `matches a target by id through OpContext.paraIdOf`, `an id target without paraIdOf is refused`
   (`packages/docs-core/tests/ops-block-ids.test.ts`)
+- `a table keeps its id through table ops in separate batches`,
+  `setCoverPage gives the cover fresh ids, never those of the blocks it replaced`,
+  `addComment, insertFootnote, insertChart and insertPicture take a block id`
+  (`packages/cli/tests/docx-block-ids.test.ts`)
+- `a regenerated table keeps the id of its first paragraph`,
+  `a new paragraph never gets the id of a paragraph the save removed`,
+  `a save gives every copy of a duplicated id after the first a new one`
+  (`packages/docx-engine/tests/para-id.test.ts`)
+- `track changes finds how to make tracked changes, not only how to accept them`
+  (`packages/cli/tests/guide-search.test.ts`)
+
+Docs answers (trial 2026-12-11):
+
+- A rejected op's message names its own index in the batch, never the in-app executor's
+  `op #0`; an unknown op name gets the closest op, a shortened name (`setHeading`) the op
+  it starts (`setHeadingLevel`) (`errors.test.ts`, `reports docs op failures the same way`).
+- `setCoverPage` answers which blocks the cover is and how far the blocks after it moved.
+- `info` counts a chart as `chart`, not as the engine's `passthrough`; `docs check` counts
+  unresolved comment threads, not their replies.
+- A chart `insertChart` makes has its data labels off, written out as Word writes them
+  (`c:dLbls` with every `show*` 0), so no reader shows them
+  (`a new chart has its data labels off, as Word writes them`,
+  `packages/docx-engine/tests/chart-insert.test.ts`).
 
 ## Op batches (every `*_apply`)
 
@@ -1130,6 +1168,14 @@ reading order as one hive, in one undo step`, `Honeycomb takes two elements`;
     `value` must be one of them or empty; `value` on everything but button; `fill`,
     `stroke`, `strokeWidth` and `radius` not on checkbox and radio; a number input's `name`
     is a formula word, unique (as `setInteractive`), a radio's `name` is shared by its group.
+    A control added without `color`, `fill` or `stroke` keeps the factory's dark-on-white
+    look only where its text reads at 4.5:1 on the fill behind it; elsewhere (a dark band)
+    its label takes the first of the shown scheme's text, ground, surface and primary, then
+    near-black and white, that reads there, the field is filled with that backdrop and
+    outlined in the label's colour, and a button swaps the two, so role colours follow
+    light and dark in the export (Alpha trial, 2026-12-11: labels drawn dark on a dark band
+    and, swapped, white on a pale one; `fitFormColours`, "a control added on a dark section
+    takes the scheme colours that read on it").
     Every export draws an op's control as it draws one inserted by hand (the same element),
     and `design_read` shows each control's kind, label, name, value and settings as `form`
     (a number input also as `input`, with its step, min and max)
@@ -2239,7 +2285,9 @@ fix}`, `n` numbered from 1 in severity order (error, warn, info), page px; at mo
     picture is busy behind it (luminance spread) or parts of it fail the contrast
     ratio (measured as for `contrast`); info "not measured" where no pixels are
     available (the CLI). A text shadow, outline or own background counts as a scrim.
-  - `contrast`: WCAG AA against the ground actually behind the text: in the app the
+  - `contrast`: WCAG AA (4.5:1, 3:1 for large text) against the ground actually behind the
+    text, a form control's label included (a field's and a toggle's on what lies behind the
+    control, a button's caption on its own fill; Alpha trial, 2026-12-11): in the app the
     page drawn with its text transparent (so auto layout keeps its places) at a long
     side of 640 px, the 10th and 90th luminance percentiles under the text (16 pages
     a call, those with text on pictures first); elsewhere the page background and
@@ -2313,6 +2361,10 @@ fix}`, `n` numbered from 1 in severity order (error, warn, info), page px; at mo
     slots, swatches, day cells, numbered blanks: "only a heading" needs a neighbour with four
     words more). The fix: shrink or remove it, let the remaining items share the space, or
     enlarge its real facts. The design bench's check reports the same on HTML decks.
+    A template's section or card (a group with the `section` or `item` role) that holds no
+    text, picture, control or other content, only shapes and lines, is hollow too, at any
+    width, the outermost one named (Alpha trial, 2026-12-11: a band left empty after its
+    content was written elsewhere).
   - `empty-area`: a free rectangle of at least 30 % of the page (of each screen-high
     band of a tall web page) while the rest is at least 45 % covered (info; warn
     from 45 %). Pictures and non-ground shapes count as content.
@@ -2439,6 +2491,8 @@ fixture per check):
 - `crossing passes a pill, a speech bubble, a card and a glow behind their text and flags a stamp over a word and a dot under part of a label`
 - `crossing passes a line hidden under the opaque card that holds the text`
 - `crossing measures each line's own glyphs and passes a rule beside a short last line`
+- `contrast measures a form control's label on the band behind it and a button's caption on its fill`
+- `hollow-box flags a section or card that holds no content and passes one with text`
 - `hollow-box passes form fields, a checklist, a chart's bars, a diagram's nodes, numbered slots and a full-width band`
 - `leftover passes Spanish and Portuguese "todo" and flags TODO in capitals`
 - `leftover passes label words in a sentence and flags them as a label`

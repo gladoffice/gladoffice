@@ -2,19 +2,30 @@
 // Modified by GladOffice.
 // Expanding and normalizing workbook DSL ops: payload sheets, convert-to-values, formula sort, field checks (xlsx-dsl.ts).
 import {
+  formatAddress,
   parseAddress,
   parseRange,
   rangeAddresses,
+  rangeCellCount,
 } from '@gladoffice/xlsx-gateway/domain/cell-address'
+import {
+  buildChartVisual,
+  type ChartGridValue,
+  type SheetVisual,
+} from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import type { ChangePlan, WorkbookSnapshot } from '@gladoffice/xlsx-gateway/domain/workbook.types'
-import { workbookOperationSchema } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
+import {
+  workbookOperationSchema,
+  type WorkbookOperation,
+} from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
 import { toEngineSheetOp } from '@gladoffice/sheets-core/op-catalog'
+import { resolveSheetRanges, SheetRefError } from '@gladoffice/sheets-core/sheet-refs'
 import { classifyOpError, RESEND } from '../op-errors'
 import { CliError, EXIT } from '../result'
 import { formulaSyntaxError } from './formula-syntax'
 import { didYouMean, sheetNotFoundHints } from '../suggest'
-import { computedValues } from './xlsx'
-import { computedForOp } from './xlsx-formulas'
+import { computedValues, type RecalcResult, withOpenWorkbook } from './xlsx'
+import { arrayFormulaCells, computedForOp } from './xlsx-formulas'
 import { sortWithFormulas } from './xlsx-sort'
 import { unknownOpField } from './xlsx-catalog'
 import { shiftBounds, shiftsAfter, type BatchOp } from './xlsx-batch-order'
@@ -29,6 +40,7 @@ import {
   pinned,
   withGuess,
   unknownOpSuggestion,
+  closestSheetOp,
   SUPPORTED_DSL_OPS,
   NO_SHEET,
 } from './xlsx-dsl'
@@ -306,7 +318,7 @@ export function normalizeOp(
           }),
           !!reason,
         ),
-        reason ? undefined : didYouMean(op.op, SUPPORTED_DSL_OPS),
+        reason ? undefined : closestSheetOp(op.op),
       ),
       {
         reason: reason ? 'unavailable' : 'unknown_op',
@@ -340,16 +352,42 @@ export function normalizeOp(
     const id =
       idByName.get(wanted) ?? ([...idByName.values()].includes(wanted) ? wanted : undefined)
     if (!id) {
+      const names = [...idByName.keys()]
+      const guess = didYouMean(wanted, names)
+      const message = `sheet not found: ${wanted}${guess ? ` (did you mean "${guess}"?)` : ''}`
       throw new CliError(
         EXIT.usage,
-        `ops[${index}]: sheet not found: ${wanted}`,
-        pinned(index, op.op, `sheet not found: ${wanted}`, 'sheet_not_found', {
-          sheets: [...idByName.keys()],
-        }),
-        sheetNotFoundHints(wanted, [...idByName.keys()]),
+        `ops[${index}]: ${message}`,
+        withGuess(pinned(index, op.op, message, 'sheet_not_found', { sheets: names }), guess),
+        sheetNotFoundHints(wanted, names),
       )
     }
     return id
+  }
+  // a range on another sheet names it in the range itself (Expenses!A1:E10), as in the app
+  if (op.op === 'addPivot' || op.op === 'setDataValidation') {
+    const own = typeof op.sheet === 'string' ? resolve(op.sheet) : op.sheetId
+    let resolved: Record<string, unknown>
+    try {
+      resolved = resolveSheetRanges(
+        { ...op, sheetId: own },
+        [...idByName].map(([name, id]) => ({ id, name })),
+      )
+    } catch (err) {
+      if (!(err instanceof SheetRefError)) throw err
+      const names = [...idByName.keys()]
+      throw new CliError(
+        EXIT.usage,
+        `ops[${index}] (${op.op}) rejected: ${err.message}`,
+        withGuess(
+          pinned(index, op.op, err.message, err.sheet ? 'sheet_not_found' : 'op_rejected'),
+          err.guess,
+        ),
+        err.sheet ? sheetNotFoundHints(err.sheet, names) : OP_REJECTED,
+      )
+    }
+    if (resolved.sheetId !== own) delete op.sheet
+    Object.assign(op, resolved)
   }
   const nameToId = (holder: Record<string, unknown>, nameKey: string, idKey: string) => {
     const wanted = typeof holder[nameKey] === 'string' ? holder[nameKey] : holder[idKey]
@@ -426,4 +464,101 @@ function rejectUnknownField(op: NormalizedOp, index: number): void {
       suggestion: `${guess ? `use "${guess}"` : `use one of the fields guide("sheets", "${op.op}") lists`}, ${RESEND}`,
     },
   )
+}
+
+/**
+ * addChart over formulas without a stored result (create and sheet apply store none:
+ * spreadsheet.md, Formula results in the saved file): the chart is built from the engine's
+ * results, the batch's earlier cell edits applied, so its data check and cache see numbers.
+ * Undefined when every cell in reach has a value (the adapter builds the chart then).
+ */
+export async function chartOverFormulas(
+  op: Extract<WorkbookOperation, { op: 'add_chart' }>,
+  id: string,
+  before: WorkbookSnapshot,
+  current: WorkbookSnapshot,
+  moved: boolean,
+  sourcePath: string | undefined,
+  reject: (message: string) => never,
+): Promise<SheetVisual | undefined> {
+  const sheet = current.sheets.find((s) => s.id === op.sheetId)
+  if (!sheet) return undefined
+  const bounds = parseRange(op.dataRange)
+  if (rangeCellCount(bounds) > 2000) return undefined
+  const noResult = (a: string) => !!sheet.cells[a]?.formula && sheet.cells[a]?.value == null
+  const pending = rangeAddresses(bounds).filter(noResult)
+  if (!pending.length) return undefined
+  // the engine reads the file on disk: its sheets and cells must still be where the batch found them
+  if (sourcePath === undefined || moved || !before.sheets.some((s) => s.id === sheet.id))
+    reject(
+      `${pending.slice(0, 3).join(', ')} hold formulas the engine cannot compute in this batch (it moves rows, columns or sheets); add the chart in a later batch`,
+    )
+  const nameOf = (sheetId: string) => current.sheets.find((s) => s.id === sheetId)?.name ?? sheetId
+  const inFile = (ref: string) =>
+    before.sheets.some((s) => s.name === ref.slice(0, ref.lastIndexOf('!')))
+  const edits = editedCells(before, current, nameOf)
+    .filter(inFile)
+    .map((ref) => {
+      const at = ref.lastIndexOf('!')
+      const name = ref.slice(0, at)
+      const { row, column } = parseAddress(ref.slice(at + 1))
+      const cell = current.sheets.find((s) => s.name === name)?.cells[ref.slice(at + 1)]
+      const formula = cell?.formula
+      const input = formula
+        ? formula.startsWith('=')
+          ? formula
+          : `=${formula}`
+        : typeof cell?.value === 'boolean'
+          ? cell.value
+            ? 'TRUE'
+            : 'FALSE'
+          : String(cell?.value ?? '')
+      return { sheet: name, row, column, input }
+    })
+  const results = await withOpenWorkbook(sourcePath!, async (client, wb) => {
+    const arrays = await arrayFormulaCells(client, wb)
+    if (arrays.length)
+      reject(
+        `the workbook holds array formulas (${arrays.slice(0, 3).join(', ')}), which the local engine does not compute`,
+      )
+    return (
+      (await client.recalcCells({
+        path: sourcePath!,
+        edits,
+        reads: [{ sheet: sheet.name, range: bounds }],
+      })) as RecalcResult
+    ).cells
+  })
+  const byAddress = new Map(results.map((c) => [formatAddress(c.row, c.column), c]))
+  const values = []
+  for (let row = bounds.startRow; row <= bounds.endRow; row += 1) {
+    const line: ChartGridValue[] = []
+    for (let column = bounds.startColumn; column <= bounds.endColumn; column += 1) {
+      const address = formatAddress(row, column)
+      if (!noResult(address)) {
+        line.push(sheet.cells[address]?.value ?? null)
+        continue
+      }
+      const result = byAddress.get(address)
+      // a formula error has no value to plot: refused, never drawn as 0
+      if (result?.isError)
+        reject(`${address} holds the error ${result.formatted}, which a chart cannot plot`)
+      line.push(result ? (result.number ?? result.boolean ?? result.formatted) : null)
+    }
+    values.push(line)
+  }
+  try {
+    return buildChartVisual({
+      id,
+      sheetId: sheet.id,
+      sheetName: sheet.name,
+      chartType: op.chartType,
+      dataRange: op.dataRange,
+      title: op.title,
+      anchorCell: op.anchorCell,
+      values,
+    })
+  } catch (error) {
+    return reject(describeError(error))
+  }
 }

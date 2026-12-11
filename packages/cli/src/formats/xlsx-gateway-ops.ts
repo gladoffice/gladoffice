@@ -768,8 +768,8 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
         layout!.matrix.forEach((line, r) => {
           line.forEach((value, c) => {
             if (value === null || value === '') return
-            // value columns' numFmt covers the data rows only (no header, no grand total)
-            const format = r > 0 && r < layout!.height - 1 ? formats.get(c) : undefined
+            // a value's numFmt covers its data rows and grand total, as Excel formats them
+            const format = r >= layout!.headerRows ? formats.get(c) : undefined
             baked.push({
               sheetName: targetName,
               row: anchor.row + r,

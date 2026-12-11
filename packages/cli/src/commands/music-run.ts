@@ -543,9 +543,9 @@ async function render(
     )
   // the one destination of every render: canonical once, checked there, of the kind
   // rendered, written there, and never the score itself (resolveSoundOutput)
-  const destination = () => {
+  const destination = (target = out) => {
     const dest = resolveSoundOutput(
-      out,
+      target,
       ctx,
       { force: flagBool(args, 'force'), fresh: true },
       path,
@@ -554,17 +554,29 @@ async function render(
     if (dest.toSource) throw renderOverSource(path)
     return dest.path
   }
+  if (format !== 'png' && flagString(args, 'page') !== undefined)
+    throw new CliError(EXIT.usage, '--page applies to a PNG render only', undefined, {
+      reason: 'invalid_argument',
+    })
   if (format === 'pdf' || format === 'svg' || format === 'png') {
-    const output = destination()
+    const page = format === 'png' ? intFlag(args, 'page', 1, 10_000) : undefined
+    // a PNG of several pages is written beside --out, so --out is checked once it is known
+    const output = format === 'png' ? undefined : destination()
     const result = await renderScoreFile(doc, format, {
       accompaniment: !flagBool(args, 'no-accompaniment'),
       allowMissingFonts: flagBool(args, 'allow-missing-fonts'),
+      ...(page ? { page } : {}),
     })
-    await writeChecked(output, result.bytes)
+    const outputs =
+      result.bytes.length === 1
+        ? [output ?? destination()]
+        : result.bytes.map((_, i) => destination(out.replace(/(\.[^./\\]*)?$/, `-${i + 1}$1`)))
+    for (const [i, file] of outputs.entries()) await writeChecked(file, result.bytes[i]!)
+    const pages = Number(result.detail.pages ?? 0)
     return {
-      summary: `rendered the score of ${basename(path)} → ${basename(output)}${result.detail.pages ? ` (${String(result.detail.pages)} pages)` : ''}`,
-      outputPath: output,
-      detail: result.detail,
+      summary: `rendered the score of ${basename(path)} → ${outputs.map((o) => basename(o)).join(', ')}${pages ? ` (${pages} ${pages === 1 ? 'page' : 'pages'})` : ''}`,
+      outputPath: outputs[0]!,
+      detail: { ...result.detail, ...(format === 'png' ? { files: outputs } : {}) },
     }
   }
   const bitsRaw = intFlag(args, 'bits', 16, 24)
@@ -681,14 +693,35 @@ async function search(
   const lang = flagString(args, 'lang') ?? 'en'
   const { total, pieces } = await searchLibrary(ctx.env, lang, request)
   const instead = total ? undefined : await otherValues(ctx, lang, request)
+  const cut = (text: string) =>
+    [...text].length > 40 ? `${[...text].slice(0, 39).join('')}…` : text
+  const length = (seconds: number, s = Math.round(seconds)) =>
+    `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
+  const rows = [
+    ['ID', 'TITLE', 'KEY', 'BPM', 'LENGTH'],
+    ...pieces.map((p) => [
+      p.id,
+      cut(p.name),
+      p.key,
+      String(p.bpm),
+      length(p.seconds) + (p.loop ? ' loop' : ''),
+    ]),
+  ]
+  const widths = rows[0]!.map((_, c) => Math.max(...rows.map((row) => [...row[c]!].length)))
+  const table = rows.map(
+    (row) =>
+      `  ${row
+        .map((cell, c) => cell + ' '.repeat(widths[c]! - [...cell].length))
+        .join('  ')
+        .trimEnd()}`,
+  )
   return {
+    summaryOnly: true,
     summary: pieces.length
       ? [
-          `${total} piece(s)${total > pieces.length ? `, the first ${pieces.length}` : ''}:`,
-          ...pieces.map(
-            (p) =>
-              `  ${p.id}  "${p.name}" ${p.styleName}, ${p.bpm} BPM, ${p.key}, ${Math.round(p.seconds)} s${p.loop ? ', loop' : ''}: ${p.description}`,
-          ),
+          `${total} ${total === 1 ? 'piece' : 'pieces'}${total > pieces.length ? `, the first ${pieces.length}` : ''}:`,
+          ...table,
+          '  open one with `gladoffice music open <id> --out <file.gladmusic>`',
         ].join('\n')
       : `no music matched: try fewer words or filters${
           instead && Object.keys(instead).length
@@ -697,10 +730,11 @@ async function search(
                 .join('; ')})`
             : ''
         }`,
+    // the summary already lists the pieces for people; the list again would print it twice
     detail: {
-      total,
-      pieces,
-      ...(instead && Object.keys(instead).length ? { instead } : {}),
+      ...(flagBool(args, 'json')
+        ? { total, pieces, ...(instead && Object.keys(instead).length ? { instead } : {}) }
+        : {}),
       hint: 'copy one into a file with `gladoffice music open <id> --out <file.gladmusic>`',
     },
   }

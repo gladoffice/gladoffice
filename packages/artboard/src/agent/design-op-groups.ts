@@ -68,6 +68,23 @@ export const DESIGN_OP_GROUPS = [
     ],
   },
   {
+    name: 'maps',
+    summary: 'maps: places, routes, countries, camera',
+    ops: [
+      'addMap',
+      'setMap',
+      'addMapPlace',
+      'removeMapPlace',
+      'addMapRoute',
+      'setMapRoute',
+      'removeMapRoute',
+      'highlightCountries',
+      'setMapValues',
+      'setMapCamera',
+      'addMapCameraMove',
+    ],
+  },
+  {
     name: 'animation',
     summary: 'animations, transitions, camera moves',
     ops: [

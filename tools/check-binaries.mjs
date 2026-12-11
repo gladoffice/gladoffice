@@ -18,6 +18,7 @@ const OUTSIDE_GIT = {
   'apps/svg/library/': 'the SVG asset library lives in release packs (`bun run assets:pack`)',
   'packages/music-library/library/scores/':
     'the classical MusicXML scores live in release packs (`bun run assets:pack`)',
+  'packages/geo/files/': "the maps' data lives in release packs (`bun run assets:pack`)",
 }
 const FONT = /\.(woff2?|ttf|otf|ttc|eot)(\.gz|\.br)?$/i
 /** The editor-bundled fonts and test fonts that stay in git (owner decision, 2026-10-29) */
@@ -30,9 +31,9 @@ const FONT_FOLDERS = [
 const PICTURE = /\.(png|jpe?g|webp|gif|avif|bmp|tiff?|heic)$/i
 /** The app's own pictures: icons, README screenshots, test fixtures */
 const PICTURE_FOLDERS = [
-  'apps/desktop/src-tauri/gen/android/',
-  'apps/desktop/src-tauri/icons/',
+  'apps/desktop/icons/',
   'apps/extension/icons/',
+  'apps/mobile/src-tauri/gen/android/',
   // the SVG editor's sample thumbnails (docs/spec/svg-editor.md, Samples)
   'apps/svg/samples/files/thumbs/',
   'apps/web/public/',

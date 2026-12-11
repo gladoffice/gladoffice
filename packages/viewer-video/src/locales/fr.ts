@@ -32,8 +32,4 @@ export default {
   // English until translated
   opusSound:
     'Le son est au format Opus, car ce navigateur ne peut pas encoder en AAC. Certains lecteurs et applications risquent de ne pas pouvoir le lire',
-  installAdvice:
-    'Pour ajouter la prise en charge du MP4 (H.264 et AAC), exécutez {command} dans un terminal, puis redémarrez GladOffice.',
-  installAdviceGeneric:
-    'Pour ajouter la prise en charge du MP4 (H.264 et AAC), installez les greffons « bad » de GStreamer fournis par votre distribution, puis redémarrez GladOffice.',
 } satisfies Record<keyof typeof en, string>

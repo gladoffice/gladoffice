@@ -5,7 +5,7 @@
 GladOffice is a free office suite that runs entirely in the browser, with no account and no
 tracking. It is open-source and local, and AI is optional with the user's own key. It is
 hosted as static files on Cloudflare Pages at https://gladoffice.com and is also packaged
-as a desktop app (Tauri).
+as a desktop app (Electron; [desktop-electron.md](desktop-electron.md)).
 
 This directory is the source of truth for behaviour. Change a spec before changing the
 behaviour it describes, and phrase acceptance criteria as test names.
@@ -39,6 +39,7 @@ behaviour it describes, and phrase acceptance criteria as test names.
 | [scene3d.md](scene3d.md)                       | The 3D editor (Beta): scene document, operations, recipes, model library, rendering                               |
 | [pptx-3d.md](pptx-3d.md)                       | PowerPoint 365 3D models: am3d:model3d, the GLB part, open and save, camera mapping                               |
 | [scene3d-embed.md](scene3d-embed.md)           | 3D models in Slides and Design: the model3d element, poster, orbit, PowerPoint, AI ops                            |
+| [map-element.md](map-element.md)               | Maps in Design, Slides, Website & App and Video: the geo pack, projections, lookup, ops                           |
 | [docs-model3d.md](docs-model3d.md)             | 3D models in Docs: a picture with its model beside it, Word's am3d, Turn, ops                                     |
 | [libraries.md](libraries.md)                   | Libraries everywhere: addresses, entry points, the choose rule, insert mode, sound library                        |
 | [music-library.md](music-library.md)           | The music library: import, served files, facets, search, preview, view                                            |
@@ -108,8 +109,9 @@ runs unchanged inside the new shell as an isolated island, so no feature regress
     editors' UI. Template text stays in English, French and Chinese. The language menu opens on
     hover or tap. Switching is live, without a reload.
 11. Fonts and OCR data are self-hosted. There are no third-party requests.
-12. Packaging: web and PWA first. Tauri desktop builds: Windows `nsis`, macOS `dmg` and
-    Linux `deb`. No AppImage and no rpm.
+12. Packaging: web and PWA first; Alpha ships the web app only. The Electron desktop comes as
+    an Alpha update: Windows NSIS (and MSIX for the Store), macOS `dmg` once signed, Linux
+    `deb` and AppImage. The `rpm` and a Flatpak come in Beta.
 13. Spec-driven and test-driven work. KISS. Reuse code and delete what is not needed.
 14. Testing runs on this Linux machine now. The macOS and Windows CI jobs are prepared
     but have not been run yet.
@@ -191,7 +193,8 @@ One line each; the details are in the spec named, and the open questions are in
   is allowed; gallery cards keep English names; the near-ground cut-out runs on a sample
   first; music keeps `#C2185B`; gig-poster is remapped to another print style; Sheets
   keeps Export CSV only; the deploy has a `404.html`; the AI may set font width and
-  variable axes; `apply_template` re-applies the template style when keeping content;
+  variable axes; `apply_template` re-applied the template style when keeping content (since 2026-12-11 it
+  refuses a document with content);
   the 1,100 library pieces are re-balanced for the compressed master; classical pieces
   are reviewed on one listening page per batch. All 49 parity `drop?` rows are dropped
   ([parity/README.md](parity/README.md)).
@@ -356,7 +359,7 @@ The phase ledger with status and next command is in [`/TODO.md`](../../TODO.md).
 | 7     | Sheets chrome in Svelte around Univer                                                                           |
 | 8     | New Slides on the artboard canvas with rich text and PPTX import and export                                     |
 | 9     | In-app agent panels; CLI and MCP without cloud or Electron                                                      |
-| 10    | Tauri desktop packaging (`nsis`, `dmg`, `deb`); CI on Linux, macOS and Windows                                  |
+| 10    | Electron desktop packaging (NSIS, `dmg`, `deb`, AppImage); CI on Linux, macOS and Windows                       |
 
 ## PDF agent
 

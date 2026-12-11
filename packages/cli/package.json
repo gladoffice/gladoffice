@@ -58,6 +58,7 @@
     "@gladoffice/ebook": "*",
     "@gladoffice/file-parse": "*",
     "@gladoffice/fonts": "*",
+    "@gladoffice/geo": "*",
     "@gladoffice/gladdoc": "*",
     "@gladoffice/gladformat": "*",
     "@gladoffice/gladsheet": "*",

@@ -1,0 +1,205 @@
+// SPDX-License-Identifier: Apache-2.0
+// Updates in the main process (docs/spec/desktop-electron.md, Updates): electron-updater
+// checks and downloads, the addon keeps the policy and checks each package's signature, and
+// only a verified package installs, when the app quits.
+import { readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { basename, join } from 'node:path'
+
+export interface Status {
+  state: 'idle' | 'checking' | 'current' | 'available' | 'downloading' | 'ready' | 'failed'
+  version?: string
+  action?: 'install' | 'offer' | 'system-updater' | 'download'
+}
+
+/** The addon's update policy (native/core/src/updates.rs). */
+export interface UpdatesAddon {
+  updatesDue(): boolean
+  updatesSystemManaged(): boolean
+  updatesFound(latest: string | null, automatic: boolean): Status
+  updatesStatus(status: Status): void
+  updatesVerify(file: string, signature: string, version: string, key: string | null): Promise<void>
+}
+
+/** What is used of electron-updater's updater (an AppImage, NSIS or Linux package one). */
+export interface Updater {
+  checkForUpdates(): Promise<{ isUpdateAvailable: boolean; updateInfo: { version: string } } | null>
+  downloadUpdate(): Promise<string[]>
+  install(isSilent: boolean, isForceRunAfter: boolean): boolean
+}
+
+interface Options {
+  addon: UpdatesAddon
+  /** electron-updater, made on first use */
+  updater: () => Updater
+  /** tells the page (`update-status`) */
+  send: (status: Status) => void
+  fetchSignature: (url: string) => Promise<Uint8Array>
+  quit: () => void
+  /** GLADOFFICE_UPDATE_URL, the tests' local feed */
+  feed?: string
+  /** another public key, a development run's only */
+  key: string | null
+}
+
+const RELEASES = 'https://github.com/gladoffice/gladoffice/releases/download/'
+const HOUR = 60 * 60 * 1000
+
+/** A package's signature: beside it on the test feed, else on its version's GitHub release. */
+export function signatureUrl(file: string, version: string, feed?: string): string {
+  const name = `${basename(file)}.minisig`
+  if (feed) return new URL(name, feed.endsWith('/') ? feed : `${feed}/`).href
+  return `${RELEASES}v${version}/${encodeURIComponent(name)}`
+}
+
+/** How this copy was installed (desktop-electron.md, Which package this is). */
+export function packageKind(
+  platform: string,
+  packaged: boolean,
+  env: Record<string, string | undefined>,
+  resources: string,
+): 'appimage' | 'nsis' | 'deb' | 'other' {
+  if (platform === 'linux' && env.APPIMAGE) return 'appimage'
+  if (!packaged) return 'other'
+  if (platform === 'win32') return 'nsis'
+  if (platform !== 'linux') return 'other'
+  try {
+    // electron-builder's mark in a .deb or .rpm
+    return readFileSync(join(resources, 'package-type'), 'utf8').trim() === 'deb' ? 'deb' : 'other'
+  } catch {
+    return 'other'
+  }
+}
+
+export class Updates {
+  private checking?: Promise<Status>
+  private downloading = false
+  private requests = 0
+  /** the version downloaded and verified */
+  private ready?: string
+  /** a verified update installs when the app quits; true starts the new version */
+  private installAtQuit?: boolean
+
+  constructor(private readonly options: Options) {}
+
+  /** A check or download the policy allowed is running: the request guard lets it out. */
+  get requesting(): boolean {
+    return this.requests > 0
+  }
+
+  /** Ten seconds after start, then hourly: a check when the policy says one is due. */
+  start(): void {
+    const tick = () => {
+      if (this.options.addon.updatesDue()) void this.check(true)
+    }
+    setTimeout(() => {
+      tick()
+      setInterval(tick, HOUR)
+    }, 10_000)
+  }
+
+  /** One check at a time; the app's own (`automatic`) tells the page what it found. */
+  check(automatic: boolean): Promise<Status> {
+    this.checking ??= this.run(automatic).finally(() => (this.checking = undefined))
+    return this.checking
+  }
+
+  /** Update now: download and verify, then quit, install and start the new version. */
+  install(current: Status): Status {
+    if (this.downloading || !current.version) return current
+    if (current.state === 'ready' && this.ready === current.version) {
+      this.installAtQuit = true
+      this.options.quit()
+      return current
+    }
+    if (current.state !== 'available' || !['install', 'offer'].includes(current.action ?? ''))
+      return current
+    return this.download(current.version, true)
+  }
+
+  /** The app quits normally (Electron's `quit`): a verified update installs now. */
+  quitting(): void {
+    if (this.installAtQuit === undefined) return
+    try {
+      this.options.updater().install(true, this.installAtQuit)
+    } catch (error) {
+      console.error('GladOffice: the update could not be installed', error)
+    }
+  }
+
+  private set(status: Status): Status {
+    this.options.addon.updatesStatus(status)
+    return status
+  }
+
+  private async request<T>(work: () => Promise<T>): Promise<T> {
+    this.requests++
+    try {
+      return await work()
+    } finally {
+      this.requests--
+    }
+  }
+
+  private async run(automatic: boolean): Promise<Status> {
+    const { addon } = this.options
+    if (addon.updatesSystemManaged()) return { state: 'idle' }
+    this.set({ state: 'checking' })
+    let latest: string | null
+    try {
+      const found = await this.request(() => this.options.updater().checkForUpdates())
+      latest = found?.isUpdateAvailable ? found.updateInfo.version : null
+    } catch (error) {
+      console.error('GladOffice: the update check failed', error)
+      // still the day's check: an app without a network does not retry every hour
+      addon.updatesFound(null, automatic)
+      return this.set({ state: 'failed' })
+    }
+    const status = addon.updatesFound(latest, automatic)
+    if (status.state === 'available' && status.version === this.ready)
+      return this.set({ state: 'ready', version: this.ready })
+    if (status.state === 'available' && status.action === 'install')
+      return this.download(status.version!, false)
+    if (automatic) this.options.send(status)
+    return status
+  }
+
+  private download(version: string, restart: boolean): Status {
+    // a second flow would take the first one's verified flags for its own unverified file
+    if (this.downloading) return { state: 'downloading', version }
+    this.downloading = true
+    void this.fetchAndVerify(version, restart)
+    return this.set({ state: 'downloading', version })
+  }
+
+  private async fetchAndVerify(version: string, restart: boolean): Promise<void> {
+    const { addon, feed } = this.options
+    let status: Status = { state: 'failed' }
+    // electron-updater replaces the file a verified version left: until the new one is
+    // verified, nothing installs at quit
+    this.ready = undefined
+    this.installAtQuit = undefined
+    try {
+      const [file] = await this.request(() => this.options.updater().downloadUpdate())
+      if (!file) throw new Error('nothing was downloaded')
+      const signature = `${file}.minisig`
+      // one left by an earlier run must not stand in for a signature that cannot be fetched
+      rmSync(signature, { force: true })
+      const url = signatureUrl(file, version, feed)
+      const signed = await this.request(() => this.options.fetchSignature(url)).catch(
+        (error: unknown) => console.error(`GladOffice: no update signature at ${url}`, error),
+      )
+      // without one the addon's check fails and deletes the download
+      if (signed) writeFileSync(signature, signed)
+      await addon.updatesVerify(file, signature, version, this.options.key)
+      this.ready = version
+      this.installAtQuit = restart
+      status = { state: 'ready', version }
+    } catch (error) {
+      console.error('GladOffice: the update was not installed', error)
+    } finally {
+      this.downloading = false
+    }
+    this.options.send(this.set(status))
+    if (status.state === 'ready' && restart) this.options.quit()
+  }
+}

@@ -1764,7 +1764,6 @@
   "apps/web/src/settings/locales|settingsHome": ["it"],
   "apps/web/src/settings/locales|settingsImportApply": ["ms"],
   "apps/web/src/settings/locales|settingsLinks": ["de", "pt", "nl"],
-  "apps/web/src/settings/locales|settingsOpenH264Licence": ["fr", "cs"],
   "apps/web/src/settings/locales|settingsRegion": ["de", "pl"],
   "packages/ai-web/src/agent-panel-locales|assistant": ["fr"],
   "packages/ai-web/src/agent-panel-locales|conversation": ["fr"],

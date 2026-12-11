@@ -5,7 +5,7 @@ import type { Placed } from './notation-notes'
 import type { SystemSpec } from './notation-types'
 import type { SlurEnd } from './slur-spans'
 
-export interface SlurView {
+interface SlurView {
   context: RenderContext
   /** each staff's placed notes */
   lines: Placed[][]

@@ -63,9 +63,7 @@ export const CONNECTOR_COMMANDS = {
   remove: 'npx gladoffice setup --remove',
 } as const
 /** the day the privacy text last changed; update it with the text, never per build */
-export const PRIVACY_UPDATED = '2026-12-02'
-/** Cisco's text the OpenH264 licence requires (docs/spec/desktop.md); never translated */
-const OPENH264_CREDIT = 'OpenH264 Video Codec provided by Cisco Systems, Inc.'
+export const PRIVACY_UPDATED = '2026-12-11'
 export const CONTACT = 'contact@gladoffice.com'
 export const GITHUB = GITHUB_REPO
 export const CLOUDFLARE_PRIVACY = 'https://www.cloudflare.com/privacypolicy/'
@@ -522,7 +520,6 @@ function renderPage(
               p(text('extensionText')),
               h2('desktopHeading'),
               p(text('desktopText')),
-              p(text('desktopOpenH264')),
               h2('changesHeading'),
               p(text('changesText')),
               h2('questionsHeading'),
@@ -570,17 +567,6 @@ function renderPage(
               p(text('musicSynth', { notice, assets })),
               p(text('musicEffects', { assets })),
               p(text('musicExports')),
-              // Cisco's licence asks for its text where licensing information is shown (desktop.md)
-              `<h2 id="openh264">${text('openH264Heading')}</h2>`,
-              p(
-                text('openH264Text', {
-                  credit: escapeMarkup(OPENH264_CREDIT),
-                  license: link(
-                    `${root}licenses/OPENH264-BINARY-LICENSE.txt`,
-                    strings.openH264LicenseLink,
-                  ),
-                }),
-              ),
               h2('builtOnHeading'),
               p(text('builtOnIntro')),
               `<ul>${[

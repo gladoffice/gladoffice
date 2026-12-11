@@ -27,7 +27,8 @@ export async function run(argv: string[], opts: Omit<RunOptions, 'io'> = {}): Pr
     code,
     stdout: out.join('\n'),
     stderr: err.join('\n'),
-    json: () => JSON.parse(out.join('\n')),
+    // a long export's progress lines come first; the envelope is the last line
+    json: () => JSON.parse(out.filter((l) => !l.startsWith('{"event":')).join('\n')),
   }
 }
 

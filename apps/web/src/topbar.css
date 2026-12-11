@@ -821,16 +821,20 @@ summary.bar-menu-button::-webkit-details-marker {
 /* The installed web app with the window controls overlay on: the bar lays out inside the
    title bar area (env(), or the area the page read from the overlay), leaving the
    browser's own buttons their corner; its empty parts drag the window. */
-:root[data-title-bar-overlay] .shell-bar {
+/* The desktop app on Electron drags its window by the bar the same way (Tauri reads
+   data-tauri-drag-region and ignores these). */
+:root:is([data-title-bar-overlay], [data-window-frame]) .shell-bar {
   -webkit-app-region: drag;
   app-region: drag;
+}
+:root[data-title-bar-overlay] .shell-bar {
   padding-left: calc(16px + env(titlebar-area-x, var(--title-bar-x, 0px)));
   padding-right: calc(
     16px + 100vw - env(titlebar-area-x, var(--title-bar-x, 0px)) -
       env(titlebar-area-width, var(--title-bar-width, 100vw))
   );
 }
-:root[data-title-bar-overlay]
+:root:is([data-title-bar-overlay], [data-window-frame])
   .shell-bar
   :is(
     a,
@@ -848,8 +852,11 @@ summary.bar-menu-button::-webkit-details-marker {
   app-region: no-drag;
 }
 /* a drag region swallows the press that closes an open menu */
-:root[data-title-bar-overlay]:has(:is(.language-menu, .info-menu, .bar-menu)[open]) .shell-bar,
-:root[data-title-bar-overlay].gladoffice-popover-open .shell-bar {
+:root:is([data-title-bar-overlay], [data-window-frame]):has(
+    :is(.language-menu, .info-menu, .bar-menu)[open]
+  )
+  .shell-bar,
+:root:is([data-title-bar-overlay], [data-window-frame]).gladoffice-popover-open .shell-bar {
   -webkit-app-region: no-drag;
   app-region: no-drag;
 }

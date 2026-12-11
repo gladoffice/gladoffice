@@ -6678,6 +6678,268 @@
         "locked": {
           "$ref": "#/$defs/element-locked"
         },
+        "map": {
+          "type": "object",
+          "required": ["region"],
+          "properties": {
+            "region": {
+              "anyOf": [
+                {
+                  "const": "world"
+                },
+                {
+                  "type": "object",
+                  "required": ["country"],
+                  "properties": {
+                    "country": {
+                      "type": "string",
+                      "pattern": "^[A-Z0-9]{3}$"
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "required": ["bbox"],
+                  "properties": {
+                    "bbox": {
+                      "type": "array",
+                      "items": {
+                        "type": "number",
+                        "minimum": -180,
+                        "maximum": 180
+                      },
+                      "minItems": 4,
+                      "maxItems": 4
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "projection": {
+              "enum": ["equal-earth", "mercator"]
+            },
+            "places": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["name", "lat", "lon"],
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "lat": {
+                    "type": "number",
+                    "minimum": -90,
+                    "maximum": 90
+                  },
+                  "lon": {
+                    "type": "number",
+                    "minimum": -180,
+                    "maximum": 180
+                  }
+                }
+              }
+            },
+            "routes": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["from", "to"],
+                "properties": {
+                  "from": {
+                    "type": "string"
+                  },
+                  "to": {
+                    "type": "string"
+                  },
+                  "path": {
+                    "const": "straight"
+                  },
+                  "color": {
+                    "type": "string",
+                    "pattern": "^(#[0-9a-fA-F]{3,8}|[rR][gG][bB][aA]?\\([\\d.,\\s%]+\\)|[a-zA-Z]+)$"
+                  },
+                  "width": {
+                    "type": "number",
+                    "minimum": 0.5,
+                    "maximum": 40
+                  },
+                  "dash": {
+                    "enum": ["dashed", "dotted"]
+                  },
+                  "arrow": {
+                    "const": true
+                  },
+                  "duration": {
+                    "type": "number",
+                    "minimum": 300,
+                    "maximum": 20000
+                  },
+                  "delay": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 20000
+                  },
+                  "vehicle": {
+                    "enum": ["plane", "rocket", "car", "ship"]
+                  }
+                }
+              }
+            },
+            "highlights": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[A-Z0-9]{3}$"
+              }
+            },
+            "states": {
+              "const": true
+            },
+            "colors": {
+              "type": "object",
+              "properties": {
+                "water": {
+                  "type": "string",
+                  "pattern": "^(#[0-9a-fA-F]{3,8}|[rR][gG][bB][aA]?\\([\\d.,\\s%]+\\)|[a-zA-Z]+)$"
+                },
+                "land": {
+                  "type": "string",
+                  "pattern": "^(#[0-9a-fA-F]{3,8}|[rR][gG][bB][aA]?\\([\\d.,\\s%]+\\)|[a-zA-Z]+)$"
+                },
+                "border": {
+                  "type": "string",
+                  "pattern": "^(#[0-9a-fA-F]{3,8}|[rR][gG][bB][aA]?\\([\\d.,\\s%]+\\)|[a-zA-Z]+)$"
+                },
+                "highlight": {
+                  "type": "string",
+                  "pattern": "^(#[0-9a-fA-F]{3,8}|[rR][gG][bB][aA]?\\([\\d.,\\s%]+\\)|[a-zA-Z]+)$"
+                },
+                "route": {
+                  "type": "string",
+                  "pattern": "^(#[0-9a-fA-F]{3,8}|[rR][gG][bB][aA]?\\([\\d.,\\s%]+\\)|[a-zA-Z]+)$"
+                },
+                "marker": {
+                  "type": "string",
+                  "pattern": "^(#[0-9a-fA-F]{3,8}|[rR][gG][bB][aA]?\\([\\d.,\\s%]+\\)|[a-zA-Z]+)$"
+                },
+                "label": {
+                  "type": "string",
+                  "pattern": "^(#[0-9a-fA-F]{3,8}|[rR][gG][bB][aA]?\\([\\d.,\\s%]+\\)|[a-zA-Z]+)$"
+                }
+              }
+            },
+            "camera": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["view"],
+                "properties": {
+                  "view": {
+                    "anyOf": [
+                      {
+                        "const": "world"
+                      },
+                      {
+                        "type": "object",
+                        "required": ["country"],
+                        "properties": {
+                          "country": {
+                            "type": "string",
+                            "pattern": "^[A-Z0-9]{3}$"
+                          }
+                        },
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "required": ["bbox"],
+                        "properties": {
+                          "bbox": {
+                            "type": "array",
+                            "items": {
+                              "type": "number",
+                              "minimum": -180,
+                              "maximum": 180
+                            },
+                            "minItems": 4,
+                            "maxItems": 4
+                          }
+                        },
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "required": ["lat", "lon", "zoom"],
+                        "properties": {
+                          "lat": {
+                            "type": "number",
+                            "minimum": -85,
+                            "maximum": 85
+                          },
+                          "lon": {
+                            "type": "number",
+                            "minimum": -180,
+                            "maximum": 180
+                          },
+                          "zoom": {
+                            "type": "number",
+                            "minimum": 1,
+                            "maximum": 1000
+                          }
+                        },
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "at": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 600000
+                  },
+                  "duration": {
+                    "type": "number",
+                    "minimum": 100,
+                    "maximum": 60000
+                  },
+                  "easing": {
+                    "enum": [
+                      "settle",
+                      "reveal",
+                      "glide",
+                      "leave",
+                      "linear",
+                      "overshoot",
+                      "ink",
+                      "classic",
+                      "spring-gentle",
+                      "spring-bouncy",
+                      "spring-snappy",
+                      "on-twos",
+                      "on-threes",
+                      "flicker"
+                    ]
+                  }
+                }
+              },
+              "maxItems": 16
+            },
+            "values": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^[A-Z0-9]{3}$"
+              },
+              "additionalProperties": {
+                "type": "number",
+                "minimum": -1000000000000000,
+                "maximum": 1000000000000000
+              }
+            }
+          }
+        },
         "master": {
           "$ref": "#/$defs/element-master"
         },
@@ -8178,6 +8440,21 @@
         "clipShape": {
           "$ref": "#/$defs/element-clipShape"
         },
+        "cropScale": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 10
+        },
+        "cropX": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "cropY": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
         "depth": {
           "$ref": "#/$defs/element-depth"
         },
@@ -8188,6 +8465,47 @@
         },
         "extensions": {
           "type": "object"
+        },
+        "filters": {
+          "type": "object",
+          "properties": {
+            "brightness": {
+              "type": "number",
+              "minimum": -1.7976931348623157e308,
+              "maximum": 1.7976931348623157e308
+            },
+            "contrast": {
+              "type": "number",
+              "minimum": -1.7976931348623157e308,
+              "maximum": 1.7976931348623157e308
+            },
+            "saturate": {
+              "type": "number",
+              "minimum": -1.7976931348623157e308,
+              "maximum": 1.7976931348623157e308
+            },
+            "blur": {
+              "type": "number",
+              "minimum": -1.7976931348623157e308,
+              "maximum": 1.7976931348623157e308
+            },
+            "grayscale": {
+              "type": "number",
+              "minimum": -1.7976931348623157e308,
+              "maximum": 1.7976931348623157e308
+            },
+            "sepia": {
+              "type": "number",
+              "minimum": -1.7976931348623157e308,
+              "maximum": 1.7976931348623157e308
+            },
+            "hueRotate": {
+              "type": "number",
+              "minimum": -1.7976931348623157e308,
+              "maximum": 1.7976931348623157e308
+            }
+          },
+          "additionalProperties": false
         },
         "fit": {
           "const": "cover"
@@ -8930,7 +9248,8 @@
         },
         "path": {
           "type": "string",
-          "pattern": "^[MmLlHhVvCcSsQqTtAaZz0-9eE.,+\\-\\s]{1,20000}$"
+          "pattern": "^[MmLlHhVvCcSsQqTtAaZz0-9eE.,+\\-\\s]+$",
+          "maxLength": 500000
         },
         "poster": {
           "$ref": "#/$defs/element-poster"

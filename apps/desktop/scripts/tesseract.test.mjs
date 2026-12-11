@@ -14,7 +14,7 @@ import {
   libraryName,
 } from './tesseract.mjs'
 
-const read = (name) => JSON.parse(readFileSync(new URL(`../src-tauri/${name}`, import.meta.url)))
+import { LIBRARIES } from './package.mjs'
 
 test('Tesseract and Leptonica come from pinned source tarballs', () => {
   for (const source of [LEPTONICA, TESSERACT]) {
@@ -59,7 +59,7 @@ test('each platform stages the file name the app opens', () => {
   assert.equal(libraryName('x86_64-unknown-linux-gnu'), 'libtesseract.so.5')
   assert.equal(libraryName('aarch64-apple-darwin'), 'libtesseract.5.dylib')
   assert.equal(libraryName('x86_64-pc-windows-msvc'), 'tesseract.dll')
-  const rust = readFileSync(new URL('../src-tauri/src/native/ocr.rs', import.meta.url), 'utf8')
+  const rust = readFileSync(new URL('../native/core/src/native/ocr.rs', import.meta.url), 'utf8')
   for (const name of ['libtesseract.so.5', 'libtesseract.5.dylib', 'tesseract.dll'])
     assert.ok(rust.includes(`const BUNDLED: &str = "${name}";`), name)
   assert.throws(() => libraryName('wasm32-unknown-unknown'))
@@ -103,21 +103,15 @@ test('a download whose hash differs is refused', async () => {
 })
 
 test('the bundles ship the built folder where the app looks for it', () => {
-  const linux = read('tauri.linux.conf.json').bundle.linux
-  for (const format of ['deb', 'appimage'])
-    assert.equal(linux[format].files['/usr/lib/gladoffice/tesseract'], './target/tesseract')
-  assert.equal(
-    read('tauri.macos.conf.json').bundle.macOS.files['Resources/tesseract'],
-    './target/tesseract',
-  )
-  assert.equal(read('tauri.windows.conf.json').bundle.resources['target/tesseract/'], 'tesseract/')
+  // scripts/package.mjs copies it into the app's resources, where host::resource_folders looks
+  assert.ok(LIBRARIES.includes('tesseract'))
   const workflow = readFileSync(
     new URL('../../../.github/workflows/desktop-release.yml', import.meta.url),
     'utf8',
   )
   assert.ok(
     workflow.indexOf('tesseract.mjs build') > 0 &&
-      workflow.indexOf('tesseract.mjs build') < workflow.indexOf('- name: Desktop bundle'),
-    'built before the bundle',
+      workflow.indexOf('tesseract.mjs build') < workflow.indexOf('- name: Desktop packages'),
+    'built before the packages',
   )
 })

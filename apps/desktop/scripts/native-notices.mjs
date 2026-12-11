@@ -127,8 +127,9 @@ export function collectNativeInventory({
   supplementalRoot,
   additionalComponents = [],
 }) {
-  if (!/^[a-z0-9_]+-[a-z0-9_-]+-linux-[a-z0-9_]+$/.test(target))
-    throw new Error(`A concrete Linux target triple is required: ${target}`)
+  // the addon ships on Linux, Windows and macOS (docs/spec/desktop-electron.md, Packaging and signing)
+  if (!/^[a-z0-9_]+-[a-z0-9_-]+-(?:linux|windows|darwin)(?:-[a-z0-9_]+)?$/.test(target))
+    throw new Error(`A concrete Linux, Windows or macOS target triple is required: ${target}`)
   const components = []
   for (const pkg of nativePackages(metadata)) {
     if (pkg.id === metadata.resolve.root || ownCrate(pkg)) continue
@@ -187,14 +188,14 @@ export function collectNativeInventory({
     target,
     lockfileSha256: hash(lockBytes),
     scope:
-      'Reachable locked Linux normal/build Cargo dependencies and active Rust standard-library notices. Dev-only edges are excluded; build/code generators are conservatively included. This is not a complete native installer compliance certification.',
+      'Reachable locked normal/build Cargo dependencies and active Rust standard-library notices. Dev-only edges are excluded; build/code generators are conservatively included. This is not a complete native installer compliance certification.',
     components: components.map(({ texts, ...component }) => ({
       ...component,
       texts: texts.map(({ text: _text, ...provenance }) => provenance),
     })),
     mplSourceComponents,
   }
-  let text = `GladOffice Linux native dependency notices\n\nTarget: ${target}\nCargo.lock SHA-256: ${inventory.lockfileSha256}\n${inventory.scope}\n\nOriginal license and copyright texts follow unchanged. Browser notices are separate.\nSystem libraries and packaging helpers require separate distribution review.\n\nMPL source availability\nThe following original crate archives provide the corresponding Source Code Form\nunder MPL-2.0. Retain source notices and make any covered modifications available\nwhen distributing executables. Metadata alone is not compliance certification.\n`
+  let text = `GladOffice native dependency notices\n\nTarget: ${target}\nCargo.lock SHA-256: ${inventory.lockfileSha256}\n${inventory.scope}\n\nOriginal license and copyright texts follow unchanged. Browser notices are separate.\nSystem libraries and packaging helpers require separate distribution review.\n\nMPL source availability\nThe following original crate archives provide the corresponding Source Code Form\nunder MPL-2.0. Retain source notices and make any covered modifications available\nwhen distributing executables. Metadata alone is not compliance certification.\n`
   for (const component of mplSourceComponents)
     text += `${component.name}@${component.version}: ${component.sourceArchive}\n`
   for (const component of components) {
@@ -238,15 +239,12 @@ function standardLibrary(root, rustc) {
   }
 }
 
-function generateNativeNotices({ root = defaultRoot, target, output } = {}) {
+function generateNativeNotices({ root = defaultRoot, target, output, manifest } = {}) {
   root = resolve(root)
   const cargo = process.env.CARGO || 'cargo'
   const rustc = process.env.RUSTC || 'rustc'
-  target ||=
-    process.env.TAURI_ENV_TARGET_TRIPLE ||
-    process.env.CARGO_BUILD_TARGET ||
-    run(rustc, ['-vV'], root).match(/^host: (.+)$/m)?.[1]
-  const manifest = join(root, 'apps/desktop/src-tauri/Cargo.toml')
+  target ||= process.env.CARGO_BUILD_TARGET || run(rustc, ['-vV'], root).match(/^host: (.+)$/m)?.[1]
+  manifest = resolve(manifest || join(root, 'apps/desktop/native/node/Cargo.toml'))
   const metadata = JSON.parse(
     run(
       cargo,
@@ -267,12 +265,12 @@ function generateNativeNotices({ root = defaultRoot, target, output } = {}) {
   const result = collectNativeInventory({
     metadata,
     target,
-    lockBytes: readFileSync(join(dirname(manifest), 'Cargo.lock')),
+    lockBytes: readFileSync(join(metadata.workspace_root, 'Cargo.lock')),
     supplements: readJson(join(here, 'native-notices/provenance.json')),
     supplementalRoot: join(here, 'native-notices'),
     additionalComponents: [standardLibrary(root, rustc)],
   })
-  output = resolve(output || join(root, 'apps/desktop/src-tauri/target/native-notices'))
+  output = resolve(output || join(root, 'apps/desktop/native/target/native-notices'))
   if (existsSync(output)) {
     if (!lstatSync(output).isDirectory())
       throw new Error('Native output must be a regular directory')
@@ -310,7 +308,10 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     const options = {}
     for (let index = 2; index < process.argv.length; index += 2) {
       const flag = process.argv[index]
-      if (!['--target', '--output', '--root'].includes(flag) || !process.argv[index + 1])
+      if (
+        !['--target', '--output', '--root', '--manifest'].includes(flag) ||
+        !process.argv[index + 1]
+      )
         throw new Error(`Unknown or incomplete argument: ${flag}`)
       options[flag.slice(2)] = process.argv[index + 1]
     }
@@ -322,11 +323,12 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
 }
 
 /** Validate a generated pair, including stale/incomplete publication detection. */
-export function readNativeNoticeDirectory(directory, lockfileSha256) {
+export function readNativeNoticeDirectory(directory, lockfileSha256, others = []) {
   if (!lstatSync(directory).isDirectory())
     throw new Error('Native notices must be a regular directory')
   const expected = ['THIRD-PARTY-NATIVE-NOTICES.txt', 'native-inventory.json']
-  if (JSON.stringify(readdirSync(directory).sort(compare)) !== JSON.stringify(expected))
+  const names = [...expected, ...others].sort(compare)
+  if (JSON.stringify(readdirSync(directory).sort(compare)) !== JSON.stringify(names))
     throw new Error('Missing or extra native notice payload files')
   const files = expected.map((file) => readText(join(directory, file), file))
   const inventory = JSON.parse(files[1].text)

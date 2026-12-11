@@ -2,7 +2,7 @@
 // The GladOffice image library for outside agents (docs/spec/ai.md, Outside agents, Library
 // pictures): the in-app agent's search (packages/templates/src/picture-search.ts) over the
 // checkout's index and pictures, and the `src` fields of design ops that name a picture file.
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync, statSync } from 'node:fs'
 import { basename, isAbsolute, join, resolve } from 'node:path'
 import { lexiconExpander, type Lexicon, type Slot } from '@gladoffice/artboard/search/expand'
 import type {
@@ -20,10 +20,12 @@ import {
   type PictureKind,
   type PictureTerms,
 } from '@gladoffice/templates/picture-search'
+import { ofPictureType } from '@gladoffice/platform/picture-mediums.mjs'
 import { PICTURE_KINDS } from '@gladoffice/templates/picture-records'
 import { subjectOf, subjectsNamed, type SubjectData } from '@gladoffice/stylepick/picker/subjects'
 import { assertAllowed, type PathContext } from '../fs'
-import type { PictureLibraryFiles } from '../resources'
+import { modelLibraryDir, type PictureLibraryFiles } from '../resources'
+import { MODEL_REF, modelRefId } from '@gladoffice/artboard/template-rules/model-sources'
 import { imageSize } from './image-size'
 
 export const ORIENTATIONS = ['landscape', 'portrait', 'square'] as const
@@ -198,7 +200,12 @@ export async function searchLibrary(
     const entry = byName.get(hit.name)!
     const path = join(files.img, hit.name)
     const size = hit.name.endsWith('.svg') ? undefined : pixelSize(readFileSync(path))
-    const photos = entry.styles.filter((s) => library.photoStyles.has(s)).length
+    // the Type filter's own rule (`--type photo` keeps what it calls a photo); the styles only
+    // for an entry without a form or medium
+    const photos =
+      entry.form || entry.medium
+        ? Number(ofPictureType('photo', entry.form, entry.medium))
+        : entry.styles.filter((s) => library.photoStyles.has(s)).length / entry.styles.length
     return {
       id: hit.name,
       ...(entry.sentence ? { description: entry.sentence } : {}),
@@ -208,7 +215,7 @@ export async function searchLibrary(
           ? entry.kind
           : entry.cutout
             ? 'cut-out'
-            : photos && photos * 2 >= entry.styles.length
+            : photos >= 0.5
               ? 'photo'
               : 'illustration',
       ...(size ?? {}),
@@ -239,6 +246,17 @@ const MIME: Record<string, string> = {
   m4v: 'video/mp4',
   webm: 'video/webm',
   mov: 'video/quicktime',
+  // a 3D model's GLB (docs/spec/video.md, 12, Outside agents)
+  glb: 'model/gltf-binary',
+}
+
+/** `model:<id>` of the fetched model library as its GLB file, or nothing (the op refuses it) */
+function libraryModelFile(src: string): string | undefined {
+  const id = modelRefId(src)
+  const dir = modelLibraryDir()
+  if (!dir || !id || !/^[a-z0-9][a-z0-9-]*$/.test(id)) return undefined
+  const path = join(dir, 'models', `${id}.glb`)
+  return existsSync(path) ? path : undefined
 }
 
 /** An op whose `src` names no image file and no library picture. */
@@ -248,12 +266,17 @@ export class PictureSourceError extends Error {
     readonly op: string,
     readonly src: string,
     key = 'src',
+    why?: string,
   ) {
     super(
-      `${key} "${src}" is not a data URL, an image file (png, jpg, gif, webp, svg), a video file (mp4, m4v, webm, mov) or a library picture id`,
+      why ??
+        `${key} "${src}" is not a data URL, an image file (png, jpg, gif, webp, svg), a video file (mp4, m4v, webm, mov), a 3D model (a .glb file or model:<id>) or a library picture id`,
     )
   }
 }
+
+/** the largest 3D model a `.glb` path may bring into a design (docs/spec/video.md, 12) */
+const GLB_MAX_BYTES = 50 * 1024 * 1024
 
 /**
  * The design ops with every `src` that names a local image file (absolute, or relative to
@@ -282,11 +305,27 @@ export function inlinePictureSources(
     if (!value || typeof value !== 'object') return value
     const out: Record<string, unknown> = {}
     for (const [k, v] of Object.entries(value)) {
-      if (k === key && typeof v === 'string' && v && !/^(data:|https?:|attachment:)/i.test(v)) {
+      if (k === key && typeof v === 'string' && v.startsWith(MODEL_REF)) {
+        const path = libraryModelFile(v)
+        out[k] = path ? `data:${MIME.glb};base64,${readFileSync(path).toString('base64')}` : v
+      } else if (
+        k === key &&
+        typeof v === 'string' &&
+        v &&
+        !/^(data:|https?:|attachment:)/i.test(v)
+      ) {
         const path = fileOf(v)
         if (!path) throw new PictureSourceError(index, op, v, key)
         assertAllowed(path, ctx.env, 'read')
         const ext = path.split('.').pop()!.toLowerCase()
+        if (ext === 'glb' && statSync(path).size > GLB_MAX_BYTES)
+          throw new PictureSourceError(
+            index,
+            op,
+            v,
+            key,
+            `${key} "${v}" is a 3D model over 50 MB; simplify or compress it (fewer triangles, smaller textures) first`,
+          )
         out[k] = `data:${MIME[ext]};base64,${readFileSync(path).toString('base64')}`
       } else out[k] = visit(v, index, op)
     }

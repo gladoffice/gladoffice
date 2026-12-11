@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import { allowedByValueFilter, matchesLabelFilter, type PivotFilterDef } from './pivot-filters'
 import { evaluatePivotFormula, parsePivotFormula } from './pivot-formula'
 import { groupValue, type PivotFieldGrouping } from './pivot-grouping'
@@ -104,7 +106,9 @@ export interface PivotLayout {
   readonly matrix: readonly (readonly (string | number | null)[])[]
   readonly width: number
   readonly height: number
-  /** number formats for value columns (offset from the anchor column); only without column dimensions */
+  /** rows above the first data row: the definition's firstDataRow */
+  readonly headerRows: number
+  /** number formats for value columns (offset from the anchor column), from headerRows down */
   readonly numberFormats: readonly { readonly columnOffset: number; readonly format: string }[]
 }
 
@@ -476,8 +480,16 @@ export function buildPivotLayout(
       }
     })
     headers[0]![levels + colLines.length] = labels.grandTotal
-    matrix.push(...headers)
+    // Excel and LibreOffice put the value caption and the column field buttons above the
+    // column items; without that row a refresh pushes the whole pivot down by one
+    const captions = new Array<string | number | null>(totalWidth).fill(null)
+    captions[0] = valueSpecs[0]?.caption ?? null
+    columnFieldsArray.forEach((name, level) => {
+      if (levels + level < totalWidth) captions[levels + level] = name
+    })
+    matrix.push(captions, ...headers)
   }
+  const headerRows = matrix.length
   const rowLines: PivotLayoutLine[] = []
   const pendingLabels: (string | null)[] = new Array(Math.max(0, levels - 1)).fill(null)
   const emitLevel = (path: string[], indices: number[], depth: number): void => {
@@ -509,17 +521,17 @@ export function buildPivotLayout(
 
   const height = matrix.length
   const width = matrix[0]?.length ?? 0
-  const numberFormats =
-    colLevels === 0
-      ? valueSpecs.flatMap((spec, vi) =>
-          spec.numFmt ? [{ columnOffset: levels + vi, format: spec.numFmt }] : [],
-        )
-      : []
+  // with column fields there is one value, spread over every column after the row labels
+  const numberFormats = Array.from({ length: width - levels }, (_, offset) => {
+    const format = valueSpecs[colLevels === 0 ? offset : 0]?.numFmt
+    return format ? [{ columnOffset: levels + offset, format }] : []
+  }).flat()
 
   return {
     matrix,
     width,
     height,
+    headerRows,
     numberFormats,
     definition: {
       fieldNames,

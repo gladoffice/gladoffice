@@ -17,7 +17,6 @@ import {
   type CellBorder,
   type MediaElement,
   type MusicTrim,
-  type EmbedElement,
   type TableCell,
   type TableElement,
 } from '../types'
@@ -45,7 +44,8 @@ import { isViewBox } from '../utils/generated'
 import { isEasingId } from '../animation/easing'
 import { sanitizeComposite } from '../animation/clip-shape'
 import { AT_MAX, validParams } from '../animation/params'
-import { refreshEmbed } from '../embed/embed'
+import { sanitizeEmbed } from '../embed/embed'
+import { sanitizeMap } from '../map/glad'
 import { sanitizeSlot } from '../media/slot'
 import { sanitizeLiving } from '../animation/living'
 import { sanitizeModel3d } from '../model3d/glad'
@@ -68,6 +68,7 @@ import { infoEntry, sanitizeInfo } from './glad-info'
 import { nestApp, resetsOf, type GladReadNotes } from './glad-files'
 import { unknownNestedKeys } from './glad-nested'
 import { formatGladJson } from './glad-json'
+import { sanitizeMediaFrame } from '../video/media-frame'
 
 /** a built-in sound's id, one this version does not know (kept: a name), or an imported sound */
 const keptSound = (v: unknown) => isEffectSound(v) || isCatalogName(v)
@@ -132,6 +133,7 @@ function sanitizeMedia(el: MediaElement) {
     delete el.volume
   if (el.duration !== undefined && !(isFiniteNumber(el.duration) && el.duration > 0))
     delete el.duration
+  sanitizeMediaFrame(el as unknown as Record<string, unknown>)
   if (el.clip !== undefined) {
     const clip = sanitizeMediaClip(el.clip)
     if (clip) el.clip = clip
@@ -161,19 +163,6 @@ function sanitizeMedia(el: MediaElement) {
           : {}),
       }
   }
-}
-
-/**
- * An embed's fields made again from its code, checked as the Embed dialog checks a pasted
- * one (docs/spec/editors.md, Embeds); a refused code leaves an empty placeholder.
- */
-function sanitizeEmbed(el: EmbedElement) {
-  if (refreshEmbed(el)) return
-  el.code = ''
-  el.host = ''
-  delete el.src
-  delete el.title
-  delete el.aspect
 }
 
 const ICON_LIBRARY_SET = new Set<string>(ICON_LIBRARIES)
@@ -256,8 +245,10 @@ function sanitizeMotion(raw: Record<string, unknown>) {
   else delete raw.motion
 }
 const VERTICAL_ALIGN = new Set(['top', 'middle', 'bottom'])
-/** a shape path: SVG path commands and numbers only, and not too long */
-const PATH = /^[MmLlHhVvCcSsQqTtAaZz0-9eE.,+\-\s]{1,20000}$/
+/** a shape path: SVG path commands and numbers only */
+const PATH = /^[MmLlHhVvCcSsQqTtAaZz0-9eE.,+\-\s]+$/
+/** its longest: a map's part may be long (a world map's land is ~110,000; map-element.md, 3) */
+const pathMax = (inMap: boolean) => (inMap ? 500_000 : 20_000)
 
 /** a gradient of plain colours */
 function validGradient(v: unknown): boolean {
@@ -680,7 +671,7 @@ function sanitizeExtras(doc: ArtboardDocument) {
     if (clean.length) raw.layouts = clean
     else delete raw.layouts
   }
-  const visit = (els: CanvasElement[]) => {
+  const visit = (els: CanvasElement[], inMap = false) => {
     sanitizeLightFields(els) // read through sanitizeField; one without a layer is dropped
     for (const el of els) {
       sanitizeBasics(el)
@@ -812,6 +803,7 @@ function sanitizeExtras(doc: ArtboardDocument) {
       if (el.type === 'media') sanitizeMedia(el)
       if (el.type === 'embed') sanitizeEmbed(el)
       if (el.type === 'model3d') sanitizeModel3d(el)
+      if (el.type === 'group' && el.map !== undefined) sanitizeMap(el)
       if (el.type === 'form') sanitizeForm(el)
       const e = el as unknown as Record<string, unknown>
       for (const k of ['master', 'reveal'])
@@ -865,7 +857,10 @@ function sanitizeExtras(doc: ArtboardDocument) {
       if (el.type === 'image' && el.stretch !== undefined && !validStretch(el.stretch))
         delete el.stretch
       if (el.type === 'shape') {
-        if (el.path !== undefined && !(typeof el.path === 'string' && PATH.test(el.path)))
+        if (
+          el.path !== undefined &&
+          !(typeof el.path === 'string' && el.path.length <= pathMax(inMap) && PATH.test(el.path))
+        )
           delete el.path
         if (el.fillRule !== undefined && el.fillRule !== 'evenodd') delete el.fillRule
         if (el.ink !== undefined && el.ink !== true) delete el.ink
@@ -912,7 +907,7 @@ function sanitizeExtras(doc: ArtboardDocument) {
       }
       if (el.type === 'line' && el.connector !== undefined && !validConnector(el.connector))
         delete el.connector
-      if (el.type === 'group') visit(el.children)
+      if (el.type === 'group') visit(el.children, inMap || el.map !== undefined)
     }
   }
   // the design items: item → option id and the data version, or none (docs/spec/

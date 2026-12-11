@@ -71,6 +71,7 @@ import { designOpExtras } from './design-examples'
 import { DESIGN_OP_GROUPS } from './design-op-groups'
 import { DESIGN_INFO_OP, applyInfoOp, designInfoEntry } from './info-op'
 import { MODEL3D_OP_SCHEMAS, applyModel3dOp } from './model3d-ops'
+import { MAP_OP_SCHEMAS, applyMapOp } from './map-ops'
 import { MASTER_OP_SCHEMAS, applyMasterOp } from './master-ops'
 import { TABLE_OP_SCHEMAS, applyTableOp } from './table-ops'
 import * as more from './more-ops'
@@ -400,6 +401,7 @@ const OP_SCHEMAS = {
     ),
   ...ARRANGE_OP_SCHEMAS,
   ...MODEL3D_OP_SCHEMAS,
+  ...MAP_OP_SCHEMAS,
   ...TABLE_OP_SCHEMAS,
   ...interactive.INTERACTIVE_OP_SCHEMAS,
   ...FORM_OP_SCHEMAS,
@@ -801,6 +803,8 @@ function applyOne(doc: ArtboardDocument, op: Op, context: OpContext): DesignOpRe
     default:
       if (op.op in ARRANGE_OP_SCHEMAS) return applyArrangeOp(doc, op as never) as DesignOpRecord
       if (op.op in MODEL3D_OP_SCHEMAS) return applyModel3dOp(doc, op as never) as DesignOpRecord
+      if (op.op in MAP_OP_SCHEMAS)
+        return applyMapOp(doc, op as never, context) as DesignOpRecord
       if (op.op in TABLE_OP_SCHEMAS) return applyTableOp(doc, op as never) as DesignOpRecord
       if (op.op in more.MORE_OP_SCHEMAS)
         return more.applyMoreOp(doc, op as never, context) as DesignOpRecord

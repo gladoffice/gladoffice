@@ -18,7 +18,7 @@ const DEFAULT_JPEG_QUALITY = 92
  * one is a folder (`<input stem>-NN.<ext>`).
  */
 function picturePaths(input: string, output: string, ext: string, count: number): string[] {
-  const own = /\.(png|jpe?g)$/i.test(output)
+  const own = /\.(png|jpe?g|webp)$/i.test(output)
   if (own && count === 1) return [output]
   const [dir, stem] = own
     ? [dirname(output), basename(output, extname(output))]

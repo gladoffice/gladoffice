@@ -70,7 +70,17 @@ interface SheetFeatures {
   tables: { name: string | null; range: string }[]
   /** output ranges of the sheet's pivot tables */
   pivots: string[]
-  conditionalFormats: number
+  /** the rules on the read range, the style in the words --formats uses */
+  conditionalFormats: {
+    range: string
+    type: string
+    operator?: string
+    formulas?: string[]
+    text?: string
+    colors?: string[]
+    iconSet?: string
+    style?: CellFormat
+  }[]
   /** each rule in read_sheet_features' words: `A2:A4: list a,b; input "T": "M"` */
   dataValidations: string[]
   /** links on cells of the read range */
@@ -636,7 +646,20 @@ function sheetFeatures(wb: OpenedWorkbook, meta: SheetMeta, result: RangeResult)
       })),
     tables: (meta.tables ?? []).map((t) => ({ name: t.name ?? null, range: areaLabel(t.range) })),
     pivots: (meta.pivotTables ?? []).map((p) => p.outputRef),
-    conditionalFormats: result.conditionalRules?.length ?? 0,
+    conditionalFormats: (result.conditionalRules ?? []).map((rule) => {
+      const dxf = rule.dxfIndex === undefined ? undefined : wb.dxfStyles?.[rule.dxfIndex]
+      const style = dxf && cellFormat(dxf, undefined)
+      return {
+        range: rule.ranges.map(rangeLabel).join(','),
+        type: rule.ruleType,
+        ...(rule.operator ? { operator: rule.operator } : {}),
+        ...(rule.formulas.length ? { formulas: rule.formulas } : {}),
+        ...(rule.text ? { text: rule.text } : {}),
+        ...(rule.colors.length ? { colors: rule.colors } : {}),
+        ...(rule.iconSetName ? { iconSet: rule.iconSetName } : {}),
+        ...(style ? { style } : {}),
+      }
+    }),
     dataValidations: (result.dataValidations ?? []).map((rule) => {
       const ranges = rule.ranges.map(rangeLabel).join(',')
       const model = fileDvRuleModel(rule, (source) => resolveDvListSource(source, dvFile))

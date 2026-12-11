@@ -28,7 +28,7 @@ update. Nothing has been pushed or deployed.
 | 7     | Sheets: Svelte chrome around the React/Univer controller            | Done; React stays for the controller and grid overlays                         |
 | 8     | New Slides on the artboard canvas, replacing GenOffice Slides       | Done; 137 of 139 parity rows, 2 dropped; compatibility mode deleted 2026-10-11 |
 | 9     | Shared BYOK AI dock in every editor; CLI and MCP for outside agents | Done with a mocked provider; real provider keys and CORS are unrun             |
-| 10    | Exports, PWA, Tauri desktop, CI                                     | Exports and PWA done; desktop on hold (owner); CI prepared but never run       |
+| 10    | Exports, PWA, Electron desktop, CI                                  | Exports and PWA done; desktop moving to Electron (Alpha update); CI never run  |
 
 Last full verification (2026-10-11): `typecheck:all`, lint, `test:all`, the web build
 (about 65 KiB Brotli initial JavaScript, budget 150 KiB) and the Chromium E2E suite
@@ -110,7 +110,9 @@ shape daily work:
   `wrangler.styles.toml`, `wrangler.help.toml`, `wrangler.docs.toml`; owner decisions
   2026-11-13 and 2026-12-01, each under 100,000 files), templates on a
   Pages project (tmpl0.gladoffice.com, then tmpl1, tmpl2… when one fills its 20,000 files); later
-  Tauri builds as nsis, dmg and deb (no AppImage, no rpm), with templates bundled.
+  the Electron desktop app as an Alpha update (Alpha itself ships the web app only): NSIS and
+  MSIX, dmg once signed, deb and AppImage; rpm and Flatpak in Beta
+  (docs/spec/desktop-electron.md).
 - **Tooling:** Bun is the package manager (2026-10-11); Prettier stays, with caches (Biome
   cannot check Svelte templates or format Markdown yet). Lint is Oxlint for TypeScript and
   JavaScript and ESLint for the `.svelte` files; the plain `tsc` checks run on TypeScript 7 and
@@ -217,8 +219,12 @@ or rtf.
 
 ### 3.7 Desktop
 
-Tauri runs the same `dist` in the system webview; its Rust is window, dialogs, single
-instance and file associations. Native file handles are wrapped to look like File
+The desktop app moves from Tauri to Electron (owner decision, 2026-12-10;
+`docs/spec/desktop-electron.md`; the migration lands step by step on `feat/desktop-electron`,
+and no Tauri desktop package ships). Electron runs the same `dist` from `app://gladoffice`;
+the main process holds the window, dialogs, single instance, the IPC gate and the close
+guard, and calls the Rust code through a napi-rs addon (`apps/desktop/native`); native
+compute runs in a utility process. The mobile app stays on Tauri. Native file handles are wrapped to look like File
 System Access handles, so in-place save is the same code. Measured 2026-10-10:
 WebAssembly takes about 1.3–1.5 times as long as native code on pure computation,
 which users only notice on full recalculation of very large sheets. Decision: keep the
@@ -231,11 +237,11 @@ engine tests load the WASM build.
 
 The desktop app supports both AI modes (2026-10-17). Outside harnesses: the app is a
 bridge endpoint itself (kind `desktop`: socket or named pipe plus manifest, NDJSON
-sessions, Tauri IPC to the page bridge; `docs/spec/browser-bridge.md` → Desktop
+sessions, the app's IPC to the page bridge; `docs/spec/browser-bridge.md` → Desktop
 endpoint), so `gladoffice live …` and the MCP live tools work unchanged; harness saves
 still go through the CLI. In-app AI: remembered settings in the system keychain,
-provider requests sent by Rust (no CORS) (`docs/spec/ai.md` → Desktop). All app commands are checked against
-the main window's capability (`build.rs`). The webview's CSP allows no outside host: AI
+provider requests sent by Rust (no CORS) (`docs/spec/ai.md` → Desktop). All app commands are checked by the main
+process's IPC gate (`apps/desktop/electron/gate.ts`, `commands.ts`). The page's CSP allows no outside host: AI
 and PDF timestamp requests are sent by the app (`docs/spec/desktop-network.md`).
 
 The mobile app (2026-10-17, `docs/spec/mobile.md`) is the same crate and page for

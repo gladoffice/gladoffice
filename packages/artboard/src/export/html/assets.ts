@@ -133,12 +133,32 @@ const SITE_RESERVED = new Set(['blog', 'category', 'tag', '404'])
  */
 export const postSlug = (slug: string): string => (/^\d+$/.test(slug) ? `post-${slug}` : slug)
 
+/**
+ * What an unnamed page is called where the design links to it: the text of the first link to
+ * it, in page and paint order (a nav label), when that is short enough to be a name. Pages
+ * written by `design write` carry no name (website-app.md, Exports).
+ */
+function linkLabels(pages: Pick<ArtboardDocument, 'pages'>['pages']): Map<string, string> {
+  const labels = new Map<string, string>()
+  const walk = (els: CanvasElement[]) => {
+    for (const el of els) {
+      const to = el.link && 'page' in el.link ? el.link.page : undefined
+      const text = el.type === 'text' ? el.text.trim() : ''
+      if (to && text && text.length <= 32 && !labels.has(to)) labels.set(to, text)
+      if (el.type === 'group') walk(el.children)
+    }
+  }
+  for (const page of pages) walk(page.elements)
+  return labels
+}
+
 /** Export paths without `.html`. Sites give posts and generated pages their own folders. */
 export function pageSlugs(
   doc: Pick<ArtboardDocument, 'pages'>,
   { firstIsIndex = true, site = false }: { firstIsIndex?: boolean; site?: boolean } = {},
 ): string[] {
   const used = new Set<string>()
+  let labels: Map<string, string> | undefined
   // Pagination and posts share the blog folder.
   const posts = new Set<string>()
   if (site)
@@ -149,7 +169,12 @@ export function pageSlugs(
   return doc.pages.map((page, i) => {
     if (i === 0 && firstIsIndex) return uniqueSlug('index', used)
     if (site && page.generated) return page.generated === '404' ? '404' : `${page.generated}/index`
-    const base = slugify(page.name ?? '') || `page-${i + 1}`
+    // each slugified in turn: a CJK or Arabic name or label has no ASCII slug, its role does
+    const base =
+      slugify(page.name ?? '') ||
+      slugify((labels ??= linkLabels(doc.pages)).get(page.id) ?? '') ||
+      slugify(page.role ?? '') ||
+      `page-${i + 1}`
     if (site) {
       if (page.role === 'article' && page.post)
         return `blog/${uniqueSlug(postSlug(base), posts)}/index`

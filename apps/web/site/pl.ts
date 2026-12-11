@@ -192,11 +192,4 @@ export default {
   questionsText:
     'Sugestie i pytania możesz przesyłać w zgłoszeniach i dyskusjach w serwisie GitHub ({github}) lub e-mailem na adres {email}.',
   updated: 'Ostatnia aktualizacja: {date}',
-  // OpenH264 from Cisco (English until translated; {credit} is never translated)
-  openH264Heading: 'OpenH264 (aplikacja komputerowa na Linuksa)',
-  openH264Text:
-    'W Linuksie aplikacja komputerowa może używać „{credit}” do eksportowania MP4, gdy w systemie nie ma kodera H.264. Kodek nie jest dołączony do GladOffice. Aplikacja pobiera go bezpośrednio od Cisco dopiero po włączeniu w sekcji Ustawienia › Eksport wideo. Cisco udostępnia kodek na własnej licencji, która obejmuje licencję patentową AVC/H.264 do użytku osobistego i zastosowań nieprzynoszących dochodu: {license}.',
-  openH264LicenseLink: 'Licencja pliku binarnego OpenH264',
-  desktopOpenH264:
-    'Jeśli w Linuksie włączysz OpenH264 w sekcji Ustawienia › Eksport wideo, aplikacja komputerowa pobierze kodek od Cisco (ciscobinary.openh264.org), wysyłając tylko swój numer wersji. Gdy opcja jest wyłączona, aplikacja niczego nie pobiera. Wyłączenie opcji usuwa kodek.',
 } satisfies SiteStrings

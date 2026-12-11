@@ -37,7 +37,7 @@ function appActions(f: ReturnType<typeof workbookFixture>): ChromeActions {
     // App.handleUndo/handleRedo on a file-backed workbook: Univer's own history
     undo: () => f.runtime.univerAPI.undo(),
     redo: () => f.runtime.univerAPI.redo(),
-    pdfExportRequest: () => activeSheetPdfRequest(layout),
+    pdfExportRequest: (sheet) => activeSheetPdfRequest(layout, sheet),
     csvExportRequest: (format) => activeSheetCsvRequest(f.refs, format),
     htmlExportRequest: async () => workbookHtmlRequest(f.refs),
     // the fixture is loaded or not as it was made; a test may load it in full
@@ -150,6 +150,87 @@ describe('Sheets workspace control hooks', () => {
     expect(request.html).toContain('<table')
     expect(progress.mock.calls).toEqual([[{ done: 1, total: 2 }], [{ done: 2, total: 2 }]])
     await expect(hooks.exportAs('xlsx')).rejects.toMatchObject({ code: 'unsupported' })
+  })
+
+  it('a PDF of a named sheet makes it the active one and recalculates before the layout', async () => {
+    vi.stubGlobal('document', {})
+    const f = fixture()
+    f.workbook.getSheetBySheetId('total')!.getRange('B1').setValue('grand')
+    const render = vi.spyOn(writer, 'renderPdf')
+    const hooks = sheetsControlHooks(
+      () => appActions(f),
+      writer,
+      () => false,
+    )
+    const pdf = await hooks.exportAs('pdf', { settings: { sheet: 'Total' } })
+    expect(pdf.notices).toBeUndefined()
+    expect((render.mock.calls.at(-1)![0] as WorkbookExportPdfRequest).html).toContain('grand')
+    // the user is left on their own sheet
+    expect(f.workbook.getActiveSheet().getSheetName()).toBe('Data')
+    expect(f.formula.executeCalculation).toHaveBeenCalledTimes(1)
+    expect(f.formula.onCalculationResultApplied).toHaveBeenCalledTimes(1)
+    // the next sheet of the same export is not recalculated again
+    await hooks.exportAs('pdf', { settings: { sheet: 'Data' } })
+    expect(f.formula.executeCalculation).toHaveBeenCalledTimes(1)
+    await expect(hooks.exportAs('pdf', { settings: { sheet: 'Nope' } })).rejects.toMatchObject({
+      code: 'invalid',
+    })
+  })
+
+  it('a PDF whose formulas do not settle in 30 seconds prints what there is and says so', async () => {
+    vi.stubGlobal('document', {})
+    const f = fixture()
+    let apply = () => {}
+    f.formula.onCalculationResultApplied.mockReturnValue(
+      new Promise<void>((resolve) => {
+        apply = resolve
+      }),
+    )
+    const hooks = sheetsControlHooks(
+      () => appActions(f),
+      writer,
+      () => false,
+    )
+    // the 30-second wait runs out at once; Univer's own timers keep their time
+    const realTimeout = globalThis.setTimeout
+    const timeout = vi
+      .spyOn(globalThis, 'setTimeout')
+      .mockImplementation(((run: () => void, ms?: number) =>
+        realTimeout(run, ms === 30_000 ? 0 : ms)) as typeof setTimeout)
+    try {
+      const pdf = await hooks.exportAs('pdf')
+      expect(pdf.notices?.[0]).toContain('30 seconds')
+      // the next sheet waits for the same recalculation and says so too, never silent
+      const next = await hooks.exportAs('pdf', { settings: { sheet: 'Total' } })
+      expect(next.notices?.[0]).toContain('30 seconds')
+      expect(f.formula.executeCalculation).toHaveBeenCalledTimes(1)
+      // once the results are applied, exports print without a notice or another recalculation
+      apply()
+      const settled = await hooks.exportAs('pdf')
+      expect(settled.notices).toBeUndefined()
+      expect(f.formula.executeCalculation).toHaveBeenCalledTimes(1)
+    } finally {
+      timeout.mockRestore()
+    }
+  })
+
+  it('a recalculation Univer gives up on prints with the notice and the next export recalculates', async () => {
+    vi.stubGlobal('document', {})
+    const f = fixture()
+    f.formula.onCalculationResultApplied.mockReturnValueOnce(
+      Promise.reject(new Error('Calculation end timeout')),
+    )
+    const hooks = sheetsControlHooks(
+      () => appActions(f),
+      writer,
+      () => false,
+    )
+    const pdf = await hooks.exportAs('pdf')
+    expect(pdf.notices?.[0]).toContain('30 seconds')
+    expect(f.formula.executeCalculation).toHaveBeenCalledTimes(1)
+    const again = await hooks.exportAs('pdf')
+    expect(again.notices).toBeUndefined()
+    expect(f.formula.executeCalculation).toHaveBeenCalledTimes(2)
   })
 
   it('the workspace control exports the visible sheets as one HTML page', async () => {

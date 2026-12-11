@@ -30,8 +30,4 @@ export default {
   // English until translated
   opusSound:
     'השמע נשמר ב-Opus כי דפדפן זה אינו יכול לקודד AAC. ייתכן שחלק מהנגנים והיישומים לא ישמיעו אותו',
-  installAdvice:
-    'כדי להוסיף תמיכה ב-MP4 (H.264 ו-AAC), הריצו את {command} במסוף ואז הפעילו מחדש את GladOffice.',
-  installAdviceGeneric:
-    'כדי להוסיף תמיכה ב-MP4 (H.264 ו-AAC), התקינו את תוספי GStreamer מקבוצת “Bad” של ההפצה שלכם ואז הפעילו מחדש את GladOffice.',
 } satisfies Record<keyof typeof en, string>

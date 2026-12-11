@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { vi } from 'vitest'
 import {
   ICommandService,
   IUniverInstanceService,
@@ -83,12 +84,18 @@ export function workbookFixture(
   const workbook = univer.__getInjector().createInstance(FWorkbook, raw as Workbook)
   // As in the App, the open workbook is the focused unit (undo works on it).
   univer.__getInjector().get(IUniverInstanceService).focusUnit(unitId)
+  const formula = {
+    executeCalculation: vi.fn(),
+    onCalculationResultApplied: vi.fn(async () => {}),
+  }
   const runtime = {
     univer,
     univerAPI: {
       getActiveWorkbook: () => workbook,
       undo: () => univer.__getInjector().get(ICommandService).executeCommand('univer.command.undo'),
       redo: () => univer.__getInjector().get(ICommandService).executeCommand('univer.command.redo'),
+      // no formula engine here: a recalculation applies at once
+      getFormula: () => formula,
     },
   } as unknown as UniverRuntime
   const meta = (id: string, name: string) => ({
@@ -289,6 +296,7 @@ export function workbookFixture(
   const undo = async (runId = 'run') => value(await surface.undoRun({ runId }))
   return {
     runtime,
+    formula,
     workbook,
     state,
     refs,

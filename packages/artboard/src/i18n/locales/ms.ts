@@ -2196,14 +2196,6 @@ export default {
   'An animated {format} has no sound.': '{format} animasi tidak mempunyai bunyi.',
   'An animated picture from another app is shown still in the video.':
     'Imej beranimasi daripada aplikasi lain dipaparkan pegun dalam video.',
-  // OpenH264 from Cisco (English until translated; {credit} is never translated)
-  'Encoded with {credit}': 'Dikodkan dengan {credit}',
-  'Turn on “{credit}” in Settings › Video export to write MP4.':
-    'Aktifkan “{credit}” dalam Tetapan › Eksport video untuk menyimpan sebagai MP4.',
-  'Or turn on “{credit}” in Settings › Video export to write MP4.':
-    'Atau aktifkan “{credit}” dalam Tetapan › Eksport video untuk menyimpan sebagai MP4.',
-  'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.':
-    'OpenH264 daripada Cisco tidak dapat dimuat turun atau dimuatkan, jadi ia tidak digunakan. Lihat Tetapan › Eksport video.',
   'Some sounds could not be read and are left out: {names}':
     'Sesetengah bunyi tidak dapat dibaca dan ditinggalkan: {names}',
   'Some motion is simplified in video: {effects}':
@@ -3396,26 +3388,38 @@ export default {
   'Cross-hatch': 'Lorekan silang',
   Roughness: 'Ketidakteraturan garis',
   'Hand-drawn, two passes': 'Lukisan tangan, dua laluan',
-  // ── missing codecs (English until translated)
+  // ── missing codecs: the Opus notice and the size fallback
   'The sound is Opus because this browser cannot encode AAC; some players and apps may not play it.':
     'Audio menggunakan Opus kerana pelayar ini tidak dapat mengekod AAC. Sesetengah pemain dan aplikasi mungkin tidak dapat memainkannya.',
   'This browser cannot write {format} at this size and frame rate, so the video was saved as {other}; a lower resolution or frame rate may give {format}.':
     'Pelayar ini tidak dapat menyimpan video dalam format {format} pada saiz dan kadar bingkai ini, jadi video disimpan sebagai {other}. Cuba kurangkan resolusi atau kadar bingkai untuk menyimpannya sebagai {format}.',
-  'GladOffice cannot write {format} on this computer yet, so the video was saved as {other}.':
-    'GladOffice belum dapat menyimpan video dalam format {format} pada komputer ini, jadi video disimpan sebagai {other}.',
-  'To add MP4 (H.264 and AAC), run {command} in a terminal, then restart GladOffice.':
-    'Untuk menambah sokongan MP4 (H.264 dan AAC), jalankan {command} dalam terminal, kemudian mulakan semula GladOffice.',
-  'To add MP4 (H.264 and AAC), install your distribution’s GStreamer “bad” plugins, then restart GladOffice.':
-    'Untuk menambah sokongan MP4 (H.264 dan AAC), pasang pemalam GStreamer “bad” daripada edaran Linux anda, kemudian mulakan semula GladOffice.',
-  'To add H.264 video, run {command} in a terminal, then restart GladOffice.':
-    'Untuk menambah sokongan video H.264, jalankan {command} dalam terminal, kemudian mulakan semula GladOffice.',
-  'To add H.264 video, install your distribution’s GStreamer “bad” plugins, then restart GladOffice.':
-    'Untuk menambah sokongan video H.264, pasang pemalam GStreamer “bad” daripada edaran Linux anda, kemudian mulakan semula GladOffice.',
-  'Copy command': 'Salin perintah',
   'Could not add {name}: this browser cannot play its video.':
     '{name} tidak dapat ditambah: pelayar ini tidak dapat memainkan videonya.',
-  'Could not add {name}: GladOffice cannot play its video on this computer yet.':
-    '{name} tidak dapat ditambah: GladOffice belum dapat memainkan videonya pada komputer ini.',
-  'Could not add {name}: GladOffice cannot play its video on this computer.':
-    '{name} tidak dapat ditambah: GladOffice tidak dapat memainkan videonya pada komputer ini.',
+  // ── maps (docs/spec/map-element.md, 4; translations follow separately)
+  Map: 'Map',
+  'Insert map': 'Insert map',
+  'The map data could not be loaded': 'The map data could not be loaded',
+  World: 'World',
+  'Custom area': 'Custom area',
+  Projection: 'Projection',
+  'Equal Earth': 'Equal Earth',
+  Mercator: 'Mercator',
+  Places: 'Places',
+  'City or country': 'City or country',
+  'Add a place': 'Add a place',
+  Routes: 'Routes',
+  'From|map route': 'From',
+  'To|map route': 'To',
+  'Highlighted countries': 'Highlighted countries',
+  Country: 'Country',
+  'Highlight a country': 'Highlight a country',
+  'States and provinces': 'States and provinces',
+  'Land|map colour': 'Land',
+  'Borders|map colour': 'Borders',
+  'Vehicle|map route': 'Vehicle',
+  'Plane|map vehicle': 'Plane',
+  'Rocket|map vehicle': 'Rocket',
+  'Car|map vehicle': 'Car',
+  'Ship|map vehicle': 'Ship',
+  'Zoom to a country or place': 'Zoom to a country or place',
 } satisfies Record<keyof typeof en, string>

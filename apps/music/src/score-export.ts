@@ -11,7 +11,7 @@ import { TICKS_PER_WHOLE, byline, type MusicDoc } from '@gladoffice/music-core'
 import { layoutScore } from './full-score'
 import { cursorX, PRINT_FILL_LAST, type LaidSystem } from './layout'
 import { trackName } from './names'
-import { inherited, paperFor, scorePdf } from './score-pdf'
+import { inherited, layOutPages, paperFor, scorePdf } from './score-pdf'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { region } from '@gladoffice/platform/region'
 import type { DrawnBar } from './notation'
@@ -84,6 +84,8 @@ export interface PrintedSystem {
   /** the drawn rows, in the system's own coordinates */
   top: number
   height: number
+  /** the margin left of the system for the staff names, the same for every system */
+  left: number
 }
 
 export async function exportScore(
@@ -91,11 +93,57 @@ export async function exportScore(
   format: ScoreFormat,
   options: ScoreExportOptions,
 ): Promise<Uint8Array> {
+  const { systems, width, meta } = await printed(doc, format === 'pdf', options)
+  if (format === 'pdf')
+    return scorePdf(systems, meta, width, paperOf(options), {
+      standardText: options.standardText === true,
+      ...(options.missing ? { missing: options.missing } : {}),
+    })
+  const svg = scoreSvg(systems, meta)
+  return format === 'svg' ? new TextEncoder().encode(svg.text) : await scorePng(svg)
+}
+
+/**
+ * The PDF's pages as SVG images, one a page, laid out as the PDF lays them out (the
+ * command line's PNG: docs/spec/music/cli-and-acceptance.md, Render formats).
+ */
+export async function scorePageSvgs(doc: MusicDoc, options: ScoreExportOptions): Promise<string[]> {
+  const { systems, width, meta } = await printed(doc, true, options)
+  const layout = layOutPages(systems, meta, width, paperOf(options))
+  const [pageWidth, pageHeight] = layout.size
+  const text = (x: number, y: number, size: number, anchor: string, words: string, bold = false) =>
+    `<text x="${r(x)}" y="${r(y)}" text-anchor="${anchor}" font-family="serif" font-size="${size}px"${bold ? ' font-weight="700"' : ''} fill="${INK}">${escapeMarkup(words)}</text>`
+  return Array.from({ length: layout.pages }, (_, page) => {
+    const parts = [`<rect width="100%" height="100%" fill="${PAPER}"/>`]
+    if (page === 0 && layout.title !== undefined)
+      parts.push(text(pageWidth / 2, layout.title, 18, 'middle', meta.title, true))
+    if (page === 0 && layout.composer !== undefined)
+      parts.push(text(pageWidth - layout.margin, layout.composer, 10.5, 'end', meta.composer))
+    for (const placed of layout.systems)
+      if (placed.page === page)
+        parts.push(
+          systemMarkup(
+            placed.system,
+            `translate(${r(layout.x)} ${r(placed.y)}) scale(${layout.scale}) translate(0 ${-placed.system.top})`,
+          ),
+        )
+    parts.push(text(pageWidth / 2, layout.number, 9, 'middle', String(page + 1)))
+    return svgDocument(meta.title, pageWidth, pageHeight, parts)
+  })
+}
+
+const paperOf = (options: ScoreExportOptions) => paperFor(options.locale ?? `und-${region()}`)
+
+/** The score's systems drawn and outlined, at the PDF's width (`print`) or the image's. */
+async function printed(
+  doc: MusicDoc,
+  print: boolean,
+  options: ScoreExportOptions,
+): Promise<{ systems: PrintedSystem[]; width: number; meta: ScoreMeta }> {
   const accompaniment = options.accompaniment ?? true
-  const width =
-    format === 'pdf'
-      ? printWidth(writtenSystems(doc, accompaniment)[0]?.spec.staves.length ?? 1)
-      : LAYOUT_WIDTH
+  const width = print
+    ? printWidth(writtenSystems(doc, accompaniment)[0]?.spec.staves.length ?? 1)
+    : LAYOUT_WIDTH
   const { progress, signal } = options
   const systems = await drawScore(
     doc,
@@ -116,13 +164,7 @@ export async function exportScore(
     composer: byline(doc.meta),
     author: (doc.meta.authors ?? []).map((a) => a.name).join('; '),
   }
-  if (format === 'pdf')
-    return scorePdf(systems, meta, width, paperFor(options.locale ?? `und-${region()}`), {
-      standardText: options.standardText === true,
-      ...(options.missing ? { missing: options.missing } : {}),
-    })
-  const svg = scoreSvg(systems, meta)
-  return format === 'svg' ? new TextEncoder().encode(svg.text) : await scorePng(svg)
+  return { systems, width, meta }
 }
 
 /**
@@ -176,6 +218,19 @@ export async function drawScore(
       printed.push(drawSystem(system))
       progress?.(printed.length / (laid.length + 1))
     }
+    // one left margin for every system, as wide as the widest staff name, so they align
+    const names = printed.flatMap((s) => [
+      ...s.svg.querySelectorAll<SVGTextElement>('.music-print-labels text[text-anchor="end"]'),
+    ])
+    const left = Math.max(
+      0,
+      ...names.map(
+        (t) =>
+          textWidth(t.textContent ?? '', fontPx(t.getAttribute('font-size')), t) +
+          2 * NAME_GAP * labelScale,
+      ),
+    )
+    for (const system of printed) system.left = Math.ceil(left)
     return printed
     function drawSystem(system: LaidSystem): PrintedSystem {
       const target = host.appendChild(document.createElement('div'))
@@ -197,7 +252,7 @@ export async function drawScore(
         top = Math.max(0, Math.floor(box.y - TRIM_PAD))
         height = Math.min(full, Math.ceil(box.y + box.height + TRIM_PAD)) - top
       }
-      return { svg, width: spec.width, top, height }
+      return { svg, width: spec.width, top, height, left: 0 }
     }
   } finally {
     host.remove()
@@ -208,8 +263,8 @@ export async function drawScore(
 const STAFF_CLEAR = 14
 /** At least this much from one staff's bottom line to the next one's top line. */
 const MIN_STAFF_DISTANCE = 36
-/** Room above a staff for its name at the start of a system (addLabels). */
-const NAME_ROOM = 30
+/** From a staff's name, in the left margin, to the system's left edge (addLabels). */
+const NAME_GAP = 6
 /** A section's boxed name (addLabels, at y 2, 18 high) and the gap below it. */
 const SECTION_ROOM = 22
 
@@ -277,13 +332,14 @@ function printSpacing(
       const size = fontPx(inherited(text, 'font-size'))
       if (Number.isFinite(y)) add(y - size * 0.8, y + size * 0.25)
     }
+    // VexFlow's rectangles: bar lines, and a volta's bracket high over the first staff
+    for (const rect of svg.querySelectorAll('rect')) {
+      const y = parseFloat(rect.getAttribute('y') ?? '')
+      const height = parseFloat(rect.getAttribute('height') ?? '')
+      if (rect.getAttribute('opacity') !== '0' && Number.isFinite(y) && Number.isFinite(height))
+        add(y, y + height)
+    }
   }
-  // the staff names sit above each named staff of a multi-staff system
-  if (lines.length > 1)
-    system.spec.staves.forEach((staff, k) => {
-      if (staff.label !== false)
-        high[k] = Math.min(high[k]!, lines[k]!.top - NAME_ROOM * labelScale)
-    })
   // the chord symbols over the first staff (addLabels), and a section's boxed name above them
   bars.forEach((bar, b) => {
     const staff = bar.staves[0]
@@ -358,7 +414,11 @@ function addLabels(
         if (system.spec.staves[k]?.label === false) return
         const track = doc.tracks.find((t) => t.id === staff.track)
         const name = track ? trackName(track, strings) : translate(strings, 'role_drums')
-        svgText(group, name, bar.x + 10, staff.top - 17 * scale, { size: 11 * scale, italic: true })
+        const size = 11 * scale
+        svgText(group, name, -NAME_GAP * scale, (staff.top + staff.bottom) / 2 + size * 0.35, {
+          size,
+          italic: true,
+        }).setAttribute('text-anchor', 'end')
       })
     if (laid?.sectionStart) {
       const name =
@@ -535,7 +595,8 @@ function scoreSvg(
   systems: PrintedSystem[],
   meta: ScoreMeta,
 ): { text: string; width: number; height: number } {
-  const width = LAYOUT_WIDTH
+  const left = systems[0]?.left ?? 0
+  const width = LAYOUT_WIDTH + left
   let y = 24
   const parts: string[] = [`<rect width="100%" height="100%" fill="${PAPER}"/>`]
   if (meta.title) {
@@ -551,25 +612,34 @@ function scoreSvg(
     )
   }
   y += 12
-  const serializer = new XMLSerializer()
   for (const system of systems) {
-    const inner = [...system.svg.childNodes]
-      .map((node) => serializer.serializeToString(node))
-      .join('')
-    // the drawing's defaults (fill, stroke, font) are on VexFlow's own <svg>
-    const defaults = [...system.svg.attributes]
-      .filter((a) => !ROOT_ONLY.has(a.name))
-      .map((a) => ` ${a.name}="${escapeMarkup(a.value)}"`)
-      .join('')
-    parts.push(`<g transform="translate(0 ${r(y - system.top)})"${defaults}>${inner}</g>`)
+    parts.push(systemMarkup(system, `translate(${left} ${r(y - system.top)})`))
     y += system.height
   }
   const height = Math.ceil(y + 24)
-  const text =
+  return { text: svgDocument(meta.title, width, height, parts), width, height }
+}
+
+/** A system's drawing as a group of the score's SVG, placed by `transform`. */
+function systemMarkup(system: PrintedSystem, transform: string): string {
+  const serializer = new XMLSerializer()
+  const inner = [...system.svg.childNodes]
+    .map((node) => serializer.serializeToString(node))
+    .join('')
+  // the drawing's defaults (fill, stroke, font) are on VexFlow's own <svg>
+  const defaults = [...system.svg.attributes]
+    .filter((a) => !ROOT_ONLY.has(a.name))
+    .map((a) => ` ${a.name}="${escapeMarkup(a.value)}"`)
+    .join('')
+  return `<g transform="${transform}"${defaults}>${inner}</g>`
+}
+
+function svgDocument(title: string, width: number, height: number, parts: string[]): string {
+  return (
     `<?xml version="1.0" encoding="UTF-8"?>\n` +
     `<svg xmlns="${SVG_NS}" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">` +
-    `<title>${escapeMarkup(meta.title)}</title>${parts.join('')}</svg>\n`
-  return { text, width, height }
+    `<title>${escapeMarkup(title)}</title>${parts.join('')}</svg>\n`
+  )
 }
 
 /** The image at 2x, less for a score too long for the browser's largest canvas. */

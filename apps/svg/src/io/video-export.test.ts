@@ -21,8 +21,6 @@ const state = vi.hoisted(() => ({
   log: [] as string[],
   /** the loop flag each GIF sink was opened with */
   gifLoops: [] as unknown[],
-  /** what the export asked of the desktop app's OpenH264 */
-  native: [] as string[],
 }))
 
 // The real encoder module is never loaded: its choice of codec is tested in the artboard
@@ -53,10 +51,7 @@ vi.mock('@gladoffice/artboard/video-encoder', () => {
     return sink
   }
   return {
-    chooseEncoder: async (want: string, env: { openh264?: unknown }) => {
-      state.native.push(`choose ${want}: ${env.openh264 ? 'with OpenH264' : 'without'}`)
-      return want === 'gif' ? { kind: 'gif' } : state.choice
-    },
+    chooseEncoder: async (want: string) => (want === 'gif' ? { kind: 'gif' } : state.choice),
     browserEncoders: async () => ({}),
     webCodecsSink: async (_c: unknown, choice: { container: string; codec: string }) =>
       fake(`webcodecs:${choice.codec}`, choice.container, `video/${choice.container}`),
@@ -68,17 +63,6 @@ vi.mock('@gladoffice/artboard/video-encoder', () => {
     },
   }
 })
-// the desktop app's OpenH264 (artboard openh264.ts), as in the Linux desktop app
-vi.mock('@gladoffice/artboard/video-openh264', () => ({
-  nativeH264: (width: number, height: number) => {
-    state.native.push(`offered ${width}x${height}`)
-    return { ready: async () => true, state: () => 'ready' }
-  },
-  useOpenH264: async () => {
-    state.native.push('in use')
-    return () => void state.native.push(`released after ${state.sinks.at(-1)?.added.length} frames`)
-  },
-}))
 
 import { exportVideo, planFrames, VideoUnsupportedError, type FramePainter } from './video-export'
 
@@ -127,7 +111,6 @@ beforeEach(() => {
   state.hold = false
   state.release = []
   state.log = []
-  state.native = []
 })
 
 describe('planFrames', () => {
@@ -256,31 +239,6 @@ describe('exportVideo', () => {
       const error = await run('mp4').catch((e: unknown) => e)
       expect(error).toBeInstanceOf(VideoUnsupportedError)
       expect((error as VideoUnsupportedError).key).toBe('export.video.unsupported')
-    },
-    SLOW,
-  )
-
-  it(
-    "an MP4 takes the desktop app's OpenH264 as the slides' export does, and gives it back",
-    async () => {
-      state.choice = { ...AVC, openh264: true }
-      const options = { scale: 1, fps: 4, background: null, draw: recordingPainter([]) }
-      const result = await exportVideo(movingProject(), { ...options, format: 'mp4' })
-      expect(result.extension).toBe('mp4')
-      // the dialog then says Cisco's codec wrote it, as the slides' export does
-      expect(result.notice).toBe('export.video.openh264')
-      expect(state.native).toEqual([
-        'offered 200x100',
-        'choose mp4: with OpenH264',
-        'in use',
-        'released after 4 frames',
-      ])
-      // WebM and GIF never ask for it
-      state.native = []
-      state.choice = { kind: 'webcodecs', container: 'webm', codec: 'vp9', fallback: false }
-      await exportVideo(movingProject(), { ...options, format: 'webm' })
-      await exportVideo(movingProject(), { ...options, format: 'gif' })
-      expect(state.native).toEqual(['choose webm: without', 'choose gif: without'])
     },
     SLOW,
   )

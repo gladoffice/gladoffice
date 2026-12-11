@@ -4,8 +4,8 @@
 
 This describes the current source, not a security certification or a completed
 release audit. GladOffice is a local-first static web/PWA application with a desktop app.
-The desktop app is moving from Tauri to Electron (owner decision, 2026-12-10); no Tauri
-desktop package ships, and the first release is the web app only. There is no signed-in GladOffice account
+The desktop app is Electron (it replaced Tauri, owner decision, 2026-12-10), and the first
+release is the web app only. There is no signed-in GladOffice account
 and no GladOffice AI proxy. See [the handover](docs/HANDOVER.md) for verification that
 remains open.
 
@@ -65,7 +65,8 @@ validation do not turn same-origin code into an isolated principal.
 
 `apps/web/public/_headers` supplies the static-host CSP and other response
 headers. The deployment must actually serve these headers; merely copying the
-HTML is insufficient. The desktop app configures its own CSP. The web policy permits HTTPS
+HTML is insufficient. The desktop app sends its own CSP with every page
+(`BASE_CSP` in `apps/desktop/scripts/app-web.mjs`, with our sites). The web policy permits HTTPS
 connections broadly and HTTP localhost/127.0.0.1 endpoints; it is not an
 allowlist of the single configured AI provider. The desktop policy permits no
 outside host at all: its few outgoing requests are sent by the app
@@ -133,15 +134,14 @@ omits browser credentials, rejects redirects and bounds the response
 Opening external links also leaves the application. The source therefore must
 not be described as having an unconditional ban on all non-AI external traffic.
 
-## Desktop app boundary
+## Desktop boundary
 
-The desktop app embeds the static frontend and reaches the system only through a fixed
-list of the app's own commands, implemented in Rust and allowed only to the main window's
-own content; the page has no direct dialog, file or network permission. In the Electron
-app the page runs with context isolation, the renderer sandbox and no Node integration, and
-reaches those commands through one preload object; Electron's fuses turn off running as
-Node and load the app only from its integrity-checked archive. The current source still
-holds the Tauri shell (`apps/desktop/src-tauri/`), which no release ships.
+The desktop app is Electron: it serves the static frontend from `app://gladoffice/` and
+reaches its Rust code (a Node addon) only through one IPC gate in the main process
+(`apps/desktop/electron/commands.ts`). The gate takes calls only from the main window's
+own frames, only for listed commands, each with a validator; the preload is sandboxed
+with context isolation and exposes functions only. See
+[the desktop's security model](docs/spec/desktop-electron.md#security-model).
 
 The native open and save dialogs run inside the app's own commands, which record
 the paths the user chose. Launch arguments and OS open events are recorded the

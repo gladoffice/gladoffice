@@ -6,7 +6,6 @@
  * GIF with gifenc from frames taken by seeking.
  */
 import { unstampMp4 } from '@gladoffice/audio-core/encoders/mp4-times'
-import { linuxMediaHelp, type MediaHelp } from '@gladoffice/platform/desktop-media'
 import type { Cut } from './cut'
 import type { FormatId, Route } from './formats'
 import {
@@ -17,7 +16,6 @@ import {
   recorderNotices,
   saveNotices,
   videoTrackOptions,
-  withInstallAdvice,
   type Container,
   type PlanEnv,
 } from './plan'
@@ -49,23 +47,9 @@ export async function encodeRange(
     const { bytes, sound } = await record(url, route.mime, range, onProgress, stop)
     // Chromium's recorder stamps the clock too (video.md, 4, No export time in the MP4)
     if (route.mime.startsWith('video/mp4')) unstampMp4(bytes)
-    return { bytes, notices: await advised(recorderNotices(route.mime, sound)) }
+    return { bytes, notices: recorderNotices(route.mime, sound) }
   }
-  const written = await convert(blob, format === 'mp4' ? 'mp4' : 'webm', range, onProgress, stop)
-  return { ...written, notices: await advised(written.notices) }
-}
-
-/**
- * the notices with the Linux desktop app's install advice after Opus sound
- * (docs/spec/desktop.md, Linux media); a help lookup that fails never costs the written file.
- * `ask` is the tests'.
- */
-export async function advised(
-  notices: Written['notices'],
-  ask: () => Promise<MediaHelp | null> = linuxMediaHelp,
-): Promise<Written['notices']> {
-  if (!notices.some((n) => n.key === 'opusSound')) return notices
-  return withInstallAdvice(notices, await ask().catch(() => null))
+  return convert(blob, format === 'mp4' ? 'mp4' : 'webm', range, onProgress, stop)
 }
 
 /**

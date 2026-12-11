@@ -190,6 +190,19 @@ describe('structured errors', () => {
     expect(unknown).toMatchObject({ exit_code: 1, code: 'unknown_op' })
     expect(unknown.suggestion).toContain('gladoffice guide docs')
 
+    // a shortened op name gets the real one, and the message names the op's own index
+    writeFileSync(
+      ops,
+      JSON.stringify([
+        { op: 'setFont', target: { blockIndexes: [0] }, bold: true },
+        { op: 'setHeading', target: { blockIndexes: [0] }, level: 1 },
+      ]),
+    )
+    const short = (await run(['docs', 'apply', file, '--ops', ops, '--json'])).json()
+    expect(short.detail.failures[0]).toMatchObject({ index: 1, did_you_mean: 'setHeadingLevel' })
+    expect(short.message).toMatch(/^op 1 \(setHeading\) rejected: unknown op/)
+    expect(short.message).not.toContain('op #0')
+
     writeFileSync(
       ops,
       JSON.stringify([

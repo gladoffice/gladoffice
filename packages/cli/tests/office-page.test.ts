@@ -116,6 +116,19 @@ describe('office page modules', () => {
       expect(names, face).toContain(`${face}.woff2`)
   })
 
+  it("office pages' stylesheets load the faces the page ships from the CLI", () => {
+    // a face the page could not load laid the text out in the system's sans while the
+    // page picture drew Carlito: fills and borders sat a line above their text
+    const scripts = [...files.values()].map((file) => file.text ?? '').join('\n')
+    const urls = [...scripts.matchAll(/url\(\\?["']?([^)"'\\\s]+\.(?:woff2|ttf))\b/g)].map(
+      (match) => match[1]!,
+    )
+    const shipped = urls.filter((url) => files.has(url.split('/').pop()!))
+    expect(shipped).toContain('/asset/Carlito-Regular.woff2')
+    expect(shipped).toContain('/asset/LiberationSerif-BoldItalic.woff2')
+    expect(shipped.filter((url) => !url.startsWith('/asset/'))).toEqual([])
+  })
+
   it('a TrueType face the PDF asks for is unpacked from its WOFF2', async () => {
     const asset = await officeAssets((name) => {
       const path = join(fontsDir, name)

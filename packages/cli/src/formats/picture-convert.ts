@@ -3,7 +3,12 @@
 // (docs/spec/architecture.md, Office compatibility on save, pictures): Node cannot decode
 // them, so the local Chrome, Chromium or Edge the diagrams use draws them on a canvas,
 // with the browser decoder the app's own saves use.
-import { browserConvertPicture, pictureFormat, type ConvertPicture } from '@gladoffice/ooxml-repair'
+import {
+  browserConvertPicture,
+  pictureFormat,
+  type ConvertPicture,
+  type PixelSize,
+} from '@gladoffice/ooxml-repair'
 import { DiagramBrowser, findBrowser } from './diagrams'
 
 /** One conversion run: the browser starts on the first picture and closes with `close`. */
@@ -25,7 +30,7 @@ export function pictureConverter(
   let count = 0
   let reason = ''
   return {
-    async convert(bytes, mime, format) {
+    async convert(bytes, mime, format, fit) {
       if (!browser) {
         const executable = find()
         browser = executable
@@ -40,7 +45,7 @@ export function pictureConverter(
         const out = await page.evaluate(
           `(${browserConvertPicture})()(Uint8Array.from(atob(${JSON.stringify(
             Buffer.from(bytes).toString('base64'),
-          )}), (c) => c.charCodeAt(0)), ${JSON.stringify(mime)}, ${JSON.stringify(format)})` +
+          )}), (c) => c.charCodeAt(0)), ${JSON.stringify(mime)}, ${JSON.stringify(format)}, ${JSON.stringify(fit)})` +
             `.then((u) => { if (!u) return null; let s = ''; for (let i = 0; i < u.length; i += 32768)` +
             ` s += String.fromCharCode(...u.subarray(i, i + 32768)); return btoa(s) })`,
         )
@@ -68,23 +73,32 @@ const failure = (error: unknown) => (error instanceof Error ? error.message : St
 export async function officePictureBytes(
   bytes: Uint8Array,
   converter: Pick<PictureConverter, 'convert'>,
+  /** any picture is drawn again, at most this size (pictureFit) */
+  fit?: PixelSize,
 ): Promise<Uint8Array | null> {
   const isWebp =
     bytes.length > 12 && Buffer.from(bytes.subarray(8, 12)).toString('latin1') === 'WEBP'
   const isAvif =
     bytes.length > 12 && /^avi[fs]$/.test(Buffer.from(bytes.subarray(8, 12)).toString('latin1'))
-  if (!isWebp && !isAvif) return bytes
-  return converter.convert(bytes, isWebp ? 'image/webp' : 'image/avif', pictureFormat(bytes))
+  if (!isWebp && !isAvif && !fit) return bytes
+  const mime = isWebp
+    ? 'image/webp'
+    : isAvif
+      ? 'image/avif'
+      : bytes[0] === 0xff
+        ? 'image/jpeg'
+        : 'image/png'
+  return converter.convert(bytes, mime, pictureFormat(bytes), fit)
 }
 
 /**
  * One picture as `officePictureBytes` makes it, the browser started and closed for it
  * (a picture an op inserts); the bytes unchanged when they cannot be converted.
  */
-export async function officePicture(bytes: Uint8Array): Promise<Uint8Array> {
+export async function officePicture(bytes: Uint8Array, fit?: PixelSize): Promise<Uint8Array> {
   const converter = pictureConverter()
   try {
-    return (await officePictureBytes(bytes, converter)) ?? bytes
+    return (await officePictureBytes(bytes, converter, fit)) ?? bytes
   } finally {
     await converter.close()
   }

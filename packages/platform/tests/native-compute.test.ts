@@ -1,21 +1,46 @@
 // SPDX-License-Identifier: Apache-2.0
-import { runInNewContext } from 'node:vm'
+// Native compute in the desktop app (docs/spec/native-compute.md), over a fake Electron
+// preload whose compute port answers each call.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-type Invoke = (
-  command: string,
-  args?: unknown,
-  options?: { headers?: Record<string, string> },
-) => Promise<unknown>
+type Serve = (command: string, meta: unknown, bytes?: Uint8Array) => Promise<unknown>
 
 const CAPS = { version: 1, onnx: { providers: ['cpu'] }, sheets: false, libreoffice: null }
 
-let invoke: ReturnType<typeof vi.fn<Invoke>>
+let serve: ReturnType<typeof vi.fn<Serve>>
 const store = new Map<string, string>()
+const ports: MessagePort[] = []
 
-function inApp(answer: Invoke = async () => CAPS) {
-  invoke = vi.fn<Invoke>(answer)
-  ;(globalThis as Record<string, unknown>).__TAURI_INTERNALS__ = { invoke }
+function inApp(answer: Serve = async () => CAPS) {
+  serve = vi.fn<Serve>(answer)
+  const windowEvents = new EventTarget()
+  vi.stubGlobal('addEventListener', windowEvents.addEventListener.bind(windowEvents))
+  vi.stubGlobal('removeEventListener', windowEvents.removeEventListener.bind(windowEvents))
+  ;(globalThis as Record<string, unknown>).gladofficeDesktop = {
+    invoke: async () => null,
+    on: () => () => undefined,
+    // the preload posts the port to the window holding the app
+    async computePort(request: string) {
+      const { port1, port2 } = new MessageChannel()
+      ports.push(port1)
+      port1.onmessage = ({ data }: MessageEvent) => {
+        const { id, command, meta, bytes } = data as {
+          id: number
+          command: string
+          meta: unknown
+          bytes?: Uint8Array
+        }
+        serve(command, meta, bytes).then(
+          (value) =>
+            port1.postMessage(value instanceof ArrayBuffer ? { id, bytes: value } : { id, value }),
+          (error: unknown) => port1.postMessage({ id, error }),
+        )
+      }
+      windowEvents.dispatchEvent(
+        new MessageEvent('message', { data: { gladofficeComputePort: request }, ports: [port2] }),
+      )
+    },
+  }
 }
 
 // a fresh module per test: the probe is cached once per page
@@ -32,7 +57,9 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+  delete (globalThis as Record<string, unknown>).gladofficeDesktop
   delete (globalThis as Record<string, unknown>).__TAURI_INTERNALS__
+  for (const port of ports.splice(0)) port.close()
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
 })
@@ -57,8 +84,8 @@ describe('native compute bridge (docs/spec/native-compute.md)', () => {
     const { nativeCaps } = await load()
     expect(await nativeCaps()).toEqual(CAPS)
     expect(await nativeCaps()).toEqual(CAPS)
-    expect(invoke).toHaveBeenCalledTimes(1)
-    expect(invoke.mock.calls[0]![0]).toBe('native_caps')
+    expect(serve).toHaveBeenCalledTimes(1)
+    expect(serve.mock.calls[0]![0]).toBe('native_caps')
   })
 
   it('nativeCaps is null when the probe fails or answers an unknown version', async () => {
@@ -75,7 +102,8 @@ describe('native compute bridge (docs/spec/native-compute.md)', () => {
   })
 
   it('nativeCaps is null in the mobile app', async () => {
-    inApp()
+    const invoke = vi.fn(async () => CAPS)
+    ;(globalThis as Record<string, unknown>).__TAURI_INTERNALS__ = { invoke }
     ;(globalThis as Record<string, unknown>).__GLADOFFICE_MOBILE__ = 'android'
     try {
       expect(await (await load()).nativeCaps()).toBeNull()
@@ -91,37 +119,27 @@ describe('native compute bridge (docs/spec/native-compute.md)', () => {
     const { nativeCaps, NATIVE_OFF_KEY } = await load()
     expect(NATIVE_OFF_KEY).toBe('gladoffice.native.off')
     expect(await nativeCaps()).toBeNull()
-    expect(invoke).not.toHaveBeenCalled()
+    expect(serve).not.toHaveBeenCalled()
   })
 
-  it('invokeNative sends the bytes raw and the metadata in the x-native-meta header', async () => {
+  it('invokeNative sends the bytes and the metadata on the compute port', async () => {
     inApp(async () => new Uint8Array([9, 8, 7]).buffer)
     const { invokeNative } = await load()
     const bytes = new Uint8Array([1, 2, 3])
     const meta = { shape: [1, 3], name: 'ü %' }
     expect(await invokeNative('native_echo', bytes, meta)).toEqual(new Uint8Array([9, 8, 7]))
-    const [command, body, options] = invoke.mock.calls[0]!
+    const [command, sentMeta, body] = serve.mock.calls[0]!
     expect(command).toBe('native_echo')
-    expect(body).toBe(bytes)
-    const header = options!.headers!['x-native-meta']!
-    expect(header).not.toMatch(/[^\x20-\x7e]/)
-    expect(JSON.parse(decodeURIComponent(header))).toEqual(meta)
+    expect(body).toEqual(bytes)
+    expect(sentMeta).toEqual(meta)
   })
 
-  it('invokeNative reads an ArrayBuffer from another realm (an editor frame asks the top window)', async () => {
-    const json = new TextEncoder().encode('{"session":2}')
-    const foreign = runInNewContext('new ArrayBuffer(13)') as ArrayBuffer
-    new Uint8Array(foreign).set(json)
-    expect(foreign instanceof ArrayBuffer).toBe(false)
-    inApp(async () => foreign)
-    const answer = await (await load()).invokeNative('native_onnx_load', new Uint8Array(1), {})
-    expect(JSON.parse(new TextDecoder().decode(answer))).toEqual({ session: 2 })
-  })
-
-  it('invokeNative sends no header without metadata', async () => {
+  it('invokeNative sends null metadata without any, and is refused outside the desktop app', async () => {
     inApp(async () => new ArrayBuffer(0))
     await (await load()).invokeNative('native_echo', new Uint8Array(1))
-    expect(invoke.mock.calls[0]![2]).toBeUndefined()
+    expect(serve.mock.calls[0]![1]).toBeNull()
+    delete (globalThis as Record<string, unknown>).gladofficeDesktop
+    await expect((await load()).invokeNative('native_echo', new Uint8Array(1))).rejects.toThrow()
   })
 
   it('decodeFrame reads the metadata and a view of the payload', async () => {

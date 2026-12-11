@@ -553,11 +553,13 @@ export interface EditorHandle {
    * goes. A long export reports progress (per page), which keeps the request alive.
    * `settings` are a dialog export's options (Batch convert; conversions.md 10.7): the
    * editor takes what fits its format and its defaults (`exportSettingsFor`) for the rest.
+   * `notices`: what the caller should know about the file (a workbook's formulas still
+   * calculating when its PDF was laid out).
    */
   exportAs?(
     format: string,
     options?: AgentCallOptions & { settings?: ExportSettings },
-  ): Promise<OfficeFile & { infoDropped?: string[] }>
+  ): Promise<OfficeFile & { infoDropped?: string[]; notices?: string[] }>
 }
 
 export interface OpenOptions {

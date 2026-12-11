@@ -41,9 +41,11 @@ gladoffice convert scan.pdf --to docx                       # pdf→docx/pptx/xl
 gladoffice convert letter.dotm letter.docx                  # create a Word document from a template (.gladdoc keeps its macros)
 gladoffice convert budget.xltm budget.xlsx                  # create an Excel workbook from a template (.gladsheet keeps its macros)
 gladoffice convert data.csv --to xlsx --out out/data.xlsx --force
-gladoffice convert book.xlsx --to csv --sheet Data          # one sheet, cell text as displayed, UTF-8 BOM, CRLF
+gladoffice convert book.xlsx --to csv --sheet Data          # one sheet's values (82000, 2027-01-31), UTF-8 BOM, CRLF
+gladoffice convert book.xlsx --to csv --formatted           # the cell text as displayed (82,000 EUR), as the app's Save As
+gladoffice convert book.xlsx --to pdf --sheet Summary       # one sheet; without --sheet every visible sheet
 gladoffice convert preise.csv --to xlsx --region DE         # read 1,5 and 9.3.2016 as Germany writes them
-gladoffice convert book.xlsx --to csv --region DE           # write 1,5 and 9.3.2016, fields split by ; as Excel there
+gladoffice convert book.xlsx --to csv --region DE --formatted  # write 1,5 and 9.3.2016, fields split by ; as Excel there
 gladoffice convert pairs.csv --to xlsx --delimiter comma    # pin the split: auto (default), comma, semicolon, tab
 gladoffice convert prices.csv --to xlsx --decimal comma     # read 1,5 as 1.5: auto (default), point, comma
 gladoffice convert notes.md --to docx|html                  # Mermaid/WaveDrom drawn in a local Chrome (below)
@@ -189,6 +191,7 @@ gladoffice convert novel.epub --to azw3                     # and md/docx→epub
 gladoffice render scan.pdf --out shots/ [--page 3] [--scale 2] [--grid [--cols 4] [--tile 320]]   # PDF pages (PDFium)
 gladoffice render deck.pptx --out shots/ [--page 0]   # slides or .glad pages (0-based, as slides read), drawn in a local Chrome
 gladoffice convert report.docx --to pdf     # and xlsx→pdf: the editor's Export PDF in a local Chrome
+gladoffice convert scan.png --to pdf [--dpi 300] [--page-size fit|a4|letter]   # a page the picture's size at its own dpi (else 96), or fitted on paper
 gladoffice render report.docx --out shots/ # Word or Excel pages, through that PDF
 gladoffice render scan.pdf --out shots/ --rulers [--ruler-grid]   # coordinate rulers in points for an AI
 gladoffice render clip.glad --out shots/ --time 2500   # one frame of a video at 2.5 s, its motion sampled
@@ -204,8 +207,20 @@ gladoffice mcp install all                                  # or one agent: clau
 gladoffice mcp list                                         # `mcp uninstall <agent>` removes the entry
 ```
 
-This release has no 3D commands: `model3d` and its MCP tools exist only in a CLI built
-with `GLADOFFICE_FEATURE_3D=on` (`gladoffice help` lists what a build has).
+3D models in designs, decks and videos work in every build: `design apply` takes
+`addModel3d` (its `src` a model-library id as `model:<id>`, a `.glb` file or a GLB data URL)
+and `setModel3dCamera` (a video's `turn` makes it a turning 3D clip); `render` and the
+exports draw the model. The 3D scene editor's own commands, `model3d` and its MCP tools
+(read and edit a `.glb`, search the model library), exist only in a CLI built with
+`GLADOFFICE_FEATURE_3D=on` (`gladoffice help` lists what a build has).
+
+An MP4 (or WebM, GIF, APNG, WebP) export renders every frame in a local Chrome: about 15
+s per second of 1080p30 film on a loaded desktop (the 2026-12-11 trial: 873 frames, 29 s
+of film, in 444 s); the machine and the content change it. It reports its frames about
+once a second: `frame n/N` on stderr, with `--json` one
+`{"event":"progress","unit":"frame","done":n,"total":N}` line each on stdout before the
+result, which is always the last line, and over MCP `notifications/progress` when the call
+sends `_meta.progressToken`.
 
 ### Results and errors
 
@@ -474,6 +489,35 @@ a `.gladsheet` lists the package's issues first.
 `design write` gives each page the content leaves without a role one by the
 rules. No command sends a decision request.
 
+### Content for `design write`
+
+`--content` is `{"topic"?, "pages": [page, …]}` (or the bare array), one page per
+slide, website page or app screen, by role, never layout (`guide design write-content`
+prints the whole format, from the schema the input is checked against):
+
+- text fields: `role`, `brand`, `eyebrow`, `title`, `subtitle`, `date`, `time`,
+  `location`, `body`, `cta` (a button's text), `price`, `quote`, `attribution`,
+  `contact`, `footer`, `notes` (speaker notes);
+- `ctaLink`: where the button goes, an `https:`, `mailto:` or `tel:` URL or `page:N`
+  (the N-th page given, from 0); without it the template button keeps its page link
+  only while its text names that page, else the link is dropped with the warning
+  `link_dropped` (`detail.droppedLinks`);
+- lists of strings: `bullets`, `nav` (link labels);
+- `stats[]` of `{value, label}`: key figures;
+- `items[]` of `{heading, body, price}`: cards, features, roadmap steps (the date is
+  the `heading`), agenda entries, menu dishes or pricing tiers;
+- `people[]` of `{name, title, body}`: `title` is the job title.
+
+A field that is not one of these is ignored, so extra keys (`id`, `image`) do not stop
+the write, but never silently: the result warns `unknown_field` and lists it in
+`detail.ignored` (`field` with its path, `did_you_mean`, `message`), naming the one
+meant (`people[0].role` → `title`, `items[0].title` → `heading`,
+`items[0].description` → `body`). The result says what did not fit: `unplaced` (text
+in the speaker notes, or on a page added for it outside a deck), `emptySections`
+(template sections left without text), `requested` and `added` (pages added for
+entries that did not fit); with any of the first two, or a check error, it is
+`partial`. `check` counts errors, warnings and notes as `design check` does.
+
 ### Text files
 
 `text apply` ops: `replaceLines { from, to, text }`, `insert { line, text }`,
@@ -533,9 +577,10 @@ There is one tool per command verb, named `<command>_<verb>` (`docs_read`, `docs
 the deck tools and `live_status` / `live_connect`; each parameter comes from the command's
 own option list. Ops, cell lists, specs and Markdown are passed inline. The apply tools
 name no op (`guide <domain>` lists them by group) and the model reads a group's fields
-with the `guide` tool before its first op, so the tool list stays small: 62 tools and about
-71 KB with every library, 58 tools and about 67 KB in the npm package, which carries no
-template, picture or music library (measured 2026-11-19, before `live_connect`). Without a
+with the `guide` tool before its first op, so the tool list stays small: 71 tools and about
+87 KB with every library, 65 tools and about 79 KB in the npm package, which carries no
+template, picture, music or SVG asset library (measured 2026-12-11; `tests/readme-mcp-size.test.ts`
+fails when these numbers go stale). Without a
 library its tools (`design_templates`, `design_pictures`, `music_library_search`,
 `music_library_open`) are not listed and the server's instructions say so (without the
 SVG asset library, `svg_asset_search` and `svg_asset_insert` are not listed either);

@@ -391,7 +391,13 @@ vel     = number                          ; 0 to 1; none: 1
 ```
 
 Pitches are spelled as the bar's key spells them (`pitchName`, the names `music_read`
-shows); any spelling of a pitch reads. A number is written as JSON writes it, rounded to
+shows); any spelling of a pitch reads. A scale note takes its scale name; in a minor key
+the raised sixth and seventh (melodic and harmonic minor) take the scale letter raised,
+so D minor writes C♯ and B♮, G minor F♯ and E♮, G♯ minor F𝄪 (2026-12-11 trial: D minor
+showed C♯ as D♭); any other note takes sharps in a sharp key and flats in a flat key. The
+model keeps MIDI numbers only, so every file, op and import shows this one spelling.
+Steps and ornaments follow it: in D minor C♯ a diatonic step up is D♯ (its offset from the
+key signature kept), a trill on C♯ goes to D and a mordent to B♭. A number is written as JSON writes it, rounded to
 six decimals, and read only in JSON's number syntax (`-?(0|[1-9][0-9]*)(.[0-9]+)?`, then
 an optional exponent): `0x10`, `.5`, `+1`, `01` or `Infinity` is a grammar error. A
 whole number (a voice, a duration, a tuplet, a slur, a verse, a beat, a tremolo, an
@@ -576,7 +582,9 @@ their time signature and key, so the copy opens`.
   not move notes; `transpose` does (in each bar's own key).
 - `setBar {section, bar, key?, timeSig?, partial?, tempo?, ramp?, repeatStart?,
 repeatEnd?, ending?, segno?, jump?, fine?, toCoda?, coda?, tempoAt?}`: `null` (or `false`)
-  removes a field. A change of a bar's length re-fills the bars it now governs, as
+  removes a field. A `ramp` prints its own "rit." (slower) or "accel." (faster) with a
+  dashed line over its bars, so no `setExpression` words are needed for it; its op
+  description and `guide music` say so (2026-12-11 trial: an agent added the words too). A change of a bar's length re-fills the bars it now governs, as
   `setGlobal` does. A length change (time signature, here or in `setGlobal`, or `partial`)
   that would leave a mid-bar tempo (`tempoAt`) at or past a bar's new end is refused
   (coordinator, 2026-12-04; until then it wrote a score that no longer opened): "A bar 2:
@@ -738,7 +746,9 @@ selectLyricVersion are checked as the file is`.
   symbol (its root and slash bass spelled in the bar's new key); the global key and every
   bar's key change. A new key takes the tonic with the fewest accidentals: C, D♭, D, E♭,
   E, F, F♯, G, A♭, A, B♭, B in major and C, C♯, D, E♭, E, F, F♯, G, G♯, A, B♭, B in minor.
-  Auto tracks follow the chords. A note moved outside MIDI 0–127 rejects the batch.
+  Auto tracks follow the chords. A note moved outside MIDI 0–127 rejects the batch. A title
+  that names the old key ("Minuet in G minor", "Sonata in E♭ major", "in Bb") names the
+  new one ("in A minor"); a title without it stays as it is.
 - `setGlobal {bpm}` scales the written tempos (owner decision, 2026-12-03; until then it
   set the song's tempo only): every bar `tempo`, ramp target (`ramp.bpm`) and mid-bar
   tempo (`tempoAt`) in every section becomes tempo × new ÷ old, rounded to the nearest
@@ -893,7 +903,10 @@ halving after doubling gives the song back`.
   lands. Interchange:
   - **MusicXML** writes every part's (or staff's) clef, set or chosen, in its first
     measure (`<clef>` G 2, F 4, C 3, C 4) and reads the first clef of each part and staff
-    back; a read clef the automatic choice would give anyway is not stored. Other clefs
+    back: a bass, alto or tenor clef is stored, a treble clef only where the automatic
+    choice would differ (2026-12-11 trial: a piano's left hand set to the bass clef came
+    back without it, so its clef followed the notes again). MusicXML cannot tell a chosen
+    clef from a set one, so a chosen bass clef comes back set. Other clefs
     (G 1, F 3, C 1, C 2, C 5, octave clefs), clef changes inside the piece and TAB stay
     unread, as before: the track's clef is then chosen.
   - **ABC** reads `clef=` (and the bare words `treble`, `bass`, `alto`, `tenor`) on a

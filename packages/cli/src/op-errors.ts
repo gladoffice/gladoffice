@@ -90,7 +90,8 @@ export function classifyOpError(index: number, op: string, raw: string): OpFailu
     f.code = 'unknown_op'
     if (supported) {
       f.supported = supported
-      const guess = didYouMean(op, supported)
+      // a shortened name (setHeading) is a prefix of the real one (setHeadingLevel)
+      const guess = closestField(op, supported)
       if (guess) f.did_you_mean = guess
     }
   } else if (range) {

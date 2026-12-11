@@ -215,6 +215,13 @@ export function assets(hosted = hostedFonts) {
     // unmodified; its licence travels with it, the source offer is in NOTICE)
     [join(repo, 'packages/audio-core/src/encoders/fdk_aac.wasm'), 'fdk_aac.wasm'],
     [join(repo, 'tools/aac-wasm/LICENSE-FDK-AAC.txt'), 'fdk_aac-LICENSE.txt'],
+    // the image editor's AVIF encoder, for image apply and convert --to avif (src/resources.ts)
+    [join(repo, 'node_modules/@jsquash/avif/codec/enc/avif_enc.wasm'), 'avif_enc.wasm'],
+    // libavif and libaom (BSD-2, with AOM's patent licence) travel with the encoder built from them
+    ...['libavif-LICENSE.txt', 'libaom-LICENSE.txt', 'libaom-PATENTS.txt'].map((name) => [
+      join(repo, 'tools/web-notices/licenses', name),
+      name,
+    ]),
     // the music font the score export draws as paths (SIL OFL 1.1), with its licence
     [bravura('bravura.woff2'), 'bravura.woff2'],
     [bravura('LICENSE.txt'), 'bravura-LICENSE.txt'],
@@ -370,9 +377,17 @@ function styleData() {
   if (!existsSync(join(stylepick, 'dist/static', hash(), 'prompt', 'en'))) {
     // The style prompts need each named family's face metadata to list its downloads.
     const prompts = JSON.parse(readFileSync(join(stylepick, 'data/google-fonts.json'), 'utf8'))
-    const { families } = JSON.parse(readFileSync(join(hostedFonts, 'manifest.json'), 'utf8'))
-    for (const name of Object.keys(prompts))
+    const manifest = join(hostedFonts, 'manifest.json')
+    requireFontInput(manifest)
+    const { families } = JSON.parse(readFileSync(manifest, 'utf8'))
+    for (const name of Object.keys(prompts)) {
+      // a manifest fetched before the family was hosted has no entry for it
+      if (!families[name])
+        throw new Error(
+          `${manifest} has no entry for "${name}". Run \`bun run assets:fetch --replace --group fonts\` at the repository root.`,
+        )
       requireFontInput(join(hostedFonts, families[name].slug, 'faces.json'))
+    }
     const made = spawnSync('bun', ['tools/engine/build-static.ts'], {
       cwd: stylepick,
       stdio: ['ignore', 'ignore', 'inherit'],
@@ -388,7 +403,8 @@ async function bundle() {
   if (missing.length) {
     throw new Error(
       `missing build inputs:\n${missing.map(([from]) => `  ${from}`).join('\n')}\n` +
-        'run `bun run build:wasm` at the repository root for the spreadsheet engine and the image tracer',
+        'run `bun run build:wasm` at the repository root for the spreadsheet engine and the image tracer ' +
+        '(it needs the Rust wasm32 toolchain; or copy the generated/ folders from a checkout that has them)',
     )
   }
   // before the bundle: stylepick's build may write the data hash the bundle inlines

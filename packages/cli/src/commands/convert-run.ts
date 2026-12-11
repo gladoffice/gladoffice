@@ -468,6 +468,7 @@ async function produce(
       const { text, warnings, ...detail } = await sheetToCsv(input, {
         sheet: flagString(args, 'sheet'),
         format: to as 'csv' | 'tsv' | 'json',
+        formatted: flagBool(args, 'formatted'),
       })
       for (const warning of warnings ?? []) ctx.warn(warning)
       // UTF-8 BOM, as the app writes CSV and TSV, so Excel opens the file without a wizard;

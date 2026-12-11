@@ -44,6 +44,7 @@ import {
 import { beatGrid } from '../video/beats'
 import { DUCK_AMOUNT, DUCK_ATTACK, DUCK_RELEASE, fitDuck } from '../video/duck'
 import { autoSteps, retime } from '../video/retime'
+import { playable } from '../video/media-clip'
 import { audioLanes, sceneBlocks, sceneRows } from '../video/rows'
 import { dropDesignOpGroup, registerDesignOpGroup, type DesignOpGroup } from './design-ops'
 import {
@@ -141,9 +142,20 @@ const clipFields = {
 
 const SCHEMAS = {
   setSceneLength: z
-    .object({ op: z.literal('setSceneLength'), page: pageRef, length: ms('the scene length') })
+    .object({
+      op: z.literal('setSceneLength'),
+      page: pageRef,
+      length: ms('the scene length').optional(),
+      clip: elementId
+        .optional()
+        .describe(
+          'instead of length: a video or audio element on this scene; the scene ends where it stops playing ((source − offset) / rate after its start)',
+        ),
+    })
     .strict()
-    .describe(`How long a scene plays (${SCENE_MIN}-${SCENE_MAX} ms; the video at most 30 min)`),
+    .describe(
+      `How long a scene plays (${SCENE_MIN}-${SCENE_MAX} ms; the video at most 30 min): length, or clip to end it with a clip`,
+    ),
   setElementTime: z
     .object({
       op: z.literal('setElementTime'),
@@ -227,6 +239,17 @@ function inRange(value: number, min: number, max: number, what: string): void {
   throw new OpError(`${what} ${value} is outside ${min}-${max} ms`, 'out_of_range', {
     valid_range: [min, max],
   })
+}
+
+/** a clip on `page` and where it stops playing on the scene's clock (setSceneLength clip) */
+function endingClip(doc: ArtboardDocument, page: Page, id: string) {
+  const { el, page: on } = element(doc, id)
+  if (on !== page) throw new OpError(`"${id}" is not on this scene`)
+  if (el.type !== 'media') throw new OpError(`"${id}" is no video or audio element`)
+  const plays = playable(el)
+  if (!Number.isFinite(plays))
+    throw new OpError(`"${id}" ${el.loop ? 'loops' : 'has no known length'}: give length instead`)
+  return { el, end: Math.round((el.time?.start ?? 0) + plays) }
 }
 
 /** the source of an addAudioClip op as the host must read it, or null for a built-in sound */
@@ -388,15 +411,21 @@ function applyVideoOp(
   switch (op.op) {
     case 'setSceneLength': {
       const page = doc.pages[pageIndex(doc, op.page)]!
+      if ((op.length === undefined) === (op.clip === undefined))
+        throw new OpError('setSceneLength takes length or clip, one of them')
+      const clip = op.clip === undefined ? undefined : endingClip(doc, page, op.clip)
+      const length = clip ? clip.end : op.length!
       // the whole video stays within 30 minutes
       const others = videoLength({ pages: doc.pages.filter((p) => p !== page) })
       inRange(
-        op.length,
+        length,
         SCENE_MIN,
         page.hidden ? SCENE_MAX : Math.min(SCENE_MAX, VIDEO_MAX - others),
         'length',
       )
-      page.advanceAfter = clampSceneLength(op.length)
+      page.advanceAfter = clampSceneLength(length)
+      // the clip shows to the new end
+      if (clip?.el.time) clip.el.time = { ...clip.el.time, end: page.advanceAfter }
       return { op: op.op, page: page.id }
     }
     case 'setElementTime': {

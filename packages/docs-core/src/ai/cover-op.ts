@@ -4,7 +4,12 @@
 // Loaded on use with the other more-ops (more-op-catalog.ts): the gallery stays out of first open.
 import type { MoreOpRun } from './more-op-catalog'
 import { validateShape } from './ops/validate'
-import { COVER_PRESETS, setCoverPageTr, type CoverPreset } from '../editor/cover-pages'
+import {
+  COVER_PRESETS,
+  coverPageRange,
+  setCoverPageTr,
+  type CoverPreset,
+} from '../editor/cover-pages'
 import { t } from '../i18n/locale'
 
 /**
@@ -67,8 +72,19 @@ export const COVER_PAGE_RUN: MoreOpRun = {
   },
   apply(op, env) {
     const found = COVER_PRESETS.find((preset) => preset.id === op.preset)
+    const before = env.tr.doc.childCount
     if (!setCoverPageTr(env.tr, found ? withTexts(found, op) : null))
       throw new Error('setCoverPage: the document has no gallery cover page to remove')
-    return { op: op.op, matched: 1, changed: 1, skippedProtected: 0 }
+    const cover = coverPageRange(env.tr.doc)
+    let blocks = 0
+    env.tr.doc.forEach((node, pos) => {
+      if (cover && pos >= cover.from && pos < cover.to) blocks++
+    })
+    const moved = env.tr.doc.childCount - before
+    const shift = `the blocks after it moved by ${moved > 0 ? '+' : ''}${moved}`
+    const report = found
+      ? `the "${found.id}" cover is blocks 0-${blocks - 1} (${blocks - 1} cover paragraphs, then a page break); ${shift}`
+      : `removed the cover page; ${shift}`
+    return { op: op.op, matched: 1, changed: 1, skippedProtected: 0, report }
   },
 }

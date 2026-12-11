@@ -40,7 +40,7 @@ export const DESIGN_EXPORTS: ExportArea = {
   notes: [
     "glad,pptx → pdf, png, jpg (the app's export, local Chrome; png/jpg: a file per page)",
     'glad,pptx → svg (one page: the file; several: <stem>-svg.zip), docx (Design → Word)',
-    'glad,pptx → mp4, webm (video), gif, apng, webp (animated pictures): --fps, --resolution',
+    'glad,pptx → mp4, webm (video), gif, apng, webp (animated pictures): --fps, --resolution. Rendering takes about 15 s per second of 1080p30 film (the machine and the content change it); progress: `frame n/N` on stderr, with --json `{"event":"progress"}` lines before the result, over MCP notifications/progress when the call sends a progressToken',
     "glad → srt, vtt (a video's captions, as Export subtitles writes them; no browser)",
     'glad → pptx (decks and designs); glad,pptx → html (the website: a folder zip for a site or app, else one file)',
     'glad,pptx → hyperframes: a HyperFrames video composition, not a website; glad → zip is its alias, pptx (pptm, potx) → zip the slide pictures (PNG) in one zip',

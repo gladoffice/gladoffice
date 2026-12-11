@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
-import { pictureFormat, repairPackage, type ConvertPicture } from '../src/index'
+import { pictureFit, pictureFormat, repairPackage, type ConvertPicture } from '../src/index'
 
 const CT = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="webp" ContentType="image/webp"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>`
 const ROOT_RELS = `<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`
@@ -98,5 +98,20 @@ describe('pictures', () => {
     const out = unzipSync(await repairPackage(bytes, 'docx', { convertPicture: fake }))
     expect(out['word/media/a-1.png']).toEqual(PNG)
     expect(strFromU8(out['word/_rels/document.xml.rels']!)).toContain('Target="media/a-1.png"')
+  })
+})
+
+describe('pictureFit', () => {
+  it('a picture is fitted only when it is more than twice its displayed size', () => {
+    expect(pictureFit({ width: 2400, height: 1600 }, { width: 336, height: 224 })).toEqual({
+      width: 672,
+      height: 448,
+    })
+    expect(pictureFit({ width: 600, height: 1000 }, { width: 336, height: 224 })).toEqual({
+      width: 672,
+      height: 448,
+    })
+    expect(pictureFit({ width: 672, height: 448 }, { width: 336, height: 224 })).toBeNull()
+    expect(pictureFit({ width: 100, height: 100 }, { width: 336, height: 224 })).toBeNull()
   })
 })

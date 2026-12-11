@@ -8,6 +8,7 @@ import {
   PROVIDER_API_ORIGINS,
   readAddedHosts,
 } from '@gladoffice/ai-web/connect-hosts'
+import { appIpc } from '@gladoffice/platform/desktop-window'
 
 type Env = Record<string, string | boolean | undefined>
 
@@ -37,16 +38,7 @@ export function connectSources(env: Env, page: string, added: readonly string[])
 
 /** on the web only: not on the dev server, not in the desktop or mobile app (their own CSP and IPC) */
 export function narrows(env: Env): boolean {
-  if (env.DEV) return false
-  const tauri = (w: unknown) =>
-    !!(w as { __TAURI_INTERNALS__?: unknown } | null)?.__TAURI_INTERNALS__
-  if (tauri(globalThis)) return false
-  try {
-    if (tauri((globalThis as { top?: unknown }).top)) return false
-  } catch {
-    /* a frame of another origin: not the app's */
-  }
-  return true
+  return !env.DEV && !appIpc()
 }
 
 export function installConnectMeta(env: Env): void {

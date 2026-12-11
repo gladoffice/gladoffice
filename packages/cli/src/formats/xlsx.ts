@@ -63,6 +63,8 @@ export interface OpenedWorkbook {
   activeTab: number
   definedNames?: { name: string; formula: string }[]
   styles?: CellStyle[]
+  /** the formats conditional format rules apply, by dxfIndex */
+  dxfStyles?: CellStyle[]
   /** #RRGGBB in theme index order [lt1, dk1, lt2, dk2, accent1-6, hlink, folHlink] */
   themeColors?: string[]
   visuals?: {
@@ -101,7 +103,16 @@ export interface RangeResult {
   rows?: { row: number; styleIndex?: number; height?: number; hidden?: boolean }[]
   merges?: CellArea[]
   hyperlinks?: unknown[]
-  conditionalRules?: unknown[]
+  conditionalRules?: {
+    ranges: CellArea[]
+    ruleType: string
+    operator?: string
+    formulas: string[]
+    text?: string
+    dxfIndex?: number
+    colors: string[]
+    iconSetName?: string
+  }[]
   autoFilter?: CellArea | null
   dataValidations?: FileDvRule[]
   /** the sidecar indexes worksheets in the background and answers with what is ready so far */

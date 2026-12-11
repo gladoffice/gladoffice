@@ -17,12 +17,13 @@ import {
   type Item,
   type TextInfo,
 } from './critic-base'
-import { checkContrast } from './critic-contrast'
+import { checkContrast, checkFormContrast } from './critic-contrast'
 import { checkStyle } from './critic-style'
 import { checkCovered, checkCrossing, checkOverlaps } from './critic-overlap'
 import {
   checkAlignment,
   checkEmpty,
+  checkEmptySections,
   checkFontsAndColors,
   checkGaps,
   checkHollow,
@@ -118,11 +119,13 @@ export function critiqueDesign(doc: ArtboardDocument, opts: CriticOptions): Crit
       checkOrphans(c, t, body)
       checkKinsoku(c, t)
     }
+    for (const it of items) if (it.el.type === 'form') checkFormContrast(c, it)
     checkOverlaps(c, hidden)
     checkAlignment(c, textOf)
     checkGaps(c)
     checkEmpty(c, textOf)
     checkHollow(c, textOf)
+    checkEmptySections(c)
     checkFontsAndColors(c)
     checkPictures(c)
     if (linked) checkUnlinked(c, linked)

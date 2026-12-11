@@ -143,4 +143,71 @@ describe('docs block ids', () => {
     ).toBe(0)
     expect((await read(path)).find((i) => i.text === 'Added.')?.id).toBe(added.id)
   })
+
+  it('a table keeps its id through table ops in separate batches', async () => {
+    const path = await docFrom('# Report\n\n| a | b |\n| - | - |\n| 1 | 2 |\n\nAfter.\n')
+    const table = (await read(path)).find((i) => i.type === 'table')!
+    expect(table.id).toMatch(ID)
+    const target = { id: table.id }
+    const fill = [{ op: 'setTableCellFormat', target, range: { row: 0, col: 0 }, fill: '#1F4E79' }]
+    expect((await apply(path, fill)).code).toBe(0)
+    const layout = [{ op: 'setTableLayout', target, autoFit: 'window', repeatHeaderRows: 1 }]
+    const r = await apply(path, layout)
+    expect(r.code, r.stdout).toBe(0)
+    expect((await read(path)).find((i) => i.type === 'table')?.id).toBe(table.id)
+  })
+
+  it('addComment, insertFootnote, insertChart and insertPicture take a block id', async () => {
+    const path = await docFrom('# Report\n\nIntro text.\n\nClosing words.\n')
+    const items = await read(path)
+    const intro = items.find((i) => i.text === 'Intro text.')!.id
+    const closing = items.find((i) => i.text === 'Closing words.')!.id
+    const png =
+      'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGP8z8DAwMDAxMDAwMDAAAANHQEDK+mmyAAAAABJRU5ErkJggg=='
+    const r = await apply(path, [
+      {
+        op: 'insertChart',
+        kind: 'bar',
+        categories: ['a'],
+        series: [{ values: [1] }],
+        afterBlockId: intro,
+      },
+      { op: 'insertPicture', url: png, width: '20px', altText: 'A dot', afterBlockId: intro },
+      { op: 'addComment', blockId: closing, comment: 'Check this.' },
+      { op: 'insertFootnote', blockId: closing, afterText: 'Closing', text: 'A note.' },
+    ])
+    expect(r.code, r.stdout).toBe(0)
+    const after = await read(path)
+    const at = after.findIndex((i) => i.id === intro)
+    const [picture, chart] = after.slice(at + 1, at + 3) as Array<Item & Record<string, unknown>>
+    expect(chart?.kind).toBe('chart')
+    // docs read shows a picture's size, wrap and alt text
+    expect(picture).toMatchObject({
+      kind: 'image',
+      picture: { widthPx: 20, heightPx: 20, wrap: 'inline', alt: 'A dot' },
+    })
+    const comments = await run(['docs', 'read', path, '--comments', '--json'])
+    expect(comments.stdout).toContain('Check this.')
+    const unknown = await apply(path, [{ op: 'addComment', blockId: '0000ABCD', comment: 'x' }])
+    expect(unknown.json().detail.failures[0]).toMatchObject({ index: 0, code: 'target_not_found' })
+  })
+
+  it('setCoverPage gives the cover fresh ids, never those of the blocks it replaced', async () => {
+    const path = await docFrom('Old title\n\nOld subtitle\n\n# Report\n\nIntro text.\n')
+    const before = (await read(path)).map((i) => i.id)
+    const r = await apply(path, [
+      { op: 'deleteBlocks', target: { blockIndexes: [0, 1] } },
+      { op: 'setCoverPage', preset: 'annual', title: 'Coastal', subtitle: 'Review' },
+    ])
+    expect(r.code, r.stdout).toBe(0)
+    // setCoverPage says what it made
+    expect(r.stdout).toMatch(/op #1 setCoverPage: the \\"annual\\" cover is blocks 0-\d+/)
+    const after = await read(path)
+    const cover = after.slice(
+      0,
+      after.findIndex((i) => i.text === 'Report'),
+    )
+    expect(cover.length).toBeGreaterThan(2)
+    for (const block of cover) expect(before).not.toContain(block.id)
+  })
 })

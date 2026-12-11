@@ -19,7 +19,7 @@
     "**/fixtures/**",
     "**/vendor/**",
     "**/*.d.ts",
-    "apps/desktop/src-tauri/**",
+    "apps/mobile/src-tauri/**",
     "packages/templates/**",
     "packages/docx-engine/**",
     "packages/pptx-engine/**",

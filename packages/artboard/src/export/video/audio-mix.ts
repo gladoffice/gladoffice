@@ -25,6 +25,24 @@ export interface AudioJob {
   frames: number
   /** the limiter's ceiling (absent: full scale); a loudness-normalised mix's (audio-master.ts) */
   ceiling?: number
+  /** a loudness-normalised mix's gain for each `ENVELOPE_BLOCK` frames (audio-master.ts) */
+  envelope?: Float32Array
+}
+
+/** the frames one gain of an envelope covers: 5 ms */
+export const ENVELOPE_BLOCK = 240
+
+/**
+ * the envelope's gain at frame `f`: each block's edges take the lower of the gains on
+ * either side and the gain glides between them, so no frame gets more than its own
+ * block's gain and the gain never steps
+ */
+function envelopeAt(envelope: Float32Array, f: number): number {
+  const b = Math.min(envelope.length - 1, Math.floor(f / ENVELOPE_BLOCK))
+  const own = envelope[b]!
+  const start = Math.min(own, envelope[b - 1] ?? own)
+  const end = Math.min(own, envelope[b + 1] ?? own)
+  return start + ((end - start) * (f - b * ENVELOPE_BLOCK)) / ENVELOPE_BLOCK
 }
 
 /**
@@ -68,9 +86,9 @@ function duckAt(points: readonly (readonly [number, number])[], f: number, at: {
  * The mix's frames [`from`, `from + length`) of a video `total` frames long, as two
  * channels: each sound from its start for its duration (the source once when it has
  * none; a looped one repeats its source), from `offset` into its source, at its volume
- * with linear fades in and out and its duck envelope, summed and soft-limited under
- * `ceiling` (full scale when absent; `limit` false leaves the sum as it is, for measuring).
- * Frames past `total` are silent.
+ * with linear fades in and out and its duck envelope, summed, times `envelope` when given,
+ * and soft-limited under `ceiling` (full scale when absent; `limit` false leaves the sum as
+ * it is, for measuring). Frames past `total` are silent.
  */
 export function mixWindow(
   sounds: readonly PlannedSound[],
@@ -80,6 +98,7 @@ export function mixWindow(
   total: number,
   ceiling = 1,
   limit = true,
+  envelope?: Float32Array,
 ): [Float32Array, Float32Array] {
   const left = new Float32Array(length)
   const right = new Float32Array(length)
@@ -113,6 +132,12 @@ export function mixWindow(
       right[f - from]! += r[k]! * g
     }
   }
+  if (envelope?.length)
+    for (let i = 0; i < length; i++) {
+      const g = envelopeAt(envelope, from + i)
+      left[i]! *= g
+      right[i]! *= g
+    }
   if (limit)
     for (let i = 0; i < length; i++) {
       left[i] = softLimit(left[i]!, ceiling)

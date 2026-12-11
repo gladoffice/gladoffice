@@ -5,12 +5,13 @@
  * (exports/image.ts). PNG (pngjs), PSD with its layers (ag-psd), TIFF (UTIF.js), TGA and
  * GIF are read in plain JavaScript; JPEG, WebP, BMP and AVIF by the browser's decoder in the
  * local browser (formats/image-browser.ts). Out: PNG (with a palette by our own indexed PNG
- * writer), WebP lossless (our own VP8L writer), GIF, TIFF, PSD, TGA and BMP here; JPEG and
+ * writer), WebP lossless (our own VP8L writer), GIF, TIFF, PSD, TGA, BMP and AVIF (the app's
+ * WebAssembly encoder) here; JPEG and
  * lossy WebP by the app's canvas encoder in the local browser. The save options are the
  * app's (src/formats/save-options.ts).
  */
 import { createHash } from 'node:crypto'
-import { mkdirSync } from 'node:fs'
+import { mkdirSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { basename, dirname, extname, join } from 'node:path'
 import { PNG } from 'pngjs'
@@ -18,13 +19,15 @@ import { flagBool, flagString, type ParsedArgs } from '../args'
 import { extension, readInput, writeOutput } from '../fs'
 import type { CommandContext } from '../registry'
 import { CliError, EXIT } from '../result'
+import { avifWasmPath } from '../resources'
 import type { LayerData } from '@gladoffice/image-editor/codec'
+import { startOptions } from '@gladoffice/image-editor/formats/save-options'
 import type { PictureDoc } from '@gladoffice/image-editor/doc'
 import type { Pixels } from '@gladoffice/image-editor/pixels'
 import type { PictureBrowser } from './image-browser'
 
 type PictureFormat = 'png' | 'psd' | 'tiff' | 'tga' | 'gif' | 'jpeg' | 'webp' | 'bmp' | 'avif'
-type Writable = Exclude<PictureFormat, 'avif'>
+type Writable = PictureFormat
 
 /** what each output extension is written as */
 export const WRITES: Readonly<Record<string, Writable>> = {
@@ -38,6 +41,7 @@ export const WRITES: Readonly<Record<string, Writable>> = {
   psd: 'psd',
   tga: 'tga',
   bmp: 'bmp',
+  avif: 'avif',
 }
 /** the formats read without a browser */
 const PLAIN = new Set<PictureFormat>(['png', 'psd', 'tiff', 'tga', 'gif'])
@@ -205,8 +209,8 @@ export function saveFlags(args: ParsedArgs, target: Writable): SaveFlags {
   const colors = number('colors', 0, 256)
   const name = NAMES[target]
   if (lossless && target !== 'webp') throw refuse(`--lossless applies to WebP only, not ${name}`)
-  if (quality !== undefined && target !== 'jpeg' && target !== 'webp')
-    throw refuse(`--quality applies to JPEG and WebP only, not ${name}`)
+  if (quality !== undefined && target !== 'jpeg' && target !== 'webp' && target !== 'avif')
+    throw refuse(`--quality applies to JPEG, WebP and AVIF only, not ${name}`)
   if (quality !== undefined && lossless)
     throw refuse('--quality applies to lossy WebP: leave it out with --lossless')
   if (colors !== undefined && target !== 'png' && target !== 'gif')
@@ -231,6 +235,7 @@ export function savedAs(
 ): Record<string, unknown> {
   if (target === 'jpeg' || (target === 'webp' && !flags.lossless))
     return { format: NAMES[target], quality: flags.quality ?? quality }
+  if (target === 'avif') return { format: 'AVIF', quality: flags.quality ?? AVIF_START }
   if (target === 'webp') return { format: 'WebP', lossless: true }
   if (target === 'png' && flags.colors)
     return { format: 'PNG', colors: flags.colors, dither: !!flags.dither }
@@ -251,7 +256,7 @@ export async function encodePicture(
    */
   source: Uint8Array,
 ): Promise<Uint8Array> {
-  const flat = doc.flatten()
+  const flat = (await import('@gladoffice/image-editor/pixels')).withoutHiddenColour(doc.flatten())
   switch (target) {
     case 'png': {
       const png = flags.colors
@@ -294,7 +299,24 @@ export async function encodePicture(
       return (await import('@gladoffice/image-editor/formats/bmp')).encodeBmp(flat)
     case 'psd':
       return psdBytes(doc, flat)
+    case 'avif':
+      return avifFile(flat, flags.quality ?? AVIF_START)
   }
+}
+
+/** where the Save As card starts AVIF */
+const AVIF_START = startOptions('image/avif').quality!
+
+/** AVIF by the app's own WebAssembly encoder (jSquash's libavif build), here without a browser */
+async function avifFile(p: Pixels, quality: number): Promise<Uint8Array> {
+  const wasm = avifWasmPath()
+  if (!wasm)
+    throw new CliError(EXIT.conversion, 'the AVIF encoder (avif_enc.wasm) is missing', undefined, {
+      reason: 'conversion_failed',
+      suggestion: 'reinstall the package, or write another format',
+    })
+  const { avifBytes } = await import('@gladoffice/image-editor/formats/avif-encode')
+  return avifBytes(p, quality, new Uint8Array(readFileSync(wasm)))
 }
 
 /** where the Save As card starts JPEG and WebP (save-options.ts) */

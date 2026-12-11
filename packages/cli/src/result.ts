@@ -176,6 +176,8 @@ export interface CommandResult {
   outputPath?: string
   detail?: Record<string, unknown>
   warnings?: Warning[]
+  /** human output: the summary says it all (a table), the detail is for --json */
+  summaryOnly?: true
 }
 
 /**
@@ -244,7 +246,7 @@ export function formatHuman(r: CommandResult): string {
   for (const w of r.warnings ?? []) {
     lines.push(`  warning: ${w.message}${w.suggestion ? ` (${w.suggestion})` : ''}`)
   }
-  if (r.detail) {
+  if (r.detail && !r.summaryOnly) {
     for (const [key, value] of Object.entries(r.detail)) {
       if (key === 'batch') {
         lines.push(batchLine(value))

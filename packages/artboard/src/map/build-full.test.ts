@@ -1,0 +1,187 @@
+// SPDX-License-Identifier: Apache-2.0
+// The full map (docs/spec/map-element.md, 7): camera, vehicles, route styles, values.
+import { describe, expect, it } from 'vitest'
+import { createDocument } from '../utils/factory'
+import type { CanvasElement, GroupElement, ImageElement, ShapeElement } from '../types'
+import { createMap, rebuildMap } from './build'
+import { GEO } from './fixtures/geo'
+import { parseGladOfficeFile, serializeDoc } from '../export/gladoffice-file'
+import { themeOf } from '../utils/theme'
+import { mixColors } from '../utils/color'
+
+const all = (g: GroupElement): CanvasElement[] =>
+  g.children.flatMap((c) => (c.type === 'group' && c.name === 'View' ? [c, ...c.children] : [c]))
+const part = (g: GroupElement, name: string) => all(g).find((c) => c.name === name)!
+
+const trip = (more: object = {}) =>
+  createMap(
+    {},
+    GEO,
+    {
+      region: 'world',
+      places: [
+        { name: 'Paris', lat: 48.86, lon: 2.35 },
+        { name: 'Rome', lat: 41.9, lon: 12.5 },
+      ],
+      routes: [{ from: 'Paris', to: 'Rome' }],
+      ...more,
+    },
+    { x: 0, y: 0, width: 1000, height: 500 },
+  )
+
+describe('the full map', () => {
+  it('a camera puts the parts in a clipped View group that zooms to its stops', () => {
+    const map = trip({
+      camera: [
+        { view: 'world' },
+        { view: { country: 'FRA' }, at: 500, duration: 2000, easing: 'linear' },
+        { view: { lat: 41.9, lon: 12.5, zoom: 20 }, duration: 1000 },
+      ],
+    })
+    expect(map.clipShape).toEqual({ inset: [0, 0, 0, 0] })
+    const view = map.children[0] as GroupElement
+    expect(view).toMatchObject({ type: 'group', name: 'View', x: 0, y: 0, width: 1000 })
+    expect(view.children.map((c) => c.name)).toContain('Route: Paris → Rome')
+    const a = view.animation!
+    expect(a).toMatchObject({ effect: 'keyframes', trigger: 'auto', delay: 0 })
+    // the second move starts 500 ms after the first ends
+    expect(a.duration).toBe(500 + 2000 + 500 + 1000)
+    const kf = JSON.parse(a.params!.kf as string) as {
+      offset: number
+      scale: number
+      x: number
+      y: number
+    }[]
+    expect(kf[0]).toMatchObject({ offset: 0, scale: 1, x: 0, y: 0 })
+    const last = kf.at(-1)!
+    expect(last.offset).toBe(1)
+    expect(last.scale).toBeCloseTo(20, 1)
+    // Rome ends at the map's centre: its point moved by the scale about the centre
+    const rome = part(map, 'Marker: Rome')
+    const cx = rome.x + rome.width / 2
+    expect(500 + (cx - 500) * last.scale + last.x).toBeCloseTo(500, 0)
+    // France in the middle: zoomed in, less than on Rome
+    const mid = kf.find((k) => k.offset === 2500 / a.duration)!
+    expect(mid.scale).toBeGreaterThan(2)
+    expect(mid.scale).toBeLessThan(last.scale)
+    // the view's step comes before the parts' first
+    const orders = all(map).flatMap((c) => (c !== view && c.animation ? [c.animation.order] : []))
+    expect(a.order).toBeLessThan(Math.min(...orders))
+    // without a camera: no View, no clip, the same part ids
+    const routeId = part(map, 'Route: Paris → Rome').id
+    delete map.map!.camera
+    rebuildMap({}, map, GEO)
+    expect(map.children.some((c) => c.name === 'View')).toBe(false)
+    expect(map.clipShape).toBeUndefined()
+    expect(part(map, 'Route: Paris → Rome').id).toBe(routeId)
+  })
+
+  it('a vehicle rides its route with a synced path step', () => {
+    const map = trip({ routes: [{ from: 'Paris', to: 'Rome', vehicle: 'plane' }] })
+    const route = part(map, 'Route: Paris → Rome')
+    const plane = part(map, 'Vehicle: Paris → Rome') as ImageElement
+    expect(plane.type).toBe('image')
+    expect(plane.generated).toMatchObject({ kind: 'icon', name: 'plane' })
+    expect(plane.src).toMatch(/^data:image\/svg\+xml/)
+    expect(route.animation!.params).toMatchObject({ follower: 'none' })
+    expect(plane.animation).toMatchObject({
+      effect: 'path',
+      sync: route.id,
+      duration: route.animation!.duration,
+      easing: 'glide',
+      params: { orient: true, facing: -45 },
+    })
+    // the path ends at Rome, from the plane's centre on Paris
+    const end = plane.animation!.path!.match(/(-?[\d.]+) (-?[\d.]+)$/)!.map(Number)
+    const rome = part(map, 'Marker: Rome')
+    expect(plane.x + plane.width / 2 + end[1]!).toBeCloseTo(rome.x + rome.width / 2, -1)
+    expect(plane.y + plane.height / 2 + end[2]!).toBeCloseTo(rome.y + rome.height / 2, -1)
+    // a car stays upright
+    map.map!.routes![0]!.vehicle = 'car'
+    rebuildMap({}, map, GEO)
+    expect(part(map, 'Vehicle: Paris → Rome').animation!.params).toBeUndefined()
+  })
+
+  it('a route keeps its own colour, width, dashes, arrow and timing', () => {
+    const map = trip({
+      places: [
+        { name: 'Paris', lat: 48.86, lon: 2.35 },
+        { name: 'Rome', lat: 41.9, lon: 12.5 },
+        { name: 'Cairo', lat: 30.04, lon: 31.24 },
+      ],
+      routes: [
+        { from: 'Paris', to: 'Rome', color: '#ff0000', width: 7, dash: 'dashed', arrow: true },
+        { from: 'Rome', to: 'Cairo', duration: 4000, delay: 1000 },
+      ],
+    })
+    const first = part(map, 'Route: Paris → Rome') as ShapeElement
+    expect(first).toMatchObject({ stroke: '#ff0000', strokeWidth: 7, strokeStyle: 'dashed' })
+    const arrow = part(map, 'Arrow: Paris → Rome') as ShapeElement
+    expect(arrow).toMatchObject({ type: 'shape', fill: '#ff0000' })
+    expect(arrow.animation).toMatchObject({ effect: 'scale-in', sync: first.id })
+    const second = part(map, 'Route: Rome → Cairo') as ShapeElement
+    expect(second.stroke).not.toBe('#ff0000')
+    expect(second.animation).toMatchObject({ duration: 4000, delay: 1000 })
+    // a change applies to the kept step
+    map.map!.routes![1]!.duration = 3000
+    rebuildMap({}, map, GEO)
+    expect(part(map, 'Route: Rome → Cairo').animation).toMatchObject({
+      duration: 3000,
+      delay: 1000,
+    })
+    expect(part(map, 'Route: Rome → Cairo').id).toBe(second.id)
+  })
+
+  it("values fill the countries on the theme's scale with a legend", () => {
+    const map = trip({ values: { FRA: 10, ITA: 50, BRA: 30 } })
+    const names = all(map).map((c) => c.name)
+    const land = names.indexOf('Land')
+    expect(names.indexOf('Values 1')).toBeGreaterThan(land)
+    const c = themeOf({}).colors
+    const lowest = part(map, 'Values 1') as ShapeElement
+    const highest = part(map, `Values ${names.filter((n) => n?.startsWith('Values ')).length}`)
+    expect(lowest.fill).toBe(mixColors(c.accent1, c.lt1, 0.8))
+    expect((highest as ShapeElement).fill).toBe(c.accent1)
+    expect(lowest.animation).toMatchObject({ effect: 'fade' })
+    const legend = part(map, 'Legend') as GroupElement
+    expect(legend.type).toBe('group')
+    expect(legend.y + legend.height).toBeLessThanOrEqual(map.height)
+    expect(JSON.stringify(legend.children)).toContain('10')
+  })
+
+  it('a full map survives save and reopen', () => {
+    const doc = createDocument({ width: 1200, height: 700 })
+    doc.pages[0]!.elements = [
+      trip({
+        camera: [{ view: 'world' }, { view: { lat: 41.9, lon: 12.5, zoom: 6 }, at: 0 }],
+        routes: [
+          {
+            from: 'Paris',
+            to: 'Rome',
+            color: '#00ff00',
+            width: 3,
+            dash: 'dotted',
+            arrow: true,
+            duration: 2000,
+            delay: 100,
+            vehicle: 'ship',
+          },
+        ],
+        values: { FRA: 1, ITA: 2 },
+      }),
+    ]
+    const back = parseGladOfficeFile(serializeDoc(doc))
+    expect(back.pages[0]!.elements[0]).toEqual(doc.pages[0]!.elements[0])
+  })
+
+  it("a world map's land keeps its long path through save and reopen", () => {
+    const doc = createDocument({ width: 1200, height: 700 })
+    const map = trip()
+    const land = part(map, 'Land') as ShapeElement
+    // the real data's world land is ~110,000 characters
+    land.path = 'M0 0' + 'L12.34 56.78'.repeat(10000) + 'Z'
+    doc.pages[0]!.elements = [map]
+    const back = parseGladOfficeFile(serializeDoc(doc)).pages[0]!.elements[0] as GroupElement
+    expect((part(back, 'Land') as ShapeElement).path).toBe(land.path)
+  })
+})

@@ -112,7 +112,10 @@ describe('image formats on the command line', () => {
     const dir = tempDir()
     const path = png(dir)
     for (const [flags, message] of [
-      [['--out', 'a.png', '--quality', '80'], /--quality applies to JPEG and WebP only, not PNG/],
+      [
+        ['--out', 'a.png', '--quality', '80'],
+        /--quality applies to JPEG, WebP and AVIF only, not PNG/,
+      ],
       [['--out', 'a.jpg', '--lossless'], /--lossless applies to WebP only, not JPEG/],
       [['--out', 'a.png', '--dither'], /--dither applies to GIF and to PNG with --colors only/],
       [['--out', 'a.jpg', '--quality', '0'], /--quality must be a whole number from 1 to 100/],
@@ -217,7 +220,7 @@ describe('image formats on the command line', () => {
     )
     expect(JSON.parse(refused.stdout).code).toBe('invalid_argument')
     const help = await run(['help', 'convert'], { cwd: dir, env })
-    expect(help.stdout).toContain('png/jpg/webp/gif/psd/tif/tga/bmp→each other')
+    expect(help.stdout).toContain('png/jpg/webp/gif/psd/tif/tga/bmp/avif→each other')
   })
 
   it.skipIf(!findBrowser())(

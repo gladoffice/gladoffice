@@ -2,8 +2,8 @@
 
 # Version-bound native license supplements
 
-The locked Linux Cargo graph currently selects fourteen published crates whose crate
-archives omit a full conventional license file. `provenance.json` binds each
+The locked Cargo graphs (the Tauri app's and the Electron addon's) select nineteen published
+crates whose crate archives omit a full conventional license file. `provenance.json` binds each
 supplement to its exact crate version, published Git revision, declared license
 expression and original text SHA-256. The generator verifies all four before using
 it and never fetches legal text during a build. Source texts are preserved as
@@ -39,6 +39,10 @@ received; do not insert a GladOffice Apache-2.0 header into third-party license 
 - profiling 1.0.18 and profiling-procmacros 1.0.18 (through rav1e, the native AVIF encoder;
   native-compute.md): upstream repository-root MIT and Apache texts at their shared published
   revision, fetched from the official aclysma repository.
+- napi 3.17.0, napi-derive 3.8.0, napi-derive-backend 9.0.0, napi-build 2.7.0 and napi-sys
+  3.4.1 (the Electron app's Node addon, docs/spec/desktop-electron.md, Rust layout): the
+  upstream repository-root MIT text, byte for byte the same (same SHA-256) at their three
+  published revisions, fetched from the official napi-rs repository, so they share one file.
 - selectors 0.38.0: its published `lib.rs` explicitly applies MPL 2.0 and names
   Mozilla's license URL. The full unchanged text comes from Mozilla's official
   plaintext license. The crate's exact published revision is still required.

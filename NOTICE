@@ -417,6 +417,10 @@ sources.
 The map outlines (the world, the continents and regions) are made with Natural
 Earth (naturalearthdata.com), free vector map data in the public domain.
 
+The maps of the artboard editors (packages/geo, the geo pack) draw countries, states
+and provinces and look places up from Natural Earth (naturalearthdata.com) data, free
+vector map data in the public domain.
+
 Phosphor Icons
 
 The design editor's Phosphor icons (packages/artboard/src/icons) are the SVG files of

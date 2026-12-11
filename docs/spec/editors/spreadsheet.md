@@ -632,8 +632,9 @@ last column (XFD) are LET names, not a column range`.
     come from `Intl`; Excel's one-letter `a/p` shows `a` or `p` in every region, as in Excel;
     a long date keeps the words `Intl` writes around it, an era too (`ค.ศ.` in Thailand);
   - the Format Cells dialog's preview shows its sample as the grid does;
-  - `convert xlsx→csv` writes a formula the file stores without a value by its format, as the
-    grid shows it. One MCP server takes conversions that use a region one at a time, so each
+  - `convert xlsx→csv --formatted` writes a formula the file stores without a value by its
+    format, as the grid shows it (without `--formatted` the CLI writes values: conversions.md,
+    Workbook to CSV values). One MCP server takes conversions that use a region one at a time, so each
     keeps its own;
   - Save as CSV (Export, Save, Save As, the agent's CSV and `convert xlsx→csv`;
     `regionCsvDelimiter` in `@gladoffice/sheets-core/csv-field`) separates fields with a

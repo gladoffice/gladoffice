@@ -163,7 +163,11 @@ async function describeDocx(path: string | Uint8Array): Promise<Description> {
   // matches `docs read`
   const blocks = parsed.blocks.filter((b) => !b.hidden)
   const counts: Record<string, number> = {}
-  for (const b of blocks) counts[b.type] = (counts[b.type] ?? 0) + 1
+  // a chart is a passthrough block to the engine, but a chart to the reader (docs read's kind)
+  for (const b of blocks) {
+    const type = b.chartDisplay ? 'chart' : b.type
+    counts[type] = (counts[type] ?? 0) + 1
+  }
   const headings = blocks
     .filter((b) => b.type === 'heading')
     .slice(0, 20)

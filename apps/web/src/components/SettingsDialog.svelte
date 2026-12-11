@@ -31,8 +31,8 @@
   import { ASK_NOTE_KEY } from '../git-folder/prefs'
   import { notify } from '../lib/notices.svelte'
   import { settingsText as s } from '../settings/strings.svelte'
+  import OfflineSettings from './OfflineSettings.svelte'
   import SettingsBackup from './SettingsBackup.svelte'
-  import SettingsOpenH264 from './SettingsOpenH264.svelte'
 
   let dialog = $state<HTMLDialogElement>()
   /** read from storage on each click, so it lives here, not in the shell's state */
@@ -239,8 +239,9 @@
         }}
       />
     </section>
-    <!-- OpenH264 from Cisco, the Linux desktop app only (desktop.md) -->
-    <SettingsOpenH264 />
+    {#if platform.app === 'desktop'}
+      <OfflineSettings />
+    {/if}
     <SettingsBackup />
   </div>
 </dialog>

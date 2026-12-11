@@ -4,7 +4,7 @@
 // Connections narrowed at startup).
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   APPLIED_SOURCES_KEY,
   CONNECT_LOOPBACK,
@@ -20,13 +20,18 @@ const SITES = {
     'https://img0.gladoffice.com/,https://img1.gladoffice.com/,https://img2.gladoffice.com/',
   GLADOFFICE_MUSIC_URL: '',
 }
-type Host = typeof globalThis & { [APPLIED_SOURCES_KEY]?: string[]; __TAURI_INTERNALS__?: unknown }
+type Host = typeof globalThis & {
+  [APPLIED_SOURCES_KEY]?: string[]
+  __TAURI_INTERNALS__?: unknown
+  __GLADOFFICE_MOBILE__?: unknown
+}
 
 afterEach(() => {
   localStorage.clear()
   document.head.replaceChildren()
   delete (globalThis as Host)[APPLIED_SOURCES_KEY]
   delete (globalThis as Host).__TAURI_INTERNALS__
+  vi.unstubAllGlobals()
 })
 
 describe('connections narrowed at startup', () => {
@@ -85,7 +90,13 @@ describe('connections narrowed at startup', () => {
   it('inserts nothing in the desktop app or on the dev server', () => {
     expect(narrows({ DEV: true })).toBe(false)
     expect(narrows({ DEV: false })).toBe(true)
+    // the mobile app's Tauri IPC
     ;(globalThis as Host).__TAURI_INTERNALS__ = {}
+    ;(globalThis as Host).__GLADOFFICE_MOBILE__ = 'android'
+    expect(narrows({ DEV: false })).toBe(false)
+    delete (globalThis as Host).__TAURI_INTERNALS__
+    delete (globalThis as Host).__GLADOFFICE_MOBILE__
+    vi.stubGlobal('gladofficeDesktop', {})
     expect(narrows({ DEV: false })).toBe(false)
     installConnectMeta({ ...SITES, DEV: false })
     expect(document.head.querySelector('meta')).toBeNull()

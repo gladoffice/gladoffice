@@ -4,7 +4,11 @@ import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import type { Editor } from '@tiptap/core'
 import { isPlatformCancellation } from '@gladoffice/platform'
 import type { ExportedFile } from '../web/host'
-import { exportSettingsFor, type ExportSettings } from '@gladoffice/platform/export-settings'
+import {
+  exportSettingsFor,
+  type ExportSettings,
+  type PdfMarkup,
+} from '@gladoffice/platform/export-settings'
 import { waitForFullContent } from '@gladoffice/docs-core/phased-content'
 import { t, getLang } from '@gladoffice/docs-core/i18n/locale'
 import { documentFonts } from './gladoffice-fonts'
@@ -320,22 +324,41 @@ export async function exportFile(
   }
   if (format === 'pdf') {
     const name = `${fileStem(ctx.doc?.fileName ?? '')}.pdf`
-    const taken = await exportPdf(
-      ctx,
-      (bytes) => {
-        file = { name, bytes, mimeType: 'application/pdf' }
-      },
-      onPage,
-      'pdf',
-      exportSettingsFor('pdf', settings).bookmarks,
-    )
-    if (taken && file) ctx.setStatus(t('appExportedPdf', { path: name }))
+    const restore = await showMarkup(ctx, settings?.markup)
+    try {
+      const taken = await exportPdf(
+        ctx,
+        (bytes) => {
+          file = { name, bytes, mimeType: 'application/pdf' }
+        },
+        onPage,
+        'pdf',
+        exportSettingsFor('pdf', settings).bookmarks,
+      )
+      if (taken && file) ctx.setStatus(t('appExportedPdf', { path: name }))
+    } finally {
+      restore()
+    }
   } else if (format === 'images') await exportImages(ctx, take, onPage)
   else if (format === 'epub')
     // no dialog: the option group's values, the first heading as the book's title
     await exportEpub(ctx, take, { ...exportSettingsFor('epub', settings), headingTitle: true })
   else await exportHtml(ctx, take)
   return file
+}
+
+/**
+ * Review's markup view an export asks for, until `restore` puts the editor's own back
+ * (docs/spec/docs-pdf-export.md, Markup).
+ */
+async function showMarkup(ctx: FileActionContext, markup?: PdfMarkup): Promise<() => void> {
+  const { revisionDisplay: before, setRevisionDisplay: set } = ctx
+  if (!markup || !before || !set || before === markup) return () => {}
+  // a preview laid out in the other view would hand over its sheets: it opens again
+  ctx.setShowPagePreview(false)
+  set(markup)
+  await nextPaint()
+  return () => set(before)
 }
 
 async function zipFiles(

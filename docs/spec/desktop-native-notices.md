@@ -1,11 +1,11 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 
-# Linux native dependency notice inventory
+# Desktop native dependency notice inventory
 
 The desktop has its own native notice payload, separate from the unchanged web
 notice inventory. Generate it offline from locked Cargo metadata filtered to the
-actual Linux target and traversed from gladoffice-desktop through normal and build
-edges. Dev-only and unrelated nodes are excluded, and so are GladOffice's own crates in
+actual target and traversed from the addon (`gladoffice-desktop-node`, on
+`gladoffice-desktop-core`) through normal and build edges. Dev-only and unrelated nodes are excluded, and so are GladOffice's own crates in
 the repository (path crates named `gladoffice-…`: the tracer and MP3 wrapper the web build
 also uses, native-compute.md); a vendored third-party path crate (vtracer) keeps its
 notice. Build/code-generation dependencies
@@ -45,14 +45,16 @@ native build:
 
 ```sh
 node --test apps/desktop/scripts/native-notices.test.mjs
-node apps/desktop/scripts/native-notices.mjs --target x86_64-unknown-linux-gnu --output apps/desktop/src-tauri/target/native-notices
+node apps/desktop/scripts/native-notices.mjs --manifest apps/desktop/native/node/Cargo.toml --output /absolute/path/to/native-notices
 ```
 
-The Linux Tauri platform overlay runs generation in `beforeBundleCommand`, using
-Tauri's `TAURI_ENV_TARGET_TRIPLE`, and packages the generated pair at
-`/usr/share/doc/gladoffice/native-licenses`. It leaves the base frontend build hook,
-web inventory mapping, macOS and Windows packaging unchanged. Preflight checks the
-merged Linux hook/mapping without requiring generated output. The deb inspector
+`apps/desktop/scripts/package.mjs` runs generation for the addon's manifest on every system
+while it stages the app, and puts the generated pair in `resources/licenses/` beside
+Electron's `LICENSE` (as `LICENSE.electron.txt`) and Chromium's `LICENSES.chromium.html`, so
+every package carries them and the Licences page links them
+([desktop-electron.md](desktop-electron.md), Packaging and signing). The `.deb` also installs
+the folder at `/usr/share/doc/gladoffice/native-licenses`. Web inventory mapping stays
+unchanged. The deb inspector
 requires the current Cargo.lock-bound source inventory and compares both native
 payload files byte-for-byte, rejects wrong target architecture, stale/mismatched
 inventory hashes, missing/extra files and symlinks. Packaging verification remains
@@ -104,7 +106,7 @@ decides; when it is, its licence travels beside it as `DirectML-LICENSE.txt`.
 Native OCR ([native-compute.md](native-compute.md), OCR; owner, 2026-12-10) adds:
 
 - **libloading 0.9** (ISC), **png 0.18** and **flate2 1** (MIT OR Apache-2.0): Cargo crates
-  in the locked Linux graph (png and flate2 were already there through Tauri), so the
+  in the locked Linux graph, so the
   generator above lists them with their own licence files like every other crate.
 - **Tesseract 5.5.1** (Apache-2.0) with **Leptonica 1.85.0** (BSD-2-Clause) linked in: not
   crates but one shared library built from the pinned, unmodified release sources by
@@ -158,7 +160,8 @@ Acceptance criteria (`apps/desktop/scripts/pdfium.test.mjs`):
 - `the bundles ship the staged folder where the app looks for it`
 
 The standalone generation is not native compile, package, installation or GUI
-acceptance. Windows/macOS native attribution remains a separate platform gate.
+acceptance. That the Windows and macOS packages carry the payload is checked on their own
+package builds (step 10 of [desktop-electron.md](desktop-electron.md)).
 
 ## AVIF encoding (ravif and rav1e)
 

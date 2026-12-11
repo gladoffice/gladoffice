@@ -1061,7 +1061,7 @@ directory whose record count and length disagree is refused by the reader and th
 1.0 ZIP holding a file that is not an entry of a project is refused; a newer minor's is left
 unread`, `the 2 GiB in all counts mimetype and project.json too, before anything inflates`, `a
 first entry claiming a mimetype larger than 4 KiB is not read as one`;
-`packages/platform/tests/tauri-ai.test.ts`: `Android saves an audio project and a WAV the
+`packages/platform/tests/desktop-ai.test.ts`: `Android saves an audio project and a WAV the
 first time: the picker made the document in this save`;
 `packages/audio-core/tests/project-r3-zip.test.ts`: `counts only the sounds project.json names:
 a large leftover take does not refuse it`, `refuses a project.json past 64 MiB from the central
@@ -1069,7 +1069,7 @@ directory, before inflating it`; `packages/cli/tests/audio-project.test.ts`: `au
 pack refuse a project of a newer minor: what this version does not know would be lost`, `a
 package of another kind is never written into an audio project folder`, `a folder whose
 mimetype file is large is not taken for a package, nor read whole`;
-`apps/desktop/src-tauri/src/git_gix_tests.rs`: `an_audio_folder_capture_never_reads_or_stores_the_users_untracked_files`,
+`apps/desktop/native/core/src/git_gix_tests.rs`: `an_audio_folder_capture_never_reads_or_stores_the_users_untracked_files`,
 `restoring_an_audio_version_takes_only_the_files_gladoffice_owns`,
 `an_audio_version_restores_and_compares_past_a_large_folder_of_the_users`,
 `a_single_file_version_compares_and_restores_without_loading_its_blob`;
@@ -1097,7 +1097,7 @@ of unknown size, proves nothing: not kept`, `a recording of unknown sizes, its c
 the next, is kept`; `packages/cli/tests/node-directory.test.ts`: `a mimetype swapped for a FIFO
 after it was looked at is refused, and nothing waits on it`, `a mimetype grown past the cap
 after it was looked at is refused, never read whole`;
-`apps/desktop/src-tauri/src/git_gix_tests.rs`:
+`apps/desktop/native/core/src/git_gix_tests.rs`:
 `a_file_where_a_folder_of_the_path_was_is_never_loaded_to_resolve_the_path`.
 
 `packages/platform/tests/package-folder.test.ts`: `a system file in a folder (Thumbs.db,
@@ -1105,12 +1105,12 @@ desktop.ini) is not an entry, and a save never removes it`, `an audio project fo
 removes the owned sounds it no longer names and keeps every other file`, `a Save As never writes over an
 audio project folder of a newer version`;
 `packages/platform/tests/unzip-capped.test.ts`: `a stored entry the caller picks is a view into
-the zip, not a copy`; `apps/desktop/src-tauri/src/git_gix_tests.rs`:
+the zip, not a copy`; `apps/desktop/native/core/src/git_gix_tests.rs`:
 `a_history_folder_made_before_a_format_gets_its_gitattributes_lines_at_the_next_save`,
 `a_gitattributes_that_links_to_a_file_outside_is_never_updated`,
 `turning_on_never_writes_through_a_dangling_gitattributes_link`,
 `an_audio_folder_commit_stages_only_the_files_gladoffice_owns`;
-`apps/desktop/src-tauri/src/package_folders.rs`:
+`apps/desktop/native/core/src/package_folders.rs`:
 `a_listing_gives_each_entrys_size_in_bytes_and_zero_for_a_folder`,
 `a_file_is_measured_and_read_in_ranges_clamped_to_its_end`.
 

@@ -15,17 +15,6 @@ import type { VideoQuality } from '@gladoffice/platform/export-settings'
 import { BT709_LIMITED, rgbaToI420 } from './i420'
 import { unstampMp4 } from '@gladoffice/audio-core/encoders/mp4-times'
 import type { VideoTags } from './tags'
-// a type alone: the desktop app's OpenH264 (openh264.ts, `@gladoffice/artboard/video-openh264`)
-// talks to the app, so it stays out of this environment-free module (architecture.md,
-// Environment-free core packages)
-import type { OpenH264Env } from './openh264'
-
-/**
- * The content hint the export that chose OpenH264 asks Mediabunny with. Only a config
- * carrying it is this encoder's: another export's capability probe (which Mediabunny
- * caches) never sees it, so a probe made while an export runs is not answered by it.
- */
-export const OPENH264_HINT = 'gladoffice-openh264'
 
 export type Container = 'mp4' | 'webm'
 export type VideoCodecId = 'avc' | 'vp9' | 'av1' | 'vp8'
@@ -37,8 +26,6 @@ export type EncoderChoice =
       container: Container
       codec: VideoCodecId
       fallback: boolean
-      /** H.264 by the desktop app's OpenH264 from Cisco, through Mediabunny (openh264.ts) */
-      openh264?: true
     }
   | { kind: 'recorder'; container: Container; mime: string; fallback: boolean }
   | { kind: 'gif' }
@@ -58,8 +45,6 @@ export interface EncoderEnv {
    * the bundled encoder runs; absent with neither AudioEncoder nor WebAssembly
    */
   canEncodeAudio?(codec: AudioCodecId): Promise<boolean>
-  /** the Linux desktop app's OpenH264 from Cisco (openh264.ts); absent elsewhere */
-  openh264?: OpenH264Env
 }
 
 /** the codecs each container is written with, best first */
@@ -76,9 +61,7 @@ const RECORDER_TYPES: Record<Container, string[]> = {
 /**
  * The encoder for an export: the wanted container's codecs with WebCodecs, then the other
  * container's (`fallback`: the notice says so), then MediaRecorder in the same order;
- * null when the browser can do none of them. A GIF is always gifenc. An MP4 that WebCodecs
- * cannot write in H.264 takes the desktop app's OpenH264 before falling back to WebM
- * (docs/spec/desktop.md, OpenH264 from Cisco).
+ * null when the browser can do none of them. A GIF is always gifenc.
  */
 export async function chooseEncoder(
   want: Container | 'gif',
@@ -86,16 +69,11 @@ export async function chooseEncoder(
 ): Promise<EncoderChoice | null> {
   if (want === 'gif') return { kind: 'gif' }
   const order: Container[] = want === 'mp4' ? ['mp4', 'webm'] : ['webm', 'mp4']
-  // OpenH264 needs no VideoEncoder: the frames reach it as I420 bytes
-  if (env.webcodecs || env.openh264)
-    for (const container of order) {
-      if (env.webcodecs)
-        for (const codec of CODECS[container])
-          if (await env.canEncode(codec).catch(() => false))
-            return { kind: 'webcodecs', container, codec, fallback: container !== want }
-      if (want === 'mp4' && container === 'mp4' && (await env.openh264?.ready()))
-        return { kind: 'webcodecs', container, codec: 'avc', fallback: false, openh264: true }
-    }
+  if (env.webcodecs)
+    for (const container of order)
+      for (const codec of CODECS[container])
+        if (await env.canEncode(codec).catch(() => false))
+          return { kind: 'webcodecs', container, codec, fallback: container !== want }
   if (env.recorder)
     for (const container of order)
       for (const mime of RECORDER_TYPES[container])
@@ -105,9 +83,8 @@ export async function chooseEncoder(
 }
 
 /**
- * Whether an MP4 that fell back to WebM lacks an H.264 encoder at all (the `no-h264` note,
- * which the Linux desktop app's install advice follows), not only one for the export's size
- * or frame rate: asked again at 1280 × 720, 30 fps.
+ * Whether an MP4 that fell back to WebM lacks an H.264 encoder at all, not only one for the
+ * export's size or frame rate: asked again at 1280 × 720, 30 fps.
  */
 export async function noH264Encoder(env: EncoderEnv): Promise<boolean> {
   return !(await (env.canEncodeAt720?.('avc') ?? Promise.resolve(false)).catch(() => false))
@@ -116,18 +93,15 @@ export async function noH264Encoder(env: EncoderEnv): Promise<boolean> {
 /**
  * Why an MP4 asked for (`want`) was written as WebM by `choice`: `mp4-size` when H.264
  * encodes at 720p30, so only this size or frame rate is refused (either route: WebCodecs'
- * WebM or MediaRecorder's); `no-h264` when WebCodecs has no H.264 encoder at all (the Linux
- * desktop app's advice); null otherwise (no fallback, or MediaRecorder where other causes
- * are possible).
+ * WebM or MediaRecorder's); null otherwise.
  */
 export async function mp4FallbackNote(
   want: Container | 'gif',
   choice: EncoderChoice,
   env: EncoderEnv,
-): Promise<'mp4-size' | 'no-h264' | null> {
+): Promise<'mp4-size' | null> {
   if (want !== 'mp4' || choice.kind === 'gif' || !choice.fallback) return null
-  if (!(await noH264Encoder(env))) return 'mp4-size'
-  return choice.kind === 'webcodecs' ? 'no-h264' : null
+  return (await noH264Encoder(env)) ? null : 'mp4-size'
 }
 
 /**
@@ -262,21 +236,14 @@ export interface FrameSink {
   cancel(): Promise<void>
 }
 
-/**
- * The video track's encoding options; an export that chose OpenH264 carries its hint, so
- * only that export's samples reach the app's encoder (openh264.ts, OPENH264_HINT).
- */
-export function videoSourceOptions<Q>(
-  choice: Extract<EncoderChoice, { kind: 'webcodecs' }>,
-  bitrate: Q,
-) {
+/** The video track's encoding options. */
+function videoSourceOptions<Q>(choice: Extract<EncoderChoice, { kind: 'webcodecs' }>, bitrate: Q) {
   return {
     codec: choice.codec,
     bitrate,
     // a key frame a second: players seek quickly, the file grows a little
     keyFrameInterval: 1,
     latencyMode: 'quality' as const,
-    ...(choice.openh264 ? { contentHint: OPENH264_HINT } : {}),
   }
 }
 
@@ -355,7 +322,16 @@ export async function webCodecsSink(
   const feed = async (until: number) => {
     if (!sound || !audio || !codec) return
     for (const [, n] of soundChunks(codec, sent, Math.min(until, audio.frames))) {
-      const [left, right] = mixWindow(audio.sounds, sources, sent, n, audio.frames, audio.ceiling)
+      const [left, right] = mixWindow(
+        audio.sounds,
+        sources,
+        sent,
+        n,
+        audio.frames,
+        audio.ceiling,
+        true,
+        audio.envelope,
+      )
       const data = new Float32Array(2 * n)
       data.set(left)
       data.set(right, n)
