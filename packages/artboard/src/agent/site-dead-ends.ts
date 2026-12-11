@@ -6,7 +6,7 @@ import type { ArtboardDocument, CanvasElement, Page } from '../types'
  * ends), which `design check` and the HTML export both name: form controls while the site
  * has no form address, and a button (role cta) that goes nowhere.
  */
-export interface DeadEnd {
+interface DeadEnd {
   code: 'form_unsent' | 'cta_no_target'
   ids: string[]
   message: string
