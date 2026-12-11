@@ -428,7 +428,10 @@ inflation. Internal DTD declarations and nonstandard XML entities are refused.
   reported). A voice that moves between staves (cross-staff notes) is a voice of each
   staff it writes on.
   A part's preset is its `instrument-name` when that is one of ours (our export writes
-  it), else its `midi-program` through `gm.ts`, else a preset its instrument or part name
+  it), else the choir when its `instrument-sound` is a voice (`voice.*`; MuseScore 4 writes
+  an oboe's program for a sung part, 2026-12-11, `musicxml plays a sung part on the choir
+whatever its MIDI program`), else its `midi-program` through `gm.ts`, else a preset its
+  instrument or part name
   names as a word ("Piano", "Violin I"), else General MIDI's default program, the acoustic
   piano (2026-11-19: a two-staff "Piano" part without a MIDI program came in as an electric
   piano). A grand staff stays the model's form: one track per staff, both with the part's

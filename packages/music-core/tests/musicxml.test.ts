@@ -427,6 +427,15 @@ describe('MusicXML', () => {
     const back = await importMusicXml(exportMusicXml(doc).text)
     expect(back.doc.tracks.map((t) => t.instrument.preset)).toEqual(['piano', 'piano', 'violin'])
   })
+  it('musicxml plays a sung part on the choir whatever its MIDI program', async () => {
+    // MuseScore 4's solo voice: the voice sound id with an oboe's General MIDI program
+    const xml = score(`<measure number="1">${attrs}${note()}</measure>`).replace(
+      '<part-name>Piano</part-name>',
+      '<part-name>Singstimme</part-name><score-instrument id="P1-I1"><instrument-name>Voice</instrument-name><instrument-sound>voice.vocals</instrument-sound></score-instrument><midi-instrument id="P1-I1"><midi-program>69</midi-program></midi-instrument>',
+    )
+    const { doc } = await importMusicXml(xml)
+    expect(doc.tracks[0]!.instrument.preset).toBe('choir')
+  })
   it('musicxml refuses malformed XML and forged zip bombs', async () => {
     for (const xml of [
       '<score-partwise><part></score-partwise>',
