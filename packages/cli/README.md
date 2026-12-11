@@ -159,7 +159,7 @@ gladoffice svg read walk.svg [--ids leg,arm] [--time 500] --json   # artboard, l
 gladoffice svg apply walk.svg --ops ops.json [--dry-run] [--out copy.svg]   # every op of the SVG Vector editor (`gladoffice guide svg bones`); a plain SVG is imported
 gladoffice svg assets "black cat" [--lang fr] [--limit 8] --json   # GladOffice SVG assets, any language: id, name, tags, style, aspect, path or bundle (with the SVG asset library)
 gladoffice svg insert-asset walk.svg --asset <id> [--out copy.svg]   # one group of editable shapes, centred, at most 80 % of the artboard
-gladoffice svg insert-asset poster.glad --asset <id> [--id <image-id> | --page 0 --width 400]   # an SVG picture: into an image element, or a new centred picture
+gladoffice svg insert-asset poster.glad --asset <id> [--id <image-id> | --page 0 --width 400 [--x 120 --y 80]]   # an SVG picture: into an image element, or a new picture (centred unless --x/--y place its top left)
 gladoffice svg export walk.svg --format png|webp|lottie|dotlottie --out walk.webp [--time 500] [--width 480 | --height 480 | --scale 2] [--background '#ffffff'|none] [--max-bytes 32768]   # a frame (local Chrome) or the animation
 gladoffice svg export walk.svg --format pdf --out walk.pdf [--time 500]   # a vector PDF page the artboard's size (no browser)
 gladoffice svg export walk.svg --format gif|mp4|webm|frames --out walk.gif [--fps 24] [--scale 2]   # the animation (local Chrome); frames: PNGs in a folder, or a .zip
