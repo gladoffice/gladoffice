@@ -294,6 +294,50 @@ describe('buildPrintPages', () => {
   })
 })
 
+describe('charts on the page', () => {
+  /** ten 100px columns and 60 rows of 20px, with a chart at the given cell and size (px) */
+  const withChart = (fromRow: number, fromColumn: number, widthPx: number, heightPx: number) => {
+    const chart = {
+      id: 'chart',
+      fromRow,
+      fromColumn,
+      toRow: fromRow,
+      toColumn: fromColumn,
+      offsetXPx: 0,
+      offsetYPx: 0,
+      widthPx,
+      heightPx,
+      html: '<figure class="xlsx-chart">Revenue</figure>',
+    }
+    const request = buildSheetPrintPayload(
+      worksheet(60, [], 10),
+      setup(),
+      'Book.pdf',
+      'Data',
+      new Map(),
+      { visuals: [chart], css: '' },
+    )
+    const source = new DOMParser().parseFromString(request.html, 'text/html')
+    return pages(buildPrintPages(source, request, measure))
+  }
+  const bandWidths = (printed: HTMLElement[]) =>
+    printed.map((page) => page.querySelector<HTMLElement>('.sheet-page-window')?.style.width)
+
+  it('a page break moves before a chart that fits on one page', () => {
+    // across: columns 1-6 fit (659px), but a 200px chart from column F (500px) would be cut at
+    // 600px, so the first pages take columns 1-5 and the chart starts the next ones
+    expect(bandWidths(withChart(0, 5, 200, 100))).toEqual(['500px', '500px', '500px', '500px'])
+    // down: a 200px chart near the foot of the first page moves whole to the second
+    const down = withChart(40, 0, 200, 200)
+    expect(down[0]!.querySelector('.pv')).toBeNull()
+    expect(down[1]!.querySelector('.pv')).not.toBeNull()
+  })
+
+  it('a chart larger than a page is still cut', () => {
+    expect(bandWidths(withChart(0, 5, 800, 100))).toEqual(['600px', '600px', '400px', '400px'])
+  })
+})
+
 describe('chart sheet print', () => {
   it('a chart sheet prints its chart on one page, scaled to the printable area', () => {
     const chart = {

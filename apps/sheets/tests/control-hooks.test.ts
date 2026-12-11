@@ -37,7 +37,7 @@ function appActions(f: ReturnType<typeof workbookFixture>): ChromeActions {
     // App.handleUndo/handleRedo on a file-backed workbook: Univer's own history
     undo: () => f.runtime.univerAPI.undo(),
     redo: () => f.runtime.univerAPI.redo(),
-    pdfExportRequest: () => activeSheetPdfRequest(layout),
+    pdfExportRequest: (sheet) => activeSheetPdfRequest(layout, sheet),
     csvExportRequest: (format) => activeSheetCsvRequest(f.refs, format),
     htmlExportRequest: async () => workbookHtmlRequest(f.refs),
     // the fixture is loaded or not as it was made; a test may load it in full
@@ -150,6 +150,26 @@ describe('Sheets workspace control hooks', () => {
     expect(request.html).toContain('<table')
     expect(progress.mock.calls).toEqual([[{ done: 1, total: 2 }], [{ done: 2, total: 2 }]])
     await expect(hooks.exportAs('xlsx')).rejects.toMatchObject({ code: 'unsupported' })
+  })
+
+  it('a PDF of a named sheet makes it the active one and recalculates before the layout', async () => {
+    vi.stubGlobal('document', {})
+    const f = fixture()
+    f.workbook.getSheetBySheetId('total')!.getRange('B1').setValue('grand')
+    const render = vi.spyOn(writer, 'renderPdf')
+    const hooks = sheetsControlHooks(
+      () => appActions(f),
+      writer,
+      () => false,
+    )
+    await hooks.exportAs('pdf', { settings: { sheet: 'Total' } })
+    expect(f.workbook.getActiveSheet().getSheetName()).toBe('Total')
+    expect(f.formula.executeCalculation).toHaveBeenCalled()
+    expect(f.formula.onCalculationResultApplied).toHaveBeenCalled()
+    expect((render.mock.calls.at(-1)![0] as WorkbookExportPdfRequest).html).toContain('grand')
+    await expect(hooks.exportAs('pdf', { settings: { sheet: 'Nope' } })).rejects.toMatchObject({
+      code: 'invalid',
+    })
   })
 
   it('the workspace control exports the visible sheets as one HTML page', async () => {

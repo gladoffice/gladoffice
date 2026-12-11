@@ -139,7 +139,12 @@ export const convertCommand: CommandDef = {
     {
       name: 'sheet',
       value: 'name',
-      description: 'xlsx→csv/tsv/json: the sheet (default: active)',
+      description:
+        'xlsx→csv/tsv/json: the sheet (default: active); xlsx→pdf: that sheet alone (default: every visible sheet)',
+    },
+    {
+      name: 'formatted',
+      description: 'xlsx→csv/tsv/json: cells as the grid shows them, not their values',
     },
     {
       name: 'region',

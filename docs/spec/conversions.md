@@ -1302,6 +1302,20 @@ XFD are left out with a `csv_truncated` warning (they were refused). The other w
 `convert book.xlsx --to csv` quotes its fields as Sheets' Export does (one writer,
 `csvField`; spreadsheet.md, CSV delimiter), so a text with a semicolon reopens in its column.
 
+**Workbook to CSV, TSV and JSON values in the CLI (trial, 2026-12-11).** A CSV is data for the
+next program, so the CLI writes each cell's value, not its picture: a number plainly (`82000`,
+`-0.25`, no group separator, currency or percent sign; the region's decimal comma only with a
+`--region` whose CSV is split by semicolons), a date or date-time as ISO 8601 (`2027-01-31`,
+`2027-01-31T09:30:00`, by the cell's format: a date format with no time part gives the date
+alone), TRUE and FALSE, an error as its text, and text as it is. `--formatted` writes the text
+the grid shows instead, the app's Save As CSV byte for byte (spreadsheet.md, Formats and
+output). Only one sheet goes into a file, as in Excel and the app: the active sheet, or
+`--sheet`; a workbook with more sheets gives the warning `other_sheets_not_exported`, naming
+them, with the command for each (`--sheet <name>`), never a silent drop. The MCP `convert`
+tool takes `sheet` and `formatted` the same way. Tests (`packages/cli/tests/xlsx-csv-values.test.ts`):
+`convert xlsx→csv writes raw numbers and ISO dates, and --formatted the shown text`,
+`convert xlsx→csv names the sheets it left out`.
+
 `gladoffice create --type xlsx --from data.csv` starts from the same workbook and then
 writes only what the command adds on top of a plain open, as cell edits: an ISO date or
 date-time becomes a date with a `yyyy-mm-dd` format and a cell starting with `=` a formula.
@@ -1503,6 +1517,29 @@ pages (`print-pages.ts`). Nothing is re-implemented in the CLI.
   the engine cannot load or one the save cannot rewrite goes as it is (build-26 coordinator
   decision, 2026-12-05). Test (`packages/cli/tests/office-export.test.ts`):
   `a workbook saved without formula values goes to the editor with the engine values`.
+- **Which sheets (trial, 2026-12-11).** A workbook's PDF holds every visible sheet in tab
+  order, each laid out by its own page setup, as Excel's Print › Entire workbook does;
+  `--sheet <name>` (MCP `sheet`) prints that sheet alone, a hidden one too. A name the
+  workbook does not have answers `sheet_not_found` with the sheet list (`detail.sheets`), as `--sheet` does for CSV. The page asks the
+  editor for one sheet at a time (`exportAs('pdf', { settings: { sheet } })`, which makes
+  that sheet the active one first) and the CLI joins the PDFs in order (pdf-lib); `detail.sheets`
+  names what was printed. Test (`office-export.test.ts`): `an Excel PDF holds every visible
+sheet in order, and --sheet one`.
+- **Formula results are settled before the layout (trial, 2026-12-11).** The editor computes
+  formulas in the background as the workbook loads, so an export that read the grid at once
+  printed some results and left others blank, depending on the machine's load. The agent
+  export (`exportAs`) now, after the full load and in Automatic calculation, recalculates the
+  workbook and waits until the results are applied (`onCalculationResultApplied`), then lays
+  the sheet out; in Manual calculation it prints what the grid shows, as Excel does. Test
+  (`office-export.test.ts`): `an Excel PDF exported twice prints the same formula results`.
+- **Charts on the page (trial, 2026-12-11).** A page break, down or across, that would cut a
+  floating chart or picture moves to before it when the visual fits on one page (Excel splits
+  it; a chart read in halves is no use), so it prints whole; a visual larger than a page is
+  still cut. The legend keeps its swatches and the gap between entries in the PDF: the print
+  copies the legend's layout rules with the chart (`print-visuals.ts`), and its text reads
+  `Planned Actual`, not `PlannedActual`. Tests (`apps/sheets/tests/print-pages.test.ts`):
+  `a page break moves before a chart that fits on one page`, `a chart larger than a page is
+still cut`.
 - `render report.docx` and `render book.xlsx` make that PDF in memory and rasterize its
   pages with PDFium as for a PDF (agent-editors.md, Render).
 - Markdown, HTML and text reach PDF by the PDF editor's layout (PDF editor below); other

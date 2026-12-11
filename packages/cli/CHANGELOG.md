@@ -6,6 +6,8 @@
 
 ### Breaking
 
+- `convert book.xlsx --to pdf` (and `render book.xlsx`) prints every visible sheet in tab order, as Excel's Entire workbook; `--sheet <name>` (MCP `sheet`) prints one sheet, and `detail.sheets` names those printed. It printed the active sheet only and ignored `--sheet`.
+- `convert book.xlsx --to csv` and `--to tsv` write values (numbers plainly, dates as ISO 8601); `--formatted` (MCP `formatted`) writes the text the grid shows, as before. A workbook with more sheets than the one written gives the new warning `other_sheets_not_exported`.
 - `sheet read --json` and MCP `sheet_read`: `detail.features.dataValidations` lists each rule as a string in the editor's `read_sheet_features` words (`A2:A4: list North,South; input "Region": "Pick one"; alert warning "Unknown": "Not a region"`); it was the number of rules (now its `length`).
 - `image apply` on a picture over 4096 px (opened scaled down) needs `--out`: without it the command refuses (`invalid_argument`, exit 1) and the input keeps its size; it used to write the smaller picture over the input.
 - `create --type xlsx --from x.csv --decimal` takes `convert`'s `auto|point|comma` (was `,` or `.`), and the engine reads the numbers as `convert` does.

@@ -173,7 +173,8 @@ export interface ChromeActions {
   /// File › Export PDF, Export CSV and Export TSV of the active sheet as requests for the
   /// bridge to write (the workspace control's export), or why they cannot be made; CSV
   /// and TSV are null without an active sheet; a workbook still loading gives `{ loading }`.
-  pdfExportRequest(): Promise<WorkbookExportPdfRequest | string | { loading: string }>
+  /// `sheet`: the PDF of that sheet, made the active one first.
+  pdfExportRequest(sheet?: string): Promise<WorkbookExportPdfRequest | string | { loading: string }>
   csvExportRequest(format?: 'csv' | 'tsv'): WorkbookExportCsvRequest | string | null
   /// Save As CSV, TSV or JSON: the request (JSON's writer loads on use), or why not, under
   /// a status that paints first.

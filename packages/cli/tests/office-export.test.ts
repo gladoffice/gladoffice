@@ -94,8 +94,9 @@ describe('Word and Excel to PDF', () => {
       const r = await run(['convert', book, '--to', 'pdf', '--out', out, '--json'])
       expect(r.code, r.stdout + r.stderr).toBe(0)
       const pdf = await readPdf(out)
-      expect(pdf.pageCount).toBe(1)
-      expect(r.json().detail.pages).toBe(1)
+      // the Sales sheet, then the Notes sheet (Which sheets)
+      expect(pdf.pageCount).toBe(2)
+      expect(r.json().detail.pages).toBe(2)
       // a new workbook prints on A4 portrait
       expect(pdf.pages[0]!.width_pt).toBeCloseTo(595.3, 0)
       expect(pdf.pages[0]!.height_pt).toBeCloseTo(841.9, 0)
@@ -104,6 +105,85 @@ describe('Word and Excel to PDF', () => {
         expect(pdf.pages[0]!.text).toContain(text)
     },
     SLOW,
+  )
+
+  it.skipIf(!browser)(
+    'an Excel PDF holds every visible sheet in order, and --sheet one',
+    async () => {
+      const dir = tempDir()
+      const book = await makeWorkbook(dir)
+      const all = await run(['convert', book, '--to', 'pdf', '--json'])
+      expect(all.code, all.stdout + all.stderr).toBe(0)
+      expect(all.json().detail.sheets).toEqual(['Sales', 'Notes'])
+      const pages = (await readPdf(join(dir, 'book.pdf'))).pages
+      expect(pages.map((p) => p.text.includes('Apple'))).toEqual([true, false])
+      expect(pages.map((p) => p.text.includes('hello'))).toEqual([false, true])
+      const missing = await run([
+        'convert',
+        book,
+        '--to',
+        'pdf',
+        '--sheet',
+        'Nope',
+        '--out',
+        join(dir, 'nope.pdf'),
+        '--json',
+      ])
+      expect(missing.code).not.toBe(0)
+      expect(missing.json().detail.sheets).toEqual(['Sales', 'Notes'])
+      // the MCP tool takes the sheet too
+      const ctx = createContext({
+        cwd: dir,
+        env: { ...process.env, GLADOFFICE_AUDIT_LOG: 'off' },
+        log: () => {},
+      })
+      const server = await createMcpServer(ctx, { registry: defaultRegistry() })
+      const [a, b] = InMemoryTransport.createLinkedPair()
+      await server.connect(a)
+      const client = new Client({ name: 'office-export', version: '0' })
+      await client.connect(b)
+      try {
+        const r = await client.callTool({
+          name: 'convert',
+          arguments: { file: 'book.xlsx', to: 'pdf', sheet: 'Notes', out: 'notes.pdf' },
+        })
+        const text = (r.content as { type: string; text?: string }[])[0]!.text!
+        expect(r.isError, text).not.toBe(true)
+        const notes = await readPdf(join(dir, 'notes.pdf'))
+        expect(notes.pageCount).toBe(1)
+        expect(notes.pages[0]!.text).toContain('hello')
+      } finally {
+        await client.close()
+        disposeContext(ctx)
+      }
+    },
+    SLOW * 2,
+  )
+
+  it.skipIf(!browser)(
+    'an Excel PDF exported twice prints the same formula results',
+    async () => {
+      const dir = tempDir()
+      const table = join(dir, 'variance.json')
+      const rows: (string | number)[][] = [['item', 'planned', 'actual', 'variance']]
+      for (let i = 2; i <= 30; i += 1)
+        rows.push([`row ${i}`, 1000 + i, 990 + 2 * i, `=C${i}-B${i}`])
+      rows.push(['total', '=SUM(B2:B30)', '=SUM(C2:C30)', '=C31-B31'])
+      writeFileSync(table, JSON.stringify(rows))
+      const book = join(dir, 'variance.xlsx')
+      expect((await run(['create', '--type', 'xlsx', '--from', table, '--out', book])).code).toBe(0)
+      const texts: string[] = []
+      for (const name of ['one.pdf', 'two.pdf']) {
+        const r = await run(['convert', book, '--to', 'pdf', '--out', join(dir, name), '--json'])
+        expect(r.code, r.stdout + r.stderr).toBe(0)
+        texts.push((await readPdf(join(dir, name))).pages.map((p) => p.text).join('\n'))
+      }
+      expect(texts[1]).toBe(texts[0])
+      // row 2: 994 - 1002; the total: 29 rows of (i - 10)
+      expect(texts[0]).toContain('-8')
+      expect(texts[0]).toContain('174')
+    },
+    SLOW * 2,
   )
 
   it.skipIf(!browser)(
@@ -129,6 +209,7 @@ describe('Word and Excel to PDF', () => {
       expect(excel.code, excel.stdout + excel.stderr).toBe(0)
       expect(excel.json().detail.files.map((f: { path: string }) => f.path)).toEqual([
         join(shots, 'book-01.png'),
+        join(shots, 'book-02.png'),
       ])
       expect(Array.from(readFileSync(join(shots, 'book-01.png')).subarray(0, 4))).toEqual([
         0x89, 0x50, 0x4e, 0x47,

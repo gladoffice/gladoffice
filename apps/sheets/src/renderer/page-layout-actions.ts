@@ -34,6 +34,7 @@ import type { LazyWorkbookState, UniverWorksheet } from './univer-state'
 
 import type { PageLayoutContext } from './header-footer-apply'
 import { applyWorkbookTheme } from './workbook-theme'
+import { calculateNow, isManualCalculation } from './calc-options'
 // the context and Header & Footer's OK, which the chrome calls at once (header-footer-apply.ts)
 export type { PageLayoutContext } from './header-footer-apply'
 export { handleApplyHeaderFooter } from './header-footer-apply'
@@ -379,10 +380,27 @@ export async function handleExportPdf(ctx: PageLayoutContext): Promise<boolean> 
 /// as `{ loading }` while it is still loading (a caller may ask again).
 export async function activeSheetPdfRequest(
   ctx: PageLayoutContext,
+  sheet?: string,
 ): Promise<WorkbookExportPdfRequest | string | { loading: string }> {
   let reason = t('appPdfExportFailed')
   const notLoaded = t('appPdfNeedsFullLoad')
   try {
+    const runtime = ctx.univerRef.current
+    const workbook = runtime?.univerAPI.getActiveWorkbook()
+    if (sheet !== undefined && workbook) {
+      const target = workbook.getSheetByName(sheet)
+      if (!target) return t('appNoSheetNamed', { name: sheet })
+      // the sheet's charts lay out only while it is the active one (settledVisualFrames)
+      workbook.setActiveSheet(target)
+    }
+    // formulas are computed in the background as the workbook loads: the PDF prints their
+    // results, never the grid half-way (conversions.md, Word and Excel to PDF)
+    if (runtime && workbook && !isManualCalculation(runtime)) {
+      const formula = runtime.univerAPI.getFormula()
+      const applied = formula.onCalculationResultApplied()
+      calculateNow(runtime)
+      await applied
+    }
     const payload = await activeSheetPrintPayload(
       {
         ...ctx,

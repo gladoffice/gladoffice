@@ -41,9 +41,11 @@ gladoffice convert scan.pdf --to docx                       # pdf→docx/pptx/xl
 gladoffice convert letter.dotm letter.docx                  # create a Word document from a template (.gladdoc keeps its macros)
 gladoffice convert budget.xltm budget.xlsx                  # create an Excel workbook from a template (.gladsheet keeps its macros)
 gladoffice convert data.csv --to xlsx --out out/data.xlsx --force
-gladoffice convert book.xlsx --to csv --sheet Data          # one sheet, cell text as displayed, UTF-8 BOM, CRLF
+gladoffice convert book.xlsx --to csv --sheet Data          # one sheet's values (82000, 2027-01-31), UTF-8 BOM, CRLF
+gladoffice convert book.xlsx --to csv --formatted           # the cell text as displayed (82,000 EUR), as the app's Save As
+gladoffice convert book.xlsx --to pdf --sheet Summary       # one sheet; without --sheet every visible sheet
 gladoffice convert preise.csv --to xlsx --region DE         # read 1,5 and 9.3.2016 as Germany writes them
-gladoffice convert book.xlsx --to csv --region DE           # write 1,5 and 9.3.2016, fields split by ; as Excel there
+gladoffice convert book.xlsx --to csv --region DE --formatted  # write 1,5 and 9.3.2016, fields split by ; as Excel there
 gladoffice convert pairs.csv --to xlsx --delimiter comma    # pin the split: auto (default), comma, semicolon, tab
 gladoffice convert prices.csv --to xlsx --decimal comma     # read 1,5 as 1.5: auto (default), point, comma
 gladoffice convert notes.md --to docx|html                  # Mermaid/WaveDrom drawn in a local Chrome (below)

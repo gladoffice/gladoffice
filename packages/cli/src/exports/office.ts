@@ -8,6 +8,7 @@
  * the input, the editor's modules and files and the GladOffice fonts.
  */
 import { basename, extname } from 'node:path'
+import { flagString } from '../args'
 import { readInput, type PathContext } from '../fs'
 import {
   DiagramBrowser,
@@ -57,13 +58,15 @@ export interface OfficePdf {
   bytes: Uint8Array
   /** the alerts the editor showed while opening or exporting */
   notes: string[]
+  /** a workbook's: the sheets printed, in order */
+  sheets?: string[]
 }
 
 /** The PDF the file's editor exports (Docs for .docx, Sheets for .xlsx). */
 export async function officePdf(
   path: string,
   ctx: PathContext,
-  opts: { onProgress?: (done: number, total: number) => void } = {},
+  opts: { onProgress?: (done: number, total: number) => void; sheet?: string } = {},
   find: () => string | null = () => findBrowser(ctx.env),
 ): Promise<OfficePdf> {
   const ext = extname(path).slice(1).toLowerCase()
@@ -79,16 +82,44 @@ export async function officePdf(
     kind === 'sheets'
       ? await (await import('../formats/xlsx-formulas')).withEngineValues(path, readInput(path))
       : readInput(path)
-  const { made, bytes } = await pagePdf<{ bytes: number; notes: string[] }>(
+  const sheets = kind === 'sheets' ? await printedSheets(path, opts.sheet) : undefined
+  const { made, bytes } = await pagePdf<{ bytes: number; notes: string[]; parts?: number[] }>(
     executable,
     kind,
     input,
-    `gladofficeOfficePdf(${JSON.stringify({ name: basename(path), waitMs: OPEN_WAIT_MS })})`,
+    `gladofficeOfficePdf(${JSON.stringify({ name: basename(path), waitMs: OPEN_WAIT_MS, ...(sheets ? { sheets } : {}) })})`,
     editor,
     ctx,
     { ...(opts.onProgress ? { onProgress: opts.onProgress } : {}), stallMs: OPEN_WAIT_MS },
   )
-  return { bytes, notes: made.notes }
+  if (!made.parts) return { bytes, notes: made.notes }
+  return { bytes: await joinPdfs(bytes, made.parts), notes: made.notes, sheets }
+}
+
+/**
+ * The sheets a workbook's PDF prints, in tab order: `sheet` alone, else every visible one,
+ * as Excel's Entire workbook (conversions.md, Word and Excel to PDF, Which sheets).
+ */
+async function printedSheets(path: string, sheet: string | undefined): Promise<string[]> {
+  const { withOpenWorkbook, pickSheet } = await import('../formats/xlsx')
+  return withOpenWorkbook(path, async (_client, wb) =>
+    sheet !== undefined
+      ? [pickSheet(wb, sheet).name]
+      : wb.sheets.filter((s) => s.hidden !== true).map((s) => s.name),
+  )
+}
+
+/** The PDFs that follow each other in `bytes`, `parts` long, as one. */
+async function joinPdfs(bytes: Uint8Array, parts: readonly number[]): Promise<Uint8Array> {
+  const { PDFDocument } = await import('pdf-lib')
+  const out = await PDFDocument.create()
+  let at = 0
+  for (const length of parts) {
+    const part = await PDFDocument.load(bytes.subarray(at, at + length))
+    at += length
+    for (const page of await out.copyPages(part, part.getPageIndices())) out.addPage(page)
+  }
+  return out.save()
 }
 
 /** a local Chrome, Chromium or Edge for `what`, else `unavailable` */
@@ -201,13 +232,19 @@ export async function produce(call: ExportCall): Promise<Produced> {
     throw new CliError(EXIT.usage, `cannot export .${call.from} to .${call.to}`, undefined, {
       reason: 'unsupported',
     })
+  const sheet = call.from === 'xlsx' ? flagString(call.args, 'sheet') : undefined
   const made = await officePdf(call.input, call.ctx, {
     onProgress: (done, total) => call.ctx.log(`page ${done}/${total}`),
+    ...(sheet === undefined ? {} : { sheet }),
   })
   for (const warning of noteWarnings(made.notes)) call.ctx.warn(warning)
   return {
     bytes: made.bytes,
-    detail: { ...(await pagesOf(made.bytes)), via: 'browser' },
+    detail: {
+      ...(await pagesOf(made.bytes)),
+      ...(made.sheets ? { sheets: made.sheets } : {}),
+      via: 'browser',
+    },
   }
 }
 

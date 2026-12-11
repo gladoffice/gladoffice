@@ -53,12 +53,11 @@ export function sheetsControlHooks(
       await actions().fullLoad()
       if (closed()) throw new AgentSurfaceError('disposed', 'The workbook was closed.')
       if (format === 'pdf') {
-        const request = await actions().pdfExportRequest()
+        const request = await actions().pdfExportRequest(options?.settings?.sheet)
         if (!request) throw opening()
         if (typeof request === 'string') throw new AgentSurfaceError('invalid', request)
         // still loading: the caller may ask again (docs/spec/agent-rpc.md)
-        if ('loading' in request) throw new AgentSurfaceError('stale', request.loading)
-        // a long sheet reports each page, which keeps the control's request alive
+        if ('loading' in request) throw new AgentSurfaceError('stale', request.loading) // a long sheet reports each page, which keeps the control's request alive
         const { bytes } = await writer.renderPdf(request, (done, total) =>
           options?.onProgress?.({ done, total }),
         )

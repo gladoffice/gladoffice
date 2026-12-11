@@ -161,6 +161,7 @@
         "exact": "switch",
         "folder": "switch",
         "force": "switch",
+        "formatted": "switch",
         "fps": "value",
         "height": "value",
         "html-format": "value",
@@ -297,6 +298,7 @@
         "exact": "switch",
         "folder": "switch",
         "force": "switch",
+        "formatted": "switch",
         "fps": "value",
         "grid": "switch",
         "height": "value",
@@ -31441,6 +31443,9 @@
         "force": {
           "type": "boolean"
         },
+        "formatted": {
+          "type": "boolean"
+        },
         "fps": {
           "type": "number"
         },
@@ -33909,6 +33914,7 @@
     "open_check_unanswered",
     "open_in_app_unsaved",
     "option_ignored",
+    "other_sheets_not_exported",
     "parse",
     "pdf_export",
     "pictures_dropped",

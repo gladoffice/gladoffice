@@ -6,6 +6,7 @@ import {
   parseRange,
   rangeAddresses,
 } from '@gladoffice/xlsx-gateway/domain/cell-address'
+import type { SheetVisual } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import { InMemoryWorkbookAdapter } from '@gladoffice/xlsx-gateway/domain/in-memory-workbook'
 import type { ChangePlan, WorkbookSnapshot } from '@gladoffice/xlsx-gateway/domain/workbook.types'
 import {
@@ -51,6 +52,7 @@ import {
 import { buildGatewayPayloads, GATEWAY_DSL_OPS, type GatewayPayloads } from './xlsx-gateway-ops'
 import {
   payloadFileSheets,
+  chartOverFormulas,
   expandConvertToValues,
   expandFormulaSort,
   idByName_,
@@ -309,6 +311,8 @@ export async function runWorkbookDsl(
   const plans: ChangePlan[] = []
   const formatChanges: { position: number; change: ChangePlan['formatChanges'][number] }[] = []
   const labels: string[] = []
+  // charts over formulas without a stored result, built from the engine's (chartOverFormulas)
+  const formulaCharts: SheetVisual[] = []
   let live = idByName
   const tables = fileTables(meta.tables, idByName)
   const addedTables = new Set<string>()
@@ -428,6 +432,23 @@ export async function runWorkbookDsl(
         labels.push(sheetId ? label.replaceAll(sheetId, idByName_(live, sheetId)) : label)
         continue
       }
+      const chart = workbookOperationSchema.safeParse(engineOp)
+      if (chart.success && chart.data.op === 'add_chart') {
+        const visual = await chartOverFormulas(
+          chart.data,
+          `demo-chart-${chart.data.sheetId}-f${formulaCharts.length + 1}`,
+          before,
+          adapter.getSnapshot(),
+          ops.some((o) => STRUCTURAL.has(o.op) || SHEET_TAB.has(o.op)),
+          opts.sourcePath,
+          (message) => rejected(index, op.op, message),
+        )
+        if (visual) {
+          formulaCharts.push(visual)
+          labels.push(layoutOpLabel(chart.data))
+          continue
+        }
+      }
       let plan: ChangePlan
       try {
         plan = adapter.plan({
@@ -488,7 +509,14 @@ export async function runWorkbookDsl(
     }
   }
   const plan = mergePlans(plans)
-  const after = adapter.getSnapshot()
+  const built = adapter.getSnapshot()
+  const after = {
+    ...built,
+    sheets: built.sheets.map((s) => {
+      const added = formulaCharts.filter((v) => v.sheetId === s.id)
+      return added.length ? { ...s, visuals: [...(s.visuals ?? []), ...added] } : s
+    }),
+  }
   // the writer renames first (phase 1) and then addresses every sheet by its final name;
   // a sheet the batch deletes keeps its file name
   const beforeNames = new Map(before.sheets.map((s) => [s.id, s.name]))

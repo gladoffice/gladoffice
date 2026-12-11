@@ -39,6 +39,8 @@ export interface ExportSettings {
   perPage?: number
   /** an SVG drawing's Optimized SVG: its text with embedded fonts, as outlines, or font names only */
   text?: 'embed' | 'outline' | 'names'
+  /** a workbook's PDF: the sheet to print, by name, made the active one first; absent, the active sheet */
+  sheet?: string
 }
 
 /** the choices and start values of each group: the batch's defaults and the editors' */
