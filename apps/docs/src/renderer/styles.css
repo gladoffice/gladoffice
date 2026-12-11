@@ -8570,6 +8570,12 @@ ruby.doc-ruby rt {
   color: var(--docs-on-accent);
 }
 
+/* the shared ring drawn inset: a full-width row in a scrolling menu clips an outset one at
+   the menu's edges (accessibility.md, Focus shows) */
+.ctx-item:focus-visible {
+  outline-offset: -2px;
+}
+
 .ctx-item:hover:not(:disabled) .ctx-key {
   color: var(--docs-on-accent-dim);
 }

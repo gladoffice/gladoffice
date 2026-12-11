@@ -172,7 +172,7 @@
     if (event.key === 'Home') next = 0
     if (event.key === 'End') next = choices.length - 1
     if (event.key === 'ArrowDown') next = (at + 1) % choices.length
-    if (event.key === 'ArrowUp') next = (at - 1 + choices.length) % choices.length
+    if (event.key === 'ArrowUp') next = at <= 0 ? choices.length - 1 : at - 1
     if (event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
       const now = Date.now()
       typed = now - lastTyped < 700 ? typed + event.key : event.key
@@ -241,8 +241,15 @@
       { event: 'mousedown', capture: false, blur: true },
     )
     window.addEventListener('keydown', keydown)
+    // A mouse-opened menu holds the focus itself, so no entry looks keyboard-focused until
+    // an arrow key picks one; a browser's own guess at a script focus showed the ring on
+    // some right-clicks (docs/spec/docs-context-menu-ui.md). focusVisible is missing from
+    // TypeScript's DOM types.
+    const keyboardOpen = untrack(() => props.menu.keyboard) === true
     void tick().then(() => {
-      if (!disposed && !closed) buttons(root)[0]?.focus()
+      if (disposed || closed) return
+      if (keyboardOpen) buttons(root)[0]?.focus({ focusVisible: true } as FocusOptions)
+      else root.focus({ preventScroll: true, focusVisible: false } as FocusOptions)
     })
     return () => {
       disposed = true

@@ -127,12 +127,13 @@ export function createDocumentEvents(
     return (e: DocumentMouseEvent) => {
       if (st.readMode || file.isProtected) return
       if (!(e.target as HTMLElement).closest('.doc-page')) return
+      // keyboard-invoked (Shift+F10 / menu key), open at the caret: Chromium reports the
+      // focused element's position with button -1, other engines report no position
+      const fromKeyboard = e.button === -1 || (e.clientX === 0 && e.clientY === 0)
       // A browser shows its own menu unless prevented. Shift+right-click
       // keeps it, the only place its spelling suggestions appear.
-      if (e.shiftKey && (e.clientX !== 0 || e.clientY !== 0)) return
+      if (e.shiftKey && !fromKeyboard) return
       e.preventDefault()
-      // keyboard-invoked (Shift+F10 / menu key): no pointer, open at the caret
-      const fromKeyboard = e.clientX === 0 && e.clientY === 0
       let x = e.clientX
       let y = e.clientY
       let pos: number | null = null
@@ -199,7 +200,16 @@ export function createDocumentEvents(
           : null
       // the menu answers the document and selection of this right-click, even when its code
       // arrives later (ContextMenuPanel.svelte)
-      setCtxMenu({ x, y, seq: ++panels.ctxSeq, pos, imageSrc, link, state: editor?.state })
+      setCtxMenu({
+        x,
+        y,
+        seq: ++panels.ctxSeq,
+        pos,
+        imageSrc,
+        link,
+        keyboard: fromKeyboard,
+        state: editor?.state,
+      })
     }
   })
 

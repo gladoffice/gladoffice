@@ -14,6 +14,8 @@ export interface ContextMenuState {
   seq?: number
   /** document position under the click (the caret for a keyboard-invoked menu) */
   pos?: number | null
+  /** opened by Shift+F10 or the Menu key: only then does its first entry show the focus ring */
+  keyboard?: boolean
   /** hyperlink under the pointer as rendered (a TOC line counts: Word treats its entries as links) */
   link?: { href: string; toc?: boolean; tocTitle?: string } | null
   /**
