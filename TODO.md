@@ -83,6 +83,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
 
 ### Not started
 
+- [ ] Image text op headless, bold without the hosted fonts (2026-12-12; review of feat/image-text-resvg; spec: docs/spec/image-editor.md, Text without the app): the CLI package carries only Noto Sans Regular (`pdf-fonts/NotoSans-Regular.ttf`), so where `GLADOFFICE_FONTS_DIR` is not set `sans-serif` and `system-ui` with `bold: true` draw regular. Ship the hosted pack's Noto Sans Bold beside it (a new font file in the bundle, owner's call on the size) and pick it in `packages/cli/src/formats/image-text.ts` (`faceOf`).
 - [ ] Desktop security, review P3s of fix/desktop-security-p2 (2026-12-11):
   - The 2 s grant window opens on any key in the app, not on a click in the permission prompt, so a compromised page could answer right after the user types.
   - `session/set_model` and `session/set_config_option` pass unchecked, and the panel never sends `session/set_mode`.

@@ -15,7 +15,7 @@ import {
   type Measure,
   type TextSpec,
 } from '@gladoffice/image-editor/text/svg'
-import { OpError } from '@gladoffice/platform/op-catalog'
+import { OpError, type OpFailure, type OpFailureReason } from '@gladoffice/platform/op-catalog'
 import {
   configureLocalFontFiles,
   hostedFontsDir,
@@ -85,12 +85,18 @@ const notHere = (font: string) =>
     `font "${font}" is not a GladOffice font here: the text op draws only in GladOffice fonts, never the system's; use sans-serif, serif or a GladOffice family${hostedFontsDir() ? '' : ' (set GLADOFFICE_FONTS_DIR to the GladOffice fonts for more than the ones the package carries)'}`,
   )
 
+// `unavailable` with the live route, as the ops refused by name (commands/image-run.ts); the
+// engine's failure carries these fields through to the CLI's (op-errors.ts, opFailure)
+const appOnly = (why: string) =>
+  new OpError(
+    `${why}; with the picture open in a GladOffice Image tab, connect it with live_connect and run the op there with live_tab_execute (tool image_apply)`,
+    'unavailable' as OpFailureReason,
+    { needs: 'app', run_in: 'live_tab_execute' } as Partial<OpFailure>,
+  )
+
 /** `ApplyEnv.text` on the command line: the text drawn by resvg into a new text layer */
 export async function headlessText(doc: PictureDoc, spec: TextSpec): Promise<void> {
-  if (spec.box.extra.vertical === true)
-    throw new OpError(
-      'vertical text is drawn by the app; with the picture open in a GladOffice Image tab, connect it with live_connect and run the op there with live_tab_execute (tool image_apply)',
-    )
+  if (spec.box.extra.vertical === true) throw appOnly('vertical text is drawn by the app')
   const { fallbackFamilies } = await import('@gladoffice/fonts/fallback')
   const own = (font: string) => GENERIC[font.trim().toLowerCase()] ?? font.trim()
   // each font's families: its own, then the GladOffice fallbacks for the scripts it lacks
@@ -113,11 +119,32 @@ export async function headlessText(doc: PictureDoc, spec: TextSpec): Promise<voi
     if (face) faces.set(key, face)
     else if (primaries.has(family)) throw notHere(family)
   }
-  const measure: Measure = (text, style) => {
-    const stack = (stacks.get(style.font) ?? []).flatMap((family) => {
+  const stackOf = (style: { font: string; bold: boolean; italic: boolean }) =>
+    (stacks.get(style.font) ?? []).flatMap((family) => {
       const face = faces.get(`${family}|${style.bold}|${style.italic}`)
       return face ? [face] : []
     })
+  // resvg draws nothing for a character no face has (an emoji: no GladOffice font has one)
+  const missing = new Set<string>()
+  for (const { text, style } of runsOf(spec)) {
+    const stack = stackOf(style)
+    for (const ch of text)
+      if (
+        !/[\s\p{Default_Ignorable_Code_Point}]/u.test(ch) &&
+        !stack.some((f) => f.font.hasGlyphForCodePoint(ch.codePointAt(0)!))
+      )
+        missing.add(ch)
+  }
+  if (missing.size)
+    throw appOnly(
+      `no GladOffice font here has ${[...missing]
+        .map(
+          (ch) => `"${ch}" (U+${ch.codePointAt(0)!.toString(16).toUpperCase().padStart(4, '0')})`,
+        )
+        .join(', ')}; the app draws it in a device font`,
+    )
+  const measure: Measure = (text, style) => {
+    const stack = stackOf(style)
     const primary = stack[0]!
     let width = 0
     let piece = ''

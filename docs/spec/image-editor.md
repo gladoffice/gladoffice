@@ -3810,7 +3810,8 @@ fills exact colour without anti-aliasing`, `imageSize with nearest makes no new 
   wrapping) places each line piece, `src/text/svg.ts` writes them as an SVG (each piece at its
   baseline in its run's font, size, weight, style and colour; the underline as the app draws
   it; the stroke at twice its width under the fill with round joins; the shadow as a drop
-  shadow of text and stroke together; a path as a `textPath`; italic in a family without
+  shadow of text and stroke together; on a path each character where the canvas places it (`alongPath`), so the ones past its end
+  are left out (`the SVG of text on a path holds only the characters that fit`); italic in a family without
   italic faces slanted a quarter, as Chromium does), and resvg's WebAssembly build
   (`@resvg/resvg-wasm` 2.6.2, resvg 0.34, shaping with rustybuzz: CJK, and Arabic joined and
   right to left; its Devanagari keeps a pre-base vowel sign such as ि after its consonant)
@@ -3822,8 +3823,10 @@ fills exact colour without anti-aliasing`, `imageSize with nearest makes no new 
   `system-ui` draw in Noto Sans, `serif` in Source Serif 4, and characters a family lacks in
   the GladOffice fallback for their script (the app's canvas takes a device font there). A
   family that is not here is rejected, naming it (`image apply rejects a text font that is
-  not here`). Vertical text and `editText` stay the app's (`unavailable`, with the live
-  route). Against the app's canvas in Chromium, a line of the same GladOffice font lands on
+  not here`). Vertical text, `editText` and text with a character no GladOffice font here has
+  (an emoji) stay the app's (`unavailable`, with `needs: app` and `run_in: live_tab_execute`;
+  the refusal names the characters; `image apply leaves vertical text to the app`, `image
+  apply refuses characters no GladOffice font has`). Against the app's canvas in Chromium, a line of the same GladOffice font lands on
   the same baseline and width within a pixel, the differences being antialiasing; generic
   families differ where the app draws them in a device font (`image apply draws a text layer
   headless`, `image apply draws CJK text headless`, `image apply wraps paragraph text with

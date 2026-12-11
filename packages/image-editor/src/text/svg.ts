@@ -9,7 +9,8 @@ import type { Pixels } from '../pixels'
 import { contentBox } from '../transform'
 import { addTextLayer, type TextSpec } from './commit'
 import { textExtra } from './extra'
-import { drawnLines, underline, type Measure } from './layout'
+import { drawnLines, splitLines, underline, type Measure } from './layout'
+import { alongPath } from './on-path'
 import { baseStyle, runsOf, type RunStyle } from './runs'
 import { warpPixels } from './warp'
 
@@ -46,18 +47,21 @@ export function textSvg(
   const shapes: ((paint: Paint) => string)[] = []
   let defs = ''
   if (spec.path) {
-    // one line along the polyline from its offset, no underline (as the canvas lays it)
-    const d = spec.path.path.anchors.map((a, i) => `${i ? 'L' : 'M'}${a.x} ${a.y}`).join('')
-    defs += `<path id="on" d="${d}"/>`
-    shapes.push(
-      (paint) =>
-        `<text xml:space="preserve"><textPath xlink:href="#on" startOffset="${spec.path!.offset}">${runs
-          .map(
-            (r) =>
-              `<tspan ${look(r.style)}${paint(r.style)}>${escapeMarkup(r.text.replaceAll('\n', ''))}</tspan>`,
-          )
-          .join('')}</textPath></text>`,
-    )
+    // one line, a character at a time where the canvas places it: alongPath leaves out the
+    // ones past the path's end, which an SVG textPath would still draw; no underline
+    const chars = splitLines(runs, baseStyle(spec))
+      .flatMap((line) => line.pieces)
+      .flatMap((p) => [...p.text].map((text) => ({ text, style: p.style })))
+    const advances = chars.map(({ text, style }) => using.measure(text, style).width)
+    for (const { index, x, y, angle } of alongPath(spec.path.path, spec.path.offset, advances)) {
+      const { text, style } = chars[index]!
+      const slant = style.italic && using.slanted(style.font) ? ' matrix(1 0 -0.25 1 0 0)' : ''
+      const at = `translate(${x} ${y}) rotate(${(angle * 180) / Math.PI})${slant}`
+      shapes.push(
+        (paint) =>
+          `<text xml:space="preserve" transform="${at}" ${look(style)}${paint(style)}>${escapeMarkup(text)}</text>`,
+      )
+    }
   } else
     for (const line of drawnLines(runs, spec.x, spec.y, using.measure, baseStyle(spec), spec.frame))
       for (const p of line.pieces) {
@@ -85,12 +89,11 @@ export function textSvg(
   if (extra.shadow)
     defs += `<filter id="shadow" filterUnits="userSpaceOnUse" x="0" y="0" width="${width}" height="${height}"><feDropShadow dx="${extra.shadowX}" dy="${extra.shadowY}" stdDeviation="${extra.shadowBlur / 2}" flood-color="${escapeMarkup(extra.shadowColor)}" flood-opacity="${extra.shadowOpacity / 100}"/></filter>`
   return (
-    `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">` +
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">` +
     `<defs>${defs}</defs><g${extra.shadow ? ' filter="url(#shadow)"' : ''}>${stroke}${fill}</g></svg>`
   )
 }
 
-/** the text drawn through `using` into a new text layer, its warp applied to the lettering as the canvas commit does */
 export async function commitSvgText(
   doc: PictureDoc,
   spec: TextSpec,

@@ -135,4 +135,37 @@ describe('image apply text without the app', () => {
     expect(failure.message).toMatch(/No Such Font Family/)
     expect(failure.message).toMatch(/not a GladOffice font/)
   }, 60_000)
+
+  it('image apply leaves vertical text to the app', async () => {
+    const dir = tempDir()
+    const r = await apply(dir, [
+      { op: 'text', text: '縦書き', x: 100, y: 10, size: 24, vertical: true },
+    ])
+    expect(r.code).toBe(4)
+    const error = JSON.parse(r.stdout || r.stderr)
+    expect(error.detail.failures[0]).toMatchObject({
+      index: 0,
+      op: 'text',
+      code: 'unavailable',
+      needs: 'app',
+      run_in: 'live_tab_execute',
+    })
+    expect(error.detail.failures[0].message).toMatch(/vertical text.*live_connect/)
+  }, 60_000)
+
+  it('image apply refuses characters no GladOffice font has', async () => {
+    const dir = tempDir()
+    const r = await apply(dir, [{ op: 'text', text: 'Hi 😊', x: 10, y: 10, size: 24 }])
+    expect(r.code).toBe(4)
+    const failure = JSON.parse(r.stdout || r.stderr).detail.failures[0]
+    expect(failure).toMatchObject({
+      op: 'text',
+      code: 'unavailable',
+      needs: 'app',
+      run_in: 'live_tab_execute',
+    })
+    expect(failure.message).toMatch(/"😊" \(U\+1F60A\)/)
+    expect(failure.message).not.toMatch(/"H"|"i"/)
+    expect(failure.message).toMatch(/live_tab_execute/)
+  }, 60_000)
 })
