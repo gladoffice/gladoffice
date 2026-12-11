@@ -197,7 +197,13 @@ moved …` or `ornament accidental moved …` and is not on the list).
     another kind;
   - `figured-bass`: the figures over a continuo whose notes the score writes out;
   - `bracket`: a bracket line over notes;
-  - `non-arpeggiate`: the bracket that asks for a chord as written.
+  - `non-arpeggiate`: the bracket that asks for a chord as written;
+  - `instrument restored to the original: <from> → harpsichord|piano|organ` (coordinator,
+    2026-12-11, within the owner's rule): a work the composer wrote for keyboard that an
+    encoding put on another instrument's staves (the Well-Tempered Clavier on two harp staves)
+    plays on its keyboard again, harpsichord for Bach and earlier, piano from the classical era
+    on. `restoreInstrument` (`interchange/musicxml-restore.ts`) changes the part's instrument
+    in the MusicXML itself (so the pack file carries it) and reports this; no note changes.
 
   Still not on the list, because they change how long or how loud a note sounds: barline
   fermatas, `detached-legato` and other articulations the model lacks, colliding or

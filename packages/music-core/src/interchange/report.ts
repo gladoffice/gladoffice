@@ -168,6 +168,13 @@ export const HARMLESS: readonly {
     rule: HARMLESS_MARKS_RULE,
   },
   {
+    id: 'instrument-restored',
+    kind: 'approximated',
+    what: /^instrument restored to the original: [^→]+ → (?:harpsichord|piano|organ)$/,
+    reason: 'a keyboard work plays on its keyboard again; its notes are as written',
+    rule: HARMLESS_MARKS_RULE,
+  },
+  {
     id: 'non-arpeggiate',
     kind: 'dropped',
     what: /^non-arpeggiate$/,

@@ -9,6 +9,7 @@ import { describe, expect, it } from 'vitest'
 import { arrange } from '../src/arrange'
 import { importMidi } from '../src/interchange/midi'
 import { importMusicXml } from '../src/interchange/musicxml'
+import { restoreInstrument } from '../src/interchange/musicxml-restore'
 import {
   HARMLESS,
   HARMLESS_MARKS_RULE,
@@ -142,6 +143,20 @@ const PAIRS: Record<string, () => Promise<[ImportResult, ImportResult]>> = {
   ]),
   ...marked('string-fingering', [technical('<string>2</string><fret>3</fret><pluck>p</pluck>')]),
   ...marked('non-arpeggiate', ['<notations><non-arpeggiate type="bottom"/></notations>']),
+  'instrument-restored': async () => {
+    const on = (name: string, program: number) =>
+      xml(q('C') + q('E') + q('G') + q('C', '', '', 5)).replace(
+        '<part-name>Part</part-name>',
+        `<part-name>${name}</part-name><score-instrument id="P1-I1"><instrument-name>${name}</instrument-name></score-instrument><midi-instrument id="P1-I1"><midi-program>${program}</midi-program></midi-instrument>`,
+      )
+    const restored = restoreInstrument(on('Harp', 47), 'P1', 'harpsichord')
+    const withIt = await importMusicXml(restored.text)
+    expect(withIt.doc.tracks[0]!.instrument.preset).toBe('harpsichord')
+    return [
+      { ...withIt, report: [...withIt.report, restored.note] },
+      await importMusicXml(on('Harpsichord', 7)),
+    ]
+  },
   'figured-bass': async () => [
     await importMusicXml(
       xml(
