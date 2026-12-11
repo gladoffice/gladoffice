@@ -204,8 +204,18 @@ gladoffice mcp install all                                  # or one agent: clau
 gladoffice mcp list                                         # `mcp uninstall <agent>` removes the entry
 ```
 
-This release has no 3D commands: `model3d` and its MCP tools exist only in a CLI built
-with `GLADOFFICE_FEATURE_3D=on` (`gladoffice help` lists what a build has).
+An MP4 (or WebM, GIF, APNG, WebP) export renders every frame in a local Chrome: about 15
+s per second of 1080p30 film on a loaded desktop (the 2026-12-11 trial: 873 frames, 29 s
+of film, in 444 s); the machine and the content change it. It reports its frames about
+once a second: `frame n/N` on stderr, with `--json` one
+`{"event":"progress","unit":"frame","done":n,"total":N}` line each on stdout before the
+result, which is always the last line, and over MCP `notifications/progress` when the call
+sends `_meta.progressToken`.
+
+This release has no `model3d` command: it and its MCP tools (editing a 3D scene) exist
+only in a CLI built with `GLADOFFICE_FEATURE_3D=on` (`gladoffice help` lists what a build
+has). A design or video takes a 3D model in every build: the design ops `addModel3d`,
+`setModel3dCamera` and `setModel3dInteractive` (`gladoffice guide design`).
 
 ### Results and errors
 
@@ -533,9 +543,10 @@ There is one tool per command verb, named `<command>_<verb>` (`docs_read`, `docs
 the deck tools and `live_status` / `live_connect`; each parameter comes from the command's
 own option list. Ops, cell lists, specs and Markdown are passed inline. The apply tools
 name no op (`guide <domain>` lists them by group) and the model reads a group's fields
-with the `guide` tool before its first op, so the tool list stays small: 62 tools and about
-71 KB with every library, 58 tools and about 67 KB in the npm package, which carries no
-template, picture or music library (measured 2026-11-19, before `live_connect`). Without a
+with the `guide` tool before its first op, so the tool list stays small: 71 tools and about
+85 KB with every library, 67 tools and about 80 KB without the template, picture and music
+libraries (the npm package carries none of them), 65 and about 77 KB without the SVG asset
+library too (measured 2026-12-11, the 3D switch off). Without a
 library its tools (`design_templates`, `design_pictures`, `music_library_search`,
 `music_library_open`) are not listed and the server's instructions say so (without the
 SVG asset library, `svg_asset_search` and `svg_asset_insert` are not listed either);

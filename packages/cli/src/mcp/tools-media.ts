@@ -431,13 +431,15 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     command: 'svg',
     verb: 'insert-asset',
     description:
-      'Insert an SVG asset into an .svg (one group of shapes, centred; detail.id for svg_apply) or a .glad (an SVG picture into image element id, else centred on page, width px).',
+      'Insert an SVG asset into an .svg (one group of shapes, centred; detail.id for svg_apply) or a .glad (an SVG picture into image element id, else on page, width px, top left x, y or centred).',
     positionals: [{ key: 'file', description: '.svg or .glad' }],
     options: [
       { key: 'asset', description: 'from svg_asset_search', required: true },
       { key: 'id', description: '.glad image element' },
       { key: 'page', kind: 'integer', description: '.glad, 0-based' },
       { key: 'width', kind: 'number', description: '.glad, px' },
+      { key: 'x', kind: 'number', description: '.glad, px' },
+      { key: 'y', kind: 'number', description: '.glad, px' },
       'lang',
       'dry-run',
       { key: 'out', description: 'write here instead of in place' },

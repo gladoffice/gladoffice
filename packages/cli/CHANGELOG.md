@@ -35,6 +35,10 @@
 
 ### Added
 
+- Long exports (mp4, webm, gif, apng, webp) report progress: with `--json` one `{"event":"progress","unit":"frame","done","total"}` line each before the result, which stays the last line; over MCP `notifications/progress` when the call sends `_meta.progressToken`.
+- `setSceneLength {page, clip}` ends a scene where its video or audio clip stops playing; `design check` warns `video_loudness` when a film with sound has no `setFilm {loudness}`.
+- `svg insert-asset --x --y` (MCP `svg_asset_insert.x`, `y`) place a new picture in a `.glad`; `svg assets` with several words that no asset has all of gives those with the most of them.
+- `design read` without `--json` lists each scene's elements with their times, trims and motions, and the transitions.
 - `music search --author <model>` (MCP `music_library_search.author`) finds a model's library pieces at every effort, as the Music library's Author filter does (docs/spec/music-library.md, Author).
 - Image `autoTone`, `autoColor` and `autoEnhance` (`image apply`, MCP `image_apply`): the Auto Tone, Auto Color and Auto Enhance adjustments; `autoEnhance` with `analyse` reports the findings and planned values without changing the picture (docs/spec/image-editor.md, Auto adjustments).
 - Image `editShape` takes `strokeAlign` (`inside`, `center` or `outside`): where a closed shape's stroke lies against its edge.
