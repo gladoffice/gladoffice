@@ -254,7 +254,11 @@ export async function mountEditor(
    * fields its format cannot hold are left out and named in `dropped`; into the file itself
    * such a field refuses the save, named
    */
-  const tagged = (bytes: Uint8Array, meta: AudioDoc['meta'], how = { toSource: false }) => {
+  const tagged = (
+    bytes: Uint8Array,
+    meta: AudioDoc['meta'],
+    how: { toSource: boolean; source?: Uint8Array } = { toSource: false },
+  ) => {
     const { writeSoundInfo, InfoNotWritten } = tags()
     try {
       return writeSoundInfo(bytes, meta, how)

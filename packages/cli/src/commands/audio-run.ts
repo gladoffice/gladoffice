@@ -491,7 +491,7 @@ async function apply(
     plan.writer.float ? { float: plan.writer.float } : (plan.writer.bits ?? bits),
     undefined,
     doc.meta,
-    toSource,
+    { toSource, source: bytes },
   )
   if (encoded.dropped.length) warnings.push(infoDroppedWarning(target, encoded.dropped))
   await writeChecked(dest.path, encoded.bytes)
@@ -563,14 +563,9 @@ async function render(
   )
   const output = dest.path
   if (dest.toSource) throw renderOverSource(path)
-  const rendered = await encodeMix(
-    doc,
-    format as AudioRenderFormat,
-    depth,
-    kbps,
-    tags,
-    dest.toSource,
-  )
+  const rendered = await encodeMix(doc, format as AudioRenderFormat, depth, kbps, tags, {
+    toSource: dest.toSource,
+  })
   if (rendered.dropped.length) ctx.warn(infoDroppedWarning(format, rendered.dropped))
   await writeChecked(dest.path, rendered.bytes)
   return {

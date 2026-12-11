@@ -330,6 +330,35 @@ describe('audio meta in the CLI', () => {
     expect(Buffer.compare(readFileSync(path), plain)).toBe(0)
   })
 
+  it('a sound edit saved into a FLAC keeps its picture blocks, and its Info stays editable', async () => {
+    const dir = tempDir()
+    const path = join(dir, 'cover.flac')
+    const left = Float32Array.from({ length: 8000 }, (_, i) => 0.25 * Math.sin(i / 3))
+    const plain = encodeFlacFile([left], 8000, 16)
+    const picture = Buffer.from(Array.from({ length: 200 }, (_, i) => (i * 13) & 0xff))
+    // the picture block right after STREAMINFO, last when STREAMINFO was
+    const pictureHead = [6 | (plain[4]! & 0x80), 0, 0, picture.length]
+    writeFileSync(
+      path,
+      Buffer.concat([
+        plain.subarray(0, 4),
+        Buffer.of(0, 0, 0, 34),
+        plain.subarray(8, 42),
+        Buffer.from(pictureHead),
+        picture,
+        plain.subarray(42),
+      ]),
+    )
+    const r = await cli(['audio', 'apply', path, '--ops', ops(dir, [{ op: 'gain', db: -1 }])], dir)
+    expect(r.code, r.stdout).toBe(0)
+    expect(Buffer.from(readFileSync(path)).includes(picture)).toBe(true)
+    const info = ops(dir, [{ op: 'setDocumentInfo', title: 'Cover' }])
+    expect((await cli(['audio', 'apply', path, '--ops', info], dir)).code).toBe(0)
+    const after = readFileSync(path)
+    expect(after.includes(picture)).toBe(true)
+    expect((await cli(['audio', 'read', path], dir)).json().detail.meta).toEqual({ title: 'Cover' })
+  })
+
   it('an apply into the source writes all the Info or nothing; another file leaves out what its format cannot hold and names it', async () => {
     // review r6: a title written and the source left out was reported a success
     const dir = tempDir()

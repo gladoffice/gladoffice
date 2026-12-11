@@ -10,7 +10,15 @@ import type { Author } from '@gladoffice/gladformat/metadata'
 import type { ProjectMeta } from './project-meta'
 import { withTags } from './tags'
 import { sniffCodec } from './sniff'
-import { GROUPS, groupValue, isMpegFrame, readBackOf, readSoundTags, type Field } from './tags-file'
+import {
+  flacPictures,
+  GROUPS,
+  groupValue,
+  isMpegFrame,
+  readBackOf,
+  readSoundTags,
+  type Field,
+} from './tags-file'
 
 /** an Info write refused: nothing is written; `message` says why */
 export class InfoNotWritten extends Error {}
@@ -180,19 +188,21 @@ const cannotHold = (fields: string[]) =>
  * (`fitFields`): into another file what does not fit is left out and named in `dropped` (the
  * editor's note, the CLI's and MCP's `info_dropped` warning, a live save's or export's
  * `infoDropped`); into the source itself (`toSource`) every field must fit, else
- * InfoNotWritten names them before anything is written. `held`: the Info the file written
- * holds, what a document records as saved.
+ * InfoNotWritten names them before anything is written. `source`: the opened file the sound
+ * came from; a FLAC written from a FLAC carries its pictures (cover art). `held`: the Info the
+ * file written holds, what a document records as saved.
  */
 export function writeSoundInfo(
   bytes: Uint8Array,
   meta: ProjectMeta,
-  { toSource }: { toSource: boolean },
+  { toSource, source }: { toSource: boolean; source?: Uint8Array },
 ): { bytes: Uint8Array; dropped: string[]; held: ProjectMeta } {
   const { kept, dropped } = fitFields(meta, soundKind(bytes))
   if (toSource && dropped.length) throw new InfoNotWritten(cannotHold(dropped))
+  const pictures = source && soundKind(bytes) === 'flac' ? flacPictures(source) : []
   // a new encode given no Info holds none (its encoder writes no tags)
-  if (!Object.keys(kept).length) return { bytes, dropped, held: {} }
-  return { bytes: withTags(bytes, kept), dropped, held: kept }
+  if (!Object.keys(kept).length && !pictures.length) return { bytes, dropped, held: {} }
+  return { bytes: withTags(bytes, kept, pictures), dropped, held: kept }
 }
 
 /**

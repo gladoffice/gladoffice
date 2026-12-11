@@ -245,16 +245,17 @@ export async function encodeMix(
   depth: 16 | 24 | { float: 32 },
   kbps?: number,
   tags?: SoundTags,
-  /** the destination is the opened file itself: every field must fit (One save rule) */
-  toSource = false,
+  /**
+   * `toSource`: the destination is the opened file itself, so every field must fit (One save
+   * rule); `source`: the opened file's bytes, whose FLAC pictures a FLAC carries
+   */
+  how: { toSource: boolean; source?: Uint8Array } = { toSource: false },
 ): Promise<Tagged> {
   const bytes = await encodeSound(mix(doc), doc.sampleRate, format, {
     ...(typeof depth === 'number' ? { bits: depth } : { float: depth.float }),
     kbps,
   })
-  return tagged(format === 'wav' ? withWavLabels(bytes, doc.labels) : bytes, format, tags, {
-    toSource,
-  })
+  return tagged(format === 'wav' ? withWavLabels(bytes, doc.labels) : bytes, format, tags, how)
 }
 
 /** a sound file written with Info, and the fields its format could not hold */
@@ -280,7 +281,7 @@ export function tagged(
   bytes: Uint8Array,
   format: string,
   tags: SoundTags | undefined,
-  how = { toSource: false },
+  how: { toSource: boolean; source?: Uint8Array } = { toSource: false },
 ): Tagged {
   try {
     return writeSoundInfo(bytes, tags ?? {}, how)
