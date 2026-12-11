@@ -9,6 +9,7 @@ import {
 import type { ChangePlan, WorkbookSnapshot } from '@gladoffice/xlsx-gateway/domain/workbook.types'
 import { workbookOperationSchema } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
 import { toEngineSheetOp } from '@gladoffice/sheets-core/op-catalog'
+import { resolveSheetRanges, SheetRefError } from '@gladoffice/sheets-core/sheet-refs'
 import { classifyOpError, RESEND } from '../op-errors'
 import { CliError, EXIT } from '../result'
 import { formulaSyntaxError } from './formula-syntax'
@@ -29,6 +30,7 @@ import {
   pinned,
   withGuess,
   unknownOpSuggestion,
+  closestSheetOp,
   SUPPORTED_DSL_OPS,
   NO_SHEET,
 } from './xlsx-dsl'
@@ -306,7 +308,7 @@ export function normalizeOp(
           }),
           !!reason,
         ),
-        reason ? undefined : didYouMean(op.op, SUPPORTED_DSL_OPS),
+        reason ? undefined : closestSheetOp(op.op),
       ),
       {
         reason: reason ? 'unavailable' : 'unknown_op',
@@ -340,16 +342,42 @@ export function normalizeOp(
     const id =
       idByName.get(wanted) ?? ([...idByName.values()].includes(wanted) ? wanted : undefined)
     if (!id) {
+      const names = [...idByName.keys()]
+      const guess = didYouMean(wanted, names)
+      const message = `sheet not found: ${wanted}${guess ? ` (did you mean "${guess}"?)` : ''}`
       throw new CliError(
         EXIT.usage,
-        `ops[${index}]: sheet not found: ${wanted}`,
-        pinned(index, op.op, `sheet not found: ${wanted}`, 'sheet_not_found', {
-          sheets: [...idByName.keys()],
-        }),
-        sheetNotFoundHints(wanted, [...idByName.keys()]),
+        `ops[${index}]: ${message}`,
+        withGuess(pinned(index, op.op, message, 'sheet_not_found', { sheets: names }), guess),
+        sheetNotFoundHints(wanted, names),
       )
     }
     return id
+  }
+  // a range on another sheet names it in the range itself (Expenses!A1:E10), as in the app
+  if (op.op === 'addPivot' || op.op === 'setDataValidation') {
+    const own = typeof op.sheet === 'string' ? resolve(op.sheet) : op.sheetId
+    let resolved: Record<string, unknown>
+    try {
+      resolved = resolveSheetRanges(
+        { ...op, sheetId: own },
+        [...idByName].map(([name, id]) => ({ id, name })),
+      )
+    } catch (err) {
+      if (!(err instanceof SheetRefError)) throw err
+      const names = [...idByName.keys()]
+      throw new CliError(
+        EXIT.usage,
+        `ops[${index}] (${op.op}) rejected: ${err.message}`,
+        withGuess(
+          pinned(index, op.op, err.message, err.sheet ? 'sheet_not_found' : 'op_rejected'),
+          err.guess,
+        ),
+        err.sheet ? sheetNotFoundHints(err.sheet, names) : OP_REJECTED,
+      )
+    }
+    if (resolved.sheetId !== own) delete op.sheet
+    Object.assign(op, resolved)
   }
   const nameToId = (holder: Record<string, unknown>, nameKey: string, idKey: string) => {
     const wanted = typeof holder[nameKey] === 'string' ? holder[nameKey] : holder[idKey]

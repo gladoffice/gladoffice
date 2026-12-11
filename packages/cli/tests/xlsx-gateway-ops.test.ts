@@ -930,11 +930,13 @@ describe('gladoffice sheet apply --ops: pivots, sparklines, print setup', () => 
     const p = await parts(out)
     expect(p.get('xl/pivotTables/pivotTable1.xml')).toContain('<colFields count="1">')
     const summary = p.get('xl/worksheets/sheet2.xml')!
-    expect(summary).toMatch(/<c r="B2"[^>]*>\s*<v>10<\/v>/)
-    expect(summary).toMatch(/<c r="D2"[^>]*>\s*<v>15<\/v>/)
+    // the caption row Excel writes above the column items (sheets-agent.md, Pivot cells)
+    expect(summary).toMatch(/<c r="B3"[^>]*>\s*<v>10<\/v>/)
+    expect(summary).toMatch(/<c r="D3"[^>]*>\s*<v>15<\/v>/)
     const read = await run(['sheet', 'read', out, '--sheet', 'Summary', '--json'])
-    expect(read.json().detail.rows[0]).toEqual(['region', 'A', 'B', 'Grand Total'])
-    expect(read.json().detail.rows[1]).toEqual(['North', 10, 5, 15])
+    expect(read.json().detail.rows[0]).toEqual(['Sum of amount', 'product', null, null])
+    expect(read.json().detail.rows[1]).toEqual(['region', 'A', 'B', 'Grand Total'])
+    expect(read.json().detail.rows[2]).toEqual(['North', 10, 5, 15])
 
     const born = await apply(out, [
       { op: 'addSheet', name: 'Later' },

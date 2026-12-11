@@ -7,6 +7,8 @@
 ### Breaking
 
 - `music render --out x.png` writes the PDF's pages, one PNG a page at 2× the paper in points (1190 × 1682 px on A4, 1224 × 1584 px on Letter), instead of one tall image: a score of one page writes `x.png`, a longer one `x-1.png`, `x-2.png`, … beside it, `output_path` names `x-1.png`, and `detail.files` lists every file written (`detail.pages` the score's pages). Files of an earlier, longer render are not removed.
+- `sheet read --json` and MCP `sheet_read`: `detail.features.conditionalFormats` lists each rule as `{ range, type, operator?, formulas?, text?, colors?, iconSet?, style? }` (`style` in the words `--formats` uses); it was the number of rules (now its `length`).
+- `sheet apply` `addPivot` with a column field writes the caption row Excel draws above the column items (`Sum of …`, the column field names), so the pivot's cells and its location are one row taller and the data starts a row lower; a refresh in Excel or LibreOffice no longer moves them.
 - `sheet read --json` and MCP `sheet_read`: `detail.features.dataValidations` lists each rule as a string in the editor's `read_sheet_features` words (`A2:A4: list North,South; input "Region": "Pick one"; alert warning "Unknown": "Not a region"`); it was the number of rules (now its `length`).
 - `image apply` on a picture over 4096 px (opened scaled down) needs `--out`: without it the command refuses (`invalid_argument`, exit 1) and the input keeps its size; it used to write the smaller picture over the input.
 - `create --type xlsx --from x.csv --decimal` takes `convert`'s `auto|point|comma` (was `,` or `.`), and the engine reads the numbers as `convert` does.
@@ -40,6 +42,8 @@
 
 - `convert` of a picture to `pdf` sizes the page from the picture's own resolution (PNG pHYs, JPEG JFIF or EXIF, else 96 dpi); `--dpi <n>` (1–9600) sets it, and `--page-size a4|letter` fits the picture on that paper (docs/spec/conversions.md, 10.2).
 - `convert --to avif` and `image apply` write AVIF through the image editor's encoder, which the package now ships (`avif_enc.wasm`, with the libavif and libaom licences).
+- `sheet apply` (MCP `sheet_apply`): `addPivot.sourceRange` and a `listRef` validation's `range` take `Sheet!A1:E10` and `'Sheet name'!A1:E10`; a pivot's `numFmt` covers every value cell, grand totals included; a pivot shares a batch with column widths, row heights, merges and panes (only ops that insert or delete rows or columns on its sheets are refused, and the refusal names both ops).
+- `sheet apply` failures: `sheet_not_found` and `unknown_op` carry `did_you_mean` (`Expense` → `Expenses`; `setNumberFormat` → `formatRange`, `setHeading` → `applyCellStyle`), and a field error names the op the caller sent instead of `operations.0`.
 - Slides and design take each other's field names: slides `setTransition.effect`, `addChart.type`, `addMedia.src` and `addMedia.path`; design `setTransition.kind`, `addChart.kind`, `addElement.element.bytes` and `updateElement.set.bytes`. Slides `setTransition` takes `duration` (ms), written as PowerPoint's speed.
 - `slides read --full` gives a chart's data (`chart: {kind, barDir?, categories, series}`); a picture that is a clip or a 3D model says `media: "video" | "audio" | "model3d"`.
 - `convert` to pptx names each element it left out by slide and kind (`elements_skipped`, `detail.lost`) and counts only those; animation effects PowerPoint plays otherwise are the new warning `animations_changed`.

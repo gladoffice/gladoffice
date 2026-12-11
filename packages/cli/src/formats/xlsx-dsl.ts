@@ -43,6 +43,7 @@ import {
   renamePendingReferences,
   REPLAYED_OPS,
   replayStructure,
+  SHIFTING_OPS,
   resolveLinkTargets,
   shiftBounds,
   shiftsAfter,
@@ -145,8 +146,30 @@ export function withGuess(detail: Record<string, unknown>, guess: string | undef
   if (guess && failure) failure.did_you_mean = guess
   return detail
 }
+/** Names other spreadsheet APIs give our ops, for the suggestion only: their fields differ. */
+const OP_HINTS: Record<string, string> = {
+  setnumberformat: 'formatRange',
+  setformat: 'formatRange',
+  setfont: 'formatRange',
+  setfill: 'formatRange',
+  setborder: 'formatRange',
+  setalignment: 'formatRange',
+  setheading: 'applyCellStyle',
+  setstyle: 'applyCellStyle',
+  setvalue: 'setCell',
+  setvalues: 'setRange',
+  freezepanes: 'setFreeze',
+  addvalidation: 'setDataValidation',
+  addpivottable: 'addPivot',
+}
+export function closestSheetOp(op: string): string | undefined {
+  const key = op.toLowerCase()
+  return (
+    (Object.hasOwn(OP_HINTS, key) ? OP_HINTS[key] : undefined) ?? didYouMean(op, SUPPORTED_DSL_OPS)
+  )
+}
 export function unknownOpSuggestion(op: string): string {
-  const guess = didYouMean(op, SUPPORTED_DSL_OPS)
+  const guess = closestSheetOp(op)
   return guess
     ? `did you mean "${guess}"? (\`gladoffice guide sheets\` lists every op), ${RESEND}`
     : `run \`gladoffice guide sheets\` for the op list, ${RESEND}`
@@ -222,6 +245,8 @@ const TAB_ONLY = new Set([
   'editChart',
 ])
 const SHEET_TAB = new Set(['renameSheet', 'setSheetHidden', 'moveSheet'])
+/** Ops the save's sheet plan carries (buildSheetPlan). */
+const SHEET_PLAN_OPS = new Set([...SHEET_TAB, 'addSheet', 'deleteSheet', 'duplicateSheet'])
 /** Layout ops the gateway saves as row/column changes of their sheet. */
 const ROW_COL = new Set([
   'mergeCells',
@@ -690,19 +715,26 @@ export async function runWorkbookDsl(
   }
 
   const sheetPlan = buildSheetPlan(before, after, sheetRenames, gateway.tabs, meta.order)
-  // the writer pins a new pivot's coordinates on both its sheets: nothing may move them in the same save
-  if (gateway.pivotAdditions.length) {
+  // the writer pins a new pivot's coordinates on both its sheets: nothing may move them in the same
+  // save; sizes, merges, hiding and panes move no cell
+  const pivot = ops.find((op) => op.op === 'addPivot')
+  if (pivot && gateway.pivotAdditions.length) {
     const pivotSheets = new Set(
       gateway.pivotAdditions.flatMap((p) => [p.sheetName, p.sourceSheetName]),
     )
     const mover =
       sheetPlan !== undefined
+        ? ops.find((op) => SHEET_PLAN_OPS.has(op.op))
+        : ops.find((op) => SHIFTING_OPS.has(op.op) && pivotSheets.has(sheetNameOf(op as BatchOp)))
+    if (mover || sheetPlan !== undefined) {
+      const what = !mover
         ? 'sheet ops'
-        : [...structuralOps].find(([name, ops]) => pivotSheets.has(name) && ops.length)?.[0]
-    if (mover) {
+        : sheetPlan === undefined
+          ? `ops[${mover.__index}] (${mover.op}), which moves cells on ${sheetNameOf(mover as BatchOp)}`
+          : `ops[${mover.__index}] (${mover.op}), which changes the sheets`
       throw new CliError(
         EXIT.usage,
-        `ops rejected: addPivot cannot share a batch with ${sheetPlan !== undefined ? 'sheet ops' : `row/column ops on ${mover}`}; run them as two batches`,
+        `ops rejected: addPivot (ops[${pivot.__index}]) cannot share a batch with ${what}; run them as two batches`,
         undefined,
         TWO_BATCHES,
       )

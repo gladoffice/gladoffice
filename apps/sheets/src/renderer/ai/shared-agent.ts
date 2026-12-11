@@ -246,7 +246,17 @@ export function createSheetsAgentSurface(
               // deleting sheets, many rows or cells, overwriting cells with content
               // an op under another casing is asked about as the op it stands for
               destructive: async (given: Record<string, unknown>) => {
-                const input = { ...given, operations: sheetOperationsForEngine(given.operations) }
+                let operations: unknown
+                try {
+                  operations = sheetOperationsForEngine(
+                    given.operations,
+                    options.readers().getActiveSheetInfo().sheets,
+                  )
+                } catch {
+                  // refused when it runs, with the reason
+                  return null
+                }
+                const input = { ...given, operations }
                 return (await refusedBeforeApply(input))
                   ? null
                   : destructiveOperations(input, options.readers())

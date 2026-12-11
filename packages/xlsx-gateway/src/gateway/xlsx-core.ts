@@ -909,7 +909,9 @@ export async function planCellEditsToXlsx(
     const pivotSheets = new Set(
       pivotAdditions.flatMap((pivot) => [pivot.sheetName, pivot.sourceSheetName]),
     )
-    if (structuralOps.some((sheet) => sheet.ops.length > 0 && pivotSheets.has(sheet.sheetName))) {
+    // sizes, merges, hiding and outlines move no cell
+    const moves = (op: StructuralOp) => /^(insert|remove|move)-(rows|cols)$/.test(op.kind)
+    if (structuralOps.some((sheet) => pivotSheets.has(sheet.sheetName) && sheet.ops.some(moves))) {
       throw new Error(
         'A new pivot cannot be saved together with row/column changes on its ' +
           'sheets — save the pivot first.',
