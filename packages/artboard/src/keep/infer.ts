@@ -79,6 +79,78 @@ function slotOrder(a: { box: Box; item?: Box }, b: { box: Box; item?: Box }): nu
   return readingOrder(a.box, b.box)
 }
 
+/** runs of boxes along one axis: a box that starts before the run so far ends (plus `slack`) joins it */
+function runs<T>(
+  list: T[],
+  start: (t: T) => number,
+  end: (t: T) => number,
+  slack: (t: T) => number,
+) {
+  const out: { end: number; members: T[] }[] = []
+  for (const t of [...list].sort((a, b) => start(a) - start(b))) {
+    const run = out.at(-1)
+    if (run && start(t) < run.end + slack(t)) {
+      run.members.push(t)
+      run.end = Math.max(run.end, end(t))
+    } else out.push({ end: end(t), members: [t] })
+  }
+  return out.map((r) => r.members)
+}
+
+/**
+ * Boxes in reading order (docs/spec/ai.md, Writing it out, Reading order): boxes that
+ * overlap vertically one after the other (or nearly: a quarter of their height) are a
+ * row; rows top to bottom, each left to right by its columns, so staggered figures and a
+ * rising roadmap read left to right.
+ */
+function inRows<T>(list: T[], boxOf: (t: T) => Box): T[] {
+  const rows = runs(
+    list,
+    (t) => boxOf(t).y,
+    (t) => bottom(boxOf(t)),
+    (t) => boxOf(t).height / 4,
+  )
+  return rows.flatMap((row) =>
+    runs(
+      row,
+      (t) => boxOf(t).x,
+      (t) => right(boxOf(t)),
+      () => -1,
+    ).flatMap((column) => column.sort((a, b) => boxOf(a).y - boxOf(b).y)),
+  )
+}
+
+/** the slots of each role in rows, each role keeping its places among the others */
+function rowsByRole<T extends { role: ElementRole; box: Box; item?: Box }>(slots: T[]): T[] {
+  const queues = new Map<ElementRole, T[]>()
+  for (const s of slots) queues.set(s.role, [...(queues.get(s.role) ?? []), s])
+  for (const [role, list] of queues)
+    queues.set(
+      role,
+      inRows(list, (s) => s.item ?? s.box),
+    )
+  return slots.map((s) => queues.get(s.role)!.shift()!)
+}
+
+/**
+ * A group without a role on a template page that repeats beside its siblings (a menu's
+ * name-and-price rows, a process's steps) is a card: its slots read as one entry.
+ */
+function repeatsBeside(g: GroupElement, siblings: CanvasElement[]): boolean {
+  const sig = (k: GroupElement) =>
+    k.children
+      .map((c) => `${c.type}:${c.role ?? ''}`)
+      .sort()
+      .join()
+  if (
+    !g.children.some((c) => c.type === 'text' && c.role) ||
+    g.children.some((c) => c.role === 'title')
+  )
+    return false
+  const mine = sig(g)
+  return siblings.filter((s) => s.type === 'group' && !s.role && sig(s) === mine).length >= 2
+}
+
 /** any element in the list (or its groups) has a role of its own */
 function hasOwnRoles(els: CanvasElement[]): boolean {
   return els.some((e) => !!e.role || (e.type === 'group' && hasOwnRoles(e.children)))
@@ -149,8 +221,11 @@ function find(
       } else if (role && role !== 'section' && role !== 'item') out.push({ ...at, role })
       // a page band or a decorative group may hold elements with roles; an item group's
       // slots read as one entry (a card's heading, price and body together)
-      else if (el.type === 'group')
-        find(el.children, box, side, own, page, out, copies, role === 'item' ? box : item)
+      else if (el.type === 'group') {
+        const card =
+          role === 'item' || (side === 'template' && !role && !item && repeatsBeside(el, els))
+        find(el.children, box, side, own, page, out, copies, card ? box : item)
+      }
       // the user's own text box among the roles (not a number or a sign: decoration)
       else if (side === 'source' && el.type === 'text' && hasText(el) && LETTER.test(el.text))
         out.push(at)
@@ -256,17 +331,16 @@ function slotsOf(
   find(els, origin, side, own, page, found, copies)
   // text without a role: all of it on a page without roles, the user's own on one with them
   textRoles(found, top ? page : origin, top)
-  return found
-    .filter((f): f is Found & { role: ElementRole } => !!f.role)
-    .sort(slotOrder)
-    .map(({ el, role, box, list, items, item }) => ({
-      el,
-      role,
-      box,
-      list,
-      ...(items ? { items } : {}),
-      ...(item ? { card: item } : {}),
-    }))
+  return rowsByRole(
+    found.filter((f): f is Found & { role: ElementRole } => !!f.role).sort(slotOrder),
+  ).map(({ el, role, box, list, items, item }) => ({
+    el,
+    role,
+    box,
+    list,
+    ...(items ? { items } : {}),
+    ...(item ? { card: item } : {}),
+  }))
 }
 
 /** the slots of a collection item (group child coordinates, offset to the page) */

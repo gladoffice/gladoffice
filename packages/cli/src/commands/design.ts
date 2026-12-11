@@ -69,7 +69,7 @@ export const designCommand: CommandDef = {
       name: 'content',
       value: 'file',
       description:
-        'write: the pages as JSON, {"topic"?, "pages": [{role?, title, subtitle, body, bullets, cta, stats, items, people, notes, …}]}, or "-" for stdin; a page without role gets one by the rules',
+        'write: the pages as JSON, {"topic"?, "pages": [page, …]}, or "-" for stdin. Page fields: role, brand, nav[], eyebrow, title, subtitle, date, time, location, body, bullets[], cta, price, quote, attribution, contact, footer, notes (speaker notes), stats[] of {value, label}, items[] of {heading, body, price} (cards, roadmap steps, menu dishes), people[] of {name, title, body} (title: the job title). An unknown field is refused with the one meant; a page without role gets one by the rules. Full format: `guide design write-content`',
     },
     {
       name: 'sample-content',

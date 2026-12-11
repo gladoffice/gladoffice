@@ -55,6 +55,8 @@ export interface KeepResult {
    * of the page added for it)
    */
   unplaced: { page: number; source: number; to: 'notes' | number; texts: string[] }[]
+  /** template sections left on a page (its index in `pages`) without text, by their sample text */
+  emptySections: { page: number; section: string; box: [number, number, number, number] }[]
 }
 
 interface Candidate extends PageRoles {
@@ -117,6 +119,7 @@ export function keepContent(doc: Pages, template: Pages, opts: KeepOptions = {})
     fit: [],
     chosen: [],
     unplaced: [],
+    emptySections: [],
   }
   let previous = -1
   for (const i of indices) {
@@ -168,6 +171,7 @@ export function keepContent(doc: Pages, template: Pages, opts: KeepOptions = {})
         to: spilt ? result.pages.length + 1 : 'notes',
         texts: report.notes,
       })
+    for (const e of report.empty) result.emptySections.push({ page: result.pages.length, ...e })
     result.pages.push(redesigned(source, page, spilt ? [] : report.notes, content))
     if (spilt) {
       const more = spillPage(best, report.notes, size, opts.measurer ?? estimateMeasurer)

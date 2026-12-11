@@ -235,6 +235,7 @@ function plainPages(deck: Pick<ArtboardDocument, 'pages'>): WriteResult {
     fit: [],
     chosen: [],
     unplaced: [],
+    emptySections: [],
     split: 0,
     fonts: fitScriptFonts(deck.pages),
   }
@@ -1298,6 +1299,7 @@ export function createArtboardAgentSurface(
               placed: result.placed,
               ...(result.split ? { split: result.split } : {}),
               ...(result.fonts.length ? { fonts: result.fonts } : {}),
+              ...(result.emptySections.length ? { emptySections: result.emptySections } : {}),
               ...(result.unplaced.length
                 ? { unplaced: unplacedReport(result), hint: UNPLACED_HINT }
                 : {}),

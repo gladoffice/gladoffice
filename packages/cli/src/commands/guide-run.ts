@@ -47,6 +47,8 @@ const LONG_GUIDES: Partial<
   },
   design: {
     design: async () => (await import('@gladoffice/artboard/agent/design-guide')).DESIGN_GUIDE,
+    'write-content': async () =>
+      (await import('@gladoffice/artboard/agent/content')).contentGuide(),
     'video-motion': async () =>
       (await import('@gladoffice/artboard/agent/video-motion-guide')).VIDEO_MOTION_GUIDE,
     'video-recipes': async () =>

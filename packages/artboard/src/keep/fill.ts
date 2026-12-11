@@ -146,8 +146,14 @@ export function assign(
   // and an entry's texts try the cards first
   const entries = items.some((item) => item.kind === 'text' && item.card)
   const cardsFirst = [...slots].sort((a, b) => Number(!a.card) - Number(!b.card))
+  // while the page has a card slot of a role, an entry's text takes no other slot of it
+  const cardRoles = new Set(slots.flatMap((s) => (s.card ? [s.role] : [])))
   const place = (item: ContentItem): boolean => {
     const card = item.kind === 'text' && item.card
+    if (card) {
+      const mates = pairs.filter(([other]) => other.kind === 'text' && other.card === card)
+      if (mates.length) return placeWithMates(item as ContentText, mates)
+    }
     const order = card ? cardsFirst : slots
     let best: { slot: Slot; rank: number; cost: number } | null = null
     for (const [rank, role] of chainOf(item).entries()) {
@@ -156,6 +162,7 @@ export function assign(
       for (const slot of order) {
         if (used.has(slot) || slot.role !== role || !fits(item, slot)) continue
         if (entries && !card && slot.card) continue
+        if (card && !slot.card && cardRoles.has(role)) continue
         if (first && slot.card && slot.card !== first) continue
         first ??= slot.card
         const cost = rank + (room ? overflowCost(item, slot, room(slot)) : 0)
@@ -168,6 +175,56 @@ export function assign(
     if (!best) return false
     used.add(best.slot)
     pairs.push([item, best.slot, best.rank])
+    return true
+  }
+  /**
+   * An entry's next text (docs/spec/ai.md, An entry stays together): a free slot in its
+   * mates' card, else the nearest free slot of its chain, best role first and not a role
+   * the entry already took while another is free; with a card that has no slot for it,
+   * it joins the entry's first text as a new paragraph.
+   */
+  function placeWithMates(item: ContentText, mates: Assignment['pairs']): boolean {
+    const chain = chainOf(item)
+    const home = mates.find(([, s]) => s.card)?.[1].card
+    const free = slots.filter(
+      (s) =>
+        !used.has(s) &&
+        chain.includes(s.role) &&
+        fits(item, s) &&
+        (home ? s.card === home : !s.card),
+    )
+    const taken = new Set(mates.map(([, s]) => s.role))
+    const others = free.filter((s) => !taken.has(s.role))
+    const centre = (b: Box) => [b.x + b.width / 2, b.y + b.height / 2] as const
+    const near = (s: Slot) =>
+      Math.min(
+        ...mates.map(([, m]) => {
+          const [[x, y], [mx, my]] = [centre(s.box), centre(m.box)]
+          return Math.hypot(x - mx, y - my)
+        }),
+      )
+    const rank = (s: Slot) => chain.indexOf(s.role)
+    const best = (others.length ? others : free).reduce<Slot | undefined>(
+      (a, s) => (!a || rank(s) < rank(a) || (rank(s) === rank(a) && near(s) < near(a)) ? s : a),
+      undefined,
+    )
+    if (best) {
+      used.add(best)
+      pairs.push([item, best, rank(best)])
+      return true
+    }
+    const first = home ? mates.find(([, s]) => s.el.type === 'text') : undefined
+    if (!first) return false
+    const lead = first[0] as ContentText
+    pairs[pairs.indexOf(first)] = [
+      {
+        ...lead,
+        paragraphs: [...lead.paragraphs, ...item.paragraphs],
+        text: `${lead.text}\n${item.text}`,
+      },
+      first[1],
+      first[2],
+    ]
     return true
   }
   for (const item of items) {
@@ -258,6 +315,45 @@ interface FillReport {
   placed: CanvasElement[]
   /** shrinking boxes the canvas checks once */
   fit: string[]
+  /** template sections that held text and are left on the page with none */
+  empty: { section: string; box: [number, number, number, number] }[]
+}
+
+const textOf = (el: CanvasElement): string | undefined =>
+  el.type === 'text'
+    ? el.text.trim() || undefined
+    : el.type === 'group'
+      ? el.children.map(textOf).find(Boolean)
+      : undefined
+
+/** the outermost sections (role `section`) with no text left that held some, and their sample text */
+function emptySections(
+  list: CanvasElement[],
+  held: Map<CanvasElement, string>,
+  origin = { x: 0, y: 0 },
+): FillReport['empty'] {
+  return list.flatMap((el) => {
+    if (el.type !== 'group') return []
+    const x = origin.x + el.x
+    const y = origin.y + el.y
+    const sample = held.get(el)
+    if (sample !== undefined && !textOf(el))
+      return [
+        { section: sample, box: [x, y, el.width, el.height] as [number, number, number, number] },
+      ]
+    return emptySections(el.children, held, { x, y })
+  })
+}
+
+/** each section (role `section`) that holds text, with its first text */
+function sectionTexts(list: CanvasElement[], out = new Map<CanvasElement, string>()) {
+  for (const el of list)
+    if (el.type === 'group') {
+      const t = el.role === 'section' ? textOf(el) : undefined
+      if (t) out.set(el, t)
+      sectionTexts(el.children, out)
+    }
+  return out
 }
 
 interface Context {
@@ -749,7 +845,8 @@ export function fillPage(
   copies?: Map<TextElement, TextElement>,
   reflow = false,
 ): FillReport {
-  const report: FillReport = { notes: [], placed: [], fit: [] }
+  const report: FillReport = { notes: [], placed: [], fit: [], empty: [] }
+  const sections = sectionTexts(page.elements)
   const height = page.height ?? size.height
   const ctx: Context = {
     page: { width: size.width, height },
@@ -766,6 +863,7 @@ export function fillPage(
   // a group whose slots all went goes too (a group needs children), and so does one left
   // with only its decoration
   pruneEmptyGroups(page.elements, held)
+  report.empty = emptySections(page.elements, sections)
   page.elements.push(...report.placed)
   return report
 }

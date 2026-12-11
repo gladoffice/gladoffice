@@ -474,6 +474,29 @@ a `.gladsheet` lists the package's issues first.
 `design write` gives each page the content leaves without a role one by the
 rules. No command sends a decision request.
 
+### Content for `design write`
+
+`--content` is `{"topic"?, "pages": [page, …]}` (or the bare array), one page per
+slide, website page or app screen, by role, never layout (`guide design write-content`
+prints the whole format, from the schema the input is checked against):
+
+- text fields: `role`, `brand`, `eyebrow`, `title`, `subtitle`, `date`, `time`,
+  `location`, `body`, `cta` (a button's text), `price`, `quote`, `attribution`,
+  `contact`, `footer`, `notes` (speaker notes);
+- lists of strings: `bullets`, `nav` (link labels);
+- `stats[]` of `{value, label}`: key figures;
+- `items[]` of `{heading, body, price}`: cards, features, roadmap steps (the date is
+  the `heading`), agenda entries, menu dishes or pricing tiers;
+- `people[]` of `{name, title, body}`: `title` is the job title.
+
+A field that is not one of these is refused, never dropped, and the error names the
+one meant (`people[0].role` → `title`, `items[0].title` → `heading`,
+`items[0].description` → `body`). The result says what did not fit: `unplaced` (text
+in the speaker notes, or on a page added for it outside a deck), `emptySections`
+(template sections left without text), `requested` and `added` (pages added for
+entries that did not fit); with any of the first two, or a check error, it is
+`partial`. `check` counts errors, warnings and notes as `design check` does.
+
 ### Text files
 
 `text apply` ops: `replaceLines { from, to, text }`, `insert { line, text }`,

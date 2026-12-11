@@ -85,12 +85,13 @@ const CONTENT_SLIDE_SCHEMA = {
     },
     items: {
       type: 'array',
-      description: 'cards, features, steps, agenda entries or pricing tiers',
+      description:
+        'cards, features, steps (a roadmap step’s date is its heading), agenda entries, menu dishes or pricing tiers',
       items: { type: 'object', properties: { heading: str, body: str, price: str } },
     },
     people: {
       type: 'array',
-      description: 'team members',
+      description: 'team members; title is the job title ("CEO, ex-Veolia")',
       items: {
         type: 'object',
         properties: { name: str, title: { ...str, description: 'job title' }, body: str },
@@ -110,6 +111,50 @@ export const WRITE_CONTENT_INPUT = {
   },
   required: ['pages'],
 } as const
+
+/** the content format as `guide design write-content` prints it, from the schema the input is checked against */
+export function contentGuide(): string {
+  const field = ([name, p]: [string, Record<string, unknown>]) => {
+    const entry = (p.items as { properties?: object; required?: string[] } | undefined) ?? {}
+    const sub = entry.properties
+      ? ` of {${Object.keys(entry.properties)
+          .map((k) => (entry.required?.includes(k) ? `${k} (required)` : k))
+          .join(', ')}}`
+      : ''
+    const kind = p.type === 'array' ? `array${sub || ' of strings'}` : 'text'
+    const about = typeof p.description === 'string' ? `: ${p.description}` : ''
+    return `- ${name}: ${name === 'role' ? 'a page role' : kind}${about}`
+  }
+  const example = {
+    topic: 'a bakery',
+    pages: [
+      { role: 'home', brand: 'Morrow Bakery', title: 'Slow bread', cta: 'See the menu' },
+      {
+        role: 'services',
+        title: 'Menu',
+        items: [{ heading: 'Dark rye', body: 'Seeded, keeps a week.', price: '£6.00' }],
+      },
+      { role: 'team', title: 'Team', people: [{ name: 'Ana Ruiz', title: 'CEO' }] },
+      { role: 'stats', title: 'Why now', stats: [{ value: '1 in 50', label: 'units claim' }] },
+    ],
+  }
+  return [
+    '# Content for design write (write_content)',
+    '',
+    '`design write <file> --content <file|-> [--template <id>]` takes {"topic"?, "template"?, "pages": [page, …]} or the bare array: one page per slide, website page or app screen, written by role, never layout. GladOffice lays it out with the template.',
+    '',
+    'Page fields (each optional; a page needs one besides role and notes):',
+    ...Object.entries(CONTENT_SLIDE_SCHEMA.properties).map((e) =>
+      field(e as [string, Record<string, unknown>]),
+    ),
+    '',
+    `At most ${MAX_SLIDES} pages and ${MAX_ENTRIES} entries per list. A field not named here is refused with the one meant: people[].role → title, items[].title → heading, items[].description → body.`,
+    '',
+    'The result lists what did not fit: detail.unplaced (text in the speaker notes or on an added page), detail.emptySections (template sections left without text), detail.requested and detail.added (pages added for entries that did not fit).',
+    '',
+    `Example: ${JSON.stringify(example)}`,
+  ].join('\n')
+}
 
 const TEXT_FIELDS = [
   'brand',
@@ -139,6 +184,60 @@ const plainObject = (value: unknown): value is Record<string, unknown> =>
   !!value && typeof value === 'object' && !Array.isArray(value)
 const text = (value: string) => value.slice(0, MAX_CHARS).trim()
 
+const PAGE_FIELDS: readonly string[] = [
+  'role',
+  ...TEXT_FIELDS,
+  ...STRING_LISTS,
+  ...Object.keys(LISTS),
+]
+// the names other formats give these fields (trial 2026-12-11: people[].role, items[].title)
+const MEANT: Record<string, string> = {
+  role: 'title',
+  job: 'title',
+  jobTitle: 'title',
+  position: 'title',
+  title: 'heading',
+  name: 'heading',
+  description: 'body',
+  desc: 'body',
+  text: 'body',
+  details: 'body',
+  number: 'value',
+  figure: 'value',
+  caption: 'label',
+  subheading: 'subtitle',
+  heading: 'title',
+  points: 'bullets',
+  list: 'bullets',
+  links: 'nav',
+  button: 'cta',
+  speakerNotes: 'notes',
+}
+
+/** the field a misnamed one most likely meant, of the allowed ones */
+function meant(field: string, allowed: readonly string[]): string | undefined {
+  const known = MEANT[field]
+  if (known && allowed.includes(known)) return known
+  const lower = field.toLowerCase()
+  return allowed.find((f) => f.toLowerCase() === lower || lower.startsWith(f.toLowerCase()))
+}
+
+function unknownFields(
+  raw: Record<string, unknown>,
+  allowed: readonly string[],
+  where: string,
+  list?: string,
+) {
+  return Object.keys(raw)
+    .filter((k) => !allowed.includes(k))
+    .map((k) => {
+      const use = meant(k, allowed)
+      const fields = list ? ` (${list} take ${allowed.join(', ')})` : ''
+      const help = use ? `; use ${use}` : list ? '' : ' (guide design write-content lists them)'
+      return `${where}${k} is not a field${help}${fields}`
+    })
+}
+
 /**
  * The pages of a `write_content` input (`{pages}` or the bare array): every field a
  * string where given, at most 60 pages and 12 entries per list. A page role that is not
@@ -161,6 +260,7 @@ export function parseContent(
       return {}
     }
     const slide: ContentSlide = {}
+    errors.push(...unknownFields(raw, PAGE_FIELDS, `${where}: `))
     if ((KIND_PAGE_ROLES[kind] as readonly unknown[]).includes(raw.role))
       slide.role = raw.role as PageRole
     for (const field of TEXT_FIELDS) {
@@ -195,6 +295,7 @@ export function parseContent(
           return []
         }
         const out: Record<string, string> = {}
+        errors.push(...unknownFields(entry, Object.keys(fields), `${where}: ${list}[${k}].`, list))
         for (const [field, required] of Object.entries(fields)) {
           const v = entry[field]
           if (typeof v === 'string' && text(v)) out[field] = text(v)
