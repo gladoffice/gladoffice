@@ -36,6 +36,7 @@
 
 ### Added
 
+- Music `setExpression` takes `soundLevel`, a heard level that is not printed, and `paste` keeps a note's `soundLevel` and its `extra` (MusicXML elements the model does not hold, kept as written); `setBar`'s `ramp` takes `at`, so a rit. or accel. can start mid-bar (docs/spec/music/interchange.md, MusicXML).
 - `music search --author <model>` (MCP `music_library_search.author`) finds a model's library pieces at every effort, as the Music library's Author filter does (docs/spec/music-library.md, Author).
 - Image `autoTone`, `autoColor` and `autoEnhance` (`image apply`, MCP `image_apply`): the Auto Tone, Auto Color and Auto Enhance adjustments; `autoEnhance` with `analyse` reports the findings and planned values without changing the picture (docs/spec/image-editor.md, Auto adjustments).
 - Image `editShape` takes `strokeAlign` (`inside`, `center` or `outside`): where a closed shape's stroke lies against its edge.

@@ -466,7 +466,7 @@
         "use": "value",
         "voice": "value"
       },
-      "usage": "music read <file.gladmusic> [--section id] [--timeline] | music apply <file.gladmusic> --ops <file|-> [--dry-run] [--quiet] [--out <path>] [--force] | music conform [file.gladmusic] --anchors <file|-> [--pulse s] [--tempo bpm] [--apply] [--out <path>] [--force] | music check <file.gladmusic> | music create --out <file.gladmusic> [--title t] [--key k] [--bpm n] [--meter n/d] [--chords \"C G | Am F\"] [--style s] [--abc <file.abc>] [--force] | music render <file.gladmusic> --out <path> [--format wav|mp3|m4a|flac|pdf|svg|png] [--bits 16|24] [--start s] [--end s] [--tail] [--reference <file.wav|flac>] [--mix score|both|reference] [--no-accompaniment] [--allow-missing-fonts] [--force] | music harmonize <file.gladmusic> --section id [--bar n] [--to-bar n] [--track id] [--voice n] | music search [query] [--style l] [--mood l] [--use l] [--tag l] [--instrument l] [--place l] [--author l] [--tempo l] [--length l] [--loop] [--sort default|popularity|name|author|length|tempo] [--limit n] [--lang x] | music open <piece-id> --out <file.gladmusic> [--force]"
+      "usage": "music read <file.gladmusic> [--section id] [--timeline] | music apply <file.gladmusic> --ops <file|-> [--dry-run] [--quiet] [--out <path>] [--force] | music conform [file.gladmusic] --anchors <file|-> [--pulse s] [--tempo bpm] [--apply] [--out <path>] [--force] | music check <file.gladmusic> | music create --out <file.gladmusic> [--title t] [--key k] [--bpm n] [--meter n/d] [--chords \"C G | Am F\"] [--style s] [--abc <file.abc>] [--force] | music render <file.gladmusic> --out <path> [--format wav|mp3|m4a|flac|pdf|svg|png] [--bits 16|24] [--start s] [--end s] [--tail] [--reference <file.wav|flac>] [--mix score|both|reference] [--no-accompaniment] [--allow-missing-fonts] [--force] | music harmonize <file.gladmusic> --section id [--bar n] [--to-bar n] [--track id] [--voice n] | music search [query] [--style l] [--mood l] [--use l] [--tag l] [--instrument l] [--place l] [--author l] [--tempo l] [--length l] [--loop] [--sort default|popularity|name|author|length|tempo] [--limit n] [--lang x] | music open <piece-id> --out <file.gladmusic|file.mxl> [--force]"
     },
     "notebook": {
       "options": {
@@ -17101,6 +17101,25 @@
                           ],
                           "type": "string"
                         },
+                        "extra": {
+                          "items": {
+                            "properties": {
+                              "pitch": {
+                                "maximum": 127,
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              "xml": {
+                                "required": true,
+                                "type": "string"
+                              }
+                            },
+                            "type": "object"
+                          },
+                          "maxItems": 16,
+                          "minItems": 1,
+                          "type": "array"
+                        },
                         "grace": {
                           "enum": [
                             "acciaccatura",
@@ -17326,6 +17345,11 @@
                             }
                           },
                           "type": "object"
+                        },
+                        "soundLevel": {
+                          "maximum": 1.3,
+                          "minimum": 0,
+                          "type": "number"
                         },
                         "tech": {
                           "enum": [
@@ -17642,6 +17666,25 @@
                                   ],
                                   "type": "string"
                                 },
+                                "extra": {
+                                  "items": {
+                                    "properties": {
+                                      "pitch": {
+                                        "maximum": 127,
+                                        "minimum": 0,
+                                        "type": "integer"
+                                      },
+                                      "xml": {
+                                        "required": true,
+                                        "type": "string"
+                                      }
+                                    },
+                                    "type": "object"
+                                  },
+                                  "maxItems": 16,
+                                  "minItems": 1,
+                                  "type": "array"
+                                },
                                 "grace": {
                                   "enum": [
                                     "acciaccatura",
@@ -17867,6 +17910,11 @@
                                     }
                                   },
                                   "type": "object"
+                                },
+                                "soundLevel": {
+                                  "maximum": 1.3,
+                                  "minimum": 0,
+                                  "type": "number"
                                 },
                                 "tech": {
                                   "enum": [
@@ -18436,6 +18484,11 @@
             "anyOf": [
               {
                 "properties": {
+                  "at": {
+                    "maximum": 9007199254740991,
+                    "minimum": 1,
+                    "type": "integer"
+                  },
                   "bars": {
                     "maximum": 512,
                     "minimum": 1,
@@ -18898,6 +18951,18 @@
                   }
                 },
                 "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "soundLevel": {
+            "anyOf": [
+              {
+                "maximum": 1.3,
+                "minimum": 0,
+                "type": "number"
               },
               {
                 "type": "null"
