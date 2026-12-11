@@ -179,21 +179,29 @@ test('the deploy job verifies the attestation and every file before it uploads a
   assert.match(checkout, /persist-credentials: false/)
   assert.match(
     checkout,
-    /sparse-checkout: \|\s+\/package\.json\s+\/tools\/release-manifest\.mjs\s+\/wrangler\.toml\s+\/wrangler\.styles\.toml\s+\/wrangler\.help\.toml\s+\/wrangler\.docs\.toml\s+sparse-checkout-cone-mode: false/,
+    /sparse-checkout: \|\s+\/package\.json\s+\/tools\/release-manifest\.mjs\s+\/tools\/deploy\/package\.json\s+\/tools\/deploy\/bun\.lock\s+\/wrangler\.toml\s+\/wrangler\.styles\.toml\s+\/wrangler\.help\.toml\s+\/wrangler\.docs\.toml\s+sparse-checkout-cone-mode: false/,
   )
-  // no install, no cache, no build: Node and Bun, the pinned wrangler, the manifest tool
-  assert.doesNotMatch(deploy, /bun install|bun run|npm |npx|web-setup|actions\/cache|build:/)
+  // no cache, no build, and one install: wrangler from its own lockfile, without package
+  // scripts, in a step that has no token
+  const install = stepOf(deploy, 'Wrangler from its lockfile')
+  assert.match(install, /run: bun install --cwd tools\/deploy --frozen-lockfile --ignore-scripts$/m)
+  assert.doesNotMatch(install, /secrets\.|CLOUDFLARE/)
+  assert.doesNotMatch(
+    deploy.replace(install, ''),
+    /bun install|bun run|bunx|npm |npx|web-setup|actions\/cache|build:/,
+  )
   const order = [
     '- name: Checkout',
     'actions/setup-node@',
     'oven-sh/setup-bun@',
+    'bun install --cwd tools/deploy',
     'actions/download-artifact@',
     'gh attestation verify',
     'tar -xzf gladoffice-web.tar.gz',
     'node tools/release-manifest.mjs --check . --manifest gladoffice-web-manifest.txt',
     'node tools/release-manifest.mjs --carry-over',
     'pages deploy',
-    'wrangler@4.169.0 deploy',
+    '$wrangler deploy',
     'node tools/release-manifest.mjs --check https://',
   ]
   order.forEach((text, i) => {
@@ -300,18 +308,25 @@ test('the live sites are checked after the deploy against the manifest, and a mi
   assert.ok(deploy.trimEnd().endsWith(step.trimEnd()))
 })
 
-test('the workflow and the root deploy scripts pin the same wrangler, and the runbook names the projects', () => {
-  const pinned = [...workflow.matchAll(/wrangler@(\d+\.\d+\.\d+)/g)].map((match) => match[1])
-  assert.ok(pinned.length >= 2 && new Set(pinned).size === 1, 'one version in the workflow')
+test('the workflow and the root deploy scripts run the same wrangler, locked with its dependencies', () => {
+  const binary = 'node tools/deploy/node_modules/wrangler/bin/wrangler.js'
+  const install = 'bun install --cwd tools/deploy --frozen-lockfile --ignore-scripts'
+  assert.ok(workflow.includes(`wrangler="${binary}"`))
+  assert.doesNotMatch(workflow, /bunx wrangler|npx wrangler/)
   const { scripts } = JSON.parse(read('package.json'))
-  const used = Object.values(scripts).flatMap((script) =>
-    [...script.matchAll(/bunx wrangler(@[\w.]+)? /g)].map((match) => match[1]),
-  )
-  assert.ok(used.length >= 6, 'every deploy script runs wrangler')
-  assert.ok(
-    used.every((version) => version === `@${pinned[0]}`),
-    'pinned, never `bunx wrangler`',
-  )
+  assert.equal(scripts.wrangler, `${install} && ${binary}`)
+  const deploys = Object.entries(scripts).filter(([name]) => /^deploy(:|$)/.test(name))
+  assert.ok(deploys.length >= 5)
+  for (const [name, script] of deploys) {
+    assert.match(script, /bun run wrangler deploy -c /, name)
+    assert.doesNotMatch(script, /bunx|npx/, name)
+  }
+  // an exact version, and a lockfile that holds wrangler's whole tree with hashes
+  const tools = JSON.parse(read('tools/deploy/package.json'))
+  assert.match(tools.dependencies.wrangler, /^\d+\.\d+\.\d+$/)
+  const lock = read('tools/deploy/bun.lock')
+  assert.ok(lock.includes(`"wrangler@${tools.dependencies.wrangler}"`))
+  assert.ok((lock.match(/"sha512-/g) ?? []).length > 50, 'every package has its hash')
 })
 
 test('every action is pinned by commit', () => {
@@ -325,4 +340,31 @@ test('every action is pinned by commit', () => {
     for (const [, action] of read(file).matchAll(/^\s*-?\s*uses:\s*(\S.*)$/gm))
       if (!action.startsWith('./'))
         assert.match(action, /^[\w./-]+@[0-9a-f]{40} # \S/, `${file}: ${action}`)
+})
+
+test('every workflow reads only by default; a job asks for more where it writes', () => {
+  for (const name of readdirSync(join(ROOT, '.github/workflows')))
+    assert.match(
+      read(`.github/workflows/${name}`),
+      /^permissions:\n {2}contents: read\n(?!\s{2}\S)/m,
+      name,
+    )
+})
+
+test('the advisory scan only reports, with a scanner pinned by version and checksum', () => {
+  const scan = read('.github/workflows/advisories.yml')
+  assert.match(scan, /^on:\n {2}schedule:\n {4}- cron: '[^']+'\n {2}workflow_dispatch:\n\n/m)
+  assert.match(scan, /OSV_SCANNER_VERSION: v\d+\.\d+\.\d+\n/)
+  assert.match(scan, /OSV_SCANNER_SHA256: [0-9a-f]{64}\n/)
+  assert.match(scan, /sha256sum -c -/)
+  // a finding (exit 1) is a warning; only a scan that did not run fails
+  assert.match(scan, /if \[ "\$status" -gt 1 \]; then/)
+  assert.doesNotMatch(scan, /secrets\.|: write/)
+  // Dependabot: GitHub Actions only, security updates only
+  const dependabot = read('.github/dependabot.yml')
+  assert.deepEqual(
+    [...dependabot.matchAll(/package-ecosystem: (\S+)/g)].map((match) => match[1]),
+    ['github-actions'],
+  )
+  assert.match(dependabot, /open-pull-requests-limit: 0/)
 })

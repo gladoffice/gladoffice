@@ -42,7 +42,7 @@ jobs:
       - name: Enforce browser-only graph and initial JS budget
         run: node tools/check-web-build.mjs
       - name: Keep the build for the shards
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: web-dist
           path: |
@@ -87,7 +87,7 @@ jobs:
             --shard=${{ matrix.shard }}/${{ env.SHARDS }} --reporter=list,blob
       - name: Shard report
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: blob-chromium-${{ matrix.shard }}
           path: blob-report
@@ -95,7 +95,7 @@ jobs:
           if-no-files-found: ignore
       - name: Traces of failed tests
         if: failure()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: traces-chromium-${{ matrix.shard }}
           path: |
@@ -129,7 +129,7 @@ jobs:
           PLAYWRIGHT_JSON_OUTPUT_NAME=playwright-report/report.json \
             bunx playwright merge-reports --reporter json all-blob-reports
       - name: Keep the report
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: playwright-report-chromium
           path: playwright-report

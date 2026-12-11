@@ -37,9 +37,9 @@ export interface OcrProgress {
 }
 
 export interface OcrAssets {
-  /** URL of tesseract.js's worker.min.js (browser only). */
+  /** URL of tesseract.js's worker.min.js on our own origin; required outside Node. */
   workerPath?: string
-  /** URL of the tesseract-core*.wasm.js build (browser only). */
+  /** URL of the tesseract-core*.wasm.js build on our own origin; required outside Node. */
   corePath?: string
   /** Directory (URL or path) holding `<lang>.traineddata.gz` for every language below. */
   langPath?: string
@@ -65,11 +65,41 @@ export async function createOcrWorker(
   return createWasmWorker(langs, assets, onProgress)
 }
 
+/**
+ * Outside Node, tesseract.js fetches a worker, core or language data left out from jsdelivr,
+ * and loads whatever URL it is given: a third-party request at runtime (AGENTS.md). Each must
+ * resolve to the page's own origin and scheme, so no other host, `data:` or `blob:` passes.
+ * A path with a scheme is read on its own (`https:evil.com` names evil.com, though a browser
+ * would resolve it against the page), and tesseract.js gets the absolute URL checked here.
+ */
+function ownOrigin(path: string | undefined): string {
+  const here = (globalThis as { location?: { href: string; origin: string; protocol: string } })
+    .location
+  let url: URL | undefined
+  try {
+    if (path && here) url = /^[a-z][\w+.-]*:/i.test(path) ? new URL(path) : new URL(path, here.href)
+  } catch {
+    url = undefined
+  }
+  if (!url || url.origin !== here!.origin || url.protocol !== here!.protocol)
+    throw new Error('OCR worker, core and language data must come from the page origin')
+  return url.href
+}
+
 async function createWasmWorker(
   langs: string[],
   assets: OcrAssets,
   onProgress?: (p: OcrProgress) => void,
 ): Promise<OcrWorker> {
+  const node = (globalThis as { process?: { versions?: { node?: string } } }).process?.versions
+    ?.node
+  if (!node)
+    assets = {
+      ...assets,
+      workerPath: ownOrigin(assets.workerPath),
+      corePath: ownOrigin(assets.corePath),
+      langPath: ownOrigin(assets.langPath),
+    }
   let failStart: (reason: Error) => void = () => {}
   const startFailed = new Promise<never>((_, reject) => (failStart = reject))
   const options: Record<string, unknown> = {

@@ -3,23 +3,39 @@
 # Security policy and boundaries
 
 This describes the current source, not a security certification or a completed
-release audit. GladOffice is a local-first static web/PWA application, with a Tauri 2
-wrapper for desktop. It does not use an Electron main process, signed-in GladOffice
-account, or GladOffice AI proxy. See [the handover](docs/HANDOVER.md) for verification
-that remains open.
+release audit. GladOffice is a local-first static web/PWA application with a desktop app.
+The desktop app is Electron (it replaced Tauri, owner decision, 2026-12-10), and the first
+release is the web app only. There is no signed-in GladOffice account
+and no GladOffice AI proxy. See [the handover](docs/HANDOVER.md) for verification that
+remains open.
 
 ## Reporting a vulnerability
 
-This checkout does not establish a verified private reporting address or an
-operational hosted security-reporting channel. Maintainers must publish and
-verify one before a public release. The former removed-service link was not a
-working reporting destination; no response-time commitment is made here.
+Report privately through GitHub's **Report a vulnerability** button on the repository's
+Security tab:
+<https://github.com/gladoffice/gladoffice/security/advisories/new>. Do not open a public
+issue for a vulnerability. No response-time commitment is made here.
 
-Do not publish credentials, private documents, or working exploit details in a
-public issue. Use an existing trusted private contact with a maintainer to agree
-on a reporting destination. A useful report includes the commit/build version,
-operating system and browser/webview, affected entry point, reproduction steps,
-and a minimal synthetic file when possible. Remove personal data and keys.
+Do not publish credentials, private documents, or working exploit details anywhere public.
+A useful report includes the commit/build version, operating system and browser (or the
+desktop app's version), affected entry point, reproduction steps, and a minimal synthetic
+file when possible. Remove personal data and keys.
+
+## Supply chain
+
+- No page of the app or its sites loads script, style, font or WebAssembly from another
+  company's servers; the CSP in `apps/web/public/_headers` enforces it (`script-src 'self'`
+  plus pinned hashes).
+- Every web release is built by GitHub Actions from a tag, with a SHA-256 manifest of every
+  deployed file and a GitHub build attestation; `node tools/release-manifest.mjs --check
+https://gladoffice.com/` compares the live site with it ([docs/RELEASE.md](docs/RELEASE.md)).
+- Dependencies are installed from lockfiles with integrity hashes and without install
+  scripts, in CI and locally; a new third-party npm dependency needs a reviewed allowlist
+  entry; the deploy tool (wrangler) has its own lockfile; actions are pinned by commit; an
+  OSV scan reports known advisories weekly ([docs/testing/ci.md](docs/testing/ci.md),
+  Supply chain).
+- Desktop updates install only when signed with our key, whose public half is built into
+  the app.
 
 ## Local files, storage and offline use
 

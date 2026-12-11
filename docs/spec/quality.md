@@ -625,7 +625,8 @@ node tools/i18n-matrix.mjs --url http://127.0.0.1:4174 --out ../i18n-matrix-<dat
 Owner decision, 2026-11-12: E2E runs mainly on GitHub CI, sharded; the local machine keeps
 focused runs during development. Since 2026-11-22 (owner decision, replacing the nightly full
 tier of 2026-11-17) CI has the push tier, three release suites started by hand and the
-release gate; nothing runs on a schedule. [`docs/testing/ci.md`](../testing/ci.md) holds the
+release gate; no test runs on a schedule (the weekly advisory scan, owner decision
+2026-12-11, only reports). [`docs/testing/ci.md`](../testing/ci.md) holds the
 jobs, triggers, timings, caches and the commands that run each tier locally;
 [`docs/RELEASE.md`](../RELEASE.md) is the owner's release runbook.
 
@@ -671,7 +672,7 @@ jobs, triggers, timings, caches and the commands that run each tier locally;
 - Acceptance: `a push run leaves out the picture, server, baseline and slow specs, the full
 run the server, baseline and load-sensitive specs`, `the UI-consistency spec stays in the push set`,
   `the push workflow runs set push on Chromium in as many shards as its matrix lists`,
-  `no workflow runs on a schedule: the release suites are started by hand and share one
+  `no test runs on a schedule: the release suites are started by hand and share one
 reusable workflow`,
   `the full suite runs set full in its shards and every server spec in the harness job`,
   `the full set leaves out the load-sensitive specs, and a serial job runs each alone after

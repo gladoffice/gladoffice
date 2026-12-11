@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: Apache-2.0
+# GitHub Actions only, security updates only (owner decision, 2026-12-11; docs/testing/ci.md,
+# Supply chain). `open-pull-requests-limit: 0` turns off routine version updates; the security
+# updates that Dependabot opens for an action with an advisory still use this entry (they need
+# "Dependabot security updates" on in the repository's settings). npm and Cargo are not
+# configured: the weekly OSV scan (workflows/advisories.yml) reports their advisories, and an
+# npm dependency is added only by hand, through tools/dependency-allowlist.json.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directories:
+      - /
+      - /.github/actions/*
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
