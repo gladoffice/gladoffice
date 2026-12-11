@@ -820,12 +820,21 @@ export function buildPivotTableXml(cacheId: number, addition: PivotAddition): st
     (tabular
       ? 'compact="0" compactData="0" outline="0" outlineData="0" '
       : 'outline="1" outlineData="1" ') +
+    // compact layout would say Row Labels and Column Labels where the baked cells hold the field names
+    (tabular
+      ? ''
+      : `rowHeaderCaption="${escapeAttribute(addition.fieldNames[addition.rowFieldIndices[0]!] ?? '')}" ` +
+        (colLevels === 1
+          ? `colHeaderCaption="${escapeAttribute(addition.fieldNames[colFieldIndices[0]!] ?? '')}" `
+          : '')) +
     'multipleFieldFilters="0">' +
-    // With multi-level columns each column level takes one header row and the
-    // data area starts at row colLevels; under tabular layout each row level takes
-    // one column and the data area starts at column levels.
-    `<location ref="${areaToRef(addition.location)}" firstHeaderRow="1" ` +
-    `firstDataRow="${Math.max(1, colLevels)}" firstDataCol="${levels}"/>` +
+    // As Excel writes it (pivot-layout.ts lays the cells out the same way): with column fields
+    // a caption row, then one row per column level; several values without column fields put
+    // their captions in the header row itself (firstHeaderRow 0). Under tabular layout each row
+    // level takes one column.
+    `<location ref="${areaToRef(addition.location)}" ` +
+    `firstHeaderRow="${colLevels === 0 && addition.values.length > 1 ? 0 : 1}" ` +
+    `firstDataRow="${colLevels === 0 ? 1 : colLevels + 1}" firstDataCol="${levels}"/>` +
     `<pivotFields count="${pivotFieldCount}">${pivotFields}${calcPivotFields}</pivotFields>` +
     rowFieldsXml +
     rowItems +

@@ -36,6 +36,7 @@ import {
 import type { DocsHost, ExportedFile } from '../web/host'
 import type { FontEmbedSetting } from '@gladoffice/platform/font-embed'
 import type { DocInfo } from '@gladoffice/ooxml-repair/doc-info-fields'
+import type { RevisionDisplayMode } from '@gladoffice/docs-core/editor/revision-view'
 import {
   EMPTY_PENDING_NUMBERING,
   hfVariantsFromParsed,
@@ -142,6 +143,9 @@ export interface FileActionContext {
   /** a large document opens with check-as-you-type spelling off */
   setLargeDocSpellOff: (off: boolean) => void
   setShowPagePreview: (show: boolean) => void
+  /** Review's markup view, which an export may ask to change (docs-pdf-export.md, Markup) */
+  revisionDisplay?: RevisionDisplayMode
+  setRevisionDisplay?: (mode: RevisionDisplayMode) => void
   section: SectionSettings | null
   sectionDirty: boolean
   sections: SectionInfo[]

@@ -30,10 +30,11 @@ import {
   type HeaderFooterPictureSlot,
 } from './print-settings'
 import { installedVisualFrames, type InstalledVisualFrame } from './visual-state'
-import type { LazyWorkbookState, UniverWorksheet } from './univer-state'
+import type { LazyWorkbookState, UniverRuntime, UniverWorksheet } from './univer-state'
 
 import type { PageLayoutContext } from './header-footer-apply'
 import { applyWorkbookTheme } from './workbook-theme'
+import { calculateNow, isManualCalculation } from './calc-options'
 // the context and Header & Footer's OK, which the chrome calls at once (header-footer-apply.ts)
 export type { PageLayoutContext } from './header-footer-apply'
 export { handleApplyHeaderFooter } from './header-footer-apply'
@@ -379,10 +380,24 @@ export async function handleExportPdf(ctx: PageLayoutContext): Promise<boolean> 
 /// as `{ loading }` while it is still loading (a caller may ask again).
 export async function activeSheetPdfRequest(
   ctx: PageLayoutContext,
-): Promise<WorkbookExportPdfRequest | string | { loading: string }> {
+  sheet?: string,
+): Promise<PdfExportRequest | string | { loading: string }> {
   let reason = t('appPdfExportFailed')
   const notLoaded = t('appPdfNeedsFullLoad')
+  const runtime = ctx.univerRef.current
+  const workbook = runtime?.univerAPI.getActiveWorkbook()
+  const before = workbook?.getActiveSheet()
   try {
+    if (sheet !== undefined && workbook) {
+      const target = workbook.getSheetByName(sheet)
+      if (!target) return t('appNoSheetNamed', { name: sheet })
+      // the sheet's charts lay out only while it is the active one (settledVisualFrames)
+      workbook.setActiveSheet(target)
+    }
+    const settled =
+      runtime && workbook && ctx.lazyWorkbookRef.current?.flags.preloadComplete !== false
+        ? await settleFormulas(runtime)
+        : true
     const payload = await activeSheetPrintPayload(
       {
         ...ctx,
@@ -394,10 +409,61 @@ export async function activeSheetPdfRequest(
     )
     // no runtime or sheet yet: Univer is still making the workbook
     const opening = reason === notLoaded || reason === t('appActiveSheetUnavailable')
-    return payload ?? (opening ? { loading: reason } : reason)
+    if (!payload) return opening ? { loading: reason } : reason
+    return settled ? payload : { ...payload, formulasPending: true }
   } catch (error: unknown) {
     // layout errors (empty print area, oversized sheet, bad titles) name the cause
     return error instanceof Error ? error.message : reason
+  } finally {
+    // an agent's export leaves the user on their own sheet
+    if (before && workbook && workbook.getActiveSheet().getSheetId() !== before.getSheetId())
+      workbook.setActiveSheet(before)
+  }
+}
+
+/// A PDF request; `formulasPending`: the recalculation had not finished in SETTLE_MS.
+export type PdfExportRequest = WorkbookExportPdfRequest & { formulasPending?: boolean }
+
+/// How long an export waits for the recalculation before it prints what there is.
+const SETTLE_MS = 30_000
+/// The runtimes whose export recalculation has applied its results: recalculated once each,
+/// so a PDF of several sheets recalculates once and RAND or NOW in the open app change once
+/// at most.
+const settledRuntimes = new WeakSet<UniverRuntime>()
+/// The recalculation still running for a runtime: the next sheet or export waits for the
+/// same one (again at most SETTLE_MS, again with the notice) instead of starting another.
+const pendingRuntimes = new WeakMap<UniverRuntime, Promise<boolean>>()
+
+/// Formulas are computed in the background as the workbook loads: an agent's PDF prints
+/// their results, never the grid half-way (conversions.md, Formula results are settled).
+/// False when the results were not applied in time.
+async function settleFormulas(runtime: UniverRuntime): Promise<boolean> {
+  if (settledRuntimes.has(runtime) || isManualCalculation(runtime)) return true
+  let pending = pendingRuntimes.get(runtime)
+  if (!pending) {
+    const applied = runtime.univerAPI.getFormula().onCalculationResultApplied()
+    calculateNow(runtime)
+    // Univer rejects on its own timeout: that export prints with the notice, and the entry goes
+    // so the next export recalculates again instead of failing on the cached rejection
+    pending = applied
+      .then(
+        () => {
+          settledRuntimes.add(runtime)
+          return true
+        },
+        () => false,
+      )
+      .finally(() => pendingRuntimes.delete(runtime))
+    pendingRuntimes.set(runtime, pending)
+  }
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const late = new Promise<false>((resolve) => {
+    timer = setTimeout(() => resolve(false), SETTLE_MS)
+  })
+  try {
+    return await Promise.race([pending, late])
+  } finally {
+    clearTimeout(timer)
   }
 }
 

@@ -103,4 +103,4 @@ export function sheetNameFromStem(stem: string): string {
 }
 
 /** The warning codes this module gives (docs/spec/agent-connector.md, Op names and compatibility). */
-export const CSV_WARNING_CODES = ['csv_truncated'] as const
+export const CSV_WARNING_CODES = ['csv_truncated', 'other_sheets_not_exported'] as const

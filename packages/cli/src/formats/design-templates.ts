@@ -21,7 +21,6 @@ import {
   type TemplateHit,
   type TemplateQuery,
 } from '@gladoffice/artboard/agent/templates'
-import { keepContent, type KeepResult } from '@gladoffice/artboard/keep/apply'
 import { estimateMeasurer } from '@gladoffice/artboard/keep/fit'
 import { templatePageStep } from '@gladoffice/artboard/keep/template-page'
 import { resolveKind } from '@gladoffice/artboard/export/html/kind'
@@ -32,8 +31,7 @@ import { templateMusicFor } from '@gladoffice/artboard/utils/template-sound'
 import { categoryOfKind, docKindFor, kindFamily } from '@gladoffice/artboard/utils/pages'
 import {
   holdsContent,
-  keepInTemplate,
-  keepsContent,
+  restyleRefusal,
   takeTemplate,
 } from '@gladoffice/artboard/utils/take-template'
 import { CATEGORY_SYNONYMS } from '@gladoffice/templates/category-synonyms'
@@ -114,9 +112,8 @@ function inlined(t: LoadedTemplate) {
 const hasContent = (doc: ArtboardDocument) => doc.pages.some((p) => holdsContent(p.elements))
 
 /**
- * `design apply-template`: a document with content keeps it when the template is of its
- * kind; an empty design, a video (docs/spec/video.md, 1), or `sample`, takes the template
- * whole.
+ * `design apply-template`: an empty design, a video (docs/spec/video.md, 1), or `sample`,
+ * takes the template whole; a document with content is refused (`restyleRefusal`).
  */
 export function applyTemplateTo(
   doc: ArtboardDocument,
@@ -139,36 +136,20 @@ export function applyTemplateTo(
     step.apply(next)
     return { doc: next, detail: step.report }
   }
-  if (sample || !hasContent(doc) || resolveKind(doc) === 'video') {
-    const next = structuredClone(doc)
-    // a video's library music from the template, still to be rendered (docs/spec/video.md, 1)
-    const music = templateMusicFor(next, template)
-    takeTemplate(next, t)
-    return { doc: next, detail: { keptContent: false, pages: next.pages.length }, music }
-  }
-  if (!keepsContent(doc, template.category))
-    throw new CliError(
-      EXIT.usage,
-      `keeping content needs a template of the document's kind (${resolveKind(doc)}); --sample-content replaces the design with the template and its sample content`,
-      undefined,
-      { reason: 'invalid_argument' },
-    )
-  const spill = resolveKind(doc) !== 'deck'
-  const result = keepContent(doc, t, { measurer: estimateMeasurer, spill })
-  const next = { ...doc }
-  keepInTemplate(next, result.pages, template.id)
-  return { doc: next, detail: keepReport(result) }
+  const refused = !sample && restyleRefusal(doc, CLI_WAYS)
+  if (refused) throw new CliError(EXIT.usage, refused, undefined, { reason: 'invalid_argument' })
+  const next = structuredClone(doc)
+  // a video's library music from the template, still to be rendered (docs/spec/video.md, 1)
+  const music = templateMusicFor(next, template)
+  takeTemplate(next, t)
+  return { doc: next, detail: { keptContent: false, pages: next.pages.length }, music }
 }
 
-/** what keeping content did, with the text that found no slot (as `design write` reports it) */
-export const keepReport = (result: KeepResult) => ({
-  keptContent: true,
-  chosen: result.chosen,
-  moved: result.moved,
-  added: result.added,
-  placed: result.placed,
-  ...(result.unplaced.length ? { unplaced: unplacedReport(result), hint: UNPLACED_HINT } : {}),
-})
+const CLI_WAYS = {
+  recolor: '`design apply` and recolorDesign',
+  write: '`design write --template <id>`',
+  sample: '--sample-content',
+}
 
 /**
  * `design write`: the pages laid out with the template, else with the file's own design
@@ -187,7 +168,10 @@ export function writeContentTo(
       EXIT.usage,
       `the content is not pages: ${parsed.errors[0]}`,
       { errors: parsed.errors },
-      { reason: 'invalid_argument', suggestion: 'run `gladoffice guide design` for the format' },
+      {
+        reason: 'invalid_argument',
+        suggestion: 'run `gladoffice guide design write-content` for the format',
+      },
     )
   if (!template && !hasContent(doc))
     throw new CliError(
@@ -221,11 +205,15 @@ export function writeContentTo(
     detail: {
       template: template?.id ?? null,
       [kind === 'deck' ? 'slides' : 'pages']: result.pages.length,
+      requested: slides.length,
+      // pages beyond those given: entries split over more pages, text with no slot
+      added: result.pages.length - slides.length,
       roles,
       moved: result.moved,
-      added: result.added,
-      placed: result.placed,
       ...(result.split ? { split: result.split } : {}),
+      ...(result.emptySections.length ? { emptySections: result.emptySections } : {}),
+      ...(parsed.ignored.length ? { ignored: parsed.ignored } : {}),
+      ...(result.droppedLinks.length ? { droppedLinks: result.droppedLinks } : {}),
       ...(result.fonts.length ? { fonts: result.fonts } : {}),
       ...(result.unplaced.length ? { unplaced: unplacedReport(result), hint: UNPLACED_HINT } : {}),
     },

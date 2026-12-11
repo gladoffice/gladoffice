@@ -1,0 +1,236 @@
+// SPDX-License-Identifier: Apache-2.0
+import { readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import JSZip from 'jszip'
+import { describe, expect, it } from 'vitest'
+import { run, tempDir } from './helpers'
+
+// the trial workbook in small (docs/spec/sheets-agent.md, Pivot cells, sheet references and op errors)
+const EXPENSES = [
+  ['Month', 'Category', 'Actual'],
+  ['2027-01', 'Staff', 62300],
+  ['2027-01', 'Goods', 17150],
+  ['2027-02', 'Staff', 60800],
+]
+
+async function apply(path: string, ops: unknown[], extra: string[] = []) {
+  const file = join(path, '..', `ops-${Math.random().toString(36).slice(2)}.json`)
+  writeFileSync(file, JSON.stringify(ops))
+  return run(['sheet', 'apply', path, '--ops', file, '--json', ...extra])
+}
+
+async function part(path: string, name: string): Promise<string> {
+  return (await JSZip.loadAsync(readFileSync(path))).file(name)!.async('string')
+}
+
+async function budget(): Promise<string> {
+  const dir = tempDir()
+  const table = join(dir, 'expenses.json')
+  writeFileSync(table, JSON.stringify(EXPENSES))
+  const out = join(dir, 'budget.xlsx')
+  const created = await run(['create', '--type', 'xlsx', '--from', table, '--out', out])
+  expect(created.code, created.stdout + created.stderr).toBe(0)
+  const setup = await apply(out, [
+    { op: 'renameSheet', sheet: 'expenses', name: 'Expenses' },
+    { op: 'addSheet', name: 'Summary' },
+    { op: 'addSheet', name: 'Cost centres' },
+  ])
+  expect(setup.code, setup.stdout).toBe(0)
+  return out
+}
+
+const PIVOT = {
+  op: 'addPivot',
+  sourceRange: 'Expenses!A1:C4',
+  targetSheet: 'Summary',
+  targetCell: 'A14',
+  rowFields: 'Category',
+  columnField: 'Month',
+  values: [{ field: 'Actual', agg: 'sum', numFmt: '#,##0' }],
+  name: 'ExpensesByMonth',
+}
+
+describe('sheet apply: the trial ops', () => {
+  it('addPivot writes cells a refresh does not move', async () => {
+    const out = await budget()
+    const r = await apply(out, [PIVOT])
+    expect(r.code, r.stdout).toBe(0)
+    const read = await run([
+      'sheet',
+      'read',
+      out,
+      '--sheet',
+      'Summary',
+      '--range',
+      'A14:D18',
+      '--json',
+    ])
+    expect(read.json().detail.rows).toEqual([
+      ['Sum of Actual', 'Month', null, null],
+      ['Category', '2027-01', '2027-02', 'Grand Total'],
+      ['Staff', 62300, 60800, 123100],
+      ['Goods', 17150, null, 17150],
+      ['Grand Total', 79450, 60800, 140250],
+    ])
+    expect(await part(out, 'xl/pivotTables/pivotTable1.xml')).toContain(
+      '<location ref="A14:D18" firstHeaderRow="1" firstDataRow="2" firstDataCol="1"/>',
+    )
+  })
+
+  it('addPivot applies numFmt to every value cell', async () => {
+    const out = await budget()
+    expect((await apply(out, [PIVOT])).code).toBe(0)
+    const read = await run(['sheet', 'read', out, '--sheet', 'Summary', '--formats', '--json'])
+    const formats = read.json().detail.formats
+    for (const cell of ['B16', 'C16', 'D16', 'B17', 'D18'])
+      expect(formats[cell], cell).toMatchObject({ numberFormat: '#,##0' })
+    expect(formats.B15?.numberFormat).toBeUndefined()
+  })
+
+  it('addPivot and listRef take a sheet-qualified range', async () => {
+    const out = await budget()
+    const r = await apply(out, [
+      { ...PIVOT, sourceRange: "'Expenses'!A1:C4", targetSheet: 'Cost centres', targetCell: 'A1' },
+      {
+        op: 'setDataValidation',
+        sheet: 'Summary',
+        range: 'B2:B9',
+        validation: { kind: 'listRef', range: "'Cost centres'!A3:A4" },
+      },
+      {
+        op: 'setDataValidation',
+        sheet: 'Cost centres',
+        range: 'H2:H9',
+        validation: { kind: 'listRef', range: 'Expenses!B2:B4' },
+      },
+    ])
+    expect(r.code, r.stdout).toBe(0)
+    const xml = await part(out, 'xl/pivotCache/pivotCacheDefinition1.xml')
+    expect(xml).toContain('sheet="Expenses"')
+    expect(xml).toContain('ref="A1:C4"')
+    expect(await part(out, 'xl/worksheets/sheet2.xml')).toContain(
+      "<formula1>'Cost centres'!A3:A4</formula1>",
+    )
+    expect(await part(out, 'xl/worksheets/sheet3.xml')).toContain(
+      '<formula1>Expenses!B2:B4</formula1>',
+    )
+
+    const clash = await apply(out, [{ ...PIVOT, sheet: 'Summary', targetCell: 'H20' }])
+    expect(clash.code).toBe(1)
+    expect(clash.json().message).toContain('Expenses')
+    expect(clash.json().message).toContain('Summary')
+  })
+
+  it('a malformed range is refused in words', async () => {
+    const out = await budget()
+    for (const sourceRange of ['A1:C', 'Expenses!A1:', 'Nope!A1:C4']) {
+      const r = await apply(out, [{ ...PIVOT, sourceRange }])
+      expect(r.code, sourceRange).toBe(1)
+      expect(r.json().message).not.toMatch(/\/\^|pattern/)
+    }
+    const bad = await apply(out, [{ ...PIVOT, sourceRange: 'A1:C' }])
+    expect(bad.json().message).toContain('A1:E10 or Sheet!A1:E10')
+  })
+
+  it('addPivot rides with column widths and names the op that moves rows', async () => {
+    const out = await budget()
+    const layout = await apply(
+      out,
+      [
+        { op: 'setColWidth', sheet: 'Summary', column: 'A', widthPx: 170 },
+        { op: 'setFreeze', sheet: 'Expenses', rows: 1, columns: 1 },
+        { op: 'setRowHeight', sheet: 'Expenses', row: 1, heightPoints: 20 },
+        PIVOT,
+      ],
+      ['--dry-run'],
+    )
+    expect(layout.code, layout.stdout).toBe(0)
+    const moved = await apply(out, [
+      { op: 'setColWidth', sheet: 'Summary', column: 'A', widthPx: 170 },
+      { op: 'insertRows', sheet: 'Summary', row: 3, count: 1 },
+      PIVOT,
+    ])
+    expect(moved.code).toBe(1)
+    expect(moved.json().message).toContain('ops[1] (insertRows)')
+    expect(moved.json().message).toContain('ops[2]')
+  })
+
+  it('sheet not found and unknown ops suggest the closest name', async () => {
+    const out = await budget()
+    const r = await apply(
+      out,
+      [
+        { op: 'setCell', sheet: 'Expense', address: 'A1', value: 'x' },
+        { op: 'setHeading', sheet: 'Summary', range: 'A1' },
+        { op: 'setNumberFormat', sheet: 'Summary', range: 'A1', format: '0.00' },
+      ],
+      ['--mode', 'best-effort'],
+    )
+    const failures = r.json().detail.failures
+    expect(failures[0]).toMatchObject({
+      index: 0,
+      code: 'sheet_not_found',
+      did_you_mean: 'Expenses',
+    })
+    expect(failures[0].message).toContain('did you mean "Expenses"')
+    expect(failures[1]).toMatchObject({
+      index: 1,
+      code: 'unknown_op',
+      did_you_mean: 'applyCellStyle',
+    })
+    expect(failures[2]).toMatchObject({ index: 2, code: 'unknown_op', did_you_mean: 'formatRange' })
+  })
+
+  it('a failure names the op the caller sent', async () => {
+    const out = await budget()
+    const r = await apply(
+      out,
+      [
+        { op: 'setCell', sheet: 'Summary', address: 'A1', value: 'a' },
+        { op: 'setCell', sheet: 'Summary', address: 'A2', value: 'b' },
+        { op: 'setCell', sheet: 'Summary', address: 'A3', value: 'c' },
+        { op: 'insertRows', sheet: 'Summary', row: 3 },
+      ],
+      ['--mode', 'best-effort', '--dry-run'],
+    )
+    const [failure] = r.json().detail.failures
+    expect(failure).toMatchObject({ index: 3, op: 'insertRows' })
+    expect(failure.message).toContain('count')
+    expect(failure.message).not.toMatch(/operations[.[]0/)
+  })
+
+  it('sheet read lists conditional format rules', async () => {
+    const out = await budget()
+    const r = await apply(out, [
+      {
+        op: 'addConditionalFormat',
+        sheet: 'Expenses',
+        range: 'C2:C4',
+        rule: {
+          kind: 'number',
+          operator: 'lessThan',
+          value: 0,
+          format: { fillColor: '#FFC7CE', fontColor: '#9C0006' },
+        },
+      },
+      {
+        op: 'addConditionalFormat',
+        sheet: 'Expenses',
+        range: 'C2:C4',
+        rule: { kind: 'dataBar', color: '#5B9BD5' },
+      },
+    ])
+    expect(r.code, r.stdout).toBe(0)
+    const read = await run(['sheet', 'read', out, '--sheet', 'Expenses', '--json'])
+    expect(read.json().detail.features.conditionalFormats).toEqual([
+      expect.objectContaining({
+        range: 'C2:C4',
+        type: 'cellIs',
+        operator: 'lessThan',
+        formulas: ['0'],
+        style: expect.objectContaining({ fillColor: '#FFC7CE', fontColor: '#9C0006' }),
+      }),
+      expect.objectContaining({ range: 'C2:C4', type: 'dataBar', colors: ['#5B9BD5'] }),
+    ])
+  })
+})

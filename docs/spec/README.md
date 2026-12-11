@@ -39,6 +39,7 @@ behaviour it describes, and phrase acceptance criteria as test names.
 | [scene3d.md](scene3d.md)                       | The 3D editor (Beta): scene document, operations, recipes, model library, rendering                               |
 | [pptx-3d.md](pptx-3d.md)                       | PowerPoint 365 3D models: am3d:model3d, the GLB part, open and save, camera mapping                               |
 | [scene3d-embed.md](scene3d-embed.md)           | 3D models in Slides and Design: the model3d element, poster, orbit, PowerPoint, AI ops                            |
+| [map-element.md](map-element.md)               | Maps in Design, Slides, Website & App and Video: the geo pack, projections, lookup, ops                           |
 | [docs-model3d.md](docs-model3d.md)             | 3D models in Docs: a picture with its model beside it, Word's am3d, Turn, ops                                     |
 | [libraries.md](libraries.md)                   | Libraries everywhere: addresses, entry points, the choose rule, insert mode, sound library                        |
 | [music-library.md](music-library.md)           | The music library: import, served files, facets, search, preview, view                                            |
@@ -191,7 +192,8 @@ One line each; the details are in the spec named, and the open questions are in
   is allowed; gallery cards keep English names; the near-ground cut-out runs on a sample
   first; music keeps `#C2185B`; gig-poster is remapped to another print style; Sheets
   keeps Export CSV only; the deploy has a `404.html`; the AI may set font width and
-  variable axes; `apply_template` re-applies the template style when keeping content;
+  variable axes; `apply_template` re-applied the template style when keeping content (since 2026-12-11 it
+  refuses a document with content);
   the 1,100 library pieces are re-balanced for the compressed master; classical pieces
   are reviewed on one listening page per batch. All 49 parity `drop?` rows are dropped
   ([parity/README.md](parity/README.md)).

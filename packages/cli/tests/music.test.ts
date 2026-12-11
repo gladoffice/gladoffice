@@ -566,27 +566,53 @@ describe('music command', () => {
     expect(text).toMatch(/שלום.*!|!.*שלום/)
   })
 
-  it('music render draws a PNG score in a local browser or says it needs one', async () => {
+  it('music render writes one PNG per page of the PDF, or the page asked for', async () => {
     const dir = tempDir()
     const path = await song(dir)
-    const { findBrowser, rasterizeSvg } = await import('../src/formats/diagrams')
+    const { findBrowser, rasterizeSvgs } = await import('../src/formats/diagrams')
     // without a browser: the reason, nothing drawn
-    expect(await rasterizeSvg('<svg width="10" height="10"></svg>', () => null)).toEqual({
+    expect(await rasterizeSvgs(['<svg width="10" height="10"></svg>'], () => null)).toEqual({
       reason: 'needs Chrome, Chromium or Edge, and none was found',
     })
+    // --page is for PNG pages only
+    const pdfPage = await cli(['music', 'render', path, '--out', 'p.pdf', '--page', '1'], dir)
+    expect(pdfPage.json().code).toBe('invalid_argument')
     const png = await cli(['music', 'render', path, '--out', 'score.png'], dir)
     if (findBrowser()) {
+      // the PDF's one page, at 2x its size in points (A4 or Letter by the locale)
       expect(png.code, png.stdout).toBe(0)
+      expect(png.json().summary).toMatch(/→ score\.png \(1 page\)$/)
+      expect(png.json().detail).toMatchObject({ pages: 1, files: [join(dir, 'score.png')] })
       const bytes = readFileSync(join(dir, 'score.png'))
       expect(bytes.subarray(1, 4).toString('latin1')).toBe('PNG')
-      // 2x the 900 px layout
-      expect(bytes.readUInt32BE(16)).toBe(1800)
+      const size = [bytes.readUInt32BE(16), bytes.readUInt32BE(20)]
+      expect([
+        [1190, 1682],
+        [1224, 1584],
+      ]).toContainEqual(size)
+      // a longer score: a PNG a page beside --out, or the page asked for alone
+      const long = await song(dir, 'long.gladmusic', [
+        '--chords',
+        Array(12).fill('C G Am F').join(' '),
+      ])
+      const all = await cli(['music', 'render', long, '--out', 'long.png'], dir)
+      expect(all.code, all.stdout).toBe(0)
+      const pages = all.json().detail.pages as number
+      expect(pages).toBeGreaterThan(1)
+      expect(all.json().detail.files).toEqual(
+        Array.from({ length: pages }, (_, i) => join(dir, `long-${i + 1}.png`)),
+      )
+      expect(existsSync(join(dir, 'long.png'))).toBe(false)
+      const second = await cli(['music', 'render', long, '--out', 'p2.png', '--page', '2'], dir)
+      expect(second.json().detail.files).toEqual([join(dir, 'p2.png')])
+      const past = await cli(['music', 'render', long, '--out', 'p.png', '--page', '99'], dir)
+      expect(past.json().code).toBe('invalid_argument')
     } else {
       expect(png.code).toBe(1)
       expect(png.json().code).toBe('unsupported')
       expect(png.json().message).toMatch(/Chrome, Chromium or Edge/)
     }
-  })
+  }, 300_000)
 
   it('convert turns gladmusic into MusicXML and MIDI and back', async () => {
     const dir = tempDir()
@@ -725,6 +751,14 @@ describe('music command', () => {
     })
   })
 
+  it('music search without --json prints each piece once', async () => {
+    const r = await run(['music', 'search', 'Irish', '--limit', '2'], { cwd: tempDir(), env })
+    expect(r.code, r.stderr).toBe(0)
+    const id = /^ {2}(\S+) {2}"/m.exec(r.stdout)?.[1]
+    expect(id).toBeTruthy()
+    expect(r.stdout.split(id!).length - 1).toBe(1)
+  })
+
   it('music search finds library pieces by words and facets', async () => {
     const dir = tempDir()
     const r = await cli(['music', 'search', 'Irish', '--limit', '3'], dir)
@@ -752,6 +786,20 @@ describe('music command', () => {
       code: 'unavailable',
       detail: { needs: 'library:music' },
     })
+  })
+
+  it('music search prints a table in human mode', async () => {
+    const dir = tempDir()
+    const r = await run(['music', 'search', 'Irish', '--limit', '3'], { cwd: dir, env })
+    expect(r.code, r.stdout).toBe(0)
+    const lines = r.stdout.split('\n')
+    expect(lines[0]).toMatch(/^\d+ pieces, the first 3:$/)
+    expect(lines[1]).toMatch(/^ {2}ID +TITLE +KEY +BPM +LENGTH$/)
+    // the columns line up: each row's title starts where the header's does
+    const at = lines[1]!.indexOf('TITLE')
+    for (const row of lines.slice(2, 5)) expect(row[at - 1]).toBe(' ')
+    expect(lines.slice(2, 5).every((row) => /\d+:\d\d/.test(row))).toBe(true)
+    expect(r.stdout).not.toMatch(/\[\{|pieces:/)
   })
 
   it('music search --author finds every effort of a model', async () => {
@@ -858,5 +906,10 @@ describe('music command', () => {
     expect(tracks.stdout).not.toContain('setNote')
     const op = await cli(['guide', 'music', 'setLyrics'], dir)
     expect(op.json().detail.schema.properties.text).toBeDefined()
+    // a ramp prints its own rit. or accel.: no words needed
+    const setBar = await cli(['guide', 'music', 'setBar'], dir)
+    expect(setBar.json().detail.schema.properties.ramp.description).toMatch(
+      /prints "rit\." or "accel\."/,
+    )
   })
 })

@@ -25,7 +25,10 @@ export async function workbookToHtml(
   const warnings = new Map<string, Warning>()
   let chars = 0
   for (const name of names) {
-    const { text, warnings: sheetWarnings } = await sheetToCsv(path, { sheet: name })
+    const { text, warnings: sheetWarnings } = await sheetToCsv(path, {
+      sheet: name,
+      formatted: true,
+    })
     for (const warning of sheetWarnings ?? []) warnings.set(warning.code, warning)
     // the leading empty line keeps a first cell that reads "sep=;" from being taken for
     // Excel's delimiter declaration, which parseCsv strips

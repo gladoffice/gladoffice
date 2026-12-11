@@ -868,7 +868,7 @@ zoom the user chose`, `Resize comes up with the kind's fit at the new size` (its
 the zoom`, `a template that leaves the document as it was keeps the zoom`, `undoing a
 template applied at the same size keeps the zoom` (a deck), `a size change
 without a history step of its own fits (a section collapsed after Resize, then undo)`,
-    `apply_template keeping the content comes up with the fit`, `write_design comes up with the
+    `write_design comes up with the
 fit, at a preview width too`, `write_content comes up with the fit`, `resizeDocument comes
 up with the fit of the new size, and so does undoing the run it was merged into`, `restoring
 a review snapshot of another size comes up with its fit`, `the size chooser's undo and redo

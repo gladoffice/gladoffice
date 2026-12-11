@@ -195,19 +195,7 @@ async function apply(
   }
   const source = creating ? new Uint8Array() : readInput(path)
   const { doc, format, scaled } = await load()
-  if (!wanted && format === 'avif')
-    throw new CliError(
-      EXIT.usage,
-      'the command line writes no AVIF: give --out with another format',
-      undefined,
-      {
-        reason: 'unsupported',
-        suggestion: `add --out <file> ending in ${Object.keys(WRITES)
-          .map((e) => `.${e}`)
-          .join(', ')}`,
-      },
-    )
-  const target = wanted ?? (format as Exclude<typeof format, 'avif'>)
+  const target = wanted ?? format
   const flags = saveFlags(args, target)
   // the Info is written into a PNG only (image-editor.md, Formats › Info): refused before
   // anything runs or is written for any other output

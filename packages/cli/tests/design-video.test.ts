@@ -92,6 +92,29 @@ describe('gladoffice design: video', () => {
     expect(human.stdout).toContain('scene 1: from 3s, 5s')
   })
 
+  it('human design read shows each element with its time, trim and motions, and the transitions', async () => {
+    const { file } = await newVideo(tempDir())
+    const r = await apply(file, [
+      { op: 'addElement', page: 0, element: { type: 'text', id: 't', text: 'Hi', x: 10, y: 10 } },
+      { op: 'addAnimation', id: 't', effect: 'fade', trigger: 'auto', delay: 300 },
+      { op: 'setElementTime', id: 't', start: 1000 },
+      { op: 'setTransition', page: 0, effect: 'whip-pan', duration: 200 },
+    ])
+    expect(r.code, r.stdout).toBe(0)
+    const doc = await readGladFile(file)
+    doc.pages[0]!.elements.push({
+      ...createMedia({ kind: 'video', src: 'data:video/mp4;base64,AAAA', mimeType: 'video/mp4' }),
+      id: 'v',
+      duration: 9000,
+      clip: { offset: 1500, rate: 2 },
+    })
+    writeFileSync(file, await serializeDesign(doc))
+    const human = (await run(['design', 'read', file])).stdout
+    expect(human).toContain('transition whip-pan 0.2s')
+    expect(human).toMatch(/ {6}t text 1s-5s; fade 1\.3s\+/)
+    expect(human).toContain('      v video 0s-5s, trim 1.5s, rate 2')
+  })
+
   it("the CLI takes the video guide's whip-pan, a loop and a camera move from the Animate catalogue", async () => {
     const { file } = await newVideo(tempDir())
     const r = await apply(file, [
@@ -155,6 +178,28 @@ describe('gladoffice design: video', () => {
     const loud = (await run(['design', 'check', file, '--json'])).json().detail.issues
     expect(loud).toContainEqual(expect.objectContaining({ code: 'video_audio' }))
     expect(loud).not.toContainEqual(expect.objectContaining({ code: 'video_silent' }))
+    expect(silent).not.toContainEqual(expect.objectContaining({ code: 'video_loudness' }))
+  })
+
+  it('design check warns of a mix that would fail delivery until setFilm loudness is set', async () => {
+    const doc: ArtboardDocument = {
+      ...createDocument({ width: 1920, height: 1080 }),
+      kind: 'video',
+    }
+    doc.audio = [{ id: 'a', track: 'sfx', src: 'pop', name: 'Pop', start: 0, duration: 500 }]
+    const file = join(tempDir(), 'loud.glad')
+    writeFileSync(file, await serializeDesign(doc))
+    const before = (await run(['design', 'check', file, '--json'])).json().detail.issues
+    expect(before).toContainEqual(
+      expect.objectContaining({
+        code: 'video_loudness',
+        level: 'warning',
+        fix: 'setFilm { loudness: -14 }',
+      }),
+    )
+    expect((await apply(file, [{ op: 'setFilm', loudness: -14 }])).code).toBe(0)
+    const after = (await run(['design', 'check', file, '--json'])).json().detail.issues
+    expect(after).not.toContainEqual(expect.objectContaining({ code: 'video_loudness' }))
   })
 
   it("design check reports a video's motion findings with scene, time and ids", async () => {
@@ -233,6 +278,14 @@ describe('gladoffice design: video', () => {
         .filter((i: { code: string }) => i.code === 'video_clip')
         .map((i: { ids: string[] }) => i.ids),
     ).toEqual([['w']])
+    expect(after.find((i: { code: string }) => i.code === 'video_clip').fix).toContain(
+      'setSceneLength { page: 0, clip: "w" }',
+    )
+    // the scene ends with the clip: 3 s after its start at 3 s
+    expect((await apply(file, [{ op: 'setSceneLength', page: 0, clip: 'w' }])).code).toBe(0)
+    const fitted = (await run(['design', 'check', file, '--json'])).json().detail
+    expect(fitted.issues.filter((i: { code: string }) => i.code === 'video_clip')).toEqual([])
+    expect((await run(['design', 'read', file, '--json'])).json().detail.video.length).toBe(6000)
   })
 
   it('cursorPath moves a pointer picture through its stops in the CLI', async () => {

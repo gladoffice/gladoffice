@@ -145,7 +145,8 @@ export function drawSystem(target: HTMLElement, spec: SystemSpec): DrawnBar[] {
           stave.setVoltaType(
             type,
             bar.endingStart ? marks.ending.map((n) => `${n}.`).join(' ') : '',
-            -54,
+            // just over the chord symbols, so the bracket reads as this system's
+            -30,
           )
         }
         if (marks.segno) stave.setRepetitionType(Repetition.type.SEGNO_LEFT, -70)

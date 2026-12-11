@@ -29,6 +29,7 @@ function packedOutputs(dist, report) {
   return [
     { folder: 'apps/svg/library/', to: [resolve(templates, 'svg', 'library')], hashAll: true },
     { folder: 'packages/model-library/files/', to: [resolve(templates, 'models')], hashAll: true },
+    { folder: 'packages/geo/files/', to: [resolve(templates, 'geo')], hashAll: true },
     {
       folder: 'packages/templates/assets/motion/',
       to: [resolve(templates, 'motion')],

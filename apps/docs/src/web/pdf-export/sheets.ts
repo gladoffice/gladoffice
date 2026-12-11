@@ -61,6 +61,10 @@ const CHROME_CSS = `
 export function createHolder(preview: HTMLElement): HTMLElement {
   const holder = preview.ownerDocument.createElement('div')
   holder.className = 'docs-pdf-copy'
+  // Review's markup view is a class of the app (`rev-display-none`, `rev-balloon`), which
+  // the holder sits outside: without it a No Markup copy showed its deletions again
+  for (const name of preview.closest('.app')?.classList ?? [])
+    if (name.startsWith('rev-')) holder.classList.add(name)
   holder.setAttribute('aria-hidden', 'true')
   holder.style.cssText =
     'position:fixed;left:0;top:0;opacity:0;pointer-events:none;z-index:-1;contain:layout'

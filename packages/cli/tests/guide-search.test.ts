@@ -99,3 +99,10 @@ it('returns an empty result with a hint to run guide without arguments', async (
   const result = await run(['guide', 'search', 'gladofficexylophonenever'])
   expect(result.stdout).toContain('guide()')
 })
+
+it('finds the 3D model ops of a design by "3D model"', async () => {
+  for (const query of ['3D model', 'glb']) {
+    const { matches } = await search(query)
+    expect(matches, query).toContainEqual(expect.objectContaining({ op: 'addModel3d' }))
+  }
+}, 300_000)

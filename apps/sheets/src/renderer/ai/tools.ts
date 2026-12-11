@@ -567,7 +567,12 @@ export function executeWorkbookTool(
     }
 
     case 'propose_operations': {
-      const rawOps = sheetOperationsForEngine(call.input.operations)
+      let rawOps: unknown
+      try {
+        rawOps = sheetOperationsForEngine(call.input.operations, deps.getActiveSheetInfo().sheets)
+      } catch (error) {
+        return fail(t('aiToolPropose'), (error as Error).message)
+      }
       const summaryInput = call.input.summary
       if (!Array.isArray(rawOps) || rawOps.length === 0) {
         return fail(t('aiToolPropose'), 'operations must be a non-empty array')

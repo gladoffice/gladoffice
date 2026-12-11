@@ -201,10 +201,12 @@ export function artboardTools(): ArtboardTools {
   const svgAssets: AgentToolCapability[] = [
     SVG_ASSET_SEARCH_TOOL,
     svgAssetInsertTool(
-      'Insert an SVG asset (an id from svg_asset_search) as an SVG picture: into the image element id (cropped to its frame), else as a new picture centred on the current page, width px wide (default 40 % of the page). One undo step.',
+      'Insert an SVG asset (an id from svg_asset_search) as an SVG picture: into the image element id (cropped to its frame), else as a new picture on the current page, width px wide (default 40 % of the page), its top left at x, y (default centred). One undo step.',
       {
         id: { type: 'string', description: 'an image element to put it in' },
         width: { type: 'number', description: 'px, a new picture only' },
+        x: { type: 'number', description: 'px, a new picture only' },
+        y: { type: 'number', description: 'px, a new picture only' },
       },
     ),
   ]
@@ -248,7 +250,7 @@ export function artboardTools(): ArtboardTools {
     {
       tool: tool(
         'apply_template',
-        'Apply a template from template_search. A document with content keeps it when the template is of its kind: every page takes its design and style, its text in the template slots of its role (no slot: to the notes in a deck, else to a new page). sampleContent: true, an empty document or a video takes it whole with its sample text. templatePage (from 1): adds it after page (default: current; replaces an empty page), or with layout lays page out with it. One undo step.',
+        'Apply a template from template_search. sampleContent: true, an empty document or a video takes it whole with its sample text; a document with content is refused (restyle_design changes its colours and fonts, write_content with a template lays its content out again). templatePage (from 1): adds it after page (default: current; replaces an empty page), or with layout lays page out with it. One undo step.',
         {
           type: 'object',
           properties: {

@@ -114,7 +114,7 @@ export const convertCommand: CommandDef = {
   summary:
     "Convert a document to another format using the GladOffice engines; a .glad's or .pptx's PDF, pictures, SVG, Word, video, animated pictures, PowerPoint and website (--to html), a .docx's or .xlsx's PDF and an .svg's PDF, frames and video are the app's own exports, most in a local Chrome (--to hyperframes, for a .glad alias zip, is a HyperFrames video composition, not a website; --to zip is a .pptx's slide pictures, a .pdf's page pictures, an .svg's frames, an archive's files). Every route, with the command for formats convert does not make: `gladoffice guide export`; one file's: `gladoffice export <file>`.",
   usage:
-    'convert <file|glob>... --to <format>|<category>=<format> [--out <path|folder>] [--force] [--embed-fonts all|<family>,…] [--password <pw>] [--sheet <name>] [--scale 1|2|3] [--html-format folder|single] [--exact] [--pages <range>] [--transparent] [--seconds-per-page <s>] [--text embed|outline|names][--time <ms>] [--width <px>] [--height <px>] [--background #rrggbb|none] [--max-bytes <n>] [--fps <n>] [--resolution <px|page>] [--quality <q>] [--no-sound] [--no-captions] [--srt] [--lossless] [--colors <n>] [--dither] [--bits 16|24] [--bitrate kbps] [--start s] [--end s] [--no-accompaniment]',
+    'convert <file|glob>... --to <format>|<category>=<format> [--out <path|folder>] [--force] [--embed-fonts all|<family>,…] [--password <pw>] [--sheet <name>] [--markup all|none] [--scale 1|2|3] [--dpi <n>] [--page-size fit|a4|letter] [--html-format folder|single] [--exact] [--pages <range>] [--transparent] [--seconds-per-page <s>] [--text embed|outline|names][--time <ms>] [--width <px>] [--height <px>] [--background #rrggbb|none] [--max-bytes <n>] [--fps <n>] [--resolution <px|page>] [--quality <q>] [--no-sound] [--no-captions] [--srt] [--lossless] [--colors <n>] [--dither] [--bits 16|24] [--bitrate kbps] [--start s] [--end s] [--no-accompaniment]',
   options: [
     {
       name: 'to',
@@ -139,7 +139,12 @@ export const convertCommand: CommandDef = {
     {
       name: 'sheet',
       value: 'name',
-      description: 'xlsx→csv/tsv/json: the sheet (default: active)',
+      description:
+        'xlsx→csv/tsv/json: the sheet (default: active); xlsx→pdf: that sheet alone (default: every visible sheet)',
+    },
+    {
+      name: 'formatted',
+      description: 'xlsx→csv/tsv/json: cells as the grid shows them, not their values',
     },
     {
       name: 'region',
@@ -157,12 +162,32 @@ export const convertCommand: CommandDef = {
       value: 'auto|point|comma',
       description: "csv→xlsx: the numbers' decimal separator (default: auto, the region's)",
     },
+    // docs/spec/docs-pdf-export.md, Markup
+    {
+      name: 'markup',
+      value: 'all|none',
+      description:
+        'docx→pdf: comments in the margin and revisions marked (all, the default) or the final text without comments (none)',
+    },
     // a design's or deck's exports (docs/spec/conversions.md, Headless exports)
     {
       name: 'scale',
       value: '1|2|3',
       description:
         'pdf, png, jpg of a .glad or .pptx (and a .pptx zip): picture density, the Export dialog Quality (default 2); png, jpg of a .pdf: × 72 dpi',
+    },
+    // pictures → pdf: Batch convert's Page size (docs/spec/conversions.md, 10.2)
+    {
+      name: 'dpi',
+      value: 'n',
+      description:
+        "picture→pdf: the picture's pixels an inch, which set the page size (default: the picture's own, else 96)",
+    },
+    {
+      name: 'page-size',
+      value: 'fit|a4|letter',
+      description:
+        'picture→pdf: a page the size of the picture (fit, the default), or the picture fitted on A4 or Letter',
     },
     {
       name: 'html-format',

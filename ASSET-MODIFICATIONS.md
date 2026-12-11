@@ -1522,3 +1522,18 @@ Territories, the British Indian Ocean Territory, Siachen, Somaliland, Northern C
 some names were set to neutral short ones ("Mainland China", "Macau", "United States",
 "DR Congo", "Côte d'Ivoire", "Czechia", "Timor-Leste" and others), with Natural Earth's
 names kept as aliases. The seven continents' and four oceans' extents were set by hand.
+
+## Map data (packages/geo/files, the geo pack)
+
+`packages/geo/tools/build-data.mjs` writes the maps' data (docs/spec/map-element.md, 1) from
+Natural Earth's GeoJSON in nvkelso/natural-earth-vector (version 5.2.0-pre, public domain,
+https://www.naturalearthdata.com/about/terms-of-use/): `ne_50m_admin_0_countries` (each
+country's id, ISO A2 code, English names, label point and outline), `ne_10m_admin_1_states_provinces`
+(each state's country and English name and its outline) and `ne_10m_populated_places_simple`
+(name, ASCII name, country, latitude, longitude and population). Outlines are simplified
+(Douglas–Peucker, 0.01° for countries, 0.03° for states), rounded to 0.01° and stored as
+deltas; every other field is left out. Borders are Natural Earth's default point of view with
+the globe's rule (Globe places, above): Somaliland's and Northern Cyprus's outlines are merged
+into Somalia and Cyprus (their states and places too), Siachen is kept as land of no country,
+and a country takes the globe's neutral short name where the globe has one ("Mainland China",
+"DR Congo", "United States" and others), Natural Earth's names kept as search names.

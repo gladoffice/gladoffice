@@ -156,20 +156,24 @@
         "decimal": "value",
         "delimiter": "value",
         "dither": "switch",
+        "dpi": "value",
         "embed-fonts": "value",
         "end": "value",
         "exact": "switch",
         "folder": "switch",
         "force": "switch",
+        "formatted": "switch",
         "fps": "value",
         "height": "value",
         "html-format": "value",
         "lossless": "switch",
+        "markup": "value",
         "max-bytes": "value",
         "no-accompaniment": "switch",
         "no-captions": "switch",
         "no-sound": "switch",
         "out": "value",
+        "page-size": "value",
         "pages": "value",
         "password": "value",
         "quality": "value",
@@ -187,7 +191,7 @@
         "transparent": "switch",
         "width": "value"
       },
-      "usage": "convert <file|glob>... --to <format>|<category>=<format> [--out <path|folder>] [--force] [--embed-fonts all|<family>,…] [--password <pw>] [--sheet <name>] [--scale 1|2|3] [--html-format folder|single] [--exact] [--pages <range>] [--transparent] [--seconds-per-page <s>] [--text embed|outline|names][--time <ms>] [--width <px>] [--height <px>] [--background #rrggbb|none] [--max-bytes <n>] [--fps <n>] [--resolution <px|page>] [--quality <q>] [--no-sound] [--no-captions] [--srt] [--lossless] [--colors <n>] [--dither] [--bits 16|24] [--bitrate kbps] [--start s] [--end s] [--no-accompaniment]"
+      "usage": "convert <file|glob>... --to <format>|<category>=<format> [--out <path|folder>] [--force] [--embed-fonts all|<family>,…] [--password <pw>] [--sheet <name>] [--markup all|none] [--scale 1|2|3] [--dpi <n>] [--page-size fit|a4|letter] [--html-format folder|single] [--exact] [--pages <range>] [--transparent] [--seconds-per-page <s>] [--text embed|outline|names][--time <ms>] [--width <px>] [--height <px>] [--background #rrggbb|none] [--max-bytes <n>] [--fps <n>] [--resolution <px|page>] [--quality <q>] [--no-sound] [--no-captions] [--srt] [--lossless] [--colors <n>] [--dither] [--bits 16|24] [--bitrate kbps] [--start s] [--end s] [--no-accompaniment]"
     },
     "create": {
       "options": {
@@ -292,22 +296,26 @@
         "decimal": "value",
         "delimiter": "value",
         "dither": "switch",
+        "dpi": "value",
         "embed-fonts": "value",
         "end": "value",
         "exact": "switch",
         "folder": "switch",
         "force": "switch",
+        "formatted": "switch",
         "fps": "value",
         "grid": "switch",
         "height": "value",
         "html-format": "value",
         "lossless": "switch",
+        "markup": "value",
         "max-bytes": "value",
         "no-accompaniment": "switch",
         "no-captions": "switch",
         "no-sound": "switch",
         "out": "value",
         "page": "value",
+        "page-size": "value",
         "pages": "value",
         "password": "value",
         "quality": "value",
@@ -448,6 +456,7 @@
         "no-accompaniment": "switch",
         "ops": "value",
         "out": "value",
+        "page": "value",
         "place": "value",
         "pulse": "value",
         "quiet": "switch",
@@ -466,7 +475,7 @@
         "use": "value",
         "voice": "value"
       },
-      "usage": "music read <file.gladmusic> [--section id] [--timeline] | music apply <file.gladmusic> --ops <file|-> [--dry-run] [--quiet] [--out <path>] [--force] | music conform [file.gladmusic] --anchors <file|-> [--pulse s] [--tempo bpm] [--apply] [--out <path>] [--force] | music check <file.gladmusic> | music create --out <file.gladmusic> [--title t] [--key k] [--bpm n] [--meter n/d] [--chords \"C G | Am F\"] [--style s] [--abc <file.abc>] [--force] | music render <file.gladmusic> --out <path> [--format wav|mp3|m4a|flac|pdf|svg|png] [--bits 16|24] [--start s] [--end s] [--tail] [--reference <file.wav|flac>] [--mix score|both|reference] [--no-accompaniment] [--allow-missing-fonts] [--force] | music harmonize <file.gladmusic> --section id [--bar n] [--to-bar n] [--track id] [--voice n] | music search [query] [--style l] [--mood l] [--use l] [--tag l] [--instrument l] [--place l] [--author l] [--tempo l] [--length l] [--loop] [--sort default|popularity|name|author|length|tempo] [--limit n] [--lang x] | music open <piece-id> --out <file.gladmusic|file.mxl> [--force]"
+      "usage": "music read <file.gladmusic> [--section id] [--timeline] | music apply <file.gladmusic> --ops <file|-> [--dry-run] [--quiet] [--out <path>] [--force] | music conform [file.gladmusic] --anchors <file|-> [--pulse s] [--tempo bpm] [--apply] [--out <path>] [--force] | music check <file.gladmusic> | music create --out <file.gladmusic> [--title t] [--key k] [--bpm n] [--meter n/d] [--chords \"C G | Am F\"] [--style s] [--abc <file.abc>] [--force] | music render <file.gladmusic> --out <path> [--format wav|mp3|m4a|flac|pdf|svg|png] [--bits 16|24] [--start s] [--end s] [--tail] [--reference <file.wav|flac>] [--mix score|both|reference] [--no-accompaniment] [--page n] [--allow-missing-fonts] [--force] | music harmonize <file.gladmusic> --section id [--bar n] [--to-bar n] [--track id] [--voice n] | music search [query] [--style l] [--mood l] [--use l] [--tag l] [--instrument l] [--place l] [--author l] [--tempo l] [--length l] [--loop] [--sort default|popularity|name|author|length|tempo] [--limit n] [--lang x] | music open <piece-id> --out <file.gladmusic|file.mxl> [--force]"
     },
     "notebook": {
       "options": {
@@ -595,9 +604,11 @@
         "svgo": "value",
         "text": "value",
         "time": "value",
-        "width": "value"
+        "width": "value",
+        "x": "value",
+        "y": "value"
       },
-      "usage": "svg read <file.svg> [--ids a,b] [--time ms] | svg apply <file.svg> --ops <file|-> [--dry-run] [--out <file.svg>] [--force] | svg create --out <file.svg> --width <px> --height <px> [--background #rrggbb] [--force] | svg export <file.svg> --format png|webp|pdf|lottie|dotlottie|optimized|gif|mp4|webm|frames --out <file|folder> [--svgo <json|file>] [--text embed|outline|names] [--time ms] [--width px | --height px | --scale n] [--fps n] [--background #rrggbb|none] [--max-bytes n] [--force] | svg assets <query> [--lang code] [--limit n] [--style <style>] [--category <category>] | svg insert-asset <file.svg|file.glad> --asset <id> [--id <image-id>] [--page n] [--width px] [--lang code] [--dry-run] [--out <path>] [--force]"
+      "usage": "svg read <file.svg> [--ids a,b] [--time ms] | svg apply <file.svg> --ops <file|-> [--dry-run] [--out <file.svg>] [--force] | svg create --out <file.svg> --width <px> --height <px> [--background #rrggbb] [--force] | svg export <file.svg> --format png|webp|pdf|lottie|dotlottie|optimized|gif|mp4|webm|frames --out <file|folder> [--svgo <json|file>] [--text embed|outline|names] [--time ms] [--width px | --height px | --scale n] [--fps n] [--background #rrggbb|none] [--max-bytes n] [--force] | svg assets <query> [--lang code] [--limit n] [--style <style>] [--category <category>] | svg insert-asset <file.svg|file.glad> --asset <id> [--id <image-id>] [--page n] [--width px] [--x px] [--y px] [--lang code] [--dry-run] [--out <path>] [--force]"
     },
     "text": {
       "options": {
@@ -1008,6 +1019,11 @@
       "out": {
         "type": "string"
       },
+      "page": {
+        "maximum": 9007199254740991,
+        "minimum": 0,
+        "type": "integer"
+      },
       "reference": {
         "type": "string"
       },
@@ -1223,6 +1239,7 @@
     "video_caption",
     "video_caption_fast",
     "video_clip",
+    "video_loudness",
     "video_silent",
     "video_time",
     "voice-unplayable"
@@ -3170,6 +3187,29 @@
         },
         "group": "video"
       },
+      "addBlurredBackdrop": {
+        "fields": {
+          "blur": {
+            "maximum": 20,
+            "minimum": 0,
+            "type": "number",
+            "unit": "px"
+          },
+          "brightness": {
+            "maximum": 200,
+            "minimum": 0,
+            "type": "number"
+          },
+          "id": {
+            "required": true,
+            "type": "string"
+          },
+          "newId": {
+            "type": "string"
+          }
+        },
+        "group": "video"
+      },
       "addCaption": {
         "fields": {
           "end": {
@@ -4418,6 +4458,267 @@
         },
         "group": "video"
       },
+      "addMap": {
+        "fields": {
+          "height": {
+            "type": "number",
+            "unit": "px"
+          },
+          "id": {
+            "type": "string"
+          },
+          "index": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer",
+            "unit": "0-based"
+          },
+          "page": {
+            "anyOf": [
+              {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "required": true,
+            "unit": "0-based"
+          },
+          "projection": {
+            "enum": [
+              "equal-earth",
+              "mercator"
+            ],
+            "type": "string"
+          },
+          "region": {
+            "anyOf": [
+              {
+                "const": "world",
+                "type": "string"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "maxItems": 4,
+                "minItems": 4,
+                "type": "array"
+              }
+            ]
+          },
+          "width": {
+            "type": "number",
+            "unit": "px"
+          },
+          "x": {
+            "type": "number",
+            "unit": "px"
+          },
+          "y": {
+            "type": "number",
+            "unit": "px"
+          }
+        },
+        "group": "maps"
+      },
+      "addMapCameraMove": {
+        "fields": {
+          "at": {
+            "maximum": 600000,
+            "minimum": 0,
+            "type": "number",
+            "unit": "ms"
+          },
+          "duration": {
+            "maximum": 60000,
+            "minimum": 100,
+            "type": "number",
+            "unit": "ms"
+          },
+          "easing": {
+            "enum": [
+              "settle",
+              "reveal",
+              "glide",
+              "leave",
+              "linear",
+              "overshoot",
+              "ink",
+              "classic",
+              "spring-gentle",
+              "spring-bouncy",
+              "spring-snappy",
+              "on-twos",
+              "on-threes",
+              "flicker"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "required": true,
+            "type": "string"
+          },
+          "view": {
+            "anyOf": [
+              {
+                "const": "world",
+                "type": "string"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "maxItems": 4,
+                "minItems": 4,
+                "type": "array"
+              }
+            ],
+            "required": true
+          },
+          "zoom": {
+            "maximum": 1000,
+            "minimum": 1,
+            "type": "number"
+          }
+        },
+        "group": "maps"
+      },
+      "addMapPlace": {
+        "fields": {
+          "id": {
+            "required": true,
+            "type": "string"
+          },
+          "lat": {
+            "maximum": 90,
+            "minimum": -90,
+            "type": "number"
+          },
+          "lon": {
+            "maximum": 180,
+            "minimum": -180,
+            "type": "number"
+          },
+          "name": {
+            "required": true,
+            "type": "string"
+          }
+        },
+        "group": "maps"
+      },
+      "addMapRoute": {
+        "fields": {
+          "arrow": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "color": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "dash": {
+            "anyOf": [
+              {
+                "enum": [
+                  "dashed",
+                  "dotted"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "delay": {
+            "anyOf": [
+              {
+                "maximum": 20000,
+                "minimum": 0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "unit": "ms"
+          },
+          "duration": {
+            "anyOf": [
+              {
+                "maximum": 20000,
+                "minimum": 300,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "unit": "ms"
+          },
+          "from": {
+            "required": true,
+            "type": "string"
+          },
+          "id": {
+            "required": true,
+            "type": "string"
+          },
+          "path": {
+            "enum": [
+              "great-circle",
+              "straight"
+            ],
+            "type": "string"
+          },
+          "to": {
+            "required": true,
+            "type": "string"
+          },
+          "vehicle": {
+            "anyOf": [
+              {
+                "enum": [
+                  "plane",
+                  "rocket",
+                  "car",
+                  "ship"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "width": {
+            "anyOf": [
+              {
+                "maximum": 40,
+                "minimum": 0.5,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "unit": "px"
+          }
+        },
+        "group": "maps"
+      },
       "addModel3d": {
         "fields": {
           "height": {
@@ -5511,6 +5812,26 @@
         },
         "group": "arrange"
       },
+      "highlightCountries": {
+        "fields": {
+          "countries": {
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "required": true,
+            "type": "array"
+          },
+          "id": {
+            "required": true,
+            "type": "string"
+          },
+          "on": {
+            "type": "boolean"
+          }
+        },
+        "group": "maps"
+      },
       "importDesignMd": {
         "fields": {
           "markdown": {
@@ -5771,6 +6092,36 @@
           }
         },
         "group": "masters"
+      },
+      "removeMapPlace": {
+        "fields": {
+          "id": {
+            "required": true,
+            "type": "string"
+          },
+          "name": {
+            "required": true,
+            "type": "string"
+          }
+        },
+        "group": "maps"
+      },
+      "removeMapRoute": {
+        "fields": {
+          "from": {
+            "required": true,
+            "type": "string"
+          },
+          "id": {
+            "required": true,
+            "type": "string"
+          },
+          "to": {
+            "required": true,
+            "type": "string"
+          }
+        },
+        "group": "maps"
       },
       "removePage": {
         "aliases": [
@@ -9497,6 +9848,204 @@
         },
         "group": "format"
       },
+      "setMap": {
+        "fields": {
+          "colors": {
+            "type": "object"
+          },
+          "id": {
+            "required": true,
+            "type": "string"
+          },
+          "projection": {
+            "enum": [
+              "equal-earth",
+              "mercator"
+            ],
+            "type": "string"
+          },
+          "region": {
+            "anyOf": [
+              {
+                "const": "world",
+                "type": "string"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "maxItems": 4,
+                "minItems": 4,
+                "type": "array"
+              }
+            ]
+          },
+          "states": {
+            "type": "boolean"
+          }
+        },
+        "group": "maps"
+      },
+      "setMapCamera": {
+        "fields": {
+          "id": {
+            "required": true,
+            "type": "string"
+          },
+          "view": {
+            "anyOf": [
+              {
+                "anyOf": [
+                  {
+                    "const": "world",
+                    "type": "string"
+                  },
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "maxItems": 4,
+                    "minItems": 4,
+                    "type": "array"
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "required": true
+          },
+          "zoom": {
+            "maximum": 1000,
+            "minimum": 1,
+            "type": "number"
+          }
+        },
+        "group": "maps"
+      },
+      "setMapRoute": {
+        "fields": {
+          "arrow": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "color": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "dash": {
+            "anyOf": [
+              {
+                "enum": [
+                  "dashed",
+                  "dotted"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "delay": {
+            "anyOf": [
+              {
+                "maximum": 20000,
+                "minimum": 0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "unit": "ms"
+          },
+          "duration": {
+            "anyOf": [
+              {
+                "maximum": 20000,
+                "minimum": 300,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "unit": "ms"
+          },
+          "from": {
+            "required": true,
+            "type": "string"
+          },
+          "id": {
+            "required": true,
+            "type": "string"
+          },
+          "to": {
+            "required": true,
+            "type": "string"
+          },
+          "vehicle": {
+            "anyOf": [
+              {
+                "enum": [
+                  "plane",
+                  "rocket",
+                  "car",
+                  "ship"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "width": {
+            "anyOf": [
+              {
+                "maximum": 40,
+                "minimum": 0.5,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "unit": "px"
+          }
+        },
+        "group": "maps"
+      },
+      "setMapValues": {
+        "fields": {
+          "id": {
+            "required": true,
+            "type": "string"
+          },
+          "values": {
+            "anyOf": [
+              {
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "required": true
+          }
+        },
+        "group": "maps"
+      },
       "setMediaClip": {
         "field_aliases": {
           "mute": "muted"
@@ -9949,8 +10498,10 @@
       },
       "setSceneLength": {
         "fields": {
+          "clip": {
+            "type": "string"
+          },
           "length": {
-            "required": true,
             "type": "number",
             "unit": "ms"
           },
@@ -31463,6 +32014,9 @@
         "force": {
           "type": "boolean"
         },
+        "formatted": {
+          "type": "boolean"
+        },
         "fps": {
           "type": "number"
         },
@@ -31473,6 +32027,13 @@
           "enum": [
             "folder",
             "single"
+          ],
+          "type": "string"
+        },
+        "markup": {
+          "enum": [
+            "all",
+            "none"
           ],
           "type": "string"
         },
@@ -32093,6 +32654,9 @@
                 "type": "string"
               },
               "cta": {
+                "type": "string"
+              },
+              "ctaLink": {
                 "type": "string"
               },
               "date": {
@@ -32961,6 +33525,11 @@
           "required": true,
           "type": "string"
         },
+        "page": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "type": "integer"
+        },
         "reference": {
           "type": "string"
         },
@@ -33564,6 +34133,12 @@
         },
         "width": {
           "type": "number"
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
         }
       }
     },
@@ -33925,6 +34500,7 @@
     "info_dropped",
     "info_not_kept",
     "lengthened",
+    "link_dropped",
     "lottie_export",
     "macros_removed",
     "manual_calculation",
@@ -33941,6 +34517,7 @@
     "open_check_unanswered",
     "open_in_app_unsaved",
     "option_ignored",
+    "other_sheets_not_exported",
     "parse",
     "pdf_export",
     "pictures_dropped",
@@ -33951,6 +34528,7 @@
     "silent_render",
     "sound_skipped",
     "stale_kept_value",
+    "stand_in",
     "stored_value_kept",
     "svg_import",
     "svg_pages_zip",

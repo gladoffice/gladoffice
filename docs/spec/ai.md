@@ -1422,12 +1422,19 @@ websites and apps since 2026-10-15.
   (a button's text), price, quote, attribution, contact, footer, stats (`{value,
 label}`), items (`{heading, body, price}`: cards, features, steps, pricing tiers),
   people (`{name, title, body}`) and notes (speaker notes, decks only); never
-  coordinates, fonts or colours. Page roles are the document kind's (Roles in
+  coordinates, fonts or colours. A field or entry field not named here is ignored, never
+  silently: the result lists it in `ignored` (`field` with its path, `did_you_mean`,
+  `message`) and the CLI warns `unknown_field` with the field meant (`didYouMean`, plus
+  three aliases from the trial of 2026-12-11: `people[0].role` → `title`, `items[0].title`
+  → `heading`, `items[0].description` → `body`), so scripts that send extra keys (`id`,
+  `image`) keep working (review 2026-12-11). The format is `guide design write-content` (first for `guide search "design write
+content"`) and the `--content` help
+  (`write_content ignores an unknown field and names the right one`). Page roles are the document kind's (Roles in
   template-semantics.md): a deck's slide roles, a website's page roles, an app's screen
   roles; a design's pages have none (a role given there is dropped). GladOffice lays it out with a template (Keeping
   content): the slide takes the template page with its role, each text the slot of its
   role, and text that does not fit shrinks with Pretext's measurements. Changing the
-  look is `apply_template` (keeps the content) or `restyle_design`; the content stays.
+  look is `restyle_design`, or `write_content` with another template; the content stays.
   `write_design` ("Describe a design", the model laying out every element) stays for
   free-form requests; the system prompt says which to use (a deck, website, app or
   design about a topic: content first; a design the user describes element by element:
@@ -1471,12 +1478,53 @@ label}`), items (`{heading, body, price}`: cards, features, steps, pricing tiers
     real template `presentation-brisa-santiago-launch-g34038`). With entries on the page,
     the page's own texts (its title, a body above the entries) never take a slot inside
     a card, and an entry's texts try the cards first; a text looks for room only in the
-    first free card of its role, so a long body does not jump to a bigger card.
+    first free card of its role, so a long body does not jump to a bigger card. Groups
+    without a role that repeat beside each other on a template page (a menu's
+    name-and-price rows, a process's steps) are cards too. While the page has a card
+    slot of a role, an entry's text never takes a slot of that role outside the cards,
+    so an item's name never becomes a section heading.
+  - **An entry stays together** (trial 2026-12-11). Once one text of an entry has a
+    slot, the entry's other texts take a free slot of the same card; with no card, the
+    nearest free slot of their role chain (best role first), never a second slot of the
+    role one of its texts already took while another role of the chain is free, so a
+    figure keeps its own label. An entry's body whose card has no slot for it joins the
+    entry's first text as a new paragraph (a menu row with a name and a price takes the
+    description under the name) instead of moving to another section; any other text
+    (a price, a figure) never joins another role's text and has no slot
+    (`write_content keeps each figure's label with its figure`, `write_content keeps a
+menu item's name, description and price on one row`, `write_content never runs a price
+into a name: with no price slot it has no slot`).
+  - **Button links** (website-export review 2026-12-11). A page's `cta` goes where its
+    `ctaLink` says: an `https:`, `mailto:` or `tel:` URL, or `page:N`, the N-th page given
+    (from 0; it follows the page when pages are split); anything else is refused. Without
+    one, the template button's link to one of its pages stays only while the new text
+    names the page it now goes to (a word of four letters or more shared with that
+    page's title, name or role: "See the menu" → Menu); otherwise it is dropped and the
+    result lists it in `droppedLinks` (`{ page, text, to }`), the CLI warning
+    `link_dropped` (`write_content keeps a button link that names its page, drops one
+that does not, and takes ctaLink`).
+  - **Reading order.** The slots of one role are taken in reading order: a box (a
+    card's slots by the card's box) whose vertical span overlaps the row above joins
+    it; rows go top to bottom, each left to right. Staggered figures and a rising
+    roadmap fill left to right; a card grid with small gaps, one with an empty first
+    cell and a masonry wall fill row by row; boxes that do not overlap at all (a
+    zig-zag of name boxes) are separate rows (`write_content fills staggered figures and
+roadmap steps in reading order`, `write_content fills a card grid with small gaps
+row by row`, `write_content reads a grid with an empty first cell and a masonry wall
+row by row`).
   - **Nothing moves silently.** The result lists what still had no slot: `unplaced`, one
     entry per page with the page index, where the text went (`notes`, or the index of the
     page added for it outside a deck) and the texts (each cut to 80 characters), plus a
     `hint` naming the remedies (fewer or shorter entries, another template, or
-    `design_apply` to add elements). `moved` stays the count.
+    `design_apply` to add elements). `moved` stays the count. `emptySections` lists the
+    template sections (groups with role `section`) that held sample text and are left on
+    the page with none, by page, their sample heading and box. `design write` reports
+    `requested` (the pages given) and `added` (pages added by splitting and for text
+    with no slot), says both in the summary when pages were added, and is `partial`
+    while anything is unplaced or a section is left empty; its `check` counts errors,
+    warnings and notes with the findings `design check` gives the same file, and the
+    result is `partial` when it counts an error (`design write reports what did not fit
+and agrees with design check`).
   - **Fonts follow the script.** A written text whose family does not draw its script (a
     Latin-only display face for Chinese) takes the family the template translations take
     for that language (`mapFont` in `packages/artboard/src/template-rules/translation-fonts.mjs`:
@@ -1517,23 +1565,19 @@ template`); `gladoffice design search` and MCP `design_templates` give the same 
 search steers to one blank page instead of a multi-page site template`; deepseek-v4-pro wrote a SaaS landing page into the four-page colour-band
     template website-local1000-saas-landing-hero-g20270, six mostly empty 4,324 px pages,
     showcase 06, 2026-11-05).
-  - `apply_template {id, sampleContent?}`: applies a library template. A document with
-    content and a template of its kind (a presentation template on a deck, a design
-    template on a design, a website template on a website, an app template on an app)
-    keeps its content (Keeping content, every page, one undo step) and reports the
-    template page each page took, how many items moved to the notes (and, as `unplaced`,
-    which texts, as `write_content` lists them), how many pages were added for text with no
-    slot, and how many objects kept their size. Keeping content re-applies the
-    template's style (owner decision, 2026-10-25): the document records the template
-    (`template`) and drops the design items chosen for its old design (`design`, and in a
-    deck the theme they wrote), as "Back to the template's design" does; the CLI's
-    `design apply-template` and the template library's "Apply to every page" (or slide)
-    keeping content do the same, through one shared function (`keepInTemplate`,
-    [template-semantics.md](template-semantics.md), The template's style). An empty
-    document, or `sampleContent: true`, takes the template whole (its pages, size and
-    kind, as the template library's "Use the template's sample content"). Keeping content
-    with a template of another kind is refused with a message; `sampleContent` works
-    there. `templatePage` (from 1) takes one page of the template instead: added with its
+  - `apply_template {id, sampleContent?}`: applies a library template. An empty document,
+    a video, or `sampleContent: true`, takes the template whole (its pages, size and kind,
+    as the template library's "Use the template's sample content"). A document that holds
+    content is refused, whatever the template's kind (Alpha trial, 2026-12-11: keeping
+    content left the first template's pictures over the new layout, covering text, and
+    squeezed a team row into a narrow column); the message names `restyle_design` for
+    colours and fonts, `write_content` with a template id to lay the content out on
+    another template, and `sampleContent: true`. The agent, the CLI's `design
+apply-template` and MCP `design_apply_template` decide this with one function
+    (`restyleRefusal`, `utils/take-template.ts`), each naming its own ways out. The
+    template library's "Apply to every page" (or slide) still keeps content, with the
+    user watching (`keepInTemplate`, [template-semantics.md](template-semantics.md), The
+    template's style). `templatePage` (from 1) takes one page of the template instead: added with its
     sample content after `page` (default the current page; an empty page is replaced), or
     with `layout: true` its layout on `page`, keeping that page's content
     ([agent-editors.md](agent-editors.md), One template page).
@@ -1553,7 +1597,7 @@ lists the sample text it brought in`).
       instead of keeping the first one's sample text as content (`a second template on
 an untouched sample document replaces it`). An edit since (the AI's or the
       user's) makes it content again.
-    - `write_content` and `apply_template` keeping content report `sampleText` too when
+    - `write_content` reports `sampleText` too when
       a text of the result still equals a sample text of the template it used (and is
       not the user's own), so the model can fill or remove it (`write_content after
 apply_template leaves no sample text`). `unplaced` keeps listing what found no
@@ -1597,17 +1641,17 @@ apply_template leaves no sample text`). `unplaced` keeps listing what found no
 - **Planned:** a separate intent decision before a run (today the model's tool choice, by the
   system prompt).
 - Acceptance (test names): `a deck generated from a topic is content applied to a
-template`, `the agent searches templates and applies one keeping the content`,
+template`, `the agent searches templates, and apply_template refuses a deck with content`,
   `write_content without a template uses the open deck's design`, `write_content picks
 a template by decision and falls back to the rules`, `a slide without a role gets one
-by decision or by the rules`, `apply_template keeps content only with a template of the
-document's kind`, `apply_template keeps a design's content`, `apply_template keeping
-content takes the template's style, not the old design items`, `a website generated from
+by decision or by the rules`, `apply_template refuses a design with content, whatever kind
+the template is`, `a website generated from
 a topic is content applied to a website template`, `a design's content goes into a
 design template with its overflow on a new page`, `a site page without a role gets one
 by decision or by the rules`, `design write fills a template with content by role`
   (CLI), `design write lays a website out with a website template` (CLI),
-  `apply-template keeps a design's content` (CLI), `design search lists templates with
+  `apply-template refuses to restyle a design with content and points to recolorDesign`
+  (CLI), `design search lists templates with
 their page roles` (CLI).
 
 ## Outside agents: CLI and MCP
@@ -1751,13 +1795,21 @@ by its margin`).
     document's kind is the file's own (`kind`), else the template's (a blank file
     written with a website template becomes a website), else what the file looks like
     (`resolveKind`).
+    `design apply-template` (MCP `design_apply_template`) takes a template whole into an
+    empty design, a video or with `--sample-content`, and refuses a document that holds
+    content (Alpha trial, 2026-12-11: keeping content left the first template's pictures
+    over the new layout, covering text, and squeezed a team row into a narrow column); its
+    message names recolorDesign (`design apply`) to restyle colours and fonts, `design
+write --template` to lay the content out on another template, and `--sample-content`
+    (`apply-template refuses to restyle a design with content and points to
+recolorDesign`), as the app's `apply_template` does (`restyleRefusal`, above).
     `design write` and `design apply-template` check the file they wrote: with check
     errors the result is `partial` (not `ok`), the summary says how many, and
     `detail.check` lists the first ten; the summary counts slides for a deck and pages
     otherwise (`design write reports partial, with the check errors, when the written
 file does not validate`). Text that found no slot (`detail.unplaced`) makes the
-    result `partial` too, and the summary says how many texts (`design write and
-apply-template report partial when content found no slot`).
+    result `partial` too, and the summary says how many texts (`design write reports
+partial when content found no slot`).
   - **Library pictures** (owner request, 2026-11-09): `design pictures <query>
 [--orientation landscape|portrait|square] [--type t] [--aspect r] [--limit n] [--previews]` and
     MCP `design_pictures {query, orientation?, type?, aspect?, limit?, previews?}` (`type`:
@@ -1809,17 +1861,21 @@ another language`, `svg assets without the library answers unavailable`). The sa
     in `lang` are bundled with the CLI (one plain import per language, `SAMPLE_TRANSLATIONS`,
     never a Vite glob, which the CLI bundle empties) (`packages/cli/tests/dist.test.ts`,
     `names a built-in SVG sample in the reader's language from the built dist`).
-    `svg insert-asset <file> --asset <id> [--id <image-id>] [--page n] [--width px] [--lang
-code] [--dry-run] [--out path] [--force]` and MCP `svg_asset_insert {file, asset, id?,
-page?, width?, lang?, dry_run?, out?, force?}` put an asset into a file and write it in
+    A query of several words that no asset has all of gives the assets with the most of
+    them, the in-app search too (video trial, 2026-12-11, where a precise query of several
+    words found nothing; `svg assets finds assets by words in another language`).
+    `svg insert-asset <file> --asset <id> [--id <image-id>] [--page n] [--width px] [--x px]
+[--y px] [--lang code] [--dry-run] [--out path] [--force]` and MCP `svg_asset_insert {file,
+asset, id?, page?, width?, x?, y?, lang?, dry_run?, out?, force?}` put an asset into a file and write it in
     place or to `--out`, as the apply commands write: an `.svg` drawing gets the asset as
     one group of editable shapes with fresh ids, centred on the artboard and at most 80 % of
     it, as the SVG editor's Assets button inserts it (`withAsset`, `@gladoffice/svg/insert-asset`;
-    `--id`, `--page` and `--width` are refused there); a `.glad` design (file or folder)
-    gets it as the design agent's `svg_asset_insert` puts it, an SVG picture (its own
-    bytes as a data URL): into the image element `--id`, cropped to its frame, else as a
-    new picture centred on page `--page` (0-based, default 0), `--width` px wide (default
-    40 % of the page). Any other file is refused (`invalid_argument`), and so is an unknown
+    `--id`, `--page`, `--width`, `--x` and `--y` are refused there); a `.glad` design (file
+    or folder) gets it as the design agent's `svg_asset_insert` puts it, an SVG picture (its
+    own bytes as a data URL): into the image element `--id`, cropped to its frame, else as a
+    new picture on page `--page` (0-based, default 0), `--width` px wide (default 40 % of
+    the page), its top left at `--x`, `--y` (each default centred; the in-app tool takes
+    `x` and `y` too). Any other file is refused (`invalid_argument`), and so is an unknown
     id, with a message that names `svg_asset_search` (`target_not_found`). `detail` names
     the asset and the new group or the element (`svg insert-asset puts an asset into a
 drawing as one group`, `svg insert-asset puts an asset into a design as a picture`,
@@ -2265,7 +2321,7 @@ it unedited, applies it and writes content into it`
 - `changed formulas follow a reference chain as long as the sheet`
 - `the MCP server lists the same tools as the in-app catalog`
 - `a deck generated from a topic is content applied to a template`
-- `the agent searches templates and applies one keeping the content`
+- `the agent searches templates, and apply_template refuses a deck with content`
 - `no request leaves the page without a configured provider`
 - `requests mark a stable prefix for caching`
 - `requests leave room for long answers and reasoning`

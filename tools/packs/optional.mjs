@@ -10,8 +10,9 @@
  * Colorize model until its pack is published (docs/spec/image-editor.md, Colorize), and its
  * Smart Denoise model until its pack is published (docs/spec/image-editor.md, Smart Denoise), and the
  * video templates' motion previews until their first pack is published (docs/spec/
- * architecture.md, Templates, Motion previews), and the classical MusicXML scores until their
- * first pack is published (docs/spec/music-library.md, MusicXML pack); then remove its folder.
+ * architecture.md, Templates, Motion previews), the classical MusicXML scores until their first
+ * pack is published (docs/spec/music-library.md, MusicXML pack) and the maps' data until its
+ * pack is published (docs/spec/map-element.md, 1); then remove each folder.
  */
 export const OPTIONAL_FOLDERS = [
   'packages/model-library/files/',
@@ -21,6 +22,7 @@ export const OPTIONAL_FOLDERS = [
   'packages/cutout/colorize/',
   'packages/cutout/denoise/',
   'packages/templates/assets/motion/',
+  'packages/geo/files/',
   'packages/music-library/library/scores/',
 ]
 

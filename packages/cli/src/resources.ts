@@ -53,6 +53,19 @@ export function modelLibraryDir(from = scriptDir()): string | undefined {
   return root && join(root, 'packages', 'model-library', 'files')
 }
 
+/**
+ * A file of the maps' data (docs/spec/map-element.md, 1): from GLADOFFICE_GEO_DIR or the
+ * checkout's `packages/geo/files/` (the geo pack, `bun run assets:fetch`).
+ */
+export function geoReader(env: NodeJS.ProcessEnv): (file: string) => Promise<unknown> {
+  return async (file) => {
+    const root = checkoutRoot()
+    const dir = env.GLADOFFICE_GEO_DIR ?? (root && join(root, 'packages', 'geo', 'files'))
+    if (!dir) throw new Error('the map data is not installed (set GLADOFFICE_GEO_DIR)')
+    return JSON.parse(await readFile(join(dir, file), 'utf8'))
+  }
+}
+
 /** The speech files in GLADOFFICE_TTS_DIR or the checkout's packages/tts/files/. */
 export function speechFilesDir(env: NodeJS.ProcessEnv, from = scriptDir()): string | undefined {
   if (env.GLADOFFICE_TTS_DIR) return env.GLADOFFICE_TTS_DIR
@@ -368,6 +381,15 @@ export function mp3WasmPath(): string | null {
   return firstExisting([
     join(scriptDir(), 'rusty_mp3.wasm'),
     root ? join(root, 'packages', 'audio-core', 'src', 'encoders', 'rusty_mp3.wasm') : null,
+  ])
+}
+
+/** The image editor's AVIF encoder (jSquash's single-threaded libavif build), beside the bundle or in the checkout. */
+export function avifWasmPath(): string | null {
+  const root = workspaceRoot()
+  return firstExisting([
+    join(scriptDir(), 'avif_enc.wasm'),
+    root ? join(root, 'node_modules', '@jsquash', 'avif', 'codec', 'enc', 'avif_enc.wasm') : null,
   ])
 }
 

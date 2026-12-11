@@ -163,8 +163,8 @@ export function createChromeActions(deps: ChromeActionDeps): ChromeActions {
     undo: () => handleUndo(),
     redo: handleRedo,
     // the PDF layout loads with the first export (page-layout-actions.ts)
-    pdfExportRequest: async () =>
-      (await import('../page-layout-actions')).activeSheetPdfRequest(pageLayoutContext()),
+    pdfExportRequest: async (sheet) =>
+      (await import('../page-layout-actions')).activeSheetPdfRequest(pageLayoutContext(), sheet),
     csvExportRequest: (format) => activeSheetCsvRequest(csvExportContext(), format),
     textSaveRequest: (format) =>
       withSaveStatus(csvExportContext(), format, async () =>

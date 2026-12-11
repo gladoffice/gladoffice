@@ -507,8 +507,8 @@ export async function renderMusic(
 export async function renderScoreFile(
   doc: MusicDoc,
   format: 'pdf' | 'svg' | 'png',
-  options: { accompaniment: boolean; allowMissingFonts?: boolean },
-): Promise<{ bytes: Uint8Array; detail: Record<string, unknown> }> {
+  options: { accompaniment: boolean; allowMissingFonts?: boolean; page?: number },
+): Promise<{ bytes: Uint8Array[]; detail: Record<string, unknown> }> {
   const font = bravuraPath()
   if (!font)
     throw new CliError(EXIT.file, 'the music font (bravura.woff2) was not found', undefined, {
@@ -521,7 +521,7 @@ export async function renderScoreFile(
   await measureTextWithoutCanvas(fontBytes)
   // Hebrew, Arabic and Persian lyrics: the GladOffice faces of their script, read from disk
   if (format === 'pdf') configureLocalFontFiles()
-  const { exportScore, isRtlText } = await import('@gladoffice/music/score-export')
+  const { exportScore, isRtlText, scorePageSvgs } = await import('@gladoffice/music/score-export')
   const { en } = await import('@gladoffice/music/strings')
   const hasRtlLyrics = (score: MusicDoc) =>
     score.sections.some((section) =>
@@ -532,16 +532,35 @@ export async function renderScoreFile(
       ),
     )
   let missing = ''
-  const svgOrPdf = await exportScore(doc, format === 'png' ? 'svg' : format, {
+  const exportOptions = {
     lang: 'en',
     strings: en,
     locale: Intl.DateTimeFormat().resolvedOptions().locale,
     accompaniment: options.accompaniment,
     musicFont: async () => fontBytes,
     standardText: true,
-    missing: (chars) => (missing = chars),
-  })
+    missing: (chars: string) => (missing = chars),
+  }
   const detail: Record<string, unknown> = { format, accompaniment: options.accompaniment }
+  if (format === 'png') {
+    const pages = await scorePageSvgs(doc, exportOptions)
+    if (options.page !== undefined && options.page > pages.length)
+      throw new CliError(
+        EXIT.usage,
+        `--page ${options.page} is past the score's last page (${pages.length})`,
+        undefined,
+        { reason: 'invalid_argument' },
+      )
+    const { rasterizeSvgs } = await import('./diagrams')
+    const png = await rasterizeSvgs(options.page ? [pages[options.page - 1]!] : pages)
+    if ('reason' in png)
+      throw new CliError(EXIT.usage, `PNG ${png.reason}`, undefined, {
+        reason: 'unsupported',
+        suggestion: 'render --format svg or pdf, or install Chrome, Chromium or Edge',
+      })
+    return { bytes: png.bytes, detail: { ...detail, pages: pages.length } }
+  }
+  const svgOrPdf = await exportScore(doc, format, exportOptions)
   if (format === 'pdf') {
     // never a PDF that silently leaves words out
     if (missing && !options.allowMissingFonts)
@@ -567,17 +586,8 @@ export async function renderScoreFile(
         'right-to-left lyrics are drawn shaped and in order; the order in which PDF readers extract mixed-direction text from them is approximate',
       )
     if (warnings.length) detail.warnings = warnings
-    return { bytes: svgOrPdf, detail }
   }
-  if (format === 'svg') return { bytes: svgOrPdf, detail }
-  const { rasterizeSvg } = await import('./diagrams')
-  const png = await rasterizeSvg(new TextDecoder().decode(svgOrPdf))
-  if ('reason' in png)
-    throw new CliError(EXIT.usage, `PNG ${png.reason}`, undefined, {
-      reason: 'unsupported',
-      suggestion: 'render --format svg or pdf, or install Chrome, Chromium or Edge',
-    })
-  return { bytes: png.bytes, detail }
+  return { bytes: [svgOrPdf], detail }
 }
 
 /** The few Bravura glyph metrics the measurement needs (fontkit's font). */

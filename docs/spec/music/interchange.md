@@ -1153,7 +1153,10 @@ the bars' natural widths as on screen.
   its staves from their content without measuring (Zoom and system spacing). Each system is drawn once with the editor's spacing, every mark is
   measured and given to its nearest staff, and the system is drawn again with each
   staff only as far from the next as their marks need (14 px clear, at least 36 px from
-  bottom line to top line, room for the staff names), then trimmed to its marks. The
+  bottom line to top line), then trimmed to its marks. Without a layout engine (the
+  CLI's jsdom) the marks are the notes' boxes, the words and the rectangles VexFlow
+  draws, so a volta's bracket over the first staff gets its room (2026-12-11 trial: it
+  stood above the trimmed system and printed over the previous system's lowest staff). The
   PDF lays the systems out 2,000 px wide, so a staff is about 3.7 mm on A4 or Letter (a
   full score's rastral 8); the images use 900 px. Pachelbel's Canon (six staves, 114
   bars) prints on 6 Letter pages with three systems a page (18 staves), instead
@@ -1167,6 +1170,15 @@ the bars' natural widths as on screen.
 - **Labels above the first staff:** print spacing keeps room for the chord symbols over
   the first staff and, when a section starts in the system, for its boxed name above
   them, so the section name never covers the chord symbols or a staff name.
+- **Staff names in the left margin** (2026-12-11 trial: "Piano RH" over the chord symbol
+  and the first note): a system of several staves prints each named staff's name before
+  the system, right-aligned and centred on its staff; every system gives up the widest
+  name's room, so the systems stay aligned and nothing above a staff is a name. The
+  editor keeps its names above the staves.
+- **Grand staff:** two neighbouring notes tracks that `grandStaffParts` makes one part
+  (one preset, named as an instrument's hands — "Right hand"/"Left hand", "Piano
+  RH"/"Piano LH" — or a keyboard's "1"/"2") are joined by a brace, as an auto track's
+  two staves are, in the editor and in print.
 - **Command line and MCP** (`music_render`): the same export runs in jsdom, which has no
   canvas; VexFlow places its marks by measured text, so the CLI measures music glyphs
   from Bravura's own outlines (advance and bounding box, as a browser's canvas does)
@@ -1190,6 +1202,8 @@ the bars' natural widths as on screen.
   that the image would pass 16 megapixels or 32,000 pixels in height (the browsers'
   canvas limits; Safari's area limit is the smallest). Both have a white paper
   background and black ink in either theme: document content never uses chrome tokens.
+  The command line's PNG is the PDF's pages instead, one image a page (`scorePageSvgs`;
+  cli-and-acceptance.md, Render formats).
 - Acceptance: `music score PDF lays the systems out on pages with title and page numbers`,
   `music score PDF uses Letter where the locale does and A4 elsewhere`,
   `music score PDF packs systems with print spacing`,
@@ -1199,6 +1213,9 @@ the bars' natural widths as on screen.
   `music score PDF turns SVG paths, colours and transforms into PDF geometry`,
   `music score PDF fills the last system and prints one or two staves larger`,
   `music score keeps a section name above the chord symbols and staff names`,
+  `music score prints staff names in the left margin, clear of chords and notes`,
+  `music score keeps a volta bracket above the first staff of its own system`,
+  `music score joins a piano's two hands with a brace`,
   `music notation draws lyrics under the staff with hyphens and melisma lines`,
   `music render measures Bravura glyphs so the score keeps key signature, dots and lyrics`.
 

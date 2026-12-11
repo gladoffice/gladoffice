@@ -80,6 +80,75 @@ describe('a clip read from its container', () => {
   })
 })
 
+describe('framing a clip (video.md, 11, Framing a clip)', () => {
+  /** a portrait clip in the middle of a landscape scene, from 500 ms */
+  const portrait = (): ArtboardDocument => {
+    const doc = video()
+    doc.pages[0]!.elements = [
+      {
+        ...createMedia({ kind: 'video', src: CLIP_MP4, mimeType: 'video/mp4' }),
+        id: 'tall',
+        name: 'Tall',
+        x: 656,
+        y: 0,
+        width: 608,
+        height: 1080,
+        duration: 1000,
+        clip: { offset: 200, rate: 2 },
+        time: { start: 500, end: 3000 },
+      },
+    ]
+    return doc
+  }
+  const applied = (doc: ArtboardDocument, ops: unknown[]) => {
+    const out = applyDesignOps(doc, ops)
+    expect(out, JSON.stringify((out as { failure?: unknown }).failure)).not.toHaveProperty(
+      'failure',
+    )
+    return out as { doc: ArtboardDocument; records: { created?: string }[] }
+  }
+
+  it('updateElement frames a video with fit, crop and filters', () => {
+    const { doc } = applied(portrait(), [
+      {
+        op: 'updateElement',
+        id: 'tall',
+        set: { fit: 'cover', cropScale: 1.2, cropX: 0.3, filters: { blur: 8 } },
+      },
+      { op: 'updateElement', id: 'tall', set: { filters: { brightness: 80 } } },
+    ])
+    const el = doc.pages[0]!.elements[0] as MediaElement
+    expect(el).toMatchObject({ fit: 'cover', cropScale: 1.2, cropX: 0.3 })
+    expect(el.filters).toMatchObject({ blur: 8, brightness: 80, contrast: 100 })
+    const back = applied(doc, [{ op: 'updateElement', id: 'tall', set: { fit: 'contain' } }])
+    expect(back.doc.pages[0]!.elements[0]).not.toHaveProperty('fit')
+  })
+
+  it('addBlurredBackdrop puts a muted, blurred, covering copy behind the clip', () => {
+    const { doc, records } = applied(portrait(), [{ op: 'addBlurredBackdrop', id: 'tall' }])
+    const [copy, clip] = doc.pages[0]!.elements as MediaElement[]
+    expect(clip!.id).toBe('tall')
+    expect(records[0]!.created).toBe(copy!.id)
+    expect(copy).toMatchObject({
+      type: 'media',
+      kind: 'video',
+      src: CLIP_MP4,
+      x: 0,
+      y: 0,
+      width: 1920,
+      height: 1080,
+      fit: 'cover',
+      duration: 1000,
+      clip: { offset: 200, rate: 2, muted: true },
+      time: { start: 500, end: 3000 },
+    })
+    expect(copy!.filters).toMatchObject({ blur: 20, brightness: 70 })
+    expect(applyDesignOps(portrait(), [{ op: 'addBlurredBackdrop', id: 'nope' }])).toHaveProperty(
+      'failure',
+    )
+  })
+})
+
 describe('design check: the clips of a document', () => {
   it('design check reports each clip and that its frames are not checked', async () => {
     const doc = video()

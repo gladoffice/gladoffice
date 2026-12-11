@@ -71,7 +71,7 @@ export const TOOLS: ToolSpec[] = [
       },
       {
         key: 'topic',
-        description: `a group, an op name, for slides: design | spec, for design: design | video-motion | video-recipes | video-explainer | fly-through-recipes | keyframes | effects | check | fonts${GUIDE_TOPICS_3D}`,
+        description: `a group, an op name, for slides: design | spec, for design: design | write-content | video-motion | video-recipes | video-explainer | fly-through-recipes | keyframes | effects | check | fonts${GUIDE_TOPICS_3D}`,
         optional: true,
       },
     ],

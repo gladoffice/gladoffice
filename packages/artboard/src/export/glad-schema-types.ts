@@ -20,6 +20,7 @@ import { TABLE_STYLES } from '../utils/table'
 import { NEUTRAL_FILTERS } from '../types-image'
 import { SHAPES } from '../data/shapes'
 import { RATE_MAX, RATE_MIN } from '../video/model'
+import { mapSpec } from '../map/glad-schema'
 import {
   autoLayout,
   ALIGNS,
@@ -286,7 +287,7 @@ export const TYPE_VALUES: Record<string, Fields> = {
   },
   shape: {
     shapeId: str,
-    path: pattern(/^[MmLlHhVvCcSsQqTtAaZz0-9eE.,+\-\s]{1,20000}$/),
+    path: { ...pattern(/^[MmLlHhVvCcSsQqTtAaZz0-9eE.,+\-\s]+$/), maxLength: 500000 },
     fillRule: { const: 'evenodd' },
     ink: yes,
     adjust: { ...object, additionalProperties: finite },
@@ -353,6 +354,7 @@ export const TYPE_VALUES: Record<string, Fields> = {
     assetFrames: object,
     assetFrame: str,
     pivot: list(finite, { minItems: 2, maxItems: 2 }),
+    map: mapSpec,
   },
   chart: { chart },
   media: {
@@ -361,6 +363,15 @@ export const TYPE_VALUES: Record<string, Fields> = {
     volume: range(0, 1),
     duration: positive,
     fit: { const: 'cover' },
+    // a video's framing (docs/spec/video.md, 11, Framing a clip): the ranges the reader keeps
+    cropX: range(0, 1),
+    cropY: range(0, 1),
+    cropScale: range(1, 10),
+    filters: obj(
+      Object.fromEntries(Object.keys(NEUTRAL_FILTERS).map((k) => [k, finite])),
+      [],
+      true,
+    ),
     clip: {
       ...obj(
         {

@@ -7,6 +7,7 @@
   import { mediaIsStill, mediaUi, players, showMedia } from '../../media/playing.svelte'
   import { canvasHost } from './host'
   import { clipSettings, isVideo } from '../../video/model'
+  import { mediaFrameCss } from '../../video/media-frame'
 
   /**
    * A video or audio clip (docs/spec/editors.md, Video and audio): its poster with a play
@@ -48,11 +49,27 @@
     if (player.currentTime < clip.offset / 1000) player.currentTime = clip.offset / 1000
     player.playbackRate = clip.rate
   }
+  // a video's fit, crop and filters (docs/spec/video.md, 11, Framing a clip); a poster
+  // without them keeps covering its box
+  const frame = $derived(mediaFrameCss(el))
+  const framed = $derived(
+    el.fit !== undefined ||
+      el.cropScale !== undefined ||
+      el.cropX !== undefined ||
+      el.cropY !== undefined ||
+      el.filters !== undefined,
+  )
   // the player owns its clicks: they neither move the element nor advance a show
   const keep = (e: Event) => e.stopPropagation()
 </script>
 
-<div class="artboard-media" style:width="100%" style:height="100%" data-media={el.kind}>
+<div
+  class="artboard-media"
+  style:width="100%"
+  style:height="100%"
+  style:overflow={framed ? 'hidden' : undefined}
+  data-media={el.kind}
+>
   {#if live}
     {#if el.kind === 'video'}
       <video
@@ -64,9 +81,7 @@
         muted={(show?.muted ?? false) || !!clip?.muted}
         loop={!!el.loop}
         playsinline
-        style:width="100%"
-        style:height="100%"
-        style:object-fit={el.fit ?? 'contain'}
+        style="width:100%;height:100%;{frame}"
         onpointerdown={keep}
         onclick={keep}
         onended={stop}
@@ -94,9 +109,7 @@
         src={el.poster}
         alt=""
         draggable="false"
-        style:width="100%"
-        style:height="100%"
-        style:object-fit="cover"
+        style="width:100%;height:100%;object-fit:cover;{framed ? frame : ''}"
       />
     {:else}
       <div class="artboard-media-icon">

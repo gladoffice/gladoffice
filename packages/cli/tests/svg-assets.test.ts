@@ -52,6 +52,9 @@ describe('svg assets', () => {
       expect(readFileSync(sample.path, 'utf8')).toContain('<svg')
       const empty = await cli(['svg', 'assets'], dir)
       expect(empty.json().code).toBe('missing_argument')
+      // no asset has every word: those with some of them
+      const some = await cli(['svg', 'assets', 'cat', 'xylophonequartz'], dir)
+      expect(some.json().detail.assets.map((h: { id: string }) => h.id)).toContain(CAT)
     },
     T,
   )
@@ -137,6 +140,28 @@ describe('svg assets', () => {
         naturalAspect: 2,
       })
       expect(el.src).toMatch(/^data:image\/svg\+xml;base64,/)
+      // placed by its top left
+      const placed = await cli(
+        [
+          'svg',
+          'insert-asset',
+          'q.glad',
+          '--asset',
+          CAT,
+          '--x',
+          '40',
+          '--y',
+          '60',
+          '--width',
+          '200',
+        ],
+        dir,
+      )
+      expect(placed.code, placed.stdout).toBe(0)
+      const at = (await readGladFile(join(dir, 'q.glad'))).pages[0].elements.find(
+        (e: { id: string }) => e.id === placed.json().detail.id,
+      )
+      expect(at).toMatchObject({ x: 40, y: 60, width: 200, height: 100 })
       // into an image element: its picture, cropped to the frame
       const ops = join(dir, 'ops.json')
       writeFileSync(

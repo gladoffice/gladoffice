@@ -28,6 +28,7 @@
     "./formats/png-indexed": "./src/formats/png-indexed.ts",
     "./formats/png-info": "./src/formats/png-info.ts",
     "./formats/webp-lossless": "./src/formats/webp-lossless.ts",
+    "./formats/avif-encode": "./src/formats/avif-encode.ts",
     "./formats/gif": "./src/formats/gif.ts",
     "./formats/gif-frames": "./src/formats/gif-frames.ts",
     "./formats/save-options": "./src/formats/save-options.ts",

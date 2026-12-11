@@ -129,8 +129,7 @@ function collectRules(
         }
         continue
       }
-      const kept = rule.selectorText
-        .split(',')
+      const kept = selectorList(rule.selectorText)
         .map((part) => part.trim())
         .filter((part) => part && !STATE_PSEUDO.test(part) && matchesAny(part, roots))
       if (kept.length === 0) continue
@@ -146,6 +145,27 @@ function collectRules(
       out.push(`${head} {\n${inner.join('\n')}\n}`)
     }
   }
+}
+
+/**
+ * A selector list split at its own commas only: a comma inside `:where(a, b)` or `:not(…)` is
+ * part of one selector, and a half selector left unbalanced breaks every rule after it.
+ */
+function selectorList(text: string): string[] {
+  const parts: string[] = []
+  let depth = 0
+  let start = 0
+  for (let i = 0; i < text.length; i += 1) {
+    const char = text[i]
+    if (char === '(' || char === '[') depth += 1
+    else if (char === ')' || char === ']') depth -= 1
+    else if (char === ',' && depth === 0) {
+      parts.push(text.slice(start, i))
+      start = i + 1
+    }
+  }
+  parts.push(text.slice(start))
+  return parts
 }
 
 function isStyleRule(rule: CSSRule): rule is CSSStyleRule {

@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { loudness, writeWav } from '@gladoffice/audio-core'
+import { truePeak } from '@gladoffice/audio-core/true-peak'
 import { RATE, framesIn, mixWindow, type AudioJob, type Source } from './audio-mix'
 import type { PlannedSound } from './audio-plan'
 import { MASTER_CEILING, loudnessTarget, masterMix } from './audio-master'
@@ -70,7 +71,7 @@ function mixed(j: AudioJob): [Float32Array, Float32Array] {
   const r = new Float32Array(j.frames)
   for (let from = 0; from < j.frames; from += RATE) {
     const n = Math.min(RATE, j.frames - from)
-    const [a, b] = mixWindow(j.sounds, src, from, n, j.frames, j.ceiling)
+    const [a, b] = mixWindow(j.sounds, src, from, n, j.frames, j.ceiling, true, j.envelope)
     l.set(a, from)
     r.set(b, from)
   }
@@ -110,6 +111,40 @@ describe('loudness', () => {
       expect(Math.abs(ff.integrated + 14)).toBeLessThan(1)
       expect(ff.truePeak).toBeLessThanOrEqual(-1)
     }
+  }, 30_000)
+
+  it("a hot noise burst keeps the mix's true peak at most -1 dBTP", async () => {
+    // a whoosh-like burst of noise far above the rest, as a transition sound over quiet music
+    let seed = 11
+    const burst = new Float32Array(framesIn(400)).map((_, i) => {
+      seed = (seed * 1_103_515_245 + 12_345) >>> 0
+      return 0.5 * Math.sin((Math.PI * i) / framesIn(400)) * (seed / 2 ** 31 - 1)
+    })
+    const hot: AudioJob = {
+      ...job(),
+      sounds: [...job().sounds, sound({ src: 'burst', start: 3000, lane: 'sfx' })],
+      sources: [...sources(), ['burst', [burst, burst]]],
+    }
+    const after = mixed(await masterMix(hot, -14))
+    expect(Math.abs(loudness(after, RATE) + 14)).toBeLessThan(1)
+    expect(20 * Math.log10(truePeak(after))).toBeLessThanOrEqual(-1)
+  }, 30_000)
+
+  it('a mix without a loudness target is held under -1 dBTP and keeps its volumes', async () => {
+    let seed = 5
+    const burst = new Float32Array(framesIn(400)).map(() => {
+      seed = (seed * 1_103_515_245 + 12_345) >>> 0
+      return 1.4 * (seed / 2 ** 31 - 1)
+    })
+    const hot: AudioJob = {
+      ...job(),
+      sounds: [sound({ src: 'burst', start: 1000 })],
+      sources: [['burst', [burst, burst]]],
+    }
+    const out = await masterMix(hot, null)
+    expect(out.sounds[0]!.volume).toBe(1)
+    expect(20 * Math.log10(truePeak(mixed(hot)))).toBeGreaterThan(-1)
+    expect(20 * Math.log10(truePeak(mixed(out)))).toBeLessThanOrEqual(-1)
   }, 30_000)
 
   it('measuring gives the page back between seconds of sound, and stops on Cancel', async () => {

@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import type { Reply } from '@gladoffice/platform'
 import type { ArtboardDocument, CanvasElement, FormControlElement, GroupElement } from '../types'
 import { FORM_CONTROLS } from '../types-form'
-import { createDocument, createFormControl, createText } from '../utils/factory'
+import { createDocument, createFormControl, createShape, createText } from '../utils/factory'
 import { parseGladOfficeFile, serializeDoc } from '../export/gladoffice-file'
 import { buildHtmlFiles } from '../export/html/bundle'
 import { editor } from '../store/editorStore.svelte'
@@ -413,6 +413,55 @@ describe('form control ops', () => {
       expect(live[4]!.checked).toBe(true)
       document.body.replaceChildren()
     })
+
+  it('a control added on a dark section takes the scheme colours that read on it', () => {
+    const doc = site()
+    const text = '#f2e8d5'
+    doc.colorScheme = {
+      shown: 'dark',
+      dark: {
+        ground: '#7a2e1e',
+        text,
+        primary: '#ffddb0',
+        surface: '#a8432a',
+        muted: '#e8d9bd',
+        accent: '#ffddb0',
+        accent2: '#ffddb0',
+        line: '#a8432a',
+      },
+      light: {
+        ground: '#fff8f7',
+        text: '#21190b',
+        primary: '#82643b',
+        surface: '#faeae7',
+        muted: '#5d5442',
+        accent: '#82643b',
+        accent2: '#82643b',
+        line: '#d4cac9',
+      },
+    }
+    const sec = doc.pages[0]!.elements[0] as GroupElement
+    sec.children.unshift({
+      ...createShape({ id: 'band', x: 0, y: 0, width: 1440, height: 400, fill: '#a8432a' }),
+      layout: { absolute: true },
+    })
+    const { doc: out } = run(doc, [
+      { op: 'addFormControl', page: 0, control: 'text', parent: 'sec', id: 'name' },
+      { op: 'addFormControl', page: 0, control: 'button', parent: 'sec', id: 'send' },
+      {
+        op: 'addFormControl',
+        page: 0,
+        control: 'email',
+        parent: 'sec',
+        id: 'own',
+        color: '#000000',
+      },
+    ])
+    expect(form(out, 'name')).toMatchObject({ color: text, fill: '#a8432a', stroke: text })
+    expect(form(out, 'send')).toMatchObject({ color: '#a8432a', fill: text })
+    // colours the agent gives are its own
+    expect(form(out, 'own').color).toBe('#000000')
+  })
 })
 
 describe('form ops through the agent surface', () => {

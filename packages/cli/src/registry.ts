@@ -9,6 +9,8 @@ export interface CommandContext {
   env: NodeJS.ProcessEnv
   /** progress and diagnostics; never part of the machine-readable result */
   log: (message: string) => void
+  /** a long export's progress: stderr, `--json` event lines on stdout or MCP notifications (agent-connector.md, Results and errors) */
+  progress?: (unit: string, done: number, total: number) => void
   /** advisories that belong in the result: merged into `warnings` when the command returns */
   warn: (warning: Warning) => void
 }

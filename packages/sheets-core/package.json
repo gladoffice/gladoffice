@@ -22,7 +22,8 @@
     "./numfmt-dbnum": "./src/numfmt-dbnum.ts",
     "./formula-functions": "./src/formula-functions.ts",
     "./filter-conditions": "./src/filter-conditions.ts",
-    "./workbook-html": "./src/workbook-html.ts"
+    "./workbook-html": "./src/workbook-html.ts",
+    "./sheet-refs": "./src/sheet-refs.ts"
   },
   "scripts": {
     "typecheck": "node ../../tools/tsgo.mjs --noEmit",

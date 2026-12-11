@@ -138,6 +138,26 @@ function greyOf(lum: number): Rgb {
   return [v, v, v]
 }
 
+/**
+ * A form control's label measured as a text: a field's and a toggle's on what lies behind
+ * the control (the label sits above or beside the field), a button's caption on its own fill.
+ */
+export function checkFormContrast(c: Ctx, it: Item): void {
+  const el = it.el
+  const paint = el.type === 'form' ? parse(el.color) : undefined
+  if (el.type !== 'form' || !paint || !el.label.trim()) return
+  const button = el.control === 'button'
+  const toggle = el.control === 'checkbox' || el.control === 'radio'
+  const [x, y, w, h] = it.box
+  const t = {
+    item: it,
+    el: { ...el, backgroundColor: button ? el.fill : undefined },
+    ink: button || toggle ? it.box : ([x, y, w, Math.min(h, el.fontSize * 1.25)] as Box),
+    runs: [{ ...paint, size: el.fontSize, bold: el.fontWeight >= 700 }],
+  }
+  checkContrast(c, t as unknown as TextInfo)
+}
+
 export function checkContrast(c: Ctx, t: TextInfo): void {
   if (t.item.opacity < 0.35 || !t.runs.length) return
   const g = groundOf(c, t)

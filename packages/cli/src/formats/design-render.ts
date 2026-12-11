@@ -141,6 +141,41 @@ export async function renderDesignToPngs(
   }
 }
 
+/** Every warning code the design renderer adds (docs/spec/agent-connector.md). */
+export const DESIGN_RENDER_WARNING_CODES = ['stand_in'] as const
+
+/**
+ * A 3D model whose poster could not be drawn, and a video without a poster outside a video
+ * (whose clips are decoded), show a placeholder box in every picture and export: said in the
+ * result, by id (docs/spec/video.md, 12, Outside agents).
+ */
+function warnStandIns(
+  doc: Awaited<ReturnType<typeof openDesign>>,
+  undrawn: string[],
+  ctx: PathContext,
+): void {
+  const boxes = [...undrawn.map((id) => `3D model ${id}`)]
+  if (!isVideo(doc))
+    for (const page of doc.pages)
+      forEachElement(page, (el) => {
+        if (el.type === 'media' && el.kind === 'video' && !el.poster) boxes.push(`video ${el.id}`)
+      })
+  if (boxes.length)
+    ctx.warn?.({
+      code: 'stand_in',
+      message: `drawn as a placeholder box, not its picture: ${boxes.join(', ')}`,
+      suggestion:
+        'a 3D model needs WebGL in the local browser; a video needs a poster (open and save it in the GladOffice app, which draws one)',
+    })
+}
+
+/** a document with a 3D model on any page */
+function hasModel3d(doc: Awaited<ReturnType<typeof openDesign>>): boolean {
+  let found = false
+  for (const page of doc.pages) forEachElement(page, (el) => void (found ||= el.type === 'model3d'))
+  return found
+}
+
 /** a video document with a video clip on any page (render draws its frames) */
 function hasVideoClips(doc: Awaited<ReturnType<typeof openDesign>>): boolean {
   if (!isVideo(doc)) return false
@@ -163,7 +198,8 @@ export async function designToHyperFrames(
   find: () => string | null = () => findBrowser(ctx.env),
 ): Promise<{ bytes: Uint8Array; lossy: unknown[]; fonts: FontReport }> {
   const doc = await openDesign(path)
-  const { browser, fonts } = await openBrowser(doc, path, ctx, find)
+  // a moving 3D model's viewer comes from the secure page's own files (video.md, 12)
+  const { browser, fonts } = await openBrowser(doc, path, ctx, find, hasModel3d(doc))
   try {
     const made = (await browser.limit(
       browser.evaluate(
@@ -217,6 +253,13 @@ export async function openBrowser(
   })
   try {
     await browser.evaluate(`globalThis.gladofficeDoc = ${JSON.stringify(doc)}; 0`)
+    // a 3D model the CLI added has no poster yet: drawn here, as the editor draws it
+    const undrawn = hasModel3d(doc)
+      ? ((await browser.limit(
+          browser.evaluate('gladofficeFillPosters(globalThis.gladofficeDoc)'),
+        )) as string[])
+      : []
+    warnStandIns(doc, undrawn, ctx)
     return {
       browser,
       fonts: await useFonts(browser, designFontFamilies(doc), designFaceRules(doc, ctx.env)),

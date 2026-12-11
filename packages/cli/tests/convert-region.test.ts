@@ -46,7 +46,17 @@ it('convert --region shows dates and numbers as that region does', async () => {
   await workbook(book)
   const csv = async (...flags: string[]) => {
     const out = join(dir, 'out.csv')
-    const r = await run(['convert', book, '--to', 'csv', '--out', out, '--force', ...flags])
+    const r = await run([
+      'convert',
+      book,
+      '--to',
+      'csv',
+      '--formatted',
+      '--out',
+      out,
+      '--force',
+      ...flags,
+    ])
     expect(r.code, r.stderr).toBe(0)
     return readFileSync(out, 'utf8').slice(1).trim()
   }
@@ -75,7 +85,17 @@ it('concurrent conversions keep their own regions', async () => {
   await workbook(source)
   const csv = async (name: string, ...flags: string[]) => {
     const out = join(dir, name)
-    const r = await run(['convert', source, '--to', 'csv', '--out', out, '--force', ...flags])
+    const r = await run([
+      'convert',
+      source,
+      '--to',
+      'csv',
+      '--formatted',
+      '--out',
+      out,
+      '--force',
+      ...flags,
+    ])
     expect(r.code, r.stderr).toBe(0)
     return readFileSync(out, 'utf8').slice(1).trim()
   }
@@ -101,7 +121,17 @@ it('convert --region reads a CSV as that region writes it', async () => {
     const out = join(dir, 'back.csv')
     const made = await run(['convert', source, '--to', 'xlsx', '--out', book, '--force', ...flags])
     expect(made.code, made.stderr).toBe(0)
-    const r = await run(['convert', book, '--to', 'csv', '--out', out, '--force', ...flags])
+    const r = await run([
+      'convert',
+      book,
+      '--to',
+      'csv',
+      '--formatted',
+      '--out',
+      out,
+      '--force',
+      ...flags,
+    ])
     expect(r.code, r.stderr).toBe(0)
     return readFileSync(out, 'utf8').slice(1).trim().split('\r\n')[1]
   }

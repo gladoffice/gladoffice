@@ -911,7 +911,21 @@ const ROWS: Row[] = [
       motion('webm'),
       motion('gif'),
       motion('apng'),
-      motion('webp'),
+      // a one-page design that does not move is a still WebP the size of its PNG; a deck animates
+      from === 'glad'
+        ? {
+            source,
+            to: 'webp',
+            browser: true,
+            args: ['--scale', '1'],
+            check: (out, detail) => {
+              const b = readFileSync(out)
+              expect(b.toString('latin1', 8, 12)).toBe('WEBP')
+              expect(b.includes('ANMF')).toBe(false)
+              expect(detail).toMatchObject({ animated: false, pages: 1, scale: 1 })
+            },
+          }
+        : motion('webp'),
       {
         source,
         to: 'docx',

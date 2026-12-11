@@ -20,6 +20,7 @@
     "./hum-audio": "./src/hum-audio.ts",
     "./effects": "./src/effects.ts",
     "./true-peak": "./src/true-peak.ts",
+    "./dynamics": "./src/dynamics.ts",
     "./wav": "./src/wav.ts",
     "./fft": "./src/fft.ts",
     "./wav-labels": "./src/wav-labels.ts",

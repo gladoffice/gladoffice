@@ -461,6 +461,49 @@ export function checkHollow(c: Ctx, textOf: Map<Item, TextInfo>): void {
   }
 }
 
+/**
+ * A template's section, or a card (`item`) beside cards that hold something, that holds no
+ * text, picture, control or other content, only its shapes and lines: a band or a card left
+ * behind when its content was written elsewhere or deleted (hollow-box). Only the outermost
+ * is named.
+ */
+export function checkEmptySections(c: Ctx): void {
+  const byId = new Map(c.items.map((it) => [it.el.id, it]))
+  const holds = (els: CanvasElement[]): boolean =>
+    els.some((el) =>
+      el.type === 'group'
+        ? holds(el.children)
+        : el.type === 'text'
+          ? !!el.text.trim()
+          : el.type !== 'shape' && el.type !== 'line',
+    )
+  const walk = (els: CanvasElement[]) => {
+    // a template scan (2026-12-11): lone empty items are a drawing's parts (map pins, nodes)
+    const cards = els.some((e) => e.type === 'group' && e.role === 'item' && holds(e.children))
+    for (const el of els) {
+      if (el.type !== 'group' || el.hidden) continue
+      const it = byId.get(el.id)
+      // and small ones a diagram's nodes, calendar cells and a divider seam
+      const small = !it || Math.min(it.box[2], it.box[3]) < 160 * c.s
+      const slot = el.role === 'section' || (el.role === 'item' && cards)
+      if (small || it.chrome || !slot || holds(el.children)) {
+        walk(el.children)
+        continue
+      }
+      const what = el.role === 'section' ? 'section' : 'card'
+      push(c, {
+        check: 'hollow-box',
+        severity: 'warn',
+        ids: [el.id],
+        box: it.box,
+        message: `the ${what} ${el.id} holds no content, only its shapes`,
+        fix: `remove ${el.id}, or give it the content it was made for; never fill it with invented text`,
+      })
+    }
+  }
+  walk(c.page.elements)
+}
+
 /** a colour's family: neutral, or its hue in 30° steps */
 function family([r, g, b]: Rgb): string {
   const max = Math.max(r, g, b)

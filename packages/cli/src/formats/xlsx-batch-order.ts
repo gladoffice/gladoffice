@@ -155,7 +155,7 @@ export function resolveLinkTargets(ops: BatchOp[], namesById: ReadonlyMap<string
 }
 
 /** Row/column ops move every address after them; the batch is read in post-shift coordinates. */
-const SHIFTING_OPS = new Set(['insertRows', 'deleteRows', 'insertCols', 'deleteCols'])
+export const SHIFTING_OPS = new Set(['insertRows', 'deleteRows', 'insertCols', 'deleteCols'])
 /** Ops the in-memory workbook replays to reproduce the gateway's structural pass. */
 export const REPLAYED_OPS = new Set([...SHIFTING_OPS, 'addSheet', 'deleteSheet'])
 
