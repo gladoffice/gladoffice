@@ -117,24 +117,57 @@ export function frameTimes(
   )
 }
 
+interface ElementRead {
+  id: string
+  type: string
+  kind?: string
+  start: number
+  end: number
+  clip?: { offset?: number; rate?: number; loop?: boolean; muted?: boolean }
+  motions?: { id?: string; effect: string; start: number; duration?: number; until?: number }[]
+}
+
 interface VideoRead {
   length: number
-  scenes: { page: number; start?: number; length: number; hidden?: boolean; elements: unknown[] }[]
+  scenes: {
+    page: number
+    start?: number
+    length: number
+    hidden?: boolean
+    transition?: { effect: string; duration: number }
+    elements: ElementRead[]
+  }[]
   audio: Record<string, { id: string; name: string; start: number; duration: number }[]>
   captions?: { cues: unknown[] }
 }
 
-/** the human lines of `design read` for a video: its length, the scenes and the clips */
+/** the human lines of `design read` for a video: its length, the scenes with their elements' times, trims and motions, and the clips */
 export function videoOutline(summary: { video?: unknown }): string[] {
   const v = summary.video as VideoRead | undefined
   if (!v) return []
   const s = (ms: number) => `${Math.round(ms) / 1000}s`
+  const element = (el: ElementRead) => {
+    const c = el.clip
+    const clip = c
+      ? [
+          c.offset ? `trim ${s(c.offset)}` : '',
+          c.rate ? `rate ${c.rate}` : '',
+          c.loop ? 'loop' : '',
+          c.muted ? 'muted' : '',
+        ].filter(Boolean)
+      : []
+    const motions = (el.motions ?? []).map(
+      (m) =>
+        `${m.id ? `${m.id} ` : ''}${m.effect} ${m.until === undefined ? `${s(m.start)}+${s(m.duration ?? 0)}` : `${s(m.start)}-${s(m.until)}`}`,
+    )
+    return `      ${el.id} ${el.kind ?? el.type} ${s(el.start)}-${s(el.end)}${clip.length ? `, ${clip.join(', ')}` : ''}${motions.length ? `; ${motions.join(', ')}` : ''}`
+  }
   return [
-    `  video ${s(v.length)} (detail.video has element times and motions)`,
-    ...v.scenes.map(
-      (sc) =>
-        `    scene ${sc.page}: ${sc.hidden ? 'hidden' : `from ${s(sc.start ?? 0)}`}, ${s(sc.length)}, ${sc.elements.length} element(s)`,
-    ),
+    `  video ${s(v.length)} (detail.video has every field)`,
+    ...v.scenes.flatMap((sc) => [
+      `    scene ${sc.page}: ${sc.hidden ? 'hidden' : `from ${s(sc.start ?? 0)}`}, ${s(sc.length)}, ${sc.elements.length} element(s)${sc.transition ? `, transition ${sc.transition.effect} ${s(sc.transition.duration)}` : ''}`,
+      ...sc.elements.map(element),
+    ]),
     ...Object.entries(v.audio).flatMap(([lane, clips]) =>
       clips.map((c) => `    ${lane} ${c.id} "${c.name}" from ${s(c.start)} for ${s(c.duration)}`),
     ),
@@ -155,6 +188,7 @@ export const VIDEO_ISSUE_CODES: readonly string[] = [
   'video_caption',
   'video_caption_fast',
   'video_silent',
+  'video_loudness',
   ...MOTION_CHECK_IDS.map(motionCode),
 ]
 
@@ -192,7 +226,7 @@ export function videoHints(doc: ArtboardDocument): IssueDraft[] {
         path: `page ${index}`,
         message: `media ${c.id} shows for ${c.shows} ms but its source plays only ${c.plays} ms from its offset at its rate`,
         ids: [c.id],
-        fix: `setElementTime { id: "${c.id}", end } earlier, or setMediaClip { id: "${c.id}", loop: true }`,
+        fix: `setSceneLength { page: ${index}, clip: "${c.id}" } to end the scene with it, setElementTime { id: "${c.id}", end } earlier, or setMediaClip { id: "${c.id}", loop: true }`,
       })
   })
   const length = videoLength(doc)
@@ -224,6 +258,23 @@ export function videoHints(doc: ArtboardDocument): IssueDraft[] {
             fix: `setCaption { id: "${h.id}", end } later, or split its text`,
           },
     )
+  // without setFilm loudness the limiter's ceiling is full scale, and a hot mix fails
+  // verify-mp4's -1 dBTP; a video clip's own sound is unknown here, so only sure sound counts
+  const sound =
+    !!doc.audio?.length ||
+    documentSounds(doc).size > 0 ||
+    doc.pages.some((p) =>
+      p.elements.some((el) => el.type === 'media' && el.kind === 'audio' && !el.clip?.muted),
+    )
+  if (sound && doc.film?.loudness === undefined)
+    out.push({
+      code: 'video_loudness',
+      level: 'warning',
+      path: 'document',
+      message:
+        "the export's mix is not normalised: its true peak may pass -1 dBTP, which fails delivery (verify-mp4), and its loudness is left as it is (the platforms play -16 to -14 LUFS)",
+      fix: 'setFilm { loudness: -14 }',
+    })
   const media = doc.pages.some((p) => p.elements.some((el) => el.type === 'media'))
   if (length > SILENT_HINT_MS && !doc.audio?.length && !documentSounds(doc).size && !media)
     out.push({

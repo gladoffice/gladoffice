@@ -129,6 +129,33 @@ describe('fails', () => {
     expect(of(doc([endCard()]), 'end-hold')).toEqual([])
   })
 
+  it('the end hold never asks for a last scene longer than its clip plays', () => {
+    // the trial of 2026-12-11: a 4.5 s clip, the caption landing at 3.7 s; lengthening the
+    // scene would have frozen the clip (video_clip)
+    const clip = {
+      id: 'c',
+      type: 'media',
+      kind: 'video',
+      src: 'asset:c.mp4',
+      x: 0,
+      y: 0,
+      width: W,
+      height: H,
+      rotation: 0,
+      opacity: 1,
+      duration: 5000,
+      clip: { offset: 500 },
+    } as unknown as CanvasElement
+    const caption = text('t', 'Book now', [step({ at: 3200, duration: 500 })])
+    const [hold] = of(doc([{ advanceAfter: 4500, elements: [clip, caption] }]), 'end-hold')
+    expect(hold!.fix).toContain('setSceneLength { page: 0, clip: "c" }')
+    expect(hold!.fix).toContain('by 3500 ms')
+    expect(hold!.fix).not.toContain('lengthen')
+    const looped = { ...clip, loop: true } as CanvasElement
+    const [free] = of(doc([{ advanceAfter: 4500, elements: [looped, caption] }]), 'end-hold')
+    expect(free!.fix).toContain('lengthen the last scene to 4700 ms')
+  })
+
   it('a fade or dissolve between scenes fails as a crossfade', () => {
     for (const effect of ['fade', 'dissolve'] as const) {
       const into = { ...endCard(), transition: { effect, duration: 500 } }

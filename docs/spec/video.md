@@ -1663,7 +1663,12 @@ initial JS or another kind's first open.
 - **Ops**, each an undoable operation through the same store operations as the user's
   own edits (one undo step per op batch, as the other design ops):
   - scenes: `addPage`, `removePage`, `moveSlide` (the existing page ops), and
-    `setSceneLength` (page, ms);
+    `setSceneLength` (page, ms; or instead of ms `clip`, a video or audio element on that
+    scene: the scene then ends where the clip stops playing, its start plus (source −
+    offset) / rate, and a clip with a time shows to that end; a looping clip or one of
+    unknown length is refused. Video trial, 2026-12-11: an agent cut a scene 100 ms past
+    its clip and froze it. `setSceneLength with clip ends the scene where the clip stops
+playing`, `agent/video-ops.test.ts`);
   - elements: the existing design ops add, move, restyle and remove elements;
     `setElementTime` (element, start, end) trims and moves an element on the timeline;
   - motions: the existing `addAnimation`, `setAnimation`, `removeAnimation`,
@@ -2110,7 +2115,19 @@ fps, sound}` (an in-app tool of a video document, not an op) opens the Export di
     picks where to save. Nothing is written by the AI.
   - CLI: `design create --kind video` is 16:9 unless `--blank` gives 9:16, 1:1, 4:5,
     4:3, 21:9 or WxH. `design check` adds `video_time` and `video_audio` (warnings) and
-    `video_silent` (info). `convert clip.glad --to hyperframes` (alias `--to zip`; a video composition, not the
+    `video_silent` (info). `video_loudness` (warning, video trial 2026-12-11) when the film
+    has sound (an audio clip, a motion or transition sound, an audio element) and no
+    `setFilm {loudness}`: its mix is not normalised and may peak over -1 dBTP, which
+    `verify-mp4` fails; the fix is `setFilm { loudness: -14 }` (`design check warns of a mix
+that would fail delivery until setFilm loudness is set`). A clip past its source
+    (`video_clip`) suggests `setSceneLength {clip}` first, and the motion check's end hold
+    never asks for a last scene longer than a clip shown to its end plays: it asks to land
+    the last element earlier and end the scene with the clip (`motion-check.ts`; `the end
+hold never asks for a last scene longer than its clip plays`; before, `motion_end_hold` said
+    lengthen the scene and `video_clip` then said the clip ran out). Without `--json`
+    `design read` lists each scene's transition and, under it, each element with its time,
+    its clip's trim, rate, loop and mute, and its motions (`human design read shows each
+element with its time, trim and motions, and the transitions`). `convert clip.glad --to hyperframes` (alias `--to zip`; a video composition, not the
     website, which is `--to html`) and `render --time <ms>` run in
     the local Chrome the CLI renders with: the composition is the editor's writer with
     the HTML export's markup, the GladOffice fonts inline in `index.html` as data URLs

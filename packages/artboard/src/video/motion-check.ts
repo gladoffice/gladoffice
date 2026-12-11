@@ -24,6 +24,8 @@ import { beatFindings, entering, stepFindings } from './motion-steps'
 import { subjectChecks } from './motion-subject'
 import { framingChecks } from './motion-frame'
 import { jumpFindings } from './motion-jump'
+import { playable } from './media-clip'
+import { elementWindow } from './model'
 
 export type { MotionFinding, MotionCheckId } from './motion-limits'
 export { MOTION_CHECK_IDS, MOTION_LIMITS } from './motion-limits'
@@ -132,6 +134,19 @@ export function settles(s: { kf?: MotionKeyframe[] }, diagonal: number): number 
   return kf[k]!.o
 }
 
+/** the clip shown to the scene's end that runs out first, and where (video/media-clip.ts, playable) */
+function clipRoom(scene: FilmScene): { id: string; end: number } | undefined {
+  let room: { id: string; end: number } | undefined
+  for (const { el } of scene.elements.values()) {
+    if (el.type !== 'media' || el.music || el.hidden) continue
+    const { start, end } = elementWindow(el, scene.length)
+    const stop = start + playable(el)
+    if (end >= scene.length && Number.isFinite(stop) && (!room || stop < room.end))
+      room = { id: el.id, end: Math.floor(stop) }
+  }
+  return room
+}
+
 /** Every motion finding of a video document, and the measures. */
 export function motionCheck(
   doc: Pick<ArtboardDocument, 'width' | 'height' | 'pages'> &
@@ -148,7 +163,10 @@ export function motionCheck(
   const endHold = last ? last.length - arrival : 0
   // a tenth of the film: a 6 s explainer cannot stand still for a third of it
   const holdMin = Math.min(L.endHoldCap, Math.max(L.endHoldFloor, L.endHoldShare * film.duration))
-  if (last && endHold < holdMin)
+  if (last && endHold < holdMin) {
+    const want = Math.ceil(arrival + holdMin)
+    // a longer scene would freeze a clip that runs out: video_clip would then ask the opposite
+    const room = clipRoom(last)
     add({
       check: 'end-hold',
       level: 'fail',
@@ -156,8 +174,12 @@ export function motionCheck(
       at: Math.round(arrival),
       time: Math.round(last.start + arrival),
       message: `the end holds ${s1(endHold)} after the last arrival (at least ${s1(holdMin)}: a tenth of the film, 1-2 s)`,
-      fix: `lengthen the last scene to ${Math.ceil(arrival + holdMin)} ms, or land its last element earlier`,
+      fix:
+        room && want > room.end
+          ? `land its last element by ${Math.max(0, Math.floor(room.end - holdMin))} ms and end the scene with its clip (setSceneLength { page: ${last.index}, clip: "${room.id}" }): ${room.id} plays only until ${room.end} ms, so a longer scene freezes it; or loop the clip`
+          : `lengthen the last scene to ${want} ms, or land its last element earlier`,
     })
+  }
   const still = stillStretches(film, arrival)
   for (const s of still)
     if (s.ms > L.stillWarn)
