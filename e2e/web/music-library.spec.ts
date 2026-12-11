@@ -69,9 +69,12 @@ test('the music library sorts by popularity and keyboard choices on desktop and 
   }
   await sort.click()
   await library.locator('.ml-popover').getByRole('link', { name: 'Default', exact: true }).click()
-  await expect(names.first()).toHaveText(
-    'Air on the G String — Orchestral Suite No. 3, BWV 1068, II',
+  // the catalogue's order: Classical masterpieces first, by period, then by name
+  await expect(library.locator('.ml-rows > li .ml-col-style').first()).toHaveText(
+    'Baroque (c. 1600–1750)',
   )
+  const [first, second] = await names.allTextContents()
+  expect(first!.localeCompare(second!, 'en')).toBeLessThanOrEqual(0)
   await page.setViewportSize({ width: 1280, height: 900 })
   await sort.click()
   await library.locator('.ml-popover').getByRole('link', { name: 'Length', exact: true }).click()
@@ -98,17 +101,22 @@ test('Classical masterpieces filters every period and opens a ready-encoded scor
   // "N of M pieces": M counts the whole library, the video scores' shard too
   await expect(count).toHaveText(/^[\d,]+ of [\d,]+ pieces$/)
   const total = (await count.textContent())!.split(' of ')[1]!.replace(/ pieces$/, '')
+  // each link names its count; the list shows as many (the library grows, so read, not fixed)
+  const linkCount = async (name: RegExp) =>
+    (await nav.getByRole('link', { name }).textContent())!.match(/([\d,]+)\s*$/)![1]!
+  const classical = await linkCount(/^Classical masterpieces/)
   await nav.getByRole('link', { name: /^Classical masterpieces/ }).click()
-  // 233 with Happy Birthday to You (folk and traditional; owner decision, 2026-12-03)
-  await expect(count).toHaveText(`233 of ${total} pieces`)
-  for (const [name, pieces] of [
-    ['Baroque (c. 1600–1750)', 32],
-    ['Classical era (c. 1750–1820)', 45],
-    ['Romantic (c. 1820–1910)', 134],
-    ['Early 20th century', 8],
-    ['Folk and traditional', 14],
-  ] as const) {
-    await nav.getByRole('link', { name: `${name} ${pieces}`, exact: true }).click()
+  await expect(count).toHaveText(`${classical} of ${total} pieces`)
+  for (const name of [
+    'Baroque (c. 1600–1750)',
+    'Classical era (c. 1750–1820)',
+    'Romantic (c. 1820–1910)',
+    'Early 20th century',
+    'Folk and traditional',
+  ]) {
+    const link = new RegExp(`^${name.replace(/[()]/g, '\\$&')} [\\d,]+$`)
+    const pieces = await linkCount(link)
+    await nav.getByRole('link', { name: link }).click()
     await expect(count).toHaveText(`${pieces} of ${total} pieces`)
     await expect(library.locator('.ml-rows > li .ml-col-style').first()).toHaveText(name)
   }
@@ -200,7 +208,7 @@ test('the music library searches, filters, previews and opens a piece', async ({
   await expect(library).toBeVisible()
   await expect(page).toHaveURL(/#\/music-lib$/)
   const count = library.locator('.ml-count')
-  await expect(count).toHaveText(/^1,\d{3} of 1,\d{3} pieces$/)
+  await expect(count).toHaveText(/^[\d,]+ of [\d,]+ pieces$/)
   // All music lists the main library (Home's count); "of" counts the video scores too
   const [total, whole] = (await count.textContent())!.replace(/ pieces$/, '').split(' of ')
   expect(homeTotal).toBe(total)
@@ -213,12 +221,13 @@ test('the music library searches, filters, previews and opens a piece', async ({
   await library.locator('.ml-popover').getByRole('link', { name: 'Default', exact: true }).click()
   await expect(rows.first().locator('.ml-col-style')).toHaveText('Baroque (c. 1600–1750)')
   await expect(rows.nth(1).locator('.ml-col-style')).toHaveText('Baroque (c. 1600–1750)')
-  await library
+  const classicalLink = library
     .locator('nav')
     .getByRole('link', { name: /^Classical masterpieces/ })
-    .click()
+  const classical = (await classicalLink.textContent())!.match(/([\d,]+)\s*$/)![1]!
+  await classicalLink.click()
   await expect(rows).toHaveCount(60)
-  await expect(count).toHaveText(`233 of ${whole} pieces`)
+  await expect(count).toHaveText(`${classical} of ${whole} pieces`)
   await library
     .locator('nav')
     .getByRole('link', { name: /^All music/ })
