@@ -997,7 +997,14 @@ duck`, multiplied in `mixWindow`) and by the preview (a second gain node per mus
   it to the target, and the limiter's ceiling drops from full scale to -1.5 dBFS so the
   true peak stays at or under -1 dBTP; a second measuring pass corrects the gain for what
   the limiter took (`export/video/audio-master.ts`, `masterMix`: the gain folded into
-  each sound's volume, the ceiling on `AudioJob.ceiling`). Off (absent), the mix is as
+  each sound's volume, the ceiling on `AudioJob.ceiling`). The soft limiter alone bends a
+  hot noisy hit (a whoosh raised with the rest) into peaks between the samples well over
+  0 dBTP (the trial of 2026-12-11 measured +0.4 dBTP), so a gain envelope rides in front
+  of it: the true peak of each 5 ms of the measured mix, through audio-core's lookahead
+  limiter (`limiterGains`, 100 ms release) at -2 dBTP (the rest is room for the AAC
+  encoder's overshoot), one gain a block, glided between blocks (`AudioJob.envelope`); the
+  soft limiter then only catches what is left (`a hot noise
+burst keeps the mix's true peak at most -1 dBTP`). Off (absent), the mix is as
   before. The preview plays without it (it is an export setting). A silent mix is left
   as it is. The passes give the page back every few seconds of sound, so progress paints
   and Cancel stops them (`measuring gives the page back between seconds of sound, and stops
@@ -2689,9 +2696,30 @@ the video export`, `a video file path in src is embedded and fills a slot as a v
     `addElement with a video src makes a video element`, `a video file path in addElement
 is a video element with its length`, `a clip from outside is read for its length, size
 and sound`, `design check reports each clip and that its frames are not checked`.
+- **Framing a clip** (owner-approved 2026-12-11, from an outside agent's trial: a portrait
+  clip on a landscape scene). A video element takes the picture's own framing fields, the
+  same numbers with the same meaning: `fit` (`'cover'`; absent: contained), `cropScale`
+  (a zoom, at least 1), `cropX` and `cropY` (where the frame sits in its box, 0 to 1 of the
+  room left over, 0.5 centred; CSS `object-position`) and `filters` (`ImageFilters`, the
+  picture's: blur, brightness, contrast, saturate, grayscale, sepia, hue). One rule draws
+  them everywhere (`video/media-frame.ts`): CSS on the editor's and the preview's player and
+  poster, the HTML and HyperFrames exports and `render`, the same numbers on the MP4
+  export's canvas (`draw.ts`, the blur scaled to the output). The reader keeps each only
+  in range. The Remotion export keeps `fit` only. No editor control in this step.
+  - **AI.** `updateElement` on a video takes `fit` (`'cover'` or `'contain'`, which removes
+    it), `cropScale`, `cropX`, `cropY` and `filters` (only the ones named change, as on a
+    picture); `design read` shows the ones set. `addBlurredBackdrop {id, blur?, brightness?}`
+    is the vertical-video treatment in one op: a copy of the clip behind it, covering the
+    whole scene, muted, with the same time and clip, blurred (default 20 px) and dimmed
+    (brightness default 70); it returns the copy's id.
+  - Acceptance (`video/media-frame.test.ts`, `agent/video-media.test.ts`,
+    `export/video/draw.test.ts`, `export/gladoffice-file.test.ts`): `a clip's fit, crop and
+filters become one CSS rule`, `updateElement frames a video with fit, crop and filters`,
+    `addBlurredBackdrop puts a muted, blurred, covering copy behind the clip`, `the export
+draws a clip's crop and blur`, `the reader keeps a video's framing only in range`.
 - Not here: transitions between two clips on one scene, time-stretching that keeps the
-  pitch, reverse playback, cropping and colour correction of video (the Format panel's
-  existing picture tools apply where they already do), proxies for large files.
+  pitch, reverse playback, colour correction beyond the picture filters, proxies for large
+  files.
 
 Acceptance (`video/media-clip.test.ts`, `export/video/audio-plan.test.ts`,
 `export/video/*.test.ts`, `export/hyperframes/*.test.ts`, `agent/video-ops.test.ts`, E2E
