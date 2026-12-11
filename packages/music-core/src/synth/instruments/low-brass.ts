@@ -40,6 +40,7 @@ function lowBrass(model: string, source: string, range: [number, number]): Voice
 }
 
 export const LOW_BRASS = {
-  trombone: lowBrass('trombone', 'tenor trombone (1997)', [40, 72]),
+  // the tenor and bass trombone's standard range, B♭1 to F5 (classical imports, 2026-12-11)
+  trombone: lowBrass('trombone', 'tenor trombone (1997)', [34, 77]),
   tuba: lowBrass('tuba', 'Mirafone 1865U CC tuba, David Spies (2003)', [24, 60]),
 } satisfies Record<string, Voice>

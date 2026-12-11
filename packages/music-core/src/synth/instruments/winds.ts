@@ -35,7 +35,8 @@ export const WINDS = {
     group: 'winds',
     author: 'GPT 6 Astra xhigh',
     source: 'University of Iowa MIS, Bb clarinet (Christine Bellomy)',
-    range: [50, 94],
+    // down to C♯3, the A clarinet's lowest sounding note (classical imports, 2026-12-11)
+    range: [49, 94],
     params: {
       brightness: { default: 0.5, min: 0, max: 1, step: 0.01 },
       release: { default: 0.2, min: 0.03, max: 0.8, step: 0.01, unit: 's' },

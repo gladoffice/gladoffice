@@ -21,9 +21,13 @@ export function restoreInstrument(
   if (open < 0 || close < 0) throw new Error(`No score-part ${partId}`)
   const [name, program] = KEYBOARDS[to]
   const part = text.slice(open, close)
-  const from = /<instrument-name>([^<]*)<\/instrument-name>/.exec(part)?.[1] ?? /<part-name>([^<]*)<\/part-name>/.exec(part)?.[1] ?? ''
+  const from =
+    /<instrument-name>([^<]*)<\/instrument-name>/.exec(part)?.[1] ??
+    /<part-name[^>]*>([^<]*)<\/part-name>/.exec(part)?.[1] ??
+    ''
   let next = part
-    .replace(/<part-name>[^<]*<\/part-name>/, `<part-name>${x(name)}</part-name>`)
+    .replace(/<part-name([^>]*)>[^<]*<\/part-name>/, `<part-name$1>${x(name)}</part-name>`)
+    .replace(/<part-abbreviation([^>]*)>[^<]*<\/part-abbreviation>/, `<part-abbreviation$1>${x(name)}</part-abbreviation>`)
     .replace(/<midi-program>\d+<\/midi-program>/g, `<midi-program>${program}</midi-program>`)
   // our own preset name as the instrument name is what the importer reads first
   next = /<instrument-name>/.test(next)
