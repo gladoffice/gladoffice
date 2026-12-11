@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { localStore } from '@gladoffice/platform/local-pref'
+import { localPrefs, writeLocalPref } from '@gladoffice/platform/local-pref'
 
-import { chooseDelimitedSave } from '../src/chrome/delimited-save'
+import { chooseDelimitedSave, DELIMITED_SAVE_NO_WARNING } from '../src/chrome/delimited-save'
 import type { SheetsChrome } from '../src/chrome/store.svelte'
 import { FIND_HISTORY_KEY, loadHistory, pushHistory } from '../src/renderer/find-replace-session'
 import {
@@ -28,18 +28,26 @@ afterEach(() => {
 
 describe('Sheets with localStorage blocked', () => {
   it('the status bar shows the default statistics and a change is kept for the visit', () => {
-    expect(readStatusBarFuncs(localStore())).toEqual([...DEFAULT_STATUS_BAR_FUNCS])
-    expect(() => writeStatusBarFuncs(localStore(), ['SUM'])).not.toThrow()
+    expect(readStatusBarFuncs(localPrefs)).toEqual([...DEFAULT_STATUS_BAR_FUNCS])
+    writeStatusBarFuncs(localPrefs, ['SUM'])
+    expect(readStatusBarFuncs(localPrefs)).toEqual(['SUM'])
   })
 
-  it('saving as CSV asks about the text format instead of failing', () => {
+  it('saving as CSV asks about the text format instead of failing, and Don’t ask again holds', async () => {
     const openDialog = vi.fn()
     void chooseDelimitedSave({ openDialog } as unknown as SheetsChrome, 'csv')
     expect(openDialog).toHaveBeenCalledWith(expect.objectContaining({ kind: 'delimited-save' }))
+    // what DelimitedSaveDialog stores when Keep is chosen with Don't ask again ticked
+    writeLocalPref(DELIMITED_SAVE_NO_WARNING, '1')
+    await expect(
+      chooseDelimitedSave({ openDialog } as unknown as SheetsChrome, 'csv'),
+    ).resolves.toBe('keep')
+    expect(openDialog).toHaveBeenCalledTimes(1)
   })
 
-  it('find history starts empty and a query is kept for the visit', () => {
-    expect(loadHistory(localStore(), FIND_HISTORY_KEY)).toEqual([])
-    expect(pushHistory(localStore(), FIND_HISTORY_KEY, 'total')).toEqual(['total'])
+  it('find history starts empty and every query is kept for the visit', () => {
+    expect(loadHistory(localPrefs, FIND_HISTORY_KEY)).toEqual([])
+    pushHistory(localPrefs, FIND_HISTORY_KEY, 'total')
+    expect(pushHistory(localPrefs, FIND_HISTORY_KEY, 'sum')).toEqual(['sum', 'total'])
   })
 })

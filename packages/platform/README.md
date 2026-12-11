@@ -55,8 +55,8 @@ the name its first save suggests and its exports take: the shell and the artboar
 (docs/spec/shell.md, First save suggests the first page's title).
 
 Small preferences in localStorage go through `./local-pref` (`readLocalPref`,
-`writeLocalPref`, `removeLocalPref`; `localStore()` for code that takes a storage): blocked
-storage reads as unset and a write lasts for the visit, never an error
+`writeLocalPref`, `removeLocalPref`; `localPrefs`, the same as a storage, for code that takes
+one): blocked storage reads as unset and a write it refuses lasts for the visit, never an error
 (`bun run check:storage-access`). The viewer's Motion setting is `./motion-level` (`motionLevel`,
 `markMotionLevel`, `followMotionLevel`): apart from `./local-pref`, which every opening loads,
 so Audio's first open does not carry it (apps/web/config/shared-helpers.ts, platformBasics).

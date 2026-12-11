@@ -26,7 +26,7 @@
     pushHistory,
     REPLACE_HISTORY_KEY,
   } from '../../renderer/find-replace-session'
-  import { localStore } from '@gladoffice/platform/local-pref'
+  import { localPrefs } from '@gladoffice/platform/local-pref'
   import Select from '@gladoffice/ui/svelte/Select.svelte'
   import { getChrome } from '../context'
 
@@ -64,8 +64,8 @@
 
   let showResults = $state(false)
   let replaceReport: IReplaceAllResult | null = $state(null)
-  let findHistory = $state(loadHistory(localStore(), FIND_HISTORY_KEY))
-  let replaceHistory = $state(loadHistory(localStore(), REPLACE_HISTORY_KEY))
+  let findHistory = $state(loadHistory(localPrefs, FIND_HISTORY_KEY))
+  let replaceHistory = $state(loadHistory(localPrefs, REPLACE_HISTORY_KEY))
   let position: { x: number; y: number } | null = $state(null)
   let findInput: HTMLInputElement | undefined = $state()
   let composing = false
@@ -133,9 +133,9 @@
   }
 
   function rememberQueries(): void {
-    findHistory = pushHistory(localStore(), FIND_HISTORY_KEY, session.inputtingFindString)
+    findHistory = pushHistory(localPrefs, FIND_HISTORY_KEY, session.inputtingFindString)
     if (replaceTab && (session.replaceString ?? '') !== '') {
-      replaceHistory = pushHistory(localStore(), REPLACE_HISTORY_KEY, session.replaceString ?? '')
+      replaceHistory = pushHistory(localPrefs, REPLACE_HISTORY_KEY, session.replaceString ?? '')
     }
   }
 

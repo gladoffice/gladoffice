@@ -6,7 +6,7 @@ import './connect-meta'
 // next, before any editor module: zod must not probe for code from strings when an editor defines its schemas
 import './zod-jitless'
 import { mount } from 'svelte'
-import { localStore } from '@gladoffice/platform/local-pref'
+import { localPrefs } from '@gladoffice/platform/local-pref'
 import { pageRunner } from '@gladoffice/office-convert/frame'
 // the package formats a folder save asks, each loaded on its first save (docs/spec/gladdoc.md)
 import './package-formats'
@@ -210,7 +210,7 @@ if (
   resumesFullDownload({
     app: platform.app,
     standalone: install.installed,
-    mode: readOfflineMode(localStore()),
+    mode: readOfflineMode(localPrefs),
   })
 )
   requestAnimationFrame(

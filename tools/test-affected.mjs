@@ -252,7 +252,12 @@ export function planChecks({ changed, workspaces, e2eImports, toolTests = [], ba
   if (changed.some(isOwnCode) || changed.includes('tools/native-controls-pending.json'))
     commands.push('bun run check:native-controls')
   // blocked site data makes reading localStorage throw (quality.md, Code: Blocked storage)
-  if (changed.some(isOwnCode) || changed.includes('tools/storage-access-allowlist.json'))
+  if (
+    changed.some((f) => isOwnCode(f) || /^(?:apps|packages)\/.*\.mjs$/.test(f)) ||
+    changed.some((f) =>
+      /^tools\/(?:check-storage-access\.mjs|storage-access-allowlist\.json)$/.test(f),
+    )
+  )
     commands.push('bun run check:storage-access')
   // a style-only setValue in Sheets drops the cell formula (quality.md, Code)
   if (changed.some((f) => f.startsWith('apps/sheets/src/')))

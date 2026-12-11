@@ -11,7 +11,7 @@ import {
   type OfflineMode,
   type OfflinePlan,
 } from '../install-offer'
-import { localStore } from '@gladoffice/platform/local-pref'
+import { localPrefs } from '@gladoffice/platform/local-pref'
 import { cacheOnControl, held, meteredHere, readToEnd, scheduleIdle } from '../prefetch'
 
 export const offline = $state<{
@@ -25,7 +25,7 @@ export const offline = $state<{
   total: number
   /** the build's plan, once read; undefined while unknown or unavailable */
   plan: OfflinePlan | undefined
-}>({ mode: readOfflineMode(localStore()), status: 'idle', received: 0, total: 0, plan: undefined })
+}>({ mode: readOfflineMode(localPrefs), status: 'idle', received: 0, total: 0, plan: undefined })
 
 let planRequest: Promise<OfflinePlan | undefined> | undefined
 /** The build's offline plan; undefined where it cannot be read (offline, the dev server). */
@@ -141,7 +141,7 @@ export function startFullDownload({ confirm = false } = {}): void {
  */
 export function chooseOfflineMode(mode: OfflineMode, { confirm = false, start = true } = {}): void {
   offline.mode = mode
-  writeOfflineMode(localStore(), mode)
+  writeOfflineMode(localPrefs, mode)
   if (mode === 'light') stopFullDownload()
   else if (start) startFullDownload({ confirm })
 }

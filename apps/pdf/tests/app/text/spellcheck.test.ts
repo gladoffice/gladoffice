@@ -14,7 +14,7 @@ import {
   setSpellcheckPreference,
   subscribeSpellcheck,
 } from '@/engine/text/util/spellcheck';
-
+import { readLocalPref } from '@gladoffice/platform/local-pref';
 const STORAGE_KEY = 'gladoffice.pdf.spellcheck';
 
 const realStorage = window.localStorage;
@@ -42,6 +42,8 @@ function throwingStorage(): Storage {
 beforeEach(() => {
   setStorage(realStorage);
   realStorage.clear();
+  // a read of the working storage drops what an earlier test kept for the visit while blocked
+  readLocalPref(STORAGE_KEY);
   __resetSpellcheckForTests();
 });
 

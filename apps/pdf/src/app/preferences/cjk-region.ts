@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { Lang } from '@gladoffice/i18n';
-import { localStore } from '@gladoffice/platform/local-pref';
+import { localPrefs } from '@gladoffice/platform/local-pref';
 import { setCjkRegion, type CjkRegion } from '@/engine/text/config';
 
 export type CjkPreference = 'auto' | CjkRegion;
@@ -36,7 +36,7 @@ export function createCjkPreferences(
   initialLanguage: Lang,
   options: { storage?: PreferenceStorage | null; browserLanguage?: string } = {},
 ): CjkPreferences {
-  const storage = options.storage === undefined ? (localStore() ?? null) : options.storage;
+  const storage = options.storage === undefined ? localPrefs : options.storage;
   const browserLanguage = options.browserLanguage ?? globalThis.navigator?.language ?? 'en';
   let preference: CjkPreference = 'auto';
   let lang = initialLanguage;

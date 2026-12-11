@@ -82,7 +82,7 @@ describe('default paste mode setting', () => {
     expect(defaultPasteMode()).toBe('source')
   })
 
-  it('blocked localStorage reads keep-source and a choice is not an error', () => {
+  it('blocked localStorage reads keep-source and a choice lasts for the visit', () => {
     const original = Object.getOwnPropertyDescriptor(globalThis, 'localStorage')!
     Object.defineProperty(globalThis, 'localStorage', {
       configurable: true,
@@ -92,10 +92,13 @@ describe('default paste mode setting', () => {
     })
     try {
       expect(defaultPasteMode()).toBe('source')
-      expect(() => setDefaultPasteMode('merge')).not.toThrow()
+      setDefaultPasteMode('merge')
+      expect(defaultPasteMode()).toBe('merge')
     } finally {
       Object.defineProperty(globalThis, 'localStorage', original)
     }
+    // storage back: what it holds counts again
+    expect(defaultPasteMode()).toBe('source')
   })
 })
 
