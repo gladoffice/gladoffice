@@ -9,7 +9,7 @@
  * the whole pack as a zip, and `classical/scores.json` lists them for the catalogue.
  */
 import { createHash } from 'node:crypto'
-import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { zipSync, strToU8 } from 'fflate'
 import {
@@ -142,7 +142,11 @@ export async function existingScores(
       done = true
       break
     }
-    if (!done) missing.push(meta.id)
+    if (done) continue
+    missing.push(meta.id)
+    // a score file from an earlier run that no longer gives the piece's notes goes
+    const stale = join(root, 'library', 'scores', `${meta.id}.mxl`)
+    if (existsSync(stale)) unlinkSync(stale)
   }
   return { routes, missing }
 }
