@@ -60,10 +60,17 @@ await page.route('**/__measure/*', (route) => {
   if (!path) return route.fulfill({ status: 404 })
   return route.fulfill({ body: readFileSync(path), contentType: 'application/octet-stream' })
 })
+// an empty page on the server's origin: a site page such as /licenses starts a second Vite
+// server on its first request (apps/web/config/topbar-renderer.ts) that shares the deps
+// cache, and its re-optimisation answers 504 Outdated Optimize Dep to later imports
+const blank = new URL('/__measure-page', url).href
+await page.route(blank, (route) =>
+  route.fulfill({ body: '<!doctype html><title>measure</title>', contentType: 'text/html' }),
+)
 // every module once, untimed: the development server may optimise new dependencies on the
 // first import and reload, which fails the imports of that page
 for (let attempt = 1; ; attempt++) {
-  await page.goto(new URL('/licenses', url).href, { waitUntil: 'load' })
+  await page.goto(blank, { waitUntil: 'load' })
   const failed = await page.evaluate(async (M) => {
     for (const path of Object.values(M))
       try {
@@ -77,7 +84,7 @@ for (let attempt = 1; ; attempt++) {
   if (attempt === 5) throw new Error(failed)
   await page.waitForTimeout(10_000)
 }
-await page.goto(new URL('/licenses', url).href, { waitUntil: 'load' })
+await page.goto(blank, { waitUntil: 'load' })
 await page.waitForTimeout(3000)
 
 // the page's helpers: the long-task observer and the file fetch

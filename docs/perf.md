@@ -296,7 +296,10 @@ times include more of the editor's own boot. On 2026-11-29 at load 12–15 (perf
 
 `tools/measure-main-thread-ops.mjs` (the page-versus-worker split) needs the development server
 and could not be run on this snapshot: its first `import()` of `glad-package.ts` gets a 504
-"Outdated Optimize Dep" for `fflate` on every attempt, also after a restart of the server.
+"Outdated Optimize Dep" for `fflate` on every attempt, also after a restart of the server. The
+cause was its page, /licenses: that site page's first request starts a second Vite server on
+the same deps cache, which forces a re-optimisation. Since 2026-12-11 the script imports from
+an empty page of its own and runs on a fresh server.
 
 ## Heading in the HTML (perf/lcp-static-heading, 2026-12-10)
 
