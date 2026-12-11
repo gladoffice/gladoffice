@@ -100,6 +100,7 @@ describe('packing', () => {
     assert.equal(groupOf('apps/svg/library/bundles/objects--flat-cut.json'), 'svg-library')
     assert.equal(groupOf('apps/svg/samples/files/a.svg'), null)
     assert.equal(groupOf('packages/templates/assets/motion/video-a.mp4'), 'motion')
+    assert.equal(groupOf('packages/geo/files/countries.json'), 'geo')
     const lock = readLock(root)
     const made = pack(root, lock, { outDir: temp(), tag: 'assets-20261018' })
     assert.deepEqual(made, ['img-20261018-01.tar', 'fonts-20261018-01.tar'])
@@ -278,6 +279,7 @@ describe('fetching', () => {
       'colorize',
       'denoise',
       'motion',
+      'geo',
     ])
     const clone = tree({})
     writeLock(clone, lock)
@@ -384,6 +386,7 @@ describe('fetching', () => {
       'colorize',
       'denoise',
       'motion',
+      'geo',
     ])
     assert.throws(() => groupsOption('pictures'), /--only takes img or fonts/)
   })
