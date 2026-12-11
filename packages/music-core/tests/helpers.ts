@@ -27,6 +27,13 @@ export function undoable(doc: MusicDoc, ops: unknown[]): MusicDoc {
   return result.doc
 }
 
+/** The score a MusicXML export gives back: it writes each track as a part of its own. */
+export function withoutParts(doc: MusicDoc): MusicDoc {
+  const copy = structuredClone(doc)
+  for (const track of copy.tracks) delete track.part
+  return copy
+}
+
 /** The failure of a batch that must be rejected. */
 export function rejected(doc: MusicDoc, ops: unknown[]) {
   const result = applyMusicOps(doc, ops)

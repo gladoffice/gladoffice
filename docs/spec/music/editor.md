@@ -49,8 +49,12 @@ Part of [music.md](../music.md).
   span, split at system breaks). A start left without an end in its track takes the
   next free, later end of its number, at most four bars on, on the other staff of its
   grand staff and is drawn
-  from staff to staff (a MusicXML cross-staff slur arrives so). The model has no part, so
-  a grand staff is two neighbouring tracks of one preset named as one instrument's hands
+  from staff to staff (a MusicXML cross-staff slur arrives so). Two neighbouring tracks
+  with a `part` (a MusicXML import gives each staff of a part of several staves its part's
+  id, docs/format/gladmusic.md, Tracks) are one grand staff when the parts are the same and
+  two parts otherwise, whatever their names, and their slur's end may then be up to twelve
+  bars on. Tracks without a `part` keep the rule by name: a grand staff is two
+  neighbouring tracks of one preset named as one instrument's hands
   ("Right hand" then "Left hand", with the same prefix) or, for a keys preset, "<name> 1"
   then "<name> 2" (a MusicXML import's names); two violins or two pianos stay apart;
   a start or end still without a partner (its other note deleted) is not drawn, while

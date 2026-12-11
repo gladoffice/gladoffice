@@ -40,8 +40,9 @@ file, the CLI, MCP and the in-app AI (owner decision, 2026-11-25).
 `readVersion` from `@gladoffice/gladformat` ([Versions and extensions](../../format/README.md)).
 `schema` is the major version. This version reads **2.1** (`FILE_MINOR` 1: a track's kept
 sound, `instrument.engine` and `instrument.voice`, below; lyric versions; the common metadata
-in `meta`, Song metadata below) and writes the lowest version that holds the song: 2.1
-(`"minor": 1`) when a track keeps its sound or the song has `lyrics`, else 2.0 with
+in `meta`, Song metadata below; a track's `part`) and writes the lowest version that holds the
+song: 2.1 (`"minor": 1`) when a track keeps its sound or names its part or the song has
+`lyrics`, else 2.0 with
 `minor` omitted.
 
 - A higher major version is refused with the newer-file error every format gives

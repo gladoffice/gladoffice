@@ -34,6 +34,7 @@ export interface Percussion {
   key?: number
 }
 export interface SourcePart {
+  id: string
   name: string
   preset: InstrumentPreset
   measures: Xml[]

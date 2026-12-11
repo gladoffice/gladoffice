@@ -20,21 +20,27 @@ type Loose = SlurEnd & { n: number }
 
 const HANDS = /^(.*?)\s*(right|left) hand$/i
 const STAVES = /^(.*) ([12])$/
-const CROSS_BARS = 4
+/** a part the file names is read with confidence; a part guessed from names is not */
+const CROSS_BARS = { named: 12, guessed: 4 }
+const NAMED = 'part:'
 
 /**
- * Each staff's part for cross-staff slurs: the model has no part, so a grand staff is two
- * neighbouring tracks of one preset named as one instrument's hands ("Right hand", "Primo
- * left hand", the library's names) or, for a keyboard, its two staves ("Piano 1", "Piano
- * 2", as a MusicXML import names them). Every other staff is a part of its own.
+ * Each staff's part for cross-staff slurs: a track's own `part` (a MusicXML import's), else
+ * a grand staff is two neighbouring tracks of one preset named as one instrument's hands
+ * ("Right hand", "Primo left hand", the library's names) or, for a keyboard, its two staves
+ * ("Piano 1", "Piano 2", as a MusicXML import names them). Every other staff is a part of
+ * its own.
  */
 export function grandStaffParts(
-  tracks: ({ name: string; instrument: { preset: InstrumentPreset } } | undefined)[],
+  tracks: ({ name: string; part?: string; instrument: { preset: InstrumentPreset } } | undefined)[],
 ): (string | undefined)[] {
-  const parts: (string | undefined)[] = tracks.map((t, k) => (t ? String(k) : undefined))
+  const parts: (string | undefined)[] = tracks.map((t, k) =>
+    t ? (t.part !== undefined ? NAMED + t.part : String(k)) : undefined,
+  )
   tracks.forEach((low, k) => {
     const high = tracks[k - 1]
     if (!high || !low || high.instrument.preset !== low.instrument.preset) return
+    if (high.part !== undefined || low.part !== undefined) return
     // [instrument, staff] of each name, lower-cased
     const split = (re: RegExp, name: string) =>
       re
@@ -53,9 +59,9 @@ export function grandStaffParts(
 
 /**
  * Slurs pair per staff in written order, ends before starts (score-model.md, Slurs); a start
- * left over then takes the next free end of its number, at most four bars on, on the other
- * staff of its part (`parts`, grandStaffParts), as a MusicXML cross-staff slur arrives. Starts and ends still alone are
- * not drawn.
+ * left over then takes the next free end of its number, at most four bars on (twelve in a
+ * part the file names), on the other staff of its part (`parts`, grandStaffParts), as a
+ * MusicXML cross-staff slur arrives. Starts and ends still alone are not drawn.
  */
 export function pairSlurs(
   bars: { events: StaffEvent[][] }[],
@@ -93,9 +99,10 @@ export function pairSlurs(
     return timeStaff(events, e.voice ?? 1).find((t) => t.event === e)?.start ?? NaN
   }
   // The library's cross-staff slurs span at most four bar lines; a farther end is a stray
-  // one, whose slur would run over whole pages.
+  // one, whose slur would run over whole pages. A part the file names allows longer phrases.
   const after = (end: SlurEnd, start: SlurEnd) =>
-    end.bar - start.bar <= CROSS_BARS &&
+    end.bar - start.bar <=
+      (parts[start.staff]?.startsWith(NAMED) ? CROSS_BARS.named : CROSS_BARS.guessed) &&
     (end.bar > start.bar || (end.bar === start.bar && onset(end) >= onset(start)))
   for (const start of starts) {
     const part = parts[start.staff]

@@ -76,6 +76,19 @@ describe('gladmusic versions', () => {
     }
   })
 
+  it("a track's part is written at 2.1 and refused at 2.0", () => {
+    const doc = sample()
+    doc.tracks[0]!.part = 'P1'
+    const file = JSON.parse(serializeText(doc))
+    expect([file.minor, file.tracks[0].part]).toEqual([1, 'P1'])
+    expect(readMusicFile(text(file)).doc.tracks[0]!.part).toBe('P1')
+    delete file.minor
+    expect(() => parseMusicFile(text(file))).toThrow('needs "minor": 1')
+    file.minor = 1
+    file.tracks[0].part = ''
+    expect(() => parseMusicFile(text(file))).toThrow()
+  })
+
   it('a newer minor opens with unknown keys and marks ignored and says so', () => {
     const file = json()
     file.minor = 3

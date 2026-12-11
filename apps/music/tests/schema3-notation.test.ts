@@ -255,6 +255,36 @@ describe('music schema 3 notation', () => {
     expect(split.results.map(({ target }) => all(target, '.vf-music-slur').length)).toEqual([1, 1])
   })
 
+  it("music notation pairs a cross-staff slur by the tracks' part, up to twelve bars on", () => {
+    const twoStaves = (parts: (string | undefined)[], names: string[], gap = 1) => {
+      const doc = score([
+        { notes: { melody: [n(72, 1, { slur: { start: [1] } })], low: [n(43, 1)] } },
+        ...Array.from({ length: gap - 1 }, () => ({
+          notes: { melody: [n(74, 1)], low: [n(43, 1)] },
+        })),
+        { notes: { melody: [n(74, 1)], low: [n(41, 1, { slur: { end: [1] } })] } },
+      ])
+      const melody = doc.tracks.find((t) => t.id === 'melody')!
+      melody.name = names[0]!
+      doc.tracks.push({ ...structuredClone(melody), id: 'low', name: names[1]! })
+      const [high, low] = [melody, doc.tracks.at(-1)!]
+      if (parts[0]) high.part = parts[0]
+      else delete high.part
+      if (parts[1]) low.part = parts[1]
+      else delete low.part
+      // a slur over a system break is a piece in each system; only its first holds `from`
+      return render(doc)
+        .systems.flatMap((s) => s.spec.slurs ?? [])
+        .filter((s) => s.from).length
+    }
+    // one part pairs whatever the names; two parts stay apart even named as hands
+    expect(twoStaves(['P1', 'P1'], ['Organ', 'Pedal'])).toBe(1)
+    expect(twoStaves(['P1', 'P2'], ['Right hand', 'Left hand'])).toBe(0)
+    expect([12, 13].map((gap) => twoStaves(['P1', 'P1'], ['Organ', 'Pedal'], gap))).toEqual([1, 0])
+    // without a part the names decide, and four bars stay the limit
+    expect([4, 5].map((gap) => twoStaves([], ['Right hand', 'Left hand'], gap))).toEqual([1, 0])
+  })
+
   it('music notation slurs a stem-up voice 1 above and voice 2 below, clear of the notes', () => {
     const doc = (high: number, low: number) =>
       score([

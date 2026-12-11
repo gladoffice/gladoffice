@@ -124,6 +124,7 @@ its licence `license` `"CC0-1.0"`, or `licenseText` `"Public domain"`.
 | `instrument` | `preset` (an instrument name such as `piano`, `violin`, `flute`, `fingerBass`, `kick`; the list is `PRESET_NAMES` in `packages/music-core/src/model.ts`; a renamed preset opens under its new name; a name this version does not know is kept with its `params` and plays as a fallback: the nearest preset for a removed one, else its role's preset for an auto track, else the piano: README, Names from a growing list) and `params` (an object of that preset's parameter names to numbers; `{}` keeps the preset's defaults; a name the preset no longer has is kept but does not play); optional, both or neither (2.1): `engine` (the voice engine version, a whole number 1 to 1000; GladOffice writes `1`) and `voice` (the track's sound itself, below: Kept instrument sounds) |
 | `mix`        | `gainDb`, `pan`, `reverbSend` (numbers), `mute`, `solo` (booleans); all five are written |
 | `clef`       | notes tracks only, optional: `treble`, `bass`, `alto` or `tenor`; absent, the app chooses |
+| `part`       | optional (2.1): 1 to 64 characters naming the part the track is a staff of; neighbouring tracks with the same `part` are one instrument's grand staff (a MusicXML import writes the part's id on each staff of a part of several staves; a MusicXML export writes each track as a part of its own and leaves `part` out) |
 | `extensions` | optional; data of other programs, kept verbatim and never interpreted |
 
 ### Sections
