@@ -540,7 +540,10 @@ function valueScale(
   countries: GeoCountry[],
   colors: Record<MapColorKey, string>,
 ): { lo: number; hi: number; color: string; countries: GeoCountry[] }[] {
-  const entries = Object.entries(spec.values ?? {})
+  // ids the data has no country for set no part of the scale
+  const entries = Object.entries(spec.values ?? {}).filter(([id]) =>
+    countries.some((c) => c.id === id),
+  )
   if (!entries.length) return []
   const nums = entries.map((e) => e[1])
   const [lo, hi] = [Math.min(...nums), Math.max(...nums)]

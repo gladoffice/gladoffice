@@ -102,8 +102,10 @@ interface MapSpec {
 <name>` (a text box right of the marker). Shapes are `path` shapes (the 0–100 box
   stretched over the part), clipped to the map's box, simplified to half a pixel of the
   map's width, with two decimals. The world's land is about 110,000 characters of path, so a
-  `.glad` file keeps a shape's path up to 500,000 (it was 20,000; the reader dropped the
-  land and drew its box).
+  `.glad` file keeps the path of a part inside a group with `map` up to 500,000 characters;
+  any other shape's path stays at most 20,000 (with 20,000 everywhere the reader dropped the
+  land and drew its box). Acceptance: `a shape path keeps 20,000 characters, a map part
+500,000` (`export/gladoffice-file.test.ts`).
 - **Box.** A new map is 80 % of the page's width or height, centred, at the region's
   aspect; a region change keeps the width and the centre and takes the new aspect. A
   country region is the box of its rings near its largest one (within that ring's span, at
@@ -231,7 +233,9 @@ interface MapRoute {
   from `at` (default: 500 ms after the move before it ends, the first at 500) for `duration`
   (default 2000 ms), its zoom interpolated on its logarithm and sampled every tenth of the
   move, eased by `easing` (one of EASING_IDS, default `glide`). Every output plays it as it plays
-  keyframes. No camera: no `View` group and no clip.
+  keyframes. No camera: no `View` group and no clip. A camera has at most 16 stops
+  (`MAX_CAMERA_STOPS`), so its keyframes stay within the effect's 64: `addMapCameraMove`
+  refuses a 17th and the reader keeps the first 16.
 - **Vehicles along a route.** A route's `vehicle` is a library icon (Lucide's `plane`,
   `rocket`, `car`, `ship`; an image part with `generated.kind` `icon`, in the route's colour)
   named `Vehicle: <from> → <to>`, 5 route widths wide, centred on the route's start, with a
@@ -261,7 +265,8 @@ duration?, easing? }` appends a move (a map without a camera starts from its who
   `view` is `"world"`, a country, a place (looked up as `addMapPlace` does; `zoom` default 6) or `[west, south, east, north]`: a name is a country first, else a place.
   `addMapRoute` takes the route fields above, `setMapRoute { id, from, to, … }` changes
   them (null clears one). `setMapValues { id, values }` maps country names or ids to
-  numbers (a null value removes one; `values` null clears them all).
+  numbers (a null value removes one; `values` null clears them all). An id the data has no
+  country for (from a file) sets no part of the scale or its legend.
 - **Editing.** The map's panel adds, per route, its colour, its dashes, an arrow switch and
   a vehicle; Camera: Zoom to (a country or a place, typed) adds a move, and Clear removes the
   camera. Values come from the agent and the CLI only.

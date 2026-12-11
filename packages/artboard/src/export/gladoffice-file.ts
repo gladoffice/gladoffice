@@ -243,8 +243,10 @@ function sanitizeMotion(raw: Record<string, unknown>) {
   else delete raw.motion
 }
 const VERTICAL_ALIGN = new Set(['top', 'middle', 'bottom'])
-/** a shape path: SVG path commands and numbers only, and not too long (a world map's land is ~110,000) */
-const PATH = /^[MmLlHhVvCcSsQqTtAaZz0-9eE.,+\-\s]{1,500000}$/
+/** a shape path: SVG path commands and numbers only */
+const PATH = /^[MmLlHhVvCcSsQqTtAaZz0-9eE.,+\-\s]+$/
+/** its longest: a map's part may be long (a world map's land is ~110,000; map-element.md, 3) */
+const pathMax = (inMap: boolean) => (inMap ? 500_000 : 20_000)
 
 /** a gradient of plain colours */
 function validGradient(v: unknown): boolean {
@@ -667,7 +669,7 @@ function sanitizeExtras(doc: ArtboardDocument) {
     if (clean.length) raw.layouts = clean
     else delete raw.layouts
   }
-  const visit = (els: CanvasElement[]) => {
+  const visit = (els: CanvasElement[], inMap = false) => {
     sanitizeLightFields(els) // read through sanitizeField; one without a layer is dropped
     for (const el of els) {
       sanitizeBasics(el)
@@ -853,7 +855,10 @@ function sanitizeExtras(doc: ArtboardDocument) {
       if (el.type === 'image' && el.stretch !== undefined && !validStretch(el.stretch))
         delete el.stretch
       if (el.type === 'shape') {
-        if (el.path !== undefined && !(typeof el.path === 'string' && PATH.test(el.path)))
+        if (
+          el.path !== undefined &&
+          !(typeof el.path === 'string' && el.path.length <= pathMax(inMap) && PATH.test(el.path))
+        )
           delete el.path
         if (el.fillRule !== undefined && el.fillRule !== 'evenodd') delete el.fillRule
         if (el.ink !== undefined && el.ink !== true) delete el.ink
@@ -900,7 +905,7 @@ function sanitizeExtras(doc: ArtboardDocument) {
       }
       if (el.type === 'line' && el.connector !== undefined && !validConnector(el.connector))
         delete el.connector
-      if (el.type === 'group') visit(el.children)
+      if (el.type === 'group') visit(el.children, inMap || el.map !== undefined)
     }
   }
   // the design items: item → option id and the data version, or none (docs/spec/

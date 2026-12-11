@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // A map's spec in the published JSON Schema of a `.glad` file, as map/glad.ts keeps it
 // (docs/spec/map-element.md, 3 and 7).
-import { MAP_COLOR_KEYS, MAP_PROJECTIONS, MAP_VEHICLES } from '../types-map'
+import { MAX_CAMERA_STOPS, MAP_COLOR_KEYS, MAP_PROJECTIONS, MAP_VEHICLES } from '../types-map'
 import { EASING_IDS } from '../animation/easing'
 import { color, list, obj, oneOf, pattern, range, str, yes } from '../export/glad-schema-values'
 
@@ -55,6 +55,7 @@ export const mapSpec = obj(
         },
         ['view'],
       ),
+      { maxItems: MAX_CAMERA_STOPS },
     ),
     values: {
       type: 'object',

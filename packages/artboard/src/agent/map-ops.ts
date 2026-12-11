@@ -10,6 +10,7 @@ import { OpError } from '@gladoffice/platform/op-catalog'
 import { findCountry, findPlace } from '@gladoffice/geo'
 import type { ArtboardDocument, GroupElement, MapRegion, MapSpec } from '../types'
 import {
+  MAX_CAMERA_STOPS,
   MAP_COLOR_KEYS,
   MAP_PROJECTIONS,
   MAP_VEHICLES,
@@ -320,6 +321,8 @@ export function applyMapOp(doc: ArtboardDocument, op: MapOp, context: OpContext)
     }
     case 'addMapCameraMove': {
       const { op: _, id: __, view, zoom, ...timing } = op
+      if ((map.camera?.length ?? 1) >= MAX_CAMERA_STOPS)
+        throw new OpError(`a map's camera has at most ${MAX_CAMERA_STOPS} stops`)
       ;(map.camera ??= [{ view: 'world' }]).push({ view: cameraView(geo, view, zoom), ...timing })
       break
     }

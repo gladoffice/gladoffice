@@ -35,6 +35,17 @@
 
 ### Added
 
+- Design op `addMap` (`design apply`, MCP `design_apply`; docs/spec/map-element.md) adds a map: a group of water, land, places, routes and highlights drawn from the offline Natural Earth data of the geo pack (`GLADOFFICE_GEO_DIR`, else the checkout's `packages/geo/files/`), its height following the region.
+- Design op `setMap` (`design apply`, MCP `design_apply`; docs/spec/map-element.md) changes a map's region (world, a country or a box), projection (`equal-earth`, `mercator`), states' borders and colours.
+- Design op `addMapPlace` (`design apply`, MCP `design_apply`; docs/spec/map-element.md) adds a place by name, looked up offline ("Paris, US"), or by `lat` and `lon`; the record gives the place found.
+- Design op `removeMapPlace` (`design apply`, MCP `design_apply`; docs/spec/map-element.md) removes a place and its routes.
+- Design op `addMapRoute` (`design apply`, MCP `design_apply`; docs/spec/map-element.md) adds a route between two places that draws itself, great-circle or straight; a place not on the map yet is looked up and added.
+- Design op `setMapRoute` (`design apply`, MCP `design_apply`; docs/spec/map-element.md) sets a route's colour, width, dash, arrow, timing and vehicle.
+- Design op `removeMapRoute` (`design apply`, MCP `design_apply`; docs/spec/map-element.md) removes a route.
+- Design op `highlightCountries` (`design apply`, MCP `design_apply`; docs/spec/map-element.md) fills countries by name or code with the highlight colour, or with `on: false` no longer.
+- Design op `setMapValues` (`design apply`, MCP `design_apply`; docs/spec/map-element.md) colours countries by value on a scale from the theme, with a legend.
+- Design op `setMapCamera` (`design apply`, MCP `design_apply`; docs/spec/map-element.md) sets the map camera's starting view (a region, or a place with a zoom).
+- Design op `addMapCameraMove` (`design apply`, MCP `design_apply`; docs/spec/map-element.md) adds a camera move (world → country → city), at most 16 stops.
 - `music search --author <model>` (MCP `music_library_search.author`) finds a model's library pieces at every effort, as the Music library's Author filter does (docs/spec/music-library.md, Author).
 - Image `autoTone`, `autoColor` and `autoEnhance` (`image apply`, MCP `image_apply`): the Auto Tone, Auto Color and Auto Enhance adjustments; `autoEnhance` with `analyse` reports the findings and planned values without changing the picture (docs/spec/image-editor.md, Auto adjustments).
 - Image `editShape` takes `strokeAlign` (`inside`, `center` or `outside`): where a closed shape's stroke lies against its edge.

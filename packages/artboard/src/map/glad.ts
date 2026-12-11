@@ -4,6 +4,7 @@
 // group stays, its parts as they are).
 import type { GroupElement, MapSpec } from '../types'
 import {
+  MAX_CAMERA_STOPS,
   MAP_COLOR_KEYS,
   MAP_PROJECTIONS,
   MAP_VEHICLES,
@@ -70,7 +71,9 @@ export function sanitizeMap(group: GroupElement): void {
     )
     if (Object.keys(colors).length) spec.colors = colors
   }
-  const camera = (Array.isArray(raw.camera) ? raw.camera : []).flatMap(stopOf)
+  const camera = (Array.isArray(raw.camera) ? raw.camera : [])
+    .flatMap(stopOf)
+    .slice(0, MAX_CAMERA_STOPS)
   if (camera.length) spec.camera = camera
   if (record(raw.values)) {
     const values = Object.entries(raw.values).filter(

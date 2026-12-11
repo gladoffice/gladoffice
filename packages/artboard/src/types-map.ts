@@ -47,6 +47,9 @@ export interface MapRoute {
   vehicle?: MapVehicle
 }
 
+/** at most this many camera stops: each move takes at least three of the 64 keyframes */
+export const MAX_CAMERA_STOPS = 16
+
 /** the first stop is the view at the start, each later one a move (map-element.md, 7) */
 export interface MapCameraStop {
   /** a region ('world': the whole map) or a point with a zoom (2: half the map's width) */

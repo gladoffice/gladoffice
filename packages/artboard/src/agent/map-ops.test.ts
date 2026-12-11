@@ -5,6 +5,7 @@ import { createDocument } from '../utils/factory'
 import type { GroupElement } from '../types'
 import { GEO } from '../map/fixtures/geo'
 import { mapContext } from './map-context'
+import { newMap } from '../map/build'
 
 const doc = () => createDocument({ width: 1920, height: 1080 })
 const run = (ops: unknown[], d = doc()) => applyDesignOps(d, ops, { geo: GEO })
@@ -105,6 +106,32 @@ describe('map ops', () => {
     expect(mapIn(off).children.some((c) => c.name === 'View')).toBe(false)
     const bad = run([{ op: 'setMapRoute', id: 'm', from: 'Paris', to: 'Oslo', width: 2 }], r.doc)
     expect(JSON.stringify(bad)).toContain('no route from')
+  })
+
+  it('a camera keeps at most 16 stops, so its keyframes fit', () => {
+    const ops: unknown[] = [{ op: 'addMap', page: 0, id: 'm' }]
+    for (let i = 0; i < 15; i++)
+      ops.push({ op: 'addMapCameraMove', id: 'm', view: i % 2 ? 'France' : 'Italy' })
+    const r = ok(run(ops))
+    expect(mapIn(r).map!.camera).toHaveLength(16)
+    const more = run([{ op: 'addMapCameraMove', id: 'm', view: 'Brazil' }], r.doc)
+    expect(JSON.stringify(more)).toContain('at most 16 stops')
+  })
+
+  it('values of countries the data does not have set no part of the scale', () => {
+    const map = newMap(
+      {},
+      GEO,
+      { region: 'world', values: { ITA: 10, FRA: 20, ZZZ: 1000 } },
+      {
+        width: 1920,
+        height: 1080,
+      },
+    )
+    const legend = map.children.find((c) => c.name === 'Legend') as GroupElement
+    const texts = legend.children.flatMap((c) => (c.type === 'text' ? [c.text] : [])).join(' ')
+    expect(texts).toContain('20')
+    expect(texts).not.toContain('1000')
   })
 
   it('a map op without the data is refused with the reason', () => {

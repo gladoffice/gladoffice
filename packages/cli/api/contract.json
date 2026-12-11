@@ -4411,6 +4411,267 @@
         },
         "group": "video"
       },
+      "addMap": {
+        "fields": {
+          "height": {
+            "type": "number",
+            "unit": "px"
+          },
+          "id": {
+            "type": "string"
+          },
+          "index": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer",
+            "unit": "0-based"
+          },
+          "page": {
+            "anyOf": [
+              {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "required": true,
+            "unit": "0-based"
+          },
+          "projection": {
+            "enum": [
+              "equal-earth",
+              "mercator"
+            ],
+            "type": "string"
+          },
+          "region": {
+            "anyOf": [
+              {
+                "const": "world",
+                "type": "string"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "maxItems": 4,
+                "minItems": 4,
+                "type": "array"
+              }
+            ]
+          },
+          "width": {
+            "type": "number",
+            "unit": "px"
+          },
+          "x": {
+            "type": "number",
+            "unit": "px"
+          },
+          "y": {
+            "type": "number",
+            "unit": "px"
+          }
+        },
+        "group": "maps"
+      },
+      "addMapCameraMove": {
+        "fields": {
+          "at": {
+            "maximum": 600000,
+            "minimum": 0,
+            "type": "number",
+            "unit": "ms"
+          },
+          "duration": {
+            "maximum": 60000,
+            "minimum": 100,
+            "type": "number",
+            "unit": "ms"
+          },
+          "easing": {
+            "enum": [
+              "settle",
+              "reveal",
+              "glide",
+              "leave",
+              "linear",
+              "overshoot",
+              "ink",
+              "classic",
+              "spring-gentle",
+              "spring-bouncy",
+              "spring-snappy",
+              "on-twos",
+              "on-threes",
+              "flicker"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "required": true,
+            "type": "string"
+          },
+          "view": {
+            "anyOf": [
+              {
+                "const": "world",
+                "type": "string"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "maxItems": 4,
+                "minItems": 4,
+                "type": "array"
+              }
+            ],
+            "required": true
+          },
+          "zoom": {
+            "maximum": 1000,
+            "minimum": 1,
+            "type": "number"
+          }
+        },
+        "group": "maps"
+      },
+      "addMapPlace": {
+        "fields": {
+          "id": {
+            "required": true,
+            "type": "string"
+          },
+          "lat": {
+            "maximum": 90,
+            "minimum": -90,
+            "type": "number"
+          },
+          "lon": {
+            "maximum": 180,
+            "minimum": -180,
+            "type": "number"
+          },
+          "name": {
+            "required": true,
+            "type": "string"
+          }
+        },
+        "group": "maps"
+      },
+      "addMapRoute": {
+        "fields": {
+          "arrow": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "color": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "dash": {
+            "anyOf": [
+              {
+                "enum": [
+                  "dashed",
+                  "dotted"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "delay": {
+            "anyOf": [
+              {
+                "maximum": 20000,
+                "minimum": 0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "unit": "ms"
+          },
+          "duration": {
+            "anyOf": [
+              {
+                "maximum": 20000,
+                "minimum": 300,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "unit": "ms"
+          },
+          "from": {
+            "required": true,
+            "type": "string"
+          },
+          "id": {
+            "required": true,
+            "type": "string"
+          },
+          "path": {
+            "enum": [
+              "great-circle",
+              "straight"
+            ],
+            "type": "string"
+          },
+          "to": {
+            "required": true,
+            "type": "string"
+          },
+          "vehicle": {
+            "anyOf": [
+              {
+                "enum": [
+                  "plane",
+                  "rocket",
+                  "car",
+                  "ship"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "width": {
+            "anyOf": [
+              {
+                "maximum": 40,
+                "minimum": 0.5,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "unit": "px"
+          }
+        },
+        "group": "maps"
+      },
       "addModel3d": {
         "fields": {
           "height": {
@@ -5504,6 +5765,26 @@
         },
         "group": "arrange"
       },
+      "highlightCountries": {
+        "fields": {
+          "countries": {
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "required": true,
+            "type": "array"
+          },
+          "id": {
+            "required": true,
+            "type": "string"
+          },
+          "on": {
+            "type": "boolean"
+          }
+        },
+        "group": "maps"
+      },
       "importDesignMd": {
         "fields": {
           "markdown": {
@@ -5764,6 +6045,36 @@
           }
         },
         "group": "masters"
+      },
+      "removeMapPlace": {
+        "fields": {
+          "id": {
+            "required": true,
+            "type": "string"
+          },
+          "name": {
+            "required": true,
+            "type": "string"
+          }
+        },
+        "group": "maps"
+      },
+      "removeMapRoute": {
+        "fields": {
+          "from": {
+            "required": true,
+            "type": "string"
+          },
+          "id": {
+            "required": true,
+            "type": "string"
+          },
+          "to": {
+            "required": true,
+            "type": "string"
+          }
+        },
+        "group": "maps"
       },
       "removePage": {
         "aliases": [
@@ -9489,6 +9800,204 @@
           }
         },
         "group": "format"
+      },
+      "setMap": {
+        "fields": {
+          "colors": {
+            "type": "object"
+          },
+          "id": {
+            "required": true,
+            "type": "string"
+          },
+          "projection": {
+            "enum": [
+              "equal-earth",
+              "mercator"
+            ],
+            "type": "string"
+          },
+          "region": {
+            "anyOf": [
+              {
+                "const": "world",
+                "type": "string"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "maxItems": 4,
+                "minItems": 4,
+                "type": "array"
+              }
+            ]
+          },
+          "states": {
+            "type": "boolean"
+          }
+        },
+        "group": "maps"
+      },
+      "setMapCamera": {
+        "fields": {
+          "id": {
+            "required": true,
+            "type": "string"
+          },
+          "view": {
+            "anyOf": [
+              {
+                "anyOf": [
+                  {
+                    "const": "world",
+                    "type": "string"
+                  },
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "maxItems": 4,
+                    "minItems": 4,
+                    "type": "array"
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "required": true
+          },
+          "zoom": {
+            "maximum": 1000,
+            "minimum": 1,
+            "type": "number"
+          }
+        },
+        "group": "maps"
+      },
+      "setMapRoute": {
+        "fields": {
+          "arrow": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "color": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "dash": {
+            "anyOf": [
+              {
+                "enum": [
+                  "dashed",
+                  "dotted"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "delay": {
+            "anyOf": [
+              {
+                "maximum": 20000,
+                "minimum": 0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "unit": "ms"
+          },
+          "duration": {
+            "anyOf": [
+              {
+                "maximum": 20000,
+                "minimum": 300,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "unit": "ms"
+          },
+          "from": {
+            "required": true,
+            "type": "string"
+          },
+          "id": {
+            "required": true,
+            "type": "string"
+          },
+          "to": {
+            "required": true,
+            "type": "string"
+          },
+          "vehicle": {
+            "anyOf": [
+              {
+                "enum": [
+                  "plane",
+                  "rocket",
+                  "car",
+                  "ship"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "width": {
+            "anyOf": [
+              {
+                "maximum": 40,
+                "minimum": 0.5,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "unit": "px"
+          }
+        },
+        "group": "maps"
+      },
+      "setMapValues": {
+        "fields": {
+          "id": {
+            "required": true,
+            "type": "string"
+          },
+          "values": {
+            "anyOf": [
+              {
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "required": true
+          }
+        },
+        "group": "maps"
       },
       "setMediaClip": {
         "field_aliases": {
