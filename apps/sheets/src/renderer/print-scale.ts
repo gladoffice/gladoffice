@@ -15,6 +15,9 @@ export interface PrintAreaHeights {
   readonly repeatedHeightPt: number
   /// Body row heights in print order.
   readonly rowHeightsPt: readonly number[]
+  /// Floating charts and pictures down the body, from the first body row's top: a break
+  /// moves before one it would cut (keepVisualsWhole).
+  readonly visualsPt?: readonly Span[]
 }
 
 interface FitToPageInput {
@@ -75,13 +78,13 @@ export function countPages(areas: readonly PrintAreaHeights[], capacityPt: numbe
 export function pageStarts(
   area: PrintAreaHeights,
   capacityPt: number,
-  keep?: (index: number, pageStart: number) => number,
+  keep = keepAreaVisuals(area, capacityPt),
 ): number[] {
   const starts = [0]
   let used = area.repeatedHeightPt
   area.rowHeightsPt.forEach((row, index) => {
     if (used + row > capacityPt && used > area.repeatedHeightPt) {
-      const at = keep?.(index, starts.at(-1)!) ?? index
+      const at = keep ? keep(index, starts.at(-1)!) : index
       starts.push(at)
       used = area.repeatedHeightPt
       for (let moved = at; moved < index; moved += 1) used += area.rowHeightsPt[moved]!
@@ -89,6 +92,39 @@ export function pageStarts(
     used += row
   })
   return starts
+}
+
+/// Where floating visuals sit down an area's body (`visualsPt`): their anchor row's top in
+/// `rowTopPt` less `bodyTopPt`, plus their offset, in pt (px × 0.75). One on a title row
+/// repeats with it and moves no break.
+export function bodySpans(
+  visuals: readonly { fromRow: number; offsetYPx: number; heightPx: number }[],
+  rowTopPt: ReadonlyMap<number, number>,
+  bodyTopPt: number,
+): Span[] {
+  const px = (value: number) => (Number.isFinite(value) && value > 0 ? value * 0.75 : 0)
+  return visuals.flatMap((visual) => {
+    const top = (rowTopPt.get(visual.fromRow) ?? -1) - bodyTopPt
+    const start = top + px(visual.offsetYPx)
+    return top < 0 ? [] : [{ start, end: start + px(visual.heightPx) }]
+  })
+}
+
+/// The break rule of an area's own visuals, the one print-pages.ts applies to the laid-out page.
+function keepAreaVisuals(
+  area: PrintAreaHeights,
+  capacityPt: number,
+): ((index: number, pageStart: number) => number) | undefined {
+  const spans = area.visualsPt
+  if (!spans?.length) return undefined
+  const edges: number[] = []
+  let top = 0
+  for (const row of area.rowHeightsPt) {
+    edges.push(top)
+    top += row
+  }
+  return (index, pageStart) =>
+    keepVisualsWhole(edges, index, pageStart, spans, capacityPt - area.repeatedHeightPt)
 }
 
 /// A run of a page's length (px from the area's edge): a floating chart or picture.

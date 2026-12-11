@@ -496,6 +496,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
       { key: 'out', description: 'directory for the PNGs', required: true },
       'page',
       'password',
+      { key: 'markup', choices: ['all', 'none'], description: '.docx: none, final text (all)' },
       {
         key: 'time',
         kind: 'number',

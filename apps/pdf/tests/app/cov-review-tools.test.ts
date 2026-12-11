@@ -139,16 +139,19 @@ it('text box tool places a default-size box with the style fill and opens its ed
   expect(live()).toHaveLength(0);
 });
 
-it('callout tool draws a text box with a leader line in the stroke colour', async () => {
+it('callout tool draws a clear box with a dark border and a leader line', async () => {
   await open('blank');
-  annotationStore.getState().setStyle({ strokeColor: '#008800' });
+  annotationStore.getState().setStyle({ strokeColor: '#008800', fillColor: '#fff3c4' });
   const layer = drawLayer('callout');
   drag(layer, [200, 100], [380, 160]);
   await committed(1);
   const callout = (await saved())[0]!;
   expect(callout.subtype).toBe(ANNOT.FREETEXT);
   expect(callout.rect).toMatchObject({ left: 200, right: 380, top: H - 100, bottom: H - 160 });
-  expect(rgbToHex(callout.color)).toBe('#008800');
+  // a FreeText's /C is its fill: none, as pdf_textbox_add's callout
+  expect(callout.color ?? null).toBeNull();
+  expect(callout.interiorColor ?? null).toBeNull();
+  expect(callout.strokeWidth).toBeGreaterThanOrEqual(1);
   const text = savedText();
   expect(text).toMatch(/\/IT\s*\/FreeTextCallout/);
   expect(text).toMatch(/\/CL\s*\[/);

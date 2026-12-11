@@ -434,8 +434,10 @@ Markup still printed the comments).
   preview laid out in another view, switches the view, exports and puts the view back;
   without `markup` the export keeps the view the editor shows. It is not one of the `pdf`
   group's Batch convert settings.
-- The CLI's `convert --to pdf` of a `.docx` takes `--markup all|none` (MCP `convert`:
-  `markup`). The default is `all`, so a PDF made for review hides nothing: in the editor
+- The CLI's `convert --to pdf` and `render` of a `.docx` take `--markup all|none` (MCP
+  `convert` and `render`: `markup`), so the pages an agent checks are the PDF's; another
+  file given `--markup` is a usage error (`packages/cli/tests/render-markup.test.ts`: `render
+passes --markup to a Word file's PDF and refuses it elsewhere`). The default is `all`, so a PDF made for review hides nothing: in the editor
   that is Review › All Markup, then Print or Export PDF (in Print Layout the comments and
   deletions print as balloons in the markup strip, insertions underlined in the text, as
   Word prints All Markup). A document with tracked changes opens in Simple Markup, as in

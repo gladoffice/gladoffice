@@ -116,7 +116,11 @@ is one tagged history entry like the tools above.
   from at least 2), `pdf_textbox_add` (FreeText; with `pointTo` a callout whose
   line runs from that point to a knee 20 points left of the box, as the Callout
   tool draws it) and `pdf_stamp_add` (text stamp) create the same annotations as
-  the drawing tools;
+  the drawing tools. Both callouts are a clear box: a FreeText's `/C` is its fill,
+  so neither writes one, and the border and line take the text colour (dark by
+  default); until 2026-12-11 the Callout tool wrote the stroke colour as `/C` and
+  filled its box with it (`apps/pdf/tests/app/cov-review-tools.test.ts`: `callout
+tool draws a clear box with a dark border and a leader line`);
   `pdf_annotation_remove` deletes one named, unlocked annotation that is not a
   form widget, link, popup or redaction mark. `pdf_annotation_update` changes
   such an annotation as the annotation properties panel does

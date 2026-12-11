@@ -87,6 +87,27 @@ describe('sheet apply: the trial ops', () => {
     expect(formats.B15?.numberFormat).toBeUndefined()
   })
 
+  it("addPivot's data field names a number format styles.xml has", async () => {
+    const out = await budget()
+    const accounting = '_(* #,##0.00_);_(* (#,##0.00);_(* "-"??_);_(@_)'
+    const values = [
+      { field: 'Actual', agg: 'sum', numFmt: accounting },
+      { field: 'Actual', agg: 'max', numFmt: '#,##0.0 "kr"' },
+      { field: 'Actual', agg: 'min', numFmt: '0.00' },
+    ]
+    const r = await apply(out, [{ ...PIVOT, columnField: undefined, values }])
+    expect(r.code, r.stdout).toBe(0)
+    const table = await part(out, 'xl/pivotTables/pivotTable1.xml')
+    const ids = [...table.matchAll(/<dataField\b[^>]*?(?:numFmtId="(\d+)")?\/>/g)].map((m) => m[1])
+    expect(ids).toHaveLength(3)
+    expect(ids[2]).toBe('2')
+    const styles = await part(out, 'xl/styles.xml')
+    const code = (id: string | undefined) =>
+      new RegExp(`<numFmt numFmtId="${id}" formatCode="([^"]*)"`).exec(styles)?.[1]
+    expect(code(ids[0])).toBe(accounting.replaceAll('"', '&quot;'))
+    expect(code(ids[1])).toBe('#,##0.0 &quot;kr&quot;')
+  })
+
   it('addPivot and listRef take a sheet-qualified range', async () => {
     const out = await budget()
     const r = await apply(out, [

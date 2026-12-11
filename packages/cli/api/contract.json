@@ -516,6 +516,7 @@
         "cols": "value",
         "every": "value",
         "grid": "switch",
+        "markup": "value",
         "out": "value",
         "page": "value",
         "password": "value",
@@ -528,7 +529,7 @@
         "time": "value",
         "transitions": "switch"
       },
-      "usage": "render <file.pdf|.pptx|.glad|.docx|.xlsx> --out <dir> [--page n] [--time ms | --every ms | --around ms [--step ms] [--span ms]] [--scale n] [--grid [--cols n] [--tile px]] [--rulers [--ruler-grid]] [--password <pw>]"
+      "usage": "render <file.pdf|.pptx|.glad|.docx|.xlsx> --out <dir> [--page n] [--time ms | --every ms | --around ms [--step ms] [--span ms]] [--scale n] [--grid [--cols n] [--tile px]] [--rulers [--ruler-grid]] [--password <pw>] [--markup all|none]"
     },
     "setup": {
       "options": {
@@ -1063,6 +1064,13 @@
       },
       "grid": {
         "type": "boolean"
+      },
+      "markup": {
+        "enum": [
+          "all",
+          "none"
+        ],
+        "type": "string"
       },
       "out": {
         "type": "string"
@@ -33755,6 +33763,13 @@
         },
         "grid": {
           "type": "boolean"
+        },
+        "markup": {
+          "enum": [
+            "all",
+            "none"
+          ],
+          "type": "string"
         },
         "out": {
           "required": true,

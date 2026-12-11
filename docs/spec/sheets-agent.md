@@ -312,7 +312,12 @@ From the documents-and-sheets trial (2026-12-11). No feature switch: these fix e
   definition carries `rowHeaderCaption` and `colHeaderCaption` with the field names, so Excel
   shows the same words where it would say Row Labels and Column Labels.
 - **Pivot number format.** A value's `numFmt` is applied to every value cell of the pivot,
-  grand totals included, with or without a column field.
+  grand totals included, with or without a column field. The pivot's data field names the
+  same format: a built-in one by its id, any other by the `<numFmt>` it adds to
+  `xl/styles.xml` (or finds there), so Excel's refresh keeps it; until 2026-12-11 the
+  accounting format named id 164 with no such entry, and other formats fell back to General
+  (`packages/cli/tests/xlsx-trial-ops.test.ts`: `addPivot's data field names a number format
+styles.xml has`).
 - **References to another sheet.** `addPivot.sourceRange` and a `listRef` data validation's
   `range` take `Sheet!A1:E10` and `'Sheet name'!A1:E10`. The pivot reads its source from that
   sheet (a sheet named both ways must agree with the op's `sheet`); the list keeps the sheet in
