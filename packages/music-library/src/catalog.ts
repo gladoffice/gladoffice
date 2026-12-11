@@ -139,7 +139,10 @@ export function withListedShards(
   listed: readonly Pick<LibraryCatalog, 'authors' | 'nameLangs' | 'pieces'>[],
 ): LibraryCatalog {
   if (!listed.length) return served
-  const { shards: _, ...joined } = withShards(served, listed)
+  const { shards: _, pieces, ...rest } = withShards(served, listed)
+  // the Default order lists the classical pieces first (Library view, Sort)
+  const own = served.pieces.length
+  const joined = { ...rest, pieces: [...pieces.slice(own), ...pieces.slice(0, own)] }
   const others = (served.shards ?? []).filter((shard) => !isListedShard(shard))
   return others.length ? { ...joined, shards: others } : joined
 }

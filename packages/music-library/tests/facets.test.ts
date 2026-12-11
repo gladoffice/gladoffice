@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 // Facets and filters (docs/spec/music-library.md, Facets and Library view).
-import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { styleLabelKey, type LibraryCatalog, type LibraryPiece } from '../src/catalog'
 import {
@@ -16,10 +15,9 @@ import {
 } from '../src/facets'
 import { STYLE_PLACES } from '../src/places'
 import { en } from '../src/strings'
+import { servedCatalog } from './served'
 
-const real = JSON.parse(
-  readFileSync(new URL('../library/catalog.json', import.meta.url), 'utf8'),
-) as LibraryCatalog
+const real = servedCatalog()
 
 const piece = (id: string, values: Partial<LibraryPiece>): LibraryPiece => ({
   id,

@@ -21,7 +21,8 @@ import {
   type MusicDoc,
 } from '@gladoffice/music-core'
 import { readEvents, writeEvents } from '@gladoffice/music-core/file-text'
-import { classicalStyleId, pieceFile, type LibraryCatalog } from '../src/catalog'
+import { classicalStyleId, pieceFile } from '../src/catalog'
+import { servedCatalog, servedSearch } from './served'
 import { readIndex, writeIndex } from '../scripts/library-files'
 import { labelled } from '../scripts/tags'
 import {
@@ -417,9 +418,7 @@ describe('classical pieces', () => {
   })
 
   it('classical pieces are in the catalogue with their composer as author', () => {
-    const catalog = JSON.parse(
-      readFileSync(join(PACKAGE, 'library', 'catalog.json'), 'utf8'),
-    ) as LibraryCatalog
+    const catalog = servedCatalog()
     const metas = classicalMetas()
     expect(metas.map((meta) => meta.id)).toContain(ID)
     for (const meta of metas) {
@@ -471,9 +470,7 @@ describe('classical pieces', () => {
   })
 
   it("a classical description is the listener's, with the source note kept beside it", () => {
-    const { descriptions } = JSON.parse(
-      readFileSync(join(PACKAGE, 'library', 'search.json'), 'utf8'),
-    ) as { descriptions: Record<string, string> }
+    const { descriptions } = servedSearch()
     const archive = /PDMX|MuseScore|Mutopia|OpenScore|measure ordinals|\(CC0\)|public-domain\)/
     for (const meta of classicalMetas()) {
       expect(meta.sourceNote?.trim(), meta.id).toBeTruthy()
@@ -484,9 +481,7 @@ describe('classical pieces', () => {
   })
 
   it('classical key corrections are listed in the record and change no notes', () => {
-    const catalog = JSON.parse(
-      readFileSync(join(PACKAGE, 'library', 'catalog.json'), 'utf8'),
-    ) as LibraryCatalog
+    const catalog = servedCatalog()
     const keyOf = (id: string) => catalog.pieces.find((p) => p.id === id)!.key
     expect(keyOf('classical-beethoven-moonlight-1')).toBe('C# minor')
     expect(keyOf('classical-beethoven-moonlight-3')).toBe('C# minor')

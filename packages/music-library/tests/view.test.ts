@@ -8,26 +8,25 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { composersText, freeLicenseOf, parseMusicFile } from '@gladoffice/music-core'
 import { modelOf } from '@gladoffice/platform/author-model'
 import MusicLibrary from '../src/MusicLibrary.svelte'
-import type { LibraryCatalog, LibrarySearchData } from '../src/catalog'
 import { LibraryFiles } from '../src/files'
 import { lengthBand, tempoBand } from '../src/facets'
 import { sortPieces } from '../src/sort'
 import { FakePlayer } from './fake-player.svelte'
+import {
+  LIBRARY as root,
+  diskFiles as files,
+  servedCatalog,
+  servedNames,
+  servedSearch,
+} from './served'
 
-/** the package's own files, as the view would fetch them */
-const root = join(import.meta.dirname, '..', 'library')
-const files = () =>
-  new LibraryFiles(
-    async (url) =>
-      new Response(readFileSync(join(root, decodeURIComponent(url.split('/library/')[1]!)))),
-  )
-const catalog = JSON.parse(readFileSync(join(root, 'catalog.json'), 'utf8')) as LibraryCatalog
+const catalog = servedCatalog()
 /** the title's total counts the shards' pieces too (Collections, Video scores) */
 const total = (
   catalog.pieces.length + (catalog.shards ?? []).reduce((n, shard) => n + shard.pieces, 0)
 ).toLocaleString('en')
 /** the pieces' own tags, which search.json holds (Served files) */
-const { tags } = JSON.parse(readFileSync(join(root, 'search.json'), 'utf8')) as LibrarySearchData
+const { tags } = servedSearch()
 const tagged = (tag: string) => catalog.pieces.filter((p) => tags?.[p.id]?.includes(tag)).length
 const popular = sortPieces(catalog, catalog.pieces, 'popularity', 'en')
 
@@ -140,7 +139,7 @@ describe('library view', () => {
     const pieces = catalog.pieces.filter((p) => p.style === 'lofi')
     const english = rows().map((r) => r.querySelector('.ml-name-text')!.textContent)
     await view.rerender({ lang: 'fr' })
-    const names = JSON.parse(readFileSync(join(root, 'i18n/fr.json'), 'utf8')).pieces
+    const names = servedNames('fr').pieces
     const expected = sortPieces(catalog, pieces, 'name', 'fr', names).map(
       (p) => names[p.id]?.[0] ?? p.name,
     )

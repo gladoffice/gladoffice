@@ -7,7 +7,6 @@ import { cleanup, fireEvent, render, waitFor } from '@testing-library/svelte'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { LANGS } from '@gladoffice/i18n'
 import MusicLibrary from '../src/MusicLibrary.svelte'
-import type { LibraryCatalog } from '../src/catalog'
 import { composerName, type ComposerTranslations } from '../src/composers'
 import { LibraryFiles } from '../src/files'
 import { loadComposerNames } from '../src/load-composers'
@@ -17,6 +16,7 @@ import { sortPieces } from '../src/sort'
 import { composersJson, readRegistry, traditionalComposers } from '../scripts/composers'
 import { AWAITING_TRANSLATORS } from './awaiting-translators'
 import { FakePlayer } from './fake-player.svelte'
+import { servedCatalog } from './served'
 
 const root = join(import.meta.dirname, '..')
 const library = join(root, 'library')
@@ -25,7 +25,7 @@ const files = () =>
     async (url) =>
       new Response(readFileSync(join(library, decodeURIComponent(url.split('/library/')[1]!)))),
   )
-const catalog = JSON.parse(readFileSync(join(library, 'catalog.json'), 'utf8')) as LibraryCatalog
+const catalog = servedCatalog()
 const registry = readRegistry()
 const translations = (lang: string) =>
   JSON.parse(
