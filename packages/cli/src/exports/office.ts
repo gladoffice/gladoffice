@@ -83,7 +83,12 @@ export async function officePdf(
       ? await (await import('../formats/xlsx-formulas')).withEngineValues(path, readInput(path))
       : readInput(path)
   const sheets = kind === 'sheets' ? await printedSheets(path, opts.sheet) : undefined
-  const { made, bytes } = await pagePdf<{ bytes: number; notes: string[]; parts?: number[] }>(
+  const { made, bytes } = await pagePdf<{
+    bytes: number
+    notes: string[]
+    parts?: number[]
+    printed?: string[]
+  }>(
     executable,
     kind,
     input,
@@ -93,19 +98,21 @@ export async function officePdf(
     { ...(opts.onProgress ? { onProgress: opts.onProgress } : {}), stallMs: OPEN_WAIT_MS },
   )
   if (!made.parts) return { bytes, notes: made.notes }
-  return { bytes: await joinPdfs(bytes, made.parts), notes: made.notes, sheets }
+  const joined = made.parts.length === 1 ? bytes : await joinPdfs(bytes, made.parts)
+  return { bytes: joined, notes: made.notes, sheets: made.printed ?? [] }
 }
 
 /**
- * The sheets a workbook's PDF prints, in tab order: `sheet` alone, else every visible one,
- * as Excel's Entire workbook (conversions.md, Word and Excel to PDF, Which sheets).
+ * The sheets a workbook's PDF prints, in tab order: `sheet` alone, else every visible
+ * worksheet, as Excel's Entire workbook (conversions.md, Word and Excel to PDF, Which
+ * sheets); chart sheets are left out, as the CSV and HTML exports leave them.
  */
 async function printedSheets(path: string, sheet: string | undefined): Promise<string[]> {
   const { withOpenWorkbook, pickSheet } = await import('../formats/xlsx')
   return withOpenWorkbook(path, async (_client, wb) =>
     sheet !== undefined
       ? [pickSheet(wb, sheet).name]
-      : wb.sheets.filter((s) => s.hidden !== true).map((s) => s.name),
+      : wb.sheets.filter((s) => s.hidden !== true && !s.chartSheet).map((s) => s.name),
   )
 }
 

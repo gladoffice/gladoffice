@@ -162,14 +162,42 @@ describe('Sheets workspace control hooks', () => {
       writer,
       () => false,
     )
-    await hooks.exportAs('pdf', { settings: { sheet: 'Total' } })
-    expect(f.workbook.getActiveSheet().getSheetName()).toBe('Total')
-    expect(f.formula.executeCalculation).toHaveBeenCalled()
-    expect(f.formula.onCalculationResultApplied).toHaveBeenCalled()
+    const pdf = await hooks.exportAs('pdf', { settings: { sheet: 'Total' } })
+    expect(pdf.notices).toBeUndefined()
     expect((render.mock.calls.at(-1)![0] as WorkbookExportPdfRequest).html).toContain('grand')
+    // the user is left on their own sheet
+    expect(f.workbook.getActiveSheet().getSheetName()).toBe('Data')
+    expect(f.formula.executeCalculation).toHaveBeenCalledTimes(1)
+    expect(f.formula.onCalculationResultApplied).toHaveBeenCalledTimes(1)
+    // the next sheet of the same export is not recalculated again
+    await hooks.exportAs('pdf', { settings: { sheet: 'Data' } })
+    expect(f.formula.executeCalculation).toHaveBeenCalledTimes(1)
     await expect(hooks.exportAs('pdf', { settings: { sheet: 'Nope' } })).rejects.toMatchObject({
       code: 'invalid',
     })
+  })
+
+  it('a PDF whose formulas do not settle in 30 seconds prints what there is and says so', async () => {
+    vi.stubGlobal('document', {})
+    const f = fixture()
+    f.formula.onCalculationResultApplied.mockReturnValue(new Promise<void>(() => {}))
+    const hooks = sheetsControlHooks(
+      () => appActions(f),
+      writer,
+      () => false,
+    )
+    // the 30-second wait runs out at once; Univer's own timers keep their time
+    const realTimeout = globalThis.setTimeout
+    const timeout = vi
+      .spyOn(globalThis, 'setTimeout')
+      .mockImplementation(((run: () => void, ms?: number) =>
+        realTimeout(run, ms === 30_000 ? 0 : ms)) as typeof setTimeout)
+    try {
+      const pdf = await hooks.exportAs('pdf')
+      expect(pdf.notices?.[0]).toContain('30 seconds')
+    } finally {
+      timeout.mockRestore()
+    }
   })
 
   it('the workspace control exports the visible sheets as one HTML page', async () => {

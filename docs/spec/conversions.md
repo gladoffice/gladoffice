@@ -1523,15 +1523,25 @@ pages (`print-pages.ts`). Nothing is re-implemented in the CLI.
   workbook does not have answers `sheet_not_found` with the sheet list (`detail.sheets`), as `--sheet` does for CSV. The page asks the
   editor for one sheet at a time (`exportAs('pdf', { settings: { sheet } })`, which makes
   that sheet the active one first) and the CLI joins the PDFs in order (pdf-lib); `detail.sheets`
-  names what was printed. Test (`office-export.test.ts`): `an Excel PDF holds every visible
-sheet in order, and --sheet one`.
+  names what was printed. Chart sheets are left out of the default, as the CSV and HTML
+  exports leave them. Of several sheets, one the editor cannot lay out (an empty one, one
+  it does not have) is left out with an `editor_notice` warning naming it, never failing
+  the rest; a single sheet that cannot be laid out fails as before. The user's own active
+  sheet is the active one again after each export. Test (`office-export.test.ts`): `an
+Excel PDF holds every visible sheet in order, and --sheet one`.
 - **Formula results are settled before the layout (trial, 2026-12-11).** The editor computes
   formulas in the background as the workbook loads, so an export that read the grid at once
   printed some results and left others blank, depending on the machine's load. The agent
   export (`exportAs`) now, after the full load and in Automatic calculation, recalculates the
   workbook and waits until the results are applied (`onCalculationResultApplied`), then lays
-  the sheet out; in Manual calculation it prints what the grid shows, as Excel does. Test
-  (`office-export.test.ts`): `an Excel PDF exported twice prints the same formula results`.
+  the sheet out; in Manual calculation it prints what the grid shows, as Excel does. It
+  recalculates once per open workbook (a PDF of several sheets once, and RAND or NOW in the
+  open app change once at most) and waits at most 30 seconds: then it prints what the grid
+  has and says so (`notices` of `exportAs`, an `editor_notice` warning in the CLI). Tests
+  (`office-export.test.ts`): `an Excel PDF exported twice prints the same formula results`;
+  (`apps/sheets/tests/control-hooks.test.ts`): `a PDF of a named sheet makes it the active
+one and recalculates before the layout`, `a PDF whose formulas do not settle in 30 seconds
+prints what there is and says so`.
 - **Charts on the page (trial, 2026-12-11).** A page break, down or across, that would cut a
   floating chart or picture moves to before it when the visual fits on one page (Excel splits
   it; a chart read in halves is no use), so it prints whole; a visual larger than a page is

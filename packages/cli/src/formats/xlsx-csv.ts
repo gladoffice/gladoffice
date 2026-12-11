@@ -111,7 +111,9 @@ export async function sheetToCsv(
         ? displayText(value, numberFormat, date1904)
         : valueText(value, numberFormat, date1904, decimal)
     const others =
-      opts.sheet === undefined ? wb.sheets.filter((s) => s.name !== meta.name && !s.chartSheet) : []
+      opts.sheet === undefined
+        ? wb.sheets.filter((s) => s.name !== meta.name && !s.chartSheet && !s.hidden)
+        : []
     const columnStyles = new Map<number, number>()
     for (const span of meta.columnWidths ?? []) {
       if (span.styleIndex === undefined) continue

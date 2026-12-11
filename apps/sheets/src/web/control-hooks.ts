@@ -25,6 +25,9 @@ export const SHEETS_EXPORT_FORMATS: readonly SaveFormat[] = [
   { id: 'html', extensions: ['html'], mimeType: 'text/html' },
 ]
 
+const FORMULAS_PENDING =
+  'The formulas were still calculating after 30 seconds; the PDF shows the results the grid had then.'
+
 const opening = () => new AgentSurfaceError('stale', 'The workbook is still opening.')
 
 export function sheetsControlHooks(
@@ -57,11 +60,13 @@ export function sheetsControlHooks(
         if (!request) throw opening()
         if (typeof request === 'string') throw new AgentSurfaceError('invalid', request)
         // still loading: the caller may ask again (docs/spec/agent-rpc.md)
-        if ('loading' in request) throw new AgentSurfaceError('stale', request.loading) // a long sheet reports each page, which keeps the control's request alive
+        if ('loading' in request) throw new AgentSurfaceError('stale', request.loading)
+        // a long sheet reports each page, which keeps the control's request alive
         const { bytes } = await writer.renderPdf(request, (done, total) =>
           options?.onProgress?.({ done, total }),
         )
-        return file(request.fileName, bytes, 'application/pdf')
+        const pdf = file(request.fileName, bytes, 'application/pdf')
+        return request.formulasPending ? { ...pdf, notices: [FORMULAS_PENDING] } : pdf
       }
       if (format === 'csv' || format === 'tsv') {
         const request = actions().csvExportRequest(format)

@@ -30,7 +30,7 @@ import {
   type HeaderFooterPictureSlot,
 } from './print-settings'
 import { installedVisualFrames, type InstalledVisualFrame } from './visual-state'
-import type { LazyWorkbookState, UniverWorksheet } from './univer-state'
+import type { LazyWorkbookState, UniverRuntime, UniverWorksheet } from './univer-state'
 
 import type { PageLayoutContext } from './header-footer-apply'
 import { applyWorkbookTheme } from './workbook-theme'
@@ -381,26 +381,23 @@ export async function handleExportPdf(ctx: PageLayoutContext): Promise<boolean> 
 export async function activeSheetPdfRequest(
   ctx: PageLayoutContext,
   sheet?: string,
-): Promise<WorkbookExportPdfRequest | string | { loading: string }> {
+): Promise<PdfExportRequest | string | { loading: string }> {
   let reason = t('appPdfExportFailed')
   const notLoaded = t('appPdfNeedsFullLoad')
+  const runtime = ctx.univerRef.current
+  const workbook = runtime?.univerAPI.getActiveWorkbook()
+  const before = workbook?.getActiveSheet()
   try {
-    const runtime = ctx.univerRef.current
-    const workbook = runtime?.univerAPI.getActiveWorkbook()
     if (sheet !== undefined && workbook) {
       const target = workbook.getSheetByName(sheet)
       if (!target) return t('appNoSheetNamed', { name: sheet })
       // the sheet's charts lay out only while it is the active one (settledVisualFrames)
       workbook.setActiveSheet(target)
     }
-    // formulas are computed in the background as the workbook loads: the PDF prints their
-    // results, never the grid half-way (conversions.md, Word and Excel to PDF)
-    if (runtime && workbook && !isManualCalculation(runtime)) {
-      const formula = runtime.univerAPI.getFormula()
-      const applied = formula.onCalculationResultApplied()
-      calculateNow(runtime)
-      await applied
-    }
+    const settled =
+      runtime && workbook && ctx.lazyWorkbookRef.current?.flags.preloadComplete !== false
+        ? await settleFormulas(runtime)
+        : true
     const payload = await activeSheetPrintPayload(
       {
         ...ctx,
@@ -412,10 +409,43 @@ export async function activeSheetPdfRequest(
     )
     // no runtime or sheet yet: Univer is still making the workbook
     const opening = reason === notLoaded || reason === t('appActiveSheetUnavailable')
-    return payload ?? (opening ? { loading: reason } : reason)
+    if (!payload) return opening ? { loading: reason } : reason
+    return settled ? payload : { ...payload, formulasPending: true }
   } catch (error: unknown) {
     // layout errors (empty print area, oversized sheet, bad titles) name the cause
     return error instanceof Error ? error.message : reason
+  } finally {
+    // an agent's export leaves the user on their own sheet
+    if (before && workbook && workbook.getActiveSheet().getSheetId() !== before.getSheetId())
+      workbook.setActiveSheet(before)
+  }
+}
+
+/// A PDF request; `formulasPending`: the recalculation had not finished in SETTLE_MS.
+export type PdfExportRequest = WorkbookExportPdfRequest & { formulasPending?: boolean }
+
+/// How long an export waits for the recalculation before it prints what there is.
+const SETTLE_MS = 30_000
+/// The runtimes whose workbook was recalculated for an export: once each, so a PDF of
+/// several sheets recalculates once and RAND or NOW in the open app change once at most.
+const settledRuntimes = new WeakSet<UniverRuntime>()
+
+/// Formulas are computed in the background as the workbook loads: an agent's PDF prints
+/// their results, never the grid half-way (conversions.md, Formula results are settled).
+/// False when the results were not applied in time.
+async function settleFormulas(runtime: UniverRuntime): Promise<boolean> {
+  if (settledRuntimes.has(runtime) || isManualCalculation(runtime)) return true
+  settledRuntimes.add(runtime)
+  const applied = runtime.univerAPI.getFormula().onCalculationResultApplied()
+  calculateNow(runtime)
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const late = new Promise<false>((resolve) => {
+    timer = setTimeout(() => resolve(false), SETTLE_MS)
+  })
+  try {
+    return await Promise.race([applied.then(() => true), late])
+  } finally {
+    clearTimeout(timer)
   }
 }
 

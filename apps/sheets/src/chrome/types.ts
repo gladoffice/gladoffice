@@ -12,7 +12,8 @@ import type {
 } from '@gladoffice/xlsx-gateway/domain/chart-recommend'
 import type { ChartSeriesVisualState } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import type { ConsolidateConfig } from '../renderer/consolidate'
-import type { WorkbookExportCsvRequest, WorkbookExportPdfRequest } from '../shared/desktop-api'
+import type { WorkbookExportCsvRequest } from '../shared/desktop-api'
+import type { PdfExportRequest } from '../renderer/page-layout-actions'
 import type {
   AdvancedFilterColumn,
   AdvancedFilterCriteria,
@@ -174,7 +175,7 @@ export interface ChromeActions {
   /// bridge to write (the workspace control's export), or why they cannot be made; CSV
   /// and TSV are null without an active sheet; a workbook still loading gives `{ loading }`.
   /// `sheet`: the PDF of that sheet, made the active one first.
-  pdfExportRequest(sheet?: string): Promise<WorkbookExportPdfRequest | string | { loading: string }>
+  pdfExportRequest(sheet?: string): Promise<PdfExportRequest | string | { loading: string }>
   csvExportRequest(format?: 'csv' | 'tsv'): WorkbookExportCsvRequest | string | null
   /// Save As CSV, TSV or JSON: the request (JSON's writer loads on use), or why not, under
   /// a status that paints first.
