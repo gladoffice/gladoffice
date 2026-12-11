@@ -130,7 +130,8 @@ repeatHeaderRows?}`, `splitTable {row}` and `setTableCellFormat`'s `textDirectio
   in plain JavaScript, a JPEG through the local Chrome, Chromium or Edge `image apply`
   also uses (without one, only that op is rejected). A PNG keeps its colour chunks (`gAMA`,
   `cHRM`, `sRGB` and `iCCP`, byte for byte after IHDR; `withPngChunks`), so a
-  colour-managed viewer shows the kept pixels as before (a Display P3 screenshot stays P3). The whole picture is decoded, so
+  colour-managed viewer shows the kept pixels as before (a Display P3 screenshot stays P3); a
+  grey PNG is written grey with alpha, as a grey ICC profile describes grey samples only. The whole picture is decoded, so
   one over 64 megapixels (256 MB of pixels, a 16,000 px scan is 977 MB) is refused from its
   header before decoding, and the editor's Crop dialog crops it. Acceptance
   (`packages/cli/tests/docx-headless-tools.test.ts`):

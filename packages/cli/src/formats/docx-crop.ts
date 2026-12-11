@@ -58,7 +58,10 @@ export async function cropPicture(
         92,
       )
     else {
-      out = new Uint8Array(PNG.sync.write(kept))
+      // a grey source stays grey (with alpha): its iCCP may be a grey profile, which PNG allows
+      // only on grey samples (colour type in IHDR, byte 25; bit 2 is colour)
+      const grey = type === 'png' && (bytes[25]! & 2) === 0
+      out = new Uint8Array(PNG.sync.write(kept, grey ? { colorType: 4 } : {}))
       // pngjs hands the samples back as stored, not colour-managed as a canvas draws them, so
       // they keep the source's colour space (a Display P3 screenshot's iCCP)
       if (type === 'png') {
