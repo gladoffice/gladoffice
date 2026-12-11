@@ -189,7 +189,7 @@ export class StylesheetEditor {
     return internElement(this.fills, fillXml)
   }
 
-  private internNumberFormat(pattern: string): number {
+  internNumberFormat(pattern: string): number {
     const builtin = BUILTIN_NUMBER_FORMATS.get(pattern) ?? shortDateNumFmtId(pattern)
     if (builtin !== undefined) return builtin
     for (const entry of this.numFmts) {
