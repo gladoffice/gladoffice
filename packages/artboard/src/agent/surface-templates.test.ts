@@ -609,8 +609,9 @@ describe('artboard agent template tools', () => {
     // setWordArt, addSmartArt, setCamera) and the effects topic (AI parity, 2026-12-07): their
     // names and one topic line, the group summaries shortened first. 39,874 with svg_asset_search's
     // style and category filters (2026-12-08), back to 39,327 by dropping prompt and parameter
-    // wording the tool texts already say; the budget is unchanged.
-    expect(bytes, `${bytes} UTF-8 bytes`).toBeLessThanOrEqual(39_502)
+    // wording the tool texts already say; the budget is unchanged. 39,557 with the maps group's
+    // eleven op names (owner decision, 2026-12-11, map-element.md 5), its summary shortened first.
+    expect(bytes, `${bytes} UTF-8 bytes`).toBeLessThanOrEqual(39_557)
   })
 })
 

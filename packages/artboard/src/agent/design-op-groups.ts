@@ -69,8 +69,7 @@ export const DESIGN_OP_GROUPS = [
   },
   {
     name: 'maps',
-    summary:
-      'maps from offline data: region, places, styled routes with vehicles, highlighted and valued countries, camera flights',
+    summary: 'maps: places, routes, countries, camera',
     ops: [
       'addMap',
       'setMap',
