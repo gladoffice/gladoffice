@@ -1553,7 +1553,10 @@ prints what there is and says so`.
 - **Charts on the page (trial, 2026-12-11).** A page break, down or across, that would cut a
   floating chart or picture moves to before it when the visual fits on one page (Excel splits
   it; a chart read in halves is no use), so it prints whole; a visual larger than a page is
-  still cut. The legend keeps its swatches and the gap between entries in the PDF: the print
+  still cut. Fit to page counts its pages down with the same moved breaks (each area's
+  floating visuals go into the count, `print-scale.ts`), so a fitted sheet prints on the pages
+  it was fitted to (`apps/sheets/tests/print-scale.test.ts`: `fit to page counts the page a
+kept chart adds`). The legend keeps its swatches and the gap between entries in the PDF: the print
   copies the legend's layout rules with the chart (`print-visuals.ts`), and its text reads
   `Planned Actual`, not `PlannedActual`. Tests (`apps/sheets/tests/print-pages.test.ts`):
   `a page break moves before a chart that fits on one page`, `a chart larger than a page is

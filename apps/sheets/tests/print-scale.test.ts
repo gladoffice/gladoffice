@@ -189,6 +189,20 @@ describe('fitToPageScale', () => {
     ).toBe(1)
   })
 
+  it('fit to page counts the page a kept chart adds', () => {
+    // a chart over rows 3 to 6 would be cut by the break before row 5; kept whole, it
+    // starts page 2 at row 3 and pushes rows 8 and 9 onto a third page
+    const plain = { repeatedHeightPt: 0, rowHeightsPt: rows(10, 100) }
+    const charted = { ...plain, visualsPt: [{ start: 350, end: 650 }] }
+    expect(countPages([plain], 500)).toBe(2)
+    expect(countPages([charted], 500)).toBe(3)
+    const fit = { printableWidthPt: 500, printableHeightPt: 500, fitToWidth: 0, fitToHeight: 2 }
+    expect(fitToPageScale({ ...fit, contentWidthPt: 100, areas: [plain] })).toBe(1)
+    const scale = fitToPageScale({ ...fit, contentWidthPt: 100, areas: [charted] })
+    expect(scale).toBeLessThan(1)
+    expect(countPages([charted], 500 / scale)).toBe(2)
+  })
+
   it('clamps at the 10% floor for absurd content', () => {
     expect(
       fitToPageScale({

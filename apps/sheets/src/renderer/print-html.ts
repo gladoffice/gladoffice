@@ -13,6 +13,7 @@ import { columnIndex, columnLabel } from '@gladoffice/xlsx-gateway/domain/cell-a
 import type { WorkbookExportPdfRequest } from '../shared/desktop-api'
 import type { HeaderFooterParts } from './edit-journal'
 import {
+  bodySpans,
   fitToPageScale,
   MAX_PRINT_SCALE,
   MIN_PRINT_SCALE,
@@ -180,9 +181,7 @@ export function printBorderWidthPt(style: number | undefined): number {
   }
 }
 
-/// OOXML paper-size code → Electron pageSize (custom sizes in inches).
-/// ECMA-376 §18.3.1.70: unmapped codes previously fell back to A4 and
-/// mis-scaled B4/B5/Folio/Statement output.
+/// OOXML paper-size code → Electron pageSize (custom sizes in inches; ECMA-376 §18.3.1.70).
 const PAPER_SIZES: Record<number, WorkbookExportPdfRequest['pageSize']> = {
   1: 'Letter',
   2: 'Letter',
@@ -420,16 +419,17 @@ export function buildSheetPrintPayload(
       rowTopPt.set(row, topPt)
       topPt += printedRowHeightPt
     }
-    areaHeights.push({ repeatedHeightPt, rowHeightsPt })
-
-    const overlays = visuals.visuals
-      .filter(
-        (visual) =>
-          visual.fromColumn >= area.startColumn &&
-          visual.fromColumn <= area.endColumn &&
-          rowTopPt.has(visual.fromRow),
-      )
-      .map((visual) => visualOverlayHtml(visual, area.startColumn, columnLeftPt, rowTopPt))
+    const anchored = visuals.visuals.filter(
+      (visual) =>
+        visual.fromColumn >= area.startColumn &&
+        visual.fromColumn <= area.endColumn &&
+        rowTopPt.has(visual.fromRow),
+    )
+    const visualsPt = bodySpans(anchored, rowTopPt, repeatedHeightPt)
+    areaHeights.push({ repeatedHeightPt, rowHeightsPt, visualsPt })
+    const overlays = anchored.map((visual) =>
+      visualOverlayHtml(visual, area.startColumn, columnLeftPt, rowTopPt),
+    )
 
     const colgroup = `<colgroup>${headings ? `<col class="hd" style="width:${rowHeaderPt}pt">` : ''}${columnWidthsPt
       .map((width) => `<col style="width:${round(width)}pt">`)
