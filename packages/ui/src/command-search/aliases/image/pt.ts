@@ -150,4 +150,12 @@ export default {
   'image.key.nudge': 'mover com setas, deslocar pelo teclado',
   'image.image.upscale':
     'ampliar com IA, melhorar imagem, aumentar resolução, super-resolução, aumentar nitidez, imagem em HD, tirar desfoque, reduzir pixelização',
+  'image.filter.blurBackground':
+    'desfoque de fundo, modo retrato, bokeh, profundidade de campo, foco no motivo, desfoque de lente, fundo desfocado',
+  'image.filter.removeScratches':
+    'tirar poeira, riscos, pontinhos, manchas, remover manchas, foto antiga, restaurar foto, reparar fotografia, digitalizar negativos, foto digitalizada',
+  'image.filter.smartDenoise':
+    'redução de ruído, tirar ruído, remover granulação, foto granulada, iso alto, pouca luz, foto noturna, ruído digital',
+  'image.filter.colorize':
+    'colorir foto, colorização por ia, preto e branco para colorido, dar cor, recuperar cores, fotografia antiga, cores de época, colorir automaticamente, restaurar cor',
 }

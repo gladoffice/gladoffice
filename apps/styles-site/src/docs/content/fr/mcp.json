@@ -147,7 +147,7 @@
   "cb44e0c36ca66907": "écraser le fichier de sortie s’il existe",
   "a57bb082e728a0cd": "webp",
   "028276b8e896dd02": "tableau JSON d’opérations sur l’image",
-  "278bb887c1eccb6b": "png jpg webp gif tif psd tga bmp",
+  "fa8850c5330968fe": "png jpg webp gif tif psd tga bmp ; obligatoire pour une image de plus de 4096 px",
   "34a46e3a5c2433a9": "jpg webp 1-100",
   "1f15fd73513321be": "Description textuelle d’une image : dimensions, calques (indices à partir du bas), sélection, historique et chemin de l’aperçu PNG (part preview joint l’image).",
   "4eca3d52a33b6ab9": "lire une seule partie",
@@ -401,5 +401,9 @@
   "8aac97f2b94f1c30": "Recherche des ressources SVG de GladOffice (icônes, illustrations, personnages) à partir de mots dans n’importe quelle langue, en limitant la recherche au style ou à la catégorie indiqués, le cas échéant. Chaque résultat contient id, name, tags, style, category, aspect et soit path (.svg), soit bundle (JSON avec le SVG dans assets[id]). Utilisez ensuite svg_asset_insert. Pour les personnages, priorité à humaaans, open-peeps, kenney-toon et kenney-shape.",
   "849676f17941602b": "Uniquement cette catégorie (people, animals, objects, vehicles, buildings, nature, symbols, tiles)",
   "e89b73df95e40e7c": "N’importe quelle langue",
-  "c74f2f65cbe6e1a1": "Uniquement ce style (flat-cut, mono-line, rounded-cartoon, shaded-game, isometric, hand-drawn, humaaans, open-peeps, kenney-toon, kenney-shape, pixel)"
+  "c74f2f65cbe6e1a1": "Uniquement ce style (flat-cut, mono-line, rounded-cartoon, shaded-game, isometric, hand-drawn, humaaans, open-peeps, kenney-toon, kenney-shape, pixel)",
+  "600f4109f9e33710": "Modifier une image par lot d’opérations répertoriées dans guide(\"image\") ; consulter d’abord guide(\"image\", <group>) pour connaître leurs champs. Le modèle de détourage fonctionne ici, de même que smartDenoise si le modèle de débruitage est installé. Les opérations de texte, d’OCR, d’agrandissement et d’animation sont refusées, tout comme les autres opérations que guide(\"image\") réserve à l’application. Une liste ops [] avec out effectue une conversion.",
+  "29dbcd08634b472c": "chemin du fichier .gladmusic de sortie, ou .mxl pour sa partition MusicXML",
+  "be6b2f6cad9a190c": "Copier un morceau de la bibliothèque musicale dans un nouveau fichier .gladmusic, ou au format MusicXML si out a l’extension .mxl : utiliser la partition source vérifiée si la bibliothèque en possède une, sinon exporter la partition du morceau.",
+  "d325f0d576ce5612": "not-ai ou modèles (Claude Fable 5.2, GPT 6.2 Astra…), tous les niveaux d’effort de raisonnement de chaque modèle"
 }

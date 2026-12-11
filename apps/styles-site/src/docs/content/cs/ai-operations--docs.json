@@ -11,7 +11,7 @@
   "c74ca2ed002d716b": "Přesune bloky za afterBlockIndex a zachová jejich vzájemné pořadí; -1 označuje začátek dokumentu.",
   "8d0124306c68ee0c": "Převede odstavce na položky seznamu (výchozí typ bullet); bloky nadpisů se nepřevádějí.",
   "c38710d48b548da9": "Převede položky seznamu zpět na běžné odstavce.",
-  "b185316b55c1ecfa": "Pouze obrázkové bloky (cíl nodeType \"image\"). Zadáte-li jediný rozměr, druhý se přizpůsobí v poměru. rotation udává otáčení ve stupních po směru hodinových ručiček.",
+  "2f762b0a84c514f0": "Pouze obrázky (pole nodeType parametru target má hodnotu \"image\"): obrázkové bloky a obrázky v textovém bloku; align platí pro obrázkové bloky. Zadáte-li jediný rozměr, druhý se přizpůsobí v poměru. rotation udává otáčení ve stupních po směru hodinových ručiček.",
   "f28b06d452a4d714": "Vloží pole obsahu za daný blok (after) (-1 = začátek dokumentu). Položky se načtou z aktuálních nadpisů; čísla stránek vypočítá Word při otevření. Bez nadpisů operace selže.",
   "39e37ee9e41a05b3": "Vloží pole aplikace Word do právě jednoho odstavce, standardně na jeho konec, pokud position nebo afterText neurčí jiné místo. args je instrukce za klíčovým slovem ({ SEQ Figure \\* ARABIC } odpovídá type \"SEQ\", args \"Figure \\* ARABIC\"). Zde se počítá SEQ (dosavadní počet viditelných polí s tímto identifikátorem + 1), REF/PAGEREF (odstavec označený záložkou, kterou vytvoří insertBookmark), DATE/TIME (aktuální datum či čas, formátovací maska \\@), MERGEFIELD («Name») a IF s doslovnými operandy. PAGE/NUMPAGES zobrazují \"1\". Ostatní pole potřebují result, tedy text zobrazovaný do aktualizace v aplikaci Word. Pole, která umí vypočítat jen Word, se označí k aktualizaci a při otevření souboru v aplikaci Word se přepočítají.",
   "c1ee32aa6b697c0b": "Přidá záložku právě jednomu odstavci, aby na něj mohla odkazovat pole REF/PAGEREF. Název (name) musí být jedinečný a mít nejvýše 40 znaků tvořených písmeny, číslicemi a podtržítky.",
@@ -82,5 +82,7 @@
   "d6f8c43664d714aa": "citace zdroje podle značky (listSources nebo addSource) uvnitř bloku",
   "6d6044858af4017f": "nadpis seznamu zdrojů a jeden odstavec na zdroj za blokem (při vynechání na konci dokumentu)",
   "fe6ee4a422963569": "položka rejstříku (pole XE Wordu) pro term uvnitř bloku; insertIndex vypíše označené pojmy",
-  "d56038dbdd7315d6": "seřazený rejstřík všech označených pojmů za blokem (při vynechání na konci dokumentu); čísla stránek doplní Word"
+  "d56038dbdd7315d6": "seřazený rejstřík všech označených pojmů za blokem (při vynechání na konci dokumentu); čísla stránek doplní Word",
+  "231dc8fd143371ad": "Změnit obrázek: nová data pro obrázkový blok na pozici blockIndex nebo pro obrázek s indexem pictureIndex (počítáno od 0) v textovém bloku na pozici blockIndex (url = místní cesta nebo data: URL obrázku png/jpg/gif). Obrázek si zachová šířku, obtékání i polohu.",
+  "881909ac3091b90c": "Obrázek › Oříznout: oříznutá část se z obrázku odstraní (JPEG se ořízne v místním prohlížeči Chrome, Chromium nebo Edge). U obrázku v textovém bloku se zadává pictureIndex jako u replacePicture; obrázek si zachová šířku, obtékání i polohu."
 }

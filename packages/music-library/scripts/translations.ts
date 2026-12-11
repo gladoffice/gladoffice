@@ -118,7 +118,8 @@ export function entryProblems(entry: BatchEntry, lang: string): string[] {
   const name = entry.name?.trim() ?? ''
   const description = entry.description?.trim() ?? ''
   if (!name) problems.push('empty name')
-  if (!description) problems.push('empty description')
+  // a classical piece with a name only has no English description to translate
+  if (!description && entry.source.description) problems.push('empty description')
   if (/[\n\r]/.test(name + description)) problems.push('a line break')
   if (/^["“«「].*["”»」]$/.test(name)) problems.push('quotes around the name')
   const cjk = lang === 'zh' || lang === 'ja' || lang === 'ko'

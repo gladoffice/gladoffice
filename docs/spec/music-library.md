@@ -1418,6 +1418,9 @@ Nobody translates in the coordinating session (AGENTS.md). Prepared for the tran
   description, style and moods for context, and the rules); `apply <dir>` writes
   `translations/<lang>.json`, rebuilds `library/i18n/` and generates zh-TW. A
   translation keeps the English source's hash, so a renamed piece is offered again.
+  A piece whose English description is empty (a classical piece with a name only) is
+  translated with its name alone: `apply` accepts an empty description for it, and still
+  refuses one for a piece whose English has a description.
 
 Classical names use the established title in each language's recordings, concert
 programmes and score editions (owner, 2026-10-27). Keep the original-language title
@@ -1702,6 +1705,7 @@ Translations (`packages/music-library/tests/translations.test.ts`):
 - `a translation is served only for the English it was made from, and zh-TW is generated`
 - `a translated name is still served when only its description changed`
 - `a finished batch entry is checked before it is applied`
+- `a classical piece with no English description is translated with its name alone`
 - `classical translations accept established original titles with movement and catalogue information`
 - `every classical piece has current names and descriptions in all six served languages`
 

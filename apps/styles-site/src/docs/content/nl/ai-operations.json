@@ -90,5 +90,6 @@
   "cc0f45362cd4cdce": "een handtekeningafbeelding op een pagina of in een handtekeningveld plaatsen",
   "3d7b04fe0c906898": "watermerken, kop- en voetteksten, paginanummers, Bates-nummers en achtergronden; een decoratie verwijderen",
   "476c0e61e73901c9": "documentinformatie (titel, auteurs, beschrijving, trefwoorden, taal en maker instellen of deze informatie verwijderen), bladwijzerstructuur en compressie; bijlagen toevoegen, opslaan en verwijderen; afbeeldingen extraheren",
-  "2f0afe64cec87dbe": "exacte tekst, gebieden of inhoud onder opgeslagen lakmarkeringen definitief verwijderen (niet toegestaan bij ondertekende PDF’s)"
+  "2f0afe64cec87dbe": "exacte tekst, gebieden of inhoud onder opgeslagen lakmarkeringen definitief verwijderen (niet toegestaan bij ondertekende PDF’s)",
+  "0854fcbb6a486765": "de achtergrond verwijderen of vervagen, vergroten of verbeteren, slimme ruisonderdrukking toepassen, een afbeelding als laag invoegen, tekst herkennen (OCR)"
 }

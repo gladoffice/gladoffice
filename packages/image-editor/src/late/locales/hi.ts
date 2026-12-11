@@ -63,9 +63,9 @@ export default {
   upscaleAsNewLayer:
     'स्मार्ट अपस्केल और सुधार के दौरान लेयर बदल गई, लॉक हो गई या हटा दी गई। नतीजा इसलिए नई लेयर पर है।',
   upscaling: 'बड़ा किया जा रहा है…',
-  colorize: 'Colorize',
-  colorizing: 'Colorizing…',
-  colorizeHasColour: 'The layer already has colour.',
+  colorize: 'रंग भरें',
+  colorizing: 'रंग भरे जा रहे हैं…',
+  colorizeHasColour: 'लेयर पहले से रंगीन है।',
   pixelArtOn: 'पिक्सेल आर्ट मोड चालू है',
   pixelGrid: 'पिक्सेल ग्रिड',
   pixelEraser: 'पिक्सेल',
@@ -128,8 +128,8 @@ export default {
   warpBend: 'मोड़',
   warpDistortH: 'क्षैतिज विकृति',
   warpDistortV: 'ऊर्ध्वाधर विकृति',
-  smartDenoise: 'Smart Denoise',
+  smartDenoise: 'स्मार्ट नॉइज़ रिडक्शन',
   denoiseAsNewLayer:
-    'The layer changed, was locked or was deleted while Smart Denoise ran, so the result is a new layer.',
-  denoising: 'Denoising…',
+    'स्मार्ट नॉइज़ रिडक्शन के दौरान लेयर बदल गई, लॉक हो गई या हटा दी गई। इसलिए नतीजा नई लेयर में है।',
+  denoising: 'नॉइज़ कम किया जा रहा है…',
 } satisfies Record<keyof typeof en, string>

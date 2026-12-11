@@ -203,7 +203,7 @@
   "cc4e7e0f07f6e8b7": "read: escribir aquí la vista previa PNG (por defecto, en la carpeta temporal del sistema)",
   "88950f6bcc839008": "apply: archivo JSON de operaciones o \"-\" para leer la entrada estándar; si se usa --out con una lista vacía ([]) o sin operaciones, solo se convierte el archivo",
   "825d8d043766a803": "apply: ejecutar las operaciones sin escribir",
-  "7f49045ce28bf953": "apply: escribir en este destino (.png .jpg .webp .gif .tif .psd .tga .bmp) en lugar de sobrescribir el original",
+  "b04d31e2d60079c9": "apply: escribir en este destino (.png .jpg .webp .gif .tif .psd .tga .bmp) en lugar de sobrescribir el original; obligatorio para una imagen reducida al abrirla (más de 4096 px)",
   "e4731e4123288dd9": "pictures: calidad de JPEG y de WebP con pérdida, 1-100 (por defecto, 90)",
   "cb44e0c36ca66907": "sobrescribir el archivo de salida si ya existe",
   "cf74dbe841eb7414": "Rellenar los marcadores {{key}} de una plantilla .docx, .pptx o .xlsx con los valores de un objeto JSON, o combinar correspondencia a partir de una matriz de registros.",
@@ -341,5 +341,7 @@
   "749853396dcbcc89": "export: opciones del cuadro de exportación, p. ej., {\"bitrate\":128} o {\"resolution\":720,\"fps\":30} (@file las lee de un archivo)",
   "20c6489df5f2745b": "una carpeta: guardar en ella todos los adjuntos; con attachment:<n> (desde 1), guardar solo ese adjunto en el archivo indicado",
   "9df7fa110b01c213": "permitir escribir en una carpeta no vacía y sobrescribir un archivo",
-  "71280016ac2204a8": "extract: extraer todos los archivos en esta carpeta o, con entry:<path>, escribir esa entrada (de cualquier tipo) en el archivo indicado"
+  "71280016ac2204a8": "extract: extraer todos los archivos en esta carpeta o, con entry:<path>, escribir esa entrada (de cualquier tipo) en el archivo indicado",
+  "32c51dfc73cf251e": "search: not-ai o modelos separados por comas (Claude Fable 5.2, GPT 6.2 Astra…), cada uno en todos los niveles de esfuerzo",
+  "6fe545963590fd0c": "Lee y edita un archivo de imagen con las operaciones de IA del editor: muestra sus dimensiones, capas, selección y colores como texto y una vista previa en PNG. Ejecuta las operaciones de image_apply en un solo lote y guarda con las opciones de la aplicación. Lee y escribe PNG, JPEG, WebP, GIF, TIFF, PSD, TGA y BMP (también lee AVIF). JPEG, WebP con pérdida, BMP y AVIF requieren Chrome, Chromium o Edge instalado localmente. Aquí se ejecuta el modelo de recorte, y también smartDenoise si está instalado el modelo de reducción de ruido. Se rechazan las operaciones de texto, OCR, ampliación y animación, y las demás que la guía de imágenes reserva a la aplicación."
 }

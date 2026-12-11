@@ -147,7 +147,7 @@
   "cb44e0c36ca66907": "דריסת קובץ פלט קיים",
   "a57bb082e728a0cd": "webp",
   "028276b8e896dd02": "מערך פעולות תמונה בפורמט JSON",
-  "278bb887c1eccb6b": "png jpg webp gif tif psd tga bmp",
+  "fa8850c5330968fe": "png jpg webp gif tif psd tga bmp; חובה לתמונה מעל 4096 px",
   "34a46e3a5c2433a9": "jpg webp 1-100",
   "1f15fd73513321be": "תמונה כתיאור טקסטואלי: גודל, שכבות (אינדקס מהשכבה התחתונה), בחירה, היסטוריה ונתיב לתצוגה מקדימה בפורמט PNG. קביעת part לערך preview מצרפת אותה.",
   "4eca3d52a33b6ab9": "חלק אחד",
@@ -401,5 +401,9 @@
   "8aac97f2b94f1c30": "מחפש נכסי SVG של GladOffice (סמלים, איורים ודמויות) לפי מילים בכל שפה. אם מציינים סגנון או קטגוריה, החיפוש מוגבל להם. כל תוצאה כוללת id, name, tags, style, category, aspect וכן path (.svg) או bundle (בפורמט JSON, עם SVG ב-assets[id]). לאחר מכן משתמשים ב-svg_asset_insert. בחיפוש דמויות אנושיות ניתנת עדיפות ל-humaaans, open-peeps, kenney-toon, kenney-shape.",
   "849676f17941602b": "רק הקטגוריה הזאת (people, animals, objects, vehicles, buildings, nature, symbols, tiles)",
   "e89b73df95e40e7c": "בכל שפה",
-  "c74f2f65cbe6e1a1": "רק הסגנון הזה (flat-cut, mono-line, rounded-cartoon, shaded-game, isometric, hand-drawn, humaaans, open-peeps, kenney-toon, kenney-shape, pixel)"
+  "c74f2f65cbe6e1a1": "רק הסגנון הזה (flat-cut, mono-line, rounded-cartoon, shaded-game, isometric, hand-drawn, humaaans, open-peeps, kenney-toon, kenney-shape, pixel)",
+  "600f4109f9e33710": "עריכת תמונה באמצעות אצוות פעולות מתוך guide(\"image\"). תחילה יש לקרוא את guide(\"image\", <group>) לפירוט השדות. מודל הסרת הרקע פועל כאן, וכך גם smartDenoise אם מותקן מודל הפחתת הרעש. פעולות טקסט, OCR, הגדלה והנפשה נדחות, וכך גם יתר הפעולות ש-guide(\"image\") מייעד ליישום. כדי להמיר פורמט משתמשים ב-ops [] עם out.",
+  "29dbcd08634b472c": "נתיב פלט מסוג .gladmusic, או .mxl לפרטיטורה בפורמט MusicXML",
+  "be6b2f6cad9a190c": "העתקת יצירה מספריית המוזיקה לקובץ .gladmusic חדש. אם הנתיב שבפרמטר out מסתיים ב-.mxl, תישמר פרטיטורת MusicXML: פרטיטורת המקור המאומתת אם היא נמצאת בספרייה, ואחרת פרטיטורה שתופק מהיצירה.",
+  "d325f0d576ce5612": "not-ai או מודלים (Claude Fable 5.2, GPT 6.2 Astra…), כל אחד בכל רמות מאמץ ההסקה"
 }

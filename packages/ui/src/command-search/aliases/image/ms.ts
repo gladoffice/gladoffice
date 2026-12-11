@@ -153,4 +153,12 @@ export default {
   'image.key.nudge': 'alih dengan kekunci anak panah, anjak sedikit, gerak halus',
   'image.image.upscale':
     'tingkatkan resolusi, tajamkan imej, besarkan gambar, gambar kabur, imej pecah, upscale AI, imej hd, naikkan resolusi',
+  'image.filter.blurBackground':
+    'bokeh, mod potret, kabur latar, kedalaman medan, latar belakang kabur, kabur kanta, kaburkan belakang subjek',
+  'image.filter.removeScratches':
+    'buang habuk, calar, bintik, tompok, hilangkan cela, gambar lama, pulihkan foto, baiki gambar, imbas filem, foto imbasan',
+  'image.filter.smartDenoise':
+    'kurangkan hingar, nyahhingar ai, buang hingar, hilangkan bintik, foto berbiji, iso tinggi, kurang cahaya, foto malam',
+  'image.filter.colorize':
+    'warnakan dengan ai, tambah warna, foto hitam putih jadi berwarna, pewarnaan automatik, pulihkan warna, gambar lama, warnakan foto, tukar kepada warna, baiki warna',
 }

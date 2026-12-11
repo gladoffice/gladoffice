@@ -163,4 +163,12 @@ export default {
     'déplacer avec les flèches, décaler d’un pixel, déplacer la sélection d’un cran',
   'image.image.upscale':
     'agrandir une image, augmenter la résolution, améliorer la netteté, agrandissement par IA, super-résolution, réduire le flou, dépixelliser',
+  'image.filter.blurBackground':
+    'bokeh, mode portrait, flou de portrait, profondeur de champ, arrière-plan flou, flou d’objectif, fond flou',
+  'image.filter.removeScratches':
+    'poussière, rayures, taches, points blancs, dépoussiérage, vieille photo, restaurer une photo, réparer une photo, film numérisé, tirage scanné',
+  'image.filter.smartDenoise':
+    'réduction du bruit, débruiter, débruitage ia, supprimer le bruit, enlever le grain, iso élevé, faible luminosité, photo de nuit',
+  'image.filter.colorize':
+    'colorisation, coloriser par ia, mettre en couleur, photo noir et blanc en couleur, ajouter des couleurs, colorier une photo, vieille photo, photo ancienne en couleur, restaurer les couleurs',
 }

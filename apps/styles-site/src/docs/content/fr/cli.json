@@ -203,7 +203,7 @@
   "cc4e7e0f07f6e8b7": "read : écrire ici l’aperçu PNG (par défaut : dossier temporaire du système)",
   "88950f6bcc839008": "apply : fichier JSON d’opérations ou \"-\" pour l’entrée standard ; avec --out, fournir [] ou ne pas fournir d’opération effectue uniquement la conversion",
   "825d8d043766a803": "apply : exécuter les opérations sans écrire",
-  "7f49045ce28bf953": "apply : écrire ici (.png .jpg .webp .gif .tif .psd .tga .bmp) plutôt que dans le fichier d’origine",
+  "b04d31e2d60079c9": "apply : écrire ici (.png .jpg .webp .gif .tif .psd .tga .bmp) plutôt que dans le fichier d’origine ; obligatoire pour une image réduite à l’ouverture (plus de 4096 px)",
   "e4731e4123288dd9": "pictures : qualité du JPEG et du WebP avec perte, 1-100 (par défaut : 90)",
   "cb44e0c36ca66907": "écraser le fichier de sortie s’il existe",
   "cf74dbe841eb7414": "Remplir les champs {{key}} d’un modèle .docx, .pptx ou .xlsx avec les valeurs d’un objet JSON, ou réaliser un publipostage à partir d’un tableau d’enregistrements.",
@@ -341,5 +341,7 @@
   "749853396dcbcc89": "export : choix de la boîte de dialogue d’export, p. ex. {\"bitrate\":128} ou {\"resolution\":720,\"fps\":30} (@file les lit dans un fichier)",
   "20c6489df5f2745b": "un dossier : y enregistrer toutes les pièces jointes ; avec attachment:<n> (à partir de 1), enregistrer cette seule pièce jointe dans le fichier indiqué",
   "9df7fa110b01c213": "autoriser l’écriture dans un dossier non vide et l’écrasement d’un fichier",
-  "71280016ac2204a8": "extract : extraire tous les fichiers dans ce dossier ou, avec entry:<path>, extraire cette entrée (de tout type) dans le fichier indiqué"
+  "71280016ac2204a8": "extract : extraire tous les fichiers dans ce dossier ou, avec entry:<path>, extraire cette entrée (de tout type) dans le fichier indiqué",
+  "32c51dfc73cf251e": "search: not-ai ou modèles séparés par des virgules (Claude Fable 5.2, GPT 6.2 Astra…), tous les niveaux d’effort de raisonnement de chaque modèle",
+  "6fe545963590fd0c": "Lire et modifier un fichier image avec les opérations IA de l’éditeur d’images : consulter sa taille, ses calques, sa sélection et ses couleurs sous forme de texte, avec un aperçu PNG, puis exécuter les opérations de l’outil image_apply en un seul lot et enregistrer avec les options de l’application. Formats d’entrée et de sortie : PNG, JPEG, WebP, GIF, TIFF, PSD, TGA et BMP (AVIF en entrée seulement). JPEG, WebP avec perte, BMP et AVIF nécessitent Chrome, Chromium ou Edge en local. Le modèle de détourage fonctionne ici, de même que smartDenoise si le modèle de débruitage est installé. Les opérations de texte, d’OCR, d’agrandissement et d’animation sont refusées, tout comme les autres opérations réservées à l’application selon le guide de l’image."
 }

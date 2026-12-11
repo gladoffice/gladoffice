@@ -147,7 +147,7 @@
   "cb44e0c36ca66907": "sovrascrive il file di destinazione se esiste già",
   "a57bb082e728a0cd": "webp",
   "028276b8e896dd02": "array JSON di operazioni sull’immagine",
-  "278bb887c1eccb6b": "png jpg webp gif tif psd tga bmp",
+  "fa8850c5330968fe": "png jpg webp gif tif psd tga bmp; obbligatorio per un'immagine oltre 4096 px",
   "34a46e3a5c2433a9": "jpg webp 1-100",
   "1f15fd73513321be": "Descrizione testuale di un’immagine: dimensioni, livelli (numerati dal basso), selezione, cronologia e percorso dell’anteprima PNG (il valore preview di part allega l’immagine).",
   "4eca3d52a33b6ab9": "solo una parte",
@@ -402,5 +402,9 @@
   "8aac97f2b94f1c30": "Cerca le risorse SVG di GladOffice (icone, illustrazioni e personaggi) usando parole in qualsiasi lingua. Se specifichi uno stile o una categoria, la ricerca si limita alla selezione. Ogni risultato contiene id, name, tags, style, category, aspect e path (.svg) oppure bundle (JSON con l’SVG in assets[id]). Usa poi svg_asset_insert. Per le persone hanno la precedenza humaaans, open-peeps, kenney-toon e kenney-shape.",
   "849676f17941602b": "solo questa categoria (people, animals, objects, vehicles, buildings, nature, symbols, tiles)",
   "e89b73df95e40e7c": "qualsiasi lingua",
-  "c74f2f65cbe6e1a1": "solo questo stile (flat-cut, mono-line, rounded-cartoon, shaded-game, isometric, hand-drawn, humaaans, open-peeps, kenney-toon, kenney-shape, pixel)"
+  "c74f2f65cbe6e1a1": "solo questo stile (flat-cut, mono-line, rounded-cartoon, shaded-game, isometric, hand-drawn, humaaans, open-peeps, kenney-toon, kenney-shape, pixel)",
+  "600f4109f9e33710": "Modifica un'immagine con un gruppo di operazioni elencate in guide(\"image\"): consultare prima guide(\"image\", <group>) per i campi. Il modello di scontorno funziona qui, così come smartDenoise se è installato il modello di riduzione del rumore. Sono rifiutate le operazioni su testo, OCR, ingrandimento e animazione, oltre alle altre che guide(\"image\") riserva all'app. ops [] con out effettua una conversione.",
+  "29dbcd08634b472c": "percorso del file .gladmusic di uscita, oppure .mxl per lo spartito MusicXML",
+  "be6b2f6cad9a190c": "Copia un brano della libreria musicale in un nuovo file .gladmusic; con un percorso .mxl in out, lo salva in MusicXML usando lo spartito sorgente verificato, se presente nella libreria, altrimenti esportandolo dal brano.",
+  "d325f0d576ce5612": "not-ai o modelli (Claude Fable 5.2, GPT 6.2 Astra…), ciascuno a tutti i livelli di ragionamento"
 }

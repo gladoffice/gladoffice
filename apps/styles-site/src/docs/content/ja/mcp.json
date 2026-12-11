@@ -147,7 +147,7 @@
   "cb44e0c36ca66907": "既存の出力ファイルを上書きします",
   "a57bb082e728a0cd": "webp",
   "028276b8e896dd02": "画像操作のJSON配列",
-  "278bb887c1eccb6b": "png jpg webp gif tif psd tga bmp",
+  "fa8850c5330968fe": "png jpg webp gif tif psd tga bmp；4096 pxを超える画像では必須",
   "34a46e3a5c2433a9": "jpg webp 1-100",
   "1f15fd73513321be": "画像をテキストで説明します。サイズ、レイヤー（下から数えたインデックス）、選択範囲、履歴、PNGプレビューのパスを返します。partにpreviewを指定すると、プレビュー画像が添付されます。",
   "4eca3d52a33b6ab9": "読み取る項目",
@@ -402,5 +402,9 @@
   "8aac97f2b94f1c30": "任意の言語のキーワードでGladOfficeのSVG素材（アイコン、イラスト、キャラクター）を検索します。スタイルやカテゴリを指定して絞り込めます。検索結果にはid、name、tags、style、category、aspectと、path（.svg）またはbundle（JSON形式で、SVGはassets[id]に格納）が含まれます。挿入にはsvg_asset_insertを使います。人物の検索ではhumaaans、open-peeps、kenney-toon、kenney-shapeが優先されます。",
   "849676f17941602b": "このカテゴリのみ（people、animals、objects、vehicles、buildings、nature、symbols、tiles）",
   "e89b73df95e40e7c": "任意の言語",
-  "c74f2f65cbe6e1a1": "このスタイルのみ（flat-cut、mono-line、rounded-cartoon、shaded-game、isometric、hand-drawn、humaaans、open-peeps、kenney-toon、kenney-shape、pixel）"
+  "c74f2f65cbe6e1a1": "このスタイルのみ（flat-cut、mono-line、rounded-cartoon、shaded-game、isometric、hand-drawn、humaaans、open-peeps、kenney-toon、kenney-shape、pixel）",
+  "600f4109f9e33710": "guide(\"image\")にある操作で画像を一括編集します。フィールドは先にguide(\"image\", <group>)で確認してください。切り抜きモデルはここで動作し、ノイズ除去モデルがインストール済みならsmartDenoiseも動作します。テキスト、OCR、拡大、アニメーションの操作、およびguide(\"image\")でアプリ専用とされるその他の操作は拒否されます。opsが[]でoutを指定すると形式を変換します。",
+  "29dbcd08634b472c": "出力先の.gladmusicパス。MusicXML楽譜の場合は.mxl",
+  "be6b2f6cad9a190c": "音楽ライブラリの曲を新しい.gladmusicファイルにコピーします。outに拡張子が.mxlのファイルを指定するとMusicXMLで出力します。ライブラリに検証済みの原譜があればそれを使用し、なければ曲から書き出します。",
+  "d325f0d576ce5612": "not-aiまたはモデル（Claude Fable 5.2、GPT 6.2 Astraなど）。各モデルの推論強度はすべて対象"
 }

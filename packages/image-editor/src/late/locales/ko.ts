@@ -61,9 +61,9 @@ export default {
   upscaleAsNewLayer:
     '스마트 확대 및 보정을 실행하는 동안 레이어가 변경되거나 잠기거나 삭제되어 결과를 새 레이어에 넣었습니다.',
   upscaling: '확대 중…',
-  colorize: 'Colorize',
-  colorizing: 'Colorizing…',
-  colorizeHasColour: 'The layer already has colour.',
+  colorize: '색 입히기',
+  colorizing: '색 입히는 중…',
+  colorizeHasColour: '레이어에 이미 색상이 있습니다.',
   pixelArtOn: '픽셀 아트 모드 켜짐',
   pixelGrid: '픽셀 격자',
   pixelEraser: '픽셀',
@@ -126,8 +126,8 @@ export default {
   warpBend: '굽히기',
   warpDistortH: '가로 왜곡',
   warpDistortV: '세로 왜곡',
-  smartDenoise: 'Smart Denoise',
+  smartDenoise: '스마트 노이즈 제거',
   denoiseAsNewLayer:
-    'The layer changed, was locked or was deleted while Smart Denoise ran, so the result is a new layer.',
-  denoising: 'Denoising…',
+    '스마트 노이즈 제거 중에 레이어가 변경되거나 잠기거나 삭제되어 결과를 새 레이어에 넣었습니다.',
+  denoising: '노이즈 제거 중…',
 } satisfies Record<keyof typeof en, string>

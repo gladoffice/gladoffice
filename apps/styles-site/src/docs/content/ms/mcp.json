@@ -147,7 +147,7 @@
   "cb44e0c36ca66907": "tulis ganti fail output sedia ada",
   "a57bb082e728a0cd": "webp",
   "028276b8e896dd02": "tatasusunan operasi imej dalam format JSON",
-  "278bb887c1eccb6b": "png jpg webp gif tif psd tga bmp",
+  "fa8850c5330968fe": "png jpg webp gif tif psd tga bmp; diperlukan bagi imej yang melebihi 4096 px",
   "34a46e3a5c2433a9": "jpg webp 1-100",
   "1f15fd73513321be": "Imej dalam bentuk teks: saiz, lapisan (indeks dikira dari bawah), pilihan, sejarah dan laluan fail pratonton PNG (nilai preview untuk part melampirkan fail itu).",
   "4eca3d52a33b6ab9": "satu bahagian",
@@ -402,5 +402,9 @@
   "8aac97f2b94f1c30": "Cari aset SVG GladOffice (ikon, ilustrasi, watak) menggunakan kata kunci dalam sebarang bahasa. Jika gaya atau kategori dinyatakan, carian terhad kepada gaya atau kategori tersebut. Hasil carian mengandungi id, name, tags, style, category, aspect serta path (.svg) atau bundle (JSON dengan SVG di assets[id]). Kemudian gunakan svg_asset_insert. Untuk imej orang, utamakan humaaans, open-peeps, kenney-toon dan kenney-shape.",
   "849676f17941602b": "kategori ini sahaja (people, animals, objects, vehicles, buildings, nature, symbols, tiles)",
   "e89b73df95e40e7c": "sebarang bahasa",
-  "c74f2f65cbe6e1a1": "gaya ini sahaja (flat-cut, mono-line, rounded-cartoon, shaded-game, isometric, hand-drawn, humaaans, open-peeps, kenney-toon, kenney-shape, pixel)"
+  "c74f2f65cbe6e1a1": "gaya ini sahaja (flat-cut, mono-line, rounded-cartoon, shaded-game, isometric, hand-drawn, humaaans, open-peeps, kenney-toon, kenney-shape, pixel)",
+  "600f4109f9e33710": "Sunting imej dengan kelompok operasi yang disenaraikan dalam guide(\"image\"); baca guide(\"image\", <group>) dahulu untuk melihat medannya. Model penyingkiran latar belakang berjalan di sini, begitu juga smartDenoise jika model pengurangan hingar dipasang. Operasi teks, OCR, pembesaran dan animasi serta operasi lain yang dikhususkan oleh guide(\"image\") untuk aplikasi akan ditolak. ops [] dengan out menukar format.",
+  "29dbcd08634b472c": "laluan output .gladmusic, atau .mxl untuk skor MusicXML",
+  "be6b2f6cad9a190c": "Salin karya daripada pustaka muzik ke dalam fail .gladmusic baharu, atau ke MusicXML jika out berakhir dengan .mxl. Gunakan skor sumber yang telah disahkan jika ada dalam pustaka; jika tiada, eksport daripada karya itu.",
+  "d325f0d576ce5612": "not-ai atau model (Claude Fable 5.2, GPT 6.2 Astra…), pada setiap tahap penaakulan bagi setiap model"
 }

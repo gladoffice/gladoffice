@@ -135,4 +135,10 @@ export default {
   'image.key.nudge': '用方向键微移，微调位置',
   'image.image.upscale':
     'AI放大, 超分辨率, 提高分辨率, 照片变清晰, 画质增强, 高清修复, 去模糊, 去像素化',
+  'image.filter.blurBackground': '背景虚化, 人像模式, 景深, 散景, 镜头虚化, 浅景深, 人像背景',
+  'image.filter.removeScratches':
+    '老照片修复, 去尘, 去划痕, 去斑点, 修复照片, 底片扫描, 胶片修复, 扫描照片, 去污点, 修复划伤',
+  'image.filter.smartDenoise': '去噪, 去噪点, 降噪, 去颗粒, 高感光度, 高ISO, 夜景照片, 暗光照片',
+  'image.filter.colorize':
+    '黑白照片上色, 老照片上色, AI上色, 黑白转彩色, 照片着色, 恢复色彩, 给照片加颜色, 自动上色, 彩色化',
 }

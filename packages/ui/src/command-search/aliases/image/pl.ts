@@ -154,4 +154,12 @@ export default {
   'image.key.nudge': 'przesuń strzałkami, przesuń o piksel, przesuń zaznaczenie o krok',
   'image.image.upscale':
     'powiększ obraz, popraw jakość obrazu, powiększanie AI, zwiększ rozdzielczość, superrozdzielczość, wyostrz obraz, usuń rozmycie, usuń pikselizację, obraz HD',
+  'image.filter.blurBackground':
+    'bokeh, tryb portretowy, głębia ostrości, rozmyte tło, rozmycie obiektywu, rozmycie za obiektem, rozmycie portretowe',
+  'image.filter.removeScratches':
+    'kurz, rysy, pyłki, plamki, usuwanie skaz, stare zdjęcie, renowacja zdjęcia, naprawa zdjęć, skan kliszy, skan odbitki',
+  'image.filter.smartDenoise':
+    'odszumianie ai, odszumianie, redukcja szumu, usuwanie szumów, usuwanie ziarna, wysokie iso, słabe światło, zdjęcie nocne',
+  'image.filter.colorize':
+    'koloryzacja ai, kolorowanie zdjęć, dodawanie koloru, czarno-białe na kolorowe, stare zdjęcia, przywracanie kolorów, automatyczna koloryzacja, pokoloruj zdjęcie, kolorowe zdjęcie',
 }

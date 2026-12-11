@@ -11,7 +11,7 @@
   "c74ca2ed002d716b": "Déplace les blocs après afterBlockIndex en conservant leur ordre relatif ; -1 les place au début du document.",
   "8d0124306c68ee0c": "Convertit les paragraphes en éléments de liste (bullet par défaut), sans convertir les blocs de titre.",
   "c38710d48b548da9": "Reconvertit les éléments de liste en paragraphes de corps de texte.",
-  "b185316b55c1ecfa": "Uniquement pour les blocs d’image (cible nodeType \"image\"). Si une seule dimension est indiquée, l’autre est ajustée proportionnellement. rotation est l’angle en degrés dans le sens horaire.",
+  "2f762b0a84c514f0": "Uniquement pour les images (lorsque le nodeType de target vaut \"image\" : blocs d’image et images dans un bloc de texte ; align s’applique aux blocs d’image). Si une seule dimension est indiquée, l’autre est ajustée proportionnellement. rotation est l’angle en degrés dans le sens horaire.",
   "f28b06d452a4d714": "Insère un champ de table des matières après (after) le bloc indiqué (-1 = début du document). Les entrées reprennent les titres actuels ; Word calcule les numéros de page à l’ouverture. Échoue en l’absence de titres.",
   "39e37ee9e41a05b3": "Insère un champ Word dans un seul paragraphe, à la fin sauf si position ou afterText indique un autre emplacement. args contient l’instruction qui suit le mot-clé ({ SEQ Figure \\* ARABIC } = type \"SEQ\", args \"Figure \\* ARABIC\"). Sont calculés ici : SEQ (nombre de champs visibles portant déjà cet identifiant + 1), REF/PAGEREF (paragraphe marqué par un signet, créé avec insertBookmark), DATE/TIME (date ou heure actuelle, format \\@), MERGEFIELD («Name») et IF avec des opérandes littéraux. PAGE/NUMPAGES affichent \"1\". Pour les autres champs, result fournit le texte à afficher jusqu’à sa mise à jour par Word. Les champs que seul Word peut calculer sont marqués comme devant être recalculés à l’ouverture dans Word.",
   "c1ee32aa6b697c0b": "Pose un signet sur un seul paragraphe pour que les champs REF/PAGEREF puissent le cibler. name est un nom unique composé de lettres, de chiffres et de tirets bas, de 40 caractères au maximum.",
@@ -82,5 +82,7 @@
   "d6f8c43664d714aa": "Citation dans un bloc à partir de la balise d’une source (listSources ou addSource)",
   "6d6044858af4017f": "Titre Références et un paragraphe par source après le bloc indiqué (fin du document si le bloc est omis)",
   "fe6ee4a422963569": "Entrée d’index (champ XE de Word) pour term dans un bloc ; insertIndex répertorie les termes marqués",
-  "d56038dbdd7315d6": "Index trié de tous les termes marqués après un bloc (fin du document si omis) ; Word calcule les numéros de page"
+  "d56038dbdd7315d6": "Index trié de tous les termes marqués après un bloc (fin du document si omis) ; Word calcule les numéros de page",
+  "231dc8fd143371ad": "Changer l’image : nouvelles données du bloc d’image situé à blockIndex, ou de l’image pictureIndex (à partir de 0) dans le bloc de texte situé à blockIndex (url = chemin local ou URL data: d’un fichier png/jpg/gif) ; l’image conserve sa largeur, son habillage et sa position",
+  "881909ac3091b90c": "Image › Rogner : supprime de l’image la partie rognée (pour un JPEG, avec Chrome, Chromium ou Edge en local) ; une image dans un bloc de texte utilise pictureIndex comme pour replacePicture ; l’image conserve sa largeur, son habillage et sa position"
 }

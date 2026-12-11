@@ -149,4 +149,12 @@ export default {
   'image.key.nudge': 'met pijltjestoetsen verplaatsen, positie fijn afstellen',
   'image.image.upscale':
     'vergroten met AI, foto verbeteren, resolutie verhogen, superresolutie, verscherpen, afbeelding in HD, onscherpte verminderen, pixelvorming verminderen',
+  'image.filter.blurBackground':
+    'bokeh, portretmodus, portretvervaging, scherptediepte, onscherpe achtergrond, lensvervaging, achtergrond achter onderwerp vervagen',
+  'image.filter.removeScratches':
+    'stof, krassen, stipjes, vlekjes, spikkels verwijderen, oude foto, foto herstellen, fotorestauratie, negatief scannen, gescande afdruk',
+  'image.filter.smartDenoise':
+    'ruis verminderen met AI, ontruisen, ruisreductie, beeldruis verwijderen, korrel verwijderen, hoge ISO, weinig licht, nachtfoto',
+  'image.filter.colorize':
+    'inkleuren met AI, automatisch inkleuren, kleur toevoegen, zwart-witfoto in kleur, oude foto inkleuren, kleur herstellen, foto kleuren, zwart-wit naar kleur, zwart-witfoto inkleuren',
 }

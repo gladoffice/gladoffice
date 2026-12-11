@@ -90,5 +90,6 @@
   "cc0f45362cd4cdce": "colocar una imagen de firma en una página o en un campo de firma",
   "3d7b04fe0c906898": "marcas de agua, encabezados y pies, números de página, numeración Bates y fondos; eliminar un elemento decorativo",
   "476c0e61e73901c9": "información del documento (definir título, autores, descripción, palabras clave, idioma y creador, o eliminar esos datos), árbol de marcadores y compresión; añadir, guardar y eliminar adjuntos; extraer imágenes",
-  "2f0afe64cec87dbe": "eliminar permanentemente texto exacto, áreas o contenido señalado por marcas de censura guardadas en el archivo (no se admite en PDF firmados)"
+  "2f0afe64cec87dbe": "eliminar permanentemente texto exacto, áreas o contenido señalado por marcas de censura guardadas en el archivo (no se admite en PDF firmados)",
+  "0854fcbb6a486765": "quitar o desenfocar el fondo, ampliar o mejorar, reducir el ruido de forma inteligente, insertar una imagen como capa, reconocer texto (OCR)"
 }

@@ -147,7 +147,7 @@
   "cb44e0c36ca66907": "přepsat existující výstupní soubor",
   "a57bb082e728a0cd": "webp",
   "028276b8e896dd02": "pole operací pro obrázky ve formátu JSON",
-  "278bb887c1eccb6b": "png jpg webp gif tif psd tga bmp",
+  "fa8850c5330968fe": "png jpg webp gif tif psd tga bmp; povinné pro obrázek přesahující 4096 px",
   "34a46e3a5c2433a9": "jpg webp 1-100",
   "1f15fd73513321be": "Obrázek popsaný textem: velikost, vrstvy (indexované odspodu), výběr, historie a cesta k náhledu PNG (hodnota preview parametru part náhled přiloží).",
   "4eca3d52a33b6ab9": "jedna část",
@@ -401,5 +401,9 @@
   "8aac97f2b94f1c30": "Vyhledá prvky SVG v GladOffice (ikony, ilustrace, postavy) podle slov v libovolném jazyce. Pokud zadáte styl nebo kategorii, omezí výsledky na tento styl nebo kategorii. Každý výsledek obsahuje pole id, name, tags, style, category, aspect a buď path (.svg), nebo bundle (JSON s SVG v assets[id]). Poté použijte svg_asset_insert. U postav mají přednost humaaans, open-peeps, kenney-toon a kenney-shape.",
   "849676f17941602b": "pouze tato kategorie (people, animals, objects, vehicles, buildings, nature, symbols, tiles)",
   "e89b73df95e40e7c": "libovolný jazyk",
-  "c74f2f65cbe6e1a1": "pouze tento styl (flat-cut, mono-line, rounded-cartoon, shaded-game, isometric, hand-drawn, humaaans, open-peeps, kenney-toon, kenney-shape, pixel)"
+  "c74f2f65cbe6e1a1": "pouze tento styl (flat-cut, mono-line, rounded-cartoon, shaded-game, isometric, hand-drawn, humaaans, open-peeps, kenney-toon, kenney-shape, pixel)",
+  "600f4109f9e33710": "Upraví obrázek dávkou operací uvedených v guide(\"image\"); nejprve si přečtěte popis jejich polí v guide(\"image\", <group>). Model pro odstranění pozadí běží zde, stejně jako smartDenoise, je-li nainstalovaný model odšumění. Operace s textem, OCR, zvětšování a animace i další operace označené v guide(\"image\") jako určené pouze pro aplikaci se odmítnou. ops [] s out provede převod.",
+  "29dbcd08634b472c": "cesta k výstupnímu souboru .gladmusic nebo .mxl pro partituru ve formátu MusicXML",
+  "be6b2f6cad9a190c": "Zkopíruje skladbu z hudební knihovny do nového souboru .gladmusic nebo při zadání .mxl v out do souboru MusicXML. Má-li knihovna ověřenou zdrojovou partituru, použije ji; jinak partituru exportuje ze skladby.",
+  "d325f0d576ce5612": "not-ai nebo modely (Claude Fable 5.2, GPT 6.2 Astra…), vždy se všemi úrovněmi úsilí při uvažování"
 }

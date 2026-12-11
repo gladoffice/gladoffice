@@ -203,7 +203,7 @@
   "cc4e7e0f07f6e8b7": "read: schrijf de PNG-voorvertoning hierheen (standaard de tijdelijke systeemmap)",
   "88950f6bcc839008": "apply: een JSON-bestand met bewerkingen of \"-\" voor de standaardinvoer. Met --out wordt alleen geconverteerd als je [] opgeeft of de bewerkingen weglaat.",
   "825d8d043766a803": "apply: voer de bewerkingen uit zonder te schrijven",
-  "7f49045ce28bf953": "apply: schrijf hierheen (.png .jpg .webp .gif .tif .psd .tga .bmp) in plaats van het origineel te overschrijven",
+  "b04d31e2d60079c9": "apply: schrijf hierheen (.png .jpg .webp .gif .tif .psd .tga .bmp) in plaats van het origineel te overschrijven; verplicht voor een afbeelding die bij het openen is verkleind (groter dan 4096 px)",
   "e4731e4123288dd9": "pictures: kwaliteit voor JPEG en WebP met verlies: 1-100 (standaard 90)",
   "cb44e0c36ca66907": "overschrijf het uitvoerbestand als het al bestaat",
   "cf74dbe841eb7414": "Vul {{key}}-plaatsaanduidingen in een .docx-, .pptx- of .xlsx-sjabloon met waarden uit een JSON-object of gebruik een array van records voor een samenvoegbewerking.",
@@ -341,5 +341,7 @@
   "749853396dcbcc89": "export: opties uit het exportvenster, zoals {\"bitrate\":128} of {\"resolution\":720,\"fps\":30} (@file leest ze uit een bestand)",
   "20c6489df5f2745b": "een map: sla alle bijlagen daarin op, of schrijf met attachment:<n> (vanaf 1) alleen die bijlage naar dit bestand",
   "9df7fa110b01c213": "schrijf naar een niet-lege map en overschrijf een bestaand bestand",
-  "71280016ac2204a8": "extract: pak alle bestanden uit in deze map of schrijf met entry:<path> dat item (ongeacht het type) naar dit bestand"
+  "71280016ac2204a8": "extract: pak alle bestanden uit in deze map of schrijf met entry:<path> dat item (ongeacht het type) naar dit bestand",
+  "32c51dfc73cf251e": "search: not-ai of modelnamen gescheiden door komma's (Claude Fable 5.2, GPT 6.2 Astra…), elk met alle redeneerniveaus",
+  "6fe545963590fd0c": "Lees en bewerk een afbeeldingsbestand met de AI-bewerkingen van de afbeeldingseditor: bekijk de grootte, lagen, selectie en kleuren als tekst, met een PNG-voorbeeld. Voer de bewerkingen van image_apply in één keer uit en sla op met de opslagopties van de app. PNG, JPEG, WebP, GIF, TIFF, PSD, TGA en BMP kunnen worden gelezen en geschreven; AVIF alleen gelezen. Voor JPEG, WebP met verlies, BMP en AVIF is lokaal Chrome, Chromium of Edge nodig. Het model voor vrijstaand maken werkt hier, evenals smartDenoise als het model voor ruisonderdrukking is geïnstalleerd. Tekst-, OCR-, vergrotings- en animatiebewerkingen en de andere bewerkingen die de afbeeldingsgids als uitsluitend voor de app markeert, worden geweigerd."
 }

@@ -147,7 +147,7 @@
   "cb44e0c36ca66907": "覆盖已有输出文件",
   "a57bb082e728a0cd": "webp",
   "028276b8e896dd02": "图像操作的JSON数组",
-  "278bb887c1eccb6b": "png jpg webp gif tif psd tga bmp",
+  "fa8850c5330968fe": "png jpg webp gif tif psd tga bmp；超过4096 px的图片必须指定",
   "34a46e3a5c2433a9": "jpg webp 1-100",
   "1f15fd73513321be": "以文本描述图像：尺寸、图层（从底部开始编号）、选区、历史记录和PNG预览图路径。将part设为preview可附上预览图。",
   "4eca3d52a33b6ab9": "要读取的部分",
@@ -401,5 +401,9 @@
   "8aac97f2b94f1c30": "用任意语言的词语查找GladOffice的SVG素材（图标、插画、人物）。可限定一种风格或一个类别。结果包含id、name、tags、style、category、aspect，以及path（.svg）或bundle（JSON，SVG位于assets[id]）。然后使用svg_asset_insert插入素材。搜索人物时优先列出humaaans、open-peeps、kenney-toon和kenney-shape。",
   "849676f17941602b": "仅限此类别（people、animals、objects、vehicles、buildings、nature、symbols、tiles）",
   "e89b73df95e40e7c": "任意语言",
-  "c74f2f65cbe6e1a1": "仅限此风格（flat-cut、mono-line、rounded-cartoon、shaded-game、isometric、hand-drawn、humaaans、open-peeps、kenney-toon、kenney-shape、pixel）"
+  "c74f2f65cbe6e1a1": "仅限此风格（flat-cut、mono-line、rounded-cartoon、shaded-game、isometric、hand-drawn、humaaans、open-peeps、kenney-toon、kenney-shape、pixel）",
+  "600f4109f9e33710": "用一批操作编辑图像，操作见guide(\"image\")；先阅读guide(\"image\", <group>)了解其字段。这里可运行抠图模型，安装降噪模型后也可运行smartDenoise。不支持文字、OCR、放大和动画操作，也不支持guide(\"image\")标为应用专用的其他操作。ops为[]且指定out时，仅转换文件。",
+  "29dbcd08634b472c": "输出.gladmusic文件的路径；如需MusicXML乐谱，请使用.mxl",
+  "be6b2f6cad9a190c": "将曲库中的乐曲复制到新的.gladmusic文件，或让out路径以.mxl结尾以输出MusicXML：曲库有经核验的原始乐谱时直接使用，否则从乐曲导出。",
+  "d325f0d576ce5612": "not-ai或模型名（Claude Fable 5.2、GPT 6.2 Astra等）；每个模型均包含所有推理强度"
 }

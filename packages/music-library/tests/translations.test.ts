@@ -81,6 +81,31 @@ describe('translations', () => {
     expect(entryProblems(entry('纸船'.repeat(13)), 'zh')).toEqual(['name too long'])
   })
 
+  it('a classical piece with no English description is translated with its name alone', () => {
+    const entry = (name: string, description = '') => ({
+      id: 'classical-bach-bourree-bwv996',
+      source: { name: 'Bourrée — Lute Suite, BWV 996', description: '' },
+      context: { style: 'Baroque', moods: [] },
+      name,
+      description,
+    })
+    expect(entryProblems(entry('Bourrée — Suite pour luth, BWV 996'), 'fr')).toEqual([])
+    expect(entryProblems(entry(''), 'fr')).toEqual(['empty name'])
+    root = mkdtempSync(join(tmpdir(), 'music-library-'))
+    mkdirSync(join(root, 'translations'))
+    writeFileSync(
+      join(root, 'translations', 'fr.json'),
+      JSON.stringify({
+        license: 'Apache-2.0',
+        pieces: {
+          a: { name: 'Bourrée', description: '', source: sourceHash('Bourrée — Lute', '') },
+        },
+      }),
+    )
+    const english = new Map([['a', { name: 'Bourrée — Lute', description: '' }]])
+    expect(namesFiles(english, root).get('fr')!.pieces).toEqual({ a: ['Bourrée', ''] })
+  })
+
   it('classical translations accept established original titles with movement and catalogue information', () => {
     const name = 'Clair de lune — Suite bergamasque, III'
     const entry = {
@@ -112,7 +137,7 @@ describe('translations', () => {
       (piece: { collection?: string }) => piece.collection === 'classical',
     ) as { id: string; name: string }[]
     // every piece after the last translation batch is a bulk import awaiting the translators
-    expect(all).toHaveLength(233 + awaiting.length)
+    expect(all).toHaveLength(1623 + awaiting.length)
     for (const id of awaiting) expect(all.map((piece) => piece.id)).toContain(id)
     const classical = all.filter((piece) => !awaiting.includes(piece.id))
     const english = new Map(
@@ -129,7 +154,10 @@ describe('translations', () => {
       for (const id of awaiting) expect(served.pieces[id], `${lang}: ${id}`).toBeUndefined()
       for (const { id } of classical) {
         expect(names[id]![0].trim(), `${lang}: ${id} name`).not.toBe('')
-        expect(names[id]![1].trim(), `${lang}: ${id} description`).not.toBe('')
+        // a piece with a name only has no English description to translate
+        expect(names[id]![1].trim() === '', `${lang}: ${id} description`).toBe(
+          english.get(id)!.description === '',
+        )
         expect(served.pieces[id], `${lang}: ${id}`).toEqual(names[id])
       }
     }

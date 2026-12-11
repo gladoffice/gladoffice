@@ -147,7 +147,7 @@
   "cb44e0c36ca66907": "sobrescribir el archivo de salida si ya existe",
   "a57bb082e728a0cd": "webp",
   "028276b8e896dd02": "matriz JSON de operaciones de imagen",
-  "278bb887c1eccb6b": "png jpg webp gif tif psd tga bmp",
+  "fa8850c5330968fe": "png jpg webp gif tif psd tga bmp; obligatorio para una imagen de más de 4096 px",
   "34a46e3a5c2433a9": "jpg webp 1-100",
   "1f15fd73513321be": "Descripción textual de una imagen: tamaño, capas (índices contados desde abajo), selección, historial y ruta de la vista previa PNG (part preview adjunta la imagen).",
   "4eca3d52a33b6ab9": "solo una parte",
@@ -401,5 +401,9 @@
   "8aac97f2b94f1c30": "Busca recursos SVG de GladOffice (iconos, ilustraciones y personajes) con palabras en cualquier idioma. Si se indica un estilo o una categoría, limita la búsqueda a ese estilo o categoría. Cada resultado contiene id, name, tags, style, category, aspect y, además, path (.svg) o bundle (JSON con el SVG en assets[id]). Usen después svg_asset_insert. Para las personas, tienen prioridad humaaans, open-peeps, kenney-toon y kenney-shape.",
   "849676f17941602b": "Solo esta categoría (people, animals, objects, vehicles, buildings, nature, symbols, tiles)",
   "e89b73df95e40e7c": "Cualquier idioma",
-  "c74f2f65cbe6e1a1": "Solo este estilo (flat-cut, mono-line, rounded-cartoon, shaded-game, isometric, hand-drawn, humaaans, open-peeps, kenney-toon, kenney-shape, pixel)"
+  "c74f2f65cbe6e1a1": "Solo este estilo (flat-cut, mono-line, rounded-cartoon, shaded-game, isometric, hand-drawn, humaaans, open-peeps, kenney-toon, kenney-shape, pixel)",
+  "600f4109f9e33710": "Edita una imagen con un lote de operaciones de guide(\"image\"); consulta primero sus campos en guide(\"image\", <group>). Aquí se ejecuta el modelo de recorte, y también smartDenoise si está instalado el modelo de reducción de ruido. Se rechazan las operaciones de texto, OCR, ampliación y animación, y las demás que guide(\"image\") reserva a la aplicación. ops [] con out realiza una conversión.",
+  "29dbcd08634b472c": "ruta de salida .gladmusic, o .mxl para su partitura MusicXML",
+  "be6b2f6cad9a190c": "Copia una pieza de la biblioteca de música a un archivo .gladmusic nuevo o, si out termina en .mxl, a MusicXML. Usa la partitura original verificada si está en la biblioteca; si no, la exporta a partir de la pieza.",
+  "d325f0d576ce5612": "not-ai o modelos (Claude Fable 5.2, GPT 6.2 Astra…), cada uno en todos los niveles de esfuerzo"
 }

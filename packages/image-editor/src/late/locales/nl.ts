@@ -62,9 +62,9 @@ export default {
   upscaleAsNewLayer:
     'De laag is tijdens het slim vergroten en verbeteren gewijzigd, vergrendeld of verwijderd. Het resultaat staat daarom op een nieuwe laag.',
   upscaling: 'Vergroten…',
-  colorize: 'Colorize',
-  colorizing: 'Colorizing…',
-  colorizeHasColour: 'The layer already has colour.',
+  colorize: 'Inkleuren',
+  colorizing: 'Bezig met inkleuren…',
+  colorizeHasColour: 'Deze laag bevat al kleur.',
   pixelArtOn: 'Pixelartmodus ingeschakeld',
   pixelGrid: 'Pixelraster',
   pixelEraser: 'Pixel',
@@ -127,8 +127,8 @@ export default {
   warpBend: 'Buigen',
   warpDistortH: 'Horizontale vervorming',
   warpDistortV: 'Verticale vervorming',
-  smartDenoise: 'Smart Denoise',
+  smartDenoise: 'Slimme ruisonderdrukking',
   denoiseAsNewLayer:
-    'The layer changed, was locked or was deleted while Smart Denoise ran, so the result is a new layer.',
-  denoising: 'Denoising…',
+    'De laag is tijdens de slimme ruisonderdrukking gewijzigd, vergrendeld of verwijderd. Het resultaat staat daarom op een nieuwe laag.',
+  denoising: 'Bezig met ruisonderdrukking…',
 } satisfies Record<keyof typeof en, string>

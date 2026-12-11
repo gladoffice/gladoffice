@@ -147,7 +147,7 @@
   "cb44e0c36ca66907": "sobrescrever o arquivo de saída se ele já existir",
   "a57bb082e728a0cd": "webp",
   "028276b8e896dd02": "array JSON de operações de imagem",
-  "278bb887c1eccb6b": "png jpg webp gif tif psd tga bmp",
+  "fa8850c5330968fe": "png jpg webp gif tif psd tga bmp; obrigatório para imagens acima de 4096 px",
   "34a46e3a5c2433a9": "jpg webp 1-100",
   "1f15fd73513321be": "Imagem em texto: dimensões, camadas (índices contados de baixo para cima), seleção, histórico e caminho da prévia PNG (o valor preview de part anexa a imagem).",
   "4eca3d52a33b6ab9": "apenas uma parte",
@@ -401,5 +401,9 @@
   "8aac97f2b94f1c30": "Busca recursos SVG do GladOffice (ícones, ilustrações e personagens) por palavras em qualquer idioma. Você pode limitar a busca por estilo ou categoria. Cada resultado contém id, name, tags, style, category, aspect e path (.svg) ou bundle (JSON com o SVG em assets[id]). Em seguida, use svg_asset_insert. Para pessoas, prioriza humaaans, open-peeps, kenney-toon e kenney-shape.",
   "849676f17941602b": "apenas esta categoria (people, animals, objects, vehicles, buildings, nature, symbols, tiles)",
   "e89b73df95e40e7c": "qualquer idioma",
-  "c74f2f65cbe6e1a1": "apenas este estilo (flat-cut, mono-line, rounded-cartoon, shaded-game, isometric, hand-drawn, humaaans, open-peeps, kenney-toon, kenney-shape, pixel)"
+  "c74f2f65cbe6e1a1": "apenas este estilo (flat-cut, mono-line, rounded-cartoon, shaded-game, isometric, hand-drawn, humaaans, open-peeps, kenney-toon, kenney-shape, pixel)",
+  "600f4109f9e33710": "Edite uma imagem com um lote de operações listadas em guide(\"image\"); consulte primeiro os campos em guide(\"image\", <group>). O modelo de recorte funciona aqui, assim como smartDenoise se o modelo de redução de ruído estiver instalado. São recusadas operações de texto, OCR, ampliação e animação e as demais operações que guide(\"image\") indicar como exclusivas do aplicativo. Use ops [] com out para converter.",
+  "29dbcd08634b472c": "caminho de saída .gladmusic ou .mxl para a partitura em MusicXML",
+  "be6b2f6cad9a190c": "Copie uma peça da biblioteca para um novo arquivo .gladmusic ou grave-a em MusicXML se o caminho em out terminar em .mxl: usa-se a partitura original verificada quando disponível na biblioteca; caso contrário, ela é exportada a partir da peça.",
+  "d325f0d576ce5612": "not-ai ou modelos (Claude Fable 5.2, GPT 6.2 Astra…), cada um em todos os níveis de esforço"
 }

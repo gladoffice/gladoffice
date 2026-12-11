@@ -11,7 +11,7 @@
   "c74ca2ed002d716b": "Mengalihkan blok ke selepas afterBlockIndex mengikut susunan relatif asalnya; -1 menandakan permulaan dokumen.",
   "8d0124306c68ee0c": "Menukar perenggan kepada item senarai (lalai: bullet). Blok tajuk tidak ditukar.",
   "c38710d48b548da9": "Menukar item senarai kembali kepada perenggan isi biasa.",
-  "b185316b55c1ecfa": "Untuk blok imej sahaja (sasaran nodeType \"image\"). Jika hanya satu dimensi diberikan, dimensi satu lagi dilaraskan mengikut nisbah asal. rotation ialah sudut putaran mengikut arah jam dalam darjah.",
+  "2f762b0a84c514f0": "Untuk gambar sahaja (nodeType bagi target ialah \"image\": blok gambar dan gambar dalam blok teks; align untuk blok gambar). Jika hanya satu dimensi diberikan, dimensi satu lagi dilaraskan mengikut nisbah asal. rotation ialah sudut putaran mengikut arah jam dalam darjah.",
   "f28b06d452a4d714": "Sisipkan medan jadual kandungan selepas (after) blok yang dinyatakan (-1 = permulaan dokumen). Entri diambil daripada tajuk sedia ada; Word mengira nombor halaman apabila dokumen dibuka. Operasi gagal jika tiada tajuk.",
   "39e37ee9e41a05b3": "Sisipkan medan Word dalam satu perenggan sahaja, di hujungnya kecuali position atau afterText menetapkan lokasi lain. args ialah arahan selepas kata kunci ({ SEQ Figure \\* ARABIC } = type \"SEQ\", args \"Figure \\* ARABIC\"). Medan yang dikira di sini: SEQ (bilangan medan kelihatan dengan pengecam itu setakat ini + 1), REF/PAGEREF (perenggan bertanda buku yang dibuat dengan insertBookmark), DATE/TIME (waktu semasa, format \\@), MERGEFIELD («Name») dan IF dengan operan literal. PAGE/NUMPAGES memaparkan \"1\". Medan lain memerlukan result sebagai teks paparan sehingga Word mengemas kininya. Medan yang hanya dapat dikira oleh Word ditandakan untuk pengiraan semula apabila fail dibuka dalam Word.",
   "c1ee32aa6b697c0b": "Tandakan tepat satu perenggan dengan penanda buku supaya medan REF/PAGEREF boleh merujuknya. name mestilah nama unik sepanjang maksimum 40 aksara yang terdiri daripada huruf, digit dan garis bawah.",
@@ -82,5 +82,7 @@
   "d6f8c43664d714aa": "petikan untuk tag sumber (listSources atau addSource) di dalam blok",
   "6d6044858af4017f": "tajuk Rujukan dan satu perenggan bagi setiap sumber, selepas blok yang diberikan (jika tidak dinyatakan, di penghujung dokumen)",
   "fe6ee4a422963569": "entri indeks (medan XE Word) bagi term dalam blok; insertIndex menyenaraikan istilah yang ditandakan",
-  "d56038dbdd7315d6": "indeks tersusun bagi semua istilah yang ditandakan, selepas blok (jika tidak dinyatakan, di penghujung dokumen); nombor halaman ditentukan oleh Word"
+  "d56038dbdd7315d6": "indeks tersusun bagi semua istilah yang ditandakan, selepas blok (jika tidak dinyatakan, di penghujung dokumen); nombor halaman ditentukan oleh Word",
+  "231dc8fd143371ad": "Tukar gambar: bait baharu untuk blok gambar pada blockIndex atau gambar pictureIndex (bermula daripada 0) dalam blok teks pada blockIndex (url = laluan tempatan atau URL data: untuk png/jpg/gif); gambar mengekalkan lebar, pembalutan teks dan kedudukannya",
+  "881909ac3091b90c": "Gambar › Pangkas: bahagian yang dipangkas dibuang daripada imej (JPEG dipangkas dengan Chrome, Chromium atau Edge tempatan); untuk gambar dalam blok teks, gunakan pictureIndex seperti dalam replacePicture; gambar mengekalkan lebar, pembalutan teks dan kedudukannya"
 }

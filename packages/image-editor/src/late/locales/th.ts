@@ -60,9 +60,9 @@ export default {
   upscaleAsNewLayer:
     'เลเยอร์มีการเปลี่ยนแปลง ถูกล็อก หรือถูกลบระหว่างที่ใช้การขยายและปรับปรุงภาพอัจฉริยะ จึงนำผลลัพธ์ไปไว้ในเลเยอร์ใหม่',
   upscaling: 'กำลังขยาย…',
-  colorize: 'Colorize',
-  colorizing: 'Colorizing…',
-  colorizeHasColour: 'The layer already has colour.',
+  colorize: 'เติมสี',
+  colorizing: 'กำลังเติมสี…',
+  colorizeHasColour: 'เลเยอร์นี้มีสีอยู่แล้ว',
   pixelArtOn: 'เปิดโหมดพิกเซลอาร์ตแล้ว',
   pixelGrid: 'ตารางพิกเซล',
   pixelEraser: 'พิกเซล',
@@ -125,8 +125,8 @@ export default {
   warpBend: 'ดัด',
   warpDistortH: 'บิดเบือนแนวนอน',
   warpDistortV: 'บิดเบือนแนวตั้ง',
-  smartDenoise: 'Smart Denoise',
+  smartDenoise: 'ลดสัญญาณรบกวนอัจฉริยะ',
   denoiseAsNewLayer:
-    'The layer changed, was locked or was deleted while Smart Denoise ran, so the result is a new layer.',
-  denoising: 'Denoising…',
+    'เลเยอร์ถูกแก้ไข ล็อก หรือลบระหว่างการลดสัญญาณรบกวนอัจฉริยะ จึงสร้างเลเยอร์ใหม่สำหรับผลลัพธ์',
+  denoising: 'กำลังลดสัญญาณรบกวน…',
 } satisfies Record<keyof typeof en, string>

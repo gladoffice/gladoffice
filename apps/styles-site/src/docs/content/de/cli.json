@@ -203,7 +203,7 @@
   "cc4e7e0f07f6e8b7": "read: PNG-Vorschau hierhin schreiben (Standard: temporärer Systemordner)",
   "88950f6bcc839008": "apply: JSON-Datei mit Operationen oder \"-\" für die Standardeingabe; mit --out wird nur konvertiert, wenn die Liste leer ist ([]) oder keine Operationen angegeben sind",
   "825d8d043766a803": "apply: Operationen ausführen, ohne zu schreiben",
-  "7f49045ce28bf953": "apply: hierhin schreiben (.png .jpg .webp .gif .tif .psd .tga .bmp), statt die Ausgangsdatei zu überschreiben",
+  "b04d31e2d60079c9": "apply: hierhin schreiben (.png .jpg .webp .gif .tif .psd .tga .bmp), statt die Ausgangsdatei zu überschreiben; erforderlich, wenn das Bild beim Öffnen verkleinert wurde (über 4096 px)",
   "e4731e4123288dd9": "pictures: Qualität bei JPEG und verlustbehaftetem WebP, 1-100 (Standard: 90)",
   "cb44e0c36ca66907": "vorhandene Ausgabedatei überschreiben",
   "cf74dbe841eb7414": "{{key}}-Platzhalter in einer .docx-, .pptx- oder .xlsx-Vorlage mit Werten aus einem JSON-Objekt füllen oder aus einem Array von Datensätzen einen Seriendruck erstellen.",
@@ -341,5 +341,7 @@
   "749853396dcbcc89": "export: Einstellungen des Exportdialogs, z. B. {\"bitrate\":128} oder {\"resolution\":720,\"fps\":30} (@file liest sie aus einer Datei)",
   "20c6489df5f2745b": "Ordner: alle Anhänge darin speichern; mit attachment:<n> (ab 1) nur diesen Anhang in der angegebenen Datei speichern",
   "9df7fa110b01c213": "in einen nicht leeren Ordner schreiben, vorhandene Datei überschreiben",
-  "71280016ac2204a8": "extract: alle Dateien in diesen Ordner entpacken oder mit entry:<path> diesen Eintrag (beliebiger Typ) in die angegebene Datei schreiben"
+  "71280016ac2204a8": "extract: alle Dateien in diesen Ordner entpacken oder mit entry:<path> diesen Eintrag (beliebiger Typ) in die angegebene Datei schreiben",
+  "32c51dfc73cf251e": "search: not-ai oder durch Kommas getrennte Modelle (Claude Fable 5.2, GPT 6.2 Astra …), jeweils mit allen Denkstufen",
+  "6fe545963590fd0c": "Bilddateien mit den KI-Operationen des Bildeditors lesen und bearbeiten: Größe, Ebenen, Auswahl und Farben als Text mit PNG-Vorschau sowie alle Operationen von image_apply im Stapel, gespeichert mit den Speicheroptionen der App. Ein- und Ausgabe: PNG, JPEG, WebP, GIF, TIFF, PSD, TGA und BMP; AVIF nur als Eingabe. JPEG, verlustbehaftetes WebP, BMP und AVIF benötigen lokal Chrome, Chromium oder Edge. Das Freistellmodell läuft hier, bei installiertem Entrauschmodell auch smartDenoise. Text-, OCR-, Vergrößerungs- und Animationsoperationen sowie die im Bildleitfaden als appgebunden gekennzeichneten Operationen werden abgelehnt."
 }

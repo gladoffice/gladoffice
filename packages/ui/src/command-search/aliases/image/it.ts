@@ -163,4 +163,12 @@ export default {
   'image.key.nudge': 'sposta di un pixel, spostamento preciso, sposta con frecce',
   'image.image.upscale':
     'ingrandire con AI, migliorare immagine, aumentare risoluzione, super risoluzione, aumentare nitidezza, alta definizione, togliere sfocatura, ridurre pixelatura',
+  'image.filter.blurBackground':
+    'bokeh, sfocatura ritratto, modalità ritratto, profondità di campo, sfondo sfocato, sfocatura obiettivo, sfocare dietro il soggetto',
+  'image.filter.removeScratches':
+    'polvere, graffi, puntini, macchie, togliere imperfezioni, vecchie foto, restauro fotografico, riparare una foto, scansione pellicola, scansione foto',
+  'image.filter.smartDenoise':
+    'riduzione rumore con IA, denoise, ridurre il rumore, togliere la grana, alti ISO, poca luce, foto notturne, eliminare il rumore digitale',
+  'image.filter.colorize':
+    'colorazione con IA, colorazione automatica, foto a colori, aggiungere colore, colorare foto, dal bianco e nero al colore, vecchie foto, ripristinare il colore, dare colore alle foto',
 }

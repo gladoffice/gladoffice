@@ -145,4 +145,12 @@ export default {
   'image.key.nudge': 'posunout šipkami, posun o pixel, jemně posunout',
   'image.image.upscale':
     'zvětšit obrázek, vylepšit obrázek, zvětšení pomocí AI, zvýšit rozlišení, superrozlišení, doostřit, odstranit rozmazání, vyhladit pixely, obrázek v HD',
+  'image.filter.blurBackground':
+    'bokeh, portrétní režim, hloubka ostrosti, rozmazané pozadí, rozostření objektivem, rozmazání za objektem, portrétní rozostření',
+  'image.filter.removeScratches':
+    'prach, škrábance, smítka, skvrny, odstranění teček, stará fotografie, obnova fotografie, oprava fotek, sken filmu, sken fotografie',
+  'image.filter.smartDenoise':
+    'odšumění ai, odšumění, redukce šumu, odstranění šumu, odstranění zrna, vysoké iso, slabé světlo, noční fotografie',
+  'image.filter.colorize':
+    'kolorování ai, obarvení fotky, přidání barev, černobílá na barevnou, stará fotografie, obnova barev, automatické kolorování, barevné fotografie, vybarvit fotku',
 }
