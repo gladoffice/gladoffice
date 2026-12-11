@@ -328,6 +328,12 @@ meter and form shape (bar count, length within 5 %, an intro and ending or the l
 are new. None of the eight is used by a template or a video plan.
 A description that no longer fits was rewritten, and its translations come with the next
 translation batch; the names stay.
+Eight more, the next of the same ranking, followed on 2026-12-11 (owner request):
+`game-racing-05` "Licorice Hairpin", `tango-08` "Threads in Blue", `pastoral-12` "Copper
+Weathercock Refrain", `solo-keys-05` "Honey on Oak", `neo-soul-19` "Kite Above Rooftops",
+`neo-soul-13` "Stillwater Letter", `funk-05` "Velvet Overpass" and `synthwave-20` "Obsidian
+Marble Run". These keep every metadata field, the description and instruments included, so
+their translations stay valid; only the notes are new.
 
 **Video scores (owner decision, 2026-11-25).** A piece whose meta says `"collection":
 "video-score"` is a video score (Collections, Video scores): the soundtracks composed for the
