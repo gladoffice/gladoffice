@@ -29,11 +29,14 @@ vi.mock('../../src/lib/workspace/state.svelte', () => ({
     id === 'doc-1' ? { id, kind: 'music', untouched: true, mounted: true } : undefined,
   workspace: { active: 'doc-1', tabs: [] },
 }))
+const exported = vi.hoisted(() => vi.fn(async (_file: unknown) => true))
+vi.mock('../../src/lib/workspace/save', () => ({ exportFromEditor: exported }))
 vi.mock('../../src/lib/workspace.svelte', () => ({
   findTab: (id: string) => (id === 'doc-1' ? { id } : undefined),
 }))
 
 import {
+  downloadLibraryFile,
   followMusicLibraryRoute,
   musicLibrary,
   musicLibraryClosed,
@@ -193,6 +196,16 @@ it('an address naming a tab that is not open loses it at once, its own parameter
   expect(followMusicLibraryRoute(location.hash)).toBe(true)
   expect(location.hash).toBe('#/music-lib?mood=calm')
   musicLibraryClosed()
+})
+
+it("a piece's Download is saved as every export, with its format's type", async () => {
+  const bytes = new Uint8Array([80, 75])
+  await downloadLibraryFile({ name: 'Für Elise, WoO 59.mxl', bytes })
+  expect(exported).toHaveBeenCalledOnce()
+  const file = exported.mock.calls[0]![0] as { name: string; bytes: Uint8Array; mimeType: string }
+  expect(file).toMatchObject({ name: 'Für Elise, WoO 59.mxl', bytes })
+  expect(file.mimeType).toBe('application/vnd.recordare.musicxml')
+  expect(created.tabs).toEqual([])
 })
 
 it('a search opens the library with its words in the address and the view', () => {

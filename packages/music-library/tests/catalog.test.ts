@@ -6,7 +6,8 @@ import { join } from 'node:path'
 import { brotliCompressSync, constants } from 'node:zlib'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { composersText, parseMusicFile } from '@gladoffice/music-core'
-import type { LibraryCatalog, LibrarySearchData } from '../src/catalog'
+import { SCORES_ZIP, type LibraryCatalog, type LibrarySearchData } from '../src/catalog'
+import { scoreIds } from '../scripts/library-files'
 import { LIBRARY_BUDGETS, libraryBudget } from '../scripts/budgets.mjs'
 import { LibraryFiles, musicLibraryUrl } from '../src/files'
 import { filterPieces } from '../src/facets'
@@ -216,6 +217,24 @@ describe('library files', () => {
     expect(fetched.some((path) => path.startsWith('video/'))).toBe(false)
     const names = await files.names('fr', main.nameLangs)
     expect(names?.pieces['classical-pachelbel-canon']?.[0]).toBeTruthy()
+  })
+
+  it("a piece's MusicXML score is read from the library's scores folder", async () => {
+    const asked: string[] = []
+    const files = new LibraryFiles(async (url) => {
+      asked.push(url)
+      return url.endsWith('/scores/classical-bach-air.mxl')
+        ? new Response(new Uint8Array([80, 75]))
+        : new Response('', { status: 404 })
+    })
+    expect([...(await files.score('classical-bach-air'))]).toEqual([80, 75])
+    expect(asked).toEqual([musicLibraryUrl('scores/classical-bach-air.mxl')])
+    await expect(files.score('classical-none')).rejects.toThrow('classical-none: HTTP 404')
+    expect(musicLibraryUrl(SCORES_ZIP)).toMatch(/\/scores\/gladoffice-classical-musicxml\.zip$/)
+    // the catalogue marks exactly the pieces classical/scores.json lists
+    const listed = scoreIds()
+    const marked = catalog.pieces.filter((piece) => piece.score === 1).map((piece) => piece.id)
+    expect(marked.sort()).toEqual([...listed].sort())
   })
 
   it('library files stay within their Brotli budgets', () => {

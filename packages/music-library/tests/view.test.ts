@@ -8,6 +8,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { composersText, freeLicenseOf, parseMusicFile } from '@gladoffice/music-core'
 import { modelOf } from '@gladoffice/platform/author-model'
 import MusicLibrary from '../src/MusicLibrary.svelte'
+import type { LibraryCatalog } from '../src/catalog'
 import { LibraryFiles } from '../src/files'
 import { lengthBand, tempoBand } from '../src/facets'
 import { sortPieces } from '../src/sort'
@@ -469,6 +470,101 @@ describe('library view', () => {
     expect(given.id).toBe(piece.id)
     expect(given.name).toBe(piece.name)
     expect(composersText(parseMusicFile(given.text).meta)).toBe(catalog.authors[piece.author])
+  })
+
+  /** the package's files with Für Elise's score in the MusicXML pack (MusicXML pack) */
+  function scored(withScore = true) {
+    const fetched: string[] = []
+    const served = new LibraryFiles(async (url) => {
+      const path = decodeURIComponent(url.split('/library/')[1]!)
+      fetched.push(path)
+      if (path === 'scores/classical-beethoven-fur-elise.mxl')
+        return new Response(new Uint8Array([80, 75, 3, 4]))
+      if (path !== 'classical/catalog.json' || !withScore)
+        return new Response(readFileSync(join(root, path)))
+      const shard = JSON.parse(readFileSync(join(root, path), 'utf8')) as LibraryCatalog
+      for (const piece of shard.pieces)
+        if (piece.id === 'classical-beethoven-fur-elise') piece.score = 1
+      return new Response(JSON.stringify(shard))
+    })
+    return { served, fetched }
+  }
+  async function mountScored(withScore = true) {
+    const { served, fetched } = scored(withScore)
+    const onDownload = vi.fn()
+    render(MusicLibrary, {
+      props: {
+        lang: 'en',
+        files: served,
+        player: new FakePlayer(),
+        onOpen: vi.fn(),
+        onDownload,
+        onClose: vi.fn(),
+      },
+    })
+    await waitFor(() => expect(rows().length).toBeGreaterThan(0))
+    return { onDownload, fetched }
+  }
+  const menuRows = () =>
+    [...document.querySelectorAll<HTMLButtonElement>('.gladoffice-menu [role="menuitem"]')].map(
+      (row) => row.textContent?.trim(),
+    )
+
+  it("a piece downloads as .gladmusic or as its MusicXML score from the row's menu", async () => {
+    const { onDownload, fetched } = await mountScored()
+    const elise = rows()[0]!
+    expect(elise.querySelector('.ml-name-text')!.textContent).toBe('Für Elise, WoO 59')
+    const menu = elise.querySelector<HTMLButtonElement>('.ml-download')!
+    expect(menu.textContent).toContain('Download')
+    expect(menu.title).toBe('Download Für Elise, WoO 59')
+    await fireEvent.click(menu)
+    expect(menuRows()).toEqual(['GladOffice music (.gladmusic)', 'MusicXML (.mxl)'])
+    await fireEvent.click(document.querySelectorAll<HTMLElement>('[role="menuitem"]')[1]!)
+    await waitFor(() => expect(onDownload).toHaveBeenCalledOnce())
+    expect(fetched).toContain('scores/classical-beethoven-fur-elise.mxl')
+    const score = onDownload.mock.calls[0]![0] as { name: string; bytes: Uint8Array }
+    expect(score.name).toBe('Für Elise, WoO 59.mxl')
+    expect([...score.bytes]).toEqual([80, 75, 3, 4])
+    // the library file, as Open gives it
+    await fireEvent.click(menu)
+    await fireEvent.click(document.querySelectorAll<HTMLElement>('[role="menuitem"]')[0]!)
+    await waitFor(() => expect(onDownload).toHaveBeenCalledTimes(2))
+    const own = onDownload.mock.calls[1]![0] as { name: string; bytes: Uint8Array }
+    expect(own.name).toBe('Für Elise, WoO 59.gladmusic')
+    expect(parseMusicFile(new TextDecoder().decode(own.bytes)).meta.title).toBe('Für Elise, WoO 59')
+    // a piece without a score in the pack offers its library file only
+    await fireEvent.click(rows()[1]!.querySelector<HTMLButtonElement>('.ml-download')!)
+    expect(menuRows()).toEqual(['GladOffice music (.gladmusic)'])
+    // a failed download says so in the library
+    onDownload.mockRejectedValueOnce(new Error('disk full'))
+    await fireEvent.click(document.querySelectorAll<HTMLElement>('[role="menuitem"]')[0]!)
+    await waitFor(() =>
+      expect(document.querySelector('.ml-message')!.textContent).toMatch(
+        /could not download: disk full$/,
+      ),
+    )
+  })
+
+  it('Classical masterpieces links the whole MusicXML pack', async () => {
+    await mountScored()
+    const pack = () => document.querySelector<HTMLAnchorElement>('.ml-pack a')
+    expect(pack()).toBeNull()
+    await fireEvent.click(button('Classical masterpieces'))
+    await waitFor(() => expect(pack()).not.toBeNull())
+    expect(pack()!.textContent).toBe('All classical scores (MusicXML, .zip)')
+    expect(pack()!.href).toMatch(/\/library\/scores\/gladoffice-classical-musicxml\.zip$/)
+    expect(pack()!.hasAttribute('download')).toBe(true)
+    // and each of its periods
+    await fireEvent.click(button(/^Classical era/))
+    expect(pack()).not.toBeNull()
+    await fireEvent.click(button('All music'))
+    await waitFor(() => expect(pack()).toBeNull())
+    cleanup()
+    // before the pack is published no piece has a score, and there is no link
+    await mountScored(false)
+    await fireEvent.click(button('Classical masterpieces'))
+    await waitFor(() => expect(rows()[0]!.querySelector('.ml-name-text')!.textContent).toMatch(/./))
+    expect(pack()).toBeNull()
   })
 
   it('a library that could not load says so, and Try again loads it', async () => {

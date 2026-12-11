@@ -9,6 +9,7 @@
     musicLibrary,
     musicLibraryClosed,
     musicLibraryViewChanged,
+    downloadLibraryFile,
     openLibraryPiece,
   } from '../lib/music-library.svelte'
 
@@ -20,6 +21,7 @@
 <MusicLibrary
   lang={currentLang()}
   onOpen={(piece) => openLibraryPiece(piece, ticket)}
+  onDownload={downloadLibraryFile}
   onClose={musicLibraryClosed}
   params={musicLibrary.params}
   onParamsChange={musicLibraryViewChanged}

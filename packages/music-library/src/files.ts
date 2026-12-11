@@ -17,6 +17,7 @@ import type {
 import {
   isListedShard,
   pieceFile,
+  scoreFile,
   withListedShards,
   withShardSearch,
   withShards,
@@ -109,8 +110,8 @@ export class LibraryFiles {
     const shards = Promise.all([this.listed(), scope.shards ? this.shards() : []]).then((all) =>
       Promise.all(all.flat().map(({ path }) => this.json<LibrarySearchData>(`${path}search.json`))),
     )
-    return Promise.all([this.json<LibrarySearchData>('search.json'), shards]).then(
-      ([data, own]) => (own.length ? withShardSearch(data, own) : data),
+    return Promise.all([this.json<LibrarySearchData>('search.json'), shards]).then(([data, own]) =>
+      own.length ? withShardSearch(data, own) : data,
     )
   }
   /** names and descriptions in `lang`, or null when the library has none in it */
@@ -134,6 +135,12 @@ export class LibraryFiles {
     return all.length
       ? { license: all[0]!.license, pieces: Object.assign({}, ...all.map((n) => n.pieces)) }
       : null
+  }
+  /** a piece's `.mxl` score from the MusicXML pack, for a piece the catalogue marks `score: 1` */
+  async score(id: string): Promise<Uint8Array> {
+    const response = await this.fetcher(musicLibraryUrl(scoreFile(encodeURIComponent(id))))
+    if (!response.ok) throw new Error(`${id}: HTTP ${response.status}`)
+    return new Uint8Array(await response.arrayBuffer())
   }
   /**
    * The one lookup of a piece id (Served files, Lookup by id): its entry and the catalogue
