@@ -251,11 +251,14 @@ describe('form control ops', () => {
       align: 'start',
       justify: 'start',
     }
+    // trial 2026-12-11: controls at x 840 inside the signup band drew at x 0 after the footer
     const { doc: out } = run(doc, [
-      { op: 'addFormControl', page: 0, control: 'text', id: 'q', x: 840, y: 300, width: 440 },
+      { op: 'addFormControl', page: 0, control: 'text', id: 'q', x: 840, y: 100, width: 440 },
     ])
-    const q = form(parseGladOfficeFile(serializeDoc(out)), 'q')
-    expect([q.x, q.y, q.width]).toEqual([840, 300, 440])
+    const back = parseGladOfficeFile(serializeDoc(out))
+    expect((find(back, 'sec') as GroupElement).children.map((c) => c.id)).toEqual(['h', 'q'])
+    const q = form(back, 'q')
+    expect([q.x, q.y, q.width]).toEqual([840, 100, 440])
     expect(q.layout?.absolute).toBe(true)
   })
 
