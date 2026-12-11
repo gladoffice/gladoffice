@@ -212,9 +212,8 @@ moved …` or `ornament accidental moved …` and is not on the list).
   recorded in the deviations, and the MusicXML pack keeps the source's marks:
   - `colliding dyn|hairpin|hairpinText; last mark used`, `simultaneous dyn marks; last used`;
   - `level and accent dynamic at one event; level kept`;
-  - `sound dynamics without a written dynamic`;
   - `conflicting tempo; first part's value used`;
-  - `ambiguous rit./accel. without one following bar-start tempo`;
+  - `rit./accel. in a bar that already has one`;
   - `unsupported metronome relation`;
   - `barline fermata`;
   - `direction after final voice event`.
@@ -222,7 +221,7 @@ moved …` or `ornament accidental moved …` and is not on the list).
   Still not on the list, because they can be wrong notes: `detached-legato` and other
   articulations the model lacks, and every duration, onset, key or repeat approximation
   (`duration … disagrees with written value`, `overfull measure lengthened`, `event timing
-  rounded or clipped`, `nested forward repeat`, …).
+rounded or clipped`, `nested forward repeat`, …).
 
   Every other kind still needs a person, or the same-print double-reading rule for an
   OMR misreading (Correcting an OMR misreading, above). A test (`music import explains only harmless
@@ -515,12 +514,36 @@ ornament moved to the sounding note`. A voice other than 1 that held such a
   playback hint: it is compared with the written dynamic of its direction and reported
   only when they disagree (its velocity, `dynamics × 0.9`, is not strictly between the
   nominal velocities of the neighbouring levels, ppp 16 pp 33 p 49 mp 64 mf 80 f 96
-  ff 112 fff 126, or for an accent not above mf's), or when it stands without one.
+  ff 112 fff 126, or for an accent not above mf's); without one it is a `soundLevel`
+  (below).
   Staccatissimo is kept; strong-accent and marcato become `marcato` (schema 4).
   Arpeggiate becomes `arp` (`up`, or `down` from its direction) on the chord's event;
   non-arpeggiate is reported. The `dynamics` attribute of a chord member that differs
-  from its chord's first note goes into `chordVel`. Plain rit./accel. with one following
-  bar-start tempo becomes a ramp; ambiguous text/positions are reported.
+  from its chord's first note goes into `chordVel`.
+- **Played tempo and loudness** (owner decision, 2026-12-11; score-model.md, Played tempo
+  and loudness). Words rit., ritard., ritardando, rall., rallentando, accel. and
+  accelerando become a ramp at their exact place (`ramp.at` when inside the bar), unless a
+  tempo changes at that same place (then the change plays and the word is shown). The
+  ramp runs to the next of: a tempo change, an "a tempo" or "Tempo I" (below), the next
+  rit. or accel., the stop of the dashes written with it; it ends at the last bar line at
+  or before that place (at least its own bar), or at the score's end when none follows.
+  Its target is the tempo change that ends it, when that change goes the ramp's way;
+  otherwise the default amount (rit. and rall. 0.75 ×, accel. 1.33 ×, a whole BPM). A
+  second ramp starting in a bar that has one is reported (`rit./accel. in a bar that
+already has one`). Words "a tempo" and "Tempo I" / "Tempo primo" with no tempo change
+  at their place set one: the tempo before the ramp that "a tempo" follows (none: the word
+  is only shown), and the opening tempo for "Tempo I"; the word is shown as well.
+- `<sound dynamics>` with no written dynamic in its direction (or outside a direction) is a
+  dynamic that is heard and not printed: `soundLevel` on the event at its place, the
+  velocity `dynamics × 0.9` mapped onto the level table through the nominal velocities
+  above (49 is p's 0.4, 96 f's 0.85, linear between; below 8 down to 0, above 127 kept at
+  ffff's 1.3), rounded to three decimals. `<sound dynamics>` is the instrument's
+  playback, so it reaches every staff of its part: a staff of the part that writes no
+  dynamic or hairpin anywhere in the score takes each `<sound dynamics>` of the part's other
+  staves as its own `soundLevel` at the same time: the written level dynamic's level when
+  the direction writes one (so both hands play alike), the sound's level when it writes
+  none, nothing when it writes an accent (sf: the level after it is unchanged). So a
+  piano's left hand follows the dynamics written once between the staves.
 - Repeats, ending spans, navigation, pedal, wedges and articulations retain their
   schema 2 meaning. A transposing part's key signature is a written one: the importer reads
   the part's `transpose` first and stores the concert key (a B♭ clarinet's D major is C
@@ -581,8 +604,18 @@ concert key`). Repeats do not nest: a forward repeat while another is open (befo
   Bar-end directions attach to the next bar's event at the same absolute time.
   Dotted values and all supported tuplet ratios retain their written spelling.
   Tempo ramps use a standard `other-direction` with text
-  `gladoffice:ramp:<bpm>:<bars>` beside a visible tempo-change word; MusicXML has no
-  standard field for an exact linear ramp over a number of bars.
+  `gladoffice:ramp:<bpm>:<bars>` (`…:<bars>:<at>` for a ramp that starts inside its bar,
+  the direction at that offset) beside a visible tempo-change word; MusicXML has no
+  standard field for an exact linear ramp over a number of bars. A `soundLevel` is a
+  direction with empty words and `<sound dynamics>` (the level mapped back through the
+  nominal velocities, ÷ 0.9), so it reads back as the same level. Tests
+  (`packages/music-core/tests/played-tempo-musicxml.test.ts`): `music MusicXML imports a
+rit. without a target as a default ramp to the next tempo`, `music MusicXML imports a
+ramp to a tempo that goes its way as its target`, `music MusicXML starts a ramp at its
+tick inside the bar`, `music MusicXML sets the tempo before the ramp at a tempo`, `music
+MusicXML imports sound dynamics without a written dynamic as soundLevel`, `music
+MusicXML lets a staff without dynamics follow its part's sound dynamics`, `music
+MusicXML round-trips a mid-bar ramp and soundLevel`.
 - `--manifest sources.json` (`{"<file name>": {url, edition?, license}}`) writes
   `meta.source`, the licence and `meta.transcription` with the report as `deviations`; a file missing from it, or a licence
   other than CC0 or public domain, is an error.
@@ -865,7 +898,7 @@ a `V:<track id> name="<name>"` line per track and `K:` (our key as `D` or `Bm`).
   `!ped-up!`), slurs that ABC can nest (others are reported), ties, grace groups and
   lyrics (one `w:` line per verse after each line of a voice that has lyrics, `_`
   under held notes, `*` under skipped ones) are written.
-- Reported as lost, once per track: note velocities, chord velocities, tremolo, octave
+- Reported as lost, once per track: note velocities, chord velocities, `soundLevel`, tremolo, octave
   lines, `pedalAt`, text crescendos (written as hairpins), lyrics of voices 2–8,
   blended chords, synthesizer parameters and mix, and (once) the master and seed. Tempo
   ramps become a tempo change at the ramp's end, mid-bar tempos that fall inside a note

@@ -59,12 +59,13 @@ export function barMisfit(
   bar: Bar,
   ticks: number,
   beats: number,
-): { tempoAt: number; late: boolean } | { chord: number } | null {
+): { tempoAt: number; late: boolean } | { chord: number } | { ramp: number } | null {
   const tempos = bar.tempoAt ?? []
   for (let i = 0; i < tempos.length; i++) {
     const late = tempos[i]!.at >= ticks
     if (late || (i > 0 && tempos[i]!.at <= tempos[i - 1]!.at)) return { tempoAt: i, late }
   }
+  if ((bar.ramp?.at ?? 0) >= ticks) return { ramp: bar.ramp!.at! }
   const chord = bar.chords?.find((c) => c.beat > beats)
   return chord ? { chord: chord.beat } : null
 }
@@ -146,6 +147,12 @@ export const lyricSchema = z.strictObject({
 export const rampSchema = z.strictObject({
   bpm: bpmSchema,
   bars: z.number().int().min(1).max(512).describe('bars'),
+  at: z
+    .number()
+    .int()
+    .min(1)
+    .optional()
+    .describe('ticks from the bar start (192 a whole) where it starts; none: the bar start'),
 })
 
 export const noteEventSchema = z.strictObject({
@@ -187,6 +194,12 @@ export const noteEventSchema = z.strictObject({
     .max(LYRIC_VERSES * MAX_LYRIC_VERSIONS)
     .optional(),
   blend: z.literal(true).optional(),
+  soundLevel: z
+    .number()
+    .min(0)
+    .max(1.3)
+    .optional()
+    .describe('a dynamic level heard and not drawn: pp 0.25, p 0.4, mf 0.7, f 0.85, ff 1'),
 })
 
 export const patternSchema = z.discriminatedUnion('role', [
@@ -682,6 +695,8 @@ export function validateReferences(doc: MusicDoc): void {
           "tempoAt positions increase and lie inside the bar's ticks",
           `${barAt}.tempoAt[${misfit.tempoAt}]`,
         )
+      if (misfit && 'ramp' in misfit)
+        throw new MusicFileError("ramp.at lies inside the bar's ticks", `${barAt}.ramp.at`)
       if (misfit)
         throw new MusicFileError(
           `beat ${misfit.chord} is past the bar's ${beats} beats`,

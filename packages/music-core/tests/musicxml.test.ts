@@ -86,8 +86,8 @@ describe('MusicXML', () => {
     const agreeing = await importMusicXml(two(2))
     expect(agreeing.doc.global.key).toBe('C major')
     expect(agreeing.report.map((n) => n.what)).not.toContain(conflict)
-    const [clarinet, piano] = agreeing.doc.tracks.map(
-      (t) => agreeing.doc.sections[0]!.bars[0]!.notes[t.id]!.map((e) => e.pitch),
+    const [clarinet, piano] = agreeing.doc.tracks.map((t) =>
+      agreeing.doc.sections[0]!.bars[0]!.notes[t.id]!.map((e) => e.pitch),
     )
     // written D and E sound a whole tone lower: the piano's C and D
     expect(clarinet).toEqual([60, 62])
@@ -285,7 +285,7 @@ describe('MusicXML', () => {
     expect(report.filter((r) => r.what.includes('hairpin'))).toEqual([])
   })
 
-  it('musicxml reports ninth voices, nested tuplets and ambiguous ramps, and keeps partial chord ties', async () => {
+  it('musicxml reports ninth voices and nested tuplets, ramps a lone rit., and keeps partial chord ties', async () => {
     const voices = [1, 2, 3, 4, 5, 6, 7, 8, 9]
       .map(
         (v) =>
@@ -302,7 +302,11 @@ describe('MusicXML', () => {
       measure: 23,
       what: 'voice 9 beyond eight voices per staff',
     })
-    expect(report.some((r) => r.measure === 23 && r.what.includes('ambiguous rit.'))).toBe(true)
+    // a rit. with nothing after it slows to 0.75 × the tempo by the score's end
+    expect(doc.sections[0]!.bars[0]!.ramp).toEqual({
+      bpm: Math.round(doc.global.bpm * 0.75),
+      bars: 3,
+    })
     expect(report.some((r) => r.what.includes('partial chord ties'))).toBe(false)
     expect(Object.values(doc.sections[0]!.bars[1]!.notes)[0]![0]!.tie).toEqual([60])
     expect(report.some((r) => r.measure === 25 && r.what.includes('nested tuplets'))).toBe(true)
@@ -615,8 +619,9 @@ describe('MusicXML schema 3 marks', () => {
       [1, 'approximated', 'pppppp as pppp'],
       [3, 'dropped', 'sound dynamics 82.22 disagrees with p'],
       [3, 'approximated', 'sfzp as sfp'],
-      [3, 'dropped', 'sound dynamics without a written dynamic'],
     ])
+    // a sound with no written dynamic is a level heard and not printed: velocity 54 is p–mp
+    expect(events(doc, 2)[3]!.soundLevel).toBe(0.45)
     const again = await importMusicXml(exportMusicXml(doc).text)
     expect(events(again.doc, 1).map((e) => e.dyn)).toEqual(['sfz', 'rfz', 'fzp', 'sfpp'])
     expect(events(again.doc, 2)[1]!.words).toEqual(['dolce'])

@@ -185,7 +185,7 @@ export function drawSystem(target: HTMLElement, spec: SystemSpec): DrawnBar[] {
       group('music-ramp', () => {
         context.save().setFont('serif', 12, 'normal', 'italic')
         const y = staffY(0) - 9
-        let from = bar.x + 6
+        let from = bar.x + 6 + (bar.ramp!.from ?? 0) * (bar.width - 12)
         if (bar.ramp!.first) {
           context.fillText(bar.ramp!.text, from, y)
           from += context.measureText(bar.ramp!.text).width + 8

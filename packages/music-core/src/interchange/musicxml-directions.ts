@@ -2,6 +2,7 @@
 /** Directions, harmony and key/time values shared by import and export. */
 import {
   DYNAMICS,
+  DYNAMIC_LEVELS,
   isAccentDynamic,
   type Bar,
   type Dynamic,
@@ -133,6 +134,27 @@ const NOMINAL: [string, number][] = [
   ['fff', 126],
   ['ffff', 127],
 ]
+const NOMINAL_LEVELS = NOMINAL.map(([name, v]) => [v, DYNAMIC_LEVELS[name as 'p']] as const)
+/** The level a `<sound dynamics>` plays at, through the nominal velocities (Played tempo). */
+export function soundLevel(dynamics: number): number {
+  const v = dynamics * 0.9
+  let [x0, y0] = [0, 0]
+  for (const [x1, y1] of NOMINAL_LEVELS) {
+    if (v <= x1)
+      return Math.round((y0 + ((y1 - y0) * Math.max(0, v - x0)) / (x1 - x0)) * 1000) / 1000
+    ;[x0, y0] = [x1, y1]
+  }
+  return y0
+}
+/** The `<sound dynamics>` that reads back as `level` (export). */
+export function soundDynamics(level: number): number {
+  let [x0, y0] = [0, 0]
+  for (const [x1, y1] of NOMINAL_LEVELS) {
+    if (level <= y1) return +((x0 + ((x1 - x0) * (level - y0)) / (y1 - y0)) / 0.9).toFixed(4)
+    ;[x0, y0] = [x1, y1]
+  }
+  return +(x0 / 0.9).toFixed(4)
+}
 /** Whether a `<sound dynamics>` value agrees with the written dynamic. */
 function soundAgrees(dyn: Dynamic, dynamics: number): boolean {
   const velocity = dynamics * 0.9
@@ -156,7 +178,15 @@ const ACCIDENTAL_WORDS: Record<string, number> = {
 const CRESC = /\b(?:cresc(?:endo)?|dim(?:in(?:uendo)?)?|decresc(?:endo)?)\b\.?/i
 export type DirectionMarks = Pick<
   NoteEvent,
-  'dyn' | 'hairpin' | 'pedal' | 'hairpinText' | 'tech' | 'ottava' | 'words' | 'rehearsal'
+  | 'dyn'
+  | 'hairpin'
+  | 'pedal'
+  | 'hairpinText'
+  | 'tech'
+  | 'ottava'
+  | 'words'
+  | 'rehearsal'
+  | 'soundLevel'
 > & {
   /** an accidental written as words: the ornament's (import only) */
   ornAcc?: number
@@ -168,11 +198,18 @@ export interface DirectionMark {
   report: Report
   voice: string
   skipGrace: number
+  /** the level the part's staves without dynamics take from it (`<sound dynamics>`) */
+  heard?: number
 }
 export interface DirectionResult {
   marks: DirectionMark[]
   tempo?: number
   ramp?: 'rit' | 'accel'
+  /** dashes start with the rit. or accel. */
+  rampDashes?: true
+  restore?: 'a tempo' | 'tempo I'
+  /** the level of its `<sound dynamics>` */
+  heard?: number
   fields: Partial<Bar>
   /** the dashes after a text crescendo stop here */
   dashesStop?: boolean
@@ -234,12 +271,15 @@ export function readDirection(node: Xml, at: number, report: Report): DirectionR
     else if (mark.name === 'words') {
       const words = value(mark).replace(/\s+/g, ' ').trim()
       if (!words) continue
-      if (/^(rit(?:ardando)?|rall(?:entando)?)\.?$/i.test(words)) {
+      if (/^(rit(?:ard(?:ando)?)?|rall(?:entando)?)\.?$/i.test(words)) {
         result.ramp = 'rit'
         rampWords = words
       } else if (/^accel(?:erando)?\.?$/i.test(words)) {
         result.ramp = 'accel'
         rampWords = words
+      } else if (/^(a tempo|tempo (?:i|1|primo))\.?$/i.test(words)) {
+        result.restore = /^a/i.test(words) ? 'a tempo' : 'tempo I'
+        set('words', [words])
       } else if (CRESC.test(words)) {
         const word = words.match(CRESC)![0]
         const kind = /^cresc/i.test(word) ? 'cresc' : 'dim'
@@ -272,8 +312,9 @@ export function readDirection(node: Xml, at: number, report: Report): DirectionR
       // dashes extend a text crescendo (or a rit.); they are drawn with it
       if (mark.attrs.type === 'stop') result.dashesStop = true
     } else if (mark.name === 'other-direction' && /^gladoffice:ramp:/.test(value(mark))) {
-      const [, , bpm, bars] = value(mark).split(':')
+      const [, , bpm, bars, at] = value(mark).split(':')
       result.fields.ramp = { bpm: Number(bpm), bars: Number(bars) }
+      if (at !== undefined) result.fields.ramp.at = Number(at)
     } else if (mark.name === 'metronome') {
       const bpm = number(mark, 'per-minute')
       const base = {
@@ -293,7 +334,17 @@ export function readDirection(node: Xml, at: number, report: Report): DirectionR
   for (const sound of [...children(node, 'sound')])
     readSound(sound, result, report, marks.dyn ?? null)
   if (result.pedal && !marks.pedal) marks.pedal = result.pedal
+  if (result.heard !== undefined && !marks.dyn) marks.soundLevel = result.heard
+  // the other staves take the written level, so both hands play alike; an accent changes none
+  const heard = marks.dyn
+    ? isAccentDynamic(marks.dyn)
+      ? undefined
+      : result.heard !== undefined
+        ? DYNAMIC_LEVELS[marks.dyn as 'p']
+        : undefined
+    : result.heard
   if (rampWords) result.rampWords = rampWords
+  if (rampWords && dashesStart) result.rampDashes = true
   if (Object.keys(marks).length)
     result.marks.push({
       at,
@@ -302,6 +353,7 @@ export function readDirection(node: Xml, at: number, report: Report): DirectionR
       skipGrace: 0,
       marks,
       report,
+      ...(heard === undefined ? {} : { heard }),
     })
   if (result.fields.ramp) delete result.ramp
   return result
@@ -319,8 +371,10 @@ export function readSound(
 ): void {
   for (const [key, v] of Object.entries(sound.attrs)) {
     if (key === 'dynamics') {
-      if (!written) report('dropped', 'sound dynamics without a written dynamic')
-      else if (!soundAgrees(written, Number(v)))
+      const dynamics = Number(v)
+      if (!(dynamics >= 0)) report('dropped', `sound dynamics ${v}`)
+      else result.heard = soundLevel(dynamics)
+      if (written && dynamics >= 0 && !soundAgrees(written, dynamics))
         report('dropped', `sound dynamics ${v} disagrees with ${written}`)
       continue
     }

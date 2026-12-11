@@ -617,6 +617,7 @@ function decorations(
   if (e.ottava) lost(track.name, 'octave line')
   if (e.vel !== undefined) lost(track.name, 'note velocities')
   if (e.chordVel) lost(track.name, 'chord velocities')
+  if (e.soundLevel !== undefined) lost(track.name, 'dynamic levels heard and not printed')
   if (e.blend) lost(track.name, 'blended chord sound')
   return out
 }

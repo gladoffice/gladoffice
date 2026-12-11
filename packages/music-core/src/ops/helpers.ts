@@ -493,6 +493,11 @@ export function refillChanged(doc: MusicDoc, before: Map<Bar, BarContext>): void
           `${where}: the chord on beat ${misfit.chord} lies past the bar's ${context.timeSig[0]} beats`,
           'op_rejected',
         )
+      if ('ramp' in misfit)
+        throw new OpError(
+          `${where}: a ramp on ${beatName(misfit.ramp, context.timeSig)} lies past the bar's end (${beatCount(context.ticks, context.timeSig)})`,
+          'op_rejected',
+        )
       const at = bar.tempoAt![misfit.tempoAt]!.at
       throw new OpError(
         misfit.late
@@ -509,6 +514,11 @@ function refill(where: string, bar: Bar, context: BarContext): void {
   if (late)
     throw new OpError(
       `${where}: the tempo change on ${beatName(late.at, context.timeSig)} would lie past the bar's new length of ${beatCount(context.ticks, context.timeSig)}; move or remove it first`,
+      'op_rejected',
+    )
+  if ((bar.ramp?.at ?? 0) >= context.ticks)
+    throw new OpError(
+      `${where}: the ramp on ${beatName(bar.ramp!.at!, context.timeSig)} would lie past the bar's new length of ${beatCount(context.ticks, context.timeSig)}; move or remove it first`,
       'op_rejected',
     )
   for (const [trackId, events] of Object.entries(bar.notes))

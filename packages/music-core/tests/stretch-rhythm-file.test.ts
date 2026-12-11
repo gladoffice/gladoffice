@@ -295,6 +295,20 @@ describe('music ops stretchRhythm and the file', () => {
     ).toMatch(/more than 512 bars/)
   })
 
+  it('music ops stretchRhythm refuses a ramp that starts mid-bar in the range', () => {
+    const doc = undoable(newScore(), [
+      { op: 'setBar', section: 'a', bar: 2, ramp: { bpm: 60, bars: 2, at: 96 } },
+    ])
+    expect(
+      rejected(doc, [{ op: 'stretchRhythm', factor: 2, section: 'a', bar: 2, toBar: 3 }]).error,
+    ).toMatch(/A bar 2: a ramp that starts inside a bar cannot be stretched/)
+    // one before the range keeps its place and grows with the music it covers
+    const later = undoable(doc, [
+      { op: 'stretchRhythm', factor: 2, section: 'a', bar: 3, toBar: 3 },
+    ])
+    expect(later.sections[0]!.bars[1]!.ramp).toEqual({ bpm: 60, bars: 3, at: 96 })
+  })
+
   it('music ops stretchRhythm keeps onsets when halving an underfull bar', () => {
     const doc = newScore()
     doc.sections[0]!.bars[0]!.notes.melody = [q(60)]
