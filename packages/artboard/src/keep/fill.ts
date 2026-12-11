@@ -273,8 +273,27 @@ function pruneEmptyGroups(list: CanvasElement[], held: Set<CanvasElement>): void
     const el = list[i]!
     if (el.type !== 'group') continue
     pruneEmptyGroups(el.children, held)
-    if (!el.children.length || (held.has(el) && !holdsContent(el))) list.splice(i, 1)
+    if (!el.children.length || (held.has(el) && !holdsContent(el))) {
+      list.splice(i, 1)
+      if (held.has(el) && isRuleUnder(list[i], el)) list.splice(i, 1)
+    }
   }
+}
+
+/**
+ * The divider drawn right after a row that went (a menu's rule under a dish): a line, next
+ * in the stack, within the row's width and below it by less than the row's height. A rule
+ * wider than the row or farther down belongs to something else and stays.
+ */
+function isRuleUnder(next: CanvasElement | undefined, row: GroupElement): boolean {
+  if (next?.type !== 'line') return false
+  const bottom = row.y + row.height
+  return (
+    next.x >= row.x - 2 &&
+    next.x + next.width <= row.x + row.width + 2 &&
+    next.y >= bottom - 2 &&
+    next.y <= bottom + row.height
+  )
 }
 
 function remove(list: CanvasElement[], el: CanvasElement) {

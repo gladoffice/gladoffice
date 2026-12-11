@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { basename } from 'node:path'
+import { FEATURE_3D } from '@gladoffice/platform/features'
 import { flagBool, flagString, type ParsedArgs } from '../args'
 import { checkResult } from '../check'
 import {
@@ -33,6 +34,23 @@ import { CliError, EXIT, type CommandResult, unavailable } from '../result'
 
 const VERBS = ['read', 'apply', 'check', 'create', 'search']
 
+function unknownVerb(verb: string | undefined, verbs: string[]): never {
+  throw new CliError(
+    EXIT.usage,
+    `expected "model3d ${verbs.join('|')}"`,
+    { supported: verbs },
+    {
+      reason: verb === undefined ? 'missing_argument' : 'invalid_argument',
+      suggestion: 'run `gladoffice help model3d`',
+    },
+  )
+}
+
+export function runSearch(args: ParsedArgs): Promise<CommandResult> {
+  const verb = args.positionals[0]
+  return verb === 'search' ? searchLibrary(args) : unknownVerb(verb, ['search'])
+}
+
 export const run: CommandDef['run'] = async (args, ctx) => {
   const [verb, file] = args.positionals
   switch (verb) {
@@ -47,15 +65,7 @@ export const run: CommandDef['run'] = async (args, ctx) => {
     case 'search':
       return searchLibrary(args)
     default:
-      throw new CliError(
-        EXIT.usage,
-        `expected "model3d ${VERBS.join('|')}"`,
-        { supported: VERBS },
-        {
-          reason: verb === undefined ? 'missing_argument' : 'invalid_argument',
-          suggestion: 'run `gladoffice help model3d`',
-        },
-      )
+      return unknownVerb(verb, VERBS)
   }
 }
 
@@ -219,7 +229,7 @@ async function searchLibrary(args: ParsedArgs): Promise<CommandResult> {
   return {
     summary: results.length
       ? [
-          `${results.length} model(s); add one with {"op":"add","node":{"kind":"model","library":"<id>"}}`,
+          `${results.length} model(s); add one to a design or video with {"op":"addModel3d","src":"model:<id>"}${FEATURE_3D ? ', to a 3D scene with {"op":"add","node":{"kind":"model","library":"<id>"}}' : ''}`,
           ...results.map(
             (r) =>
               `  ${r.id}  "${r.name}"  ${r.category}  ${r.size.join(' × ')} m  ${r.triangles} triangles`,

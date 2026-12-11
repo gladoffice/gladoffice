@@ -414,6 +414,63 @@ describe('written entries on a template page', () => {
     expect(texts).toEqual(expect.arrayContaining(['Dark rye', 'Cardamom bun']))
     expect(result.unplaced.flatMap((u) => u.texts)).toEqual(['£6.00', '£3.20'])
   })
+
+  it('write_content removes the divider under a menu row it leaves unused', () => {
+    const row = (y: number) =>
+      group(0, y, 800, 34, [text('heading', 0, 0, 600, 34), text('price', 620, 0, 180, 34)])
+    const rule = (y: number) => createLine({ x: 0, y, width: 800, height: 20 })
+    // a rule wider than the rows is no row's
+    const band = createLine({ x: -100, y: 520, width: 1000, height: 20 })
+    const services: Page = {
+      id: 'menu',
+      background: '#ffffff',
+      role: 'services',
+      elements: [
+        text('title', 116, 40, 860, 80, 60),
+        group(320, 120, 800, 600, [
+          row(100),
+          rule(146),
+          row(176),
+          rule(222),
+          row(252),
+          rule(298),
+          row(328),
+          rule(374),
+          band,
+        ]),
+      ],
+    }
+    const home: Page = {
+      id: 'home',
+      background: '#ffffff',
+      role: 'home',
+      elements: [text('title', 120, 300, 1200, 100, 80)],
+    }
+    const result = write(
+      [
+        { role: 'home', title: 'Slow bread' },
+        {
+          role: 'services',
+          title: 'Menu',
+          items: [
+            { heading: 'Dark rye', price: '£6.00' },
+            { heading: 'Cardamom bun', price: '£3.20' },
+          ],
+        },
+      ],
+      { width: 1440, height: 900, pages: [home, services] },
+      'site',
+    )
+    const lines: string[] = []
+    const walk = (els: CanvasElement[]) => {
+      for (const el of els) {
+        if (el.type === 'line') lines.push(`${el.width}@${el.y}`)
+        if (el.type === 'group') walk(el.children)
+      }
+    }
+    walk(result.pages[1]!.elements)
+    expect(lines).toEqual(['800@146', '800@222', '1000@520'])
+  })
 })
 
 describe('the content format', () => {

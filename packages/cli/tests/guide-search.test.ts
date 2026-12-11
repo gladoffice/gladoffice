@@ -123,3 +123,8 @@ it('track changes finds how to make tracked changes, not only how to accept them
   expect(docs.stdout).toContain('--track --author')
   expect(docs.stdout).toContain('"headings":true')
 })
+
+it('ranks addModel3d among the first matches of "3d"', async () => {
+  const { matches } = await search('3d')
+  expect(matches.slice(0, 3).map((m: { op: string | null }) => m.op)).toContain('addModel3d')
+}, 300_000)

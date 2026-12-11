@@ -44,6 +44,7 @@
 
 ### Added
 
+- `model3d search` (MCP `model3d_library_search`) works in every build, the 3D switch off included: its ids go into `addModel3d` as `src` `"model:<id>"`; without the switch the `model3d` command has only `search` (docs/spec/scene3d.md, Feature switch). `render --time` draws a moving 3D model at that moment, and `guide search "3d"` lists `addModel3d` among its first three matches.
 - `convert` of a picture to `pdf` sizes the page from the picture's own resolution (PNG pHYs, JPEG JFIF or EXIF, else 96 dpi); `--dpi <n>` (1–9600) sets it, and `--page-size a4|letter` fits the picture on that paper (docs/spec/conversions.md, 10.2).
 - `convert --to avif` and `image apply` write AVIF through the image editor's encoder, which the package now ships (`avif_enc.wasm`, with the libavif and libaom licences).
 - `sheet apply` (MCP `sheet_apply`): `addPivot.sourceRange` and a `listRef` validation's `range` take `Sheet!A1:E10` and `'Sheet name'!A1:E10`; a pivot's `numFmt` covers every value cell, grand totals included; a pivot shares a batch with column widths, row heights, merges and panes (only ops that insert or delete rows or columns on its sheets are refused, and the refusal names both ops).

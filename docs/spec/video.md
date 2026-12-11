@@ -2851,7 +2851,13 @@ its model's animation plays and its camera turns while it is shown.
   video without a poster outside a video document are still a placeholder box there: the
   result of `render` and of every export says so by element id (warning `stand_in`).
   `guide search "3D model"` (or `glb`) finds the 3D model ops: the words typed always
-  count, also a digit-led word the template lexicon would trade for its concepts. Acceptance (`agent/model3d-ops.test.ts`,
+  count, also a digit-led word the template lexicon would trade for its concepts, and an
+  op's name is also split before a digit, so `guide search "3d"` ranks `addModel3d` among
+  its first three. `render --time` (and `--frames`) draws a moving 3D model at that
+  moment on its clock, as the preview stage does, not at its starting pose. Acceptance
+  (`packages/cli/tests/guide-search.test.ts`: `ranks addModel3d among the first matches
+of "3d"`; `packages/cli/tests/design-video-model3d.test.ts`: `render --time turns a turning
+3D model`). Acceptance (`agent/model3d-ops.test.ts`,
   `packages/cli/tests/design-video-model3d.test.ts`): `addModel3d refuses what is not a GLB
 and says what it takes`, `the in-app agent reads a library model before the batch`, `design
 read shows a 3D model's turn`, `addModel3d takes a

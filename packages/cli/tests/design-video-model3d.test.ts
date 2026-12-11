@@ -101,6 +101,38 @@ describe('gladoffice design: 3D clips for outside agents', () => {
   )
 
   it.skipIf(!findBrowser())(
+    'render --time turns a turning 3D model',
+    async () => {
+      const dir = tempDir()
+      const file = await carVideo(dir)
+      const shot = async (time: number) => {
+        const out = await run([
+          'render',
+          file,
+          '--time',
+          String(time),
+          '--out',
+          join(dir, `t${time}`),
+          '--json',
+        ])
+        expect(out.code, out.stdout).toBe(0)
+        return PNG.sync.read(readFileSync(out.json().detail.files[0].path))
+      }
+      // 40° a second: 36° apart, the car's outline moves within its box
+      const [a, b] = [await shot(0), await shot(900)]
+      let changed = 0
+      for (let y = 40; y < 340; y += 2)
+        for (let x = 120; x < 520; x += 2) {
+          const i = (y * a.width + x) * 4
+          if (Math.abs(a.data[i]! - b.data[i]!) + Math.abs(a.data[i + 1]! - b.data[i + 1]!) > 30)
+            changed++
+        }
+      expect(changed).toBeGreaterThan(500)
+    },
+    180_000,
+  )
+
+  it.skipIf(!findBrowser())(
     'render says which element it draws as a placeholder box',
     async () => {
       const dir = tempDir()

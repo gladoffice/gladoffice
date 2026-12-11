@@ -340,7 +340,7 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     verb: 'search',
     readOnly: true,
     description:
-      'Search the CC0 model library: ids, names, categories, sizes in metres and triangles. Add a result with {"op":"add","node":{"kind":"model","library":"<id>"}} in model3d_apply. Says so when the library is not installed.',
+      'Search the CC0 3D model library: ids, names, categories, sizes in metres, triangles. Use an id as {"op":"addModel3d","src":"model:<id>"} in design_apply, or "library":"<id>" in a 3D scene node. Says so when not installed.',
     positionals: [
       { key: 'query', description: 'words of the name or tags, such as "office chair"' },
     ],

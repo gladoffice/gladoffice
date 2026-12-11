@@ -98,8 +98,8 @@ export const TOOLS: ToolSpec[] = [
 ]
 
 /**
- * The tools of the table; the `model3d_*` tools and the guide's 3D domain only with the 3D
- * switch on (docs/spec/scene3d.md, Feature switch), the `svg_*` tools and the guide's SVG
+ * The tools of the table; the `model3d_*` tools but the library search, and the guide's 3D
+ * domain, only with the 3D switch on (docs/spec/scene3d.md, Feature switch), the `svg_*` tools and the guide's SVG
  * domain only with the SVG switch on (docs/spec/svg-editor.md, Feature switch), the Beta
  * formats' read tools only with that switch on (docs/spec/architecture.md, Feature switches).
  */
@@ -111,7 +111,7 @@ export function resolveTools(
 ): ResolvedTool[] {
   return TOOLS.filter(
     (tool) =>
-      (with3d || tool.command !== 'model3d') &&
+      (with3d || tool.command !== 'model3d' || tool.name === 'model3d_library_search') &&
       (withSvg || tool.command !== 'svg') &&
       (withBeta || !BETA_COMMANDS.includes(tool.command)),
   ).map((tool) => resolveTool(without(tool, with3d, withSvg), registry))

@@ -37,10 +37,13 @@ function words(text: string): string[] {
   return foldDiacritics(text.toLowerCase()).match(/[\p{L}\p{M}\p{N}]+/gu) ?? []
 }
 
-/** Keep identifiers whole as well as splitting them at camelCase and punctuation. */
+/**
+ * Keep identifiers whole as well as splitting them at camelCase, at a letter before a
+ * digit (`addModel3d` is found by "3d") and at punctuation.
+ */
 function indexText(text: string): IndexedText {
   const original = words(text)
-  const split = words(text.replace(/([a-z0-9])([A-Z])/g, '$1 $2'))
+  const split = words(text.replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/(\p{L})(\d)/gu, '$1 $2'))
   return {
     terms: new Set([...original, ...split]),
     phrases: ` ${original.join(' ')} | ${split.join(' ')} `,

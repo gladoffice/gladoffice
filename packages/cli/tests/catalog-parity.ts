@@ -168,7 +168,11 @@ export function describeCatalogParity(): void {
         svg: { prefix: 'svg_', tools: await svgTools() },
         audio: { prefix: 'audio_', tools: audioTools() },
       }
-      if (!FEATURE_3D) expect([...mcp.keys()].filter((n) => n.startsWith('model3d_'))).toEqual([])
+      // the library search stays: addModel3d takes its ids (scene3d.md, Feature switch)
+      if (!FEATURE_3D)
+        expect([...mcp.keys()].filter((n) => n.startsWith('model3d_'))).toEqual([
+          'model3d_library_search',
+        ])
       for (const [domain, { prefix, tools }] of Object.entries(domains)) {
         const key = domain as keyof typeof IN_APP_ONLY
         const inApp = tools.map((t) => t.tool.name)

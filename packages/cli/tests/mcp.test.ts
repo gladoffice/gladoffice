@@ -52,19 +52,27 @@ describe('mcp tool table', () => {
     }
   })
 
-  it('tool list excludes model3d_* and the 3D guide domain when off', () => {
+  it('tool list keeps only the model library search of model3d_* and no 3D guide domain when off', () => {
     const tools = resolveTools(defaultRegistry(false), false)
-    expect(tools.filter((t) => t.name.startsWith('model3d_'))).toEqual([])
+    // addModel3d takes model:<id> in every build (video.md, 12, Outside agents)
+    expect(tools.filter((t) => t.name.startsWith('model3d_')).map((t) => t.name)).toEqual([
+      'model3d_library_search',
+    ])
     // nor the Beta formats' read tools (tests/beta-formats.test.ts)
     expect(tools.length).toBe(
-      TOOLS.filter((t) => t.command !== 'model3d' && !['paged', 'cad'].includes(t.command)).length,
+      TOOLS.filter(
+        (t) =>
+          (t.command !== 'model3d' || t.name === 'model3d_library_search') &&
+          !['paged', 'cad'].includes(t.command),
+      ).length,
     )
     // design_pictures' type "3d" (rendered pictures, IMAGES.md §12) is no 3D feature
     const groups = JSON.stringify(PICTURE_TYPES)
-    expect(JSON.stringify(tools).replaceAll(groups, '[]')).not.toMatch(/model3d|\b3d\b|\.glb/)
+    const rest = tools.filter((t) => t.name !== 'model3d_library_search')
+    expect(JSON.stringify(rest).replaceAll(groups, '[]')).not.toMatch(/model3d|\b3d\b|\.glb/)
     // the build's switch, off under Vitest
     expect(resolveTools(registry).map((t) => t.name)).toEqual(tools.map((t) => t.name))
-    expect(registry.get('model3d')).toBeUndefined()
+    expect(registry.get('model3d')!.usage).toBe('model3d search <query> [--category c] [--limit n]')
   })
 
   it('tool list includes model3d_* and the 3D guide domain when on', () => {

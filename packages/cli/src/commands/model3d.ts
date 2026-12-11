@@ -45,3 +45,16 @@ export const model3dCommand: CommandDef = {
   ],
   run: (args, ctx) => import('./model3d-run').then((m) => m.run(args, ctx)),
 }
+
+/**
+ * `model3d` without the 3D switch: only the model library search, whose ids `addModel3d`
+ * takes as `model:<id>` (docs/spec/scene3d.md, Feature switch; video.md, 12, Outside agents).
+ */
+export const model3dSearchCommand: CommandDef = {
+  name: 'model3d',
+  summary:
+    'Search the CC0 3D model library: ids, names, categories, sizes and triangles. A design or video adds one with addModel3d and src "model:<id>".',
+  usage: 'model3d search <query> [--category c] [--limit n]',
+  options: model3dCommand.options!.filter((o) => o.name === 'category' || o.name === 'limit'),
+  run: (args) => import('./model3d-run').then((m) => m.runSearch(args)),
+}
