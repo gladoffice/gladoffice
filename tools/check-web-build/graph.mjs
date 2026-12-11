@@ -355,7 +355,7 @@ export function packageFolderOpeningErrors(preload, report) {
   for (const [kind, files] of Object.entries(preload.opening ?? {}))
     for (const file of new Set(files))
       for (const id of report.modules?.[file] ?? [])
-        if (/packages\/platform\/src\/(?:package|tauri)-folder\.ts$/.test(id.replaceAll('\\', '/')))
+        if (/packages\/platform\/src\/(?:package|desktop)-folder\.ts$/.test(id.replaceAll('\\', '/')))
           errors.push(`${kind} first open holds the package-folder code: ${id}`)
   return errors
 }
