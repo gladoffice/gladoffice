@@ -166,4 +166,41 @@ describe('3D model ops', () => {
       expect('failure' in result && result.failure.error).toMatch(/^src: not a GLB/)
     }
   })
+
+  it('addModel3d refuses what is not a GLB and says what it takes', () => {
+    // an unresolved library id and a glTF text file, as an outside agent first tries them
+    for (const src of ['model:kenney-car-race', 'data:model/gltf+json;base64,e30=']) {
+      const result = applyDesignOps(deck(), [{ op: 'addModel3d', page: 0, src }])
+      const error = 'failure' in result ? result.failure.error : ''
+      expect(error).toContain('GLB (binary glTF)')
+      expect(error).toContain('model:<id>')
+      expect(error).toContain('.glb file')
+    }
+  })
+
+  it('the in-app agent reads a library model before the batch', async () => {
+    const { inlineLibraryModelOps, namesLibraryModel } = await import('./model3d-library')
+    const ops = [{ op: 'addModel3d', page: 0, src: 'model:kenney-car-race', id: 'car' }]
+    expect(namesLibraryModel(ops)).toBe(true)
+    const bytes = Uint8Array.from(atob(SRC.split(',')[1]!), (c) => c.charCodeAt(0))
+    const asked: string[] = []
+    const fake = (async (url: string) => {
+      asked.push(url)
+      return new Response(bytes)
+    }) as unknown as typeof fetch
+    const [op] = (await inlineLibraryModelOps(ops, fake)) as { src: string }[]
+    expect(asked[0]).toMatch(/models\/kenney-car-race\.glb$/)
+    expect(op!.src).toBe(SRC)
+    const done = applyDesignOps(deck(), [{ ...ops[0]!, src: op!.src }])
+    expect(done).not.toHaveProperty('failure')
+  })
+
+  it("design read shows a 3D model's turn", () => {
+    const added = applyDesignOps(deck(), [
+      { op: 'addModel3d', page: 0, src: SRC, id: 'm' },
+      { op: 'setModel3dCamera', id: 'm', turn: 40 },
+    ])
+    if ('failure' in added) throw new Error(added.failure.error)
+    expect(JSON.stringify(describeDesign(added.doc))).toContain('"turn":40')
+  })
 })

@@ -997,8 +997,18 @@ duck`, multiplied in `mixWindow`) and by the preview (a second gain node per mus
   it to the target, and the limiter's ceiling drops from full scale to -1.5 dBFS so the
   true peak stays at or under -1 dBTP; a second measuring pass corrects the gain for what
   the limiter took (`export/video/audio-master.ts`, `masterMix`: the gain folded into
-  each sound's volume, the ceiling on `AudioJob.ceiling`). Off (absent), the mix is as
-  before. The preview plays without it (it is an export setting). A silent mix is left
+  each sound's volume, the ceiling on `AudioJob.ceiling`). The soft limiter alone bends a
+  hot noisy hit (a whoosh raised with the rest) into peaks between the samples well over
+  0 dBTP (the trial of 2026-12-11 measured +0.4 dBTP), so a gain envelope rides in front
+  of it: the true peak of each 5 ms of the measured mix (read with the 12 frames before the
+  block, so a peak between two blocks counts), through audio-core's lookahead
+  limiter (`limiterGains`, 100 ms release) at -2 dBTP (the rest is room for the AAC
+  encoder's overshoot), one gain a block, glided between blocks (`AudioJob.envelope`); the
+  soft limiter then only catches what is left (`a hot noise
+burst keeps the mix's true peak at most -1 dBTP`). The envelope and the -1.5 dBFS ceiling
+  hold every export's mix, with or without a loudness (`a mix without a loudness target is
+held under -1 dBTP and keeps its volumes`); without one (absent) the gain is unchanged.
+  The preview plays without it (it is an export setting). A silent mix is left
   as it is. The passes give the page back every few seconds of sound, so progress paints
   and Cancel stops them (`measuring gives the page back between seconds of sound, and stops
 on Cancel`); a Cancel pressed while the caption font loads ends the export before the
@@ -2689,9 +2699,31 @@ the video export`, `a video file path in src is embedded and fills a slot as a v
     `addElement with a video src makes a video element`, `a video file path in addElement
 is a video element with its length`, `a clip from outside is read for its length, size
 and sound`, `design check reports each clip and that its frames are not checked`.
+- **Framing a clip** (owner-approved 2026-12-11, from an outside agent's trial: a portrait
+  clip on a landscape scene). A video element takes the picture's own framing fields, the
+  same numbers with the same meaning: `fit` (`'cover'`; absent: contained), `cropScale`
+  (a zoom, at least 1), `cropX` and `cropY` (where the frame sits in its box, 0 to 1 of the
+  room left over, 0.5 centred; CSS `object-position`) and `filters` (`ImageFilters`, the
+  picture's: blur, brightness, contrast, saturate, grayscale, sepia, hue). One rule draws
+  them everywhere (`video/media-frame.ts`): CSS on the editor's and the preview's player and
+  poster, the HTML and HyperFrames exports and `render`, the same numbers on the MP4
+  export's canvas (`draw.ts`, the blur scaled to the output). The reader keeps each only
+  in range. The Remotion export keeps `fit` only. No editor control in this step.
+  - **AI.** `updateElement` on a video takes `fit` (`'cover'` or `'contain'`, which removes
+    it), `cropScale`, `cropX`, `cropY` and `filters` (only the ones named change, as on a
+    picture); `design read` shows the ones set. `addBlurredBackdrop {id, blur?, brightness?}`
+    is the vertical-video treatment in one op: a copy of the clip behind it, covering the
+    whole scene, muted, with the same time and clip, blurred (default 20 px) and dimmed
+    (brightness default 70); it returns the copy's id.
+  - Acceptance (`video/media-frame.test.ts`, `agent/video-media.test.ts`,
+    `export/video/composite.test.ts`): `a clip's fit, crop and filters become one CSS rule`,
+    `the reader keeps a video's framing only in range`, `a video's framing is a known field of
+the .glad and reads back`, `updateElement frames a video with
+fit, crop and filters`, `addBlurredBackdrop puts a muted, blurred, covering copy behind
+the clip`, `a cover clip fills its box in the video export` (its crop and blur too).
 - Not here: transitions between two clips on one scene, time-stretching that keeps the
-  pitch, reverse playback, cropping and colour correction of video (the Format panel's
-  existing picture tools apply where they already do), proxies for large files.
+  pitch, reverse playback, colour correction beyond the picture filters, proxies for large
+  files.
 
 Acceptance (`video/media-clip.test.ts`, `export/video/audio-plan.test.ts`,
 `export/video/*.test.ts`, `export/hyperframes/*.test.ts`, `agent/video-ops.test.ts`, E2E
@@ -2784,6 +2816,32 @@ its model's animation plays and its camera turns while it is shown.
   - HyperFrames' renderer loads the GLB from the zip's folder (`media/model-n.glb`, checked
     with the folder served locally and its CSS animations seeked as the runtime seeks them);
     where it cannot (or has no WebGL), the frame shows the poster, as before.
+- **Outside agents** (owner-approved 2026-12-11, from an outside agent's trial, which had to
+  base64 a GLB into its ops, got a 40 px stand-in cube from `render` and a HyperFrames zip
+  without the model). `addModel3d`'s `src` takes a model-library id as `model:<id>` (the
+  ids `model3d search` and `model3d_library_search` give; the shell reads the library's GLB
+  before the batch: the CLI from the fetched library, the app from our own origin, as a
+  template's library models) and, in the CLI, a local `.glb` path of at most 50 MB (a larger
+  one is refused, naming the limit, before it is read); anything else is refused
+  with "a 3D model is a GLB (binary glTF): give a GLB data URL, model:<id> from the model
+  library, or (CLI) a .glb file; convert .gltf, .obj or .stl to GLB first". The CLI's design
+  page draws every 3D model's poster that is missing or stale before it renders or exports
+  (as the editor draws it when it shows the element), so `render`, the PNG, PDF and HTML
+  exports and the MP4's still models show the model, never the stand-in. The CLI's
+  HyperFrames export carries the viewer and the GLB of a moving model as the app's does
+  (the composition's page has the secure origin that serves the viewer). `design read`
+  shows a 3D model's `turn`. A 3D model whose poster cannot be drawn (no WebGL) and a
+  video without a poster outside a video document are still a placeholder box there: the
+  result of `render` and of every export says so by element id (warning `stand_in`).
+  `guide search "3D model"` (or `glb`) finds the 3D model ops: the words typed always
+  count, also a digit-led word the template lexicon would trade for its concepts. Acceptance (`agent/model3d-ops.test.ts`,
+  `packages/cli/tests/design-video-model3d.test.ts`): `addModel3d refuses what is not a GLB
+and says what it takes`, `the in-app agent reads a library model before the batch`, `design
+read shows a 3D model's turn`, `addModel3d takes a
+library id and a .glb path in the CLI`, `render draws a 3D model added by the CLI, not its
+stand-in`, `render says which element it draws as a placeholder box`, `the CLI's
+HyperFrames export carries a moving 3D model's viewer and GLB`; `packages/cli/tests/guide-search.test.ts`
+  `finds the 3D model ops of a design by "3D model"`.
 - **Budgets.** Nothing of three.js or of core (`./embed` included) is in a video's first
   open (Design's first open and the timeline's chunks): `tools/check-web-build.mjs`,
   `model3dLazyErrors`. Whether a 3D model moves is asked of artboard's at-rest copy

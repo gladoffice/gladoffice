@@ -85,6 +85,8 @@ export interface ElementSummary {
   chart?: unknown
   /** a 3D model's orbit camera */
   camera?: unknown
+  /** a 3D clip's turn, degrees a second (docs/spec/video.md, 12) */
+  turn?: number
   /** a light field's layers: their kinds and forms ("strands ribbon", "dust sphere", "glow") */
   layers?: string[]
   speed?: number
@@ -232,6 +234,7 @@ export function summarize(el: CanvasElement): ElementSummary {
     case 'model3d':
       out.src = srcSummary(el.src)
       out.camera = el.camera
+      if (el.turn) out.turn = el.turn
       break
     case 'lightfield':
       if (el.field.speed !== undefined && el.field.speed !== 1) out.speed = el.field.speed

@@ -405,7 +405,7 @@ Each type adds its own fields. The required ones decide whether the file opens:
 | `group`      | `children` (a list of elements, at most 64 groups deep) | `autoLayout` |
 | `table`      | `columns` (widths above 0), `rows` (each with a `height`) | `cells` in each row, `fontFamily`, `fontSize`, `color`, `padding`, `borderColor`, `borderWidth` |
 | `chart`      | `chart: {type, categories, series}` (at least one series) | `legend` and the chart's other options |
-| `media`      | `kind` (`video` or `audio`), `src` (the file, from the package), `mimeType` | `poster`, `loop`, `volume`, `music` (a library piece, its score as a `.gladmusic` file, `edited: true` when edited in GladOffice) |
+| `media`      | `kind` (`video` or `audio`), `src` (the file, from the package), `mimeType` | `poster`, `loop`, `volume`, `music` (a library piece, its score as a `.gladmusic` file, `edited: true` when edited in GladOffice); a video's framing, the picture's numbers: `fit` (`"cover"`; absent: contained), `cropScale` (1 to 10), `cropX`, `cropY` (0 to 1; 0.5 centred) and `filters` ([docs/spec/video.md](../spec/video.md), 11, Framing a clip) |
 | `embed`      | `kind` (`iframe` or `snippet`), `code` (the embed code a site gives) | the rest is filled from the code |
 | `form`       | `control`, `label` | ([docs/spec/editors/website-app.md](../spec/editors/website-app.md)) |
 | `model3d`    | `src` (a GLB file, from the package: a `.glad` always carries the model itself, never a library reference), `camera` (`azimuth`, `elevation`, `distance`, `fov`, `target`) | `poster` ([docs/spec/scene3d-embed.md](../spec/scene3d-embed.md)) |

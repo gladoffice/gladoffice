@@ -43,6 +43,8 @@ export const MISSING: ErrorHints = { reason: 'missing_argument' }
 export interface PathContext {
   cwd: string
   env: NodeJS.ProcessEnv
+  /** a command's advisories for its result, where the caller is a command (registry.ts) */
+  warn?: (warning: { code: string; message: string; suggestion?: string }) => void
 }
 
 /**

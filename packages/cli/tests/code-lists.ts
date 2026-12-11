@@ -20,6 +20,7 @@ import { AUDIO_CHECKS } from '../src/formats/audio'
 import { DESIGN_SCHEMA_CODES, GLAD_READ_CODES } from '../src/formats/design'
 import { DESIGN_EXPORT_WARNING_CODES } from '../src/formats/design-export'
 import { DESIGN_FONT_WARNING_CODES } from '../src/formats/design-fonts'
+import { DESIGN_RENDER_WARNING_CODES } from '../src/formats/design-render'
 import { VIDEO_ISSUE_CODES } from '../src/formats/design-video'
 import { DOCS_CHECKS } from '../src/formats/docx-check'
 import { IMAGE_FILE_WARNING_CODES } from '../src/formats/image-file'
@@ -72,6 +73,7 @@ export const WARNING_CODE_LISTS: Record<string, readonly string[]> = {
   OFFICE_EXPORT_WARNING_CODES,
   DESIGN_EXPORT_WARNING_CODES,
   DESIGN_FONT_WARNING_CODES,
+  DESIGN_RENDER_WARNING_CODES,
   IMAGE_FILE_WARNING_CODES,
   CSV_WARNING_CODES,
   MARKDOWN_WARNING_CODES,

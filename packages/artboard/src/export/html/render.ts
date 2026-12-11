@@ -15,6 +15,7 @@ import { isResult } from '../../calc/model'
 import { calcModule } from '../../calc/load'
 import { sanitizeField } from '../../lightfield/params'
 import type { FlyThroughShot } from '../../fly-through/shot'
+import { mediaFrameCss } from '../../video/media-frame'
 
 /** the element's layer name, or a readable stand-in */
 function layerName(el: CanvasElement): string {
@@ -219,7 +220,7 @@ export function renderPageMarkup(
     }
     player.setAttribute(
       'style',
-      `width:100%;height:100%${el.kind === 'video' ? `;object-fit:${el.fit ?? 'contain'}` : ''}`,
+      `width:100%;height:100%${el.kind === 'video' ? `;${mediaFrameCss(el)}` : ''}`,
     )
     box.replaceChildren(player)
   }

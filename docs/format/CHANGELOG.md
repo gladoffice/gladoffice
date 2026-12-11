@@ -18,6 +18,9 @@ animation and time, media, the document's `info` (the common metadata and Office
 describes them. Earlier schemas were never released, and no reader converts them.
 An image's optional `pixelated` (2026-12-04, compatible): `true` draws the picture with
 nearest-neighbour pixels at any size; a reader without it draws it smooth.
+A video element's optional `cropScale`, `cropX`, `cropY` and `filters` (2026-12-11,
+compatible): its framing, as a picture's; a reader without them shows the whole clip,
+contained or covering by `fit`, unfiltered.
 
 ## .gladdoc
 

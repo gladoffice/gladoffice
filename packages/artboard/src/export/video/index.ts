@@ -161,8 +161,9 @@ async function audioJob(
     sources: [...sources],
     frames: framesIn(plan.duration),
   }
-  // the film's loudness (docs/spec/video.md, 4, Loudness): normalised before the encoder mixes
-  return { job: loudness === null ? job : await masterMix(job, loudness, signal), skipped }
+  // the true-peak limit, and the film's loudness when it has one (docs/spec/video.md, 4,
+  // Loudness), before the encoder mixes
+  return { job: await masterMix(job, loudness, signal), skipped }
 }
 
 /** the pictures a page's layers hand to a worker (moved, not copied) */

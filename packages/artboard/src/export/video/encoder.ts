@@ -355,7 +355,16 @@ export async function webCodecsSink(
   const feed = async (until: number) => {
     if (!sound || !audio || !codec) return
     for (const [, n] of soundChunks(codec, sent, Math.min(until, audio.frames))) {
-      const [left, right] = mixWindow(audio.sounds, sources, sent, n, audio.frames, audio.ceiling)
+      const [left, right] = mixWindow(
+        audio.sounds,
+        sources,
+        sent,
+        n,
+        audio.frames,
+        audio.ceiling,
+        true,
+        audio.envelope,
+      )
       const data = new Float32Array(2 * n)
       data.set(left)
       data.set(right, n)

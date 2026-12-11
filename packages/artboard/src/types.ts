@@ -1417,6 +1417,11 @@ export interface MediaElement extends ElementBase {
   clip?: MediaClip
   /** 'cover': a video fills its box, cut at its edges (a filled slot); absent: contained */
   fit?: 'cover'
+  /** a video's framing, the picture's numbers (docs/spec/video.md, 11, Framing a clip) */
+  cropX?: number
+  cropY?: number
+  cropScale?: number
+  filters?: ImageFilters
 }
 
 /** how a video document plays a media element (docs/spec/video.md, 11) */

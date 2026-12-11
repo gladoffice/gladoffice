@@ -12,6 +12,7 @@ import {
   NEUTRAL_FILTERS,
   type CanvasElement,
   type Fill,
+  type ImageFilters,
   type NumberStyle,
   type PatternFill,
 } from '../types'
@@ -170,6 +171,9 @@ const SETTABLE = {
   // video and audio
   loop: z.boolean(),
   volume: z.number().min(0).max(1),
+  fit: z
+    .enum(['cover', 'contain'])
+    .describe('a video: cover fills its box, cut at its edges; contain (default) shows it whole'),
   section: z.enum(SECTION_KINDS),
 }
 type SettableKey = keyof typeof SETTABLE
@@ -246,7 +250,7 @@ const TYPE_KEYS: Partial<Record<CanvasElement['type'], SettableKey[]>> = {
   ],
   group: ['section'],
   table: [...TEXT_STYLE_KEYS, 'padding', 'borderColor', 'borderWidth', 'rtl'],
-  media: ['loop', 'volume'],
+  media: ['loop', 'volume', 'fit', 'cropX', 'cropY', 'cropScale', 'filters'],
 }
 for (const t of ['shape', 'line'] as const) TYPE_KEYS[t]!.push(...strokes.STROKE_KEYS[t])
 /** the op that writes a field updateElement does not */
@@ -316,8 +320,10 @@ function writeFields(el: CanvasElement, set: Record<string, unknown>): void {
   const { text, fill: shapeFill, filters, autofit, adjust, fillPattern, ...rest } = set
   Object.assign(el, rest)
   // filters change only the ones named, as the Filters sliders do
-  if (filters !== undefined && el.type === 'image')
-    el.filters = { ...el.filters, ...(filters as Partial<typeof el.filters>) }
+  if (filters !== undefined && (el.type === 'image' || el.type === 'media'))
+    el.filters = { ...NEUTRAL_FILTERS, ...el.filters, ...(filters as Partial<ImageFilters>) }
+  // a contained video is the default (docs/spec/video.md, 11, Framing a clip)
+  if (set.fit === 'contain' && el.type === 'media') delete el.fit
   // a picture's mask is a shape id, an element's clip a shape, its blend a mode; null: none
   for (const k of NULLS) if (set[k] === null) delete (el as unknown as Record<string, unknown>)[k]
   // a smooth picture has no flag (design-styles.md, Pixel-art pictures)
