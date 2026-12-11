@@ -563,6 +563,7 @@
         "@gladoffice/cutout": "*",
         "@gladoffice/docx-engine": "*",
         "@gladoffice/fonts": "*",
+        "@gladoffice/geo": "*",
         "@gladoffice/gladformat": "*",
         "@gladoffice/i18n": "*",
         "@gladoffice/living-photo": "*",
@@ -660,6 +661,7 @@
         "@gladoffice/ebook": "*",
         "@gladoffice/file-parse": "*",
         "@gladoffice/fonts": "*",
+        "@gladoffice/geo": "*",
         "@gladoffice/gladdoc": "*",
         "@gladoffice/gladformat": "*",
         "@gladoffice/gladsheet": "*",
@@ -869,6 +871,16 @@
         "vite": "^7.3.7",
         "vitest": "^4.1.12",
         "woff2-encoder": "2.0.0",
+      },
+    },
+    "packages/geo": {
+      "name": "@gladoffice/geo",
+      "version": "0.1.0",
+      "devDependencies": {
+        "@types/node": "^24.10.1",
+        "typescript": "~6.0.3",
+        "vite": "^7.3.7",
+        "vitest": "^4.1.12",
       },
     },
     "packages/gladdoc": {
@@ -2034,6 +2046,8 @@
     "@gladoffice/font-metrics": ["@gladoffice/font-metrics@workspace:packages/font-metrics"],
 
     "@gladoffice/fonts": ["@gladoffice/fonts@workspace:packages/fonts"],
+
+    "@gladoffice/geo": ["@gladoffice/geo@workspace:packages/geo"],
 
     "@gladoffice/gladdoc": ["@gladoffice/gladdoc@workspace:packages/gladdoc"],
 

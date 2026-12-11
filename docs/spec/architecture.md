@@ -2042,6 +2042,9 @@ the picture site`, `a picture's name gives its picture site`).
     template files' `svg/library/`. It is optional until its first pack is published.
   - The offline speech files (`packages/tts/files/`: the model, its voices and the G2P data;
     tts.md, 6) are a fifth packed folder, group `tts`, optional until its pack is published.
+  - The maps' Natural Earth data (`packages/geo/files/`; map-element.md, 1) is a packed
+    folder, group `geo`, served in the template files' `geo/`, optional until its pack is
+    published.
   - The video templates' motion previews (`packages/templates/assets/motion/`: posters and
     clips; Templates, Motion previews, above) are a packed folder, group `motion`, optional
     until its first pack is published.
@@ -2714,7 +2717,7 @@ The code shared by the web app, the desktop app, the npm packages and the CLI li
 **core packages**. They run in Node without a browser and without a UI framework:
 
 - `agent-core`, `audio-core`, `bridge-protocol`, `docs-core`, `gladdoc`, `gladformat`, `gladsheet`, `i18n`, `markdown-docx`,
-  `model-library`, `music-core`, `ooxml-repair`, `pipelines`, `scene3d-core`, `sheets-core`;
+  `geo`, `model-library`, `music-core`, `ooxml-repair`, `pipelines`, `scene3d-core`, `sheets-core`;
 - the engines: `docx-engine`, `pptx-engine`, `pptx-render`, `pptx-ops`, `xlsx-gateway`,
   `xlsx-wasm`, `pdf2docx`, `html2docx`, `file-parse`, `font-metrics`, `zip-gate`.
 

@@ -3416,6 +3416,27 @@ export const en = {
   'Cross-hatch': 'Cross-hatch',
   Roughness: 'Roughness',
   'Hand-drawn, two passes': 'Hand-drawn, two passes',
+  // ── maps (docs/spec/map-element.md, 4; translations follow separately)
+  Map: 'Map',
+  'Insert map': 'Insert map',
+  'The map data could not be loaded': 'The map data could not be loaded',
+  World: 'World',
+  'Custom area': 'Custom area',
+  Projection: 'Projection',
+  'Equal Earth': 'Equal Earth',
+  Mercator: 'Mercator',
+  Places: 'Places',
+  'City or country': 'City or country',
+  'Add a place': 'Add a place',
+  Routes: 'Routes',
+  'From|map route': 'From|map route',
+  'To|map route': 'To|map route',
+  'Highlighted countries': 'Highlighted countries',
+  Country: 'Country',
+  'Highlight a country': 'Highlight a country',
+  'States and provinces': 'States and provinces',
+  'Land|map colour': 'Land|map colour',
+  'Borders|map colour': 'Borders|map colour',
 }
 
 export type MessageKey = keyof typeof en

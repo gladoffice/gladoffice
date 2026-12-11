@@ -17,7 +17,6 @@ import {
   type CellBorder,
   type MediaElement,
   type MusicTrim,
-  type EmbedElement,
   type TableCell,
   type TableElement,
 } from '../types'
@@ -45,7 +44,8 @@ import { isViewBox } from '../utils/generated'
 import { isEasingId } from '../animation/easing'
 import { sanitizeComposite } from '../animation/clip-shape'
 import { AT_MAX, validParams } from '../animation/params'
-import { refreshEmbed } from '../embed/embed'
+import { sanitizeEmbed } from '../embed/embed'
+import { sanitizeMap } from '../map/glad'
 import { sanitizeSlot } from '../media/slot'
 import { sanitizeLiving } from '../animation/living'
 import { sanitizeModel3d } from '../model3d/glad'
@@ -161,19 +161,6 @@ function sanitizeMedia(el: MediaElement) {
           : {}),
       }
   }
-}
-
-/**
- * An embed's fields made again from its code, checked as the Embed dialog checks a pasted
- * one (docs/spec/editors.md, Embeds); a refused code leaves an empty placeholder.
- */
-function sanitizeEmbed(el: EmbedElement) {
-  if (refreshEmbed(el)) return
-  el.code = ''
-  el.host = ''
-  delete el.src
-  delete el.title
-  delete el.aspect
 }
 
 const ICON_LIBRARY_SET = new Set<string>(ICON_LIBRARIES)
@@ -812,6 +799,7 @@ function sanitizeExtras(doc: ArtboardDocument) {
       if (el.type === 'media') sanitizeMedia(el)
       if (el.type === 'embed') sanitizeEmbed(el)
       if (el.type === 'model3d') sanitizeModel3d(el)
+      if (el.type === 'group' && el.map !== undefined) sanitizeMap(el)
       if (el.type === 'form') sanitizeForm(el)
       const e = el as unknown as Record<string, unknown>
       for (const k of ['master', 'reveal'])

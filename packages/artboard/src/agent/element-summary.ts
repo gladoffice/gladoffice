@@ -13,6 +13,7 @@ import type {
   ElementAnimation,
   Fill,
   FormControlElement,
+  MapSpec,
   Shadow,
   TextCalc,
   TextParagraph,
@@ -83,6 +84,8 @@ export interface ElementSummary {
   equation?: string
   qr?: string
   chart?: unknown
+  /** a map's spec (docs/spec/map-element.md, 5) */
+  map?: MapSpec
   /** a 3D model's orbit camera */
   camera?: unknown
   /** a light field's layers: their kinds and forms ("strands ribbon", "dust sphere", "glow") */
@@ -243,6 +246,8 @@ export function summarize(el: CanvasElement): ElementSummary {
       )
       break
     case 'group':
+      // a map's spec: what its ops change (docs/spec/map-element.md, 5)
+      if (el.map) out.map = el.map
       out.children = el.children.map(summarize)
       break
     case 'table': {

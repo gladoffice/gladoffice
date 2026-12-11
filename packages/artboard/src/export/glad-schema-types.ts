@@ -20,6 +20,7 @@ import { TABLE_STYLES } from '../utils/table'
 import { NEUTRAL_FILTERS } from '../types-image'
 import { SHAPES } from '../data/shapes'
 import { RATE_MAX, RATE_MIN } from '../video/model'
+import { mapSpec } from '../map/glad-schema'
 import {
   autoLayout,
   ALIGNS,
@@ -353,6 +354,7 @@ export const TYPE_VALUES: Record<string, Fields> = {
     assetFrames: object,
     assetFrame: str,
     pivot: list(finite, { minItems: 2, maxItems: 2 }),
+    map: mapSpec,
   },
   chart: { chart },
   media: {

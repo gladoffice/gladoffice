@@ -68,6 +68,7 @@ import { PICTURE_TYPES } from '@gladoffice/platform/picture-mediums.mjs'
 import { fitScriptFonts } from './script-fonts'
 import { imageTarget, locate, message, type OpContext, type ResolvedAudio } from './op-common'
 import { needsPictures } from './picture-ops'
+import { hostData } from './batch-host'
 import { designCheck } from './design-check'
 import { attachedSound, giveLengths, inlineAttachments } from './attachments'
 import { sampleTextOf, wordsOf } from './sample-text'
@@ -887,20 +888,8 @@ export function createArtboardAgentSurface(
             if ('failure' in read) return opFailure(read.failure)
             context = read
           }
-          // a fly-through's layer preset and a strip's theme copy their SVGs from the asset
-          // library (fly-through.md 12.7, 3.1)
-          if (
-            (ops as { preset?: unknown; kind?: unknown }[]).some(
-              (op) => op?.preset !== undefined || op?.kind === 'strip',
-            )
-          ) {
-            const [{ prepareFlyThroughPresets }, { readAsset }] = await Promise.all([
-              import('./fly-through-ops'),
-              import('../components/fly-through/strip/library'),
-            ])
-            const flyThroughPresets = await prepareFlyThroughPresets(ops, readAsset)
-            if (flyThroughPresets) context = { ...context, flyThroughPresets }
-          }
+          // fly-through presets' SVGs and the maps' data, read before the batch (batch-host.ts)
+          context = { ...context, ...(await hostData(ops, store.documentNow)) }
           // equations drawn and cut-outs made before the batch (picture-host.ts)
           if (needsPictures(input.ops as unknown[])) {
             const { pictureContext } = await import('./picture-host')

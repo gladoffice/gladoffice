@@ -53,6 +53,19 @@ export function modelLibraryDir(from = scriptDir()): string | undefined {
   return root && join(root, 'packages', 'model-library', 'files')
 }
 
+/**
+ * A file of the maps' data (docs/spec/map-element.md, 1): from GLADOFFICE_GEO_DIR or the
+ * checkout's `packages/geo/files/` (the geo pack, `bun run assets:fetch`).
+ */
+export function geoReader(env: NodeJS.ProcessEnv): (file: string) => Promise<unknown> {
+  return async (file) => {
+    const root = checkoutRoot()
+    const dir = env.GLADOFFICE_GEO_DIR ?? (root && join(root, 'packages', 'geo', 'files'))
+    if (!dir) throw new Error('the map data is not installed (set GLADOFFICE_GEO_DIR)')
+    return JSON.parse(await readFile(join(dir, file), 'utf8'))
+  }
+}
+
 /** The speech files in GLADOFFICE_TTS_DIR or the checkout's packages/tts/files/. */
 export function speechFilesDir(env: NodeJS.ProcessEnv, from = scriptDir()): string | undefined {
   if (env.GLADOFFICE_TTS_DIR) return env.GLADOFFICE_TTS_DIR

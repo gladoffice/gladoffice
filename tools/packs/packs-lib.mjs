@@ -69,6 +69,8 @@ const FOLDERS = {
   // the video templates' posters and hover clips (docs/spec/architecture.md, Templates,
   // Motion previews)
   motion: 'packages/templates/assets/motion/',
+  // the maps' Natural Earth data (docs/spec/map-element.md, 1)
+  geo: 'packages/geo/files/',
 }
 const GROUPS = Object.keys(FOLDERS)
 /** Groups whose pack is not published yet (optional.mjs): their files may be missing */

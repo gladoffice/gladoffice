@@ -56,7 +56,8 @@ import { embedFontsFlag } from '../embed-fonts'
 import { embedFontsInto, fontsField } from '../formats/font-embed'
 import { RESEND, opSuggestion, type OpFailure } from '../op-errors'
 import { runApplyBatch } from '../batch'
-import { pictureLibrary, readSvgAsset } from '../resources'
+import { pictureLibrary, geoReader, readSvgAsset } from '../resources'
+import { mapContext } from '@gladoffice/artboard/agent/map-context'
 import { prepareFlyThroughPresets } from '@gladoffice/artboard/agent/fly-through-ops'
 import { aliasedDetail, canonicalOps, parseOpsArray, readOpsInput } from '../ops-input'
 import type { CommandContext, CommandDef } from '../registry'
@@ -316,8 +317,11 @@ async function attemptDesignOps(doc: ArtboardDocument, ops: unknown[], ctx: Comm
     const flyThroughPresets = await prepareFlyThroughPresets(ops, readSvgAsset)
     const pictures = await designCutouts(ops, doc, ctx)
     if ('failure' in pictures) return { failure: pictures.failure }
+    // the maps' data, read from the checkout's geo pack (docs/spec/map-element.md, 5)
+    const map = await mapContext(ops, doc, geoReader(ctx.env))
     const r = applyDesignOps(doc, ops, {
       ...pictures,
+      ...map,
       audio,
       designMd: designMdDesign,
       ...(speech ? { speech } : {}),

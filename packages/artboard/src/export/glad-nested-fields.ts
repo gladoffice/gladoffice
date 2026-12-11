@@ -129,6 +129,11 @@ export const NESTED_FIELDS: Readonly<Record<string, string>> = {
   'group.autoLayout': 'align direction gap justify lineGap padding swipe wrap',
   'group.autoLayout.padding': 'b l r t',
   'group.honeycomb': 'columns gap',
+  'group.map': 'colors highlights places projection region routes states',
+  'group.map.colors': 'border highlight label land marker route water',
+  'group.map.places[]': 'lat lon name',
+  'group.map.region': 'bbox country',
+  'group.map.routes[]': 'from path to',
   'image.filters': 'blur brightness contrast grayscale hueRotate saturate sepia',
   'image.generated':
     'accent background color kind library markup name strokeWidth text viewBox weight',
