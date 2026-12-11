@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-puccini-crisantemi",
+  "name": "Crisantemi",
+  "popularity": 30,
+  "verification": "single-source",
+  "work": "Crisantemi (Chrysanthemums), elegy for string quartet",
+  "composer": "Giacomo Puccini",
+  "description": "A single-movement elegy for string quartet, lyrical and mournful, with long singing lines. Suited to calm, reflective moments.",
+  "sourceNote": "Crisantemi (Chrysanthemums), elegy for string quartet. Violin I, Violin II, Viola, Violoncello. From PDMX v9 / MuseScore 4154416; Giacomo Puccini Crisantemi; archive mxl/14/34/QmWNKi1hSb7rNf4UkoeQaagvRywd736oPd9xpASr43sYKn.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk5/puccini-crisantemi.gladmusic"
+}

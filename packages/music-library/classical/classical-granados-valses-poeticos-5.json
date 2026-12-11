@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-granados-valses-poeticos-5",
+  "name": "Valses poéticos, No. 5",
+  "popularity": 14,
+  "verification": "single-source",
+  "work": "Valses poéticos, No. 5",
+  "composer": "Enrique Granados",
+  "description": "A short, lilting waltz for piano, tender and graceful. Good for romantic or nostalgic moods.",
+  "sourceNote": "Valses poéticos, No. 5. Piano 1, Piano 2. From PDMX v9 / MuseScore 5367167; 8 Poetic Waltzes 5; archive mxl/4/21/QmegPPuV3SW3mtKm9x2rqDHyCKyJxVDF67tACzE3SfrEHt.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk5/granados-valses-poeticos-5.gladmusic"
+}
