@@ -5,7 +5,7 @@ import { basename } from 'node:path'
 import { expect, type ElectronApplication, type Page } from '@playwright/test'
 import { editor, fileMenuItem } from '../web/helpers'
 
-export interface Asked {
+interface Asked {
   kind: 'open' | 'save' | 'message'
   defaultPath?: string
   properties?: string[]
@@ -13,7 +13,7 @@ export interface Asked {
 }
 
 /** The answers, in order: paths for an open dialog, a path for a save, a button's index. */
-export type Answer = string[] | string | number | null
+type Answer = string[] | string | number | null
 
 type Store = { answers: Answer[]; asked: Asked[] }
 

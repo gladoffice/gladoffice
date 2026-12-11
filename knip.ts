@@ -117,6 +117,9 @@ const config: KnipConfig = {
     'apps/desktop': {
       // the Electron bundles' entries, bundled by electron/build.mjs
       entry: ['electron/{main,preload,compute}.ts'],
+      // run as `bunx tauri`: `tauri icon` in scripts/icons.mjs, and the mobile app's build
+      // (apps/mobile/src-tauri, docs/spec/mobile.md, Building)
+      ignoreDependencies: ['@tauri-apps/cli'],
     },
     'apps/docs': {
       // Mounted by the web shell through import.meta.glob (apps/web/src/editor-runtime.ts).

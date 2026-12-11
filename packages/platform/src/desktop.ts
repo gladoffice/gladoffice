@@ -95,7 +95,7 @@ export function invoke<T>(
 }
 
 /** Hears a desktop app event: the listener gets its payload. The mobile app sends none. */
-export async function listen(event: string, listener: (payload: unknown) => void): Promise<void> {
+async function listen(event: string, listener: (payload: unknown) => void): Promise<void> {
   const app = electron()
   if (!app) throw new UnsupportedCapabilityError('App events')
   app.on(event, listener)
