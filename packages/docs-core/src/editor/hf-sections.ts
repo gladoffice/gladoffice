@@ -318,6 +318,8 @@ export function withHfLink(
     const { [key]: _dropped, ...edits } = state.edits
     return { edits, links: { ...state.links, [key]: true } }
   }
+  // already unlinked: Word does nothing, and a copy would split a part shared with others
+  if (ownHf(state, si, kind, variant)) return { edits: state.edits, links: state.links }
   const { value, owner } = resolveHf(state, si, kind, variant)
   // an unsaved copy names the part it came from; the owner's own reference may be the part
   // it was relinked away from
