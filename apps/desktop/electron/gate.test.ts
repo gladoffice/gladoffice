@@ -70,6 +70,10 @@ describe('the IPC gate', () => {
       '/d/x.docx',
     ])
     await expect(call(top, 'git_folders')).resolves.toEqual(['git_folders'])
+    await expect(call(top, 'updates_skip', { version: '1.2.0' })).resolves.toEqual([
+      'updates_skip',
+      '1.2.0',
+    ])
     const bytes = new Uint8Array([1, 2])
     await expect(call(top, 'git_commit', { path: '/a', message: 'm' }, bytes)).resolves.toEqual([
       'git_commit',
@@ -101,6 +105,10 @@ describe('the IPC gate', () => {
       ['git_set_note', { path: '/a', version: 'v', note: 'n'.repeat(65_537) }],
       ['keychain_set', { name: 'ai-configuration', secret: 's'.repeat(4097) }],
       ['updates_set_mode', { mode: 'always' }],
+      ['updates_skip', { version: 'v'.repeat(129) }],
+      ['updates_skip', {}],
+      ['updates_check', { automatic: true }],
+      ['updates_install', { version: '9.9.9' }],
       ['pick_open_files', { multiple: 'yes', filters: [] }],
       ['pick_open_files', { multiple: true, filters: [{ name: 'x', extensions: 'docx' }] }],
       [

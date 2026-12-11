@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
-import { ExternalLinks, mayLeave, ownOrigins, permissionAllowed } from './policy'
+import { ExternalLinks, mayLeave, ownOrigins, permissionAllowed, updaterMayReach } from './policy'
 
 describe('links that leave the app', () => {
   it('a link opens in the browser after the user clicked or pressed a key, once per gesture', () => {
@@ -116,5 +116,33 @@ describe('outgoing requests', () => {
         frameOrigin: 'https://www.youtube.com',
       }),
     ).toBe(true)
+  })
+})
+
+describe("the updater's requests", () => {
+  const release =
+    'https://github.com/gladoffice/gladoffice/releases/download/v1.1.0/latest-linux.yml'
+  const asset = 'https://release-assets.githubusercontent.com/github-production-release-asset/1/2'
+
+  it("reach GitHub's releases only while a check or download the policy allows runs", () => {
+    expect(updaterMayReach(release, true)).toBe(true)
+    expect(updaterMayReach(asset, true)).toBe(true)
+    expect(updaterMayReach(release, false)).toBe(false)
+    expect(updaterMayReach(asset, false)).toBe(false)
+  })
+
+  it('reach nothing else: no other site, no plain http, only the test feed it was given', () => {
+    for (const url of [
+      'https://api.github.com/repos/gladoffice/gladoffice/releases',
+      'https://objects.example.com/x',
+      'http://github.com/gladoffice/gladoffice/releases',
+      'https://font0.gladoffice.com/x',
+      'not a url',
+    ])
+      expect(updaterMayReach(url, true), url).toBe(false)
+    const feed = 'http://127.0.0.1:4190/feed/'
+    expect(updaterMayReach('http://127.0.0.1:4190/feed/latest-linux.yml', true, feed)).toBe(true)
+    expect(updaterMayReach('http://127.0.0.1:4191/x', true, feed)).toBe(false)
+    expect(updaterMayReach('http://127.0.0.1:4190/feed/latest-linux.yml', false, feed)).toBe(false)
   })
 })

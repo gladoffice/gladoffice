@@ -20,7 +20,8 @@
     "electron:package": "node scripts/package.mjs"
   },
   "dependencies": {
-    "@gladoffice/web": "*"
+    "@gladoffice/web": "*",
+    "electron-updater": "6.8.11"
   },
   "devDependencies": {
     "@electron/asar": "3.4.1",

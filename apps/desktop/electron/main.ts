@@ -2,6 +2,7 @@
 // The desktop app's main process (docs/spec/desktop-electron.md): the window, the app's two
 // schemes, the IPC gate in front of the addon, the system dialogs, the close guard, the
 // window's state, launches and the rules that keep the page to its own origin.
+import { writeFileSync } from 'node:fs'
 import { delimiter, join } from 'node:path'
 import {
   BrowserWindow,
@@ -18,6 +19,7 @@ import {
   type IpcMainEvent,
   type IpcMainInvokeEvent,
 } from 'electron'
+import { autoUpdater } from 'electron-updater'
 import { loadAddon, nativeFiles, type Addon } from './addon'
 import type { ComputeStart } from './compute'
 import { ComputeHost } from './compute-host'
@@ -26,7 +28,15 @@ import { confirmAgents, dialogCommands } from './dialogs'
 import { answer, makeGate, type Caller } from './gate'
 import { debuggingSwitch, launchArgv } from './launch'
 import { APP_HOST, desktopCsp, serveApp, serveContent } from './serve'
-import { ExternalLinks, isAppUrl, mayLeave, ownOrigins, permissionAllowed } from './policy'
+import {
+  ExternalLinks,
+  isAppUrl,
+  mayLeave,
+  ownOrigins,
+  permissionAllowed,
+  updaterMayReach,
+} from './policy'
+import { Updates, packageKind, type Updater } from './updates'
 import { placeOn, readWindowState, writeWindowState } from './window-state'
 
 /** the apps' CSP with our own sites, made at build time (electron/build.mjs) */
@@ -102,6 +112,7 @@ const compute = new ComputeHost(
 
 let window: BrowserWindow | null = null
 let addon: Addon | undefined
+let updates: Updates | undefined
 const guard = new CloseGuard()
 let closeFallback: ReturnType<typeof setTimeout> | undefined
 // macOS can hand files over before `ready`, when the addon is not loaded yet
@@ -260,8 +271,7 @@ function startAddon(): Addon {
       engine: files.engine,
     },
     __GLADOFFICE_VERSION__,
-    // packaging (step 8) names the package; a development run updates nothing
-    'other',
+    packageKind(process.platform, app.isPackaged, process.env, process.resourcesPath),
     join(userData, 'Cache'),
     ({ event, payload }) => send(event, payload),
     (text) => confirmAgents(dialog, window, text),
@@ -269,11 +279,58 @@ function startAddon(): Addon {
   return loaded
 }
 
+const feed = process.env.GLADOFFICE_UPDATE_URL
+
+function electronUpdater(): Updater {
+  autoUpdater.autoDownload = false
+  autoUpdater.autoInstallOnAppQuit = false
+  if (!app.isPackaged) {
+    // a development run has no app-update.yml, where electron-updater reads its cache
+    // folder's name
+    const config = join(app.getPath('userData'), 'dev-app-update.yml')
+    writeFileSync(config, 'updaterCacheDirName: gladoffice-updater\n')
+    autoUpdater.updateConfigPath = config
+    autoUpdater.forceDevUpdateConfig = true
+  }
+  autoUpdater.setFeedURL(
+    feed
+      ? { provider: 'generic', url: feed }
+      : { provider: 'github', owner: 'gladoffice', repo: 'gladoffice' },
+  )
+  return autoUpdater as unknown as Updater
+}
+
+function startUpdates(native: Addon): Updates {
+  // electron-updater's own session, guarded as the default one is (Updates, request guard)
+  const network = session.fromPartition('electron-updater', { cache: false })
+  let updater: Updater | undefined
+  const started = new Updates({
+    addon: native,
+    updater: () => (updater ??= electronUpdater()),
+    send: (status) => send('update-status', status),
+    fetchSignature: async (url) => {
+      const response = await network.fetch(url)
+      if (!response.ok) throw new Error(`${response.status} ${response.statusText}`)
+      return new Uint8Array(await response.arrayBuffer())
+    },
+    quit: () => app.quit(),
+    feed,
+    key: app.isPackaged ? null : (process.env.GLADOFFICE_UPDATE_PUBLIC_KEY ?? null),
+  })
+  network.webRequest.onBeforeRequest((details, callback) => {
+    const allowed = updaterMayReach(details.url, started.requesting, feed)
+    if (!allowed) console.warn(`Refused an update request to ${details.url.slice(0, 200)}`)
+    callback({ cancel: !allowed })
+  })
+  started.start()
+  return started
+}
+
 function deliver(opened: unknown): void {
   if (opened) send('open-files', opened)
 }
 
-function serveCommands(native: Addon): void {
+function serveCommands(native: Addon, updating: Updates): void {
   const electron = {
     ...dialogCommands(dialog, native, mainWindow),
     close_guard_arm: () => guard.arm(),
@@ -292,6 +349,9 @@ function serveCommands(native: Addon): void {
     window_close: () => mainWindow().close(),
     window_is_maximized: () => mainWindow().isMaximized(),
     clear_web_cache: () => session.defaultSession.clearCache(),
+    updates_check: () => updating.check(false),
+    updates_install: () => updating.install(native.updates_get().status),
+    updates_open_download: () => shell.openExternal(native.updatesDownloadUrl()),
     // the page clears its own storage and reloads
     clear_app_data: async () => {
       await native.clear_app_data()
@@ -342,6 +402,9 @@ if (!app.requestSingleInstanceLock()) {
     else earlyFiles.push(path)
   })
   app.on('window-all-closed', () => app.quit())
+  app.on('quit', (_, exitCode) => {
+    if (exitCode === 0) updates?.quitting()
+  })
   app.on('will-quit', () => {
     compute.stop()
     addon?.shutdown()
@@ -362,7 +425,8 @@ if (!app.requestSingleInstanceLock()) {
             : null,
         )
       addon = startAddon()
-      serveCommands(addon)
+      updates = startUpdates(addon)
+      serveCommands(addon, updates)
       // queued until the page asks (get_launch_files)
       addon.launchArgs(launchArgv(process.argv, !app.isPackaged), process.cwd())
       if (earlyFiles.length) addon.launchFiles(earlyFiles.splice(0))

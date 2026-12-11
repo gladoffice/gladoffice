@@ -156,6 +156,11 @@ export const COMMANDS: Readonly<Record<string, Command>> = {
   // updates and storage, region
   updates_get: {},
   updates_set_mode: { args: { mode: oneOf('auto', 'notify', 'off') } },
+  updates_skip: { ...shell, args: { version: text(128) } },
+  // electron-updater in the main process (electron/updates.ts)
+  updates_check: { ...shell, electron: true },
+  updates_install: { ...shell, electron: true },
+  updates_open_download: { ...shell, electron: true },
   app_storage: {},
   clear_web_cache: { electron: true },
   clear_app_data: { ...shell, electron: true },

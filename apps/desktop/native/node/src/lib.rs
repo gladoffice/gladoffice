@@ -14,7 +14,7 @@ use gladoffice_desktop_core::fetch::{FetchRequest, Fetches};
 use gladoffice_desktop_core::git_folder::{self, GitFolders};
 use gladoffice_desktop_core::host::Confirmation;
 use gladoffice_desktop_core::native::sheets_process;
-use gladoffice_desktop_core::updates::{Mode, Package, Updates};
+use gladoffice_desktop_core::updates::{self, Mode, Package, Status, Updates};
 use gladoffice_desktop_core::{
     git_gix, grant_opened, keychain, local_agents, openable_files, openable_paths, package_folders, rt, start_folder,
     storage, system_region, Grants, Host, Keychain, LaunchFiles,
@@ -186,7 +186,10 @@ pub fn start(
     if APP.get().is_some() {
         return Err(fail("The desktop addon has already started.".into()));
     }
-    let package: Package = serde_json::from_value(json!(package)).map_err(|error| fail(error.to_string()))?;
+    // the shell names how it was packaged; an app package is the Store's, whatever it carries
+    let package = updates::package_of(
+        serde_json::from_value::<Package>(json!(package)).map_err(|error| fail(error.to_string()))?,
+    );
     let (config, data, cache) =
         (PathBuf::from(&folders.config), PathBuf::from(&folders.data), PathBuf::from(&folders.cache));
     let shell = install(folders, emit, Some(confirm));
@@ -506,11 +509,68 @@ pub fn updates_get() -> Result<Value> {
     to_js(Ok(app.updates.info(app.version.clone(), app.package)))
 }
 
+/// Also answers the first-run question.
 #[napi(js_name = "updates_set_mode")]
 pub fn updates_set_mode(mode: String) -> Result<()> {
     let mode: Mode = serde_json::from_value(json!(mode)).map_err(|error| fail(error.to_string()))?;
-    app()?.updates.change(|settings| settings.mode = mode);
+    app()?.updates.set_mode(mode);
     Ok(())
+}
+
+/// Later in Ask me: the app's own checks no longer offer this version.
+#[napi(js_name = "updates_skip")]
+pub fn updates_skip(version: String) -> Result<()> {
+    app()?.updates.change(|settings| settings.skipped = Some(version));
+    Ok(())
+}
+
+fn apt_source() -> bool {
+    Path::new(updates::APT_SOURCE).exists()
+}
+
+/// Whether the main process's own check is due (never before the first-run answer).
+#[napi]
+pub fn updates_due() -> Result<bool> {
+    let app = app()?;
+    Ok(app.updates.due(app.package, apt_source(), updates::now()))
+}
+
+/// What a check that found `latest` leads to: the status the page gets.
+#[napi]
+pub fn updates_found(latest: Option<String>, automatic: bool) -> Result<Value> {
+    let app = app()?;
+    to_js(Ok(app.updates.found(latest.as_deref(), &app.version, app.package, apt_source(), automatic)))
+}
+
+/// The main process's later steps: checking, downloading, ready, failed.
+#[napi]
+pub fn updates_status(status: Value) -> Result<()> {
+    let status: Status = serde_json::from_value(status).map_err(|error| fail(error.to_string()))?;
+    *app()?.updates.status.lock().unwrap() = status;
+    Ok(())
+}
+
+/// Checks a downloaded update against its `.minisig` and the version the feed offered; one
+/// that fails is deleted. `key` is another public key, which only a development run passes
+/// (the end-to-end test).
+#[napi]
+pub async fn updates_verify(file: String, signature: String, version: String, key: Option<String>) -> Result<()> {
+    off_thread(move || {
+        let key = key.as_deref().unwrap_or(updates::PUBLIC_KEY);
+        updates::verify(Path::new(&file), Path::new(&signature), key, &version)
+    })
+    .await
+}
+
+/// The Store's package and an apt-managed `.deb` make no update request at all.
+#[napi]
+pub fn updates_system_managed() -> Result<bool> {
+    Ok(updates::system_managed(app()?.package, apt_source()))
+}
+
+#[napi]
+pub fn updates_download_url() -> Result<String> {
+    Ok(updates::download_page(app()?.package).to_owned())
 }
 
 /// How much the app keeps on disk, and Chromium's HTTP cache alone.

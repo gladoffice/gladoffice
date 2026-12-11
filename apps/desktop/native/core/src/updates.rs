@@ -22,6 +22,9 @@ pub const RELEASE_PAGE: &str = "https://github.com/gladoffice/gladoffice/release
 /// A local run may name another `latest.json` (the end-to-end test); its signature is
 /// still checked against the app's public key.
 pub const ENDPOINT_VARIABLE: &str = "GLADOFFICE_UPDATE_URL";
+/// The updater key's public half (docs/spec/desktop.md, Owner steps for updates): only a
+/// package signed with its private half installs.
+pub const PUBLIC_KEY: &str = "RWSpLtj/OvPnSY3ouW8O4rpXPK96si55ScG8nNb6ZG+FBELukGGQ1KRN";
 
 /// The user's setting in Updates and storage.
 #[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq, Debug, Default)]
@@ -51,6 +54,10 @@ pub struct Settings {
     /// Seconds since the Unix epoch.
     pub last_check: u64,
     pub pending: Option<Pending>,
+    /// The first-run question was answered (docs/spec/desktop-electron.md, First run).
+    pub answered: bool,
+    /// The version the user put off with Later (Ask me).
+    pub skipped: Option<String>,
 }
 
 impl Settings {
@@ -114,14 +121,65 @@ fn in_app_package() -> bool {
     false
 }
 
-/// Whether the app checks for updates by itself: not a development build, and not the
-/// Store's package, which the Store updates.
-pub fn checks_by_itself(package: Package) -> bool {
-    !matches!(package, Package::Store | Package::Other)
+/// Whether the app checks for updates by itself: not a development build, not the Store's
+/// package, which the Store updates, and not a `.deb` that apt updates.
+pub fn checks_by_itself(package: Package, apt_source: bool) -> bool {
+    package != Package::Other && !system_managed(package, apt_source)
+}
+
+/// The Store's package and a `.deb` with our apt source are updated by the system: the app
+/// makes no update request for them, not even on Check for updates.
+pub fn system_managed(package: Package, apt_source: bool) -> bool {
+    package == Package::Store || (package == Package::Deb && apt_source)
+}
+
+/// Where `updates_open_download` sends the user.
+pub fn download_page(package: Package) -> &'static str {
+    if package == Package::Deb {
+        DEB_DOWNLOAD
+    } else {
+        RELEASE_PAGE
+    }
+}
+
+/// Checks a downloaded update against its minisign signature (`key`: the public key's
+/// base64 line), whose trusted comment must name `version`, the version the feed offered:
+/// an older signed package served as a newer version is refused. A package that fails is
+/// deleted with its signature, so it can never be installed (docs/spec/desktop-electron.md,
+/// Our own signature check).
+pub fn verify(file: &Path, signature: &Path, key: &str, version: &str) -> Result<(), String> {
+    let checked = check_signature(file, signature, key, version);
+    if let Err(error) = &checked {
+        eprintln!("GladOffice: the update {} is not signed by our key: {error}", file.display());
+        let _ = std::fs::remove_file(file);
+        let _ = std::fs::remove_file(signature);
+    }
+    checked
+}
+
+fn check_signature(file: &Path, signature: &Path, key: &str, version: &str) -> Result<(), String> {
+    use std::io::Read;
+    let key = minisign_verify::PublicKey::from_base64(key).map_err(|error| error.to_string())?;
+    let signature = minisign_verify::Signature::from_file(signature).map_err(|error| error.to_string())?;
+    let named = format!("version:{version}");
+    if !signature.trusted_comment().split('\t').any(|part| part == named) {
+        return Err(format!("the signature is not for version {version}"));
+    }
+    // the packages are hundreds of megabytes: hashed as they are read
+    let mut verifier = key.verify_stream(&signature).map_err(|error| error.to_string())?;
+    let mut reader = std::fs::File::open(file).map_err(|error| error.to_string())?;
+    let mut buffer = vec![0; 1 << 20];
+    loop {
+        match reader.read(&mut buffer).map_err(|error| error.to_string())? {
+            0 => break,
+            read => verifier.update(&buffer[..read]),
+        }
+    }
+    verifier.finalize().map_err(|error| error.to_string())
 }
 
 /// What a newer release leads to.
-#[derive(Serialize, Clone, Copy, PartialEq, Eq, Debug)]
+#[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq, Debug)]
 #[serde(rename_all = "kebab-case")]
 pub enum Action {
     /// Download in the background; it installs on the next start.
@@ -158,7 +216,7 @@ pub fn newer(candidate: &str, current: &str) -> bool {
 }
 
 /// What the page shows.
-#[derive(Serialize, Clone, PartialEq, Debug)]
+#[derive(Serialize, Deserialize, Clone, PartialEq, Debug)]
 #[serde(tag = "state", rename_all = "kebab-case")]
 pub enum Status {
     Idle,
@@ -193,6 +251,7 @@ pub struct UpdateInfo {
     package: Package,
     /// The `.deb`'s postinst added our apt repository.
     apt_source: bool,
+    answered: bool,
     status: Status,
 }
 
@@ -220,13 +279,49 @@ impl Updates {
 
     /// What Updates and storage shows.
     pub fn info(&self, version: String, package: Package) -> UpdateInfo {
+        let settings = self.settings.lock().unwrap().clone();
         UpdateInfo {
             version,
-            mode: self.settings.lock().unwrap().mode,
+            mode: settings.mode,
             package,
             apt_source: Path::new(APT_SOURCE).exists(),
+            answered: settings.answered,
             status: self.status.lock().unwrap().clone(),
         }
+    }
+
+    /// The setting chosen anywhere (the first-run question, Updates and storage, imported
+    /// settings) answers the first-run question.
+    pub fn set_mode(&self, mode: Mode) {
+        self.change(|settings| {
+            settings.mode = mode;
+            settings.answered = true;
+        });
+    }
+
+    /// Whether the app's own check is due: never before the first-run question is answered.
+    pub fn due(&self, package: Package, apt_source: bool, now: u64) -> bool {
+        let settings = self.settings.lock().unwrap();
+        settings.answered && checks_by_itself(package, apt_source) && check_due(settings.mode, settings.last_check, now)
+    }
+
+    /// What a check that found `latest` (none: no release) leads to. The app's own checks
+    /// never offer a version the user put off again; the user's own check does.
+    pub fn found(&self, latest: Option<&str>, current: &str, package: Package, apt_source: bool, automatic: bool) -> Status {
+        let mut status = Status::Current;
+        self.change(|settings| {
+            settings.last_check = now();
+            if let Some(version) = latest.filter(|version| newer(version, current)) {
+                if !(automatic && settings.skipped.as_deref() == Some(version)) {
+                    // before the first-run answer nothing downloads by itself: Ask me
+                    let mode = if settings.answered { settings.mode } else { Mode::Notify };
+                    let action = action(package, mode, apt_source);
+                    status = Status::Available { version: version.to_string(), action };
+                }
+            }
+        });
+        *self.status.lock().unwrap() = status.clone();
+        status
     }
 
     pub fn change(&self, change: impl FnOnce(&mut Settings)) {
@@ -277,10 +372,10 @@ mod tests {
         for mode in [Mode::Auto, Mode::Notify] {
             assert_eq!(action(Package::Store, mode, false), Action::SystemUpdater);
         }
-        assert!(!checks_by_itself(Package::Store));
-        assert!(!checks_by_itself(Package::Other));
+        assert!(!checks_by_itself(Package::Store, false));
+        assert!(!checks_by_itself(Package::Other, false));
         for package in [Package::Appimage, Package::Nsis, Package::Deb] {
-            assert!(checks_by_itself(package));
+            assert!(checks_by_itself(package, false));
         }
         // whatever bundle type the binary carries, a packaged app is the Store's
         assert_eq!(installed_as(true, Package::Nsis), Package::Store);
@@ -356,6 +451,103 @@ mod tests {
         };
         assert!(already_staged(&Status::Idle, &pending, "0.2.0"));
         assert!(!already_staged(&Status::Idle, &Settings::default(), "0.2.0"));
+    }
+
+    fn answered(dir: &Path, mode: Mode) -> Updates {
+        let _ = std::fs::remove_dir_all(dir);
+        let updates = Updates::new(dir.join("updates.json"), dir.join("cache"));
+        updates.set_mode(mode);
+        updates
+    }
+
+    #[test]
+    fn no_check_runs_before_the_first_run_question_is_answered() {
+        let dir = std::env::temp_dir().join(format!("gladoffice-answered-{}", std::process::id()));
+        let updates = Updates::new(dir.join("updates.json"), dir.join("cache"));
+        assert!(!updates.due(Package::Appimage, false, now()), "unanswered: no request at all");
+        updates.set_mode(Mode::Notify);
+        assert!(updates.due(Package::Appimage, false, now()));
+        let again = Settings::load(&dir.join("updates.json"));
+        assert!(again.answered, "the answer survives a restart");
+        assert!(updates.info("1.0.0".into(), Package::Appimage).answered);
+        let _ = std::fs::remove_dir_all(&dir);
+        // Check for updates before the answer only offers, never downloads by itself
+        let unanswered = Updates::new(dir.join("updates.json"), dir.join("cache"));
+        let found = unanswered.found(Some("1.1.0"), "1.0.0", Package::Appimage, false, false);
+        assert_eq!(found, Status::Available { version: "1.1.0".into(), action: Action::Offer });
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_deb_with_our_apt_source_and_a_store_install_never_ask_nor_check() {
+        let dir = std::env::temp_dir().join(format!("gladoffice-apt-{}", std::process::id()));
+        let updates = answered(&dir, Mode::Auto);
+        assert!(!updates.due(Package::Deb, true, now()));
+        assert!(!updates.due(Package::Store, false, now()));
+        assert!(updates.due(Package::Deb, false, now()), "a .deb without our apt source checks");
+        // not even Check for updates asks GitHub for them
+        assert!(system_managed(Package::Deb, true) && system_managed(Package::Store, false));
+        assert!(!system_managed(Package::Deb, false) && !system_managed(Package::Other, false));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_skipped_version_is_not_offered_again_but_a_newer_one_is() {
+        let dir = std::env::temp_dir().join(format!("gladoffice-skip-{}", std::process::id()));
+        let updates = answered(&dir, Mode::Notify);
+        updates.change(|settings| settings.skipped = Some("1.1.0".into()));
+        let found = |version, automatic| updates.found(Some(version), "1.0.0", Package::Appimage, false, automatic);
+        assert_eq!(found("1.1.0", true), Status::Current);
+        let offer = Status::Available { version: "1.1.0".into(), action: Action::Offer };
+        assert_eq!(found("1.1.0", false), offer, "Check for updates still reports it");
+        let newer = Status::Available { version: "1.2.0".into(), action: Action::Offer };
+        assert_eq!(found("1.2.0", true), newer);
+        assert_eq!(found("1.0.0", false), Status::Current);
+        assert_eq!(updates.found(None, "1.0.0", Package::Appimage, false, false), Status::Current);
+        assert!(updates.settings.lock().unwrap().last_check > 0);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    // a key made by the minisign crate and a signature of `SIGNED` made with it by
+    // scripts/release-assets.mjs (release-assets.test.mjs signs with the same key)
+    const TEST_KEY: &str = "RWTJzzdV8yY/J6eK3BI9mLvOhkrtrhvbc7+LVhw99lB6IEjp10R1CVYj";
+    const SIGNED: &[u8] = b"GladOffice update";
+    const SIGNATURE: &str = "untrusted comment: signature from the GladOffice updater key
+RUTJzzdV8yY/J5cmIktbwQgxogsClLRZ7msvziDmVfnFM1FBUBwq2sONIQK1SSP1GhfXmdCzRp1P9/c3klaUTZf6QlBarWpURQc=
+trusted comment: timestamp:1800000000\tfile:update.bin\tversion:1.1.0\thashed
+7sLWrl67xDM8+D2YoUfy9YSHooVFfHeH30FWgXJYbOr+pQNhrT9ao/Kzkow/D+nIcMviFHfe13PvUl4Na/EWAg==
+";
+
+    #[test]
+    fn an_update_without_a_valid_signature_is_deleted_and_never_installed() {
+        let dir = std::env::temp_dir().join(format!("gladoffice-signed-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let (file, signature) = (dir.join("update.bin"), dir.join("update.bin.minisig"));
+        let write = |bytes: &[u8], signed: Option<&str>| {
+            std::fs::write(&file, bytes).unwrap();
+            let _ = std::fs::remove_file(&signature);
+            if let Some(text) = signed {
+                std::fs::write(&signature, text).unwrap();
+            }
+        };
+        write(SIGNED, Some(SIGNATURE));
+        assert_eq!(verify(&file, &signature, TEST_KEY, "1.1.0"), Ok(()));
+        assert!(file.exists(), "a signed update is kept for its install");
+        for (bytes, signed, key, version) in [
+            (&b"GladOffice updatE"[..], Some(SIGNATURE), TEST_KEY, "1.1.0"),
+            (SIGNED, Some(SIGNATURE), PUBLIC_KEY, "1.1.0"),
+            (SIGNED, None, TEST_KEY, "1.1.0"),
+            (SIGNED, Some("not a signature"), TEST_KEY, "1.1.0"),
+            // a feed offering this signed 1.1.0 package as a newer version: a rollback
+            (SIGNED, Some(SIGNATURE), TEST_KEY, "1.2.0"),
+            (SIGNED, Some(SIGNATURE), TEST_KEY, "1.1"),
+        ] {
+            write(bytes, signed);
+            assert!(verify(&file, &signature, key, version).is_err(), "{version}");
+            assert!(!file.exists() && !signature.exists(), "deleted");
+        }
+        assert!(minisign_verify::PublicKey::from_base64(PUBLIC_KEY).is_ok());
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]

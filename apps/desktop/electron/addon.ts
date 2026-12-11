@@ -3,6 +3,7 @@
 // it is and the main process's own steps it offers beside the commands.
 import { join } from 'node:path'
 import { ADDON, PACKED_ADDON, engineName } from './layout'
+import type { Status, UpdatesAddon } from './updates'
 
 export interface Folders {
   config: string
@@ -27,7 +28,7 @@ export interface Opened {
   folder: boolean
 }
 
-export interface Addon {
+export interface Addon extends UpdatesAddon {
   start(
     folders: Folders,
     version: string,
@@ -48,6 +49,8 @@ export interface Addon {
   filesPicked(paths: string[]): void
   folderPicked(path: string): void
   clear_app_data(): Promise<void>
+  updates_get(): { status: Status }
+  updatesDownloadUrl(): string
   [command: string]: unknown
 }
 
@@ -79,6 +82,12 @@ const STEPS = [
   'folderDialogStart',
   'filesPicked',
   'folderPicked',
+  'updatesDue',
+  'updatesSystemManaged',
+  'updatesFound',
+  'updatesStatus',
+  'updatesVerify',
+  'updatesDownloadUrl',
 ] as const
 
 export function missingSteps(exports: Record<string, unknown>): string[] {

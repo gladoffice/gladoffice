@@ -33,6 +33,12 @@ it('an addon from another build is refused at start', () => {
       'folderDialogStart',
       'filesPicked',
       'folderPicked',
+      'updatesDue',
+      'updatesSystemManaged',
+      'updatesFound',
+      'updatesStatus',
+      'updatesVerify',
+      'updatesDownloadUrl',
     ].map((name) => [name, () => undefined]),
   )
   expect(missingSteps(steps)).toEqual([])

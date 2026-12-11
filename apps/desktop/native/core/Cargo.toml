@@ -25,6 +25,9 @@ path = "src/bin/engine.rs"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 semver = "1"
+# the update packages' signatures (docs/spec/desktop-electron.md, Our own signature check):
+# the crate tauri-plugin-updater used, no dependencies of its own
+minisign-verify = "0.3"
 # the bridge endpoint (docs/spec/browser-bridge.md, Desktop endpoint), AI requests and the
 # agent host (docs/spec/ai-acp.md); the runtime is the app's one (src/rt.rs)
 tokio = { version = "1", features = ["net", "io-util", "sync", "rt", "rt-multi-thread", "macros", "time", "process"] }

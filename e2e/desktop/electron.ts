@@ -19,9 +19,10 @@ export interface Launched {
 }
 
 /** the environment and switches of a run with this userData folder */
-function runOf(userData: string, extraSwitches: string[]) {
+function runOf(userData: string, extraSwitches: string[], extraEnv: Record<string, string> = {}) {
   const env: Record<string, string> = { ...(process.env as Record<string, string>) }
   env.GLADOFFICE_USER_DATA = userData
+  Object.assign(env, extraEnv)
   const switches = [...extraSwitches]
   if (process.platform === 'linux') {
     delete env.WAYLAND_DISPLAY
@@ -46,9 +47,10 @@ export async function launchApp(
   extraSwitches: string[] = [],
   files: string[] = [],
   earlierUserData?: string,
+  extraEnv: Record<string, string> = {},
 ): Promise<Launched> {
   const userData = earlierUserData ?? (await mkdtemp(join(tmpdir(), 'gladoffice-electron-')))
-  const { env, switches } = runOf(userData, extraSwitches)
+  const { env, switches } = runOf(userData, extraSwitches, extraEnv)
   const app = await _electron.launch({
     executablePath: electron,
     args: [...switches, MAIN, ...files],
