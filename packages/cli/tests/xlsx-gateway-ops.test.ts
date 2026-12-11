@@ -312,6 +312,38 @@ describe('gladoffice sheet apply --ops: gateway-written features', () => {
     expect(open.stdout + open.stderr).toContain('value2')
   })
 
+  it('sheet read lists each data-validation rule with its input message and error alert', async () => {
+    const out = await book(tempDir())
+    const r = await apply(out, [
+      {
+        op: 'setDataValidation',
+        range: 'A2:A4',
+        validation: {
+          kind: 'list',
+          values: ['North', 'South', 'West'],
+          inputTitle: 'Region',
+          inputMessage: 'Pick one',
+          errorStyle: 'warning',
+          errorTitle: 'Unknown',
+          errorMessage: 'Not a region',
+        },
+      },
+      {
+        op: 'setDataValidation',
+        range: 'B2',
+        validation: { kind: 'number', integer: true, operator: 'greaterThan', value: 0 },
+      },
+    ])
+    expect(r.code, r.stdout).toBe(0)
+    const read = await run(['sheet', 'read', out, '--json'])
+    expect(read.code, read.stdout).toBe(0)
+    // the words of the app's read_sheet_features (sheets-agent.md, Data validation)
+    expect(read.json().detail.features.dataValidations).toEqual([
+      'A2:A4: list North,South,West; input "Region": "Pick one"; alert warning "Unknown": "Not a region"',
+      'B2: whole greaterThan 0',
+    ])
+  })
+
   it("writes a data-validation date in a 1904-dated workbook's own system", async () => {
     const out = await book(tempDir())
     const zip = await JSZip.loadAsync(readFileSync(out))

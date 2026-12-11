@@ -18,6 +18,7 @@ import {
   parseStylesheetFormats,
   type StylesheetFormats,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-style-read'
+import { dvRuleSummary, fileDvRuleModel } from '@gladoffice/sheets-core/data-validation'
 import { readFile } from 'node:fs/promises'
 import { CliError, EXIT, type Warning } from '../result'
 import type { ReadWhere } from '../commands/sheet'
@@ -66,7 +67,8 @@ interface SheetFeatures {
   /** output ranges of the sheet's pivot tables */
   pivots: string[]
   conditionalFormats: number
-  dataValidations: number
+  /** each rule in read_sheet_features' words: `A2:A4: list a,b; input "T": "M"` */
+  dataValidations: string[]
   /** links on cells of the read range */
   hyperlinks: number
   notes: number
@@ -587,11 +589,18 @@ function sheetStats(
 /** OOXML column widths are in characters of the default font; 7 px per character is Calibri 11. */
 const PX_PER_CHAR = 7
 
+/** a single cell as `B2`, as Univer's getA1Notation gives it in the editor's reader */
+function rangeLabel(a: CellArea): string {
+  return a.startRow === a.endRow && a.startColumn === a.endColumn
+    ? `${columnLabel(a.startColumn)}${a.startRow + 1}`
+    : areaLabel(a)
+}
+
 function areaLabel(a: CellArea): string {
   return `${columnLabel(a.startColumn)}${a.startRow + 1}:${columnLabel(a.endColumn)}${a.endRow + 1}`
 }
 
-/** Structure the values alone do not show: panes, filter, visuals and rule counts for the sheet; merges and links for the range. */
+/** Structure the values alone do not show: panes, filter, visuals and rules for the sheet; merges and links for the range. */
 function sheetFeatures(wb: OpenedWorkbook, meta: SheetMeta, result: RangeResult): SheetFeatures {
   return {
     frozen: meta.freeze
@@ -620,7 +629,11 @@ function sheetFeatures(wb: OpenedWorkbook, meta: SheetMeta, result: RangeResult)
     tables: (meta.tables ?? []).map((t) => ({ name: t.name ?? null, range: areaLabel(t.range) })),
     pivots: (meta.pivotTables ?? []).map((p) => p.outputRef),
     conditionalFormats: result.conditionalRules?.length ?? 0,
-    dataValidations: result.dataValidations?.length ?? 0,
+    dataValidations: (result.dataValidations ?? []).map((rule) => {
+      const ranges = rule.ranges.map(rangeLabel).join(',')
+      const model = fileDvRuleModel(rule)
+      return `${ranges}: ${model ? dvRuleSummary(model) : rule.ruleType}`
+    }),
     hyperlinks: result.hyperlinks?.length ?? 0,
     notes: meta.comments?.length ?? 0,
     hiddenColumns: (meta.columnWidths ?? [])

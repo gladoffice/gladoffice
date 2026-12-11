@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { type IRange, DataValidationRenderMode } from '@univerjs/core'
-import { DV_ERROR_STYLES } from '@gladoffice/sheets-core/data-validation'
+import { fileDvRuleModel } from '@gladoffice/sheets-core/data-validation'
 import type { WorkbookDvState, WorkbookRangeResult, WorkbookFile } from '../../shared/desktop-api'
 import { isSheetRemoved } from '../edit-journal'
 import { type UniverRuntime, type LazyWorkbookState, journalSuppression } from '../univer-state'
@@ -45,8 +45,6 @@ export function collectDvStates(
   return states
 }
 
-const OPERATOR_TYPES = new Set(['whole', 'decimal', 'date', 'time', 'textLength'])
-
 /// Installs the file's validation rules verbatim into Univer's model — the
 /// model is the wire format for the declarative save, so install fidelity IS
 /// save fidelity. Only called once indexing completes; marking the sheet even
@@ -80,95 +78,21 @@ export function applyDataValidations(
   }
 }
 
-/// File rule → Univer IDataValidationRule. Transformations are bijective with
-/// the save-side mapping in xlsx-dv.ts: none↔any, list literal `"a,b"`↔`a,b`,
-/// reference/custom formulas gain a leading `=`; everything else verbatim.
+/// File rule → Univer IDataValidationRule (sheets-core's `fileDvRuleModel`), a list's table
+/// reference resolved against the workbook.
 export function toUniverDvRule(
   rule: WorkbookRangeResult['dataValidations'][number],
   uid: string,
   file?: DvListSourceContext,
 ): Record<string, unknown> | null {
-  const type = rule.ruleType === 'none' ? 'any' : rule.ruleType
-  if (!['any', 'whole', 'decimal', 'list', 'date', 'time', 'textLength', 'custom'].includes(type)) {
-    return null
-  }
-  let formula1 = rule.formulas[0]
-  const formula2 = rule.formulas[1]
-  if (type === 'list' && formula1 !== undefined) {
-    const literal = formula1.trim()
-    // The insert-checkbox degrade writes list "1,0" (xlsx-dv.ts); restore it.
-    if (literal === '"1,0"') {
-      return {
-        uid,
-        type: 'checkbox',
-        ranges: rule.ranges.map((area) => ({
-          startRow: area.startRow,
-          startColumn: area.startColumn,
-          endRow: area.endRow,
-          endColumn: area.endColumn,
-        })),
-        allowBlank: rule.allowBlank,
-      }
-    }
-    formula1 =
-      literal.startsWith('"') && literal.endsWith('"')
-        ? trimListItems(literal.slice(1, -1))
-        : `=${resolveDvListSource(literal.replace(/^=/, ''), file)}`
-  } else if (type === 'custom' && formula1 !== undefined) {
-    formula1 = `=${formula1.replace(/^=/, '')}`
-  }
-  // Excel leaves OOXML's defaults out (operator between, errorStyle stop); Univer enforces a
-  // rule only with an operator and refuses an entry only at Stop. A rule that shows no alert
-  // lets any entry in, as in Excel, so it is never Stop (the default the save leaves out).
-  const operator = rule.operator ?? (OPERATOR_TYPES.has(type) ? 'between' : undefined)
-  const style = rule.errorStyle ?? 'stop'
-  const errorStyle =
-    rule.showErrorMessage || style !== 'stop'
-      ? DV_ERROR_STYLES[style as keyof typeof DV_ERROR_STYLES]
-      : undefined
+  const model = fileDvRuleModel(rule, (source) => resolveDvListSource(source, file))
+  if (!model) return null
   return {
     uid,
-    type,
-    ranges: rule.ranges.map((area) => ({
-      startRow: area.startRow,
-      startColumn: area.startColumn,
-      endRow: area.endRow,
-      endColumn: area.endColumn,
-    })),
-    allowBlank: rule.allowBlank,
-    ...(operator === undefined ? {} : { operator }),
-    ...(formula1 === undefined ? {} : { formula1 }),
-    // Univer overloads a list rule's formula2 as its per-item color list;
-    // file list rules may carry a junk formula2 (LibreOffice writes "0"),
-    // which would paint validated cells with that "color" (black).
-    ...(formula2 === undefined || type === 'list' ? {} : { formula2 }),
-    ...(type === 'list'
-      ? {
-          showDropDown: !rule.suppressDropdown,
-          // Text mode preserves the workbook's normal cell appearance. The
-          // app overlays only the small dropdown arrow on populated cells.
-          renderMode: DataValidationRenderMode.TEXT,
-        }
-      : {}),
-    ...(rule.showInputMessage ? { showInputMessage: true } : {}),
-    ...(rule.showErrorMessage ? { showErrorMessage: true } : {}),
-    ...(errorStyle === undefined ? {} : { errorStyle }),
-    ...(rule.errorTitle === undefined ? {} : { errorTitle: rule.errorTitle }),
-    ...(rule.error === undefined ? {} : { error: rule.error }),
-    ...(rule.promptTitle === undefined ? {} : { promptTitle: rule.promptTitle }),
-    ...(rule.prompt === undefined ? {} : { prompt: rule.prompt }),
+    ...model,
+    // Text mode keeps the cell's own look; the app overlays only the dropdown arrow.
+    ...(model.type === 'list' ? { renderMode: DataValidationRenderMode.TEXT } : {}),
   }
-}
-
-/// Excel ignores the whitespace around each item of a literal list
-/// (`"Yes, No"`); Univer splits on the bare comma and would reject "No".
-/// An embedded quote is doubled on write (`a"b` -> `"a""b"`), so un-double it
-/// here — otherwise every save/reopen cycle of a dirty DV grows the item.
-function trimListItems(items: string): string {
-  return items
-    .split(',')
-    .map((item) => item.trim().replaceAll('""', '"'))
-    .join(',')
 }
 
 type DvListSourceContext = Pick<WorkbookFile, 'definedNames' | 'sheets'>

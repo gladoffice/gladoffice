@@ -510,7 +510,10 @@ older kinds stay valid.
   so a reopened rule refuses what Excel refuses; a rule with `showErrorMessage="0"` lets
   any entry in, as in Excel, so it is never Stop. `read_sheet_features` lists a rule's input
   message and, when it is not a plain Stop, its error alert
-  (`input "Title": "Message"`, `alert warning "Title": "Message"`). Left (TODO): the panel's dates in a 1904-dated
+  (`input "Title": "Message"`, `alert warning "Title": "Message"`); `sheet read` (CLI and MCP)
+  lists a file's rules in the same words in `features.dataValidations`, from one formatter
+  (`dvRuleSummary`) over the rule a reopened file installs (`fileDvRuleModel`, which
+  `toUniverDvRule` wraps). Left (TODO): the panel's dates in a 1904-dated
   workbook and `showDropdown: false` in the grid.
 
 Acceptance (test names):
@@ -528,6 +531,11 @@ the file leaves out`, `Stop alert title › titles Univer's rejection dialog wit
 error title`.
 - `apps/sheets/tests/agent-readers-live.test.ts › read_sheet_features reports live filters
 protection rules with their messages notes names and freeze on the requested sheet`.
+- `packages/cli/tests/xlsx-gateway-ops.test.ts › sheet read lists each data-validation rule
+with its input message and error alert`.
+- `e2e/web/sheets-data-validation.spec.ts › a refused entry's Stop dialog carries the rule's
+error title` (Univer's `reject-input-dialog` id and `getEditLocation()`, which the unit test
+  stubs).
 
 ### Filter by condition
 

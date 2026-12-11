@@ -2,6 +2,7 @@
 // Modified by GladOffice.
 import { XlsxEngineClient } from './xlsx-engine'
 import { regionFormats } from '@gladoffice/sheets-core/region-formats'
+import type { FileDvRule } from '@gladoffice/sheets-core/data-validation'
 import { CliError, EXIT } from '../result'
 import { sheetNotFoundHints } from '../suggest'
 import type { Bounds } from './xlsx-formulas'
@@ -96,7 +97,7 @@ export interface RangeResult {
   hyperlinks?: unknown[]
   conditionalRules?: unknown[]
   autoFilter?: CellArea | null
-  dataValidations?: unknown[]
+  dataValidations?: FileDvRule[]
   /** the sidecar indexes worksheets in the background and answers with what is ready so far */
   indexingComplete?: boolean
   indexedThroughRow?: number | null
