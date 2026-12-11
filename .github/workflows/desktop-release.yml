@@ -1,18 +1,19 @@
 # SPDX-License-Identifier: Apache-2.0
-# The desktop app's release packages (docs/spec/desktop.md, Release workflow): Linux
-# AppImage and .deb, Windows NSIS installer, built with the office converter and attached
-# to the tag's GitHub Release under the names in apps/desktop/release-assets.json; the
-# Microsoft Store's MSIX is kept as the workflow artifact gladoffice-store-msix for Partner
-# Center, which signs it. No code signing for Alpha; macOS is Beta. With the updater key (secrets TAURI_SIGNING_PRIVATE_KEY
-# and TAURI_SIGNING_PRIVATE_KEY_PASSWORD) the AppImage and the installer get their updater
-# signatures and the release its latest.json; with the apt key (APT_GPG_PRIVATE_KEY) the
-# apt repository for apt.gladoffice.com is built, signed and kept as a workflow artifact
-# (docs/spec/desktop.md, Updates and Apt repository).
+# The desktop app's release packages (docs/spec/desktop-electron.md, Packaging and signing),
+# built with electron-builder: Linux .deb and AppImage, Windows NSIS installer, with the
+# office converter, attached to the tag's GitHub Release under the names in
+# apps/desktop/release-assets.json; the Microsoft Store's MSIX is kept as the workflow
+# artifact gladoffice-store-msix for Partner Center, which signs it. No code signing for
+# Alpha; macOS, the .rpm and a Flatpak are Beta. With the updater key (secrets
+# TAURI_SIGNING_PRIVATE_KEY and TAURI_SIGNING_PRIVATE_KEY_PASSWORD, a minisign key) each
+# package electron-updater's feeds (latest*.yml) name gets its .minisig, and the feeds go up
+# after them; with the apt key (APT_GPG_PRIVATE_KEY) the apt repository for apt.gladoffice.com
+# is built, signed and kept as a workflow artifact (docs/spec/desktop.md, Apt repository).
 # A tag is released only through the release gate (release-gate.yml; docs/RELEASE.md): the
 # commit passed the push tier and a release suite started by hand before the tag, so
-# nothing is rerun here. The packages
-# are built once, then smoke-tested before they are attached: the version, the web build
-# inside them in Chromium, the installed Linux package launched under Xvfb, and latest.json.
+# nothing is rerun here. The packages are built once, then smoke-tested before they are
+# attached: the version, the web build inside them in Chromium, the installed Linux package
+# started under Xvfb, and the feeds and their signatures.
 name: Desktop release
 on:
   push:
@@ -46,13 +47,16 @@ jobs:
       matrix:
         include:
           - os: ubuntu-22.04
-            bundles: deb,appimage
+            package: --linux deb,AppImage
           - os: windows-latest
-            bundles: nsis
+            package: --win
     runs-on: ${{ matrix.os }}
     timeout-minutes: 120
     permissions:
       contents: write
+    env:
+      # unsigned for Alpha (SignPath later)
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
@@ -73,17 +77,13 @@ jobs:
           else
             node tools/ci/release-check.mjs "$GITHUB_REF_NAME"
           fi
-      - name: Tauri system libraries
-        if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf xdg-utils gstreamer1.0-plugins-base gstreamer1.0-plugins-good
       # rav1e's x86-64 assembly (docs/spec/native-compute.md, Image encoding)
       - name: NASM
         shell: bash
         run: |
           case "$RUNNER_OS" in
-            Linux) sudo apt-get install -y nasm ;;
+            Linux) sudo apt-get update && sudo apt-get install -y nasm ;;
             Windows) choco install nasm -y --no-progress && echo 'C:\Program Files\NASM' >> "$GITHUB_PATH" ;;
-            macOS) brew install nasm ;;
           esac
       # Chromium for the web smoke on Linux
       - name: Setup with every pack
@@ -91,6 +91,9 @@ jobs:
         with:
           packs: all
           browsers: ${{ runner.os == 'Linux' && 'chromium' || '' }}
+      # the setup installs without lifecycle scripts, so Electron's own download runs here
+      - name: Electron
+        run: node node_modules/electron/install.js
       - name: Office converter package
         shell: bash
         env:
@@ -108,76 +111,37 @@ jobs:
           echo "GLADOFFICE_CONVERT_DIR=$(node -p "require('path').resolve('.cache/converter/convert')")" >> "$GITHUB_ENV"
       - name: Spreadsheet engine WASM
         uses: ./.github/actions/wasm
-      # the AppImage's own GStreamer plugins, base and good only (docs/spec/desktop.md, Linux
-      # media): bundleMediaFramework copies every plugin of GSTREAMER_PLUGINS_DIR
-      - name: AppImage GStreamer plugins
-        if: runner.os == 'Linux'
+      # the native libraries the packages carry beside the app (docs/spec/native-compute.md:
+      # ONNX Runtime, OCR built from pinned sources, PDF rendering)
+      - name: Native libraries
         shell: bash
         run: |
           set -euo pipefail
-          node apps/desktop/scripts/appimage-gst.mjs stage /usr/lib/x86_64-linux-gnu/gstreamer-1.0 .cache/gst-plugins
-          echo "GSTREAMER_PLUGINS_DIR=$PWD/.cache/gst-plugins" >> "$GITHUB_ENV"
-      # the ONNX Runtime library the app ships (docs/spec/native-compute.md, ONNX Runtime),
-      # which the Linux and Windows bundle configs take from target/onnxruntime
-      - name: ONNX Runtime
-        shell: bash
-        run: |
-          node apps/desktop/scripts/onnxruntime.mjs stage "$(rustc -vV | sed -n 's/^host: //p')" apps/desktop/src-tauri/target/onnxruntime
-      # Tesseract for the desktop's native OCR (docs/spec/native-compute.md, OCR), built from
-      # pinned sources with the runner's CMake and compiler; the bundle configs take it from
-      # target/tesseract
-      - name: Tesseract
-        shell: bash
-        run: |
-          node apps/desktop/scripts/tesseract.mjs build "$(rustc -vV | sed -n 's/^host: //p')" apps/desktop/src-tauri/target/tesseract
-      # the PDFium library that draws PDF pages (docs/spec/native-compute.md, PDF rendering),
-      # which the bundle configs take from target/pdfium
-      - name: PDFium
-        shell: bash
-        run: |
-          node apps/desktop/scripts/pdfium.mjs stage "$(rustc -vV | sed -n 's/^host: //p')" apps/desktop/src-tauri/target/pdfium
-      - name: Desktop bundle
-        working-directory: apps/desktop
-        shell: bash
-        env:
-          # linuxdeploy is itself an AppImage; runners have no FUSE
-          APPIMAGE_EXTRACT_AND_RUN: '1'
-          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
-          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
-        run: |
-          set -euo pipefail
-          # the updater's signatures (*.sig) need the key; a run without it builds unsigned
-          if [ -n "$TAURI_SIGNING_PRIVATE_KEY" ]; then
-            bunx tauri build --bundles ${{ matrix.bundles }} --config '{"bundle":{"createUpdaterArtifacts":true}}'
-          else
-            bunx tauri build --bundles ${{ matrix.bundles }}
-          fi
-      - name: Apt repository question in the Linux package
-        if: runner.os == 'Linux'
-        shell: bash
-        run: |
-          set -euo pipefail
-          for package in apps/desktop/src-tauri/target/release/bundle/deb/*.deb; do
-            node apps/desktop/scripts/deb-apt-source.mjs "$package"
-          done
+          host=$(rustc -vV | sed -n 's/^host: //p')
+          node apps/desktop/scripts/onnxruntime.mjs stage "$host" .cache/desktop-libraries/onnxruntime
+          node apps/desktop/scripts/tesseract.mjs build "$host" .cache/desktop-libraries/tesseract
+          node apps/desktop/scripts/pdfium.mjs stage "$host" .cache/desktop-libraries/pdfium
+      # the web build the app carries, with the converter (scripts/app-web.mjs)
+      - name: Web build for the app
+        run: node apps/desktop/scripts/app-web.mjs --desktop
+      - name: Addon and engine
+        run: cargo build --release --locked --manifest-path apps/desktop/native/Cargo.toml -p gladoffice-desktop-node -p gladoffice-desktop-core
+      # electron-builder (docs/spec/desktop-electron.md, Building the packages); the .deb gets
+      # its debconf question for the apt source, and the feed its new hash
+      - name: Desktop packages
+        run: node apps/desktop/scripts/package.mjs --out .cache/desktop-out ${{ matrix.package }} --libraries .cache/desktop-libraries
       - name: Verify the Linux package
         if: runner.os == 'Linux'
-        shell: bash
-        run: |
-          set -euo pipefail
-          for package in apps/desktop/src-tauri/target/release/bundle/deb/*.deb; do
-            node apps/desktop/scripts/verify-deb.mjs "$package"
-          done
-          node apps/desktop/scripts/appimage-gst.mjs verify apps/desktop/src-tauri/target/release/bundle/appimage/gladoffice.AppDir
+        run: node apps/desktop/scripts/verify-deb.mjs .cache/desktop-out/GladOffice-linux-amd64.deb --native-licenses .cache/desktop-out/stage/resources/licenses
       - name: Release asset names
-        run: node apps/desktop/scripts/release-assets.mjs apps/desktop/src-tauri/target/release/bundle release-assets
+        run: node apps/desktop/scripts/release-assets.mjs .cache/desktop-out release-assets
       # The Microsoft Store's MSIX (docs/spec/desktop.md, Microsoft Store package): the
-      # installer's gladoffice.exe in the Store layout, packed by the Windows SDK's makeappx.
-      # The Store signs it; unsigned nobody can install it, so it is a workflow artifact for
-      # Partner Center and never a release asset.
+      # unpacked app in the Store layout, packed by the Windows SDK's makeappx. The Store
+      # signs it; unsigned nobody can install it, so it is a workflow artifact for Partner
+      # Center and never a release asset.
       - name: Microsoft Store package
         if: runner.os == 'Windows'
-        run: node apps/desktop/scripts/msix.mjs apps/desktop/src-tauri/target/release/gladoffice.exe msix-layout store-assets
+        run: node apps/desktop/scripts/msix.mjs .cache/desktop-out/win-unpacked msix-layout store-assets
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: runner.os == 'Windows'
         with:
@@ -194,28 +158,20 @@ jobs:
           bunx vite preview --config apps/web/vite.config.ts --port 4174 --strictPort > preview.log 2>&1 &
           for _ in {1..60}; do curl -fsS http://127.0.0.1:4174/ > /dev/null && break; sleep 1; done
           node tools/smoke-deploy.mjs --main http://127.0.0.1:4174/ --only app-loads,files-open
-      - name: Desktop driver cache
-        if: runner.os == 'Linux'
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.cargo/bin/tauri-driver
-          key: tauri-driver-2-${{ runner.os }}
-      # The installed Linux package launches: a new document in each editor, files on the
-      # command line, one instance, the window frame (apps/desktop/scripts/smoke.mjs). Windows
-      # has no driver here; its installer is checked by name and version only.
+      # The installed Linux package starts and shows its window (scripts/launch-check.mjs; a
+      # packaged app takes no debugging switches, so the desktop E2E of the release suite
+      # drives the development build). Windows is installed and uninstalled there too.
       - name: Smoke the installed Linux package
         if: runner.os == 'Linux'
         shell: bash
-        env:
-          GDK_BACKEND: x11
         run: |
           set -euo pipefail
-          sudo apt-get install -y xvfb openbox webkit2gtk-driver
-          command -v tauri-driver > /dev/null || cargo install tauri-driver --version '^2' --locked
+          sudo apt-get install -y xvfb x11-utils
           # the package's debconf question (the apt source) takes its default
           sudo DEBIAN_FRONTEND=noninteractive apt-get install -y ./release-assets/GladOffice-linux-amd64.deb
-          xvfb-run -a -s '-screen 0 1440x900x24' \
-            bash -c 'openbox & node apps/desktop/scripts/smoke.mjs /usr/bin/gladoffice'
+          xvfb-run -a -s '-screen 0 1440x900x24' node apps/desktop/scripts/launch-check.mjs /usr/bin/gladoffice
+      # The packages only: the feeds go up after the updates job has signed what they name,
+      # as an app that saw a feed before its package's signature would refuse the update.
       - name: Attach to the release
         if: startsWith(github.ref, 'refs/tags/')
         shell: bash
@@ -234,17 +190,20 @@ jobs:
           gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 \
             || gh release create "$GITHUB_REF_NAME" --latest --title "GladOffice $GITHUB_REF_NAME" --notes "$notes" \
             || gh release view "$GITHUB_REF_NAME" >/dev/null
-          gh release upload "$GITHUB_REF_NAME" release-assets/* --clobber
+          # the packages (release-assets.json's names), not the feeds (latest*.yml)
+          gh release upload "$GITHUB_REF_NAME" release-assets/GladOffice-* --clobber
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: gladoffice-desktop-${{ runner.os }}
           path: release-assets/*
           if-no-files-found: error
   updates:
-    # the updater's latest.json and the apt repository, from both systems' assets
+    # the update feeds with each package's minisign signature, and the apt repository, from
+    # both systems' assets (docs/spec/desktop-electron.md, Updates)
     needs: package
     if: startsWith(github.ref, 'refs/tags/')
-    runs-on: ubuntu-22.04
+    # Ubuntu 24.04 for minisign 0.11, which signs prehashed
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
       contents: write
@@ -258,19 +217,34 @@ jobs:
           pattern: gladoffice-desktop-*
           path: release-assets
           merge-multiple: true
-      - name: Updater manifest
+      # The updater key is the minisign key Tauri's updater used (its secrets keep their
+      # names; the value is the key file in base64): each package a feed names gets
+      # <asset>.minisig, checked against the key's public half before anything goes up.
+      - name: Update signatures and feeds
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
+          UPDATER_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          UPDATER_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         run: |
           set -euo pipefail
-          if ! ls release-assets/*.sig >/dev/null 2>&1; then
-            echo "No updater signatures: set TAURI_SIGNING_PRIVATE_KEY to publish latest.json"
+          if [ -z "$UPDATER_KEY" ]; then
+            echo "No updater key: set TAURI_SIGNING_PRIVATE_KEY to publish the update feeds"
             exit 0
           fi
-          node apps/desktop/scripts/latest-json.mjs release-assets "$GITHUB_REF_NAME" > latest.json
-          node tools/ci/release-check.mjs "$GITHUB_REF_NAME" --latest latest.json --assets release-assets
-          gh release upload "$GITHUB_REF_NAME" latest.json --clobber
+          sudo apt-get update && sudo apt-get install -y minisign
+          key="$RUNNER_TEMP/updater.key"
+          ( umask 077 && printf '%s' "$UPDATER_KEY" | base64 -d > "$key" )
+          # the key's public half, to check each signature as the app will
+          printf '%s\n' "$UPDATER_KEY_PASSWORD" | minisign -R -s "$key" -p "$RUNNER_TEMP/updater.pub"
+          for file in $(sed -n 's/^ *- url: //p' release-assets/latest*.yml | sort -u); do
+            printf '%s\n' "$UPDATER_KEY_PASSWORD" |
+              minisign -S -s "$key" -m "release-assets/$file" -x "release-assets/$file.minisig"
+            minisign -V -p "$RUNNER_TEMP/updater.pub" -m "release-assets/$file" -x "release-assets/$file.minisig"
+          done
+          node tools/ci/release-check.mjs "$GITHUB_REF_NAME" --feeds release-assets
+          gh release upload "$GITHUB_REF_NAME" release-assets/*.minisig --clobber
+          gh release upload "$GITHUB_REF_NAME" release-assets/latest*.yml --clobber
       - name: Apt repository
         shell: bash
         env:

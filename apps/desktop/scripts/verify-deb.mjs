@@ -4,8 +4,8 @@ import { lstatSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { spawnSync } from 'node:child_process'
-import { pathToFileURL } from 'node:url'
-import { readSources } from './preflight.mjs'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+import { parseArgs } from 'node:util'
 import { debianVersion } from './deb-version.mjs'
 import { readNativeNoticeDirectory } from './native-notices.mjs'
 
@@ -45,7 +45,22 @@ function desktopEntry(text) {
   )
 }
 
-const nativeRoot = readSources().nativeRoot
+const desktop = fileURLToPath(new URL('..', import.meta.url))
+const readJson = (path) => JSON.parse(readFileSync(join(desktop, path), 'utf8'))
+
+/** What the .deb must say and carry, from the Electron build's own configuration. */
+export function packageSources() {
+  const builder = readJson('electron-builder.json')
+  return {
+    version: readJson('package.json').version,
+    productName: builder.productName,
+    mimeTypes: [...new Set(builder.fileAssociations.map((association) => association.mimeType))],
+  }
+}
+
+// electron-builder installs the app in /opt and links /usr/bin/gladoffice from its postinst
+const executable = 'opt/GladOffice/gladoffice'
+const electronLicenses = ['LICENSE.electron.txt', 'LICENSES.chromium.html']
 const mimeResource = 'usr/share/mime/packages/gladoffice.xml'
 const licenseDestination = 'usr/share/doc/gladoffice/licenses'
 const requiredLicenseFiles = [
@@ -96,7 +111,7 @@ function licenseInventory(directory, packaged = false, prefix = '') {
 function inspectPayload(directory, licensesDirectory, check) {
   const payload = { mime: null, licensesSource: resolve(licensesDirectory), licenses: [] }
   try {
-    const source = fileBytes(join(nativeRoot, 'resources/gladoffice.xml'))
+    const source = fileBytes(join(desktop, 'src-tauri/resources/gladoffice.xml'))
     const packaged = fileBytes(payloadPath(directory, mimeResource), true)
     payload.mime = { path: mimeResource, sha256: digest(packaged) }
     check(
@@ -145,7 +160,8 @@ function inspectNativePayload(directory, sourceDirectory, architecture, check) {
   try {
     source = readNativeNoticeDirectory(
       sourceDirectory,
-      digest(readFileSync(join(nativeRoot, 'Cargo.lock'))),
+      digest(readFileSync(join(desktop, 'native/Cargo.lock'))),
+      electronLicenses,
     )
     const expectedCpu = { amd64: 'x86_64', arm64: 'aarch64', i386: 'i686', armhf: 'armv7' }[
       architecture
@@ -168,10 +184,9 @@ function inspectNativePayload(directory, sourceDirectory, architecture, check) {
   }
   try {
     const destination = payloadPath(directory, 'usr/share/doc/gladoffice/native-licenses')
-    const actual = readNativeNoticeDirectory(destination)
-    // Preserve the same readable/non-executable and no-symlink payload rules.
-    licenseInventory(destination, true)
-    const ok = JSON.stringify(source.files) === JSON.stringify(actual.files)
+    // the readable, non-executable and no-symlink rules, and every file byte for byte
+    const actual = licenseInventory(destination, true)
+    const ok = JSON.stringify(licenseInventory(sourceDirectory)) === JSON.stringify(actual)
     check(
       'native-license-payload',
       ok,
@@ -179,7 +194,7 @@ function inspectNativePayload(directory, sourceDirectory, architecture, check) {
         ? 'Native notices and source/version inventory match the current generated inputs byte for byte'
         : 'Native notice payload differs from the current generated inputs',
     )
-    return actual.files
+    return actual
   } catch (error) {
     check('native-license-payload', false, errorText(error))
     return null
@@ -190,10 +205,10 @@ function inspectNativePayload(directory, sourceDirectory, architecture, check) {
 export function verifyDeb(
   artifact,
   {
-    config = readSources().config,
+    config = packageSources(),
     architecture = { x64: 'amd64', arm64: 'arm64' }[process.arch],
-    licensesDirectory = resolve(nativeRoot, config.build.frontendDist, 'licenses'),
-    nativeLicensesDirectory = resolve(nativeRoot, 'target/native-notices'),
+    licensesDirectory = resolve(desktop, '../../dist/licenses'),
+    nativeLicensesDirectory,
   } = {},
 ) {
   if (!architecture) throw new Error('Specify an expected Debian architecture for this host')
@@ -235,7 +250,7 @@ export function verifyDeb(
     if (launchers.length === 1) {
       const { text } = launchers[0]
       const entry = desktopEntry(text)
-      check('exec', entry.Exec === 'gladoffice %F', entry.Exec ?? 'Missing Exec')
+      check('exec', entry.Exec === `/${executable} %F`, entry.Exec ?? 'Missing Exec')
       check(
         'identity',
         entry.Type === 'Application' && entry.Terminal === 'false' && entry.Icon === 'gladoffice',
@@ -247,9 +262,7 @@ export function verifyDeb(
         'All launcher template placeholders are resolved',
       )
       const mime = new Set((entry.MimeType ?? '').split(';').filter(Boolean))
-      const missing = config.bundle.fileAssociations
-        .map((association) => association.mimeType)
-        .filter((type) => !mime.has(type))
+      const missing = config.mimeTypes.filter((type) => !mime.has(type))
       check(
         'mime-types',
         missing.length === 0,
@@ -258,11 +271,11 @@ export function verifyDeb(
           : 'All advertised MIME associations present',
       )
     }
-    const binaryPath = join(directory, 'usr/bin/gladoffice')
+    const binaryPath = join(directory, executable)
     try {
       const stat = lstatSync(binaryPath)
       const regularExecutable = stat.isFile() && (stat.mode & 0o111) !== 0
-      check('executable', regularExecutable, 'usr/bin/gladoffice is a regular executable file')
+      check('executable', regularExecutable, `${executable} is a regular executable file`)
       if (regularExecutable) {
         const bytes = readFileSync(binaryPath)
         const elf =
@@ -293,9 +306,18 @@ export function verifyDeb(
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   try {
-    if (!process.argv[2] || process.argv.length !== 3)
-      throw new Error('Usage: node apps/desktop/scripts/verify-deb.mjs /path/to/gladoffice.deb')
-    const report = verifyDeb(process.argv[2])
+    const { values, positionals } = parseArgs({
+      allowPositionals: true,
+      options: { licenses: { type: 'string' }, 'native-licenses': { type: 'string' } },
+    })
+    if (positionals.length !== 1 || !values['native-licenses'])
+      throw new Error(
+        'Usage: node apps/desktop/scripts/verify-deb.mjs <gladoffice.deb> --native-licenses <package.mjs stage/resources/licenses> [--licenses <web build licenses>]',
+      )
+    const report = verifyDeb(positionals[0], {
+      nativeLicensesDirectory: values['native-licenses'],
+      ...(values.licenses && { licensesDirectory: values.licenses }),
+    })
     console.log(JSON.stringify(report, null, 2))
     if (!report.ok) process.exitCode = 1
   } catch (error) {

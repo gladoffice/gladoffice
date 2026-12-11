@@ -327,11 +327,12 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
 }
 
 /** Validate a generated pair, including stale/incomplete publication detection. */
-export function readNativeNoticeDirectory(directory, lockfileSha256) {
+export function readNativeNoticeDirectory(directory, lockfileSha256, others = []) {
   if (!lstatSync(directory).isDirectory())
     throw new Error('Native notices must be a regular directory')
   const expected = ['THIRD-PARTY-NATIVE-NOTICES.txt', 'native-inventory.json']
-  if (JSON.stringify(readdirSync(directory).sort(compare)) !== JSON.stringify(expected))
+  const names = [...expected, ...others].sort(compare)
+  if (JSON.stringify(readdirSync(directory).sort(compare)) !== JSON.stringify(names))
     throw new Error('Missing or extra native notice payload files')
   const files = expected.map((file) => readText(join(directory, file), file))
   const inventory = JSON.parse(files[1].text)

@@ -7,6 +7,7 @@
 //   node scripts/package.mjs --out <dir> [--linux deb,rpm,AppImage] [--win] [--mac]
 //     [--dist <web build>] [--content <dist-usercontent>] [--cargo-target <dir>]
 //     [--libraries <dir with onnxruntime/, tesseract/, pdfium/>] [--without-libraries]
+//     [--arch x64|arm64]
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -179,11 +180,16 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       },
       libraries: { type: 'string', default: join(desktop, 'src-tauri/target') },
       'without-libraries': { type: 'boolean' },
+      arch: { type: 'string' },
     },
   })
-  if (!values.out || !(values.linux || values.win || values.mac)) {
+  if (
+    !values.out ||
+    !(values.linux || values.win || values.mac) ||
+    ![undefined, 'x64', 'arm64'].includes(values.arch)
+  ) {
     console.error(
-      'Usage: node scripts/package.mjs --out <dir> --linux deb,rpm,AppImage | --win | --mac',
+      'Usage: node scripts/package.mjs --out <dir> --linux deb,rpm,AppImage | --win | --mac [--arch x64|arm64]',
     )
     process.exit(2)
   }
@@ -216,6 +222,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     ...(values.linux && { linux: values.linux.split(',') }),
     ...(values.win && { win: ['nsis'] }),
     ...(values.mac && { mac: ['dmg', 'zip'] }),
+    // the system's own architecture unless named: the staged addon and libraries are one
+    // architecture's (the macOS x64 package is built on an arm64 runner)
+    ...(values.arch && { [values.arch]: true }),
   })
   const deb = join(out, config.deb.artifactName)
   if (existsSync(deb)) {

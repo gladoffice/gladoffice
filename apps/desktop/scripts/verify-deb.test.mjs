@@ -15,11 +15,10 @@ import { createHash } from 'node:crypto'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { spawnSync } from 'node:child_process'
-import { verifyDeb } from './verify-deb.mjs'
-import { readSources } from './preflight.mjs'
+import { packageSources, verifyDeb } from './verify-deb.mjs'
 import { debianVersion } from './deb-version.mjs'
 
-const config = readSources().config
+const config = packageSources()
 // the package-owned definitions (file-associations.test.mjs checks what they declare)
 const mimeDefinition = readFileSync(
   new URL('../src-tauri/resources/gladoffice.xml', import.meta.url),
@@ -45,7 +44,7 @@ const hasDpkg =
   spawnSync('dpkg-deb', ['--version']).status === 0
 
 function fixture({
-  exec = 'gladoffice %F',
+  exec = '/opt/GladOffice/gladoffice %F',
   packageName = 'gladoffice',
   binary = true,
   // as deb-apt-source.mjs leaves it: Debian's form of the app's version
@@ -59,15 +58,17 @@ function fixture({
 } = {}) {
   const directory = mkdtempSync(join(tmpdir(), 'gladoffice-deb-fixture-'))
   const root = join(directory, 'root')
-  for (const subdir of ['DEBIAN', 'usr/bin', 'usr/share/applications'])
+  for (const subdir of ['DEBIAN', 'opt/GladOffice', 'usr/share/applications'])
     mkdirSync(join(root, subdir), { recursive: true })
   writeFileSync(
     join(root, 'DEBIAN/control'),
     `Package: ${packageName}\nVersion: ${version}\nArchitecture: ${architecture}\nMaintainer: GladOffice test\nDescription: Synthetic verification fixture\n`,
   )
-  if (binary) copyFileSync('/bin/true', join(root, 'usr/bin/gladoffice'))
-  else writeFileSync(join(root, 'usr/bin/gladoffice'), '#!/bin/sh\nexit 0\n', { mode: 0o755 })
-  const types = config.bundle.fileAssociations.map((association) => association.mimeType)
+  // electron-builder's layout: the app in /opt, /usr/bin/gladoffice a link its postinst makes
+  if (binary) copyFileSync('/bin/true', join(root, 'opt/GladOffice/gladoffice'))
+  else
+    writeFileSync(join(root, 'opt/GladOffice/gladoffice'), '#!/bin/sh\nexit 0\n', { mode: 0o755 })
+  const types = [...config.mimeTypes]
   if (!mime) types.pop()
   if (desktop)
     writeFileSync(
@@ -94,12 +95,15 @@ function fixture({
     target: { x64: 'x86_64-unknown-linux-gnu', arm64: 'aarch64-unknown-linux-gnu' }[process.arch],
     components: [{ name: 'synthetic-test-only', version: '1.0.0' }],
     noticesSha256: digest(nativeText),
-    lockfileSha256: digest(readFileSync(join(readSources().nativeRoot, 'Cargo.lock'))),
+    lockfileSha256: digest(readFileSync(new URL('../native/Cargo.lock', import.meta.url))),
   })
   for (const parent of [nativeLicensesDirectory, packagedNativeLicenses]) {
     mkdirSync(parent, { recursive: true })
     writeFileSync(join(parent, 'THIRD-PARTY-NATIVE-NOTICES.txt'), nativeText)
     writeFileSync(join(parent, 'native-inventory.json'), nativeInventory)
+    // Electron's and Chromium's licences ship beside the addon's (package.mjs)
+    writeFileSync(join(parent, 'LICENSE.electron.txt'), 'Synthetic Electron licence\n')
+    writeFileSync(join(parent, 'LICENSES.chromium.html'), '<p>Synthetic Chromium licences</p>\n')
   }
   nativeLicenseMutation?.({ nativeLicensesDirectory, packagedNativeLicenses, root })
   licenseMutation?.({ licensesDirectory, packagedLicenses, root })
@@ -310,6 +314,10 @@ for (const [name, mutation] of [
     'extra',
     ({ packagedNativeLicenses }) =>
       writeFileSync(join(packagedNativeLicenses, 'unexpected.txt'), 'extra'),
+  ],
+  [
+    'Chromium licences missing from the',
+    ({ packagedNativeLicenses }) => rmSync(join(packagedNativeLicenses, 'LICENSES.chromium.html')),
   ],
   [
     'symlinked',

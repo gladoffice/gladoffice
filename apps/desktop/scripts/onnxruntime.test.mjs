@@ -204,7 +204,8 @@ test('the bundles ship the staged folder where the app looks for it', () => {
     'utf8',
   )
   assert.ok(
-    workflow.indexOf('onnxruntime.mjs stage') < workflow.indexOf('- name: Desktop bundle'),
-    'staged before the bundle',
+    workflow.indexOf('onnxruntime.mjs stage') > 0 &&
+      workflow.indexOf('onnxruntime.mjs stage') < workflow.indexOf('- name: Desktop packages'),
+    'staged before the packages',
   )
 })

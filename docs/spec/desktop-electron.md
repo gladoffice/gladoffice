@@ -621,7 +621,9 @@ hands electron-builder the configuration below; `--dist` and `--content` name th
 `--cargo-target` the folder whose `release/` holds the addon and the engine (`cargo build
 --release` of `native/`), `--libraries` the staged `onnxruntime/`, `tesseract/` and `pdfium/`
 (`scripts/{onnxruntime,tesseract,pdfium}.mjs`; a missing one fails unless
-`--without-libraries`).
+`--without-libraries`). The packages are the system's own architecture unless `--arch x64`
+or `--arch arm64` names one, with the addon and libraries built for it (`--cargo-target
+native/target/<triple>`): CI builds the macOS x64 package on an arm64 runner.
 
 - **One configuration.** `electron-builder.json` holds what Tauri's configuration held
   (identifier, names, copyright, icons from `src-tauri/icons` until step 9 moves them,
@@ -668,7 +670,15 @@ gladoffice.desktop`, so Electron's `WM_CLASS` matches the desktop file), `out/ma
   the layout beside `Assets/` and `AppxManifest.xml`; `Executable="gladoffice.exe"`.
 - **Where each is built.** Linux packages build on Linux (the `.rpm` needs `rpmbuild`);
   the Windows and macOS configurations are written and checked here but built only in CI
-  (step 10, with the release workflows, which still run Tauri until then).
+  (step 10: the release suites' `desktop` job builds all three systems, `desktop-release.yml`
+  the released Linux and Windows ones; docs/testing/ci.md). `verify-deb.mjs <deb>
+--native-licenses <stage>/resources/licenses` checks electron-builder's layout: the app in
+  `/opt/GladOffice`, `Exec=/opt/GladOffice/gladoffice %F`, and the native notices with
+  Electron's and Chromium's licences beside them, byte for byte.
+- **Signing the update packages.** The release's `updates` job signs each package the feeds
+  name with the updater key (`minisign -S`, prehashed; the key is the one Tauri's updater
+  used, so its secrets keep their names), checks each signature against the key's public
+  half, and uploads the `.minisig` files before the feeds.
 - **Sizes.** `node apps/desktop/scripts/sizes.mjs <out>` measures the unpacked app and the
   packages against Sizes and memory's budgets and fails over one; `package.mjs` runs it.
 - **First local build (2026-12-10, Linux x64, Electron 45.7.0).** A stand-in web build was used:
