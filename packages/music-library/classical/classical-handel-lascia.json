@@ -1,0 +1,18 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-handel-lascia",
+  "name": "Lascia ch'io pianga — Rinaldo",
+  "popularity": 70,
+  "verification": "single-source",
+  "aiTranscribedFrom": "Operatic Anthology, ed. Max Spicker: Rinaldo, Lascia ch'io pianga (New York: G. Schirmer, 1911), pp. 4–5; scan: Internet Archive rinaldo1711lasci00hand",
+  "work": "Rinaldo, HWV 7 — Lascia ch'io pianga",
+  "composer": "George Frideric Handel",
+  "description": "A soprano sings Handel's lament in F major in Italian over a slow 3/4 piano accompaniment, with a contrasting middle section. Calm and sorrowful, it suits a reflective scene, a memorial or quiet study.",
+  "sourceNote": "Rinaldo, HWV 7 — Lascia ch'io pianga, the aria only (42 bars, da capo as printed), soprano and piano reduction, Italian words. From the public-domain print in Operatic Anthology, ed. Max Spicker, G. Schirmer, New York, 1911, pp. 4-5, Internet Archive rinaldo1711lasci00hand; one reader also read Schirmer's 1872 print. Transcribed by AI from public-domain prints, two readings with every difference settled against the print.",
+  "style": "baroque",
+  "moods": ["calm", "reflective", "tender"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "lyrics": ["it"],
+  "from": "duet-ms3/handel-lascia.gladmusic"
+}

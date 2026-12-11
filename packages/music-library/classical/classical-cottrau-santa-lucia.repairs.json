@@ -1,0 +1,974 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "date": "2026-12-11",
+  "note": "Repair record of the GladOffice library piece classical-cottrau-santa-lucia: transcribed by AI from public-domain prints (Duet, MS3 round 3, delivered 2026-12-11); class B, single-source.",
+  "ownerDecision": {
+    "date": "2026-12-11",
+    "what": "Class B (docs/spec/music-library.md, AI-transcribed pieces, Alpha rule; tmp/ai-checks/RESULT.md): two independent readings leave no uncertain note or rhythm; not owner-rejected and not imported from a digital encoding; imported as single-source, tier 2, labelled as an AI transcription."
+  },
+  "aiTranscription": {
+    "print": "Santa Lucia, chanson napolitaine, arr. Gaetano Braga (Mainz: B. Schott's Söhne, c. 1860, plate 16037), pp. 2–3; scan: Internet Archive b10277377",
+    "tier": 2
+  },
+  "verification": {
+    "value": "single-source",
+    "tier": 2,
+    "label": "single print, not cross-checked",
+    "readings": "two independent readers, A and B (Claude subagents, effort medium), who never saw each other's reading; further Claude subagents (effort medium) looked at the print for every bar where they differed or one marked a doubt. No check print.",
+    "readingsAgree": false,
+    "readingDifferences": "8 logged differences between readers A and B (uncertain.json), every one settled by a third look at the print; none left in notes, rests, rhythm, ties or accidentals (tmp/ai-checks/RESULT.md, Class B; counting rules there)",
+    "uncertainBars": []
+  },
+  "work": "Santa Lucia",
+  "composer": "Teodoro Cottrau",
+  "composerDied": "1879",
+  "composerDiedEvidence": "owner target list: death_date 1879-03-30 (IMSLP Category:Cottrau,_Teodoro); SOURCES.json also gives 1879",
+  "firstPublicationYear": 1849,
+  "firstPublicationEvidence": "owner target list: IMSLP catalogue '1849 - Naples: B. Girard & Co., Plate 9640'",
+  "selection": "Complete song (voice and piano) in the historical arrangement by Gaetano Braga: 'Santa Lucia / Heil'ge Lucia, chanson napolitaine, extraite du Rondo de Concert de G. Braga' (Schott, plate 16037). Target selection is the original voice+piano song, but no original print is in the owner's sources folder, so this PD voice+piano arrangement is used and named as such. Transcribe bars 1-44 (intro, verse 1, 'Pour Finir' coda).",
+  "scoring": "voice, piano (Braga arrangement)",
+  "source": [
+    {
+      "role": "main",
+      "kind": "scan",
+      "url": "https://archive.org/details/b10277377",
+      "file": "b10277377__b10277377.pdf",
+      "title": "Santa Lucia. Heil'ge Lucia. Chanson napolitaine, chantée par Mme Borghi-Mamo, extraite du Rondo de Concert de G. Braga (paroles françaises de Paul Bernard, übertragen von M.G. Friedrich) - Mayence: Chez les Fils de B. Schott, plate 16037",
+      "printYear": 1860,
+      "editors": [
+        {
+          "name": "Gaetano Braga (arranger)",
+          "died": 1907
+        }
+      ],
+      "licence": "public-domain",
+      "licenceEvidence": {
+        "url": "https://archive.org/details/b10277377",
+        "text": "PD (owner SOURCES.json: licence PD; 19th-century print) Weak-source note: Historical PD arrangement (G. Braga, d. 1907), used because no original voice+piano print is available in the sources; named as Braga's arrangement. Print year 1860 is from the owner's SOURCES.json, not printed on the scan (plate 16037).",
+        "checked": "2026-12-11 (as recorded in the owner's SOURCES.json; not re-fetched)"
+      },
+      "files": [
+        {
+          "path": "sources/mayence-chez-les-fils-de-b-schott-plate--p2.jpg",
+          "url": "https://archive.org/download/b10277377/b10277377.pdf",
+          "pages": "PDF page 2 (printed page 2), grey JPEG of a 300 dpi render, metadata stripped",
+          "downloaded": "2026-12-11",
+          "sha256": "e568e2e8ee07bb20557384f938453cfd54bed639ce772591d578ff20814770dc"
+        },
+        {
+          "path": "sources/mayence-chez-les-fils-de-b-schott-plate--p3.jpg",
+          "url": "https://archive.org/download/b10277377/b10277377.pdf",
+          "pages": "PDF page 3 (printed page 3), grey JPEG of a 300 dpi render, metadata stripped",
+          "downloaded": "2026-12-11",
+          "sha256": "622d554868177f9c8aa4d7254debf1287ee3796601ae3c9b2247b86492f27329"
+        }
+      ]
+    }
+  ],
+  "transcription": {
+    "method": "transcribed by AI from public-domain prints: pdftoppm (300 dpi grey render), own Python helpers: staff-line segmentation into system crops, reading JSON to MusicXML 4.0 builder, A/B comparer; Node checker from the kit",
+    "duetChanges": [],
+    "duetNotes": "No printed bar numbers; counted from the first bar of the Allegretto (piano intro) = 1. Bars 1-7 p02-s1 (piano only, voice resting), bar 8 = first bar of p02-s2 (voice whole rest), voice enters bar 9 ('Sul ma-re'), verse ends bar 40 (p03-s1 bar 5), bars 41-44 = 'Pour Finir' coda after the second segno.  Lyrics: {\"author\": \"Italian text: Teodoro Cottrau (conventional attribution; the print names no Italian author). French: Paul Bernard. German: M.G. Friedrich.\", \"died\": {\"Teodoro Cottrau\": 1879, \"Paul Bernard\": null, \"M.G. Friedrich\": null}, \"use\": false, \"why\": \"The print names no author for the Italian words (usually credited to Cottrau, but not stated in these sources); author unknown, so the words are left out (lyrics not PD-verified). French (Paul Bernard) and German (M.G. Friedrich) also left out.\"} Third-look verdicts over 13 disputed rows: A 6, B 1, both 6; 0 rows not confident (marked unclear in uncertain.json, for owner review). Run stopped early at the owner's request (credit used up): no further re-reading was done; unresolved bars are left for owner review.",
+    "evidence": [
+      {
+        "bar": 1,
+        "part": "Voice",
+        "print": "main b10277377__b10277377.pdf",
+        "page": 2,
+        "system": 1,
+        "printBar": 1,
+        "check": "no check print (one print only)",
+        "agree": false
+      },
+      {
+        "bar": 1,
+        "part": "Piano",
+        "print": "main b10277377__b10277377.pdf",
+        "page": 2,
+        "system": 1,
+        "printBar": 1,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 2,
+        "part": "Voice",
+        "print": "main b10277377__b10277377.pdf",
+        "page": 2,
+        "system": 1,
+        "printBar": 2,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 2,
+        "part": "Piano",
+        "print": "main b10277377__b10277377.pdf",
+        "page": 2,
+        "system": 1,
+        "printBar": 2,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 3,
+        "part": "Voice",
+        "print": "main b10277377__b10277377.pdf",
+        "page": 2,
+        "system": 1,
+        "printBar": 3,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 3,
+        "part": "Piano",
+        "print": "main b10277377__b10277377.pdf",
+        "page": 2,
+        "system": 1,
+        "printBar": 3,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 4,
+        "part": "Voice",
+        "print": "main b10277377__b10277377.pdf",
+        "page": 2,
+        "system": 1,
+        "printBar": 4,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 4,
+        "part": "Piano",
+        "print": "main b10277377__b10277377.pdf",
+        "page": 2,
+        "system": 1,
+        "printBar": 4,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 5,
+        "part": "Voice",
+        "print": "main b10277377__b10277377.pdf",
+        "page": 2,
+        "system": 1,
+        "printBar": 5,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 5,
+        "part": "Piano",
+        "print": "main b10277377__b10277377.pdf",
+        "page": 2,
+        "system": 1,
+        "printBar": 5,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 6,
+        "part": "Voice",
+        "print": "main b10277377__b10277377.pdf",
+        "page": 2,
+        "system": 1,
+        "printBar": 6,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 6,
+        "part": "Piano",
+        "print": "main b10277377__b10277377.pdf",
+        "page": 2,
+        "system": 1,
+        "printBar": 6,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 7,
+        "part": "Voice",
+        "print": "main b10277377__b10277377.pdf",
+        "page": 2,
+        "system": 1,
+        "printBar": 7,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 7,
+        "part": "Piano",
+        "print": "main b10277377__b10277377.pdf",
+        "page": 2,
+        "system": 1,
+        "printBar": 7,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 8,
+        "part": "Voice",
+        "print": "main b10277377__b10277377.pdf",
+        "page": 2,
+        "system": 2,
+        "printBar": 1,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 8,
+        "part": "Piano",
+        "print": "main b10277377__b10277377.pdf",
+        "page": 2,
+        "system": 2,
+        "printBar": 1,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 9,
+        "part": "Voice",
+        "print": "main b10277377__b10277377.pdf",
+        "page": 2,
+        "system": 2,
+        "printBar": 2,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 9,
+        "part": "Piano",
+        "print": "main b10277377__b10277377.pdf",
+        "page": 2,
+        "system": 2,
+        "printBar": 2,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 10,
+        "part": "Voice",
+        "print": "main b10277377__b10277377.pdf",
+        "page": 2,
+        "system": 2,
+        "printBar": 3,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 10,
+        "part": "Piano",
+        "print": "main b10277377__b10277377.pdf",
+        "page": 2,
+        "system": 2,
+        "printBar": 3,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 11,
+        "part": "Voice",
+        "print": "main b10277377__b10277377.pdf",
+        "page": 2,
+        "system": 2,
+        "printBar": 4,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 11,
+        "part": "Piano",
+        "print": "main b10277377__b10277377.pdf",
+        "page": 2,
+        "system": 2,
+        "printBar": 4,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 12,
+        "part": "Voice",
+        "print": "main b10277377__b10277377.pdf",
+        "page": 2,
+        "system": 2,
+        "printBar": 5,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 12,
+        "part": "Piano",
+        "print": "main b10277377__b10277377.pdf",
+        "page": 2,
+        "system": 2,
+        "printBar": 5,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 13,
+        "part": "Voice",
+        "print": "main b10277377__b10277377.pdf",
+        "page": 2,
+        "system": 2,
+        "printBar": 6,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 13,
+        "part": "Piano",
+        "print": "main b10277377__b10277377.pdf",
+        "page": 2,
+        "system": 2,
+        "printBar": 6,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 14,
+        "part": "Voice",
+        "print": "main b10277377__b10277377.pdf",
+        "page": 2,
+        "system": 2,
+        "printBar": 7,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 14,
+        "part": "Piano",
+        "print": "main b10277377__b10277377.pdf",
+        "page": 2,
+        "system": 2,
+        "printBar": 7,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 15,
+        "part": "Voice",
+        "print": "main b10277377__b10277377.pdf",
+        "page": 2,
+        "system": 3,
+        "printBar": 1,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 15,
+        "part": "Piano",
+        "print": "main b10277377__b10277377.pdf",
+        "page": 2,
+        "system": 3,
+        "printBar": 1,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 16,
+        "part": "Voice",
+        "print": "main b10277377__b10277377.pdf",
+        "page": 2,
+        "system": 3,
+        "printBar": 2,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 16,
+        "part": "Piano",
+        "print": "main b10277377__b10277377.pdf",
+        "page": 2,
+        "system": 3,
+        "printBar": 2,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 17,
+        "part": "Voice",
+        "print": "main b10277377__b10277377.pdf",
+        "page": 2,
+        "system": 3,
+        "printBar": 3,
+        "check": "no check print (one print only)",
+        "agree": false
+      },
+      {
+        "bar": 17,
+        "part": "Piano",
+        "print": "main b10277377__b10277377.pdf",
+        "page": 2,
+        "system": 3,
+        "printBar": 3,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 18,
+        "part": "Voice",
+        "print": "main b10277377__b10277377.pdf",
+        "page": 2,
+        "system": 3,
+        "printBar": 4,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 18,
+        "part": "Piano",
+        "print": "main b10277377__b10277377.pdf",
+        "page": 2,
+        "system": 3,
+        "printBar": 4,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 19,
+        "part": "Voice",
+        "print": "main b10277377__b10277377.pdf",
+        "page": 2,
+        "system": 3,
+        "printBar": 5,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 19,
+        "part": "Piano",
+        "print": "main b10277377__b10277377.pdf",
+        "page": 2,
+        "system": 3,
+        "printBar": 5,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 20,
+        "part": "Voice",
+        "print": "main b10277377__b10277377.pdf",
+        "page": 2,
+        "system": 3,
+        "printBar": 6,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 20,
+        "part": "Piano",
+        "print": "main b10277377__b10277377.pdf",
+        "page": 2,
+        "system": 3,
+        "printBar": 6,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 21,
+        "part": "Voice",
+        "print": "main b10277377__b10277377.pdf",
+        "page": 2,
+        "system": 3,
+        "printBar": 7,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 21,
+        "part": "Piano",
+        "print": "main b10277377__b10277377.pdf",
+        "page": 2,
+        "system": 3,
+        "printBar": 7,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 22,
+        "part": "Voice",
+        "print": "main b10277377__b10277377.pdf",
+        "page": 2,
+        "system": 4,
+        "printBar": 1,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 22,
+        "part": "Piano",
+        "print": "main b10277377__b10277377.pdf",
+        "page": 2,
+        "system": 4,
+        "printBar": 1,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 23,
+        "part": "Voice",
+        "print": "main b10277377__b10277377.pdf",
+        "page": 2,
+        "system": 4,
+        "printBar": 2,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 23,
+        "part": "Piano",
+        "print": "main b10277377__b10277377.pdf",
+        "page": 2,
+        "system": 4,
+        "printBar": 2,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 24,
+        "part": "Voice",
+        "print": "main b10277377__b10277377.pdf",
+        "page": 2,
+        "system": 4,
+        "printBar": 3,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 24,
+        "part": "Piano",
+        "print": "main b10277377__b10277377.pdf",
+        "page": 2,
+        "system": 4,
+        "printBar": 3,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 25,
+        "part": "Voice",
+        "print": "main b10277377__b10277377.pdf",
+        "page": 2,
+        "system": 4,
+        "printBar": 4,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 25,
+        "part": "Piano",
+        "print": "main b10277377__b10277377.pdf",
+        "page": 2,
+        "system": 4,
+        "printBar": 4,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 26,
+        "part": "Voice",
+        "print": "main b10277377__b10277377.pdf",
+        "page": 2,
+        "system": 4,
+        "printBar": 5,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 26,
+        "part": "Piano",
+        "print": "main b10277377__b10277377.pdf",
+        "page": 2,
+        "system": 4,
+        "printBar": 5,
+        "check": "no check print (one print only)",
+        "agree": false
+      },
+      {
+        "bar": 27,
+        "part": "Voice",
+        "print": "main b10277377__b10277377.pdf",
+        "page": 2,
+        "system": 4,
+        "printBar": 6,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 27,
+        "part": "Piano",
+        "print": "main b10277377__b10277377.pdf",
+        "page": 2,
+        "system": 4,
+        "printBar": 6,
+        "check": "no check print (one print only)",
+        "agree": false
+      },
+      {
+        "bar": 28,
+        "part": "Voice",
+        "print": "main b10277377__b10277377.pdf",
+        "page": 2,
+        "system": 4,
+        "printBar": 7,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 28,
+        "part": "Piano",
+        "print": "main b10277377__b10277377.pdf",
+        "page": 2,
+        "system": 4,
+        "printBar": 7,
+        "check": "no check print (one print only)",
+        "agree": false
+      },
+      {
+        "bar": 29,
+        "part": "Voice",
+        "print": "main b10277377__b10277377.pdf",
+        "page": 2,
+        "system": 5,
+        "printBar": 1,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 29,
+        "part": "Piano",
+        "print": "main b10277377__b10277377.pdf",
+        "page": 2,
+        "system": 5,
+        "printBar": 1,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 30,
+        "part": "Voice",
+        "print": "main b10277377__b10277377.pdf",
+        "page": 2,
+        "system": 5,
+        "printBar": 2,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 30,
+        "part": "Piano",
+        "print": "main b10277377__b10277377.pdf",
+        "page": 2,
+        "system": 5,
+        "printBar": 2,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 31,
+        "part": "Voice",
+        "print": "main b10277377__b10277377.pdf",
+        "page": 2,
+        "system": 5,
+        "printBar": 3,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 31,
+        "part": "Piano",
+        "print": "main b10277377__b10277377.pdf",
+        "page": 2,
+        "system": 5,
+        "printBar": 3,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 32,
+        "part": "Voice",
+        "print": "main b10277377__b10277377.pdf",
+        "page": 2,
+        "system": 5,
+        "printBar": 4,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 32,
+        "part": "Piano",
+        "print": "main b10277377__b10277377.pdf",
+        "page": 2,
+        "system": 5,
+        "printBar": 4,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 33,
+        "part": "Voice",
+        "print": "main b10277377__b10277377.pdf",
+        "page": 2,
+        "system": 5,
+        "printBar": 5,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 33,
+        "part": "Piano",
+        "print": "main b10277377__b10277377.pdf",
+        "page": 2,
+        "system": 5,
+        "printBar": 5,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 34,
+        "part": "Voice",
+        "print": "main b10277377__b10277377.pdf",
+        "page": 2,
+        "system": 5,
+        "printBar": 6,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 34,
+        "part": "Piano",
+        "print": "main b10277377__b10277377.pdf",
+        "page": 2,
+        "system": 5,
+        "printBar": 6,
+        "check": "no check print (one print only)",
+        "agree": false
+      },
+      {
+        "bar": 35,
+        "part": "Voice",
+        "print": "main b10277377__b10277377.pdf",
+        "page": 2,
+        "system": 5,
+        "printBar": 7,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 35,
+        "part": "Piano",
+        "print": "main b10277377__b10277377.pdf",
+        "page": 2,
+        "system": 5,
+        "printBar": 7,
+        "check": "no check print (one print only)",
+        "agree": false
+      },
+      {
+        "bar": 36,
+        "part": "Voice",
+        "print": "main b10277377__b10277377.pdf",
+        "page": 3,
+        "system": 1,
+        "printBar": 1,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 36,
+        "part": "Piano",
+        "print": "main b10277377__b10277377.pdf",
+        "page": 3,
+        "system": 1,
+        "printBar": 1,
+        "check": "no check print (one print only)",
+        "agree": false
+      },
+      {
+        "bar": 37,
+        "part": "Voice",
+        "print": "main b10277377__b10277377.pdf",
+        "page": 3,
+        "system": 1,
+        "printBar": 2,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 37,
+        "part": "Piano",
+        "print": "main b10277377__b10277377.pdf",
+        "page": 3,
+        "system": 1,
+        "printBar": 2,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 38,
+        "part": "Voice",
+        "print": "main b10277377__b10277377.pdf",
+        "page": 3,
+        "system": 1,
+        "printBar": 3,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 38,
+        "part": "Piano",
+        "print": "main b10277377__b10277377.pdf",
+        "page": 3,
+        "system": 1,
+        "printBar": 3,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 39,
+        "part": "Voice",
+        "print": "main b10277377__b10277377.pdf",
+        "page": 3,
+        "system": 1,
+        "printBar": 4,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 39,
+        "part": "Piano",
+        "print": "main b10277377__b10277377.pdf",
+        "page": 3,
+        "system": 1,
+        "printBar": 4,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 40,
+        "part": "Voice",
+        "print": "main b10277377__b10277377.pdf",
+        "page": 3,
+        "system": 1,
+        "printBar": 5,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 40,
+        "part": "Piano",
+        "print": "main b10277377__b10277377.pdf",
+        "page": 3,
+        "system": 1,
+        "printBar": 5,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 41,
+        "part": "Voice",
+        "print": "main b10277377__b10277377.pdf",
+        "page": 3,
+        "system": 1,
+        "printBar": 6,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 41,
+        "part": "Piano",
+        "print": "main b10277377__b10277377.pdf",
+        "page": 3,
+        "system": 1,
+        "printBar": 6,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 42,
+        "part": "Voice",
+        "print": "main b10277377__b10277377.pdf",
+        "page": 3,
+        "system": 1,
+        "printBar": 7,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 42,
+        "part": "Piano",
+        "print": "main b10277377__b10277377.pdf",
+        "page": 3,
+        "system": 1,
+        "printBar": 7,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 43,
+        "part": "Voice",
+        "print": "main b10277377__b10277377.pdf",
+        "page": 3,
+        "system": 1,
+        "printBar": 8,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 43,
+        "part": "Piano",
+        "print": "main b10277377__b10277377.pdf",
+        "page": 3,
+        "system": 1,
+        "printBar": 8,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 44,
+        "part": "Voice",
+        "print": "main b10277377__b10277377.pdf",
+        "page": 3,
+        "system": 1,
+        "printBar": 9,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 44,
+        "part": "Piano",
+        "print": "main b10277377__b10277377.pdf",
+        "page": 3,
+        "system": 1,
+        "printBar": 9,
+        "check": "no check print (one print only)",
+        "agree": true
+      }
+    ]
+  },
+  "pd": {
+    "rule": "docs/spec/music/interchange.md, Classical and public-domain imports: composer dead at least 70 years, first published 1930 or earlier",
+    "composerDeathPass": true,
+    "publicationPass": true,
+    "arrangement": "Gaetano Braga's voice-and-piano arrangement (Braga died 1907), named as such in the work and the source note; no print of the original voice-and-piano song was available.",
+    "words": "Not used: the print names no author for the Italian words, and the French (Paul Bernard) and German (M. G. Friedrich) translators' deaths are unknown, so the words are not shown to be public domain."
+  },
+  "popularity": {
+    "value": 68,
+    "why": "A world-famous Neapolitan song, sung by tenors and taught to children in many countries."
+  },
+  "plausibility": {
+    "checked": "2026-12-11",
+    "on": ["score.musicxml", "staged .gladmusic"],
+    "highWeightBars": [],
+    "verdict": "no high-weight flag"
+  },
+  "repairs": [],
+  "presentation": []
+}

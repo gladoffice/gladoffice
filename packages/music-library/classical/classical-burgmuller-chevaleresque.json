@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-burgmuller-chevaleresque",
+  "name": "La Chevaleresque — Op. 100 No. 25",
+  "popularity": 35,
+  "verification": "single-source",
+  "aiTranscribedFrom": "25 Études faciles et progressives, Op. 100, ed. Louis Oesterle (New York: G. Schirmer, 1903), No. 25, pp. 34–35; scan: Internet Archive burgmullerop100t00unse",
+  "work": "25 Études faciles et progressives, Op. 100 — No. 25 La Chevaleresque",
+  "composer": "Friedrich Burgmüller",
+  "description": "A spirited piano study in C major marches along in 4/4, with a gentler middle section in F major. Bold and cheerful, it suits a playful adventure scene or a lively game menu.",
+  "sourceNote": "25 Études faciles et progressives, Op. 100 — No. 25 La Chevaleresque, piano, complete (46 bars). From the public-domain print edited and fingered by Louis Oesterle, G. Schirmer, New York, 1903, pp. 34-35, Internet Archive burgmullerop100t00unse; transcribed by AI from public-domain prints, two readings with every difference settled against the print; single print, not cross-checked; fingering left out.",
+  "style": "romantic",
+  "moods": ["energetic", "bright", "playful"],
+  "uses": ["background", "study", "game"],
+  "loopable": false,
+  "from": "duet-ms3/burgmuller-chevaleresque.gladmusic"
+}

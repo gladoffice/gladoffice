@@ -1,0 +1,545 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "date": "2026-12-11",
+  "note": "Repair record of the GladOffice library piece classical-verdi-aida-march: transcribed by AI from public-domain prints (Duet, MS3 round 3, delivered 2026-12-11); class B, single-source.",
+  "ownerDecision": {
+    "date": "2026-12-11",
+    "what": "Class B (docs/spec/music-library.md, AI-transcribed pieces, Alpha rule; tmp/ai-checks/RESULT.md): two independent readings leave no uncertain note or rhythm; not owner-rejected and not imported from a digital encoding; imported as single-source, tier 2, labelled as an AI transcription."
+  },
+  "aiTranscription": {
+    "print": "Aida, vocal score (New York: G. Schirmer, 1897), pp. 120–122; scan: Internet Archive adaoperainfourac1897verd",
+    "tier": 2
+  },
+  "verification": {
+    "value": "single-source",
+    "tier": 2,
+    "label": "single print, not cross-checked",
+    "readings": "two independent readers, A and B (Opus 5.5 subagents, effort medium), who never saw each other's reading; a third Opus 5.5 subagent (effort medium) looked at the print for every bar where they differed or one marked a doubt. No check print.",
+    "readingsAgree": false,
+    "readingDifferences": "11 logged differences between readers A and B (uncertain.json), every one settled by a third look at the print; none left in notes, rests, rhythm, ties or accidentals (tmp/ai-checks/RESULT.md, Class B; counting rules there)",
+    "uncertainBars": []
+  },
+  "work": "Aida, Act II finale: Marcia (Triumphal March), piano reduction as printed in the G. Schirmer vocal score (New York, 1897)",
+  "composer": "Giuseppe Verdi",
+  "composerDied": "1901-01-27",
+  "composerDiedEvidence": "https://imslp.org/wiki/Category:Verdi,_Giuseppe (1813-10-10 to 1901-01-27); also ms3/targets/targets.json ourRow death_date 1901-01-27",
+  "firstPublicationYear": 1872,
+  "firstPublicationEvidence": "https://imslp.org/wiki/Aida_(Verdi,_Giuseppe) work info 'First Publication. 1872' (as recorded in ms3/targets/targets.json ourRow.imslp.info)",
+  "selection": "Marcia: from the bar under the stage direction '(The Egyptian troops, preceded by trumpets, defile before the King.)' (printed p.120, 4th bar of the last system) to the double barline before 'Ballabile' (printed p.122, end of system 5). Instrumental passage only; the chorus before it is not taken.",
+  "scoring": "piano, 2 staves (vocal-score reduction of the orchestral march, as printed)",
+  "source": [
+    {
+      "role": "main",
+      "kind": "scan",
+      "url": "https://archive.org/details/adaoperainfourac1897verd",
+      "file": "adaoperainfourac1897verd (Internet Archive, BYU Harold B. Lee Library copy)",
+      "title": "Aida, opera in four acts, piano-vocal score (Italian/English, English version by G. G. Laurence), G. Schirmer, New York, 1897",
+      "printYear": 1897,
+      "editors": [],
+      "pages": "printed pp. 120-122 (PDF pp. 136-138 of the full scan)",
+      "licence": "public-domain",
+      "licenceEvidence": {
+        "url": "https://archive.org/details/adaoperainfourac1897verd",
+        "text": "Printed 1897 in the United States (published before 1930): public domain in the US. Recorded in the owner's SOURCES.json for this package; not re-fetched in this run.",
+        "checked": "2026-12-11 (from SOURCES.json in the owner's sources zip)"
+      },
+      "files": [
+        {
+          "path": "sources/schirmer-1897-aida-vocal-score-p120.jpg",
+          "url": "https://archive.org/download/adaoperainfourac1897verd/adaoperainfourac1897verd.pdf",
+          "pages": "PDF page 136 (printed page 120), grey JPEG of a 300 dpi render, metadata stripped",
+          "downloaded": "2026-12-11",
+          "sha256": "97434d94910bcb5e568415890f03695e3cc5f78480fac324c362ec6dc42f8247"
+        },
+        {
+          "path": "sources/schirmer-1897-aida-vocal-score-p121.jpg",
+          "url": "https://archive.org/download/adaoperainfourac1897verd/adaoperainfourac1897verd.pdf",
+          "pages": "PDF page 137 (printed page 121), grey JPEG of a 300 dpi render, metadata stripped",
+          "downloaded": "2026-12-11",
+          "sha256": "b415517aa3fb90a5d1a928466dab2fedcdc570233b794d8a65efecf359ac63e5"
+        },
+        {
+          "path": "sources/schirmer-1897-aida-vocal-score-p122.jpg",
+          "url": "https://archive.org/download/adaoperainfourac1897verd/adaoperainfourac1897verd.pdf",
+          "pages": "PDF page 138 (printed page 122), grey JPEG of a 300 dpi render, metadata stripped",
+          "downloaded": "2026-12-11",
+          "sha256": "d6caa2dda00b875bb82078e834348f381fa36d48e33badc7ba018675abb0ad5c"
+        }
+      ]
+    }
+  ],
+  "transcription": {
+    "method": "transcribed by AI from public-domain prints: pdftoppm (300 dpi grey render), own Python helpers: staff-line segmentation into system crops, reading JSON to MusicXML 4.0 builder, A/B comparer; Node checker from the kit",
+    "duetChanges": [
+      {
+        "what": "Only the instrumental Marcia (43 bars) is encoded; the chorus before it and the Ballabile after it are left out.",
+        "why": "the list entry selects the Triumphal March"
+      },
+      {
+        "what": "The time signature 4/4 is written into bar 1 although it is not printed at that point.",
+        "why": "4/4 carries over from the preceding chorus; MusicXML needs a time signature in the first bar"
+      },
+      {
+        "what": "Groups of three beamed eighths without a printed '3' (bars 34-36, 39-43) are encoded as triplets.",
+        "why": "the beaming and the bar arithmetic show they are triplets, as in the bars where the 3 is printed"
+      }
+    ],
+    "duetNotes": "Only one print was used, no cross-check. The arranger of the piano reduction is not named in the Schirmer print (editor death unverified; print of 1897, before 1930). The other file in the owner's package, E. V. McIntyre's 1903 piano transcription (Thiebes-Stierlin), is a different arrangement and was neither used nor included. No printed bar numbers: bar 1 is the first bar of the march under the stage direction; p.120 last system = bars 1-2, p.121 systems of 4,5,4,4,4,4 bars = 3-27, p.122 systems of 3,3,3,4,3 bars = 28-43. Small wedge marks above repeated quarter notes are encoded as staccatissimo. No lyrics in this passage.",
+    "evidence": [
+      {
+        "bar": 1,
+        "part": "Piano",
+        "print": "main adaoperainfourac1897verd (Internet Archive, BYU Harold B. Lee Library copy)",
+        "page": 120,
+        "system": 1,
+        "printBar": 4,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 2,
+        "part": "Piano",
+        "print": "main adaoperainfourac1897verd (Internet Archive, BYU Harold B. Lee Library copy)",
+        "page": 120,
+        "system": 1,
+        "printBar": 5,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 3,
+        "part": "Piano",
+        "print": "main adaoperainfourac1897verd (Internet Archive, BYU Harold B. Lee Library copy)",
+        "page": 121,
+        "system": 1,
+        "printBar": 1,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 4,
+        "part": "Piano",
+        "print": "main adaoperainfourac1897verd (Internet Archive, BYU Harold B. Lee Library copy)",
+        "page": 121,
+        "system": 1,
+        "printBar": 2,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 5,
+        "part": "Piano",
+        "print": "main adaoperainfourac1897verd (Internet Archive, BYU Harold B. Lee Library copy)",
+        "page": 121,
+        "system": 1,
+        "printBar": 3,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 6,
+        "part": "Piano",
+        "print": "main adaoperainfourac1897verd (Internet Archive, BYU Harold B. Lee Library copy)",
+        "page": 121,
+        "system": 1,
+        "printBar": 4,
+        "check": "no check print (one print only)",
+        "agree": false
+      },
+      {
+        "bar": 7,
+        "part": "Piano",
+        "print": "main adaoperainfourac1897verd (Internet Archive, BYU Harold B. Lee Library copy)",
+        "page": 121,
+        "system": 2,
+        "printBar": 1,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 8,
+        "part": "Piano",
+        "print": "main adaoperainfourac1897verd (Internet Archive, BYU Harold B. Lee Library copy)",
+        "page": 121,
+        "system": 2,
+        "printBar": 2,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 9,
+        "part": "Piano",
+        "print": "main adaoperainfourac1897verd (Internet Archive, BYU Harold B. Lee Library copy)",
+        "page": 121,
+        "system": 2,
+        "printBar": 3,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 10,
+        "part": "Piano",
+        "print": "main adaoperainfourac1897verd (Internet Archive, BYU Harold B. Lee Library copy)",
+        "page": 121,
+        "system": 2,
+        "printBar": 4,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 11,
+        "part": "Piano",
+        "print": "main adaoperainfourac1897verd (Internet Archive, BYU Harold B. Lee Library copy)",
+        "page": 121,
+        "system": 2,
+        "printBar": 5,
+        "check": "no check print (one print only)",
+        "agree": false
+      },
+      {
+        "bar": 12,
+        "part": "Piano",
+        "print": "main adaoperainfourac1897verd (Internet Archive, BYU Harold B. Lee Library copy)",
+        "page": 121,
+        "system": 3,
+        "printBar": 1,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 13,
+        "part": "Piano",
+        "print": "main adaoperainfourac1897verd (Internet Archive, BYU Harold B. Lee Library copy)",
+        "page": 121,
+        "system": 3,
+        "printBar": 2,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 14,
+        "part": "Piano",
+        "print": "main adaoperainfourac1897verd (Internet Archive, BYU Harold B. Lee Library copy)",
+        "page": 121,
+        "system": 3,
+        "printBar": 3,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 15,
+        "part": "Piano",
+        "print": "main adaoperainfourac1897verd (Internet Archive, BYU Harold B. Lee Library copy)",
+        "page": 121,
+        "system": 3,
+        "printBar": 4,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 16,
+        "part": "Piano",
+        "print": "main adaoperainfourac1897verd (Internet Archive, BYU Harold B. Lee Library copy)",
+        "page": 121,
+        "system": 4,
+        "printBar": 1,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 17,
+        "part": "Piano",
+        "print": "main adaoperainfourac1897verd (Internet Archive, BYU Harold B. Lee Library copy)",
+        "page": 121,
+        "system": 4,
+        "printBar": 2,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 18,
+        "part": "Piano",
+        "print": "main adaoperainfourac1897verd (Internet Archive, BYU Harold B. Lee Library copy)",
+        "page": 121,
+        "system": 4,
+        "printBar": 3,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 19,
+        "part": "Piano",
+        "print": "main adaoperainfourac1897verd (Internet Archive, BYU Harold B. Lee Library copy)",
+        "page": 121,
+        "system": 4,
+        "printBar": 4,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 20,
+        "part": "Piano",
+        "print": "main adaoperainfourac1897verd (Internet Archive, BYU Harold B. Lee Library copy)",
+        "page": 121,
+        "system": 5,
+        "printBar": 1,
+        "check": "no check print (one print only)",
+        "agree": false
+      },
+      {
+        "bar": 21,
+        "part": "Piano",
+        "print": "main adaoperainfourac1897verd (Internet Archive, BYU Harold B. Lee Library copy)",
+        "page": 121,
+        "system": 5,
+        "printBar": 2,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 22,
+        "part": "Piano",
+        "print": "main adaoperainfourac1897verd (Internet Archive, BYU Harold B. Lee Library copy)",
+        "page": 121,
+        "system": 5,
+        "printBar": 3,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 23,
+        "part": "Piano",
+        "print": "main adaoperainfourac1897verd (Internet Archive, BYU Harold B. Lee Library copy)",
+        "page": 121,
+        "system": 5,
+        "printBar": 4,
+        "check": "no check print (one print only)",
+        "agree": false
+      },
+      {
+        "bar": 24,
+        "part": "Piano",
+        "print": "main adaoperainfourac1897verd (Internet Archive, BYU Harold B. Lee Library copy)",
+        "page": 121,
+        "system": 6,
+        "printBar": 1,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 25,
+        "part": "Piano",
+        "print": "main adaoperainfourac1897verd (Internet Archive, BYU Harold B. Lee Library copy)",
+        "page": 121,
+        "system": 6,
+        "printBar": 2,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 26,
+        "part": "Piano",
+        "print": "main adaoperainfourac1897verd (Internet Archive, BYU Harold B. Lee Library copy)",
+        "page": 121,
+        "system": 6,
+        "printBar": 3,
+        "check": "no check print (one print only)",
+        "agree": false
+      },
+      {
+        "bar": 27,
+        "part": "Piano",
+        "print": "main adaoperainfourac1897verd (Internet Archive, BYU Harold B. Lee Library copy)",
+        "page": 121,
+        "system": 6,
+        "printBar": 4,
+        "check": "no check print (one print only)",
+        "agree": false
+      },
+      {
+        "bar": 28,
+        "part": "Piano",
+        "print": "main adaoperainfourac1897verd (Internet Archive, BYU Harold B. Lee Library copy)",
+        "page": 122,
+        "system": 1,
+        "printBar": 1,
+        "check": "no check print (one print only)",
+        "agree": false
+      },
+      {
+        "bar": 29,
+        "part": "Piano",
+        "print": "main adaoperainfourac1897verd (Internet Archive, BYU Harold B. Lee Library copy)",
+        "page": 122,
+        "system": 1,
+        "printBar": 2,
+        "check": "no check print (one print only)",
+        "agree": false
+      },
+      {
+        "bar": 30,
+        "part": "Piano",
+        "print": "main adaoperainfourac1897verd (Internet Archive, BYU Harold B. Lee Library copy)",
+        "page": 122,
+        "system": 1,
+        "printBar": 3,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 31,
+        "part": "Piano",
+        "print": "main adaoperainfourac1897verd (Internet Archive, BYU Harold B. Lee Library copy)",
+        "page": 122,
+        "system": 2,
+        "printBar": 1,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 32,
+        "part": "Piano",
+        "print": "main adaoperainfourac1897verd (Internet Archive, BYU Harold B. Lee Library copy)",
+        "page": 122,
+        "system": 2,
+        "printBar": 2,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 33,
+        "part": "Piano",
+        "print": "main adaoperainfourac1897verd (Internet Archive, BYU Harold B. Lee Library copy)",
+        "page": 122,
+        "system": 2,
+        "printBar": 3,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 34,
+        "part": "Piano",
+        "print": "main adaoperainfourac1897verd (Internet Archive, BYU Harold B. Lee Library copy)",
+        "page": 122,
+        "system": 3,
+        "printBar": 1,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 35,
+        "part": "Piano",
+        "print": "main adaoperainfourac1897verd (Internet Archive, BYU Harold B. Lee Library copy)",
+        "page": 122,
+        "system": 3,
+        "printBar": 2,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 36,
+        "part": "Piano",
+        "print": "main adaoperainfourac1897verd (Internet Archive, BYU Harold B. Lee Library copy)",
+        "page": 122,
+        "system": 3,
+        "printBar": 3,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 37,
+        "part": "Piano",
+        "print": "main adaoperainfourac1897verd (Internet Archive, BYU Harold B. Lee Library copy)",
+        "page": 122,
+        "system": 4,
+        "printBar": 1,
+        "check": "no check print (one print only)",
+        "agree": false
+      },
+      {
+        "bar": 38,
+        "part": "Piano",
+        "print": "main adaoperainfourac1897verd (Internet Archive, BYU Harold B. Lee Library copy)",
+        "page": 122,
+        "system": 4,
+        "printBar": 2,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 39,
+        "part": "Piano",
+        "print": "main adaoperainfourac1897verd (Internet Archive, BYU Harold B. Lee Library copy)",
+        "page": 122,
+        "system": 4,
+        "printBar": 3,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 40,
+        "part": "Piano",
+        "print": "main adaoperainfourac1897verd (Internet Archive, BYU Harold B. Lee Library copy)",
+        "page": 122,
+        "system": 4,
+        "printBar": 4,
+        "check": "no check print (one print only)",
+        "agree": false
+      },
+      {
+        "bar": 41,
+        "part": "Piano",
+        "print": "main adaoperainfourac1897verd (Internet Archive, BYU Harold B. Lee Library copy)",
+        "page": 122,
+        "system": 5,
+        "printBar": 1,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 42,
+        "part": "Piano",
+        "print": "main adaoperainfourac1897verd (Internet Archive, BYU Harold B. Lee Library copy)",
+        "page": 122,
+        "system": 5,
+        "printBar": 2,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 43,
+        "part": "Piano",
+        "print": "main adaoperainfourac1897verd (Internet Archive, BYU Harold B. Lee Library copy)",
+        "page": 122,
+        "system": 5,
+        "printBar": 3,
+        "check": "no check print (one print only)",
+        "agree": false
+      }
+    ],
+    "stagingChanges": [
+      {
+        "what": "The printed 'cresc.' in the bass of bar 42 is closed on the excerpt's last note",
+        "why": "the excerpt ends at the double bar before the Ballabile; marks only"
+      }
+    ]
+  },
+  "pd": {
+    "rule": "docs/spec/music/interchange.md, Classical and public-domain imports: composer dead at least 70 years, first published 1930 or earlier",
+    "composerDeathPass": true,
+    "publicationPass": true,
+    "arrangement": "the piano reduction of Schirmer's 1897 vocal score; its arranger is not named, the print is of 1897, before 1930"
+  },
+  "popularity": {
+    "value": 85,
+    "why": "The Triumphal March is a globally familiar ceremonial, sporting and stadium tune."
+  },
+  "plausibility": {
+    "checked": "2026-12-11",
+    "on": ["score.musicxml", "staged .gladmusic"],
+    "highWeightBars": [29],
+    "verdict": "false positive: the flagged F#4 (upper staff, voice 1, onset 10/3) follows a signed F#4 on the same staff at onset 0 (voice 2, chord D#4+F#4), so the bar's accidental already makes it F#; the checker reads voice 1 before voice 2. The bar is B major (B1/B2, F#3+B3+D#4 in the bass; classb/acc.py, bars.py). The staged .gladmusic has no flag."
+  },
+  "repairs": [],
+  "presentation": []
+}

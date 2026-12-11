@@ -1,0 +1,1656 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "date": "2026-12-11",
+  "note": "Repair record of the GladOffice library piece classical-work-clock: transcribed by AI from public-domain prints (Duet, MS3 round 3, delivered 2026-12-11); class B, single-source.",
+  "ownerDecision": {
+    "date": "2026-12-11",
+    "what": "Class B (docs/spec/music-library.md, AI-transcribed pieces, Alpha rule; tmp/ai-checks/RESULT.md): two independent readings leave no uncertain note or rhythm; not owner-rejected and not imported from a digital encoding; imported as single-source, tier 2, labelled as an AI transcription."
+  },
+  "aiTranscription": {
+    "print": "Grandfather's Clock (New York: C. M. Cady, 1876), pp. 3–5; scan: Library of Congress, American Sheet Music 2023825170",
+    "tier": 2
+  },
+  "verification": {
+    "value": "single-source",
+    "tier": 2,
+    "label": "single print, not cross-checked",
+    "readings": "two independent readers, A and B (Claude subagents, effort medium), who never saw each other's reading; further Claude subagents (effort medium) looked at the print for every bar where they differed or one marked a doubt. No check print.",
+    "readingsAgree": false,
+    "readingDifferences": "45 logged differences between readers A and B (uncertain.json), every one settled by a third look at the print; none left in notes, rests, rhythm, ties or accidentals (tmp/ai-checks/RESULT.md, Class B; counting rules there)",
+    "uncertainBars": []
+  },
+  "work": "Grandfather's Clock",
+  "composer": "Henry Clay Work",
+  "composerDied": "1884",
+  "composerDiedEvidence": "targets.json death_date 1884-06-08 (IMSLP Category:Work,_Henry_Clay); SOURCES.json editors entry 'Henry Clay Work (composer) died 1884'; PDF metadata 'Work, Henry C. (Henry Clay), 1832-1884'",
+  "firstPublicationYear": 1876,
+  "firstPublicationEvidence": "Print itself: 'Copyright, 1876, by C. M. CADY' (p.3 foot) and title page 'New York: Published by C. M. Cady, 107 Duane St.'; targets.json first_publication_year 1876",
+  "selection": "complete original song",
+  "scoring": "voice, piano (chorus for SATB and piano)",
+  "source": [
+    {
+      "role": "main",
+      "kind": "scan",
+      "url": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "file": "loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+      "title": "Grandfather's Clock. Song and Chorus. Words and Music by Henry C. Work (No. 52) - C. M. Cady, 107 Duane St., New York",
+      "printYear": 1876,
+      "editors": [
+        {
+          "name": "Henry Clay Work (composer; no separate editor or arranger named)",
+          "died": 1884
+        }
+      ],
+      "licence": "public-domain",
+      "licenceEvidence": {
+        "url": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "text": "Public domain. Library of Congress American Sheet Music ca. 1870-1885; archive.org licenseurl Public Domain Mark 1.0; published 1876",
+        "checked": "2026-12-11 (as recorded in the owner's SOURCES.json; not re-fetched)"
+      },
+      "files": [
+        {
+          "path": "sources/c-m-cady-107-duane-st-new-york-1876-work-pNone.jpg",
+          "url": "https://archive.org/details/loc-american-sheet-mus-2023825170-grandfather-s-clock",
+          "pages": "PDF page 1 (printed page None), grey JPEG of a 300 dpi render, metadata stripped",
+          "downloaded": "2026-12-11",
+          "sha256": "b1082005d448223e856b0c0717d9bb8d425d884e5020e2942e75e7f247c663d0"
+        },
+        {
+          "path": "sources/c-m-cady-107-duane-st-new-york-1876-work-p4.jpg",
+          "url": "https://archive.org/details/loc-american-sheet-mus-2023825170-grandfather-s-clock",
+          "pages": "PDF page 1 (printed page 4), grey JPEG of a 300 dpi render, metadata stripped",
+          "downloaded": "2026-12-11",
+          "sha256": "5e666353cec34cd38727980af58b656c5678de5c328684c13eb0b22b87ecf6f3"
+        },
+        {
+          "path": "sources/c-m-cady-107-duane-st-new-york-1876-work-p5.jpg",
+          "url": "https://archive.org/details/loc-american-sheet-mus-2023825170-grandfather-s-clock",
+          "pages": "PDF page 1 (printed page 5), grey JPEG of a 300 dpi render, metadata stripped",
+          "downloaded": "2026-12-11",
+          "sha256": "08afc01a7bdfff1cde270911f6a37ac6e67a215b1e548cf1f04b201d28ef1f1d"
+        }
+      ]
+    }
+  ],
+  "transcription": {
+    "method": "transcribed by AI from public-domain prints: pdftoppm (300 dpi grey render), own Python helpers: staff-line segmentation into system crops, reading JSON to MusicXML 4.0 builder, A/B comparer; Node checker from the kit",
+    "duetChanges": [],
+    "duetNotes": "Counted (no printed bar numbers). Every printed measure counts, including partial ones: bar 0 = opening piano pickup (1 beat), 1-4 piano introduction (bar 4 has 3 beats, ends with a double bar), bar 5 = voice pickup measure (1 beat, its own measure after the double bar), 6-21 verse (bar 21 has 3 beats, final double bar), bar 22 = chorus pickup measure (1 beat), 23-30 chorus. No independent second print. The other file, b10345942__b10345942.pdf (WUSTL copy via archive.org), is a later issue by the same publisher C. M. Cady (11 East 14th St., with ads for the 'Sequel'), printed from the same engraved plates (same layout, same 'Copyright, 1876, by C. M. Cady'), so it is not another publisher/plate under the guide. It may be used only as a scan-quality fallback for dirty spots, not as an independent check.  Lyrics: {\"author\": \"Henry Clay Work\", \"died\": 1884, \"use\": true, \"why\": \"Print says 'Words and Music by Henry C. Work'; died 1884, so the words are PD.\"} Third-look verdicts over 45 disputed rows: A 35, B 9, both 1; 2 rows not confident (marked unclear in uncertain.json, for owner review). Run stopped early at the owner's request (credit used up): no further re-reading was done; unresolved bars are left for owner review.",
+    "evidence": [
+      {
+        "bar": 0,
+        "part": "Voice (solo; Soprano in the chorus)",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": null,
+        "system": 1,
+        "printBar": 1,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 0,
+        "part": "Alto",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": null,
+        "system": 1,
+        "printBar": 1,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 0,
+        "part": "Tenor",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": null,
+        "system": 1,
+        "printBar": 1,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 0,
+        "part": "Bass",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": null,
+        "system": 1,
+        "printBar": 1,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 0,
+        "part": "Piano",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": null,
+        "system": 1,
+        "printBar": 1,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 1,
+        "part": "Voice (solo; Soprano in the chorus)",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": null,
+        "system": 1,
+        "printBar": 2,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 1,
+        "part": "Alto",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": null,
+        "system": 1,
+        "printBar": 2,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 1,
+        "part": "Tenor",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": null,
+        "system": 1,
+        "printBar": 2,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 1,
+        "part": "Bass",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": null,
+        "system": 1,
+        "printBar": 2,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 1,
+        "part": "Piano",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": null,
+        "system": 1,
+        "printBar": 2,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 2,
+        "part": "Voice (solo; Soprano in the chorus)",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": null,
+        "system": 1,
+        "printBar": 3,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 2,
+        "part": "Alto",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": null,
+        "system": 1,
+        "printBar": 3,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 2,
+        "part": "Tenor",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": null,
+        "system": 1,
+        "printBar": 3,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 2,
+        "part": "Bass",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": null,
+        "system": 1,
+        "printBar": 3,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 2,
+        "part": "Piano",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": null,
+        "system": 1,
+        "printBar": 3,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 3,
+        "part": "Voice (solo; Soprano in the chorus)",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": null,
+        "system": 1,
+        "printBar": 4,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 3,
+        "part": "Alto",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": null,
+        "system": 1,
+        "printBar": 4,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 3,
+        "part": "Tenor",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": null,
+        "system": 1,
+        "printBar": 4,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 3,
+        "part": "Bass",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": null,
+        "system": 1,
+        "printBar": 4,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 3,
+        "part": "Piano",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": null,
+        "system": 1,
+        "printBar": 4,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 4,
+        "part": "Voice (solo; Soprano in the chorus)",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": null,
+        "system": 1,
+        "printBar": 5,
+        "check": "no check print (one print only)",
+        "agree": false
+      },
+      {
+        "bar": 4,
+        "part": "Alto",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": null,
+        "system": 1,
+        "printBar": 5,
+        "check": "no check print (one print only)",
+        "agree": false
+      },
+      {
+        "bar": 4,
+        "part": "Tenor",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": null,
+        "system": 1,
+        "printBar": 5,
+        "check": "no check print (one print only)",
+        "agree": false
+      },
+      {
+        "bar": 4,
+        "part": "Bass",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": null,
+        "system": 1,
+        "printBar": 5,
+        "check": "no check print (one print only)",
+        "agree": false
+      },
+      {
+        "bar": 4,
+        "part": "Piano",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": null,
+        "system": 1,
+        "printBar": 5,
+        "check": "no check print (one print only)",
+        "agree": false
+      },
+      {
+        "bar": 5,
+        "part": "Voice (solo; Soprano in the chorus)",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": null,
+        "system": 2,
+        "printBar": 1,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 5,
+        "part": "Alto",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": null,
+        "system": 2,
+        "printBar": 1,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 5,
+        "part": "Tenor",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": null,
+        "system": 2,
+        "printBar": 1,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 5,
+        "part": "Bass",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": null,
+        "system": 2,
+        "printBar": 1,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 5,
+        "part": "Piano",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": null,
+        "system": 2,
+        "printBar": 1,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 6,
+        "part": "Voice (solo; Soprano in the chorus)",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": null,
+        "system": 2,
+        "printBar": 2,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 6,
+        "part": "Alto",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": null,
+        "system": 2,
+        "printBar": 2,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 6,
+        "part": "Tenor",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": null,
+        "system": 2,
+        "printBar": 2,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 6,
+        "part": "Bass",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": null,
+        "system": 2,
+        "printBar": 2,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 6,
+        "part": "Piano",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": null,
+        "system": 2,
+        "printBar": 2,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 7,
+        "part": "Voice (solo; Soprano in the chorus)",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": null,
+        "system": 2,
+        "printBar": 3,
+        "check": "no check print (one print only)",
+        "agree": false
+      },
+      {
+        "bar": 7,
+        "part": "Alto",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": null,
+        "system": 2,
+        "printBar": 3,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 7,
+        "part": "Tenor",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": null,
+        "system": 2,
+        "printBar": 3,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 7,
+        "part": "Bass",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": null,
+        "system": 2,
+        "printBar": 3,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 7,
+        "part": "Piano",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": null,
+        "system": 2,
+        "printBar": 3,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 8,
+        "part": "Voice (solo; Soprano in the chorus)",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": null,
+        "system": 2,
+        "printBar": 4,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 8,
+        "part": "Alto",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": null,
+        "system": 2,
+        "printBar": 4,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 8,
+        "part": "Tenor",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": null,
+        "system": 2,
+        "printBar": 4,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 8,
+        "part": "Bass",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": null,
+        "system": 2,
+        "printBar": 4,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 8,
+        "part": "Piano",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": null,
+        "system": 2,
+        "printBar": 4,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 9,
+        "part": "Voice (solo; Soprano in the chorus)",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": null,
+        "system": 2,
+        "printBar": 5,
+        "check": "no check print (one print only)",
+        "agree": false
+      },
+      {
+        "bar": 9,
+        "part": "Alto",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": null,
+        "system": 2,
+        "printBar": 5,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 9,
+        "part": "Tenor",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": null,
+        "system": 2,
+        "printBar": 5,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 9,
+        "part": "Bass",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": null,
+        "system": 2,
+        "printBar": 5,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 9,
+        "part": "Piano",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": null,
+        "system": 2,
+        "printBar": 5,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 10,
+        "part": "Voice (solo; Soprano in the chorus)",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 4,
+        "system": 1,
+        "printBar": 1,
+        "check": "no check print (one print only)",
+        "agree": false
+      },
+      {
+        "bar": 10,
+        "part": "Alto",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 4,
+        "system": 1,
+        "printBar": 1,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 10,
+        "part": "Tenor",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 4,
+        "system": 1,
+        "printBar": 1,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 10,
+        "part": "Bass",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 4,
+        "system": 1,
+        "printBar": 1,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 10,
+        "part": "Piano",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 4,
+        "system": 1,
+        "printBar": 1,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 11,
+        "part": "Voice (solo; Soprano in the chorus)",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 4,
+        "system": 1,
+        "printBar": 2,
+        "check": "no check print (one print only)",
+        "agree": false
+      },
+      {
+        "bar": 11,
+        "part": "Alto",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 4,
+        "system": 1,
+        "printBar": 2,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 11,
+        "part": "Tenor",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 4,
+        "system": 1,
+        "printBar": 2,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 11,
+        "part": "Bass",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 4,
+        "system": 1,
+        "printBar": 2,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 11,
+        "part": "Piano",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 4,
+        "system": 1,
+        "printBar": 2,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 12,
+        "part": "Voice (solo; Soprano in the chorus)",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 4,
+        "system": 1,
+        "printBar": 3,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 12,
+        "part": "Alto",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 4,
+        "system": 1,
+        "printBar": 3,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 12,
+        "part": "Tenor",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 4,
+        "system": 1,
+        "printBar": 3,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 12,
+        "part": "Bass",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 4,
+        "system": 1,
+        "printBar": 3,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 12,
+        "part": "Piano",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 4,
+        "system": 1,
+        "printBar": 3,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 13,
+        "part": "Voice (solo; Soprano in the chorus)",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 4,
+        "system": 1,
+        "printBar": 4,
+        "check": "no check print (one print only)",
+        "agree": false
+      },
+      {
+        "bar": 13,
+        "part": "Alto",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 4,
+        "system": 1,
+        "printBar": 4,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 13,
+        "part": "Tenor",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 4,
+        "system": 1,
+        "printBar": 4,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 13,
+        "part": "Bass",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 4,
+        "system": 1,
+        "printBar": 4,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 13,
+        "part": "Piano",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 4,
+        "system": 1,
+        "printBar": 4,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 14,
+        "part": "Voice (solo; Soprano in the chorus)",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 4,
+        "system": 2,
+        "printBar": 1,
+        "check": "no check print (one print only)",
+        "agree": false
+      },
+      {
+        "bar": 14,
+        "part": "Alto",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 4,
+        "system": 2,
+        "printBar": 1,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 14,
+        "part": "Tenor",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 4,
+        "system": 2,
+        "printBar": 1,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 14,
+        "part": "Bass",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 4,
+        "system": 2,
+        "printBar": 1,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 14,
+        "part": "Piano",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 4,
+        "system": 2,
+        "printBar": 1,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 15,
+        "part": "Voice (solo; Soprano in the chorus)",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 4,
+        "system": 2,
+        "printBar": 2,
+        "check": "no check print (one print only)",
+        "agree": false
+      },
+      {
+        "bar": 15,
+        "part": "Alto",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 4,
+        "system": 2,
+        "printBar": 2,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 15,
+        "part": "Tenor",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 4,
+        "system": 2,
+        "printBar": 2,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 15,
+        "part": "Bass",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 4,
+        "system": 2,
+        "printBar": 2,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 15,
+        "part": "Piano",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 4,
+        "system": 2,
+        "printBar": 2,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 16,
+        "part": "Voice (solo; Soprano in the chorus)",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 4,
+        "system": 2,
+        "printBar": 3,
+        "check": "no check print (one print only)",
+        "agree": false
+      },
+      {
+        "bar": 16,
+        "part": "Alto",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 4,
+        "system": 2,
+        "printBar": 3,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 16,
+        "part": "Tenor",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 4,
+        "system": 2,
+        "printBar": 3,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 16,
+        "part": "Bass",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 4,
+        "system": 2,
+        "printBar": 3,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 16,
+        "part": "Piano",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 4,
+        "system": 2,
+        "printBar": 3,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 17,
+        "part": "Voice (solo; Soprano in the chorus)",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 4,
+        "system": 2,
+        "printBar": 4,
+        "check": "no check print (one print only)",
+        "agree": false
+      },
+      {
+        "bar": 17,
+        "part": "Alto",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 4,
+        "system": 2,
+        "printBar": 4,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 17,
+        "part": "Tenor",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 4,
+        "system": 2,
+        "printBar": 4,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 17,
+        "part": "Bass",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 4,
+        "system": 2,
+        "printBar": 4,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 17,
+        "part": "Piano",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 4,
+        "system": 2,
+        "printBar": 4,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 18,
+        "part": "Voice (solo; Soprano in the chorus)",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 4,
+        "system": 3,
+        "printBar": 1,
+        "check": "no check print (one print only)",
+        "agree": false
+      },
+      {
+        "bar": 18,
+        "part": "Alto",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 4,
+        "system": 3,
+        "printBar": 1,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 18,
+        "part": "Tenor",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 4,
+        "system": 3,
+        "printBar": 1,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 18,
+        "part": "Bass",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 4,
+        "system": 3,
+        "printBar": 1,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 18,
+        "part": "Piano",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 4,
+        "system": 3,
+        "printBar": 1,
+        "check": "no check print (one print only)",
+        "agree": false
+      },
+      {
+        "bar": 19,
+        "part": "Voice (solo; Soprano in the chorus)",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 4,
+        "system": 3,
+        "printBar": 2,
+        "check": "no check print (one print only)",
+        "agree": false
+      },
+      {
+        "bar": 19,
+        "part": "Alto",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 4,
+        "system": 3,
+        "printBar": 2,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 19,
+        "part": "Tenor",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 4,
+        "system": 3,
+        "printBar": 2,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 19,
+        "part": "Bass",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 4,
+        "system": 3,
+        "printBar": 2,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 19,
+        "part": "Piano",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 4,
+        "system": 3,
+        "printBar": 2,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 20,
+        "part": "Voice (solo; Soprano in the chorus)",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 4,
+        "system": 3,
+        "printBar": 3,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 20,
+        "part": "Alto",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 4,
+        "system": 3,
+        "printBar": 3,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 20,
+        "part": "Tenor",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 4,
+        "system": 3,
+        "printBar": 3,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 20,
+        "part": "Bass",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 4,
+        "system": 3,
+        "printBar": 3,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 20,
+        "part": "Piano",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 4,
+        "system": 3,
+        "printBar": 3,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 21,
+        "part": "Voice (solo; Soprano in the chorus)",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 4,
+        "system": 3,
+        "printBar": 4,
+        "check": "no check print (one print only)",
+        "agree": false
+      },
+      {
+        "bar": 21,
+        "part": "Alto",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 4,
+        "system": 3,
+        "printBar": 4,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 21,
+        "part": "Tenor",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 4,
+        "system": 3,
+        "printBar": 4,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 21,
+        "part": "Bass",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 4,
+        "system": 3,
+        "printBar": 4,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 21,
+        "part": "Piano",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 4,
+        "system": 3,
+        "printBar": 4,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 22,
+        "part": "Voice (solo; Soprano in the chorus)",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 5,
+        "system": 1,
+        "printBar": 1,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 22,
+        "part": "Alto",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 5,
+        "system": 1,
+        "printBar": 1,
+        "check": "no check print (one print only)",
+        "agree": false
+      },
+      {
+        "bar": 22,
+        "part": "Tenor",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 5,
+        "system": 1,
+        "printBar": 1,
+        "check": "no check print (one print only)",
+        "agree": false
+      },
+      {
+        "bar": 22,
+        "part": "Bass",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 5,
+        "system": 1,
+        "printBar": 1,
+        "check": "no check print (one print only)",
+        "agree": false
+      },
+      {
+        "bar": 22,
+        "part": "Piano",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 5,
+        "system": 1,
+        "printBar": 1,
+        "check": "no check print (one print only)",
+        "agree": false
+      },
+      {
+        "bar": 23,
+        "part": "Voice (solo; Soprano in the chorus)",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 5,
+        "system": 1,
+        "printBar": 2,
+        "check": "no check print (one print only)",
+        "agree": false
+      },
+      {
+        "bar": 23,
+        "part": "Alto",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 5,
+        "system": 1,
+        "printBar": 2,
+        "check": "no check print (one print only)",
+        "agree": false
+      },
+      {
+        "bar": 23,
+        "part": "Tenor",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 5,
+        "system": 1,
+        "printBar": 2,
+        "check": "no check print (one print only)",
+        "agree": false
+      },
+      {
+        "bar": 23,
+        "part": "Bass",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 5,
+        "system": 1,
+        "printBar": 2,
+        "check": "no check print (one print only)",
+        "agree": false
+      },
+      {
+        "bar": 23,
+        "part": "Piano",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 5,
+        "system": 1,
+        "printBar": 2,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 24,
+        "part": "Voice (solo; Soprano in the chorus)",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 5,
+        "system": 1,
+        "printBar": 3,
+        "check": "no check print (one print only)",
+        "agree": false
+      },
+      {
+        "bar": 24,
+        "part": "Alto",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 5,
+        "system": 1,
+        "printBar": 3,
+        "check": "no check print (one print only)",
+        "agree": false
+      },
+      {
+        "bar": 24,
+        "part": "Tenor",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 5,
+        "system": 1,
+        "printBar": 3,
+        "check": "no check print (one print only)",
+        "agree": false
+      },
+      {
+        "bar": 24,
+        "part": "Bass",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 5,
+        "system": 1,
+        "printBar": 3,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 24,
+        "part": "Piano",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 5,
+        "system": 1,
+        "printBar": 3,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 25,
+        "part": "Voice (solo; Soprano in the chorus)",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 5,
+        "system": 1,
+        "printBar": 4,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 25,
+        "part": "Alto",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 5,
+        "system": 1,
+        "printBar": 4,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 25,
+        "part": "Tenor",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 5,
+        "system": 1,
+        "printBar": 4,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 25,
+        "part": "Bass",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 5,
+        "system": 1,
+        "printBar": 4,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 25,
+        "part": "Piano",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 5,
+        "system": 1,
+        "printBar": 4,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 26,
+        "part": "Voice (solo; Soprano in the chorus)",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 5,
+        "system": 1,
+        "printBar": 5,
+        "check": "no check print (one print only)",
+        "agree": false
+      },
+      {
+        "bar": 26,
+        "part": "Alto",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 5,
+        "system": 1,
+        "printBar": 5,
+        "check": "no check print (one print only)",
+        "agree": false
+      },
+      {
+        "bar": 26,
+        "part": "Tenor",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 5,
+        "system": 1,
+        "printBar": 5,
+        "check": "no check print (one print only)",
+        "agree": false
+      },
+      {
+        "bar": 26,
+        "part": "Bass",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 5,
+        "system": 1,
+        "printBar": 5,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 26,
+        "part": "Piano",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 5,
+        "system": 1,
+        "printBar": 5,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 27,
+        "part": "Voice (solo; Soprano in the chorus)",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 5,
+        "system": 2,
+        "printBar": 1,
+        "check": "no check print (one print only)",
+        "agree": false
+      },
+      {
+        "bar": 27,
+        "part": "Alto",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 5,
+        "system": 2,
+        "printBar": 1,
+        "check": "no check print (one print only)",
+        "agree": false
+      },
+      {
+        "bar": 27,
+        "part": "Tenor",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 5,
+        "system": 2,
+        "printBar": 1,
+        "check": "no check print (one print only)",
+        "agree": false
+      },
+      {
+        "bar": 27,
+        "part": "Bass",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 5,
+        "system": 2,
+        "printBar": 1,
+        "check": "no check print (one print only)",
+        "agree": false
+      },
+      {
+        "bar": 27,
+        "part": "Piano",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 5,
+        "system": 2,
+        "printBar": 1,
+        "check": "no check print (one print only)",
+        "agree": false
+      },
+      {
+        "bar": 28,
+        "part": "Voice (solo; Soprano in the chorus)",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 5,
+        "system": 2,
+        "printBar": 2,
+        "check": "no check print (one print only)",
+        "agree": false
+      },
+      {
+        "bar": 28,
+        "part": "Alto",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 5,
+        "system": 2,
+        "printBar": 2,
+        "check": "no check print (one print only)",
+        "agree": false
+      },
+      {
+        "bar": 28,
+        "part": "Tenor",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 5,
+        "system": 2,
+        "printBar": 2,
+        "check": "no check print (one print only)",
+        "agree": false
+      },
+      {
+        "bar": 28,
+        "part": "Bass",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 5,
+        "system": 2,
+        "printBar": 2,
+        "check": "no check print (one print only)",
+        "agree": false
+      },
+      {
+        "bar": 28,
+        "part": "Piano",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 5,
+        "system": 2,
+        "printBar": 2,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 29,
+        "part": "Voice (solo; Soprano in the chorus)",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 5,
+        "system": 2,
+        "printBar": 3,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 29,
+        "part": "Alto",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 5,
+        "system": 2,
+        "printBar": 3,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 29,
+        "part": "Tenor",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 5,
+        "system": 2,
+        "printBar": 3,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 29,
+        "part": "Bass",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 5,
+        "system": 2,
+        "printBar": 3,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 29,
+        "part": "Piano",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 5,
+        "system": 2,
+        "printBar": 3,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 30,
+        "part": "Voice (solo; Soprano in the chorus)",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 5,
+        "system": 2,
+        "printBar": 4,
+        "check": "no check print (one print only)",
+        "agree": false
+      },
+      {
+        "bar": 30,
+        "part": "Alto",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 5,
+        "system": 2,
+        "printBar": 4,
+        "check": "no check print (one print only)",
+        "agree": false
+      },
+      {
+        "bar": 30,
+        "part": "Tenor",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 5,
+        "system": 2,
+        "printBar": 4,
+        "check": "no check print (one print only)",
+        "agree": false
+      },
+      {
+        "bar": 30,
+        "part": "Bass",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 5,
+        "system": 2,
+        "printBar": 4,
+        "check": "no check print (one print only)",
+        "agree": false
+      },
+      {
+        "bar": 30,
+        "part": "Piano",
+        "print": "main loc-american-sheet-mus-2023825170-grandfather-s-clock__002.jpg .. __004.jpg (music pages; __001 title page, __005 publisher's catalogue not used)",
+        "page": 5,
+        "system": 2,
+        "printBar": 4,
+        "check": "no check print (one print only)",
+        "agree": true
+      }
+    ],
+    "stagingChanges": [
+      {
+        "what": "Short bars 4, 5 and 21 (3, 1 and 3 beats as printed, at the double bars): the resting voices' whole-bar rests, written with a full 4/4 duration, are set to the bar's printed length (tmp/duet-ms3-work/classb/fix_measure_rests.py asserts nothing else changes)",
+        "why": "without it the importer read these bars as full 4/4 bars and played a silent beat, or three, in each"
+      }
+    ]
+  },
+  "pd": {
+    "rule": "docs/spec/music/interchange.md, Classical and public-domain imports: composer dead at least 70 years, first published 1930 or earlier",
+    "composerDeathPass": true,
+    "publicationPass": true,
+    "words": "Henry C. Work's own words ('Words and Music by Henry C. Work'), died 1884, published 1876: public domain."
+  },
+  "popularity": {
+    "value": 55,
+    "why": "A popular 19th-century song still sung in schools, and widely known in Japan as Ōkina furudokei."
+  },
+  "plausibility": {
+    "checked": "2026-12-11",
+    "on": ["score.musicxml", "staged .gladmusic"],
+    "highWeightBars": [],
+    "verdict": "no high-weight flag"
+  },
+  "repairs": [],
+  "presentation": []
+}

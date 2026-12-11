@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-cottrau-santa-lucia",
+  "name": "Santa Lucia",
+  "popularity": 68,
+  "verification": "single-source",
+  "aiTranscribedFrom": "Santa Lucia, chanson napolitaine, arr. Gaetano Braga (Mainz: B. Schott's Söhne, c. 1860, plate 16037), pp. 2–3; scan: Internet Archive b10277377",
+  "work": "Santa Lucia (Neapolitan song), arranged for voice and piano by Gaetano Braga",
+  "composer": "Teodoro Cottrau",
+  "description": "Voice and piano sway through this Neapolitan barcarolle in C major at an easy 3/8 lilt; the voice line is sung without words. Warm and sunny, it fits travel videos, seaside scenes or an Italian dinner.",
+  "sourceNote": "Santa Lucia, the Neapolitan song in Gaetano Braga's voice-and-piano arrangement: introduction, verse 1 and the 'Pour finir' coda (44 bars), the voice line without words. From the public-domain print of B. Schott's Söhne, Mainz, plate 16037 (c. 1860), pp. 2-3, Internet Archive b10277377; transcribed by AI from public-domain prints, two readings with every difference settled against the print; single print, not cross-checked.",
+  "style": "folk-traditional",
+  "moods": ["warm", "flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "duet-ms3/cottrau-santa-lucia.gladmusic"
+}
