@@ -440,7 +440,8 @@ describe('classical pieces', () => {
       expect(doc.meta.title).toBe(meta.name)
     }
     expect(classicalStyles(catalog.styles, metas)).toEqual(catalog.styles)
-  })
+    // every piece file is parsed: about 1,600
+  }, 300_000)
 
   it('a classical piece added again keeps the tags and uses its labels gave it', () => {
     const dir = mkdtempSync(join(tmpdir(), 'classical-'))

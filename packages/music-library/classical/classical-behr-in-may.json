@@ -1,0 +1,20 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-behr-in-may",
+  "name": "In May — Piano Piece in C major",
+  "popularity": 6,
+  "verification": "single-source",
+  "work": "In May, piano piece in C major",
+  "composer": "Franz Behr",
+  "description": "",
+  "sourceNote": "In May, piano piece in C major. P1 1, P1 2. From Mutopia 2155; In May; Thiebes-Stierlin Music Co. c.1903; LilyPond source https://www.mutopiaproject.org/ftp/BehrF/in_may_piano/in_may_piano.ly, converted to MusicXML with python-ly 0.9.10 (public-domain).",
+  "style": "romantic",
+  "trackNames": {
+    "track1": "Right hand",
+    "track2": "Left hand"
+  },
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk9/behr-in-may.gladmusic"
+}

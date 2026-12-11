@@ -415,7 +415,7 @@ describe('library view', () => {
         .sort(),
     ).toEqual([...models].sort())
     expect(choices().some((b) => b.textContent?.includes('Johann Pachelbel'))).toBe(false)
-    await fireEvent.click(button(/^Not AI \d+$/))
+    await fireEvent.click(button(/^Not AI [\d,]+$/))
     await waitFor(() => expect(rows()).toHaveLength(60))
     expect(rows()[0]!.querySelector('.ml-col-author')!.getAttribute('title')).toBe(
       catalog.authors[popular[0]!.author],
