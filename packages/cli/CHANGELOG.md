@@ -45,6 +45,7 @@
 
 ### Added
 
+- `image apply` and MCP `image_apply` run the `text` op here (it was refused with `unavailable`): the editor's own layout drawn by resvg's WebAssembly build (`@resvg/resvg-wasm`, shipped as `dist/resvg.wasm`) in GladOffice fonts only, never the system's; `sans-serif` and `serif` draw in Noto Sans and Source Serif 4, a family that is not here is rejected (`op_rejected`, exit 1), vertical text and `editText` stay the app's (docs/spec/image-editor.md, Text without the app).
 - `model3d search` (MCP `model3d_library_search`) works in every build, the 3D switch off included: its ids go into `addModel3d` as `src` `"model:<id>"`; without the switch the `model3d` command has only `search` (docs/spec/scene3d.md, Feature switch). `render --time` draws a moving 3D model at that moment, and `guide search "3d"` lists `addModel3d` among its first three matches.
 - `music render --out x.png` names the older page files beside it that this render did not write (`x-3.png` left by an earlier, longer score) in the warning `stale_pages`; it deletes none.
 - `convert` of a picture to `pdf` sizes the page from the picture's own resolution (PNG pHYs, JPEG JFIF or EXIF, else 96 dpi); `--dpi <n>` (1–9600) sets it, and `--page-size a4|letter` fits the picture on that paper (docs/spec/conversions.md, 10.2).

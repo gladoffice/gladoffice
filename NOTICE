@@ -86,6 +86,18 @@ packages (LGPL MP3 and AAC) are not used. Animated GIFs are written with gifenc 
 (https://github.com/mattdesl/gifenc, MIT). Both are listed with their full
 licenses in licenses/THIRD-PARTY-NOTICES.txt.
 
+resvg
+
+The command line and MCP server (packages/cli) draw the image editor's text op with
+resvg-js's WebAssembly build, @resvg/resvg-wasm 2.6.2 (https://github.com/thx/resvg-js),
+Copyright (c) yisibl and contributors, under the Mozilla Public License 2.0 (MPL-2.0). The
+package carries its JavaScript bundled and its index_bg.wasm as dist/resvg.wasm, both
+unmodified; their Source Code Form is available at that address (tag v2.6.2) and from the
+npm package @resvg/resvg-wasm@2.6.2. The WebAssembly module is built from resvg 0.34
+(https://github.com/RazrFalcon/resvg, MPL-2.0 at that version) and its Rust dependencies,
+among them usvg, rustybuzz, tiny-skia, fontdb and ttf-parser. The package's
+THIRD-PARTY-LICENSES.txt holds the MPL-2.0 text.
+
 3D models
 
 The 3D model viewer (packages/viewer-model) reads and writes glTF, GLB, OBJ and STL with

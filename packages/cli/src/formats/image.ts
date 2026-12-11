@@ -44,9 +44,9 @@ const CUTOUT_HERE = 'needs the cut-out model, which runs here, on this machine'
 const DENOISE_HERE =
   'needs the denoise model, which runs here, on this machine, when its release pack is installed'
 
-/** what the text ops answer here: the app draws text, and a design draws it without the app */
-const TEXT_REFUSED =
-  "needs the browser's text drawing (the GladOffice app); without the app, put the picture and the text in a design: `design create --blank <width>x<height> --out <design>.glad`, `design apply` with an image element of the picture and a text element, then `convert <design>.glad --to png --scale 1`; or, with the picture open in a GladOffice Image tab, connect it with live_connect and run the op there with live_tab_execute (tool image_apply)"
+/** the text op here: drawn by resvg in GladOffice fonts (formats/image-text.ts) */
+const TEXT_HERE =
+  'drawn here in GladOffice fonts only (sans-serif and serif included); vertical text runs in the app'
 
 const INSERT_FILE_ONLY = 'a picture file (its path) as a new layer, scaled down to fit and centred'
 
@@ -64,8 +64,8 @@ function catalogFor(pictures: boolean, colorize = colorizeShipped()): OpCatalog 
     )
     const cutout = cutoutModelDir() !== null
     // the frames ops and the ops that need the app are the app's: the command line opens and
-    // saves no animation and runs no upscale or colorize model, text drawing or text recognition;
-    // the cut-out model runs here too. smartDenoise is listed on every machine (its release pack
+    // saves no animation and runs no upscale or colorize model, text editing or text recognition;
+    // the cut-out model and the text op run here too. smartDenoise is listed on every machine (its release pack
     // may be missing here): image-run.ts refuses it when it runs without the model
     const body = {
       ...all,
@@ -79,16 +79,12 @@ function catalogFor(pictures: boolean, colorize = colorizeShipped()): OpCatalog 
         })
         if (cutout && SUBJECT_OPS.has(e.op)) return here(CUTOUT_HERE)
         if (e.op === 'smartDenoise') return here(DENOISE_HERE)
+        if (e.op === 'text') return { ...e, note: `${e.note}; ${TEXT_HERE}` }
         if (!need) return e
         return {
           ...e,
           available: false,
-          reason:
-            need === 'ocr'
-              ? APP_RUNTIME
-              : need === 'browser'
-                ? TEXT_REFUSED
-                : needRefused(need, colorize),
+          reason: need === 'ocr' ? APP_RUNTIME : needRefused(need, colorize),
         }
       }),
     }

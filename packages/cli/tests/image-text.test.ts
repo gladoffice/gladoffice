@@ -1,0 +1,138 @@
+// SPDX-License-Identifier: Apache-2.0
+// The image editor's text op without the app (docs/spec/image-editor.md, AI → CLI and MCP,
+// Text without the app): laid out by the editor, drawn by resvg in GladOffice fonts.
+import { readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { PNG } from 'pngjs'
+import { describe, expect, it } from 'vitest'
+import { run, tempDir } from './helpers'
+
+const env = { ...process.env, GLADOFFICE_AUDIT_LOG: 'off' }
+
+/** a white `w` × `h` PNG */
+function white(dir: string, w = 240, h = 120): string {
+  const p = new PNG({ width: w, height: h })
+  p.data.fill(255)
+  const path = join(dir, 'white.png')
+  writeFileSync(path, PNG.sync.write(p))
+  return path
+}
+
+async function apply(dir: string, ops: unknown[], out = 'out.png') {
+  const path = white(dir)
+  writeFileSync(join(dir, 'ops.json'), JSON.stringify(ops))
+  const r = await run(
+    ['image', 'apply', path, '--ops', join(dir, 'ops.json'), '--out', join(dir, out), '--json'],
+    { cwd: dir, env },
+  )
+  return r
+}
+
+/** the pixels of `box` [x0, y0, x1, y1] that are near `rgb`, and those that are not white */
+function count(path: string, box: number[], rgb: number[]) {
+  const p = PNG.sync.read(readFileSync(path))
+  let near = 0
+  let inked = 0
+  for (let y = box[1]!; y < box[3]!; y++)
+    for (let x = box[0]!; x < box[2]!; x++) {
+      const i = (y * p.width + x) * 4
+      const px = [p.data[i]!, p.data[i + 1]!, p.data[i + 2]!]
+      if (px.some((v) => v < 250)) inked++
+      if (px.every((v, k) => Math.abs(v - rgb[k]!) < 40)) near++
+    }
+  return { near, inked }
+}
+
+describe('image apply text without the app', () => {
+  it('image apply draws a text layer headless', async () => {
+    const dir = tempDir()
+    const r = await apply(dir, [
+      { op: 'text', text: 'Hello', x: 20, y: 20, size: 40, color: '#ff0000', bold: true },
+    ])
+    expect(r.code, r.stdout + r.stderr).toBe(0)
+    const out = join(dir, 'out.png')
+    // the lettering sits in its line box below and right of (20, 20), red
+    const inside = count(out, [20, 20, 160, 75], [255, 0, 0])
+    expect(inside.near).toBeGreaterThan(300)
+    // nothing above the box or left of it
+    expect(count(out, [0, 0, 240, 18], [255, 0, 0]).inked).toBe(0)
+    expect(count(out, [0, 0, 18, 120], [255, 0, 0]).inked).toBe(0)
+  }, 60_000)
+
+  it('image apply draws CJK text headless', async () => {
+    const dir = tempDir()
+    const r = await apply(dir, [
+      { op: 'text', text: '你好世界', x: 10, y: 30, size: 40, color: '#0000ff' },
+    ])
+    expect(r.code, r.stdout + r.stderr).toBe(0)
+    // four ideographs about a size wide each: ink across most of the 160 px run
+    const out = join(dir, 'out.png')
+    for (const left of [10, 50, 90, 130])
+      expect(count(out, [left, 30, left + 40, 85], [0, 0, 255]).near, `at ${left}`).toBeGreaterThan(
+        60,
+      )
+  }, 60_000)
+
+  it('image apply wraps paragraph text with the stroke and keeps it a text layer', async () => {
+    const dir = tempDir()
+    const r = await apply(
+      dir,
+      [
+        {
+          op: 'text',
+          text: 'one two three',
+          x: 10,
+          y: 10,
+          size: 24,
+          width: 90,
+          height: 100,
+          color: '#000000',
+          strokeWidth: 3,
+          strokeColor: '#00ff00',
+        },
+      ],
+      'out.psd',
+    )
+    expect(r.code, r.stdout + r.stderr).toBe(0)
+    const read = await run(['image', 'read', join(dir, 'out.psd'), '--part', 'layers', '--json'], {
+      cwd: dir,
+      env,
+    })
+    expect(read.json().detail.text).toMatch(/text/i)
+    const png = await apply(
+      dir,
+      [
+        {
+          op: 'text',
+          text: 'one two three',
+          x: 10,
+          y: 10,
+          size: 24,
+          width: 90,
+          height: 100,
+          color: '#000000',
+          strokeWidth: 3,
+          strokeColor: '#00ff00',
+        },
+      ],
+      'wrapped.png',
+    )
+    expect(png.code).toBe(0)
+    const out = join(dir, 'wrapped.png')
+    // wrapped: a second line under the first, the stroke green around the letters
+    expect(count(out, [10, 45, 110, 75], [0, 0, 0]).near).toBeGreaterThan(20)
+    expect(count(out, [5, 5, 110, 75], [0, 255, 0]).near).toBeGreaterThan(20)
+    expect(count(out, [110, 0, 240, 120], [0, 0, 0]).inked).toBe(0)
+  }, 60_000)
+
+  it('image apply rejects a text font that is not here', async () => {
+    const dir = tempDir()
+    const r = await apply(dir, [
+      { op: 'text', text: 'Hi', x: 1, y: 1, size: 20, font: 'No Such Font Family' },
+    ])
+    expect(r.code).toBe(1)
+    const failure = JSON.parse(r.stdout || r.stderr).detail.failures[0]
+    expect(failure.message).toMatch(/No Such Font Family/)
+    expect(failure.message).toMatch(/not a GladOffice font/)
+  }, 60_000)
+})

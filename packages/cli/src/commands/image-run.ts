@@ -5,7 +5,8 @@
  * formats/image-file.ts: JPEG, WebP, BMP and AVIF go through the local browser's decoder
  * and JPEG and lossy WebP out through the app's canvas encoder there
  * (formats/image-browser.ts). The cut-out model runs here (`@gladoffice/cutout/node`), and
- * Smart Denoise's when it is installed (the checkout's denoise pack); ops
+ * Smart Denoise's when it is installed (the checkout's denoise pack), and the text op draws
+ * with resvg (formats/image-text.ts); ops
  * that need the app's browser or another model are refused, naming the live tab that can run
  * them, and so are the frames ops: the command line opens and saves no animation.
  */
@@ -271,6 +272,8 @@ async function apply(
           const r = await applyImageOps(picture, some, {
             unavailable: (need) => elsewhere(need, needText),
             fill: inProcessFill,
+            text: async (doc, spec) =>
+              (await import('../formats/image-text')).headlessText(doc, spec),
             ...(find ? { subject: (p: Pixels) => subject(p, find) } : {}),
             ...(denoise ? { denoise } : {}),
             library: async (name) => {
