@@ -129,6 +129,7 @@ export const COMMANDS: Readonly<Record<string, Command>> = {
   git_set_note: { args: { path, version: text(256), note: text(65_536) } },
   // close guard and window
   close_guard_arm: { electron: true },
+  close_guard_answered: { electron: true },
   close_window_now: { electron: true },
   window_minimize: { electron: true },
   window_toggle_maximize: { electron: true },

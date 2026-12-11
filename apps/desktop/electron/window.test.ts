@@ -16,6 +16,8 @@ it("every close request waits for the page's pending version", () => {
   guard.arm()
   expect(guard.request(), 'the first request waits for the page').toBe('first')
   expect(guard.request(), 'a second one (Alt+F4 twice) waits too').toBe('held')
+  guard.answered()
+  expect(guard.request(), 'after the page asked the user, a new request goes to it').toBe('first')
   guard.pageLoading()
   expect(guard.request(), 'a reloaded page arms it again').toBe('pass')
 })

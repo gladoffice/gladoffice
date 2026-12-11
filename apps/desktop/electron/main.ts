@@ -103,6 +103,7 @@ const compute = new ComputeHost(
 let window: BrowserWindow | null = null
 let addon: Addon | undefined
 const guard = new CloseGuard()
+let closeFallback: ReturnType<typeof setTimeout> | undefined
 // macOS can hand files over before `ready`, when the addon is not loaded yet
 const earlyFiles: string[] = []
 
@@ -167,7 +168,8 @@ function createWindow(): void {
     if (held === 'held') return
     send('close-requested', null)
     // a hung page never answers
-    setTimeout(() => current.isDestroyed() || current.destroy(), FALLBACK_MS)
+    clearTimeout(closeFallback)
+    closeFallback = setTimeout(() => current.isDestroyed() || current.destroy(), FALLBACK_MS)
   })
   current.on('closed', () => {
     window = null
@@ -271,6 +273,11 @@ function serveCommands(native: Addon): void {
   const electron = {
     ...dialogCommands(dialog, native, mainWindow),
     close_guard_arm: () => guard.arm(),
+    // the page is asking about unsaved changes, for as long as the user takes
+    close_guard_answered: () => {
+      clearTimeout(closeFallback)
+      guard.answered()
+    },
     close_window_now: () => mainWindow().destroy(),
     window_minimize: () => mainWindow().minimize(),
     window_toggle_maximize: () => {

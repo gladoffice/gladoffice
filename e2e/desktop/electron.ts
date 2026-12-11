@@ -37,30 +37,33 @@ function runOf(userData: string, extraSwitches: string[]) {
 
 /**
  * The app from its development bundle (`bun run --filter @gladoffice/desktop electron:build`)
- * with a temporary userData folder, `files` on its command line as a file manager names them.
- * On Linux it runs without any display, unless GLADOFFICE_E2E_DISPLAY names one to use (an
- * Xvfb's): a test never opens a window on the desktop of the person at the machine.
+ * with a temporary userData folder (or an earlier run's, to start the app again), `files` on
+ * its command line as a file manager names them. On Linux it runs without any display, unless
+ * GLADOFFICE_E2E_DISPLAY names one to use (an Xvfb's): a test never opens a window on the
+ * desktop of the person at the machine.
  */
 export async function launchApp(
   extraSwitches: string[] = [],
   files: string[] = [],
+  earlierUserData?: string,
 ): Promise<Launched> {
-  const userData = await mkdtemp(join(tmpdir(), 'gladoffice-electron-'))
+  const userData = earlierUserData ?? (await mkdtemp(join(tmpdir(), 'gladoffice-electron-')))
   const { env, switches } = runOf(userData, extraSwitches)
   const app = await _electron.launch({
     executablePath: electron,
     args: [...switches, MAIN, ...files],
     env,
   })
+  // kept now: Playwright forgets it once the app has quit by itself
+  const process = app.process()
   const page = await app.firstWindow()
   return {
     app,
     page,
     userData,
     async close() {
-      // a document with changes keeps the window open (beforeunload), which app.close()
-      // waits on for ever: the main process exits instead
-      const process = app.process()
+      // the main process exits: app.close() closes the window, whose unsaved changes would
+      // ask first (desktop-electron.md, Unsaved changes on close)
       if (process.exitCode === null && process.signalCode === null) {
         const exited = new Promise((done) => process.once('exit', done))
         // the app may be quitting itself already (its window closed)

@@ -1,15 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
-// Closing the window (docs/spec/desktop-electron.md, Main process › Close guard, Tests;
-// git-folder.md, Saving): a close asked for while a save's version is still being made waits
-// for it, and the version holds what the save wrote.
+// Closing the window (docs/spec/desktop-electron.md, Main process › Close guard, Unsaved
+// changes on close, Tests; git-folder.md, Saving): unsaved tabs ask Save, Discard changes or
+// Cancel first, and a close asked for while a save's version is still being made waits for
+// it, the version holding what the save wrote.
 import { execFileSync } from 'node:child_process'
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { basename, join } from 'node:path'
 import { expect, test, type ElectronApplication, type Page } from '@playwright/test'
-import { editor } from '../web/helpers'
+import { editor, fileMenuItem } from '../web/helpers'
 import { launchApp } from './electron'
-import { answerDialogs, dialogsAsked, homeReady, invoke, stubDialogs } from './desktop-helpers'
+import { answerDialogs, homeReady, invoke, stubDialogs } from './desktop-helpers'
 
 const git = (folder: string, ...args: string[]) =>
   execFileSync('git', ['-C', folder, ...args], { encoding: 'utf8' }).trim()
@@ -17,7 +18,10 @@ const git = (folder: string, ...args: string[]) =>
 /** `file` opened from Home through the stubbed open dialog, in Code & Text */
 async function openText(app: ElectronApplication, page: Page, file: string) {
   await answerDialogs(app, [file])
-  await page.getByRole('button', { name: 'Open or drop a file', exact: false }).click()
+  const home = page.getByRole('button', { name: 'Open or drop a file', exact: false })
+  if (await home.isVisible()) await home.click()
+  else await fileMenuItem(page, /^Open…/)
+  await expect(page.locator('.tab[aria-selected="true"]')).toContainText(basename(file, '.txt'))
   return editor(page, 'code')
 }
 
@@ -28,27 +32,81 @@ const windowCount = (app: ElectronApplication) =>
 const closeWindow = (app: ElectronApplication) =>
   app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]!.close())
 
-// Today the window closes at once and the tab comes back unsaved at the next start
-// (quality.md, Crash or kill); the question it should ask, and its words in 21 languages,
-// wait for the owner (reported 2026-12-11).
-test.fixme('closing with unsaved changes asks', async () => {
+/** `file` opened and edited: its tab has unsaved changes */
+async function editText(app: ElectronApplication, page: Page, file: string, text: string) {
+  const code = await openText(app, page, file)
+  await code.locator('.cm-line').last().click()
+  await page.keyboard.press('ControlOrMeta+End')
+  await page.keyboard.type(text)
+  await expect(page.locator('.tab.is-dirty', { hasText: basename(file) })).toHaveCount(1)
+}
+
+/** the unsaved-changes question, about `name`, answered with `button` */
+async function answerClose(page: Page, name: string, button: string) {
+  const question = page.locator('#close-dialog')
+  await expect(question).toBeVisible()
+  await expect(question.locator('#close-message')).toContainText(name)
+  await question.getByRole('button', { name: button, exact: true }).click()
+}
+
+test('closing with unsaved changes asks: Save writes the file and closes, Discard changes closes without bringing the tab back', async () => {
   const root = await mkdtemp(join(tmpdir(), 'gladoffice-close-'))
-  const notes = join(root, 'notes.txt')
-  await writeFile(notes, 'first\n')
+  const kept = join(root, 'kept.txt')
+  const dropped = join(root, 'dropped.txt')
+  await writeFile(kept, 'kept')
+  await writeFile(dropped, 'dropped')
   const launched = await launchApp()
   try {
     const { app, page } = launched
     await stubDialogs(app)
     await homeReady(page)
-    const code = await openText(app, page, notes)
-    await code.locator('.cm-line').last().click()
-    await page.keyboard.type('second')
-    await expect(page.locator('.tab.is-dirty')).toHaveCount(1)
+    await editText(app, page, kept, ' and saved')
+    await editText(app, page, dropped, ' and discarded')
+
+    const exited = new Promise((done) => app.process().once('exit', done))
     await closeWindow(app)
-    await expect
-      .poll(async () => (await dialogsAsked(app)).map(({ kind }) => kind))
-      .toEqual(['open', 'message'])
-    expect(await windowCount(app)).toBe(1)
+    await answerClose(page, 'kept.txt', 'Save')
+    await answerClose(page, 'dropped.txt', 'Discard changes')
+    await exited
+    expect(await readFile(kept, 'utf8')).toBe('kept and saved')
+    expect(await readFile(dropped, 'utf8')).toBe('dropped')
+
+    // the next start brings neither tab back, and offers no unsaved work
+    const next = await launchApp([], [], launched.userData)
+    try {
+      await homeReady(next.page)
+      await next.page.waitForTimeout(2_000)
+      await expect(next.page.locator('.tab', { hasText: /kept|dropped/ })).toHaveCount(0)
+      await expect(next.page.locator('#notices')).not.toContainText('Unsaved work')
+    } finally {
+      await next.close()
+    }
+  } finally {
+    await launched.close()
+    await rm(root, { recursive: true, force: true })
+  }
+})
+
+test('Cancel in the unsaved-changes question keeps the window and its changes', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'gladoffice-close-'))
+  const notes = join(root, 'notes.txt')
+  await writeFile(notes, 'first')
+  const launched = await launchApp()
+  try {
+    const { app, page } = launched
+    await stubDialogs(app)
+    await homeReady(page)
+    await editText(app, page, notes, ' second')
+    // asked again on a later close: the first Cancel did not use the guard up
+    for (let round = 0; round < 2; round++) {
+      await closeWindow(app)
+      await answerClose(page, 'notes.txt', 'Cancel')
+      await expect(page.locator('#close-dialog')).toBeHidden()
+      await page.waitForTimeout(1_000)
+      expect(await windowCount(app)).toBe(1)
+      await expect(page.locator('.tab.is-dirty')).toHaveCount(1)
+    }
+    expect(await readFile(notes, 'utf8')).toBe('first')
   } finally {
     await launched.close()
     await rm(root, { recursive: true, force: true })

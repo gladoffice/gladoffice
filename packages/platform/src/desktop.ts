@@ -118,16 +118,31 @@ const CLOSE_WAIT_MS = 10_000
 
 /**
  * Hold the window's close, however it is asked for (the Close button, Alt+F4, the macOS
- * window button), until `prepare` settles or 10 s have passed, then close it
- * (docs/spec/git-folder.md, Saving: a version a save is still making).
+ * window button, quitting), while `ask` asks about unsaved changes (false keeps the window),
+ * then until `prepare` settles or 10 s have passed, then close it (desktop-electron.md,
+ * Unsaved changes on close; git-folder.md, Saving: a version a save is still making).
  */
-export async function onWindowCloseRequested(prepare: () => Promise<unknown>): Promise<void> {
+export async function onWindowCloseRequested(
+  prepare: () => Promise<unknown>,
+  ask: () => Promise<boolean> = async () => true,
+): Promise<void> {
+  let asking = false
   // listening first: a close held once the guard is armed is always heard
   await listen('close-requested', () => {
-    const limit = new Promise((resolve) => setTimeout(resolve, CLOSE_WAIT_MS))
-    void Promise.race([prepare().catch(() => undefined), limit]).then(() =>
-      invoke('close_window_now'),
-    )
+    // the page is alive: the app's fallback stops, and a later close is sent again
+    if (electron()) void invoke('close_guard_answered').catch(() => undefined)
+    if (asking) return
+    asking = true
+    void ask()
+      .catch(() => false)
+      .then((close) => {
+        asking = false
+        if (!close) return
+        const limit = new Promise((resolve) => setTimeout(resolve, CLOSE_WAIT_MS))
+        return Promise.race([prepare().catch(() => undefined), limit]).then(() =>
+          invoke('close_window_now'),
+        )
+      })
   })
   await invoke('close_guard_arm')
 }

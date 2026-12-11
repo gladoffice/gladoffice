@@ -406,7 +406,20 @@ maximized, fullScreen }`, the normal bounds, written whenever the window is aske
 - **Close guard**, as `close_guard.rs` did: `close_guard_arm` arms it; while armed, the
   window's `close` is prevented, and the first one sends `close-requested` and starts a
   12 s fallback that destroys the window; `close_window_now` destroys it; a main-frame
-  navigation disarms it and calls the addon's `pageLoading`.
+  navigation disarms it and calls the addon's `pageLoading`. The page arms it in every
+  desktop run. On `close-requested` the page first calls `close_guard_answered` (it is
+  alive: the fallback stops, and a later close request is sent again), then asks about
+  unsaved changes.
+- **Unsaved changes on close** (owner decision, 2026-12-11). Closing the window however it is
+  asked for (its Close button, Alt+F4, the system's button, quitting the app, the last
+  window) asks first, like Word: each tab with unsaved changes, one after another, asks the
+  question its own close asks ("Save your changes?", "“{name}” has changes that haven’t
+  been saved to a file.", Save, Discard changes, Cancel, as shell.md has a tab's close ask;
+  no new strings). Save runs the tab's normal save (Save As for a document without a file);
+  Discard changes closes the tab and drops its recovery copy, so it does not come back at
+  the next start; Cancel, or a save that fails or is cancelled, keeps the window open
+  (tabs already handled stay closed). Once every unsaved tab is closed the session is
+  stored and the window waits for pending git versions (at most 10 s) and closes.
 - **Agent confirmation** (step 6). The addon's `confirm({ title, message, allow, cancel })`
   is `dialog.showMessageBox` on the main window with those two buttons, Cancel the default
   and the Escape answer; only Allow answers true.
@@ -760,10 +773,8 @@ Sizes table updated):
     event with that `File`, and the test checks the bytes on disk after Save)
   - `a file named on the command line opens, and a second launch hands its file to the running window`
   - `a pending git version is made before the window closes`
-  - `closing with unsaved changes asks`: open. Today the close guard is armed in every desktop
-    run, so a close destroys the window without `beforeunload` and the tab comes back unsaved
-    at the next start (quality.md, Crash or kill); whether the window asks first, and its
-    words, wait for the owner. The spec is written and marked `fixme` (`close.spec.ts`).
+  - `closing with unsaved changes asks: Save writes the file and closes, Discard changes closes without bringing the tab back`
+  - `Cancel in the unsaved-changes question keeps the window and its changes`
   - `a frame of the content origin cannot call the app`
   - `the page has no ipcRenderer, require or process`
   - `a native call, GPU included, gives the WASM path's result`

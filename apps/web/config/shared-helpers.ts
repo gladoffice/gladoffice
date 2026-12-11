@@ -305,9 +305,12 @@ export const versionHistory =
  * package-folder code it uses. The platform's native calls (`desktop-git.ts`, imported lazily
  * by `desktop.ts`) stay a chunk of their own: in this one, the shared `index` chunk that
  * imports them would list all of this chunk's dependencies, 179 B Brotli in every first open.
+ * The window's unsaved-changes question (`close-window`, desktop-electron.md, Unsaved changes
+ * on close), the desktop's alone too and loaded with it on a close, joins it, so no first
+ * open carries it.
  */
 export const gitFolder =
-  /\/apps\/web\/src\/git-folder\/(?:shell|commit|messages|ai-commits)\.ts(?:\?|$)/
+  /\/apps\/web\/src\/(?:git-folder\/(?:shell|commit|messages|ai-commits)|lib\/workspace\/close-window)\.ts(?:\?|$)/
 
 /**
  * Same file in several windows (docs/spec/shell.md): the lock code and its read-only strip as
