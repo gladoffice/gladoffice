@@ -97,7 +97,8 @@ async function officePdf(mount: Mount, args: OfficePdfArgs): Promise<OfficePdfMa
       notes.push(`The sheet "${sheet}" is not in the PDF: ${error.message}`)
     }
   }
-  if (!parts.length) throw new Error('no sheet of the workbook could be laid out as pages')
+  if (!parts.length)
+    throw new Error(`no sheet of the workbook could be laid out as pages (${notes.join(' ')})`)
   const joined = new Uint8Array(parts.reduce((sum, part) => sum + part.length, 0))
   let at = 0
   for (const part of parts) {

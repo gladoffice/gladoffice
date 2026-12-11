@@ -1537,7 +1537,9 @@ Excel PDF holds every visible sheet in order, and --sheet one`.
   the sheet out; in Manual calculation it prints what the grid shows, as Excel does. It
   recalculates once per open workbook (a PDF of several sheets once, and RAND or NOW in the
   open app change once at most) and waits at most 30 seconds: then it prints what the grid
-  has and says so (`notices` of `exportAs`, an `editor_notice` warning in the CLI). Tests
+  has and says so (`notices` of `exportAs`, an `editor_notice` warning in the CLI). Until
+  that recalculation has applied its results, a later sheet or export waits for the same one
+  (again at most 30 seconds, again with the notice) and starts no other. Tests
   (`office-export.test.ts`): `an Excel PDF exported twice prints the same formula results`;
   (`apps/sheets/tests/control-hooks.test.ts`): `a PDF of a named sheet makes it the active
 one and recalculates before the layout`, `a PDF whose formulas do not settle in 30 seconds

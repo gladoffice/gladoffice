@@ -180,7 +180,12 @@ describe('Sheets workspace control hooks', () => {
   it('a PDF whose formulas do not settle in 30 seconds prints what there is and says so', async () => {
     vi.stubGlobal('document', {})
     const f = fixture()
-    f.formula.onCalculationResultApplied.mockReturnValue(new Promise<void>(() => {}))
+    let apply = () => {}
+    f.formula.onCalculationResultApplied.mockReturnValue(
+      new Promise<void>((resolve) => {
+        apply = resolve
+      }),
+    )
     const hooks = sheetsControlHooks(
       () => appActions(f),
       writer,
@@ -195,6 +200,15 @@ describe('Sheets workspace control hooks', () => {
     try {
       const pdf = await hooks.exportAs('pdf')
       expect(pdf.notices?.[0]).toContain('30 seconds')
+      // the next sheet waits for the same recalculation and says so too, never silent
+      const next = await hooks.exportAs('pdf', { settings: { sheet: 'Total' } })
+      expect(next.notices?.[0]).toContain('30 seconds')
+      expect(f.formula.executeCalculation).toHaveBeenCalledTimes(1)
+      // once the results are applied, exports print without a notice or another recalculation
+      apply()
+      const settled = await hooks.exportAs('pdf')
+      expect(settled.notices).toBeUndefined()
+      expect(f.formula.executeCalculation).toHaveBeenCalledTimes(1)
     } finally {
       timeout.mockRestore()
     }

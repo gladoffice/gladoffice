@@ -426,24 +426,36 @@ export type PdfExportRequest = WorkbookExportPdfRequest & { formulasPending?: bo
 
 /// How long an export waits for the recalculation before it prints what there is.
 const SETTLE_MS = 30_000
-/// The runtimes whose workbook was recalculated for an export: once each, so a PDF of
-/// several sheets recalculates once and RAND or NOW in the open app change once at most.
+/// The runtimes whose export recalculation has applied its results: recalculated once each,
+/// so a PDF of several sheets recalculates once and RAND or NOW in the open app change once
+/// at most.
 const settledRuntimes = new WeakSet<UniverRuntime>()
+/// The recalculation still running for a runtime: the next sheet or export waits for the
+/// same one (again at most SETTLE_MS, again with the notice) instead of starting another.
+const pendingRuntimes = new WeakMap<UniverRuntime, Promise<true>>()
 
 /// Formulas are computed in the background as the workbook loads: an agent's PDF prints
 /// their results, never the grid half-way (conversions.md, Formula results are settled).
 /// False when the results were not applied in time.
 async function settleFormulas(runtime: UniverRuntime): Promise<boolean> {
   if (settledRuntimes.has(runtime) || isManualCalculation(runtime)) return true
-  settledRuntimes.add(runtime)
-  const applied = runtime.univerAPI.getFormula().onCalculationResultApplied()
-  calculateNow(runtime)
+  let pending = pendingRuntimes.get(runtime)
+  if (!pending) {
+    const applied = runtime.univerAPI.getFormula().onCalculationResultApplied()
+    calculateNow(runtime)
+    pending = applied.then(() => {
+      settledRuntimes.add(runtime)
+      pendingRuntimes.delete(runtime)
+      return true as const
+    })
+    pendingRuntimes.set(runtime, pending)
+  }
   let timer: ReturnType<typeof setTimeout> | undefined
   const late = new Promise<false>((resolve) => {
     timer = setTimeout(() => resolve(false), SETTLE_MS)
   })
   try {
-    return await Promise.race([applied.then(() => true), late])
+    return await Promise.race([pending, late])
   } finally {
     clearTimeout(timer)
   }
