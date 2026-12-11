@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { localStore } from '@gladoffice/platform/local-pref';
 export const VIEW_PREFERENCES_KEY = 'gladoffice.pdf.viewPreferences';
 interface ViewPreferences {
   sidebarWidth: number;
@@ -12,13 +13,7 @@ const defaults: ViewPreferences = {
   ribbonCollapsed: false,
 };
 
-function storageOrNull(): StorageLike | null {
-  try {
-    return globalThis.localStorage ?? null;
-  } catch {
-    return null;
-  }
-}
+const storageOrNull = (): StorageLike | null => localStore() ?? null;
 
 export function sidebarBounds(viewport: number): { min: number; max: number } {
   const max = Math.min(

@@ -6,6 +6,7 @@ import './connect-meta'
 // next, before any editor module: zod must not probe for code from strings when an editor defines its schemas
 import './zod-jitless'
 import { mount } from 'svelte'
+import { localStore } from '@gladoffice/platform/local-pref'
 import { pageRunner } from '@gladoffice/office-convert/frame'
 // the package formats a folder save asks, each loaded on its first save (docs/spec/gladdoc.md)
 import './package-formats'
@@ -203,14 +204,8 @@ startIdlePrefetch(
   },
   platform.app,
 )
-// the installed app with the full offline choice resumes its download while idle (shell.md, Install)
-const localStore = () => {
-  try {
-    return localStorage
-  } catch {
-    return undefined // blocked storage: light
-  }
-}
+// the installed app with the full offline choice resumes its download while idle (shell.md,
+// Install); blocked storage reads as light
 if (
   resumesFullDownload({
     app: platform.app,

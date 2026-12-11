@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { Lang } from '@gladoffice/i18n';
+import { localStore } from '@gladoffice/platform/local-pref';
 import { setCjkRegion, type CjkRegion } from '@/engine/text/config';
 
 export type CjkPreference = 'auto' | CjkRegion;
@@ -8,14 +9,6 @@ type PreferenceStorage = Pick<Storage, 'getItem' | 'setItem'>;
 
 function valid(value: unknown): value is CjkPreference {
   return value === 'auto' || value === 'SC' || value === 'TC' || value === 'JP';
-}
-
-function browserStorage(): PreferenceStorage | null {
-  try {
-    return globalThis.localStorage;
-  } catch {
-    return null;
-  }
 }
 
 /** Preserve the editor's existing automatic UI/browser language resolution. */
@@ -43,7 +36,7 @@ export function createCjkPreferences(
   initialLanguage: Lang,
   options: { storage?: PreferenceStorage | null; browserLanguage?: string } = {},
 ): CjkPreferences {
-  const storage = options.storage === undefined ? browserStorage() : options.storage;
+  const storage = options.storage === undefined ? (localStore() ?? null) : options.storage;
   const browserLanguage = options.browserLanguage ?? globalThis.navigator?.language ?? 'en';
   let preference: CjkPreference = 'auto';
   let lang = initialLanguage;
