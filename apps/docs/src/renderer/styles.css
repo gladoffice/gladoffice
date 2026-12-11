@@ -8570,14 +8570,16 @@ ruby.doc-ruby rt {
   color: var(--docs-on-accent);
 }
 
-/* the shared ring drawn inset: a full-width row in a scrolling menu clips an outset one at
-   the menu's edges (accessibility.md, Focus shows) */
-/* the menu only holds the focus of a mouse opening; Chromium can call that script focus visible */
-.ctx-menu:focus-visible {
+/* the menu itself holds only a mouse opening's focus (a keyboard opening focuses an item), and
+   Chromium can call that script focus visible */
+.ctx-menu:focus {
   outline: none;
 }
 
+/* the shared ring drawn inset: a full-width row in a scrolling menu clips an outset one at
+   the menu's edges (accessibility.md, Focus shows) */
 .ctx-item:focus-visible {
+  outline: 2px solid var(--accent);
   outline-offset: -2px;
 }
 
