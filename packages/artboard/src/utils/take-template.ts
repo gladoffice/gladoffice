@@ -61,6 +61,25 @@ export function holdsContent(els: CanvasElement[]): boolean {
   })
 }
 
+/** how a shell names the ways out of a refused restyle */
+export interface RestyleWays {
+  recolor: string
+  write: string
+  sample: string
+}
+
+/**
+ * Why a whole template is not applied to this document, or null when it is: the agent's
+ * apply_template, the CLI and MCP refuse a document that holds content (a video takes a
+ * template whole). Keeping content left the old template's pictures over the new layout,
+ * covering text, and squeezed its cards (Alpha trial, 2026-12-11; docs/spec/ai.md, Content
+ * first and template tools). The Templates panel still keeps content, with the user watching.
+ */
+export function restyleRefusal(doc: ArtboardDocument, ways: RestyleWays): string | null {
+  if (resolveKind(doc) === 'video' || !doc.pages.some((p) => holdsContent(p.elements))) return null
+  return `the document already has content: applying a template does not restyle it. Change its colours and fonts with ${ways.recolor}, lay its content out on another template with ${ways.write}, or replace it with the template and its sample content with ${ways.sample}`
+}
+
 /**
  * Applying a template of this category keeps the document's content
  * (docs/spec/template-semantics.md, Keeping content): the document holds content and the

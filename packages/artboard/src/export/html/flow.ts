@@ -14,10 +14,11 @@ import type {
   SchemeName,
 } from '../../types'
 import { contrastRatio, parseColor } from '../../utils/color'
-import { backdropOf, firstColour, isPicture, placedElements, shownSet } from '../../utils/scheme'
+import { backdropOf, firstColour, placedElements, shownSet } from '../../utils/scheme'
 import { SCHEME_KEPT, type OtherColour } from './scheme'
+import { pictureLeaves } from './picture-leaves'
 import { maskOutline } from '../../utils/mask'
-import { allRuns, isPlainColor } from '../../text/runs'
+import { isPlainColor } from '../../text/runs'
 import {
   APP,
   BREAKPOINTS,
@@ -706,26 +707,8 @@ export function flowMarkup(
     ]
   }
 
-  /**
-   * A text that keeps its colour for the picture it lies on (the scheme export, Light and
-   * dark) is on the page's ground where that picture is hidden or placed in flow: there it
-   * takes its colour as a role colour (`schemeCss`), so the other scheme draws it as the page's
-   * text (QA scan 4, E10). Per breakpoint, whether the picture has left it.
-   */
+  // a text kept for its picture, where the picture leaves it (picture-leaves.ts)
   const placed = opts.scheme ? placedElements(page.elements) : []
-  const pictureLeaves = (el: Extract<CanvasElement, { type: 'text' }>): boolean[] | null => {
-    const at = placed.findIndex((q) => q.el === el)
-    const b = at >= 0 ? backdropOf(placed, at) : null
-    if (!b || !isPicture(b) || !b.layout?.absolute || !isPlainColor(el.color)) return null
-    if (allRuns(el).some((r) => r.color !== undefined && r.color !== el.color)) return null
-    const leaves = BPS.map(
-      (bp, i) =>
-        !!i &&
-        ((overrideAt(b.responsive, bp).hidden ?? !!b.hidden) ||
-          !effectiveElement(b, bp).layout?.absolute),
-    )
-    return leaves.some(Boolean) ? leaves : null
-  }
 
   const visit = (
     els: CanvasElement[],
@@ -872,11 +855,15 @@ export function flowMarkup(
             Decls,
           ],
         })
-        const leaves = pictureLeaves(el)
-        if (leaves)
+        const left = opts.scheme && pictureLeaves(placed, el, page, opts.scheme)
+        if (left && left.color)
           rules.push({
             sel: `${sel},${sel} *`,
-            decls: leaves.map((l) => (l ? { color: el.color } : {})) as [Decls, Decls, Decls],
+            decls: left.leaves.map((l) => (l ? { color: left.color! } : {})) as [
+              Decls,
+              Decls,
+              Decls,
+            ],
           })
         const lh = eff.map((e) => (e.type === 'text' ? e.lineHeight : 0))
         rules.push({

@@ -116,15 +116,16 @@ describe('design template tools', () => {
     const check = (await run(['design', 'check', file, '--json'])).json().detail
     expect(check.counts.error).toBe(0)
 
-    // another template keeps the content
+    // another template is refused: its layout would sit under the first one's pictures
     const again = await run(['design', 'apply-template', file, '--template', DECK_B, '--json'])
-    expect(again.code, again.stdout).toBe(0)
-    expect(again.json().detail).toMatchObject({ keptContent: true })
+    expect(again.code, again.stdout).toBe(1)
+    expect(again.json().message).toMatch(/recolorDesign/)
+    expect(again.json().message).toMatch(/design write/)
     for (const t of ['Solar for every roof', 'Why now', '$3.1M'])
       expect([...(await texts(file)), ...(await notes(file))].join('\n')).toContain(t)
   })
 
-  it("apply-template keeps a design's content", async () => {
+  it('apply-template refuses to restyle a design with content and points to recolorDesign', async () => {
     const dir = tempDir()
     const file = join(dir, 'flyer.glad')
     expect(
@@ -154,26 +155,27 @@ describe('design template tools', () => {
     // design items chosen for the old design (docs/spec/ai.md, design_apply_template)
     const withItems = (await readGladFile(file)) as Record<string, unknown>
     await writeGladFile(file, { ...withItems, design: { items: { colour: 'ocean' }, version: 1 } })
-    // a presentation template is not of a design's kind
-    const refused = await run(['design', 'apply-template', file, '--template', DECK_A, '--json'])
-    expect(refused.code).toBe(1)
-    expect(refused.json().message).toMatch(/--sample-content/)
-    expect(await texts(file)).toContain('Bake sale')
-    const kept = await run(['design', 'apply-template', file, '--template', FLYER, '--json'])
-    expect(kept.code, kept.stdout).toBe(0)
-    expect(kept.json().detail).toMatchObject({ keptContent: true })
-    // the template's style is applied again: the old items go, the template is recorded
-    const keptDoc = (await readGladFile(file)) as Record<string, unknown>
-    expect(keptDoc.design).toBeUndefined()
-    expect(keptDoc.template).toBe(FLYER)
+    // a template of another kind and one of its own kind alike: the file is left as it was
+    for (const template of [DECK_A, FLYER]) {
+      const refused = await run([
+        'design',
+        'apply-template',
+        file,
+        '--template',
+        template,
+        '--json',
+      ])
+      expect(refused.code).toBe(1)
+      expect(refused.json().message).toMatch(/recolorDesign/)
+      expect(refused.json().message).toMatch(/--sample-content/)
+    }
+    expect(((await readGladFile(file)) as Record<string, unknown>).design).toBeDefined()
     expect(await texts(file)).toEqual(
       expect.arrayContaining([
         'Bake sale',
         'Cakes, bread and scones at the school hall, for the new roof.',
       ]),
     )
-    const check = (await run(['design', 'check', file, '--json'])).json().detail
-    expect(check.counts.error).toBe(0)
     const taken = await run([
       'design',
       'apply-template',
@@ -351,7 +353,7 @@ describe('design template tools', () => {
     } else expect(j.status).toBe(j.detail.unplaced ? 'partial' : 'ok')
   })
 
-  it('design write and apply-template report partial when content found no slot', async () => {
+  it('design write reports partial when content found no slot', async () => {
     // the text left out is in detail.unplaced: the result is not ok (docs/spec/ai.md, Outside agents)
     const dir = tempDir()
     const file = join(dir, 'tea.glad')
@@ -404,21 +406,6 @@ describe('design template tools', () => {
     expect(left).toBeGreaterThan(0)
     expect(j.status).toBe('partial')
     expect(j.summary).toContain(`${left} text(s) found no slot`)
-    // keeping that content in another template of its kind reports it the same way
-    const kept = await run([
-      'design',
-      'apply-template',
-      file,
-      '--template',
-      'website-fujian-tea-garden-table-g8142',
-      '--json',
-    ])
-    expect(kept.code, kept.stdout).toBe(0)
-    const k = kept.json()
-    if (k.detail.unplaced) {
-      expect(k.status).toBe('partial')
-      expect(k.summary).toContain('found no slot')
-    } else if (k.detail.check.errors === 0) expect(k.status).toBe('ok')
   })
 
   it('design write lays a website out with a website template', async () => {

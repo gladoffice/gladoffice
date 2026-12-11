@@ -132,6 +132,23 @@ describe('pageSlugs', () => {
     expect(pageSlugs(d)).toEqual(['index', 'about-us', 'about-us-2', 'page-4', 'cafe-menu'])
   })
 
+  it('an unnamed page takes the label of the first link to it, else its role', () => {
+    const d = doc()
+    d.pages.push(createPage(), createPage())
+    const [home, menu, visit, about] = d.pages
+    home.elements = [
+      createText({ text: 'Menu', link: { page: menu.id } }),
+      createText({ text: 'Visit us', link: { page: visit.id } }),
+      // a label with no ASCII slug gives way to the role
+      createText({ text: '关于我们', link: { page: about.id } }),
+    ]
+    // a later, longer link to the same page does not rename it
+    visit.elements = [createText({ text: 'See the whole menu', link: { page: menu.id } })]
+    about.role = 'about'
+    for (const p of d.pages) p.name = undefined
+    expect(pageSlugs(d)).toEqual(['index', 'menu', 'visit-us', 'about', 'page-5'])
+  })
+
   it('a page named index does not collide', () => {
     const d = doc()
     d.pages[1].name = 'Index'
@@ -864,9 +881,9 @@ describe('nav states in the HTML export (docs/spec/motion.md, 9.30)', () => {
     const home = files.get('index.html') as string
     expect(home).toContain('data-nav="bar" data-nav-on=""')
     // the hover rules find the runs inside the link's anchor
-    expect(home).toMatch(/<a [^>]*href="page-2\.html"(?:(?!<\/a>)[\s\S])*data-nav="bar"/)
+    expect(home).toMatch(/<a [^>]*href="menu\.html"(?:(?!<\/a>)[\s\S])*data-nav="bar"/)
     expect(home).toMatch(/:is\(a:hover,a:focus-visible\) \[data-nav=bar\]:not\(\[data-nav-on\]\)/)
-    expect(files.get('page-2.html') as string).not.toContain('[data-nav=bar]')
+    expect(files.get('menu.html') as string).not.toContain('[data-nav=bar]')
   })
 })
 

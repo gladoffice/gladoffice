@@ -130,11 +130,11 @@ const slides = [
 describe('artboard agent template tools', () => {
   beforeEach(() => editor.loadDoc(createDocument({ width: 100, height: 100 })))
 
-  it('the agent searches templates and applies one keeping the content', async () => {
+  it('the agent searches templates, and apply_template refuses a deck with content', async () => {
     const decide = vi.fn<Decider>(async () => ({
       template: { type: 'choice', choice: 'forest-pitch' },
     }))
-    const { begin, undo } = open(deckWithContent(), decide)
+    const { begin } = open(deckWithContent(), decide)
     const run = await begin('search-apply')
     const names = run.context.manifest.tools.map((t) => t.name)
     expect(names).toContain('template_search')
@@ -154,19 +154,20 @@ describe('artboard agent template tools', () => {
     expect(found.recommended).toBe('forest-pitch')
     expect(decide).toHaveBeenCalledOnce()
 
+    // a deck with content is not restyled: the refusal names the ways that are
     const history = editor.past.length
-    const applied = await run.call('apply_template', { id: 'forest-pitch' })
-    expect(applied.mutated).toBe(true)
-    expect(out(applied)).toMatchObject({ applied: true, keptContent: true, moved: 0 })
-    expect(editor.past.length).toBe(history + 1)
-    expect(fills(editor.doc)).toContain('#0b6e4f')
+    const refused = await run.call('apply_template', { id: 'forest-pitch' })
+    expect(refused.isError).toBe(true)
+    expect(out(refused)).toMatchObject({ applied: false })
+    for (const way of [/restyle_design/, /write_content/, /sampleContent: true/])
+      expect(out(refused).error).toMatch(way)
+    expect(editor.past.length).toBe(history)
+    expect(fills(editor.doc)).not.toContain('#0b6e4f')
     expect(textsOf(editor.doc.pages[0]!).map((t) => t.text)).toEqual([
       'Quarterly review',
       'Spring 2026',
     ])
     await run.end()
-    expect(await undo('search-apply')).toBe('undone')
-    expect(fills(editor.doc)).not.toContain('#0b6e4f')
   })
 
   it('a run an outside AI began never asks the user’s provider', async () => {
@@ -204,41 +205,6 @@ describe('artboard agent template tools', () => {
     const question = decide.mock.calls[0]![1].template as { criteria: Record<string, string> }
     expect(Object.values(question.criteria).every((c) => /\d+ pages?/.test(c))).toBe(true)
     await run.end()
-  })
-
-  it("apply_template keeping content takes the template's style, not the old design items", async () => {
-    // docs/spec/ai.md, apply_template (owner decision, 2026-10-25)
-    const doc = deckWithContent()
-    doc.design = { items: { colour: 'ocean' }, version: 1 }
-    doc.theme = {
-      colors: Object.fromEntries(
-        [
-          'dk1',
-          'lt1',
-          'dk2',
-          'lt2',
-          'accent1',
-          'accent2',
-          'accent3',
-          'accent4',
-          'accent5',
-          'accent6',
-          'hlink',
-          'folHlink',
-        ].map((slot) => [slot, '#123456']),
-      ) as never,
-      fonts: { major: 'Inter', minor: 'Inter' },
-    }
-    const { begin, undo } = open(doc)
-    const run = await begin('restyle')
-    const applied = await run.call('apply_template', { id: 'forest-pitch' })
-    expect(out(applied)).toMatchObject({ applied: true, keptContent: true })
-    expect(editor.doc.design).toBeUndefined()
-    expect(editor.doc.theme).toBeUndefined()
-    expect(editor.doc.template).toBe('forest-pitch')
-    await run.end()
-    expect(await undo('restyle')).toBe('undone')
-    expect(editor.doc.design).toEqual({ items: { colour: 'ocean' }, version: 1 })
   })
 
   it('a deck generated from a topic is content applied to a template', async () => {
@@ -403,8 +369,8 @@ describe('artboard agent template tools', () => {
     await run.call('design_apply', {
       ops: [{ op: 'setText', id: title.id, text: 'Harbor Notes' }],
     })
-    const third = out(await run.call('apply_template', { id: 'sunrise-pitch' }))
-    expect(third).toMatchObject({ applied: true, keptContent: true })
+    const third = await run.call('apply_template', { id: 'sunrise-pitch' })
+    expect(third.isError).toBe(true)
   })
 
   it('write_content after apply_template leaves no sample text', async () => {
@@ -428,15 +394,17 @@ describe('artboard agent template tools', () => {
     expect(left).toEqual([])
   })
 
-  it("apply_template keeps content only with a template of the document's kind", async () => {
+  it('apply_template refuses a design with content, whatever kind the template is', async () => {
     const doc = createDocument({ name: 'Flyer', width: 1080, height: 1350 })
     doc.pages[0]!.elements = [createText({ text: 'Bake sale' })]
     const { begin } = open(doc)
     const run = await begin('refuse')
     expect(run.context.manifest.tools.map((t) => t.name)).toContain('write_content')
-    const refused = await run.call('apply_template', { id: 'bakery-site' })
-    expect(refused.isError).toBe(true)
-    expect(out(refused).error).toMatch(/sampleContent/)
+    for (const id of ['bakery-site', 'garden-poster']) {
+      const refused = await run.call('apply_template', { id })
+      expect(refused.isError).toBe(true)
+      expect(out(refused).error).toMatch(/sampleContent/)
+    }
     expect(textsOf(editor.doc.pages[0]!).map((t) => t.text)).toEqual(['Bake sale'])
     const taken = await run.call('apply_template', { id: 'garden-poster', sampleContent: true })
     expect(out(taken)).toMatchObject({ applied: true, keptContent: false })
@@ -453,52 +421,10 @@ describe('artboard agent template tools', () => {
     const taken = out(await run.call('apply_template', { id: 'forest-pitch', sampleContent: true }))
     expect(taken).toMatchObject({ applied: true, keptContent: false })
     expect(editor.opened).toBe(before + 1)
-    // an edit makes it the user's content: keeping it in another template's design replaces
-    // the whole design too
-    const title = textsOf(editor.doc.pages[0]!)[0]!
-    await run.call('design_apply', { ops: [{ op: 'setText', id: title.id, text: 'Harbor' }] })
-    const kept = out(await run.call('apply_template', { id: 'sunrise-pitch' }))
-    expect(kept).toMatchObject({ applied: true, keptContent: true })
-    expect(editor.opened).toBe(before + 2)
     // undo and redo count no whole document: at the same size they keep the zoom
     editor.undo()
     editor.redo()
-    expect(editor.opened).toBe(before + 2)
-  })
-
-  it("apply_template keeps a design's content", async () => {
-    const doc = createDocument({ name: 'Flyer', width: 1080, height: 1350 })
-    doc.pages[0]!.elements = [
-      createText({ text: 'Bake sale', fontSize: 90 }),
-      createText({
-        text: 'Saturday at the school hall, cakes and bread for the roof fund.',
-        y: 500,
-      }),
-      createText({ role: 'quote', text: 'Best scones in town', y: 900 }),
-    ]
-    const { begin, undo } = open(doc)
-    const run = await begin('keep-design')
-    const history = editor.past.length
-    const applied = await run.call('apply_template', { id: 'jazz-poster' })
-    // one short left-out text makes no page of its own: it is reported
-    expect(out(applied)).toMatchObject({
-      applied: true,
-      keptContent: true,
-      added: 0,
-      moved: 1,
-      unplaced: [{ texts: ['Best scones in town'] }],
-    })
-    expect(editor.past.length).toBe(history + 1)
-    expect(editor.doc.pages).toHaveLength(1)
-    expect(editor.doc.pages[0]!.background).toBe('#fdf6e3')
-    expect(textsOf(editor.doc.pages[0]!).map((t) => t.text)).toEqual([
-      'Bake sale',
-      'Saturday at the school hall, cakes and bread for the roof fund.',
-    ])
-    expect(editor.doc.pages[0]!.notes).toBe('Best scones in town')
-    await run.end()
-    expect(await undo('keep-design')).toBe('undone')
-    expect(textsOf(editor.doc.pages[0]!).map((t) => t.text)).toContain('Best scones in town')
+    expect(editor.opened).toBe(before + 1)
   })
 
   it('a website generated from a topic is content applied to a website template', async () => {

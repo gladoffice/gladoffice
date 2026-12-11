@@ -14,7 +14,7 @@ import { resolveKind } from '../export/html/kind'
 import { catalogCategories, loadCatalog, searchCatalog } from '../gallery/catalogSearch'
 import { locale, t } from '../i18n'
 import { fetchTemplate } from '../gallery/templateCache'
-import { keepContent, type KeepResult } from '../keep/apply'
+import type { KeepResult } from '../keep/apply'
 import type { LineMeasurer } from '../keep/fit'
 import { keepFitted } from '../keep/measure'
 import { fittedTemplatePageStep as pageStep } from '../keep/template-page'
@@ -36,7 +36,7 @@ import { categoryOfKind, docKindFor, forEachElement, kindFamily } from '../utils
 import { imageSlot, picturesShown } from '../utils/pictureSlots'
 import { sameAspect } from '../utils/lang'
 import { lowContrastTexts } from '../utils/recolor'
-import { holdsContent, keepInTemplate, keepsContent, takeTemplate } from '../utils/take-template'
+import { holdsContent, restyleRefusal, takeTemplate } from '../utils/take-template'
 import { templateApplied, templateMusicFor } from '../utils/template-sound'
 import { videoTemplateTaken } from '../components/template-taken'
 import {
@@ -195,7 +195,7 @@ const DOMAIN_PROMPT = [
   SAVE_THROUGH_WORKSPACE,
 ]
 const TEMPLATE_PROMPT = [
-  'apply_template changes layout when requested; on an empty document it brings sample text, so write_content follows. One template per request; never switch templates for a local edit. After a template or write_content on existing content, say which sections or texts it left out (unplaced, emptied).',
+  'apply_template changes layout when requested; on an empty document it brings sample text, so write_content follows. It refuses a document with content: restyle it with restyle_design, or lay the content out on another template with write_content. One template per request; never switch templates for a local edit. After a template or write_content on existing content, say which sections or texts it left out (unplaced, emptied).',
   'New content goes through write_content. A one-page website (a landing page with several sections) is one page, so describe it with write_design. Both tools replace all pages; use design_apply for local edits.',
 ]
 const DECK_PROMPT =
@@ -276,6 +276,13 @@ const LOW_CONTRAST_HINT =
 /** after a template is taken whole (docs/spec/ai.md, Sample text is never the result) */
 const SAMPLE_NEXT =
   "These text boxes hold the template's own sample text, not the user's content. Next call write_content with the user's content: it lays it out in this design and removes every sample text it does not fill. Apply one template per request; do not apply others to compare them unless the user asks."
+
+/** where apply_template's refusal of a document with content points (restyleRefusal) */
+const AGENT_WAYS = {
+  recolor: 'restyle_design',
+  write: 'write_content with a template id',
+  sample: 'sampleContent: true',
+}
 
 export { sampleTextOf }
 
@@ -1136,64 +1143,25 @@ export function createArtboardAgentSurface(
             return edited(step.report, `Applied a page of the template ${template.name}`)
           }
           const doc = store.doc
-          // an untouched sample holds nothing of the user's; a video takes a template whole (video.md, 1)
-          const sample =
-            input.sampleContent === true ||
-            doc === sampleDoc ||
-            resolveKind(doc) === 'video' ||
-            !doc.pages.some((p) => holdsContent(p.elements))
-          if (sample) {
-            // a video's library music joins once rendered, as with New from template (video.md, 1)
-            const music = templateMusicFor(doc, template)
-            const next = produce(doc, (d) => takeTemplate(d as ArtboardDocument, template))
-            edit(run.id, () => install(next), true)
-            videoTemplateTaken(music, { token: templateApplied(), base: store.doc })
-            store.setPageIndex(0)
-            sampleDoc = store.doc
-            const listed = sampleTextOf(store.doc, template)
-            return edited(
-              {
-                applied: true,
-                keptContent: false,
-                pages: template.pages.length,
-                ...listed,
-                ...(listed.sampleText ? { next: SAMPLE_NEXT } : {}),
-              },
-              `Applied the template ${template.name}`,
-            )
-          }
-          if (!keepsContent(doc, template.category))
-            return rejected(
-              {
-                applied: false,
-                error: `keeping content needs a template of the document's kind (${resolveKind(doc)}); sampleContent: true replaces the design with the template and its sample content`,
-              },
-              'Rejected',
-            )
-          const spill = resolveKind(doc) !== 'deck'
-          const result = await fitted((measurer) =>
-            keepContent(store.doc, template, { spill, ...(measurer ? { measurer } : {}) }),
-          )
-          if (!result) throw masterViewOpen()
-          const next = produce(store.doc, (d) =>
-            keepInTemplate(d as ArtboardDocument, result.pages, template.id),
-          )
-          const own = wordsOf(store.doc.pages.map((p) => p.elements))
+          // an untouched sample holds nothing of the user's
+          const refused =
+            input.sampleContent !== true && doc !== sampleDoc && restyleRefusal(doc, AGENT_WAYS)
+          if (refused) return rejected({ applied: false, error: refused }, 'Rejected')
+          // a video's library music joins once rendered, as with New from template (video.md, 1)
+          const music = templateMusicFor(doc, template)
+          const next = produce(doc, (d) => takeTemplate(d as ArtboardDocument, template))
           edit(run.id, () => install(next), true)
-          store.checkTextFit(result.fit)
+          videoTemplateTaken(music, { token: templateApplied(), base: store.doc })
           store.setPageIndex(0)
+          sampleDoc = store.doc
+          const listed = sampleTextOf(store.doc, template)
           return edited(
             {
               applied: true,
-              keptContent: true,
-              ...sampleTextOf(next, template, own),
-              chosen: result.chosen,
-              moved: result.moved,
-              added: result.added,
-              placed: result.placed,
-              ...(result.unplaced.length
-                ? { unplaced: unplacedReport(result), hint: UNPLACED_HINT }
-                : {}),
+              keptContent: false,
+              pages: template.pages.length,
+              ...listed,
+              ...(listed.sampleText ? { next: SAMPLE_NEXT } : {}),
             },
             `Applied the template ${template.name}`,
           )

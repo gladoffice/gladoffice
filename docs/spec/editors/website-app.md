@@ -972,7 +972,12 @@ with post metadata, newest first, no drafts` (`packages/artboard/src/site/role-s
   page (the designed header is not changed).
   Posts use `blog/<slug>/index.html`; a slug of digits only gets `post-` (`blog/post-2/`), since
   `blog/2/` is the list's second page (`postSlug`, the same rule in the Astro project). Home uses `index.html` and other designed pages use
-  `<slug>.html`, with `blog-page.html`, `category-page.html`, `tag-page.html` and `404-page.html`
+  `<slug>.html`, the slug made from the page's name, else from the text of the first link to
+  it (in page and paint order, at most 32 characters: its nav label), else from its role,
+  else `page-<n>`, the first of them that has an ASCII slug (a Chinese or Arabic label gives
+  way to the role) (Alpha trial, 2026-12-11: pages written by `design write` have no name and
+  were exported as `page-2.html`; `html.test.ts`: `an unnamed page takes the label of the
+first link to it, else its role`), with `blog-page.html`, `category-page.html`, `tag-page.html` and `404-page.html`
   for the reserved names. A page in a folder names its links, pictures, fonts, stylesheets and
   scripts relative to its folder (`../`), and its canonical address is the folder
   (`blog/my-post/`).

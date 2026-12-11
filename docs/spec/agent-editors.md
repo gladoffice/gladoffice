@@ -1130,6 +1130,14 @@ reading order as one hive, in one undo step`, `Honeycomb takes two elements`;
     `value` must be one of them or empty; `value` on everything but button; `fill`,
     `stroke`, `strokeWidth` and `radius` not on checkbox and radio; a number input's `name`
     is a formula word, unique (as `setInteractive`), a radio's `name` is shared by its group.
+    A control added without `color`, `fill` or `stroke` keeps the factory's dark-on-white
+    look only where its text reads at 4.5:1 on the fill behind it; elsewhere (a dark band)
+    its label takes the first of the shown scheme's text, ground, surface and primary, then
+    near-black and white, that reads there, the field is filled with that backdrop and
+    outlined in the label's colour, and a button swaps the two, so role colours follow
+    light and dark in the export (Alpha trial, 2026-12-11: labels drawn dark on a dark band
+    and, swapped, white on a pale one; `fitFormColours`, "a control added on a dark section
+    takes the scheme colours that read on it").
     Every export draws an op's control as it draws one inserted by hand (the same element),
     and `design_read` shows each control's kind, label, name, value and settings as `form`
     (a number input also as `input`, with its step, min and max)
@@ -2239,7 +2247,9 @@ fix}`, `n` numbered from 1 in severity order (error, warn, info), page px; at mo
     picture is busy behind it (luminance spread) or parts of it fail the contrast
     ratio (measured as for `contrast`); info "not measured" where no pixels are
     available (the CLI). A text shadow, outline or own background counts as a scrim.
-  - `contrast`: WCAG AA against the ground actually behind the text: in the app the
+  - `contrast`: WCAG AA (4.5:1, 3:1 for large text) against the ground actually behind the
+    text, a form control's label included (a field's and a toggle's on what lies behind the
+    control, a button's caption on its own fill; Alpha trial, 2026-12-11): in the app the
     page drawn with its text transparent (so auto layout keeps its places) at a long
     side of 640 px, the 10th and 90th luminance percentiles under the text (16 pages
     a call, those with text on pictures first); elsewhere the page background and
@@ -2313,6 +2323,10 @@ fix}`, `n` numbered from 1 in severity order (error, warn, info), page px; at mo
     slots, swatches, day cells, numbered blanks: "only a heading" needs a neighbour with four
     words more). The fix: shrink or remove it, let the remaining items share the space, or
     enlarge its real facts. The design bench's check reports the same on HTML decks.
+    A template's section or card (a group with the `section` or `item` role) that holds no
+    text, picture, control or other content, only shapes and lines, is hollow too, at any
+    width, the outermost one named (Alpha trial, 2026-12-11: a band left empty after its
+    content was written elsewhere).
   - `empty-area`: a free rectangle of at least 30 % of the page (of each screen-high
     band of a tall web page) while the rest is at least 45 % covered (info; warn
     from 45 %). Pictures and non-ground shapes count as content.
@@ -2439,6 +2453,8 @@ fixture per check):
 - `crossing passes a pill, a speech bubble, a card and a glow behind their text and flags a stamp over a word and a dot under part of a label`
 - `crossing passes a line hidden under the opaque card that holds the text`
 - `crossing measures each line's own glyphs and passes a rule beside a short last line`
+- `contrast measures a form control's label on the band behind it and a button's caption on its fill`
+- `hollow-box flags a section or card that holds no content and passes one with text`
 - `hollow-box passes form fields, a checklist, a chart's bars, a diagram's nodes, numbered slots and a full-width band`
 - `leftover passes Spanish and Portuguese "todo" and flags TODO in capitals`
 - `leftover passes label words in a sentence and flags them as a label`

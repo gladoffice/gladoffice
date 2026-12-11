@@ -191,7 +191,8 @@ One line each; the details are in the spec named, and the open questions are in
   is allowed; gallery cards keep English names; the near-ground cut-out runs on a sample
   first; music keeps `#C2185B`; gig-poster is remapped to another print style; Sheets
   keeps Export CSV only; the deploy has a `404.html`; the AI may set font width and
-  variable axes; `apply_template` re-applies the template style when keeping content;
+  variable axes; `apply_template` re-applied the template style when keeping content (since 2026-12-11 it
+  refuses a document with content);
   the 1,100 library pieces are re-balanced for the compressed master; classical pieces
   are reviewed on one listening page per batch. All 49 parity `drop?` rows are dropped
   ([parity/README.md](parity/README.md)).

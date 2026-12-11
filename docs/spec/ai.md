@@ -1434,7 +1434,7 @@ content"`) and the `--content` help
   roles; a design's pages have none (a role given there is dropped). GladOffice lays it out with a template (Keeping
   content): the slide takes the template page with its role, each text the slot of its
   role, and text that does not fit shrinks with Pretext's measurements. Changing the
-  look is `apply_template` (keeps the content) or `restyle_design`; the content stays.
+  look is `restyle_design`, or `write_content` with another template; the content stays.
   `write_design` ("Describe a design", the model laying out every element) stays for
   free-form requests; the system prompt says which to use (a deck, website, app or
   design about a topic: content first; a design the user describes element by element:
@@ -1565,23 +1565,19 @@ template`); `gladoffice design search` and MCP `design_templates` give the same 
 search steers to one blank page instead of a multi-page site template`; deepseek-v4-pro wrote a SaaS landing page into the four-page colour-band
     template website-local1000-saas-landing-hero-g20270, six mostly empty 4,324 px pages,
     showcase 06, 2026-11-05).
-  - `apply_template {id, sampleContent?}`: applies a library template. A document with
-    content and a template of its kind (a presentation template on a deck, a design
-    template on a design, a website template on a website, an app template on an app)
-    keeps its content (Keeping content, every page, one undo step) and reports the
-    template page each page took, how many items moved to the notes (and, as `unplaced`,
-    which texts, as `write_content` lists them), how many pages were added for text with no
-    slot, and how many objects kept their size. Keeping content re-applies the
-    template's style (owner decision, 2026-10-25): the document records the template
-    (`template`) and drops the design items chosen for its old design (`design`, and in a
-    deck the theme they wrote), as "Back to the template's design" does; the CLI's
-    `design apply-template` and the template library's "Apply to every page" (or slide)
-    keeping content do the same, through one shared function (`keepInTemplate`,
-    [template-semantics.md](template-semantics.md), The template's style). An empty
-    document, or `sampleContent: true`, takes the template whole (its pages, size and
-    kind, as the template library's "Use the template's sample content"). Keeping content
-    with a template of another kind is refused with a message; `sampleContent` works
-    there. `templatePage` (from 1) takes one page of the template instead: added with its
+  - `apply_template {id, sampleContent?}`: applies a library template. An empty document,
+    a video, or `sampleContent: true`, takes the template whole (its pages, size and kind,
+    as the template library's "Use the template's sample content"). A document that holds
+    content is refused, whatever the template's kind (Alpha trial, 2026-12-11: keeping
+    content left the first template's pictures over the new layout, covering text, and
+    squeezed a team row into a narrow column); the message names `restyle_design` for
+    colours and fonts, `write_content` with a template id to lay the content out on
+    another template, and `sampleContent: true`. The agent, the CLI's `design
+apply-template` and MCP `design_apply_template` decide this with one function
+    (`restyleRefusal`, `utils/take-template.ts`), each naming its own ways out. The
+    template library's "Apply to every page" (or slide) still keeps content, with the
+    user watching (`keepInTemplate`, [template-semantics.md](template-semantics.md), The
+    template's style). `templatePage` (from 1) takes one page of the template instead: added with its
     sample content after `page` (default the current page; an empty page is replaced), or
     with `layout: true` its layout on `page`, keeping that page's content
     ([agent-editors.md](agent-editors.md), One template page).
@@ -1601,7 +1597,7 @@ lists the sample text it brought in`).
       instead of keeping the first one's sample text as content (`a second template on
 an untouched sample document replaces it`). An edit since (the AI's or the
       user's) makes it content again.
-    - `write_content` and `apply_template` keeping content report `sampleText` too when
+    - `write_content` reports `sampleText` too when
       a text of the result still equals a sample text of the template it used (and is
       not the user's own), so the model can fill or remove it (`write_content after
 apply_template leaves no sample text`). `unplaced` keeps listing what found no
@@ -1645,17 +1641,17 @@ apply_template leaves no sample text`). `unplaced` keeps listing what found no
 - **Planned:** a separate intent decision before a run (today the model's tool choice, by the
   system prompt).
 - Acceptance (test names): `a deck generated from a topic is content applied to a
-template`, `the agent searches templates and applies one keeping the content`,
+template`, `the agent searches templates, and apply_template refuses a deck with content`,
   `write_content without a template uses the open deck's design`, `write_content picks
 a template by decision and falls back to the rules`, `a slide without a role gets one
-by decision or by the rules`, `apply_template keeps content only with a template of the
-document's kind`, `apply_template keeps a design's content`, `apply_template keeping
-content takes the template's style, not the old design items`, `a website generated from
+by decision or by the rules`, `apply_template refuses a design with content, whatever kind
+the template is`, `a website generated from
 a topic is content applied to a website template`, `a design's content goes into a
 design template with its overflow on a new page`, `a site page without a role gets one
 by decision or by the rules`, `design write fills a template with content by role`
   (CLI), `design write lays a website out with a website template` (CLI),
-  `apply-template keeps a design's content` (CLI), `design search lists templates with
+  `apply-template refuses to restyle a design with content and points to recolorDesign`
+  (CLI), `design search lists templates with
 their page roles` (CLI).
 
 ## Outside agents: CLI and MCP
@@ -1799,13 +1795,21 @@ by its margin`).
     document's kind is the file's own (`kind`), else the template's (a blank file
     written with a website template becomes a website), else what the file looks like
     (`resolveKind`).
+    `design apply-template` (MCP `design_apply_template`) takes a template whole into an
+    empty design, a video or with `--sample-content`, and refuses a document that holds
+    content (Alpha trial, 2026-12-11: keeping content left the first template's pictures
+    over the new layout, covering text, and squeezed a team row into a narrow column); its
+    message names recolorDesign (`design apply`) to restyle colours and fonts, `design
+write --template` to lay the content out on another template, and `--sample-content`
+    (`apply-template refuses to restyle a design with content and points to
+recolorDesign`), as the app's `apply_template` does (`restyleRefusal`, above).
     `design write` and `design apply-template` check the file they wrote: with check
     errors the result is `partial` (not `ok`), the summary says how many, and
     `detail.check` lists the first ten; the summary counts slides for a deck and pages
     otherwise (`design write reports partial, with the check errors, when the written
 file does not validate`). Text that found no slot (`detail.unplaced`) makes the
-    result `partial` too, and the summary says how many texts (`design write and
-apply-template report partial when content found no slot`).
+    result `partial` too, and the summary says how many texts (`design write reports
+partial when content found no slot`).
   - **Library pictures** (owner request, 2026-11-09): `design pictures <query>
 [--orientation landscape|portrait|square] [--type t] [--aspect r] [--limit n] [--previews]` and
     MCP `design_pictures {query, orientation?, type?, aspect?, limit?, previews?}` (`type`:
@@ -2317,7 +2321,7 @@ it unedited, applies it and writes content into it`
 - `changed formulas follow a reference chain as long as the sheet`
 - `the MCP server lists the same tools as the in-app catalog`
 - `a deck generated from a topic is content applied to a template`
-- `the agent searches templates and applies one keeping the content`
+- `the agent searches templates, and apply_template refuses a deck with content`
 - `no request leaves the page without a configured provider`
 - `requests mark a stable prefix for caching`
 - `requests leave room for long answers and reasoning`
