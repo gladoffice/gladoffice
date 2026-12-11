@@ -254,17 +254,17 @@ function placeVoiceRests(placed: Placed[]) {
 const HEAD_SIDE = new Set(['a.', 'av', 'a>', 'a-'])
 /**
  * Staccato, staccatissimo, accent and tenuto sit on the notehead's side away from the stem,
- * in the next free staff space (VexFlow's own placement); fermata and marcato stay above.
- * Run once the stems are settled (voices, beams) and before formatting, which stacks the
- * marks by side.
+ * in the next free staff space (VexFlow's own placement), or at the stem's end where the
+ * staff has several voices (the head side is the other voice's room); fermata and marcato
+ * stay above. Run once the stems are settled (voices, beams) and before formatting, which
+ * stacks the marks by side.
  */
-function faceArticulations(placed: Placed[]) {
+function faceArticulations(placed: Placed[], multi: boolean) {
   for (const { note } of placed)
     for (const mark of note.getModifiersByType(Articulation.CATEGORY) as Articulation[]) {
       if (!HEAD_SIDE.has(mark.type)) continue
-      mark.setPosition(
-        note.getStemDirection() === 1 ? Modifier.Position.BELOW : Modifier.Position.ABOVE,
-      )
+      const below = (note.getStemDirection() === 1) !== multi
+      mark.setPosition(below ? Modifier.Position.BELOW : Modifier.Position.ABOVE)
       // reset() picks the glyph for the side (accent and tenuto differ below); it is protected
       ;(mark as unknown as { reset(): void }).reset()
     }
@@ -274,7 +274,7 @@ function faceArticulations(placed: Placed[]) {
 export function settleVoices(voices: { placed: Placed[] }[], multi: boolean) {
   const placed = voices.flatMap((v) => v.placed)
   if (multi) placeVoiceRests(placed)
-  faceArticulations(placed)
+  faceArticulations(placed, multi)
 }
 
 export const near = (p: Placed, x0: number, x1: number) => {

@@ -38,7 +38,8 @@ Part of [music.md](../music.md).
   Tempo marks use quarter-note BPM; ramps show rit. or accel. with a dashed line,
   continued over system breaks. Dynamics sit below; staccato, staccatissimo, accent and
   tenuto on the notehead's side away from the stem, in the first space the head leaves
-  free (inside the staff when that space is); marcato and fermatas above;
+  free (inside the staff when that space is), or at the stem's end on a staff of several
+  voices; marcato and fermatas above;
   hairpins end at the next mark in any voice of that track, as in Schema 2, and continue
   across systems. Schema 3 marks: slurs as curves from note to note in their voice
   (above for stem-down and below for stem-up notes, nested ones further out, open ends

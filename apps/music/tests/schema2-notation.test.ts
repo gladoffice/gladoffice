@@ -240,8 +240,8 @@ describe('schema 2 notation', () => {
         expect(melody(target).textContent).toContain('p')
         expect(melody(target).textContent).toContain('f')
         expect(target.querySelector('.vf-music-hairpin path')).not.toBeNull()
-        // stem up: staccato (a dot), accent and tenuto below the head; the fermata above
-        for (const glyph of ['\ue4a1', '\ue1e7', '\ue4a5', '\ue4c0'])
+        // two voices: staccato (a dot), accent and tenuto at the stem's end, above; the fermata too
+        for (const glyph of ['\ue4a0', '\ue1e7', '\ue4a4', '\ue4c0'])
           expect(melody(target).textContent).toContain(glyph)
         expect(target.textContent).toContain('Ped.')
         expect(target.textContent).toContain('*')
