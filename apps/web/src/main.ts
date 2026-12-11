@@ -51,7 +51,6 @@ import {
 import { startIdlePrefetch } from './prefetch'
 import { readOfflineMode } from './install-offer'
 import { resumesFullDownload } from './install'
-import { runUpdateCommand } from './lib/desktop-updates'
 import { askFirstRunIfUnanswered, followUpdates } from './lib/update-prompts.svelte'
 import {
   appCommand,
@@ -356,7 +355,11 @@ if (platform.app === 'desktop') {
     notify(
       () => t(key, { version: version ?? '' }),
       false,
-      button && { label: () => t(button.key), run: () => void runUpdateCommand(button.command) },
+      button && {
+        label: () => t(button.key),
+        run: () =>
+          void import('./lib/desktop-updates').then((m) => m.runUpdateCommand(button.command)),
+      },
     ),
   ).catch((error: unknown) => console.error('GladOffice could not follow updates', error))
 }
