@@ -134,7 +134,12 @@ export async function onWindowCloseRequested(
     if (asking) return
     asking = true
     void ask()
-      .catch(() => false)
+      // a question that cannot load would keep the window for good: it closes, and the
+      // recovery copies, which only an answered Discard removes, bring the changes back
+      .catch((error: unknown) => {
+        console.error('GladOffice could not ask about unsaved changes', error)
+        return true
+      })
       .then((close) => {
         asking = false
         if (!close) return

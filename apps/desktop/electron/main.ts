@@ -176,6 +176,10 @@ function createWindow(): void {
     const held = guard.request()
     if (held === 'pass') return
     event.preventDefault()
+    // a close from the taskbar or the Dock may come to a minimised window, whose question
+    // nobody would see
+    if (current.isMinimized()) current.restore()
+    current.focus()
     if (held === 'held') return
     send('close-requested', null)
     // a hung page never answers

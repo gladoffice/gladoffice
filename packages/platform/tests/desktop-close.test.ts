@@ -90,6 +90,19 @@ describe('desktop window close', () => {
     await vi.waitFor(() => expect(commands()).toContain('close_window_now'))
   })
 
+  it('a question that cannot be asked closes the window, whose recovery copies keep the changes', async () => {
+    fakeDesktop()
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => {})
+    await onWindowCloseRequested(
+      async () => undefined,
+      () => Promise.reject(new Error('the chunk did not load')),
+    )
+    callbacks[0]!({ payload: null })
+    await vi.waitFor(() => expect(commands()).toContain('close_window_now'))
+    expect(logged).toHaveBeenCalled()
+    logged.mockRestore()
+  })
+
   it('closes when the wait fails', async () => {
     fakeDesktop()
     await onWindowCloseRequested(() => Promise.reject(new Error('no git')))

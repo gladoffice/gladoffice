@@ -6,24 +6,21 @@
 import { execFileSync } from 'node:child_process'
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { basename, join } from 'node:path'
-import { expect, test, type ElectronApplication, type Page } from '@playwright/test'
-import { editor, fileMenuItem } from '../web/helpers'
+import { join } from 'node:path'
+import { expect, test, type ElectronApplication } from '@playwright/test'
 import { launchApp } from './electron'
-import { answerDialogs, homeReady, invoke, stubDialogs } from './desktop-helpers'
+import {
+  answerClose,
+  answerDialogs,
+  editText,
+  homeReady,
+  invoke,
+  openText,
+  stubDialogs,
+} from './desktop-helpers'
 
 const git = (folder: string, ...args: string[]) =>
   execFileSync('git', ['-C', folder, ...args], { encoding: 'utf8' }).trim()
-
-/** `file` opened from Home through the stubbed open dialog, in Code & Text */
-async function openText(app: ElectronApplication, page: Page, file: string) {
-  await answerDialogs(app, [file])
-  const home = page.getByRole('button', { name: 'Open or drop a file', exact: false })
-  if (await home.isVisible()) await home.click()
-  else await fileMenuItem(page, /^Open…/)
-  await expect(page.locator('.tab[aria-selected="true"]')).toContainText(basename(file, '.txt'))
-  return editor(page, 'code')
-}
 
 const windowCount = (app: ElectronApplication) =>
   app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().length)
@@ -31,23 +28,6 @@ const windowCount = (app: ElectronApplication) =>
 /** the system's close, as its window button asks for it */
 const closeWindow = (app: ElectronApplication) =>
   app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]!.close())
-
-/** `file` opened and edited: its tab has unsaved changes */
-async function editText(app: ElectronApplication, page: Page, file: string, text: string) {
-  const code = await openText(app, page, file)
-  await code.locator('.cm-line').last().click()
-  await page.keyboard.press('ControlOrMeta+End')
-  await page.keyboard.type(text)
-  await expect(page.locator('.tab.is-dirty', { hasText: basename(file) })).toHaveCount(1)
-}
-
-/** the unsaved-changes question, about `name`, answered with `button` */
-async function answerClose(page: Page, name: string, button: string) {
-  const question = page.locator('#close-dialog')
-  await expect(question).toBeVisible()
-  await expect(question.locator('#close-message')).toContainText(name)
-  await question.getByRole('button', { name: button, exact: true }).click()
-}
 
 test('closing with unsaved changes asks: Save writes the file and closes, Discard changes closes without bringing the tab back', async () => {
   const root = await mkdtemp(join(tmpdir(), 'gladoffice-close-'))

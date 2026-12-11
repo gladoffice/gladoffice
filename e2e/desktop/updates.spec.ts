@@ -12,6 +12,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, test, type Page } from '@playwright/test'
 import { launchApp } from './electron'
+import { answerClose, editText, homeReady, stubDialogs } from './desktop-helpers'
 
 const NAME = 'GladOffice-linux-x86_64.AppImage'
 // the new version, run by electron-updater after the install: it leaves a mark beside itself
@@ -128,6 +129,40 @@ test('the updater installs a signed AppImage from a local latest.json and refuse
     expect(local.asked).toContain(`/${NAME}.minisig`)
   } finally {
     if (launched.app.process().exitCode === null) await launched.close()
+    local.server.close()
+    await rm(work, { recursive: true, force: true })
+  }
+})
+
+test('Update now with an unsaved tab asks first: Cancel keeps the app, Discard changes installs', async () => {
+  const { work, local, env, installed, sign } = await setUp()
+  const notes = join(work, 'notes.txt')
+  await writeFile(notes, 'first')
+  const launched = await launchApp([], [], undefined, env)
+  const { app, page } = launched
+  try {
+    await stubDialogs(app)
+    await homeReady(page)
+    await editText(app, page, notes, ' second')
+    await invoke(page, 'updates_set_mode', { mode: 'notify' })
+    await sign(NEW_PACKAGE)
+    await invoke(page, 'updates_check')
+
+    await invoke(page, 'updates_install')
+    await answerClose(page, 'notes.txt', 'Cancel')
+    await expect(page.locator('#close-dialog')).toBeHidden()
+    await page.waitForTimeout(1_000)
+    await expect(page.locator('.tab.is-dirty')).toHaveCount(1)
+    expect(await readFile(installed, 'utf8')).toBe('the running version')
+
+    const exited = new Promise((done) => app.process().once('exit', done))
+    await invoke(page, 'updates_install')
+    await answerClose(page, 'notes.txt', 'Discard changes')
+    await exited
+    expect(await readFile(installed)).toEqual(NEW_PACKAGE)
+    expect(await readFile(notes, 'utf8')).toBe('first')
+  } finally {
+    if (app.process().exitCode === null) await launched.close()
     local.server.close()
     await rm(work, { recursive: true, force: true })
   }

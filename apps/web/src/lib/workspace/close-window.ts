@@ -10,6 +10,9 @@ import { findTab, prepareReload, workspace } from './state.svelte'
  */
 export async function closeUnsavedTabs(): Promise<boolean> {
   for (const tab of workspace.tabs.filter((tab) => tab.dirty)) {
+    // closeTab refuses a tab whose save is running, without a word: the close would do nothing
+    while (tab.saveRunning) await new Promise((resolve) => setTimeout(resolve, 100))
+    if (!tab.dirty) continue
     await closeTab(tab)
     if (findTab(tab.id)) return false
   }

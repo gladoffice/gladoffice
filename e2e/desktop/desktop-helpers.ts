@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // The system dialogs answered by the test, as dialogs.test.ts stubs them, but in the running
 // main process: what each was asked is kept, and the next answer given (none: cancelled).
+import { basename } from 'node:path'
 import { expect, type ElectronApplication, type Page } from '@playwright/test'
+import { editor, fileMenuItem } from '../web/helpers'
 
 export interface Asked {
   kind: 'open' | 'save' | 'message'
@@ -98,4 +100,31 @@ export async function closeUpdateQuestion(page: Page): Promise<void> {
     .waitFor({ timeout: 10_000 })
     .then(() => question.locator('[data-close]').click())
     .catch(() => undefined)
+}
+
+/** `file` opened from Home through the stubbed open dialog, in Code & Text */
+export async function openText(app: ElectronApplication, page: Page, file: string) {
+  await answerDialogs(app, [file])
+  const home = page.getByRole('button', { name: 'Open or drop a file', exact: false })
+  if (await home.isVisible()) await home.click()
+  else await fileMenuItem(page, /^Open…/)
+  await expect(page.locator('.tab[aria-selected="true"]')).toContainText(basename(file, '.txt'))
+  return editor(page, 'code')
+}
+
+/** `file` opened and edited: its tab has unsaved changes */
+export async function editText(app: ElectronApplication, page: Page, file: string, text: string) {
+  const code = await openText(app, page, file)
+  await code.locator('.cm-line').last().click()
+  await page.keyboard.press('ControlOrMeta+End')
+  await page.keyboard.type(text)
+  await expect(page.locator('.tab.is-dirty', { hasText: basename(file) })).toHaveCount(1)
+}
+
+/** the unsaved-changes question, about `name`, answered with `button` */
+export async function answerClose(page: Page, name: string, button: string) {
+  const question = page.locator('#close-dialog')
+  await expect(question).toBeVisible()
+  await expect(question.locator('#close-message')).toContainText(name)
+  await question.getByRole('button', { name: button, exact: true }).click()
 }

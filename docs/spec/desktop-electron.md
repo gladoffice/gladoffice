@@ -420,7 +420,14 @@ maximized, fullScreen }`, the normal bounds, written whenever the window is aske
   Discard changes closes the tab and drops its recovery copy, so it does not come back at
   the next start; Cancel, or a save that fails or is cancelled, keeps the window open
   (tabs already handled stay closed). Once every unsaved tab is closed the session is
-  stored and the window waits for pending git versions (at most 10 s) and closes.
+  stored and the window waits for pending git versions (at most 10 s) and closes. Update
+  now quits the app the same way, so it asks too; after Cancel the verified update installs
+  at the next quit. A held close restores and focuses a minimised window, so its question is
+  seen; a tab whose save is running is asked once the save ends; a question that cannot be
+  loaded closes the window, and the recovery copies bring the changes back at the next start
+  (Tests: `Update now with an unsaved tab asks first: Cancel keeps the app, Discard changes
+installs`; `a question that cannot be asked closes the window, whose recovery copies keep
+the changes`).
 - **Agent confirmation** (step 6). The addon's `confirm({ title, message, allow, cancel })`
   is `dialog.showMessageBox` on the main window with those two buttons, Cancel the default
   and the Escape answer; only Allow answers true.

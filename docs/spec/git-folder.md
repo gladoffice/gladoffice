@@ -212,8 +212,9 @@ The interface never says git, repository, commit, branch or HEAD. It says **hist
   cancels the pending version only when that number covers it; without one it cancels
   nothing (`an outside save leaves a later edit's pending
 version`; `an edit between the capture and the mark keeps its own version`). A
-  page that never answers is closed by the app after 12 s; a reloaded page arms the guard
-  again.
+  page that never answers is closed by the app after 12 s (a page that answers asks about
+  unsaved changes for as long as the user takes: desktop-electron.md, Unsaved changes on
+  close); a reloaded page arms the guard again.
 - **The author** is git's `user.name` and `user.email` when the repository's or the user's
   git configuration has them; otherwise `GladOffice` with an empty e-mail address, for the
   commit and for its reflog alike (a machine with no git identity at all can turn history on).
