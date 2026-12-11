@@ -31,6 +31,7 @@ import { readMusicPackage } from '@gladoffice/music-core/package'
 // the strict check of kept instrument sounds, which the app loads on use
 import '@gladoffice/music-core/voice-check'
 import { encodeFlacAudio } from '@gladoffice/music-core/flac'
+import { lossyHeadroom } from '@gladoffice/music-core/synth/master'
 import { starterScore } from '@gladoffice/music/starter'
 import type {
   LibraryFiles,
@@ -455,6 +456,7 @@ export async function renderMusic(
       options.reference.mix,
       options.start,
     )
+  if (format === 'mp3' || format === 'm4a') lossyHeadroom(doc.master, buffer.left, buffer.right)
   let peak = 0
   let sum = 0
   for (const ch of [buffer.left, buffer.right])

@@ -129,3 +129,25 @@ export function applyMaster(
     right[i] = out(compressed(r, g))
   }
 }
+
+// MP3 and AAC encoders overshoot sample peaks by up to about half a dB, so a −1.5 dBFS
+// sample ceiling keeps the encoded file's true peak near −1 dBTP (synthesizer.md, Master)
+const LOSSY_CEILING = 10 ** (-1.5 / 20)
+const LOSSY_KNEE = 10 ** (-3.5 / 20)
+
+/**
+ * Before a lossy encode, with the limiter on: every sample above the knee bends softly
+ * under the ceiling, louder staying louder. Per sample, so a part's export equals the slice
+ * of the whole one.
+ */
+export function lossyHeadroom(master: Master, left: Float32Array, right: Float32Array): void {
+  if (!master.limiter) return
+  const room = LOSSY_CEILING - LOSSY_KNEE
+  for (const channel of [left, right])
+    for (let i = 0; i < channel.length; i++) {
+      const x = channel[i]!
+      const level = Math.abs(x)
+      if (level > LOSSY_KNEE)
+        channel[i] = Math.sign(x) * (LOSSY_KNEE + room * Math.tanh((level - LOSSY_KNEE) / room))
+    }
+}

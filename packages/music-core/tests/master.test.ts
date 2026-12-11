@@ -15,6 +15,7 @@ import {
   type NoteEvent,
   type StereoBuffer,
 } from '../src'
+import { lossyHeadroom } from '../src/synth/master'
 
 const SR = 44_100
 const BAR = 2 // seconds: 4/4 at 120 BPM
@@ -207,5 +208,20 @@ describe('music master compression', () => {
         (issue) => issue.scope === 'master' && issue.parameter === 'compression',
       ),
     ).toBe(true)
+  })
+
+  it('a lossy export with the limiter on keeps its samples under -1.5 dBFS', () => {
+    const ceiling = 10 ** (-1.5 / 20)
+    const quiet = 10 ** (-6 / 20)
+    const make = () => [Float32Array.from([1, -0.99, 0.9, quiet]), Float32Array.from([-1, 0, 0, 0])]
+    const [left, right] = make()
+    lossyHeadroom({ ...newScore().master, limiter: true }, left!, right!)
+    for (const x of [...left!, ...right!]) expect(Math.abs(x)).toBeLessThanOrEqual(ceiling)
+    // louder stays louder, and a sample under the knee is unchanged
+    expect(left![0]).toBeGreaterThan(left![2]!)
+    expect(left![3]).toBe(Math.fround(quiet))
+    const [rawLeft, rawRight] = make()
+    lossyHeadroom({ ...newScore().master, limiter: false }, rawLeft!, rawRight!)
+    expect(rawLeft![0]).toBe(1)
   })
 })
