@@ -45,6 +45,23 @@ describe('map ops', () => {
     expect(JSON.stringify(missing)).toContain('No place called \\"Atlantis\\"')
   })
 
+  it('removeMapRoute removes the route and keeps its places', () => {
+    const r = ok(
+      run([
+        { op: 'addMap', page: 0, id: 'm' },
+        { op: 'addMapRoute', id: 'm', from: 'Paris', to: 'Rome' },
+        { op: 'removeMapRoute', id: 'm', from: 'Paris', to: 'Rome' },
+      ]),
+    )
+    expect(mapIn(r).map!.routes).toBeUndefined()
+    expect(mapIn(r).map!.places!.map((p) => p.name)).toEqual(['Paris', 'Rome'])
+    const missing = run([
+      { op: 'addMap', page: 0, id: 'm' },
+      { op: 'removeMapRoute', id: 'm', from: 'Paris', to: 'Rome' },
+    ])
+    expect(JSON.stringify(missing)).toContain('the map has no route')
+  })
+
   it('addMapRoute adds the places it needs', () => {
     const r = ok(
       run([
