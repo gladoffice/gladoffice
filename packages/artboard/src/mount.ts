@@ -902,7 +902,13 @@ export async function mountEditor(
         if (told.notes.length) {
           const { videoNotice } = await import('./components/dialogs/export-formats')
           const { notes, simplified, skipped, ext } = told
-          const text = videoNotice(notes, simplified, skipped, ext, format === 'mp4' ? 'mp4' : 'webm')
+          const text = videoNotice(
+            notes,
+            simplified,
+            skipped,
+            ext,
+            format === 'mp4' ? 'mp4' : 'webm',
+          )
           if (text !== t('Exported')) motionNotice = text
         }
       } else if (format === 'hyperframes' && playsAsVideo(kind)) {

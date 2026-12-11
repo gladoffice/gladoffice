@@ -277,9 +277,7 @@ describe('desktop bridge channel', () => {
     await channel.send('{"v":1,"type":"welcome","session":"d1"}\n')
     const sent = calls.at(-1)!
     expect(sent.command).toBe('bridge_send')
-    expect(new TextDecoder().decode(sent.body)).toBe(
-      '{"v":1,"type":"welcome","session":"d1"}\n',
-    )
+    expect(new TextDecoder().decode(sent.body)).toBe('{"v":1,"type":"welcome","session":"d1"}\n')
   })
 })
 

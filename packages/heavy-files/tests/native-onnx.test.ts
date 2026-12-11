@@ -270,9 +270,7 @@ describe('the page serves a worker its native calls', () => {
     for (const id of [1, 2, 3]) await callOn(port!, id, 'native_onnx_load', {})
     await callOn(port!, 4, 'native_onnx_release', { session: 2 })
     const released = () =>
-      invoke.mock.calls
-        .filter(([cmd]) => cmd === 'native_onnx_release')
-        .map(([, , meta]) => meta)
+      invoke.mock.calls.filter(([cmd]) => cmd === 'native_onnx_release').map(([, , meta]) => meta)
     expect(released()).toEqual([{ session: 2 }])
     page.dispatchEvent(new Event('pagehide'))
     await vi.waitFor(() =>

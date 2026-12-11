@@ -31,9 +31,7 @@
     "shortDescription": "Free office suite: documents, spreadsheets, presentations, PDF and design",
     "longDescription": "GladOffice is a free, open-source office suite that works on your own files with no account and no tracking. AI is optional: your own provider key, or your own AI subscription through MCP or the command line.",
     "license": "Apache-2.0 AND MIT",
-    "icon": [
-      "../../desktop/icons/icon.png"
-    ],
+    "icon": ["../../desktop/icons/icon.png"],
     "fileAssociations": []
   }
 }

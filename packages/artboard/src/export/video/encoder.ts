@@ -237,10 +237,7 @@ export interface FrameSink {
 }
 
 /** The video track's encoding options. */
-function videoSourceOptions<Q>(
-  choice: Extract<EncoderChoice, { kind: 'webcodecs' }>,
-  bitrate: Q,
-) {
+function videoSourceOptions<Q>(choice: Extract<EncoderChoice, { kind: 'webcodecs' }>, bitrate: Q) {
   return {
     codec: choice.codec,
     bitrate,

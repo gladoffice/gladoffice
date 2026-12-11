@@ -5,7 +5,9 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 
-const config = JSON.parse(readFileSync(new URL('../electron-builder.json', import.meta.url), 'utf8'))
+const config = JSON.parse(
+  readFileSync(new URL('../electron-builder.json', import.meta.url), 'utf8'),
+)
 
 test('macOS declares the four document folders as packages', () => {
   const declared = config.mac.extendInfo.UTExportedTypeDeclarations.map((type) => ({

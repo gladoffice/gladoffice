@@ -243,8 +243,7 @@ function generateNativeNotices({ root = defaultRoot, target, output, manifest } 
   root = resolve(root)
   const cargo = process.env.CARGO || 'cargo'
   const rustc = process.env.RUSTC || 'rustc'
-  target ||=
-    process.env.CARGO_BUILD_TARGET || run(rustc, ['-vV'], root).match(/^host: (.+)$/m)?.[1]
+  target ||= process.env.CARGO_BUILD_TARGET || run(rustc, ['-vV'], root).match(/^host: (.+)$/m)?.[1]
   manifest = resolve(manifest || join(root, 'apps/desktop/native/node/Cargo.toml'))
   const metadata = JSON.parse(
     run(

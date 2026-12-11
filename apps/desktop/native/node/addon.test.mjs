@@ -51,7 +51,9 @@ function gateCommands() {
   const source = readFileSync(join(here, '../../electron/commands.ts'), 'utf8')
   const table = source.slice(source.indexOf('export const COMMANDS'))
   const entries = table.matchAll(/^ {2}([a-z0-9_]+): (\{[^\n]*\}|\{\n[\s\S]*?\n {2}\}),?$/gm)
-  return [...entries].filter(([, , body]) => !body.includes('electron: true')).map(([, name]) => name)
+  return [...entries]
+    .filter(([, , body]) => !body.includes('electron: true'))
+    .map(([, name]) => name)
 }
 
 test('the addon exports every command the gate hands it and every native command', () => {
