@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-wtc2-prelude-6",
+  "name": "Prelude in D minor — The Well-Tempered Clavier II, BWV 875",
+  "popularity": 15,
+  "verification": "single-source",
+  "work": "Prelude in D minor, The Well-Tempered Clavier Book II, BWV 875",
+  "composer": "Johann Sebastian Bach",
+  "description": "A stormy keyboard prelude for harpsichord in D minor, racing triplet runs passed between the hands. Good for energetic study or dramatic moments.",
+  "sourceNote": "Prelude in D minor, The Well-Tempered Clavier Book II, BWV 875. Harp 1, Harp 2. From PDMX v9 / MuseScore 130951; BWV 875 The Well-Tempered Clavier Part II Praeludium VI; archive mxl/14/15/QmWds6L9oVcjNixYVdb7UFLWvNUh1nKXPFqVseXNWZtCzY.mxl (CC0).",
+  "style": "baroque",
+  "key": "D minor",
+  "moods": ["energetic", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/bach-wtc2-prelude-6.gladmusic"
+}

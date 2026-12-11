@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-mass-b-minor-qui-tollis",
+  "name": "Qui tollis peccata mundi — Mass in B minor, BWV 232",
+  "popularity": 25,
+  "verification": "curated",
+  "work": "Mass in B minor, BWV 232, Gloria: Qui tollis peccata mundi",
+  "composer": "Johann Sebastian Bach",
+  "description": "A solemn, pleading chorus for four-part choir with two flutes, strings and harpsichord continuo, in a slow, sighing minor key. Good for reflection or sacred settings.",
+  "sourceNote": "Mass in B minor, BWV 232, Gloria: Qui tollis peccata mundi. Traverso 1, Traverso 2, Violin 1, Violin 2, Viola, Soprano, Alto, Tenor, Bass, Violoncello, Continuo. From OpenScore Orchestra / Hauptstimme; Bach_BWV.232_07b.mxl; CC0 score layer only, textual annotation layers excluded (CC0).",
+  "style": "baroque",
+  "key": "B minor",
+  "moods": ["calm", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/bach-mass-b-minor-qui-tollis.gladmusic"
+}

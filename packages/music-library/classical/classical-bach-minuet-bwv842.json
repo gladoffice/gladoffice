@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-minuet-bwv842",
+  "name": "Minuet in G minor, BWV 842",
+  "popularity": 15,
+  "verification": "single-source",
+  "work": "Minuet in G minor, BWV 842",
+  "composer": "Johann Sebastian Bach",
+  "description": "A short teaching minuet for piano in G minor, simple and gently wistful. Good for beginners' practice or a quiet background.",
+  "sourceNote": "Minuet in G minor, BWV 842. Piano 1, Piano 2. From PDMX v9 / MuseScore 29850; Menuet g-Moll (BWV 842); archive mxl/10/14/QmSCiwAKoRY8r6EsmBqzJhvdyYTP5EqQnN3gdNAMfELbzw.mxl (CC0).",
+  "style": "baroque",
+  "key": "G minor",
+  "moods": ["flowing", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk2/bach-minuet-bwv842.gladmusic"
+}

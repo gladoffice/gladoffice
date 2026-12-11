@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-wtc1-prelude-12",
+  "name": "Prelude in F minor — The Well-Tempered Clavier I, BWV 857",
+  "popularity": 18,
+  "verification": "single-source",
+  "work": "Prelude in F minor, The Well-Tempered Clavier Book I, BWV 857",
+  "composer": "Johann Sebastian Bach",
+  "description": "A short, sombre keyboard prelude for harpsichord in F minor, its voices sighing over a steady bass. Suits quiet study or reflective moments.",
+  "sourceNote": "Prelude in F minor, The Well-Tempered Clavier Book I, BWV 857. Harp 1, Harp 2. From PDMX v9 / MuseScore 130862; BWV 857 The Well-Tempered Clavier Part I Praeludium XII; archive mxl/13/14/QmVCcUidGrhVfmAKewnDPcy3wtNHpTMMMmFXby73swG3ev.mxl (CC0).",
+  "style": "baroque",
+  "key": "F minor",
+  "moods": ["flowing", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/bach-wtc1-prelude-12.gladmusic"
+}

@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-paganini-caprice-16",
+  "name": "Caprice No. 16 in G minor, Op. 1",
+  "popularity": 25,
+  "verification": "single-source",
+  "work": "24 Caprices for Solo Violin, Op. 1, No. 16 in G minor",
+  "composer": "Niccolò Paganini",
+  "description": "A fiery, headlong study for solo violin in G minor, driven by restless running notes. Good for intense, dramatic moments.",
+  "sourceNote": "24 Caprices for Solo Violin, Op. 1, No. 16 in G minor. Violin. From PDMX v9 / MuseScore 5502689; Solo Violin Caprice No. 16 in G Minor - N. Paganini Op. 1 No. 16; archive mxl/17/3/QmZ4juQpXtHVJStEFs1bKSMGgXXpKZKNqGU58Hu1xhQ3Ed.mxl (CC0).",
+  "style": "romantic",
+  "key": "G minor",
+  "moods": ["energetic", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk2/paganini-caprice-16.gladmusic"
+}

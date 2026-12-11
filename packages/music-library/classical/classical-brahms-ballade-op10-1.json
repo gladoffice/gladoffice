@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-ballade-op10-1",
+  "name": "Edward Ballade — Ballade in D minor, Op. 10 No. 1",
+  "popularity": 30,
+  "verification": "single-source",
+  "work": "Ballade in D minor, Op. 10 No. 1 (Edward)",
+  "composer": "Johannes Brahms",
+  "description": "A dark, narrative ballade for piano in D minor, stark open chords building to a stormy middle. Good for brooding or dramatic scenes.",
+  "sourceNote": "Ballade in D minor, Op. 10 No. 1 (Edward). Grand Piano 1, Grand Piano 2. From PDMX v9 / MuseScore 6348501; Brahms - Ballade Op 10 No 1; archive mxl/4/25/QmeiQHfME19zDJRRtzk4cWwxtqY4wWMug36kMbrb97gu3S.mxl (CC0).",
+  "style": "romantic",
+  "key": "D minor",
+  "moods": ["flowing", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk5/brahms-ballade-op10-1.gladmusic"
+}

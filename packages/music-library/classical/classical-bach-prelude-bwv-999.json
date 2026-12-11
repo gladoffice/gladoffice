@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-prelude-bwv-999",
+  "name": "Prelude in C minor, BWV 999",
+  "popularity": 40,
+  "verification": "single-source",
+  "work": "Prelude in C minor, BWV 999",
+  "composer": "Johann Sebastian Bach",
+  "description": "A short prelude in C minor played on keyboard, built from rippling broken chords over a moving bass. Good for study or a pensive background.",
+  "sourceNote": "Prelude in C minor, BWV 999. Piano 1, Piano 2. From PDMX v9 / MuseScore 4526; Prelude in C minor - BWV 999 - Bach; archive mxl/4/16/QmeDoXZNneuM5tn1Qvv8oVYRWWStjZ2tuodvctXRsBppN8.mxl (CC0).",
+  "style": "baroque",
+  "key": "C minor",
+  "moods": ["flowing", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/bach-prelude-bwv-999.gladmusic"
+}

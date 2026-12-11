@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-wtc2-prelude-12",
+  "name": "Prelude in F minor — The Well-Tempered Clavier II, BWV 881",
+  "popularity": 20,
+  "verification": "single-source",
+  "work": "Prelude in F minor, The Well-Tempered Clavier Book II, BWV 881",
+  "composer": "Johann Sebastian Bach",
+  "description": "A tender keyboard prelude for harpsichord in F minor, built on gentle sighing figures in two halves. Suits calm, reflective listening.",
+  "sourceNote": "Prelude in F minor, The Well-Tempered Clavier Book II, BWV 881. Harp 1, Harp 2. From PDMX v9 / MuseScore 131072; BWV 881 The Well-Tempered Clavier Part II Praeludium XII; archive mxl/15/26/QmXjRRKcNoVp6CUqYuwqU3C6JWjwgE6ewmKqPkF4LVtDAu.mxl (CC0).",
+  "style": "baroque",
+  "key": "F minor",
+  "moods": ["flowing", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/bach-wtc2-prelude-12.gladmusic"
+}

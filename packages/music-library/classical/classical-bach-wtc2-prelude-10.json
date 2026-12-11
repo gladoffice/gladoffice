@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-wtc2-prelude-10",
+  "name": "Prelude in E minor — The Well-Tempered Clavier II, BWV 879",
+  "popularity": 11,
+  "verification": "single-source",
+  "work": "Prelude in E minor, The Well-Tempered Clavier Book II, BWV 879",
+  "composer": "Johann Sebastian Bach",
+  "description": "A restless two-voice keyboard prelude for harpsichord in E minor, in two repeated halves of busy counterpoint. Good for study or focused work.",
+  "sourceNote": "Prelude in E minor, The Well-Tempered Clavier Book II, BWV 879. Harp 1, Harp 2. From PDMX v9 / MuseScore 131067; BWV 879 The Well-Tempered Clavier Part II Praeludium X; archive mxl/15/53/QmXX3myyCDPBpB6dLb9HWh3oFiRZ6RT2JUvNn1V5kxGqUG.mxl (CC0).",
+  "style": "baroque",
+  "key": "E minor",
+  "moods": ["flowing", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/bach-wtc2-prelude-10.gladmusic"
+}

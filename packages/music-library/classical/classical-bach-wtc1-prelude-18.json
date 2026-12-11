@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-wtc1-prelude-18",
+  "name": "Prelude in G-sharp minor — The Well-Tempered Clavier I, BWV 863",
+  "popularity": 11,
+  "verification": "single-source",
+  "work": "Prelude in G-sharp minor, The Well-Tempered Clavier Book I, BWV 863",
+  "composer": "Johann Sebastian Bach",
+  "description": "A gentle, wistful keyboard prelude for harpsichord in G-sharp minor, three voices weaving a quiet invention. Suits reflective listening or study.",
+  "sourceNote": "Prelude in G-sharp minor, The Well-Tempered Clavier Book I, BWV 863. Harp 1, Harp 2. From PDMX v9 / MuseScore 130874; BWV 863 The Well-Tempered Clavier Part I Praeludium XVIII; archive mxl/3/42/QmdsTzXm2PUKaFghMd5j41z1AvW1kH7jHyzjGxBUe1tNGi.mxl (CC0).",
+  "style": "baroque",
+  "key": "G# minor",
+  "moods": ["flowing", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/bach-wtc1-prelude-18.gladmusic"
+}

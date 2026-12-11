@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-invention-2",
+  "name": "Two-part Invention No. 2 in C minor, BWV 773",
+  "popularity": 40,
+  "verification": "single-source",
+  "work": "Invention No. 2 in C minor, BWV 773",
+  "composer": "Johann Sebastian Bach",
+  "description": "A brisk two-part invention for piano in C minor, its voices chasing each other in close imitation. Good for study or a focused background.",
+  "sourceNote": "Invention No. 2 in C minor, BWV 773. Piano 1, Piano 2. From PDMX v9 / MuseScore 164278; Invention No 2 in C minor BWV 773; archive mxl/1/25/QmbiAR39MwcS4vsoNaQAN4XySnFyecbf2RUsNCEWCSV1t2.mxl (CC0).",
+  "style": "baroque",
+  "key": "C minor",
+  "moods": ["calm", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/bach-invention-2.gladmusic"
+}

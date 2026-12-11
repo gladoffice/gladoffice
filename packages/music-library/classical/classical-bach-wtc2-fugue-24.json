@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-wtc2-fugue-24",
+  "name": "Fugue in B minor — The Well-Tempered Clavier II, BWV 893",
+  "popularity": 12,
+  "verification": "single-source",
+  "work": "Fugue in B minor, The Well-Tempered Clavier Book II, BWV 893",
+  "composer": "Johann Sebastian Bach",
+  "description": "A lively three-voice fugue for harpsichord in B minor, its running subject passed briskly between the voices. Good for study or focused listening.",
+  "sourceNote": "Fugue in B minor, The Well-Tempered Clavier Book II, BWV 893. Harp 1, Harp 2. From PDMX v9 / MuseScore 131097; BWV 893 The Well-Tempered Clavier Part II Fuga XXIV; archive mxl/1/0/Qmb1iJwSXd9ahWao7JQb1vRmEDkjaSgkT4mKrkhM74z5vz.mxl (CC0).",
+  "style": "baroque",
+  "key": "B minor",
+  "moods": ["flowing", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/bach-wtc2-fugue-24.gladmusic"
+}

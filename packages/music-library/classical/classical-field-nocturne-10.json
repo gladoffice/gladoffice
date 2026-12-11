@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-field-nocturne-10",
+  "name": "Nocturne No. 10 in E minor",
+  "popularity": 15,
+  "verification": "single-source",
+  "work": "Nocturne No. 10 in E minor",
+  "composer": "John Field",
+  "description": "A short, songlike piano nocturne in E minor, its melody singing over a gently rocking accompaniment. Suits quiet evenings and reflective scenes.",
+  "sourceNote": "Nocturne No. 10 in E minor. Piano 1, Piano 2. From PDMX v9 / MuseScore 5691777; John Field Nocturne No. 10; archive mxl/7/28/QmPkG1VhfKffMLuUcNxLULkSZzXuRU24vwpqZEx37GnwFM.mxl (CC0).",
+  "style": "romantic",
+  "key": "E minor",
+  "moods": ["flowing", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk2/field-nocturne-10.gladmusic"
+}

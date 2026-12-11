@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-scarlatti-sonata-k98",
+  "name": "Sonata in E minor, K. 98",
+  "popularity": 10,
+  "verification": "single-source",
+  "work": "Keyboard Sonata in E minor, K. 98",
+  "composer": "Domenico Scarlatti",
+  "description": "A fiery keyboard sonata for harpsichord in E minor with rapid, Spanish-tinged figures. Good for study or an energetic background.",
+  "sourceNote": "Keyboard Sonata in E minor, K. 98. Clavicémbalo 1, Clavicémbalo 2. From PDMX v9 / MuseScore 5123119; Domenico Scarlatti - Sonata K. 98; archive mxl/8/23/QmQhzUSydUnjxi2oWuPA5d6XPY4Sqpp81q8TwUt8r45ZrE.mxl (CC0).",
+  "style": "baroque",
+  "key": "E minor",
+  "moods": ["energetic", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk3/scarlatti-sonata-k98.gladmusic"
+}

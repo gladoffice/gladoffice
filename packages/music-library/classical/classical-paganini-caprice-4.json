@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-paganini-caprice-4",
+  "name": "Caprice No. 4 in C minor, Op. 1",
+  "popularity": 18,
+  "verification": "single-source",
+  "work": "24 Caprices for Solo Violin, Op. 1, No. 4 in C minor",
+  "composer": "Niccolò Paganini",
+  "description": "A dark, virtuosic caprice for solo violin in C minor, full of double stops and octaves around a brilliant middle section. Suits recitals and dramatic scenes.",
+  "sourceNote": "24 Caprices for Solo Violin, Op. 1, No. 4 in C minor. Violin. From PDMX v9 / MuseScore 5362196; Solo Violin Caprice No. 4 in C Minor - N. Paganini Op. 1 No. 4; archive mxl/0/15/QmadY83jimBurdAJyzGZFVzFsQ8ivbCuQfHBq38ozB1JHo.mxl (CC0).",
+  "style": "romantic",
+  "key": "C minor",
+  "moods": ["calm", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk2/paganini-caprice-4.gladmusic"
+}

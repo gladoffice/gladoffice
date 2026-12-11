@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-wtc1-fugue-4",
+  "name": "Fugue in C-sharp minor — The Well-Tempered Clavier I, BWV 849",
+  "popularity": 24,
+  "verification": "single-source",
+  "work": "Fugue in C-sharp minor, The Well-Tempered Clavier Book I, BWV 849",
+  "composer": "Johann Sebastian Bach",
+  "description": "A solemn five-voice fugue for harpsichord in C-sharp minor, slow and grave, its themes gathering in rich, dense counterpoint. Suits deep, focused listening.",
+  "sourceNote": "Fugue in C-sharp minor, The Well-Tempered Clavier Book I, BWV 849. Harp 1, Harp 2. From PDMX v9 / MuseScore 130836; BWV 849 The Well-Tempered Clavier Part I Fuga IV; archive mxl/12/54/QmUyGsrj3pcCseR98KHT6zR3cNiyHk23qdxSnV4SmLN5gp.mxl (CC0).",
+  "style": "baroque",
+  "key": "C# minor",
+  "moods": ["energetic", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/bach-wtc1-fugue-4.gladmusic"
+}

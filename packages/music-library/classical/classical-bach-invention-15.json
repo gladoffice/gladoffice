@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-invention-15",
+  "name": "Two-part Invention No. 15 in B minor, BWV 786",
+  "popularity": 28,
+  "verification": "single-source",
+  "work": "Invention No. 15 in B minor, BWV 786",
+  "composer": "Johann Sebastian Bach",
+  "description": "A compact two-part invention for piano in B minor, its voices trading a crisp, searching figure. Good for study or a focused background.",
+  "sourceNote": "Invention No. 15 in B minor, BWV 786. Flügel 1, Flügel 2. From PDMX v9 / MuseScore 6262678; J. S. Bach - Invention No. 15 in B-minor BWV 786 (real audio); archive mxl/10/28/QmSkpv88AXBwfQVSki4Lja1uAi1SiabTExoBT7fJmkVgyd.mxl (CC0).",
+  "style": "baroque",
+  "key": "B minor",
+  "moods": ["calm", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/bach-invention-15.gladmusic"
+}

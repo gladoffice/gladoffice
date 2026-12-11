@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-vivaldi-cello-sonata-rv44-i",
+  "name": "Cello Sonata in A minor, RV 44, I Largo",
+  "popularity": 15,
+  "verification": "single-source",
+  "work": "Cello Sonata in A minor, RV 44, I Largo",
+  "composer": "Antonio Vivaldi",
+  "description": "A slow, expressive largo for cello and continuo in A minor, its long lines singing over a walking bass. Good for reflective or melancholy moments.",
+  "sourceNote": "Cello Sonata in A minor, RV 44, I Largo. Cello, Continuo. From PDMX v9 / MuseScore 6054332; A. Vivaldi Cello Sonata in A Minor RV44 I. Largo; archive mxl/17/31/QmZmeWApcD9Kgv9D3vHAPuSUoqtXVDSZibDNiZ7HrXojkD.mxl (CC0).",
+  "style": "baroque",
+  "key": "A minor",
+  "moods": ["calm", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk3/vivaldi-cello-sonata-rv44-i.gladmusic"
+}

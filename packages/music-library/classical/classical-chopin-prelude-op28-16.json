@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-chopin-prelude-op28-16",
+  "name": "Prelude in B-flat minor, Op. 28 No. 16",
+  "popularity": 32,
+  "verification": "single-source",
+  "work": "Prelude in B-flat minor, Op. 28 No. 16",
+  "composer": "Frédéric Chopin",
+  "description": "A breathless piano prelude in B-flat minor, a whirlwind of right-hand runs over driving chords. Good for frantic, intense scenes.",
+  "sourceNote": "Prelude in B-flat minor, Op. 28 No. 16. 鋼琴 1, 鋼琴 2. From PDMX v9 / MuseScore 6254698; Frédéric Chopin: Prelude in B-flat minor Op.28 No.16; archive mxl/2/39/QmcQoygH7hjNEjjC1zEwfc6AZm9tAGMrb2wbxLiCphymsP.mxl (CC0).",
+  "style": "romantic",
+  "key": "Bb minor",
+  "moods": ["energetic", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk5/chopin-prelude-op28-16.gladmusic"
+}

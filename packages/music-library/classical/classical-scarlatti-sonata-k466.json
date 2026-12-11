@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-scarlatti-sonata-k466",
+  "name": "Sonata in F minor, K. 466",
+  "popularity": 28,
+  "verification": "single-source",
+  "work": "Keyboard Sonata in F minor, K. 466",
+  "composer": "Domenico Scarlatti",
+  "description": "A slow, tender keyboard sonata for piano in F minor, its singing melody full of gentle sighs. Good for intimate, melancholy scenes.",
+  "sourceNote": "Keyboard Sonata in F minor, K. 466. Piano 1, Piano 2. From PDMX v9 / MuseScore 6218482; Sonata in F minor K.466; archive mxl/4/23/QmehRJG4tnRbyuBKzG1hPFtGmfJiV9FSpm5Q7D5Rn8Jvua.mxl (CC0).",
+  "style": "baroque",
+  "key": "F minor",
+  "moods": ["calm", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk2/scarlatti-sonata-k466.gladmusic"
+}

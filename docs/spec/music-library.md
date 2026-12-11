@@ -406,7 +406,10 @@ record, the file `meta.transcription.record` links to. Ids start with `classical
   key when the source gives no mode (Moonlight Sonata's four sharps came out as E major),
   and a few lost the signature. `key` in the meta names the opening key ("C# minor"); the
   record's `presentation` lists it as `{ field: "key", from, to, why }` with the source's
-  name, and the script refuses a `key` the record does not list. Only the score's opening
+  name, and the script refuses a `key` the record does not list. The bulk import sets it
+  itself when the title names a minor key whose signature the score carries and the last
+  bar's bass is that key's tonic (`titledMinorKey`); a title in a minor key that fails
+  either test gets a `key` in its job only after a look at the notes. Only the score's opening
   key changes (`global.key`, the signature drawn and the catalogue's key); the notes and
   later key changes stay as encoded. The broad moods follow the corrected mode and the
   main tempo (the facet table's `bpm`).

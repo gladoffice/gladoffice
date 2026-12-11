@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-handel-fugue-hwv609",
+  "name": "Fugue in A minor, HWV 609",
+  "popularity": 8,
+  "verification": "single-source",
+  "work": "Fugue in A minor, HWV 609 (Six Fugues or Voluntaries)",
+  "composer": "George Frideric Handel",
+  "description": "A sturdy organ fugue in A minor, its energetic subject driving through every voice. Good for study or a grand, focused background.",
+  "sourceNote": "Fugue in A minor, HWV 609 (Six Fugues or Voluntaries). Organo. From PDMX v9 / MuseScore 4847289; G. F. Handel: Fugue in A minor HWV 609; archive mxl/8/38/QmQqnAP6Ntv7vxj8GT9iaRN12pL9qXLdxjYcdj3V8Jck2i.mxl (CC0).",
+  "style": "baroque",
+  "key": "A minor",
+  "moods": ["calm", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk4/handel-fugue-hwv609.gladmusic"
+}

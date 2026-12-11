@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-little-prelude-bwv938",
+  "name": "Little Prelude in E minor, BWV 938",
+  "popularity": 15,
+  "verification": "single-source",
+  "work": "Little Prelude in E minor, BWV 938",
+  "composer": "Johann Sebastian Bach",
+  "description": "A short keyboard prelude for harpsichord in E minor, with running triplet lines in two voices. Good for study or a brisk background.",
+  "sourceNote": "Little Prelude in E minor, BWV 938. Harpsichord 1, Harpsichord 2. From PDMX v9 / MuseScore 131308; BWV 938 Little Prelude in E minor; archive mxl/1/31/QmbmzVJV6LUxhugngRqfrrBVbarTrQwdNhKyp9uwQzAKFZ.mxl (CC0).",
+  "style": "baroque",
+  "key": "E minor",
+  "moods": ["flowing", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk2/bach-little-prelude-bwv938.gladmusic"
+}

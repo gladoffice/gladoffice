@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-wtc2-prelude-22",
+  "name": "Prelude in B-flat minor — The Well-Tempered Clavier II, BWV 891",
+  "popularity": 13,
+  "verification": "single-source",
+  "work": "Prelude and Fugue in B-flat minor, BWV 891, Prelude",
+  "composer": "Johann Sebastian Bach",
+  "description": "A serious three-voice harpsichord prelude in B-flat minor, its lines weaving in earnest imitation. Good for study or a focused background.",
+  "sourceNote": "Prelude and Fugue in B-flat minor, BWV 891, Prelude. Harp 1, Harp 2. From PDMX v9 / MuseScore 131092; BWV 891 The Well-Tempered Clavier Part II Praeludium XXII; archive mxl/2/4/Qmc5xsyUa57MQNM5ekvRHcyRxjWy1kngCGxV57GwirRbUX.mxl (CC0).",
+  "style": "baroque",
+  "key": "Bb minor",
+  "moods": ["energetic", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/bach-wtc2-prelude-22.gladmusic"
+}

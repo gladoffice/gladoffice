@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-waltz-op39-9",
+  "name": "Waltz in D minor, Op. 39 No. 9",
+  "popularity": 15,
+  "verification": "single-source",
+  "work": "Waltzes, Op. 39, No. 9 in D minor (piano four hands)",
+  "composer": "Johannes Brahms",
+  "description": "A short, wistful waltz for piano four hands in D minor, tender and swaying. Suits quiet listening or a gentle background.",
+  "sourceNote": "Waltzes, Op. 39, No. 9 in D minor (piano four hands). Primo Secondo 1, Primo Secondo 2, Primo Secondo 3, Primo Secondo 4. From PDMX v9 / MuseScore 6344963; Brahms op. 39 n9; archive mxl/7/6/QmP72hCMtEN3AhRVvLodL3zak9gsktuiLJptYcwuv8p88p.mxl (CC0).",
+  "style": "romantic",
+  "key": "D minor",
+  "moods": ["energetic", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk3/brahms-waltz-op39-9.gladmusic"
+}

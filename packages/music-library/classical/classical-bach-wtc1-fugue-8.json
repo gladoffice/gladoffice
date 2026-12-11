@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-wtc1-fugue-8",
+  "name": "Fugue in D-sharp minor — The Well-Tempered Clavier I, BWV 853",
+  "popularity": 22,
+  "verification": "single-source",
+  "work": "Prelude and Fugue in E-flat minor / D-sharp minor, BWV 853, Fugue",
+  "composer": "Johann Sebastian Bach",
+  "description": "A grave, learned three-voice fugue for harpsichord in D-sharp minor, its subject inverted and stretched as it builds. Good for study or deep concentration.",
+  "sourceNote": "Prelude and Fugue in E-flat minor / D-sharp minor, BWV 853, Fugue. Harp 1, Harp 2. From PDMX v9 / MuseScore 130846; BWV 853 The Well-Tempered Clavier Part I Fuga VIII; archive mxl/12/25/QmUitcaAv7nq2FgUYqucPRta6a3qaWt5Sa2d37C8aP4R8s.mxl (CC0).",
+  "style": "baroque",
+  "key": "D# minor",
+  "moods": ["flowing", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/bach-wtc1-fugue-8.gladmusic"
+}

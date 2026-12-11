@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-wtc2-prelude-18",
+  "name": "Prelude in G-sharp minor — The Well-Tempered Clavier II, BWV 887",
+  "popularity": 12,
+  "verification": "single-source",
+  "work": "Prelude and Fugue in G-sharp minor, BWV 887, Prelude",
+  "composer": "Johann Sebastian Bach",
+  "description": "A two-part harpsichord prelude in G-sharp minor with sighing figures and soft echoes. Good for study or a wistful background.",
+  "sourceNote": "Prelude and Fugue in G-sharp minor, BWV 887, Prelude. Harp 1, Harp 2. From PDMX v9 / MuseScore 131084; BWV 887 The Well-Tempered Clavier Part II Praeludium XVIII; archive mxl/8/8/QmQ9MWwC8sQA5gPokkEJ7W5dDXgnNipG439Wv5N5KJP5BS.mxl (CC0).",
+  "style": "baroque",
+  "key": "G# minor",
+  "moods": ["flowing", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/bach-wtc2-prelude-18.gladmusic"
+}

@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-wtc1-prelude-22",
+  "name": "Prelude in B-flat minor — The Well-Tempered Clavier I, BWV 867",
+  "popularity": 22,
+  "verification": "single-source",
+  "work": "Prelude and Fugue in B-flat minor, BWV 867, Prelude",
+  "composer": "Johann Sebastian Bach",
+  "description": "A grave, slow harpsichord prelude in B-flat minor with dense, mournful chords. Good for quiet reflection or a sombre background.",
+  "sourceNote": "Prelude and Fugue in B-flat minor, BWV 867, Prelude. Harp 1, Harp 2. From PDMX v9 / MuseScore 130882; BWV 867 The Well-Tempered Clavier Part I Praeludium XXII; archive mxl/11/33/QmTnHpSCM6QRR3L8p77L2QeoMzx48JGfGvPAWABcy1Xryd.mxl (CC0).",
+  "style": "baroque",
+  "key": "Bb minor",
+  "moods": ["flowing", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/bach-wtc1-prelude-22.gladmusic"
+}

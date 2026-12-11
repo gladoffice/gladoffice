@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-scriabin-etude-op2-1",
+  "name": "Étude in C-sharp minor, Op. 2 No. 1",
+  "popularity": 42,
+  "verification": "single-source",
+  "work": "Étude in C-sharp minor, Op. 2 No. 1",
+  "composer": "Alexander Scriabin",
+  "description": "A brooding, songlike étude for piano in C-sharp minor, with a rich chordal melody over a deep bass. Suits melancholy or reflective moments.",
+  "sourceNote": "Étude in C-sharp minor, Op. 2 No. 1. Piano 1, Piano 2. From PDMX v9 / MuseScore 6053837; Scriabin - Etude in C minor Op.2 No.1; archive mxl/8/0/QmQ1oAyujgC9hJiDj1w3zmLDoXW3x7WqxuSjDW5amuYLv3.mxl (CC0).",
+  "style": "romantic",
+  "key": "C# minor",
+  "moods": ["flowing", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk5/scriabin-etude-op2-1.gladmusic"
+}
