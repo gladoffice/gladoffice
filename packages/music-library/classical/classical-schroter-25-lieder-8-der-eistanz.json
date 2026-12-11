@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schroter-25-lieder-8-der-eistanz",
+  "name": "25 Lieder, No. 8 Der Eistanz",
+  "popularity": 3,
+  "verification": "curated",
+  "work": "25 Lieder, No. 8 Der Eistanz",
+  "composer": "Corona Schröter",
+  "description": "A short German song for voice and piano about a dance on the ice, lively and light. Words by Johann Gottfried Herder.",
+  "sourceNote": "25 Lieder, No. 8 Der Eistanz. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Schröter,_Corona/25_Lieder/08_Der_Eistanz/lc6029206.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/schroter-25-lieder-8-der-eistanz.gladmusic"
+}

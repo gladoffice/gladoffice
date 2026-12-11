@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mozart-quartet-k169-1",
+  "name": "String Quartet No. 9 in A major, K. 169, I Molto allegro",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "String Quartet No. 9 in A major, K. 169, I Molto allegro",
+  "composer": "Wolfgang Amadeus Mozart",
+  "description": "A quick opening Molto allegro for string quartet, bright and energetic. Suited to chamber-music study and listening.",
+  "sourceNote": "String Quartet No. 9 in A major, K. 169, I Molto allegro. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Mozart,_Wolfgang_Amadeus/String_Quartet_No.9_in_A_major,_K.169/sq26846629.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/mozart-quartet-k169-1.gladmusic"
+}

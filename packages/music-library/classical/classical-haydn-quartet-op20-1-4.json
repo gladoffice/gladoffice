@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-haydn-quartet-op20-1-4",
+  "name": "String Quartet in E-flat major, Op. 20 No. 1, IV Finale: Presto",
+  "popularity": 14,
+  "verification": "curated",
+  "work": "String Quartet in E-flat major, Op. 20 No. 1, IV Finale: Presto",
+  "composer": "Joseph Haydn",
+  "description": "A quick, bustling finale for string quartet in E-flat major, driven by energetic running figures. For lively listening or quartet study.",
+  "sourceNote": "String Quartet in E-flat major, Op. 20 No. 1, IV Finale: Presto. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Haydn,_Joseph/String_Quartet_in_E-flat_major,_Hob.III31,_Op.20_No.1/sq8075304.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/haydn-quartet-op20-1-4.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-onslow-quartet-op54-1",
+  "name": "String Quartet No. 28 in E-flat major, Op. 54, I Adagio",
+  "popularity": 5,
+  "verification": "curated",
+  "work": "String Quartet No. 28 in E-flat major, Op. 54, I Adagio",
+  "composer": "George Onslow",
+  "description": "The opening movement of a string quartet in E-flat major, beginning with an Adagio. Good for listening or study of early romantic chamber music.",
+  "sourceNote": "String Quartet No. 28 in E-flat major, Op. 54, I Adagio. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Onslow,_George/String_Quartet_No.28_in_E-flat_major,_Op.54/sq34642727.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/onslow-quartet-op54-1.gladmusic"
+}

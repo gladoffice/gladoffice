@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-jacquet-de-la-guerre-suite-a-minor-sarabande",
+  "name": "Sarabande — Suite in A minor, Pièces de clavecin",
+  "popularity": 12,
+  "verification": "single-source",
+  "work": "Suite in A minor, Sarabande, for harpsichord",
+  "composer": "Élisabeth Jacquet de La Guerre",
+  "description": "",
+  "sourceNote": "Suite in A minor, Sarabande, for harpsichord. Piano 1, Piano 2. From PDMX v9 / MuseScore 5943073; Élisabeth Jacquet de la Guerre: Sarabande en la Suite en la menor; archive mxl/3/54/QmdyVtiU7GvSezCAUXoNWmoQTnrENyPqTPyTVTdJDQNxBX.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/jacquet-de-la-guerre-suite-a-minor-sarabande.gladmusic"
+}

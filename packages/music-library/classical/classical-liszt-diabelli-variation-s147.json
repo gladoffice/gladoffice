@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-liszt-diabelli-variation-s147",
+  "name": "Variation on a Waltz by Diabelli, S. 147",
+  "popularity": 12,
+  "verification": "single-source",
+  "work": "Variation on a Waltz by Diabelli, S. 147",
+  "composer": "Franz Liszt",
+  "description": "A single piano variation on Diabelli's waltz theme, short and lively with brisk keyboard writing. Suits study or a brief concert piece.",
+  "sourceNote": "Variation on a Waltz by Diabelli, S. 147. Piano 1, Piano 2. From PDMX v9 / MuseScore 6283557; Variation Über Einen Walzer Von Diabelli - Franz Liszt; archive mxl/17/46/QmZuY5Bo9tvfAymXCh9ahcRjDAtS4WSGM1ZrzecPXGbpUZ.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/liszt-diabelli-variation-s147.gladmusic"
+}

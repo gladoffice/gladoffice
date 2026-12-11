@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-frescobaldi-ricercare-obligo-del-basso",
+  "name": "Ricercare con obligo del basso come appare",
+  "popularity": 10,
+  "verification": "single-source",
+  "work": "Ricercare con obligo del basso come appare",
+  "composer": "Girolamo Frescobaldi",
+  "description": "",
+  "sourceNote": "Ricercare con obligo del basso come appare. P1, P2, P3, P4. From PDMX v9 / MuseScore 4935165; Girolamo Frescobaldi - Ricercare con obligo del Basso come appare; archive mxl/14/16/QmWD8MPA6zCBpoxbMPVUEFcwNmScYtrRNGNuBq2zpHbB4P.mxl (public-domain).",
+  "style": "baroque",
+  "trackNames": {
+    "track1": "Piano I",
+    "track2": "Piano II",
+    "track3": "Piano III",
+    "track4": "Piano IV"
+  },
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/frescobaldi-ricercare-obligo-del-basso.gladmusic"
+}

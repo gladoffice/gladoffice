@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-franz-op26-1-wenn-ich-nur-wusste",
+  "name": "Sechs Gesänge, Op. 26, No. 1 Wenn ich's nur wüsste!",
+  "popularity": 6,
+  "verification": "curated",
+  "work": "Sechs Gesänge, Op. 26, No. 1 Wenn ich's nur wüsste!",
+  "composer": "Robert Franz",
+  "description": "A German song for voice and piano to words by Wilhelm Osterwald. Suited to recital listening or voice study.",
+  "sourceNote": "Sechs Gesänge, Op. 26, No. 1 Wenn ich's nur wüsste!. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Franz,_Robert/6_Gesänge,_Op.26/1_Wenn_ich’s_nur_wüsste!/lc6804721.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/franz-op26-1-wenn-ich-nur-wusste.gladmusic"
+}

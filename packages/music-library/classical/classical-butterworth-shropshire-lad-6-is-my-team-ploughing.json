@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-butterworth-shropshire-lad-6-is-my-team-ploughing",
+  "name": "Six Songs from A Shropshire Lad, No. 6 Is my team ploughing?",
+  "popularity": 35,
+  "verification": "curated",
+  "work": "Six Songs from A Shropshire Lad, No. 6 Is my team ploughing?",
+  "composer": "George Butterworth",
+  "description": "An English art song for voice and piano, to a poem by A. E. Housman, from a set of six. Good for song study or reflective listening.",
+  "sourceNote": "Six Songs from A Shropshire Lad, No. 6 Is my team ploughing?. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Butterworth,_George/6_Songs_from_A_Shropshire_Lad/6_Is_my_team_ploughing/lc6214848.mxl (CC0).",
+  "style": "early-20th-century",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/butterworth-shropshire-lad-6-is-my-team-ploughing.gladmusic"
+}

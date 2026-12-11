@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-wolf-eichendorff-lieder-16",
+  "name": "Eichendorff-Lieder, No. 16 Liebesglück",
+  "popularity": 12,
+  "verification": "curated",
+  "work": "Eichendorff-Lieder, No. 16 Liebesglück",
+  "composer": "Hugo Wolf",
+  "description": "A Lied for voice and piano from Wolf's Eichendorff-Lieder, setting Joseph von Eichendorff's German poem. Suits song recitals and voice study.",
+  "sourceNote": "Eichendorff-Lieder, No. 16 Liebesglück. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Wolf,_Hugo/Eichendorff-Lieder/16_Liebesglück/lc4928198.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/wolf-eichendorff-lieder-16.gladmusic"
+}

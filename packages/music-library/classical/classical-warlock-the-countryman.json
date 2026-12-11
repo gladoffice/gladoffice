@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-warlock-the-countryman",
+  "name": "The Countryman",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "The Countryman (voice and piano)",
+  "composer": "Peter Warlock",
+  "description": "An English song for voice and piano on a text by John Chalkhill. Suits recital listening and song study.",
+  "sourceNote": "The Countryman (voice and piano). Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Warlock,_Peter/Songs/03_The_Countryman/lc6196782.mxl (CC0).",
+  "style": "early-20th-century",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/warlock-the-countryman.gladmusic"
+}

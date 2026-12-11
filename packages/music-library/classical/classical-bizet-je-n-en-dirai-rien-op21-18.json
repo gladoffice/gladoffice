@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bizet-je-n-en-dirai-rien-op21-18",
+  "name": "Je n'en dirai rien! — 20 Mélodies, Op. 21 No. 18",
+  "popularity": 10,
+  "verification": "curated",
+  "work": "Je n'en dirai rien!, 20 Mélodies, Op. 21 No. 18",
+  "composer": "Georges Bizet",
+  "description": "A French art song (mélodie) for voice and piano on a poem by Jules Adenis, titled 'I Won't Say a Word'. Suited to song study and recital listening.",
+  "sourceNote": "Je n'en dirai rien!, 20 Mélodies, Op. 21 No. 18. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Bizet,_Georges/20_Mélodies,_Op.21/18_Je_n’en_dirai_rien!/lc6905092.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/bizet-je-n-en-dirai-rien-op21-18.gladmusic"
+}

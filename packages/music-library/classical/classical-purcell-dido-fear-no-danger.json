@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-purcell-dido-fear-no-danger",
+  "name": "Fear No Danger to Ensue — Dido and Aeneas, Z. 626",
+  "popularity": 25,
+  "verification": "single-source",
+  "work": "Dido and Aeneas, Z. 626, Duet and Chorus: Fear no danger to ensue",
+  "composer": "Henry Purcell",
+  "description": "",
+  "sourceNote": "Dido and Aeneas, Z. 626, Duet and Chorus: Fear no danger to ensue. Fiolin 1, Fiolin 2, Bratsj, Belinda, 2. woman, S, A, T, B, Vcl, Cembalo, Harpsichord, Cembalo,. From PDMX v9 / MuseScore 4305906; DA2017 7 Duet Chorus - Fear no danger; archive mxl/4/8/Qme9WspPmZFBb3uSTKBZikPLswiJrryrCAUZF1RHkjQrqx.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/purcell-dido-fear-no-danger.gladmusic"
+}

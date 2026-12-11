@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-kinkel-op15-5",
+  "name": "6 Lieder, Op. 15, No. 5 Rette Vater, dein geliebtes Kind!",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "Rette Vater, dein geliebtes Kind!, 6 Lieder, Op. 15, No. 5",
+  "composer": "Johanna Kinkel",
+  "description": "A German art song for voice and piano, setting a poem by Gottfried Kinkel. For recital listening or voice study.",
+  "sourceNote": "Rette Vater, dein geliebtes Kind!, 6 Lieder, Op. 15, No. 5. Gesang Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Kinkel,_Johanna/6_Lieder,_Op.15/5_Rette_Vater,_dein_geliebtes_Kind!/lc6249298.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/kinkel-op15-5.gladmusic"
+}

@@ -1,0 +1,19 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-carolan-mc-dermot-roe",
+  "name": "Mc Dermot Roe",
+  "popularity": 8,
+  "verification": "single-source",
+  "work": "Mc Dermot Roe",
+  "composer": "Turlough O'Carolan",
+  "description": "",
+  "sourceNote": "Mc Dermot Roe. P1. From PDMX v9 / MuseScore 4924379; Carolan - Mc Dermot Roe; archive mxl/12/22/QmUGanRdZV9LNmxuDvJHhkfRLFHSL1agjAtwepm5QZWgcj.mxl (public-domain).",
+  "style": "baroque",
+  "trackNames": {
+    "track1": "Piano"
+  },
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/carolan-mc-dermot-roe.gladmusic"
+}

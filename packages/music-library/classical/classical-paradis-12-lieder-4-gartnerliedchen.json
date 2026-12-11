@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-paradis-12-lieder-4-gartnerliedchen",
+  "name": "12 Lieder, No. 4 Das Gärtnerliedchen aus dem Siegwart",
+  "popularity": 6,
+  "verification": "curated",
+  "work": "Das Gärtnerliedchen aus dem Siegwart, No. 4 of 12 Lieder",
+  "composer": "Maria Theresia Paradis",
+  "description": "A song for voice and piano in German about a gardener, from a set of twelve songs. Suits recitals and voice study.",
+  "sourceNote": "Das Gärtnerliedchen aus dem Siegwart, No. 4 of 12 Lieder. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Paradis,_Maria_Theresia_von/12_Lieder,_1786/04_Das_Gärtnerliedchen_aus_dem_Siegwart_(Es_war_einmal_ein_Gärtner)/lc5907276.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/paradis-12-lieder-4-gartnerliedchen.gladmusic"
+}

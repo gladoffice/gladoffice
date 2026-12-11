@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-schone-mullerin-7-ungeduld",
+  "name": "Die schöne Müllerin, D. 795, No. 7 Ungeduld",
+  "popularity": 42,
+  "verification": "curated",
+  "work": "Die schöne Müllerin, D. 795, No. 7 Ungeduld",
+  "composer": "Franz Schubert",
+  "description": "A fast, impatient song from Die schöne Müllerin for voice and piano, sung in German to words by Wilhelm Müller. Ardent and bright; good for listening or recital study.",
+  "sourceNote": "Die schöne Müllerin, D. 795, No. 7 Ungeduld. Singstimme, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Schubert,_Franz/Die_schöne_Müllerin,_D.795/07_Ungeduld/lc4985951.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/schubert-schone-mullerin-7-ungeduld.gladmusic"
+}

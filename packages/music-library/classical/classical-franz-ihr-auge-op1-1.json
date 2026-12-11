@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-franz-ihr-auge-op1-1",
+  "name": "Zwölf Gesänge, Op. 1, No. 1 Ihr Auge",
+  "popularity": 5,
+  "verification": "curated",
+  "work": "Zwölf Gesänge, Op. 1, No. 1 Ihr Auge",
+  "composer": "Robert Franz",
+  "description": "A German song for voice and piano on a German version of a poem by Robert Burns, the first of twelve. Suits recital listening and song study.",
+  "sourceNote": "Zwölf Gesänge, Op. 1, No. 1 Ihr Auge. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Franz,_Robert/12_Gesänge,_Op.1/01_Ihr_Auge/lc5660573.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/franz-ihr-auge-op1-1.gladmusic"
+}

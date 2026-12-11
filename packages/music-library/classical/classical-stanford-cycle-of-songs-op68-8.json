@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-stanford-cycle-of-songs-op68-8",
+  "name": "A Cycle of Songs, Op. 68, No. 8 Our enemies have fall’n",
+  "popularity": 3,
+  "verification": "curated",
+  "work": "A Cycle of Songs, Op. 68, No. 8 Our enemies have fall’n",
+  "composer": "Charles Villiers Stanford",
+  "description": "An English song for four voices and piano on a poem by Alfred Tennyson, the eighth of a cycle. Suits ensemble listening and study.",
+  "sourceNote": "A Cycle of Songs, Op. 68, No. 8 Our enemies have fall’n. Soprano, Alto, Tenor, Bass, Piano 1, Piano 2. From OpenScore Lieder; scores/Stanford,_Charles_Villiers/A_Cycle_of_Songs,_Op.68/8_Our_enemies_have_fall’n/lc6793961.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/stanford-cycle-of-songs-op68-8.gladmusic"
+}

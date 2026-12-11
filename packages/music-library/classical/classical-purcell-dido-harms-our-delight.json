@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-purcell-dido-harms-our-delight",
+  "name": "Harm's Our Delight — Dido and Aeneas, Z. 626",
+  "popularity": 25,
+  "verification": "single-source",
+  "work": "Dido and Aeneas, Z. 626, Chorus: Harm's our delight",
+  "composer": "Henry Purcell",
+  "description": "",
+  "sourceNote": "Dido and Aeneas, Z. 626, Chorus: Harm's our delight. Vl 1, Vl 2, Bratsj, S, A, T, B, Vcl, Cembalo, Harpsichord, Cembalo,. From PDMX v9 / MuseScore 4320146; DA2017 15 Chorus - Harm's our delight; archive mxl/4/15/Qmed6XCC583GvrZXhpuoZPDS4G3bAYkDgZ4Hu9SRMrRKcA.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/purcell-dido-harms-our-delight.gladmusic"
+}

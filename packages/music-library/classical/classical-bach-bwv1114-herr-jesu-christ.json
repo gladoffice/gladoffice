@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-bwv1114-herr-jesu-christ",
+  "name": "Herr Jesu Christ, du höchstes Gut, BWV 1114",
+  "popularity": 8,
+  "verification": "single-source",
+  "work": "Chorale prelude Herr Jesu Christ, du höchstes Gut, BWV 1114",
+  "composer": "Johann Sebastian Bach",
+  "description": "",
+  "sourceNote": "Chorale prelude Herr Jesu Christ, du höchstes Gut, BWV 1114. Harpsichord 1, Harpsichord 2. From PDMX v9 / MuseScore 6394594; Herr Jesu Christ du höchstes Gut BWV 1114; archive mxl/4/14/QmeCrHN7eKyQd3FDXLhtchZZuA111s1NxoF3H1bQhUMH5A.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/bach-bwv1114-herr-jesu-christ.gladmusic"
+}

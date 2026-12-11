@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-reichardt-gesaenge-5-fuer-die-laute",
+  "name": "12 Gesänge, No. 5 Für die Laute componirt",
+  "popularity": 5,
+  "verification": "curated",
+  "work": "12 Gesänge, No. 5 Für die Laute componirt",
+  "composer": "Louise Reichardt",
+  "description": "A short song for voice and piano setting Clemens Brentano's poem in German, titled as composed for the lute. Suited to song study.",
+  "sourceNote": "12 Gesänge, No. 5 Für die Laute componirt. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Reichardt,_Louise/12_Gesänge/05_Für_die_Laute_componirt/lc5001880.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/reichardt-gesaenge-5-fuer-die-laute.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-faure-barcarolle-op7-3",
+  "name": "Barcarolle, Op. 7 No. 3",
+  "popularity": 10,
+  "verification": "curated",
+  "work": "Barcarolle, Op. 7 No. 3",
+  "composer": "Gabriel Fauré",
+  "description": "A French song for voice and piano on a poem by Marc Monnier, in the gently rocking rhythm of a boat song. Flowing and lyrical, for quiet listening.",
+  "sourceNote": "Barcarolle, Op. 7 No. 3. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Fauré,_Gabriel/3_Songs,_Op.7/3_Barcarolle/lc6772888.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/faure-barcarolle-op7-3.gladmusic"
+}

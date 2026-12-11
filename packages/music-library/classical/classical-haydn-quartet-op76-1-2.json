@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-haydn-quartet-op76-1-2",
+  "name": "String Quartet in G major, Op. 76 No. 1, II Adagio sostenuto",
+  "popularity": 22,
+  "verification": "curated",
+  "work": "String Quartet in G major, Hob. III:75, Op. 76 No. 1, II Adagio sostenuto",
+  "composer": "Joseph Haydn",
+  "description": "A slow movement for two violins, viola and cello, played softly (a mezza voce) with sustained, singing lines. Good for quiet listening or study.",
+  "sourceNote": "String Quartet in G major, Hob. III:75, Op. 76 No. 1, II Adagio sostenuto. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Haydn,_Joseph/String_Quartet_in_G_major,_Hob.III75,_Op.76_No.1/sq15049456.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/haydn-quartet-op76-1-2.gladmusic"
+}

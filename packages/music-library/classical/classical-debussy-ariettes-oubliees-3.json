@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-debussy-ariettes-oubliees-3",
+  "name": "Ariettes oubliées, No. 3 L’ombre des arbres",
+  "popularity": 28,
+  "verification": "curated",
+  "work": "Ariettes oubliées, No. 3 L’ombre des arbres",
+  "composer": "Claude Debussy",
+  "description": "A French art song for voice and piano on a poem by Paul Verlaine, from a set of Verlaine settings. Suits recitals and voice study.",
+  "sourceNote": "Ariettes oubliées, No. 3 L’ombre des arbres. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Debussy,_Claude/Ariettes_Oubliées/3_L’ombre_des_arbres/lc5060924.mxl (CC0).",
+  "style": "early-20th-century",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/debussy-ariettes-oubliees-3.gladmusic"
+}

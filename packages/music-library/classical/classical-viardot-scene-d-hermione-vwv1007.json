@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-viardot-scene-d-hermione-vwv1007",
+  "name": "Scène d'Hermione, VWV 1007",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "Scène d'Hermione, VWV 1007",
+  "composer": "Pauline Viardot",
+  "description": "A dramatic scene for voice and piano setting words by Jean Racine in French. A long showpiece for recitals and voice study.",
+  "sourceNote": "Scène d'Hermione, VWV 1007. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Viardot,_Pauline/_/Scène_d’Hermione,_VWV_1007/lc6582062.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/viardot-scene-d-hermione-vwv1007.gladmusic"
+}

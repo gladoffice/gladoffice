@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-clara-schumann-op13-3",
+  "name": "6 Lieder, Op. 13, No. 3 Liebeszauber",
+  "popularity": 12,
+  "verification": "curated",
+  "work": "6 Lieder, Op. 13, No. 3 Liebeszauber",
+  "composer": "Clara Schumann",
+  "description": "A romantic Lied for voice and piano setting Emanuel Geibel's German poem, with the sung text kept. Suits song recitals and voice study.",
+  "sourceNote": "6 Lieder, Op. 13, No. 3 Liebeszauber. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Schumann,_Clara/6_Lieder,_Op.13/3_Liebeszauber/lc5126774.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/clara-schumann-op13-3.gladmusic"
+}

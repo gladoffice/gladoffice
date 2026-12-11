@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-op48-7",
+  "name": "7 Lieder, Op. 48, No. 7 Herbstgefühl",
+  "popularity": 15,
+  "verification": "curated",
+  "work": "7 Lieder, Op. 48, No. 7 Herbstgefühl",
+  "composer": "Johannes Brahms",
+  "description": "A somber German art song for solo voice and piano on a poem by Adolf Friedrich von Schack, an autumn mood. Suits reflective recital-style listening.",
+  "sourceNote": "7 Lieder, Op. 48, No. 7 Herbstgefühl. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Brahms,_Johannes/7_Lieder,_Op.48/7_Herbstgefühl/lc5071636.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/brahms-op48-7.gladmusic"
+}

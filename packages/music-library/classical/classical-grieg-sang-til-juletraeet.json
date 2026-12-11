@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-grieg-sang-til-juletraeet",
+  "name": "Sang til juletræet (The Christmas Tree)",
+  "popularity": 10,
+  "verification": "single-source",
+  "work": "Sang til juletræet (The Christmas Tree)",
+  "composer": "Edvard Grieg",
+  "description": "A choral song with piano for mixed voices (SATB), in Norwegian, written for the Christmas tree. Good for seasonal programmes or choral study.",
+  "sourceNote": "Sang til juletræet (The Christmas Tree). Soprano, Alto, Tenor, Bass, Piano 1, Piano 2. From PDMX v9 / MuseScore 5767546; Sang til juletræet (The Christmas Tree) - Edvard Grieg; archive mxl/1/2/Qmb31FCLKzQwFY4dwr9GGo4G31NaiVZyd9b77D1r8Yh4B4.mxl (public-domain).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/grieg-sang-til-juletraeet.gladmusic"
+}

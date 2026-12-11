@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schroter-der-winter-lieder-21",
+  "name": "25 Lieder, No. 21 Der Winter",
+  "popularity": 3,
+  "verification": "curated",
+  "work": "25 Lieder, No. 21 Der Winter",
+  "composer": "Corona Schröter",
+  "description": "A very short German song for voice and piano, the twenty-first of a set of twenty-five. Suits listening and song study.",
+  "sourceNote": "25 Lieder, No. 21 Der Winter. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Schröter,_Corona/25_Lieder/21_Der_Winter/lc6053913.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/schroter-der-winter-lieder-21.gladmusic"
+}

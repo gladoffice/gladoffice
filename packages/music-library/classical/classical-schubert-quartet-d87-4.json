@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-quartet-d87-4",
+  "name": "String Quartet No. 10 in E-flat major, D. 87, IV Allegro",
+  "popularity": 12,
+  "verification": "curated",
+  "work": "String Quartet No. 10 in E-flat major, D. 87, IV Allegro",
+  "composer": "Franz Schubert",
+  "description": "The Allegro finale of a string quartet for two violins, viola and cello, a long, lively movement. Good for chamber-music study or energetic listening.",
+  "sourceNote": "String Quartet No. 10 in E-flat major, D. 87, IV Allegro. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Schubert,_Franz/String_Quartet_in_E-flat_major,_D.87,_No.10/sq26745994.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/schubert-quartet-d87-4.gladmusic"
+}

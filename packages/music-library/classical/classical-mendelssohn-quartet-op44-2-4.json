@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mendelssohn-quartet-op44-2-4",
+  "name": "String Quartet No. 4 in E minor, Op. 44 No. 2, IV Presto agitato",
+  "popularity": 35,
+  "verification": "curated",
+  "work": "String Quartet No. 4 in E minor, Op. 44 No. 2, IV Presto agitato",
+  "composer": "Felix Mendelssohn",
+  "description": "The Presto agitato finale of a string quartet in E minor for two violins, viola and cello. A fast, driven movement for chamber concerts and study.",
+  "sourceNote": "String Quartet No. 4 in E minor, Op. 44 No. 2, IV Presto agitato. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Mendelssohn,_Felix/String_Quartet_No.4_in_E_minor,_Op.44_No.2/sq8623643.mxl (CC0).",
+  "style": "romantic",
+  "key": "E minor",
+  "moods": ["energetic", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/mendelssohn-quartet-op44-2-4.gladmusic"
+}

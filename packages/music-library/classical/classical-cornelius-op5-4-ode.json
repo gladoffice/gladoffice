@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-cornelius-op5-4-ode",
+  "name": "6 Lieder, Op. 5, No. 4 Ode",
+  "popularity": 6,
+  "verification": "curated",
+  "work": "6 Lieder, Op. 5, No. 4 Ode",
+  "composer": "Peter Cornelius",
+  "description": "A song for voice and piano setting August von Platen's ode in German; stately and lyrical. Suited to song study.",
+  "sourceNote": "6 Lieder, Op. 5, No. 4 Ode. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Cornelius,_Peter/6_Lieder,_Op.5/4_Ode/lc5051357.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/cornelius-op5-4-ode.gladmusic"
+}

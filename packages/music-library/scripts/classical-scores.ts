@@ -75,7 +75,8 @@ export async function scoreFile(input: Uint8Array, identity: ScoreIdentity): Pro
 
 /** Whether two scores hold the same notes in every bar of every track. */
 export function sameNotes(a: MusicDoc, b: MusicDoc): boolean {
-  // words are not notes: their lyric versions are named by the library, not the source
+  // words are not notes: their lyric versions are named by the library, not the source; nor
+  // are kept MusicXML elements (`extra`), which a piece made before 2.1 does not have
   const notes = (doc: MusicDoc) =>
     JSON.stringify([
       doc.form,
@@ -84,7 +85,7 @@ export function sameNotes(a: MusicDoc, b: MusicDoc): boolean {
           Object.fromEntries(
             Object.entries(bar.notes).map(([track, events]) => [
               track,
-              events.map(({ lyric: _, ...event }) => event),
+              events.map(({ lyric: _, extra: _x, ...event }) => event),
             ]),
           ),
         ),

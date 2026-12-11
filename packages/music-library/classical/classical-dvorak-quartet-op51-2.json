@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-dvorak-quartet-op51-2",
+  "name": "String Quartet No. 10 in E-flat major, Op. 51, II Dumka (Elegie): Andante con moto",
+  "popularity": 36,
+  "verification": "curated",
+  "work": "String Quartet No. 10 in E-flat major, Op. 51, II Dumka (Elegie): Andante con moto",
+  "composer": "Antonín Dvořák",
+  "description": "A melancholy dumka for string quartet, alternating a mournful theme with livelier episodes. Folk-flavoured, for concert listening or study.",
+  "sourceNote": "String Quartet No. 10 in E-flat major, Op. 51, II Dumka (Elegie): Andante con moto. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Dvořák,_Antonín/String_Quartet_No.10,_Op.51/sq9137469.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/dvorak-quartet-op51-2.gladmusic"
+}

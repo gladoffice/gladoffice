@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-holmes-melodies-piano-chant-6",
+  "name": "Mélodies pour piano et chant, No. 6 Réponse d'Éros",
+  "popularity": 5,
+  "verification": "curated",
+  "work": "Mélodies pour piano et chant, No. 6 Réponse d'Éros",
+  "composer": "Augusta Holmès",
+  "description": "A French art song for solo voice and piano, with the composer's own words. Suits recital-style listening.",
+  "sourceNote": "Mélodies pour piano et chant, No. 6 Réponse d'Éros. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Holmès,_Augusta_Mary_Anne/Mélodies_pour_piano_et_chant/06_Réponse_d’Éros/lc5998497.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/holmes-melodies-piano-chant-6.gladmusic"
+}

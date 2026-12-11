@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-haydn-little-organ-mass-credo",
+  "name": "Little Organ Mass — Missa brevis Sancti Joannis de Deo, Hob. XXII:7, III Credo",
+  "popularity": 22,
+  "verification": "single-source",
+  "work": "Missa brevis Sancti Joannis de Deo, Hob. XXII:7, III Credo",
+  "composer": "Joseph Haydn",
+  "description": "",
+  "sourceNote": "Missa brevis Sancti Joannis de Deo, Hob. XXII:7, III Credo. Violino I, Violino II, Soprano, Alto, Tenore, Basso, Organo Violoncello e Basso. From PDMX v9 / MuseScore 5749095; Missa brevis Sancti Joannis J. Haydn 03 Credo; archive mxl/0/21/QmagY3CJKJunMS2Lb2H8tYbvG5jxDQTFUtdmZPnvwtSKYr.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/haydn-little-organ-mass-credo.gladmusic"
+}

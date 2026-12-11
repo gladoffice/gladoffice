@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-dittersdorf-quartet-kr192-1",
+  "name": "String Quartet in B-flat major, Kr. 192, I Moderato",
+  "popularity": 4,
+  "verification": "curated",
+  "work": "String Quartet in B-flat major, Kr. 192, I Moderato",
+  "composer": "Carl Ditters von Dittersdorf",
+  "description": "A Moderato opening movement in B-flat major for two violins, viola and cello. Graceful and unhurried, suited to quiet listening.",
+  "sourceNote": "String Quartet in B-flat major, Kr. 192, I Moderato. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Dittersdorf,_Carl_Ditters_von/String_Quartet_in_B-flat_major,_Kr.192/sq19626475.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/dittersdorf-quartet-kr192-1.gladmusic"
+}

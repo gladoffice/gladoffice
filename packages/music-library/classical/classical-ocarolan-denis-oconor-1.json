@@ -1,0 +1,19 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-ocarolan-denis-oconor-1",
+  "name": "Denis O’Conor (first setting)",
+  "popularity": 12,
+  "verification": "single-source",
+  "work": "Denis O’Conor, first setting, harp tune",
+  "composer": "Turlough O’Carolan",
+  "description": "",
+  "sourceNote": "Denis O’Conor, first setting, harp tune. P1. From PDMX v9 / MuseScore 4970340; Denis O'Conor (1st Setting); archive mxl/11/23/QmThiw5AZ1Gd4dp3Qed3WrZ7vJaYGWHG2VNNZ7yjLgon4L.mxl (public-domain).",
+  "style": "baroque",
+  "trackNames": {
+    "track1": "Piano"
+  },
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/ocarolan-denis-oconor-1.gladmusic"
+}

@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-beethoven-quartet-op18-4-4",
+  "name": "String Quartet No. 4 in C minor, Op. 18 No. 4, IV Allegro",
+  "popularity": 30,
+  "verification": "curated",
+  "work": "String Quartet No. 4 in C minor, Op. 18 No. 4, IV Allegro",
+  "composer": "Ludwig van Beethoven",
+  "description": "The Allegro finale of a string quartet in C minor for two violins, viola and cello. Good for chamber-music study or energetic listening.",
+  "sourceNote": "String Quartet No. 4 in C minor, Op. 18 No. 4, IV Allegro. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Beethoven,_Ludwig_van/String_Quartet_No.4,_Op.18_No.4/sq8913219.mxl (CC0).",
+  "style": "classical-era",
+  "key": "C minor",
+  "moods": ["energetic", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/beethoven-quartet-op18-4-4.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-holmes-sept-ivresses-5-le-reve",
+  "name": "Les Sept Ivresses, No. 5 Le Rêve",
+  "popularity": 6,
+  "verification": "curated",
+  "work": "Le Rêve — Les Sept Ivresses, No. 5",
+  "composer": "Augusta Holmès",
+  "description": "A French song (mélodie) for voice and piano, from the set Les Sept Ivresses, to a text by the composer. Dreamy and flowing.",
+  "sourceNote": "Le Rêve — Les Sept Ivresses, No. 5. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Holmès,_Augusta_Mary_Anne/Les_Sept_Ivresses/5_Le_Rêve/lc5696993.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/holmes-sept-ivresses-5-le-reve.gladmusic"
+}

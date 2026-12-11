@@ -1,0 +1,1027 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "date": "2026-12-11",
+  "note": "Repair record of the GladOffice library piece classical-foster-beautiful-dreamer: transcribed by AI from public-domain prints (Duet, MS3 round 3, delivered 2026-12-11); class B, single-source.",
+  "ownerDecision": {
+    "date": "2026-12-11",
+    "what": "Class B (docs/spec/music-library.md, AI-transcribed pieces, Alpha rule; tmp/ai-checks/RESULT.md): two independent readings leave no uncertain note or rhythm; not owner-rejected and not imported from a digital encoding; imported as single-source, tier 2, labelled as an AI transcription."
+  },
+  "aiTranscription": {
+    "print": "Beautiful Dreamer (New York: Wm. A. Pond & Co., 1864), pp. 2–5; scan: Internet Archive gml-foster-early-01-foste-beaut",
+    "tier": 2
+  },
+  "verification": {
+    "value": "single-source",
+    "tier": 2,
+    "label": "single print, not cross-checked",
+    "readings": "two independent readers, A and B (Claude subagents, effort medium), who never saw each other's reading; further Claude subagents (effort medium) looked at the print for every bar where they differed or one marked a doubt. No check print.",
+    "readingsAgree": false,
+    "readingDifferences": "13 logged differences between readers A and B (uncertain.json), every one settled by a third look at the print; none left in notes, rests, rhythm, ties or accidentals (tmp/ai-checks/RESULT.md, Class B; counting rules there)",
+    "uncertainBars": []
+  },
+  "work": "Beautiful Dreamer",
+  "composer": "Stephen Foster",
+  "composerDied": "1864",
+  "composerDiedEvidence": "Stephen Collins Foster died 1864-01-13 (target list; IMSLP Category:Foster, Stephen)",
+  "firstPublicationYear": 1864,
+  "firstPublicationEvidence": "William A. Pond & Co., New York, n.d. [1864] (IMSLP; LOC ihas.200035701); this print's title page says 'composed a short time before his death'",
+  "selection": "complete original song",
+  "scoring": "voice, piano",
+  "source": [
+    {
+      "role": "main",
+      "kind": "scan",
+      "url": "https://archive.org/details/gml-foster-early-01-foste-beaut",
+      "file": "gml-foster-early-01-foste-beaut__gml-foster-early-01-foste-beaut.pdf",
+      "title": "Beautiful Dreamer (Serenade). One of the latest songs of Stephen C. Foster, composed a short time before his death. Words and Music by Stephen C. Foster - Wm. A. Pond & Co., 547 Broadway, New York",
+      "printYear": 1864,
+      "editors": [
+        {
+          "name": "Stephen Collins Foster (composer, author of words)",
+          "died": 1864
+        }
+      ],
+      "licence": "public-domain",
+      "licenceEvidence": {
+        "url": "https://archive.org/details/gml-foster-early-01-foste-beaut",
+        "text": "Public domain (archive.org item; Wikimedia Commons copy of the Pond print tagged Public domain; printed 1864/65) Weak-source note: First Pond edition, no editor or arranger named. This copy ends with a Pond catalogue headed 1865, so it may be an 1865 printing of the 1864 first edition (Commons calls it 'Pond 1865'). Both years are well before 1930.",
+        "checked": "2026-12-11 (as recorded in the owner's SOURCES.json; not re-fetched)"
+      },
+      "files": [
+        {
+          "path": "sources/wm-a-pond-co-547-broadway-new-york-1864--p2-unnumbered.jpg",
+          "url": "https://archive.org/download/gml-foster-early-01-foste-beaut/gml-foster-early-01-foste-beaut.pdf",
+          "pages": "PDF page 2 (printed page 2-unnumbered), grey JPEG of a 300 dpi render, metadata stripped",
+          "downloaded": "2026-12-11",
+          "sha256": "726aba11c6725d56869582953b7b1145417554dd1a9d89b74a0be7cfd7a72c03"
+        },
+        {
+          "path": "sources/wm-a-pond-co-547-broadway-new-york-1864--p3.jpg",
+          "url": "https://archive.org/download/gml-foster-early-01-foste-beaut/gml-foster-early-01-foste-beaut.pdf",
+          "pages": "PDF page 3 (printed page 3), grey JPEG of a 300 dpi render, metadata stripped",
+          "downloaded": "2026-12-11",
+          "sha256": "d6445d62fc08782438185d7b5e00f1c72448298c75f874adeac61bc9dfdfa331"
+        },
+        {
+          "path": "sources/wm-a-pond-co-547-broadway-new-york-1864--p4-unnumbered.jpg",
+          "url": "https://archive.org/download/gml-foster-early-01-foste-beaut/gml-foster-early-01-foste-beaut.pdf",
+          "pages": "PDF page 4 (printed page 4-unnumbered), grey JPEG of a 300 dpi render, metadata stripped",
+          "downloaded": "2026-12-11",
+          "sha256": "d13fcc7b7983589be8a92ac1a79283316aeb3cc26b58916c25122d5b7daeaecd"
+        },
+        {
+          "path": "sources/wm-a-pond-co-547-broadway-new-york-1864--p5.jpg",
+          "url": "https://archive.org/download/gml-foster-early-01-foste-beaut/gml-foster-early-01-foste-beaut.pdf",
+          "pages": "PDF page 5 (printed page 5), grey JPEG of a 300 dpi render, metadata stripped",
+          "downloaded": "2026-12-11",
+          "sha256": "1b929fe70e8ac879826d4cc9d0e156d42742e57366ee7105dc5d7a4c000d874a"
+        }
+      ]
+    }
+  ],
+  "transcription": {
+    "method": "transcribed by AI from public-domain prints: pdftoppm (300 dpi grey render), own Python helpers: staff-line segmentation into system crops, reading JSON to MusicXML 4.0 builder, A/B comparer; Node checker from the kit",
+    "duetChanges": [],
+    "duetNotes": "counted (no printed bar numbers): bars 1-4 piano introduction, 5-25 verse 1 with postlude, 26-46 verse 2 written out in full with postlude No check print: the only other source (LOC, Pond 1879) is L. Streabbog's (Gobbaerts) solo-piano arrangement op. 84, which is a different version, so it was not used.  Lyrics: {\"author\": \"Stephen Collins Foster\", \"died\": 1864, \"use\": true, \"why\": \"Print says 'Words and Music by Stephen C. Foster'; died 1864.\"} Third-look verdicts over 16 disputed rows: A 12, both 4; 0 rows not confident (marked unclear in uncertain.json, for owner review). Run stopped early at the owner's request (credit used up): no further re-reading was done; unresolved bars are left for owner review. Pages 2 and 4 carry no printed page number; they are labelled by their position in the copy.",
+    "evidence": [
+      {
+        "bar": 1,
+        "part": "Voice",
+        "print": "main gml-foster-early-01-foste-beaut__gml-foster-early-01-foste-beaut.pdf",
+        "page": "2-unnumbered",
+        "system": 1,
+        "printBar": 1,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 1,
+        "part": "Piano",
+        "print": "main gml-foster-early-01-foste-beaut__gml-foster-early-01-foste-beaut.pdf",
+        "page": "2-unnumbered",
+        "system": 1,
+        "printBar": 1,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 2,
+        "part": "Voice",
+        "print": "main gml-foster-early-01-foste-beaut__gml-foster-early-01-foste-beaut.pdf",
+        "page": "2-unnumbered",
+        "system": 1,
+        "printBar": 2,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 2,
+        "part": "Piano",
+        "print": "main gml-foster-early-01-foste-beaut__gml-foster-early-01-foste-beaut.pdf",
+        "page": "2-unnumbered",
+        "system": 1,
+        "printBar": 2,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 3,
+        "part": "Voice",
+        "print": "main gml-foster-early-01-foste-beaut__gml-foster-early-01-foste-beaut.pdf",
+        "page": "2-unnumbered",
+        "system": 1,
+        "printBar": 3,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 3,
+        "part": "Piano",
+        "print": "main gml-foster-early-01-foste-beaut__gml-foster-early-01-foste-beaut.pdf",
+        "page": "2-unnumbered",
+        "system": 1,
+        "printBar": 3,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 4,
+        "part": "Voice",
+        "print": "main gml-foster-early-01-foste-beaut__gml-foster-early-01-foste-beaut.pdf",
+        "page": "2-unnumbered",
+        "system": 1,
+        "printBar": 4,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 4,
+        "part": "Piano",
+        "print": "main gml-foster-early-01-foste-beaut__gml-foster-early-01-foste-beaut.pdf",
+        "page": "2-unnumbered",
+        "system": 1,
+        "printBar": 4,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 5,
+        "part": "Voice",
+        "print": "main gml-foster-early-01-foste-beaut__gml-foster-early-01-foste-beaut.pdf",
+        "page": "2-unnumbered",
+        "system": 2,
+        "printBar": 1,
+        "check": "no check print (one print only)",
+        "agree": false
+      },
+      {
+        "bar": 5,
+        "part": "Piano",
+        "print": "main gml-foster-early-01-foste-beaut__gml-foster-early-01-foste-beaut.pdf",
+        "page": "2-unnumbered",
+        "system": 2,
+        "printBar": 1,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 6,
+        "part": "Voice",
+        "print": "main gml-foster-early-01-foste-beaut__gml-foster-early-01-foste-beaut.pdf",
+        "page": "2-unnumbered",
+        "system": 2,
+        "printBar": 2,
+        "check": "no check print (one print only)",
+        "agree": false
+      },
+      {
+        "bar": 6,
+        "part": "Piano",
+        "print": "main gml-foster-early-01-foste-beaut__gml-foster-early-01-foste-beaut.pdf",
+        "page": "2-unnumbered",
+        "system": 2,
+        "printBar": 2,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 7,
+        "part": "Voice",
+        "print": "main gml-foster-early-01-foste-beaut__gml-foster-early-01-foste-beaut.pdf",
+        "page": "2-unnumbered",
+        "system": 2,
+        "printBar": 3,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 7,
+        "part": "Piano",
+        "print": "main gml-foster-early-01-foste-beaut__gml-foster-early-01-foste-beaut.pdf",
+        "page": "2-unnumbered",
+        "system": 2,
+        "printBar": 3,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 8,
+        "part": "Voice",
+        "print": "main gml-foster-early-01-foste-beaut__gml-foster-early-01-foste-beaut.pdf",
+        "page": "2-unnumbered",
+        "system": 3,
+        "printBar": 1,
+        "check": "no check print (one print only)",
+        "agree": false
+      },
+      {
+        "bar": 8,
+        "part": "Piano",
+        "print": "main gml-foster-early-01-foste-beaut__gml-foster-early-01-foste-beaut.pdf",
+        "page": "2-unnumbered",
+        "system": 3,
+        "printBar": 1,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 9,
+        "part": "Voice",
+        "print": "main gml-foster-early-01-foste-beaut__gml-foster-early-01-foste-beaut.pdf",
+        "page": "2-unnumbered",
+        "system": 3,
+        "printBar": 2,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 9,
+        "part": "Piano",
+        "print": "main gml-foster-early-01-foste-beaut__gml-foster-early-01-foste-beaut.pdf",
+        "page": "2-unnumbered",
+        "system": 3,
+        "printBar": 2,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 10,
+        "part": "Voice",
+        "print": "main gml-foster-early-01-foste-beaut__gml-foster-early-01-foste-beaut.pdf",
+        "page": "2-unnumbered",
+        "system": 3,
+        "printBar": 3,
+        "check": "no check print (one print only)",
+        "agree": false
+      },
+      {
+        "bar": 10,
+        "part": "Piano",
+        "print": "main gml-foster-early-01-foste-beaut__gml-foster-early-01-foste-beaut.pdf",
+        "page": "2-unnumbered",
+        "system": 3,
+        "printBar": 3,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 11,
+        "part": "Voice",
+        "print": "main gml-foster-early-01-foste-beaut__gml-foster-early-01-foste-beaut.pdf",
+        "page": "2-unnumbered",
+        "system": 4,
+        "printBar": 1,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 11,
+        "part": "Piano",
+        "print": "main gml-foster-early-01-foste-beaut__gml-foster-early-01-foste-beaut.pdf",
+        "page": "2-unnumbered",
+        "system": 4,
+        "printBar": 1,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 12,
+        "part": "Voice",
+        "print": "main gml-foster-early-01-foste-beaut__gml-foster-early-01-foste-beaut.pdf",
+        "page": "2-unnumbered",
+        "system": 4,
+        "printBar": 2,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 12,
+        "part": "Piano",
+        "print": "main gml-foster-early-01-foste-beaut__gml-foster-early-01-foste-beaut.pdf",
+        "page": "2-unnumbered",
+        "system": 4,
+        "printBar": 2,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 13,
+        "part": "Voice",
+        "print": "main gml-foster-early-01-foste-beaut__gml-foster-early-01-foste-beaut.pdf",
+        "page": 3,
+        "system": 1,
+        "printBar": 1,
+        "check": "no check print (one print only)",
+        "agree": false
+      },
+      {
+        "bar": 13,
+        "part": "Piano",
+        "print": "main gml-foster-early-01-foste-beaut__gml-foster-early-01-foste-beaut.pdf",
+        "page": 3,
+        "system": 1,
+        "printBar": 1,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 14,
+        "part": "Voice",
+        "print": "main gml-foster-early-01-foste-beaut__gml-foster-early-01-foste-beaut.pdf",
+        "page": 3,
+        "system": 1,
+        "printBar": 2,
+        "check": "no check print (one print only)",
+        "agree": false
+      },
+      {
+        "bar": 14,
+        "part": "Piano",
+        "print": "main gml-foster-early-01-foste-beaut__gml-foster-early-01-foste-beaut.pdf",
+        "page": 3,
+        "system": 1,
+        "printBar": 2,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 15,
+        "part": "Voice",
+        "print": "main gml-foster-early-01-foste-beaut__gml-foster-early-01-foste-beaut.pdf",
+        "page": 3,
+        "system": 1,
+        "printBar": 3,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 15,
+        "part": "Piano",
+        "print": "main gml-foster-early-01-foste-beaut__gml-foster-early-01-foste-beaut.pdf",
+        "page": 3,
+        "system": 1,
+        "printBar": 3,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 16,
+        "part": "Voice",
+        "print": "main gml-foster-early-01-foste-beaut__gml-foster-early-01-foste-beaut.pdf",
+        "page": 3,
+        "system": 2,
+        "printBar": 1,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 16,
+        "part": "Piano",
+        "print": "main gml-foster-early-01-foste-beaut__gml-foster-early-01-foste-beaut.pdf",
+        "page": 3,
+        "system": 2,
+        "printBar": 1,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 17,
+        "part": "Voice",
+        "print": "main gml-foster-early-01-foste-beaut__gml-foster-early-01-foste-beaut.pdf",
+        "page": 3,
+        "system": 2,
+        "printBar": 2,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 17,
+        "part": "Piano",
+        "print": "main gml-foster-early-01-foste-beaut__gml-foster-early-01-foste-beaut.pdf",
+        "page": 3,
+        "system": 2,
+        "printBar": 2,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 18,
+        "part": "Voice",
+        "print": "main gml-foster-early-01-foste-beaut__gml-foster-early-01-foste-beaut.pdf",
+        "page": 3,
+        "system": 2,
+        "printBar": 3,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 18,
+        "part": "Piano",
+        "print": "main gml-foster-early-01-foste-beaut__gml-foster-early-01-foste-beaut.pdf",
+        "page": 3,
+        "system": 2,
+        "printBar": 3,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 19,
+        "part": "Voice",
+        "print": "main gml-foster-early-01-foste-beaut__gml-foster-early-01-foste-beaut.pdf",
+        "page": 3,
+        "system": 3,
+        "printBar": 1,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 19,
+        "part": "Piano",
+        "print": "main gml-foster-early-01-foste-beaut__gml-foster-early-01-foste-beaut.pdf",
+        "page": 3,
+        "system": 3,
+        "printBar": 1,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 20,
+        "part": "Voice",
+        "print": "main gml-foster-early-01-foste-beaut__gml-foster-early-01-foste-beaut.pdf",
+        "page": 3,
+        "system": 3,
+        "printBar": 2,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 20,
+        "part": "Piano",
+        "print": "main gml-foster-early-01-foste-beaut__gml-foster-early-01-foste-beaut.pdf",
+        "page": 3,
+        "system": 3,
+        "printBar": 2,
+        "check": "no check print (one print only)",
+        "agree": false
+      },
+      {
+        "bar": 21,
+        "part": "Voice",
+        "print": "main gml-foster-early-01-foste-beaut__gml-foster-early-01-foste-beaut.pdf",
+        "page": 3,
+        "system": 3,
+        "printBar": 3,
+        "check": "no check print (one print only)",
+        "agree": false
+      },
+      {
+        "bar": 21,
+        "part": "Piano",
+        "print": "main gml-foster-early-01-foste-beaut__gml-foster-early-01-foste-beaut.pdf",
+        "page": 3,
+        "system": 3,
+        "printBar": 3,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 22,
+        "part": "Voice",
+        "print": "main gml-foster-early-01-foste-beaut__gml-foster-early-01-foste-beaut.pdf",
+        "page": 3,
+        "system": 4,
+        "printBar": 1,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 22,
+        "part": "Piano",
+        "print": "main gml-foster-early-01-foste-beaut__gml-foster-early-01-foste-beaut.pdf",
+        "page": 3,
+        "system": 4,
+        "printBar": 1,
+        "check": "no check print (one print only)",
+        "agree": false
+      },
+      {
+        "bar": 23,
+        "part": "Voice",
+        "print": "main gml-foster-early-01-foste-beaut__gml-foster-early-01-foste-beaut.pdf",
+        "page": 3,
+        "system": 4,
+        "printBar": 2,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 23,
+        "part": "Piano",
+        "print": "main gml-foster-early-01-foste-beaut__gml-foster-early-01-foste-beaut.pdf",
+        "page": 3,
+        "system": 4,
+        "printBar": 2,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 24,
+        "part": "Voice",
+        "print": "main gml-foster-early-01-foste-beaut__gml-foster-early-01-foste-beaut.pdf",
+        "page": 3,
+        "system": 4,
+        "printBar": 3,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 24,
+        "part": "Piano",
+        "print": "main gml-foster-early-01-foste-beaut__gml-foster-early-01-foste-beaut.pdf",
+        "page": 3,
+        "system": 4,
+        "printBar": 3,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 25,
+        "part": "Voice",
+        "print": "main gml-foster-early-01-foste-beaut__gml-foster-early-01-foste-beaut.pdf",
+        "page": 3,
+        "system": 4,
+        "printBar": 4,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 25,
+        "part": "Piano",
+        "print": "main gml-foster-early-01-foste-beaut__gml-foster-early-01-foste-beaut.pdf",
+        "page": 3,
+        "system": 4,
+        "printBar": 4,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 26,
+        "part": "Voice",
+        "print": "main gml-foster-early-01-foste-beaut__gml-foster-early-01-foste-beaut.pdf",
+        "page": "4-unnumbered",
+        "system": 1,
+        "printBar": 1,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 26,
+        "part": "Piano",
+        "print": "main gml-foster-early-01-foste-beaut__gml-foster-early-01-foste-beaut.pdf",
+        "page": "4-unnumbered",
+        "system": 1,
+        "printBar": 1,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 27,
+        "part": "Voice",
+        "print": "main gml-foster-early-01-foste-beaut__gml-foster-early-01-foste-beaut.pdf",
+        "page": "4-unnumbered",
+        "system": 1,
+        "printBar": 2,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 27,
+        "part": "Piano",
+        "print": "main gml-foster-early-01-foste-beaut__gml-foster-early-01-foste-beaut.pdf",
+        "page": "4-unnumbered",
+        "system": 1,
+        "printBar": 2,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 28,
+        "part": "Voice",
+        "print": "main gml-foster-early-01-foste-beaut__gml-foster-early-01-foste-beaut.pdf",
+        "page": "4-unnumbered",
+        "system": 1,
+        "printBar": 3,
+        "check": "no check print (one print only)",
+        "agree": false
+      },
+      {
+        "bar": 28,
+        "part": "Piano",
+        "print": "main gml-foster-early-01-foste-beaut__gml-foster-early-01-foste-beaut.pdf",
+        "page": "4-unnumbered",
+        "system": 1,
+        "printBar": 3,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 29,
+        "part": "Voice",
+        "print": "main gml-foster-early-01-foste-beaut__gml-foster-early-01-foste-beaut.pdf",
+        "page": "4-unnumbered",
+        "system": 2,
+        "printBar": 1,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 29,
+        "part": "Piano",
+        "print": "main gml-foster-early-01-foste-beaut__gml-foster-early-01-foste-beaut.pdf",
+        "page": "4-unnumbered",
+        "system": 2,
+        "printBar": 1,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 30,
+        "part": "Voice",
+        "print": "main gml-foster-early-01-foste-beaut__gml-foster-early-01-foste-beaut.pdf",
+        "page": "4-unnumbered",
+        "system": 2,
+        "printBar": 2,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 30,
+        "part": "Piano",
+        "print": "main gml-foster-early-01-foste-beaut__gml-foster-early-01-foste-beaut.pdf",
+        "page": "4-unnumbered",
+        "system": 2,
+        "printBar": 2,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 31,
+        "part": "Voice",
+        "print": "main gml-foster-early-01-foste-beaut__gml-foster-early-01-foste-beaut.pdf",
+        "page": "4-unnumbered",
+        "system": 2,
+        "printBar": 3,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 31,
+        "part": "Piano",
+        "print": "main gml-foster-early-01-foste-beaut__gml-foster-early-01-foste-beaut.pdf",
+        "page": "4-unnumbered",
+        "system": 2,
+        "printBar": 3,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 32,
+        "part": "Voice",
+        "print": "main gml-foster-early-01-foste-beaut__gml-foster-early-01-foste-beaut.pdf",
+        "page": "4-unnumbered",
+        "system": 3,
+        "printBar": 1,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 32,
+        "part": "Piano",
+        "print": "main gml-foster-early-01-foste-beaut__gml-foster-early-01-foste-beaut.pdf",
+        "page": "4-unnumbered",
+        "system": 3,
+        "printBar": 1,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 33,
+        "part": "Voice",
+        "print": "main gml-foster-early-01-foste-beaut__gml-foster-early-01-foste-beaut.pdf",
+        "page": "4-unnumbered",
+        "system": 3,
+        "printBar": 2,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 33,
+        "part": "Piano",
+        "print": "main gml-foster-early-01-foste-beaut__gml-foster-early-01-foste-beaut.pdf",
+        "page": "4-unnumbered",
+        "system": 3,
+        "printBar": 2,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 34,
+        "part": "Voice",
+        "print": "main gml-foster-early-01-foste-beaut__gml-foster-early-01-foste-beaut.pdf",
+        "page": 5,
+        "system": 1,
+        "printBar": 1,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 34,
+        "part": "Piano",
+        "print": "main gml-foster-early-01-foste-beaut__gml-foster-early-01-foste-beaut.pdf",
+        "page": 5,
+        "system": 1,
+        "printBar": 1,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 35,
+        "part": "Voice",
+        "print": "main gml-foster-early-01-foste-beaut__gml-foster-early-01-foste-beaut.pdf",
+        "page": 5,
+        "system": 1,
+        "printBar": 2,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 35,
+        "part": "Piano",
+        "print": "main gml-foster-early-01-foste-beaut__gml-foster-early-01-foste-beaut.pdf",
+        "page": 5,
+        "system": 1,
+        "printBar": 2,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 36,
+        "part": "Voice",
+        "print": "main gml-foster-early-01-foste-beaut__gml-foster-early-01-foste-beaut.pdf",
+        "page": 5,
+        "system": 1,
+        "printBar": 3,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 36,
+        "part": "Piano",
+        "print": "main gml-foster-early-01-foste-beaut__gml-foster-early-01-foste-beaut.pdf",
+        "page": 5,
+        "system": 1,
+        "printBar": 3,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 37,
+        "part": "Voice",
+        "print": "main gml-foster-early-01-foste-beaut__gml-foster-early-01-foste-beaut.pdf",
+        "page": 5,
+        "system": 2,
+        "printBar": 1,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 37,
+        "part": "Piano",
+        "print": "main gml-foster-early-01-foste-beaut__gml-foster-early-01-foste-beaut.pdf",
+        "page": 5,
+        "system": 2,
+        "printBar": 1,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 38,
+        "part": "Voice",
+        "print": "main gml-foster-early-01-foste-beaut__gml-foster-early-01-foste-beaut.pdf",
+        "page": 5,
+        "system": 2,
+        "printBar": 2,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 38,
+        "part": "Piano",
+        "print": "main gml-foster-early-01-foste-beaut__gml-foster-early-01-foste-beaut.pdf",
+        "page": 5,
+        "system": 2,
+        "printBar": 2,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 39,
+        "part": "Voice",
+        "print": "main gml-foster-early-01-foste-beaut__gml-foster-early-01-foste-beaut.pdf",
+        "page": 5,
+        "system": 2,
+        "printBar": 3,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 39,
+        "part": "Piano",
+        "print": "main gml-foster-early-01-foste-beaut__gml-foster-early-01-foste-beaut.pdf",
+        "page": 5,
+        "system": 2,
+        "printBar": 3,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 40,
+        "part": "Voice",
+        "print": "main gml-foster-early-01-foste-beaut__gml-foster-early-01-foste-beaut.pdf",
+        "page": 5,
+        "system": 3,
+        "printBar": 1,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 40,
+        "part": "Piano",
+        "print": "main gml-foster-early-01-foste-beaut__gml-foster-early-01-foste-beaut.pdf",
+        "page": 5,
+        "system": 3,
+        "printBar": 1,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 41,
+        "part": "Voice",
+        "print": "main gml-foster-early-01-foste-beaut__gml-foster-early-01-foste-beaut.pdf",
+        "page": 5,
+        "system": 3,
+        "printBar": 2,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 41,
+        "part": "Piano",
+        "print": "main gml-foster-early-01-foste-beaut__gml-foster-early-01-foste-beaut.pdf",
+        "page": 5,
+        "system": 3,
+        "printBar": 2,
+        "check": "no check print (one print only)",
+        "agree": false
+      },
+      {
+        "bar": 42,
+        "part": "Voice",
+        "print": "main gml-foster-early-01-foste-beaut__gml-foster-early-01-foste-beaut.pdf",
+        "page": 5,
+        "system": 3,
+        "printBar": 3,
+        "check": "no check print (one print only)",
+        "agree": false
+      },
+      {
+        "bar": 42,
+        "part": "Piano",
+        "print": "main gml-foster-early-01-foste-beaut__gml-foster-early-01-foste-beaut.pdf",
+        "page": 5,
+        "system": 3,
+        "printBar": 3,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 43,
+        "part": "Voice",
+        "print": "main gml-foster-early-01-foste-beaut__gml-foster-early-01-foste-beaut.pdf",
+        "page": 5,
+        "system": 4,
+        "printBar": 1,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 43,
+        "part": "Piano",
+        "print": "main gml-foster-early-01-foste-beaut__gml-foster-early-01-foste-beaut.pdf",
+        "page": 5,
+        "system": 4,
+        "printBar": 1,
+        "check": "no check print (one print only)",
+        "agree": false
+      },
+      {
+        "bar": 44,
+        "part": "Voice",
+        "print": "main gml-foster-early-01-foste-beaut__gml-foster-early-01-foste-beaut.pdf",
+        "page": 5,
+        "system": 4,
+        "printBar": 2,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 44,
+        "part": "Piano",
+        "print": "main gml-foster-early-01-foste-beaut__gml-foster-early-01-foste-beaut.pdf",
+        "page": 5,
+        "system": 4,
+        "printBar": 2,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 45,
+        "part": "Voice",
+        "print": "main gml-foster-early-01-foste-beaut__gml-foster-early-01-foste-beaut.pdf",
+        "page": 5,
+        "system": 4,
+        "printBar": 3,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 45,
+        "part": "Piano",
+        "print": "main gml-foster-early-01-foste-beaut__gml-foster-early-01-foste-beaut.pdf",
+        "page": 5,
+        "system": 4,
+        "printBar": 3,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 46,
+        "part": "Voice",
+        "print": "main gml-foster-early-01-foste-beaut__gml-foster-early-01-foste-beaut.pdf",
+        "page": 5,
+        "system": 4,
+        "printBar": 4,
+        "check": "no check print (one print only)",
+        "agree": true
+      },
+      {
+        "bar": 46,
+        "part": "Piano",
+        "print": "main gml-foster-early-01-foste-beaut__gml-foster-early-01-foste-beaut.pdf",
+        "page": 5,
+        "system": 4,
+        "printBar": 4,
+        "check": "no check print (one print only)",
+        "agree": true
+      }
+    ]
+  },
+  "pd": {
+    "rule": "docs/spec/music/interchange.md, Classical and public-domain imports: composer dead at least 70 years, first published 1930 or earlier",
+    "composerDeathPass": true,
+    "publicationPass": true,
+    "words": "Stephen C. Foster's own words ('Words and Music by Stephen C. Foster'), died 1864, published 1864: public domain."
+  },
+  "popularity": {
+    "value": 60,
+    "why": "One of Foster's best-known songs, widely recorded and heard in films and cartoons."
+  },
+  "plausibility": {
+    "checked": "2026-12-11",
+    "on": ["score.musicxml", "staged .gladmusic"],
+    "highWeightBars": [],
+    "verdict": "no high-weight flag"
+  },
+  "repairs": [],
+  "presentation": []
+}

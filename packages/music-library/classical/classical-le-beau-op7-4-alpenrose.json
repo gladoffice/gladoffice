@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-le-beau-op7-4-alpenrose",
+  "name": "5 Lieder, Op. 7, No. 4 Die Alpenrose",
+  "popularity": 4,
+  "verification": "curated",
+  "work": "5 Lieder, Op. 7, No. 4 Die Alpenrose",
+  "composer": "Luise Adolpha Le Beau",
+  "description": "A song for voice and piano in German about an alpine rose. Good for listening or recital study.",
+  "sourceNote": "5 Lieder, Op. 7, No. 4 Die Alpenrose. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Le_Beau,_Luise_Adolpha/5_Lieder,_Op.7/4_Die_Alpenrose/lc6577118.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/le-beau-op7-4-alpenrose.gladmusic"
+}

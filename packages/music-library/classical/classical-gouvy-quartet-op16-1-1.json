@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-gouvy-quartet-op16-1-1",
+  "name": "String Quartet, Op. 16 No. 1, I Allegro",
+  "popularity": 4,
+  "verification": "curated",
+  "work": "String Quartet, Op. 16 No. 1, I Allegro",
+  "composer": "Louis Théodore Gouvy",
+  "description": "A quick, energetic first movement for string quartet (two violins, viola, cello). Good for listening or study.",
+  "sourceNote": "String Quartet, Op. 16 No. 1, I Allegro. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Gouvy,_Théodore/String_Quartet,_Op.16_No.1/sq10406164.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/gouvy-quartet-op16-1-1.gladmusic"
+}

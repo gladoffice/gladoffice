@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-franz-op6-2-wie-des-mondes-abbild",
+  "name": "6 Gesänge, Op. 6, No. 2 Wie des Mondes Abbild",
+  "popularity": 12,
+  "verification": "curated",
+  "work": "6 Gesänge, Op. 6, No. 2 Wie des Mondes Abbild",
+  "composer": "Robert Franz",
+  "description": "A short German song for voice and piano on a poem by Heinrich Heine, its title picturing the moon's reflection. Suits song study or quiet listening.",
+  "sourceNote": "6 Gesänge, Op. 6, No. 2 Wie des Mondes Abbild. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Franz,_Robert/6_Gesänge,_Op.6/2_Wie_des_Mondes_Abbild/lc5644080.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/franz-op6-2-wie-des-mondes-abbild.gladmusic"
+}

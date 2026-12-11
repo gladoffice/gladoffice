@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-beethoven-klage-woo113",
+  "name": "Klage, WoO 113",
+  "popularity": 8,
+  "verification": "single-source",
+  "work": "Klage, WoO 113 (song for voice and piano)",
+  "composer": "Ludwig van Beethoven",
+  "description": "",
+  "sourceNote": "Klage, WoO 113 (song for voice and piano). Voice, Piano 1, Piano 2. From PDMX v9 / MuseScore 5702169; Klage - Lied from L. V. Beethoven; archive mxl/2/43/QmcSiC2NGegj5wJpmDF1zHdWdZyyLkhgRbe8idj5pb2kM1.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/beethoven-klage-woo113.gladmusic"
+}

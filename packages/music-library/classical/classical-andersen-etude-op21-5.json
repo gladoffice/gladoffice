@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-andersen-etude-op21-5",
+  "name": "Étude, Op. 21 No. 5",
+  "popularity": 10,
+  "verification": "single-source",
+  "work": "Étude, Op. 21 No. 5",
+  "composer": "Joachim Andersen",
+  "description": "",
+  "sourceNote": "Étude, Op. 21 No. 5. Flûte. From PDMX v9 / MuseScore 6227773; Joachim Andersen Étude op. 21 no 5; archive mxl/13/10/QmVAah28y1p1iWhwt8t7rjPzDgNe2cK6wPcToCz8PYhxf4.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/andersen-etude-op21-5.gladmusic"
+}

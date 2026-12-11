@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-schoene-muellerin-d795-16",
+  "name": "Die schöne Müllerin, D. 795, No. 16 Die liebe Farbe",
+  "popularity": 36,
+  "verification": "curated",
+  "work": "Die liebe Farbe, Die schöne Müllerin, D. 795, No. 16",
+  "composer": "Franz Schubert",
+  "description": "A German art song for voice and piano, setting a poem by Wilhelm Müller. For recital listening or voice study.",
+  "sourceNote": "Die liebe Farbe, Die schöne Müllerin, D. 795, No. 16. Singstimme, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Schubert,_Franz/Die_schöne_Müllerin,_D.795/16_Die_liebe_Farbe/lc4985935.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/schubert-schoene-muellerin-d795-16.gladmusic"
+}

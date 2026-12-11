@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-debussy-bilitis-1",
+  "name": "Trois chansons de Bilitis, L. 90, No. 1 La flûte de Pan",
+  "popularity": 22,
+  "verification": "curated",
+  "work": "Trois chansons de Bilitis, L. 90, No. 1 La flûte de Pan",
+  "composer": "Claude Debussy",
+  "description": "A French song for voice and piano on a prose poem by Pierre Louÿs about a pan flute. Delicate and atmospheric, with a gently rippling piano part.",
+  "sourceNote": "Trois chansons de Bilitis, L. 90, No. 1 La flûte de Pan. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Debussy,_Claude/Trois_Chansons_de_Bilitis/1_La_flûte_de_Pan/lc5079442.mxl (CC0).",
+  "style": "early-20th-century",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/debussy-bilitis-1.gladmusic"
+}

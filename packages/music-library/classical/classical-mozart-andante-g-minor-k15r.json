@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mozart-andante-g-minor-k15r",
+  "name": "Andante in G minor, K. 15r",
+  "popularity": 12,
+  "verification": "single-source",
+  "work": "Andante in G minor, K. 15r",
+  "composer": "Wolfgang Amadeus Mozart",
+  "description": "",
+  "sourceNote": "Andante in G minor, K. 15r. Piano 1, Piano 2. From PDMX v9 / MuseScore 6226474; W.A. Mozart - Andante in G minor K. 15r; archive mxl/12/47/QmUUrLumV8VBY9xwiB3RErhvdH1htpZMcW7mX11g75ckpA.mxl (CC0).",
+  "style": "classical-era",
+  "key": "G minor",
+  "moods": ["flowing", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/mozart-andante-g-minor-k15r.gladmusic"
+}

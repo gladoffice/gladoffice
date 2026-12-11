@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-fanny-mendelssohn-suleika-und-hatem-3",
+  "name": "Suleika und Hatem — 3 Songs, No. 3",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "Suleika und Hatem, 3 Songs, No. 3",
+  "composer": "Fanny Mendelssohn",
+  "description": "A German duet for two voices and piano on a poem by Johann Wolfgang von Goethe, a dialogue of Suleika and Hatem. Suited to song study.",
+  "sourceNote": "Suleika und Hatem, 3 Songs, No. 3. Singstimme Voice, Singstimme Tenor, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Hensel,_Fanny/3_Songs/3_Suleika_und_Hatem/lc6022146.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/fanny-mendelssohn-suleika-und-hatem-3.gladmusic"
+}

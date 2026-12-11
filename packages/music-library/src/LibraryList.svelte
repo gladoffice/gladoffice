@@ -365,9 +365,12 @@
     min-width: 0;
     overflow: hidden;
   }
-  .ml-col-style.ml-style-path {
+  /* a period name ("Baroque (c. 1600–1750)") is wider than the column at 1280 px: wrap, never clip */
+  .ml-col-style {
     white-space: normal;
     overflow-wrap: anywhere;
+  }
+  .ml-col-style.ml-style-path {
     font-size: 12px;
     line-height: 1.35;
   }

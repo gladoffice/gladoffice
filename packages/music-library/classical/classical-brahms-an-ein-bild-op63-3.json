@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-an-ein-bild-op63-3",
+  "name": "Neun Lieder und Gesänge, Op. 63, No. 3 An ein Bild",
+  "popularity": 10,
+  "verification": "curated",
+  "work": "Neun Lieder und Gesänge, Op. 63, No. 3 An ein Bild",
+  "composer": "Johannes Brahms",
+  "description": "A German song for voice and piano on a poem by Max von Schenkendorf, the third of nine songs. Suits recital listening and song study.",
+  "sourceNote": "Neun Lieder und Gesänge, Op. 63, No. 3 An ein Bild. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Brahms,_Johannes/9_Lieder_und_Gesänge,_Op.63/3_An_ein_Bild/lc5925389.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/brahms-an-ein-bild-op63-3.gladmusic"
+}

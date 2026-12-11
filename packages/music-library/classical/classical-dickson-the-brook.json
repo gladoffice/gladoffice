@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-dickson-the-brook",
+  "name": "The Brook (Tennyson)",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "The Brook (Tennyson)",
+  "composer": "Ellen Dickson",
+  "description": "An English song for voice and piano on Alfred Tennyson's poem about a brook. Suits song study, recitals or quiet listening.",
+  "sourceNote": "The Brook (Tennyson). Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Dickson,_Ellen/_/The_Brook/lc6600532.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/dickson-the-brook.gladmusic"
+}

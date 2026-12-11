@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-debussy-quartet-op10-3",
+  "name": "String Quartet in G minor, Op. 10, III Andantino, doucement expressif",
+  "popularity": 40,
+  "verification": "curated",
+  "work": "String Quartet in G minor, Op. 10, III Andantino, doucement expressif",
+  "composer": "Claude Debussy",
+  "description": "A slow, expressive third movement for string quartet, played with mutes and marked Andantino, doucement expressif. Good for quiet, atmospheric listening.",
+  "sourceNote": "String Quartet in G minor, Op. 10, III Andantino, doucement expressif. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Debussy,_Claude/String_Quartet_in_G_minor,_Op.10/sq8661306.mxl (CC0).",
+  "style": "early-20th-century",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/debussy-quartet-op10-3.gladmusic"
+}

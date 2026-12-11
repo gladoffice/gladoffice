@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-franz-und-die-rosen-op10-5",
+  "name": "Und die Rosen, die prangen, Op. 10 No. 5",
+  "popularity": 14,
+  "verification": "curated",
+  "work": "Und die Rosen, die prangen, Op. 10 No. 5",
+  "composer": "Robert Franz",
+  "description": "A German song for voice and piano on a poem by Wilhelm Osterwald, from a set of six songs. Suits recitals and voice study.",
+  "sourceNote": "Und die Rosen, die prangen, Op. 10 No. 5. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Franz,_Robert/6_Gesänge,_Op.10/5_Und_die_Rosen,_die_prangen/lc6827644.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/franz-und-die-rosen-op10-5.gladmusic"
+}

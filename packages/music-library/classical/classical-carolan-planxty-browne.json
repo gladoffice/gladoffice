@@ -1,0 +1,19 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-carolan-planxty-browne",
+  "name": "Planxty Browne",
+  "popularity": 10,
+  "verification": "single-source",
+  "work": "Planxty Browne",
+  "composer": "Turlough O'Carolan",
+  "description": "",
+  "sourceNote": "Planxty Browne. P1. From PDMX v9 / MuseScore 5072883; Planxty Browne; archive mxl/12/31/QmUm4GvVHx5VzBQ1MXkwhXMqPSPCdtfPZPK2WdsS2wVLag.mxl (public-domain).",
+  "style": "baroque",
+  "trackNames": {
+    "track1": "Piano"
+  },
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/carolan-planxty-browne.gladmusic"
+}

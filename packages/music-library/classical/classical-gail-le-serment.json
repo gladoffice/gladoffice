@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-gail-le-serment",
+  "name": "Le serment",
+  "popularity": 5,
+  "verification": "curated",
+  "work": "Le serment, duet for soprano and tenor with piano",
+  "composer": "Sophie Gail",
+  "description": "A French vocal duet for soprano and tenor with piano accompaniment. Suits light, theatrical or recital-style listening.",
+  "sourceNote": "Le serment, duet for soprano and tenor with piano. Soprano, Ténor, Piano 1, Piano 2. From OpenScore Lieder; scores/Gail,_Sophie/_/Le_serment/lc6604249.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/gail-le-serment.gladmusic"
+}

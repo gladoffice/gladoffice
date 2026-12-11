@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-scriabin-prelude-op16-4",
+  "name": "Prelude in E-flat minor, Op. 16 No. 4",
+  "popularity": 28,
+  "verification": "single-source",
+  "work": "Prelude in E-flat minor, Op. 16 No. 4",
+  "composer": "Alexander Scriabin",
+  "description": "",
+  "sourceNote": "Prelude in E-flat minor, Op. 16 No. 4. Piano 1, Piano 2. From PDMX v9 / MuseScore 6352289; Alexander Scriabin - Prelude Opus 16 No. 4 in Eâ Minor; archive mxl/17/50/QmZwDV4StECtWiuytYnbuNyftu958qcTv726nQZjbtPbLe.mxl (CC0).",
+  "style": "romantic",
+  "key": "Eb minor",
+  "moods": ["calm", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/scriabin-prelude-op16-4.gladmusic"
+}

@@ -1,0 +1,19 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-ocarolan-planxty-mary-oneill",
+  "name": "Planxty Mary O’Neill",
+  "popularity": 15,
+  "verification": "single-source",
+  "work": "Planxty Mary O’Neill, harp tune",
+  "composer": "Turlough O’Carolan",
+  "description": "",
+  "sourceNote": "Planxty Mary O’Neill, harp tune. P1. From PDMX v9 / MuseScore 4569763; Planxty Mary O'Neill; archive mxl/3/20/QmdFqo8vAdjaQDne6oYR9yvmuLx2B6vVz45adovjyXD2TH.mxl (public-domain).",
+  "style": "baroque",
+  "trackNames": {
+    "track1": "Piano"
+  },
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/ocarolan-planxty-mary-oneill.gladmusic"
+}

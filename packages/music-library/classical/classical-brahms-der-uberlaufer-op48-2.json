@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-der-uberlaufer-op48-2",
+  "name": "Der Überläufer — 7 Lieder, Op. 48 No. 2",
+  "popularity": 14,
+  "verification": "curated",
+  "work": "Der Überläufer, 7 Lieder, Op. 48 No. 2",
+  "composer": "Johannes Brahms",
+  "description": "A German art song for voice and piano on a folk-poem text from Des Knaben Wunderhorn, titled 'The Deserter'. Suited to song study and recital listening.",
+  "sourceNote": "Der Überläufer, 7 Lieder, Op. 48 No. 2. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Brahms,_Johannes/7_Lieder,_Op.48/2_Der_Überläufer/lc5071622.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/brahms-der-uberlaufer-op48-2.gladmusic"
+}

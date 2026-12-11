@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-franz-op14-1-widmung",
+  "name": "6 Gesänge, Op. 14, No. 1 Widmung",
+  "popularity": 14,
+  "verification": "curated",
+  "work": "6 Gesänge, Op. 14, No. 1 Widmung",
+  "composer": "Robert Franz",
+  "description": "A song for voice and piano in German to words by Wolfgang Müller von Königswinter, with a warm, flowing vocal line. Good for listening or recital study.",
+  "sourceNote": "6 Gesänge, Op. 14, No. 1 Widmung. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Franz,_Robert/6_Gesänge,_Op.14/1_Widmung/lc5117906.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/franz-op14-1-widmung.gladmusic"
+}

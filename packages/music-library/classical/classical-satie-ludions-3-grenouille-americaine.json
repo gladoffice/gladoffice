@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-satie-ludions-3-grenouille-americaine",
+  "name": "Ludions, No. 3 La grenouille américaine",
+  "popularity": 18,
+  "verification": "curated",
+  "work": "Ludions, No. 3 La grenouille américaine",
+  "composer": "Erik Satie",
+  "description": "A French song for voice and piano on a poem by Léon-Paul Fargue, the third of a set of songs. Suits recital listening and song study.",
+  "sourceNote": "Ludions, No. 3 La grenouille américaine. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Satie,_Erik/Ludions/3_La_grenouille_américaine/lc6994157.mxl (CC0).",
+  "style": "early-20th-century",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/satie-ludions-3-grenouille-americaine.gladmusic"
+}

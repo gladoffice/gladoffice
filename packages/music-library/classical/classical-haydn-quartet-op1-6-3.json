@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-haydn-quartet-op1-6-3",
+  "name": "String Quartet in C major, Op. 1 No. 6, III Adagio",
+  "popularity": 6,
+  "verification": "curated",
+  "work": "String Quartet in C major, Op. 1 No. 6, III Adagio",
+  "composer": "Joseph Haydn",
+  "description": "A slow Adagio for string quartet played with mutes. Suits quiet listening and quartet study.",
+  "sourceNote": "String Quartet in C major, Op. 1 No. 6, III Adagio. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Haydn,_Joseph/String_Quartet_in_C_major,_Hob.III6,_Op.1_No.6/sq8806134.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/haydn-quartet-op1-6-3.gladmusic"
+}

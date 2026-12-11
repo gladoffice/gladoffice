@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-guest-the-bonnie-wee-wife",
+  "name": "The Bonnie Wee Wife",
+  "popularity": 5,
+  "verification": "curated",
+  "work": "The Bonnie Wee Wife (song for voice and piano)",
+  "composer": "Jane Mary Guest",
+  "description": "An English song for voice and piano to words by Robert Burns. Suited to recital listening or voice study.",
+  "sourceNote": "The Bonnie Wee Wife (song for voice and piano). Voice (cutaway), Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Guest,_Jane_Mary/_/The_Bonnie_Wee_Wife/lc6621051.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/guest-the-bonnie-wee-wife.gladmusic"
+}

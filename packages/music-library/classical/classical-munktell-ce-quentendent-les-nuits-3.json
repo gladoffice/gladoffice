@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-munktell-ce-quentendent-les-nuits-3",
+  "name": "Ce qu’entendent les nuits, 10 Songs No. 3",
+  "popularity": 6,
+  "verification": "curated",
+  "work": "Ce qu’entendent les nuits, 10 Songs No. 3",
+  "composer": "Helena Munktell",
+  "description": "A French-language song for voice and piano, from a set of ten songs. Suits recitals and voice study.",
+  "sourceNote": "Ce qu’entendent les nuits, 10 Songs No. 3. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Munktell,_Helena/10_Songs/03_Ce_qu’entendent_les_nuits/lc6654215.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/munktell-ce-quentendent-les-nuits-3.gladmusic"
+}

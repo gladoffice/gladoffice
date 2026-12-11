@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-butterworth-bredon-hill-2-oh-fair-enough",
+  "name": "Bredon Hill and Other Songs, No. 2 Oh Fair Enough Are Sky and Plain",
+  "popularity": 28,
+  "verification": "curated",
+  "work": "Oh Fair Enough Are Sky and Plain, Bredon Hill and Other Songs No. 2",
+  "composer": "George Butterworth",
+  "description": "A song for voice and piano setting a poem by A. E. Housman in English. A pastoral English art song for recitals and voice study.",
+  "sourceNote": "Oh Fair Enough Are Sky and Plain, Bredon Hill and Other Songs No. 2. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Butterworth,_George/Bredon_Hill_and_Other_Songs/2_Oh_Fair_Enough_are_Sky_and_Plain/lc6378337.mxl (CC0).",
+  "style": "early-20th-century",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/butterworth-bredon-hill-2-oh-fair-enough.gladmusic"
+}

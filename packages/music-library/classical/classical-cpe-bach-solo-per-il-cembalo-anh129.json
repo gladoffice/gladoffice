@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-cpe-bach-solo-per-il-cembalo-anh129",
+  "name": "Solo per il cembalo, BWV Anh. 129",
+  "popularity": 12,
+  "verification": "single-source",
+  "work": "Solo per il cembalo, BWV Anh. 129",
+  "composer": "Carl Philipp Emanuel Bach",
+  "description": "",
+  "sourceNote": "Solo per il cembalo, BWV Anh. 129. Cembalo 1, Cembalo 2. From PDMX v9 / MuseScore 5719823; Solo per il cembalo BWV Anhang 129; archive mxl/6/50/QmNwaEDFw1HgUa1qGzniK6bYXxVAtvYsaR2X9Bsvy9uSz2.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/cpe-bach-solo-per-il-cembalo-anh129.gladmusic"
+}

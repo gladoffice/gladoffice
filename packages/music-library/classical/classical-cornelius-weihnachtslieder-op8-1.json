@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-cornelius-weihnachtslieder-op8-1",
+  "name": "Weihnachtslieder, Op. 8, No. 1 Christbaum",
+  "popularity": 18,
+  "verification": "curated",
+  "work": "Weihnachtslieder, Op. 8, No. 1 Christbaum",
+  "composer": "Peter Cornelius",
+  "description": "A German Christmas song for voice and piano on the composer’s own poem about the Christmas tree. Warm and festive, suited to the Advent season.",
+  "sourceNote": "Weihnachtslieder, Op. 8, No. 1 Christbaum. Gesang Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Cornelius,_Peter/Weihnachtslieder,_Op.8/1_Christbaum/lc7006856.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/cornelius-weihnachtslieder-op8-1.gladmusic"
+}

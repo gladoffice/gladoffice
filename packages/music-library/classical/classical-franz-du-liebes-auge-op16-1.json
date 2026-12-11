@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-franz-du-liebes-auge-op16-1",
+  "name": "Sechs Gesänge, Op. 16, No. 1 Du liebes Auge",
+  "popularity": 6,
+  "verification": "curated",
+  "work": "Sechs Gesänge, Op. 16, No. 1 Du liebes Auge",
+  "composer": "Robert Franz",
+  "description": "A short German song for voice and piano on a poem by Otto Roquette, the first of six. Suits recital listening and song study.",
+  "sourceNote": "Sechs Gesänge, Op. 16, No. 1 Du liebes Auge. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Franz,_Robert/6_Gesänge,_Op.16/1_Du_liebes_Auge/lc4928153.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/franz-du-liebes-auge-op16-1.gladmusic"
+}

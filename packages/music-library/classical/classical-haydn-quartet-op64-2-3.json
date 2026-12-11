@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-haydn-quartet-op64-2-3",
+  "name": "String Quartet in B minor, Op. 64 No. 2, Hob. III:68, III Menuetto: Allegretto",
+  "popularity": 10,
+  "verification": "curated",
+  "work": "String Quartet in B minor, Op. 64 No. 2, Hob. III:68, III Menuetto: Allegretto",
+  "composer": "Joseph Haydn",
+  "description": "A minuet for string quartet in B minor, graceful with a darker colour than most minuets.",
+  "sourceNote": "String Quartet in B minor, Op. 64 No. 2, Hob. III:68, III Menuetto: Allegretto. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Haydn,_Joseph/String_Quartet_in_B_minor,_Hob.III68,_Op.64_No.2/sq7114183.mxl (CC0).",
+  "style": "classical-era",
+  "key": "B minor",
+  "moods": ["energetic", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/haydn-quartet-op64-2-3.gladmusic"
+}

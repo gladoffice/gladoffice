@@ -1,0 +1,75 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "date": "2026-12-11",
+  "note": "Repair record of the GladOffice library piece classical-burgmuller-chevaleresque: transcribed by AI from public-domain prints (our own MS3 reading, 2026-12-11); class B, single-source.",
+  "ownerDecision": {
+    "date": "2026-12-11",
+    "what": "Class B (docs/spec/music-library.md, AI-transcribed pieces, Alpha rule; tmp/ai-checks/RESULT.md): two independent readings leave no uncertain note or rhythm; not owner-rejected and not imported from a digital encoding; imported as single-source, tier 2, labelled as an AI transcription."
+  },
+  "aiTranscription": {
+    "print": "25 Études faciles et progressives, Op. 100, ed. Louis Oesterle (New York: G. Schirmer, 1903), No. 25, pp. 34–35; scan: Internet Archive burgmullerop100t00unse",
+    "tier": 2
+  },
+  "verification": {
+    "value": "single-source",
+    "tier": 2,
+    "label": "single print, not cross-checked",
+    "readings": "two independent readers (Claude subagents), read-1 and read-2, on the same print; every bar where they differed was settled by a third look at the print (tmp/ms3-own/burgmuller-chevaleresque/RESULT.md)",
+    "readingsAgree": false,
+    "readingDifferences": "10 bars differed between the readings (1, 5, 9, 10, 13, 25, 29, 37, 38, 44); all settled against the print, none left open",
+    "uncertainBars": []
+  },
+  "work": "25 Études faciles et progressives, Op. 100 — No. 25 La Chevaleresque",
+  "composer": "Friedrich Burgmüller",
+  "composerDied": "1874-02-13",
+  "composerDiedEvidence": "Johann Friedrich Franz Burgmüller died 13 February 1874 (registry composer burgmuller; SOURCES.json evidence 'Burgmuller d.1874').",
+  "firstPublicationYear": 1851,
+  "firstPublicationEvidence": "Op. 100 was first published c. 1851 (Paris); this print is G. Schirmer, New York, copyright 1903 (title page), before 1930.",
+  "selection": "No. 25 La Chevaleresque complete, 46 bars as printed (repeats not written out)",
+  "scoring": "piano",
+  "source": [
+    {
+      "role": "main",
+      "kind": "scan",
+      "url": "https://archive.org/download/burgmullerop100t00unse/burgmullerop100t00unse.pdf",
+      "file": "burgmullerop100t00unse.pdf",
+      "title": "Twenty-five Easy and Progressive Studies Op.100, Schirmer's Library vols. 500, 977, 978, edited and fingered by Louis Oesterle; No.25 La Chevaleresque is on PDF p.36",
+      "publisher": "G. Schirmer, New York / Boston Music Co.",
+      "printYear": 1903,
+      "editors": [
+        {
+          "name": "Louis Oesterle",
+          "died": "1932"
+        }
+      ],
+      "pages": "printed pp. 34-35 (PDF pp. 36-37)",
+      "licence": "public-domain",
+      "licenceEvidence": {
+        "text": "https://archive.org/details/burgmullerop100t00unse (pre-1930 print; collections: PublicJukebox, audio_music; rights: n/a; licenseurl: https://creativecommons.org/publicdomain/mark/1.0/) Title page: \"Edited and fingered by Louis Oesterle ... Copyright 1903 by G. Schirmer\"; Oesterle 1854-1932 (IMSLP authority record); Burgmuller d.1874.",
+        "checked": "2026-12-11 (when downloaded)"
+      },
+      "sha256": "8450219d4e38aaafc03628fdddb4331813cf60d2ddc1b1c39fcc557b07dc4e19"
+    }
+  ],
+  "transcription": {
+    "method": "transcribed by AI from public-domain prints: page crops of the scan, two independent readings in the MS3 reading format built to MusicXML (tmp/ms3-own/burgmuller-chevaleresque), compared bar by bar, differences settled by a third look at the print",
+    "ourResult": "# burgmuller-chevaleresque — Burgmüller, 25 Études faciles Op.100 No.25 \"La Chevaleresque\"\n\n- Source: G. Schirmer, New York 1903 (Schirmer's Library), edited and fingered by Louis Oesterle (d.1932),\n  printed pp.34-35 = PDF pp.36-37 of burgmullerop100t00unse.pdf (archive.org, PD). Number of prints used: 1.\n- Tier: 2 (single dated PD print, two independent readings, differences settled against the print).\n- 46 bars, C major 4/4; bars 17-24 in F major; repeats 1-8, 9-16, 17-24; 8va bars 20-23.\n- Not encoded: Oesterle's fingering (editorial, left out on purpose); metronome mark kept as tempo text\n  \"Allegro marziale (♩=152)\"; courtesy naturals in bars 11 and 13 (printed accidentals are derived from pitch).\n- Readings: read-1.musicxml, read-2.musicxml (independent; read-2 worked backwards). 10 bars differed; all settled\n  by a third look at the print:\n  - 1, 5, 13, 25, 29 LH bass note: C3 (read-2), not A2 — head in the C3 space, checked against the F-clef line.\n  - 9 RH beat 4: <g4 d5> (read-2).\n  - 10 RH: tie on g4 plus slur b4 to d5 (read-2).\n  - 37, 38 RH: triplets (eighth rest + two beamed eighths under a \"3\"), read-1.\n  - 44: RH beat 1 is c3 printed on the bass staff, stem up (crossing hand), LH c2; RH has one quarter rest;\n    LH chords <f3 c4> (read-2). In final.musicxml the RH c3 is on the RH staff (same sound).\n- Uncertain bars: none unresolved. Minor: bar 44 LH low C2 is a ledger-line reading (octave below the RH C3).\n- Output: final.musicxml (from final.txt = read-2 with bars 37-38 from read-1).\n"
+  },
+  "pd": {
+    "rule": "docs/spec/music/interchange.md, Classical and public-domain imports: composer dead at least 70 years, first published 1930 or earlier",
+    "composerDeathPass": true,
+    "publicationPass": true
+  },
+  "popularity": {
+    "value": 35,
+    "why": "A favourite closing study of Op. 100, known mainly to piano pupils and their families."
+  },
+  "plausibility": {
+    "checked": "2026-12-11",
+    "on": ["final.musicxml", "staged .gladmusic"],
+    "highWeightBars": [],
+    "verdict": "no high-weight flag"
+  },
+  "repairs": [],
+  "presentation": []
+}

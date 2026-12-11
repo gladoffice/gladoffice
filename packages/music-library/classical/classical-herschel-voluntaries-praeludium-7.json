@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-herschel-voluntaries-praeludium-7",
+  "name": "Praeludium No. 7 — 32 Voluntaries for Organ",
+  "popularity": 4,
+  "verification": "single-source",
+  "work": "32 Voluntaries for Organ, Praeludium No. 7",
+  "composer": "William Herschel",
+  "description": "",
+  "sourceNote": "32 Voluntaries for Organ, Praeludium No. 7. Pipe Organ 1, Pipe Organ 2. From PDMX v9 / MuseScore 6354676; William Herschel - 32 Voluntaries praeludium no. 7; archive mxl/17/51/QmZWhGwhdoY6SxMCnwEGhATL472Wz369Ldq57vP78gHZax.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/herschel-voluntaries-praeludium-7.gladmusic"
+}

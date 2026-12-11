@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mozart-quartet-k155-2",
+  "name": "String Quartet No. 2 in D major, K. 155, II Andante",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "String Quartet No. 2 in D major, K. 155 (134a), II Andante",
+  "composer": "Wolfgang Amadeus Mozart",
+  "description": "A calm Andante for string quartet: two violins, viola and cello. Suits quiet listening and quartet study.",
+  "sourceNote": "String Quartet No. 2 in D major, K. 155 (134a), II Andante. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Mozart,_Wolfgang_Amadeus/String_Quartet_No.2_in_D_major,_K.155134a/sq12113164.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/mozart-quartet-k155-2.gladmusic"
+}

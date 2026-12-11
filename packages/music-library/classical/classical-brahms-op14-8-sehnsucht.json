@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-op14-8-sehnsucht",
+  "name": "8 Lieder und Romanzen, Op. 14, No. 8 Sehnsucht",
+  "popularity": 12,
+  "verification": "curated",
+  "work": "8 Lieder und Romanzen, Op. 14, No. 8 Sehnsucht",
+  "composer": "Johannes Brahms",
+  "description": "A song for voice and piano on a traditional German text, lyrical and yearning in tone. Good for song study and quiet listening.",
+  "sourceNote": "8 Lieder und Romanzen, Op. 14, No. 8 Sehnsucht. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Brahms,_Johannes/8_Lieder_and_Romances,_Op.14/8_Sehnsucht/lc5729860.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/brahms-op14-8-sehnsucht.gladmusic"
+}

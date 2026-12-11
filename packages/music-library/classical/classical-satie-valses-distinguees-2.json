@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-satie-valses-distinguees-2",
+  "name": "Son binocle — Trois valses distinguées du précieux dégoûté, II",
+  "popularity": 18,
+  "verification": "single-source",
+  "work": "Trois valses distinguées du précieux dégoûté, No. 2 Son binocle, for piano",
+  "composer": "Erik Satie",
+  "description": "",
+  "sourceNote": "Trois valses distinguées du précieux dégoûté, No. 2 Son binocle, for piano. Vleugel 1, Vleugel 2. From PDMX v9 / MuseScore 5964078; Valses Distinguees (No. 2 Son Binocle) - Satie; archive mxl/1/48/Qmbv98AfxUoEbvqimxQJZSHEVukEmBvaMyXgTbMnQL66qu.mxl (CC0).",
+  "style": "early-20th-century",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/satie-valses-distinguees-2.gladmusic"
+}

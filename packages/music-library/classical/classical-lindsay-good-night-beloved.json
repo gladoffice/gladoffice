@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-lindsay-good-night-beloved",
+  "name": "Good night, good night beloved",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "Good night, good night beloved",
+  "composer": "Maria Lindsay",
+  "description": "An English part-song for four voices (soprano, alto, tenor, bass) and piano on a poem by Henry Wadsworth Longfellow. Suits choral study or quiet listening.",
+  "sourceNote": "Good night, good night beloved. Soprano, Alto, Tenor, Bass, Piano 1, Piano 2. From OpenScore Lieder; scores/Lindsay,_Maria/_/Good_night,_good_night_beloved/lc6609481.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/lindsay-good-night-beloved.gladmusic"
+}

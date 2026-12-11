@@ -1,0 +1,19 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-carolan-si-beag-si-mhor",
+  "name": "Sí Bheag, Sí Mhór",
+  "popularity": 38,
+  "verification": "single-source",
+  "work": "Sí Bheag, Sí Mhór (harp air, melody)",
+  "composer": "Turlough O'Carolan",
+  "description": "",
+  "sourceNote": "Sí Bheag, Sí Mhór (harp air, melody). P1. From PDMX v9 / MuseScore 4886982; Si Beag Si Mhor; archive mxl/12/8/QmU9XeULRjrxXZyRQhjDV8LDhLUtWuwdPByhShbHShE4rT.mxl (public-domain).",
+  "style": "baroque",
+  "trackNames": {
+    "track1": "Piano"
+  },
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/carolan-si-beag-si-mhor.gladmusic"
+}

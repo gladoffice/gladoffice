@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mendelssohn-quartet-op80-4",
+  "name": "String Quartet No. 6 in F minor, Op. 80, IV Finale: Allegro molto",
+  "popularity": 28,
+  "verification": "curated",
+  "work": "String Quartet No. 6 in F minor, Op. 80, IV Finale: Allegro molto",
+  "composer": "Felix Mendelssohn",
+  "description": "The finale of a string quartet for two violins, viola and cello, marked Allegro molto. A long, fast movement for chamber study or listening.",
+  "sourceNote": "String Quartet No. 6 in F minor, Op. 80, IV Finale: Allegro molto. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Mendelssohn,_Felix/String_Quartet_No.6_in_F_Minor,_Op.80/sq8561633.mxl (CC0).",
+  "style": "romantic",
+  "key": "F minor",
+  "moods": ["energetic", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/mendelssohn-quartet-op80-4.gladmusic"
+}

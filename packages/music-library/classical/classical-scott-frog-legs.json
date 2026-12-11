@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-scott-frog-legs",
+  "name": "Frog Legs Rag",
+  "popularity": 38,
+  "verification": "single-source",
+  "work": "Frog Legs Rag (1906)",
+  "composer": "James Scott",
+  "description": "A bright classic rag by James Scott, its syncopated strains leaping across the keyboard. Suits playful, old-time or silent-film scenes.",
+  "sourceNote": "Frog Legs Rag (1906). Piano. From PDMX v9 / MuseScore 976516; Frog Legs Rag; archive mxl/7/3/QmP459Gg8em3qE6QpfaoCogABdTCaPp16WSM2ZP41nUu4o.mxl (public domain).",
+  "style": "early-20th-century",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk6/scott-frog-legs.gladmusic"
+}

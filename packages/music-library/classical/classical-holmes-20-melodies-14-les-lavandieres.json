@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-holmes-20-melodies-14-les-lavandieres",
+  "name": "20 Mélodies, No. 14 Les lavandières, chanson populaire",
+  "popularity": 6,
+  "verification": "curated",
+  "work": "20 Mélodies, No. 14 Les lavandières, chanson populaire",
+  "composer": "Augusta Holmès",
+  "description": "A French song for voice and piano whose title refers to washerwomen, in the style of a folk song. Suits song study or focused listening.",
+  "sourceNote": "20 Mélodies, No. 14 Les lavandières, chanson populaire. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Holmès,_Augusta_Mary_Anne/20_Mélodies/14_Les_lavandières,_chanson_populaire/lc5986563.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/holmes-20-melodies-14-les-lavandieres.gladmusic"
+}

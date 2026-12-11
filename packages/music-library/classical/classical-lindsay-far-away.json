@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-lindsay-far-away",
+  "name": "Far Away — part-song for four voices and piano",
+  "popularity": 5,
+  "verification": "curated",
+  "work": "Far Away, part-song for four voices and piano",
+  "composer": "Maria Lindsay",
+  "description": "A part-song for four mixed voices with piano accompaniment, sung in English. Good for choral study or quiet listening.",
+  "sourceNote": "Far Away, part-song for four voices and piano. Soprano, Alto, Tenor, Bass, Piano 1, Piano 2. From OpenScore Lieder; scores/Lindsay,_Maria/_/Far_Away/lc6609408.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/lindsay-far-away.gladmusic"
+}

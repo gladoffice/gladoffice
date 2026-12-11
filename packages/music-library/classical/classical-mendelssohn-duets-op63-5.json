@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mendelssohn-duets-op63-5",
+  "name": "6 Duets, Op. 63, No. 5 Volkslied",
+  "popularity": 10,
+  "verification": "curated",
+  "work": "6 Duets, Op. 63, No. 5 Volkslied, MWV J 10",
+  "composer": "Felix Mendelssohn",
+  "description": "A duet for two sopranos and piano setting Ferdinand Freiligrath's German text in folk-song style, with the words kept. Suits duo recitals and study.",
+  "sourceNote": "6 Duets, Op. 63, No. 5 Volkslied, MWV J 10. Soprano I., Soprano II., Piano 1, Piano 2. From OpenScore Lieder; scores/Mendelssohn,_Felix/6_Duets,_Op.63/5_Volkslied,_MWV_J_10/lc7374854.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/mendelssohn-duets-op63-5.gladmusic"
+}

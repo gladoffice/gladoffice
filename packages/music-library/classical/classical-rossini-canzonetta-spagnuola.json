@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-rossini-canzonetta-spagnuola",
+  "name": "Canzonetta spagnuola (En medio a mis colores)",
+  "popularity": 14,
+  "verification": "single-source",
+  "work": "Canzonetta spagnuola (En medio a mis colores)",
+  "composer": "Gioachino Rossini",
+  "description": "A short Spanish-flavoured song for voice and piano, light and rhythmic in character. Suits a recital programme or a brief listen.",
+  "sourceNote": "Canzonetta spagnuola (En medio a mis colores). Voice, Piano 1, Piano 2. From PDMX v9 / MuseScore 5289994; Canzonetta Spagnuola (En medio a mis colores); archive mxl/5/51/QmfWpzr5acgQNy4vx1U95NvvNgZJhw4LkoYMRMxqT6CnBm.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/rossini-canzonetta-spagnuola.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-fanny-mendelssohn-gartenlieder-op3-5",
+  "name": "Gartenlieder, Op. 3, No. 5 Abendlich schon rauscht der Wald",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "Gartenlieder, Op. 3, No. 5 Abendlich schon rauscht der Wald",
+  "composer": "Fanny Mendelssohn",
+  "description": "A part-song for four mixed voices without accompaniment, sung in German to words by Joseph von Eichendorff, an evening scene. Good for choirs and quiet listening.",
+  "sourceNote": "Gartenlieder, Op. 3, No. 5 Abendlich schon rauscht der Wald. Soprano, Alto, Tenor, Bass. From OpenScore Lieder; scores/Hensel,_Fanny/Gartenlieder,_Op.3/5_Abendlich_schon_rauscht_der_Wald/lc6034473.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/fanny-mendelssohn-gartenlieder-op3-5.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-fanny-mendelssohn-3-lieder-1-sehnsucht",
+  "name": "3 Lieder, No. 1 Sehnsucht",
+  "popularity": 6,
+  "verification": "curated",
+  "work": "3 Lieder, No. 1 Sehnsucht",
+  "composer": "Fanny Mendelssohn",
+  "description": "A romantic German song for voice and piano on longing, with a flowing line. Words by Johann Gustav Droysen.",
+  "sourceNote": "3 Lieder, No. 1 Sehnsucht. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Hensel,_Fanny/3_Lieder/1_Sehnsucht/lc6012947.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/fanny-mendelssohn-3-lieder-1-sehnsucht.gladmusic"
+}

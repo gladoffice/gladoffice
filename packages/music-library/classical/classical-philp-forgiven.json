@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-philp-forgiven",
+  "name": "Forgiven (Marryat)",
+  "popularity": 6,
+  "verification": "curated",
+  "work": "Forgiven (Marryat)",
+  "composer": "Elizabeth Philp",
+  "description": "A Victorian song for voice and piano setting Florence Marryat's English words, with the sung text kept. Suits recitals and voice study.",
+  "sourceNote": "Forgiven (Marryat). Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Philp,_Elizabeth/_/Forgiven/lc6606089.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/philp-forgiven.gladmusic"
+}

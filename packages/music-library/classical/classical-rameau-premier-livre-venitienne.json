@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-rameau-premier-livre-venitienne",
+  "name": "Vénitienne — Premier livre de pièces de clavecin",
+  "popularity": 10,
+  "verification": "single-source",
+  "work": "Premier livre de pièces de clavecin, Vénitienne",
+  "composer": "Jean-Philippe Rameau",
+  "description": "",
+  "sourceNote": "Premier livre de pièces de clavecin, Vénitienne. Piano 1, Piano 2. From PDMX v9 / MuseScore 5625741; Rameau Jean-Philippe Premier Livre de Pièces de Clavecin - 7. Vénitienne; archive mxl/0/7/Qma8zzGqBwVRrRSBxRyifQ2ekTvjVrMuG24E3a6mSttThB.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/rameau-premier-livre-venitienne.gladmusic"
+}

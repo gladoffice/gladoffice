@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-purcell-dido-behold-upon-my-bending-spear",
+  "name": "Behold, upon My Bending Spear — Dido and Aeneas, Z. 626",
+  "popularity": 12,
+  "verification": "single-source",
+  "work": "Dido and Aeneas, Z. 626, Act II: Behold, upon my bending spear",
+  "composer": "Henry Purcell",
+  "description": "",
+  "sourceNote": "Dido and Aeneas, Z. 626, Act II: Behold, upon my bending spear. Vl 1, Vl 2, Bratsj, Dido, Aeneas, Vcl, Cembalo, Harpsichord, Cembalo,. From PDMX v9 / MuseScore 4320491; DA2017 26 Aenas Dido Behold upon my bending spear; archive mxl/14/1/QmW24SDbJqkYoBfD8ADdPDPMsCpiHS4bFBe3esVHTWkESg.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/purcell-dido-behold-upon-my-bending-spear.gladmusic"
+}

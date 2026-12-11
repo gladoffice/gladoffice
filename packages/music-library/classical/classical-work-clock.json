@@ -1,0 +1,18 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-work-clock",
+  "name": "Grandfather's Clock",
+  "popularity": 55,
+  "verification": "single-source",
+  "aiTranscribedFrom": "Grandfather's Clock (New York: C. M. Cady, 1876), pp. 3–5; scan: Library of Congress, American Sheet Music 2023825170",
+  "work": "Grandfather's Clock (song and chorus)",
+  "composer": "Henry Clay Work",
+  "description": "A voice and a four-part chorus sing this song in B-flat major, with all its printed verses in English, over a steady ticking piano part. Warm and nostalgic, it suits family videos, a story about time or a sing-along.",
+  "sourceNote": "Grandfather's Clock, song and chorus: voice, SATB chorus and piano, the complete song with its printed verses (31 bars). From the public-domain first edition, C. M. Cady, New York, 1876, pp. 3-5, Library of Congress American Sheet Music 2023825170; transcribed by AI from public-domain prints, two readings with every difference settled against the print; single print, not cross-checked.",
+  "style": "folk-traditional",
+  "moods": ["nostalgic", "warm", "steady"],
+  "uses": ["background", "study", "kids"],
+  "loopable": false,
+  "lyrics": ["en"],
+  "from": "duet-ms3/work-clock.gladmusic"
+}

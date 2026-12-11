@@ -1,0 +1,18 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-verdi-anvil",
+  "name": "Anvil Chorus — Il trovatore",
+  "popularity": 82,
+  "verification": "single-source",
+  "aiTranscribedFrom": "Il trovatore, vocal score (Milan: G. Ricordi, c. 1880, plate 42315), pp. 51–58; scan: Internet Archive iltrovatoredramm00verd",
+  "work": "Il trovatore — Act II, Coro di zingari 'Vedi! le fosche notturne spoglie' (Anvil Chorus)",
+  "composer": "Giuseppe Verdi",
+  "description": "A mixed chorus sings Verdi's Anvil Chorus in Italian over a piano reduction of the orchestra, driven by its ringing hammer-blow rhythm in 4/4. Energetic and rousing, it suits workshop scenes, sports videos or a festive opener.",
+  "sourceNote": "Il trovatore — Coro di zingari 'Vedi! le fosche notturne spoglie', complete with both stanzas (89 bars): sopranos, tenors and basses with the piano reduction, Italian words. From the public-domain Ricordi vocal score, Milan, plate 42315 (c. 1880), pp. 51-58, Internet Archive iltrovatoredramm00verd; one reader also read Ditson's 1885 print. Transcribed by AI from public-domain prints, two readings with every difference settled against the print.",
+  "style": "romantic",
+  "moods": ["energetic", "driving", "festive"],
+  "uses": ["background", "study", "event"],
+  "loopable": false,
+  "lyrics": ["it"],
+  "from": "duet-ms3/verdi-anvil.gladmusic"
+}

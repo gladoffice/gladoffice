@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-op14-7-standchen",
+  "name": "8 Lieder und Romanzen, Op. 14, No. 7 Ständchen",
+  "popularity": 15,
+  "verification": "curated",
+  "work": "8 Lieder und Romanzen, Op. 14, No. 7 Ständchen",
+  "composer": "Johannes Brahms",
+  "description": "A German serenade for voice and piano on a traditional text. Suits song study or focused listening.",
+  "sourceNote": "8 Lieder und Romanzen, Op. 14, No. 7 Ständchen. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Brahms,_Johannes/8_Lieder_and_Romances,_Op.14/7_Ständchen/lc5729178.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/brahms-op14-7-standchen.gladmusic"
+}

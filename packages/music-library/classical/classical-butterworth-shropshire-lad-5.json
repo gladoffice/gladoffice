@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-butterworth-shropshire-lad-5",
+  "name": "Six Songs from A Shropshire Lad, No. 5 The Lads in Their Hundreds",
+  "popularity": 26,
+  "verification": "curated",
+  "work": "Six Songs from A Shropshire Lad, No. 5 The Lads in Their Hundreds",
+  "composer": "George Butterworth",
+  "description": "An English song for voice and piano on a poem by A. E. Housman, the fifth of six. Suits recital listening and song study.",
+  "sourceNote": "Six Songs from A Shropshire Lad, No. 5 The Lads in Their Hundreds. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Butterworth,_George/6_Songs_from_A_Shropshire_Lad/5_The_lads_in_their_hundreds/lc6214847.mxl (CC0).",
+  "style": "early-20th-century",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/butterworth-shropshire-lad-5.gladmusic"
+}

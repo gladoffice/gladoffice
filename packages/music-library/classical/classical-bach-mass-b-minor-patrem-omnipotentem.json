@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-mass-b-minor-patrem-omnipotentem",
+  "name": "Patrem omnipotentem — Mass in B minor, BWV 232",
+  "popularity": 22,
+  "verification": "curated",
+  "work": "Mass in B minor, BWV 232, Credo: Patrem omnipotentem",
+  "composer": "Johann Sebastian Bach",
+  "description": "A bright, rhythmic chorus for four-part choir with two oboes, strings and continuo, built on driving repeated figures. Suits festive, solemn or sacred scenes.",
+  "sourceNote": "Mass in B minor, BWV 232, Credo: Patrem omnipotentem. Oboe 1, Oboe 2, Violin 1, Violin 2, Viola, Soprano, Alto, Tenor, Bass, Continuo. From OpenScore Orchestra / Hauptstimme; Bach_BWV.232_11.mxl; CC0 score layer only, textual annotation layers excluded (CC0).",
+  "style": "baroque",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/bach-mass-b-minor-patrem-omnipotentem.gladmusic"
+}

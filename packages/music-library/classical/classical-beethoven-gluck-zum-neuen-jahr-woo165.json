@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-beethoven-gluck-zum-neuen-jahr-woo165",
+  "name": "Glück zum neuen Jahr, WoO 165",
+  "popularity": 12,
+  "verification": "single-source",
+  "work": "Glück zum neuen Jahr, canon for four voices, WoO 165",
+  "composer": "Ludwig van Beethoven",
+  "description": "",
+  "sourceNote": "Glück zum neuen Jahr, canon for four voices, WoO 165. SOPRANO., ALTO., TENORE., BASSO.. From PDMX v9 / MuseScore 6077130; Glück zum neuen Jahr; archive mxl/5/0/Qmf1XewiSqHT6ZpiNf2B5ecms8jv8n4Z5THCg3a5S9rNLa.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/beethoven-gluck-zum-neuen-jahr-woo165.gladmusic"
+}

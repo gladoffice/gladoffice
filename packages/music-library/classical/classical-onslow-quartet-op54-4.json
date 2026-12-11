@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-onslow-quartet-op54-4",
+  "name": "String Quartet No. 28 in E-flat major, Op. 54, IV Finale: Allegro non troppo",
+  "popularity": 3,
+  "verification": "curated",
+  "work": "String Quartet No. 28 in E-flat major, Op. 54, IV Finale: Allegro non troppo",
+  "composer": "George Onslow",
+  "description": "A lively finale for string quartet, marked allegro non troppo. Suits chamber-music listening and quartet study.",
+  "sourceNote": "String Quartet No. 28 in E-flat major, Op. 54, IV Finale: Allegro non troppo. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Onslow,_George/String_Quartet_No.28_in_E-flat_major,_Op.54/sq34642727.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/onslow-quartet-op54-4.gladmusic"
+}

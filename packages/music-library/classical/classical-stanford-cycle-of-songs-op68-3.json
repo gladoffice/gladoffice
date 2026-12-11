@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-stanford-cycle-of-songs-op68-3",
+  "name": "A Cycle of Songs, Op. 68, No. 3 The Splendour Falls",
+  "popularity": 12,
+  "verification": "curated",
+  "work": "The Splendour Falls, A Cycle of Songs, Op. 68, No. 3",
+  "composer": "Charles Villiers Stanford",
+  "description": "A English art song for four solo voices and piano, setting a poem by Alfred Tennyson. For recital listening or voice study.",
+  "sourceNote": "The Splendour Falls, A Cycle of Songs, Op. 68, No. 3. Soprano, Alto, Tenor, Bass, Piano 1, Piano 2. From OpenScore Lieder; scores/Stanford,_Charles_Villiers/A_Cycle_of_Songs,_Op.68/3_The_splendour_falls/lc6789660.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/stanford-cycle-of-songs-op68-3.gladmusic"
+}

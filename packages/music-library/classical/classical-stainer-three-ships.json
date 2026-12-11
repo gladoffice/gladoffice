@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-stainer-three-ships",
+  "name": "I Saw Three Ships",
+  "popularity": 55,
+  "verification": "single-source",
+  "aiTranscribedFrom": "Christmas Carols New and Old, No. 64 (London: Novello, Ewer and Co., 1888–1898), pp. 164–165; scan: Internet Archive christ00bram",
+  "work": "I Saw Three Ships (traditional carol), the setting of Christmas Carols New and Old, No. 64",
+  "composer": "John Stainer",
+  "description": "A four-part choir sings this lilting carol in 6/8, first in G major and then in a three-part setting in F major, with the first verse in English. Bright and festive, it fits holiday videos, greeting slides and seasonal events.",
+  "sourceNote": "I saw three Ships, the traditional carol in the setting of Christmas Carols New and Old (words ed. H. R. Bramley, music ed. John Stainer), No. 64: both printed settings, four parts in G and three parts in F, with the first verse. From the public-domain Novello, Ewer and Co. print, pp. 164-165, Internet Archive christ00bram; transcribed by AI from public-domain prints, two readings that agree in every bar; single print, not cross-checked.",
+  "style": "folk-traditional",
+  "moods": ["energetic", "bright", "festive"],
+  "uses": ["background", "study", "event"],
+  "loopable": false,
+  "trackNames": {
+    "track1": "Soprano and alto",
+    "track2": "Tenor and bass"
+  },
+  "lyrics": ["en"],
+  "from": "duet-ms3/stainer-three-ships.gladmusic"
+}

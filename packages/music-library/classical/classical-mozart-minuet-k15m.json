@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mozart-minuet-k15m",
+  "name": "Minuet in F major, K. 15m",
+  "popularity": 8,
+  "verification": "single-source",
+  "work": "Minuet in F major, K. 15m",
+  "composer": "Wolfgang Amadeus Mozart",
+  "description": "",
+  "sourceNote": "Minuet in F major, K. 15m. Piano 1, Piano 2. From PDMX v9 / MuseScore 6219523; W.A. Mozart - Minuet in F K. 15m; archive mxl/8/18/QmQE15XtA19p8r4gzthEDXiUGWDumAai1S3eimVEZkRAeY.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/mozart-minuet-k15m.gladmusic"
+}

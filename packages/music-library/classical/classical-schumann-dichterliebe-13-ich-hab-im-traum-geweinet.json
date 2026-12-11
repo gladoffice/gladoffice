@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schumann-dichterliebe-13-ich-hab-im-traum-geweinet",
+  "name": "Dichterliebe, Op. 48, No. 13 Ich hab' im Traum geweinet",
+  "popularity": 38,
+  "verification": "curated",
+  "work": "Ich hab' im Traum geweinet — Dichterliebe, Op. 48, No. 13",
+  "composer": "Robert Schumann",
+  "description": "A song for voice and piano from Dichterliebe, to a poem by Heinrich Heine, sung in German. Sombre and intimate; suits recital study or close listening.",
+  "sourceNote": "Ich hab' im Traum geweinet — Dichterliebe, Op. 48, No. 13. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Schumann,_Robert/Dichterliebe,_Op.48/13_Ich_hab’_im_Traum_geweinet/lc4978396.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/schumann-dichterliebe-13-ich-hab-im-traum-geweinet.gladmusic"
+}

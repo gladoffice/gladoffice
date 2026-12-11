@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-barnby-to-england",
+  "name": "To England",
+  "popularity": 3,
+  "verification": "curated",
+  "work": "To England (song for voice and piano)",
+  "composer": "Joseph Barnby",
+  "description": "A Victorian English song for voice and piano, simple and singable, on words by Florence Hoare. Suits quiet listening.",
+  "sourceNote": "To England (song for voice and piano). Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Barnby,_Joseph/_/To_England/lc6479829.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/barnby-to-england.gladmusic"
+}

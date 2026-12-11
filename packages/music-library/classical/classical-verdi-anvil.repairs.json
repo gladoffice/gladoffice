@@ -1,0 +1,3754 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "date": "2026-12-11",
+  "note": "Repair record of the GladOffice library piece classical-verdi-anvil: transcribed by AI from public-domain prints (Duet, MS3 round 3, delivered 2026-12-11); class B, single-source.",
+  "ownerDecision": {
+    "date": "2026-12-11",
+    "what": "Class B (docs/spec/music-library.md, AI-transcribed pieces, Alpha rule; tmp/ai-checks/RESULT.md): two independent readings leave no uncertain note or rhythm; not owner-rejected and not imported from a digital encoding; imported as single-source, tier 2, labelled as an AI transcription."
+  },
+  "aiTranscription": {
+    "print": "Il trovatore, vocal score (Milan: G. Ricordi, c. 1880, plate 42315), pp. 51–58; scan: Internet Archive iltrovatoredramm00verd",
+    "tier": 2
+  },
+  "verification": {
+    "value": "single-source",
+    "tier": 2,
+    "label": "one main print; a second reader read a second print of the same version",
+    "readings": "two independent readers, A and B (Claude subagents, effort medium), who never saw each other's reading; further Claude subagents (effort medium) looked at the print for every bar where they differed or one marked a doubt. Reader B read the check print.",
+    "readingsAgree": false,
+    "readingDifferences": "218 logged differences between readers A and B (uncertain.json), every one settled by a third look at the print; none left in notes, rests, rhythm, ties or accidentals (tmp/ai-checks/RESULT.md, Class B; counting rules there)",
+    "uncertainBars": []
+  },
+  "work": "Il trovatore, Parte seconda, Scena I: Coro di zingari 'Vedi! le fosche notturne spoglie' (Anvil Chorus)",
+  "composer": "Giuseppe Verdi",
+  "composerDied": "1901-01-27",
+  "composerDiedEvidence": "targets.json ourRow death_date 1901-01-27 (IMSLP https://imslp.org/wiki/Category:Verdi,_Giuseppe)",
+  "firstPublicationYear": 1853,
+  "firstPublicationEvidence": "targets.json ourRow first_publication_year 1853 (IMSLP: 1853 Naples, Partenopeo, vocal score)",
+  "selection": "Coro di zingari from 'Vedi! le fosche notturne spoglie' to the end of the chorus ('La zingarella', fermata, double bar) before Azucena's Canzone 'Stride la vampa'; complete, both stanzas as written out; historical Ricordi vocal score (piano reduction + chorus) since no PD full score is in the package",
+  "scoring": "mixed chorus (Soprani, Tenori, Bassi) with piano reduction of the orchestra (vocal score)",
+  "source": [
+    {
+      "role": "main",
+      "kind": "scan",
+      "url": "https://archive.org/details/iltrovatoredramm00verd",
+      "file": "Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+      "title": "Il trovatore, dramma in quattro parti, canto e pianoforte: Parte seconda, Coro di zingari e Canzone (printed pp.51-58; PDF pp.1-8 of the package file = pp.75-82 of the IA scan) - G. Ricordi, Milan (plate 42315)",
+      "printYear": 1880,
+      "editors": [],
+      "licence": "public-domain",
+      "licenceEvidence": {
+        "url": "https://archive.org/details/iltrovatoredramm00verd",
+        "text": "PD (owner SOURCES.json: IA record Milano, Ricordi, 1880; IMSLP lists the Ricordi plate 42315 print as Public Domain). Verdi d.1901; no editor or arranger named. Weak-source note: Print year 1880 per Internet Archive record (IMSLP dates plate 42315 ca.1883); both are before 1930. Piano reduction unsigned (house reduction). Package PDF sha256 57a82840...4ae4c verified.",
+        "checked": "2026-12-11 (as recorded in the owner's SOURCES.json; not re-fetched)"
+      },
+      "files": [
+        {
+          "path": "sources/g-ricordi-milan-plate-42315-1880-verdi-a-p51.jpg",
+          "url": "https://archive.org/download/iltrovatoredramm00verd/iltrovatoredramm00verd.pdf",
+          "pages": "PDF page 1 (printed page 51), grey JPEG of a 300 dpi render, metadata stripped",
+          "downloaded": "2026-12-11",
+          "sha256": "6b204e808fe7027be69adeedc8963f4690560603ed5763ab9bf73e47972adf6f"
+        },
+        {
+          "path": "sources/g-ricordi-milan-plate-42315-1880-verdi-a-p52.jpg",
+          "url": "https://archive.org/download/iltrovatoredramm00verd/iltrovatoredramm00verd.pdf",
+          "pages": "PDF page 2 (printed page 52), grey JPEG of a 300 dpi render, metadata stripped",
+          "downloaded": "2026-12-11",
+          "sha256": "69ecdb2443bddb30d23ce8331e83172d317590bed025e4d4a369b16d56e413b0"
+        },
+        {
+          "path": "sources/g-ricordi-milan-plate-42315-1880-verdi-a-p53.jpg",
+          "url": "https://archive.org/download/iltrovatoredramm00verd/iltrovatoredramm00verd.pdf",
+          "pages": "PDF page 3 (printed page 53), grey JPEG of a 300 dpi render, metadata stripped",
+          "downloaded": "2026-12-11",
+          "sha256": "76394df0539a7bc0b04e6cf493b0f194c939a257b5fa20f05539f2f0c5922b39"
+        },
+        {
+          "path": "sources/g-ricordi-milan-plate-42315-1880-verdi-a-p54.jpg",
+          "url": "https://archive.org/download/iltrovatoredramm00verd/iltrovatoredramm00verd.pdf",
+          "pages": "PDF page 4 (printed page 54), grey JPEG of a 300 dpi render, metadata stripped",
+          "downloaded": "2026-12-11",
+          "sha256": "592b017837f3fc4c37aa36855fb1956af21088825f0be9d2cc74d44d54b16c57"
+        },
+        {
+          "path": "sources/g-ricordi-milan-plate-42315-1880-verdi-a-p55.jpg",
+          "url": "https://archive.org/download/iltrovatoredramm00verd/iltrovatoredramm00verd.pdf",
+          "pages": "PDF page 5 (printed page 55), grey JPEG of a 300 dpi render, metadata stripped",
+          "downloaded": "2026-12-11",
+          "sha256": "49cf3630d0cb00258fcddc4d61a34d1a964cfec9e91652710f84f51af6fb2485"
+        },
+        {
+          "path": "sources/g-ricordi-milan-plate-42315-1880-verdi-a-p56.jpg",
+          "url": "https://archive.org/download/iltrovatoredramm00verd/iltrovatoredramm00verd.pdf",
+          "pages": "PDF page 6 (printed page 56), grey JPEG of a 300 dpi render, metadata stripped",
+          "downloaded": "2026-12-11",
+          "sha256": "a57315665be4a85db9a8fa796a5189d7283f82212714fa8a5ee68a30aa600ea6"
+        },
+        {
+          "path": "sources/g-ricordi-milan-plate-42315-1880-verdi-a-p57.jpg",
+          "url": "https://archive.org/download/iltrovatoredramm00verd/iltrovatoredramm00verd.pdf",
+          "pages": "PDF page 7 (printed page 57), grey JPEG of a 300 dpi render, metadata stripped",
+          "downloaded": "2026-12-11",
+          "sha256": "5e500387825ea4b43d30eed57da77f8caebca3a9e79559a0fcb0d58b67759056"
+        },
+        {
+          "path": "sources/g-ricordi-milan-plate-42315-1880-verdi-a-p58.jpg",
+          "url": "https://archive.org/download/iltrovatoredramm00verd/iltrovatoredramm00verd.pdf",
+          "pages": "PDF page 8 (printed page 58), grey JPEG of a 300 dpi render, metadata stripped",
+          "downloaded": "2026-12-11",
+          "sha256": "0179f4f01b9328a91e6af1efb88ffb7d0b7ac836edccccc3cb5e9da562c99413"
+        }
+      ]
+    },
+    {
+      "role": "check",
+      "kind": "scan",
+      "url": "https://archive.org/details/iltrovatorethetr1885verd",
+      "file": "Verdi-Trovatore-VS-Ditson-Boston-1885-pdfpages47-56-AnvilChorus.pdf",
+      "title": "Il trovatore (The Troubadour), Italian-English vocal score: Part second, No. 7 Coro di zingari 'Vedi le fosche notturne spoglie' (printed pp.45-50; PDF pp.1-6 of the package file) - Oliver Ditson & Co., Boston",
+      "printYear": 1885,
+      "editors": [
+        {
+          "name": "Theodore T. Barker (arranger/editor named on the edition)",
+          "died": "unverified"
+        }
+      ],
+      "licence": "public-domain",
+      "licenceEvidence": {
+        "url": "https://archive.org/details/iltrovatorethetr1885verd",
+        "text": "PD (owner SOURCES.json: IA record Boston, O. Ditson, 1885). Verdi d.1901. Weak-source note: editor death unverified (Barker; print 1885, allowed under the 1929-or-earlier rule). Independent engraving of the same vocal-score version: same piano reduction and voice parts bar for bar (checked by bar structure on every system), English singing translation added under the Italian. Package PDF sha256 1d989b82...fb1a6 verified.",
+        "checked": "2026-12-11 (as recorded in the owner's SOURCES.json; not re-fetched)"
+      },
+      "files": [
+        {
+          "path": "sources/oliver-ditson-co-boston-1885-verdi-anvil-p45.jpg",
+          "url": "https://archive.org/download/iltrovatorethetr1885verd/iltrovatorethetr1885verd.pdf",
+          "pages": "PDF page 1 (printed page 45)",
+          "downloaded": "2026-12-11",
+          "sha256": "b4b2de3a8c4e5e5cde89c4b0bdf546863979d5e0a21065bd74a9d1b6de066fa9"
+        },
+        {
+          "path": "sources/oliver-ditson-co-boston-1885-verdi-anvil-p46.jpg",
+          "url": "https://archive.org/download/iltrovatorethetr1885verd/iltrovatorethetr1885verd.pdf",
+          "pages": "PDF page 2 (printed page 46)",
+          "downloaded": "2026-12-11",
+          "sha256": "52918c84bd1b2921773cf845967c593ebfdf7fffcd557b4d2e703a92b280f77d"
+        },
+        {
+          "path": "sources/oliver-ditson-co-boston-1885-verdi-anvil-p47.jpg",
+          "url": "https://archive.org/download/iltrovatorethetr1885verd/iltrovatorethetr1885verd.pdf",
+          "pages": "PDF page 3 (printed page 47)",
+          "downloaded": "2026-12-11",
+          "sha256": "c079850fd812008d219a3406c06c4f9cc740e34cc941efe4f7eff9e840bc7604"
+        },
+        {
+          "path": "sources/oliver-ditson-co-boston-1885-verdi-anvil-p48.jpg",
+          "url": "https://archive.org/download/iltrovatorethetr1885verd/iltrovatorethetr1885verd.pdf",
+          "pages": "PDF page 4 (printed page 48)",
+          "downloaded": "2026-12-11",
+          "sha256": "ac0d08e7fb113fdff5eb7b605f5cc4f27c981715e2924c9c33e17ad0b284eb7d"
+        },
+        {
+          "path": "sources/oliver-ditson-co-boston-1885-verdi-anvil-p49.jpg",
+          "url": "https://archive.org/download/iltrovatorethetr1885verd/iltrovatorethetr1885verd.pdf",
+          "pages": "PDF page 5 (printed page 49)",
+          "downloaded": "2026-12-11",
+          "sha256": "c5150c34b5bc6f643c8847d51d4e2c89d10e2f93b56cb08429e96638690ce92b"
+        },
+        {
+          "path": "sources/oliver-ditson-co-boston-1885-verdi-anvil-p50.jpg",
+          "url": "https://archive.org/download/iltrovatorethetr1885verd/iltrovatorethetr1885verd.pdf",
+          "pages": "PDF page 6 (printed page 50)",
+          "downloaded": "2026-12-11",
+          "sha256": "3dd402330f157a1656337834228f574a30dd2bf31291e506eb461082711c7a3a"
+        }
+      ]
+    }
+  ],
+  "transcription": {
+    "method": "transcribed by AI from public-domain prints: pdftoppm (300 dpi grey render), own Python helpers: staff-line segmentation into system crops, reading JSON to MusicXML 4.0 builder, A/B comparer; Node checker from the kit",
+    "duetChanges": [],
+    "duetNotes": "No printed bar numbers. Counted from the print: the one-beat upbeat is bar 0, full bars 1-88 (89 measures incl. the upbeat; the final bar 88 is a full bar, the upbeat is not completed). Recounted on both prints with the same result: stanza 1 = bars 0-48 (Ricordi pp.51-54 / Ditson pp.45-47), stanza 2 = bars 49-88 (Ricordi pp.55-58 s1 / Ditson pp.48-50). No repeats, no voltas. Same version, different publisher and engraving. Layout differs from Ricordi (systems break at other bars), so checkMap gives its own crop-to-bar mapping with the same bar numbers.  Lyrics: {\"author\": \"Salvadore Cammarano (libretto; completed after his death by Leone Emanuele Bardare)\", \"died\": 1852, \"use\": true, \"why\": \"Italian words used: Cammarano died 1852; Bardare's death year is not in the package but he was active in 1853 and the 1853 text is long PD in any case (not a post-1955 contribution). The English singing translation in the Ditson check print is by an unnamed translator (death year unknown), so the English words are left out (lyrics not PD-verified).\"} Third-look verdicts over 223 disputed rows: A 141, B 72, both 6, neither 4; 11 rows not confident (marked unclear in uncertain.json, for owner review). Run stopped early at the owner's request (credit used up): no further re-reading was done; unresolved bars are left for owner review. Page images were saved at JPEG quality 60, up to 1800 px wide, so the package fits the Drive upload limit.",
+    "evidence": [
+      {
+        "bar": 0,
+        "part": "Soprani",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": null,
+        "system": 1,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 0,
+        "part": "Tenori",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": null,
+        "system": 1,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 0,
+        "part": "Bassi",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": null,
+        "system": 1,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 0,
+        "part": "Pianoforte",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 51,
+        "system": 1,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 1,
+        "part": "Soprani",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": null,
+        "system": 1,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 1,
+        "part": "Tenori",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": null,
+        "system": 1,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 1,
+        "part": "Bassi",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": null,
+        "system": 1,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 1,
+        "part": "Pianoforte",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 51,
+        "system": 1,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 2,
+        "part": "Soprani",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": null,
+        "system": 1,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 2,
+        "part": "Tenori",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": null,
+        "system": 1,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 2,
+        "part": "Bassi",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": null,
+        "system": 1,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 2,
+        "part": "Pianoforte",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 51,
+        "system": 1,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 3,
+        "part": "Soprani",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": null,
+        "system": 1,
+        "printBar": 4,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 3,
+        "part": "Tenori",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": null,
+        "system": 1,
+        "printBar": 4,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 3,
+        "part": "Bassi",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": null,
+        "system": 1,
+        "printBar": 4,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 3,
+        "part": "Pianoforte",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": null,
+        "system": 1,
+        "printBar": 4,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 4,
+        "part": "Soprani",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": null,
+        "system": 2,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 4,
+        "part": "Tenori",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": null,
+        "system": 2,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 4,
+        "part": "Bassi",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": null,
+        "system": 2,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 4,
+        "part": "Pianoforte",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 51,
+        "system": 2,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 5,
+        "part": "Soprani",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": null,
+        "system": 2,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 5,
+        "part": "Tenori",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": null,
+        "system": 2,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 5,
+        "part": "Bassi",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": null,
+        "system": 2,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 5,
+        "part": "Pianoforte",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 51,
+        "system": 2,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 6,
+        "part": "Soprani",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": null,
+        "system": 2,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 6,
+        "part": "Tenori",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": null,
+        "system": 2,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 6,
+        "part": "Bassi",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": null,
+        "system": 2,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 6,
+        "part": "Pianoforte",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 51,
+        "system": 3,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 7,
+        "part": "Soprani",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": null,
+        "system": 2,
+        "printBar": 4,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 7,
+        "part": "Tenori",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": null,
+        "system": 2,
+        "printBar": 4,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 7,
+        "part": "Bassi",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": null,
+        "system": 2,
+        "printBar": 4,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 7,
+        "part": "Pianoforte",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": null,
+        "system": 2,
+        "printBar": 4,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 8,
+        "part": "Soprani",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": null,
+        "system": 3,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 8,
+        "part": "Tenori",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": null,
+        "system": 3,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 8,
+        "part": "Bassi",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": null,
+        "system": 3,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 8,
+        "part": "Pianoforte",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 51,
+        "system": 3,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 9,
+        "part": "Soprani",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": null,
+        "system": 3,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 9,
+        "part": "Tenori",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": null,
+        "system": 3,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 9,
+        "part": "Bassi",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": null,
+        "system": 3,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 9,
+        "part": "Pianoforte",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 51,
+        "system": 4,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 10,
+        "part": "Soprani",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": null,
+        "system": 3,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 10,
+        "part": "Tenori",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": null,
+        "system": 3,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 10,
+        "part": "Bassi",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": null,
+        "system": 3,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 10,
+        "part": "Pianoforte",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 51,
+        "system": 4,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 11,
+        "part": "Soprani",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": null,
+        "system": 4,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 11,
+        "part": "Tenori",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": null,
+        "system": 4,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 11,
+        "part": "Bassi",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": null,
+        "system": 4,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 11,
+        "part": "Pianoforte",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 51,
+        "system": 4,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 12,
+        "part": "Soprani",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": null,
+        "system": 4,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 12,
+        "part": "Tenori",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": null,
+        "system": 4,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 12,
+        "part": "Bassi",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": null,
+        "system": 4,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 12,
+        "part": "Pianoforte",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 52,
+        "system": 1,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 13,
+        "part": "Soprani",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": null,
+        "system": 4,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 13,
+        "part": "Tenori",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": null,
+        "system": 4,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 13,
+        "part": "Bassi",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": null,
+        "system": 4,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 13,
+        "part": "Pianoforte",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 52,
+        "system": 1,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 14,
+        "part": "Soprani",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": null,
+        "system": 5,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 14,
+        "part": "Tenori",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": null,
+        "system": 5,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 14,
+        "part": "Bassi",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": null,
+        "system": 5,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 14,
+        "part": "Pianoforte",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 52,
+        "system": 1,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 15,
+        "part": "Soprani",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": null,
+        "system": 5,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 15,
+        "part": "Tenori",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": null,
+        "system": 5,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 15,
+        "part": "Bassi",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": null,
+        "system": 5,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 15,
+        "part": "Pianoforte",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 52,
+        "system": 2,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 16,
+        "part": "Soprani",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": null,
+        "system": 5,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 16,
+        "part": "Tenori",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": null,
+        "system": 5,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 16,
+        "part": "Bassi",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": null,
+        "system": 5,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 16,
+        "part": "Pianoforte",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 52,
+        "system": 2,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 17,
+        "part": "Soprani",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": null,
+        "system": 6,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 17,
+        "part": "Tenori",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": null,
+        "system": 6,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 17,
+        "part": "Bassi",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": null,
+        "system": 6,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 17,
+        "part": "Pianoforte",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 52,
+        "system": 2,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 18,
+        "part": "Soprani",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": null,
+        "system": 6,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 18,
+        "part": "Tenori",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 52,
+        "system": 3,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 18,
+        "part": "Bassi",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 52,
+        "system": 3,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 18,
+        "part": "Pianoforte",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 52,
+        "system": 3,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 19,
+        "part": "Soprani",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": null,
+        "system": 6,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 19,
+        "part": "Tenori",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 52,
+        "system": 3,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 19,
+        "part": "Bassi",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 52,
+        "system": 3,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 19,
+        "part": "Pianoforte",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 52,
+        "system": 3,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 20,
+        "part": "Soprani",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": null,
+        "system": 1,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 20,
+        "part": "Tenori",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 52,
+        "system": 3,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 20,
+        "part": "Bassi",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 52,
+        "system": 3,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 20,
+        "part": "Pianoforte",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 52,
+        "system": 3,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 21,
+        "part": "Soprani",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": null,
+        "system": 1,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 21,
+        "part": "Tenori",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 52,
+        "system": 4,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 21,
+        "part": "Bassi",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 52,
+        "system": 4,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 21,
+        "part": "Pianoforte",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 52,
+        "system": 4,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 22,
+        "part": "Soprani",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": null,
+        "system": 1,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 22,
+        "part": "Tenori",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 52,
+        "system": 4,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 22,
+        "part": "Bassi",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 52,
+        "system": 4,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 22,
+        "part": "Pianoforte",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 52,
+        "system": 4,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 23,
+        "part": "Soprani",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": null,
+        "system": 1,
+        "printBar": 4,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 23,
+        "part": "Tenori",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 52,
+        "system": 4,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 23,
+        "part": "Bassi",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 52,
+        "system": 4,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 23,
+        "part": "Pianoforte",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 52,
+        "system": 4,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 24,
+        "part": "Soprani",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": null,
+        "system": 2,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 24,
+        "part": "Tenori",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 53,
+        "system": 1,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 24,
+        "part": "Bassi",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 53,
+        "system": 1,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 24,
+        "part": "Pianoforte",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 53,
+        "system": 1,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 25,
+        "part": "Soprani",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": null,
+        "system": 2,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 25,
+        "part": "Tenori",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 53,
+        "system": 1,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 25,
+        "part": "Bassi",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 53,
+        "system": 1,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 25,
+        "part": "Pianoforte",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 53,
+        "system": 1,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 26,
+        "part": "Soprani",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": null,
+        "system": 2,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 26,
+        "part": "Tenori",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 53,
+        "system": 1,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 26,
+        "part": "Bassi",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 53,
+        "system": 1,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 26,
+        "part": "Pianoforte",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 53,
+        "system": 1,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 27,
+        "part": "Soprani",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": null,
+        "system": 2,
+        "printBar": 4,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 27,
+        "part": "Tenori",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 53,
+        "system": 2,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 27,
+        "part": "Bassi",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 53,
+        "system": 2,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 27,
+        "part": "Pianoforte",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 53,
+        "system": 2,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 28,
+        "part": "Soprani",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": null,
+        "system": 3,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 28,
+        "part": "Tenori",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 53,
+        "system": 2,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 28,
+        "part": "Bassi",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 53,
+        "system": 2,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 28,
+        "part": "Pianoforte",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 53,
+        "system": 2,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 29,
+        "part": "Soprani",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": null,
+        "system": 3,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 29,
+        "part": "Tenori",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 53,
+        "system": 2,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 29,
+        "part": "Bassi",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 53,
+        "system": 2,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 29,
+        "part": "Pianoforte",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 53,
+        "system": 2,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 30,
+        "part": "Soprani",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": null,
+        "system": 3,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 30,
+        "part": "Tenori",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 53,
+        "system": 3,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 30,
+        "part": "Bassi",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 53,
+        "system": 3,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 30,
+        "part": "Pianoforte",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 53,
+        "system": 3,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 31,
+        "part": "Soprani",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": null,
+        "system": 3,
+        "printBar": 4,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 31,
+        "part": "Tenori",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 53,
+        "system": 3,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 31,
+        "part": "Bassi",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 53,
+        "system": 3,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 31,
+        "part": "Pianoforte",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 53,
+        "system": 3,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 32,
+        "part": "Soprani",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": null,
+        "system": 1,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 32,
+        "part": "Tenori",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 53,
+        "system": 3,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 32,
+        "part": "Bassi",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 53,
+        "system": 3,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 32,
+        "part": "Pianoforte",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 53,
+        "system": 3,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 33,
+        "part": "Soprani",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": null,
+        "system": 1,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 33,
+        "part": "Tenori",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 53,
+        "system": 3,
+        "printBar": 4,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 33,
+        "part": "Bassi",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 53,
+        "system": 3,
+        "printBar": 4,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 33,
+        "part": "Pianoforte",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 53,
+        "system": 3,
+        "printBar": 4,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 34,
+        "part": "Soprani",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 54,
+        "system": 1,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 34,
+        "part": "Tenori",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 54,
+        "system": 1,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 34,
+        "part": "Bassi",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 54,
+        "system": 1,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 34,
+        "part": "Pianoforte",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 54,
+        "system": 1,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 35,
+        "part": "Soprani",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 54,
+        "system": 1,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 35,
+        "part": "Tenori",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 54,
+        "system": 1,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 35,
+        "part": "Bassi",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 54,
+        "system": 1,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 35,
+        "part": "Pianoforte",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 54,
+        "system": 1,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 36,
+        "part": "Soprani",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 54,
+        "system": 1,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 36,
+        "part": "Tenori",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 54,
+        "system": 1,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 36,
+        "part": "Bassi",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 54,
+        "system": 1,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 36,
+        "part": "Pianoforte",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 54,
+        "system": 1,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 37,
+        "part": "Soprani",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 54,
+        "system": 1,
+        "printBar": 4,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 37,
+        "part": "Tenori",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 54,
+        "system": 1,
+        "printBar": 4,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 37,
+        "part": "Bassi",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 54,
+        "system": 1,
+        "printBar": 4,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 37,
+        "part": "Pianoforte",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 54,
+        "system": 1,
+        "printBar": 4,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 38,
+        "part": "Soprani",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 54,
+        "system": 1,
+        "printBar": 5,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 38,
+        "part": "Tenori",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 54,
+        "system": 1,
+        "printBar": 5,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 38,
+        "part": "Bassi",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 54,
+        "system": 1,
+        "printBar": 5,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 38,
+        "part": "Pianoforte",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 54,
+        "system": 1,
+        "printBar": 5,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 39,
+        "part": "Soprani",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 54,
+        "system": 1,
+        "printBar": 6,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 39,
+        "part": "Tenori",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 54,
+        "system": 1,
+        "printBar": 6,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 39,
+        "part": "Bassi",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 54,
+        "system": 1,
+        "printBar": 6,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 39,
+        "part": "Pianoforte",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 54,
+        "system": 1,
+        "printBar": 6,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 40,
+        "part": "Soprani",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 54,
+        "system": 2,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 40,
+        "part": "Tenori",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 54,
+        "system": 2,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 40,
+        "part": "Bassi",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 54,
+        "system": 2,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 40,
+        "part": "Pianoforte",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 54,
+        "system": 2,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 41,
+        "part": "Soprani",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 54,
+        "system": 2,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 41,
+        "part": "Tenori",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 54,
+        "system": 2,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 41,
+        "part": "Bassi",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 54,
+        "system": 2,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 41,
+        "part": "Pianoforte",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 54,
+        "system": 2,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 42,
+        "part": "Soprani",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 54,
+        "system": 2,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 42,
+        "part": "Tenori",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 54,
+        "system": 2,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 42,
+        "part": "Bassi",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 54,
+        "system": 2,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 42,
+        "part": "Pianoforte",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 54,
+        "system": 2,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 43,
+        "part": "Soprani",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 54,
+        "system": 2,
+        "printBar": 4,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 43,
+        "part": "Tenori",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 54,
+        "system": 2,
+        "printBar": 4,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 43,
+        "part": "Bassi",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 54,
+        "system": 2,
+        "printBar": 4,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 43,
+        "part": "Pianoforte",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 54,
+        "system": 2,
+        "printBar": 4,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 44,
+        "part": "Soprani",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 54,
+        "system": 2,
+        "printBar": 5,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 44,
+        "part": "Tenori",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 54,
+        "system": 2,
+        "printBar": 5,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 44,
+        "part": "Bassi",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 54,
+        "system": 2,
+        "printBar": 5,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 44,
+        "part": "Pianoforte",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 54,
+        "system": 2,
+        "printBar": 5,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 45,
+        "part": "Soprani",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 54,
+        "system": 3,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 45,
+        "part": "Tenori",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 54,
+        "system": 3,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 45,
+        "part": "Bassi",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 54,
+        "system": 3,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 45,
+        "part": "Pianoforte",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 54,
+        "system": 3,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 46,
+        "part": "Soprani",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 54,
+        "system": 3,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 46,
+        "part": "Tenori",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 54,
+        "system": 3,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 46,
+        "part": "Bassi",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 54,
+        "system": 3,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 46,
+        "part": "Pianoforte",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 54,
+        "system": 3,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 47,
+        "part": "Soprani",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 54,
+        "system": 3,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 47,
+        "part": "Tenori",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 54,
+        "system": 3,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 47,
+        "part": "Bassi",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 54,
+        "system": 3,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 47,
+        "part": "Pianoforte",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 54,
+        "system": 3,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 48,
+        "part": "Soprani",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 54,
+        "system": 3,
+        "printBar": 4,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 48,
+        "part": "Tenori",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 54,
+        "system": 3,
+        "printBar": 4,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 48,
+        "part": "Bassi",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 54,
+        "system": 3,
+        "printBar": 4,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 48,
+        "part": "Pianoforte",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 54,
+        "system": 3,
+        "printBar": 4,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 49,
+        "part": "Soprani",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 55,
+        "system": 1,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 49,
+        "part": "Tenori",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 55,
+        "system": 1,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 49,
+        "part": "Bassi",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 55,
+        "system": 1,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 49,
+        "part": "Pianoforte",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 55,
+        "system": 1,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 50,
+        "part": "Soprani",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 55,
+        "system": 1,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 50,
+        "part": "Tenori",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 55,
+        "system": 1,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 50,
+        "part": "Bassi",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 55,
+        "system": 1,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 50,
+        "part": "Pianoforte",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 55,
+        "system": 1,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 51,
+        "part": "Soprani",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 55,
+        "system": 1,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 51,
+        "part": "Tenori",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 55,
+        "system": 1,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 51,
+        "part": "Bassi",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 55,
+        "system": 1,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 51,
+        "part": "Pianoforte",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 55,
+        "system": 1,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 52,
+        "part": "Soprani",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 55,
+        "system": 2,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 52,
+        "part": "Tenori",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 55,
+        "system": 2,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 52,
+        "part": "Bassi",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 55,
+        "system": 2,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 52,
+        "part": "Pianoforte",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 55,
+        "system": 2,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 53,
+        "part": "Soprani",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 55,
+        "system": 2,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 53,
+        "part": "Tenori",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 55,
+        "system": 2,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 53,
+        "part": "Bassi",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 55,
+        "system": 2,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 53,
+        "part": "Pianoforte",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 55,
+        "system": 2,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 54,
+        "part": "Soprani",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 55,
+        "system": 2,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 54,
+        "part": "Tenori",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 55,
+        "system": 2,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 54,
+        "part": "Bassi",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 55,
+        "system": 2,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 54,
+        "part": "Pianoforte",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 55,
+        "system": 2,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 55,
+        "part": "Soprani",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 55,
+        "system": 3,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 55,
+        "part": "Tenori",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 55,
+        "system": 3,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 55,
+        "part": "Bassi",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 55,
+        "system": 3,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 55,
+        "part": "Pianoforte",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 55,
+        "system": 3,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 56,
+        "part": "Soprani",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 55,
+        "system": 3,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 56,
+        "part": "Tenori",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 55,
+        "system": 3,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 56,
+        "part": "Bassi",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 55,
+        "system": 3,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 56,
+        "part": "Pianoforte",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 55,
+        "system": 3,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 57,
+        "part": "Soprani",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 55,
+        "system": 3,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 57,
+        "part": "Tenori",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 55,
+        "system": 3,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 57,
+        "part": "Bassi",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 55,
+        "system": 3,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 57,
+        "part": "Pianoforte",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 55,
+        "system": 3,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 58,
+        "part": "Soprani",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 56,
+        "system": 1,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 58,
+        "part": "Tenori",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 56,
+        "system": 1,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 58,
+        "part": "Bassi",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 56,
+        "system": 1,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 58,
+        "part": "Pianoforte",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 56,
+        "system": 1,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 59,
+        "part": "Soprani",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 56,
+        "system": 1,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 59,
+        "part": "Tenori",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 56,
+        "system": 1,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 59,
+        "part": "Bassi",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 56,
+        "system": 1,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 59,
+        "part": "Pianoforte",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 56,
+        "system": 1,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 60,
+        "part": "Soprani",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 56,
+        "system": 1,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 60,
+        "part": "Tenori",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 56,
+        "system": 1,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 60,
+        "part": "Bassi",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 56,
+        "system": 1,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 60,
+        "part": "Pianoforte",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 56,
+        "system": 1,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 61,
+        "part": "Soprani",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 56,
+        "system": 2,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 61,
+        "part": "Tenori",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 56,
+        "system": 2,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 61,
+        "part": "Bassi",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 56,
+        "system": 2,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 61,
+        "part": "Pianoforte",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 56,
+        "system": 2,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 62,
+        "part": "Soprani",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 56,
+        "system": 2,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 62,
+        "part": "Tenori",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 56,
+        "system": 2,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 62,
+        "part": "Bassi",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 56,
+        "system": 2,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 62,
+        "part": "Pianoforte",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 56,
+        "system": 2,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 63,
+        "part": "Soprani",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 56,
+        "system": 2,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 63,
+        "part": "Tenori",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 56,
+        "system": 2,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 63,
+        "part": "Bassi",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 56,
+        "system": 2,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 63,
+        "part": "Pianoforte",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 56,
+        "system": 2,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 64,
+        "part": "Soprani",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 56,
+        "system": 3,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 64,
+        "part": "Tenori",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 56,
+        "system": 3,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 64,
+        "part": "Bassi",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 56,
+        "system": 3,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 64,
+        "part": "Pianoforte",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 56,
+        "system": 3,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 65,
+        "part": "Soprani",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 56,
+        "system": 3,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 65,
+        "part": "Tenori",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 56,
+        "system": 3,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 65,
+        "part": "Bassi",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 56,
+        "system": 3,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 65,
+        "part": "Pianoforte",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 56,
+        "system": 3,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 66,
+        "part": "Soprani",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 56,
+        "system": 3,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 66,
+        "part": "Tenori",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 56,
+        "system": 3,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 66,
+        "part": "Bassi",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 56,
+        "system": 3,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 66,
+        "part": "Pianoforte",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 56,
+        "system": 3,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 67,
+        "part": "Soprani",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 56,
+        "system": 3,
+        "printBar": 4,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 67,
+        "part": "Tenori",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 56,
+        "system": 3,
+        "printBar": 4,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 67,
+        "part": "Bassi",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 56,
+        "system": 3,
+        "printBar": 4,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 67,
+        "part": "Pianoforte",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 56,
+        "system": 3,
+        "printBar": 4,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 68,
+        "part": "Soprani",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 56,
+        "system": 4,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 68,
+        "part": "Tenori",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 56,
+        "system": 4,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 68,
+        "part": "Bassi",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 56,
+        "system": 4,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 68,
+        "part": "Pianoforte",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 56,
+        "system": 4,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 69,
+        "part": "Soprani",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 56,
+        "system": 4,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 69,
+        "part": "Tenori",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 56,
+        "system": 4,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 69,
+        "part": "Bassi",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 56,
+        "system": 4,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 69,
+        "part": "Pianoforte",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 56,
+        "system": 4,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 70,
+        "part": "Soprani",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 56,
+        "system": 4,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 70,
+        "part": "Tenori",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 56,
+        "system": 4,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 70,
+        "part": "Bassi",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 56,
+        "system": 4,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 70,
+        "part": "Pianoforte",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 56,
+        "system": 4,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 71,
+        "part": "Soprani",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 57,
+        "system": 1,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 71,
+        "part": "Tenori",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 57,
+        "system": 1,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 71,
+        "part": "Bassi",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 57,
+        "system": 1,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 71,
+        "part": "Pianoforte",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 57,
+        "system": 1,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 72,
+        "part": "Soprani",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 57,
+        "system": 1,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 72,
+        "part": "Tenori",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 57,
+        "system": 1,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 72,
+        "part": "Bassi",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 57,
+        "system": 1,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 72,
+        "part": "Pianoforte",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 57,
+        "system": 1,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 73,
+        "part": "Soprani",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 57,
+        "system": 1,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 73,
+        "part": "Tenori",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 57,
+        "system": 1,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 73,
+        "part": "Bassi",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 57,
+        "system": 1,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 73,
+        "part": "Pianoforte",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 57,
+        "system": 1,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 74,
+        "part": "Soprani",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 57,
+        "system": 1,
+        "printBar": 4,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 74,
+        "part": "Tenori",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 57,
+        "system": 1,
+        "printBar": 4,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 74,
+        "part": "Bassi",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 57,
+        "system": 1,
+        "printBar": 4,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 74,
+        "part": "Pianoforte",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 57,
+        "system": 1,
+        "printBar": 4,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 75,
+        "part": "Soprani",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 57,
+        "system": 1,
+        "printBar": 5,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 75,
+        "part": "Tenori",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 57,
+        "system": 1,
+        "printBar": 5,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 75,
+        "part": "Bassi",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 57,
+        "system": 1,
+        "printBar": 5,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 75,
+        "part": "Pianoforte",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 57,
+        "system": 1,
+        "printBar": 5,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 76,
+        "part": "Soprani",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 57,
+        "system": 2,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 76,
+        "part": "Tenori",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 57,
+        "system": 2,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 76,
+        "part": "Bassi",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 57,
+        "system": 2,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 76,
+        "part": "Pianoforte",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 57,
+        "system": 2,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 77,
+        "part": "Soprani",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 57,
+        "system": 2,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 77,
+        "part": "Tenori",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 57,
+        "system": 2,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 77,
+        "part": "Bassi",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 57,
+        "system": 2,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 77,
+        "part": "Pianoforte",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 57,
+        "system": 2,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 78,
+        "part": "Soprani",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 57,
+        "system": 2,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 78,
+        "part": "Tenori",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 57,
+        "system": 2,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 78,
+        "part": "Bassi",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 57,
+        "system": 2,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 78,
+        "part": "Pianoforte",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 57,
+        "system": 2,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 79,
+        "part": "Soprani",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 57,
+        "system": 2,
+        "printBar": 4,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 79,
+        "part": "Tenori",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 57,
+        "system": 2,
+        "printBar": 4,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 79,
+        "part": "Bassi",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 57,
+        "system": 2,
+        "printBar": 4,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 79,
+        "part": "Pianoforte",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 57,
+        "system": 2,
+        "printBar": 4,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 80,
+        "part": "Soprani",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 57,
+        "system": 2,
+        "printBar": 5,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 80,
+        "part": "Tenori",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 57,
+        "system": 2,
+        "printBar": 5,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 80,
+        "part": "Bassi",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 57,
+        "system": 2,
+        "printBar": 5,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 80,
+        "part": "Pianoforte",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 57,
+        "system": 2,
+        "printBar": 5,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 81,
+        "part": "Soprani",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 57,
+        "system": 3,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 81,
+        "part": "Tenori",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 57,
+        "system": 3,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 81,
+        "part": "Bassi",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 57,
+        "system": 3,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 81,
+        "part": "Pianoforte",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 57,
+        "system": 3,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 82,
+        "part": "Soprani",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 57,
+        "system": 3,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 82,
+        "part": "Tenori",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 57,
+        "system": 3,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 82,
+        "part": "Bassi",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 57,
+        "system": 3,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 82,
+        "part": "Pianoforte",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 57,
+        "system": 3,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 83,
+        "part": "Soprani",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 57,
+        "system": 3,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 83,
+        "part": "Tenori",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 57,
+        "system": 3,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 83,
+        "part": "Bassi",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 57,
+        "system": 3,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 83,
+        "part": "Pianoforte",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 57,
+        "system": 3,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 84,
+        "part": "Soprani",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 57,
+        "system": 3,
+        "printBar": 4,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 84,
+        "part": "Tenori",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 57,
+        "system": 3,
+        "printBar": 4,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 84,
+        "part": "Bassi",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 57,
+        "system": 3,
+        "printBar": 4,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 84,
+        "part": "Pianoforte",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 57,
+        "system": 3,
+        "printBar": 4,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 85,
+        "part": "Soprani",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 58,
+        "system": 1,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 85,
+        "part": "Tenori",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 58,
+        "system": 1,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 85,
+        "part": "Bassi",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 58,
+        "system": 1,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 85,
+        "part": "Pianoforte",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 58,
+        "system": 1,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 86,
+        "part": "Soprani",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 58,
+        "system": 1,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 86,
+        "part": "Tenori",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 58,
+        "system": 1,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 86,
+        "part": "Bassi",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 58,
+        "system": 1,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 86,
+        "part": "Pianoforte",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 58,
+        "system": 1,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 87,
+        "part": "Soprani",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 58,
+        "system": 1,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 87,
+        "part": "Tenori",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 58,
+        "system": 1,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 87,
+        "part": "Bassi",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 58,
+        "system": 1,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 87,
+        "part": "Pianoforte",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 58,
+        "system": 1,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 88,
+        "part": "Soprani",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 58,
+        "system": 1,
+        "printBar": 4,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 88,
+        "part": "Tenori",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 58,
+        "system": 1,
+        "printBar": 4,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 88,
+        "part": "Bassi",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 58,
+        "system": 1,
+        "printBar": 4,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 88,
+        "part": "Pianoforte",
+        "print": "main Verdi-Trovatore-VS-Ricordi-1880-pdfpages75-87-AnvilChorus.pdf",
+        "page": 58,
+        "system": 1,
+        "printBar": 4,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      }
+    ]
+  },
+  "pd": {
+    "rule": "docs/spec/music/interchange.md, Classical and public-domain imports: composer dead at least 70 years, first published 1930 or earlier",
+    "composerDeathPass": true,
+    "publicationPass": true,
+    "words": "Salvadore Cammarano's Italian libretto (died 1852; completed by Leone Emanuele Bardare for the 1853 premiere): public domain. The English words of the Ditson check print (translator unnamed) are not used."
+  },
+  "popularity": {
+    "value": 82,
+    "why": "The Anvil Chorus is among the most recognisable opera choruses, common in cartoons and adverts."
+  },
+  "plausibility": {
+    "checked": "2026-12-11",
+    "on": ["score.musicxml", "staged .gladmusic"],
+    "highWeightBars": [84],
+    "verdict": "false positive as to the pitch: bar 84 is the second stanza's repeat of bar 44 (stanza 2 = bars 49-88); the tenors' bar 44 is E4 1, rest, G#4 1/4 (signed), A4 3/4, B4 1/4, the same notes as bar 84, where only the sign is missing; the basses are identical in bars 44 and 84 (E3, F#3 signed, G#3 signed), in tenths under the tenors (classb/acc.py, bars.py). Readers A and B agree on the tenors' notes in bar 84 (uncertain.json lists only a soprano marks difference there). The staged .gladmusic has no flag."
+  },
+  "repairs": [],
+  "presentation": []
+}

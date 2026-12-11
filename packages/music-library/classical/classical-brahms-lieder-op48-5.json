@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-lieder-op48-5",
+  "name": "7 Lieder, Op. 48, No. 5 Trost in Tränen",
+  "popularity": 12,
+  "verification": "curated",
+  "work": "7 Lieder, Op. 48, No. 5 Trost in Tränen",
+  "composer": "Johannes Brahms",
+  "description": "A song for voice and piano on a poem by Johann Wolfgang von Goethe, sung in German, consoling in mood. Good for listening or song study.",
+  "sourceNote": "7 Lieder, Op. 48, No. 5 Trost in Tränen. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Brahms,_Johannes/7_Lieder,_Op.48/5_Trost_in_Tränen/lc5071629.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/brahms-lieder-op48-5.gladmusic"
+}

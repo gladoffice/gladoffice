@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bizet-reve-de-la-bien-aimee-op21",
+  "name": "Rêve de la bien-aimée, Op. 21",
+  "popularity": 12,
+  "verification": "single-source",
+  "work": "Rêve de la bien-aimée, Op. 21",
+  "composer": "Georges Bizet",
+  "description": "",
+  "sourceNote": "Rêve de la bien-aimée, Op. 21. Voice, Piano 1, Piano 2. From PDMX v9 / MuseScore 5931594; Bizet Op.21: Rêve de la bien aimée; archive mxl/7/9/QmPaZzARBNCwYx1QeBcjjAGpGvjwQgLMySj17p6LdbgP1S.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/bizet-reve-de-la-bien-aimee-op21.gladmusic"
+}

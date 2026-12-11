@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-reichardt-gesaenge-3-nach-sevilla",
+  "name": "12 Gesänge, No. 3 Nach Sevilla",
+  "popularity": 6,
+  "verification": "curated",
+  "work": "12 Gesänge, No. 3 Nach Sevilla",
+  "composer": "Louise Reichardt",
+  "description": "A song for voice and piano setting Clemens Brentano's poem in German, with a southern, Spanish flavour suggested by the title. Suited to song study.",
+  "sourceNote": "12 Gesänge, No. 3 Nach Sevilla. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Reichardt,_Louise/12_Gesänge/03_Nach_Sevilla/lc5046249.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/reichardt-gesaenge-3-nach-sevilla.gladmusic"
+}

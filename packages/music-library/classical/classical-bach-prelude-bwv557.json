@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-prelude-bwv557",
+  "name": "Prelude in G major, BWV 557",
+  "popularity": 8,
+  "verification": "single-source",
+  "work": "Prelude in G major, BWV 557",
+  "composer": "Johann Sebastian Bach",
+  "description": "",
+  "sourceNote": "Prelude in G major, BWV 557. Órgano de tubos 1, Órgano de tubos 2, Órgano de tubos 3. From PDMX v9 / MuseScore 5890278; Preludium Nr.5; archive mxl/16/48/QmYvXaFLoZSjpV4jCHvSQnXVAnhyaikPjZ67ytDMz5hpuf.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/bach-prelude-bwv557.gladmusic"
+}

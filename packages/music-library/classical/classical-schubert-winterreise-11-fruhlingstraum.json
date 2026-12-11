@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-winterreise-11-fruhlingstraum",
+  "name": "Winterreise, D. 911, No. 11 Frühlingstraum",
+  "popularity": 42,
+  "verification": "curated",
+  "work": "Winterreise, D. 911, No. 11 Frühlingstraum",
+  "composer": "Franz Schubert",
+  "description": "A song for voice and piano to words by Wilhelm Müller, in German, about a dream of spring. Suited to recital listening or voice study.",
+  "sourceNote": "Winterreise, D. 911, No. 11 Frühlingstraum. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Schubert,_Franz/Winterreise,_D.911/11_Frühlingstraum/lc5023603.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/schubert-winterreise-11-fruhlingstraum.gladmusic"
+}

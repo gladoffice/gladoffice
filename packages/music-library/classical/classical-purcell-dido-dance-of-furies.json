@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-purcell-dido-dance-of-furies",
+  "name": "Dance of the Furies — Dido and Aeneas, Z. 626",
+  "popularity": 22,
+  "verification": "single-source",
+  "work": "Dido and Aeneas, Z. 626, Dance of the Furies",
+  "composer": "Henry Purcell",
+  "description": "",
+  "sourceNote": "Dido and Aeneas, Z. 626, Dance of the Furies. Vl 1, Vl 2, Bratsj, Vcl, Cembalo, Harpsichord, Cembalo,. From PDMX v9 / MuseScore 4320236; DA2017 22 The Dance of the Furies; archive mxl/2/54/Qmcy66JYJeXaszrFsN7ZkxxVqhQXfUHh1LeUo1apXNwiXL.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/purcell-dido-dance-of-furies.gladmusic"
+}

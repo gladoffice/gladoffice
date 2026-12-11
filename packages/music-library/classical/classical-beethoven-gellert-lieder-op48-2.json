@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-beethoven-gellert-lieder-op48-2",
+  "name": "6 Lieder von Gellert, Op. 48, No. 2 Die Liebe des Nächsten",
+  "popularity": 18,
+  "verification": "curated",
+  "work": "6 Lieder, Op. 48, No. 2 Die Liebe des Nächsten",
+  "composer": "Ludwig van Beethoven",
+  "description": "A devotional Lied for voice and piano setting Gellert's German text, with the sung words kept. Suits recitals and voice study.",
+  "sourceNote": "6 Lieder, Op. 48, No. 2 Die Liebe des Nächsten. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Beethoven,_Ludwig_van/6_Lieder,_Op.48/2_Die_Liebe_des_Nächsten/lc4946378.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/beethoven-gellert-lieder-op48-2.gladmusic"
+}

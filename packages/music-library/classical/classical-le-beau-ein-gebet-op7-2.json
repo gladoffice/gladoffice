@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-le-beau-ein-gebet-op7-2",
+  "name": "Ein Gebet, Op. 7 No. 2",
+  "popularity": 3,
+  "verification": "curated",
+  "work": "5 Lieder, Op. 7, No. 2 Ein Gebet",
+  "composer": "Luise Adolpha Le Beau",
+  "description": "A German song for voice and piano in the manner of a prayer, calm and sustained. Words by Wilhelm Schöpff.",
+  "sourceNote": "5 Lieder, Op. 7, No. 2 Ein Gebet. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Le_Beau,_Luise_Adolpha/5_Lieder,_Op.7/2_Ein_Gebet/lc6575669.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/le-beau-ein-gebet-op7-2.gladmusic"
+}

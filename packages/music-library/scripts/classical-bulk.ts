@@ -36,12 +36,13 @@ import { CLASSICAL_LICENSE, derivedMoods } from './classical-batches'
 import { crossCheck } from './cross-check'
 import { PACKAGE } from './names'
 import { scoreFile, sameNotes, writePack, type ScoreIdentity } from './classical-scores'
+import { cutMeasures } from './movements'
 
 /** One encoding of the movement: the primary, or one that verifies it. */
 export interface BulkEncoding {
   /** the MusicXML or `.mxl` on disk */
   file: string
-  corpus: 'pdmx' | 'openscore-lieder' | 'openscore-quartets' | 'hauptstimme'
+  corpus: 'pdmx' | 'openscore-lieder' | 'openscore-quartets' | 'hauptstimme' | 'mutopia'
   url: string
   license: FreeLicense
   /** the corpus, score id, title and archive path */
@@ -64,6 +65,10 @@ export interface BulkJob extends Omit<
   checks: BulkEncoding[]
   /** parts a keyboard work plays on again (interchange.md, instrument restored to the original) */
   restore?: { part: string; to: Keyboard }[]
+  /** one movement of a whole-work file: its bars, 1-based and inclusive (Movements) */
+  cut?: { from: number; to: number }
+  /** why the source's words are left out (a poet not known to have died by 1955; Song texts) */
+  withoutWords?: string
 }
 
 const CURATED = new Set<BulkEncoding['corpus']>([
@@ -153,6 +158,9 @@ export async function importBulk(
       text = r.text
       restored.push(r.note)
     }
+    if (job.cut) text = cutMeasures(text, job.cut.from, job.cut.to)
+    // not <lyric-font> or <lyric-language> in <defaults>
+    if (job.withoutWords) text = text.replace(/<lyric(?=[\s>])[\s\S]*?<\/lyric>/g, '')
     const sourceXml = new TextEncoder().encode(text)
     const imported0 = await importMusicXml(sourceXml)
     const original = { ...imported0, report: [...imported0.report, ...restored] }
@@ -179,7 +187,12 @@ export async function importBulk(
       composer: job.composer,
       rights: `Public domain composition. Encoding: ${job.primary.license === 'CC0' ? 'CC0 1.0' : 'public domain'}, ${job.primary.url}. Changes by GladOffice: CC0 1.0.`,
       date: today,
-      description: `${job.primary.edition}. Changes: the identification${restored.length ? `; ${restored.map((n) => `part ${n.part}: ${n.what}`).join('; ')}` : ' only'}.`,
+      description: `${job.primary.edition}. Changes: ${[
+        'the identification',
+        ...(job.cut ? [`bars ${job.cut.from}-${job.cut.to} of the whole work (one movement)`] : []),
+        ...(job.withoutWords ? [`the sung words left out (${job.withoutWords})`] : []),
+        ...restored.map((n) => `part ${n.part}: ${n.what}`),
+      ].join('; ')}${job.cut || job.withoutWords || restored.length ? '' : ' only'}.`,
     }
     const pack = await scoreFile(sourceXml, identity)
     const imported = await importMusicXml(pack)
@@ -218,7 +231,17 @@ export async function importBulk(
     }
     write(join(root, 'library', 'scores', `${job.id}.mxl`), pack)
     write(join(source, from), serialize(doc))
-    const { primary, checks, composerDied, published, publication, restore, ...meta } = job
+    const {
+      primary,
+      checks,
+      composerDied,
+      published,
+      publication,
+      restore,
+      cut,
+      withoutWords,
+      ...meta
+    } = job
     const key = job.key ?? titledMinorKey(job.name, doc) ?? undefined
     const classical: ClassicalMeta & { license: string } = {
       license: CLASSICAL_LICENSE,
@@ -238,6 +261,8 @@ export async function importBulk(
       ...(published ? { published } : {}),
       publication,
       ...(restore ? { restore } : {}),
+      ...(cut ? { cut } : {}),
+      ...(withoutWords ? { withoutWords } : {}),
       // a part the source names only by its id ("P1") is shown by its part (Track names)
       presentation: [
         ...Object.entries(job.trackNames ?? {}).map(([track, to]) => ({

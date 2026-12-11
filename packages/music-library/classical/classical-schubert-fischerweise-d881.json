@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-fischerweise-d881",
+  "name": "Fischerweise, D. 881",
+  "popularity": 20,
+  "verification": "curated",
+  "work": "Fischerweise, D. 881",
+  "composer": "Franz Schubert",
+  "description": "A song for voice and piano to a poem by Franz Xaver von Schlechta, sung in German. Light and rocking, like a fisherman's song.",
+  "sourceNote": "Fischerweise, D. 881. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Schubert,_Franz/4_Lieder,_Op.96/4_Fischerweise,_D.881/lc6487832.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/schubert-fischerweise-d881.gladmusic"
+}

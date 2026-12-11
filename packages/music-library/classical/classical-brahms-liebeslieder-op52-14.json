@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-liebeslieder-op52-14",
+  "name": "Liebeslieder-Walzer, Op. 52, No. 14 Sieh', wie ist die Welle klar",
+  "popularity": 12,
+  "verification": "single-source",
+  "work": "Liebeslieder-Walzer, Op. 52, No. 14 Sieh', wie ist die Welle klar",
+  "composer": "Johannes Brahms",
+  "description": "",
+  "sourceNote": "Liebeslieder-Walzer, Op. 52, No. 14 Sieh', wie ist die Welle klar. Tenor, Baß, Piano 1 1, Piano 1 2, Piano 2 1, Piano 2 2. From PDMX v9 / MuseScore 5750981; Sieh' wie ist die Welle klar Op. 52 No. 14 - Johannes Brahms; archive mxl/9/14/QmRCHAzkzhUNMGeZGa1hbaWDxNHbQcRd46Xh2diLp3BXy2.mxl (public-domain).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/brahms-liebeslieder-op52-14.gladmusic"
+}

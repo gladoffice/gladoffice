@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-netzel-op46-2-malgre-moi",
+  "name": "Four Songs, Op. 46, No. 2 Malgré-moi!",
+  "popularity": 4,
+  "verification": "curated",
+  "work": "Four Songs, Op. 46, No. 2 Malgré-moi!",
+  "composer": "Laura Netzel",
+  "description": "A French song for voice and piano to words by Jules Barbier. Suited to recital listening or voice study.",
+  "sourceNote": "Four Songs, Op. 46, No. 2 Malgré-moi!. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Netzel,_Laura/4_Songs,_Op.46/2_Malgré-moi!/lc6661586.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/netzel-op46-2-malgre-moi.gladmusic"
+}

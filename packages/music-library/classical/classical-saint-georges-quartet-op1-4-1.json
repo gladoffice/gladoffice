@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-saint-georges-quartet-op1-4-1",
+  "name": "String Quartet in C minor, Op. 1 No. 4, I Allegro moderato",
+  "popularity": 14,
+  "verification": "curated",
+  "work": "String Quartet in C minor, Op. 1 No. 4, I Allegro moderato",
+  "composer": "Chevalier de Saint-Georges",
+  "description": "The opening Allegro moderato of a string quartet in C minor for two violins, viola and cello. Good for chamber-music study or focused listening.",
+  "sourceNote": "String Quartet in C minor, Op. 1 No. 4, I Allegro moderato. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Saint-Georges,_Joseph_Bologne/String_Quartet_in_C_minor,_Op.1_No.4/sq8437280.mxl (CC0).",
+  "style": "classical-era",
+  "key": "C minor",
+  "moods": ["energetic", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/saint-georges-quartet-op1-4-1.gladmusic"
+}

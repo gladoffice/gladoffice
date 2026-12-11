@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-mass-b-minor-et-incarnatus",
+  "name": "Et incarnatus est — Mass in B minor, BWV 232",
+  "popularity": 38,
+  "verification": "curated",
+  "work": "Mass in B minor, BWV 232, Et incarnatus est",
+  "composer": "Johann Sebastian Bach",
+  "description": "A mass movement for five-part choir, two violins and continuo, setting the words Et incarnatus est in triple time. Suits choral study and reflective listening.",
+  "sourceNote": "Mass in B minor, BWV 232, Et incarnatus est. Violin 1, Violin 2, Soprano 1, Soprano 2, Alto, Tenor, Bass, Continuo. From OpenScore Orchestra / Hauptstimme; Bach_BWV.232_13.mxl; CC0 score layer only, textual annotation layers excluded (CC0).",
+  "style": "baroque",
+  "key": "B minor",
+  "moods": ["flowing", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/bach-mass-b-minor-et-incarnatus.gladmusic"
+}

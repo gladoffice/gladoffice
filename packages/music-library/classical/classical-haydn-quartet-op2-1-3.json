@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-haydn-quartet-op2-1-3",
+  "name": "String Quartet in A major, Op. 2 No. 1, III Poco adagio",
+  "popularity": 6,
+  "verification": "curated",
+  "work": "String Quartet in A major, Hob. III:7, Op. 2 No. 1, III Poco adagio",
+  "composer": "Joseph Haydn",
+  "description": "A slow, songlike movement for string quartet (two violins, viola, cello), with a singing first violin. Good for quiet listening or study.",
+  "sourceNote": "String Quartet in A major, Hob. III:7, Op. 2 No. 1, III Poco adagio. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Haydn,_Joseph/String_Quartet_in_A_major,_Hob.III7,_Op.2_No.1/sq25463992.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/haydn-quartet-op2-1-3.gladmusic"
+}

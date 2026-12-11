@@ -1,0 +1,19 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-ocarolan-sheebeg-and-sheemore",
+  "name": "Sheebeg and Sheemore",
+  "popularity": 35,
+  "verification": "single-source",
+  "work": "Sí Bheag, Sí Mhór (Sheebeg and Sheemore), harp tune",
+  "composer": "Turlough O’Carolan",
+  "description": "",
+  "sourceNote": "Sí Bheag, Sí Mhór (Sheebeg and Sheemore), harp tune. P1. From PDMX v9 / MuseScore 4987334; Sheebag Sheemore; archive mxl/9/55/QmRYfkgkbikvN6Av2DeWaAdptGfAcT3tEoaXvFkovXdunw.mxl (public-domain).",
+  "style": "baroque",
+  "trackNames": {
+    "track1": "Piano"
+  },
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/ocarolan-sheebeg-and-sheemore.gladmusic"
+}

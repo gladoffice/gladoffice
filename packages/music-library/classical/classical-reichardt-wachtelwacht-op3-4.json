@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-reichardt-wachtelwacht-op3-4",
+  "name": "Wachtelwacht, Op. 3 No. 4",
+  "popularity": 6,
+  "verification": "curated",
+  "work": "Wachtelwacht, Op. 3 No. 4",
+  "composer": "Louise Reichardt",
+  "description": "A short German song for voice and piano on a text from Des Knaben Wunderhorn, from a set of twelve songs.",
+  "sourceNote": "Wachtelwacht, Op. 3 No. 4. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Reichardt,_Louise/12_Gesänge,_Op.3/04_Wachtelwacht/lc5001994.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/reichardt-wachtelwacht-op3-4.gladmusic"
+}

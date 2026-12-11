@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-op58-8",
+  "name": "8 Lieder und Gesänge, Op. 58, No. 8 Serenade",
+  "popularity": 18,
+  "verification": "curated",
+  "work": "8 Lieder und Gesänge, Op. 58, No. 8 Serenade",
+  "composer": "Johannes Brahms",
+  "description": "A Lied for voice and piano setting Adolf Friedrich von Schack's German poem, with the sung text kept. Suits song recitals and voice study.",
+  "sourceNote": "8 Lieder und Gesänge, Op. 58, No. 8 Serenade. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Brahms,_Johannes/8_Lieder_und_Gesänge,_Op.58/8_Serenade/lc5098715.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/brahms-op58-8.gladmusic"
+}

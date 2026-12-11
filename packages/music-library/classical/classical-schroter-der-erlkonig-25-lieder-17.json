@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schroter-der-erlkonig-25-lieder-17",
+  "name": "Der Erlkönig — 25 Lieder, No. 17",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "Der Erlkönig, 25 Lieder, No. 17",
+  "composer": "Corona Schröter",
+  "description": "A short German song for voice and piano setting Goethe's ballad of the Erl-King. Suited to song study and comparison with other settings.",
+  "sourceNote": "Der Erlkönig, 25 Lieder, No. 17. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Schröter,_Corona/25_Lieder/17_Der_Erlkönig/lc6050301.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/schroter-der-erlkonig-25-lieder-17.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-debussy-ariettes-oubliees-4",
+  "name": "Ariettes oubliées, No. 4 Paysages belges. Chevaux de bois",
+  "popularity": 30,
+  "verification": "curated",
+  "work": "Chevaux de bois, Ariettes oubliées, No. 4",
+  "composer": "Claude Debussy",
+  "description": "A French art song for voice and piano, setting a poem by Paul Verlaine. For recital listening or voice study.",
+  "sourceNote": "Chevaux de bois, Ariettes oubliées, No. 4. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Debussy,_Claude/Ariettes_Oubliées/4_Paysages_belges._Chevaux_de_bois/lc5060932.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/debussy-ariettes-oubliees-4.gladmusic"
+}

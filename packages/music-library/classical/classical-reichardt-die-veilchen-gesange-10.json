@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-reichardt-die-veilchen-gesange-10",
+  "name": "Die Veilchen — 12 Gesänge, No. 10",
+  "popularity": 5,
+  "verification": "curated",
+  "work": "Die Veilchen, 12 Gesänge, No. 10",
+  "composer": "Louise Reichardt",
+  "description": "A German art song for voice and piano on a poem by Adam Oehlenschläger, titled 'The Violets'. Suited to song study.",
+  "sourceNote": "Die Veilchen, 12 Gesänge, No. 10. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Reichardt,_Louise/12_Gesänge/10_Die_Veilchen/lc5087944.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/reichardt-die-veilchen-gesange-10.gladmusic"
+}

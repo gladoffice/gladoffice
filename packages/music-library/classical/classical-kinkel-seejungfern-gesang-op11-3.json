@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-kinkel-seejungfern-gesang-op11-3",
+  "name": "3 Duetten, Op. 11, No. 3 Der Seejungfern Gesang",
+  "popularity": 3,
+  "verification": "curated",
+  "work": "3 Duetten, Op. 11, No. 3 Der Seejungfern Gesang",
+  "composer": "Johanna Kinkel",
+  "description": "A German duet for two voices and piano on a poem by Heinrich Heine, the third of three. Suits listening and duet study.",
+  "sourceNote": "3 Duetten, Op. 11, No. 3 Der Seejungfern Gesang. Soprano, Alto, Piano 1, Piano 2. From OpenScore Lieder; scores/Kinkel,_Johanna/3_Duetten,_Op.11/3_Der_Seejungfern_Gesang/lc6125479.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/kinkel-seejungfern-gesang-op11-3.gladmusic"
+}

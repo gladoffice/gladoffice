@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-haydn-quartet-op9-6-3",
+  "name": "String Quartet in A major, Op. 9 No. 6, III Adagio",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "String Quartet in A major, Op. 9 No. 6, III Adagio",
+  "composer": "Joseph Haydn",
+  "description": "A short, tender Adagio in A major for two violins, viola and cello, marked dolce. Calm and songful, suited to quiet listening.",
+  "sourceNote": "String Quartet in A major, Op. 9 No. 6, III Adagio. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Haydn,_Joseph/String_Quartet_in_A_major,_Hob.III24,_Op.9_No.6/sq9146376.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/haydn-quartet-op9-6-3.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-czerny-op821-7",
+  "name": "160 Eight-Measure Exercises, Op. 821 No. 7",
+  "popularity": 14,
+  "verification": "single-source",
+  "work": "160 Eight-Measure Exercises, Op. 821, No. 7",
+  "composer": "Carl Czerny",
+  "description": "",
+  "sourceNote": "160 Eight-Measure Exercises, Op. 821, No. 7. Piano 1, Piano 2. From PDMX v9 / MuseScore 6371362; Czerny: 160 Kurze Übungen op. 821 no. 7; archive mxl/13/50/QmVwS6BNxeHudX2ShksnFWHgyYLSTXDesYKh3rfLsyyMvx.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/czerny-op821-7.gladmusic"
+}

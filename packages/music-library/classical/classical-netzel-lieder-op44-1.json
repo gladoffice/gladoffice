@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-netzel-lieder-op44-1",
+  "name": "3 Lieder, Op. 44, No. 1 Lied",
+  "popularity": 5,
+  "verification": "curated",
+  "work": "3 Lieder, Op. 44, No. 1 Lied",
+  "composer": "Laura Netzel",
+  "description": "A song for voice and piano on a poem by Emanuel Geibel, sung in German. Good for song study or quiet listening.",
+  "sourceNote": "3 Lieder, Op. 44, No. 1 Lied. Gesang Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Netzel,_Laura/3_Lieder,_Op.44/1_Lied/lc6660019.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/netzel-lieder-op44-1.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-paganini-caprice-6",
+  "name": "Caprice No. 6 in G minor, Op. 1",
+  "popularity": 36,
+  "verification": "single-source",
+  "work": "Caprice No. 6 in G minor, Op. 1",
+  "composer": "Niccolò Paganini",
+  "description": "",
+  "sourceNote": "Caprice No. 6 in G minor, Op. 1. Violin. From PDMX v9 / MuseScore 5985017; Paganini Caprice 6; archive mxl/6/32/QmNM25ehN9KY5b5XoADGNV7G5GVqFRPDitUAKGdbBJDT4b.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/paganini-caprice-6.gladmusic"
+}

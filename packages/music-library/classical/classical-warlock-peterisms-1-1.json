@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-warlock-peterisms-1-1",
+  "name": "Peterisms, Set 1, No. 1 Chopcherry",
+  "popularity": 14,
+  "verification": "curated",
+  "work": "Peterisms, Set 1, No. 1 Chopcherry",
+  "composer": "Peter Warlock",
+  "description": "An English song for voice and piano setting George Peele's words, light and rhythmic, with the sung text kept. Suits recitals and voice study.",
+  "sourceNote": "Peterisms, Set 1, No. 1 Chopcherry. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Warlock,_Peter/Peterisms,_Set_1/1_Chopcherry/lc6447286.mxl (CC0).",
+  "style": "early-20th-century",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/warlock-peterisms-1-1.gladmusic"
+}

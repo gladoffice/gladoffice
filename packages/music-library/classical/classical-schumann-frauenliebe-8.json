@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schumann-frauenliebe-8",
+  "name": "Frauenliebe und Leben, Op. 42, No. 8 Nun hast du mir den ersten Schmerz getan",
+  "popularity": 35,
+  "verification": "curated",
+  "work": "Frauenliebe und Leben, Op. 42, No. 8 Nun hast du mir den ersten Schmerz getan",
+  "composer": "Robert Schumann",
+  "description": "The last song of the cycle Frauenliebe und Leben, for voice and piano, a quiet, sorrowful farewell in a plain style. Words by Adelbert von Chamisso.",
+  "sourceNote": "Frauenliebe und Leben, Op. 42, No. 8 Nun hast du mir den ersten Schmerz getan. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Schumann,_Robert/Frauenliebe_und_Leben,_Op.42/8_Nun_hast_du_mir_den_ersten_Schmerz_getan/lc4978501.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/schumann-frauenliebe-8.gladmusic"
+}

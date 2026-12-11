@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-warlock-sweet-content",
+  "name": "Sweet Content",
+  "popularity": 22,
+  "verification": "curated",
+  "work": "Sweet Content",
+  "composer": "Peter Warlock",
+  "description": "A English art song for voice and piano, setting a poem by Thomas Dekker. For recital listening or voice study.",
+  "sourceNote": "Sweet Content. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Warlock,_Peter/Songs/12_Sweet_Content/lc6202270.mxl (CC0).",
+  "style": "early-20th-century",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/warlock-sweet-content.gladmusic"
+}

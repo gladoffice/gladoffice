@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-reichardt-op3-8-kauzlein",
+  "name": "Zwölf Gesänge, Op. 3, No. 8 Käuzlein",
+  "popularity": 5,
+  "verification": "curated",
+  "work": "Zwölf Gesänge, Op. 3, No. 8 Käuzlein",
+  "composer": "Louise Reichardt",
+  "description": "A short German song for voice and piano, text from the folk-poem collection Des Knaben Wunderhorn. Suited to recital listening or voice study.",
+  "sourceNote": "Zwölf Gesänge, Op. 3, No. 8 Käuzlein. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Reichardt,_Louise/12_Gesänge,_Op.3/08_Kaeuzlein/lc5002015.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/reichardt-op3-8-kauzlein.gladmusic"
+}

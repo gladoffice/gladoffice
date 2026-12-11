@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-satie-petites-melodies-3-chanson",
+  "name": "4 Petites mélodies, No. 3 Chanson",
+  "popularity": 16,
+  "verification": "curated",
+  "work": "Chanson, 4 Petites mélodies, No. 3",
+  "composer": "Erik Satie",
+  "description": "A French art song for voice and piano. For recital listening or voice study.",
+  "sourceNote": "Chanson, 4 Petites mélodies, No. 3. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Satie,_Erik/4_Petites_mélodies/3_Chanson/lc6990810.mxl (CC0).",
+  "style": "early-20th-century",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/satie-petites-melodies-3-chanson.gladmusic"
+}

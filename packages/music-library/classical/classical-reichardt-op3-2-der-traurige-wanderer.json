@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-reichardt-op3-2-der-traurige-wanderer",
+  "name": "12 Gesänge, Op. 3, No. 2 Der traurige Wanderer",
+  "popularity": 5,
+  "verification": "curated",
+  "work": "12 Gesänge, Op. 3, No. 2 Der traurige Wanderer",
+  "composer": "Louise Reichardt",
+  "description": "A German art song for voice and piano from a set of twelve; the words are left out of this version. Good for song study.",
+  "sourceNote": "12 Gesänge, Op. 3, No. 2 Der traurige Wanderer. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Reichardt,_Louise/12_Gesänge,_Op.3/02_Der_traurige_Wanderer/lc5061310.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/reichardt-op3-2-der-traurige-wanderer.gladmusic"
+}

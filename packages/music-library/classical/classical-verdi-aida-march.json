@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-verdi-aida-march",
+  "name": "Triumphal March — Aida",
+  "popularity": 85,
+  "verification": "single-source",
+  "aiTranscribedFrom": "Aida, vocal score (New York: G. Schirmer, 1897), pp. 120–122; scan: Internet Archive adaoperainfourac1897verd",
+  "work": "Aida — Act II finale, Marcia (Triumphal March)",
+  "composer": "Giuseppe Verdi",
+  "description": "Verdi's Triumphal March in a piano reduction, in E-flat major with its famous trumpet tunes and a stately 4/4 tread. Grand and festive, it suits ceremonies, award videos and victory scenes.",
+  "sourceNote": "Aida — Act II finale, the instrumental Marcia (43 bars), from the stage direction for the Egyptian troops to the double bar before the Ballabile, piano reduction as printed (arranger not named). From the public-domain vocal score, G. Schirmer, New York, 1897, pp. 120-122, Internet Archive adaoperainfourac1897verd; transcribed by AI from public-domain prints, two readings with every difference settled against the print; single print, not cross-checked.",
+  "style": "romantic",
+  "moods": ["festive", "confident", "energetic"],
+  "uses": ["background", "study", "event"],
+  "loopable": false,
+  "from": "duet-ms3/verdi-aida-march.gladmusic"
+}

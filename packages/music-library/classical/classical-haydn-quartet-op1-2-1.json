@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-haydn-quartet-op1-2-1",
+  "name": "String Quartet in E-flat major, Op. 1 No. 2, Hob. III:2, I Allegro molto",
+  "popularity": 5,
+  "verification": "curated",
+  "work": "String Quartet in E-flat major, Op. 1 No. 2, Hob. III:2, I Allegro molto",
+  "composer": "Joseph Haydn",
+  "description": "A quick opening Allegro molto for string quartet in E-flat major, light and spirited.",
+  "sourceNote": "String Quartet in E-flat major, Op. 1 No. 2, Hob. III:2, I Allegro molto. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Haydn,_Joseph/String_Quartet_in_E-flat_major,_Hob.III2,_Op.1_No.2/sq8806881.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/haydn-quartet-op1-2-1.gladmusic"
+}

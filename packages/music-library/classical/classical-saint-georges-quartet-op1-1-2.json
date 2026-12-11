@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-saint-georges-quartet-op1-1-2",
+  "name": "String Quartet in C major, Op. 1 No. 1, II Rondeau",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "String Quartet in C major, Op. 1 No. 1, II Rondeau",
+  "composer": "Joseph Bologne, Chevalier de Saint-Georges",
+  "description": "The closing Rondeau of a two-movement string quartet, in a graceful minuet tempo. Light and elegant.",
+  "sourceNote": "String Quartet in C major, Op. 1 No. 1, II Rondeau. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Saint-Georges,_Joseph_Bologne/String_Quartet_in_C_major,_Op.1_No.1/sq8437358.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/saint-georges-quartet-op1-1-2.gladmusic"
+}

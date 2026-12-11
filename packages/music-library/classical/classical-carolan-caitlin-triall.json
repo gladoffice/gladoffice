@@ -1,0 +1,19 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-carolan-caitlin-triall",
+  "name": "Caitlin Triall",
+  "popularity": 6,
+  "verification": "single-source",
+  "work": "Caitlin Triall, harp tune",
+  "composer": "Turlough O'Carolan",
+  "description": "",
+  "sourceNote": "Caitlin Triall, harp tune. P1. From PDMX v9 / MuseScore 4717724; Caitlin Triall; archive mxl/15/46/QmXuekJ2ZXbpez8Y8643C57hzhv12FU1BwtJSL8aNk1zvo.mxl (public-domain).",
+  "style": "baroque",
+  "trackNames": {
+    "track1": "Piano"
+  },
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/carolan-caitlin-triall.gladmusic"
+}

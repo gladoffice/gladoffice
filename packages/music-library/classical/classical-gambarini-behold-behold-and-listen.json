@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-gambarini-behold-behold-and-listen",
+  "name": "Behold, Behold and Listen",
+  "popularity": 5,
+  "verification": "curated",
+  "work": "Behold, Behold and Listen",
+  "composer": "Elisabetta de Gambarini",
+  "description": "An English song for voice and harpsichord, titled 'Behold, Behold and Listen'. Suited to song study and period-style listening.",
+  "sourceNote": "Behold, Behold and Listen. Voice, Harpsichord 1, Harpsichord 2. From OpenScore Lieder; scores/Gambarini,_Elisabetta_de/_/Behold,_Behold_and_Listen/lc6604420.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/gambarini-behold-behold-and-listen.gladmusic"
+}

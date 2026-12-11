@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bizet-chanson-d-avril-op21-1",
+  "name": "Chanson d'avril, Op. 21 No. 1",
+  "popularity": 12,
+  "verification": "curated",
+  "work": "Chanson d'avril, Op. 21 No. 1",
+  "composer": "Georges Bizet",
+  "description": "A French song (mélodie) for voice and piano, to a poem by Louis Bouilhet. Fresh and flowing; suits recital study.",
+  "sourceNote": "Chanson d'avril, Op. 21 No. 1. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Bizet,_Georges/20_Mélodies,_Op.21/01_Chanson_d’avril/lc6877413.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/bizet-chanson-d-avril-op21-1.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-haydn-quartet-op74-3-2",
+  "name": "Horseman Quartet — String Quartet in G minor, Op. 74 No. 3, II Largo assai",
+  "popularity": 16,
+  "verification": "curated",
+  "work": "String Quartet in G minor, Op. 74 No. 3, II Largo assai",
+  "composer": "Joseph Haydn",
+  "description": "A slow, song-like movement for string quartet (two violins, viola and cello), hushed and expressive. Suits calm, tender or reflective scenes.",
+  "sourceNote": "String Quartet in G minor, Op. 74 No. 3, II Largo assai. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Haydn,_Joseph/String_Quartet_in_G_minor,_Hob.III74,_Op.74_No.3_(The_Horseman)/sq10313029.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/haydn-quartet-op74-3-2.gladmusic"
+}

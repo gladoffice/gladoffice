@@ -12,6 +12,7 @@ import { LIBRARY_BUDGETS, libraryBudget } from '../scripts/budgets.mjs'
 import { LibraryFiles, musicLibraryUrl } from '../src/files'
 import { filterPieces } from '../src/facets'
 import { queryLibrary } from '../src/query'
+import { sortPieces } from '../src/sort'
 import { servedCatalog } from './served'
 
 const root = join(import.meta.dirname, '..', 'library')
@@ -88,6 +89,18 @@ describe('library files', () => {
         )
         .map((piece) => piece.id),
     )
+  })
+
+  it('the best-known classical pieces lead the popularity sort however large the library grows', () => {
+    const top = sortPieces(catalog, catalog.pieces, 'popularity', 'en')
+      .slice(0, 30)
+      .map((piece) => piece.id)
+    for (const id of [
+      'classical-beethoven-fur-elise',
+      'classical-bach-air',
+      'classical-debussy-clair-de-lune',
+    ])
+      expect(top, id).toContain(id)
   })
 
   it('every classical piece has a reviewed popularity score and originals have zero popularity', async () => {

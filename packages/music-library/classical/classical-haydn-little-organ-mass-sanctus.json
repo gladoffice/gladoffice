@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-haydn-little-organ-mass-sanctus",
+  "name": "Little Organ Mass — Missa brevis Sancti Joannis de Deo, Hob. XXII:7, IV Sanctus",
+  "popularity": 15,
+  "verification": "single-source",
+  "work": "Missa brevis Sancti Joannis de Deo, Hob. XXII:7, IV Sanctus",
+  "composer": "Joseph Haydn",
+  "description": "",
+  "sourceNote": "Missa brevis Sancti Joannis de Deo, Hob. XXII:7, IV Sanctus. Violino I, Violino II, Soprano, Alto, Tenore, Basso, Organo Viloncello e Basso. From PDMX v9 / MuseScore 5827512; Missa brevis Sancti 04 Sanctus; archive mxl/16/7/QmY8KJiDxZhpTwzNqvX15YfzoSD6X9hkAb5eMw8HAvBDsj.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/haydn-little-organ-mass-sanctus.gladmusic"
+}

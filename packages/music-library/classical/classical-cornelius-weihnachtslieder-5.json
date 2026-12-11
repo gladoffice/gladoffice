@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-cornelius-weihnachtslieder-5",
+  "name": "Weihnachtslieder, Op. 8, No. 5 Christus der Kinderfreund",
+  "popularity": 14,
+  "verification": "curated",
+  "work": "Weihnachtslieder, Op. 8, No. 5 Christus der Kinderfreund",
+  "composer": "Peter Cornelius",
+  "description": "A Christmas song for voice and piano, words and music by Peter Cornelius, with the German text kept. Suits Advent programmes and voice study.",
+  "sourceNote": "Weihnachtslieder, Op. 8, No. 5 Christus der Kinderfreund. Gesang Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Cornelius,_Peter/Weihnachtslieder,_Op.8/5_Christus_der_Kinderfreund/lc7019213.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/cornelius-weihnachtslieder-5.gladmusic"
+}

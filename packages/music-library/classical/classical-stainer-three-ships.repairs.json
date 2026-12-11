@@ -1,0 +1,290 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "date": "2026-12-11",
+  "note": "Repair record of the GladOffice library piece classical-stainer-three-ships: transcribed by AI from public-domain prints (Duet, MS3 round 1, delivered 2026-12-10); single print, not cross-checked.",
+  "ownerDecision": {
+    "date": "2026-12-11",
+    "what": "Duet's MS3 tiers (docs/spec/music/interchange.md, Duet transcriptions from prints): one print, both readings agree, no uncertain bar, no second print of our own: imported as single-source and listed for the owner to listen to."
+  },
+  "aiTranscription": {
+    "print": "Christmas Carols New and Old, No. 64 (London: Novello, Ewer and Co., 1888–1898), pp. 164–165; scan: Internet Archive christ00bram",
+    "tier": 2
+  },
+  "verification": {
+    "value": "single-source",
+    "tier": 2,
+    "label": "single print, not cross-checked",
+    "readings": "two independent readers (Claude subagents, effort medium), A and B; there was no check print for A to compare",
+    "readingsAgree": true,
+    "uncertainBars": [],
+    "secondPrint": "none: our downloads for this piece (tmp/ms3-sources/dl/stainer-three-ships) hold the same Internet Archive scan, so no independent second print",
+    "coordinatorCheck": "2026-12-11: spot checks of bars 0-2 and 15-17 against the scan rendered at 450 dpi agree with the delivered score (including the bass pickup D3 and the tenor B3 / bass G3 of bar 1). Not a cross-check."
+  },
+  "work": "I Saw Three Ships (Christmas Carols New and Old, No. 64, words ed. Bramley, music ed. Stainer, Novello, Ewer & Co.)",
+  "composer": "Traditional; setting edited/arranged by John Stainer",
+  "composerDied": "1901-03-31",
+  "composerDiedEvidence": "targets.json ourRow death_date 1901-03-31, reference https://imslp.org/wiki/Category:Stainer,_John ('Stainer, John (1840-1901)'); SOURCES.json editors: 'John Stainer (music editor, arranger)', died 1901",
+  "firstPublicationYear": 1880,
+  "firstPublicationEvidence": "targets.json ourRow: IMSLP https://imslp.org/wiki/Christmas_Carols_New_and_Old_(Stainer,_John) first publication 1871 (first series); complete 70-carol collection documented by 1880 (Novello n.d.[1880]). Upper bound 1880 <= 1930.",
+  "selection": "No. 64 'I saw three Ships' complete as printed: the first setting (G major, four parts, 'Briskly.', bars 0-8) and the alternative 'Or this (in 3 parts).' (F major, bars 9-17), with verse 1 of the words under each",
+  "scoring": "Voices on two staves (short score): treble staff soprano and alto, bass staff tenor and bass (second setting: one line on the bass staff); for voices, piano or organ",
+  "pd": {
+    "rule": "docs/spec/music/interchange.md, Classical and public-domain imports: a traditional tune from a print of 1930 or earlier whose named arranger died at least 70 years ago",
+    "composerDeathPass": true,
+    "publicationPass": true,
+    "arrangement": "The historical public-domain setting of Christmas Carols New and Old (music edited by John Stainer, died 1901-03-31; words edited by Henry Ramsden Bramley, died 1917), named as that setting in the work and the source note. The print credits no separate arranger for No. 64; the setting is the collection's, whose music editor is Stainer.",
+    "printDate": "Undated; 'Sir John Stainer' (knighted 1888) and the imprint 'Novello, Ewer and Co.' (the firm's name until 1898) date it 1888-1898. The library stamp of 1933 is an accession date."
+  },
+  "source": [
+    {
+      "role": "main",
+      "kind": "scan",
+      "url": "https://archive.org/details/christ00bram",
+      "file": "IA christ00bram (PDF pp. 170-171 = book pp. 164-165; title page PDF p. 5, preface PDF p. 7)",
+      "title": "Christmas Carols New and Old, ed. H. R. Bramley (words) and John Stainer (music), London & New York: Novello, Ewer and Co., n.d. (Sir John Stainer, so after 1888; Novello, Ewer and Co. imprint, so before 1898); No. 64 'I saw three Ships', printed pp. 164-165",
+      "printYear": 1898,
+      "editors": [
+        {
+          "name": "John Stainer (music editor)",
+          "died": 1901
+        },
+        {
+          "name": "Henry Ramsden Bramley (words editor)",
+          "died": 1917
+        }
+      ],
+      "pages": "PDF pp. 170-171 (book pp. 164-165); title page PDF p. 5 and preface PDF p. 7 as edition evidence",
+      "licence": "public-domain",
+      "licenceEvidence": {
+        "url": "https://archive.org/details/christ00bram",
+        "text": "Owner's package SOURCES.json: licence 'PD'; 'Novello, Ewer and Co. print, no date, before 1898 (IMSLP: https://imslp.org/wiki/Christmas_Carols_New_and_Old_(Stainer,_John) lists it as Public Domain)'. Title page (PDF p.5): 'Christmas Carols New and Old ... The words edited by the Rev. Henry Ramsden Bramley, M.A. ... The music edited by Sir John Stainer ... London & New York, Novello, Ewer and Co.' (no date; library stamp FEB 7 1933).",
+        "checked": "2026-12-11"
+      },
+      "files": [
+        {
+          "path": "sources/IA-christ00bram-p170.jpg",
+          "url": "https://archive.org/download/christ00bram/christ00bram.pdf",
+          "pages": "PDF page 170 (book p. 164): No. 64, both settings begin",
+          "downloaded": "2026-12-10T23:32:31Z (by the owner's team, SOURCES.json; page extracted from the whole IA PDF and re-saved as grayscale JPEG without metadata)",
+          "sha256": "33b03a23ff70ca8a37492e19f0edac0d01a645f092bd6567d8e4b9b918ca1ed8"
+        },
+        {
+          "path": "sources/IA-christ00bram-p171.jpg",
+          "url": "https://archive.org/download/christ00bram/christ00bram.pdf",
+          "pages": "PDF page 171 (book p. 165): end of second setting, verses 2-9",
+          "downloaded": "2026-12-10T23:32:31Z (by the owner's team, SOURCES.json; page extracted from the whole IA PDF and re-saved as grayscale JPEG without metadata)",
+          "sha256": "fe80f22e23d60148b35ca6362b95a6e95ebf834394008b980257c0599af9f488"
+        },
+        {
+          "path": "sources/IA-christ00bram-p5-title.jpg",
+          "url": "https://archive.org/download/christ00bram/christ00bram.pdf",
+          "pages": "PDF page 5 (title page, edition evidence)",
+          "downloaded": "2026-12-10T23:32:31Z (by the owner's team, SOURCES.json; page extracted from the whole IA PDF and re-saved as grayscale JPEG without metadata)",
+          "sha256": "e72123a1e1f8aa766ed6bd3c01bd49441fd7e91d0d39918e9969fffcffcaa58d"
+        },
+        {
+          "path": "sources/IA-christ00bram-p7-preface.jpg",
+          "url": "https://archive.org/download/christ00bram/christ00bram.pdf",
+          "pages": "PDF page 7 (preface, edition evidence)",
+          "downloaded": "2026-12-10T23:32:31Z (by the owner's team, SOURCES.json; page extracted from the whole IA PDF and re-saved as grayscale JPEG without metadata)",
+          "sha256": "8f0d6a614b4bf633a15cf6bab1c0ddc4985b73a89989e5fe3faa5cf13f4f1691"
+        }
+      ]
+    }
+  ],
+  "transcription": {
+    "method": "transcribed by AI from public-domain prints: pdftoppm/Pillow crops of the main print; kit build_xml.py (reading JSON to MusicXML) and compare.py (reader A vs reader B); score built from reader A's reading",
+    "duetChanges": [
+      {
+        "what": "bars = 18 measures: two one-eighth pickups (0 and 9) plus 16 full bars (1-8, 10-17)",
+        "why": "the importer counts every measure, pickups included"
+      },
+      {
+        "what": "Both printed settings of No. 64 encoded (the 4-part setting in G and the alternative 'Or this (in 3 parts)' in F), bars numbered continuously 0-17",
+        "why": "selected_section is 'No.64 in historical collection'; the number contains both settings, so neither was cut"
+      },
+      {
+        "what": "Only verse 1 of the lyrics encoded; verses 2-9 (printed as text below the music) left out",
+        "why": "README rule 2.5: first verse is enough"
+      },
+      {
+        "what": "No check print",
+        "why": "Only one print in the owner's package; owner 2026-12-10: where no second print exists, no cross-check"
+      },
+      {
+        "what": "Bars numbered 0-17 by counting (no printed numbers): first setting pickup 0 and bars 1-8; second setting pickup 9 (marked implicit in score.musicxml) and bars 10-17",
+        "why": "the print has no bar numbers; the second setting starts with its own one-eighth pickup"
+      },
+      {
+        "what": "measure 9 given implicit=\"yes\" in score.musicxml after building",
+        "why": "it is a printed one-eighth pickup of the second setting, like measure 0; the build tool marks only the first measure implicit. No notes changed"
+      },
+      {
+        "what": "Accents (>) in bars 11-13 and slurs on the eighth pairs of the bass staff in bars 10-13 are not encoded (described in the readings' notes)",
+        "why": "the kit's reading format has no field for accents or slurs"
+      }
+    ],
+    "duetNotes": "Only one print was used, no cross-check (owner rule of 2026-12-10: where no second independent print is available, encode from the one PD print). Readers A and B agree on every note, rhythm, lyric syllable, key, time and barline in all 18 measures (bars 0-17) of both staves. Status is 'needs owner review' although uncertain.json is empty, because the reading rests on a single print. The print is undated: the title page says 'Sir John Stainer' (knighted 1888) and 'Novello, Ewer and Co.' (the firm's name until 1898), so it dates from 1888-1898; the Princeton Theological Seminary stamp of 7 Feb 1933 is an accession date. Words editor H. R. Bramley died 1917. Several chords are single noteheads with stems up and down (voices in unison): encoded as the same pitch in both voices.",
+    "evidence": [
+      {
+        "bar": 0,
+        "part": "P1",
+        "page": 170,
+        "system": 1,
+        "printBar": "0",
+        "agree": true
+      },
+      {
+        "bar": 1,
+        "part": "P1",
+        "page": 170,
+        "system": 1,
+        "printBar": "1",
+        "agree": true
+      },
+      {
+        "bar": 2,
+        "part": "P1",
+        "page": 170,
+        "system": 1,
+        "printBar": "2",
+        "agree": true
+      },
+      {
+        "bar": 3,
+        "part": "P1",
+        "page": 170,
+        "system": 2,
+        "printBar": "3",
+        "agree": true
+      },
+      {
+        "bar": 4,
+        "part": "P1",
+        "page": 170,
+        "system": 2,
+        "printBar": "4",
+        "agree": true
+      },
+      {
+        "bar": 5,
+        "part": "P1",
+        "page": 170,
+        "system": 2,
+        "printBar": "5",
+        "agree": true
+      },
+      {
+        "bar": 6,
+        "part": "P1",
+        "page": 170,
+        "system": 3,
+        "printBar": "6",
+        "agree": true
+      },
+      {
+        "bar": 7,
+        "part": "P1",
+        "page": 170,
+        "system": 3,
+        "printBar": "7",
+        "agree": true
+      },
+      {
+        "bar": 8,
+        "part": "P1",
+        "page": 170,
+        "system": 3,
+        "printBar": "8",
+        "agree": true
+      },
+      {
+        "bar": 9,
+        "part": "P1",
+        "page": 170,
+        "system": 4,
+        "printBar": "9",
+        "agree": true
+      },
+      {
+        "bar": 10,
+        "part": "P1",
+        "page": 170,
+        "system": 4,
+        "printBar": "10",
+        "agree": true
+      },
+      {
+        "bar": 11,
+        "part": "P1",
+        "page": 170,
+        "system": 4,
+        "printBar": "11",
+        "agree": true
+      },
+      {
+        "bar": 12,
+        "part": "P1",
+        "page": 170,
+        "system": 5,
+        "printBar": "12",
+        "agree": true
+      },
+      {
+        "bar": 13,
+        "part": "P1",
+        "page": 170,
+        "system": 5,
+        "printBar": "13",
+        "agree": true
+      },
+      {
+        "bar": 14,
+        "part": "P1",
+        "page": 170,
+        "system": 5,
+        "printBar": "14",
+        "agree": true
+      },
+      {
+        "bar": 15,
+        "part": "P1",
+        "page": 171,
+        "system": 1,
+        "printBar": "15",
+        "agree": true
+      },
+      {
+        "bar": 16,
+        "part": "P1",
+        "page": 171,
+        "system": 1,
+        "printBar": "16",
+        "agree": true
+      },
+      {
+        "bar": 17,
+        "part": "P1",
+        "page": 171,
+        "system": 1,
+        "printBar": "17",
+        "agree": true
+      }
+    ]
+  },
+  "repairs": [],
+  "presentation": [
+    {
+      "track": "track1",
+      "from": "Voices 1",
+      "to": "Soprano and alto",
+      "why": "the source names the two staves of one 'Voices' part by number; the treble staff carries soprano and alto (music-library.md, Track and section names)"
+    },
+    {
+      "track": "track2",
+      "from": "Voices 2",
+      "to": "Tenor and bass",
+      "why": "the bass staff carries tenor and bass (in the three-part setting one lower line); a hymn's lower staff is named so (music-library.md, Track and section names)"
+    }
+  ]
+}

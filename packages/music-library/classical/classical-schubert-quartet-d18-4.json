@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-quartet-d18-4",
+  "name": "String Quartet in G minor, D. 18, IV Presto",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "String Quartet in G minor, D. 18, IV Presto",
+  "composer": "Franz Schubert",
+  "description": "A fast finale for two violins, viola and cello in G minor, from an early Schubert quartet. Suits study or energetic listening.",
+  "sourceNote": "String Quartet in G minor, D. 18, IV Presto. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Schubert,_Franz/String_Quartet_in_G_minor,_D.18,_No.1/sq26227081.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/schubert-quartet-d18-4.gladmusic"
+}

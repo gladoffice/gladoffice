@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mozart-quartet-k160-3",
+  "name": "String Quartet No. 7 in E-flat major, K. 160, III Presto",
+  "popularity": 6,
+  "verification": "curated",
+  "work": "String Quartet No. 7 in E-flat major, K. 160, III Presto",
+  "composer": "Wolfgang Amadeus Mozart",
+  "description": "A quick, lively finale for string quartet (two violins, viola and cello), light and bustling. Suits busy, cheerful scenes.",
+  "sourceNote": "String Quartet No. 7 in E-flat major, K. 160, III Presto. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Mozart,_Wolfgang_Amadeus/String_Quartet_No.7_in_E-flat_major,_K.160159a/sq23739586.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/mozart-quartet-k160-3.gladmusic"
+}

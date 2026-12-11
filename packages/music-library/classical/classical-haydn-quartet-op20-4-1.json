@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-haydn-quartet-op20-4-1",
+  "name": "String Quartet in D major, Op. 20 No. 4, I Allegro di molto",
+  "popularity": 14,
+  "verification": "curated",
+  "work": "String Quartet in D major, Op. 20 No. 4, I Allegro di molto",
+  "composer": "Joseph Haydn",
+  "description": "A fast, energetic opening movement for string quartet (two violins, viola and cello), bright and driving. Suits lively, determined scenes.",
+  "sourceNote": "String Quartet in D major, Op. 20 No. 4, I Allegro di molto. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Haydn,_Joseph/String_Quartet_in_D_major,_Hob.III34,_Op.20_No.4/sq8509238.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/haydn-quartet-op20-4-1.gladmusic"
+}

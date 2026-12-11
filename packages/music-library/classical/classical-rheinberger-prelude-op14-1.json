@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-rheinberger-prelude-op14-1",
+  "name": "Prelude, Op. 14 No. 1",
+  "popularity": 8,
+  "verification": "single-source",
+  "work": "Prelude, Op. 14, No. 1",
+  "composer": "Josef Rheinberger",
+  "description": "",
+  "sourceNote": "Prelude, Op. 14, No. 1. Piano 1, Piano 2. From PDMX v9 / MuseScore 5687010; Praludien Op. 14 No. 1 J. Rheinberger; archive mxl/17/57/QmZZjBe6G4bkVJT4ckdJpsqrPTrctvQQTRDj2L2saYX5y8.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/rheinberger-prelude-op14-1.gladmusic"
+}

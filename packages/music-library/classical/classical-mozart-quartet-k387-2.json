@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mozart-quartet-k387-2",
+  "name": "String Quartet No. 14 in G major, K. 387, II Menuetto: Allegro",
+  "popularity": 38,
+  "verification": "curated",
+  "work": "String Quartet No. 14 in G major, K. 387, II Menuetto: Allegro",
+  "composer": "Wolfgang Amadeus Mozart",
+  "description": "A lively minuet in G major for two violins, viola and cello, with a graceful triple-time dance swing. Suits study or relaxed listening.",
+  "sourceNote": "String Quartet No. 14 in G major, K. 387, II Menuetto: Allegro. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Mozart,_Wolfgang_Amadeus/String_Quartet_No.14_in_G_major,_K.387_(Op._10,_No._1)/sq7103818.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/mozart-quartet-k387-2.gladmusic"
+}

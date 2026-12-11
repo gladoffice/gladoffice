@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-im-gegenwartigen-vergangenes-d710",
+  "name": "Im Gegenwärtigen Vergangenes, D. 710",
+  "popularity": 5,
+  "verification": "curated",
+  "work": "Im Gegenwärtigen Vergangenes, D. 710",
+  "composer": "Franz Schubert",
+  "description": "A part-song for four male voices and piano on a poem by Johann Wolfgang von Goethe. Suited to choral and song study.",
+  "sourceNote": "Im Gegenwärtigen Vergangenes, D. 710. Tenore I, Tenore II, Basso I, Basso II, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Schubert,_Franz/_/Im_Gegenwärtigen_Vergangenes,_D.710/lc28789279.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/schubert-im-gegenwartigen-vergangenes-d710.gladmusic"
+}

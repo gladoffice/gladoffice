@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-du-bist-die-ruh-d776",
+  "name": "Du bist die Ruh, D. 776",
+  "popularity": 60,
+  "verification": "curated",
+  "work": "Du bist die Ruh, D. 776 (Op. 59 No. 3)",
+  "composer": "Franz Schubert",
+  "description": "A slow, serene song for voice and piano in German to words by Friedrich Rückert, with a long, hushed vocal line. Good for listening or recital study.",
+  "sourceNote": "Du bist die Ruh, D. 776 (Op. 59 No. 3). Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Schubert,_Franz/Op.59/3_Du_bist_die_Ruh/lc4919879.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/schubert-du-bist-die-ruh-d776.gladmusic"
+}

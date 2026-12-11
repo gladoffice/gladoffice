@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mussorgsky-impromptu-passionne",
+  "name": "Impromptu passionné",
+  "popularity": 10,
+  "verification": "single-source",
+  "work": "Impromptu passionné",
+  "composer": "Modest Mussorgsky",
+  "description": "",
+  "sourceNote": "Impromptu passionné. Piano 1, Piano 2. From PDMX v9 / MuseScore 6293604; Passionate impromptu Mussorgsky; archive mxl/12/48/QmUv32fhPyLu94Ru3Hri4bggfrLVs4JurjLpPtt2ZLXo2C.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/mussorgsky-impromptu-passionne.gladmusic"
+}

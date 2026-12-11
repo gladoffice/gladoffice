@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-chopin-mazurka-7-1",
+  "name": "Mazurka in B-flat major, Op. 7 No. 1",
+  "popularity": 38,
+  "verification": "single-source",
+  "aiTranscribedFrom": "Mazurkas, ed. Rafael Joseffy, Schirmer's Library vol. 28 (New York: G. Schirmer, 1915), Op. 7 No. 1, PDF pp. 1–2; scan: Internet Archive imslp-op7-chopin-frdric",
+  "work": "Mazurka in B-flat major, Op. 7 No. 1",
+  "composer": "Frédéric Chopin",
+  "description": "A lively mazurka for solo piano in B-flat major, its dance rhythm kicked along by accents, with a rustic middle section. Cheerful and buoyant, it suits a bright scene or a light piano playlist.",
+  "sourceNote": "Mazurka in B-flat major, Op. 7 No. 1, piano, complete (67 bars as printed, repeats not written out). From the public-domain print revised and fingered by Rafael Joseffy, G. Schirmer, New York, 1915 (Schirmer's Library vol. 28, plate 25503), Internet Archive imslp-op7-chopin-frdric; transcribed by AI from public-domain prints, two readings with every difference settled against the print; single print, not cross-checked; fingering left out.",
+  "style": "romantic",
+  "moods": ["lively", "bright", "playful"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "duet-ms3/chopin-mazurka-7-1.gladmusic"
+}

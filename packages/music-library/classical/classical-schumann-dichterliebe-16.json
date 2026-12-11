@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schumann-dichterliebe-16",
+  "name": "Dichterliebe, Op. 48, No. 16 Die alten, bösen Lieder",
+  "popularity": 36,
+  "verification": "curated",
+  "work": "Die alten, bösen Lieder, Dichterliebe, Op. 48, No. 16",
+  "composer": "Robert Schumann",
+  "description": "The last song of a Heinrich Heine song cycle for voice and piano, about burying the old, bad songs. Suited to recital listening and song study.",
+  "sourceNote": "Die alten, bösen Lieder, Dichterliebe, Op. 48, No. 16. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Schumann,_Robert/Dichterliebe,_Op.48/16_Die_alten,_bösen_Lieder/lc4978400.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/schumann-dichterliebe-16.gladmusic"
+}

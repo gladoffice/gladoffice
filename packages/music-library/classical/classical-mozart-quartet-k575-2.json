@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mozart-quartet-k575-2",
+  "name": "String Quartet No. 21 in D major, K. 575, II Andante",
+  "popularity": 24,
+  "verification": "curated",
+  "work": "String Quartet No. 21 in D major, K. 575, II Andante",
+  "composer": "Wolfgang Amadeus Mozart",
+  "description": "The slow second movement of a string quartet, an Andante that opens softly (sotto voce) for two violins, viola and cello.",
+  "sourceNote": "String Quartet No. 21 in D major, K. 575, II Andante. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Mozart,_Wolfgang_Amadeus/String_Quartet_No.21_in_D_major,_K.575/sq16138966.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/mozart-quartet-k575-2.gladmusic"
+}

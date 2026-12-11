@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-viardot-lamento-vwv1139",
+  "name": "Lamento, VWV 1139",
+  "popularity": 5,
+  "verification": "curated",
+  "work": "Lamento, VWV 1139",
+  "composer": "Pauline Viardot",
+  "description": "A French song for voice and piano on a poem by Théophile Gautier. Mournful and lyrical, with a flowing piano part.",
+  "sourceNote": "Lamento, VWV 1139. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Viardot,_Pauline/_/Lamento,_VWV_1139/lc6575233.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/viardot-lamento-vwv1139.gladmusic"
+}

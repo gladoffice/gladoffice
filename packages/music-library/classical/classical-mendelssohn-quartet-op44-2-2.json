@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mendelssohn-quartet-op44-2-2",
+  "name": "String Quartet No. 4 in E minor, Op. 44 No. 2, II Scherzo: Allegro di molto",
+  "popularity": 38,
+  "verification": "curated",
+  "work": "String Quartet No. 4 in E minor, Op. 44 No. 2, II Scherzo: Allegro di molto",
+  "composer": "Felix Mendelssohn",
+  "description": "A quick scherzo from a string quartet in E minor for two violins, viola and cello, marked Allegro di molto. Good for energetic listening or study.",
+  "sourceNote": "String Quartet No. 4 in E minor, Op. 44 No. 2, II Scherzo: Allegro di molto. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Mendelssohn,_Felix/String_Quartet_No.4_in_E_minor,_Op.44_No.2/sq8623643.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/mendelssohn-quartet-op44-2-2.gladmusic"
+}

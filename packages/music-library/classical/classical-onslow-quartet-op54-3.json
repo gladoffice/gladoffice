@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-onslow-quartet-op54-3",
+  "name": "String Quartet No. 28 in E-flat major, Op. 54, III Scherzo: Allegro",
+  "popularity": 6,
+  "verification": "curated",
+  "work": "String Quartet No. 28 in E-flat major, Op. 54, III Scherzo: Allegro",
+  "composer": "George Onslow",
+  "description": "A scherzo for string quartet, marked Allegro, with two violins, viola and cello. Suits chamber-music listening or study.",
+  "sourceNote": "String Quartet No. 28 in E-flat major, Op. 54, III Scherzo: Allegro. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Onslow,_George/String_Quartet_No.28_in_E-flat_major,_Op.54/sq34642727.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/onslow-quartet-op54-3.gladmusic"
+}

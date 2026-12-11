@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-kinkel-op19-5",
+  "name": "6 Lieder, Op. 19, No. 5 Abschied",
+  "popularity": 5,
+  "verification": "curated",
+  "work": "6 Lieder, Op. 19, No. 5 Abschied",
+  "composer": "Johanna Kinkel",
+  "description": "A German art song for solo voice and piano on a poem by Heinrich Heine, a farewell. Suits quiet, wistful listening.",
+  "sourceNote": "6 Lieder, Op. 19, No. 5 Abschied. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Kinkel,_Johanna/6_Lieder,_Op.19/5_Abschied/lc5988489.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/kinkel-op19-5.gladmusic"
+}

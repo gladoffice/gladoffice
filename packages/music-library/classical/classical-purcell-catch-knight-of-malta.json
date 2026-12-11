@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-purcell-catch-knight-of-malta",
+  "name": "A Catch in the Play of the Knight of Malta",
+  "popularity": 8,
+  "verification": "single-source",
+  "work": "A catch in the play The Knight of Malta (catch for three voices)",
+  "composer": "Henry Purcell",
+  "description": "",
+  "sourceNote": "A catch in the play The Knight of Malta (catch for three voices). I, II, III. From PDMX v9 / MuseScore 4145046; A catch in the Play of the Knight of Malta; archive mxl/10/14/QmSCmgxF79dRWCmiCnDtsrsL9wRJpfdUF4AxTQJRPTaRNu.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/purcell-catch-knight-of-malta.gladmusic"
+}

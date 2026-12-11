@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-lehmann-when-love-is-kind",
+  "name": "When Love is Kind",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "When Love is Kind",
+  "composer": "Amelia Lehmann",
+  "description": "An English song for voice and piano on a poem by Thomas Moore, a love song. Suits recitals and voice study.",
+  "sourceNote": "When Love is Kind. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Lehmann,_Amelia/_/When_Love_is_Kind/lc6645039.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/lehmann-when-love-is-kind.gladmusic"
+}

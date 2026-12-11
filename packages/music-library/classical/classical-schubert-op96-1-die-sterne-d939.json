@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-op96-1-die-sterne-d939",
+  "name": "Vier Lieder, Op. 96, No. 1 Die Sterne, D. 939",
+  "popularity": 14,
+  "verification": "curated",
+  "work": "Vier Lieder, Op. 96, No. 1 Die Sterne, D. 939",
+  "composer": "Franz Schubert",
+  "description": "A German song for voice and piano to words by Karl Gottfried von Leitner. Suited to recital listening or voice study.",
+  "sourceNote": "Vier Lieder, Op. 96, No. 1 Die Sterne, D. 939. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Schubert,_Franz/4_Lieder,_Op.96/1_Die_Sterne,_D.939/lc6485233.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/schubert-op96-1-die-sterne-d939.gladmusic"
+}

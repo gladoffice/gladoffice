@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-parry-english-lyrics-1-1-my-true-love-hath-my-heart",
+  "name": "English Lyrics, First Set, No. 1 My true love hath my heart",
+  "popularity": 25,
+  "verification": "curated",
+  "work": "My true love hath my heart — English Lyrics (1st Set), No. 1",
+  "composer": "Hubert Parry",
+  "description": "A song for voice and piano to the poem by Philip Sidney, sung in English. Warm and tender; suits recital study or quiet listening.",
+  "sourceNote": "My true love hath my heart — English Lyrics (1st Set), No. 1. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Parry,_Hubert/English_Lyrics_(1st_Set)/1_My_true_love_hath_my_heart/lc6425218.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/parry-english-lyrics-1-1-my-true-love-hath-my-heart.gladmusic"
+}

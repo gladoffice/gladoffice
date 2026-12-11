@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-chausson-op2-3-les-papillons",
+  "name": "7 Mélodies, Op. 2, No. 3 Les Papillons",
+  "popularity": 38,
+  "verification": "curated",
+  "work": "7 Mélodies, Op. 2, No. 3 Les Papillons",
+  "composer": "Ernest Chausson",
+  "description": "A light, fluttering song for voice and piano setting Théophile Gautier's poem in French, with a quick, delicate piano part. Good for song study and bright listening.",
+  "sourceNote": "7 Mélodies, Op. 2, No. 3 Les Papillons. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Chausson,_Ernest/7_Mélodies,_Op.2/3_Les_Papillons/lc5077660.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/chausson-op2-3-les-papillons.gladmusic"
+}

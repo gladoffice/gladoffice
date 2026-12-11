@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-gouvy-quartet-op16-1-4",
+  "name": "String Quartet, Op. 16 No. 1, IV Finale: Presto",
+  "popularity": 3,
+  "verification": "curated",
+  "work": "String Quartet, Op. 16 No. 1, IV Finale: Presto",
+  "composer": "Louis Théodore Gouvy",
+  "description": "The long, fast Presto finale of a string quartet for two violins, viola and cello. Suited to quartet study and energetic listening.",
+  "sourceNote": "String Quartet, Op. 16 No. 1, IV Finale: Presto. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Gouvy,_Théodore/String_Quartet,_Op.16_No.1/sq10406164.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/gouvy-quartet-op16-1-4.gladmusic"
+}

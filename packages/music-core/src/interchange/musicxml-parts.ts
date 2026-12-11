@@ -16,6 +16,9 @@ const PRESET_NAMES = Object.keys(PRESETS).sort((a, b) => b.length - a.length)
 export function presetForPart(definition: Xml | undefined): InstrumentPreset {
   const name = value(child(definition, 'score-instrument'), 'instrument-name')
   if (Object.hasOwn(PRESETS, name)) return name as InstrumentPreset
+  // MuseScore 4 writes a sung part's program as an oboe's; its sound id still says voice
+  const sound = value(child(definition, 'score-instrument'), 'instrument-sound')
+  if (sound.startsWith('voice.')) return 'choir'
   const midi = child(definition, 'midi-instrument')
   const program = number(midi, 'midi-program', 0)
   if (program >= 1 && program <= 128)

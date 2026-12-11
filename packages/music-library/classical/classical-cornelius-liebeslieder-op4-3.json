@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-cornelius-liebeslieder-op4-3",
+  "name": "Liebeslieder, Op. 4, No. 3 Möcht’ im Walde mit dir geh’n",
+  "popularity": 5,
+  "verification": "curated",
+  "work": "Liebeslieder, Op. 4, No. 3 Möcht’ im Walde mit dir geh’n",
+  "composer": "Peter Cornelius",
+  "description": "A German art song for solo voice and piano with the composer's own words, a love song set in a wood. Suits quiet, romantic recital-style listening.",
+  "sourceNote": "Liebeslieder, Op. 4, No. 3 Möcht’ im Walde mit dir geh’n. Gesang. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Cornelius,_Peter/Liebeslieder,_Op.4/3_Möcht’_im_Walde_mit_dir_geh’n/lc5062141.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/cornelius-liebeslieder-op4-3.gladmusic"
+}

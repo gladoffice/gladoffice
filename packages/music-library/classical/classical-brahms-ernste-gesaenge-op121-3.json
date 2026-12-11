@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-ernste-gesaenge-op121-3",
+  "name": "Vier ernste Gesänge, Op. 121, No. 3 O Tod, wie bitter bist du!",
+  "popularity": 30,
+  "verification": "curated",
+  "work": "Vier ernste Gesänge, Op. 121, No. 3 O Tod, wie bitter bist du!",
+  "composer": "Johannes Brahms",
+  "description": "A German art song for voice and piano on a Bible text in Luther's German, the third of four serious songs. Suits recitals and voice study.",
+  "sourceNote": "Vier ernste Gesänge, Op. 121, No. 3 O Tod, wie bitter bist du!. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Brahms,_Johannes/4_Serious_Songs,_Op.121/3_O_Tod,_wie_bitter_bist_du!/lc6686980.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/brahms-ernste-gesaenge-op121-3.gladmusic"
+}

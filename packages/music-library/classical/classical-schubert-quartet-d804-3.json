@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-quartet-d804-3",
+  "name": "Rosamunde Quartet — String Quartet No. 13 in A minor, D. 804, III Menuetto: Allegretto",
+  "popularity": 25,
+  "verification": "curated",
+  "work": "String Quartet No. 13 in A minor, D. 804, III Menuetto: Allegretto",
+  "composer": "Franz Schubert",
+  "description": "A wistful, song-like minuet for string quartet (two violins, viola and cello), gently sad and lyrical. Suits reflective, melancholy scenes.",
+  "sourceNote": "String Quartet No. 13 in A minor, D. 804, III Menuetto: Allegretto. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Schubert,_Franz/String_Quartet_in_A_minor,_D.804,_No.13/sq29218964.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/schubert-quartet-d804-3.gladmusic"
+}

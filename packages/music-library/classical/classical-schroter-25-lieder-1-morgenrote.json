@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schroter-25-lieder-1-morgenrote",
+  "name": "25 Lieder, No. 1 Lied der Morgenröte",
+  "popularity": 5,
+  "verification": "curated",
+  "work": "25 Lieder, No. 1 Lied der Morgenröte",
+  "composer": "Corona Schröter",
+  "description": "A very short, simple song for voice and piano in German to words by Johann Gottfried Herder, a hymn to the dawn. Good for quiet listening.",
+  "sourceNote": "25 Lieder, No. 1 Lied der Morgenröte. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Schröter,_Corona/25_Lieder/01_Lied_der_Morgenröte/lc6017264.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/schroter-25-lieder-1-morgenrote.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-debussy-ariettes-oubliees-1-extase-langoureuse",
+  "name": "Ariettes oubliées, No. 1 C'est l'extase langoureuse",
+  "popularity": 35,
+  "verification": "curated",
+  "work": "C'est l'extase langoureuse, Ariettes oubliées, No. 1",
+  "composer": "Claude Debussy",
+  "description": "A French art song (mélodie) for voice and piano on a poem by Paul Verlaine, the first song of a cycle; the title means 'it is languorous ecstasy'. Suited to recital listening.",
+  "sourceNote": "C'est l'extase langoureuse, Ariettes oubliées, No. 1. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Debussy,_Claude/Ariettes_Oubliées/1_C’est_l’extase_langoureuse/lc5060910.mxl (CC0).",
+  "style": "early-20th-century",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/debussy-ariettes-oubliees-1-extase-langoureuse.gladmusic"
+}

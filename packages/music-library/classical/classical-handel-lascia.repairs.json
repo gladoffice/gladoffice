@@ -1,0 +1,986 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "date": "2026-12-11",
+  "note": "Repair record of the GladOffice library piece classical-handel-lascia: transcribed by AI from public-domain prints (Duet, MS3 round 3, delivered 2026-12-11); class B, single-source.",
+  "ownerDecision": {
+    "date": "2026-12-11",
+    "what": "Class B (docs/spec/music-library.md, AI-transcribed pieces, Alpha rule; tmp/ai-checks/RESULT.md): two independent readings leave no uncertain note or rhythm; not owner-rejected and not imported from a digital encoding; imported as single-source, tier 2, labelled as an AI transcription."
+  },
+  "aiTranscription": {
+    "print": "Operatic Anthology, ed. Max Spicker: Rinaldo, Lascia ch'io pianga (New York: G. Schirmer, 1911), pp. 4–5; scan: Internet Archive rinaldo1711lasci00hand",
+    "tier": 2
+  },
+  "verification": {
+    "value": "single-source",
+    "tier": 2,
+    "label": "one main print; a second reader read a second print of the same version",
+    "readings": "two independent readers, A and B (Claude subagents, effort medium), who never saw each other's reading; further Claude subagents (effort medium) looked at the print for every bar where they differed or one marked a doubt. Reader B read the check print.",
+    "readingsAgree": false,
+    "readingDifferences": "37 logged differences between readers A and B (uncertain.json), every one settled by a third look at the print; none left in notes, rests, rhythm, ties or accidentals (tmp/ai-checks/RESULT.md, Class B; counting rules there)",
+    "uncertainBars": []
+  },
+  "work": "Rinaldo, HWV 7 — Lascia ch'io pianga",
+  "composer": "George Frideric Handel",
+  "composerDied": "1759",
+  "composerDiedEvidence": "targets.json ourRow death_date 1759-04-14 (IMSLP Category:Handel,_George_Frideric)",
+  "firstPublicationYear": 1711,
+  "firstPublicationEvidence": "targets.json ourRow first_publication_year 1711 (IMSLP work catalogue: 1711)",
+  "selection": "Aria 'Lascia ch'io pianga' only (Almirena, Act 2), da capo form as printed (A section bars 1-30 to Fine, B section 'Il duol infranga' bars 31-42, D.S. al Fine). The preceding recitative 'Armida dispietata' printed in both editions is not included.",
+  "scoring": "Soprano and piano (19th/20th-century voice-and-piano reduction of the aria for soprano, strings and continuo), original key F major",
+  "source": [
+    {
+      "role": "main",
+      "kind": "scan",
+      "url": "https://archive.org/details/rinaldo1711lasci00hand",
+      "file": "rinaldo1711lasci00hand__rinaldo1711lasci00hand.pdf",
+      "title": "Rinaldo (1711): \"Lascia ch'io pianga\" / \"Ah, let me weep, Lord!\", Recitative and Aria (Operatic Anthology, ed. Max Spicker) - G. Schirmer, New York (plate 22478)",
+      "printYear": 1911,
+      "editors": [
+        {
+          "name": "Max Spicker (editor, Operatic Anthology)",
+          "died": 1912
+        },
+        {
+          "name": "Henry G. Chapman (English version; not used)",
+          "died": "1913 (not verified from the sources folder)"
+        },
+        {
+          "name": "George Frideric Handel (composer)",
+          "died": 1759
+        }
+      ],
+      "licence": "public-domain",
+      "licenceEvidence": {
+        "url": "https://archive.org/details/rinaldo1711lasci00hand",
+        "text": "PD: US publication 1911 ('Copyright, 1911, by G. Schirmer'), before 1930; editor died 1912; archive.org record (SOURCES.json) Weak-source note: Not the Händel-Gesellschaft score (not in the sources folder); a PD voice-and-piano print. The piano accompaniment is not credited separately; it is the same reduction as Schirmer's 1872 print (check). SOURCES.json lists the arranger as unnamed; the anthology names Max Spicker as editor (d. 1912).",
+        "checked": "2026-12-11 (as recorded in the owner's SOURCES.json; not re-fetched)"
+      },
+      "files": [
+        {
+          "path": "sources/g-schirmer-new-york-plate-22478-1911-han-p4.jpg",
+          "url": "https://archive.org/download/rinaldo1711lasci00hand/rinaldo1711lasci00hand.pdf",
+          "pages": "PDF page 4 (printed page 4), grey JPEG of a 300 dpi render, metadata stripped",
+          "downloaded": "2026-12-11",
+          "sha256": "760cbbbc94896c9b9f1af72be0790f4c7f2bd4fe2608319c5f03b107a1e3fc6c"
+        },
+        {
+          "path": "sources/g-schirmer-new-york-plate-22478-1911-han-p5.jpg",
+          "url": "https://archive.org/download/rinaldo1711lasci00hand/rinaldo1711lasci00hand.pdf",
+          "pages": "PDF page 5 (printed page 5), grey JPEG of a 300 dpi render, metadata stripped",
+          "downloaded": "2026-12-11",
+          "sha256": "fa72f441108a25037de6103752836ba1df9635ea1db36351cead2ac8d6cb72a0"
+        }
+      ]
+    },
+    {
+      "role": "check",
+      "kind": "scan",
+      "url": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "file": "loc-american-sheet-mus-2023817123-lascia-ch-io-pianga-here-let-my-tears-fl__003.jpg, __004.jpg",
+      "title": "Lascia ch'io pianga (Here let my tears flow!), Recit. ed Aria nel Rinaldo, 'The only authentic and correct edition', Soprano in F - G. Schirmer, New York (plate 1385); Library of Congress copy",
+      "printYear": 1872,
+      "editors": [
+        {
+          "name": "H. [Harrison] Millard (English version; not used)",
+          "died": 1895
+        },
+        {
+          "name": "editor/arranger of the piano part, not named",
+          "died": null
+        },
+        {
+          "name": "George Frideric Handel (composer)",
+          "died": 1759
+        }
+      ],
+      "licence": "public-domain",
+      "licenceEvidence": {
+        "url": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "text": "Public Domain Mark 1.0; LOC American Sheet Music, entered 1872 by G. Schirmer (SOURCES.json evidence) Weak-source note: editor death unverified (accompaniment editor not named; print 1872). Same publisher and same reduction as the main print but a different, earlier engraving/plate (1385 vs 22478), so details (dynamics, slurs, rests) may differ. Scan is high-contrast; lyrics in Italian, French, German, English.",
+        "checked": "2026-12-11 (as recorded in the owner's SOURCES.json; not re-fetched)"
+      },
+      "files": [
+        {
+          "path": "sources/g-schirmer-new-york-plate-1385-library-o-p4.jpg",
+          "url": "https://archive.org/details/loc-american-sheet-mus-2023817123-lascia-ch-io-pianga-here-let-my-tears-fl",
+          "pages": "PDF page - (printed page 4)",
+          "downloaded": "2026-12-11",
+          "sha256": "21813247e642d2063d0f4cb522b1677e0fa66b5ae03305df8909d59eef9b6950"
+        },
+        {
+          "path": "sources/g-schirmer-new-york-plate-1385-library-o-p5.jpg",
+          "url": "https://archive.org/details/loc-american-sheet-mus-2023817123-lascia-ch-io-pianga-here-let-my-tears-fl",
+          "pages": "PDF page - (printed page 5)",
+          "downloaded": "2026-12-11",
+          "sha256": "46d442551af80abb776b186e2c05b6fd3a9050f4c3b2988c68b610e0fcf5ac92"
+        }
+      ]
+    }
+  ],
+  "transcription": {
+    "method": "transcribed by AI from public-domain prints: pdftoppm (300 dpi grey render), own Python helpers: staff-line segmentation into system crops, reading JSON to MusicXML 4.0 builder, A/B comparer; Node checker from the kit",
+    "duetChanges": [],
+    "duetNotes": "No printed bar numbers; bars counted from the first bar of the Aria (Andante, 3/4, no upbeat) = bar 1, as printed without expanding the D.S. Fine is at the end of bar 30, D.S. al Fine at the end of bar 42.  Lyrics: {\"author\": \"Giacomo Rossi (librettist of Rinaldo, 1711)\", \"died\": \"unknown exact year; active c.1710-1731, so certainly before 1955\", \"use\": true, \"why\": \"Italian words only. Rossi's working life ended in the 1730s, so his death is long before 1955 even though the exact year is not known. Translations left out: Henry G. Chapman (English, main print; death 1913 not verified from the sources) and H. Millard (English, check, d. 1895) plus unnamed French/German translators in the check print are not used.\"} Third-look verdicts over 42 disputed rows: A 27, B 1, both 6, neither 8; 0 rows not confident (marked unclear in uncertain.json, for owner review). Run stopped early at the owner's request (credit used up): no further re-reading was done; unresolved bars are left for owner review.",
+    "evidence": [
+      {
+        "bar": 1,
+        "part": "Soprano",
+        "print": "main rinaldo1711lasci00hand__rinaldo1711lasci00hand.pdf",
+        "page": 4,
+        "system": 1,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 1,
+        "part": "Piano",
+        "print": "main rinaldo1711lasci00hand__rinaldo1711lasci00hand.pdf",
+        "page": 4,
+        "system": 1,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 2,
+        "part": "Soprano",
+        "print": "main rinaldo1711lasci00hand__rinaldo1711lasci00hand.pdf",
+        "page": 4,
+        "system": 1,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 2,
+        "part": "Piano",
+        "print": "main rinaldo1711lasci00hand__rinaldo1711lasci00hand.pdf",
+        "page": 4,
+        "system": 1,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 3,
+        "part": "Soprano",
+        "print": "main rinaldo1711lasci00hand__rinaldo1711lasci00hand.pdf",
+        "page": 4,
+        "system": 1,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 3,
+        "part": "Piano",
+        "print": "main rinaldo1711lasci00hand__rinaldo1711lasci00hand.pdf",
+        "page": 4,
+        "system": 1,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 4,
+        "part": "Soprano",
+        "print": "main rinaldo1711lasci00hand__rinaldo1711lasci00hand.pdf",
+        "page": 4,
+        "system": 1,
+        "printBar": 4,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 4,
+        "part": "Piano",
+        "print": "main rinaldo1711lasci00hand__rinaldo1711lasci00hand.pdf",
+        "page": 4,
+        "system": 1,
+        "printBar": 4,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 5,
+        "part": "Soprano",
+        "print": "main rinaldo1711lasci00hand__rinaldo1711lasci00hand.pdf",
+        "page": 4,
+        "system": 1,
+        "printBar": 5,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 5,
+        "part": "Piano",
+        "print": "main rinaldo1711lasci00hand__rinaldo1711lasci00hand.pdf",
+        "page": 4,
+        "system": 1,
+        "printBar": 5,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 6,
+        "part": "Soprano",
+        "print": "main rinaldo1711lasci00hand__rinaldo1711lasci00hand.pdf",
+        "page": 4,
+        "system": 2,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 6,
+        "part": "Piano",
+        "print": "main rinaldo1711lasci00hand__rinaldo1711lasci00hand.pdf",
+        "page": 4,
+        "system": 2,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 7,
+        "part": "Soprano",
+        "print": "main rinaldo1711lasci00hand__rinaldo1711lasci00hand.pdf",
+        "page": 4,
+        "system": 2,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 7,
+        "part": "Piano",
+        "print": "main rinaldo1711lasci00hand__rinaldo1711lasci00hand.pdf",
+        "page": 4,
+        "system": 2,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 8,
+        "part": "Soprano",
+        "print": "main rinaldo1711lasci00hand__rinaldo1711lasci00hand.pdf",
+        "page": 4,
+        "system": 2,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 8,
+        "part": "Piano",
+        "print": "main rinaldo1711lasci00hand__rinaldo1711lasci00hand.pdf",
+        "page": 4,
+        "system": 2,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 9,
+        "part": "Soprano",
+        "print": "main rinaldo1711lasci00hand__rinaldo1711lasci00hand.pdf",
+        "page": 4,
+        "system": 2,
+        "printBar": 4,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 9,
+        "part": "Piano",
+        "print": "main rinaldo1711lasci00hand__rinaldo1711lasci00hand.pdf",
+        "page": 4,
+        "system": 2,
+        "printBar": 4,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 10,
+        "part": "Soprano",
+        "print": "main rinaldo1711lasci00hand__rinaldo1711lasci00hand.pdf",
+        "page": 4,
+        "system": 2,
+        "printBar": 5,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 10,
+        "part": "Piano",
+        "print": "main rinaldo1711lasci00hand__rinaldo1711lasci00hand.pdf",
+        "page": 4,
+        "system": 2,
+        "printBar": 5,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 11,
+        "part": "Soprano",
+        "print": "main rinaldo1711lasci00hand__rinaldo1711lasci00hand.pdf",
+        "page": 4,
+        "system": 2,
+        "printBar": 6,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 11,
+        "part": "Piano",
+        "print": "main rinaldo1711lasci00hand__rinaldo1711lasci00hand.pdf",
+        "page": 4,
+        "system": 2,
+        "printBar": 6,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 12,
+        "part": "Soprano",
+        "print": "main rinaldo1711lasci00hand__rinaldo1711lasci00hand.pdf",
+        "page": 4,
+        "system": 3,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 12,
+        "part": "Piano",
+        "print": "main rinaldo1711lasci00hand__rinaldo1711lasci00hand.pdf",
+        "page": 4,
+        "system": 3,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 13,
+        "part": "Soprano",
+        "print": "main rinaldo1711lasci00hand__rinaldo1711lasci00hand.pdf",
+        "page": 4,
+        "system": 3,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 13,
+        "part": "Piano",
+        "print": "main rinaldo1711lasci00hand__rinaldo1711lasci00hand.pdf",
+        "page": 4,
+        "system": 3,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 14,
+        "part": "Soprano",
+        "print": "main rinaldo1711lasci00hand__rinaldo1711lasci00hand.pdf",
+        "page": 4,
+        "system": 3,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 14,
+        "part": "Piano",
+        "print": "main rinaldo1711lasci00hand__rinaldo1711lasci00hand.pdf",
+        "page": 4,
+        "system": 3,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 15,
+        "part": "Soprano",
+        "print": "main rinaldo1711lasci00hand__rinaldo1711lasci00hand.pdf",
+        "page": 4,
+        "system": 3,
+        "printBar": 4,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 15,
+        "part": "Piano",
+        "print": "main rinaldo1711lasci00hand__rinaldo1711lasci00hand.pdf",
+        "page": 4,
+        "system": 3,
+        "printBar": 4,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 16,
+        "part": "Soprano",
+        "print": "main rinaldo1711lasci00hand__rinaldo1711lasci00hand.pdf",
+        "page": 4,
+        "system": 3,
+        "printBar": 5,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 16,
+        "part": "Piano",
+        "print": "main rinaldo1711lasci00hand__rinaldo1711lasci00hand.pdf",
+        "page": 4,
+        "system": 3,
+        "printBar": 5,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 17,
+        "part": "Soprano",
+        "print": "main rinaldo1711lasci00hand__rinaldo1711lasci00hand.pdf",
+        "page": 4,
+        "system": 4,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 17,
+        "part": "Piano",
+        "print": "main rinaldo1711lasci00hand__rinaldo1711lasci00hand.pdf",
+        "page": 4,
+        "system": 4,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 18,
+        "part": "Soprano",
+        "print": "main rinaldo1711lasci00hand__rinaldo1711lasci00hand.pdf",
+        "page": 4,
+        "system": 4,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 18,
+        "part": "Piano",
+        "print": "main rinaldo1711lasci00hand__rinaldo1711lasci00hand.pdf",
+        "page": 4,
+        "system": 4,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 19,
+        "part": "Soprano",
+        "print": "main rinaldo1711lasci00hand__rinaldo1711lasci00hand.pdf",
+        "page": 4,
+        "system": 4,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 19,
+        "part": "Piano",
+        "print": "main rinaldo1711lasci00hand__rinaldo1711lasci00hand.pdf",
+        "page": 4,
+        "system": 4,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 20,
+        "part": "Soprano",
+        "print": "main rinaldo1711lasci00hand__rinaldo1711lasci00hand.pdf",
+        "page": 4,
+        "system": 4,
+        "printBar": 4,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 20,
+        "part": "Piano",
+        "print": "main rinaldo1711lasci00hand__rinaldo1711lasci00hand.pdf",
+        "page": 4,
+        "system": 4,
+        "printBar": 4,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 21,
+        "part": "Soprano",
+        "print": "main rinaldo1711lasci00hand__rinaldo1711lasci00hand.pdf",
+        "page": 4,
+        "system": 4,
+        "printBar": 5,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 21,
+        "part": "Piano",
+        "print": "main rinaldo1711lasci00hand__rinaldo1711lasci00hand.pdf",
+        "page": 4,
+        "system": 4,
+        "printBar": 5,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 22,
+        "part": "Soprano",
+        "print": "main rinaldo1711lasci00hand__rinaldo1711lasci00hand.pdf",
+        "page": 4,
+        "system": 4,
+        "printBar": 6,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 22,
+        "part": "Piano",
+        "print": "main rinaldo1711lasci00hand__rinaldo1711lasci00hand.pdf",
+        "page": 4,
+        "system": 4,
+        "printBar": 6,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 23,
+        "part": "Soprano",
+        "print": "main rinaldo1711lasci00hand__rinaldo1711lasci00hand.pdf",
+        "page": 5,
+        "system": 1,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 23,
+        "part": "Piano",
+        "print": "main rinaldo1711lasci00hand__rinaldo1711lasci00hand.pdf",
+        "page": 5,
+        "system": 1,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 24,
+        "part": "Soprano",
+        "print": "main rinaldo1711lasci00hand__rinaldo1711lasci00hand.pdf",
+        "page": 5,
+        "system": 1,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 24,
+        "part": "Piano",
+        "print": "main rinaldo1711lasci00hand__rinaldo1711lasci00hand.pdf",
+        "page": 5,
+        "system": 1,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 25,
+        "part": "Soprano",
+        "print": "main rinaldo1711lasci00hand__rinaldo1711lasci00hand.pdf",
+        "page": 5,
+        "system": 1,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 25,
+        "part": "Piano",
+        "print": "main rinaldo1711lasci00hand__rinaldo1711lasci00hand.pdf",
+        "page": 5,
+        "system": 1,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 26,
+        "part": "Soprano",
+        "print": "main rinaldo1711lasci00hand__rinaldo1711lasci00hand.pdf",
+        "page": 5,
+        "system": 1,
+        "printBar": 4,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 26,
+        "part": "Piano",
+        "print": "main rinaldo1711lasci00hand__rinaldo1711lasci00hand.pdf",
+        "page": 5,
+        "system": 1,
+        "printBar": 4,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 27,
+        "part": "Soprano",
+        "print": "main rinaldo1711lasci00hand__rinaldo1711lasci00hand.pdf",
+        "page": 5,
+        "system": 1,
+        "printBar": 5,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 27,
+        "part": "Piano",
+        "print": "main rinaldo1711lasci00hand__rinaldo1711lasci00hand.pdf",
+        "page": 5,
+        "system": 1,
+        "printBar": 5,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 28,
+        "part": "Soprano",
+        "print": "main rinaldo1711lasci00hand__rinaldo1711lasci00hand.pdf",
+        "page": 5,
+        "system": 2,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 28,
+        "part": "Piano",
+        "print": "main rinaldo1711lasci00hand__rinaldo1711lasci00hand.pdf",
+        "page": 5,
+        "system": 2,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 29,
+        "part": "Soprano",
+        "print": "main rinaldo1711lasci00hand__rinaldo1711lasci00hand.pdf",
+        "page": 5,
+        "system": 2,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 29,
+        "part": "Piano",
+        "print": "main rinaldo1711lasci00hand__rinaldo1711lasci00hand.pdf",
+        "page": 5,
+        "system": 2,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 30,
+        "part": "Soprano",
+        "print": "main rinaldo1711lasci00hand__rinaldo1711lasci00hand.pdf",
+        "page": 5,
+        "system": 2,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 30,
+        "part": "Piano",
+        "print": "main rinaldo1711lasci00hand__rinaldo1711lasci00hand.pdf",
+        "page": 5,
+        "system": 2,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 31,
+        "part": "Soprano",
+        "print": "main rinaldo1711lasci00hand__rinaldo1711lasci00hand.pdf",
+        "page": 5,
+        "system": 2,
+        "printBar": 4,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 31,
+        "part": "Piano",
+        "print": "main rinaldo1711lasci00hand__rinaldo1711lasci00hand.pdf",
+        "page": 5,
+        "system": 2,
+        "printBar": 4,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 32,
+        "part": "Soprano",
+        "print": "main rinaldo1711lasci00hand__rinaldo1711lasci00hand.pdf",
+        "page": 5,
+        "system": 2,
+        "printBar": 5,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 32,
+        "part": "Piano",
+        "print": "main rinaldo1711lasci00hand__rinaldo1711lasci00hand.pdf",
+        "page": 4,
+        "system": 3,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 33,
+        "part": "Soprano",
+        "print": "main rinaldo1711lasci00hand__rinaldo1711lasci00hand.pdf",
+        "page": 5,
+        "system": 3,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 33,
+        "part": "Piano",
+        "print": "main rinaldo1711lasci00hand__rinaldo1711lasci00hand.pdf",
+        "page": 5,
+        "system": 3,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 34,
+        "part": "Soprano",
+        "print": "main rinaldo1711lasci00hand__rinaldo1711lasci00hand.pdf",
+        "page": 5,
+        "system": 3,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 34,
+        "part": "Piano",
+        "print": "main rinaldo1711lasci00hand__rinaldo1711lasci00hand.pdf",
+        "page": 5,
+        "system": 3,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 35,
+        "part": "Soprano",
+        "print": "main rinaldo1711lasci00hand__rinaldo1711lasci00hand.pdf",
+        "page": 5,
+        "system": 3,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 35,
+        "part": "Piano",
+        "print": "main rinaldo1711lasci00hand__rinaldo1711lasci00hand.pdf",
+        "page": 5,
+        "system": 3,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 36,
+        "part": "Soprano",
+        "print": "main rinaldo1711lasci00hand__rinaldo1711lasci00hand.pdf",
+        "page": 5,
+        "system": 3,
+        "printBar": 4,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 36,
+        "part": "Piano",
+        "print": "main rinaldo1711lasci00hand__rinaldo1711lasci00hand.pdf",
+        "page": 5,
+        "system": 3,
+        "printBar": 4,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 37,
+        "part": "Soprano",
+        "print": "main rinaldo1711lasci00hand__rinaldo1711lasci00hand.pdf",
+        "page": 5,
+        "system": 3,
+        "printBar": 5,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 37,
+        "part": "Piano",
+        "print": "main rinaldo1711lasci00hand__rinaldo1711lasci00hand.pdf",
+        "page": 5,
+        "system": 3,
+        "printBar": 5,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 38,
+        "part": "Soprano",
+        "print": "main rinaldo1711lasci00hand__rinaldo1711lasci00hand.pdf",
+        "page": 5,
+        "system": 4,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 38,
+        "part": "Piano",
+        "print": "main rinaldo1711lasci00hand__rinaldo1711lasci00hand.pdf",
+        "page": 5,
+        "system": 4,
+        "printBar": 1,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 39,
+        "part": "Soprano",
+        "print": "main rinaldo1711lasci00hand__rinaldo1711lasci00hand.pdf",
+        "page": 5,
+        "system": 4,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 39,
+        "part": "Piano",
+        "print": "main rinaldo1711lasci00hand__rinaldo1711lasci00hand.pdf",
+        "page": 5,
+        "system": 4,
+        "printBar": 2,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 40,
+        "part": "Soprano",
+        "print": "main rinaldo1711lasci00hand__rinaldo1711lasci00hand.pdf",
+        "page": 5,
+        "system": 4,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 40,
+        "part": "Piano",
+        "print": "main rinaldo1711lasci00hand__rinaldo1711lasci00hand.pdf",
+        "page": 5,
+        "system": 4,
+        "printBar": 3,
+        "check": "reader B read the check print for this bar",
+        "agree": true
+      },
+      {
+        "bar": 41,
+        "part": "Soprano",
+        "print": "main rinaldo1711lasci00hand__rinaldo1711lasci00hand.pdf",
+        "page": 5,
+        "system": 4,
+        "printBar": 4,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 41,
+        "part": "Piano",
+        "print": "main rinaldo1711lasci00hand__rinaldo1711lasci00hand.pdf",
+        "page": 5,
+        "system": 4,
+        "printBar": 4,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 42,
+        "part": "Soprano",
+        "print": "main rinaldo1711lasci00hand__rinaldo1711lasci00hand.pdf",
+        "page": 5,
+        "system": 4,
+        "printBar": 5,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      },
+      {
+        "bar": 42,
+        "part": "Piano",
+        "print": "main rinaldo1711lasci00hand__rinaldo1711lasci00hand.pdf",
+        "page": 5,
+        "system": 4,
+        "printBar": 5,
+        "check": "reader B read the check print for this bar",
+        "agree": false
+      }
+    ]
+  },
+  "pd": {
+    "rule": "docs/spec/music/interchange.md, Classical and public-domain imports: composer dead at least 70 years, first published 1930 or earlier",
+    "composerDeathPass": true,
+    "publicationPass": true,
+    "words": "Giacomo Rossi's Italian libretto (1711); Rossi was active c. 1710-1731, so he died long over 70 years ago. The English singing translations (Henry G. Chapman; H. Millard) are not used.",
+    "arrangement": "the piano reduction of Schirmer's Operatic Anthology, ed. Max Spicker (died 1912), 1911"
+  },
+  "popularity": {
+    "value": 70,
+    "why": "A much-loved Handel aria, a recital favourite also heard in films such as Farinelli."
+  },
+  "plausibility": {
+    "checked": "2026-12-11",
+    "on": ["score.musicxml", "staged .gladmusic"],
+    "highWeightBars": [9, 11],
+    "verdict": "false positives: the piano's lower staff has two voices; voice 6 is written for the whole bar (F3 1 + D3 1.5 + F3 0.5 = 3 quarters in bar 9; G3 1 + E3 1.5 + G3 0.5 = 3 in bar 11) and voice 5 enters on beat 2 with a half note (A3 2 in bar 9, B3 2 in bar 11) after an unprinted first beat (a forward of 1), so voice 5 is 1 + 2 = 3 and the staff is full; bars 9 and 11 are the same figure a step apart (classb/bars.py). The staged .gladmusic has no flag."
+  },
+  "repairs": [],
+  "presentation": []
+}

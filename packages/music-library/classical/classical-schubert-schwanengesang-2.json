@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-schwanengesang-2",
+  "name": "Schwanengesang, D. 957, No. 2 Kriegers Ahnung",
+  "popularity": 20,
+  "verification": "curated",
+  "work": "Schwanengesang, D. 957, No. 2 Kriegers Ahnung",
+  "composer": "Franz Schubert",
+  "description": "A dramatic German art song for solo voice and piano on a poem by Ludwig Rellstab, shifting between dark foreboding and tender moments. Suits recital-style listening.",
+  "sourceNote": "Schwanengesang, D. 957, No. 2 Kriegers Ahnung. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Schubert,_Franz/Schwanengesang,_D.957/02_Kriegers_Ahnung/lc4986000.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/schubert-schwanengesang-2.gladmusic"
+}

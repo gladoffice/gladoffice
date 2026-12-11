@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-holmes-melodies-1",
+  "name": "20 Mélodies, No. 1 Chanson lointaine",
+  "popularity": 6,
+  "verification": "curated",
+  "work": "20 Mélodies, No. 1 Chanson lointaine",
+  "composer": "Augusta Holmès",
+  "description": "A French art song for voice and piano with a distant, dreamy mood, sung in French. Good for song study or quiet listening.",
+  "sourceNote": "20 Mélodies, No. 1 Chanson lointaine. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Holmès,_Augusta_Mary_Anne/20_Mélodies/01_Chanson_lointaine/lc5001716.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/holmes-melodies-1.gladmusic"
+}

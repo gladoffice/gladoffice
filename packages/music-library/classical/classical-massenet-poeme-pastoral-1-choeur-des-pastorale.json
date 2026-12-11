@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-massenet-poeme-pastoral-1-choeur-des-pastorale",
+  "name": "Poème pastoral, No. 1 Chœur des Pastorale",
+  "popularity": 6,
+  "verification": "curated",
+  "work": "Chœur des Pastorale — Poème pastoral, No. 1",
+  "composer": "Jules Massenet",
+  "description": "A French pastoral piece for three voices and piano, to a poem by Florian. Light, sweet and flowing; suits choral or recital study.",
+  "sourceNote": "Chœur des Pastorale — Poème pastoral, No. 1. Voice 1, Voice 2, Voice 3, Piano 1, Piano 2. From OpenScore Lieder; scores/Massenet,_Jules/Poème_pastoral/1_Chœur_des_Pastorale,_DO.287/lc29027279.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/massenet-poeme-pastoral-1-choeur-des-pastorale.gladmusic"
+}

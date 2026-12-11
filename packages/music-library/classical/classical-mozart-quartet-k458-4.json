@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mozart-quartet-k458-4",
+  "name": "Hunt Quartet — String Quartet No. 17 in B-flat major, K. 458, IV Allegro assai",
+  "popularity": 36,
+  "verification": "curated",
+  "work": "String Quartet No. 17 in B-flat major, K. 458, IV Allegro assai",
+  "composer": "Wolfgang Amadeus Mozart",
+  "description": "The lively finale of a four-movement string quartet, an Allegro assai for two violins, viola and cello; fast, spirited and playful.",
+  "sourceNote": "String Quartet No. 17 in B-flat major, K. 458, IV Allegro assai. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Mozart,_Wolfgang_Amadeus/String_Quartet_No.17_in_B-flat_major,_K.458_(Op._10,_No._3)/sq7353137.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/mozart-quartet-k458-4.gladmusic"
+}

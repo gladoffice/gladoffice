@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-satie-ludions-4-air-du-poete",
+  "name": "Ludions, No. 4 Air du poète",
+  "popularity": 12,
+  "verification": "curated",
+  "work": "Ludions, No. 4 Air du poète",
+  "composer": "Erik Satie",
+  "description": "A short French song for voice and piano to words by Léon-Paul Fargue. Suited to recital listening or voice study.",
+  "sourceNote": "Ludions, No. 4 Air du poète. Chant, Piano 1, Piano 2. From OpenScore Lieder; scores/Satie,_Erik/Ludions/4_Air_du_poète/lc6994174.mxl (CC0).",
+  "style": "early-20th-century",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/satie-ludions-4-air-du-poete.gladmusic"
+}

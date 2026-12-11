@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-holmes-serenades-3",
+  "name": "Les Sérénades, No. 3 Sérénade d’automne",
+  "popularity": 3,
+  "verification": "curated",
+  "work": "Les Sérénades, No. 3 Sérénade d’automne",
+  "composer": "Augusta Holmès",
+  "description": "A French song for voice and piano on the composer’s own poem, an autumn serenade. Flowing and romantic, for recital-style listening.",
+  "sourceNote": "Les Sérénades, No. 3 Sérénade d’automne. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Holmès,_Augusta_Mary_Anne/Les_Sérénades/3_Sérénade_d’automne/lc5669857.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/holmes-serenades-3.gladmusic"
+}

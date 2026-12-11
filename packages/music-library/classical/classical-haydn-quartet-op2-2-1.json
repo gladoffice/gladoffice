@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-haydn-quartet-op2-2-1",
+  "name": "String Quartet in E major, Op. 2 No. 2, I Allegro",
+  "popularity": 6,
+  "verification": "curated",
+  "work": "String Quartet in E major, Op. 2 No. 2, I Allegro",
+  "composer": "Joseph Haydn",
+  "description": "An Allegro opening in E major for two violins, viola and cello. Bright and light, with the first violin leading.",
+  "sourceNote": "String Quartet in E major, Op. 2 No. 2, I Allegro. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Haydn,_Joseph/String_Quartet_in_E_major,_Hob.III8,_Op.2_No.2/sq26380840.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/haydn-quartet-op2-2-1.gladmusic"
+}

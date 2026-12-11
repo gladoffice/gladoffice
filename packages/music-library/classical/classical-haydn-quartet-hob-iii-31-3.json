@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-haydn-quartet-hob-iii-31-3",
+  "name": "String Quartet in E-flat major, Hob. III:31, Op. 20 No. 1, III Affettuoso e sostenuto",
+  "popularity": 15,
+  "verification": "curated",
+  "work": "String Quartet in E-flat major, Hob. III:31, Op. 20 No. 1, III Affettuoso e sostenuto",
+  "composer": "Joseph Haydn",
+  "description": "The slow movement of a string quartet for two violins, viola and cello, marked Affettuoso e sostenuto. Tender and sustained, for quiet listening.",
+  "sourceNote": "String Quartet in E-flat major, Hob. III:31, Op. 20 No. 1, III Affettuoso e sostenuto. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Haydn,_Joseph/String_Quartet_in_E-flat_major,_Hob.III31,_Op.20_No.1/sq8075304.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/haydn-quartet-hob-iii-31-3.gladmusic"
+}

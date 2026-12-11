@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-holmes-paysages-d-amour-4",
+  "name": "Paysages d'amour, No. 4 Parmi les meules",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "Parmi les meules, Paysages d'amour, No. 4",
+  "composer": "Augusta Holmès",
+  "description": "A French art song for voice and piano, setting a poem by Augusta Holmès. For recital listening or voice study.",
+  "sourceNote": "Parmi les meules, Paysages d'amour, No. 4. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Holmès,_Augusta_Mary_Anne/Paysages_d’amour/4_Parmi_les_meules/lc5995173.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/holmes-paysages-d-amour-4.gladmusic"
+}

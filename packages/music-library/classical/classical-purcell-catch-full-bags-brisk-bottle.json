@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-purcell-catch-full-bags-brisk-bottle",
+  "name": "Full Bags, a Brisk Bottle",
+  "popularity": 8,
+  "verification": "single-source",
+  "work": "Full Bags, a Brisk Bottle, catch for three voices",
+  "composer": "Henry Purcell",
+  "description": "",
+  "sourceNote": "Full Bags, a Brisk Bottle, catch for three voices. I, II, III. From PDMX v9 / MuseScore 5040798; Full bags a brisk bottle; archive mxl/16/55/QmYYX8owv4fpbk6VkzVxU9xxmG5gafBhbGHoT982Vi4spP.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/purcell-catch-full-bags-brisk-bottle.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-purcell-hear-my-prayer-z15",
+  "name": "Hear My Prayer, O Lord, Z. 15",
+  "popularity": 42,
+  "verification": "single-source",
+  "work": "Hear my prayer, O Lord, Z. 15",
+  "composer": "Henry Purcell",
+  "description": "",
+  "sourceNote": "Hear my prayer, O Lord, Z. 15. Sopran 1, Sopran 2, Alt 1, Alt 2, Tenor 1, Tenor 2, Bass 1, Bass 2. From PDMX v9 / MuseScore 5097342; Hear my prayer O Lord; archive mxl/0/40/QmarFqCWEnekYpYr6cxpCZsPTbiEd33Gh6Yhj5r3f6dVKq.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/purcell-hear-my-prayer-z15.gladmusic"
+}

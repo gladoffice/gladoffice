@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-beethoven-gellert-lieder-op48-6",
+  "name": "Gellert-Lieder, Op. 48, No. 6 Bußlied",
+  "popularity": 24,
+  "verification": "curated",
+  "work": "Gellert-Lieder, Op. 48, No. 6 Bußlied",
+  "composer": "Ludwig van Beethoven",
+  "description": "A devotional German song for voice and piano, to a text by Christian Fürchtegott Gellert, from a set of six. Good for song study or quiet listening.",
+  "sourceNote": "Gellert-Lieder, Op. 48, No. 6 Bußlied. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Beethoven,_Ludwig_van/6_Lieder,_Op.48/6_Busslied/lc5125008.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/beethoven-gellert-lieder-op48-6.gladmusic"
+}

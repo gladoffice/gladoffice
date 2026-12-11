@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-paradis-an-meine-entfernte-lieben-lieder-12",
+  "name": "An meine entfernte Lieben — 12 Lieder, No. 12",
+  "popularity": 5,
+  "verification": "curated",
+  "work": "An meine entfernte Lieben, 12 Lieder, No. 12",
+  "composer": "Maria Theresia Paradis",
+  "description": "A German song for voice and piano, titled 'To My Distant Loved Ones'. Suited to song study and period-style listening.",
+  "sourceNote": "An meine entfernte Lieben, 12 Lieder, No. 12. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Paradis,_Maria_Theresia_von/12_Lieder,_1786/12_An_meine_entfernte_Lieben/lc5995663.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/paradis-an-meine-entfernte-lieben-lieder-12.gladmusic"
+}

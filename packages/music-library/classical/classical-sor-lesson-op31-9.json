@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-sor-lesson-op31-9",
+  "name": "Progressive Lesson, Op. 31 No. 9",
+  "popularity": 15,
+  "verification": "single-source",
+  "work": "Progressive Lesson, Op. 31 No. 9, Allegretto",
+  "composer": "Fernando Sor",
+  "description": "",
+  "sourceNote": "Progressive Lesson, Op. 31 No. 9, Allegretto. Guitar 1, Guitar 2. From PDMX v9 / MuseScore 4875870; Fernando Sor - Opus 31.09 - Allegretto; archive mxl/16/43/QmYS5RgATGcwxTXVnzU3DrQ7oXnUPtazSfh3dvgnmyXcdr.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/sor-lesson-op31-9.gladmusic"
+}

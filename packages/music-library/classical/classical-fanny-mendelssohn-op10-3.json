@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-fanny-mendelssohn-op10-3",
+  "name": "5 Lieder, Op. 10, No. 3 Abendbild",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "5 Lieder, Op. 10, No. 3 Abendbild",
+  "composer": "Fanny Mendelssohn",
+  "description": "A gentle German art song for solo voice and piano on a poem by Nikolaus Lenau, an evening scene. Suits quiet, reflective recital-style listening.",
+  "sourceNote": "5 Lieder, Op. 10, No. 3 Abendbild. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Hensel,_Fanny/5_Lieder,_Op.10/3_Abendbild/lc4919798.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/fanny-mendelssohn-op10-3.gladmusic"
+}

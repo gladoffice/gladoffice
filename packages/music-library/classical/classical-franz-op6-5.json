@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-franz-op6-5",
+  "name": "6 Gesänge, Op. 6, No. 5 Der Schnee ist zergangen",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "6 Gesänge, Op. 6, No. 5 Der Schnee ist zergangen",
+  "composer": "Robert Franz",
+  "description": "A German art song for solo voice and piano on a poem by Wilhelm Osterwald, a spring thaw. Suits light, seasonal or recital-style listening.",
+  "sourceNote": "6 Gesänge, Op. 6, No. 5 Der Schnee ist zergangen. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Franz,_Robert/6_Gesänge,_Op.6/5_Der_Schnee_ist_zergangen/lc5644072.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/franz-op6-5.gladmusic"
+}

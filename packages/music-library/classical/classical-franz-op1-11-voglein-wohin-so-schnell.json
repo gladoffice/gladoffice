@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-franz-op1-11-voglein-wohin-so-schnell",
+  "name": "12 Gesänge, Op. 1, No. 11 Vöglein, wohin so schnell",
+  "popularity": 12,
+  "verification": "curated",
+  "work": "12 Gesänge, Op. 1, No. 11 Vöglein, wohin so schnell",
+  "composer": "Robert Franz",
+  "description": "A German art song for voice and piano, to a poem by Emanuel Geibel, from a set of twelve. Good for song study or quiet listening.",
+  "sourceNote": "12 Gesänge, Op. 1, No. 11 Vöglein, wohin so schnell. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Franz,_Robert/12_Gesänge,_Op.1/11_Vöglein,_wohin_so_schnell/lc5801791.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/franz-op1-11-voglein-wohin-so-schnell.gladmusic"
+}

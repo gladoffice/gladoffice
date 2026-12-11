@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bizet-op21-12-chanson-du-fou",
+  "name": "20 Mélodies, Op. 21, No. 12 La chanson du fou",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "20 Mélodies, Op. 21, No. 12 La chanson du fou",
+  "composer": "Georges Bizet",
+  "description": "A song for voice and piano in French to words by Victor Hugo, a fool's song. Good for listening or recital study.",
+  "sourceNote": "20 Mélodies, Op. 21, No. 12 La chanson du fou. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Bizet,_Georges/20_Mélodies,_Op.21/12_La_chanson_du_fou/lc6901197.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/bizet-op21-12-chanson-du-fou.gladmusic"
+}

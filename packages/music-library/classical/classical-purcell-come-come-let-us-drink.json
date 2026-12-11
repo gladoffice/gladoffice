@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-purcell-come-come-let-us-drink",
+  "name": "Come, Come, Let Us Drink",
+  "popularity": 8,
+  "verification": "single-source",
+  "work": "Come, come, let us drink (catch for three voices)",
+  "composer": "Henry Purcell",
+  "description": "",
+  "sourceNote": "Come, come, let us drink (catch for three voices). I, II, III. From PDMX v9 / MuseScore 4843507; Come come let us drink; archive mxl/13/9/QmVaHDG8C6CschQqFZj89iNAe9D3CVByx3vqr3nSa7Lr1o.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/purcell-come-come-let-us-drink.gladmusic"
+}

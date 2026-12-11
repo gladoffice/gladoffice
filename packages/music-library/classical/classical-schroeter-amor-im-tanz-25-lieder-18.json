@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schroeter-amor-im-tanz-25-lieder-18",
+  "name": "Amor im Tanz, 25 Lieder No. 18",
+  "popularity": 6,
+  "verification": "curated",
+  "work": "Amor im Tanz, 25 Lieder No. 18",
+  "composer": "Corona Schröter",
+  "description": "A short German song for voice and piano on a poem by Heinrich Albert, a dance song from a set of twenty-five.",
+  "sourceNote": "Amor im Tanz, 25 Lieder No. 18. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Schröter,_Corona/25_Lieder/18_Amor_im_Tanz/lc6050547.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/schroeter-amor-im-tanz-25-lieder-18.gladmusic"
+}

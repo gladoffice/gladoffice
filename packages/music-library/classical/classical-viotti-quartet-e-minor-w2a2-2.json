@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-viotti-quartet-e-minor-w2a2-2",
+  "name": "String Quartet in E minor, W 2a.2, II Andante sostenuto",
+  "popularity": 6,
+  "verification": "curated",
+  "work": "String Quartet in E minor, W 2a.2, II Andante sostenuto",
+  "composer": "Giovanni Battista Viotti",
+  "description": "The slow second movement of a three-movement string quartet, an Andante sostenuto; lyrical and calm.",
+  "sourceNote": "String Quartet in E minor, W 2a.2, II Andante sostenuto. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Viotti,_Giovanni_Battista/String_Quartet_in_E_minor,_W_2a.2/sq11246134.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/viotti-quartet-e-minor-w2a2-2.gladmusic"
+}

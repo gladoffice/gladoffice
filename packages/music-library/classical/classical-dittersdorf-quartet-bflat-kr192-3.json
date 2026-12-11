@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-dittersdorf-quartet-bflat-kr192-3",
+  "name": "String Quartet in B-flat major, Kr. 192, III Thema con Variazioni: Andante",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "String Quartet in B-flat major, Kr. 192, III Thema con Variazioni: Andante",
+  "composer": "Carl Ditters von Dittersdorf",
+  "description": "A theme with variations in andante tempo for two violins, viola and cello, closing a B-flat major quartet. Suits study or relaxed listening.",
+  "sourceNote": "String Quartet in B-flat major, Kr. 192, III Thema con Variazioni: Andante. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Dittersdorf,_Carl_Ditters_von/String_Quartet_in_B-flat_major,_Kr.192/sq19626475.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/dittersdorf-quartet-bflat-kr192-3.gladmusic"
+}

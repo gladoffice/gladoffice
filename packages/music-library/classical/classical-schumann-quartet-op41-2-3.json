@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schumann-quartet-op41-2-3",
+  "name": "String Quartet No. 2 in F major, Op. 41 No. 2, III Scherzo: Presto",
+  "popularity": 12,
+  "verification": "curated",
+  "work": "String Quartet No. 2 in F major, Op. 41 No. 2, III Scherzo: Presto",
+  "composer": "Robert Schumann",
+  "description": "A fast Scherzo for string quartet, marked Presto, for two violins, viola and cello. Suits chamber-music listening and quartet study.",
+  "sourceNote": "String Quartet No. 2 in F major, Op. 41 No. 2, III Scherzo: Presto. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Schumann,_Robert/String_Quartet_No.2,_Op.41_No.2/sq9160476.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/schumann-quartet-op41-2-3.gladmusic"
+}

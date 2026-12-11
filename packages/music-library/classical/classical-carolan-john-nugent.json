@@ -1,0 +1,19 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-carolan-john-nugent",
+  "name": "John Nugent",
+  "popularity": 8,
+  "verification": "single-source",
+  "work": "John Nugent",
+  "composer": "Turlough O'Carolan",
+  "description": "",
+  "sourceNote": "John Nugent. P1. From PDMX v9 / MuseScore 4578554; John Nugent; archive mxl/14/57/QmWZFrJFLV1eFE5FkDHu4AZTbc7h6ruRYwu3u21sTdb1oC.mxl (public-domain).",
+  "style": "baroque",
+  "trackNames": {
+    "track1": "Piano"
+  },
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/carolan-john-nugent.gladmusic"
+}

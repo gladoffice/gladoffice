@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-fanny-mendelssohn-wanderlied-op1-2",
+  "name": "Wanderlied, Op. 1 No. 2",
+  "popularity": 10,
+  "verification": "curated",
+  "work": "Wanderlied, Op. 1 No. 2",
+  "composer": "Fanny Mendelssohn",
+  "description": "A German song for voice and piano on a poem by Goethe, a wandering song. Suits recitals and voice study.",
+  "sourceNote": "Wanderlied, Op. 1 No. 2. Gesang Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Hensel,_Fanny/6_Lieder,_Op.1/2_Wanderlied/lc5004632.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/fanny-mendelssohn-wanderlied-op1-2.gladmusic"
+}

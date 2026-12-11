@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schroter-25-lieder-9-manchen-langen-tag",
+  "name": "Fünf und zwanzig Lieder, No. 9 Manchen langen Tag",
+  "popularity": 6,
+  "verification": "curated",
+  "work": "Fünf und zwanzig Lieder, No. 9 Manchen langen Tag",
+  "composer": "Corona Schröter",
+  "description": "A short German song for voice and piano, text anonymous or traditional. Suited to recital listening or voice study.",
+  "sourceNote": "Fünf und zwanzig Lieder, No. 9 Manchen langen Tag. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Schröter,_Corona/25_Lieder/09_Manchen_langen_Tag/lc6030396.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/schroter-25-lieder-9-manchen-langen-tag.gladmusic"
+}

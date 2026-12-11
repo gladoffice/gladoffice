@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schumann-paganini-etude-op3-6",
+  "name": "Étude after Paganini, Op. 3 No. 6",
+  "popularity": 14,
+  "verification": "single-source",
+  "work": "Six Concert Studies after Paganini's Caprices, Op. 3, No. 6",
+  "composer": "Robert Schumann",
+  "description": "A short concert étude for piano after Paganini's 16th Caprice, a fast, brilliant showpiece for both hands. Good for technique study or lively listening.",
+  "sourceNote": "Six Concert Studies after Paganini's Caprices, Op. 3, No. 6. Piano 1, Piano 2. From PDMX v9 / MuseScore 5640508; Étude after Paganini's 16th Caprice - R. Schumann Op. 3 No. 6; archive mxl/6/15/QmNd9d23QRTeaoGX6cpP6tFRviG8wnb8KrpcM2wwVyd5nd.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/schumann-paganini-etude-op3-6.gladmusic"
+}

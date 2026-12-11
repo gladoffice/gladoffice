@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-lehmann-how-delicious-is-the-winning",
+  "name": "How Delicious Is the Winning",
+  "popularity": 3,
+  "verification": "curated",
+  "work": "How Delicious Is the Winning",
+  "composer": "Amelia Lehmann",
+  "description": "A song for voice and piano setting Thomas Campbell's poem in English, in a warm, flowing parlour-song style. Suited to song study.",
+  "sourceNote": "How Delicious Is the Winning. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Lehmann,_Amelia/_/How_Delicious_is_the_Winning/lc6644635.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/lehmann-how-delicious-is-the-winning.gladmusic"
+}

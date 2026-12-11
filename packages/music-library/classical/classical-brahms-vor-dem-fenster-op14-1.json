@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-vor-dem-fenster-op14-1",
+  "name": "Acht Lieder und Romanzen, Op. 14, No. 1 Vor dem Fenster",
+  "popularity": 12,
+  "verification": "curated",
+  "work": "Acht Lieder und Romanzen, Op. 14, No. 1 Vor dem Fenster",
+  "composer": "Johannes Brahms",
+  "description": "A German song for voice and piano on a traditional text, the first of a set of eight songs and romances. Suits recital listening and song study.",
+  "sourceNote": "Acht Lieder und Romanzen, Op. 14, No. 1 Vor dem Fenster. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Brahms,_Johannes/8_Lieder_and_Romances,_Op.14/1_Vor_dem_Fenster/lc5695716.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/brahms-vor-dem-fenster-op14-1.gladmusic"
+}

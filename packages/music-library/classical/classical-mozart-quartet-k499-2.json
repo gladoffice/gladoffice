@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mozart-quartet-k499-2",
+  "name": "String Quartet No. 20 in D major, K. 499, II Menuetto: Allegretto",
+  "popularity": 15,
+  "verification": "curated",
+  "work": "String Quartet No. 20 in D major, K. 499, II Menuetto: Allegretto",
+  "composer": "Wolfgang Amadeus Mozart",
+  "description": "A graceful, flowing minuet for string quartet (two violins, viola and cello), elegant and dance-like. Suits refined, courtly scenes.",
+  "sourceNote": "String Quartet No. 20 in D major, K. 499, II Menuetto: Allegretto. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Mozart,_Wolfgang_Amadeus/String_Quartet_No.20_in_D_major,_K.499/sq15308401.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/mozart-quartet-k499-2.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-op58-2",
+  "name": "8 Lieder und Gesänge, Op. 58, No. 2 Während des Regens",
+  "popularity": 14,
+  "verification": "curated",
+  "work": "8 Lieder und Gesänge, Op. 58, No. 2 Während des Regens",
+  "composer": "Johannes Brahms",
+  "description": "A flowing Lied for voice and piano setting August Kopisch's German poem about rain, with the text kept. Suits song recitals and voice study.",
+  "sourceNote": "8 Lieder und Gesänge, Op. 58, No. 2 Während des Regens. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Brahms,_Johannes/8_Lieder_und_Gesänge,_Op.58/2_Während_des_Regens/lc5098725.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/brahms-op58-2.gladmusic"
+}

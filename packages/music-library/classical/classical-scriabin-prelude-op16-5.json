@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-scriabin-prelude-op16-5",
+  "name": "Prelude in F-sharp major, Op. 16 No. 5",
+  "popularity": 22,
+  "verification": "single-source",
+  "work": "Prelude in F-sharp major, Op. 16 No. 5",
+  "composer": "Alexander Scriabin",
+  "description": "",
+  "sourceNote": "Prelude in F-sharp major, Op. 16 No. 5. Piano 1, Piano 2. From PDMX v9 / MuseScore 6352256; Alexander Scriabin - Prelude Opus 16 No. 5 in F Major; archive mxl/12/10/QmUAKtS8iGFWpEz6A6yRiWTnVSBH29vPqdPNrhpu2Sak4p.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/scriabin-prelude-op16-5.gladmusic"
+}

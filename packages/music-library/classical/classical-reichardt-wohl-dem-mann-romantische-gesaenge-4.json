@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-reichardt-wohl-dem-mann-romantische-gesaenge-4",
+  "name": "Wohl dem Mann, 12 Deutsche und Italiänische Romantische Gesänge No. 4",
+  "popularity": 5,
+  "verification": "curated",
+  "work": "Wohl dem Mann, 12 Deutsche und Italiänische Romantische Gesänge No. 4",
+  "composer": "Louise Reichardt",
+  "description": "A short German song for voice and piano on a poem by Ludwig Tieck, from a set of German and Italian romantic songs.",
+  "sourceNote": "Wohl dem Mann, 12 Deutsche und Italiänische Romantische Gesänge No. 4. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Reichardt,_Louise/12_Deutsche_und_Italiänische_Romantische_Gesänge/04_Wohl_dem_Mann/lc5100073.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/reichardt-wohl-dem-mann-romantische-gesaenge-4.gladmusic"
+}

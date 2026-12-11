@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-arne-by-dimpled-brook",
+  "name": "By Dimpled Brook",
+  "popularity": 12,
+  "verification": "curated",
+  "work": "By Dimpled Brook",
+  "composer": "Thomas Arne",
+  "description": "An English song for voice and keyboard on words by John Milton. Suits song study, recitals or quiet listening.",
+  "sourceNote": "By Dimpled Brook. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Arne,_Thomas/_/By_Dimpled_Brook/lc8847705.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/arne-by-dimpled-brook.gladmusic"
+}

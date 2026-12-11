@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-beethoven-giura-il-nocchier-b-flat",
+  "name": "Giura il nocchier (setting in B-flat major)",
+  "popularity": 6,
+  "verification": "single-source",
+  "work": "Giura il nocchier, Italian part-song setting in B-flat major",
+  "composer": "Ludwig van Beethoven",
+  "description": "",
+  "sourceNote": "Giura il nocchier, Italian part-song setting in B-flat major. Soprano, Alto, Tenor, Bass. From PDMX v9 / MuseScore 3758816; Giura il nocchier (Vertonung in B-dur); archive mxl/6/47/QmNUJsumSf4cooHWbuhRaY4VgWFjqjXvMRauyCc9K6mQuU.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/beethoven-giura-il-nocchier-b-flat.gladmusic"
+}

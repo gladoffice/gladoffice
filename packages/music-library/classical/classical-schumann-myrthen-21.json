@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schumann-myrthen-21",
+  "name": "Myrthen, Op. 25, No. 21 Was will die einsame Träne",
+  "popularity": 14,
+  "verification": "curated",
+  "work": "Myrthen, Op. 25, No. 21 Was will die einsame Träne",
+  "composer": "Robert Schumann",
+  "description": "A quiet Lied for voice and piano from Schumann's Myrthen, setting Heinrich Heine's German poem. Suits song recitals and voice study.",
+  "sourceNote": "Myrthen, Op. 25, No. 21 Was will die einsame Träne. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Schumann,_Robert/Myrthen,_Op.25/21_Was_will_die_einsame_Träne/lc6980134.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/schumann-myrthen-21.gladmusic"
+}

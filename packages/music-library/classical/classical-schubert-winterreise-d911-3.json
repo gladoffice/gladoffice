@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-winterreise-d911-3",
+  "name": "Winterreise, D. 911, No. 3 Gefror’ne Thränen",
+  "popularity": 35,
+  "verification": "curated",
+  "work": "Winterreise, D. 911, No. 3 Gefror’ne Thränen",
+  "composer": "Franz Schubert",
+  "description": "A German art song for solo voice and piano on a poem by Wilhelm Müller, one song of a winter-journey cycle. Suits recitals and voice study.",
+  "sourceNote": "Winterreise, D. 911, No. 3 Gefror’ne Thränen. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Schubert,_Franz/Winterreise,_D.911/03_Gefror’ne_Thränen/lc5015499.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/schubert-winterreise-d911-3.gladmusic"
+}

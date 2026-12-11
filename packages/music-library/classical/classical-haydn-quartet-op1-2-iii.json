@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-haydn-quartet-op1-2-iii",
+  "name": "String Quartet in E-flat major, Op. 1 No. 2, III",
+  "popularity": 8,
+  "verification": "single-source",
+  "work": "String Quartet in E-flat major, Op. 1 No. 2, III",
+  "composer": "Joseph Haydn",
+  "description": "A short movement from an early string quartet for two violins, viola and cello. Good for chamber-music study.",
+  "sourceNote": "String Quartet in E-flat major, Op. 1 No. 2, III. Violin I, Violin II, Viola, Cello. From PDMX v9 / MuseScore 6131152; Haydn String Quartet No.2 Op.1-2 Mvt.3; archive mxl/11/12/QmTBHZAyN9vFjjJuzCR7QGgPYrJLgT2B3dDZ1hykdwmYZ5.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/haydn-quartet-op1-2-iii.gladmusic"
+}

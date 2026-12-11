@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-chabrier-ballade-des-gros-dindons",
+  "name": "Ballade des gros dindons",
+  "popularity": 10,
+  "verification": "curated",
+  "work": "Ballade des gros dindons",
+  "composer": "Emmanuel Chabrier",
+  "description": "A comic French song for voice and piano about turkeys, full of wit and bounce. Words by Edmond Rostand.",
+  "sourceNote": "Ballade des gros dindons. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Chabrier,_Emmanuel/_/Ballade_des_gros_dindons/lc6587611.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/chabrier-ballade-des-gros-dindons.gladmusic"
+}

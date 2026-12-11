@@ -1,0 +1,20 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-stanford-engelberg",
+  "name": "For All the Saints (ENGELBERG)",
+  "popularity": 38,
+  "verification": "single-source",
+  "work": "Hymn tune ENGELBERG, for All the Saints",
+  "composer": "Charles Villiers Stanford",
+  "description": "",
+  "sourceNote": "Hymn tune ENGELBERG, for All the Saints. P1, P2. From PDMX v9 / MuseScore 5782924; Engelberg - Charles Villiers Stanford; archive mxl/15/21/QmXgfmSasQZFtae7p5kVpj91Vkcrdquyo2eScWEXnc5BF5.mxl (public-domain).",
+  "style": "folk-traditional",
+  "trackNames": {
+    "track1": "Right hand",
+    "track2": "Left hand"
+  },
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/stanford-engelberg.gladmusic"
+}

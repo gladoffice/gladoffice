@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-giuliani-andantino-op98-1",
+  "name": "Andantino, Op. 98 No. 1",
+  "popularity": 12,
+  "verification": "single-source",
+  "work": "Andantino, Op. 98, No. 1",
+  "composer": "Mauro Giuliani",
+  "description": "",
+  "sourceNote": "Andantino, Op. 98, No. 1. Classical Guitar. From PDMX v9 / MuseScore 4910914; Mauro Giuliani - Opus 98.01 - Andantino; archive mxl/5/29/QmfKw68f96CUfMAX4qSpCDrBJLemnwpMDukz5FHwewosYp.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/giuliani-andantino-op98-1.gladmusic"
+}

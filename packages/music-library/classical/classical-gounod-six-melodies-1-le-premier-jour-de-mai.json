@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-gounod-six-melodies-1-le-premier-jour-de-mai",
+  "name": "6 Mélodies, No. 1 Le Premier Jour de Mai",
+  "popularity": 6,
+  "verification": "curated",
+  "work": "Le Premier Jour de Mai — 6 Mélodies, No. 1",
+  "composer": "Charles Gounod",
+  "description": "A French song (mélodie) for voice and piano, to a poem by Jean Passerat. Fresh and spring-like; suits recital study.",
+  "sourceNote": "Le Premier Jour de Mai — 6 Mélodies, No. 1. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Gounod,_Charles/6_Mélodies/1_Le_Premier_Jour_de_Mai/lc5079368.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/gounod-six-melodies-1-le-premier-jour-de-mai.gladmusic"
+}

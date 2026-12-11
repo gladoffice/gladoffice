@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-gouvy-quartet-op16-1-2",
+  "name": "String Quartet, Op. 16 No. 1, II Allegretto scherzando",
+  "popularity": 4,
+  "verification": "curated",
+  "work": "String Quartet, Op. 16 No. 1, II Allegretto scherzando",
+  "composer": "Louis Théodore Gouvy",
+  "description": "A light, playful scherzo-like movement for string quartet (two violins, viola and cello). Suits breezy, whimsical scenes.",
+  "sourceNote": "String Quartet, Op. 16 No. 1, II Allegretto scherzando. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Gouvy,_Théodore/String_Quartet,_Op.16_No.1/sq10406164.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/gouvy-quartet-op16-1-2.gladmusic"
+}

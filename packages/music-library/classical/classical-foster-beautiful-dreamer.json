@@ -1,0 +1,18 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-foster-beautiful-dreamer",
+  "name": "Beautiful Dreamer",
+  "popularity": 60,
+  "verification": "single-source",
+  "aiTranscribedFrom": "Beautiful Dreamer (New York: Wm. A. Pond & Co., 1864), pp. 2–5; scan: Internet Archive gml-foster-early-01-foste-beaut",
+  "work": "Beautiful Dreamer (serenade)",
+  "composer": "Stephen Foster",
+  "description": "A voice sings Foster's serenade in E-flat major, both verses in English, over a rippling 9/8 piano accompaniment. Tender and dreamy, it suits a bedtime scene, a slideshow of memories or a quiet evening.",
+  "sourceNote": "Beautiful Dreamer, voice and piano, the complete song with both verses as printed (46 bars). From the public-domain first edition, Wm. A. Pond & Co., New York, 1864, pp. 2-5, Internet Archive gml-foster-early-01-foste-beaut; transcribed by AI from public-domain prints, two readings with every difference settled against the print; single print, not cross-checked.",
+  "style": "folk-traditional",
+  "moods": ["tender", "dreamy", "calm"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "lyrics": ["en"],
+  "from": "duet-ms3/foster-beautiful-dreamer.gladmusic"
+}

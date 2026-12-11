@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-op3-1-liebestreu",
+  "name": "Sechs Gesänge, Op. 3, No. 1 Liebestreu",
+  "popularity": 35,
+  "verification": "curated",
+  "work": "Sechs Gesänge, Op. 3, No. 1 Liebestreu",
+  "composer": "Johannes Brahms",
+  "description": "A German song for voice and piano to words by Robert Reinick. Suited to recital listening or voice study.",
+  "sourceNote": "Sechs Gesänge, Op. 3, No. 1 Liebestreu. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Brahms,_Johannes/6_Songs,_Op.3/1_Liebestreu/lc5667843.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/brahms-op3-1-liebestreu.gladmusic"
+}

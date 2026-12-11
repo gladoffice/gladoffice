@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-quartet-op67-4",
+  "name": "String Quartet No. 3 in B-flat major, Op. 67, IV Poco allegretto con variazioni",
+  "popularity": 20,
+  "verification": "curated",
+  "work": "String Quartet No. 3 in B-flat major, Op. 67, IV Poco allegretto con variazioni",
+  "composer": "Johannes Brahms",
+  "description": "A theme-and-variations finale for string quartet (two violins, viola, cello), marked Poco allegretto con variazioni. Suits chamber-music listening or study.",
+  "sourceNote": "String Quartet No. 3 in B-flat major, Op. 67, IV Poco allegretto con variazioni. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Brahms,_Johannes/String_Quartet_No.3,_Op.67/sq8928855.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/brahms-quartet-op67-4.gladmusic"
+}

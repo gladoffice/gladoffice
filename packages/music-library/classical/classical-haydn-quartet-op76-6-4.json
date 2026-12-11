@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-haydn-quartet-op76-6-4",
+  "name": "String Quartet in E-flat major, Op. 76 No. 6, IV Finale: Allegro spirituoso",
+  "popularity": 16,
+  "verification": "curated",
+  "work": "String Quartet in E-flat major, Op. 76 No. 6, IV Finale: Allegro spirituoso",
+  "composer": "Joseph Haydn",
+  "description": "A spirited finale for string quartet, marked Allegro spirituoso. Good for lively listening or study.",
+  "sourceNote": "String Quartet in E-flat major, Op. 76 No. 6, IV Finale: Allegro spirituoso. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Haydn,_Joseph/String_Quartet_in_E-flat_major,_Hob.III80,_Op.76_No.6/sq22779031.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/haydn-quartet-op76-6-4.gladmusic"
+}

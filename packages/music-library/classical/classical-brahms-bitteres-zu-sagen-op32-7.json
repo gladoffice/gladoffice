@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-bitteres-zu-sagen-op32-7",
+  "name": "Bitteres zu sagen denkst du, Op. 32 No. 7",
+  "popularity": 14,
+  "verification": "curated",
+  "work": "Bitteres zu sagen denkst du, Op. 32 No. 7",
+  "composer": "Johannes Brahms",
+  "description": "A German art song for voice and piano on a poem by Georg Friedrich Daumer. Suits recitals and voice study.",
+  "sourceNote": "Bitteres zu sagen denkst du, Op. 32 No. 7. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Brahms,_Johannes/9_Lieder_und_Gesänge,_Op.32/7_Bitteres_zu_sagen_denkst_du/lc5033089.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/brahms-bitteres-zu-sagen-op32-7.gladmusic"
+}

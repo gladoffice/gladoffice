@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-haydn-little-organ-mass-benedictus",
+  "name": "Little Organ Mass — Missa brevis Sancti Joannis de Deo, Hob. XXII:7, V Benedictus",
+  "popularity": 24,
+  "verification": "single-source",
+  "work": "Missa brevis Sancti Joannis de Deo, Hob. XXII:7, V Benedictus",
+  "composer": "Joseph Haydn",
+  "description": "",
+  "sourceNote": "Missa brevis Sancti Joannis de Deo, Hob. XXII:7, V Benedictus. Violino I, Violino II, Soprano Solo, Soprano, Alto, Tenor, Bass, Organo 1, Organo 2, Violoncello e basso. From PDMX v9 / MuseScore 5882967; Missa brevis Sancti 05 Benedictus; archive mxl/10/31/QmSmgb4hKmU2WU3L6EN4M6NkENT9TuTQUTM12gZ8nA1US2.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/haydn-little-organ-mass-benedictus.gladmusic"
+}

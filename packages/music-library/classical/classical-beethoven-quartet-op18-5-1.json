@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-beethoven-quartet-op18-5-1",
+  "name": "String Quartet No. 5 in A major, Op. 18 No. 5, I Allegro",
+  "popularity": 25,
+  "verification": "curated",
+  "work": "String Quartet No. 5 in A major, Op. 18 No. 5, I Allegro",
+  "composer": "Ludwig van Beethoven",
+  "description": "An Allegro sonata-form opening in A major for two violins, viola and cello. Bright and conversational, suited to concerts and focused listening.",
+  "sourceNote": "String Quartet No. 5 in A major, Op. 18 No. 5, I Allegro. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Beethoven,_Ludwig_van/String_Quartet_No.5,_Op.18_No.5/sq9396439.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/beethoven-quartet-op18-5-1.gladmusic"
+}

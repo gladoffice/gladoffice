@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-clara-schumann-lotosblume-op13-6",
+  "name": "Sechs Lieder, Op. 13, No. 6 Die stille Lotosblume",
+  "popularity": 14,
+  "verification": "curated",
+  "work": "Sechs Lieder, Op. 13, No. 6 Die stille Lotosblume",
+  "composer": "Clara Schumann",
+  "description": "A song for voice and piano on a poem by Emanuel Geibel, in German. Suits recital listening and song study.",
+  "sourceNote": "Sechs Lieder, Op. 13, No. 6 Die stille Lotosblume. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Schumann,_Clara/6_Lieder,_Op.13/6_Die_stille_Lotosblume/lc5130634.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/clara-schumann-lotosblume-op13-6.gladmusic"
+}

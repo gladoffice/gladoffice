@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-purcell-tom-the-taylor",
+  "name": "Tom the Taylor (Tom Making a Manteau)",
+  "popularity": 12,
+  "verification": "single-source",
+  "work": "Tom Making a Manteau (Tom the Taylor), catch for three voices",
+  "composer": "Henry Purcell",
+  "description": "",
+  "sourceNote": "Tom Making a Manteau (Tom the Taylor), catch for three voices. I, II, III. From PDMX v9 / MuseScore 3217441; Tom the Taylor; archive mxl/7/21/QmPg1GzDsQrQt6tYBi7N9NEuvA1vJwsYCA5GWTVbZ9GHoB.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/purcell-tom-the-taylor.gladmusic"
+}

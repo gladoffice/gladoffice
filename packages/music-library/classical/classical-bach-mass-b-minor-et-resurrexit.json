@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-mass-b-minor-et-resurrexit",
+  "name": "Et resurrexit — Mass in B minor, BWV 232",
+  "popularity": 40,
+  "verification": "curated",
+  "work": "Mass in B minor, BWV 232, Et resurrexit",
+  "composer": "Johann Sebastian Bach",
+  "description": "A festive choral movement for five-part chorus with trumpets, timpani, flutes, oboes, strings and continuo. Bright and energetic, with trumpets and drums above the choir.",
+  "sourceNote": "Mass in B minor, BWV 232, Et resurrexit. Tromba 1, Tromba 2, Tromba 3, Timpani, Traverso 1, Traverso 2, Oboe 1, Oboe 2, Violin 1, Violin 2, Viola, Soprano 1, Soprano 2, Alto, Tenor, Bass, Continuo. From OpenScore Orchestra / Hauptstimme; Bach_BWV.232_15.mxl; CC0 score layer only, textual annotation layers excluded (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/bach-mass-b-minor-et-resurrexit.gladmusic"
+}

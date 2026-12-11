@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-fanny-mendelssohn-italien",
+  "name": "3 Lieder, No. 2 Italien",
+  "popularity": 20,
+  "verification": "curated",
+  "work": "3 Lieder, No. 2 Italien",
+  "composer": "Fanny Mendelssohn",
+  "description": "A song for voice and piano setting Franz Grillparzer's poem in German, with a bright, rippling piano part. Suited to song study.",
+  "sourceNote": "3 Lieder, No. 2 Italien. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Hensel,_Fanny/3_Songs/2_Italien/lc6022185.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/fanny-mendelssohn-italien.gladmusic"
+}

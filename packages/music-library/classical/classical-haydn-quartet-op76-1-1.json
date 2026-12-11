@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-haydn-quartet-op76-1-1",
+  "name": "String Quartet in G major, Op. 76 No. 1, Hob. III:75, I Allegro con spirito",
+  "popularity": 24,
+  "verification": "curated",
+  "work": "String Quartet in G major, Op. 76 No. 1, Hob. III:75, I Allegro con spirito",
+  "composer": "Joseph Haydn",
+  "description": "The energetic opening movement of a classical string quartet in G major, with lively exchanges among the four players. Suits chamber music listening and study.",
+  "sourceNote": "String Quartet in G major, Op. 76 No. 1, Hob. III:75, I Allegro con spirito. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Haydn,_Joseph/String_Quartet_in_G_major,_Hob.III75,_Op.76_No.1/sq15049456.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/haydn-quartet-op76-1-1.gladmusic"
+}

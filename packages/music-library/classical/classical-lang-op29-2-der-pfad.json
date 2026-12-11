@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-lang-op29-2-der-pfad",
+  "name": "Lieder des Leids, Op. 29, No. 2 Der Pfad den Du so oft gezogen",
+  "popularity": 6,
+  "verification": "curated",
+  "work": "Der Pfad den Du so oft gezogen, Op. 29 No. 2",
+  "composer": "Josephine Lang",
+  "description": "A song for voice and piano setting a poem by Albert Zeller in German. Suits recitals and voice study.",
+  "sourceNote": "Der Pfad den Du so oft gezogen, Op. 29 No. 2. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Lang,_Josephine/Lieder_des_Leids,_Op.29/2_Der_Pfad_den_Du_so_oft_gezogen/lc6079502.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/lang-op29-2-der-pfad.gladmusic"
+}

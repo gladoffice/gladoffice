@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schroter-25-lieder-11",
+  "name": "25 Lieder, No. 11 Das Mädchen am Ufer",
+  "popularity": 5,
+  "verification": "curated",
+  "work": "25 Lieder, No. 11 Das Mädchen am Ufer",
+  "composer": "Corona Schröter",
+  "description": "A short, simple German song for solo voice and piano on a poem by Johann Gottfried Herder. Suits light, quiet listening.",
+  "sourceNote": "25 Lieder, No. 11 Das Mädchen am Ufer. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Schröter,_Corona/25_Lieder/11_Das_Mädchen_am_Ufer/lc6111180.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/schroter-25-lieder-11.gladmusic"
+}

@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-fantasia-bwv904",
+  "name": "Fantasia in A minor — Fantasia and Fugue, BWV 904, I",
+  "popularity": 30,
+  "verification": "single-source",
+  "work": "Fantasia and Fugue in A minor, BWV 904, I Fantasia",
+  "composer": "Johann Sebastian Bach",
+  "description": "A flowing keyboard fantasia in A minor for harpsichord, with rapid running passages and sudden changes of mood. Suited to study or focused listening.",
+  "sourceNote": "Fantasia and Fugue in A minor, BWV 904, I Fantasia. Cravo 1, Cravo 2. From PDMX v9 / MuseScore 5611031; J.S Bach Fantasia_in_A_Minor A=415 Hz; archive mxl/5/18/QmfE3SooM2mDSw7pg9uQxPQ1NvneVsyKn4mUndqJeivxkL.mxl (CC0).",
+  "style": "baroque",
+  "key": "A minor",
+  "moods": ["flowing", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/bach-fantasia-bwv904.gladmusic"
+}

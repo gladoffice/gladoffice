@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-debussy-chansons-de-france-1-rondel",
+  "name": "3 Chansons de France, No. 1 Rondel: Le temps a laissé son manteau",
+  "popularity": 16,
+  "verification": "curated",
+  "work": "3 Chansons de France, No. 1 Rondel: Le temps a laissé son manteau",
+  "composer": "Claude Debussy",
+  "description": "A song for voice and piano in French, a setting of a medieval rondel on the return of spring. Good for listening or recital study.",
+  "sourceNote": "3 Chansons de France, No. 1 Rondel: Le temps a laissé son manteau. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Debussy,_Claude/3_Chansons_de_France/01_Rondel_Le_temps_a_laissé_son_manteau/lc8830536.mxl (CC0).",
+  "style": "early-20th-century",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/debussy-chansons-de-france-1-rondel.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-purcell-dido-witches-dance",
+  "name": "Witches' Dance — Dido and Aeneas, Z. 626",
+  "popularity": 22,
+  "verification": "single-source",
+  "work": "Dido and Aeneas, Z. 626, Witches' Dance",
+  "composer": "Henry Purcell",
+  "description": "",
+  "sourceNote": "Dido and Aeneas, Z. 626, Witches' Dance. Vl 1, Vl 2, Bratsj, Vcl, Cembalo, Harpsichord, Cembalo,. From PDMX v9 / MuseScore 4320591; DA2017 34 Witches' Dance; archive mxl/2/12/QmcBefzx8FuVgLfwfwEH38YawMLVzmRgQ9gbheVuHCwKtQ.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/purcell-dido-witches-dance.gladmusic"
+}

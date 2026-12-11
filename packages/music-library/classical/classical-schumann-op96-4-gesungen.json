@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schumann-op96-4-gesungen",
+  "name": "Lieder und Gesänge, Vol. IV, Op. 96, No. 4 Gesungen",
+  "popularity": 14,
+  "verification": "curated",
+  "work": "Gesungen, Lieder und Gesänge, Vol. IV, Op. 96, No. 4",
+  "composer": "Robert Schumann",
+  "description": "A German art song for voice and piano, setting a poem by Wilhelm Schöpff. For recital listening or voice study.",
+  "sourceNote": "Gesungen, Lieder und Gesänge, Vol. IV, Op. 96, No. 4. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Schumann,_Robert/Lieder_und_Gesänge,_Vol.IV,_Op.96/4_Gesungen/lc6984631.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/schumann-op96-4-gesungen.gladmusic"
+}

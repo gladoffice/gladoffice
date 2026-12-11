@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-reichardt-romantische-gesange-10-ida",
+  "name": "12 Deutsche und Italiänische Romantische Gesänge, No. 10 Ida (aus Ariels Offenbarungen)",
+  "popularity": 4,
+  "verification": "curated",
+  "work": "12 Deutsche und Italiänische Romantische Gesänge, No. 10 Ida (aus Ariels Offenbarungen)",
+  "composer": "Louise Reichardt",
+  "description": "A German art song for voice and piano, to words by Achim von Arnim, from a set of twelve. Good for song study or quiet listening.",
+  "sourceNote": "12 Deutsche und Italiänische Romantische Gesänge, No. 10 Ida (aus Ariels Offenbarungen). Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Reichardt,_Louise/12_Deutsche_und_Italiänische_Romantische_Gesänge/10_Ida_(aus_Ariels_Offenbarungen)/lc5002108.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/reichardt-romantische-gesange-10-ida.gladmusic"
+}

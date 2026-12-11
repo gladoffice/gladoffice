@@ -1,0 +1,21 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-fugue-bwv952",
+  "name": "Fugue in C major, BWV 952",
+  "popularity": 10,
+  "verification": "single-source",
+  "work": "Fugue in C major, BWV 952",
+  "composer": "Johann Sebastian Bach",
+  "description": "",
+  "sourceNote": "Fugue in C major, BWV 952. P1, P2, P3. From PDMX v9 / MuseScore 5142567; Johann Sebastian Bach - Fuge; archive mxl/2/15/QmcdbTD1ypn4zjQD1H3nhMjCMeAQs2RiHn5PjWUjAvWpPy.mxl (public-domain).",
+  "style": "baroque",
+  "trackNames": {
+    "track1": "Piano I",
+    "track2": "Piano II",
+    "track3": "Piano III"
+  },
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/bach-fugue-bwv952.gladmusic"
+}

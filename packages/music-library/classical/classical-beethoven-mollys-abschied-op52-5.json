@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-beethoven-mollys-abschied-op52-5",
+  "name": "Mollys Abschied, Op. 52 No. 5",
+  "popularity": 10,
+  "verification": "curated",
+  "work": "Mollys Abschied, Op. 52 No. 5",
+  "composer": "Ludwig van Beethoven",
+  "description": "A short German song for voice and piano on a poem by Gottfried August Bürger, a parting song. Suits recitals and voice study.",
+  "sourceNote": "Mollys Abschied, Op. 52 No. 5. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Beethoven,_Ludwig_van/8_Lieder,_Op.52/5_Mollys_Abschied/lc6491411.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/beethoven-mollys-abschied-op52-5.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-buxtehude-praeludium-buxwv136",
+  "name": "Praeludium in C major, BuxWV 136",
+  "popularity": 22,
+  "verification": "single-source",
+  "work": "Praeludium in C major, BuxWV 136",
+  "composer": "Dietrich Buxtehude",
+  "description": "",
+  "sourceNote": "Praeludium in C major, BuxWV 136. Pipe Organ 1, Pipe Organ 2, Pipe Organ 3. From PDMX v9 / MuseScore 5737919; Buxtehude - Praeludium in C major. BuxWV 136. {Professional production score.}; archive mxl/2/32/QmcMJrvYcWQVMGE8oNzZrs5zc5kkNdVekY4cvAkaMqGeE8.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/buxtehude-praeludium-buxwv136.gladmusic"
+}

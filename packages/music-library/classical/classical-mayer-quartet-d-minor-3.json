@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mayer-quartet-d-minor-3",
+  "name": "String Quartet in D minor, III Presto",
+  "popularity": 3,
+  "verification": "curated",
+  "work": "String Quartet in D minor, III Presto",
+  "composer": "Emilie Mayer",
+  "description": "A fast, long Presto movement of a string quartet in D minor for two violins, viola and cello. Suits chamber-music listening and quartet study.",
+  "sourceNote": "String Quartet in D minor, III Presto. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Mayer,_Emilie/String_Quartet_in_D_Minor/sq7643891.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/mayer-quartet-d-minor-3.gladmusic"
+}

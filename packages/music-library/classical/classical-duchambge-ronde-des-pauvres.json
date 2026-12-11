@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-duchambge-ronde-des-pauvres",
+  "name": "Ronde des pauvres",
+  "popularity": 4,
+  "verification": "curated",
+  "work": "Ronde des pauvres",
+  "composer": "Pauline Duchambge",
+  "description": "A French song for voice and piano; the words are left out of this version. Good for song study or light listening.",
+  "sourceNote": "Ronde des pauvres. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Duchambge,_Pauline/_/Ronde_des_pauvres/lc6594151.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/duchambge-ronde-des-pauvres.gladmusic"
+}

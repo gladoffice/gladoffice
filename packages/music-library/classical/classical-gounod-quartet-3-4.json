@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-gounod-quartet-3-4",
+  "name": "String Quartet No. 3 in A minor, IV Finale: Allegretto",
+  "popularity": 5,
+  "verification": "curated",
+  "work": "String Quartet No. 3 in A minor, IV Finale: Allegretto",
+  "composer": "Charles Gounod",
+  "description": "The finale of a romantic string quartet in A minor, opening with plucked strings and moving in a light, flowing Allegretto.",
+  "sourceNote": "String Quartet No. 3 in A minor, IV Finale: Allegretto. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Gounod,_Charles/String_Quartet_No.3_in_A_minor/sq7434431.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/gounod-quartet-3-4.gladmusic"
+}

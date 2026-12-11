@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-boccherini-quartet-g213-1",
+  "name": "String Quartet in A major, G. 213, I Allegretto moderato",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "String Quartet in A major, G. 213, I Allegretto moderato",
+  "composer": "Luigi Boccherini",
+  "description": "The first movement of a string quartet in A major for two violins, viola and cello, marked Allegretto moderato. Suited to quartet study and light listening.",
+  "sourceNote": "String Quartet in A major, G. 213, I Allegretto moderato. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Boccherini,_Luigi/String_Quartet_in_A_major,_G.213_(Op.39)/sq8454356.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/boccherini-quartet-g213-1.gladmusic"
+}

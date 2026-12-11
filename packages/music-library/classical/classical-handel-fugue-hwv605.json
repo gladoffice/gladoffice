@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-handel-fugue-hwv605",
+  "name": "Fugue in G minor, HWV 605",
+  "popularity": 14,
+  "verification": "single-source",
+  "work": "Fugue No. 1 in G minor, HWV 605",
+  "composer": "George Frideric Handel",
+  "description": "A compact keyboard fugue in G minor on a single piano, its subject entering in turn in each voice. Good for study or focused background listening.",
+  "sourceNote": "Fugue No. 1 in G minor, HWV 605. Grand Piano 1, Grand Piano 2. From PDMX v9 / MuseScore 6117279; Handel - Fugue No 1 in G minor HMV 605; archive mxl/1/7/Qmb8m63jpA9PH4sYmhE11a4TsfhWL7csPnaTLNTuwZacfj.mxl (CC0).",
+  "style": "baroque",
+  "key": "G minor",
+  "moods": ["flowing", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/handel-fugue-hwv605.gladmusic"
+}
