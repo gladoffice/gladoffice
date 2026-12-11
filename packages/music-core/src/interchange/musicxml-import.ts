@@ -315,7 +315,9 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
     /** a trill whose wavy line is open, by staff: where its note ends */
     const openWavy = new Map<string, { measure: number; end: number; tied: boolean }>()
     let activeEnding: number[] | undefined
-    let repeatOpen = false
+    /** the bars this part starts or ends a repeat on: every part repeats the same barlines */
+    const repeatStarts = new Set<number>()
+    const repeatEnds = new Set<number>()
     for (let mi = 0; mi < bars.length; mi++) {
       const measure = part.measures[mi],
         bar = bars[mi]!
@@ -584,22 +586,26 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
         } else if (node.name === 'barline') {
           const repeat = child(node, 'repeat')
           if (repeat?.attrs.direction === 'forward') {
-            const target = node.attrs.location === 'left' ? bar : bars[mi + 1]
-            // the model's repeats do not nest: the inner start would silently replace the outer
-            if (repeatOpen) r('approximated', 'nested forward repeat; the outer repeat is lost')
-            repeatOpen = true
-            if (target) setField(target, 'repeatStart', true, r)
+            const at = node.attrs.location === 'left' ? mi : mi + 1
+            const target = bars[at]
+            if (repeatStarts.has(at))
+              r('approximated', 'two forward repeats on one bar; one is lost')
+            else if (target) setField(target, 'repeatStart', true, r)
             else r('dropped', 'forward repeat after final bar')
+            repeatStarts.add(at)
           }
           if (repeat?.attrs.direction === 'backward') {
-            repeatOpen = false
             const times = Number(repeat.attrs.times ?? 2)
             const clamped = Math.max(2, Math.min(16, Math.round(times)))
             if (!Number.isFinite(times)) throw new Error('MusicXML: invalid repeat count')
             if (times !== clamped) r('approximated', 'repeat count clamped to 2–16')
-            const target = node.attrs.location === 'left' ? bars[mi - 1] : bar
-            if (target) setField(target, 'repeatEnd', clamped, r)
+            const at = node.attrs.location === 'left' ? mi - 1 : mi
+            const target = bars[at]
+            if (repeatEnds.has(at))
+              r('approximated', 'two backward repeats on one bar; one is lost')
+            else if (target) setField(target, 'repeatEnd', clamped, r)
             else r('dropped', 'backward repeat before first bar')
+            repeatEnds.add(at)
           }
           const ending = child(node, 'ending')
           if (ending) {

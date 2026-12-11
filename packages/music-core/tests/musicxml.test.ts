@@ -16,6 +16,7 @@ import { describe, expect, it } from 'vitest'
 import { importMusicXml as importWithMix, exportMusicXml } from '../src/interchange/musicxml'
 import { children, child, number, value } from '../src/interchange/musicxml-xml'
 import { musicXmlText, readXml } from '../src/interchange/musicxml-xml'
+import { playOrder } from '../src/arrange'
 import { checkScore } from '../src/check'
 import { MAX_BARS, MAX_TRACKS, parseMusicFile } from '../src/file'
 import {
@@ -96,19 +97,35 @@ describe('MusicXML', () => {
     expect((await importMusicXml(two(0))).report.map((n) => n.what)).toContain(conflict)
   })
 
-  it('music MusicXML reports a nested forward repeat', async () => {
+  it('music MusicXML imports nested repeats', async () => {
     const bar = (n: number, barline = '') =>
       `<measure number="${n}">${n === 1 ? attrs : ''}${barline}<note><pitch><step>C</step><octave>4</octave></pitch><duration>48</duration><type>whole</type></note></measure>`
     const forward = '<barline location="left"><repeat direction="forward"/></barline>'
     const backward = '<barline location="right"><repeat direction="backward"/></barline>'
+    // |: 1 |: 2 :| 3 :|
+    const read = await importMusicXml(
+      score(bar(1, forward) + bar(2, forward + backward) + bar(3, backward)),
+    )
+    expect(read.report).toEqual([])
+    const bars = read.doc.sections[0]!.bars
+    expect(bars.map((b) => [b.repeatStart, b.repeatEnd])).toEqual([
+      [true, undefined],
+      [true, 2],
+      [undefined, 2],
+    ])
+    expect(playOrder(bars).map((p) => p.index + 1)).toEqual([1, 2, 2, 3, 1, 2, 2, 3])
+    await roundTrip(read.doc)
+    // what one bar cannot hold is still reported
     const what = (body: string) =>
       importMusicXml(score(body)).then((r) => r.report.map((n) => n.what))
-    expect(await what(bar(1, forward) + bar(2, forward) + bar(3, backward))).toContain(
-      'nested forward repeat; the outer repeat is lost',
+    const rightForward = '<barline location="right"><repeat direction="forward"/></barline>'
+    const leftBackward = '<barline location="left"><repeat direction="backward"/></barline>'
+    expect(await what(bar(1, rightForward) + bar(2, forward) + bar(3, backward))).toContain(
+      'two forward repeats on one bar; one is lost',
     )
-    expect(
-      await what(bar(1, forward) + bar(2, backward) + bar(3, forward) + bar(4, backward)),
-    ).not.toContain('nested forward repeat; the outer repeat is lost')
+    expect(await what(bar(1, forward + backward) + bar(2, leftBackward))).toContain(
+      'two backward repeats on one bar; one is lost',
+    )
   })
 
   it("MusicXML writes and reads each track's clef", async () => {

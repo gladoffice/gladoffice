@@ -576,9 +576,9 @@ from a job file outside the repository (`--jobs <file>`, default
   4. `single-source`: a PDMX encoding with no usable second encoding, taken only after the
      title and instrumentation check (below) passes; the pieces of this tier are listed apart
      in `reports/classical-bulk.md` for the owner.
-- **Nested repeats** (coordinator, 2026-12-11): a source with a forward repeat inside an open
-  one is held until the importer supports nesting (the import reports it:
-  music/interchange.md, MusicXML).
+- **Nested repeats** (coordinator, 2026-12-11): the model and the importer support nested
+  repeats (music/score-model.md, Repeats). A source with two repeats starting or ending on
+  the same bar is held (the import reports it: music/interchange.md, MusicXML).
 - **Which encoding.** Among the encodings that agree, the primary is the one whose
   instrumentation is the original work's (the solo piano of a piano piece, the voice and piano
   of a song, the string quartet of a quartet), then the one with more views. A pair of two

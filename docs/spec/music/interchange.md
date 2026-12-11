@@ -222,7 +222,7 @@ moved …` or `ornament accidental moved …` and is not on the list).
   Still not on the list, because they can be wrong notes: `detached-legato` and other
   articulations the model lacks, and every duration, onset, key or repeat approximation
   (`duration … disagrees with written value`, `overfull measure lengthened`, `event timing
-rounded or clipped`, `nested forward repeat`, …).
+rounded or clipped`, `two forward repeats on one bar; one is lost`, …).
 
   Every other kind still needs a person, or the same-print double-reading rule for an
   OMR misreading (Correcting an OMR misreading, above). A test (`music import explains only harmless
@@ -526,9 +526,11 @@ ornament moved to the sounding note`. A voice other than 1 that held such a
   the part's `transpose` first and stores the concert key (a B♭ clarinet's D major is C
   major), so parts that agree in sound raise no `conflicting key` (2026-12-11; pitches are
   stored sounding as before; `music MusicXML takes a transposing part’s written key as its
-concert key`). Repeats do not nest: a forward repeat while another is open (before its
-  backward repeat, per part) is reported as `nested forward repeat; the outer repeat is lost`
-  (2026-12-11; `music MusicXML reports a nested forward repeat`), never explained by rule.
+concert key`). Nested repeats import as they are (score-model.md, Repeats; owner,
+  2026-12-11; `music MusicXML imports nested repeats`). The shapes the model still
+  cannot hold are reported: a second forward repeat on a bar that already starts one
+  (`two forward repeats on one bar; one is lost`) and a second backward repeat on a bar
+  that already ends one (`two backward repeats on one bar; one is lost`).
   Harmony rounds to whole beats of the local meter (reported).
   Unsupported harmony details and other semantic elements are reported.
 - Slurs keep their numbers (`slur`). Ornaments: trill-mark, turn, delayed-turn,

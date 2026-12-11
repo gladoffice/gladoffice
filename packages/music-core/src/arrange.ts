@@ -93,14 +93,16 @@ export const STEP_BEATS = 0.25
 
 /**
  * The bars of a section in play order, repeats, voltas and D.C./D.S. written out
- * (docs/spec/music.md, Schema 2): the written index and the repeat pass, from 1.
+ * (docs/spec/music/score-model.md, Repeats): the written index and the pass of the
+ * innermost repeat, from 1.
  */
 export function playOrder(bars: Bar[]): { index: number; pass: number }[] {
   const out: { index: number; pass: number }[] = []
   const lastEnding = Math.max(0, ...bars.flatMap((b) => b.ending ?? []))
-  let start = 0
-  let pass = 1
-  let done = false
+  /** innermost last; `voltas`: this pass has reached the repeat's volta group */
+  const open: { start: number; pass: number; voltas: boolean }[] = []
+  /** where a repeat end with no open start goes back to */
+  let floor = 0
   let jumped = false
   /** after the D.C. or D.S.: repeats are not taken, voltas play their last ending */
   let navigated = false
@@ -117,30 +119,40 @@ export function playOrder(bars: Bar[]): { index: number; pass: number }[] {
       i = coda > i ? coda : i + 1
       continue
     }
-    if (bar.repeatStart && !jumped) {
-      start = i
-      pass = 1
-      done = false
-    }
+    const starts = bar.repeatStart && !jumped
     jumped = false
-    if (bar.ending && !bar.ending.includes(pass)) {
+    const top = open.at(-1)
+    // the bar after a repeat's volta group ends that repeat: no ending, the next group's
+    // first ending, or a repeat start
+    const nextGroup = bar.ending?.includes(1) && !bars[i - 1]?.ending?.includes(1)
+    if (top?.voltas && (!bar.ending || nextGroup || starts)) {
+      open.pop()
+      if (!open.length) floor = i
+    }
+    // a last volta that starts the next repeat plays as that volta (Wedding March, bar 18)
+    const voltaPass = starts && bar.ending && top?.voltas && !nextGroup ? top.pass : undefined
+    if (starts) open.push({ start: i, pass: 1, voltas: false })
+    else if (bar.ending && !bar.repeatStart && open.length) open.at(-1)!.voltas = true
+    const pass = voltaPass ?? open.at(-1)?.pass ?? 1
+    // back at its start, the bar's ending is not a volta of the repeat it opens
+    const back = bar.repeatStart && !starts
+    if (bar.ending && !back && !bar.ending.includes(pass)) {
       i++
       continue
     }
-    if (done && !bar.ending) {
-      pass = 1
-      done = false
-    }
     out.push({ index: i, pass })
     if (bar.repeatEnd !== undefined) {
-      if (pass < bar.repeatEnd) {
-        pass++
-        i = start
+      if (!open.length) open.push({ start: floor, pass: 1, voltas: false })
+      const ended = open.at(-1)!
+      if (ended.pass < bar.repeatEnd) {
+        ended.pass++
+        ended.voltas = false
+        i = ended.start
         jumped = true
         continue
       }
-      done = true
-      start = i + 1
+      open.pop()
+      if (!open.length) floor = i + 1
     }
     if (bar.jump) {
       navigated = true
