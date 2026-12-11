@@ -123,7 +123,9 @@ client), all through one endpoint and, for the web, one native port.
   welcomed the shell header shows "Outside AI connected: <name>" with Disconnect, which
   sends `bye { reason: 'disconnect' }` to every session, ends their runs and forgets the
   approvals (`approvals last the page load: a new page asks again, and disconnect forgets
-them`).
+them`). A page the browser keeps in its back/forward cache counts as a new load when it is
+  shown again: leaving it (`pagehide`) closes the bridge, which forgets every answer, so a
+  page restored from that cache asks again (same test).
 
 ### Hop B: local socket
 

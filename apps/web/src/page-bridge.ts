@@ -375,6 +375,8 @@ export function createPageBridge(options: PageBridgeOptions): PageBridge {
     },
     close() {
       for (const session of [...sessions.values()]) end(session)
+      // a page restored from the back/forward cache is a new load (browser-bridge.md, Approval)
+      answers.clear()
     },
     release(reason) {
       for (const session of [...sessions.values()])
