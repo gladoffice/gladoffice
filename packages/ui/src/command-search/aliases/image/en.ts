@@ -55,9 +55,13 @@ export default {
   // Filter
   'image.filter.liquify': 'warp, push, distort, reshape, slim',
   'image.filter.gaussianBlur': 'blur, soften, smooth, defocus',
+  'image.filter.blurBackground':
+    'bokeh, portrait blur, portrait mode, depth of field, background blur, lens blur, blur behind subject',
   'image.filter.unsharpMask': 'sharpen, sharpness, crisp, detail',
   'image.filter.addNoise': 'grain, film grain, noise',
   'image.filter.reduceNoise': 'denoise, noise reduction, smooth, clean up',
+  'image.filter.removeScratches':
+    'dust, scratches, specks, spots, despeckle, old photo, restore photo, photo repair, film scan, scanned print',
   'image.filter.smartDenoise':
     'ai denoise, denoise, noise reduction, remove noise, remove grain, high iso, low light, night photo',
   'image.filter.colorize':

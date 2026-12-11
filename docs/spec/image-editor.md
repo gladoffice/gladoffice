@@ -2086,7 +2086,9 @@ Two photo fixes of the Beta plan (`docs/research/beta-plans/photo-ai.md`, rows 2
 need no new model: Blur Background uses the shipped cut-out model, Remove Scratches & Dust is
 classical image analysis plus the existing Content-aware fill. Both are Filter menu rows
 beside their classical twins, dialogs with Preview, OK as one undo step on the active layer
-inside the selection, and `image_apply` ops.
+inside the selection, and `image_apply` ops. Search commands also finds them by their aliases
+(bokeh, portrait blur, depth of field; dust, scratches, old photo, film scan), English in every
+language until their translation.
 
 - **Blur Background…** (`data-pe-command-blurBackground`, right after Gaussian blur): the
   cut-out model (Select subject's worker, notice and download share; its Cancel and Escape
@@ -2161,6 +2163,9 @@ drawn in code with scripted damage, `tests/damaged-photo.ts`):
 - `the new rows follow Gaussian blur and Reduce noise; removeScratches is a filter op without showMask`
 - CLI (`packages/cli/tests/image-photo-fixes.test.ts`): `image apply removes scratches from a file`,
   `image apply blurs the background with the cut-out model`
+- E2E (`e2e/web/image-editor-photo-fixes.spec.ts`, Chromium): `blur background finds the subject,
+previews, applies as one undo step`, `remove scratches previews, shows the mask in the preview
+only and applies as one undo step`
 
 #### Auto adjustments (owner decision, 2026-12-10; Alpha)
 
@@ -2486,6 +2491,9 @@ dialog`
 its model`
 - (`packages/cli/tests`) `the command line runs smartDenoise with the installed model and refuses
 it without`
+- (`e2e/web/image-editor-smart-denoise.spec.ts`, Chromium, a build with the `denoise` pack)
+  `smart denoise previews, applies in the background and undoes`, `a failed model download says
+so and Try again works`
 
 ### Formats
 
