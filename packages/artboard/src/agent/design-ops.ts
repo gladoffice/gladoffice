@@ -174,9 +174,12 @@ interface DesignSummary {
 }
 
 export function describeDesign(doc: ArtboardDocument, only?: number): DesignSummary {
-  // boxes as the layout pass of apply and export places them: stored ones on a laid-out page
-  // can be stale, and a position read from them lands elsewhere (agent-editors.md, Layout ops)
-  doc = doc.pages.reduce((d, p, i) => (p.autoLayout ? relaidOut(d, i) : d), doc)
+  // boxes as the editor's layout pass places them: stored ones on a laid-out page can be
+  // stale, and a position read from them lands elsewhere (agent-editors.md, Layout ops)
+  doc = doc.pages.reduce(
+    (d, p, i) => (p.autoLayout && (only === undefined || i === only) ? relaidOut(d, i) : d),
+    doc,
+  )
   let elementCount = 0
   const count = (els: CanvasElement[]) => {
     for (const el of els) {

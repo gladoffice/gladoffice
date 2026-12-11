@@ -269,6 +269,7 @@
 
 ### Changed
 
+- `design read` (MCP `design_read`) reports the boxes of a page with auto layout as its layout places them, not as stored: on a file saved by an older version the `y` values (and sizes) of its sections and their contents can differ from before. `design apply` (MCP `design_apply`) lays out the document's auto-layout pages before its first op, so a position taken from `design read` lands where it was read; `addFormControl` with `x` or `y` and no `parent` on such a page stays where it was put.
 - `music search bach minuet` (the words not quoted) searches for every word; it used to search for the first word only.
 - Pictures saved with transparency set the colour of every fully transparent pixel to 0, so a cut-out no longer keeps the colours it hid (docs/spec/image-editor.md); a design without motion exported `--to webp` is a still WebP.
 - `design write --dry-run` says "would write" (and `design apply-template --dry-run` "would apply"); `design write`'s hint names pages for anything but a deck. The guide no longer reads a word after a range as inches (`setWordArt.style` is `n(0..11)`).
