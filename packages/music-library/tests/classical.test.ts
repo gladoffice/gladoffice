@@ -29,7 +29,9 @@ import {
   classicalMetas,
   classicalProblems,
   classicalStyles,
+  checkVerification,
   renameTracks,
+  VERIFICATIONS,
 } from '../scripts/classical'
 import { selectReadyEncodings } from '../scripts/classical-batches'
 import { partNames } from '../scripts/part-names'
@@ -481,6 +483,15 @@ describe('classical pieces', () => {
       expect(meta.description.length, meta.id).toBeLessThanOrEqual(240)
       expect(descriptions[meta.id], meta.id).toBe(meta.description)
     }
+  })
+
+  it('every classical piece says how its notes were verified', () => {
+    for (const meta of classicalMetas())
+      expect(VERIFICATIONS, meta.id).toContain(meta.verification)
+    const [meta] = classicalMetas().filter((m) => m.id === ID)
+    expect(() => checkVerification({ ...meta!, verification: undefined! })).toThrow(
+      /verification/,
+    )
   })
 
   it('classical key corrections are listed in the record and change no notes', () => {

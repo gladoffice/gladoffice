@@ -66,6 +66,17 @@ export interface ClassicalMeta extends PieceMeta {
   key?: string
   /** a sung source's verses as lyric versions, by language (Classical pieces; Import) */
   lyrics?: string[]
+  /** how the notes were verified (Classical pieces, Verification) */
+  verification: Verification
+}
+
+export const VERIFICATIONS = ['cross-checked', 'curated', 'settled', 'single-source'] as const
+export type Verification = (typeof VERIFICATIONS)[number]
+
+/** Throws when the meta does not say how its notes were verified. */
+export function checkVerification(meta: ClassicalMeta): void {
+  if (!(VERIFICATIONS as readonly string[]).includes(meta.verification))
+    throw new Error(`${meta.id}: verification must be one of ${VERIFICATIONS.join(', ')}`)
 }
 
 /** Only the two ready-encoding batches the owner ordered into the library before listening. */
@@ -230,6 +241,7 @@ export function addClassical(
     )
       throw new Error(`${meta.id}: popularity must be an integer from 0 to 100`)
     if (!meta.id.startsWith('classical-')) throw new Error(`${meta.id}: ids start with classical-`)
+    checkVerification(meta)
     if (taken.has(meta.name.trim().toLowerCase()))
       throw new Error(`${meta.id}: the name "${meta.name}" is taken`)
     const recordFile = join(PACKAGE, 'classical', `${meta.id}.repairs.json`)
