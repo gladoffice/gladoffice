@@ -159,7 +159,9 @@ test('the page knows it is the desktop app: no service worker, its own window bu
   expect(
     await page.evaluate(() => (window as { probeMaximized?: unknown[] }).probeMaximized),
   ).toContain(true)
-  await page.getByRole('button', { name: 'Restore' }).click()
+  // headless, a maximised window's buttons fall outside the page's viewport: restore it from
+  // the main process for the tests that follow
+  await launched.app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]!.unmaximize())
   await expect(page.getByRole('button', { name: 'Maximize' })).toBeVisible()
 })
 
@@ -230,7 +232,11 @@ test('an H.264 clip with AAC sound plays, from a picked file and over the app sc
   results.aacDecode = sound
   expect(sound.duration).toBeGreaterThan(0)
   // a template's clip over app://, which seeks with byte ranges
-  const clip = readdirSync(join(dist, 'templates/motion')).find((name) => name.endsWith('.mp4'))
+  // the desktop build (`app-web.mjs --desktop`) carries no templates: they load from the site
+  const motion = join(dist, 'templates/motion')
+  const clip = existsSync(motion)
+    ? readdirSync(motion).find((name) => name.endsWith('.mp4'))
+    : undefined
   if (clip) {
     const served = await play(`/templates/motion/${clip}`)
     results.appSchemePlayback = served

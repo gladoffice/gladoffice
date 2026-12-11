@@ -2,6 +2,7 @@
 // The Rust addon (gladoffice-desktop-node; docs/spec/desktop-electron.md, Rust layout): where
 // it is and the main process's own steps it offers beside the commands.
 import { join } from 'node:path'
+import { ADDON, PACKED_ADDON, engineName } from './layout'
 import type { Status, UpdatesAddon } from './updates'
 
 export interface Folders {
@@ -53,17 +54,17 @@ export interface Addon extends UpdatesAddon {
   [command: string]: unknown
 }
 
-const ENGINE = process.platform === 'win32' ? 'gladoffice-engine.exe' : 'gladoffice-engine'
+const ENGINE = engineName(process.platform)
 
 /**
- * The addon and the engine binary: beside the packaged app, or this checkout's copies
- * (`electron:addon`), never a shared cargo target's, which another branch may have built.
+ * The addon and the engine binary: where the package put them (layout.ts), or this checkout's
+ * copies (`electron:addon`), never a shared cargo target's, which another branch may have built.
  */
 export function nativeFiles(packaged: boolean, resources: string, desktop: string) {
-  const folder = packaged ? resources : join(desktop, 'electron', 'out')
+  if (packaged) return { addon: join(resources, ...PACKED_ADDON), engine: join(resources, ENGINE) }
+  const folder = join(desktop, 'electron', 'out')
   return {
-    addon:
-      (!packaged && process.env.GLADOFFICE_ADDON) || join(folder, 'gladoffice-desktop-node.node'),
+    addon: process.env.GLADOFFICE_ADDON || join(folder, ADDON),
     engine: join(folder, ENGINE),
   }
 }

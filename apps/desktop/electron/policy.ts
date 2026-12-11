@@ -58,7 +58,7 @@ export function ownOrigins(csp: string): Set<string> {
   return new Set([...csp.matchAll(/https:\/\/[^\s;]+/g)].map(([source]) => new URL(source).origin))
 }
 
-export interface Outgoing {
+interface Outgoing {
   url: string
   resourceType: string
   /** the requesting frame's origin; none for the browser's own requests and workers */

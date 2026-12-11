@@ -5,6 +5,7 @@
 //
 //   node scripts/sizes.mjs <electron-builder output dir>
 import { existsSync, lstatSync, readdirSync } from 'node:fs'
+import { listPackage, statFile } from '@electron/asar'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -65,6 +66,29 @@ export function measure(dir) {
   return rows
 }
 
+/** out/'s only files in the asar: the main process, the preload and the compute process. */
+const BUNDLES = new Set(['/out/main.cjs', '/out/preload.cjs', '/out/compute.cjs'])
+
+/**
+ * Files of each unpacked app's asar that should not be there: in out/, anything but the
+ * bundles (a development run's addon and engine, 530 MB, once were); anywhere, a file over
+ * `limit` (the largest the web build ships is about 21 MB).
+ */
+export function strayFiles(dir, limit = 60 * MB) {
+  return unpackedApps(dir).flatMap(([, , resources]) => {
+    const packed = join(resources, 'app.asar')
+    if (!existsSync(packed)) return []
+    return listPackage(packed, { isPack: false }).flatMap((path) => {
+      const entry = statFile(packed, path.slice(1), false)
+      if (!('size' in entry)) return []
+      if (path.startsWith('/out/') && !BUNDLES.has(path)) return [`${path}: not one of the bundles`]
+      return entry.size > limit
+        ? [`${path}: ${entry.size.toLocaleString('en')} B, over ${limit.toLocaleString('en')} B`]
+        : []
+    })
+  })
+}
+
 const show = (bytes) => `${(bytes / MiB).toFixed(1)} MiB (${bytes.toLocaleString('en')} B)`
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
@@ -76,5 +100,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const rows = measure(dir)
   for (const { what, bytes, budget, ok } of rows)
     console.log(`${ok ? 'ok  ' : 'OVER'} ${what}: ${show(bytes)}; budget ${show(budget)}`)
-  if (!rows.length || rows.some(({ ok }) => !ok)) process.exitCode = 1
+  const stray = strayFiles(dir)
+  for (const line of stray) console.log(`STRAY app.asar${line}`)
+  if (!rows.length || rows.some(({ ok }) => !ok) || stray.length) process.exitCode = 1
 }

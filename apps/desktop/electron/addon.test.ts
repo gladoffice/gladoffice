@@ -13,9 +13,9 @@ it("a development run loads this checkout's addon, never a shared cargo target's
   expect(files.engine.startsWith(join('/wt/apps/desktop/electron/out'))).toBe(true)
   vi.stubEnv('GLADOFFICE_ADDON', '/x/addon.node')
   expect(nativeFiles(false, '/res', '/wt/apps/desktop').addon).toBe('/x/addon.node')
-  // a packaged app takes only its own resources
+  // a packaged app takes only its own files, the addon where electron-builder unpacks it
   expect(nativeFiles(true, '/res', '/wt/apps/desktop').addon).toBe(
-    join('/res', 'gladoffice-desktop-node.node'),
+    join('/res', 'app.asar.unpacked', 'native', 'gladoffice-desktop-node.node'),
   )
 })
 
