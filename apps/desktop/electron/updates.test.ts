@@ -123,6 +123,19 @@ describe('what the review found (2026-12-11)', () => {
     await vi.waitFor(() => expect(status()).toEqual({ state: 'failed' }))
   })
 
+  it('a check during a download starts no second one', async () => {
+    const { updates, updater, settled } = setup('install', [true])
+    let release = () => {}
+    updater.downloadUpdate.mockImplementationOnce(
+      () => new Promise((done) => (release = () => done(['/c/GladOffice-linux-x86_64.AppImage']))),
+    )
+    expect((await updates.check(true)).state).toBe('downloading')
+    expect((await updates.check(false)).state).toBe('downloading')
+    expect(updater.downloadUpdate).toHaveBeenCalledOnce()
+    release()
+    await settled()
+  })
+
   it('the Store package and an apt-managed .deb never ask GitHub, not even on Check for updates', async () => {
     const { updates, updater, feed } = setup('system-updater', [])
     feed.systemManaged = true

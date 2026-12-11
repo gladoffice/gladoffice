@@ -164,6 +164,8 @@ export class Updates {
   }
 
   private download(version: string, restart: boolean): Status {
+    // a second flow would take the first one's verified flags for its own unverified file
+    if (this.downloading) return { state: 'downloading', version }
     this.downloading = true
     void this.fetchAndVerify(version, restart)
     return this.set({ state: 'downloading', version })
