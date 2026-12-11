@@ -1,0 +1,131 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * The MusicXML pack (docs/spec/music-library.md, MusicXML pack):
+ *
+ *   bun scripts/classical-scores.ts
+ *
+ * A piece's score file is its source MusicXML with the identification rewritten (the
+ * piece's name, composer, rights and what changed); `scores/` holds one `.mxl` per piece and
+ * the whole pack as a zip, and `classical/scores.json` lists them for the catalogue.
+ */
+import { createHash } from 'node:crypto'
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { zipSync, strToU8 } from 'fflate'
+import { musicXmlText, type MusicDoc } from '@gladoffice/music-core'
+import { escapeMarkup as x } from '@gladoffice/platform/escape'
+import { CLASSICAL_LICENSE } from './classical-batches'
+import { PACKAGE } from './names'
+
+export interface ScoreIdentity {
+  title: string
+  composer: string
+  rights: string
+  /** YYYY-MM-DD */
+  date: string
+  /** the source and what changed */
+  description: string
+}
+
+export const PACK_ZIP = 'gladoffice-classical-musicxml.zip'
+const ROOT = 'score.musicxml'
+// fixed times keep a rebuilt pack byte for byte the same
+const MTIME = new Date('2026-12-11T00:00:00Z')
+
+const CONTAINER = `<?xml version="1.0" encoding="UTF-8"?>
+<container><rootfiles><rootfile full-path="${ROOT}" media-type="application/vnd.recordare.musicxml+xml"/></rootfiles></container>
+`
+
+/** The source MusicXML (plain or `.mxl`) as a pack file with the piece's identification. */
+export async function scoreFile(input: Uint8Array, identity: ScoreIdentity): Promise<Uint8Array> {
+  const text = await musicXmlText(input)
+  const open = /<score-partwise\b[^>]*>/.exec(text)
+  const partList = text.indexOf('<part-list')
+  if (!open || partList < 0) throw new Error('Not a partwise MusicXML score')
+  const head = text.slice(open.index + open[0].length, partList)
+  // the encoder's declarations of what the file writes stay true
+  const supports = head.match(/<supports\b[^>]*\/>/g) ?? []
+  const kept = head
+    .replace(/<work>[\s\S]*?<\/work>/, '')
+    .replace(/<movement-number>[\s\S]*?<\/movement-number>/, '')
+    .replace(/<movement-title>[\s\S]*?<\/movement-title>/, '')
+    .replace(/<identification>[\s\S]*?<\/identification>/, '')
+  const identification =
+    `\n  <work><work-title>${x(identity.title)}</work-title></work>` +
+    `\n  <movement-title>${x(identity.title)}</movement-title>` +
+    `\n  <identification>` +
+    `<creator type="composer">${x(identity.composer)}</creator>` +
+    `<rights>${x(identity.rights)}</rights>` +
+    `<encoding><software>GladOffice</software><encoding-date>${identity.date}</encoding-date>` +
+    `<encoding-description>${x(identity.description)}</encoding-description>${supports.join('')}</encoding>` +
+    `</identification>`
+  const score =
+    text.slice(0, open.index + open[0].length) + identification + kept + text.slice(partList)
+  return zipSync(
+    { 'META-INF/container.xml': strToU8(CONTAINER), [ROOT]: strToU8(score) },
+    { mtime: MTIME, level: 9 },
+  )
+}
+
+/** Whether two scores hold the same notes in every bar of every track. */
+export function sameNotes(a: MusicDoc, b: MusicDoc): boolean {
+  const notes = (doc: MusicDoc) =>
+    JSON.stringify([doc.form, doc.sections.map((s) => s.bars.map((bar) => bar.notes))])
+  return notes(a) === notes(b)
+}
+
+export interface ScoreIndex {
+  license: string
+  /** piece id → its score file */
+  scores: Record<string, { bytes: number; sha256: string; route: 'source' | 'cluster' | 'export' }>
+}
+
+/** Writes the whole pack and `classical/scores.json` from the `.mxl` files in `scores/`. */
+export function writePack(root = PACKAGE, routes: Record<string, ScoreIndex['scores'][string]['route']> = {}): ScoreIndex {
+  const folder = join(root, 'scores')
+  const ids = existsSync(folder)
+    ? readdirSync(folder)
+        .filter((f) => f.endsWith('.mxl'))
+        .map((f) => f.slice(0, -4))
+        .sort()
+    : []
+  const old: ScoreIndex | null = existsSync(join(root, 'classical', 'scores.json'))
+    ? JSON.parse(readFileSync(join(root, 'classical', 'scores.json'), 'utf8'))
+    : null
+  const index: ScoreIndex = { license: CLASSICAL_LICENSE, scores: {} }
+  const files: Record<string, [Uint8Array, { mtime: Date; level: 0 }]> = {}
+  const lines: string[] = []
+  for (const id of ids) {
+    const bytes = new Uint8Array(readFileSync(join(folder, `${id}.mxl`)))
+    const route = routes[id] ?? old?.scores[id]?.route ?? 'source'
+    index.scores[id] = {
+      bytes: bytes.length,
+      sha256: createHash('sha256').update(bytes).digest('hex'),
+      route,
+    }
+    // already compressed: stored as it is
+    files[`${id}.mxl`] = [bytes, { mtime: MTIME, level: 0 }]
+    const meta = JSON.parse(readFileSync(join(root, 'classical', `${id}.json`), 'utf8'))
+    lines.push(`${id}.mxl\t${meta.name}\t${meta.composer ?? ''}`)
+  }
+  const readme = [
+    'GladOffice classical scores (MusicXML)',
+    '',
+    'The compositions are in the public domain. Each file is the source encoding the',
+    "GladOffice music library piece was made from; its identification names the source and its",
+    'licence (CC0 or public domain). Changes by GladOffice are dedicated to the public domain',
+    'under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/).',
+    '',
+    ...lines,
+    '',
+  ].join('\n')
+  files['README.txt'] = [strToU8(readme), { mtime: MTIME, level: 0 }]
+  writeFileSync(join(folder, PACK_ZIP), zipSync(files))
+  writeFileSync(join(root, 'classical', 'scores.json'), `${JSON.stringify(index, null, 2)}\n`)
+  return index
+}
+
+if (import.meta.main) {
+  const index = writePack()
+  console.log(`Scores: ${Object.keys(index.scores).length}`)
+}

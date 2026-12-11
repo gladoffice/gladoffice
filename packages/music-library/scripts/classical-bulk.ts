@@ -1,0 +1,190 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * The cross-checked bulk import (docs/spec/music-library.md, Cross-checked bulk import):
+ *
+ *   bun scripts/classical-bulk.ts [--jobs <file>] [--source <dir>]
+ *
+ * Each job names a decided piece: its meta, its primary encoding and the encodings that
+ * verify it. A piece that passes is written as its MusicXML pack file (`scores/<id>.mxl`),
+ * the `.gladmusic` made from that file (`<source>/bulk1/`), and `classical/<id>.json` and
+ * `.repairs.json`; one that does not is listed as held with the reason. Then
+ * `classical.ts --only <ids>` adds the taken pieces to the library.
+ */
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import {
+  checkScore,
+  explainHarmless,
+  importMusicXml,
+  parseMusicFile,
+  serialize,
+  type FreeLicense,
+  type MusicDoc,
+} from '@gladoffice/music-core'
+import { CLASSICAL_SOURCE, type ClassicalMeta, type Verification } from './classical'
+import { CLASSICAL_LICENSE, derivedMoods } from './classical-batches'
+import { crossCheck } from './cross-check'
+import { PACKAGE } from './names'
+import { scoreFile, sameNotes, type ScoreIdentity } from './classical-scores'
+
+/** One encoding of the movement: the primary, or one that verifies it. */
+export interface BulkEncoding {
+  /** the MusicXML or `.mxl` on disk */
+  file: string
+  corpus: 'pdmx' | 'openscore-lieder' | 'openscore-quartets' | 'hauptstimme'
+  url: string
+  license: FreeLicense
+  /** the corpus, score id, title and archive path */
+  edition: string
+}
+
+export interface BulkJob
+  extends Omit<ClassicalMeta, 'from' | 'license' | 'moods' | 'uses' | 'loopable'> {
+  work: string
+  composer: string
+  composerDied: number
+  /** the year of first publication, or the latest year it is known to have been published by */
+  published: number
+  primary: BulkEncoding
+  /** cross-checked: the agreeing encoding; settled: the near pair and the third */
+  checks: BulkEncoding[]
+}
+
+const CURATED = new Set<BulkEncoding['corpus']>(['openscore-lieder', 'openscore-quartets', 'hauptstimme'])
+const NEAR = 0.95
+
+const read = async (encoding: BulkEncoding) =>
+  importMusicXml(new Uint8Array(readFileSync(encoding.file)))
+
+/**
+ * Why the job's verification does not hold, or none: the evidence the tier needs
+ * (Cross-checked bulk import, Verification tiers).
+ */
+export async function verificationProblem(job: BulkJob, doc: MusicDoc): Promise<string | null> {
+  const tier: Verification = job.verification
+  const others = await Promise.all(job.checks.map(async (c) => (await read(c)).doc))
+  if (tier === 'curated')
+    return CURATED.has(job.primary.corpus) ? null : `${job.primary.corpus} is not a curated corpus`
+  if (tier === 'single-source') return job.checks.length ? 'single-source with checks' : null
+  if (tier === 'cross-checked') {
+    const check = others[0] ? crossCheck(doc, others[0]) : null
+    if (!check) return 'cross-checked without a second encoding'
+    return check.agree ? null : `differs from the second encoding in bars ${check.bars.join(', ')}`
+  }
+  const [near, third] = others.map((other) => crossCheck(doc, other))
+  if (!near || !third) return 'settled without a near pair and a third encoding'
+  if (near.shared < NEAR) return `the pair shares ${(near.shared * 100).toFixed(1)} % of its notes`
+  // every bar the pair differs in is one where the third agrees with the primary
+  const open = near.bars.filter((bar) => third.bars.includes(bar))
+  return open.length ? `no majority in bars ${open.join(', ')}` : null
+}
+
+export interface BulkResult {
+  taken: string[]
+  held: { id: string; why: string }[]
+}
+
+/** Imports every job that passes; writes nothing for a held one. */
+export async function importBulk(
+  jobs: BulkJob[],
+  source = CLASSICAL_SOURCE,
+  root = PACKAGE,
+  today = new Date().toISOString().slice(0, 10),
+): Promise<BulkResult> {
+  const result: BulkResult = { taken: [], held: [] }
+  for (const job of jobs) {
+    const hold = (why: string) => result.held.push({ id: job.id, why })
+    const original = await read(job.primary)
+    const report = explainHarmless(original.report)
+    const open = report.filter((d) => !d.explained?.trim())
+    if (open.length) {
+      hold(`unexplained: ${[...new Set(open.map((d) => d.what.replace(/^\[measure [^\]]*\] /, '')))].join('; ')}`)
+      continue
+    }
+    const issues = checkScore(parseMusicFile(serialize(original.doc)))
+    if (issues.length) {
+      hold(`check: ${[...new Set(issues.map((i) => i.code))].join(', ')}`)
+      continue
+    }
+    const problem = await verificationProblem(job, original.doc)
+    if (problem) {
+      hold(problem)
+      continue
+    }
+    const identity: ScoreIdentity = {
+      title: job.name,
+      composer: job.composer,
+      rights: `Public domain composition. Encoding: ${job.primary.license === 'CC0' ? 'CC0 1.0' : 'public domain'}, ${job.primary.url}. Changes by GladOffice: CC0 1.0.`,
+      date: today,
+      description: `${job.primary.edition}. Changes: the identification only.`,
+    }
+    const pack = await scoreFile(new Uint8Array(readFileSync(job.primary.file)), identity)
+    const imported = await importMusicXml(pack)
+    if (!sameNotes(imported.doc, original.doc)) {
+      hold('the pack file does not import to the same notes')
+      continue
+    }
+    const from = `bulk1/${job.id.replace(/^classical-/, '')}.gladmusic`
+    const doc: MusicDoc = {
+      ...imported.doc,
+      meta: {
+        ...imported.doc.meta,
+        title: job.name,
+        ...(job.primary.license === 'CC0' ? { license: 'CC0-1.0' } : { licenseText: 'Public domain' }),
+        source: job.primary.url,
+        transcription: {
+          edition: job.primary.edition,
+          deviations: explainHarmless(imported.report),
+          ...(job.checks.length
+            ? { others: job.checks.map((c) => ({ url: c.url, edition: c.edition, license: c.license })) }
+            : {}),
+        },
+      },
+    }
+    const write = (path: string, bytes: string | Uint8Array) => {
+      mkdirSync(dirname(path), { recursive: true })
+      writeFileSync(path, bytes)
+    }
+    write(join(root, 'scores', `${job.id}.mxl`), pack)
+    write(join(source, from), serialize(doc))
+    const { primary, checks, composerDied, published, ...meta } = job
+    const classical: ClassicalMeta & { license: string } = {
+      license: CLASSICAL_LICENSE,
+      ...meta,
+      moods: derivedMoods(doc),
+      uses: ['background', 'study'],
+      loopable: false,
+      from,
+    }
+    write(join(root, 'classical', `${job.id}.json`), `${JSON.stringify(classical, null, 2)}\n`)
+    const record = {
+      license: CLASSICAL_LICENSE,
+      work: job.work,
+      composer: job.composer,
+      composerDied,
+      firstPublished: published,
+      batch: 'bulk1 (owner decisions 2026-12-11)',
+      verification: job.verification,
+      source: primary,
+      checks,
+      presentation: [],
+    }
+    write(join(root, 'classical', `${job.id}.repairs.json`), `${JSON.stringify(record, null, 2)}\n`)
+    result.taken.push(job.id)
+  }
+  return result
+}
+
+if (import.meta.main) {
+  const args = process.argv.slice(2)
+  const option = (name: string, fallback: string) => {
+    const at = args.indexOf(name)
+    return at >= 0 ? args[at + 1]! : fallback
+  }
+  const source = option('--source', CLASSICAL_SOURCE)
+  const jobsFile = option('--jobs', join(source, 'bulk1', 'jobs.json'))
+  if (!existsSync(jobsFile)) throw new Error(`No jobs file ${jobsFile}`)
+  const result = await importBulk(JSON.parse(readFileSync(jobsFile, 'utf8')), source)
+  writeFileSync(join(dirname(jobsFile), 'result.json'), JSON.stringify(result, null, 1))
+  console.log(`Taken ${result.taken.length}, held ${result.held.length}`)
+}
