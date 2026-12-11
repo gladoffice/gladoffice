@@ -1482,7 +1482,11 @@ content"`) and the `--content` help
     without a role that repeat beside each other on a template page (a menu's
     name-and-price rows, a process's steps) are cards too. While the page has a card
     slot of a role, an entry's text never takes a slot of that role outside the cards,
-    so an item's name never becomes a section heading.
+    so an item's name never becomes a section heading. A card left without text goes
+    with the divider that is clearly its own: a line next after it in the stack, within
+    its width and below it by less than its height (a menu's rule under each dish); a
+    wider or farther line stays (`write_content removes the divider under a menu row it
+leaves unused`).
   - **An entry stays together** (trial 2026-12-11). Once one text of an entry has a
     slot, the entry's other texts take a free slot of the same card; with no card, the
     nearest free slot of their role chain (best role first), never a second slot of the
