@@ -534,12 +534,12 @@ export function applyAiPivotAdd(
       )
   }
 
-  // value columns' numFmt covers the data rows only (no header, no grand total)
-  const dataHeight = height - 2
+  // a value's numFmt covers its data rows and grand total, as Excel formats them
+  const dataHeight = height - layout.headerRows
   for (const { columnOffset, format } of layout.numberFormats) {
     if (dataHeight <= 0) break
     const colIdx = anchor.column + columnOffset
-    const startR = anchor.row + 1
+    const startR = anchor.row + layout.headerRows
     const rangeStr = `${columnLabel(colIdx)}${startR + 1}:${columnLabel(colIdx)}${startR + dataHeight}`
     applyFormatPatchToRange(targetSheet.getRange(rangeStr), { numberFormat: format })
   }

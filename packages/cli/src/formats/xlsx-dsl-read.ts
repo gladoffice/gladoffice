@@ -413,8 +413,13 @@ function fillSpec(fill: FillPatch): FillSpec {
 export function describeError(err: unknown): string {
   if (err && typeof err === 'object' && 'issues' in err) {
     const issues = (err as { issues: { path: (string | number)[]; message: string }[] }).issues
+    // every op is rehearsed alone, so operations.0 is the position in that one-op batch, not the caller's
     return issues
-      .map((i) => `${i.path.join('.') || 'batch'}: ${sheetOpDiagnostic(i.message)}`)
+      .map((i) => {
+        const path =
+          i.path[0] === 'operations' && typeof i.path[1] === 'number' ? i.path.slice(2) : i.path
+        return `${path.join('.') || (i.path.length ? 'op' : 'batch')}: ${sheetOpDiagnostic(i.message)}`
+      })
       .join('; ')
   }
   return sheetOpDiagnostic(err instanceof Error ? err.message : String(err))

@@ -67,9 +67,8 @@ it('sheet apply writes icon sets and scale thresholds that survive a later batch
   for (const xml of expected) expect(after).toContain(xml)
 
   const read = await run(['sheet', 'read', file, '--json'])
-  expect(read.json().detail.features ?? read.json().detail.sheets?.[0]?.features).toMatchObject({
-    conditionalFormats: 3,
-  })
+  const features = read.json().detail.features ?? read.json().detail.sheets?.[0]?.features
+  expect(features.conditionalFormats).toHaveLength(3)
 })
 
 it('sheet apply refuses an icon set with the wrong number of thresholds', async () => {

@@ -295,6 +295,53 @@ and columns`.
 - `apps/sheets/tests/shared-agent-ops.test.ts` (the editor's outline and subtotal ops, now on
   the shared rules).
 
+### Pivot cells, sheet references and op errors
+
+From the documents-and-sheets trial (2026-12-11). No feature switch: these fix existing ops.
+
+- **Pivot cells as Excel lays them out.** `addPivot` writes its cached cells where Excel and
+  LibreOffice put them when they refresh the pivot, so a refresh moves nothing and a chart on
+  the pivot's cells keeps its range (`buildPivotLayout`, shared by the editor and the CLI).
+  Without a column field: one header row (row fields, then `Sum of …` per value). With column
+  fields: a first row holding the value caption (`Sum of Actual`) and the column field names
+  from the first data column on, then one row per column level, the last of them with the row
+  field names, then the data. The definition says the same: `<location>` covers exactly those
+  cells, `firstHeaderRow` is 1 (0 when several values and no column field put the value
+  captions in the header row), `firstDataRow` is the number of header rows and
+  `firstDataCol` the number of row-label columns. With one row field (compact layout) the
+  definition carries `rowHeaderCaption` and `colHeaderCaption` with the field names, so Excel
+  shows the same words where it would say Row Labels and Column Labels.
+- **Pivot number format.** A value's `numFmt` is applied to every value cell of the pivot,
+  grand totals included, with or without a column field.
+- **References to another sheet.** `addPivot.sourceRange` and a `listRef` data validation's
+  `range` take `Sheet!A1:E10` and `'Sheet name'!A1:E10`. The pivot reads its source from that
+  sheet (a sheet named both ways must agree with the op's `sheet`); the list keeps the sheet in
+  its formula. A malformed reference is refused in words (`expected a cell or range such as
+A1:E10 or Sheet!A1:E10`), never with the pattern the check uses.
+- **Pivots next to layout ops.** A new pivot pins its source and output coordinates, so a batch
+  that adds one refuses only ops that insert or delete rows or columns on either of its sheets
+  (and sheet adds, deletes, renames and moves). Column widths, row heights, merges, hiding and
+  panes ride in the same batch. The refusal names both ops by their index.
+- **Errors point at the right op and the likely fix.** A failure carries the index of the op
+  the caller sent, never the position inside a one-op rehearsal (`ops[3]`, not
+  `operations.0`). `sheet_not_found` adds `did_you_mean` (`Expense` → `Expenses`) to the
+  failure and the message. An unknown op name gets `did_you_mean` by spelling, or by the
+  common name it stands for (`setNumberFormat` → `formatRange`, `setHeading` →
+  `applyCellStyle`); the typo helper is the one in `@gladoffice/platform/op-catalog`.
+- **`sheet read` lists conditional formats.** `features.conditionalFormats` is a list of rules,
+  each `{ range, type, operator?, formulas?, text?, colors?, iconSet?, style? }` (`style` in the words
+  `--formats` uses: bold, fillColor, fontColor, …), instead of a count.
+
+Acceptance (test names):
+
+- `packages/xlsx-gateway/tests/pivot-layout-excel.test.ts › a pivot with a column field has
+the caption row Excel writes`, `the location and first rows match the baked cells`.
+- `packages/cli/tests/xlsx-trial-ops.test.ts › addPivot writes cells a refresh does not move`,
+  `addPivot applies numFmt to every value cell`, `addPivot and listRef take a sheet-qualified
+range`, `a malformed range is refused in words`, `addPivot rides with column widths and
+names the op that moves rows`, `sheet not found and unknown ops suggest the closest name`,
+  `a failure names the op the caller sent`, `sheet read lists conditional format rules`.
+
 ### Chart axes
 
 Ships in Alpha (owner decision, 2026-11-19); no feature switch, it widens an existing op.

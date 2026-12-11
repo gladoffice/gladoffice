@@ -48,16 +48,26 @@ const withinGridColumn = (label: string): boolean => {
   }
 }
 
+// GladOffice: the messages say what is expected; zod's default prints the pattern
 const cellAddressSchema = z
   .string()
-  .regex(/^[A-Z]{1,3}[1-9][0-9]{0,6}$/)
+  .regex(/^[A-Z]{1,3}[1-9][0-9]{0,6}$/, 'expected a cell such as B2')
   .refine(withinGrid, 'Address is outside the worksheet grid (XFD1048576)')
+const CELL_RANGE = /^[A-Z]{1,3}[1-9][0-9]{0,6}(:[A-Z]{1,3}[1-9][0-9]{0,6})?$/
 const cellRangeSchema = z
   .string()
-  .regex(/^[A-Z]{1,3}[1-9][0-9]{0,6}(:[A-Z]{1,3}[1-9][0-9]{0,6})?$/)
+  .regex(CELL_RANGE, 'expected a cell or range such as A1:E10')
   .refine(
     (range) => range.split(':').every(withinGrid),
     'Range is outside the worksheet grid (XFD1048576)',
+  )
+/// GladOffice: a range that may name its sheet (`Sheet!A1:E10`, `'Sheet name'!A1:E10`), for
+/// fields kept as formula text
+const sheetRangeSchema = z
+  .string()
+  .refine(
+    (ref) => ref.lastIndexOf('!') !== 0 && CELL_RANGE.test(ref.slice(ref.lastIndexOf('!') + 1)),
+    'expected a cell or range such as A1:E10 or Sheet!A1:E10',
   )
 const columnLabelSchema = z
   .string()
@@ -883,8 +893,8 @@ export const dvRuleSchema = z
     }),
     z.object({
       kind: z.literal('listRef'),
-      /** range whose cell values form the dropdown options */
-      range: cellRangeSchema,
+      /** range whose cell values form the dropdown options, on this sheet or another */
+      range: sheetRangeSchema,
       showDropdown: z.boolean().optional().describe('default true: the in-cell dropdown'),
       ...dvOptions,
     }),
