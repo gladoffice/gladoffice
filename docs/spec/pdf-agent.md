@@ -601,6 +601,9 @@ PDF guide names OCR once and guide search finds the OCR route`,
   `language data is downloaded from our own site, checked and cached`,
   `language data whose SHA-256 differs is refused and not kept`,
   `GLADOFFICE_TESSDATA_DIR reads the language data offline`;
+  `OCR runs after the Docs ops installed a DOM in the same process` (`ocr-node-dom.test.ts`:
+  tesseract.js takes itself for a browser when it loads beside a `document`, so the command
+  line loads it with that global out of sight);
   `the pinned language data hashes match the shipped files`
   (`apps/pdf/tests/engine/tessdata-pins.test.ts`).
 

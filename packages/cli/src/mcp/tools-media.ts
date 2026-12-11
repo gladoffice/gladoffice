@@ -81,13 +81,15 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     readOnly: true,
     images: true,
     description:
-      'An image as text: size, layers (index from the bottom), selection, history, preview PNG path (part preview attaches it).',
+      'An image as text: size, layers (index from the bottom), selection, history, preview PNG path (part preview attaches it); ocr: its text, each word with a pixel box.',
     positionals: [{ key: 'file', description: 'path of the image' }],
     options: [
       {
         key: 'part',
         choices: ['layers', 'selection', 'history', 'pixels', 'preview'],
       },
+      { key: 'ocr', kind: 'boolean', description: 'recognize the text (OCR) instead' },
+      { key: 'ocr_lang', option: 'ocr-lang', description: 'OCR languages: eng+deu (eng)' },
     ],
   },
   {

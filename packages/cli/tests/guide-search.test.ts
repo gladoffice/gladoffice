@@ -86,9 +86,14 @@ it('the PDF guide names OCR once and guide search finds the OCR route', async ()
   const group = await run(['guide', 'pdf', 'forms'])
   expect(group.stdout).not.toMatch(ocrSentence)
   const { matches } = await search('ocr scanned pdf')
-  expect(matches[0]).toMatchObject({ domain: 'pdf', guide: 'guide("pdf", "ocr")' })
+  // the op itself first, then the route topic
+  expect(matches.slice(0, 2)).toMatchObject([
+    { domain: 'pdf', op: 'pdf_ocr' },
+    { domain: 'pdf', guide: 'guide("pdf", "ocr")' },
+  ])
   const topic = await run(['guide', 'pdf', 'ocr'])
-  expect(topic.stdout).toContain('OCR needs the GladOffice app open')
+  expect(topic.stdout).toContain('{"op":"pdf_ocr"}')
+  expect(topic.stdout).not.toContain('live_tab_execute')
 })
 
 it('returns an empty result with a hint to run guide without arguments', async () => {

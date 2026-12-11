@@ -4,6 +4,7 @@
  * (docs/spec/pdf-agent.md, Command line and MCP): the in-app tools' own definitions
  * (`@gladoffice/pdf/headless`).
  */
+import { TESSDATA_SHA256 } from '@gladoffice/ocr/tessdata'
 import { pdfOpCatalogBody } from '@gladoffice/pdf/headless'
 import {
   groupExamples,
@@ -29,13 +30,14 @@ const INTRO = [
 ]
 
 const IN_APP =
-  "Text recognition (OCR) of scanned pages and removing an image's background run in the app: with the PDF open in a GladOffice tab, connect with `live_connect` and call `live_tab_execute` with the editor's OCR or image cut-out tool (`live_tab_inspect` lists the tab's tools and their fields). `gladoffice guide pdf ocr` gives the route for a scanned PDF."
+  "Text recognition (OCR) of scanned pages runs here: `pdf_ocr` adds a searchable text layer, and `convert` to docx, pptx or txt recognizes scanned pages first (`gladoffice guide pdf ocr`). Removing an image's background runs in the app: with the PDF open in a GladOffice tab, connect with `live_connect` and call `live_tab_execute` with the editor's image cut-out tool (`live_tab_inspect` lists the tab's tools and their fields)."
 
-/** `guide pdf ocr`: a scanned PDF's route to text (docs/spec/pdf-agent.md, Not headless yet). */
+/** `guide pdf ocr`: a scanned PDF's route to text (docs/spec/pdf-agent.md, OCR without the app). */
 export const PDF_OCR_GUIDE = [
-  'OCR of a scanned PDF: recognize the text of scanned pages (pictures with no text layer) so they can be searched, copied and converted.',
-  '`pdf read` says `empty_reason: "scan"` for such a page, and `convert --to txt` warns `no_text_layer`. The command line has no OCR: OCR needs the GladOffice app open, with the PDF in a tab.',
-  "With the app open: `live_connect`, then `live_tab_execute` with the PDF editor's tool `pdf_ocr` (`live_tab_inspect` lists its fields, such as the languages). Save the PDF in the app, then `pdf read` or `convert` it again.",
+  'OCR of a scanned PDF: recognize the text of scanned pages (pictures with no text layer) so they can be searched, copied and converted. It runs here, in this process; no app or browser is needed.',
+  '`pdf read` says `empty_reason: "scan"` for such a page. `pdf apply` with `{"op":"pdf_ocr"}` (optional `pages`, `languages` such as ["deu","eng"], at most three) adds an invisible text layer placed over the words; `pdf read` then gives the text and `--find` finds it.',
+  "`convert` of a scanned PDF to docx, pptx or txt recognizes its scanned pages first; `--ocr-lang eng+deu` picks the languages (default eng), `--ocr-lang none` turns it off. `image read <picture> --ocr` gives a picture's text with word boxes.",
+  `Languages: ${Object.keys(TESSDATA_SHA256).join(', ')}. Each language's data (0.4-3 MB) downloads once from gladoffice.com, is checked against its pinned SHA-256 and kept in the cache folder; offline, set GLADOFFICE_TESSDATA_DIR to a folder with the <lang>.traineddata.gz files.`,
 ].join('\n')
 
 /** A field's range or choices and its description, from its schema. */

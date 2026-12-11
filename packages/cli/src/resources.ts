@@ -115,6 +115,17 @@ export function ocrHelperPath(): string | null {
   return helper && existsSync(helper) ? helper : null
 }
 
+/** tesseract.js's Node worker build.mjs bundles into `dist/ocr/` with its core; undefined in the sources, which use the package's own. */
+export function ocrWorkerPath(): string | undefined {
+  return firstExisting([join(scriptDir(), 'ocr', 'worker.cjs')]) ?? undefined
+}
+
+/** The checkout's OCR language files (`apps/pdf/assets/tessdata`); null in the package. */
+export function checkoutTessdataDir(): string | null {
+  const root = workspaceRoot()
+  return root ? firstExisting([join(root, 'apps', 'pdf', 'assets', 'tessdata')]) : null
+}
+
 /** skills/<name>/SKILL.md as shipped beside the bundle or in the checkout. */
 export function bundledSkillPath(name = 'gladoffice'): string | null {
   const root = workspaceRoot()

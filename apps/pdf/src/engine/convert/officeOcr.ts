@@ -8,6 +8,8 @@ import { ocrPages, type OcrAssets } from '../ocr';
 interface OfficeOcrOptions {
   assets: OcrAssets;
   langs?: string[];
+  /** an encrypted source's; the copy comes back without its security */
+  password?: string;
   onProgress?: (page: number, total: number) => void;
 }
 
@@ -16,7 +18,7 @@ export async function prepareOfficePdf(
   bytes: Uint8Array,
   options: OfficeOcrOptions,
 ): Promise<Uint8Array> {
-  const doc = await PdfDocument.open(bytes);
+  const doc = await PdfDocument.open(bytes, options.password);
   try {
     const pages: number[] = [];
     for (let page = 0; page < doc.pageCount; page++) {

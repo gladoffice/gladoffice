@@ -6,6 +6,7 @@
  * failure and nothing else.
  */
 import { didYouMean, unknownFieldOf, type OpFailure } from '@gladoffice/platform/op-catalog';
+import type { OcrAssets } from '@gladoffice/ocr';
 import { saveDocument } from '../app/document/saveDocument';
 import { fieldFillProblem } from '../app/ai/form-fill';
 import { schemaProblem } from '../app/ai/op-schema';
@@ -80,6 +81,8 @@ export interface PdfApplyEnv {
   encodeJpeg?: JpegEncoder;
   /** The author of new notes, markup and replies; "AI" when absent. */
   author?: string;
+  /** `pdf_ocr`'s recognizer files for `langs`, fetched on first use; absent, the op is refused. */
+  ocrAssets?(langs: string[]): Promise<OcrAssets>;
 }
 
 /** The fields whose scripts a headless fill leaves unrun, as `name (calculation)`. */
@@ -262,6 +265,25 @@ const EXECUTORS: Partial<Record<string, Executor>> = {
       message: `op ${out.index}: the compressed PDF was not smaller; kept it as it was`,
     });
     return `kept the PDF (${before.length} bytes): compressing did not make it smaller`;
+  },
+  async pdf_ocr(input, state, env) {
+    if (!env.ocrAssets) throw new Rejected('text recognition is not available here');
+    const langs = (input.languages as string[] | undefined) ?? ['eng'];
+    const pages = input.pages
+      ? indexes(input.pages as number[], state.doc.pageCount)
+      : Array.from({ length: state.doc.pageCount }, (_, i) => i);
+    // the caller may load the recognizer its own way first (the command line under jsdom)
+    const assets = await env.ocrAssets(langs);
+    const { ocrPages } = await import('../engine/ocr');
+    const r = await ocrPages(state.doc, pages, {
+      assets,
+      langs,
+      skipPagesWithText: input.skipPagesWithText !== false,
+    });
+    if (!r.pagesProcessed)
+      return `nothing changed: ${plural(r.pagesSkipped, 'page')} already had text`;
+    state.edited = true;
+    return `recognized ${plural(r.words, 'word')} on ${plural(r.pagesProcessed, 'page')}${r.pagesSkipped ? `; ${plural(r.pagesSkipped, 'page')} already had text` : ''}${r.pagesFailed ? `; ${plural(r.pagesFailed, 'page')} could not be read` : ''}`;
   },
   async pdf_pages_insert_file(input, state, env) {
     const { doc } = state;

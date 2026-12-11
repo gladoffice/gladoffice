@@ -13,6 +13,7 @@
       "default": "./src/picture-pdf.ts"
     },
     "./headless": "./src/headless/index.ts",
+    "./ocr": "./src/headless/ocr.ts",
     "./html-pdf": "./src/engine/convert/html/index.ts",
     "./pdfium": "./src/engine/pdfium/module.ts",
     "./convert-browser/*": "./src/engine/convert/browser/*.ts"
