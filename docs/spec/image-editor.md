@@ -2127,9 +2127,13 @@ language until their translation.
   Max size, which holds however it curves or crosses another. Anything else is the picture's
   detail and stays; a speck lying on a scratch goes with the scratch. Specks that crowd are
   the picture's own texture (a star field, sparkle on water): a speck with at least 6 other
-  specks of its kind (light or dark) whose centres lie within 5 × Max size of its own stays.
-  Dust is sparse, so a scan that dust has covered that densely keeps it (measured: twice the
-  fixture's dust is still found at 87–98 %). The kept parts, grown
+  specks of its kind (light or dark) whose centres lie within 5 × Max size or a sixth of the
+  picture's short side, whichever is more, of its own stays. The second radius makes it hold at
+  any resolution: a large night photo's stars lie far apart in pixels but are many to the
+  frame, and that circle is about 6 % of a 4:3 frame, so a kind of speck counts as texture from
+  about 90 to the frame on. Dust is sparse, so a scan that dust has covered that densely keeps
+  it (measured: 160 × 120 with 30 specks 87–98 % found; 1600 × 1200 with 30 specks 95 %,
+  with 60 specks 80–88 %). The kept parts, grown
   by 1 px, are filled by the Content-aware
   fill (PatchMatch, `inpaint`), each group of parts within its own box (parts closer than the
   fill's margin, 2 × Max size + 16 px, share one), in the same worker. Show the mask changes
@@ -2162,7 +2166,9 @@ drawn in code with scripted damage, `tests/damaged-photo.ts`):
 - `blurBackground is an op of the cut-out model and is rejected without a subject`
 - `the detector finds at least 90 % of scripted scratch and dust pixels with at most 1 % false positives on the clean picture`
 - `the detector leaves a star field alone`: a night sky of 200 stars 1–3 px across, at most
-  1 % of the star pixels found, and scratches drawn over it still found at 90 % or more
+  1 % of the star pixels found, and scratches drawn over it still found at 90 % or more; the
+  same at 800 × 600 with 400 stars (96 % of them were found while the radius was 5 × Max size
+  alone), where 15 dust specks on the dark sky are still found at 90 % or more
 - `remove scratches and dust raises the PSNR of a damaged picture and leaves a clean one nearly as it was`
   (measured: 23.0 dB damaged, 27.8 dB repaired; the test asks for 4 dB more)
 - `show the mask paints the found pixels red in the preview only`

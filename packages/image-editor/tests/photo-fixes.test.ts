@@ -308,6 +308,12 @@ describe('Remove Scratches & Dust', () => {
       return v
     })
     expect(share(found, clear)).toBeLessThanOrEqual(0.01)
+    // a larger night photo of 400 stars: they lie far apart in pixels, yet are many to the frame
+    const big = starField(5, 800, 600, 400)
+    expect(share(findDefects(big.sky, OPTIONS), big.stars)).toBeLessThanOrEqual(0.01)
+    // sparse dust on as dark and as large a photo is still found
+    const dusty = damage(starField(5, 800, 600, 0).sky, 11, 15)
+    expect(share(findDefects(dusty.damaged, OPTIONS), dusty.dust)).toBeGreaterThanOrEqual(0.9)
   })
 
   it('remove scratches and dust raises the PSNR of a damaged picture and leaves a clean one nearly as it was', () => {

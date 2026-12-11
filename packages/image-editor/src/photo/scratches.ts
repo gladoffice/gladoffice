@@ -115,12 +115,16 @@ export function findDefects(src: Pixels, options: DefectOptions): Uint8Array {
   const isScratch = (count: number, across: number) =>
     across >= scratchLong && count / across <= size
   const shaped = (count: number, across: number) => across <= speckSide || isScratch(count, across)
-  // specks that crowd are the picture's own texture (a star field, sparkle on water); dust is sparse
-  const crowd = 5 * size
+  // specks that crowd are the picture's own texture (a star field, sparkle on water); dust is
+  // sparse. The radius follows the picture's size too: a large night photo's stars lie far
+  // apart in pixels but are still many to the frame
+  const crowd = Math.max(5 * size, Math.min(w, h) / 6)
+  const cols = Math.ceil(w / crowd) + 2
+  const cell = (x: number, y: number) =>
+    (Math.floor(y / crowd) + 1) * cols + Math.floor(x / crowd) + 1
   const mask = new Uint8Array(n)
   const mark = (parts: Part[]) => {
-    const cells = new Map<string, Part[]>()
-    const cell = (x: number, y: number) => `${Math.floor(x / crowd)},${Math.floor(y / crowd)}`
+    const cells = new Map<number, Part[]>()
     for (const p of parts) {
       if (p.across > speckSide) continue
       const key = cell(p.x, p.y)
@@ -133,8 +137,8 @@ export function findDefects(src: Pixels, options: DefectOptions): Uint8Array {
       for (let dy = -crowd; dy <= crowd; dy += crowd)
         for (let dx = -crowd; dx <= crowd; dx += crowd)
           for (const o of cells.get(cell(s.x + dx, s.y + dy)) ?? [])
-            if (o !== s && Math.hypot(o.x - s.x, o.y - s.y) <= crowd) near++
-      return near < 6
+            if (o !== s && Math.hypot(o.x - s.x, o.y - s.y) <= crowd && ++near >= 6) return false
+      return true
     }
     for (const p of parts) {
       const scratch = isScratch(p.part.length, p.across)
