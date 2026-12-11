@@ -724,9 +724,12 @@ sitemaps of the style, Help and docs folders`).
   deploys that build to Cloudflare once the owner approves it (owner decision, 2026-11-28: the
   GitHub Environment `production` with the owner as required reviewer and the two Cloudflare
   secrets; a `v*` tag in `main` only; one deploy at a time), then checks the live sites
-  against the manifest; wrangler 4.169.0 is pinned in the workflow and the deploy scripts.
+  against the manifest. Wrangler is locked with its whole dependency tree in
+  `tools/deploy/package.json` and `tools/deploy/bun.lock` (not a workspace: its own lockfile),
+  installed with `--frozen-lockfile --ignore-scripts`; the workflow and the deploy scripts
+  (`bun run wrangler`) run that copy, never `bunx`, which resolves its dependencies fresh.
 - **Deploying** is `bun run deploy` only (docs/deploy-cloudflare.md, step 8):
-  `node tools/check-deploy.mjs`, then `bunx wrangler@4.169.0 deploy -c` the style site's, the
+  `node tools/check-deploy.mjs`, then `bun run wrangler deploy -c` the style site's, the
   Help site's, the docs' and the app's wrangler file, in that order. `bun run deploy:app`,
   `deploy:styles`, `deploy:help` and `deploy:docs` deploy one Worker, each after
   `node tools/check-deploy.mjs <site>` for its own folder. The guard refuses the app's
