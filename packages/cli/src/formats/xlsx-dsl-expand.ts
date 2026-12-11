@@ -8,9 +8,8 @@ import {
 } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import type { ChangePlan, WorkbookSnapshot } from '@gladoffice/xlsx-gateway/domain/workbook.types'
 import { workbookOperationSchema } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
-import { splitSheetRef } from '@gladoffice/xlsx-gateway/domain/chart-visual'
-import { formatSheetQualifier } from '@gladoffice/xlsx-gateway/gateway/sheet-references'
 import { toEngineSheetOp } from '@gladoffice/sheets-core/op-catalog'
+import { resolveSheetRanges, SheetRefError } from '@gladoffice/sheets-core/sheet-refs'
 import { classifyOpError, RESEND } from '../op-errors'
 import { CliError, EXIT } from '../result'
 import { formulaSyntaxError } from './formula-syntax'
@@ -355,36 +354,30 @@ export function normalizeOp(
     }
     return id
   }
-  // a range on another sheet names it in the range itself (Expenses!A1:E10)
-  if (op.op === 'addPivot' && typeof op.sourceRange === 'string') {
-    const split = qualifiedRange(op.sourceRange, index, op.op, 'sourceRange')
-    if (split) {
-      const own = typeof op.sheet === 'string' ? op.sheet : undefined
-      if (own !== undefined && own !== split.sheet) {
-        const message = `sourceRange names sheet ${split.sheet} but the op's sheet is ${own}; leave out one of them`
-        throw new CliError(
-          EXIT.usage,
-          `ops[${index}] (${op.op}) rejected: ${message}`,
-          pinned(index, op.op, message, 'op_rejected'),
-          OP_REJECTED,
-        )
-      }
-      resolve(split.sheet)
-      op.sheet = split.sheet
-      op.sourceRange = split.range
+  // a range on another sheet names it in the range itself (Expenses!A1:E10), as in the app
+  if (op.op === 'addPivot' || op.op === 'setDataValidation') {
+    const own = typeof op.sheet === 'string' ? resolve(op.sheet) : op.sheetId
+    let resolved: Record<string, unknown>
+    try {
+      resolved = resolveSheetRanges(
+        { ...op, sheetId: own },
+        [...idByName].map(([name, id]) => ({ id, name })),
+      )
+    } catch (err) {
+      if (!(err instanceof SheetRefError)) throw err
+      const names = [...idByName.keys()]
+      throw new CliError(
+        EXIT.usage,
+        `ops[${index}] (${op.op}) rejected: ${err.message}`,
+        withGuess(
+          pinned(index, op.op, err.message, err.sheet ? 'sheet_not_found' : 'op_rejected'),
+          err.guess,
+        ),
+        err.sheet ? sheetNotFoundHints(err.sheet, names) : OP_REJECTED,
+      )
     }
-  }
-  const validation =
-    op.op === 'setDataValidation' ? (op.validation as Record<string, unknown>) : null
-  if (validation?.kind === 'listRef' && typeof validation.range === 'string') {
-    const split = qualifiedRange(validation.range, index, op.op, 'validation.range')
-    if (split) {
-      resolve(split.sheet)
-      op.validation = {
-        ...validation,
-        range: `${formatSheetQualifier(split.sheet)}!${split.range}`,
-      }
-    }
+    if (resolved.sheetId !== own) delete op.sheet
+    Object.assign(op, resolved)
   }
   const nameToId = (holder: Record<string, unknown>, nameKey: string, idKey: string) => {
     const wanted = typeof holder[nameKey] === 'string' ? holder[nameKey] : holder[idKey]
@@ -407,29 +400,6 @@ export function normalizeOp(
   }
   rejectUnknownField(op, index)
   return op
-}
-
-const PLAIN_RANGE = /^[A-Z]{1,3}[1-9][0-9]{0,6}(:[A-Z]{1,3}[1-9][0-9]{0,6})?$/
-
-/** `Sheet!A1:E10` and `'Sheet name'!A1:E10` as sheet and range; null for a plain range. */
-function qualifiedRange(
-  ref: string,
-  index: number,
-  op: string,
-  field: string,
-): { sheet: string; range: string } | null {
-  const split = ref.includes('!') ? splitSheetRef(ref) : null
-  const range = split ? split.range : ref
-  if (!PLAIN_RANGE.test(range)) {
-    const message = `${field}: expected a cell or range such as A1:E10 or Sheet!A1:E10, got "${ref}"`
-    throw new CliError(
-      EXIT.usage,
-      `ops[${index}] (${op}) rejected: ${message}`,
-      pinned(index, op, message, 'op_rejected'),
-      OP_REJECTED,
-    )
-  }
-  return split ? { sheet: split.sheetName, range } : null
 }
 
 /** A formula no spreadsheet parses (`=SUM(B2:B3`) is refused before anything is written. */

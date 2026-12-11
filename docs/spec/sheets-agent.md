@@ -316,8 +316,12 @@ From the documents-and-sheets trial (2026-12-11). No feature switch: these fix e
 - **References to another sheet.** `addPivot.sourceRange` and a `listRef` data validation's
   `range` take `Sheet!A1:E10` and `'Sheet name'!A1:E10`. The pivot reads its source from that
   sheet (a sheet named both ways must agree with the op's `sheet`); the list keeps the sheet in
-  its formula. A malformed reference is refused in words (`expected a cell or range such as
-A1:E10 or Sheet!A1:E10`), never with the pattern the check uses.
+  its formula, quoted where Excel needs it (`'My Sheet'!A1:A5`). The sheet must exist (with
+  `did_you_mean` when it does not). A malformed reference is refused in words (`expected a cell
+or range such as A1:E10 or Sheet!A1:E10`), never with the pattern the check uses. One
+  function does this for the CLI and the in-app agent (`resolveSheetRanges`,
+  `@gladoffice/sheets-core/sheet-refs`), and the workbook DSL refuses an unquoted name that
+  needs quotes.
 - **Pivots next to layout ops.** A new pivot pins its source and output coordinates, so a batch
   that adds one refuses only ops that insert or delete rows or columns on either of its sheets
   (and sheet adds, deletes, renames and moves). Column widths, row heights, merges, hiding and
@@ -341,6 +345,11 @@ the caption row Excel writes`, `the location and first rows match the baked cell
 range`, `a malformed range is refused in words`, `addPivot rides with column widths and
 names the op that moves rows`, `sheet not found and unknown ops suggest the closest name`,
   `a failure names the op the caller sent`, `sheet read lists conditional format rules`.
+- `packages/sheets-core/tests/sheet-refs.test.ts › a listRef range keeps its sheet, quoted as
+a formula needs it`, `a pivot source names its sheet, which must agree with the op`, `a
+missing sheet or a malformed range is refused in words`.
+- `apps/sheets/tests/op-aliases.test.ts › the in-app sheets apply resolves sheet-qualified
+ranges as the CLI does`.
 
 ### Chart axes
 

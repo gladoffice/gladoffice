@@ -6,6 +6,8 @@
 
 ### Breaking
 
+- `sheet read --json` and MCP `sheet_read`: `detail.features.conditionalFormats` lists each rule as `{ range, type, operator?, formulas?, text?, colors?, iconSet?, style? }` (`style` in the words `--formats` uses); it was the number of rules (now its `length`).
+- `sheet apply` `addPivot` with a column field writes the caption row Excel draws above the column items (`Sum of …`, the column field names), so the pivot's cells and its location are one row taller and the data starts a row lower; a refresh in Excel or LibreOffice no longer moves them.
 - `sheet read --json` and MCP `sheet_read`: `detail.features.dataValidations` lists each rule as a string in the editor's `read_sheet_features` words (`A2:A4: list North,South; input "Region": "Pick one"; alert warning "Unknown": "Not a region"`); it was the number of rules (now its `length`).
 - `image apply` on a picture over 4096 px (opened scaled down) needs `--out`: without it the command refuses (`invalid_argument`, exit 1) and the input keeps its size; it used to write the smaller picture over the input.
 - `create --type xlsx --from x.csv --decimal` takes `convert`'s `auto|point|comma` (was `,` or `.`), and the engine reads the numbers as `convert` does.
@@ -37,6 +39,8 @@
 
 ### Added
 
+- `sheet apply` (MCP `sheet_apply`): `addPivot.sourceRange` and a `listRef` validation's `range` take `Sheet!A1:E10` and `'Sheet name'!A1:E10`; a pivot's `numFmt` covers every value cell, grand totals included; a pivot shares a batch with column widths, row heights, merges and panes (only ops that insert or delete rows or columns on its sheets are refused, and the refusal names both ops).
+- `sheet apply` failures: `sheet_not_found` and `unknown_op` carry `did_you_mean` (`Expense` → `Expenses`; `setNumberFormat` → `formatRange`, `setHeading` → `applyCellStyle`), and a field error names the op the caller sent instead of `operations.0`.
 - Slides and design take each other's field names: slides `setTransition.effect`, `addChart.type`, `addMedia.src` and `addMedia.path`; design `setTransition.kind`, `addChart.kind`, `addElement.element.bytes` and `updateElement.set.bytes`. Slides `setTransition` takes `duration` (ms), written as PowerPoint's speed.
 - `slides read --full` gives a chart's data (`chart: {kind, barDir?, categories, series}`); a picture that is a clip or a 3D model says `media: "video" | "audio" | "model3d"`.
 - `convert` to pptx names each element it left out by slide and kind (`elements_skipped`, `detail.lost`) and counts only those; animation effects PowerPoint plays otherwise are the new warning `animations_changed`.

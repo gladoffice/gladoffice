@@ -61,12 +61,12 @@ const cellRangeSchema = z
     (range) => range.split(':').every(withinGrid),
     'Range is outside the worksheet grid (XFD1048576)',
   )
-/// GladOffice: a range that may name its sheet (`Sheet!A1:E10`, `'Sheet name'!A1:E10`), for
-/// fields kept as formula text
+/// GladOffice: a range that may name its sheet, kept as formula text, so a name that needs
+/// quotes must have them (`resolveSheetRanges` in sheets-core quotes and checks the name)
 const sheetRangeSchema = z
   .string()
-  .refine(
-    (ref) => ref.lastIndexOf('!') !== 0 && CELL_RANGE.test(ref.slice(ref.lastIndexOf('!') + 1)),
+  .regex(
+    /^(?:(?:'(?:[^']|'')+'|[A-Za-z_][A-Za-z0-9_.]*)!)?[A-Z]{1,3}[1-9][0-9]{0,6}(:[A-Z]{1,3}[1-9][0-9]{0,6})?$/,
     'expected a cell or range such as A1:E10 or Sheet!A1:E10',
   )
 const columnLabelSchema = z
