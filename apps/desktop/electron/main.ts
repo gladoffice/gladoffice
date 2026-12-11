@@ -180,7 +180,11 @@ function createWindow(): void {
     addon?.pageLoading()
     compute.pageLoading()
   })
-  void current.loadURL(`${APP_ORIGIN}/`)
+  // a first page that cannot load would leave a hidden window holding the single-instance
+  // lock; ERR_ABORTED is only the page moving on to another address
+  current.loadURL(`${APP_ORIGIN}/`).catch((error: { code?: string }) => {
+    if (error.code !== 'ERR_ABORTED' && !current.isVisible()) failedStart(error)
+  })
 }
 
 function protect(): void {

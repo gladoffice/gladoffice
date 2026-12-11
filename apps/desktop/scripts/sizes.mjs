@@ -78,8 +78,10 @@ export function strayFiles(dir, limit = 60 * MB) {
   return unpackedApps(dir).flatMap(([, , resources]) => {
     const packed = join(resources, 'app.asar')
     if (!existsSync(packed)) return []
-    return listPackage(packed, { isPack: false }).flatMap((path) => {
-      const entry = statFile(packed, path.slice(1), false)
+    // @electron/asar lists paths with the host's separator
+    return listPackage(packed, { isPack: false }).flatMap((listed) => {
+      const entry = statFile(packed, listed.slice(1), false)
+      const path = listed.replaceAll('\\', '/')
       if (!('size' in entry)) return []
       if (path.startsWith('/out/') && !BUNDLES.has(path)) return [`${path}: not one of the bundles`]
       return entry.size > limit
