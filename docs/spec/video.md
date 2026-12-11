@@ -2159,7 +2159,21 @@ opts)`, with the page side `src/design-page-export.ts`): any export the page scr
     where that cannot run either is the sound Opus, and a warning `audio_opus` says so;
     where it writes no MP4 at all the export's
     fallback writes WebM beside it (`<name>.webm`, `fallback` in `notes`, a warning).
-    Without a browser the answer is `unavailable` as for `render`. Acceptance
+    Without a browser the answer is `unavailable` as for `render`. Progress (video trial,
+    2026-12-11: a 29 s film took 444 s with nothing on stdout): the export of a video or an
+    animated picture (mp4, webm, gif, apng, webp) reports its frames as it draws them, about
+    once a second. Without `--json` that is a `frame <done>/<total>` line on stderr; with
+    `--json` it is one JSON object per line on stdout, `{"event":"progress","unit":"frame",
+"done":n,"total":N}`, before the result, which stays the last line (a program reads the
+    last line, or skips lines with `event`; agent-connector.md, Results and errors). Over MCP,
+    when the call's `_meta.progressToken` is set, each becomes a `notifications/progress`
+    (`progress` done, `total`, `message` `frame n/N`) to that client; without a token nothing
+    is sent. Rendering takes about 15 s per second of 1080p30 film on the trial's machine
+    (873 frames in 444 s under load); the time depends on the machine and the content, and
+    the README and the export guide say so. Acceptance (`packages/cli/tests/progress.test.ts`):
+    `--json prints progress events before the result, which stays the last line`, `without
+--json progress goes to stderr`, `the MCP server sends progress notifications to a client
+that asked for them`. Acceptance
     (`packages/cli/tests/video-export.test.ts`, skipped without Chrome or ffmpeg): `convert
 --to mp4 writes the video with its sound and captions, and verify-mp4 passes it`, `--srt
 writes the captions beside the MP4`, `--no-sound writes a silent MP4`;
