@@ -41,6 +41,7 @@ import {
   templateSiteDir,
   templatesUrl,
   writeModelLibrary,
+  writeGeoFiles,
 } from './build-env'
 
 /** The asset sites a build has, beside dist, with dist/_headers allowing them. */
@@ -64,7 +65,9 @@ export function writeAssetSites(): void {
       musicLibrary,
       musicLibraryOut(repoRoot, templateSiteDir, musicUrl),
     )
-    const models = writeModelLibrary(resolve(templateSiteDir, 'models'))
+    const models =
+      writeModelLibrary(resolve(templateSiteDir, 'models')) +
+      writeGeoFiles(resolve(templateSiteDir, 'geo'))
     const samples = writeSvgSamples(svgSamples, resolve(templateSiteDir, 'svg'))
     const svgAssets = writeSvgLibrary(svgLibrary, resolve(templateSiteDir, 'svg', 'library'))
     console.log(
@@ -112,11 +115,13 @@ export function writeLastFiles(): void {
       musicLibrary,
       musicLibraryOut(repoRoot, resolve(outDir, ownTemplates), musicUrl),
     )
-    const models = writeModelLibrary(resolve(outDir, ownTemplates, 'models'))
+    const models =
+      writeModelLibrary(resolve(outDir, ownTemplates, 'models')) +
+      writeGeoFiles(resolve(outDir, ownTemplates, 'geo'))
     const samples = writeSvgSamples(svgSamples, resolve(outDir, ownTemplates, 'svg'))
     const svgAssets = writeSvgLibrary(svgLibrary, resolve(outDir, ownTemplates, 'svg', 'library'))
     console.log(
-      `Templates: ${count + styles} files, the music library's ${music}, the model library's ${models}, the SVG samples' ${samples} and the SVG library's ${svgAssets} in ${resolve(outDir, ownTemplates)}`,
+      `Templates: ${count + styles} files, the music library's ${music}, the model library's and the maps' ${models}, the SVG samples' ${samples} and the SVG library's ${svgAssets} in ${resolve(outDir, ownTemplates)}`,
     )
   }
   // The font files, when there is no font site: written last for the same reasons.

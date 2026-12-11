@@ -51,6 +51,7 @@ const CORE = [
   'i18n',
   'markdown-docx',
   'math-latex',
+  'geo',
   'model-library',
   'music-core',
   'ooxml-repair',

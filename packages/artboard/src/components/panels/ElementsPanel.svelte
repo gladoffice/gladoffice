@@ -18,6 +18,7 @@
   import { resolveKind } from '../../export/html/kind'
   import { isVideo } from '../../video/model'
   import { ui } from '../uiState.svelte'
+  import { toast } from '../overlays.svelte'
   import IconsSection from './IconsSection.svelte'
   import ShapeGrid from '../pickers/ShapeGrid.svelte'
   import InsertTableDialog from './InsertTableDialog.svelte'
@@ -29,6 +30,7 @@
     Images,
     ListMusic,
     MonitorUp,
+    Map as MapIcon,
     Orbit,
     Music,
     Shapes,
@@ -103,6 +105,20 @@
     insertElements([
       createLightField({ width: editor.doc.width, height: pageHeight(editor.doc, editor.page) }),
     ])
+  }
+
+  // Insert › Map: the map code and its data load now (docs/spec/map-element.md, 4)
+  const addMap = async () => {
+    try {
+      const [{ loadGeo, fetchGeo }, { newMap }] = await Promise.all([
+        import('../../agent/map-context'),
+        import('../../map/build'),
+      ])
+      const page = { width: editor.doc.width, height: pageHeight(editor.doc, editor.page) }
+      insertElements([newMap(editor.doc, await loadGeo(fetchGeo), { region: 'world' }, page)])
+    } catch {
+      toast(t('The map data could not be loaded'))
+    }
   }
 
   const addChart = (type: ChartType) => {
@@ -370,6 +386,19 @@
     >
       <Icon icon={Orbit} size={16} />
       {t('Insert light field')}
+    </button>
+  </div>
+  {@render sectionLabel(t('Map'))}
+  <div class="pairs">
+    <button
+      type="button"
+      class="insert-embed"
+      data-insert-map
+      data-command="panel.elements.Insert map"
+      onclick={addMap}
+    >
+      <Icon icon={MapIcon} size={16} />
+      {t('Insert map')}
     </button>
   </div>
   {#if offersModel3d(editor.doc)}

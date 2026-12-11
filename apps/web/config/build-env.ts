@@ -54,6 +54,11 @@ export const musicUrl = process.env.GLADOFFICE_MUSIC_URL
 const modelLibrary = resolve(repoRoot, 'packages/model-library/files')
 export const writeModelLibrary = (outDir: string) =>
   existsSync(modelLibrary) ? writeMusicLibrary(modelLibrary, outDir) : 0
+// the maps' data, copied the same way into the template files' geo/ folder
+// (docs/spec/map-element.md, 1); absent until fetched
+const geoFiles = resolve(repoRoot, 'packages/geo/files')
+export const writeGeoFiles = (outDir: string) =>
+  existsSync(geoFiles) ? writeMusicLibrary(geoFiles, outDir) : 0
 // the SVG editor's sample files, copied the same way into the template files' svg/ folder
 // (docs/spec/svg-editor.md, Samples)
 export const svgSamples = resolve(repoRoot, 'apps/svg/samples/files')

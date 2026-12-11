@@ -81,6 +81,8 @@ packages/templates/.render/
 /packages/fonts/hosted/
 # the model library's GLBs and thumbnails, packed the same way (docs/spec/scene3d.md)
 /packages/model-library/files/
+# the maps' Natural Earth data, packed the same way (docs/spec/map-element.md, 1)
+/packages/geo/files/
 # the SVG asset library, its translations included (docs/spec/svg-asset-library.md, Import)
 /apps/svg/library/
 # offline speech: the model, voices and G2P data, packed the same way (docs/spec/tts.md)

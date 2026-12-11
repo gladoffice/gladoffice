@@ -5,6 +5,7 @@ import { parseGladOfficeFile, safeFileName, serializeDoc } from './gladoffice-fi
 import { pageToSvg } from './svg'
 import {
   createDocument,
+  createGroup,
   createImage,
   createLine,
   createPage,
@@ -21,6 +22,7 @@ import { checkDesign } from '../agent/validate'
 import { FEATURE_LIVING } from '@gladoffice/platform/features'
 import type {
   ElementAnimation,
+  GroupElement,
   ImageElement,
   LineElement,
   MediaElement,
@@ -430,12 +432,36 @@ describe('.glad text runs', () => {
     const doc = createDocument({ name: 'paths', width: 100, height: 100 })
     const arrow = createShape({ path: 'M0 30H60V0L100 50L60 100V70H0Z', fillRule: 'evenodd' })
     const junk = createShape({ path: 'M0 0<script>' })
-    const huge = createShape({ path: 'M0 0' + 'L1 1'.repeat(6000) })
+    const huge = createShape({ path: 'M0 0' + 'L1 1'.repeat(130000) })
     doc.pages[0].elements.push(arrow, junk, huge)
     const [a, j, h] = parseGladOfficeFile(serializeDoc(doc)).pages[0].elements as ShapeElement[]
     expect(a).toMatchObject({ path: arrow.path, fillRule: 'evenodd' })
     expect(j.path).toBeUndefined()
     expect(h.path).toBeUndefined()
+  })
+
+  it('a shape path keeps 20,000 characters, a map part 500,000', () => {
+    const doc = createDocument({ name: 'paths', width: 100, height: 100 })
+    const path = (n: number) => 'M0 0' + 'L1 1'.repeat(n)
+    // 20,000 characters exactly is kept, one more is dropped
+    const fits = createShape({ path: path(4999) })
+    const over = createShape({ path: path(4999) + '1' })
+    const long = path(30000)
+    const map = createGroup({
+      map: { region: 'world' },
+      children: [createShape({ name: 'Land', path: long }), createShape({ path: path(130000) })],
+    })
+    doc.pages[0].elements.push(fits, over, map)
+    expect(fits.path!.length).toBe(20000)
+    const [f, o, m] = parseGladOfficeFile(serializeDoc(doc)).pages[0].elements as [
+      ShapeElement,
+      ShapeElement,
+      GroupElement,
+    ]
+    expect(f.path).toBe(fits.path)
+    expect(o.path).toBeUndefined()
+    expect((m.children[0] as ShapeElement).path).toBe(long)
+    expect((m.children[1] as ShapeElement).path).toBeUndefined()
   })
 
   it('a hand-drawn fill keeps a key it does not define; a malformed one is dropped', () => {

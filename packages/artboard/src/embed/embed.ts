@@ -248,6 +248,19 @@ export function createEmbed(
 }
 
 /** the element's fields made again from its code (the file reader); false when it is refused */
+/**
+ * An embed's fields made again from its code, checked as the Embed dialog checks a pasted
+ * one (docs/spec/editors.md, Embeds); a refused code leaves an empty placeholder.
+ */
+export function sanitizeEmbed(el: EmbedElement) {
+  if (refreshEmbed(el)) return
+  el.code = ''
+  el.host = ''
+  delete el.src
+  delete el.title
+  delete el.aspect
+}
+
 export function refreshEmbed(el: EmbedElement): boolean {
   const parsed = embedOf(el)
   if (!parsed) return false

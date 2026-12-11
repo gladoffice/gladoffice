@@ -1,0 +1,23 @@
+{
+  "name": "@gladoffice/geo",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "description": "GladOffice map data and maths: Natural Earth countries, states and places, two projections, offline place lookup, great-circle routes (docs/spec/map-element.md)",
+  "exports": {
+    ".": "./src/index.ts",
+    "./files": "./src/files.ts"
+  },
+  "scripts": {
+    "typecheck": "node ../../tools/tsgo.mjs --noEmit -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.1",
+    "typescript": "~6.0.3",
+    "vite": "^7.3.7",
+    "vitest": "^4.1.12"
+  },
+  "gladofficeNotice": "SPDX-License-Identifier: Apache-2.0"
+}

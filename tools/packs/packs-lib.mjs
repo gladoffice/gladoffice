@@ -71,6 +71,8 @@ const FOLDERS = {
   motion: 'packages/templates/assets/motion/',
   // the classical MusicXML scores (docs/spec/music-library.md, MusicXML pack)
   'music-scores': 'packages/music-library/library/scores/',
+  // the maps' Natural Earth data (docs/spec/map-element.md, 1)
+  geo: 'packages/geo/files/',
 }
 const GROUPS = Object.keys(FOLDERS)
 /** Groups whose pack is not published yet (optional.mjs): their files may be missing */

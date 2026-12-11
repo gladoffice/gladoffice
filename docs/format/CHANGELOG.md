@@ -22,6 +22,10 @@ A video element's optional `cropScale`, `cropX`, `cropY` and `filters` (2026-12-
 compatible): its framing, as a picture's; a reader without them shows the whole clip,
 contained or covering by `fit`, unfiltered.
 
+A group's optional `map` (2026-12-11, compatible): the spec of a map whose parts the group
+holds (docs/spec/map-element.md); a reader without it keeps the group and its parts. A shape
+path inside such a group may be 500,000 characters long (elsewhere 20,000).
+
 ## .gladdoc
 
 ### 1.0

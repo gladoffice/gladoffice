@@ -24,7 +24,7 @@ import type { PagePost, SiteDoc } from './site/settings'
 export type { PagePost } from './site/settings'
 import type { AssetGroup, AssetProvenance, AssetRig, AssetSwatch, SwatchRefs } from './types-asset'
 export type { AssetBone, AssetProvenance, AssetRig, AssetSwatch, SwatchRefs } from './types-asset'
-import type { AudioClip, Captions, MusicTrim } from './types-video'
+import type { AudioClip, Captions, MediaClip, MusicTrim } from './types-video'
 import type { FormControlElement, TextCalc } from './types-form'
 export { FORM_CONTROLS, type FormControlElement, type TextCalc } from './types-form'
 export type * from './types-video'
@@ -36,6 +36,8 @@ export * from './types-image'
 import type { SketchFill } from './types-sketch'
 export * from './types-sketch'
 import type { CustomShow, ShowSettings } from './types-show'
+import type { MapGroup } from './types-map'
+export type * from './types-map'
 export type * from './types-show'
 
 export type Fill = string | GradientFill
@@ -1191,7 +1193,7 @@ export interface LineElement extends ElementBase, Pick<Effects, 'glow'> {
   endCapSize?: { length: number; width: number }
 }
 
-export interface GroupElement extends ElementBase, AssetGroup {
+export interface GroupElement extends ElementBase, AssetGroup, MapGroup {
   type: 'group'
   children: CanvasElement[]
   /** lays out its children in a row or column (docs/spec/auto-layout.md) */
@@ -1422,19 +1424,6 @@ export interface MediaElement extends ElementBase {
   cropY?: number
   cropScale?: number
   filters?: ImageFilters
-}
-
-/** how a video document plays a media element (docs/spec/video.md, 11) */
-export interface MediaClip {
-  /** ms into the source where playing starts (absent: 0) */
-  offset?: number
-  /** the playback rate, 0.25 to 4 (absent: 1) */
-  rate?: number
-  /** no sound */
-  muted?: true
-  /** sound fades, ms */
-  fadeIn?: number
-  fadeOut?: number
 }
 
 /**

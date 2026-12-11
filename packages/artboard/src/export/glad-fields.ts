@@ -242,6 +242,7 @@ export const ELEMENT_FIELDS: Readonly<Record<string, readonly string[]>> = {
     'layout',
     'link',
     'locked',
+    'map',
     'master',
     'motionBlur',
     'name',

@@ -76,6 +76,7 @@
     "@gladoffice/cutout": "*",
     "@gladoffice/docx-engine": "*",
     "@gladoffice/fonts": "*",
+    "@gladoffice/geo": "*",
     "@gladoffice/gladformat": "*",
     "@gladoffice/i18n": "*",
     "@gladoffice/living-photo": "*",

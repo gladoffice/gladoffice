@@ -15,6 +15,7 @@ import { textureBase, textureSpec } from '../textures'
 import { textureFill } from '../textures/procedural'
 import { designScaleOf } from '../utils/pages'
 import { relaidOut } from '../store/relaid-out'
+import type { GeoData } from '../map/build'
 
 /**
  * What the design op modules share (design-ops.ts, arrange-ops.ts, slide-ops.ts): the
@@ -260,6 +261,8 @@ export interface OpContext {
   /** each `removeBackground` picture's cut-out by element id and the picture it was cut from,
    * null when the model found no background (picture-host.ts; the CLI's design-cutouts.ts) */
   cutouts?: ReadonlyMap<string, { src: string; transparent: number; from: string } | null>
+  /** the geo pack's data for the batch's map ops (map-context.ts; docs/spec/map-element.md, 5) */
+  geo?: GeoData
 }
 
 interface Located {

@@ -18,6 +18,7 @@ const OUTSIDE_GIT = {
   'apps/svg/library/': 'the SVG asset library lives in release packs (`bun run assets:pack`)',
   'packages/music-library/library/scores/':
     'the classical MusicXML scores live in release packs (`bun run assets:pack`)',
+  'packages/geo/files/': "the maps' data lives in release packs (`bun run assets:pack`)",
 }
 const FONT = /\.(woff2?|ttf|otf|ttc|eot)(\.gz|\.br)?$/i
 /** The editor-bundled fonts and test fonts that stay in git (owner decision, 2026-10-29) */

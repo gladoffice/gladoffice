@@ -20,6 +20,7 @@ import { TABLE_STYLES } from '../utils/table'
 import { NEUTRAL_FILTERS } from '../types-image'
 import { SHAPES } from '../data/shapes'
 import { RATE_MAX, RATE_MIN } from '../video/model'
+import { mapSpec } from '../map/glad-schema'
 import {
   autoLayout,
   ALIGNS,
@@ -286,7 +287,7 @@ export const TYPE_VALUES: Record<string, Fields> = {
   },
   shape: {
     shapeId: str,
-    path: pattern(/^[MmLlHhVvCcSsQqTtAaZz0-9eE.,+\-\s]{1,20000}$/),
+    path: { ...pattern(/^[MmLlHhVvCcSsQqTtAaZz0-9eE.,+\-\s]+$/), maxLength: 500000 },
     fillRule: { const: 'evenodd' },
     ink: yes,
     adjust: { ...object, additionalProperties: finite },
@@ -353,6 +354,7 @@ export const TYPE_VALUES: Record<string, Fields> = {
     assetFrames: object,
     assetFrame: str,
     pivot: list(finite, { minItems: 2, maxItems: 2 }),
+    map: mapSpec,
   },
   chart: { chart },
   media: {
