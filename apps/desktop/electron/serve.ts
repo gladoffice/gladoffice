@@ -35,13 +35,15 @@ const TAURI_SOURCES = new Set([
  * by the app only, as the web build's _headers says.
  */
 export function desktopCsp(csp: string): string {
-  const parts = csp.split(';').map((part) =>
-    part
+  const parts = csp.split(';').map((part) => {
+    const sources = part
       .trim()
       .split(/\s+/)
       .filter((source) => !TAURI_SOURCES.has(source))
-      .join(' '),
-  )
+    // our sites' files answered from disk (desktop.md, Offline mode)
+    if (sources.some((source) => source.startsWith('https://'))) sources.push('gladoffice-offline:')
+    return sources.join(' ')
+  })
   if (!parts.some((part) => part.startsWith('frame-ancestors')))
     parts.push("frame-ancestors 'self'")
   return parts.join('; ')
@@ -129,16 +131,26 @@ export async function serveApp(root: string, csp: string, request: Request): Pro
     headers['Content-Security-Policy'] = withInlineScripts(csp, html)
     return new Response(html, { status: 200, headers })
   }
+  return fileResponse(file, info.size, request, headers)
+}
+
+/** `file` of `size` bytes with `headers`, whole or the one byte range `request` asks for. */
+export function fileResponse(
+  file: string,
+  size: number,
+  request: Request,
+  headers: Record<string, string>,
+): Response {
   headers['Accept-Ranges'] = 'bytes'
-  const range = byteRange(request.headers.get('Range'), info.size)
+  const range = byteRange(request.headers.get('Range'), size)
   if (range === 'bad') {
-    headers['Content-Range'] = `bytes */${info.size}`
+    headers['Content-Range'] = `bytes */${size}`
     return new Response(null, { status: 416, headers })
   }
-  const [start, end] = range ?? [0, info.size - 1]
+  const [start, end] = range ?? [0, size - 1]
   headers['Content-Length'] = String(end - start + 1)
-  if (range) headers['Content-Range'] = `bytes ${start}-${end}/${info.size}`
-  const body = info.size ? stream(file, start, end) : null
+  if (range) headers['Content-Range'] = `bytes ${start}-${end}/${size}`
+  const body = size ? stream(file, start, end) : null
   return new Response(body, { status: range ? 206 : 200, headers })
 }
 

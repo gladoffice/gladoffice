@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
-// The desktop app's main process (docs/spec/desktop-electron.md): the window, the app's two
-// schemes, the IPC gate in front of the addon, the system dialogs, the close guard, the
+// The desktop app's main process (docs/spec/desktop-electron.md): the window, the app's three
+// schemes (the third for offline mode, desktop.md), the IPC gate in front of the addon, the system dialogs, the close guard, the
 // window's state, launches and the rules that keep the page to its own origin.
-import { writeFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { delimiter, join } from 'node:path'
 import {
   BrowserWindow,
@@ -36,6 +36,7 @@ import {
   permissionAllowed,
   updaterMayReach,
 } from './policy'
+import { OFFLINE_SCHEME, OfflineStore, offlineUrl, type OfflineList, type Tier } from './offline'
 import { spellCommands } from './spell'
 import { Updates, packageKind, type Updater } from './updates'
 import { placeOn, readWindowState, writeWindowState } from './window-state'
@@ -68,6 +69,16 @@ protocol.registerSchemesAsPrivileged([
   {
     scheme: 'gladoffice-content',
     privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true },
+  },
+  {
+    scheme: OFFLINE_SCHEME,
+    privileges: {
+      standard: true,
+      secure: true,
+      supportFetchAPI: true,
+      corsEnabled: true,
+      stream: true,
+    },
   },
 ])
 
@@ -114,6 +125,7 @@ const compute = new ComputeHost(
 let window: BrowserWindow | null = null
 let addon: Addon | undefined
 let updates: Updates | undefined
+let offline: OfflineStore | undefined
 const guard = new CloseGuard()
 let closeFallback: ReturnType<typeof setTimeout> | undefined
 // macOS can hand files over before `ready`, when the addon is not loaded yet
@@ -121,6 +133,39 @@ const earlyFiles: string[] = []
 
 const send = (event: string, payload: unknown) =>
   window?.webContents.send('gladoffice:event', event, payload)
+
+const EMPTY_LIST: OfflineList = { version: 1, pictures: [], files: {} }
+
+/**
+ * Offline mode (desktop.md): the build's pinned list, or none in a build without the sites. A
+ * development run may name a list and a server that stands in for the sites (a test).
+ */
+function startOffline(): { list: OfflineList; store: OfflineStore } {
+  const dev = (name: string) => (app.isPackaged ? undefined : process.env[name])
+  let list = EMPTY_LIST
+  try {
+    const file = dev('GLADOFFICE_OFFLINE_LIST') ?? join(folders.app, 'desktop-offline.json')
+    list = JSON.parse(readFileSync(file, 'utf8')) as OfflineList
+  } catch {
+    console.warn('No offline list in this build: offline mode keeps nothing')
+  }
+  const source = dev('GLADOFFICE_OFFLINE_SOURCE')
+  const sites = new Set(Object.keys(list.files).map((key) => new URL(key).origin))
+  if (source) sites.add(new URL(source).origin)
+  // downloads of their own, never in the page's cache, and only to the list's sites
+  const network = session.fromPartition('offline-download', { cache: false })
+  network.webRequest.onBeforeRequest((details, callback) => {
+    callback({ cancel: !sites.has(new URL(details.url).origin) })
+  })
+  const store = new OfflineStore({
+    dir: join(app.getPath('userData'), 'offline'),
+    list,
+    fetcher: ((url: string, init?: RequestInit) => network.fetch(url, init)) as typeof fetch,
+    source: source ? (key) => source + key.slice('https://'.length) : undefined,
+    onChange: (status) => send('offline-status', status),
+  })
+  return { list, store }
+}
 
 function mainWindow(): BrowserWindow {
   if (!window) throw new Error('The app window is closed.')
@@ -203,7 +248,7 @@ function createWindow(): void {
   })
 }
 
-function protect(): void {
+function protect({ list, store }: ReturnType<typeof startOffline>): void {
   const ses = session.defaultSession
   // spelling's dictionaries are set up with its commands (spell.ts), before the window opens
   // the guard behind every rule: whatever Chromium or the page asks for, only our own sites,
@@ -211,6 +256,9 @@ function protect(): void {
   const own = ownOrigins(CSP)
   const refused = new Set<string>()
   ses.webRequest.onBeforeRequest((details, callback) => {
+    const kept = details.method === 'GET' && offlineUrl(list, details.url)
+    if (kept) return callback({ redirectURL: kept })
+    if (store.noNetwork && /^(https?|wss?):/.test(details.url)) return callback({ cancel: true })
     const leaves = mayLeave(own, { ...details, frameOrigin: details.frame?.origin })
     if (!leaves && !refused.has(new URL(details.url).host)) {
       refused.add(new URL(details.url).host)
@@ -316,7 +364,7 @@ function startUpdates(native: Addon): Updates {
     key: app.isPackaged ? null : (process.env.GLADOFFICE_UPDATE_PUBLIC_KEY ?? null),
   })
   network.webRequest.onBeforeRequest((details, callback) => {
-    const allowed = updaterMayReach(details.url, started.requesting, feed)
+    const allowed = updaterMayReach(details.url, started.requesting && !offline?.noNetwork, feed)
     if (!allowed) console.warn(`Refused an update request to ${details.url.slice(0, 200)}`)
     callback({ cancel: !allowed })
   })
@@ -350,6 +398,11 @@ function serveCommands(native: Addon, updating: Updates): void {
     window_close: () => mainWindow().close(),
     window_is_maximized: () => mainWindow().isMaximized(),
     clear_web_cache: () => session.defaultSession.clearCache(),
+    offline_status: () => offline?.status(),
+    offline_download: (tier: Tier) => offline?.download(tier),
+    offline_pause: () => offline?.pause(),
+    offline_remove: () => offline?.remove(),
+    offline_set_no_network: (on: boolean) => offline?.setNoNetwork(on),
     updates_check: () => updating.check(false),
     updates_install: () => updating.install(native.updates_get().status),
     updates_open_download: () => shell.openExternal(native.updatesDownloadUrl()),
@@ -358,6 +411,8 @@ function serveCommands(native: Addon, updating: Updates): void {
       await native.clear_app_data()
       await session.defaultSession.clearStorageData()
       await session.defaultSession.clearCache()
+      await offline?.remove()
+      await offline?.setNoNetwork(false)
     },
   }
   const gate = makeGate({ origin: APP_ORIGIN, addon: native, electron })
@@ -412,10 +467,15 @@ if (!app.requestSingleInstanceLock()) {
   })
   void app
     .whenReady()
-    .then(() => {
+    .then(async () => {
       protocol.handle('app', (request) => serveApp(folders.app, CSP, request))
       protocol.handle('gladoffice-content', (request) => serveContent(folders.content, request))
-      protect()
+      const kept = startOffline()
+      offline = kept.store
+      protocol.handle(OFFLINE_SCHEME, (request) => kept.store.serve(request))
+      // the no-network switch holds from the first request
+      await kept.store.ready
+      protect(kept)
       // the page has its own menus and shortcuts: Electron's default menu would add Reload and
       // DevTools (kept in a development run). macOS keeps the app and Edit menus, which its
       // copy and paste shortcuts need.

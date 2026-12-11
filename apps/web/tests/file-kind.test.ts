@@ -559,6 +559,7 @@ describe('safe display helpers', () => {
     expect(size(0, 'en')).toBe('0 byte')
     expect(size(1024, 'en')).toBe('1.0 kB')
     expect(size(1024 ** 2, 'en')).toBe('1.0 MB')
+    expect(size(7.5 * 1024 ** 3, 'en')).toBe('7.5 GB')
     expect(size(1536, 'de')).toBe('1,5 kB')
     expect(size(1024, 'fr')).toBe('1,0 ko')
   })

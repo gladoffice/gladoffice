@@ -1,0 +1,157 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<script lang="ts">
+  // Settings › Offline use, in the desktop app only (docs/spec/desktop.md, Offline mode): the
+  // main process keeps our sites' files; this shows the two downloads and the no-network switch.
+  import { appCommand, onOfflineStatus } from '@gladoffice/platform'
+  import { htmlLang } from '@gladoffice/i18n'
+  import { currentLang } from '../i18n/runtime.svelte'
+  import { formatBytes } from '../file-kind'
+  import { settingsText as s } from '../settings/strings.svelte'
+
+  type Tier = 'essentials' | 'everything'
+  interface Status {
+    essentials: { bytes: number; kept: number }
+    everything: { bytes: number; kept: number }
+    noNetwork: boolean
+    running: Tier | null
+    received: number
+    missing: number
+    failed: number
+  }
+
+  const TIERS = ['essentials', 'everything'] as const
+  const LABELS = {
+    essentials: 'settingsOfflineEssentials',
+    everything: 'settingsOfflineEverything',
+  } as const
+
+  let status = $state<Status>()
+  let stopped = $state('')
+  const size = (bytes: number) => formatBytes(bytes, htmlLang(currentLang()))
+
+  $effect(() => {
+    void appCommand<Status>('offline_status').then((answer) => (status = answer))
+    return onOfflineStatus((answer) => (status = answer as Status))
+  })
+
+  async function download(tier: Tier): Promise<void> {
+    stopped = ''
+    await appCommand('offline_download', { tier }).catch((error: unknown) => {
+      stopped = s('settingsOfflineStopped', { reason: String(error) })
+    })
+  }
+</script>
+
+{#if status}
+  <section class="settings-section offline-settings" aria-labelledby="settings-offline">
+    <h3 id="settings-offline">{s('settingsOffline')}</h3>
+    <p class="settings-note">{s('settingsOfflineNote')}</p>
+    {#each TIERS as tier (tier)}
+      <div class="offline-tier" data-tier={tier}>
+        <span
+          >{s(LABELS[tier])}<br /><small
+            >{s('settingsOfflineSize', {
+              kept: size(status[tier].kept),
+              size: size(status[tier].bytes),
+            })}</small
+          ></span
+        >
+        <button
+          type="button"
+          class="quiet-button"
+          disabled={!!status.running || status.noNetwork || status[tier].kept >= status[tier].bytes}
+          onclick={() => void download(tier)}>{s('settingsOfflineDownload')}</button
+        >
+      </div>
+    {/each}
+    {#if status.running}
+      <div class="offline-progress" aria-live="polite">
+        <progress max={status.missing} value={status.received}></progress>
+        <span
+          >{s('settingsOfflineProgress', {
+            received: size(status.received),
+            missing: size(status.missing),
+          })}</span
+        >
+        <button type="button" class="quiet-button" onclick={() => void appCommand('offline_pause')}
+          >{s('settingsOfflinePause')}</button
+        >
+      </div>
+    {/if}
+    {#if status.failed}
+      <p class="settings-note" role="alert">{s('settingsOfflineFailed', { n: status.failed })}</p>
+    {/if}
+    {#if stopped}
+      <p class="settings-note" role="alert">{stopped}</p>
+    {/if}
+    {#if status.everything.kept}
+      <button
+        type="button"
+        class="quiet-button"
+        id="settings-offline-remove"
+        onclick={() => void appCommand('offline_remove')}>{s('settingsOfflineRemove')}</button
+      >
+    {/if}
+    <label class="settings-choice"
+      ><input
+        type="checkbox"
+        id="settings-offline-no-network"
+        checked={status.noNetwork}
+        onchange={(event) =>
+          void appCommand('offline_set_no_network', { on: event.currentTarget.checked })}
+      />{s('settingsOfflineNoNetwork')}</label
+    >
+    <p class="settings-note">{s('settingsOfflineNoNetworkNote')}</p>
+  </section>
+{/if}
+
+<style>
+  /* the dialog's own section rules are scoped to it */
+  .offline-settings {
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border-subtle);
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+  h3 {
+    margin: 0 0 6px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .settings-note {
+    margin: 4px 0;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .settings-choice {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 32px;
+    cursor: pointer;
+  }
+  .settings-choice input {
+    margin: 0;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+  .offline-tier,
+  .offline-progress {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+    margin: 8px 0;
+  }
+  .offline-tier small {
+    color: var(--text-muted);
+  }
+  .offline-progress progress {
+    flex: 1;
+  }
+  .offline-settings button {
+    cursor: pointer;
+  }
+</style>

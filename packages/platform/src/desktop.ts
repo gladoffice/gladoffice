@@ -161,6 +161,12 @@ export type AppCommand =
   | 'clear_app_data'
   // the operating system's regional format (shell.md, Settings › Region)
   | 'system_region'
+  // offline mode (desktop.md, Offline mode)
+  | 'offline_status'
+  | 'offline_download'
+  | 'offline_pause'
+  | 'offline_remove'
+  | 'offline_set_no_network'
 
 export function appCommand<T = void>(
   command: AppCommand,
@@ -172,6 +178,13 @@ export function appCommand<T = void>(
 /** What the app's own update checks and downloads find, as they find it. */
 export function onUpdateStatus(listener: (status: unknown) => void): Promise<void> {
   return listen('update-status', listener)
+}
+
+/** Offline mode's downloads and switch, as they change. */
+export function onOfflineStatus(listener: (status: unknown) => void): () => void {
+  const app = electron()
+  if (!app) throw new UnsupportedCapabilityError('App events')
+  return app.on('offline-status', listener)
 }
 
 interface PathHandle extends BrowserFileHandle {

@@ -31,6 +31,7 @@
   import { ASK_NOTE_KEY } from '../git-folder/prefs'
   import { notify } from '../lib/notices.svelte'
   import { settingsText as s } from '../settings/strings.svelte'
+  import OfflineSettings from './OfflineSettings.svelte'
   import SettingsBackup from './SettingsBackup.svelte'
 
   let dialog = $state<HTMLDialogElement>()
@@ -238,6 +239,9 @@
         }}
       />
     </section>
+    {#if platform.app === 'desktop'}
+      <OfflineSettings />
+    {/if}
     <SettingsBackup />
   </div>
 </dialog>

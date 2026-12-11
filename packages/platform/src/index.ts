@@ -36,6 +36,7 @@ export {
   isDesktopApp,
   isDesktopFrame,
   onDesktopOpen,
+  onOfflineStatus,
   onUpdateStatus,
   onWindowCloseRequested,
   windowCommand,
