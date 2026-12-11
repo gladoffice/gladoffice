@@ -384,7 +384,8 @@ function validTexture(v: unknown): boolean {
     !!t &&
     (TEXTURE_KINDS as readonly unknown[]).includes(t.kind) &&
     Number.isInteger(t.seed) &&
-    within(t.seed, 0, 9999) &&
+    // Shuffle draws 0–9999, but a library template's seed is its number (g33686; glad.md)
+    within(t.seed, 0, 2 ** 32 - 1) &&
     within(t.scale, 0.25, 4) &&
     within(t.contrast, 0, 1) &&
     within(t.opacity, 0, 1) &&

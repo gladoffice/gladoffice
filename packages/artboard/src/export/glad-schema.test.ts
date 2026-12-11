@@ -19,6 +19,7 @@ import {
   createText,
 } from '../utils/factory'
 import { createTable } from '../utils/table'
+import { textureSpec } from '../textures'
 import { createMedia } from '../media/media'
 import { createModel3d } from '../model3d/camera'
 import { isFontFamilyName, isPlainColor } from '../text/runs'
@@ -202,6 +203,21 @@ describe('.glad JSON Schema values', () => {
       expect(notes.resets, what).not.toEqual([])
       expect(schemaErrors(bytes), what).not.toEqual([])
     }
+  })
+
+  it('a texture seed above 9999, a library template number, reads back and passes the schema', async () => {
+    const doc = createDocument({ name: 'Seed', width: 800, height: 600 })
+    doc.pages[0]!.backgroundImage = {
+      src: PNG,
+      mode: 'tile',
+      texture: textureSpec('paper', '#f4efe6', { seed: 33686 }),
+    }
+    const bytes = await writeGlad(doc)
+    const notes = newNotes()
+    const back = await readGlad(bytes, notes)
+    expect(notes.resets).toEqual([])
+    expect(back.pages[0]!.backgroundImage?.texture?.seed).toBe(33686)
+    expect(schemaErrors(bytes)).toEqual([])
   })
 
   it('the colour and font family patterns take what the reader takes', () => {

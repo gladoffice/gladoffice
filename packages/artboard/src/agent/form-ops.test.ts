@@ -10,7 +10,8 @@ import { createDocument, createFormControl, createShape, createText } from '../u
 import { parseGladOfficeFile, serializeDoc } from '../export/gladoffice-file'
 import { buildHtmlFiles } from '../export/html/bundle'
 import { editor } from '../store/editorStore.svelte'
-import { applyDesignOps, describeDesign } from './design-ops'
+import { applyDesignOps, describeDesign, newErrors, touchedIds } from './design-ops'
+import { checkDesign } from './validate'
 import { createArtboardAgentSurface } from './surface'
 
 const PANEL_LABELS = {
@@ -239,6 +240,56 @@ describe('form control ops', () => {
     expect([q.x, q.y]).toEqual([0, 0])
     expect(find(back, 'sec')!.y).toBe(q.height)
     expect(page.height).toBe(q.height + 400)
+  })
+
+  it('addFormControl placed with x and y on a laid-out page stays where it was put', () => {
+    const doc = site()
+    const page = doc.pages[0]!
+    page.autoLayout = {
+      direction: 'column',
+      gap: 0,
+      padding: { t: 0, r: 0, b: 0, l: 0 },
+      align: 'start',
+      justify: 'start',
+    }
+    // a band above, so the form's section starts at y 300: page and section coordinates differ
+    const band = { ...(find(doc, 'sec') as GroupElement), id: 'band', height: 300, children: [] }
+    const sec = find(doc, 'sec') as GroupElement
+    sec.y = 300
+    page.elements.unshift(band)
+    // trial 2026-12-11: controls at x 840 inside the signup band drew at x 0 after the footer
+    const { doc: out } = run(doc, [
+      { op: 'addFormControl', page: 0, control: 'text', id: 'q', x: 840, y: 400, width: 440 },
+    ])
+    const back = parseGladOfficeFile(serializeDoc(out))
+    const home = find(back, 'sec') as GroupElement
+    expect(home.y).toBe(300)
+    expect(home.children.map((c) => c.id)).toEqual(['h', 'q'])
+    const q = form(back, 'q')
+    // x and y are the page's; inside its section the control keeps the same place
+    expect([home.x + q.x, home.y + q.y, q.width]).toEqual([840, 400, 440])
+    expect(q.layout?.absolute).toBe(true)
+  })
+
+  it('a batch is refused only for errors in what it touched: a sibling its layout squeezed is no reason', () => {
+    const doc = site()
+    const sec = find(doc, 'sec') as GroupElement
+    sec.autoLayout = { ...sec.autoLayout!, direction: 'row' }
+    find(doc, 'h')!.layout = { width: 'fill' }
+    const ops = [1, 2, 3, 4].map((i) => ({
+      op: 'addFormControl',
+      page: 0,
+      control: 'text',
+      parent: 'sec',
+      id: `f${i}`,
+      width: 440,
+    }))
+    const { doc: out, records } = run(doc, ops)
+    expect(checkDesign(out).errors.some((e) => e.includes('#h:'))).toBe(true)
+    const before = checkDesign(doc).errors
+    const after = checkDesign(out).errors
+    expect(newErrors(before, after)).not.toEqual([])
+    expect(newErrors(before, after, touchedIds(ops, records))).toEqual([])
   })
 
   it('design read shows a number input as form too, with its calculator settings (it starts at its nearest bound)', () => {

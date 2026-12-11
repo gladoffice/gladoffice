@@ -38,7 +38,11 @@ const menu = {
   ],
 }
 
-async function site(dir: string, content: unknown) {
+async function site(
+  dir: string,
+  content: unknown,
+  template = 'website-red-lintel-bakehouse-g31509',
+) {
   const file = join(dir, 'site.glad')
   await run(['design', 'create', '--blank', '1440x900', '--kind', 'site', '--out', file])
   const json = join(dir, 'content.json')
@@ -50,10 +54,21 @@ async function site(dir: string, content: unknown) {
     '--content',
     json,
     '--template',
-    'website-red-lintel-bakehouse-g31509',
+    template,
     '--json',
   ])
   return { file, r }
+}
+
+/** every texture seed in a document's JSON */
+function seeds(node: unknown, out: number[] = []): number[] {
+  if (Array.isArray(node)) node.forEach((n) => seeds(n, out))
+  else if (node && typeof node === 'object') {
+    const texture = (node as { texture?: { seed?: number } }).texture
+    if (typeof texture?.seed === 'number') out.push(texture.seed)
+    Object.values(node).forEach((n) => seeds(n, out))
+  }
+  return out
 }
 
 describe('design write', () => {
@@ -87,6 +102,16 @@ describe('design write', () => {
     const anything = !!j.detail.unplaced || !!j.detail.emptySections || error > 0
     expect(j.status).toBe(anything ? 'partial' : 'ok')
     if (j.detail.emptySections) expect(j.summary).toContain('left without text')
+  })
+
+  it('design write keeps a template texture whose seed is above 9999, with no value_reset', async () => {
+    // the template's number is its textures' seed (33686), past Shuffle's 0–9999
+    const { file, r } = await site(tempDir(), menu, 'website-translation-day-izmir-g33686')
+    expect(r.code, r.stdout).toBe(0)
+    expect(seeds(await readGladFile(file))).toContain(33686)
+    const check = await run(['design', 'check', file, '--json'])
+    const issues = check.json().detail.issues as { code: string }[]
+    expect(issues.filter((i) => i.code === 'value_reset')).toEqual([])
   })
 
   it('design write ignores an unknown field with a warning that names the right one', async () => {

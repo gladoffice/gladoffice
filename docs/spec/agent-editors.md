@@ -1158,8 +1158,14 @@ reading order as one hive, in one undo step`, `Honeycomb takes two elements`;
     `parent` puts it inside a group, at `index` of its children (default: last); in a layout
     frame it joins the flow there, so a form field sits in its section's column instead of
     over it; without `parent` on a page laid out by auto layout it joins the page's flow at
-    `index`. Either way the stored design is relaid at once, so the CLI saves it as the app
-    does. A new number input starts at 0, or at its nearest bound when 0 is outside `min` and
+    `index`, unless it is given `x` or `y`: then it stays where it was put, out of the flow
+    (`layout.absolute`; trial 2026-12-11, controls at x 840 drew at x 0). Either way the
+    stored design is relaid at once, so the CLI saves it as the app does. The batch is judged
+    by what it touched (the elements its ops name and create, and their children): an error
+    the relayout leaves on an untouched sibling (a heading a row squeezed to no width) does
+    not refuse it; a batch with an op on a whole page or the document is judged whole
+    (`a batch is refused only for errors in what it touched: a sibling its layout squeezed is
+no reason`). A new number input starts at 0, or at its nearest bound when 0 is outside `min` and
     `max`. `setFormControl {id, set}` changes the same fields of an existing control.
     Each field is checked as the form toolbar checks it, and a field the control does not
     have is refused with the fields it has: `placeholder` only on text, email, number and
@@ -1182,6 +1188,7 @@ reading order as one hive, in one undo step`, `Honeycomb takes two elements`;
     (`agent/form-ops.test.ts`: "addFormControl adds every control a website offers, as
     Elements does", "addFormControl puts a control into a layout frame's flow",
     "addFormControl takes its place in a laid-out page's flow and the saved design follows",
+    "addFormControl placed with x and y on a laid-out page stays where it was put",
     "design read shows a number input as form too, with its calculator settings (it starts
     at its nearest bound)",
     "setFormControl changes settings and style, one undo step", "form ops refuse fields a

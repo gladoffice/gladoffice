@@ -911,7 +911,7 @@ export function applyDesignOpsInPlace(
  * design invalid, but may leave the errors it found. Page numbers are ignored, since a
  * batch may add or remove pages before an old error.
  */
-export function newErrors(before: string[], after: string[]): string[] {
+export function newErrors(before: string[], after: string[], touched?: Set<string>): string[] {
   // an error quoting a value (an invalid animation) is the same error after an op renumbers it
   const key = (e: string) => e.replace(/\bpage ?\d+/g, 'page').replace(/ \{.*\}$/, ' {…}')
   const left = new Map<string, number>()
@@ -919,8 +919,29 @@ export function newErrors(before: string[], after: string[]): string[] {
   return after.filter((e) => {
     const n = left.get(key(e)) ?? 0
     left.set(key(e), n - 1)
-    return n <= 0
+    if (n > 0) return false
+    // an element's error counts when the batch touched it or a group it sits in; a sibling
+    // a layout frame squeezed is the layout's to report, not the batch's (trial 2026-12-11)
+    const path = /^(page\d+(?:#[^\s#:]+)+): /.exec(e)?.[1]
+    return !touched || !path || path.split('#').some((id) => touched.has(id))
   })
+}
+
+/**
+ * The elements a batch touched: those its ops name by `id` or `ids` and those its records
+ * created or changed; undefined when an op changed a page or the document as a whole.
+ */
+export function touchedIds(ops: unknown[], records: OpRecord[]): Set<string> | undefined {
+  const out = new Set<string>()
+  for (const r of records) {
+    if (!r.id && !r.created && !r.ids?.length) return undefined
+    for (const id of [r.id, r.created, ...(r.ids ?? [])]) if (id) out.add(id)
+  }
+  for (const op of ops as { id?: unknown; ids?: unknown }[]) {
+    if (typeof op?.id === 'string') out.add(op.id)
+    if (Array.isArray(op?.ids)) for (const id of op.ids) if (typeof id === 'string') out.add(id)
+  }
+  return out
 }
 
 /**

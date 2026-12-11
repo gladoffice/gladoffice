@@ -57,7 +57,13 @@ import {
   svgAssetHits,
   svgPictureElement,
 } from './svg-asset-tools'
-import { applyDesignOpsInPlace, describeDesign, loadedGroups, newErrors } from './design-ops'
+import {
+  applyDesignOpsInPlace,
+  describeDesign,
+  loadedGroups,
+  newErrors,
+  touchedIds,
+} from './design-ops'
 import { readMasters } from './master-ops'
 import { ui, type ExportPreset } from '../components/uiState.svelte'
 import { DESIGN_GUIDE } from './design-guide'
@@ -925,7 +931,11 @@ export function createArtboardAgentSurface(
             next = store.doc
           }
           if ('failure' in outcome) return opFailure(outcome.failure)
-          const errors = newErrors(checkDesign(store.doc).errors, checkDesign(next).errors)
+          const errors = newErrors(
+            checkDesign(store.doc).errors,
+            checkDesign(next).errors,
+            touchedIds(ops, outcome.records),
+          )
           if (errors.length)
             return rejected(
               { applied: false, errors: errors.slice(0, 10), hint: 'fix these and try again' },
