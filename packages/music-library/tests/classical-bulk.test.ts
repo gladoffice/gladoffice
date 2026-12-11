@@ -166,29 +166,28 @@ describe('cross-checked bulk import', () => {
     expect(meta).toMatchObject({ verification: 'cross-checked', from: 'bulk1/a.gladmusic' })
   })
 
-  it('every bulk piece holds the notes of its MusicXML pack file', async () => {
+  it('every classical score file imports to the notes of its library piece', async () => {
     const scores = join(PACKAGE, 'library', 'scores')
-    const records = readdirSync(join(PACKAGE, 'classical')).filter((f) =>
-      f.endsWith('.repairs.json'),
-    )
-    let checked = 0
-    for (const file of records) {
-      const record = JSON.parse(readFileSync(join(PACKAGE, 'classical', file), 'utf8'))
-      if (!/^bulk\d/.test(String(record.batch ?? ''))) continue
-      const id = file.replace('.repairs.json', '')
-      const piece = parseMusicFile(
-        readFileSync(join(PACKAGE, 'library', 'pieces', `${id}.gladmusic`)),
-      )
+    const index = JSON.parse(readFileSync(join(PACKAGE, 'classical', 'scores.json'), 'utf8'))
+    // every bulk piece has one (it is made from it)
+    for (const file of readdirSync(join(PACKAGE, 'classical'))) {
+      if (!file.endsWith('.json') || file.endsWith('.repairs.json') || file === 'scores.json')
+        continue
+      const meta = JSON.parse(readFileSync(join(PACKAGE, 'classical', file), 'utf8'))
+      if (/^bulk\d/.test(meta.from)) expect(index.scores[meta.id], meta.id).toBeDefined()
+    }
+    for (const id of Object.keys(index.scores)) {
       let pack: Uint8Array
       try {
         pack = new Uint8Array(readFileSync(join(scores, `${id}.mxl`)))
       } catch {
         continue // the packed scores are not fetched in this checkout
       }
+      const piece = parseMusicFile(
+        readFileSync(join(PACKAGE, 'library', 'pieces', `${id}.gladmusic`)),
+      )
       expect(sameNotes((await importMusicXml(pack)).doc, piece), id).toBe(true)
-      checked++
     }
-    expect(checked).toBeGreaterThanOrEqual(0)
-    // every bulk piece imports its pack file once: about 400 scores
-  }, 600_000)
+    // each of about 600 score files is imported once
+  }, 900_000)
 })

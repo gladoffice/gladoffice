@@ -624,7 +624,8 @@ from a job file outside the repository (`--jobs <file>`, default
 Acceptance (`tests/classical-bulk.test.ts`): `cross-check agrees on the same notes however
 the parts, marks and repeats are written`, `cross-check lists the bars where two encodings
 differ`, `bulk import takes a piece only when its primary agrees with a second encoding and
-passes the gate`, `every bulk piece holds the notes of its MusicXML pack file`.
+passes the gate`, `every classical score file imports to the notes of its library piece` (every
+bulk piece has one).
 
 ### MusicXML pack
 
@@ -645,7 +646,8 @@ export of the `.gladmusic`:
   their list, `classical/scores.json` (per piece id its bytes, SHA-256 and route), in git.
 - **Same notes.** Importing a piece's `.mxl` gives exactly the notes of its library piece:
   every bar of every track, note for note (`every classical score file imports to the notes of
-its library piece`, `tests/classical-scores.test.ts`).
+its library piece`, `tests/classical-bulk.test.ts`; words aside, whose lyric versions are the
+  library's).
 - **Outside git.** The `.mxl` files and the zip are a packed group, `music-scores`
   (`packages/music-library/library/scores/`; architecture.md, Large files outside git),
   optional until its pack is published: fetched by `bun run assets:fetch` and copied by the
@@ -655,15 +657,18 @@ its library piece`, `tests/classical-scores.test.ts`).
   marks a piece that has one with `score: 1` (`writeIndex` reads `classical/scores.json`), so
   nothing asks for a file the pack does not have. Unit tests and the CLI read the package's
   own `library/scores/`.
-- **Existing pieces** (after the re-import comparison of 2026-12-11): a piece imported from
-  MusicXML (PDMX or OpenScore) uses that source, cut to its recorded measures, with its
-  repair record's corrections applied. A piece converted from LilyPond or MIDI (Mutopia,
-  Noctave) uses the MusicXML of the same work from the survey's clusters when its notes agree
-  with the library piece bar by bar (which also gives the piece its cross-check); else a
-  MusicXML exported from the `.gladmusic`, its `encoding-description` saying "generated from
-  the playback version; accidental spelling inferred". A piece read by OMR or by hand uses the
-  MusicXML of its OMR or transcription stage with its corrections applied, else the same
-  export. `reports/classical-scores.md` counts each route and lists the exported ones.
+- **Existing pieces** (after the re-import comparison of 2026-12-11;
+  `classical-scores.ts --existing <classical source>`): a piece imported from MusicXML (PDMX or
+  OpenScore) uses the recorded input, already cut to its recorded measures, when it imports to
+  exactly the library piece's notes (route `source`). Every other piece (converted from
+  LilyPond or MIDI, read by OMR or by hand, carrying owner overrides or repairs, or whose
+  source the current importer reads differently) gets a MusicXML exported from its
+  `.gladmusic`, its `encoding-description` saying "generated from the playback version;
+  accidental spelling inferred" (route `export`), again only when it imports to exactly the
+  library piece's notes; a piece neither route gives exactly has no score file and is listed.
+  Words are not compared: their lyric versions are the library's. `classical/scores.json`
+  records each piece's route. The cluster route (the same work's MusicXML from the survey)
+  is not used yet.
 
 **Download** (owner decision, 2026-12-11: both formats on every piece). Every piece's row has a
 **Download** button (`ml-download`) that opens a menu of exactly two formats: **GladOffice music
