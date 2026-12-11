@@ -37,10 +37,10 @@ test('the sizes script measures Electron, the addon and engine, and each package
       ['GladOffice-linux-x86_64.AppImage', 491 * MiB, false],
     ],
   )
-  // the budgets of desktop-electron.md, Sizes and memory (.deb and AppImage: owner decision,
-  // 2026-12-11)
+  // the budgets of desktop-electron.md, Sizes and memory (the runtime, .deb and AppImage:
+  // owner decision, 2026-12-11)
   assert.deepEqual(
     rows.map(({ budget }) => budget),
-    [110e6, 30e6, 425 * MiB, 490 * MiB],
+    [285 * MiB, 30e6, 425 * MiB, 490 * MiB],
   )
 })
