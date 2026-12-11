@@ -302,8 +302,28 @@ function flacBlocks(b: Uint8Array): { type: number; at: number; end: number }[] 
   return blocks
 }
 
-/** FLAC blocks an encode from the sound does not write again (RFC 9639, 8.1) */
-const FLAC_UNCARRIED: Record<number, string> = { 2: 'application', 5: 'cue sheet', 6: 'picture' }
+/**
+ * FLAC blocks an encode from the sound does not write again (RFC 9639, 8.1): their meaning
+ * depends on the audio, so they are not carried as PICTURE blocks are (flacPictures)
+ */
+const FLAC_UNCARRIED: Record<number, string> = { 2: 'application', 5: 'cue sheet' }
+
+/**
+ * a FLAC's PICTURE block bodies, in order, to carry into a new encode; none from any other
+ * file or from a FLAC whose blocks do not read (its Info is locked, its tags kept as read)
+ */
+export function flacPictures(given: Uint8Array): Uint8Array[] {
+  const bytes = plainBytes(given)
+  if (ascii(bytes, 0) !== 'fLaC') return []
+  try {
+    return flacBlocks(bytes)
+      .filter((block) => block.type === 6)
+      .map((block) => bytes.subarray(block.at, block.end))
+  } catch (error) {
+    if (error instanceof TagError) return []
+    throw error
+  }
+}
 
 // ── Ogg ────────────────────────────────────────────────────────────────
 

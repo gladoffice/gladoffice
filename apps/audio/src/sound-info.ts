@@ -80,7 +80,7 @@ interface SoundSave {
   tagged: (
     bytes: Uint8Array,
     meta: AudioDoc['meta'],
-    how: { toSource: boolean },
+    how: { toSource: boolean; source?: Uint8Array },
   ) => { bytes: Uint8Array; dropped: string[] }
 }
 
@@ -152,8 +152,9 @@ async function soundBytes(
       ? (await import('@gladoffice/audio-core/wav-labels')).withWavLabels(sound, state.labels)
       : sound
   // the Info the format holds is in the file as asked, or the save is refused; what it
-  // cannot hold is left out and named; into the file itself nothing may be left out (Tags)
-  const out = tagged(labelled, state.meta, { toSource: inPlace })
+  // cannot hold is left out and named; into the file itself nothing may be left out (Tags);
+  // a FLAC from a FLAC carries its cover art
+  const out = tagged(labelled, state.meta, { toSource: inPlace, source })
   return { bytes: out.bytes, state, rev, dropped: out.dropped }
 }
 

@@ -119,6 +119,17 @@ function flacWith(...blocks: [type: number, body: Uint8Array][]): Uint8Array {
     plainFlac.subarray(audioAt(plainFlac)),
   )
 }
+/** a FLAC's metadata blocks, each type and body */
+function flacBlocksOf(flac: Uint8Array): [type: number, body: Uint8Array][] {
+  const blocks: [number, Uint8Array][] = []
+  for (let at = 4, last = false; !last;) {
+    const size = (flac[at + 1]! << 16) | (flac[at + 2]! << 8) | flac[at + 3]!
+    blocks.push([flac[at]! & 0x7f, flac.slice(at + 4, at + 4 + size)])
+    last = (flac[at]! & 0x80) !== 0
+    at += 4 + size
+  }
+  return blocks
+}
 /** a Vorbis comment structure: the vendor, then the items */
 const comments = (vendor: string, ...items: Uint8Array[]) => commentArray(vendor, items)
 function commentArray(vendor: string, items: Uint8Array[]): Uint8Array {
@@ -461,18 +472,58 @@ describe("a sound file's own tags", () => {
     expect(meta(foreign)).toMatch(/UTF-8/)
   })
 
-  it('a FLAC with a picture, cue sheet or application block keeps its tags but locks its Info: an encode would drop them', () => {
-    // review r1 on fix/sound-tags-export-only-r: an Info-only save encoded the cover art away
+  it('a FLAC with a cue sheet or application block keeps its tags but locks its Info: an encode would drop them', () => {
+    // review r1 on fix/sound-tags-export-only-r: an Info-only save encoded the cover art away;
+    // a picture is now carried, so it no longer locks
     const titled = comments('v', enc('TITLE=Song'))
-    const picture = flacWith([4, titled], [6, new Uint8Array(32)])
-    expect(soundInfo(picture).meta).toEqual({ title: 'Song' })
-    expect(soundInfo(picture).locked).toMatch(/picture/)
-    expect(soundInfo(flacWith([4, titled], [5, new Uint8Array(396)])).locked).toMatch(/cue sheet/)
+    expect(soundInfo(flacWith([4, titled], [6, new Uint8Array(32)]))).toEqual({
+      meta: { title: 'Song' },
+    })
+    const cued = flacWith([4, titled], [5, new Uint8Array(396)], [6, new Uint8Array(32)])
+    expect(soundInfo(cued).meta).toEqual({ title: 'Song' })
+    expect(soundInfo(cued).locked).toMatch(/cue sheet/)
+    expect(soundInfo(cued).locked).not.toMatch(/picture/)
     expect(soundInfo(flacWith([2, enc('abcd')], [4, titled])).locked).toMatch(/application/)
     // padding and a seek table are the encoder's own: still editable
     expect(
       soundInfo(flacWith([3, new Uint8Array(18)], [4, titled], [1, new Uint8Array(8)])),
     ).toEqual({ meta: { title: 'Song' } })
+  })
+
+  it('an Info edit of a FLAC with cover art keeps its picture blocks byte for byte', () => {
+    const front = Uint8Array.from({ length: 300 }, (_, i) => (i * 7) & 0xff)
+    const back = Uint8Array.from({ length: 40 }, (_, i) => 255 - i)
+    const source = flacWith(
+      [4, comments('v', enc('TITLE=Song'))],
+      [6, front],
+      [1, new Uint8Array(8)],
+      [6, back],
+    )
+    const how = { toSource: true, source }
+    const out = writeSoundInfo(plainFlac, { title: 'New' }, how).bytes
+    const types = flacBlocksOf(out).map(([type]) => type)
+    expect(types.slice(0, 4)).toEqual([0, 4, 6, 6])
+    expect(
+      flacBlocksOf(out)
+        .filter(([type]) => type === 6)
+        .map(([, body]) => body),
+    ).toEqual([front, back])
+    expect(readSoundTags(out).meta).toEqual({ title: 'New' })
+    expect(soundInfo(out)).toEqual({ meta: { title: 'New' } })
+    // no Info at all: the pictures are still carried
+    expect(
+      flacBlocksOf(writeSoundInfo(plainFlac, {}, how).bytes).filter(([t]) => t === 6),
+    ).toHaveLength(2)
+    // a source that is not a FLAC carries nothing
+    expect(
+      flacBlocksOf(
+        writeSoundInfo(
+          plainFlac,
+          { title: 'New' },
+          { toSource: false, source: writeWav(tone, 8000) },
+        ).bytes,
+      ).some(([t]) => t === 6),
+    ).toBe(false)
   })
 
   it('writeSoundInfo leaves out and names what the format cannot hold, and writes the whole Info it holds', () => {
