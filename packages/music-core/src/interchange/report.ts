@@ -75,6 +75,8 @@ export const HARMLESS_RULE = 'owner-delegated rule, 2026-10-24'
 
 /** The decision that added the marks of the bulk classical import to the list. */
 export const HARMLESS_MARKS_RULE = 'owner decision, 2026-12-11'
+/** The decision that accepts exact notes whose playback marks are approximated. */
+export const PLAYBACK_RULE = 'owner decision, 2026-12-11: notes exact, playback marks approximated'
 
 /**
  * Deviation kinds that cannot change any sounding pitch, onset or duration, so they may
@@ -173,6 +175,64 @@ export const HARMLESS: readonly {
     what: /^instrument restored to the original: [^→]+ → (?:harpsichord|piano|organ)$/,
     reason: 'a keyboard work plays on its keyboard again; its notes are as written',
     rule: HARMLESS_MARKS_RULE,
+  },
+  // playback marks approximated, every note exact (owner decision, 2026-12-11): they change how
+  // loud or how fast a passage plays, never which note sounds, when in the bar or for how long
+  {
+    id: 'colliding-marks',
+    kind: 'approximated',
+    what: /^(?:colliding (?:dyn|hairpin|hairpinText); last mark used|simultaneous dyn marks; last used)$/,
+    reason: 'two dynamics or hairpins at one note: the last plays',
+    rule: PLAYBACK_RULE,
+  },
+  {
+    id: 'level-and-accent',
+    kind: 'approximated',
+    what: /^level and accent dynamic at one event; level kept$/,
+    reason: 'a level and an accent dynamic at one note: the level plays',
+    rule: PLAYBACK_RULE,
+  },
+  {
+    id: 'sound-only-dynamics',
+    kind: 'dropped',
+    what: /^sound dynamics without a written dynamic$/,
+    reason: 'a playback loudness with no written dynamic is left out',
+    rule: PLAYBACK_RULE,
+  },
+  {
+    id: 'conflicting-tempo',
+    kind: 'approximated',
+    what: /^conflicting tempo; first part's value used$/,
+    reason: "parts give different tempos at one place: the first part's plays",
+    rule: PLAYBACK_RULE,
+  },
+  {
+    id: 'ambiguous-ramp',
+    kind: 'dropped',
+    what: /^ambiguous rit\.\/accel\. without one following bar-start tempo$/,
+    reason: 'a rit. or accel. with no tempo to reach plays at the tempo before it',
+    rule: PLAYBACK_RULE,
+  },
+  {
+    id: 'metronome-relation',
+    kind: 'dropped',
+    what: /^unsupported metronome relation$/,
+    reason: 'a metric modulation mark plays at the tempo before it',
+    rule: PLAYBACK_RULE,
+  },
+  {
+    id: 'barline-fermata',
+    kind: 'dropped',
+    what: /^barline fermata$/,
+    reason: 'a fermata on a barline does not hold the bar',
+    rule: PLAYBACK_RULE,
+  },
+  {
+    id: 'direction-after-end',
+    kind: 'dropped',
+    what: /^direction after final voice event$/,
+    reason: 'a mark after the last note has nothing to play',
+    rule: PLAYBACK_RULE,
   },
   {
     id: 'non-arpeggiate',

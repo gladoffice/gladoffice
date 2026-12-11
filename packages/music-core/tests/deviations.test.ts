@@ -14,6 +14,7 @@ import {
   HARMLESS,
   HARMLESS_MARKS_RULE,
   HARMLESS_RULE,
+  PLAYBACK_RULE,
   explainHarmless,
   harmlessEntry,
   type ImportResult,
@@ -47,6 +48,15 @@ const sounding = (doc: MusicDoc) =>
     )
     .sort((a, b) => a[1]! - b[1]! || a[0]! - b[0]!)
 
+const four = q('C') + q('D') + q('E') + q('F')
+const words = (text: string, extra = '') =>
+  `<direction><direction-type><words>${text}</words></direction-type>${extra}</direction>`
+/** Two parts of one measure each, as `xml` writes one. */
+const twoParts = (a: string, b: string) =>
+  xml(a).replace(
+    '</part></score-partwise>',
+    `</part><part id="P2"><measure number="1"><attributes><divisions>12</divisions><key><fifths>0</fifths></key><time><beats>4</beats><beat-type>4</beat-type></time></attributes>${b}</measure></part></score-partwise>`,
+  ).replace('</part-list>', '<score-part id="P2"><part-name>Part 2</part-name></score-part></part-list>')
 const technical = (marks: string) => `<notations><technical>${marks}</technical></notations>`
 /** A pair whose first source writes each of `notations` on a note of its own. */
 const marked = (id: string, notations: string[]) => ({
@@ -157,6 +167,45 @@ const PAIRS: Record<string, () => Promise<[ImportResult, ImportResult]>> = {
       await importMusicXml(on('Harpsichord', 7)),
     ]
   },
+  'colliding-marks': async () => [
+    await importMusicXml(xml(dynamic('p') + dynamic('f') + four)),
+    await importMusicXml(xml(dynamic('f') + four)),
+  ],
+  'level-and-accent': async () => [
+    await importMusicXml(xml(dynamic('p') + dynamic('sf') + four)),
+    await importMusicXml(xml(dynamic('p') + four)),
+  ],
+  'sound-only-dynamics': async () => [
+    await importMusicXml(xml(words('dolce', '<sound dynamics="80"/>') + four)),
+    await importMusicXml(xml(words('dolce') + four)),
+  ],
+  'conflicting-tempo': async () => [
+    await importMusicXml(
+      twoParts(words('A', '<sound tempo="100"/>') + four, words('B', '<sound tempo="120"/>') + four),
+    ),
+    await importMusicXml(twoParts(words('A', '<sound tempo="100"/>') + four, words('B') + four)),
+  ],
+  'ambiguous-ramp': async () => [
+    await importMusicXml(xml(q('C') + q('D') + words('rit.') + q('E') + q('F'))),
+    await importMusicXml(xml(q('C') + q('D') + q('E') + q('F'))),
+  ],
+  'metronome-relation': async () => [
+    await importMusicXml(
+      xml(
+        '<direction><direction-type><metronome><beat-unit>quarter</beat-unit><beat-unit>half</beat-unit></metronome></direction-type></direction>' +
+          four,
+      ),
+    ),
+    await importMusicXml(xml(four)),
+  ],
+  'barline-fermata': async () => [
+    await importMusicXml(xml(four + '<barline location="right"><fermata/></barline>')),
+    await importMusicXml(xml(four)),
+  ],
+  'direction-after-end': async () => [
+    await importMusicXml(xml(four + dynamic('p'))),
+    await importMusicXml(xml(four)),
+  ],
   'figured-bass': async () => [
     await importMusicXml(
       xml(
@@ -236,7 +285,12 @@ describe('harmless deviations', () => {
       { kind: 'dropped', part: 'P', what: 'fingering', explained: 'checked by a person' },
       { kind: 'dropped', part: 'P', measure: 2, what: 'caesura' },
       { kind: 'dropped', part: 'P', what: 'detached-legato' },
-      { kind: 'dropped', part: 'P', what: 'barline fermata' },
+      // a written duration the importer changed can be a wrong note: never by rule
+      {
+        kind: 'approximated',
+        part: 'P',
+        what: 'overfull measure lengthened to 240 ticks to keep its notes',
+      },
     ]
     const explained = explainHarmless(report)
     expect(explained.map((n) => n.explained)).toEqual([
@@ -245,7 +299,7 @@ describe('harmless deviations', () => {
       undefined,
       undefined,
       undefined,
-      undefined,
+      `harmless by rule: a playback loudness with no written dynamic is left out (${PLAYBACK_RULE})`,
       'checked by a person',
       `harmless by rule: a breath mark or caesura takes no written time (${HARMLESS_MARKS_RULE})`,
       undefined,

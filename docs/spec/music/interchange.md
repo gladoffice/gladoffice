@@ -205,9 +205,24 @@ moved …` or `ornament accidental moved …` and is not on the list).
     on. `restoreInstrument` (`interchange/musicxml-restore.ts`) changes the part's instrument
     in the MusicXML itself (so the pack file carries it) and reports this; no note changes.
 
-  Still not on the list, because they change how long or how loud a note sounds: barline
-  fermatas, `detached-legato` and other articulations the model lacks, colliding or
-  playback-only dynamics, and every timing, tempo, key, duration or repeat approximation.
+  **Playback marks approximated, notes exact** (owner decision, 2026-12-11, after the bulk
+  import held them): marks that change how loud or how fast a passage plays, never which note
+  sounds, at which beat or for how many beats, are explained by rule too, with `explained`
+  naming `owner decision, 2026-12-11: notes exact, playback marks approximated`. Each stays
+  recorded in the deviations, and the MusicXML pack keeps the source's marks:
+  - `colliding dyn|hairpin|hairpinText; last mark used`, `simultaneous dyn marks; last used`;
+  - `level and accent dynamic at one event; level kept`;
+  - `sound dynamics without a written dynamic`;
+  - `conflicting tempo; first part's value used`;
+  - `ambiguous rit./accel. without one following bar-start tempo`;
+  - `unsupported metronome relation`;
+  - `barline fermata`;
+  - `direction after final voice event`.
+
+  Still not on the list, because they can be wrong notes: `detached-legato` and other
+  articulations the model lacks, and every duration, onset, key or repeat approximation
+  (`duration … disagrees with written value`, `overfull measure lengthened`, `event timing
+  rounded or clipped`, `nested forward repeat`, …).
 
   Every other kind still needs a person, or the same-print double-reading rule for an
   OMR misreading (Correcting an OMR misreading, above). A test (`music import explains only harmless
@@ -511,7 +526,7 @@ ornament moved to the sounding note`. A voice other than 1 that held such a
   the part's `transpose` first and stores the concert key (a B♭ clarinet's D major is C
   major), so parts that agree in sound raise no `conflicting key` (2026-12-11; pitches are
   stored sounding as before; `music MusicXML takes a transposing part’s written key as its
-  concert key`). Repeats do not nest: a forward repeat while another is open (before its
+concert key`). Repeats do not nest: a forward repeat while another is open (before its
   backward repeat, per part) is reported as `nested forward repeat; the outer repeat is lost`
   (2026-12-11; `music MusicXML reports a nested forward repeat`), never explained by rule.
   Harmony rounds to whole beats of the local meter (reported).
