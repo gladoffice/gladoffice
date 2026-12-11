@@ -164,4 +164,20 @@ describe('speech worker protocol', () => {
       { type: 'error', id: 2, message: 'AbortError' },
     ])
   })
+
+  it('a model that fails to run is opened again for the next request', async () => {
+    const replies: TtsReply[] = []
+    const broken: SpeechModel = {
+      run: async () => Promise.reject(new Error('native run failed')),
+    }
+    const open = vi.fn(async () => opened(broken))
+    const handle = speechHandler(open, (reply) => replies.push(reply))
+    await handle(speak(1, 'one.'))
+    expect(replies).toEqual([{ type: 'error', id: 1, message: 'native run failed' }])
+    // the worker's next open is WebAssembly's (worker.ts); here, a model that works
+    open.mockImplementationOnce(async () => opened())
+    await handle(speak(2, 'two.'))
+    expect(open).toHaveBeenCalledTimes(2)
+    expect(replies.at(-1)).toEqual({ type: 'done', id: 2 })
+  })
 })

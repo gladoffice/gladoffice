@@ -8,6 +8,7 @@
  */
 import { downloadBytes, pieceUrls, readList } from '@gladoffice/heavy-files'
 import { filesInApp } from '@gladoffice/heavy-files/in-app'
+import { serveNativeOnnx } from '@gladoffice/heavy-files/native-page'
 import { readOrt, runtimeBytes } from '@gladoffice/heavy-files/ort'
 import type { SpeechAvailability, SpeechChunk, SpeechEngine, SpeechResult } from './api'
 import { G2P_FILES } from './g2p/load'
@@ -30,6 +31,7 @@ const listeners = new Map<number, (reply: TtsReply) => void>()
 function start(): Worker {
   if (worker) return worker
   worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module', name: 'speech' })
+  serveNativeOnnx(worker)
   worker.onmessage = (event: MessageEvent<TtsReply>) => listeners.get(event.data.id)?.(event.data)
   worker.onerror = (event) => {
     for (const [id, listen] of listeners)

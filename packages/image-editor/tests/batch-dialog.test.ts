@@ -135,6 +135,9 @@ describe('batch dialog', () => {
     await waitFor(() => expect(run.disabled).toBe(false))
     await fireEvent.click(run)
     await waitFor(() => expect(exportFile).toHaveBeenCalledOnce())
-    expect(reading).toEqual(['1 of 2', '2 of 2'])
+    // the line counts the files started (several run at once): each file's own start is on
+    // screen before it is read
+    expect(reading).toHaveLength(2)
+    reading.forEach((line, i) => expect(Number(line.split(' ')[0])).toBeGreaterThanOrEqual(i + 1))
   })
 })

@@ -149,6 +149,13 @@ describe('shipped static headers', () => {
     ])
       expect(source).toContain(`${path}\n  ! Cache-Control\n  Cache-Control: ${year}\n`)
   })
+  it('the desktop and mobile apps may fetch the models they do not carry', () => {
+    // docs/spec/desktop.md, What the app carries: the app page is cross-origin isolated
+    const headers = headersForPath(rules, '/models/0123456789abcdef/ddcolor-tiny_fp16.0.onnx')
+    expect(headers['Access-Control-Allow-Origin']).toBe('*')
+    expect(headers['Cross-Origin-Resource-Policy']).toBe('cross-origin')
+    expect(headers['Cache-Control']).toBe('public, max-age=31536000, immutable')
+  })
   it('revalidates the worker and serves attribution as readable plain text', () => {
     expect(headersForPath(rules, '/sw.js')['Cache-Control']).toBe('no-cache')
     expect(headersForPath(rules, '/licenses/NOTICE')['Content-Type']).toBe(

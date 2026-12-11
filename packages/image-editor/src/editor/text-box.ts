@@ -6,7 +6,11 @@ import { commitText } from './text.svelte'
 
 /** whether `el` is the text box or a control of the options bar (or a popup it opened) */
 function keepsText(ed: EditorState, el: EventTarget | null): boolean {
-  return el instanceof Element && (el === ed.textArea || Boolean(el.closest('[data-pe-options], [data-pe-font-picker]')))
+  return (
+    el instanceof Element &&
+    (el === ed.textArea ||
+      Boolean(el.closest('[data-pe-options], [data-pe-font-picker], [data-pe-text-handle]')))
+  )
 }
 /**
  * The text box's blur (docs/spec/image-editor.md, Tools › Text: the box stays open while its

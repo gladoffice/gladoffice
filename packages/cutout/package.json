@@ -13,6 +13,7 @@
     "./node": "./src/node.ts",
     "./upscale": "./src/upscale-client.ts",
     "./upscale-dialog": "./src/upscale-dialog.ts",
+    "./colorize": "./src/colorize-client.ts",
     "./folder": "./src/folder.ts",
     "./RemoveBackgroundDialog.svelte": "./src/RemoveBackgroundDialog.svelte"
   },

@@ -73,7 +73,7 @@ hint and no way to choose its size.
   decisions, 2026-12-03, which replaced the card's Paste button, while Edit › Paste stays;
   without the shell there is no Image library button; it is a link, `<a href>` to that
   address with `plainClick`, from `EditorContext.libraryHref`) and the new picture's size:
-  **Width** and **Height** (1–4096 px), a **Size** list of presets
+  **Width** and **Height** (1 px to the editor's largest side, Document), a **Size** list of presets
   (1200 × 800, 1920 × 1080, 1080 × 1080, 1080 × 1920, 800 × 600) that fills them, and
   **Background** (White or Transparent), with **Start drawing**. Start drawing makes the
   blank picture that size and background and hides the card; it is the creation of the
@@ -93,7 +93,7 @@ hint and no way to choose its size.
   hide the canvas behind it; on the card the size is there for whoever wants it and costs
   nothing to whoever starts drawing.
 - **Canvas size…** (Image menu, after Image size…; Ctrl/⌘+Alt+C, as Photoshop): width and
-  height in pixels (1–4096) and an **Anchor**, a 3 × 3 grid of buttons (the centre by
+  height in pixels (1 to the editor's largest side) and an **Anchor**, a 3 × 3 grid of buttons (the centre by
   default) that says where the old picture stays. OK changes the canvas without scaling
   anything: every pixel layer is cut or extended about the anchor, the new area
   transparent; every layer mask is cut or extended the same way, its new area white (the
@@ -118,15 +118,40 @@ every layer and mask about the anchor in one undo step`. E2E (`e2e/web/image-edi
   and opacity (0–100 %). Opening a file makes one layer; **Add picture as layer** adds
   another, centred and scaled down to fit. The layer list adds, duplicates, deletes,
   reorders, hides and merges down; one layer is active and the tools change it.
-- Pictures larger than 4096 px on the longer side are scaled down when they open. The Image
-  tab says so once in its notice, with both sizes, and the tab counts as unsaved from the
-  start (as a converted file does), so a Save writes the smaller image only as a change the
-  tab shows (usability review, 2026-11-13). The command line and MCP (`image read|apply`)
+- Pictures larger than the editor's largest size are scaled down when they open. That size
+  (`editorLimits` and `fitScale`, `src/doc.ts`) depends on the engine (owner decision,
+  2026-12-10; acceptance:
+  `a Chromium engine edits 8192 px a side and 50 MP; phones, WebKit, Firefox and the command line 4096 px`):
+  - In a Chromium engine on a computer (Chrome, Edge, Windows desktop WebView2; told by
+    `navigator.userAgentData`, whose `mobile` keeps Android phones at 4096 px for their
+    memory), it is 8192 px on the longer side and at most 50 MP. A 48 MP picture took about
+    1.2 GB and painted at 60 fps there.
+  - Everywhere else (WebKit: Safari, all iOS browsers, the macOS and Linux desktop apps;
+    Firefox; the command line), it is 4096 px. Playwright's WebKit took 6.5 GB and about 1.3 s
+    a brush frame on the same 48 MP picture (../tmp/image-size-limit/RESULT.md).
+  - A decode whose canvas the browser cannot give at that size opens at 4096 px instead
+    (no 2D context, or one that draws nothing, as Chromium and WebKit give over their limits;
+    a 1-px probe tells), with the same notice and Save As (acceptance:
+    `a decode canvas the browser cannot give opens at 4096 px, says so and asks where to save`).
+  - Larger pictures wait for the tiled canvas (Beta).
+
+  The Image tab says so once in its notice, with both sizes, and the tab counts as unsaved
+  from the start (as a converted file does). Its first Save asks where to save (Save As, the
+  shell's `save-as-first`), so a Save never writes the smaller image over the file it came from
+  unasked, on the web or in the desktop app (owner decision, 2026-12-10; acceptance:
+  `a picture scaled down on opening asks where its first Save goes`). A linked tab (Linked tab,
+  below) is the exception: its picture is part of the host document, and Save writes the smaller
+  picture back into it as before (acceptance:
+  `a scaled-down picture in a linked tab still saves back into its host`). The command line's
+  `image apply` on such a picture writes only to an `--out` file: without one it refuses, and
+  the input keeps its size (acceptance: `image apply never writes a scaled-down picture over its input`).
+  The command line and MCP (`image read|apply`)
   open such a picture the same way, by the same code (`fitToEditor` and
   `fitLayersToEditor`, `src/size/fit-editor.ts`, loaded only for a format or file that needs it, so the
   resampler stays out of the editor's first open), with a `scaled_down` warning naming both sizes,
   instead of refusing it (acceptance: `image read and apply scale a picture over 4096 px
 down as the app does`; test depth, 2026-11-19).
+
 - A file the browser cannot decode as an image fails with the editor's own message ("This
   image cannot be opened here.", in the UI language), not the browser's English; a PNG
   without its IEND chunk or a JPEG without its end marker opens as far as it decodes and
@@ -493,6 +518,14 @@ active layer`, `with a selection the active layer's pixels move`, `auto-select p
 layer by its lettering's box`, `auto-select picks a shape layer by its drawn pixels`; E2E
   (`e2e/web/image-editor-owner-1123.spec.ts`): `the Move tool picks the layer under the
 pointer and drags it in one press`.
+  **Right-click: the layers here** (Beta proposal P4, owner, 2026-11-26; in Alpha, owner decision 2026-12-10; Photoshop's): a
+  right-click on the canvas with Move (no drag or mode under way) opens a menu at the pointer
+  listing every layer that shows there, the topmost first, found as Auto-select finds one
+  (`layersAt`), the active one checked; a row makes that layer active. Where no layer shows,
+  no menu; other tools keep the canvas's right-click doing nothing. Menu mark
+  `data-pe-menu="layers"`, rows `data-pe-layer-pick`; its name `layersHere` ("Layers under the
+  pointer"). Acceptance (`tests/move-autoselect.test.ts`): `a right-click with Move lists the
+layers under the pointer and a row makes one active`.
   **Layer bounds** (owner, 2026-11-24; Photoshop's and Photopea's layer bounds): without a
   selection the Move tool works on the box round the active layer's content (its pixels
   that are not wholly transparent, `contentBox`: a text's lettering, a shape's drawn fill and
@@ -721,7 +754,8 @@ worker`).
     build without it warns, serves no model and hides the Smart option (`GLADOFFICE_AI_FILL` is
     `off`); its licence, `packages/cutout/assets/inpaint/LICENSE-MI-GAN`, stays in git.
     Backends: WebGPU on a real adapter, else WebAssembly, and WebAssembly when the GPU
-    cannot open or run the model. Nothing of it is in the editor's first open: `src/ai-fill.ts`
+    cannot open or run the model; in the desktop app its native ONNX Runtime first, with the
+    same fallbacks (native-compute.md, ONNX Runtime, The page's side). Nothing of it is in the editor's first open: `src/ai-fill.ts`
     and the worker load on the first fill with the box ticked, and the model and runtime
     download then (once; the offline cache keeps them).
   - The notice is the fill's, "Filling… 40%" (here the share of the download; the model's
@@ -1666,8 +1700,9 @@ thumbnails, the history's tiles, export and the AI see its pixels unchanged.
   of a shape layer is a shape layer.
 - **PSD:** a shape layer is written as a Photoshop vector shape layer: `vectorFill` (its
   fill's solid colour, or the stroke's when it has no fill), `vectorStroke` (`fillEnabled`,
-  `strokeEnabled`, `lineWidth` in pixels, the stroke colour, `lineAlignment` inside for a
-  shape whose subpaths are all closed, centre otherwise), `vectorMask` (its Bézier
+  `strokeEnabled`, `lineWidth` in pixels, the stroke colour, `lineAlignment` the stroke's
+  Align for a shape whose subpaths are all closed, centre otherwise; read back as the
+  stroke's Align on a closed shape), `vectorMask` (its Bézier
   subpaths in pixels, non-zero) and, for a rectangle, rounded rectangle and ellipse,
   `vectorOrigination` (Photoshop's live shape: its type, box and corner radii), with its
   drawn pixels as the layer's image so every reader shows it. Reading a PSD layer with a
@@ -1678,6 +1713,26 @@ thumbnails, the history's tiles, export and the AI see its pixels unchanged.
   none. Gradient or pattern fills, an inverted vector mask or one that starts with all
   pixels are read as pixels only, as before. A PSD larger than 4096 px, scaled down as it
   opens, opens its shape layers as pixels. Other formats save the visible result.
+- **Stroke Align** (Beta proposal P6, owner, 2026-11-26; in Alpha, owner decision 2026-12-10; Photoshop's stroke options'
+  Align): a closed shape's stroke lies inside its edge (the default), centred on it or
+  outside it (`ShapeSource.stroke.align`, absent for inside); an open path's stroke stays
+  centred. The options bar shows Position (the Layer style stroke's own strings: Inside,
+  Center, Outside; `data-pe-shape-align`) after Width while a stroke is on, for every shape
+  tool but Line and Arrow and for a path shape layer none; a change redraws the active shape
+  layer in the Edit shape step. The AI's `editShape` takes `strokeAlign`. Acceptance: `a closed shape's stroke lies inside,
+centred on or outside its edge as Align says`.
+- **Stroke Caps, Corners and Dashes** (Beta proposal P6, the rest): `stroke.cap` (butt,
+  round, square: how an open path and each dash ends), `stroke.join` (miter, round, bevel:
+  how the stroke turns a corner; a miter longer than 4 stroke widths becomes a bevel, as in
+  Photoshop and SVG) and `stroke.dash` (dash and gap lengths in stroke widths, as Photoshop's
+  dash set). Round, round and solid, what shapes drew before, are the defaults and are not
+  written. The options bar shows Caps, Corners and Dashes (Solid, Dashed `[4, 2]`, Dotted
+  `[0, 2]`: zero-length dashes with round caps; `data-pe-shape-caps`, `-corners`,
+  `-dashes`) while a stroke is on, for every shape tool but Line and Arrow; a change redraws
+  the active shape layer in the Edit shape step. PSD writes `lineCapType`, `lineJoinType`
+  and `lineDashSet` (round and solid when unset) and reads them back. The AI's `editShape`
+  takes `strokeCap`, `strokeJoin` and `strokeDash` (`[]` is solid). Acceptance: `a
+stroke's caps, corners and dashes draw as Photoshop's`.
 - **Budgets:** the model, the shape layer operations and the PSD mapping load with the
   shape tools, the Pen's Make shape, a document that has a shape layer, or the PSD worker;
   the first open gains only the hooks: `begin`'s drop, the Move tool's call into the shape
@@ -1814,6 +1869,117 @@ style dialog show on the canvas and undo in one step`
 - **Runs in vertical text** (2026-11-23): each piece is drawn in its run's font, size and
   colour; a column is as wide as 1.25 times the largest size in it, the columns placed
   from the right one after the other, and an underline runs down the left of its piece.
+- **Type on a path** (Beta proposal P8, owner, 2026-11-26; in Alpha, owner decision 2026-12-10; Photoshop's text on a path):
+  with the Text tool, a click within 4 screen px of the active work path (Paths panel) or of
+  a path shape layer's outline starts a text that runs along that path; anywhere else Text
+  starts a point text as before. The text keeps a copy of the path
+  (`TextSpec.path = {path: PenPath, offset}`, `offset` the px along the path where the text
+  starts, the click's foot on it), so editing or deleting the source path later leaves the
+  text as it is. It is one line: Enter commits it (Ctrl/⌘+Enter as in point text; not while an input
+  method is composing), and a paste's line breaks become spaces; each character is
+  placed by its advance along the flattened path, its baseline on the path and turned to
+  the path's direction at the character's middle; characters past the path's end are not
+  drawn (Photoshop hides them too), and on a closed path the text wraps once round. Runs,
+  colour, stroke and shadow draw as for point text; vertical orientation and underline are
+  ignored on a path. Editing reopens the same live box above the path's start (the
+  characters edit as a line there and are laid on the path when committed), and Move moves
+  the text with its path (`textAt` translates `path` with the lettering and keeps `offset`);
+  a free transform draws the text and its path through the text's transform. PSD: the text is written as
+  pixels with its text record as point text, and each text's path (moved with its lettering) is kept
+  in a GladOffice element of the file's XMP (`gladoffice:texts`, URI-encoded JSON by layer
+  id: `{ path?, frame? }`), so the text reopens on its path here; a missing or damaged record opens the texts as
+  point text. Photoshop's own text-on-path record lives in the type engine data, which
+  ag-psd reads (`textPath`) but cannot write, so Photoshop sees point text; reading
+  Photoshop's path texts is a later step. The AI's `text` op takes
+  `path` (`[x, y]` points, a polyline) and `pathOffset`. Acceptance: `characters on a path
+follow its direction and stop at its end`, `a click on the work path with Text starts text
+on the path`, `a text on a path is drawn a character at a time along it, and moves with Move`, `the text op
+types on a path given as points from an offset`, `a text on
+a path reopens on its path from a PSD`, `a damaged GladOffice record in a PSD's XMP opens the
+texts as point text`, `Enter commits a text on a path`, `Enter in point text is the box's own new
+line`.
+- **Paragraph text** (Beta proposal P9, owner, 2026-11-26; in Alpha, owner decision 2026-12-10; Photoshop's paragraph type): a
+  drag with the Text tool (farther than 4 screen px) draws a frame, and the text typed in it
+  wraps at the frame's width; a click still starts point text. The Text tool decides on
+  release (a dashed frame shows while dragging), so its box opens when the press ends. The
+  frame is
+  `TextSpec.frame = {width, height}` in px from the text's place (`x`, `y`), each at least
+  one character of the size. Lines break at spaces, and anywhere inside a word longer than
+  the width and between CJK characters (the browser's `overflow-wrap: anywhere` in the live
+  box; `layoutLines` the same when drawing, so box and drawing break alike); Enter still
+  starts a new paragraph. Lines whose bottom falls below the frame are not drawn, as in
+  Photoshop (the live box shows them past its bottom edge, so nothing typed is lost). Vertical paragraph text wraps at the frame's height into more columns, from the right:
+  its place (`x`) is the frame's right edge and the frame runs left from it (a drag's right
+  side), its width handles sit on the left edge (Left widens it), sideways Latin runs break
+  between words, and columns past the frame's left edge are not drawn (the first column always is). A vertical
+  frame is at least a column wide and a character deep (`frameMin`; a horizontal one a character
+  wide and a line deep), for a drag and for the handles. Acceptance: `a vertical paragraph frame
+narrower than a column still draws its first column`, `a narrow vertical drag makes a frame at
+least a column wide`. A vertical paragraph
+  text is saved to PSD as point text with its frame in the GladOffice XMP record (`gladoffice:texts`,
+  below), so it reopens here as a paragraph; Photoshop shows the pixels as drawn and re-flows
+  the text into one column when it is edited there (Photoshop's vertical box text is a later step).
+  Acceptance: `PSD round trip keeps a vertical paragraph text's columns`. Runs,
+  effects, Move, free transform and editing again work as for point text (`textAt` keeps
+  `frame`); the live box opens at the frame's size. While the box is open (a new
+  paragraph text, or one opened again), handles on its right edge, bottom edge and corner
+  (`data-pe-text-handle` e, s, se) resize the frame by dragging, at least a character of the
+  size each way; the box keeps the focus, and the new frame is drawn when the text is
+  committed. The handles are in the Tab order after the box (named Width, Height, and both);
+  on a focused handle the arrow keys resize the frame by 1 px (10 with Shift), the right edge
+  with Left and Right, the bottom with Up and Down, the corner with all four, and the box
+  stays open while the focus is on a handle. A transformed paragraph text shows no handles (its frame changes with Free
+  transform). PSD: a paragraph text is written as Photoshop's box text (`shapeType: 'box'`,
+  `boxBounds` the frame) and a box text is read back with its frame, so it wraps in both
+  programs. The AI's `text` op takes `width` and `height` (both or neither) for paragraph
+  text. Acceptance: `a dragged Text frame wraps the text at its width`, `lines below a
+paragraph frame are not drawn`, `PSD round trip keeps a paragraph text's frame`, `the text
+op makes paragraph text with width and height`, `a dragged Text frame opens a box at its width,
+and the text keeps the frame`, `a paragraph box's handles resize its frame, and a reopened
+text shows them`, `a paragraph box's handles resize its frame with the arrow keys and keep the box
+open`, `vertical paragraph text wraps at the frame height into columns from the right`, `a
+vertical paragraph frame runs left from its right edge, its width handles on the left`. Built so far (branch feat/beta-image-move-proposals): wrapping
+  and the frame's height in the drawing (`drawnLines`), vertical text too; the Text tool's drag, the live box at
+  the frame's size and its handles; the AI's
+  `width` and `height`; PSD box text (`boxBounds` `[0, 0, width, height]` from the
+  transform's origin at the frame's top-left; to be checked in Photoshop).
+- **Warp Text** (Beta proposal P7, owner, 2026-11-26; in Alpha, owner decision 2026-12-10; Photoshop's Warp Text): a Text
+  options button (Warp text…, `data-pe-warp-text`, shown while a text layer that is not on a path is active and no box
+  is open: it acts on the layer) opens a small dialog, previewed live on the canvas as the filter dialogs are
+  (Preview box, Reset; the layer keeps its pixels until OK, which redraws the text as its own
+  `textStyle` step, never joined to a restyle just before and none when the warp is unchanged;
+  Cancel leaves it as it was; `WarpPreview` over the adjustments' `Session`: the unwarped
+  lettering and its box are drawn once, the warp runs in the frame, at most once a frame, into
+  the session's reused picture, and nothing shows once the dialog is closed) with Photoshop's styles (None, Arc, Arc Lower, Arc Upper, Arch, Bulge, Shell
+  Lower, Shell Upper, Flag, Wave, Fish, Rise, Fisheye, Inflate, Squeeze, Twist), Horizontal
+  or Vertical, Bend and Horizontal and Vertical Distortion (−100 to 100 %, Photoshop's
+  ranges and defaults: Bend 50, the distortions 0). The text stays editable: the warp is
+  `TextSpec.warp = {style, bend, h, v, vertical?}`, and the lettering is drawn as before and
+  then mapped through the style's envelope over the lettering's box, sampled bilinearly
+  with the Mesh warp's sampler (one envelope function a style, `src/text/warp.ts`, each a
+  map from the unit box to the warped one; the distortions add Photoshop's perspective in
+  x and y). The live box shows the text unwarped while it is open, the warped lettering
+  hidden, as Photoshop does. A paragraph text, a text on a path and a vertical text warp
+  the same way over their lettering (Photoshop allows warp on point and paragraph text; on
+  a path the style is ignored, as Photoshop disables it). Move, Free transform and runs work
+  as before; the warp is applied to the drawn lettering after the text's transform, over its
+  box on the picture (`warpPixels`). PSD: written and read as
+  ag-psd `warp` (`style`, `value` the bend, `perspective` and `perspectiveOther` the
+  distortions, `rotate` horizontal or vertical), so Photoshop shows the same text warped,
+  and our envelopes are compared with Photoshop's renders by hand (to be checked). A Photoshop
+  warp we do not draw (Custom, Cylinder) opens unwarped and is kept as read (`TextSource.psdWarp`)
+  and written back while the text is not redrawn; a redraw here drops it, as the drawing has none. The
+  AI's `text` and `editText` take `warp {style, bend?, distortH?, distortV?, vertical?}`
+  (`vertical`: the Vertical choice); `style: "none"` removes it. Acceptance: `each warp style moves the
+lettering as its envelope says`, `a warped text reopens unwarped in its box and is warped
+again on commit`, `PSD round trip keeps a text's warp`, `PSD round trip keeps a Photoshop warp we do not draw
+while the text is not redrawn`, `the text op warps text, and editText changes or removes
+the warp`, `the Text options' Warp text dialog warps the active text layer, and None takes it off`,
+  `a warped text is drawn through its warp and keeps it when edited`, `Warp text previews live on
+the canvas and changes the layer only on OK`, `the warp preview warps once a frame however many
+values come in`, `a warp preview that is ready after Cancel shows nothing`, `Warp text OK is its own
+step, and none when the warp is unchanged`, `Warp text is not offered on a text on a path`. The envelopes are our own
+  approximations of Photoshop's; matching its renders is to be checked by hand.
 
 ### More adjustments and filters
 
@@ -1913,6 +2079,88 @@ Acceptance (`packages/image-editor/tests/filters2.test.ts`):
 - `find edges makes flat areas white and edges dark`
 - `the further filters are Filter menu rows and image_apply ops; find edges acts at once`
 - E2E (`e2e/web/image-editor-filters.spec.ts`): `motion blur previews, applies and undoes`
+
+#### Blur Background and Remove Scratches & Dust (owner decision, 2026-12-10; Alpha, moved from Beta the same day)
+
+Two photo fixes of the Beta plan (`docs/research/beta-plans/photo-ai.md`, rows 2 and 3) that
+need no new model: Blur Background uses the shipped cut-out model, Remove Scratches & Dust is
+classical image analysis plus the existing Content-aware fill. Both are Filter menu rows
+beside their classical twins, dialogs with Preview, OK as one undo step on the active layer
+inside the selection, and `image_apply` ops.
+
+- **Blur Background…** (`data-pe-command-blurBackground`, right after Gaussian blur): the
+  cut-out model (Select subject's worker, notice and download share; its Cancel and Escape
+  stop it, nothing changes) finds the subject on the active layer's pixels, at most 2048 px a
+  side; without a subject the notice says "The subject could not be found." and no dialog
+  opens. The dialog then has **Blur** 0–100 px (20), **Feather** 0–20 px (4) and **Blur the
+  subject instead** (off). The background is blurred with a lens blur: a flat disc of radius
+  Blur, averaged in linear light (gamma 2.2) so a highlight spreads into a bright disc, over
+  the background's pixels only, so the subject's colours do not bleed into a halo round it
+  (the subject's pixels with Blur the subject instead); alpha is kept. A blur over 8 px runs
+  on a copy reduced by a whole factor (the disc at most 8 px there) and is scaled back
+  bilinearly. The mask, scaled to the layer and softened by a Gaussian of σ Feather / 2,
+  mixes the layer's own pixel (the subject) with the blurred one. The mask is the filter's
+  data (`FilterDef.data`, a 0–255 plane): it goes with the pixels to the filter worker (copied,
+  each preview sends it again), so the preview (on the zoom's copy, the mask scaled to it) and
+  OK run there as the other filters'. Repeat Filter finds the subject again on the layer it
+  acts on (the mask is that layer's, not the dialog's), then applies the kept values.
+  `src/filters/blur-background.ts` (the filter),
+  `src/photo/blur-background.ts` (the pixel maths, shared with the op) and
+  `src/photo/blur-background-command.ts` (the row).
+- **Remove Scratches & Dust…** (`data-pe-command-removeScratches`, right after Reduce noise),
+  a filter (`src/filters/remove-scratches.ts`, the detector `src/photo/scratches.ts`) run in
+  the filter worker. Fields: **Remove** Dust · Scratches · Dust and scratches (the last by
+  default), **Sensitivity** 0–100 (50), **Max size** 1–20 px (6: a scratch's width, a speck's
+  diameter), **Show the mask** (off). The detector works on luma: the white and black
+  top-hats (the luma minus its opening, its closing minus the luma) with a square of side
+  Max size + 2 (separable running maximum, van Herk–Gil-Werman), each pixel's response also
+  at most its difference from the median of the square of radius Max size round it (a sliver
+  of an object cut off by two scratches is thin but has the object's colour, so it stays).
+  Pixels above a threshold, 6 + (100 − Sensitivity) / 2 + 3σ (σ the picture's noise by
+  Immerkaer, as Auto Enhance), are the seeds, grown to the connected pixels above half of it;
+  light and dark marks are found apart (the strip of background between a dark scratch and a
+  dark edge near it is a light mark and must not widen the scratch). Each 8-connected part is
+  judged by the diagonal of its box: a speck's is at most 1.5 × Max size + 1; a scratch's at
+  least max(12, 4 × Max size) with a mean width (its pixels over that diagonal) of at most
+  Max size, which holds however it curves or crosses another. Anything else is the picture's
+  detail and stays; a speck lying on a scratch goes with the scratch. The kept parts, grown
+  by 1 px, are filled by the Content-aware
+  fill (PatchMatch, `inpaint`), each group of parts within its own box (parts closer than the
+  fill's margin, 2 × Max size + 16 px, share one), in the same worker. Show the mask changes
+  only the preview: the found pixels are drawn red instead of filled; OK, Repeat filter and
+  the op treat it as off (a filter field marked `preview`). Like every filter's preview it
+  runs on the zoom's copy, so a mark thinner than a screen pixel may show only at a closer
+  zoom; OK finds it at full size. The Smart fill model is not used
+  here (it would need its own worker).
+- **Ops:** `blurBackground {blur?, feather?, blurSubject?, layer?}` (alias `invert` →
+  `blurSubject`), group picture, needs the cut-out model, rejected when the model finds no
+  subject; it runs on the command line with the cut-out model as `removeBackground` does.
+  `removeScratches {defects?: dust | scratches | dustAndScratches, sensitivity?, maxSize?,
+layer?}` is a filter op (from the filter registry; Show the mask is not a field) and runs
+  everywhere, the command line too.
+- **Cost** (measured 2026-12-10, Node, a loaded machine, 3000 × 2250): the detector about
+  3 s, the fill of a few marks about 1 s; Blur Background's OK about 2 s in the filter worker.
+
+Acceptance (`packages/image-editor/tests/photo-fixes.test.ts`; the fixtures are a scene
+drawn in code with scripted damage, `tests/damaged-photo.ts`):
+
+- `lens blur spreads a bright point into a flat disc of its radius`
+- `blur background blurs the background, keeps the subject and bleeds no subject colour into it`
+- `blur the subject instead blurs the subject and keeps the background`
+- `blur background runs in the filter worker with the mask as its data`
+- `blur background spreads no subject colour into the background without feather`
+- `the cut-out mask of a picture larger than the model covers the whole picture`
+- `Repeat Filter finds the subject again: the mask is the layer it acts on`
+- `blur background finds the subject, previews, applies as one undo step and stays inside the selection`
+- `without a subject no dialog opens and nothing changes`
+- `blurBackground is an op of the cut-out model and is rejected without a subject`
+- `the detector finds at least 90 % of scripted scratch and dust pixels with at most 1 % false positives on the clean picture`
+- `remove scratches and dust raises the PSNR of a damaged picture and leaves a clean one nearly as it was`
+  (measured: 23.0 dB damaged, 27.8 dB repaired; the test asks for 4 dB more)
+- `show the mask paints the found pixels red in the preview only`
+- `the new rows follow Gaussian blur and Reduce noise; removeScratches is a filter op without showMask`
+- CLI (`packages/cli/tests/image-photo-fixes.test.ts`): `image apply removes scratches from a file`,
+  `image apply blurs the background with the cut-out model`
 
 #### Auto adjustments (owner decision, 2026-12-10; Alpha)
 
@@ -2042,6 +2290,187 @@ Acceptance (`packages/image-editor/tests/auto-adjust.test.ts`):
 applies and undoes`, `levels eyedropper sets the gray point from a canvas click`, `auto
 enhance previews, applies the checked steps and undoes`
 
+#### Colorize (owner decisions, 2026-12-10; Beta)
+
+Plan: `docs/research/beta-plans/photo-ai.md` (all its recommendations approved). Colours a black
+and white photo. A model on the device, so, like Smart Upscale & Enhance, no AI mark and no "AI"
+in its name; Search commands also finds it by its aliases (AI colorize, colourise, colorise, add
+colour, black and white to colour, old photo, and the Chinese words for "add colour" and
+"colour a black and white photo").
+
+- **Model:** DDColor tiny (`ddcolor_paper_tiny`; code and weights Apache-2.0; trained on
+  ImageNet, whose non-commercial research terms the owner accepted on 2026-12-10, as DIV2K and
+  Places2; disclosed on /licenses, in NOTICE and in ASSET-MODIFICATIONS.md), 55.0 M parameters,
+  converted by us from upstream's weights and code at pinned revisions
+  (`packages/cutout/tools/convert-ddcolor.py`, pinned URLs and SHA-256; never a community ONNX
+  file) to ONNX with fp16 weights and float32 input, output and arithmetic:
+  `ddcolor-tiny_fp16.onnx`, 135.5 MB (about 124 MB as it travels compressed). It is the
+  `colorize` release pack (`packages/cutout/colorize/`, optional until published), served at a
+  URL of its content (`models/<sha>/`) in pieces of at most 20 MiB, on the shared
+  onnxruntime-web, in the models worker with the cut-out and the upscaler
+  (`@gladoffice/cutout`, `./colorize`). Not bundled and not in `offline-plan.json`: the web app
+  and the desktop and mobile apps download it from our own origin on first use, check each
+  piece against the build's list and keep it in Cache Storage (desktop.md, What the app
+  carries) (owner decision D4, 2026-12-10:
+  page-download on desktop too, so the desktop
+  installer stays as it is). A build without the pack hides the row (`GLADOFFICE_COLORIZE=off`,
+  as the AI fill). Colorize ships in Beta (owner decision, 2026-12-10): until then a build uses
+  the pack only when the environment sets `GLADOFFICE_COLORIZE=on`.
+- **One pass, the picture's own lightness** (`src/colorize.ts`): the model sees the layer
+  shrunk to 512 × 512 (each model pixel the mean of the layer pixels it covers) as grey of its
+  own CIE L* (upstream's pre-processing: L* with a* = b* = 0, back to sRGB, 0–1), and answers
+  a* and b* at 512 × 512. Each layer pixel keeps its own L* and alpha, and takes the answer's
+  a*b* sampled bilinearly at its place and scaled by the colour strength, so full-resolution
+  detail is never touched and nothing is tiled. A colour outside sRGB is pulled toward grey
+  until it fits (never clipped, which would change its lightness), so the luma stays within one
+  level. Fully transparent pixels count with the colour they hold.
+- **Where it runs:** the page makes the 512 × 512 input (`colorizeInput`) and sends only that
+  to the models worker, which releases the model's session right after its one run (it runs once
+  a dialog; its weights need not wait for the worker's idle end). The full-resolution merge runs
+  in the same worker (`colorizeMerge`; a 24 MP layer would stall the page for seconds) while the
+  notice says "Colorizing…" and the editor is held; it reads two tables per pixel (L* of linear
+  Y, sRGB of linear light, 4,096 steps, interpolated) instead of a cube root and three powers.
+  The dialog's preview mixes the same merge on the page, on its small copy. A Colorize cancelled
+  while its model downloads does not run once the download ends.
+- **Filter menu:** in the last group, **Smart**, after Smart Denoise…, **Colorize…**
+  (`data-pe-command-colorize`). Disabled while the editor is busy; a group or adjustment layer
+  or a locked layer as the active layer does nothing (as Smart Upscale & Enhance); disabled with the tooltip "The layer already has colour." when the layer
+  has colour: a mean chroma (max − min of a pixel's channels) of 3 or more, Auto Enhance's
+  black-and-white line, read from at most 65,536 evenly spread visible pixels
+  (`src/adjust/chroma.ts`, small so the menu needs no Auto Enhance code). Choosing the row
+  while its dialog loads joins it.
+- **The dialog** is Smart Upscale & Enhance's (`UpscaleDialog.svelte`, `kind` `colorize`;
+  `openColorize` in `@gladoffice/cutout/upscale-dialog`, resolving with `{ strength, ab }`): its
+  frame, first-use note, download progress, failure lines and Try again, keys and focus, with
+  one control, **Colour strength** 0–150 % (100, `data-colorize-strength`), and a before/after
+  preview of the whole layer scaled to at most 384 px on its long side (nearest neighbour),
+  and no estimate line (nothing is left to run after Apply). Unlike the tiled models,
+  the preview is the job: the model runs once, on the whole layer, when the dialog opens, and
+  the slider only mixes its answer again on the page (`mergeChroma`), so moving it never reruns
+  the model. **Apply** applies at full resolution as soon as the worker's merge is back, inside the selection taken when the
+  row was chosen (weighted by its mask, `masked`), alpha kept, in one undo step, "Colorize";
+  there is no background job. Help line: "Colours a black and white photo. The colours are a
+  guess; a lower strength gives softer colours." First-use note: "Downloads about 130 MB,
+  once" (the model and the runtime not yet stored).
+- **Op** `colorize {layer?, strength? 0–150, default 100}` (image_apply, picture group,
+  `needs: 'model'`): the same model, merge and selection, applied in the batch at once; one
+  undo step. A layer that already has colour is not refused (an agent may tint a toned print);
+  the result says how much colour it added. The file CLI and MCP refuse it with where it runs
+  (live tab; a gap in `packages/cli/tests/headless-parity.json` with the owner's decision, D7:
+  "needs the colorize model (130 MB), which runs in the GladOffice app", as `upscale`).
+
+Acceptance:
+
+- (`packages/cutout/tests/colorize.test.ts`) `the model input is the picture as grey, 3 × 512 ×
+512`, `colorize keeps the luma within one level`, `colorize gives colour, scaled by strength,
+and keeps alpha`, `the colour is sampled where the pixel is`
+- (`packages/cutout/tests/colorize-model.test.ts`, with the pack) `colorize gives colour and
+keeps the luma within one level (needs the colorize pack)`
+- (`packages/cutout/tests/protocol.test.ts`) `the worker runs the colorize model by its own file
+and answers its a*b*`, `colorize takes only the 512 input and releases its session after the
+run`, `a colorize cancelled while its model loads does not run`, `the worker merges the colour
+at the strength and answers the RGBA`
+- (`packages/cutout/tests/colorize.test.ts`) `colorize keeps the exact luma within one level,
+also far out of gamut`, `colorize reads tables per pixel, not cube roots`
+- (`packages/image-editor/tests/colorize-menu.test.ts`) `Apply merges in the worker with the
+Colorizing notice, the editor held`
+- (`packages/image-editor/tests/colorize.test.ts`) `the colorize op colours the layer inside the
+selection in one undo step`, `the colorize op needs its model`
+- (`packages/cutout/tests/upscale-dialog.test.ts`) `Colorize's dialog runs the model once on the
+whole layer and mixes the strength`
+- (`packages/image-editor/tests/colorize-menu.test.ts`) `Filter › Colorize… colours the layer
+inside the selection in one undo step`, `Cancel changes nothing`, `colorize is disabled on a
+colour layer`, `a build without the colorize pack has no Colorize row`
+- (`packages/image-editor/tests/denoise.test.ts`) `the Filter menu ends with the Smart group`
+  (Smart Denoise…, then Colorize…)
+- E2E (Chromium): `colorize is disabled on a colour layer`
+
+#### Smart Denoise (owner decisions, 2026-12-10; Alpha, moved from Beta the same day)
+
+Plan: `docs/research/beta-plans/photo-ai.md` (all its recommendations approved). A model on the
+device, so, like Smart Upscale & Enhance, no AI mark and no "AI" in its name; Search commands
+also finds it by its aliases (AI denoise, noise reduction, remove noise, grain and the same in
+Chinese).
+
+- **Model:** NAFNet-SIDD-width32 only (Apache-2.0 code, SIDD training data Apache-2.0; SCUNet is not used),
+  29.2 M parameters, converted by us from upstream's checkpoint
+  (`packages/cutout/tools/convert-nafnet.py`, pinned SHA-256; never a community ONNX file) to
+  ONNX with fp16 weights and float32 input, output and arithmetic: `nafnet-sidd-w32_fp16.onnx`,
+  58.8 MB (about 54 MB as it travels compressed). It is the `denoise` release pack
+  (`packages/cutout/denoise/`, optional until published), served at a URL of its content
+  (`models/<sha>/`, as Colorize's) in pieces of at most 20 MiB on the shared onnxruntime-web, in the models
+  worker with the cut-out and the upscaler (`@gladoffice/cutout`). Not in `offline-plan.json`.
+  A build without the pack hides the row (`GLADOFFICE_DENOISE=off`, as the AI fill). The
+  desktop and mobile apps do not carry it: they download it from our own site on first use,
+  as Colorize's (desktop.md, What the app carries; the first-use note and progress show,
+  `modelInApp`); its GPU path waits for the native bridge (native-compute.md), until then it
+  runs the web path.
+- **Tiles** (`upscale-tiles.ts`, shared with Smart Upscale & Enhance: one tile runner for every
+  tiled model, each model a row of `TILE_MODELS`: its file, its output factor, its margin and
+  the multiple its input sides must be): 256 px tiles with a 32 px margin of real neighbours,
+  each tile's input padded by repeating its edge pixels to a multiple of 16 (the network's four
+  halvings), only the tile's own part kept. The network's channel attention averages the whole
+  tile, so tiled is not exactly whole: on a 768 × 512 photo with σ 25 noise the tiled result
+  differs from one pass by 1.7 levels on average and the step across a tile border is within a
+  level of the picture's own (2026-12-10). Fully transparent pixels take their nearest visible
+  colour first; the result keeps the layer's alpha.
+- **Filter menu:** a last group, Smart, after the filters and parted from them by a separator
+  (the menu bar has no group headings), with **Smart Denoise…**
+  (`data-pe-command-smartDenoise`; Search commands id `image.filter.smartDenoise`); the existing
+  rows stay as they are. Disabled while the editor is busy; a group or adjustment layer as the
+  active layer does nothing, a locked layer does nothing (as Smart Upscale & Enhance).
+- **The dialog** is Smart Upscale & Enhance's, generalised (`UpscaleDialog.svelte`, `kind`
+  `denoise`; `openDenoise` in `@gladoffice/cutout/upscale-dialog`): the same frame, before/after
+  preview, first-use note ("Downloads about 55 MB, once": the model and the runtime not yet
+  stored), download progress, failure lines and Try again, estimate, keys and focus. Its control
+  is **Keep grain** 0–100 % (0), a page-side mix of the layer with the model's output (moving it
+  never reruns the model); the preview is a 192 px crop at the layer's centre, run with a real
+  tile's margin, shown at 1:1 (half before, half after) and mixed live. Help line: "Removes
+  noise from photos taken in low light or at high ISO. Fine detail may soften; Keep grain
+  brings some back." Apply resolves with `{ keepGrain, estimateMs }`.
+- **The job** is Smart Upscale & Enhance's background job (`upscale-command.ts`, `kind`
+  `denoise`): the notice's progress ("Denoising… 3 of 40, about 2 min left"), its Cancel, the
+  tab's close question ("Smart Denoise is still running. Closing the tab stops it, and the
+  picture is not changed."), choosing the row again joins it. **One tiled job at a time**
+  (review, 2026-12-10: the notice has one line and one Cancel): while Smart Denoise or Smart
+  Upscale & Enhance runs, choosing either row shows the running job's notice and Cancel and
+  opens no dialog; the close question ends when that job ends, whatever dialog is open. The
+  result
+  waits for a quiet editor, a changed, locked or deleted layer or a changed canvas gets it as a
+  new layer named "Smart Denoise" with the notice "The layer changed, was locked or was deleted
+  while Smart Denoise ran, so the result is a new layer.". Unlike Upscale it is a filter: the
+  result is mixed by Keep grain and kept to the selection taken when the row was chosen
+  (weighted by its mask, `masked`), alpha included; one undo step, "Smart Denoise".
+- **Op** `smartDenoise {layer?, keepGrain? 0–100}` (image_apply, picture group, `needs:
+'model'`): the same model, tiles, mix and selection, applied in the batch at once. The file
+  CLI and MCP run it in Node on onnxruntime-web's WebAssembly build (`nodeDenoise(dir)`,
+  `@gladoffice/cutout/node`) when the model is installed (`dist/cutout/` beside the bundle, or
+  the checkout's `packages/cutout/denoise/`); without it the op is refused with where it runs
+  (live tab). It is slow there (minutes for a photo).
+
+Acceptance:
+
+- (`packages/cutout/tests/upscale-tiles.test.ts`) `a denoise tile is padded to a multiple of 16
+and only its own part is kept`, `the tile runner runs a scale-1 model tile by tile with the
+picture's alpha`, `the worker runs the denoise model by its own file`
+- (`packages/cutout/tests/client.test.ts`) `Smart Denoise's first-use note counts its own model,
+and its job words are its own`
+- (`packages/cutout/tests/upscale-dialog.test.ts`) `Smart Denoise's dialog previews, mixes Keep
+grain and applies with its value`
+- (`packages/cutout/tests/denoise-model.test.ts`, the real model in Node when the pack is
+  fetched, skipped otherwise) `smart denoise lowers the noise of a noisy picture and tiles join
+without seams` (PSNR +6 dB on σ ≈ 25; tiled vs whole under 2 levels on average)
+- (`packages/image-editor/tests/denoise.test.ts`) `keep grain mixes the layer back and the
+selection keeps the rest`, `the Filter menu ends with the Smart group`, `a build without the
+denoise pack has no Smart Denoise row`, `smart denoise is one undo step, or a new layer when
+the layer changed`, `one tiled job at a time: the other row shows the running job and its
+Cancel`, `smart jobs: the close question ends with the last running job, not with an open
+dialog`
+- (`packages/image-editor/tests/agent.test.ts`) `smartDenoise is an image_apply op that needs
+its model`
+- (`packages/cli/tests`) `the command line runs smartDenoise with the installed model and refuses
+it without`
+
 ### Formats
 
 Owner decision, 2026-11-11. Each is a module of its own under `src/formats/`, loaded when
@@ -2051,7 +2480,7 @@ such a file is first opened or saved; the first bytes decide, not the name.
   colour-mapped, uncompressed and run-length encoded, either row order, in; 32-bit (24-bit
   without transparency) run-length encoded out. Save and Save As offer it.
 - **A page of a PDF** in: the repository's existing PDF renderer draws the chosen page as
-  the picture (150 dpi, at most 4096 px on the longer side). A PDF with more than one page
+  the picture (150 dpi, at most the editor's largest side). A PDF with more than one page
   asks for the page first (a small dialog with the page number and its thumbnail). The
   renderer is the one the PDF editor loads, in its own chunks, never in the image editor's.
 - **Camera RAW** (DNG, CR2, CR3, NEF, ARW, ORF, RW2, RAF) in, by the embedded JPEG preview
@@ -2238,7 +2667,9 @@ Recognize text…`.
   Remove Background's worker (`@gladoffice/cutout`, `./upscale`: the one-click cut-out and the
   upscaler share that worker and its opened runtime; the AI fill has a worker of its own), on
   WebGPU when the device has a real adapter, else WebAssembly, and WebAssembly when the GPU
-  cannot open the model.
+  cannot open the model; in the desktop app its native ONNX Runtime first, moving to
+  WebAssembly when it cannot open the model or run a tile (native-compute.md, ONNX Runtime,
+  The page's side).
   - **Files** (architecture.md, Heavy files on use): the model,
     `realesr-general-x4v3_fp16.onnx` (2.4 MB), is in git beside U²-Net small in
     `packages/cutout/assets/` (it is about U²-Net's size; the AI fill's 14 MB model is a release
@@ -2283,8 +2714,8 @@ one chunk on use; the worker side stays out`.
     preview runs as soon as the dialog opens (downloading on first use, as Remove background
     does) and is what Apply commits: the crop runs with the 34 px margin of real neighbours a
     tile of the job has (its own part kept), and with the layer's own alpha. A choice whose
-    result would be above the editor's largest side (`MAX_SIDE`, 4096 px) is disabled with
-    the reason ("Too large: at most 4096 px a side"). **Cancel**, **Close**, Escape and a click
+    result would be above the editor's largest side (`MAX_SIDE`: 4096 px, 8192 in a Chromium
+    engine) is disabled with the reason ("Too large: at most 4096 px a side", with that number). **Cancel**, **Close**, Escape and a click
     outside close it and change nothing (in another editor's Edit image modal too: Escape closes
     this dialog only, and the modal is left as it was); nothing runs yet but the preview. A failed download
     says so ("The model could not be downloaded. Check the connection and try again.") with
@@ -2867,11 +3298,15 @@ with a permissive licence); load everything on use.
   `src/formats/save-options.ts` and its asking into `src/formats/ask-options.ts` (in the card's
   own chunk, which now loads beside the options' on a Save As that may ask), and the frame strip's and Batch convert's close icon (X) into
   `vendor/lucide/late-icons.ts`.
-- The whole editor with every module loaded may reach 272 KiB Brotli (264 KiB until the
+- The next feature added to the image editor first moves other code out to a later tier to make
+  room: neither budget below is raised for it (owner decision, 2026-12-10, with the last raise).
+- The whole editor with every module loaded may reach 289 KiB Brotli (272 KiB until the Beta
+  photo and Move batch moved into Alpha, owner decision 2026-12-10, all of it on use; 264 KiB until the
   owner-mandated Alpha Auto adjustments, 2026-12-10, whose code loads on use but counts here; 260 KiB until the
   owner-mandated AI parity and OCR for AI, 2026-12-07; the agent code loads only when the
   assistant is used), and the first open
-  stays within 100,000 B Brotli (99,300 B until the Auto adjustments menu rows, 2026-12-10), measured with a stable stand-in for each chunk hash (architecture.md,
+  stays within 100,700 B Brotli (100,000 B until that batch, whose Text press, Move layer list and
+  Filter rows are on the open screen; 99,300 B until the Auto adjustments menu rows, 2026-12-10), measured with a stable stand-in for each chunk hash (architecture.md,
   Compressed sizes; 99,027 B on build 36; 97,500 B for a day on sizes measured with one placeholder
   for every hash, which under-counts, so 99,300 B is a measurement correction, owner 2026-12-08) (92.3 KiB at the end of the tools series; owner decision,
   2026-11-11; 93 KiB until the owner's unified Keyboard shortcuts button, 93.25 KiB until the
@@ -3046,9 +3481,10 @@ it imports a small loader (`src/agent/open.ts`) whose chunk lists them for prelo
     an existing text layer and editable **shape layers** of every kind of the shape tools
     (Layer extras and shape layers, below);
   - **picture:** remove background; upscale (`upscale {scale: 1 | 2 | 4, layer?}`, the same
-    model and steps as Smart Upscale & Enhance; 1 is Enhance (keep size); a result above 4096 px
+    model and steps as Smart Upscale & Enhance; 1 is Enhance (keep size); a result above `MAX_SIDE`
     a side is rejected with that reason; like the cut-out it needs its model, which runs in
-    the app, so the CLI rejects it with that reason); insert a library picture as a layer (a name from the
+    the app, so the CLI rejects it with that reason); Smart Denoise (`smartDenoise {keepGrain?,
+layer?}`, Smart Denoise above; the CLI runs it when the denoise model is installed); insert a library picture as a layer (a name from the
     existing `picture_search`), or in the app a picture the user attached to the message
     (`insertPicture {name: "attachment:<index>"}`, owner-approved 2026-11-30): a PNG, JPEG
     or WebP checked by its bytes, decoded by the editor's own codec and added as a new
@@ -3071,7 +3507,7 @@ library picture and a picture file as layers`). Remove
   - **retouch**: spot healing, healing brush, clone stamp, dodge or burn, blur or
     sharpen brush as strokes along a list of points (Retouch ops, below), and
     **content-aware fill** of the selection (Strokes and outlines, below);
-  - **document:** `newImage {width, height (1-4096 px), background? (#rrggbb, default
+  - **document:** `newImage {width, height (1 px to MAX_SIDE), background? (#rrggbb, default
 white), transparent?}`, the start card's Start drawing: a blank picture of one layer,
     only as the first op of a batch and on a picture without history that was not opened
     from a file (a new image); otherwise it is rejected. It is an undo step of the batch, so a rejected batch keeps
@@ -3234,8 +3670,8 @@ radius?, sides?, points?, lineWidth?}` (group `paint`): a new **shape layer** ab
     vertically, `flipH`/`flipV` of the free transform's corners): the selection's pixels, or
     the layer's content in its box, mirrored in place, one step Flip horizontal or Flip
     vertical; the selection follows its pixels. `flip` still mirrors the whole picture.
-  - `editShape {layer?, fill?, noFill?, stroke?, noStroke?, strokeWidth?, lineWidth?, radius?,
-sides?, points?}` (group `paint`; the options bar's Edit shape, `changedShape` and
+  - `editShape {layer?, fill?, noFill?, stroke?, noStroke?, strokeWidth?, strokeAlign?,
+strokeCap?, strokeJoin?, strokeDash?, lineWidth?, radius?, sides?, points?}` (`strokeAlign`: inside, center or outside; `strokeCap`, `strokeJoin`, `strokeDash` in stroke widths; none for lines) (group `paint`; the options bar's Edit shape, `changedShape` and
     `setShape`): changes an existing shape layer, one step Edit shape. `radius` is for a
     rounded rectangle, `sides` a polygon, `points` a star, `lineWidth` a line or an arrow, which
     take no stroke; a field for another kind, a colour given with its removal, no field, a
@@ -3577,9 +4013,10 @@ mirrored as its irot and imir say, once`.
 refused before UTIF.js reads it: directory loops, huge counts, huge sizes` (security
   review 2026-11-13).
 - **AVIF out** with jSquash's encoder (Apache-2.0; libavif and libaom, BSD-2-Clause), its
-  single-threaded WebAssembly build.
-- TIFF, PSD, GIF out and AVIF out run in one worker (`src/formats/formats.worker.ts`),
-  started on the first such file and loading each format on its first use: a large picture
+  single-threaded WebAssembly build. The desktop app encodes it natively on all cores, with
+  the WebAssembly encoder as its fallback (native-compute.md, Image encoding).
+- TIFF, PSD, GIF out and AVIF out run in the format worker (`src/formats/formats.worker.ts`;
+  a pool of up to four for a batch, native-compute.md, Multi-core batch), started on the first such file and loading each format on its first use: a large picture
   does not stop the page, and the libraries never share a chunk with an editor that uses
   them too (UTIF.js in Docs), so no editor's first open grows.
 - **HEIC in** (iPhone photos): libheif and its HEVC decoder libde265 are LGPL-3.0, and the

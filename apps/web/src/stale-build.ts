@@ -85,19 +85,21 @@ interface StaleChunkOptions {
   dirty(): boolean
   online(): boolean
   /**
-   * Whether the host answers at all. A browser that says it is online can still have
-   * lost its connection: then a failed chunk is a network failure, not a release.
+   * Whether the host serves another build than this page's; undefined when it did not
+   * answer. A browser that says it is online can still have lost its connection: then a
+   * failed chunk is a network failure, not a release. With this build still served, the
+   * failure is the editor's own, which a reload would only bring back.
    */
-  reachable?(): Promise<boolean>
+  release?(): Promise<boolean | undefined>
   reload(): void
   /** show the notice with Reload */
   offer(): void
 }
 
 /**
- * What the shell does on a failed chunk; it acts once per page, however many fail. Offline
- * or with the host out of reach it does nothing: the editor shows its own error, and a
- * later failure, once the host answers, is handled then.
+ * What the shell does on a failed chunk; it acts once per page, however many fail. Offline,
+ * with the host out of reach or still serving this build it does nothing: the editor shows
+ * its own error, and a later failure, once the host serves another build, is handled then.
  */
 export function staleChunkHandler(options: StaleChunkOptions): () => void | Promise<void> {
   let handled = false
@@ -109,10 +111,16 @@ export function staleChunkHandler(options: StaleChunkOptions): () => void | Prom
     // Offline the chunk is simply not cached; a reload would not bring it.
     if (handled || !options.online()) return
     handled = true
-    if (!options.reachable) return act()
-    return options.reachable().then(
-      (answered) => (answered ? act() : void (handled = false)),
+    if (!options.release) return act()
+    return options.release().then(
+      (newer) => (newer ? act() : void (handled = false)),
       () => void (handled = false),
     )
   }
+}
+
+/** Whether the host's app page `html` still loads `entry`, this page's entry script. */
+export function servesBuild(html: string, entry: string): boolean {
+  const { pathname } = new URL(entry)
+  return html.includes(pathname.slice(pathname.lastIndexOf('/')))
 }

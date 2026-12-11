@@ -25,7 +25,11 @@ editor prevents mutation. Replacement preserves the display width, wrapping and
 original-image patch identity, updates height to the new aspect ratio, and clears
 the old OOXML crop/fill window. A picture's VML (the mc:Fallback beside its drawing, or a
 VML-only w:pict) is re-pointed at the new bytes and loses its VML crop too, so a saved
-crop leaves none of the cut-away pixels in the file. In a paragraph with several pictures,
+crop leaves none of the cut-away pixels in the file. A new size goes into that VML's shape
+style too, so older Word draws the fallback at the drawing's size (`replace-image-vml.test.ts
+› a resized picture's VML fallback takes the new size`). A VML picture in a `v:rect` (some
+writers' choice over `v:shape`) opens at that box's size and is resized there (`a VML-only
+picture in a v:rect opens at its box and is resized there`). In a paragraph with several pictures,
 the replacement and the resize go to the run of the picture the editor opened (the block's
 `imageRId`), never to a neighbour; when one run holds several pictures, only that picture
 (its drawing with its fallback, or its `w:pict`). That run is the paragraph-level run around
@@ -35,9 +39,10 @@ before it that reuses that relationship: the opened picture is the VML picture t
 opened (its first `v:imagedata` outside fallbacks and hidden drawings). A DrawingML picture
 the reader opened without an id is the paragraph's first `a:blip` outside fallbacks and hidden
 drawings, as the reader picks it, so a hidden photo or a VML rule before it is never the one
-cropped (`a DrawingML photo after a hidden one is the one cropped, the hidden one stays`,
-`without an id, the picture edited is the first picture the reader draws, past rules,
-fallbacks and hidden drawings`). Each replacement is one undoable operation.
+cropped or replaced (`a DrawingML photo after a hidden one is the one cropped, the hidden one stays`,
+`a DrawingML photo after a hidden one is the one replaced`, `without an id, the picture edited
+is the first picture the reader draws, past rules, fallbacks and hidden drawings`). Each
+replacement is one undoable operation.
 
 Cancel, Escape, unmount and stale data invalidate pending loads, preview frames and
 deferred processing. Cancellation remains available during processing, and a

@@ -1,10 +1,12 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { untrack } from 'svelte'
-  import { filesInApp } from '@gladoffice/heavy-files/in-app'
+  import { modelInApp } from './channel'
   import type { Pixels } from './colour'
+  import { COLORIZE_MODEL_FILE } from './folder'
   import { en, stringsFor, text, uiLang, type Key, type Strings } from './i18n'
   import {
+    denoise,
     firstUseMegabytes,
     fitsMaxSide,
     formatDuration,
@@ -13,29 +15,43 @@
     upscaleSize,
     workPixels,
   } from './upscale-client'
-  import type { UpscaleResult, UpscaleScale } from './upscale-dialog'
-  import { alphaAt, MARGIN } from './upscale-tiles'
+  import { colorizeAb, mergeChroma } from './colorize-client'
+  import type { ColorizeResult, DenoiseResult, UpscaleResult, UpscaleScale } from './upscale-dialog'
+  import { alphaAt, TILE_MODELS } from './upscale-tiles'
   import { wrapTab } from '@gladoffice/ui/dialog-tab'
+  import SliderField from '@gladoffice/ui/svelte/SliderField.svelte'
 
   /**
-   * Smart Upscale & Enhance (docs/spec/image-editor.md, Smart Upscale & Enhance): 2×, 4× or
-   * Keep size, the sizes before and after, a before/after preview of a 96 px crop at the
-   * layer's centre (made as soon as the dialog opens, with the margin of context and the
-   * alpha the whole job has), the time the chosen mode takes on this device; Apply hands the
-   * choice to the editor, which runs the job in the background. Cancel, Close, Escape and a
-   * click outside change nothing.
+   * The dialog of the tiled models (docs/spec/image-editor.md, Smart Upscale & Enhance and
+   * Smart Denoise). Upscale: 2×, 4× or Keep size, the sizes before and after, a before/after
+   * preview of a 96 px crop at the layer's centre at the chosen scale. Denoise: Keep grain and a
+   * 192 px crop at 1:1, the grain mixed in on the page. The preview is made as soon as the
+   * dialog opens, with the margin of context and the alpha the whole job has, and gives the
+   * time the job takes on this device; Apply hands the choice to the editor, which runs the job
+   * in the background. Colorize: one run of the model on the whole layer is the preview and the
+   * job; Colour strength mixes its answer on the page over the layer scaled to fit, and Apply
+   * hands the answer over. Cancel, Close, Escape and a click outside change nothing.
    */
   let {
     pixels,
     lang,
-    maxSide,
+    maxSide = Infinity,
+    kind = 'upscale',
     onDone,
   }: {
     pixels: Pixels
     lang: () => string
-    maxSide: number
-    onDone: (result: UpscaleResult | null) => void
+    maxSide?: number
+    kind?: 'upscale' | 'denoise' | 'colorize'
+    onDone: (result: UpscaleResult | DenoiseResult | ColorizeResult | null) => void
   } = $props()
+  const denoising = untrack(() => kind === 'denoise')
+  const colouring = untrack(() => kind === 'colorize')
+  /** Colorize's colour strength, in %, and the model's a*b* for the whole layer */
+  let strength = $state(100)
+  let ab = $state.raw<Float32Array | null>(null)
+  /** Colorize's preview: the whole layer, nearest neighbour, at most this long a side */
+  const COLORIZE_PREVIEW = 384
 
   const code = $derived(uiLang(lang()))
   let strings = $state.raw<Strings>(en)
@@ -56,11 +72,16 @@
     [4, 'upscale4x'],
     [1, 'upscaleKeep'],
   ] as const
-  const PREVIEW_SIDE = 96
+  const PREVIEW_SIDE = denoising ? 192 : 96
+  const MARGIN = TILE_MODELS[denoising ? 'denoise' : 'upscale'].margin
+  /** the model's own factor: the preview's output is this much larger than its input */
+  const FACTOR = denoising ? 1 : 4
 
   const fits = (scale: UpscaleScale) =>
     scale === 1 || fitsMaxSide(pixels.width, pixels.height, scale, maxSide)
-  let scale = $state<UpscaleScale>(untrack(() => (fits(2) ? 2 : 1)))
+  let scale = $state<UpscaleScale>(untrack(() => (!denoising && fits(2) ? 2 : 1)))
+  /** Denoise's share of the layer mixed back over the model's output, in % */
+  let keepGrain = $state(0)
   let phase = $state<'preview' | 'ready' | 'failed' | 'offline'>('preview')
   let download = $state<{ loaded: number; total: number } | null>(null)
   /** about how many MB the first use downloads (0: none) */
@@ -99,9 +120,11 @@
 
   /**
    * The preview: the crop with the margin of real neighbours each tile of the job has, run
-   * at 4× as the job's tiles are, its own part kept; it measures the model's time a pixel
+   * as the job's tiles are (the upscaler at 4×), its own part kept; it measures the model's
+   * time a pixel
    */
   function preview() {
+    if (colouring) return previewColour()
     const from = pixels
     const w = Math.min(PREVIEW_SIDE, from.width)
     const h = Math.min(PREVIEW_SIDE, from.height)
@@ -114,11 +137,51 @@
     crop = cut(from, x0, y0, w, h)
     corner = [x0, y0]
     phase = 'preview'
-    void firstUseMegabytes().then((mb) => {
+    void firstUseMegabytes(denoising ? 'denoise' : 'upscale').then((mb) => {
       if (open) firstUse = mb
     })
     const controller = (job = new AbortController())
-    upscale(cut(from, ex, ey, ew, eh), 4, {
+    const options = {
+      onDownload: (loaded: number, total: number) => {
+        if (open) download = { loaded, total }
+      },
+      signal: controller.signal,
+    }
+    const input = cut(from, ex, ey, ew, eh)
+    ;(denoising ? denoise(input, options) : upscale(input, 4, options)).then(
+      (result) => {
+        if (!open || job !== controller) return
+        const f = FACTOR
+        crop4 = cut(result, (x0 - ex) * f, (y0 - ey) * f, w * f, h * f)
+        rate = result.ms / workPixels(ew, eh, denoising ? 'denoise' : 'upscale')
+        phase = 'ready'
+        download = null
+      },
+      (error: unknown) => {
+        if (!open || job !== controller) return
+        phase = isDownloadError(error) ? 'offline' : 'failed'
+        download = null
+      },
+    )
+  }
+  /** Colorize: the layer scaled to fit, and the model's one run on the whole layer */
+  function previewColour() {
+    const k = Math.max(1, Math.max(pixels.width, pixels.height) / COLORIZE_PREVIEW)
+    const width = Math.max(1, Math.round(pixels.width / k))
+    const height = Math.max(1, Math.round(pixels.height / k))
+    const data = new Uint8ClampedArray(width * height * 4)
+    for (let y = 0; y < height; y++)
+      for (let x = 0; x < width; x++) {
+        const j = (Math.floor(y * k) * pixels.width + Math.floor(x * k)) * 4
+        data.set(pixels.data.subarray(j, j + 4), (y * width + x) * 4)
+      }
+    crop = { width, height, data }
+    phase = 'preview'
+    void firstUseMegabytes('colorize').then((mb) => {
+      if (open) firstUse = mb
+    })
+    const controller = (job = new AbortController())
+    colorizeAb(pixels, {
       onDownload: (loaded, total) => {
         if (open) download = { loaded, total }
       },
@@ -126,8 +189,7 @@
     }).then(
       (result) => {
         if (!open || job !== controller) return
-        crop4 = cut(result, (x0 - ex) * 4, (y0 - ey) * 4, w * 4, h * 4)
-        rate = result.ms / workPixels(ew, eh)
+        ab = result.ab
         phase = 'ready'
         download = null
       },
@@ -158,18 +220,28 @@
     return { width, height, data }
   }
 
+  /** the model's output with `keep` % of the crop's colours mixed back (Denoise's Keep grain) */
+  function grain(out: Pixels, from: Pixels, keep: number): Pixels {
+    const data = new Uint8ClampedArray(out.data)
+    for (let i = 0; i < data.length; i++)
+      if (i % 4 !== 3) data[i] = data[i]! + ((from.data[i]! - data[i]!) * keep) / 100
+    return { ...out, data }
+  }
+
   // the preview at the chosen scale: the crop's pixels enlarged (nearest neighbour) on the
   // left half, the model's result on the right, both over the checkerboard where transparent
   $effect(() => {
     if (!canvas || !crop) return
-    const s = scale
+    const s = colouring ? 1 : scale
     const width = crop.width * s
     const height = crop.height * s
-    const after = crop4 && shrink(crop4, 4 / s)
+    const after = colouring
+      ? ab && { ...crop, data: mergeChroma(crop, ab, strength / 100) }
+      : crop4 && (denoising ? grain(crop4, crop, keepGrain) : shrink(crop4, 4 / s))
     // the alpha the job writes at this scale (bilinear from the picture's), not the 4× one
-    // averaged, which would soften a thin opaque line at Keep size
+    // averaged, which would soften a thin opaque line at Keep size; Colorize keeps the alpha
     const [cx, cy] = corner
-    if (after)
+    if (after && !colouring)
       for (let y = 0; y < after.height; y++)
         for (let x = 0; x < after.width; x++)
           after.data[(y * after.width + x) * 4 + 3] = alphaAt(pixels, s, cx! * s + x, cy! * s + y)
@@ -194,10 +266,12 @@
   const after = $derived(upscaleSize(pixels.width, pixels.height, scale))
   const anyTooLarge = $derived(!fits(2) || !fits(4))
   /** the whole job's time on this device: the preview's time a pixel times the job's pixels */
-  const estimateMs = $derived(rate * workPixels(pixels.width, pixels.height))
+  const estimateMs = $derived(
+    rate * workPixels(pixels.width, pixels.height, denoising ? 'denoise' : 'upscale'),
+  )
 
   let done = false
-  function finish(value: UpscaleResult | null) {
+  function finish(value: UpscaleResult | DenoiseResult | ColorizeResult | null) {
     if (done) return
     done = true
     job?.abort()
@@ -206,7 +280,11 @@
   const cancel = () => finish(null)
 
   function apply() {
-    if (phase === 'ready' && fits(scale)) finish({ scale, estimateMs })
+    if (phase !== 'ready') return
+    if (colouring) {
+      if (ab) finish({ strength, ab })
+    } else if (denoising) finish({ keepGrain, estimateMs })
+    else if (fits(scale)) finish({ scale, estimateMs })
   }
 
   $effect(() => {
@@ -225,7 +303,9 @@
     const opener = document.activeElement as HTMLElement | null
     untrack(() => {
       panel
-        ?.querySelector<HTMLElement>('[role="radio"][aria-checked="true"]')
+        ?.querySelector<HTMLElement>(
+          '[role="radio"][aria-checked="true"], [data-denoise-grain], [data-colorize-strength]',
+        )
         ?.focus({ preventScroll: true })
     })
     return () => {
@@ -257,10 +337,15 @@
   const percent = $derived(
     download ? Math.min(100, Math.floor((download.loaded / Math.max(download.total, 1)) * 100)) : 0,
   )
-  /** the desktop app reads the files from disk, which is no download (as Remove background) */
+  /**
+   * the apps read the model they carry from disk, which is no download (as Remove background);
+   * Colorize's and Smart Denoise's they download (docs/spec/desktop.md, What the app carries)
+   */
+  const inApp = modelInApp(
+    colouring ? COLORIZE_MODEL_FILE : TILE_MODELS[denoising ? 'denoise' : 'upscale'].file,
+  )
   const downloading = $derived(
-    !filesInApp() &&
-      (download ? download.loaded < download.total : phase === 'preview' && firstUse > 0),
+    !inApp && (download ? download.loaded < download.total : phase === 'preview' && firstUse > 0),
   )
 </script>
 
@@ -283,7 +368,9 @@
     onkeydown={(e) => wrapTab(e.currentTarget, e)}
   >
     <div class="gladoffice-dialog-header upscale-head">
-      <h2 id={headingId} class="gladoffice-dialog-title">{t('upscaleTitle')}</h2>
+      <h2 id={headingId} class="gladoffice-dialog-title">
+        {t(colouring ? 'colorizeTitle' : denoising ? 'denoiseTitle' : 'upscaleTitle')}
+      </h2>
       <button
         type="button"
         class="gladoffice-dialog-close"
@@ -292,40 +379,65 @@
         onclick={cancel}
       ></button>
     </div>
-    <div class="upscale-choices" role="radiogroup" aria-label={t('upscaleScale')}>
-      {#each CHOICES as [value, label] (value)}
-        <button
-          type="button"
-          role="radio"
-          aria-checked={scale === value}
-          tabindex={scale === value ? 0 : -1}
-          disabled={!fits(value)}
-          aria-describedby={fits(value) ? undefined : tooLargeId}
-          data-upscale-scale={value}
-          onclick={() => (scale = value)}
-          onkeydown={step}>{t(label)}</button
-        >
-      {/each}
-    </div>
-    {#if anyTooLarge}
-      <p class="upscale-note" id={tooLargeId} data-upscale-too-large>
-        {t('upscaleTooLarge', { max: number.format(maxSide) })}
+    {#if colouring}
+      <SliderField
+        bind:value={strength}
+        min={0}
+        max={150}
+        unit="%"
+        label={t('colorizeStrength')}
+        fieldAttrs={{ 'data-colorize-strength': '' }}
+      />
+    {:else if denoising}
+      <SliderField
+        bind:value={keepGrain}
+        min={0}
+        max={100}
+        unit="%"
+        label={t('denoiseKeepGrain')}
+        fieldAttrs={{ 'data-denoise-grain': '' }}
+      />
+    {:else}
+      <div class="upscale-choices" role="radiogroup" aria-label={t('upscaleScale')}>
+        {#each CHOICES as [value, label] (value)}
+          <button
+            type="button"
+            role="radio"
+            aria-checked={scale === value}
+            tabindex={scale === value ? 0 : -1}
+            disabled={!fits(value)}
+            aria-describedby={fits(value) ? undefined : tooLargeId}
+            data-upscale-scale={value}
+            onclick={() => (scale = value)}
+            onkeydown={step}>{t(label)}</button
+          >
+        {/each}
+      </div>
+      {#if anyTooLarge}
+        <p class="upscale-note" id={tooLargeId} data-upscale-too-large>
+          {t('upscaleTooLarge', { max: number.format(maxSide) })}
+        </p>
+      {/if}
+      <p class="upscale-sizes" data-upscale-sizes>
+        {t('upscaleSizes', {
+          before: size(pixels.width, pixels.height),
+          after: size(after.width, after.height),
+        })}
       </p>
     {/if}
-    <p class="upscale-sizes" data-upscale-sizes>
-      {t('upscaleSizes', {
-        before: size(pixels.width, pixels.height),
-        after: size(after.width, after.height),
-      })}
-    </p>
     <figure class="upscale-preview">
-      <canvas bind:this={canvas} class:upscale-waiting={!crop4} data-upscale-preview></canvas>
+      <canvas bind:this={canvas} class:upscale-waiting={!(crop4 || ab)} data-upscale-preview
+      ></canvas>
       <figcaption><span>{t('upscaleBefore')}</span><span>{t('upscaleAfter')}</span></figcaption>
     </figure>
-    <p class="upscale-note">{t('upscaleHelp')}</p>
+    <p class="upscale-note">
+      {t(colouring ? 'colorizeHelp' : denoising ? 'denoiseHelp' : 'upscaleHelp')}
+    </p>
     <div class="upscale-status" aria-live="polite" data-upscale-status={phase}>
       {#if phase === 'failed'}
-        <p class="upscale-note">{t('upscaleFailed')}</p>
+        <p class="upscale-note">
+          {t(colouring ? 'colorizeFailed' : denoising ? 'denoiseFailed' : 'upscaleFailed')}
+        </p>
       {:else if phase === 'offline'}
         <p class="upscale-note">{t('upscaleDownloadFailed')}</p>
         <button
@@ -335,11 +447,14 @@
           data-upscale-retry>{t('retry')}</button
         >
       {:else if phase === 'ready'}
-        <p class="upscale-note" data-upscale-estimate>
-          {t('upscaleEstimate', { time: formatDuration(estimateMs, code) })}
-        </p>
+        <!-- Colorize's run is done: there is no job left to estimate -->
+        {#if !colouring}
+          <p class="upscale-note" data-upscale-estimate>
+            {t('upscaleEstimate', { time: formatDuration(estimateMs, code) })}
+          </p>
+        {/if}
       {:else}
-        {#if firstUse > 0 && !filesInApp()}
+        {#if firstUse > 0 && !inApp}
           <p class="upscale-note" data-upscale-first-use>{t('firstUse', { size: firstUseSize })}</p>
         {/if}
         {#if downloading}
@@ -358,7 +473,7 @@
         type="button"
         class="gladoffice-dialog-primary upscale-primary"
         data-upscale-apply
-        disabled={phase !== 'ready' || !fits(scale)}
+        disabled={phase !== 'ready' || (!denoising && !fits(scale))}
         onclick={apply}>{t('apply')}</button
       >
     </div>

@@ -9,7 +9,9 @@
 import { ADJUSTMENTS, type AdjustmentDef } from '../adjust/registry'
 import { MAX_DELAY, MAX_PLAYS, MIN_DELAY } from '../animation/frames'
 import type { FilterDef } from '../filters/def'
+import blurBackground from '../filters/blur-background'
 import type { Key } from '../i18n'
+import { MAX_SIDE } from '../doc'
 import { BLEND_MODES } from '../pixels'
 import {
   signatureOf,
@@ -27,7 +29,7 @@ import { INFO_OP_DEF } from './info'
 import { NEW_IMAGE_OP_DEF } from './new-image'
 import { PIXEL_OPS, RESAMPLE } from './pixel'
 import { RECOGNIZE_TEXT_OP_DEF } from './ocr'
-import { COORD, int, LAYER, num, POINT, req, TEXT_LOOK } from './fields'
+import { COORD, int, LAYER, num, POINT, req, TEXT_LOOK, WARP } from './fields'
 
 /** a field's type (a small JSON schema the validator, the guide and the tools share) */
 type FieldType =
@@ -59,7 +61,7 @@ const GROUPS = [
 export type Group = (typeof GROUPS)[number]
 
 /**
- * What an op needs beyond the picture's pixels: its model (cut-out or upscale, in the app's browser),
+ * What an op needs beyond the picture's pixels: its model (cut-out, upscale, denoise or colorize, in the app's browser),
  * a model that reads pictures, the browser's text drawing, or the text recognizer (OCR).
  */
 export type Need = 'model' | 'vision' | 'browser' | 'ocr'
@@ -95,7 +97,7 @@ const GROUP_SUMMARY: Record<Group, string> = {
   retouch:
     'one stroke along points: spot heal, healing brush, clone stamp, dodge, burn, blur and sharpen brushes; content-aware fill of the selection (remove an object)',
   picture:
-    'remove background, upscale or enhance, insert a picture as a layer, recognize text (OCR)',
+    'remove or blur the background, upscale or enhance, smart denoise, colorize a black and white photo, insert a picture as a layer, recognize text (OCR)',
   frames:
     'an animation (GIF, APNG, WebP): its Frames group, the frames numbered from 1 in play order; make, delay, reorder, add, delete, loop, flatten',
   document:
@@ -240,6 +242,7 @@ const HINTS: Record<string, Partial<Field>> = {
   },
   'reduceNoise.preserveDetails': { description: 'percent' },
   'unsharpMask.amount': { description: 'percent' },
+  'removeScratches.sensitivity': { description: 'percent: higher finds fainter marks' },
   'unsharpMask.threshold': { description: `${LEVEL}: the least difference sharpened` },
 }
 
@@ -331,12 +334,16 @@ const found = import.meta.glob<{ default: FilterDef }>(
     '!../filters/*.worker.ts',
     // Auto Enhance's map: its op is autoEnhance (agent/auto.ts), with an analysis
     '!../filters/auto-enhance.ts',
+    // Blur Background's: its op is blurBackground of the picture group (it needs the cut-out model)
+    '!../filters/blur-background.ts',
   ],
   { eager: true },
 )
 /** every filter of the Filter menu (each `src/filters/<name>.ts` whose default export is a filter) */
-export const FILTERS: readonly FilterDef[] = Object.values(found)
-  .map((m) => m.default)
+export const FILTERS: readonly FilterDef[] = Object.entries(found)
+  .map(
+    ([path, m]) => m.default && Object.assign(m.default, { file: /([\w-]+)\.ts$/.exec(path)![1] }),
+  )
   .filter((def) => typeof def?.render === 'function')
 
 /** examples by op: the adjustments and filters come from the registries */
@@ -352,18 +359,21 @@ const FILTER_EXAMPLES: Record<string, string[]> = {
 
 function filterOp(def: FilterDef): OpDef {
   const fields: Record<string, Field> = {}
-  for (const f of def.fields)
+  // a preview-only box (Show the mask) is the dialog's, not the op's
+  const own = def.fields.filter((f) => !(f.kind === 'check' && f.preview))
+  for (const f of own)
     fields[f.key] =
       f.kind === 'range'
         ? hinted(num(f.min, f.max, f.px ? 'px' : undefined), `${def.name}.${f.key}`)
         : f.kind === 'choice'
           ? { type: 'enum', values: f.options }
           : { type: 'boolean' }
+  const defaults = Object.fromEntries(own.map((f) => [f.key, def.defaults()[f.key]]))
   return {
     op: def.name,
     group: 'filter',
     name: def.name,
-    note: `defaults ${JSON.stringify(def.defaults())}; on the active layer inside the selection`,
+    note: `defaults ${JSON.stringify(defaults)}; on the active layer inside the selection`,
     fields: { ...fields, layer: LAYER },
     ...(FILTER_EXAMPLES[def.name] ? { examples: FILTER_EXAMPLES[def.name] } : {}),
   }
@@ -384,10 +394,10 @@ const OTHER: OpDef[] = [
     op: 'imageSize',
     group: 'size',
     name: 'imageSize',
-    note: 'resamples every layer; one of width or height keeps the proportions; at most 4096 px a side',
+    note: `resamples every layer; one of width or height keeps the proportions; at most ${MAX_SIDE} px a side`,
     fields: {
-      width: int(1, 4096, 'px; default: from height, keeping the proportions'),
-      height: int(1, 4096, 'px; default: from width, keeping the proportions'),
+      width: int(1, MAX_SIDE, 'px; default: from height, keeping the proportions'),
+      height: int(1, MAX_SIDE, 'px; default: from width, keeping the proportions'),
       percent: num(1, 1000, 'percent of the current size, both sides'),
       resample: RESAMPLE,
     },
@@ -399,8 +409,8 @@ const OTHER: OpDef[] = [
     name: 'canvasSize',
     note: 'cuts or extends the canvas about an anchor, nothing scaled; the new area is transparent, or fill colours it on the bottom pixel layer',
     fields: {
-      width: int(1, 4096, 'px; default the current width'),
-      height: int(1, 4096, 'px; default the current height'),
+      width: int(1, MAX_SIDE, 'px; default the current width'),
+      height: int(1, MAX_SIDE, 'px; default the current height'),
       anchor: {
         type: 'enum',
         values: ANCHORS,
@@ -539,8 +549,8 @@ const OTHER: OpDef[] = [
     name: 'move',
     note: "moves the selection's pixels, or the whole layer, by dx and dy (the Move tool); what leaves the picture is cut off; moveLayer changes the stacking order instead",
     fields: {
-      dx: num(-4096, 4096, 'px to the right (negative: left); default 0'),
-      dy: num(-4096, 4096, 'px down (negative: up); default 0'),
+      dx: num(-MAX_SIDE, MAX_SIDE, 'px to the right (negative: left); default 0'),
+      dy: num(-MAX_SIDE, MAX_SIDE, 'px down (negative: up); default 0'),
       layer: LAYER,
     },
     examples: ['{"op":"move","dx":120,"dy":-40}'],
@@ -681,6 +691,26 @@ const OTHER: OpDef[] = [
       color: COLOR('default foreground'),
       font: { type: 'string', maxLength: 100, description: 'a font family, default sans-serif' },
       ...TEXT_LOOK,
+      path: {
+        type: 'array',
+        items: POINT,
+        minItems: 2,
+        maxItems: 500,
+        description:
+          'type on a path: [x, y] points of a polyline the text runs along as one line, its baseline on it; characters past its end are not drawn',
+      },
+      pathOffset: num(0, 100000, 'px along `path` where the text starts, default 0'),
+      warp: WARP,
+      width: num(
+        1,
+        100000,
+        'paragraph text: the frame width in px the lines wrap at (with height)',
+      ),
+      height: num(
+        1,
+        100000,
+        'paragraph text: the frame height in px; lines below it are not drawn',
+      ),
     },
     needs: 'browser',
   },
@@ -693,11 +723,19 @@ const OTHER: OpDef[] = [
     needs: 'model',
   },
   {
+    // the Filter menu's row, but the cut-out model's op: its fields are the filter's
+    ...filterOp(blurBackground),
+    group: 'picture',
+    note: 'Blur Background (also known as portrait mode, bokeh, background blur, 背景虚化): the cut-out model finds the subject of the layer and a lens blur of radius blur softens the rest; feather softens the edge between them; blurSubject blurs the subject instead. Defaults blur 20, feather 4. Inside the selection; rejected when the model finds no subject',
+    needs: 'model',
+    fieldAliases: { invert: 'blurSubject' },
+  },
+  {
     op: 'upscale',
     group: 'picture',
     // the step is named by a late string ("Smart Upscale", "Smart Enhance"; apply.ts, labelOf)
     name: 'imageSize',
-    note: 'Smart Upscale & Enhance (also known as AI upscale, AI enhance, upscale, enhance, super resolution, sharpen, HD, 放大, 变清晰, 高清, 超分辨率, 去马赛克): the upscale model (Real-ESRGAN) makes the layer 2 or 4 times larger and sharper, the canvas growing with it and every other layer resized; scale 1 enhances it at the same size (sharper, blocks and JPEG noise cleaned). It does not recover detail that is not in the picture. A result above 4096 px a side is rejected',
+    note: `Smart Upscale & Enhance (also known as AI upscale, AI enhance, upscale, enhance, super resolution, sharpen, HD, 放大, 变清晰, 高清, 超分辨率, 去马赛克): the upscale model (Real-ESRGAN) makes the layer 2 or 4 times larger and sharper, the canvas growing with it and every other layer resized; scale 1 enhances it at the same size (sharper, blocks and JPEG noise cleaned). It does not recover detail that is not in the picture. A result above ${MAX_SIDE} px a side is rejected`,
     fields: {
       scale: {
         type: 'number',
@@ -706,6 +744,30 @@ const OTHER: OpDef[] = [
         description: '1 (enhance, keep size), 2 or 4',
         required: true,
       },
+      layer: LAYER,
+    },
+    needs: 'model',
+  },
+  {
+    op: 'colorize',
+    group: 'picture',
+    // the step is named by a late string ("Colorize"; apply.ts, labelOf)
+    name: 'imageSize',
+    note: 'Colorize (also known as AI colorize, colourise, add colour, black and white to colour, old photo, 上色, 黑白照片上色, 老照片上色): the colorize model (DDColor) colours a black and white layer, inside the selection when there is one; the layer keeps its own lightness, detail and alpha, the colours are a guess. The result gives the mean chroma before and after (under 3 is black and white)',
+    fields: {
+      strength: int(0, 150, 'colour strength, percent; default 100'),
+      layer: LAYER,
+    },
+    needs: 'model',
+  },
+  {
+    op: 'smartDenoise',
+    group: 'picture',
+    // the step is named by a late string ("Smart Denoise"; apply.ts, labelOf)
+    name: 'reduceNoise',
+    note: 'Smart Denoise (also known as AI denoise, noise reduction, remove noise, remove grain, 降噪, 去噪, 去噪点, 智能降噪): the denoise model (NAFNet) removes the noise of photos taken in low light or at high ISO, at the same size, inside the selection when there is one, keeping the alpha; keepGrain mixes that share of the layer back. Fine detail may soften. Slow without a GPU (minutes for a photo)',
+    fields: {
+      keepGrain: num(0, 100, '%, default 0: the share of the layer mixed back'),
       layer: LAYER,
     },
     needs: 'model',
@@ -873,7 +935,8 @@ function opSchema(def: OpDef): JsonSchema {
 }
 
 const NEEDS: Record<Need, string> = {
-  model: 'needs its model (the cut-out or the upscale model), which runs in the GladOffice app',
+  model:
+    'needs its model (the cut-out, upscale, denoise or colorize model), which runs in the GladOffice app',
   vision: 'needs a model that reads pictures',
   browser: "needs the browser's text drawing (the GladOffice app)",
   ocr: 'needs the text recognizer and its language files, which run in the GladOffice app',

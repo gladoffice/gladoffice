@@ -93,7 +93,7 @@ describe('glyph corners through the whole trace', () => {
       let meanError = 0
       for (const name of GLYPH_NAMES) {
         const { picture, corners } = glyph(name, Number(em))
-        const result = tracePicture(core, picture, autoSettings(picture))
+        const result = await tracePicture(core, picture, autoSettings(picture))
         round += cornerError(result, corners).round / GLYPH_NAMES.length
         meanError +=
           mae(picture, rasterize(result, picture.width, picture.height)) / GLYPH_NAMES.length
@@ -107,7 +107,7 @@ describe('glyph corners through the whole trace', () => {
     const core = await testCore()
     for (const diameter of [4, 5, 6]) {
       const picture = dot(diameter)
-      const result = tracePicture(core, picture, autoSettings(picture))
+      const result = await tracePicture(core, picture, autoSettings(picture))
       const ink = result.shapes.filter((s) => result.palette[s.color]![0] < 100)
       const curves = ink.flatMap((s) => s.subpaths.flat()).filter((c) => c.type === 'C')
       expect(ink.length, `${diameter} px`).toBeGreaterThan(0)
@@ -121,7 +121,7 @@ describe('glyph corners through the whole trace', () => {
   it('a rounded rectangle of a 2 px radius keeps its rounding', async () => {
     const core = await testCore()
     const picture = roundedBox(2)
-    const result = tracePicture(core, picture, autoSettings(picture))
+    const result = await tracePicture(core, picture, autoSettings(picture))
     const rect = result.shapes.find((s) => result.palette[s.color]![0] < 100)?.shape
     expect(rect?.type === 'rect' ? rect.r : 0).toBeGreaterThan(0.5)
   })
@@ -130,7 +130,7 @@ describe('glyph corners through the whole trace', () => {
     const core = await testCore()
     for (const em of [24, 48, 96]) {
       const o = ring(em)
-      const result = tracePicture(core, o.picture, autoSettings(o.picture))
+      const result = await tracePicture(core, o.picture, autoSettings(o.picture))
       expect(ringError(result, o.ring!), `em ${em}`).toBeLessThanOrEqual(0.5)
     }
   })

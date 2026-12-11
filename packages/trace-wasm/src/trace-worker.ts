@@ -5,17 +5,35 @@ import { findBestSettings } from './autotune'
 import { detectKind } from './detect'
 import { autoSettings, tracePicture } from './pipeline'
 import { QUALITY_EDGE } from './settings'
-import type { Request, Response } from './protocol'
+import { nativeFirst, type NativeTraceMeta } from './native'
+import type { NativeCall, NativeOn, NativeReply, Request, Response } from './protocol'
 import type { Rgba } from './types'
-import { loadCore, type Core } from './wasm'
+import { coreOf, loadTraceText, type Core, type TraceText } from './wasm'
 
 let core: Promise<Core> | undefined
 let picture: Rgba | undefined
+let native = false
+let nextCall = 0
+const calls = new Map<number, { resolve(text: Uint8Array): void; reject(error: Error): void }>()
+
+function askPage(labels: Uint32Array, meta: NativeTraceMeta): Promise<Uint8Array> {
+  return new Promise((resolve, reject) => {
+    const call = nextCall++
+    calls.set(call, { resolve, reject })
+    self.postMessage({ type: 'native-trace', call, labels, meta } satisfies NativeCall)
+  })
+}
+
+function withNative(wasm: TraceText): TraceText {
+  const both = nativeFirst(wasm, askPage)
+  return (map, params) => (native ? both(map, params) : wasm(map, params))
+}
 
 /** the tracer, loaded once; a failed load is tried again on the next request */
 function getCore(): Promise<Core> {
   core ??= fetchWasm()
-    .then(loadCore)
+    .then(loadTraceText)
+    .then((text) => coreOf(withNative(text)))
     .catch((error: unknown) => {
       core = undefined
       throw error
@@ -67,7 +85,7 @@ async function handle(request: Request): Promise<Response> {
       return { type: 'pixels', rgba: picture! }
     case 'trace': {
       const start = performance.now()
-      const result = tracePicture(await getCore(), picture!, request.settings, {
+      const result = await tracePicture(await getCore(), picture!, request.settings, {
         subject: request.subject,
       })
       return { type: 'traced', result, ms: Math.round(performance.now() - start) }
@@ -82,7 +100,20 @@ async function handle(request: Request): Promise<Response> {
   }
 }
 
-self.onmessage = async ({ data }: MessageEvent<Request & { id: number }>) => {
+self.onmessage = async ({
+  data,
+}: MessageEvent<(Request & { id: number }) | NativeOn | NativeReply>) => {
+  if (data.type === 'native') {
+    native = true
+    return
+  }
+  if (data.type === 'native-reply') {
+    const call = calls.get(data.call)
+    calls.delete(data.call)
+    if ('text' in data) call?.resolve(data.text)
+    else call?.reject(new Error(data.error))
+    return
+  }
   try {
     self.postMessage({ ...(await handle(data)), id: data.id })
   } catch (error) {

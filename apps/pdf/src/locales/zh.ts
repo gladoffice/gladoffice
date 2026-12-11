@@ -414,6 +414,7 @@ export default {
   'dialogs.ocr.skip': '跳过已包含文本的页面',
   'dialogs.ocr.submit': '识别',
   'dialogs.ocr.done': '文字识别完成：已处理{pages}页，跳过{skipped}页，共{words}个词。',
+  'dialogs.ocr.unread': '有{pages}页无法读取，没有文字。',
   'dialogs.extractText.title': '提取文本',
   'dialogs.extractText.submit': '提取',
   'dialogs.extractText.copy': '复制',

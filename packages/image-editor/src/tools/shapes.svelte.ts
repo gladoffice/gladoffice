@@ -5,7 +5,14 @@
 // With a shape layer active, the options show and change its fill, stroke and geometry.
 import type { Step } from '../history'
 import { lateText } from '../late/strings.svelte'
-import { addShapeLayer, changedShape, numbered, setShape, type ShapeState } from '../shape/layer'
+import {
+  addShapeLayer,
+  changedShape,
+  numbered,
+  setShape,
+  strokeOf,
+  type ShapeState,
+} from '../shape/layer'
 import { dragGeometry, outlines, type ShapeKind, type ShapeSource } from '../shape/model'
 import type { ToolContext, ToolFactory, ToolHandler } from './context'
 import ShapeOptions from './paint/ShapeOptions.svelte'
@@ -41,6 +48,10 @@ export function shape(kind: ShapeKind): ToolFactory {
         stroke: false,
         strokeColor: '#000000',
         width: 4,
+        strokeAlign: 'inside',
+        strokeCap: 'round',
+        strokeJoin: 'round',
+        strokeDash: null,
         radius: 16,
         sides: 5,
         points: 5,
@@ -100,7 +111,7 @@ export function shape(kind: ShapeKind): ToolFactory {
           const source: ShapeSource = {
             geometry,
             fill: state.fill ? (state.fillColor ?? ctx.colors.foreground) : null,
-            stroke: state.stroke && !line ? { color: state.strokeColor, width: state.width } : null,
+            stroke: state.stroke && !line ? strokeOf(state) : null,
           }
           const name = numbered(doc, (n) =>
             lateText(ctx.lang ?? 'en', 'shapeLayerName', { shape: ctx.t(kind), n }),

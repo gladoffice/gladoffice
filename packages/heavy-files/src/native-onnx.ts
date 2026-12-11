@@ -1,0 +1,198 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * The desktop app's native ONNX Runtime behind the subset of onnxruntime-web the models use
+ * (docs/spec/native-compute.md, ONNX Runtime, The page's side): `InferenceSession.create(model)`,
+ * `inputNames`, `outputNames`, `run(feeds)` and `release()`, and `new Tensor(type, data, dims)`.
+ * Tensors cross the IPC as raw bytes, never JSON. Worker side: Tauri's IPC is the page's only,
+ * so a worker reaches it through a port the page hands over (`serveNativeOnnx`, ./native-page.ts).
+ */
+import { decodeFrame } from '@gladoffice/platform/native-compute'
+
+export type NativeInvoke = (cmd: string, bytes: Uint8Array, meta?: unknown) => Promise<Uint8Array>
+
+// the types native_onnx_run takes; any other (float16 too) is refused before the call, so the
+// model falls back to onnxruntime-web
+const ARRAYS = {
+  float32: Float32Array,
+  int64: BigInt64Array,
+  int32: Int32Array,
+  uint8: Uint8Array,
+  int8: Int8Array,
+  bool: Uint8Array,
+} as const
+type NativeType = keyof typeof ARRAYS
+type NativeData = InstanceType<(typeof ARRAYS)[NativeType]>
+
+export class NativeTensor {
+  constructor(
+    readonly type: NativeType,
+    readonly data: NativeData,
+    readonly dims: readonly number[] = [data.length],
+  ) {
+    if (!Object.hasOwn(ARRAYS, type)) throw new Error(`Native ONNX has no ${type} tensors`)
+  }
+}
+
+interface TensorMeta {
+  name: string
+  dtype: NativeType
+  dims: readonly number[]
+  offset: number
+  length: number
+}
+
+/** the feeds as `native_onnx_run`'s body (the tensors' bytes, one after another) and metadata */
+function encodeFeeds(
+  session: number,
+  feeds: Record<string, NativeTensor>,
+): { bytes: Uint8Array; meta: { session: number; inputs: TensorMeta[] } } {
+  let offset = 0
+  const inputs = Object.entries(feeds).map(([name, { type, dims, data }]) => {
+    const input = { name, dtype: type, dims, offset, length: data.byteLength }
+    offset += data.byteLength
+    return input
+  })
+  const bytes = new Uint8Array(offset)
+  for (const [i, { data }] of Object.values(feeds).entries())
+    bytes.set(new Uint8Array(data.buffer, data.byteOffset, data.byteLength), inputs[i]!.offset)
+  return { bytes, meta: { session, inputs } }
+}
+
+/** `native_onnx_run`'s frame as tensors by name */
+function decodeOutputs(frame: Uint8Array): Record<string, NativeTensor> {
+  const { meta, bytes } = decodeFrame(frame)
+  const outputs: Record<string, NativeTensor> = {}
+  for (const { name, dtype, dims, offset, length } of (meta as { outputs: TensorMeta[] }).outputs) {
+    if (!Object.hasOwn(ARRAYS, dtype)) throw new Error(`Native ONNX returned a ${dtype} tensor`)
+    if (offset + length > bytes.byteLength) throw new Error('A native tensor is cut short')
+    // a copy: a typed array needs its element's alignment, the frame's offsets have none
+    const own = bytes.slice(offset, offset + length).buffer
+    outputs[name] = new NativeTensor(dtype, new ARRAYS[dtype](own), dims)
+  }
+  return outputs
+}
+
+interface Loaded {
+  session: number
+  provider: string
+  inputs: { name: string }[]
+  outputs: { name: string }[]
+}
+
+// native on the CPU measured about WebAssembly's speed, and WebGPU (where there is one) beats
+// it: a load asks for a GPU provider only, so a GPU that cannot open the model leaves it to
+// the web path (native-compute.md, The page's side)
+const GPU_ONLY = { providers: ['cuda', 'directml', 'coreml'] }
+// Rust's answer for a session it closed (its four-session cap)
+const NOT_OPEN = 'The session is not open.'
+
+async function load(invoke: NativeInvoke, model: Uint8Array): Promise<Loaded> {
+  const answer = await invoke('native_onnx_load', model, GPU_ONLY)
+  const loaded = JSON.parse(new TextDecoder().decode(answer)) as Loaded
+  if (loaded.provider === 'cpu') {
+    await invoke('native_onnx_release', new Uint8Array(0), { session: loaded.session }).catch(
+      () => {},
+    )
+    throw new Error('The native runtime opened the model on the CPU only')
+  }
+  return loaded
+}
+
+export class NativeSession {
+  private constructor(
+    private readonly invoke: NativeInvoke,
+    // kept to open the model again when the app closed its session
+    private readonly model: Uint8Array,
+    private id: number,
+    readonly inputNames: readonly string[],
+    readonly outputNames: readonly string[],
+  ) {}
+
+  static async create(invoke: NativeInvoke, model: Uint8Array): Promise<NativeSession> {
+    const { session, inputs, outputs } = await load(invoke, model)
+    const names = (list: { name: string }[]) => list.map(({ name }) => name)
+    return new NativeSession(invoke, model, session, names(inputs), names(outputs))
+  }
+
+  async run(feeds: Record<string, NativeTensor>): Promise<Record<string, NativeTensor>> {
+    const once = () => {
+      const { bytes, meta } = encodeFeeds(this.id, feeds)
+      return this.invoke('native_onnx_run', bytes, meta)
+    }
+    try {
+      return decodeOutputs(await once())
+    } catch (error) {
+      if (!String(error).includes(NOT_OPEN)) throw error
+      // the app closed it for a newer one: open the model again, once
+      this.id = (await load(this.invoke, this.model)).session
+      return decodeOutputs(await once())
+    }
+  }
+
+  async release(): Promise<void> {
+    await this.invoke('native_onnx_release', new Uint8Array(0), { session: this.id })
+  }
+}
+
+/** the onnxruntime-web subset, native; the providers and threads are the desktop app's choice */
+export const nativeOrt = (invoke: NativeInvoke) => ({
+  Tensor: NativeTensor,
+  InferenceSession: { create: (model: Uint8Array) => NativeSession.create(invoke, model) },
+})
+
+/** the message that hands a worker its port to the page's native calls, or none */
+export const NATIVE_HELLO = 'gladoffice-native-onnx'
+/** a page that never says hello (a worker no page serves) means no native runtime */
+const HELLO_WAIT_MS = 3000
+
+const WorkerScope = (globalThis as { WorkerGlobalScope?: abstract new () => object })
+  .WorkerGlobalScope
+const inWorker = Boolean(WorkerScope && globalThis instanceof WorkerScope)
+
+let hello: (port: MessagePort | null) => void = () => {}
+const pagePort = new Promise<MessagePort | null>((resolve) => (hello = resolve))
+// registered while the worker's modules load, so before the worker's own `onmessage`: the hello
+// never reaches the worker's request handler
+if (inWorker)
+  globalThis.addEventListener('message', (event) => {
+    const data = (event as MessageEvent).data as { type?: string; port?: MessagePort | null }
+    if (data?.type !== NATIVE_HELLO) return
+    event.stopImmediatePropagation()
+    hello(data.port ?? null)
+  })
+
+const port = () =>
+  Promise.race([
+    pagePort,
+    new Promise<null>((resolve) => setTimeout(() => resolve(null), HELLO_WAIT_MS)),
+  ])
+
+/** whether this worker's page offers the native runtime */
+export const hasNative = async (): Promise<boolean> => inWorker && (await port()) !== null
+
+const waiting = new Map<number, { resolve(bytes: Uint8Array): void; reject(error: Error): void }>()
+let nextCall = 0
+let listening = false
+
+/** a native call through the page */
+export const invokeViaPage: NativeInvoke = async (cmd, bytes, meta) => {
+  const to = await port()
+  if (!to) throw new Error('No native ONNX Runtime here')
+  if (!listening) {
+    listening = true
+    to.onmessage = ({ data }: MessageEvent<{ id: number; bytes?: Uint8Array; error?: string }>) => {
+      const call = waiting.get(data.id)
+      waiting.delete(data.id)
+      if (data.bytes) call?.resolve(data.bytes)
+      else call?.reject(new Error(data.error ?? 'Native ONNX call failed'))
+    }
+  }
+  const id = nextCall++
+  // a run's body is encodeFeeds' own copy, so it moves; a model's bytes are copied, as the
+  // session keeps them to load again and the caller's web fallback opens them
+  const transfer = cmd === 'native_onnx_run' ? [bytes.buffer as ArrayBuffer] : []
+  return new Promise((resolve, reject) => {
+    waiting.set(id, { resolve, reject })
+    to.postMessage({ id, cmd, bytes, meta }, transfer)
+  })
+}

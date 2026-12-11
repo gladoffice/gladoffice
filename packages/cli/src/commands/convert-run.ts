@@ -43,7 +43,9 @@ import { escapeMarkup } from '@gladoffice/platform/escape'
 import { isRegion } from '@gladoffice/platform/region'
 import { useRegionFormats } from '@gladoffice/sheets-core/region-formats'
 import { convertViewer, isViewerRoute } from '../formats/viewer-convert'
-import { isBatch, runBatch } from './convert-batch'
+import { isBatch, runBatch, serialRunner, type BatchRunner } from './convert-batch'
+import { poolSize, serveConversions, workerRunner, type PoolData } from './convert-pool'
+import { isMainThread, parentPort, workerData } from 'node:worker_threads'
 import { gladdocDocx, previousGladdoc, readGladdoc, writeGladdoc } from '../formats/gladdoc'
 import { outputForm } from '../package-folder'
 import { withDocxPassword } from '../formats/docx-password'
@@ -65,7 +67,7 @@ export const run: CommandDef['run'] = async (args, ctx) => {
   const pair = inputAndOutput(args)
   // several inputs, globs, a target per category or an --out folder: a batch
   // (docs/spec/conversions.md, Batch convert in the CLI and MCP)
-  if (!pair && isBatch(args, ctx)) return runBatch(args, ctx, convertFile)
+  if (!pair && isBatch(args, ctx)) return runBatch(args, ctx, batchRunner(ctx))
   const input = resolveInput(args.positionals[0], ctx, 'any', flagString(args, 'password'))
   const to = pair?.to || flagString(args, 'to')?.toLowerCase()
   if (!to)
@@ -80,6 +82,22 @@ export const run: CommandDef['run'] = async (args, ctx) => {
     detail,
   }
 }
+
+/**
+ * Several files at once in worker threads (docs/spec/native-compute.md, Multi-core batch), or
+ * one at a time: GLADOFFICE_CONVERT_JOBS sets how many (1 is one at a time). Workers start
+ * only from the built module (`.mjs`): Node cannot start one from this TypeScript source.
+ */
+function batchRunner(ctx: CommandContext): BatchRunner {
+  const asked = Number(ctx.env.GLADOFFICE_CONVERT_JOBS)
+  const jobs = Number.isInteger(asked) && asked > 0 ? asked : poolSize()
+  return jobs > 1 && import.meta.url.endsWith('.mjs')
+    ? workerRunner(new URL(import.meta.url), ctx, jobs)
+    : serialRunner(convertFile)
+}
+
+if (!isMainThread && (workerData as PoolData | undefined)?.gladofficeConvert)
+  serveConversions(parentPort!, workerData as PoolData, convertFile)
 
 /** One file by its route: refused when there is none, else written to `out` (default: beside it). */
 async function convertFile(

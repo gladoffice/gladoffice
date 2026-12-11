@@ -1057,12 +1057,11 @@ export async function saveDocx(
   const hfParts: Array<{ path: string; xml: string }> = []
   const hfRefTags: string[] = []
   /**
-   * References dropped because their section's copy (`sourcePart`) goes into a new part: the
-   * old part may still be shared with another section, and its pictures (an old watermark)
-   * are not the copy's
+   * A copy made by Link to Previous off (`sourcePart`) is saved into a new part even when the
+   * section still names its own: writing into that part would bring its old content back, or
+   * change a section sharing it. The old reference is dropped before the new one goes in.
    */
-  const swappedRefs: Array<{
-    lastBlockIndex: number
+  const trailingSwaps: Array<{
     kind: 'header' | 'footer'
     variant: 'default' | 'first' | 'even'
   }> = []
@@ -1195,8 +1194,6 @@ export async function saveDocx(
         : undefined)
     const rId = existing ? hfReferenceRId(existing) : undefined
     const target = rId ? relTargets.get(rId) : undefined
-    if (existing && hf.sourcePart && sectBlock?.docxIndex != null)
-      swappedRefs.push({ lastBlockIndex: sectBlock.docxIndex, kind, variant: hfType })
     if (target && rId && !hf.sourcePart) {
       const path = resolveRelationshipTargetPath(docPath, target)
       if (!path) return
@@ -1235,6 +1232,7 @@ export async function saveDocx(
       newRels.push({ rId: newRId, type: HF_REL_TYPE[kind], target: filename, external: false })
       hfParts.push({ path: `word/${filename}`, xml: partXml })
       hfRefTags.push(`<w:${kind}Reference w:type="${hfType}" r:id="${newRId}"/>`)
+      if (rId) trailingSwaps.push({ kind, variant: hfType })
       hfOverrides.push(
         `<Override PartName="/word/${filename}" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.${kind}+xml"/>`,
       )
@@ -1262,9 +1260,12 @@ export async function saveDocx(
   // ---- Per-section header/footer (non-last sections): with a reference, rewrite the
   // part; without one, create a part + inject the reference ----
   const sectionRefTags = new Map<number, string[]>()
+  // the unlinked references and the ones a copy's new part replaces; dropped before the
+  // new references go in
+  const droppedRefs = [...(options.sectionHfUnlink ?? [])]
   const unlinkSectionHf = (xml: string, docxIndex: number): string => {
     let out = xml
-    for (const u of [...(options.sectionHfUnlink ?? []), ...swappedRefs]) {
+    for (const u of droppedRefs) {
       if (u.lastBlockIndex !== docxIndex) continue
       out = removeHfReference(out, u.kind, u.variant ?? 'default')
     }
@@ -1285,8 +1286,6 @@ export async function saveDocx(
         : undefined)
     const rId = existing ? hfReferenceRId(existing) : undefined
     const target = rId ? relTargets.get(rId) : undefined
-    if (existing && edit.hf.sourcePart)
-      swappedRefs.push({ lastBlockIndex: edit.lastBlockIndex, kind: edit.kind, variant })
     if (target && rId && !edit.hf.sourcePart) {
       const path = resolveRelationshipTargetPath(docPath, target)
       if (!path) continue
@@ -1322,6 +1321,7 @@ export async function saveDocx(
       const tags = sectionRefTags.get(edit.lastBlockIndex) ?? []
       tags.push(`<w:${edit.kind}Reference w:type="${variant}" r:id="${newRId}"/>`)
       sectionRefTags.set(edit.lastBlockIndex, tags)
+      if (rId) droppedRefs.push({ lastBlockIndex: edit.lastBlockIndex, kind: edit.kind, variant })
     }
   }
 
@@ -1711,9 +1711,8 @@ export async function saveDocx(
     }
     // Inject newly created per-section header/footer references into the section's sectPr
     // (the reference must be the first sectPr child)
-    // dropped first: a swapped reference's replacement is among the new tags
-    if (fbDocxIndex !== undefined) xml = unlinkSectionHf(xml, fbDocxIndex)
     const refTags = fbDocxIndex !== undefined ? sectionRefTags.get(fbDocxIndex) : undefined
+    if (fbDocxIndex !== undefined) xml = unlinkSectionHf(xml, fbDocxIndex)
     if (refTags && refTags.length > 0) {
       xml = injectIntoSectPr(xml, refTags.join(''))
     }
@@ -1774,6 +1773,7 @@ export async function saveDocx(
           xml = applyPageNumType(xml, options.pgNumType.fmt, options.pgNumType.start)
         if (options.titlePg !== undefined) xml = applyTitlePg(xml, options.titlePg)
         xml = unlinkSectionHf(xml, block.docxIndex)
+        for (const swap of trailingSwaps) xml = removeHfReference(xml, swap.kind, swap.variant)
         // headerReference/footerReference must be the first sectPr children
         if (hfRefTags.length > 0) {
           xml = injectIntoSectPr(xml, hfRefTags.join(''))

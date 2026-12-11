@@ -137,6 +137,12 @@ Media Patent License 1.0). A page of a PDF is drawn by the PDF editor's PDFium b
 licence). All are used unmodified. HEIC is read by GladOffice's own HEIF
 reader (Apache-2.0) and decoded by the browser's own HEVC decoder; no HEVC decoder is shipped.
 All are listed with their full licences in licenses/THIRD-PARTY-NOTICES.txt.
+The desktop app (apps/desktop) encodes AVIF natively with ravif 0.13.0
+(https://github.com/kornelski/cavif-rs, BSD-3-Clause, Copyright (c) 2020 Kornel) and
+rav1e 0.8.1 (https://github.com/xiph/rav1e, BSD-2-Clause, Copyright (c) 2017-2023 the rav1e
+contributors, with the Alliance for Open Media Patent License 1.0), unmodified Cargo crates
+listed with their full licences in the desktop's native notices
+(docs/spec/desktop-native-notices.md).
 
 SVG editor boolean operations
 
@@ -238,6 +244,63 @@ GladOffice's owner accepted those terms. It runs with the same onnxruntime-web a
 Background, served from our own origin on first use, and is listed with its full licence in
 licenses/THIRD-PARTY-NOTICES.txt.
 
+Desktop AI inference
+
+The desktop app (apps/desktop) runs the same models natively with ONNX Runtime 1.28.3
+(https://github.com/microsoft/onnxruntime, MIT, Copyright (c) Microsoft Corporation; on
+Windows x64 its DirectML build 1.24.4 from the NuGet package
+Microsoft.ML.OnnxRuntime.DirectML, also MIT), Microsoft's official shared library shipped
+unmodified beside the app with its LICENSE and ThirdPartyNotices.txt, through the Rust
+binding ort 2.0.0-rc.13 (https://github.com/pykeio/ort, MIT OR Apache-2.0, Copyright (c)
+2023-2026 pyke.io and (c) 2020 Nicolas Bigaouette). NVIDIA's CUDA libraries and
+DirectML.dll are not shipped; the app uses them only when they are on the user's system. ort is
+listed with its full licences in the desktop's native notices
+(docs/spec/desktop-native-notices.md).
+
+Desktop text recognition
+
+The desktop app (apps/desktop) recognises text natively with Tesseract 5.5.1
+(https://github.com/tesseract-ocr/tesseract, Apache-2.0, Copyright the Tesseract OCR
+authors), which contains Leptonica 1.85.0 (http://www.leptonica.org/, BSD-2-Clause,
+Copyright (C) 2001-2020 Leptonica), both built from their unmodified release sources by
+apps/desktop/scripts/tesseract.mjs into one library shipped beside the app with both
+licences (tesseract-LICENSE, leptonica-LICENSE). Without it the app may use a Tesseract
+5 already installed on the user's system. The language data are the same tessdata_fast files
+the web app serves (Apache-2.0).
+
+Desktop PDF page rendering
+
+The desktop app (apps/desktop) draws PDF pages natively with PDFium chromium/8179
+(https://pdfium.googlesource.com/pdfium, BSD-3-Clause and Apache License 2.0, Copyright 2014
+The PDFium Authors), in the prebuilt shared library of pdfium-binaries
+(https://github.com/bblanchon/pdfium-binaries, packaging under MIT, Copyright 2014-2025 Benoit
+Blanchon), shipped unmodified beside the app with the package's LICENSE and the licences of
+PDFium and of the code built into it (FreeType, HarfBuzz, ICU, libjpeg-turbo, OpenJPEG, libpng,
+zlib, Little CMS, Anti-Grain Geometry 2.3, Abseil, Highway, simdutf, fast_float, dragonbox,
+LLVM libc), through the Rust binding pdfium-render 0.9.7
+(https://github.com/ajrcarey/pdfium-render, MIT OR Apache-2.0, Copyright (c) Alastair Carey).
+pdfium-render is listed with its full licences in the desktop's native notices
+(docs/spec/desktop-native-notices.md).
+Image editor Colorize model
+
+The image editor's Colorize runs DDColor tiny by Xiaoyang Kang et al.
+(https://github.com/piddnad/DDColor, Apache-2.0, code and weights) in the browser, converted
+by GladOffice to ONNX with fp16 weights (ASSET-MODIFICATIONS.md). Its licence is in
+packages/cutout/assets/colorize. The model was trained on ImageNet, whose terms allow
+non-commercial research and educational use; GladOffice's owner accepted those terms. It runs
+with the same onnxruntime-web as Remove Background, served from our own origin on first use,
+and is listed with its full licence in licenses/THIRD-PARTY-NOTICES.txt.
+
+Image editor Smart Denoise model
+
+The image editor's Smart Denoise runs NAFNet-SIDD-width32 by Megvii Research
+(https://github.com/megvii-research/NAFNet, MIT, Copyright (c) 2022 megvii-model, with BasicSR's
+Apache-2.0 notice) in the browser, converted by GladOffice to ONNX with fp16 weights
+(ASSET-MODIFICATIONS.md). Its licence is in packages/cutout/assets/denoise. The model was
+trained on SIDD (Smartphone Image Denoising Dataset), which its authors publish under the MIT
+License. It runs with the same onnxruntime-web as Remove Background, served from our own origin
+on first use, and is listed with its full licence in licenses/THIRD-PARTY-NOTICES.txt.
+
 Optional LibreOffice converter
 
 The optional WebAssembly converter uses LibreOffice under the Mozilla Public
@@ -246,6 +309,8 @@ License 2.0. Its source is the pinned LibreOffice core revision
 https://git.libreoffice.org/core/+/6dd1d8df23886f8459ffbf08d662b1516b7f86a3
 GladOffice's patches and build scripts are in tools/lo-wasm:
 https://github.com/gladoffice/gladoffice/tree/main/tools/lo-wasm
+The desktop app may instead run a LibreOffice the user installed (MPL-2.0); it is found on
+the user's system and never bundled, downloaded or redistributed.
 
 OpenCC
 
@@ -392,7 +457,8 @@ The MP3 encoder uses rusty_mp3 1.0.5 (Apache License 2.0), unmodified, from
 https://github.com/Remade-With-Rust/remade_ffmpeg_rs. GladOffice's Apache-2.0 wrapper
 only sanitizes PCM; upstream flushes the tail and writes gapless metadata. The
 LAME-style tag describes the metadata format; LAME is not included. Full
-dependency and Rust runtime licenses are in licenses/THIRD-PARTY-NOTICES.txt.
+dependency and Rust runtime licenses are in licenses/THIRD-PARTY-NOTICES.txt. The desktop
+app links the same wrapper and crate natively.
 
 AAC encoder (fdk-aac-free)
 

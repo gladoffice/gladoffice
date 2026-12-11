@@ -20,6 +20,7 @@ import { flipH, rotate, scale, transformPixels, type Quad } from '../src/transfo
 import type { ToolContext } from '../src/tools/context'
 import { railWells, wellColor } from './color-field'
 import { boxes, found, mountEditor, press, solid, stubBrowser } from './harness'
+import { pick } from './pick'
 
 const spec = (value: string, x = 2, y = 2): TextSpec => ({
   x,
@@ -91,6 +92,25 @@ describe('text layers', () => {
     const count = doc.history.steps.length
     await editText(context(doc), layer, { ...textAt(layer), value: '  ' })
     expect(doc.history.steps.length).toBe(count)
+  })
+
+  it('a warped text is drawn through its warp and keeps it when edited', async () => {
+    const doc = new PictureDoc(40, 30, solid(40, 30, [255, 255, 255, 255]))
+    await commitText(context(doc), { ...spec('Hello', 4, 10), size: 6 })
+    const flat = textBoxOf(doc.layers[1]!)
+    const warp = { style: 'arc' as const, bend: 100, h: 0, v: 0 }
+    await commitText(context(doc), { ...spec('Hello', 4, 10), size: 6, warp })
+    const layer = doc.layers[2]!
+    const arched = textBoxOf(layer)
+    // Arc: the middle lifted by half the lettering's height, its ends where they were
+    expect(arched[1]).toBeLessThan(flat[1])
+    expect([arched[0], arched[2]]).toEqual([flat[0], flat[2]])
+    expect(layer.text!.spec.warp).toEqual(warp)
+    // editing keeps the warp (the box shows the text unwarped; the commit warps it again)
+    expect(textAt(layer).warp).toEqual(warp)
+    await editText(context(doc), layer, { ...textAt(layer), value: 'Hellos' })
+    expect(layer.text!.spec.warp).toEqual(warp)
+    expect(textBoxOf(layer)[1]).toBeLessThan(flat[1])
   })
 
   it('a moved text reopens where it is now', async () => {
@@ -255,14 +275,50 @@ describe('the Text tool on a text layer', () => {
     return { doc, $: mountEditor({ doc }).$, layer }
   }
   /** a click on the 40 × 30 picture at 100 % (its top-left corner at (180, 135)) */
-  const click = (canvas: Element, x: number, y: number) =>
-    fireEvent.pointerDown(canvas, {
-      clientX: 180 + x,
-      clientY: 135 + y,
-      button: 0,
-      buttons: 1,
-      pointerId: 1,
-    })
+  const click = async (canvas: Element, x: number, y: number) => {
+    const at = { clientX: 180 + x, clientY: 135 + y, button: 0, pointerId: 1 }
+    await fireEvent.pointerDown(canvas, { ...at, buttons: 1 })
+    // the box opens on release: a drag would draw a paragraph frame
+    await fireEvent.pointerUp(canvas, at)
+  }
+
+  it("the Text options' Warp text dialog warps the active text layer, and None takes it off", async () => {
+    const { $, layer, doc } = withText()
+    await press('t')
+    await fireEvent.click(await found($, '[data-pe-warp-text]', 10_000))
+    await found($, '[data-pe-warp-text-dialog]', 10_000)
+    pick($('[data-pe-warp-style]'), 'arc')
+    await waitFor(() => expect($('[data-pe-warp-bend]')).not.toBeNull())
+    await fireEvent.click($('[data-pe-warp-ok]')!)
+    await waitFor(() =>
+      expect(layer.text!.spec.warp).toEqual({ style: 'arc', bend: 50, h: 0, v: 0 }),
+    )
+    expect(doc.history.steps.at(-1)!.label).toBe('textStyle')
+    // opened again: it shows the warp; None removes it
+    await fireEvent.click($('[data-pe-warp-text]')!)
+    await found($, '[data-pe-warp-text-dialog]', 10_000)
+    expect(($('[data-pe-warp-style]') as HTMLButtonElement).value).toBe('arc')
+    pick($('[data-pe-warp-style]'), 'none')
+    await fireEvent.click($('[data-pe-warp-ok]')!)
+    await waitFor(() => expect(layer.text!.spec.warp).toBeUndefined())
+  })
+
+  it('Warp text is not offered on a text on a path', async () => {
+    const { $, layer } = withText()
+    layer.text!.spec.path = {
+      path: {
+        closed: false,
+        anchors: [
+          { x: 5, y: 20, in: null, out: null, smooth: false },
+          { x: 35, y: 20, in: null, out: null, smooth: false },
+        ],
+      },
+      offset: 0,
+    }
+    await press('t')
+    await found($, '[data-pe-font]', 10_000)
+    expect($('[data-pe-warp-text]')).toBeNull()
+  })
 
   it('a click with the Text tool on a text layer reopens its text and settings', async () => {
     const { $, layer } = withText()

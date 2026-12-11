@@ -6,8 +6,7 @@ import './connect-meta'
 // next, before any editor module: zod must not probe for code from strings when an editor defines its schemas
 import './zod-jitless'
 import { mount } from 'svelte'
-// Own the shared converter runner before any editor iframe imports it.
-import '@gladoffice/office-convert'
+import { pageRunner } from '@gladoffice/office-convert/frame'
 // the package formats a folder save asks, each loaded on its first save (docs/spec/gladdoc.md)
 import './package-formats'
 import '@gladoffice/ui/tokens.css'
@@ -65,6 +64,7 @@ import { askConfirm } from './lib/dialogs.svelte'
 import { version } from './brand'
 import { registerServiceWorker, takeNewestWorker } from './service-worker'
 import {
+  servesBuild,
   sessionStore,
   STALE_BUILD_EVENT,
   staleChunkHandler,
@@ -77,6 +77,8 @@ import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { followMotionLevel } from '@gladoffice/platform/motion-level'
 import { migrateStoredAiConfiguration } from './settings/stored-keys'
 
+// the shared converter runner, owned by the shell before any editor iframe imports the converter
+pageRunner()
 // before anything awaits: Chromium offers its install prompt once, early
 watchInstall()
 startErrorReports(
@@ -234,14 +236,12 @@ const onStaleChunk = staleChunkHandler({
   dirty: hasUnsavedWork,
   online: () => navigator.onLine,
   // past the service worker (it leaves a URL with a query to the network) and any cache
-  reachable: () =>
-    fetch(new URL(`sw.js?reachable=${Date.now()}`, document.baseURI), {
-      method: 'HEAD',
-      cache: 'no-store',
-    }).then(
-      () => true,
-      () => false,
-    ),
+  release: () =>
+    fetch(new URL(`./?release=${Date.now()}`, document.baseURI), { cache: 'no-store' })
+      .then((answer) =>
+        answer.ok ? answer.text().then((html) => !servesBuild(html, import.meta.url)) : undefined,
+      )
+      .catch(() => undefined),
   reload: reloadForNewRelease,
   offer: () =>
     notify(

@@ -6,6 +6,7 @@ import { readFileSync, statSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { join } from 'node:path'
 import { Worker } from 'node:worker_threads'
+import { mapLimited } from '@gladoffice/platform/map-limited'
 
 /** the files whose compressed sizes the build records */
 export const sizedFile = (file: string): boolean => /\.(?:js|css|wasm|html|json|svg)$/.test(file)
@@ -17,30 +18,6 @@ export function sizeJobs(
 ): number {
   const jobs = Number(env.GLADOFFICE_SIZE_JOBS)
   return Number.isInteger(jobs) && jobs > 0 ? jobs : Math.max(1, Math.floor(cores / 2))
-}
-
-/** each item's result, in the items' order, with at most `limit` runs at once */
-export async function mapLimited<T, R>(
-  items: readonly T[],
-  limit: number,
-  run: (item: T, index: number) => Promise<R>,
-): Promise<R[]> {
-  const results = new Array<R>(items.length)
-  let next = 0
-  let failed = false
-  const lane = async () => {
-    while (!failed && next < items.length) {
-      const index = next++
-      try {
-        results[index] = await run(items[index], index)
-      } catch (error) {
-        failed = true
-        throw error
-      }
-    }
-  }
-  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, lane))
-  return results
 }
 
 interface CompressedSize {

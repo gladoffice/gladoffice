@@ -22,6 +22,8 @@ import {
 } from '../layers/model'
 import { blank, fitInto, type BlendMode, type Pixels } from '../pixels'
 import { cutAlpha, masksAway } from './cut-out'
+import blurBackground from '../filters/blur-background'
+import { hasSubject } from '../photo/blur-background'
 import {
   combine,
   fillSelected,
@@ -70,12 +72,14 @@ import {
 import { validateOp } from './validate-op'
 import { retouchOp } from './retouch'
 import { AUTO_OP_NAMES, autoOp } from './auto'
+import { MODEL_OP_NAMES, modelOp } from './models'
 import { STROKE_OP_NAMES, strokeOp } from './strokes'
 import { pixelOp } from './pixel'
 import { LAYER_EXTRA_OP_NAMES, layerExtraOp, shapeLabel } from './layer-extras'
 import { LAYER_TOOL_OP_NAMES, layerToolOp } from './layer-tools'
 import { frameOp } from './frames'
 import { layerStyleOp } from './layer-style'
+import { warpOf } from './fields'
 import { INFO_OP, setPictureInfo } from './info'
 import { NEW_IMAGE_OP, newImage } from './new-image'
 import { RECOGNIZE_TEXT_OP, recognizeText, type OcrRead } from './ocr'
@@ -96,6 +100,10 @@ export interface ApplyEnv {
   subject?(picture: Pixels): Promise<Uint8Array>
   /** the upscale model: `picture` at `scale` times its size (1: enhanced at the same size), alpha 255 */
   upscale?(picture: Pixels, scale: UpscaleScale): Promise<Pixels>
+  /** the colorize model: `picture` coloured at `strength` (0–1.5), its lightness and alpha kept */
+  colorize?(picture: Pixels, strength: number): Promise<Pixels>
+  /** Smart Denoise's model: `picture` at its size with its own alpha */
+  denoise?(picture: Pixels): Promise<Pixels>
   /** draws a text into a new layer named after it (one step) */
   text?(doc: PictureDoc, spec: TextSpec): Promise<void>
   /** the text recognizer (recognizeText) */
@@ -137,7 +145,14 @@ const fail = (
 
 function hasNeed(env: ApplyEnv, def: OpDef): boolean {
   const need = def.needs!
-  if (need === 'model') return def.op === 'upscale' ? !!env.upscale : !!env.subject
+  if (need === 'model')
+    return def.op === 'upscale'
+      ? !!env.upscale
+      : def.op === 'colorize'
+        ? !!env.colorize
+        : def.op === 'smartDenoise'
+          ? !!env.denoise
+          : !!env.subject
   if (need === 'vision') return !!env.readsPictures && !!env.subject
   if (need === 'ocr') return !!env.ocr
   return !!env.text
@@ -165,10 +180,11 @@ function labelOf(def: OpDef, raw: Raw, env: ApplyEnv): Key {
     return raw.direction === 'vertical' ? 'flipV' : 'flipH'
   if (def.op === 'shapeLayer') return shapeLabel(raw)
   if (def.op === 'rotate') return rotateLabel(raw, env)
-  if (def.op === 'upscale') {
-    const key = raw.scale === 1 ? 'enhance' : 'upscale'
+  if (def.op === 'upscale' || def.op === 'colorize') {
+    const key = def.op === 'colorize' ? 'colorize' : raw.scale === 1 ? 'enhance' : 'upscale'
     return (env.late?.(key) ?? late[key]) as Key
   }
+  if (def.op === 'smartDenoise') return (env.late?.('smartDenoise') ?? late.smartDenoise) as Key
   if (def.op === 'editMask' && raw.fill === undefined && !raw.invert && raw.enabled !== undefined)
     return raw.enabled ? 'enableMask' : 'disableMask'
   if (def.op === 'deleteMask' && raw.apply) return 'applyMask'
@@ -308,6 +324,13 @@ async function run(
       renderOn: (label, render) => renderOn(doc, label, render),
       ...(env.filter ? { filter: env.filter } : {}),
     })
+  if (MODEL_OP_NAMES.has(def.op))
+    return modelOp(doc, def, raw, env, {
+      pick: () => pick(doc, def, raw),
+      needPixels: () => needPixels(doc, def),
+      fail: (message, reason) => fail(message, def, reason),
+      label: labelOf(def, raw, env),
+    })
   if (def.op === NEW_IMAGE_OP) return newImage(doc, raw)
   if (def.op === RECOGNIZE_TEXT_OP) return recognizeText(doc, raw, env, (m) => fail(m, def))
   const tool = LAYER_TOOL_OP_NAMES.has(def.op)
@@ -371,14 +394,11 @@ async function run(
       const filter = FILTERS.find((f) => f.name === def.op)!
       pick(doc, def, raw)
       needPixels(doc, def)
-      renderOn(
-        doc,
-        filter.name,
-        filter.render({
-          ...filter.defaults(),
-          ...(fieldsOf(raw, 'layer') as Record<string, number>),
-        }),
-      )
+      const values = { ...filter.defaults(), ...(fieldsOf(raw, 'layer') as Record<string, number>) }
+      // the app's patch fill runs in its filter worker; the CLI's in this thread (agent/index.ts)
+      const fill = filter.patchFill && env.filter
+      const out = fill ? await env.filter!(filter.file!, values, doc.layer.pixels) : null
+      renderOn(doc, filter.name, out ? (_s, dst) => dst.data.set(out.data) : filter.render(values))
       return `${def.op} on ${at()}`
     }
     case 'frames':
@@ -817,7 +837,25 @@ async function other(
     }
     case 'text': {
       const color = (raw.color as string | undefined) ?? 'foreground'
+      if ((raw.width === undefined) !== (raw.height === undefined))
+        throw fail('paragraph text takes both width and height, or neither', def)
+      const frame =
+        raw.width === undefined
+          ? undefined
+          : { width: raw.width as number, height: raw.height as number }
+      const warp = warpOf(raw.warp)
+      const line = raw.path as [number, number][] | undefined
+      const path = line && {
+        path: {
+          closed: false,
+          anchors: line.map(([x, y]) => ({ x, y, in: null, out: null, smooth: false })),
+        },
+        offset: (raw.pathOffset as number | undefined) ?? 0,
+      }
       await env.text!(doc, {
+        ...(path ? { path } : {}),
+        ...(frame ? { frame } : {}),
+        ...(warp ? { warp } : {}),
         x: raw.x as number,
         y: raw.y as number,
         value: raw.text as string,
@@ -828,7 +866,23 @@ async function other(
         underline: raw.underline === true,
         color: colorOf(env, color),
         box: textBoxOf(
-          fieldsOf(raw, 'text', 'x', 'y', 'size', 'color', 'font', 'bold', 'italic', 'underline'),
+          fieldsOf(
+            raw,
+            'text',
+            'x',
+            'y',
+            'size',
+            'color',
+            'font',
+            'bold',
+            'italic',
+            'underline',
+            'path',
+            'pathOffset',
+            'width',
+            'height',
+            'warp',
+          ),
         ),
       })
       return `text layer #${doc.active}`
@@ -847,26 +901,17 @@ async function other(
       doc.edit('removeBackground', (p) => void (clear = cutAlpha(p, mask)), layer)
       return `background removed from #${doc.active}: ${Math.round((clear / mask.length) * 100)}% of it transparent`
     }
-    case 'upscale': {
+    case 'blurBackground': {
       pick(doc, def, raw)
       needPixels(doc, def)
-      const scale = raw.scale as UpscaleScale
-      if (doc.width * scale > MAX_SIDE || doc.height * scale > MAX_SIDE)
-        throw fail(
-          `${doc.width * scale} × ${doc.height * scale} is too large: at most ${MAX_SIDE} px a side`,
-          def,
-          'out_of_range',
-        )
-      // the stack's layer, never its mask when the mask is the paint target
-      const layer = doc.layers[doc.active]!
-      const result = await env.upscale!(layer.pixels, scale)
-      // with the menu command's chunk, loaded on use (apps/web/config/shared-helpers.ts, upscaleParts);
-      // the batch's group makes its steps one
-      const { upscaleSteps } = await import('../size/upscale')
-      upscaleSteps(doc, layer, scale, result, labelOf(def, raw, env))
-      return scale === 1
-        ? `#${doc.active} enhanced`
-        : `upscaled ${scale}×: now ${doc.width} × ${doc.height}`
+      const { pixels } = doc.layer
+      const mask = await env.subject!(pixels)
+      if (!hasSubject(mask))
+        throw fail(`the cut-out model found no subject in #${doc.active}: nothing changed`, def)
+      const values = { ...blurBackground.defaults(), ...(fieldsOf(raw, 'layer') as FilterValues) }
+      const data = { width: pixels.width, height: pixels.height, data: mask }
+      renderOn(doc, 'blurBackground', blurBackground.render(values, data))
+      return `${raw.blurSubject ? 'subject' : 'background'} blurred in #${doc.active}`
     }
     case 'insertPicture': {
       // an attached picture that cannot be used says why (its reader's message)

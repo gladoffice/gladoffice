@@ -8,6 +8,7 @@
  * recovery copy or notice. Used by `convertOfficeToPdf` and the Batch convert runner.
  */
 import { createAgentRpcClient } from '@gladoffice/platform/agent-rpc'
+import { endSheetsEngines, pageSheetsEngines } from '@gladoffice/platform/native-sheets-engines'
 import { quietPlatform } from '@gladoffice/platform/quiet-platform'
 import type {
   AgentProgress,
@@ -308,6 +309,8 @@ function mountIsland(
       else save.done(failed(data.message))
     } else if (data?.type === 'failed') onFailed(failed(data.message))
   }
+  // the native spreadsheet engines the frame starts, ended with it (native-compute.md, Sheets)
+  let engines: Set<string> | undefined
   function onReady(event: MessageEvent<EditorToShell>) {
     if (
       event.origin !== location.origin ||
@@ -316,6 +319,7 @@ function mountIsland(
     )
       return
     window.removeEventListener('message', onReady)
+    engines = pageSheetsEngines(frame.contentWindow!)
     frame.contentWindow!.postMessage(
       {
         type: 'initialize',
@@ -352,6 +356,8 @@ function mountIsland(
         setTimeout(() => {
           port.close()
           frame.remove()
+          // the editor's own dispose may not have reached them in its moment
+          if (engines?.size) void endSheetsEngines(engines)
           done()
         }, 50),
       )

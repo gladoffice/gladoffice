@@ -5,6 +5,7 @@
  * editor's `removeBackground` op: docs/spec/agent-editors.md, Comments, generated pictures,
  * paragraphs and table sizes).
  */
+import { scaleMask } from '../mask-scale'
 import { fitInto, type Pixels } from '../pixels'
 
 /** the longest side the cut-out model is given, as Select subject does */
@@ -22,16 +23,7 @@ export async function subject(picture: Pixels, find?: FindSubject): Promise<Uint
       ? fitInto(picture, Math.max(1, Math.round(width * k)), Math.max(1, Math.round(height * k)))
       : picture
   const found = await (find ?? (await import('@gladoffice/cutout/subject')).findSubject)(small)
-  if (small === picture) return Uint8Array.from(found)
-  // the mask back at the picture's size
-  const grey: Pixels = {
-    width: small.width,
-    height: small.height,
-    data: new Uint8ClampedArray(small.width * small.height * 4),
-  }
-  for (let q = 0; q < found.length; q++) grey.data[q * 4 + 3] = found[q]!
-  const full = fitInto(grey, width, height)
-  return Uint8Array.from({ length: width * height }, (_, q) => full.data[q * 4 + 3]!)
+  return scaleMask(found, small.width, small.height, width, height)
 }
 
 /**

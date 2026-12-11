@@ -16,7 +16,14 @@ import {
 import type { LayerData } from '../codec'
 import { blank, type BlendMode, type Pixels } from '../pixels'
 import { styleFromPsd, styleToPsd } from './psd-effects'
-import { textFromPsd, textToPsd } from './psd-text'
+import {
+  textFromPsd,
+  textRecordToPsd,
+  textsFromXmp,
+  textsXmp,
+  textToPsd,
+  type TextRecord,
+} from './psd-text'
 import { shapeFromPsd, shapeToPsd } from './psd-shape'
 
 // pixels as plain buffers, never a page canvas (premultiplied alpha would change them)
@@ -112,6 +119,7 @@ export function decodePsd(file: Uint8Array): {
   const { width, height } = psd
   // the selected layer (Photoshop's layer selection ids) is the active one
   const selected = new Set(psd.imageResources?.layerSelectionIds?.slice(0, 1) ?? [])
+  const textRecords = textsFromXmp(psd.imageResources?.xmpMetadata)
   const layers: LayerData[] = []
   let ids = 0
   const walk = (list: PsdLayer[], parent: number | undefined) => {
@@ -148,7 +156,8 @@ export function decodePsd(file: Uint8Array): {
         const style = styleFromPsd(layer.effects)
         if (style) data.style = style
         // a type layer is a text layer: its pixels and its text (psd-text.ts)
-        const text = layer.text && textFromPsd(layer.text, data.pixels)
+        const record = layer.id !== undefined ? textRecords.get(layer.id) : undefined
+        const text = layer.text && textFromPsd(layer.text, data.pixels, record)
         if (text) data.text = text
         // a vector shape layer (Layer model › Shape layers); without pixels it is drawn
         shapeFromPsd(layer, data, width, height)
@@ -190,6 +199,7 @@ export function encodePsd(
     layers.filter((l) => l.kind === 'group' && l.id !== undefined).map((l) => l.id),
   )
   let selected: number | undefined
+  const textRecords = new Map<number, TextRecord>()
   for (const [i, layer] of layers.entries()) {
     const out: PsdLayer =
       layer.kind === 'group' && layer.id !== undefined
@@ -216,6 +226,8 @@ export function encodePsd(
         Object.assign(out, { top: 0, left: 0, imageData: layer.pixels })
         if (layer.style && Object.keys(layer.style).length) out.effects = styleToPsd(layer.style)
         if (layer.text) out.text = textToPsd(layer.text, layer.pixels)
+        const record = layer.text && textRecordToPsd(layer.text, layer.pixels)
+        if (record) textRecords.set(i + 1, record)
         if (layer.shape) Object.assign(out, shapeToPsd(layer.shape))
       }
     }
@@ -239,7 +251,10 @@ export function encodePsd(
       height,
       imageData: flat,
       children: root,
-      ...(selected !== undefined ? { imageResources: { layerSelectionIds: [selected] } } : {}),
+      imageResources: {
+        ...(selected !== undefined ? { layerSelectionIds: [selected] } : {}),
+        ...(textRecords.size ? { xmpMetadata: textsXmp(textRecords) } : {}),
+      },
     },
     { noBackground: true },
   )

@@ -19,6 +19,7 @@ import {
 } from '../../protocol'
 import { STALE_BUILD_EVENT, isStaleChunkError } from '../../stale-build'
 import { createFront } from '@gladoffice/platform/front'
+import { endSheetsEngines, pageSheetsEngines } from '@gladoffice/platform/native-sheets-engines'
 import { Tab, ai, linkedTabs, requests, workspace } from './state.svelte'
 import { type WorkspaceAgentMount, createWorkspaceAgentMount } from '../../workspace-agent'
 import {
@@ -170,7 +171,9 @@ function receive(tab: Tab, data: EditorToShell): void {
     } else if (data.type === 'failed') {
       // the editor cannot open its file, perhaps after it mounted: the tab saves nothing.
       // Code that did not arrive gets the panel's own connection text, not the browser's.
-      tab.failure = isStaleChunkError(data.message) ? true : data.message
+      const notArrived = isStaleChunkError(data.message)
+      tab.failure = notArrived ? true : data.message
+      tab.failureMessage = notArrived ? data.message : undefined
       tab.failureStack = data.stack
       tab.failureLimit = data.limit === true
       tab.newerFormat = data.newer
@@ -399,6 +402,9 @@ export function connect(tab: Tab): void {
   // typing in the editor keeps the idle preload waiting (shell.md, No editor before the first open)
   try {
     if (tab.frame?.contentWindow) {
+      // a reloaded frame's earlier engines are its last load's: they end now
+      if (tab.sheetsEngines?.size) void endSheetsEngines(tab.sheetsEngines)
+      tab.sheetsEngines = pageSheetsEngines(tab.frame.contentWindow)
       watchActivity(tab.frame.contentWindow)
       // and a recovery copy waits for it to rest (docs/spec/quality.md, Recovery copies)
       watchInput(tab.frame.contentWindow)
@@ -580,6 +586,7 @@ export async function mountInPage(
       ...(tab.template && !tab.opens ? { template: tab.template } : {}),
       ...(tab.opens && (!tab.file || tab.saveAsFirst || tab.dirty) ? { unsaved: true } : {}),
       ...(tab.chosen ? { chosen: true } : {}),
+      ...(tab.link ? { linked: true } : {}),
       platform,
       lang: currentLang(),
       front: front.signal,

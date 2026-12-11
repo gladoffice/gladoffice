@@ -78,7 +78,7 @@ describe.skipIf(!TEXT)('Trace image on text logos (local pictures, TRACE_TEXT)',
     let done = traced.get(name)
     if (!done) {
       const source = picture(name)
-      const result = tracePicture(await testCore(), source, autoSettings(source))
+      const result = await tracePicture(await testCore(), source, autoSettings(source))
       done = {
         source,
         raster: rasterize(result, source.width, source.height),

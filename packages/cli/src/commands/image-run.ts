@@ -4,7 +4,8 @@
  * editor's own read and ops on a picture file, everything local. The file formats are
  * formats/image-file.ts: JPEG, WebP, BMP and AVIF go through the local browser's decoder
  * and JPEG and lossy WebP out through the app's canvas encoder there
- * (formats/image-browser.ts). The cut-out model runs here (`@gladoffice/cutout/node`); ops
+ * (formats/image-browser.ts). The cut-out model runs here (`@gladoffice/cutout/node`), and
+ * Smart Denoise's when it is installed (the checkout's denoise pack); ops
  * that need the app's browser or another model are refused, naming the live tab that can run
  * them, and so are the frames ops: the command line opens and saves no animation.
  */
@@ -41,7 +42,7 @@ import {
 } from '../formats/image-file'
 import { pictureBrowser } from '../formats/image-browser'
 import type { Pixels } from '@gladoffice/image-editor/pixels'
-import { cutoutModelDir, pictureLibrary } from '../resources'
+import { cutoutModelDir, denoiseModelDir, pictureLibrary } from '../resources'
 
 const VERBS = ['read', 'apply']
 /** image read's sections: the editor's own, and the preview alone */
@@ -193,7 +194,7 @@ async function apply(
     return { doc: new PictureDoc(1, 1, blank(1, 1)), format: wanted!, bytes: new Uint8Array() }
   }
   const source = creating ? new Uint8Array() : readInput(path)
-  const { doc, format } = await load()
+  const { doc, format, scaled } = await load()
   if (!wanted && format === 'avif')
     throw new CliError(
       EXIT.usage,
@@ -226,6 +227,11 @@ async function apply(
   // the cut-out model in this process, opened on its first op (docs/spec/image-editor.md, AI → CLI and MCP)
   const modelDir = cutoutModelDir()
   const find = modelDir ? (await import('@gladoffice/cutout/node')).nodeSubject(modelDir) : null
+  // Smart Denoise's model, when installed (slow here: WebAssembly on the CPU)
+  const denoiseDir = denoiseModelDir()
+  const denoise = denoiseDir
+    ? (await import('@gladoffice/cutout/node')).nodeDenoise(denoiseDir)
+    : null
   // the ops the app runs but the command line cannot (the frames ops: no animation is opened
   // here): `unavailable` with what they need and where they run (agent-connector.md, Results and errors)
   const modelOps = new Set(
@@ -234,6 +240,11 @@ async function apply(
   const refusedOps = new Map(
     (await imageOpCatalog()).ops.filter((e) => e.available === false).map((e) => [e.op, e.reason!]),
   )
+  if (!denoise)
+    refusedOps.set(
+      'smartDenoise',
+      'needs the denoise model, which is not installed here (the denoise release pack); offered through the live connection',
+    )
   const APP_ONLY =
     'run this op in a GladOffice Image tab (live_connect, then live_tab_execute with image_apply), or leave it out of the batch'
   // the ops change the picture in place: every run after the first starts from the file again
@@ -273,6 +284,7 @@ async function apply(
             unavailable: (need) => elsewhere(need, needText),
             fill: inProcessFill,
             ...(find ? { subject: (p: Pixels) => subject(p, find) } : {}),
+            ...(denoise ? { denoise } : {}),
             library: async (name) => {
               const path = libraryPicturePath(name) ?? resolveInput(name, ctx)
               const { doc } = await loadPicture(path, browser, ctx)
@@ -326,6 +338,14 @@ async function apply(
     flags.colors === undefined &&
     ran.length > 0 &&
     ran.every((op) => [INFO_OP, 'pickColor'].includes((op as { op?: string } | null)?.op ?? ''))
+  // the smaller picture never goes over the larger file (image-editor.md, Document)
+  if (scaled && out === undefined && !infoOnly)
+    throw new CliError(
+      EXIT.usage,
+      `${basename(path)} opened scaled down: give --out, so the file keeps its size`,
+      undefined,
+      { reason: 'invalid_argument', suggestion: 'add --out <file>' },
+    )
   await writeChecked(
     output,
     infoOnly

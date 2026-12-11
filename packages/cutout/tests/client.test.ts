@@ -4,6 +4,9 @@
 // aborted request stops the model at once.
 import { afterEach, expect, it, vi } from 'vitest'
 
+// the stand-in workers count the messages they get; the native runtime's hello is not one
+vi.mock('@gladoffice/heavy-files/native-page', () => ({ serveNativeOnnx: () => {} }))
+
 afterEach(() => {
   vi.unstubAllGlobals()
   vi.resetModules()
@@ -57,6 +60,42 @@ it('the model counts as stored in the desktop app, which carries it, and in a br
   vi.doUnmock('@gladoffice/heavy-files/in-app')
 })
 
+it('in the apps Colorize and Smart Denoise download their model from our site; the rest is in the app', async () => {
+  let cached = false
+  vi.stubGlobal('caches', { match: vi.fn(async () => (cached ? {} : undefined)) })
+  vi.stubEnv('GLADOFFICE_MODELS_URL', 'https://gladoffice.com/')
+  vi.stubEnv('GLADOFFICE_CUTOUT', 'cutout/abc/')
+  vi.doMock('@gladoffice/heavy-files/in-app', () => ({ filesInApp: () => true }))
+  const folder = await import('../src/folder')
+  // the list is the app's own, never the site's
+  const list = {
+    [folder.COLORIZE_MODEL_FILE]: [{ url: 'models/aa/c.0.onnx', size: 1, sha256: '' }],
+    [folder.DENOISE_MODEL_FILE]: [{ url: 'models/bb/d.onnx', size: 1, sha256: '' }],
+  }
+  const fetched: string[] = []
+  vi.stubGlobal('fetch', async (url: string) => {
+    fetched.push(url)
+    return new Response(JSON.stringify(list), { headers: { 'content-type': 'application/json' } })
+  })
+  const { modelInApp } = await import('../src/channel')
+  expect(modelInApp(folder.MODEL_FILE)).toBe(true)
+  expect(modelInApp(folder.UPSCALE_MODEL_FILE)).toBe(true)
+  expect(modelInApp(folder.COLORIZE_MODEL_FILE)).toBe(false)
+  expect(modelInApp(folder.DENOISE_MODEL_FILE)).toBe(false)
+  expect(folder.modelsSite()).toBe('https://gladoffice.com/')
+  const { firstUseMegabytes } = await import('../src/upscale-client')
+  // the model alone: the runtime is in the app
+  expect(await firstUseMegabytes('colorize')).toBe(124)
+  expect(await firstUseMegabytes('denoise')).toBe(53.6)
+  expect(await firstUseMegabytes('upscale')).toBe(0)
+  expect(fetched.every((url) => url === folder.modelFolder() + 'downloads.json')).toBe(true)
+  // once the worker kept its pieces, nothing
+  cached = true
+  expect(await firstUseMegabytes('colorize')).toBe(0)
+  vi.doUnmock('@gladoffice/heavy-files/in-app')
+  vi.unstubAllEnvs()
+})
+
 it("Smart Upscale & Enhance's first-use note counts only what is not stored yet", async () => {
   let cached: (url: string) => boolean = () => false
   vi.stubGlobal('caches', { match: vi.fn(async (url: string) => (cached(url) ? {} : undefined)) })
@@ -69,6 +108,19 @@ it("Smart Upscale & Enhance's first-use note counts only what is not stored yet"
   // both stored: nothing
   cached = () => true
   expect(await firstUseMegabytes()).toBe(0)
+})
+
+it("Smart Denoise's first-use note counts its own model, and its job words are its own", async () => {
+  let cached: (url: string) => boolean = () => false
+  vi.stubGlobal('caches', { match: vi.fn(async (url: string) => (cached(url) ? {} : undefined)) })
+  const { firstUseMegabytes, jobTexts } = await import('../src/upscale-client')
+  expect(await firstUseMegabytes('denoise')).toBe(56.2)
+  cached = (url) => url.endsWith('.wasm') || url.endsWith('realesr-general-x4v3_fp16.onnx')
+  expect(await firstUseMegabytes('denoise')).toBe(53.6)
+  const texts = await jobTexts('en', 'denoise')
+  expect(texts.progress(3, 40)).toBe('Denoising… 3 of 40')
+  expect(texts.closeStops).toMatch(/^Smart Denoise is still running/)
+  expect(texts.failed(new Error('no WebGL'))).toBe('Smart Denoise does not work on this device.')
 })
 
 it("the first-use note counts the runtime of the backend that will run (WebGPU's is larger)", async () => {

@@ -9,7 +9,7 @@
   import type { EditorState } from '../editor/state.svelte'
   import { commitText, dropText } from '../editor/text.svelte'
   import { TextEditing } from './editing.svelte'
-  import { cssFont, LINE } from './layout'
+  import { cssFont, frameMin, LINE } from './layout'
   import { diffAt, type RunStyle } from './runs'
 
   let { ed }: { ed: EditorState } = $props()
@@ -20,6 +20,88 @@
   let el = $state<HTMLDivElement>()
   let composing = false
 
+  type Which = 'e' | 's' | 'se'
+  /** a paragraph frame's handles in screen px: its width edge's middle, its bottom's, their corner (none on a transformed text) */
+  const handles = $derived.by(() => {
+    const t = ed.text
+    if (!t?.frame || t.transform) return []
+    const { zoom, x, y } = ed.view
+    const [w, h] = [t.frame.width * zoom, t.frame.height * zoom]
+    // a vertical frame grows to the left of its place (its columns run from the right), so
+    // its width handles are on its left edge
+    const vertical = ed.textBox.extra.vertical === true
+    const [left, top] = [x + t.x * zoom - (vertical ? w : 0), y + t.y * zoom]
+    const side = vertical ? left : left + w
+    return [
+      {
+        which: 'e' as const,
+        left: side,
+        top: top + h / 2,
+        cursor: 'ew-resize',
+        label: widthLabel,
+      },
+      {
+        which: 's' as const,
+        left: left + w / 2,
+        top: top + h,
+        cursor: 'ns-resize',
+        label: heightLabel,
+      },
+      {
+        which: 'se' as const,
+        left: side,
+        top: top + h,
+        cursor: vertical ? 'nesw-resize' : 'nwse-resize',
+        label: `${widthLabel}, ${heightLabel}`,
+      },
+    ]
+  })
+  let resizing: { which: Which; x: number; y: number; width: number; height: number } | null = null
+  function grabHandle(e: PointerEvent, which: Which) {
+    const frame = ed.text?.frame
+    if (!frame) return
+    // the box keeps the focus, so the drag does not commit the text
+    e.preventDefault()
+    ;(e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId)
+    resizing = { which, x: e.clientX, y: e.clientY, ...frame }
+  }
+  /** which way the width handle widens the frame: right, or left for vertical text */
+  const grows = () => (ed.textBox.extra.vertical === true ? -1 : 1)
+  const widthLabel = $derived(ed.t('width'))
+  const heightLabel = $derived(ed.t('height'))
+  /** the arrow keys on a focused handle: 1 px a press, 10 with Shift, each edge its own way */
+  function keyHandle(e: KeyboardEvent, which: Which) {
+    const t = ed.text
+    const step = e.shiftKey ? 10 : 1
+    const dx =
+      grows() *
+      (which === 's' ? 0 : e.key === 'ArrowRight' ? step : e.key === 'ArrowLeft' ? -step : 0)
+    const dy = which === 'e' ? 0 : e.key === 'ArrowDown' ? step : e.key === 'ArrowUp' ? -step : 0
+    if (!t?.frame || (!dx && !dy)) return
+    e.preventDefault()
+    const least = frameMin(editing.endStyle().size, grows() < 0)
+    t.frame = {
+      width: Math.max(least.width, t.frame.width + dx),
+      height: Math.max(least.height, t.frame.height + dy),
+    }
+  }
+  function moveHandle(e: PointerEvent) {
+    const t = ed.text
+    if (!resizing || !t?.frame) return
+    const { zoom } = ed.view
+    const least = frameMin(editing.endStyle().size, grows() < 0)
+    t.frame = {
+      width:
+        resizing.which === 's'
+          ? resizing.width
+          : Math.max(least.width, resizing.width + (grows() * (e.clientX - resizing.x)) / zoom),
+      height:
+        resizing.which === 'e'
+          ? resizing.height
+          : Math.max(least.height, resizing.height + (e.clientY - resizing.y) / zoom),
+    }
+  }
+
   /** the box's place and the minimum size of an empty box */
   const style = $derived.by(() => {
     const t = ed.text
@@ -27,9 +109,11 @@
     const { zoom, x, y } = ed.view
     void [editing.runs, editing.typing]
     const size = editing.endStyle().size * zoom
-    const min = ed.textBox.css.includes('vertical')
-      ? `min-height:${4 * size}px`
-      : `min-width:${4 * size}px`
+    const min = t.frame
+      ? `width:${t.frame.width * zoom}px;height:${t.frame.height * zoom}px;white-space:pre-wrap;overflow-wrap:anywhere`
+      : ed.textBox.css.includes('vertical')
+        ? `min-height:${4 * size}px`
+        : `min-width:${4 * size}px`
     const m = t.transform
     if (!m) return `left:${x + t.x * zoom}px;top:${y + t.y * zoom}px;${min};${ed.textBox.css}`
     // a transformed text (Text stays editable): the box at its place through the transform,
@@ -144,7 +228,8 @@
   function keydown(e: KeyboardEvent) {
     const mod = e.ctrlKey || e.metaKey
     const key = e.key.toLowerCase()
-    if (e.key === 'Enter' && mod) {
+    // a text on a path is one line: Enter commits it (Tools › Text: type on a path)
+    if (e.key === 'Enter' && (mod || (ed.text?.path && !composing && !e.isComposing))) {
       e.preventDefault()
       void commitText(ed)
     } else if (e.key === 'Escape') {
@@ -161,7 +246,9 @@
   /** a paste inserts plain text only */
   function paste(e: ClipboardEvent) {
     e.preventDefault()
-    const text = (e.clipboardData?.getData('text/plain') ?? '').replace(/\r\n?/g, '\n')
+    const plain = (e.clipboardData?.getData('text/plain') ?? '').replace(/\r\n?/g, '\n')
+    // one line on a path
+    const text = ed.text?.path ? plain.replace(/\n/g, ' ') : plain
     if (text) editing.replace(editing.from, editing.to, text, 'other')
   }
 
@@ -203,6 +290,7 @@
   tabindex="0"
   spellcheck="false"
   data-pe-text
+  data-pe-text-frame={ed.text?.frame ? '' : undefined}
   oninput={input}
   onbeforeinput={beforeInput}
   onkeydown={keydown}
@@ -216,6 +304,23 @@
   }}
   onblur={(e) => void import('../editor/text-box').then((box) => box.textBlur(ed, e))}
 ></div>
+{#each handles as h (h.which)}
+  <!-- a paragraph frame's edge or corner: dragged, it resizes the frame (Tools › Text: Paragraph text) -->
+  <div
+    class="pe-text-handle"
+    role="button"
+    tabindex="0"
+    aria-label={h.label}
+    data-pe-text-handle={h.which}
+    style="left:{h.left}px;top:{h.top}px;cursor:{h.cursor}"
+    onkeydown={(e) => keyHandle(e, h.which)}
+    onblur={(e) => void import('../editor/text-box').then((box) => box.optionsFocusOut(ed, e))}
+    onpointerdown={(e) => grabHandle(e, h.which)}
+    onpointermove={moveHandle}
+    onpointerup={() => (resizing = null)}
+    onpointercancel={() => (resizing = null)}
+  ></div>
+{/each}
 
 <style>
   .pe-text {
@@ -231,5 +336,14 @@
     line-height: 1.25;
     white-space: pre;
     cursor: text;
+  }
+  .pe-text-handle {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    margin: -4px 0 0 -4px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    touch-action: none;
   }
 </style>

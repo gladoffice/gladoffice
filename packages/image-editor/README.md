@@ -28,6 +28,7 @@ on RGBA buffers, tested without a browser. Remove Background's dialog is `@glado
 - `src/layers/`, `src/adjust/`, `src/filters/`, `src/text/`, `src/size/`: layers, adjustments, filters, text, image size.
 - `src/formats/`: format readers and writers (PSD, TIFF, GIF, AVIF, HEIC, ICO, BMP, TGA, PDF page), loaded on use.
 - `src/patch.ts`, `src/patchmatch.ts`, `src/patch.worker.ts`: content-aware fill in a worker.
+- `src/photo/`: the photo fixes' pixel work, Blur Background (lens blur by the cut-out's mask) and Remove Scratches & Dust (detector and fill).
 - `src/library/`: the picture browser, its own dictionary and the editor's dialog around it. `src/batch/`: batch convert. `src/agent/`: agent surface. `src/locales/`: strings.
 - `bench/patch-quality.ts`: a by-hand quality bench for the fill. `tests/`: unit tests.
 

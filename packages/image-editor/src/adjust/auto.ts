@@ -269,6 +269,9 @@ function noiseAndDetail(p: Pixels): { sigma: number; laplace: number } {
   return { sigma: median / (0.6745 * 6), laplace: sq / n - mean * mean }
 }
 
+/** the picture's noise σ (0–255), as Auto Enhance measures it */
+export const noiseSigma = (p: Pixels): number => noiseAndDetail(p).sigma
+
 /** CIELAB a* and b* (D65) of a linear colour */
 function labAb(r: number, g: number, b: number): [number, number] {
   const f = (t: number) => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116)

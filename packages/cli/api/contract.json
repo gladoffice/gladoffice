@@ -12845,6 +12845,33 @@
         },
         "group": "adjust"
       },
+      "blurBackground": {
+        "field_aliases": {
+          "invert": "blurSubject"
+        },
+        "fields": {
+          "blur": {
+            "maximum": 100,
+            "minimum": 0,
+            "type": "number",
+            "unit": "px"
+          },
+          "blurSubject": {
+            "type": "boolean"
+          },
+          "feather": {
+            "maximum": 20,
+            "minimum": 0,
+            "type": "number",
+            "unit": "px"
+          },
+          "layer": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "group": "picture"
+      },
       "brightnessContrast": {
         "fields": {
           "asLayer": {
@@ -13162,6 +13189,21 @@
         },
         "group": "adjust"
       },
+      "colorize": {
+        "fields": {
+          "layer": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "strength": {
+            "maximum": 150,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "group": "picture",
+        "needs": "app"
+      },
       "contentAwareFill": {
         "fields": {
           "expand": {
@@ -13362,6 +13404,36 @@
           "stroke": {
             "type": "string"
           },
+          "strokeAlign": {
+            "enum": [
+              "inside",
+              "center",
+              "outside"
+            ]
+          },
+          "strokeCap": {
+            "enum": [
+              "butt",
+              "round",
+              "square"
+            ]
+          },
+          "strokeDash": {
+            "items": {
+              "maximum": 100,
+              "minimum": 0,
+              "type": "number"
+            },
+            "maxItems": 8,
+            "type": "array"
+          },
+          "strokeJoin": {
+            "enum": [
+              "miter",
+              "round",
+              "bevel"
+            ]
+          },
           "strokeWidth": {
             "maximum": 100,
             "minimum": 1,
@@ -13415,6 +13487,50 @@
           },
           "vertical": {
             "type": "boolean"
+          },
+          "warp": {
+            "properties": {
+              "bend": {
+                "maximum": 100,
+                "minimum": -100,
+                "type": "number"
+              },
+              "distortH": {
+                "maximum": 100,
+                "minimum": -100,
+                "type": "number"
+              },
+              "distortV": {
+                "maximum": 100,
+                "minimum": -100,
+                "type": "number"
+              },
+              "style": {
+                "enum": [
+                  "none",
+                  "arc",
+                  "arcLower",
+                  "arcUpper",
+                  "arch",
+                  "bulge",
+                  "shellLower",
+                  "shellUpper",
+                  "flag",
+                  "wave",
+                  "fish",
+                  "rise",
+                  "fisheye",
+                  "inflate",
+                  "squeeze",
+                  "twist"
+                ],
+                "required": true
+              },
+              "vertical": {
+                "type": "boolean"
+              }
+            },
+            "type": "object"
           },
           "x": {
             "type": "number",
@@ -14491,6 +14607,33 @@
         },
         "group": "picture"
       },
+      "removeScratches": {
+        "fields": {
+          "defects": {
+            "enum": [
+              "dust",
+              "scratches",
+              "dustAndScratches"
+            ]
+          },
+          "layer": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "maxSize": {
+            "maximum": 20,
+            "minimum": 1,
+            "type": "number",
+            "unit": "px"
+          },
+          "sensitivity": {
+            "maximum": 100,
+            "minimum": 0,
+            "type": "number"
+          }
+        },
+        "group": "filter"
+      },
       "renameLayer": {
         "fields": {
           "layer": {
@@ -15282,6 +15425,21 @@
         },
         "group": "paint"
       },
+      "smartDenoise": {
+        "fields": {
+          "keepGrain": {
+            "maximum": 100,
+            "minimum": 0,
+            "type": "number",
+            "unit": "%"
+          },
+          "layer": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "group": "picture"
+      },
       "smudge": {
         "fields": {
           "hardness": {
@@ -15383,8 +15541,33 @@
           "font": {
             "type": "string"
           },
+          "height": {
+            "maximum": 100000,
+            "minimum": 1,
+            "type": "number",
+            "unit": "px"
+          },
           "italic": {
             "type": "boolean"
+          },
+          "path": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            },
+            "maxItems": 500,
+            "minItems": 2,
+            "type": "array"
+          },
+          "pathOffset": {
+            "maximum": 100000,
+            "minimum": 0,
+            "type": "number",
+            "unit": "px"
           },
           "shadow": {
             "type": "boolean"
@@ -15413,6 +15596,56 @@
           },
           "vertical": {
             "type": "boolean"
+          },
+          "warp": {
+            "properties": {
+              "bend": {
+                "maximum": 100,
+                "minimum": -100,
+                "type": "number"
+              },
+              "distortH": {
+                "maximum": 100,
+                "minimum": -100,
+                "type": "number"
+              },
+              "distortV": {
+                "maximum": 100,
+                "minimum": -100,
+                "type": "number"
+              },
+              "style": {
+                "enum": [
+                  "none",
+                  "arc",
+                  "arcLower",
+                  "arcUpper",
+                  "arch",
+                  "bulge",
+                  "shellLower",
+                  "shellUpper",
+                  "flag",
+                  "wave",
+                  "fish",
+                  "rise",
+                  "fisheye",
+                  "inflate",
+                  "squeeze",
+                  "twist"
+                ],
+                "required": true
+              },
+              "vertical": {
+                "type": "boolean"
+              }
+            },
+            "type": "object"
+          },
+          "width": {
+            "maximum": 100000,
+            "minimum": 1,
+            "type": "number",
+            "unit": "px"
           },
           "x": {
             "required": true,

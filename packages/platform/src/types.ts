@@ -147,6 +147,8 @@ export interface EditorContext {
    * it is no fallback for a format nothing else opens (docs/spec/conversions.md, Unknown files).
    */
   chosen?: boolean
+  /** The tab's Save writes back into another tab's document (docs/spec/shell.md, Linked tabs). */
+  linked?: boolean
   /** Ask the shell to run a file command (the File menu of an in-page editor). */
   request?(
     command:

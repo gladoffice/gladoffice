@@ -8,7 +8,7 @@ import { applyImageOps, imageOpCatalogBody, type ApplyEnv } from '../src/agent'
 import { createPictureAgentSurface } from '../src/agent/surface'
 import { PictureDoc } from '../src/doc'
 import { drawShape, type ShapeSource } from '../src/shape/model'
-import { baseStyle, commitText } from '../src/text/commit'
+import { baseStyle, commitText, type TextSpec } from '../src/text/commit'
 import { opGroupTopics, readGuide } from '@gladoffice/platform/op-catalog'
 import { at, boxes, boxMask, solid } from './harness'
 
@@ -404,6 +404,76 @@ describe('shape layers', () => {
 })
 
 describe('the guide', () => {
+  it('the text op types on a path given as points from an offset', async () => {
+    const doc = new PictureDoc(60, 30, solid(60, 30, [255, 255, 255, 255]))
+    const specs: TextSpec[] = []
+    const env: ApplyEnv = { text: async (_, spec) => void specs.push(spec) }
+    const path = [
+      [2, 20],
+      [50, 20],
+    ]
+    await ok(doc, [{ op: 'text', text: 'Hi', x: 2, y: 2, path, pathOffset: 5 }], env)
+    expect(specs[0]!.path).toEqual({
+      path: {
+        closed: false,
+        anchors: path.map(([x, y]) => ({ x, y, in: null, out: null, smooth: false })),
+      },
+      offset: 5,
+    })
+    expect(specs[0]!.box.extra).toEqual({})
+  })
+
+  it('the text op makes paragraph text with width and height', async () => {
+    const doc = new PictureDoc(60, 30, solid(60, 30, [255, 255, 255, 255]))
+    const specs: TextSpec[] = []
+    const env: ApplyEnv = { text: async (_, spec) => void specs.push(spec) }
+    await ok(doc, [{ op: 'text', text: 'Hi there', x: 2, y: 2, width: 30, height: 20 }], env)
+    expect(specs[0]!.frame).toEqual({ width: 30, height: 20 })
+    expect(specs[0]!.box.extra).toEqual({})
+    const one = await applyImageOps(doc, [{ op: 'text', text: 'Hi', x: 2, y: 2, width: 30 }], env)
+    expect(one).toMatchObject({
+      failure: { error: expect.stringMatching(/both width and height/) },
+    })
+  })
+
+  it('the text op warps text, and editText changes or removes the warp', async () => {
+    const doc = new PictureDoc(60, 30, solid(60, 30, [255, 255, 255, 255]))
+    const specs: TextSpec[] = []
+    const env: ApplyEnv = { text: async (_, spec) => void specs.push(spec) }
+    await ok(
+      doc,
+      [{ op: 'text', text: 'Hi', x: 2, y: 2, warp: { style: 'arc', distortV: 10 } }],
+      env,
+    )
+    expect(specs[0]!.warp).toEqual({ style: 'arc', bend: 50, h: 0, v: 10 })
+    expect(specs[0]!.box.extra).toEqual({})
+    // a text layer: editText sets, keeps and removes its warp
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function (
+      this: HTMLCanvasElement,
+    ) {
+      return boxes(this) as unknown as CanvasRenderingContext2D
+    } as never)
+    await commitText({ doc }, { ...specs[0]!, x: 2, y: 2 })
+    const layer = doc.layers.at(-1)!
+    await ok(
+      doc,
+      [
+        {
+          op: 'editText',
+          layer: doc.layers.length - 1,
+          warp: { style: 'flag', bend: -20, vertical: true },
+        },
+      ],
+      env,
+    )
+    expect(layer.text!.spec.warp).toEqual({ style: 'flag', bend: -20, h: 0, v: 0, vertical: true })
+    await ok(doc, [{ op: 'editText', layer: doc.layers.length - 1, size: 12 }], env)
+    expect(layer.text!.spec.warp).toMatchObject({ style: 'flag' })
+    await ok(doc, [{ op: 'editText', layer: doc.layers.length - 1, warp: { style: 'none' } }], env)
+    expect(layer.text!.spec.warp).toBeUndefined()
+    vi.restoreAllMocks()
+  })
+
   it('the guide lists the layer extras and shapeLayer', () => {
     const body = imageOpCatalogBody()
     const group = (name: string) => body.groups.find((g) => g.name === name)!.ops

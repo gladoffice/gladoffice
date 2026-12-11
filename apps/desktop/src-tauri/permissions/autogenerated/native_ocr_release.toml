@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-native-ocr-release"
+description = "Enables the native_ocr_release command without any pre-configured scope."
+commands.allow = ["native_ocr_release"]
+
+[[permission]]
+identifier = "deny-native-ocr-release"
+description = "Denies the native_ocr_release command without any pre-configured scope."
+commands.deny = ["native_ocr_release"]

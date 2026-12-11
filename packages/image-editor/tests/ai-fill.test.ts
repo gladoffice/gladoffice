@@ -2,6 +2,9 @@
 // The AI mode of Content-aware fill and the Spot healing brush (docs/spec/image-editor.md,
 // Tools › Content-aware fill, AI mode), with a stand-in for the model (no model in unit tests).
 import { afterEach, describe, expect, it, vi } from 'vitest'
+
+// the stand-in workers count the messages they get; the native runtime's hello is not one
+vi.mock('@gladoffice/heavy-files/native-page', () => ({ serveNativeOnnx: () => {} }))
 import {
   AI_KEEP_MS,
   AI_MARGIN,

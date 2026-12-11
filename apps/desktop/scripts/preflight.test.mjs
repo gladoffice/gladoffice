@@ -46,6 +46,27 @@ test('desktop preflight reports missing native dependencies without running a bu
   assert.ok(calls.every(([, args]) => !args.some((arg) => /^(build|install|dev|ci)$/.test(arg))))
 })
 
+// rav1e's x86-64 assembly (docs/spec/native-compute.md, Image encoding)
+test('desktop preflight requires NASM on Linux', () => {
+  const calls = []
+  const checks = probeEnvironment({
+    root,
+    platform: 'linux',
+    nodeVersion: '22.12.0',
+    minimumRust: '1.88',
+    probe: (command, args) => {
+      calls.push([command, args])
+      if (command === 'nasm') return { ok: false, detail: 'not found' }
+      return { ok: true, detail: command === 'rustc' ? 'rustc 1.88.0' : '1.4.2' }
+    },
+  })
+  assert.ok(checks.some((check) => !check.ok && check.id === 'nasm'))
+  assert.deepEqual(
+    calls.find(([command]) => command === 'nasm'),
+    ['nasm', ['-v']],
+  )
+})
+
 test('desktop preflight detects unsupported Node and Rust versions', () => {
   const checks = probeEnvironment({
     root,
@@ -83,6 +104,12 @@ test('desktop preflight requires the custom MIME and existing license directory 
     '/usr/share/doc/gladoffice/native-licenses': './target/native-notices',
     // the apt repository's key, which the postinst installs (docs/spec/desktop.md, Apt repository)
     '/usr/share/gladoffice/gladoffice.gpg': '../apt/gladoffice.gpg',
+    // ONNX Runtime, staged by scripts/onnxruntime.mjs (docs/spec/native-compute.md)
+    '/usr/lib/gladoffice/onnxruntime': './target/onnxruntime',
+    // Tesseract, built by scripts/tesseract.mjs (docs/spec/native-compute.md, OCR)
+    '/usr/lib/gladoffice/tesseract': './target/tesseract',
+    // PDFium, staged by scripts/pdfium.mjs (docs/spec/native-compute.md, PDF rendering)
+    '/usr/lib/gladoffice/pdfium': './target/pdfium',
   })
   const config = structuredClone(sources.config)
   config.bundle.linux.deb.files = {}

@@ -13,7 +13,7 @@ import { join, relative } from 'node:path'
 import type { OutputBundle } from 'rollup'
 import { chunksFor } from './bundle-files'
 import { LIST_FILE, pieceUrls, type FileSizes } from '../../../packages/heavy-files/src/download'
-import { glueOf, RUNTIMES } from '../../../packages/heavy-files/src/ort'
+import { glueOf, RUNTIMES } from '../../../packages/heavy-files/src/runtimes'
 import { MODEL_FILE, UPSCALE_MODEL_FILE } from '../../../packages/cutout/src/folder'
 import type { OfflinePlan } from '../src/install-offer'
 
@@ -52,6 +52,8 @@ export const MODEL_ENTRIES = [
   // the editor's actions, which run the command through the document command queue
   '/packages/image-editor/src/editor/actions.ts',
   '/packages/image-editor/src/size/upscale-command.ts',
+  // Colorize's command runs on Smart Upscale & Enhance's (hidden until Beta, GLADOFFICE_COLORIZE)
+  '/packages/image-editor/src/size/colorize-command.ts',
   '/packages/image-editor/src/agent/upscale.ts',
   // the Crop flyout's press gesture, which opens the flyout with the command
   '/packages/ui/src/press-menu.ts',

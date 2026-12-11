@@ -558,6 +558,28 @@ it('the shell control opens a file with another editor of its Open with choices'
   ).toMatchObject({ ok: false, code: 'invalid', message: 'Report.docx has no Open with choice.' })
 })
 
+it('two concurrent opens of one closed file in different editors refuse the second', async () => {
+  const first = await mounted()
+  const control = host.createShellControl({ caller: 'bridge' })
+  const notes: OfficeFile = { ...source, id: 'notes', name: 'Notes.md', mimeType: 'text/markdown' }
+  f.files.get.mockResolvedValue(notes as never)
+  const asDocs = control.call('file_open', { recentId: 'notes', editor: 'docs' })
+  const asCode = control.call('file_open', { recentId: 'notes', editor: 'code' })
+  const opened = await vi.waitFor(() => {
+    const tab = workspace.workspace.tabs.find((other) => other !== first)
+    if (!tab) throw new Error('not yet')
+    return tab
+  })
+  await workspace.mountInPage(opened, document.createElement('div'), loader())
+  const results = await Promise.all([asDocs, asCode])
+  expect(results.filter((result) => result.ok)).toHaveLength(1)
+  expect(results.find((result) => !result.ok)).toMatchObject({
+    code: 'invalid',
+    message: expect.stringContaining(`open in ${opened.kind}`),
+  })
+  expect(workspace.workspace.tabs.filter((tab) => tab.file?.id === 'notes')).toHaveLength(1)
+})
+
 it("a local agent's own run does not hold its tab against the agent's live tools", async () => {
   handle = { undo: vi.fn(() => true) }
   const tab = await mounted()

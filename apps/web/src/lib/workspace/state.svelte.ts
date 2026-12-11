@@ -159,6 +159,8 @@ export class Tab {
   failure = $state<string | true | undefined>()
   /** the stack of the error behind `failure`, for Copy error details (docs/spec/quality.md) */
   failureStack?: string | undefined
+  /** the browser's own words behind a `failure` the panel words itself, for Copy error details only */
+  failureMessage?: string | undefined
   /** the failure is a known browser limit: no Try again or bug report (shell.md, Opening) */
   failureLimit = $state(false)
   /**
@@ -192,6 +194,8 @@ export class Tab {
   seedIsRecovery = false
   frame?: HTMLIFrameElement
   channel?: MessagePort
+  /** the native spreadsheet engines its frame started, ended when the frame goes (native-compute.md, Sheets) */
+  sheetsEngines?: Set<string>
   autosaveTimer?: number
   loadingTimer?: number
   lastAutosaveError?: string

@@ -62,6 +62,8 @@ mod fonts;
 mod keychain;
 // the Linux webview's environment and distribution (docs/spec/desktop.md, Linux media)
 pub mod linux_webview;
+// native compute (docs/spec/native-compute.md)
+mod native;
 mod openh264; // OpenH264 from Cisco, opt-in, Linux (docs/spec/desktop.md)
 mod storage;
 mod system_region;
@@ -528,8 +530,24 @@ pub fn window_state_flags() -> tauri_plugin_window_state::StateFlags {
     StateFlags::all() - StateFlags::DECORATIONS
 }
 
+/// Run as the spreadsheet engine's child process when started with its flag
+/// (docs/spec/native-compute.md, Sheets): true once it has served, and the app must not start.
+#[cfg(desktop)]
+pub fn serve_sheets_engine() -> bool {
+    if !native::sheets_process::is_engine_launch(std::env::args_os()) {
+        return false;
+    }
+    let served = native::sheets_process::protocol_output()
+        .and_then(|output| native::sheets_process::serve(std::io::stdin().lock(), output));
+    if let Err(error) = served {
+        eprintln!("spreadsheet engine: {error}");
+    }
+    true
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    native::abort_outside_native_commands();
     #[cfg(target_os = "linux")]
     linux_webview::set_webview_env();
     // a name that is not UTF-8 would make the single-instance hand-over panic: start again
@@ -582,6 +600,9 @@ pub fn run() {
             // A reloaded page drains the queue again; it must not replay delivered files.
             if payload.event() == PageLoadEvent::Started {
                 webview.state::<LaunchFiles>().0.lock().unwrap().page_loading();
+                // the page's spreadsheet engines end with it, as its workers do
+                #[cfg(desktop)]
+                native::sheets_process::page_loading(webview.label());
                 // the outside clients' sessions and the page's requests end with the page
                 if webview.label() == "main" {
                     #[cfg(desktop)]
@@ -656,9 +677,25 @@ pub fn run() {
             openh264::openh264_start,
             openh264::openh264_encode,
             openh264::openh264_finish,
-            openh264::openh264_licence
+            openh264::openh264_licence,
+            native::native_caps,
+            native::native_echo,
+            native::onnx::native_onnx_load,
+            native::onnx::native_onnx_run,
+            native::onnx::native_onnx_release,
+            native::sheets::native_sheets_call,
+            native::libreoffice::native_libreoffice_convert,
+            native::ocr::native_ocr_recognize,
+            native::ocr::native_ocr_release,
+            native::image_encode::native_image_encode,
+            native::pdf_render::native_pdf_open,
+            native::pdf_render::native_pdf_render,
+            native::pdf_render::native_pdf_close,
+            native::trace::native_trace_run,
+            native::mp3::native_mp3_encode
         ])
         .setup(|app| {
+            native::ocr::init(app.handle());
             // the app's own settings (local agents, granted paths) are never a document
             let own = [app.path().app_config_dir(), app.path().app_data_dir()];
             app.state::<Grants>().protect(own.into_iter().flatten().collect());
@@ -728,6 +765,8 @@ pub fn run() {
                 if let Some(agents) = _app.try_state::<Arc<agents::Agents>>() {
                     agents.shutdown();
                 }
+                // a busy engine would outlive the app (and hold its binary for an update)
+                native::sheets_process::end_all();
             }
             // macOS hands double-clicked files over through this event, not argv;
             // they are filtered like launch arguments before being granted.

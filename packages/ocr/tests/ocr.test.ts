@@ -2,13 +2,28 @@
 import { expect, it, vi } from 'vitest'
 import { recognizeBestOrientation, wordsOf, type OcrRotation } from '../src/index'
 
-const word = (text: string, confidence: number, x0 = 0) => ({ text, confidence, bbox: { x0, y0: 0, x1: x0 + 10, y1: 10 } })
-const result = (...lines: ReturnType<typeof word>[][]) => ({ data: { blocks: [{ paragraphs: [{ lines: lines.map((words) => ({ words })) }] }] } })
+const word = (text: string, confidence: number, x0 = 0) => ({
+  text,
+  confidence,
+  bbox: { x0, y0: 0, x1: x0 + 10, y1: 10 },
+})
+const result = (...lines: ReturnType<typeof word>[][]) => ({
+  data: { blocks: [{ paragraphs: [{ lines: lines.map((words) => ({ words })) }] }] },
+})
 
 it('words carry their block and line', () => {
   const words = wordsOf({
     blocks: [
-      { paragraphs: [{ lines: [{ words: [word('Hello', 90), word(' ', 90), word('world', 80, 20)] }, { words: [word('Two', 70)] }] }] },
+      {
+        paragraphs: [
+          {
+            lines: [
+              { words: [word('Hello', 90), word(' ', 90), word('world', 80, 20)] },
+              { words: [word('Two', 70)] },
+            ],
+          },
+        ],
+      },
       { paragraphs: [{ lines: [{ words: [word('Next', 60)] }] }] },
     ],
   })
@@ -25,7 +40,13 @@ it('the best orientation keeps the most confident pass', async () => {
   // upright reads poorly, a quarter turn reads well
   const byTurn: Record<OcrRotation, ReturnType<typeof result>> = {
     0: result([word('xx', 20)]),
-    1: result([word('alpha', 95), word('beta', 95), word('gamma', 95), word('delta', 95), word('omega', 95)]),
+    1: result([
+      word('alpha', 95),
+      word('beta', 95),
+      word('gamma', 95),
+      word('delta', 95),
+      word('omega', 95),
+    ]),
     2: result([word('ab', 40)]),
     3: result([word('cd', 50)]),
   }

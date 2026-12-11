@@ -17,6 +17,7 @@
   },
   "dependencies": {
     "@gladoffice/cutout": "*",
+    "@gladoffice/platform": "*",
     "@gladoffice/ui": "*"
   },
   "devDependencies": {

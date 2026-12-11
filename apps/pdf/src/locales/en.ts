@@ -426,6 +426,7 @@ export const en = {
   'dialogs.ocr.skip': 'Skip pages that already contain text',
   'dialogs.ocr.submit': 'Recognize',
   'dialogs.ocr.done': 'OCR finished: {pages} page(s) processed, {skipped} skipped, {words} words.',
+  'dialogs.ocr.unread': '{pages} page(s) could not be read and have no text.',
   'dialogs.extractText.title': 'Extract text',
   'dialogs.extractText.submit': 'Extract',
   'dialogs.extractText.copy': 'Copy',

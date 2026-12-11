@@ -430,6 +430,7 @@ export default {
   'dialogs.ocr.skip': 'Lewati halaman yang sudah berisi teks',
   'dialogs.ocr.submit': 'Kenali',
   'dialogs.ocr.done': 'OCR selesai: {pages} halaman diproses, {skipped} dilewati, {words} kata.',
+  'dialogs.ocr.unread': '{pages} halaman tidak dapat dibaca dan tidak memiliki teks.',
   'dialogs.extractText.title': 'Ekstrak teks',
   'dialogs.extractText.submit': 'Ekstrak',
   'dialogs.extractText.copy': 'Salin',

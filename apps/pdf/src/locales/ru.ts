@@ -428,6 +428,8 @@ export default {
   'dialogs.ocr.submit': 'Распознать',
   'dialogs.ocr.done':
     'OCR завершено: обработано страниц — {pages}, пропущено — {skipped}, слов — {words}.',
+  'dialogs.ocr.unread':
+    'Число страниц, которые не удалось прочитать и на которых нет текста: {pages}.',
   'dialogs.extractText.title': 'Извлечение текста',
   'dialogs.extractText.submit': 'Извлечь',
   'dialogs.extractText.copy': 'Копировать',

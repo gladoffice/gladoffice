@@ -1,0 +1,72 @@
+// SPDX-License-Identifier: Apache-2.0
+// docs/spec/native-compute.md, Image encoding: the choice between the app's encoder and WASM
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import type { NativeCaps } from '@gladoffice/platform/native-compute'
+
+const bridge = vi.hoisted(() => ({
+  caps: null as NativeCaps | null,
+  invoke: vi.fn(),
+  warn: vi.fn(),
+}))
+
+vi.mock('@gladoffice/platform/native-compute', () => ({
+  nativeCaps: async () => bridge.caps,
+  invokeNative: bridge.invoke,
+  withNativeFallback: async <T>(native: () => Promise<T>, wasm: () => Promise<T>) => {
+    try {
+      return await native()
+    } catch (error) {
+      bridge.warn(error)
+      return wasm()
+    }
+  },
+}))
+
+const { encodeAvif } = await import('../src/formats/avif-native')
+
+const CAPS: NativeCaps = { version: 1, onnx: null, sheets: false, libreoffice: null }
+const pixels = { width: 2, height: 1, data: new Uint8ClampedArray([1, 2, 3, 255, 4, 5, 6, 255]) }
+const NATIVE = new Uint8Array([1])
+const WASM = new Uint8Array([2])
+
+describe('AVIF encoding, native or WASM', () => {
+  beforeEach(() => {
+    bridge.caps = null
+    bridge.invoke.mockReset()
+    bridge.warn.mockReset()
+  })
+
+  it('the browser encodes with WASM and never asks the app', async () => {
+    const wasm = vi.fn(async () => WASM)
+    expect(await encodeAvif(pixels, 60, wasm)).toBe(WASM)
+    expect(bridge.invoke).not.toHaveBeenCalled()
+  })
+
+  it('an app without a native AVIF encoder encodes with WASM', async () => {
+    bridge.caps = CAPS
+    expect(await encodeAvif(pixels, 60, async () => WASM)).toBe(WASM)
+    bridge.caps = { ...CAPS, imageEncode: [] }
+    expect(await encodeAvif(pixels, 60, async () => WASM)).toBe(WASM)
+    expect(bridge.invoke).not.toHaveBeenCalled()
+  })
+
+  it('the desktop app encodes natively: the RGBA bytes raw, the settings as metadata', async () => {
+    bridge.caps = { ...CAPS, imageEncode: ['avif'] }
+    bridge.invoke.mockResolvedValue(NATIVE)
+    const wasm = vi.fn(async () => WASM)
+    expect(await encodeAvif(pixels, 60, wasm)).toBe(NATIVE)
+    expect(wasm).not.toHaveBeenCalled()
+    const [cmd, bytes, meta] = bridge.invoke.mock.calls[0]!
+    expect(cmd).toBe('native_image_encode')
+    expect(bytes).toBeInstanceOf(Uint8Array)
+    expect([...bytes]).toEqual([...pixels.data])
+    expect(meta).toEqual({ width: 2, height: 1, format: 'avif', quality: 60 })
+  })
+
+  it('a native failure falls back to WASM', async () => {
+    bridge.caps = { ...CAPS, imageEncode: ['avif'] }
+    bridge.invoke.mockRejectedValue(new Error('no such command'))
+    expect(await encodeAvif(pixels, 60, async () => WASM)).toBe(WASM)
+    expect(bridge.warn).toHaveBeenCalledOnce()
+  })
+})

@@ -174,14 +174,17 @@ function createWorkspaceControlHost(): WorkspaceControlHost {
       const kind = openWith(file.name, editor)
       // the file's tab is reused whatever the kind; switching it reopens the tab, which the
       // user does from its File menu
-      const open = kind && workspace.tabs.find((tab) => !tab.closed && tab.file?.id === file.id)
-      if (open && open.kind !== kind)
-        throw new ControlError(
+      const openElsewhere = (tab: { kind: EditorKind }) =>
+        new ControlError(
           'invalid',
-          `${file.name} is open in ${open.kind}; its tab's File › Open with switches it.`,
+          `${file.name} is open in ${tab.kind}; its tab's File › Open with switches it.`,
         )
+      const open = kind && workspace.tabs.find((tab) => !tab.closed && tab.file?.id === file.id)
+      if (open && open.kind !== kind) throw openElsewhere(open)
       const tab = await openFile(file, { background: !show, ...(kind ? { kind } : {}) })
       if (!tab) throw new ControlError('invalid', 'This file could not be opened.')
+      // a concurrent open of this file in another editor made the tab while this one waited
+      if (kind && tab.kind !== kind) throw openElsewhere(tab)
       void refreshRecent()
       return tab.id
     },

@@ -14,8 +14,8 @@ import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
 import { gzipSync } from 'node:zlib'
 import type { Plugin } from 'vite'
-import { LIST_FILE, pieceUrls, type FileSizes } from './src/download'
-import { glueOf, RUNTIMES } from './src/ort'
+import { LIST_FILE, pieceUrls, type FileSizes, type Piece } from './src/download'
+import { glueOf, RUNTIMES } from './src/runtimes'
 
 const PIECE_BYTES = 20 * 1024 * 1024
 /** unpacked bytes per gzipped piece: packed, it stays far under 20 MiB */
@@ -36,7 +36,10 @@ export interface HeavyFolder {
 export function heavyFolder(
   path: string,
   sources: () => Record<string, string>,
-  { gzip = false } = {},
+  {
+    gzip = false,
+    extra = () => ({}),
+  }: { gzip?: boolean; extra?: () => Record<string, Uint8Array> } = {},
 ): HeavyFolder {
   let folder: string | undefined
   let files: Map<string, Uint8Array> | undefined
@@ -45,9 +48,11 @@ export function heavyFolder(
     folder() {
       if (folder !== undefined) return folder
       const entries = Object.entries(sources()).sort(([a], [b]) => a.localeCompare(b))
-      if (!entries.length) return (folder = '')
+      const added = Object.entries(extra()).sort(([a], [b]) => a.localeCompare(b))
+      if (!entries.length && !added.length) return (folder = '')
       const hash = createHash('sha256')
       for (const [name, file] of entries) hash.update(name).update(readFileSync(file))
+      for (const [name, bytes] of added) hash.update(name).update(bytes)
       return (folder = `${path}/${hash.digest('hex').slice(0, 12)}/`)
     },
     served() {
@@ -71,6 +76,7 @@ export function heavyFolder(
         pieceUrls('', name, sizes).forEach((url, i) => files!.set(url, pieces[i]!))
       }
       files.set(LIST_FILE, new TextEncoder().encode(JSON.stringify(sizes)))
+      for (const [name, bytes] of Object.entries(extra())) files.set(name, bytes)
       return files
     },
     write(outDir) {
@@ -86,6 +92,61 @@ export function heavyFolder(
     },
   }
   return self
+}
+
+/**
+ * Models downloaded on their own (docs/spec/desktop.md, What the app carries): each at
+ * `models/<its SHA-256>/`, in pieces, so a URL keeps its bytes across deploys and an app
+ * release can rely on it. `list()` gives each piece's URL (from the site's root), size and
+ * SHA-256; an app carries it in its own build, so it never takes either from the site.
+ */
+export function modelFiles(sources: () => Record<string, string>) {
+  let pieces: Map<string, { piece: Piece; bytes: Uint8Array }[]> | undefined
+  const all = () => {
+    if (pieces) return pieces
+    pieces = new Map()
+    for (const [name, file] of Object.entries(sources())) {
+      const raw = readFileSync(file)
+      const folder = `models/${createHash('sha256').update(raw).digest('hex').slice(0, 16)}/`
+      const cuts: Uint8Array[] = []
+      for (let at = 0; at < raw.length; at += PIECE_BYTES)
+        cuts.push(raw.subarray(at, at + PIECE_BYTES))
+      const urls = pieceUrls(folder, name, { [name]: cuts.map((c) => c.length) })
+      pieces.set(
+        name,
+        cuts.map((bytes, i) => ({
+          bytes,
+          piece: {
+            url: urls[i]!,
+            size: bytes.length,
+            sha256: createHash('sha256').update(bytes).digest('hex'),
+          },
+        })),
+      )
+    }
+    return pieces
+  }
+  const list = (): Record<string, Piece[]> =>
+    Object.fromEntries([...all()].map(([name, p]) => [name, p.map((x) => x.piece)]))
+  return {
+    list,
+    json: () => new TextEncoder().encode(JSON.stringify(list())),
+    /** as a folder for the dev server: `/models/<hash>/<piece>` */
+    dev: {
+      path: 'models',
+      served: () =>
+        new Map([...all().values()].flat().map((p) => [p.piece.url.split('/').at(-1)!, p.bytes])),
+    } as Pick<HeavyFolder, 'path' | 'served'>,
+    write(outDir: string): number {
+      let count = 0
+      for (const { piece, bytes } of [...all().values()].flat()) {
+        mkdirSync(dirname(join(outDir, piece.url)), { recursive: true })
+        writeFileSync(join(outDir, piece.url), bytes)
+        count++
+      }
+      return count
+    },
+  }
 }
 
 /** onnxruntime-web's two builds, each its script, WebAssembly glue and binary */
@@ -104,7 +165,7 @@ const TYPES: Record<string, string> = {
 }
 
 /** the dev server answers `/<path>/<any>/<file>` from each folder's sources */
-export function heavyDevFiles(folders: readonly HeavyFolder[]): Plugin {
+export function heavyDevFiles(folders: readonly Pick<HeavyFolder, 'path' | 'served'>[]): Plugin {
   return {
     name: 'gladoffice-heavy-files',
     apply: 'serve',

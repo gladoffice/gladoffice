@@ -58,6 +58,10 @@ export default {
   'image.filter.unsharpMask': 'sharpen, sharpness, crisp, detail',
   'image.filter.addNoise': 'grain, film grain, noise',
   'image.filter.reduceNoise': 'denoise, noise reduction, smooth, clean up',
+  'image.filter.smartDenoise':
+    'ai denoise, denoise, noise reduction, remove noise, remove grain, high iso, low light, night photo',
+  'image.filter.colorize':
+    'ai colorize, colorise, colourise, colourize, add colour, add color, black and white to colour, old photo, restore colour',
   'image.filter.pixelate': 'mosaic, pixels, censor, blocky',
   'image.filter.motionBlur': 'speed, movement, streak',
   'image.filter.highPass': 'sharpen, detail, edges',

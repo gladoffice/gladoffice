@@ -117,7 +117,10 @@ import { installStatusBarStatsFilter } from '../status-bar-stats'
 import { sheetsUniverLocale, applyUniverLocale } from '../univer-locales'
 import { installRuleDetail } from '../univer-rule-detail'
 import { installActiveCellDataValidationChrome } from '../data-validation-dropdown'
-import { installInvalidDataMarkerSuppression } from '../data-validation-marker'
+import {
+  installInvalidDataMarkerSuppression,
+  installStopAlertTitle,
+} from '../data-validation-marker'
 import { installFormulaNullResultFix } from '../formula-null-result'
 import { installNumberFormatFix } from '../numfmt-fix'
 import { installRegionTyping } from '../region-typing'
@@ -531,6 +534,7 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
   const dataValidationChromeDisposable = installActiveCellDataValidationChrome(runtime)
   // Excel shows no invalid-data marker until Circle Invalid Data is run.
   const dataValidationMarkerDisposable = installInvalidDataMarkerSuppression(runtime)
+  const stopAlertTitleDisposable = installStopAlertTitle(runtime)
   // Univer's own UI (rule-management panels, dialogs) follows the app
   // language instead of hard-coded English, also when it changes live.
   void applyUniverLocale(runtime, getLang())
@@ -927,6 +931,7 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
     statusBarStatsFilterRef.current = null
     dataValidationChromeDisposable.dispose()
     dataValidationMarkerDisposable.dispose()
+    stopAlertTitleDisposable.dispose()
     ruleDetailDisposable()
     stopUniverLanguage()
     lazyFindDisposable.dispose()

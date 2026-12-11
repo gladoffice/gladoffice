@@ -25,6 +25,7 @@
   import LayersColumn from './editor/LayersColumn.svelte'
   import OptionsBar from './editor/OptionsBar.svelte'
   import {
+    onContextMenu,
     onPointerDown,
     onPointerMove,
     onPointerUp,
@@ -406,7 +407,7 @@
             draw(ed)
           }}
           onwheel={(e) => onWheel(ed, e)}
-          oncontextmenu={(e) => e.preventDefault()}
+          oncontextmenu={(e) => onContextMenu(ed, e)}
           style:width="{ed.vw}px"
           style:height="{ed.vh}px"
           style:cursor={ed.canvasCursor}

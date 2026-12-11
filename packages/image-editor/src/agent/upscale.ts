@@ -23,3 +23,11 @@ export async function agentUpscale(
   signal?.throwIfAborted()
   return result
 }
+
+/** the picture through Smart Denoise's model, stopped and refused as `agentUpscale` */
+export async function agentDenoise(picture: Pixels, signal?: AbortSignal): Promise<Pixels> {
+  const { denoise } = await import('@gladoffice/cutout/upscale')
+  const result = await denoise(picture, signal ? { signal } : {})
+  signal?.throwIfAborted()
+  return result
+}

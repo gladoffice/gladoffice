@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-native-sheets-call"
+description = "Enables the native_sheets_call command without any pre-configured scope."
+commands.allow = ["native_sheets_call"]
+
+[[permission]]
+identifier = "deny-native-sheets-call"
+description = "Denies the native_sheets_call command without any pre-configured scope."
+commands.deny = ["native_sheets_call"]

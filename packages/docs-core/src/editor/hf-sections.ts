@@ -12,8 +12,8 @@
  *   - nothing pending → the parsed reference decides
  * A section with no own part inherits the nearest earlier section's (Word).
  * Sections referencing the same parsed part show one another's pending edit,
- * since the save rewrites that shared part; a copy (`sourcePart`) is saved into a new
- * part of its own, so it is shared with no one. No section is special-cased.
+ * since the save rewrites that shared part; a copy made by Link to Previous off
+ * is saved into a new part, so it is no one else's. No section is special-cased.
  */
 import {
   readSections,
@@ -138,7 +138,10 @@ function docImages(
   return part?.images ?? undefined
 }
 
-/** pending edit of the parsed part `rId`, made on any section that references it */
+/**
+ * pending edit of the parsed part `rId`, made on any section that references it; a copy
+ * (`sourcePart`) is saved into a part of its own, so it is not that part's edit
+ */
 function pendingForRef(
   state: HfSectionState,
   kind: HfKind,
@@ -149,7 +152,7 @@ function pendingForRef(
     if (refOf(sec, kind, variant) !== rId) continue
     if (state.links[linkKey(sec.lastBlockIndex, kind, variant)]) continue
     const edited = state.edits[editKey(sec.lastBlockIndex, kind, variant)]
-    if (edited && edited.sourcePart === undefined) return edited
+    if (edited && !edited.sourcePart) return edited
   }
   return undefined
 }
@@ -217,10 +220,9 @@ export function ownHf(
       ? docImages(state.parsed, kind, variant)
       : undefined
   const own = sec ? state.edits[editKey(sec.lastBlockIndex, kind, variant)] : undefined
-  // a copy made by Link to Previous off is saved into a new part started from the part it
-  // copies, so it shows that part's pictures, never those of its section's old part
-  if (own?.sourcePart !== undefined) return { value: own, images: parts?.[own.sourcePart]?.images }
-  if (own) return { value: own, images }
+  // a copy made by Link to Previous off shows the pictures of the part it copies, not those of
+  // a part the section named before it was relinked
+  if (own) return { value: own, images: own.sourcePart ? parts?.[own.sourcePart]?.images : images }
   if (rId) {
     const shared = pendingForRef(state, kind, variant, rId)
     return { value: shared ?? hfFromPart(parts?.[rId]), images }
@@ -299,7 +301,8 @@ export function hfCommit(
  * Link to Previous: on = delete the section's own part (its pending edit goes
  * with it; the part it now inherits is untouched); off = the inherited part is
  * copied whole into the section's own part, as Word does (`sourcePart`: the save
- * starts from that part's XML and relationships).
+ * starts from that part's XML and relationships, in a new part even when the section
+ * still names one).
  */
 export function withHfLink(
   state: HfSectionState,
@@ -315,8 +318,6 @@ export function withHfLink(
     const { [key]: _dropped, ...edits } = state.edits
     return { edits, links: { ...state.links, [key]: true } }
   }
-  // already unlinked: Word does nothing, and a copy would split a part shared with others
-  if (ownHf(state, si, kind, variant)) return { edits: state.edits, links: state.links }
   const { value, owner } = resolveHf(state, si, kind, variant)
   // an unsaved copy names the part it came from; the owner's own reference may be the part
   // it was relinked away from

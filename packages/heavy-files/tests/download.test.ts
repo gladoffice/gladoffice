@@ -2,7 +2,7 @@
 // docs/spec/architecture.md, Heavy files on use: the worker's download of a folder's files.
 import { gzipSync } from 'node:zlib'
 import { describe, expect, it } from 'vitest'
-import { download, downloadBytes, loadFile, pieceUrls } from '../src/download'
+import { download, downloadBytes, loadFile, loadVerified, pieceUrls } from '../src/download'
 
 const serve = (files: Record<string, Uint8Array>) =>
   (async (url: string, init?: RequestInit) => {
@@ -71,6 +71,48 @@ describe('heavy file download', () => {
       })) as typeof fetch
     const bytes = await loadFile('https://x/', 'zh/dict.txt', sizes, () => {}, { fetcher })
     expect(bytes).toEqual(raw)
+  })
+
+  it('a verified download checks each piece and keeps it in Cache Storage for the next time', async () => {
+    const piece = (b: number[]) => new Uint8Array(b)
+    const sha = async (bytes: Uint8Array) =>
+      Buffer.from(await crypto.subtle.digest('SHA-256', bytes as Uint8Array<ArrayBuffer>)).toString(
+        'hex',
+      )
+    const list = [
+      { url: 'models/ab/m.0.onnx', size: 2, sha256: await sha(piece([1, 2])) },
+      { url: 'models/ab/m.1.onnx', size: 1, sha256: await sha(piece([3])) },
+    ]
+    const kept = new Map<string, Response>()
+    const store = {
+      match: async (url: string) => kept.get(url)?.clone(),
+      put: async (url: string, response: Response) => void kept.set(url, response),
+    }
+    let fetched = 0
+    const files = {
+      'https://site/models/ab/m.0.onnx': piece([1, 2]),
+      'https://site/models/ab/m.1.onnx': piece([3]),
+    }
+    const fetcher = ((url: string) => {
+      fetched++
+      return serve(files)(url)
+    }) as typeof fetch
+    let count = 0
+    const bytes = await loadVerified(list, 'https://site/', store, (n) => (count += n), {
+      fetcher,
+    })
+    expect([...bytes]).toEqual([1, 2, 3])
+    expect([count, fetched, kept.size]).toEqual([3, 2, 2])
+    // the next time: from the store, nothing fetched
+    await loadVerified(list, 'https://site/', store, () => {}, { fetcher })
+    expect(fetched).toBe(2)
+    // a piece that is not the one the build named fails, and is not kept
+    kept.clear()
+    files['https://site/models/ab/m.1.onnx'] = piece([9])
+    await expect(loadVerified(list, 'https://site/', store, () => {}, { fetcher })).rejects.toThrow(
+      /does not match/,
+    )
+    expect(kept.has('https://site/models/ab/m.1.onnx')).toBe(false)
   })
 
   it('stops on an aborted signal', async () => {

@@ -119,6 +119,7 @@ const FILTER_VALUES: Record<string, Record<string, unknown>> = {
   median: { radius: 2 },
   emboss: { angle: 45, embossHeight: 2, amount: 150 },
   findEdges: {},
+  removeScratches: { sensitivity: 100, maxSize: 2 },
 }
 
 describe('adjustment and filter ops', () => {
@@ -180,6 +181,13 @@ describe('adjustment and filter ops', () => {
     expect(Object.keys(FILTER_VALUES).sort()).toEqual(FILTERS.map((f) => f.name).sort())
     for (const def of FILTERS) {
       const doc = picture()
+      // Remove Scratches & Dust changes only marks: three thin lines, light on dark, dark on light
+      if (def.name === 'removeScratches')
+        for (const y of [5, 15, 25])
+          for (let x = 0; x < 40; x++) {
+            const p = doc.layers[0]!.pixels.data.subarray((y * 40 + x) * 4)
+            p.set(p[0]! + p[1]! + p[2]! < 384 ? [255, 255, 255] : [0, 0, 0])
+          }
       const before = copy(doc.layers[0]!.pixels)
       await ok(doc, [{ op: 'selectRect', x: 0, y: 0, width: 20, height: 30 }])
       await ok(doc, [{ op: def.name, ...FILTER_VALUES[def.name] }])

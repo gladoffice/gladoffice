@@ -267,7 +267,10 @@ covered: an editor's code, a template, its pictures, a font and the converter.
   network codes (`NS_ERROR_NET_…`, `NS_ERROR_OFFLINE`, `NS_ERROR_ABORT`).
 - **The user is told, in the current language.** An editor whose code did not arrive
   shows the failure panel with "The editor could not load. Check your connection and
-  try again." and Try again, never the browser's own error text; a template that did not
+  try again." and Try again, never the browser's own error text; that text goes only into
+  Copy error details (`an editor whose code failed to load shows the connection text and
+copies the browser's error`, `apps/web/tests/components/error-report-ui.test.ts`), since
+  a chunk or worker that fails to load or run in one browser looks the same; a template that did not
   arrive shows the same panel with its reason. A template that opened without some of
   its pictures says so in the editor ("Pictures that could not be downloaded: {count}.
   Check your connection and open the template again."), and so does one applied from an
