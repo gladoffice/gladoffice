@@ -611,16 +611,18 @@ export default {
     'Installato dal pacchetto .deb: le nuove versioni vengono installate dallo strumento di aggiornamento software del tuo sistema.',
   appUpdatesDebManual:
     'Installato dal pacchetto .deb: GladOffice ti segnala una nuova versione e ti dà il link per scaricarla.',
-  updateSettingTitle: 'How should GladOffice update?',
-  updateSettingMode_auto: 'Check and install automatically (recommended)',
-  updateSettingMode_notify: 'Ask me when there is a new version',
-  updateSettingLater: 'You can change this later in Download & storage › Updates.',
-  updateReadyTitle: 'GladOffice {version} is ready to update.',
-  updateReadyWhatsNew: "What's new",
-  updateReadyStopAsking: "Don't ask again",
-  updateReadyNow: 'Update now',
-  updateReadyLater: 'Later',
-  updateReadyOff: 'Updates are off. You can turn them back on in Download & storage › Updates.',
+  updateSettingTitle: 'Come vuoi aggiornare GladOffice?',
+  updateSettingMode_auto: 'Verifica e installa automaticamente (consigliato)',
+  updateSettingMode_notify: 'Chiedimi conferma quando è disponibile una nuova versione',
+  updateSettingLater:
+    'Puoi modificare questa scelta in seguito in Download e archiviazione › Aggiornamenti.',
+  updateReadyTitle: "L'aggiornamento a GladOffice {version} è pronto.",
+  updateReadyWhatsNew: 'Novità',
+  updateReadyStopAsking: 'Non chiedere più',
+  updateReadyNow: 'Aggiorna ora',
+  updateReadyLater: 'Più tardi',
+  updateReadyOff:
+    'Gli aggiornamenti sono disattivati. Puoi riattivarli in Download e archiviazione › Aggiornamenti.',
   appUpdatesStore: 'Aggiornamenti automatici tramite Microsoft Store',
   appStorageClearCached: 'Cancella modelli, caratteri, immagini e musica nella cache',
   appStorageClearCachedWithSize:
