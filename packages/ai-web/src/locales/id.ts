@@ -206,4 +206,8 @@ export default {
   copyPromptProvider: 'Salin prompt ke alat AI saya (melalui MCP)',
   help_prompt:
     'Tidak ada yang dikirim dari sini. Setiap tindakan AI menyalin prompt. Tempel prompt itu ke alat AI Anda sendiri yang terhubung ke server MCP GladOffice. Alat tersebut akan mengedit dokumen yang terbuka. Siapkan koneksi dengan menjalankan perintah “npx gladoffice setup”.',
+  problem_offline:
+    'Work fully offline is on in Settings, so nothing was sent. Turn it off to use this provider.',
+  acpProblem_offline:
+    'Work fully offline is on in Settings, so local agents do not start. Turn it off to use one.',
 } satisfies AiPanelStrings

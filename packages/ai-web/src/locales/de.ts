@@ -211,4 +211,8 @@ export default {
   copyPromptProvider: 'Prompt in mein KI-Werkzeug kopieren (über MCP)',
   help_prompt:
     'Von hier aus wird nichts gesendet. Jede KI-Aktion kopiert eine Anweisung. Fügen Sie sie in Ihr eigenes KI-Tool ein, das mit dem MCP-Server von GladOffice verbunden ist. Das Tool bearbeitet dann das geöffnete Dokument. Richten Sie die Verbindung mit dem Befehl „npx gladoffice setup“ ein.',
+  problem_offline:
+    'Work fully offline is on in Settings, so nothing was sent. Turn it off to use this provider.',
+  acpProblem_offline:
+    'Work fully offline is on in Settings, so local agents do not start. Turn it off to use one.',
 } satisfies AiPanelStrings

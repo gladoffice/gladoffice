@@ -140,6 +140,11 @@ describe('desktop agent host', () => {
       if (command === 'agent_start') throw 'refused'
     }
     await expect(desktopAgentHost.start('custom', () => {})).rejects.toThrow('refused')
+    // Work fully offline
+    answer = (command) => {
+      if (command === 'agent_start') throw 'offline'
+    }
+    await expect(desktopAgentHost.start('codex', () => {})).rejects.toThrow('offline')
     // each agent's listener is given back
     expect(app.listening('agent-message')).toBe(0)
   })

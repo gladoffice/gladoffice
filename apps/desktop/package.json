@@ -18,7 +18,7 @@
     "electron:package": "node scripts/package.mjs"
   },
   "dependencies": {
-    "@gladoffice/heavy-files": "*",
+    "@gladoffice/bridge-protocol": "*",
     "@gladoffice/web": "*",
     "electron-updater": "6.8.11"
   },

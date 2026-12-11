@@ -4,5 +4,6 @@
   "warning": "Các chương trình này chạy bằng tài khoản của bạn và có thể sửa đổi tài liệu của bạn. Chỉ cho phép các chương trình mà bạn tin cậy.",
   "allow": "Cho phép",
   "cancel": "Hủy",
-  "customAgent": "Tác nhân tùy chỉnh"
+  "customAgent": "Tác nhân tùy chỉnh",
+  "projectFolder": "GladOffice does not use your home folder, a folder above it, or a hidden folder. Pick a project folder instead."
 }

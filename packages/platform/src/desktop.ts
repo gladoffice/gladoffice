@@ -450,9 +450,11 @@ export const desktopFetch: typeof fetch = async (input, init: RequestInit = {}) 
   try {
     const request = { id, url, method, headers: [...new Headers(init.headers).entries()] }
     head = await invoke<FetchHead>('fetch_send', { request }, bytes)
-  } catch {
+  } catch (error) {
     finish()
-    throw signal?.aborted ? aborted() : unreachable()
+    if (signal?.aborted) throw aborted()
+    // Work fully offline refused it (docs/spec/desktop.md, Offline mode): the AI panel says so
+    throw error === 'offline' ? new TypeError('offline') : unreachable()
   }
   const redirected = head.status >= 300 && head.status < 400
   if (head.status < 200 || (redirected && init.redirect === 'error')) {

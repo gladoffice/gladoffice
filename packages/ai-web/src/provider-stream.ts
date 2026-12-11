@@ -50,8 +50,9 @@ export class ProviderError extends Error {
     readonly kind: ProviderErrorKind,
     message: string,
     problem?: ProviderProblem,
+    options?: ErrorOptions,
   ) {
-    super(message)
+    super(message, options)
     this.name = 'ProviderError'
     this.problem = problem ?? KIND_PROBLEM[kind]
   }

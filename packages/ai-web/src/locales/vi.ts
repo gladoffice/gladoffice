@@ -208,4 +208,8 @@ export default {
   copyPromptProvider: 'Sao chép lời nhắc vào công cụ AI của tôi (qua MCP)',
   help_prompt:
     'Không có gì được gửi từ đây. Mỗi thao tác AI sẽ sao chép một lời nhắc. Hãy dán lời nhắc vào công cụ AI riêng của bạn đã kết nối với máy chủ MCP của GladOffice. Công cụ đó sẽ chỉnh sửa tài liệu đang mở. Để thiết lập kết nối, hãy chạy lệnh “npx gladoffice setup”.',
+  problem_offline:
+    'Work fully offline is on in Settings, so nothing was sent. Turn it off to use this provider.',
+  acpProblem_offline:
+    'Work fully offline is on in Settings, so local agents do not start. Turn it off to use one.',
 } satisfies AiPanelStrings

@@ -144,6 +144,8 @@ export const en = {
   problem_server: 'The provider had a problem on its side. Try again in a moment.',
   problem_unreachable:
     'The provider could not be reached. Check your connection and the address. Some services do not accept requests from web pages.',
+  problem_offline:
+    'Work fully offline is on in Settings, so nothing was sent. Turn it off to use this provider.',
   problem_unreachableDesktop:
     'The provider could not be reached. Check your connection and the address in AI settings.',
   problem_connectionLost:
@@ -174,6 +176,8 @@ export const en = {
   acpProblem_noConnector:
     'The agent cannot reach GladOffice: the connector is not set up. See AI settings.',
   acpProblem_start: 'The agent did not start or did not answer.',
+  acpProblem_offline:
+    'Work fully offline is on in Settings, so local agents do not start. Turn it off to use one.',
   acpProblem_login: 'The agent needs a login. Log in in a terminal, then try again:',
   acpProblem_exited: 'The agent stopped unexpectedly. Try again.',
   acpProblem_refused: 'The agent refused the request.',

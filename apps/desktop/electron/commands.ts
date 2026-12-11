@@ -139,8 +139,10 @@ export const COMMANDS: Readonly<Record<string, Command>> = {
   keychain_get: { ...shell, args: { name: text(128) } },
   keychain_set: { ...shell, args: { name: text(128), secret: text(4096) } },
   keychain_delete: { ...shell, args: { name: text(128) } },
-  // fetch (the core checks the URL's scheme and every header again)
+  // fetch (the core checks the URL's scheme and every header again; the main process holds
+  // it while offline, agent-guard.ts)
   fetch_send: {
+    electron: true,
     args: {
       request: record({
         id,
@@ -180,8 +182,9 @@ export const COMMANDS: Readonly<Record<string, Command>> = {
   bridge_send: { ...shell, body: true },
   // local agents (the core admits only an agent the user's settings tick)
   agent_probe: { ...shell },
-  agent_start: { ...shell, args: { entry: text(256) } },
-  agent_send: { ...shell, args: { agent: id, line: text(64 * 1024 * 1024) } },
+  // the main process asks the user before the addon starts or answers (agent-guard.ts)
+  agent_start: { ...shell, electron: true, args: { entry: text(256) } },
+  agent_send: { ...shell, electron: true, args: { agent: id, line: text(16 * 1024 * 1024) } },
   agent_stop: { ...shell, args: { agent: id } },
   agent_settings_get: { ...shell },
   agent_settings_set: {

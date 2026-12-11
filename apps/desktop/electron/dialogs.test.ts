@@ -16,6 +16,7 @@ function setup(picked: { canceled: boolean; filePaths?: string[]; filePath?: str
       canceled: picked.canceled,
       filePath: picked.filePath ?? '',
     })),
+    showMessageBox: vi.fn(async (_window: unknown, _options: unknown) => ({ response: 0 })),
   }
   const addon = {
     dialogStart: vi.fn((): string | null => '/home/a/Documents'),
@@ -24,7 +25,12 @@ function setup(picked: { canceled: boolean; filePaths?: string[]; filePath?: str
     filesPicked: vi.fn(),
     folderPicked: vi.fn(),
   }
-  return { dialog, addon, commands: dialogCommands(dialog as never, addon, () => window) }
+  const folders = { home: '/home/a', refusal: 'Pick a project folder instead' }
+  return {
+    dialog,
+    addon,
+    commands: dialogCommands(dialog as never, addon, () => window, folders),
+  }
 }
 
 describe('the system dialogs', () => {
@@ -81,6 +87,32 @@ describe('the system dialogs', () => {
     await commands.pick_folder(null)
     expect(addon.folderDialogStart).toHaveBeenCalledTimes(1)
     expect(dialog.showOpenDialog.mock.calls[1]![1]).toMatchObject({ defaultPath: undefined })
+  })
+
+  it('a picked folder is refused when it is the root, home or above it, or hidden', async () => {
+    for (const folder of [
+      '/',
+      '/home',
+      '/home/a',
+      '/home/a/',
+      '/home/a/.ssh',
+      '/home/a/.config/x',
+      '/home/a/Library',
+      '/home/a/AppData/Roaming',
+    ]) {
+      const { dialog, addon, commands } = setup({ canceled: false, filePaths: [folder] })
+      expect(await commands.pick_folder(null), folder).toBeNull()
+      expect(addon.folderPicked, folder).not.toHaveBeenCalled()
+      expect(dialog.showMessageBox, folder).toHaveBeenCalledWith(
+        window,
+        expect.objectContaining({ message: 'Pick a project folder instead' }),
+      )
+    }
+    for (const folder of ['/home/a/Projects', '/home/a/Projects/site', '/d/history', '/home/ab']) {
+      const { addon, commands } = setup({ canceled: false, filePaths: [folder] })
+      expect(await commands.pick_folder(null), folder).toBe(folder)
+      expect(addon.folderPicked).toHaveBeenCalledWith(folder)
+    }
   })
 })
 

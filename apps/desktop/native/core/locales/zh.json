@@ -4,5 +4,6 @@
   "warning": "这些程序会使用你的账号运行，并可修改你的文档。请仅允许你信任的程序运行。",
   "allow": "允许",
   "cancel": "取消",
-  "customAgent": "自定义智能体"
+  "customAgent": "自定义智能体",
+  "projectFolder": "GladOffice does not use your home folder, a folder above it, or a hidden folder. Pick a project folder instead."
 }

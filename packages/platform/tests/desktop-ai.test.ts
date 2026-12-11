@@ -184,6 +184,18 @@ describe('desktop fetch', () => {
     )
   })
 
+  it('says when Work fully offline refused the request', async () => {
+    fakeDesktop((command) => {
+      // the preload rejects with the main process's text
+      if (command === 'fetch_send') throw 'offline'
+      throw new Error(command)
+    })
+    const init = { method: 'POST', body: '{}' }
+    await expect(desktopFetch('https://api.example.com/v1', init)).rejects.toThrow(
+      new TypeError('offline'),
+    )
+  })
+
   it('sends a byte body as it is, as a PDF timestamp request needs', async () => {
     fakeDesktop((command) => {
       if (command === 'fetch_send') return { status: 200, statusText: 'OK', headers: [] }

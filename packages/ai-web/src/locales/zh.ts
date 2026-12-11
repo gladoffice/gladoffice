@@ -186,4 +186,8 @@ export default {
   copyPromptProvider: '将提示词复制到我的AI工具（通过MCP）',
   help_prompt:
     '这里不会发送任何内容。每次使用AI功能都会复制一条提示词。将提示词粘贴到你自己的AI工具中（需事先连接到GladOffice的MCP服务器）。该工具会编辑当前打开的文档。请运行命令“npx gladoffice setup”来设置连接。',
+  problem_offline:
+    'Work fully offline is on in Settings, so nothing was sent. Turn it off to use this provider.',
+  acpProblem_offline:
+    'Work fully offline is on in Settings, so local agents do not start. Turn it off to use one.',
 } satisfies AiPanelStrings

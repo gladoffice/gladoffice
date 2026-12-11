@@ -15,6 +15,9 @@ export function isAppUrl(url: string): boolean {
   }
 }
 
+/** A download the page itself made (`downloadFile`'s object URL), never an embed's. */
+export const isAppDownload = (url: string) => url.startsWith(`blob:${APP_ORIGIN}/`)
+
 const PERMISSIONS = new Set(['clipboard-sanitized-write', 'fullscreen', 'local-fonts', 'media'])
 
 /**

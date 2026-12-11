@@ -207,4 +207,8 @@ export default {
   copyPromptProvider: 'Prompt naar mijn AI-hulpmiddel kopiëren (via MCP)',
   help_prompt:
     'Van hieruit wordt niets verzonden. Bij elke AI-actie wordt een prompt gekopieerd. Plak de prompt in je eigen AI-tool die met de MCP-server van GladOffice is verbonden. Die tool bewerkt vervolgens het geopende document. Stel de verbinding in met het commando ‘npx gladoffice setup’.',
+  problem_offline:
+    'Work fully offline is on in Settings, so nothing was sent. Turn it off to use this provider.',
+  acpProblem_offline:
+    'Work fully offline is on in Settings, so local agents do not start. Turn it off to use one.',
 } satisfies AiPanelStrings

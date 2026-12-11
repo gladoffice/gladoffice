@@ -2,18 +2,24 @@
 // The system dialogs run in the main process, so the addon records what the user picked
 // (docs/spec/desktop-file-access.md) and chooses where they start (docs/spec/desktop.md,
 // Dialog start folder).
-import { join } from 'node:path'
+import { realpathSync } from 'node:fs'
+import { dirname, join, sep } from 'node:path'
 import type { BrowserWindow, Dialog, MessageBoxOptions } from 'electron'
 import type { Addon, Confirmation } from './addon'
 
 type Filter = { name: string; extensions: string[] }
-type Dialogs = Pick<Dialog, 'showOpenDialog' | 'showSaveDialog'>
+type Dialogs = Pick<Dialog, 'showOpenDialog' | 'showSaveDialog' | 'showMessageBox'>
 type Picks = Pick<
   Addon,
   'dialogStart' | 'plainName' | 'folderDialogStart' | 'filesPicked' | 'folderPicked'
 >
 
-export function dialogCommands(dialog: Dialogs, addon: Picks, window: () => BrowserWindow) {
+export function dialogCommands(
+  dialog: Dialogs,
+  addon: Picks,
+  window: () => BrowserWindow,
+  folders: { home: string | null; refusal: string },
+) {
   return {
     async pick_open_files(multiple: boolean | null, filters: Filter[]): Promise<string[]> {
       const { canceled, filePaths } = await dialog.showOpenDialog(window(), {
@@ -54,10 +60,47 @@ export function dialogCommands(dialog: Dialogs, addon: Picks, window: () => Brow
       })
       const folder = canceled ? undefined : filePaths[0]
       if (!folder) return null
+      if (refusedFolder(real(folder), folders.home && real(folders.home))) {
+        await dialog.showMessageBox(window(), {
+          type: 'warning',
+          message: folders.refusal,
+          noLink: true,
+        })
+        return null
+      }
       addon.folderPicked(folder)
       return folder
     },
   }
+}
+
+const real = (path: string) => {
+  try {
+    return realpathSync.native(path)
+  } catch {
+    return path
+  }
+}
+
+/**
+ * A folder grant takes everything below it and is kept (desktop-file-access.md, Granted
+ * paths): never the root, home or above it, or a hidden folder.
+ */
+function refusedFolder(folder: string, home: string | null): boolean {
+  const fold = (path: string) => {
+    const bare = path.length > 1 ? path.replace(/[\\/]+$/, '') : path
+    return process.platform === 'linux' ? bare : bare.toLowerCase()
+  }
+  const at = fold(folder)
+  if (dirname(at) === at || at.split(/[\\/]/).some((name) => name.startsWith('.'))) return true
+  if (!home) return false
+  const within = (parent: string) => at === parent || at.startsWith(parent + sep)
+  const own = fold(home)
+  return (
+    at === own ||
+    own.startsWith(at + sep) ||
+    [fold(join(home, 'AppData')), fold(join(home, 'Library'))].some(within)
+  )
 }
 
 /**

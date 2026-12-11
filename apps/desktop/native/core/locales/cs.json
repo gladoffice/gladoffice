@@ -4,5 +4,6 @@
   "warning": "Tyto programy poběží pod vaším účtem a mohou měnit vaše dokumenty. Povolte pouze programy, kterým důvěřujete.",
   "allow": "Povolit",
   "cancel": "Zrušit",
-  "customAgent": "Vlastní agent"
+  "customAgent": "Vlastní agent",
+  "projectFolder": "GladOffice does not use your home folder, a folder above it, or a hidden folder. Pick a project folder instead."
 }
