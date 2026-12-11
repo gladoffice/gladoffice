@@ -3,6 +3,22 @@ use super::*;
 use crate::native::{decode_frame, encode_frame};
 
 const GOLDEN: &str = include_str!("sheets_golden.json");
+/// The day the golden file was written, as a sheet's serial number: its TODAY() cell holds
+/// that day, while the native engine answers the day the test runs.
+const GOLDEN_DAY: f64 = 46366.0;
+
+/// A TODAY() cell: the golden file's day against a day near now (time zones apart).
+fn today_cell(native: &Value, wasm: &Value) -> bool {
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap()
+        .as_secs() as f64;
+    let today = now / 86_400.0 + 25_569.0;
+    wasm["number"].as_f64() == Some(GOLDEN_DAY)
+        && native["number"]
+            .as_f64()
+            .is_some_and(|day| (day - today).abs() < 2.0)
+}
 
 fn repo(path: &str) -> Vec<u8> {
     let root = concat!(env!("CARGO_MANIFEST_DIR"), "/../../../../");
@@ -89,6 +105,7 @@ fn floats(value: &Value) -> Value {
 /// The first path where two answers differ, for a readable failure.
 fn first_difference(path: &str, a: &Value, b: &Value) -> Option<String> {
     match (a, b) {
+        (Value::Object(_), Value::Object(_)) if today_cell(a, b) => None,
         (Value::Object(x), Value::Object(y)) => {
             for key in x.keys().chain(y.keys()) {
                 let (u, v) = (

@@ -47,7 +47,12 @@ describe('timestamp servers over http', () => {
   it('the web app refuses every http timestamp server before any request', async () => {
     const fetcher = sent();
     await expect(
-      requestTimestamp(signature, 'http://timestamp.digicert.com', ROOTS, fetcher as unknown as typeof fetch),
+      requestTimestamp(
+        signature,
+        'http://timestamp.digicert.com',
+        ROOTS,
+        fetcher as unknown as typeof fetch,
+      ),
     ).rejects.toThrow('must use HTTPS');
     expect(fetcher).not.toHaveBeenCalled();
   });

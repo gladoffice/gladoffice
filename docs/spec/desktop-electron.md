@@ -494,7 +494,8 @@ languages are set`, `Add to Dictionary adds the trimmed word`),
 text get the spelling highlight`, `the word at the caret is not marked while it is typed`,
 `only blocks near the window are read`, `no spelling marks without the desktop checker`, `a suggestion replaces the word as one
 undoable edit`, `the spelling entries lead the context menu with Add to Dictionary and the
-languages`).
+languages`), `e2e/desktop/spell.spec.ts` (`spelling on Linux: the commands answer, no
+language is set and every word is accepted`).
 
 ## Loading code under the app scheme
 
