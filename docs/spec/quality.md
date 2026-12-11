@@ -1222,6 +1222,30 @@ preview worker, within its gzip budget`.
   `splits jscpd's figures into code and CSS`, `fails only past a limit and names it`,
   `lists the largest clones first`.
 - **Sheets style writes keep formulas** (owner, 2026-12-08: a review finding a tool can decide becomes a check). `bun run check:sheets-style-writes` (`tools/check-sheets-style-writes.mjs`, in CI and `test:affected`) refuses, in `apps/sheets/src` (Svelte markup expressions included), a Univer `setValue` whose argument has `s` as its only key and a `setValues` holding such a cell: the write rewrites the cell and Univer drops its formula (found twice on 2026-12-08). Style goes through the facade's style setters or `setRangeStyleKey`; the script's `ALLOWED` list holds the known sites with a reason and only shrinks. Acceptance (`tools/tests/check-sheets-style-writes.test.mjs`): `refuses setValue and setValues cells that carry only a style`, `allows writes that carry a value or formula, and style setters`, `the tree passes`.
+- **Blocked storage** (2026-12-11: Docs and Sheets crashed at start with only localStorage
+  blocked). Where the browser refuses site data, reading `localStorage` or `sessionStorage`
+  throws a SecurityError, and so does `typeof localStorage`; IndexedDB may still work, so the
+  app opens. A preference goes through `@gladoffice/platform/local-pref` (`readLocalPref`,
+  `writeLocalPref`, `removeLocalPref`; `localStore()` for code that takes a storage, none when
+  blocked), which reads blocked storage as unset and keeps a write for the visit; any other
+  read of either global sits inside the `try` block of a try statement in the same function.
+  `bun run check:storage-access` (`tools/check-storage-access.mjs`, in CI and
+  `test:affected`) reads the scripts of own `.ts`, `.tsx`, `.js`, `.mjs` and `.svelte` files
+  under `apps/` and `packages/` (no engines, no tests, no strings) with the TypeScript parser;
+  the files with uses outside a try are in `tools/storage-access-allowlist.json` with a count
+  and a reason, and the list only shrinks. Acceptance:
+  - `packages/platform/tests/local-pref.test.ts`:
+    `blocked or missing localStorage reads as unset and a write is no error`;
+  - `apps/docs/tests/paste-options.test.ts`:
+    `blocked localStorage reads keep-source and a choice is not an error`;
+  - `apps/sheets/tests/blocked-storage.test.ts`:
+    `the status bar shows the default statistics and a change is kept for the visit`,
+    `saving as CSV asks about the text format instead of failing`,
+    `find history starts empty and a query is kept for the visit`;
+  - `tools/tests/check-storage-access.test.mjs`:
+    `a storage read outside a try block is counted, typeof included`,
+    `a read inside a try block, a type, a property name or a string is fine`,
+    `the allowlist holds a count that may only shrink`.
 - **Delete promptly.** `bun run check:dead-code` (knip, configured in `knip.ts`) runs
   in CI and fails on unused files, exports, types and dependencies. The engine packages
   are analysed for their imports but never reported. knip reads no workspace tsconfig

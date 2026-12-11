@@ -55,6 +55,7 @@ import {
 } from './pivot-actions'
 import { type VisualActionContext } from './visual-actions'
 import { goToReference as goToReferenceImpl, type DataToolsContext } from './data-tools-actions'
+import { localStore } from '@gladoffice/platform/local-pref'
 import {
   readStatusBarFuncs,
   toggleStatusBarFunc,
@@ -193,7 +194,7 @@ export function App({
   /// Zoom of the active sheet in percent, echoed by the status-bar slider.
   const [zoomPercent, setZoomPercent] = useState(100)
   const [statusBarFuncs, setStatusBarFuncs] = useState<readonly StatusBarFunc[]>(() =>
-    readStatusBarFuncs(localStorage),
+    readStatusBarFuncs(localStore()),
   )
   const statusBarFuncsRef = useRef(statusBarFuncs)
   const statusBarStatsFilterRef = useRef<StatusBarStatsFilter | null>(null)
@@ -201,7 +202,7 @@ export function App({
     const next = toggleStatusBarFunc(statusBarFuncsRef.current, func)
     statusBarFuncsRef.current = next
     setStatusBarFuncs(next)
-    writeStatusBarFuncs(localStorage, next)
+    writeStatusBarFuncs(localStore(), next)
     statusBarStatsFilterRef.current?.refresh()
   }
   const [selectionFormat, setSelectionFormat] = useState<SelectionFormat | null>(null)

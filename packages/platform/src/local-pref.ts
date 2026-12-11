@@ -20,6 +20,15 @@ export function writeLocalPref(key: string, value: string): void {
   }
 }
 
+/** This origin's localStorage for code that takes a storage, or none where it is blocked. */
+export function localStore(): Storage | undefined {
+  try {
+    return ('localStorage' in globalThis && globalThis.localStorage) || undefined
+  } catch {
+    return undefined
+  }
+}
+
 /** Removes a preference (back to its default); without storage nothing changes. */
 export function removeLocalPref(key: string): void {
   try {

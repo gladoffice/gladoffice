@@ -1,0 +1,22 @@
+{
+  "apps/styles-site/src/components/Browse.svelte": {
+    "count": 1,
+    "why": "a factory that readOpen and writeOpen call inside their try"
+  },
+  "apps/web/src/lib/offline-files.ts": {
+    "count": 2,
+    "why": "factories that read() calls inside its try"
+  },
+  "apps/web/src/settings/transfer-app.ts": {
+    "count": 1,
+    "why": "read on use by Export and Import settings, which report a failure"
+  },
+  "packages/i18n/src/ocr-languages.ts": {
+    "count": 2,
+    "why": "the default factory, called inside a try by both functions"
+  },
+  "packages/platform/src/mobile.ts": {
+    "count": 1,
+    "why": "the default factory, called inside a try"
+  }
+}

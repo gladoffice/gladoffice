@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { readLocalPref, writeLocalPref } from '@gladoffice/platform/local-pref'
 import {
   DEFAULT_AI_PANEL_PREFS,
   aiPanelZoom,
@@ -42,11 +43,11 @@ export function aiPanelWidthAtPointer(clientX: number): number {
  */
 export function aiPanelInitiallyOpen(storageKey: string): boolean {
   if (!current.openInNewDocs) return false
-  return localStorage.getItem(storageKey) !== '0'
+  return readLocalPref(storageKey) !== '0'
 }
 
 /** Persist the panel state for `aiPanelInitiallyOpen`; a no-op while the setting is off so the memory survives */
 export function rememberAiPanelOpen(storageKey: string, open: boolean): void {
   if (!current.openInNewDocs) return
-  localStorage.setItem(storageKey, open ? '1' : '0')
+  writeLocalPref(storageKey, open ? '1' : '0')
 }

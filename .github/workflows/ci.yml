@@ -96,6 +96,11 @@ jobs:
       - name: Check native controls
         run: bun run check:native-controls
 
+      # Blocked site data makes reading localStorage throw: preferences go through
+      # local-pref, other reads sit in a try (docs/spec/quality.md, Code).
+      - name: Check storage access
+        run: bun run check:storage-access
+
       # A style-only setValue/setValues in Sheets drops the cell formula
       # (docs/spec/quality.md, Code).
       - name: Check Sheets style writes keep formulas

@@ -99,6 +99,7 @@ test('planChecks runs tests and typechecks of touched workspaces and their depen
     'bun run check:duplicates',
     'bun run check:shortcut-notation',
     'bun run check:native-controls',
+    'bun run check:storage-access',
     'bun run check:coverage-map',
   ])
   assert.deepEqual(plan.e2e, ['e2e/web/music.spec.ts', 'e2e/web/score-import.spec.ts'])

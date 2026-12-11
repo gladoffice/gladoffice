@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
+import { readLocalPref, writeLocalPref } from '@gladoffice/platform/local-pref'
 /**
  * Paste options for foreign (non-ProseMirror) HTML payloads: web pages, Word,
  * mail clients. Plain Ctrl+V keeps the source formatting (Word's factory
@@ -39,13 +40,12 @@ const MODE_KEY = 'gladoffice.docs.pasteFromOtherApps'
 /** The user's default mode for pasting from other programs (Word's
  *  "Pasting from other programs" option; factory default = keep source). */
 export function defaultPasteMode(): PasteMode {
-  // no storage outside a browser (the CLI): the factory default
-  const stored = typeof localStorage === 'undefined' ? null : localStorage.getItem(MODE_KEY)
+  const stored = readLocalPref(MODE_KEY)
   return stored === 'merge' || stored === 'text' ? stored : 'source'
 }
 
 export function setDefaultPasteMode(mode: PasteMode): void {
-  if (typeof localStorage !== 'undefined') localStorage.setItem(MODE_KEY, mode)
+  writeLocalPref(MODE_KEY, mode)
 }
 
 // ── per-paste handshake ────────────────────────────────────────────────────
