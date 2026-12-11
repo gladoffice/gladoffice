@@ -83,3 +83,30 @@ test('Docs context menu keyboard routes field editing and safe links', async ({ 
   await expect(content.locator('a[href="#Here"]')).toHaveCount(0)
   await expect(content).toContainText('Go to target')
 })
+
+test('Docs context menu shows the focus ring only when opened from the keyboard, inside the item', async ({
+  page,
+}) => {
+  const { frame, content } = await openDocument(page)
+  const menu = frame.locator('.ctx-menu')
+  const ringed = menu.locator('.ctx-item:focus-visible')
+  const target = content.getByText('Link target', { exact: true })
+  await target.click({ button: 'right' })
+  await expect(menu).toBeFocused()
+  await expect(ringed).toHaveCount(0)
+  await page.keyboard.press('ArrowDown')
+  await expect(ringed).toHaveCount(1)
+  await page.keyboard.press('Escape')
+  await expect(menu).toHaveCount(0)
+
+  await target.click()
+  await page.keyboard.press('Shift+F10')
+  const first = await menu.locator('.ctx-item:not(:disabled)').first().getAttribute('data-menu-id')
+  await expect(ringed).toHaveAttribute('data-menu-id', first ?? '')
+  // drawn inside the item, so the menu's scroll box cannot clip it
+  await expect(ringed).toHaveCSS('outline-style', 'solid')
+  await expect(ringed).toHaveCSS('outline-offset', '-2px')
+  const [item, box] = await Promise.all([ringed.boundingBox(), menu.boundingBox()])
+  expect(item!.x).toBeGreaterThanOrEqual(box!.x)
+  expect(item!.x + item!.width).toBeLessThanOrEqual(box!.x + box!.width)
+})

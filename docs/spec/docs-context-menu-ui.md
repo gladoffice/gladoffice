@@ -40,8 +40,11 @@ its synchronous callback. Old menu nodes and disposed callbacks cannot act again
 Pending clipboard reads cannot act on a different target or after cancellation;
 rejected clipboard promises do not leak errors.
 
-Mouse hover and touch/click open submenus. Keyboard opening focuses the first
-enabled visible entry; Up/Down, Home/End and locale-aware typeahead navigate the
+Mouse hover and touch/click open submenus. Keyboard opening (Shift+F10, the Menu key)
+focuses the first enabled visible entry with the focus ring; a menu opened with the mouse
+holds the focus itself and shows no ring until Down (the first entry) or Up (the last)
+picks an entry. The ring is the shared one drawn inset, so the menu's edges never clip
+it. Up/Down, Home/End and locale-aware typeahead navigate the
 current menu. Enter/Space activate. Forward/Back arrows open/close submenus with
 RTL direction respected. Escape closes the submenu first, then the main menu;
 composition keystrokes are ignored. Focus returns to the captured editor after
@@ -78,6 +81,9 @@ Acceptance criteria:
 - `Svelte context menu discards late clipboard work`
 - `Svelte context menu starts a new session for each opening, even at the same spot`
 - `Svelte context menu supports keyboard, touch and viewport placement`
+- `Svelte context menu opened with the mouse focuses no entry until an arrow key`
+- `Docs context menu shows the focus ring only when opened from the keyboard, inside the item`
+  (`e2e/web/docs-context-menu.spec.ts`)
 - `Svelte context menu reclamps measured growth and submenus and releases observers`
 - `Svelte context menu preserves focused entries in all 21 languages`
 - `Svelte context menu closes once and releases editor and window listeners`

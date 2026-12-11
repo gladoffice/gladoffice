@@ -662,7 +662,7 @@ it.each(['selection', 'document', 'editor', 'documentKey', 'subeditor', 'destroy
 
 it('Svelte context menu supports keyboard, touch and viewport placement', async () => {
   const editor = makeEditor()
-  const view = render(editor)
+  const view = render(editor, { menu: { x: 20, y: 20, keyboard: true } })
   await settle()
   expect(document.activeElement).toBe(item(view.target, 'paste'))
   key(document.activeElement!, 'End')
@@ -676,6 +676,21 @@ it('Svelte context menu supports keyboard, touch and viewport placement', async 
   key(document.activeElement!, 'Escape')
   expect(view.close).toHaveBeenCalledOnce()
   expect(document.activeElement).toBe(editor.view.dom)
+})
+
+it('Svelte context menu opened with the mouse focuses no entry until an arrow key', async () => {
+  const editor = makeEditor()
+  const view = render(editor, { menu: { x: 20, y: 20 } })
+  await settle()
+  const menu = view.target.querySelector('.ctx-menu')
+  expect(document.activeElement).toBe(menu)
+  key(menu!, 'ArrowDown')
+  expect(document.activeElement).toBe(item(view.target, 'paste'))
+  ;(menu as HTMLElement).focus()
+  key(menu!, 'ArrowUp')
+  expect(document.activeElement).toBe(item(view.target, 'comment'))
+  key(document.activeElement!, 'Escape')
+  expect(view.close).toHaveBeenCalledOnce()
 })
 
 it('Svelte context menu reclamps measured growth and submenus and releases observers', async () => {
