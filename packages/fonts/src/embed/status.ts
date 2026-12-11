@@ -13,7 +13,6 @@ import {
   normaliseName,
   probeDeviceFonts,
 } from '../device'
-import { deviceFaceFile, hasNativeFontReader } from '../device-faces'
 import { HOSTED, MATH_FAMILY } from '../hosted'
 import { substituteFor } from '../substitution'
 import { isGenericFamily } from '../picker'
@@ -77,11 +76,9 @@ async function deviceStatus(family: string): Promise<EmbedStatus | null> {
   // a granted list names its families: no file is read for a status
   const listed = await grantedDeviceFonts()
   if (listed?.some((font) => sameFamily(font.family, family))) return 'device'
-  if (hasNativeFontReader() && (await deviceFaceFile(family, false, false))) return 'device'
   const [installed] = await probeDeviceFonts([family])
   if (!installed) return null
-  if (canListAllDeviceFonts()) return 'no-access'
-  return hasNativeFontReader() ? null : 'no-browser-access'
+  return canListAllDeviceFonts() ? 'no-access' : 'no-browser-access'
 }
 
 /**

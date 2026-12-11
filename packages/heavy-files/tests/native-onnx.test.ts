@@ -60,7 +60,7 @@ function echoRuntime() {
 afterEach(() => {
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
-  delete (globalThis as { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__
+  vi.doUnmock('@gladoffice/platform/native-compute')
 })
 
 describe('native ONNX session', () => {
@@ -220,14 +220,22 @@ describe('the page serves a worker its native calls', () => {
   async function inApp(providers: string[], unorm8?: boolean) {
     vi.resetModules()
     let session = 0
-    const invoke = vi.fn(async (cmd: string, _args?: unknown, _options?: unknown) =>
-      cmd === 'native_caps'
-        ? { version: 1, onnx: { providers, unorm8 }, sheets: false, libreoffice: null }
-        : cmd === 'native_onnx_load'
-          ? json({ session: ++session, provider: 'cuda', inputs: [], outputs: [] }).buffer
-          : new Uint8Array([5, 6]).buffer,
+    // the desktop app's native compute (its compute port, platform's native-compute.ts)
+    const invoke = vi.fn(async (cmd: string, _bytes?: Uint8Array, _meta?: unknown) =>
+      cmd === 'native_onnx_load'
+        ? json({ session: ++session, provider: 'cuda', inputs: [], outputs: [] })
+        : new Uint8Array([5, 6]),
     )
-    ;(globalThis as { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__ = { invoke }
+    vi.doMock('@gladoffice/platform/native-compute', async (load) => ({
+      ...(await load<typeof import('@gladoffice/platform/native-compute')>()),
+      nativeCaps: async () => ({
+        version: 1,
+        onnx: { providers, unorm8 },
+        sheets: false,
+        libreoffice: null,
+      }),
+      invokeNative: invoke,
+    }))
     const { serveNativeOnnx: serve } = await import('../src/native-page')
     const posted: { type: string; port: MessagePort | null; unorm8?: boolean }[] = []
     const terminated = vi.fn()
@@ -264,13 +272,7 @@ describe('the page serves a worker its native calls', () => {
     const released = () =>
       invoke.mock.calls
         .filter(([cmd]) => cmd === 'native_onnx_release')
-        .map(([, , options]) =>
-          JSON.parse(
-            decodeURIComponent(
-              (options as { headers: Record<string, string> }).headers['x-native-meta']!,
-            ),
-          ),
-        )
+        .map(([, , meta]) => meta)
     expect(released()).toEqual([{ session: 2 }])
     page.dispatchEvent(new Event('pagehide'))
     await vi.waitFor(() =>
@@ -297,7 +299,7 @@ describe('the page serves a worker its native calls', () => {
       })
     expect(await call(1, 'native_onnx_run')).toEqual({ id: 1, bytes: new Uint8Array([5, 6]) })
     expect(invoke).toHaveBeenLastCalledWith('native_onnx_run', new Uint8Array([1]), {
-      headers: { 'x-native-meta': encodeURIComponent('{"session":3}') },
+      session: 3,
     })
     expect((await call(2, 'native_sheets_load')).error).toMatch(/not an ONNX command/)
     port.close()

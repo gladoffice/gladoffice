@@ -31,11 +31,7 @@ const contentPages = (): string | undefined => import.meta.env.GLADOFFICE_USERCO
 
 /** the content origin for this app */
 export function contentOrigin(): string {
-  const shell = appIpc()?.shell
-  // Tauri serves custom schemes as http://<scheme>.localhost on Windows and Android
-  if (shell === 'tauri' && /Windows|Android/.test(globalThis.navigator?.userAgent ?? ''))
-    return 'http://gladoffice-content.localhost'
-  if (shell) return 'gladoffice-content://localhost'
+  if (appIpc()) return 'gladoffice-content://localhost'
   const { protocol, hostname, port } = globalThis.location
   // a local app (this machine, or a preview on the LAN by its address): its own scheme and
   // host, ten ports up

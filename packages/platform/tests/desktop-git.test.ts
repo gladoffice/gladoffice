@@ -3,6 +3,7 @@
 import { expect, it } from 'vitest'
 import { desktopPlatformOptions } from '../src/desktop'
 import { desktopGitFolder, unframeFiles } from '../src/desktop-git'
+import { fakeElectron, removeFakeElectron } from './fake-electron'
 
 const frame = (files: [string, string][]) => {
   const out: number[] = []
@@ -67,13 +68,10 @@ it('the folder dialog starts where the document is', async () => {
 
 it('the desktop platform loads the git-folder calls on first use and forwards them', async () => {
   const calls: unknown[][] = []
-  ;(globalThis as Record<string, unknown>).__TAURI_INTERNALS__ = {
-    async invoke(command: string, args: unknown, options?: { headers?: Record<string, string> }) {
-      calls.push(options?.headers ? [command, args, options.headers] : [command, args])
-      return (command === 'git_folders' ? ['/w'] : null) as unknown
-    },
-    transformCallback: () => 0,
-  }
+  fakeElectron((command, args, body) => {
+    calls.push(body ? [command, args, body] : [command, args])
+    return command === 'git_folders' ? ['/w'] : null
+  })
   try {
     const git = desktopPlatformOptions().gitFolder!
     // every call the native host has, none more
@@ -85,10 +83,10 @@ it('the desktop platform loads the git-folder calls on first use and forwards th
     expect(await git.folderOf('/w/a.svg')).toBeNull()
     expect(calls).toEqual([
       ['git_folders', undefined],
-      ['git_commit', new Uint8Array(), { path: '%2Fw%2Fa.svg', message: 'Start' }],
+      ['git_commit', { path: '/w/a.svg', message: 'Start' }, new Uint8Array()],
       ['git_folder_of', { path: '/w/a.svg' }],
     ])
   } finally {
-    delete (globalThis as Record<string, unknown>).__TAURI_INTERNALS__
+    removeFakeElectron()
   }
 })

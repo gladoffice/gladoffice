@@ -1,39 +1,27 @@
 // SPDX-License-Identifier: Apache-2.0
-// The desktop app's agent host over a fake `__TAURI_INTERNALS__` (docs/spec/ai-acp.md,
-// Agent host messages): the `agent_*` commands and the channel each agent talks on.
+// The desktop app's agent host over a fake Electron preload (docs/spec/ai-acp.md, Agent
+// host messages): the `agent_*` commands and the `agent-message` event each agent talks on.
 import { afterEach, describe, expect, it } from 'vitest'
 import { createPlatform } from '../src/platform'
 import { desktopFrameOptions, desktopPlatformOptions } from '../src/desktop'
 import { desktopAgentHost } from '../src/desktop-agent-host'
 import type { AgentHostEvent } from '../src/types'
+import { fakeElectron, removeFakeElectron, type FakeElectron } from './fake-electron'
 
 const calls: { command: string; args: Record<string, unknown> }[] = []
-const callbacks = new Map<number, (event: unknown) => void>()
-const unregistered: number[] = []
 let answer: (command: string, args: Record<string, unknown>) => unknown = () => null
+let app: FakeElectron
 
 function fakeDesktop() {
-  ;(globalThis as Record<string, unknown>).__TAURI_INTERNALS__ = {
-    async invoke(command: string, args: Record<string, unknown>) {
-      calls.push({ command, args })
-      return answer(command, args)
-    },
-    transformCallback(callback: (event: unknown) => void) {
-      callbacks.set(callbacks.size + 1, callback)
-      return callbacks.size
-    },
-    unregisterCallback(id: number) {
-      unregistered.push(id)
-    },
-  }
+  app = fakeElectron((command, args) => {
+    calls.push({ command, args: args! })
+    return answer(command, args!)
+  })
 }
 
 afterEach(() => {
-  delete (globalThis as Record<string, unknown>).__TAURI_INTERNALS__
-  delete (globalThis as Record<string, unknown>).__GLADOFFICE_MOBILE__
+  removeFakeElectron()
   calls.length = 0
-  callbacks.clear()
-  unregistered.length = 0
   answer = () => null
 })
 
@@ -89,28 +77,24 @@ describe('desktop agent host', () => {
     answer = () => Promise.reject('disk full')
     await expect(desktopAgentHost.settings!.save(settings)).rejects.toThrow(/^failed$/)
 
-    let channel = 0
-    answer = (command, args) => {
+    answer = (command) => {
       if (command !== 'agent_start') return null
-      channel = Number(String(args.channel).replace('__CHANNEL__:', ''))
       // a line the agent wrote before start answered
-      callbacks.get(channel)!({ index: 0, message: line('{"early":1}') })
+      app.emit('agent-message', { agent: 'a1', index: 0, message: line('{"early":1}') })
       return { agent: 'a1', cwd: '/data/agent-work', mcp: MCP }
     }
     const events: AgentHostEvent[] = []
     const agent = await desktopAgentHost.start('codex', (event) => events.push(event))
     expect(agent).toMatchObject({ cwd: '/data/agent-work', mcp: MCP })
-    expect(calls.at(-1)).toMatchObject({
-      command: 'agent_start',
-      args: { entry: 'codex', channel: `__CHANNEL__:${channel}` },
-    })
+    expect(calls.at(-1)).toEqual({ command: 'agent_start', args: { entry: 'codex' } })
     // held until the caller has the agent
     expect(events).toEqual([])
     await new Promise((resolve) => setTimeout(resolve, 0))
     expect(events).toEqual([{ type: 'line', line: '{"early":1}' }])
 
-    // out of order: the channel puts them back in order
-    const send = callbacks.get(channel)!
+    // out of order: the channel puts them back in order; another agent's are not this one's
+    const send = (event: object) => app.emit('agent-message', { agent: 'a1', ...event })
+    app.emit('agent-message', { agent: 'a2', index: 1, message: line('{"other":1}') })
     send({ index: 2, message: line('{"b":2}') })
     expect(events).toHaveLength(1)
     send({ index: 1, message: line('{"a":1}') })
@@ -130,7 +114,8 @@ describe('desktop agent host', () => {
       { type: 'line', line: '{"b":2}' },
       { type: 'exit', code: null, reason: 'stopped' },
     ])
-    expect(unregistered).toEqual([channel])
+    // heard no more after the agent's last message
+    expect(app.listening('agent-message')).toBe(0)
 
     agent.send('{"jsonrpc":"2.0"}')
     agent.stop()
@@ -155,7 +140,7 @@ describe('desktop agent host', () => {
       if (command === 'agent_start') throw 'refused'
     }
     await expect(desktopAgentHost.start('custom', () => {})).rejects.toThrow('refused')
-    // each channel is given back
-    expect(unregistered).toEqual([1, 2, 3])
+    // each agent's listener is given back
+    expect(app.listening('agent-message')).toBe(0)
   })
 })

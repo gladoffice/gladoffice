@@ -31,13 +31,13 @@ afterEach(async () => {
   component = undefined
   install.open = false
   document.body.replaceChildren()
-  delete (globalThis as Record<string, unknown>).__TAURI_INTERNALS__
+  delete (globalThis as Record<string, unknown>).gladofficeDesktop
 })
 
-/** A fake app: answers the Updates and storage commands and records them. */
+/** A fake app (Electron's preload): answers the Updates and storage commands and records them. */
 function fakeApp(info: Record<string, unknown>) {
   const state = { calls: [] as [string, unknown][], cached: 50 * 1024 * 1024 }
-  ;(globalThis as Record<string, unknown>).__TAURI_INTERNALS__ = {
+  ;(globalThis as Record<string, unknown>).gladofficeDesktop = {
     async invoke(command: string, args: unknown) {
       state.calls.push([command, args])
       if (command === 'updates_get') return info
@@ -48,7 +48,7 @@ function fakeApp(info: Record<string, unknown>) {
       if (command === 'clear_web_cache') state.cached = 0
       return null
     },
-    transformCallback: () => 0,
+    on: () => () => undefined,
   }
   return state
 }

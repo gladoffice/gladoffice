@@ -4,7 +4,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { loadFontkit } from '@gladoffice/pdf-text'
 import { resetDeviceFonts } from '../src/device'
-import { setNativeFontReader } from '../src/device-faces'
 import {
   DEFAULT_FONT_EMBED_SETTING,
   chosenFamilies,
@@ -51,7 +50,6 @@ function installed(...names: string[]) {
 beforeEach(() => void serveOwnOrigin())
 afterEach(() => {
   vi.unstubAllGlobals()
-  setNativeFontReader(null)
   resetDeviceFonts()
   Reflect.deleteProperty(window, 'queryLocalFonts')
 })
@@ -124,22 +122,6 @@ describe('the list', () => {
     expect(await familyStatus('Calibri')).toBe('device')
   })
 
-  it('Carlito is never embedded under the name Calibri', async () => {
-    // a system that aliases Calibri to Carlito answers with Carlito's file
-    const carlito = repoFont('Carlito-Regular.ttf')
-    setNativeFontReader(async () => carlito)
-    expect(await familyStatus('Calibri')).toBe('metric-only')
-    const { faces, kept } = await embedFaces(
-      [use('Calibri', { regular: 'Hi' })],
-      [],
-      only('Calibri'),
-    )
-    expect(faces).toEqual([])
-    expect(kept).toEqual([{ family: 'Calibri', reason: 'metric-only' }])
-    // the same file under its own name is a device font
-    expect(await familyStatus('Carlito')).toBe('device')
-  })
-
   it('a device font without access is greyed, with a grant action only where access can be asked', async () => {
     installed('Segoe Print')
     // Chromium before the grant: the user can allow access, so the row offers it
@@ -169,10 +151,6 @@ describe('the list', () => {
     )
     expect(faces).toEqual([])
     expect(kept).toEqual([{ family: 'Device Serif', reason: 'no-browser-access' }])
-    // the desktop app's native reader makes the same family readable
-    const caladea = repoFont('Caladea-Regular.ttf')
-    setNativeFontReader(async ({ family }) => (family === 'Caladea' ? caladea : null))
-    expect(await familyStatus('Caladea')).toBe('device')
   })
 
   it('generic families and the math font are not listed', async () => {
