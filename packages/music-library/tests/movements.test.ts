@@ -82,7 +82,7 @@ describe('movements', () => {
       },
       { number: '2', body: note('D') + final },
       { number: '1', body: tempo(60, 'II.') + note('E') + final },
-    ])
+    ]).replace('<part-list>', '<defaults><lyric-font font-size="10"/></defaults><part-list>')
     writeFileSync(join(dir, 'work.musicxml'), sung)
     const job = (id: string, extra: Partial<BulkJob>): BulkJob => ({
       id,
@@ -125,7 +125,8 @@ describe('movements', () => {
     expect(await pack('classical-x-1')).toContain('Herz')
     expect(await pack('classical-x-2')).toContain('bars 3-3 of the whole work')
     const words = await pack('classical-x-words')
-    expect(words).not.toContain('<lyric')
+    expect(words).not.toMatch(/<lyric[\s>]/)
+    expect(words).toContain('<lyric-font')
     expect(words).toContain('the sung words left out (poet died after 1955)')
     const record = JSON.parse(
       readFileSync(join(root, 'classical', 'classical-x-words.repairs.json'), 'utf8'),

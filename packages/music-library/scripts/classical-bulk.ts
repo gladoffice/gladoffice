@@ -127,7 +127,8 @@ export async function importBulk(
       restored.push(r.note)
     }
     if (job.cut) text = cutMeasures(text, job.cut.from, job.cut.to)
-    if (job.withoutWords) text = text.replace(/<lyric\b[\s\S]*?<\/lyric>/g, '')
+    // not <lyric-font> or <lyric-language> in <defaults>
+    if (job.withoutWords) text = text.replace(/<lyric(?=[\s>])[\s\S]*?<\/lyric>/g, '')
     const sourceXml = new TextEncoder().encode(text)
     const imported0 = await importMusicXml(sourceXml)
     const original = { ...imported0, report: [...imported0.report, ...restored] }
