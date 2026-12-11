@@ -8178,6 +8178,9 @@
         "clipShape": {
           "$ref": "#/$defs/element-clipShape"
         },
+        "cropScale": true,
+        "cropX": true,
+        "cropY": true,
         "depth": {
           "$ref": "#/$defs/element-depth"
         },
@@ -8189,6 +8192,7 @@
         "extensions": {
           "type": "object"
         },
+        "filters": true,
         "fit": {
           "const": "cover"
         },
