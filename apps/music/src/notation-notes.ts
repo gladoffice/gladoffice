@@ -224,47 +224,47 @@ export const REST_INK: Record<string, [below: number, above: number]> = {
 }
 /** free room between a moved rest and the nearest notehead, in staff spaces */
 const REST_CLEARANCE = 0.25
-/** how far past the outer staff line a moved rest may reach, in staff spaces */
-const REST_REACH = 4
 
 /**
  * Rests on a staff of several voices (docs/spec/music/editor.md, Schema 2 notation): an
  * up-stem voice's rest moves up and a down-stem voice's down, by whole staff spaces (at
- * least one), until it clears the noteheads of the other voices sounding in its span and
- * their rests already moved, but no further than REST_REACH outside the staff. Higher
- * voices go first, so voice 1 ends outermost above and voice 2 below. VexFlow's own shift
- * moves a rest one space, and only past a note starting with it.
+ * least one), until its whole glyph clears the noteheads of the other voices sounding in
+ * its span and the rests already placed of the voices stemmed its way. Higher voices go
+ * first, so voice 1 ends outermost above and voice 2 below. VexFlow's own shift moves a
+ * rest one space, and only past a note starting with it. A rest of the opposite direction
+ * is no obstacle: two voices resting together keep VexFlow's shared rest.
  */
 function placeVoiceRests(placed: Placed[]) {
   const sounding = placed.filter((p) => !p.event.grace && !p.note.isRest())
   const rests = placed
     .filter((p) => p.note.isRest() && REST_INK[p.note.getDuration()])
     .sort((a, b) => b.voice - a.voice)
-  const moved: Placed[] = []
+  const done: Placed[] = []
   for (const rest of rests) {
     const ink = REST_INK[rest.note.getDuration()]!
+    const up = rest.voice % 2 === 1
     const during = (p: Placed) =>
       p.voice !== rest.voice && p.start < rest.start + rest.ticks && rest.start < p.start + p.ticks
-    const heads = sounding.filter(during).flatMap((p) => p.note.getKeyProps().map((k) => k.line))
-    if (!heads.length) continue
     const spans = [
-      ...heads.map((h) => [h - 0.5, h + 0.5]),
-      ...moved.filter(during).map((p) => {
-        const [below, above] = REST_INK[p.note.getDuration()]!
-        return [p.note.getKeyLine(0) - below, p.note.getKeyLine(0) + above]
-      }),
+      ...sounding
+        .filter(during)
+        .flatMap((p) => p.note.getKeyProps().map((k) => [k.line - 0.5, k.line + 0.5])),
+      ...done
+        .filter((p) => during(p) && p.voice % 2 === rest.voice % 2)
+        .map((p) => {
+          const [below, above] = REST_INK[p.note.getDuration()]!
+          return [p.note.getKeyLine(0) - below, p.note.getKeyLine(0) + above]
+        }),
     ]
+    done.push(rest)
+    if (!spans.length) continue
     const line = rest.note.getKeyLine(0)
-    const up = rest.voice % 2 === 1
     const needed = up
       ? Math.max(...spans.map((s) => s[1]!)) + REST_CLEARANCE - (line - ink[0])
       : line + ink[1] - (Math.min(...spans.map((s) => s[0]!)) - REST_CLEARANCE)
-    // VexFlow counts staff lines 1 (bottom) to 5 (top)
-    const reach = up ? 5 + REST_REACH - ink[1] - line : line - ink[0] - 1 + REST_REACH
-    const move = Math.max(1, Math.min(Math.ceil(needed), Math.floor(reach)))
-    rest.note.setKeyLine(0, up ? line + move : line - move)
-    restLines.set(rest.note, up ? line + move : line - move)
-    moved.push(rest)
+    const to = up ? line + Math.max(1, Math.ceil(needed)) : line - Math.max(1, Math.ceil(needed))
+    rest.note.setKeyLine(0, to)
+    restLines.set(rest.note, to)
   }
 }
 const restLines = new WeakMap<StaveNote, number>()

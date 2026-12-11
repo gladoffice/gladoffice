@@ -198,27 +198,27 @@ describe('music notation', () => {
         [3, 4],
       ),
     ).toBe(3)
-    expect(clear([n(null, 4), n(76, 4), n(74, 2), n(72, 1, { voice: 2 })])).toBe(1)
-    expect(clear([n(66, 4), n(64, 4), n(67, 2), n(null, 1, { voice: 2 })])).toBe(1)
-    // three voices: voice 3's rest clears voice 2's D4, voice 1's clears both, outermost
-    const three = [n(null, 4), n(72, 4), n(72, 2), n(62, 1, { voice: 2 })]
-    expect(
-      clear([...three, n(null, 4, { voice: 3 }), n(69, 4, { voice: 3 }), n(69, 2, { voice: 3 })]),
-    ).toBe(2)
-    const { staff: s3, space } = drawn([
-      ...three,
-      ...[n(null, 4, { voice: 3 }), n(69, 4, { voice: 3 }), n(69, 2, { voice: 3 })],
-    ])
-    const [v1, v3] = [1, 3].map((v) => s3.events.find((e) => e.rest && e.voice === v)!.heads[0]!)
-    // a quarter rest is three spaces tall: voice 1's sits wholly above voice 3's
-    expect(v3! - v1!).toBeGreaterThanOrEqual(3 * space)
-    // a voice under notes far below the staff stops four spaces below it
-    const low = drawn([n(48, 4), n(47, 4), n(48, 2), n(null, 1, { voice: 2 })])
-    const rest = low.staff.events.find((e) => e.rest)!
-    expect(rest.heads[0]! + REST_INK.w[0] * low.space).toBeLessThanOrEqual(
-      low.staff.bottom + 4 * low.space + 0.01,
-    )
-    expect(rest.heads[0]!).toBeGreaterThan(low.staff.bottom)
+    expect(clear([n(null, 4), n(84, 4), n(83, 2), n(81, 1, { voice: 2 })])).toBe(1)
+    expect(clear([n(62, 4), n(60, 4), n(64, 2), n(null, 1, { voice: 2 })])).toBe(1)
+    // a lower voice's quarter rest under C4 (a ledger line), D4 and F5
+    for (const pitch of [60, 62, 77])
+      expect(
+        clear([
+          n(pitch, 4),
+          n(pitch, 4),
+          n(pitch, 2),
+          n(null, 4, { voice: 2 }),
+          n(55, 4, { voice: 2 }),
+          n(55, 2, { voice: 2 }),
+        ]),
+      ).toBe(1)
+    const v3 = [n(null, 4, { voice: 3 }), n(69, 4, { voice: 3 }), n(69, 2, { voice: 3 })]
+    // three voices: voice 3's rest clears voice 2's G4, voice 1's clears both, outermost
+    expect(clear([n(null, 4), n(72, 4), n(72, 2), n(67, 1, { voice: 2 }), ...v3])).toBe(2)
+    // voices 1 and 3 resting with no other voice sounding: voice 1's above voice 3's
+    const { staff: s13, space } = drawn([n(null, 4), n(72, 4), n(72, 2), ...v3])
+    const [r1, r3] = [1, 3].map((v) => s13.events.find((e) => e.rest && e.voice === v)!.heads[0]!)
+    expect(r3! - r1!).toBeGreaterThanOrEqual((REST_INK.q[0] + REST_INK.q[1]) * space)
     const { staff, mid } = drawn([n(72, 4), n(null, 4), n(72, 2)])
     expect(staff.events[1]!.heads[0]).toBeCloseTo(mid, 5)
   })

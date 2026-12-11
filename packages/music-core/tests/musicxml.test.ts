@@ -921,10 +921,11 @@ describe('MusicXML import fidelity (schema 4)', () => {
     const { doc, report } = await importMusicXml(xml)
     expect(report.filter((r) => /tuplet|dropped|gap|overlap/.test(r.what))).toEqual([])
     const events = track(doc, 0)
-    expect(events.map((e) => [e.pitch, e.tuplet?.n])).toEqual([
-      [60, 3],
+    const eighths = { n: 3, m: 2, unit: 8 }
+    expect(events.map((e) => [e.pitch, e.tuplet])).toEqual([
+      [60, eighths],
       [62, undefined],
-      [64, 3],
+      [64, eighths],
       [65, undefined],
     ])
     full(doc)

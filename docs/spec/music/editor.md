@@ -26,10 +26,10 @@ Part of [music.md](../music.md).
   their main note (a slash for acciaccaturas). Voices share a stave and formatter;
   voices 1 and 3 stem up and 2 and 4 down when there is more than one voice. There, a
   rest of an up-stem voice moves up and one of a down-stem voice down, by whole staff
-  spaces (at least one), until it clears every notehead of the other voices sounding
-  during it and their rests already moved (voice 1 ends outermost above, voice 2
-  below), but never more than four spaces past the staff; a whole-bar rest of a voice
-  too. A staff of one voice keeps its rests in
+  spaces (at least one), until its whole glyph clears every notehead of the other voices
+  sounding during it and the rests already placed of voices stemmed its way (voice 1
+  ends outermost above, voice 2 below), however far outside the staff that is; a
+  whole-bar rest of a voice too. A staff of one voice keeps its rests in
   place. The model keeps no rest position from a file, so imported rests follow the
   same rule. Grace
   notes take no cursor time; tuplets use their sounding ticks. Selection addresses
