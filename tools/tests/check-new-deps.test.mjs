@@ -17,19 +17,28 @@ const app = {
 const lib = { name: '@gladoffice/lib', __path: 'packages/lib/package.json' }
 
 test('a third-party dependency missing from the allowlist fails, naming the package.json', () => {
-  const errors = checkDeps([app, lib], { fflate: 'zip reading' })
+  const errors = checkDeps([app, lib], { fflate: 'reads zip containers' })
   assert.equal(errors.length, 1)
   assert.match(errors[0], /^vitest \(apps\/app\/package\.json\) is a new third-party dependency/)
 })
 
 test('our own workspaces need no entry, and listed dependencies with a reason pass', () => {
-  assert.deepEqual(checkDeps([app, lib], { fflate: 'zip reading', vitest: 'unit tests' }), [])
+  assert.deepEqual(
+    checkDeps([app, lib], { fflate: 'reads zip containers', vitest: 'runs the unit tests' }),
+    [],
+  )
 })
 
-test('an entry without a reason fails, and so does one nothing uses any more', () => {
-  const errors = checkDeps([app, lib], { fflate: '', vitest: 'unit tests', leftpad: 'old' })
+test('an entry without a real reason fails, and so does one nothing uses any more', () => {
+  const needs = 'its allowlist entry needs a reason of 15 characters or more'
+  const errors = checkDeps([app, lib], {
+    fflate: '',
+    vitest: 'needed',
+    leftpad: 'pads strings on the left',
+  })
   assert.deepEqual(errors, [
-    'fflate: its allowlist entry has no reason',
+    `fflate: ${needs}`,
+    `vitest: ${needs}`,
     'leftpad is in the allowlist but no package.json names it',
   ])
 })

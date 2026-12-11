@@ -142,7 +142,7 @@ jobs:
       - name: Microsoft Store package
         if: runner.os == 'Windows'
         run: node apps/desktop/scripts/msix.mjs .cache/desktop-out/win-unpacked msix-layout store-assets
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: runner.os == 'Windows'
         with:
           name: gladoffice-store-msix
@@ -192,7 +192,7 @@ jobs:
             || gh release view "$GITHUB_REF_NAME" >/dev/null
           # the packages (release-assets.json's names), not the feeds (latest*.yml)
           gh release upload "$GITHUB_REF_NAME" release-assets/GladOffice-* --clobber
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: gladoffice-desktop-${{ runner.os }}
           path: release-assets/*
@@ -273,7 +273,7 @@ jobs:
           printf '%s\n' "$APT_GPG_PRIVATE_KEY" | gpg --batch --import
           key=$(gpg --list-secret-keys --with-colons | awk -F: '/^fpr/ {print $10; exit}')
           node apps/desktop/scripts/apt-repo.mjs release-assets/GladOffice-linux-amd64.deb "$GITHUB_REF_NAME" dist-apt --key "$key"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: gladoffice-apt-repository
           path: dist-apt

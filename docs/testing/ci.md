@@ -426,11 +426,17 @@ How dependencies and tools reach CI and dev machines (audit of 2026-12-11; owner
 - **Lockfiles, no install scripts.** CI installs with `bun install --frozen-lockfile
 --ignore-scripts`. The root `package.json` sets `"trustedDependencies": []`, so a local
   `bun install` runs no dependency's install script either (Bun's built-in trust list no
-  longer applies). Nothing needs one: the three packages that have one are esbuild (its
-  script only checks the platform binary, which the optional `@esbuild/*` package already
-  provides), protobufjs (a version notice) and tesseract.js (a funding message). The root
-  package's own `postinstall` (zh-TW generation, the packs hint) is ours and still runs. A
-  dependency that truly needs its script goes into the list with the reason in this section.
+  longer applies). Nothing needs one: the packages that have one are esbuild (its script
+  only checks the platform binary, which the optional `@esbuild/*` package already
+  provides), protobufjs (a version notice), tesseract.js (a funding message) and
+  electron-winstaller (picks a 7-Zip binary for Squirrel installers; we build NSIS). Electron
+  45 has no install script: `node node_modules/electron/install.js` downloads its binary,
+  checked against the package's `checksums.json`, once on a dev machine and as a step in the
+  desktop jobs (apps/desktop/README.md); `require('electron')` also downloads it when it is
+  missing. The native addon is built by `bun run --filter @gladoffice/desktop
+  electron:addon`, never on install. The root package's own `postinstall` (zh-TW
+  generation, the packs hint) is ours and still runs. A dependency that truly needs its
+  script goes into the list with the reason in this section.
 - **New dependencies.** `bun run check:new-deps` (`tools/check-new-deps.mjs`, in `ci.yml` ›
   `checks`; test `tools/tests/check-new-deps.test.mjs`) fails when a tracked `package.json`
   names a third-party package, in any of the four dependency fields, that

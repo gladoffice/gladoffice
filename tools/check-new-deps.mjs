@@ -10,6 +10,8 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url))
+// long enough that "ok" or "needed" does not pass for a reason
+const MIN_REASON = 15
 const FIELDS = ['dependencies', 'devDependencies', 'optionalDependencies', 'peerDependencies']
 
 /** @param {Record<string, any>[]} manifests @param {Record<string, string>} allowlist */
@@ -30,8 +32,8 @@ export function checkDeps(manifests, allowlist) {
       errors.push(
         `${name} (${where.join(', ')}) is a new third-party dependency: add it to tools/dependency-allowlist.json with the reason we need it`,
       )
-    else if (typeof reason !== 'string' || reason.trim().length < 3)
-      errors.push(`${name}: its allowlist entry has no reason`)
+    else if (typeof reason !== 'string' || reason.trim().length < MIN_REASON)
+      errors.push(`${name}: its allowlist entry needs a reason of ${MIN_REASON} characters or more`)
   }
   for (const name of Object.keys(allowlist).sort())
     if (!used.has(name)) errors.push(`${name} is in the allowlist but no package.json names it`)

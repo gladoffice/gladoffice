@@ -59,7 +59,7 @@ jobs:
       - name: Enforce browser-only graph and initial JS budget
         run: node tools/check-web-build.mjs
       - name: Keep the build for the other jobs
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: web-dist-full
           path: |
@@ -105,7 +105,7 @@ jobs:
             --shard=${{ matrix.shard }}/${{ env.LINUX_SHARDS }} --reporter=list,blob
       - name: Shard report
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: blob-linux-${{ matrix.browser }}-${{ matrix.shard }}
           path: blob-report
@@ -113,7 +113,7 @@ jobs:
           if-no-files-found: ignore
       - name: Traces of failed tests
         if: failure()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: traces-linux-${{ matrix.browser }}-${{ matrix.shard }}
           path: |
@@ -169,7 +169,7 @@ jobs:
             --shard=${{ matrix.shard }}/${{ env.OS_SHARDS }} --reporter=list,blob
       - name: Shard report
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: blob-${{ matrix.target.name }}-${{ matrix.target.browser }}-${{ matrix.shard }}
           path: blob-report
@@ -177,7 +177,7 @@ jobs:
           if-no-files-found: ignore
       - name: Traces of failed tests
         if: failure()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: traces-${{ matrix.target.name }}-${{ matrix.target.browser }}-${{ matrix.shard }}
           path: |
@@ -209,7 +209,7 @@ jobs:
       - name: One HTML report
         run: bunx playwright merge-reports --reporter html all-blob-reports
       - name: Keep the report
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: playwright-report-${{ matrix.group }}
           path: playwright-report
@@ -272,7 +272,7 @@ jobs:
             e2e/web/sheets-large-csv.spec.ts --workers=1 --reporter=list,html
       - name: Report
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: playwright-report-load-sensitive-${{ matrix.target.name }}-${{ matrix.target.browser }}
           path: playwright-report
@@ -280,7 +280,7 @@ jobs:
           if-no-files-found: ignore
       - name: Traces of failed tests
         if: failure()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: traces-load-sensitive-${{ matrix.target.name }}-${{ matrix.target.browser }}
           path: |
@@ -344,7 +344,7 @@ jobs:
             ${{ matrix.specs }} --reporter=list,html
       - name: Report
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: playwright-report-${{ matrix.mode }}
           path: playwright-report
@@ -352,7 +352,7 @@ jobs:
           if-no-files-found: ignore
       - name: Traces of failed tests
         if: failure()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: traces-${{ matrix.mode }}
           path: |
@@ -399,7 +399,7 @@ jobs:
             --reporter=list,html
       - name: Report
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: playwright-report-render-harness
           path: playwright-report
@@ -407,7 +407,7 @@ jobs:
           if-no-files-found: ignore
       - name: Traces of failed tests
         if: failure()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: traces-render-harness
           path: |
@@ -462,7 +462,7 @@ jobs:
             --project=chromium $update --reporter=list
       - name: Differences
         if: failure()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: visual-diff
           path: |
@@ -499,7 +499,7 @@ jobs:
           bun run sweep:ui
       - name: Keep the sweep
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: ui-sweep
           path: ui-sweep
@@ -539,7 +539,7 @@ jobs:
           exit "$status"
       - name: Keep the reports
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: lighthouse
           path: |
@@ -582,7 +582,7 @@ jobs:
           bun run check:a11y
       - name: Keep the report
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: a11y
           path: |
@@ -651,7 +651,7 @@ jobs:
           exit "$status"
       - name: Reports
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: playwright-report-sites
           path: |
@@ -663,7 +663,7 @@ jobs:
           if-no-files-found: ignore
       - name: Traces of failed tests
         if: failure()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: traces-sites
           path: |
@@ -847,7 +847,7 @@ jobs:
           if (-not $package) { throw 'The Store layout did not register' }
           Write-Output "Registered $($package.PackageFullName)"
           Remove-AppxPackage $package.PackageFullName
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: gladoffice-desktop-${{ matrix.target }}
           path: |

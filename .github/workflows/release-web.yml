@@ -92,7 +92,7 @@ jobs:
           ls -l gladoffice-web.tar.gz gladoffice-web-manifest.txt
           df -h /
       - name: Keep the build and its manifest
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: gladoffice-web
           path: |
