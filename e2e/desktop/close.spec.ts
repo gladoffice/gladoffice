@@ -1,0 +1,124 @@
+// SPDX-License-Identifier: Apache-2.0
+// Closing the window (docs/spec/desktop-electron.md, Main process › Close guard, Tests;
+// git-folder.md, Saving): a close asked for while a save's version is still being made waits
+// for it, and the version holds what the save wrote.
+import { execFileSync } from 'node:child_process'
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { expect, test, type ElectronApplication, type Page } from '@playwright/test'
+import { editor } from '../web/helpers'
+import { launchApp } from './electron'
+import { answerDialogs, dialogsAsked, homeReady, invoke, stubDialogs } from './desktop-helpers'
+
+const git = (folder: string, ...args: string[]) =>
+  execFileSync('git', ['-C', folder, ...args], { encoding: 'utf8' }).trim()
+
+/** `file` opened from Home through the stubbed open dialog, in Code & Text */
+async function openText(app: ElectronApplication, page: Page, file: string) {
+  await answerDialogs(app, [file])
+  await page.getByRole('button', { name: 'Open or drop a file', exact: false }).click()
+  return editor(page, 'code')
+}
+
+const windowCount = (app: ElectronApplication) =>
+  app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().length)
+
+/** the system's close, as its window button asks for it */
+const closeWindow = (app: ElectronApplication) =>
+  app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]!.close())
+
+// Today the window closes at once and the tab comes back unsaved at the next start
+// (quality.md, Crash or kill); the question it should ask, and its words in 21 languages,
+// wait for the owner (reported 2026-12-11).
+test.fixme('closing with unsaved changes asks', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'gladoffice-close-'))
+  const notes = join(root, 'notes.txt')
+  await writeFile(notes, 'first\n')
+  const launched = await launchApp()
+  try {
+    const { app, page } = launched
+    await stubDialogs(app)
+    await homeReady(page)
+    const code = await openText(app, page, notes)
+    await code.locator('.cm-line').last().click()
+    await page.keyboard.type('second')
+    await expect(page.locator('.tab.is-dirty')).toHaveCount(1)
+    await closeWindow(app)
+    await expect
+      .poll(async () => (await dialogsAsked(app)).map(({ kind }) => kind))
+      .toEqual(['open', 'message'])
+    expect(await windowCount(app)).toBe(1)
+  } finally {
+    await launched.close()
+    await rm(root, { recursive: true, force: true })
+  }
+})
+
+test('a pending git version is made before the window closes', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'gladoffice-close-'))
+  const folder = join(root, 'history')
+  await mkdir(folder)
+  const notes = join(folder, 'notes.txt')
+  await writeFile(notes, 'first\n')
+  const launched = await launchApp()
+  try {
+    const { app, page } = launched
+    await stubDialogs(app)
+    await homeReady(page)
+    const code = await openText(app, page, notes)
+    await expect(code.locator('.cm-content')).toContainText('first')
+    // history on for the folder, as Version history's Keep history in a folder… does
+    await answerDialogs(app, [folder])
+    expect(await invoke(page, 'pick_folder', { currentPath: notes })).toEqual({ ok: folder })
+    expect(await invoke(page, 'git_folder_enable', { folder, document: notes })).not.toHaveProperty(
+      'error',
+    )
+    expect(git(folder, 'log', '--format=%s')).toBe('Start history')
+
+    // the version a save starts waits in the main process until the test lets it go
+    await app.evaluate(({ ipcMain }) => {
+      type Serve = (event: unknown, command: unknown, ...rest: unknown[]) => unknown
+      // Electron keeps ipcMain.handle's handlers in this map; the gate's stays the one called
+      const handlers = (ipcMain as unknown as { _invokeHandlers: Map<string, Serve> })
+        ._invokeHandlers
+      const serve = handlers.get('gladoffice:invoke')!
+      const held = { started: 0, release: () => {} }
+      const gate = new Promise<void>((done) => (held.release = done))
+      ;(globalThis as { e2eCommit?: typeof held }).e2eCommit = held
+      handlers.set('gladoffice:invoke', async (event, command, ...rest) => {
+        if (command === 'git_commit') {
+          held.started++
+          await gate
+        }
+        return serve(event, command, ...rest)
+      })
+    })
+    await code.locator('.cm-line').last().click()
+    await page.keyboard.press('ControlOrMeta+End')
+    await page.keyboard.type('second')
+    await page.keyboard.press('ControlOrMeta+s')
+    await expect(page.locator('.tab.is-dirty')).toHaveCount(0)
+    expect(await readFile(notes, 'utf8')).toBe('first\nsecond')
+    await expect
+      .poll(() =>
+        app.evaluate(() => (globalThis as { e2eCommit?: { started: number } }).e2eCommit!.started),
+      )
+      .toBe(1)
+
+    // held while the version is under way, then closed by the page once it is made
+    const exited = new Promise((done) => app.process().once('exit', done))
+    await closeWindow(app)
+    await page.waitForTimeout(1_500)
+    expect(await windowCount(app)).toBe(1)
+    await app.evaluate(() =>
+      (globalThis as { e2eCommit?: { release(): void } }).e2eCommit!.release(),
+    )
+    await exited
+    expect(git(folder, 'log', '--format=%s').split('\n')).toHaveLength(2)
+    expect(git(folder, 'show', 'HEAD:notes.txt')).toBe('first\nsecond')
+  } finally {
+    await launched.close()
+    await rm(root, { recursive: true, force: true })
+  }
+})

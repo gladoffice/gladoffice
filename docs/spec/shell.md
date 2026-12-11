@@ -3393,7 +3393,9 @@ is cancelled. A click never seems to do nothing. In every editor and in the shel
 - **One more click, made plain.** When the work outlasted the browser's user activation
   and the browser needs a fresh click to choose where a file goes, the shell's "Your file
   is ready" dialog says so in one sentence and offers **Save file** (focused, so Enter
-  saves) and Cancel.
+  saves) and Cancel. The desktop app never shows it: its dialogs are the system's, opened by
+  the main process, which needs no click of the page's (desktop-electron.md, Tests:
+  `an MP4 export is H.264` saves with no extra click).
 
 Acceptance tests observe the order of events, not wall time: the export is slowed with
 CPU throttling (CDP `Emulation.setCPUThrottlingRate`), the feedback is visible within

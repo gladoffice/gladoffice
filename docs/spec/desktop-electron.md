@@ -759,16 +759,24 @@ Sizes table updated):
     it on a file input, so the `File` carries its path; the page receives it through a `drop`
     event with that `File`, and the test checks the bytes on disk after Save)
   - `a file named on the command line opens, and a second launch hands its file to the running window`
-  - `closing with unsaved changes asks, and a pending git version is made before the window closes`
+  - `a pending git version is made before the window closes`
+  - `closing with unsaved changes asks`: open. Today the close guard is armed in every desktop
+    run, so a close destroys the window without `beforeunload` and the tab comes back unsaved
+    at the next start (quality.md, Crash or kill); whether the window asks first, and its
+    words, wait for the owner. The spec is written and marked `fixme` (`close.spec.ts`).
   - `a frame of the content origin cannot call the app`
   - `the page has no ipcRenderer, require or process`
   - `a native call, GPU included, gives the WASM path's result`
   - `a native call survives a crashed compute process by running the WASM path`
   - `an MP4 export is H.264` (and AAC where the system encodes it)
   - `the updater installs a signed AppImage from a local latest.json and refuses a bad signature`
-  - the existing web specs tagged `@desktop` (open, save, Save As start folder, git folder,
-    local agent with a stub agent): they go through the desktop's file and agent paths, so
-    they run in this project too.
+  - `a local agent turned on in the AI settings answers in the AI panel` (the fake ACP agent
+    of `e2e/fixtures/acp`, each widening change confirmed in the app's own dialog)
+  - Open, save, Save As start folder and git folder, which no web spec reaches (the web
+    specs stub the browser's pickers, and git folders are the desktop's alone), are covered
+    by the specs above in this project, not by tagged web specs. The system dialogs are
+    answered in the main process (`e2e/desktop/desktop-helpers.ts`), as `dialogs.test.ts`
+    stubs them.
 - **Test matrix by system** (owner decision, 2026-12-10). A smoke is: each editor opens,
   edits, saves and exports once, plus the OS-integration items.
   - Desktop: the full desktop E2E above runs on Linux only. Windows and macOS run a short
