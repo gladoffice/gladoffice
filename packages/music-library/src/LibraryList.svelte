@@ -128,6 +128,10 @@
             ><span class="ml-name-text" title={name}>{name}</span>{#if piece.loop}<span
                 class="ml-loop"
                 title={t('loopTitle')}>{t('loopBadge')}</span
+              >{/if}{#if piece.aiTranscribedFrom}<span
+                class="ml-ai"
+                title={t('aiTranscribedTitle', { print: piece.aiTranscribedFrom })}
+                >{t('aiTranscribedBadge')}</span
               >{/if}</span
           >
           <a
@@ -332,7 +336,8 @@
     clip-path: inset(50%);
     white-space: nowrap;
   }
-  .ml-loop {
+  .ml-loop,
+  .ml-ai {
     flex: none;
     padding: 1px 6px;
     border: 1px solid var(--kind-music-accent);

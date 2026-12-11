@@ -63,6 +63,8 @@ export const en = {
   allClassicalScores: 'All classical scores (MusicXML, .zip)',
   loopBadge: 'Loop',
   loopTitle: 'Loops seamlessly',
+  aiTranscribedBadge: 'AI transcription',
+  aiTranscribedTitle: 'Transcribed by AI from a public-domain print: {print}',
   noResults: 'No music matches. Try fewer words or filters.',
   loading: 'Loading the music library…',
   loadFailed: 'The music library could not load: {error}',

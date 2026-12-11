@@ -57,6 +57,8 @@ export default {
   allClassicalScores: 'All classical scores (MusicXML, .zip)',
   loopBadge: 'Loop',
   loopTitle: 'Berulang tanpa jeda',
+  aiTranscribedBadge: 'AI transcription',
+  aiTranscribedTitle: 'Transcribed by AI from a public-domain print: {print}',
   noResults: 'Tidak ada musik yang cocok. Coba kurangi kata atau filter.',
   loading: 'Memuat pustaka musik…',
   loadFailed: 'Pustaka musik gagal dimuat: {error}',

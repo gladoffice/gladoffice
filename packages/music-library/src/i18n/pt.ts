@@ -57,6 +57,8 @@ export default {
   allClassicalScores: 'All classical scores (MusicXML, .zip)',
   loopBadge: 'Loop',
   loopTitle: 'Repete sem interrupções',
+  aiTranscribedBadge: 'AI transcription',
+  aiTranscribedTitle: 'Transcribed by AI from a public-domain print: {print}',
   noResults: 'Nenhuma música encontrada. Tente menos palavras ou filtros.',
   loading: 'Carregando a biblioteca musical…',
   loadFailed: 'Não foi possível carregar a biblioteca musical: {error}',

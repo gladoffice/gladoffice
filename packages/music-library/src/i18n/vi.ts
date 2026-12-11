@@ -57,6 +57,8 @@ export default {
   allClassicalScores: 'All classical scores (MusicXML, .zip)',
   loopBadge: 'Lặp',
   loopTitle: 'Lặp liền mạch',
+  aiTranscribedBadge: 'AI transcription',
+  aiTranscribedTitle: 'Transcribed by AI from a public-domain print: {print}',
   noResults: 'Không có nhạc phù hợp. Hãy thử bớt từ khóa hoặc bộ lọc.',
   loading: 'Đang tải thư viện nhạc…',
   loadFailed: 'Không tải được thư viện nhạc: {error}',

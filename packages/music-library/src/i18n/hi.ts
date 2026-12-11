@@ -57,6 +57,8 @@ export default {
   allClassicalScores: 'All classical scores (MusicXML, .zip)',
   loopBadge: 'लूप',
   loopTitle: 'बिना रुकावट दोहरता है',
+  aiTranscribedBadge: 'AI transcription',
+  aiTranscribedTitle: 'Transcribed by AI from a public-domain print: {print}',
   noResults: 'कोई संगीत नहीं मिला। कम शब्दों या फ़िल्टर से खोजें।',
   loading: 'संगीत लाइब्रेरी लोड हो रही है…',
   loadFailed: 'संगीत लाइब्रेरी लोड नहीं हो सकी: {error}',

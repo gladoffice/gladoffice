@@ -57,6 +57,8 @@ export default {
   allClassicalScores: 'All classical scores (MusicXML, .zip)',
   loopBadge: 'Loop',
   loopTitle: 'Herhaalt naadloos',
+  aiTranscribedBadge: 'AI transcription',
+  aiTranscribedTitle: 'Transcribed by AI from a public-domain print: {print}',
   noResults: 'Geen muziek gevonden. Probeer minder zoekwoorden of filters.',
   loading: 'Muziekbibliotheek laden…',
   loadFailed: 'De muziekbibliotheek kan niet worden geladen: {error}',

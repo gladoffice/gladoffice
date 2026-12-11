@@ -82,6 +82,8 @@ export interface LibraryPiece {
   popularity?: number
   /** 1: the MusicXML pack has the piece's source score, `scores/<id>.mxl` (MusicXML pack) */
   score?: 1
+  /** the public-domain print an AI read the notes from (AI-transcribed pieces) */
+  aiTranscribedFrom?: string
 }
 
 export interface LibraryCatalog {

@@ -57,6 +57,8 @@ export default {
   allClassicalScores: 'All classical scores (MusicXML, .zip)',
   loopBadge: 'לופ',
   loopTitle: 'מתנגן בלופ ללא הפסקות',
+  aiTranscribedBadge: 'AI transcription',
+  aiTranscribedTitle: 'Transcribed by AI from a public-domain print: {print}',
   noResults: 'לא נמצאה מוזיקה מתאימה. נסו פחות מילים או מסננים.',
   loading: 'טוען את ספריית המוזיקה…',
   loadFailed: 'לא ניתן לטעון את ספריית המוזיקה: {error}',

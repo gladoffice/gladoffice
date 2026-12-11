@@ -68,6 +68,27 @@ export interface ClassicalMeta extends PieceMeta {
   lyrics?: string[]
   /** how the notes were verified (Classical pieces, Verification) */
   verification: Verification
+  /** the public-domain print an AI read the notes from (AI-transcribed pieces) */
+  aiTranscribedFrom?: string
+}
+
+export const AI_TRANSCRIBED = 'Transcribed by AI from a public-domain print'
+
+/**
+ * The print of an AI-transcribed piece, or none; throws unless the meta and its repair record
+ * name the same print and the record's tier is 1 or 2 (AI-transcribed pieces, Alpha rule).
+ */
+export function aiPrint(meta: ClassicalMeta, record: unknown): string | undefined {
+  const ai = (record as { aiTranscription?: { print?: string; tier?: number } }).aiTranscription
+  if (!meta.aiTranscribedFrom && !ai) return undefined
+  const print = meta.aiTranscribedFrom?.trim()
+  if (!print || ai?.print !== print)
+    throw new Error(`${meta.id}: the meta and the repair record must name the same AI-read print`)
+  if (ai.tier !== 1 && ai.tier !== 2)
+    throw new Error(`${meta.id}: an AI-transcribed piece is imported only in tier 1 or 2`)
+  if (meta.verification !== 'cross-checked' && meta.verification !== 'single-source')
+    throw new Error(`${meta.id}: an AI-transcribed piece is cross-checked or single-source`)
+  return print
 }
 
 export const VERIFICATIONS = ['cross-checked', 'curated', 'settled', 'single-source'] as const
@@ -254,11 +275,13 @@ export function addClassical(
     if (!existsSync(recordFile)) throw new Error(`${meta.id}: no repair record`)
     const record = JSON.parse(readFileSync(recordFile, 'utf8'))
     const original = readOutsideScore(readFileSync(join(source, meta.from)), meta.lyrics)
+    const print = aiPrint(meta, record)
     const doc = renameTracks(
       {
         ...original,
         meta: {
           ...original.meta,
+          ...(print ? { description: `${AI_TRANSCRIBED}: ${print}.` } : {}),
           ...(meta.composer ? { authors: withComposers(original.meta, meta.composer) } : {}),
           ...(meta.work
             ? {
@@ -297,12 +320,15 @@ export function addClassical(
     const name = meta.name.trim()
     const bytes = libraryFile(doc, name, composer)
     writeFileSync(join(library, pieceFile(meta.id)), bytes)
-    const entry = pieceEntry(
-      { ...doc, meta: { ...doc.meta, title: name } },
-      { ...meta, style: classicalStyleId(meta.style) },
-      authorNames.indexOf(composer),
-      bytes.length,
-    )
+    const entry = {
+      ...pieceEntry(
+        { ...doc, meta: { ...doc.meta, title: name } },
+        { ...meta, style: classicalStyleId(meta.style) },
+        authorNames.indexOf(composer),
+        bytes.length,
+      ),
+      ...(meta.aiTranscribedFrom ? { aiTranscribedFrom: meta.aiTranscribedFrom.trim() } : {}),
+    }
     // what labelling wrote into the index is in no meta file (Tags)
     const before = catalog.pieces.find((piece) => piece.id === meta.id)
     pieces.push(

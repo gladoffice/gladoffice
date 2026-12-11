@@ -22,7 +22,7 @@ import {
   type MusicDoc,
 } from '@gladoffice/music-core'
 import { escapeMarkup as x } from '@gladoffice/platform/escape'
-import { CLASSICAL_SOURCE, classicalMetas } from './classical'
+import { AI_TRANSCRIBED, CLASSICAL_SOURCE, classicalMetas } from './classical'
 import { CLASSICAL_LICENSE } from './classical-batches'
 import { PACKAGE } from './names'
 
@@ -34,6 +34,8 @@ export interface ScoreIdentity {
   date: string
   /** the source and what changed */
   description: string
+  /** the public-domain print an AI read the notes from (AI-transcribed pieces) */
+  aiTranscribedFrom?: string
 }
 
 export const PACK_ZIP = 'gladoffice-classical-musicxml.zip'
@@ -54,6 +56,9 @@ export async function scoreFile(input: Uint8Array, identity: ScoreIdentity): Pro
     .replace(/<movement-number>[\s\S]*?<\/movement-number>/, '')
     .replace(/<movement-title>[\s\S]*?<\/movement-title>/, '')
     .replace(/<identification>[\s\S]*?<\/identification>/, '')
+  const description = identity.aiTranscribedFrom
+    ? `${AI_TRANSCRIBED}: ${identity.aiTranscribedFrom}. ${identity.description}`
+    : identity.description
   const identification =
     `\n  <work><work-title>${x(identity.title)}</work-title></work>` +
     `\n  <movement-title>${x(identity.title)}</movement-title>` +
@@ -61,7 +66,7 @@ export async function scoreFile(input: Uint8Array, identity: ScoreIdentity): Pro
     `<creator type="composer">${x(identity.composer)}</creator>` +
     `<rights>${x(identity.rights)}</rights>` +
     `<encoding><software>GladOffice</software><encoding-date>${identity.date}</encoding-date>` +
-    `<encoding-description>${x(identity.description)}</encoding-description>${supports.join('')}</encoding>` +
+    `<encoding-description>${x(description)}</encoding-description>${supports.join('')}</encoding>` +
     `</identification>`
   const score =
     text.slice(0, open.index + open[0].length) + identification + kept + text.slice(partList)
@@ -119,6 +124,7 @@ export async function existingScores(
       rights: `Public domain composition. Encoding: ${piece.meta.license === 'CC0-1.0' ? 'CC0 1.0' : 'public domain'}, ${piece.meta.source ?? 'see the GladOffice music library'}. Changes by GladOffice: CC0 1.0.`,
       date: today,
       description,
+      ...(meta.aiTranscribedFrom ? { aiTranscribedFrom: meta.aiTranscribedFrom } : {}),
     })
     const edition = piece.meta.transcription?.edition ?? 'the recorded source'
     const tries: [route: 'source' | 'export', bytes: Uint8Array, description: string][] = []
@@ -166,6 +172,12 @@ export function writePack(
         .map((f) => f.slice(0, -4))
         .sort()
     : []
+  // the browser's own MusicXML export would lose the AI label (AI-transcribed pieces)
+  const unpacked = classicalMetas(root).filter((m) => m.aiTranscribedFrom && !ids.includes(m.id))
+  if (unpacked.length)
+    throw new Error(
+      `AI-transcribed pieces without a score file: ${unpacked.map((m) => m.id).join(', ')}`,
+    )
   const old: ScoreIndex | null = existsSync(join(root, 'classical', 'scores.json'))
     ? JSON.parse(readFileSync(join(root, 'classical', 'scores.json'), 'utf8'))
     : null
