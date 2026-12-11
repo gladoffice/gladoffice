@@ -17,7 +17,6 @@ import {
   unheld,
   writeSoundInfo,
   type EncodingId,
-  type InfoWrite,
 } from '@gladoffice/audio-core/sound-write'
 import { readSoundTags, soundInfo } from '@gladoffice/audio-core/tags-file'
 import type { AudioController } from './controller.svelte'
@@ -81,17 +80,17 @@ interface SoundSave {
   tagged: (
     bytes: Uint8Array,
     meta: AudioDoc['meta'],
-    how: InfoWrite,
+    how: { toSource: boolean },
   ) => { bytes: Uint8Array; dropped: string[] }
 }
 
 /**
  * A save's bytes in sound format `id` by the One save rule (docs/format/gladaudio.md;
- * planSave): the opened file's own bytes, a WAV's or FLAC's tags rewritten when the Info
- * changed, only when no sound edit was made since it was opened or saved (doc.soundEdited),
- * no format was chosen with a bitrate and the destination's encoding is the file's actual
- * one; else the mix encoded with that encoding's exact writer (a float WAV stays float), with
- * the labels as cue points in a WAV and the Info tagged. `quiet` (a recovery copy, the
+ * planSave): the opened file's own bytes, only when neither the sound (doc.soundEdited) nor
+ * the Info changed since it was opened or saved, no format was chosen with a bitrate and the
+ * destination's encoding is the file's actual one; else the mix encoded with that encoding's
+ * exact writer (a float WAV stays float), with the labels as cue points in a WAV and the Info
+ * tagged. `quiet` (a recovery copy, the
  * agent's export) shows no status; `inPlace`: the destination is the source file itself (a
  * plain Save), where Info the file cannot take refuses before anything is written; `chosen`:
  * the format was chosen (Save As, an export), so its own encoding is the destination's;
@@ -123,12 +122,7 @@ async function soundBytes(
   const recovery = !chosen && !inPlace
   if (plan.route === 'refuse' && !recovery)
     throw new Error(controller.t('infoNotWritten', { reason: plan.why }))
-  if (plan.route === 'keep' && source) {
-    // an Info-only save: the file's own bytes, a WAV's or FLAC's tags rewritten, never encoded
-    if (!infoChanged) return { bytes: source, state, rev, dropped: [] }
-    const out = tagged(source, state.meta, { keep: true, toSource: inPlace })
-    return { bytes: out.bytes, state, rev, dropped: out.dropped }
-  }
+  if (plan.route === 'keep' && source) return { bytes: source, state, rev, dropped: [] }
   // an encode with the destination encoding's exact writer (a float WAV as float)
   const float = plan.route === 'encode' ? plan.writer.float : undefined
   let sound: Uint8Array
@@ -159,7 +153,7 @@ async function soundBytes(
       : sound
   // the Info the format holds is in the file as asked, or the save is refused; what it
   // cannot hold is left out and named; into the file itself nothing may be left out (Tags)
-  const out = tagged(labelled, state.meta, { keep: false, toSource: inPlace })
+  const out = tagged(labelled, state.meta, { toSource: inPlace })
   return { bytes: out.bytes, state, rev, dropped: out.dropped }
 }
 

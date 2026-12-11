@@ -15,7 +15,6 @@ import {
   loadForDoc,
   MP3_BITRATES,
   openAudio,
-  openTags,
   RENDER_FORMATS,
   type AudioRenderFormat,
   type OpenedAudio,
@@ -109,8 +108,6 @@ export const run: CommandDef['run'] = async (args, ctx) => {
 async function load(
   file: string | undefined,
   ctx: CommandContext,
-  /** a WAV or FLAC of this kind is opened for its Info alone, never decoded (openTags) */
-  tagsOnly?: (kind: string) => boolean,
 ): Promise<{ path: string } & OpenedAudio> {
   const path = resolveInput(file, ctx)
   // a .gladaudio file or folder opens with its tracks (docs/format/gladaudio.md, Interop)
@@ -120,10 +117,7 @@ async function load(
     const project = await openProject(path, form, ctx.env)
     return { path, doc: project.doc, format: 'gladaudio', bits: project.info.bits, project }
   }
-  const bytes = readInput(path)
-  const tags = tagsOnly ? openTags(bytes) : undefined
-  if (tags && tagsOnly!(tags.format)) return { path, ...tags }
-  return { path, ...(await openAudio(bytes, path, ctx.env)) }
+  return { path, ...(await openAudio(readInput(path), path, ctx.env)) }
 }
 
 /** The app's New audio (48 kHz stereo, one empty track) for a sound file not written yet. */
@@ -219,24 +213,12 @@ async function apply(
   const { text, source } = readOpsInput(args, ctx)
   const { ops, aliased } = await canonicalOps(parseOpsArray(text, source), 'audio')
   const out = flagString(args, 'out')
-  // an Info-only apply (setDocumentInfo, META_OP) to a WAV or FLAC written as its own kind
-  // rewrites its tags chunk by chunk: the sound is never decoded (openTags; review r13)
-  const infoOnly =
-    ops.every((op) => (op as { op?: unknown } | null)?.op === 'setDocumentInfo') &&
-    bitsFlag(args) === undefined &&
-    !flagBool(args, 'folder')
   // a file that does not exist yet starts as the app's New audio when the batch's first op,
   // setLength, gives it its length (docs/spec/agent-editors.md, New files)
   const creating = createsFile(file, ctx, ops, 'setLength')
-  const { path, doc, format, bits, project, bytes, tagsOnly } = creating
+  const { path, doc, format, bits, project, bytes } = creating
     ? newSound(file, ctx)
-    : await load(
-        file,
-        ctx,
-        infoOnly
-          ? (kind) => out === undefined || extname(out).slice(1).toLowerCase() === kind
-          : undefined,
-      )
+    : await load(file, ctx)
   const tracks = doc.tracks.map((t) => t.id)
   // the Info as opened: unchanged, a kept file's bytes are written as they were
   const openedInfo = JSON.stringify(doc.meta)
@@ -296,11 +278,9 @@ async function apply(
     : []
   // a project too long to mix in memory is still edited; only the mix checks are skipped
   let issues: ReturnType<typeof audioIssueDrafts> = []
-  let skipped: string | undefined = tagsOnly
-    ? 'an Info-only edit: the sound is not read'
-    : undefined
+  let skipped: string | undefined
   try {
-    if (!tagsOnly) issues = audioIssueDrafts(doc)
+    issues = audioIssueDrafts(doc)
   } catch (error) {
     if ((error as Error | null)?.name !== 'MixTooLongError') throw error
     skipped = (error as Error).message
@@ -327,7 +307,7 @@ async function apply(
     ops: ops.length,
     ...aliasedDetail(aliased),
     ...(quiet ? { counts } : { records: result.summary }),
-    ...(tagsOnly ? {} : { seconds: Math.round((doc.length / doc.sampleRate) * 1000) / 1000 }),
+    seconds: Math.round((doc.length / doc.sampleRate) * 1000) / 1000,
     check,
     ...(normalization ? { normalization } : {}),
   }
@@ -406,10 +386,10 @@ async function apply(
   // in place, the source's own format when the CLI writes it (an M4A or Ogg needs --out)
   const asked = out === undefined ? format : ext
   // One save rule (docs/format/gladaudio.md; docs/spec/audio.md, CLI and MCP; planSave):
-  // with no sound-changing op and no --bits into the source's own encoding, the source's
-  // bytes, a WAV's or FLAC's tags rewritten when the Info changed, any other Info change
-  // refused, never encoded; else an encode with that encoding's exact writer, refused when
-  // there is none. A write into the source takes every field asked, checked first.
+  // with no sound-changing op, no Info change and no --bits into the source's own encoding,
+  // the source's bytes; an Info change of any file but a WAV or a FLAC refused, never
+  // encoded; else an encode with that encoding's exact writer, refused when there is none.
+  // A write into the source takes every field asked, checked first.
   const now = doc.state
   const explicit = bitsFlag(args)
   const encoding = bytes ? sw.soundEncoding(bytes) : undefined
@@ -460,35 +440,23 @@ async function apply(
         suggestion: 'use an --out ending in .wav, .flac, .mp3 or .gladaudio',
       },
     )
-  // the source's bytes as they were need no check; any other write into it takes every
-  // field, checked before the encode (writeSoundInfo checks it again)
-  if (toSource && (plan.route === 'encode' || infoChanged)) {
-    const unfit = sw.unfit(now.meta, plan.route === 'keep' && bytes ? sw.soundKind(bytes) : target)
+  // the source's bytes as they were need no check; an encode into it takes every field,
+  // checked before the encode (writeSoundInfo checks it again)
+  if (toSource && plan.route === 'encode') {
+    const unfit = sw.unfit(now.meta, target)
     if (unfit.length)
       throw refuse(`its tags cannot hold ${unfit.join('; ')} as asked, so nothing was written`)
   }
   if (plan.route === 'keep' && bytes) {
-    // the Info as opened: the file's own bytes, never rewritten (a locked file's too); a
-    // changed Info only ever rewrites the tags of a WAV or a FLAC, never encodes
-    let kept = bytes
-    if (infoChanged)
-      try {
-        const written = sw.writeSoundInfo(bytes, now.meta, { keep: true, toSource })
-        kept = written.bytes
-        if (written.dropped.length) warnings.push(infoDroppedWarning(asked, written.dropped))
-      } catch (err) {
-        if (!(err instanceof sw.InfoNotWritten)) throw err
-        throw refuse(err.message)
-      }
-    await writeChecked(dest.path, kept)
+    await writeChecked(dest.path, bytes)
     return done({
-      summary: `applied ${applied} op(s) to ${basename(output)}, ${kept === bytes ? 'its bytes as they were' : 'its tags rewritten in place'}${summaryTail}`,
+      summary: `applied ${applied} op(s) to ${basename(output)}, its bytes as they were${summaryTail}`,
       outputPath: output,
       detail: { ...detail, hint: 'run `gladoffice audio read` to confirm' },
       ...(warnings.length ? { warnings } : {}),
     })
   }
-  if (plan.route !== 'encode' || !target || tagsOnly) throw refuse('it has no sound file to keep')
+  if (plan.route !== 'encode' || !target) throw refuse('it has no sound file to keep')
   // the Info the format holds is in the file as asked, or nothing is written; what it cannot
   // hold is left out and named (encodeMix)
   const encoded = await encodeMix(

@@ -235,9 +235,11 @@ apply` and `image apply` run the op on the document like any other; `pdf apply` 
   and a live tab set the tags the same way, as an undoable edit (docs/spec/audio.md, AI).
   `audio read` gives them as `detail.meta`. Info is edited only in a WAV or a FLAC whose tags
   read with certainty; any other sound file says why (`detail.infoLocked`) and refuses the op,
-  in the editor, a live tab, the CLI and MCP alike. A save that changed only Info rewrites the
-  WAV's or FLAC's tags in place, byte for byte, the samples never moved; it writes all the
-  Info asked for or refuses (docs/spec/audio.md, Tags; CLI and MCP).
+  in the editor, a live tab, the CLI and MCP alike. Info reaches a sound file only when the
+  whole file is written: a save that changed only Info encodes the WAV or FLAC again with its
+  own encoding's writer, never rewriting tags in an existing file (owner decision,
+  2026-12-07); into the file itself it writes all the Info asked for or refuses
+  (docs/spec/audio.md, Tags; CLI and MCP).
 
 ## Acceptance
 

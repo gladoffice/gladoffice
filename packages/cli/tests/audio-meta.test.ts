@@ -16,6 +16,7 @@ import { describe, expect, it } from 'vitest'
 import { unzipSync } from 'fflate'
 import { readWav, writeWav } from '@gladoffice/audio-core/wav'
 import { encodeFlacFile } from '@gladoffice/audio-core/flac'
+import { readFlac } from '@gladoffice/audio-core/flac-decode'
 import { run, tempDir } from './helpers'
 
 const env = { ...process.env, GLADOFFICE_AUDIT_LOG: 'off' }
@@ -177,7 +178,7 @@ describe('audio meta in the CLI', () => {
     expect(Buffer.compare(readFileSync(path), damaged)).toBe(0)
   })
 
-  it("an Info-only apply rewrites a FLAC's tags in place and keeps its audio frames", async () => {
+  it('an Info-only apply encodes a FLAC again, every sample as it was', async () => {
     const dir = tempDir()
     const path = join(dir, 'voice.flac')
     const made = await cli(
@@ -199,23 +200,15 @@ describe('audio meta in the CLI', () => {
       dir,
     )
     expect(r.code, r.stdout).toBe(0)
-    const after = readFileSync(path)
-    // the audio frames start where they did, the very bytes (the export's PADDING gave room)
-    const audio = (b: Buffer) => {
-      let at = 4
-      for (let last = 0; !last; at += 4 + b.readUIntBE(at + 1, 3)) last = b[at]! & 0x80
-      return at
-    }
-    expect(audio(after)).toBe(audio(before))
-    expect(Buffer.compare(after.subarray(audio(after)), before.subarray(audio(before)))).toBe(0)
-    expect(before.length - audio(before)).toBeGreaterThan(1000)
+    // tags are never rewritten in place: the whole file is encoded again, losslessly
+    expect(readFlac(readFileSync(path)).channels).toEqual(readFlac(before).channels)
     expect((await cli(['audio', 'read', path], dir)).json().detail.meta).toEqual({
       title: 'A',
       album: 'Talks',
     })
   })
 
-  it('an Info-only apply rewrites the tags and keeps every sample of a float WAV', async () => {
+  it('an Info-only apply encodes a float WAV again in float, every sample kept', async () => {
     const dir = tempDir()
     const path = join(dir, 'float.wav')
     const head = new Uint8Array(44)
@@ -241,13 +234,11 @@ describe('audio meta in the CLI', () => {
     )
     expect(r.code, r.stdout).toBe(0)
     const out = readFileSync(path)
-    // the sound's bytes are the very bytes they were; only the tags follow them
-    expect(Buffer.compare(out.subarray(8, wav.length), wav.subarray(8))).toBe(0)
+    expect([...readWav(out).channels[0]!]).toEqual([...samples])
     expect(out.toString('latin1')).toContain('INAM')
     expect((await cli(['audio', 'read', path], dir)).json().detail.meta).toEqual({ title: 'Float' })
     // review r7: the choice follows the resulting sound, not the ops' names: a selection
-    // changes no sound, so the file is still retagged in place, never encoded
-    const tagged = readFileSync(path)
+    // changes no sound
     const both = await cli(
       [
         'audio',
@@ -263,8 +254,7 @@ describe('audio meta in the CLI', () => {
     )
     expect(both.code, both.stdout).toBe(0)
     const again = readFileSync(path)
-    expect(Buffer.compare(again.subarray(8, wav.length), wav.subarray(8))).toBe(0)
-    expect(again.length).toBe(tagged.length)
+    expect([...readWav(again).channels[0]!]).toEqual([...samples])
     expect(again.toString('latin1')).toContain('Again')
     // review r9: a sound op, a no-op or a neutral one (pan 0) too, encodes; the encode is
     // faithful, a float WAV in float, so the 1.25 sample is never clipped
@@ -324,7 +314,7 @@ describe('audio meta in the CLI', () => {
     expect(other.json().warnings?.[0]?.code).toBe('info_dropped')
   })
 
-  it('a same-format --out is another file, still an Info-only retag: no room refuses it, --bits encodes it', async () => {
+  it('an Info-only apply to a same-format --out encodes the copy and leaves the source as it was', async () => {
     // review r8: a FLAC without padding and --out copy.flac was refused as if in place
     const dir = tempDir()
     const path = join(dir, 'plain.flac')
@@ -332,27 +322,11 @@ describe('audio meta in the CLI', () => {
     const plain = encodeFlacFile([left], 8000, 16)
     writeFileSync(path, plain)
     const titled = ops(dir, [{ op: 'setDocumentInfo', title: 'Copy' }])
-    // into the source itself: no room in place, refused, the file untouched
-    const own = await cli(['audio', 'apply', path, '--ops', titled], dir)
-    expect(own.code).not.toBe(0)
-    expect(Buffer.compare(readFileSync(path), plain)).toBe(0)
-    // the same path given as --out is the source too
-    const named = await cli(
-      ['audio', 'apply', path, '--ops', titled, '--out', path, '--force'],
-      dir,
-    )
-    expect(named.code).not.toBe(0)
-    // into another file of its encoding: an Info-only write is a retag, never an encode, so
-    // it is refused as well (review r11); with --bits the encode is asked for and written
     const copy = join(dir, 'copy.flac')
-    const retag = await cli(['audio', 'apply', path, '--ops', titled, '--out', copy], dir)
-    expect(retag.code).not.toBe(0)
-    const r = await cli(
-      ['audio', 'apply', path, '--ops', titled, '--out', copy, '--bits', '16', '--force'],
-      dir,
-    )
+    const r = await cli(['audio', 'apply', path, '--ops', titled, '--out', copy], dir)
     expect(r.code, r.stdout).toBe(0)
     expect((await cli(['audio', 'read', copy], dir)).json().detail.meta).toEqual({ title: 'Copy' })
+    expect(readFlac(readFileSync(copy)).channels).toEqual(readFlac(plain).channels)
     expect(Buffer.compare(readFileSync(path), plain)).toBe(0)
   })
 
@@ -475,10 +449,10 @@ describe('audio meta in the CLI', () => {
     expect(Buffer.compare(readFileSync(f64), wav64)).toBe(0)
   })
 
-  it('review r11: an Info-only write keeps the samples of any WAV, every field filtered once; one canonical destination for every render', async () => {
+  it('review r11: an Info-only write of an 8-bit WAV is refused, never another encoding; one canonical destination for every render', async () => {
     const dir = tempDir()
-    // an 8-bit WAV, copied with a title and a keyword holding the list separator: the title
-    // written, the keyword named, the samples byte for byte, never an encoder asked for
+    // an 8-bit WAV copied with a title: its Info is written only with the whole file, and no
+    // writer here writes 8-bit WAV
     const pcm8 = Buffer.alloc(48)
     pcm8.write('RIFF', 0, 'latin1')
     pcm8.writeUInt32LE(40, 4)
@@ -498,12 +472,9 @@ describe('audio meta in the CLI', () => {
     const info = ops(dir, [{ op: 'setDocumentInfo', title: 'T', keywords: ['a, b'] }])
     const copy = join(dir, 'copy.wav')
     const r = await cli(['audio', 'apply', eight, '--ops', info, '--out', copy], dir)
-    expect(r.code, r.stdout).toBe(0)
-    expect(r.json().warnings.map((w: { code: string }) => w.code)).toContain('info_dropped')
-    const written = readFileSync(copy)
-    expect(written.readUInt16LE(34)).toBe(8)
-    expect([...written.subarray(44, 48)]).toEqual([128, 200, 50, 128])
-    expect((await cli(['audio', 'read', copy], dir)).json().detail.meta).toEqual({ title: 'T' })
+    expect(r.code).not.toBe(0)
+    expect(r.stdout).toContain('8-bit WAV')
+    expect(existsSync(copy)).toBe(false)
     // a symlink to nothing is refused, never replaced by a file
     const dangling = join(dir, 'alias.wav')
     symlinkSync(join(dir, 'gone.wav'), dangling)
@@ -646,15 +617,15 @@ describe('audio meta in the CLI', () => {
     )
     expect(other.code).not.toBe(0)
     expect(Buffer.compare(readFileSync(path), sound)).toBe(0)
-    // the sound edited in its own encoding, and an Info-only retag, are written in place
+    // the sound edited in its own encoding, and an Info-only change, are written in place
     const gain = await cli(
       ['audio', 'apply', path, '--ops', ops(dir, [{ op: 'gain', db: -1 }])],
       dir,
     )
     expect(gain.code, gain.stdout).toBe(0)
     expect(readFileSync(path).readUInt16LE(34)).toBe(16)
-    const retag = await cli(['audio', 'apply', path, '--ops', titled], dir)
-    expect(retag.code, retag.stdout).toBe(0)
+    const info = await cli(['audio', 'apply', path, '--ops', titled], dir)
+    expect(info.code, info.stdout).toBe(0)
   })
 
   it('review r13: an output outside the allowed roots is refused before anything there is looked at', async () => {
@@ -821,70 +792,5 @@ describe('audio meta in the CLI', () => {
     )
     expect(inside.code).not.toBe(0)
     expect(existsSync(join(folder, 'media', 'new.wav'))).toBe(false)
-  })
-
-  it('review r14: an Info-only FLAC apply checks its frames only when its tags are rewritten', async () => {
-    const dir = tempDir()
-    // a FLAC with room for its tags, as every render writes one
-    const path = join(dir, 'take.flac')
-    expect((await cli(['audio', 'render', tone(dir), '--out', path], dir)).code).toBe(0)
-    const titled = ops(dir, [{ op: 'setDocumentInfo', title: 'Same' }])
-    expect((await cli(['audio', 'apply', path, '--ops', titled], dir)).code).toBe(0)
-    // a damaged last frame (its CRC no longer matches): the same title asked again keeps the
-    // file as it was without decoding a frame; a new title rewrites it, so it is checked
-    const damaged = readFileSync(path)
-    damaged[damaged.length - 1] = damaged[damaged.length - 1]! ^ 0xff
-    writeFileSync(path, damaged)
-    const same = await cli(['audio', 'apply', path, '--ops', titled], dir)
-    expect(same.code, same.stdout).toBe(0)
-    expect(Buffer.compare(readFileSync(path), damaged)).toBe(0)
-    const other = ops(dir, [{ op: 'setDocumentInfo', title: 'Other' }])
-    const changed = await cli(['audio', 'apply', path, '--ops', other], dir)
-    expect(changed.code).not.toBe(0)
-    expect(Buffer.compare(readFileSync(path), damaged)).toBe(0)
-  })
-
-  it('review r13: an Info-only apply to a WAV never decodes its sound: a coding no reader here knows', async () => {
-    const dir = tempDir()
-    const fmt = Buffer.alloc(16)
-    fmt.writeUInt16LE(0x1234, 0)
-    fmt.writeUInt16LE(1, 2)
-    fmt.writeUInt32LE(8000, 4)
-    fmt.writeUInt32LE(8000, 8)
-    fmt.writeUInt16LE(1, 12)
-    fmt.writeUInt16LE(8, 14)
-    const data = Buffer.from(Array.from({ length: 64 }, (_, i) => (i * 37) & 0xff))
-    const chunk = (id: string, body: Buffer) => {
-      const head = Buffer.alloc(8)
-      head.write(id, 0, 'latin1')
-      head.writeUInt32LE(body.length, 4)
-      return Buffer.concat([head, body])
-    }
-    const body = Buffer.concat([
-      Buffer.from('WAVE', 'latin1'),
-      chunk('fmt ', fmt),
-      chunk('data', data),
-    ])
-    const head = Buffer.alloc(8)
-    head.write('RIFF', 0, 'latin1')
-    head.writeUInt32LE(body.length, 4)
-    const path = join(dir, 'odd.wav')
-    writeFileSync(path, Buffer.concat([head, body]))
-    // no browser to fall back on: the Info is written by chunks, the sound never read
-    const r = await run(
-      [
-        'audio',
-        'apply',
-        path,
-        '--ops',
-        ops(dir, [{ op: 'setDocumentInfo', title: 'Odd' }]),
-        '--json',
-      ],
-      { cwd: dir, env: { ...env, CHROME_PATH: join(dir, 'no-browser') } },
-    )
-    expect(r.code, r.stdout).toBe(0)
-    const written = readFileSync(path)
-    expect(written.includes(chunk('data', data))).toBe(true)
-    expect(written.includes(Buffer.from('Odd', 'latin1'))).toBe(true)
   })
 })

@@ -297,12 +297,9 @@ export async function mountEditor(
       }
       // the song's metadata in the file's own tags (interchange.md, Song metadata), through
       // the one writer of sound files with Info: what the format cannot hold is left out and
-      // named, what it holds is read back
+      // named
       const { writeSoundInfo } = await import('@gladoffice/audio-core/sound-write')
-      const tagged = writeSoundInfo(bytes, soundTags(controller.doc.meta), {
-        keep: false,
-        toSource: false,
-      })
+      const tagged = writeSoundInfo(bytes, soundTags(controller.doc.meta), { toSource: false })
       bytes = tagged.bytes
       dropped = tagged.dropped
     }
