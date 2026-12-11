@@ -18,7 +18,6 @@ const ENGINE = /^gladoffice-engine(\.exe)?$/
 // ONNX Runtime (owner decision, 2026-12-11)
 const PACKAGES = [
   [/\.deb$/, 425 * MiB],
-  [/\.rpm$/, 290 * MiB],
   [/-setup\.exe$/, 290 * MiB],
   [/\.AppImage$/, 490 * MiB],
 ]

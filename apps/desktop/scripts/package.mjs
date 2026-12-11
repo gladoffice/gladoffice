@@ -4,7 +4,7 @@
 // native libraries, the notices), turns electron-builder.json's one association list into
 // each system's form, builds, gives the .deb its debconf question and prints the sizes.
 //
-//   node scripts/package.mjs --out <dir> [--linux deb,rpm,AppImage] [--win] [--mac]
+//   node scripts/package.mjs --out <dir> [--linux deb,AppImage] [--win] [--mac]
 //     [--dist <web build>] [--content <dist-usercontent>] [--cargo-target <dir>]
 //     [--libraries <dir with onnxruntime/, tesseract/, pdfium/>] [--without-libraries]
 //     [--arch x64|arm64]
@@ -65,14 +65,12 @@ export function builderConfig(base, { stage, output, dist, content, version }) {
     }))
   config.win.fileAssociations = fileAssociations.map(plain)
   config.linux.mimeTypes = [...new Set(fileAssociations.map((a) => a.mimeType))]
-  const linuxFiles = [
+  config.deb.fpm = [
     `${join(desktop, 'src-tauri/resources/gladoffice.xml')}=/usr/share/mime/packages/gladoffice.xml`,
     `${join(desktop, 'apt/gladoffice.gpg')}=/usr/share/gladoffice/gladoffice.gpg`,
     `${join(dist, 'licenses')}/=/usr/share/doc/gladoffice/licenses`,
     `${join(stage, 'resources/licenses')}/=/usr/share/doc/gladoffice/native-licenses`,
   ]
-  config.deb.fpm = linuxFiles
-  config.rpm.fpm = linuxFiles
   // electron-builder runs in the staged app, which has no dependencies: run in apps/desktop it
   // would pack the workspace's node_modules; so the project's own files are named absolutely
   config.directories = { app: join(stage, 'app'), output, buildResources: desktop }
@@ -193,7 +191,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     ![undefined, 'x64', 'arm64'].includes(values.arch)
   ) {
     console.error(
-      'Usage: node scripts/package.mjs --out <dir> --linux deb,rpm,AppImage | --win | --mac [--arch x64|arm64]',
+      'Usage: node scripts/package.mjs --out <dir> --linux deb,AppImage | --win | --mac [--arch x64|arm64]',
     )
     process.exit(2)
   }

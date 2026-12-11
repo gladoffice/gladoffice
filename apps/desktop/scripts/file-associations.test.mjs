@@ -394,12 +394,11 @@ test('the Linux MIME definitions cover every GladOffice format the desktop file 
   }
   // the .deb installs the definitions; the desktop file lists every association's type
   const built = builderConfig(config, { stage: '/s', output: '/o', dist: '/d', content: '/c' })
-  for (const fpm of [built.deb.fpm, built.rpm.fpm])
-    assert.ok(
-      fpm.includes(
-        `${fileURLToPath(new URL('../src-tauri/resources/gladoffice.xml', import.meta.url))}=/usr/share/mime/packages/gladoffice.xml`,
-      ),
-    )
+  assert.ok(
+    built.deb.fpm.includes(
+      `${fileURLToPath(new URL('../src-tauri/resources/gladoffice.xml', import.meta.url))}=/usr/share/mime/packages/gladoffice.xml`,
+    ),
+  )
   assert.deepEqual(built.linux.mimeTypes, [...new Set(associations.map((a) => a.mimeType))])
   // electron-builder would write a MIME definition of its own for every associated type
   assert.equal(built.fileAssociations, undefined)

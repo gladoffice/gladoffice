@@ -290,7 +290,7 @@
     }
   ],
   "linux": {
-    "target": ["deb", "rpm", "AppImage"],
+    "target": ["deb", "AppImage"],
     "category": "Office",
     "icon": "src-tauri/icons/icon.png",
     "synopsis": "Free office suite: documents, spreadsheets, presentations, PDF and design",
@@ -317,10 +317,6 @@
     ],
     "recommends": [],
     "compression": "xz"
-  },
-  "rpm": {
-    "packageName": "gladoffice",
-    "artifactName": "GladOffice-linux-x86_64.rpm"
   },
   "appImage": {
     "artifactName": "GladOffice-linux-x86_64.AppImage"

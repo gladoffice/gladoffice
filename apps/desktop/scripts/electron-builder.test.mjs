@@ -68,8 +68,10 @@ test('the packages are named as the release assets, with no version', () => {
   assert.equal(base.appImage.artifactName, RELEASE_ASSETS['linux-appimage'])
   assert.equal(base.deb.artifactName, RELEASE_ASSETS['linux-deb'])
   assert.equal(base.nsis.artifactName, RELEASE_ASSETS['windows-setup'])
-  for (const name of [base.rpm.artifactName, base.dmg.artifactName])
-    assert.doesNotMatch(name, /\d+\.\d+|\$\{version\}/)
+  assert.doesNotMatch(base.dmg.artifactName, /\d+\.\d+|\$\{version\}/)
+  // the .rpm is Beta (owner decision, 2026-12-11)
+  assert.deepEqual(base.linux.target, ['deb', 'AppImage'])
+  assert.equal(base.rpm, undefined)
   // electron-updater reads latest*.yml from the GitHub release (Updates)
   assert.deepEqual(base.publish, {
     provider: 'github',
@@ -131,11 +133,10 @@ test('the Linux packages install the MIME definitions, the apt key and the notic
     '/usr/share/doc/gladoffice/licenses',
     '/usr/share/doc/gladoffice/native-licenses',
   ])
-    for (const fpm of [config.deb.fpm, config.rpm.fpm])
-      assert.ok(
-        fpm.some((arg) => arg.endsWith(`=${target}`)),
-        target,
-      )
+    assert.ok(
+      config.deb.fpm.some((arg) => arg.endsWith(`=${target}`)),
+      target,
+    )
   assert.equal(config.nsis.perMachine, false)
 })
 

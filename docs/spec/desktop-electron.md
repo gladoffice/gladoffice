@@ -654,11 +654,11 @@ Built with electron-builder, at build time only (owner decision, 2026-12-10). Th
 - File associations keep their two groups. On Windows the NSIS hook
   (`windows/file-associations.nsh`) is ported to electron-builder's `customInstall` /
   `customUnInstall` macros with the same "Alternate, never steal the default" behaviour and
-  its existing tests. Linux: the desktop file lists every MIME type and the `.deb`/`.rpm`
-  install `gladoffice.xml`. macOS: `Info.plist`'s exported types move to `extendInfo`.
+  its existing tests. Linux: the desktop file lists every MIME type and the `.deb`
+  installs `gladoffice.xml`. macOS: `Info.plist`'s exported types move to `extendInfo`.
 - **Linux in the Alpha update: `.deb` and AppImage only** (owner decision, 2026-12-11). The
-  `.rpm` and a Flatpak go to Beta. The `.rpm` is new (dnf repository later; it updates by
-  download until then). The Flatpak comes first as a self-hosted bundle and repository on our
+  `.rpm` and a Flatpak go to Beta: electron-builder builds no `.rpm` until then. The `.rpm`
+  is new (dnf repository later; it updates by download until then). The Flatpak comes first as a self-hosted bundle and repository on our
   own site, with a Flathub submission prepared alongside it.
 - Licence notices: Electron's `LICENSE` and `LICENSES.chromium.html` ship in every package
   and the Licences page links them; `native-notices.mjs` covers the addon's crates on all
@@ -666,7 +666,7 @@ Built with electron-builder, at build time only (owner decision, 2026-12-10). Th
 
 ### Building the packages (step 8)
 
-`node apps/desktop/scripts/package.mjs --out <dir> --linux deb,rpm,AppImage` (or `--win`,
+`node apps/desktop/scripts/package.mjs --out <dir> --linux deb,AppImage` (or `--win`,
 `--mac`, each on its own system) builds the main process and preload, stages the app and
 hands electron-builder the configuration below; `--dist` and `--content` name the web build
 (the app build of `scripts/app-web.mjs --desktop`) and `dist-usercontent/`,
@@ -694,8 +694,8 @@ gladoffice.desktop`, so Electron's `WM_CLASS` matches the desktop file), `out/ma
   asar in `resources/` (`process.resourcesPath`, the folder the main process hands the addon
   as `resources` and `engine`): `gladoffice-engine` (`.exe` on Windows), `onnxruntime/`,
   `tesseract/`, `pdfium/` and `licenses/` (`LICENSE.electron.txt`, `LICENSES.chromium.html`,
-  `THIRD-PARTY-NATIVE-NOTICES.txt`, `native-inventory.json`). The `.deb` and `.rpm` also
-  install the web build's notices in `/usr/share/doc/gladoffice/licenses`, the native ones in
+  `THIRD-PARTY-NATIVE-NOTICES.txt`, `native-inventory.json`). The `.deb` also
+  installs the web build's notices in `/usr/share/doc/gladoffice/licenses`, the native ones in
   `…/native-licenses`, the apt key in `/usr/share/gladoffice/gladoffice.gpg` and the MIME
   definitions in `/usr/share/mime/packages/gladoffice.xml`, the paths `verify-deb.mjs` reads.
 - **The `.deb`.** electron-builder's own maintainer scripts (the `/usr/bin/gladoffice`
@@ -715,12 +715,11 @@ gladoffice.desktop`, so Electron's `WM_CLASS` matches the desktop file), `out/ma
   electron-updater installs on macOS) naming the versionless assets. The release workflow
   signs each update package with minisign (`<asset>.minisig`); `release-assets.mjs` collects
   the assets, their `.minisig` and the feeds, and refuses a feed naming a file that is not an
-  asset. The `.rpm` (`GladOffice-linux-x86_64.rpm`) and the `.dmg`
-  (`GladOffice-macos-<arch>.dmg`) are built but not in `release-assets.json` until the
-  Install dialog links them (an owner decision).
+  asset. The `.dmg` (`GladOffice-macos-<arch>.dmg`) is built but not in
+  `release-assets.json` until the Install dialog links it (an owner decision).
 - **Store package.** `msix.mjs <win-unpacked> <layout>` copies the whole unpacked app into
   the layout beside `Assets/` and `AppxManifest.xml`; `Executable="gladoffice.exe"`.
-- **Where each is built.** Linux packages build on Linux (the `.rpm` needs `rpmbuild`);
+- **Where each is built.** Linux packages build on Linux;
   the Windows and macOS configurations are written and checked here but built only in CI
   (step 10: the release suites' `desktop` job builds all three systems, `desktop-release.yml`
   the released Linux and Windows ones; docs/testing/ci.md). `verify-deb.mjs <deb>
@@ -758,7 +757,7 @@ app's children too, and an app that cannot start fails`.
   467 MB). Measured: Electron runtime 269.2 MiB unpacked (the `electron` binary alone 235 MB),
   addon + engine 16.8 MiB, `.deb` 405.2 MiB, AppImage 464.6 MiB, all within the budgets the
   owner set from them (2026-12-11: Sizes and memory; the runtime measured again on 2026-12-11
-  from the `.deb`'s `/opt/GladOffice`, 269.2 MiB). `.rpm`, NSIS and macOS sizes come from CI.
+  from the `.deb`'s `/opt/GladOffice`, 269.2 MiB). NSIS and macOS sizes come from CI.
 - **The .deb's feed entry.** The `.deb` is rebuilt after electron-builder wrote
   `latest-linux.yml` (its debconf question), so `package.mjs` writes its new hash and size
   into the feed.
@@ -811,7 +810,7 @@ Sizes table updated):
 | Electron runtime in the package (21 locales) | ≤ 285 MiB unpacked (owner decision, 2026-12-11)           |
 | Addon + `gladoffice-engine`                  | ≤ 30 MB (today's Rust code without Tauri and WebKit glue) |
 | `.deb`                                       | ≤ 425 MiB (owner decision, 2026-12-11)                    |
-| `.rpm` / NSIS                                | ≤ Tauri's measured size + 90 MiB (about 290 MiB)          |
+| NSIS (and the Beta `.rpm`)                   | ≤ Tauri's measured size + 90 MiB (about 290 MiB)          |
 | AppImage                                     | ≤ 490 MiB (owner decision, 2026-12-11)                    |
 | RAM, Home open, idle 30 s (sum of PSS)       | ≤ the web app in Chrome + 120 MB                          |
 | RAM, compute process before any native call  | 0 (not started)                                           |
