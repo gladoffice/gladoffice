@@ -19,6 +19,26 @@ export interface RampWord extends Place {
 }
 export interface RestoreWord extends Place {
   kind: 'a tempo' | 'tempo I'
+  /** the tempo its `<sound tempo>` gives, which our export writes */
+  bpm?: number
+}
+
+/** The words that restore a tempo (`readDirection`, and the export that writes their tempo). */
+export const RESTORE_WORDS = /^(a tempo|tempo (?:i|1|primo))\.?$/i
+
+/** The tempo written at tick `at` of bar `index`: the last change or ramp target up to there. */
+export function writtenTempo(bars: Bar[], opening: number, index: number, at: number): number {
+  let bpm = opening
+  bars.slice(0, index + 1).forEach((bar, i) => {
+    const upTo = (tick: number) => i < index || tick <= at
+    const changes = [
+      ...(bar.tempo !== undefined && i > 0 ? [{ at: 0, bpm: bar.tempo }] : []),
+      ...(bar.tempoAt ?? []),
+      ...(bar.ramp ? [{ at: bar.ramp.at ?? 0, bpm: bar.ramp.bpm }] : []),
+    ].sort((a, b) => a.at - b.at)
+    for (const change of changes) if (upTo(change.at)) bpm = change.bpm
+  })
+  return bpm
 }
 
 /** The default amount of a ramp with no tempo to reach (score-model.md, Played tempo). */
@@ -42,18 +62,7 @@ export function placeRamps(
       ...(index > 0 && bar.tempo !== undefined ? [{ index, at: 0, bpm: bar.tempo }] : []),
       ...(bar.tempoAt ?? []).map((t) => ({ index, at: t.at, bpm: t.bpm })),
     ])
-  /** the tempo held at a place: the last change or ramp target at or before it */
-  const heldAt = (place: Place) => {
-    let bpm = opening
-    const changes = [
-      ...tempos(),
-      ...bars.flatMap((bar, index) =>
-        bar.ramp ? [{ index, at: bar.ramp.at ?? 0, bpm: bar.ramp.bpm }] : [],
-      ),
-    ].sort(order)
-    for (const change of changes) if (order(change, place) <= 0) bpm = change.bpm
-    return bpm
-  }
+  const heldAt = (place: Place) => writtenTempo(bars, opening, place.index, place.at)
   // on a whole tick; a word at a bar's end starts the next bar
   const placed = <T extends Place>(list: T[]): T[] =>
     list.flatMap((word) => {
@@ -63,16 +72,19 @@ export function placeRamps(
     })
   const ramps = placed(words)
   const restored = placed(restores)
+  // at one place the restored tempo comes first: an accel. there starts from it
   const events: (Place & { ramp?: RampWord; restore?: RestoreWord })[] = [
-    ...ramps.map((ramp) => ({ index: ramp.index, at: ramp.at, ramp })),
     ...restored.map((restore) => ({ index: restore.index, at: restore.at, restore })),
+    ...ramps.map((ramp) => ({ index: ramp.index, at: ramp.at, ramp })),
   ].sort(order)
   let before: number | undefined
   for (const event of events) {
     if (event.restore) {
       const { index, at, kind } = event.restore
-      const bpm = kind === 'tempo I' ? opening : before
+      const bpm = event.restore.bpm ?? (kind === 'tempo I' ? opening : before)
       if (bpm === undefined || tempos().some((t) => order(t, event) === 0)) continue
+      // the tempo it gives is already playing (our export writes it so): nothing changes
+      if (event.restore.bpm !== undefined && heldAt(event) === bpm) continue
       const bar = bars[index]!
       if (at === 0) {
         if (index > 0) bar.tempo = bpm

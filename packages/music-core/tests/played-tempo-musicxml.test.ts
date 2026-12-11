@@ -145,6 +145,75 @@ describe('music MusicXML sound-only dynamics', () => {
     )
   })
 
+  it('music MusicXML gives a staff its inherited level at the onset of any of its voices', async () => {
+    // the left hand holds a whole note in one voice and plays quarters in another
+    const low = (voice: number, type: string, duration: number) =>
+      `<note><pitch><step>C</step><octave>3</octave></pitch><duration>${duration}</duration><voice>${voice}</voice><type>${type}</type><staff>2</staff></note>`
+    const xml = score(
+      [
+        q() +
+          soundOnly('54.44') +
+          q() +
+          q() +
+          q() +
+          '<backup><duration>48</duration></backup>' +
+          low(5, 'whole', 48) +
+          '<backup><duration>48</duration></backup>' +
+          low(6, 'quarter', 12).repeat(4),
+      ],
+      2,
+    )
+    const { doc } = await importMusicXml(xml)
+    const second = events(doc, 'track2').filter((e) => e.voice === 2)
+    expect(second.map((e) => e.soundLevel)).toEqual([undefined, 0.4, undefined, undefined])
+  })
+
+  it('music MusicXML round-trips a Tempo I that its words cannot stand at', async () => {
+    // a whole note at 72: Tempo I on beat 2, 96 on beat 3; the words go to the next note
+    const at = (beat: number) => `<offset>${(beat - 1) * 12}</offset>`
+    const { doc } = await importMusicXml(
+      score([
+        bar(),
+        metronome(72) +
+          words('Tempo I', at(2)) +
+          metronome(96).replace('<sound', `${at(3)}<sound`) +
+          '<note><pitch><step>C</step><octave>5</octave></pitch><duration>48</duration><voice>1</voice><type>whole</type><staff>1</staff></note>',
+        bar(),
+      ]),
+    )
+    expect(bars(doc)[1]!.tempoAt).toEqual([
+      { at: 48, bpm: 120 },
+      { at: 96, bpm: 96 },
+    ])
+    expect(bars(doc)[2]!.tempo).toBeUndefined()
+    const again = await importMusicXml(exportMusicXml(doc).text)
+    expect(again.doc).toEqual(doc)
+  })
+
+  it('music MusicXML takes a rit. at a pickup end with the next bar tempo as shown only', async () => {
+    const xml = score([q() + words('rit.'), metronome(80) + bar(), bar()]).replace(
+      '<measure number="1">',
+      '<measure number="1" implicit="yes">',
+    )
+    const { doc } = await importMusicXml(xml)
+    expect(bars(doc)[1]!.tempo).toBe(80)
+    expect(bars(doc).map((b) => b.ramp)).toEqual([undefined, undefined, undefined])
+  })
+
+  it('music MusicXML restores the tempo before an accel. on the same downbeat', async () => {
+    const { doc } = await importMusicXml(
+      score([
+        bar(),
+        words('rit.') + bar(),
+        words('a tempo') + words('accel.') + bar(),
+        metronome(150) + bar(),
+      ]),
+    )
+    expect(bars(doc)[1]!.ramp).toEqual({ bpm: 90, bars: 1 })
+    expect(bars(doc)[2]!.tempo).toBe(120)
+    expect(bars(doc)[2]!.ramp).toEqual({ bpm: 150, bars: 1 })
+  })
+
   it('music MusicXML round-trips a mid-bar ramp and soundLevel', async () => {
     const { doc } = await importMusicXml(
       score([soundOnly('80') + bar(), half + words('rit.') + half, bar(), metronome(100) + bar()]),

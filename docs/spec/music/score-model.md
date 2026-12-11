@@ -420,6 +420,11 @@ interface NoteEvent {
   a `tempoAt` before `at` sets the tempo the ramp starts from, one after it ends the
   ramp, as before. A ramp starts from the tempo playing at its start, also when another
   ramp is still running there (it replaces that one).
+- **Ramps follow the play order.** A ramp runs, and its target holds, only through the
+  bars played after it in a row. Where playback jumps (a repeat, a volta, D.C. or D.S., a
+  section of the form), it goes on at the tempo the section's marks give before that bar in
+  written order, leaving out the bars of other endings: a rit. in a first ending never
+  slows the second.
 - **Default amount.** The model stores a ramp's target, so it plays the same everywhere.
   Where a source writes rit., rall. or accel. without a tempo to reach, the importer
   stores the default amount: rit. and rall. reach 0.75 × the tempo at their start,
@@ -436,7 +441,8 @@ interface NoteEvent {
 
 Tests (`packages/music-core/tests/played-tempo.test.ts`): `music plays a rit. over N bars
 as a linear tempo ramp`, `music plays a ramp that starts mid-bar from its tick`, `music
-plays a mid-bar tempo change at its tick`, `music plays a sound-only dynamic at its level`,
+plays a mid-bar tempo change at its tick`, `music plays a ramp only on the bars that follow
+it in play order`, `music plays a sound-only dynamic at its level`,
 `music file round-trips ramp at and soundLevel`, `music refuses a ramp at outside its
 bar`, `music ops setBar and setExpression set ramp at and soundLevel`, `music score draws a
 mid-bar ramp from its tick`.

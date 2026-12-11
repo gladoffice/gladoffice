@@ -377,7 +377,16 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
           rampDashes.get(staff)!.stop = { index: mi, at }
           rampDashes.delete(staff)
         }
-        if (result.restore) restores.push({ index: mi, at, kind: result.restore })
+        // a tempo its words restore with `<sound tempo>` is that restore, set only if needed
+        const restoring = result.restore && result.tempo !== undefined && (mi > 0 || at > 1e-6)
+        if (result.restore)
+          restores.push({
+            index: mi,
+            at,
+            kind: result.restore,
+            ...(restoring ? { bpm: result.tempo } : {}),
+          })
+        if (restoring) delete result.tempo
         for (const mark of result.marks)
           if (mark.marks.hairpinText?.dashes) openDashes.add(mark.staff)
           else if (mark.marks.hairpin === 'cresc' || mark.marks.hairpin === 'dim')
@@ -713,11 +722,16 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
   for (const [i, p] of partials)
     if (p.ticks < barTicks(sectionContexts(doc, doc.sections[0]!)[i]!.timeSig))
       bars[i]!.partial = p.ticks
-  // a rit. or accel. where the tempo changes at once: the change plays, the word is shown
-  const stepped = (ramp: (typeof ramps)[number]) =>
-    ramp.at < 1e-6
-      ? ramp.index > 0 && bars[ramp.index]!.tempo !== undefined
-      : (tempoAt.get(ramp.index) ?? []).some((t) => close(t.at, Math.round(ramp.at)))
+  const contexts = sectionContexts(doc, doc.sections[0]!)
+  // a rit. or accel. where the tempo changes at once: the change plays, the word is shown;
+  // a word at a bar's end (after a pickup's last note) stands at the next bar's start
+  const stepped = (ramp: (typeof ramps)[number]) => {
+    const atEnd = ramp.at >= contexts[ramp.index]!.ticks - 1e-6 && ramp.index + 1 < bars.length
+    const [index, at] = atEnd ? [ramp.index + 1, 0] : [ramp.index, ramp.at]
+    return at < 1e-6
+      ? index > 0 && bars[index]!.tempo !== undefined
+      : (bars[index]!.tempoAt ?? []).some((t) => close(t.at, Math.round(at)))
+  }
   for (const ramp of ramps)
     if (stepped(ramp))
       ramp.directions.push({
@@ -729,7 +743,6 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
         report: ramp.report,
       })
   const gradual = ramps.filter((ramp) => !stepped(ramp))
-  const contexts = sectionContexts(doc, doc.sections[0]!)
   placeRamps(
     bars,
     contexts.map((c) => c.ticks),
@@ -808,12 +821,16 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
         }
         return true
       })
-      if (next && !close(next.start, at)) {
-        const exact = voicesIn(notes)
+      if (!next || !close(next.start, at)) {
+        const others = voicesIn(notes)
           .filter((v) => v !== voice)
           .flatMap((v) => timeVoice(voiceEvents(notes, v)))
-          .find((e) => !e.event.grace && close(e.start, at))
+          .filter((e) => !e.event.grace && e.start >= at - 1e-6)
+          .sort((a, b) => a.start - b.start)
+        // an exact onset in another voice; else, when this voice ends first, that voice's next
+        const exact = others.find((e) => close(e.start, at))
         if (exact) next = exact
+        else next ??= others[0]
       }
       if (next) {
         if (!close(next.start, at)) {
@@ -888,19 +905,20 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
       for (const direction of data.directions)
         for (const staff of part.staves)
           if (direction.heard !== undefined && staff !== direction.staff && !written.has(staff))
-            placeDirection(
-              {
-                ...direction,
-                staff,
-                voice: '',
-                skipGrace: 0,
-                marks: { soundLevel: direction.heard },
-                report: silent,
-              },
-              part.tracks.get(part.lanes.get(staff)![0]!)!,
-              data.voices.get(part.lanes.get(staff)![0]!),
-              mi,
-            )
+            for (const lane of part.lanes.get(staff)!)
+              placeDirection(
+                {
+                  ...direction,
+                  staff,
+                  voice: '',
+                  skipGrace: 0,
+                  marks: { soundLevel: direction.heard },
+                  report: silent,
+                },
+                part.tracks.get(lane)!,
+                data.voices.get(lane),
+                mi,
+              )
   })
   parts.forEach((part, pi) =>
     rawParts[pi]!.forEach((data, mi) => {
@@ -916,7 +934,7 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
         lanes.forEach((lane, li) => {
           const marks = Object.fromEntries(
             Object.entries(rest).filter(
-              ([key]) => !li || ['dyn', 'hairpin', 'hairpinText'].includes(key),
+              ([key]) => !li || ['dyn', 'hairpin', 'hairpinText', 'soundLevel'].includes(key),
             ),
           ) as DirectionMark['marks']
           if (Object.keys(marks).length)

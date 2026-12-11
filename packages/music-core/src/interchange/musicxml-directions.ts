@@ -11,6 +11,7 @@ import {
 } from '../model'
 import { child, children, descendants, number, value, type Xml } from './musicxml-xml'
 import { type Report } from './musicxml-notes'
+import { RESTORE_WORDS } from './musicxml-tempo'
 
 export const MAJOR_KEYS = [
   'Cb',
@@ -277,7 +278,7 @@ export function readDirection(node: Xml, at: number, report: Report): DirectionR
       } else if (/^accel(?:erando)?\.?$/i.test(words)) {
         result.ramp = 'accel'
         rampWords = words
-      } else if (/^(a tempo|tempo (?:i|1|primo))\.?$/i.test(words)) {
+      } else if (RESTORE_WORDS.test(words)) {
         result.restore = /^a/i.test(words) ? 'a tempo' : 'tempo I'
         set('words', [words])
       } else if (CRESC.test(words)) {

@@ -787,6 +787,16 @@ describe('MusicXML import fidelity (schema 4)', () => {
       [null, 96, '', ''],
     ])
     full(doc)
+    // a sound-only dynamic reaches every instrument of the staff, as a written one does
+    const heard = await importMusicXml(
+      xml
+        .replace('<dynamics><f/></dynamics>', '<words/>')
+        .replace(
+          '</direction-type></direction>',
+          '</direction-type><sound dynamics="54.44"/></direction>',
+        ),
+    )
+    expect([0, 1].map((t) => track(heard.doc, t)[0]!.soundLevel)).toEqual([0.4, 0.4])
     // an unpitched instrument without a General MIDI key plays a woodblock, reported once
     const bare = await importMusicXml(
       staves(

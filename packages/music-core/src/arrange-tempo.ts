@@ -25,64 +25,100 @@ interface TempoPiece {
   to: number
 }
 
-/** Each written bar's tempo pieces, in order and covering the bar. */
-export function sectionTempo(doc: MusicDoc, section: Section): TempoPiece[][] {
-  const beats = sectionContexts(doc, section).map((c) => c.ticks / TICKS_PER_QUARTER)
-  let bpm = playedBpm(doc.global.bpm)
-  let ramp: { from: number; to: number; total: number; done: number } | null = null
-  const now = () =>
-    ramp ? ramp.from + ((ramp.to - ramp.from) * Math.min(ramp.done, ramp.total)) / ramp.total : bpm
-  return section.bars.map((bar, b) => {
-    // the bar's changes in time order; at one place a tempo comes before the ramp it starts
-    const changes: { beat: number; bpm?: number; ramp?: true }[] = []
-    if (bar.tempo !== undefined) changes.push({ beat: 0, bpm: bar.tempo })
-    for (const t of bar.tempoAt ?? []) changes.push({ beat: t.at / TICKS_PER_QUARTER, bpm: t.bpm })
-    if (bar.ramp) changes.push({ beat: (bar.ramp.at ?? 0) / TICKS_PER_QUARTER, ramp: true })
-    changes.sort((x, y) => x.beat - y.beat || (x.ramp ? 1 : 0) - (y.ramp ? 1 : 0))
-    const pieces: TempoPiece[] = []
-    let at = 0
-    const play = (until: number) => {
-      if (until <= at + EPS) return
-      const from = now()
-      if (ramp) {
-        ramp.done += until - at
-        if (ramp.done >= ramp.total - EPS) {
-          bpm = ramp.to
-          ramp = null
-        }
-      }
-      pieces.push({ beat: at, until, from, to: now() })
-      at = until
-    }
-    for (const change of changes) {
-      play(change.beat)
-      if (change.bpm !== undefined) {
-        bpm = playedBpm(change.bpm)
-        ramp = null
-      } else if (bar.ramp) {
-        const total = beats.slice(b, b + bar.ramp.bars).reduce((a, x) => a + x, 0) - change.beat
-        bpm = now()
-        ramp = { from: bpm, to: playedBpm(bar.ramp.bpm), total, done: 0 }
+/** The tempo playing between bars: held, or a ramp under way. */
+interface TempoState {
+  bpm: number
+  ramp: { from: number; to: number; total: number; done: number } | null
+}
+const now = ({ bpm, ramp }: TempoState) =>
+  ramp ? ramp.from + ((ramp.to - ramp.from) * Math.min(ramp.done, ramp.total)) / ramp.total : bpm
+
+/** Bar `b` of a section played from `state` (which it moves on): its pieces, covering it. */
+function barTempo(section: Section, beats: number[], b: number, state: TempoState): TempoPiece[] {
+  const bar = section.bars[b]!
+  // the bar's changes in time order; at one place a tempo comes before the ramp it starts
+  const changes: { beat: number; bpm?: number; ramp?: true }[] = []
+  if (bar.tempo !== undefined) changes.push({ beat: 0, bpm: bar.tempo })
+  for (const t of bar.tempoAt ?? []) changes.push({ beat: t.at / TICKS_PER_QUARTER, bpm: t.bpm })
+  if (bar.ramp) changes.push({ beat: (bar.ramp.at ?? 0) / TICKS_PER_QUARTER, ramp: true })
+  changes.sort((x, y) => x.beat - y.beat || (x.ramp ? 1 : 0) - (y.ramp ? 1 : 0))
+  const pieces: TempoPiece[] = []
+  let at = 0
+  const play = (until: number) => {
+    if (until <= at + EPS) return
+    const from = now(state)
+    if (state.ramp) {
+      state.ramp.done += until - at
+      if (state.ramp.done >= state.ramp.total - EPS) {
+        state.bpm = state.ramp.to
+        state.ramp = null
       }
     }
-    play(beats[b]!)
-    return pieces
-  })
+    pieces.push({ beat: at, until, from, to: now(state) })
+    at = until
+  }
+  for (const change of changes) {
+    play(change.beat)
+    if (change.bpm !== undefined) {
+      state.bpm = playedBpm(change.bpm)
+      state.ramp = null
+    } else if (bar.ramp) {
+      const total = beats.slice(b, b + bar.ramp.bars).reduce((a, x) => a + x, 0) - change.beat
+      state.bpm = now(state)
+      state.ramp = { from: state.bpm, to: playedBpm(bar.ramp.bpm), total, done: 0 }
+    }
+  }
+  play(beats[b]!)
+  return pieces
 }
 
-/** The tempo map of a timeline; a fermata's span plays at half speed. */
+const barBeatsOf = (doc: MusicDoc, section: Section) =>
+  sectionContexts(doc, section).map((c) => c.ticks / TICKS_PER_QUARTER)
+
+/** Each written bar's tempo pieces, played in written order from the section's start. */
+export function sectionTempo(doc: MusicDoc, section: Section): TempoPiece[][] {
+  const beats = barBeatsOf(doc, section)
+  const state: TempoState = { bpm: playedBpm(doc.global.bpm), ramp: null }
+  return section.bars.map((_, b) => barTempo(section, beats, b, state))
+}
+
+/**
+ * The tempo where playback jumps to bar `b` (a repeat, a volta, D.C. or D.S., a new section):
+ * the section's marks before it in written order, without the bars of other endings, so a
+ * rit. in a first ending never slows the second (score-model.md, Played tempo and loudness).
+ */
+function jumpState(doc: MusicDoc, section: Section, beats: number[], b: number): TempoState {
+  const state: TempoState = { bpm: playedBpm(doc.global.bpm), ramp: null }
+  const own = section.bars[b]!.ending
+  for (let i = 0; i < b; i++) {
+    const ending = section.bars[i]!.ending
+    if (own && ending && !ending.some((pass) => own.includes(pass))) continue
+    barTempo(section, beats, i, state)
+  }
+  return state
+}
+
+/**
+ * The tempo map of a timeline, in play order: a ramp goes on only through the bars played
+ * after it in a row; a fermata's span plays at half speed.
+ */
 export function tempoMap(
   doc: MusicDoc,
-  bars: { section: Section; bar: number; start: number }[],
+  bars: { section: Section; bar: number; pass: number; start: number }[],
   end: number,
   fermatas: [number, number][],
 ): TempoSegment[] {
-  const bySection = new Map<Section, TempoPiece[][]>()
+  const beatsBySection = new Map<Section, number[]>()
   const base: { beat: number; spb: number }[] = []
-  for (const t of bars) {
-    let tempo = bySection.get(t.section)
-    if (!tempo) bySection.set(t.section, (tempo = sectionTempo(doc, t.section)))
-    for (const { beat, until, from, to } of tempo[t.bar - 1]!) {
+  let state: TempoState = { bpm: playedBpm(doc.global.bpm), ramp: null }
+  bars.forEach((t, i) => {
+    let beats = beatsBySection.get(t.section)
+    if (!beats) beatsBySection.set(t.section, (beats = barBeatsOf(doc, t.section)))
+    const prev = bars[i - 1]
+    const inRow =
+      prev && prev.section === t.section && prev.pass === t.pass && prev.bar + 1 === t.bar
+    if (!inRow) state = jumpState(doc, t.section, beats, t.bar - 1)
+    for (const { beat, until, from, to } of barTempo(t.section, beats, t.bar - 1, state)) {
       if (Math.abs(from - to) < EPS) {
         base.push({ beat: t.start + beat, spb: 60 / from })
         continue
@@ -97,7 +133,7 @@ export function tempoMap(
         })
       }
     }
-  }
+  })
   if (!base.length) base.push({ beat: 0, spb: 60 / playedBpm(doc.global.bpm) })
   const cuts = [
     ...new Set([...base.map((b) => b.beat), ...fermatas.flat().filter((x) => x < end)]),

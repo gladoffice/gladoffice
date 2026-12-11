@@ -28,6 +28,7 @@ import { escapeMarkup as x } from '@gladoffice/platform/escape'
 import { fragments, TYPES } from './musicxml-notes'
 import { identificationXml } from './musicxml-meta'
 import { MAJOR_KEYS, MINOR_KEYS, soundDynamics } from './musicxml-directions'
+import { RESTORE_WORDS, writtenTempo } from './musicxml-tempo'
 import { midiOf, parseKey, spell, type KeyInfo } from '../theory'
 
 /** A track's clef as MusicXML writes it (docs/spec/music.md, Tracks › Clef). */
@@ -179,14 +180,17 @@ function eventDirections(
   voice: number,
   end: EndKind | undefined,
   units: (ticks: number) => number,
+  tempo: () => number,
 ): string {
   let out = ''
   const v = tag('voice', voice)
   if (e.rehearsal !== undefined) out += direction(tag('rehearsal', x(e.rehearsal)), v)
+  // "a tempo" or "Tempo I" with the tempo playing there, so a reader keeps that tempo
+  // instead of restoring it again where its words stand (interchange.md, MusicXML)
   if (e.words?.length)
     out += direction(
       e.words.map((w) => tag('words', x(w))).join('</direction-type><direction-type>'),
-      v,
+      v + (e.words.some((w) => RESTORE_WORDS.test(w)) ? sound(`tempo="${tempo()}"`) : ''),
     )
   if (e.tech)
     out += direction(
@@ -416,8 +420,15 @@ export function exportScore(doc: MusicDoc): { text: string; report: InterchangeN
             const next = ve.slice(ei + 1).find((n) => !n.grace)
             if (next) pairs.add(e).add(next)
           })
-          timed.forEach(({ event: e, ticks: duration }, ei) => {
-            content += eventDirections(e, voice, ends.get(e), units)
+          timed.forEach(({ event: e, ticks: duration, start }, ei) => {
+            content += eventDirections(e, voice, ends.get(e), units, () =>
+              writtenTempo(
+                bars.map((b) => b.bar),
+                doc.global.bpm,
+                bi,
+                start,
+              ),
+            )
             const group = tupletGroupAt(ve, ei)
             const pitches = eventPitches(e)
             const incoming =

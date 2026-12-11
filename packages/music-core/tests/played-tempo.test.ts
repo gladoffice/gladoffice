@@ -73,6 +73,27 @@ describe('music played tempo', () => {
     close(times(chained, [4, 8, 9]), [half, 2 * half, 2 * half + 0.5])
   })
 
+  it('music plays a ramp only on the bars that follow it in play order', () => {
+    // 1 |: 2 | [1. 3 (rit. from beat 2) :| [2. 4 | 5: the second ending is not slowed
+    const doc = score(
+      [four(), four(), four(), four(), four()],
+      [
+        {},
+        { repeatStart: true },
+        { ending: [1], repeatEnd: 2, ramp: { bpm: 60, bars: 1, at: 48 } },
+        { ending: [2] },
+        {},
+      ],
+    )
+    // play order 1 2 3 2 4 5: beats 16–20 are bar 4, at 120 again
+    const [start, end] = times(doc, [16, 20])
+    expect(end! - start!).toBeCloseTo(2, 6)
+    // a ramp's target still holds on the bars after it in play order
+    const held = score([four(), four()], [{ ramp: { bpm: 60, bars: 1 } }])
+    const [b4, b8] = times(held, [4, 8])
+    expect(b8! - b4!).toBeCloseTo(4, 6)
+  })
+
   it('music plays a mid-bar tempo change at its tick', () => {
     const doc = score([four(), four()], [{ tempoAt: [{ at: 96, bpm: 60 }] }])
     expect(times(doc, [1, 2, 3, 4, 5])).toEqual([0.5, 1, 2, 3, 4])

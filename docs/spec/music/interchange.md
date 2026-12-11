@@ -495,7 +495,8 @@ ornament moved to the sounding note`. A voice other than 1 that held such a
   collapse whitespace.
 - Directions attach to the event of their voice (voice 1 unless they name one) at
   their time, else to an event of any voice of the staff that starts at that time,
-  else to the voice's next event (reported: `direction moved …`, or `pedal mark moved …`
+  else to the voice's next event, or to the staff's next onset in another voice when the
+  voice has none left in the bar (reported: `direction moved …`, or `pedal mark moved …`
   / `technique mark moved …` / `ornament accidental moved …` for those marks). Directions between grace notes follow
   source order. Collisions and missing following events are reported. The sustain
   pedal belongs to the instrument: a pedal mark applies to every staff of its part,
@@ -532,7 +533,11 @@ ornament moved to the sounding note`. A voice other than 1 that held such a
   second ramp starting in a bar that has one is reported (`rit./accel. in a bar that
 already has one`). Words "a tempo" and "Tempo I" / "Tempo primo" with no tempo change
   at their place set one: the tempo before the ramp that "a tempo" follows (none: the word
-  is only shown), and the opening tempo for "Tempo I"; the word is shown as well.
+  is only shown), and the opening tempo for "Tempo I"; the word is shown as well. Written
+  with a `<sound tempo>`, they set that tempo, and only where it is not already playing; at
+  one place a restored tempo comes before a ramp, so an accel. there starts from it. A
+  rit. or accel. after a bar's last note (a pickup's end) counts as standing at the next
+  bar's start, also for the tempo change there.
 - `<sound dynamics>` with no written dynamic in its direction (or outside a direction) is a
   dynamic that is heard and not printed: `soundLevel` on the event at its place, the
   velocity `dynamics × 0.9` mapped onto the level table through the nominal velocities
@@ -543,7 +548,8 @@ already has one`). Words "a tempo" and "Tempo I" / "Tempo primo" with no tempo c
   staves as its own `soundLevel` at the same time: the written level dynamic's level when
   the direction writes one (so both hands play alike), the sound's level when it writes
   none, nothing when it writes an accent (sf: the level after it is unchanged). So a
-  piano's left hand follows the dynamics written once between the staves.
+  piano's left hand follows the dynamics written once between the staves. On a percussion
+  staff a `soundLevel` reaches every instrument, as a dynamic does.
 - Repeats, ending spans, navigation, pedal, wedges and articulations retain their
   schema 2 meaning. A transposing part's key signature is a written one: the importer reads
   the part's `transpose` first and stores the concert key (a B♭ clarinet's D major is C
@@ -608,14 +614,20 @@ concert key`). Repeats do not nest: a forward repeat while another is open (befo
   the direction at that offset) beside a visible tempo-change word; MusicXML has no
   standard field for an exact linear ramp over a number of bars. A `soundLevel` is a
   direction with empty words and `<sound dynamics>` (the level mapped back through the
-  nominal velocities, ÷ 0.9), so it reads back as the same level. Tests
+  nominal velocities, ÷ 0.9), so it reads back as the same level. "a tempo" and "Tempo I"
+  words carry `<sound tempo>` with the tempo written at their note, so a reader that finds
+  them after a later tempo change does not restore again. Tests
   (`packages/music-core/tests/played-tempo-musicxml.test.ts`): `music MusicXML imports a
 rit. without a target as a default ramp to the next tempo`, `music MusicXML imports a
 ramp to a tempo that goes its way as its target`, `music MusicXML starts a ramp at its
 tick inside the bar`, `music MusicXML sets the tempo before the ramp at a tempo`, `music
 MusicXML imports sound dynamics without a written dynamic as soundLevel`, `music
 MusicXML lets a staff without dynamics follow its part's sound dynamics`, `music
-MusicXML round-trips a mid-bar ramp and soundLevel`.
+MusicXML gives a staff its inherited level at the onset of any of its voices`, `music
+MusicXML round-trips a Tempo I that its words cannot stand at`, `music MusicXML takes a
+rit. at a pickup end with the next bar tempo as shown only`, `music MusicXML restores the
+tempo before an accel. on the same downbeat`, `music MusicXML round-trips a mid-bar ramp
+and soundLevel`.
 - `--manifest sources.json` (`{"<file name>": {url, edition?, license}}`) writes
   `meta.source`, the licence and `meta.transcription` with the report as `deviations`; a file missing from it, or a licence
   other than CC0 or public domain, is an error.
