@@ -487,6 +487,35 @@ a `.gladsheet` lists the package's issues first.
 `design write` gives each page the content leaves without a role one by the
 rules. No command sends a decision request.
 
+### Content for `design write`
+
+`--content` is `{"topic"?, "pages": [page, …]}` (or the bare array), one page per
+slide, website page or app screen, by role, never layout (`guide design write-content`
+prints the whole format, from the schema the input is checked against):
+
+- text fields: `role`, `brand`, `eyebrow`, `title`, `subtitle`, `date`, `time`,
+  `location`, `body`, `cta` (a button's text), `price`, `quote`, `attribution`,
+  `contact`, `footer`, `notes` (speaker notes);
+- `ctaLink`: where the button goes, an `https:`, `mailto:` or `tel:` URL or `page:N`
+  (the N-th page given, from 0); without it the template button keeps its page link
+  only while its text names that page, else the link is dropped with the warning
+  `link_dropped` (`detail.droppedLinks`);
+- lists of strings: `bullets`, `nav` (link labels);
+- `stats[]` of `{value, label}`: key figures;
+- `items[]` of `{heading, body, price}`: cards, features, roadmap steps (the date is
+  the `heading`), agenda entries, menu dishes or pricing tiers;
+- `people[]` of `{name, title, body}`: `title` is the job title.
+
+A field that is not one of these is ignored, so extra keys (`id`, `image`) do not stop
+the write, but never silently: the result warns `unknown_field` and lists it in
+`detail.ignored` (`field` with its path, `did_you_mean`, `message`), naming the one
+meant (`people[0].role` → `title`, `items[0].title` → `heading`,
+`items[0].description` → `body`). The result says what did not fit: `unplaced` (text
+in the speaker notes, or on a page added for it outside a deck), `emptySections`
+(template sections left without text), `requested` and `added` (pages added for
+entries that did not fit); with any of the first two, or a check error, it is
+`partial`. `check` counts errors, warnings and notes as `design check` does.
+
 ### Text files
 
 `text apply` ops: `replaceLines { from, to, text }`, `insert { line, text }`,

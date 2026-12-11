@@ -29,6 +29,7 @@ import {
 } from '../formats/design'
 import { applyTemplateTo, searchTemplates, writeContentTo } from '../formats/design-templates'
 import { templateQuery } from '@gladoffice/artboard/agent/templates'
+import type { IgnoredField } from '@gladoffice/artboard/agent/content'
 import { describeMasters, hasMasters } from '@gladoffice/artboard/agent/master-ops'
 import { critiqueDesign } from '@gladoffice/artboard/agent/critic'
 import { cliLayouter } from '../formats/font-layouter'
@@ -361,40 +362,7 @@ async function check(
     )
   }
   const only = pageFlag(args, doc)
-  // the critic (docs/spec/agent-editors.md, Design critic), measured with the GladOffice
-  // fonts' advances where the files are here, else the estimate
-  const issues = critiqueDesign(doc, {
-    layouter: await cliLayouter(ctx.env),
-    estimate: true,
-    ...(only === undefined ? {} : { pages: [only] }),
-  })
-  // a video's motion (docs/spec/motion/checker.md)
-  const motion = motionHints(doc, ctx.env)
-  const drafts = [
-    // a video's timeline (docs/spec/video.md, 6) and its clips (11, Clips from outside); what
-    // reading the file reset, and a newer minor (design.md, Resets are named, Forward safety)
-    ...[
-      ...readNoteIssues(path, doc, notes),
-      ...videoHints(doc),
-      ...motion.issues,
-      ...(await mediaHints(doc)),
-    ].filter((i) => only === undefined || i.path === 'document' || i.path === `page ${only}`),
-    // with a page, the validator's findings of other pages stay out
-    ...checkDesign(doc).filter(
-      (i) => only === undefined || i.path === 'document' || i.path === `page ${only}`,
-    ),
-    ...issues.map((i) => ({
-      code: i.check,
-      level: i.severity === 'warn' ? ('warning' as const) : i.severity,
-      path: `page ${i.page}`,
-      message: i.message,
-      mark: i.n,
-      ids: i.ids,
-      box: i.box,
-      // the critic is shared with the app, whose tools its advice may name
-      fix: i.fix && outsideApp(i.fix, 'cli'),
-    })),
-  ]
+  const { issues, motion, drafts } = await designFindings(path, doc, notes, only, ctx)
   const result = checkResult(path, drafts, DESIGN_CHECKS, CRITIC_NOTE)
   const { designFontAvailability } = await import('../formats/design-render')
   const availability = await designFontAvailability(
@@ -437,6 +405,51 @@ async function check(
     result.outputPath = out
   }
   return result
+}
+
+/** what `design check` finds in a design; `design write` counts the same (docs/spec/ai.md, Writing it out) */
+async function designFindings(
+  path: string,
+  doc: ArtboardDocument,
+  notes: GladReadNotes,
+  only: number | undefined,
+  ctx: CommandContext,
+) {
+  // the critic (docs/spec/agent-editors.md, Design critic), measured with the GladOffice
+  // fonts' advances where the files are here, else the estimate
+  const issues = critiqueDesign(doc, {
+    layouter: await cliLayouter(ctx.env),
+    estimate: true,
+    ...(only === undefined ? {} : { pages: [only] }),
+  })
+  // a video's motion (docs/spec/motion/checker.md)
+  const motion = motionHints(doc, ctx.env)
+  const drafts: IssueDraft[] = [
+    // a video's timeline (docs/spec/video.md, 6) and its clips (11, Clips from outside); what
+    // reading the file reset, and a newer minor (design.md, Resets are named, Forward safety)
+    ...[
+      ...readNoteIssues(path, doc, notes),
+      ...videoHints(doc),
+      ...motion.issues,
+      ...(await mediaHints(doc)),
+    ].filter((i) => only === undefined || i.path === 'document' || i.path === `page ${only}`),
+    // with a page, the validator's findings of other pages stay out
+    ...checkDesign(doc).filter(
+      (i) => only === undefined || i.path === 'document' || i.path === `page ${only}`,
+    ),
+    ...issues.map((i) => ({
+      code: i.check,
+      level: i.severity === 'warn' ? ('warning' as const) : i.severity,
+      path: `page ${i.page}`,
+      message: i.message,
+      mark: i.n,
+      ids: i.ids,
+      box: i.box,
+      // the critic is shared with the app, whose tools its advice may name
+      fix: i.fix && outsideApp(i.fix, 'cli'),
+    })),
+  ]
+  return { issues, motion, drafts }
 }
 
 /** the codes `design check` gives a clip (docs/spec/video.md, 11, Clips from outside) */
@@ -632,8 +645,10 @@ function checkOutcome(errors: number, detail: Record<string, unknown>) {
   const unplaced = Array.isArray(detail.unplaced)
     ? (detail.unplaced as { texts: unknown[] }[]).reduce((sum, u) => sum + u.texts.length, 0)
     : 0
+  const empty = Array.isArray(detail.emptySections) ? detail.emptySections.length : 0
   const notes = [
     ...(unplaced ? [`${unplaced} text(s) found no slot (detail.unplaced)`] : []),
+    ...(empty ? [`${empty} template section(s) left without text (detail.emptySections)`] : []),
     ...(errors ? [`${errors} check error(s)`] : []),
   ]
   return notes.length
@@ -838,19 +853,56 @@ async function write(
     )
   }
   const result = writeContentTo(doc, input, templateFlag(args, ctx))
-  const { output, dry, errors, check } = await save(path, notes, result.doc, args, ctx)
-  const outcome = checkOutcome(errors, result.detail)
+  // a field the format does not take is ignored, not refused: scripts send extra keys
+  for (const f of (result.detail.ignored ?? []) as IgnoredField[])
+    ctx.warn({
+      code: 'unknown_field',
+      message: f.message,
+      ...(f.did_you_mean ? { suggestion: `use "${f.did_you_mean}"` } : {}),
+    })
+  for (const d of (result.detail.droppedLinks ?? []) as {
+    page: number
+    text: string
+    to: string
+  }[])
+    ctx.warn({
+      code: 'link_dropped',
+      message: `page ${d.page}: the button "${d.text}" no longer linked to the template's page "${d.to}"`,
+      suggestion: 'give the page a ctaLink (a URL or page:N)',
+    })
+  const { output, dry } = await save(path, notes, result.doc, args, ctx)
+  // the findings `design check` gives the written file, read back, so the two agree
+  const fresh = newNotes()
+  const written = dry ? result.doc : await readDesignFile(output, output, fresh)
+  const { drafts } = await designFindings(output, written, fresh, undefined, ctx)
+  const counts = { errors: 0, warnings: 0, info: 0 }
+  for (const d of drafts)
+    counts[d.level === 'error' ? 'errors' : d.level === 'warning' ? 'warnings' : 'info']++
+  const serious = drafts.filter((d) => d.level !== 'info')
+  const check = {
+    ...counts,
+    ...(serious.length
+      ? {
+          issues: serious.slice(0, 10).map((d) => `${d.path}: ${d.message}`),
+          hint: 'run `gladoffice design check` for every finding, then fix them with design apply',
+        }
+      : {}),
+  }
+  const outcome = checkOutcome(counts.errors, result.detail)
   const deck = typeof result.detail.slides === 'number'
   const count = deck ? result.detail.slides : result.detail.pages
+  const unit = deck ? 'slide' : 'page'
+  const { requested, added } = result.detail as { requested: number; added: number }
+  const more = added > 0 ? ` (${requested} given, ${added} added for content that did not fit)` : ''
   return dryRun(
     {
       status: outcome.status,
-      summary: `${dry ? 'would write' : 'wrote'} ${String(count)} ${deck ? 'slide' : 'page'}(s) to ${basename(output)}${outcome.note}`,
+      summary: `${dry ? 'would write' : 'wrote'} ${String(count)} ${unit}(s) to ${basename(output)}${more}${outcome.note}`,
       outputPath: output,
       detail: {
         ...result.detail,
         check,
-        hint: `run \`gladoffice design read\` to see the ${deck ? 'slides' : 'pages'}; text that did not fit is in the notes`,
+        hint: `run \`gladoffice design read\` to see the ${unit}s${outcome.note ? '; detail.unplaced and detail.emptySections say what did not fit' : ''}`,
       },
     },
     dry,
@@ -866,4 +918,9 @@ function withFontHint(suggestion: string, messages: readonly string[]): string {
 }
 
 /** The warning and issue codes this module gives (docs/spec/agent-connector.md, Op names and compatibility). */
-export const DESIGN_RUN_CODES = ['images_missing', 'music_missing', 'parse'] as const
+export const DESIGN_RUN_CODES = [
+  'images_missing',
+  'link_dropped',
+  'music_missing',
+  'parse',
+] as const

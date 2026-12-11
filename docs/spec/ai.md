@@ -1422,7 +1422,14 @@ websites and apps since 2026-10-15.
   (a button's text), price, quote, attribution, contact, footer, stats (`{value,
 label}`), items (`{heading, body, price}`: cards, features, steps, pricing tiers),
   people (`{name, title, body}`) and notes (speaker notes, decks only); never
-  coordinates, fonts or colours. Page roles are the document kind's (Roles in
+  coordinates, fonts or colours. A field or entry field not named here is ignored, never
+  silently: the result lists it in `ignored` (`field` with its path, `did_you_mean`,
+  `message`) and the CLI warns `unknown_field` with the field meant (`didYouMean`, plus
+  three aliases from the trial of 2026-12-11: `people[0].role` → `title`, `items[0].title`
+  → `heading`, `items[0].description` → `body`), so scripts that send extra keys (`id`,
+  `image`) keep working (review 2026-12-11). The format is `guide design write-content` (first for `guide search "design write
+content"`) and the `--content` help
+  (`write_content ignores an unknown field and names the right one`). Page roles are the document kind's (Roles in
   template-semantics.md): a deck's slide roles, a website's page roles, an app's screen
   roles; a design's pages have none (a role given there is dropped). GladOffice lays it out with a template (Keeping
   content): the slide takes the template page with its role, each text the slot of its
@@ -1471,12 +1478,53 @@ label}`), items (`{heading, body, price}`: cards, features, steps, pricing tiers
     real template `presentation-brisa-santiago-launch-g34038`). With entries on the page,
     the page's own texts (its title, a body above the entries) never take a slot inside
     a card, and an entry's texts try the cards first; a text looks for room only in the
-    first free card of its role, so a long body does not jump to a bigger card.
+    first free card of its role, so a long body does not jump to a bigger card. Groups
+    without a role that repeat beside each other on a template page (a menu's
+    name-and-price rows, a process's steps) are cards too. While the page has a card
+    slot of a role, an entry's text never takes a slot of that role outside the cards,
+    so an item's name never becomes a section heading.
+  - **An entry stays together** (trial 2026-12-11). Once one text of an entry has a
+    slot, the entry's other texts take a free slot of the same card; with no card, the
+    nearest free slot of their role chain (best role first), never a second slot of the
+    role one of its texts already took while another role of the chain is free, so a
+    figure keeps its own label. An entry's body whose card has no slot for it joins the
+    entry's first text as a new paragraph (a menu row with a name and a price takes the
+    description under the name) instead of moving to another section; any other text
+    (a price, a figure) never joins another role's text and has no slot
+    (`write_content keeps each figure's label with its figure`, `write_content keeps a
+menu item's name, description and price on one row`, `write_content never runs a price
+into a name: with no price slot it has no slot`).
+  - **Button links** (website-export review 2026-12-11). A page's `cta` goes where its
+    `ctaLink` says: an `https:`, `mailto:` or `tel:` URL, or `page:N`, the N-th page given
+    (from 0; it follows the page when pages are split); anything else is refused. Without
+    one, the template button's link to one of its pages stays only while the new text
+    names the page it now goes to (a word of four letters or more shared with that
+    page's title, name or role: "See the menu" → Menu); otherwise it is dropped and the
+    result lists it in `droppedLinks` (`{ page, text, to }`), the CLI warning
+    `link_dropped` (`write_content keeps a button link that names its page, drops one
+that does not, and takes ctaLink`).
+  - **Reading order.** The slots of one role are taken in reading order: a box (a
+    card's slots by the card's box) whose vertical span overlaps the row above joins
+    it; rows go top to bottom, each left to right. Staggered figures and a rising
+    roadmap fill left to right; a card grid with small gaps, one with an empty first
+    cell and a masonry wall fill row by row; boxes that do not overlap at all (a
+    zig-zag of name boxes) are separate rows (`write_content fills staggered figures and
+roadmap steps in reading order`, `write_content fills a card grid with small gaps
+row by row`, `write_content reads a grid with an empty first cell and a masonry wall
+row by row`).
   - **Nothing moves silently.** The result lists what still had no slot: `unplaced`, one
     entry per page with the page index, where the text went (`notes`, or the index of the
     page added for it outside a deck) and the texts (each cut to 80 characters), plus a
     `hint` naming the remedies (fewer or shorter entries, another template, or
-    `design_apply` to add elements). `moved` stays the count.
+    `design_apply` to add elements). `moved` stays the count. `emptySections` lists the
+    template sections (groups with role `section`) that held sample text and are left on
+    the page with none, by page, their sample heading and box. `design write` reports
+    `requested` (the pages given) and `added` (pages added by splitting and for text
+    with no slot), says both in the summary when pages were added, and is `partial`
+    while anything is unplaced or a section is left empty; its `check` counts errors,
+    warnings and notes with the findings `design check` gives the same file, and the
+    result is `partial` when it counts an error (`design write reports what did not fit
+and agrees with design check`).
   - **Fonts follow the script.** A written text whose family does not draw its script (a
     Latin-only display face for Chinese) takes the family the template translations take
     for that language (`mapFont` in `packages/artboard/src/template-rules/translation-fonts.mjs`:

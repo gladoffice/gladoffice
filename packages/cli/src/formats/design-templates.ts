@@ -187,7 +187,10 @@ export function writeContentTo(
       EXIT.usage,
       `the content is not pages: ${parsed.errors[0]}`,
       { errors: parsed.errors },
-      { reason: 'invalid_argument', suggestion: 'run `gladoffice guide design` for the format' },
+      {
+        reason: 'invalid_argument',
+        suggestion: 'run `gladoffice guide design write-content` for the format',
+      },
     )
   if (!template && !hasContent(doc))
     throw new CliError(
@@ -221,11 +224,15 @@ export function writeContentTo(
     detail: {
       template: template?.id ?? null,
       [kind === 'deck' ? 'slides' : 'pages']: result.pages.length,
+      requested: slides.length,
+      // pages beyond those given: entries split over more pages, text with no slot
+      added: result.pages.length - slides.length,
       roles,
       moved: result.moved,
-      added: result.added,
-      placed: result.placed,
       ...(result.split ? { split: result.split } : {}),
+      ...(result.emptySections.length ? { emptySections: result.emptySections } : {}),
+      ...(parsed.ignored.length ? { ignored: parsed.ignored } : {}),
+      ...(result.droppedLinks.length ? { droppedLinks: result.droppedLinks } : {}),
       ...(result.fonts.length ? { fonts: result.fonts } : {}),
       ...(result.unplaced.length ? { unplaced: unplacedReport(result), hint: UNPLACED_HINT } : {}),
     },
