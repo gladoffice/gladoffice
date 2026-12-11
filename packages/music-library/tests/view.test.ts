@@ -790,4 +790,40 @@ describe('library links (docs/spec/music-library.md, Links)', () => {
     )
     expect(search().value).toBe('')
   })
+
+  it('an AI-transcribed piece shows its label and print in the library', async () => {
+    const name = 'Air on the G String — Orchestral Suite No. 3, BWV 1068, II'
+    const print = 'Novello, Ewer and Co., 1888, pp. 164-165'
+    const aiFiles = new LibraryFiles(async (url) => {
+      const bytes = readFileSync(join(root, decodeURIComponent(url.split('/library/')[1]!)))
+      // the main catalogue or a shard's (Served files)
+      if (!url.endsWith('catalog.json')) return new Response(bytes)
+      const served = JSON.parse(bytes.toString('utf8')) as LibraryCatalog
+      for (const piece of served.pieces) if (piece.name === name) piece.aiTranscribedFrom = print
+      return new Response(JSON.stringify(served))
+    })
+    render(MusicLibrary, {
+      props: {
+        lang: 'en',
+        files: aiFiles,
+        player: new FakePlayer(),
+        onOpen: vi.fn(),
+        onClose: vi.fn(),
+        params: '',
+        onParamsChange: vi.fn(),
+      },
+    })
+    await waitFor(() => expect(document.querySelector('.ml-rows')).toBeTruthy())
+    await fireEvent.input(document.querySelector('input[type=search]')!, {
+      target: { value: 'Air on the G String' },
+    })
+    const row = () => rows().find((r) => r.querySelector('.ml-name-text')?.textContent === name)
+    await waitFor(() => expect(row()).toBeTruthy())
+    expect(rows().filter((r) => r.querySelector('.ml-ai'))).toHaveLength(1)
+    const badge = row()!.querySelector('.ml-ai')!
+    expect(badge.textContent).toBe('AI transcription')
+    expect(badge.getAttribute('title')).toBe(
+      `AI transcription — two independent readings agree; public-domain print: ${print}`,
+    )
+  })
 })

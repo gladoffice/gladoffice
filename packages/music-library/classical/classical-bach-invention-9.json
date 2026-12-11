@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-invention-9",
+  "name": "Invention No. 9 in F minor, BWV 780",
+  "popularity": 15,
+  "verification": "single-source",
+  "work": "Invention No. 9 in F minor, BWV 780",
+  "composer": "Johann Sebastian Bach",
+  "description": "A grave two-part invention for harpsichord in F minor, its chromatic lines answering each other. Good for study or a pensive background.",
+  "sourceNote": "Invention No. 9 in F minor, BWV 780. Harpsichord 1, Harpsichord 2. From PDMX v9 / MuseScore 130014; BWV 780 Invention IX; archive mxl/12/23/QmUhsMmrG6CuDpV2T3qnVBjqJw21StJcpLkTk5rukm7wQb.mxl (CC0).",
+  "style": "baroque",
+  "key": "F minor",
+  "moods": ["flowing", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk2/bach-invention-9.gladmusic"
+}

@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-wtc1-fugue-16",
+  "name": "Fugue in G minor — The Well-Tempered Clavier I, BWV 861",
+  "popularity": 18,
+  "verification": "single-source",
+  "work": "Fugue in G minor, The Well-Tempered Clavier Book I, BWV 861",
+  "composer": "Johann Sebastian Bach",
+  "description": "A compact four-voice fugue for harpsichord in G minor, its short, earnest subject woven through all the voices. Good for study or focused work.",
+  "sourceNote": "Fugue in G minor, The Well-Tempered Clavier Book I, BWV 861. Harp 1, Harp 2. From PDMX v9 / MuseScore 130871; BWV 861 The Well-Tempered Clavier Part I Fuga XVI; archive mxl/11/7/QmT8557j7B5uqKM1ceDAcJxgdM2BtSTRw3A3DiEkT5mPt2.mxl (CC0).",
+  "style": "baroque",
+  "key": "G minor",
+  "moods": ["flowing", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/bach-wtc1-fugue-16.gladmusic"
+}

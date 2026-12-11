@@ -167,7 +167,8 @@ Owner policy (2026-10-24), binding on every agent and contributor:
   owner delegated the decision to the coordinator, who decided yes). A deviation whose
   kind cannot change any sounding pitch, onset or duration may be marked explained
   automatically. Only the kinds on this allowlist qualify, matched on the report's
-  `what` (a leading `[measure …]` label aside); `explainHarmless(report)` in
+  `what` (a leading `[measure …]` label aside; an entry listed as dropped also matches the
+  same element reported `kept`, 2026-12-11: Kept elements); `explainHarmless(report)` in
   `packages/music-core/src/interchange/report.ts` holds the same list and sets
   `explained` to `harmless by rule: <reason> (owner-delegated rule, 2026-10-24)`:
   - `note velocity clamped to 0–1`: a velocity limited to the range;
@@ -418,7 +419,9 @@ the audio with the song metadata` (`packages/cli/tests/music-meta.test.ts`).
 The converter is deterministic: notes come exclusively from machine-readable scores.
 Real-score fixtures are never edited. Partwise 3.x/4.0, timewise and MXL are read
 without DOM APIs or network requests; zip-gate checks compressed inputs before
-inflation. Internal DTD declarations and nonstandard XML entities are refused.
+inflation. Internal DTD declarations and nonstandard XML entities are refused; character
+references (`&#39;`, `&#x41;`) are read as their characters (2026-12-11: an exported
+"Oboe d'amore" came back as `d&#39;amore`).
 
 - Parts retain order; multiple staves become tracks named `<part> <staff>`. Voices
   are numbered per staff and per measure: a source voice keeps the number it had in
@@ -600,7 +603,55 @@ after the bar end`).
   and the first is the default. Export writes the default version alone, each syllable back
   as `<lyric number="…">` with `<syllabic>`, `<text xml:lang="…">` (the version's language,
   none for `und`) and `<extend/>` on the chord's first note, after its notations.
-- Dropped fingering, glissando and other ornaments
+- **Kept elements** (owner decision, 2026-12-11; score-model.md, Kept MusicXML elements).
+  An element the model does not hold is kept as written in `extra` instead of dropped, and
+  the report says `kept` (a deviation kind of its own: the file has it, the editor does not
+  show or play it) with the same `what` as before. Kept on the note (`NoteEvent.extra`;
+  on a chord's other pitch with `pitch`): fingering, bowings and every other `technical`
+  mark; articulations the model lacks (`breath-mark`, `caesura`, `detached-legato`, …);
+  ornaments it lacks, a second ornament and an ornament or tremolo on a rest or grace note;
+  dynamics it does not read; `glissando`,
+  `slide`, `non-arpeggiate`, `accidental-mark` and other notations; the `cue` flag (the note
+  itself still plays, reported `approximated` as before); lyrics it drops (on a rest or
+  grace note, a second lyric of a verse, a verse above 8, an extend stop); `play` and
+  `listen`. Kept in the bar (`Bar.extra`, on the track of the element's staff, at its time):
+  direction types the model lacks (`bracket`, `other-direction`, `image`, `harp-pedals`, …,
+  wedge, pedal and octave-shift types it does not read, a metronome relation), with the
+  direction's attributes; the mark that loses a collision between two directions on one
+  event (`colliding …; last mark used`, the accent of `level and accent dynamic at one
+event; level kept`) and a mark after the final voice event or on a missing staff, as the
+  direction that wrote it; `<sound>` attributes and children it does not read, as a
+  `<sound>` of their own; `attributes` children other than divisions, key, time, staves,
+  transpose and instruments: a staff's later clefs, `staff-details`, `measure-style`
+  (multiple rests too), `part-symbol`, `directive`, …, with `number` dropped (it names the
+  staff, and so the track); `barline` children other than repeat, ending, segno and coda
+  (`bar-style`, `fermata`, `wavy-line`, …); and every other `<measure>` child the importer
+  does not read (`figured-bass` without its `<duration>`, which counts the source's
+  divisions: the figure then lasts its note; `grouping`, `link`, `bookmark`, `listening`).
+  Clefs, bar styles and `staff-details` are kept without a report, as their being ignored
+  was. Not kept (reported as before), because the model holds their meaning another way or
+  writing them back would change what the next import reads: `divisions`, `transpose`
+  (pitches are stored sounding), a key or time the score does not take where a part writes
+  it (`conflicting key`, `mid-bar key moved …`: written back it would undo a later
+  transposition), the first clef of a staff, a part's second tempo, `<sound dynamics>` and
+  rit./accel. words (the model plays them: Played tempo and loudness), the loser of two
+  marks inside one `<direction>` or one `<dynamics>` (`simultaneous … marks; last used`:
+  written back alone it would win), harmony details (the chord symbol is kept), a
+  wavy-line that starts on no trill, differing articulations of chord members, and
+  attributes of elements (`attack`, grace timing); layout (`print`, `defaults`, credits,
+  stems, beams, positions of the model's own marks) is presentation, as before.
+  Export writes each entry back at its place: a note entry in the note's `<notations>`
+  (`cue` first in the note, `lyric`, `play`, `listen` last), a bar entry into the track's
+  part at `at` (with `<backup>` and `<forward>` when no event starts there), after any
+  grace notes at that time (before them it would go to a grace note on re-import) and
+  before the model's own marks there, so the model's mark still wins a collision. Entries
+  at one tick keep their source order (a bracket that stops where the next starts stays
+  before it). An entry's tick takes part in the divisions; the `xlink` namespace is
+  declared on the root when a kept element uses it. Import → export → import keeps every
+  entry, so the round trip stays deep-equal (`musicxml keeps the elements it does not
+model and writes them back`; `musicxml round-trips kept marks at grace notes, at one tick,
+and beside modelled dynamics`).
+- Dropped and kept fingering, glissando and other ornaments
   produce one report per source part, measure and feature kind. Reports retain
   numeric source measure labels including zero; nonnumeric labels appear in text.
 - Pure presentation is ignored without reports: page/system layout and breaks,

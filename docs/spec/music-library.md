@@ -406,7 +406,10 @@ record, the file `meta.transcription.record` links to. Ids start with `classical
   key when the source gives no mode (Moonlight Sonata's four sharps came out as E major),
   and a few lost the signature. `key` in the meta names the opening key ("C# minor"); the
   record's `presentation` lists it as `{ field: "key", from, to, why }` with the source's
-  name, and the script refuses a `key` the record does not list. Only the score's opening
+  name, and the script refuses a `key` the record does not list. The bulk import sets it
+  itself when the title names a minor key whose signature the score carries and the last
+  bar's bass is that key's tonic (`titledMinorKey`); a title in a minor key that fails
+  either test gets a `key` in its job only after a look at the notes. Only the score's opening
   key changes (`global.key`, the signature drawn and the catalogue's key); the notes and
   later key changes stay as encoded. The broad moods follow the corrected mode and the
   main tempo (the facet table's `bpm`).
@@ -678,6 +681,78 @@ Acceptance (`tests/movements.test.ts`): `a whole-work file is cut into its movem
 final barline is followed by a new numbering or a movement number`, `a cut movement keeps the
 key, time, clef and tempo in force before it`, `bulk import takes one movement of a whole-work
 file and leaves out the words when asked`.
+
+### AI-transcribed pieces
+
+Owner decision, 2026-12-11. A piece whose notes an AI read from a public-domain print (Duet's MS3
+deliveries, music/interchange.md, Duet transcriptions from prints, and our own readings of the
+same kind) gets an extra check and a clear label.
+
+- **Plausibility check.** `scripts/plausibility.ts` (`bun scripts/plausibility.ts <score>…`, a
+  MusicXML, `.mxl` or `.gladmusic` score; JSON out) flags the bars a reader most likely misread,
+  by fixed rules and with no AI at run time; it never changes a note. Each reason has a weight:
+  `high` (most often a misreading) or `low` (often right in real music, a hint only).
+  - `bar-length` (high): a bar longer than its time signature, or shorter, except a pickup
+    (the first bar, the last, a bar marked `implicit`) and a bar senza misura; a short bar beside
+    a repeat sign, ending or double bar line is low.
+  - `voice-length`: a voice that does not fill its bar; high for a staff's first voice and for
+    an overfull voice, low for the other voices.
+  - `accidental-sign` (high): a written accidental that is not the note's pitch;
+    `accidental-key` (high): a note whose pitch differs from what the key and the bar's earlier
+    accidentals on that staff make it and that has no sign (not after a tie; only in a score that
+    writes a sign on at least as many notes off the key as such unsigned notes, since some
+    readers write signs only now and then); `accidental-clash` (high): the same step and octave sounding
+    with two alterations at once on one staff.
+  - `range` (high): a note outside the instrument's standard range (`checkScore`, music/format-ops.md, Check).
+  - `tie-pitch` (high): a tie whose next note in the part is not the same pitch.
+  - `octave-outlier` (high): a single note more than an octave and a half (18 semitones) from
+    both neighbours in its line, there and back; `octave-jump` (low): one such leap, not at a
+    phrase start (after a rest, a gap, a fermata, a breath mark or caesura, a double bar line).
+  - `bar-count` (high): parts with different numbers of bars; `staff-empty` (high): a staff of a
+    part with neither notes nor rests in a bar.
+  - `minor-second` (low): a note struck on a strong beat (beat 1; beat 3 of 4/4, the second
+    dotted quarter of 6/8) a minor second or ninth from a held note or the bass.
+- **Owner's plan** (2026-12-11). All AI-read pieces are processed together once Duet's round 3
+  is in. A piece for which an independent digital encoding is found is verified by comparing
+  the two bar by bar instead (Cross-checked bulk import). Of the rest, a piece with more than
+  20 uncertain items (the readers' uncertain bars plus the checker's high-weight flagged bars)
+  is dropped from Alpha. For a piece with 20 or fewer, a Sonnet subagent compares each of those
+  bars first: our bar rendered by the music editor's score export (`gladoffice music render
+--format png`) beside the same bar cropped from the print, answering same, different (what)
+  or unreadable. Only the bars it does not call same go to the owner's review page, one row a
+  bar: the print crop, our bar, a play button for our bar, Same / Different and a note, and an
+  Export button that downloads the answers as JSON; the page is static and makes no outside
+  request. Nothing is changed by this check.
+- **Alpha rule** (owner decision, 2026-12-11, after the owner found 7 of 14 bars the Sonnet
+  pass called same different from the print). Only class B is imported: a piece whose two
+  independent readings leave no uncertain note or rhythm, not one the owner rejected and not one
+  imported from a digital encoding instead. Every other AI-read piece (Sonnet-judged, or more
+  than 20 items) stays staged with its bar list; the Sonnet verdicts decide nothing.
+- **Label.** The meta (`classical/<id>.json`) names the print in `aiTranscribedFrom` (edition,
+  year, pages and scan), and the repair record holds `aiTranscription: {print, tier}` with the
+  same print and tier 1 or 2; its `verification` is `cross-checked` or `single-source`.
+  `classical.ts` refuses a piece where they disagree, and writes the label everywhere the piece
+  goes: the catalogue entry's `aiTranscribedFrom`, the library file's `meta.description`
+  ("AI transcription — two independent readings agree; public-domain print: <print>."), and the
+  MusicXML score file's
+  `encoding-description`, which begins with the same sentence (MusicXML pack). Every
+  AI-transcribed piece has a score file (`writePack` refuses otherwise), so its MusicXML download
+  is never the browser's export, which has no label. The library row shows the badge **AI
+  transcription** (`ml-ai`) beside the name, its tooltip "AI transcription — two independent
+  readings agree; public-domain print: <print>" (keys `aiTranscribedBadge`, `aiTranscribedTitle`; English until the
+  translators return them).
+
+Acceptance: (`tests/plausibility.test.ts`) `a plain score has no flagged bar`, `flags a bar whose
+length is not its time signature, but not a pickup or the bar completing it`, `flags an
+accidental that contradicts the key or the same note earlier in the bar`, `flags a tie between
+different pitches`, `flags a note an octave and a half away from both neighbours, and a lone leap
+only lightly`, `flags parts with different bar counts and a staff left empty`, `flags a note
+outside the instrument's standard range`, `flags a minor second against a held note on a strong
+beat, with low weight`, `checks a .gladmusic score through its MusicXML`;
+(`tests/classical.test.ts`) `an AI-transcribed piece names one print in its meta and record, and
+only in tier 1 or 2`, `an AI-transcribed piece's MusicXML score file says it was transcribed by
+AI from its print`; (`tests/view.test.ts`) `an AI-transcribed piece shows its label and print in
+the library`.
 
 ### MusicXML pack
 

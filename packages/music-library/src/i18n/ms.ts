@@ -57,6 +57,9 @@ export default {
   allClassicalScores: 'All classical scores (MusicXML, .zip)',
   loopBadge: 'Gelung',
   loopTitle: 'Berulang tanpa sela',
+  aiTranscribedBadge: 'AI transcription',
+  aiTranscribedTitle:
+    'AI transcription — two independent readings agree; public-domain print: {print}',
   noResults: 'Tiada muzik yang sepadan. Cuba kurangkan kata carian atau penapis.',
   loading: 'Memuatkan pustaka muzik…',
   loadFailed: 'Pustaka muzik tidak dapat dimuatkan: {error}',

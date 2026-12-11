@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-scarlatti-sonata-k27",
+  "name": "Sonata in B minor, K. 27",
+  "popularity": 25,
+  "verification": "single-source",
+  "work": "Keyboard Sonata in B minor, K. 27",
+  "composer": "Domenico Scarlatti",
+  "description": "A one-movement keyboard sonata in B minor, played on piano, with restless hand-crossing figures and a brisk pulse. Good for study or focused listening.",
+  "sourceNote": "Keyboard Sonata in B minor, K. 27. Piano 1, Piano 2. From PDMX v9 / MuseScore 2180221; Sonate en si mineur - K27 - Domenico Scarlatti; archive mxl/15/16/QmXDXrpGtS2Qqd3THCYxcjaBrU53rHRfMMXLSLtN9wVhU1.mxl (CC0).",
+  "style": "baroque",
+  "key": "B minor",
+  "moods": ["flowing", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk5/scarlatti-sonata-k27.gladmusic"
+}

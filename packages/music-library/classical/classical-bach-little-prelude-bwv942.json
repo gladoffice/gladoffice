@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-little-prelude-bwv942",
+  "name": "Little Prelude in A minor, BWV 942",
+  "popularity": 20,
+  "verification": "single-source",
+  "work": "Little Prelude in A minor, BWV 942",
+  "composer": "Johann Sebastian Bach",
+  "description": "A brief, flowing harpsichord prelude in A minor built on broken chords. Good for study or a quiet, thoughtful background.",
+  "sourceNote": "Little Prelude in A minor, BWV 942. Harpsichord 1, Harpsichord 2. From PDMX v9 / MuseScore 131301; BWV 942 Little Prelude in A minor; archive mxl/1/24/QmbHCxbhLU4rT8k58fX3cgKfRqRV8t4eVDmBxUjc5KhYk9.mxl (CC0).",
+  "style": "baroque",
+  "key": "A minor",
+  "moods": ["energetic", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk2/bach-little-prelude-bwv942.gladmusic"
+}

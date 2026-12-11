@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-chopin-etude-op25-2",
+  "name": "Étude in F minor, Op. 25 No. 2",
+  "popularity": 32,
+  "verification": "single-source",
+  "work": "Étude in F minor, Op. 25 No. 2",
+  "composer": "Frédéric Chopin",
+  "description": "A light, whispering concert étude for solo piano, a fast murmuring line over a soft accompaniment. Good for advanced study or quiet listening.",
+  "sourceNote": "Étude in F minor, Op. 25 No. 2. Piano 1, Piano 2. From PDMX v9 / MuseScore 5981144; Chopin Etude Op. 25 No. 2 F MinorThe Bees; archive mxl/12/28/QmUkD6wP1EPZxe1mpMMgQeTVsMi427XzpC1EmKQp828Dpn.mxl (CC0).",
+  "style": "romantic",
+  "key": "F minor",
+  "moods": ["energetic", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk5/chopin-etude-op25-2.gladmusic"
+}

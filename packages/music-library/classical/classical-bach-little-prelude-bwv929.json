@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-little-prelude-bwv929",
+  "name": "Little Prelude in G minor, BWV 929",
+  "popularity": 15,
+  "verification": "single-source",
+  "work": "Little Prelude in G minor, BWV 929",
+  "composer": "Johann Sebastian Bach",
+  "description": "A short keyboard piece in G minor, graceful and gently flowing. Good for beginners' study or a calm background.",
+  "sourceNote": "Little Prelude in G minor, BWV 929. Harpsichord 1, Harpsichord 2. From PDMX v9 / MuseScore 131314; BWV 929 Little Prelude in G minor; archive mxl/15/44/QmXtDFffQugXRZ6jWX43EkipawsUetMQQi3J9wHeXZc7ie.mxl (CC0).",
+  "style": "baroque",
+  "key": "G minor",
+  "moods": ["energetic", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk3/bach-little-prelude-bwv929.gladmusic"
+}

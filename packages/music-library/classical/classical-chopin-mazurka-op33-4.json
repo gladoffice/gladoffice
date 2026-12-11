@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-chopin-mazurka-op33-4",
+  "name": "Mazurka in B minor, Op. 33 No. 4",
+  "popularity": 22,
+  "verification": "single-source",
+  "work": "Mazurka in B minor, Op. 33 No. 4",
+  "composer": "Frédéric Chopin",
+  "description": "A dark, ballad-like mazurka for piano in B minor, alternating brooding dance and brighter episodes. Good for moody, storytelling scenes.",
+  "sourceNote": "Mazurka in B minor, Op. 33 No. 4. Part 1 1, Part 1 2. From PDMX v9 / MuseScore 4894057; Mazurka in B minor Op.33 No.4 Chopin; archive mxl/7/39/QmPQGNCCTh9ew7qxFnVyM6QTH5i7NVxhTeiwLMzuBgma77.mxl (CC0).",
+  "style": "romantic",
+  "key": "B minor",
+  "moods": ["flowing", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk2/chopin-mazurka-op33-4.gladmusic"
+}

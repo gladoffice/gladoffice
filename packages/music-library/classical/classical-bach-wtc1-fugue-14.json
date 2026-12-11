@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-wtc1-fugue-14",
+  "name": "Fugue in F-sharp minor — The Well-Tempered Clavier I, BWV 859",
+  "popularity": 9,
+  "verification": "single-source",
+  "work": "Fugue in F-sharp minor, The Well-Tempered Clavier Book I, BWV 859",
+  "composer": "Johann Sebastian Bach",
+  "description": "A quiet, earnest four-voice fugue for harpsichord in F-sharp minor, its subject moving in calm, sighing steps. Suits reflective study or focus.",
+  "sourceNote": "Fugue in F-sharp minor, The Well-Tempered Clavier Book I, BWV 859. Harp 1, Harp 2. From PDMX v9 / MuseScore 130867; BWV 859 The Well-Tempered Clavier Part I Fuga XIV; archive mxl/4/32/QmeMNW5DpXWdgQHkFhtgAxXX1ReaTHtYZtpQuycZTjioim.mxl (CC0).",
+  "style": "baroque",
+  "key": "F# minor",
+  "moods": ["flowing", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/bach-wtc1-fugue-14.gladmusic"
+}

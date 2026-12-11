@@ -104,3 +104,67 @@ export function laneInstrument(part: SourcePart, lane: string): Percussion {
   const keyed = [...part.percussion.values()].find((p) => p.key !== undefined)
   return keyed ?? named ?? { name: '' }
 }
+/**
+ * Each note's lane, and our voice for each source voice of each lane in this measure (set
+ * in `voices`; docs/spec/music.md, MusicXML): a source voice keeps its number from earlier
+ * measures when it is free, else takes the lowest free one, so voices are counted per measure.
+ */
+export function assignVoices(
+  part: SourcePart,
+  measure: Xml,
+  voices: Map<string, Map<string, number>>,
+): Map<Xml, string> {
+  const laneOfNote = new Map<Xml, string>()
+  const voiceLane = new Map<string, string>()
+  const order = new Map<string, string[]>()
+  for (const node of measure.children) {
+    if (node.name !== 'note') continue
+    const staff = value(node, 'staff') || '1',
+      voice = value(node, 'voice') || '1'
+    const key = `${staff}:${voice}`
+    const first = part.lanes.get(staff)?.[0] ?? staff
+    // a rest belongs to the lane its voice writes to
+    let lane =
+      child(node, 'pitch') || child(node, 'unpitched')
+        ? laneOf(node, staff)
+        : (voiceLane.get(key) ?? part.lastLane.get(key) ?? first)
+    if (!part.tracks.has(lane) || (!lane.startsWith(`${staff}|`) && lane !== staff)) lane = first
+    voiceLane.set(key, lane)
+    laneOfNote.set(node, lane)
+    const list = order.get(lane) ?? []
+    if (!list.includes(voice)) list.push(voice)
+    order.set(lane, list)
+  }
+  for (const [key, lane] of voiceLane) part.lastLane.set(key, lane)
+  for (const [lane, sources] of order) {
+    const before = part.voices.get(lane) ?? new Map<string, number>()
+    const map = new Map<string, number>()
+    const taken = new Set<number>()
+    // numbers above 4 only when the measure has more than four voices
+    const highest = Math.max(4, sources.length)
+    for (const v of sources) {
+      const n = before.get(v)
+      if (n !== undefined && n <= highest && !taken.has(n)) {
+        map.set(v, n)
+        taken.add(n)
+      }
+    }
+    for (const v of sources)
+      if (!map.has(v)) {
+        let n = 1
+        while (taken.has(n)) n++
+        map.set(v, n)
+        taken.add(n)
+      }
+    voices.set(lane, map)
+    const next = new Map([...before].filter(([v, n]) => !map.has(v) && !taken.has(n)))
+    for (const [v, n] of map) next.set(v, n)
+    part.voices.set(lane, next)
+  }
+  return laneOfNote
+}
+/** The lane of a note: its staff, or `staff|instrument` for an unpitched note. */
+export function laneOf(node: Xml, staff: string): string {
+  if (!child(node, 'unpitched')) return staff
+  return `${staff}|${child(node, 'instrument')?.attrs.id ?? ''}`
+}

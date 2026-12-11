@@ -57,6 +57,9 @@ export default {
   allClassicalScores: 'All classical scores (MusicXML, .zip)',
   loopBadge: 'Smyčka',
   loopTitle: 'Opakuje se bez přerušení',
+  aiTranscribedBadge: 'AI transcription',
+  aiTranscribedTitle:
+    'AI transcription — two independent readings agree; public-domain print: {print}',
   noResults: 'Žádná hudba neodpovídá hledání. Zkuste méně slov nebo filtrů.',
   loading: 'Načítání hudební knihovny…',
   loadFailed: 'Hudební knihovnu se nepodařilo načíst: {error}',

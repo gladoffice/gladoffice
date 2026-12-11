@@ -106,7 +106,7 @@ one line when it fits, and otherwise a field a line, each laid out the same way.
 `transcription` is the record of a piece transcribed from a public-domain or CC0 score (the
 library's classical pieces): `edition` (optional, the edition transcribed), `deviations` (a
 list of what the transcription had to drop, approximate, repair or correct: `kind` one of
-`dropped`, `approximated`, `repaired`, `differs`, `corrected`, optional `part` and `measure`,
+`dropped`, `approximated`, `kept`, `repaired`, `differs`, `corrected`, optional `part` and `measure`,
 `what`, optional `explained`), `others` (optional, up to 16 other sources of a piece restored
 from several: `url`, optional `edition`, `license` `"CC0"` or `"public-domain"`) and `record`
 (optional, the URL of the repair record). The piece's own source is `source` (its URL), and
@@ -169,6 +169,7 @@ in this order: the changes at the bar's start, the chord symbols, the marks at i
 | `repeatEnd=2`                | the passage plays this many times |
 | `fine`, `toCoda`             | flags |
 | `jump=dc`, `jump=ds`         | D.C. or D.S. at the bar's end |
+| `xml[TRACK]@TICK=TEXT`       | a MusicXML element the score keeps but does not model (2.1: Kept MusicXML elements, below), for notes track `TRACK` at `TICK` ticks from the bar's start; one token per element, last, in order |
 
 A token that is none of the marks is a chord symbol. A chord lasts until the next one,
 across bar lines. A symbol that reads as a flag, or holds a character that bare text
@@ -225,7 +226,8 @@ name-mark   = "hairpin=" ( "cresc" | "dim" | "end" )
             | "arp=" ( "up" | "down" )
             | "chordVel=" number { "," number }
             | "pedalAt=" number ":" pedal { "," number ":" pedal }
-            | "lyric[" version-id "]" [ verse ] "=" syllable ;  (* verse 1 has no number *)
+            | "lyric[" version-id "]" [ verse ] "=" syllable   (* verse 1 has no number *)
+            | "xml" [ "[" pitch "]" ] "=" text ;  (* a kept MusicXML element; [pitch]: a chord's other pitch *)
 verse       = "2" | "3" | "4" | "5" | "6" | "7" | "8" ;
 version-id  = ? 1 to 24 letters, digits and hyphens, starting with a letter or digit ? ;
 pedal       = "down" | "up" | "change" ;
@@ -272,6 +274,7 @@ tremolo, an ending) has no fraction, exponent or leading zero.
 | `chordVel=0.5,0.62` | one velocity per chord pitch after the first |
 | `lyric[en]=Twin-`, `lyric[en]2=-kle_` | a lyric syllable of lyric version `en`, verse 1, 2 … 8; one per version and verse, versions in the order of `lyrics.versions`, verses increasing |
 | `blend` | a chord that takes time, without `chordVel`, plays as one sound |
+| `xml={<technical><up-bow/></technical>}`, `xml[E4]={…}` | a MusicXML element of the note the score keeps but does not model (2.1: Kept MusicXML elements, below); `[E4]` puts it on that pitch of the chord; last, in order |
 
 Ornament auxiliaries: a `trill` has `upper` and no `lower`; a `mordent` has `lower` and no
 `upper`; an `invertedMordent` has `upper` and no `lower`; the four turns have both. Only a
@@ -301,6 +304,21 @@ decimals.
 | `G4/4;lyric[en]=Hap-;lyric[de]=Zum` | the same note in two lyric versions |
 | `r/1;words={Allegro, ma non troppo}` | a tempo word on a whole rest |
 | `C4/4@0.6 C4/4@0.8 C4/2;fermata` | velocities, then a held note |
+
+### Kept MusicXML elements
+
+Version 2.1 (owner decision, 2026-12-11): a score imported from MusicXML keeps, as written,
+each MusicXML element GladOffice does not model (a bowing, a fingering, a bracket, figured
+bass, a later clef, a bar style …), so an export to MusicXML gives it back. GladOffice does
+not show, play or edit them; [score-model.md](../spec/music/score-model.md) (Kept MusicXML
+elements) has their rules. An event's `xml=` marks and a bar string's `xml[TRACK]@TICK=`
+tokens hold one element each as text (braced unless bare text can hold it): at most 4,000 characters, at most 16 per
+event and 256 per bar; `TRACK` is a track id of the score, `TICK` a whole number. A program
+that does not use them writes them back unchanged and never displays them as markup.
+
+A fingered note is `C4/4;xml=<technical><fingering>1</fingering></technical>`; a final
+barline in track `piano` is the bar token
+`xml[piano]@192={<barline location="right"><bar-style>light-heavy</bar-style></barline>}`.
 
 ## Pattern strings
 
@@ -586,12 +604,14 @@ version ([docs/spec/git-folder.md](../spec/git-folder.md)).
 `schema` is the major version and the optional `minor` the minor one; this version is 2.1.
 Version 2.1 added a track's kept sound (`instrument.engine` and `instrument.voice`: Kept
 instrument sounds), lyric versions (`lyrics` and the `lyric[id]` marks: Lyric versions) and
-the common metadata in `meta` with music's `transcription` (The song's metadata) and the
-reference recording's description (`reference`); a 2.0
+the common metadata in `meta` with music's `transcription` (The song's metadata), the
+reference recording's description (`reference`) and kept MusicXML elements (the `xml` marks
+and bar tokens: Kept MusicXML elements); a 2.0
 reader opens a file with kept sounds or lyrics read-only and plays the presets. Nothing was
 released before 2.1, so 2.0 never had a lyric mark or metadata field of its own: words are
 always in versions, and authors in `authors`. GladOffice writes the lowest version that holds
-the song: `"minor": 1` when the song has `lyrics` or a `reference` or a track keeps its sound, and no `minor`
+the song: `"minor": 1` when the song has `lyrics` or a `reference`, a track keeps its sound or a
+note or bar keeps a MusicXML element, and no `minor`
 (2.0) otherwise. Following the rule of [README.md](README.md) (Versions and extensions):
 
 - A file of a **newer major** version (`"schema": 3`) is refused with the `newer_format`

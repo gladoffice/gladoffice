@@ -57,6 +57,9 @@ export default {
   allClassicalScores: 'All classical scores (MusicXML, .zip)',
   loopBadge: 'Boucle',
   loopTitle: 'Lecture en boucle sans coupure',
+  aiTranscribedBadge: 'AI transcription',
+  aiTranscribedTitle:
+    'AI transcription — two independent readings agree; public-domain print: {print}',
   noResults: 'Aucun morceau ne correspond. Essayez moins de mots ou de filtres.',
   loading: 'Chargement de la bibliothèque musicale…',
   loadFailed: 'Impossible de charger la bibliothèque musicale : {error}',

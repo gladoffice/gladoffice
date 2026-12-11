@@ -85,7 +85,14 @@ export { SAMPLE_RATE } from './synth/sample-rate'
 export { MusicRenderer, type RenderStats } from './synth/engine'
 export { encodeWav } from './wav'
 export { importMusicXml, exportMusicXml, mxlFile } from './interchange/musicxml'
-export { musicXmlText } from './interchange/musicxml-xml'
+export {
+  child,
+  children,
+  musicXmlText,
+  readXml,
+  value as xmlValue,
+  type Xml,
+} from './interchange/musicxml-xml'
 export { restoreInstrument, type Keyboard } from './interchange/musicxml-restore'
 export { importMidi, exportMidi } from './interchange/midi'
 export { importAbc, exportAbc, abcTunes, type AbcImportOptions } from './interchange/abc'

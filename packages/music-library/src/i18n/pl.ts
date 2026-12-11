@@ -57,6 +57,9 @@ export default {
   allClassicalScores: 'All classical scores (MusicXML, .zip)',
   loopBadge: 'Pętla',
   loopTitle: 'Zapętla się bez przerw',
+  aiTranscribedBadge: 'AI transcription',
+  aiTranscribedTitle:
+    'AI transcription — two independent readings agree; public-domain print: {print}',
   noResults: 'Brak pasujących utworów. Użyj mniej słów lub filtrów.',
   loading: 'Ładowanie biblioteki muzyki…',
   loadFailed: 'Nie udało się wczytać biblioteki muzyki: {error}',

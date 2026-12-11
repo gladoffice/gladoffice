@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-pieczonka-tarantella",
+  "name": "Tarantella in A minor",
+  "popularity": 40,
+  "verification": "single-source",
+  "work": "Tarantella in A minor",
+  "composer": "Albert Pieczonka",
+  "description": "A fiery piano tarantella in A minor, racing in quick triplets with a brighter middle section. Good for recitals and energetic scenes.",
+  "sourceNote": "Tarantella in A minor. Piano 1, Piano 2. From PDMX v9 / MuseScore 5881904; Tarantella in A minor; archive mxl/12/12/QmUBasXf1LQQ3vEBoGQgh3r6AquJHtrg1kHKYeqNM5YqN2.mxl (CC0).",
+  "style": "romantic",
+  "key": "A minor",
+  "moods": ["energetic", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk2/pieczonka-tarantella.gladmusic"
+}

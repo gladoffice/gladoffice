@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-wtc2-fugue-16",
+  "name": "Fugue in G minor — The Well-Tempered Clavier II, BWV 885",
+  "popularity": 11,
+  "verification": "single-source",
+  "work": "Prelude and Fugue in G minor, BWV 885, Fugue",
+  "composer": "Johann Sebastian Bach",
+  "description": "A vigorous four-voice fugue for harpsichord in G minor, its subject driven by insistent repeated notes. Good for study or a determined background.",
+  "sourceNote": "Prelude and Fugue in G minor, BWV 885, Fugue. Harp 1, Harp 2. From PDMX v9 / MuseScore 131081; BWV 885 The Well-Tempered Clavier Part II Fuga XVI; archive mxl/4/42/QmesPHbVH5fNHfrU1N521jMD7h5tGXHyF7kCaHksH2oQXL.mxl (CC0).",
+  "style": "baroque",
+  "key": "G minor",
+  "moods": ["flowing", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/bach-wtc2-fugue-16.gladmusic"
+}

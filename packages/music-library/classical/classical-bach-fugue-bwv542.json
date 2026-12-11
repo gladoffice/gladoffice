@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-fugue-bwv542",
+  "name": "Great Fugue in G minor — Fantasia and Fugue, BWV 542, II",
+  "popularity": 42,
+  "verification": "single-source",
+  "work": "Fantasia and Fugue in G minor, BWV 542, II Fugue",
+  "composer": "Johann Sebastian Bach",
+  "description": "A long, driving organ fugue in G minor on manuals and pedals, its dancing subject building to a grand close. Suits recitals, study and dramatic scenes.",
+  "sourceNote": "Fantasia and Fugue in G minor, BWV 542, II Fugue. Pipe Organ 1, Pipe Organ 2, Pipe Organ. From PDMX v9 / MuseScore 3901996; Fugue in G Minor 'The Great BWV 542 2 - Johann Sebastian Bach; archive mxl/7/56/QmPzMhU9iuPYCtn5gP95otzBmXsCmdMPR5RygZVfJSVvxZ.mxl (CC0).",
+  "style": "baroque",
+  "key": "G minor",
+  "moods": ["calm", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/bach-fugue-bwv542.gladmusic"
+}

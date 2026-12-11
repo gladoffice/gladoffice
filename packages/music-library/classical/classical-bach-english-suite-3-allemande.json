@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-english-suite-3-allemande",
+  "name": "English Suite No. 3 in G minor, BWV 808, II Allemande",
+  "popularity": 12,
+  "verification": "single-source",
+  "work": "English Suite No. 3 in G minor, BWV 808, II Allemande",
+  "composer": "Johann Sebastian Bach",
+  "description": "A stately allemande for piano in G minor, its lines flowing in rich, ornamented counterpoint. Good for study or a calm, serious background.",
+  "sourceNote": "English Suite No. 3 in G minor, BWV 808, II Allemande. Piano 1, Piano 2. From PDMX v9 / MuseScore 3607621; J.S. Bach - English Suite no.3 - Allemande BWV 808; archive mxl/12/6/QmU7DjaZqvYRXwhtSPrxjQKzUtZnPYxr6UB8ZhQryDvXET.mxl (CC0).",
+  "style": "baroque",
+  "key": "G minor",
+  "moods": ["flowing", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/bach-english-suite-3-allemande.gladmusic"
+}

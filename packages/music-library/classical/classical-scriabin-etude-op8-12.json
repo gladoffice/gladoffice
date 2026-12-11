@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-scriabin-etude-op8-12",
+  "name": "Étude in D-sharp minor, Op. 8 No. 12",
+  "popularity": 48,
+  "verification": "single-source",
+  "work": "Étude in D-sharp minor, Op. 8 No. 12",
+  "composer": "Alexander Scriabin",
+  "description": "A stormy, heroic piano étude in D-sharp minor, with surging octave leaps and pounding chords. Good for dramatic climaxes.",
+  "sourceNote": "Étude in D-sharp minor, Op. 8 No. 12. 鋼琴 1, 鋼琴 2. From PDMX v9 / MuseScore 6325171; Alexander Scriabin: Étude in D-sharp minor Op.8 No.12; archive mxl/6/43/QmNS8kvWAFoPp4gzzdAz8nMNqNA7vyQrQoSRP4RNgG4db2.mxl (CC0).",
+  "style": "romantic",
+  "key": "D# minor",
+  "moods": ["flowing", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk5/scriabin-etude-op8-12.gladmusic"
+}

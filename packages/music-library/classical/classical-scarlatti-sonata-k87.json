@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-scarlatti-sonata-k87",
+  "name": "Sonata in B minor, K. 87",
+  "popularity": 25,
+  "verification": "single-source",
+  "work": "Keyboard Sonata in B minor, K. 87",
+  "composer": "Domenico Scarlatti",
+  "description": "A slow, sorrowful keyboard sonata for piano in B minor, its lines weaving in quiet polyphony. Good for reflective or melancholy scenes.",
+  "sourceNote": "Keyboard Sonata in B minor, K. 87. Piano 1, Piano 2. From PDMX v9 / MuseScore 4891183; Scarlatti D. Keyboard Sonata in B minor K.87; archive mxl/11/8/QmT9XDNSgFWba7QNTGdYHQe85DDX9vioPVZPt2kTxo7Aik.mxl (CC0).",
+  "style": "baroque",
+  "key": "B minor",
+  "moods": ["flowing", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk2/scarlatti-sonata-k87.gladmusic"
+}

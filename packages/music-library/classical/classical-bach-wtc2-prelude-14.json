@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-wtc2-prelude-14",
+  "name": "Prelude in F-sharp minor — The Well-Tempered Clavier II, BWV 883",
+  "popularity": 13,
+  "verification": "single-source",
+  "work": "Prelude in F-sharp minor, The Well-Tempered Clavier Book II, BWV 883",
+  "composer": "Johann Sebastian Bach",
+  "description": "An expressive keyboard prelude for harpsichord in F-sharp minor, its ornate melody unfolding over flowing inner voices. Suits reflective listening or study.",
+  "sourceNote": "Prelude in F-sharp minor, The Well-Tempered Clavier Book II, BWV 883. Harp 1, Harp 2. From PDMX v9 / MuseScore 131076; BWV 883 The Well-Tempered Clavier Part II Praeludium XIV; archive mxl/2/43/QmcSjesQidzMhLYbyjwG737aZioMhjftwDd9MDNSbJwTMn.mxl (CC0).",
+  "style": "baroque",
+  "key": "F# minor",
+  "moods": ["flowing", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/bach-wtc2-prelude-14.gladmusic"
+}

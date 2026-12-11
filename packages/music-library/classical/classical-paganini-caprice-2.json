@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-paganini-caprice-2",
+  "name": "Caprice No. 2 in B minor, Op. 1",
+  "popularity": 20,
+  "verification": "single-source",
+  "work": "24 Caprices for Solo Violin, Op. 1, No. 2 in B minor",
+  "composer": "Niccolò Paganini",
+  "description": "A virtuoso caprice for solo violin in B minor, wide string crossings and agile leaps. Good for technique study or a bold, restless background.",
+  "sourceNote": "24 Caprices for Solo Violin, Op. 1, No. 2 in B minor. Violin. From PDMX v9 / MuseScore 5343214; Solo Violin Caprice No. 2 in B Minor - N. Paganini Op. 1 No. 2; archive mxl/8/21/QmQg7cYBKvYBYE5X31A1o3Mn4n16pZXnVMvB4Y66UxbH2s.mxl (CC0).",
+  "style": "romantic",
+  "key": "B minor",
+  "moods": ["flowing", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk2/paganini-caprice-2.gladmusic"
+}

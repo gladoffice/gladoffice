@@ -95,6 +95,7 @@ const ATTACK_MARKS: (keyof NoteEvent)[] = [
   'lyric',
   'arp',
   'trem',
+  'extra',
 ]
 
 /** Durations that write exactly `ticks`: one value when there is one, else the fill. */

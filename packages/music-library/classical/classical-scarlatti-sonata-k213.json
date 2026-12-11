@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-scarlatti-sonata-k213",
+  "name": "Sonata in D minor, K. 213 (The Lover)",
+  "popularity": 25,
+  "verification": "single-source",
+  "work": "Keyboard Sonata in D minor, K. 213",
+  "composer": "Domenico Scarlatti",
+  "description": "A wistful keyboard sonata for piano in D minor, lyrical and gently melancholy. Suits quiet evenings and reflective scenes.",
+  "sourceNote": "Keyboard Sonata in D minor, K. 213. Piano 1, Piano 2. From PDMX v9 / MuseScore 6362494; Sonata in D Minor K.213 (The Lover) Domenico Scarlatti; archive mxl/6/15/QmNdJ4uAzqMEatfvqR7AoHKzE6sXYFEsw2VPkYsSRXsW5h.mxl (CC0).",
+  "style": "baroque",
+  "key": "D minor",
+  "moods": ["calm", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk2/scarlatti-sonata-k213.gladmusic"
+}

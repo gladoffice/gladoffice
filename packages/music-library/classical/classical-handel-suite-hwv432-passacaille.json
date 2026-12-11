@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-handel-suite-hwv432-passacaille",
+  "name": "Passacaille — Keyboard Suite in G minor, HWV 432",
+  "popularity": 45,
+  "verification": "single-source",
+  "work": "Keyboard Suite No. 7 in G minor, HWV 432, VI Passacaille",
+  "composer": "George Frideric Handel",
+  "description": "A stately passacaglia for keyboard in G minor, variations growing ever busier over a repeating bass. Good for grand or dramatic moments.",
+  "sourceNote": "Keyboard Suite No. 7 in G minor, HWV 432, VI Passacaille. Piano 1, Piano 2. From PDMX v9 / MuseScore 5912365; Handel - Passacaille Suite 7 - HWV 432; archive mxl/15/18/QmXEe4TZkbG568G87njLiw9tXJ3wdQKceVZ7B17Q6JjBYs.mxl (CC0).",
+  "style": "baroque",
+  "key": "G minor",
+  "moods": ["flowing", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk5/handel-suite-hwv432-passacaille.gladmusic"
+}

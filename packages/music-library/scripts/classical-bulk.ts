@@ -20,7 +20,9 @@ import {
   checkScore,
   explainHarmless,
   importMusicXml,
+  keyName,
   musicXmlText,
+  parseKey,
   parseMusicFile,
   restoreInstrument,
   serialize,
@@ -100,6 +102,36 @@ export async function verificationProblem(job: BulkJob, doc: MusicDoc): Promise<
   // every bar the pair differs in is one where the third agrees with the primary
   const open = near.bars.filter((bar) => third.bars.includes(bar))
   return open.length ? `no majority in bars ${open.join(', ')}` : null
+}
+
+const LETTER_CLASS: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }
+
+/**
+ * The minor key a title names when the score carries its signature as a major key without
+ * the mode and the last sounding bar's lowest note is its tonic, else null (Classical
+ * pieces, Key): a movement of a minor work in the relative major keeps its key.
+ */
+export function titledMinorKey(name: string, doc: MusicDoc): string | null {
+  const m = /\b([A-G])(?:[\s-]?(sharp|flat)|([#b♯♭]))?[\s-]+[Mm]inor\b/.exec(name)
+  if (!m) return null
+  const shift = /sharp|#|♯/.test(m[2] ?? m[3] ?? '') ? 1 : m[2] || m[3] ? -1 : 0
+  const minor = parseKey(`${m[1]}${['b', '', '#'][shift + 1]} minor`)
+  const major = parseKey(doc.global.key)
+  if (!minor || major?.mode !== 'major' || minor.alteration !== major.alteration) return null
+  const last = doc.sections.find((s) => s.id === doc.form.at(-1))?.bars ?? []
+  for (let i = last.length - 1; i >= 0; i--) {
+    // the bass of the final chord: the last note of every voice, not an earlier lower note
+    const ends = new Map<string, number[]>()
+    for (const [track, events] of Object.entries(last[i]!.notes))
+      for (const e of events)
+        if (e.pitch !== null) ends.set(`${track} ${e.voice ?? 1}`, [e.pitch, ...(e.chord ?? [])])
+    const pitches = [...ends.values()].flat()
+    if (pitches.length)
+      return (Math.min(...pitches) - LETTER_CLASS[m[1]!]! - shift) % 12 === 0
+        ? keyName(minor)
+        : null
+  }
+  return null
 }
 
 export interface BulkResult {
@@ -210,10 +242,12 @@ export async function importBulk(
       withoutWords,
       ...meta
     } = job
+    const key = job.key ?? titledMinorKey(job.name, doc) ?? undefined
     const classical: ClassicalMeta & { license: string } = {
       license: CLASSICAL_LICENSE,
       ...meta,
-      moods: derivedMoods(doc, job.key),
+      ...(key ? { key } : {}),
+      moods: derivedMoods(doc, key),
       uses: ['background', 'study'],
       loopable: false,
       from,
@@ -238,8 +272,17 @@ export async function importBulk(
           why: 'the source names the part only by its id',
         })),
         // a signature without its mode names its major key (Classical pieces, Key)
-        ...(job.key
-          ? [{ field: 'key', from: doc.global.key, to: job.key, why: 'the source names no mode' }]
+        ...(key
+          ? [
+              {
+                field: 'key',
+                from: doc.global.key,
+                to: key,
+                why: job.key
+                  ? 'the source names no mode'
+                  : 'the source names no mode; the title names the minor key and the last bar rests on its tonic',
+              },
+            ]
           : []),
       ],
       batch: `${batch} (owner decisions 2026-12-11)`,

@@ -57,6 +57,9 @@ export default {
   allClassicalScores: 'All classical scores (MusicXML, .zip)',
   loopBadge: 'Луп',
   loopTitle: 'Повторяется без разрывов',
+  aiTranscribedBadge: 'AI transcription',
+  aiTranscribedTitle:
+    'AI transcription — two independent readings agree; public-domain print: {print}',
   noResults: 'Музыка не найдена. Попробуйте сократить запрос или убрать часть фильтров.',
   loading: 'Загрузка музыкальной библиотеки…',
   loadFailed: 'Не удалось загрузить музыкальную библиотеку: {error}',

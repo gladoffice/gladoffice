@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-scarlatti-sonata-k111",
+  "name": "Sonata in G minor, K. 111",
+  "popularity": 10,
+  "verification": "single-source",
+  "work": "Keyboard Sonata in G minor, K. 111",
+  "composer": "Domenico Scarlatti",
+  "description": "A brisk keyboard sonata for harpsichord in G minor, full of driving figures and sharp contrasts. Good for study or an energetic background.",
+  "sourceNote": "Keyboard Sonata in G minor, K. 111. Piano 1, Piano 2. From PDMX v9 / MuseScore 5123125; Domenico Scarlatti - Sonata K. 111; archive mxl/10/30/QmSLYt531rJMZD4BiTpSMcbdLZ6sCevSChcYEgNKnxEtpk.mxl (CC0).",
+  "style": "baroque",
+  "key": "G minor",
+  "moods": ["energetic", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk3/scarlatti-sonata-k111.gladmusic"
+}

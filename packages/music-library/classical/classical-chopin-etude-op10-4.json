@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-chopin-etude-op10-4",
+  "name": "Étude in C-sharp minor, Op. 10 No. 4",
+  "popularity": 40,
+  "verification": "single-source",
+  "work": "Étude in C-sharp minor, Op. 10 No. 4",
+  "composer": "Frédéric Chopin",
+  "description": "A torrential piano étude in C-sharp minor, with rapid runs passing between the hands. Good for urgent, high-energy scenes.",
+  "sourceNote": "Étude in C-sharp minor, Op. 10 No. 4. 鋼琴 1, 鋼琴 2. From PDMX v9 / MuseScore 5820504; Frédéric Chopin: Étude in C-sharp minor Op.10 No.4 Torrent; archive mxl/4/22/QmeGXMTQpSbJ6jE6ftaE9H18khnx9gf3VqWRREphykRe8V.mxl (CC0).",
+  "style": "romantic",
+  "key": "C# minor",
+  "moods": ["energetic", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk5/chopin-etude-op10-4.gladmusic"
+}

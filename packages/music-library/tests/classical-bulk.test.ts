@@ -6,7 +6,12 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { importMusicXml, parseMusicFile } from '@gladoffice/music-core'
 import { crossCheck } from '../scripts/cross-check'
-import { importBulk, type BulkEncoding, type BulkJob } from '../scripts/classical-bulk'
+import {
+  importBulk,
+  titledMinorKey,
+  type BulkEncoding,
+  type BulkJob,
+} from '../scripts/classical-bulk'
 import { sameNotes } from '../scripts/classical-scores'
 
 const PACKAGE = join(import.meta.dirname, '..')
@@ -164,6 +169,22 @@ describe('cross-checked bulk import', () => {
     ])
     const meta = JSON.parse(readFileSync(join(root, 'classical', 'classical-a.json'), 'utf8'))
     expect(meta).toMatchObject({ verification: 'cross-checked', from: 'bulk1/a.gladmusic' })
+  })
+
+  it('a title in the minor key of a signature without its mode names the key when the bass ends on its tonic', async () => {
+    const inA = [n('A', 4, 2), n('E', 4, 2), n('A', 4, 2)]
+    const aMinor = await doc(score([melody, inA]))
+    expect(titledMinorKey('Prelude in A minor', aMinor)).toBe('A minor')
+    expect(titledMinorKey('Prelude in A-flat minor', aMinor)).toBeNull()
+    expect(titledMinorKey('Prelude in D minor', aMinor)).toBeNull()
+    expect(titledMinorKey('Prelude', aMinor)).toBeNull()
+    // the relative major's piece, or a movement of a minor work that ends in it, keeps its key
+    expect(titledMinorKey('Prelude in A minor', await doc(score([melody, bass])))).toBeNull()
+    const fSharp = n('F', 4, 2).replace('</step>', '</step><alter>1</alter>')
+    const sharps = await doc(
+      score([melody, [fSharp, fSharp, fSharp]]).replaceAll('<fifths>0', '<fifths>3'),
+    )
+    expect(titledMinorKey('Prelude in F-sharp minor', sharps)).toBe('F# minor')
   })
 
   it('every classical score file imports to the notes of its library piece', async () => {

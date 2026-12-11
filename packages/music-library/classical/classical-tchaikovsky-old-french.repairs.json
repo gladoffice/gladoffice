@@ -57,60 +57,132 @@
     "status": "pending",
     "scoreIssues": [],
     "deviations": [
-      { "kind": "dropped", "part": "Piano", "measure": 0, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 1, "what": "fingering" },
+      {
+        "kind": "kept",
+        "part": "Piano",
+        "measure": 0,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Piano",
+        "measure": 1,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 1,
         "what": "off-beat harmony rounded to nearest whole beat"
       },
-      { "kind": "dropped", "part": "Piano", "measure": 3, "what": "fingering" },
+      {
+        "kind": "kept",
+        "part": "Piano",
+        "measure": 3,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 4,
         "what": "off-beat harmony rounded to nearest whole beat"
       },
-      { "kind": "dropped", "part": "Piano", "measure": 7, "what": "fingering" },
+      {
+        "kind": "kept",
+        "part": "Piano",
+        "measure": 7,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 7,
         "what": "off-beat harmony rounded to nearest whole beat"
       },
-      { "kind": "dropped", "part": "Piano", "measure": 8, "what": "fingering" },
+      {
+        "kind": "kept",
+        "part": "Piano",
+        "measure": 8,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 8,
         "what": "off-beat harmony rounded to nearest whole beat"
       },
-      { "kind": "dropped", "part": "Piano", "measure": 11, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 12, "what": "fingering" },
+      {
+        "kind": "kept",
+        "part": "Piano",
+        "measure": 11,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Piano",
+        "measure": 12,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 12,
         "what": "off-beat harmony rounded to nearest whole beat"
       },
-      { "kind": "dropped", "part": "Piano", "measure": 13, "what": "fingering" },
+      {
+        "kind": "kept",
+        "part": "Piano",
+        "measure": 13,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 13,
         "what": "off-beat harmony rounded to nearest whole beat"
       },
-      { "kind": "dropped", "part": "Piano", "measure": 14, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 15, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 16, "what": "fingering" },
+      {
+        "kind": "kept",
+        "part": "Piano",
+        "measure": 14,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Piano",
+        "measure": 15,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Piano",
+        "measure": 16,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 16,
         "what": "off-beat harmony rounded to nearest whole beat"
       },
-      { "kind": "dropped", "part": "Piano", "measure": 17, "what": "fingering" },
+      {
+        "kind": "kept",
+        "part": "Piano",
+        "measure": 17,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
       {
         "kind": "approximated",
         "part": "Piano",
@@ -123,14 +195,26 @@
         "measure": 20,
         "what": "off-beat harmony rounded to nearest whole beat"
       },
-      { "kind": "dropped", "part": "Piano", "measure": 23, "what": "fingering" },
+      {
+        "kind": "kept",
+        "part": "Piano",
+        "measure": 23,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 23,
         "what": "off-beat harmony rounded to nearest whole beat"
       },
-      { "kind": "dropped", "part": "Piano", "measure": 24, "what": "fingering" },
+      {
+        "kind": "kept",
+        "part": "Piano",
+        "measure": 24,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
       {
         "kind": "approximated",
         "part": "Piano",
@@ -145,7 +229,16 @@
       "from": "Children's Album, Op.39 — No.16 Old French Song · NEEDS REVIEW",
       "to": "Old French Song — Children's Album, Op. 39 No. 16"
     },
-    { "field": "composer", "from": "Unknown & Tchaikovsky", "to": "Pyotr Ilyich Tchaikovsky" },
-    { "field": "key", "from": "Bb major", "to": "G minor", "why": "Old French Song is in G minor" }
+    {
+      "field": "composer",
+      "from": "Unknown & Tchaikovsky",
+      "to": "Pyotr Ilyich Tchaikovsky"
+    },
+    {
+      "field": "key",
+      "from": "Bb major",
+      "to": "G minor",
+      "why": "Old French Song is in G minor"
+    }
   ]
 }

@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-vivaldi-sonata-op2-1-giga",
+  "name": "Violin Sonata in G minor, Op. 2 No. 1, RV 27, II Giga",
+  "popularity": 18,
+  "verification": "single-source",
+  "work": "Violin Sonata in G minor, Op. 2 No. 1, RV 27, II Giga",
+  "composer": "Antonio Vivaldi",
+  "description": "A lively gigue for violin with a cello bass line, bounding along in quick triple time. Good for bright, energetic backgrounds.",
+  "sourceNote": "Violin Sonata in G minor, Op. 2 No. 1, RV 27, II Giga. Violin, Violoncello. From PDMX v9 / MuseScore 6362617; Vivaldi-Sonata I RV27 02.Giga; archive mxl/13/4/QmV5Be2hh2Uh1AKvVF7xXS6tDNbvQWNco1jYU2Vh7JrZ6C.mxl (CC0).",
+  "style": "baroque",
+  "key": "G minor",
+  "moods": ["flowing", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk5/vivaldi-sonata-op2-1-giga.gladmusic"
+}

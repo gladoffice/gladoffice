@@ -236,10 +236,14 @@ export const HARMLESS: readonly {
   },
 ]
 
-/** The allowlist entry a deviation matches, if any (a `[measure …]` label aside). */
+/**
+ * The allowlist entry a deviation matches, if any (a `[measure …]` label aside); an entry
+ * for a dropped element matches it kept too (interchange.md, MusicXML › Kept elements).
+ */
 export function harmlessEntry(note: InterchangeNote): (typeof HARMLESS)[number] | undefined {
   const what = note.what.replace(/^\[measure [^\]]*\] /, '')
-  return HARMLESS.find((h) => h.kind === note.kind && h.what.test(what))
+  const kind = note.kind === 'kept' ? 'dropped' : note.kind
+  return HARMLESS.find((h) => h.kind === kind && h.what.test(what))
 }
 
 /**

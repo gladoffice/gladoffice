@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-chopin-fugue-a-minor",
+  "name": "Fugue in A minor, B. 144",
+  "popularity": 8,
+  "verification": "single-source",
+  "work": "Fugue in A minor, B. 144",
+  "composer": "Frédéric Chopin",
+  "description": "A two-voice fugue for piano, a strict contrapuntal study on an energetic subject. Suits study and focused listening.",
+  "sourceNote": "Fugue in A minor, B. 144. Piano 1, Piano 2. From PDMX v9 / MuseScore 3201791; Chopin Fugue in A minor; B.144; archive mxl/5/4/Qmf5D3f34C7Lj8mvguAp8c2CNeW7jNBrt3rLbE2Fsy3oUN.mxl (CC0).",
+  "style": "romantic",
+  "key": "A minor",
+  "moods": ["flowing", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/chopin-fugue-a-minor.gladmusic"
+}

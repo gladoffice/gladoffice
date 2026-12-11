@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-scarlatti-sonata-k34",
+  "name": "Sonata in D minor, K. 34 (Larghetto)",
+  "popularity": 15,
+  "verification": "single-source",
+  "work": "Keyboard Sonata in D minor, K. 34",
+  "composer": "Domenico Scarlatti",
+  "description": "A slow, songful keyboard sonata for piano with a plaintive minor melody. Good for calm, wistful moments.",
+  "sourceNote": "Keyboard Sonata in D minor, K. 34. Piano 1, Piano 2. From PDMX v9 / MuseScore 1872371; Larghetto (Sonata K 34) Scarlatti for accordion piano ...; archive mxl/16/4/QmY5mvJ8WGxEJwJ7KXULj1fBhN5J5uKG8ARj1qbqbmcvzL.mxl (CC0).",
+  "style": "baroque",
+  "key": "D minor",
+  "moods": ["flowing", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk2/scarlatti-sonata-k34.gladmusic"
+}

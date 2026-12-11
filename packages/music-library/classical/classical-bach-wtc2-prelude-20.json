@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-wtc2-prelude-20",
+  "name": "Prelude in A minor — The Well-Tempered Clavier II, BWV 889",
+  "popularity": 13,
+  "verification": "single-source",
+  "work": "Prelude in A minor, The Well-Tempered Clavier Book II, BWV 889",
+  "composer": "Johann Sebastian Bach",
+  "description": "A tense two-voice keyboard prelude for harpsichord in A minor, its chromatic lines twisting in contrary motion. Suits focused study or brooding moods.",
+  "sourceNote": "Prelude in A minor, The Well-Tempered Clavier Book II, BWV 889. Harp 1, Harp 2. From PDMX v9 / MuseScore 131088; BWV 889 The Well-Tempered Clavier Part II Praeludium XX; archive mxl/7/36/QmPphEScdBgcDamwXMweY4x91TFYnhZ2PEYxsgof4AqdJ3.mxl (CC0).",
+  "style": "baroque",
+  "key": "A minor",
+  "moods": ["flowing", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/bach-wtc2-prelude-20.gladmusic"
+}

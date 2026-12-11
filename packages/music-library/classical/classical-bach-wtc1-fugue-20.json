@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-wtc1-fugue-20",
+  "name": "Fugue in A minor — The Well-Tempered Clavier I, BWV 865",
+  "popularity": 10,
+  "verification": "single-source",
+  "work": "Prelude and Fugue in A minor, BWV 865, Fugue",
+  "composer": "Johann Sebastian Bach",
+  "description": "A long, vigorous four-voice fugue for harpsichord in A minor, its angular subject turned upside down and stacked over a pedal bass. Good for study or a driven background.",
+  "sourceNote": "Prelude and Fugue in A minor, BWV 865, Fugue. Harp 1, Harp 2. From PDMX v9 / MuseScore 130879; BWV 865 The Well-Tempered Clavier Part I Fuga XX; archive mxl/8/27/QmQJg4cqZnsZznb4j5AewE4TESLsvY398SC6Z8D6CUtNf2.mxl (CC0).",
+  "style": "baroque",
+  "key": "A minor",
+  "moods": ["flowing", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/bach-wtc1-fugue-20.gladmusic"
+}

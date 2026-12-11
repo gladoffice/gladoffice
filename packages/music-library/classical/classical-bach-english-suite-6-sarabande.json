@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-english-suite-6-sarabande",
+  "name": "English Suite No. 6 in D minor, BWV 811, IV Sarabande",
+  "popularity": 15,
+  "verification": "single-source",
+  "work": "English Suite No. 6 in D minor, BWV 811, IV Sarabande",
+  "composer": "Johann Sebastian Bach",
+  "description": "A grave, richly ornamented keyboard sarabande in D minor, slow and stately. Good for reflective or solemn moments.",
+  "sourceNote": "English Suite No. 6 in D minor, BWV 811, IV Sarabande. Harpsichord 1, Harpsichord 2. From PDMX v9 / MuseScore 130423; BWV 811 English Suite VI Sarabande; archive mxl/8/6/QmQ7RzxwesZqYS5kTa7hUvGw5gj9r1GDhpotmMoszmvG2s.mxl (CC0).",
+  "style": "baroque",
+  "key": "D minor",
+  "moods": ["flowing", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk3/bach-english-suite-6-sarabande.gladmusic"
+}

@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-wtc2-fugue-2",
+  "name": "Fugue in C minor — The Well-Tempered Clavier II, BWV 871",
+  "popularity": 14,
+  "verification": "single-source",
+  "work": "Fugue in C minor, The Well-Tempered Clavier Book II, BWV 871",
+  "composer": "Johann Sebastian Bach",
+  "description": "A compact, earnest fugue for keyboard in C minor, its short subject woven tightly through every voice. Good for study or focused work.",
+  "sourceNote": "Fugue in C minor, The Well-Tempered Clavier Book II, BWV 871. Piano 1, Piano 2. From PDMX v9 / MuseScore 5873288; Fuge c-Moll BWV 871 (subject and its derivations marked); archive mxl/9/3/QmR4DGgX4TFNz1nvCrV64jNBkx4KsGsQdERsCmBvyS1sdU.mxl (CC0).",
+  "style": "baroque",
+  "key": "C minor",
+  "moods": ["flowing", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/bach-wtc2-fugue-2.gladmusic"
+}

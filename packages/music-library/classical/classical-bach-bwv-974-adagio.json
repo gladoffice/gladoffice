@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-bwv-974-adagio",
+  "name": "Concerto in D minor, BWV 974, II Adagio",
+  "popularity": 50,
+  "verification": "single-source",
+  "work": "Concerto in D minor (after Marcello), BWV 974, II Adagio",
+  "composer": "Johann Sebastian Bach",
+  "description": "A slow, singing adagio for keyboard, an ornamented melody over gentle chords. Good for quiet reflection, reading or a tender scene.",
+  "sourceNote": "Concerto in D minor (after Marcello), BWV 974, II Adagio. Piano 1, Piano 2. From PDMX v9 / MuseScore 53267; BWV 974 - Adagio; archive mxl/2/55/QmcYdVAdoqPzSreBT2Aihn5XKTNFDreFh9mbuSgeRkEGoZ.mxl (CC0).",
+  "style": "baroque",
+  "key": "D minor",
+  "moods": ["flowing", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/bach-bwv-974-adagio.gladmusic"
+}

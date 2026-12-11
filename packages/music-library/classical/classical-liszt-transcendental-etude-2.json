@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-liszt-transcendental-etude-2",
+  "name": "Transcendental Étude No. 2 in A minor, S. 139",
+  "popularity": 16,
+  "verification": "single-source",
+  "work": "Transcendental Étude No. 2 in A minor (Molto vivace), S. 139/2",
+  "composer": "Franz Liszt",
+  "description": "A fiery virtuoso étude for piano in A minor, all hammered chords and leaping hands. Good for showpiece listening or high-energy moments.",
+  "sourceNote": "Transcendental Étude No. 2 in A minor (Molto vivace), S. 139/2. Piano 1, Piano 2. From PDMX v9 / MuseScore 2198946; Études d'exécution transcendante S.139/2 Molto Vivace; archive mxl/11/42/QmTsg9oGNRUPYxttrFGzG75tJpyZxw1pTt9wZjfbDLvTq5.mxl (CC0).",
+  "style": "romantic",
+  "key": "A minor",
+  "moods": ["energetic", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk5/liszt-transcendental-etude-2.gladmusic"
+}

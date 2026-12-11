@@ -48,31 +48,165 @@
     "status": "pending",
     "scoreIssues": [],
     "deviations": [
-      { "kind": "dropped", "part": "Violin", "measure": 5, "what": "down-bow" },
-      { "kind": "dropped", "part": "Violin", "measure": 61, "what": "up-bow" },
-      { "kind": "dropped", "part": "Violin", "measure": 95, "what": "up-bow" },
-      { "kind": "dropped", "part": "Violin", "measure": 97, "what": "down-bow" },
-      { "kind": "dropped", "part": "Violin", "measure": 97, "what": "up-bow" },
-      { "kind": "dropped", "part": "Violin", "measure": 109, "what": "up-bow" },
-      { "kind": "dropped", "part": "Violin", "measure": 109, "what": "stopped" },
-      { "kind": "dropped", "part": "Violin", "measure": 109, "what": "snap-pizzicato" },
-      { "kind": "dropped", "part": "Violin", "measure": 109, "what": "down-bow" },
-      { "kind": "dropped", "part": "Violin", "measure": 110, "what": "stopped" },
-      { "kind": "dropped", "part": "Violin", "measure": 110, "what": "snap-pizzicato" },
-      { "kind": "dropped", "part": "Violin", "measure": 111, "what": "stopped" },
-      { "kind": "dropped", "part": "Violin", "measure": 111, "what": "snap-pizzicato" },
-      { "kind": "dropped", "part": "Violin", "measure": 112, "what": "stopped" },
-      { "kind": "dropped", "part": "Violin", "measure": 112, "what": "snap-pizzicato" },
-      { "kind": "dropped", "part": "Violin", "measure": 113, "what": "up-bow" },
-      { "kind": "dropped", "part": "Violin", "measure": 113, "what": "stopped" },
-      { "kind": "dropped", "part": "Violin", "measure": 113, "what": "down-bow" },
-      { "kind": "dropped", "part": "Violin", "measure": 114, "what": "stopped" },
-      { "kind": "dropped", "part": "Violin", "measure": 115, "what": "stopped" },
-      { "kind": "dropped", "part": "Violin", "measure": 116, "what": "stopped" },
-      { "kind": "dropped", "part": "Violin", "measure": 117, "what": "stopped" },
-      { "kind": "dropped", "part": "Violin", "measure": 118, "what": "stopped" },
-      { "kind": "dropped", "part": "Violin", "measure": 119, "what": "stopped" },
-      { "kind": "dropped", "part": "Violin", "measure": 120, "what": "stopped" },
+      {
+        "kind": "kept",
+        "part": "Violin",
+        "measure": 5,
+        "what": "down-bow",
+        "explained": "harmless by rule: a bowing mark is not sound (owner decision, 2026-12-11)"
+      },
+      {
+        "kind": "kept",
+        "part": "Violin",
+        "measure": 61,
+        "what": "up-bow",
+        "explained": "harmless by rule: a bowing mark is not sound (owner decision, 2026-12-11)"
+      },
+      {
+        "kind": "kept",
+        "part": "Violin",
+        "measure": 95,
+        "what": "up-bow",
+        "explained": "harmless by rule: a bowing mark is not sound (owner decision, 2026-12-11)"
+      },
+      {
+        "kind": "kept",
+        "part": "Violin",
+        "measure": 97,
+        "what": "down-bow",
+        "explained": "harmless by rule: a bowing mark is not sound (owner decision, 2026-12-11)"
+      },
+      {
+        "kind": "kept",
+        "part": "Violin",
+        "measure": 97,
+        "what": "up-bow",
+        "explained": "harmless by rule: a bowing mark is not sound (owner decision, 2026-12-11)"
+      },
+      {
+        "kind": "kept",
+        "part": "Violin",
+        "measure": 109,
+        "what": "up-bow",
+        "explained": "harmless by rule: a bowing mark is not sound (owner decision, 2026-12-11)"
+      },
+      {
+        "kind": "kept",
+        "part": "Violin",
+        "measure": 109,
+        "what": "stopped"
+      },
+      {
+        "kind": "kept",
+        "part": "Violin",
+        "measure": 109,
+        "what": "snap-pizzicato"
+      },
+      {
+        "kind": "kept",
+        "part": "Violin",
+        "measure": 109,
+        "what": "down-bow",
+        "explained": "harmless by rule: a bowing mark is not sound (owner decision, 2026-12-11)"
+      },
+      {
+        "kind": "kept",
+        "part": "Violin",
+        "measure": 110,
+        "what": "stopped"
+      },
+      {
+        "kind": "kept",
+        "part": "Violin",
+        "measure": 110,
+        "what": "snap-pizzicato"
+      },
+      {
+        "kind": "kept",
+        "part": "Violin",
+        "measure": 111,
+        "what": "stopped"
+      },
+      {
+        "kind": "kept",
+        "part": "Violin",
+        "measure": 111,
+        "what": "snap-pizzicato"
+      },
+      {
+        "kind": "kept",
+        "part": "Violin",
+        "measure": 112,
+        "what": "stopped"
+      },
+      {
+        "kind": "kept",
+        "part": "Violin",
+        "measure": 112,
+        "what": "snap-pizzicato"
+      },
+      {
+        "kind": "kept",
+        "part": "Violin",
+        "measure": 113,
+        "what": "up-bow",
+        "explained": "harmless by rule: a bowing mark is not sound (owner decision, 2026-12-11)"
+      },
+      {
+        "kind": "kept",
+        "part": "Violin",
+        "measure": 113,
+        "what": "stopped"
+      },
+      {
+        "kind": "kept",
+        "part": "Violin",
+        "measure": 113,
+        "what": "down-bow",
+        "explained": "harmless by rule: a bowing mark is not sound (owner decision, 2026-12-11)"
+      },
+      {
+        "kind": "kept",
+        "part": "Violin",
+        "measure": 114,
+        "what": "stopped"
+      },
+      {
+        "kind": "kept",
+        "part": "Violin",
+        "measure": 115,
+        "what": "stopped"
+      },
+      {
+        "kind": "kept",
+        "part": "Violin",
+        "measure": 116,
+        "what": "stopped"
+      },
+      {
+        "kind": "kept",
+        "part": "Violin",
+        "measure": 117,
+        "what": "stopped"
+      },
+      {
+        "kind": "kept",
+        "part": "Violin",
+        "measure": 118,
+        "what": "stopped"
+      },
+      {
+        "kind": "kept",
+        "part": "Violin",
+        "measure": 119,
+        "what": "stopped"
+      },
+      {
+        "kind": "kept",
+        "part": "Violin",
+        "measure": 120,
+        "what": "stopped"
+      },
       {
         "kind": "approximated",
         "part": "Violin",
@@ -105,7 +239,16 @@
       "from": "24 Caprices, Op.1 — No.24 · NEEDS REVIEW",
       "to": "Caprice No. 24, Op. 1"
     },
-    { "field": "composer", "from": null, "to": "Niccolò Paganini" },
-    { "field": "key", "from": "C major", "to": "A minor", "why": "Caprice No. 24 is in A minor" }
+    {
+      "field": "composer",
+      "from": null,
+      "to": "Niccolò Paganini"
+    },
+    {
+      "field": "key",
+      "from": "C major",
+      "to": "A minor",
+      "why": "Caprice No. 24 is in A minor"
+    }
   ]
 }

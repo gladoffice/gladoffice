@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-handel-suite-hwv432-gigue",
+  "name": "Gigue — Keyboard Suite in G minor, HWV 432",
+  "popularity": 15,
+  "verification": "single-source",
+  "work": "Keyboard Suite No. 7 in G minor, HWV 432, Gigue",
+  "composer": "George Frideric Handel",
+  "description": "A brisk gigue for piano in G minor, its quick running lines tossed between the hands. Good for lively background or keyboard practice.",
+  "sourceNote": "Keyboard Suite No. 7 in G minor, HWV 432, Gigue. Piano 1, Piano 2. From PDMX v9 / MuseScore 5917090; Handel Gigue Siebente Suite in g moll - HWV 432; archive mxl/1/47/QmbUF7aHnBktUmr4bLzVkE843PwkHqNCKe1VEuJ6t9KL87.mxl (CC0).",
+  "style": "baroque",
+  "key": "G minor",
+  "moods": ["energetic", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk3/handel-suite-hwv432-gigue.gladmusic"
+}
