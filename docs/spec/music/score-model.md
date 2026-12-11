@@ -305,8 +305,8 @@ interface ScoreSource {
   that begin; ends are taken before starts, so one note can end a slur and begin the
   next with the same number. Numbers pair per track in written order, across voices,
   bars and systems; slurs nest and may overlap. A start with no end is a check warning
-  (`slur-open`) and is drawn to the end of the score; an end with no start is ignored
-  for playback. In playback, every note of the slur's voice from its first to its last
+  (`slur-open`) and is not drawn (unless it pairs on the other staff of its grand staff, editor.md,
+  Bar context); an end with no start is ignored for playback and not drawn. In playback, every note of the slur's voice from its first to its last
   note except the last is connected to the next one: instruments with a legato
   transition play it (no new bow or breath attack), and the last note is played as
   usual.

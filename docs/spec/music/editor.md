@@ -44,8 +44,17 @@ Part of [music.md](../music.md).
   voices; marcato and fermatas above;
   hairpins end at the next mark in any voice of that track, as in Schema 2, and continue
   across systems. Schema 3 marks: slurs as curves from note to note in their voice
-  (above for stem-down and below for stem-up notes, nested ones further out, open ends
-  continued at system edges); `hairpinText` as italic words below with a dashed line to
+  (above for stem-down and below for stem-up notes; with several voices the first
+  voice's above and the second's below; nested ones further out, over the notes they
+  span, split at system breaks). A start left without an end in its track takes the
+  next free, later end of its number, at most four bars on, on the other staff of its
+  grand staff and is drawn
+  from staff to staff (a MusicXML cross-staff slur arrives so). The model has no part, so
+  a grand staff is two neighbouring tracks of one preset named as one instrument's hands
+  ("Right hand" then "Left hand", with the same prefix) or, for a keys preset, "<name> 1"
+  then "<name> 2" (a MusicXML import's names); two violins or two pianos stay apart;
+  a start or end still without a partner (its other note deleted) is not drawn, while
+  check still reports the open slur (score-model.md, Slurs). `hairpinText` as italic words below with a dashed line to
   the hairpin's end (continued over system breaks); new dynamics as their letters;
   tremolo slashes on the stem (a pair: strokes between the two stems); ornament signs
   above, with their accidental, and a trill's wavy line; pizz. and arco as text above;

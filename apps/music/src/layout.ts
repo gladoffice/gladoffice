@@ -18,6 +18,7 @@ import {
 } from '@gladoffice/music-core'
 import type { BarSpec, DrawnBar, StaffSpec, SystemSpec } from './notation'
 import { lyricRoom, settleLyrics } from './lyric-text'
+import { pairSlurs, systemSlurs } from './slur-spans'
 import {
   beatKey,
   CLEF_TOP,
@@ -27,7 +28,6 @@ import {
   isRest,
   OTTAVA_SHIFT,
   ottavaBar,
-  slurStep,
   staffVoices,
   timeOrder,
   timeStaff,
@@ -208,6 +208,8 @@ export function flowSystems(
   staves: StaffSpec[],
   width: number,
   fillLast = FILL_LAST,
+  /** each staff's part: neighbouring staves of one part share their loose slur ends */
+  parts: (string | undefined)[] = [],
 ): LaidSystem[] {
   const usable = Math.max(160, Math.floor(width) - 2 * MARGIN)
   // each voice's verses decide their syllables' drawn text across system breaks
@@ -259,7 +261,10 @@ export function flowSystems(
   const tieIn: NonNullable<StaffSpec['tieInVoices']>[] = staves.map(() => [])
   const hairpinIn: StaffSpec['hairpinIn'][] = staves.map(() => undefined)
   const hairpinTextIn: StaffSpec['hairpinTextIn'][] = staves.map(() => undefined)
-  const slurIn: number[][] = staves.map(() => [])
+  const slurs = pairSlurs(
+    bars,
+    staves.map((_, k) => parts[k]),
+  )
   const ottavaIn: StaffSpec['ottavaIn'][] = staves.map(() => undefined)
   const trillIn: NonNullable<StaffSpec['trillIn']>[] = staves.map(() => [])
   return systems.map((row, s) => {
@@ -304,11 +309,13 @@ export function flowSystems(
         tieInVoices: [...tieIn[k]!],
         hairpinIn: hairpinIn[k],
         hairpinTextIn: hairpinTextIn[k],
-        slurIn: [...slurIn[k]!],
         ottavaIn: ottavaIn[k],
         trillIn: [...trillIn[k]!],
       })),
     }
+    const first = bars.indexOf(row[0]!)
+    const pieces = systemSlurs(slurs, first, first + row.length - 1)
+    if (pieces.length) spec.slurs = pieces
     Object.assign(
       spec,
       staffSpacing(
@@ -334,7 +341,6 @@ export function flowSystems(
             if (e.hairpinText) hairpinTextIn[k] = e.hairpinText.dashes ? 'dashes' : 'plain'
           }
         }
-        for (const e of events) slurIn[k] = slurStep(slurIn[k]!, e)
         ottavaIn[k] = ottavaBar(events, ottavaIn[k]).out
         trillIn[k] = staffVoices(events).filter((v) => trillOut(events, v, trillIn[k]!.includes(v)))
       })

@@ -15,7 +15,6 @@ import {
   Volta,
   BarlineType,
   Beam,
-  Curve,
   Font,
   Formatter,
   Renderer,
@@ -39,6 +38,7 @@ import {
   type OttavaLine,
 } from './staff-events'
 import { lyricRoom, lyricWidth, shownSyllables } from './lyric-text'
+import { drawSlurs } from './notation-slurs'
 import type { SystemSpec, DrawnBar, Rect } from './notation-types'
 import {
   LIGHT_INK,
@@ -562,97 +562,6 @@ export function drawSystem(target: HTMLElement, spec: SystemSpec): DrawnBar[] {
           .stroke()
       context.restore()
     })
-  /** Slurs: below stem-up notes, above stem-down (and mixed) ones, nested ones further out. */
-  const drawSlurs = (s: number, pieces: { from?: Placed; to?: Placed }[]) => {
-    const sideOf = (piece: { from?: Placed; to?: Placed }): 1 | -1 => {
-      const ends = [piece.from, piece.to].filter((p): p is Placed => !!p)
-      if (!ends.length) return -1
-      // With several voices the first voice's slurs go above, the second's below.
-      if (ends[0]!.multi) return ends[0]!.note.getStemDirection() === 1 ? -1 : 1
-      return ends.every((p) => p.note.getStemDirection() === 1) ? 1 : -1
-    }
-    const stemSide = (p: Placed, dir: number) =>
-      p.note.hasStem() && p.note.getStemDirection() === -dir
-    const anchor = (p: Placed, dir: number) => {
-      if (stemSide(p, dir))
-        return { x: p.note.getStemX(), y: p.note.getStemExtents().topY + dir * 4 }
-      const ys = p.note.getYs()
-      return {
-        x: p.note.getAbsoluteX() + p.note.getGlyphWidth() / 2,
-        y: (dir > 0 ? Math.max(...ys) : Math.min(...ys)) + dir * (p.event.grace ? 5 : 7),
-      }
-    }
-    const reach = (p: Placed, dir: number) => {
-      const ys = p.note.getYs()
-      let y = (dir > 0 ? Math.max(...ys) : Math.min(...ys)) + dir * 5
-      if (stemSide(p, dir))
-        y = dir * Math.max(dir * y, dir * (p.note.getStemExtents().topY + dir * 3))
-      return y
-    }
-    const shapes = pieces.map((piece) => {
-      const dir = sideOf(piece)
-      const a = piece.from && anchor(piece.from, dir),
-        b = piece.to && anchor(piece.to, dir)
-      const edge = a?.y ?? b?.y ?? (dir < 0 ? topLine(s) - 12 : bottomLine(s) + 12)
-      const start = a ?? { x: systemStart, y: edge }
-      const end = b ?? { x: systemEnd, y: start.y }
-      return { piece, dir, start, end, level: 0 }
-    })
-    const span = (shape: (typeof shapes)[number]) => shape.end.x - shape.start.x
-    const bySpan = shapes.slice().sort((a, b) => span(a) - span(b))
-    for (const shape of bySpan)
-      for (const inner of bySpan)
-        if (
-          inner !== shape &&
-          inner.dir === shape.dir &&
-          span(inner) < span(shape) &&
-          inner.start.x >= shape.start.x - 1 &&
-          inner.end.x <= shape.end.x + 1
-        )
-          shape.level = Math.max(shape.level, inner.level + 1)
-    for (const { piece, dir, start, end, level } of shapes) {
-      const length = end.x - start.x
-      if (length <= 2) continue
-      const lift = level * 5
-      const y0 = start.y + dir * lift,
-        y1 = end.y + dir * lift
-      let height = Math.min(22, Math.max(8, length * 0.08)) + level * 6
-      const voices = [piece.from?.voice, piece.to?.voice].filter((v) => v !== undefined)
-      for (const p of lines[s] ?? []) {
-        if (p.event.grace || (voices.length && !voices.includes(p.voice))) continue
-        const t = (p.note.getAbsoluteX() + p.note.getGlyphWidth() / 2 - start.x) / length
-        if (t <= 0.02 || t >= 0.98) continue
-        const need = (reach(p, dir) - (y0 + (y1 - y0) * t)) * dir
-        const at = Math.min(0.85, Math.max(0.15, t))
-        height = Math.max(height, need / (3 * at * (1 - at)) + level * 4)
-      }
-      const host = (piece.from ?? piece.to ?? lines[s]?.[0])?.note
-      if (!host) continue
-      const grace = !!(piece.from?.event.grace || piece.to?.event.grace)
-      group(
-        'music-slur',
-        () =>
-          new Curve(host, undefined, {
-            thickness: grace ? 1.5 : 2,
-            xShift: 0,
-            yShift: 0,
-            cps: [
-              { x: 0, y: Math.min(60, height) },
-              { x: 0, y: Math.min(60, height) },
-            ],
-          })
-            .setContext(context)
-            .renderCurve({ firstX: start.x, firstY: y0, lastX: end.x, lastY: y1, direction: dir }),
-        {
-          level: String(level),
-          side: dir < 0 ? 'above' : 'below',
-          ...(!piece.from || !piece.to
-            ? { open: !piece.from && !piece.to ? 'both' : piece.from ? 'end' : 'start' }
-            : {}),
-        },
-      )
-    }
-  }
   /** A trill's wavy line from its sign over the note's tie chain, continued at the edges. */
   const drawTrillLines = (s: number, line: Placed[]) => {
     const wavy = (x0: number, x1: number, y: number) => {
@@ -864,6 +773,7 @@ export function drawSystem(target: HTMLElement, spec: SystemSpec): DrawnBar[] {
       context.restore()
     })
   }
+  drawSlurs({ context, lines, group, topLine, bottomLine, systemStart, systemEnd }, spec)
   lines.forEach((line, s) => {
     for (const v of VOICE_NUMBERS) {
       const own = line.filter((p) => p.voice === v && !p.event.grace)
@@ -873,25 +783,6 @@ export function drawSystem(target: HTMLElement, spec: SystemSpec): DrawnBar[] {
         if (p.event.tie && !isRest(p.event)) drawTie(p, own[i + 1])
       })
     }
-    // Slurs pair by number in written order across voices and bars; ends before starts.
-    const placedOf = new Map(line.map((p) => [p.event, p]))
-    const pieces: { from?: Placed; to?: Placed }[] = []
-    const open = new Map<number, Placed | undefined>(
-      (spec.staves[s]!.slurIn ?? []).map((n) => [n, undefined]),
-    )
-    for (const bar of spec.bars)
-      for (const e of bar.events[s] ?? []) {
-        const p = e.slur && placedOf.get(e)
-        if (!p) continue
-        for (const n of e.slur!.end ?? [])
-          if (open.has(n)) {
-            pieces.push({ from: open.get(n), to: p })
-            open.delete(n)
-          }
-        for (const n of e.slur!.start ?? []) open.set(n, p)
-      }
-    for (const from of open.values()) pieces.push({ from })
-    drawSlurs(s, pieces)
     // Hairpin endpoints follow time across all voices, with continuations at system edges.
     const ordered = line
       .slice()
