@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mendelssohn-duets-op63-4-herbstlied",
+  "name": "Sechs Duette, Op. 63, No. 4 Herbstlied, MWV J 11",
+  "popularity": 18,
+  "verification": "curated",
+  "work": "Herbstlied, Op. 63 No. 4, MWV J 11",
+  "composer": "Felix Mendelssohn",
+  "description": "A duet for two sopranos and piano setting a poem by Karl Klingemann in German, an autumn song. Suits recitals and vocal duet study.",
+  "sourceNote": "Herbstlied, Op. 63 No. 4, MWV J 11. Soprano I., Soprano II., Piano 1, Piano 2. From OpenScore Lieder; scores/Mendelssohn,_Felix/6_Duets,_Op.63/4_Herbstlied,_MWV_J_11/lc7374512.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/mendelssohn-duets-op63-4-herbstlied.gladmusic"
+}

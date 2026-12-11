@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-gedenke-doch-mein-geist-bwv509",
+  "name": "Gedenke doch, mein Geist, zurücke, BWV 509",
+  "popularity": 20,
+  "verification": "single-source",
+  "work": "Gedenke doch, mein Geist, zurücke (Aria), BWV 509",
+  "composer": "Johann Sebastian Bach",
+  "description": "A short aria for solo voice with harpsichord accompaniment, simple and reflective in character. Good for quiet listening or voice study.",
+  "sourceNote": "Gedenke doch, mein Geist, zurücke (Aria), BWV 509. Sopran, Cembalo 1, Cembalo 2. From PDMX v9 / MuseScore 5721727; Gedenke doch mein Geist zurücke (Aria) BWV 509; archive mxl/10/54/QmSyo5fp53iiJfgLrssdgR7U671H5abR8AawaQxGCQTj6w.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/bach-gedenke-doch-mein-geist-bwv509.gladmusic"
+}

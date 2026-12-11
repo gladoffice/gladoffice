@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-tarrega-prelude-14",
+  "name": "Prelude No. 14 for guitar",
+  "popularity": 20,
+  "verification": "single-source",
+  "work": "Prelude No. 14 for guitar",
+  "composer": "Francisco Tárrega",
+  "description": "",
+  "sourceNote": "Prelude No. 14 for guitar. Classical Guitar. From PDMX v9 / MuseScore 5591984; Francisco Tárrega - Preludio No. 14; archive mxl/1/17/QmbeHcBs88EwNJrjo2aStcWH323QpJz2ZDvisxVu7J9W6g.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/tarrega-prelude-14.gladmusic"
+}

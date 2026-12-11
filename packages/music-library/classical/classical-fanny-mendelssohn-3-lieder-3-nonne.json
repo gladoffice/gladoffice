@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-fanny-mendelssohn-3-lieder-3-nonne",
+  "name": "3 Lieder, No. 3 Die Nonne",
+  "popularity": 4,
+  "verification": "curated",
+  "work": "3 Lieder, No. 3 Die Nonne",
+  "composer": "Fanny Mendelssohn",
+  "description": "A slow, sombre song for voice and piano in German to words by Ludwig Uhland about a nun. Good for listening or recital study.",
+  "sourceNote": "3 Lieder, No. 3 Die Nonne. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Hensel,_Fanny/3_Lieder/3_Die_Nonne/lc6013171.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/fanny-mendelssohn-3-lieder-3-nonne.gladmusic"
+}

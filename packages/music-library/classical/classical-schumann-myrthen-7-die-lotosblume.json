@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schumann-myrthen-7-die-lotosblume",
+  "name": "Myrthen, Op. 25, No. 7 Die Lotosblume",
+  "popularity": 40,
+  "verification": "curated",
+  "work": "Myrthen, Op. 25, No. 7 Die Lotosblume",
+  "composer": "Robert Schumann",
+  "description": "A German song for voice and piano to words by Heinrich Heine. Suited to recital listening or voice study.",
+  "sourceNote": "Myrthen, Op. 25, No. 7 Die Lotosblume. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Schumann,_Robert/Myrthen,_Op.25/07_Die_Lotosblume/lc6909797.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/schumann-myrthen-7-die-lotosblume.gladmusic"
+}

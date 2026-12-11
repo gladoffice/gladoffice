@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-wolf-eichendorff-lieder-3",
+  "name": "Eichendorff-Lieder, No. 3 Verschwiegene Liebe",
+  "popularity": 42,
+  "verification": "curated",
+  "work": "Verschwiegene Liebe, Eichendorff-Lieder, No. 3",
+  "composer": "Hugo Wolf",
+  "description": "A German art song for voice and piano, setting a poem by Joseph von Eichendorff. For recital listening or voice study.",
+  "sourceNote": "Verschwiegene Liebe, Eichendorff-Lieder, No. 3. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Wolf,_Hugo/Eichendorff-Lieder/03_Verschwiegene_Liebe/lc4946077.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/wolf-eichendorff-lieder-3.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-franz-op1-8-fur-einen",
+  "name": "12 Gesänge, Op. 1, No. 8 Für Einen",
+  "popularity": 6,
+  "verification": "curated",
+  "work": "12 Gesänge, Op. 1, No. 8 Für Einen",
+  "composer": "Robert Franz",
+  "description": "A German song for voice and piano on a German translation of a poem by Robert Burns. Suits song study or focused listening.",
+  "sourceNote": "12 Gesänge, Op. 1, No. 8 Für Einen. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Franz,_Robert/12_Gesänge,_Op.1/08_Für_Einen/lc5800427.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/franz-op1-8-fur-einen.gladmusic"
+}

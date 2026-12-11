@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-couperin-lauguste-allemande",
+  "name": "L'Auguste — Allemande, Premier livre de pièces de clavecin, Ordre 1",
+  "popularity": 12,
+  "verification": "single-source",
+  "work": "L'Auguste, Allemande (Pièces de clavecin, Book 1, Ordre 1)",
+  "composer": "François Couperin",
+  "description": "",
+  "sourceNote": "L'Auguste, Allemande (Pièces de clavecin, Book 1, Ordre 1). Piano 1, Piano 2. From PDMX v9 / MuseScore 5635537; L'Auguste François Couperin; archive mxl/13/21/QmVgUriCxMKfGutvdEXrHp9TBSxZBwKjuVbczkdBGyVpEC.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/couperin-lauguste-allemande.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-stanford-cycle-of-songs-op68-1",
+  "name": "A Cycle of Songs, Op. 68, No. 1 As thro’ the land",
+  "popularity": 10,
+  "verification": "curated",
+  "work": "A Cycle of Songs, Op. 68, No. 1 As thro’ the land",
+  "composer": "Charles Villiers Stanford",
+  "description": "An English song for four voices and piano on a poem by Alfred Tennyson, from a cycle of songs. Suits ensemble study.",
+  "sourceNote": "A Cycle of Songs, Op. 68, No. 1 As thro’ the land. Soprano, Alto, Tenor, Bass, Piano 1, Piano 2. From OpenScore Lieder; scores/Stanford,_Charles_Villiers/A_Cycle_of_Songs,_Op.68/1_As_thro’_the_land/lc6785268.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/stanford-cycle-of-songs-op68-1.gladmusic"
+}

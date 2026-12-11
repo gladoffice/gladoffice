@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-schwanengesang-d957-13",
+  "name": "Schwanengesang, D. 957, No. 13 Der Doppelgänger",
+  "popularity": 45,
+  "verification": "curated",
+  "work": "Schwanengesang, D. 957, No. 13 Der Doppelgänger",
+  "composer": "Franz Schubert",
+  "description": "A dark, slow song for voice and piano on a poem by Heinrich Heine, sung in German. Spare and intense; good for listening, song study or sombre scenes.",
+  "sourceNote": "Schwanengesang, D. 957, No. 13 Der Doppelgänger. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Schubert,_Franz/Schwanengesang,_D.957/13_Der_Doppelgänger/lc4985964.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/schubert-schwanengesang-d957-13.gladmusic"
+}

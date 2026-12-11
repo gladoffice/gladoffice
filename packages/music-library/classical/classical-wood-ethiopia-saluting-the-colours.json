@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-wood-ethiopia-saluting-the-colours",
+  "name": "Ethiopia Saluting the Colours",
+  "popularity": 3,
+  "verification": "curated",
+  "work": "Ethiopia Saluting the Colours (voice and piano)",
+  "composer": "Charles Wood",
+  "description": "An English song for voice and piano on a poem by Walt Whitman. Suits recital listening and song study.",
+  "sourceNote": "Ethiopia Saluting the Colours (voice and piano). Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Wood,_Charles/_/Ethiopia_Saluting_the_Colours/lc6568070.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/wood-ethiopia-saluting-the-colours.gladmusic"
+}

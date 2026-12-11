@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-gounod-six-melodies-3-aubade",
+  "name": "Six mélodies, No. 3 Aubade",
+  "popularity": 12,
+  "verification": "curated",
+  "work": "Aubade, from Six mélodies, No. 3",
+  "composer": "Charles Gounod",
+  "description": "A morning serenade for voice and piano setting a poem by Victor Hugo. Suits recitals and voice study.",
+  "sourceNote": "Aubade, from Six mélodies, No. 3. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Gounod,_Charles/6_Mélodies/3_Aubade/lc5079378.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/gounod-six-melodies-3-aubade.gladmusic"
+}

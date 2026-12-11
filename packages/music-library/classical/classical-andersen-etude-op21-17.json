@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-andersen-etude-op21-17",
+  "name": "Étude, Op. 21 No. 17",
+  "popularity": 6,
+  "verification": "single-source",
+  "work": "Étude, Op. 21 No. 17",
+  "composer": "Joachim Andersen",
+  "description": "",
+  "sourceNote": "Étude, Op. 21 No. 17. Flûte. From PDMX v9 / MuseScore 6247567; Joachim Andersen Etude op. 21 no 17; archive mxl/8/20/QmQFSZr9crBYS5iqqj1YjCnyEHdwSdD5WmR6ughwWe3DAD.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/andersen-etude-op21-17.gladmusic"
+}

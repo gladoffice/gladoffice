@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-op49-5-abenddammerung",
+  "name": "5 Lieder, Op. 49, No. 5 Abenddämmerung",
+  "popularity": 15,
+  "verification": "curated",
+  "work": "5 Lieder, Op. 49, No. 5 Abenddämmerung",
+  "composer": "Johannes Brahms",
+  "description": "A German song for voice and piano on a poem by Adolf Friedrich von Schack, about the evening twilight. Suits song study or quiet listening.",
+  "sourceNote": "5 Lieder, Op. 49, No. 5 Abenddämmerung. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Brahms,_Johannes/5_Lieder,_Op.49/5_Abenddämmerung/lc4978492.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/brahms-op49-5-abenddammerung.gladmusic"
+}

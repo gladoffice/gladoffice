@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schroter-lieder-20",
+  "name": "25 Lieder, No. 20 Liedchen der Sehnsucht",
+  "popularity": 5,
+  "verification": "curated",
+  "work": "25 Lieder, No. 20 Liedchen der Sehnsucht",
+  "composer": "Corona Schröter",
+  "description": "A short, simple song for voice and piano, sung in German. Good for song study or quiet listening.",
+  "sourceNote": "25 Lieder, No. 20 Liedchen der Sehnsucht. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Schröter,_Corona/25_Lieder/20_Liedchen_der_Sehnsucht/lc6051719.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/schroter-lieder-20.gladmusic"
+}

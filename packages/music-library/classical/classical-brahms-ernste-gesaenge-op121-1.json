@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-ernste-gesaenge-op121-1",
+  "name": "Vier ernste Gesänge, Op. 121, No. 1 Denn es gehet dem Menschen wie dem Vieh",
+  "popularity": 28,
+  "verification": "curated",
+  "work": "Vier ernste Gesänge, Op. 121, No. 1 Denn es gehet dem Menschen wie dem Vieh",
+  "composer": "Johannes Brahms",
+  "description": "A German art song for voice and piano on a Bible text in Luther's German, the first of four serious songs. Suits recitals and voice study.",
+  "sourceNote": "Vier ernste Gesänge, Op. 121, No. 1 Denn es gehet dem Menschen wie dem Vieh. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Brahms,_Johannes/4_Serious_Songs,_Op.121/1_Denn_es_gehet_dem_Menschen_wie_dem_Vieh/lc6686592.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/brahms-ernste-gesaenge-op121-1.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-wilhelm-meister-d877-3-mignon",
+  "name": "4 Gesänge aus Wilhelm Meister, D. 877, No. 3 Lied der Mignon (So lasst mich scheinen)",
+  "popularity": 30,
+  "verification": "curated",
+  "work": "Lied der Mignon (So lasst mich scheinen), D. 877, No. 3",
+  "composer": "Franz Schubert",
+  "description": "A song for voice and piano setting Goethe in German, one of four songs from Wilhelm Meister. Suits recitals and study.",
+  "sourceNote": "Lied der Mignon (So lasst mich scheinen), D. 877, No. 3. Mignon, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Schubert,_Franz/4_Gesänge_aus_„Wilhelm_Meister“,_D.877/3_Lied_der_Mignon_(So_lasst_mich_scheinen)/lc5093748.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/schubert-wilhelm-meister-d877-3-mignon.gladmusic"
+}

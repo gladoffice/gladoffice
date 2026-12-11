@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-haydn-seven-last-words-sonata-3-4",
+  "name": "The Seven Last Words of Our Saviour on the Cross, Op. 51, Sonata III Grave",
+  "popularity": 12,
+  "verification": "curated",
+  "work": "The Seven Last Words of Our Saviour on the Cross, Op. 51, Sonata III Grave",
+  "composer": "Joseph Haydn",
+  "description": "A slow movement for string quartet, marked Grave, one of a set of slow sonatas. Suits quiet, reflective listening.",
+  "sourceNote": "The Seven Last Words of Our Saviour on the Cross, Op. 51, Sonata III Grave. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Haydn,_Joseph/Die_Worte_des_Erlösers_am_Kreuze,_Hob.III50–56,_Op.51/sq19815031.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/haydn-seven-last-words-sonata-3-4.gladmusic"
+}

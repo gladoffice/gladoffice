@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-chausson-op2-5-serenade-italienne",
+  "name": "Sept mélodies, Op. 2, No. 5 Sérénade italienne",
+  "popularity": 22,
+  "verification": "curated",
+  "work": "Sept mélodies, Op. 2, No. 5 Sérénade italienne",
+  "composer": "Ernest Chausson",
+  "description": "A French song for voice and piano to words by Paul Bourget. Suited to recital listening or voice study.",
+  "sourceNote": "Sept mélodies, Op. 2, No. 5 Sérénade italienne. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Chausson,_Ernest/7_Mélodies,_Op.2/5_Sérénade_italienne/lc5920728.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/chausson-op2-5-serenade-italienne.gladmusic"
+}

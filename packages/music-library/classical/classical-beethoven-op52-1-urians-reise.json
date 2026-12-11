@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-beethoven-op52-1-urians-reise",
+  "name": "8 Lieder, Op. 52, No. 1 Urians Reise um die Welt",
+  "popularity": 10,
+  "verification": "curated",
+  "work": "8 Lieder, Op. 52, No. 1 Urians Reise um die Welt",
+  "composer": "Ludwig van Beethoven",
+  "description": "A short, humorous strophic song for voice and piano in German to words by Matthias Claudius, telling of a traveller. Good for listening or recital study.",
+  "sourceNote": "8 Lieder, Op. 52, No. 1 Urians Reise um die Welt. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Beethoven,_Ludwig_van/8_Lieder,_Op.52/1_Urians_Reise_um_die_Welt/lc6488630.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/beethoven-op52-1-urians-reise.gladmusic"
+}

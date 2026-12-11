@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-gretchen-am-spinnrade-d118",
+  "name": "Gretchen am Spinnrade, D. 118",
+  "popularity": 62,
+  "verification": "curated",
+  "work": "Gretchen am Spinnrade, D. 118",
+  "composer": "Franz Schubert",
+  "description": "A German art song for solo voice and piano, setting a poem by Goethe. A staple of recitals and voice study.",
+  "sourceNote": "Gretchen am Spinnrade, D. 118. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Schubert,_Franz/_/Gretchen_am_Spinnrade,_D.118/lc7111114.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/schubert-gretchen-am-spinnrade-d118.gladmusic"
+}

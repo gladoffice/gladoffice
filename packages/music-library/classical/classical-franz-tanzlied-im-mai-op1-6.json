@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-franz-tanzlied-im-mai-op1-6",
+  "name": "Tanzlied im Mai, Op. 1 No. 6",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "Tanzlied im Mai, Op. 1 No. 6",
+  "composer": "Robert Franz",
+  "description": "A song for voice and piano to a poem by Hoffmann von Fallersleben, sung in German. Light, dancing and cheerful; suits recital study.",
+  "sourceNote": "Tanzlied im Mai, Op. 1 No. 6. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Franz,_Robert/12_Gesänge,_Op.1/06_Tanzlied_im_Mai/lc5667967.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/franz-tanzlied-im-mai-op1-6.gladmusic"
+}

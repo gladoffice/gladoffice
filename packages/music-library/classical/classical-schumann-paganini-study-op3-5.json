@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schumann-paganini-study-op3-5",
+  "name": "Study after Paganini, Op. 3 No. 5",
+  "popularity": 14,
+  "verification": "single-source",
+  "work": "Studies after Caprices by Paganini, Op. 3, No. 5 (after Caprice No. 19)",
+  "composer": "Robert Schumann",
+  "description": "A piano study that recasts a violin caprice for two hands, with fast, busy figuration. Suits technique practice or energetic listening.",
+  "sourceNote": "Studies after Caprices by Paganini, Op. 3, No. 5 (after Caprice No. 19). Piano 1, Piano 2. From PDMX v9 / MuseScore 5625517; Étude after Paganini's 19th Caprice - R. Schumann Op. 3 No. 5; archive mxl/12/54/QmUyYMBMPyXmKTjd836HY8fY7B82mX1jk9CCM8iyHapsax.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/schumann-paganini-study-op3-5.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-holmes-oiseau-du-bois-sauvage-5",
+  "name": "20 Mélodies, No. 5 C'est un oiseau du bois sauvage",
+  "popularity": 3,
+  "verification": "curated",
+  "work": "20 Mélodies, No. 5 C'est un oiseau du bois sauvage",
+  "composer": "Augusta Holmès",
+  "description": "A French song for voice and piano about a wild bird of the woods, light and graceful.",
+  "sourceNote": "20 Mélodies, No. 5 C'est un oiseau du bois sauvage. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Holmès,_Augusta_Mary_Anne/20_Mélodies/05_C’est_un_oiseau_du_bois_sauvage/lc5001721.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/holmes-oiseau-du-bois-sauvage-5.gladmusic"
+}

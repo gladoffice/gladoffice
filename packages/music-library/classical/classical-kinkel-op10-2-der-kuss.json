@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-kinkel-op10-2-der-kuss",
+  "name": "Sechs Lieder, Op. 10, No. 2 Der Kuss",
+  "popularity": 4,
+  "verification": "curated",
+  "work": "Sechs Lieder, Op. 10, No. 2 Der Kuss",
+  "composer": "Johanna Kinkel",
+  "description": "A German song for voice and piano to words by Heinrich Heine. Suited to recital listening or voice study.",
+  "sourceNote": "Sechs Lieder, Op. 10, No. 2 Der Kuss. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Kinkel,_Johanna/6_Lieder,_Op.10/2_Der_Kuss/lc6177233.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/kinkel-op10-2-der-kuss.gladmusic"
+}

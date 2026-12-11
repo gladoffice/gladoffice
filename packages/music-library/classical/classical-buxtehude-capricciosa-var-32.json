@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-buxtehude-capricciosa-var-32",
+  "name": "La Capricciosa, BuxWV 250, Variation 32",
+  "popularity": 6,
+  "verification": "single-source",
+  "work": "La Capricciosa, BuxWV 250, Variation 32",
+  "composer": "Dietrich Buxtehude",
+  "description": "",
+  "sourceNote": "La Capricciosa, BuxWV 250, Variation 32. Harpsichord 1, Harpsichord 2. From PDMX v9 / MuseScore 5917172; Buxtehude - Var.XXXII: La Capricciosa. BuxWV 250. {Professional prodcution full score.}; archive mxl/10/36/QmSpqZumkR6C7pwaT6GfPCpExATniU1smN2MM4eDa6FpGE.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/buxtehude-capricciosa-var-32.gladmusic"
+}

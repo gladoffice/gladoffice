@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-fanny-mendelssohn-3-songs-1",
+  "name": "3 Songs, No. 1 Das Heimweh",
+  "popularity": 15,
+  "verification": "curated",
+  "work": "3 Songs, No. 1 Das Heimweh",
+  "composer": "Fanny Mendelssohn",
+  "description": "A yearning German art song for solo voice and piano on a poem by Friederike Robert, about homesickness. Suits nostalgic recital-style listening.",
+  "sourceNote": "3 Songs, No. 1 Das Heimweh. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Hensel,_Fanny/3_Songs/1_Das_Heimweh/lc6022316.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/fanny-mendelssohn-3-songs-1.gladmusic"
+}

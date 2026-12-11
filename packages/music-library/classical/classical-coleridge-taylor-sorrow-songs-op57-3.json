@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-coleridge-taylor-sorrow-songs-op57-3",
+  "name": "6 Sorrow Songs, Op. 57, No. 3 Oh, Roses for the flush of youth",
+  "popularity": 12,
+  "verification": "curated",
+  "work": "6 Sorrow Songs, Op. 57, No. 3 Oh, Roses for the flush of youth",
+  "composer": "Samuel Coleridge-Taylor",
+  "description": "An English song for voice and piano on a poem by Christina Rossetti. Suits song study or quiet listening.",
+  "sourceNote": "6 Sorrow Songs, Op. 57, No. 3 Oh, Roses for the flush of youth. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Coleridge-Taylor,_Samuel/6_Sorrow_Songs,_Op.57/3_Oh,_Roses_for_the_flush_of_youth/lc6189637.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/coleridge-taylor-sorrow-songs-op57-3.gladmusic"
+}

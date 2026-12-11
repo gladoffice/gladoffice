@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-jaell-la-mer-6-larmes",
+  "name": "La mer, No. 6 Larmes",
+  "popularity": 3,
+  "verification": "curated",
+  "work": "La mer, No. 6 Larmes",
+  "composer": "Marie Jaëll",
+  "description": "A French song for voice and piano on a poem by Jean Richepin, the sixth of a sea-themed set. Suits recital listening and song study.",
+  "sourceNote": "La mer, No. 6 Larmes. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Jaëll,_Marie/La_mer/6_Larmes/lc6157363.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/jaell-la-mer-6-larmes.gladmusic"
+}

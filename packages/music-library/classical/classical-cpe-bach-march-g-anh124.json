@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-cpe-bach-march-g-anh124",
+  "name": "March in G major, BWV Anh. 124",
+  "popularity": 20,
+  "verification": "single-source",
+  "work": "March in G major, BWV Anh. 124",
+  "composer": "Carl Philipp Emanuel Bach",
+  "description": "",
+  "sourceNote": "March in G major, BWV Anh. 124. Piano 1, Piano 2. From PDMX v9 / MuseScore 5841506; 03- Marche in Gmajor C.P.E. Bach; archive mxl/13/11/QmVbkKcaEgbmJG7CB1M1UCjKasRRCMMnZNFvkLBEiPZdrf.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/cpe-bach-march-g-anh124.gladmusic"
+}

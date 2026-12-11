@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-lang-op26-3",
+  "name": "6 Lieder, Op. 26, No. 3 Du denkst an mich so selten",
+  "popularity": 3,
+  "verification": "curated",
+  "work": "6 Lieder, Op. 26, No. 3 Du denkst an mich so selten",
+  "composer": "Josephine Lang",
+  "description": "A German art song for voice and piano on a poem by August von Platen, lyrical and intimate. Suited to quiet listening.",
+  "sourceNote": "6 Lieder, Op. 26, No. 3 Du denkst an mich so selten. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Lang,_Josephine/6_Lieder,_Op.26/3_Du_denkst_an_mich_so_selten/lc6117742.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/lang-op26-3.gladmusic"
+}

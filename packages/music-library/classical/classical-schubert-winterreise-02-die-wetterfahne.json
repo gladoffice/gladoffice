@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-winterreise-02-die-wetterfahne",
+  "name": "Winterreise, D. 911, No. 2 Die Wetterfahne",
+  "popularity": 40,
+  "verification": "curated",
+  "work": "Die Wetterfahne, Winterreise, D. 911, No. 2",
+  "composer": "Franz Schubert",
+  "description": "A German art song for voice and piano on a poem by Wilhelm Müller about a weathervane, from a winter-journey song cycle. Suited to recital listening and song study.",
+  "sourceNote": "Die Wetterfahne, Winterreise, D. 911, No. 2. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Schubert,_Franz/Winterreise,_D.911/02_Die_Wetterfahne/lc5015435.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/schubert-winterreise-02-die-wetterfahne.gladmusic"
+}

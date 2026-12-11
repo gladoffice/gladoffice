@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mozart-quartet-k170-3",
+  "name": "String Quartet in C major, K. 170, III Un poco adagio",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "String Quartet in C major, K. 170, III Un poco adagio",
+  "composer": "Wolfgang Amadeus Mozart",
+  "description": "A quiet, songful slow movement for string quartet in C major, calm and tender.",
+  "sourceNote": "String Quartet in C major, K. 170, III Un poco adagio. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Mozart,_Wolfgang_Amadeus/String_Quartet_in_C_major,_K.170/sq35524196.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/mozart-quartet-k170-3.gladmusic"
+}

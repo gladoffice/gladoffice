@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-bootgesang-d835",
+  "name": "Bootgesang, D. 835",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "Bootgesang, D. 835",
+  "composer": "Franz Schubert",
+  "description": "A part-song for four male voices and piano setting Adam Storck's German text, a boating song. Suits male choirs and study.",
+  "sourceNote": "Bootgesang, D. 835. Tenor 1, Tenor 2, Bass 1, Bass 2, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Schubert,_Franz/Op.52/3_Bootgesang,_D.835/lc6181050.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/schubert-bootgesang-d835.gladmusic"
+}

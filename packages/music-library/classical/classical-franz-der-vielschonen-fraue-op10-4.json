@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-franz-der-vielschonen-fraue-op10-4",
+  "name": "Der vielschönen Fraue — 6 Gesänge, Op. 10 No. 4",
+  "popularity": 5,
+  "verification": "curated",
+  "work": "Der vielschönen Fraue, 6 Gesänge, Op. 10 No. 4",
+  "composer": "Robert Franz",
+  "description": "A German art song for voice and piano on a poem by Joseph von Eichendorff, about a beautiful lady. Suited to song study.",
+  "sourceNote": "Der vielschönen Fraue, 6 Gesänge, Op. 10 No. 4. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Franz,_Robert/6_Gesänge,_Op.10/4_Der_vielschönen_Fraue/lc6826157.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/franz-der-vielschonen-fraue-op10-4.gladmusic"
+}

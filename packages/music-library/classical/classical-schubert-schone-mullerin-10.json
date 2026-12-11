@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-schone-mullerin-10",
+  "name": "Die schöne Müllerin, D. 795, No. 10 Tränenregen",
+  "popularity": 35,
+  "verification": "curated",
+  "work": "Die schöne Müllerin, D. 795, No. 10 Tränenregen",
+  "composer": "Franz Schubert",
+  "description": "A tender German art song for solo voice and piano on a poem by Wilhelm Müller, with a rocking, gentle accompaniment. Suits quiet, wistful recital-style listening.",
+  "sourceNote": "Die schöne Müllerin, D. 795, No. 10 Tränenregen. Singstimme, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Schubert,_Franz/Die_schöne_Müllerin,_D.795/10_Tränenregen/lc5025985.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/schubert-schone-mullerin-10.gladmusic"
+}

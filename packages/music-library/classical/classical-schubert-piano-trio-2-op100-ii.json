@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-piano-trio-2-op100-ii",
+  "name": "Piano Trio No. 2 in E-flat major, Op. 100, D. 929, II Andante con moto",
+  "popularity": 38,
+  "verification": "single-source",
+  "work": "Piano Trio No. 2 in E-flat major, Op. 100, D. 929, II Andante con moto",
+  "composer": "Franz Schubert",
+  "description": "",
+  "sourceNote": "Piano Trio No. 2 in E-flat major, Op. 100, D. 929, II Andante con moto. violon, violoncelle, Right Hand, Left Hand. From PDMX v9 / MuseScore 6011579; AkkordeSchubertTrioop100Andante; archive mxl/13/29/QmVKoYUPBmEHPsZLo7err5FhbzYdnCESWdLQnvzz6YtTzG.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/schubert-piano-trio-2-op100-ii.gladmusic"
+}

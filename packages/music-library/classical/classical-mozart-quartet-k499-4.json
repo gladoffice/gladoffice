@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mozart-quartet-k499-4",
+  "name": "Hoffmeister Quartet — String Quartet No. 20 in D major, K. 499, IV Allegro",
+  "popularity": 22,
+  "verification": "curated",
+  "work": "Hoffmeister Quartet — String Quartet No. 20 in D major, K. 499, IV Allegro",
+  "composer": "Wolfgang Amadeus Mozart",
+  "description": "A brisk Allegro finale for string quartet with busy interplay between the four instruments. Suited to chamber-music listening and study.",
+  "sourceNote": "Hoffmeister Quartet — String Quartet No. 20 in D major, K. 499, IV Allegro. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Mozart,_Wolfgang_Amadeus/String_Quartet_No.20_in_D_major,_K.499/sq15308401.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/mozart-quartet-k499-4.gladmusic"
+}

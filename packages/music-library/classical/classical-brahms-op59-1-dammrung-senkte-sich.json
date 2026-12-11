@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-op59-1-dammrung-senkte-sich",
+  "name": "8 Lieder und Gesänge, Op. 59, No. 1 Dämmrung senkte sich von oben",
+  "popularity": 15,
+  "verification": "curated",
+  "work": "8 Lieder und Gesänge, Op. 59, No. 1 Dämmrung senkte sich von oben",
+  "composer": "Johannes Brahms",
+  "description": "A German song for voice and piano on a poem by Johann Wolfgang von Goethe, opening as dusk falls. Suits song study or quiet listening.",
+  "sourceNote": "8 Lieder und Gesänge, Op. 59, No. 1 Dämmrung senkte sich von oben. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Brahms,_Johannes/8_Lieder_und_Gesänge,_Op.59/1_Dämmrung_senkte_sich_von_oben/lc5057822.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/brahms-op59-1-dammrung-senkte-sich.gladmusic"
+}

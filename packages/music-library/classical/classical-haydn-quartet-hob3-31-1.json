@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-haydn-quartet-hob3-31-1",
+  "name": "String Quartet in E-flat major, Hob. III:31, Op. 20 No. 1, I Allegro moderato",
+  "popularity": 10,
+  "verification": "curated",
+  "work": "String Quartet in E-flat major, Hob. III:31, Op. 20 No. 1, I Allegro moderato",
+  "composer": "Joseph Haydn",
+  "description": "An opening Allegro moderato for string quartet, bright and conversational between the four players. Suited to chamber-music study and listening.",
+  "sourceNote": "String Quartet in E-flat major, Hob. III:31, Op. 20 No. 1, I Allegro moderato. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Haydn,_Joseph/String_Quartet_in_E-flat_major,_Hob.III31,_Op.20_No.1/sq8075304.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/haydn-quartet-hob3-31-1.gladmusic"
+}

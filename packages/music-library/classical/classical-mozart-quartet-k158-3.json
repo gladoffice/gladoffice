@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mozart-quartet-k158-3",
+  "name": "String Quartet No. 5 in F major, K. 158, III Tempo di Menuetto",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "String Quartet No. 5 in F major, K. 158, III Tempo di Menuetto",
+  "composer": "Wolfgang Amadeus Mozart",
+  "description": "A graceful minuet finale in F major for two violins, viola and cello. Courtly and light, suited to relaxed listening.",
+  "sourceNote": "String Quartet No. 5 in F major, K. 158, III Tempo di Menuetto. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Mozart,_Wolfgang_Amadeus/String_Quartet_No.5_in_F_major,_K.158/sq22923826.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/mozart-quartet-k158-3.gladmusic"
+}

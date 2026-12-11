@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schumann-myrthen-19-hauptmanns-weib",
+  "name": "Myrthen, Op. 25, No. 19 Hauptmanns Weib",
+  "popularity": 15,
+  "verification": "curated",
+  "work": "Hauptmanns Weib, Myrthen Op. 25 No. 19",
+  "composer": "Robert Schumann",
+  "description": "A song for voice and piano setting a poem by Wilhelm Gerhard in German, from the song set Myrthen. Suits recitals and voice study.",
+  "sourceNote": "Hauptmanns Weib, Myrthen Op. 25 No. 19. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Schumann,_Robert/Myrthen,_Op.25/19_Hauptmanns_Weib/lc6974646.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/schumann-myrthen-19-hauptmanns-weib.gladmusic"
+}

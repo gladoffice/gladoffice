@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-haydn-quartet-hob3-35-3",
+  "name": "String Quartet in F minor, Op. 20 No. 5, Hob. III:35, III Adagio",
+  "popularity": 22,
+  "verification": "curated",
+  "work": "String Quartet in F minor, Op. 20 No. 5, Hob. III:35, III Adagio",
+  "composer": "Joseph Haydn",
+  "description": "The slow Adagio third movement of a string quartet in F minor for two violins, viola and cello. Suited to quartet study and quiet listening.",
+  "sourceNote": "String Quartet in F minor, Op. 20 No. 5, Hob. III:35, III Adagio. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Haydn,_Joseph/String_Quartet_in_F_minor,_Hob.III35,_Op.20_No.5/sq8807040.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/haydn-quartet-hob3-35-3.gladmusic"
+}

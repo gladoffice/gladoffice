@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schumann-quartet-op41-2-1",
+  "name": "String Quartet No. 2 in F major, Op. 41 No. 2, I Allegro vivace",
+  "popularity": 20,
+  "verification": "curated",
+  "work": "String Quartet No. 2 in F major, Op. 41 No. 2, I Allegro vivace",
+  "composer": "Robert Schumann",
+  "description": "A lively opening movement for string quartet, marked Allegro vivace. Suits chamber-music listening or study.",
+  "sourceNote": "String Quartet No. 2 in F major, Op. 41 No. 2, I Allegro vivace. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Schumann,_Robert/String_Quartet_No.2,_Op.41_No.2/sq9160476.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/schumann-quartet-op41-2-1.gladmusic"
+}

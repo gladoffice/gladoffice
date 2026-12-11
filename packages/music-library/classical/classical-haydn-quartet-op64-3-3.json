@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-haydn-quartet-op64-3-3",
+  "name": "String Quartet in B-flat major, Op. 64 No. 3, III Menuetto: Allegretto",
+  "popularity": 12,
+  "verification": "curated",
+  "work": "String Quartet in B-flat major, Op. 64 No. 3, III Menuetto: Allegretto",
+  "composer": "Joseph Haydn",
+  "description": "A Menuetto for string quartet, marked Allegretto, a graceful dance in triple time. Good for study or a calm background.",
+  "sourceNote": "String Quartet in B-flat major, Op. 64 No. 3, III Menuetto: Allegretto. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Haydn,_Joseph/String_Quartet_in_B-flat_major,_Hob.III67,_Op.64_No.3/sq7123582.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/haydn-quartet-op64-3-3.gladmusic"
+}

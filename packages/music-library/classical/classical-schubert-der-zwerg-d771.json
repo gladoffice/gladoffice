@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-der-zwerg-d771",
+  "name": "Der Zwerg, D. 771",
+  "popularity": 22,
+  "verification": "curated",
+  "work": "Der Zwerg, D. 771",
+  "composer": "Franz Schubert",
+  "description": "A dramatic ballad-like song for voice and piano setting Matthäus von Collin's poem in German, with an agitated piano part. Suited to song study.",
+  "sourceNote": "Der Zwerg, D. 771. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Schubert,_Franz/Op.22/1_Der_Zwerg,_D.771/lc6838113.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/schubert-der-zwerg-d771.gladmusic"
+}

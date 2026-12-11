@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-gouvy-quartet-op16-1-3",
+  "name": "String Quartet, Op. 16 No. 1, III Larghetto",
+  "popularity": 3,
+  "verification": "curated",
+  "work": "String Quartet, Op. 16 No. 1, III Larghetto",
+  "composer": "Louis Théodore Gouvy",
+  "description": "A slow Larghetto for string quartet, with muted strings in places. Gentle and songlike. Suited to quiet listening.",
+  "sourceNote": "String Quartet, Op. 16 No. 1, III Larghetto. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Gouvy,_Théodore/String_Quartet,_Op.16_No.1/sq10406164.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/gouvy-quartet-op16-1-3.gladmusic"
+}

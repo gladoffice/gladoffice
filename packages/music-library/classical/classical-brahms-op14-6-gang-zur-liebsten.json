@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-op14-6-gang-zur-liebsten",
+  "name": "8 Lieder und Romanzen, Op. 14, No. 6 Gang zur Liebsten",
+  "popularity": 10,
+  "verification": "curated",
+  "work": "8 Lieder und Romanzen, Op. 14, No. 6 Gang zur Liebsten",
+  "composer": "Johannes Brahms",
+  "description": "A short song for voice and piano on a traditional German text about a lover's walk. Suited to song study and quiet listening.",
+  "sourceNote": "8 Lieder und Romanzen, Op. 14, No. 6 Gang zur Liebsten. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Brahms,_Johannes/8_Lieder_and_Romances,_Op.14/6_Gang_zur_Liebsten/lc5098666.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/brahms-op14-6-gang-zur-liebsten.gladmusic"
+}

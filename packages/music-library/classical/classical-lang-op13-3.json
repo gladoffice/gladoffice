@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-lang-op13-3",
+  "name": "6 Lieder, Op. 13, No. 3 Aus der Ferne",
+  "popularity": 10,
+  "verification": "curated",
+  "work": "Aus der Ferne, 6 Lieder, Op. 13, No. 3",
+  "composer": "Josephine Lang",
+  "description": "A German art song for voice and piano. For recital listening or voice study.",
+  "sourceNote": "Aus der Ferne, 6 Lieder, Op. 13, No. 3. Stimme Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Lang,_Josephine/6_Lieder,_Op.13/3_Aus_der_Ferne/lc6077132.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/lang-op13-3.gladmusic"
+}

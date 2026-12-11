@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-warlock-walking-the-woods",
+  "name": "Walking the Woods",
+  "popularity": 6,
+  "verification": "curated",
+  "work": "Walking the Woods, song for voice and piano",
+  "composer": "Peter Warlock",
+  "description": "A song for voice and piano in English about walking in the woods. Good for listening or recital study.",
+  "sourceNote": "Walking the Woods, song for voice and piano. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Warlock,_Peter/Songs/08_Walking_the_woods/lc6197437.mxl (CC0).",
+  "style": "early-20th-century",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/warlock-walking-the-woods.gladmusic"
+}

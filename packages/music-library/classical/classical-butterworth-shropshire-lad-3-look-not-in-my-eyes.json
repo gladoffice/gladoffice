@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-butterworth-shropshire-lad-3-look-not-in-my-eyes",
+  "name": "Six Songs from A Shropshire Lad, No. 3 Look not in my eyes",
+  "popularity": 24,
+  "verification": "curated",
+  "work": "Six Songs from A Shropshire Lad, No. 3 Look not in my eyes",
+  "composer": "George Butterworth",
+  "description": "An English song for voice and piano to words by A. E. Housman. Suited to recital listening or voice study.",
+  "sourceNote": "Six Songs from A Shropshire Lad, No. 3 Look not in my eyes. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Butterworth,_George/6_Songs_from_A_Shropshire_Lad/3_Look_not_in_my_eyes/lc6214845.mxl (CC0).",
+  "style": "early-20th-century",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/butterworth-shropshire-lad-3-look-not-in-my-eyes.gladmusic"
+}

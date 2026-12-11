@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-satie-ludions-1",
+  "name": "Ludions, No. 1 Air du rat",
+  "popularity": 12,
+  "verification": "curated",
+  "work": "Ludions, No. 1 Air du rat",
+  "composer": "Erik Satie",
+  "description": "A short, playful French song for voice and piano on a poem by Léon-Paul Fargue, sung in French. Good for song study or light listening.",
+  "sourceNote": "Ludions, No. 1 Air du rat. Chant, Piano 1, Piano 2. From OpenScore Lieder; scores/Satie,_Erik/Ludions/1_Air_du_rat/lc6994116.mxl (CC0).",
+  "style": "early-20th-century",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/satie-ludions-1.gladmusic"
+}

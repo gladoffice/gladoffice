@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-duchambge-priere-des-laboureurs",
+  "name": "Prière des laboureurs",
+  "popularity": 5,
+  "verification": "curated",
+  "work": "Prière des laboureurs",
+  "composer": "Pauline Duchambge",
+  "description": "A French romance for voice and piano, to a poem by Auguste Brizeux. Devout and pastoral in mood; suits recital study.",
+  "sourceNote": "Prière des laboureurs. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Duchambge,_Pauline/_/Prière_des_laboureurs/lc6593095.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/duchambge-priere-des-laboureurs.gladmusic"
+}

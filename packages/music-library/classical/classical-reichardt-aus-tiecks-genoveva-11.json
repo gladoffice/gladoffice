@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-reichardt-aus-tiecks-genoveva-11",
+  "name": "Aus Tiecks Genoveva, No. 11",
+  "popularity": 3,
+  "verification": "curated",
+  "work": "Zwölf Deutsche und Italiänische Romantische Gesänge, No. 11 Aus Tiecks Genoveva",
+  "composer": "Louise Reichardt",
+  "description": "A short German romantic song for voice and piano with a simple lyrical line. Words by Ludwig Tieck.",
+  "sourceNote": "Zwölf Deutsche und Italiänische Romantische Gesänge, No. 11 Aus Tiecks Genoveva. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Reichardt,_Louise/12_Deutsche_und_Italiänische_Romantische_Gesänge/11_Aus_Tiecks_Genoveva/lc5002111.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/reichardt-aus-tiecks-genoveva-11.gladmusic"
+}

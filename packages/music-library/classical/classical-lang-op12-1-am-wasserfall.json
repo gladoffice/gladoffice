@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-lang-op12-1-am-wasserfall",
+  "name": "Sechs Lieder, Op. 12, No. 1 Am Wasserfall",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "Sechs Lieder, Op. 12, No. 1 Am Wasserfall",
+  "composer": "Josephine Lang",
+  "description": "A German song for voice and piano to words by Christian Reinhold Köstlin. Suited to recital listening or voice study.",
+  "sourceNote": "Sechs Lieder, Op. 12, No. 1 Am Wasserfall. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Lang,_Josephine/6_Lieder,_Op.12/1_Am_Wasserfall/lc6060661.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/lang-op12-1-am-wasserfall.gladmusic"
+}

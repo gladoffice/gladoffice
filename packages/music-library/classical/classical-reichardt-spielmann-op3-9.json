@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-reichardt-spielmann-op3-9",
+  "name": "Hier liegt ein Spielmann begraben, Op. 3 No. 9",
+  "popularity": 6,
+  "verification": "curated",
+  "work": "Hier liegt ein Spielmann begraben, Op. 3 No. 9",
+  "composer": "Louise Reichardt",
+  "description": "A short German song for voice and piano on a folk-poem text from Des Knaben Wunderhorn, from a set of twelve. Suits recitals and voice study.",
+  "sourceNote": "Hier liegt ein Spielmann begraben, Op. 3 No. 9. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Reichardt,_Louise/12_Gesänge,_Op.3/09_Hier_liegt_ein_Spielmann_begraben/lc5002019.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/reichardt-spielmann-op3-9.gladmusic"
+}

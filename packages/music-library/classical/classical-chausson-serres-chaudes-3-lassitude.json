@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-chausson-serres-chaudes-3-lassitude",
+  "name": "Serres chaudes, Op. 24, No. 3 Lassitude",
+  "popularity": 14,
+  "verification": "curated",
+  "work": "Serres chaudes, Op. 24, No. 3 Lassitude",
+  "composer": "Ernest Chausson",
+  "description": "A slow, weary song for voice and piano setting Maurice Maeterlinck's poem in French. Suited to song study and moody listening.",
+  "sourceNote": "Serres chaudes, Op. 24, No. 3 Lassitude. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Chausson,_Ernest/Serres_chaudes,_Op.24/3_Lassitude/lc5057847.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/chausson-serres-chaudes-3-lassitude.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-cornelius-trauer-und-trost-6",
+  "name": "Trauer und Trost, Op. 3, No. 6 Trost",
+  "popularity": 10,
+  "verification": "curated",
+  "work": "Trauer und Trost, Op. 3, No. 6 Trost",
+  "composer": "Peter Cornelius",
+  "description": "A consoling song for voice and piano, sung in German, the last piece of a song cycle. Good for song study or quiet listening.",
+  "sourceNote": "Trauer und Trost, Op. 3, No. 6 Trost. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Cornelius,_Peter/Trauer_und_Trost,_Op.3/6_Trost/lc5043618.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/cornelius-trauer-und-trost-6.gladmusic"
+}

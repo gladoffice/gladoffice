@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mounsey-songs-of-remembrance-6-summer-winds",
+  "name": "Songs of Remembrance, No. 6 Song of the Summer Winds",
+  "popularity": 6,
+  "verification": "curated",
+  "work": "Song of the Summer Winds, Songs of Remembrance No. 6",
+  "composer": "Ann Mounsey",
+  "description": "A song for voice and piano setting a poem by George Darley in English, from a set of songs. Suits recitals and voice study.",
+  "sourceNote": "Song of the Summer Winds, Songs of Remembrance No. 6. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Mounsey_Bartholomew,_Ann/Songs_of_Remembrance/6_Song_of_the_Summer_Winds/lc6649053.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/mounsey-songs-of-remembrance-6-summer-winds.gladmusic"
+}

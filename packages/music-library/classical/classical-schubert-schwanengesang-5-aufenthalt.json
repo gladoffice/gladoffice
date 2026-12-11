@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-schwanengesang-5-aufenthalt",
+  "name": "Schwanengesang, D. 957, No. 5 Aufenthalt",
+  "popularity": 38,
+  "verification": "curated",
+  "work": "Schwanengesang, D. 957, No. 5 Aufenthalt",
+  "composer": "Franz Schubert",
+  "description": "A restless, stormy song for voice and piano setting Rellstab's poem in German, with a driving piano part. Suited to song study and dramatic listening.",
+  "sourceNote": "Schwanengesang, D. 957, No. 5 Aufenthalt. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Schubert,_Franz/Schwanengesang,_D.957/05_Aufenthalt/lc4985990.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/schubert-schwanengesang-5-aufenthalt.gladmusic"
+}

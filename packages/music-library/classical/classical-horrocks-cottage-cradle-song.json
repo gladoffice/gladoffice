@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-horrocks-cottage-cradle-song",
+  "name": "Cottage Cradle Song",
+  "popularity": 5,
+  "verification": "curated",
+  "work": "Cottage Cradle Song",
+  "composer": "Amy Elsie Horrocks",
+  "description": "An English cradle song for two voices and piano on a poem by May Byron, gentle in character. Suits recitals and quiet listening.",
+  "sourceNote": "Cottage Cradle Song. Voice 1, Voice 2, Piano 1, Piano 2. From OpenScore Lieder; scores/Horrocks,_Amy_Elsie/_/Cottage_Cradle_Song/lc6635580.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/horrocks-cottage-cradle-song.gladmusic"
+}

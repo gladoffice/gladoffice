@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-beethoven-quartet-op18-1-4",
+  "name": "String Quartet No. 1 in F major, Op. 18 No. 1, IV Allegro",
+  "popularity": 22,
+  "verification": "curated",
+  "work": "String Quartet No. 1 in F major, Op. 18 No. 1, IV Allegro",
+  "composer": "Ludwig van Beethoven",
+  "description": "A fast, lively finale for two violins, viola and cello, with a driving main theme and a long, busy development. Good for listening or study.",
+  "sourceNote": "String Quartet No. 1 in F major, Op. 18 No. 1, IV Allegro. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Beethoven,_Ludwig_van/String_Quartet_No.1,_Op.18_No.1/sq8071278.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/beethoven-quartet-op18-1-4.gladmusic"
+}

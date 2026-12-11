@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-jaell-melodies-1-a-toi",
+  "name": "4 Mélodies, No. 1 À toi",
+  "popularity": 3,
+  "verification": "curated",
+  "work": "4 Mélodies, No. 1 À toi",
+  "composer": "Marie Jaëll",
+  "description": "A French song for voice and piano, the first of four mélodies, warm and flowing.",
+  "sourceNote": "4 Mélodies, No. 1 À toi. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Jaëll,_Marie/4_Mélodies/1_À_toi/lc5834392.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/jaell-melodies-1-a-toi.gladmusic"
+}

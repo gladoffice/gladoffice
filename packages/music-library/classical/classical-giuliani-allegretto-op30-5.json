@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-giuliani-allegretto-op30-5",
+  "name": "Allegretto, Op. 30 No. 5",
+  "popularity": 8,
+  "verification": "single-source",
+  "work": "Allegretto, Op. 30 No. 5, for guitar",
+  "composer": "Mauro Giuliani",
+  "description": "",
+  "sourceNote": "Allegretto, Op. 30 No. 5, for guitar. Classical Guitar. From PDMX v9 / MuseScore 2781451; Mauro Giuliani Allegrettto Op. 30 N.5; archive mxl/8/49/QmQVEKTCH2hoSSEkpDdYKqghDRnLdoFaRBCHSSbLxmoqMB.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/giuliani-allegretto-op30-5.gladmusic"
+}

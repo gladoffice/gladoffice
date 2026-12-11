@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-dittersdorf-quartet-kr193-1",
+  "name": "String Quartet in G major, Kr. 193, I Moderato",
+  "popularity": 4,
+  "verification": "curated",
+  "work": "String Quartet in G major, Kr. 193, I Moderato",
+  "composer": "Karl Ditters von Dittersdorf",
+  "description": "The opening Moderato of a classical-era string quartet for two violins, viola and cello; graceful and light. Suited to chamber-music study and background listening.",
+  "sourceNote": "String Quartet in G major, Kr. 193, I Moderato. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Dittersdorf,_Carl_Ditters_von/String_Quartet_in_G_major,_Kr.193/sq35678303.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/dittersdorf-quartet-kr193-1.gladmusic"
+}

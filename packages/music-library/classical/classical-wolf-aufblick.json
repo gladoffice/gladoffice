@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-wolf-aufblick",
+  "name": "Aufblick",
+  "popularity": 12,
+  "verification": "single-source",
+  "work": "Aufblick, from Sechs geistliche Lieder nach Gedichten von Eichendorff",
+  "composer": "Hugo Wolf",
+  "description": "",
+  "sourceNote": "Aufblick, from Sechs geistliche Lieder nach Gedichten von Eichendorff. Soprano, Alto, Tenor, Bass. From PDMX v9 / MuseScore 6147164; Aufblick; archive mxl/1/47/QmbU6g7pocdi4uWNBNEGgQ2BCVCKZx7WcCWd8kAdVc65ou.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/wolf-aufblick.gladmusic"
+}

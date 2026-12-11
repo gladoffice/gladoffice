@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-debussy-chansons-de-france-2",
+  "name": "3 Chansons de France, No. 2 La grotte (Auprès de cette grotte sombre)",
+  "popularity": 10,
+  "verification": "curated",
+  "work": "3 Chansons de France, No. 2 La grotte (Auprès de cette grotte sombre)",
+  "composer": "Claude Debussy",
+  "description": "A slow, shadowy French mélodie for solo voice and piano on a poem by Tristan L’Hermite, set in a dark grotto. Suits quiet, atmospheric listening.",
+  "sourceNote": "3 Chansons de France, No. 2 La grotte (Auprès de cette grotte sombre). Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Debussy,_Claude/3_Chansons_de_France/02_La_Grotte_Auprès_de_cette_grotte_sombre/lc8832018.mxl (CC0).",
+  "style": "early-20th-century",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/debussy-chansons-de-france-2.gladmusic"
+}

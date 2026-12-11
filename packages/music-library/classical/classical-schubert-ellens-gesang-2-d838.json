@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-ellens-gesang-2-d838",
+  "name": "Ellens Gesang II, Op. 52 No. 2, D. 838",
+  "popularity": 32,
+  "verification": "curated",
+  "work": "Ellens Gesang II, Op. 52 No. 2, D. 838",
+  "composer": "Franz Schubert",
+  "description": "A song for voice and piano setting a poem by Adam Storck in German, the second of three songs sung by Ellen. Suits recitals and voice study.",
+  "sourceNote": "Ellens Gesang II, Op. 52 No. 2, D. 838. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Schubert,_Franz/Op.52/2_Ellens_Gesang_II,_D.838/lc6181076.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/schubert-ellens-gesang-2-d838.gladmusic"
+}

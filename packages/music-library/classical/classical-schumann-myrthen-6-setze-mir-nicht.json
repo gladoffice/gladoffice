@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schumann-myrthen-6-setze-mir-nicht",
+  "name": "Myrthen, Op. 25, No. 6 Setze mir nicht, du Grobian",
+  "popularity": 14,
+  "verification": "curated",
+  "work": "Myrthen, Op. 25, No. 6 Setze mir nicht, du Grobian",
+  "composer": "Robert Schumann",
+  "description": "A German song for voice and piano on a poem by Goethe, the sixth of the Myrthen collection. Suits recital listening and song study.",
+  "sourceNote": "Myrthen, Op. 25, No. 6 Setze mir nicht, du Grobian. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Schumann,_Robert/Myrthen,_Op.25/06_Setze_mir_nicht/lc6909785.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/schumann-myrthen-6-setze-mir-nicht.gladmusic"
+}

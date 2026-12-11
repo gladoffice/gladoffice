@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-beethoven-quartet-op59-3-2",
+  "name": "String Quartet No. 9 in C major, Op. 59 No. 3, II Andante con moto quasi allegretto",
+  "popularity": 36,
+  "verification": "curated",
+  "work": "String Quartet No. 9 in C major, Op. 59 No. 3, II Andante con moto quasi allegretto",
+  "composer": "Ludwig van Beethoven",
+  "description": "A gently moving slow movement for string quartet, marked Andante con moto quasi allegretto, with a steady walking rhythm. Suited to quiet listening and study.",
+  "sourceNote": "String Quartet No. 9 in C major, Op. 59 No. 3, II Andante con moto quasi allegretto. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Beethoven,_Ludwig_van/String_Quartet_No.9,_Op.59_No.3/sq7872392.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/beethoven-quartet-op59-3-2.gladmusic"
+}

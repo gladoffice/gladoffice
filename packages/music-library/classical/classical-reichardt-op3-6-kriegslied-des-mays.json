@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-reichardt-op3-6-kriegslied-des-mays",
+  "name": "12 Gesänge, Op. 3, No. 6 Kriegslied des Mays",
+  "popularity": 4,
+  "verification": "curated",
+  "work": "12 Gesänge, Op. 3, No. 6 Kriegslied des Mays",
+  "composer": "Louise Reichardt",
+  "description": "A short German art song for voice and piano, to words by Achim von Arnim, from a set of twelve. Good for song study.",
+  "sourceNote": "12 Gesänge, Op. 3, No. 6 Kriegslied des Mays. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Reichardt,_Louise/12_Gesänge,_Op.3/06_Kriegslied_des_Mays/lc5002006.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/reichardt-op3-6-kriegslied-des-mays.gladmusic"
+}

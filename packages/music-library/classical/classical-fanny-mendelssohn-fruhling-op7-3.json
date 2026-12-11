@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-fanny-mendelssohn-fruhling-op7-3",
+  "name": "Sechs Lieder, Op. 7, No. 3 Frühling",
+  "popularity": 10,
+  "verification": "curated",
+  "work": "Sechs Lieder, Op. 7, No. 3 Frühling",
+  "composer": "Fanny Mendelssohn",
+  "description": "A German song for voice and piano on a poem by Joseph von Eichendorff, the third of a set of six. Suits recital listening and song study.",
+  "sourceNote": "Sechs Lieder, Op. 7, No. 3 Frühling. Gesang Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Hensel,_Fanny/6_Lieder,_Op.7/3_Frühling/lc5987851.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/fanny-mendelssohn-fruhling-op7-3.gladmusic"
+}

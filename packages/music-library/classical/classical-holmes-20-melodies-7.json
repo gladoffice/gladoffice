@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-holmes-20-melodies-7",
+  "name": "20 Mélodies, No. 7 Noël d'Irlande",
+  "popularity": 10,
+  "verification": "curated",
+  "work": "20 Mélodies, No. 7 Noël d'Irlande",
+  "composer": "Augusta Holmès",
+  "description": "A French art song for solo voice and piano, a Christmas song from Ireland. Suits seasonal, quiet or recital-style listening.",
+  "sourceNote": "20 Mélodies, No. 7 Noël d'Irlande. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Holmès,_Augusta_Mary_Anne/20_Mélodies/07_Noël_d’Irlande/lc5719467.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/holmes-20-melodies-7.gladmusic"
+}

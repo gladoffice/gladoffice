@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-so-wunsch-ich-ihr-ein-gute-nacht-woo33",
+  "name": "So wünsch ich ihr ein' gute Nacht, WoO 33",
+  "popularity": 10,
+  "verification": "single-source",
+  "work": "So wünsch ich ihr ein' gute Nacht, WoO 33 (German folk song setting for voice and piano)",
+  "composer": "Johannes Brahms",
+  "description": "",
+  "sourceNote": "So wünsch ich ihr ein' gute Nacht, WoO 33 (German folk song setting for voice and piano). Tenor, Klavier 1, Klavier 2. From PDMX v9 / MuseScore 5684900; So wünsch ich ihr ein' gute Nacht; archive mxl/1/29/QmbK1cu3HRfmdaRyX7sXAtNS1u64M9J9SwBhzB4rYEhNt7.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/brahms-so-wunsch-ich-ihr-ein-gute-nacht-woo33.gladmusic"
+}

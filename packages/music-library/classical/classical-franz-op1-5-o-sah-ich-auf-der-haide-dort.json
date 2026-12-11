@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-franz-op1-5-o-sah-ich-auf-der-haide-dort",
+  "name": "Zwölf Gesänge, Op. 1, No. 5 O säh ich auf der Haide dort",
+  "popularity": 10,
+  "verification": "curated",
+  "work": "O säh ich auf der Haide dort, Op. 1 No. 5",
+  "composer": "Robert Franz",
+  "description": "A song for voice and piano in German, setting a poem by Robert Burns in translation. Suits recitals and voice study.",
+  "sourceNote": "O säh ich auf der Haide dort, Op. 1 No. 5. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Franz,_Robert/12_Gesänge,_Op.1/05_O_säh_ich_auf_der_Haide_dort/lc5660558.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/franz-op1-5-o-sah-ich-auf-der-haide-dort.gladmusic"
+}

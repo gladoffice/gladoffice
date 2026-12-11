@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-gounod-le-soir-cg441",
+  "name": "Le soir, CG 441",
+  "popularity": 15,
+  "verification": "curated",
+  "work": "Le soir, CG 441",
+  "composer": "Charles Gounod",
+  "description": "A French art song for voice and piano on a poem by Alphonse de Lamartine, an evening song. Suits recitals and voice study.",
+  "sourceNote": "Le soir, CG 441. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Gounod,_Charles/_/Le_soir,_CG_441/lc29748062.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/gounod-le-soir-cg441.gladmusic"
+}

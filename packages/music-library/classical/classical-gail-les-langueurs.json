@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-gail-les-langueurs",
+  "name": "Les langueurs",
+  "popularity": 3,
+  "verification": "curated",
+  "work": "Les langueurs",
+  "composer": "Sophie Gail",
+  "description": "A song for two voices and piano with a lightly flowing, gentle character. Suited to song study and quiet listening.",
+  "sourceNote": "Les langueurs. 1er Dessus Voice 1, 2d Dessus Voice 2, Piano 1, Piano 2. From OpenScore Lieder; scores/Gail,_Sophie/_/Les_langueurs/lc6604179.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/gail-les-langueurs.gladmusic"
+}

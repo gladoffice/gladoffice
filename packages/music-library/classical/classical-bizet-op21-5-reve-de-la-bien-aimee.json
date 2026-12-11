@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bizet-op21-5-reve-de-la-bien-aimee",
+  "name": "20 Mélodies, Op. 21, No. 5 Rêve de la bien-aimée",
+  "popularity": 10,
+  "verification": "curated",
+  "work": "20 Mélodies, Op. 21, No. 5 Rêve de la bien-aimée",
+  "composer": "Georges Bizet",
+  "description": "A French art song for voice and piano, to a poem by Louis de Courmont, from a set of twenty. Good for song study or quiet listening.",
+  "sourceNote": "20 Mélodies, Op. 21, No. 5 Rêve de la bien-aimée. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Bizet,_Georges/20_Mélodies,_Op.21/05_Rêve_de_la_bien-aimée/lc6888209.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/bizet-op21-5-reve-de-la-bien-aimee.gladmusic"
+}

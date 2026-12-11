@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-kinkel-op15-4-lust-und-qual",
+  "name": "Sechs Lieder, Op. 15, No. 4 Lust und Qual",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "Lust und Qual, Op. 15 No. 4",
+  "composer": "Johanna Kinkel",
+  "description": "A song for voice and piano setting a poem by Goethe in German, with the verses written out on separate voice staves. Suits recitals and study.",
+  "sourceNote": "Lust und Qual, Op. 15 No. 4. Gesang Voice, Voice (v.2), Voice (v.3), Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Kinkel,_Johanna/6_Lieder,_Op.15/4_Lust_und_Qual/lc6247913.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/kinkel-op15-4-lust-und-qual.gladmusic"
+}

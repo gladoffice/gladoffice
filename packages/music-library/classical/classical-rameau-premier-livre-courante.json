@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-rameau-premier-livre-courante",
+  "name": "Courante — Premier livre de pièces de clavecin",
+  "popularity": 10,
+  "verification": "single-source",
+  "work": "Premier livre de pièces de clavecin, Courante",
+  "composer": "Jean-Philippe Rameau",
+  "description": "",
+  "sourceNote": "Premier livre de pièces de clavecin, Courante. Piano 1, Piano 2. From PDMX v9 / MuseScore 5609869; Rameau Jean-Philippe Premier Livre de Pièces de Clavecin - 4. Courante; archive mxl/13/7/QmV8FPAMKhEvh5aQ2nCzcNxfmyG1xRyXM1AYhPZ4x8tJuS.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/rameau-premier-livre-courante.gladmusic"
+}

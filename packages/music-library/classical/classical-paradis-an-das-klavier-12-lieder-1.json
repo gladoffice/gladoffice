@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-paradis-an-das-klavier-12-lieder-1",
+  "name": "12 Lieder, No. 1 An das Klavier",
+  "popularity": 5,
+  "verification": "curated",
+  "work": "An das Klavier — 12 Lieder, No. 1",
+  "composer": "Maria Theresia von Paradis",
+  "description": "A short song for voice and piano in German, addressed to the keyboard itself. Light and graceful; suits recital study.",
+  "sourceNote": "An das Klavier — 12 Lieder, No. 1. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Paradis,_Maria_Theresia_von/12_Lieder,_1786/01_An_das_Klavier/lc5842033.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/paradis-an-das-klavier-12-lieder-1.gladmusic"
+}

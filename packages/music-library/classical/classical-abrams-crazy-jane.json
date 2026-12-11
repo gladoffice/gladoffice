@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-abrams-crazy-jane",
+  "name": "Crazy Jane",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "Crazy Jane",
+  "composer": "Harriett Abrams",
+  "description": "A English art song for voice and piano (or harp). For recital listening or voice study.",
+  "sourceNote": "Crazy Jane. Voice, Piano (or Harp) 1, Piano (or Harp) 2. From OpenScore Lieder; scores/Abrams,_Harriett/_/Crazy_Jane/lc6583907.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/abrams-crazy-jane.gladmusic"
+}

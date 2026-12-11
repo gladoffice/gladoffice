@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bizet-op21-15-apres-lhiver",
+  "name": "20 Mélodies, Op. 21, No. 15 Après l’hiver",
+  "popularity": 20,
+  "verification": "curated",
+  "work": "20 Mélodies, Op. 21, No. 15 Après l’hiver",
+  "composer": "Georges Bizet",
+  "description": "A song for voice and piano setting Victor Hugo's poem in French, with a long, flowing line. Suited to song study and quiet listening.",
+  "sourceNote": "20 Mélodies, Op. 21, No. 15 Après l’hiver. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Bizet,_Georges/20_Mélodies,_Op.21/15_Après_l’hiver/lc6902615.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/bizet-op21-15-apres-lhiver.gladmusic"
+}

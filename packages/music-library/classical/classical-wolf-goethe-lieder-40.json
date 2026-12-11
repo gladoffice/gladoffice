@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-wolf-goethe-lieder-40",
+  "name": "Goethe-Lieder, No. 40 Hoch beglückt in deiner Liebe",
+  "popularity": 10,
+  "verification": "curated",
+  "work": "Goethe-Lieder, No. 40 Hoch beglückt in deiner Liebe",
+  "composer": "Hugo Wolf",
+  "description": "A German art song for solo voice and piano on a poem by Johann Wolfgang von Goethe, warm and passionate. Suits recital-style listening.",
+  "sourceNote": "Goethe-Lieder, No. 40 Hoch beglückt in deiner Liebe. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Wolf,_Hugo/Goethe-Lieder/40_Hoch_beglückt_in_deiner_Liebe/lc4945676.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/wolf-goethe-lieder-40.gladmusic"
+}

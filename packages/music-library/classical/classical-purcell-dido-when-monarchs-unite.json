@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-purcell-dido-when-monarchs-unite",
+  "name": "When Monarchs Unite — Dido and Aeneas, Z. 626",
+  "popularity": 18,
+  "verification": "single-source",
+  "work": "Dido and Aeneas, Z. 626: Chorus \"When monarchs unite\"",
+  "composer": "Henry Purcell",
+  "description": "",
+  "sourceNote": "Dido and Aeneas, Z. 626: Chorus \"When monarchs unite\". Fio 1, Fio 2, Bratsj, Sopraner, Alter, Tenorer, Basser, Vcl, Cembalo, Harpsichord, Cembalo,. From PDMX v9 / MuseScore 4305746; DA2017 5 Chorus - When monarchs unite; archive mxl/5/12/QmfBGYtGYxr9hwJv32fNDQ96tn7BG8kzKBaFqWckE9KvuS.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/purcell-dido-when-monarchs-unite.gladmusic"
+}

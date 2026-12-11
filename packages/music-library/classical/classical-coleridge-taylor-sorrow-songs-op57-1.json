@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-coleridge-taylor-sorrow-songs-op57-1",
+  "name": "6 Sorrow Songs, Op. 57, No. 1 Oh what comes over the Sea",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "6 Sorrow Songs, Op. 57, No. 1 Oh what comes over the Sea",
+  "composer": "Samuel Coleridge-Taylor",
+  "description": "A song for voice and piano on a poem by Christina Rossetti, sung in English. Hushed and sorrowful; good for listening or song study.",
+  "sourceNote": "6 Sorrow Songs, Op. 57, No. 1 Oh what comes over the Sea. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Coleridge-Taylor,_Samuel/6_Sorrow_Songs,_Op.57/1_Oh_what_comes_over_the_Sea/lc6189652.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/coleridge-taylor-sorrow-songs-op57-1.gladmusic"
+}

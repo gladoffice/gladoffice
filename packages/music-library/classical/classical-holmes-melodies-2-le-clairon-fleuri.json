@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-holmes-melodies-2-le-clairon-fleuri",
+  "name": "Mélodies pour piano et chant, No. 2 Le clairon fleuri",
+  "popularity": 6,
+  "verification": "curated",
+  "work": "Le clairon fleuri, Mélodies pour piano et chant No. 2",
+  "composer": "Augusta Holmès",
+  "description": "A song for voice and piano setting the composer's own French poem. Suits recitals and voice study.",
+  "sourceNote": "Le clairon fleuri, Mélodies pour piano et chant No. 2. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Holmès,_Augusta_Mary_Anne/Mélodies_pour_piano_et_chant/02_Le_clairon_fleuri/lc5989917.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/holmes-melodies-2-le-clairon-fleuri.gladmusic"
+}

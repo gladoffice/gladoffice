@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mozart-quartet-k589-3",
+  "name": "String Quartet No. 22 in B-flat major, K. 589, III Menuetto: Moderato",
+  "popularity": 18,
+  "verification": "curated",
+  "work": "String Quartet No. 22 in B-flat major, K. 589, III Menuetto: Moderato",
+  "composer": "Wolfgang Amadeus Mozart",
+  "description": "A graceful, moderately paced minuet for string quartet in B-flat major, with a contrasting trio. For concert listening or quartet study.",
+  "sourceNote": "String Quartet No. 22 in B-flat major, K. 589, III Menuetto: Moderato. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Mozart,_Wolfgang_Amadeus/String_Quartet_No.22_in_B-flat_major,_K.589/sq15730717.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/mozart-quartet-k589-3.gladmusic"
+}

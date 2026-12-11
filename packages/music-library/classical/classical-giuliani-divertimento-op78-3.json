@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-giuliani-divertimento-op78-3",
+  "name": "Divertimento, Op. 78 No. 3, Allegro",
+  "popularity": 12,
+  "verification": "single-source",
+  "work": "Divertimento No. 3, Op. 78 (Allegro)",
+  "composer": "Mauro Giuliani",
+  "description": "",
+  "sourceNote": "Divertimento No. 3, Op. 78 (Allegro). Guitar 1, Guitar 2. From PDMX v9 / MuseScore 5179633; Giuliani - Op 78 - n3 - Allegro; archive mxl/9/41/QmRRfTHerQn2D8M2kHJZJnAhMrArVUK63ioHAAvuGeY2qZ.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/giuliani-divertimento-op78-3.gladmusic"
+}

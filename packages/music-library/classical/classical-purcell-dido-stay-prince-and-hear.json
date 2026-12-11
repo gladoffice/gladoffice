@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-purcell-dido-stay-prince-and-hear",
+  "name": "Stay, Prince, and Hear — Dido and Aeneas, Z. 626",
+  "popularity": 14,
+  "verification": "single-source",
+  "work": "Dido and Aeneas, Z. 626 — Stay, Prince, and hear (Spirit and Aeneas)",
+  "composer": "Henry Purcell",
+  "description": "",
+  "sourceNote": "Dido and Aeneas, Z. 626 — Stay, Prince, and hear (Spirit and Aeneas). Aeneas, Spirit, Vcl, Cembalo, Harpsichord, Cembalo,. From PDMX v9 / MuseScore 4320521; DA2017 28 Duet Spirit Aeneas - Stay Prince and hear; archive mxl/10/13/QmScaqAQWYKUTbiT8iNDKCewEfFE7MRaR3EwBVssFXKSRs.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/purcell-dido-stay-prince-and-hear.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-kinkel-wiegenlied-op10-4",
+  "name": "Wiegenlied, Op. 10 No. 4",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "Wiegenlied, Op. 10 No. 4",
+  "composer": "Johanna Kinkel",
+  "description": "A lullaby for voice and piano, to a text by the composer, sung in German. Gentle and rocking; suits recital study or quiet listening.",
+  "sourceNote": "Wiegenlied, Op. 10 No. 4. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Kinkel,_Johanna/6_Lieder,_Op.10/4_Wiegenlied/lc6177442.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/kinkel-wiegenlied-op10-4.gladmusic"
+}

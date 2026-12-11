@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-op47-3-sonntag",
+  "name": "5 Lieder, Op. 47, No. 3 Sonntag",
+  "popularity": 42,
+  "verification": "curated",
+  "work": "Sonntag, 5 Lieder, Op. 47, No. 3",
+  "composer": "Johannes Brahms",
+  "description": "A German art song for voice and piano, setting a poem by Ludwig Uhland. For recital listening or voice study.",
+  "sourceNote": "Sonntag, 5 Lieder, Op. 47, No. 3. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Brahms,_Johannes/5_Lieder,_Op.47/3_Sonntag/lc5654342.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/brahms-op47-3-sonntag.gladmusic"
+}

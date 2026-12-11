@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-butterworth-bredon-hill-5-with-rue-my-heart-is-laden",
+  "name": "Bredon Hill and Other Songs, No. 5 With rue my heart is laden",
+  "popularity": 28,
+  "verification": "curated",
+  "work": "With rue my heart is laden — Bredon Hill and Other Songs, No. 5",
+  "composer": "George Butterworth",
+  "description": "A short song for voice and piano to a poem by A. E. Housman, sung in English. Wistful and understated; suits recital study or quiet listening.",
+  "sourceNote": "With rue my heart is laden — Bredon Hill and Other Songs, No. 5. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Butterworth,_George/Bredon_Hill_and_Other_Songs/5_With_Rue_my_Heart_is_Laden/lc6379750.mxl (CC0).",
+  "style": "early-20th-century",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/butterworth-bredon-hill-5-with-rue-my-heart-is-laden.gladmusic"
+}

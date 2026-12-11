@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mozart-quartet-k421-2",
+  "name": "String Quartet No. 15 in D minor, K. 421, II Andante",
+  "popularity": 30,
+  "verification": "curated",
+  "work": "String Quartet No. 15 in D minor, K. 421, II Andante",
+  "composer": "Wolfgang Amadeus Mozart",
+  "description": "The slow movement of a string quartet for two violins, viola and cello, marked Andante. A calm, song-like movement for quiet listening.",
+  "sourceNote": "String Quartet No. 15 in D minor, K. 421, II Andante. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Mozart,_Wolfgang_Amadeus/String_Quartet_No.15_in_D_minor,_K.421417b_(Op._10,_No._2)/sq7294793.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/mozart-quartet-k421-2.gladmusic"
+}

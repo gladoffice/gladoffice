@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schumann-faschingsschwank-op26-4",
+  "name": "Intermezzo — Faschingsschwank aus Wien, Op. 26, IV",
+  "popularity": 20,
+  "verification": "single-source",
+  "work": "Faschingsschwank aus Wien, Op. 26, IV Intermezzo",
+  "composer": "Robert Schumann",
+  "description": "",
+  "sourceNote": "Faschingsschwank aus Wien, Op. 26, IV Intermezzo. Piano 1, Piano 2. From PDMX v9 / MuseScore 5608925; Intermezzo op 46 no 4 Schumann Faschingsschwank; archive mxl/14/46/QmWuDyEyvVyTnVYGcHxfds2nTyKCVPioB9kKn2Yxpdt967.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/schumann-faschingsschwank-op26-4.gladmusic"
+}

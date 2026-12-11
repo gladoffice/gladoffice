@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-haydn-quartet-op20-6-1",
+  "name": "String Quartet in A major, Op. 20 No. 6, Hob. III:36, I Allegro di molto e scherzando",
+  "popularity": 12,
+  "verification": "curated",
+  "work": "String Quartet in A major, Op. 20 No. 6, Hob. III:36, I Allegro di molto e scherzando",
+  "composer": "Joseph Haydn",
+  "description": "A playful, fast opening movement in A major for two violins, viola and cello. Suits study or bright listening.",
+  "sourceNote": "String Quartet in A major, Op. 20 No. 6, Hob. III:36, I Allegro di molto e scherzando. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Haydn,_Joseph/String_Quartet_in_A_major,_Hob.III36,_Op.20_No.6/sq8796660.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/haydn-quartet-op20-6-1.gladmusic"
+}

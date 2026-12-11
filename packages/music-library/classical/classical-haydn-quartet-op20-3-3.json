@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-haydn-quartet-op20-3-3",
+  "name": "String Quartet in G minor, Op. 20 No. 3, Hob. III:33, III Poco adagio",
+  "popularity": 14,
+  "verification": "curated",
+  "work": "String Quartet in G minor, Op. 20 No. 3, Hob. III:33, III Poco adagio",
+  "composer": "Joseph Haydn",
+  "description": "A hushed, slow movement for two violins, viola and cello from a G minor quartet, marked mezza voce. Suits study or quiet listening.",
+  "sourceNote": "String Quartet in G minor, Op. 20 No. 3, Hob. III:33, III Poco adagio. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Haydn,_Joseph/String_Quartet_in_G_minor,_Hob.III33,_Op.20_No.3/sq8455808.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/haydn-quartet-op20-3-3.gladmusic"
+}

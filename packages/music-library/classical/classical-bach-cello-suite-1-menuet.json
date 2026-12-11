@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-cello-suite-1-menuet",
+  "name": "Cello Suite No. 1, BWV 1007, V Menuet I and II",
+  "popularity": 38,
+  "verification": "single-source",
+  "work": "Cello Suite No. 1 in G major, BWV 1007, V Menuet I and II",
+  "composer": "Johann Sebastian Bach",
+  "description": "A graceful pair of minuets for solo cello from the first suite, the second a quieter contrast to the first. Suits study or calm background listening.",
+  "sourceNote": "Cello Suite No. 1 in G major, BWV 1007, V Menuet I and II. Violoncello. From PDMX v9 / MuseScore 6200530; Bach Cello Suite in G 5th Movement; archive mxl/10/52/QmSxJFWam5F2Tg1sp5ZwHkqtbPPFQnhWg8aMcrQqyT61QQ.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/bach-cello-suite-1-menuet.gladmusic"
+}

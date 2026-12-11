@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-lang-op26-5-zusammen",
+  "name": "6 Lieder, Op. 26, No. 5 Zusammen",
+  "popularity": 6,
+  "verification": "curated",
+  "work": "6 Lieder, Op. 26, No. 5 Zusammen",
+  "composer": "Josephine Lang",
+  "description": "A German art song for voice and piano, to a poem by Christian Reinhold Köstlin, from a set of six. Good for song study.",
+  "sourceNote": "6 Lieder, Op. 26, No. 5 Zusammen. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Lang,_Josephine/6_Lieder,_Op.26/5_Zusammen/lc6118888.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/lang-op26-5-zusammen.gladmusic"
+}

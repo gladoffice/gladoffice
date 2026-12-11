@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-wilhelm-meister-d877-2",
+  "name": "4 Gesänge aus „Wilhelm Meister“, D. 877, No. 2 Lied der Mignon (Heiß mich nicht reden)",
+  "popularity": 22,
+  "verification": "curated",
+  "work": "4 Gesänge aus „Wilhelm Meister“, D. 877, No. 2 Lied der Mignon (Heiß mich nicht reden)",
+  "composer": "Franz Schubert",
+  "description": "A German song for voice and piano on a Goethe text from Wilhelm Meister, sung by the character Mignon. Intimate and expressive, for attentive listening.",
+  "sourceNote": "4 Gesänge aus „Wilhelm Meister“, D. 877, No. 2 Lied der Mignon (Heiß mich nicht reden). Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Schubert,_Franz/4_Gesänge_aus_„Wilhelm_Meister“,_D.877/2_Lied_der_Mignon_(Heiss_mich_nicht_reden)/lc4988600.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/schubert-wilhelm-meister-d877-2.gladmusic"
+}

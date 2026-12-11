@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-franz-op25-2-o-luge-nicht",
+  "name": "Sechs Lieder, Op. 25, No. 2 O lüge nicht",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "O lüge nicht, Op. 25 No. 2",
+  "composer": "Robert Franz",
+  "description": "A short song for voice and piano setting a poem by Heinrich Heine in German. Suits recitals and voice study.",
+  "sourceNote": "O lüge nicht, Op. 25 No. 2. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Franz,_Robert/6_Lieder,_Op.25/2_O_lüge_nicht/lc6811470.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/franz-op25-2-o-luge-nicht.gladmusic"
+}

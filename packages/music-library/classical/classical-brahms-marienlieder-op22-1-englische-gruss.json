@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-marienlieder-op22-1-englische-gruss",
+  "name": "Marienlieder, Op. 22, No. 1 Der englische Gruß",
+  "popularity": 12,
+  "verification": "curated",
+  "work": "Marienlieder, Op. 22, No. 1 Der englische Gruß",
+  "composer": "Johannes Brahms",
+  "description": "A hymn-like part-song for four mixed voices without accompaniment, sung in German, on the angel's greeting to Mary. Good for choirs and quiet listening.",
+  "sourceNote": "Marienlieder, Op. 22, No. 1 Der englische Gruß. Soprano, Alto, Tenor, Bass. From OpenScore Lieder; scores/Brahms,_Johannes/Marienlieder,_Op.22/1_Der_englische_Gruss/lc8707581.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/brahms-marienlieder-op22-1-englische-gruss.gladmusic"
+}

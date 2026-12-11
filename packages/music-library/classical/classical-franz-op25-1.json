@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-franz-op25-1",
+  "name": "6 Lieder, Op. 25, No. 1 Die Lotosblume",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "6 Lieder, Op. 25, No. 1 Die Lotosblume",
+  "composer": "Robert Franz",
+  "description": "A German song for voice and piano on Heinrich Heine’s poem of the lotus flower. Tender and delicate, for quiet listening.",
+  "sourceNote": "6 Lieder, Op. 25, No. 1 Die Lotosblume. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Franz,_Robert/6_Lieder,_Op.25/1_Die_Lotosblume/lc6810938.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/franz-op25-1.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-reichardt-12-gesange-8-ein-recht-gemuth",
+  "name": "12 Gesänge, No. 8 Ein recht Gemüth",
+  "popularity": 4,
+  "verification": "curated",
+  "work": "12 Gesänge, No. 8 Ein recht Gemüth",
+  "composer": "Louise Reichardt",
+  "description": "A very short German art song for voice and piano, to words by Achim von Arnim, from a set of twelve. Good for song study.",
+  "sourceNote": "12 Gesänge, No. 8 Ein recht Gemüth. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Reichardt,_Louise/12_Gesänge/08_Ein_recht_Gemüth/lc5001930.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/reichardt-12-gesange-8-ein-recht-gemuth.gladmusic"
+}

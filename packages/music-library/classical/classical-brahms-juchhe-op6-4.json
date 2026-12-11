@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-juchhe-op6-4",
+  "name": "Juchhe!, Op. 6 No. 4",
+  "popularity": 14,
+  "verification": "curated",
+  "work": "Juchhe!, Op. 6 No. 4",
+  "composer": "Johannes Brahms",
+  "description": "A German song for voice and piano on a poem by Robert Reinick, lively in character. Suits recitals and voice study.",
+  "sourceNote": "Juchhe!, Op. 6 No. 4. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Brahms,_Johannes/6_Songs,_Op.6/4_Juchhe!/lc5098690.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/brahms-juchhe-op6-4.gladmusic"
+}

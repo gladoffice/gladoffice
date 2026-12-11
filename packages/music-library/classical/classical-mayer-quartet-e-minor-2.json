@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mayer-quartet-e-minor-2",
+  "name": "String Quartet in E minor, II Adagio",
+  "popularity": 6,
+  "verification": "curated",
+  "work": "String Quartet in E minor, II Adagio",
+  "composer": "Emilie Mayer",
+  "description": "A slow Adagio movement for two violins, viola and cello, long and quiet in character. Good for quiet listening or study.",
+  "sourceNote": "String Quartet in E minor, II Adagio. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Mayer,_Emilie/String_Quartet_in_E_minor/sq7556360.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/mayer-quartet-e-minor-2.gladmusic"
+}

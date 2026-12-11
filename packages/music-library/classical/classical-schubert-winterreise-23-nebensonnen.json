@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-winterreise-23-nebensonnen",
+  "name": "Winterreise, D. 911, No. 23 Die Nebensonnen",
+  "popularity": 32,
+  "verification": "curated",
+  "work": "Winterreise, D. 911, No. 23 Die Nebensonnen",
+  "composer": "Franz Schubert",
+  "description": "A quiet, bleak song for voice and piano setting Wilhelm Müller's poem in German, with a sparse piano part. Suited to song study and reflective listening.",
+  "sourceNote": "Winterreise, D. 911, No. 23 Die Nebensonnen. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Schubert,_Franz/Winterreise,_D.911/23_Die_Nebensonnen/lc5014002.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/schubert-winterreise-23-nebensonnen.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-schwanengesang-d957-9",
+  "name": "Schwanengesang, D. 957, No. 9 Ihr Bild",
+  "popularity": 30,
+  "verification": "curated",
+  "work": "Ihr Bild, Schwanengesang, D. 957, No. 9",
+  "composer": "Franz Schubert",
+  "description": "A German art song for voice and piano, setting a poem by Heinrich Heine. For recital listening or voice study.",
+  "sourceNote": "Ihr Bild, Schwanengesang, D. 957, No. 9. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Schubert,_Franz/Schwanengesang,_D.957/09_Ihr_Bild/lc4985984.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/schubert-schwanengesang-d957-9.gladmusic"
+}

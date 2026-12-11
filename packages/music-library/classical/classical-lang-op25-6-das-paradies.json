@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-lang-op25-6-das-paradies",
+  "name": "Sechs Lieder, Op. 25, No. 6 Das Paradies",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "Das Paradies, Op. 25 No. 6",
+  "composer": "Josephine Lang",
+  "description": "A song for voice and piano setting a poem by Friedrich Rückert in German. Suits recitals and voice study.",
+  "sourceNote": "Das Paradies, Op. 25 No. 6. Voice, Pianoforte. 1, Pianoforte. 2. From OpenScore Lieder; scores/Lang,_Josephine/6_Lieder,_Op.25/6_Das_Paradies/lc5105152.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/lang-op25-6-das-paradies.gladmusic"
+}

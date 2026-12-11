@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-scheiden-und-meiden-op19-2",
+  "name": "Scheiden und Meiden, Op. 19 No. 2",
+  "popularity": 10,
+  "verification": "curated",
+  "work": "Five Poems, Op. 19, No. 2 Scheiden und Meiden",
+  "composer": "Johannes Brahms",
+  "description": "A short German song for voice and piano about parting, in a simple folk-like manner. Words by Ludwig Uhland.",
+  "sourceNote": "Five Poems, Op. 19, No. 2 Scheiden und Meiden. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Brahms,_Johannes/5_Poems,_Op.19/2_Scheiden_und_Meiden/lc5069028.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/brahms-scheiden-und-meiden-op19-2.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-holmes-hymne-a-eros-5",
+  "name": "Mélodies pour piano et chant, No. 5 Hymne à Éros",
+  "popularity": 4,
+  "verification": "curated",
+  "work": "Mélodies pour piano et chant, No. 5 Hymne à Éros",
+  "composer": "Augusta Holmès",
+  "description": "A broad, dramatic French song for voice and piano, a hymn to the god of love. Words by the composer.",
+  "sourceNote": "Mélodies pour piano et chant, No. 5 Hymne à Éros. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Holmès,_Augusta_Mary_Anne/Mélodies_pour_piano_et_chant/05_Hymne_à_Éros/lc5991174.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/holmes-hymne-a-eros-5.gladmusic"
+}

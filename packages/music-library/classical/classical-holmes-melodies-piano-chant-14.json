@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-holmes-melodies-piano-chant-14",
+  "name": "Mélodies pour piano et chant, No. 14 Chanson du chamelier",
+  "popularity": 5,
+  "verification": "curated",
+  "work": "Mélodies pour piano et chant, No. 14 Chanson du chamelier",
+  "composer": "Augusta Holmès",
+  "description": "A long French art song for solo voice and piano on a poem by Louis de Lyvron, a camel driver's song. Suits exotic or recital-style listening.",
+  "sourceNote": "Mélodies pour piano et chant, No. 14 Chanson du chamelier. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Holmès,_Augusta_Mary_Anne/Mélodies_pour_piano_et_chant/14_Chanson_du_chamelier/lc6007917.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/holmes-melodies-piano-chant-14.gladmusic"
+}

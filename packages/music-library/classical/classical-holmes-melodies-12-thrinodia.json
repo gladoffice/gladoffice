@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-holmes-melodies-12-thrinodia",
+  "name": "Mélodies pour piano et chant, No. 12 Thrînôdia",
+  "popularity": 3,
+  "verification": "curated",
+  "work": "Mélodies pour piano et chant, No. 12 Thrînôdia",
+  "composer": "Augusta Holmès",
+  "description": "A song for voice and piano in French to the composer's own words, a lament. Good for listening or recital study.",
+  "sourceNote": "Mélodies pour piano et chant, No. 12 Thrînôdia. Chant Voice, Piano 1, Piano 2, Piano 3. From OpenScore Lieder; scores/Holmès,_Augusta_Mary_Anne/Mélodies_pour_piano_et_chant/12_Thrînôdia/lc6005658.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/holmes-melodies-12-thrinodia.gladmusic"
+}

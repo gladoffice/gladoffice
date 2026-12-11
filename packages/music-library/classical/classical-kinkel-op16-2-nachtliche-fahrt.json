@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-kinkel-op16-2-nachtliche-fahrt",
+  "name": "Sechs Lieder, Op. 16, No. 2 Nächtliche Fahrt",
+  "popularity": 6,
+  "verification": "curated",
+  "work": "Nächtliche Fahrt, Op. 16 No. 2",
+  "composer": "Johanna Kinkel",
+  "description": "A song for voice and piano setting the composer's own German poem, about a night journey. Suits recitals and voice study.",
+  "sourceNote": "Nächtliche Fahrt, Op. 16 No. 2. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Kinkel,_Johanna/6_Lieder,_Op.16/2_Nächtliche_Fahrt/lc6571960.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/kinkel-op16-2-nachtliche-fahrt.gladmusic"
+}

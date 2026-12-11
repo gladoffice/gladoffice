@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-chausson-derniere-feuille-op2-4",
+  "name": "Sept mélodies, Op. 2, No. 4 La dernière feuille",
+  "popularity": 14,
+  "verification": "curated",
+  "work": "Sept mélodies, Op. 2, No. 4 La dernière feuille",
+  "composer": "Ernest Chausson",
+  "description": "A French mélodie for voice and piano on a poem by Théophile Gautier, the fourth of a set of seven. Suits recital listening and song study.",
+  "sourceNote": "Sept mélodies, Op. 2, No. 4 La dernière feuille. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Chausson,_Ernest/7_Mélodies,_Op.2/4_La_dernière_feuille/lc5077675.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/chausson-derniere-feuille-op2-4.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schroeter-lieder-2-aufmunterung-zur-freude",
+  "name": "25 Lieder, No. 2 Aufmunterung zur Freude",
+  "popularity": 4,
+  "verification": "curated",
+  "work": "25 Lieder, No. 2 Aufmunterung zur Freude",
+  "composer": "Corona Schröter",
+  "description": "A short, cheerful song for voice and piano setting Ludwig Hölty's poem in German. Suited to song study.",
+  "sourceNote": "25 Lieder, No. 2 Aufmunterung zur Freude. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Schröter,_Corona/25_Lieder/02_Aufmunterung_zur_Freude/lc6017336.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/schroeter-lieder-2-aufmunterung-zur-freude.gladmusic"
+}

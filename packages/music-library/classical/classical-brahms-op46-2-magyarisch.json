@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-op46-2-magyarisch",
+  "name": "4 Gesänge, Op. 46, No. 2 Magyarisch",
+  "popularity": 26,
+  "verification": "curated",
+  "work": "Magyarisch, 4 Gesänge, Op. 46, No. 2",
+  "composer": "Johannes Brahms",
+  "description": "A German art song for voice and piano, setting a poem by Georg Friedrich Daumer. For recital listening or voice study.",
+  "sourceNote": "Magyarisch, 4 Gesänge, Op. 46, No. 2. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Brahms,_Johannes/4_Gesänge,_Op.46/2_Magyarisch/lc5071668.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/brahms-op46-2-magyarisch.gladmusic"
+}

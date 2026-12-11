@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-boccherini-quartet-g213-3",
+  "name": "String Quartet in A major, G. 213 (Op. 39), III Grave",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "String Quartet in A major, G. 213 (Op. 39), III Grave",
+  "composer": "Luigi Boccherini",
+  "description": "A slow movement of a string quartet for two violins, viola and cello, marked Grave. A short, serious piece for quiet listening.",
+  "sourceNote": "String Quartet in A major, G. 213 (Op. 39), III Grave. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Boccherini,_Luigi/String_Quartet_in_A_major,_G.213_(Op.39)/sq8454356.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/boccherini-quartet-g213-3.gladmusic"
+}

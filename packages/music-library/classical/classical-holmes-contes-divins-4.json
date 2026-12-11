@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-holmes-contes-divins-4",
+  "name": "Contes divins, No. 4 La Belle Madeleine",
+  "popularity": 3,
+  "verification": "curated",
+  "work": "Contes divins, No. 4 La Belle Madeleine",
+  "composer": "Augusta Holmès",
+  "description": "A French art song for voice and piano, the fourth of a set of Contes divins. Expressive and lyrical, for recital-style listening.",
+  "sourceNote": "Contes divins, No. 4 La Belle Madeleine. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Holmès,_Augusta_Mary_Anne/Contes_divins/4_La_Belle_Madeleine/lc5925129.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/holmes-contes-divins-4.gladmusic"
+}

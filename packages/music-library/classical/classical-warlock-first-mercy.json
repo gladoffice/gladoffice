@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-warlock-first-mercy",
+  "name": "The First Mercy",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "The First Mercy, song for voice and piano",
+  "composer": "Peter Warlock",
+  "description": "A song for voice and piano in English, expressive and restrained. Good for listening or recital study.",
+  "sourceNote": "The First Mercy, song for voice and piano. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Warlock,_Peter/Songs/09_The_First_Mercy/lc6198815.mxl (CC0).",
+  "style": "early-20th-century",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/warlock-first-mercy.gladmusic"
+}

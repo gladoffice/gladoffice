@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-hensel-erwin-op7-2",
+  "name": "Erwin, Op. 7 No. 2",
+  "popularity": 10,
+  "verification": "curated",
+  "work": "Erwin, Op. 7 No. 2",
+  "composer": "Fanny Hensel",
+  "description": "A song for voice and piano to a poem by Johann Wolfgang von Goethe, sung in German. Dramatic and brief; suits recital study.",
+  "sourceNote": "Erwin, Op. 7 No. 2. Gesang Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Hensel,_Fanny/6_Lieder,_Op.7/2_Erwin/lc5987806.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/hensel-erwin-op7-2.gladmusic"
+}

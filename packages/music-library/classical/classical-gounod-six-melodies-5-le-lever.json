@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-gounod-six-melodies-5-le-lever",
+  "name": "6 Mélodies, No. 5 Le lever",
+  "popularity": 6,
+  "verification": "curated",
+  "work": "Le lever — 6 Mélodies, No. 5",
+  "composer": "Charles Gounod",
+  "description": "A French song (mélodie) for voice and piano, to a poem by Alfred de Musset. Expressive and flowing; suits recital study.",
+  "sourceNote": "Le lever — 6 Mélodies, No. 5. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Gounod,_Charles/6_Mélodies/5_Le_lever/lc5163799.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/gounod-six-melodies-5-le-lever.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-czerny-waltz-op32-1",
+  "name": "Waltz, Op. 32 No. 1",
+  "popularity": 4,
+  "verification": "single-source",
+  "work": "Waltz, Op. 32, No. 1",
+  "composer": "Carl Czerny",
+  "description": "",
+  "sourceNote": "Waltz, Op. 32, No. 1. Piano 1, Piano 2. From PDMX v9 / MuseScore 6247814; Carl Czerny - Waltz Op. 32 No. 1; archive mxl/15/49/QmXVhoZ4GrmhcGoGwzuPatZXTnqEqLxe5eYhdfpTVSqnZM.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/czerny-waltz-op32-1.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-lehmann-songs-of-love-and-spring-5",
+  "name": "Songs of Love and Spring, No. 5 Disturb It Not",
+  "popularity": 10,
+  "verification": "curated",
+  "work": "Disturb It Not, Songs of Love and Spring, No. 5",
+  "composer": "Liza Lehmann",
+  "description": "A English art song for contralto and piano, setting a poem by Emanuel Geibel. For recital listening or voice study.",
+  "sourceNote": "Disturb It Not, Songs of Love and Spring, No. 5. Contralto, Piano 1, Piano 2. From OpenScore Lieder; scores/Lehmann,_Liza/Songs_of_Love_and_Spring/05_Disturb_It_Not/lc6761038.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/lehmann-songs-of-love-and-spring-5.gladmusic"
+}

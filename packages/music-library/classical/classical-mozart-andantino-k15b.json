@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mozart-andantino-k15b",
+  "name": "Andantino in C major, K. 15b",
+  "popularity": 12,
+  "verification": "single-source",
+  "work": "Andantino in C major, K. 15b",
+  "composer": "Wolfgang Amadeus Mozart",
+  "description": "",
+  "sourceNote": "Andantino in C major, K. 15b. Piano 1, Piano 2. From PDMX v9 / MuseScore 6204214; W.A. Mozart - Andantino in C K. 15b; archive mxl/3/33/QmdnQPtZH7qFdP6V42y16AGzuZpmsis99tgQjKaA4jd6Ke.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/mozart-andantino-k15b.gladmusic"
+}

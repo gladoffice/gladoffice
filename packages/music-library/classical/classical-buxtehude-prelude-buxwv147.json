@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-buxtehude-prelude-buxwv147",
+  "name": "Prelude in G major, BuxWV 147",
+  "popularity": 12,
+  "verification": "single-source",
+  "work": "Prelude in G major, BuxWV 147",
+  "composer": "Dietrich Buxtehude",
+  "description": "",
+  "sourceNote": "Prelude in G major, BuxWV 147. Manuels Pedale 1, Manuels Pedale 2, Manuels Pedale 3. From PDMX v9 / MuseScore 5711254; Buxtehude - Prelude in G Major. BuxWV 147. {Professional production score.}; archive mxl/2/1/Qmc2hGoTZJPjQXsbfzvq8YUkc9iN9uUqB4NYbMJfX9AuBH.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/buxtehude-prelude-buxwv147.gladmusic"
+}

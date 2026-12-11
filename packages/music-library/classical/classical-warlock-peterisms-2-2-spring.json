@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-warlock-peterisms-2-2-spring",
+  "name": "Peterisms, Set 2, No. 2 Spring",
+  "popularity": 6,
+  "verification": "curated",
+  "work": "Peterisms, Set 2, No. 2 Spring",
+  "composer": "Peter Warlock",
+  "description": "A bright song for voice and piano in English to words by Thomas Nashe, welcoming spring. Good for listening or recital study.",
+  "sourceNote": "Peterisms, Set 2, No. 2 Spring. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Warlock,_Peter/Peterisms,_Set_2/2_Spring/lc6447825.mxl (CC0).",
+  "style": "early-20th-century",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/warlock-peterisms-2-2-spring.gladmusic"
+}

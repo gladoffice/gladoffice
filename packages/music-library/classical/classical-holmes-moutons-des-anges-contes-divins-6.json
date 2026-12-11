@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-holmes-moutons-des-anges-contes-divins-6",
+  "name": "Les moutons des anges, Contes divins No. 6",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "Les moutons des anges, Contes divins No. 6",
+  "composer": "Augusta Holmès",
+  "description": "A French art song for voice and piano, from a set titled Contes divins. Suits recitals and voice study.",
+  "sourceNote": "Les moutons des anges, Contes divins No. 6. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Holmès,_Augusta_Mary_Anne/Contes_divins/6_Les_moutons_des_anges/lc5905808.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/holmes-moutons-des-anges-contes-divins-6.gladmusic"
+}

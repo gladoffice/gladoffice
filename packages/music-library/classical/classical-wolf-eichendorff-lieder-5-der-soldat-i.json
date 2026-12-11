@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-wolf-eichendorff-lieder-5-der-soldat-i",
+  "name": "Eichendorff-Lieder, No. 5 Der Soldat I",
+  "popularity": 14,
+  "verification": "curated",
+  "work": "Eichendorff-Lieder, No. 5 Der Soldat I",
+  "composer": "Hugo Wolf",
+  "description": "A German song for voice and piano to words by Joseph von Eichendorff. Suited to recital listening or voice study.",
+  "sourceNote": "Eichendorff-Lieder, No. 5 Der Soldat I. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Wolf,_Hugo/Eichendorff-Lieder/05_Der_Soldat_I/lc5024898.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/wolf-eichendorff-lieder-5-der-soldat-i.gladmusic"
+}

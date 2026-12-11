@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mayer-quartet-d-major-2",
+  "name": "String Quartet in D major, II Un poco adagio",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "String Quartet in D major, II Un poco adagio",
+  "composer": "Emilie Mayer",
+  "description": "A slow movement for string quartet, marked Un poco adagio, with two violins, viola and cello. Suits quiet chamber-music listening.",
+  "sourceNote": "String Quartet in D major, II Un poco adagio. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Mayer,_Emilie/String_Quartet_in_D_Major/sq7588853.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/mayer-quartet-d-major-2.gladmusic"
+}

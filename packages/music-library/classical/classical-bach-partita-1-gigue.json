@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-partita-1-gigue",
+  "name": "Partita No. 1, BWV 825, VI Gigue",
+  "popularity": 30,
+  "verification": "single-source",
+  "work": "Partita No. 1 in B-flat major, BWV 825, VI Gigue",
+  "composer": "Johann Sebastian Bach",
+  "description": "A quick, bouncing gigue for solo keyboard in two voices, with lively hand-crossing figures. Good for energetic, playful or study use.",
+  "sourceNote": "Partita No. 1 in B-flat major, BWV 825, VI Gigue. Piano 1, Piano 2. From PDMX v9 / MuseScore 5576797; Bach - Partita I: Gigue; archive mxl/0/19/QmafPBQYfz8zoU9tj2yLDf54sfHMR3DcqD4oNWT9WtsJqH.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/bach-partita-1-gigue.gladmusic"
+}

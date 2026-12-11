@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-giuliani-divertimento-op78-5",
+  "name": "Divertimento, Op. 78 No. 5, Allegretto",
+  "popularity": 8,
+  "verification": "single-source",
+  "work": "Divertimento, Op. 78 No. 5, Allegretto",
+  "composer": "Mauro Giuliani",
+  "description": "",
+  "sourceNote": "Divertimento, Op. 78 No. 5, Allegretto. Guitar 1, Guitar 2. From PDMX v9 / MuseScore 5179640; Giuliani - Op 78 - n5 Allegretto; archive mxl/14/44/QmWtAZy9s5fcVwL2rqfT1Nio5HENPme2v684VbnkaRv33X.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/giuliani-divertimento-op78-5.gladmusic"
+}

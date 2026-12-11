@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-grandval-nouvelles-melodies-2",
+  "name": "6 Nouvelles mélodies, No. 2 Si tu m'aimais!",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "Si tu m'aimais!, 6 Nouvelles mélodies, No. 2",
+  "composer": "Clémence de Grandval",
+  "description": "A French art song for voice and piano, setting a poem by Charles Reynaud. For recital listening or voice study.",
+  "sourceNote": "Si tu m'aimais!, 6 Nouvelles mélodies, No. 2. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Grandval,_Clémence_de/6_Nouvelles_mélodies/2_Si_tu_m’aimais!/lc6613436.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/grandval-nouvelles-melodies-2.gladmusic"
+}

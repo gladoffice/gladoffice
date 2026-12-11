@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-wolf-morike-lieder-9-nimmersatte-liebe",
+  "name": "Mörike-Lieder, No. 9 Nimmersatte Liebe",
+  "popularity": 25,
+  "verification": "curated",
+  "work": "Nimmersatte Liebe — Mörike-Lieder, No. 9",
+  "composer": "Hugo Wolf",
+  "description": "A song for voice and piano from the Mörike-Lieder, a lively, humorous setting of a poem by Eduard Mörike, sung in German.",
+  "sourceNote": "Nimmersatte Liebe — Mörike-Lieder, No. 9. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Wolf,_Hugo/Mörike-Lieder/09_Nimmersatte_Liebe/lc4945954.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/wolf-morike-lieder-9-nimmersatte-liebe.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-zumsteeg-op4-2-morgenfreude",
+  "name": "6 Lieder, Op. 4, No. 2 Morgenfreude",
+  "popularity": 4,
+  "verification": "curated",
+  "work": "6 Lieder, Op. 4, No. 2 Morgenfreude",
+  "composer": "Emilie Zumsteeg",
+  "description": "A short, cheerful song for voice and piano in German to words by Theodor Körner, a greeting to the morning. Good for listening or recital study.",
+  "sourceNote": "6 Lieder, Op. 4, No. 2 Morgenfreude. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Zumsteeg,_Emilie/6_Lieder,_Op.4/2_Morgenfreude/lc6160298.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/zumsteeg-op4-2-morgenfreude.gladmusic"
+}

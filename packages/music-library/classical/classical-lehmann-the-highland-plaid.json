@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-lehmann-the-highland-plaid",
+  "name": "The Highland Plaid",
+  "popularity": 3,
+  "verification": "curated",
+  "work": "The Highland Plaid",
+  "composer": "Amelia Lehmann",
+  "description": "An English-language song for voice and piano on a poem by Robert Tannahill. Suited to song study and parlour-song listening.",
+  "sourceNote": "The Highland Plaid. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Lehmann,_Amelia/_/The_Highland_Plaid/lc6644955.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/lehmann-the-highland-plaid.gladmusic"
+}

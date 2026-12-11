@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-op47-2-liebesglut",
+  "name": "Fünf Lieder, Op. 47, No. 2 Liebesglut",
+  "popularity": 12,
+  "verification": "curated",
+  "work": "Fünf Lieder, Op. 47, No. 2 Liebesglut",
+  "composer": "Johannes Brahms",
+  "description": "A German song for voice and piano to words by Georg Friedrich Daumer. Suited to recital listening or voice study.",
+  "sourceNote": "Fünf Lieder, Op. 47, No. 2 Liebesglut. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Brahms,_Johannes/5_Lieder,_Op.47/2_Liebesglut/lc4946175.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/brahms-op47-2-liebesglut.gladmusic"
+}

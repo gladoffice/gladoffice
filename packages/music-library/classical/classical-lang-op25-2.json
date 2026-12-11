@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-lang-op25-2",
+  "name": "6 Lieder, Op. 25, No. 2 Winterseufzer",
+  "popularity": 5,
+  "verification": "curated",
+  "work": "6 Lieder, Op. 25, No. 2 Winterseufzer",
+  "composer": "Josephine Lang",
+  "description": "A romantic Lied for voice and piano setting August von Platen's German poem, with the sung text kept. Suits song recitals and voice study.",
+  "sourceNote": "6 Lieder, Op. 25, No. 2 Winterseufzer. Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Lang,_Josephine/6_Lieder,_Op.25/2_Winterseufzer/lc5105228.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/lang-op25-2.gladmusic"
+}

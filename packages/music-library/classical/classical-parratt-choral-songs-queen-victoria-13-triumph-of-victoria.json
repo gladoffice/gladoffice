@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-parratt-choral-songs-queen-victoria-13-triumph-of-victoria",
+  "name": "Choral Songs in Honour of Her Majesty Queen Victoria, No. 13 The Triumph of Victoria",
+  "popularity": 3,
+  "verification": "curated",
+  "work": "Choral Songs in Honour of Her Majesty Queen Victoria, No. 13 The Triumph of Victoria",
+  "composer": "Walter Parratt",
+  "description": "An English choral song for five voices, with a piano part for practice only. Suited to choral listening.",
+  "sourceNote": "Choral Songs in Honour of Her Majesty Queen Victoria, No. 13 The Triumph of Victoria. Soprano I, Soprano II, Alto, Tenor, Bass, Piano for practice only 1, Piano for practice only 2. From OpenScore Lieder; scores/Parratt,_Walter/Choral_Songs_in_Honour_of_Her_Majesty_Queen_Victoria/13_The_Triumph_of_Victoria/lc6690090.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/parratt-choral-songs-queen-victoria-13-triumph-of-victoria.gladmusic"
+}

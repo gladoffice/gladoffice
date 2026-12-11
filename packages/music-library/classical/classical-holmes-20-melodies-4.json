@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-holmes-20-melodies-4",
+  "name": "20 Mélodies, No. 4 En chemin",
+  "popularity": 3,
+  "verification": "curated",
+  "work": "20 Mélodies, No. 4 En chemin",
+  "composer": "Augusta Holmès",
+  "description": "A French art song for voice and piano, “En chemin” (On the Way), from a collection of twenty mélodies. Flowing and lyrical, suited to quiet listening.",
+  "sourceNote": "20 Mélodies, No. 4 En chemin. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Holmès,_Augusta_Mary_Anne/20_Mélodies/04_En_chemin/lc5855050.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/holmes-20-melodies-4.gladmusic"
+}

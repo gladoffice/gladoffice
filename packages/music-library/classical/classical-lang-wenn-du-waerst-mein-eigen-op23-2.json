@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-lang-wenn-du-waerst-mein-eigen-op23-2",
+  "name": "Wenn du wärst mein eigen, Op. 23 No. 2",
+  "popularity": 10,
+  "verification": "curated",
+  "work": "Wenn du wärst mein eigen, Op. 23 No. 2",
+  "composer": "Josephine Lang",
+  "description": "A German song for voice and piano on a poem by Ida Hahn-Hahn, from a set of three songs. Suits recitals and voice study.",
+  "sourceNote": "Wenn du wärst mein eigen, Op. 23 No. 2. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Lang,_Josephine/3_Lieder,_Op.23/2_Wenn_du_wärst_mein_eigen/lc6009759.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/lang-wenn-du-waerst-mein-eigen-op23-2.gladmusic"
+}

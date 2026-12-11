@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-op14-4-ein-sonett",
+  "name": "Acht Lieder und Romanzen, Op. 14, No. 4 Ein Sonett",
+  "popularity": 10,
+  "verification": "curated",
+  "work": "Acht Lieder und Romanzen, Op. 14, No. 4 Ein Sonett",
+  "composer": "Johannes Brahms",
+  "description": "A German song for voice and piano, text anonymous or traditional. Suited to recital listening or voice study.",
+  "sourceNote": "Acht Lieder und Romanzen, Op. 14, No. 4 Ein Sonett. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Brahms,_Johannes/8_Lieder_and_Romances,_Op.14/4_Ein_Sonett/lc5725144.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/brahms-op14-4-ein-sonett.gladmusic"
+}

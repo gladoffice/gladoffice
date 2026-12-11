@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mendelssohn-quartet-op44-2-3",
+  "name": "String Quartet No. 4 in E minor, Op. 44 No. 2, III Andante",
+  "popularity": 14,
+  "verification": "curated",
+  "work": "String Quartet No. 4 in E minor, Op. 44 No. 2, III Andante",
+  "composer": "Felix Mendelssohn",
+  "description": "A songful Andante for two violins, viola and cello, to be played flowing and never dragged. Warm and lyrical, suited to quiet listening.",
+  "sourceNote": "String Quartet No. 4 in E minor, Op. 44 No. 2, III Andante. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Mendelssohn,_Felix/String_Quartet_No.4_in_E_minor,_Op.44_No.2/sq8623643.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/mendelssohn-quartet-op44-2-3.gladmusic"
+}

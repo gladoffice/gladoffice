@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-op57-3-es-traumte-mir",
+  "name": "8 Lieder und Gesänge, Op. 57, No. 3 Es träumte mir",
+  "popularity": 20,
+  "verification": "curated",
+  "work": "8 Lieder und Gesänge, Op. 57, No. 3 Es träumte mir",
+  "composer": "Johannes Brahms",
+  "description": "A song for voice and piano in German to words by Georg Friedrich Daumer, tender and dreamlike. Good for listening or recital study.",
+  "sourceNote": "8 Lieder und Gesänge, Op. 57, No. 3 Es träumte mir. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Brahms,_Johannes/8_Lieder_und_Gesänge,_Op.57/3_Es_träumte_mir/lc5071686.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/brahms-op57-3-es-traumte-mir.gladmusic"
+}

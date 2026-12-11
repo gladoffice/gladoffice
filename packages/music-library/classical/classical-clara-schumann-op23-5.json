@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-clara-schumann-op23-5",
+  "name": "Sechs Lieder, Op. 23, No. 5 Das ist ein Tag, der klingen mag",
+  "popularity": 6,
+  "verification": "curated",
+  "work": "Sechs Lieder, Op. 23, No. 5 Das ist ein Tag, der klingen mag",
+  "composer": "Clara Schumann",
+  "description": "A bright German song for voice and piano with an open, ringing melody. Words by Hermann Rollett.",
+  "sourceNote": "Sechs Lieder, Op. 23, No. 5 Das ist ein Tag, der klingen mag. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Schumann,_Clara/6_Lieder,_Op.23/5_Das_ist_ein_Tag,_der_klingen_mag/lc5142714.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/clara-schumann-op23-5.gladmusic"
+}

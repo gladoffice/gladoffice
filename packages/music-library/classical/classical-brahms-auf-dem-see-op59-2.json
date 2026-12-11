@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-auf-dem-see-op59-2",
+  "name": "Auf dem See — 8 Lieder und Gesänge, Op. 59 No. 2",
+  "popularity": 22,
+  "verification": "curated",
+  "work": "Auf dem See, 8 Lieder und Gesänge, Op. 59 No. 2",
+  "composer": "Johannes Brahms",
+  "description": "A German art song for voice and piano on a poem by Karl Joseph Simrock, titled 'On the Lake'. Suited to song study and recital listening.",
+  "sourceNote": "Auf dem See, 8 Lieder und Gesänge, Op. 59 No. 2. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Brahms,_Johannes/8_Lieder_und_Gesänge,_Op.59/2_Auf_dem_See/lc5057985.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/brahms-auf-dem-see-op59-2.gladmusic"
+}

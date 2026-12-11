@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-netzel-op44-2-wunsch",
+  "name": "3 Lieder, Op. 44, No. 2 Wunsch",
+  "popularity": 6,
+  "verification": "curated",
+  "work": "3 Lieder, Op. 44, No. 2 Wunsch",
+  "composer": "Laura Netzel",
+  "description": "A German song for voice and piano on a poem by Robert Reinick, whose title means a wish. Suits song study or quiet listening.",
+  "sourceNote": "3 Lieder, Op. 44, No. 2 Wunsch. Gesang Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Netzel,_Laura/3_Lieder,_Op.44/2_Wunsch/lc6660043.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/netzel-op44-2-wunsch.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mozart-quartet-k169-4",
+  "name": "String Quartet No. 9 in A major, K. 169, IV Rondeau: Allegro",
+  "popularity": 12,
+  "verification": "curated",
+  "work": "String Quartet No. 9 in A major, K. 169, IV Rondeau: Allegro",
+  "composer": "Wolfgang Amadeus Mozart",
+  "description": "A cheerful rondo finale for string quartet in A major, its main theme returning between lively episodes. For listening or quartet study.",
+  "sourceNote": "String Quartet No. 9 in A major, K. 169, IV Rondeau: Allegro. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Mozart,_Wolfgang_Amadeus/String_Quartet_No.9_in_A_major,_K.169/sq26846629.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/mozart-quartet-k169-4.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-holmes-contes-divins-3-le-chemin-du-ciel",
+  "name": "Contes divins, No. 3 Le chemin du ciel",
+  "popularity": 6,
+  "verification": "curated",
+  "work": "Le chemin du ciel — Contes divins, No. 3",
+  "composer": "Augusta Holmès",
+  "description": "A French song (mélodie) for voice and piano from the set Contes divins. Lyrical and devout in tone; suits recital study.",
+  "sourceNote": "Le chemin du ciel — Contes divins, No. 3. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Holmès,_Augusta_Mary_Anne/Contes_divins/3_Le_chemin_du_ciel/lc5904897.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/holmes-contes-divins-3-le-chemin-du-ciel.gladmusic"
+}

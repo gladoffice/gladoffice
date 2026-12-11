@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-kapsberger-figlio-dormi",
+  "name": "Figlio dormi",
+  "popularity": 12,
+  "verification": "single-source",
+  "work": "Figlio dormi, lullaby for voice and basso continuo",
+  "composer": "Johann Hieronymus Kapsberger",
+  "description": "",
+  "sourceNote": "Figlio dormi, lullaby for voice and basso continuo. Soprano, BC 1, BC 2. From PDMX v9 / MuseScore 5752549; Figlio dormi - Giovanni Girolamo Kapsperger; archive mxl/12/39/QmUQ6oM4Wnq997GQPv7YwW35YbCK27mkjgf2o95J44LdAX.mxl (public-domain).",
+  "style": "baroque",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/kapsberger-figlio-dormi.gladmusic"
+}

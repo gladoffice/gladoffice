@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-cornelius-an-bertha-3-in-der-ferne",
+  "name": "An Bertha, Op. 15, No. 3 In der Ferne",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "In der Ferne — An Bertha, Op. 15, No. 3",
+  "composer": "Peter Cornelius",
+  "description": "A song for voice and piano from the An Bertha set, to a poem by the composer, sung in German. Tender and flowing.",
+  "sourceNote": "In der Ferne — An Bertha, Op. 15, No. 3. Gesang Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Cornelius,_Peter/An_Bertha,_Op.15/3_In_der_Ferne/lc5062159.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/cornelius-an-bertha-3-in-der-ferne.gladmusic"
+}

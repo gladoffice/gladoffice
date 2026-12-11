@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-purcell-dido-to-the-hills-and-the-vales",
+  "name": "To the Hills and the Vales — Dido and Aeneas, Z. 626",
+  "popularity": 20,
+  "verification": "single-source",
+  "work": "Dido and Aeneas, Z. 626, Chorus: To the hills and the vales",
+  "composer": "Henry Purcell",
+  "description": "",
+  "sourceNote": "Dido and Aeneas, Z. 626, Chorus: To the hills and the vales. Vl 1, Vl 2, Bratsj, S, A, T, B, Cello, Cembalo, Harpsichord 1, Cembalo, Harpsichord 2. From PDMX v9 / MuseScore 4320106; DA2017 12 Chorus - To the hills and the vales; archive mxl/7/48/QmPvaWJxiX8kBk5gjQWsPiNxM5FmTvPfJbEYW4LgSzguob.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/purcell-dido-to-the-hills-and-the-vales.gladmusic"
+}

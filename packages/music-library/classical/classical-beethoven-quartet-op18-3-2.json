@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-beethoven-quartet-op18-3-2",
+  "name": "String Quartet No. 3 in D major, Op. 18 No. 3, II Andante con moto",
+  "popularity": 20,
+  "verification": "curated",
+  "work": "String Quartet No. 3 in D major, Op. 18 No. 3, II Andante con moto",
+  "composer": "Ludwig van Beethoven",
+  "description": "An Andante con moto movement for string quartet, at a flowing walking pace. Good for study or a calm background.",
+  "sourceNote": "String Quartet No. 3 in D major, Op. 18 No. 3, II Andante con moto. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Beethoven,_Ludwig_van/String_Quartet_No.3,_Op.18_No.3/sq8907120.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/beethoven-quartet-op18-3-2.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-reichardt-gesaenge-7-volkslied",
+  "name": "12 Gesänge, No. 7 Volkslied",
+  "popularity": 4,
+  "verification": "curated",
+  "work": "12 Gesänge, No. 7 Volkslied",
+  "composer": "Louise Reichardt",
+  "description": "A very short, simple folk-style song for voice and piano on a text from the Wunderhorn collection. Suited to song study.",
+  "sourceNote": "12 Gesänge, No. 7 Volkslied. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Reichardt,_Louise/12_Gesänge/07_Volkslied/lc5001925.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/reichardt-gesaenge-7-volkslied.gladmusic"
+}

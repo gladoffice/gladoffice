@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-dittersdorf-quartet-kr191-1",
+  "name": "String Quartet in D major, Kr. 191, I Moderato",
+  "popularity": 4,
+  "verification": "curated",
+  "work": "String Quartet in D major, Kr. 191, I Moderato",
+  "composer": "Karl Ditters von Dittersdorf",
+  "description": "The opening Moderato of a classical string quartet in D major, easy-going and tuneful. Suits chamber music listening.",
+  "sourceNote": "String Quartet in D major, Kr. 191, I Moderato. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Dittersdorf,_Carl_Ditters_von/String_Quartet_in_D_major,_Kr.191/sq27449398.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/dittersdorf-quartet-kr191-1.gladmusic"
+}

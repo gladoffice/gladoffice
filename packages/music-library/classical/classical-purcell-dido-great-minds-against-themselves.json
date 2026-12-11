@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-purcell-dido-great-minds-against-themselves",
+  "name": "Great Minds Against Themselves Conspire — Dido and Aeneas, Z. 626",
+  "popularity": 18,
+  "verification": "single-source",
+  "work": "Dido and Aeneas, Z. 626, Chorus: Great minds against themselves conspire",
+  "composer": "Henry Purcell",
+  "description": "",
+  "sourceNote": "Dido and Aeneas, Z. 626, Chorus: Great minds against themselves conspire. Vl 1, Vl 2, Bratsj, S, A, T, B, Vcl, Cembalo, Harpsichord, Cembalo,. From PDMX v9 / MuseScore 4320606; DA2017 36 Chorus - Great minds against themselves conspire; archive mxl/8/0/QmQ1cEvHeEGq7gaE8dz51csU5Rw5jDSGX5dvDfCizJaqT2.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/purcell-dido-great-minds-against-themselves.gladmusic"
+}

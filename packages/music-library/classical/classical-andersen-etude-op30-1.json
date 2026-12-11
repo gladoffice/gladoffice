@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-andersen-etude-op30-1",
+  "name": "Étude, Op. 30 No. 1",
+  "popularity": 14,
+  "verification": "single-source",
+  "work": "Étude, Op. 30 No. 1",
+  "composer": "Joachim Andersen",
+  "description": "",
+  "sourceNote": "Étude, Op. 30 No. 1. Flûte. From PDMX v9 / MuseScore 6183535; Joachim Andersen Étude op. 30 no 1; archive mxl/0/29/QmaKcsYhbTp4zyh9JJMHdXCxMWFgQDR7VAf3MP9h2BX6hh.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/andersen-etude-op30-1.gladmusic"
+}

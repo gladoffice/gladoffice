@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-holmes-20-melodies-18",
+  "name": "20 Mélodies, No. 18 Toujours elle!",
+  "popularity": 3,
+  "verification": "curated",
+  "work": "20 Mélodies, No. 18 Toujours elle!",
+  "composer": "Augusta Holmès",
+  "description": "A French song for voice and piano, the eighteenth of a set of twenty mélodies. Suits recital listening and song study.",
+  "sourceNote": "20 Mélodies, No. 18 Toujours elle!. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Holmès,_Augusta_Mary_Anne/20_Mélodies/18_Toujours_elle!/lc5991526.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/holmes-20-melodies-18.gladmusic"
+}

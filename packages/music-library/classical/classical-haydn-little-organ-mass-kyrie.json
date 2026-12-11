@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-haydn-little-organ-mass-kyrie",
+  "name": "Little Organ Mass — Missa brevis Sancti Joannis de Deo, Hob. XXII:7, I Kyrie",
+  "popularity": 22,
+  "verification": "single-source",
+  "work": "Missa brevis Sancti Joannis de Deo, Hob. XXII:7, I Kyrie",
+  "composer": "Joseph Haydn",
+  "description": "The opening Kyrie of a short mass for four voices, two violins and organ with bass. Calm, devotional and compact; suits choral study or quiet listening.",
+  "sourceNote": "Missa brevis Sancti Joannis de Deo, Hob. XXII:7, I Kyrie. Violin 1, Violin 2, Soprano, Alto, Tenor, Bass, Organo Violoncello e Basso. From PDMX v9 / MuseScore 5700677; Missa brevis Sancti 01 Kyrie J. Haydn; archive mxl/5/6/Qmf7PD5gCWhPgrzVAhaUueVHdB6yFDZ6xNqQZjNyNeTbYE.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/haydn-little-organ-mass-kyrie.gladmusic"
+}

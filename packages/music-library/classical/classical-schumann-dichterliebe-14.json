@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schumann-dichterliebe-14",
+  "name": "Dichterliebe, Op. 48, No. 14 Allnächtlich im Traume",
+  "popularity": 22,
+  "verification": "curated",
+  "work": "Dichterliebe, Op. 48, No. 14 Allnächtlich im Traume",
+  "composer": "Robert Schumann",
+  "description": "A song for voice and piano from a German cycle on poems by Heinrich Heine. Suits focused listening and song study.",
+  "sourceNote": "Dichterliebe, Op. 48, No. 14 Allnächtlich im Traume. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Schumann,_Robert/Dichterliebe,_Op.48/14_Allnächtlich_im_Traume/lc4978397.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/schumann-dichterliebe-14.gladmusic"
+}

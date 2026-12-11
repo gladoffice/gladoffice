@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-weber-ich-sah-ein-roschen",
+  "name": "Ich sah ein Röschen am Wege stehn",
+  "popularity": 3,
+  "verification": "single-source",
+  "work": "Ich sah ein Röschen am Wege stehn (song for voice and piano)",
+  "composer": "Carl Maria von Weber",
+  "description": "",
+  "sourceNote": "Ich sah ein Röschen am Wege stehn (song for voice and piano). Stimme, Klavier 1, Klavier 2. From PDMX v9 / MuseScore 4788524; Ich sah ein Röschen am Wege stehn.; archive mxl/15/52/QmXxi7V2YiPhGr7TfWWAFtv8A9XCoP8YSge9XT9ww19GLG.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/weber-ich-sah-ein-roschen.gladmusic"
+}

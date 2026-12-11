@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-viardot-six-melodies-3-ici-bas-tous-les-lilas-meurent",
+  "name": "6 Mélodies, No. 3 Ici-bas tous les lilas meurent",
+  "popularity": 14,
+  "verification": "curated",
+  "work": "Ici-bas tous les lilas meurent — 6 Mélodies, No. 3",
+  "composer": "Pauline Viardot",
+  "description": "A French song (mélodie) for voice and piano, to a poem by Sully Prudhomme. Wistful and flowing; suits recital study.",
+  "sourceNote": "Ici-bas tous les lilas meurent — 6 Mélodies, No. 3. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Viardot,_Pauline/6_Mélodies,_VWV_1133-11371176/3_Ici-bas_tous_les_lilas_meurent,_VWV_1176/lc5979580.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/viardot-six-melodies-3-ici-bas-tous-les-lilas-meurent.gladmusic"
+}

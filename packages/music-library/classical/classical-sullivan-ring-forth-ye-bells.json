@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-sullivan-ring-forth-ye-bells",
+  "name": "Ring Forth, Ye Bells",
+  "popularity": 6,
+  "verification": "single-source",
+  "work": "Ring Forth, Ye Bells (SATB and piano)",
+  "composer": "Arthur Sullivan",
+  "description": "",
+  "sourceNote": "Ring Forth, Ye Bells (SATB and piano). Soprano, Alto, Tenor, Bass, Piano 1, Piano 2. From PDMX v9 / MuseScore 5254431; Ring forth ye Bells - SATB Sullivan; archive mxl/17/15/QmZdp5B7LJV3HPAoXrBK89ZdRc45TFKiXAmQfHRZAk7NBN.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/sullivan-ring-forth-ye-bells.gladmusic"
+}

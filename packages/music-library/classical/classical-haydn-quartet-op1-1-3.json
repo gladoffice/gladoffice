@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-haydn-quartet-op1-1-3",
+  "name": "La Chasse Quartet — String Quartet in B-flat major, Op. 1 No. 1, III Adagio",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "String Quartet in B-flat major, Op. 1 No. 1, III Adagio",
+  "composer": "Joseph Haydn",
+  "description": "A brief, songful Adagio for two violins, viola and cello. Calm and gentle, a quiet moment of the quartet.",
+  "sourceNote": "String Quartet in B-flat major, Op. 1 No. 1, III Adagio. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Haydn,_Joseph/String_Quartet_in_B-flat_major_(“La_Chasse”),_Hob._III1,_Op.1_No.1/sq8461409.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/haydn-quartet-op1-1-3.gladmusic"
+}

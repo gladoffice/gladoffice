@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mendelssohn-frohe-wandersmann",
+  "name": "Der frohe Wandersmann",
+  "popularity": 12,
+  "verification": "single-source",
+  "work": "Der frohe Wandersmann, part-song for male voices",
+  "composer": "Felix Mendelssohn",
+  "description": "",
+  "sourceNote": "Der frohe Wandersmann, part-song for male voices. Tenor 1, Tenor 2, Baryton, Bass. From PDMX v9 / MuseScore 6088861; Der frohe Wandersmann; archive mxl/16/24/QmYHnHmbnxo5kaUU3T2F2ePkpY1TdzS8kbvpugMposu1v1.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/mendelssohn-frohe-wandersmann.gladmusic"
+}

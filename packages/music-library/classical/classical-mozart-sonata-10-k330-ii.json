@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mozart-sonata-10-k330-ii",
+  "name": "Piano Sonata No. 10 in C major, K. 330, II Andante cantabile",
+  "popularity": 48,
+  "verification": "single-source",
+  "work": "Piano Sonata No. 10 in C major, K. 330, II Andante cantabile",
+  "composer": "Wolfgang Amadeus Mozart",
+  "description": "A flowing, songlike slow movement from a classical piano sonata in C major. Good for piano study or calm background listening.",
+  "sourceNote": "Piano Sonata No. 10 in C major, K. 330, II Andante cantabile. Piano 1, Piano 2. From PDMX v9 / MuseScore 5646136; Sonate in C KV 330-2 Andante; archive mxl/1/22/QmbGDZ94FehXeimC3oW3rxhdCW9ahAyfW17hXkH5RiXxnT.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/mozart-sonata-10-k330-ii.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schumann-myrthen-22-niemand",
+  "name": "Myrthen, Op. 25, No. 22 Niemand",
+  "popularity": 14,
+  "verification": "curated",
+  "work": "Myrthen, Op. 25, No. 22 Niemand",
+  "composer": "Robert Schumann",
+  "description": "A cheerful short German song for voice and piano from Myrthen, bright and playful. Words by Wilhelm Gerhard.",
+  "sourceNote": "Myrthen, Op. 25, No. 22 Niemand. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Schumann,_Robert/Myrthen,_Op.25/22_Niemand/lc6980464.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/schumann-myrthen-22-niemand.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-lang-op11-1",
+  "name": "6 Deutsche Lieder, Op. 11, No. 1 Antwort",
+  "popularity": 10,
+  "verification": "curated",
+  "work": "Antwort, 6 Deutsche Lieder, Op. 11, No. 1",
+  "composer": "Josephine Lang",
+  "description": "A German art song for voice and piano, setting a poem by Ludwig Uhland. For recital listening or voice study.",
+  "sourceNote": "Antwort, 6 Deutsche Lieder, Op. 11, No. 1. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Lang,_Josephine/6_Deutsche_Lieder,_Op.11/1_Antwort/lc6577199.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/lang-op11-1.gladmusic"
+}

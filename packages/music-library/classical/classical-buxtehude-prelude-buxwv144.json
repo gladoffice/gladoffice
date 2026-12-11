@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-buxtehude-prelude-buxwv144",
+  "name": "Prelude in F major, BuxWV 144",
+  "popularity": 18,
+  "verification": "single-source",
+  "work": "Prelude in F major, BuxWV 144, for organ",
+  "composer": "Dietrich Buxtehude",
+  "description": "",
+  "sourceNote": "Prelude in F major, BuxWV 144, for organ. Pipe Organ 1, Pipe Organ 2, Pipe Organ 3. From PDMX v9 / MuseScore 5710249; Buxtehude - Prelude in F Major. BuxWV 144. {Professional production score.}; archive mxl/9/5/QmR6341R1WfPWTPyT114bB5baroVuexuCn5GGKpcCaey7h.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/buxtehude-prelude-buxwv144.gladmusic"
+}

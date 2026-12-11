@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-satie-elegie-petites-melodies-1",
+  "name": "Quatre petites mélodies, No. 1 Élégie",
+  "popularity": 18,
+  "verification": "curated",
+  "work": "Quatre petites mélodies, No. 1 Élégie",
+  "composer": "Erik Satie",
+  "description": "A short French art song for voice and piano on a poem by Alphonse de Lamartine, the first of four small songs. Suits recitals and quiet listening.",
+  "sourceNote": "Quatre petites mélodies, No. 1 Élégie. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Satie,_Erik/4_Petites_mélodies/1_Elégie/lc6988229.mxl (CC0).",
+  "style": "early-20th-century",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/satie-elegie-petites-melodies-1.gladmusic"
+}

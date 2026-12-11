@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-buxtehude-toccata-f-buxwv156",
+  "name": "Toccata in F major, BuxWV 156",
+  "popularity": 26,
+  "verification": "single-source",
+  "work": "Toccata in F major, BuxWV 156",
+  "composer": "Dietrich Buxtehude",
+  "description": "",
+  "sourceNote": "Toccata in F major, BuxWV 156. Pipe Organ 1, Pipe Organ 2, Pipe Organ 3. From PDMX v9 / MuseScore 5924212; Buxtehude - Toccata in F Major. BuxWV 156. {Professional production score.}; archive mxl/15/8/QmX9AGDQ8jhMcSxL6wByRtUK59cAL6tSG4EQVAAydBNLS6.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/buxtehude-toccata-f-buxwv156.gladmusic"
+}

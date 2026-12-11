@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-schone-mullerin-19-muller-und-bach",
+  "name": "Die schöne Müllerin, D. 795, No. 19 Der Müller und der Bach",
+  "popularity": 28,
+  "verification": "curated",
+  "work": "Die schöne Müllerin, D. 795, No. 19 Der Müller und der Bach",
+  "composer": "Franz Schubert",
+  "description": "A German song for voice and piano on a poem by Wilhelm Müller, set as a dialogue between a miller and a brook. Suits song study or focused listening.",
+  "sourceNote": "Die schöne Müllerin, D. 795, No. 19 Der Müller und der Bach. Singstimme, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Schubert,_Franz/Die_schöne_Müllerin,_D.795/19_Der_Müller_und_der_Bach/lc4985922.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/schubert-schone-mullerin-19-muller-und-bach.gladmusic"
+}

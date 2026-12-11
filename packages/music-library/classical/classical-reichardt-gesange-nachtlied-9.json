@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-reichardt-gesange-nachtlied-9",
+  "name": "12 Gesänge, No. 9 Der Spinnerin Nachtlied",
+  "popularity": 6,
+  "verification": "curated",
+  "work": "12 Gesänge, No. 9 Der Spinnerin Nachtlied",
+  "composer": "Louise Reichardt",
+  "description": "A short song for voice and piano on a poem by Clemens Brentano, sung in German. Good for song study or quiet listening.",
+  "sourceNote": "12 Gesänge, No. 9 Der Spinnerin Nachtlied. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Reichardt,_Louise/12_Gesänge/09_Der_Spinnerin_Nachtlied/lc5001937.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/reichardt-gesange-nachtlied-9.gladmusic"
+}

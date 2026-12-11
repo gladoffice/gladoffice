@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-holmes-erotylon",
+  "name": "Mélodies pour piano et chant, No. 11 Erôtylon",
+  "popularity": 4,
+  "verification": "curated",
+  "work": "Mélodies pour piano et chant, No. 11 Erôtylon",
+  "composer": "Augusta Holmès",
+  "description": "A French mélodie for voice and piano, words and music by Augusta Holmès, with the sung text kept. Suits song recitals and voice study.",
+  "sourceNote": "Mélodies pour piano et chant, No. 11 Erôtylon. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Holmès,_Augusta_Mary_Anne/Mélodies_pour_piano_et_chant/11_Erôtylon/lc6002429.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/holmes-erotylon.gladmusic"
+}

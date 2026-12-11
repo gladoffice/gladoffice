@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-reichardt-romantische-gesange-7-metastasio-ii",
+  "name": "Zwölf deutsche und italiänische romantische Gesänge, No. 7 Poesia di Metastasio (II)",
+  "popularity": 5,
+  "verification": "curated",
+  "work": "Zwölf deutsche und italiänische romantische Gesänge, No. 7 Poesia di Metastasio (II)",
+  "composer": "Louise Reichardt",
+  "description": "An Italian song for voice and piano to words by Pietro Metastasio. Suited to recital listening or voice study.",
+  "sourceNote": "Zwölf deutsche und italiänische romantische Gesänge, No. 7 Poesia di Metastasio (II). Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Reichardt,_Louise/12_Deutsche_und_Italiänische_Romantische_Gesänge/07_Poesia_di_Metastasio_(II)/lc5101789.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/reichardt-romantische-gesange-7-metastasio-ii.gladmusic"
+}

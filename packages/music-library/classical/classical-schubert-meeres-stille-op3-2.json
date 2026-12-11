@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-meeres-stille-op3-2",
+  "name": "Meeres Stille, Op. 3 No. 2",
+  "popularity": 20,
+  "verification": "curated",
+  "work": "Meeres Stille, Op. 3 No. 2",
+  "composer": "Franz Schubert",
+  "description": "A German song for voice and piano on Goethe’s poem of a windless sea. Hushed and still, with slowly moving piano chords.",
+  "sourceNote": "Meeres Stille, Op. 3 No. 2. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Schubert,_Franz/Op.3/2_Meeres_Stille,_D.215a/lc29244491.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/schubert-meeres-stille-op3-2.gladmusic"
+}

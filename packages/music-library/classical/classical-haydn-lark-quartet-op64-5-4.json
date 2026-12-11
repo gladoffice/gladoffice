@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-haydn-lark-quartet-op64-5-4",
+  "name": "Lark Quartet — String Quartet in D major, Op. 64 No. 5, IV Finale: Vivace",
+  "popularity": 30,
+  "verification": "curated",
+  "work": "Lark Quartet — String Quartet in D major, Op. 64 No. 5, IV Finale: Vivace",
+  "composer": "Joseph Haydn",
+  "description": "A quick finale for string quartet, marked Vivace, driven by a rapid, continuous violin line. Suits chamber-music listening.",
+  "sourceNote": "Lark Quartet — String Quartet in D major, Op. 64 No. 5, IV Finale: Vivace. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Haydn,_Joseph/String_Quartet_in_D_major,_Hob.III63,_Op.64_No.5/sq7284122.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/haydn-lark-quartet-op64-5-4.gladmusic"
+}

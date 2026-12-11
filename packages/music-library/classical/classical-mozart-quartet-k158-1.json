@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mozart-quartet-k158-1",
+  "name": "String Quartet No. 5 in F major, K. 158, I Allegro",
+  "popularity": 10,
+  "verification": "curated",
+  "work": "String Quartet No. 5 in F major, K. 158, I Allegro",
+  "composer": "Wolfgang Amadeus Mozart",
+  "description": "The opening Allegro of an early three-movement string quartet for two violins, viola and cello; bright and quick.",
+  "sourceNote": "String Quartet No. 5 in F major, K. 158, I Allegro. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Mozart,_Wolfgang_Amadeus/String_Quartet_No.5_in_F_major,_K.158/sq22923826.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/mozart-quartet-k158-1.gladmusic"
+}

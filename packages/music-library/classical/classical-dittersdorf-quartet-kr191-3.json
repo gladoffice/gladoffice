@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-dittersdorf-quartet-kr191-3",
+  "name": "String Quartet in D major, Kr. 191, III Finale: Allegro",
+  "popularity": 5,
+  "verification": "curated",
+  "work": "String Quartet in D major, Kr. 191, III Finale: Allegro",
+  "composer": "Karl Ditters von Dittersdorf",
+  "description": "A quick, cheerful finale for string quartet (two violins, viola and cello), in a lively classical style. Suits light, busy or upbeat scenes.",
+  "sourceNote": "String Quartet in D major, Kr. 191, III Finale: Allegro. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Dittersdorf,_Carl_Ditters_von/String_Quartet_in_D_major,_Kr.191/sq27449398.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/dittersdorf-quartet-kr191-3.gladmusic"
+}

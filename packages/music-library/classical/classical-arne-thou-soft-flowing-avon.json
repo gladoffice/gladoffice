@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-arne-thou-soft-flowing-avon",
+  "name": "Thou Soft Flowing Avon",
+  "popularity": 15,
+  "verification": "curated",
+  "work": "Thou Soft Flowing Avon, song for voice and harpsichord",
+  "composer": "Thomas Arne",
+  "description": "An English song for mezzo-soprano and harpsichord on words by David Garrick, flowing and graceful. Suited to recitals and period-style listening.",
+  "sourceNote": "Thou Soft Flowing Avon, song for voice and harpsichord. Mezzo-soprano, Harpsichord 1, Harpsichord 2. From OpenScore Lieder; scores/Arne,_Thomas/_/Thou_Soft_Flowing_Avon/lc28972937.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/arne-thou-soft-flowing-avon.gladmusic"
+}

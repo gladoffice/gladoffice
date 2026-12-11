@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-horrocks-the-cuckoo",
+  "name": "The Cuckoo — song for two voices and piano",
+  "popularity": 5,
+  "verification": "curated",
+  "work": "The Cuckoo, song for two voices and piano",
+  "composer": "Amy Elsie Horrocks",
+  "description": "A song for two voices and piano on a poem by May Byron, sung in English. Light and bright; good for song study or easy listening.",
+  "sourceNote": "The Cuckoo, song for two voices and piano. Voice 1, Voice 2, Piano 1, Piano 2. From OpenScore Lieder; scores/Horrocks,_Amy_Elsie/_/The_Cuckoo/lc6636042.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/horrocks-the-cuckoo.gladmusic"
+}

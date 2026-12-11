@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-op63-7",
+  "name": "9 Lieder und Gesänge, Op. 63, No. 7 Heimweh I",
+  "popularity": 30,
+  "verification": "curated",
+  "work": "9 Lieder und Gesänge, Op. 63, No. 7 Heimweh I",
+  "composer": "Johannes Brahms",
+  "description": "A warm, yearning German art song for solo voice and piano on a poem by Klaus Groth, about homesickness. Suits nostalgic recital-style listening.",
+  "sourceNote": "9 Lieder und Gesänge, Op. 63, No. 7 Heimweh I. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Brahms,_Johannes/9_Lieder_und_Gesänge,_Op.63/7_Heimweh_I/lc5936324.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/brahms-op63-7.gladmusic"
+}

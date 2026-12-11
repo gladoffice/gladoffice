@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-holmes-les-serenades-1-serenade-printaniere",
+  "name": "Les Sérénades, No. 1 Sérénade printanière",
+  "popularity": 4,
+  "verification": "curated",
+  "work": "Sérénade printanière, Les Sérénades, No. 1",
+  "composer": "Augusta Holmès",
+  "description": "A French song (mélodie) for voice and piano, titled 'Spring Serenade'. Suited to song study.",
+  "sourceNote": "Sérénade printanière, Les Sérénades, No. 1. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Holmès,_Augusta_Mary_Anne/Les_Sérénades/1_Sérénade_printanière/lc5001684.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/holmes-les-serenades-1-serenade-printaniere.gladmusic"
+}

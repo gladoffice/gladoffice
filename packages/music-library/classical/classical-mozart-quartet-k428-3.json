@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mozart-quartet-k428-3",
+  "name": "String Quartet No. 16 in E-flat major, K. 428, III Menuetto: Allegro",
+  "popularity": 18,
+  "verification": "curated",
+  "work": "String Quartet No. 16 in E-flat major, K. 428, III Menuetto: Allegro",
+  "composer": "Wolfgang Amadeus Mozart",
+  "description": "A dance-like minuet for string quartet (two violins, viola, cello), marked Allegro. Suits chamber-music listening or study.",
+  "sourceNote": "String Quartet No. 16 in E-flat major, K. 428, III Menuetto: Allegro. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Mozart,_Wolfgang_Amadeus/String_Quartet_No.16_in_E-flat_major,_K.428421b_(Op._10,_No._4)/sq7302710.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/mozart-quartet-k428-3.gladmusic"
+}

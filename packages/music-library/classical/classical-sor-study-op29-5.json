@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-sor-study-op29-5",
+  "name": "Study, Op. 29 No. 5 (Allegro moderato)",
+  "popularity": 22,
+  "verification": "single-source",
+  "work": "Study, Op. 29 No. 5, Allegro moderato",
+  "composer": "Fernando Sor",
+  "description": "",
+  "sourceNote": "Study, Op. 29 No. 5, Allegro moderato. Klassieke gitaar, Nylon Guitar. From PDMX v9 / MuseScore 4915501; Fernando Sor - Opus 29.05 - Allegro Moderato; archive mxl/12/22/QmUGnr5NUskjR7cfFiTt4vn6LwSmhfB7VuFXDrVMottLPQ.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/sor-study-op29-5.gladmusic"
+}

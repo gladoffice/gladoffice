@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-mass-b-minor-et-in-unum-dominum",
+  "name": "Et in unum Dominum — Mass in B minor, BWV 232",
+  "popularity": 20,
+  "verification": "curated",
+  "work": "Mass in B minor, BWV 232, Credo: Et in unum Dominum",
+  "composer": "Johann Sebastian Bach",
+  "description": "A duet for soprano and alto with two oboes d'amore, strings and continuo, the two voices answering each other in close imitation. Good for quiet listening or choral study.",
+  "sourceNote": "Mass in B minor, BWV 232, Credo: Et in unum Dominum. Oboe d’amore 1, Oboe d’amore 2, Violin 1, Violin 2, Viola, Soprano 1 solo, Alto solo, Continuo. From OpenScore Orchestra / Hauptstimme; Bach_BWV.232_12.mxl; CC0 score layer only, textual annotation layers excluded (CC0).",
+  "style": "baroque",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/bach-mass-b-minor-et-in-unum-dominum.gladmusic"
+}

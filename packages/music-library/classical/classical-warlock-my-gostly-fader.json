@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-warlock-my-gostly-fader",
+  "name": "My Gostly Fader",
+  "popularity": 10,
+  "verification": "curated",
+  "work": "My Gostly Fader, song for voice and piano",
+  "composer": "Peter Warlock",
+  "description": "An English art song for solo voice and piano setting an old English poem, solemn and prayerful. Suits quiet, devotional listening.",
+  "sourceNote": "My Gostly Fader, song for voice and piano. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Warlock,_Peter/Songs/11_My_gostly_fader/lc6202167.mxl (CC0).",
+  "style": "early-20th-century",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/warlock-my-gostly-fader.gladmusic"
+}

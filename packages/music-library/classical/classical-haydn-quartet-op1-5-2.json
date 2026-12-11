@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-haydn-quartet-op1-5-2",
+  "name": "String Quartet in B-flat major, Op. 1 No. 5, II Andante",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "String Quartet in B-flat major, Op. 1 No. 5, II Andante",
+  "composer": "Joseph Haydn",
+  "description": "A gentle Andante for string quartet in an early, light style, the first violin leading over a simple accompaniment. For study or background listening.",
+  "sourceNote": "String Quartet in B-flat major, Op. 1 No. 5, II Andante. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Haydn,_Joseph/String_Quartet_in_B-flat_major,_Hob.III5,_Op.1_No.5/sq8556926.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/haydn-quartet-op1-5-2.gladmusic"
+}

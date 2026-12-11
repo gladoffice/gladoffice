@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-purcell-dido-destructions-our-delight",
+  "name": "Destruction's Our Delight — Dido and Aeneas, Z. 626",
+  "popularity": 22,
+  "verification": "single-source",
+  "work": "Dido and Aeneas, Z. 626: Chorus \"Destruction's our delight\"",
+  "composer": "Henry Purcell",
+  "description": "",
+  "sourceNote": "Dido and Aeneas, Z. 626: Chorus \"Destruction's our delight\". Vl 1, Vl 2, Bratsj, S, A, T, B, Vlc, Cembalo, Harpsichord 1, Cembalo, Harpsichord 2. From PDMX v9 / MuseScore 4320586; DA2017 33 Chorus - Destruction's our delight; archive mxl/17/33/QmZnzPe1xiqEfkKjnpKf4Ni5P8s23HwMLvhxrZqwEvm34k.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/purcell-dido-destructions-our-delight.gladmusic"
+}

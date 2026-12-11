@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-reichardt-gesaenge-4",
+  "name": "12 Gesänge, No. 4 Vaters Klage",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "Vaters Klage, 12 Gesänge, No. 4",
+  "composer": "Louise Reichardt",
+  "description": "A German art song for voice and piano. For recital listening or voice study.",
+  "sourceNote": "Vaters Klage, 12 Gesänge, No. 4. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Reichardt,_Louise/12_Gesänge/04_Vaters_Klage/lc5001870.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/reichardt-gesaenge-4.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-gounod-quartet-3-3",
+  "name": "String Quartet No. 3 in A minor, III Scherzo",
+  "popularity": 5,
+  "verification": "curated",
+  "work": "String Quartet No. 3 in A minor, III Scherzo",
+  "composer": "Charles Gounod",
+  "description": "A light, quick scherzo for two violins, viola and cello, from a quartet in A minor. Suits study or lively listening.",
+  "sourceNote": "String Quartet No. 3 in A minor, III Scherzo. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Gounod,_Charles/String_Quartet_No.3_in_A_minor/sq7434431.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/gounod-quartet-3-3.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schumann-paganini-concert-study-op10-3",
+  "name": "Concert Study after Paganini, Op. 10 No. 3",
+  "popularity": 12,
+  "verification": "single-source",
+  "work": "Concert Studies after Caprices by Paganini, Op. 10, No. 3 (after Caprice No. 10)",
+  "composer": "Robert Schumann",
+  "description": "A concert study for piano based on a violin caprice, brisk and technically demanding. Suits advanced practice or focused listening.",
+  "sourceNote": "Concert Studies after Caprices by Paganini, Op. 10, No. 3 (after Caprice No. 10). Piano 1, Piano 2. From PDMX v9 / MuseScore 5666533; Concert Étude after Paganini's 10th Caprice - R. Schumann Op. 10 No. 3; archive mxl/1/8/Qmb9icRXu996sc7EfpKPMWfQBALbi69qrqXMX85QFt8gZD.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/schumann-paganini-concert-study-op10-3.gladmusic"
+}

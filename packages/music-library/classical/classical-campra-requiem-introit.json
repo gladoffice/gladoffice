@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-campra-requiem-introit",
+  "name": "Introit — Messe de Requiem",
+  "popularity": 8,
+  "verification": "single-source",
+  "work": "Messe de Requiem, I Introit",
+  "composer": "André Campra",
+  "description": "",
+  "sourceNote": "Messe de Requiem, I Introit. Chor 1, Chor 2, Chor 3, Chor 4, Chor 5, Violine 1, Violine 2, Viola, Violoncello. From PDMX v9 / MuseScore 5510710; Andre Campra - Messe de Requiem. [I. Introit.] {Professional production full score.}; archive mxl/2/30/QmcLv1zwL3j7ETrMPzwYWa6Mr4p29K1SDWJ3QR9GvrYyGG.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/campra-requiem-introit.gladmusic"
+}

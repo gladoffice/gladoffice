@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mendelssohn-periti-autem",
+  "name": "Periti autem",
+  "popularity": 8,
+  "verification": "single-source",
+  "work": "Periti autem (motet for four men's voices)",
+  "composer": "Felix Mendelssohn",
+  "description": "A short unaccompanied motet for four men's voices (two tenors, two basses), devotional and serious in tone. Suits choral study.",
+  "sourceNote": "Periti autem (motet for four men's voices). Tenor, Bass. From PDMX v9 / MuseScore 4139491; Periti autem; archive mxl/16/8/QmY9zsoKSstTXV11fpGkaxPKULvaRLQywN3q1Jyicwsihs.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/mendelssohn-periti-autem.gladmusic"
+}

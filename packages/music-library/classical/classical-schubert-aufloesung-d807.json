@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-aufloesung-d807",
+  "name": "Auflösung, D. 807",
+  "popularity": 14,
+  "verification": "curated",
+  "work": "Auflösung, D. 807",
+  "composer": "Franz Schubert",
+  "description": "A song for voice and piano setting Johann Mayrhofer's poem in German, wide-ranging in mood and texture. Suited to song study and attentive listening.",
+  "sourceNote": "Auflösung, D. 807. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Schubert,_Franz/_/Auflösung,_D.807/lc29588495.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/schubert-aufloesung-d807.gladmusic"
+}

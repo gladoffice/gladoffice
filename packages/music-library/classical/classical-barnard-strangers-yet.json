@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-barnard-strangers-yet",
+  "name": "Strangers Yet",
+  "popularity": 10,
+  "verification": "curated",
+  "work": "Strangers Yet",
+  "composer": "Charlotte Alington Barnard",
+  "description": "An English song for voice and piano setting a poem by Lord Houghton. Suits recitals and voice study.",
+  "sourceNote": "Strangers Yet. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Barnard,_Charlotte_Alington/_/Strangers_Yet/lc6585571.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/barnard-strangers-yet.gladmusic"
+}

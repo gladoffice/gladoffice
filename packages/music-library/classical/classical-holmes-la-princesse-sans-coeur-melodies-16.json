@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-holmes-la-princesse-sans-coeur-melodies-16",
+  "name": "La princesse sans cœur — 20 Mélodies, No. 16",
+  "popularity": 4,
+  "verification": "curated",
+  "work": "La princesse sans cœur, 20 Mélodies, No. 16",
+  "composer": "Augusta Holmès",
+  "description": "A French art song (mélodie) for voice and piano, titled 'The Heartless Princess'. Suited to song study.",
+  "sourceNote": "La princesse sans cœur, 20 Mélodies, No. 16. Chant, Piano 1, Piano 2. From OpenScore Lieder; scores/Holmès,_Augusta_Mary_Anne/20_Mélodies/16_La_princesse_sans_cœur/lc5986322.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/holmes-la-princesse-sans-coeur-melodies-16.gladmusic"
+}

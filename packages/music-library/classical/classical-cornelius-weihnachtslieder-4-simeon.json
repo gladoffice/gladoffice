@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-cornelius-weihnachtslieder-4-simeon",
+  "name": "Weihnachtslieder, Op. 8, No. 4 Simeon",
+  "popularity": 22,
+  "verification": "curated",
+  "work": "Simeon, Weihnachtslieder Op. 8 No. 4",
+  "composer": "Peter Cornelius",
+  "description": "A Christmas-cycle song for voice and piano setting the composer's own German text. Suits recitals and the Advent season.",
+  "sourceNote": "Simeon, Weihnachtslieder Op. 8 No. 4. Gesang Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Cornelius,_Peter/Weihnachtslieder,_Op.8/4_Simeon/lc7018964.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/cornelius-weihnachtslieder-4-simeon.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-debussy-romances-2-les-cloches",
+  "name": "2 Romances, No. 2 Les cloches",
+  "popularity": 22,
+  "verification": "curated",
+  "work": "2 Romances, No. 2 Les cloches",
+  "composer": "Claude Debussy",
+  "description": "A French song for voice and piano whose accompaniment imitates bells, soft and dreamlike. Words by Paul Bourget.",
+  "sourceNote": "2 Romances, No. 2 Les cloches. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Debussy,_Claude/2_Romances/2_Les_cloches/lc7086632.mxl (CC0).",
+  "style": "early-20th-century",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/debussy-romances-2-les-cloches.gladmusic"
+}

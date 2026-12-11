@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-lang-op36-2-rausche-froher-bach",
+  "name": "3 Lieder, Op. 36, No. 2 Rausche, rausche, froher Bach!",
+  "popularity": 5,
+  "verification": "curated",
+  "work": "3 Lieder, Op. 36, No. 2 Rausche, rausche, froher Bach!",
+  "composer": "Josephine Lang",
+  "description": "A flowing song for voice and piano in German about a rushing brook. Good for listening or recital study.",
+  "sourceNote": "3 Lieder, Op. 36, No. 2 Rausche, rausche, froher Bach!. Stimme Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Lang,_Josephine/3_Lieder,_Op.36/2_Rausche,_rausche,_froher_Bach!/lc6114679.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/lang-op36-2-rausche-froher-bach.gladmusic"
+}

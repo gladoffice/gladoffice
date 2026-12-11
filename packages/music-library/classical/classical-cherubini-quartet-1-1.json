@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-cherubini-quartet-1-1",
+  "name": "String Quartet No. 1 in E-flat major, I Adagio",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "String Quartet No. 1 in E-flat major, I Adagio",
+  "composer": "Luigi Cherubini",
+  "description": "The opening movement of a four-movement string quartet, beginning with an Adagio. Serious and dramatic; suits study or focused listening.",
+  "sourceNote": "String Quartet No. 1 in E-flat major, I Adagio. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Cherubini,_Luigi/String_Quartet_No.1/sq11164006.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/cherubini-quartet-1-1.gladmusic"
+}

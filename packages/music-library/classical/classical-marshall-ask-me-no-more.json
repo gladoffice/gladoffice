@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-marshall-ask-me-no-more",
+  "name": "Ask Me No More",
+  "popularity": 5,
+  "verification": "curated",
+  "work": "Ask Me No More (song for voice and piano)",
+  "composer": "Florence Ashton Marshall",
+  "description": "An English song for voice and piano to words by Alfred Tennyson. Suited to recital listening or voice study.",
+  "sourceNote": "Ask Me No More (song for voice and piano). Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Marshall,_Florence_Ashton/_/Ask_Me_No_More/lc6650249.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/marshall-ask-me-no-more.gladmusic"
+}

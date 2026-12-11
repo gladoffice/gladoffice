@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mahler-wunderhorn-7-rheinlegendchen",
+  "name": "Des Knaben Wunderhorn, No. 7 Rheinlegendchen",
+  "popularity": 30,
+  "verification": "curated",
+  "work": "Des Knaben Wunderhorn, No. 7 Rheinlegendchen",
+  "composer": "Gustav Mahler",
+  "description": "A German song for voice and piano from a set of settings of German folk poems, the seventh of the set. Suits recital listening and song study.",
+  "sourceNote": "Des Knaben Wunderhorn, No. 7 Rheinlegendchen. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Mahler,_Gustav/Des_Knaben_Wunderhorn/7_Rheinlegendchen/lc29746856.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/mahler-wunderhorn-7-rheinlegendchen.gladmusic"
+}

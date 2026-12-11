@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-winterreise-21-wirtshaus",
+  "name": "Winterreise, D. 911, No. 21 Das Wirtshaus",
+  "popularity": 34,
+  "verification": "curated",
+  "work": "Winterreise, D. 911, No. 21 Das Wirtshaus",
+  "composer": "Franz Schubert",
+  "description": "A slow, hymn-like song from the Winterreise cycle for voice and piano, sung in German to words by Wilhelm Müller. Solemn in mood; good for listening.",
+  "sourceNote": "Winterreise, D. 911, No. 21 Das Wirtshaus. Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Schubert,_Franz/Winterreise,_D.911/21_Das_Wirthshaus/lc5013945.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/schubert-winterreise-21-wirtshaus.gladmusic"
+}
