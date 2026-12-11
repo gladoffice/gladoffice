@@ -421,7 +421,8 @@ describe('classical pieces', () => {
         if (meta.trackNames?.[track.id] !== track.name)
           expect(instruments.test(track.name), `${meta.id}: ${track.name}`).toBe(false)
     }
-  })
+    // every piece file is parsed: about 1,600
+  }, 300_000)
 
   it('classical pieces are in the catalogue with their composer as author', () => {
     const catalog = servedCatalog()
