@@ -192,12 +192,41 @@ describe('schema 2 notation', () => {
       },
     )
   })
-  it('music notation draws a narrower pickup without a new time signature', () => {
+  it('music notation draws a narrower pickup that carries the opening time signature', () => {
+    const doc = score([bar([n(62, 1)]), bar([n(60)], { partial: 48 }), bar([n(62, 1)])])
     both(score([bar([n(60)], { partial: 48 }), bar([n(62, 1)])]), ({ systems, bars }) => {
       const specs = systems[0]!.spec.bars
       expect(specs[0]!.width).toBeLessThan(specs[1]!.width)
-      expect(specs[0]!.time).toBe(false)
+      expect(specs[0]!.time).toBe(true)
+      expect(specs[1]!.time).toBe(false)
       expect(bars[0]!.staves[0]!.events[0]!.ticks).toBe(48)
+    })
+    // a pickup later in the piece introduces none
+    both(doc, ({ systems }) => {
+      expect(systems[0]!.spec.bars.map((b) => b.time)).toEqual([true, false, false])
+    })
+  })
+  it('music notation prints only the tempo changes a player needs', () => {
+    const doc = score([
+      // rubato: a tempo for every beat or two, none holding a bar
+      bar([n(60, 1)], { tempo: 100, tempoAt: [{ at: 96, bpm: 90 }] }),
+      bar([n(60, 1)], { tempo: 104, tempoAt: [{ at: 144, bpm: 80 }] }),
+      // a lasting change, then a small one that a player would not read
+      bar([n(60, 1)], { tempo: 60 }),
+      bar([n(60, 1)], { tempo: 62 }),
+      bar([n(60, 1)]),
+    ])
+    doc.global.bpm = 100
+    both(doc, ({ systems }) => {
+      const specs = systems[0]!.spec.bars
+      expect(specs.map((b) => b.marks?.tempo)).toEqual([
+        undefined,
+        undefined,
+        60,
+        undefined,
+        undefined,
+      ])
+      expect(specs.flatMap((b) => b.marks?.tempoAt ?? [])).toEqual([])
     })
   })
   it('music notation draws voltas and repeat barlines', () => {
