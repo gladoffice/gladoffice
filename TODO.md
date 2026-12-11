@@ -83,6 +83,14 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
 
 ### Not started
 
+- [ ] Docs pictures (fix/trial-fix-docops, 2026-12-11): the in-app picture path does not turn a small EXIF-rotated JPEG upright, and with no local browser the CLI inserts a rotated JPEG unturned. Fresh paragraph ids avoid the body's and the comments' ids but not the headers' and footers'. `defineList {headings:true}` rewrites heading levels 1–3 only, so a Word heading list of more levels keeps its old format from level 4 on.
+- [ ] Desktop offline mode, review P3s (feat/desktop-offline, 2026-12-11):
+  - **Remove offline copy** deletes every file in the cache folder, not only the 64-hex pinned files, and a truncated file on disk is served without a second check; filtering names to `^[0-9a-f]{64}$` covers both.
+  - `status()` parses about 80k URLs every 250 ms during a download.
+  - The 10 MB pinned list is read and parsed synchronously, and the stale-file prune runs before the window opens.
+  - The failure text blames the hash for network errors too, and the main process's error text is shown untranslated.
+  - The no-network switch also blocks a local AI provider on localhost, which desktop.md doesn't say.
+  - A request made while a bulk download is paused fails with 502.
 - [ ] Reading order of template rows (owner via coordinator, 2026-12-11; after fix/trial-fix-write, whose row rule merged as it is): decide it once across all 12,302 templates. A script compares candidate rules against a hand-labelled sample of about 50 template pages (grids, bento, timelines, staggered stats, roadmaps, zig-zag teams) and the best-scoring rule is kept, instead of tuning one unit test at a time. The current rule (`packages/artboard/src/keep/infer.ts`, rows joined on any vertical overlap) chains bento grids and alternating timelines into one row, so they fill column by column.
 - [ ] The Uzor team slide's zig-zag names fill left to right (Ana, Mei, Jonas) instead of in the given order (fix/trial-fix-write, 2026-12-11).
 - [ ] `design write`: the divider lines under unused menu rows stay (fix/trial-fix-write, 2026-12-11).
