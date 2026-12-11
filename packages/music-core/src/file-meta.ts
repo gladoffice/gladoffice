@@ -59,7 +59,7 @@ const object = <T extends z.ZodRawShape>(shape: T, strict: boolean) =>
 function transcriptionSchema(strict: boolean) {
   const deviation = object(
     {
-      kind: z.enum(['dropped', 'approximated', 'repaired', 'differs', 'corrected']),
+      kind: z.enum(['dropped', 'approximated', 'kept', 'repaired', 'differs', 'corrected']),
       part: z.string().max(200).optional(),
       measure: z.number().int().min(0).optional(),
       what: z.string().max(400),

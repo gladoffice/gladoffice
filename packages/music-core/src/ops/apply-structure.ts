@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Applying the bar, section, form, global and track ops (../ops.ts).
 import { didYouMean, OpError } from '@gladoffice/platform/op-catalog'
-import { MAX_BARS, MAX_FORM, MAX_SECTIONS, MAX_TRACKS } from '../file'
+import { MAX_BARS, MAX_FORM, MAX_KEPT_IN_BAR, MAX_SECTIONS, MAX_TRACKS } from '../file'
 import {
   BPM_RANGE,
   DEFAULT_COMPRESSION,
@@ -395,7 +395,11 @@ export function applyStructureOp(
       if (doc.tracks.length === 1) throw rejected('a score keeps at least one track', op.op)
       doc.tracks.splice(doc.tracks.indexOf(track), 1)
       for (const section of doc.sections) {
-        for (const bar of section.bars) delete bar.notes[track.id]
+        for (const bar of section.bars) {
+          delete bar.notes[track.id]
+          bar.extra = bar.extra?.filter((x) => x.track !== track.id)
+          if (!bar.extra?.length) delete bar.extra
+        }
         if (section.mix && track.id in section.mix) {
           delete section.mix[track.id]
           if (!Object.keys(section.mix).length) delete section.mix
@@ -428,6 +432,9 @@ export function applyStructureOp(
         for (const bar of section.bars) {
           copy(bar)
           if (bar.notes[track.id]) bar.notes[id] = clone(bar.notes[track.id]!)
+          // as many as the bar can hold, so the score still saves
+          for (const x of bar.extra?.filter((k) => k.track === track.id) ?? [])
+            if (bar.extra!.length < MAX_KEPT_IN_BAR) bar.extra!.push({ ...x, track: id })
         }
       }
       return `track "${track.name}" duplicated as ${id}`

@@ -48,7 +48,7 @@ export function gladmusicSchema(id_?: string): Record<string, unknown> {
         type: 'array',
         items: object(
           {
-            kind: { enum: ['dropped', 'approximated', 'repaired', 'differs', 'corrected'] },
+            kind: { enum: ['dropped', 'approximated', 'kept', 'repaired', 'differs', 'corrected'] },
             part: text(200),
             measure: { type: 'integer', minimum: 0 },
             what: text(400),

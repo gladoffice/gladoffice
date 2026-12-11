@@ -45,6 +45,7 @@ import {
   toRest,
   chordParts,
   setChordParts,
+  movePitches,
 } from './helpers'
 
 /** Note, tuplet, grace, expression, bar and chord ops. */
@@ -82,6 +83,8 @@ export function applyNoteOp(
             throw rejected('a grace note is not a rest; deleteNote removes it', op.op)
           event.pitch = null
           delete event.tie
+          // the note's kept MusicXML elements go with it (score-model.md, Kept MusicXML elements)
+          delete event.extra
         } else {
           event.pitch = resolvePitch(op.pitch, op.op)
           checkMidi(event.pitch, op.op)
@@ -160,6 +163,9 @@ export function applyNoteOp(
             main,
             left.filter((p) => p !== main),
           )
+          // the removed pitch's kept elements go with it (score-model.md, Kept MusicXML elements)
+          event.extra = event.extra?.filter((x) => x.pitch !== gone)
+          if (!event.extra?.length) delete event.extra
           list.save()
           return `${section.name} bar ${op.bar} note ${op.note}: ${pitchName(gone, barKey(list.context))} removed from the chord`
         }
@@ -208,11 +214,7 @@ export function applyNoteOp(
                 )
               return q
             }
-            event.pitch = move(event.pitch)
-            if (event.chord) event.chord = event.chord.map(move)
-            if (Array.isArray(event.tie)) event.tie = event.tie.map(move)
-            if (event.orn?.upper !== undefined) event.orn.upper = move(event.orn.upper)
-            if (event.orn?.lower !== undefined) event.orn.lower = move(event.orn.lower)
+            movePitches(event, move)
             moved++
           }
           list.save()

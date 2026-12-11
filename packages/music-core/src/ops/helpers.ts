@@ -273,8 +273,30 @@ export function toRest(event: NoteEvent): void {
     'orn',
     'trem',
     'arp',
+    'extra',
   ] as const)
     delete event[key]
+}
+
+/**
+ * Every pitch of the event moved by `move`: its chord, ties, ornament auxiliaries and the
+ * pitches its kept MusicXML elements stand on (score-model.md, Kept MusicXML elements).
+ */
+export function movePitches(event: NoteEvent, move: (pitch: number) => number): void {
+  if (event.pitch === null) return
+  event.pitch = move(event.pitch)
+  if (event.chord) event.chord = event.chord.map(move)
+  if (Array.isArray(event.tie)) event.tie = event.tie.map(move)
+  if (event.orn?.upper !== undefined) event.orn.upper = move(event.orn.upper)
+  if (event.orn?.lower !== undefined) event.orn.lower = move(event.orn.lower)
+  movePitchExtra(event, move)
+}
+/** The kept elements on one pitch, or on any pitch `move` moves, follow it. */
+export function movePitchExtra(event: NoteEvent, move: (pitch: number) => number): void {
+  if (event.extra)
+    event.extra = event.extra.map((x) =>
+      x.pitch === undefined ? x : { ...x, pitch: move(x.pitch) },
+    )
 }
 
 export function setLyric(event: NoteEvent, lyric: NoteEvent['lyric']): void {

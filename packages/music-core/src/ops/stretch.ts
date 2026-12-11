@@ -63,6 +63,9 @@ function startMarks(bar: Bar): Partial<Bar> {
     jump: _jump,
     fine: _fine,
     toCoda: _toCoda,
+    // kept MusicXML elements stand at a tick of the old bar, which no new bar has: they go
+    // (score-model.md, Kept MusicXML elements)
+    extra: _extra,
     ...rest
   } = clone(bar)
   return rest
