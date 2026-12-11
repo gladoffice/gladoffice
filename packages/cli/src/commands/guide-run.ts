@@ -37,6 +37,18 @@ import { closestStyles, styleIds } from '../formats/style-ids'
 import { DESIGN_MD_NOTE } from '../formats/design-md'
 import { DOC_INFO_OP, docInfoEntry } from '../formats/doc-info'
 
+const TRACK_HOW =
+  'make edits as tracked changes with `gladoffice docs apply <file> --ops <ops.json> --track --author "Name"` (MCP docs_apply: "track": true, "author": "Name")'
+
+/** Review in Word: making tracked changes, then accepting them, and comments (docs/spec/docs-shared-agent.md) */
+const DOCS_REVIEW_GUIDE = [
+  'Make tracked changes: docs apply --track --author <name>',
+  `Tracked changes and comments (Word's Review tab): ${TRACK_HOW}.`,
+  'Every content edit of that batch (text, blocks, formatting) is recorded as an insertion, deletion or formatting change by that author, as Word records it with Track Changes on; without --track the edits are made directly.',
+  '`gladoffice docs read <file> --revisions` lists the pending changes with ids; acceptChanges and rejectChanges take { "all": true }, ids, author, type, blockIndex or blockRange.',
+  'Comments: addComment { blockId or blockIndex, text?, comment, author? } starts a thread; replyComment, resolveComment, editComment and deleteComment take the ids `docs read --comments` lists.',
+].join('\n')
+
 /** Long guides shared by topic browsing and keyword search. */
 const LONG_GUIDES: Partial<
   Record<GuideDomain | 'viewers' | 'export', Record<string, () => string | Promise<string>>>
@@ -70,6 +82,7 @@ const LONG_GUIDES: Partial<
           '',
         )}\nFont names are checked against the design catalogue. Use \`guide design fonts\` to list locally renderable families.`,
   },
+  docs: { 'track-changes': () => DOCS_REVIEW_GUIDE },
   '3d': {
     recipe: () => sceneRecipeGuide('recipe'),
     gallery: () => sceneRecipeGuide('gallery'),
@@ -367,6 +380,8 @@ function docsGuideText(catalog: OpCatalog, htmlRules: string, group?: string): s
     'Indexes in a batch are sequential: each op sees the document as the ops before it left it. An op that adds or removes blocks says how the later indexes moved (insertToc adds one block per heading); an insert between the lines of a table of contents (inside a field that spans blocks) is refused.',
     FIELD_NOTATION,
     "A project's DESIGN.md becomes the theme with importDesignMd { markdown } (theme colours and fonts, heading sizes), or `create --type docx --design-md <file>`.",
+    `Tracked changes: ${TRACK_HOW}; \`gladoffice guide docs track-changes\` covers accepting them and comments.`,
+    'Heading numbering (1, 1.1, 1.1.1): {"op":"defineList","headings":true,"levels":[{"format":"decimal","text":"%1"},{"format":"decimal","text":"%1.%2"},{"format":"decimal","text":"%1.%2.%3"}]} numbers every Heading 1-3 through its style, as Word does; never type numbers into heading text.',
     GLADDOC_NOTE,
     '',
     ...renderGroups(catalog, group),

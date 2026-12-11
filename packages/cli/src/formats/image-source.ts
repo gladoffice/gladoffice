@@ -16,6 +16,8 @@ interface ImageSource {
   bytes: Uint8Array
   ext: string
   mime: string | null
+  /** the bytes as read, before a WebP or AVIF became PNG or JPEG */
+  original: Uint8Array
 }
 
 /**
@@ -81,5 +83,5 @@ async function withType(source: Uint8Array, declared: string): Promise<ImageSour
           : declared === 'jpeg'
             ? 'jpg'
             : declared || 'png'
-  return { bytes, ext, mime }
+  return { bytes, ext, mime, original: source }
 }

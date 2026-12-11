@@ -35,6 +35,14 @@ describe('buildChartPartXml', () => {
     ])
   })
 
+  it('a new chart has its data labels off, as Word writes them', () => {
+    for (const kind of ['bar', 'line', 'pie'] as const) {
+      const xml = buildChartPartXml({ ...SPEC, kind })
+      expect(xml).toContain('<c:dLbls><c:showLegendKey val="0"/><c:showVal val="0"/>')
+      expect(parseChartPartXml(xml, 'word/charts/chart1.xml')!.dataLabels).toBeUndefined()
+    }
+  })
+
   it('emits axes for bar/line and none for pie', () => {
     expect(buildChartPartXml(SPEC)).toContain('<c:catAx>')
     expect(buildChartPartXml({ ...SPEC, kind: 'line' })).toContain('<c:lineChart>')

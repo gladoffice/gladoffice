@@ -168,6 +168,8 @@ export interface OpResult {
   /** targets skipped because the text is a pending tracked deletion */
   skippedDeleted?: number
   detail?: string
+  /** for the model only (English): what an op without a target made, in place of the changed blocks */
+  report?: string
 }
 
 export interface ExecuteOutcome {
@@ -686,8 +688,11 @@ export function executeOps(editor: Editor, given: unknown, ctx: OpContext = {}):
       }
       const before = tr.doc
       const resolved = withIdIndexes(op, tr.doc, ctx.paraIdOf)
-      results.push(def.apply(resolved, { tr, schema, sel, ctx, editor }))
-      if (op.target !== undefined && ctx.source !== 'ui') {
+      const result = def.apply(resolved, { tr, schema, sel, ctx, editor })
+      results.push(result)
+      if (result.report && ctx.source !== 'ui')
+        reports.push(`op #${ops.indexOf(op)} ${op.op}: ${result.report}`)
+      else if (op.target !== undefined && ctx.source !== 'ui') {
         const line = changedBlocksLine(before, tr.doc)
         if (line) reports.push(`op #${ops.indexOf(op)} ${op.op} changed blocks ${line}`)
       }

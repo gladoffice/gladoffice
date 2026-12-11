@@ -199,7 +199,37 @@ function runSetListLevel(op: Op, env: RunEnv): OpResult {
   return result(op, matched.length, changed)
 }
 
+/**
+ * Heading numbering as Word's "Link level to style": level n is linked to the style of heading
+ * level n + 1, and that style takes the list, so every heading in it is numbered.
+ */
+function runHeadingNumbering(op: Op, env: RunEnv): OpResult {
+  const lists = listsOf(op, env)
+  const styles = env.ctx.styles
+  if (!styles) throw new Error(`${op.op}: styles are not available here`)
+  const specs = op.levels as Array<Record<string, unknown>>
+  const known = styles.list()
+  const styleOf = (level: number) =>
+    known.find((s) => s.type === 'paragraph' && s.headingLevel === level)?.styleId
+  const ids = specs.map((_, i) => styleOf(i + 1) ?? `Heading${i + 1}`)
+  const levels = definedLevels(specs).map((l, i) => (ids[i] ? { ...l, pStyle: ids[i] } : l))
+  const numId = lists.create(levels)
+  for (const [ilvl, styleId] of ids.entries()) {
+    const error = styles.upsert({
+      styleId,
+      // a missing heading style is created as Word's built-in one
+      ...(styleOf(ilvl + 1)
+        ? {}
+        : { type: 'paragraph' as const, name: `heading ${ilvl + 1}`, builtIn: true }),
+      pPr: { numPr: { numId, ilvl }, outlineLevel: ilvl },
+    })
+    if (error) throw new Error(`${op.op}: ${error}`)
+  }
+  return result(op, ids.length, ids.length)
+}
+
 function runDefineList(op: Op, env: RunEnv): OpResult {
+  if (op.headings === true) return runHeadingNumbering(op, env)
   const { tr, schema, ctx, sel } = env
   const lists = listsOf(op, env)
   const matched = matchTarget(tr.doc, targetOf(op), sel)
@@ -269,6 +299,12 @@ export const LIST_OP_RUNS: Record<string, MoreOpRun> = {
     validate(op, where) {
       const shape = validateShape(op, this, where)
       if (shape) return shape
+      if (op.headings !== undefined && op.headings !== true)
+        return `${where}: headings must be true (numbers the heading styles) or left out`
+      if (op.headings && op.target !== undefined)
+        return `${where}: headings numbers every heading through its style and takes no target`
+      if (!op.headings && op.target === undefined)
+        return `${where}: give a target, or headings: true to number the headings`
       const levels = op.levels
       if (!Array.isArray(levels) || levels.length === 0 || levels.length > 9)
         return `${where}: levels must be an array of 1 to 9 level objects`

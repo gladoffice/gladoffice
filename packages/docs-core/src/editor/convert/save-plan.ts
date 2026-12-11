@@ -511,6 +511,8 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
               keepRows ? { ...model, keepRows } : model,
               original.originalXml ?? undefined,
             ),
+            // the table keeps its first paragraph's id (agent-editors.md, Docs block ids)
+            docxIndex: idx!,
             ...retargetOf(model),
           })
         }

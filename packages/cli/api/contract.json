@@ -11035,6 +11035,9 @@
           "before": {
             "type": "string"
           },
+          "blockId": {
+            "type": "string"
+          },
           "blockIndex": {
             "minimum": 0,
             "type": "integer",
@@ -11073,9 +11076,11 @@
           "author": {
             "type": "string"
           },
+          "blockId": {
+            "type": "string"
+          },
           "blockIndex": {
             "minimum": 0,
-            "required": true,
             "type": "integer",
             "unit": "0-based"
           },
@@ -11157,9 +11162,11 @@
       },
       "cropPicture": {
         "fields": {
+          "blockId": {
+            "type": "string"
+          },
           "blockIndex": {
             "minimum": 0,
-            "required": true,
             "type": "integer"
           },
           "bottom": {
@@ -11187,6 +11194,7 @@
       },
       "defineList": {
         "fields": {
+          "headings": {},
           "levels": {},
           "target": {}
         },
@@ -11424,9 +11432,11 @@
       },
       "editChart": {
         "fields": {
+          "blockId": {
+            "type": "string"
+          },
           "blockIndex": {
             "minimum": 0,
-            "required": true,
             "type": "integer",
             "unit": "0-based"
           },
@@ -11570,6 +11580,9 @@
       },
       "insertBibliography": {
         "fields": {
+          "afterBlockId": {
+            "type": "string"
+          },
           "afterBlockIndex": {
             "minimum": -1,
             "type": "integer",
@@ -11590,9 +11603,11 @@
           "afterText": {
             "type": "string"
           },
+          "blockId": {
+            "type": "string"
+          },
           "blockIndex": {
             "minimum": 0,
-            "required": true,
             "type": "integer"
           },
           "kind": {
@@ -11610,6 +11625,9 @@
       },
       "insertChart": {
         "fields": {
+          "afterBlockId": {
+            "type": "string"
+          },
           "afterBlockIndex": {
             "minimum": -1,
             "type": "integer",
@@ -11664,9 +11682,11 @@
           "afterText": {
             "type": "string"
           },
+          "blockId": {
+            "type": "string"
+          },
           "blockIndex": {
             "minimum": 0,
-            "required": true,
             "type": "integer",
             "unit": "0-based"
           },
@@ -11679,6 +11699,9 @@
       },
       "insertContent": {
         "fields": {
+          "afterBlockId": {
+            "type": "string"
+          },
           "afterBlockIndex": {
             "minimum": -1,
             "type": "integer",
@@ -11696,9 +11719,11 @@
           "afterText": {
             "type": "string"
           },
+          "blockId": {
+            "type": "string"
+          },
           "blockIndex": {
             "minimum": 0,
-            "required": true,
             "type": "integer",
             "unit": "0-based"
           },
@@ -11725,9 +11750,11 @@
           "afterText": {
             "type": "string"
           },
+          "blockId": {
+            "type": "string"
+          },
           "blockIndex": {
             "minimum": 0,
-            "required": true,
             "type": "integer",
             "unit": "0-based"
           },
@@ -11760,6 +11787,9 @@
       },
       "insertIndex": {
         "fields": {
+          "afterBlockId": {
+            "type": "string"
+          },
           "afterBlockIndex": {
             "minimum": -1,
             "type": "integer",
@@ -11770,6 +11800,9 @@
       },
       "insertPicture": {
         "fields": {
+          "afterBlockId": {
+            "type": "string"
+          },
           "afterBlockIndex": {
             "type": "integer",
             "unit": "0-based"
@@ -11838,6 +11871,9 @@
       },
       "insertSectionBreak": {
         "fields": {
+          "afterBlockId": {
+            "type": "string"
+          },
           "afterBlockIndex": {
             "minimum": -1,
             "required": true,
@@ -11876,6 +11912,9 @@
       },
       "insertTextBox": {
         "fields": {
+          "afterBlockId": {
+            "type": "string"
+          },
           "afterBlockIndex": {
             "type": "integer",
             "unit": "0-based"
@@ -11984,9 +12023,11 @@
           "afterText": {
             "type": "string"
           },
+          "blockId": {
+            "type": "string"
+          },
           "blockIndex": {
             "minimum": 0,
-            "required": true,
             "type": "integer",
             "unit": "0-based"
           },
@@ -12020,6 +12061,9 @@
             "type": "string"
           },
           "before": {
+            "type": "string"
+          },
+          "blockId": {
             "type": "string"
           },
           "blockIndex": {
@@ -12078,9 +12122,11 @@
       },
       "replacePicture": {
         "fields": {
+          "blockId": {
+            "type": "string"
+          },
           "blockIndex": {
             "minimum": 0,
-            "required": true,
             "type": "integer"
           },
           "pictureIndex": {
@@ -12376,6 +12422,9 @@
       },
       "setPageSetup": {
         "fields": {
+          "blockId": {
+            "type": "string"
+          },
           "blockIndex": {
             "minimum": 0,
             "type": "integer",

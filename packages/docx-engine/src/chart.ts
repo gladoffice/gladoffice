@@ -800,6 +800,11 @@ export function buildChartPartXml(chart: NewChart, externalDataRId?: string): st
       )
     })
     .join('')
+    // data labels off, said as Word says it: a reader that defaults them on shows none either
+    .concat(
+      '<c:dLbls><c:showLegendKey val="0"/><c:showVal val="0"/><c:showCatName val="0"/>' +
+        '<c:showSerName val="0"/><c:showPercent val="0"/><c:showBubbleSize val="0"/></c:dLbls>',
+    )
 
   let plot: string
   if (chart.kind === 'pie') {

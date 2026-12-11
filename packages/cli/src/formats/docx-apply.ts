@@ -136,8 +136,15 @@ export async function applyDocOps(
   const extras = docExtras(doc)
   const notes = notesAccess(doc)
   const fields = await docOpFields()
-  for (const [index, op] of ops.entries()) {
-    const name = typeof op.op === 'string' ? op.op : ''
+  for (const [index, sent] of ops.entries()) {
+    const name = typeof sent.op === 'string' ? sent.op : ''
+    // a block named by its id (blockId, afterBlockId) runs as the index it has now
+    const resolved = doc.mods.blockIds.withBlockIdFields(
+      sent,
+      doc.editor.state.doc,
+      extras.paraIdOf,
+    )
+    const op = 'error' in resolved ? sent : resolved
     // a content op runs the in-app tool of that name (insertContent: insert_content)
     const tool = docsToolName(name)
     // a rejected op left the document as it was: the executor applies each call whole or not at all
@@ -157,7 +164,9 @@ export async function applyDocOps(
     // headless, every change is the batch's own: no op may look like a user edit to the
     // in-app stale-document guard (a References op or a picture swap runs outside executeTool)
     doc.mods.tools.markDocSeen(doc.editor)
-    const fieldError = unknownFieldError(name, op, fields.get(name)) ?? insideFieldError(doc, op)
+    const fieldError =
+      unknownFieldError(name, sent, fields.get(name)) ??
+      ('error' in resolved ? String(resolved.error) : insideFieldError(doc, op))
     if (fieldError) {
       rejected(fieldError)
     } else if (tool === 'insert_image' || tool === 'insert_picture') {
@@ -308,7 +317,7 @@ function executorError(output: string, op: Record<string, unknown>): string {
   if (typeof searched === 'string' && /^No matching (blocks|paragraphs)/i.test(output))
     return `No matching text: ${JSON.stringify(searched)} does not occur in the ${op.target ? 'target blocks' : 'document text'} (tracked deletions and protected blocks are not searched).`
   return outsideApp(output, 'cli')
-    .replace(/^op #0 /, '')
+    .replace(/^op #0:? /, '')
     .replace(/\nNothing was applied \(atomic\)[^\n]*$/, '')
     .replace(/; the document was not changed\./, '.')
     .replace(/; the document was not changed/, '')

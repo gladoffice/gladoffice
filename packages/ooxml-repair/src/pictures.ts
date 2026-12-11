@@ -8,10 +8,26 @@ import { attr, children, parse, serialize, setAttr, touch } from './xml'
 /** The picture as PNG or JPEG bytes, or null when it cannot be read (it stays as it is). */
 export type ConvertPicture = (
   bytes: Uint8Array,
-  mime: 'image/webp' | 'image/avif',
+  mime: string,
   /** what to write: `scan` means JPEG when every pixel is opaque, else PNG */
   format: PictureFormat,
+  /** the most pixels to draw (pictureFit); then the pixels decide, and a JPEG is quality 0.85 */
+  fit?: PixelSize,
 ) => Promise<Uint8Array | null>
+
+export interface PixelSize {
+  width: number
+  height: number
+}
+
+/**
+ * The size an inserted picture is drawn at: twice its displayed size, when it is larger than
+ * that (docs/spec/architecture.md, Office compatibility on save, pictures); else null.
+ */
+export function pictureFit(natural: PixelSize, shown: PixelSize): PixelSize | null {
+  const fit = { width: Math.round(shown.width * 2), height: Math.round(shown.height * 2) }
+  return natural.width > fit.width || natural.height > fit.height ? fit : null
+}
 
 /** `jpg`, `png`, or `scan` when only the pixels can tell (AVIF) */
 export type PictureFormat = 'jpg' | 'png' | 'scan'
@@ -57,15 +73,21 @@ const extOf = (bytes: Uint8Array) => (bytes[0] === 0xff && bytes[1] === 0xd8 ? '
  */
 export function browserConvertPicture(): ConvertPicture | null {
   if (typeof createImageBitmap !== 'function' || typeof OffscreenCanvas !== 'function') return null
-  return async (bytes, mime, format) => {
+  // the CLI runs this function's source in its local browser: it uses nothing from the module
+  return async (bytes, mime, format, fit) => {
     try {
       const bitmap = await createImageBitmap(new Blob([bytes.slice()], { type: mime }))
-      const canvas = new OffscreenCanvas(bitmap.width, bitmap.height)
+      const scale = fit ? Math.min(1, fit.width / bitmap.width, fit.height / bitmap.height) : 1
+      const canvas = new OffscreenCanvas(
+        Math.max(1, Math.round(bitmap.width * scale)),
+        Math.max(1, Math.round(bitmap.height * scale)),
+      )
       const ctx = canvas.getContext('2d')!
-      ctx.drawImage(bitmap, 0, 0)
+      ctx.imageSmoothingQuality = 'high'
+      ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
       bitmap.close()
-      let jpeg = format === 'jpg'
-      if (format === 'scan') {
+      let jpeg = format === 'jpg' && !fit
+      if (format === 'scan' || fit) {
         const px = ctx.getImageData(0, 0, canvas.width, canvas.height).data
         jpeg = true
         for (let i = 3; i < px.length; i += 4)
@@ -75,7 +97,7 @@ export function browserConvertPicture(): ConvertPicture | null {
           }
       }
       const blob = await canvas.convertToBlob(
-        jpeg ? { type: 'image/jpeg', quality: 0.92 } : { type: 'image/png' },
+        jpeg ? { type: 'image/jpeg', quality: fit ? 0.85 : 0.92 } : { type: 'image/png' },
       )
       return new Uint8Array(await blob.arrayBuffer())
     } catch {

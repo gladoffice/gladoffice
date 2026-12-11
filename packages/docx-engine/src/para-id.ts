@@ -17,7 +17,7 @@ export function paraIdOf(xml: string): string | undefined {
 }
 
 /**
- * A function that gives a regenerated paragraph (`<w:p>…`) the w14:paraId of the original
+ * A function that gives a regenerated paragraph (`<w:p>…`) or table the w14:paraId of the original
  * element `docxIndex`; ids of the paragraphs kept as they are, and ids given once, are not
  * given again.
  */
@@ -36,11 +36,14 @@ export function paraIdKeeper(
       for (const m of slice(fb.docxIndex).matchAll(/\sw14:paraId="([0-9A-Fa-f]{8})"/g))
         used.add(m[1]!.toUpperCase())
   return (xml, docxIndex) => {
-    if (docxIndex === undefined || !/^<w:p[\s>]/.test(xml) || PARA_ID.test(xml)) return xml
+    // a table is named by its first paragraph, so a regenerated table keeps that one's id
+    const at = xml.search(/<w:p[\s>/]/)
+    if (docxIndex === undefined || at < 0 || !/^<w:(p|tbl)[\s>]/.test(xml)) return xml
+    if (PARA_ID.test(xml.slice(at))) return xml
     const id = paraIdOf(slice(docxIndex))?.toUpperCase()
     if (!id || used.has(id)) return xml
     used.add(id)
-    return `<w:p w14:paraId="${id}"` + xml.slice(4)
+    return `${xml.slice(0, at)}<w:p w14:paraId="${id}"${xml.slice(at + 4)}`
   }
 }
 

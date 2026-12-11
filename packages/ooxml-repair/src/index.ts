@@ -25,7 +25,13 @@ import {
   type ConvertPicture,
 } from './pictures'
 
-export { browserConvertPicture, pictureFormat, type ConvertPicture } from './pictures'
+export {
+  browserConvertPicture,
+  pictureFit,
+  pictureFormat,
+  type ConvertPicture,
+  type PixelSize,
+} from './pictures'
 export { dropMacros, templateAsDocument } from './macros'
 export { hasMacros } from './has-macros'
 

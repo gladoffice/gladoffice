@@ -142,6 +142,8 @@ interface Loaded {
   persisted: string[]
   relTypes: Record<string, string>
   contentTypes: XEl
+  /** a comment's symbol -> its integer id in the docx */
+  commentXids: Map<string, string>
 }
 
 /** Open the package and normalise every Word part. */
@@ -246,5 +248,18 @@ export function loadNormalized(
   const key = (e: XEl) =>
     e.name + '|' + (attr(e, 'Extension') ?? attr(e, 'PartName') ?? '').toLowerCase()
   ct.kids = kidsEl(ct).sort((a, b) => (key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0))
-  return { main, parts, names, mediaBytes, verbatim, persisted, relTypes, contentTypes: ct }
+  const commentXids = new Map(
+    [...ctx.cm].filter(([n]) => /^\d+$/.test(n)).map(([n, symbol]) => [symbol, n]),
+  )
+  return {
+    main,
+    parts,
+    names,
+    mediaBytes,
+    verbatim,
+    persisted,
+    relTypes,
+    contentTypes: ct,
+    commentXids,
+  }
 }

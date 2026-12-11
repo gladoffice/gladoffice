@@ -53,11 +53,17 @@ export const BLOCK_ATTRS: Readonly<Record<string, readonly string[]>> = {
 /** kinds that may have content lines */
 const TEXTUAL = new Set(['p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'h7', 'h8', 'h9'])
 export const CONTAINERS = new Set(['comment', 'footnote', 'endnote'])
+/** the decoded comment's wished-for integer id, removed when the ids are allocated */
+export const XID_HINT = 'gladdoc-xid'
 /** a container block's XML attributes, as the decoder writes them (its namespace declarations
  * included: the references resolve prefixes by them) */
 export function containerAttrs(b: Blk): [string, string][] {
   const xid = new Map(b.attrs).get('xid')
-  const attrs: [string, string][] = [['w:id', typeof xid === 'string' ? xid : b.id]]
+  // a comment's xid is only a wish: the reader keeps it when no other comment has it
+  const attrs: [string, string][] =
+    b.kind === 'comment'
+      ? [['w:id', b.id], ...(typeof xid === 'string' ? [[XID_HINT, xid] as [string, string]] : [])]
+      : [['w:id', typeof xid === 'string' ? xid : b.id]]
   for (const [k, v] of b.attrs)
     if (k !== 'xid' && k !== 'done' && k !== 'parent')
       attrs.push([k.includes(':') ? k : 'w:' + k, String(v)])

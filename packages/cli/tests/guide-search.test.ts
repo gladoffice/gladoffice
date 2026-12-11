@@ -87,3 +87,20 @@ it('returns an empty result with a hint to run guide without arguments', async (
   const result = await run(['guide', 'search', 'gladofficexylophonenever'])
   expect(result.stdout).toContain('guide()')
 })
+
+it('track changes finds how to make tracked changes, not only how to accept them', async () => {
+  const { matches } = await search('track changes')
+  expect(matches[0]).toMatchObject({
+    domain: 'docs',
+    op: null,
+    guide: 'guide("docs", "track-changes")',
+  })
+  expect(matches[0].summary).toContain('--track --author')
+  const topic = await run(['guide', 'docs', 'track-changes'])
+  expect(topic.stdout).toContain('"track": true')
+  expect(topic.stdout).toContain('acceptChanges')
+  const docs = await run(['guide', 'docs'])
+  // the docs guide says how to make tracked changes and that headings can be numbered
+  expect(docs.stdout).toContain('--track --author')
+  expect(docs.stdout).toContain('"headings":true')
+})

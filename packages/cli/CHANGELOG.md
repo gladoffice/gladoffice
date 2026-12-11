@@ -36,6 +36,7 @@
 
 ### Added
 
+- `docs apply` (MCP `docs_apply`): every op field `blockIndex` also takes `blockId` and every `afterBlockIndex` `afterBlockId`, the block's id from `docs read`; `defineList` with `headings: true` numbers Heading 1-3 (and deeper) through a multilevel list linked to the heading styles; `docs read` gives a picture block's `picture: { widthPx, heightPx, wrap, alt? }`; `guide docs track-changes` (docs/spec/agent-editors.md, Docs block ids; docs/spec/docs-shared-agent.md, Lists).
 - Music `setExpression` takes `soundLevel`, a heard level that is not printed, and `paste` keeps a note's `soundLevel` and its `extra` (MusicXML elements the model does not hold, kept as written); `setBar`'s `ramp` takes `at`, so a rit. or accel. can start mid-bar (docs/spec/music/interchange.md, MusicXML).
 - `music search --author <model>` (MCP `music_library_search.author`) finds a model's library pieces at every effort, as the Music library's Author filter does (docs/spec/music-library.md, Author).
 - Docs pictures in a line of text and floating pictures anchored in a text paragraph take the picture ops: `setImageProperties` with `nodeType: "image"` reaches them, `cropPicture` and `replacePicture` take `pictureIndex` (from 0) for a picture in the text block at `blockIndex`, and `docs read` gives such a block's `pictures` count. Only the edited attributes of the picture's drawing change (docs/spec/docs-picture-tab-ui.md).
@@ -225,6 +226,7 @@
 
 ### Changed
 
+- Docs: a table op keeps the table's id, and a save never gives a new paragraph the id of one it removed; a `.gladdoc` round trip keeps unique comment ids; `info` counts charts as `chart`; `docs check` counts unresolved threads, not replies; a rejected op's message names its own batch index and an unknown op the closest one; `setCoverPage` says which blocks the cover is; an inserted chart has its data labels off; `insertPicture` draws a picture larger than twice its displayed size at twice that size (JPEG 85, PNG when transparent).
 - A `.csv` or `.tsv` is read as a workbook only when it starts with a ZIP header: a text such as `PKG,Qty` is a CSV again. A `sep=` line ended by a lone CR names the delimiter.
 - JSON, YAML, CSV and TSV convert to TSV (and CSV and TSV into each other), as Code & Text's Save As now offers. CSV ↔ TSV changes only the delimiter: every cell stays as its text (duplicate headers, big integers, a header-only file).
 - `convert --to zip` and `export` say per source what the ZIP holds: a `.glad`'s HyperFrames composition, a `.pptx`'s slide pictures, a `.pdf`'s page pictures, an `.svg`'s frames, an archive's files.
