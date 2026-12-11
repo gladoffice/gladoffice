@@ -22,18 +22,6 @@ pub fn folder_size(dir: &Path) -> u64 {
         .sum()
 }
 
-/// The webview's HTTP cache inside the app's local data folder, where Tauri keeps the
-/// webview's data: WebKitGTK's `WebKitCache`, WebView2's `EBWebView/Default/Cache`.
-pub fn http_cache(local_data: &Path) -> Option<PathBuf> {
-    if cfg!(target_os = "linux") {
-        Some(local_data.join("WebKitCache"))
-    } else if cfg!(windows) {
-        Some(local_data.join("EBWebView").join("Default").join("Cache"))
-    } else {
-        None
-    }
-}
-
 #[derive(Serialize, Debug, PartialEq)]
 pub struct Usage {
     /// Everything the app keeps: the webview's data and cache, its own files.
@@ -94,7 +82,7 @@ mod tests {
     fn measures_each_folder_once_and_the_http_cache_alone() {
         let root = std::env::temp_dir().join(format!("gladoffice-storage-{}", std::process::id()));
         let data = root.join("data");
-        let cache = root.join("data").join("WebKitCache");
+        let cache = root.join("data").join("Cache");
         let config = root.join("config");
         std::fs::create_dir_all(cache.join("Version 17")).unwrap();
         std::fs::create_dir_all(&config).unwrap();
@@ -105,16 +93,5 @@ mod tests {
         let usage = usage(&[data.clone(), data.clone(), cache.clone(), config, root.join("missing")], Some(&cache));
         assert_eq!(usage, Usage { used: 1015, cached: 1000 });
         let _ = std::fs::remove_dir_all(&root);
-    }
-
-    #[test]
-    fn the_http_cache_is_the_webviews_own_folder() {
-        let local = Path::new("local");
-        if cfg!(target_os = "linux") {
-            assert_eq!(http_cache(local), Some(local.join("WebKitCache")));
-        }
-        if cfg!(windows) {
-            assert_eq!(http_cache(local), Some(local.join("EBWebView").join("Default").join("Cache")));
-        }
     }
 }
