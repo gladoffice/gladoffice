@@ -775,7 +775,10 @@ describe('music command', () => {
   it('music search without --json prints each piece once', async () => {
     const r = await run(['music', 'search', 'Irish', '--limit', '2'], { cwd: tempDir(), env })
     expect(r.code, r.stderr).toBe(0)
-    const id = /^ {2}(\S+) {2}"/m.exec(r.stdout)?.[1]
+    // the pieces are a table (ID, TITLE, KEY, BPM, LENGTH): the first id is under the header
+    const lines = r.stdout.split('\n')
+    const head = lines.findIndex((line) => /^ {2}ID {2,}TITLE\b/.test(line))
+    const id = lines[head + 1]?.trim().split(/\s+/)[0]
     expect(id).toBeTruthy()
     expect(r.stdout.split(id!).length - 1).toBe(1)
   })
