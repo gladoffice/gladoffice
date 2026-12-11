@@ -223,6 +223,43 @@ describe('docs apply runs the assistant tools headless', () => {
   )
 
   it(
+    'setImageProperties, crop_picture and replace_picture reach run pictures',
+    async () => {
+      const dir = tempDir()
+      const docx = join(dir, 'floating.docx')
+      writeFileSync(
+        docx,
+        readFileSync(resolve(__dirname, '../../../fixtures/docs/07-images-floating.docx')),
+      )
+      const listed = await run(['docs', 'read', docx, '--json'])
+      const blocks = listed.json().detail.items as { index: number; pictures?: number }[]
+      expect(blocks.find((b) => b.index === 2)?.pictures).toBe(1)
+      const r = await apply(dir, docx, [
+        {
+          op: 'setImageProperties',
+          target: { nodeType: 'image', blockIndexes: [2] },
+          widthPx: 110,
+        },
+        { op: 'cropPicture', blockIndex: 5, pictureIndex: 0, right: 0.5 },
+        { op: 'replacePicture', blockIndex: 5, pictureIndex: 0, url: PNG_2X3 },
+      ])
+      expect(r.code, r.stdout).toBe(0)
+      expect(r.json().detail.results[1].output).toContain('now 110x220px')
+      const xml = part(docx, 'word/document.xml')
+      // the square picture: 110 px wide, its anchor and wrap as written
+      expect(xml).toContain('<wp:extent cx="1047750" cy="704850"/>')
+      expect(xml).toContain('<wp:wrapSquare wrapText="bothSides" distB="57150" distL="114300"/>')
+      // the logo: the 2 x 3 picture at its 110 px width
+      expect(xml).toContain('<wp:extent cx="1047750" cy="1571625"/>')
+      const bad = await apply(dir, docx, [
+        { op: 'cropPicture', blockIndex: 5, pictureIndex: 3, right: 0.5 },
+      ])
+      expect(bad.stdout + bad.stderr).toContain('block 5 has no picture 3')
+    },
+    T,
+  )
+
+  it(
     "cropPicture cuts a GIF's first frame into a PNG",
     async () => {
       const dir = tempDir()

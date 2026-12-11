@@ -11,6 +11,7 @@ import { charSpacingAttrs, setTextStyleWithScale } from '../../editor/font-dialo
 import { dirFlipAttrs, effectiveBidi } from '../../editor/direction'
 import type { Op, OpResult, SelRange, RunEnv } from '../ops'
 import { parseTwips } from '../lengths'
+import { runPicturesIn, runPictureView, setPictureAttrs } from '../../editor/run-picture'
 import { PARA_KEYS, PARA_LENGTH_KEYS, PICTURE_WRAPS, present, normalizeHex } from './validate'
 import {
   wantsAiMark,
@@ -710,16 +711,37 @@ export function runClearList(op: Op, env: RunEnv): OpResult {
 
 export function runSetImageProperties(op: Op, env: RunEnv): OpResult {
   const { tr, sel } = env
-  const matched = matchTarget(tr.doc, targetOf(op), sel)
+  const target = targetOf(op)
+  // nodeType image is the picture blocks for every other op; here it also takes the text
+  // blocks holding pictures, and only those of their pictures the selection covers
+  const matched = matchTarget(
+    tr.doc,
+    target.nodeType === 'image' ? { ...target, nodeType: undefined } : target,
+    sel,
+  )
+  const scoped = scopedRange(target, sel)
   let changed = 0
-  for (const b of matched) {
-    if (b.node.type.name !== 'docProtected' || b.node.attrs.blockType !== 'image') continue
-    const attrs: Record<string, unknown> = { ...b.node.attrs }
-    if (op.align !== undefined) attrs.imageAlign = op.align ?? null
+  // a block picture, or the editable pictures in a text block's runs (run-picture.ts)
+  const perBlock = matched.map((b) => {
+    if (b.node.type.name === 'docProtected' && b.node.attrs.blockType === 'image')
+      return [{ pos: b.pos, node: b.node, view: b.node.attrs }]
+    return runPicturesIn(b.node, b.pos)
+      .filter(
+        ({ pos }) =>
+          !scoped || scoped.from === scoped.to || (pos >= scoped.from && pos < scoped.to),
+      )
+      .map(({ pos, node }) => ({ pos, node, view: runPictureView(node.attrs) }))
+  })
+  const pictures = perBlock.flat()
+  for (const { pos, node, view } of pictures) {
+    const attrs: Record<string, unknown> = { ...view }
+    // alignment is a block picture's paragraph alignment
+    if (op.align !== undefined && node.type.name === 'docProtected')
+      attrs.imageAlign = op.align ?? null
     const wantW = (op.widthPx as number | null | undefined) ?? null
     const wantH = (op.heightPx as number | null | undefined) ?? null
-    const curW = Number(b.node.attrs.imageWidthPx) || null
-    const curH = Number(b.node.attrs.imageHeightPx) || null
+    const curW = Number(view.imageWidthPx) || null
+    const curH = Number(view.imageHeightPx) || null
     if (wantW && wantH) {
       attrs.imageWidthPx = Math.round(wantW)
       attrs.imageHeightPx = Math.round(wantH)
@@ -737,12 +759,14 @@ export function runSetImageProperties(op: Op, env: RunEnv): OpResult {
     if (op.wrap !== undefined) attrs.imageWrap = PICTURE_WRAPS[String(op.wrap)] ?? null
     // save-side patching needs both dimensions; a lone dimension with unknown
     // original size cannot be scaled and is skipped
-    const dirty = Object.keys(attrs).some((k) => attrs[k] !== b.node.attrs[k])
+    const dirty = Object.keys(attrs).some((k) => attrs[k] !== view[k])
     if (!dirty) continue
-    tr.setNodeMarkup(b.pos, undefined, attrs)
+    // positions come from tr.doc; a picture keeps its size, so later ones stay in place
+    setPictureAttrs(tr, pos, node, attrs)
     changed++
   }
-  return { op: 'setImageProperties', matched: matched.length, changed, skippedProtected: 0 }
+  const withPictures = perBlock.filter((list) => list.length).length
+  return { op: 'setImageProperties', matched: withPictures, changed, skippedProtected: 0 }
 }
 
 export function runInsertToc(op: Op, env: RunEnv): OpResult {

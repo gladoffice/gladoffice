@@ -2,7 +2,7 @@
 // Modified by GladOffice.
 import { scrollIntoViewGently } from '@gladoffice/ui/scroll-into-view'
 import { linkTarget } from '@gladoffice/docs-core/editor/link-actions'
-import { findFloatImageAt } from '@gladoffice/docs-core/editor/extensions'
+import { findFloatImageAt, runPicturePos } from '@gladoffice/docs-core/editor/extensions'
 import { NodeSelection } from '@tiptap/pm/state'
 import type { HfView } from './doc-state'
 import {
@@ -155,13 +155,25 @@ export function createDocumentEvents(
         // behind-text pictures live under the text layer's hit box: when the
         // press hits no glyph, fall through to the picture painted below
         // (Word selects it there too)
-        if (!protectedEl && !fromKeyboard) {
+        let runImg = (e.target as HTMLElement).closest('img.doc-inline-img')
+        if (!protectedEl && !runImg && !fromKeyboard) {
           const under = findFloatImageAt(x, y)
-          if (under) protectedEl = under.closest('.doc-protected') as HTMLElement | null
+          if (under?.matches('img')) runImg = under
+          else if (under) protectedEl = under.closest('.doc-protected') as HTMLElement | null
         }
-        const img = (e.target as HTMLElement).closest('img') ?? protectedEl?.querySelector('img')
+        const img =
+          runImg ?? (e.target as HTMLElement).closest('img') ?? protectedEl?.querySelector('img')
         imageSrc = img?.getAttribute('src') || null
         let selectedNode = false
+        // the picture in a line of text: selected like Word, and the same node the release of
+        // the button selects (ProseMirror), so the menu's selection still holds afterwards
+        const runPos = runImg ? runPicturePos(editor.view, runImg) : -1
+        if (runPos !== -1) {
+          editor.view.dispatch(
+            editor.state.tr.setSelection(NodeSelection.create(editor.state.doc, runPos)),
+          )
+          selectedNode = true
+        }
         if (protectedEl) {
           const dom = editor.view.nodeDOM.bind(editor.view)
           let nodePos = -1

@@ -32,10 +32,33 @@ export function tableHasNewImages(table: TableModel): boolean {
   return table.rows.some((row) =>
     row.some(
       (cell) =>
-        cell.richParas?.some((paragraph) => paragraph.runs.some((run) => run.image?.newImage)) ||
-        cell.nestedTables?.some(tableHasNewImages),
+        cell.richParas?.some((paragraph) =>
+          paragraph.runs.some((run) => run.image?.newImage && !run.image.xml),
+        ) || cell.nestedTables?.some(tableHasNewImages),
     ),
   )
+}
+
+/** a table's replaced run pictures: their drawings as written, and the new bytes */
+function retargetedPictures(table: TableModel): { xml: string; image: NewImage }[] {
+  return table.rows.flatMap((row) =>
+    row.flatMap((cell) => [
+      ...(cell.richParas ?? []).flatMap((paragraph) =>
+        paragraph.runs.flatMap((run) =>
+          run.image?.xml && run.image.newImage
+            ? [{ xml: run.image.xml, image: run.image.newImage }]
+            : [],
+        ),
+      ),
+      ...(cell.nestedTables ?? []).flatMap(retargetedPictures),
+    ]),
+  )
+}
+
+/** a table save block's `retarget`, when the table has replaced run pictures */
+export function retargetOf(table: TableModel) {
+  const retarget = retargetedPictures(table)
+  return retarget.length ? { retarget } : {}
 }
 
 /** rebuild a pasted image copy from its preview bytes; null when not materializable */
@@ -251,9 +274,12 @@ export function tableTextsPatchFromModel(
       if (cell.nestedTables?.length && originalCell.nestedTables?.length) {
         // the cell's own paragraphs beside its nested tables have no patch of their own
         const own = cell.paras.join('\n')
+        const ownRuns = (paras?: TableParagraph[]) =>
+          JSON.stringify(paras?.map((p) => normalizedRuns(p.runs)))
         if (
-          own !== originalCell.paras.join('\n') &&
-          own !== parsedCellParaTexts(originalCell).join('\n')
+          (own !== originalCell.paras.join('\n') &&
+            own !== parsedCellParaTexts(originalCell).join('\n')) ||
+          (runsChanged && ownRuns(cell.richParas) !== ownRuns(originalCell.richParas))
         )
           regenerate = true
         const nested = cell.nestedTables.map((nt, i) => {

@@ -7,7 +7,7 @@ import { flushSync } from 'svelte'
 import { strFromU8, unzipSync } from 'fflate'
 import { Editor } from '@tiptap/core'
 import { closeHistory } from '@tiptap/pm/history'
-import { TextSelection } from '@tiptap/pm/state'
+import { NodeSelection, TextSelection } from '@tiptap/pm/state'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { setModuleLang } from '@gladoffice/docs-core/i18n/locale'
 import EditorContextMenu from '../src/web-svelte/ContextMenu.svelte'
@@ -327,6 +327,46 @@ describe('EditorContextMenu picture items', () => {
     expect(onSaveImageAs).toHaveBeenCalledWith(src)
     unmount()
   })
+
+  it.each([
+    ['', ['View Image', 'Save Image As…', 'Cut']],
+    [
+      '<w:drawing><pic:pic></pic:pic></w:drawing>',
+      ['View Image', 'Save Image As…', 'Remove Background', 'Edit image', 'Cut'],
+    ],
+  ])(
+    'a run picture offers the picture editors only with a DrawingML picture, never the linked tab (%s)',
+    (xml, expected) => {
+      const src = 'data:image/png;base64,AAAA'
+      const editor = new Editor({
+        element: document.createElement('div'),
+        extensions: editorExtensions,
+        content: {
+          type: 'doc',
+          content: [
+            {
+              type: 'docParagraph',
+              attrs: { docxIndex: 0 },
+              content: [
+                { type: 'text', text: 'Logo ' },
+                { type: 'docInlineImage', attrs: { dataUrl: src, widthPx: 20, heightPx: 20, xml } },
+              ],
+            },
+          ],
+        },
+      })
+      editor.view.dispatch(editor.state.tr.setSelection(NodeSelection.create(editor.state.doc, 6)))
+      const { container, unmount } = render(EditorContextMenu, {
+        ...menuProps(editor, {
+          menu: { x: 10, y: 10, imageSrc: src },
+          onEditPictureInTab: () => {},
+        }),
+        lang: 'en',
+      })
+      expect(labels(container).slice(0, expected.length)).toEqual(expected)
+      unmount()
+    },
+  )
 })
 
 describe('EditorContextMenu — Word hyperlink / field items', () => {

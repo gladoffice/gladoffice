@@ -4568,6 +4568,47 @@ const NO_MEDIA: ReadonlyMap<string, string> = new Map()
 
 const TEXT_EFFECTS = ['outline', 'emboss', 'imprint', 'shadow'] as const
 
+/** a run's DrawingML picture as the editor shows it; every field is read from the drawing,
+ *  so an edit that rewrites the drawing reads it again here */
+export function drawingRunImage(drawingXml: string, dataUrl: string): NonNullable<Run['image']> {
+  const image: NonNullable<Run['image']> = { dataUrl, xml: drawingXml }
+  const { imageWidthPx: widthPx, imageHeightPx: heightPx } = drawingPictureSize(drawingXml)
+  if (widthPx !== undefined) image.widthPx = widthPx
+  if (heightPx !== undefined) image.heightPx = heightPx
+  const border = picBorderOf(drawingXml)
+  if (border) image.border = border
+  const xf = picTransformOf(drawingXml)
+  if (xf.rotDeg !== undefined) image.rotDeg = xf.rotDeg
+  if (xf.flipH) image.flipH = true
+  if (xf.flipV) image.flipV = true
+  // anchored (floating) picture kept as a run image: carry the wrap kind
+  // and anchor offsets so the editor can float it instead of inlining
+  if (/<wp:anchor[\s>]/.test(drawingXml)) {
+    const meta = imageMeta(drawingXml)
+    if (meta.imageWrap) image.wrap = meta.imageWrap
+    if (meta.imageOffsetXEmu !== undefined) image.offsetXEmu = meta.imageOffsetXEmu
+    if (meta.imageOffsetYEmu !== undefined) image.offsetYEmu = meta.imageOffsetYEmu
+    if (meta.imageRelV) image.relV = meta.imageRelV
+    if (meta.imageRelH) image.relH = meta.imageRelH
+    if (meta.imageWrapDistTopEmu !== undefined) image.wrapDistTopEmu = meta.imageWrapDistTopEmu
+    if (meta.imageWrapDistBottomEmu !== undefined)
+      image.wrapDistBottomEmu = meta.imageWrapDistBottomEmu
+    if (meta.imageWrapDistLeftEmu !== undefined) image.wrapDistLeftEmu = meta.imageWrapDistLeftEmu
+    if (meta.imageWrapDistRightEmu !== undefined)
+      image.wrapDistRightEmu = meta.imageWrapDistRightEmu
+    // Word centers the object on the anchor line (tdf#162551: the picture
+    // juts above the line rather than hanging below it)
+    if (
+      /<wp:positionV[^>]*relativeFrom\s*=\s*["']line["'][^>]*>\s*<wp:align>center<\/wp:align>/.test(
+        drawingXml,
+      )
+    )
+      image.lineCenterV = true
+    if (meta.imageNoOverlap) image.noOverlap = true
+  }
+  return image
+}
+
 function buildRun(
   rNode: XNode,
   link?: Run['link'],
@@ -4621,45 +4662,7 @@ function buildRun(
     if (drawing && !isHiddenDrawing(drawingXml)) {
       const rId = /<a:blip[^>]*r:(?:embed|link)\s*=\s*["']([^"']+)["']/.exec(drawingXml)?.[1]
       const dataUrl = rId ? mediaByRid.get(rId) : undefined
-      if (dataUrl) {
-        image = { dataUrl, xml: drawingXml }
-        const { imageWidthPx: widthPx, imageHeightPx: heightPx } = drawingPictureSize(drawingXml)
-        if (widthPx !== undefined) image.widthPx = widthPx
-        if (heightPx !== undefined) image.heightPx = heightPx
-        const border = picBorderOf(drawingXml)
-        if (border) image.border = border
-        const xf = picTransformOf(drawingXml)
-        if (xf.rotDeg !== undefined) image.rotDeg = xf.rotDeg
-        if (xf.flipH) image.flipH = true
-        if (xf.flipV) image.flipV = true
-        // anchored (floating) picture kept as a run image: carry the wrap kind
-        // and anchor offsets so the editor can float it instead of inlining
-        if (/<wp:anchor[\s>]/.test(drawingXml)) {
-          const meta = imageMeta(drawingXml)
-          if (meta.imageWrap) image.wrap = meta.imageWrap
-          if (meta.imageOffsetXEmu !== undefined) image.offsetXEmu = meta.imageOffsetXEmu
-          if (meta.imageOffsetYEmu !== undefined) image.offsetYEmu = meta.imageOffsetYEmu
-          if (meta.imageRelV) image.relV = meta.imageRelV
-          if (meta.imageRelH) image.relH = meta.imageRelH
-          if (meta.imageWrapDistTopEmu !== undefined)
-            image.wrapDistTopEmu = meta.imageWrapDistTopEmu
-          if (meta.imageWrapDistBottomEmu !== undefined)
-            image.wrapDistBottomEmu = meta.imageWrapDistBottomEmu
-          if (meta.imageWrapDistLeftEmu !== undefined)
-            image.wrapDistLeftEmu = meta.imageWrapDistLeftEmu
-          if (meta.imageWrapDistRightEmu !== undefined)
-            image.wrapDistRightEmu = meta.imageWrapDistRightEmu
-          // Word centers the object on the anchor line (tdf#162551: the picture
-          // juts above the line rather than hanging below it)
-          if (
-            /<wp:positionV[^>]*relativeFrom\s*=\s*["']line["'][^>]*>\s*<wp:align>center<\/wp:align>/.test(
-              drawingXml,
-            )
-          )
-            image.lineCenterV = true
-          if (meta.imageNoOverlap) image.noOverlap = true
-        }
-      }
+      if (dataUrl) image = drawingRunImage(drawingXml, dataUrl)
     }
     // legacy VML picture (w:pict + v:imagedata, Word 2003 era / stamps) or an
     // inline OLE embed (w:object, whose preview is also a v:imagedata): same

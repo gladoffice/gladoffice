@@ -6,6 +6,7 @@ import type { AgentToolCall } from '../../shared/ipc'
 import { t } from '../../i18n/locale'
 import { pictureBlock, resolveCrop } from '../picture-tools'
 import { cropImageDataUrl, loadImage, replacedPictureAttrs } from '../../editor/image-actions'
+import { setPictureAttrs } from '../../editor/run-picture'
 import {
   insertPosition,
   pictureNode,
@@ -203,11 +204,11 @@ async function replacePicture(
   const url = String(call.input.url ?? '')
   if (!/^https?:\/\/|^data:image\//.test(url))
     return fail(summary, 'url must be an http(s) or data: image URL')
-  const target = pictureBlock(editor.state.doc, call.input.blockIndex)
+  const target = pictureBlock(editor.state.doc, call.input.blockIndex, call.input.pictureIndex)
   if ('error' in target) return fail(summary, target.error)
   const fetched = await pictureBytes(editor, url, signal, 'the picture was not replaced')
   if ('error' in fetched) return fail(summary, fetched.error)
-  return writePicture(editor, call.input.blockIndex, summary, (attrs) =>
+  return writePicture(editor, call, summary, (attrs) =>
     replacedPictureAttrs(attrs, fetched, fetched.natural),
   )
 }
@@ -219,11 +220,11 @@ async function cropPicture(
   signal: AbortSignal | undefined,
 ): Promise<ToolExecution> {
   const summary = t('aiSumCropPicture')
-  const target = pictureBlock(editor.state.doc, call.input.blockIndex)
+  const target = pictureBlock(editor.state.doc, call.input.blockIndex, call.input.pictureIndex)
   if ('error' in target) return fail(summary, target.error)
   const resolved = resolveCrop(call.input)
   if ('error' in resolved) return fail(summary, resolved.error)
-  const source = target.node.attrs.imageDataUrl
+  const source = target.attrs.imageDataUrl
   if (typeof source !== 'string' || !/^data:image\/(png|jpeg|gif);base64,/.test(source))
     return fail(summary, `the image of block ${call.input.blockIndex} cannot be cropped here`)
   let cropped: string
@@ -234,7 +235,7 @@ async function cropPicture(
   }
   const fetched = await pictureBytes(editor, cropped, signal, 'the picture was not cropped')
   if ('error' in fetched) return fail(summary, fetched.error)
-  return writePicture(editor, call.input.blockIndex, summary, (attrs) =>
+  return writePicture(editor, call, summary, (attrs) =>
     replacedPictureAttrs(attrs, fetched, fetched.natural),
   )
 }
@@ -242,15 +243,16 @@ async function cropPicture(
 /** Install new picture attrs after asynchronous preparation, unless the document moved on. */
 function writePicture(
   editor: Editor,
-  blockIndex: unknown,
+  call: AgentToolCall,
   summary: string,
   attrsOf: (attrs: Record<string, unknown>) => Record<string, unknown>,
 ): ToolExecution {
   if (editedExternally(editor)) return fail(summary, STALE_DOC_ERROR)
-  const target = pictureBlock(editor.state.doc, blockIndex)
+  const { blockIndex, pictureIndex } = call.input
+  const target = pictureBlock(editor.state.doc, blockIndex, pictureIndex)
   if ('error' in target) return fail(summary, target.error)
-  const attrs = { ...target.node.attrs, ...attrsOf(target.node.attrs) }
-  editor.view.dispatch(editor.state.tr.setNodeMarkup(target.pos, undefined, attrs))
+  const attrs = attrsOf(target.attrs)
+  editor.view.dispatch(setPictureAttrs(editor.state.tr, target.pos, target.node, attrs))
   markDocSeen(editor)
   return {
     output: `Updated the picture in block ${blockIndex} (now ${attrs.imageWidthPx}x${attrs.imageHeightPx}px).`,

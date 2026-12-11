@@ -74,7 +74,7 @@ export type { TopBlock } from './ops/targets'
 
 /** All given conditions filter with AND; at least one condition is required */
 export interface Target {
-  /** 'image' matches protected image blocks (docProtected + blockType image); 'table' matches native (editable) tables */
+  /** 'image' matches protected image blocks (docProtected + blockType image), for setImageProperties also text blocks with pictures in their runs; 'table' matches native (editable) tables */
   nodeType?: 'docHeading' | 'docParagraph' | 'docListItem' | 'image' | 'table'
   /** Restrict heading level (only with nodeType: 'docHeading') */
   headingLevel?: number
@@ -455,7 +455,7 @@ register({
 register({
   name: 'setImageProperties',
   signature:
-    '{ op: "setImageProperties", target, widthPx?, heightPx?: n(px >0), align?: "left"|"center"|"right"|null, rotation?: n(0-359 degrees), flipH?, flipV?, wrap?: "inline"|"square"|"tight"|"topAndBottom"|"behind"|"inFront" }  // image blocks only (target nodeType "image"); one dimension scales the other; rotation is clockwise degrees',
+    '{ op: "setImageProperties", target, widthPx?, heightPx?: n(px >0), align?: "left"|"center"|"right"|null, rotation?: n(0-359 degrees), flipH?, flipV?, wrap?: "inline"|"square"|"tight"|"topAndBottom"|"behind"|"inFront" }  // pictures only (target nodeType "image": picture blocks and the pictures in a text block; align is for picture blocks); one dimension scales the other; rotation is clockwise degrees',
   keys: IMAGE_KEYS,
   target: 'required',
   validate(op, where) {

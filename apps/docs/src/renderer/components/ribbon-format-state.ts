@@ -6,6 +6,7 @@ import { isInTable, mergeCells, selectedRect, splitCell } from '@tiptap/pm/table
 import type { DocDefaults, Run, StyleInfo, TextboxDisplay } from '@gladoffice/docx-engine'
 import { getActiveSubEditor } from '@gladoffice/docs-core/editor/active-editor'
 import { shapeWrapOf } from '@gladoffice/docs-core/editor/floating-z-order'
+import { selectedPicture } from '@gladoffice/docs-core/editor/run-picture'
 import { tableCellsSelection } from '@gladoffice/docs-core/editor/table-ops'
 import { effectiveBidi, selectionHasBidi } from '@gladoffice/docs-core/editor/direction'
 import {
@@ -273,7 +274,7 @@ export function computeFormatState(
     }
   }
 
-  const protAttrs = editor.getAttributes('docProtected')
+  const protAttrs = selectedPicture(editor.state)?.attrs ?? editor.getAttributes('docProtected')
   const imageSelected = protAttrs.blockType === 'image' && !!protAttrs.imageDataUrl
 
   const textAttrs = ed.getAttributes('docTextStyle')

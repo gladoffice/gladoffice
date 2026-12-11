@@ -391,6 +391,9 @@ export type SaveBlock = (
       /** `svg` (base64): the picture's new Office 2016 svgBlip over the new bytes; `rId`: the
        *  picture replaced (the block's imageRId), else the paragraph's first */
       replaceImage?: { base64: string; mime: NewImage['mime']; svg?: string; rId?: string }
+      /** run pictures given new bytes (a table cell's, written by the cell patch): each
+       *  drawing, found by its exact XML, points at its new media part */
+      retarget?: { xml: string; image: NewImage }[]
     }
   /** a new inline image; bytes become word/media/... + relationship */
   | { kind: 'image'; image: NewImage }
@@ -945,6 +948,11 @@ export async function saveDocx(
   const embedInlinePictures = (runs: Run[], relFor = embedImageMedia): Run[] =>
     runs.map((run) => {
       if (!run.image?.newImage) return run
+      // a replaced run picture keeps its drawing; only the blip points at the new bytes
+      if (run.image.xml) {
+        const xml = retargetImageBlip(run.image.xml, relFor(run.image.newImage))
+        return { ...run, image: { ...run.image, xml, newImage: undefined } }
+      }
       const paragraph = embedImage(run.image.newImage, relFor)
       const xml = paragraph.slice(paragraph.indexOf('<w:drawing>'), paragraph.lastIndexOf('</w:r>'))
       return { ...run, image: { ...run.image, xml, newImage: undefined } }
@@ -1702,6 +1710,8 @@ export async function saveDocx(
         const svgTo = svg ? embedImageMedia({ base64: svg, mime: 'image/svg+xml' }) : undefined
         xml = onPicture(xml, rId, (run) => retargetImageBlip(run, to, svgTo))
       }
+      for (const { xml: drawing, image } of fb.retarget ?? [])
+        xml = xml.replace(drawing, () => retargetImageBlip(drawing, embedImageMedia(image)))
     } else if (fb.kind === 'chart') {
       xml = await embedChart(fb.chart, fb.extentPx)
     } else if (fb.kind === 'images') {

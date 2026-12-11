@@ -2,6 +2,23 @@
 import type { Node as PmNode } from '@tiptap/pm/model'
 import type { AgentToolDef } from '../shared/ipc'
 import type { CropRect } from '../editor/image-actions'
+import { runPicturesIn, runPictureView } from '../editor/run-picture'
+
+// the CLI's crop, replace and block list read and write pictures as the in-app agent does
+export { runPicturesIn, setPictureAttrs } from '../editor/run-picture'
+
+const PICTURE_PLACE = {
+  blockIndex: {
+    type: 'integer',
+    minimum: 0,
+    description: 'block index of the picture block, or of the text block holding the picture',
+  },
+  pictureIndex: {
+    type: 'integer',
+    minimum: 0,
+    description: 'in a text block: which of its pictures, from 0 (default 0)',
+  },
+}
 
 /** Picture › Change Picture and Picture › Crop for existing pictures, addressed by block index. */
 export const REPLACE_PICTURE_TOOL: AgentToolDef = {
@@ -11,11 +28,7 @@ export const REPLACE_PICTURE_TOOL: AgentToolDef = {
   inputSchema: {
     type: 'object',
     properties: {
-      blockIndex: {
-        type: 'integer',
-        minimum: 0,
-        description: 'block index of the picture (an image block)',
-      },
+      ...PICTURE_PLACE,
       url: { type: 'string', description: 'the new image (png/jpg/gif)' },
     },
     required: ['blockIndex', 'url'],
@@ -29,11 +42,7 @@ export const CROP_PICTURE_TOOL: AgentToolDef = {
   inputSchema: {
     type: 'object',
     properties: {
-      blockIndex: {
-        type: 'integer',
-        minimum: 0,
-        description: 'block index of the picture (an image block)',
-      },
+      ...PICTURE_PLACE,
       left: { type: 'number', description: 'fraction of the width to cut from the left (0-1)' },
       top: { type: 'number', description: 'fraction of the height to cut from the top (0-1)' },
       right: { type: 'number', description: 'fraction of the width to cut from the right (0-1)' },
@@ -46,11 +55,13 @@ export const CROP_PICTURE_TOOL: AgentToolDef = {
   },
 }
 
-/** The top-level picture block at `blockIndex` and its position, or why it cannot be used. */
+/** The picture at `blockIndex` (a picture block, or the `pictureIndex`th picture in a text
+ *  block's runs), its position and its attributes in the block picture's names, or why not. */
 export function pictureBlock(
   doc: PmNode,
   blockIndex: unknown,
-): { node: PmNode; pos: number } | { error: string } {
+  pictureIndex: unknown = 0,
+): { node: PmNode; pos: number; attrs: Record<string, unknown> } | { error: string } {
   if (
     !Number.isInteger(blockIndex) ||
     Number(blockIndex) < 0 ||
@@ -60,11 +71,16 @@ export function pictureBlock(
       error: `blockIndex must be 0-${doc.childCount - 1}; call get_document_context for fresh indexes`,
     }
   const node = doc.child(Number(blockIndex))
-  if (node.type.name !== 'docProtected' || node.attrs.blockType !== 'image')
-    return { error: `block ${blockIndex} is not a picture` }
   let pos = 0
   for (let i = 0; i < Number(blockIndex); i++) pos += doc.child(i).nodeSize
-  return { node, pos }
+  if (node.type.name === 'docProtected' && node.attrs.blockType === 'image')
+    return { node, pos, attrs: node.attrs }
+  const runs = runPicturesIn(node, pos)
+  if (!runs.length) return { error: `block ${blockIndex} is not a picture` }
+  const run = runs[Number(pictureIndex ?? 0)]
+  if (!run || !Number.isInteger(pictureIndex ?? 0))
+    return { error: `block ${blockIndex} has no picture ${pictureIndex ?? 0}` }
+  return { ...run, attrs: runPictureView(run.node.attrs) }
 }
 
 /** The kept part of the picture as crop-dialog fractions, or a validation error. */

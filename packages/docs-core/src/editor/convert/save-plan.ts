@@ -42,6 +42,7 @@ import {
 } from './pm-table-model'
 import {
   tableHasNewImages,
+  retargetOf,
   imageFromProtectedAttrs,
   stripAnchorMarkers,
   chartPatchOf,
@@ -493,7 +494,7 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
             : null
         if (patched !== null && !unpatched) {
           changedCount++
-          pushBlock({ kind: 'xml', xml: patched, docxIndex: idx! })
+          pushBlock({ kind: 'xml', xml: patched, docxIndex: idx!, ...retargetOf(model) })
         } else if (
           tableTexts === null &&
           structurallyUnchanged &&
@@ -510,6 +511,7 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
               keepRows ? { ...model, keepRows } : model,
               original.originalXml ?? undefined,
             ),
+            ...retargetOf(model),
           })
         }
       } else {

@@ -185,6 +185,39 @@ export const ImageCopyExtension = Extension.create({
   },
 })
 
+/** a picture's size while one of its handles is dragged by (dx, dy) unzoomed pixels */
+export function resizeGeometry(
+  direction: string,
+  startW: number,
+  startH: number,
+  dx: number,
+  dy: number,
+) {
+  const west = direction.includes('w')
+  const east = direction.includes('e')
+  const north = direction.includes('n')
+  const south = direction.includes('s')
+  let w = startW
+  let h = startH
+  if ((west || east) && (north || south)) {
+    // Project the pointer onto the aspect-ratio diagonal. Corner
+    // handles keep picture proportions, matching Word's default.
+    const sx = west ? -1 : 1
+    const sy = north ? -1 : 1
+    const delta =
+      (dx * sx * startW + dy * sy * startH) / Math.max(1, startW * startW + startH * startH)
+    const minScale = Math.max(24 / startW, 24 / startH)
+    const scale = Math.max(minScale, 1 + delta)
+    w = startW * scale
+    h = startH * scale
+  } else if (west || east) {
+    w = Math.max(24, startW + (west ? -dx : dx))
+  } else if (north || south) {
+    h = Math.max(24, startH + (north ? -dy : dy))
+  }
+  return { w, h, shiftX: west ? startW - w : 0, shiftY: north ? startH - h : 0 }
+}
+
 /** drag the corner handle of a selected image to resize it */
 export function imageResizePlugin(): Plugin {
   return new Plugin({
@@ -334,39 +367,16 @@ export function imageResizePlugin(): Plugin {
           const startX = event.clientX
           const startY = event.clientY
           const west = direction.includes('w')
-          const east = direction.includes('e')
           const north = direction.includes('n')
-          const south = direction.includes('s')
 
-          const geometryAt = (e: MouseEvent) => {
-            const dx = (e.clientX - startX) / zoom
-            const dy = (e.clientY - startY) / zoom
-            let w = startW
-            let h = startH
-            if ((west || east) && (north || south)) {
-              // Project the pointer onto the aspect-ratio diagonal. Corner
-              // handles keep picture proportions, matching Word's default.
-              const sx = west ? -1 : 1
-              const sy = north ? -1 : 1
-              const delta =
-                (dx * sx * startW + dy * sy * startH) /
-                Math.max(1, startW * startW + startH * startH)
-              const minScale = Math.max(24 / startW, 24 / startH)
-              const scale = Math.max(minScale, 1 + delta)
-              w = startW * scale
-              h = startH * scale
-            } else if (west || east) {
-              w = Math.max(24, startW + (west ? -dx : dx))
-            } else if (north || south) {
-              h = Math.max(24, startH + (north ? -dy : dy))
-            }
-            return {
-              w,
-              h,
-              shiftX: west ? startW - w : 0,
-              shiftY: north ? startH - h : 0,
-            }
-          }
+          const geometryAt = (e: MouseEvent) =>
+            resizeGeometry(
+              direction,
+              startW,
+              startH,
+              (e.clientX - startX) / zoom,
+              (e.clientY - startY) / zoom,
+            )
 
           const restorePreview = () => {
             if (priorBoxStyle === null) imageBox.removeAttribute('style')
@@ -471,8 +481,24 @@ export function findFloatImageAt(x: number, y: number): HTMLElement | null {
       ? el
       : (el.closest('.doc-img-wrap') as HTMLElement | null)
     if (wrap && wrap.closest('.doc-img-float')) return wrap
+    if (el.matches('img.doc-inline-img--behind')) return el
   }
   return null
+}
+
+/** the position of the run picture (docInlineImage) drawn by `el`, or -1 */
+export function runPicturePos(view: EditorView, el: Element): number {
+  if (!el.matches('img.doc-inline-img')) return -1
+  let found = -1
+  view.state.doc.descendants((node, pos) => {
+    if (found !== -1) return false
+    if (node.type.name === 'docInlineImage') {
+      const dom = view.nodeDOM(pos)
+      if (dom === el || (dom instanceof HTMLElement && dom.contains(el))) found = pos
+    }
+    return found === -1
+  })
+  return found
 }
 
 interface ImageParagraphAnchor {

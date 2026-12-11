@@ -5,6 +5,7 @@ import type { CommentInfo } from '@gladoffice/docx-engine'
 import type { RevisionRange } from '../../editor/revisions'
 import { countWords } from '../../word-count'
 import { isTrackedDeleted, liveText } from '../doc-utils'
+import { runPicturesIn } from '../../editor/run-picture'
 import { pageSetupContextLines, type AiSectionState } from '../page-setup'
 import { listRevisionEntries } from '../revision-ops'
 import {
@@ -102,6 +103,9 @@ export function buildDocumentContext(
       // deleted blocks show their struck text so the model can talk about the
       // revision, but that text never counts as current content
       preview = deleted ? node.textContent : live
+      const pictures = runPicturesIn(node, 0).length
+      if (pictures)
+        preview = `(${pictures} picture(s) in the text: pictureIndex 0-${pictures - 1}) ${preview}`
       if (!deleted) fullText += live
       if (deleted || live !== node.textContent) hasPendingDeletions = true
       if (node.type.name === 'docHeading') {

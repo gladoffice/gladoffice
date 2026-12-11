@@ -529,7 +529,7 @@ export async function replacePicture(
   opts: ApplyOptions,
 ): Promise<{ output?: string; error?: string }> {
   const { pictureTools, imageActions } = doc.mods
-  const target = pictureTools.pictureBlock(doc.editor.state.doc, op.blockIndex)
+  const target = pictureTools.pictureBlock(doc.editor.state.doc, op.blockIndex, op.pictureIndex)
   if ('error' in target) return { error: target.error }
   const url = typeof op.url === 'string' ? op.url.trim() : ''
   // AGENTS.md, no third-party requests at runtime
@@ -546,11 +546,9 @@ export async function replacePicture(
     base64: Buffer.from(source.bytes).toString('base64'),
     mime: source.mime as 'image/png' | 'image/jpeg' | 'image/gif',
   }
-  const attrs = {
-    ...target.node.attrs,
-    ...imageActions.replacedPictureAttrs(target.node.attrs, image, size),
-  }
-  doc.editor.view.dispatch(doc.editor.state.tr.setNodeMarkup(target.pos, undefined, attrs))
+  const attrs = imageActions.replacedPictureAttrs(target.attrs, image, size)
+  const { tr } = doc.editor.state
+  doc.editor.view.dispatch(pictureTools.setPictureAttrs(tr, target.pos, target.node, attrs))
   doc.mods.tools.markDocSeen(doc.editor)
   return {
     output: `Updated the picture in block ${op.blockIndex} (now ${attrs.imageWidthPx}x${attrs.imageHeightPx}px).`,

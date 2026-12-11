@@ -11170,6 +11170,10 @@
             "type": "number",
             "unit": "fraction"
           },
+          "pictureIndex": {
+            "minimum": 0,
+            "type": "integer"
+          },
           "right": {
             "type": "number",
             "unit": "fraction"
@@ -12077,6 +12081,10 @@
           "blockIndex": {
             "minimum": 0,
             "required": true,
+            "type": "integer"
+          },
+          "pictureIndex": {
+            "minimum": 0,
             "type": "integer"
           },
           "url": {

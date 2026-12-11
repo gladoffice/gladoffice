@@ -87,7 +87,10 @@ function inlineFormattingSignature(content: PmNode[] | undefined): string[] {
               .sort((a, b) => a.type.localeCompare(b.type))
               .map((mark) => [mark.type, mark.attrs ?? null]),
           )
-        : node.type
+        : // an edited or replaced run picture (run-picture.ts) goes to the cell patch
+          node.type === 'docInlineImage'
+          ? `${node.type}${node.attrs?.xml ?? ''}${node.attrs?.replace ? ' replaced' : ''}`
+          : node.type
     if (styles[styles.length - 1] !== style) styles.push(style)
   }
   return styles

@@ -341,6 +341,13 @@ interface BlockSummary {
   truncated?: true
   /** a 3D picture (docs/spec/docs-model3d.md): the GLB's size and the orbit camera */
   model3d?: string
+  /** pictures in the block's text: crop_picture / replace_picture take pictureIndex 0 to n-1 */
+  pictures?: number
+}
+
+const picturesOf = (doc: OpenDocument, node: DocNode) => {
+  const pictures = doc.mods.pictureTools.runPicturesIn(node, 0).length
+  return pictures ? { pictures } : {}
 }
 
 type PmNodeOf<T> = T extends { state: { doc: infer N } } ? N : never
@@ -421,6 +428,7 @@ export function describeDocument(
       ...(node.type.name === 'docProtected' ? { kind: protectedKind(node.attrs) } : {}),
       ...(node.type.name === 'docTable' ? { table: doc.mods.tableOps.describeTable(node) } : {}),
       ...(node.attrs.model3d ? { model3d: model3dSummary(node.attrs) } : {}),
+      ...picturesOf(doc, node),
       text,
       ...(truncated ? { truncated } : {}),
     })

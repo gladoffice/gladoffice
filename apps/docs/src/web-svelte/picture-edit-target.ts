@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import type { Editor } from '@tiptap/core'
-import { NodeSelection } from '@tiptap/pm/state'
 import { closeHistory } from '@tiptap/pm/history'
+import { selectedPicture, setPictureAttrs } from '@gladoffice/docs-core/editor/run-picture'
 import { getActiveSubEditor } from '@gladoffice/docs-core/editor/active-editor'
 import { imageSizeOf, replacedPictureAttrs } from '@gladoffice/docs-core/editor/image-actions'
 
@@ -13,13 +13,12 @@ export function capturePictureTarget(
   const editor = getActiveSubEditor() ?? owner
   const initial = editor.state
   const selection = initial.selection
-  const node =
-    selection instanceof NodeSelection &&
-    selection.node.type.name === 'docProtected' &&
-    selection.node.attrs.blockType === 'image'
-      ? selection.node
-      : null
-  const attrs = node?.attrs
+  // a run picture in a text box or header stays display-only (docs-picture-tab-ui.md)
+  const found = selectedPicture(initial)
+  const picture =
+    found && (editor === owner || found.node.type.name === 'docProtected') ? found : null
+  const node = picture?.node ?? null
+  const attrs = picture?.attrs
   const dataUrl: string | null = typeof attrs?.imageDataUrl === 'string' ? attrs.imageDataUrl : null
   /** an SVG picture's SVG (docs-insert-ui.md, SVG pictures) */
   const svg: string | null = typeof attrs?.imageSvg === 'string' ? attrs.imageSvg : null
@@ -41,13 +40,11 @@ export function capturePictureTarget(
     )
   }
   function update(changes: Record<string, unknown>): boolean {
-    if (!canApply() || !attrs) return false
+    if (!canApply() || !attrs || !node) return false
     if (Object.entries(changes).every(([key, value]) => Object.is(attrs[key], value))) return false
-    const tr = closeHistory(editor.state.tr).setNodeMarkup(selection.from, undefined, {
-      ...attrs,
-      ...changes,
-    })
-    editor.view.dispatch(tr)
+    editor.view.dispatch(
+      setPictureAttrs(closeHistory(editor.state.tr), selection.from, node, changes),
+    )
     disposed = true
     return true
   }
@@ -57,6 +54,8 @@ export function capturePictureTarget(
       return !applying && update(changes)
     },
     dataUrl,
+    /** a picture in a line of text: the linked tab saves back only to a picture block */
+    run: node?.type.name === 'docInlineImage',
     svg,
     canApply,
     dispose() {

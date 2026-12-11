@@ -40,6 +40,7 @@ import {
   type TableSelectKind,
 } from '@gladoffice/docs-core/editor/table-ops'
 import { linkRangeAt, linkTarget, removeLink } from '@gladoffice/docs-core/editor/link-actions'
+import { isEditableRunPicture } from '@gladoffice/docs-core/editor/run-picture'
 import { fieldRangeAt, toggleFieldCodes } from '@gladoffice/docs-core/editor/field-codes'
 import { TRANSLATE_LANGS, appLangKey } from '@gladoffice/docs-core/ai/translate-langs'
 import { WRAP_OPTIONS } from './wrap-options'
@@ -102,6 +103,14 @@ function selectedSvgPicture(editor: Editor): boolean {
     !!selection.node.attrs.imageSvg
   )
 }
+// a picture in a line of text (docs-picture-tab-ui.md): a VML one keeps its drawing as read,
+// and the linked tab saves back only to a picture block
+function selectedRunPicture(editor: Editor): 'editable' | 'read-only' | null {
+  const { selection } = editor.state
+  if (!(selection instanceof NodeSelection) || selection.node.type.name !== 'docInlineImage')
+    return null
+  return isEditableRunPicture(selection.node) ? 'editable' : 'read-only'
+}
 export function contextMenuItems(
   props: EditorContextMenuProps,
   lang: Lang,
@@ -128,18 +137,27 @@ export function contextMenuItems(
     command(editor.state, editor.view.dispatch)
   }
   const items: ContextMenuItem[] = []
+  const run = selectedRunPicture(editor)
   if (menu.imageSrc)
     items.push(
       item('viewImage', 'appViewImage', { run: () => props.onViewImage(menu.imageSrc!) }),
       item('saveImage', 'appSaveImageAs', { run: () => props.onSaveImageAs(menu.imageSrc!) }),
-      edit('removeBackground', 'ribbonRemoveBg', { run: props.onRemoveBackground }),
-      edit('editPicture', 'ribbonEditPicture', { run: props.onEditPicture }),
-      ...(props.onEditPictureInTab
-        ? [edit('editPictureInTab', 'ribbonEditPictureInTab', { run: props.onEditPictureInTab })]
-        : []),
-      ...(props.onEditSvgInTab && selectedSvgPicture(editor)
-        ? [edit('editSvgInTab', 'ribbonEditInSvgVector', { run: props.onEditSvgInTab })]
-        : []),
+      ...(run === 'read-only'
+        ? []
+        : [
+            edit('removeBackground', 'ribbonRemoveBg', { run: props.onRemoveBackground }),
+            edit('editPicture', 'ribbonEditPicture', { run: props.onEditPicture }),
+            ...(props.onEditPictureInTab && !run
+              ? [
+                  edit('editPictureInTab', 'ribbonEditPictureInTab', {
+                    run: props.onEditPictureInTab,
+                  }),
+                ]
+              : []),
+            ...(props.onEditSvgInTab && selectedSvgPicture(editor)
+              ? [edit('editSvgInTab', 'ribbonEditInSvgVector', { run: props.onEditSvgInTab })]
+              : []),
+          ]),
       separator('image'),
     )
   const { from, to } = editor.state.selection
