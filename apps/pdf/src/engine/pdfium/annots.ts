@@ -39,6 +39,18 @@ export const ANNOT = {
 } as const;
 export type AnnotSubtype = (typeof ANNOT)[keyof typeof ANNOT];
 
+/** A subtype as the PDF names it (/Subtype), for readers outside the app. */
+export function annotTypeName(subtype: number): string {
+  const key = Object.entries(ANNOT).find(([, value]) => value === subtype)?.[0];
+  return key ? (ANNOT_SPELLING[key] ?? key[0] + key.slice(1).toLowerCase()) : 'Unknown';
+}
+const ANNOT_SPELLING: Record<string, string> = {
+  FREETEXT: 'FreeText',
+  POLYLINE: 'PolyLine',
+  FILEATTACHMENT: 'FileAttachment',
+  STRIKEOUT: 'StrikeOut',
+};
+
 /** EPDF colour slots. */
 const COLOR_STROKE = 0;
 const COLOR_INTERIOR = 1;
@@ -267,6 +279,29 @@ function boundsOf(points: Point[], pad = 0): Rect {
   };
 }
 
+/** Margins as /RD holds them here: left, bottom, right, top. */
+type Margins = [number, number, number, number];
+
+/** A FreeText's /RD: the box inside a /Rect widened for its callout line (zeros without one). */
+function rectDifferences(doc: PdfDocument, annot: number): Margins {
+  const m = doc.m;
+  return withAlloc(m, 16, (p) =>
+    m.EPDFAnnot_GetRectangleDifferences(annot, p, p + 4, p + 8, p + 12)
+      ? [readF32(m, p), readF32(m, p + 4), readF32(m, p + 8), readF32(m, p + 12)]
+      : [0, 0, 0, 0],
+  );
+}
+
+/** `rect` shrunk by `margins`, or grown with `sign` -1. */
+function inset(rect: Rect, [left, bottom, right, top]: Margins, sign = 1): Rect {
+  return {
+    left: rect.left + sign * left,
+    bottom: rect.bottom + sign * bottom,
+    right: rect.right - sign * right,
+    top: rect.top - sign * top,
+  };
+}
+
 /** Run `fn` with an annotation handle by index, closing it afterwards. */
 export function withAnnot<T>(
   doc: PdfDocument,
@@ -292,7 +327,10 @@ export function readAnnotation(doc: PdfDocument, pageIndex: number, index: numbe
       index,
       subtype,
       name: str(doc, annot, 'NM'),
-      rect: readAnnotRect(doc, annot),
+      rect:
+        subtype === ANNOT.FREETEXT
+          ? inset(readAnnotRect(doc, annot), rectDifferences(doc, annot))
+          : readAnnotRect(doc, annot),
       contents: str(doc, annot, 'Contents'),
       author: str(doc, annot, 'T'),
       subject: str(doc, annot, 'Subj'),
@@ -531,6 +569,21 @@ export function createAnnotation(
         setColor(doc, annot, COLOR_TEXT, tc);
         m.EPDFAnnot_SetTextAlignment(annot, spec.align ?? 0);
         if (spec.callout && spec.callout.length >= 2) {
+          // the appearance is clipped to /Rect: it spans the leader line, and /RD keeps the box
+          const r = spec.rect;
+          const corners = [
+            { x: r.left, y: r.bottom },
+            { x: r.right, y: r.top },
+          ];
+          const outer = boundsOf([...spec.callout, ...corners], width * 4 + 4);
+          writeAnnotRect(doc, annot, outer);
+          m.EPDFAnnot_SetRectangleDifferences(
+            annot,
+            r.left - outer.left,
+            r.bottom - outer.bottom,
+            outer.right - r.right,
+            outer.top - r.top,
+          );
           m.EPDFAnnot_SetIntent(annot, 'FreeTextCallout');
           const { ptr, count } = pointsToHeap(doc, spec.callout);
           m.EPDFAnnot_SetCalloutLine(annot, ptr, count);
@@ -782,7 +835,13 @@ export function updateAnnotation(
           m.EPDFAnnot_UpdateAppearanceToRect(annot, p);
         });
       }
-      writeAnnotRect(doc, annot, patch.rect);
+      writeAnnotRect(
+        doc,
+        annot,
+        subtype === ANNOT.FREETEXT
+          ? inset(patch.rect, rectDifferences(doc, annot), -1)
+          : patch.rect,
+      );
     }
     setStr(doc, annot, 'M', pdfDate());
     if (subtype !== ANNOT.STAMP) m.EPDFAnnot_GenerateAppearance(annot);

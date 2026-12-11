@@ -308,16 +308,26 @@ export const PDF_ANNOTATION_OPS: readonly AnnotationOp[] = [
     prepare(input, { pageCount, style }) {
       const index = pageIndex(input.page, pageCount);
       const rect = validRect(input.rect as Rect);
-      const middle = (rect.bottom + rect.top) / 2;
-      const callout = input.pointTo
+      const to = input.pointTo as { x: number; y: number } | undefined;
+      const x = (rect.left + rect.right) / 2;
+      const y = (rect.bottom + rect.top) / 2;
+      const sides = [
+        { x: rect.left, y },
+        { x: rect.right, y },
+        { x, y: rect.bottom },
+        { x, y: rect.top },
+      ];
+      const callout = to
         ? {
-            // the Callout tool's line: from the point, a knee 20 pt left of the box, to its middle
+            // a straight line from the point to the middle of the box's nearest side
             callout: [
-              { ...(input.pointTo as { x: number; y: number }) },
-              { x: rect.left - 20, y: middle },
-              { x: rect.left, y: middle },
+              { x: to.x, y: to.y },
+              sides.reduce((a, b) =>
+                Math.hypot(b.x - to.x, b.y - to.y) < Math.hypot(a.x - to.x, a.y - to.y) ? b : a,
+              ),
             ],
-            color: hexColor(style.strokeColor),
+            // a FreeText's /C is its fill, not its border: none, so the box stays clear and
+            // its border and line take the text colour
             strokeWidth: Math.max(1, style.strokeWidth),
           }
         : { strokeWidth: 0 };

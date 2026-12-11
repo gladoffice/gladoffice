@@ -231,6 +231,7 @@
 ### Changed
 
 - `design write --dry-run` says "would write" (and `design apply-template --dry-run` "would apply"); `design write`'s hint names pages for anything but a deck. The guide no longer reads a word after a range as inches (`setWordArt.style` is `n(0..11)`).
+- PDF: `pdf apply --author <name>` (MCP `author`) names the author of new notes and markup (else "AI"); `pdf_fields_set` on a form with calculation or validation scripts warns `form_scripts_not_run`, naming the fields (scripts run only in the app); a callout (`pdf_textbox_add` with `pointTo`) is a clear box whose line reaches the point; `pdf read --with notes` gives `subtype` as the PDF names it (`Highlight`, `Text`); a batch that only extracts one PDF writes it to `--out` exactly; `convert` of a PDF warns in `warnings` what it drops (`annotations_dropped`, `form_fields_flattened`, `conversion_note`, and `no_text_layer` for a scan to text); `guide pdf ocr` gives the OCR route.
 - A `.csv` or `.tsv` is read as a workbook only when it starts with a ZIP header: a text such as `PKG,Qty` is a CSV again. A `sep=` line ended by a lone CR names the delimiter.
 - JSON, YAML, CSV and TSV convert to TSV (and CSV and TSV into each other), as Code & Text's Save As now offers. CSV ↔ TSV changes only the delimiter: every cell stays as its text (duplicate headers, big integers, a header-only file).
 - `convert --to zip` and `export` say per source what the ZIP holds: a `.glad`'s HyperFrames composition, a `.pptx`'s slide pictures, a `.pdf`'s page pictures, an `.svg`'s frames, an archive's files.

@@ -12,7 +12,7 @@ export const pdfCommand: CommandDef = {
   summary:
     "Read the text layer and form fields of a PDF page by page, or edit it with the PDF editor's ops: fill and flatten form fields, insert pages of another PDF, rotate, delete and reorder pages, extract and split into files.",
   usage:
-    'pdf read <file.pdf> [--page n | --range a-b] [--password <pw>] [--full | --max-chars n] [--with <parts|all>] [--find <text>] | pdf apply <file.pdf> --ops <file|-> [--dry-run] [--out <path>] [--force] [--password <pw>]',
+    'pdf read <file.pdf> [--page n | --range a-b] [--password <pw>] [--full | --max-chars n] [--with <parts|all>] [--find <text>] | pdf apply <file.pdf> --ops <file|-> [--dry-run] [--out <path>] [--force] [--password <pw>] [--author <name>]',
   options: [
     ...BATCH_OPTIONS,
     { name: 'page', value: 'n', description: 'read: only this 1-based page' },
@@ -54,6 +54,11 @@ export const pdfCommand: CommandDef = {
     {
       name: 'force',
       description: 'apply: overwrite an existing --out file or extract and split parts',
+    },
+    {
+      name: 'author',
+      value: 'name',
+      description: 'apply: author of the notes, markup and replies the ops add (default "AI")',
     },
   ],
   run: (args, ctx) => import('./pdf-run').then((m) => m.run(args, ctx)),

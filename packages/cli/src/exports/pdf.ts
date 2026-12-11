@@ -13,7 +13,7 @@ import { flagString } from '../args'
 import { findBrowser, fileType } from '../formats/diagrams'
 import { pictureBrowser } from '../formats/image-browser'
 import { loadPicture } from '../formats/image-file'
-import { engineLoadError, loadPdfium, pdfLoadCliError } from '../formats/pdf'
+import { engineLoadError, loadPdfium, pdfLoadCliError, pdfLossWarnings } from '../formats/pdf'
 import { readInput } from '../fs'
 import { pdfiumWasmPath } from '../resources'
 import type { HtmlPdfArgs } from '../pdf-page'
@@ -36,6 +36,7 @@ export async function produce(call: ExportCall): Promise<Produced> {
   try {
     if (call.to === 'txt') {
       const text = await headless.pdfDocumentText(bytes, password)
+      for (const warning of await pdfLossWarnings(bytes, 'txt', password)) call.ctx.warn(warning)
       return {
         bytes: new TextEncoder().encode(text),
         detail: { pages: text.split('\n\f\n').length },

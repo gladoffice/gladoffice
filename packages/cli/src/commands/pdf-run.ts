@@ -217,8 +217,10 @@ async function apply(
   }
   const bytes = fresh ? null : readInput(path)
   const pictures = pdfPictures(ctx)
+  const author = flagString(args, 'author')
   const env = {
     ...(password !== undefined ? { password } : {}),
+    ...(author ? { author } : {}),
     fileName: basename(out ?? path),
     readFile: (other: string) => {
       const abs = resolveInput(other, ctx)
@@ -274,12 +276,15 @@ async function apply(
   // a name given twice in one batch (two N-ups) numbers its later files: -nup, -nup-2; names
   // compare in lower case for a case-insensitive volume
   const used = new Set<string>()
+  // the one PDF of a batch that changes nothing is the file --out names
+  const exact =
+    out !== undefined && !result.bytes && result.outputs.length === 1 && !result.outputs[0]!.ext
   const parts = result.outputs.map((o) => {
     const ext = o.ext ?? 'pdf'
     let suffix = o.suffix
     for (let n = 2; used.has(`${suffix}.${ext}`.toLowerCase()); n++) suffix = `${o.suffix}-${n}`
     used.add(`${suffix}.${ext}`.toLowerCase())
-    return { ...o, suffix, path: join(dirname(target), `${stem}${suffix}.${ext}`) }
+    return { ...o, suffix, path: exact ? target : join(dirname(target), `${stem}${suffix}.${ext}`) }
   })
   const detail: Record<string, unknown> = {
     ops: ops.length,
@@ -308,7 +313,8 @@ async function apply(
   if (main) await writeChecked(main, result.bytes!)
   const made = parts.length ? ` and ${plural(parts.length, 'file')} beside it` : ''
   const outputPath =
-    main ?? (written.length === 1 && parts[0]?.suffix === '-pages' ? written[0] : undefined)
+    main ??
+    ((exact || parts[0]?.suffix === '-pages') && written.length === 1 ? written[0] : undefined)
   return done({
     summary: main
       ? `applied ${applied} op(s) to ${basename(main)} (${plural(result.pageCount, 'page')})${made}`

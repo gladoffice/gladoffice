@@ -38,6 +38,7 @@ import {
   rotatePages,
 } from '../engine/pdfium/pages';
 import { reorderPages } from '../engine/pdfdoc/reorder';
+import { readFormScripts } from '../engine/forms/scripts';
 import { writePdfInfo, type PdfInfo } from '../engine/pdfium/info';
 import { PDF_INFO_OP, pdfInfoPatch } from '../app/ai/info-op';
 import { pdfHeadlessOps, pdfOpUsage, type PdfHeadlessOp } from './catalog';
@@ -77,6 +78,16 @@ export interface PdfApplyEnv {
   fileName?: string;
   /** The JPEG encoder `pdf_compress` re-encodes resampled images with (a local browser's). */
   encodeJpeg?: JpegEncoder;
+  /** The author of new notes, markup and replies; "AI" when absent. */
+  author?: string;
+}
+
+/** The fields whose scripts a headless fill leaves unrun, as `name (calculation)`. */
+function unrunScripts(doc: PdfDocument): string[] {
+  return [...readFormScripts(doc).fields.values()].flatMap((field) => [
+    ...(field.calculate ? [`${field.name} (calculation)`] : []),
+    ...(field.validate ? [`${field.name} (validation)`] : []),
+  ]);
 }
 
 /** A file an op made beside the edited one: `<name><suffix>.<ext>`. */
@@ -164,7 +175,7 @@ type Executor = (
 
 const EXECUTORS: Partial<Record<string, Executor>> = {
   ...REDACTION_EXECUTORS,
-  async pdf_fields_set(input, state) {
+  async pdf_fields_set(input, state, _env, out) {
     const { doc } = state;
     const [index] = indexes([input.page as number], doc.pageCount);
     const name = input.name as string;
@@ -185,6 +196,15 @@ const EXECUTORS: Partial<Record<string, Executor>> = {
     }
     setFieldValue(doc, index!, input.fieldIndex as number, value);
     state.edited = true;
+    // as in the app before the user allows a document's scripts (pdf-agent.md, Command line)
+    const scripted = out.warnings.some((w) => w.code === 'form_scripts_not_run')
+      ? []
+      : unrunScripts(doc);
+    if (scripted.length)
+      out.warnings.push({
+        code: 'form_scripts_not_run',
+        message: `op ${out.index}: form scripts run only in the GladOffice app, after the user allows them; these did not run, so calculated fields keep their old values and values were not validated: ${scripted.join(', ')}`,
+      });
     return `filled ${JSON.stringify(name)} on page ${index! + 1}`;
   },
   async pdf_fields_reset(_input, state, _env, out) {

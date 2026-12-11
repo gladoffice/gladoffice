@@ -337,6 +337,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
         description: 'JSON array of pdf ops, every entry with "op"',
         required: true,
       },
+      'author',
       'password',
       'dry-run',
       'out',

@@ -6,7 +6,7 @@ import { basename, dirname, extname, join } from 'node:path'
 import { PdfLoadError } from '@gladoffice/pdf2docx'
 import { flagBool, flagString, type ParsedArgs } from '../args'
 import { csvChoiceFlags, csvToXlsx, sheetNameFromStem } from '../formats/csv'
-import { convertPdf, pdfLoadCliError, type PdfTarget } from '../formats/pdf'
+import { convertPdf, pdfLoadCliError, pdfLossWarnings, type PdfTarget } from '../formats/pdf'
 import { convertLegacyWorkbook, sheetToCsv } from '../formats/xlsx'
 import {
   htmlToMarkdown,
@@ -425,10 +425,13 @@ async function produce(
   if (isViewerRoute(from, to)) return convertViewer(input, from, to, ctx)
   if (from === 'pdf') {
     try {
-      const r = await convertPdf(readInput(input), to as PdfTarget, {
+      const bytes = readInput(input)
+      const r = await convertPdf(bytes, to as PdfTarget, {
         password,
         onProgress: (page, total) => ctx.log(`page ${page}/${total}`),
       })
+      for (const warning of await pdfLossWarnings(bytes, to, password, r.warnings))
+        ctx.warn(warning)
       return { bytes: r.bytes, detail: { pages: r.pages, warnings: r.warnings } }
     } catch (err) {
       if (err instanceof PdfLoadError && err.code === 'password-required')

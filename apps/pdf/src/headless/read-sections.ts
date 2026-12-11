@@ -5,6 +5,7 @@
  * at most 1,000 items as the in-app tools give. The copy permission is checked where the
  * command assembles its answer (`pdfCopyAllowed`).
  */
+import { annotTypeName } from '../engine/pdfium/annots';
 import { PdfDocument } from '../engine/pdfium/document';
 import { readPageImages } from '../engine/pdfium/page-images';
 import { userPermissions } from '../engine/pdfium/security';
@@ -51,7 +52,9 @@ const READERS: Record<
 > = {
   // pdf_pages_list's items: the displayed size, rotation and label of each page read
   sizes: listPages,
-  notes: listNotes,
+  // an outside agent reads the type by its PDF name, not the engine's number
+  notes: (doc, indices) =>
+    listNotes(doc, indices).map((note) => ({ ...note, subtype: annotTypeName(note.subtype) })),
   links: listLinks,
   images: (doc, indices) =>
     indices.flatMap((index) =>

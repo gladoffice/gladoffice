@@ -11,7 +11,7 @@ import {
   type PdfiumModule,
 } from '@gladoffice/pdf2docx'
 import { clipText } from '../preview'
-import { CliError, EXIT } from '../result'
+import { CliError, EXIT, type Warning } from '../result'
 import { ocrHelperPath, pdfiumWasmPath } from '../resources'
 import { systemOcrEngine } from './ocr-system'
 
@@ -249,6 +249,65 @@ export async function assertPdfExportable(bytes: Uint8Array, password?: string):
   } catch (err) {
     throw engineLoadError(err)
   }
+}
+
+/** The warning and issue codes this module gives (docs/spec/conversions.md, What a PDF conversion loses). */
+export const PDF_CONVERT_WARNING_CODES = [
+  'annotations_dropped',
+  'conversion_note',
+  'form_fields_flattened',
+  'no_text_layer',
+] as const
+
+/** the warning codes `pdf apply` gives from the PDF editor's headless ops (apps/pdf/src/headless/apply.ts) */
+export const PDF_APPLY_WARNING_CODES = ['form_scripts_not_run', 'no_form_fields'] as const
+
+const OCR_ROUTE =
+  'OCR runs in the GladOffice app: open the PDF there and run OCR, or see `guide pdf ocr`'
+
+/** What converting the PDF to `to` loses, said as warnings (Office targets: the converter's `notes`). */
+export async function pdfLossWarnings(
+  bytes: Uint8Array,
+  to: string,
+  password: string | undefined,
+  notes: string[] = [],
+): Promise<Warning[]> {
+  if (to === 'txt') {
+    const read = await pdfText(bytes, { password, maxChars: 0, select: (count) => [1, count] })
+    const scans = read.pages_read.filter((p) => p.empty_reason === 'scan').map((p) => p.page)
+    return scans.length
+      ? [
+          {
+            code: 'no_text_layer',
+            message: `${scans.length === 1 ? 'page' : 'pages'} ${scans.join(', ')} ${scans.length === 1 ? 'has' : 'have'} no text layer (a scan): the text file has nothing for ${scans.length === 1 ? 'it' : 'them'}`,
+            suggestion: OCR_ROUTE,
+          },
+        ]
+      : []
+  }
+  const { pdfConversionLosses } = await import('@gladoffice/pdf/headless')
+  const { annotations, fields } = await pdfConversionLosses(bytes, password)
+  const types = Object.entries(annotations)
+  const dropped = types.reduce((sum, [, count]) => sum + count, 0)
+  return [
+    ...notes.map((message) => ({ code: 'conversion_note', message })),
+    ...(dropped
+      ? [
+          {
+            code: 'annotations_dropped',
+            message: `${dropped} annotation(s) are not kept: ${types.map(([type, count]) => `${count} ${type}`).join(', ')}`,
+          },
+        ]
+      : []),
+    ...(fields
+      ? [
+          {
+            code: 'form_fields_flattened',
+            message: `${fields} form field(s) become plain text: their values stay, without their field names`,
+          },
+        ]
+      : []),
+  ]
 }
 
 export async function convertPdf(

@@ -2,6 +2,8 @@
 // Modified by GladOffice.
 import { writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
+import { PDFDocument } from 'pdf-lib'
+import { PNG } from 'pngjs'
 import { describe, expect, it } from 'vitest'
 import { run, tempDir, writeMinimalPdf } from './helpers'
 import { noCopyPdf } from './pdf-helpers'
@@ -234,5 +236,70 @@ describe('gladoffice pdf read', () => {
     const pdf = writeMinimalPdf(join(tempDir(), 'meta.pdf'), 'Hi', { title: 'Titled' })
     const r = await run(['info', pdf, '--json'])
     expect(r.json().detail).toMatchObject({ pages: 1, encrypted: false, title: 'Titled' })
+  })
+})
+
+describe('what a PDF conversion loses', () => {
+  it('a PDF conversion warns about the annotations and form fields it drops', async () => {
+    const dir = tempDir()
+    const doc = await PDFDocument.create()
+    const page = doc.addPage([612, 792])
+    page.drawText('Minutes of the meeting', { x: 72, y: 700 })
+    doc.getForm().createTextField('Name').addToPage(page, { x: 72, y: 600, width: 200, height: 20 })
+    const pdf = join(dir, 'minutes.pdf')
+    writeFileSync(pdf, await doc.save())
+    const ops = join(dir, 'ops.json')
+    writeFileSync(
+      ops,
+      JSON.stringify([
+        { op: 'pdf_markup_add', pages: [1], query: 'meeting', type: 'highlight' },
+        {
+          op: 'pdf_notes_add',
+          page: 1,
+          rect: { left: 400, bottom: 700, right: 420, top: 720 },
+          contents: 'Approved?',
+        },
+      ]),
+    )
+    expect((await run(['pdf', 'apply', pdf, '--ops', ops, '--json'])).code).toBe(0)
+    for (const to of ['docx', 'pptx']) {
+      const out = join(dir, `minutes.${to}`)
+      const r = await run(['convert', pdf, '--to', to, '--out', out, '--json'])
+      expect(r.code, r.stdout).toBe(0)
+      expect(r.json().warnings).toEqual(
+        expect.arrayContaining([
+          {
+            code: 'annotations_dropped',
+            message: '2 annotation(s) are not kept: 1 Highlight, 1 Text',
+          },
+          { code: 'form_fields_flattened', message: expect.stringContaining('1 form field') },
+        ]),
+      )
+    }
+  })
+
+  it('a scanned PDF to text warns that its pages have no text layer', async () => {
+    const dir = tempDir()
+    const picture = new PNG({ width: 8, height: 8 })
+    picture.data.fill(128)
+    const doc = await PDFDocument.create()
+    const page = doc.addPage([612, 792])
+    page.drawImage(await doc.embedPng(PNG.sync.write(picture)), {
+      x: 0,
+      y: 0,
+      width: 612,
+      height: 792,
+    })
+    const pdf = join(dir, 'scan.pdf')
+    writeFileSync(pdf, await doc.save())
+    const r = await run(['convert', pdf, '--to', 'txt', '--out', join(dir, 'scan.txt'), '--json'])
+    expect(r.code, r.stdout).toBe(0)
+    expect(r.json().warnings).toEqual([
+      {
+        code: 'no_text_layer',
+        message: expect.stringContaining('page 1 has no text layer'),
+        suggestion: expect.stringContaining('guide pdf ocr'),
+      },
+    ])
   })
 })

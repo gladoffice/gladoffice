@@ -197,25 +197,41 @@ describe('gladoffice pdf read and apply', () => {
     expect(existsSync(join(dir, 'empty.pdf'))).toBe(false)
   })
 
-  it('pdf apply returns the actual path of a single extracted PDF', async () => {
+  it('pdf apply writes a single extracted PDF to --out exactly and returns its path', async () => {
     const dir = tempDir()
     const pdf = writeMinimalPdf(join(dir, 'source.pdf'), ['One', 'Two'])
-    const result = await cli([
-      'pdf',
-      'apply',
-      pdf,
-      '--out',
-      join(dir, 'last.pdf'),
-      '--ops',
-      ops(dir, [{ op: 'pdf_pages_extract', pages: [2] }]),
-    ])
-    const path = join(dir, 'last-pages.pdf')
+    const extract = ops(dir, [{ op: 'pdf_pages_extract', pages: [2] }])
+    const path = join(dir, 'last.pdf')
+    const result = await cli(['pdf', 'apply', pdf, '--out', path, '--ops', extract])
     expect(result.json()).toMatchObject({
       output_path: path,
       detail: { outputs: [{ path, pages: [2] }] },
     })
+    expect(existsSync(join(dir, 'last-pages.pdf'))).toBe(false)
     expect(await texts(path)).toEqual(['Two'])
     expect(await texts(pdf)).toEqual(['One', 'Two'])
+    // without --out the part goes beside the input
+    const beside = await cli(['pdf', 'apply', pdf, '--ops', extract])
+    expect(beside.json()).toMatchObject({ output_path: join(dir, 'source-pages.pdf') })
+  })
+
+  it('pdf apply --author names the author of new notes', async () => {
+    const dir = tempDir()
+    const pdf = writeMinimalPdf(join(dir, 'source.pdf'), ['One'])
+    const note = ops(dir, [
+      {
+        op: 'pdf_notes_add',
+        page: 1,
+        rect: { left: 72, bottom: 700, right: 92, top: 720 },
+        contents: 'Why?',
+      },
+    ])
+    const result = await cli(['pdf', 'apply', pdf, '--ops', note, '--author', 'Ada Lovelace'])
+    expect(result.code, JSON.stringify(result.json())).toBe(0)
+    const read = await cli(['pdf', 'read', pdf, '--with', 'notes'])
+    expect(read.json()).toMatchObject({
+      detail: { notes: [{ subtype: 'Text', author: 'Ada Lovelace', contents: 'Why?' }] },
+    })
   })
 
   it('pdf apply writes attached files as they are, each under its own name', async () => {
@@ -373,6 +389,11 @@ describe('gladoffice pdf read and apply', () => {
       reset,
     ])
     expect(cleared.code, JSON.stringify(cleared.json())).toBe(0)
+    // the form's scripts did not run: the answer names them
+    expect(cleared.json().warnings).toContainEqual({
+      code: 'form_scripts_not_run',
+      message: expect.stringContaining('age (validation)'),
+    })
     expect(byName(await fields(reset), 'age').value).toBe('')
     const baked = await cli([
       'pdf',
