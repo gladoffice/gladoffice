@@ -724,6 +724,14 @@ describe('music command', () => {
     })
   })
 
+  it('music search without --json prints each piece once', async () => {
+    const r = await run(['music', 'search', 'Irish', '--limit', '2'], { cwd: tempDir(), env })
+    expect(r.code, r.stderr).toBe(0)
+    const id = /^ {2}(\S+) {2}"/m.exec(r.stdout)?.[1]
+    expect(id).toBeTruthy()
+    expect(r.stdout.split(id!).length - 1).toBe(1)
+  })
+
   it('music search finds library pieces by words and facets', async () => {
     const dir = tempDir()
     const r = await cli(['music', 'search', 'Irish', '--limit', '3'], dir)

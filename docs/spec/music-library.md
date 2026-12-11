@@ -914,7 +914,10 @@ styleName, places, moods, uses, tags, instruments, loop, bpm, seconds, key, mete
 happy` found nothing while those pieces are tagged playful and light), `detail.instead`
   lists for each `mood`, `use`, `tag`, `instrument` and `place` filter given the values that the
   pieces matching the rest of the search have, most frequent first (up to 10), and the
-  summary names them.
+  summary names them. Without `--json`, `music search` prints its list of pieces once (the
+  summary's lines; `detail` with the same pieces only with `--json`; video trial,
+  2026-12-11) (`packages/cli/tests/music.test.ts`: `music search without --json prints each
+piece once`).
 - `music_library_open { id, activate? }` (edit): opens a copy of the piece in a new music
   tab and waits until the editor has started, `{ tabId, kind, title }`; then
   `tab_inspect`/`tab_execute` with `music_read` and `music_apply` edit it.
