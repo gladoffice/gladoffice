@@ -214,6 +214,43 @@ describe('music MusicXML sound-only dynamics', () => {
     expect(bars(doc)[2]!.ramp).toEqual({ bpm: 150, bars: 1 })
   })
 
+  it('music MusicXML takes the default amount of a rit. from the tempo last written', async () => {
+    // rit. after rit. with no tempo between (Puccini's Crisantemi) never compounds to a crawl
+    const { doc, report } = await importMusicXml(
+      score([
+        bar(),
+        words('rit.') + bar(),
+        bar(),
+        words('rall.') + bar(),
+        words('accel.') + bar(),
+        words('rit.') + bar(),
+        words('a tempo') + bar(),
+      ]),
+    )
+    expect(report).toEqual([])
+    expect(bars(doc).map((b) => b.ramp?.bpm)).toEqual([
+      undefined,
+      90,
+      undefined,
+      90,
+      160,
+      90,
+      undefined,
+    ])
+    expect(bars(doc)[6]!.tempo).toBe(120)
+    // where 0.75 × falls below the tempo range, the ramp stops at its floor, reported
+    const slow = await importMusicXml(
+      score([bar(), words('rit.') + bar()]).replace(
+        /<per-minute>120<\/per-minute><\/metronome><\/direction-type><sound tempo="120"\/>/,
+        '<per-minute>24</per-minute></metronome></direction-type><sound tempo="24"/>',
+      ),
+    )
+    expect(bars(slow.doc)[1]!.ramp).toEqual({ bpm: 20, bars: 1 })
+    expect(slow.report.map((r) => r.what)).toEqual([
+      'rit./accel. default amount limited to the tempo range',
+    ])
+  })
+
   it('music MusicXML round-trips a mid-bar ramp and soundLevel', async () => {
     const { doc } = await importMusicXml(
       score([soundOnly('80') + bar(), half + words('rit.') + half, bar(), metronome(100) + bar()]),

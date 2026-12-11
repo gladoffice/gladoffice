@@ -450,8 +450,10 @@ interface NoteEvent {
   slows the second.
 - **Default amount.** The model stores a ramp's target, so it plays the same everywhere.
   Where a source writes rit., rall. or accel. without a tempo to reach, the importer
-  stores the default amount: rit. and rall. reach 0.75 × the tempo at their start,
-  accel. 1.33 ×, rounded to a whole BPM (Interchange, MusicXML).
+  stores the default amount: rit. and rall. reach 0.75 × the tempo last written before
+  them (a tempo mark, a restored tempo or a target, never a default an earlier ramp
+  reached, so rit. after rit. does not compound), accel. 1.33 ×, rounded to a whole BPM
+  and kept inside the tempo range (Interchange, MusicXML).
 - **Sound-only dynamics.** `soundLevel` sets the track's dynamic level from this event
   on, as a level dynamic (`dyn`) with that velocity scale does: it holds until the next
   mark, a running hairpin ends at it with this level as its target, and a hairpin may

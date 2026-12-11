@@ -3,7 +3,7 @@
  * A MusicXML score's rit., rall. and accel. as ramps, and its "a tempo" and "Tempo I" as
  * tempo changes (docs/spec/music/interchange.md, MusicXML › Played tempo and loudness).
  */
-import type { Bar } from '../model'
+import { BPM_RANGE, type Bar } from '../model'
 import type { Report } from './musicxml-notes'
 
 /** A place in the score: a bar's index and a tick in it. */
@@ -26,15 +26,24 @@ export interface RestoreWord extends Place {
 /** The words that restore a tempo (`readDirection`, and the export that writes their tempo). */
 export const RESTORE_WORDS = /^(a tempo|tempo (?:i|1|primo))\.?$/i
 
-/** The tempo written at tick `at` of bar `index`: the last change or ramp target up to there. */
-export function writtenTempo(bars: Bar[], opening: number, index: number, at: number): number {
+/**
+ * The tempo written at tick `at` of bar `index`: the last change or ramp target up to there,
+ * leaving out the ramps in `skip`.
+ */
+export function writtenTempo(
+  bars: Bar[],
+  opening: number,
+  index: number,
+  at: number,
+  skip?: Set<Bar>,
+): number {
   let bpm = opening
   bars.slice(0, index + 1).forEach((bar, i) => {
     const upTo = (tick: number) => i < index || tick <= at
     const changes = [
       ...(bar.tempo !== undefined && i > 0 ? [{ at: 0, bpm: bar.tempo }] : []),
       ...(bar.tempoAt ?? []),
-      ...(bar.ramp ? [{ at: bar.ramp.at ?? 0, bpm: bar.ramp.bpm }] : []),
+      ...(bar.ramp && !skip?.has(bar) ? [{ at: bar.ramp.at ?? 0, bpm: bar.ramp.bpm }] : []),
     ].sort((a, b) => a.at - b.at)
     for (const change of changes) if (upTo(change.at)) bpm = change.bpm
   })
@@ -78,6 +87,8 @@ export function placeRamps(
     ...ramps.map((ramp) => ({ index: ramp.index, at: ramp.at, ramp })),
   ].sort(order)
   let before: number | undefined
+  /** the bars whose ramp has the default amount */
+  const defaults = new Set<Bar>()
   for (const event of events) {
     if (event.restore) {
       const { index, at, kind } = event.restore
@@ -111,11 +122,19 @@ export function placeRamps(
     const target = end && changes.find((t) => order(t, end) === 0)?.bpm
     const goes = target !== undefined && (ramp.type === 'rit' ? target < from : target > from)
     const count = end ? Math.max(1, end.index - ramp.index) : bars.length - ramp.index
+    // the default amount is of the tempo last written, never of one a default reached: rit.
+    // after rit. with no tempo between does not compound (Puccini's Crisantemi)
+    const written = writtenTempo(bars, opening, ramp.index, ramp.at, defaults)
+    const amount = Math.round(written * FACTOR[ramp.type])
+    const bpm = goes ? target : Math.min(BPM_RANGE.max, Math.max(BPM_RANGE.min, amount))
+    if (bpm !== amount && !goes)
+      ramp.report('approximated', 'rit./accel. default amount limited to the tempo range')
     bar.ramp = {
-      bpm: goes ? target : Math.min(1000, Math.max(1, Math.round(from * FACTOR[ramp.type]))),
+      bpm,
       bars: Math.min(512, count),
       ...(ramp.at > 0 ? { at: ramp.at } : {}),
     }
-    before = from
+    if (!goes) defaults.add(bar)
+    before = written
   }
 }
