@@ -53,18 +53,21 @@ const words = (text: string, extra = '') =>
   `<direction><direction-type><words>${text}</words></direction-type>${extra}</direction>`
 /** Two parts of one measure each, as `xml` writes one. */
 const twoParts = (a: string, b: string) =>
-  xml(a).replace(
-    '</part></score-partwise>',
-    `</part><part id="P2"><measure number="1"><attributes><divisions>12</divisions><key><fifths>0</fifths></key><time><beats>4</beats><beat-type>4</beat-type></time></attributes>${b}</measure></part></score-partwise>`,
-  ).replace('</part-list>', '<score-part id="P2"><part-name>Part 2</part-name></score-part></part-list>')
+  xml(a)
+    .replace(
+      '</part></score-partwise>',
+      `</part><part id="P2"><measure number="1"><attributes><divisions>12</divisions><key><fifths>0</fifths></key><time><beats>4</beats><beat-type>4</beat-type></time></attributes>${b}</measure></part></score-partwise>`,
+    )
+    .replace(
+      '</part-list>',
+      '<score-part id="P2"><part-name>Part 2</part-name></score-part></part-list>',
+    )
 const technical = (marks: string) => `<notations><technical>${marks}</technical></notations>`
 /** A pair whose first source writes each of `notations` on a note of its own. */
 const marked = (id: string, notations: string[]) => ({
   [id]: async (): Promise<[ImportResult, ImportResult]> => [
     await importMusicXml(
-      xml(
-        ['C', 'D', 'E', 'F'].map((step, i) => q(step, notations[i % notations.length])).join(''),
-      ),
+      xml(['C', 'D', 'E', 'F'].map((step, i) => q(step, notations[i % notations.length])).join('')),
     ),
     await importMusicXml(xml(q('C') + q('D') + q('E') + q('F'))),
   ],
@@ -181,7 +184,10 @@ const PAIRS: Record<string, () => Promise<[ImportResult, ImportResult]>> = {
   ],
   'conflicting-tempo': async () => [
     await importMusicXml(
-      twoParts(words('A', '<sound tempo="100"/>') + four, words('B', '<sound tempo="120"/>') + four),
+      twoParts(
+        words('A', '<sound tempo="100"/>') + four,
+        words('B', '<sound tempo="120"/>') + four,
+      ),
     ),
     await importMusicXml(twoParts(words('A', '<sound tempo="100"/>') + four, words('B') + four)),
   ],

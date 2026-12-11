@@ -215,8 +215,7 @@ export const FOLK = {
     author: 'GPT 6 Astra xhigh',
     source: 'FreePats Concert Harp, K. Smith / Versilian Studios (CC0)',
     data: ['body-harp.json'],
-    // the concert harp's range, C♭1 to G♯7 (classical imports, 2026-12-11)
-    range: [23, 104],
+    range: [24, 103],
     params: PARAMS,
     seconds,
     render: (v) => string(v, body('harp')),

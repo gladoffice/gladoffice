@@ -69,8 +69,7 @@ export const SPECTRAL = {
   cello: bowed('cello', [36, 81], 'cello (Charles Quenoil 1923, Yoo-Jung Chang, 2012)', {
     vibrato: 10,
   }),
-  // down to C1: the orchestral double bass's low C extension (classical imports, 2026-12-11)
-  doubleBass: bowed('doubleBass', [24, 67], 'double bass (Wurlitzer upright, Alison Mann, 2001)', {
+  doubleBass: bowed('doubleBass', [28, 67], 'double bass (Wurlitzer upright, Alison Mann, 2001)', {
     vibrato: 8,
   }),
   /** The violin played as a folk fiddle: the loud bowing's brighter tone, little vibrato. */
@@ -92,8 +91,7 @@ export const SPECTRAL = {
       source:
         'University of Iowa MIS, violin, viola, cello and double bass (as for the solo strings)',
       pizzicato: true,
-      // the section's basses reach C1 with the low C extension (classical imports, 2026-12-11)
-      range: [24, 103],
+      range: [28, 103],
       params: {
         brightness: { default: 0.5, min: 0, max: 1, step: 0.01 },
         release: { default: 0.5, min: 0.05, max: 2, step: 0.01, unit: 's' },

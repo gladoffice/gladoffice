@@ -1034,10 +1034,11 @@ deterministic, no AI, no randomness. `harmonize` applies its first choices as on
 note?, beat?, value?, min?, max?, preset?, scope?, parameter? }`; `value`/`max` of a bar
 length are in sixteenths), for the UI and phase 2's `music_check`: bars under- or over-full, per voice, in the bar's own
 time signature (`bar-underfull`, `bar-overfull`), notes outside the instrument's range
-(`out-of-range`; a preset's range is the real instrument's standard range, so a note outside
-it is usually a wrong clef or octave: on 2026-12-11 the choir's reached down to E2, the harp's
-to C♭1–G♯7, the double bass and string section's to C1, the trombone's to B♭1–F5 and the
-clarinet's to C♯3, as the classical imports needed), unknown chord symbols (`unknown-chord`), unknown keys, also of a bar's
+(`out-of-range`: outside the preset's range, or, where the real instrument's standard range
+reaches further, outside that, so a note it flags is usually a wrong clef or octave; since
+2026-12-11, as the classical imports needed, the choir to E2, the harp C♭1–G♯7, the double
+bass and string section to C1, the trombone B♭1–F5 and the clarinet to C♯3, in `check.ts`
+alone: the presets' own ranges and sounds stay as released), unknown chord symbols (`unknown-chord`), unknown keys, also of a bar's
 key change (`unknown-key`), parameters out of range, also a bar's tempo or ramp
 (`param-range`: a warning, the value plays clamped; an error only for a value that is not a finite number), an instrument preset this version does not know (`unknown-preset`,
 warning) and a parameter its preset no longer has (`unused-param`, warning; File format,

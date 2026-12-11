@@ -7,7 +7,11 @@
 import { escapeMarkup as x } from '@gladoffice/platform/escape'
 import type { InterchangeNote } from './report'
 
-const KEYBOARDS = { harpsichord: ['Harpsichord', 7], piano: ['Piano', 1], organ: ['Organ', 20] } as const
+const KEYBOARDS = {
+  harpsichord: ['Harpsichord', 7],
+  piano: ['Piano', 1],
+  organ: ['Organ', 20],
+} as const
 export type Keyboard = keyof typeof KEYBOARDS
 
 /** The MusicXML with part `partId` played on `to`, and the deviation that records it. */
@@ -27,11 +31,17 @@ export function restoreInstrument(
     ''
   let next = part
     .replace(/<part-name([^>]*)>[^<]*<\/part-name>/, `<part-name$1>${x(name)}</part-name>`)
-    .replace(/<part-abbreviation([^>]*)>[^<]*<\/part-abbreviation>/, `<part-abbreviation$1>${x(name)}</part-abbreviation>`)
+    .replace(
+      /<part-abbreviation([^>]*)>[^<]*<\/part-abbreviation>/,
+      `<part-abbreviation$1>${x(name)}</part-abbreviation>`,
+    )
     .replace(/<midi-program>\d+<\/midi-program>/g, `<midi-program>${program}</midi-program>`)
   // our own preset name as the instrument name is what the importer reads first
   next = /<instrument-name>/.test(next)
-    ? next.replace(/<instrument-name>[^<]*<\/instrument-name>/g, `<instrument-name>${to}</instrument-name>`)
+    ? next.replace(
+        /<instrument-name>[^<]*<\/instrument-name>/g,
+        `<instrument-name>${to}</instrument-name>`,
+      )
     : next.replace(
         /<\/part-name>/,
         `</part-name><score-instrument id="${partId}-I1"><instrument-name>${to}</instrument-name></score-instrument>`,

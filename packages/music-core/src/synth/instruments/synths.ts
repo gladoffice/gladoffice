@@ -182,8 +182,7 @@ export const SYNTHS = {
   choir: {
     group: 'synth',
     author: 'GPT 6 Astra high',
-    // a choir's standard range: the basses down to E2 (classical imports, 2026-12-11)
-    range: [40, 84],
+    range: [48, 84],
     params: {
       attack: { default: 0.22, min: 0.02, max: 1.5, step: 0.01, unit: 's' },
       release: { default: 0.45, min: 0.08, max: 2, step: 0.01, unit: 's' },

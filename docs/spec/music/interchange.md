@@ -222,7 +222,7 @@ moved …` or `ornament accidental moved …` and is not on the list).
   Still not on the list, because they can be wrong notes: `detached-legato` and other
   articulations the model lacks, and every duration, onset, key or repeat approximation
   (`duration … disagrees with written value`, `overfull measure lengthened`, `event timing
-  rounded or clipped`, `nested forward repeat`, …).
+rounded or clipped`, `nested forward repeat`, …).
 
   Every other kind still needs a person, or the same-print double-reading rule for an
   OMR misreading (Correcting an OMR misreading, above). A test (`music import explains only harmless

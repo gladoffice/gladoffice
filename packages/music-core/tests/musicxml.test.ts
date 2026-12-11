@@ -86,8 +86,8 @@ describe('MusicXML', () => {
     const agreeing = await importMusicXml(two(2))
     expect(agreeing.doc.global.key).toBe('C major')
     expect(agreeing.report.map((n) => n.what)).not.toContain(conflict)
-    const [clarinet, piano] = agreeing.doc.tracks.map(
-      (t) => agreeing.doc.sections[0]!.bars[0]!.notes[t.id]!.map((e) => e.pitch),
+    const [clarinet, piano] = agreeing.doc.tracks.map((t) =>
+      agreeing.doc.sections[0]!.bars[0]!.notes[t.id]!.map((e) => e.pitch),
     )
     // written D and E sound a whole tone lower: the piano's C and D
     expect(clarinet).toEqual([60, 62])

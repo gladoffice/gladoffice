@@ -26,6 +26,25 @@ import { keptVoiceProblem, playedTrack } from './played-track'
 import { fallbackPreset, knownPreset } from './preset-compat'
 import { parseChord, parseKey } from './theory'
 
+/**
+ * Where a real instrument's standard range reaches past its preset's sampled range, the range
+ * the check allows (docs/spec/music/format-ops.md, Check; 2026-12-11): a classical score may
+ * write them. The presets' own ranges stay, since sounds and their fingerprints are frozen.
+ */
+const STANDARD_RANGES: Partial<Record<InstrumentPreset, [number, number]>> = {
+  // basses down to E2
+  choir: [40, 84],
+  // C♭1 to G♯7
+  harp: [23, 104],
+  // the low C extension
+  doubleBass: [24, 67],
+  stringSection: [24, 103],
+  // tenor and bass trombone, B♭1 to F5
+  trombone: [34, 77],
+  // the A clarinet's C♯3
+  clarinet: [49, 94],
+}
+
 export type IssueCode =
   | 'bar-underfull'
   | 'bar-overfull'
@@ -161,7 +180,8 @@ export function checkScore(doc: MusicDoc): Issue[] {
           for (const timed of timeVoice(own))
             marks.push({ start: timed.start, event: timed.event, note: timed.index + 1, voice })
           if (!track) continue
-          const [low, high] = PRESETS[playedTrack(track).instrument.preset].range
+          const preset = playedTrack(track).instrument.preset
+          const [low, high] = STANDARD_RANGES[preset] ?? PRESETS[preset].range
           own.forEach((e, n) => {
             const out = eventPitches(e).find((p) => p < low || p > high)
             if (out !== undefined)
