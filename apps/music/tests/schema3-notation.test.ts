@@ -128,8 +128,117 @@ describe('music schema 3 notation', () => {
       const open = results.map(({ target }) =>
         all(target, '.vf-music-slur').map((s) => s.getAttribute('data-open') ?? ''),
       )
-      // a slur without an end runs to the end of the score
-      expect(open).toEqual([['end'], ['both'], ['both'], ['start'], ['end']])
+      expect(open).toEqual([['end'], ['both'], ['both'], ['start'], []])
+    }
+  })
+
+  const slurPaths = (target: Element) =>
+    all(target, '.vf-music-slur').map((slur) => {
+      const xy = (slur.querySelector('path')!.getAttribute('d') ?? '')
+        .match(/-?\d+(\.\d+)?/g)!
+        .map(Number)
+      // M first, C two control points and the last point, then the curve's way back
+      return { x0: xy[0]!, y0: xy[1]!, x1: xy[6]!, y1: xy[7]! }
+    })
+
+  it('music notation leaves a slur without a partner undrawn', () => {
+    const notes = [
+      n(60, 4, { slur: { start: [1] } }),
+      n(62, 4, { slur: { end: [2] } }),
+      n(64, 4, { slur: { start: [3] } }),
+      n(65, 4, { slur: { end: [3] } }),
+    ]
+    const count = ({ results }: ReturnType<typeof render>) =>
+      results.flatMap(({ target }) => all(target, '.vf-music-slur')).length
+    views(score([bar(notes), bar([n(67, 1)])]), (r) => expect(count(r)).toBe(1))
+    // deleting the note that ends a slur leaves its start alone, and nothing is drawn
+    views(score([bar(notes.slice(0, 3)), bar([n(67, 1)])]), (r) => expect(count(r)).toBe(0))
+  })
+
+  it("music notation draws a slur from one hand's staff to the other's", () => {
+    type Preset = 'piano' | 'violin'
+    const piano = (doc: ReturnType<typeof score>, ids: string[], preset: Preset = 'piano') => {
+      const melody = doc.tracks.find((t) => t.id === 'melody')!
+      for (const id of ids)
+        doc.tracks.push({
+          ...structuredClone(melody),
+          id,
+          name: id,
+          instrument: { ...structuredClone(melody.instrument), preset },
+        })
+      melody.instrument.preset = 'piano'
+    }
+    const twoHands = (lower: NoteEvent[], preset?: Preset) => {
+      const doc = score([
+        { notes: { melody: [n(72, 2, { slur: { start: [1] } }), n(74, 2)], left: lower } },
+        { notes: { melody: [n(76, 1)], left: [n(48, 1)] } },
+      ])
+      piano(doc, ['left'], preset)
+      return doc
+    }
+    // the start's note in the right hand, its end in the left hand's second half note
+    const doc = twoHands([n(43, 2), n(41, 2, { slur: { end: [1] } })])
+    const { systems, results } = render(doc)
+    expect(systems[0]!.spec.slurs).toEqual([
+      { from: { staff: 0, bar: 0, event: 0 }, to: { staff: 1, bar: 0, event: 1 } },
+    ])
+    const [curve] = slurPaths(results[0]!.target)
+    const [top, low] = [0, 1].map((k) => systems[0]!.spec.staffTops![k]!)
+    expect(curve!.y0).toBeLessThan(low!)
+    expect(curve!.y1).toBeGreaterThan(low!)
+    expect(curve!.y0).toBeGreaterThan(top! - 30)
+    expect(curve!.x1).toBeGreaterThan(curve!.x0 + 40)
+    // another instrument's staff never takes it
+    expect(
+      slurPaths(render(twoHands([n(43, 2), n(41, 2, { slur: { end: [1] } })], 'violin')).target),
+    ).toEqual([])
+    // a system break splits it: the right hand's half runs to the edge, the left's from it
+    const broken = score([
+      { notes: { melody: [n(72, 1, { slur: { start: [1] } })], left: [n(43, 1)] } },
+      { notes: { melody: [n(74, 1)], left: [n(41, 1, { slur: { end: [1] } })] } },
+    ])
+    piano(broken, ['left'])
+    const split = render(broken, false, 230)
+    expect(split.results).toHaveLength(2)
+    expect(split.systems.map((s) => s.spec.slurs)).toEqual([
+      [{ from: { staff: 0, bar: 0, event: 0 } }],
+      [{ to: { staff: 1, bar: 0, event: 0 } }],
+    ])
+    expect(split.results.map(({ target }) => all(target, '.vf-music-slur').length)).toEqual([1, 1])
+  })
+
+  it('music notation slurs a stem-up voice 1 above and voice 2 below, clear of the notes', () => {
+    const doc = (high: number, low: number) =>
+      score([
+        bar([
+          n(67, 4, { slur: { start: [1] } }),
+          n(high, 4),
+          n(69, 4, { slur: { end: [1] } }),
+          n(71, 4),
+          n(55, 4, { voice: 2, slur: { start: [2] } }),
+          n(low, 4, { voice: 2 }),
+          n(57, 4, { voice: 2, slur: { end: [2] } }),
+          n(59, 4, { voice: 2 }),
+        ]),
+      ])
+    // the curves' control points: the high G in the middle lifts the upper one, the low G lowers the other
+    const controls = (target: Element) =>
+      all(target, '.vf-music-slur').map((slur) =>
+        (slur.querySelector('path')!.getAttribute('d') ?? '')
+          .match(/-?\d+(\.\d+)?/g)!
+          .map(Number)
+          .filter((_, i) => i % 2 === 1),
+      )
+    for (const full of [false, true]) {
+      const { target } = render(doc(79, 43), full)
+      expect(all(target, '.vf-music-slur').map((s) => s.getAttribute('data-side'))).toEqual([
+        'above',
+        'below',
+      ])
+      const [up, down] = controls(target)
+      const [flatUp, flatDown] = controls(render(doc(70, 56), full).target)
+      expect(Math.min(...up!)).toBeLessThan(Math.min(...flatUp!) - 10)
+      expect(Math.max(...down!)).toBeGreaterThan(Math.max(...flatDown!) + 10)
     }
   })
 

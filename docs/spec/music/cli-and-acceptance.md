@@ -444,6 +444,8 @@ Decided by the owner, not built yet:
 - `musicxml keeps tremolos, ornaments with accidentals and wavy lines`
 - `musicxml keeps pizz., arco, octave shifts, words, rehearsal marks and mid-bar tempos`
 - `music notation draws slurs, nested and across systems`
+- `music notation leaves a slur without a partner undrawn`
+- `music notation draws a slur from one hand's staff to the other's`
 - `music notation draws text crescendos with dashes and keeps wedges`
 - `music notation draws tremolos, ornaments, techniques, ottavas, words and rehearsal marks`
 - `music surface reads schema 3 marks`

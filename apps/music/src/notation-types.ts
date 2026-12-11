@@ -3,6 +3,7 @@
 import type { KeyInfo, TimeSig, VoiceNo } from '@gladoffice/music-core'
 import type { Clef, OttavaLine, StaffEvent } from './staff-events'
 import type { BarMarks, RampSpan } from './layout'
+import type { SlurSpan } from './slur-spans'
 
 export interface BarSpec {
   section: string
@@ -37,8 +38,6 @@ export interface StaffSpec {
   hairpinIn?: 'cresc' | 'dim'
   /** the running hairpin is written as words: plain, or with a dashed line */
   hairpinTextIn?: 'plain' | 'dashes'
-  /** slur numbers open at the system's start */
-  slurIn?: number[]
   /** an ottava line running on into the system */
   ottavaIn?: OttavaLine
   /** voices whose trill line runs on into the system over a tie */
@@ -65,6 +64,8 @@ export interface SystemSpec {
   key: KeyInfo
   timeSig: [number, number]
   staves: StaffSpec[]
+  /** the slurs drawn in this system (slur-spans.ts) */
+  slurs?: SlurSpan[]
 }
 
 export interface DrawnEvent {

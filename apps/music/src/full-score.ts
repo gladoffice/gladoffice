@@ -313,5 +313,9 @@ export function layoutScore(
     ...(s.id.endsWith(':low') ? { grandLower: true } : {}),
     ...(s.kind !== 'notes' ? { light: true } : {}),
   }))
-  return flowSystems(flow, specs, width, fillLast)
+  // one instrument's neighbouring tracks are taken as one part (a piano's two hands)
+  const parts = staves.map((s) =>
+    s.kind === 'notes' ? doc.tracks.find((t) => t.id === s.track)?.instrument.preset : undefined,
+  )
+  return flowSystems(flow, specs, width, fillLast, parts)
 }
