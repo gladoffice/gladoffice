@@ -8,7 +8,7 @@ import { canvasEncode, drawnPixels } from './formats/canvas-codec'
 import type { SaveOptions } from './formats/save-options'
 import type { LayeredReply } from './formats/formats.worker'
 import type { ImageInfo } from './agent/info'
-import { blank, flatten, isAdvanced, type Layer, type Pixels } from './pixels'
+import { blank, flatten, isAdvanced, withoutHiddenColour, type Layer, type Pixels } from './pixels'
 // the save formats' small facts live with the format list, which the tab loads at once
 export { canvasWrites, QUALITY_START, typeFor } from './save-formats'
 
@@ -452,7 +452,11 @@ export async function encode(
       type,
       o,
     )
-  const blob = await canvasEncode(p, type as 'image/png' | 'image/jpeg' | 'image/webp', o.quality)
+  const blob = await canvasEncode(
+    withoutHiddenColour(p),
+    type as 'image/png' | 'image/jpeg' | 'image/webp',
+    o.quality,
+  )
   if (blob.type !== type) {
     if (type === 'image/webp') throw named('WebpUnsupported')
     throw new Error(`the browser wrote ${blob.type || 'no picture'} for ${type}`)
@@ -474,7 +478,7 @@ export async function encodeLayers(
   active?: number,
 ): Promise<Blob> {
   const o = optionsOf(options)
-  const flat = () => flatLayers(layers, width, height)
+  const flat = async () => withoutHiddenColour(await flatLayers(layers, width, height))
   // an animation (a Frames group) as APNG, animated WebP or GIF (src/animation/, loaded only for one)
   if (
     (type === 'image/png' || type === 'image/webp' || type === 'image/gif') &&

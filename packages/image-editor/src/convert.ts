@@ -6,9 +6,16 @@
  * No editor UI is imported; each heavy format loads on its first use, as in the editor.
  */
 import { canvasWrites, encodeLayers, icoBytes, type SaveType } from './codec'
-import type { Pixels } from './pixels'
+import { withoutHiddenColour, type Pixels } from './pixels'
 
-export { decode, ICO_SIZES, QUALITY_START, type Decoded, type DecodeOptions, type LayerData } from './codec'
+export {
+  decode,
+  ICO_SIZES,
+  QUALITY_START,
+  type Decoded,
+  type DecodeOptions,
+  type LayerData,
+} from './codec'
 export { resizePixels } from './size/resize'
 export type { Pixels, SaveType }
 
@@ -38,17 +45,23 @@ export async function canEncode(format: PictureFormat): Promise<boolean> {
 /** `p` as a file of `format`; `quality` (1–100) for JPEG, WebP and AVIF (92, 92 and 80 when left out) */
 export function encodeAs(p: Pixels, format: PictureFormat, quality?: number): Promise<Blob> {
   const type = PICTURE_FORMATS[format]
-  return encodeLayers([{ name: '', visible: true, opacity: 1, pixels: p }], p.width, p.height, type, quality)
+  return encodeLayers(
+    [{ name: '', visible: true, opacity: 1, pixels: p }],
+    p.width,
+    p.height,
+    type,
+    quality,
+  )
 }
 
 /** a TGA file of `p`: 32-bit run-length encoded (24-bit when opaque) */
 export async function tgaBytes(p: Pixels): Promise<Uint8Array> {
-  return (await import('./formats/tga')).encodeTga(p)
+  return (await import('./formats/tga')).encodeTga(withoutHiddenColour(p))
 }
 
 /** a 32-bit BGRA BMP of `p` */
 export async function bmpBytes(p: Pixels): Promise<Uint8Array> {
-  return (await import('./formats/bmp')).encodeBmp(p)
+  return (await import('./formats/bmp')).encodeBmp(withoutHiddenColour(p))
 }
 
 export { icoBytes }

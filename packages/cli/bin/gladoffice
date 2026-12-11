@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // The gladoffice launcher: runs the entry chunk dist/gladoffice.mjs. In a repository
 // checkout the build is (re)run first when it is missing or older than the sources
-// it is made from, so `node packages/cli/bin/gladoffice` always runs the current
-// code.
+// it is made from (under the shared ../tmp/build.lock where there is one), so
+// `node packages/cli/bin/gladoffice` always runs the current code.
 import { spawnSync } from 'node:child_process'
 import { existsSync, readdirSync, statSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -65,9 +65,37 @@ if (existsSync(join(root, 'build.mjs'))) {
   const sources = SOURCES.map((d) => join(repo, d)).filter((d) => existsSync(d))
   const built = existsSync(bundle) ? statSync(bundle).mtimeMs : 0
   if (sources.some((d) => newest(d) > built)) {
-    process.stderr.write('gladoffice: building dist/ from the checkout…\n')
-    const r = spawnSync(process.execPath, [join(root, 'build.mjs')], { stdio: ['ignore', 2, 2] })
-    if (r.status !== 0) process.exit(r.status ?? 3)
+    const build = [process.execPath, join(root, 'build.mjs')]
+    // where the checkout sits beside a shared tmp/ (several worktrees on one machine), every
+    // build waits for its build lock (AGENTS.md); a plain checkout builds at once
+    // the shared tmp/ sits beside the main checkout, which a worktree reaches only through
+    // git's common directory (a worktree's own `..` is the worktrees folder)
+    const common = spawnSync('git', ['rev-parse', '--path-format=absolute', '--git-common-dir'], {
+      cwd: repo,
+      encoding: 'utf8',
+    })
+    const lock =
+      common.status === 0 && common.stdout.trim()
+        ? join(dirname(dirname(common.stdout.trim())), 'tmp', 'build.lock')
+        : ''
+    const locked = lock !== '' && existsSync(lock)
+    process.stderr.write(
+      `gladoffice: building dist/ from the checkout${locked ? ` under ${lock}` : ''}…\n`,
+    )
+    const r = locked
+      ? spawnSync('flock', [lock, ...build], { stdio: ['ignore', 2, 2] })
+      : spawnSync(build[0], build.slice(1), { stdio: ['ignore', 2, 2] })
+    if (r.error && existsSync(bundle))
+      process.stderr.write(
+        `gladoffice: dist/ is older than the sources and was not rebuilt (${r.error.message}); rebuild it with: ${locked ? `flock ${lock} ` : ''}node ${build[1]}\n`,
+      )
+    else if (r.status !== 0) {
+      process.stderr.write(
+        'gladoffice: the build of dist/ failed (the error above names the missing input). ' +
+          'A fresh checkout needs `bun install`, `bun run assets:fetch` and `bun run build:wasm` at the repository root.\n',
+      )
+      process.exit(r.status ?? 3)
+    }
   }
 }
 

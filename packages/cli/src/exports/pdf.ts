@@ -16,6 +16,9 @@ import { loadPicture } from '../formats/image-file'
 import { engineLoadError, loadPdfium, pdfLoadCliError, pdfLossWarnings } from '../formats/pdf'
 import { readInput } from '../fs'
 import { pdfiumWasmPath } from '../resources'
+import { CliError, EXIT } from '../result'
+import { imageDpiFromBytes } from '@gladoffice/pptx-render/image-dpi'
+import { withoutHiddenColour } from '@gladoffice/image-editor/pixels'
 import type { HtmlPdfArgs } from '../pdf-page'
 import { needBrowser, pagePdf, pagesOf } from './office'
 import { jpegQuality, scale, writePagePictures } from './page-pictures'
@@ -115,20 +118,53 @@ async function pagePictures(
   }
 }
 
-/** Images → PDF: one page the size of the picture, a JPEG's own bytes in it (Batch convert's start values) */
-async function picture({ input, ctx }: ExportCall): Promise<Produced> {
+/** `--page-size`: Batch convert's Page size for pictures (conversions.md, 10.2) */
+const PAGE_SIZES = ['fit', 'a4', 'letter'] as const
+
+/** `--dpi`, else the picture's own resolution (PNG pHYs, JPEG JFIF or EXIF), else 96 */
+function pictureDpi(args: ExportCall['args'], bytes: Uint8Array): number {
+  const raw = flagString(args, 'dpi')
+  if (raw === undefined) return imageDpiFromBytes(bytes)?.x ?? 96
+  const dpi = Number(raw)
+  if (!(dpi >= 1 && dpi <= 9600))
+    throw new CliError(EXIT.usage, `--dpi ${raw} is not a number from 1 to 9600`, undefined, {
+      reason: 'invalid_argument',
+      suggestion: 'try --dpi 300',
+    })
+  return dpi
+}
+
+/** Images → PDF: one page the size of the picture at its dpi, or on A4 or Letter, a JPEG's own bytes in it (Batch convert's start values) */
+async function picture({ input, args, ctx }: ExportCall): Promise<Produced> {
+  const pageSize = (flagString(args, 'page-size') ?? 'fit') as (typeof PAGE_SIZES)[number]
+  if (!PAGE_SIZES.includes(pageSize))
+    throw new CliError(EXIT.usage, `--page-size ${pageSize} is not fit, a4 or letter`, undefined, {
+      reason: 'invalid_argument',
+      suggestion: 'try --page-size a4',
+    })
   await loadPdfium()
   const { imagesToPdf, jpegSize } = await import('@gladoffice/pdf/headless')
   const bytes = readInput(input)
   const name = basename(input)
   const jpeg = jpegSize(bytes)
+  const dpi = pictureDpi(args, bytes)
   const made = (pdf: Uint8Array, width: number, height: number): Produced => ({
     bytes: pdf,
-    detail: { pages: 1, width, height },
+    detail: {
+      pages: 1,
+      width,
+      height,
+      page_size: pageSize,
+      ...(pageSize === 'fit' ? { dpi } : {}),
+    },
   })
   if (jpeg)
     try {
-      return made(await imagesToPdf([{ name, jpeg: bytes, ...jpeg }]), jpeg.width, jpeg.height)
+      return made(
+        await imagesToPdf([{ name, jpeg: bytes, ...jpeg, dpi }], { pageSize }),
+        jpeg.width,
+        jpeg.height,
+      )
     } catch (err) {
       // a JPEG PDFium does not embed goes in as its pixels, as the app's Images → PDF
       if ((err as { code?: string }).code !== 'INTERNAL') throw err
@@ -136,10 +172,13 @@ async function picture({ input, ctx }: ExportCall): Promise<Produced> {
   const browser = pictureBrowser(ctx.env)
   try {
     // every pixel: the page is the picture's size (the app's Images → PDF does not fit it)
-    const flat = (await loadPicture(input, browser, ctx, bytes, false)).doc.flatten()
-    const pdf = await imagesToPdf([
-      { name, width: flat.width, height: flat.height, rgba: flat.data, dpi: jpeg?.dpi },
-    ])
+    const flat = withoutHiddenColour(
+      (await loadPicture(input, browser, ctx, bytes, false)).doc.flatten(),
+    )
+    const pdf = await imagesToPdf(
+      [{ name, width: flat.width, height: flat.height, rgba: flat.data, dpi }],
+      { pageSize },
+    )
     return made(pdf, flat.width, flat.height)
   } finally {
     await browser.close()

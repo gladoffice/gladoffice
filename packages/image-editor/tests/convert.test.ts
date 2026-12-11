@@ -7,7 +7,18 @@ import * as codec from '@gladoffice/image-editor/codec'
 describe('the codec entry', () => {
   it('opens, resizes and writes pictures in a named format without the editor', async () => {
     expect(Object.keys(codec).sort()).toEqual(
-      ['ICO_SIZES', 'PICTURE_FORMATS', 'QUALITY_START', 'bmpBytes', 'canEncode', 'decode', 'encodeAs', 'icoBytes', 'resizePixels', 'tgaBytes'].sort(),
+      [
+        'ICO_SIZES',
+        'PICTURE_FORMATS',
+        'QUALITY_START',
+        'bmpBytes',
+        'canEncode',
+        'decode',
+        'encodeAs',
+        'icoBytes',
+        'resizePixels',
+        'tgaBytes',
+      ].sort(),
     )
     const p = { width: 4, height: 2, data: new Uint8ClampedArray(32).fill(200) }
     // TGA written and read back through decode, by its bytes
@@ -23,5 +34,17 @@ describe('the codec entry', () => {
     const half = codec.resizePixels(p, 2, 1)
     expect([half.width, half.height, half.data[0]]).toEqual([2, 1, 200])
     expect(codec.PICTURE_FORMATS.ico).toBe('image/x-icon')
+  })
+
+  it('a written picture keeps no colour under fully transparent pixels', async () => {
+    // a removed background: red under alpha 0 beside an opaque green pixel
+    const p = { width: 2, height: 1, data: new Uint8ClampedArray([255, 0, 0, 0, 0, 255, 0, 255]) }
+    const back = await codec.decode(new File([await codec.encodeAs(p, 'tga')], 'x.tga'))
+    expect([...back.pixels.data]).toEqual([0, 0, 0, 0, 0, 255, 0, 255])
+    expect([...(await codec.tgaBytes(p))]).toEqual([
+      ...new Uint8Array(await (await codec.encodeAs(p, 'tga')).arrayBuffer()),
+    ])
+    // the editor's own pixels keep their colours (Remove background stays undoable by a brush)
+    expect([...p.data.subarray(0, 4)]).toEqual([255, 0, 0, 0])
   })
 })

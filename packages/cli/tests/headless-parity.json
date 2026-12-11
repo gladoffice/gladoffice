@@ -1,6 +1,6 @@
 {
   "about": "headless-parity.test.ts (docs/spec/agent-editors.md, Headless parity): same = in-app name → the headless tool or op doing the same job, or 'n/a: <why>' when the job has no meaning on a file; gaps = not headless yet, with the reason (Alpha: closed in this release; Beta; owner decision; switched off; no op in the app), and whether the live connection (live_tab_execute) still offers it; appGaps = headless ops the in-app assistant lacks; notOffered = <coverage area>:<command id> (<prefix>* for a group) of a UI command an AI surface does not offer, with the reason. Every list only shrinks: remove a closed gap and lower max with it; a new gap needs the owner's reason. Audit ids (AB1, P3…) are ../tmp/cli-parity/REPORT.md's.",
-  "max": 86,
+  "max": 85,
   "same": {
     "docs:get_document_context": "docs_read",
     "docs:read_blocks": "docs_read",
@@ -114,7 +114,6 @@
     "convert:slides:pptm": "Beta: deck to macro-enabled deck (DO8's sibling)",
     "convert:slides:ppsx": "Beta: deck to slide show (DO8's sibling)",
     "convert:design:remotion": "Beta: Remotion export (AB14)",
-    "convert:image:avif": "Beta: AVIF output (IM9)",
     "convert:image:ico": "Beta: ICO output (IM9)",
     "convert:music:ogg": "Beta: Ogg Opus needs an Opus encoder in Node (M2)",
     "convert:audio:ogg": "Beta: Ogg Opus needs an Opus encoder in Node (M2)",

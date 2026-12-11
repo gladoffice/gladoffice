@@ -38,6 +38,8 @@
 
 ### Added
 
+- `convert` of a picture to `pdf` sizes the page from the picture's own resolution (PNG pHYs, JPEG JFIF or EXIF, else 96 dpi); `--dpi <n>` (1–9600) sets it, and `--page-size a4|letter` fits the picture on that paper (docs/spec/conversions.md, 10.2).
+- `convert --to avif` and `image apply` write AVIF through the image editor's encoder, which the package now ships (`avif_enc.wasm`, with the libavif and libaom licences).
 - Slides and design take each other's field names: slides `setTransition.effect`, `addChart.type`, `addMedia.src` and `addMedia.path`; design `setTransition.kind`, `addChart.kind`, `addElement.element.bytes` and `updateElement.set.bytes`. Slides `setTransition` takes `duration` (ms), written as PowerPoint's speed.
 - `slides read --full` gives a chart's data (`chart: {kind, barDir?, categories, series}`); a picture that is a clip or a 3D model says `media: "video" | "audio" | "model3d"`.
 - `convert` to pptx names each element it left out by slide and kind (`elements_skipped`, `detail.lost`) and counts only those; animation effects PowerPoint plays otherwise are the new warning `animations_changed`.
@@ -242,6 +244,7 @@
 
 ### Changed
 
+- Pictures saved with transparency set the colour of every fully transparent pixel to 0, so a cut-out no longer keeps the colours it hid (docs/spec/image-editor.md); a design without motion exported `--to webp` is a still WebP.
 - `design write --dry-run` says "would write" (and `design apply-template --dry-run` "would apply"); `design write`'s hint names pages for anything but a deck. The guide no longer reads a word after a range as inches (`setWordArt.style` is `n(0..11)`).
 - PDF: `pdf apply --author <name>` (MCP `author`) names the author of new notes and markup (else "AI"); `pdf_fields_set` on a form with calculation or validation scripts warns `form_scripts_not_run`, naming the fields (scripts run only in the app); a callout (`pdf_textbox_add` with `pointTo`) is a clear box whose line reaches the point; `pdf read --with notes` gives `subtype` as the PDF names it (`Highlight`, `Text`); a batch that only extracts one PDF writes it to `--out` exactly; `convert` of a PDF warns in `warnings` what it drops (`annotations_dropped`, `form_fields_flattened`, `conversion_note`, and `no_text_layer` for a scan to text); `guide pdf ocr` gives the OCR route.
 - A `.csv` or `.tsv` is read as a workbook only when it starts with a ZIP header: a text such as `PKG,Qty` is a CSV again. A `sep=` line ended by a lone CR names the delimiter.

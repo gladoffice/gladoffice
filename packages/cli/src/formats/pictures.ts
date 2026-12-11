@@ -20,6 +20,7 @@ import {
   type PictureKind,
   type PictureTerms,
 } from '@gladoffice/templates/picture-search'
+import { ofPictureType } from '@gladoffice/platform/picture-mediums.mjs'
 import { PICTURE_KINDS } from '@gladoffice/templates/picture-records'
 import { subjectOf, subjectsNamed, type SubjectData } from '@gladoffice/stylepick/picker/subjects'
 import { assertAllowed, type PathContext } from '../fs'
@@ -199,7 +200,12 @@ export async function searchLibrary(
     const entry = byName.get(hit.name)!
     const path = join(files.img, hit.name)
     const size = hit.name.endsWith('.svg') ? undefined : pixelSize(readFileSync(path))
-    const photos = entry.styles.filter((s) => library.photoStyles.has(s)).length
+    // the Type filter's own rule (`--type photo` keeps what it calls a photo); the styles only
+    // for an entry without a form or medium
+    const photos =
+      entry.form || entry.medium
+        ? Number(ofPictureType('photo', entry.form, entry.medium))
+        : entry.styles.filter((s) => library.photoStyles.has(s)).length / entry.styles.length
     return {
       id: hit.name,
       ...(entry.sentence ? { description: entry.sentence } : {}),
@@ -209,7 +215,7 @@ export async function searchLibrary(
           ? entry.kind
           : entry.cutout
             ? 'cut-out'
-            : photos && photos * 2 >= entry.styles.length
+            : photos >= 0.5
               ? 'photo'
               : 'illustration',
       ...(size ?? {}),

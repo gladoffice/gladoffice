@@ -3797,6 +3797,14 @@ fills exact colour without anti-aliasing`, `imageSize with nearest makes no new 
   everything local; ops that need a browser or a model the command line lacks (by
   description, upscale, text, editText, recognizeText) are rejected there with that reason
   unless a live tab is connected (`live_connect`), in which case the same ops run in the tab.
+  The text ops draw with the editor's text renderer in the app's page, which the command line
+  does not load; their refusal also names the route that works without the app (2026-12-11,
+  Alpha trial): a design of the picture's size with the picture and the text (`design create
+--blank <width>x<height>`, `design apply`), written with `convert <design>.glad --to png
+--scale 1` (`image apply names the design route for a text overlay`). The guide's note of
+  an op whose model runs here says so ("needs the cut-out model, which runs here, on this
+  machine"), not where the app runs it (`guide image says the cut-out model runs on this
+machine`).
   Select subject and remove background run the cut-out model in the CLI's own process
   (2026-12-07): the same steps as the app's worker (`@gladoffice/cutout/node`: its input,
   U²-Net small fp16 on onnxruntime-web's WebAssembly build, which the CLI already carries for
@@ -3815,9 +3823,12 @@ background with the cut-out model`, `packages/cli/tests/image-ml.test.ts`). A PS
     refused with `unavailable` (`detail.needs: "browser"`, exit 4) and the next step (install Chrome or set `CHROME_PATH`, or
     open the picture in the app). The first bytes decide, not the name.
   - **Out:** the file's own format, or `--out` by its extension: PNG, JPEG, WebP, GIF,
-    TIFF, PSD (the layers), TGA, BMP. The app's save options (Save options above) are flags
+    TIFF, PSD (the layers), TGA, BMP, AVIF. AVIF is written without a browser by the app's
+    own WebAssembly encoder (`avifBytes`, src/formats/avif-encode.ts: jSquash's
+    single-threaded libavif build), its `avif_enc.wasm` copied beside the CLI bundle
+    (2026-12-11; `image apply and convert write AVIF with the app encoder`). The app's save options (Save options above) are flags
     of `image apply` and of `convert`: `--quality 1-100` (JPEG and lossy WebP,
-    default 90 as the Save As card starts), `--lossless` (WebP: our own VP8L writer),
+    default 90 as the Save As card starts; AVIF, default 60), `--lossless` (WebP: our own VP8L writer),
     `--colors 0|2-256` (PNG: a palette of that many colours by our own indexed PNG
     writer, 0 full colour; GIF: the colours a frame, default 256) and `--dither`
     (Floyd–Steinberg, PNG with a palette and GIF). The MCP `image_apply` takes `quality`,
@@ -3830,7 +3841,7 @@ background with the cut-out model`, `packages/cli/tests/image-ml.test.ts`). A PS
     without `--ops` writes the picture in the new format (a PSD flattened to PNG, a WebP
     from the library to JPEG); without `--out` an empty batch is refused (nothing to do).
     `gladoffice convert` has the same routes (`exports/image-routes.ts`): png, jpg, jpeg,
-    webp, gif, psd, tif, tiff, tga, bmp → png, jpg, webp, gif, psd, tif, tga, bmp, with
+    webp, gif, psd, tif, tiff, tga, bmp, avif → png, jpg, webp, gif, psd, tif, tga, bmp, avif, with
     `--quality`, `--colors`, `--dither` and `--lossless`.
   - **Preview:** every `image read` writes the flattened picture as a PNG an agent can
     open (`previewOf` above: at most 1024 px on the longer side, transparency over the
@@ -4013,6 +4024,16 @@ Acceptance (`apps/web/tests/linked-tabs.test.ts`, hosts' tests, E2E
   editor → Formats, Save options). Apply in the
   modal hands back PNG, or JPEG when the picture came in as JPEG and has no transparency (so
   a photo does not grow tenfold in the document).
+- **Hidden colours** (privacy, 2026-12-11, Alpha trial): Remove background and the other
+  ops that make pixels transparent keep their colours under alpha 0 while editing (a brush on
+  the mask can bring them back), but no written file carries them: every flattened picture
+  the app, Batch convert or the CLI writes clears the colour of each fully transparent pixel
+  to 0 first (`withoutHiddenColour`, src/pixels.ts; codec.ts `encode` and `encodeLayers`, and
+  the CLI's `encodePicture`), so a cut-out's background cannot be recovered from the file. A
+  PSD's own layers are the working copy and keep them; its flattened composite does not.
+  Acceptance: `a written picture keeps no colour under fully transparent pixels`
+  (`tests/convert.test.ts`), `image apply writes no colour under fully transparent pixels`
+  (`packages/cli/tests/image-trial-fixes.test.ts`).
 - **Never a wrong label** (2026-11-12): a format is offered for saving only where it can
   really be written. Safari's canvas cannot encode WebP (it hands back PNG data), so there
   WebP is not offered and a .webp file saves as PNG beside it, counted as unsaved, as for

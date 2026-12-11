@@ -371,6 +371,15 @@ export function mp3WasmPath(): string | null {
   ])
 }
 
+/** The image editor's AVIF encoder (jSquash's single-threaded libavif build), beside the bundle or in the checkout. */
+export function avifWasmPath(): string | null {
+  const root = workspaceRoot()
+  return firstExisting([
+    join(scriptDir(), 'avif_enc.wasm'),
+    root ? join(root, 'node_modules', '@jsquash', 'avif', 'codec', 'enc', 'avif_enc.wasm') : null,
+  ])
+}
+
 /** The bundled AAC-LC encoder (fdk-aac-free WASM) the design page's MP4 export may load, beside the bundle or in the checkout. */
 export function aacWasmPath(): string | null {
   const root = workspaceRoot()
